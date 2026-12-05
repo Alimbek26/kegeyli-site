@@ -4201,3 +4201,11 @@ button.hu-fld{cursor:pointer}button.hu-fld:hover{border-color:var(--teal)}
 @media(max-width:640px){.results .stats{grid-template-columns:1fr 1fr!important;gap:10px}.results .rsc{padding:14px 13px!important;gap:6px;align-content:start}.results .rsi{display:none}.results .rsn{min-height:0}.results .rsn b{font-size:27px}.results .rsring{width:28px;height:28px;flex:none}.results .rsl{font-size:12.5px;line-height:1.38}.results .rsc:after{width:60px;height:60px;right:-22px;top:-22px}}
 .hpf span{overflow-wrap:anywhere;hyphens:auto}
 @media(min-width:900px){.hero2 .hpic img{object-position:46.5% 50%}}
+/* student page: certificate PDF download (shown after sign-in to the student and staff) */
+.scert li.has-dl{flex-wrap:wrap}
+.scert-dl{margin-left:auto;display:inline-flex;align-items:center;gap:7px;min-height:40px;padding:0 14px;border:0;border-radius:11px;background:#0b7a8f;color:#fff;font:700 14px/1 Inter,sans-serif;cursor:pointer;transition:background .2s,transform .15s}
+.scert-dl:hover{background:#086373;transform:translateY(-1px)}.scert-dl:disabled{opacity:.7;cursor:wait;transform:none}
+.scert-dl svg{width:17px;height:17px}
+.scert-nofile{margin-left:auto;font-size:12.5px;color:var(--soft)}
+@media(max-width:520px){.scert li.has-dl .scert-dl{width:100%;justify-content:center;margin-left:0}}
+.scert-lock.ok{border-style:solid;border-color:#7dd3a8;background:rgba(47,158,91,.08)}

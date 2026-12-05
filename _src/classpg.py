@@ -119,10 +119,48 @@ NO_TEST = L("Házirshe CHSB nátiyjesi joq", "No CHSB result yet", "Hozircha CHS
 CERT_H = L("Sertifikatları", "Certificates", "Sertifikatlari", "Сертификаты")
 CERT_SRC = L("Dáreje, nátiyje hám berilgen sánesi (Eduerp maǵlıwmatları).", "Level, score and date issued (from Eduerp).", "Daraja, natija va berilgan sana (Eduerp ma’lumotlari).", "Уровень, результат и дата выдачи (данные Eduerp).")
 CERT_RES = L("Nátiyje", "Score", "Natija", "Результат")
-CERT_LOCK = L("Sertifikat faylları jabıq: oqıwshı olardı <a href=\"/portal/student.html\">portalǵa kirip</a> júklep aladı.",
-              "Certificate files are private: the student can download them after <a href=\"/portal/student.html\">signing in to the portal</a>.",
-              "Sertifikat fayllari yopiq: o‘quvchi ularni <a href=\"/portal/student.html\">portalga kirib</a> yuklab oladi.",
-              "Файлы сертификатов закрыты: ученик может скачать их, <a href=\"/portal/student.html\">войдя в портал</a>.")
+CERT_LOCK = L("Sertifikat faylları jabıq. Júklep alıw ushın <a class=\"scert-in\" href=\"/portal/index.html\">kiriń</a>: oqıwshınıń ózi hám muǵallimler ǵana júklep aladı.",
+              "Certificate files are private. <a class=\"scert-in\" href=\"/portal/index.html\">Sign in</a> to download them: only the student and teachers can.",
+              "Sertifikat fayllari yopiq. Yuklab olish uchun <a class=\"scert-in\" href=\"/portal/index.html\">tizimga kiring</a>: faqat o‘quvchining o‘zi va o‘qituvchilar yuklab oladi.",
+              "Файлы сертификатов закрыты. <a class=\"scert-in\" href=\"/portal/index.html\">Войдите</a>, чтобы скачать: это могут только сам ученик и учителя.")
+# Shown after sign-in (filled in by CERT_JS): download buttons appear on each certificate for the student and for staff
+CERT_UI = {"dl": L("PDF júklep alıw", "Download PDF", "PDF yuklab olish", "Скачать PDF"),
+           "wait": L("Ashılmaqta…", "Opening…", "Ochilmoqda…", "Открываем…"),
+           "err": L("Júklep bolmadı. Qaytadan urınıp kóriń.", "Could not download. Please try again.", "Yuklab bo‘lmadi. Qayta urinib ko‘ring.", "Не удалось скачать. Попробуйте ещё раз."),
+           "deny": L("Bul sertifikatlardı tek oqıwshınıń ózi hám muǵallimler júklep aladı.", "Only the student and teachers can download these certificates.", "Bu sertifikatlarni faqat o‘quvchining o‘zi va o‘qituvchilar yuklab oladi.", "Эти сертификаты могут скачать только сам ученик и учителя."),
+           "ok": L("Siz kirgensiz: sertifikattıń janındaǵı túyme arqalı PDF faylın júklep alıń.", "You are signed in: use the button on a certificate to download its PDF.", "Siz tizimdasiz: sertifikat yonidagi tugma orqali PDF faylini yuklab oling.", "Вы вошли: скачайте PDF кнопкой у сертификата."),
+           "none": L("PDF ele júklenbegen", "PDF not uploaded yet", "PDF hali yuklanmagan", "PDF ещё не загружен")}
+# Certificate PDFs on the student page: after sign-in, the student (for their own page) and staff get a download button
+# on each certificate. Row access is decided by the portal database (RLS) and every download is checked again by the
+# "files" function (cert-download), so other visitors never get a file even if they edit the page.
+CERT_JS = r"""<script>(function(){var S=document.getElementById('tp-cert');if(!S||S.dataset.on)return;S.dataset.on='1';
+var U={};try{U=JSON.parse(S.dataset.ui)}catch(_){}
+var SB='https://giktgjvhfsijthmogjna.supabase.co',K='sb_publishable_55v3uGbSlNkHDqIPPPzdPw_qrMfp_tp',AK='sb-giktgjvhfsijthmogjna-auth-token';
+var L=S.querySelector('.scert-lock'),N=L.querySelector('span'),A=document.getElementById('acct'),P=(A&&A.dataset.p)||'/portal/',G=['kaa','en','uz','ru'][A?+A.dataset.i||0:0];
+var IN=S.querySelector('.scert-in');if(IN)IN.href=P+'index.html?lang='+G+'&next='+encodeURIComponent(location.pathname+'#tp-cert');
+var DL='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>';
+function get(){try{return JSON.parse(localStorage.getItem(AK)||'null')}catch(_){return null}}
+function token(){var s=get();if(!s||!s.access_token||!s.refresh_token)return Promise.resolve(null);
+  if(!s.expires_at||s.expires_at*1e3>Date.now()+6e4)return Promise.resolve(s.access_token);
+  return fetch(SB+'/auth/v1/token?grant_type=refresh_token',{method:'POST',headers:{apikey:K,'Content-Type':'application/json'},body:JSON.stringify({refresh_token:s.refresh_token})})
+   .then(function(r){return r.ok?r.json():null}).then(function(n){if(!n||!n.access_token)return null;if(!n.expires_at)n.expires_at=Math.floor(Date.now()/1e3)+(n.expires_in||3600);
+     try{localStorage.setItem(AK,JSON.stringify(n))}catch(_){}return n.access_token}).catch(function(){return null})}
+function norm(x){return String(x||'').toLowerCase().replace(/[^a-z0-9]+/g,'')}
+function toast(m){var t=document.createElement('div');t.className='actoast';t.setAttribute('role','status');t.textContent=m;document.body.appendChild(t);setTimeout(function(){t.remove()},3500)}
+token().then(function(tk){if(!tk)return;
+  return fetch(SB+'/rest/v1/students?select=id,student_exam_certificates(id,subject,valid_from,level,file_key)&full_name=eq.'+encodeURIComponent(S.dataset.stu),{headers:{apikey:K,Authorization:'Bearer '+tk}})
+   .then(function(r){return r.ok?r.json():[]}).then(function(a){var C=[];(a||[]).forEach(function(s){(s.student_exam_certificates||[]).forEach(function(c){C.push(c)})});
+    if(!C.length){N.textContent=U.deny;return}
+    var n=0;S.querySelectorAll('.scert li').forEach(function(li){var d=li.dataset,m=C.filter(function(c){return c.valid_from===d.dt&&norm(c.subject)===norm(d.sj)});
+      if(m.length!==1)m=C.filter(function(c){return c.valid_from===d.dt&&String(c.level||'')===d.lv});if(m.length!==1)return;var c=m[0],b;
+      if(c.file_key){b=document.createElement('button');b.type='button';b.className='scert-dl';b.dataset.id=c.id;b.innerHTML=DL+'<span>'+U.dl+'</span>';n++}
+      else{b=document.createElement('span');b.className='scert-nofile';b.textContent=U.none}
+      li.appendChild(b);li.classList.add('has-dl')});
+    if(n){L.classList.add('ok');L.innerHTML='✅ <span></span>';L.querySelector('span').textContent=U.ok}})}).catch(function(){});
+S.addEventListener('click',function(e){var b=e.target.closest('.scert-dl');if(!b||b.disabled)return;var sp=b.querySelector('span'),t0=sp.textContent;b.disabled=true;sp.textContent=U.wait;
+  token().then(function(tk){if(!tk)throw 0;return fetch(SB+'/functions/v1/files',{method:'POST',headers:{apikey:K,Authorization:'Bearer '+tk,'Content-Type':'application/json'},body:JSON.stringify({action:'cert-download',cert_id:+b.dataset.id,download:true})})})
+   .then(function(r){return r.json().then(function(j){if(!r.ok||!j.url)throw 0;location.href=j.url})})
+   .catch(function(){toast(U.err)}).then(function(){setTimeout(function(){b.disabled=false;sp.textContent=t0},1200)})})})();</script>"""
 CERT_KIND = {"nat": L("Milliy sertifikat", "National certificate", "Milliy sertifikat", "Национальный сертификат"),
              "lang": L("Milliy sertifikat (shet tili)", "National certificate (foreign language)", "Milliy sertifikat (chet tili)", "Национальный сертификат (иностранный язык)")}
 STU_ACH_H = L("Jetiskenlikleri", "Achievements", "Yutuqlari", "Достижения")
@@ -371,10 +409,12 @@ def student_body(sub, lang, h, up, ctx, email):
     cert = ""
     if STU_CERTS.get(r["n"]):
         lst = sorted(STU_CERTS[r["n"]], key=lambda x: x[3], reverse=True)
-        its = "".join(f'<li class="card"><span class="scert-lv">{esc(lv)}</span><div><b>{esc(CE.SUBJ.get(sj, (sj,) * 4)[i])}</b>'
+        its = "".join(f'<li class="card" data-sj="{esc(sj)}" data-dt="{esc(dt)}" data-lv="{esc(lv)}"><span class="scert-lv">{esc(lv)}</span><div><b>{esc(CE.SUBJ.get(sj, (sj,) * 4)[i])}</b>'
                       f'<small>{CERT_KIND.get(kd, (kd,) * 4)[i]} · {_date(dt, i)}</small>'
                       + (f'<span class="scert-sc">{CERT_RES[i]}: {esc(sc)}</span>' if sc else '') + '</div></li>' for sj, kd, lv, dt, sc in lst)
-        cert = f'<section class="tpsec" id="tp-cert"><h2>{sv(TP.I_CAP, 26)} {CERT_H[i]} <em class="kgn">{len(lst)}</em></h2><ul class="scert">{its}</ul><p class="scert-lock">🔒 {CERT_LOCK[i]}</p><p class="kgsub">{CERT_SRC[i]}</p></section>'
+        _ui = json.dumps({k: v[i] for k, v in CERT_UI.items()}, ensure_ascii=False).replace("</", "<\\/")
+        cert = (f'<section class="tpsec" id="tp-cert" data-stu="{esc(r["n"])}" data-ui=\'{esc(_ui)}\'><h2>{sv(TP.I_CAP, 26)} {CERT_H[i]} <em class="kgn">{len(lst)}</em></h2><ul class="scert">{its}</ul>'
+                f'<p class="scert-lock">🔒 <span>{CERT_LOCK[i]}</span></p><p class="kgsub">{CERT_SRC[i]}</p></section>{CERT_JS}')
         nav = nav.replace('</nav>', f'<a href="#tp-cert">{sv(TP.I_CAP, 16)} {CERT_H[i]}</a></nav>', 1)
         hero = hero.replace('<div class="tpchips">', f'<div class="tpchips"><a class="tpchip gold" href="#tp-cert">🎓 {CERT_H[i]}: {len(lst)}</a>', 1)
     return f'{hero}{tiles}{nav}{ach}{cert}{two}{subj}{sched}{tch}{cm}{TP.share_js(i)}' + (TP.LB_JS if port else '')
