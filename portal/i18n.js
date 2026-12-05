@@ -788,7 +788,7 @@ const TR = {
   // ---------- school records · student profile (phase 1) ----------
   sp_title: L('Oqıwshı profili', 'Student profile', 'O‘quvchi profili', 'Профиль ученика'),
   db_certs: L('Imtixan sertifikatları', 'Exam certificates', 'Imtihon sertifikatlari', 'Экзаменационные сертификаты'),
-  db_certs_sum: L('{n} sertifikat · {v} tastıyıqlanǵan · {s} oqıwshı', '{n} certificates · {v} verified · {s} students', '{n} sertifikat · {v} tasdiqlangan · {s} o‘quvchi', '{n} сертификатов · {v} подтверждено · {s} учеников'),
+  db_certs_sum: L('{n} sertifikat · {s} oqıwshı', '{n} certificates · {s} students', '{n} sertifikat · {s} o‘quvchi', '{n} сертификатов · {s} учеников'),
   db_expiring: L('90 kún ishinde múddeti pitedi', 'Expiring in the next 90 days', '90 kun ichida muddati tugaydi', 'Истекают в ближайшие 90 дней'),
   db_no_expiring: L('Jaqın 90 kúnde múddeti pitetuǵın sertifikat joq.', 'No certificates expire in the next 90 days.', 'Yaqin 90 kunda muddati tugaydigan sertifikat yo‘q.', 'В ближайшие 90 дней сертификаты не истекают.'),
   db_accounts: L('Portal akkauntları', 'Portal accounts', 'Portal akkauntlari', 'Аккаунты портала'),
@@ -920,8 +920,6 @@ const TR = {
   sp_cert_no: L('Sertifikat nomeri', 'Certificate no.', 'Sertifikat raqami', 'Номер сертификата'),
   sp_cert_valid: L('Ámel etiw múddeti', 'Valid', 'Amal qilish muddati', 'Срок действия'),
   sp_cert_expired: L('múddeti ótken', 'expired', 'muddati o‘tgan', 'истёк'),
-  sp_cert_ok: L('Tastıyıqlanǵan', 'Verified', 'Tasdiqlangan', 'Подтверждён'),
-  sp_cert_wait: L('Tekseriwde', 'Being checked', 'Tekshiruvda', 'На проверке'),
   sp_cert_src: L('Maǵlıwmat Eduerp sistemasınan alındı.', 'Data copied from Eduerp.', 'Ma’lumot Eduerp tizimidan olindi.', 'Данные получены из Eduerp.'),
   sp_cert_file: L('Fayl', 'File', 'Fayl', 'Файл'),
   sp_cert_priv: L('PDF faylın tek oqıwshınıń ózi hám muǵallimler kóre aladı.', 'Only the student and staff can open the PDF.', 'PDF faylni faqat o‘quvchining o‘zi va o‘qituvchilar ko‘ra oladi.', 'PDF может открыть только сам ученик и сотрудники.'),

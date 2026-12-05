@@ -204,7 +204,7 @@ async function staffSchoolCard(p) {
   const today = new Date().toISOString().slice(0, 10);
   const soon = new Date(Date.now() + 90 * 864e5).toISOString().slice(0, 10);
   const [certs, exp, studying, linked] = await Promise.all([
-    sb.from('student_exam_certificates').select('id, student_id, verified').order('id').range(0, 4999),
+    sb.from('student_exam_certificates').select('id, student_id').order('id').range(0, 4999),
     sb.from('student_exam_certificates').select('id, subject, cert_type, valid_to, student_id, students(id, full_name, status)')
       .gte('valid_to', today).lte('valid_to', soon).order('valid_to').limit(40),
     sb.from('students').select('id', { count: 'exact', head: true }).eq('status', 'studying'),
@@ -212,7 +212,7 @@ async function staffSchoolCard(p) {
   ]);
   if (certs.error) return false;
   const all = certs.data || [];
-  const nStu = new Set(all.map(c => c.student_id)).size, nVer = all.filter(c => c.verified).length;
+  const nStu = new Set(all.map(c => c.student_id)).size;
   // only students still at school; one line per certificate
   const rows = (exp.data || []).filter(c => { const s = Array.isArray(c.students) ? c.students[0] : c.students; return s && s.status === 'studying'; });
   const list = rows.slice(0, 8).map(c => {
@@ -228,8 +228,7 @@ async function staffSchoolCard(p) {
   $('schoolCard').innerHTML = `
     <div class="card-h"><h2><span class="ic" data-icon="award"></span> ${esc(t('db_certs'))}</h2>
       <a class="btn ghost sm" href="students.html">${esc(t('students'))} →</a></div>
-    <p class="muted small" style="margin-top:-8px">${esc(t('db_certs_sum', { n: all.length, v: nVer, s: nStu }))}</p>
-    ${all.length ? `<div class="meter db-meter" title="${esc(t('sp_cert_ok'))}"><i style="width:${Math.round(nVer / all.length * 100)}%"></i></div>` : ''}
+    <p class="muted small" style="margin-top:-8px">${esc(t('db_certs_sum', { n: all.length, s: nStu }))}</p>
     <h3 class="db-sub">${icon('clock', 15)} ${esc(t('db_expiring'))}${rows.length ? ` <span class="badge">${rows.length}</span>` : ''}</h3>
     ${list ? `<ul class="db-exp-list">${list}</ul>` : `<p class="muted small">${esc(t('db_no_expiring'))}</p>`}
     <h3 class="db-sub">${icon('user', 15)} ${esc(t('db_accounts'))}</h3>

@@ -315,11 +315,10 @@ function certCard() {
       <td>${c.level ? `<span class="badge st-studying">${esc(c.level)}</span>` : '—'}</td><td><b>${esc(c.result || '—')}</b></td>
       <td><code>${esc(c.cert_number || '—')}</code><small class="muted">${esc(c.issued_by || '')}</small></td>
       <td>${esc(c.valid_from ? fmtDate(c.valid_from) : '—')} — ${esc(c.valid_to ? fmtDate(c.valid_to) : '—')}${exp ? ` <small>(${esc(t('sp_cert_expired'))})</small>` : ''}${soon ? ` <span class="cert-soon">${esc(t('sp_cert_soon'))}</span>` : ''}</td>
-      <td>${c.verified ? `<span class="okmark">${icon('check', 14)}</span> ${esc(t('sp_cert_ok'))}` : `<small class="muted">${esc(t('sp_cert_wait'))}</small>`}</td>
       <td>${c.file_key ? `<button type="button" class="btn sm" data-act="certpdf" data-id="${esc(String(c.id))}">${icon('download', 14)} PDF</button>` : '<small class="muted">—</small>'}</td></tr>`;
   }).join('');
   return `<div class="card"><div class="card-h"><h2><span class="ic">${icon('award', 18)}</span>${esc(t('sp_certs'))} <small class="muted">${CERTS.length}</small></h2></div>
-    <div class="table-wrap"><table class="sp-certs"><thead><tr><th>${esc(t('sp_cert_subj'))}</th><th>${esc(t('sp_cert_level'))}</th><th>${esc(t('sp_cert_result'))}</th><th>${esc(t('sp_cert_no'))}</th><th>${esc(t('sp_cert_valid'))}</th><th>${esc(t('status'))}</th><th>${esc(t('sp_cert_file'))}</th></tr></thead><tbody>${rows}</tbody></table></div>
+    <div class="table-wrap"><table class="sp-certs"><thead><tr><th>${esc(t('sp_cert_subj'))}</th><th>${esc(t('sp_cert_level'))}</th><th>${esc(t('sp_cert_result'))}</th><th>${esc(t('sp_cert_no'))}</th><th>${esc(t('sp_cert_valid'))}</th><th>${esc(t('sp_cert_file'))}</th></tr></thead><tbody>${rows}</tbody></table></div>
     <p class="muted small">${esc(t('sp_cert_src'))} ${esc(t('sp_cert_priv'))}</p></div>`;
 }
 
