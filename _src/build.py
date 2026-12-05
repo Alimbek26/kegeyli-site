@@ -228,8 +228,12 @@ PAGES.extend(PRJ.SUBS)
 # - seminar pages whose topic is not decided yet (near-identical "topic to be announced" placeholders);
 #   each one is indexed automatically as soon as its topic is filled in seminars.py
 # - personal tools whose data stays on the visitor's phone (empty for Google)
+# - individual student profiles (minors: grades and class rank). Google declined to index them anyway
+#   ("Crawled - currently not indexed"), and crawling them took time away from teacher, results and document pages.
+#   They stay on the site and in the site search; delete this line to put them back in Google.
 NOINDEX = (set(ALU.NOINDEX) | {"abroad/plan/", "abroad/applications/"}
-           | {sub for sub, s in SEM.PSUBS.items() if not SEM.topic(s, 0).strip()})
+           | {sub for sub, s in SEM.PSUBS.items() if not SEM.topic(s, 0).strip()}
+           | set(KG.STU))
 NAV_ICON = {
  "games": (_I('<rect x="2" y="7" width="20" height="11" rx="5"/><path d="M7 11v3M5.5 12.5h3"/><circle cx="15.5" cy="11.5" r=".9"/><circle cx="18" cy="13.5" r=".9"/>'), "#4338ca"),
  "projects": (_I('<path d="M12 2 3 7l9 5 9-5-9-5z"/><path d="m3 12 9 5 9-5M3 17l9 5 9-5"/>'), "#c2410c"),
@@ -1821,17 +1825,36 @@ def sitemap():
     for sub in [x for x in PAGES if x not in NOINDEX]:
         for l in ORDER:
             alts = "".join(f'\n    <xhtml:link rel="alternate" hreflang="{a}" href="{DOMAIN + path(a) + sub}"/>' for a in ORDER)
-            rows.append(f"  <url>\n    <loc>{DOMAIN + path(l) + sub}</loc>{alts}\n    <lastmod>{_dt.date.today().isoformat()}</lastmod>\n  </url>")
+            rows.append(f"  <url>\n    <loc>{DOMAIN + path(l) + sub}</loc>{alts}\n    <lastmod>{LASTMOD.get(path(l) + sub, _TODAY)}</lastmod>\n  </url>")
     rows.append(f"  <url>\n    <loc>{DOMAIN}school-profile/</loc>\n    <lastmod>{_dt.date.today().isoformat()}</lastmod>\n  </url>")
     return ('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" '
             'xmlns:xhtml="http://www.w3.org/1999/xhtml">\n' + "\n".join(rows) + "\n</urlset>\n")
 
+# Real "last modified" dates for the sitemap: a page's date changes only when its main content changes.
+# (Before, every page said "changed today" after every nightly build, so Google learned to ignore the dates.)
+# Content fingerprints are kept in og/, which the build workflow carries over from the previous build.
+_TODAY = _dt.date.today().isoformat()
+_LM_FILE = os.path.join(ROOT, "og", "lastmod.json")
+try:
+    _LM = json.load(open(_LM_FILE, encoding="utf-8"))
+except (OSError, ValueError):
+    _LM = {}
+LASTMOD = {}
 for l in ORDER:
     for sub in PAGES:
         out = os.path.join(ROOT, path(l), sub, "index.html")
         os.makedirs(os.path.dirname(out), exist_ok=True)
-        open(out, "w", encoding="utf-8").write(page(l, sub))
+        _h = page(l, sub)
+        open(out, "w", encoding="utf-8").write(_h)
+        _m = _re.search(r"<main\b[^>]*>(.*?)</main>", _h, _re.S)
+        _fp = _hl.md5((_m.group(1) if _m else _h).encode("utf-8")).hexdigest()[:12]
+        _k = path(l) + sub
+        if _LM.get(_k, [None])[0] != _fp:
+            _LM[_k] = [_fp, _TODAY]
+        LASTMOD[_k] = _LM[_k][1]
 open(os.path.join(ROOT, "sitemap.xml"), "w", encoding="utf-8").write(sitemap())
+os.makedirs(os.path.dirname(_LM_FILE), exist_ok=True)
+json.dump({k: v for k, v in _LM.items() if k in LASTMOD}, open(_LM_FILE, "w", encoding="utf-8"), separators=(",", ":"))
 NW.write_feeds(ROOT)   # RSS feeds for the News page in 4 languages
 open(os.path.join(ROOT, CAL.ICS), "w", encoding="utf-8", newline="").write(CAL.ics())
 import school_profile as SP
