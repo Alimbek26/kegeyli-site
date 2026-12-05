@@ -1,14 +1,14 @@
 // Assignment planner (sql/20-staff-tasks.sql).
 // Managers (director, deputies, admin) give tasks; staff accept, upload a report and confirm; the giver accepts it.
 // Accepted reports get a number + check code; the acceptance slip carries a QR code for portal/report.html.
-let ME = null, MGR = false, TASKS = [], ASG = [], NAMES = {}, PEOPLE = [], NOTIFS = [], TG = null;
+let ME = null, MGR = false, TASKS = [], ASG = [], NAMES = {}, PEOPLE = [], NOTIFS = [], TG = null, RETURNS = {};
 const $ = (id) => document.getElementById(id);
 const VERIFY_URL = 'https://kegeyliqm.uz/portal/report.html';
 const CATS = ['report', 'plan', 'event', 'document', 'inspection', 'lesson', 'other'];
 const PRIS = ['low', 'normal', 'high', 'urgent'];
 const OPEN_ST = ['assigned', 'accepted', 'returned'];
 const MAX_REPORT = 50 * 1024 * 1024;
-const state = { mine: 'todo', given: 'open', onlyMine: false, arch: { q: '', cat: '', year: '', who: '' } };
+const state = { mine: 'todo', given: 'open', onlyMine: false, per: null, arch: { q: '', cat: '', year: '', who: '' } };
 
 const isAdmin = () => ME.profile.role === 'admin';
 const taskOf = (id) => TASKS.find(t => t.id === id);
@@ -46,6 +46,10 @@ async function load() {
   if (tk.error) return toast(niceError(tk.error), 'err');
   TASKS = tk.data || []; ASG = as.data || []; NOTIFS = nf.data || []; TG = tg.data || null;
   if (MGR && !PEOPLE.length) { const { data } = await sb.rpc('task_people'); PEOPLE = data || []; }
+  if (MGR) {   // how many times each report was sent back (for the monthly report)
+    const { data } = await sb.from('staff_task_events').select('assignment_id').eq('kind', 'returned');
+    RETURNS = {}; (data || []).forEach(e => { RETURNS[e.assignment_id] = (RETURNS[e.assignment_id] || 0) + 1; });
+  }
   const ids = new Set([ME.user.id]);
   TASKS.forEach(x => ids.add(x.created_by));
   ASG.forEach(a => { ids.add(a.assignee); if (a.reviewed_by) ids.add(a.reviewed_by); });
@@ -300,31 +304,107 @@ function viewArchive() {
   draw();
 }
 
-/* ---------------- Statistics ---------------- */
-function viewStats() {
-  const year = TASKS.find(x => x.status === 'open')?.year_id || TASKS[0]?.year_id;
-  const live = ASG.filter(a => !['removed', 'declined'].includes(a.status));
-  const kpi = (n, label, cls = '') => `<div class="card tk-kpi ${cls}"><b>${n}</b><span>${esc(t(label))}</span></div>`;
+/* ---------------- Statistics + monthly report (Excel / PDF) ---------------- */
+const monthKey = (d) => { const x = new Date(d); return x.getFullYear() + '-' + String(x.getMonth() + 1).padStart(2, '0'); };
+const RU_NOM = ['январь', 'февраль', 'март', 'апрель', 'май', 'июнь', 'июль', 'август', 'сентябрь', 'октябрь', 'ноябрь', 'декабрь'];
+const monthName = (k) => { const [y, m] = k.split('-'); return `${(LANG === 'ru' ? RU_NOM : MONTHS[LANG])[+m - 1]} ${y}`.replace(/^./, c => c.toUpperCase()); };
+const taskDate = (tk) => tk.due_at || tk.created_at;   // a task counts in the month of its deadline
+function periodLabel(per) { return per === 'year' ? t('tk_whole_year') + (curYear() ? ' ' + curYear() : '') : monthName(per); }
+function curYear() { return TASKS.find(x => x.status === 'open')?.year_id || TASKS[0]?.year_id || ''; }
+function periodRows(per) {
+  return ASG.filter(a => a.status !== 'removed').map(a => ({ a, tk: taskOf(a.task_id) }))
+    .filter(({ tk }) => tk && tk.status !== 'cancelled' && (per === 'year' ? (!curYear() || tk.year_id === curYear()) : monthKey(taskDate(tk)) === per));
+}
+function personStats(rows) {
   const per = {};
-  live.forEach(a => {
-    const tk = taskOf(a.task_id); if (!tk || tk.status === 'cancelled') return;
-    const p = per[a.assignee] = per[a.assignee] || { given: 0, done: 0, ontime: 0, over: 0, active: 0 };
+  rows.forEach(({ a, tk }) => {
+    const p = per[a.assignee] = per[a.assignee] || { given: 0, done: 0, ontime: 0, late: 0, returned: 0, review: 0, over: 0, active: 0, declined: 0, days: [] };
+    if (a.status === 'declined') { p.declined++; return; }
     p.given++;
-    if (a.status === 'approved') { p.done++; if (!lateDone(tk, a)) p.ontime++; }
-    if (isOverdue(tk, a)) p.over++;
-    else if (OPEN_ST.includes(a.status) || a.status === 'submitted') p.active++;
+    p.returned += RETURNS[a.id] || 0;
+    if (a.status === 'approved') { p.done++; lateDone(tk, a) ? p.late++ : p.ontime++; }
+    else if (a.status === 'submitted') p.review++;
+    if (isOverdue(tk, a)) p.over++; else if (OPEN_ST.includes(a.status)) p.active++;
+    if (a.submitted_at) p.days.push((new Date(a.submitted_at) - new Date(tk.created_at)) / 864e5);
   });
-  const rows = Object.entries(per).sort((x, y) => y[1].given - x[1].given);
-  $('view').innerHTML = `<div class="tk-kpis">
-      ${kpi(TASKS.filter(x => x.status === 'open').length, 'tk_k_open')}
-      ${kpi(ASG.filter(a => a.status === 'submitted').length, 'tk_k_review', 'rev')}
-      ${kpi(live.filter(a => isOverdue(taskOf(a.task_id), a)).length, 'tk_k_overdue', 'over')}
-      ${kpi(live.filter(a => a.status === 'approved' && taskOf(a.task_id)?.year_id === year).length, 'tk_k_done', 'ok')}</div>
-    <div class="card tk-table-wrap"><table class="tk-table"><thead><tr><th>${esc(t('tk_s_staff'))}</th><th>${esc(t('tk_s_given'))}</th><th>${esc(t('tk_s_done'))}</th>
-      <th>${esc(t('tk_s_ontime'))}</th><th>${esc(t('tk_s_active'))}</th><th>${esc(t('tk_s_overdue'))}</th></tr></thead><tbody>
-      ${rows.map(([id, p]) => `<tr><td>${esc(nm(id))}${pos(id) ? `<br><small class="muted">${esc(pos(id))}</small>` : ''}</td><td>${p.given}</td><td>${p.done}</td>
-        <td>${p.done ? Math.round(100 * p.ontime / p.done) + '%' : '—'}</td><td>${p.active}</td><td class="${p.over ? 'tk-red' : ''}">${p.over}</td></tr>`).join('')}
-    </tbody></table></div>`;
+  return Object.entries(per).map(([id, p]) => ({ id, ...p,
+    avg: p.days.length ? Math.round(10 * p.days.reduce((s, d) => s + d, 0) / p.days.length) / 10 : null,
+    score: p.given ? Math.round(100 * p.ontime / p.given) : 0 }))
+    .sort((x, y) => y.score - x.score || y.given - x.given || nm(x.id).localeCompare(nm(y.id)));
+}
+function periodKpis(rows) {
+  const live = rows.filter(r => r.a.status !== 'declined');
+  const done = live.filter(r => r.a.status === 'approved');
+  return { tasks: new Set(live.map(r => r.tk.id)).size, given: live.length, done: done.length,
+    ontime: done.length ? Math.round(100 * done.filter(r => !lateDone(r.tk, r.a)).length / done.length) : null,
+    over: live.filter(r => isOverdue(r.tk, r.a)).length };
+}
+function viewStats() {
+  const now = monthKey(new Date());
+  const months = [...new Set([now, ...TASKS.map(tk => monthKey(taskDate(tk)))])].sort().reverse().slice(0, 18);
+  if (!state.per) state.per = now;
+  const rows = periodRows(state.per), stats = personStats(rows), k = periodKpis(rows);
+  const kpi = (n, label, cls = '') => `<div class="card tk-kpi ${cls}"><b>${n ?? '—'}</b><span>${esc(t(label))}</span></div>`;
+  $('view').innerHTML = `<div class="card tk-rep-bar">
+      <label for="perSel">${esc(t('tk_period'))}</label>
+      <select id="perSel">${months.map(m => `<option value="${m}" ${state.per === m ? 'selected' : ''}>${esc(monthName(m))}</option>`).join('')}
+        <option value="year" ${state.per === 'year' ? 'selected' : ''}>${esc(periodLabel('year'))}</option></select>
+      <span class="tk-rep-btns"><button class="btn sm" id="repXlsx">${icon('download', 15)} ${esc(t('tk_xlsx'))}</button>
+      <button class="btn ghost sm" id="repPdf">${icon('file', 15)} ${esc(t('tk_print'))}</button></span>
+      <p class="muted small">${esc(t('tk_rep_hint'))}</p></div>
+    <div class="tk-kpis">
+      ${kpi(k.given, 'tk_k_given')}${kpi(k.done, 'tk_k_accepted', 'ok')}
+      ${kpi(k.ontime == null ? null : k.ontime + '%', 'tk_k_ontime', 'rev')}${kpi(k.over, 'tk_k_overdue', 'over')}</div>
+    ${stats.length ? `<div class="card tk-table-wrap"><table class="tk-table tk-stats"><thead><tr><th>${esc(t('tk_s_staff'))}</th>
+      <th>${esc(t('tk_s_given'))}</th><th>${esc(t('tk_s_done'))}</th><th>${esc(t('tk_s_ontime'))}</th><th>${esc(t('tk_s_late'))}</th>
+      <th>${esc(t('tk_s_returned'))}</th><th>${esc(t('tk_s_review'))}</th><th>${esc(t('tk_s_overdue'))}</th><th>${esc(t('tk_s_avg'))}</th><th>${esc(t('tk_s_score'))}</th></tr></thead><tbody>
+      ${stats.map(p => `<tr><td>${esc(nm(p.id))}${pos(p.id) ? `<br><small class="muted">${esc(pos(p.id))}</small>` : ''}${p.declined ? `<br><small class="muted">${esc(t('tk_st_declined'))}: ${p.declined}</small>` : ''}</td>
+        <td>${p.given}</td><td>${p.done}</td><td>${p.ontime}</td><td class="${p.late ? 'tk-amber' : ''}">${p.late}</td><td>${p.returned}</td>
+        <td>${p.review}</td><td class="${p.over ? 'tk-red' : ''}">${p.over}</td><td>${p.avg ?? '—'}</td>
+        <td><div class="tk-score"><i class="${p.score >= 80 ? 'ok' : p.score >= 50 ? 'mid' : 'low'}" style="width:${p.score}%"></i></div><b>${p.score}%</b></td></tr>`).join('')}
+    </tbody></table></div>` : emptyState('chart', t('tk_rep_none'))}`;
+  $('perSel').onchange = (e) => { state.per = e.target.value; viewStats(); };
+  $('repXlsx').onclick = () => exportXlsx(state.per);
+  $('repPdf').onclick = () => printReport(state.per);
+}
+const statusText = (tk, a) => t('tk_st_' + (isOverdue(tk, a) ? 'overdue' : a.status));
+function exportXlsx(per) {
+  const rows = periodRows(per), stats = personStats(rows), k = periodKpis(rows), label = periodLabel(per);
+  const sum = [[t('tk_s_staff'), t('tk_pos'), t('tk_s_given'), t('tk_s_done'), t('tk_s_ontime'), t('tk_s_late'), t('tk_s_returned'),
+    t('tk_s_review'), t('tk_s_active'), t('tk_s_overdue'), t('tk_st_declined'), t('tk_s_avg'), t('tk_s_score') + ', %'],
+    ...stats.map(p => [nm(p.id), pos(p.id), p.given, p.done, p.ontime, p.late, p.returned, p.review, p.active, p.over, p.declined, p.avg ?? '', p.score]),
+    [], [t('tk_k_given'), '', k.given], [t('tk_k_accepted'), '', k.done], [t('tk_k_ontime') + ', %', '', k.ontime ?? ''], [t('tk_k_overdue'), '', k.over]];
+  const list = [[t('tk_f_title'), t('tk_cat'), t('tk_pri'), t('tk_given_by'), t('tk_staff'), t('tk_given_on'), t('tk_f_due'), t('tk_st_col'),
+    t('tk_submitted_on'), t('tk_accepted_on'), t('tk_s_ontime'), t('tk_s_returned'), t('tk_report_no')],
+    ...rows.sort((x, y) => new Date(taskDate(x.tk)) - new Date(taskDate(y.tk))).map(({ a, tk }) => [tk.title, t('tk_cat_' + tk.category), t('tk_pri_' + tk.priority),
+      nm(tk.created_by), nm(a.assignee), fmtDate(tk.created_at), tk.due_at ? fmtDateTime(tk.due_at) : '', statusText(tk, a),
+      a.submitted_at ? fmtDateTime(a.submitted_at) : '', a.reviewed_at && a.status === 'approved' ? fmtDateTime(a.reviewed_at) : '',
+      a.status === 'approved' ? t(lateDone(tk, a) ? 'tk_late' : 'tk_on_time') : '', RETURNS[a.id] || 0, a.report_no || ''])];
+  const title = `${t('tk_rep_title')} — ${label}`;
+  downloadXlsx(`${t('tk_rep_file')}-${per}.xlsx`, [
+    { name: t('tk_sheet_sum'), title, rows: sum, widths: [32, 30, 10, 11, 11, 10, 12, 12, 12, 12, 11, 14, 11] },
+    { name: t('tk_sheet_tasks'), title, rows: list, widths: [44, 13, 11, 26, 26, 14, 17, 15, 17, 17, 12, 11, 17] }]);
+}
+function printReport(per) {
+  const rows = periodRows(per), stats = personStats(rows), k = periodKpis(rows);
+  const over = rows.filter(r => isOverdue(r.tk, r.a)).sort((x, y) => new Date(x.tk.due_at) - new Date(y.tk.due_at));
+  $('printArea').innerHTML = `<div class="slip rep">
+    <div class="slip-head"><img src="/logo-80.png" alt=""><div><b>${esc(t('school'))}</b><span>${esc(t('tk_rep_title'))}</span></div></div>
+    <h2 class="rep-per">${esc(periodLabel(per))}</h2>
+    <p class="rep-made">${esc(t('tk_rep_made', { d: fmtDateTime(new Date()) }))}</p>
+    <div class="rep-kpis"><div><b>${k.given}</b>${esc(t('tk_k_given'))}</div><div><b>${k.done}</b>${esc(t('tk_k_accepted'))}</div>
+      <div><b>${k.ontime == null ? '—' : k.ontime + '%'}</b>${esc(t('tk_k_ontime'))}</div><div><b>${k.over}</b>${esc(t('tk_k_overdue'))}</div></div>
+    <table class="rep-t"><thead><tr><th>№</th><th>${esc(t('tk_s_staff'))}</th><th>${esc(t('tk_s_given'))}</th><th>${esc(t('tk_s_done'))}</th>
+      <th>${esc(t('tk_s_ontime'))}</th><th>${esc(t('tk_s_late'))}</th><th>${esc(t('tk_s_returned'))}</th><th>${esc(t('tk_s_overdue'))}</th><th>${esc(t('tk_s_score'))}</th></tr></thead>
+      <tbody>${stats.map((p, i) => `<tr><td>${i + 1}</td><td>${esc(nm(p.id))}${pos(p.id) ? `<br><small>${esc(pos(p.id))}</small>` : ''}</td><td>${p.given}</td><td>${p.done}</td>
+        <td>${p.ontime}</td><td>${p.late}</td><td>${p.returned}</td><td>${p.over}</td><td><b>${p.score}%</b></td></tr>`).join('') || `<tr><td colspan="9">${esc(t('tk_rep_none'))}</td></tr>`}</tbody></table>
+    ${over.length ? `<h3>${esc(t('tk_rep_overdue_list'))}</h3><table class="rep-t"><tbody>${over.map(({ a, tk }) =>
+      `<tr><td>${esc(nm(a.assignee))}</td><td>${esc(tk.title)}</td><td>${esc(fmtDateTime(tk.due_at))}</td><td>${esc(statusText(tk, a))}</td></tr>`).join('')}</tbody></table>` : ''}
+    <p class="rep-note">${esc(t('tk_rep_note'))}</p>
+    <div class="rep-sign"><span>${esc(t('tk_rep_sign'))}</span><i></i><span>${esc(nm(ME.user.id))}</span></div>
+  </div>`;
+  document.body.classList.add('print-slip');
+  setTimeout(() => { window.print(); }, 50);
 }
 
 /* ---------------- Task view ---------------- */

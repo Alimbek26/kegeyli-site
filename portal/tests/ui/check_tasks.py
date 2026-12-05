@@ -74,7 +74,7 @@ def data_for(me_id):
     return {'people': people, 'verify': verify, 'tables': {
         'profiles': [{'id': me_id, 'full_name': me['full_name'], 'role': 'teacher', 'avatar_path': None}],
         'staff_tasks': mine_tasks, 'staff_task_assignees': mine_rows, 'staff_task_events': events,
-        'notifications': notifs if me_id == DIR else [], 'telegram_links': []}}
+        'notifications': notifs if me_id == DIR else [], 'telegram_links': [], 'announcements': [], 'events': []}}
 
 problems = []
 cases = [('mgr', DIR, True, ['given', 'review', 'archive', 'stats', 't1', 'new']), ('staff', T1, False, ['mine', 't1', 't2', 't3'])]
@@ -108,6 +108,33 @@ with sync_playwright() as p:
         if pg.evaluate('document.documentElement.scrollWidth') > 392: problems.append(f'{lang} report.html scrolls sideways')
         for e in errs: problems.append(f'{lang} report.html JS error {e}')
         pg.screenshot(path=f'{OUT}/{lang}-report.png', full_page=True); pg.close()
+    # monthly report: Excel download (opened again to check it) and the printable PDF; dashboard card
+    import zipfile
+    for who, me_id, mgr in [('mgr', DIR, True), ('staff', T1, False)]:
+        pg = br.new_page(viewport={'width': 1100, 'height': 1300}, accept_downloads=True)
+        pg.route('**/supabase-js@2', lambda r: r.fulfill(body=FAKE, content_type='application/javascript'))
+        pg.add_init_script(f"window.__D={json.dumps(data_for(me_id))};window.__ME={json.dumps({'id': me_id, 'mgr': mgr})};localStorage.setItem('portal-lang','kaa');window.print=()=>{{}};")
+        errs = []; pg.on('pageerror', lambda e: errs.append(str(e)))
+        pg.goto(f'http://127.0.0.1:{port}/portal/dashboard.html'); pg.wait_for_timeout(700)
+        if pg.locator('#tasksCard:not([hidden]) .db-exp').count() < 1: problems.append(f'dashboard {who}: tasks card missing')
+        pg.screenshot(path=f'{OUT}/kaa-dashboard-{who}.png', full_page=True)
+        for e in errs: problems.append(f'dashboard {who}: JS error {e}')
+        if not mgr: pg.close(); continue
+        pg.goto(f'http://127.0.0.1:{port}/portal/tasks.html#stats'); pg.wait_for_timeout(500)
+        with pg.expect_download() as dl: pg.click('#repXlsx')
+        path = f'{OUT}/report.xlsx'; dl.value.save_as(path)
+        try:
+            import openpyxl
+            wb = openpyxl.load_workbook(path)
+            if len(wb.sheetnames) != 2 or wb.worksheets[0].max_row < 3: problems.append('xlsx: wrong sheets or empty summary')
+        except ImportError:
+            if 'xl/workbook.xml' not in zipfile.ZipFile(path).namelist(): problems.append('xlsx: broken file')
+        pg.select_option('#perSel', 'year'); pg.wait_for_timeout(200)
+        pg.click('#repPdf'); pg.wait_for_timeout(200); pg.emulate_media(media='print')
+        if pg.locator('.slip.rep .rep-t').count() < 1: problems.append('monthly report: print view missing')
+        pg.pdf(path=f'{OUT}/monthly-report.pdf', format='A4')
+        for e in errs: problems.append(f'stats: JS error {e}')
+        pg.close()
     # the printable acceptance slip with its QR code
     pg = br.new_page(viewport={'width': 1000, 'height': 1300})
     pg.route('**/supabase-js@2', lambda r: r.fulfill(body=FAKE, content_type='application/javascript'))

@@ -64,6 +64,7 @@ function upcomingRow(item) {
 
   const student = p.role === 'student';
   const now = Date.now();
+  if (isStaff(p)) tasksCard(p).catch(e => console.warn('tasks card', e));
   if (!LEARNING_ON()) return simpleDashboard(p);
   const [annRes, lessonRes, appRes, pendRes] = await Promise.all([
     sb.from('announcements').select('*').order('created_at', { ascending: false }).limit(10),
@@ -233,4 +234,69 @@ async function studentSchoolCard() {
     <div class="db-acts"><a class="btn sm" href="student.html">${icon('user', 14)} ${esc(t('sp_my'))}</a>
       <a class="btn ghost sm" href="profile.html#certificates">${icon('award', 14)} ${esc(t('my_certificates'))}</a></div>`;
   return true;
+}
+
+/* ---------- Dashboard card: tasks from the assignment planner (staff) ---------- */
+async function tasksCard(p) {
+  const box = $('tasksCard');
+  const [{ data: mgr }, tk, as] = await Promise.all([
+    sb.rpc('can_assign_tasks'),
+    sb.from('staff_tasks').select('id, title, category, priority, due_at, status, created_by, created_at'),
+    sb.from('staff_task_assignees').select('id, task_id, assignee, status, submitted_at, reviewed_at')
+  ]);
+  if (tk.error || as.error) return;
+  const me = (await sb.auth.getSession()).data.session.user.id;
+  const tasks = tk.data || [], asg = as.data || [];
+  const task = (id) => tasks.find(x => x.id === id);
+  const OPEN = ['assigned', 'accepted', 'returned'];
+  const over = (t0, a) => t0.status === 'open' && t0.due_at && new Date(t0.due_at) < Date.now() && OPEN.includes(a.status);
+  const mine = asg.filter(a => a.assignee === me && OPEN.includes(a.status) && task(a.task_id)?.status === 'open')
+    .map(a => ({ a, t0: task(a.task_id) })).sort((x, y) => (x.t0.due_at ? new Date(x.t0.due_at) : 9e15) - (y.t0.due_at ? new Date(y.t0.due_at) : 9e15));
+  const review = asg.filter(a => a.status === 'submitted' && (task(a.task_id)?.created_by === me || p.role === 'admin'));
+  if (!mine.length && !mgr && !asg.some(a => a.assignee === me)) return;   // staff who never had a task: no card
+  const rel = (d) => { const n = daysLeft(String(d).slice(0, 10)); return n < 0 ? t('tk_due_ago', { x: t('tk_days', { n: -n }) }) : n === 0 ? t('today') : t('tk_due_in', { x: t('tk_days', { n }) }); };
+  const row = ({ a, t0 }) => {
+    const late = over(t0, a), st = late ? 'overdue' : a.status;
+    const d = t0.due_at ? new Date(t0.due_at) : null;
+    return `<li><a class="db-exp" href="tasks.html#t${t0.id}">
+      <span class="db-exp-d ${late ? 'due' : ''}">${d ? `<b>${d.getDate()}</b><small>${esc(monShort(d.getMonth()))}</small>` : icon('clock', 16)}</span>
+      <span class="db-exp-t"><b>${esc(t0.title)}</b><small class="muted">${esc(t('tk_cat_' + t0.category))}${d ? ' · ' + esc(rel(t0.due_at)) : ''}</small></span>
+      <span class="tk-st ${st}">${esc(t('tk_st_' + st))}</span></a></li>`;
+  };
+  // this month for managers: reports accepted vs tasks due this month
+  let month = '';
+  if (mgr) {
+    const ym = new Date().toISOString().slice(0, 7);
+    const inMonth = asg.filter(a => !['removed', 'declined'].includes(a.status) && task(a.task_id)?.status !== 'cancelled'
+      && String(task(a.task_id)?.due_at || task(a.task_id)?.created_at || '').slice(0, 7) === ym);
+    const done = inMonth.filter(a => a.status === 'approved');
+    const onTime = done.filter(a => { const t0 = task(a.task_id); return !t0.due_at || !a.submitted_at || new Date(a.submitted_at) <= new Date(t0.due_at); });
+    const nOver = asg.filter(a => task(a.task_id) && over(task(a.task_id), a)).length;
+    const pct = inMonth.length ? Math.round(100 * done.length / inMonth.length) : 0;
+    month = `<h3 class="db-sub">${icon('chart', 15)} ${esc(t('tk_db_month'))}</h3>
+      <p class="small" style="margin:0 0 6px">${esc(t('tk_progress', { a: done.length, b: inMonth.length }))}${done.length ? ` · ${esc(t('tk_k_ontime'))}: ${Math.round(100 * onTime.length / done.length)}%` : ''}${nOver ? ` · <span class="due">${esc(t('tk_st_overdue'))}: ${nOver}</span>` : ''}</p>
+      <div class="meter db-meter"><i style="width:${pct}%"></i></div>
+      <a class="btn ghost sm" style="margin-top:12px" href="tasks.html#stats">${icon('download', 14)} ${esc(t('tk_xlsx'))} / PDF</a>`;
+  }
+  const nOverMine = mine.filter(x => over(x.t0, x.a)).length;
+  // reports waiting for this manager (oldest first), with the staff member's name
+  let revList = '';
+  if (review.length) {
+    const q = review.slice().sort((x, y) => new Date(x.submitted_at) - new Date(y.submitted_at)).slice(0, 4);
+    const { data: ppl } = await sb.rpc('task_names', { ids: [...new Set(q.map(a => a.assignee))] });
+    const who = {}; (ppl || []).forEach(x => { who[x.id] = x.full_name; });
+    revList = `<h3 class="db-sub">${icon('file', 15)} ${esc(t('tk_db_waiting'))} <span class="badge">${review.length}</span></h3>
+      <ul class="db-exp-list">${q.map(a => `<li><a class="db-exp" href="tasks.html#t${a.task_id}">
+        <span class="db-exp-d">${icon('file', 16)}</span>
+        <span class="db-exp-t"><b>${esc(task(a.task_id).title)}</b><small class="muted">${esc(who[a.assignee] || '—')} · ${esc(fmtDateTime(a.submitted_at))}</small></span>
+        <span class="tk-st submitted">${esc(t('tk_st_submitted'))}</span></a></li>`).join('')}</ul>`;
+  }
+  box.innerHTML = `<div class="card-h"><h2><span class="ic">${icon('check', 18)}</span> ${esc(t('tk_title'))}</h2>
+      <a class="btn ghost sm" href="tasks.html">${esc(t('tk_db_all'))} →</a></div>
+    <div class="db-tk-chips"><a href="tasks.html#mine" class="chip">${esc(t('tk_db_todo'))} <b>${mine.length}</b></a>
+      ${nOverMine ? `<a href="tasks.html#mine" class="chip db-red">${esc(t('tk_st_overdue'))} <b>${nOverMine}</b></a>` : ''}
+      ${mgr ? `<a href="tasks.html#review" class="chip ${review.length ? 'db-gold' : ''}">${esc(t('tk_db_waiting'))} <b>${review.length}</b></a>` : ''}</div>
+    ${mine.length ? `<ul class="db-exp-list">${mine.slice(0, 5).map(row).join('')}</ul>` : mgr ? '' : `<p class="muted small">${esc(t('tk_db_none'))}</p>`}
+    ${revList}${month}`;
+  box.hidden = false;
 }
