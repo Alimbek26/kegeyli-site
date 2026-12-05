@@ -223,6 +223,13 @@ FLAGS = {
 
 _I = lambda d: f'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{d}</svg>'
 PAGES.extend(PRJ.SUBS)
+# Pages kept out of search engines (noindex + left out of the sitemap). Google reported them as
+# "Soft 404" / "Duplicate without user-selected canonical" because they have no public content of their own:
+# - seminar pages whose topic is not decided yet (near-identical "topic to be announced" placeholders);
+#   each one is indexed automatically as soon as its topic is filled in seminars.py
+# - personal tools whose data stays on the visitor's phone (empty for Google)
+NOINDEX = (set(ALU.NOINDEX) | {"abroad/plan/", "abroad/applications/"}
+           | {sub for sub, s in SEM.PSUBS.items() if not SEM.topic(s, 0).strip()})
 NAV_ICON = {
  "games": (_I('<rect x="2" y="7" width="20" height="11" rx="5"/><path d="M7 11v3M5.5 12.5h3"/><circle cx="15.5" cy="11.5" r=".9"/><circle cx="18" cy="13.5" r=".9"/>'), "#4338ca"),
  "projects": (_I('<path d="M12 2 3 7l9 5 9-5-9-5z"/><path d="m3 12 9 5 9-5M3 17l9 5 9-5"/>'), "#c2410c"),
@@ -1467,7 +1474,7 @@ def page(lang, sub=""):
 <meta name="google-site-verification" content="_ZceBwu3dQ0Ez7WnYUB7kfIozHncBke8m_cyXPJIzLg" />
 <link rel="canonical" href="{url}">
 {alts}
-<meta name="robots" content="{"noindex, follow" if sub in ALU.NOINDEX else "index, follow"}">
+<meta name="robots" content="{"noindex, follow" if sub in NOINDEX else "index, follow"}">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="{t['og_locale']}">
 <meta property="og:site_name" content="{t['brand']}">
@@ -1811,7 +1818,7 @@ def contact_page(t, lang, sub):
 
 def sitemap():
     rows = []
-    for sub in [x for x in PAGES if x not in ALU.NOINDEX]:
+    for sub in [x for x in PAGES if x not in NOINDEX]:
         for l in ORDER:
             alts = "".join(f'\n    <xhtml:link rel="alternate" hreflang="{a}" href="{DOMAIN + path(a) + sub}"/>' for a in ORDER)
             rows.append(f"  <url>\n    <loc>{DOMAIN + path(l) + sub}</loc>{alts}\n    <lastmod>{_dt.date.today().isoformat()}</lastmod>\n  </url>")
