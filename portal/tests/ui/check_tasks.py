@@ -28,6 +28,8 @@ tasks = [
      'due_at': iso(now - timedelta(days=1)), 'requires_file': True, 'files': [], 'year_id': '2026/2027', 'status': 'open', 'created_by': DIR, 'created_at': iso(now - timedelta(days=6))},
     {'id': 3, 'title': 'Choraklik reja', 'description': 'Reja', 'category': 'plan', 'priority': 'normal',
      'due_at': iso(now - timedelta(days=10)), 'requires_file': True, 'files': [], 'year_id': '2026/2027', 'status': 'closed', 'created_by': DIR, 'created_at': iso(now - timedelta(days=20))},
+    {'id': 4, 'title': 'Metodbirlespe esabatı: matematika', 'description': None, 'category': 'report', 'priority': 'high', 'parent_assignment_id': 3,
+     'due_at': iso(now + timedelta(days=1)), 'requires_file': True, 'files': [], 'year_id': '2026/2027', 'status': 'open', 'created_by': T3, 'created_at': iso(now - timedelta(days=2))},
 ]
 A = lambda i, t, who, st, **k: {'id': i, 'task_id': t, 'assignee': who, 'status': st, 'accepted_at': None, 'decline_reason': None, 'report_text': None,
                                'report_files': [], 'submitted_at': None, 'review_note': None, 'reviewed_by': None, 'reviewed_at': None, 'report_no': None, 'check_code': None, **k}
@@ -36,6 +38,8 @@ asg = [
     A(3, 1, T3, 'assigned'), A(4, 2, T1, 'returned', review_note='Qol hám mór qoyılmaǵan'), A(5, 2, T2, 'declined', decline_reason='Kasallıq varaǵında'),
     A(6, 3, T1, 'approved', report_files=[f(2, 'Reja.pdf')], submitted_at=iso(now - timedelta(days=11)), reviewed_by=DIR, reviewed_at=iso(now - timedelta(days=9)),
       report_no='KQM-H-2026-0001', check_code='K7PX2M'),
+    A(7, 4, T1, 'approved', report_files=[f(3, 'Matematika.pdf')], submitted_at=iso(now - timedelta(hours=20)), reviewed_by=T3, reviewed_at=iso(now - timedelta(hours=10)),
+      report_no='KQM-H-2026-0002', check_code='ABCD23'),
 ]
 events = [{'id': 1, 'task_id': 1, 'assignment_id': None, 'actor': DIR, 'kind': 'created', 'note': None, 'at': iso(now - timedelta(days=3))},
           {'id': 2, 'task_id': 1, 'assignment_id': 1, 'actor': T1, 'kind': 'accepted', 'note': None, 'at': iso(now - timedelta(days=2))},
@@ -53,7 +57,7 @@ function builder(name){ let rows=(D.tables[name]||[]).slice(), single=false;
     then(ok,bad){return Promise.resolve({data:single?rows[0]||null:rows,error:null}).then(ok,bad)}};
   const P=new Proxy(b,{get:(o,k)=>(k in o?o[k]:()=>P)}); return P; }
 function rpc(name,a){ let data=null;
-  if(name==='can_assign_tasks') data=ME.mgr; else if(name==='task_people') data=D.people;
+  if(name==='can_assign_tasks') data=ME.mgr; else if(name==='task_level') data=ME.mgr?(ME.level||'director'):null; else if(name==='task_people') data=D.people;
   else if(name==='task_names') data=D.people.filter(p=>a.ids.includes(p.id)); else if(name==='verify_staff_report') data=D.verify;
   window.__RPC=(window.__RPC||[]).concat([name]); return Promise.resolve({data,error:null}); }
 window.supabase={createClient:()=>({auth:{getSession:async()=>({data:{session:{access_token:'x',user:{id:ME.id,email:'x@x'}}}}),signOut:async()=>({})},
@@ -68,8 +72,9 @@ srv = socketserver.TCPServer(('127.0.0.1', 0), H); port = srv.server_address[1]
 threading.Thread(target=srv.serve_forever, daemon=True).start()
 
 def data_for(me_id):
-    mine_rows = asg if me_id == DIR else [a for a in asg if a['assignee'] == me_id]
-    mine_tasks = tasks if me_id == DIR else [t for t in tasks if any(a['task_id'] == t['id'] for a in mine_rows)]
+    mgr = me_id in (DIR, T3)
+    mine_rows = asg if mgr else [a for a in asg if a['assignee'] == me_id]
+    mine_tasks = tasks if mgr else [t for t in tasks if any(a['task_id'] == t['id'] for a in mine_rows)]
     me = next(p for p in people if p['id'] == me_id)
     return {'people': people, 'verify': verify, 'tables': {
         'profiles': [{'id': me_id, 'full_name': me['full_name'], 'role': 'teacher', 'avatar_path': None}],
@@ -77,7 +82,7 @@ def data_for(me_id):
         'notifications': notifs if me_id == DIR else [], 'telegram_links': [], 'announcements': [], 'events': []}}
 
 problems = []
-cases = [('mgr', DIR, True, ['given', 'review', 'archive', 'stats', 't1', 'new']), ('staff', T1, False, ['mine', 't1', 't2', 't3'])]
+cases = [('mgr', DIR, True, ['given', 'review', 'archive', 'stats', 't1', 'new']), ('deputy', T3, 'deputy', ['mine', 't1', 'new/from/3', 't4']), ('staff', T1, False, ['mine', 't1', 't2', 't3', 't4'])]
 with sync_playwright() as p:
     br = p.chromium.launch()
     for lang in ['kaa', 'en', 'uz', 'ru']:
@@ -88,7 +93,7 @@ with sync_playwright() as p:
                 pg.on('pageerror', lambda e: errs.append(str(e)))
                 pg.on('console', lambda m: m.type == 'error' and 'Failed to load resource' not in m.text and errs.append(m.text))
                 pg.route('**/supabase-js@2', lambda r: r.fulfill(body=FAKE, content_type='application/javascript'))
-                pg.add_init_script(f"window.__D={json.dumps(data_for(me_id))};window.__ME={json.dumps({'id': me_id, 'mgr': mgr})};localStorage.setItem('portal-lang','{lang}');")
+                pg.add_init_script(f"window.__D={json.dumps(data_for(me_id))};window.__ME={json.dumps({'id': me_id, 'mgr': bool(mgr), 'level': mgr if isinstance(mgr, str) else None})};localStorage.setItem('portal-lang','{lang}');")
                 for v in views:
                     pg.goto(f'http://127.0.0.1:{port}/portal/tasks.html#{v}')
                     pg.wait_for_timeout(450)

@@ -26,11 +26,11 @@ update public.profiles set role = 'admin' where id = '00000000-0000-0000-0000-00
 update public.profiles set role = 'teacher' where id in ('00000000-0000-0000-0000-0000000000b1', '00000000-0000-0000-0000-0000000000b2',
   '00000000-0000-0000-0000-0000000000c1', '00000000-0000-0000-0000-0000000000c2');
 update public.profiles set role = 'student' where id = '00000000-0000-0000-0000-0000000000d1';
-insert into public.teachers (slug, full_name, kind, position, profile_id, can_assign_tasks) values
-  ('t-dir', 'Direktor Feruza', 'leader', 'Mektep direktorı', '00000000-0000-0000-0000-0000000000b1', true),
-  ('t-lib', 'Kitapxanashi Gul', 'leader', 'Kitapxanashı', '00000000-0000-0000-0000-0000000000b2', false),
-  ('t-c1', 'Teacher One', 'teacher', null, '00000000-0000-0000-0000-0000000000c1', false)
-on conflict (slug) do update set profile_id = excluded.profile_id, can_assign_tasks = excluded.can_assign_tasks;
+insert into public.teachers (slug, full_name, kind, position, profile_id, task_level) values
+  ('t-dir', 'Direktor Feruza', 'leader', 'Mektep direktorı', '00000000-0000-0000-0000-0000000000b1', 'director'),
+  ('t-lib', 'Kitapxanashi Gul', 'leader', 'Kitapxanashı', '00000000-0000-0000-0000-0000000000b2', null),
+  ('t-c1', 'Teacher One', 'teacher', null, '00000000-0000-0000-0000-0000000000c1', null)
+on conflict (slug) do update set profile_id = excluded.profile_id, task_level = excluded.task_level;
 -- report files the teachers "uploaded"
 insert into public.files (id, visibility, key, name, mime, size, purpose, status, owner_id) values
   ('11111111-1111-1111-1111-111111111111', 'private', 'task-report/a.pdf', 'Hisobot.pdf', 'application/pdf', 1000, 'task-report', 'ready', '00000000-0000-0000-0000-0000000000c1'),
@@ -42,7 +42,7 @@ set role authenticated;
 -- ---------- who can give tasks ----------
 select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-0000000000b1', false);
 select public.test_ok(public.can_assign_tasks(), 'the director can give tasks');
-select public.test_ok((select count(*) >= 5 from public.task_people()), 'the director sees the staff list for choosing people');
+select public.test_ok((select count(*) = 4 from public.task_people()), 'the director sees the staff list (everyone but themselves)');
 select public.test_ok((select count(*) = 0 from public.task_people() where id = '00000000-0000-0000-0000-0000000000d1'), 'students are not in the staff list');
 create temp table ids (k text primary key, v bigint);
 grant all on ids to authenticated;
