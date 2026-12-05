@@ -1,0 +1,143 @@
+// Supabase Edge Function "notify": sends portal notifications (sql/20) to Telegram and links Telegram chats.
+// Deployed with verify_jwt = false because Telegram calls it too; every request is checked below.
+// Callers:
+//   · Telegram (webhook, header X-Telegram-Bot-Api-Secret-Token = TG_WEBHOOK_SECRET): "/start <code>" links a chat.
+//   · The portal (Authorization: Bearer <user token>), POST JSON:
+//       {action:"flush"}  → send notifications not yet sent (anyone signed in may ask; it is idempotent)
+//       {action:"bot"}    → {username} of the bot, for the "Connect Telegram" link
+//       {action:"setup"}  → admin only: point the bot's webhook at this function
+// Secrets needed: TELEGRAM_BOT_TOKEN (from @BotFather), TG_WEBHOOK_SECRET (any long random text).
+import "jsr:@supabase/functions-js/edge-runtime.d.ts";
+import { createClient } from "npm:@supabase/supabase-js@2";
+
+const env = (k: string, d?: string) => Deno.env.get(k) ?? d ?? "";
+const TOKEN = env("TELEGRAM_BOT_TOKEN");
+const HOOK_SECRET = env("TG_WEBHOOK_SECRET");
+const SITE = "https://kegeyliqm.uz/portal/";
+
+const cors = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+  "Access-Control-Allow-Methods": "POST, OPTIONS",
+};
+const json = (body: unknown, status = 200) =>
+  new Response(JSON.stringify(body), { status, headers: { ...cors, "Content-Type": "application/json" } });
+
+function serverKey(): string {
+  try {
+    const keys = JSON.parse(env("SUPABASE_SECRET_KEYS", "{}"));
+    const v = keys.default ?? Object.values(keys)[0];
+    if (typeof v === "string" && v) return v;
+  } catch { /* ignore */ }
+  return env("SUPABASE_SERVICE_ROLE_KEY");
+}
+const admin = createClient(env("SUPABASE_URL"), serverKey(), { auth: { persistSession: false, autoRefreshToken: false } });
+
+async function tg(method: string, payload: unknown) {
+  const r = await fetch(`https://api.telegram.org/bot${TOKEN}/${method}`, {
+    method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload),
+  });
+  return r.json().catch(() => ({ ok: false }));
+}
+const escHtml = (s: string) => s.replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]!));
+
+// Message headings (Karakalpak first, Uzbek below, so everyone understands)
+const HEAD: Record<string, string> = {
+  task_new: "📌 Jańa tapsırma · Yangi topshiriq",
+  task_due: "🗓 Múddet ózgerdi · Muddat o‘zgardi",
+  task_cancelled: "✖️ Tapsırma biykar etildi · Topshiriq bekor qilindi",
+  task_accepted: "👍 Tapsırma qabıl etildi · Topshiriq qabul qilindi",
+  task_declined: "⚠️ Tapsırmadan bas tartıldı · Topshiriqdan voz kechildi",
+  report_submitted: "📄 Jańa esabat · Yangi hisobot",
+  report_approved: "✅ Esabatıńız qabıl etildi · Hisobotingiz qabul qilindi",
+  report_returned: "↩️ Esabat qaytarıldı · Hisobot qaytarildi",
+};
+
+async function flush() {
+  const since = new Date(Date.now() - 2 * 86400000).toISOString();
+  const { data: rows, error } = await admin.from("notifications")
+    .select("id, user_id, kind, title, body, link").is("tg_sent_at", null).gte("created_at", since)
+    .order("created_at").limit(100);
+  if (error) throw error;
+  if (!rows?.length) return 0;
+  const users = [...new Set(rows.map((r) => r.user_id))];
+  const { data: links } = await admin.from("telegram_links").select("profile_id, chat_id").in("profile_id", users);
+  const chat: Record<string, number> = {};
+  (links ?? []).forEach((l) => { chat[l.profile_id] = l.chat_id; });
+  let sent = 0;
+  for (const n of rows) {
+    const c = chat[n.user_id];
+    if (!c) continue;
+    const text = `<b>${HEAD[n.kind] ?? "🔔 Portal"}</b>\n${escHtml(n.title)}` +
+      (n.body ? `\n\n${escHtml(String(n.body).slice(0, 600))}` : "");
+    const res = await tg("sendMessage", {
+      chat_id: c, text, parse_mode: "HTML", disable_web_page_preview: true,
+      reply_markup: n.link ? { inline_keyboard: [[{ text: "Portalda ashıw · Portalda ochish", url: SITE + n.link }]] } : undefined,
+    });
+    // Mark as handled even if the person blocked the bot, so it is not retried forever
+    await admin.from("notifications").update({ tg_sent_at: new Date().toISOString() }).eq("id", n.id);
+    if (res.ok) sent++;
+    else if (res.error_code === 403) await admin.from("telegram_links").delete().eq("chat_id", c);
+  }
+  return sent;
+}
+
+Deno.serve(async (req) => {
+  if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
+  if (req.method !== "POST") return json({ error: "method" }, 405);
+  if (!TOKEN) return json({ error: "Telegram is not configured yet" }, 503);
+
+  // ---- Telegram webhook ----
+  const hook = req.headers.get("X-Telegram-Bot-Api-Secret-Token");
+  if (hook !== null) {
+    if (!HOOK_SECRET || hook !== HOOK_SECRET) return json({ error: "forbidden" }, 403);
+    const upd = await req.json().catch(() => ({}));
+    const msg = upd.message;
+    if (!msg?.chat?.id || msg.chat.type !== "private") return json({ ok: true });
+    const m = String(msg.text ?? "").match(/^\/start\s+([0-9a-f]{32})$/);
+    if (!m) {
+      await tg("sendMessage", { chat_id: msg.chat.id, text: "Bul bot mektep portalınan xabar jiberedi. Baylanıstırıw ushın portalda «Telegramdı jalǵaw» túymesin basıń.\n\nBu bot maktab portalidan xabar yuboradi. Ulash uchun portalda «Telegramni ulash» tugmasini bosing." });
+      return json({ ok: true });
+    }
+    const { data: code } = await admin.from("telegram_link_codes").select("profile_id, created_at").eq("code", m[1]).maybeSingle();
+    if (!code || Date.now() - new Date(code.created_at).getTime() > 30 * 60000) {
+      await tg("sendMessage", { chat_id: msg.chat.id, text: "Kod eskirgen. Portalda qaytadan «Telegramdı jalǵaw»-dı basıń. · Kod eskirgan, qaytadan urinib ko‘ring." });
+      return json({ ok: true });
+    }
+    await admin.from("telegram_link_codes").delete().eq("code", m[1]);
+    await admin.from("telegram_links").delete().eq("chat_id", msg.chat.id);
+    await admin.from("telegram_links").upsert({ profile_id: code.profile_id, chat_id: msg.chat.id, username: msg.from?.username ?? null, linked_at: new Date().toISOString() });
+    const { data: p } = await admin.from("profiles").select("full_name").eq("id", code.profile_id).maybeSingle();
+    await tg("sendMessage", { chat_id: msg.chat.id, text: `✅ ${p?.full_name ?? ""}: Telegram jalǵandı. Endi tapsırmalar haqqında xabar usı jerge keledi.\nTelegram ulandi. Endi topshiriqlar haqida xabarlar shu yerga keladi.` });
+    return json({ ok: true });
+  }
+
+  // ---- Portal ----
+  const token = (req.headers.get("Authorization") ?? "").replace(/^Bearer /, "");
+  const { data: u } = await admin.auth.getUser(token);
+  if (!u?.user) return json({ error: "not signed in" }, 401);
+  const { data: prof } = await admin.from("profiles").select("id, role").eq("id", u.user.id).maybeSingle();
+  if (!prof || !["student", "teacher", "admin"].includes(prof.role)) return json({ error: "account not approved" }, 403);
+  const body = await req.json().catch(() => ({}));
+  try {
+    switch (body.action) {
+      case "flush": return json({ sent: await flush() });
+      case "bot": {
+        const me = await tg("getMe", {});
+        return json({ username: me?.result?.username ?? null });
+      }
+      case "setup": {
+        if (prof.role !== "admin") return json({ error: "admin only" }, 403);
+        if (!HOOK_SECRET) return json({ error: "set the TG_WEBHOOK_SECRET secret first" }, 400);
+        const res = await tg("setWebhook", {
+          url: env("SUPABASE_URL") + "/functions/v1/notify", secret_token: HOOK_SECRET, allowed_updates: ["message"],
+        });
+        return json(res);
+      }
+      default: return json({ error: "unknown action" }, 400);
+    }
+  } catch (e) {
+    console.error(e);
+    return json({ error: "server error" }, 500);
+  }
+});

@@ -1,0 +1,122 @@
+"""Renders tasks.html and report.html with invented sample data in headless Chrome:
+manager and staff views, 4 languages, phone (360 px) and desktop width.
+Fails on JavaScript errors, sideways scrolling on phones, or untranslated tk_ labels.
+Usage: python3 portal/tests/ui/check_tasks.py [output folder for screenshots]"""
+import http.server, json, os, socketserver, sys, threading
+from datetime import datetime, timedelta, timezone
+from playwright.sync_api import sync_playwright
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.abspath(os.path.join(HERE, '..', '..', '..'))
+OUT = sys.argv[1] if len(sys.argv) > 1 else '/tmp/kq-tasks'
+os.makedirs(OUT, exist_ok=True)
+now = datetime.now(timezone.utc)
+iso = lambda d: d.isoformat()
+U = lambda n: f'00000000-0000-0000-0000-0000000000{n}'
+DIR, T1, T2, T3 = U('b1'), U('c1'), U('c2'), U('c3')
+people = [
+    {'id': DIR, 'full_name': 'Direktorova Gúlbahar', 'job_title': 'Mektep direktorı', 'subject': None, 'kind': 'leader', 'avatar_path': None},
+    {'id': T1, 'full_name': 'Muǵallimova Gúlnara', 'job_title': None, 'subject': 'Matematika', 'kind': 'teacher', 'avatar_path': None},
+    {'id': T2, 'full_name': 'Oqıtıwshıev Bekbol', 'job_title': None, 'subject': 'Fizika', 'kind': 'teacher', 'avatar_path': None},
+    {'id': T3, 'full_name': 'Ustazova Zarina', 'job_title': 'Direktordıń orınbasarı', 'subject': None, 'kind': 'leader', 'avatar_path': None},
+]
+f = lambda i, n: {'path': f'r2:{i:08d}-0000-0000-0000-000000000000', 'name': n, 'size': 182000, 'type': 'application/pdf', 'sha256': 'ab' * 32}
+tasks = [
+    {'id': 1, 'title': 'Noyabr ayı boyınsha metodbirlespe esabatı', 'description': 'Esabatta:\n- ótkerilgen ashıq sabaqlar\n- olimpiadaǵa tayarlıq', 'category': 'report', 'priority': 'high',
+     'due_at': iso(now + timedelta(days=2)), 'requires_file': True, 'files': [f(9, 'Úlgi.docx')], 'year_id': '2026/2027', 'status': 'open', 'created_by': DIR, 'created_at': iso(now - timedelta(days=3))},
+    {'id': 2, 'title': 'Ata-analar jıynalısı protokolı', 'description': None, 'category': 'document', 'priority': 'urgent',
+     'due_at': iso(now - timedelta(days=1)), 'requires_file': True, 'files': [], 'year_id': '2026/2027', 'status': 'open', 'created_by': DIR, 'created_at': iso(now - timedelta(days=6))},
+    {'id': 3, 'title': 'Choraklik reja', 'description': 'Reja', 'category': 'plan', 'priority': 'normal',
+     'due_at': iso(now - timedelta(days=10)), 'requires_file': True, 'files': [], 'year_id': '2026/2027', 'status': 'closed', 'created_by': DIR, 'created_at': iso(now - timedelta(days=20))},
+]
+A = lambda i, t, who, st, **k: {'id': i, 'task_id': t, 'assignee': who, 'status': st, 'accepted_at': None, 'decline_reason': None, 'report_text': None,
+                               'report_files': [], 'submitted_at': None, 'review_note': None, 'reviewed_by': None, 'reviewed_at': None, 'report_no': None, 'check_code': None, **k}
+asg = [
+    A(1, 1, T1, 'accepted'), A(2, 1, T2, 'submitted', report_text='Tayın, fayl qosıldı.', report_files=[f(1, 'Esabat-noyabr.pdf')], submitted_at=iso(now - timedelta(hours=5))),
+    A(3, 1, T3, 'assigned'), A(4, 2, T1, 'returned', review_note='Qol hám mór qoyılmaǵan'), A(5, 2, T2, 'declined', decline_reason='Kasallıq varaǵında'),
+    A(6, 3, T1, 'approved', report_files=[f(2, 'Reja.pdf')], submitted_at=iso(now - timedelta(days=11)), reviewed_by=DIR, reviewed_at=iso(now - timedelta(days=9)),
+      report_no='KQM-H-2026-0001', check_code='K7PX2M'),
+]
+events = [{'id': 1, 'task_id': 1, 'assignment_id': None, 'actor': DIR, 'kind': 'created', 'note': None, 'at': iso(now - timedelta(days=3))},
+          {'id': 2, 'task_id': 1, 'assignment_id': 1, 'actor': T1, 'kind': 'accepted', 'note': None, 'at': iso(now - timedelta(days=2))},
+          {'id': 3, 'task_id': 1, 'assignment_id': 2, 'actor': T2, 'kind': 'submitted', 'note': None, 'at': iso(now - timedelta(hours=5))}]
+notifs = [{'id': 1, 'user_id': DIR, 'kind': 'report_submitted', 'title': tasks[0]['title'], 'body': None, 'link': 'tasks.html#t1', 'read_at': None, 'created_at': iso(now - timedelta(hours=5))}]
+verify = {'result': 'valid', 'report_no': 'KQM-H-2026-0001', 'title': 'Choraklik reja', 'category': 'plan', 'staff_name': 'Muǵallimova Gúlnara', 'staff_position': None,
+          'reviewer_name': 'Direktorova Gúlbahar', 'reviewer_position': 'Mektep direktorı', 'given_on': tasks[2]['created_at'], 'due_at': tasks[2]['due_at'],
+          'submitted_at': asg[5]['submitted_at'], 'accepted_at': asg[5]['reviewed_at'], 'files': [{'name': 'Reja.pdf', 'size': 182000, 'sha256': 'ab' * 32}]}
+
+FAKE = """(function(){
+const D = window.__D, ME = window.__ME;
+function builder(name){ let rows=(D.tables[name]||[]).slice(), single=false;
+  const b={select(){return P},order(){return P},limit(){return P},maybeSingle(){single=true;return P},
+    eq(c,v){rows=rows.filter(r=>String(r[c])===String(v));return P},
+    then(ok,bad){return Promise.resolve({data:single?rows[0]||null:rows,error:null}).then(ok,bad)}};
+  const P=new Proxy(b,{get:(o,k)=>(k in o?o[k]:()=>P)}); return P; }
+function rpc(name,a){ let data=null;
+  if(name==='can_assign_tasks') data=ME.mgr; else if(name==='task_people') data=D.people;
+  else if(name==='task_names') data=D.people.filter(p=>a.ids.includes(p.id)); else if(name==='verify_staff_report') data=D.verify;
+  window.__RPC=(window.__RPC||[]).concat([name]); return Promise.resolve({data,error:null}); }
+window.supabase={createClient:()=>({auth:{getSession:async()=>({data:{session:{access_token:'x',user:{id:ME.id,email:'x@x'}}}}),signOut:async()=>({})},
+  from:builder,rpc,storage:{from:()=>({createSignedUrls:async()=>({data:[]})})}})};
+window.fetch=async()=>new Response('{}');
+})();"""
+
+class H(http.server.SimpleHTTPRequestHandler):
+    def __init__(self, *a, **k): super().__init__(*a, directory=ROOT, **k)
+    def log_message(self, *a): pass
+srv = socketserver.TCPServer(('127.0.0.1', 0), H); port = srv.server_address[1]
+threading.Thread(target=srv.serve_forever, daemon=True).start()
+
+def data_for(me_id):
+    mine_rows = asg if me_id == DIR else [a for a in asg if a['assignee'] == me_id]
+    mine_tasks = tasks if me_id == DIR else [t for t in tasks if any(a['task_id'] == t['id'] for a in mine_rows)]
+    me = next(p for p in people if p['id'] == me_id)
+    return {'people': people, 'verify': verify, 'tables': {
+        'profiles': [{'id': me_id, 'full_name': me['full_name'], 'role': 'teacher', 'avatar_path': None}],
+        'staff_tasks': mine_tasks, 'staff_task_assignees': mine_rows, 'staff_task_events': events,
+        'notifications': notifs if me_id == DIR else [], 'telegram_links': []}}
+
+problems = []
+cases = [('mgr', DIR, True, ['given', 'review', 'archive', 'stats', 't1', 'new']), ('staff', T1, False, ['mine', 't1', 't2', 't3'])]
+with sync_playwright() as p:
+    br = p.chromium.launch()
+    for lang in ['kaa', 'en', 'uz', 'ru']:
+        for width in [360, 1280]:
+            for who, me_id, mgr, views in cases:
+                pg = br.new_page(viewport={'width': width, 'height': 900})
+                errs = []
+                pg.on('pageerror', lambda e: errs.append(str(e)))
+                pg.on('console', lambda m: m.type == 'error' and 'Failed to load resource' not in m.text and errs.append(m.text))
+                pg.route('**/supabase-js@2', lambda r: r.fulfill(body=FAKE, content_type='application/javascript'))
+                pg.add_init_script(f"window.__D={json.dumps(data_for(me_id))};window.__ME={json.dumps({'id': me_id, 'mgr': mgr})};localStorage.setItem('portal-lang','{lang}');")
+                for v in views:
+                    pg.goto(f'http://127.0.0.1:{port}/portal/tasks.html#{v}')
+                    pg.wait_for_timeout(450)
+                    body = pg.inner_text('main')
+                    if 'tk_' in body: problems.append(f'{lang} {width} {who} #{v}: untranslated label')
+                    if width == 360 and pg.evaluate('document.documentElement.scrollWidth') > 362:
+                        problems.append(f'{lang} {width} {who} #{v}: page scrolls sideways')
+                    if lang in ('kaa', 'en'): pg.screenshot(path=f'{OUT}/{lang}-{width}-{who}-{v}.png', full_page=True)
+                for e in errs: problems.append(f'{lang} {width} {who}: JS error {e}')
+                pg.close()
+        pg = br.new_page(viewport={'width': 390, 'height': 900})
+        pg.route('**/supabase-js@2', lambda r: r.fulfill(body=FAKE, content_type='application/javascript'))
+        pg.add_init_script(f"window.__D={json.dumps(data_for(DIR))};window.__ME={json.dumps({'id': DIR, 'mgr': True})};localStorage.setItem('portal-lang','{lang}');")
+        errs = []; pg.on('pageerror', lambda e: errs.append(str(e)))
+        pg.goto(f'http://127.0.0.1:{port}/portal/report.html?n=KQM-H-2026-0001&c=K7PX2M'); pg.wait_for_timeout(400)
+        if 'KQM-H-2026-0001' not in pg.inner_text('main'): problems.append(f'{lang} report.html: result not shown')
+        if pg.evaluate('document.documentElement.scrollWidth') > 392: problems.append(f'{lang} report.html scrolls sideways')
+        for e in errs: problems.append(f'{lang} report.html JS error {e}')
+        pg.screenshot(path=f'{OUT}/{lang}-report.png', full_page=True); pg.close()
+    # the printable acceptance slip with its QR code
+    pg = br.new_page(viewport={'width': 1000, 'height': 1300})
+    pg.route('**/supabase-js@2', lambda r: r.fulfill(body=FAKE, content_type='application/javascript'))
+    pg.add_init_script(f"window.__D={json.dumps(data_for(DIR))};window.__ME={json.dumps({'id': DIR, 'mgr': True})};localStorage.setItem('portal-lang','kaa');window.print=()=>{{}};")
+    pg.goto(f'http://127.0.0.1:{port}/portal/tasks.html#archive'); pg.wait_for_timeout(400)
+    pg.click('[data-slip]'); pg.wait_for_timeout(200); pg.emulate_media(media='print')
+    if pg.locator('.slip-qr svg').count() != 1: problems.append('slip: no QR code')
+    pg.pdf(path=f'{OUT}/slip.pdf', format='A4'); pg.screenshot(path=f'{OUT}/slip.png', full_page=True)
+    br.close()
+srv.shutdown()
+print('\n'.join('FAIL  ' + x for x in problems) if problems else 'PASS  tasks.html and report.html: 4 languages, phone and desktop, manager and staff, slip with QR')
+sys.exit(1 if problems else 0)
