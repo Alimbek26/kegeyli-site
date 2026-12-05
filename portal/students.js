@@ -419,28 +419,36 @@ $('fOne').addEventListener('submit', async (e) => {
 $('classesBtn').addEventListener('click', async () => {
   const cur = currentYear();
   if (!cur) return toast(t('sr_ny_none'), 'err');
-  if (!TEACHERS.length) {
-    const { data, error } = await sb.rpc('people').select('id, full_name, role').in('role', ['teacher', 'admin']).order('full_name');
-    if (error) return toast(niceError(error), 'err');
-    TEACHERS = data;
-  }
+  // Class teachers come from the school's teacher list (the `teachers` table, same as the public site),
+  // so they show here even before a teacher has a portal account.
+  const { data, error } = await sb.from('teachers').select('slug, full_name, subject, head_classes, kind, position').order('full_name');
+  if (error) return toast(niceError(error), 'err');
+  TEACHERS = data || [];
+  const opt = (p, sel) => `<option value="${esc(p.slug)}" ${sel ? 'selected' : ''}>${esc(p.full_name)}${p.subject || p.position ? ' · ' + esc(p.subject || p.position) : ''}</option>`;
+  const teach = TEACHERS.filter(p => p.kind !== 'leader'), lead = TEACHERS.filter(p => p.kind === 'leader');
   const count = (cid) => STUDENTS.filter(s => s.current_class_id === cid && s.status === 'studying').length;
   $('classList').innerHTML = classesOf(cur.id).map(c => {
-    const head = HEADS.find(h => h.class_id === c.id)?.profile_id || '';
+    const head = TEACHERS.find(p => (p.head_classes || []).includes(c.name))?.slug || '';
     return `<div class="class-row"><b>${esc(c.name)}</b><span class="muted small">${esc(t('sr_n', { n: count(c.id) }))}</span>
       <select data-head="${c.id}" aria-label="${esc(t('sr_head'))} ${esc(c.name)}"><option value="">${esc(t('sr_no_head'))}</option>
-      ${TEACHERS.map(p => `<option value="${p.id}" ${p.id === head ? 'selected' : ''}>${esc(p.full_name)}</option>`).join('')}</select></div>`;
+      ${teach.map(p => opt(p, p.slug === head)).join('')}
+      ${lead.length ? `<optgroup label="—">${lead.map(p => opt(p, p.slug === head)).join('')}</optgroup>` : ''}</select></div>`;
   }).join('') || emptyState('users', t('sr_empty_db'));
   $('classesDlg').showModal();
 });
 $('classList').addEventListener('change', async (e) => {
   const cid = +e.target.dataset.head;
   if (!cid) return;
-  const { error } = await sb.rpc('set_class_head', { p_class: cid, p_teacher: e.target.value || null });
+  const slug = e.target.value || null, name = classById(cid)?.name;
+  const { error } = await sb.rpc('assign_class_head', { p_class: cid, p_slug: slug });
   if (error) return toast(niceError(error), 'err');
-  HEADS = HEADS.filter(h => h.class_id !== cid);
-  if (e.target.value) HEADS.push({ class_id: cid, profile_id: e.target.value, role: 'head' });
-  toast(t('sr_head_saved', { c: classById(cid)?.name }));
+  // keep the local list in step: one class teacher per class
+  TEACHERS.forEach(p => { p.head_classes = (p.head_classes || []).filter(n => n !== name); });
+  const tch = TEACHERS.find(p => p.slug === slug);
+  if (tch) tch.head_classes.push(name);
+  const h = await sb.from('teacher_classes').select('profile_id, class_id, role').eq('role', 'head');
+  if (!h.error) HEADS = h.data;
+  toast(t('sr_head_saved', { c: name }));
 });
 
 /* ---------- New academic year (admin) ---------- */
