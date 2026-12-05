@@ -45,6 +45,15 @@ events = [{'id': 1, 'task_id': 1, 'assignment_id': None, 'actor': DIR, 'kind': '
           {'id': 2, 'task_id': 1, 'assignment_id': 1, 'actor': T1, 'kind': 'accepted', 'note': None, 'at': iso(now - timedelta(days=2))},
           {'id': 3, 'task_id': 1, 'assignment_id': 2, 'actor': T2, 'kind': 'submitted', 'note': None, 'at': iso(now - timedelta(hours=5))}]
 notifs = [{'id': 1, 'user_id': DIR, 'kind': 'report_submitted', 'title': tasks[0]['title'], 'body': None, 'link': 'tasks.html#t1', 'read_at': None, 'created_at': iso(now - timedelta(hours=5))}]
+SIG = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=='
+R = lambda i, **k: {'id': i, 'assignment_id': None, 'title': 'Ashıq sabaq esabatı', 'report_date': '2026-12-05', 'author_id': T1, 'reviewer_id': DIR,
+    'status': 'draft', 'author_sig': None, 'author_signed_at': None, 'reviewer_sig': None, 'reviewer_stamp': None, 'reviewed_at': None, 'review_note': None,
+    'report_no': None, 'check_code': None, 'content_sha256': None, 'year_id': '2026/2027', 'created_at': iso(now), 'updated_at': iso(now),
+    'body': [{'t': 'h', 'text': 'Maqset'}, {'t': 'p', 'text': 'Sabaq 7-A klasında ótkerildi. Oqıwshılar toparlarda isledi.'},
+             {'t': 'list', 'text': 'Toparlarda islew\nPrezentaciya\nTest'}, {'t': 'photo', 'path': 'r2:00000005-0000-0000-0000-000000000000', 'caption': 'Sabaqtan kórinis'}], **k}
+reports = [R(1), R(2, status='submitted', author_sig=SIG, author_signed_at=iso(now - timedelta(hours=3))),
+           R(3, status='approved', author_sig=SIG, author_signed_at=iso(now - timedelta(days=2)), reviewer_sig=SIG, reviewed_at=iso(now - timedelta(days=1)),
+             report_no='KQM-H-2026-0003', check_code='QW7RT2', content_sha256='cd' * 32, title='Olimpiadaǵa tayarlıq esabatı')]
 verify = {'result': 'valid', 'report_no': 'KQM-H-2026-0001', 'title': 'Choraklik reja', 'category': 'plan', 'staff_name': 'Muǵallimova Gúlnara', 'staff_position': None,
           'reviewer_name': 'Direktorova Gúlbahar', 'reviewer_position': 'Mektep direktorı', 'given_on': tasks[2]['created_at'], 'due_at': tasks[2]['due_at'],
           'submitted_at': asg[5]['submitted_at'], 'accepted_at': asg[5]['reviewed_at'], 'files': [{'name': 'Reja.pdf', 'size': 182000, 'sha256': 'ab' * 32}]}
@@ -58,7 +67,7 @@ function builder(name){ let rows=(D.tables[name]||[]).slice(), single=false;
   const P=new Proxy(b,{get:(o,k)=>(k in o?o[k]:()=>P)}); return P; }
 function rpc(name,a){ let data=null;
   if(name==='can_assign_tasks') data=ME.mgr; else if(name==='task_level') data=ME.mgr?(ME.level||'director'):null; else if(name==='task_people') data=D.people;
-  else if(name==='task_names') data=D.people.filter(p=>a.ids.includes(p.id)); else if(name==='verify_staff_report') data=D.verify;
+  else if(name==='task_names') data=D.people.filter(p=>a.ids.includes(p.id)); else if(name==='verify_staff_report') data=D.verify; else if(name==='report_reviewers') data=D.people.filter(p=>p.kind==='leader'&&p.id!==ME.id).map(p=>({id:p.id,full_name:p.full_name,job_title:p.job_title}));
   window.__RPC=(window.__RPC||[]).concat([name]); return Promise.resolve({data,error:null}); }
 window.supabase={createClient:()=>({auth:{getSession:async()=>({data:{session:{access_token:'x',user:{id:ME.id,email:'x@x'}}}}),signOut:async()=>({})},
   from:builder,rpc,storage:{from:()=>({createSignedUrls:async()=>({data:[]})})}})};
@@ -73,13 +82,16 @@ threading.Thread(target=srv.serve_forever, daemon=True).start()
 
 def data_for(me_id):
     mgr = me_id in (DIR, T3)
-    mine_rows = asg if mgr else [a for a in asg if a['assignee'] == me_id]
+    mine_rows = [dict(a, staff_tasks=next(({'id': t['id'], 'title': t['title'], 'description': t['description']} for t in tasks if t['id'] == a['task_id']), None)) for a in asg]
+    mine_rows = mine_rows if mgr else [a for a in mine_rows if a['assignee'] == me_id]
     mine_tasks = tasks if mgr else [t for t in tasks if any(a['task_id'] == t['id'] for a in mine_rows)]
     me = next(p for p in people if p['id'] == me_id)
     return {'people': people, 'verify': verify, 'tables': {
         'profiles': [{'id': me_id, 'full_name': me['full_name'], 'role': 'teacher', 'avatar_path': None}],
         'staff_tasks': mine_tasks, 'staff_task_assignees': mine_rows, 'staff_task_events': events,
-        'notifications': notifs if me_id == DIR else [], 'telegram_links': [], 'announcements': [], 'events': []}}
+        'notifications': notifs if me_id == DIR else [], 'telegram_links': [], 'announcements': [], 'events': [],
+        'staff_reports': reports if mgr else [r for r in reports if r['author_id'] == me_id],
+        'staff_signatures': [{'profile_id': me_id, 'sig_data': SIG, 'stamp_data': None}] if me_id == DIR else []}}
 
 problems = []
 cases = [('mgr', DIR, True, ['given', 'review', 'archive', 'stats', 't1', 'new']), ('deputy', T3, 'deputy', ['mine', 't1', 'new/from/3', 't4']), ('staff', T1, False, ['mine', 't1', 't2', 't3', 't4'])]
@@ -102,6 +114,15 @@ with sync_playwright() as p:
                     if width == 360 and pg.evaluate('document.documentElement.scrollWidth') > 362:
                         problems.append(f'{lang} {width} {who} #{v}: page scrolls sideways')
                     if lang in ('kaa', 'en'): pg.screenshot(path=f'{OUT}/{lang}-{width}-{who}-{v}.png', full_page=True)
+                rviews = {'mgr': ['review', 'all', 'sig', 'r2', 'r3'], 'deputy': ['all'], 'staff': ['mine', 'new', 'new/task/1', 'edit/1', 'r3', 'sig']}[who]
+                for v in rviews:
+                    pg.goto(f'http://127.0.0.1:{port}/portal/reports.html#{v}')
+                    pg.wait_for_timeout(450)
+                    body = pg.inner_text('main')
+                    if 'rp_' in body or 'tk_' in body: problems.append(f'{lang} {width} {who} reports #{v}: untranslated label')
+                    if width == 360 and pg.evaluate('document.documentElement.scrollWidth') > 362:
+                        problems.append(f'{lang} {width} {who} reports #{v}: page scrolls sideways')
+                    if lang in ('kaa', 'en'): pg.screenshot(path=f'{OUT}/{lang}-{width}-{who}-reports-{v.replace("/", "_")}.png', full_page=True)
                 for e in errs: problems.append(f'{lang} {width} {who}: JS error {e}')
                 pg.close()
         pg = br.new_page(viewport={'width': 390, 'height': 900})
@@ -140,6 +161,17 @@ with sync_playwright() as p:
         pg.pdf(path=f'{OUT}/monthly-report.pdf', format='A4')
         for e in errs: problems.append(f'stats: JS error {e}')
         pg.close()
+    pg = br.new_page(viewport={'width': 1000, 'height': 1300})
+    pg.route('**/supabase-js@2', lambda r: r.fulfill(body=FAKE, content_type='application/javascript'))
+    pg.add_init_script(f"window.__D={json.dumps(data_for(DIR))};window.__ME={json.dumps({'id': DIR, 'mgr': True})};localStorage.setItem('portal-lang','kaa');window.print=()=>{{}};")
+    pg.goto(f'http://127.0.0.1:{port}/portal/reports.html#r3'); pg.wait_for_timeout(500)
+    if pg.locator('#docBox .doc-foot .slip-qr svg').count() != 1: problems.append('report document: no QR code')
+    if pg.locator('#docBox .doc-sig img').count() < 2: problems.append('report document: signatures missing')
+    pg.click('#dPdf'); pg.wait_for_timeout(300); pg.emulate_media(media='print')
+    pg.pdf(path=f'{OUT}/written-report.pdf', format='A4')
+    pg.goto(f'http://127.0.0.1:{port}/portal/reports.html#r2'); pg.wait_for_timeout(400); pg.emulate_media(media='screen')
+    if pg.locator('.doc.draft .doc-mark').count() != 1 or pg.locator('#dOk').count() != 1: problems.append('report waiting: no draft mark or no accept button')
+    pg.close()
     # the printable acceptance slip with its QR code
     pg = br.new_page(viewport={'width': 1000, 'height': 1300})
     pg.route('**/supabase-js@2', lambda r: r.fulfill(body=FAKE, content_type='application/javascript'))

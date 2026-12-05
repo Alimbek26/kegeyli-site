@@ -1,0 +1,73 @@
+/* Report builder (reports.html). The .doc article is the A4 page, on screen and in print. */
+.rp-note { padding: 12px 16px; margin-bottom: 14px; display: flex; gap: 8px; align-items: center; background: var(--goldbg); color: #7a5200; }
+.tk-st.rp-draft { background: var(--line); color: var(--soft); }
+.tk-st.rp-submitted { background: #e8e6fb; color: #4b3fb5; }
+.tk-st.rp-returned { background: var(--redbg); color: var(--red); }
+.tk-st.rp-approved { background: var(--greenbg); color: var(--green); }
+
+/* editor */
+.rp-blocks { display: grid; gap: 10px; margin-top: 14px; }
+.rp-block { border: 1.5px solid var(--line); border-radius: 12px; padding: 10px; background: var(--bg); }
+.rp-block-h { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+.rp-block-h span:last-child { display: flex; gap: 4px; }
+.rp-block textarea { min-height: 70px; }
+.rp-h-in { font-weight: 700; font-size: 16px; }
+.rp-photo-ed { display: grid; gap: 8px; }
+.rp-photo-ed img { max-width: 100%; max-height: 260px; object-fit: contain; border-radius: 8px; background: var(--card); justify-self: start; min-height: 60px; min-width: 120px; }
+.rp-add { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 14px; padding-top: 12px; border-top: 1px dashed var(--line); }
+.rp-add label.btn { cursor: pointer; margin: 0; }
+.rp-start { text-align: center; padding: 18px; border: 1.5px dashed var(--line); border-radius: 12px; }
+
+/* signature pad */
+.rp-pad { position: relative; border: 2px dashed var(--line); border-radius: 12px; background: #fff; touch-action: none; margin-top: 10px; }
+.rp-pad canvas { display: block; width: 100%; height: auto; aspect-ratio: 900 / 320; touch-action: none; cursor: crosshair; }
+.rp-pad-hint { position: absolute; inset: 0; display: grid; place-items: center; color: #9aa9ae; pointer-events: none; font-size: 15px; }
+.rp-pad::after { content: ""; position: absolute; left: 8%; right: 8%; bottom: 22%; border-bottom: 1px solid #d6dfe2; pointer-events: none; }
+.rp-sig { padding: 18px 20px; }
+.rp-sig-now { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 10px; display: inline-block; }
+.rp-sig-now img { max-height: 90px; display: block; }
+.rp-stamp { padding: 16px 18px; }
+.rp-stamp select { margin-bottom: 8px; }
+.rp-modal { position: fixed; inset: 0; background: rgba(5, 20, 25, .55); display: grid; place-items: center; z-index: 100; padding: 16px; }
+.rp-modal-in { width: min(640px, 100%); padding: 20px; }
+.rp-modal-in h2 { font-size: 18px; margin-bottom: 6px; }
+
+/* document page toolbar */
+.rp-bar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; padding: 12px 14px; margin: 14px 0; }
+.rp-review { padding: 14px; margin-bottom: 14px; border: 1.5px solid #d9d4fa; }
+.doc-wrap { overflow-x: auto; padding-bottom: 20px; }
+
+/* ---------- the A4 document ---------- */
+.doc { position: relative; background: #fff; color: #111; width: 210mm; max-width: 100%; min-height: 297mm; margin: 0 auto; padding: 16mm 16mm 14mm;
+  box-shadow: var(--shadow); font: 11.5pt/1.5 Inter, Arial, sans-serif; overflow: hidden; }
+.doc-mark { position: absolute; top: 42%; left: -10%; right: -10%; text-align: center; transform: rotate(-24deg); font: 700 34pt Inter, Arial, sans-serif;
+  color: rgba(163, 32, 44, .13); letter-spacing: 3px; pointer-events: none; white-space: nowrap; }
+.doc-head { display: flex; gap: 12px; align-items: center; border-bottom: 2px solid #0b5f78; padding-bottom: 8px; }
+.doc-head img { width: 50px; height: 50px; }
+.doc-head div { display: grid; flex: 1; }
+.doc-head b { font-size: 12.5pt; }
+.doc-head span { color: #0b5f78; font-size: 9.5pt; }
+.doc-no { font: 700 11pt ui-monospace, Menlo, monospace; color: #0b5f78; }
+.doc-title { font: 700 18pt/1.25 Inter, Arial, sans-serif; margin: 18px 0 2px; color: #0b2a33; }
+.doc-date { color: #555; margin: 0 0 12px; font-size: 10pt; }
+.doc-body h3 { font: 700 13pt Inter, Arial, sans-serif; margin: 14px 0 4px; color: #0b5f78; }
+.doc-body p { margin: 0 0 8px; text-align: justify; }
+.doc-body ul { margin: 0 0 8px; padding-left: 22px; }
+.doc-body figure { margin: 10px 0 12px; text-align: center; break-inside: avoid; }
+.doc-body figure img { max-width: 100%; max-height: 110mm; object-fit: contain; border-radius: 3px; }
+.doc-body figcaption { font-size: 9.5pt; color: #555; margin-top: 4px; }
+.doc-sigs { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-top: 22px; break-inside: avoid; }
+.doc-sig { border-top: 1px solid #ccc; padding-top: 8px; }
+.doc-sig-l { font-size: 9pt; color: #666; text-transform: uppercase; letter-spacing: .5px; }
+.doc-sig-img { position: relative; height: 22mm; display: flex; align-items: center; }
+.doc-sig-img img { max-height: 20mm; max-width: 60mm; position: relative; z-index: 1; }
+.doc-sig-img .doc-stamp { position: absolute; left: 30mm; top: -6mm; max-height: 32mm; max-width: 32mm; opacity: .85; z-index: 0; }
+.doc-sig-who { display: grid; font-size: 10.5pt; }
+.doc-sig-who small { color: #555; font-size: 9pt; }
+.doc-foot { display: flex; gap: 14px; align-items: center; margin-top: 18px; padding: 10px 12px; border: 1.5px solid #0b5f78; border-radius: 8px; font-size: 10pt; break-inside: avoid; }
+.doc-foot p { margin: 4px 0 2px; color: #333; font-size: 9pt; }
+.doc-foot small { color: #666; font-size: 7.5pt; word-break: break-all; }
+@media (max-width: 860px) { .doc { padding: 8mm 6mm; min-height: 0; } .doc-sigs { grid-template-columns: 1fr; } }
+@media print {
+  body.print-slip .tk-print .doc { width: auto; min-height: 0; box-shadow: none; padding: 0; }
+}

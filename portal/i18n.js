@@ -21,6 +21,7 @@ const TR = {
   ft_help: L('Járdem kerek pe? Mektep maslahatshısına jazıń', 'Need help? Contact the school counselor', 'Yordam kerakmi? Maktab maslahatchisiga yozing', 'Нужна помощь? Напишите школьному консультанту'),
   db_new_ann: L('Jańa daǵaza', 'New announcement', 'Yangi e’lon', 'Новое объявление'),
   tk_title: L('Tapsırmalar', 'Tasks', 'Topshiriqlar', 'Поручения'),
+  rp_title: L('Esabatlar', 'Reports', 'Hisobotlar', 'Отчёты'),
   portal: L('Mektep portalı', 'School Portal', 'Maktab portali', 'Школьный портал'),
   portal_admin: L('Portal basqarıwı', 'Portal admin', 'Portal boshqaruvi', 'Управление порталом'),
   dashboard: L('Kabinet', 'Dashboard', 'Kabinet', 'Кабинет'),
