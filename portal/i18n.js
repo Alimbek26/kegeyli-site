@@ -49,6 +49,7 @@ const TR = {
   days_left: L('{n} kún qaldı', '{n} days left', '{n} kun qoldi', 'осталось дней: {n}'),
   day_left: L('1 kún qaldı', '1 day left', '1 kun qoldi', 'остался 1 день'),
   n_days: L('{n} kún', '{n} days', '{n} kun', '{n} дн.'),
+  n_days_one: L('{n} kún', '{n} day', '{n} kun', '{n} день'),
   today: L('búgin', 'today', 'bugun', 'сегодня'),
   Today: L('Búgin', 'Today', 'Bugun', 'Сегодня'),
 
@@ -791,6 +792,8 @@ const TR = {
   db_my_school: L('Meniń mektebim', 'My school', 'Mening maktabim', 'Моя школа'),
   db_not_linked: L('Akkauntıńız ele mektep jazbańızǵa baylanıspaǵan. Mektep maslahatshısına aytıń — baylanısqannan keyin bul jerde klassıńızdı, nátiyjelerińizdi hám sertifikatlarıńızdı kóresiz.', 'Your account is not linked to your school record yet. Ask the school counselor — once it is linked, you will see your class, results and certificates here.', 'Akkauntingiz hali maktab yozuvingizga bog‘lanmagan. Maktab maslahatchisiga ayting — bog‘langandan keyin bu yerda sinfingiz, natijalaringiz va sertifikatlaringizni ko‘rasiz.', 'Ваш аккаунт ещё не связан со школьной записью. Обратитесь к школьному консультанту — после этого здесь появятся ваш класс, результаты и сертификаты.'),
   db_next_expiry: L('Keyingi múddet pitiwi: {s} — {d}', 'Next to expire: {s} — {d}', 'Keyingi muddat tugashi: {s} — {d}', 'Следующий истекает: {s} — {d}'),
+  sp_cert_soon: L('múddeti tez pitedi', 'expires soon', 'muddati tez tugaydi', 'скоро истекает'),
+  tomorrow_l: L('erteń', 'tomorrow', 'ertaga', 'завтра'),
   sp_latest_certs: L('Sońǵı sertifikatlar', 'Latest certificates', 'So‘nggi sertifikatlar', 'Последние сертификаты'),
   sp_my: L('Meniń mektep jazbam', 'My school record', 'Mening maktab yozuvim', 'Моя школьная запись'),
   sp_back: L('Oqıwshılar bazası', 'Student database', 'O‘quvchilar bazasi', 'База учеников'),
@@ -937,7 +940,9 @@ const TR = {
 };
 
 function t(key, vars) {
-  const e = TR[key];
+  // singular form when a "_one" text exists and the count is 1 (English "1 day", Russian "1 день")
+  const one = vars && Number(vars.n) === 1 && TR[key + '_one'];
+  const e = one || TR[key];
   let s = e ? (e[LANG] ?? e.en) : key;
   if (vars) for (const k in vars) s = s.split('{' + k + '}').join(vars[k]);
   return s;

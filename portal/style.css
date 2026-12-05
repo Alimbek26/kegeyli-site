@@ -93,7 +93,7 @@ main { max-width: 1200px; margin: 0 auto; padding: 0 20px 48px; }
 .lift { margin-top: -48px; position: relative; }
 .plain { padding-top: 28px; }
 .grid { display: grid; gap: 18px; }
-.cols-4 { grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); }
+.cols-4 { grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); }
 .cols-main { grid-template-columns: 1.5fr 1fr; align-items: start; }
 @media (max-width: 900px) { .cols-main { grid-template-columns: 1fr; } }
 .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--r); padding: 22px; box-shadow: var(--shadow); }
@@ -433,3 +433,4 @@ a.card.stat:hover { box-shadow: 0 10px 28px rgba(10, 40, 50, .12); }
 .db-acts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
 @media (max-width: 480px) { .db-me { grid-template-columns: 1fr 1fr; } }
 .db-me b code { font-size: 14px; word-break: break-all; }
+.cert-soon { display: inline-block; background: var(--goldbg); color: #b97a00; border-radius: 999px; padding: 1px 8px; font-size: 11.5px; font-weight: 700; white-space: nowrap; }

@@ -307,13 +307,14 @@ function certType(c) {
 }
 function certCard() {
   if (!CERTS.length) return `<div class="card"><div class="card-h"><h2><span class="ic">${icon('award', 18)}</span>${esc(t('sp_certs'))}</h2></div>${emptyState('award', t('sp_no_certs'))}</div>`;
-  const today = new Date().toISOString().slice(0, 10);
+  const today = new Date().toISOString().slice(0, 10), soonD = new Date(Date.now() + 90 * 864e5).toISOString().slice(0, 10);
   const rows = CERTS.map(c => {
     const exp = c.valid_to && c.valid_to < today;
+    const soon = !exp && c.valid_to && c.valid_to <= soonD;
     return `<tr class="${exp ? 'muted' : ''}"><td><b>${esc(c.subject || '—')}</b><small class="muted">${esc(certType(c))}${c.scope === 'international' ? ' · ' + esc(t('sp_cert_intl')) : ''}</small></td>
       <td>${c.level ? `<span class="badge st-studying">${esc(c.level)}</span>` : '—'}</td><td><b>${esc(c.result || '—')}</b></td>
       <td><code>${esc(c.cert_number || '—')}</code><small class="muted">${esc(c.issued_by || '')}</small></td>
-      <td>${esc(c.valid_from ? fmtDate(c.valid_from) : '—')} — ${esc(c.valid_to ? fmtDate(c.valid_to) : '—')}${exp ? ` <small>(${esc(t('sp_cert_expired'))})</small>` : ''}</td>
+      <td>${esc(c.valid_from ? fmtDate(c.valid_from) : '—')} — ${esc(c.valid_to ? fmtDate(c.valid_to) : '—')}${exp ? ` <small>(${esc(t('sp_cert_expired'))})</small>` : ''}${soon ? ` <span class="cert-soon">${esc(t('sp_cert_soon'))}</span>` : ''}</td>
       <td>${c.verified ? `<span class="okmark">${icon('check', 14)}</span> ${esc(t('sp_cert_ok'))}` : `<small class="muted">${esc(t('sp_cert_wait'))}</small>`}</td>
       <td>${c.file_key ? `<button type="button" class="btn sm" data-act="certpdf" data-id="${esc(String(c.id))}">${icon('download', 14)} PDF</button>` : '<small class="muted">—</small>'}</td></tr>`;
   }).join('');

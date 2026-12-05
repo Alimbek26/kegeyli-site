@@ -293,3 +293,4 @@ a.sp-chip:hover { border-color: var(--teal); }
 .sp-mini-cert { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 9px 0; border-top: 1px solid var(--line); }
 .sp-mini-cert b, .sp-mini-cert small { display: block; }
 .sp-mini-score { display: flex; align-items: center; gap: 8px; flex: none; }
+.crt-n { display: inline-flex; align-items: center; gap: 4px; font-weight: 700; color: var(--teal); }

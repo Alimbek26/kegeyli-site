@@ -1,6 +1,7 @@
 // ===== Student database (school records, module 1) =====
 // Staff see the list; only the admin changes it (bulk move, status, admissions, new year).
 let ME = null, YEARS = [], CLASSES_ALL = [], STUDENTS = [], HEADS = [], TEACHERS = [];
+let CERTN = {};                  // exam certificates per student: {student_id: count}
 let YEAR_ROWS = null;            // when a past year is chosen: {student_id: class_id} for that year
 let SORT = { key: 'class', dir: 1 };
 const SEL = new Set();
@@ -26,12 +27,15 @@ const classesOf = (yearId) => CLASSES_ALL.filter(c => c.year_id === yearId).sort
 })();
 
 async function loadAll() {
-  const [y, c, s, h] = await Promise.all([
+  const [y, c, s, h, ce] = await Promise.all([
     sb.from('academic_years').select('*').order('id', { ascending: false }),
     fetchAll(() => sb.from('classes').select('id, year_id, name, grade, letter').order('id')),
     fetchAll(() => sb.from('students').select('id, student_code, full_name, search_key, status, admission_year, current_class_id, profile_id').order('id')),
-    sb.from('teacher_classes').select('profile_id, class_id, role').eq('role', 'head')
+    sb.from('teacher_classes').select('profile_id, class_id, role').eq('role', 'head'),
+    fetchAll(() => sb.from('student_exam_certificates').select('student_id').order('id'))
   ]);
+  CERTN = {};
+  (ce.data || []).forEach(r => { CERTN[r.student_id] = (CERTN[r.student_id] || 0) + 1; });
   const err = y.error || c.error || s.error || h.error;
   if (err) {
     $('rows').innerHTML = '';
@@ -132,6 +136,7 @@ function sorted(list) {
     if (k === 'class') { const ca = shownClass(a), cb = shownClass(b); r = (ca ? 0 : 1) - (cb ? 0 : 1) || (ca && cb ? classSort(ca, cb) : 0); }
     else if (k === 'code') r = String(a.student_code).localeCompare(String(b.student_code));
     else if (k === 'adm') r = (a.admission_year || 0) - (b.admission_year || 0);
+    else if (k === 'certs') r = (CERTN[a.id] || 0) - (CERTN[b.id] || 0);
     return (r || cmpName(a, b)) * d;
   });
 }
@@ -161,6 +166,7 @@ function render() {
       <td class="cl" data-label="${esc(t('class'))}">${c ? esc(c.name) : '—'}${c && c.year_id !== currentYear()?.id && !YEAR_ROWS ? ` <small class="muted">${esc(c.year_id)}</small>` : ''}</td>
       <td class="code d-only"><code>${esc(s.student_code || '')}</code>${s.profile_id ? ` <span class="acc" title="${esc(t('sr_has_account'))}">${icon('user', 13)}</span>` : ''}</td>
       <td class="adm d-only">${s.admission_year || '—'}</td>
+      <td class="crt d-only">${CERTN[s.id] ? `<span class="crt-n" title="${esc(t('sp_certs'))}">${icon('award', 13)} ${CERTN[s.id]}</span>` : '<span class="muted">—</span>'}</td>
       <td class="st d-only">${statusBadge(s.status)}</td>
     </tr>`;
   }).join('');
@@ -244,9 +250,9 @@ $('bulkForm').addEventListener('submit', async (e) => {
 
 /* ---------- Download the shown list (never personal details) ---------- */
 $('dlBtn').addEventListener('click', () => {
-  const rows = sorted(filtered()).map(s => [s.student_code, s.full_name, shownClass(s)?.name || '', s.admission_year || '', t('sr_st_' + s.status)]);
+  const rows = sorted(filtered()).map(s => [s.student_code, s.full_name, shownClass(s)?.name || '', s.admission_year || '', CERTN[s.id] || 0, t('sr_st_' + s.status)]);
   downloadCsv(`students-${new Date().toISOString().slice(0, 10)}.csv`,
-    [[t('sr_code'), t('th_name'), t('class'), t('sr_adm_year'), t('status')], ...rows]);
+    [[t('sr_code'), t('th_name'), t('class'), t('sr_adm_year'), t('sp_certs'), t('status')], ...rows]);
 });
 
 /* ---------- Add students from Excel / CSV ---------- */
