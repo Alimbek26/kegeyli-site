@@ -23,7 +23,8 @@ const ALLOWED_EXT = new Set([
 // Private files in these folders can be opened by every approved member (lesson and homework materials).
 const MEMBER_READ = new Set(["lessons", "assignments"]);
 // Only teachers and admins may upload into these folders.
-const STAFF_UPLOAD = new Set(["lessons", "assignments", "site", "news", "gallery", "documents"]);
+// "exam-certs": certificate files that head teachers/admins attach to a student; "certificates": personal (staff) certificates.
+const STAFF_UPLOAD = new Set(["lessons", "assignments", "site", "news", "gallery", "documents", "exam-certs", "certificates"]);
 
 const cors = {
   "Access-Control-Allow-Origin": "*",
@@ -148,15 +149,22 @@ Deno.serve(async (req) => {
         const id = Number(body.cert_id);
         if (!Number.isInteger(id)) return json({ error: "bad id" }, 400);
         const { data: c } = await admin.from("student_exam_certificates")
-          .select("id, subject, cert_type, file_key, students(full_name, profile_id)").eq("id", id).maybeSingle();
-        if (!c || !c.file_key) return json({ error: "not found" }, 404);
+          .select("id, subject, cert_type, file_key, file_id, students(full_name, profile_id)").eq("id", id).maybeSingle();
+        if (!c || (!c.file_key && !c.file_id)) return json({ error: "not found" }, 404);
         const st: any = Array.isArray(c.students) ? c.students[0] : c.students;
         if (!staff && st?.profile_id !== prof!.id) return json({ error: "forbidden" }, 403);
+        // Imported from Eduerp: file_key. Added by a teacher in the portal: file_id -> files (purpose exam-certs).
+        let key = c.file_key as string | null, mime = "application/pdf", ext = "pdf";
+        if (!key) {
+          const { data: f } = await admin.from("files").select("key, mime, name, status, purpose, visibility").eq("id", c.file_id).maybeSingle();
+          if (!f || f.status !== "ready" || f.purpose !== "exam-certs" || f.visibility !== "private") return json({ error: "not found" }, 404);
+          key = f.key; mime = f.mime || "application/octet-stream"; ext = (f.name.split(".").pop() || "pdf").toLowerCase();
+        }
         const kind = /SAT/.test(c.cert_type ?? "") ? "SAT" : /IELTS/.test(c.cert_type ?? "") ? "IELTS" : "Sertifikat";
-        const name = `${st?.full_name ?? "student"} - ${kind} - ${c.subject ?? ""}.pdf`.replace(/\s+/g, " ");
-        const url = await presign("GET", "private", c.file_key, 300, {}, {
+        const name = `${st?.full_name ?? "student"} - ${kind} - ${c.subject ?? ""}.${ext}`.replace(/\s+/g, " ");
+        const url = await presign("GET", "private", key!, 300, {}, {
           "response-content-disposition": disposition(name, !!body.download),
-          "response-content-type": "application/pdf",
+          "response-content-type": mime,
         });
         return json({ url, expires_in: 300 });
       }

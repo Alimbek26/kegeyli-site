@@ -292,3 +292,4 @@ a.sp-chip:hover { border-color: var(--teal); }
 .sp-mini-cert b, .sp-mini-cert small { display: block; }
 .sp-mini-score { display: flex; align-items: center; gap: 8px; flex: none; }
 .crt-n { display: inline-flex; align-items: center; gap: 4px; font-weight: 700; color: var(--teal); }
+.sp-certs td.nowrap{white-space:nowrap}.sp-certs td.nowrap .iconbtn{display:inline-grid;width:32px;height:32px;margin-left:4px}

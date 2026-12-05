@@ -15,7 +15,10 @@ const viewId = new URLSearchParams(location.search).get('id');
     .map(([k, ic, l]) => `<a class="chip" data-t="${k}" href="#${k}">${icon(ic, 15)} ${esc(t(l))}</a>`).join('');
   $('cKind').innerHTML = KINDS.map(k => `<option value="${k}">${esc(t('kind_' + k))}</option>`).join('');
   fillForm();
-  loadCerts();
+  // Students cannot upload certificates; their class teacher or an admin adds them to the student record.
+  if (ME.profile.role === 'student') {
+    $('addCert').remove(); $('certGrid').remove(); $('certsNote').remove();
+  } else loadCerts();
   loadOfficialCerts();
   window.addEventListener('hashchange', showTab);
   showTab();
@@ -142,9 +145,10 @@ async function loadOfficialCerts() {
   const { data: st } = await sb.from('students').select('id').eq('profile_id', ME.user.id).maybeSingle();
   if (!st) return;
   const { data, error } = await sb.from('student_exam_certificates')
-    .select('id, subject, cert_type, level, result, valid_from, valid_to, file_key')
+    .select('id, subject, cert_type, level, result, valid_from, valid_to, file_key, file_id')
     .eq('student_id', st.id).order('valid_from', { ascending: false });
-  if (error || !data || !data.length) return;
+  if (error || !data) return;
+  if (!data.length) { box.innerHTML = emptyState('award', t('no_certs_student')); box.hidden = false; return; }
   const today = new Date().toISOString().slice(0, 10);
   box.innerHTML = `<h3 class="oc-h">${icon('shield', 16)} ${esc(t('official_certs'))} <small class="muted">${data.length}</small></h3>
     <p class="muted small">${esc(t('official_certs_note'))}</p>
@@ -154,10 +158,9 @@ async function loadOfficialCerts() {
       return `<div class="oc-row${exp ? ' exp' : ''}">
         <div class="oc-main"><b>${esc(c.subject || '—')}</b><small class="muted">${esc(officialType(c))} · ${esc(c.valid_from ? fmtDate(c.valid_from) : '—')}${exp ? ' · ' + esc(t('sp_cert_expired')) : ''}${soon ? ` <span class="cert-soon">${esc(t('sp_cert_soon'))}</span>` : ''}</small></div>
         <div class="oc-score">${c.level ? `<span class="oc-lvl">${esc(c.level)}</span>` : ''}<b>${esc(c.result || '')}</b></div>
-        ${c.file_key ? `<button type="button" class="btn sm" data-ocpdf="${esc(String(c.id))}">${icon('download', 14)} PDF</button>` : '<span></span>'}
+        ${(c.file_key || c.file_id) ? `<button type="button" class="btn sm" data-ocpdf="${esc(String(c.id))}">${icon('download', 14)} PDF</button>` : '<span></span>'}
       </div>`;
-    }).join('')}</div>
-    <h3 class="oc-h">${icon('award', 16)} ${esc(t('my_uploads'))}</h3>`;
+    }).join('')}</div>`;
   box.hidden = false;
 }
 $('officialCerts').addEventListener('click', async (e) => {

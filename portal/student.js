@@ -301,8 +301,11 @@ function certType(c) {
   if (/Umumta/i.test(ty)) return t('sp_cert_nat');
   return ty.replace(/\s*\(.*\)\s*$/, '') || '—';
 }
+// head teachers change only certificates added in the portal; rows copied from Eduerp are admin-only
+const canCert = (c) => canEdit && (isAdmin() || !c.eduerp_id);
 function certCard() {
-  if (!CERTS.length) return `<div class="card"><div class="card-h"><h2><span class="ic">${icon('award', 18)}</span>${esc(t('sp_certs'))}</h2></div>${emptyState('award', t('sp_no_certs'))}</div>`;
+  const addBtn = canEdit ? `<button type="button" class="btn sm" data-act="certadd">${icon('plus', 15)} ${esc(t('sc_add'))}</button>` : '';
+  if (!CERTS.length) return `<div class="card"><div class="card-h"><h2><span class="ic">${icon('award', 18)}</span>${esc(t('sp_certs'))}</h2>${addBtn}</div>${emptyState('award', t('sp_no_certs'))}</div>`;
   const today = new Date().toISOString().slice(0, 10), soonD = new Date(Date.now() + 90 * 864e5).toISOString().slice(0, 10);
   const rows = CERTS.map(c => {
     const exp = c.valid_to && c.valid_to < today;
@@ -311,11 +314,12 @@ function certCard() {
       <td>${c.level ? `<span class="badge st-studying">${esc(c.level)}</span>` : '—'}</td><td><b>${esc(c.result || '—')}</b></td>
       <td><code>${esc(c.cert_number || '—')}</code><small class="muted">${esc(c.issued_by || '')}</small></td>
       <td>${esc(c.valid_from ? fmtDate(c.valid_from) : '—')} — ${esc(c.valid_to ? fmtDate(c.valid_to) : '—')}${exp ? ` <small>(${esc(t('sp_cert_expired'))})</small>` : ''}${soon ? ` <span class="cert-soon">${esc(t('sp_cert_soon'))}</span>` : ''}</td>
-      <td>${c.file_key ? `<button type="button" class="btn sm" data-act="certpdf" data-id="${esc(String(c.id))}">${icon('download', 14)} PDF</button>` : '<small class="muted">—</small>'}</td></tr>`;
+      <td>${(c.file_key || c.file_id) ? `<button type="button" class="btn sm" data-act="certpdf" data-id="${esc(String(c.id))}">${icon('download', 14)} ${esc(t('open'))}</button>` : '<small class="muted">—</small>'}</td>
+      ${canEdit ? `<td class="nowrap">${canCert(c) ? `<button type="button" class="iconbtn" data-act="certedit" data-id="${esc(String(c.id))}" title="${esc(t('sp_edit'))}">${icon('edit', 15)}</button><button type="button" class="iconbtn" data-act="certdel" data-id="${esc(String(c.id))}" title="${esc(t('delete'))}">${icon('trash', 15)}</button>` : `<small class="muted" title="${esc(t('sc_eduerp_lock'))}">${icon('lock', 14)}</small>`}</td>` : ''}</tr>`;
   }).join('');
-  return `<div class="card"><div class="card-h"><h2><span class="ic">${icon('award', 18)}</span>${esc(t('sp_certs'))} <small class="muted">${CERTS.length}</small></h2></div>
-    <div class="table-wrap"><table class="sp-certs"><thead><tr><th>${esc(t('sp_cert_subj'))}</th><th>${esc(t('sp_cert_level'))}</th><th>${esc(t('sp_cert_result'))}</th><th>${esc(t('sp_cert_no'))}</th><th>${esc(t('sp_cert_valid'))}</th><th>${esc(t('sp_cert_file'))}</th></tr></thead><tbody>${rows}</tbody></table></div>
-    <p class="muted small">${esc(t('sp_cert_src'))} ${esc(t('sp_cert_priv'))}</p></div>`;
+  return `<div class="card"><div class="card-h"><h2><span class="ic">${icon('award', 18)}</span>${esc(t('sp_certs'))} <small class="muted">${CERTS.length}</small></h2>${addBtn}</div>
+    <div class="table-wrap"><table class="sp-certs"><thead><tr><th>${esc(t('sp_cert_subj'))}</th><th>${esc(t('sp_cert_level'))}</th><th>${esc(t('sp_cert_result'))}</th><th>${esc(t('sp_cert_no'))}</th><th>${esc(t('sp_cert_valid'))}</th><th>${esc(t('sp_cert_file'))}</th>${canEdit ? '<th></th>' : ''}</tr></thead><tbody>${rows}</tbody></table></div>
+    <p class="muted small">${esc(t(CERTS.some(c => c.eduerp_id) ? 'sp_cert_src' : 'sc_src_staff'))} ${esc(t('sp_cert_priv'))}</p></div>`;
 }
 
 /* ---------- History ---------- */
@@ -363,6 +367,9 @@ $('box').addEventListener('click', async (e) => {
     } finally { b.disabled = false; }
     return;
   }
+  if (a === 'certadd') return openCert(null);
+  if (a === 'certedit') return openCert(CERTS.find(c => String(c.id) === b.dataset.id));
+  if (a === 'certdel') return delCert(CERTS.find(c => String(c.id) === b.dataset.id));
   if (a === 'copy') { try { await navigator.clipboard.writeText(S.student_code); toast(t('sp_copied')); } catch (_) {} }
   if (a === 'edit') openMain();
   if (a === 'priv') openPriv();
@@ -410,6 +417,87 @@ $('fPriv').addEventListener('submit', async (e) => {
   if (error) { $('errPriv').textContent = niceError(error); $('errPriv').hidden = false; return; }
   $('dlgPriv').close(); toast(t('sp_saved')); await load(S.id); showTab('personal');
 });
+
+/* ---------- Certificates: added by the class (head) teacher or an admin ---------- */
+// Presets match the certificates already copied from Eduerp, so new ones show the same way.
+const CERT_TYPES = {
+  nat: { type: 'Umumtaʼlim fanini bilish darajasi toʻgʻrisidagi milliy sertifikat', scope: 'national', by: 'Bilim va malakalarni baholash agentligi', years: 3, levels: ['A+', 'A', 'B+', 'B', 'C+', 'C'] },
+  lang: { type: 'Chet tilini bilish darajasini aniqlash boʻyicha milliy sertifikat', scope: 'national', by: 'Bilim va malakalarni baholash agentligi', years: 2, levels: ['C1', 'B2', 'B1', 'A2'], subj: 'Ingliz tili' },
+  ielts: { type: 'IELTS (Academic)', scope: 'international', by: 'British Council', years: 2, levels: ['C2', 'C1', 'B2', 'B1'], subj: 'Ingliz tili' },
+  sat: { type: 'Digital Scholastic Assessment Test (Digital SAT)', scope: 'international', by: 'College Board (USA)', years: 0, levels: [], subj: 'SAT' },
+  other: { type: '', scope: 'national', by: '', years: 0, levels: [] }
+};
+const CERT_SUBJECTS = ['Matematika', 'Fizika', 'Kimyo', 'Biologiya', 'Tarix', 'Ingliz tili', 'Qoraqalpoq tili va adabiyoti', 'Ona tili va adabiyot (O‘zb)', 'Rus tili va adabiyoti (rus)', 'Nemis tili', 'Fransuz tili', 'Turk tili', 'Informatika', 'Geografiya'];
+let CERT_EDIT = null;
+const certKind = (c) => Object.keys(CERT_TYPES).find(k => k !== 'other' && CERT_TYPES[k].type === c.cert_type) || 'other';
+function certPreset(fillDefaults) {
+  const f = $('fCert'), k = f.ctype.value, p = CERT_TYPES[k];
+  $('certOtherL').hidden = k !== 'other';
+  f.cert_type.required = k === 'other';
+  $('certLevels').innerHTML = p.levels.map(l => `<option value="${esc(l)}">`).join('');
+  if (fillDefaults) {
+    f.issued_by.value = p.by;
+    if (p.subj && !f.subject.value) f.subject.value = p.subj;
+    certValidTo();
+  }
+}
+function certValidTo() {
+  const f = $('fCert'), p = CERT_TYPES[f.ctype.value];
+  if (!p.years || !f.valid_from.value || (CERT_EDIT && f.valid_to.value)) return;
+  const d = new Date(f.valid_from.value + 'T00:00:00Z');
+  d.setUTCFullYear(d.getUTCFullYear() + p.years); d.setUTCDate(d.getUTCDate() - 1);
+  f.valid_to.value = d.toISOString().slice(0, 10);
+}
+function openCert(c) {
+  const f = $('fCert'); f.reset(); CERT_EDIT = c || null;
+  $('certSubjects').innerHTML = [...new Set(CERT_SUBJECTS.concat(CERTS.map(x => x.subject).filter(Boolean)))].map(x => `<option value="${esc(x)}">`).join('');
+  $('certDlgH').textContent = t(c ? 'sc_edit' : 'sc_add');
+  $('errCert').hidden = true; $('certFileNow').textContent = '';
+  if (c) {
+    f.ctype.value = certKind(c);
+    ['cert_type', 'subject', 'level', 'result', 'cert_number', 'issued_by', 'valid_from', 'valid_to', 'note'].forEach(k => { f[k].value = c[k] || ''; });
+    if ((c.file_key || c.file_id)) $('certFileNow').textContent = t('sc_file_keep');
+    certPreset(false);
+  } else certPreset(true);
+  $('dlgCert').showModal();
+}
+$('fCert').ctype.addEventListener('change', () => { $('fCert').subject.value = ''; certPreset(true); });
+$('fCert').valid_from.addEventListener('change', certValidTo);
+$('fCert').addEventListener('submit', async (e) => {
+  if (e.submitter?.value === 'cancel') return;
+  e.preventDefault();
+  const f = $('fCert'), k = f.ctype.value, p = CERT_TYPES[k], val = (n) => f[n].value.trim() || null;
+  if (f.valid_to.value && f.valid_from.value && f.valid_to.value < f.valid_from.value) { $('errCert').textContent = t('sc_bad_dates'); $('errCert').hidden = false; return; }
+  const row = {
+    cert_type: k === 'other' ? val('cert_type') : p.type, scope: p.scope,
+    subject: val('subject'), level: val('level'), result: val('result'), cert_number: val('cert_number'),
+    issued_by: val('issued_by'), valid_from: val('valid_from'), valid_to: val('valid_to'), note: val('note')
+  };
+  const file = f.file.files[0];
+  if (file && file.size > 20 * 1024 * 1024) { $('errCert').textContent = t('file_too_big', { x: file.name }); $('errCert').hidden = false; return; }
+  $('saveCert').disabled = true; $('errCert').hidden = true;
+  let up = null;
+  try {
+    if (file) { up = await r2Upload(file, { purpose: 'exam-certs', name: file.name }); row.file_id = up.id; }
+    const q = CERT_EDIT ? sb.from('student_exam_certificates').update(row).eq('id', CERT_EDIT.id)
+      : sb.from('student_exam_certificates').insert({ ...row, student_id: S.id });
+    const { error } = await q;
+    if (error) throw error;
+    // replaced file: remove the old one (only portal uploads; Eduerp PDFs are kept)
+    if (up && CERT_EDIT?.file_id) filesApi({ action: 'delete', id: CERT_EDIT.file_id }).catch(() => {});
+    $('dlgCert').close(); toast(t('sp_saved')); await load(S.id); showTab('ach');
+  } catch (err) {
+    if (up) filesApi({ action: 'delete', id: up.id }).catch(() => {});
+    $('errCert').textContent = niceError(err); $('errCert').hidden = false;
+  } finally { $('saveCert').disabled = false; }
+});
+async function delCert(c) {
+  if (!c || !confirm(t('sc_del_q', { x: c.subject || '' }))) return;
+  const { error } = await sb.from('student_exam_certificates').delete().eq('id', c.id);
+  if (error) return toast(niceError(error), 'err');
+  if (c.file_id) filesApi({ action: 'delete', id: c.file_id }).catch(() => {});
+  toast(t('sc_deleted')); await load(S.id); showTab('ach');
+}
 
 /* ---------- Information sheet (print / PDF) ---------- */
 function openSheet() {

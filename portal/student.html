@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap&subset=cyrillic,latin-ext" rel="stylesheet">
 <link rel="stylesheet" href="style.css?v=20261205r">
-<link rel="stylesheet" href="records.css?v=20261205r">
+<link rel="stylesheet" href="records.css?v=20261206a">
 </head>
 <body>
 <header class="top">
@@ -76,6 +76,30 @@
 <p class="err-text" id="errPriv" hidden></p>
 <div class="dlg-actions"><button class="btn ghost" value="cancel" formnovalidate data-i18n="sp_cancel">Cancel</button><button class="btn" id="savePriv" value="default" data-i18n="sp_save">Save</button></div>
 </form></dialog>
+<dialog id="dlgCert"><form method="dialog" id="fCert">
+<h2 id="certDlgH" data-i18n="sc_add">Add certificate</h2>
+<div class="sp-form">
+<label class="span2"><span data-i18n="sc_type">Certificate type</span><select name="ctype" required>
+<option value="nat" data-i18n="sp_cert_nat">National certificate (subject)</option>
+<option value="lang" data-i18n="sp_cert_lang">National certificate (foreign language)</option>
+<option value="ielts">IELTS (Academic)</option>
+<option value="sat">Digital SAT</option>
+<option value="other" data-i18n="sc_other">Other</option></select></label>
+<label class="span2" id="certOtherL" hidden><span data-i18n="sc_type_name">Certificate name</span><input name="cert_type" maxlength="160"></label>
+<label><span data-i18n="sp_cert_subj">Subject</span><input name="subject" required maxlength="120" list="certSubjects"></label>
+<label><span data-i18n="sp_cert_level">Level</span><input name="level" maxlength="20" list="certLevels"></label>
+<label><span data-i18n="sp_cert_result">Score</span><input name="result" maxlength="20" inputmode="decimal"></label>
+<label><span data-i18n="sp_cert_no">Certificate no.</span><input name="cert_number" maxlength="60"></label>
+<label class="span2"><span data-i18n="sc_issued_by">Issued by</span><input name="issued_by" maxlength="160"></label>
+<label><span data-i18n="sc_valid_from">Issue date</span><input name="valid_from" type="date" required></label>
+<label><span data-i18n="sc_valid_to">Valid until</span><input name="valid_to" type="date"></label>
+<label class="span2"><span data-i18n="sc_file">Certificate file (PDF or photo)</span><input name="file" type="file" accept=".pdf,.jpg,.jpeg,.png,.webp,application/pdf,image/*"><small class="muted" id="certFileNow"></small></label>
+<label class="span2"><span data-i18n="sp_notes">Notes</span><input name="note" maxlength="300"></label>
+</div>
+<datalist id="certSubjects"></datalist><datalist id="certLevels"></datalist>
+<p class="err-text" id="errCert" hidden></p>
+<div class="dlg-actions"><button class="btn ghost" value="cancel" formnovalidate data-i18n="sp_cancel">Cancel</button><button class="btn" id="saveCert" value="default" data-i18n="sp_save">Save</button></div>
+</form></dialog>
 <div class="sheet-wrap" id="sheetWrap" hidden>
 <div class="sheet-bar no-print">
 <label class="ck-line"><input type="checkbox" id="sheetPriv"> <span data-i18n="sp_sheet_private">Include personal details</span></label>
@@ -86,10 +110,10 @@
 <article class="sheet" id="sheet"></article>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="i18n.js?v=20261206x2"></script>
+<script src="i18n.js?v=20261206x3"></script>
 <script src="config.js?v=20261206x1"></script>
 <script src="records.js?v=20261204b"></script>
 <script src="link.js?v=20261205c"></script>
-<script src="student.js?v=20261206d"></script>
+<script src="student.js?v=20261206x3"></script>
 </body>
 </html>
