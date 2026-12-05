@@ -142,7 +142,7 @@ async function loadOfficialCerts() {
   const { data: st } = await sb.from('students').select('id').eq('profile_id', ME.user.id).maybeSingle();
   if (!st) return;
   const { data, error } = await sb.from('student_exam_certificates')
-    .select('id, subject, cert_type, level, result, valid_from, valid_to, verified, file_key')
+    .select('id, subject, cert_type, level, result, valid_from, valid_to, file_key')
     .eq('student_id', st.id).order('valid_from', { ascending: false });
   if (error || !data || !data.length) return;
   const today = new Date().toISOString().slice(0, 10);
