@@ -179,3 +179,36 @@ SUBJ = {
  'Ona tili va adabiyot (O‘zb)': ('Ózbek tili hám ádebiyatı', 'Uzbek language and literature', 'Ona tili va adabiyot', 'Узбекский язык и литература'),
  'Rus tili va adabiyoti (rus)': ('Rus tili hám ádebiyatı', 'Russian language and literature', 'Rus tili va adabiyoti', 'Русский язык и литература'),
 }
+
+
+# ---------------------------------------------------------------------------------------------------------
+# Live list from the portal. When the build can reach the portal, its certificates replace the list above,
+# so a certificate added in the portal appears on the student's page without editing this file.
+# (The hourly workflow .github/workflows/portal-certs.yml starts a build when the portal list changes.)
+# Needs the database function public_exam_certificates() (portal/sql/17-public-certificates-for-site.sql).
+# If the portal cannot be reached, the build keeps the list above. Set KQ_OFFLINE=1 to skip the check.
+SOURCE = "file"
+def _portal_certs():
+    import json, urllib.request
+    req = urllib.request.Request("https://giktgjvhfsijthmogjna.supabase.co/rest/v1/rpc/public_exam_certificates", data=b"{}", method="POST",
+                                 headers={"apikey": "sb_publishable_55v3uGbSlNkHDqIPPPzdPw_qrMfp_tp", "Content-Type": "application/json"})
+    rows = json.load(urllib.request.urlopen(req, timeout=20))
+    out = []
+    for r in rows:
+        ty = r.get("cert_type") or ""
+        kind = "lang" if ty.startswith("Chet tili") else "nat" if ty.startswith("Umumta") else "Digital SAT" if "SAT" in ty else ty
+        if r.get("full_name") and r.get("subject") and r.get("valid_from"):
+            out.append((r["full_name"], r["subject"], kind, r.get("level") or "", str(r["valid_from"])[:10], r.get("result") or ""))
+    return out
+import os as _os
+if _os.environ.get("KQ_OFFLINE") != "1":
+    try:
+        _live = _portal_certs()
+        if _live:
+            # portal first; certificates typed above that the portal does not have yet are kept
+            _have = {(n, sj, dt) for n, sj, _k, _lv, dt, _sc in _live}
+            _extra = [c for c in CERTS if (c[0], c[1], c[4]) not in _have]
+            CERTS, SOURCE = _live + _extra, "portal"
+            print(f"certificates: {len(_live)} from the portal + {len(_extra)} only in certs_data.py")
+    except Exception as _e:
+        print(f"certificates: portal not reachable ({type(_e).__name__}), using the {len(CERTS)} in certs_data.py")
