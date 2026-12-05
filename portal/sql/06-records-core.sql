@@ -87,8 +87,6 @@ create table if not exists public.student_private (
   guardian2_name text, guardian2_relation text, guardian2_phone text,
   previous_school text,
   notes text,
-  consent_on date,                                            -- when the parent signed the consent form
-  consent_by text,                                            -- who signed it
   updated_at timestamptz not null default now()
 );
 
