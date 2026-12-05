@@ -217,12 +217,8 @@ function panePersonal() {
     return `<div class="sp-guard"><span class="ic">${icon('users', 18)}</span><div><small>${esc(t('sp_guardian', { n }))}${rel ? ' · ' + esc(rel) : ''}</small><b>${esc(nm || '—')}</b>${gb ? `<div class="muted small">${esc(t('sp_birth'))}: ${esc(fmtDate(gb))}</div>` : ''}<div>${tel(phn)}</div></div>
       ${phn ? `<a class="iconbtn" href="tel:${esc(phn.replace(/[^\d+]/g, ''))}" title="${esc(phn)}">${icon('send', 16)}</a>` : ''}</div>`;
   };
-  const consent = P.consent_on
-    ? `<div class="sp-consent ok">${icon('check', 18)} ${esc(t('sp_consent_ok', { d: fmtDate(P.consent_on), n: P.consent_by || '—' }))}</div>`
-    : `<div class="sp-consent miss">${icon('flag', 18)} ${esc(t('sp_consent_missing'))}</div>`;
   return `<div class="card">${head}
     <div class="card-h"><h2><span class="ic">${icon('lock', 18)}</span>${esc(t('sp_tab_personal'))}</h2>${canEdit ? `<button class="btn ghost sm" data-act="priv">${icon('edit', 14)} ${esc(t('sp_edit'))}</button>` : ''}</div>
-    ${consent}
     <div class="sp-facts">
       ${fact(t('sp_birth'), P.birth_date ? esc(fmtDate(P.birth_date)) + (age != null ? ` <small class="muted">· ${esc(t('sp_age', { n: age }))}</small>` : '') : '—', 'calendar')}
       ${fact(t('sp_phone'), tel(P.phone), 'send')}
@@ -324,7 +320,7 @@ function certCard() {
 
 /* ---------- History ---------- */
 const FIELD = { full_name: 'sp_full_name', father_name: 'sp_father', gender: 'sp_gender', nationality: 'sp_nat', citizenship: 'sp_citizen', birth_place: 'sp_birth_place', live_place: 'sp_live_place', guardian1_birth_date: 'sp_birth', guardian2_birth_date: 'sp_birth', school_history: 'sp_school_hist', status: 'status', admission_year: 'sr_adm_year', admitted_on: 'sr_adm_date', current_class_id: 'class', profile_id: 'sp_account',
-  birth_date: 'sp_birth', phone: 'sp_phone', address: 'sp_address', previous_school: 'sp_prev', notes: 'sp_notes', consent_on: 'sp_consent_on', consent_by: 'sp_consent_by',
+  birth_date: 'sp_birth', phone: 'sp_phone', address: 'sp_address', previous_school: 'sp_prev', notes: 'sp_notes',
   class_id: 'class', to_date: 'sp_now', reason: 'status' };
 function showVal(k, v) {
   if (v == null || v === '') return '—';
@@ -396,7 +392,7 @@ $('fMain').addEventListener('submit', async (e) => {
 });
 
 const PRIV_FIELDS = ['birth_date', 'phone', 'address', 'nationality', 'citizenship', 'birth_place', 'live_place', 'guardian1_name', 'guardian1_relation', 'guardian1_birth_date', 'guardian1_phone',
-  'guardian2_name', 'guardian2_relation', 'guardian2_birth_date', 'guardian2_phone', 'previous_school', 'consent_on', 'consent_by', 'notes'];
+  'guardian2_name', 'guardian2_relation', 'guardian2_birth_date', 'guardian2_phone', 'previous_school', 'notes'];
 function openPriv() {
   const f = $('fPriv'), P = PRIV || {};
   $('g1l').textContent = t('sp_guardian', { n: 1 }); $('g2l').textContent = t('sp_guardian', { n: 2 });
