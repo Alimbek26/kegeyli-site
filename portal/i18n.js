@@ -582,6 +582,8 @@ const TR = {
   te_admin: L('Administraciya', 'Administration', 'Ma’muriyat', 'Администрация'),
   te_admin_n: L('{n} xızmetker', '{n} staff', '{n} xodim', 'Сотрудников: {n}'),
   te_teachers_h: L('Muǵallimler', 'Teachers', 'O‘qituvchilar', 'Учителя'),
+  wk_menu: L('Xızmetkerler', 'Staff', 'Xodimlar', 'Сотрудники'),
+  wk_sub: L('Mekteptiń texnikalıq hám xızmet kórsetiwshi xızmetkerleri.', 'The school’s technical and service staff.', 'Maktabning texnik va xizmat ko‘rsatuvchi xodimlari.', 'Технический и обслуживающий персонал школы.'),
   te_tech_h: L('Tex xızmetkerleri', 'Technical staff', 'Texnik xodimlar', 'Технический персонал'),
   wk_title: L('Xızmetker profili', 'Staff profile', 'Xodim profili', 'Профиль сотрудника'),
   wk_role: L('Lawazımı', 'Position', 'Lavozimi', 'Должность'),

@@ -3,7 +3,7 @@
 // the database table "teachers" (sql/14-teachers.sql). Every approved member can open this page.
 const $ = (id) => document.getElementById(id);
 const L4 = (a) => (Array.isArray(a) ? a[{ kaa: 0, en: 1, uz: 2, ru: 3 }[LANG]] : a);
-let ME = null, TD = null, LINKED = {}, TECH = [];
+let ME = null, TD = null, LINKED = {};
 
 (async () => {
   ME = await getMe();
@@ -12,12 +12,10 @@ let ME = null, TD = null, LINKED = {}, TECH = [];
   fillUser(ME.profile, ME.user);
   $('nav').innerHTML = navHtml('te_title', ME.profile);
   hydrateIcons();
-  const [d, tq, ts] = await Promise.all([
+  const [d, tq] = await Promise.all([
     fetch('data/teachers.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).catch(() => null),
-    sb.from('teachers').select('slug, profile_id'),
-    sb.rpc('tech_staff')   // technical and service staff from Eduerp (sql/17): name and position only
+    sb.from('teachers').select('slug, profile_id')
   ]);
-  TECH = (ts && ts.data) || [];
   if (!d) { $('grid').innerHTML = emptyState('x', t('something_wrong')); return; }
   TD = d; (tq.data || []).forEach(r => { LINKED[r.slug] = !!r.profile_id; });
   const subj = [...new Map(TD.teachers.map(x => [x.sk, L4(x.subj)])).entries()].sort((a, b) => a[1].localeCompare(b[1]));
@@ -56,7 +54,6 @@ function render() {
   $('adminCount').textContent = '· ' + t('te_admin_n', { n: ad.length });
   const lvl = [0, 1, 2].map(v => ad.filter(x => x.lv === v)).filter(g => g.length);
   $('adminGrid').innerHTML = lvl.map(g => `<div class="te-orgrow">${g.map(adminCard).join('')}</div>`).join('');
-  renderTech(q, s || c || h);
   if (!list.length) { $('grid').innerHTML = `<div class="card">${emptyState('search', t('te_none'))}</div>`; return; }   // (administration above still shows)
   $('grid').innerHTML = list.map(x => `<a class="card te-card" href="teacher.html?s=${esc(x.slug)}" style="--cc:${esc(x.col)}">
       <span class="te-ph" style="--c:${nameColor(x.cy)}">${x.ph ? `<img src="/${esc(x.ph)}" alt="" loading="lazy">` : esc(initials(L4(x.n)))}</span>
@@ -69,14 +66,3 @@ function render() {
     </a>`).join('');
 }
 
-// Technical staff (sql/17): everyone in Eduerp without a website profile. Hidden when filtering by subject / category / class teacher.
-const techPos = (x) => (x.positions || []).map(p => [p.position, p.subject].filter(Boolean).join(' · ')).join(' / ');
-function renderTech(q, filtered) {
-  const xs = filtered ? [] : TECH.filter(x => !q || nameMatches(normName(x.full_name + ' ' + techPos(x)), q))
-    .sort((a, b) => techPos(a).localeCompare(techPos(b)) || a.full_name.localeCompare(b.full_name));
-  $('techSec').hidden = !xs.length;
-  $('techCount').textContent = '· ' + t('te_admin_n', { n: xs.length });
-  $('techGrid').innerHTML = xs.map(x => { const n = nameCase(x.full_name); return `<a class="card te-card" href="worker.html?id=${esc(x.id)}" style="--cc:#5b6b73">
-      <span class="te-ph" style="--c:${nameColor(n)}">${esc(initials(n))}</span>
-      <span class="te-info"><b>${esc(n)}</b><small>${esc(techPos(x) || '—')}</small></span></a>`; }).join('');
-}

@@ -390,6 +390,7 @@ function navHtml(active, profile) {
     ['forum.html', 'chat', 'forum', 'forum']
   ].filter(x => !x[3] || FEATURES[x[3]]);
   if (isMember(profile)) items.push(['teachers.html', 'grad', 'te_title']);
+  if (isMember(profile)) items.push(['workers.html', 'key', 'wk_menu']);   // technical staff (sql/17)
   if (profile && profile.role === 'teacher') items.push(['teacher.html', 'user', 'te_my']);
   if (profile && profile.role === 'admin') items.push(['teacher.html', 'user', 'te_my_profile']);
   if (isStaff(profile) && FEATURES.students) items.push(['students.html', 'users', 'students']);

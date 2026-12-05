@@ -6,14 +6,14 @@ let ME = null, SR = null;
 const isAdmin = () => ME.profile.role === 'admin';
 const fact = (label, value, ic) => `<div class="sp-fact">${ic ? `<span class="ic">${icon(ic, 18)}</span>` : ''}<div><small>${esc(label)}</small><b>${value}</b></div></div>`;
 const telHref = (p) => 'tel:' + String(p).replace(/[^\d+]/g, '');
-const back = () => `<p class="rsback"><a href="teachers.html#tech">← ${esc(t('te_tech_h'))}</a></p>`;
+const back = () => `<p class="rsback"><a href="workers.html">← ${esc(t('te_tech_h'))}</a></p>`;
 
 (async () => {
   ME = await getMe();
   if (!ME) return location.replace('index.html?next=' + encodeURIComponent(location.pathname + location.search));
   if (!isMember(ME.profile)) return location.replace('dashboard.html');
   fillUser(ME.profile, ME.user);
-  $('nav').innerHTML = navHtml('te_title', ME.profile); hydrateIcons();
+  $('nav').innerHTML = navHtml('wk_menu', ME.profile); hydrateIcons();
   const id = +new URLSearchParams(location.search).get('id');
   const [ts, r] = await Promise.all([
     sb.rpc('tech_staff'),
