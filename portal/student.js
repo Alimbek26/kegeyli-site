@@ -124,9 +124,9 @@ function render() {
       <div class="sp-acts">${heroActs}</div>
     </div>
     <div class="sp-kpis">
-      ${kpi(PUB ? PUB.test.t + '%' : '—', t('sp_score'), 'chart')}
-      ${kpi(PUB ? `${PUB.test.rank}<small>/${PUB.test.n}</small>` : '—', t('sp_rank'), 'star')}
-      ${kpi(PUB ? PUB.ach.length : 0, t('sp_tab_ach'), 'award')}
+      ${kpi(PUB?.test ? PUB.test.t + '%' : '—', t('sp_score'), 'chart')}
+      ${kpi(PUB?.test ? `${PUB.test.rank}<small>/${PUB.test.n}</small>` : '—', t('sp_rank'), 'star')}
+      ${kpi((PUB?.ach || []).length + CERTS.length, t('sp_tab_ach'), 'award')}
       ${kpi(yrs ? esc(t('sp_years_n', { n: yrs })) : '—', t('sp_in_school'), 'calendar')}
     </div>
   </section>
@@ -262,15 +262,19 @@ function paneResults() {
     const v = tst.s[k], [ca, ga] = tst.savg[k] || [null, null], nm = L4(subj[k]?.[0]) || k, col = subj[k]?.[1] || 'var(--teal)';
     return { k, v, ca, ga, nm, col };
   });
-  const best = rows.slice().sort((a, b) => (b.v - (b.ca ?? b.v)) - (a.v - (a.ca ?? a.v)))[0];
-  const low = rows.slice().sort((a, b) => (a.v - (a.ca ?? a.v)) - (b.v - (b.ca ?? b.v)))[0];
+  // Strongest / needs attention: by the student's own score; a tie goes to the bigger gap from the class average.
+  // (Before, it used only the gap, so a 100% subject could be shown as "needs more attention".)
+  const gap = (r) => r.v - (r.ca ?? r.v);
+  const best = rows.slice().sort((a, b) => (b.v - a.v) || (gap(b) - gap(a)))[0];
+  const low = rows.slice().sort((a, b) => (a.v - b.v) || (gap(a) - gap(b)))[0];
+  const showSW = rows.length > 1 && best.v !== low.v;
   const bars = rows.map(r => `<div class="sp-bar" style="--c:${r.col}">
       <div class="sp-bar-h"><b>${esc(r.nm)}</b><span><b>${r.v}%</b>${r.ca != null ? ` <small class="${r.v >= r.ca ? 'up' : 'down'}">${r.v >= r.ca ? '+' : ''}${Math.round((r.v - r.ca) * 10) / 10}</small>` : ''}</span></div>
       <div class="sp-track"><i style="width:${Math.max(2, r.v)}%"></i>${r.ca != null ? `<em class="m-c" style="left:${r.ca}%" title="${esc(t('sp_cavg'))}: ${r.ca}%"></em>` : ''}${r.ga != null ? `<em class="m-g" style="left:${r.ga}%" title="${esc(t('sp_gavg'))}: ${r.ga}%"></em>` : ''}</div>
     </div>`).join('');
   return `<div class="sp-grid">
     <div class="card"><div class="card-h"><h2><span class="ic">${icon('chart', 18)}</span>${esc(t('sp_test'))}</h2><small class="muted">${esc(t('sp_test_of', { d: fmtDate(tst.date) }))}</small></div>${scoreRing(tst, true)}
-      ${rows.length > 1 ? `<div class="sp-sw"><div class="up">${icon('up', 14)} <small>${esc(t('sp_strong'))}</small><b>${esc(best.nm)}</b></div><div class="down">${icon('down', 14)} <small>${esc(t('sp_grow'))}</small><b>${esc(low.nm)}</b></div></div>` : ''}</div>
+      ${showSW ? `<div class="sp-sw"><div class="up">${icon('up', 14)} <small>${esc(t('sp_strong'))}</small><b>${esc(best.nm)}</b></div><div class="down">${icon('down', 14)} <small>${esc(t('sp_grow'))}</small><b>${esc(low.nm)}</b></div></div>` : ''}</div>
     <div class="card"><div class="card-h"><h2><span class="ic">${icon('book', 18)}</span>${esc(t('sp_by_subj'))}</h2></div>${bars}
       <div class="sp-legend"><span><i class="l-s"></i>${esc(t('sp_student'))}</span><span><i class="l-c"></i>${esc(t('sp_cavg'))}</span><span><i class="l-g"></i>${esc(t('sp_gavg'))}</span></div></div>
   </div>`;

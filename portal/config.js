@@ -400,8 +400,25 @@ function navHtml(active, profile) {
   if (isStaff(profile)) items.push(['files.html', 'upload', 'fl_title']);
   if (isStaff(profile)) items.push(['admin.html', 'shield', 'admin']);
   return items.map(([href, ic, key]) =>
-    `<a href="${href}" class="${key === active ? 'active' : ''}">${icon(ic, 17)} <span>${esc(t(key))}</span></a>`).join('');
+    `<a href="${href}" class="${key === active ? 'active' : ''}" title="${esc(t(key))}"${key === active ? ' aria-current="page"' : ''}>${icon(ic, 17)} <span>${esc(t(key))}</span></a>`).join('');
 }
+// Menu fit: icons only (.compact) when the labels would not fit beside the logo and the language buttons.
+function fitNav() {
+  const n = document.getElementById('nav');
+  if (!n || n.hidden) return;
+  n.classList.remove('compact');
+  if (window.innerWidth <= 760) return;   // phones: the menu has its own full-width row
+  if (n.scrollWidth > n.clientWidth + 1) n.classList.add('compact');
+  const a = n.querySelector('a.active');
+  if (a && n.scrollWidth > n.clientWidth + 1) a.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+}
+(function watchNav() {
+  const n = document.getElementById('nav');
+  if (!n) return document.addEventListener('DOMContentLoaded', watchNav, { once: true });
+  new MutationObserver(() => requestAnimationFrame(fitNav)).observe(n, { childList: true, attributes: true, attributeFilter: ['hidden'] });
+  let tm; window.addEventListener('resize', () => { clearTimeout(tm); tm = setTimeout(fitNav, 80); });
+  if (document.fonts) document.fonts.ready.then(fitNav);
+})();
 
 const CLASSES = ['5-A', '5-B', '6-A', '6-B', '7-A', '7-B', '7-C', '8-A', '8-B', '9-A', '9-B', '9-C', '10-A', '10-B', '10-C', '11-A', '11-B'];
 const SUBJECTS = ['Mathematics', 'Algebra', 'Geometry', 'Physics', 'Chemistry', 'Biology', 'English', 'History',

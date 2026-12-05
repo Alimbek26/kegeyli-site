@@ -379,6 +379,9 @@ const TR = {
   // ---------- profile ----------
   saved: L('Saqlandı ✓', 'Saved ✓', 'Saqlandi ✓', 'Сохранено ✓'),
   my_profile: L('Meniń profilim', 'My profile', 'Mening profilim', 'Мой профиль'),
+  official_certs: L('Rásmiy imtixan sertifikatları', 'Official exam certificates', 'Rasmiy imtihon sertifikatlari', 'Официальные экзаменационные сертификаты'),
+  official_certs_note: L('Mektep tárepinen Eduerp-ten qosılǵan. PDF faylın tek siz hám muǵallimler asha aladı.', 'Added by the school from Eduerp. Only you and teachers can open the PDF.', 'Maktab tomonidan Eduerp-dan qo‘shilgan. PDF faylni faqat siz va o‘qituvchilar ocha oladi.', 'Добавлены школой из Eduerp. Открыть PDF можете только вы и учителя.'),
+  my_uploads: L('Ózim qosqan sertifikatlar', 'Certificates I added', 'O‘zim qo‘shgan sertifikatlar', 'Добавленные мной'),
   my_certificates: L('Sertifikatlarım', 'My certificates', 'Sertifikatlarim', 'Мои сертификаты'),
   photo: L('Súwret', 'Photo', 'Rasm', 'Фото'),
   change_photo: L('Súwretti ózgertiw', 'Change photo', 'Rasmni o‘zgartirish', 'Сменить фото'),
