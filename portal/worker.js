@@ -1,67 +1,41 @@
-// ===== Staff records from Eduerp (portal, administrator only) =====
-// Every person in Eduerp's staff list (table staff_records, filled from Eduerp). People with a portal profile link to it;
-// the others (technical and service staff, part-timers) open their record here (staff.html?id=<Eduerp person id>).
+// ===== Technical staff profile (worker.html?id=<Eduerp person id>) =====
+// Opened from the "Tex xızmetkerleri" section of teachers.html. Every member sees the name and position (rpc tech_staff,
+// sql/17). The administrator also sees the full Eduerp record (table staff_records, administrator only).
 const $ = (id) => document.getElementById(id);
-const L4 = (a) => (Array.isArray(a) ? a[{ kaa: 0, en: 1, uz: 2, ru: 3 }[LANG]] : a);
-let ME = null, ROWS = [], TD = null, SR = null;
+let ME = null, SR = null;
 const isAdmin = () => ME.profile.role === 'admin';
 const fact = (label, value, ic) => `<div class="sp-fact">${ic ? `<span class="ic">${icon(ic, 18)}</span>` : ''}<div><small>${esc(label)}</small><b>${value}</b></div></div>`;
 const telHref = (p) => 'tel:' + String(p).replace(/[^\d+]/g, '');
+const back = () => `<p class="rsback"><a href="teachers.html#tech">← ${esc(t('te_tech_h'))}</a></p>`;
 
 (async () => {
   ME = await getMe();
   if (!ME) return location.replace('index.html?next=' + encodeURIComponent(location.pathname + location.search));
+  if (!isMember(ME.profile)) return location.replace('dashboard.html');
   fillUser(ME.profile, ME.user);
-  $('nav').innerHTML = navHtml('sf_title', ME.profile); hydrateIcons();
-  if (!isAdmin()) { $('box').innerHTML = `<div class="card">${emptyState('lock', t('sp_no_access'))}</div>`; return; }
-  const [r, d] = await Promise.all([
-    sb.from('staff_records').select('*').order('full_name'),
-    fetch('data/teachers.json', { cache: 'no-cache' }).then(x => x.ok ? x.json() : null).catch(() => null)
+  $('nav').innerHTML = navHtml('te_title', ME.profile); hydrateIcons();
+  const id = +new URLSearchParams(location.search).get('id');
+  const [ts, r] = await Promise.all([
+    sb.rpc('tech_staff'),
+    isAdmin() && id ? sb.from('staff_records').select('*').eq('eduerp_person_id', id).maybeSingle() : Promise.resolve({ data: null })
   ]);
-  if (r.error) { $('box').innerHTML = `<div class="card">${emptyState('x', niceError(r.error))}</div>`; return; }
-  ROWS = r.data || []; TD = d;
-  const id = new URLSearchParams(location.search).get('id');
-  if (id) return showOne(+id);
-  showList();
-})();
-
-function profileHref(slug) {
-  if (!slug) return '';
-  const L = TD && (TD.leaders || []).find(x => x.slug === slug);
-  if (L) return L.teacher ? 'teacher.html?s=' + L.teacher : 'teacher.html?a=' + slug;
-  return 'teacher.html?s=' + slug;
-}
-const posText = (R) => (R.positions || []).map(p => [p.position, p.subject].filter(Boolean).join(' · ')).filter(Boolean).join(' / ');
-
-function showList() {
-  $('box').innerHTML = `<div class="card te-bar"><div class="search grow"><span data-icon="search" data-size="16"></span><input id="q" type="search" autocomplete="off" placeholder="${esc(t('te_search'))}"></div>
-    <select id="fLink"><option value="">${esc(t('sf_all'))}</option><option value="1">${esc(t('sf_linked'))}</option><option value="0">${esc(t('sf_unlinked'))}</option></select></div>
-    <div class="card"><div class="table-wrap"><table class="sp-certs" id="tbl"></table></div><p class="muted small">${esc(t('sp_idn_lock'))} · Eduerp</p></div>`;
-  hydrateIcons();
-  const draw = () => {
-    const q = $('q').value.toLowerCase().trim(), f = $('fLink').value;
-    const xs = ROWS.filter(R => (!q || (R.full_name + ' ' + posText(R)).toLowerCase().includes(q)) && (f === '' || (f === '1') === !!R.teacher_slug));
-    $('tbl').innerHTML = `<thead><tr><th>${esc(t('sp_full_name'))} <small class="muted">${xs.length}</small></th><th>${esc(t('te_pos'))}</th><th>${esc(t('sp_phone'))}</th><th>${esc(t('sp_birth'))}</th><th></th></tr></thead><tbody>` +
-      xs.map(R => {
-        const href = R.teacher_slug ? profileHref(R.teacher_slug) : 'staff.html?id=' + R.eduerp_person_id;
-        return `<tr><td><a href="${esc(href)}"><b>${esc(nameCase(R.full_name))}</b></a></td><td>${esc(posText(R) || '—')}<small class="muted">${esc((R.positions || []).map(p => p.employment).filter(Boolean).join(' / '))}</small></td>
-          <td>${R.phone ? `<a href="${esc(telHref(R.phone))}">${esc(R.phone)}</a>` : '—'}</td><td>${R.birth_date ? esc(fmtDate(R.birth_date)) : '—'}</td>
-          <td>${R.teacher_slug ? `<span class="badge st-studying">${esc(t('sf_profile'))}</span>` : `<span class="badge">${esc(t('sf_record'))}</span>`}</td></tr>`;
-      }).join('') + '</tbody>';
-  };
-  $('q').addEventListener('input', draw); $('fLink').addEventListener('change', draw); draw();
-}
-
-function showOne(id) {
-  SR = ROWS.find(R => R.eduerp_person_id === id);
-  if (!SR) { $('box').innerHTML = `<div class="card">${emptyState('search', t('te_not_found'))}</div>`; return; }
-  document.title = nameCase(SR.full_name) + ' · ' + t('portal');
-  const link = SR.teacher_slug ? `<a class="btn sm" href="${esc(profileHref(SR.teacher_slug))}">${icon('user', 15)} ${esc(t('sf_profile'))}</a>` : '';
-  $('box').innerHTML = `<p class="rsback"><a href="staff.html">← ${esc(t('sf_title'))}</a></p>
-    <section class="card sp-hero"><div class="sp-id"><h1>${esc(nameCase(SR.full_name))}</h1><div class="sp-meta"><span class="sp-chip">${icon('flag', 15)} ${esc(posText(SR) || '—')}</span></div><div class="sp-acts">${link}</div></div></section>
+  const W = ((ts && ts.data) || []).find(x => +x.id === id);
+  if (!W) { $('box').innerHTML = back() + `<div class="card">${emptyState('search', t('te_not_found'))}</div>`; hydrateIcons(); return; }
+  SR = r && r.data;
+  const name = nameCase(W.full_name);
+  document.title = name + ' · ' + t('portal');
+  const pos = (W.positions || []);
+  const chips = pos.map(p => `<span class="sp-chip">${icon('flag', 15)} ${esc([p.position, p.subject].filter(Boolean).join(' · '))}</span>`).join('') || `<span class="sp-chip">${icon('flag', 15)} —</span>`;
+  const facts = [
+    fact(t('wk_role'), pos.length ? pos.map(p => esc([p.position, p.subject].filter(Boolean).join(' · '))).join('<br>') : '—', 'flag'),
+    fact(t('wk_work'), esc(pos.map(p => p.employment).filter(Boolean).join(' / ') || '—'), 'clock')
+  ].join('');
+  $('box').innerHTML = back() + `<section class="card sp-hero"><span class="te-ph" style="--c:hsl(${[...name].reduce((h, c) => (h * 31 + c.charCodeAt(0)) % 360, 0)} 45% 40%);--cc:#5b6b73">${esc(initials(name))}</span>
+      <div class="sp-id"><small class="muted">${esc(t('te_tech_h'))}</small><h1>${esc(name)}</h1><div class="sp-meta">${chips}</div></div></section>
+    <div class="card"><div class="sp-facts">${facts}</div></div>
     ${staffCard()}`;
   hydrateIcons();
-}
+})();
 
 function staffCard() {
   if (!isAdmin() || !SR) return '';
