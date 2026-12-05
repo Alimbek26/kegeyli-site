@@ -8,15 +8,13 @@ T = {
  "welcome": ("Xosh kelipsiz", "Welcome", "Xush kelibsiz", "Добро пожаловать"),
  "account": ("Akkaunt", "Account", "Akkaunt", "Аккаунт"),
  "guest_h": ("Mektep portalı", "School portal", "Maktab portali", "Школьный портал"),
- "guest_p": ("Úy jumısları, testler, forum hám muǵallimlerdiń baylanısları — bir akkauntta.",
-             "Homework, quizzes, the forum and teachers' contacts — in one account.",
-             "Uy vazifalari, testlar, forum va o‘qituvchilar kontaktlari — bitta akkauntda.",
-             "Домашние задания, тесты, форум и контакты учителей — в одном аккаунте."),
+ "guest_p": ("Forum, sertifikatlar, muǵallimlerdiń baylanısları hám mektep bazası — bir akkauntta.",
+             "The forum, certificates, teachers' contacts and school records — in one account.",
+             "Forum, sertifikatlar, o‘qituvchilar kontaktlari va maktab bazasi — bitta akkauntda.",
+             "Форум, сертификаты, контакты учителей и школьная база — в одном аккаунте."),
  "new_here": ("Jańa paydalanıwshısız ba?", "New here?", "Yangi foydalanuvchimisiz?", "Впервые здесь?"),
  "dash": ("Meniń kabinetim", "My dashboard", "Mening kabinetim", "Мой кабинет"),
  "profile": ("Meniń profilim", "My profile", "Mening profilim", "Мой профиль"),
- "homework": ("Úy jumısı", "Homework", "Uy vazifasi", "Домашние задания"),
- "quizzes": ("Testler", "Quizzes", "Testlar", "Тесты"),
  "forum": ("Forum", "Forum", "Forum", "Форум"),
  "students": ("Oqıwshılar bazası", "Student records", "O‘quvchilar bazasi", "База учеников"),
  "admin": ("Admin panel", "Admin panel", "Admin panel", "Админ-панель"),
@@ -46,8 +44,6 @@ I_IN = '<path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><path d="M10 17l5-5
 ICONS = {
  "dash": '<rect x="3" y="3" width="7" height="9" rx="1.500"/><rect x="14" y="3" width="7" height="5" rx="1.500"/><rect x="14" y="12" width="7" height="9" rx="1.500"/><rect x="3" y="16" width="7" height="5" rx="1.500"/>',
  "profile": I_USER,
- "homework": '<path d="M4 4h12l4 4v12H4z"/><path d="M8 12h8M8 16h5"/>',
- "quizzes": '<path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>',
  "forum": '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>',
  "students": '<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.900M16 3.100a4 4 0 0 1 0 7.800"/>',
  "admin": '<path d="M12 2l8 4v6c0 5-3.500 8.500-8 10-4.500-1.500-8-5-8-10V6z"/><path d="M9 12l2 2 4-4"/>',
@@ -108,7 +104,7 @@ wire(G.querySelector('.acb-ico'));
 function show(me){
   if(!me){R.dataset.state='guest';G.hidden=false;U.hidden=true;U.innerHTML='';return}
   var role=me.role||'pending',L=C.p,q='?lang='+C.lang,mem=role==='student'||role==='teacher'||role==='admin',it=function(k,href){return '<a class="acit" href="'+L+href+q+'">'+C.ic[k]+'<span>'+e(T[k])+'</span></a>'};
-  var items=mem?(it('dash','dashboard.html')+it('profile','profile.html')+it('homework','homework.html')+it('quizzes','quizzes.html')+it('forum','forum.html')
+  var items=mem?(it('dash','dashboard.html')+it('profile','profile.html')+it('forum','forum.html')
      +(role==='teacher'||role==='admin'?it('students','students.html'):'')+(role==='admin'?it('admin','admin.html'):'')):it('dash','dashboard.html');
   U.innerHTML='<button type="button" class="acchip" aria-haspopup="true" aria-expanded="false" title="'+e(me.name)+'">'+av(me)+'<span class="acwt"><small>'+e(T.welcome)+',</small><b>'+e(first(me.name))+'</b></span>'+C.chev+'</button>'
    +'<div class="acpop acpop-u" hidden role="menu"><div class="acph">'+av(me,'lg')+'<div><small>'+e(hello())+',</small><b>'+e(me.name)+'</b><span class="acrole r-'+e(role)+'">'+e(T['r_'+role]||role)+(me.cls?' · '+e(me.cls):'')+'</span></div></div>'
