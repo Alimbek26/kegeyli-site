@@ -1,0 +1,185 @@
+// Supabase Edge Function "files": uploads/downloads/deletes for Cloudflare R2, with access checks from Supabase.
+// Deployed to project kegeyli-portal. This copy is kept in the repo for reference only (the site does not run it).
+// Actions (POST JSON): sign-upload, confirm, sign-download, delete, list.
+// Secrets needed: R2_ACCOUNT_ID, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY, R2_PUBLIC_URL.
+import "jsr:@supabase/functions-js/edge-runtime.d.ts";
+import { createClient } from "npm:@supabase/supabase-js@2";
+import { AwsClient } from "npm:aws4fetch@1.0.20";
+
+const env = (k: string, d?: string) => Deno.env.get(k) ?? d ?? "";
+const ACCOUNT = env("R2_ACCOUNT_ID");
+const BUCKETS: Record<string, string> = {
+  public: env("R2_PUBLIC_BUCKET", "kegeyli-public"),
+  private: env("R2_PRIVATE_BUCKET", "kegeyli-private"),
+};
+const PUBLIC_URL = env("R2_PUBLIC_URL", "https://files.kegeyliqm.uz").replace(/\/$/, "");
+
+const MB = 1024 * 1024;
+const LIMIT = { staff: 200 * MB, student: 20 * MB };
+const ALLOWED_EXT = new Set([
+  "jpg", "jpeg", "png", "webp", "gif", "heic", "pdf", "doc", "docx", "xls", "xlsx",
+  "ppt", "pptx", "txt", "csv", "zip", "mp3", "m4a", "mp4", "mov", "webm",
+]);
+// Private files in these folders can be opened by every approved member (lesson and homework materials).
+const MEMBER_READ = new Set(["lessons", "assignments"]);
+// Only teachers and admins may upload into these folders.
+const STAFF_UPLOAD = new Set(["lessons", "assignments", "site", "news", "gallery", "documents"]);
+
+const cors = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+  "Access-Control-Allow-Methods": "POST, OPTIONS",
+};
+const json = (body: unknown, status = 200) =>
+  new Response(JSON.stringify(body), { status, headers: { ...cors, "Content-Type": "application/json" } });
+
+// Server key: prefer the new secret keys, fall back to the legacy service role key.
+function serverKey(): string {
+  try {
+    const keys = JSON.parse(env("SUPABASE_SECRET_KEYS", "{}"));
+    const v = keys.default ?? Object.values(keys)[0];
+    if (typeof v === "string" && v) return v;
+  } catch { /* ignore */ }
+  return env("SUPABASE_SERVICE_ROLE_KEY");
+}
+const admin = createClient(env("SUPABASE_URL"), serverKey(), { auth: { persistSession: false, autoRefreshToken: false } });
+const r2 = new AwsClient({
+  accessKeyId: env("R2_ACCESS_KEY_ID"),
+  secretAccessKey: env("R2_SECRET_ACCESS_KEY"),
+  service: "s3",
+  region: "auto",
+});
+const objUrl = (vis: string, key: string) =>
+  `https://${ACCOUNT}.r2.cloudflarestorage.com/${BUCKETS[vis]}/${key.split("/").map(encodeURIComponent).join("/")}`;
+
+async function presign(method: string, vis: string, key: string, seconds: number, headers: Record<string, string> = {}, query: Record<string, string> = {}) {
+  const u = new URL(objUrl(vis, key));
+  for (const [k, v] of Object.entries(query)) u.searchParams.set(k, v);
+  u.searchParams.set("X-Amz-Expires", String(seconds));
+  const signed = await r2.sign(new Request(u, { method, headers }), { aws: { signQuery: true } });
+  return signed.url;
+}
+
+function safeName(n: string) {
+  return n.normalize("NFKD").replace(/[^\w.\-]+/g, "_").replace(/_+/g, "_").slice(-80) || "file";
+}
+// Content-Disposition that keeps non-Latin names (Karakalpak, Russian) intact
+function disposition(name: string, download: boolean) {
+  const ascii = safeName(name).replace(/"/g, "");
+  return `${download ? "attachment" : "inline"}; filename="${ascii}"; filename*=UTF-8''${encodeURIComponent(name)}`;
+}
+
+Deno.serve(async (req) => {
+  if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
+  if (req.method !== "POST") return json({ error: "method" }, 405);
+  if (!ACCOUNT || !env("R2_ACCESS_KEY_ID")) return json({ error: "R2 is not configured yet" }, 503);
+
+  // Who is calling?
+  const token = (req.headers.get("Authorization") ?? "").replace(/^Bearer /, "");
+  const { data: u } = await admin.auth.getUser(token);
+  if (!u?.user) return json({ error: "not signed in" }, 401);
+  const { data: prof, error: profErr } = await admin.from("profiles").select("id, role, muted_until").eq("id", u.user.id).maybeSingle();
+  if (profErr) { console.error("profile lookup failed", profErr); return json({ error: "profile lookup failed" }, 500); }
+  const role = prof?.role ?? "pending";
+  if (!["student", "teacher", "admin"].includes(role)) return json({ error: "account not approved" }, 403);
+  const staff = role === "teacher" || role === "admin";
+
+  let body: any;
+  try { body = await req.json(); } catch { return json({ error: "bad json" }, 400); }
+
+  try {
+    switch (body.action) {
+      case "sign-upload": {
+        if (prof!.muted_until && new Date(prof!.muted_until) > new Date()) return json({ error: "muted" }, 403);
+        const name = String(body.name ?? "").trim();
+        const mime = String(body.mime || "application/octet-stream").slice(0, 100);
+        const size = Number(body.size ?? 0);
+        const vis = body.visibility === "public" ? "public" : "private";
+        const purpose = /^[a-z0-9-]{2,30}$/.test(body.purpose ?? "") ? body.purpose : "general";
+        const ext = name.split(".").pop()?.toLowerCase() ?? "";
+        if (!name || !ALLOWED_EXT.has(ext)) return json({ error: "file type not allowed" }, 400);
+        if (vis === "public" && !staff) return json({ error: "only staff can publish public files" }, 403);
+        if (STAFF_UPLOAD.has(purpose) && !staff) return json({ error: "only staff can upload here" }, 403);
+        const limit = staff ? LIMIT.staff : LIMIT.student;
+        if (!(size > 0) || size > limit) return json({ error: `file too large (max ${limit / MB} MB)` }, 400);
+
+        const d = new Date();
+        const key = `${purpose}/${d.getUTCFullYear()}/${String(d.getUTCMonth() + 1).padStart(2, "0")}/${crypto.randomUUID()}-${safeName(name)}`;
+        const { data: row, error } = await admin.from("files")
+          .insert({ visibility: vis, key, name: name.slice(0, 200), mime, size, purpose, owner_id: prof!.id })
+          .select("id").single();
+        if (error) throw error;
+        const upload_url = await presign("PUT", vis, key, 900, { "content-type": mime });
+        return json({ id: row.id, upload_url, headers: { "Content-Type": mime }, public_url: vis === "public" ? `${PUBLIC_URL}/${key}` : null });
+      }
+
+      case "confirm": {
+        const { data: f } = await admin.from("files").select("*").eq("id", body.id).single();
+        if (!f || f.owner_id !== prof!.id) return json({ error: "not found" }, 404);
+        const head = await r2.fetch(objUrl(f.visibility, f.key), { method: "HEAD" });
+        if (!head.ok) return json({ error: "upload not found in storage" }, 409);
+        const real = Number(head.headers.get("content-length") ?? 0);
+        const limit = staff ? LIMIT.staff : LIMIT.student;
+        if (real > limit) {
+          await r2.fetch(objUrl(f.visibility, f.key), { method: "DELETE" });
+          await admin.from("files").delete().eq("id", f.id);
+          return json({ error: "file too large" }, 400);
+        }
+        await admin.from("files").update({ status: "ready", size: real }).eq("id", f.id);
+        return json({ id: f.id, status: "ready", public_url: f.visibility === "public" ? `${PUBLIC_URL}/${f.key}` : null });
+      }
+
+      case "sign-download": {
+        const { data: f } = await admin.from("files").select("*").eq("id", body.id).single();
+        if (!f || f.status !== "ready") return json({ error: "not found" }, 404);
+        if (f.visibility === "public" && !body.download) return json({ url: `${PUBLIC_URL}/${f.key}` });
+        const canRead = f.visibility === "public" || f.owner_id === prof!.id || staff || MEMBER_READ.has(f.purpose);
+        if (!canRead) return json({ error: "forbidden" }, 403);
+        const url = await presign("GET", f.visibility, f.key, 600, {}, {
+          "response-content-disposition": disposition(f.name, !!body.download),
+          "response-content-type": f.mime || "application/octet-stream",
+        });
+        return json({ url, expires_in: 600 });
+      }
+
+      case "delete": {
+        const { data: f } = await admin.from("files").select("*").eq("id", body.id).single();
+        if (!f) return json({ error: "not found" }, 404);
+        if (f.owner_id !== prof!.id && role !== "admin") return json({ error: "forbidden" }, 403);
+        const del = await r2.fetch(objUrl(f.visibility, f.key), { method: "DELETE" });
+        if (!del.ok && del.status !== 404) return json({ error: "storage delete failed" }, 502);
+        await admin.from("files").delete().eq("id", f.id);
+        return json({ deleted: f.id });
+      }
+
+      case "list": {
+        // Staff see every file; students see their own. Optional filters: purpose, visibility, mine.
+        let q = admin.from("files").select("id, name, mime, size, visibility, purpose, status, owner_id, created_at, key")
+          .eq("status", "ready").order("created_at", { ascending: false }).limit(Math.min(Number(body.limit) || 200, 500));
+        if (!staff || body.mine) q = q.eq("owner_id", prof!.id);
+        if (typeof body.purpose === "string" && body.purpose) q = q.eq("purpose", body.purpose);
+        if (body.visibility === "public" || body.visibility === "private") q = q.eq("visibility", body.visibility);
+        const { data: rows, error } = await q;
+        if (error) throw error;
+        const ids = [...new Set((rows ?? []).map((r) => r.owner_id).filter(Boolean))];
+        const names: Record<string, string> = {};
+        if (ids.length) {
+          const { data: ps } = await admin.from("profiles").select("id, full_name").in("id", ids);
+          (ps ?? []).forEach((p) => { names[p.id] = p.full_name; });
+        }
+        return json({
+          files: (rows ?? []).map(({ key, ...r }) => ({
+            ...r, owner_name: names[r.owner_id] ?? null, mine: r.owner_id === prof!.id,
+            public_url: r.visibility === "public" ? `${PUBLIC_URL}/${key}` : null,
+          })),
+        });
+      }
+
+      default:
+        return json({ error: "unknown action" }, 400);
+    }
+  } catch (e) {
+    console.error(e);
+    return json({ error: "server error" }, 500);
+  }
+});

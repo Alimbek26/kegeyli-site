@@ -1,0 +1,98 @@
+/* ---------- certificate (A4 landscape, real size in mm) ---------- */
+.cert{--navy:#353E81;--gold:#B8913A;--ink:#1d2340;position:relative;width:297mm;height:210mm;overflow:hidden;background:#fffdf8;color:var(--ink);
+  font-family:"Noto Serif",Georgia,serif;box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.cert *{box-sizing:border-box}
+.cert .gl{position:absolute;inset:0;width:100%;height:100%}
+.cert .mt{position:absolute;left:14mm;right:14mm;white-space:nowrap;overflow:hidden;font:600 1.35mm/1 Inter,Arial,sans-serif;letter-spacing:.25mm;color:var(--navy);opacity:.55}
+.cert .mt-t{top:10.6mm}.cert .mt-b{bottom:10.6mm}
+.cert .fr{position:absolute;inset:6mm;border:2.2mm solid var(--navy)}
+.cert .fr2{position:absolute;inset:9.6mm;border:.35mm solid var(--gold)}
+.cert .cn{position:absolute;width:19mm;height:19mm}
+.cert .cn svg{width:100%;height:100%}
+.cert .cn-tl{top:12.5mm;left:12.5mm}.cert .cn-tr{top:12.5mm;right:12.5mm;transform:scaleX(-1)}
+.cert .cn-bl{bottom:12.5mm;left:12.5mm;transform:scaleY(-1)}.cert .cn-br{bottom:12.5mm;right:12.5mm;transform:scale(-1)}
+.cert .mn{position:absolute;inset:16mm 30mm 21mm;display:flex;flex-direction:column;align-items:center;text-align:center}
+.cert .hd{display:flex;align-items:center;gap:5mm;margin-bottom:3mm}
+.cert .lg{width:25mm;height:25mm;object-fit:contain;mix-blend-mode:multiply}
+.cert .hd>div{text-align:left}
+.cert .sc{font:700 4.1mm/1.2 Inter,Arial,sans-serif;letter-spacing:.45mm;color:var(--navy);max-width:150mm}
+.cert .rg{font:400 3mm/1.3 Inter,Arial,sans-serif;color:#5b6180;margin-top:.8mm;letter-spacing:.15mm}
+.cert .tt{margin:2mm 0 0;font:700 17mm/1 "Noto Serif",Georgia,serif;letter-spacing:3.2mm;color:var(--navy);padding-left:3.2mm}
+.cert .st{font:italic 400 6mm/1.2 "Noto Serif",Georgia,serif;color:var(--gold);margin-top:2mm}
+.cert .ld{font:400 4.2mm/1.3 Inter,Arial,sans-serif;color:#4a5070;margin-top:5mm;letter-spacing:.1mm}
+.cert .ld2{margin-top:2.5mm}
+.cert .nm{width:100%;margin-top:3mm;padding-bottom:2.2mm;border-bottom:.45mm solid var(--gold);max-width:200mm;white-space:nowrap;overflow:hidden}
+.cert .nm span{display:inline-block;font:700 12.5mm/1.15 "Noto Serif",Georgia,serif;color:var(--ink)}
+.cert .cl{font:400 3.6mm/1.3 Inter,Arial,sans-serif;color:#5b6180;margin-top:1.6mm}
+.cert .rs{margin:5mm 0 0;max-width:215mm;max-height:33mm;overflow:hidden;font:400 5mm/1.45 "Noto Serif",Georgia,serif;color:#2b3150}
+.cert .cr{flex:1;width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;padding-bottom:3mm}
+.cert-modern .cr{align-items:flex-start}
+.cert .ft{width:100%;display:grid;grid-template-columns:52mm 1fr 58mm;align-items:end;gap:6mm}
+.cert .dt{text-align:left;font-family:Inter,Arial,sans-serif;font-size:3.2mm;line-height:1.5;color:#4a5070}
+.cert .dt b{display:block;font-weight:600;font-size:2.7mm;letter-spacing:.3mm;text-transform:uppercase;color:var(--navy)}
+.cert .dt span{display:block;font:700 5mm/1.3 "Noto Serif",Georgia,serif;color:var(--ink)}
+.cert .dt em{font-style:normal}
+.cert .sgs{display:flex;justify-content:center;gap:12mm}
+.cert .sg{width:56mm;text-align:center;font-family:Inter,Arial,sans-serif}
+.cert .sgl{position:relative;height:13mm;border-bottom:.3mm solid #3d4466}
+.cert .seal{position:absolute;right:2mm;bottom:-4mm;width:21mm;height:21mm;border:.3mm dashed #b9bdd2;border-radius:50%;display:grid;place-items:center;
+  font:600 2.6mm/1 Inter,Arial,sans-serif;color:#b0b4c8;letter-spacing:.3mm}
+.cert .sgn{font:700 3.6mm/1.3 "Noto Serif",Georgia,serif;margin-top:1.6mm;color:var(--ink)}
+.cert .sgr{font-size:2.8mm;color:#5b6180;line-height:1.3}
+.cert .vf{display:flex;gap:3mm;align-items:flex-end;justify-content:flex-end;text-align:left}
+.cert .qr{width:23mm;height:23mm;flex:none;padding:1.2mm;background:#fff;border:.3mm solid #d8dbe8}
+.cert .qr svg{width:100%;height:100%;display:block}
+.cert .vt{font-family:Inter,Arial,sans-serif;font-size:2.35mm;line-height:1.25;color:#5b6180}
+.cert .vt b{display:block;font-weight:600;text-transform:uppercase;letter-spacing:.2mm;color:var(--navy);font-size:2.1mm}
+.cert .vt span{display:block;font:700 3.4mm/1.25 "Noto Sans Mono",Menlo,Consolas,monospace;color:var(--ink);margin-bottom:.8mm;letter-spacing:.15mm}
+.cert .vt i{display:block;font-style:normal;margin-top:.4mm}
+.cert .wm{position:absolute;inset:0;display:grid;place-items:center;font:700 42mm/1 Inter,Arial,sans-serif;color:rgba(200,40,50,.10);transform:rotate(-24deg);pointer-events:none;letter-spacing:6mm}
+/* gold award */
+.cert-gold{background:#fffaf0}
+.cert-gold .fr{border-color:var(--gold);border-width:1.6mm}
+.cert-gold .fr2{border-color:var(--navy);inset:9mm}
+.cert-gold .md{position:absolute;top:9mm;right:34mm;width:19mm}
+.cert-gold .md svg{width:100%}
+.cert-gold .tt{color:#8a6a22}
+.cert-gold .st{color:var(--navy)}
+/* modern */
+.cert-modern .sd{position:absolute;left:0;top:0;bottom:0;width:72mm;background:var(--navy);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:12mm 9mm;text-align:center}
+.cert-modern .sd::after{content:"";position:absolute;right:0;top:0;bottom:0;width:2.2mm;background:var(--gold)}
+.cert-modern .sd .lg{mix-blend-mode:normal;width:42mm;height:42mm;background:#fff;border-radius:50%;padding:1.5mm}
+.cert-modern .sdn{font:700 4mm/1.35 Inter,Arial,sans-serif;letter-spacing:.4mm;margin-top:8mm}
+.cert-modern .sdy{font:600 3mm/1 Inter,Arial,sans-serif;letter-spacing:1mm;opacity:.75;margin-top:4mm}
+.cert-modern .mn{inset:17mm 16mm 16mm 88mm;align-items:flex-start;text-align:left}
+.cert-modern .tt{font-size:15mm;letter-spacing:2.4mm;padding-left:0;margin-top:3mm}
+.cert-modern .nm{max-width:none}
+.cert-modern .rs{max-width:none}
+.cert-modern .ft{grid-template-columns:40mm 1fr 56mm;gap:4mm}
+.cert-modern .sgs{gap:6mm}.cert-modern .sg{width:46mm}
+.cert-modern .mt{left:78mm}
+.cert-modern .gl{left:72mm;width:calc(100% - 72mm)}
+/* university admission */
+.cert-uni{background:#fffdf8}
+.cert-uni .ub{position:absolute;left:0;right:0;top:0;height:44mm;background:linear-gradient(120deg,#2a3168,#353E81 60%,#4b55a0);display:flex;align-items:center;justify-content:space-between;padding:0 24mm;color:#fff}
+.cert-uni .ub::after{content:"";position:absolute;left:0;right:0;bottom:0;height:1.8mm;background:var(--gold)}
+.cert-uni .ub .hd{margin:0}
+.cert-uni .ub .lg{width:28mm;height:28mm;background:#fff;border-radius:50%;padding:1mm;mix-blend-mode:normal}
+.cert-uni .ub .sc{color:#fff}.cert-uni .ub .rg{color:#d9dcf0}
+.cert-uni .ucap{width:30mm}.cert-uni .ucap svg{width:100%}
+.cert-uni .fr3{position:absolute;inset:50mm 7mm 7mm;border:.4mm solid var(--gold)}
+.cert-uni .mn{inset:50mm 26mm 14mm}
+.cert-uni .tt{font-size:15mm;margin-top:1mm}
+.cert-uni .gl{top:44mm;height:calc(100% - 44mm)}
+.cert-uni .mt-t{top:46mm}
+/* portrait A4 */
+.cert-portrait{width:210mm;height:297mm}
+.cert-portrait .mn{inset:20mm 22mm 22mm}
+.cert-portrait .hd{flex-direction:column;gap:3mm;text-align:center}
+.cert-portrait .hd>div{text-align:center}
+.cert-portrait .lg{width:32mm;height:32mm}
+.cert-portrait .sc{max-width:150mm}
+.cert-portrait .tt{font-size:15mm;letter-spacing:2.4mm;margin-top:6mm}
+.cert-portrait .nm{max-width:160mm}
+.cert-portrait .rs{max-width:160mm;max-height:48mm}
+.cert-portrait .ft{grid-template-columns:1fr 1fr;grid-template-areas:"s s" "d v";row-gap:10mm}
+.cert-portrait .sgs{grid-area:s}.cert-portrait .dt{grid-area:d}.cert-portrait .vf{grid-area:v}
+.cert-portrait .sg{width:62mm}
+.cert-portrait .cn{width:16mm;height:16mm}

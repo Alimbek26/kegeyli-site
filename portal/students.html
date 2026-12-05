@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="kaa">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title data-i18n-doc="sr_title">Student database · School Portal</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0b5f78">
+<link rel="icon" href="/favicon.ico">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap&subset=cyrillic,latin-ext" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=20261204b">
+<link rel="stylesheet" href="records.css?v=20261205g">
+</head>
+<body>
+<header class="top">
+<div class="bar">
+<a class="brand" href="/"><img src="/logo-80.png" alt=""><span><b>Kegeyli QM</b><small data-i18n="portal">School Portal</small></span></a>
+<nav class="tabs" id="nav"></nav>
+<div class="user">
+<div data-lang-switch></div>
+<span class="avatar" id="avatar"></span>
+</div>
+</div>
+</header>
+<main class="plain" id="main">
+<div class="rec-head">
+<div>
+<h1 data-i18n="sr_title">Student database</h1>
+<p class="muted small" id="headNote" data-i18n="sr_sub"></p>
+</div>
+<div class="rec-actions" id="adminActions" hidden>
+<button class="btn ghost sm" type="button" id="linkBtn"><span data-icon="user" data-size="16"></span> <span data-i18n="lk_btn">Accounts</span> <span class="count-dot" id="linkDot" hidden></span></button>
+<button class="btn ghost sm" type="button" id="classesBtn"><span data-icon="users" data-size="16"></span> <span data-i18n="sr_classes">Classes</span></button>
+<button class="btn ghost sm" type="button" id="newYearBtn"><span data-icon="calendar" data-size="16"></span> <span data-i18n="sr_newyear">New academic year</span></button>
+<button class="btn ghost sm" type="button" id="addBtn"><span data-icon="upload" data-size="16"></span> <span data-i18n="sr_add_list">Add from a list</span></button>
+<button class="btn sm" type="button" id="addOneBtn"><span data-icon="plus" data-size="16"></span> <span data-i18n="sr_add_one">Add a student</span></button>
+</div>
+</div>
+<div class="card" id="listCard">
+<div class="rec-filters">
+<div class="search grow"><span data-icon="search" data-size="16"></span><input id="q" type="search" autocomplete="off" data-i18n-ph="search_name"></div>
+<select id="fYear" data-i18n-title="sr_year"></select>
+<select id="fClass" data-i18n-title="class"></select>
+<select id="fStatus" data-i18n-title="status"></select>
+<select id="fAdm" data-i18n-title="sr_adm_year"></select>
+</div>
+<div class="rec-meta">
+<span class="muted small" id="countNote"></span>
+<button class="btn ghost sm" type="button" id="dlBtn"><span data-icon="download" data-size="15"></span> <span data-i18n="sr_download">Download list (CSV)</span></button>
+</div>
+<div class="bulk" id="bulkBar" hidden>
+<b id="bulkCount"></b>
+<button class="btn sm" type="button" id="bulkMove"><span data-icon="users" data-size="15"></span> <span data-i18n="sr_move">Move to class</span></button>
+<button class="btn sm ghost" type="button" id="bulkStatus"><span data-icon="edit" data-size="15"></span> <span data-i18n="sr_mark_as">Change status</span></button>
+<button class="btn sm ghost" type="button" id="bulkClear" data-i18n="sr_clear_sel">Clear selection</button>
+</div>
+<div class="table-wrap">
+<table class="rec-table" id="table">
+<thead>
+<tr>
+<th class="ck admin-only"><input type="checkbox" id="ckAll" data-i18n-title="sr_select_all"></th>
+<th><button type="button" class="th-sort" data-sort="name"><span data-i18n="th_name">Name</span></button></th>
+<th><button type="button" class="th-sort" data-sort="class"><span data-i18n="class">Class</span></button></th>
+<th class="d-only"><button type="button" class="th-sort" data-sort="code"><span data-i18n="sr_code">Student ID</span></button></th>
+<th class="d-only"><button type="button" class="th-sort" data-sort="adm"><span data-i18n="sr_adm_year">Admission year</span></button></th>
+<th class="d-only" data-i18n="status">Status</th>
+</tr>
+</thead>
+<tbody id="rows"><tr><td colspan="6"><div class="skel"></div></td></tr></tbody>
+</table>
+</div>
+<div id="emptyBox"></div>
+</div>
+</main>
+<!-- Bulk move / status -->
+<dialog id="bulkDlg">
+<form method="dialog" id="bulkForm">
+<h2 id="bulkTitle"></h2>
+<div class="fgrid">
+<div class="full" id="bwClass"><label for="bClass" data-i18n="class">Class</label><select id="bClass"></select></div>
+<div class="full" id="bwStatus"><label for="bStatusSel" data-i18n="sr_new_status">New status</label><select id="bStatusSel"></select></div>
+<div><label for="bDate" data-i18n="cert_date">Date</label><input id="bDate" type="date" required></div>
+<div class="full" id="bwReason"><label for="bReason" data-i18n="sr_reason">Reason</label><input id="bReason" maxlength="200" data-i18n-ph="sr_reason_ph"></div>
+</div>
+<div class="dlg-actions">
+<button class="btn ghost" value="cancel" formnovalidate data-i18n="cancel">Cancel</button>
+<button class="btn" value="ok" data-i18n="sr_apply">Apply</button>
+</div>
+</form>
+</dialog>
+<!-- Add students from CSV / Excel -->
+<dialog id="importDlg" class="wide">
+<form method="dialog" id="importForm">
+<h2 data-i18n="sr_import_h">Add new students</h2>
+<p class="muted small" data-i18n="sr_import_help"></p>
+<div class="filters">
+<label class="btn ghost sm file-btn"><span data-icon="upload" data-size="15"></span> <span data-i18n="sr_choose_file">Choose file</span>
+<input type="file" id="impFile" accept=".csv,.txt,.xlsx,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"></label>
+<button class="btn ghost sm" type="button" id="tplBtn"><span data-icon="download" data-size="15"></span> <span data-i18n="sr_template">Template</span></button>
+</div>
+<textarea id="impText" class="mt-s" rows="4" data-i18n-ph="sr_paste_ph"></textarea>
+<p class="hint" id="impPersonal" data-i18n="sr_personal_off"></p>
+<div id="impPreview"></div>
+<div class="dlg-actions">
+<button class="btn ghost" value="cancel" formnovalidate data-i18n="cancel">Cancel</button>
+<button class="btn ghost" type="button" id="impCheck" data-i18n="sr_check">Check</button>
+<button class="btn" type="button" id="impGo" disabled></button>
+</div>
+</form>
+</dialog>
+<!-- Classes and class teachers -->
+<dialog id="classesDlg" class="wide">
+<form method="dialog">
+<h2 data-i18n="sr_classes_h">Classes and class teachers</h2>
+<p class="muted small" data-i18n="sr_classes_help"></p>
+<div class="class-list" id="classList"></div>
+<div class="dlg-actions"><button class="btn" value="close" data-i18n="sr_done">Done</button></div>
+</form>
+</dialog>
+<!-- New academic year wizard -->
+<dialog id="yearDlg" class="wide">
+<form method="dialog" id="yearForm">
+<h2 data-i18n="sr_newyear">New academic year</h2>
+<p class="muted small" data-i18n="sr_ny_help"></p>
+<div class="fgrid">
+<div><label for="nyYear" data-i18n="sr_ny_year">New academic year</label><input id="nyYear" required pattern="\d{4}/\d{4}"></div>
+<div><label for="nyStart" data-i18n="sr_starts">Starts</label><input id="nyStart" type="date" required></div>
+<div><label for="nyEnd" data-i18n="sr_ends">Ends</label><input id="nyEnd" type="date" required></div>
+</div>
+<div id="nyPreview" class="mt-s"></div>
+<label class="ck-line" id="nyAgreeLine" hidden><input type="checkbox" id="nyAgree"> <span data-i18n="sr_ny_understand"></span></label>
+<div class="dlg-actions">
+<button class="btn ghost" value="cancel" formnovalidate data-i18n="cancel">Cancel</button>
+<button class="btn ghost" type="button" id="nyPreviewBtn" data-i18n="sr_ny_preview">Preview</button>
+<button class="btn gold" type="button" id="nyGo" disabled data-i18n="sr_ny_start">Start the new year</button>
+</div>
+</form>
+</dialog>
+<dialog id="dlgOne"><form method="dialog" id="fOne">
+<h2 data-i18n="sr_add_one">Add a student</h2>
+<div class="sp-form">
+<label class="span2"><span data-i18n="sp_full_name">Full name</span><input name="full_name" required maxlength="120" autocomplete="off" data-i18n-ph="sr_one_name_ph"></label>
+<label><span data-i18n="class">Class</span><select name="class_name" required></select></label>
+<label><span data-i18n="sr_adm_year">Admission year</span><input name="admission_year" type="number" min="1990" max="2100"></label>
+<label class="span2"><span data-i18n="sr_adm_date">Admission date</span><input name="admitted_on" type="date"></label>
+</div>
+<p class="hint warn-text" id="oneWarn" hidden></p>
+<p class="err-text" id="oneErr" hidden></p>
+<div class="one-done" id="oneDone" hidden></div>
+<label class="ck-line mt-s"><input type="checkbox" id="oneMore"> <span data-i18n="sr_one_more">Add another after this one</span></label>
+<div class="dlg-actions"><button class="btn ghost" value="cancel" formnovalidate data-i18n="cancel">Cancel</button><button class="btn" id="oneSave" value="default"><span data-icon="plus" data-size="16"></span> <span data-i18n="sr_one_save">Add student</span></button></div>
+</form></dialog>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="i18n.js?v=20261205j"></script>
+<script src="config.js?v=20261205e"></script>
+<script src="records.js?v=20261204b"></script>
+<script src="link.js?v=20261205c"></script>
+<script src="students.js?v=20261205f"></script>
+</body>
+</html>

@@ -1,0 +1,31 @@
+# The website is built on GitHub's servers (.github/workflows/build.yml), so built pages are not kept here.
+# Only the source is tracked: everything is ignored except the folders and files listed with "!".
+/*
+!/.github/
+!/.gitignore
+!/_src/
+!/photos/
+!/files/
+!/portal/
+!/pdf/
+!/README.md
+!/CNAME
+!/.nojekyll
+!/471ed1de372bfca25d3725ced9dfce23.txt
+!/google84e454b6055502ca.html
+!/yandex_9b7d3d7fff693e48.html
+!/favicon.ico
+!/favicon-48.png
+!/favicon-96.png
+!/icon-maskable-512.png
+!/logo.png
+!/logo-80.png
+!/logo-512.png
+!/manifest.webmanifest
+!/robots.txt
+!/sw.js
+!/timetable.json
+!/changes.json
+!/kegeyli-oqiw-jili-2026-2027.ics
+__pycache__/
+_src/portal_import/out/

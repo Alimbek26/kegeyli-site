@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="kaa">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title data-i18n-doc="my_profile">Profile · School Portal</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0b5f78">
+<link rel="icon" href="/favicon.ico">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap&subset=cyrillic,latin-ext" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=20261204b">
+<link rel="stylesheet" href="quiz.css?v=20261204b">
+<link rel="stylesheet" href="learn.css?v=20261204b">
+<link rel="stylesheet" href="community.css?v=20261204b">
+</head>
+<body>
+<header class="top">
+<div class="bar">
+<a class="brand" href="/"><img src="/logo-80.png" alt=""><span><b>Kegeyli QM</b><small data-i18n="portal">School Portal</small></span></a>
+<nav class="tabs" id="nav"></nav>
+<div class="user">
+<div data-lang-switch></div>
+<span class="avatar" id="avatar"></span>
+</div>
+</div>
+</header>
+<main class="plain">
+<div class="profile-wrap">
+<section class="card profile-hero">
+<div class="cover"></div>
+<div class="row">
+<div id="bigAvatar"></div>
+<div class="who"><h1 id="pName" data-i18n="loading">Loading…</h1><div class="muted" id="pMeta"></div></div>
+</div>
+<div class="ptabs filters" id="ptabs"></div>
+</section>
+<!-- Public view of another person -->
+<section class="card" id="vPublic" hidden></section>
+<!-- My profile -->
+<section class="card" id="vProfile" hidden>
+<div class="card-h"><h2><span class="ic" data-icon="user"></span> <span data-i18n="my_profile">My profile</span></h2></div>
+<div class="fgrid">
+<div class="full"><label data-i18n="photo">Photo</label>
+<div class="photo-actions">
+<label class="btn ghost sm"><input type="file" id="photoIn" accept="image/*" hidden><span data-icon="camera" data-size="16"></span> <span data-i18n="change_photo">Change photo</span></label>
+<button class="btn danger sm" id="photoRm" hidden><span data-icon="trash" data-size="15"></span> <span data-i18n="remove_photo">Remove photo</span></button>
+</div></div>
+<div><label for="fName" data-i18n="full_name">Full name</label><input id="fName" maxlength="100"></div>
+<div><label for="fPhone" data-i18n="phone">Phone</label><input id="fPhone" type="tel" maxlength="20"></div>
+<div class="full"><label for="fBio" data-i18n="about_me">About me</label>
+<textarea id="fBio" maxlength="300" data-i18n-ph="about_me_ph"></textarea><div class="counter" id="bioCount"></div></div>
+<div><label data-i18n="email">Email</label><input id="fEmail" disabled></div>
+<div><label data-i18n="class">Class</label><input id="fClass" disabled></div>
+</div>
+<p class="hint" data-i18n="class_hint"></p>
+<div style="text-align:right;margin-top:12px"><button class="btn" id="saveProfile"><span data-icon="check" data-size="17"></span> <span data-i18n="save_changes">Save changes</span></button></div>
+</section>
+<!-- Certificates -->
+<section class="card" id="vCerts" hidden>
+<div class="card-h"><h2><span class="ic" data-icon="award"></span> <span data-i18n="my_certificates">My certificates</span></h2>
+<button class="btn" id="addCert"><span data-icon="plus" data-size="17"></span> <span data-i18n="add_certificate">Add certificate</span></button></div>
+<p class="muted small" style="margin-top:-6px" data-i18n="certs_note"></p>
+<div class="cert-grid" id="certGrid"></div>
+</section>
+<!-- Security -->
+<section class="card" id="vSecurity" hidden>
+<div class="card-h"><h2><span class="ic" data-icon="key"></span> <span data-i18n="password">Password</span></h2></div>
+<div class="fgrid" style="max-width:520px">
+<div class="full"><label for="newPw" data-i18n="new_password">New password</label><input id="newPw" type="password" autocomplete="new-password" minlength="8"><div class="hint" data-i18n="pw_hint"></div></div>
+<div class="full"><label for="newPw2" data-i18n="pw_confirm">Repeat password</label><input id="newPw2" type="password" autocomplete="new-password"></div>
+</div>
+<div style="margin-top:14px;display:flex;gap:10px;flex-wrap:wrap">
+<button class="btn" id="changePw"><span data-icon="key" data-size="16"></span> <span data-i18n="change_password">Change password</span></button>
+<button class="btn ghost" id="logoutAll"><span data-icon="logout" data-size="16"></span> <span data-i18n="logout_all">Log out on all devices</span></button>
+</div>
+</section>
+</div>
+</main>
+<dialog id="certDlg">
+<form method="dialog" id="certForm">
+<h2 data-i18n="add_certificate">Add certificate</h2>
+<div class="fgrid">
+<div class="full"><label for="cTitle" data-i18n="cert_title">Certificate</label><input id="cTitle" required maxlength="150" data-i18n-ph="cert_title_ph"></div>
+<div><label for="cKind" data-i18n="cert_kind">Type</label><select id="cKind"></select></div>
+<div><label for="cDate" data-i18n="cert_date">Date</label><input id="cDate" type="date"></div>
+<div class="full"><label for="cIssuer" data-i18n="cert_issuer">Issued by</label><input id="cIssuer" maxlength="150" data-i18n-ph="cert_issuer_ph"></div>
+<div class="full"><label for="cFile" data-i18n="cert_file">File (PDF or photo)</label><input id="cFile" type="file" accept="application/pdf,image/*"></div>
+</div>
+<div class="dlg-actions">
+<button class="btn ghost" value="cancel" formnovalidate data-i18n="cancel">Cancel</button>
+<button class="btn" value="save" data-i18n="save">Save</button>
+</div>
+</form>
+</dialog>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="i18n.js?v=20261205j"></script>
+<script src="config.js?v=20261205e"></script>
+<script src="profile.js?v=20261204b"></script>
+</body>
+</html>

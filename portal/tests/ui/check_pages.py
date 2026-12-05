@@ -1,0 +1,307 @@
+"""Renders portal pages with sample data in headless Chrome: 4 languages, phone (360 px) and desktop width.
+Fails on JavaScript errors, sideways scrolling on phones, or untranslated labels.
+Usage: python3 portal/tests/ui/check_pages.py [output folder for screenshots]"""
+import http.server, json, os, re, socketserver, sys, threading
+from playwright.sync_api import sync_playwright
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.abspath(os.path.join(HERE, '..', '..', '..'))
+OUT = sys.argv[1] if len(sys.argv) > 1 else '/tmp/kq-shots'
+os.makedirs(OUT, exist_ok=True)
+def build_sample():
+    """Invented students (never real names: this repository is public). 17 classes x 22 students."""
+    import random
+    rnd = random.Random(7)
+    sur = ['Testov', 'Úlgiev', 'Mısalov', 'Sınaqov', 'Jańabergenov', 'Orınbaev', 'Ǵayratdinov', 'Qutlımuratov', 'Erejepov',
+           'Nurlanov', 'Tóreniyazov', 'Allamuratov', 'Seytmuratov', 'Xojaniyazov', 'Dáwletov', 'Ámetov']
+    boys = ['Aziz', 'Erjan', 'Bekbol', 'Nurlan', 'Ánwar', 'Dáwran', 'Islam', 'Muxammed', 'Ǵalımjan', 'Sanjar']
+    girls = ['Aygúl', 'Nargúl', 'Dana', 'Gúlnara', 'Ámiyre', 'Sevara', 'Zarina', 'Áziza', 'Biybiraysa', 'Malika']
+    classes, students, n = [], [], 0
+    for cid, name in enumerate(['5-A', '5-B', '6-A', '6-B', '7-A', '7-B', '7-C', '8-A', '8-B', '9-A', '9-B', '9-C',
+                                '10-A', '10-B', '10-C', '11-A', '11-B'], 1):
+        g, l = name.split('-')
+        classes.append({'id': cid, 'year_id': '2026/2027', 'name': name, 'grade': int(g), 'letter': l})
+        for i in range(22):
+            n += 1
+            girl = rnd.random() < .5
+            full = f"{rnd.choice(sur)}{'a' if girl else ''} {rnd.choice(girls if girl else boys)}"
+            if name == '5-A' and i == 0: full = 'Testova Aygúl'
+            if name == '6-B' and i == 0: full = 'Qutlımuratova Gúlnara'
+            students.append({'id': f'00000000-0000-0000-0000-{n:012d}', 'student_code': f'KQM-2026-{n:04d}', 'full_name': full,
+                             'search_key': None, 'status': 'graduated' if n % 97 == 0 else 'on_leave' if n % 131 == 0 else 'studying',
+                             'admission_year': 2024 if n % 5 == 0 else None, 'current_class_id': cid,
+                             'profile_id': '00000000-0000-0000-0000-0000000000d1' if n in (2, 10) else None})
+    return json.dumps({'academic_years': [{'id': '2026/2027', 'starts_on': '2026-09-02', 'ends_on': '2027-05-25', 'is_current': True}],
+                       'classes': classes, 'students': students,
+                       'teacher_classes': [{'profile_id': '00000000-0000-0000-0000-0000000000c1', 'class_id': 10, 'role': 'head'}],
+                       'enrollments': [{'id': 1, 'student_id': students[0]['id'], 'class_id': 1, 'from_date': '2026-09-02', 'to_date': None, 'reason': 'imported'}],
+                       'student_private': [{'student_id': students[0]['id'], 'birth_date': '2015-03-04', 'phone': '+998 90 000 00 00', 'address': 'Kegeyli, Test kóshesi 1',
+                         'guardian1_name': 'Testova Gúlnaz', 'guardian1_relation': 'anası', 'guardian1_phone': '+998 91 000 00 00', 'guardian2_name': None,
+                         'guardian2_relation': None, 'guardian2_phone': None, 'previous_school': None, 'notes': None, 'consent_on': '2026-09-05',
+                         'consent_by': 'Testova Gúlnaz', 'updated_at': '2026-12-05T08:00:00Z'}],
+                       'teachers': [{'slug': json.load(open(os.path.join(ROOT, 'portal/data/teachers.json'), encoding='utf-8'))['teachers'][1]['slug'], 'profile_id': '00000000-0000-0000-0000-0000000000c1'},
+                                    {'slug': json.load(open(os.path.join(ROOT, 'portal/data/teachers.json'), encoding='utf-8'))['leaders'][2]['slug'], 'profile_id': '00000000-0000-0000-0000-0000000000a1'}],
+                       'teacher_contacts': [{'slug': json.load(open(os.path.join(ROOT, 'portal/data/teachers.json'), encoding='utf-8'))['teachers'][1]['slug'], 'phone': '+998900000009', 'tg': 'test_teacher'}],
+                       'student_accounts': [{'id': '00000000-0000-0000-0000-0000000000e1', 'full_name': 'Aygúl Testova', 'class_name': '5-A', 'created_at': '2026-12-04T10:00:00Z', 'role': 'student'},
+                                            {'id': '00000000-0000-0000-0000-0000000000e2', 'full_name': 'Gúlnara Qutlımuratova', 'class_name': '6-B', 'created_at': '2026-12-05T09:00:00Z', 'role': 'student'}],
+                       'audit_log': [{'id': 1, 'at': '2026-12-05T07:00:00Z', 'actor': None, 'actor_name': 'Alimbek Jumamuratov', 'table_name': 'students',
+                         'row_id': students[0]['id'], 'action': 'UPDATE', 'changed': {'status': ['on_leave', 'studying']}}]}, ensure_ascii=False)
+# public facts for the profile page (data/students.json is made by the site build); invented student, invented numbers
+PUBJSON = json.dumps({'subj': {'ma': [['Matematika', 'Mathematics', 'Matematika', 'Математика'], '#0b7a8f', 'MA'], 'en': [['Inglis tili', 'English', 'Ingliz tili', 'Английский'], '#7c3aed', 'EN']},
+  'heads': {'5-A': {'n': ['Muǵallimova Gúlnara'] * 4, 'sub': 'mugallimova-gulnara'}},
+  'students': {'Testova Aygúl': {'sub': 'classes/5-a/testova-aygul/', 'c': '5-A', 'ph': '', 'test': {'date': '2026-11-02', 'g': 5, 't': 78.4, 'ok': 31, 'qn': 40,
+    's': {'en': 86, 'ma': 70.8}, 'rank': 3, 'n': 22, 'cavg': 61.2, 'gavg': 58.9, 'savg': {'en': [64.1, 60.2], 'ma': [58.3, 57.6]}},
+    'ach': [{'e': '🥇', 't': ['Test olimpiadası — 1-orın', 'Test Olympiad — 1st place', 'Test olimpiadasi — 1-o‘rin', 'Тестовая олимпиада — 1 место'],
+             'd': ['Mısal jetiskenlik', 'Sample achievement', 'Namuna yutuq', 'Пример достижения'], 'date': '2026-11-20', 'link': None}]}}}, ensure_ascii=False)
+DATA = build_sample()
+FAKE = open(os.path.join(HERE, 'fake-supabase.js'), encoding='utf-8').read()
+LANGS = ['kaa', 'en', 'uz', 'ru']
+problems = []
+
+class Quiet(http.server.SimpleHTTPRequestHandler):
+    def __init__(self, *a, **k): super().__init__(*a, directory=ROOT, **k)
+    def log_message(self, *a): pass
+srv = socketserver.TCPServer(('127.0.0.1', 0), Quiet); port = srv.server_address[1]
+threading.Thread(target=srv.serve_forever, daemon=True).start()
+BASE = f'http://127.0.0.1:{port}/portal/'
+
+def open_page(browser, page_name, lang, role, width):
+    ctx = browser.new_context(viewport={'width': width, 'height': 780}, device_scale_factor=1)
+    ctx.add_init_script(f"window.__DATA = {DATA}; window.__ROLE = '{role}'; localStorage.setItem('portal-lang', '{lang}');")
+    ctx.route(re.compile(r'https://cdn\.jsdelivr\.net/npm/@supabase/.*'), lambda r: r.fulfill(body=FAKE, content_type='application/javascript'))
+    ctx.route(re.compile(r'https://fonts\.(googleapis|gstatic)\.com/.*'), lambda r: r.abort())
+    ctx.route(re.compile(r'.*/portal/data/students\.json.*'), lambda r: r.fulfill(body=PUBJSON, content_type='application/json'))
+    p = ctx.new_page()
+    errs = []
+    p.on('pageerror', lambda e: errs.append(str(e)))
+    p.on('console', lambda m: m.type == 'error' and 'net::ERR' not in m.text and errs.append(m.text))
+    p.goto(BASE + page_name)
+    p.wait_for_timeout(500)
+    return ctx, p, errs
+
+def check(p, errs, label):
+    if errs: problems.append(f'{label}: JS error {errs}')
+    sw = p.evaluate('document.documentElement.scrollWidth'); vw = p.evaluate('innerWidth')
+    if sw > vw + 1: problems.append(f'{label}: page is {sw}px wide on a {vw}px screen (sideways scroll)')
+    txt = p.evaluate('document.body.innerText + [...document.querySelectorAll("[placeholder],[title]")].map(e => e.placeholder + " " + e.title).join(" ")')
+    raw = sorted(set(re.findall(r'\b(?:sr|col|sp|te|lk)_[a-z_]+\b', txt)))
+    if raw: problems.append(f'{label}: untranslated keys {raw}')
+
+with sync_playwright() as pw:
+    br = pw.chromium.launch()
+    for lang in LANGS:
+        for width in (360, 1280):
+            ctx, p, errs = open_page(br, 'students.html', lang, 'admin', width)
+            check(p, errs, f'students admin {lang} {width}')
+            p.screenshot(path=f'{OUT}/students-admin-{lang}-{width}.png')
+            ctx.close()
+        # Teacher, phone: read-only, starts on own class (9-A)
+        ctx, p, errs = open_page(br, 'students.html', lang, 'teacher', 360)
+        check(p, errs, f'students teacher {lang}')
+        if p.is_visible('#adminActions') or p.is_visible('#ckAll'): problems.append(f'teacher {lang}: sees admin controls')
+        sel = p.eval_on_selector('#fClass', 'e => e.options[e.selectedIndex].text')
+        if not sel.startswith('9-A'): problems.append(f'teacher {lang}: did not start on own class (got {sel})')
+        p.screenshot(path=f'{OUT}/students-teacher-{lang}-360.png')
+        ctx.close()
+
+    # Admin dialogs on a phone
+    for lang in ('kaa', 'ru'):
+        ctx, p, errs = open_page(br, 'students.html', lang, 'admin', 360)
+        p.fill('#q', 'kutlimuratov'); p.wait_for_timeout(300)
+        n = p.eval_on_selector_all('#rows tr', 'r => r.length')
+        if n < 1: problems.append(f'search "kutlimuratov" found nothing ({lang})')
+        p.fill('#q', 'Qutlımuratova'); p.wait_for_timeout(300)
+        p.screenshot(path=f'{OUT}/search-{lang}.png')
+        p.fill('#q', '')
+        p.wait_for_timeout(300)
+        boxes = p.query_selector_all('#rows input[type=checkbox]')
+        boxes[0].check(); boxes[1].check()
+        if not p.is_visible('#bulkBar'): problems.append(f'bulk bar not shown ({lang})')
+        p.screenshot(path=f'{OUT}/bulk-{lang}.png')
+        p.click('#bulkMove'); p.wait_for_timeout(200)
+        check(p, errs, f'bulk dialog {lang}')
+        p.screenshot(path=f'{OUT}/bulk-move-dialog-{lang}.png')
+        p.click('#bulkForm button[value=cancel]')
+        # Import: paste rows with a Russian heading row; one bad class, one duplicate of an existing student
+        p.click('#addBtn'); p.wait_for_timeout(200)
+        paste = 'Фамилия, имя\tКласс\tГод поступления\tДата рождения\n' \
+                'Jańabergenov Aziz\t5а\t2026\t03.04.2015\n' \
+                'Orınbaeva Gúlnaz\t6-B\t2026\t\n' \
+                'Somebody Unknown\t9-Z\t2026\t\n' \
+                'Testova Aygúl\t5-A\t2026\t\n'
+        p.fill('#impText', paste); p.click('#impCheck'); p.wait_for_timeout(200)
+        txt = p.inner_text('#impPreview')
+        if '4' not in txt or p.is_disabled('#impGo'): problems.append(f'import preview wrong ({lang}): {txt[:200]}')
+        p.screenshot(path=f'{OUT}/import-preview-{lang}.png')
+        p.click('#impGo'); p.wait_for_timeout(300)
+        rpc = p.evaluate('window.__RPC.filter(x => x.name === "admit_students").pop().a.p_rows')
+        if [r['full_name'] for r in rpc] != ['Jańabergenov Aziz', 'Orınbaeva Gúlnaz'] or rpc[0]['class_name'] != '5-A' or 'birth_date' in rpc[0]:
+            problems.append(f'import sent wrong rows ({lang}): {rpc}')
+        p.screenshot(path=f'{OUT}/import-done-{lang}.png')
+        p.keyboard.press('Escape')
+        # Excel file
+        p.click('#addBtn'); p.wait_for_timeout(200)
+        p.set_input_files('#impFile', os.path.join(HERE, 'sample-admissions.xlsx')); p.wait_for_timeout(500)
+        txt = p.inner_text('#impPreview')
+        if 'Excelbaev' not in txt: problems.append(f'xlsx not read ({lang}): {txt[:200]}')
+        p.screenshot(path=f'{OUT}/import-xlsx-{lang}.png')
+        p.keyboard.press('Escape')
+        # Classes
+        p.click('#classesBtn'); p.wait_for_timeout(300)
+        p.screenshot(path=f'{OUT}/classes-{lang}.png')
+        p.keyboard.press('Escape')
+        # New academic year preview
+        p.click('#newYearBtn'); p.wait_for_timeout(200)
+        p.click('#nyPreviewBtn'); p.wait_for_timeout(300)
+        if not p.is_visible('#nyAgreeLine') or not p.is_disabled('#nyGo'): problems.append(f'new-year safety tick missing ({lang})')
+        check(p, errs, f'new year dialog {lang}')
+        p.screenshot(path=f'{OUT}/new-year-{lang}.png', full_page=False)
+        p.keyboard.press('Escape')
+        check(p, errs, f'dialogs {lang}')
+        ctx.close()
+
+
+    # Student profile (phase 1): admin sees everything; teacher no personal details; student opens own record
+    first = '00000000-0000-0000-0000-000000000001'
+    for lang in LANGS:
+        for width in (360, 1280):
+            ctx, p, errs = open_page(br, f'student.html?id={first}', lang, 'admin', width)
+            p.wait_for_timeout(300)
+            check(p, errs, f'profile admin {lang} {width}')
+            if 'Testova' not in p.inner_text('h1'): problems.append(f'profile {lang}: name missing')
+            p.screenshot(path=f'{OUT}/profile-admin-{lang}-{width}.png', full_page=True)
+            for tab in ('personal', 'results', 'ach', 'history'):
+                p.click(f'[data-tab={tab}]'); p.wait_for_timeout(150)
+                check(p, errs, f'profile tab {tab} {lang} {width}')
+                if width == 1280 or lang == 'kaa': p.screenshot(path=f'{OUT}/profile-{tab}-{lang}-{width}.png', full_page=True)
+            ctx.close()
+    ctx, p, errs = open_page(br, f'student.html?id={first}#personal', 'kaa', 'admin', 1280)
+    p.click('[data-act=priv]'); p.wait_for_timeout(200)
+    p.fill('#fPriv [name=address]', 'Kegeyli, Jańa kóshe 5'); p.click('#savePriv'); p.wait_for_timeout(300)
+    w = p.evaluate('(window.__WRITES || []).filter(x => x.name === "student_private").pop()')
+    if not w or w['v'].get('address') != 'Kegeyli, Jańa kóshe 5' or w['v'].get('student_id') != first: problems.append(f'personal details not saved: {w}')
+    p.click('[data-tab=overview]'); p.click('[data-act=edit]'); p.wait_for_timeout(200)
+    p.screenshot(path=f'{OUT}/profile-edit-dialog.png')
+    p.fill('#fMain [name=full_name]', 'Testova Aygúl Erjanovna'); p.click('#saveMain'); p.wait_for_timeout(300)
+    w = p.evaluate('(window.__WRITES || []).filter(x => x.name === "students").pop()')
+    if not w or w['v'].get('full_name') != 'Testova Aygúl Erjanovna': problems.append(f'main details not saved: {w}')
+    p.click('[data-act=sheet]'); p.wait_for_timeout(300); p.check('#sheetPriv'); p.wait_for_timeout(100)
+    if 'Testova Gúlnaz' not in p.inner_text('#sheet'): problems.append('sheet: personal details not included when ticked')
+    p.screenshot(path=f'{OUT}/profile-sheet.png', full_page=True)
+    p.emulate_media(media='print'); p.screenshot(path=f'{OUT}/profile-sheet-print.png', full_page=True)
+    check(p, errs, 'profile actions'); ctx.close()
+    ctx, p, errs = open_page(br, f'student.html?id={first}#personal', 'en', 'teacher', 360)
+    check(p, errs, 'profile teacher')
+    if p.query_selector('[data-act=edit]') or 'Testova Gúlnaz' in p.inner_text('body'): problems.append('teacher sees edit button or personal details')
+    p.screenshot(path=f'{OUT}/profile-teacher-360.png', full_page=True); ctx.close()
+    ctx, p, errs = open_page(br, 'student.html', 'kaa', 'student', 360)
+    p.wait_for_timeout(300); check(p, errs, 'profile own student')
+    if not p.query_selector('.sp-hero h1') or p.query_selector('[data-act=edit]') or 'sp_my' not in p.evaluate('document.body.innerHTML') and not p.query_selector('.badge'): problems.append('student: own record not shown or can edit')
+    p.screenshot(path=f'{OUT}/profile-student-own-360.png', full_page=True); ctx.close()
+    ctx, p, errs = open_page(br, 'students.html', 'kaa', 'admin', 1280)
+    p.click('#rows tr:first-child td.cl'); p.wait_for_timeout(600)
+    if 'student.html' not in p.url: problems.append(f'clicking a row did not open the profile ({p.url})')
+    ctx.close()
+
+    # Linking accounts (admin): suggestions put the right student first, and Link sends the right pair
+    ctx, p, errs = open_page(br, 'students.html', 'kaa', 'admin', 1280)
+    p.wait_for_timeout(300)
+    if p.inner_text('#linkDot') != '2': problems.append(f"link badge should be 2, got {p.inner_text('#linkDot')}")
+    p.click('#linkBtn'); p.wait_for_timeout(400)
+    tops = p.eval_on_selector_all('.lk-acc', 'xs => xs.map(x => x.querySelector(".lk-opt b").textContent)')
+    if tops != ['Testova Aygúl', 'Qutlımuratova Gúlnara']: problems.append(f'link suggestions wrong: {tops}')
+    p.screenshot(path=f'{OUT}/link-all.png', full_page=True)
+    p.click('.lk-acc [data-lka]'); p.wait_for_timeout(400)
+    r = p.evaluate('window.__RPC.filter(x => x.name === "link_student_account").pop().a')
+    if r['p_profile'] != '00000000-0000-0000-0000-0000000000e1' or r['p_student'] != first: problems.append(f'link sent wrong pair: {r}')
+    check(p, errs, 'link all'); ctx.close()
+    ctx, p, errs = open_page(br, f'student.html?id={first}', 'en', 'admin', 1280)
+    p.click('[data-act=link]'); p.wait_for_timeout(400)
+    if 'Aygúl Testova' not in p.inner_text('#lkList .lk-row:first-child'): problems.append('profile link dialog: right account not first')
+    p.screenshot(path=f'{OUT}/link-one.png'); check(p, errs, 'link one'); ctx.close()
+
+    # Teachers: list + profile (data from the website file portal/data/teachers.json)
+    TJ = json.load(open(os.path.join(ROOT, 'portal/data/teachers.json'), encoding='utf-8'))
+    head_t = next(x for x in TJ['teachers'][2:] if x['head'] and x['sched'])
+    for lang in LANGS:
+        for width in (360, 1280):
+            ctx, p, errs = open_page(br, 'teachers.html', lang, 'student', width)
+            p.wait_for_timeout(300); check(p, errs, f'teachers list {lang} {width}')
+            n = p.eval_on_selector_all('#grid .te-card', 'x => x.length')
+            if n != len(TJ['teachers']): problems.append(f'teachers list {lang}: {n} cards, expected {len(TJ["teachers"])}')
+            p.screenshot(path=f'{OUT}/teachers-{lang}-{width}.png')
+            ctx.close()
+            ctx, p, errs = open_page(br, f"teacher.html?s={head_t['slug']}", lang, 'admin', width)
+            p.wait_for_timeout(300); check(p, errs, f'teacher profile {lang} {width}')
+            p.screenshot(path=f'{OUT}/teacher-{lang}-{width}.png', full_page=True)
+            for tab in ('timetable', 'classes', 'ach', 'contact'):
+                p.click(f'[data-tab={tab}]'); p.wait_for_timeout(120); check(p, errs, f'teacher tab {tab} {lang} {width}')
+                if lang in ('kaa', 'en'): p.screenshot(path=f'{OUT}/teacher-{tab}-{lang}-{width}.png', full_page=True)
+            cells = p.eval_on_selector_all('.te-cell', 'x => x.length') if False else None
+            ctx.close()
+    ctx, p, errs = open_page(br, 'teachers.html', 'kaa', 'admin', 1280)
+    p.check('#fHead'); p.wait_for_timeout(200)
+    if p.eval_on_selector_all('#grid .te-card', 'x => x.length') != sum(1 for x in TJ['teachers'] if x['head']): problems.append('class-teacher filter wrong')
+    p.fill('#q', 'matematika'); p.wait_for_timeout(200); check(p, errs, 'teachers filters'); ctx.close()
+    ctx, p, errs = open_page(br, f"teacher.html?s={head_t['slug']}#timetable", 'en', 'admin', 1280)
+    if p.eval_on_selector_all('.te-cell', 'x => x.length') != len(head_t['sched']): problems.append('timetable cells != lessons')
+    p.click('[data-tab=overview]'); p.click('[data-act=link]'); p.wait_for_timeout(300)
+    p.screenshot(path=f'{OUT}/teacher-link.png'); check(p, errs, 'teacher link dialog'); ctx.close()
+    ctx, p, errs = open_page(br, 'teacher.html', 'kaa', 'teacher', 360)
+    p.wait_for_timeout(300); check(p, errs, 'own teacher profile')
+    if TJ['teachers'][1]['n'][0] not in p.inner_text('h1'): problems.append('teacher: own profile not opened')
+    p.click('[data-tab=contact]'); p.wait_for_timeout(100)
+    if '+998 90 000 00 09' not in p.inner_text('#pane'): problems.append('teacher contacts not shown to a member')
+    p.screenshot(path=f'{OUT}/teacher-own-360.png', full_page=True); ctx.close()
+
+    # Administration: section on the list, own profile for the admin account, every leader profile in 4 languages
+    LD = TJ['leaders']
+    ctx, p, errs = open_page(br, 'teachers.html', 'kaa', 'admin', 1280)
+    p.wait_for_timeout(300)
+    if p.eval_on_selector_all('#adminGrid .te-card', 'x => x.length') != len(LD): problems.append('administration section: wrong number of cards')
+    merged = [x for x in LD if x['teacher']]
+    if merged and not p.query_selector(f"#adminGrid a[href='teacher.html?s={merged[0]['teacher']}']"): problems.append('leader who teaches does not link to the teacher profile')
+    p.screenshot(path=f'{OUT}/staff-list-kaa-1280.png'); check(p, errs, 'staff list'); ctx.close()
+    for lang in LANGS:
+        for width in (360, 1280):
+            ctx, p, errs = open_page(br, f"teacher.html?a={LD[0]['slug']}", lang, 'student', width)
+            p.wait_for_timeout(300); check(p, errs, f'leader profile {lang} {width}')
+            for tab in ('duties', 'team', 'contact'):
+                p.click(f'[data-ltab={tab}]'); p.wait_for_timeout(100); check(p, errs, f'leader tab {tab} {lang} {width}')
+            if lang in ('kaa', 'en'): p.click('[data-ltab=overview]'); p.screenshot(path=f'{OUT}/leader-{lang}-{width}.png', full_page=True)
+            ctx.close()
+    for x in LD:
+        if x['teacher']: continue
+        ctx, p, errs = open_page(br, f"teacher.html?a={x['slug']}", 'ru', 'teacher', 1280)
+        p.wait_for_timeout(200); check(p, errs, f"leader {x['slug']}"); ctx.close()
+    ctx, p, errs = open_page(br, 'teacher.html', 'en', 'admin', 1280)
+    p.wait_for_timeout(300); check(p, errs, 'admin own staff profile')
+    if LD[2]['n'][1] not in p.inner_text('h1'): problems.append('admin: own staff profile not opened')
+    p.click('[data-ltab=team]'); p.wait_for_timeout(100); p.screenshot(path=f'{OUT}/leader-own-team.png', full_page=True); ctx.close()
+
+    # Typed lines in the add dialog ("Name - 11A") are split into name + class
+    ctx, p, errs = open_page(br, 'students.html', 'kaa', 'admin', 1280)
+    p.click('#addBtn'); p.wait_for_timeout(200)
+    p.fill('#impText', 'Jańaov Test - 5A\nYańa Testova, 6-b'); p.click('#impCheck'); p.wait_for_timeout(200)
+    if '2' not in p.inner_text('#impGo'): problems.append(f"typed lines not understood: {p.inner_text('#impGo')} / {p.inner_text('#impPreview')[:200]}")
+    p.screenshot(path=f'{OUT}/add-typed.png'); check(p, errs, 'add typed'); ctx.close()
+
+    # Add ONE student by hand
+    ctx, p, errs = open_page(br, 'students.html', 'kaa', 'admin', 1280)
+    p.click('#addOneBtn'); p.wait_for_timeout(200)
+    p.fill('#fOne [name=full_name]', 'Qolmenen Testov'); p.select_option('#fOne [name=class_name]', '5-A')
+    p.screenshot(path=f'{OUT}/add-one.png')
+    p.click('#oneSave'); p.wait_for_timeout(400)
+    r = p.evaluate('window.__RPC.filter(x => x.name === "admit_students").pop()')
+    if not r or r['a']['p_rows'][0].get('full_name') != 'Qolmenen Testov' or r['a']['p_rows'][0].get('class_name') != '5-A': problems.append(f'add one: wrong call {r}')
+    check(p, errs, 'add one'); ctx.close()
+
+    # Pages that changed (D6): must still open without errors
+    for page_name in ('admin.html', 'dashboard.html'):
+        ctx, p, errs = open_page(br, page_name, 'kaa', 'teacher', 360)
+        if errs: problems.append(f'{page_name}: {errs}')
+        ctx.close()
+    br.close()
+srv.shutdown()
+print('\n'.join('FAIL  ' + x for x in problems) or f'PASS  pages render in 4 languages at 360 px and 1280 px without errors (screenshots: {OUT})')
+sys.exit(1 if problems else 0)

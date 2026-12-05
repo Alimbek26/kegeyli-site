@@ -1,0 +1,432 @@
+// ===== Student profile (school records, phase 1) =====
+// Who sees what (enforced by the database, sql/06-records-core.sql):
+//   teachers + admin: every student · students: only their own record (students.profile_id = their account)
+//   personal details (student_private): admin, the class's head teacher, the student themself
+//   edits: admin and the class's head teacher · change log: admin only
+// Public facts (diagnostic test, achievements, photo) come from data/students.json, made by the site build from public pages.
+const $ = (id) => document.getElementById(id);
+let ME = null, ACC = null, S = null, CLASSES_ALL = [], YEARS = [], PRIV = null, PRIV_ERR = null, ENR = [], AUDIT = null, PUB = null, IDN = null, CERTS = [], PUBALL = null, HEADROW = null, MATES = [];
+const params = new URLSearchParams(location.search);
+const L4 = (a) => (Array.isArray(a) ? a[{ kaa: 0, en: 1, uz: 2, ru: 3 }[LANG]] : a);
+const isAdmin = () => ME.profile.role === 'admin';
+const classById = (id) => CLASSES_ALL.find(c => c.id === id);
+let canEdit = false, canPriv = false, own = false;
+
+(async () => {
+  ME = await getMe();
+  if (!ME) return location.replace('index.html?next=' + encodeURIComponent(location.pathname + location.search));
+  fillUser(ME.profile, ME.user);
+  $('nav').innerHTML = navHtml(isStaff(ME.profile) ? 'students' : 'sp_my', ME.profile);
+  hydrateIcons();
+  let id = params.get('id');
+  if (!id && !isStaff(ME.profile)) {   // a student opening "my record"
+    const { data } = await sb.from('students').select('id').eq('profile_id', ME.user.id).maybeSingle();
+    if (!data) return fail(t('sp_not_linked'), 'user');
+    id = data.id;
+  }
+  if (!id) return location.replace('students.html');
+  await load(id);
+})();
+
+function fail(msg, ic = 'search') {
+  $('box').innerHTML = `<div class="card">${emptyState(ic, msg)}</div>`;
+  document.title = t('sp_title') + ' · ' + t('portal');
+}
+
+async function load(id) {
+  const [s, c, y, e, pub] = await Promise.all([
+    sb.from('students').select('*').eq('id', id).maybeSingle(),
+    fetchAll(() => sb.from('classes').select('id, year_id, name, grade, letter').order('id')),
+    sb.from('academic_years').select('*').order('id', { ascending: false }),
+    sb.from('enrollments').select('*').eq('student_id', id).order('from_date'),
+    PUBALL ? Promise.resolve(PUBALL) : fetch('data/students.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).catch(() => null)
+  ]);
+  if (s.error || !s.data) return fail(s.error && tableMissing(s.error) ? t('sr_not_ready') : t('sp_not_found'));
+  S = s.data; CLASSES_ALL = c.data || []; YEARS = y.data || []; ENR = e.data || []; PUBALL = pub;
+  own = S.profile_id === ME.user.id;
+  // names were updated from Eduerp (Dec 2026); the public file may still use the name the student was imported with
+  const oldName = (S.import_key || '').startsWith('roster:') ? S.import_key.split(':').slice(2).join(':') : '';
+  PUB = PUBALL?.students?.[S.full_name] || (oldName && PUBALL?.students?.[oldName]) || null;
+  const cls = classById(S.current_class_id);
+  HEADROW = cls && PUBALL?.heads?.[cls.name] || null;
+  // head teacher in the portal (teacher_classes) — decides edit rights together with the database rules
+  let isHead = false;
+  if (cls && isStaff(ME.profile)) {
+    const { data } = await sb.from('teacher_classes').select('profile_id').eq('class_id', cls.id).eq('role', 'head').eq('profile_id', ME.user.id);
+    isHead = !!(data && data.length);
+  }
+  canEdit = isAdmin() || isHead;
+  canPriv = canEdit || own;
+  const jobs = [];
+  if (canPriv) jobs.push(sb.from('student_private').select('*').eq('student_id', S.id).maybeSingle().then(r => { PRIV = r.data; PRIV_ERR = r.error; }));
+  IDN = null; CERTS = [];
+  jobs.push(sb.from('student_exam_certificates').select('*').eq('student_id', S.id).order('valid_from', { ascending: false }).then(r => { CERTS = r.data || []; }));
+  if (isAdmin()) jobs.push(sb.from('student_identity').select('*').eq('student_id', S.id).maybeSingle().then(r => { IDN = r.data; }));
+  if (isAdmin()) jobs.push(sb.from('audit_log').select('*').in('table_name', ['students', 'student_private', 'enrollments'])
+    .or([`row_id.eq.${S.id}`, `changed->>student_id.eq.${S.id}`].concat(ENR.length ? [`row_id.in.(${ENR.map(x => x.id).join(',')})`] : []).join(',')).order('at', { ascending: false }).limit(60).then(r => { AUDIT = r.error ? [] : r.data; }));
+  ACC = null;
+  if (S.profile_id && isStaff(ME.profile)) jobs.push(sb.from('profiles').select('id, full_name, class_name, created_at').eq('id', S.profile_id).maybeSingle().then(r => { ACC = r.data; }));
+  if (isStaff(ME.profile) && cls) jobs.push(sb.from('students').select('id, full_name, status').eq('current_class_id', cls.id).order('full_name').then(r => { MATES = r.data || []; }));
+  await Promise.all(jobs);
+  render();
+}
+
+/* ---------- small pieces ---------- */
+const photoUrl = () => (PUB && PUB.ph ? '/' + PUB.ph : '');
+function ageOf(d) {
+  if (!d) return null;
+  const b = new Date(d + 'T00:00:00'), n = new Date();
+  let a = n.getFullYear() - b.getFullYear();
+  if (n.getMonth() < b.getMonth() || (n.getMonth() === b.getMonth() && n.getDate() < b.getDate())) a--;
+  return a;
+}
+const tel = (p) => p ? `<a href="tel:${esc(p.replace(/[^\d+]/g, ''))}">${esc(p)}</a>` : '—';
+const fact = (label, value, ic) => `<div class="sp-fact">${ic ? `<span class="ic">${icon(ic, 18)}</span>` : ''}<div><small>${esc(label)}</small><b>${value}</b></div></div>`;
+const pubLink = (sub) => '/' + ({ kaa: '', en: 'en/', uz: 'uz/', ru: 'ru/' }[LANG]) + sub;
+function yearsAtSchool() {
+  const y0 = S.admission_year || (ENR[0] && +String(ENR[0].from_date).slice(0, 4));
+  if (!y0) return null;
+  const n = new Date(), sy = n.getMonth() >= 8 ? n.getFullYear() : n.getFullYear() - 1;   // school year starts in September
+  return Math.max(0, sy - y0) + 1;
+}
+
+/* ---------- page ---------- */
+function render() {
+  const cls = classById(S.current_class_id);
+  document.title = S.full_name + ' · ' + t('portal');
+  if (!isStaff(ME.profile)) { $('backLink').href = 'dashboard.html'; $('backLink').querySelector('[data-i18n]').textContent = t('dashboard'); }
+  // previous / next student in the same class
+  if (MATES.length > 1) {
+    const k = MATES.findIndex(m => m.id === S.id), go = (j) => 'student.html?id=' + MATES[(j + MATES.length) % MATES.length].id + location.hash;
+    $('stepNav').hidden = false; $('prevS').href = go(k - 1); $('nextS').href = go(k + 1);
+    $('stepPos').textContent = `${k + 1} / ${MATES.length}`;
+  }
+  const ph = photoUrl();
+  const yrs = yearsAtSchool();
+  const heroActs = [
+    canEdit ? `<button class="btn sm" type="button" data-act="edit">${icon('edit', 15)} ${esc(t('sp_edit'))}</button>` : '',
+    `<button class="btn ghost sm" type="button" data-act="sheet">${icon('file', 15)} ${esc(t('sp_report'))}</button>`,
+    PUB ? `<a class="btn ghost sm" href="${esc(pubLink(PUB.sub))}" target="_blank" rel="noopener">${icon('globe', 15)} ${esc(t('sp_public'))}</a>` : ''
+  ].join('');
+  const tabs = [['overview', 'home'], ['personal', 'lock'], ['results', 'chart'], ['ach', 'award'], ['history', 'clock']];
+  $('box').innerHTML = `
+  <section class="card sp-hero">
+    <div class="sp-photo${ph ? ' has' : ''}" style="--c:${nameColor(S.full_name)}">${ph ? `<img src="${esc(ph)}" alt="">` : esc(initials(S.full_name))}</div>
+    <div class="sp-id">
+      <div class="sp-badges">${statusBadge(S.status)}${own ? `<span class="badge st-studying">${esc(t('sp_my'))}</span>` : ''}</div>
+      <h1>${esc(S.full_name)}</h1>
+      ${S.father_name ? `<p class="sp-father muted">${esc(S.father_name)}</p>` : ''}
+      <div class="sp-meta">
+        ${cls ? `<span class="sp-chip cls">${icon('users', 15)} ${esc(cls.name)}</span>` : ''}
+        <button type="button" class="sp-chip code" data-act="copy" title="${esc(t('sp_copy'))}"><code>${esc(S.student_code || '')}</code>${icon('paste', 14)}</button>
+        ${HEADROW ? `<a class="sp-chip" href="/${{ kaa: '', en: 'en/', uz: 'uz/', ru: 'ru/' }[LANG]}teachers/${esc(HEADROW.sub)}/" target="_blank" rel="noopener">${icon('user', 15)} ${esc(t('sp_head'))}: <b>${esc(L4(HEADROW.n))}</b></a>` : ''}
+      </div>
+      <div class="sp-acts">${heroActs}</div>
+    </div>
+    <div class="sp-kpis">
+      ${kpi(PUB ? PUB.test.t + '%' : '—', t('sp_score'), 'chart')}
+      ${kpi(PUB ? `${PUB.test.rank}<small>/${PUB.test.n}</small>` : '—', t('sp_rank'), 'star')}
+      ${kpi(PUB ? PUB.ach.length : 0, t('sp_tab_ach'), 'award')}
+      ${kpi(yrs ? esc(t('sp_years_n', { n: yrs })) : '—', t('sp_in_school'), 'calendar')}
+    </div>
+  </section>
+  <nav class="subtabs sp-tabs" role="tablist">${tabs.map(([k, ic]) => `<button type="button" role="tab" data-tab="${k}">${icon(ic, 16)} <span>${esc(t('sp_tab_' + k))}</span></button>`).join('')}</nav>
+  <div id="pane"></div>`;
+  hydrateIcons();
+  showTab((location.hash || '#overview').slice(1));
+}
+function kpi(v, label, ic) { return `<div class="sp-kpi"><span class="ic">${icon(ic, 18)}</span><b>${v}</b><small>${esc(label)}</small></div>`; }
+function nameColor(n) { let h = 0; for (const ch of n || '') h = (h * 31 + ch.charCodeAt(0)) % 360; return `hsl(${h} 45% 40%)`; }
+
+function showTab(k) {
+  if (!['overview', 'personal', 'results', 'ach', 'history'].includes(k)) k = 'overview';
+  document.querySelectorAll('.sp-tabs [data-tab]').forEach(b => { const on = b.dataset.tab === k; b.classList.toggle('on', on); b.setAttribute('aria-selected', on); });
+  history.replaceState(null, '', '#' + k);
+  $('pane').innerHTML = ({ overview: paneOverview, personal: panePersonal, results: paneResults, ach: paneAch, history: paneHistory }[k])();
+  hydrateIcons();
+}
+
+/* ---------- Overview ---------- */
+function paneOverview() {
+  const cls = classById(S.current_class_id), yr = YEARS.find(y => y.id === cls?.year_id);
+  const facts = [
+    fact(t('class'), cls ? esc(cls.name) + (yr ? ` <small class="muted">${esc(yr.id)}</small>` : '') : '—', 'users'),
+    fact(t('sr_code'), `<code>${esc(S.student_code || '—')}</code>`, 'key'),
+    fact(t('sp_father'), esc(S.father_name || '—'), 'user'),
+    fact(t('sp_gender'), S.gender ? esc(t('sp_g_' + S.gender)) : '—', 'user'),
+    fact(t('status'), statusBadge(S.status), 'flag'),
+    fact(t('sr_adm_year'), esc(S.admission_year || '—') + (S.admitted_on ? ` <small class="muted">${esc(fmtDate(S.admitted_on))}</small>` : ''), 'calendar'),
+    fact(t('sp_head'), HEADROW ? esc(L4(HEADROW.n)) : '—', 'user'),
+    S.left_on ? fact(t('sr_st_' + S.status), esc(fmtDate(S.left_on)) + (S.left_reason ? ` <small class="muted">${esc(S.left_reason)}</small>` : ''), 'flag') : '',
+    fact(t('sp_account'), (S.profile_id ? `<span class="okmark">${icon('check', 14)}</span> ${esc(ACC ? ACC.full_name : t('sp_acc_yes'))}${ACC && ACC.class_name ? ` <small class="muted">${esc(ACC.class_name)}</small>` : ''}` : esc(t('sp_acc_no')))
+      + (isAdmin() ? `<span class="sp-acc-act">${S.profile_id ? `<button class="btn ghost sm" type="button" data-act="unlink">${esc(t('lk_unlink'))}</button>` : `<button class="btn sm" type="button" data-act="link">${icon('user', 14)} ${esc(t('lk_link'))}</button>`}</span>` : ''), 'lock')
+  ].join('');
+  const tst = PUB?.test;
+  const testCard = tst ? `<div class="card"><div class="card-h"><h2><span class="ic">${icon('chart', 18)}</span>${esc(t('sp_test'))}</h2><button class="btn ghost sm" data-go="results">${esc(t('sp_tab_results'))} →</button></div>
+      ${scoreRing(tst)}</div>` : '';
+  const ach = (PUB?.ach || []).slice(0, 3);
+  const achCard = `<div class="card"><div class="card-h"><h2><span class="ic">${icon('award', 18)}</span>${esc(t('sp_tab_ach'))}</h2>${(PUB?.ach || []).length ? `<button class="btn ghost sm" data-go="ach">${esc(t('sp_tab_ach'))} →</button>` : ''}</div>
+      ${ach.length ? `<div class="sp-ach">${ach.map(achRow).join('')}</div>` : `<p class="muted">${esc(t('sp_no_ach'))}</p>`}</div>`;
+  return `<div class="sp-grid">
+    <div class="card"><div class="card-h"><h2><span class="ic">${icon('user', 18)}</span>${esc(t('sp_main'))}</h2>${canEdit ? `<button class="btn ghost sm" data-act="edit">${icon('edit', 14)} ${esc(t('sp_edit'))}</button>` : ''}</div>
+      <div class="sp-facts">${facts}</div></div>
+    ${testCard}${achCard}
+    <div class="card"><div class="card-h"><h2><span class="ic">${icon('clock', 18)}</span>${esc(t('sp_hist_classes'))}</h2></div>${timeline()}</div>
+  </div>`;
+}
+function scoreRing(tst, noDate) {
+  const r = 52, C = 2 * Math.PI * r, v = Math.max(0, Math.min(100, tst.t)), diff = Math.round((tst.t - tst.cavg) * 10) / 10;
+  const col = v >= 80 ? 'var(--green)' : v >= 60 ? 'var(--teal)' : v >= 40 ? '#d97706' : 'var(--red)';
+  return `<div class="sp-ring"><svg viewBox="0 0 128 128" width="128" height="128" aria-hidden="true"><circle cx="64" cy="64" r="${r}" fill="none" stroke="var(--line)" stroke-width="12"/>
+      <circle cx="64" cy="64" r="${r}" fill="none" stroke="${col}" stroke-width="12" stroke-linecap="round" stroke-dasharray="${(C * v / 100).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 64 64)"/></svg>
+      <div class="sp-ring-v"><b>${tst.t}%</b><small>${tst.ok != null ? esc(t('sp_correct', { a: tst.ok, b: tst.qn })) : ''}</small></div></div>
+    <ul class="sp-mini">
+      <li><span>${esc(t('sp_rank'))}</span><b>${esc(t('sp_rank_v', { r: tst.rank, n: tst.n }))}</b></li>
+      <li><span>${esc(t('sp_cavg'))}</span><b>${tst.cavg}%</b></li>
+      <li><span>${esc(t('sp_gavg'))}</span><b>${tst.gavg}%</b></li>
+      <li class="${diff >= 0 ? 'up' : 'down'}"><span>${icon(diff >= 0 ? 'up' : 'down', 14)}</span><b>${esc(t(diff >= 0 ? 'sp_above' : 'sp_below', { n: Math.abs(diff) }))}</b></li>
+    </ul>${noDate ? '' : `<p class="muted small">${esc(t('sp_test_of', { d: fmtDate(tst.date) }))}</p>`}`;
+}
+function timeline() {
+  if (!ENR.length) return `<p class="muted">—</p>`;
+  return `<ol class="sp-tl">${ENR.slice().reverse().map(e => {
+    const c = classById(e.class_id);
+    return `<li class="${e.to_date ? '' : 'now'}"><span class="dot"></span><div><b>${esc(c ? c.name : '?')}</b> <small class="muted">${esc(c?.year_id || '')}</small>
+      <div class="small">${esc(t('sp_r_' + e.reason))}</div>
+      <small class="muted">${esc(fmtDate(e.from_date))} — ${e.to_date ? esc(fmtDate(e.to_date)) : esc(t('sp_now'))}</small></div></li>`;
+  }).join('')}</ol>`;
+}
+
+/* ---------- Personal details ---------- */
+function panePersonal() {
+  if (!canPriv) return `<div class="card">${emptyState('lock', t('sp_no_access'))}</div>`;
+  if (PRIV_ERR) return `<div class="card">${emptyState('shield', niceError(PRIV_ERR))}</div>`;
+  const P = PRIV || {};
+  const head = `<div class="sp-lock">${icon('shield', 16)} ${esc(t('sp_private_lock'))}</div>`;
+  if (!PRIV) return `<div class="card">${head}${emptyState('user', t('sp_private_none'))}${canEdit ? `<p class="center"><button class="btn" data-act="priv">${icon('plus', 16)} ${esc(t('sp_private_add'))}</button></p>` : ''}</div>`;
+  const age = ageOf(P.birth_date);
+  const g = (n) => {
+    const nm = P['guardian' + n + '_name'], rel = P['guardian' + n + '_relation'], phn = P['guardian' + n + '_phone'], gb = P['guardian' + n + '_birth_date'];
+    if (!nm && !phn) return '';
+    return `<div class="sp-guard"><span class="ic">${icon('users', 18)}</span><div><small>${esc(t('sp_guardian', { n }))}${rel ? ' · ' + esc(rel) : ''}</small><b>${esc(nm || '—')}</b>${gb ? `<div class="muted small">${esc(t('sp_birth'))}: ${esc(fmtDate(gb))}</div>` : ''}<div>${tel(phn)}</div></div>
+      ${phn ? `<a class="iconbtn" href="tel:${esc(phn.replace(/[^\d+]/g, ''))}" title="${esc(phn)}">${icon('send', 16)}</a>` : ''}</div>`;
+  };
+  const consent = P.consent_on
+    ? `<div class="sp-consent ok">${icon('check', 18)} ${esc(t('sp_consent_ok', { d: fmtDate(P.consent_on), n: P.consent_by || '—' }))}</div>`
+    : `<div class="sp-consent miss">${icon('flag', 18)} ${esc(t('sp_consent_missing'))}</div>`;
+  return `<div class="card">${head}
+    <div class="card-h"><h2><span class="ic">${icon('lock', 18)}</span>${esc(t('sp_tab_personal'))}</h2>${canEdit ? `<button class="btn ghost sm" data-act="priv">${icon('edit', 14)} ${esc(t('sp_edit'))}</button>` : ''}</div>
+    ${consent}
+    <div class="sp-facts">
+      ${fact(t('sp_birth'), P.birth_date ? esc(fmtDate(P.birth_date)) + (age != null ? ` <small class="muted">· ${esc(t('sp_age', { n: age }))}</small>` : '') : '—', 'calendar')}
+      ${fact(t('sp_phone'), tel(P.phone), 'send')}
+      ${fact(t('sp_address'), esc(P.address || '—'), 'pin')}
+      ${fact(t('sp_prev'), esc(P.previous_school || '—'), 'book')}
+      ${fact(t('sp_nat'), esc(P.nationality || '—'), 'flag')}
+      ${fact(t('sp_citizen'), esc(P.citizenship || '—'), 'flag')}
+      ${fact(t('sp_birth_place'), esc(P.birth_place || '—'), 'pin')}
+      ${fact(t('sp_live_place'), esc(P.live_place || '—'), 'home')}
+    </div>
+    <div class="sp-guards">${g(1)}${g(2)}</div>
+    ${schoolHist(P.school_history)}
+    ${P.notes ? `<div class="sp-notes"><small>${esc(t('sp_notes'))}</small><p>${esc(P.notes).replace(/\n/g, '<br>')}</p></div>` : ''}
+    <p class="muted small">${esc(t('sp_saved'))}: ${esc(fmtDateTime(P.updated_at))}</p></div>${identityCard()}`;
+}
+function schoolHist(h) {
+  if (!Array.isArray(h) || !h.length) return '';
+  return `<div class="sp-hist"><h3>${icon('book', 16)} ${esc(t('sp_school_hist'))}</h3><ul class="sp-hlist">${h.slice().reverse().map(x => `<li><b>${esc(x.school || '—')}</b>${x.grade ? ` · ${esc(x.grade)}` : ''}<small class="muted"> ${esc(x.from ? fmtDate(x.from) : '…')} — ${esc(x.to ? fmtDate(x.to) : t('sp_now'))}${x.place ? ' · ' + esc(x.place) : ''}</small></li>`).join('')}</ul></div>`;
+}
+// ID numbers, documents, disability and parents' ID numbers (table student_identity): administrator only
+function identityCard() {
+  if (!isAdmin() || !IDN) return '';
+  const I = IDN;
+  const rel = (I.relatives || []).map(r => `<li><b>${esc(r.name || '—')}</b> <small class="muted">${esc(r.relation === 'Ota' ? t('sp_father_rel') : r.relation === 'Ona' ? t('sp_mother_rel') : (r.relation || ''))}${r.birth_date ? ' · ' + esc(fmtDate(r.birth_date)) : ''}${r.died ? ' · †' : ''}</small><div>${esc(t('sp_pinfl'))}: <code>${esc(r.pinfl || '—')}</code></div></li>`).join('');
+  const dis = I.is_disabled ? `<span class="badge st-expelled">${esc(t('yes'))}</span>` : esc(t('no'));
+  return `<div class="card sp-idn"><div class="sp-lock">${icon('shield', 16)} ${esc(t('sp_idn_lock'))}</div>
+    <div class="card-h"><h2><span class="ic">${icon('key', 18)}</span>${esc(t('sp_idn'))}</h2><small class="muted">Eduerp · ${esc(fmtDate(I.synced_at))}</small></div>
+    <div class="sp-facts">
+      ${fact(t('sp_pinfl'), `<code>${esc(I.pinfl || '—')}</code>`, 'key')}
+      ${fact(t('sp_inn'), `<code>${esc(I.inn || '—')}</code>`, 'key')}
+      ${fact(t('sp_doc'), esc(I.doc_type || '—') + (I.doc_series || I.doc_number ? ` <code>${esc([I.doc_series, I.doc_number].filter(Boolean).join(' '))}</code>` : '') + (I.doc_issued_on ? ` <small class="muted">${esc(fmtDate(I.doc_issued_on))}</small>` : ''), 'paste')}
+      ${fact(t('sp_disabled'), dis + (I.attended_pmpk ? ` <small class="muted">· PMPK</small>` : ''), 'shield')}
+    </div>
+    ${rel ? `<h3>${icon('users', 16)} ${esc(t('sp_parents'))}</h3><ul class="sp-hlist">${rel}</ul>` : ''}</div>`;
+}
+
+/* ---------- Results ---------- */
+function paneResults() {
+  const tst = PUB?.test;
+  if (!tst) return `<div class="card">${emptyState('chart', t('sp_no_test'))}</div>`;
+  const subj = PUBALL.subj, keys = Object.keys(tst.s);
+  const rows = keys.map(k => {
+    const v = tst.s[k], [ca, ga] = tst.savg[k] || [null, null], nm = L4(subj[k]?.[0]) || k, col = subj[k]?.[1] || 'var(--teal)';
+    return { k, v, ca, ga, nm, col };
+  });
+  const best = rows.slice().sort((a, b) => (b.v - (b.ca ?? b.v)) - (a.v - (a.ca ?? a.v)))[0];
+  const low = rows.slice().sort((a, b) => (a.v - (a.ca ?? a.v)) - (b.v - (b.ca ?? b.v)))[0];
+  const bars = rows.map(r => `<div class="sp-bar" style="--c:${r.col}">
+      <div class="sp-bar-h"><b>${esc(r.nm)}</b><span><b>${r.v}%</b>${r.ca != null ? ` <small class="${r.v >= r.ca ? 'up' : 'down'}">${r.v >= r.ca ? '+' : ''}${Math.round((r.v - r.ca) * 10) / 10}</small>` : ''}</span></div>
+      <div class="sp-track"><i style="width:${Math.max(2, r.v)}%"></i>${r.ca != null ? `<em class="m-c" style="left:${r.ca}%" title="${esc(t('sp_cavg'))}: ${r.ca}%"></em>` : ''}${r.ga != null ? `<em class="m-g" style="left:${r.ga}%" title="${esc(t('sp_gavg'))}: ${r.ga}%"></em>` : ''}</div>
+    </div>`).join('');
+  return `<div class="sp-grid">
+    <div class="card"><div class="card-h"><h2><span class="ic">${icon('chart', 18)}</span>${esc(t('sp_test'))}</h2><small class="muted">${esc(t('sp_test_of', { d: fmtDate(tst.date) }))}</small></div>${scoreRing(tst, true)}
+      ${rows.length > 1 ? `<div class="sp-sw"><div class="up">${icon('up', 14)} <small>${esc(t('sp_strong'))}</small><b>${esc(best.nm)}</b></div><div class="down">${icon('down', 14)} <small>${esc(t('sp_grow'))}</small><b>${esc(low.nm)}</b></div></div>` : ''}</div>
+    <div class="card"><div class="card-h"><h2><span class="ic">${icon('book', 18)}</span>${esc(t('sp_by_subj'))}</h2></div>${bars}
+      <div class="sp-legend"><span><i class="l-s"></i>${esc(t('sp_student'))}</span><span><i class="l-c"></i>${esc(t('sp_cavg'))}</span><span><i class="l-g"></i>${esc(t('sp_gavg'))}</span></div></div>
+  </div>`;
+}
+
+/* ---------- Achievements ---------- */
+function achRow(a) {
+  return `<div class="sp-a"><span class="em">${esc(a.e)}</span><div><b>${esc(L4(a.t))}</b><small>${esc(L4(a.d))}</small>
+    <small class="muted">${esc(fmtDate(a.date))}${a.link ? ` · <a href="${esc(pubLink(a.link))}" target="_blank" rel="noopener">${esc(t('sp_public'))} ↗</a>` : ''}</small></div></div>`;
+}
+function paneAch() {
+  const a = PUB?.ach || [];
+  return `${certCard()}<div class="card"><div class="card-h"><h2><span class="ic">${icon('award', 18)}</span>${esc(t('sp_tab_ach'))}</h2></div>
+    ${a.length ? `<div class="sp-ach">${a.map(achRow).join('')}</div>` : emptyState('award', t('sp_no_ach'))}
+    <p class="muted small">${esc(t('sp_ach_src'))}</p></div>`;
+}
+
+// Exam certificates (national certificate, IELTS, SAT...) copied from Eduerp
+function certType(c) {
+  const ty = c.cert_type || '';
+  if (/Chet tilini/i.test(ty)) return t('sp_cert_lang');
+  if (/Umumta/i.test(ty)) return t('sp_cert_nat');
+  return ty.replace(/\s*\(.*\)\s*$/, '') || '—';
+}
+function certCard() {
+  if (!CERTS.length) return `<div class="card"><div class="card-h"><h2><span class="ic">${icon('award', 18)}</span>${esc(t('sp_certs'))}</h2></div>${emptyState('award', t('sp_no_certs'))}</div>`;
+  const today = new Date().toISOString().slice(0, 10);
+  const rows = CERTS.map(c => {
+    const exp = c.valid_to && c.valid_to < today;
+    return `<tr class="${exp ? 'muted' : ''}"><td><b>${esc(c.subject || '—')}</b><small class="muted">${esc(certType(c))}${c.scope === 'international' ? ' · ' + esc(t('sp_cert_intl')) : ''}</small></td>
+      <td>${c.level ? `<span class="badge st-studying">${esc(c.level)}</span>` : '—'}</td><td><b>${esc(c.result || '—')}</b></td>
+      <td><code>${esc(c.cert_number || '—')}</code><small class="muted">${esc(c.issued_by || '')}</small></td>
+      <td>${esc(c.valid_from ? fmtDate(c.valid_from) : '—')} — ${esc(c.valid_to ? fmtDate(c.valid_to) : '—')}${exp ? ` <small>(${esc(t('sp_cert_expired'))})</small>` : ''}</td>
+      <td>${c.verified ? `<span class="okmark">${icon('check', 14)}</span> ${esc(t('sp_cert_ok'))}` : `<small class="muted">${esc(t('sp_cert_wait'))}</small>`}</td></tr>`;
+  }).join('');
+  return `<div class="card"><div class="card-h"><h2><span class="ic">${icon('award', 18)}</span>${esc(t('sp_certs'))} <small class="muted">${CERTS.length}</small></h2></div>
+    <div class="table-wrap"><table class="sp-certs"><thead><tr><th>${esc(t('sp_cert_subj'))}</th><th>${esc(t('sp_cert_level'))}</th><th>${esc(t('sp_cert_result'))}</th><th>${esc(t('sp_cert_no'))}</th><th>${esc(t('sp_cert_valid'))}</th><th>${esc(t('status'))}</th></tr></thead><tbody>${rows}</tbody></table></div>
+    <p class="muted small">${esc(t('sp_cert_src'))}</p></div>`;
+}
+
+/* ---------- History ---------- */
+const FIELD = { full_name: 'sp_full_name', father_name: 'sp_father', gender: 'sp_gender', nationality: 'sp_nat', citizenship: 'sp_citizen', birth_place: 'sp_birth_place', live_place: 'sp_live_place', guardian1_birth_date: 'sp_birth', guardian2_birth_date: 'sp_birth', school_history: 'sp_school_hist', status: 'status', admission_year: 'sr_adm_year', admitted_on: 'sr_adm_date', current_class_id: 'class', profile_id: 'sp_account',
+  birth_date: 'sp_birth', phone: 'sp_phone', address: 'sp_address', previous_school: 'sp_prev', notes: 'sp_notes', consent_on: 'sp_consent_on', consent_by: 'sp_consent_by',
+  class_id: 'class', to_date: 'sp_now', reason: 'status' };
+function showVal(k, v) {
+  if (v == null || v === '') return '—';
+  if (k === 'status') return t('sr_st_' + v);
+  if (k === 'gender') return t('sp_g_' + v);
+  if (typeof v === 'object') return t('sp_changed');
+  if (k === 'current_class_id' || k === 'class_id') return classById(v)?.name || v;
+  if (k === 'profile_id') return t('sp_acc_yes');
+  return String(v).length > 60 ? String(v).slice(0, 60) + '…' : String(v);
+}
+function paneHistory() {
+  let log = '';
+  if (isAdmin()) {
+    const items = (AUDIT || []).map(a => {
+      let det = '';
+      if (a.action === 'UPDATE' && a.changed) det = Object.entries(a.changed).map(([k, v]) => `<li><b>${esc(FIELD[k] ? t(FIELD[k]) : k)}</b>: ${esc(showVal(k, v[0]))} → ${esc(showVal(k, v[1]))}</li>`).join('');
+      return `<li><div class="sp-log-h"><span class="badge">${esc(t('sp_act_' + a.action))}</span><small class="muted">${esc(fmtDateTime(a.at))}${a.actor_name ? ' · <b>' + esc(a.actor_name) + '</b>' : ''} · ${esc(a.table_name === 'student_private' ? t('sp_tab_personal') : a.table_name === 'enrollments' ? t('sp_hist_classes') : t('sp_main'))}</small></div>${det ? `<ul>${det}</ul>` : ''}</li>`;
+    }).join('');
+    log = `<div class="card"><div class="card-h"><h2><span class="ic">${icon('shield', 18)}</span>${esc(t('sp_hist_changes'))}</h2></div><p class="muted small">${esc(t('sp_hist_note'))}</p>
+      ${items ? `<ul class="sp-log">${items}</ul>` : `<p class="muted">${esc(t('sp_no_changes'))}</p>`}</div>`;
+  }
+  return `<div class="sp-grid"><div class="card"><div class="card-h"><h2><span class="ic">${icon('clock', 18)}</span>${esc(t('sp_hist_classes'))}</h2></div>${timeline()}</div>${log}</div>`;
+}
+
+/* ---------- Actions ---------- */
+$('box').addEventListener('click', async (e) => {
+  const tb = e.target.closest('[data-tab]'); if (tb) return showTab(tb.dataset.tab);
+  const go = e.target.closest('[data-go]'); if (go) { showTab(go.dataset.go); window.scrollTo({ top: $('pane').offsetTop - 90, behavior: 'smooth' }); return; }
+  const b = e.target.closest('[data-act]'); if (!b) return;
+  const a = b.dataset.act;
+  if (a === 'copy') { try { await navigator.clipboard.writeText(S.student_code); toast(t('sp_copied')); } catch (_) {} }
+  if (a === 'edit') openMain();
+  if (a === 'priv') openPriv();
+  if (a === 'sheet') openSheet();
+  if (a === 'link') lkForStudent(S, () => load(S.id));
+  if (a === 'unlink') { if (!confirm(t('lk_unlink_q'))) return; if (await lkLink(S.id, null)) await load(S.id); }
+});
+window.addEventListener('hashchange', () => { if (S) showTab(location.hash.slice(1)); });
+
+function openMain() {
+  const f = $('fMain');
+  f.status.innerHTML = STUDENT_STATUSES.map(s => `<option value="${s}">${esc(t('sr_st_' + s))}</option>`).join('');
+  f.full_name.value = S.full_name; f.father_name.value = S.father_name || ''; f.gender.value = S.gender || ''; f.status.value = S.status; f.admission_year.value = S.admission_year || ''; f.admitted_on.value = S.admitted_on || '';
+  $('errMain').hidden = true; $('dlgMain').showModal();
+}
+$('fMain').addEventListener('submit', async (e) => {
+  if (e.submitter?.value === 'cancel') return;
+  e.preventDefault();
+  const f = $('fMain'), upd = { full_name: f.full_name.value.trim().replace(/\s+/g, ' '), father_name: f.father_name.value.trim().replace(/\s+/g, ' ') || null, gender: f.gender.value || null, status: f.status.value,
+    admission_year: f.admission_year.value ? +f.admission_year.value : null, admitted_on: f.admitted_on.value || null };
+  if (upd.full_name.length < 3) return f.full_name.focus();
+  $('saveMain').disabled = true;
+  const { error } = await sb.from('students').update(upd).eq('id', S.id);
+  $('saveMain').disabled = false;
+  if (error) { $('errMain').textContent = niceError(error); $('errMain').hidden = false; return; }
+  $('dlgMain').close(); toast(t('sp_saved')); await load(S.id);
+});
+
+const PRIV_FIELDS = ['birth_date', 'phone', 'address', 'nationality', 'citizenship', 'birth_place', 'live_place', 'guardian1_name', 'guardian1_relation', 'guardian1_birth_date', 'guardian1_phone',
+  'guardian2_name', 'guardian2_relation', 'guardian2_birth_date', 'guardian2_phone', 'previous_school', 'consent_on', 'consent_by', 'notes'];
+function openPriv() {
+  const f = $('fPriv'), P = PRIV || {};
+  $('g1l').textContent = t('sp_guardian', { n: 1 }); $('g2l').textContent = t('sp_guardian', { n: 2 });
+  PRIV_FIELDS.forEach(k => { f[k].value = P[k] || ''; });
+  $('errPriv').hidden = true; $('dlgPriv').showModal();
+}
+$('fPriv').addEventListener('submit', async (e) => {
+  if (e.submitter?.value === 'cancel') return;
+  e.preventDefault();
+  const f = $('fPriv'), row = { student_id: S.id };
+  PRIV_FIELDS.forEach(k => { const v = f[k].value.trim(); row[k] = v || null; });
+  $('savePriv').disabled = true;
+  const { error } = await sb.from('student_private').upsert(row, { onConflict: 'student_id' });
+  $('savePriv').disabled = false;
+  if (error) { $('errPriv').textContent = niceError(error); $('errPriv').hidden = false; return; }
+  $('dlgPriv').close(); toast(t('sp_saved')); await load(S.id); showTab('personal');
+});
+
+/* ---------- Information sheet (print / PDF) ---------- */
+function openSheet() {
+  $('sheetPriv').checked = false; $('sheetPriv').parentElement.hidden = !(canPriv && PRIV);
+  drawSheet(); $('sheetWrap').hidden = false; document.body.classList.add('sheet-open');
+}
+$('sheetPriv').addEventListener('change', drawSheet);
+$('sheetClose').addEventListener('click', () => { $('sheetWrap').hidden = true; document.body.classList.remove('sheet-open'); });
+$('sheetPrint').addEventListener('click', () => window.print());
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('sheetWrap').hidden) $('sheetClose').click(); });
+function drawSheet() {
+  const cls = classById(S.current_class_id), tst = PUB?.test, P = PRIV || {}, withP = $('sheetPriv').checked;
+  const row = (k, v) => `<tr><th>${esc(k)}</th><td>${v}</td></tr>`;
+  const subj = tst ? Object.keys(tst.s).map(k => `<tr><th>${esc(L4(PUBALL.subj[k]?.[0]) || k)}</th><td>${tst.s[k]}%</td><td>${tst.savg[k]?.[0] ?? '—'}%</td></tr>`).join('') : '';
+  const sch = { kaa: 'KEGEYLI RAYONÍ QÁNIGELESTIRILGEN MEKTEBI', en: 'KEGEYLI DISTRICT SPECIALIZED SCHOOL', uz: 'KEGEYLI TUMANI IXTISOSLASHTIRILGAN MAKTABI', ru: 'КЕГЕЙЛИЙСКАЯ РАЙОННАЯ СПЕЦИАЛИЗИРОВАННАЯ ШКОЛА' }[LANG];
+  $('sheet').innerHTML = `
+    <header class="sh-head"><img src="/logo-512.png" alt=""><div><b>${esc(sch)}</b><small>Kegeyli, Qaraqalpaqstan · kegeyliqm.uz</small></div></header>
+    <h1>${esc(t('sp_sheet'))}</h1>
+    <div class="sh-who">${photoUrl() ? `<img src="${esc(photoUrl())}" alt="">` : ''}<div><h2>${esc(S.full_name)}</h2>${S.father_name ? `<p>${esc(S.father_name)}</p>` : ''}<p>${esc(t('sr_code'))}: <b>${esc(S.student_code || '')}</b></p></div></div>
+    <table class="sh-t">
+      ${row(t('class'), esc(cls ? cls.name + ' (' + cls.year_id + ')' : '—'))}
+      ${row(t('sp_father'), esc(S.father_name || '—'))}
+      ${row(t('sp_gender'), esc(S.gender ? t('sp_g_' + S.gender) : '—'))}
+      ${row(t('status'), esc(t('sr_st_' + S.status)))}
+      ${row(t('sr_adm_year'), esc(S.admission_year || '—') + (S.admitted_on ? ' · ' + esc(fmtDate(S.admitted_on)) : ''))}
+      ${row(t('sp_head'), esc(HEADROW ? L4(HEADROW.n) : '—'))}
+      ${withP ? row(t('sp_birth'), esc(P.birth_date ? fmtDate(P.birth_date) : '—')) + row(t('sp_birth_place'), esc(P.birth_place || '—')) + row(t('sp_nat'), esc([P.nationality, P.citizenship].filter(Boolean).join(' · ') || '—')) + row(t('sp_live_place'), esc(P.live_place || '—')) + row(t('sp_address'), esc(P.address || '—'))
+        + row(t('sp_guardian', { n: 1 }), esc([P.guardian1_name, P.guardian1_relation, P.guardian1_phone].filter(Boolean).join(' · ') || '—'))
+        + (P.guardian2_name ? row(t('sp_guardian', { n: 2 }), esc([P.guardian2_name, P.guardian2_relation, P.guardian2_phone].filter(Boolean).join(' · '))) : '')
+        + row(t('sp_prev'), esc(P.previous_school || '—')) : ''}
+    </table>
+    ${ENR.length ? `<h3>${esc(t('sp_hist_classes'))}</h3><table class="sh-t">${ENR.map(e => row(classById(e.class_id)?.name || '?', esc(fmtDate(e.from_date) + ' — ' + (e.to_date ? fmtDate(e.to_date) : t('sp_now')) + ' · ' + t('sp_r_' + e.reason)))).join('')}</table>` : ''}
+    ${tst ? `<h3>${esc(t('sp_test'))} — ${esc(fmtDate(tst.date))}</h3><p>${esc(t('sp_score'))}: <b>${tst.t}%</b> · ${esc(t('sp_rank'))}: <b>${esc(t('sp_rank_v', { r: tst.rank, n: tst.n }))}</b> · ${esc(t('sp_cavg'))}: ${tst.cavg}%</p>
+      <table class="sh-t sh-3"><tr><th></th><td><b>${esc(t('sp_student'))}</b></td><td><b>${esc(t('sp_cavg'))}</b></td></tr>${subj}</table>` : ''}
+    ${(PUB?.ach || []).length ? `<h3>${esc(t('sp_tab_ach'))}</h3><ul class="sh-ach">${PUB.ach.map(a => `<li>${esc(a.e)} <b>${esc(L4(a.t))}</b> — ${esc(L4(a.d))} (${esc(fmtDate(a.date))})</li>`).join('')}</ul>` : ''}
+    <footer class="sh-foot"><div>${esc(t('sp_issued'))}: <b>${esc(fmtDate(new Date().toISOString().slice(0, 10)))}</b></div>
+      <div class="sh-sign">${esc(t('sp_director'))}: ______________ F. Nizamatdinova</div></footer>
+    <p class="sh-note">${esc(t('sp_sheet_valid'))}</p>`;
+}

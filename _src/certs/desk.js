@@ -1,0 +1,805 @@
+/* Certificate desk – kegeyliqm.uz/cert-desk/
+   Create certificates (drafts) -> print -> director signs & stamps -> confirm here -> valid on the verify page.
+   Interface texts: i18n.js (Karakalpak, English, Uzbek, Russian). */
+(function () {
+  "use strict";
+  var CFG = window.DESK_CFG || {};
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+  var esc = function (s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return {"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]; }); };
+  var LS = {
+    get: function (k, d) { try { var v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+    set: function (k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} },
+    del: function (k) { try { localStorage.removeItem(k); } catch (e) {} }
+  };
+  var SS = {
+    get: function (k) { try { return sessionStorage.getItem(k); } catch (e) { return null; } },
+    set: function (k, v) { try { sessionStorage.setItem(k, v); } catch (e) {} },
+    del: function (k) { try { sessionStorage.removeItem(k); } catch (e) {} }
+  };
+  function today() { var d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 10); }
+  var TYPES = ["Achievement", "Participation", "Test result", "Olympiad", "University admission", "Leadership", "Other"];
+  var ISSUERS = ["Alimbek Jumamuratov", "Director"], TCH = window.DESK_TEACHERS || [];
+  function teacherOf(name) { return TCH.filter(function (t) { return t.n == name; })[0]; }
+  function byOpts(sel) {
+    var has = !sel || ISSUERS.indexOf(sel) >= 0 || teacherOf(sel);
+    return '<optgroup label="' + esc(T("grp_staff")) + '">' + opts(ISSUERS, sel) + "</optgroup>" +
+      (TCH.length ? '<optgroup label="' + esc(T("grp_tch")) + '">' + TCH.map(function (t) { var s = t.s[UI] || t.s.en || ""; return '<option value="' + esc(t.n) + '"' + (t.n == sel ? " selected" : "") + ">" + esc(t.n) + (s ? " — " + esc(s) : "") + "</option>"; }).join("") + "</optgroup>" : "") +
+      (has ? "" : '<option value="' + esc(sel) + '" selected>' + esc(sel) + "</option>");
+  }
+  // the teacher's name and role on the certificate (signature line "Director + teacher")
+  function withTeacher(d) {
+    var t = teacherOf(d.by);
+    if (d.signers == 3 && t) {
+      var L = d.lang || "kaa", p = (L == "ru" ? t.ru : t.n).split(/\s+/);
+      d.tName = p.length > 1 ? p[1].charAt(0) + ". " + p[0] : p[0];
+      var subj = t.s[L] || t.s.en || "";
+      d.tRole = subj ? DESK_TX.tch_role[LI[L]].replace("{s}", L == "ru" ? subj.toLowerCase() : subj) : "";
+    }
+    return d;
+  }
+  var LANGS = [["kaa", "Qaraqalpaqsha"], ["en", "English"], ["uz", "O‘zbekcha"], ["ru", "Русский"]];
+  var UI = LS.get("desk_ui", "kaa"), LI = {kaa: 0, en: 1, uz: 2, ru: 3};
+  function T(k, v) {
+    var a = DESK_TX[k], s = a ? (a[LI[UI]] || a[1]) : k;
+    if (v) Object.keys(v).forEach(function (x) { s = String(s).split("{" + x + "}").join(v[x]); });
+    return s;
+  }
+  function TY(t) { return (DESK_TYPES[t] || DESK_TYPES.Other)[LI[UI]]; }
+  CERT.setLogo(CFG.logo || "/logo-512.png");
+
+  /* ============================ connection ============================ */
+  var API = {
+    url: function () { return LS.get("desk_api", "") || CFG.api || ""; },
+    demo: function () { return !API.url(); },
+    key: function () { return SS.get("desk_key") || LS.get("desk_key", ""); },
+    setKey: function (k, remember) { SS.set("desk_key", k); if (remember) LS.set("desk_key", k); else LS.del("desk_key"); },
+    token: function () { return SS.get("desk_token") || LS.get("desk_token", ""); },
+    user: function () { return SS.get("desk_user") || LS.get("desk_user", ""); },
+    setToken: function (t, u, remember) { SS.set("desk_token", t); SS.set("desk_user", u); if (remember) { LS.set("desk_token", t); LS.set("desk_user", u); } else { LS.del("desk_token"); LS.del("desk_user"); } },
+    role: function () { return API.demo() || API.key() ? "admin" : (LS.get("desk_role", "") || SS.get("desk_role") || "admin"); },
+    setRole: function (r) { r = r == "teacher" ? "teacher" : "admin"; SS.set("desk_role", r); LS.set("desk_role", r); },
+    admin: function () { return API.role() == "admin"; },
+    authed: function () { return API.demo() || !!(API.key() || API.token()); },
+    forget: function () { ["desk_key", "desk_token", "desk_user", "desk_role"].forEach(function (k) { SS.del(k); LS.del(k); }); },
+    _demo: null,
+    demoSvc: function () {
+      if (API._demo) return API._demo;
+      var st = LS.get("desk_demo_store", null) || FAKEGAS.newStore();
+      var svc = FAKEGAS.service(window.DESK_CODE, st);
+      if (!st.props.ADMIN_KEY) svc.setup();
+      API._demo = svc; return svc;
+    },
+    call: function (action, data) {
+      var body = Object.assign({action: action}, data || {});
+      if (API.demo()) {
+        return new Promise(function (ok, no) {
+          setTimeout(function () {
+            var svc = API.demoSvc(); body.key = svc.store.props.ADMIN_KEY;
+            var r = svc.post(body); LS.set("desk_demo_store", svc.store);
+            r.ok ? ok(r) : no(new Error(r.error));
+          }, 200);
+        });
+      }
+      if (action != "login") { if (API.token()) body.token = API.token(); else body.key = API.key(); }
+      return fetch(API.url(), {method: "POST", headers: {"Content-Type": "text/plain;charset=utf-8"}, body: JSON.stringify(body), redirect: "follow"})
+        .then(function (r) { if (!r.ok) throw new Error("Server error " + r.status); return r.json(); })
+        .then(function (r) {
+          if (!r.ok) {
+            if (r.error == "wrong_key" || r.error == "signed_out") { API.forget(); showLock(); throw new Error(T(r.error == "signed_out" ? "again" : "need_login")); }
+            throw new Error(r.error);
+          }
+          return r;
+        });
+    }
+  };
+
+  /* ============================ small UI helpers ============================ */
+  function toast(msg, kind) {
+    $$(".toast").forEach(function (o) { o.remove(); });
+    var t = document.createElement("div"); t.className = "toast " + (kind || ""); t.textContent = msg;
+    document.body.appendChild(t); setTimeout(function () { t.remove(); }, kind == "bad" ? 6000 : 3200);
+  }
+  function busy(btn, on, txt) {
+    if (!btn) return;
+    if (on) { btn.dataset.t = btn.innerHTML; btn.disabled = true; btn.innerHTML = '<span class="spin"></span> ' + (txt || T("wait")); }
+    else { btn.disabled = false; if (btn.dataset.t) btn.innerHTML = btn.dataset.t; }
+  }
+  function dialog(title, body, buttons) {
+    var d = document.createElement("dialog");
+    d.innerHTML = '<div class="dh"><span>' + title + '</span><button type="button" aria-label="' + T("close") + '">×</button></div><div class="db">' + body + '</div><div class="df"></div>';
+    buttons.forEach(function (b) {
+      var x = document.createElement("button"); x.type = "button"; x.className = "btn " + (b.cls || ""); x.innerHTML = b.label;
+      x.addEventListener("click", function () { b.click ? b.click(d, x) : d.close(); });
+      $(".df", d).appendChild(x);
+    });
+    $(".dh button", d).addEventListener("click", function () { d.close(); });
+    d.addEventListener("close", function () { setTimeout(function () { d.remove(); }, 50); });
+    document.body.appendChild(d); d.showModal();
+    return d;
+  }
+  function opts(list, sel, lab) { return list.map(function (x) { var v = Array.isArray(x) ? x[0] : x, l = Array.isArray(x) ? x[1] : (lab ? lab(x) : x); return '<option value="' + esc(v) + '"' + (v == sel ? " selected" : "") + ">" + esc(l) + "</option>"; }).join(""); }
+  function packTpl(f) { return [f.tpl, f.signers, f.mark ? 1 : 0, f.title || "", f.sub || ""].map(function (x) { return String(x).replace(/\|/g, "/"); }).join("|"); }
+  function unpackTpl(s) {
+    var p = String(s || "").split("|");
+    return {tpl: TPLS.indexOf(p[0]) >= 0 ? p[0] : "classic", signers: p[1] == "1" ? 1 : p[1] == "3" ? 3 : 2, mark: p[2] !== "0", title: p[3] || "", sub: p[4] || ""};
+  }
+  function certData(c) { var t = unpackTpl(c.tpl); return withTeacher(Object.assign(t, {lang: c.lang || "kaa", type: c.type, name: c.name, cls: c.cls, reason: c.reason, date: c.date, id: c.id, code: c.code, by: c.by})); }
+  function designs() { return [["classic", T("d_classic"), T("d_classic_h")], ["modern", T("d_modern"), T("d_modern_h")], ["gold", T("d_gold"), T("d_gold_h")], ["uni", T("d_uni"), T("d_uni_h")], ["portrait", T("d_portrait"), T("d_portrait_h")]]; }
+  var TPLS = ["classic", "modern", "gold", "uni", "portrait"];
+
+  /* ============================ printing ============================ */
+  function whenReady(box) {
+    var imgs = $$("img", box).map(function (i) { return i.decode ? i.decode().catch(function () {}) : null; });
+    return Promise.all(imgs.concat([document.fonts ? document.fonts.ready : null]));
+  }
+  function printCerts(list) {
+    var box = $("#print"); box.innerHTML = "";
+    box.style.cssText = "display:block;position:absolute;left:-99999px;top:0";
+    var els = list.map(function (d) { var el = CERT.render(d); box.appendChild(el); return el; });
+    return whenReady(box).then(function () {
+      els.forEach(CERT.fit);
+      box.style.cssText = "";
+      setTimeout(function () { window.print(); }, 60);
+    });
+  }
+
+  /* ============================ download / share (PDF and image) ============================ */
+  function loadLib(src, ok) {
+    if (ok()) return Promise.resolve();
+    return new Promise(function (res, rej) {
+      var s = document.createElement("script"); s.src = src; s.async = true;
+      s.onload = function () { ok() ? res() : rej(new Error(T("lib_err"))); }; s.onerror = function () { rej(new Error(T("lib_err"))); };
+      document.head.appendChild(s);
+    });
+  }
+  function libs(pdf) {
+    var a = loadLib("https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js", function () { return !!window.html2canvas; });
+    return pdf ? a.then(function () { return loadLib("https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js", function () { return !!(window.jspdf && window.jspdf.jsPDF); }); }) : a;
+  }
+  function toCanvas(d) {
+    var box = document.createElement("div");
+    var por = CERT.portrait(d);
+    box.style.cssText = "position:fixed;left:-99999px;top:0;width:" + (por ? "210mm" : "297mm") + ";height:" + (por ? "297mm" : "210mm") + ";overflow:hidden";
+    document.body.appendChild(box);
+    var el = CERT.render(d); el.classList.add("cert-raster"); box.appendChild(el);
+    return whenReady(box).then(function () {
+      CERT.fit(el);
+      return window.html2canvas(el, {scale: 2.4, backgroundColor: "#ffffff", useCORS: true, logging: false});
+    }).then(function (c) { box.remove(); return c; }, function (e) { box.remove(); throw e; });
+  }
+  function fileName(d, ext) { return (d.id || "certificate") + "-" + String(d.name || "").replace(/[^\wÀ-žЀ-ӿ]+/g, "-").replace(/^-|-$/g, "") + "." + ext; }
+  function saveBlob(blob, name) {
+    var a = document.createElement("a"), u = URL.createObjectURL(blob);
+    a.href = u; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(u); }, 4000);
+  }
+  function downloadPDF(d, btn) {
+    busy(btn, true, T("making"));
+    return libs(true).then(function () { return toCanvas(d); }).then(function (c) {
+      var por = CERT.portrait(d), pdf = new window.jspdf.jsPDF({orientation: por ? "portrait" : "landscape", unit: "mm", format: "a4", compress: true});
+      pdf.addImage(c.toDataURL("image/jpeg", 0.92), "JPEG", 0, 0, por ? 210 : 297, por ? 297 : 210);
+      pdf.setProperties({title: (d.id || "") + " " + (d.name || ""), creator: "Kegeyli QM certificate desk"});
+      saveBlob(pdf.output("blob"), fileName(d, "pdf"));
+      busy(btn, false); toast(T("downloaded"), "ok");
+    }).catch(function (e) { busy(btn, false); toast(e.message, "bad"); });
+  }
+  function pdfFile(d) {
+    return libs(true).then(function () { return toCanvas(d); }).then(function (c) {
+      var por = CERT.portrait(d), pdf = new window.jspdf.jsPDF({orientation: por ? "portrait" : "landscape", unit: "mm", format: "a4", compress: true});
+      pdf.addImage(c.toDataURL("image/jpeg", 0.92), "JPEG", 0, 0, por ? 210 : 297, por ? 297 : 210);
+      return new File([pdf.output("blob")], fileName(d, "pdf"), {type: "application/pdf"});
+    });
+  }
+  function sendMsg(d) { return T("send_msg", {name: d.name, school: T("brand"), id: d.id, url: CERT.verifyUrl(d)}); }
+  function sendDialog(d) {
+    var msg = sendMsg(d);
+    var dl = dialog(T("send_h", {id: esc(d.id)}), "<p>" + T("send_p") + '</p><div class="sendopts">' +
+      '<a class="btn tg" target="_blank" rel="noopener" href="https://t.me/share/url?url=' + encodeURIComponent(CERT.verifyUrl(d)) + "&text=" + encodeURIComponent(msg.replace(CERT.verifyUrl(d), "").trim()) + '">✈ ' + T("send_tg") + "</a>" +
+      '<button type="button" class="btn alt" id="sd-pdf">📄 ' + T("send_pdf") + "</button>" +
+      '<button type="button" class="btn alt" id="sd-img">🖼 ' + T("send_img") + "</button>" +
+      '<button type="button" class="btn alt" id="sd-copy">📋 ' + T("send_copy") + '</button></div><p class="hint sendmsg">' + esc(msg) + "</p>",
+      [{label: T("close"), cls: "alt"}]);
+    $("#sd-img", dl).onclick = function () { shareCert(d, this); };
+    $("#sd-copy", dl).onclick = function () { (navigator.clipboard ? navigator.clipboard.writeText(msg) : Promise.reject()).then(function () { toast(T("copied"), "ok"); }).catch(function () { window.prompt("", msg); }); };
+    $("#sd-pdf", dl).onclick = function () {
+      var b = this; busy(b, true, T("making"));
+      pdfFile(d).then(function (f) {
+        busy(b, false);
+        if (navigator.canShare && navigator.canShare({files: [f]})) return navigator.share({files: [f], title: d.id, text: msg}).catch(function () {});
+        saveBlob(f, f.name); toast(T("downloaded"), "ok");
+      }).catch(function (e) { busy(b, false); toast(e.message, "bad"); });
+    };
+  }
+  function shareCert(d, btn) {
+    busy(btn, true, T("making"));
+    var url = CERT.verifyUrl(d), text = T("share_text", {name: d.name, id: d.id, url: url});
+    return libs(false).then(function () { return toCanvas(d); }).then(function (c) {
+      return new Promise(function (ok) { c.toBlob(ok, "image/jpeg", 0.9); });
+    }).then(function (blob) {
+      busy(btn, false);
+      var file = new File([blob], fileName(d, "jpg"), {type: "image/jpeg"});
+      if (navigator.canShare && navigator.canShare({files: [file]})) {
+        return navigator.share({files: [file], title: d.id, text: text}).catch(function () {});
+      }
+      saveBlob(blob, file.name); toast(T("downloaded"), "ok");
+    }).catch(function (e) { busy(btn, false); toast(e.message, "bad"); });
+  }
+  function copyLink(d) {
+    var u = CERT.verifyUrl(d);
+    (navigator.clipboard ? navigator.clipboard.writeText(u) : Promise.reject()).then(function () { toast(T("copied"), "ok"); }).catch(function () { window.prompt("", u); });
+  }
+
+  /* ============================ CREATE ============================ */
+  var F = Object.assign({lang: "kaa", tpl: "classic", type: "Achievement", title: "", sub: "", name: "", cls: "", reason: "", date: today(),
+    signers: 2, mark: true, by: ISSUERS[0], notes: "", mode: "one", list: ""}, LS.get("desk_form", {}));
+  F.date = today(); F.name = ""; F.list = ""; F.cls = ""; F.title = ""; F.sub = ""; F.reason = ""; F.notes = "";
+  var pvPage = 0, STU = window.DESK_STUDENTS || {};
+  function nameOrder(n) { if (!LS.get("desk_first", true)) return n; var p = String(n).trim().split(/\s+/); return p.length > 1 ? p.slice(1).join(" ") + " " + p[0] : n; }
+  function stuIndex() { var m = {}; Object.keys(STU).forEach(function (c) { STU[c].forEach(function (n) { m[nameOrder(n)] = c; }); }); return m; }
+  function pickDialog() {
+    var cls = Object.keys(STU); if (!cls.length) return;
+    var cur = LS.get("desk_pick_cls", cls[0]); if (cls.indexOf(cur) < 0) cur = cls[0];
+    var d = dialog(T("pick_h"), '<div class="row2"><div><label>' + T("pick_cls") + '</label><select id="pk-c">' + opts(cls, cur) + '</select></div><div><label class="chk" style="margin-top:30px"><input type="checkbox" id="pk-all"> ' + T("pick_all") + "</label></div></div>" +
+      '<label class="chk"><input type="checkbox" id="pk-o"' + (LS.get("desk_first", true) ? " checked" : "") + "> " + T("pick_order") + '</label><div class="picklist" id="pk-l"></div><p class="hint">' + T("pick_src") + "</p>",
+      [{label: T("cancel"), cls: "alt"}, {label: T("pick_add", {n: 0}), click: function (dd) {
+        var c = $("#pk-c", dd).value, names = $$("#pk-l input:checked", dd).map(function (x) { return x.value; });
+        if (!names.length) return;
+        var lines = names.map(function (n) { return nameOrder(n) + "; " + c; }).join("\n");
+        F.list = (F.list.trim() ? F.list.replace(/\s+$/, "") + "\n" : "") + lines; $("#f-list").value = F.list; changed("list"); dd.close();
+      }}]);
+    var addBtn = $(".df .btn:not(.alt)", d);
+    function draw() {
+      var c = $("#pk-c", d).value; LS.set("desk_pick_cls", c);
+      $("#pk-l", d).innerHTML = (STU[c] || []).map(function (n, i) { return '<label class="chk"><input type="checkbox" value="' + esc(n) + '"> ' + esc(nameOrder(n)) + "</label>"; }).join("");
+      $("#pk-all", d).checked = false; cnt();
+      $$("#pk-l input", d).forEach(function (x) { x.onchange = cnt; });
+    }
+    function cnt() { addBtn.textContent = T("pick_add", {n: $$("#pk-l input:checked", d).length}); }
+    $("#pk-c", d).onchange = draw;
+    $("#pk-all", d).onchange = function () { var on = this.checked; $$("#pk-l input", d).forEach(function (x) { x.checked = on; }); cnt(); };
+    $("#pk-o", d).onchange = function () { LS.set("desk_first", this.checked); draw(); };
+    draw();
+  }
+
+  function createUI() {
+    var p = $("#p-create");
+    p.innerHTML =
+      '<ol class="steps"><li><b>1</b>' + T("st1") + "</li><li><b>2</b>" + T("st2") + "</li><li><b>3</b>" + T("st3") + "</li><li><b>4</b>" + T("st4") + "</li></ol>" +
+      '<div class="grid cgrid"><div class="card fcard">' +
+      "<h2>" + T("new_cert") + "</h2>" +
+      '<div class="seg" id="f-mode"><button type="button" data-v="one">' + T("one") + '</button><button type="button" data-v="list">' + T("many") + "</button></div>" +
+      "<label>" + T("cert_lang") + '</label><div class="seg" id="f-lang">' + LANGS.map(function (l) { return '<button type="button" data-v="' + l[0] + '">' + l[1] + "</button>"; }).join("") + "</div>" +
+      "<label>" + T("design") + '</label><div class="designs" id="f-tpl">' + designs().map(function (d) { return '<button type="button" data-v="' + d[0] + '"><div class="sw sw-' + d[0] + '"></div><b>' + d[1] + "</b><span>" + d[2] + "</span></button>"; }).join("") + "</div>" +
+      '<label for="f-type">' + T("type") + '</label><select id="f-type">' + opts(TYPES, F.type, TY) + "</select>" +
+      '<div class="row2"><div><label for="f-title">' + T("title") + ' <span class="hint">' + T("auto") + '</span></label><input type="text" id="f-title" maxlength="40"></div>' +
+      '<div><label for="f-sub">' + T("subtitle") + ' <span class="hint">' + T("auto") + '</span></label><input type="text" id="f-sub" maxlength="80"></div></div>' +
+      '<div id="one-box"><div class="row2 nrow"><div><label for="f-name">' + T("name") + '</label><input type="text" id="f-name" maxlength="80" autocomplete="off" list="stu-dl" placeholder="' + esc(T("name_ph")) + '"><datalist id="stu-dl"></datalist></div>' +
+      '<div><label for="f-cls">' + T("cls") + ' <span class="hint">' + T("optional") + '</span></label><input type="text" id="f-cls" maxlength="6" placeholder="11A"></div></div></div>' +
+      '<div id="list-box"><label for="f-list">' + T("list_lbl") + ' <span class="hint">' + T("list_hint") + "</span></label>" +
+      (Object.keys(STU).length ? '<button type="button" class="btn alt sm" id="b-pick" style="margin-bottom:8px">' + T("from_cls") + "</button>" : "") +
+      '<textarea id="f-list" rows="7" placeholder="Ayjamal Abdullaeva; 11A\nGulnur Abdullaeva; 10B; ..."></textarea><div id="list-info"></div></div>' +
+      '<label for="f-reason">' + T("reason") + ' <span class="hint" id="reason-hint"></span></label><textarea id="f-reason" maxlength="400" rows="4"></textarea><div class="cnt" id="r-cnt"></div>' +
+      '<div class="chips" id="ideas"></div>' +
+      '<div class="row2"><div><label for="f-date">' + T("date") + '</label><input type="date" id="f-date"></div>' +
+      '<div><label for="f-by-b">' + T("by") + '</label><select id="f-by" hidden>' + byOpts(F.by) + '</select><button type="button" class="pickbtn" id="f-by-b"></button></div></div>' +
+      "<label>" + T("sign") + '</label><div class="seg" id="f-signers"><button type="button" data-v="2">' + T("sign2") + '</button><button type="button" data-v="3">' + T("sign3") + '</button><button type="button" data-v="1">' + T("sign1") + '</button></div><div class="hint" id="sg-h"></div>' +
+      '<label class="chk"><input type="checkbox" id="f-mark"> ' + T("seal_chk") + "</label>" +
+      '<label for="f-notes">' + T("note") + ' <span class="hint">' + T("note_h") + '</span></label><input type="text" id="f-notes" maxlength="200">' +
+      '<div class="acts sticky-acts"><button type="button" class="btn" id="b-save">' + T("save") + '</button><button type="button" class="btn alt" id="b-sample">' + T("sample") + "</button></div>" +
+      '<div class="note">' + T("save_note") + "</div>" +
+      "</div>" +
+      '<div class="pv"><div class="pvbar"><h2 style="margin:0">' + T("preview") + '</h2><div class="pg" id="pv-pg"></div></div><div class="pvbox" id="pvbox"><div class="pvscale" id="pvscale"></div></div>' +
+      '<div class="note">' + T("pv_note") + "</div></div></div>";
+
+    function seg(id, key, cast) {
+      $$("#" + id + " button").forEach(function (b) {
+        b.setAttribute("aria-pressed", String(b.dataset.v == String(F[key])));
+        b.onclick = function () { F[key] = cast ? cast(b.dataset.v) : b.dataset.v; $$("#" + id + " button").forEach(function (x) { x.setAttribute("aria-pressed", String(x === b)); }); changed(key); };
+      });
+    }
+    seg("f-mode", "mode"); seg("f-lang", "lang"); seg("f-tpl", "tpl"); seg("f-signers", "signers", Number);
+    var fields = {"f-type": "type", "f-title": "title", "f-sub": "sub", "f-name": "name", "f-cls": "cls", "f-list": "list", "f-reason": "reason", "f-date": "date", "f-by": "by", "f-notes": "notes"};
+    Object.keys(fields).forEach(function (id) {
+      var el = $("#" + id), k = fields[id]; el.value = F[k];
+      var on = function () { if (F[k] === el.value) return; F[k] = el.value; if (k == "by") autoSign(); changed(k); };
+      el.addEventListener("input", on); el.addEventListener("change", on);   // some phones only send "change" for lists
+    });
+    // "Issued by": a searchable list (works the same on every computer and phone)
+    function byLabel() { var t = teacherOf(F.by), s = t ? (t.s[UI] || t.s.en || "") : ""; return esc(F.by == "Director" ? "Direktor" : F.by) + (s ? '<small>' + esc(s) + "</small>" : ""); }
+    $("#f-by-b").innerHTML = byLabel();
+    $("#f-by-b").onclick = function () {
+      var all = ISSUERS.map(function (n) { return {n: n, s: "", g: 0}; }).concat(TCH.map(function (t) { return {n: t.n, s: t.s[UI] || t.s.en || "", g: 1}; }));
+      var d = dialog(T("by"), '<input type="search" id="by-q" placeholder="' + esc(T("search")) + '" autocomplete="off"><div class="bylist" id="by-l"></div>', [{label: T("close"), cls: "alt"}]);
+      function draw() {
+        var q = $("#by-q", d).value.trim().toLowerCase(), g = -1, h = "";
+        all.filter(function (x) { return !q || (x.n + " " + x.s).toLowerCase().indexOf(q) >= 0; }).forEach(function (x) {
+          if (x.g != g) { g = x.g; h += '<div class="byg">' + T(g ? "grp_tch" : "grp_staff") + "</div>"; }
+          h += '<button type="button" class="byi' + (x.n == F.by ? " on" : "") + '" data-v="' + esc(x.n) + '"><b>' + esc(x.n == "Director" ? "Direktor (F. Nizamatdinova)" : x.n) + "</b>" + (x.s ? "<span>" + esc(x.s) + "</span>" : "") + "</button>";
+        });
+        $("#by-l", d).innerHTML = h || '<p class="hint">' + T("nothing") + "</p>";
+        $$("#by-l .byi", d).forEach(function (b) { b.onclick = function () {
+          F.by = b.dataset.v; $("#f-by").innerHTML = byOpts(F.by); $("#f-by-b").innerHTML = byLabel(); autoSign(); changed("by"); d.close();
+        }; });
+      }
+      $("#by-q", d).oninput = draw; draw(); if (window.innerWidth > 760) $("#by-q", d).focus();
+    };
+    // choosing a teacher in "Issued by" switches the signatures to "Director + teacher" (and back)
+    function autoSign() {
+      var want = teacherOf(F.by) ? 3 : (F.signers == 3 ? 2 : F.signers);
+      if (want == F.signers) return;
+      F.signers = want; $$("#f-signers button").forEach(function (x) { x.setAttribute("aria-pressed", String(x.dataset.v == String(want))); });
+    }
+    $("#f-mark").checked = F.mark; $("#f-mark").onchange = function () { F.mark = this.checked; changed("mark"); };
+    $("#b-sample").onclick = function () { var l = formCerts(true); if (l.length) printCerts(l); };
+    $("#b-save").onclick = saveDrafts;
+    if ($("#b-pick")) $("#b-pick").onclick = pickDialog;
+    var idx = stuIndex();
+    $("#stu-dl").innerHTML = Object.keys(idx).map(function (n) { return '<option value="' + esc(n) + '">' + esc(idx[n]) + "</option>"; }).join("");
+    $("#f-name").addEventListener("change", function () { var c = stuIndex()[this.value.trim()]; if (c && !F.cls) { F.cls = c; $("#f-cls").value = c; changed("cls"); } });
+    changed("init");
+  }
+  function placeholders() {
+    $("#f-title").placeholder = CERT.TX.title[F.lang];
+    $("#f-sub").placeholder = (CERT.SUB[F.type] || CERT.SUB.Other)[F.lang];
+    var idea = (CERT.IDEAS[F.type] || CERT.IDEAS.Other)[F.lang];
+    $("#ideas").innerHTML = '<button type="button" class="chip">' + T("use") + esc(idea) + "</button>";
+    $("#ideas .chip").onclick = function () { F.reason = idea; $("#f-reason").value = idea; changed("reason"); var t = $("#f-reason"); t.focus(); var i = idea.indexOf("___"); if (i >= 0) t.setSelectionRange(i, i + 3); };
+    $("#reason-hint").textContent = F.mode == "list" ? T("reason_h2") : T("reason_h1");
+  }
+  function parseList() {
+    var rows = [], errs = [];
+    String(F.list || "").split(/\r?\n/).forEach(function (line, i) {
+      if (!line.trim()) return;
+      var p = (line.indexOf("\t") >= 0 ? line.split("\t") : line.split(";")).map(function (x) { return x.trim(); });
+      var name = p[0] || "", cls = p[1] || "", reason = p.slice(2).join("; ").trim();
+      if (name.length < 3) errs.push(T("line_short", {i: i + 1}));
+      else if (cls && cls.length > 6) errs.push(T("line_cls", {i: i + 1, c: cls}));
+      rows.push({name: name, cls: cls, reason: reason});
+    });
+    return {rows: rows, errs: errs};
+  }
+  function formCerts(sample) {
+    var base = {lang: F.lang, tpl: F.tpl, type: F.type, title: F.title.trim(), sub: F.sub.trim(), date: F.date || today(), signers: F.signers, mark: F.mark, sample: sample, by: F.by};
+    if (F.mode == "one") return [withTeacher(Object.assign({}, base, {name: F.name.trim(), cls: F.cls.trim(), reason: F.reason.trim()}))];
+    return parseList().rows.map(function (r) { return withTeacher(Object.assign({}, base, {name: r.name, cls: r.cls, reason: r.reason || F.reason.trim()})); });
+  }
+  var pvTimer;
+  function changed(k) {
+    LS.set("desk_form", {lang: F.lang, tpl: F.tpl, type: F.type, signers: F.signers, mark: F.mark, by: F.by, mode: F.mode});
+    $("#one-box").hidden = F.mode != "one"; $("#list-box").hidden = F.mode != "list";
+    if ($("#sg-h")) $("#sg-h").textContent = F.signers == 3 && !teacherOf(F.by) ? T("sign3_h") : "";
+    if (k == "type" || k == "lang" || k == "mode" || k == "init") placeholders();
+    if (F.mode == "list") {
+      var pl = parseList();
+      $("#list-info").innerHTML = '<div class="note' + (pl.errs.length ? " warn" : "") + '"><b>' + T("n_students", {n: pl.rows.length}) + "</b>" +
+        (pl.errs.length ? "<br>" + pl.errs.slice(0, 5).map(esc).join("<br>") : "") + "</div>";
+    }
+    var n = (F.reason || "").length; $("#r-cnt").textContent = n + " / 400"; $("#r-cnt").className = "cnt" + (n > 300 ? " hi" : "");
+    clearTimeout(pvTimer); pvTimer = setTimeout(preview, k == "init" ? 0 : 120);
+  }
+  function preview() {
+    var list = formCerts(true);
+    if (!list.length) list = [{name: "", lang: F.lang, tpl: F.tpl, type: F.type, signers: F.signers, mark: F.mark, date: F.date, sample: true}];
+    if (pvPage >= list.length) pvPage = list.length - 1; if (pvPage < 0) pvPage = 0;
+    var sc = $("#pvscale"); sc.innerHTML = "";
+    var el = CERT.render(list[pvPage]); sc.appendChild(el); CERT.fit(el); scalePreview();
+    $("#pv-pg").innerHTML = list.length > 1 ? '<button type="button" class="btn alt sm" id="pv-prev" aria-label="‹">‹</button>' + (pvPage + 1) + " / " + list.length + '<button type="button" class="btn alt sm" id="pv-next" aria-label="›">›</button>' : "";
+    if (list.length > 1) {
+      $("#pv-prev").onclick = function () { pvPage = (pvPage - 1 + list.length) % list.length; preview(); };
+      $("#pv-next").onclick = function () { pvPage = (pvPage + 1) % list.length; preview(); };
+    }
+  }
+  function scalePreview() {
+    var box = $("#pvbox"), sc = $("#pvscale"), c = sc && $(".cert", sc); if (!c || !box || !box.clientWidth) return;
+    var pad = window.innerWidth < 760 ? 12 : 28, w = box.clientWidth - pad, s = w / c.offsetWidth;
+    sc.style.transform = "scale(" + s + ")"; sc.style.height = "0"; box.style.height = (c.offsetHeight * s + pad) + "px";
+  }
+  function saveDrafts() {
+    var list = formCerts(false), btn = $("#b-save");
+    if (!list.length || list.some(function (c) { return c.name.length < 3; })) return toast(F.mode == "one" ? T("e_name") : T("e_list"), "bad");
+    if (F.mode == "list" && parseList().errs.length) return toast(T("e_lines"), "bad");
+    if (list.some(function (c) { return !c.reason; })) return toast(T("e_reason"), "bad");
+    if (list.some(function (c) { return c.reason.indexOf("___") >= 0; })) return toast(T("e_blank"), "bad");
+    var payload = list.map(function (c) { return {name: c.name, cls: c.cls, type: F.type, reason: c.reason, date: c.date, by: F.by, lang: F.lang, tpl: packTpl(F), notes: F.notes.trim()}; });
+    var go = function () {
+      busy(btn, true, T("saving"));
+      API.call("issue", {certs: payload}).then(function (r) {
+        busy(btn, false);
+        var done = r.certs.map(function (x, i) { return Object.assign({}, list[i], {id: x.id, code: x.code, sample: false}); });
+        REG.loaded = false;
+        F.name = ""; F.cls = ""; F.list = ""; $("#f-name").value = ""; $("#f-cls").value = ""; $("#f-list").value = ""; changed("name");
+        var d = dialog(T("saved_h", {n: done.length}),
+          "<p>" + T("saved_p") + '</p><table class="bt"><tr><th>' + T("no") + "</th><th>" + T("code") + "</th><th>" + T("k_name") + "</th><th></th></tr>" +
+          done.map(function (x, i) { return "<tr><td><b>" + x.id + "</b></td><td>" + x.code + "</td><td>" + esc(x.name) + '</td><td><button type="button" class="btn alt sm" data-pdf="' + i + '">PDF</button></td></tr>'; }).join("") + "</table>" +
+          '<div class="note">' + T("next") + "</div>",
+          [{label: T("print_now"), click: function (dd) { dd.close(); printCerts(done); }}, {label: T("later"), cls: "alt"}]);
+        $$("[data-pdf]", d).forEach(function (b) { b.onclick = function () { downloadPDF(done[+b.dataset.pdf], b); }; });
+      }).catch(function (e) { busy(btn, false); toast(e.message, "bad"); });
+    };
+    if (list.length > 1) dialog(T("confirm_many", {n: list.length}), "<p>" + T("confirm_many_p") + "</p>", [{label: T("cancel"), cls: "alt"}, {label: T("save"), click: function (d) { d.close(); go(); }}]);
+    else go();
+  }
+
+  /* ============================ REGISTER ============================ */
+  var REG = {all: [], loaded: false, filter: "Draft", q: "", sel: {}};
+  function registerUI() {
+    var p = $("#p-register");
+    p.innerHTML = '<div class="rtools"><div class="fchips" id="r-f"></div><input type="search" id="r-q" placeholder="' + esc(T("search")) + '">' +
+      '<button type="button" class="btn alt sm" id="r-reload">↻ ' + T("refresh") + "</button>" + ("BarcodeDetector" in window ? '<button type="button" class="btn alt sm" id="r-scan">📷 ' + T("scan") + "</button>" : "") + "</div>" +
+      '<div class="list" id="r-list"><div class="empty"><span class="spin"></span> ' + T("loading") + '</div></div><div id="r-sel"></div>';
+    $("#r-q").value = REG.q;
+    $("#r-q").oninput = function () { REG.q = this.value.trim().toLowerCase(); drawList(); };
+    $("#r-reload").onclick = function () { loadReg(true); };
+    if ($("#r-scan")) $("#r-scan").onclick = scanQR;
+    if (REG.loaded) drawList();
+  }
+  function loadReg(force) {
+    if (REG.loaded && !force) { drawList(); return Promise.resolve(); }
+    if ($("#r-list")) $("#r-list").innerHTML = '<div class="empty"><span class="spin"></span> ' + T("loading") + "</div>";
+    return API.call("list").then(function (r) { REG.all = r.certs; REG.loaded = true; REG.sel = {}; drawList(); if ($("#p-stats") && !$("#p-stats").hidden) statsUI(); })
+      .catch(function (e) { if ($("#r-list")) $("#r-list").innerHTML = '<div class="empty">' + esc(T("load_err", {e: e.message})) + "</div>"; });
+  }
+  function counts() { var c = {All: REG.all.length, Draft: 0, Valid: 0, Cancelled: 0, Revoked: 0}; REG.all.forEach(function (x) { if (c[x.status] != null) c[x.status]++; }); return c; }
+  function drawList() {
+    if (!$("#r-list")) return;
+    var c = counts();
+    $$(".tab-reg .ct").forEach(function (b) { b.textContent = c.Draft; b.hidden = !c.Draft; });
+    $("#r-f").innerHTML = ["Draft", "Valid", "Revoked", "Cancelled", "All"].map(function (k) { return '<button type="button" data-v="' + k + '" aria-pressed="' + (REG.filter == k) + '">' + T("f_" + k) + "<span>" + c[k] + "</span></button>"; }).join("");
+    $$("#r-f button").forEach(function (b) { b.onclick = function () { REG.filter = b.dataset.v; REG.sel = {}; drawList(); }; });
+    var rows = REG.all.filter(function (x) {
+      if (REG.filter != "All" && x.status != REG.filter) return false;
+      if (!REG.q) return true;
+      return [x.id, x.name, x.cls, x.reason, x.type, TY(x.type)].join(" ").toLowerCase().indexOf(REG.q) >= 0;
+    });
+    if (!rows.length) {
+      $("#r-list").innerHTML = '<div class="empty">' + (REG.filter == "Draft" && !REG.q ? T("none_wait") : T("nothing")) + "</div>";
+    } else {
+      $("#r-list").innerHTML = rows.map(function (x) {
+        var a = [];
+        if (x.status == "Draft") a = [API.admin() ? '<button class="btn sm ok" data-a="confirm">' + T("a_confirm") + "</button>" : "", '<button class="btn sm alt" data-a="print">' + T("a_print") + "</button>", '<button class="btn sm alt" data-a="pdf">PDF</button>', '<button class="btn sm alt" data-a="edit">' + T("a_edit") + "</button>", API.admin() ? '<button class="btn sm alt" data-a="cancel">' + T("a_cancel") + "</button>" : ""];
+        else if (x.status == "Valid") a = ['<button class="btn sm ok" data-a="send">✈ ' + T("a_send") + "</button>", '<button class="btn sm alt" data-a="pdf">PDF</button>', '<button class="btn sm alt" data-a="view">' + T("a_view") + "</button>", '<button class="btn sm alt" data-a="print">' + T("a_print2") + "</button>", API.admin() ? '<button class="btn sm alt" data-a="revoke">' + T("a_revoke") + "</button>" : ""];
+        a.push('<button class="btn sm alt" data-a="details">' + T("a_details") + "</button>");
+        return '<div class="it' + (REG.sel[x.id] ? " sel" : "") + '" data-id="' + esc(x.id) + '"><input type="checkbox" aria-label="' + esc(x.id) + '"' + (REG.sel[x.id] ? " checked" : "") + ">" +
+          '<div class="id">' + esc(x.id) + "<small>" + esc(CERT.fmtDate(x.date)) + "</small></div>" +
+          '<div class="who"><span class="nm">' + esc(x.name) + "</span>" + (x.cls ? " · " + esc(x.cls) : "") + '<span class="badge b-' + esc(x.status) + '">' + esc(T("s_" + x.status)) + "</span>" +
+          '<div class="ds">' + esc(TY(x.type)) + " — " + esc(x.reason) + "</div></div>" +
+          '<div class="ia">' + a.join("") + "</div></div>";
+      }).join("");
+      $$("#r-list .it").forEach(function (it) {
+        var x = find(it.dataset.id);
+        $("input", it).onchange = function () { if (this.checked) REG.sel[x.id] = x; else delete REG.sel[x.id]; it.classList.toggle("sel", this.checked); selBar(); };
+        $$("[data-a]", it).forEach(function (b) { b.onclick = function () { ACT[b.dataset.a](x, b); }; });
+      });
+    }
+    selBar();
+  }
+  function find(id) { return REG.all.filter(function (y) { return y.id == id; })[0]; }
+  function selBar() {
+    var s = Object.keys(REG.sel).map(function (k) { return REG.sel[k]; }), drafts = s.filter(function (x) { return x.status == "Draft"; });
+    $("#r-sel").innerHTML = s.length ? '<div class="selbar"><b>' + T("selected", {n: s.length}) + "</b>" +
+      '<button class="btn sm alt" id="s-print">' + T("sel_print", {n: s.length}) + "</button>" +
+      (drafts.length && API.admin() ? '<button class="btn sm ok" id="s-conf">' + T("sel_conf", {n: drafts.length}) + "</button>" : "") +
+      '<button class="btn sm alt" id="s-clear">' + T("sel_clear") + "</button></div>" : "";
+    if (!s.length) return;
+    $("#s-print").onclick = function () { printCerts(s.map(certData)); };
+    $("#s-clear").onclick = function () { REG.sel = {}; drawList(); };
+    if ($("#s-conf")) $("#s-conf").onclick = function () { bulkConfirm(drafts); };
+  }
+  function replace(cert) { REG.all = REG.all.map(function (x) { return x.id == cert.id ? cert : x; }); delete REG.sel[cert.id]; drawList(); }
+  function kv(x) {
+    return '<dl class="kv"><dt>' + T("k_no") + "</dt><dd>" + esc(x.id) + "</dd><dt>" + T("k_code") + "</dt><dd>" + esc(x.code || "—") + "</dd><dt>" + T("k_name") + "</dt><dd>" + esc(x.name) + (x.cls ? " · " + esc(x.cls) : "") +
+      "</dd><dt>" + T("k_type") + "</dt><dd>" + esc(TY(x.type)) + "</dd><dt>" + T("k_reason") + "</dt><dd>" + esc(x.reason) + "</dd><dt>" + T("k_date") + "</dt><dd>" + esc(CERT.fmtDate(x.date)) + "</dd></dl>";
+  }
+  function compress(file) {
+    return new Promise(function (ok, no) {
+      var img = new Image(), url = URL.createObjectURL(file);
+      img.onload = function () {
+        var m = 1600, w = img.naturalWidth, h = img.naturalHeight, s = Math.min(1, m / Math.max(w, h)), c = document.createElement("canvas");
+        c.width = Math.round(w * s); c.height = Math.round(h * s); c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+        URL.revokeObjectURL(url); ok(c.toDataURL("image/jpeg", 0.82));
+      };
+      img.onerror = function () { no(new Error("?")); };
+      img.src = url;
+    });
+  }
+  var ACT = {
+    print: function (x) { printCerts([certData(x)]); },
+    pdf: function (x, b) { downloadPDF(certData(x), b); },
+    share: function (x, b) { shareCert(certData(x), b); },
+    send: function (x) { sendDialog(certData(x)); },
+    view: function (x) { window.open(CERT.verifyUrl(x), "_blank", "noopener"); },
+    details: function (x) {
+      var t = unpackTpl(x.tpl), dn = {}; designs().forEach(function (d) { dn[d[0]] = d[1]; });
+      var d = dialog(esc(x.id) + ' <span class="badge b-' + esc(x.status) + '">' + esc(T("s_" + x.status)) + "</span>", kv(x) +
+        '<dl class="kv" style="margin-top:10px"><dt>' + T("k_lang") + "</dt><dd>" + esc(x.lang || "—") + "</dd><dt>" + T("k_design") + "</dt><dd>" + esc(dn[t.tpl]) + " · " + (t.signers == 1 ? T("sign1") : t.signers == 3 ? T("sign3") : T("sign2")) +
+        "</dd><dt>" + T("k_by") + "</dt><dd>" + esc(x.by || "—") + "</dd><dt>" + T("k_created") + "</dt><dd>" + esc(x.created || "—") + "</dd><dt>" + T("k_stamped") + "</dt><dd>" + esc(x.stamped || "—") + (x.confirmedBy ? " · " + esc(x.confirmedBy) : "") +
+        "</dd><dt>" + T("k_pub") + "</dt><dd>" + (x.pub ? T("yes") : "—") + "</dd><dt>" + T("k_photo") + "</dt><dd>" + (x.photo ? '<a href="' + esc(x.photo) + '" target="_blank" rel="noopener">' + T("open") + "</a>" : "—") +
+        "</dd><dt>" + T("k_note") + "</dt><dd>" + esc(x.notes || "—") + "</dd><dt>" + T("k_snote") + "</dt><dd>" + esc(x.note || "—") + "</dd></dl>" +
+        (x.status == "Valid" ? '<div class="acts"><button class="btn sm alt" id="dd-link">🔗 ' + T("a_link") + "</button></div>" : ""), [{label: T("close"), cls: "alt"}]);
+      if ($("#dd-link", d)) $("#dd-link", d).onclick = function () { copyLink(x); };
+    },
+    confirm: function (x) {
+      var photo = null;
+      var d = dialog(T("c_title"), kv(x) +
+        '<label class="chk big"><input type="checkbox" id="c-ok"> <span>' + T("c_chk", {id: esc(x.id)}) + "</span></label>" +
+        '<label for="c-by">' + T("c_by") + '</label><select id="c-by">' + opts(ISSUERS, F.by) + "</select>" +
+        '<label for="c-ph">' + T("c_photo") + ' <span class="hint">' + T("c_photo_h") + '</span></label><input type="file" id="c-ph" accept="image/*" capture="environment"><img id="c-pv" class="photo-pv" hidden alt="">' +
+        '<label class="chk"><input type="checkbox" id="c-pub" checked> ' + T("c_pub") + "</label>",
+        [{label: T("cancel"), cls: "alt"}, {label: T("c_go"), cls: "ok", click: function (dd, b) {
+          if (!$("#c-ok", dd).checked) return toast(T("c_tick"), "bad");
+          busy(b, true);
+          API.call("confirm", {id: x.id, code: x.code, by: $("#c-by", dd).value, pub: $("#c-pub", dd).checked, photo: photo})
+            .then(function (r) { dd.close(); replace(r.cert); toast(T("c_done", {id: x.id}), "ok"); if (r.cert.pub) sendDialog(certData(r.cert)); })
+            .catch(function (e) { busy(b, false); toast(e.message, "bad"); });
+        }}]);
+      $("#c-ph", d).onchange = function () {
+        var f = this.files[0]; if (!f) { photo = null; $("#c-pv", d).hidden = true; return; }
+        compress(f).then(function (u) { photo = u; $("#c-pv", d).src = u; $("#c-pv", d).hidden = false; }).catch(function (e) { toast(e.message, "bad"); });
+      };
+    },
+    edit: function (x) {
+      var t = unpackTpl(x.tpl);
+      dialog(T("edit_h", {id: esc(x.id)}), '<div class="note warn">' + T("edit_warn") + "</div>" +
+        "<label>" + T("name") + '</label><input type="text" id="e-name" maxlength="80" value="' + esc(x.name) + '">' +
+        '<div class="row2"><div><label>' + T("cls") + '</label><input type="text" id="e-cls" maxlength="6" value="' + esc(x.cls) + '"></div><div><label>' + T("date") + '</label><input type="date" id="e-date" value="' + esc(x.date) + '"></div></div>' +
+        "<label>" + T("type") + '</label><select id="e-type">' + opts(TYPES, x.type, TY) + "</select>" +
+        "<label>" + T("reason") + '</label><textarea id="e-reason" maxlength="400" rows="4">' + esc(x.reason) + "</textarea>" +
+        '<div class="row2"><div><label>' + T("cert_lang") + '</label><select id="e-lang">' + opts(LANGS, x.lang || "kaa") + "</select></div><div><label>" + T("design") + '</label><select id="e-tpl">' + opts(designs().map(function (d) { return [d[0], d[1]]; }), t.tpl) + "</select></div></div>",
+        [{label: T("cancel"), cls: "alt"}, {label: T("save_ch"), click: function (dd, b) {
+          var g = function (i) { return $(i, dd).value.trim(); };
+          if (g("#e-name").length < 3) return toast(T("e_name"), "bad");
+          t.tpl = g("#e-tpl"); busy(b, true, T("saving"));
+          API.call("edit", {id: x.id, cert: {name: g("#e-name"), cls: g("#e-cls"), date: g("#e-date"), type: g("#e-type"), reason: g("#e-reason"), lang: g("#e-lang"), tpl: packTpl(t)}})
+            .then(function (r) { dd.close(); replace(r.cert); toast(T("saved"), "ok"); })
+            .catch(function (e) { busy(b, false); toast(e.message, "bad"); });
+        }}]);
+    },
+    cancel: function (x) {
+      dialog(T("x_title", {id: esc(x.id)}), "<p>" + T("x_p", {id: esc(x.id)}) + "</p>" +
+        "<label>" + T("why") + '</label><input type="text" id="x-r" maxlength="150">',
+        [{label: T("keep"), cls: "alt"}, {label: T("x_go"), cls: "bad", click: function (dd, b) {
+          busy(b, true); API.call("cancel", {id: x.id, reason: $("#x-r", dd).value}).then(function (r) { dd.close(); replace(r.cert); toast(T("x_done", {id: x.id})); })
+            .catch(function (e) { busy(b, false); toast(e.message, "bad"); });
+        }}]);
+    },
+    revoke: function (x) {
+      dialog(T("r_title", {id: esc(x.id)}), '<div class="note bad">' + T("r_warn") + "</div>" + kv(x) +
+        "<label>" + T("r_reason") + '</label><input type="text" id="v-r" maxlength="150">' +
+        "<label>" + T("r_type", {id: esc(x.id)}) + '</label><input type="text" id="v-id" autocomplete="off" autocapitalize="characters">',
+        [{label: T("r_keep"), cls: "alt"}, {label: T("r_go"), cls: "bad", click: function (dd, b) {
+          if ($("#v-id", dd).value.trim().toUpperCase() != x.id) return toast(T("r_mismatch"), "bad");
+          if ($("#v-r", dd).value.trim().length < 3) return toast(T("e_reason"), "bad");
+          busy(b, true); API.call("revoke", {id: x.id, reason: $("#v-r", dd).value}).then(function (r) { dd.close(); replace(r.cert); toast(T("r_done", {id: x.id})); })
+            .catch(function (e) { busy(b, false); toast(e.message, "bad"); });
+        }}]);
+    }
+  };
+  function bulkConfirm(list) {
+    dialog(T("c_bulk", {n: list.length}),
+      '<table class="bt"><tr><th>' + T("no") + "</th><th>" + T("k_name") + "</th></tr>" + list.map(function (x) { return "<tr><td>" + esc(x.id) + "</td><td>" + esc(x.name) + "</td></tr>"; }).join("") + "</table>" +
+      '<label class="chk big"><input type="checkbox" id="m-ok"> <span>' + T("c_bulk_chk", {n: list.length}) + "</span></label>" +
+      "<label>" + T("c_by") + '</label><select id="m-by">' + opts(ISSUERS, F.by) + '</select><div class="note">' + T("c_bulk_tip") + '</div><div id="m-pr"></div>',
+      [{label: T("cancel"), cls: "alt"}, {label: T("c_all"), cls: "ok", click: function (dd, b) {
+        if (!$("#m-ok", dd).checked) return toast(T("c_tick"), "bad");
+        busy(b, true); var i = 0, fails = [];
+        (function next() {
+          if (i >= list.length) {
+            dd.close(); REG.sel = {}; loadReg(true);
+            return toast(fails.length ? T("c_some", {ok: list.length - fails.length, bad: fails.length, ids: fails.join(", ")}) : T("c_all_ok", {n: list.length}), fails.length ? "bad" : "ok");
+          }
+          var x = list[i++]; $("#m-pr", dd).innerHTML = '<div class="note">' + i + " / " + list.length + " … " + esc(x.id) + "</div>";
+          API.call("confirm", {id: x.id, code: x.code, by: $("#m-by", dd).value, pub: true}).catch(function () { fails.push(x.id); }).then(next);
+        })();
+      }}]);
+  }
+  function openConfirm(id) {
+    var tried = false, go = function () {
+      var x = find(id);
+      if (!x && !tried) { tried = true; return loadReg(true).then(go); }
+      if (!x) return toast(T("not_in_reg", {id: id}), "bad");
+      tab("register"); REG.filter = "All"; REG.q = id.toLowerCase(); $("#r-q").value = id; drawList();
+      if (x.status == "Draft") ACT.confirm(x);
+    };
+    REG.loaded ? go() : loadReg(true).then(go);
+  }
+  function scanQR() {
+    var stream, stop = false;
+    var d = dialog(T("scan_h"), '<video class="scan" playsinline muted></video><p class="hint">' + T("scan_p") + "</p>", [{label: T("close"), cls: "alt"}]);
+    d.addEventListener("close", function () { stop = true; if (stream) stream.getTracks().forEach(function (t) { t.stop(); }); });
+    var det = new window.BarcodeDetector({formats: ["qr_code"]}), v = $("video", d);
+    navigator.mediaDevices.getUserMedia({video: {facingMode: "environment"}}).then(function (s) {
+      stream = s; v.srcObject = s; v.play();
+      (function loop() {
+        if (stop) return;
+        det.detect(v).then(function (r) {
+          var m = r.length && String(r[0].rawValue).match(/id=(KQM-\d{4}-\d{4})/i);
+          if (!m) return setTimeout(loop, 250);
+          d.close(); openConfirm(m[1].toUpperCase());
+        }).catch(function () { setTimeout(loop, 400); });
+      })();
+    }).catch(function () { d.close(); toast(T("no_cam"), "bad"); });
+  }
+
+  /* ============================ STATISTICS ============================ */
+  function bars(rows, total) {
+    if (!rows.length) return '<p class="hint">' + T("no_data") + "</p>";
+    var max = Math.max.apply(null, rows.map(function (r) { return r[1]; })) || 1;
+    return '<div class="bars">' + rows.map(function (r) {
+      return '<div class="bar"><span class="bl">' + esc(r[0]) + '</span><span class="bt2"><i style="width:' + Math.max(2, r[1] / max * 100) + '%"></i></span><span class="bv">' + r[1] + "</span></div>";
+    }).join("") + "</div>";
+  }
+  function tally(list, key) { var m = {}; list.forEach(function (x) { var k = key(x); if (k) m[k] = (m[k] || 0) + 1; }); return Object.keys(m).map(function (k) { return [k, m[k]]; }).sort(function (a, b) { return b[1] - a[1]; }); }
+  function statsUI() {
+    var p = $("#p-stats");
+    if (!REG.loaded) { p.innerHTML = '<div class="empty"><span class="spin"></span> ' + T("loading") + "</div>"; loadReg(true); return; }
+    var issued = REG.all.filter(function (x) { return x.status == "Valid" || x.status == "Revoked"; }), c = counts();
+    var now = new Date(), y = String(now.getFullYear()), ym = y + "-" + ("0" + (now.getMonth() + 1)).slice(-2);
+    var monthN = issued.filter(function (x) { return String(x.date).slice(0, 7) == ym; }).length, yearN = issued.filter(function (x) { return String(x.date).slice(0, 4) == y; }).length;
+    var months = DESK_TX.months[LI[UI]].map(function (m, i) { var k = y + "-" + ("0" + (i + 1)).slice(-2); return [m, issued.filter(function (x) { return String(x.date).slice(0, 7) == k; }).length]; });
+    var recent = REG.all.slice().sort(function (a, b) { return String(b.stamped || b.created).localeCompare(String(a.stamped || a.created)); }).slice(0, 8);
+    p.innerHTML = '<div class="kpis">' +
+      [[c.Valid, T("k_valid"), "ok"], [c.Draft, T("k_wait"), "draft"], [monthN, T("k_month"), ""], [yearN, T("k_year"), ""]].map(function (k) { return '<div class="kpi ' + k[2] + '"><b>' + k[0] + "</b><span>" + k[1] + "</span></div>"; }).join("") + "</div>" +
+      '<div class="sgrid">' +
+      '<div class="card"><h2>' + T("by_type") + "</h2>" + bars(tally(issued, function (x) { return TY(x.type); })) + "</div>" +
+      '<div class="card"><h2>' + T("by_month", {y: y}) + '</h2><div class="months">' + months.map(function (m) { var mx = Math.max.apply(null, months.map(function (z) { return z[1]; })) || 1; return '<div class="mo"><span class="mv">' + (m[1] || "") + '</span><i style="height:' + (m[1] / mx * 100) + '%"></i><span class="ml">' + m[0] + "</span></div>"; }).join("") + "</div></div>" +
+      '<div class="card"><h2>' + T("by_class") + "</h2>" + bars(tally(issued, function (x) { return String(x.cls || "").toUpperCase(); }).slice(0, 12)) + "</div>" +
+      '<div class="card"><h2>' + T("by_who") + "</h2>" + bars(tally(issued, function (x) { return x.confirmedBy || ""; })) + "</div>" +
+      '<div class="card wide"><h2>' + T("recent") + "</h2>" + (recent.length ? '<table class="bt"><tbody>' + recent.map(function (x) {
+        return "<tr><td><b>" + esc(x.id) + "</b></td><td>" + esc(x.name) + '</td><td><span class="badge b-' + esc(x.status) + '">' + esc(T("s_" + x.status)) + "</span></td><td>" + esc(CERT.fmtDate(String(x.stamped || x.created || "").slice(0, 10))) + "</td></tr>";
+      }).join("") + "</tbody></table>" : '<p class="hint">' + T("no_data") + "</p>") +
+      '<div class="acts"><button class="btn alt" id="st-csv">⬇ ' + T("export") + '</button></div><p class="hint">' + T("stats_note") + "</p></div>" +
+      (API.admin() ? '<div class="card wide"><h2>' + T("log_h") + '</h2><p class="hint">' + T("log_p") + '</p><div id="st-log"><button class="btn alt" id="st-logb">' + T("log_load") + "</button></div></div>" : "") + "</div>";
+    $("#st-csv").onclick = exportCSV;
+    if ($("#st-logb")) $("#st-logb").onclick = function () {
+      var b = this; busy(b, true);
+      API.call("log").then(function (r) {
+        $("#st-log").innerHTML = r.log.length ? '<input type="search" id="lg-q" placeholder="' + esc(T("search")) + '"><div class="scroll"><table class="bt lg"><thead><tr><th>' + T("log_time") + "</th><th>" + T("log_user") + "</th><th>" + T("log_act") + "</th><th>" + T("k_no") + "</th><th>" + T("log_det") + "</th></tr></thead><tbody>" +
+          r.log.map(function (x) { return "<tr><td>" + esc(x.t) + "</td><td>" + esc(x.u) + "</td><td>" + esc(x.a) + "</td><td>" + esc(x.id) + "</td><td>" + esc(x.d) + "</td></tr>"; }).join("") + "</tbody></table></div>" : '<p class="hint">' + T("no_data") + "</p>";
+        if ($("#lg-q")) $("#lg-q").oninput = function () { var q = this.value.toLowerCase(); $$("#st-log tbody tr").forEach(function (tr) { tr.hidden = q && tr.textContent.toLowerCase().indexOf(q) < 0; }); };
+      }).catch(function (e) { busy(b, false); toast(e.message, "bad"); });
+    };
+  }
+  function exportCSV() {
+    var cols = ["id", "name", "cls", "type", "reason", "date", "by", "status", "pub", "code", "lang", "created", "stamped", "confirmedBy", "photo", "notes", "note"];
+    var q = function (v) { v = String(v == null ? "" : v); return /[",;\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
+    var csv = "﻿" + cols.join(",") + "\n" + REG.all.slice().reverse().map(function (x) { return cols.map(function (k) { return q(x[k]); }).join(","); }).join("\n");
+    saveBlob(new Blob([csv], {type: "text/csv;charset=utf-8"}), "kegeyli-qm-certificates-" + today() + ".csv");
+  }
+
+  /* ============================ ACCOUNT / HELP ============================ */
+  function settingsUI() {
+    var demo = API.demo(), signed = !demo && (API.token() || API.key());
+    var acct = demo ? '<div class="card"><h2>' + T("demo_h") + '</h2><div class="note warn">' + T("demo_p") + "</div>" +
+        '<div class="acts"><button class="btn alt" id="s-reset">' + T("demo_reset") + "</button></div></div>"
+      : signed ? '<div class="card"><h2>' + T("signed_h") + "</h2><p>" + T(LS.get("desk_token", "") ? "signed_p30" : "signed_p12", {u: esc((API.user() || "admin key") + " · " + T(API.admin() ? "role_admin" : "role_teacher"))}) + "</p>" +
+        (API.admin() ? "" : '<div class="note">' + T("teacher_note") + "</div>") +
+        '<div class="acts"><button class="btn alt" id="s-logout">' + T("signout") + "</button></div>" +
+        '<div class="note">' + T("users_note", {s: esc(CFG.sheet || "#")}) + "</div></div>"
+      : '<div class="card lock"><h2>' + T("login_h") + "</h2>" +
+        '<div class="note" style="margin:0 0 6px">' + T("staff_only") + "</div>" +
+        '<form id="s-form" autocomplete="on"><label for="s-user">' + T("user") + '</label><input type="text" id="s-user" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" required>' +
+        '<label for="s-pass">' + T("pass") + '</label><input type="password" id="s-pass" name="password" autocomplete="current-password" required>' +
+        '<label class="chk"><input type="checkbox" id="s-rem"> ' + T("stay") + "</label>" +
+        '<div class="acts"><button class="btn wide" type="submit" id="s-in">' + T("signin") + "</button></div></form>" +
+        '<div class="note">' + T("no_acct") + "</div>" +
+        '<details style="margin-top:12px"><summary>' + T("use_key") + '</summary><label for="s-key">' + T("key") + '</label><input type="password" id="s-key" autocomplete="off">' +
+        '<div class="acts"><button class="btn alt" type="button" id="s-keybtn">' + T("key_go") + "</button></div></details></div>";
+    $("#p-settings").innerHTML = '<div class="grid agrid">' + acct +
+      '<div class="card help"><h2>' + T("how_h") + "</h2><ol>" + DESK_TX.how[LI[UI]].map(function (x) { return "<li>" + x + "</li>"; }).join("") + "</ol>" +
+      "<p>" + T("mistake") + "</p>" + (CFG.sheet && signed ? '<p><a href="' + esc(CFG.sheet) + '" target="_blank" rel="noopener">' + T("sheet_link") + "</a></p>" : "") + "</div>" +
+      ((signed || demo) && API.admin() ? '<div class="card" id="bk-card"><h2>' + T("bk_h") + '</h2><p class="hint">' + T("bk_p") + '</p><div id="bk-body"><span class="spin"></span></div></div>' +
+        '<div class="card wide2" id="tx-card"><h2>' + T("tx_h") + '</h2><p class="hint">' + T("tx_p") + '</p><div id="tx-body"></div></div>' : "") + "</div>";
+    if ($("#tx-card")) textsUI();
+    if ($("#bk-card")) backupUI();
+    if ($("#s-reset")) $("#s-reset").onclick = function () { LS.del("desk_demo_store"); API._demo = null; REG.loaded = false; REG.all = []; toast("✓"); };
+    if ($("#s-logout")) $("#s-logout").onclick = function () {
+      var t = API.token(); API.forget(); REG.all = []; REG.loaded = false;
+      if (t) fetch(API.url(), {method: "POST", headers: {"Content-Type": "text/plain;charset=utf-8"}, body: JSON.stringify({action: "logout", token: t})}).catch(function () {});
+      toast(T("signed_out")); boot();
+    };
+    if ($("#s-form")) {
+      if (window.innerWidth > 760) setTimeout(function () { $("#s-user").focus(); }, 50);
+      $("#s-form").onsubmit = function (e) {
+        e.preventDefault();
+        var b = $("#s-in"), u = $("#s-user").value.trim(), pw = $("#s-pass").value, rem = $("#s-rem").checked;
+        if (!u || !pw) return toast(T("e_login"), "bad");
+        busy(b, true, T("signing"));
+        API.call("login", {user: u, pass: pw, remember: rem}).then(function (r) {
+          busy(b, false); API.setToken(r.token, r.user, rem); API.setRole(r.role); toast(T("welcome", {u: r.user}), "ok"); REG.loaded = false; boot("create");
+        }).catch(function (e) { busy(b, false); $("#s-pass").value = ""; toast(e.message, "bad"); });
+      };
+      $("#s-keybtn").onclick = function () {
+        var k = $("#s-key").value.trim(), b = this; if (!k) return toast(T("key"), "bad");
+        API.setKey(k, false); busy(b, true);
+        API.call("ping").then(function () { busy(b, false); toast(T("connected"), "ok"); boot("create"); }).catch(function (e) { busy(b, false); toast(e.message, "bad"); });
+      };
+    }
+  }
+  function showLock() { tab("settings"); }
+  var TEXTS = {};
+  function loadTexts() {
+    return API.call("getConfig").then(function (r) { TEXTS = r.texts || {}; CERT.setTexts(TEXTS); if ($("#pvscale")) preview(); }).catch(function () {});
+  }
+  function textsUI() {
+    var lang = LS.get("desk_txl", UI), D = CERT.defaults();
+    function def(k, l) {
+      if (k == "school") return D.SCHOOL[l]; if (k == "region") return D.REGION[l];
+      if (k.indexOf("sub_") == 0) return (D.SUB[k.slice(4)] || {})[l] || "";
+      return (D.TX[k] || {})[l] || "";
+    }
+    function draw() {
+      $("#tx-body").innerHTML = '<label>' + T("tx_lang") + '</label><div class="seg" id="tx-l">' + LANGS.map(function (l) { return '<button type="button" data-v="' + l[0] + '" aria-pressed="' + (l[0] == lang) + '">' + l[1] + "</button>"; }).join("") + "</div>" +
+        '<div class="txgrid">' + DESK_TXKEYS.map(function (k) {
+          var v = (TEXTS[k[0]] || {})[lang] || "";
+          return '<label for="tx-' + k[0].replace(/\W/g, "_") + '">' + esc(UI == "kaa" ? k[1] : k[2]) + '</label><input type="text" maxlength="140" data-k="' + esc(k[0]) + '" id="tx-' + k[0].replace(/\W/g, "_") + '" value="' + esc(v) + '" placeholder="' + esc(def(k[0], lang)) + '">';
+        }).join("") + '</div><div class="acts"><button class="btn" id="tx-save">' + T("tx_save") + '</button><button class="btn alt" id="tx-reset">' + T("tx_reset") + "</button></div>";
+      $$("#tx-l button").forEach(function (b) { b.onclick = function () { collect(); lang = b.dataset.v; LS.set("desk_txl", lang); draw(); }; });
+      $("#tx-save").onclick = function () {
+        collect(); var b = this; busy(b, true, T("saving"));
+        API.call("setConfig", {texts: TEXTS}).then(function (r) { TEXTS = r.texts; CERT.setTexts(TEXTS); busy(b, false); toast(T("tx_saved"), "ok"); preview(); }).catch(function (e) { busy(b, false); toast(e.message, "bad"); });
+      };
+      $("#tx-reset").onclick = function () { $$("#tx-body input[data-k]").forEach(function (x) { x.value = ""; }); };
+    }
+    function collect() {
+      $$("#tx-body input[data-k]").forEach(function (x) { var k = x.dataset.k; TEXTS[k] = TEXTS[k] || {}; if (x.value.trim()) TEXTS[k][lang] = x.value.trim(); else delete TEXTS[k][lang]; });
+    }
+    draw();
+  }
+  function backupUI() {
+    var body = $("#bk-body");
+    function show(r) {
+      body.innerHTML = '<div class="bkrow"><span>' + T("bk_weekly") + ': <b class="' + (r.weekly ? "on" : "") + '">' + T(r.weekly ? "bk_on" : "bk_off") + '</b></span><button class="btn alt sm" id="bk-t">' + T(r.weekly ? "bk_turn_off" : "bk_turn_on") + "</button></div>" +
+        '<div class="acts"><button class="btn" id="bk-n">' + T("bk_now") + "</button>" + (r.folder ? '<a class="btn alt" href="' + esc(r.folder) + '" target="_blank" rel="noopener">' + T("bk_folder") + "</a>" : "") + "</div>" +
+        (r.files.length ? '<ul class="bklist">' + r.files.map(function (f) { return "<li>" + esc(f.date) + "</li>"; }).join("") + "</ul>" : '<p class="hint">' + T("bk_none") + "</p>");
+      $("#bk-n").onclick = function () { var b = this; busy(b, true); API.call("backupNow").then(function (x) { toast(T("bk_done"), "ok"); show(x); }).catch(err(b)); };
+      $("#bk-t").onclick = function () { var b = this; busy(b, true); API.call("setBackup", {on: !r.weekly}).then(show).catch(err(b)); };
+    }
+    function err(b) { return function (e) { busy(b, false); toast(/permission|ScriptApp|authoriz/i.test(e.message) ? T("bk_perm") : e.message, "bad"); }; }
+    API.call("backupInfo").then(show).catch(function (e) { body.innerHTML = '<p class="hint">' + esc(/permission|ScriptApp|authoriz/i.test(e.message) ? T("bk_perm") : e.message) + "</p>"; });
+  }
+
+  /* ============================ shell: header, tabs, language ============================ */
+  var CUR = "create";
+  function shell() {
+    document.documentElement.lang = UI == "kaa" ? "kaa" : UI;
+    document.title = T("desk") + " — Kegeyli QM";
+    $("#hd-title").textContent = T("desk");
+    var authed = API.authed(), tabs = [["create", "＋", T("t_create")], ["register", "☰", T("t_reg")], ["stats", "▥", T("t_stats")], ["settings", "👤", authed ? T("t_acct") : T("t_signin")]];
+    var html = tabs.map(function (t) {
+      return '<button type="button" role="tab" data-tab="' + t[0] + '" class="' + (t[0] == "register" ? "tab-reg" : "") + '" aria-selected="' + (CUR == t[0]) + '"><span class="ti">' + t[1] + "</span><span class=\"tl\">" + t[2] + "</span>" + (t[0] == "register" ? '<span class="ct" hidden>0</span>' : "") + "</button>";
+    }).join("");
+    $("#tabs").innerHTML = html; $("#btabs").innerHTML = html;
+    $$(".tabs button, .btabs button").forEach(function (b) { b.onclick = function () { if (!API.authed() && b.dataset.tab != "settings") return toast(T("need_login"), "bad"); tab(b.dataset.tab); }; });
+    $("#ui-lang").innerHTML = LANGS.map(function (l) { return '<option value="' + l[0] + '"' + (l[0] == UI ? " selected" : "") + ">" + l[1] + "</option>"; }).join("");
+    $("#ui-lang").setAttribute("aria-label", T("ui_lang"));
+    var demo = API.demo();
+    $("#mode").className = "mode" + (demo ? " demo" : "");
+    $("#mode").textContent = demo ? T("demo_mode") : (authed ? T("signed_as", {u: API.user() || "admin"}) : T("not_signed"));
+  }
+  function tab(name) {
+    CUR = name;
+    $$(".tabs button, .btabs button").forEach(function (b) { b.setAttribute("aria-selected", String(b.dataset.tab == name)); });
+    $$(".panel").forEach(function (p) { p.hidden = p.id != "p-" + name; });
+    if (name == "register") loadReg(false);
+    if (name == "create") setTimeout(scalePreview, 0);
+    if (name == "stats") statsUI();
+    if (name == "settings") settingsUI();
+    window.scrollTo(0, 0);
+  }
+  function boot(go) {
+    shell();
+    if (!API.authed()) return tab("settings");
+    if (!REG.loaded) { loadReg(true); loadTexts(); if (API.token()) API.call("ping").then(function (r) { if (r.role && r.role != API.role()) { API.setRole(r.role); shell(); drawList(); } }).catch(function () {}); }
+    tab(go || (CUR == "settings" ? "create" : CUR));
+    var m = location.hash.match(/confirm=(KQM-\d{4}-\d{4})/i);
+    if (m) { history.replaceState(null, "", location.pathname); openConfirm(m[1].toUpperCase()); }
+  }
+  function rebuild() { createUI(); registerUI(); boot(CUR); }
+  document.addEventListener("DOMContentLoaded", function () {
+    $("#ui-lang").onchange = function () { UI = this.value; LS.set("desk_ui", UI); rebuild(); };
+    window.addEventListener("resize", scalePreview);
+    window.addEventListener("hashchange", function () { var m = location.hash.match(/confirm=(KQM-\d{4}-\d{4})/i); if (m && API.authed()) { history.replaceState(null, "", location.pathname); openConfirm(m[1].toUpperCase()); } });
+    createUI(); registerUI(); boot();
+  });
+})();

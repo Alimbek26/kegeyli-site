@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="kaa">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title data-i18n-doc="admin">Admin · School Portal</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0b5f78">
+<link rel="icon" href="/favicon.ico">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap&subset=cyrillic,latin-ext" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=20261204b">
+<link rel="stylesheet" href="learn.css?v=20261204b">
+<link rel="stylesheet" href="community.css?v=20261204b">
+<link rel="stylesheet" href="events.css?v=20261204b">
+</head>
+<body>
+<header class="top">
+<div class="bar">
+<a class="brand" href="/"><img src="/logo-80.png" alt=""><span><b>Kegeyli QM</b><small data-i18n="portal">School Portal</small></span></a>
+<nav class="tabs" id="nav" hidden></nav>
+<div class="user">
+<div data-lang-switch></div>
+<span class="avatar" id="avatar"></span>
+<button class="iconbtn" onclick="logout()" data-i18n-title="logout" data-icon="logout" data-size="18"></button>
+</div>
+</div>
+</header>
+<main class="plain">
+<nav class="subtabs" id="tabs" aria-label="Admin">
+<a href="#overview" data-tab="overview"><span data-icon="chart" data-size="17"></span> <span data-i18n="overview">Overview</span></a>
+<a href="#announcements" data-tab="announcements"><span data-icon="megaphone" data-size="17"></span> <span data-i18n="announcements">Announcements</span></a>
+<a href="#students" data-tab="students"><span data-icon="users" data-size="17"></span> <span data-i18n="people">People</span> <b class="count-dot" id="pendingDot" hidden></b></a>
+<a href="#comments" data-tab="comments"><span data-icon="chat" data-size="17"></span> <span data-i18n="site_comments">Comments</span> <b class="count-dot" id="commentDot" hidden></b></a>
+<a href="#reports" data-tab="reports"><span data-icon="flag" data-size="17"></span> <span data-i18n="reports">Reports</span> <b class="count-dot" id="reportDot" hidden></b></a>
+<a href="#applications" data-tab="applications"><span data-icon="grad" data-size="17"></span> <span data-i18n="applications">Applications</span></a>
+</nav>
+<!-- ===== Overview ===== -->
+<section data-panel="overview">
+<div style="margin-bottom:20px">
+<div class="muted small" id="greet" style="font-weight:600"></div>
+<h1 style="font-size:clamp(22px,3vw,30px)" data-i18n="overview">Overview</h1>
+</div>
+<a class="card quiz-banner" id="pendingBanner" href="#students" hidden></a>
+<div class="grid cols-4 mt" id="ovStats">
+<div class="card skel"></div><div class="card skel"></div><div class="card skel"></div><div class="card skel"></div>
+</div>
+<div class="grid cols-main mt">
+<div class="card">
+<div class="card-h"><h2><span class="ic" data-icon="clock"></span> <span data-i18n="upcoming_dl">Upcoming deadlines</span></h2>
+<span class="muted small" data-i18n="next_30_note"></span></div>
+<ul class="dl-list" id="ovDeadlines"></ul>
+</div>
+<div class="card">
+<div class="card-h"><h2><span class="ic" data-icon="chart"></span> <span data-i18n="app_status">Application status</span></h2></div>
+<div id="ovBars"></div>
+<div class="card-h mt" style="margin-bottom:10px"><h2><span class="ic" data-icon="megaphone"></span> <span data-i18n="latest_ann">Latest announcement</span></h2></div>
+<div id="ovAnn"></div>
+</div>
+</div>
+</section>
+<!-- ===== Announcements ===== -->
+<section data-panel="announcements" hidden>
+<div class="grid cols-main">
+<div class="card">
+<div class="card-h"><h2><span class="ic" data-icon="megaphone"></span> <span data-i18n="published">Published</span></h2></div>
+<ul class="feed" id="annList"></ul>
+</div>
+<div class="card" style="position:sticky;top:90px">
+<div class="card-h"><h2><span class="ic" data-icon="edit"></span> <span data-i18n="new_ann">New announcement</span></h2></div>
+<form id="annForm" class="fgrid">
+<div class="full"><label for="annTitle" data-i18n="title">Title</label><input id="annTitle" required maxlength="200" data-i18n-ph="ann_title_ph"></div>
+<div class="full"><label for="annBody" data-i18n="message">Message</label><textarea id="annBody" data-i18n-ph="message_ph"></textarea></div>
+<div class="full"><button class="btn" type="submit"><span data-icon="megaphone" data-size="17"></span> <span data-i18n="publish">Publish</span></button></div>
+</form>
+</div>
+</div>
+</section>
+<!-- ===== People ===== -->
+<section data-panel="students" hidden>
+<div class="card pending-card" id="pendingCard" hidden>
+<div class="card-h"><h2><span class="ic" data-icon="clock"></span> <span id="pendingTitle"></span></h2></div>
+<div class="pending-list" id="pendingList"></div>
+</div>
+<div class="card">
+<div class="card-h">
+<h2><span class="ic" data-icon="users"></span> <span data-i18n="students_staff">Students &amp; staff</span> <span class="badge" id="peopleCount"></span></h2>
+<div class="filters">
+<select id="classFilter" style="width:auto"></select>
+<div class="search"><span data-icon="search" data-size="16"></span><input id="studentSearch" data-i18n-ph="search_name" style="width:200px"></div>
+</div>
+</div>
+<p class="muted small" style="margin-top:-6px"><span data-i18n="people_note"></span> <b id="teacherNote" data-i18n="only_admin_edit" hidden></b></p>
+<div class="table-wrap">
+<table>
+<thead><tr><th data-i18n="th_name">Name</th><th data-i18n="class">Class</th><th class="col-score">SAT</th><th class="col-score">IELTS</th><th class="col-apps" data-i18n="th_apps">Apps</th><th data-i18n="th_role">Role</th><th></th></tr></thead>
+<tbody id="studentRows"></tbody>
+</table>
+</div>
+</div>
+</section>
+<!-- ===== Comments under news posts (kegeyliqm.uz/news) ===== -->
+<section data-panel="comments" hidden>
+<div class="card">
+<div class="card-h"><h2><span class="ic" data-icon="chat"></span> <span data-i18n="site_comments_h">Comments on news posts</span></h2>
+<div class="filters" id="cmFilter"><button class="btn sm" data-cf="approved" data-i18n="cm_shown">Shown</button><button class="btn sm ghost" data-cf="hidden" data-i18n="cm_hidden">Hidden</button></div></div>
+<p class="muted small" style="margin-top:-6px" data-i18n="cm_note"></p>
+<div class="grid" id="commentList"></div>
+</div>
+<div class="card">
+<div class="card-h"><h2><span class="ic" data-icon="chart"></span> <span data-i18n="sp_h">Maths sprint scores</span></h2></div>
+<p class="muted small" style="margin-top:-6px" data-i18n="sp_note"></p>
+<div class="grid" id="sprintList"></div>
+</div>
+</section>
+<!-- ===== Forum reports ===== -->
+<section data-panel="reports" hidden>
+<div class="card">
+<div class="card-h"><h2><span class="ic" data-icon="flag"></span> <span data-i18n="forum_reports">Forum reports</span></h2></div>
+<p class="muted small" style="margin-top:-6px" data-i18n="reports_note"></p>
+<div class="grid" id="reportList"></div>
+</div>
+</section>
+<!-- ===== Applications ===== -->
+<section data-panel="applications" hidden>
+<div class="card">
+<div class="card-h">
+<h2><span class="ic" data-icon="grad"></span> <span data-i18n="uni_apps">University applications</span></h2>
+<button class="btn" id="newAppBtn"><span data-icon="plus" data-size="17"></span> <span data-i18n="add_app">Add application</span></button>
+</div>
+<div class="filters" id="statusChips" style="margin-bottom:14px"></div>
+<div class="table-wrap">
+<table>
+<thead><tr><th data-i18n="student">Student</th><th data-i18n="university">University</th><th data-i18n="deadline">Deadline</th><th data-i18n="status">Status</th><th></th></tr></thead>
+<tbody id="appRows"></tbody>
+</table>
+</div>
+</div>
+</section>
+</main>
+<!-- Edit person dialog -->
+<dialog id="personDlg">
+<form method="dialog" id="personForm">
+<h2 data-i18n="edit_person">Edit person</h2>
+<div class="fgrid">
+<div class="full"><label for="pName" data-i18n="full_name">Full name</label><input id="pName"></div>
+<div><label for="pClass" data-i18n="class">Class</label><input id="pClass" placeholder="11-A"></div>
+<div><label for="pRole" data-i18n="role">Role</label><select id="pRole"></select></div>
+<div class="col-score"><label for="pSat" data-i18n="sat_score">SAT score</label><input id="pSat" type="number" min="400" max="1600" step="10"></div>
+<div class="col-score"><label for="pIelts" data-i18n="ielts_band">IELTS band</label><input id="pIelts" type="number" min="0" max="9" step="0.5"></div>
+</div>
+<div class="dlg-actions">
+<button class="btn ghost" value="cancel" formnovalidate data-i18n="cancel">Cancel</button>
+<button class="btn" value="save" data-i18n="save_changes">Save changes</button>
+</div>
+</form>
+</dialog>
+<!-- Add / edit application dialog -->
+<dialog id="appDlg">
+<form method="dialog" id="appForm">
+<h2 id="appDlgTitle"></h2>
+<div class="fgrid">
+<div class="full"><label for="appStudent" data-i18n="student">Student</label><select id="appStudent" required></select></div>
+<div class="full"><label for="appUni" data-i18n="university">University</label><input id="appUni" required data-i18n-ph="uni_ph"></div>
+<div><label for="appCountry" data-i18n="country">Country</label><input id="appCountry"></div>
+<div><label for="appProgram" data-i18n="program">Program</label><input id="appProgram"></div>
+<div><label for="appDeadline" data-i18n="deadline">Deadline</label><input id="appDeadline" type="date"></div>
+<div><label for="appStatus" data-i18n="status">Status</label><select id="appStatus"></select></div>
+<div class="full"><label for="appNotes" data-i18n="notes_student">Notes for the student</label><input id="appNotes" data-i18n-ph="notes_ph"></div>
+</div>
+<div class="dlg-actions">
+<button class="btn ghost" value="cancel" formnovalidate data-i18n="cancel">Cancel</button>
+<button class="btn" value="save" data-i18n="save">Save</button>
+</div>
+</form>
+</dialog>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="i18n.js?v=20261205j"></script>
+<script src="config.js?v=20261205e"></script>
+<script src="admin.js?v=20261205a"></script>
+<script src="events-admin.js?v=20261205a"></script>
+</body>
+</html>

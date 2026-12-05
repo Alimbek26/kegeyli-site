@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="kaa">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title data-i18n-doc="quizzes">Quizzes · School Portal</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0b5f78">
+<link rel="icon" href="/favicon.ico">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap&subset=cyrillic,latin-ext" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=20261204b">
+<link rel="stylesheet" href="community.css?v=20261204b">
+<link rel="stylesheet" href="quiz.css?v=20261204b">
+</head>
+<body>
+<header class="top">
+<div class="bar">
+<a class="brand" href="/"><img src="/logo-80.png" alt=""><span><b>Kegeyli QM</b><small data-i18n="portal">School Portal</small></span></a>
+<nav class="tabs" id="nav"></nav>
+<div class="user">
+<div data-lang-switch></div>
+<span class="avatar" id="avatar"></span>
+<button class="iconbtn" onclick="logout()" data-i18n-title="logout" data-icon="logout" data-size="18"></button>
+</div>
+</div>
+</header>
+<main class="plain">
+<!-- ===== STUDENT: my quizzes ===== -->
+<section id="studentView" hidden>
+<div class="page-h"><div><h1 data-i18n="my_quizzes">My quizzes</h1><p class="muted" data-i18n="my_quizzes_sub"></p></div></div>
+<div class="filters" id="stuChips" style="margin-bottom:16px"></div>
+<div class="quiz-grid" id="stuList"><div class="card skel" style="height:150px"></div><div class="card skel" style="height:150px"></div></div>
+</section>
+<!-- ===== TEACHER: quiz list ===== -->
+<section id="tList" hidden>
+<div class="page-h">
+<div><h1 data-i18n="quizzes">Quizzes</h1><p class="muted" data-i18n="quizzes_sub"></p></div>
+<button class="btn" onclick="location.hash='#new'"><span data-icon="plus" data-size="17"></span> <span data-i18n="new_quiz">New quiz</span></button>
+</div>
+<div class="quiz-grid" id="tQuizList"><div class="card skel" style="height:150px"></div></div>
+</section>
+<!-- ===== TEACHER: editor ===== -->
+<section id="tEdit" hidden>
+<div class="page-h">
+<div><a href="#" class="back-link"><span data-icon="arrowLeft" data-size="16"></span> <span data-i18n="all_quizzes">All quizzes</span></a>
+<h1 id="editTitle" data-i18n="new_quiz">New quiz</h1></div>
+<div class="filters">
+<button class="btn ghost" id="pasteBtn"><span data-icon="paste" data-size="17"></span> <span data-i18n="paste_q">Paste questions</span></button>
+<button class="btn ghost" id="saveDraftBtn" data-i18n="save_draft">Save draft</button>
+<button class="btn gold" id="publishBtn"><span data-icon="megaphone" data-size="17"></span> <span data-i18n="publish">Publish</span></button>
+</div>
+</div>
+<div class="notice-bar" id="attemptWarn" hidden></div>
+<div class="grid cols-main">
+<div>
+<div id="questions" class="q-list"></div>
+<button class="add-q" id="addQ"><span data-icon="plus" data-size="18"></span> <span data-i18n="add_question">Add question</span></button>
+</div>
+<aside class="card settings">
+<div class="card-h"><h2><span class="ic" data-icon="edit"></span> <span data-i18n="settings">Settings</span></h2></div>
+<div class="fgrid one">
+<div><label for="qTitle" data-i18n="quiz_title">Quiz title</label><input id="qTitle" data-i18n-ph="quiz_title_ph" maxlength="150"></div>
+<div><label for="qSubject" data-i18n="subject">Subject</label><input id="qSubject" list="subjects"></div>
+<div><label for="qClass" data-i18n="class">Class</label><select id="qClass"></select></div>
+<div><label for="qLimit" data-i18n="time_limit">Time limit (minutes)</label><input id="qLimit" type="number" min="1" max="300" data-i18n-ph="no_limit_ph"></div>
+<div><label for="qOpens" data-i18n="opens">Opens</label><input id="qOpens" type="datetime-local"></div>
+<div><label for="qCloses" data-i18n="closes">Closes</label><input id="qCloses" type="datetime-local"></div>
+<div><label for="qDesc" data-i18n="instructions">Instructions for students</label><textarea id="qDesc" data-i18n-ph="instructions_ph"></textarea></div>
+<label class="check"><input type="checkbox" id="qShow" checked> <span data-i18n="show_score_now">Show score right after submitting</span></label>
+</div>
+<div class="summary" id="summary"></div>
+<button class="btn danger sm" id="deleteQuizBtn" hidden style="margin-top:14px"><span data-icon="trash" data-size="15"></span> <span data-i18n="delete_quiz">Delete quiz</span></button>
+</aside>
+</div>
+<datalist id="subjects">
+<option>Mathematics</option><option>Algebra</option><option>Geometry</option><option>Physics</option>
+<option>Chemistry</option><option>Biology</option><option>English</option><option>History</option>
+<option>Karakalpak language</option><option>Uzbek language</option><option>Russian language</option>
+<option>Informatics</option><option>Geography</option>
+</datalist>
+</section>
+<!-- ===== TEACHER: results ===== -->
+<section id="tResults" hidden>
+<div class="page-h">
+<div><a href="#" class="back-link"><span data-icon="arrowLeft" data-size="16"></span> <span data-i18n="all_quizzes">All quizzes</span></a>
+<h1 id="resTitle" data-i18n="results">Results</h1><p class="muted" id="resSub"></p></div>
+<div class="filters">
+<button class="btn ghost" id="editFromRes"><span data-icon="edit" data-size="17"></span> <span data-i18n="edit_btn">Edit</span></button>
+<button class="btn" id="csvBtn"><span data-icon="download" data-size="17"></span> <span data-i18n="export_csv">Export CSV</span></button>
+</div>
+</div>
+<div class="grid cols-4" id="resStats"></div>
+<div class="grid cols-main mt">
+<div class="card">
+<div class="card-h"><h2><span class="ic" data-icon="users"></span> <span data-i18n="students">Students</span></h2></div>
+<div class="table-wrap"><table>
+<thead><tr><th data-i18n="student">Student</th><th data-i18n="score">Score</th><th data-i18n="time">Time</th><th data-i18n="submitted">Submitted</th><th></th></tr></thead>
+<tbody id="resRows"></tbody>
+</table></div>
+<div id="notTaken"></div>
+</div>
+<div class="card">
+<div class="card-h"><h2><span class="ic" data-icon="chart"></span> <span data-i18n="q_analysis">Question analysis</span></h2></div>
+<p class="muted small" style="margin-top:-8px" data-i18n="q_analysis_p"></p>
+<div id="qStats"></div>
+</div>
+</div>
+</section>
+</main>
+<!-- Paste questions dialog -->
+<dialog id="pasteDlg">
+<form method="dialog" id="pasteForm">
+<h2 data-i18n="paste_q">Paste questions</h2>
+<p class="muted small" style="margin-top:-8px" data-i18n="paste_help"></p>
+<textarea id="pasteText" style="min-height:240px;font-family:ui-monospace,Menlo,monospace;font-size:13.5px" placeholder="1. What is the unit of force?
+A) Joule
+*B) Newton
+C) Watt
+D) Pascal
+
+2. Light travels faster than sound.
+*A) True
+B) False"></textarea>
+<div class="muted small" id="pastePreview" style="margin-top:8px"></div>
+<div class="dlg-actions">
+<button class="btn ghost" value="cancel" formnovalidate data-i18n="cancel">Cancel</button>
+<button class="btn" value="save" data-i18n="add_questions">Add questions</button>
+</div>
+</form>
+</dialog>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="i18n.js?v=20261205j"></script>
+<script src="config.js?v=20261205e"></script>
+<script src="quizzes.js?v=20261204b"></script>
+</body>
+</html>

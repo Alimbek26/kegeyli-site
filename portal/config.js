@@ -1,0 +1,435 @@
+// ===== Kegeyli portal: shared settings and helpers =====
+// The publishable key is safe to keep here. NEVER put the secret/service_role key in any file.
+const SUPABASE_URL = 'https://giktgjvhfsijthmogjna.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_55v3uGbSlNkHDqIPPPzdPw_qrMfp_tp';
+
+const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+const STATUS_LABELS = {
+  planning: t('st_planning'),
+  in_progress: t('st_in_progress'),
+  submitted: t('st_submitted'),
+  accepted: t('st_accepted'),
+  rejected: t('st_rejected'),
+  waitlisted: t('st_waitlisted')
+};
+const ROLE_LABEL = (r) => t('role_' + r);
+const MONTHS = {
+  kaa: ['yanvar', 'fevral', 'mart', 'aprel', 'may', 'iyun', 'iyul', 'avgust', 'sentyabr', 'oktyabr', 'noyabr', 'dekabr'],
+  en: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+  uz: ['yanvar', 'fevral', 'mart', 'aprel', 'may', 'iyun', 'iyul', 'avgust', 'sentabr', 'oktabr', 'noyabr', 'dekabr'],
+  ru: ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря']
+};
+const WEEKDAYS = {
+  kaa: ['Ekshembi', 'Dúyshembi', 'Siyshembi', 'Sárshembi', 'Piyshembi', 'Juma', 'Shembi'],
+  en: ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'],
+  uz: ['Yakshanba', 'Dushanba', 'Seshanba', 'Chorshanba', 'Payshanba', 'Juma', 'Shanba'],
+  ru: ['Воскресенье', 'Понедельник', 'Вторник', 'Среда', 'Четверг', 'Пятница', 'Суббота']
+};
+const monShort = (i) => (LANG === 'en' ? MONTHS.en[i] : MONTHS[LANG][i].slice(0, 3));
+
+// Escape text before putting it into HTML (prevents broken pages / script injection)
+function esc(value) {
+  return String(value ?? '').replace(/[&<>"']/g, c => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  }[c]));
+}
+
+function fmtDate(d) {
+  if (!d) return '—';
+  const x = new Date(String(d).length === 10 ? d + 'T00:00:00' : d);
+  return `${x.getDate()} ${MONTHS[LANG][x.getMonth()]} ${x.getFullYear()}`;
+}
+function fmtLongToday() {
+  const x = new Date();
+  return `${WEEKDAYS[LANG][x.getDay()]}, ${x.getDate()} ${MONTHS[LANG][x.getMonth()]}`;
+}
+
+function daysLeft(d) {
+  if (!d) return null;
+  const today = new Date(); today.setHours(0, 0, 0, 0);
+  return Math.round((new Date(d + 'T00:00:00') - today) / 86400000);
+}
+
+function isStaff(profile) {
+  return profile && (profile.role === 'teacher' || profile.role === 'admin');
+}
+
+// Returns { user, profile } or null if not logged in
+async function getMe() {
+  const { data: { session } } = await sb.auth.getSession();
+  if (!session) return null;
+  const { data: profile } = await sb.from('profiles').select('*').eq('id', session.user.id).maybeSingle();
+  return { user: session.user, profile: profile || {} };
+}
+
+async function logout() {
+  await sb.auth.signOut();
+  location.replace('index.html');
+}
+
+function showError(el, msg) {
+  el.textContent = msg;
+  el.hidden = !msg;
+}
+
+/* ---------- Icons (kept in JS so the site build leaves them alone) ---------- */
+const ICONS = {
+  home: '<path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
+  megaphone: '<path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/>',
+  grad: '<path d="M22 10 12 5 2 10l10 5 10-5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/>',
+  users: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>',
+  calendar: '<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',
+  logout: '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5M21 12H9"/>',
+  eye: '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+  check: '<path d="M20 6 9 17l-5-5"/>',
+  clock: '<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',
+  trash: '<path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>',
+  award: '<circle cx="12" cy="8" r="6"/><path d="M15.5 13 17 22l-5-3-5 3 1.5-9"/>',
+  book: '<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V2H6.5A2.5 2.5 0 0 0 4 4.5v15z"/><path d="M6.5 17H20v5H6.5a2.5 2.5 0 0 1 0-5z"/>',
+  globe: '<circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15 15 0 0 1 0 20 15 15 0 0 1 0-20"/>',
+  search: '<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>',
+  chart: '<path d="M3 3v18h18"/><path d="m7 15 4-4 3 3 6-6"/>',
+  edit: '<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',
+  arrowLeft: '<path d="M19 12H5M12 19l-7-7 7-7"/>',
+  pin: '<path d="M21 10c0 7-9 13-9 13S3 17 3 10a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/>',
+  lang: '<path d="m5 8 6 6M4 14l6-6 2-3M2 5h12M7 2h1M22 22l-5-10-5 10M14 18h6"/>',
+  shield: '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>',
+  quiz: '<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/>',
+  up: '<path d="m18 15-6-6-6 6"/>',
+  down: '<path d="m6 9 6 6 6-6"/>',
+  x: '<path d="M18 6 6 18M6 6l12 12"/>',
+  download: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5M12 15V3"/>',
+  paste: '<rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/>',
+  play: '<path d="m6 3 14 9-14 9z"/>',
+  lock: '<rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
+  image: '<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-5-5L5 21"/>',
+  file: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/>',
+  camera: '<path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/>',
+  upload: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m17 8-5-5-5 5M12 3v12"/>',
+  send: '<path d="m22 2-7 20-4-9-9-4z"/><path d="M22 2 11 13"/>',
+  star: '<path d="m12 2 3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z"/>',
+  chat: '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>',
+  heart: '<path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 0 0 0-7.8z"/>',
+  flag: '<path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><path d="M4 22v-7"/>',
+  user: '<path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>',
+  key: '<circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6M15.5 7.5l3 3L22 7l-3-3"/>',
+  pinIcon: '<path d="M12 17v5M9 10.8V5h6v5.8l3 3.2H6z"/>',
+  eyeOff: '<path d="M17.9 17.9A10 10 0 0 1 12 19c-6.5 0-10-7-10-7a18 18 0 0 1 4.1-5.1M9.9 4.2A9 9 0 0 1 12 4c6.5 0 10 7 10 7a18 18 0 0 1-2.2 3.2M1 1l22 22"/>',
+  reply: '<path d="m9 17-5-5 5-5"/><path d="M20 18v-2a4 4 0 0 0-4-4H4"/>',
+  mute: '<path d="M11 5 6 9H2v6h4l5 4zM23 9l-6 6M17 9l6 6"/>'
+};
+function icon(name, size = 20) {
+  return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[name] || ''}</svg>`;
+}
+// Fill every <span data-icon="name" data-size="18"></span> on the page
+function hydrateIcons(root = document) {
+  root.querySelectorAll('[data-icon]').forEach(el => {
+    el.innerHTML = icon(el.dataset.icon, +el.dataset.size || 20);
+  });
+}
+hydrateIcons();
+
+function initials(name) {
+  const parts = String(name || '?').replace(/@.*/, '').split(/[\s._-]+/).filter(Boolean);
+  return ((parts[0] || '?')[0] + (parts[1] ? parts[1][0] : '')).toUpperCase();
+}
+function greeting() {
+  const h = new Date().getHours();
+  return t(h < 12 ? 'good_morning' : h < 18 ? 'good_afternoon' : 'good_evening');
+}
+function emptyState(iconName, text) {
+  return `<div class="empty"><div class="ic">${icon(iconName, 24)}</div>${esc(text)}</div>`;
+}
+function toast(msg, type = 'ok') {
+  let box = document.getElementById('toasts');
+  if (!box) { box = document.createElement('div'); box.id = 'toasts'; document.body.appendChild(box); }
+  const el = document.createElement('div');
+  el.className = 'toast' + (type === 'err' ? ' err' : '');
+  el.innerHTML = icon(type === 'err' ? 'shield' : 'check', 18) + '<span></span>';
+  el.querySelector('span').textContent = msg;
+  box.appendChild(el);
+  setTimeout(() => el.remove(), 3200);
+}
+function fmtDateTime(d) {
+  if (!d) return '—';
+  const x = new Date(d);
+  return `${x.getDate()} ${MONTHS[LANG][x.getMonth()]}, ${String(x.getHours()).padStart(2, '0')}:${String(x.getMinutes()).padStart(2, '0')}`;
+}
+const daysText = (n) => (n === 0 ? t('today') : n === 1 ? t('day_left') : t('days_left', { n }));
+const isMember = (p) => p && ['student', 'teacher', 'admin'].includes(p.role);
+// Clean up database error messages for people
+function niceError(error) {
+  const m = (error && (error.message || error.toString())) || t('something_wrong');
+  return m.replace(/^.*?ERROR:\s*/, '');
+}
+// Signed photo URLs are cached for 50 minutes so pages don't ask again and again
+async function avatarUrls(paths) {
+  const want = [...new Set(paths.filter(Boolean))];
+  const out = {}, missing = [];
+  let cache = {};
+  try { cache = JSON.parse(sessionStorage.getItem('kq-av') || '{}'); } catch {}
+  for (const p of want) { const c = cache[p]; if (c && c.exp > Date.now()) out[p] = c.url; else missing.push(p); }
+  if (missing.length) {
+    const { data } = await sb.storage.from(BUCKET).createSignedUrls(missing, 3600);
+    (data || []).forEach(d => { if (d.signedUrl) { out[d.path] = d.signedUrl; cache[d.path] = { url: d.signedUrl, exp: Date.now() + 50 * 60000 }; } });
+    try { sessionStorage.setItem('kq-av', JSON.stringify(cache)); } catch {}
+  }
+  return out;
+}
+// Avatar HTML: photo if there is one, otherwise initials (data-av is filled in by fillAvatars)
+function avatarHtml(person, cls = '') {
+  const name = person?.full_name || '?';
+  return `<span class="avatar ${cls}" ${person?.avatar_path ? `data-av="${esc(person.avatar_path)}"` : ''} title="${esc(name)}">${esc(initials(name))}</span>`;
+}
+async function fillAvatars(root = document) {
+  const els = [...root.querySelectorAll('[data-av]')];
+  if (!els.length) return;
+  const urls = await avatarUrls(els.map(e => e.dataset.av));
+  els.forEach(e => { const u = urls[e.dataset.av]; if (u) e.innerHTML = `<img src="${u}" alt="">`; e.removeAttribute('data-av'); });
+}
+
+// Header: avatar button with a dropdown menu (profile, certificates, password, log out)
+function fillUser(profile, user) {
+  const name = profile.full_name || user.email;
+  const av = document.getElementById('avatar');
+  if (!av) return;
+  const wrap = document.createElement('div');
+  wrap.className = 'user-menu';
+  wrap.innerHTML = `<button type="button" class="avatar-btn" aria-haspopup="true" aria-expanded="false">${avatarHtml(profile)}</button>
+    <div class="menu-pop" hidden>
+      <div class="menu-head">${avatarHtml(profile, 'sm')}<div><b>${esc(name)}</b><small>${esc(ROLE_LABEL(profile.role || 'pending'))}${profile.class_name ? ' · ' + esc(profile.class_name) : ''}</small></div></div>
+      ${isMember(profile) ? `<a href="profile.html">${icon('user', 17)} ${esc(t('my_profile'))}</a>
+      <a href="profile.html#certificates">${icon('award', 17)} ${esc(t('my_certificates'))}</a>
+      <a href="profile.html#security">${icon('key', 17)} ${esc(t('password'))}</a>` : ''}
+      <button type="button" onclick="logout()">${icon('logout', 17)} ${esc(t('logout'))}</button>
+    </div>`;
+  av.replaceWith(wrap);
+  document.querySelectorAll('.user > .iconbtn[onclick="logout()"]').forEach(b => b.remove());
+  const btn = wrap.querySelector('.avatar-btn'), pop = wrap.querySelector('.menu-pop');
+  btn.addEventListener('click', (e) => { e.stopPropagation(); pop.hidden = !pop.hidden; btn.setAttribute('aria-expanded', String(!pop.hidden)); });
+  document.addEventListener('click', (e) => { if (!wrap.contains(e.target)) { pop.hidden = true; btn.setAttribute('aria-expanded', 'false'); } });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') pop.hidden = true; });
+  fillAvatars(wrap);
+}
+
+/* =====================================================================
+   Files (private "portal" bucket) and rich text — used by lessons & homework
+   ===================================================================== */
+const BUCKET = 'portal';
+const MAX_FILE = 20 * 1024 * 1024;
+const fmtSize = (b) => (b > 1048576 ? (b / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(b / 1024)) + ' KB');
+const isImage = (f) => /^image\//.test(f.type || '') || /\.(jpe?g|png|webp|gif|heic)$/i.test(f.name || '');
+function fileIconName(f) {
+  if (isImage(f)) return 'image';
+  if (/pdf/.test(f.type || '') || /\.pdf$/i.test(f.name || '')) return 'pdf';
+  return 'file';
+}
+
+// Phone photos are 3–8 MB; shrink them to ~300 KB before uploading
+function compressImage(file, maxSide = 1600, quality = 0.82) {
+  return new Promise((resolve) => {
+    if (!/^image\/(jpeg|png|webp|heic)/.test(file.type) || file.size < 400 * 1024) return resolve(file);
+    const img = new Image();
+    const url = URL.createObjectURL(file);
+    img.onload = () => {
+      const k = Math.min(1, maxSide / Math.max(img.width, img.height));
+      const c = document.createElement('canvas');
+      c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(url);
+      c.toBlob(b => {
+        if (!b || b.size >= file.size) return resolve(file);
+        resolve(new File([b], file.name.replace(/\.\w+$/, '') + '.jpg', { type: 'image/jpeg' }));
+      }, 'image/jpeg', quality);
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); resolve(file); };
+    img.src = url;
+  });
+}
+
+/* ---------- Cloudflare R2 file storage (through the Supabase Edge Function "files") ----------
+   New uploads go to R2 (10 GB free, free downloads). Their path is saved as "r2:<file id>".
+   Older paths without "r2:" still open from the Supabase bucket, so nothing breaks. */
+const FILES_FN = SUPABASE_URL + '/functions/v1/files';
+const isR2 = (p) => typeof p === 'string' && p.startsWith('r2:');
+async function filesApi(body) {
+  const { data: { session } } = await sb.auth.getSession();
+  if (!session) throw new Error(t('something_wrong'));
+  const r = await fetch(FILES_FN, {
+    method: 'POST',
+    headers: { 'Authorization': 'Bearer ' + session.access_token, 'apikey': SUPABASE_KEY, 'Content-Type': 'application/json' },
+    body: JSON.stringify(body)
+  });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(j.error || ('HTTP ' + r.status));
+  return j;
+}
+// Send one file to R2 with a progress callback (0–1). Returns {id, public_url}.
+function putWithProgress(url, headers, file, onPct) {
+  return new Promise((resolve, reject) => {
+    const x = new XMLHttpRequest();
+    x.open('PUT', url);
+    Object.entries(headers || {}).forEach(([k, v]) => x.setRequestHeader(k, v));
+    if (onPct) x.upload.onprogress = (e) => { if (e.lengthComputable) onPct(e.loaded / e.total); };
+    x.onload = () => (x.status >= 200 && x.status < 300 ? resolve() : reject(new Error('HTTP ' + x.status)));
+    x.onerror = () => reject(new Error(t('something_wrong')));
+    x.send(file);
+  });
+}
+async function r2Upload(file, { visibility = 'private', purpose = 'general', name, onPct } = {}) {
+  const mime = file.type || 'application/octet-stream';
+  const s = await filesApi({ action: 'sign-upload', name: name || file.name, mime, size: file.size, visibility, purpose });
+  try { await putWithProgress(s.upload_url, s.headers, file, onPct); }
+  catch (e) { filesApi({ action: 'delete', id: s.id }).catch(() => {}); throw e; }
+  return filesApi({ action: 'confirm', id: s.id });
+}
+
+// Upload a list of File objects under a folder; returns [{path, name, size, type}]
+async function uploadFiles(folder, fileList, onProgress) {
+  const out = [];
+  const purpose = String(folder).split('/')[0];
+  let i = 0;
+  for (const original of fileList) {
+    i++;
+    const f = await compressImage(original);
+    if (f.size > MAX_FILE) { toast(t('file_too_big', { x: original.name }), 'err'); continue; }
+    if (onProgress) onProgress(i, fileList.length);
+    try {
+      const up = await r2Upload(f, { purpose, name: f.name });
+      out.push({ path: 'r2:' + up.id, name: original.name, size: f.size, type: f.type });
+    } catch (e) { toast(original.name + ': ' + niceError(e), 'err'); }
+  }
+  return out;
+}
+
+async function signedUrl(path, download) {
+  if (isR2(path)) {
+    try { return (await filesApi({ action: 'sign-download', id: path.slice(3), download: !!download })).url; }
+    catch (e) { toast(niceError(e), 'err'); return null; }
+  }
+  const { data, error } = await sb.storage.from(BUCKET).createSignedUrl(path, 3600, download ? { download: download } : undefined);
+  if (error) { toast(niceError(error), 'err'); return null; }
+  return data.signedUrl;
+}
+async function removeFiles(paths) {
+  const r2 = paths.filter(isR2), old = paths.filter(p => p && !isR2(p));
+  await Promise.all(r2.map(p => filesApi({ action: 'delete', id: p.slice(3) }).catch(() => {})));
+  if (old.length) await sb.storage.from(BUCKET).remove(old);
+}
+
+// File chips; data-open="path" opens the file, data-rm="i" removes from a list
+function fileChips(files, removable) {
+  return (files || []).map((f, i) => `<div class="file-chip">
+      <button type="button" class="fc-open" data-open="${esc(f.path)}" data-name="${esc(f.name)}">
+        <span class="fc-ic ${fileIconName(f)}">${icon(fileIconName(f) === 'image' ? 'image' : 'file', 18)}</span>
+        <span class="fc-name">${esc(f.name)}</span><span class="fc-size">${f.size ? fmtSize(f.size) : ''}</span></button>
+      ${removable ? `<button type="button" class="iconbtn sm" data-rm="${i}" title="${esc(t('delete'))}">${icon('x', 15)}</button>` : ''}
+    </div>`).join('');
+}
+// Image thumbnails (loads signed URLs after rendering)
+function imageGallery(files) {
+  const imgs = (files || []).filter(isImage);
+  if (!imgs.length) return '';
+  return `<div class="gallery">${imgs.map(f => `<button type="button" class="thumb" data-open="${esc(f.path)}" data-name="${esc(f.name)}"><img data-src-path="${esc(f.path)}" alt="${esc(f.name)}"></button>`).join('')}</div>`;
+}
+async function loadThumbs(root = document) {
+  for (const img of root.querySelectorAll('img[data-src-path]')) {
+    const url = await signedUrl(img.dataset.srcPath);
+    if (url) img.src = url;
+    img.removeAttribute('data-src-path');
+  }
+}
+// One click handler for every [data-open] on the page
+document.addEventListener('click', async (e) => {
+  const b = e.target.closest('[data-open]');
+  if (!b) return;
+  e.preventDefault();
+  const w = window.open('', '_blank');
+  const url = await signedUrl(b.dataset.open);
+  if (url && w) w.location = url; else if (w) w.close();
+});
+
+// YouTube link -> embed address (privacy-friendly domain)
+function youtubeId(url) {
+  const m = String(url || '').match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/|live\/))([\w-]{11})/);
+  return m ? m[1] : null;
+}
+function videoEmbed(url) {
+  const id = youtubeId(url);
+  if (!id) return url ? `<a class="btn ghost sm" href="${esc(url)}" target="_blank" rel="noopener">${icon('play', 15)} ${esc(url)}</a>` : '';
+  return `<div class="video"><iframe src="https://www.youtube-nocookie.com/embed/${id}" title="Video" loading="lazy" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen></iframe></div>`;
+}
+
+// Simple formatting: # heading, - list, **bold**, links, paragraphs (everything escaped first)
+function richText(src) {
+  const inline = (s) => esc(s)
+    .replace(/\*\*(.+?)\*\*/g, '<b>$1</b>')
+    .replace(/(https?:\/\/[^\s<]+)/g, '<a href="$1" target="_blank" rel="noopener">$1</a>');
+  const out = []; let list = null;
+  const flush = () => { if (list) { out.push('<ul>' + list.join('') + '</ul>'); list = null; } };
+  for (const block of String(src || '').split(/\n{2,}/)) {
+    for (const line of block.split('\n')) {
+      const l = line.trimEnd();
+      if (/^\s*[-•*]\s+/.test(l)) { (list = list || []).push('<li>' + inline(l.replace(/^\s*[-•*]\s+/, '')) + '</li>'); continue; }
+      flush();
+      if (/^#{1,3}\s+/.test(l)) out.push('<h3>' + inline(l.replace(/^#{1,3}\s+/, '')) + '</h3>');
+      else if (l.trim()) out.push('<p>' + inline(l) + '</p>');
+    }
+    flush();
+  }
+  return out.join('');
+}
+
+// Header menu shared by every page after login
+function navHtml(active, profile) {
+  const items = [
+    ['dashboard.html', 'home', 'dashboard'],
+    ['learn.html', 'book', 'lessons', 'lessons'],
+    ['homework.html', 'edit', 'homework', 'homework'],
+    ['quizzes.html', 'quiz', 'quizzes', 'quizzes'],
+    ['forum.html', 'chat', 'forum', 'forum']
+  ].filter(x => !x[3] || FEATURES[x[3]]);
+  if (isMember(profile)) items.push(['teachers.html', 'grad', 'te_title']);
+  if (profile && profile.role === 'teacher') items.push(['teacher.html', 'user', 'te_my']);
+  if (profile && profile.role === 'admin') items.push(['teacher.html', 'user', 'te_my_profile']);
+  if (isStaff(profile) && FEATURES.students) items.push(['students.html', 'users', 'students']);
+  if (profile && profile.role === 'student' && FEATURES.students) items.push(['student.html', 'user', 'sp_my']);
+  if (profile && profile.role === 'admin') items.push(['staff.html', 'key', 'sf_title']);
+  if (isStaff(profile)) items.push(['files.html', 'upload', 'fl_title']);
+  if (isStaff(profile)) items.push(['admin.html', 'shield', 'admin']);
+  return items.map(([href, ic, key]) =>
+    `<a href="${href}" class="${key === active ? 'active' : ''}">${icon(ic, 17)} <span>${esc(t(key))}</span></a>`).join('');
+}
+
+const CLASSES = ['5-A', '5-B', '6-A', '6-B', '7-A', '7-B', '7-C', '8-A', '8-B', '9-A', '9-B', '9-C', '10-A', '10-B', '10-C', '11-A', '11-B'];
+const SUBJECTS = ['Mathematics', 'Algebra', 'Geometry', 'Physics', 'Chemistry', 'Biology', 'English', 'History',
+  'Karakalpak language', 'Uzbek language', 'Russian language', 'Informatics', 'Geography', 'SAT', 'IELTS'];
+const classOptions = (sel) => `<option value="">${esc(t('all_classes'))}</option>` +
+  CLASSES.map(c => `<option ${c === sel ? 'selected' : ''}>${c}</option>`).join('');
+function toLocalInput(iso) {
+  if (!iso) return '';
+  const d = new Date(iso);
+  return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+}
+const fromLocalInput = (v) => (v ? new Date(v).toISOString() : null);
+
+/* ---------- Features switched on/off (hidden, not deleted: set to true to bring back) ---------- */
+const FEATURES = {
+  applications: false,   // university application tracker (dashboard + admin tab)
+  scores: false,         // SAT / IELTS tiles on the student dashboard
+  overview: false,       // admin "Overview" statistics page
+  lessons: false,        // lesson library
+  homework: false,       // homework hand-in and grading
+  quizzes: false,        // quizzes
+  forum: true,           // school discussion forum
+  students: true,        // school records: student database (staff only) — needs sql/06
+  personal_data: false   // date of birth, phones, address, parents: OFF until the director approves the consent text
+};
+const LEARNING_ON = () => FEATURES.lessons || FEATURES.homework || FEATURES.quizzes;
+// Send people away from a page whose feature is switched off
+function requireFeature(name) {
+  if (!FEATURES[name]) { location.replace('dashboard.html'); return false; }
+  return true;
+}

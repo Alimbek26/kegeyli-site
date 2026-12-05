@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="kaa">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title data-i18n-doc="my_dashboard">My dashboard · School Portal</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0b5f78">
+<link rel="icon" href="/favicon.ico">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap&subset=cyrillic,latin-ext" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=20261204b">
+<link rel="stylesheet" href="community.css?v=20261204b">
+</head>
+<body>
+<header class="top">
+<div class="bar">
+<a class="brand" href="/"><img src="/logo-80.png" alt=""><span><b>Kegeyli QM</b><small data-i18n="portal">School Portal</small></span></a>
+<nav class="tabs" id="nav" hidden></nav>
+<div class="user">
+<div data-lang-switch></div>
+<span class="avatar" id="avatar"></span>
+<button class="iconbtn" onclick="logout()" data-i18n-title="logout" data-icon="logout" data-size="18"></button>
+</div>
+</div>
+</header>
+<!-- Shown to accounts that are not approved yet -->
+<main id="waitView" hidden></main>
+<div id="mainView" hidden>
+<section class="hero">
+<div class="in">
+<div>
+<div class="small" id="greet" style="font-weight:600;opacity:.75"></div>
+<h1 id="hello" data-i18n="loading">Loading…</h1>
+<div class="sub" id="sub"></div>
+</div>
+<div class="next-dl" id="nextDl" hidden></div>
+</div>
+</section>
+<main class="lift">
+<div class="grid cols-4" id="stats">
+<div class="card skel"></div><div class="card skel"></div><div class="card skel"></div><div class="card skel"></div>
+</div>
+<div class="grid cols-main mt">
+<section class="card">
+<div class="card-h"><h2><span class="ic" data-icon="clock"></span> <span data-i18n="coming_up">Coming up</span></h2></div>
+<ul class="dl-list" id="upcoming"><li style="border:0;padding:0"><div class="skel"></div></li></ul>
+</section>
+<section class="card">
+<div class="card-h"><h2><span class="ic" data-icon="megaphone"></span> <span data-i18n="announcements">Announcements</span></h2></div>
+<ul class="feed" id="announcements"><li><div class="skel"></div></li></ul>
+</section>
+</div>
+<section class="card mt" id="appsCard" hidden>
+<div class="card-h">
+<h2><span class="ic" data-icon="grad"></span> <span data-i18n="my_apps">My university applications</span></h2>
+<span class="badge" id="appCount"></span>
+</div>
+<div class="apps" id="apps"></div>
+</section>
+</main>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="i18n.js?v=20261205j"></script>
+<script src="config.js?v=20261205e"></script>
+<script src="dashboard.js?v=20261204b"></script>
+</body>
+</html>

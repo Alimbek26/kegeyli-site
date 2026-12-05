@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="kaa">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title data-i18n-doc="sp_title">Student profile · School Portal</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0b5f78">
+<link rel="icon" href="/favicon.ico">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap&subset=cyrillic,latin-ext" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=20261204b">
+<link rel="stylesheet" href="records.css?v=20261205i">
+</head>
+<body>
+<header class="top">
+<div class="bar">
+<a class="brand" href="/"><img src="/logo-80.png" alt=""><span><b>Kegeyli QM</b><small data-i18n="portal">School Portal</small></span></a>
+<nav class="tabs" id="nav"></nav>
+<div class="user">
+<div data-lang-switch></div>
+<span class="avatar" id="avatar"></span>
+</div>
+</div>
+</header>
+<main class="plain sp" id="main">
+<div class="sp-top">
+<a class="back" id="backLink" href="students.html"><span data-icon="arrowLeft" data-size="16"></span> <span data-i18n="sp_back">Student database</span></a>
+<div class="sp-nav" id="stepNav" hidden>
+<a class="iconbtn" id="prevS" data-i18n-title="sp_prev_s"><span data-icon="arrowLeft" data-size="16"></span></a>
+<span class="muted small" id="stepPos"></span>
+<a class="iconbtn sp-next" id="nextS" data-i18n-title="sp_next_s"><span data-icon="arrowLeft" data-size="16"></span></a>
+</div>
+</div>
+<div id="box"><div class="card sp-hero skel" style="height:190px"></div></div>
+</main>
+<dialog id="dlgMain"><form method="dialog" id="fMain">
+<h2 data-i18n="sp_main">Main details</h2>
+<div class="sp-form">
+<label class="span2"><span data-i18n="sp_full_name">Full name</span><input name="full_name" required maxlength="120"></label>
+<label><span data-i18n="sp_father">Father's name</span><input name="father_name" maxlength="80"></label>
+<label><span data-i18n="sp_gender">Gender</span><select name="gender"><option value="">—</option><option value="male" data-i18n="sp_g_male">Male</option><option value="female" data-i18n="sp_g_female">Female</option></select></label>
+<label><span data-i18n="status">Status</span><select name="status"></select></label>
+<label><span data-i18n="sr_adm_year">Admission year</span><input name="admission_year" type="number" min="1990" max="2100"></label>
+<label><span data-i18n="sr_adm_date">Admission date</span><input name="admitted_on" type="date"></label>
+</div>
+<p class="err-text" id="errMain" hidden></p>
+<div class="dlg-actions"><button class="btn ghost" value="cancel" formnovalidate data-i18n="sp_cancel">Cancel</button><button class="btn" id="saveMain" value="default" data-i18n="sp_save">Save</button></div>
+</form></dialog>
+<dialog id="dlgPriv"><form method="dialog" id="fPriv">
+<h2 data-i18n="sp_tab_personal">Personal details</h2>
+<div class="sp-form">
+<label><span data-i18n="sp_birth">Date of birth</span><input name="birth_date" type="date"></label>
+<label><span data-i18n="sp_phone">Phone</span><input name="phone" type="tel" inputmode="tel" maxlength="20" placeholder="+998 90 123 45 67"></label>
+<label class="span2"><span data-i18n="sp_address">Address</span><input name="address" maxlength="200"></label>
+<label><span data-i18n="sp_nat">Nationality</span><input name="nationality" maxlength="60"></label>
+<label><span data-i18n="sp_citizen">Citizenship</span><input name="citizenship" maxlength="60"></label>
+<label class="span2"><span data-i18n="sp_birth_place">Place of birth</span><input name="birth_place" maxlength="200"></label>
+<label class="span2"><span data-i18n="sp_live_place">Place of residence</span><input name="live_place" maxlength="250"></label>
+<fieldset class="span2"><legend id="g1l"></legend>
+<label><span data-i18n="sp_g_name">Full name</span><input name="guardian1_name" maxlength="120"></label>
+<label><span data-i18n="sp_g_rel">Relation</span><input name="guardian1_relation" maxlength="40" data-i18n-ph="sp_g_rel_ph"></label>
+<label><span data-i18n="sp_birth">Date of birth</span><input name="guardian1_birth_date" type="date"></label>
+<label><span data-i18n="sp_phone">Phone</span><input name="guardian1_phone" type="tel" inputmode="tel" maxlength="20"></label>
+</fieldset>
+<fieldset class="span2"><legend id="g2l"></legend>
+<label><span data-i18n="sp_g_name">Full name</span><input name="guardian2_name" maxlength="120"></label>
+<label><span data-i18n="sp_g_rel">Relation</span><input name="guardian2_relation" maxlength="40" data-i18n-ph="sp_g_rel_ph"></label>
+<label><span data-i18n="sp_birth">Date of birth</span><input name="guardian2_birth_date" type="date"></label>
+<label><span data-i18n="sp_phone">Phone</span><input name="guardian2_phone" type="tel" inputmode="tel" maxlength="20"></label>
+</fieldset>
+<label class="span2"><span data-i18n="sp_prev">Previous school</span><input name="previous_school" maxlength="160"></label>
+<fieldset class="span2 sp-consent"><legend data-i18n="sp_consent">Parental consent</legend>
+<p class="muted small span3" data-i18n="sp_consent_help"></p>
+<label><span data-i18n="sp_consent_on">Date signed</span><input name="consent_on" type="date"></label>
+<label class="span2"><span data-i18n="sp_consent_by">Signed by</span><input name="consent_by" maxlength="120"></label>
+</fieldset>
+<label class="span2"><span data-i18n="sp_notes">Notes</span><textarea name="notes" rows="3" maxlength="2000"></textarea><small class="muted" data-i18n="sp_notes_hint"></small></label>
+</div>
+<p class="err-text" id="errPriv" hidden></p>
+<div class="dlg-actions"><button class="btn ghost" value="cancel" formnovalidate data-i18n="sp_cancel">Cancel</button><button class="btn" id="savePriv" value="default" data-i18n="sp_save">Save</button></div>
+</form></dialog>
+<div class="sheet-wrap" id="sheetWrap" hidden>
+<div class="sheet-bar no-print">
+<label class="ck-line"><input type="checkbox" id="sheetPriv"> <span data-i18n="sp_sheet_private">Include personal details</span></label>
+<span class="grow"></span>
+<button class="btn ghost sm" type="button" id="sheetClose" data-i18n="sp_close">Close</button>
+<button class="btn sm" type="button" id="sheetPrint"><span data-icon="download" data-size="15"></span> <span data-i18n="sp_print">Print / save as PDF</span></button>
+</div>
+<article class="sheet" id="sheet"></article>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="i18n.js?v=20261205j"></script>
+<script src="config.js?v=20261205e"></script>
+<script src="records.js?v=20261204b"></script>
+<script src="link.js?v=20261205c"></script>
+<script src="student.js?v=20261205e"></script>
+</body>
+</html>

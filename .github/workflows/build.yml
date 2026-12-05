@@ -1,0 +1,58 @@
+# Builds the whole website on GitHub's servers and publishes it to GitHub Pages.
+# The built pages are NOT saved in the repository (they are listed in .gitignore), so the repository stays small.
+# Anyone with access can edit a file in _src/ (or upload a photo) right on github.com:
+# about 2-3 minutes later the new version of the site is online.
+# Requires: Settings → Pages → Build and deployment → Source: "GitHub Actions".
+name: Build site
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+  schedule:
+    - cron: "0 9 * * 5"   # every Friday 14:00 Uzbekistan time: refreshes the weekly seminar notice and dated pages
+    - cron: "5 19 * * *"  # every night 00:05 Uzbekistan time: refreshes date-based pages (birthdays, timetable, notices)
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: build-site
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Install tools
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq fonts-inter
+          pip install --quiet "pillow>=11" numpy
+      - name: Reuse share cards from the last build
+        uses: actions/cache@v4
+        with:
+          path: og
+          key: og-${{ github.run_id }}
+          restore-keys: og-
+      - name: Build all pages (4 languages)
+        run: python3 _src/build.py
+      - name: Collect the site
+        run: |
+          mkdir -p ../site
+          rsync -a --exclude '.git' --exclude '.github' --exclude '__pycache__' --exclude '_src/portal_import/out' ./ ../site/
+          echo "files: $(find ../site -type f | wc -l), size: $(du -sh ../site | cut -f1)"
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: ../site
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
