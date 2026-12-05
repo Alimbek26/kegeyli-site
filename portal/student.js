@@ -246,7 +246,7 @@ function schoolHist(h) {
 function identityCard() {
   if (!isAdmin() || !IDN) return '';
   const I = IDN;
-  const rel = (I.relatives || []).map(r => `<li><b>${esc(r.name || '—')}</b> <small class="muted">${esc(r.relation === 'Ota' ? t('sp_father_rel') : r.relation === 'Ona' ? t('sp_mother_rel') : (r.relation || ''))}${r.birth_date ? ' · ' + esc(fmtDate(r.birth_date)) : ''}${r.died ? ' · †' : ''}</small><div>${esc(t('sp_pinfl'))}: <code>${esc(r.pinfl || '—')}</code></div></li>`).join('');
+  const rel = (I.relatives || []).map(r => `<li><b>${esc(nameCase(r.name) || '—')}</b> <small class="muted">${esc(r.relation === 'Ota' ? t('sp_father_rel') : r.relation === 'Ona' ? t('sp_mother_rel') : (r.relation || ''))}${r.birth_date ? ' · ' + esc(fmtDate(r.birth_date)) : ''}${r.died ? ' · †' : ''}</small><div>${esc(t('sp_pinfl'))}: <code>${esc(r.pinfl || '—')}</code></div></li>`).join('');
   const dis = I.is_disabled ? `<span class="badge st-expelled">${esc(t('yes'))}</span>` : esc(t('no'));
   return `<div class="card sp-idn"><div class="sp-lock">${icon('shield', 16)} ${esc(t('sp_idn_lock'))}</div>
     <div class="card-h"><h2><span class="ic">${icon('key', 18)}</span>${esc(t('sp_idn'))}</h2><small class="muted">Eduerp · ${esc(fmtDate(I.synced_at))}</small></div>
