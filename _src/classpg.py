@@ -93,8 +93,8 @@ _TROW = {(r["c"], r["n"]): r for r in ROWS}
 CUR = [_TROW.get((c, n)) or dict(n=n, c=c, g=int(c.split("-")[0]), date=None, t=None, ok=None, qn=None, s={}) for c, n in RO.ROSTER]
 CLASSES = sorted({r["c"] for r in CUR}, key=lambda c: (int(c.split("-")[0]), c))
 STU_CERTS = {}
-for _n, _sj, _k, _lv, _dt in CE.CERTS:
-    STU_CERTS.setdefault(_n, []).append((_sj, _k, _lv, _dt))
+for _n, _sj, _k, _lv, _dt, _sc in CE.CERTS:
+    STU_CERTS.setdefault(_n, []).append((_sj, _k, _lv, _dt, _sc))
 csub = lambda c: f"classes/{c.lower()}/"
 # Achievements shown on student profiles: exact name as in results_data -> list of
 # (award emoji, title (kaa, en, uz, ru), detail (kaa, en, uz, ru), date "YYYY-MM-DD", teacher index or None, link or None)
@@ -117,7 +117,12 @@ STU_ACH = {
 }
 NO_TEST = L("Házirshe CHSB nátiyjesi joq", "No CHSB result yet", "Hozircha CHSB natijasi yo‘q", "Результата CHSB пока нет")
 CERT_H = L("Sertifikatları", "Certificates", "Sertifikatlari", "Сертификаты")
-CERT_SRC = L("Dáreje hám berilgen sánesi (Eduerp maǵlıwmatları).", "Level and date issued (from Eduerp).", "Daraja va berilgan sana (Eduerp ma’lumotlari).", "Уровень и дата выдачи (данные Eduerp).")
+CERT_SRC = L("Dáreje, nátiyje hám berilgen sánesi (Eduerp maǵlıwmatları).", "Level, score and date issued (from Eduerp).", "Daraja, natija va berilgan sana (Eduerp ma’lumotlari).", "Уровень, результат и дата выдачи (данные Eduerp).")
+CERT_RES = L("Nátiyje", "Score", "Natija", "Результат")
+CERT_LOCK = L("Sertifikat faylları jabıq: oqıwshı olardı <a href=\"/portal/student.html\">portalǵa kirip</a> júklep aladı.",
+              "Certificate files are private: the student can download them after <a href=\"/portal/student.html\">signing in to the portal</a>.",
+              "Sertifikat fayllari yopiq: o‘quvchi ularni <a href=\"/portal/student.html\">portalga kirib</a> yuklab oladi.",
+              "Файлы сертификатов закрыты: ученик может скачать их, <a href=\"/portal/student.html\">войдя в портал</a>.")
 CERT_KIND = {"nat": L("Milliy sertifikat", "National certificate", "Milliy sertifikat", "Национальный сертификат"),
              "lang": L("Milliy sertifikat (shet tili)", "National certificate (foreign language)", "Milliy sertifikat (chet tili)", "Национальный сертификат (иностранный язык)")}
 STU_ACH_H = L("Jetiskenlikleri", "Achievements", "Yutuqlari", "Достижения")
@@ -367,8 +372,9 @@ def student_body(sub, lang, h, up, ctx, email):
     if STU_CERTS.get(r["n"]):
         lst = sorted(STU_CERTS[r["n"]], key=lambda x: x[3], reverse=True)
         its = "".join(f'<li class="card"><span class="scert-lv">{esc(lv)}</span><div><b>{esc(CE.SUBJ.get(sj, (sj,) * 4)[i])}</b>'
-                      f'<small>{CERT_KIND.get(kd, (kd,) * 4)[i]} · {_date(dt, i)}</small></div></li>' for sj, kd, lv, dt in lst)
-        cert = f'<section class="tpsec" id="tp-cert"><h2>{sv(TP.I_CAP, 26)} {CERT_H[i]} <em class="kgn">{len(lst)}</em></h2><ul class="scert">{its}</ul><p class="kgsub">{CERT_SRC[i]}</p></section>'
+                      f'<small>{CERT_KIND.get(kd, (kd,) * 4)[i]} · {_date(dt, i)}</small>'
+                      + (f'<span class="scert-sc">{CERT_RES[i]}: {esc(sc)}</span>' if sc else '') + '</div></li>' for sj, kd, lv, dt, sc in lst)
+        cert = f'<section class="tpsec" id="tp-cert"><h2>{sv(TP.I_CAP, 26)} {CERT_H[i]} <em class="kgn">{len(lst)}</em></h2><ul class="scert">{its}</ul><p class="scert-lock">🔒 {CERT_LOCK[i]}</p><p class="kgsub">{CERT_SRC[i]}</p></section>'
         nav = nav.replace('</nav>', f'<a href="#tp-cert">{sv(TP.I_CAP, 16)} {CERT_H[i]}</a></nav>', 1)
         hero = hero.replace('<div class="tpchips">', f'<div class="tpchips"><a class="tpchip gold" href="#tp-cert">🎓 {CERT_H[i]}: {len(lst)}</a>', 1)
     return f'{hero}{tiles}{nav}{ach}{cert}{two}{subj}{sched}{tch}{cm}{TP.share_js(i)}' + (TP.LB_JS if port else '')
