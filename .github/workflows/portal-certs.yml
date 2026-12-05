@@ -1,0 +1,44 @@
+# Every hour: checks the portal's certificate list and rebuilds the site when it has changed,
+# so a certificate added or uploaded in the portal appears on the student's page within about an hour.
+# Reads public_exam_certificates() (portal/sql/17-public-certificates-for-site.sql). Does nothing if the portal is unreachable.
+name: Check portal certificates
+on:
+  schedule:
+    - cron: "17 * * * *"
+  workflow_dispatch:
+permissions:
+  actions: write
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Fingerprint the portal list
+        id: h
+        run: |
+          body=$(curl -fsS -m 30 -X POST "https://giktgjvhfsijthmogjna.supabase.co/rest/v1/rpc/public_exam_certificates" \
+            -H "apikey: sb_publishable_55v3uGbSlNkHDqIPPPzdPw_qrMfp_tp" -H "Content-Type: application/json" -d '{}') || { echo "Portal not reachable, skipping."; exit 0; }
+          echo "hash=$(printf '%s' "$body" | sha256sum | cut -c1-16)" >> "$GITHUB_OUTPUT"
+      - name: Seen before?
+        if: steps.h.outputs.hash
+        id: seen
+        uses: actions/cache/restore@v4
+        with:
+          path: .portal-certs
+          key: portal-certs-${{ steps.h.outputs.hash }}
+          lookup-only: true
+      - name: Rebuild the site
+        if: steps.h.outputs.hash && steps.seen.outputs.cache-hit != 'true'
+        run: gh workflow run build.yml --repo "$GITHUB_REPOSITORY" --ref main
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - name: Remember this list
+        if: steps.h.outputs.hash && steps.seen.outputs.cache-hit != 'true'
+        run: echo "${{ steps.h.outputs.hash }}" > .portal-certs
+      - name: Save
+        if: steps.h.outputs.hash && steps.seen.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: .portal-certs
+          key: portal-certs-${{ steps.h.outputs.hash }}
