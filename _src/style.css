@@ -4177,3 +4177,27 @@ button.hu-fld{cursor:pointer}button.hu-fld:hover{border-color:var(--teal)}
 @media(max-width:1180px){.acb-in,.acb-up{display:none}.acb-ico{display:inline-flex}.acchip>svg{display:none}.acchip{padding:3px;min-height:42px}}
 @media(min-width:1100px){.sbtn{min-width:0!important;padding:0 10px!important}.sbtn .sbl,.sbtn .skbd{display:none!important}}
 @media(min-width:601px){html[lang=ru] .langs a span{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}}
+/* homepage: proof numbers in the hero */
+.hproof{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:4px 0 22px;max-width:560px}
+.hpf{display:flex;flex-direction:column;gap:4px;padding:12px 12px 13px;border-radius:16px;text-decoration:none;color:#dbe9ee;background:linear-gradient(160deg,rgba(233,188,83,.16),rgba(255,255,255,.04));border:1px solid rgba(233,188,83,.28);transition:transform .15s,border-color .2s}
+.hpf:hover{transform:translateY(-2px);border-color:rgba(233,188,83,.6)}
+.hpf b{font-size:clamp(22px,3.2vw,30px);line-height:1;color:#f3c562;font-weight:800;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
+.hpf span{font-size:12.5px;line-height:1.3;color:#b9d2da}
+@media(max-width:380px){.hproof{gap:6px}.hpf{padding:10px 9px}.hpf span{font-size:11.5px}}
+/* homepage: compact teachers band */
+.tband .tbwrap{display:grid;gap:6px 32px;align-items:center}
+.tband .tbwrap>div h2{margin-bottom:6px}.tband .tbwrap>div p{margin:0}
+.tband .tstats{margin:14px 0 4px}.tband .tstats b{display:block;font-size:30px;line-height:1.1}.tband .tstats span{font-size:13px;opacity:.92}
+.tband .tbwrap>p{margin:8px 0 0}
+@media(min-width:900px){.tband .tbwrap{grid-template-columns:1.1fr 1.2fr auto}.tband .tstats{margin:0}.tband .tbwrap>p{margin:0}}
+/* page header: when the page opens with its own title card, keep only the breadcrumb */
+.pagehead.slim{padding-top:clamp(14px,2.4vw,22px);padding-bottom:clamp(12px,2vw,18px)}
+/* footer: secondary and staff links in one quiet row */
+.sflinks{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center;padding:14px 0 2px;margin:0;list-style:none;font-size:13px;border-top:1px solid rgba(255,255,255,.12)}
+.sflinks a{color:inherit;opacity:.78;text-decoration:none}.sflinks a:hover{opacity:1;text-decoration:underline}
+.sflinks .sfstaff{margin-left:auto;display:inline-flex;align-items:center;gap:6px}
+.sflinks .sfstaff svg{width:14px;height:14px}
+/* homepage results: two compact columns on phones instead of six tall cards */
+@media(max-width:640px){.results .stats{grid-template-columns:1fr 1fr!important;gap:10px}.results .rsc{padding:14px 13px!important;gap:6px;align-content:start}.results .rsi{display:none}.results .rsn{min-height:0}.results .rsn b{font-size:27px}.results .rsring{width:28px;height:28px;flex:none}.results .rsl{font-size:12.5px;line-height:1.38}.results .rsc:after{width:60px;height:60px;right:-22px;top:-22px}}
+.hpf span{overflow-wrap:anywhere;hyphens:auto}
+@media(min-width:900px){.hero2 .hpic img{object-position:46.5% 50%}}
