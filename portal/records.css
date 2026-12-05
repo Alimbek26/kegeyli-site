@@ -287,3 +287,9 @@ a.sp-chip:hover { border-color: var(--teal); }
 .sp-hlist{list-style:none;padding:0;margin:0;display:grid;gap:8px}.sp-hlist li{padding:8px 10px;border:1px solid var(--line,#e5e7eb);border-radius:10px}
 .sp-idn{margin-top:16px}
 .sp-certs{width:100%;border-collapse:collapse;font-size:.93rem}.sp-certs th,.sp-certs td{padding:8px 10px;border-bottom:1px solid var(--line,#e5e7eb);text-align:left;vertical-align:top}.sp-certs td small{display:block}.sp-certs tr.muted{opacity:.6}
+
+/* Overview: latest exam certificates */
+.sp-mini-h { font-size: 13.5px; margin: 14px 0 8px; color: var(--soft); font-family: Inter, sans-serif; font-weight: 700; }
+.sp-mini-cert { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 9px 0; border-top: 1px solid var(--line); }
+.sp-mini-cert b, .sp-mini-cert small { display: block; }
+.sp-mini-score { display: flex; align-items: center; gap: 8px; flex: none; }
