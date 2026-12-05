@@ -1,7 +1,7 @@
 # Facts for the School Profile (not published yet). Confirmed by the school counselor, 28.11.2026.
 ADMISSION = "Entrance exams run by the Agency for Specialized Educational Institutions at grade 5 and grade 7."
 COUNSELOR = dict(name="Alimbek Jumamuratov", role="School Counselor", email="ixm013@piima.uz")
-# Enrolment 2026/2027: students who sat the CHSB diagnostic tests (Oct–Nov 2026); absentees not counted.
+# Enrolment 2026/2027: students who sat the Term I quarterly summative assessment (CHSB) (Oct–Nov 2026); absentees not counted.
 ENROLMENT = {5: 48, 6: 46, 7: 69, 8: 45, 9: 69, 10: 69, 11: 37}   # total 383, 17 classes, 43 teachers
 # Grade distribution: official CHSB assessment, grades 9–11, from "Kegeyli IM ko'rsatgich" table 4 (5/4/3/2 counts).
 CHSB = {  # year: {grade: {subject: (sat, n5, n4, n3, n2)}}

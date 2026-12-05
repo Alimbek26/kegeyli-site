@@ -1,4 +1,4 @@
-# Diagnostic tests by grade (from *_shsb_Natijalar.xlsx). Logins, patronymics and teachers' personal IDs are NOT included.
+# Term I quarterly summative assessment (ChSB) results by grade (from *_shsb_Natijalar.xlsx). Logins, patronymics and teachers' personal IDs are NOT included.
 # s = subject percentages: ma Mathematics, alg Algebra, geo Geometry, fiz Physics, bio Biology, kim Chemistry, en English
 TESTS = [
 {

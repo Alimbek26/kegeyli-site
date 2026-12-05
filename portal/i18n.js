@@ -654,7 +654,7 @@ const TR = {
   sp_in_school: L('Mektepte', 'At school', 'Maktabda', 'В школе'),
   sp_years_n: L('{n} jıl', '{n} yr', '{n} yil', '{n} г.'),
   sp_first_year: L('birinshi jılı', 'first year', 'birinchi yili', 'первый год'),
-  sp_test: L('Diagnostikalıq test', 'Diagnostic test', 'Diagnostik test', 'Диагностический тест'),
+  sp_test: L('I sherek boyınsha summativ bahalaw', 'Term I quarterly summative assessment', 'I chorak bo‘yicha summativ baholash', 'Суммативное оценивание за I четверть'),
   sp_test_of: L('{d} kúngi test', 'Test of {d}', '{d} dagi test', 'Тест от {d}'),
   sp_score: L('Ulıwma nátiyje', 'Overall score', 'Umumiy natija', 'Общий результат'),
   sp_correct: L('{a} / {b} durıs', '{a} of {b} correct', '{a} / {b} to‘g‘ri', '{a} из {b} верно'),

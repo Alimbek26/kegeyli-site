@@ -219,7 +219,7 @@ which runs Uzbekistan’s Presidential, creative and specialized schools. The sc
 </div></div>
 
 <div class="box"><b>Verify online.</b> Every figure in this profile is published, with details, at <b>kegeyliqm.uz/en/</b>: graduates (graduates/), certificates, IELTS and SAT results (achievements/), offers from abroad (achievements/offers/), school status (about/#status).</div>
-<div class="foot"><span>Figures as of {_fmt_date(PD.AS_OF)}. Enrolment ≈ students tested in the Oct–Nov 2026 state diagnostic assessment.</span><span>Page 2 of 2</span></div>
+<div class="foot"><span>Figures as of {_fmt_date(PD.AS_OF)}. Enrolment ≈ students who sat the Term I quarterly summative assessment (Oct–Nov 2026).</span><span>Page 2 of 2</span></div>
 </section>"""
 
     def _og(domain, y):

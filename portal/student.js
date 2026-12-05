@@ -3,7 +3,7 @@
 //   teachers + admin: every student · students: only their own record (students.profile_id = their account)
 //   personal details (student_private): admin, the class's head teacher, the student themself
 //   edits: admin and the class's head teacher · change log: admin only
-// Public facts (diagnostic test, achievements, photo) come from data/students.json, made by the site build from public pages.
+// Public facts (Term I summative assessment, achievements, photo) come from data/students.json, made by the site build from public pages.
 const $ = (id) => document.getElementById(id);
 let ME = null, ACC = null, S = null, CLASSES_ALL = [], YEARS = [], PRIV = null, PRIV_ERR = null, ENR = [], AUDIT = null, PUB = null, IDN = null, CERTS = [], PUBALL = null, HEADROW = null, MATES = [];
 const params = new URLSearchParams(location.search);
