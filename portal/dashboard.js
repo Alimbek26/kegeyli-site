@@ -165,6 +165,10 @@ async function simpleDashboard(p) {
   $('upcoming').closest('section').hidden = true;
   const grid = $('announcements').closest('.grid');
   grid.classList.remove('cols-main');
+  // Certificates + accounts (staff) or "My school" (student); the grid gets two columns once the card is filled
+  (isStaff(p) ? staffSchoolCard(p) : p.role === 'student' ? studentSchoolCard() : Promise.resolve(false))
+    .then(shown => { if (shown) { $('schoolCard').hidden = false; grid.classList.add('cols-main'); hydrateIcons(); } })
+    .catch(e => console.warn('school card', e));
   if (isStaff(p)) {
     // Shortcuts to the parts of the portal that are switched on
     const [stu, ev, pend, th] = await Promise.all([
@@ -190,4 +194,79 @@ async function simpleDashboard(p) {
           <div class="d">${fmtDate(a.created_at)}</div>${a.body ? `<p>${esc(a.body)}</p>` : ''}</li>`;
       }).join('')
     : '<li style="border:0;padding:0;margin:0">' + emptyState('megaphone', t('no_announcements')) + '</li>';
+}
+
+/* ---------- Dashboard card: exam certificates + linked accounts (teachers, admin) ---------- */
+const certKind = (ty) => /SAT/.test(ty || '') ? 'SAT' : /IELTS/.test(ty || '') ? 'IELTS' : /Chet tili/i.test(ty || '') ? t('sp_cert_lang') : t('sp_cert_nat');
+async function staffSchoolCard(p) {
+  if (!FEATURES.students) return false;
+  const today = new Date().toISOString().slice(0, 10);
+  const soon = new Date(Date.now() + 90 * 864e5).toISOString().slice(0, 10);
+  const [certs, exp, studying, linked] = await Promise.all([
+    sb.from('student_exam_certificates').select('id, student_id, verified').order('id').range(0, 4999),
+    sb.from('student_exam_certificates').select('id, subject, cert_type, valid_to, student_id, students(id, full_name, status)')
+      .gte('valid_to', today).lte('valid_to', soon).order('valid_to').limit(40),
+    sb.from('students').select('id', { count: 'exact', head: true }).eq('status', 'studying'),
+    sb.from('students').select('id', { count: 'exact', head: true }).eq('status', 'studying').not('profile_id', 'is', null)
+  ]);
+  if (certs.error) return false;
+  const all = certs.data || [];
+  const nStu = new Set(all.map(c => c.student_id)).size, nVer = all.filter(c => c.verified).length;
+  // only students still at school; one line per certificate
+  const rows = (exp.data || []).filter(c => { const s = Array.isArray(c.students) ? c.students[0] : c.students; return s && s.status === 'studying'; });
+  const list = rows.slice(0, 8).map(c => {
+    const s = Array.isArray(c.students) ? c.students[0] : c.students;
+    const d = daysLeft(c.valid_to);
+    return `<li><a class="db-exp" href="student.html?id=${encodeURIComponent(s.id)}#ach">
+      <span class="db-exp-d ${d <= 30 ? 'due' : ''}"><b>${new Date(c.valid_to).getDate()}</b><small>${esc(monShort(new Date(c.valid_to).getMonth()))}</small></span>
+      <span class="db-exp-t"><b>${esc(s.full_name)}</b><small class="muted">${esc(c.subject || '—')} · ${esc(certKind(c.cert_type))}</small></span>
+      <span class="small ${d <= 30 ? 'due' : 'muted'}">${esc(d === 0 ? t('today') : t('n_days', { n: d }))}</span></a></li>`;
+  }).join('');
+  const nAll = studying.count ?? 0, nLinked = linked.count ?? 0;
+  const pct = nAll ? Math.round(nLinked / nAll * 100) : 0;
+  $('schoolCard').innerHTML = `
+    <div class="card-h"><h2><span class="ic" data-icon="award"></span> ${esc(t('db_certs'))}</h2>
+      <a class="btn ghost sm" href="students.html">${esc(t('students'))} →</a></div>
+    <p class="muted small" style="margin-top:-8px">${esc(t('db_certs_sum', { n: all.length, v: nVer, s: nStu }))}</p>
+    ${all.length ? `<div class="meter db-meter" title="${esc(t('sp_cert_ok'))}"><i style="width:${Math.round(nVer / all.length * 100)}%"></i></div>` : ''}
+    <h3 class="db-sub">${icon('clock', 15)} ${esc(t('db_expiring'))}${rows.length ? ` <span class="badge">${rows.length}</span>` : ''}</h3>
+    ${list ? `<ul class="db-exp-list">${list}</ul>` : `<p class="muted small">${esc(t('db_no_expiring'))}</p>`}
+    <h3 class="db-sub">${icon('user', 15)} ${esc(t('db_accounts'))}</h3>
+    <p class="small" style="margin:0 0 6px">${esc(t('db_accounts_sum', { a: nLinked, n: nAll }))}</p>
+    <div class="meter db-meter"><i style="width:${pct}%"></i></div>
+    ${p.role === 'admin' ? `<a class="btn sm" style="margin-top:12px" href="students.html#link">${icon('user', 14)} ${esc(t('db_link_open'))}</a>` : ''}`;
+  return true;
+}
+
+/* ---------- Dashboard card: "My school" for a student ---------- */
+async function studentSchoolCard() {
+  const box = $('schoolCard');
+  const { data: { session } } = await sb.auth.getSession();
+  const uid = session && session.user && session.user.id;
+  const { data: st } = uid ? await sb.from('students').select('id, full_name, student_code, current_class_id, status').eq('profile_id', uid).maybeSingle() : { data: null };
+  if (!st) {
+    box.innerHTML = `<div class="card-h"><h2><span class="ic" data-icon="grad"></span> ${esc(t('db_my_school'))}</h2></div>
+      ${emptyState('user', t('db_not_linked'))}`;
+    return true;
+  }
+  const [cls, certs] = await Promise.all([
+    st.current_class_id ? sb.from('classes').select('name, year_id').eq('id', st.current_class_id).maybeSingle() : Promise.resolve({ data: null }),
+    sb.from('student_exam_certificates').select('id, subject, cert_type, level, result, valid_from, valid_to').eq('student_id', st.id).order('valid_from', { ascending: false })
+  ]);
+  const list = certs.data || [];
+  const today = new Date().toISOString().slice(0, 10);
+  const next = list.filter(c => c.valid_to && c.valid_to >= today).sort((a, b) => a.valid_to.localeCompare(b.valid_to))[0];
+  box.innerHTML = `<div class="card-h"><h2><span class="ic" data-icon="grad"></span> ${esc(t('db_my_school'))}</h2></div>
+    <div class="db-me">
+      <div><small class="muted">${esc(t('class'))}</small><b>${esc(cls.data ? cls.data.name : '—')}</b></div>
+      <div><small class="muted">${esc(t('sr_code'))}</small><b><code>${esc(st.student_code || '—')}</code></b></div>
+      <div><small class="muted">${esc(t('db_certs'))}</small><b>${list.length}</b></div>
+    </div>
+    ${list.length ? `<ul class="db-exp-list">${list.slice(0, 4).map(c => `<li><a class="db-exp" href="profile.html#certificates">
+        <span class="db-exp-t"><b>${esc(c.subject || '—')}</b><small class="muted">${esc(certKind(c.cert_type))} · ${esc(fmtDate(c.valid_from))}</small></span>
+        <span class="db-score">${c.level ? `<i>${esc(c.level)}</i>` : ''}${esc(c.result || '')}</span></a></li>`).join('')}</ul>` : ''}
+    ${next ? `<p class="small muted">${esc(t('db_next_expiry', { s: next.subject || '—', d: fmtDate(next.valid_to) }))}</p>` : ''}
+    <div class="db-acts"><a class="btn sm" href="student.html">${icon('user', 14)} ${esc(t('sp_my'))}</a>
+      <a class="btn ghost sm" href="profile.html#certificates">${icon('award', 14)} ${esc(t('my_certificates'))}</a></div>`;
+  return true;
 }

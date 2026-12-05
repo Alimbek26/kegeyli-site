@@ -165,8 +165,14 @@ function paneOverview() {
   const testCard = tst ? `<div class="card"><div class="card-h"><h2><span class="ic">${icon('chart', 18)}</span>${esc(t('sp_test'))}</h2><button class="btn ghost sm" data-go="results">${esc(t('sp_tab_results'))} →</button></div>
       ${scoreRing(tst)}</div>` : '';
   const ach = (PUB?.ach || []).slice(0, 3);
-  const achCard = `<div class="card"><div class="card-h"><h2><span class="ic">${icon('award', 18)}</span>${esc(t('sp_tab_ach'))}</h2>${(PUB?.ach || []).length ? `<button class="btn ghost sm" data-go="ach">${esc(t('sp_tab_ach'))} →</button>` : ''}</div>
-      ${ach.length ? `<div class="sp-ach">${ach.map(achRow).join('')}</div>` : `<p class="muted">${esc(t('sp_no_ach'))}</p>`}</div>`;
+  // latest exam certificates, so the overview is not "no achievements" for a student with certificates
+  const lastCerts = CERTS.slice(0, 3).map(c => `<div class="sp-mini-cert"><span><b>${esc(c.subject || '—')}</b><small class="muted">${esc(certType(c))} · ${esc(c.valid_from ? fmtDate(c.valid_from) : '—')}</small></span>
+      <span class="sp-mini-score">${c.level ? `<span class="badge st-studying">${esc(c.level)}</span>` : ''}<b>${esc(c.result || '')}</b></span></div>`).join('');
+  const anyAch = ach.length || CERTS.length;
+  const achCard = `<div class="card"><div class="card-h"><h2><span class="ic">${icon('award', 18)}</span>${esc(t('sp_tab_ach'))}</h2>${anyAch ? `<button class="btn ghost sm" data-go="ach">${esc(t('sp_tab_ach'))} →</button>` : ''}</div>
+      ${ach.length ? `<div class="sp-ach">${ach.map(achRow).join('')}</div>` : ''}
+      ${CERTS.length ? `<h3 class="sp-mini-h">${esc(t('sp_latest_certs'))} <small class="muted">${CERTS.length}</small></h3>${lastCerts}` : ''}
+      ${anyAch ? '' : `<p class="muted">${esc(t('sp_no_ach'))}</p>`}</div>`;
   return `<div class="sp-grid">
     <div class="card"><div class="card-h"><h2><span class="ic">${icon('user', 18)}</span>${esc(t('sp_main'))}</h2>${canEdit ? `<button class="btn ghost sm" data-act="edit">${icon('edit', 14)} ${esc(t('sp_edit'))}</button>` : ''}</div>
       <div class="sp-facts">${facts}</div></div>

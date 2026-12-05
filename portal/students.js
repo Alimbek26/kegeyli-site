@@ -21,6 +21,8 @@ const classesOf = (yearId) => CLASSES_ALL.filter(c => c.year_id === yearId).sort
   $('adminActions').hidden = !admin();
   if (!admin()) $('headNote').textContent = t('sr_readonly');
   await loadAll();
+  // students.html#link (from the dashboard): open the account linking window straight away
+  if (admin() && location.hash === '#link') { history.replaceState(null, '', location.pathname + location.search); lkAll(() => loadAll()); }
 })();
 
 async function loadAll() {
