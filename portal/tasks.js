@@ -1,7 +1,7 @@
 // Assignment planner (sql/20-staff-tasks.sql).
 // Managers (director, deputies, admin) give tasks; staff accept, upload a report and confirm; the giver accepts it.
 // Accepted reports get a number + check code; the acceptance slip carries a QR code for portal/report.html.
-let ME = null, MGR = false, TASKS = [], ASG = [], NAMES = {}, PEOPLE = [], NOTIFS = [], TG = null, RETURNS = {};
+let ME = null, MGR = false, LEVEL = null, REPS = {}, TASKS = [], ASG = [], NAMES = {}, PEOPLE = [], NOTIFS = [], TG = null, RETURNS = {};
 const $ = (id) => document.getElementById(id);
 const VERIFY_URL = 'https://kegeyliqm.uz/portal/report.html';
 const CATS = ['report', 'plan', 'event', 'document', 'inspection', 'lesson', 'other'];
@@ -18,6 +18,8 @@ const canManage = (t) => t && (t.created_by === ME.user.id || isAdmin());
 const nm = (id) => NAMES[id]?.full_name || '—';
 const pos = (id) => NAMES[id]?.job_title || '';
 const isOverdue = (t, a) => t && t.status === 'open' && t.due_at && new Date(t.due_at) < Date.now() && (!a || OPEN_ST.includes(a.status));
+const childTasks = (asgId) => TASKS.filter(x => x.parent_assignment_id === asgId && x.status !== 'cancelled');
+const parentAsg = (tk) => tk && tk.parent_assignment_id ? ASG.find(a => a.id === tk.parent_assignment_id) : null;
 const lateDone = (t, a) => t.due_at && a.submitted_at && new Date(a.submitted_at) > new Date(t.due_at);
 
 (async () => {
@@ -26,8 +28,8 @@ const lateDone = (t, a) => t.due_at && a.submitted_at && new Date(a.submitted_at
   if (!isStaff(ME.profile)) return location.replace('dashboard.html');
   fillUser(ME.profile, ME.user);
   $('nav').innerHTML = navHtml('tk_title', ME.profile);
-  const { data: mgr } = await sb.rpc('can_assign_tasks');
-  MGR = !!mgr;
+  const { data: lvl } = await sb.rpc('task_level');   // 'director' (also admins), 'deputy' or null
+  LEVEL = lvl || null; MGR = !!LEVEL;
   $('newBtn').hidden = !MGR;
   $('pageSub').textContent = t(MGR ? 'tk_sub_mgr' : 'tk_sub_staff');
   $('bellBtn').onclick = toggleNotifs;
@@ -37,14 +39,16 @@ const lateDone = (t, a) => t.due_at && a.submitted_at && new Date(a.submitted_at
 })();
 
 async function load() {
-  const [tk, as, nf, tg] = await Promise.all([
+  const [tk, as, nf, tg, rp] = await Promise.all([
     sb.from('staff_tasks').select('*').order('created_at', { ascending: false }),
     sb.from('staff_task_assignees').select('*'),
     sb.from('notifications').select('*').order('created_at', { ascending: false }).limit(40),
-    sb.from('telegram_links').select('chat_id, username').eq('profile_id', ME.user.id).maybeSingle()
+    sb.from('telegram_links').select('chat_id, username').eq('profile_id', ME.user.id).maybeSingle(),
+    sb.from('staff_reports').select('id, assignment_id, status').not('assignment_id', 'is', null)
   ]);
   if (tk.error) return toast(niceError(tk.error), 'err');
   TASKS = tk.data || []; ASG = as.data || []; NOTIFS = nf.data || []; TG = tg.data || null;
+  REPS = {}; (rp.data || []).forEach(r => { REPS[r.assignment_id] = r; });   // reports written in the portal (sql/22)
   if (MGR && !PEOPLE.length) { const { data } = await sb.rpc('task_people'); PEOPLE = data || []; }
   if (MGR) {   // how many times each report was sent back (for the monthly report)
     const { data } = await sb.from('staff_task_events').select('assignment_id').eq('kind', 'returned');
@@ -92,7 +96,7 @@ function route() {
   if (MGR) tabs.push(['given', 'tk_tab_given'], ['review', 'tk_tab_review', reviewQueue().length], ['archive', 'tk_tab_archive'], ['stats', 'tk_tab_stats']);
   let cur = h.slice(1).split('/')[0];
   if (/^t\d+$/.test(cur)) { renderTabs(tabs, null); return viewTask(+cur.slice(1)); }
-  if (MGR && cur === 'new') { renderTabs(tabs, null); return viewForm(null); }
+  if (MGR && cur === 'new') { renderTabs(tabs, null); return viewForm(null, h.startsWith('#new/from/') ? +h.split('/')[2] : null); }
   if (MGR && cur === 'edit') { renderTabs(tabs, null); return viewForm(+h.split('/')[1]); }
   if (!tabs.some(x => x[0] === cur)) cur = MGR && !mineCount ? 'given' : 'mine';
   renderTabs(tabs, cur);
@@ -215,6 +219,7 @@ function viewGiven() {
     <div class="tk-list">${list.length ? list.map(tk => `<a class="card tk-card" href="#t${tk.id}">
       <div class="tk-card-top"><span class="tk-st t-${tk.status}">${esc(t('tk_ts_' + tk.status))}</span>${priTag(tk.priority)}${catTag(tk.category)}</div>
       <h3>${esc(tk.title)}</h3>
+      ${parentAsg(tk) && taskOf(parentAsg(tk).task_id) ? `<small class="tk-from">${icon('reply', 13)} ${esc(taskOf(parentAsg(tk).task_id).title)}</small>` : ''}
       <div class="tk-meta">${dueChip(tk)}<span>${icon('user', 14)} ${esc(nm(tk.created_by))}</span><span>${icon('users', 14)} ${asgOf(tk.id).length}</span></div>
       ${progress(tk)}</a>`).join('') : emptyState('check', t('tk_empty_given'))}</div>`;
   $('onlyMine').onchange = (e) => { state.onlyMine = e.target.checked; route(); };
@@ -238,9 +243,10 @@ function reviewCard(a, tk, withTitle) {
       : `<small class="tk-when muted">${icon('clock', 13)} ${esc(fmtDateTime(a.submitted_at))}${tk.due_at ? ` · ${esc(t(lateDone(tk, a) ? 'tk_late' : 'tk_on_time'))}` : ''}</small>`}
     ${a.report_text ? `<div class="rich tk-rtext">${richText(a.report_text)}</div>` : ''}
     <div class="file-list">${fileChips(a.report_files)}</div>
+    ${REPS[a.id] ? `<a class="btn sm" href="reports.html#r${REPS[a.id].id}">${icon('file', 15)} ${esc(t('rp_open_to_accept'))}</a></div>` : `
     <textarea class="tk-note" rows="2" placeholder="${esc(t('tk_note_opt'))}"></textarea>
     <div class="tk-acts"><button class="btn sm" data-approve="${a.id}">${icon('check', 15)} ${esc(t('tk_approve'))}</button>
-      <button class="btn ghost sm" data-return="${a.id}">${icon('reply', 15)} ${esc(t('tk_return'))}</button></div></div>`;
+      <button class="btn ghost sm" data-return="${a.id}">${icon('reply', 15)} ${esc(t('tk_return'))}</button></div></div>`}`;
 }
 function bindReview() {
   $('view').querySelectorAll('[data-approve]').forEach(b => b.onclick = () => {
@@ -419,6 +425,7 @@ async function viewTask(id) {
       <div class="card">
         <div class="tk-card-top"><span class="tk-st t-${tk.status}">${esc(t('tk_ts_' + tk.status))}</span>${priTag(tk.priority)}${catTag(tk.category)}</div>
         <h2 class="tk-h">${esc(tk.title)}</h2>
+        ${parentAsg(tk) && taskOf(parentAsg(tk).task_id) ? `<a class="tk-from" href="#t${parentAsg(tk).task_id}">${icon('reply', 14)} ${esc(t('tk_passed_from', { x: taskOf(parentAsg(tk).task_id).title, by: nm(taskOf(parentAsg(tk).task_id).created_by) }))}</a>` : ''}
         <div class="tk-meta">${dueChip(tk, mine)}<span>${icon('user', 14)} ${esc(t('tk_given_by'))}: ${esc(nm(tk.created_by))}</span><span>${icon('calendar', 14)} ${esc(fmtDate(tk.created_at))}</span></div>
         ${tk.description ? `<div class="rich">${richText(tk.description)}</div>` : ''}
         ${tk.files?.length ? `<h3 class="tk-sub">${esc(t('tk_files'))}</h3><div class="file-list">${fileChips(tk.files)}</div>` : ''}
@@ -443,7 +450,7 @@ async function viewTask(id) {
   if (need.length) { const { data } = await sb.rpc('task_names', { ids: need }); (data || []).forEach(p => { NAMES[p.id] = p; }); }
   const target = (e) => { const a = ASG.find(x => x.id === e.assignment_id); return a && a.assignee !== e.actor ? ' → ' + nm(a.assignee) : ''; };
   if ($('hist')) $('hist').innerHTML = (ev || []).map(e => `<div class="tk-ev"><span class="dot ${e.kind}"></span><div>
-      <b>${esc(nm(e.actor))}</b> ${esc(t('tk_ev_' + e.kind))}${esc(target(e))}${e.note ? `<q>${esc(e.note)}</q>` : ''}<small>${esc(fmtDateTime(e.at))}</small></div></div>`).join('') || '—';
+      <b>${esc(nm(e.actor))}</b> ${esc(e.kind === 'delegated' ? t('tk_ev_delegated', { n: e.note }) : t('tk_ev_' + e.kind))}${e.kind === 'delegated' ? '' : esc(target(e))}${e.note && e.kind !== 'delegated' ? `<q>${esc(e.note)}</q>` : ''}<small>${esc(fmtDateTime(e.at))}</small></div></div>`).join('') || '—';
 }
 
 function peopleRow(tk, a, manage) {
@@ -455,6 +462,8 @@ function peopleRow(tk, a, manage) {
   if (a.status === 'approved') body += `<div class="tk-approved"><span class="tk-no">${esc(a.report_no)}</span> · ${esc(fmtDate(a.reviewed_at))}
      <button class="btn ghost sm" data-slip="${a.id}">${icon('award', 15)} ${esc(t('tk_slip'))}</button></div>`;
   if (a.status === 'returned' && a.review_note) body += `<q class="tk-q">${esc(a.review_note)}</q>`;
+  if (REPS[a.id] && a.status !== 'submitted') body += `<a class="tk-from" href="reports.html#r${REPS[a.id].id}">${icon('file', 14)} ${esc(t('rp_written'))}</a>`;
+  body += subTasksHtml(a);
   return `<div class="tk-prow">${personRow(a.assignee, extra)}${body}</div>`;
 }
 
@@ -473,12 +482,37 @@ function myPanel(tk, a) {
     <label>${esc(t('tk_report_files'))}${tk.requires_file ? ' *' : ''}</label>
     <div class="file-list" id="rFiles"></div>
     <label class="btn ghost sm tk-pick">${icon('upload', 15)} ${esc(t('tk_choose_files'))}<input type="file" id="rPick" multiple hidden></label>
+    ${subFiles(a).length ? `<button type="button" class="btn ghost sm tk-pick" id="addSub">${icon('plus', 15)} ${esc(t('tk_add_sub_files', { n: subFiles(a).length }))}</button>` : ''}
     <div class="tk-acts"><button class="btn" id="submitBtn">${icon('send', 16)} ${esc(t('tk_submit'))}</button><span class="muted" id="upMsg"></span></div>`;
   else if (a.status === 'submitted') inner = `<p>${esc(t('tk_st_submitted'))} · ${esc(fmtDateTime(a.submitted_at))}</p><div class="file-list">${fileChips(a.report_files)}</div>`;
   else if (a.status === 'approved') inner = `<div class="tk-approved big">${icon('check', 20)} <div><b>${esc(t('tk_st_approved'))}</b> · <span class="tk-no">${esc(a.report_no)}</span><br>
     <small>${esc(nm(a.reviewed_by))} · ${esc(fmtDateTime(a.reviewed_at))}</small>${a.review_note ? `<q class="tk-q">${esc(a.review_note)}</q>` : ''}</div></div>
     <div class="file-list">${fileChips(a.report_files)}</div><button class="btn ghost sm" data-slip="${a.id}">${icon('award', 15)} ${esc(t('tk_slip'))}</button>`;
-  return `<div class="card tk-my"><div class="card-h"><h2><span class="ic">${icon('file', 18)}</span> ${esc(t('tk_report'))}</h2>${stBadge(a, tk)}</div>${inner}</div>`;
+  const canPass = MGR && open && ['assigned', 'accepted', 'returned'].includes(a.status);
+  const pass = canPass ? `<div class="tk-pass"><div><b>${esc(t('tk_pass_on'))}</b><small class="muted">${esc(t('tk_pass_hint'))}</small></div>
+      <a class="btn ghost sm" href="#new/from/${a.id}">${icon('users', 15)} ${esc(t('tk_pass_on'))}</a></div>` : '';
+  const wr = REPS[a.id];
+  const write = wr ? `<div class="tk-pass"><div><b>${icon('file', 15)} ${esc(t('rp_written'))}</b><small class="muted">${esc(t('rp_st_' + wr.status))}</small></div>
+      <a class="btn ghost sm" href="reports.html#${['draft', 'returned'].includes(wr.status) ? 'edit/' + wr.id : 'r' + wr.id}">${icon(['draft', 'returned'].includes(wr.status) ? 'edit' : 'file', 15)} ${esc(t(['draft', 'returned'].includes(wr.status) ? 'rp_edit' : 'tk_open'))}</a></div>`
+    : open && ['assigned', 'accepted', 'returned'].includes(a.status) ? `<div class="tk-pass"><div><b>${esc(t('rp_write_here'))}</b><small class="muted">${esc(t('rp_write_hint'))}</small></div>
+      <a class="btn sm" href="reports.html#new/task/${a.id}">${icon('edit', 15)} ${esc(t('rp_write_here'))}</a></div>` : '';
+  return `<div class="card tk-my"><div class="card-h"><h2><span class="ic">${icon('file', 18)}</span> ${esc(t('tk_report'))}</h2>${stBadge(a, tk)}</div>${pass}${write}${subTasksHtml(a)}${inner}</div>`;
+}
+// Tasks a deputy passed on from one assignment, with progress
+function subTasksHtml(a) {
+  const kids = childTasks(a.id);
+  if (!kids.length) return '';
+  return `<div class="tk-subs"><h3 class="tk-sub">${icon('users', 15)} ${esc(t('tk_sub_tasks'))}</h3>${kids.map(k => {
+    const as = asgOf(k.id).filter(x => x.status !== 'declined');
+    const done = as.filter(x => x.status === 'approved').length;
+    return `<a class="tk-subrow" href="#t${k.id}"><span><b>${esc(k.title)}</b><small class="muted">${esc(t('tk_passed_to', { n: as.length }))} · ${esc(nm(k.created_by))}</small></span>
+      <span class="tk-mini"><i style="width:${as.length ? Math.round(100 * done / as.length) : 0}%"></i></span><small>${done}/${as.length}</small></a>`;
+  }).join('')}</div>`;
+}
+// Files of accepted reports from the tasks passed on (they can go into the combined report)
+function subFiles(a) {
+  return childTasks(a.id).flatMap(k => asgOf(k.id).filter(x => x.status === 'approved')
+    .flatMap(x => (x.report_files || []).map(f => ({ ...f, from: x.assignee }))));
 }
 
 function bindTask(tk, mine) {
@@ -507,6 +541,10 @@ function bindTask(tk, mine) {
       $('rFiles').querySelectorAll('[data-rm]').forEach(b => b.onclick = (e) => { e.stopPropagation(); files.splice(+b.dataset.rm, 1); draw(); });
     };
     draw();
+    if ($('addSub')) $('addSub').onclick = () => {
+      subFiles(mine).forEach(f => { if (!files.some(x => x.path === f.path)) files.push({ path: f.path, name: `${nm(f.from)} — ${f.name}`, size: f.size, type: f.type, sha256: f.sha256 }); });
+      draw(); $('addSub').hidden = true;
+    };
     $('rPick').onchange = (e) => {
       for (const f of e.target.files) {
         if (f.size > MAX_REPORT) { toast(t('file_too_big', { x: f.name }), 'err'); continue; }
@@ -574,28 +612,34 @@ function toLocalInput(d) {
   const x = new Date(d); x.setMinutes(x.getMinutes() - x.getTimezoneOffset());
   return x.toISOString().slice(0, 16);
 }
-function viewForm(id) {
-  const tk = id ? taskOf(id) : null;
+function viewForm(id, fromAsg) {
+  let tk = id ? taskOf(id) : null;
   if (id && (!tk || !canManage(tk))) { location.hash = '#given'; return; }
+  // Passing on a task given to me: start from a copy of it (title, text, files, deadline)
+  const from = fromAsg ? ASG.find(a => a.id === fromAsg && a.assignee === ME.user.id) : null;
+  const src = from ? taskOf(from.task_id) : null;
+  if (fromAsg && !src) { location.hash = '#mine'; return; }
   const chosen = new Set();
-  const files = (tk?.files || []).map(f => ({ ...f }));
+  const files = ((tk || src)?.files || []).map(f => ({ ...f }));
   const def = new Date(Date.now() + 3 * 86400000); def.setHours(17, 0, 0, 0);
-  $('view').innerHTML = `<a class="back" href="${tk ? '#t' + tk.id : '#given'}">${icon('arrowLeft', 16)} ${esc(t('tk_back'))}</a>
+  const base = tk || src;
+  $('view').innerHTML = `<a class="back" href="${tk ? '#t' + tk.id : src ? '#t' + src.id : '#given'}">${icon('arrowLeft', 16)} ${esc(t('tk_back'))}</a>
   <div class="tk-form">
     <div class="card">
-      <h2 class="tk-h">${esc(t(tk ? 'tk_edit' : 'tk_new'))}</h2>
-      <label for="fTitle">${esc(t('tk_f_title'))}</label><input id="fTitle" maxlength="200" placeholder="${esc(t('tk_f_title_ph'))}" value="${esc(tk?.title || '')}">
-      <label for="fDesc">${esc(t('tk_f_desc'))}</label><textarea id="fDesc" rows="6">${esc(tk?.description || '')}</textarea>
+      <h2 class="tk-h">${esc(t(tk ? 'tk_edit' : src ? 'tk_pass_on' : 'tk_new'))}</h2>
+      ${src ? `<div class="tk-from box">${icon('reply', 15)} ${esc(t('tk_passed_from', { x: src.title, by: nm(src.created_by) }))}<br><small class="muted">${esc(t('tk_pass_hint'))}</small></div>` : ''}
+      <label for="fTitle">${esc(t('tk_f_title'))}</label><input id="fTitle" maxlength="200" placeholder="${esc(t('tk_f_title_ph'))}" value="${esc(base?.title || '')}">
+      <label for="fDesc">${esc(t('tk_f_desc'))}</label><textarea id="fDesc" rows="6">${esc(base?.description || '')}</textarea>
       <label>${esc(t('tk_f_attach'))}</label><div class="file-list" id="fFiles"></div>
       <label class="btn ghost sm tk-pick">${icon('upload', 15)} ${esc(t('tk_choose_files'))}<input type="file" id="fPick" multiple hidden></label>
       ${tk ? '' : `<label>${esc(t('tk_f_people'))}</label><div id="fPeople"></div>`}
     </div>
     <aside class="card">
       <div class="fgrid one">
-        <div><label for="fCat">${esc(t('tk_cat'))}</label><select id="fCat">${CATS.map(c => `<option value="${c}" ${(tk?.category || 'report') === c ? 'selected' : ''}>${esc(t('tk_cat_' + c))}</option>`).join('')}</select></div>
-        <div><label for="fPri">${esc(t('tk_pri'))}</label><select id="fPri">${PRIS.map(p => `<option value="${p}" ${(tk?.priority || 'normal') === p ? 'selected' : ''}>${esc(t('tk_pri_' + p))}</option>`).join('')}</select></div>
-        <div><label for="fDue">${esc(t('tk_f_due'))}</label><input id="fDue" type="datetime-local" value="${toLocalInput(tk ? tk.due_at : def)}"></div>
-        <label class="tk-check"><input type="checkbox" id="fNeed" ${tk?.requires_file === false ? '' : 'checked'}> ${esc(t('tk_f_needfile'))}</label>
+        <div><label for="fCat">${esc(t('tk_cat'))}</label><select id="fCat">${CATS.map(c => `<option value="${c}" ${(base?.category || 'report') === c ? 'selected' : ''}>${esc(t('tk_cat_' + c))}</option>`).join('')}</select></div>
+        <div><label for="fPri">${esc(t('tk_pri'))}</label><select id="fPri">${PRIS.map(p => `<option value="${p}" ${(base?.priority || 'normal') === p ? 'selected' : ''}>${esc(t('tk_pri_' + p))}</option>`).join('')}</select></div>
+        <div><label for="fDue">${esc(t('tk_f_due'))}</label><input id="fDue" type="datetime-local" value="${toLocalInput(tk ? tk.due_at : src?.due_at ? new Date(new Date(src.due_at) - 86400000) : def)}"></div>
+        <label class="tk-check"><input type="checkbox" id="fNeed" ${base?.requires_file === false ? '' : 'checked'}> ${esc(t('tk_f_needfile'))}</label>
       </div>
       <button class="btn tk-wide" id="fSave">${icon(tk ? 'check' : 'send', 16)} ${esc(t(tk ? 'save_changes' : 'tk_give'))}</button>
       <span class="muted" id="fMsg"></span>
@@ -630,7 +674,7 @@ function viewForm(id) {
         const ok = await act('task_update', { p_task: tk.id, ...common }, t('saved'));
         if (ok) location.hash = '#t' + tk.id;
       } else {
-        const newId = await act('task_create', { ...common, p_assignees: [...chosen] }, t('tk_given_ok'));
+        const newId = await act('task_create', { ...common, p_assignees: [...chosen], p_parent: from ? from.id : null }, t('tk_given_ok'));
         if (newId) location.hash = '#t' + newId;
       }
     } catch (e) { toast(niceError(e), 'err'); }

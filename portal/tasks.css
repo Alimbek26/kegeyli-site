@@ -182,3 +182,17 @@
 .db-tk-chips .db-red { background: var(--redbg); color: var(--red); border-color: transparent; }
 .db-tk-chips .db-gold { background: var(--goldbg); color: #a06a00; border-color: transparent; }
 .slip .rep-t td:nth-child(2), .slip .rep-t th:nth-child(2) { width: 36%; }
+/* passing a task on */
+.tk-from { display: inline-flex; gap: 6px; align-items: center; font-size: 13px; color: var(--soft); text-decoration: none; margin: 2px 0 4px; }
+a.tk-from:hover { color: var(--teal); }
+.tk-from.box { display: block; padding: 10px 12px; background: var(--tealbg); color: var(--teal); border-radius: 10px; margin: 10px 0 2px; font-weight: 600; }
+.tk-pass { display: flex; gap: 12px; align-items: center; justify-content: space-between; padding: 10px 12px; border: 1.5px dashed var(--line); border-radius: 12px; margin-bottom: 12px; }
+.tk-pass > div { display: grid; }
+.tk-subs { margin: 8px 0 12px; }
+.tk-prow .tk-subs { margin-left: 46px; }
+.tk-subrow { display: flex; gap: 10px; align-items: center; padding: 8px 10px; border: 1px solid var(--line); border-radius: 10px; margin-top: 6px; text-decoration: none; color: var(--ink); }
+.tk-subrow:hover { border-color: var(--teal); }
+.tk-subrow > span:first-child { flex: 1; display: grid; }
+.tk-mini { width: 60px; height: 6px; border-radius: 3px; background: var(--line); overflow: hidden; }
+.tk-mini i { display: block; height: 100%; background: var(--green); }
+@media (max-width: 860px) { .tk-prow .tk-subs { margin-left: 0; } .tk-pass { flex-direction: column; align-items: stretch; } }

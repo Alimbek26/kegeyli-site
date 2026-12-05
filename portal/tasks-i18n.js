@@ -219,5 +219,14 @@ Object.assign(TR, {
   tk_db_none: L('Házirshe orınlaytuǵın tapsırma joq.', 'Nothing to do right now.', 'Hozircha bajariladigan topshiriq yo‘q.', 'Сейчас нет поручений.'),
   tk_db_all: L('Barlıq tapsırmalar', 'All tasks', 'Barcha topshiriqlar', 'Все поручения'),
   tk_db_month: L('Usı ay', 'This month', 'Shu oy', 'Этот месяц'),
+  // passing a task on (deputies)
+  tk_pass_on: L('Xızmetkerlerge tapsırıw', 'Pass on to staff', 'Xodimlarga topshirish', 'Передать сотрудникам'),
+  tk_pass_hint: L('Siz juwapker bolıp qalasız: xızmetkerlerdiń esabatların qabıl etip, direktorǵa ulıwma esabat jiberesiz.', 'You stay responsible: accept your staff’s reports, then send one combined report to the director.', 'Siz javobgar bo‘lib qolasiz: xodimlar hisobotlarini qabul qilib, direktorga umumiy hisobot yuborasiz.', 'Ответственность остаётся за вами: примите отчёты сотрудников и отправьте директору общий отчёт.'),
+  tk_passed_from: L('Tapsırma: «{x}» ({by})', 'From the task “{x}” ({by})', 'Topshiriq: «{x}» ({by})', 'Из поручения «{x}» ({by})'),
+  tk_sub_tasks: L('Xızmetkerlerge tapsırılǵan', 'Passed on to staff', 'Xodimlarga topshirilgan', 'Передано сотрудникам'),
+  tk_passed_to: L('{n} adamǵa', 'to {n} people', '{n} kishiga', '{n} чел.'),
+  tk_passed_to_one: L('1 adamǵa', 'to 1 person', '1 kishiga', '1 чел.'),
+  tk_add_sub_files: L('Qabıl etilgen esabatlardı qosıw ({n} fayl)', 'Add accepted staff reports ({n} files)', 'Qabul qilingan hisobotlarni qo‘shish ({n} fayl)', 'Добавить принятые отчёты ({n} файл.)'),
+  tk_ev_delegated: L('{n} xızmetkerge tapsırdı', 'passed it on to {n} staff', '{n} xodimga topshirdi', 'передал(а) {n} сотрудникам'),
 });
 applyI18n();
