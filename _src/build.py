@@ -1270,10 +1270,14 @@ def page(lang, sub=""):
     _fl = lambda L: "".join(f'<li><a href="{h}">{n}</a></li>' for h, n in L)
     SPN = {"kaa": "Mektep profili (EN, PDF)", "en": "School Profile (PDF)", "uz": "Maktab profili (EN, PDF)", "ru": "Профиль школы (EN, PDF)"}[lang]
     _fh = lambda k: href(lang, sub, lang, k)
-    foot_school = _fl([(_fh("about/"), t["nav"][0]), (_fh(HIS.SUB), HIS.NAME[i]), (_fh("leadership/"), t["lead_h"]), (_fh("teachers/"), t["teach_h"]), (_fh(INTL.SUB), INTL.NAME[i]), (_fh(CG.SUB), CG.NAME[i]), (_fh(CIS.SUB), CIS.NAME[i]), (_fh(JOBS.SUB), JOBS.NAME[i]), (_fh(DON.SUB), DON.NAME[i]), (_fh(LG.SUB), LG.NAME[i]), (_fh(WN.SUB), WN.NAME[i]), (_fh(POL.SUB), POL.NAME[i]), (f"{up}school-profile/", SPN), (_fh(SUP.SUB), SUP.NAME[i])])
-    foot_results = _fl([(_fh("graduates/"), GT["title"][i]), (_fh(ALU.SUB), ALU.NAME[i]), (_fh("achievements/"), ACH.NAME["achievements/"][i]), (_fh("results/"), RS.NAME[i]), (_fh(CV.SUB), CV.NAME[i]), (f"{up}cert-desk/", CD.NAME[i]), (f"{up}absence-desk/", ABS.DESK_NAME[i])])
+    # Footer: the main columns keep what visitors look for; reference pages and staff tools sit in one quiet row below
+    foot_school = _fl([(_fh("about/"), t["nav"][0]), (_fh(HIS.SUB), HIS.NAME[i]), (_fh("leadership/"), t["lead_h"]), (_fh("teachers/"), t["teach_h"]), (_fh(INTL.SUB), INTL.NAME[i]), (_fh(CIS.SUB), CIS.NAME[i]), (_fh(JOBS.SUB), JOBS.NAME[i]), (_fh(DON.SUB), DON.NAME[i])])
+    foot_results = _fl([(_fh("graduates/"), GT["title"][i]), (_fh(ALU.SUB), ALU.NAME[i]), (_fh("achievements/"), ACH.NAME["achievements/"][i]), (_fh("results/"), RS.NAME[i]), (_fh(CV.SUB), CV.NAME[i])])
+    _lock = _I('<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>')
+    foot_more = ("".join(f'<li><a href="{h}">{n}</a></li>' for h, n in [(f"{up}school-profile/", SPN), (_fh(CG.SUB), CG.NAME[i]), (_fh(POL.SUB), POL.NAME[i]), (_fh(WN.SUB), WN.NAME[i]), (_fh(LG.SUB), LG.NAME[i]), (_fh(SUP.SUB), SUP.NAME[i])])
+                 + f'<li class="sfstaff">{_lock}<a href="{up}cert-desk/" rel="nofollow">{CD.NAME[i]}</a> · <a href="{up}absence-desk/" rel="nofollow">{ABS.DESK_NAME[i]}</a></li>')
     foot_students = _fl([(_fh("admission/"), t["nav"][2]), (_fh("parents/"), EX.NAME["parents/"][i]), (_fh("timetable/"), TT_TXT["title"][i]), (_fh(CAL.SUB), CAL.NAME[i]), (_fh(CLB.SUB), CLB.NAME[i]), (_fh("study/"), STD.NAME[i]), (f"{up}portal/forum.html?lang={lang}", FORUM_NAME[i]), (_fh("canteen/"), CN.NAME[i]), (_fh(GAL.SUB), GAL.NAME[i])])
-    foot_abroad = _fl([(href(lang, sub, lang, CSL.SUB), CSL.NAME[i]), (href(lang, sub, lang, CRD.SUB), CRD.NAME[i])] + [(href(lang, sub, lang, k), AB.SUBNAME[k][i]) for k in ("abroad/", "abroad/plan/", "abroad/scholarships/", "abroad/calendar/", "abroad/checklist/", "abroad/calculator/", "abroad/sat/", "ielts/")])
+    foot_abroad = _fl([(href(lang, sub, lang, CSL.SUB), CSL.NAME[i]), (href(lang, sub, lang, CRD.SUB), CRD.NAME[i])] + [(href(lang, sub, lang, k), AB.SUBNAME[k][i]) for k in ("abroad/", "abroad/scholarships/", "abroad/calendar/", "abroad/sat/", "ielts/")])
     school = {
       "@context": "https://schema.org", "@type": "School", "name": t["brand"],
       "alternateName": [T[l]["brand"] for l in ORDER if l != lang] + ["Kegeyli QM", "Kegeyli IM"],
@@ -1439,8 +1443,10 @@ def page(lang, sub=""):
         else:
             inner = f'<div class="grid">{"".join(person_card(*x, lang) for x in LEADERS)}</div>'
         mid = f'<a href="{href(lang, sub, lang, GM.SUB)}">{GM.NAME[i]}</a> <span aria-hidden="true">›</span> ' if sub.startswith("games/") and sub != GM.SUB else PRJ.crumbs(sub, i, lambda k: href(lang, sub, lang, k)) if sub in PRJ.SUBS[1:] else (f'<a href="{href(lang, sub, lang, "abroad/")}">{AB.NAME[i]}</a> <span aria-hidden="true">›</span> <a href="{href(lang, sub, lang, "abroad/scholarships/")}">{AB.SUBNAME["abroad/scholarships/"][i]}</a> <span aria-hidden="true">›</span> ' if sub == HU.SUB else KG.crumbs(sub, i, lambda k: href(lang, sub, lang, k)) if sub in KG.SUBS else f'<a href="{href(lang, sub, lang, "news/")}">{NW.NAME[i]}</a> <span aria-hidden="true">›</span> ' if sub in NW.PSUBS else f'<a href="{href(lang, sub, lang, "teachers/")}">{t["teach_h"]}</a> <span aria-hidden="true">›</span> <a href="{href(lang, sub, lang, SEM.SUB)}">{SEM.TAB[i]}</a> <span aria-hidden="true">›</span> ' if sub in SEM.PSUBS else f'<a href="{href(lang, sub, lang, CLB.SUB)}">{CLB.NAME[i]}</a> <span aria-hidden="true">›</span> ' if (sub == CLB.JSUB or sub in CLB.CSUBS) else f'<a href="{href(lang, sub, lang, "achievements/")}">{ACH.NAME["achievements/"][i]}</a> <span aria-hidden="true">›</span> ' if sub in ACH.SUBS[1:] else f'<a href="{href(lang, sub, lang, "canteen/")}">{CN.NAME[i]}</a> <span aria-hidden="true">›</span> ' if sub in CN.SUBS[1:] else RS.crumbs(sub, i, lambda k: href(lang, sub, lang, k)) if sub in RS.SUBS[1:] else f'<a href="{href(lang, sub, lang, "teachers/")}">{t["teach_h"]}</a> <span aria-hidden="true">›</span> ' if sub in TP.SUB or sub in ("teachers/class-teachers/", "teachers/by-class/", SEM.SUB) else f'<a href="{href(lang, sub, lang, "leadership/")}">{t["lead_h"]}</a> <span aria-hidden="true">›</span> ' if sub in LP.SUB else f'<a href="{href(lang, sub, lang, "documents/")}">{EX.NAME["documents/"][i]}</a> <span aria-hidden="true">›</span> ' if sub.startswith("documents/") and sub != "documents/" else f'<a href="{href(lang, sub, lang, INTL.SUB)}">{INTL.NAME[i]}</a> <span aria-hidden="true">›</span> ' if sub in (CG.SUB, CIS.SUB) else ALU.pcrumbs(sub, i, lambda k: href(lang, sub, lang, k)) if sub in ALU.PSUBS else f'<a href="{href(lang, sub, lang, ALU.SUB)}">{ALU.NAME[i]}</a> <span aria-hidden="true">›</span> ' if sub in ALU.CSUBS else f'<a href="{href(lang, sub, lang, ALU.SUB)}">{ALU.NAME[i]}</a> <span aria-hidden="true">›</span> <a href="{href(lang, sub, lang, ALU.chref(ALU.SSUBS[sub][0]))}">{ALU.pname(ALU.chref(ALU.SSUBS[sub][0]), i)}</a> <span aria-hidden="true">›</span> ' if sub in ALU.SSUBS else f'<a href="{href(lang, sub, lang, INTL.SUB)}">{INTL.NAME[i]}</a> <span aria-hidden="true">›</span> <a href="{href(lang, sub, lang, CG.SUB)}">{CG.NAME[i]}</a> <span aria-hidden="true">›</span> ' if sub == CC.SUB else f'<a href="{href(lang, sub, lang, CSL.SUB)}">{CSL.NAME[i]}</a> <span aria-hidden="true">›</span> ' if sub == CRD.SUB else f'<a href="{href(lang, sub, lang, "admission/")}">{t["nav"][2]}</a> <span aria-hidden="true">›</span> ' if sub == DTM.SUB else f'<a href="{href(lang, sub, lang, EVT.SUB)}">{EVT.NAME[i]}</a> <span aria-hidden="true">›</span> ' if sub in SPK.SUBS else "")
-        body = (f'<section class="pagehead"><div class="wrap"><nav class="crumbs" aria-label="breadcrumb"><a href="{home}">{TL["home"][i]}</a> <span aria-hidden="true">›</span> {mid}<span>{name}</span></nav>'
-                f'<h1>{name}</h1></div></section><div class="orn"></div>'
+        _h2 = _re.search(r"<h2\b[^>]*>(.*?)</h2>", inner[:6000], _re.S)
+        _dup = bool(_h2) and _re.sub(r"<[^>]+>", "", _h2.group(1)).strip() == _re.sub(r"<[^>]+>", "", name).strip()
+        body = (f'<section class="pagehead{" slim" if _dup else ""}"><div class="wrap"><nav class="crumbs" aria-label="breadcrumb"><a href="{home}">{TL["home"][i]}</a> <span aria-hidden="true">›</span> {mid}<span>{name}</span></nav>'
+                f'<h1{" class=vh" if _dup else ""}>{name}</h1></div></section><div class="orn"></div>'
                 f'<section class="band" id="{sub.strip("/")}"><div class="wrap">{inner}</div></section>')
     # share card (Open Graph image)
     if sub == "":
@@ -1540,6 +1546,7 @@ def page(lang, sub=""):
       <li>{SOC['clk']}<span>{t['hours']}</span></li>
     </ul></div>
   </div>
+  <div class="wrap"><ul class="sflinks">{foot_more}</ul></div>
   <div class="sfbar"><div class="wrap"><span>© 2022–2026 {t['brand']}. {t['rights'].replace('© 2026 ','')}</span><span>{t['footer_dir']}</span><span>{FOOT[lang][6]}: <a href="{href(lang, sub, lang, 'leadership/alimbek-jumamuratov/')}">Alimbek Jumamuratov</a></span><span class="gcv" id="gcv" hidden><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.500-7 10-7 10 7 10 7-3.500 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><span>{VIEWS_TXT[lang][0]}: <b id="gcp">…</b></span><span>{VIEWS_TXT[lang][1]}: <b id="gct">…</b></span></span><span class="onl" id="onl" hidden><i aria-hidden="true"></i>{ONLINE_TXT[lang]}: <b id="onc">1</b></span><a href="#top" class="sftop">{FOOT[lang][4]} ↑</a></div></div>
 </footer>
 
@@ -1608,6 +1615,10 @@ VIDEO_TXT = {
 THEMETXT = {"kaa": "Jaqtı yamasa qarańǵı tema", "en": "Light or dark theme", "uz": "Yorug‘ yoki qorong‘i mavzu", "ru": "Светлая или тёмная тема"}
 SKIPTXT = {"kaa": "Tiykarǵı mazmunǵa ótiw", "en": "Skip to main content", "uz": "Asosiy mazmunga o‘tish", "ru": "Перейти к основному содержанию"}
 
+HPROOF = {"kaa": ("pitkeriwshi joqarı oqıw orınlarında", "ChSB sapa kórsetkishi", "milliy sertifikat imtihanı, 2025/2026"),
+          "en": ("of graduates go on to university", "ChSB quality rate", "national certificate exams, 2025/26"),
+          "uz": ("bitiruvchilar oliygohlarda", "ChSB sifat ko‘rsatkichi", "milliy sertifikat imtihoni, 2025/2026"),
+          "ru": ("выпускников учатся в вузах", "качество знаний по ЧСБ", "экзаменов на нацсертификат, 2025/26")}
 def home_body(lang, t, i, up):
     _mx = max(sum(1 for x in TEACHERS if x[1] == k) for k in SUBJECTS)
     subj_tags = "".join(
@@ -1626,7 +1637,13 @@ def home_body(lang, t, i, up):
             ring = f'<svg class="rsring" viewBox="0 0 44 44"><circle cx="22" cy="22" r="18" class="rb"/><circle cx="22" cy="22" r="18" class="rf" stroke-dasharray="{p*1.131:.1f} 113.1" transform="rotate(-90 22 22)"/></svg>'
         ic, col = _RI[k % len(_RI)]
         return f'<div class="stat rsc" style="--rc:{col}"><span class="rsi">{ic}</span><div class="rsn"><b>{n}</b>{ring}</div><span class="rsl">{l}</span></div>'
-    stats = "".join(_rs(k, n, l) for k, (n, l) in enumerate(t["results"]))
+    # the teacher figure follows the teacher list (it used to be typed by hand and fell out of date)
+    _pct = f"{100 * high / len(TEACHERS):.1f}".replace(".", "." if lang == "en" else ",") + "%"
+    _res = [(str(len(TEACHERS)), _re.sub(r"\d+[.,]\d+%", _pct, l)) if _re.fullmatch(r"\d+", n) and _re.search(r"\d+[.,]\d+%", l) and k == 4 else (n, l)
+            for k, (n, l) in enumerate(t["results"])]
+    stats = "".join(_rs(k, n, l) for k, (n, l) in enumerate(_res))
+    # three headline numbers for the hero: graduates at university, ChSB quality, national certificates
+    proof = "".join(f'<a class="hpf" href="achievements/"><b>{_res[k][0]}</b><span>{HPROOF[lang][j]}</span></a>' for j, k in enumerate((0, 1, 2)))
     _fk = ["pin", "focus", "meal", "clock", "cal"]
     facts = "".join(f"<li>{fi(_fk[n] if n < len(_fk) else 'cal')}<b>{k}</b><span>{v}</span></li>" for n, (k, v) in enumerate(t["facts"]))
     _SC = [(_I('<path d="M5 8h6M8 5v6M14 5.500l5 5M19 5.500l-5 5M5 18h6M14 18h5M16.500 15.500v5"/>'), "#2a7fd1", None), (_I('<path d="M4 5h16v11H9l-4 4v-4H4z"/><path d="M8 9h8M8 12h5"/>'), "#7c3aed", "ielts/"),
@@ -1654,6 +1671,7 @@ def home_body(lang, t, i, up):
     <p class="hkick">{HKICK[lang]}</p>
     <h1 id="t">{t['brand']}</h1>
     <p class="lead">{t['lead']}</p>
+    <div class="hproof">{proof}</div>
     <div class="hbtns">
       <a class="hb1 t-adm" href="admission/">{NAV_ICON['admission'][0]}{t['btn_adm']}</a>
       <a class="hb1 alt t-tt" href="timetable/">{NAV_ICON['timetable'][0]}{TT_TXT['title'][i]}</a>
@@ -1664,9 +1682,17 @@ def home_body(lang, t, i, up):
 </section>
 
 {ANN.home(LI[lang], lambda k: k)}
-{UPC.home_band(lang, CAL.SUB, "admission/")}
 
-{WN.home_band(lang, WN.SUB)}
+<section id="results" class="band results">
+  <div class="wrap">
+    <h2>{t['results_h']}</h2>
+    <div class="stats">{stats}</div>
+    <p class="note">{t['results_note']}</p>
+    <p class="btns" style="margin-top:18px"><a class="btn p" href="achievements/">{ACH.NAME['achievements/'][i]} →</a><a class="btn s" href="graduates/">{GT['more'][i]} →</a></p>
+  </div>
+</section>
+
+{UPC.home_band(lang, CAL.SUB, "admission/")}
 
 <section id="about" class="band hab">
   <div class="wrap two">
@@ -1690,12 +1716,22 @@ def home_body(lang, t, i, up):
   </div>
 </section>
 
-<section id="results" class="band results">
+<section id="news" class="band news">
   <div class="wrap">
-    <h2>{t['results_h']}</h2>
-    <div class="stats">{stats}</div>
-    <p class="note">{t['results_note']}</p>
-    <p class="btns" style="margin-top:18px"><a class="btn p" href="achievements/">{ACH.NAME['achievements/'][i]} →</a><a class="btn s" href="graduates/">{GT['more'][i]} →</a></p>
+    <h2>{t['nav'][3]}</h2>
+    <div class="ngrid">{NW.cards(i, 3, up)}</div>{NW.VIEWS_JS}
+    <p class="btns" style="margin-top:20px"><a class="btn p" href="news/">{NW.ALL[i]} →</a><a class="btn s" href="{TG}" rel="noopener">{t['news_btn']}</a></p>
+  </div>
+</section>
+
+<section id="teachers" class="band alt tband">
+  <div class="wrap tbwrap">
+    <div>
+      <h2>{t['teach_h']}</h2>
+      <p>{t['teach_p'].format(n=len(TEACHERS)).split('. ')[0].rstrip('.')}.</p>
+    </div>
+    {teach_stats}
+    <p><a class="btn p" href="teachers/">{TL['all_teachers'][i]} ({len(TEACHERS)}) →</a></p>
   </div>
 </section>
 
@@ -1709,42 +1745,15 @@ def home_body(lang, t, i, up):
   </div>
 </section>
 
-<section id="teachers" class="band alt">
-  <div class="wrap">
-    <h2>{t['teach_h']}</h2>
-    <p>{t['teach_p'].format(n=len(TEACHERS))}</p>
-    {teach_stats}
-    <ul class="subgrid">{subj_tags}</ul>
-    <p style="margin-top:20px"><a class="btn p" href="teachers/">{TL['all_teachers'][i]} ({len(TEACHERS)}) →</a></p>
-  </div>
-</section>
-
-<section id="admission" class="band">
-  <div class="wrap">
-    <h2>{t['nav'][2]}</h2>
-    <p>{t['adm_p']}</p>
-    <div class="astrip">{"".join(f'<div class="astat"><b>{a}</b><span>{b}</span></div>' for a, b in EX.AX["strip"][i])}</div>
-    <div class="btns"><a class="btn p" href="admission/">{t['btn_adm']} →</a><a class="btn s" href="https://ariza.piima.uz" rel="noopener">{EX.X["a_apply"][i]}</a></div>
-  </div>
-</section>
-
-<section id="news" class="band alt news">
-  <div class="wrap">
-    <h2>{t['nav'][3]}</h2>
-    <div class="ngrid">{NW.cards(i, 3, up)}</div>{NW.VIEWS_JS}
-    <p class="btns" style="margin-top:20px"><a class="btn p" href="news/">{NW.ALL[i]} →</a><a class="btn s" href="{TG}" rel="noopener">{t['news_btn']}</a></p>
-  </div>
-</section>
-
 {gallery}
-<section id="faq" class="band">
+<section id="faq" class="band alt">
   <div class="wrap" style="max-width:820px">
     <h2>{t['faq_h']}</h2>
     {faqs}
   </div>
 </section>
 
-<section id="contact" class="band alt">
+<section id="contact" class="band">
   <div class="wrap">
     <h2>{t['nav'][5]}</h2>
     <ul class="facts ctmini">
