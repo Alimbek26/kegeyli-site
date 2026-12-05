@@ -4200,3 +4200,4 @@ button.hu-fld{cursor:pointer}button.hu-fld:hover{border-color:var(--teal)}
 /* homepage results: two compact columns on phones instead of six tall cards */
 @media(max-width:640px){.results .stats{grid-template-columns:1fr 1fr!important;gap:10px}.results .rsc{padding:14px 13px!important;gap:6px;align-content:start}.results .rsi{display:none}.results .rsn{min-height:0}.results .rsn b{font-size:27px}.results .rsring{width:28px;height:28px;flex:none}.results .rsl{font-size:12.5px;line-height:1.38}.results .rsc:after{width:60px;height:60px;right:-22px;top:-22px}}
 .hpf span{overflow-wrap:anywhere;hyphens:auto}
+@media(min-width:900px){.hero2 .hpic img{object-position:46.5% 50%}}

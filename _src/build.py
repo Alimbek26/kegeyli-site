@@ -1666,7 +1666,7 @@ def home_body(lang, t, i, up):
     faqs = EX.faq_html(t)
     c = t["contact_labels"]
     return f"""<section class="hero hero2" aria-labelledby="t">
-  <div class="hpic"><img src="{up}photos/school.jpg" alt="{t['brand']}" width="1206" height="1180" fetchpriority="high"></div>
+  <div class="hpic"><img src="{up}photos/school.jpg" alt="{t['brand']}" width="1440" height="810" fetchpriority="high"></div>
   <div class="htxt">
     <p class="hkick">{HKICK[lang]}</p>
     <h1 id="t">{t['brand']}</h1>
