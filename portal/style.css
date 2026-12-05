@@ -32,19 +32,26 @@ header.top {
   background: color-mix(in srgb, var(--card) 88%, transparent);
   backdrop-filter: blur(10px); border-bottom: 1px solid var(--line);
 }
-.bar { max-width: 1200px; margin: 0 auto; padding: 10px 20px; display: flex; align-items: center; gap: 16px; }
-.brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--ink); margin-right: auto; }
+.bar { max-width: 1440px; margin: 0 auto; padding: 10px 20px; display: flex; align-items: center; gap: 16px; }
+.brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--ink); flex: none; margin-right: auto; }
+.brand b, .brand small { white-space: nowrap; }
 .brand img { width: 38px; height: 38px; border-radius: 10px; object-fit: cover; }
 .brand b { display: block; font-family: Unbounded, Inter, sans-serif; font-size: 14px; font-weight: 600; }
 .brand small { display: block; color: var(--soft); font-size: 12px; margin-top: -2px; }
-.tabs { display: flex; gap: 4px; }
+/* The menu never overlaps: when the labels do not fit, config.js adds .compact (icons only, the current page keeps
+   its label, every icon has a tooltip). If even that is too wide, the menu scrolls sideways. */
+.tabs { display: flex; gap: 4px; flex: 1 1 auto; overflow-x: auto; scrollbar-width: none; }
+.tabs::-webkit-scrollbar { display: none; }
+.tabs > a:first-child { margin-left: auto; }
 .tabs a {
-  display: flex; align-items: center; gap: 7px; padding: 9px 13px; border-radius: 10px;
+  display: flex; align-items: center; gap: 7px; padding: 9px 13px; border-radius: 10px; flex: none; white-space: nowrap;
   text-decoration: none; color: var(--soft); font-weight: 600; font-size: 14px;
 }
 .tabs a:hover { background: var(--tealbg); color: var(--teal); }
 .tabs a.active { background: var(--teal); color: #fff; }
-.user { display: flex; align-items: center; gap: 8px; }
+.tabs.compact a { padding: 9px 10px; }
+.tabs.compact a:not(.active) span { display: none; }
+.user { display: flex; align-items: center; gap: 8px; flex: none; }
 .avatar {
   width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center;
   background: linear-gradient(135deg, var(--teal), #1a8aa8); color: #fff; font-weight: 700; font-size: 14px;
@@ -57,8 +64,10 @@ header.top {
 .iconbtn:hover { color: var(--red); border-color: var(--red); }
 @media (max-width: 760px) {
   .bar { flex-wrap: wrap; gap: 10px; padding: 10px 14px; }
-  .tabs { order: 3; width: 100%; overflow-x: auto; scrollbar-width: none; }
-  .tabs a { padding: 8px 11px; white-space: nowrap; }
+  .tabs { order: 3; width: 100%; flex-basis: 100%; }
+  .tabs > a:first-child { margin-left: 0; }
+  .tabs a, .tabs.compact a { padding: 8px 11px; }
+  .tabs.compact a:not(.active) span { display: inline; }
   .brand small { display: none; }
 }
 
@@ -378,3 +387,21 @@ a.card.stat:hover { box-shadow: 0 10px 28px rgba(10, 40, 50, .12); }
 /* No timeline dot next to an empty list message */
 .feed li:has(> .empty) { border-left: 0; padding-left: 0; margin-left: 0; }
 .feed li:has(> .empty)::before { display: none; }
+
+/* ---------- Profile: official exam certificates ---------- */
+.oc-h { font-size: 15px; display: flex; align-items: center; gap: 8px; margin: 4px 0 6px; }
+.oc-h .ic, .oc-h svg { color: var(--teal); }
+.oc-list { display: grid; gap: 8px; margin: 10px 0 22px; }
+.oc-row {
+  display: grid; grid-template-columns: 1fr auto auto; gap: 14px; align-items: center;
+  padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--bg);
+}
+.oc-row.exp { opacity: .6; }
+.oc-main b { display: block; }
+.oc-main small { display: block; }
+.oc-score { display: flex; align-items: center; gap: 8px; font-family: Unbounded, Inter, sans-serif; }
+.oc-lvl { background: var(--tealbg); color: var(--teal); border-radius: 999px; padding: 2px 9px; font: 700 12px Inter, sans-serif; }
+@media (max-width: 560px) {
+  .oc-row { grid-template-columns: 1fr auto; }
+  .oc-row .btn { grid-column: 1 / -1; justify-self: start; }
+}

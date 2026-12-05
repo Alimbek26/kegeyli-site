@@ -16,6 +16,7 @@ const viewId = new URLSearchParams(location.search).get('id');
   $('cKind').innerHTML = KINDS.map(k => `<option value="${k}">${esc(t('kind_' + k))}</option>`).join('');
   fillForm();
   loadCerts();
+  loadOfficialCerts();
   window.addEventListener('hashchange', showTab);
   showTab();
 })();
@@ -122,6 +123,54 @@ $('photoIn').addEventListener('change', async (e) => {
 $('photoRm').addEventListener('click', async () => {
   const old = ME.profile.avatar_path;
   if (await saveProfile(null)) { if (old) removeFiles([old]); toast(t('photo_removed')); }
+});
+
+/* ---------- Official exam certificates (student_exam_certificates, from Eduerp) ----------
+   Shown to a student whose login is linked to their school record (students.profile_id).
+   The PDF opens through the "files" function, which checks again that the certificate is theirs. */
+function officialType(c) {
+  const ty = c.cert_type || '';
+  if (/SAT/.test(ty)) return 'SAT';
+  if (/IELTS/.test(ty)) return 'IELTS';
+  if (/Chet tili/i.test(ty)) return t('sp_cert_lang');
+  if (/Umumta/i.test(ty)) return t('sp_cert_nat');
+  return ty.replace(/\s*\(.*\)\s*$/, '') || '—';
+}
+async function loadOfficialCerts() {
+  const box = $('officialCerts');
+  if (ME.profile.role !== 'student') return;
+  const { data: st } = await sb.from('students').select('id').eq('profile_id', ME.user.id).maybeSingle();
+  if (!st) return;
+  const { data, error } = await sb.from('student_exam_certificates')
+    .select('id, subject, cert_type, level, result, valid_from, valid_to, verified, file_key')
+    .eq('student_id', st.id).order('valid_from', { ascending: false });
+  if (error || !data || !data.length) return;
+  const today = new Date().toISOString().slice(0, 10);
+  box.innerHTML = `<h3 class="oc-h">${icon('shield', 16)} ${esc(t('official_certs'))} <small class="muted">${data.length}</small></h3>
+    <p class="muted small">${esc(t('official_certs_note'))}</p>
+    <div class="oc-list">${data.map(c => {
+      const exp = c.valid_to && c.valid_to < today;
+      return `<div class="oc-row${exp ? ' exp' : ''}">
+        <div class="oc-main"><b>${esc(c.subject || '—')}</b><small class="muted">${esc(officialType(c))} · ${esc(c.valid_from ? fmtDate(c.valid_from) : '—')}${exp ? ' · ' + esc(t('sp_cert_expired')) : ''}</small></div>
+        <div class="oc-score">${c.level ? `<span class="oc-lvl">${esc(c.level)}</span>` : ''}<b>${esc(c.result || '')}</b></div>
+        ${c.file_key ? `<button type="button" class="btn sm" data-ocpdf="${esc(String(c.id))}">${icon('download', 14)} PDF</button>` : '<span></span>'}
+      </div>`;
+    }).join('')}</div>
+    <h3 class="oc-h">${icon('award', 16)} ${esc(t('my_uploads'))}</h3>`;
+  box.hidden = false;
+}
+$('officialCerts').addEventListener('click', async (e) => {
+  const b = e.target.closest('[data-ocpdf]');
+  if (!b) return;
+  const w = window.open('', '_blank');   // opened during the click, so pop-up blockers allow it
+  b.disabled = true;
+  try {
+    const j = await filesApi({ action: 'cert-download', cert_id: Number(b.dataset.ocpdf) });
+    if (w) w.location.href = j.url; else location.href = j.url;
+  } catch (err) {
+    if (w) w.close();
+    toast(t('sp_cert_pdf_err') + (err && err.message ? ' (' + err.message + ')' : ''), 'err');
+  } finally { b.disabled = false; }
 });
 
 /* ---------- Certificates ---------- */
