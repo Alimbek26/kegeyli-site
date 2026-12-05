@@ -450,3 +450,27 @@ function requireFeature(name) {
   if (!FEATURES[name]) { location.replace('dashboard.html'); return false; }
   return true;
 }
+
+/* ---------- Names from Eduerp come in CAPITALS: show them as "Allanazarova Gulnara Polatbayevna" ---------- */
+function nameCase(s) {
+  const v = String(s || '');
+  const letters = v.replace(/[^\p{L}]/gu, '');
+  if (!letters || letters !== letters.toLocaleUpperCase()) return v;   // already mixed case: keep as written
+  return v.toLocaleLowerCase().replace(/(^|[\s\-‘’'ʻʼ(])(\p{L})/gu, (m, a, b) => a + b.toLocaleUpperCase())
+    .replace(/([‘’'ʻʼ])(\p{Lu})/gu, (m, a, b) => a + b.toLocaleLowerCase());   // O‘g‘li, not O‘G‘Li
+}
+
+/* ---------- Footer on every portal page with a header ---------- */
+function portalFooter() {
+  if (!document.querySelector('header.top') || document.querySelector('footer.pfoot')) return;
+  const site = '/' + ({ kaa: '', en: 'en/', uz: 'uz/', ru: 'ru/' }[LANG] || '');
+  const f = document.createElement('footer');
+  f.className = 'pfoot';
+  f.innerHTML = `<div class="pfoot-in">
+    <div class="pfoot-brand"><img src="/logo-80.png" alt="" width="28" height="28"><span><b>${esc(t('ft_school'))}</b><small>${esc(t('portal'))} · © ${new Date().getFullYear()}</small></span></div>
+    <p class="pfoot-note">${icon('lock', 14)} ${esc(t('ft_private'))}</p>
+    <nav class="pfoot-links"><a href="${site}">${icon('globe', 14)} ${esc(t('ft_site'))}</a>
+      <a href="teacher.html?a=alimbek-jumamuratov">${icon('chat', 14)} ${esc(t('ft_help'))}</a></nav></div>`;
+  document.body.appendChild(f);
+}
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', portalFooter); else portalFooter();

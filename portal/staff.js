@@ -44,7 +44,7 @@ function showList() {
     $('tbl').innerHTML = `<thead><tr><th>${esc(t('sp_full_name'))} <small class="muted">${xs.length}</small></th><th>${esc(t('te_pos'))}</th><th>${esc(t('sp_phone'))}</th><th>${esc(t('sp_birth'))}</th><th></th></tr></thead><tbody>` +
       xs.map(R => {
         const href = R.teacher_slug ? profileHref(R.teacher_slug) : 'staff.html?id=' + R.eduerp_person_id;
-        return `<tr><td><a href="${esc(href)}"><b>${esc(R.full_name)}</b></a></td><td>${esc(posText(R) || '—')}<small class="muted">${esc((R.positions || []).map(p => p.employment).filter(Boolean).join(' / '))}</small></td>
+        return `<tr><td><a href="${esc(href)}"><b>${esc(nameCase(R.full_name))}</b></a></td><td>${esc(posText(R) || '—')}<small class="muted">${esc((R.positions || []).map(p => p.employment).filter(Boolean).join(' / '))}</small></td>
           <td>${R.phone ? `<a href="${esc(telHref(R.phone))}">${esc(R.phone)}</a>` : '—'}</td><td>${R.birth_date ? esc(fmtDate(R.birth_date)) : '—'}</td>
           <td>${R.teacher_slug ? `<span class="badge st-studying">${esc(t('sf_profile'))}</span>` : `<span class="badge">${esc(t('sf_record'))}</span>`}</td></tr>`;
       }).join('') + '</tbody>';
@@ -55,10 +55,10 @@ function showList() {
 function showOne(id) {
   SR = ROWS.find(R => R.eduerp_person_id === id);
   if (!SR) { $('box').innerHTML = `<div class="card">${emptyState('search', t('te_not_found'))}</div>`; return; }
-  document.title = SR.full_name + ' · ' + t('portal');
+  document.title = nameCase(SR.full_name) + ' · ' + t('portal');
   const link = SR.teacher_slug ? `<a class="btn sm" href="${esc(profileHref(SR.teacher_slug))}">${icon('user', 15)} ${esc(t('sf_profile'))}</a>` : '';
   $('box').innerHTML = `<p class="rsback"><a href="staff.html">← ${esc(t('sf_title'))}</a></p>
-    <section class="card sp-hero"><div class="sp-id"><h1>${esc(SR.full_name)}</h1><div class="sp-meta"><span class="sp-chip">${icon('flag', 15)} ${esc(posText(SR) || '—')}</span></div><div class="sp-acts">${link}</div></div></section>
+    <section class="card sp-hero"><div class="sp-id"><h1>${esc(nameCase(SR.full_name))}</h1><div class="sp-meta"><span class="sp-chip">${icon('flag', 15)} ${esc(posText(SR) || '—')}</span></div><div class="sp-acts">${link}</div></div></section>
     ${staffCard()}`;
   hydrateIcons();
 }

@@ -53,6 +53,7 @@ function upcomingRow(item) {
   if (!isMember(p)) return waiting(me);
 
   $('nav').innerHTML = navHtml('dashboard', p);
+  if (p.role === 'admin') $('newAnn').hidden = false;
   $('nav').hidden = false;
   $('mainView').hidden = false;
   $('greet').textContent = greeting() + ',';
