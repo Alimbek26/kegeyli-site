@@ -220,7 +220,7 @@ async function staffSchoolCard(p) {
     return `<li><a class="db-exp" href="student.html?id=${encodeURIComponent(s.id)}#ach">
       <span class="db-exp-d ${d <= 30 ? 'due' : ''}"><b>${new Date(c.valid_to).getDate()}</b><small>${esc(monShort(new Date(c.valid_to).getMonth()))}</small></span>
       <span class="db-exp-t"><b>${esc(s.full_name)}</b><small class="muted">${esc(c.subject || '—')} · ${esc(certKind(c.cert_type))}</small></span>
-      <span class="small ${d <= 30 ? 'due' : 'muted'}">${esc(d === 0 ? t('today') : t('n_days', { n: d }))}</span></a></li>`;
+      <span class="small ${d <= 30 ? 'due' : 'muted'}">${esc(d === 0 ? t('today') : d === 1 ? t('tomorrow_l') : t('n_days', { n: d }))}</span></a></li>`;
   }).join('');
   const nAll = studying.count ?? 0, nLinked = linked.count ?? 0;
   const pct = nAll ? Math.round(nLinked / nAll * 100) : 0;

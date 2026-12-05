@@ -150,8 +150,9 @@ async function loadOfficialCerts() {
     <p class="muted small">${esc(t('official_certs_note'))}</p>
     <div class="oc-list">${data.map(c => {
       const exp = c.valid_to && c.valid_to < today;
+      const soon = !exp && c.valid_to && daysLeft(c.valid_to) <= 90;
       return `<div class="oc-row${exp ? ' exp' : ''}">
-        <div class="oc-main"><b>${esc(c.subject || '—')}</b><small class="muted">${esc(officialType(c))} · ${esc(c.valid_from ? fmtDate(c.valid_from) : '—')}${exp ? ' · ' + esc(t('sp_cert_expired')) : ''}</small></div>
+        <div class="oc-main"><b>${esc(c.subject || '—')}</b><small class="muted">${esc(officialType(c))} · ${esc(c.valid_from ? fmtDate(c.valid_from) : '—')}${exp ? ' · ' + esc(t('sp_cert_expired')) : ''}${soon ? ` <span class="cert-soon">${esc(t('sp_cert_soon'))}</span>` : ''}</small></div>
         <div class="oc-score">${c.level ? `<span class="oc-lvl">${esc(c.level)}</span>` : ''}<b>${esc(c.result || '')}</b></div>
         ${c.file_key ? `<button type="button" class="btn sm" data-ocpdf="${esc(String(c.id))}">${icon('download', 14)} PDF</button>` : '<span></span>'}
       </div>`;
