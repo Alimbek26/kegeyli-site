@@ -387,8 +387,6 @@ function navHtml(active, profile) {
   const items = [
     ['dashboard.html', 'home', 'dashboard'],
     ['learn.html', 'book', 'lessons', 'lessons'],
-    ['homework.html', 'edit', 'homework', 'homework'],
-    ['quizzes.html', 'quiz', 'quizzes', 'quizzes'],
     ['forum.html', 'chat', 'forum', 'forum']
   ].filter(x => !x[3] || FEATURES[x[3]]);
   if (isMember(profile)) items.push(['teachers.html', 'grad', 'te_title']);
@@ -437,13 +435,11 @@ const FEATURES = {
   scores: false,         // SAT / IELTS tiles on the student dashboard
   overview: false,       // admin "Overview" statistics page
   lessons: false,        // lesson library
-  homework: false,       // homework hand-in and grading
-  quizzes: false,        // quizzes
   forum: true,           // school discussion forum
   students: true,        // school records: student database (staff only) — needs sql/06
   personal_data: false   // date of birth, phones, address, parents: OFF until the director approves the consent text
 };
-const LEARNING_ON = () => FEATURES.lessons || FEATURES.homework || FEATURES.quizzes;
+const LEARNING_ON = () => FEATURES.lessons;
 // Send people away from a page whose feature is switched off
 function requireFeature(name) {
   if (!FEATURES[name]) { location.replace('dashboard.html'); return false; }

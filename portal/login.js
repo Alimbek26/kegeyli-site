@@ -45,5 +45,5 @@ document.getElementById('loginForm').addEventListener('submit', async (e) => {
 // Only advertise what is switched on
 document.querySelectorAll('.features > span').forEach(el => {
   const k = el.querySelector('[data-i18n]')?.dataset.i18n;
-  if ((k === 'hero_b2' && !FEATURES.quizzes) || (k === 'hero_b3' && !FEATURES.applications)) el.hidden = true;
+  if ((k === 'hero_b3' && !FEATURES.applications)) el.hidden = true;
 });

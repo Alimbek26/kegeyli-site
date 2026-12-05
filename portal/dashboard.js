@@ -65,58 +65,22 @@ function upcomingRow(item) {
   const student = p.role === 'student';
   const now = Date.now();
   if (!LEARNING_ON()) return simpleDashboard(p);
-  const [annRes, lessonRes, asgRes, subRes, quizRes, appRes, pendRes] = await Promise.all([
+  const [annRes, lessonRes, appRes, pendRes] = await Promise.all([
     sb.from('announcements').select('*').order('created_at', { ascending: false }).limit(10),
     sb.from('lessons').select('id', { count: 'exact', head: true }).eq('published', true),
-    sb.from('assignments').select('id, title, subject, due_at, allow_late, published, created_by, max_points'),
-    sb.from('submissions').select('assignment_id, points, graded_at'),
-    student ? sb.rpc('student_quizzes') : sb.from('quizzes').select('id, published, created_by, closes_at'),
     FEATURES.applications ? sb.from('applications').select('*').eq('student_id', me.user.id).order('deadline', { ascending: true, nullsFirst: false }) : Promise.resolve({ data: [] }),
     p.role === 'admin' ? sb.from('profiles').select('id', { count: 'exact', head: true }).eq('role', 'pending') : Promise.resolve({ count: 0 })
   ]);
-  const asg = asgRes.data || [], subs = subRes.data || [], quizzes = quizRes.data || [], ann = annRes.data || [];
+  const ann = annRes.data || [];
   const upcoming = [];
 
-  if (student) {
-    // ---------- student ----------
-    const handed = new Set(subs.map(x => x.assignment_id));
-    const hwTodo = asg.filter(a => !handed.has(a.id) && (!a.due_at || a.allow_late || new Date(a.due_at) > now));
-    const qTodo = quizzes.filter(q => !q.submitted_at && (!q.opens_at || new Date(q.opens_at) <= now) && (!q.closes_at || new Date(q.closes_at) > now));
-    const graded = subs.filter(x => x.graded_at && x.points != null);
-    const pctList = graded.map(x => { const a = asg.find(y => y.id === x.assignment_id); return a ? x.points / a.max_points * 100 : null; }).filter(v => v != null);
-    const avg = pctList.length ? Math.round(pctList.reduce((s, v) => s + v, 0) / pctList.length) : null;
-
-    let tiles = statTile('edit', hwTodo.length ? 'red' : 'green', t('homework'), hwTodo.length, `<div class="small muted">${esc(t('f_todo'))}</div>`, 'homework.html') +
-      statTile('quiz', qTodo.length ? 'gold' : 'green', t('quizzes'), qTodo.length, `<div class="small muted">${esc(t('f_todo'))}</div>`, 'quizzes.html') +
-      statTile('star', 'green', t('avg_grade'), avg == null ? '—' : avg + '%', avg == null ? '' : meter(avg), 'homework.html') +
-      statTile('book', '', t('lessons'), lessonRes.count ?? 0, '', 'learn.html');
-    if (FEATURES.scores) {
-      tiles = statTile('award', 'gold', 'SAT', p.sat_score ? `${p.sat_score}<small> / 1600</small>` : '—', p.sat_score ? meter(p.sat_score / 16) : '') +
-        statTile('globe', 'green', 'IELTS', p.ielts_score ? `${Number(p.ielts_score).toFixed(1)}<small> / 9.0</small>` : '—', p.ielts_score ? meter(p.ielts_score / 9 * 100) : '') + tiles;
-    }
-    $('stats').innerHTML = tiles;
-
-    hwTodo.forEach(a => upcoming.push({ due: a.due_at, title: a.title, kind: t('homework'), extra: a.subject, icon: 'edit', href: 'homework.html#hw/' + a.id }));
-    qTodo.forEach(q => upcoming.push({ due: q.closes_at, title: q.title, kind: t('quizzes'), extra: q.subject, icon: 'quiz', href: 'take.html?id=' + q.id }));
-  } else {
-    // ---------- teacher / admin ----------
-    const mine = (x) => x.created_by === me.user.id || p.role === 'admin';
-    const myHw = asg.filter(mine);
-    const toGrade = subs.filter(x => !x.graded_at && myHw.some(a => a.id === x.assignment_id)).length;
-    const activeHw = myHw.filter(a => a.published && (!a.due_at || new Date(a.due_at) > now)).length;
-    const myQuiz = quizzes.filter(q => mine(q) && q.published && (!q.closes_at || new Date(q.closes_at) > now)).length;
-    $('stats').innerHTML =
-      statTile('check', toGrade ? 'red' : 'green', t('to_grade'), toGrade, '', 'homework.html') +
-      statTile('edit', '', t('homework'), activeHw, `<div class="small muted">${esc(t('q_open'))}</div>`, 'homework.html') +
-      statTile('quiz', 'gold', t('quizzes'), myQuiz, `<div class="small muted">${esc(t('q_open'))}</div>`, 'quizzes.html') +
-      (p.role === 'admin'
-        ? statTile('users', pendRes.count ? 'red' : '', t('pending_tile'), pendRes.count ?? 0, '', 'admin.html#students')
-        : statTile('book', '', t('lessons'), lessonRes.count ?? 0, '', 'learn.html'));
-    myHw.filter(a => a.published && a.due_at && new Date(a.due_at) > now).forEach(a => {
-      const n = subs.filter(x => x.assignment_id === a.id).length;
-      upcoming.push({ due: a.due_at, title: a.title, kind: t('homework'), extra: `${t('handed_in')}: ${n}`, icon: 'edit', href: 'homework.html#check/' + a.id });
-    });
+  let tiles = statTile('book', '', t('lessons'), lessonRes.count ?? 0, '', 'learn.html');
+  if (student && FEATURES.scores) {
+    tiles = statTile('award', 'gold', 'SAT', p.sat_score ? `${p.sat_score}<small> / 1600</small>` : '—', p.sat_score ? meter(p.sat_score / 16) : '') +
+      statTile('globe', 'green', 'IELTS', p.ielts_score ? `${Number(p.ielts_score).toFixed(1)}<small> / 9.0</small>` : '—', p.ielts_score ? meter(p.ielts_score / 9 * 100) : '') + tiles;
   }
+  if (p.role === 'admin') tiles += statTile('users', pendRes.count ? 'red' : '', t('pending_tile'), pendRes.count ?? 0, '', 'admin.html#students');
+  $('stats').innerHTML = tiles;
 
   upcoming.sort((a, b) => (a.due ? new Date(a.due) : Infinity) - (b.due ? new Date(b.due) : Infinity));
   $('upcoming').innerHTML = upcoming.length ? upcoming.slice(0, 8).map(upcomingRow).join('')
