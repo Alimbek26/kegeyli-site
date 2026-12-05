@@ -1,6 +1,7 @@
 // Supabase Edge Function "files": uploads/downloads/deletes for Cloudflare R2, with access checks from Supabase.
 // Deployed to project kegeyli-portal. This copy is kept in the repo for reference only (the site does not run it).
 // Actions (POST JSON): sign-upload, confirm, sign-download, cert-download, delete, list.
+// Task files (purpose task / task-report) open only for the people on the task, managers and admins (sql/20).
 // Secrets needed: R2_ACCOUNT_ID, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY, R2_PUBLIC_URL.
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "npm:@supabase/supabase-js@2";
@@ -24,7 +25,26 @@ const ALLOWED_EXT = new Set([
 const MEMBER_READ = new Set(["lessons", "assignments"]);
 // Only teachers and admins may upload into these folders.
 // "exam-certs": certificate files that head teachers/admins attach to a student; "certificates": personal (staff) certificates.
-const STAFF_UPLOAD = new Set(["lessons", "assignments", "site", "news", "gallery", "documents", "exam-certs", "certificates"]);
+// "task", "task-report": assignment planner files (sql/20).
+const STAFF_UPLOAD = new Set(["lessons", "assignments", "site", "news", "gallery", "documents", "exam-certs", "certificates", "task", "task-report"]);
+// Assignment planner files (sql/20): only the people on the task and the managers may open them.
+const TASK_FILES = new Set(["task", "task-report"]);
+
+// Can this person open a task file? Owner, admin, managers (director and deputies), or someone on that task.
+async function canReadTaskFile(fileId: string, me: string, role: string): Promise<boolean> {
+  if (role === "admin") return true;
+  const { data: t } = await admin.from("teachers").select("can_assign_tasks").eq("profile_id", me).maybeSingle();
+  if (t?.can_assign_tasks) return true;
+  const path = JSON.stringify([{ path: "r2:" + fileId }]);
+  // task attachment: any person on the task
+  const { data: tasks } = await admin.from("staff_tasks").select("id").contains("files", path).limit(20);
+  for (const task of tasks ?? []) {
+    const { data: a } = await admin.from("staff_task_assignees").select("id")
+      .eq("task_id", task.id).eq("assignee", me).neq("status", "removed").maybeSingle();
+    if (a) return true;
+  }
+  return false;
+}
 
 const cors = {
   "Access-Control-Allow-Origin": "*",
@@ -134,7 +154,9 @@ Deno.serve(async (req) => {
         const { data: f } = await admin.from("files").select("*").eq("id", body.id).single();
         if (!f || f.status !== "ready") return json({ error: "not found" }, 404);
         if (f.visibility === "public" && !body.download) return json({ url: `${PUBLIC_URL}/${f.key}` });
-        const canRead = f.visibility === "public" || f.owner_id === prof!.id || staff || MEMBER_READ.has(f.purpose);
+        const canRead = TASK_FILES.has(f.purpose)
+          ? f.owner_id === prof!.id || await canReadTaskFile(f.id, prof!.id, role)
+          : f.visibility === "public" || f.owner_id === prof!.id || staff || MEMBER_READ.has(f.purpose);
         if (!canRead) return json({ error: "forbidden" }, 403);
         const url = await presign("GET", f.visibility, f.key, 600, {}, {
           "response-content-disposition": disposition(f.name, !!body.download),
@@ -173,6 +195,13 @@ Deno.serve(async (req) => {
         const { data: f } = await admin.from("files").select("*").eq("id", body.id).single();
         if (!f) return json({ error: "not found" }, 404);
         if (f.owner_id !== prof!.id && role !== "admin") return json({ error: "forbidden" }, 403);
+        if (TASK_FILES.has(f.purpose) && role !== "admin") {
+          // A report that was handed in is part of the school's records: it cannot be deleted afterwards.
+          const { data: used } = await admin.from("staff_task_assignees").select("id")
+            .contains("report_files", JSON.stringify([{ path: "r2:" + f.id }]))
+            .in("status", ["submitted", "approved"]).limit(1);
+          if (used?.length) return json({ error: "this file is part of a handed-in report" }, 409);
+        }
         const del = await r2.fetch(objUrl(f.visibility, f.key), { method: "DELETE" });
         if (!del.ok && del.status !== 404) return json({ error: "storage delete failed" }, 502);
         await admin.from("files").delete().eq("id", f.id);
@@ -184,6 +213,7 @@ Deno.serve(async (req) => {
         let q = admin.from("files").select("id, name, mime, size, visibility, purpose, status, owner_id, created_at, key")
           .eq("status", "ready").order("created_at", { ascending: false }).limit(Math.min(Number(body.limit) || 200, 500));
         if (!staff || body.mine) q = q.eq("owner_id", prof!.id);
+        else if (role !== "admin") q = q.or(`owner_id.eq.${prof!.id},purpose.not.in.(task,task-report)`);
         if (typeof body.purpose === "string" && body.purpose) q = q.eq("purpose", body.purpose);
         if (body.visibility === "public" || body.visibility === "private") q = q.eq("visibility", body.visibility);
         const { data: rows, error } = await q;

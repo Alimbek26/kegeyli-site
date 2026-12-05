@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="kaa">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title data-i18n-doc="tk_v_title">Check a report · School Portal</title>
+<meta name="description" content="Kegeyli District Specialized School: check that a staff report was accepted by the school.">
+<meta name="theme-color" content="#0b5f78">
+<link rel="icon" href="/favicon.ico">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap&subset=cyrillic,latin-ext" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=20261205r">
+<link rel="stylesheet" href="tasks.css?v=20261206a">
+<style>
+.vr { max-width: 640px; margin: 28px auto; }
+.vr form { display: grid; grid-template-columns: 1fr 140px auto; gap: 10px; align-items: end; }
+.vr-res { margin-top: 16px; padding: 20px; border-left: 5px solid var(--line); }
+.vr-res.valid { border-color: var(--green); }
+.vr-res.bad { border-color: var(--red); }
+.vr-res h2 { display: flex; gap: 10px; align-items: center; font-size: 19px; }
+.vr-res.valid h2 { color: var(--green); }
+.vr-res.bad h2 { color: var(--red); }
+.vr-res table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 14.5px; }
+.vr-res th, .vr-res td { text-align: left; padding: 7px 4px; border-bottom: 1px solid var(--line); vertical-align: top; }
+.vr-res th { width: 38%; color: var(--soft); font-weight: 600; }
+.vr-res code { font-size: 11px; word-break: break-all; color: var(--soft); }
+.vr-file { margin-top: 16px; padding: 14px; background: var(--bg); border-radius: 12px; }
+.vr-file p { margin: 4px 0 10px; font-size: 14px; }
+.vr-ok { color: var(--green); font-weight: 700; } .vr-no { color: var(--red); font-weight: 700; }
+@media (max-width: 560px) { .vr form { grid-template-columns: 1fr 1fr; } .vr form button { grid-column: 1 / -1; } }
+</style>
+</head>
+<body>
+<header class="top">
+<div class="bar">
+<a class="brand" href="/"><img src="/logo-80.png" alt=""><span><b>Kegeyli QM</b><small data-i18n="school">School</small></span></a>
+<div class="user"><div data-lang-switch></div></div>
+</div>
+</header>
+<main class="plain">
+<div class="vr">
+<h1 data-i18n="tk_v_title">Check a report</h1>
+<p class="muted" data-i18n="tk_v_lead"></p>
+<div class="card" style="padding:18px">
+<form id="f">
+<div><label for="no" data-i18n="tk_report_no">Report number</label><input id="no" placeholder="KQM-H-2026-0001" autocomplete="off" required></div>
+<div><label for="code" data-i18n="tk_check_code">Check code</label><input id="code" placeholder="ABC234" autocomplete="off" maxlength="6" required></div>
+<button class="btn" type="submit" data-i18n="tk_v_check">Check</button>
+</form>
+</div>
+<div id="res"></div>
+</div>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="i18n.js?v=20261206c"></script>
+<script src="tasks-i18n.js?v=20261206c"></script>
+<script src="config.js?v=20261206c"></script>
+<script>
+const $ = (id) => document.getElementById(id);
+let FILES = [];
+async function check(no, code) {
+  $('res').innerHTML = `<div class="card vr-res"><p class="muted">${esc(t('loading'))}</p></div>`;
+  const { data, error } = await sb.rpc('verify_staff_report', { p_no: no, p_code: code });
+  if (error) { $('res').innerHTML = `<div class="card vr-res bad"><p>${esc(niceError(error))}</p></div>`; return; }
+  if (data.result !== 'valid') {
+    const k = data.result === 'bad_code' ? 'tk_v_badcode' : 'tk_v_notfound';
+    $('res').innerHTML = `<div class="card vr-res bad"><h2>${icon('x', 22)} ${esc(t(k))}</h2><p>${esc(t(k + '_p'))}</p></div>`;
+    return;
+  }
+  FILES = data.files || [];
+  const row = (k, v) => v ? `<tr><th>${esc(t(k))}</th><td>${v}</td></tr>` : '';
+  const who = (n, p) => esc(n || '—') + (p ? `<br><small class="muted">${esc(p)}</small>` : '');
+  $('res').innerHTML = `<div class="card vr-res valid"><h2>${icon('check', 22)} ${esc(t('tk_v_valid'))}</h2><p>${esc(t('tk_v_valid_p'))}</p>
+    <table>${row('tk_report_no', `<b class="tk-no">${esc(data.report_no)}</b>`)}${row('tk_f_title', esc(data.title))}${row('tk_cat', esc(t('tk_cat_' + data.category)))}
+      ${row('tk_staff', who(data.staff_name, data.staff_position))}${row('tk_reviewer', who(data.reviewer_name, data.reviewer_position))}
+      ${row('tk_given_on', esc(fmtDate(data.given_on)))}${data.due_at ? row('tk_f_due', esc(fmtDateTime(data.due_at))) : ''}
+      ${row('tk_submitted_on', esc(fmtDateTime(data.submitted_at)))}${row('tk_accepted_on', esc(fmtDateTime(data.accepted_at)))}
+      ${row('tk_files', FILES.map(f => `${esc(f.name)}${f.sha256 ? `<br><code>${t('tk_fingerprint')}: ${esc(f.sha256)}</code>` : ''}`).join('<br>') || '—')}</table>
+    ${FILES.some(f => f.sha256) ? `<div class="vr-file"><b>${esc(t('tk_v_file_h'))}</b><p>${esc(t('tk_v_file_p'))}</p><input type="file" id="cmp"><p id="cmpRes"></p></div>` : ''}
+    <p class="muted small" style="margin-top:12px">${esc(t('tk_v_private'))}</p></div>`;
+  if ($('cmp')) $('cmp').onchange = async (e) => {
+    const f = e.target.files[0]; if (!f) return;
+    const h = [...new Uint8Array(await crypto.subtle.digest('SHA-256', await f.arrayBuffer()))].map(x => x.toString(16).padStart(2, '0')).join('');
+    const ok = FILES.some(x => x.sha256 === h);
+    $('cmpRes').innerHTML = `<span class="${ok ? 'vr-ok' : 'vr-no'}">${esc(t(ok ? 'tk_v_same' : 'tk_v_diff'))}</span>`;
+  };
+}
+$('f').onsubmit = (e) => {
+  e.preventDefault();
+  const no = $('no').value.trim().toUpperCase(), code = $('code').value.trim().toUpperCase();
+  history.replaceState(null, '', `?n=${encodeURIComponent(no)}&c=${encodeURIComponent(code)}`);
+  check(no, code);
+};
+const q = new URLSearchParams(location.search);
+if (q.get('n')) { $('no').value = q.get('n'); $('code').value = q.get('c') || ''; check(q.get('n'), q.get('c') || ''); }
+</script>
+</body>
+</html>

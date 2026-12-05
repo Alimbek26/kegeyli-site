@@ -395,6 +395,7 @@ function navHtml(active, profile) {
   if (profile && profile.role === 'admin') items.push(['teacher.html', 'user', 'te_my_profile']);
   if (isStaff(profile) && FEATURES.students) items.push(['students.html', 'users', 'students']);
   if (profile && profile.role === 'student' && FEATURES.students) items.push(['student.html', 'user', 'sp_my']);
+  if (isStaff(profile)) items.push(['tasks.html', 'check', 'tk_title']);
   if (isStaff(profile)) items.push(['files.html', 'upload', 'fl_title']);
   if (isStaff(profile)) items.push(['admin.html', 'shield', 'admin']);
   return items.map(([href, ic, key]) =>

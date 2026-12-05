@@ -20,6 +20,7 @@ const TR = {
   ft_private: L('Portaldaǵı maǵlıwmatlar jabıq: olardı tek ruqsatı barlar kóredi.', 'Portal data is private: only people with access can see it.', 'Portaldagi ma’lumotlar yopiq: ularni faqat ruxsati borlar ko‘radi.', 'Данные портала закрыты: их видят только те, у кого есть доступ.'),
   ft_help: L('Járdem kerek pe? Mektep maslahatshısına jazıń', 'Need help? Contact the school counselor', 'Yordam kerakmi? Maktab maslahatchisiga yozing', 'Нужна помощь? Напишите школьному консультанту'),
   db_new_ann: L('Jańa daǵaza', 'New announcement', 'Yangi e’lon', 'Новое объявление'),
+  tk_title: L('Tapsırmalar', 'Tasks', 'Topshiriqlar', 'Поручения'),
   portal: L('Mektep portalı', 'School Portal', 'Maktab portali', 'Школьный портал'),
   portal_admin: L('Portal basqarıwı', 'Portal admin', 'Portal boshqaruvi', 'Управление порталом'),
   dashboard: L('Kabinet', 'Dashboard', 'Kabinet', 'Кабинет'),
