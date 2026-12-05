@@ -1,6 +1,6 @@
 // Supabase Edge Function "files": uploads/downloads/deletes for Cloudflare R2, with access checks from Supabase.
 // Deployed to project kegeyli-portal. This copy is kept in the repo for reference only (the site does not run it).
-// Actions (POST JSON): sign-upload, confirm, sign-download, delete, list.
+// Actions (POST JSON): sign-upload, confirm, sign-download, cert-download, delete, list.
 // Secrets needed: R2_ACCOUNT_ID, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY, R2_PUBLIC_URL.
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "npm:@supabase/supabase-js@2";
@@ -140,6 +140,25 @@ Deno.serve(async (req) => {
           "response-content-type": f.mime || "application/octet-stream",
         });
         return json({ url, expires_in: 600 });
+      }
+
+      case "cert-download": {
+        // Original exam certificate PDF (student_exam_certificates.file_key, private bucket).
+        // Allowed: teachers and admins, or the student whose record it is (students.profile_id = caller).
+        const id = Number(body.cert_id);
+        if (!Number.isInteger(id)) return json({ error: "bad id" }, 400);
+        const { data: c } = await admin.from("student_exam_certificates")
+          .select("id, subject, cert_type, file_key, students(full_name, profile_id)").eq("id", id).maybeSingle();
+        if (!c || !c.file_key) return json({ error: "not found" }, 404);
+        const st: any = Array.isArray(c.students) ? c.students[0] : c.students;
+        if (!staff && st?.profile_id !== prof!.id) return json({ error: "forbidden" }, 403);
+        const kind = /SAT/.test(c.cert_type ?? "") ? "SAT" : /IELTS/.test(c.cert_type ?? "") ? "IELTS" : "Sertifikat";
+        const name = `${st?.full_name ?? "student"} - ${kind} - ${c.subject ?? ""}.pdf`.replace(/\s+/g, " ");
+        const url = await presign("GET", "private", c.file_key, 300, {}, {
+          "response-content-disposition": disposition(name, !!body.download),
+          "response-content-type": "application/pdf",
+        });
+        return json({ url, expires_in: 300 });
       }
 
       case "delete": {
