@@ -67,7 +67,8 @@ p{{margin:0}}.gal{{display:grid;grid-template-columns:1fr 1fr;gap:6px}}.gal img{
 
 
 def main():
-    todo = [s for s in S.SEMINARS if s.get("attended") or s.get("photos")]
+    only = sys.argv[1:]  # optional dates, e.g. 2026-12-05 (default: every seminar with content)
+    todo = [s for s in S.SEMINARS if (s.get("attended") or s.get("photos")) and (not only or s["date"] in only)]
     out = os.path.join(ROOT, "files", "seminars"); os.makedirs(out, exist_ok=True)
     tmp = os.path.join(ROOT, "_seminar_report_tmp.html")
     srv = subprocess.Popen([sys.executable, "-m", "http.server", "8798"], cwd=ROOT, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
