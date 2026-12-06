@@ -196,3 +196,4 @@ a.tk-from:hover { color: var(--teal); }
 .tk-mini { width: 60px; height: 6px; border-radius: 3px; background: var(--line); overflow: hidden; }
 .tk-mini i { display: block; height: 100%; background: var(--green); }
 @media (max-width: 860px) { .tk-prow .tk-subs { margin-left: 0; } .tk-pass { flex-direction: column; align-items: stretch; } }
+.tk-pk-empty { grid-column: 1 / -1; margin: 6px 2px; font-size: 14px; }

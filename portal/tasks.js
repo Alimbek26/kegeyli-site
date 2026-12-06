@@ -592,7 +592,8 @@ function mountPicker(root, chosen, exclude = new Set()) {
     const s = norm(q.value);
     box.innerHTML = list.filter(p => !s || norm(p.full_name + ' ' + (p.job_title || '') + ' ' + (p.subject || '')).includes(s)).map(p =>
       `<label class="tk-pk-item ${chosen.has(p.id) ? 'on' : ''}"><input type="checkbox" value="${p.id}" ${chosen.has(p.id) ? 'checked' : ''}>
-        ${avatarHtml(p, 'sm')}<span><b>${esc(p.full_name)}</b><small>${esc(p.job_title || p.subject || t('role_teacher'))}</small></span></label>`).join('');
+        ${avatarHtml(p, 'sm')}<span><b>${esc(p.full_name)}${p.id === ME.user.id ? ` <em class="muted">(${esc(t('tk_me'))})</em>` : ''}</b><small>${esc(p.job_title || p.subject || t('role_teacher'))}</small></span></label>`).join('')
+      || `<p class="muted tk-pk-empty">${esc(t(list.length ? 'tk_pk_nomatch' : 'tk_pk_empty'))}</p>`;
     root.querySelector('.tk-pk-n').textContent = t('tk_f_chosen', { n: chosen.size });
     fillAvatars(box);
   };
