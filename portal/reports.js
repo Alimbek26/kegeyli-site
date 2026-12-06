@@ -245,6 +245,19 @@ async function viewEditor(id, asgId) {
     });
     await fillPhotos(box);
   };
+  // keep the editor's content on this device until it is saved (title, date, text blocks, uploaded photos)
+  const store = draftStore('report-' + (r ? r.id : asgId ? 'task' + asgId : 'new'));
+  const dr = store.get();
+  const baseAt = r ? new Date(r.updated_at).getTime() : 0;
+  if (dr && dr.v && dr.at > baseAt && JSON.stringify(dr.v.blocks) !== JSON.stringify(blocks)) {
+    const orig = { title: $('eTitle').value, date: $('eDate').value, blocks: JSON.parse(JSON.stringify(blocks)) };
+    $('eTitle').value = dr.v.title ?? $('eTitle').value; if (dr.v.date) $('eDate').value = dr.v.date;
+    blocks.splice(0, blocks.length, ...dr.v.blocks);
+    draftNote($('eTitle').closest('.card'), dr.at, () => { $('eTitle').value = orig.title; $('eDate').value = orig.date; blocks.splice(0, blocks.length, ...orig.blocks); store.clear(); draw(); });
+  }
+  let stm;
+  const keep = () => { clearTimeout(stm); stm = setTimeout(() => store.put({ title: $('eTitle').value, date: $('eDate').value, blocks }), 500); };
+  $('view').addEventListener('input', keep); $('view').addEventListener('click', (e) => { if (e.target.closest('[data-add], [data-del], [data-mv]')) setTimeout(keep, 0); });
   draw();
   $('view').querySelectorAll('[data-add]').forEach(b => b.onclick = () => { blocks.push({ t: b.dataset.add, text: '' }); draw().then(() => { const all = $('blocks').querySelectorAll('[data-txt]'); all[all.length - 1]?.focus(); }); });
   $('ePhotos').onchange = async (e) => {
@@ -258,7 +271,7 @@ async function viewEditor(id, asgId) {
         blocks.push({ t: 'photo', path: 'r2:' + up.id, caption: '', name: f0.name });
       } catch (err) { toast(f0.name + ': ' + niceError(err), 'err'); }
     }
-    $('eMsg').textContent = ''; draw();
+    $('eMsg').textContent = ''; draw(); keep();
   };
   const save = async () => {
     const title = $('eTitle').value.trim();
@@ -266,7 +279,7 @@ async function viewEditor(id, asgId) {
     const body = blocks.filter(b => b.t === 'photo' || (b.text || '').trim());
     const rid = await act('report_save', { p_id: r ? r.id : null, p_assignment: r ? null : asgId, p_title: title, p_date: $('eDate').value || null,
       p_body: body, p_reviewer: $('eRev') ? ($('eRev').value || null) : null });
-    if (rid) r = repOf(rid);
+    if (rid) { r = repOf(rid); store.clear(); clearTimeout(stm); }
     return rid;
   };
   if ($('eDel')) $('eDel').onclick = () => deleteDraft(r);

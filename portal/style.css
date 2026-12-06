@@ -658,3 +658,9 @@ dialog.ask-form { text-align: left; width: min(460px, calc(100vw - 32px)); }
   header.top .htools { gap: 4px; }
   header.top .bar { gap: 6px; }
 }
+/* Restored draft notice (config.js keepDraft) */
+.draft-note { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 9px 12px; margin-bottom: 12px; border-radius: 12px; background: var(--goldbg); color: #8a5a00; font-size: 13.5px; font-weight: 600; }
+.draft-note span { flex: 1; min-width: 180px; }
+/* Quick deadline buttons (new task) */
+.tk-due-picks { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.tk-due-picks .chip { cursor: pointer; font: inherit; font-size: 13px; }

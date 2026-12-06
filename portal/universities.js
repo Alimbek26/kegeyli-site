@@ -408,6 +408,7 @@ async function requestLetter() {
     <p class="err" hidden></p>
     <div class="un-dlg-f"><span></span><div><button type="button" class="btn ghost" data-x>${esc(t('cancel'))}</button> <button type="submit" class="btn">${icon('send', 15)} ${esc(t('un_l_request'))}</button></div></div></form>`;
   document.body.appendChild(d); d.showModal();
+  const ldraft = keepDraft('letter-' + MY_SID, ['lM', 'lU'], d.querySelector('.un-f'));
   const close = () => { d.close(); d.remove(); };
   d.querySelectorAll('[data-x]').forEach(b => b.onclick = close); d.addEventListener('cancel', (e) => { e.preventDefault(); close(); });
   d.querySelector('form').onsubmit = async (e) => {
@@ -417,7 +418,7 @@ async function requestLetter() {
     const { error } = await sb.from('uni_letters').insert({ student_id: MY_SID, teacher_id: teacher, universities: d.querySelector('#lU').value.trim() || null,
       due_date: d.querySelector('#lD').value || null, message: d.querySelector('#lM').value.trim() || null });
     if (error) { const er = d.querySelector('.err'); er.textContent = niceError(error); er.hidden = false; return; }
-    close(); toast(t('un_l_sent_ok')); flushTelegram(); await load(); route();
+    ldraft.clear(); close(); toast(t('un_l_sent_ok')); flushTelegram(); await load(); route();
   };
 }
 function flushTelegram() {

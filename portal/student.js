@@ -11,6 +11,7 @@ const L4 = (a) => (Array.isArray(a) ? a[{ kaa: 0, en: 1, uz: 2, ru: 3 }[LANG]] :
 const isAdmin = () => ME.profile.role === 'admin';
 const classById = (id) => CLASSES_ALL.find(c => c.id === id);
 let canEdit = false, canPriv = false, own = false;
+let NOTE_DRAFT = null;
 let EXTRA = null, SNOTES = [], SNAMES = {}, PHOTO_SIGNED = '', UAPPS = null, UNAMES = {};
 
 (async () => {
@@ -161,6 +162,7 @@ function showTab(k) {
   document.querySelectorAll('.sp-tabs [data-tab]').forEach(b => { const on = b.dataset.tab === k; b.classList.toggle('on', on); b.setAttribute('aria-selected', on); });
   history.replaceState(null, '', '#' + k);
   $('pane').innerHTML = ({ overview: paneOverview, future: paneFuture, personal: panePersonal, results: paneResults, ach: paneAch, notes: paneNotes, history: paneHistory }[k])();
+  if (k === 'notes' && $('spnBody')) NOTE_DRAFT = keepDraft('student-note-' + S.id, ['spnBody'], $('spnBody').closest('.spn-new'));
   hydrateIcons();
 }
 
@@ -675,6 +677,7 @@ async function addNote() {
   const kind = document.querySelector('input[name="spnKind"]:checked')?.value || 'note';
   const { error } = await sb.from('student_notes').insert({ student_id: S.id, kind, body });
   if (error) return toast(niceError(error), 'err');
+  NOTE_DRAFT?.clear();
   toast(t('spn_saved')); await load(S.id); showTab('notes');
 }
 async function delNote(id) {
