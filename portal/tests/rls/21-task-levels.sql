@@ -93,3 +93,15 @@ select public.test_ok((select count(*) = 1 from public.staff_tasks where parent_
 select set_config('request.jwt.claim.sub', '10000000-0000-0000-0000-0000000000a9', false);
 select public.test_ok(public.task_level() is null and (select count(*) = 0 from public.task_people()), 'other administration staff cannot give tasks');
 reset role;
+-- sql/23: an admin may give a task to themselves; a director (not admin) may not
+reset role;
+insert into auth.users (id, email, raw_user_meta_data) values ('10000000-0000-0000-0000-0000000000ad', 'ad@x', '{"full_name":"Admin Self"}') on conflict do nothing;
+update public.profiles set role = 'admin' where id = '10000000-0000-0000-0000-0000000000ad';
+set role authenticated;
+select set_config('request.jwt.claim.sub', '10000000-0000-0000-0000-0000000000ad', false);
+select public.test_ok((select count(*) = 1 from public.task_people() where id = '10000000-0000-0000-0000-0000000000ad'), 'an admin sees themselves in the list (for testing)');
+select public.test_ok(public.task_create('Sınaq tapsırma', null, 'other', 'normal', null, false, '[]', array['10000000-0000-0000-0000-0000000000ad']::uuid[]) > 0,
+  'an admin can give a task to themselves');
+select set_config('request.jwt.claim.sub', '10000000-0000-0000-0000-0000000000d0', false);
+select public.test_ok((select count(*) = 0 from public.task_people() where id = '10000000-0000-0000-0000-0000000000d0'), 'the director still cannot give a task to herself');
+reset role;
