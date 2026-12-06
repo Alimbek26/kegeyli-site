@@ -2,6 +2,8 @@
 Object.assign(TR, {
   un_sub_student: L('Universitetler dizimińizdi dúziń, múddetlerdi hám hújjetlerdi baqlań, usınıs xatın sorań.', 'Build your university list, keep track of deadlines and documents, ask teachers for recommendation letters.', 'Universitetlar ro‘yxatingizni tuzing, muddatlar va hujjatlarni kuzating, tavsiyanoma so‘rang.', 'Составьте список университетов, следите за сроками и документами, просите рекомендации.'),
   un_sub_staff: L('Oqıwshılardıń universitetke hújjet tapsırıwı: dizimler, múddetler, nátiyjeler hám usınıs xatları.', 'Students’ university applications: lists, deadlines, results and recommendation letters.', 'O‘quvchilarning universitetga hujjat topshirishi: ro‘yxatlar, muddatlar, natijalar va tavsiyanomalar.', 'Поступление учеников: списки, сроки, результаты и рекомендательные письма.'),
+  un_ics: L('Telefon kalendarına', 'Add to phone calendar', 'Telefon kalendariga', 'В календарь телефона'),
+  un_ics_done: L('{n} múddet kalendarǵa júklendi. Fayldı ashıń — telefon ózi qosadı (7 hám 1 kún aldın eskertedi).', '{n} deadlines downloaded. Open the file and your phone adds them (reminders 7 and 1 day before).', '{n} ta muddat yuklandi. Faylni oching — telefon o‘zi qo‘shadi (7 va 1 kun oldin eslatadi).', 'Скачано сроков: {n}. Откройте файл — телефон добавит их сам (напомнит за 7 и 1 день).'),
   un_tab_overview: L('Kórinis', 'Overview', 'Umumiy ko‘rinish', 'Обзор'),
   un_tab_students: L('Oqıwshılar', 'Students', 'O‘quvchilar', 'Ученики'),
   un_tab_mine: L('Meniń dizimim', 'My list', 'Mening ro‘yxatim', 'Мой список'),

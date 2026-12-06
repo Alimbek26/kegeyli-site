@@ -65,6 +65,7 @@ function upcomingRow(item) {
   const student = p.role === 'student';
   const now = Date.now();
   if (isStaff(p)) tasksCard(p).catch(e => console.warn('tasks card', e));
+  if (isStaff(p) && FEATURES.universities) uniCard().catch(e => console.warn('universities card', e));
   if (isStaff(p)) quickActions(p).catch(e => console.warn('quick actions', e));
   if (!LEARNING_ON()) return simpleDashboard(p);
   const [annRes, lessonRes, appRes, pendRes] = await Promise.all([
@@ -323,4 +324,26 @@ async function quickActions(p) {
   q.innerHTML = acts.map(([href, ic, label, c]) =>
     `<a class="qa" href="${href}"><span class="qa-ic ${c}">${icon(ic, 18)}</span><span>${esc(label)}</span></a>`).join('');
   q.hidden = false;
+}
+
+/* ---------- Dashboard card: university applications (class teachers, counselor) ---------- */
+async function uniCard() {
+  const { data: apps, error } = await sb.from('uni_applications').select('id, student_id, university_id, stage, deadline, checked_at');
+  if (error || !apps || !apps.length) return;   // nothing in my classes: no card
+  const today = new Date().toISOString().slice(0, 10), in14 = new Date(Date.now() + 14 * 86400000).toISOString().slice(0, 10);
+  const soon = apps.filter(a => ['considering', 'preparing'].includes(a.stage) && a.deadline && a.deadline >= today && a.deadline <= in14).sort((a, b) => a.deadline.localeCompare(b.deadline));
+  const unchecked = apps.filter(a => !a.checked_at).length;
+  const offers = apps.filter(a => ['offer', 'conditional', 'enrolled'].includes(a.stage)).length;
+  const sIds = [...new Set(soon.slice(0, 5).map(a => a.student_id))], uIds = [...new Set(soon.slice(0, 5).map(a => a.university_id))];
+  const [st, un] = await Promise.all([sIds.length ? sb.from('students').select('id, full_name').in('id', sIds) : { data: [] }, uIds.length ? sb.from('universities').select('id, name').in('id', uIds) : { data: [] }]);
+  const sn = Object.fromEntries((st.data || []).map(x => [x.id, x.full_name])), un2 = Object.fromEntries((un.data || []).map(x => [x.id, x.name]));
+  const days = (d) => Math.round((new Date(d + 'T00:00:00') - new Date(today + 'T00:00:00')) / 86400000);
+  const box = $('uniCard');
+  box.innerHTML = `<div class="card-h"><h2><span class="ic">${icon('globe', 18)}</span>${esc(t('un_title'))}</h2><a class="btn ghost sm" href="universities.html#overview">${esc(t('db_uni_open'))} →</a></div>
+    <div class="db-uni-k"><a href="universities.html#students"><b>${new Set(apps.map(a => a.student_id)).size}</b><small>${esc(t('db_uni_students'))}</small></a>
+      <a href="universities.html#overview" class="${unchecked ? 'warn' : ''}"><b>${unchecked}</b><small>${esc(t('db_uni_check'))}</small></a>
+      <a href="universities.html#report" class="ok"><b>${offers}</b><small>${esc(t('db_uni_offers'))}</small></a></div>
+    ${soon.length ? `<ul class="db-uni-list">${soon.slice(0, 5).map(a => `<li><a href="universities.html#a${a.id}"><span class="db-uni-d ${days(a.deadline) <= 3 ? 'hot' : ''}">${days(a.deadline) === 0 ? esc(t('db_today')) : esc(t('db_uni_days', { n: days(a.deadline) }))}</span>
+      <b>${esc(sn[a.student_id] || '—')}</b><span class="muted">${esc(un2[a.university_id] || '')}</span></a></li>`).join('')}</ul>` : `<p class="muted small">${esc(t('db_uni_none14'))}</p>`}`;
+  box.hidden = false;
 }

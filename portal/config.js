@@ -691,6 +691,19 @@ async function gsLoad(p) {
     (st.data || []).forEach(s => items.push({ group: 'gs_students', name: s.full_name, sub: [cname[s.current_class_id], s.student_code, s.status !== 'studying' ? t('sr_st_' + s.status) : ''].filter(Boolean).join(' · '),
       href: 'student.html?id=' + encodeURIComponent(s.id), ic: 'user', extra: s.student_code }));
   })().catch(() => {}));
+  // staff: tasks (also by document number), reports, universities
+  if (isStaff(p)) jobs.push((async () => {
+    const [tk, as, rp] = await Promise.all([sb.from('staff_tasks').select('id, title, due_at').order('created_at', { ascending: false }).limit(500),
+      sb.from('staff_task_assignees').select('task_id, report_no').not('report_no', 'is', null).limit(2000),
+      sb.from('staff_reports').select('id, title, report_no, status, report_date').order('updated_at', { ascending: false }).limit(500)]);
+    const nos = {}; (as.data || []).forEach(a => { (nos[a.task_id] = nos[a.task_id] || []).push(a.report_no); });
+    (tk.data || []).forEach(x => items.push({ group: 'gs_tasks', name: x.title, sub: [(nos[x.id] || []).join(', '), x.due_at ? fmtDate(x.due_at) : ''].filter(Boolean).join(' · '),
+      href: 'tasks.html#t' + x.id, ic: 'check', extra: (nos[x.id] || []).join(' ') }));
+    (rp.data || []).forEach(x => items.push({ group: 'gs_reports', name: x.title, sub: [x.report_no, x.report_date ? fmtDate(x.report_date) : ''].filter(Boolean).join(' · '),
+      href: 'reports.html#r' + x.id, ic: 'file', extra: x.report_no || '' }));
+  })().catch(() => {}));
+  if (FEATURES.universities) jobs.push(sb.from('universities').select('id, name, country, city').limit(1000).then(({ data }) => (data || []).forEach(x =>
+    items.push({ group: 'gs_unis', name: x.name, sub: [x.country, x.city].filter(Boolean).join(', '), href: 'universities.html', ic: 'globe' }))).catch(() => {}));
   await Promise.all(jobs);
   items.forEach(x => { x.key = ' ' + norm([x.name, x.extra || '', x.sub || ''].join(' ')) + ' '; });
   return items;
@@ -709,7 +722,7 @@ function gsOpen() {
     if (!GS) { res.innerHTML = `<div class="gs-empty">${esc(t('gs_loading'))}</div>`; return; }
     const q = inp.value.trim();
     const words = (typeof normName === 'function' ? normName(q) : q.toLowerCase()).split(' ').filter(Boolean);
-    const groups = ['gs_pages', 'gs_students', 'gs_teachers', 'gs_staff'];
+    const groups = ['gs_pages', 'gs_students', 'gs_teachers', 'gs_staff', 'gs_tasks', 'gs_reports', 'gs_unis'];
     shown = [];
     let html = '';
     for (const g of groups) {
