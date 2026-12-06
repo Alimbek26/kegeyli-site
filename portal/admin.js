@@ -130,7 +130,7 @@ $('annForm').addEventListener('submit', async (e) => {
 
 $('annList').addEventListener('click', async (e) => {
   const id = e.target.closest('[data-del-ann]')?.dataset.delAnn;
-  if (!id || !confirm(t('confirm_del_ann'))) return;
+  if (!id || !(await ask(t('confirm_del_ann'), { key: 'confirm_del_ann' }))) return;
   const { error } = await sb.from('announcements').delete().eq('id', id);
   if (error) return toast(niceError(error), 'err');
   toast(t('ann_deleted'));
@@ -177,7 +177,7 @@ $('pendingList').addEventListener('click', async (e) => {
   const id = ap?.dataset.approve || rj?.dataset.reject;
   if (!id) return;
   const p = PROFILES.find(x => x.id === id);
-  if (rj && !confirm(t('confirm_reject', { x: p.full_name }))) return;
+  if (rj && !(await ask(t('confirm_reject', { x: p.full_name }), { key: 'confirm_reject' }))) return;
   const role = ap ? ap.dataset.as : 'blocked';
   const update = { role };
   if (role === 'teacher') update.class_name = null;
@@ -235,7 +235,7 @@ $('studentRows').addEventListener('click', async (e) => {
 $('personForm').addEventListener('submit', async (e) => {
   if (e.submitter?.value !== 'save') return;
   e.preventDefault();
-  if (editPersonId === ME.user.id && $('pRole').value !== 'admin' && !confirm(t('self_demote'))) return;
+  if (editPersonId === ME.user.id && $('pRole').value !== 'admin' && !(await ask(t('self_demote'), { key: 'self_demote' }))) return;
   const update = {
     full_name: $('pName').value.trim() || null,
     class_name: $('pClass').value.trim() || null,
@@ -346,7 +346,7 @@ $('appRows').addEventListener('click', async (e) => {
   const editId = e.target.closest('[data-edit-app]')?.dataset.editApp;
   if (editId) return openAppDialog(APPS.find(a => String(a.id) === editId));
   const id = e.target.closest('[data-del-app]')?.dataset.delApp;
-  if (!id || !confirm(t('confirm_del_app'))) return;
+  if (!id || !(await ask(t('confirm_del_app'), { key: 'confirm_del_app' }))) return;
   const { error } = await sb.from('applications').delete().eq('id', id);
   if (error) return toast(niceError(error), 'err');
   toast(t('app_deleted'));
@@ -387,7 +387,7 @@ $('reportList').addEventListener('click', async (e) => {
     if (error) return toast(niceError(error), 'err');
   }
   if (b.dataset.ract === 'mute') {
-    if (!confirm(t('confirm_mute'))) return;
+    if (!(await ask(t('confirm_mute'), { key: 'confirm_mute' }))) return;
     const until = new Date(Date.now() + 7 * 864e5).toISOString();
     const { error } = await sb.from('profiles').update({ muted_until: until }).eq('id', row.dataset.author);
     if (error) return toast(niceError(error), 'err');
@@ -445,7 +445,7 @@ $('commentList').addEventListener('click', async (e) => {
   const reply = row.querySelector('[data-reply]').value.trim() || null;
   let res;
   if (act === 'delete') {
-    if (!confirm(t('cm_confirm_delete'))) return;
+    if (!(await ask(t('cm_confirm_delete'), { key: 'cm_confirm_delete' }))) return;
     res = await sb.from('news_comments').delete().eq('id', id);
   } else {
     const upd = { reply, reviewed_at: new Date().toISOString(), reviewed_by: ME.user.id };
@@ -475,7 +475,7 @@ async function loadSprint() {
 }
 $('sprintList')?.addEventListener('click', async (e) => {
   const b = e.target.closest('[data-sdel]'); if (!b) return;
-  if (!confirm(t('sp_confirm'))) return;
+  if (!(await ask(t('sp_confirm'), { key: 'sp_confirm' }))) return;
   const row = b.closest('[data-sid]'); const { error } = await sb.from(row.dataset.t === 'game_scores' ? 'game_scores' : 'sprint_scores').delete().eq('id', row.dataset.sid);
   if (error) return toast(niceError(error), 'err');
   toast(t('cm_deleted')); loadSprint();

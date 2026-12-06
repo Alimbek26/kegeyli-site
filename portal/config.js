@@ -118,7 +118,11 @@ const ICONS = {
   pinIcon: '<path d="M12 17v5M9 10.8V5h6v5.8l3 3.2H6z"/>',
   eyeOff: '<path d="M17.9 17.9A10 10 0 0 1 12 19c-6.5 0-10-7-10-7a18 18 0 0 1 4.1-5.1M9.9 4.2A9 9 0 0 1 12 4c6.5 0 10 7 10 7a18 18 0 0 1-2.2 3.2M1 1l22 22"/>',
   reply: '<path d="m9 17-5-5 5-5"/><path d="M20 18v-2a4 4 0 0 0-4-4H4"/>',
-  mute: '<path d="M11 5 6 9H2v6h4l5 4zM23 9l-6 6M17 9l6 6"/>'
+  mute: '<path d="M11 5 6 9H2v6h4l5 4zM23 9l-6 6M17 9l6 6"/>',
+  menu: '<path d="M4 6h16M4 12h16M4 18h16"/>',
+  chevDown: '<path d="m6 9 6 6 6-6"/>',
+  tool: '<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.8-3.8a6 6 0 0 1-7.9 7.9l-6.9 6.9a2.1 2.1 0 0 1-3-3l6.9-6.9a6 6 0 0 1 7.9-7.9z"/>',
+  idcard: '<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2"/><path d="M6 16c.6-1.4 1.7-2 3-2s2.4.6 3 2M14 10h4M14 13h3"/>'
 };
 function icon(name, size = 20) {
   return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[name] || ''}</svg>`;
@@ -151,6 +155,27 @@ function toast(msg, type = 'ok') {
   el.querySelector('span').textContent = msg;
   box.appendChild(el);
   setTimeout(() => el.remove(), 3200);
+}
+// In-portal confirm box (replaces the browser's grey confirm() pop-up). Resolves true / false.
+// Destructive questions (delete, cancel, reject, unlink…) get a red button automatically.
+function ask(msg, opts = {}) {
+  return new Promise((resolve) => {
+    const danger = opts.danger ?? /del|cancel|reject|unlink|mute|logout|demote|biykar|óshir|delete|удал|отмен|o‘chir|bekor/i.test((opts.key || '') + ' ' + msg);
+    const d = document.createElement('dialog');
+    d.className = 'ask';
+    d.innerHTML = `<div class="ask-ic ${danger ? 'red' : ''}">${icon(danger ? 'trash' : 'check', 22)}</div>
+      <p class="ask-msg"></p>
+      <div class="ask-btns"><button type="button" class="btn ghost" value="0">${esc(t('cancel'))}</button>
+        <button type="button" class="btn ${danger ? 'danger' : ''}" value="1">${esc(opts.ok || t('yes'))}</button></div>`;
+    d.querySelector('.ask-msg').textContent = msg;
+    let done = false;
+    const end = (v) => { if (done) return; done = true; d.close(); d.remove(); resolve(v); };
+    d.addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) end(b.value === '1'); else if (e.target === d) end(false); });
+    d.addEventListener('cancel', (e) => { e.preventDefault(); end(false); });
+    document.body.appendChild(d);
+    d.showModal();
+    d.querySelector(danger ? 'button[value="0"]' : 'button[value="1"]').focus();   // deleting needs a deliberate click
+  });
 }
 function fmtDateTime(d) {
   if (!d) return '—';
@@ -201,6 +226,8 @@ function fillUser(profile, user) {
     <div class="menu-pop" hidden>
       <div class="menu-head">${avatarHtml(profile, 'sm')}<div><b>${esc(name)}</b><small>${esc(ROLE_LABEL(profile.role || 'pending'))}${profile.class_name ? ' · ' + esc(profile.class_name) : ''}</small></div></div>
       ${isMember(profile) ? `<a href="profile.html">${icon('user', 17)} ${esc(t('my_profile'))}</a>
+      ${profile.role === 'teacher' ? `<a href="teacher.html">${icon('grad', 17)} ${esc(t('te_my'))}</a>` : ''}
+      ${profile.role === 'admin' ? `<a href="teacher.html">${icon('idcard', 17)} ${esc(t('my_staff_page'))}</a>` : ''}
       <a href="profile.html#certificates">${icon('award', 17)} ${esc(t('my_certificates'))}</a>
       <a href="profile.html#security">${icon('key', 17)} ${esc(t('password'))}</a>` : ''}
       <button type="button" onclick="logout()">${icon('logout', 17)} ${esc(t('logout'))}</button>
@@ -382,40 +409,68 @@ function richText(src) {
   return out.join('');
 }
 
-// Header menu shared by every page after login
+// Header menu shared by every page after login.
+// Order = how often people use it. Personal pages (account, own staff page) live in the avatar menu, not here.
 function navHtml(active, profile) {
-  const items = [
-    ['dashboard.html', 'home', 'dashboard'],
-    ['learn.html', 'book', 'lessons', 'lessons'],
-    ['forum.html', 'chat', 'forum', 'forum']
-  ].filter(x => !x[3] || FEATURES[x[3]]);
-  if (isMember(profile)) items.push(['teachers.html', 'grad', 'te_title']);
-  if (isMember(profile)) items.push(['workers.html', 'key', 'wk_menu']);   // technical staff (sql/17)
-  if (profile && profile.role === 'teacher') items.push(['teacher.html', 'user', 'te_my']);
-  if (profile && profile.role === 'admin') items.push(['teacher.html', 'user', 'te_my_profile']);
-  if (isStaff(profile) && FEATURES.students) items.push(['students.html', 'users', 'students']);
-  if (profile && profile.role === 'student' && FEATURES.students) items.push(['student.html', 'user', 'sp_my']);
-  if (isStaff(profile)) items.push(['tasks.html', 'check', 'tk_title']);
-  if (isStaff(profile)) items.push(['reports.html', 'file', 'rp_title']);
-  if (isStaff(profile)) items.push(['files.html', 'upload', 'fl_title']);
-  if (isStaff(profile)) items.push(['admin.html', 'shield', 'admin']);
+  const staff = isStaff(profile), member = isMember(profile);
+  const items = [['dashboard.html', 'home', 'dashboard']];
+  if (staff) items.push(['tasks.html', 'check', 'tk_title']);
+  if (staff && FEATURES.students) items.push(['students.html', 'users', 'students']);
+  if (profile && profile.role === 'student' && FEATURES.students) items.push(['student.html', 'idcard', 'sp_my']);
+  if (staff) items.push(['reports.html', 'file', 'rp_title']);
+  if (FEATURES.lessons) items.push(['learn.html', 'book', 'lessons']);
+  if (FEATURES.forum) items.push(['forum.html', 'chat', 'forum']);
+  if (member) items.push(['teachers.html', 'grad', 'te_title']);
+  if (member) items.push(['workers.html', 'tool', 'wk_menu']);   // technical staff (sql/17)
+  if (staff) items.push(['files.html', 'upload', 'fl_title']);
+  if (staff) items.push(['admin.html', 'shield', 'admin']);
+  // A personal page that is open right now stays visible in the bar, so you can see where you are
+  if (active === 'te_my' || active === 'te_my_profile') items.push(['teacher.html', 'user', active]);
   return items.map(([href, ic, key]) =>
-    `<a href="${href}" class="${key === active ? 'active' : ''}" title="${esc(t(key))}"${key === active ? ' aria-current="page"' : ''}>${icon(ic, 17)} <span>${esc(t(key))}</span></a>`).join('');
+    `<a href="${href}" class="${key === active ? 'active' : ''}" title="${esc(t(key))}"${key === active ? ' aria-current="page"' : ''}>${icon(ic, 17)} <span>${esc(t(key))}</span></a>`).join('') +
+    `<div class="nav-more" hidden><button type="button" class="nav-more-btn" aria-haspopup="true" aria-expanded="false">${icon('menu', 17)} <span>${esc(t('nav_more'))}</span>${icon('chevDown', 14)}</button>
+      <div class="nav-more-pop" role="menu" hidden></div></div>`;
 }
-// Menu fit: icons only (.compact) when the labels would not fit beside the logo and the language buttons.
+// Menu fit ("priority+" menu): every item keeps its label. Items that do not fit move, from the end, into a
+// "More" dropdown; the current page always stays in the bar. Only if even that is too narrow do labels turn into icons.
 function fitNav() {
   const n = document.getElementById('nav');
   if (!n || n.hidden) return;
-  n.classList.remove('compact');
-  if (window.innerWidth <= 760) return;   // phones: the menu has its own full-width row
-  if (n.scrollWidth > n.clientWidth + 1) n.classList.add('compact');
-  const a = n.querySelector('a.active');
-  if (a && n.scrollWidth > n.clientWidth + 1) a.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  const more = n.querySelector('.nav-more');
+  const links = [...n.querySelectorAll(':scope > a')];
+  if (!more) return;
+  const pop = more.querySelector('.nav-more-pop');
+  n.classList.add('measuring'); n.classList.remove('compact');
+  links.forEach(a => { a.hidden = false; }); more.hidden = true;
+  const over = () => n.scrollWidth > n.clientWidth + 1;
+  if (over()) {
+    more.hidden = false;
+    for (const a of links.filter(x => !x.classList.contains('active')).reverse()) { if (!over()) break; a.hidden = true; }
+    if (over()) n.classList.add('compact');
+  }
+  const hiddenLinks = links.filter(a => a.hidden);
+  pop.innerHTML = hiddenLinks.map(a => { const c = a.cloneNode(true); c.hidden = false; c.removeAttribute('title'); c.setAttribute('role', 'menuitem'); return c.outerHTML; }).join('');
+  more.hidden = !hiddenLinks.length;
+  n.classList.remove('measuring');
 }
+// "More" dropdown: open/close by click, Escape, or a click anywhere else
+document.addEventListener('click', (e) => {
+  const btn = e.target.closest('.nav-more-btn');
+  document.querySelectorAll('.nav-more-pop').forEach(p => {
+    const b = p.parentElement.querySelector('.nav-more-btn');
+    const open = btn === b ? p.hidden : false;
+    p.hidden = !open; b.setAttribute('aria-expanded', String(open));
+    if (open) { const f = p.querySelector('a'); if (f && e.detail === 0) f.focus(); }
+  });
+});
+document.addEventListener('keydown', (e) => {
+  if (e.key !== 'Escape') return;
+  document.querySelectorAll('.nav-more-pop:not([hidden])').forEach(p => { p.hidden = true; const b = p.parentElement.querySelector('.nav-more-btn'); b.setAttribute('aria-expanded', 'false'); b.focus(); });
+});
 (function watchNav() {
   const n = document.getElementById('nav');
   if (!n) return document.addEventListener('DOMContentLoaded', watchNav, { once: true });
-  new MutationObserver(() => requestAnimationFrame(fitNav)).observe(n, { childList: true, attributes: true, attributeFilter: ['hidden'] });
+  new MutationObserver((m) => { if (m.some(r => r.target === n)) requestAnimationFrame(fitNav); }).observe(n, { childList: true, attributes: true, attributeFilter: ['hidden'] });
   let tm; window.addEventListener('resize', () => { clearTimeout(tm); tm = setTimeout(fitNav, 80); });
   if (document.fonts) document.fonts.ready.then(fitNav);
 })();

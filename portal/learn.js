@@ -156,7 +156,7 @@ async function save(publish) {
 $('pubBtn').addEventListener('click', () => save(true));
 $('draftBtn').addEventListener('click', () => save(false));
 $('delBtn').addEventListener('click', async () => {
-  if (!confirm(t('confirm_del_lesson'))) return;
+  if (!(await ask(t('confirm_del_lesson'), { key: 'confirm_del_lesson' }))) return;
   const { error } = await sb.from('lessons').delete().eq('id', ED.id);
   if (error) return toast(niceError(error), 'err');
   await removeFiles([...ED.files.map(f => f.path), ...ED.removed]);

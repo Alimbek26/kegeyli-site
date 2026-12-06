@@ -522,7 +522,7 @@ function bindTask(tk, mine) {
   v.querySelectorAll('[data-rm]').forEach(b => b.onclick = () => act('task_remove_person', { p_assignment: +b.dataset.rm }));
   if ($('closeTask')) $('closeTask').onclick = () => act('task_set_status', { p_task: tk.id, p_status: 'closed' });
   if ($('reopenTask')) $('reopenTask').onclick = () => act('task_set_status', { p_task: tk.id, p_status: 'open' });
-  if ($('cancelTask')) $('cancelTask').onclick = () => { if (confirm(t('tk_confirm_cancel'))) act('task_set_status', { p_task: tk.id, p_status: 'cancelled' }); };
+  if ($('cancelTask')) $('cancelTask').onclick = async () => { if ((await ask(t('tk_confirm_cancel'), { key: 'tk_confirm_cancel' }))) act('task_set_status', { p_task: tk.id, p_status: 'cancelled' }); };
   if ($('addPicker')) {
     const already = new Set(asgOf(tk.id).filter(a => a.status !== 'declined').map(a => a.assignee));
     const pick = new Set();

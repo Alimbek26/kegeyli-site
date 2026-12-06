@@ -233,12 +233,12 @@ $('bulkForm').addEventListener('submit', async (e) => {
   if (BULK_MODE === 'move') {
     const c = classById(+$('bClass').value);
     if (!c) return toast(t('sr_pick_class'), 'err');
-    if (!confirm(t('sr_move_confirm', { n: ids.length, c: c.name }))) return;
+    if (!(await ask(t('sr_move_confirm', { n: ids.length, c: c.name }), { key: 'sr_move_confirm' }))) return;
     res = await sb.rpc('move_students', { p_ids: ids, p_class: c.id, p_reason: 'moved', p_date: $('bDate').value });
     if (!res.error) toast(t('sr_moved', { n: res.data }));
   } else {
     const st = $('bStatusSel').value;
-    if (!confirm(t('sr_status_confirm', { n: ids.length, s: t('sr_st_' + st) }))) return;
+    if (!(await ask(t('sr_status_confirm', { n: ids.length, s: t('sr_st_' + st) }), { key: 'sr_status_confirm' }))) return;
     res = await sb.rpc('set_students_status', { p_ids: ids, p_status: st, p_date: $('bDate').value, p_note: $('bReason').value.trim() || null });
     if (!res.error) toast(t('sr_status_done', { n: res.data }));
   }
@@ -484,7 +484,7 @@ $('nyPreviewBtn').addEventListener('click', async () => {
 $('nyAgree').addEventListener('change', () => { $('nyGo').disabled = !$('nyAgree').checked; });
 $('nyGo').addEventListener('click', async () => {
   const y = $('nyYear').value.trim();
-  if (!confirm(t('sr_ny_confirm', { y }))) return;
+  if (!(await ask(t('sr_ny_confirm', { y }), { key: 'sr_ny_confirm' }))) return;
   $('nyGo').disabled = true;
   const { error } = await runYear(true);
   if (error) { $('nyGo').disabled = false; return toast(niceError(error), 'err'); }

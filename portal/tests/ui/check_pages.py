@@ -296,6 +296,49 @@ with sync_playwright() as pw:
     if not r or r['a']['p_rows'][0].get('full_name') != 'Qolmenen Testov' or r['a']['p_rows'][0].get('class_name') != '5-A': problems.append(f'add one: wrong call {r}')
     check(p, errs, 'add one'); ctx.close()
 
+    # Header menu: every item keeps its label; what does not fit is in the "More" dropdown; nothing is lost
+    for width in (360, 1024, 1440):
+        ctx, p, errs = open_page(br, 'students.html', 'en', 'admin', width)
+        bar = p.evaluate('[...document.querySelectorAll("#nav > a:not([hidden])")].map(a => a.getAttribute("href"))')
+        hid = p.evaluate('[...document.querySelectorAll("#nav > a[hidden]")].map(a => a.getAttribute("href"))')
+        if 'students.html' not in bar: problems.append(f'menu {width}px: the current page is not visible in the bar')
+        if p.evaluate('document.getElementById("nav").classList.contains("compact")'): problems.append(f'menu {width}px: labels were dropped (icons only)')
+        if hid:
+            p.click('.nav-more-btn'); p.wait_for_timeout(150)
+            inpop = p.evaluate('[...document.querySelectorAll(".nav-more-pop:not([hidden]) a")].map(a => a.getAttribute("href"))')
+            if inpop != hid: problems.append(f'menu {width}px: More shows {inpop}, expected {hid}')
+            p.screenshot(path=f'{OUT}/menu-more-{width}.png')
+            p.keyboard.press('Escape')
+            if p.evaluate('!document.querySelector(".nav-more-pop").hidden'): problems.append(f'menu {width}px: Escape did not close More')
+        check(p, errs, f'menu {width}px'); ctx.close()
+    # The avatar menu has the same look on pages that do not load community.css (no square button border)
+    ctx, p, errs = open_page(br, 'teachers.html', 'kaa', 'admin', 1280)
+    if p.evaluate('getComputedStyle(document.querySelector(".avatar-btn")).borderTopWidth') != '0px': problems.append('avatar button has a border on teachers.html')
+    p.click('.avatar-btn'); p.wait_for_timeout(100)
+    if not p.query_selector('.menu-pop a[href="teacher.html"]'): problems.append('avatar menu: no link to my own staff page')
+    p.screenshot(path=f'{OUT}/avatar-menu.png'); ctx.close()
+
+    # In-portal confirm box (no browser pop-ups): Yes -> true, Cancel/Escape -> false, red button for deleting
+    for width in (360, 1280):
+        ctx, p, errs = open_page(br, 'students.html', 'kaa', 'admin', width)
+        p.evaluate('ask(t("confirm_del_cert"), { key: "confirm_del_cert" }).then(v => { window.__ask = v; }), 0'); p.wait_for_timeout(250)
+        if not p.query_selector('dialog.ask[open] .btn.danger'): problems.append(f'confirm box {width}px: no red button for a delete question')
+        p.screenshot(path=f'{OUT}/confirm-{width}.png')
+        p.click('dialog.ask button[value="1"]'); p.wait_for_timeout(50)
+        if p.evaluate('window.__ask') is not True: problems.append(f'confirm box {width}px: Yes did not give true')
+        p.evaluate('window.__ask = null, ask("?").then(v => { window.__ask = v; }), 0'); p.wait_for_timeout(100); p.keyboard.press('Escape'); p.wait_for_timeout(50)
+        if p.evaluate('window.__ask') is not False or p.query_selector('dialog.ask'): problems.append(f'confirm box {width}px: Escape did not cancel')
+        check(p, errs, f'confirm box {width}px'); ctx.close()
+
+    # Dashboard: quick actions for staff, none for students
+    for role, width in (('admin', 1280), ('admin', 360), ('student', 360)):
+        ctx, p, errs = open_page(br, 'dashboard.html', 'kaa', role, width)
+        p.wait_for_timeout(300)
+        n = p.evaluate('document.querySelectorAll("#quick:not([hidden]) .qa").length')
+        if (role == 'admin') != (n > 0): problems.append(f'dashboard {role}: {n} quick actions')
+        p.screenshot(path=f'{OUT}/dashboard-{role}-{width}.png', full_page=True)
+        check(p, errs, f'dashboard {role} {width}px'); ctx.close()
+
     # Pages that changed (D6): must still open without errors
     for page_name in ('admin.html', 'dashboard.html'):
         ctx, p, errs = open_page(br, page_name, 'kaa', 'teacher', 360)

@@ -216,7 +216,7 @@ $('certForm').addEventListener('submit', async (e) => {
 });
 $('certGrid').addEventListener('click', async (e) => {
   const id = e.target.closest('[data-del]')?.dataset.del; if (!id) return;
-  if (!confirm(t('confirm_del_cert'))) return;
+  if (!(await ask(t('confirm_del_cert'), { key: 'confirm_del_cert' }))) return;
   const c = CERTS.find(x => String(x.id) === id);
   const { error } = await sb.from('certificates').delete().eq('id', id);
   if (error) return toast(niceError(error), 'err');
@@ -235,7 +235,7 @@ $('changePw').addEventListener('click', async () => {
   toast(t('pw_changed'));
 });
 $('logoutAll').addEventListener('click', async () => {
-  if (!confirm(t('confirm_logout_all'))) return;
+  if (!(await ask(t('confirm_logout_all'), { key: 'confirm_logout_all' }))) return;
   await sb.auth.signOut({ scope: 'global' });
   location.replace('index.html');
 });

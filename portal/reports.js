@@ -266,7 +266,7 @@ async function viewEditor(id, asgId) {
   $('eSend').onclick = async () => {
     if (!blocks.some(b => b.t === 'photo' || (b.text || '').trim())) return toast(t('rp_need_body'), 'err');
     if ($('eRev') && !$('eRev').value) return toast(t('rp_need_reviewer'), 'err');
-    if (!confirm(t('rp_send_confirm'))) return;
+    if (!(await ask(t('rp_send_confirm'), { key: 'rp_send_confirm' }))) return;
     const rid = await save(); if (!rid) return;
     if (!MYSIG?.sig_data && !(await askSignature())) { location.hash = '#edit/' + rid; return; }
     if (await act('report_sign_send', { p_id: rid }, t('rp_sent'))) location.hash = '#r' + rid; else location.hash = '#edit/' + rid;
@@ -327,7 +327,7 @@ async function viewDoc(id) {
   await fillPhotos($('docBox'));
   $('dPdf').onclick = () => printDoc(r);
   if ($('dSend')) $('dSend').onclick = async () => {
-    if (!confirm(t('rp_send_confirm'))) return;
+    if (!(await ask(t('rp_send_confirm'), { key: 'rp_send_confirm' }))) return;
     if (!MYSIG?.sig_data && !(await askSignature())) return;
     if (await act('report_sign_send', { p_id: r.id }, t('rp_sent'))) route();
   };

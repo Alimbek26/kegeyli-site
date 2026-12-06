@@ -272,7 +272,7 @@ $('main').addEventListener('click', async (e) => {
       return openThread(TH.id);
     }
     case 'del': {
-      if (!confirm(t('confirm_del_post'))) return;
+      if (!(await ask(t('confirm_del_post'), { key: 'confirm_del_post' }))) return;
       const { error } = await sb.from('forum_posts').delete().eq('id', pid);
       if (error) return toast(niceError(error), 'err');
       return openThread(TH.id);
@@ -282,7 +282,7 @@ $('main').addEventListener('click', async (e) => {
 
 async function threadAction(kind) {
   if (kind === 'delT') {
-    if (!confirm(t('confirm_del_topic'))) return;
+    if (!(await ask(t('confirm_del_topic'), { key: 'confirm_del_topic' }))) return;
     const { error } = await sb.from('forum_threads').delete().eq('id', TH.id);
     if (error) return toast(niceError(error), 'err');
     const c = catById(TH.category_id); location.hash = c ? '#c/' + c.slug : '';

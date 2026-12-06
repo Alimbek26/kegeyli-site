@@ -139,7 +139,7 @@ document.addEventListener('click', async (e) => {
   const del = e.target.closest('[data-del]');
   if (del) {
     const f = FILES.find(x => x.id === del.dataset.del);
-    if (!f || !confirm(t(f.visibility === 'public' ? 'fl_del_public' : 'fl_del', { x: f.name }))) return;
+    if (!f || !(await ask(t(f.visibility === 'public' ? 'fl_del_public' : 'fl_del', { x: f.name }), { danger: true }))) return;
     del.disabled = true;
     try { await filesApi({ action: 'delete', id: f.id }); toast(t('fl_deleted')); FILES = FILES.filter(x => x.id !== f.id); render(); }
     catch (err) { del.disabled = false; toast(niceError(err), 'err'); }
