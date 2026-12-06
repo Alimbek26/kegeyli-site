@@ -42,6 +42,9 @@
       data = { added: a.p_rows.map((r, i) => ({ row: i + 1, name: r.full_name, code: 'KQM-2026-' + String(384 + i).padStart(4, '0') })), skipped: [], errors: [] };
     } else if (name === 'move_students' || name === 'set_students_status') data = a.p_ids.length;
     else if (name === 'link_student_account') { tables.students.forEach(s => { if (s.profile_id === a.p_profile) s.profile_id = null; if (s.id === a.p_student) s.profile_id = a.p_profile; }); }
+    else if (name === 'my_student_id') data = (tables.students.find(x => x.profile_id === ME.id) || {}).id || null;
+    else if (name === 'uni_school_history') data = [{ applied: 3, offers: 2, enrolled: 1, last_year: 2026 }];
+    else if (name === 'uni_recommenders') data = [{ id: '00000000-0000-0000-0000-0000000000c1', full_name: 'Muǵallimova Gúlnara', subject: 'Matematika' }, { id: '00000000-0000-0000-0000-0000000000a1', full_name: 'Alimbek Jumamuratov', job_title: 'Maslahatshı' }];
     window.__RPC = (window.__RPC || []).concat([{ name, a }]);
     return Promise.resolve({ data, error: null });
   }

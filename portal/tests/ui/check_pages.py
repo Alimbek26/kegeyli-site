@@ -2,6 +2,7 @@
 Fails on JavaScript errors, sideways scrolling on phones, or untranslated labels.
 Usage: python3 portal/tests/ui/check_pages.py [output folder for screenshots]"""
 import http.server, json, os, re, socketserver, sys, threading
+from datetime import date, timedelta
 from playwright.sync_api import sync_playwright
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -50,6 +51,21 @@ def build_sample():
                          'student_telegram': '@test_student', 'student_email': 'test@example.com', 'parent_telegram': None, 'updated_at': '2026-12-06T10:00:00Z'}],
                        'student_notes': [{'id': 1, 'student_id': students[0]['id'], 'author_id': '00000000-0000-0000-0000-0000000000a1', 'kind': 'meeting', 'body': 'Ata-anası menen sóylesildi: IELTS ushın qosımsha sabaqlar.', 'created_at': '2026-12-05T09:00:00Z'},
                                          {'id': 2, 'student_id': students[0]['id'], 'author_id': '00000000-0000-0000-0000-0000000000c1', 'kind': 'concern', 'body': 'Matematikadan bahaları túsip ketti.', 'created_at': '2026-12-04T09:00:00Z'}],
+                       'universities': [{'id': 1, 'name': 'Inha University in Tashkent', 'country': 'Uzbekistan', 'city': 'Tashkent', 'website': 'https://inha.uz'},
+                                        {'id': 2, 'name': 'KAIST', 'country': 'South Korea', 'city': 'Daejeon', 'website': None},
+                                        {'id': 3, 'name': 'Nazarbayev University', 'country': 'Kazakhstan', 'city': 'Astana', 'website': None},
+                                        {'id': 4, 'name': 'Westminster International University in Tashkent', 'country': 'Uzbekistan', 'city': 'Tashkent', 'website': None}],
+                       'uni_applications': [
+                         {'id': 11, 'student_id': students[0]['id'], 'university_id': 1, 'program': 'Computer Science', 'intake_year': 2027, 'round': 'regular', 'category': 'safety', 'stage': 'preparing', 'deadline': (date.today() + timedelta(days=5)).isoformat(), 'submitted_on': None, 'decision_on': None, 'scholarship_amount': None, 'scholarship_currency': None, 'scholarship_note': None, 'portal_url': None,
+                          'checklist': [{'k': 'form', 'done': True}, {'k': 'transcript', 'done': True}, {'k': 'passport', 'done': False}, {'k': 'tests', 'done': False}], 'notes': None, 'checked_at': None, 'created_at': '2026-12-01T10:00:00Z', 'updated_at': '2026-12-06T10:00:00Z'},
+                         {'id': 12, 'student_id': students[0]['id'], 'university_id': 2, 'program': 'Electrical Engineering', 'intake_year': 2027, 'round': 'scholarship', 'category': 'reach', 'stage': 'submitted', 'deadline': '2026-11-20', 'submitted_on': '2026-11-18', 'decision_on': None, 'scholarship_amount': None, 'scholarship_currency': None, 'scholarship_note': None, 'portal_url': None,
+                          'checklist': [], 'notes': None, 'checked_at': '2026-12-02T10:00:00Z', 'created_at': '2026-11-01T10:00:00Z', 'updated_at': '2026-12-02T10:00:00Z'},
+                         {'id': 13, 'student_id': students[0]['id'], 'university_id': 3, 'program': 'Mathematics', 'intake_year': 2027, 'round': 'early', 'category': 'match', 'stage': 'offer', 'deadline': '2026-11-01', 'submitted_on': '2026-10-28', 'decision_on': '2026-12-01', 'scholarship_amount': 12000, 'scholarship_currency': 'USD', 'scholarship_note': '100% oqıw tólemi', 'portal_url': None,
+                          'checklist': [], 'notes': None, 'checked_at': '2026-12-03T10:00:00Z', 'created_at': '2026-10-01T10:00:00Z', 'updated_at': '2026-12-03T10:00:00Z'},
+                         {'id': 14, 'student_id': students[1]['id'], 'university_id': 4, 'program': 'Business', 'intake_year': 2027, 'round': 'regular', 'category': 'match', 'stage': 'considering', 'deadline': (date.today() + timedelta(days=20)).isoformat(), 'submitted_on': None, 'decision_on': None, 'scholarship_amount': None, 'scholarship_currency': None, 'scholarship_note': None, 'portal_url': None,
+                          'checklist': [{'k': 'form', 'done': False}], 'notes': None, 'checked_at': None, 'created_at': '2026-12-05T10:00:00Z', 'updated_at': '2026-12-05T10:00:00Z'}],
+                       'uni_letters': [{'id': 21, 'student_id': students[0]['id'], 'teacher_id': '00000000-0000-0000-0000-0000000000a1', 'universities': 'KAIST, Nazarbayev University', 'due_date': (date.today() + timedelta(days=10)).isoformat(),
+                                        'message': 'Matematika olimpiadasınıń wálayat jeńimpazıman.', 'status': 'requested', 'teacher_note': None, 'letter_file': None, 'created_at': '2026-12-05T10:00:00Z', 'updated_at': '2026-12-05T10:00:00Z'}],
                        'notifications': [{'id': 1, 'kind': 'task_new', 'title': 'Test tapsırma', 'link': 'tasks.html#t1', 'created_at': '2026-12-06T08:00:00Z', 'read_at': None},
                                          {'id': 2, 'kind': 'report_approved', 'title': 'Test esabat', 'link': 'reports.html#r1', 'created_at': '2026-12-05T08:00:00Z', 'read_at': '2026-12-05T09:00:00Z'}],
                        'audit_log': [{'id': 1, 'at': '2026-12-05T07:00:00Z', 'actor': None, 'actor_name': 'Alimbek Jumamuratov', 'table_name': 'students',
@@ -330,7 +346,7 @@ with sync_playwright() as pw:
     for lang in LANGS:
         for width in (360, 1280):
             ctx, p, errs = open_page(br, f'student.html?id={first}#future', lang, 'admin', width); p.wait_for_timeout(300)
-            if p.locator('.spx-card').count() != 3: problems.append(f'profile future {lang} {width}: {p.locator(".spx-card").count()} cards')
+            if p.locator('.spx-card').count() != 4: problems.append(f'profile future {lang} {width}: {p.locator(".spx-card").count()} cards')
             if 'Computer science' not in p.inner_text('#pane'): problems.append(f'profile future {lang}: goals not shown')
             p.screenshot(path=f'{OUT}/profile-future-{lang}-{width}.png', full_page=True)
             check(p, errs, f'profile future {lang} {width}'); ctx.close()
@@ -346,6 +362,36 @@ with sync_playwright() as pw:
     if p.locator('[data-tab="notes"]').count(): problems.append('a student sees the staff notes tab')
     if p.query_selector('.sp-photo-btn'): problems.append('a student sees the change-photo button')
     check(p, errs, 'own profile, notes hidden'); ctx.close()
+
+    # University applications: staff overview, a student's list, the edit dialog, letters inbox, report; the student's own view
+    for lang in LANGS:
+        for width in (360, 1280):
+            ctx, p, errs = open_page(br, 'universities.html#overview', lang, 'admin', width); p.wait_for_timeout(400)
+            if p.locator('.un-stats .stat').count() != 6: problems.append(f'universities overview {lang} {width}: no statistics')
+            p.screenshot(path=f'{OUT}/uni-overview-{lang}-{width}.png', full_page=True)
+            check(p, errs, f'universities overview {lang} {width}'); ctx.close()
+    ctx, p, errs = open_page(br, f'universities.html#s{first}', 'kaa', 'admin', 1280); p.wait_for_timeout(400)
+    if p.locator('.un-card').count() != 3: problems.append(f'universities: student list shows {p.locator(".un-card").count()} cards, expected 3')
+    p.screenshot(path=f'{OUT}/uni-student.png', full_page=True)
+    p.locator('.un-card').first.click(); p.wait_for_timeout(400)
+    if not p.query_selector('dialog.un-dlg #fHist:not([hidden])'): problems.append('universities: school history not shown in the dialog')
+    p.screenshot(path=f'{OUT}/uni-edit.png')
+    p.keyboard.press('Escape'); p.wait_for_timeout(150)
+    p.goto(BASE + 'universities.html#letters'); p.wait_for_timeout(400)
+    if p.locator('.un-letter [data-ls="accepted"]').count() != 1: problems.append('universities: letter request without an accept button for the teacher')
+    p.screenshot(path=f'{OUT}/uni-letters.png', full_page=True)
+    p.goto(BASE + 'universities.html#report'); p.wait_for_timeout(400)
+    if 'Nazarbayev' not in p.inner_text('#view'): problems.append('universities: report misses the offer')
+    p.screenshot(path=f'{OUT}/uni-report.png', full_page=True)
+    check(p, errs, 'universities staff'); ctx.close()
+    for width in (360, 1280):
+        ctx, p, errs = open_page(br, 'universities.html', 'kaa', 'student', width); p.wait_for_timeout(400)
+        p.screenshot(path=f'{OUT}/uni-mine-{width}.png', full_page=True)
+        if p.locator('.un-card').count() < 1 and 'baylanısp' not in p.inner_text('#view'): problems.append(f'universities student {width}: neither list nor "not linked" message')
+        p.goto(BASE + 'universities.html#letters'); p.wait_for_timeout(400)
+        if p.query_selector('#askBtn'):
+            p.click('#askBtn'); p.wait_for_timeout(300); p.screenshot(path=f'{OUT}/uni-ask-{width}.png')
+        check(p, errs, f'universities student {width}'); ctx.close()
 
     # Shared header: search (Ctrl+K), bell, phone tab bar, header drawn from the last visit
     ctx, p, errs = open_page(br, 'teachers.html', 'kaa', 'admin', 1280)

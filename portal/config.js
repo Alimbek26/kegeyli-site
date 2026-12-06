@@ -463,6 +463,7 @@ function navHtml(active, profile) {
   if (staff) items.push(['tasks.html', 'check', 'tk_title']);
   if (staff && FEATURES.students) items.push(['students.html', 'users', 'students']);
   if (profile && profile.role === 'student' && FEATURES.students) items.push(['student.html', 'idcard', 'sp_my']);
+  if (member && FEATURES.universities) items.push(['universities.html', 'globe', 'un_title']);
   if (staff) items.push(['reports.html', 'file', 'rp_title']);
   if (FEATURES.lessons) items.push(['learn.html', 'book', 'lessons']);
   if (FEATURES.forum) items.push(['forum.html', 'chat', 'forum']);
@@ -535,6 +536,7 @@ const fromLocalInput = (v) => (v ? new Date(v).toISOString() : null);
 
 /* ---------- Features switched on/off (hidden, not deleted: set to true to bring back) ---------- */
 const FEATURES = {
+  universities: true,    // university applications tracker (sql/27, universities.html)
   applications: false,   // university application tracker (dashboard + admin tab)
   scores: false,         // SAT / IELTS tiles on the student dashboard
   overview: false,       // admin "Overview" statistics page
@@ -592,7 +594,7 @@ function pageNavKey(p) {
   const f = (location.pathname.split('/').pop() || 'dashboard.html').replace('.html', '');
   return ({ dashboard: 'dashboard', tasks: 'tk_title', reports: 'rp_title', report: 'rp_title', students: 'students',
     student: isStaff(p) ? 'students' : 'sp_my', forum: 'forum', teachers: 'te_title', teacher: 'te_title', workers: 'wk_menu',
-    worker: 'wk_menu', files: 'fl_title', admin: 'admin', learn: 'lessons' })[f] || '';
+    worker: 'wk_menu', files: 'fl_title', admin: 'admin', learn: 'lessons', universities: 'un_title' })[f] || '';
 }
 (function instantHeader() {
   const nav = document.getElementById('nav');
@@ -629,6 +631,11 @@ async function loadNotes() {
   const { data, error } = await sb.from('notifications').select('*').order('created_at', { ascending: false }).limit(20);
   if (error) { document.querySelector('.bell-wrap')?.remove(); return; }   // not available for this account
   NOTES = data || [];
+  // reminders made by the database overnight (sql/27) reach Telegram when anyone opens the portal (once per visit)
+  if (!sessionStorage.getItem('tg-flushed') && NOTES.some(x => !x.tg_sent_at && Date.now() - new Date(x.created_at) < 2 * 86400000)) {
+    sessionStorage.setItem('tg-flushed', '1');
+    sb.auth.getSession().then(({ data: s2 }) => { const tok = s2.session?.access_token; if (tok) fetch(SUPABASE_URL + '/functions/v1/notify', { method: 'POST', body: JSON.stringify({ action: 'flush' }), headers: { Authorization: 'Bearer ' + tok, apikey: SUPABASE_KEY, 'Content-Type': 'application/json' } }).catch(() => {}); });
+  }
   const n = NOTES.filter(x => !x.read_at).length;
   document.querySelectorAll('.bell-n').forEach(b => { b.hidden = !n; b.textContent = n > 9 ? '9+' : n; });
 }

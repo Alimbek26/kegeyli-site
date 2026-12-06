@@ -51,6 +51,12 @@ const HEAD: Record<string, string> = {
   report_submitted: "📄 Jańa esabat · Yangi hisobot",
   report_approved: "✅ Esabatıńız qabıl etildi · Hisobotingiz qabul qilindi",
   report_returned: "↩️ Esabat qaytarıldı · Hisobot qaytarildi",
+  uni_deadline: "⏰ Universitet múddeti · Universitet muddati",
+  uni_letter_new: "✉️ Usınıs xatı soralmaqta · Tavsiyanoma so‘ralmoqda",
+  uni_letter_accepted: "✉️ Usınıs xatı qabıl etildi · Tavsiyanoma qabul qilindi",
+  uni_letter_declined: "✉️ Usınıs xatınan bas tartıldı · Tavsiyanomadan voz kechildi",
+  uni_letter_written: "✉️ Usınıs xatı jazıldı · Tavsiyanoma yozildi",
+  uni_letter_sent: "✉️ Usınıs xatı jiberildi · Tavsiyanoma yuborildi",
 };
 
 async function flush() {
