@@ -200,7 +200,7 @@ $('box').addEventListener('click', async (e) => {
   const b = e.target.closest('[data-act]'); if (!b) return;
   if (b.dataset.act === 'link') teLinkDialog();
   if (b.dataset.act === 'unlink') {
-    if (!confirm(t('lk_unlink_q'))) return;
+    if (!(await ask(t('lk_unlink_q'), { key: 'lk_unlink_q' }))) return;
     const { error } = await sb.rpc('link_teacher_account', { p_slug: T.slug, p_profile: null });
     if (error) return toast(niceError(error), 'err');
     toast(t('lk_unlinked_ok')); if (A) await loadLeader(A.slug); else await load(T.slug);

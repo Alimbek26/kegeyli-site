@@ -260,7 +260,7 @@ Object.assign(TR, {
     let slugTouched = !!EDIT.slug;
     $('evSlug').oninput = () => { slugTouched = true; };
     $('evT').oninput = () => { if (!slugTouched && TLANG !== 'ru') $('evSlug').value = slugify($('evT').value); };
-    if ($('evDel')) $('evDel').onclick = async () => { if (!confirm(t('ev_del_q'))) return; const { error } = await sb.from('events').delete().eq('id', EDIT.id); if (error) return toast(niceError(error), 'err'); dlg.close(); toast(t('ev_deleted')); VIEW = 'list'; loadEvents(); };
+    if ($('evDel')) $('evDel').onclick = async () => { if (!(await ask(t('ev_del_q'), { key: 'ev_del_q' }))) return; const { error } = await sb.from('events').delete().eq('id', EDIT.id); if (error) return toast(niceError(error), 'err'); dlg.close(); toast(t('ev_deleted')); VIEW = 'list'; loadEvents(); };
     if ($('evDup')) $('evDup').onclick = () => { takeLang(); const c = JSON.parse(JSON.stringify(EDIT)); delete c.id; delete c.created_at; delete c.created_by; delete c._c; c.slug = (c.slug || 'event').slice(0, 55) + '-2'; c.status = 'draft'; dlg.close(); openEditor(c, true); };
     f.onsubmit = async (x) => {
       if (x.submitter && x.submitter.value !== 'save') return;
@@ -349,7 +349,7 @@ Object.assign(TR, {
       const { error } = await sb.from('event_regs').update({ checked_in_at: c.checked ? new Date().toISOString() : null }).eq('id', id);
       if (error) { c.checked = !c.checked; return toast(niceError(error), 'err'); } const r = REGS.find(x => x.id == id); r.checked_in_at = c.checked ? new Date().toISOString() : null; c.closest('tr').classList.toggle('in', c.checked); });
     box.querySelectorAll('[data-ra]').forEach(b => b.onclick = async () => { const id = b.closest('[data-r]').dataset.r;
-      if (b.dataset.ra === 'cancel' && !confirm(t('ev_cancel_reg_q'))) return;
+      if (b.dataset.ra === 'cancel' && !(await ask(t('ev_cancel_reg_q'), { key: 'ev_cancel_reg_q' }))) return;
       const { error } = await sb.from('event_regs').update({ status: b.dataset.ra === 'cancel' ? 'cancelled' : 'going' }).eq('id', id);
       if (error) return toast(niceError(error), 'err');
       if (b.dataset.ra === 'cancel') await sb.rpc('event_promote', { p_event: CUR.id });
@@ -389,7 +389,7 @@ Object.assign(TR, {
     box.querySelectorAll('[data-qa]').forEach(el => el.addEventListener(el.tagName === 'INPUT' ? 'change' : 'click', async () => {
       const id = +el.closest('[data-q]').dataset.q, q = QS.find(x => x.id === id), a = el.dataset.qa;
       let res;
-      if (a === 'del') { if (!confirm(t('confirm_del_post'))) return; res = await sb.from('event_questions').delete().eq('id', id); }
+      if (a === 'del') { if (!(await ask(t('confirm_del_post'), { key: 'confirm_del_post' }))) return; res = await sb.from('event_questions').delete().eq('id', id); }
       else res = await sb.from('event_questions').update({ [a]: a === 'answered' ? el.checked : !q.hidden }).eq('id', id);
       if (res.error) return toast(niceError(res.error), 'err');
       showQs();

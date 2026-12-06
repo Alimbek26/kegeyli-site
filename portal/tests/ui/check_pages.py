@@ -318,6 +318,18 @@ with sync_playwright() as pw:
     if not p.query_selector('.menu-pop a[href="teacher.html"]'): problems.append('avatar menu: no link to my own staff page')
     p.screenshot(path=f'{OUT}/avatar-menu.png'); ctx.close()
 
+    # In-portal confirm box (no browser pop-ups): Yes -> true, Cancel/Escape -> false, red button for deleting
+    for width in (360, 1280):
+        ctx, p, errs = open_page(br, 'students.html', 'kaa', 'admin', width)
+        p.evaluate('ask(t("confirm_del_cert"), { key: "confirm_del_cert" }).then(v => { window.__ask = v; }), 0'); p.wait_for_timeout(250)
+        if not p.query_selector('dialog.ask[open] .btn.danger'): problems.append(f'confirm box {width}px: no red button for a delete question')
+        p.screenshot(path=f'{OUT}/confirm-{width}.png')
+        p.click('dialog.ask button[value="1"]'); p.wait_for_timeout(50)
+        if p.evaluate('window.__ask') is not True: problems.append(f'confirm box {width}px: Yes did not give true')
+        p.evaluate('window.__ask = null, ask("?").then(v => { window.__ask = v; }), 0'); p.wait_for_timeout(100); p.keyboard.press('Escape'); p.wait_for_timeout(50)
+        if p.evaluate('window.__ask') is not False or p.query_selector('dialog.ask'): problems.append(f'confirm box {width}px: Escape did not cancel')
+        check(p, errs, f'confirm box {width}px'); ctx.close()
+
     # Dashboard: quick actions for staff, none for students
     for role, width in (('admin', 1280), ('admin', 360), ('student', 360)):
         ctx, p, errs = open_page(br, 'dashboard.html', 'kaa', role, width)

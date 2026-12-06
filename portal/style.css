@@ -504,3 +504,20 @@ a.card.stat:hover { box-shadow: 0 10px 28px rgba(10, 40, 50, .12); }
 .pfoot-links a:hover { text-decoration: underline; }
 @media (max-width: 760px) { .pfoot-in { flex-direction: column; align-items: flex-start; } }
 @media print { .pfoot { display: none; } }
+
+/* ---------- Confirm box (config.js ask) ---------- */
+dialog.ask {
+  border: 1px solid var(--line); border-radius: 18px; padding: 24px; width: min(420px, calc(100vw - 32px));
+  background: var(--card); color: var(--ink); box-shadow: 0 24px 60px rgba(10, 40, 50, .3); text-align: center;
+}
+dialog.ask::backdrop { background: rgba(8, 24, 30, .45); backdrop-filter: blur(2px); }
+dialog.ask[open] { animation: askIn .16s ease-out; }
+@keyframes askIn { from { opacity: 0; transform: translateY(8px) scale(.98); } }
+@media (prefers-reduced-motion: reduce) { dialog.ask[open] { animation: none; } }
+.ask-ic { width: 48px; height: 48px; margin: 0 auto 12px; border-radius: 50%; display: grid; place-items: center; background: var(--tealbg); color: var(--teal); }
+.ask-ic.red { background: var(--redbg); color: var(--red); }
+.ask-msg { margin: 0 0 20px; font-size: 15.5px; line-height: 1.5; white-space: pre-line; }
+.ask-btns { display: flex; gap: 10px; justify-content: center; }
+.ask-btns .btn { flex: 1; justify-content: center; }
+.ask .btn.danger { background: var(--red); color: #fff; border-color: var(--red); }
+.ask .btn.danger:hover { background: color-mix(in srgb, var(--red) 85%, #000); }

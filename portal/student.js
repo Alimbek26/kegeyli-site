@@ -375,7 +375,7 @@ $('box').addEventListener('click', async (e) => {
   if (a === 'priv') openPriv();
   if (a === 'sheet') openSheet();
   if (a === 'link') lkForStudent(S, () => load(S.id));
-  if (a === 'unlink') { if (!confirm(t('lk_unlink_q'))) return; if (await lkLink(S.id, null)) await load(S.id); }
+  if (a === 'unlink') { if (!(await ask(t('lk_unlink_q'), { key: 'lk_unlink_q' }))) return; if (await lkLink(S.id, null)) await load(S.id); }
 });
 window.addEventListener('hashchange', () => { if (S) showTab(location.hash.slice(1)); });
 
@@ -492,7 +492,7 @@ $('fCert').addEventListener('submit', async (e) => {
   } finally { $('saveCert').disabled = false; }
 });
 async function delCert(c) {
-  if (!c || !confirm(t('sc_del_q', { x: c.subject || '' }))) return;
+  if (!c || !(await ask(t('sc_del_q', { x: c.subject || '' }), { key: 'sc_del_q' }))) return;
   const { error } = await sb.from('student_exam_certificates').delete().eq('id', c.id);
   if (error) return toast(niceError(error), 'err');
   if (c.file_id) filesApi({ action: 'delete', id: c.file_id }).catch(() => {});

@@ -156,6 +156,27 @@ function toast(msg, type = 'ok') {
   box.appendChild(el);
   setTimeout(() => el.remove(), 3200);
 }
+// In-portal confirm box (replaces the browser's grey confirm() pop-up). Resolves true / false.
+// Destructive questions (delete, cancel, reject, unlink…) get a red button automatically.
+function ask(msg, opts = {}) {
+  return new Promise((resolve) => {
+    const danger = opts.danger ?? /del|cancel|reject|unlink|mute|logout|demote|biykar|óshir|delete|удал|отмен|o‘chir|bekor/i.test((opts.key || '') + ' ' + msg);
+    const d = document.createElement('dialog');
+    d.className = 'ask';
+    d.innerHTML = `<div class="ask-ic ${danger ? 'red' : ''}">${icon(danger ? 'trash' : 'check', 22)}</div>
+      <p class="ask-msg"></p>
+      <div class="ask-btns"><button type="button" class="btn ghost" value="0">${esc(t('cancel'))}</button>
+        <button type="button" class="btn ${danger ? 'danger' : ''}" value="1">${esc(opts.ok || t('yes'))}</button></div>`;
+    d.querySelector('.ask-msg').textContent = msg;
+    let done = false;
+    const end = (v) => { if (done) return; done = true; d.close(); d.remove(); resolve(v); };
+    d.addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) end(b.value === '1'); else if (e.target === d) end(false); });
+    d.addEventListener('cancel', (e) => { e.preventDefault(); end(false); });
+    document.body.appendChild(d);
+    d.showModal();
+    d.querySelector(danger ? 'button[value="0"]' : 'button[value="1"]').focus();   // deleting needs a deliberate click
+  });
+}
 function fmtDateTime(d) {
   if (!d) return '—';
   const x = new Date(d);
