@@ -408,8 +408,9 @@ window.addEventListener('hashchange', () => { if (location.hash === '#comments')
 const BOOKS = ['komfort-zonani-joq-etiw'];
 const postUrl = (c) => { const base = 'https://kegeyliqm.uz/' + ({ kaa: '', en: 'en/', uz: 'uz/', ru: 'ru/' }[c.lang] || ''), s = c.post.slice(11);
   for (const b of BOOKS) { if (s === b) return base + 'projects/' + b + '/'; const m = s.match(new RegExp('^' + b + '-(\\d+)$')); if (m) return base + 'projects/' + b + '/' + m[1] + '/'; }
+  if (s === 'seminar') return base + 'teachers/seminars/' + c.post.slice(0, 10) + '/';  // seminar pages: key <date>-seminar
   return base + 'news/' + c.post + '/'; };
-const postTitle = (slug) => slug.slice(11).replace(/-/g, ' ');
+const postTitle = (slug) => slug.slice(11) === 'seminar' ? 'Seminar ' + slug.slice(0, 10) : slug.slice(11).replace(/-/g, ' ');
 async function loadComments() {
   const [{ data, error }, { count }] = await Promise.all([
     sb.from('news_comments').select('*').eq('status', cmFilter).order('created_at', { ascending: false }).limit(200),

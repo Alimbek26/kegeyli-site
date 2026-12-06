@@ -31,7 +31,15 @@ SEMINARS = [
       photos=['2026-11-28-1.jpg', '2026-11-28-2.jpg', '2026-11-28-3.jpg', '2026-11-28-4.jpg', '2026-11-28-5.jpg', '2026-11-28-6.jpg', '2026-11-28-7.jpg', '2026-11-28-8.jpg'],
       about=("Seminar 1-dekabr — qaraqalpaq tiline mámleketlik til biyligi berilgen kúnge (1989-jıl) baǵıshlandı; bıyıl bul waqıyaǵa 37 jıl. Muǵallimler toparlarǵa bólinip, ana tilimizdiń imkaniyatları boyınsha tapsırmalar orınladı hám óz jumısların tanıstırdı.", "The seminar was dedicated to 1 December, the day the Karakalpak language was given state language status (1989); this year marks 37 years. Teachers worked in groups on tasks about the possibilities of our native language and presented their work.", "Seminar 1-dekabr — qoraqalpoq tiliga davlat tili maqomi berilgan kunga (1989-yil) bag‘ishlandi; bu yil ushbu voqeaga 37 yil to‘ladi. O‘qituvchilar guruhlarga bo‘linib, ona tilimiz imkoniyatlari bo‘yicha topshiriqlarni bajarishdi va o‘z ishlarini taqdim etishdi.", "Семинар был посвящён 1 декабря — дню, когда каракалпакскому языку был придан статус государственного (1989); в этом году исполняется 37 лет. Учителя работали в группах над заданиями о возможностях родного языка и представили свои работы."),
       attended=ATT_2026_11_28),
- dict(date="2026-12-05", who=["Жалғасова Оркенай"], subj="eng", topic=""),
+ dict(date="2026-12-05", who=["Жалғасова Оркенай"], subj="eng", done=True,
+      topic=("«COMPASS» joybarı: Evropa universitetlerine hám 100% grantlarǵa jol", "Project COMPASS: the path to European universities and 100% scholarships", "«COMPASS» loyihasi: Yevropa universitetlari va 100% grantlarga yo‘l", "Проект «COMPASS»: путь в европейские университеты и к 100% стипендиям"),
+      photos=['2026-12-05-1.jpg', '2026-12-05-2.jpg', '2026-12-05-3.jpg', '2026-12-05-4.jpg'],
+      about=("Inglis tili muǵallimi Órkenay Jalǵasova «COMPASS» joybarın — 10–11-klass oqıwshılarına shet elde, ásirese Evropada grant penen oqıwǵa tayarlanıwda biypul járdem beretuǵın mentorlıq baǵdarlamasın tanıstırdı. Ol óz tájiriybesi menen bólisti: bakalavriattı Slovakiyada tolıq qarjılandırıw menen, magistraturanı Italiyadaǵı Bolonya universitetinde 100% grant penen oqıǵan. Seminarda Evropa universitetleriniń artıqmashlıqları, tiykarǵı elleri (Italiya — ER.GO grantı, jılına 7 000 evroǵa shekem; Slovakiya; Túrkiya; AQSh; Malayziya), mútajlikke hám tabısqa tiykarlanǵan grantlar, tabıslı hújjettiń 4 tiykarı (IELTS 6.0–6.5, joqarı GPA, motivaciya xatı, Europass CV), 10-klasstan baslap tayarlıq kestesi hám kerekli hújjetler dizimi, «El-yurt umidi» qorı haqqında aytıldı. Muǵallimler toparlarda interaktiv tapsırmalar orınladı.",
+             "English teacher Orkenay Jalgasova presented Project COMPASS, a free mentorship programme that helps 10th and 11th graders prepare to study abroad on scholarships, especially in Europe. She shared her own path: a fully funded bachelor’s degree in Slovakia and a master’s at the University of Bologna in Italy on a 100% scholarship. The seminar covered why European universities are worth it, the main destinations (Italy with ER.GO grants of up to €7,000 a year, Slovakia, Turkey, the USA and Malaysia), need-based and merit-based grants, the four pillars of a strong application (IELTS 6.0–6.5, a strong GPA, a motivation letter and a Europass CV), a timeline starting in 10th grade, the documents students need, and the El-yurt umidi foundation. Teachers also worked in groups on interactive tasks.",
+             "Ingliz tili o‘qituvchisi O‘rkenay Jalg‘asova «COMPASS» loyihasini — 10–11-sinf o‘quvchilariga chet elda, ayniqsa Yevropada grant asosida o‘qishga tayyorlanishda bepul yordam beradigan mentorlik dasturini taqdim etdi. U o‘z tajribasi bilan o‘rtoqlashdi: bakalavriatni Slovakiyada to‘liq moliyalashtirish bilan, magistraturani Italiyadagi Boloniya universitetida 100% grant bilan o‘qigan. Seminarda Yevropa universitetlarining afzalliklari, asosiy davlatlar (Italiya — ER.GO granti, yiliga 7 000 yevrogacha; Slovakiya; Turkiya; AQSh; Malayziya), ehtiyojga va yutuqqa asoslangan grantlar, muvaffaqiyatli hujjatning 4 asosi (IELTS 6.0–6.5, yuqori GPA, motivatsion xat, Europass CV), 10-sinfdan boshlanadigan tayyorgarlik jadvali va kerakli hujjatlar ro‘yxati, «El-yurt umidi» jamg‘armasi haqida so‘z bordi. O‘qituvchilar guruhlarda interaktiv topshiriqlarni bajarishdi.",
+             "Учитель английского языка Оркенай Жалгасова представила проект «COMPASS» — бесплатную программу наставничества, которая помогает ученикам 10–11 классов готовиться к учёбе за рубежом по грантам, прежде всего в Европе. Она поделилась своим опытом: бакалавриат в Словакии с полным финансированием и магистратура в Болонском университете (Италия) со 100% стипендией. На семинаре говорили о преимуществах европейских вузов, основных странах (Италия — грант ER.GO до 7 000 евро в год, Словакия, Турция, США, Малайзия), грантах по нуждаемости и по успеваемости, четырёх основах сильной заявки (IELTS 6.0–6.5, высокий GPA, мотивационное письмо, Europass CV), графике подготовки начиная с 10 класса, необходимых документах и фонде «El-yurt umidi». Учителя также выполняли интерактивные задания в группах."),
+      files=[(("«COMPASS» prezentaciyası (inglis tilinde)", "COMPASS presentation (English)", "«COMPASS» taqdimoti (ingliz tilida)", "Презентация «COMPASS» (на английском)"), "https://pub-9aa19e01d0fe440eb38a5a0065748028.r2.dev/general/2026/12/4eb5ba7c-7120-45bf-8f25-fea2f48fc069-2026-12-05-compass-en.pdf", 3158),
+             (("«COMPASS» tayarlıq kursı (qaraqalpaqsha)", "COMPASS preparation course (Karakalpak)", "«COMPASS» tayyorlov kursi (qoraqalpoqcha)", "Подготовительный курс «COMPASS» (на каракалпакском)"), "https://pub-9aa19e01d0fe440eb38a5a0065748028.r2.dev/general/2026/12/ca1b288f-d819-4068-a25e-6b88d49d2256-2026-12-05-compass-kaa.pdf", 528)]),
  dict(date="2026-12-12", who=["Узақбаева Айсанем"], subj="rus", topic=""),
  dict(date="2026-12-19", who=["Айназаров Қурбаназар"], subj="math", topic=""),
  dict(date="2026-12-26", who=["Бегалиева Жарқин"], subj="kaa", topic=""),
@@ -96,6 +104,7 @@ T = {
  "lang_note": ("Seminar temaları seminar ótkerilgen tilde berilgen.", "Seminar topics are given in the language the seminar was held in.", "Seminar mavzulari seminar o‘tkazilgan tilda berilgan.", "Темы семинаров приведены на языке, на котором проходил семинар."),
  "prof_h": ("Kásiplik rawajlanıw kúni seminarları", "Professional Development Day seminars", "Kasbiy rivojlanish kuni seminarlari", "Семинары Дня профессионального развития"),
  "p_pdf": ("Seminar esabatın júklew", "Download seminar report", "Seminar hisobotini yuklab olish", "Скачать отчёт о семинаре"),
+ "p_files": ("Seminar materialları", "Seminar materials", "Seminar materiallari", "Материалы семинара"),
  "p_photos": ("Seminar súwretleri", "Seminar photos", "Seminar suratlari", "Фотографии семинара"),
  "p_nophotos": ("Súwretler seminardan keyin qosıladı.", "Photos will be added after the seminar.", "Suratlar seminardan keyin qo‘shiladi.", "Фотографии будут добавлены после семинара."),
  "p_trainer": ("Seminar-trener", "Seminar trainer", "Seminar-trener", "Ведущий семинара"),
@@ -229,6 +238,7 @@ def for_person(key, lang, href, tp, lp):
 # ---------- One page per seminar: teachers/seminars/<date>/
 #   photos : list of files in photos/seminars/ (each "<name>.jpg" plus "<name>-t.jpg" thumbnail)
 #   about  : optional (kaa, en, uz, ru) short description of what happened
+#   files  : optional downloads (presentations), list of ((kaa, en, uz, ru) label, public URL of the file in Cloudflare R2 (upload it in Portal → Files as public), size in KB)
 import os as _os
 def psub(s):
     return f"{SUB}{s['date']}/"
@@ -286,5 +296,13 @@ def page(sub, lang, href, tp, lp, up):
     pdf = f'files/seminars/{s["date"]}-{lang}.pdf'
     dl = (f'<a class="btn p spdl" href="{up}{pdf}" download><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>'
           f'{T["p_pdf"][i]} <small>PDF · {_os.path.getsize(_SITE(pdf)) // 1024} KB</small></a>') if _os.path.exists(_SITE(pdf)) else ""
-    return (hero + (f'<p class="btns">{dl}</p>' if dl else "") + about + f'<h2>{T["p_photos"][i]}</h2>{gal}' + att + nav
+    fl = ""
+    if s.get("files"):
+        fl = (f'<h2>{T["p_files"][i]}</h2><ul class="spfiles">' + "".join(
+            f'<li><a href="{esc(u)}" target="_blank" rel="noopener"><span class="spfi">PDF</span><span><b>{esc(lb[i])}</b><small>PDF · {f"{kb:,}".replace(",", " ")} KB</small></span>'
+            f'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg></a></li>'
+            for lb, u, kb in s["files"]) + "</ul>")
+    import news as _NW  # same comment system as news posts; key "<date>-seminar" (moderated in Portal → Admin → Comments)
+    cm = f'<div class="spcm">{_NW.comments(None, i, s["date"] + "-seminar")}</div>'
+    return (hero + (f'<p class="btns">{dl}</p>' if dl else "") + about + fl + f'<h2>{T["p_photos"][i]}</h2>{gal}' + att + cm + nav
             + f'<p class="btns"><a class="btn s" href="{href(SUB)}">← {T["all_link"][i]}</a></p>' + js)
