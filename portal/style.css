@@ -629,3 +629,8 @@ dialog.ask-form { text-align: left; width: min(460px, calc(100vw - 32px)); }
 .ask-form textarea:focus, .ask-form input:focus { outline: 2px solid var(--teal); outline-offset: 0; border-color: var(--teal); }
 .ask-err { margin: 10px 0 0; color: var(--red); font-weight: 600; font-size: 14px; }
 .ask-form .ask-btns { margin-top: 18px; }
+/* Student dashboard: link to the university list */
+.db-uni { display: flex; align-items: center; gap: 12px; padding: 12px 14px; margin: 12px 0 4px; border-radius: 14px; border: 1px solid var(--line); text-decoration: none; color: var(--ink); }
+.db-uni:hover { border-color: var(--teal); }
+.db-uni > span:nth-child(2) { flex: 1; display: grid; gap: 2px; min-width: 0; }
+.db-uni .ic { width: 36px; height: 36px; border-radius: 10px; display: grid; place-items: center; background: var(--tealbg); color: var(--teal); flex: none; }

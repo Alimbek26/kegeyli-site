@@ -215,10 +215,16 @@ async function studentSchoolCard() {
       ${emptyState('user', t('db_not_linked'))}`;
     return true;
   }
-  const [cls, certs] = await Promise.all([
+  const [cls, certs, apps] = await Promise.all([
     st.current_class_id ? sb.from('classes').select('name, year_id').eq('id', st.current_class_id).maybeSingle() : Promise.resolve({ data: null }),
-    sb.from('student_exam_certificates').select('id, subject, cert_type, level, result, valid_from, valid_to').eq('student_id', st.id).order('valid_from', { ascending: false })
+    sb.from('student_exam_certificates').select('id, subject, cert_type, level, result, valid_from, valid_to').eq('student_id', st.id).order('valid_from', { ascending: false }),
+    FEATURES.universities ? sb.from('uni_applications').select('id, stage, deadline, university_id').eq('student_id', st.id) : Promise.resolve({ data: null })
   ]);
+  // university applications: how many, and the nearest deadline still to meet
+  const ua = apps.data || [];
+  const nextApp = ua.filter(a => ['considering', 'preparing'].includes(a.stage) && a.deadline && a.deadline >= new Date().toISOString().slice(0, 10)).sort((a, b) => a.deadline.localeCompare(b.deadline))[0];
+  let nextUni = '';
+  if (nextApp) { const { data: u } = await sb.from('universities').select('name').eq('id', nextApp.university_id).maybeSingle(); nextUni = u ? u.name : ''; }
   const list = certs.data || [];
   const today = new Date().toISOString().slice(0, 10);
   const next = list.filter(c => c.valid_to && c.valid_to >= today).sort((a, b) => a.valid_to.localeCompare(b.valid_to))[0];
@@ -232,6 +238,8 @@ async function studentSchoolCard() {
         <span class="db-exp-t"><b>${esc(c.subject || '—')}</b><small class="muted">${esc(certKind(c.cert_type))} · ${esc(fmtDate(c.valid_from))}</small></span>
         <span class="db-score">${c.level ? `<i>${esc(c.level)}</i>` : ''}${esc(c.result || '')}</span></a></li>`).join('')}</ul>` : ''}
     ${next ? `<p class="small muted">${esc(t('db_next_expiry', { s: next.subject || '—', d: fmtDate(next.valid_to) }))}</p>` : ''}
+    ${FEATURES.universities ? `<a class="db-uni" href="universities.html${nextApp ? '#a' + nextApp.id : ''}"><span class="ic">${icon('globe', 18)}</span>
+      <span><b>${esc(t('un_title'))}</b><small class="muted">${ua.length ? esc(t('db_uni_n', { n: ua.length })) + (nextApp ? ' · ' + esc(t('db_uni_next', { u: nextUni, d: fmtDate(nextApp.deadline) })) : '') : esc(t('db_uni_start'))}</small></span>${icon('arrowRight', 16)}</a>` : ''}
     <div class="db-acts"><a class="btn sm" href="student.html">${icon('user', 14)} ${esc(t('sp_my'))}</a>
       <a class="btn ghost sm" href="profile.html#certificates">${icon('award', 14)} ${esc(t('my_certificates'))}</a></div>`;
   return true;
