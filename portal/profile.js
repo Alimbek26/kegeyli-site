@@ -70,6 +70,7 @@ function fillForm() {
   $('fBio').value = p.bio || '';
   $('fEmail').value = ME.user.email || '';
   $('fClass').value = p.class_name || '—';
+  $('fClass').parentElement.hidden = p.role !== 'student';   // staff have no class here
   $('photoRm').hidden = !p.avatar_path;
   bioCount();
 }

@@ -446,6 +446,7 @@ with sync_playwright() as pw:
         p.wait_for_timeout(300)
         n = p.evaluate('document.querySelectorAll("#quick:not([hidden]) .qa").length')
         if (role != 'student') != (n > 0): problems.append(f'dashboard {role}: {n} quick actions')
+        if role == 'student' and not p.query_selector('#schoolCard .db-uni'): problems.append('student dashboard: no link to the university list')
         p.screenshot(path=f'{OUT}/dashboard-{role}-{width}.png', full_page=True)
         check(p, errs, f'dashboard {role} {width}px'); ctx.close()
 

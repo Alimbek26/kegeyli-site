@@ -126,3 +126,10 @@ dialog.un-dlg::backdrop { background: rgba(8, 24, 30, .45); }
 @media (max-width: 560px) { .un-soon-it { grid-template-columns: auto 1fr; } .un-soon-it small { grid-column: 2; } }
 .tk-table-wrap > h3 { margin: 0; padding: 16px 16px 8px; font-size: 15px; }
 #view > .card + .card, #printArea > .card + .card { margin-top: 14px; }
+/* six statistics on one row: labels wrap instead of being cut */
+.un-stats { grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); }
+.un-stats .stat .k { white-space: normal; overflow-wrap: anywhere; line-height: 1.3; }
+.un-stats .stat > div:last-child { min-width: 0; }
+.un-stats .stat { gap: 10px; padding-left: 16px; padding-right: 12px; }
+.un-stats .stat .k { overflow-wrap: normal; text-transform: none; letter-spacing: 0; font-size: 13px; }
+.un-stats .stat .ic { width: 38px; height: 38px; flex: none; }

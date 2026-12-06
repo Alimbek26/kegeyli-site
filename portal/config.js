@@ -95,6 +95,7 @@ const ICONS = {
   chart: '<path d="M3 3v18h18"/><path d="m7 15 4-4 3 3 6-6"/>',
   edit: '<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',
   arrowLeft: '<path d="M19 12H5M12 19l-7-7 7-7"/>',
+  arrowRight: '<path d="M5 12h14M12 5l7 7-7 7"/>',
   pin: '<path d="M21 10c0 7-9 13-9 13S3 17 3 10a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/>',
   lang: '<path d="m5 8 6 6M4 14l6-6 2-3M2 5h12M7 2h1M22 22l-5-10-5 10M14 18h6"/>',
   shield: '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>',
@@ -463,8 +464,8 @@ function navHtml(active, profile) {
   if (staff) items.push(['tasks.html', 'check', 'tk_title']);
   if (staff && FEATURES.students) items.push(['students.html', 'users', 'students']);
   if (profile && profile.role === 'student' && FEATURES.students) items.push(['student.html', 'idcard', 'sp_my']);
-  if (member && FEATURES.universities) items.push(['universities.html', 'globe', 'un_title']);
   if (staff) items.push(['reports.html', 'file', 'rp_title']);
+  if (member && FEATURES.universities) items.push(['universities.html', 'globe', 'un_title']);
   if (FEATURES.lessons) items.push(['learn.html', 'book', 'lessons']);
   if (FEATURES.forum) items.push(['forum.html', 'chat', 'forum']);
   if (member) items.push(['teachers.html', 'grad', 'te_title']);
