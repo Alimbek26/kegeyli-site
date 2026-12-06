@@ -302,5 +302,7 @@ def page(sub, lang, href, tp, lp, up):
             f'<li><a href="{esc(u)}" target="_blank" rel="noopener"><span class="spfi">PDF</span><span><b>{esc(lb[i])}</b><small>PDF · {f"{kb:,}".replace(",", " ")} KB</small></span>'
             f'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg></a></li>'
             for lb, u, kb in s["files"]) + "</ul>")
-    return (hero + (f'<p class="btns">{dl}</p>' if dl else "") + about + fl + f'<h2>{T["p_photos"][i]}</h2>{gal}' + att + nav
+    import news as _NW  # same comment system as news posts; key "<date>-seminar" (moderated in Portal → Admin → Comments)
+    cm = f'<div class="spcm">{_NW.comments(None, i, s["date"] + "-seminar")}</div>'
+    return (hero + (f'<p class="btns">{dl}</p>' if dl else "") + about + fl + f'<h2>{T["p_photos"][i]}</h2>{gal}' + att + cm + nav
             + f'<p class="btns"><a class="btn s" href="{href(SUB)}">← {T["all_link"][i]}</a></p>' + js)
