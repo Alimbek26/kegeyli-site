@@ -90,7 +90,8 @@ threading.Thread(target=srv.serve_forever, daemon=True).start()
 BASE = f'http://127.0.0.1:{port}/portal/'
 
 def open_page(browser, page_name, lang, role, width):
-    ctx = browser.new_context(viewport={'width': width, 'height': 780}, device_scale_factor=1)
+    # phone widths behave like a real phone (touch screen), so touch-only styles are tested too
+    ctx = browser.new_context(viewport={'width': width, 'height': 780}, device_scale_factor=1, is_mobile=width <= 420, has_touch=width <= 420)
     ctx.add_init_script(f"window.__DATA = {DATA}; window.__ROLE = '{role}'; localStorage.setItem('portal-lang', '{lang}');")
     ctx.route(re.compile(r'https://cdn\.jsdelivr\.net/npm/@supabase/.*'), lambda r: r.fulfill(body=FAKE, content_type='application/javascript'))
     ctx.route(re.compile(r'https://fonts\.(googleapis|gstatic)\.com/.*'), lambda r: r.abort())
@@ -433,6 +434,24 @@ with sync_playwright() as pw:
     ctx, p, errs = open_page(br, 'tasks.html', 'kaa', 'admin', 1280)
     if not p.evaluate('JSON.parse(localStorage.getItem("portal-me") || "null")?.role === "admin"'): problems.append('header cache: profile not remembered')
     ctx.close()
+
+    # Accessibility: on phones the header fits and its buttons are big enough to tap; every search box and filter has a name
+    for pg in ('students.html', 'universities.html#overview', 'teachers.html', 'admin.html'):
+        for lang in LANGS:
+            ctx, p, errs = open_page(br, pg, lang, 'admin', 360); p.wait_for_timeout(500)
+            r = p.evaluate('''(() => {
+              const vis = (e) => { const b = e.getBoundingClientRect(); return b.width > 0 && b.height > 0; };
+              const small = [...document.querySelectorAll('header .lang-switch button, header .iconbtn, header .gs-btn, .tabbar a, .tabbar button')].filter(vis)
+                .filter(e => { const b = e.getBoundingClientRect(); return b.height < 34 || b.width < 30; }).map(e => e.textContent.trim() || e.className);
+              const unnamed = [...document.querySelectorAll('input:not([type=hidden]):not([type=checkbox]):not([type=radio]), select, textarea')].filter(vis)
+                .filter(e => !e.getAttribute('aria-label') && !(e.id && document.querySelector('label[for="' + e.id + '"]')) && !e.closest('label')).map(e => e.id || e.outerHTML.slice(0, 60));
+              const bar = document.querySelector('header .bar'); return { small, unnamed, overflow: bar.scrollWidth > bar.clientWidth + 1 || document.querySelector('header.top').getBoundingClientRect().height > 76 };
+            })()''')
+            if r['small']: problems.append(f'a11y {pg} {lang}: too small to tap: {r["small"]}')
+            if r['unnamed']: problems.append(f'a11y {pg} {lang}: no name for screen readers: {r["unnamed"]}')
+            if r['overflow']: problems.append(f'a11y {pg} {lang}: header does not fit on one row on a phone')
+            if pg == 'students.html' and lang == 'kaa': p.screenshot(path=f'{OUT}/a11y-header-360.png', clip={'x': 0, 'y': 0, 'width': 360, 'height': 70})
+            check(p, errs, f'a11y {pg} {lang}'); ctx.close()
 
     # In-portal confirm box (no browser pop-ups): Yes -> true, Cancel/Escape -> false, red button for deleting
     for width in (360, 1280):
