@@ -152,17 +152,6 @@ Object.assign(TR, {
   tk_ev_cancelled: L('tapsırmanı biykar etti', 'cancelled the task', 'topshiriqni bekor qildi', 'отменил(а) поручение'),
 
   // notifications and Telegram
-  tk_notifs: L('Xabarlar', 'Notifications', 'Xabarlar', 'Уведомления'),
-  tk_notifs_none: L('Jańa xabar joq', 'No new notifications', 'Yangi xabar yo‘q', 'Новых уведомлений нет'),
-  tk_mark_read: L('Barlıǵın oqıldı dep belgilew', 'Mark all as read', 'Barchasini o‘qildi deb belgilash', 'Отметить все прочитанными'),
-  tk_n_task_new: L('Jańa tapsırma', 'New task', 'Yangi topshiriq', 'Новое поручение'),
-  tk_n_task_due: L('Múddet ózgerdi', 'Deadline changed', 'Muddat o‘zgardi', 'Срок изменён'),
-  tk_n_task_cancelled: L('Tapsırma biykar etildi', 'Task cancelled', 'Topshiriq bekor qilindi', 'Поручение отменено'),
-  tk_n_task_accepted: L('Tapsırma qabıl etildi', 'Task accepted', 'Topshiriq qabul qilindi', 'Поручение принято'),
-  tk_n_task_declined: L('Tapsırmadan bas tartıldı', 'Task declined', 'Topshiriq rad etildi', 'От поручения отказались'),
-  tk_n_report_submitted: L('Jańa esabat', 'New report', 'Yangi hisobot', 'Новый отчёт'),
-  tk_n_report_approved: L('Esabatıńız qabıl etildi', 'Your report was accepted', 'Hisobotingiz qabul qilindi', 'Ваш отчёт принят'),
-  tk_n_report_returned: L('Esabat qaytarıldı', 'Report returned', 'Hisobot qaytarildi', 'Отчёт возвращён'),
   tk_tg: L('Telegram xabarları', 'Telegram messages', 'Telegram xabarlari', 'Сообщения в Telegram'),
   tk_tg_off: L('Jańa tapsırma hám esabat haqqında Telegramǵa xabar alıń.', 'Get a Telegram message about new tasks and reports.', 'Yangi topshiriq va hisobot haqida Telegramga xabar oling.', 'Получайте сообщения в Telegram о новых поручениях и отчётах.'),
   tk_tg_on: L('Jalǵanǵan: {u}', 'Connected: {u}', 'Ulangan: {u}', 'Подключено: {u}'),

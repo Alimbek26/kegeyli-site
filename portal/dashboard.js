@@ -170,7 +170,7 @@ async function staffSchoolCard(p) {
   const today = new Date().toISOString().slice(0, 10);
   const soon = new Date(Date.now() + 90 * 864e5).toISOString().slice(0, 10);
   const [certs, exp, studying, linked] = await Promise.all([
-    sb.from('student_exam_certificates').select('id, student_id').order('id').range(0, 4999),
+    sb.from('student_exam_certificates').select('student_id').order('id').range(0, 4999),   // one small column: counted here
     sb.from('student_exam_certificates').select('id, subject, cert_type, valid_to, student_id, students(id, full_name, status)')
       .gte('valid_to', today).lte('valid_to', soon).order('valid_to').limit(40),
     sb.from('students').select('id', { count: 'exact', head: true }).eq('status', 'studying'),

@@ -172,6 +172,22 @@ with sync_playwright() as p:
     pg.goto(f'http://127.0.0.1:{port}/portal/reports.html#r2'); pg.wait_for_timeout(400); pg.emulate_media(media='screen')
     if pg.locator('.doc.draft .doc-mark').count() != 1 or pg.locator('#dOk').count() != 1: problems.append('report waiting: no draft mark or no accept button')
     pg.close()
+    # the author can delete an unsent draft (in-portal confirm box), never a sent one
+    pg = br.new_page(viewport={'width': 1000, 'height': 1300})
+    pg.route('**/supabase-js@2', lambda r: r.fulfill(body=FAKE, content_type='application/javascript'))
+    pg.add_init_script(f"window.__D={json.dumps(data_for(T1))};window.__ME={json.dumps({'id': T1, 'mgr': False})};localStorage.setItem('portal-lang','en');")
+    pg.goto(f'http://127.0.0.1:{port}/portal/reports.html#r1'); pg.wait_for_timeout(500)
+    if pg.locator('#dDel').count() != 1: problems.append('draft: no delete button for the author')
+    else:
+        pg.click('#dDel'); pg.wait_for_timeout(200)
+        pg.screenshot(path=f'{OUT}/draft-delete.png')
+        pg.click('dialog.ask button[value="1"]'); pg.wait_for_timeout(300)
+        if 'report_delete_draft' not in pg.evaluate('window.__RPC || []'): problems.append('draft: delete was not called')
+    pg.goto(f'http://127.0.0.1:{port}/portal/reports.html#edit/1'); pg.wait_for_timeout(500)
+    if pg.locator('#eDel').count() != 1: problems.append('draft editor: no delete button')
+    pg.goto(f'http://127.0.0.1:{port}/portal/reports.html#r2'); pg.wait_for_timeout(500)
+    if pg.locator('#dDel').count(): problems.append('a sent report shows a delete button')
+    pg.close()
     # the printable acceptance slip with its QR code
     pg = br.new_page(viewport={'width': 1000, 'height': 1300})
     pg.route('**/supabase-js@2', lambda r: r.fulfill(body=FAKE, content_type='application/javascript'))

@@ -162,7 +162,7 @@ function render() {
     return `<tr data-id="${s.id}" class="${SEL.has(s.id) ? 'sel' : ''}">
       <td class="ck admin-only"><input type="checkbox" data-ck="${s.id}" ${SEL.has(s.id) ? 'checked' : ''} aria-label="${esc(s.full_name)}"></td>
       <td class="nm"><div class="person"><span class="avatar sm">${esc(initials(s.full_name))}</span><div><a class="sp-link" href="student.html?id=${s.id}"><b>${esc(s.full_name)}</b></a>
-        <small class="m-only">${esc(s.student_code || '')}${s.profile_id ? ' · ' + icon('user', 12) : ''}${s.status !== 'studying' ? ' ' + statusBadge(s.status) : ''}</small></div></div></td>
+        <small class="m-only">${esc(s.student_code || '')}${CERTN[s.id] ? ` · <span class="crt-n">${icon('award', 12)} ${CERTN[s.id]}</span>` : ''}${s.profile_id ? ' · ' + icon('user', 12) : ''}${s.status !== 'studying' ? ' ' + statusBadge(s.status) : ''}</small></div></div></td>
       <td class="cl" data-label="${esc(t('class'))}">${c ? esc(c.name) : '—'}${c && c.year_id !== currentYear()?.id && !YEAR_ROWS ? ` <small class="muted">${esc(c.year_id)}</small>` : ''}</td>
       <td class="code d-only"><code>${esc(s.student_code || '')}</code>${s.profile_id ? ` <span class="acc" title="${esc(t('sr_has_account'))}">${icon('user', 13)}</span>` : ''}</td>
       <td class="adm d-only">${s.admission_year || '—'}</td>

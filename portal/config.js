@@ -60,10 +60,12 @@ async function getMe() {
   const { data: { session } } = await sb.auth.getSession();
   if (!session) return null;
   const { data: profile } = await sb.from('profiles').select('*').eq('id', session.user.id).maybeSingle();
+  rememberMe(profile);
   return { user: session.user, profile: profile || {} };
 }
 
 async function logout() {
+  rememberMe(null);
   await sb.auth.signOut();
   location.replace('index.html');
 }
@@ -120,6 +122,7 @@ const ICONS = {
   reply: '<path d="m9 17-5-5 5-5"/><path d="M20 18v-2a4 4 0 0 0-4-4H4"/>',
   mute: '<path d="M11 5 6 9H2v6h4l5 4zM23 9l-6 6M17 9l6 6"/>',
   menu: '<path d="M4 6h16M4 12h16M4 18h16"/>',
+  bell: '<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>',
   chevDown: '<path d="m6 9 6 6 6-6"/>',
   tool: '<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.8-3.8a6 6 0 0 1-7.9 7.9l-6.9 6.9a2.1 2.1 0 0 1-3-3l6.9-6.9a6 6 0 0 1 7.9-7.9z"/>',
   idcard: '<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2"/><path d="M6 16c.6-1.4 1.7-2 3-2s2.4.6 3 2M14 10h4M14 13h3"/>'
@@ -217,6 +220,9 @@ async function fillAvatars(root = document) {
 
 // Header: avatar button with a dropdown menu (profile, certificates, password, log out)
 function fillUser(profile, user) {
+  CURRENT_PROFILE = profile;
+  headerTools(profile);
+  if (isMember(profile)) loadNotes().catch(() => {});
   const name = profile.full_name || user.email;
   const av = document.getElementById('avatar');
   if (!av) return;
@@ -427,7 +433,7 @@ function navHtml(active, profile) {
   // A personal page that is open right now stays visible in the bar, so you can see where you are
   if (active === 'te_my' || active === 'te_my_profile') items.push(['teacher.html', 'user', active]);
   return items.map(([href, ic, key]) =>
-    `<a href="${href}" class="${key === active ? 'active' : ''}" title="${esc(t(key))}"${key === active ? ' aria-current="page"' : ''}>${icon(ic, 17)} <span>${esc(t(key))}</span></a>`).join('') +
+    `<a href="${href}" class="${key === active ? 'active' : ''}" title="${esc(t(key))}"${TR[key + '_short'] ? ` data-short="${esc(t(key + '_short'))}"` : ''}${key === active ? ' aria-current="page"' : ''}>${icon(ic, 17)} <span>${esc(t(key))}</span></a>`).join('') +
     `<div class="nav-more" hidden><button type="button" class="nav-more-btn" aria-haspopup="true" aria-expanded="false">${icon('menu', 17)} <span>${esc(t('nav_more'))}</span>${icon('chevDown', 14)}</button>
       <div class="nav-more-pop" role="menu" hidden></div></div>`;
 }
@@ -527,3 +533,212 @@ function portalFooter() {
   document.body.appendChild(f);
 }
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', portalFooter); else portalFooter();
+
+
+/* =====================================================================
+   Shared header (every page): instant menu, search, notifications, phone tab bar, offline notice
+   ===================================================================== */
+let CURRENT_PROFILE = null;   // set by fillUser once the real login is known
+// The header is drawn at once from the last visit (role and name only: what the menu needs). Pages still check
+// the real login before showing any data; this only stops the menu from "jumping in" a second later.
+function rememberMe(p) {
+  try {
+    if (p && p.role) localStorage.setItem('portal-me', JSON.stringify({ role: p.role, full_name: p.full_name || '', class_name: p.class_name || null }));
+    else localStorage.removeItem('portal-me');
+  } catch {}
+}
+const CACHED_ME = (() => { try { return JSON.parse(localStorage.getItem('portal-me') || 'null'); } catch { return null; } })();
+function pageNavKey(p) {
+  const f = (location.pathname.split('/').pop() || 'dashboard.html').replace('.html', '');
+  return ({ dashboard: 'dashboard', tasks: 'tk_title', reports: 'rp_title', report: 'rp_title', students: 'students',
+    student: isStaff(p) ? 'students' : 'sp_my', forum: 'forum', teachers: 'te_title', teacher: 'te_title', workers: 'wk_menu',
+    worker: 'wk_menu', files: 'fl_title', admin: 'admin', learn: 'lessons' })[f] || '';
+}
+(function instantHeader() {
+  const nav = document.getElementById('nav');
+  if (!nav || !CACHED_ME || !isMember(CACHED_ME)) return;
+  if (!nav.children.length) { nav.innerHTML = navHtml(pageNavKey(CACHED_ME), CACHED_ME); nav.hidden = false; }
+  const av = document.getElementById('avatar');
+  if (av && !av.textContent) { av.textContent = initials(CACHED_ME.full_name || '?'); av.classList.add('ghost-av'); }
+  headerTools(CACHED_ME);
+})();
+
+// Search button + notification bell, placed before the language buttons (once per page)
+function headerTools(p) {
+  const user = document.querySelector('header.top .user');
+  if (!user || !isMember(p)) return;
+  let box = user.querySelector('.htools');
+  if (!box) {
+    box = document.createElement('div');
+    box.className = 'htools';
+    user.prepend(box);
+  }
+  const key = /Mac|iPhone|iPad/.test(navigator.platform) ? '⌘K' : 'Ctrl K';
+  if (!box.querySelector('.gs-btn')) box.insertAdjacentHTML('beforeend',
+    `<button type="button" class="gs-btn" aria-label="${esc(t('gs_open'))}" title="${esc(t('gs_open'))} (${key})">${icon('search', 18)}<span>${esc(t('gs_open'))}</span><kbd>${key}</kbd></button>`);
+  if (!box.querySelector('.bell')) {
+    box.insertAdjacentHTML('beforeend', `<div class="bell-wrap"><button type="button" class="iconbtn bell" aria-haspopup="true" aria-expanded="false" aria-label="${esc(t('tk_notifs'))}" title="${esc(t('tk_notifs'))}">${icon('bell', 19)}<b class="bell-n" hidden></b></button>
+      <div class="menu-pop bell-pop" hidden></div></div>`);
+  }
+}
+
+/* ---------- Notifications (tasks, reports): bell on every page ---------- */
+let NOTES = null;
+async function loadNotes() {
+  if (!document.querySelector('.bell')) return;
+  const { data, error } = await sb.from('notifications').select('*').order('created_at', { ascending: false }).limit(20);
+  if (error) { document.querySelector('.bell-wrap')?.remove(); return; }   // not available for this account
+  NOTES = data || [];
+  const n = NOTES.filter(x => !x.read_at).length;
+  document.querySelectorAll('.bell-n').forEach(b => { b.hidden = !n; b.textContent = n > 9 ? '9+' : n; });
+}
+function drawNotes(pop) {
+  pop.innerHTML = `<div class="bell-h"><b>${esc(t('tk_notifs'))}</b></div>` + (NOTES && NOTES.length
+    ? NOTES.slice(0, 15).map(x => {
+        const kind = TR['tk_n_' + x.kind] ? t('tk_n_' + x.kind) : '';
+        return `<a class="bell-it ${x.read_at ? '' : 'new'}" href="${esc(x.link || '#')}"><span class="bell-dot"></span><span><b>${esc(kind || x.title)}</b>${kind ? `<span>${esc(x.title)}</span>` : ''}<small>${esc(fmtDateTime(x.created_at))}</small></span></a>`;
+      }).join('')
+    : `<div class="bell-empty">${icon('bell', 22)}<span>${esc(t('tk_notifs_none'))}</span></div>`);
+}
+document.addEventListener('click', async (e) => {
+  const btn = e.target.closest('.bell');
+  const pop = document.querySelector('.bell-pop');
+  if (!pop) return;
+  if (!btn) { if (!e.target.closest('.bell-pop')) { pop.hidden = true; document.querySelector('.bell')?.setAttribute('aria-expanded', 'false'); } return; }
+  if (!pop.hidden) { pop.hidden = true; btn.setAttribute('aria-expanded', 'false'); return; }
+  if (NOTES === null) await loadNotes();
+  drawNotes(pop); pop.hidden = false; btn.setAttribute('aria-expanded', 'true');
+  if (NOTES && NOTES.some(x => !x.read_at)) {
+    const { error } = await sb.rpc('notifications_read', { p_ids: null });
+    if (!error) { NOTES.forEach(x => { x.read_at = x.read_at || new Date().toISOString(); }); document.querySelectorAll('.bell-n').forEach(b => { b.hidden = true; }); }
+  }
+});
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { const p = document.querySelector('.bell-pop'); if (p) p.hidden = true; } });
+document.addEventListener('visibilitychange', () => { if (!document.hidden && NOTES !== null) loadNotes().catch(() => {}); });
+
+/* ---------- Search everything (Ctrl+K, ⌘K or /) ---------- */
+let GS = null;   // { pages, people: [{group, name, sub, href, key}] } once loaded
+function needRecords() {
+  if (typeof normName === 'function') return Promise.resolve();
+  return new Promise((ok) => { const s = document.createElement('script'); s.src = 'records.js?v=20261204b'; s.onload = ok; s.onerror = ok; document.head.appendChild(s); });
+}
+async function gsLoad(p) {
+  await needRecords();
+  const norm = (x) => (typeof normName === 'function' ? normName(x) : String(x || '').toLowerCase());
+  const tmp = document.createElement('div'); tmp.innerHTML = navHtml('', p);
+  const items = [...tmp.querySelectorAll(':scope > a')].map(a => ({ group: 'gs_pages', name: a.textContent.trim(), href: a.getAttribute('href'), ic: 'file' }));
+  items.push({ group: 'gs_pages', name: t('my_profile'), href: 'profile.html', ic: 'user' }, { group: 'gs_pages', name: t('my_certificates'), href: 'profile.html#certificates', ic: 'award' });
+  const li = { kaa: 0, en: 1, uz: 2, ru: 3 }[LANG] ?? 0;
+  const jobs = [];
+  if (isMember(p)) jobs.push(fetch('data/teachers.json').then(r => r.ok ? r.json() : null).then(d => {
+    if (!d) return;
+    (d.leaders || []).forEach(x => items.push({ group: 'gs_teachers', name: (x.n || [])[li] || x.slug, sub: (x.pos || [])[li] || '', href: 'teacher.html?a=' + encodeURIComponent(x.slug), ic: 'shield', extra: x.cy }));
+    (d.teachers || []).forEach(x => items.push({ group: 'gs_teachers', name: (x.n || [])[li] || x.slug, sub: (x.subj || [])[li] || '', href: 'teacher.html?s=' + encodeURIComponent(x.slug), ic: 'grad', extra: x.cy }));
+  }).catch(() => {}));
+  if (isMember(p)) jobs.push(sb.rpc('tech_staff').then(({ data }) => (data || []).forEach(x => items.push({ group: 'gs_staff', name: nameCase(x.full_name),
+    sub: (x.positions || []).map(q => q.position || q.subject).filter(Boolean)[0] || '', href: 'worker.html?id=' + encodeURIComponent(x.id), ic: 'tool' }))).catch(() => {}));
+  if (isStaff(p) && FEATURES.students) jobs.push((async () => {
+    const [cl, st] = await Promise.all([sb.from('classes').select('id, name'), sb.from('students').select('id, full_name, student_code, current_class_id, status').range(0, 4999)]);
+    const cname = Object.fromEntries((cl.data || []).map(c => [c.id, c.name]));
+    (st.data || []).forEach(s => items.push({ group: 'gs_students', name: s.full_name, sub: [cname[s.current_class_id], s.student_code, s.status !== 'studying' ? t('sr_st_' + s.status) : ''].filter(Boolean).join(' · '),
+      href: 'student.html?id=' + encodeURIComponent(s.id), ic: 'user', extra: s.student_code }));
+  })().catch(() => {}));
+  await Promise.all(jobs);
+  items.forEach(x => { x.key = ' ' + norm([x.name, x.extra || '', x.sub || ''].join(' ')) + ' '; });
+  return items;
+}
+function gsOpen() {
+  const p = CURRENT_PROFILE || CACHED_ME;
+  if (!isMember(p) || document.querySelector('dialog.gs')) return;
+  const d = document.createElement('dialog');
+  d.className = 'gs';
+  d.innerHTML = `<div class="gs-in">${icon('search', 20)}<input type="search" autocomplete="off" spellcheck="false" placeholder="${esc(t('gs_ph'))}" aria-label="${esc(t('gs_open'))}"><kbd>Esc</kbd></div>
+    <div class="gs-res" role="listbox"></div><div class="gs-foot">${esc(t('gs_hint'))}</div>`;
+  document.body.appendChild(d); d.showModal();
+  const inp = d.querySelector('input'), res = d.querySelector('.gs-res');
+  let sel = 0, shown = [];
+  const draw = () => {
+    if (!GS) { res.innerHTML = `<div class="gs-empty">${esc(t('gs_loading'))}</div>`; return; }
+    const q = inp.value.trim();
+    const words = (typeof normName === 'function' ? normName(q) : q.toLowerCase()).split(' ').filter(Boolean);
+    const groups = ['gs_pages', 'gs_students', 'gs_teachers', 'gs_staff'];
+    shown = [];
+    let html = '';
+    for (const g of groups) {
+      const hits = GS.filter(x => x.group === g && (!words.length ? g === 'gs_pages' : words.every(w => x.key.includes(w))))
+        .sort((a, b) => (words.length && b.key.startsWith(' ' + words[0]) ? 1 : 0) - (words.length && a.key.startsWith(' ' + words[0]) ? 1 : 0)).slice(0, g === 'gs_pages' ? 12 : 6);
+      if (!hits.length) continue;
+      html += `<div class="gs-g">${esc(t(g))}</div>` + hits.map(x => { shown.push(x); const i = shown.length - 1;
+        return `<a class="gs-it" role="option" href="${esc(x.href)}" data-i="${i}"><span class="gs-ic">${icon(x.ic, 16)}</span><span class="gs-t"><b>${esc(x.name)}</b>${x.sub ? `<small>${esc(x.sub)}</small>` : ''}</span></a>`; }).join('');
+    }
+    res.innerHTML = html || `<div class="gs-empty">${icon('search', 22)}<span>${esc(t('gs_none'))}</span></div>`;
+    sel = Math.min(sel, Math.max(0, shown.length - 1)); mark();
+  };
+  const mark = () => res.querySelectorAll('.gs-it').forEach(a => { const on = +a.dataset.i === sel; a.classList.toggle('on', on); a.setAttribute('aria-selected', String(on)); if (on) a.scrollIntoView({ block: 'nearest' }); });
+  const close = () => { d.close(); d.remove(); };
+  inp.addEventListener('input', () => { sel = 0; draw(); });
+  inp.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowDown') { e.preventDefault(); sel = Math.min(sel + 1, shown.length - 1); mark(); }
+    else if (e.key === 'ArrowUp') { e.preventDefault(); sel = Math.max(sel - 1, 0); mark(); }
+    else if (e.key === 'Enter' && shown[sel]) { e.preventDefault(); location.href = shown[sel].href; close(); }
+  });
+  res.addEventListener('mousemove', (e) => { const a = e.target.closest('.gs-it'); if (a && +a.dataset.i !== sel) { sel = +a.dataset.i; mark(); } });
+  res.addEventListener('click', (e) => { if (e.target.closest('.gs-it')) setTimeout(close, 0); });
+  d.addEventListener('click', (e) => { if (e.target === d) close(); });
+  d.addEventListener('cancel', (e) => { e.preventDefault(); close(); });
+  inp.focus(); draw();
+  if (!GS) gsLoad(p).then(items => { GS = items; if (d.isConnected) draw(); });
+}
+document.addEventListener('click', (e) => { if (e.target.closest('.gs-btn')) gsOpen(); });
+document.addEventListener('keydown', (e) => {
+  const typing = /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName) || document.activeElement?.isContentEditable;
+  if (((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') || (e.key === '/' && !typing)) {
+    if (!document.querySelector('.gs-btn')) return;
+    e.preventDefault(); gsOpen();
+  }
+});
+
+/* ---------- Phone: bottom tab bar (4 main pages + "Menu" sheet with everything) ---------- */
+function renderTabbar() {
+  const nav = document.getElementById('nav');
+  if (!nav || nav.hidden) return;
+  const links = [...nav.querySelectorAll(':scope > a')];
+  let bar = document.querySelector('.tabbar');
+  if (!links.length) { bar?.remove(); document.body.classList.remove('has-tabbar'); return; }
+  if (!bar) { bar = document.createElement('nav'); bar.className = 'tabbar'; bar.setAttribute('aria-label', t('nav_menu')); document.body.appendChild(bar); }
+  const main = links.slice(0, 4);
+  const act = links.find(a => a.classList.contains('active'));
+  if (act && !main.includes(act)) main[3] = act;
+  const item = (a) => `<a href="${a.getAttribute('href')}" class="${a.classList.contains('active') ? 'on' : ''}"${a.classList.contains('active') ? ' aria-current="page"' : ''}>${a.querySelector('svg').outerHTML}<span>${esc(a.dataset.short || a.textContent.trim())}</span></a>`;
+  bar.innerHTML = main.map(item).join('') + (links.length > 4 ? `<button type="button" class="tb-more" aria-haspopup="true" aria-expanded="false">${icon('menu', 20)}<span>${esc(t('nav_menu'))}</span></button>` : '');
+  document.body.classList.add('has-tabbar');
+  const more = bar.querySelector('.tb-more');
+  if (more) more.onclick = () => {
+    const d = document.createElement('dialog');
+    d.className = 'sheet';
+    d.innerHTML = `<div class="sheet-grab"></div><div class="sheet-grid">${links.map(a => `<a href="${a.getAttribute('href')}" class="${a.classList.contains('active') ? 'on' : ''}"><span class="sheet-ic">${a.querySelector('svg').outerHTML}</span><span>${esc(a.textContent.trim())}</span></a>`).join('')}</div>`;
+    document.body.appendChild(d); d.showModal(); more.setAttribute('aria-expanded', 'true');
+    const close = () => { d.close(); d.remove(); more.setAttribute('aria-expanded', 'false'); };
+    d.addEventListener('click', (e) => { if (e.target === d || e.target.closest('a')) close(); });
+    d.addEventListener('cancel', (e) => { e.preventDefault(); close(); });
+  };
+}
+(function watchTabbar() {
+  const n = document.getElementById('nav');
+  if (!n) return;
+  new MutationObserver((m) => { if (m.some(r => r.target === n)) renderTabbar(); }).observe(n, { childList: true, attributes: true, attributeFilter: ['hidden'] });
+  renderTabbar();
+})();
+
+/* ---------- Offline notice ---------- */
+function offlineBanner(on) {
+  let b = document.getElementById('offline');
+  if (on && !b) {
+    b = document.createElement('div'); b.id = 'offline'; b.setAttribute('role', 'status');
+    b.innerHTML = `${icon('globe', 16)} <span>${esc(t('off_banner'))}</span>`;
+    document.body.prepend(b);
+  } else if (!on && b) { b.remove(); toast(t('off_back')); }
+}
+window.addEventListener('offline', () => offlineBanner(true));
+window.addEventListener('online', () => offlineBanner(false));
+if (navigator.onLine === false) offlineBanner(true);
