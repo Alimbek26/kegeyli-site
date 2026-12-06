@@ -340,3 +340,4 @@ dialog.spx-dlg::backdrop { background: rgba(8, 24, 30, .45); }
 .spn-advice .spn-ic { background: var(--greenbg); color: var(--green); }
 .spx-form .spx-tog { margin-top: 0; }
 dialog.spx-dlg { max-height: calc(100vh - 32px); overflow: auto; }
+.spx-chip.on { background: var(--green); color: #fff; }

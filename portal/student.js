@@ -11,7 +11,7 @@ const L4 = (a) => (Array.isArray(a) ? a[{ kaa: 0, en: 1, uz: 2, ru: 3 }[LANG]] :
 const isAdmin = () => ME.profile.role === 'admin';
 const classById = (id) => CLASSES_ALL.find(c => c.id === id);
 let canEdit = false, canPriv = false, own = false;
-let EXTRA = null, SNOTES = [], SNAMES = {}, PHOTO_SIGNED = '';
+let EXTRA = null, SNOTES = [], SNAMES = {}, PHOTO_SIGNED = '', UAPPS = null, UNAMES = {};
 
 (async () => {
   ME = await getMe();
@@ -69,6 +69,12 @@ async function load(id) {
   if (S.profile_id && isStaff(ME.profile)) jobs.push(sb.from('profiles').select('id, full_name, class_name, created_at').eq('id', S.profile_id).maybeSingle().then(r => { ACC = r.data; }));
   if (isStaff(ME.profile) && cls) jobs.push(sb.from('students').select('id, full_name, status').eq('current_class_id', cls.id).order('full_name').then(r => { MATES = r.data || []; }));
   EXTRA = null; SNOTES = []; PHOTO_SIGNED = '';
+  UAPPS = null;
+  jobs.push(sb.from('uni_applications').select('id, stage, university_id, program, intake_year').eq('student_id', S.id).then(async r => {
+    if (r.error || !r.data) return; UAPPS = r.data;
+    const ids = [...new Set(UAPPS.map(a => a.university_id))];
+    if (ids.length) { const u = await sb.from('universities').select('id, name, country').in('id', ids); UNAMES = Object.fromEntries((u.data || []).map(x => [x.id, x])); }
+  }));
   if (canPriv) jobs.push(sb.from('student_profile_extra').select('*').eq('student_id', S.id).maybeSingle().then(r => { EXTRA = r.error ? null : r.data; }));
   if (canEdit) jobs.push(sb.from('student_notes').select('*').eq('student_id', S.id).order('created_at', { ascending: false }).then(async r => {
     SNOTES = r.error ? [] : (r.data || []);
@@ -581,7 +587,11 @@ function paneFuture() {
         ${canEdit ? `<button class="btn ghost sm" data-act="extra" data-part="${part}">${icon(rows ? 'edit' : 'plus', 14)} ${esc(t(rows ? 'sp_edit' : 'spx_fill'))}</button>` : ''}</div>
       ${rows || `<p class="muted spx-empty">${esc(t(canEdit ? 'spx_empty_staff' : 'spx_empty'))}</p>`}</div>`;
   };
-  return `<div class="sp-grid">${card('goals')}${card('interests')}${card('contacts')}
+  const uni = UAPPS ? `<div class="card spx-card"><div class="card-h"><h2><span class="ic">${icon('globe', 18)}</span>${esc(t('un_title'))}</h2>
+      <a class="btn ghost sm" href="universities.html${isStaff(ME.profile) ? '#s' + S.id : ''}">${icon('eye', 14)} ${esc(t('un_title'))}</a></div>
+    ${UAPPS.length ? `<p class="muted small">${esc(t('un_summary', { n: UAPPS.length, o: UAPPS.filter(a => ['offer', 'conditional', 'enrolled'].includes(a.stage)).length }))}</p>
+      <div class="spx-chips">${UAPPS.map(a => `<span class="spx-chip${a.stage === 'enrolled' ? ' on' : ''}">${esc(UNAMES[a.university_id]?.name || '—')}</span>`).join('')}</div>` : `<p class="muted spx-empty">${esc(t('spx_empty'))}</p>`}</div>` : '';
+  return `<div class="sp-grid">${card('goals')}${uni}${card('interests')}${card('contacts')}
     ${EXTRA ? `<p class="muted small spx-saved">${esc(t('sp_saved'))}: ${esc(fmtDateTime(EXTRA.updated_at))}</p>` : ''}</div>`;
 }
 function openExtra(part) {
