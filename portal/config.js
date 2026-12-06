@@ -822,3 +822,38 @@ function nameControls(root = document) {
   if (document.body) { new MutationObserver(go).observe(document.body, { childList: true, subtree: true }); go(); }
   else document.addEventListener('DOMContentLoaded', watchControls, { once: true });
 })();
+
+
+/* ---------- Drafts: what people type is kept on this device until it is saved ----------
+   A reload, a dropped connection or a wrong tap no longer loses a long task, report or note.
+   keepDraft(key, ids)  — plain fields by id; returns { clear() }.
+   draftStore(key)      — for custom editors: { get(), put(value), clear() }. Drafts older than 14 days are dropped. */
+function draftStore(key) {
+  const k = 'kqm-draft:' + key;
+  return {
+    get() { try { const d = JSON.parse(localStorage.getItem(k) || 'null'); return d && Date.now() - d.at < 14 * 864e5 ? d : null; } catch { return null; } },
+    put(v) { try { localStorage.setItem(k, JSON.stringify({ at: Date.now(), v })); } catch {} },
+    clear() { try { localStorage.removeItem(k); } catch {} }
+  };
+}
+function draftNote(anchor, at, onDiscard) {
+  if (!anchor) return;
+  const n = document.createElement('div');
+  n.className = 'draft-note'; n.setAttribute('role', 'status');
+  n.innerHTML = `${icon('clock', 15)} <span>${esc(t('draft_restored', { d: fmtDateTime(new Date(at).toISOString()) }))}</span> <button type="button" class="btn ghost sm">${esc(t('draft_discard'))}</button>`;
+  n.querySelector('button').onclick = () => { onDiscard(); n.remove(); };
+  anchor.prepend(n);
+}
+function keepDraft(key, ids, anchor) {
+  const store = draftStore(key);
+  const els = ids.map(id => document.getElementById(id)).filter(Boolean);
+  const original = Object.fromEntries(els.map(e => [e.id, e.value]));
+  const d = store.get();
+  if (d && d.v && els.some(e => d.v[e.id] && d.v[e.id] !== e.value)) {
+    els.forEach(e => { if (d.v[e.id] != null) e.value = d.v[e.id]; });
+    draftNote(anchor || els[0].closest('.card') || els[0].parentElement, d.at, () => { els.forEach(e => { e.value = original[e.id]; }); store.clear(); });
+  }
+  let tm;
+  els.forEach(e => e.addEventListener('input', () => { clearTimeout(tm); tm = setTimeout(() => store.put(Object.fromEntries(els.map(x => [x.id, x.value]))), 400); }));
+  return { clear() { clearTimeout(tm); store.clear(); } };
+}

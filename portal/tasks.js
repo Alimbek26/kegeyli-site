@@ -564,6 +564,7 @@ function bindTask(tk, mine) {
       }
       e.target.value = ''; draw();
     };
+    const rDraft = keepDraft('task-report-' + mine.id, ['rText']);
     $('submitBtn').onclick = async () => {
       if (tk.requires_file && !files.length) return toast(t('tk_need_file'), 'err');
       $('submitBtn').disabled = true;
@@ -579,7 +580,7 @@ function bindTask(tk, mine) {
           out.push({ path: 'r2:' + up.id, name: f.name, size: f.size, type: f.type, sha256 });
         }
         $('upMsg').textContent = '';
-        await act('task_submit', { p_assignment: mine.id, p_text: $('rText').value, p_files: out }, t('tk_submitted_ok'));
+        if (await act('task_submit', { p_assignment: mine.id, p_text: $('rText').value, p_files: out }, t('tk_submitted_ok'))) rDraft.clear();
       } catch (e) { toast(niceError(e), 'err'); }
       if ($('submitBtn')) $('submitBtn').disabled = false;
     };
@@ -660,6 +661,13 @@ function viewForm(id, fromAsg) {
   </div>`;
   if (!tk) mountPicker($('fPeople'), chosen);
   fillAvatars($('view'));
+  const draft = keepDraft('task-' + (tk ? tk.id : from ? 'from' + from.id : 'new'), ['fTitle', 'fDesc']);
+  // quick deadlines: one tap instead of the date picker (17:00 that day)
+  const at17 = (d) => { d.setHours(17, 0, 0, 0); return d; };
+  const picks = [['tk_due_tomorrow', () => at17(new Date(Date.now() + 864e5))], ['tk_due_friday', () => { const d = new Date(); d.setDate(d.getDate() + ((5 - d.getDay() + 7) % 7 || 7)); return at17(d); }],
+    ['tk_due_week', () => at17(new Date(Date.now() + 7 * 864e5))], ['tk_due_2weeks', () => at17(new Date(Date.now() + 14 * 864e5))]];
+  $('fDue').insertAdjacentHTML('afterend', `<div class="tk-due-picks">${picks.map(([k], i) => `<button type="button" class="chip" data-due="${i}">${esc(t(k))}</button>`).join('')}</div>`);
+  $('view').querySelectorAll('[data-due]').forEach(b => b.onclick = () => { $('fDue').value = toLocalInput(picks[+b.dataset.due][1]()); });
   const drawFiles = () => {
     $('fFiles').innerHTML = fileChips(files.map(f => f.file ? { ...f, path: '' } : f), true);
     $('fFiles').querySelectorAll('[data-rm]').forEach(b => b.onclick = (e) => { e.stopPropagation(); files.splice(+b.dataset.rm, 1); drawFiles(); });
@@ -685,10 +693,10 @@ function viewForm(id, fromAsg) {
         p_due: due, p_requires_file: $('fNeed').checked, p_files: out };
       if (tk) {
         const ok = await act('task_update', { p_task: tk.id, ...common }, t('saved'));
-        if (ok) location.hash = '#t' + tk.id;
+        if (ok) { draft.clear(); location.hash = '#t' + tk.id; }
       } else {
         const newId = await act('task_create', { ...common, p_assignees: [...chosen], p_parent: from ? from.id : null }, t('tk_given_ok'));
-        if (newId) location.hash = '#t' + newId;
+        if (newId) { draft.clear(); location.hash = '#t' + newId; }
       }
     } catch (e) { toast(niceError(e), 'err'); }
     if ($('fSave')) $('fSave').disabled = false;
