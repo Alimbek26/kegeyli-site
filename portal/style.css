@@ -634,3 +634,15 @@ dialog.ask-form { text-align: left; width: min(460px, calc(100vw - 32px)); }
 .db-uni:hover { border-color: var(--teal); }
 .db-uni > span:nth-child(2) { flex: 1; display: grid; gap: 2px; min-width: 0; }
 .db-uni .ic { width: 36px; height: 36px; border-radius: 10px; display: grid; place-items: center; background: var(--tealbg); color: var(--teal); flex: none; }
+/* Dashboard: universities card (staff) */
+.db-uni-k { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 12px; }
+.db-uni-k a { display: grid; gap: 2px; padding: 12px 14px; border-radius: 14px; background: var(--tealbg); color: var(--teal); text-decoration: none; }
+.db-uni-k a b { font: 700 22px/1.1 Unbounded, Inter, sans-serif; }
+.db-uni-k a small { font-size: 12.5px; font-weight: 600; }
+.db-uni-k a.warn { background: var(--goldbg); color: #b97a00; }
+.db-uni-k a.ok { background: var(--greenbg); color: var(--green); }
+.db-uni-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.db-uni-list a { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; padding: 9px 8px; border-radius: 10px; color: var(--ink); text-decoration: none; font-size: 14px; }
+.db-uni-list a:hover { background: var(--tealbg); }
+.db-uni-d { padding: 3px 9px; border-radius: 999px; background: var(--goldbg); color: #b97a00; font-size: 12px; font-weight: 700; }
+.db-uni-d.hot { background: var(--redbg); color: var(--red); }

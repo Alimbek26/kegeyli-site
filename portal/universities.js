@@ -74,16 +74,18 @@ const myLetterInbox = () => LETTERS.filter(x => x.teacher_id === ME.user.id);
 /* ---------------- one student's list (student's own page, or staff looking at a student) ---------------- */
 function viewMine() {
   if (!MY_SID) { $('view').innerHTML = `<div class="card">${emptyState('lock', t('un_not_linked'))}</div>`; return; }
-  $('acts').innerHTML = `<button class="btn" id="addBtn">${icon('plus', 17)} ${esc(t('un_add'))}</button>`;
+  $('acts').innerHTML = `<button class="btn ghost" id="icsBtn">${icon('calendar', 16)} ${esc(t('un_ics'))}</button><button class="btn" id="addBtn">${icon('plus', 17)} ${esc(t('un_add'))}</button>`;
   $('addBtn').onclick = () => openApp(MY_SID, null);
+  $('icsBtn').onclick = () => icsDeadlines(APPS.filter(a => a.student_id === MY_SID), '');
   $('view').innerHTML = listHtml(MY_SID);
   bindList(MY_SID);
 }
 function viewStudent(sid) {
   if (!STUDENTS[sid]) { $('view').innerHTML = `<div class="card">${emptyState('search', t('gs_none'))}</div>`; return; }
   $('acts').innerHTML = `<a class="btn ghost" href="student.html?id=${esc(sid)}">${icon('user', 16)} ${esc(t('sp_title'))}</a>
-    <button class="btn" id="addBtn">${icon('plus', 17)} ${esc(t('un_add'))}</button>`;
+    <button class="btn ghost" id="icsBtn">${icon('calendar', 16)} ${esc(t('un_ics'))}</button><button class="btn" id="addBtn">${icon('plus', 17)} ${esc(t('un_add'))}</button>`;
   $('addBtn').onclick = () => openApp(sid, null);
+  $('icsBtn').onclick = () => icsDeadlines(APPS.filter(a => a.student_id === sid), stuName(sid));
   $('view').innerHTML = `<a class="un-back" href="#students">${icon('arrowLeft', 16)} ${esc(t('un_tab_students'))}</a>
     <div class="un-who"><span class="avatar" style="--c:${nameColor(stuName(sid))}">${esc(initials(stuName(sid)))}</span><div><h2>${esc(stuName(sid))}</h2><small class="muted">${esc(stuClass(sid))} · ${esc(STUDENTS[sid].student_code || '')}</small></div></div>` + listHtml(sid);
   bindList(sid);
@@ -123,6 +125,27 @@ function cardHtml(a) {
 }
 function bindList(sid) {
   $('view').querySelectorAll('[data-open]').forEach(b => b.onclick = () => openApp(sid, APPS.find(a => a.id === +b.dataset.open)));
+}
+
+/* ---------------- deadlines → phone calendar (.ics: Google Calendar, iPhone, Outlook) ---------------- */
+function icsDeadlines(list, who) {
+  const open = list.filter(a => GROUPS.plan.includes(a.stage) && a.deadline && daysTo(a.deadline) >= 0);
+  if (!open.length) return toast(t('un_upcoming_none'), 'err');
+  const esc2 = (v) => String(v || '').replace(/[\\,;]/g, (m) => '\\' + m).replace(/\n/g, '\\n');
+  const d8 = (d) => d.replace(/-/g, '');
+  const next = (d) => { const x = new Date(d + 'T00:00:00Z'); x.setUTCDate(x.getUTCDate() + 1); return x.toISOString().slice(0, 10).replace(/-/g, ''); };
+  const stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+/, '');
+  const ev = open.map(a => ['BEGIN:VEVENT', `UID:kqm-uni-${a.id}@kegeyliqm.uz`, `DTSTAMP:${stamp}`, `DTSTART;VALUE=DATE:${d8(a.deadline)}`, `DTEND;VALUE=DATE:${next(a.deadline)}`,
+    `SUMMARY:${esc2('⏰ ' + uniName(a.university_id) + (STAFF ? ' — ' + stuName(a.student_id) : ''))}`,
+    `DESCRIPTION:${esc2([a.program, t('un_st_' + a.stage), a.portal_url].filter(Boolean).join('\n'))}`, a.portal_url ? `URL:${a.portal_url}` : '',
+    'BEGIN:VALARM', 'ACTION:DISPLAY', 'TRIGGER:-P7D', `DESCRIPTION:${esc2(uniName(a.university_id))}`, 'END:VALARM',
+    'BEGIN:VALARM', 'ACTION:DISPLAY', 'TRIGGER:-P1D', `DESCRIPTION:${esc2(uniName(a.university_id))}`, 'END:VALARM', 'END:VEVENT'].filter(Boolean).join('\r\n'));
+  const ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Kegeyli QM//Portal//EN', 'CALSCALE:GREGORIAN', `X-WR-CALNAME:${esc2(t('un_title') + (who ? ' — ' + who : ''))}`, ...ev, 'END:VCALENDAR'].join('\r\n');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([ics], { type: 'text/calendar;charset=utf-8' }));
+  a.download = 'university-deadlines.ics'; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+  toast(t('un_ics_done', { n: open.length }));
 }
 
 /* ---------------- add / edit an application ---------------- */
@@ -241,9 +264,10 @@ function filters(withYear = true) {
     bind: (redraw) => { ['fy', 'fc'].forEach(id => { const el = $(id); if (el) el.onchange = () => { f[id.slice(1)] = el.value; sessionStorage.setItem('un-f', JSON.stringify(f)); redraw(); }; }); } };
 }
 function viewOverview() {
-  $('acts').innerHTML = `<button class="btn" id="addFor">${icon('plus', 17)} ${esc(t('un_add_for'))}</button>`;
+  $('acts').innerHTML = `<button class="btn ghost" id="icsBtn">${icon('calendar', 16)} ${esc(t('un_ics'))}</button><button class="btn" id="addFor">${icon('plus', 17)} ${esc(t('un_add_for'))}</button>`;
   $('addFor').onclick = addForStudent;
   const F = filters(); const list = F.apply(APPS);
+  $('icsBtn').onclick = () => icsDeadlines(list, '');
   const students = new Set(list.map(a => a.student_id));
   const sch = {}; list.filter(a => a.scholarship_amount && GOOD.includes(a.stage)).forEach(a => { sch[a.scholarship_currency || ''] = (sch[a.scholarship_currency || ''] || 0) + Number(a.scholarship_amount); });
   const k = (ic, v, label, c = '') => `<div class="card stat"><div class="ic ${c}">${icon(ic, 22)}</div><div><div class="k">${esc(t(label))}</div><div class="v">${v}</div></div></div>`;
