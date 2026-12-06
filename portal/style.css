@@ -646,3 +646,15 @@ dialog.ask-form { text-align: left; width: min(460px, calc(100vw - 32px)); }
 .db-uni-list a:hover { background: var(--tealbg); }
 .db-uni-d { padding: 3px 9px; border-radius: 999px; background: var(--goldbg); color: #b97a00; font-size: 12px; font-weight: 700; }
 .db-uni-d.hot { background: var(--redbg); color: var(--red); }
+
+/* Touch screens: language buttons big enough to tap (they were 28 px) */
+@media (pointer: coarse) {
+  .lang-switch button { min-width: 34px; min-height: 36px; }
+  .iconbtn { min-width: 40px; min-height: 40px; }
+}
+@media (pointer: coarse) and (max-width: 420px) {
+  .lang-switch { padding: 2px; gap: 0; }
+  .lang-switch button { min-width: 31px; padding: 6px 4px; }
+  header.top .htools { gap: 4px; }
+  header.top .bar { gap: 6px; }
+}

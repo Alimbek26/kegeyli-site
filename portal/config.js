@@ -803,3 +803,22 @@ function offlineBanner(on) {
 window.addEventListener('offline', () => offlineBanner(true));
 window.addEventListener('online', () => offlineBanner(false));
 if (navigator.onLine === false) offlineBanner(true);
+
+
+/* ---------- Accessibility: every search box and filter gets a name screen readers can read ---------- */
+// Uses (in order) a nearby label, the placeholder, or the first option ("All classes", "All years"…).
+function nameControls(root = document) {
+  root.querySelectorAll('input:not([type=hidden]):not([type=checkbox]):not([type=radio]):not([aria-label]), select:not([aria-label]), textarea:not([aria-label])').forEach(e => {
+    if ((e.id && document.querySelector(`label[for="${CSS.escape(e.id)}"]`)) || e.closest('label') || e.getAttribute('aria-labelledby')) return;
+    const prev = e.previousElementSibling && e.previousElementSibling.tagName === 'LABEL' ? e.previousElementSibling.textContent.trim() : '';
+    const name = prev || e.getAttribute('placeholder') || e.getAttribute('title') || (e.tagName === 'SELECT' && e.options[0] ? e.options[0].textContent.trim() : '');
+    if (name) e.setAttribute('aria-label', name);
+  });
+}
+(function watchControls() {
+  let pending = false;
+  const run = () => { pending = false; nameControls(); };
+  const go = () => { if (!pending) { pending = true; requestAnimationFrame(run); } };
+  if (document.body) { new MutationObserver(go).observe(document.body, { childList: true, subtree: true }); go(); }
+  else document.addEventListener('DOMContentLoaded', watchControls, { once: true });
+})();
