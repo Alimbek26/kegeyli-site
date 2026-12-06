@@ -269,6 +269,16 @@ function archiveRows() {
     && (!q || [tk.title, nm(a.assignee), a.report_no].join(' ').toLowerCase().includes(q)))
     .sort((x, y) => new Date(y.a.reviewed_at) - new Date(x.a.reviewed_at));
 }
+// Administrators: the record of deleted documents (who, when, why)
+async function deletedList() {
+  const { data } = await sb.from('deleted_documents').select('*').order('deleted_at', { ascending: false }).limit(50);
+  const box = $('aDeleted');
+  if (!box || !data || !data.length) { if (box) box.innerHTML = ''; return; }
+  box.innerHTML = `<details class="card tk-deleted"><summary>${icon('trash', 16)} ${esc(t('dd_list'))} <b class="tk-count">${data.length}</b></summary>
+    <div class="tk-table-wrap"><table class="tk-table"><thead><tr><th>${esc(t('tk_report_no'))}</th><th>${esc(t('tk_f_title'))}</th><th>${esc(t('dd_reason'))}</th><th>${esc(t('dd_by'))}</th></tr></thead><tbody>
+    ${data.map(x => `<tr><td class="tk-no">${esc(x.report_no)}</td><td>${esc(x.title || '—')}</td><td>${esc(x.reason)}</td><td>${esc(nm(x.deleted_by))}<br><small class="muted">${esc(fmtDateTime(x.deleted_at))}</small></td></tr>`).join('')}
+    </tbody></table></div></details>`;
+}
 function viewArchive() {
   const years = [...new Set(TASKS.map(x => x.year_id).filter(Boolean))].sort().reverse();
   const who = [...new Set(ASG.filter(a => a.status === 'approved').map(a => a.assignee))].sort((x, y) => nm(x).localeCompare(nm(y)));
@@ -279,7 +289,7 @@ function viewArchive() {
       <select id="aYear"><option value="">${esc(t('tk_year'))}: ${esc(t('tk_any'))}</option>${years.map(y => `<option ${f.year === y ? 'selected' : ''}>${esc(y)}</option>`).join('')}</select>
       <select id="aWho"><option value="">${esc(t('tk_staff'))}: ${esc(t('tk_any'))}</option>${who.map(w => `<option value="${w}" ${f.who === w ? 'selected' : ''}>${esc(nm(w))}</option>`).join('')}</select>
       <button class="btn ghost sm" id="aCsv">${icon('download', 15)} ${esc(t('tk_export'))}</button></div>
-    <div id="aList"></div>`;
+    <div id="aList"></div><div id="aDeleted"></div>`;
   const draw = () => {
     const rows = archiveRows();
     $('aList').innerHTML = rows.length ? `<div class="card tk-table-wrap"><table class="tk-table"><thead><tr>
@@ -287,9 +297,12 @@ function viewArchive() {
       ${rows.map(({ a, tk }) => `<tr><td class="tk-no">${esc(a.report_no)}</td><td><a href="#t${tk.id}">${esc(tk.title)}</a><br><small class="muted">${esc(t('tk_cat_' + tk.category))}</small></td>
         <td>${esc(nm(a.assignee))}</td><td>${esc(fmtDate(a.reviewed_at))}</td>
         <td class="tk-row-acts">${(a.report_files || []).map(fl => `<button class="iconbtn sm" data-open="${esc(fl.path)}" title="${esc(fl.name)}">${icon('file', 16)}</button>`).join('')}
-          <button class="iconbtn sm" data-slip="${a.id}" title="${esc(t('tk_slip'))}">${icon('award', 16)}</button></td></tr>`).join('')}
+          <button class="iconbtn sm" data-slip="${a.id}" title="${esc(t('tk_slip'))}">${icon('award', 16)}</button>
+          ${isAdmin() ? `<button class="iconbtn sm danger-ic" data-deldoc="${esc(a.report_no)}" data-title="${esc(tk.title)}" title="${esc(t('dd_title'))}" aria-label="${esc(t('dd_title'))}">${icon('trash', 16)}</button>` : ''}</td></tr>`).join('')}
       </tbody></table></div>` : emptyState('book', t('tk_empty_archive'));
     $('aList').querySelectorAll('[data-slip]').forEach(b => b.onclick = () => printSlip(+b.dataset.slip));
+    $('aList').querySelectorAll('[data-deldoc]').forEach(b => b.onclick = async () => { if (await askDeleteDocument(b.dataset.deldoc, b.dataset.title)) { await load(); viewArchive(); } });
+    if (isAdmin()) deletedList();
   };
   $('aQ').oninput = (e) => { f.q = e.target.value; draw(); };
   $('aCat').onchange = (e) => { f.cat = e.target.value; draw(); };

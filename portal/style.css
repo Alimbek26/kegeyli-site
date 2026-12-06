@@ -617,3 +617,15 @@ dialog.sheet::backdrop { background: rgba(8, 24, 30, .45); }
 }
 @media print { .tabbar, .htools, #offline { display: none !important; } body.has-tabbar { padding-bottom: 0; } }
 @media (max-width: 760px) { .bell-pop { position: fixed; left: 12px; right: 12px; top: 62px; width: auto; } }
+
+/* Delete-document form (admins) */
+dialog.ask-form { text-align: left; width: min(460px, calc(100vw - 32px)); }
+.ask-form .ask-ic { margin: 0 0 10px; }
+.ask-title { font-size: 18px; margin-bottom: 6px; }
+.ask-doc { margin: 0 0 12px; color: var(--soft); font-size: 14px; } .ask-doc code { color: var(--ink); font-weight: 700; }
+.ask-warn { display: flex; gap: 8px; align-items: flex-start; margin: 0 0 14px; padding: 10px 12px; border-radius: 12px; background: var(--redbg); color: var(--red); font-size: 13.5px; line-height: 1.45; }
+.ask-form label { display: block; font-size: 13px; font-weight: 600; color: var(--soft); margin: 10px 0 5px; }
+.ask-form textarea, .ask-form input { width: 100%; font: inherit; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); }
+.ask-form textarea:focus, .ask-form input:focus { outline: 2px solid var(--teal); outline-offset: 0; border-color: var(--teal); }
+.ask-err { margin: 10px 0 0; color: var(--red); font-weight: 600; font-size: 14px; }
+.ask-form .ask-btns { margin-top: 18px; }

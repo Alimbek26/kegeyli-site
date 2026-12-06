@@ -67,7 +67,7 @@ function builder(name){ let rows=(D.tables[name]||[]).slice(), single=false;
   const P=new Proxy(b,{get:(o,k)=>(k in o?o[k]:()=>P)}); return P; }
 function rpc(name,a){ let data=null;
   if(name==='can_assign_tasks') data=ME.mgr; else if(name==='task_level') data=ME.mgr?(ME.level||'director'):null; else if(name==='task_people') data=D.people;
-  else if(name==='task_names') data=D.people.filter(p=>a.ids.includes(p.id)); else if(name==='verify_staff_report') data=D.verify; else if(name==='report_reviewers') data=D.people.filter(p=>p.kind==='leader'&&p.id!==ME.id).map(p=>({id:p.id,full_name:p.full_name,job_title:p.job_title}));
+  else if(name==='task_names') data=D.people.filter(p=>a.ids.includes(p.id)); else if(name==='verify_staff_report') data=D.verify; else if(name==='verify_withdrawn') data=D.withdrawn; else if(name==='report_reviewers') data=D.people.filter(p=>p.kind==='leader'&&p.id!==ME.id).map(p=>({id:p.id,full_name:p.full_name,job_title:p.job_title}));
   window.__RPC=(window.__RPC||[]).concat([name]); return Promise.resolve({data,error:null}); }
 window.supabase={createClient:()=>({auth:{getSession:async()=>({data:{session:{access_token:'x',user:{id:ME.id,email:'x@x'}}}}),signOut:async()=>({})},
   from:builder,rpc,storage:{from:()=>({createSignedUrls:async()=>({data:[]})})}})};
@@ -80,14 +80,15 @@ class H(http.server.SimpleHTTPRequestHandler):
 srv = socketserver.TCPServer(('127.0.0.1', 0), H); port = srv.server_address[1]
 threading.Thread(target=srv.serve_forever, daemon=True).start()
 
-def data_for(me_id):
+def data_for(me_id, role='teacher'):
     mgr = me_id in (DIR, T3)
     mine_rows = [dict(a, staff_tasks=next(({'id': t['id'], 'title': t['title'], 'description': t['description']} for t in tasks if t['id'] == a['task_id']), None)) for a in asg]
     mine_rows = mine_rows if mgr else [a for a in mine_rows if a['assignee'] == me_id]
     mine_tasks = tasks if mgr else [t for t in tasks if any(a['task_id'] == t['id'] for a in mine_rows)]
     me = next(p for p in people if p['id'] == me_id)
     return {'people': people, 'verify': verify, 'tables': {
-        'profiles': [{'id': me_id, 'full_name': me['full_name'], 'role': 'teacher', 'avatar_path': None}],
+        'profiles': [{'id': me_id, 'full_name': me['full_name'], 'role': role, 'avatar_path': None}],
+        'deleted_documents': [{'report_no': 'KQM-H-2026-0009', 'title': 'Sınaq', 'reason': 'Sınaq ushın jaratılǵan', 'deleted_by': DIR, 'deleted_at': iso(now)}] if role == 'admin' else [],
         'staff_tasks': mine_tasks, 'staff_task_assignees': mine_rows, 'staff_task_events': events,
         'notifications': notifs if me_id == DIR else [], 'telegram_links': [], 'announcements': [], 'events': [],
         'staff_reports': reports if mgr else [r for r in reports if r['author_id'] == me_id],
@@ -172,6 +173,37 @@ with sync_playwright() as p:
     pg.goto(f'http://127.0.0.1:{port}/portal/reports.html#r2'); pg.wait_for_timeout(400); pg.emulate_media(media='screen')
     if pg.locator('.doc.draft .doc-mark').count() != 1 or pg.locator('#dOk').count() != 1: problems.append('report waiting: no draft mark or no accept button')
     pg.close()
+    # administrators: delete an accepted document with their password; record list; public check says "withdrawn"
+    pg = br.new_page(viewport={'width': 1200, 'height': 1000})
+    pg.route('**/supabase-js@2', lambda r: r.fulfill(body=FAKE, content_type='application/javascript'))
+    pg.add_init_script(f"window.__D={json.dumps(data_for(DIR, 'admin'))};window.__ME={json.dumps({'id': DIR, 'mgr': True})};localStorage.setItem('portal-lang','kaa');")
+    pg.goto(f'http://127.0.0.1:{port}/portal/tasks.html#archive'); pg.wait_for_timeout(600)
+    if pg.locator('[data-deldoc]').count() < 1: problems.append('admin archive: no delete button')
+    else:
+        pg.click('[data-deldoc]'); pg.wait_for_timeout(200)
+        pg.click('dialog.ask-form button[type=submit]'); pg.wait_for_timeout(150)
+        if pg.locator('dialog.ask-form .ask-err:not([hidden])').count() != 1: problems.append('delete document: empty form was not stopped')
+        pg.fill('#ddReason', 'Qátelik penen jaratılǵan'); pg.fill('#ddPass', 'secret')
+        pg.screenshot(path=f'{OUT}/delete-document.png')
+        pg.click('dialog.ask-form button[type=submit]'); pg.wait_for_timeout(400)
+        if 'document_delete' not in pg.evaluate('window.__RPC || []'): problems.append('delete document: not called')
+    pg.wait_for_timeout(300)
+    if pg.locator('.tk-deleted').count() != 1: problems.append('admin archive: no list of deleted documents')
+    pg.close()
+    pg = br.new_page(viewport={'width': 1200, 'height': 1000})
+    pg.route('**/supabase-js@2', lambda r: r.fulfill(body=FAKE, content_type='application/javascript'))
+    pg.add_init_script(f"window.__D={json.dumps(dict(data_for(DIR), verify={'result': 'valid'}))};window.__ME={json.dumps({'id': DIR, 'mgr': True})};localStorage.setItem('portal-lang','kaa');")
+    pg.goto(f'http://127.0.0.1:{port}/portal/tasks.html#archive'); pg.wait_for_timeout(500)
+    if pg.locator('[data-deldoc]').count(): problems.append('a non-admin director sees the delete-document button')
+    pg.close()
+    pg = br.new_page(viewport={'width': 900, 'height': 900})
+    pg.route('**/supabase-js@2', lambda r: r.fulfill(body=FAKE, content_type='application/javascript'))
+    pg.add_init_script(f"window.__D={json.dumps(dict(data_for(DIR), verify={'result': 'not_found'}, withdrawn={'result': 'withdrawn', 'report_no': 'KQM-H-2026-0009', 'withdrawn_at': iso(now)}))};window.__ME={json.dumps({'id': DIR, 'mgr': False})};localStorage.setItem('portal-lang','en');")
+    pg.goto(f'http://127.0.0.1:{port}/portal/report.html?n=KQM-H-2026-0009&c=ABCDEF'); pg.wait_for_timeout(700)
+    if 'Withdrawn' not in pg.inner_text('body'): problems.append('public check: a deleted document is not shown as withdrawn')
+    pg.screenshot(path=f'{OUT}/check-withdrawn.png')
+    pg.close()
+
     # the author can delete an unsent draft (in-portal confirm box), never a sent one
     pg = br.new_page(viewport={'width': 1000, 'height': 1300})
     pg.route('**/supabase-js@2', lambda r: r.fulfill(body=FAKE, content_type='application/javascript'))
