@@ -11,6 +11,7 @@ const L4 = (a) => (Array.isArray(a) ? a[{ kaa: 0, en: 1, uz: 2, ru: 3 }[LANG]] :
 const isAdmin = () => ME.profile.role === 'admin';
 const classById = (id) => CLASSES_ALL.find(c => c.id === id);
 let canEdit = false, canPriv = false, own = false;
+let EXTRA = null, SNOTES = [], SNAMES = {}, PHOTO_SIGNED = '';
 
 (async () => {
   ME = await getMe();
@@ -67,12 +68,21 @@ async function load(id) {
   ACC = null;
   if (S.profile_id && isStaff(ME.profile)) jobs.push(sb.from('profiles').select('id, full_name, class_name, created_at').eq('id', S.profile_id).maybeSingle().then(r => { ACC = r.data; }));
   if (isStaff(ME.profile) && cls) jobs.push(sb.from('students').select('id, full_name, status').eq('current_class_id', cls.id).order('full_name').then(r => { MATES = r.data || []; }));
+  EXTRA = null; SNOTES = []; PHOTO_SIGNED = '';
+  if (canPriv) jobs.push(sb.from('student_profile_extra').select('*').eq('student_id', S.id).maybeSingle().then(r => { EXTRA = r.error ? null : r.data; }));
+  if (canEdit) jobs.push(sb.from('student_notes').select('*').eq('student_id', S.id).order('created_at', { ascending: false }).then(async r => {
+    SNOTES = r.error ? [] : (r.data || []);
+    const ids = [...new Set(SNOTES.map(n => n.author_id))].filter(x => !SNAMES[x]);
+    if (ids.length) { const { data } = await sb.rpc('task_names', { ids }); (data || []).forEach(p => { SNAMES[p.id] = p.full_name; }); }
+  }));
   await Promise.all(jobs);
+  // a photo uploaded in the portal (private, staff only); otherwise the photo from the school website
+  if (EXTRA?.photo_path) { try { PHOTO_SIGNED = (await filesApi({ action: 'sign-download', id: EXTRA.photo_path.slice(3) })).url || ''; } catch (_) { PHOTO_SIGNED = ''; } }
   render();
 }
 
 /* ---------- small pieces ---------- */
-const photoUrl = () => (PUB && PUB.ph ? '/' + PUB.ph : '');
+const photoUrl = () => PHOTO_SIGNED || (PUB && PUB.ph ? '/' + PUB.ph : '');
 function ageOf(d) {
   if (!d) return null;
   const b = new Date(d + 'T00:00:00'), n = new Date();
@@ -108,10 +118,12 @@ function render() {
     `<button class="btn ghost sm" type="button" data-act="sheet">${icon('file', 15)} ${esc(t('sp_report'))}</button>`,
     PUB ? `<a class="btn ghost sm" href="${esc(pubLink(PUB.sub))}" target="_blank" rel="noopener">${icon('globe', 15)} ${esc(t('sp_public'))}</a>` : ''
   ].join('');
-  const tabs = [['overview', 'home'], ['personal', 'lock'], ['results', 'chart'], ['ach', 'award'], ['history', 'clock']];
+  const tabs = [['overview', 'home'], ['future', 'star'], ['personal', 'lock'], ['results', 'chart'], ['ach', 'award']]
+    .concat(canEdit ? [['notes', 'chat']] : []).concat([['history', 'clock']]);
   $('box').innerHTML = `
   <section class="card sp-hero">
-    <div class="sp-photo${ph ? ' has' : ''}" style="--c:${nameColor(S.full_name)}">${ph ? `<img src="${esc(ph)}" alt="">` : esc(initials(S.full_name))}</div>
+    <div class="sp-photo${ph ? ' has' : ''}" style="--c:${nameColor(S.full_name)}">${ph ? `<img src="${esc(ph)}" alt="">` : esc(initials(S.full_name))}
+      ${canEdit ? `<label class="sp-photo-btn" title="${esc(t('spx_photo'))}">${icon('camera', 16)}<span class="sr-only">${esc(t('spx_photo'))}</span><input type="file" accept="image/*" data-photo-in hidden></label>` : ''}</div>
     <div class="sp-id">
       <div class="sp-badges">${statusBadge(S.status)}${own ? `<span class="badge st-studying">${esc(t('sp_my'))}</span>` : ''}</div>
       <h1>${esc(S.full_name)}</h1>
@@ -139,10 +151,10 @@ function kpi(v, label, ic) { return `<div class="sp-kpi"><span class="ic">${icon
 function nameColor(n) { let h = 0; for (const ch of n || '') h = (h * 31 + ch.charCodeAt(0)) % 360; return `hsl(${h} 45% 40%)`; }
 
 function showTab(k) {
-  if (!['overview', 'personal', 'results', 'ach', 'history'].includes(k)) k = 'overview';
+  if (!['overview', 'future', 'personal', 'results', 'ach', 'history'].concat(canEdit ? ['notes'] : []).includes(k)) k = 'overview';
   document.querySelectorAll('.sp-tabs [data-tab]').forEach(b => { const on = b.dataset.tab === k; b.classList.toggle('on', on); b.setAttribute('aria-selected', on); });
   history.replaceState(null, '', '#' + k);
-  $('pane').innerHTML = ({ overview: paneOverview, personal: panePersonal, results: paneResults, ach: paneAch, history: paneHistory }[k])();
+  $('pane').innerHTML = ({ overview: paneOverview, future: paneFuture, personal: panePersonal, results: paneResults, ach: paneAch, notes: paneNotes, history: paneHistory }[k])();
   hydrateIcons();
 }
 
@@ -373,6 +385,9 @@ $('box').addEventListener('click', async (e) => {
   if (a === 'copy') { try { await navigator.clipboard.writeText(S.student_code); toast(t('sp_copied')); } catch (_) {} }
   if (a === 'edit') openMain();
   if (a === 'priv') openPriv();
+  if (a === 'extra') openExtra(b.dataset.part);
+  if (a === 'noteadd') return addNote();
+  if (a === 'notedel') return delNote(+b.dataset.id);
   if (a === 'sheet') openSheet();
   if (a === 'link') lkForStudent(S, () => load(S.id));
   if (a === 'unlink') { if (!(await ask(t('lk_unlink_q'), { key: 'lk_unlink_q' }))) return; if (await lkLink(S.id, null)) await load(S.id); }
@@ -529,6 +544,7 @@ function drawSheet() {
         + (P.guardian2_name ? row(t('sp_guardian', { n: 2 }), esc([P.guardian2_name, P.guardian2_relation, P.guardian2_phone].filter(Boolean).join(' · '))) : '')
         + row(t('sp_prev'), esc(P.previous_school || '—')) : ''}
     </table>
+    ${sheetExtra()}
     ${ENR.length ? `<h3>${esc(t('sp_hist_classes'))}</h3><table class="sh-t">${ENR.map(e => row(classById(e.class_id)?.name || '?', esc(fmtDate(e.from_date) + ' — ' + (e.to_date ? fmtDate(e.to_date) : t('sp_now')) + ' · ' + t('sp_r_' + e.reason)))).join('')}</table>` : ''}
     ${tst ? `<h3>${esc(t('sp_test'))} — ${esc(fmtDate(tst.date))}</h3><p>${esc(t('sp_score'))}: <b>${tst.t}%</b> · ${esc(t('sp_rank'))}: <b>${esc(t('sp_rank_v', { r: tst.rank, n: tst.n }))}</b> · ${esc(t('sp_cavg'))}: ${tst.cavg}%</p>
       <table class="sh-t sh-3"><tr><th></th><td><b>${esc(t('sp_student'))}</b></td><td><b>${esc(t('sp_cavg'))}</b></td></tr>${subj}</table>` : ''}
@@ -536,4 +552,134 @@ function drawSheet() {
     <footer class="sh-foot"><div>${esc(t('sp_issued'))}: <b>${esc(fmtDate(new Date().toISOString().slice(0, 10)))}</b></div>
       <div class="sh-sign">${esc(t('sp_director'))}: ______________ F. Nizamatdinova</div></footer>
     <p class="sh-note">${esc(t('sp_sheet_valid'))}</p>`;
+}
+
+
+/* ---------- Goals, interests, contacts (student_profile_extra, sql/26) ---------- */
+const EXTRA_PARTS = {
+  goals: { ic: 'grad', fields: [['goal_countries', 'list', 'spx_countries', ['USA', 'UK', 'South Korea', 'Germany', 'Turkey', 'China', 'Japan', 'Hungary', 'Malaysia', 'Russia', 'Kazakhstan', 'Uzbekistan']],
+    ['goal_universities', 'area', 'spx_unis'], ['goal_major', 'text', 'spx_major'], ['goal_career', 'text', 'spx_career'], ['exam_plans', 'area', 'spx_exams']] },
+  interests: { ic: 'star', fields: [['olympiad_subjects', 'list', 'spx_olymp', ['Matematika', 'Fizika', 'Ximiya', 'Biologiya', 'Informatika', 'Ingliz tili', 'Tariyx', 'Geografiya', 'Qaraqalpaq tili', 'Ózbek tili', 'Rus tili']],
+    ['clubs', 'area', 'spx_clubs'], ['sports', 'text', 'spx_sports'], ['hobbies', 'area', 'spx_hobbies'], ['languages', 'text', 'spx_langs'], ['volunteering', 'area', 'spx_volunteer']] },
+  contacts: { ic: 'send', fields: [['student_telegram', 'text', 'spx_tg'], ['student_email', 'email', 'spx_email'], ['parent_telegram', 'text', 'spx_ptg']] }
+};
+const tgLink = (v) => { const u = String(v || '').trim().replace(/^@/, '').replace(/^https?:\/\/t\.me\//, ''); return /^[A-Za-z0-9_]{4,32}$/.test(u) ? `<a href="https://t.me/${esc(u)}" target="_blank" rel="noopener">@${esc(u)}</a>` : esc(v); };
+function extraValue(k, v) {
+  if (Array.isArray(v)) return v.length ? `<span class="spx-chips">${v.map(x => `<span class="spx-chip">${esc(x)}</span>`).join('')}</span>` : '';
+  if (!v) return '';
+  if (k.endsWith('telegram')) return tgLink(v);
+  if (k === 'student_email') return `<a href="mailto:${esc(v)}">${esc(v)}</a>`;
+  return esc(v).replace(/\n/g, '<br>');
+}
+function paneFuture() {
+  if (!canPriv) return `<div class="card">${emptyState('lock', t('sp_no_access'))}</div>`;
+  const E = EXTRA || {};
+  const card = (part) => {
+    const P = EXTRA_PARTS[part];
+    const rows = P.fields.map(([k, , label]) => { const v = extraValue(k, E[k]); return v ? `<div class="spx-row"><small>${esc(t(label))}</small><div>${v}</div></div>` : ''; }).join('');
+    return `<div class="card spx-card"><div class="card-h"><h2><span class="ic">${icon(P.ic, 18)}</span>${esc(t('spx_' + part))}</h2>
+        ${canEdit ? `<button class="btn ghost sm" data-act="extra" data-part="${part}">${icon(rows ? 'edit' : 'plus', 14)} ${esc(t(rows ? 'sp_edit' : 'spx_fill'))}</button>` : ''}</div>
+      ${rows || `<p class="muted spx-empty">${esc(t(canEdit ? 'spx_empty_staff' : 'spx_empty'))}</p>`}</div>`;
+  };
+  return `<div class="sp-grid">${card('goals')}${card('interests')}${card('contacts')}
+    ${EXTRA ? `<p class="muted small spx-saved">${esc(t('sp_saved'))}: ${esc(fmtDateTime(EXTRA.updated_at))}</p>` : ''}</div>`;
+}
+function openExtra(part) {
+  const P = EXTRA_PARTS[part], E = EXTRA || {};
+  const d = document.createElement('dialog');
+  d.className = 'spx-dlg';
+  const field = ([k, type, label, picks]) => {
+    const id = 'x_' + k;
+    if (type === 'list') {
+      const cur = E[k] || [];
+      const all = [...new Set([...(picks || []), ...cur])];
+      return `<fieldset class="spx-pick"><legend>${esc(t(label))}</legend><div class="spx-chips">${all.map(x => `<label class="spx-tog"><input type="checkbox" name="${k}" value="${esc(x)}" ${cur.includes(x) ? 'checked' : ''}><span>${esc(x)}</span></label>`).join('')}</div>
+        <input type="text" id="${id}_more" placeholder="${esc(t('spx_other'))}" maxlength="120"></fieldset>`;
+    }
+    const v = esc(E[k] || '');
+    return `<label for="${id}">${esc(t(label))}</label>` + (type === 'area' ? `<textarea id="${id}" name="${k}" rows="2" maxlength="600" placeholder="${esc(t(label + '_ph'))}">${v}</textarea>`
+      : `<input id="${id}" name="${k}" type="${type === 'email' ? 'email' : 'text'}" value="${v}" maxlength="${type === 'email' ? 120 : 300}" placeholder="${esc(t(label + '_ph'))}">`);
+  };
+  d.innerHTML = `<form method="dialog" novalidate><div class="card-h"><h2><span class="ic">${icon(P.ic, 18)}</span>${esc(t('spx_' + part))}</h2></div>
+    <p class="muted small">${esc(S.full_name)}</p><div class="spx-form">${P.fields.map(field).join('')}</div>
+    <p class="err" hidden></p>
+    <div class="dlg-acts"><button type="button" class="btn ghost" value="0">${esc(t('cancel'))}</button><button type="submit" class="btn">${icon('check', 16)} ${esc(t('save'))}</button></div></form>`;
+  document.body.appendChild(d); d.showModal();
+  const close = () => { d.close(); d.remove(); };
+  d.querySelector('button[value="0"]').onclick = close;
+  d.addEventListener('cancel', (e) => { e.preventDefault(); close(); });
+  d.querySelector('form').onsubmit = async (e) => {
+    e.preventDefault();
+    const f = e.target, row = { student_id: S.id };
+    for (const [k, type] of P.fields) {
+      if (type === 'list') {
+        const more = (f.querySelector('#x_' + k + '_more').value || '').split(',').map(x => x.trim()).filter(Boolean);
+        row[k] = [...new Set([...[...f.querySelectorAll(`input[name="${k}"]:checked`)].map(x => x.value), ...more])];
+      } else { const v = f.elements[k].value.trim(); row[k] = v || null; }
+    }
+    if (row.student_email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(row.student_email)) { const er = d.querySelector('.err'); er.textContent = t('spx_bad_email'); er.hidden = false; return; }
+    const btn = f.querySelector('button[type=submit]'); btn.disabled = true;
+    const { error } = await sb.from('student_profile_extra').upsert(row, { onConflict: 'student_id' });
+    btn.disabled = false;
+    if (error) { const er = d.querySelector('.err'); er.textContent = niceError(error); er.hidden = false; return; }
+    close(); toast(t('sp_saved')); await load(S.id); showTab('future');
+  };
+  d.querySelector('input, textarea')?.focus();
+}
+// Photo (head teacher / admin): shrunk on the phone, kept private, shown on this profile only
+document.addEventListener('change', async (e) => {
+  const inp = e.target.closest('[data-photo-in]'); if (!inp || !inp.files[0]) return;
+  const f0 = inp.files[0]; inp.value = '';
+  if (!/^image\//.test(f0.type)) return toast(t('spx_photo_bad'), 'err');
+  try {
+    toast(t('spx_photo_up'));
+    const f = await compressImage(f0, 900, 0.85);
+    const up = await r2Upload(f, { purpose: 'student-photo', name: f.name || 'photo.jpg' });
+    const { error } = await sb.from('student_profile_extra').upsert({ student_id: S.id, photo_path: 'r2:' + up.id }, { onConflict: 'student_id' });
+    if (error) throw error;
+    toast(t('spx_photo_ok')); await load(S.id);
+  } catch (err) { toast(niceError(err), 'err'); }
+});
+
+/* ---------- Staff notes (student_notes, sql/26): admin + head teacher; the student never sees them ---------- */
+const NOTE_KINDS = ['meeting', 'advice', 'concern', 'achievement', 'note'];
+const NOTE_IC = { meeting: 'users', advice: 'chat', concern: 'flag', achievement: 'award', note: 'edit' };
+function paneNotes() {
+  const mine = (n) => n.author_id === ME.user.id;
+  return `<div class="card"><div class="sp-lock">${icon('shield', 16)} ${esc(t('spn_lock'))}</div>
+    <div class="card-h"><h2><span class="ic">${icon('chat', 18)}</span>${esc(t('sp_tab_notes'))}</h2><small class="muted">${SNOTES.length || ''}</small></div>
+    <div class="spn-new">
+      <div class="spn-kinds" role="radiogroup">${NOTE_KINDS.map((k, i) => `<label class="spx-tog"><input type="radio" name="spnKind" value="${k}" ${i === 4 ? 'checked' : ''}><span>${icon(NOTE_IC[k], 14)} ${esc(t('spn_k_' + k))}</span></label>`).join('')}</div>
+      <textarea id="spnBody" rows="3" maxlength="3000" placeholder="${esc(t('spn_ph'))}"></textarea>
+      <div class="dlg-acts"><button type="button" class="btn" data-act="noteadd">${icon('plus', 16)} ${esc(t('spn_add'))}</button></div>
+    </div>
+    ${SNOTES.length ? `<ol class="spn-list">${SNOTES.map(n => `<li class="spn-${esc(n.kind)}"><span class="spn-ic">${icon(NOTE_IC[n.kind] || 'edit', 16)}</span>
+      <div><div class="spn-meta"><b>${esc(t('spn_k_' + n.kind))}</b> · ${esc(SNAMES[n.author_id] || (n.author_id === ME.user.id ? ME.profile.full_name : '') || '—')} · <span class="muted">${esc(fmtDateTime(n.created_at))}</span></div>
+      <p>${esc(n.body).replace(/\n/g, '<br>')}</p></div>
+      ${mine(n) || isAdmin() ? `<button class="iconbtn sm" data-act="notedel" data-id="${n.id}" title="${esc(t('spn_del'))}" aria-label="${esc(t('spn_del'))}">${icon('trash', 15)}</button>` : ''}</li>`).join('')}</ol>`
+      : `<p class="muted">${esc(t('spn_none'))}</p>`}</div>`;
+}
+async function addNote() {
+  const body = ($('spnBody').value || '').trim();
+  if (body.length < 2) return toast(t('spn_need'), 'err');
+  const kind = document.querySelector('input[name="spnKind"]:checked')?.value || 'note';
+  const { error } = await sb.from('student_notes').insert({ student_id: S.id, kind, body });
+  if (error) return toast(niceError(error), 'err');
+  toast(t('spn_saved')); await load(S.id); showTab('notes');
+}
+async function delNote(id) {
+  if (!(await ask(t('spn_del_q'), { danger: true }))) return;
+  const { error } = await sb.from('student_notes').delete().eq('id', id);
+  if (error) return toast(niceError(error), 'err');
+  await load(S.id); showTab('notes');
+}
+
+// Goals and interests on the printable profile (contacts stay off the paper)
+function sheetExtra() {
+  if (!EXTRA) return '';
+  const row = (k, v) => v ? `<tr><th>${esc(t(k))}</th><td>${v}</td></tr>` : '';
+  const val = (k) => { const v = EXTRA[k]; return Array.isArray(v) ? esc(v.join(', ')) : esc(v || ''); };
+  const goals = ['goal_countries', 'goal_universities', 'goal_major', 'goal_career', 'exam_plans'].map(k => row(EXTRA_PARTS.goals.fields.find(f => f[0] === k)[2], val(k))).join('');
+  const ints = EXTRA_PARTS.interests.fields.map(f => row(f[2], val(f[0]))).join('');
+  return (goals ? `<h3>${esc(t('spx_goals'))}</h3><table class="sh-t">${goals}</table>` : '') + (ints ? `<h3>${esc(t('spx_interests'))}</h3><table class="sh-t">${ints}</table>` : '');
 }

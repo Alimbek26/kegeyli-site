@@ -44,6 +44,12 @@ def build_sample():
                        'teacher_contacts': [{'slug': json.load(open(os.path.join(ROOT, 'portal/data/teachers.json'), encoding='utf-8'))['teachers'][1]['slug'], 'phone': '+998900000009', 'tg': 'test_teacher'}],
                        'student_accounts': [{'id': '00000000-0000-0000-0000-0000000000e1', 'full_name': 'Aygúl Testova', 'class_name': '5-A', 'created_at': '2026-12-04T10:00:00Z', 'role': 'student'},
                                             {'id': '00000000-0000-0000-0000-0000000000e2', 'full_name': 'Gúlnara Qutlımuratova', 'class_name': '6-B', 'created_at': '2026-12-05T09:00:00Z', 'role': 'student'}],
+                       'student_profile_extra': [{'student_id': students[0]['id'], 'photo_path': None, 'goal_countries': ['USA', 'South Korea'], 'goal_universities': 'Inha (Tashkent), KAIST',
+                         'goal_major': 'Computer science', 'goal_career': 'Programmist', 'exam_plans': 'IELTS 7.0 — 2027 mart', 'olympiad_subjects': ['Matematika', 'Informatika'],
+                         'clubs': 'Robototexnika', 'sports': 'Shaxmat', 'hobbies': None, 'languages': 'Qaraqalpaq, ózbek, inglis (B2)', 'volunteering': None,
+                         'student_telegram': '@test_student', 'student_email': 'test@example.com', 'parent_telegram': None, 'updated_at': '2026-12-06T10:00:00Z'}],
+                       'student_notes': [{'id': 1, 'student_id': students[0]['id'], 'author_id': '00000000-0000-0000-0000-0000000000a1', 'kind': 'meeting', 'body': 'Ata-anası menen sóylesildi: IELTS ushın qosımsha sabaqlar.', 'created_at': '2026-12-05T09:00:00Z'},
+                                         {'id': 2, 'student_id': students[0]['id'], 'author_id': '00000000-0000-0000-0000-0000000000c1', 'kind': 'concern', 'body': 'Matematikadan bahaları túsip ketti.', 'created_at': '2026-12-04T09:00:00Z'}],
                        'notifications': [{'id': 1, 'kind': 'task_new', 'title': 'Test tapsırma', 'link': 'tasks.html#t1', 'created_at': '2026-12-06T08:00:00Z', 'read_at': None},
                                          {'id': 2, 'kind': 'report_approved', 'title': 'Test esabat', 'link': 'reports.html#r1', 'created_at': '2026-12-05T08:00:00Z', 'read_at': '2026-12-05T09:00:00Z'}],
                        'audit_log': [{'id': 1, 'at': '2026-12-05T07:00:00Z', 'actor': None, 'actor_name': 'Alimbek Jumamuratov', 'table_name': 'students',
@@ -319,6 +325,27 @@ with sync_playwright() as pw:
     p.click('.avatar-btn'); p.wait_for_timeout(100)
     if not p.query_selector('.menu-pop a[href="teacher.html"]'): problems.append('avatar menu: no link to my own staff page')
     p.screenshot(path=f'{OUT}/avatar-menu.png'); ctx.close()
+
+    # Student profile: goals & interests (staff + own student), notes (staff only), photo button
+    for lang in LANGS:
+        for width in (360, 1280):
+            ctx, p, errs = open_page(br, f'student.html?id={first}#future', lang, 'admin', width); p.wait_for_timeout(300)
+            if p.locator('.spx-card').count() != 3: problems.append(f'profile future {lang} {width}: {p.locator(".spx-card").count()} cards')
+            if 'Computer science' not in p.inner_text('#pane'): problems.append(f'profile future {lang}: goals not shown')
+            p.screenshot(path=f'{OUT}/profile-future-{lang}-{width}.png', full_page=True)
+            check(p, errs, f'profile future {lang} {width}'); ctx.close()
+    ctx, p, errs = open_page(br, f'student.html?id={first}#notes', 'kaa', 'admin', 1280); p.wait_for_timeout(300)
+    if p.locator('.spn-list li').count() != 2: problems.append('notes: list not shown')
+    if not p.query_selector('.sp-photo-btn'): problems.append('profile: no change-photo button for the admin')
+    p.screenshot(path=f'{OUT}/profile-notes.png', full_page=True)
+    p.goto(BASE + f'student.html?id={first}#future')
+    p.wait_for_timeout(400); p.click('[data-act="extra"][data-part="goals"]'); p.wait_for_timeout(200)
+    p.screenshot(path=f'{OUT}/profile-goals-edit.png')
+    check(p, errs, 'notes'); ctx.close()
+    ctx, p, errs = open_page(br, 'student.html#notes', 'kaa', 'student', 360); p.wait_for_timeout(300)
+    if p.locator('[data-tab="notes"]').count(): problems.append('a student sees the staff notes tab')
+    if p.query_selector('.sp-photo-btn'): problems.append('a student sees the change-photo button')
+    check(p, errs, 'own profile, notes hidden'); ctx.close()
 
     # Shared header: search (Ctrl+K), bell, phone tab bar, header drawn from the last visit
     ctx, p, errs = open_page(br, 'teachers.html', 'kaa', 'admin', 1280)
