@@ -32,7 +32,6 @@ const lateDone = (t, a) => t.due_at && a.submitted_at && new Date(a.submitted_at
   LEVEL = lvl || null; MGR = !!LEVEL;
   $('newBtn').hidden = !MGR;
   $('pageSub').textContent = t(MGR ? 'tk_sub_mgr' : 'tk_sub_staff');
-  $('bellBtn').onclick = toggleNotifs;
   window.addEventListener('hashchange', route);
   await load();
   route();
@@ -713,21 +712,8 @@ function printSlip(asgId) {
 window.addEventListener('afterprint', () => document.body.classList.remove('print-slip'));
 
 /* ---------------- Notifications ---------------- */
+// The bell lives in the shared header now (config.js); keep its count in step with this page's data
 function renderBell() {
   const n = NOTIFS.filter(x => !x.read_at).length;
-  $('bellN').hidden = !n; $('bellN').textContent = n > 9 ? '9+' : n;
-}
-async function toggleNotifs() {
-  const box = $('notifBox');
-  if (!box.hidden) { box.hidden = true; return; }
-  box.innerHTML = `<div class="card-h"><h2>${esc(t('tk_notifs'))}</h2></div>` + (NOTIFS.length ? NOTIFS.slice(0, 15).map(x =>
-    `<a class="tk-nf ${x.read_at ? '' : 'new'}" href="${esc(x.link || '#')}"><b>${esc(t('tk_n_' + x.kind))}</b><span>${esc(x.title)}</span><small>${esc(fmtDateTime(x.created_at))}</small></a>`).join('')
-    : `<p class="muted">${esc(t('tk_notifs_none'))}</p>`);
-  box.hidden = false;
-  box.onclick = (e) => { if (e.target.closest('a')) box.hidden = true; };
-  if (NOTIFS.some(x => !x.read_at)) {
-    await sb.rpc('notifications_read', { p_ids: null });
-    NOTIFS.forEach(x => { x.read_at = x.read_at || new Date().toISOString(); });
-    renderBell();
-  }
+  document.querySelectorAll('.bell-n').forEach(b => { b.hidden = !n; b.textContent = n > 9 ? '9+' : n; });
 }

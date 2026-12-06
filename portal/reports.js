@@ -74,6 +74,12 @@ function route() {
   ({ mine: viewMine, review: viewReview, all: viewAll, sig: viewSig })[k]();
 }
 
+// Only the author's unsent draft (sent reports are school documents and stay)
+async function deleteDraft(r) {
+  if (!(await ask(t('rp_del_draft_q', { x: r.title }), { danger: true, ok: t('rp_del_draft') }))) return;
+  if (await act('report_delete_draft', { p_id: r.id }, t('rp_del_draft_ok'))) location.hash = '#mine';
+}
+
 /* ---------------- lists ---------------- */
 const stBadge = (r) => `<span class="tk-st rp-${r.status}">${esc(t('rp_st_' + r.status))}</span>`;
 function repCard(r) {
@@ -216,6 +222,7 @@ async function viewEditor(id, asgId) {
       </div>
       <button class="btn ghost tk-wide" id="eSave">${icon('check', 16)} ${esc(t('rp_save'))}</button>
       <button class="btn tk-wide" id="eSend">${icon('send', 16)} ${esc(t('rp_send'))}</button>
+      ${r && r.status === 'draft' && !r.author_signed_at ? `<button class="btn danger sm tk-wide" id="eDel">${icon('trash', 15)} ${esc(t('rp_del_draft'))}</button>` : ''}
     </aside>
   </div>`;
   const draw = async () => {
@@ -262,6 +269,7 @@ async function viewEditor(id, asgId) {
     if (rid) r = repOf(rid);
     return rid;
   };
+  if ($('eDel')) $('eDel').onclick = () => deleteDraft(r);
   $('eSave').onclick = async () => { const rid = await save(); if (rid) { toast(t('rp_saved')); location.hash = '#edit/' + rid; } };
   $('eSend').onclick = async () => {
     if (!blocks.some(b => b.t === 'photo' || (b.text || '').trim())) return toast(t('rp_need_body'), 'err');
@@ -317,6 +325,7 @@ async function viewDoc(id) {
       <button class="btn sm" id="dPdf">${icon('download', 15)} ${esc(t('rp_pdf'))}</button>
       ${mineDraft ? `<a class="btn ghost sm" href="#edit/${r.id}">${icon('edit', 15)} ${esc(t('rp_edit'))}</a>
         <button class="btn sm" id="dSend">${icon('send', 15)} ${esc(t('rp_send'))}</button>` : ''}
+      ${mineDraft && r.status === 'draft' && !r.author_signed_at ? `<button class="btn danger sm" id="dDel">${icon('trash', 15)} ${esc(t('rp_del_draft'))}</button>` : ''}
       ${taskRef ? `<a class="btn ghost sm" href="tasks.html#t${taskRef.id}">${icon('check', 15)} ${esc(t('rp_open_task'))}</a>` : ''}
       <span class="muted small">${esc(t('rp_pdf_hint'))}</span></div>
     ${r.status === 'returned' && r.review_note ? `<div class="tk-returned">${esc(t('rp_return_note'))}: ${esc(r.review_note)}</div>` : ''}
@@ -326,6 +335,7 @@ async function viewDoc(id) {
     <div class="doc-wrap" id="docBox">${docHtml(r)}</div>`;
   await fillPhotos($('docBox'));
   $('dPdf').onclick = () => printDoc(r);
+  if ($('dDel')) $('dDel').onclick = () => deleteDraft(r);
   if ($('dSend')) $('dSend').onclick = async () => {
     if (!(await ask(t('rp_send_confirm'), { key: 'rp_send_confirm' }))) return;
     if (!MYSIG?.sig_data && !(await askSignature())) return;

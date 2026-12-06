@@ -44,6 +44,8 @@ def build_sample():
                        'teacher_contacts': [{'slug': json.load(open(os.path.join(ROOT, 'portal/data/teachers.json'), encoding='utf-8'))['teachers'][1]['slug'], 'phone': '+998900000009', 'tg': 'test_teacher'}],
                        'student_accounts': [{'id': '00000000-0000-0000-0000-0000000000e1', 'full_name': 'Aygúl Testova', 'class_name': '5-A', 'created_at': '2026-12-04T10:00:00Z', 'role': 'student'},
                                             {'id': '00000000-0000-0000-0000-0000000000e2', 'full_name': 'Gúlnara Qutlımuratova', 'class_name': '6-B', 'created_at': '2026-12-05T09:00:00Z', 'role': 'student'}],
+                       'notifications': [{'id': 1, 'kind': 'task_new', 'title': 'Test tapsırma', 'link': 'tasks.html#t1', 'created_at': '2026-12-06T08:00:00Z', 'read_at': None},
+                                         {'id': 2, 'kind': 'report_approved', 'title': 'Test esabat', 'link': 'reports.html#r1', 'created_at': '2026-12-05T08:00:00Z', 'read_at': '2026-12-05T09:00:00Z'}],
                        'audit_log': [{'id': 1, 'at': '2026-12-05T07:00:00Z', 'actor': None, 'actor_name': 'Alimbek Jumamuratov', 'table_name': 'students',
                          'row_id': students[0]['id'], 'action': 'UPDATE', 'changed': {'status': ['on_leave', 'studying']}}]}, ensure_ascii=False)
 # public facts for the profile page (data/students.json is made by the site build); invented student, invented numbers
@@ -318,6 +320,41 @@ with sync_playwright() as pw:
     if not p.query_selector('.menu-pop a[href="teacher.html"]'): problems.append('avatar menu: no link to my own staff page')
     p.screenshot(path=f'{OUT}/avatar-menu.png'); ctx.close()
 
+    # Shared header: search (Ctrl+K), bell, phone tab bar, header drawn from the last visit
+    ctx, p, errs = open_page(br, 'teachers.html', 'kaa', 'admin', 1280)
+    p.wait_for_timeout(300)
+    if p.inner_text('.bell-n') != '1': problems.append(f'bell: unread count {p.inner_text(".bell-n")!r}')
+    p.click('.bell'); p.wait_for_timeout(200)
+    if p.query_selector_all('.bell-pop:not([hidden]) .bell-it') .__len__() != 2: problems.append('bell: list not shown')
+    p.screenshot(path=f'{OUT}/bell-1280.png')
+    if not any(x['name'] == 'notifications_read' for x in p.evaluate('window.__RPC || []')): problems.append('bell: not marked as read')
+    p.keyboard.press('Escape')
+    p.keyboard.press('Control+k'); p.wait_for_timeout(600)
+    p.fill('dialog.gs input', 'testova ayg'); p.wait_for_timeout(200)
+    hits = p.evaluate('[...document.querySelectorAll("dialog.gs .gs-it")].map(a => a.getAttribute("href"))')
+    if not any(h.startswith('student.html?id=') for h in hits): problems.append(f'search: student not found {hits}')
+    p.screenshot(path=f'{OUT}/search-1280.png')
+    p.fill('dialog.gs input', 'esabat'); p.wait_for_timeout(150)
+    if 'reports.html' not in p.evaluate('[...document.querySelectorAll("dialog.gs .gs-it")].map(a => a.getAttribute("href"))'): problems.append('search: page "Esabatlar" not found')
+    p.keyboard.press('Enter'); p.wait_for_timeout(400)
+    if 'reports.html' not in p.url: problems.append(f'search: Enter did not open the page ({p.url})')
+    check(p, errs, 'search'); ctx.close()
+    for lang in LANGS:
+        ctx, p, errs = open_page(br, 'students.html', lang, 'admin', 360)
+        tabs = p.evaluate('[...document.querySelectorAll(".tabbar a")].map(a => a.getAttribute("href"))')
+        if len(tabs) != 4 or 'students.html' not in tabs: problems.append(f'tab bar {lang}: {tabs}')
+        p.click('.tb-more'); p.wait_for_timeout(300)
+        n = p.evaluate('document.querySelectorAll("dialog.sheet a").length')
+        if n < 8: problems.append(f'menu sheet {lang}: only {n} items')
+        p.screenshot(path=f'{OUT}/sheet-{lang}-360.png')
+        p.keyboard.press('Escape'); p.wait_for_timeout(100)
+        p.click('.gs-btn'); p.wait_for_timeout(500)
+        p.screenshot(path=f'{OUT}/search-{lang}-360.png')
+        check(p, errs, f'tab bar {lang}'); ctx.close()
+    ctx, p, errs = open_page(br, 'tasks.html', 'kaa', 'admin', 1280)
+    if not p.evaluate('JSON.parse(localStorage.getItem("portal-me") || "null")?.role === "admin"'): problems.append('header cache: profile not remembered')
+    ctx.close()
+
     # In-portal confirm box (no browser pop-ups): Yes -> true, Cancel/Escape -> false, red button for deleting
     for width in (360, 1280):
         ctx, p, errs = open_page(br, 'students.html', 'kaa', 'admin', width)
@@ -331,11 +368,11 @@ with sync_playwright() as pw:
         check(p, errs, f'confirm box {width}px'); ctx.close()
 
     # Dashboard: quick actions for staff, none for students
-    for role, width in (('admin', 1280), ('admin', 360), ('student', 360)):
+    for role, width in (('admin', 1280), ('admin', 360), ('teacher', 360), ('student', 360)):
         ctx, p, errs = open_page(br, 'dashboard.html', 'kaa', role, width)
         p.wait_for_timeout(300)
         n = p.evaluate('document.querySelectorAll("#quick:not([hidden]) .qa").length')
-        if (role == 'admin') != (n > 0): problems.append(f'dashboard {role}: {n} quick actions')
+        if (role != 'student') != (n > 0): problems.append(f'dashboard {role}: {n} quick actions')
         p.screenshot(path=f'{OUT}/dashboard-{role}-{width}.png', full_page=True)
         check(p, errs, f'dashboard {role} {width}px'); ctx.close()
 
