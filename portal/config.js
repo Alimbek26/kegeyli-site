@@ -180,6 +180,46 @@ function ask(msg, opts = {}) {
     d.querySelector(danger ? 'button[value="0"]' : 'button[value="1"]').focus();   // deleting needs a deliberate click
   });
 }
+// Administrators: delete an accepted document. The database checks the admin's own password and keeps a record,
+// so the public QR check then says "withdrawn". Resolves true when deleted.
+function askDeleteDocument(no, title) {
+  return new Promise((resolve) => {
+    const d = document.createElement('dialog');
+    d.className = 'ask ask-form';
+    d.innerHTML = `<form method="dialog" novalidate>
+      <div class="ask-ic red">${icon('trash', 22)}</div>
+      <h2 class="ask-title">${esc(t('dd_title'))}</h2>
+      <p class="ask-doc"><code>${esc(no)}</code> ${esc(title || '')}</p>
+      <p class="ask-warn">${icon('shield', 16)} <span>${esc(t('dd_warn'))}</span></p>
+      <label for="ddReason">${esc(t('dd_reason'))}</label>
+      <textarea id="ddReason" rows="2" maxlength="500" required placeholder="${esc(t('dd_reason_ph'))}"></textarea>
+      <label for="ddPass">${esc(t('dd_pass'))}</label>
+      <input id="ddPass" type="password" autocomplete="current-password" required>
+      <p class="ask-err" hidden></p>
+      <div class="ask-btns"><button type="button" class="btn ghost" value="0">${esc(t('cancel'))}</button>
+        <button type="submit" class="btn danger" value="1">${icon('trash', 16)} ${esc(t('dd_go'))}</button></div></form>`;
+    document.body.appendChild(d); d.showModal();
+    const err = d.querySelector('.ask-err'), go = d.querySelector('button[value="1"]');
+    const end = (v) => { d.close(); d.remove(); resolve(v); };
+    d.querySelector('button[value="0"]').onclick = () => end(false);
+    d.addEventListener('cancel', (e) => { e.preventDefault(); end(false); });
+    d.querySelector('form').onsubmit = async (e) => {
+      e.preventDefault();
+      const reason = d.querySelector('#ddReason').value.trim(), pass = d.querySelector('#ddPass').value;
+      const show = (m) => { err.textContent = m; err.hidden = false; };
+      if (reason.length < 5) return show(t('dd_need_reason'));
+      if (!pass) return show(t('dd_need_pass'));
+      go.disabled = true; err.hidden = true;
+      const { error } = await sb.rpc('document_delete', { p_no: no, p_password: pass, p_reason: reason });
+      go.disabled = false;
+      if (error) { d.querySelector('#ddPass').value = ''; return show(/password/i.test(error.message || '') ? t('dd_wrong_pass') : niceError(error)); }
+      toast(t('dd_done', { no }));
+      end(true);
+    };
+    d.querySelectorAll('textarea, input').forEach(x => x.addEventListener('input', () => { err.hidden = true; }));
+    d.querySelector('#ddReason').focus();
+  });
+}
 function fmtDateTime(d) {
   if (!d) return '—';
   const x = new Date(d);

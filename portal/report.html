@@ -10,8 +10,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap&subset=cyrillic,latin-ext" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=20261206q">
-<link rel="stylesheet" href="tasks.css?v=20261206a">
+<link rel="stylesheet" href="style.css?v=20261206s">
+<link rel="stylesheet" href="tasks.css?v=20261206s">
 <style>
 .vr { max-width: 640px; margin: 28px auto; }
 .vr form { display: grid; grid-template-columns: 1fr 140px auto; gap: 10px; align-items: end; }
@@ -53,17 +53,26 @@
 </div>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="i18n.js?v=20261206r"></script>
-<script src="tasks-i18n.js?v=20261206r"></script>
-<script src="reports-i18n.js?v=20261206r"></script>
-<script src="config.js?v=20261206r"></script>
+<script src="i18n.js?v=20261206s"></script>
+<script src="tasks-i18n.js?v=20261206s"></script>
+<script src="reports-i18n.js?v=20261206s"></script>
+<script src="config.js?v=20261206t"></script>
 <script>
 const $ = (id) => document.getElementById(id);
 let FILES = [];
 async function check(no, code) {
   $('res').innerHTML = `<div class="card vr-res"><p class="muted">${esc(t('loading'))}</p></div>`;
-  const { data, error } = await sb.rpc('verify_staff_report', { p_no: no, p_code: code });
+  let { data, error } = await sb.rpc('verify_staff_report', { p_no: no, p_code: code });
   if (error) { $('res').innerHTML = `<div class="card vr-res bad"><p>${esc(niceError(error))}</p></div>`; return; }
+  if (data.result === 'not_found') {
+    // deleted by an administrator? Then say "withdrawn" (with the right code), never what it was
+    const w = await sb.rpc('verify_withdrawn', { p_no: no, p_code: code });
+    if (!w.error && w.data && w.data.result !== 'not_found') data = w.data;
+  }
+  if (data.result === 'withdrawn') {
+    $('res').innerHTML = `<div class="card vr-res bad"><h2>${icon('x', 22)} ${esc(t('v_withdrawn'))}: ${esc(data.report_no)}</h2><p>${esc(t('v_withdrawn_p', { d: fmtDate(data.withdrawn_at) }))}</p></div>`;
+    return;
+  }
   if (data.result !== 'valid') {
     const k = data.result === 'bad_code' ? 'tk_v_badcode' : 'tk_v_notfound';
     $('res').innerHTML = `<div class="card vr-res bad"><h2>${icon('x', 22)} ${esc(t(k))}</h2><p>${esc(t(k + '_p'))}</p></div>`;

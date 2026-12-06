@@ -326,6 +326,7 @@ async function viewDoc(id) {
       ${mineDraft ? `<a class="btn ghost sm" href="#edit/${r.id}">${icon('edit', 15)} ${esc(t('rp_edit'))}</a>
         <button class="btn sm" id="dSend">${icon('send', 15)} ${esc(t('rp_send'))}</button>` : ''}
       ${mineDraft && r.status === 'draft' && !r.author_signed_at ? `<button class="btn danger sm" id="dDel">${icon('trash', 15)} ${esc(t('rp_del_draft'))}</button>` : ''}
+      ${isAdmin() && r.status === 'approved' && r.report_no ? `<button class="btn danger sm" id="dDelDoc">${icon('trash', 15)} ${esc(t('dd_title'))}</button>` : ''}
       ${taskRef ? `<a class="btn ghost sm" href="tasks.html#t${taskRef.id}">${icon('check', 15)} ${esc(t('rp_open_task'))}</a>` : ''}
       <span class="muted small">${esc(t('rp_pdf_hint'))}</span></div>
     ${r.status === 'returned' && r.review_note ? `<div class="tk-returned">${esc(t('rp_return_note'))}: ${esc(r.review_note)}</div>` : ''}
@@ -336,6 +337,7 @@ async function viewDoc(id) {
   await fillPhotos($('docBox'));
   $('dPdf').onclick = () => printDoc(r);
   if ($('dDel')) $('dDel').onclick = () => deleteDraft(r);
+  if ($('dDelDoc')) $('dDelDoc').onclick = async () => { if (await askDeleteDocument(r.report_no, r.title)) { await load(); location.hash = '#all'; } };
   if ($('dSend')) $('dSend').onclick = async () => {
     if (!(await ask(t('rp_send_confirm'), { key: 'rp_send_confirm' }))) return;
     if (!MYSIG?.sig_data && !(await askSignature())) return;
