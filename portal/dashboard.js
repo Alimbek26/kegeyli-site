@@ -65,6 +65,7 @@ function upcomingRow(item) {
   const student = p.role === 'student';
   const now = Date.now();
   if (isStaff(p)) tasksCard(p).catch(e => console.warn('tasks card', e));
+  if (isStaff(p)) quickActions(p).catch(e => console.warn('quick actions', e));
   if (!LEARNING_ON()) return simpleDashboard(p);
   const [annRes, lessonRes, appRes, pendRes] = await Promise.all([
     sb.from('announcements').select('*').order('created_at', { ascending: false }).limit(10),
@@ -299,4 +300,19 @@ async function tasksCard(p) {
     ${mine.length ? `<ul class="db-exp-list">${mine.slice(0, 5).map(row).join('')}</ul>` : mgr ? '' : `<p class="muted small">${esc(t('tk_db_none'))}</p>`}
     ${revList}${month}`;
   box.hidden = false;
+}
+
+/* ---------- Quick actions (staff): the things people come to the portal to do, one click away ---------- */
+async function quickActions(p) {
+  const { data: lvl } = await sb.rpc('task_level');   // 'director' (also admins), 'deputy' or null
+  const acts = [];
+  if (lvl) acts.push(['tasks.html#new', 'check', t('qa_new_task'), 'gold']);
+  acts.push(['reports.html#new', 'edit', t('qa_new_report'), '']);
+  if (FEATURES.students) acts.push(['students.html', 'search', t('qa_find_student'), '']);
+  acts.push(['files.html', 'upload', t('qa_upload'), 'green']);
+  const q = $('quick');
+  q.setAttribute('aria-label', t('qa_title'));
+  q.innerHTML = acts.map(([href, ic, label, c]) =>
+    `<a class="qa" href="${href}"><span class="qa-ic ${c}">${icon(ic, 18)}</span><span>${esc(label)}</span></a>`).join('');
+  q.hidden = false;
 }

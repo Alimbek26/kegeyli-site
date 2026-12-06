@@ -230,7 +230,8 @@ a.sp-chip:hover { border-color: var(--teal); }
 .te-ach { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
 .te-ach li { display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; border-radius: 12px; background: linear-gradient(135deg, var(--goldbg), transparent 75%); border: 1px solid var(--line); }
 .te-ach li svg { color: #b97a00; flex: none; margin-top: 2px; }
-.te-accbox { display: flex; gap: 12px; align-items: center; justify-content: space-between; margin-top: 12px; padding: 12px; border-radius: 12px; border: 1px dashed var(--line); }
+.te-accbox .btn { flex: none; }
+.te-accbox { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; margin-top: 12px; padding: 12px; border-radius: 12px; border: 1px dashed var(--line); }
 .te-accbox small { color: var(--soft); display: block; } .te-accbox p { margin: 4px 0 0; }
 .te-today { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
 .te-today li { display: grid; grid-template-columns: 28px 92px 52px 1fr auto; gap: 8px; align-items: center; padding: 8px 10px; border-radius: 10px; background: var(--bg); border-left: 4px solid var(--sc); font-size: 14px; }

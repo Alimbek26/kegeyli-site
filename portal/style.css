@@ -38,9 +38,10 @@ header.top {
 .brand img { width: 38px; height: 38px; border-radius: 10px; object-fit: cover; }
 .brand b { display: block; font-family: Unbounded, Inter, sans-serif; font-size: 14px; font-weight: 600; }
 .brand small { display: block; color: var(--soft); font-size: 12px; margin-top: -2px; }
-/* The menu never overlaps: when the labels do not fit, config.js adds .compact (icons only, the current page keeps
-   its label, every icon has a tooltip). If even that is too wide, the menu scrolls sideways. */
-.tabs { display: flex; gap: 4px; flex: 1 1 auto; overflow-x: auto; scrollbar-width: none; }
+/* The menu never overlaps: items that do not fit move into the "More" dropdown (config.js fitNav). Only if even that
+   is too wide, labels turn into icons (.compact; the current page keeps its label) and the menu scrolls sideways. */
+.tabs { display: flex; align-items: center; gap: 4px; flex: 1 1 auto; overflow: visible; }
+.tabs.measuring, .tabs.compact { overflow-x: auto; scrollbar-width: none; }
 .tabs::-webkit-scrollbar { display: none; }
 .tabs > a:first-child { margin-left: auto; }
 .tabs a {
@@ -51,6 +52,25 @@ header.top {
 .tabs a.active { background: var(--teal); color: #fff; }
 .tabs.compact a { padding: 9px 10px; }
 .tabs.compact a:not(.active) span { display: none; }
+.nav-more { position: relative; flex: none; }
+.nav-more-btn {
+  display: flex; align-items: center; gap: 7px; padding: 9px 12px; border-radius: 10px; border: 0; background: none; cursor: pointer;
+  color: var(--soft); font: inherit; font-weight: 600; font-size: 14px; white-space: nowrap;
+}
+.nav-more-btn:hover, .nav-more-btn[aria-expanded="true"] { background: var(--tealbg); color: var(--teal); }
+.nav-more-btn[aria-expanded="true"] svg:last-child { transform: rotate(180deg); }
+.nav-more-btn svg:last-child { transition: transform .15s; opacity: .7; }
+.nav-more-pop {
+  position: absolute; right: 0; top: calc(100% + 8px); z-index: 40; min-width: 230px; background: var(--card);
+  border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 16px 40px rgba(10, 40, 50, .18); padding: 6px;
+  display: grid; gap: 2px;
+}
+.nav-more-pop a {
+  display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 9px;
+  color: var(--ink); text-decoration: none; font-size: 14.5px; font-weight: 600; white-space: nowrap;
+}
+.nav-more-pop a:hover, .nav-more-pop a:focus-visible { background: var(--tealbg); color: var(--teal); }
+.nav-more-pop a svg { color: var(--teal); }
 .user { display: flex; align-items: center; gap: 8px; flex: none; }
 .avatar {
   width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center;
@@ -66,10 +86,31 @@ header.top {
   .bar { flex-wrap: wrap; gap: 10px; padding: 10px 14px; }
   .tabs { order: 3; width: 100%; flex-basis: 100%; }
   .tabs > a:first-child { margin-left: 0; }
-  .tabs a, .tabs.compact a { padding: 8px 11px; }
+  .tabs a, .tabs.compact a, .nav-more-btn { padding: 8px 11px; }
+  .nav-more { margin-left: auto; }
   .tabs.compact a:not(.active) span { display: inline; }
   .brand small { display: none; }
 }
+
+/* ---------- Profile menu (all pages: kept here so every page has it) ---------- */
+.user-menu { position: relative; }
+.avatar-btn { border: 0; background: none; padding: 0; cursor: pointer; border-radius: 50%; }
+.avatar-btn:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+.avatar img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; display: block; }
+.avatar { overflow: hidden; flex: none; }
+.menu-pop {
+  position: absolute; right: 0; top: calc(100% + 8px); z-index: 40; min-width: 250px; background: var(--card);
+  border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 16px 40px rgba(10, 40, 50, .18); padding: 6px;
+}
+.menu-pop a, .menu-pop button {
+  display: flex; align-items: center; gap: 10px; width: 100%; padding: 10px 12px; border-radius: 9px; border: 0; background: none;
+  color: var(--ink); text-decoration: none; font: inherit; font-size: 14.5px; font-weight: 600; cursor: pointer; text-align: left;
+}
+.menu-pop a:hover, .menu-pop button:hover { background: var(--tealbg); color: var(--teal); }
+.menu-pop button:last-child:hover { background: var(--redbg); color: var(--red); }
+.menu-head { display: flex; align-items: center; gap: 10px; padding: 10px 12px 12px; border-bottom: 1px solid var(--line); margin-bottom: 6px; }
+.menu-head b { display: block; font-size: 14.5px; }
+.menu-head small { color: var(--soft); font-size: 12.5px; }
 
 /* ---------- Hero ---------- */
 .hero { background: linear-gradient(120deg, #bfe6ef, #f8efd9 75%); color: #13232b; }
@@ -105,6 +146,21 @@ main { max-width: 1200px; margin: 0 auto; padding: 0 20px 48px; }
 .mt { margin-top: 18px; }
 
 /* ---------- Stat tiles ---------- */
+a.card.stat { transition: transform .15s, box-shadow .15s, border-color .15s; }
+a.card.stat:hover { transform: translateY(-2px); border-color: color-mix(in srgb, var(--teal) 40%, var(--line)); box-shadow: 0 2px 4px rgba(10, 40, 50, .06), 0 12px 32px rgba(10, 40, 50, .12); }
+/* Quick actions (dashboard, staff) */
+.quick { display: flex; flex-wrap: wrap; gap: 10px; }
+.qa {
+  display: inline-flex; align-items: center; gap: 10px; padding: 9px 16px 9px 9px; border-radius: 999px; text-decoration: none;
+  background: var(--card); border: 1px solid var(--line); color: var(--ink); font-weight: 600; font-size: 14px; box-shadow: var(--shadow);
+  transition: border-color .15s, color .15s;
+}
+.qa:hover { border-color: var(--teal); color: var(--teal); }
+.qa-ic { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; background: var(--tealbg); color: var(--teal); flex: none; }
+.qa-ic.gold { background: var(--goldbg); color: #b97a00; }
+.qa-ic.green { background: var(--greenbg); color: var(--green); }
+@media (max-width: 560px) { .quick { display: grid; grid-template-columns: 1fr 1fr; } .qa { border-radius: 14px; } }
+@media (prefers-reduced-motion: reduce) { a.card.stat, a.card.stat:hover { transition: none; transform: none; } }
 .stat { display: flex; gap: 14px; align-items: center; }
 .stat .ic {
   width: 48px; height: 48px; border-radius: 14px; display: grid; place-items: center;

@@ -246,6 +246,13 @@ const TR = {
 
   // ---------- profile ----------
   saved: L('Saqlandı ✓', 'Saved ✓', 'Saqlandi ✓', 'Сохранено ✓'),
+  qa_title: L('Tez háreketler', 'Quick actions', 'Tezkor amallar', 'Быстрые действия'),
+  qa_new_task: L('Jańa tapsırma', 'New task', 'Yangi topshiriq', 'Новое поручение'),
+  qa_new_report: L('Esabat jazıw', 'Write a report', 'Hisobot yozish', 'Написать отчёт'),
+  qa_find_student: L('Oqıwshı izlew', 'Find a student', 'O‘quvchini izlash', 'Найти ученика'),
+  qa_upload: L('Fayl júklew', 'Upload a file', 'Fayl yuklash', 'Загрузить файл'),
+  nav_more: L('Taǵı', 'More', 'Yana', 'Ещё'),
+  my_staff_page: L('Meniń xızmetker betim', 'My staff page', 'Mening xodim sahifam', 'Моя страница сотрудника'),
   my_profile: L('Meniń profilim', 'My profile', 'Mening profilim', 'Мой профиль'),
   official_certs: L('Rásmiy imtixan sertifikatları', 'Official exam certificates', 'Rasmiy imtihon sertifikatlari', 'Официальные экзаменационные сертификаты'),
   official_certs_note: L('Sertifikatlardı mektep (klass basshısı yamasa administrator) qosadı. Faylın tek siz hám muǵallimler asha aladı.', 'Certificates are added by the school (class teacher or admin). Only you and teachers can open the file.', 'Sertifikatlarni maktab (sinf rahbari yoki administrator) qo‘shadi. Faylni faqat siz va o‘qituvchilar ocha oladi.', 'Сертификаты добавляет школа (классный руководитель или администратор). Открыть файл можете только вы и учителя.'),
