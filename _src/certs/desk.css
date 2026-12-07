@@ -39,6 +39,11 @@ textarea{min-height:86px;resize:vertical}
 .designs .sw{height:34px;border-radius:5px;margin-bottom:6px;border:3px solid var(--navy);background:#fffdf8;position:relative}
 .designs .sw-modern{border:0;background:linear-gradient(90deg,var(--navy) 0 32%,var(--gold) 32% 35%,#fffdf8 35%)}
 .designs .sw-gold{border-color:var(--gold);background:#fffaf0}
+.designs .sw::after{content:"";position:absolute;inset:3px;background:center/contain no-repeat;opacity:.35}
+.designs .sw-emblem{border-width:2px}.designs .sw-emblem::after{background-image:url(/photos/brand/emblem-navy.png)}
+.designs .sw-minimal{border:0;background:#fff;box-shadow:inset 3px 0 0 var(--navy),0 0 0 1px var(--line)}.designs .sw-minimal::after{background-image:url(/photos/brand/emblem-navy.png);background-position:right center;opacity:.25}
+.designs .sw-ribbon{background:linear-gradient(135deg,var(--navy) 0 16%,var(--gold) 16% 19%,#fffdf8 19%)}.designs .sw-ribbon::after{background-image:url(/photos/brand/emblem-gold.png);background-position:right center;inset:4px 6px;background-size:18px}
+.designs .sw-laurel{border-color:var(--gold);background:#fffaf0}.designs .sw-laurel::after{background-image:url(/photos/brand/emblem-gold.png);opacity:.6}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
 .chip{border:1px solid #c9cde0;background:#fff;border-radius:20px;padding:4px 10px;font-size:12px;cursor:pointer}
 .chip:hover{border-color:var(--navy)}
@@ -228,3 +233,4 @@ input[type=search]{width:100%;border:1px solid #c9cde0;border-radius:9px;padding
 .byi:hover{border-color:var(--navy)}.byi.on{border-color:var(--navy);background:var(--tealbg)}
 .byi span{color:var(--soft);font-size:13px;white-space:nowrap}
 #f-signers button{white-space:normal;line-height:1.25}
+#f-lang button{font-size:12.5px}

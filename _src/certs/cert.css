@@ -96,3 +96,47 @@
 .cert-portrait .sgs{grid-area:s}.cert-portrait .dt{grid-area:d}.cert-portrait .vf{grid-area:v}
 .cert-portrait .sg{width:62mm}
 .cert-portrait .cn{width:16mm;height:16mm}
+/* ---------- school emblem watermark (any design, "bg") ---------- */
+.cert .emb{position:absolute;left:50%;top:53%;width:118mm;transform:translate(-50%,-50%);opacity:.075;pointer-events:none}
+.cert-portrait .emb{width:150mm;top:52%}
+.cert-modern .emb{left:calc(72mm + (100% - 72mm) / 2);width:105mm}
+.cert-uni .emb{top:60%;width:100mm}
+.cert-gold .emb,.cert-laurel .emb{opacity:.1}
+/* emblem: big emblem behind a calm double frame */
+.cert-emblem{background:#fffefb}
+.cert-emblem .fr{border-width:.9mm;inset:7mm}
+.cert-emblem .fr2{inset:10mm;border-width:.3mm}
+.cert-emblem .emb{width:140mm;opacity:.085}
+.cert-emblem .gl{opacity:.6}
+/* minimal: white page, emblem at the side, text on the left */
+.cert-minimal{background:#fff}
+.cert-minimal .mbar{position:absolute;left:18mm;top:18mm;bottom:18mm;width:1.4mm;background:linear-gradient(var(--navy) 0 70%,var(--gold) 70%)}
+.cert-minimal .emb{left:auto;right:-26mm;top:50%;transform:translateY(-50%);width:150mm;opacity:.07}
+.cert-minimal .mn{inset:18mm 22mm 16mm 30mm;align-items:flex-start;text-align:left}
+.cert-minimal .cr{align-items:flex-start}
+.cert-minimal .tt{padding-left:0;letter-spacing:2.6mm;font-size:16mm}
+.cert-minimal .nm{max-width:190mm}
+.cert-minimal .rs{max-width:190mm}
+.cert-minimal .mt{display:none}
+.cert-minimal .lg{width:20mm;height:20mm}
+/* ribbon: navy corner sash and a gold rosette with the emblem */
+.cert-ribbon .fr{border-width:1.2mm}
+.cert-ribbon .rb{position:absolute;top:21mm;left:-21mm;width:92mm;height:11mm;transform:rotate(-45deg);background:var(--navy);
+  border-top:.8mm solid var(--gold);border-bottom:.8mm solid var(--gold);display:grid;place-items:center;z-index:2}
+.cert-ribbon .rb span{font:700 3.3mm/1 Inter,Arial,sans-serif;letter-spacing:1.2mm;color:#fff}
+.cert-ribbon .rs2{position:absolute;top:13mm;right:24mm;width:30mm;z-index:2}
+.cert-ribbon .rs2 svg{width:100%;display:block}
+.cert-ribbon .rs2 img{position:absolute;left:21.5%;top:14.5%;width:57%}
+.cert-ribbon .mn{inset:16mm 40mm 21mm}
+/* laurel: gold wreath around the school seal */
+.cert-laurel{background:#fffaf0}
+.cert-laurel .fr{border-color:var(--gold);border-width:1.4mm}
+.cert-laurel .fr2{border-color:var(--navy);inset:9mm}
+.cert-laurel .hd{flex-direction:column;gap:2mm;margin-bottom:1mm}
+.cert-laurel .hd>div{text-align:center}
+.cert-laurel .wr{position:relative;width:34mm;height:34mm}
+.cert-laurel .wr svg{position:absolute;inset:0;width:100%;height:100%}
+.cert-laurel .wr .lg{position:absolute;left:7mm;top:6mm;width:20mm;height:20mm}
+.cert-laurel .tt{color:#8a6a22;margin-top:0;font-size:15mm}
+.cert-laurel .st{color:var(--navy)}
+.cert-laurel .mn{inset:13mm 30mm 21mm}
