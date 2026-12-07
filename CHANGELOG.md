@@ -2,6 +2,13 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-08: DTM points: fix: compulsory subjects get the full 11 for any certificate
+- **Mistake fixed:** for the compulsory subjects (mother tongue, maths, history) any valid certificate, even C,
+  gives the full 11 points. Before, a score below 65 was counted in proportion (e.g. 58 gave 9.82). The
+  proportional rule now applies only to the 1st and 2nd subjects. Mock-test forecasts follow the same rule.
+- Check: DTM points → a student with history C 49.5 as 1st subject shows 70.8/93 there and 11/11 for
+  compulsory history. "How points are counted" explains the rule.
+
 ## 2026-12-08: DTM points: printed report for the director
 - **Print report** button: an A4 landscape sheet in Times New Roman with the school name, date, admission date
   and target; the summary numbers; the by-class table; every student shown (with the 5 places, total, target

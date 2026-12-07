@@ -15,7 +15,7 @@ the database schema or deleting data. Never commit secrets. Keep CHANGELOG.md up
   `notify-flush` calls notify every 10 min 07:00–21:59 Tashkent, with header X-Notify-Cron = `cron_secrets.notify`.
 - **Certificates**: one public function `cert_matrix()` feeds the website (certificates/, certificates/groups/,
   student and teacher profiles, SAT club, home wall). Colour rules are shared in `portal/cert-core.js`
-  (also inlined into the website build). DTM point rules (93/63/11, 65 rule, B1 = 75 %) are only in
+  (also inlined into the website build). DTM point rules (93/63/11, 65 rule for 1st/2nd subject, any certificate = full 11 for compulsory, B1 = 75 %) are only in
   `portal/dtm-core.js` (`RULES`); check them each spring when the new admission rules come out. Browser keeps cert_matrix for 2 minutes (`cmGet` in `_src/certmatrix.py`).
 - **Absences**: Google Apps Script + Sheet (`_src/certs/Absence.gs`, `AbsBot.gs`), parents' form `absence/`,
   staff desk `absence-desk/` (own username/password).
