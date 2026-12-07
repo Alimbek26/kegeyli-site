@@ -474,5 +474,7 @@ Object.assign(TR, {
   dtm_rep_sign: L('Mektep másláhátshisi:', 'School counsellor:', 'Maktab maslahatchisi:', 'Школьный консультант:'),
   dtm_rep_dir: L('Direktor:', 'Director:', 'Direktor:', 'Директор:'),
   dtm_rep_list: L('Oqıwshılar', 'Students', 'O‘quvchilar', 'Ученики'),
+  dtm_tf_n_one: L('{n} oqıwshı', '{n} student', '{n} o‘quvchi', '{n} ученик'),
+  dtm_gain_n_one: L('{n} oqıwshı · {a} jańa, {b} kóteriw', '{n} student · {a} new, {b} to raise', '{n} o‘quvchi · {a} yangi, {b} oshirish', '{n} ученик · {a} новых, {b} поднять'),
 });
 applyI18n();

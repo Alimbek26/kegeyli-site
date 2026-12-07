@@ -8,6 +8,7 @@ Newest first. Each entry: what changed, and how to check it yourself.
   and next step); the rules in one line; lines to sign for the school counsellor and the director.
   It prints what is on screen (grade, search, sort).
 - Phone: the tab's controls stack neatly; checked to fit with everything open.
+- Every DTM label checked in all 4 languages (a test fails if one is missing); English says "1 student".
 - Check: DTM points → Print report → "Save as PDF" in the print window.
 
 ## 2026-12-08: DTM points: forecast from mock tests, copy for parents, closest to target

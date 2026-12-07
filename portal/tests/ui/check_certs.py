@@ -222,6 +222,7 @@ with sync_playwright() as pw:
     need(p.evaluate("window.__WRITES ? window.__WRITES.length : 0") == 0, 'what if saves nothing')
     gain = p.locator('.dtm-gain li')
     need(gain.count() >= 3 and 'Physics' in (p.text_content('.dtm-gain') or ''), 'school view: which certificates would add the most points')
+    need('1 student ·' in (p.text_content('.dtm-gain') or '') and '1 students' not in (p.text_content('.dtm-gain') or ''), 'English singular: "1 student", not "1 students"')
     p.fill('#dtT', '100'); p.dispatch_event('#dtT', 'change'); p.wait_for_timeout(200)
     need('Reach the target (100)' in (p.text_content('.dtm-ks') or '') and p.locator('.dtm-goal.ok').count() >= 1, 'changing the target updates the count and the rows')
     need(p.locator('.dtm-tg').count() >= 2, 'the target is drawn as a line on each bar')
@@ -303,6 +304,15 @@ with sync_playwright() as pw:
     p.screenshot(path=f'{OUT}/dtm-phone.png', full_page=True)
     need(not errs, f'no JavaScript errors (DTM phone) {errs[:2]}')
     ctx.close()
+    # 17. DTM tab in every language: no label missing (a missing one shows its key, e.g. "dtm_...")
+    for lang in ['kaa', 'uz', 'ru']:
+        ctx, p, errs = page(br, 1280, URL + '#dtm', DATA_DTM)
+        p.evaluate(f"localStorage.setItem('portal-lang', '{lang}')"); p.reload(); p.wait_for_selector('.dtm-ks', timeout=8000)
+        p.click('[data-dtg="all"]'); p.locator('[data-dto="0"]').click(); p.evaluate("document.querySelectorAll('details').forEach(d => d.open = true)"); p.wait_for_timeout(300)
+        txt = p.text_content('#viewD') or ''
+        raw = re.findall(r'\b(?:dtm|ct|op|pn)_[a-z0-9_]+', txt)
+        need(not raw and not errs, f'DTM tab in {lang}: every label translated {raw[:3]} {errs[:1]}')
+        ctx.close()
     # 4. phone: cards, no sideways scroll
     ctx, p, errs = page(br, 360)
     sw = p.evaluate('document.documentElement.scrollWidth')
