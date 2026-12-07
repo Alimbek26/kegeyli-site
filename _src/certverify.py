@@ -1,9 +1,9 @@
 # "Verify a certificate" (verify/), 4 languages.
 # Anyone can check a certificate issued by the school: scan its QR code or type the number and check code.
-# The answer comes from the Google Sheet "Kegeyli QM – Certificate Register" through a small Google Apps Script
-# (see _src/certs/SETUP.md). Only public fields are ever sent: number, name, award type, reason, dates, status.
+# The answer comes from the portal database (Supabase function cert_verify, portal/sql/29-cert-desk.sql).
+# Only public fields are ever sent: number, name, award type, reason, dates, status, stamp photo.
 import json
-from certdesk import API_URL
+from certdesk import supabase
 
 SUB = "verify/"
 L = lambda a, b, c, d: (a, b, c, d)
@@ -177,7 +177,7 @@ def body(i, lang, phone, phone_txt, email, tg):
             f'<h2>{tx["how_h"]}</h2><ol class="vf-steps"><li>{tx["s1"]}</li><li>{tx["s2"]}</li><li>{tx["s3"]}</li></ol>'
             f'<div class="card" style="margin-top:22px"><h3>{tx["uni_h"]}</h3><p>{tx["uni_p"]}</p>'
             f'<p class="btns"><a class="btn s" href="mailto:{email}">✉ {email}</a> <a class="btn s" href="tel:{phone}">☎ {phone_txt}</a> <a class="btn s" href="{tg}" rel="noopener">Telegram</a></p></div>'
-            f'<script>window.VF={json.dumps({"api": API_URL, "t": tx}, ensure_ascii=False)};</script>'
+            f'<script>window.VF={json.dumps({"api": supabase()[0] + "/rest/v1/rpc/cert_verify", "key": supabase()[1], "t": tx}, ensure_ascii=False)};</script>'
             f'<script>{JS}</script>')
 
 
@@ -200,7 +200,7 @@ function show(r){
   }else{
     var map={draft:['warn','!'],cancelled:['bad','✕'],notfound:['bad','?'],badcode:['warn','!'],needcode:['info','#'],private:['info','i'],invalid:['warn','!'],error:['warn','!'],soon:['info','i']};
     var m=map[s]||map.error,staff='';
-    if(s==='draft'){try{if(localStorage.getItem('desk_token')||localStorage.getItem('desk_key')||sessionStorage.getItem('desk_token'))staff='<div class="vf-acts"><a class="btn p" href="/cert-desk/#confirm='+encodeURIComponent(r.id)+'">'+t.staff+'</a></div>'}catch(e){}}
+    if(s==='draft'){try{if(Object.keys(localStorage).some(function(k){return /^sb-.*-auth-token$/.test(k)}))staff='<div class="vf-acts"><a class="btn p" href="/portal/cert-desk.html#confirm='+encodeURIComponent(r.id)+'">'+t.staff+'</a></div>'}catch(e){}}
     h=card(m[0],m[1],t[s+'_h']||t.error_h,t[s+'_p']||t.error_p,staff);
   }
   R.innerHTML=h;
@@ -215,9 +215,8 @@ function check(id,c){
   if(!/^KQM-\d{4}-\d{4}$/.test(id))return show({status:'invalid'});
   history.replaceState(null,'',location.pathname+'?id='+encodeURIComponent(id)+(c?'&c='+c:''));
   R.innerHTML='<div class="vf-card vf-info"><div class="vf-top"><span class="vf-spin"></span>'+t.wait+'</div></div>';
-  // POST (not GET): Google's web-app server rejects addresses that have a parameter called "c"
   var ctl=window.AbortController?new AbortController():null,tm=setTimeout(function(){if(ctl)ctl.abort()},25000);
-  fetch(V.api,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'verify',id:id,c:c}),signal:ctl&&ctl.signal}).then(function(r){return r.json()}).then(function(r){clearTimeout(tm);show(r&&r.ok?r:{status:'error'})}).catch(function(){clearTimeout(tm);show({status:'error'})});
+  fetch(V.api,{method:'POST',headers:{'Content-Type':'application/json',apikey:V.key},body:JSON.stringify({p_id:id,p_code:c}),signal:ctl&&ctl.signal}).then(function(r){return r.json()}).then(function(r){clearTimeout(tm);show(r&&r.ok?r:{status:'error'})}).catch(function(){clearTimeout(tm);show({status:'error'})});
 }
 f.addEventListener('submit',function(e){e.preventDefault();check(I.value,C.value)});
 I.addEventListener('blur',function(){if(I.value)I.value=normId(I.value)});

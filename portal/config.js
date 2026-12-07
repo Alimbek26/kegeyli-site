@@ -464,6 +464,7 @@ function navHtml(active, profile) {
   if (staff) items.push(['tasks.html', 'check', 'tk_title']);
   if (staff && FEATURES.students) items.push(['students.html', 'users', 'students']);
   if (staff && FEATURES.students) items.push(['certs.html', 'award', 'ct_title']);   // certificate tracker (sql/28)
+  if (staff) items.push(['cert-desk.html', 'file', 'cd_title']);   // certificate desk (sql/29): make, print, confirm school certificates
   if (profile && profile.role === 'student' && FEATURES.students) items.push(['student.html', 'idcard', 'sp_my']);
   if (staff) items.push(['reports.html', 'file', 'rp_title']);
   if (member && FEATURES.universities) items.push(['universities.html', 'globe', 'un_title']);

@@ -49,18 +49,42 @@
   CERT.setLogo(CFG.logo || "/logo-512.png");
 
   /* ============================ connection ============================ */
+  // Portal mode (CFG.portal): the register is in Supabase (portal/sql/29-cert-desk.sql) and the portal account signs in.
+  var PORTAL = CFG.portal ? {me: null, role: "teacher"} : null;
+  function dataUrlBlob(u) {
+    var m = String(u).match(/^data:(image\/(jpeg|png|webp));base64,(.+)$/); if (!m) throw new Error("Photo must be a JPEG, PNG or WebP image");
+    var b = atob(m[3]), a = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) a[i] = b.charCodeAt(i);
+    return {blob: new Blob([a], {type: m[1]}), ext: m[2] == "jpeg" ? "jpg" : m[2], type: m[1]};
+  }
+  function portalCall(action, data) {
+    var body = Object.assign({}, data || {}), up = Promise.resolve();
+    if (action == "confirm" && body.photo) {   // the stamp photo goes to Storage first; the register keeps its path
+      var f = dataUrlBlob(body.photo), path = body.id + "-" + Date.now() + "." + f.ext;
+      up = sb.storage.from("cert-stamps").upload(path, f.blob, {contentType: f.type, upsert: false})
+        .then(function (r) { if (r.error) throw new Error(r.error.message); body.photo = path; });
+    }
+    return up.then(function () { return sb.rpc("cert_desk", {p_action: action, p_req: body}); }).then(function (res) {
+      if (res.error) throw new Error(res.error.message);
+      var r = res.data || {};
+      if (!r.ok) {
+        if (r.error == "signed_out") { location.replace("/portal/index.html?next=" + encodeURIComponent("/portal/cert-desk.html")); throw new Error(T("need_login")); }
+        throw new Error(r.error);
+      }
+      return r;
+    });
+  }
   var API = {
-    url: function () { return LS.get("desk_api", "") || CFG.api || ""; },
+    url: function () { return PORTAL ? "portal" : LS.get("desk_api", "") || CFG.api || ""; },
     demo: function () { return !API.url(); },
-    key: function () { return SS.get("desk_key") || LS.get("desk_key", ""); },
+    key: function () { return PORTAL ? "" : SS.get("desk_key") || LS.get("desk_key", ""); },
     setKey: function (k, remember) { SS.set("desk_key", k); if (remember) LS.set("desk_key", k); else LS.del("desk_key"); },
-    token: function () { return SS.get("desk_token") || LS.get("desk_token", ""); },
-    user: function () { return SS.get("desk_user") || LS.get("desk_user", ""); },
+    token: function () { return PORTAL ? "" : SS.get("desk_token") || LS.get("desk_token", ""); },
+    user: function () { return PORTAL ? (PORTAL.me ? PORTAL.me.profile.full_name || "" : "") : SS.get("desk_user") || LS.get("desk_user", ""); },
     setToken: function (t, u, remember) { SS.set("desk_token", t); SS.set("desk_user", u); if (remember) { LS.set("desk_token", t); LS.set("desk_user", u); } else { LS.del("desk_token"); LS.del("desk_user"); } },
-    role: function () { return API.demo() || API.key() ? "admin" : (LS.get("desk_role", "") || SS.get("desk_role") || "admin"); },
-    setRole: function (r) { r = r == "teacher" ? "teacher" : "admin"; SS.set("desk_role", r); LS.set("desk_role", r); },
+    role: function () { if (PORTAL) return PORTAL.role; return API.demo() || API.key() ? "admin" : (LS.get("desk_role", "") || SS.get("desk_role") || "admin"); },
+    setRole: function (r) { r = r == "teacher" ? "teacher" : "admin"; if (PORTAL) { PORTAL.role = r; return; } SS.set("desk_role", r); LS.set("desk_role", r); },
     admin: function () { return API.role() == "admin"; },
-    authed: function () { return API.demo() || !!(API.key() || API.token()); },
+    authed: function () { return PORTAL ? !!PORTAL.me : API.demo() || !!(API.key() || API.token()); },
     forget: function () { ["desk_key", "desk_token", "desk_user", "desk_role"].forEach(function (k) { SS.del(k); LS.del(k); }); },
     _demo: null,
     demoSvc: function () {
@@ -71,6 +95,7 @@
       API._demo = svc; return svc;
     },
     call: function (action, data) {
+      if (PORTAL) return portalCall(action, data);
       var body = Object.assign({action: action}, data || {});
       if (API.demo()) {
         return new Promise(function (ok, no) {
@@ -669,8 +694,12 @@
 
   /* ============================ ACCOUNT / HELP ============================ */
   function settingsUI() {
-    var demo = API.demo(), signed = !demo && (API.token() || API.key());
-    var acct = demo ? '<div class="card"><h2>' + T("demo_h") + '</h2><div class="note warn">' + T("demo_p") + "</div>" +
+    var demo = API.demo(), signed = !demo && (API.token() || API.key() || PORTAL);
+    var acct = PORTAL ? '<div class="card"><h2>' + T("signed_h") + "</h2><p>" + T("p_acct", {u: esc(API.user() + " · " + T(API.admin() ? "role_admin" : "role_teacher"))}) + "</p>" +
+        (API.admin() ? "" : '<div class="note">' + T("teacher_note") + "</div>") +
+        '<div class="note">' + T("p_roles") + "</div>" +
+        '<div class="acts"><a class="btn alt" href="/portal/dashboard.html">' + T("p_back") + "</a></div></div>"
+      : demo ? '<div class="card"><h2>' + T("demo_h") + '</h2><div class="note warn">' + T("demo_p") + "</div>" +
         '<div class="acts"><button class="btn alt" id="s-reset">' + T("demo_reset") + "</button></div></div>"
       : signed ? '<div class="card"><h2>' + T("signed_h") + "</h2><p>" + T(LS.get("desk_token", "") ? "signed_p30" : "signed_p12", {u: esc((API.user() || "admin key") + " · " + T(API.admin() ? "role_admin" : "role_teacher"))}) + "</p>" +
         (API.admin() ? "" : '<div class="note">' + T("teacher_note") + "</div>") +
@@ -688,10 +717,11 @@
     $("#p-settings").innerHTML = '<div class="grid agrid">' + acct +
       '<div class="card help"><h2>' + T("how_h") + "</h2><ol>" + DESK_TX.how[LI[UI]].map(function (x) { return "<li>" + x + "</li>"; }).join("") + "</ol>" +
       "<p>" + T("mistake") + "</p>" + (CFG.sheet && signed ? '<p><a href="' + esc(CFG.sheet) + '" target="_blank" rel="noopener">' + T("sheet_link") + "</a></p>" : "") + "</div>" +
-      ((signed || demo) && API.admin() ? '<div class="card" id="bk-card"><h2>' + T("bk_h") + '</h2><p class="hint">' + T("bk_p") + '</p><div id="bk-body"><span class="spin"></span></div></div>' +
+      ((signed || demo) && API.admin() ? (PORTAL ? '<div class="card"><h2>' + T("bk_h") + '</h2><p class="hint">' + T("p_bk") + '</p><div class="acts"><button class="btn alt" id="p-csv">⬇ ' + T("export") + "</button></div></div>" : '<div class="card" id="bk-card"><h2>' + T("bk_h") + '</h2><p class="hint">' + T("bk_p") + '</p><div id="bk-body"><span class="spin"></span></div></div>') +
         '<div class="card wide2" id="tx-card"><h2>' + T("tx_h") + '</h2><p class="hint">' + T("tx_p") + '</p><div id="tx-body"></div></div>' : "") + "</div>";
     if ($("#tx-card")) textsUI();
     if ($("#bk-card")) backupUI();
+    if ($("#p-csv")) $("#p-csv").onclick = function () { (REG.loaded ? Promise.resolve() : loadReg(true)).then(exportCSV); };
     if ($("#s-reset")) $("#s-reset").onclick = function () { LS.del("desk_demo_store"); API._demo = null; REG.loaded = false; REG.all = []; toast("✓"); };
     if ($("#s-logout")) $("#s-logout").onclick = function () {
       var t = API.token(); API.forget(); REG.all = []; REG.loaded = false;
@@ -716,7 +746,7 @@
       };
     }
   }
-  function showLock() { tab("settings"); }
+  function showLock() { if (PORTAL) return location.replace("/portal/index.html?next=" + encodeURIComponent("/portal/cert-desk.html")); tab("settings"); }
   var TEXTS = {};
   function loadTexts() {
     return API.call("getConfig").then(function (r) { TEXTS = r.texts || {}; CERT.setTexts(TEXTS); if ($("#pvscale")) preview(); }).catch(function () {});
@@ -790,7 +820,7 @@
   function boot(go) {
     shell();
     if (!API.authed()) return tab("settings");
-    if (!REG.loaded) { loadReg(true); loadTexts(); if (API.token()) API.call("ping").then(function (r) { if (r.role && r.role != API.role()) { API.setRole(r.role); shell(); drawList(); } }).catch(function () {}); }
+    if (!REG.loaded) { loadReg(true); loadTexts(); if (API.token() || PORTAL) API.call("ping").then(function (r) { if (r.role && r.role != API.role()) { API.setRole(r.role); shell(); drawList(); } }).catch(function () {}); }
     tab(go || (CUR == "settings" ? "create" : CUR));
     var m = location.hash.match(/confirm=(KQM-\d{4}-\d{4})/i);
     if (m) { history.replaceState(null, "", location.pathname); openConfirm(m[1].toUpperCase()); }
@@ -800,6 +830,12 @@
     $("#ui-lang").onchange = function () { UI = this.value; LS.set("desk_ui", UI); rebuild(); };
     window.addEventListener("resize", scalePreview);
     window.addEventListener("hashchange", function () { var m = location.hash.match(/confirm=(KQM-\d{4}-\d{4})/i); if (m && API.authed()) { history.replaceState(null, "", location.pathname); openConfirm(m[1].toUpperCase()); } });
-    createUI(); registerUI(); boot();
+    if (!PORTAL) { createUI(); registerUI(); boot(); return; }
+    (window.DESK_READY || Promise.resolve(null)).then(function (me) {
+      if (!me) return;
+      PORTAL.me = me;
+      return API.call("ping").then(function (r) { API.setRole(r.role); }).catch(function (e) { toast(e.message, "bad"); })
+        .then(function () { createUI(); registerUI(); boot(); });
+    });
   });
 })();

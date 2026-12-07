@@ -210,7 +210,7 @@
     $("#main").innerHTML = '<div class="grid agrid"><div class="card"><h2>📨 Telegram</h2><div id="tgb"></div></div>' +
       '<div class="card"><h2>' + T("acct") + "</h2><p>" + T("signed_p", {u: esc(S.me), r: T(S.role == "admin" ? "r_admin" : "r_teacher")}) + "</p>" +
       (S.mine ? "<p>" + T("my_cls") + ": <b>" + (S.mine.length ? esc(S.mine.join(", ")) : "—") + "</b></p>" : "<p>" + T("all_cls_p") + "</p>") +
-      '<div class="acts"><button class="btn alt" id="so">' + T("signout") + '</button><a class="btn alt" href="/cert-desk/">🎓 ' + T("cert_desk") + "</a></div></div>" +
+      '<div class="acts"><button class="btn alt" id="so">' + T("signout") + '</button><a class="btn alt" href="/portal/cert-desk.html">🎓 ' + T("cert_desk") + "</a></div></div>" +
       (S.role == "admin" ? '<div class="card wide2"><h2>' + T("cls_h") + '</h2><p class="hint">' + T("cls_p") + '</p><div id="clt"><span class="spin"></span></div></div>' +
         '<div class="card"><h2>👔 ' + T("adm_h") + '</h2><p class="hint">' + T("adm_p") + '</p><div id="wtl"><span class="spin"></span></div></div>' +
         '<div class="card"><h2>🤖 ' + T("bot_h") + '</h2><div id="botb"><span class="spin"></span></div></div>' : "") + "</div>";
