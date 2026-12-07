@@ -36,7 +36,8 @@ const spSoon = (c) => c.valid_to && CERT.valid(c, CERT.today()) && c.valid_to <=
 function openPanel(s) {
   if (!s) return;
   const el = spEl(), can = canS(s), now = CERT.today();
-  SP = { s, from: document.activeElement };
+  SP = { s, from: (SP && SP.from) || document.activeElement };
+  const pos = VIS.indexOf(s);
   setLink(s.id);
   const req = s.req ? Object.keys(s.req).sort((a, b) => CERT.COLS.indexOf(a) - CERT.COLS.indexOf(b)) : [];
   const all = s.all.slice().sort((a, b) => String(b.from || b.valid_to || '').localeCompare(String(a.from || a.valid_to || '')));
@@ -57,7 +58,8 @@ function openPanel(s) {
   const nextExam = Object.entries(s.tracks).filter(([, tr]) => tr.status === 'registered' && tr.exam_date && tr.exam_date >= now).sort((a, b) => a[1].exam_date.localeCompare(b[1].exam_date))[0];
   const missing = req.filter(k => s.st[k] !== 'g');
   el.innerHTML = `
-    <header class="sp-h"><div><small>${esc(s.cls)}</small><h2 id="spT">${esc(s.name)}</h2></div>
+    <header class="sp-h"><div><small>${esc(s.cls)}${pos >= 0 ? ` · ${pos + 1}/${VIS.length}` : ''}</small><h2 id="spT">${esc(s.name)}</h2></div>
+      <span class="sp-nav"><button type="button" class="ct-ib" data-sp="prev" aria-label="${esc(t('pn_prev'))}" title="${esc(t('pn_prev'))} (←)"${pos > 0 ? '' : ' disabled'}>‹</button><button type="button" class="ct-ib" data-sp="next" aria-label="${esc(t('pn_next_st'))}" title="${esc(t('pn_next_st'))} (→)"${pos >= 0 && pos < VIS.length - 1 ? '' : ' disabled'}>›</button></span>
       <button type="button" class="ct-ib sp-x" data-sp="close" aria-label="${esc(t('ga_close'))}">${icon('x', 20)}</button></header>
     <div class="sp-b">
       <div class="sp-ks"><div><b>${s.cnt}</b><span>${esc(t('k_valid_short'))}</span></div>
@@ -88,6 +90,7 @@ async function onPanelClick(e) {
   const s = SP.s, b = e.target.closest('button'); if (!b) return;
   const a = b.dataset.sp;
   if (a === 'close') return closePanel();
+  if (a === 'prev' || a === 'next') return stepPanel(a === 'next' ? 1 : -1);
   if (a === 'field') return fieldDialog(s);
   if (a === 'add') { CAN = canS(s); return openCertAdd(s, $('spAddK').value); }
   if (a === 'copy') {
@@ -104,4 +107,14 @@ async function onPanelClick(e) {
     finally { b.disabled = false; }
   }
 }
+function stepPanel(d) {
+  if (!SP) return;
+  const i = VIS.indexOf(SP.s), to = VIS[i + d];
+  if (i >= 0 && to) { openPanel(to); const b = $('sp').querySelector(`[data-sp="${d > 0 ? 'next' : 'prev'}"]`); if (b && !b.disabled) b.focus(); }
+}
+document.addEventListener('keydown', (e) => {
+  if (!SP || document.querySelector('dialog[open]') || (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight')) return;
+  const a = document.activeElement; if (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) return;
+  e.preventDefault(); stepPanel(e.key === 'ArrowRight' ? 1 : -1);
+});
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && SP && !document.querySelector('dialog[open]')) { e.preventDefault(); closePanel(); } });

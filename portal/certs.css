@@ -435,3 +435,16 @@ i.ga-c { width: 24px; height: 22px; font-size: 12px; cursor: default; }
 }
 /* grid and flex children may shrink below their content on narrow screens (otherwise the filter chips widen the page) */
 .ct-bar > *, .ct-filters, .ct-flags, .ct-fsel { min-width: 0; max-width: 100%; }
+
+/* totals row (certs.js footRow) */
+.ct-t tfoot td { position: sticky; bottom: 0; background: var(--tealbg); border-top: 2px solid var(--line); padding: 6px 3px; text-align: center; cursor: pointer; vertical-align: top; }
+.ct-t tfoot td.ct-nm { cursor: default; z-index: 2; } .ct-t tfoot td.ct-nm small { display: block; font-size: 11px; color: var(--soft); font-weight: 500; }
+.ct-t tfoot td b { display: block; font: 800 15px Inter, sans-serif; color: var(--cm-g); } .ct-t tfoot td.ct-tot b { color: var(--teal); }
+.ct-t tfoot td small { display: block; font-size: 11px; font-weight: 700; color: var(--ink); } .ct-t tfoot td em { display: block; font-style: normal; font-size: 11px; font-weight: 700; color: var(--cm-y); }
+.ct-t tfoot td[data-tk]:hover { background: color-mix(in srgb, var(--teal) 14%, var(--card)); }
+.ct-c:focus-visible { outline: 3px solid var(--teal); outline-offset: 1px; }
+/* panel: previous / next */
+.sp-nav { display: flex; gap: 2px; } .sp-nav .ct-ib { font: 700 22px/1 Inter, sans-serif; width: 34px; height: 34px; } .sp-nav .ct-ib:disabled { opacity: .3; cursor: default; }
+@media (max-width: 700px) { .ct-t tfoot { display: none; } }
+@media print { .ct-t tfoot td { position: static; } }
+.ct-t tfoot td b.z { color: var(--soft); font-weight: 600; }

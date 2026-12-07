@@ -53,7 +53,11 @@ function filtersUi() {
   $('fSt').innerHTML = ['', 'g', 'need', 'prep', 'o', 'soon'].concat(MYSLUG ? ['mine'] : []).map(v => `<option value="${v}"${v === FL.st ? ' selected' : ''}>${esc(t('ct_fs_' + (v || 'any')))}</option>`).join('');
   $('fReset').hidden = !(FL.flags.size || FL.subj || FL.st);
 }
-function refilter() { LIMIT = 150; render(); }
+function refilter() {
+  LIMIT = 150;
+  try { localStorage.setItem('ct-fl', JSON.stringify({ f: [...FL.flags], subj: FL.subj, st: FL.st })); } catch {}
+  render();
+}
 function toggleFlag(f) { FL.flags.has(f) ? FL.flags.delete(f) : FL.flags.add(f); refilter(); }
 
 /* ---------- selection and bulk actions ---------- */
@@ -260,6 +264,20 @@ addEventListener('afterprint', () => { if (PRINTING) { PRINTING = false; render(
 
 /* ---------- wiring ---------- */
 (function wire() {
+  // filters chosen last time on this device
+  try { const v = JSON.parse(localStorage.getItem('ct-fl') || 'null');
+    if (v) { (v.f || []).filter(f => FLAGS.includes(f)).forEach(f => FL.flags.add(f)); FL.subj = v.subj || ''; FL.st = v.st || ''; } } catch {}
+  // arrow keys move between cells (Enter opens one)
+  $('rows').addEventListener('keydown', (e) => {
+    const b = e.target.closest('button.ct-c'); if (!b) return;
+    const dir = { ArrowRight: [0, 1], ArrowLeft: [0, -1], ArrowDown: [1, 0], ArrowUp: [-1, 0] }[e.key]; if (!dir) return;
+    const tr = b.closest('tr'), cells = [...tr.querySelectorAll('button.ct-c')].filter(x => x.offsetParent), i = cells.indexOf(b);
+    let to = null;
+    if (!dir[0]) to = cells[i + dir[1]];
+    else { let r = dir[0] > 0 ? tr.nextElementSibling : tr.previousElementSibling; if (r) to = r.querySelector(`button.ct-c[data-k="${b.dataset.k}"]`); }
+    if (to) { e.preventDefault(); to.focus(); to.scrollIntoView({ block: 'nearest', inline: 'nearest' }); }
+  });
+  $('tf').addEventListener('click', (e) => { const c = e.target.closest('[data-tk]'); if (c) setSort('col:' + c.dataset.tk); });
   const go = () => {
     if (typeof D === 'undefined' || !D) return setTimeout(go, 150);
     filtersUi(); loadCmp();
