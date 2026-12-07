@@ -195,7 +195,8 @@ def write_portal(root):
         pairs[(pr[2], pr[3])] = pairs.get((pr[2], pr[3]), 0) + 1
     pairs = [list(k) for k, _ in sorted(pairs.items(), key=lambda kv: -kv[1])]
     data = {"classes": classes, "dflt": dflt, "teachers": {k: v[0] for k, v in names.items()}, "pairs": pairs,
-            "cols": {k: list(v[0]) for k, v in COLS.items()}, "blocks": {k: list(v) for k, v in BLOCKS.items()}}
+            "cols": {k: list(v[0]) for k, v in COLS.items()}, "short": {k: list(v[1]) for k, v in COLS.items()},
+            "blocks": {k: list(v) for k, v in BLOCKS.items()}}
     with open(os.path.join(d, "cert-teachers.json"), "w", encoding="utf-8") as f:
         json.dump(data, f, ensure_ascii=False, separators=(",", ":"))
 

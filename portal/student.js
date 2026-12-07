@@ -326,7 +326,7 @@ const canCert = (c) => canEdit && (isAdmin() || !c.eduerp_id);
 function certCard() {
   const addBtn = canEdit ? `<button type="button" class="btn sm" data-act="certadd">${icon('plus', 15)} ${esc(t('sc_add'))}</button>` : '';
   if (!CERTS.length) return `<div class="card"><div class="card-h"><h2><span class="ic">${icon('award', 18)}</span>${esc(t('sp_certs'))}</h2>${addBtn}</div>${emptyState('award', t('sp_no_certs'))}</div>`;
-  const today = new Date().toISOString().slice(0, 10), soonD = new Date(Date.now() + 90 * 864e5).toISOString().slice(0, 10);
+  const today = localDay(), soonD = localDay(90);
   const rows = CERTS.map(c => {
     const exp = c.valid_to && c.valid_to < today;
     const soon = !exp && c.valid_to && c.valid_to <= soonD;
@@ -557,7 +557,7 @@ function drawSheet() {
     ${tst ? `<h3>${esc(t('sp_test'))} — ${esc(fmtDate(tst.date))}</h3><p>${esc(t('sp_score'))}: <b>${tst.t}%</b> · ${esc(t('sp_rank'))}: <b>${esc(t('sp_rank_v', { r: tst.rank, n: tst.n }))}</b> · ${esc(t('sp_cavg'))}: ${tst.cavg}%</p>
       <table class="sh-t sh-3"><tr><th></th><td><b>${esc(t('sp_student'))}</b></td><td><b>${esc(t('sp_cavg'))}</b></td></tr>${subj}</table>` : ''}
     ${(PUB?.ach || []).length ? `<h3>${esc(t('sp_tab_ach'))}</h3><ul class="sh-ach">${PUB.ach.map(a => `<li>${esc(a.e)} <b>${esc(L4(a.t))}</b> — ${esc(L4(a.d))} (${esc(fmtDate(a.date))})</li>`).join('')}</ul>` : ''}
-    <footer class="sh-foot"><div>${esc(t('sp_issued'))}: <b>${esc(fmtDate(new Date().toISOString().slice(0, 10)))}</b></div>
+    <footer class="sh-foot"><div>${esc(t('sp_issued'))}: <b>${esc(fmtDate(localDay()))}</b></div>
       <div class="sh-sign">${esc(t('sp_director'))}: ______________ F. Nizamatdinova</div></footer>
     <p class="sh-note">${esc(t('sp_sheet_valid'))}</p>`;
 }

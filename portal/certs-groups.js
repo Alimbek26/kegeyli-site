@@ -30,7 +30,7 @@ async function loadGroups() {
     sb.from('cert_group_members').select('group_id, student_id'),
     ALLSTU ? { data: ALLSTU } : sb.from('students').select('id, full_name, current_class_id').eq('status', 'studying').order('full_name')
   ]);
-  if (g.error) { $('groups').innerHTML = emptyState('shield', tableMissing(g.error) ? t('ct_not_ready') : niceError(g.error)); return; }
+  if (g.error) { $('groups').innerHTML = emptyState('shield', (tableMissing(g.error) || g.error.code === '42501') ? t('ct_not_ready') : niceError(g.error)); return; }
   GRP = g.data || []; ALLMEM = m.data || []; ALLSTU = s.data || [];
   $('gNew').hidden = !canCreateGroup();
   const keep = $('gSubj').value;

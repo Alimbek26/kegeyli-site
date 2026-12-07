@@ -10,6 +10,7 @@ let ME = null, ADMIN = false, D = null, CLS = [], MYHEAD = [], TEACH = [], TNAME
 let STU = [], S = [], CT_NOTES = {};
 
 const colName = (k) => L4(D.cols[k]) || k;
+const colShort = (k) => (D.short && L4(D.short[k])) || colName(k);
 const blockName = (k) => L4(D.blocks[k]) || k;
 const tName = (s) => (D.teachers[s] ? L4(D.teachers[s]) : TNAME[s] || s);
 const fmtD = (d) => (d ? String(d).slice(0, 10).split('-').reverse().join('.') : '');
@@ -123,7 +124,7 @@ function render() {
   summary();
   const narrow = innerWidth < 1100;
   $('th').innerHTML = `<tr><th class="ct-nm">${esc(t('ct_student'))}</th>` +
-    CERT.COLS.map(k => `<th${CERT.EXTRA[k] ? ' class="ct-xh"' : ''} title="${esc(colName(k))}">${esc(narrow ? colName(k).slice(0, 4) : colName(k))}</th>`).join('') + `<th>${esc(t('ct_tot'))}</th></tr>`;
+    CERT.COLS.map(k => `<th${CERT.EXTRA[k] ? ' class="ct-xh"' : ''} title="${esc(colName(k))}">${esc(narrow ? colShort(k) : colName(k))}</th>`).join('') + `<th>${esc(t('ct_tot'))}</th></tr>`;
   const q = normName($('q').value || '');
   const list = S.filter(s => !q || normName(s.name).includes(q));
   if (!list.length) { $('rows').innerHTML = `<tr><td colspan="${CERT.COLS.length + 2}">${emptyState('search', t('sr_none'))}</td></tr>`; return; }

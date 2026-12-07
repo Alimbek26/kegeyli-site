@@ -150,7 +150,7 @@ async function loadOfficialCerts() {
     .eq('student_id', st.id).order('valid_from', { ascending: false });
   if (error || !data) return;
   if (!data.length) { box.innerHTML = emptyState('award', t('no_certs_student')); box.hidden = false; return; }
-  const today = new Date().toISOString().slice(0, 10);
+  const today = localDay();
   box.innerHTML = `<h3 class="oc-h">${icon('shield', 16)} ${esc(t('official_certs'))} <small class="muted">${data.length}</small></h3>
     <p class="muted small">${esc(t('official_certs_note'))}</p>
     <div class="oc-list">${data.map(c => {

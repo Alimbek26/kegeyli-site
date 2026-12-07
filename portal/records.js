@@ -25,15 +25,7 @@ function nameMatches(key, query) {
 
 /* ---------- Database helpers ---------- */
 // Supabase returns at most 1000 rows per request; this asks page by page.
-async function fetchAll(makeQuery, pageSize = 1000) {
-  const out = [];
-  for (let from = 0; ; from += pageSize) {
-    const { data, error } = await makeQuery().range(from, from + pageSize - 1);
-    if (error) return { data: null, error };
-    out.push(...data);
-    if (data.length < pageSize) return { data: out, error: null };
-  }
-}
+// fetchAll() now lives in config.js (shared by every page)
 // True when the SQL file for a feature has not been run in Supabase yet
 const tableMissing = (error) => !!error && (error.code === 'PGRST205' || error.code === '42P01' || /does not exist|schema cache/i.test(error.message || ''));
 

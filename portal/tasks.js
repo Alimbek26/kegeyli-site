@@ -39,11 +39,11 @@ const lateDone = (t, a) => t.due_at && a.submitted_at && new Date(a.submitted_at
 
 async function load() {
   const [tk, as, nf, tg, rp] = await Promise.all([
-    sb.from('staff_tasks').select('*').order('created_at', { ascending: false }),
-    sb.from('staff_task_assignees').select('*'),
+    fetchAll(() => sb.from('staff_tasks').select('*').order('created_at', { ascending: false }).order('id')),
+    fetchAll(() => sb.from('staff_task_assignees').select('*').order('id')),
     sb.from('notifications').select('*').order('created_at', { ascending: false }).limit(40),
     sb.from('telegram_links').select('chat_id, username').eq('profile_id', ME.user.id).maybeSingle(),
-    sb.from('staff_reports').select('id, assignment_id, status').not('assignment_id', 'is', null)
+    fetchAll(() => sb.from('staff_reports').select('id, assignment_id, status').not('assignment_id', 'is', null).order('id'))
   ]);
   if (tk.error) return toast(niceError(tk.error), 'err');
   TASKS = tk.data || []; ASG = as.data || []; NOTIFS = nf.data || []; TG = tg.data || null;
