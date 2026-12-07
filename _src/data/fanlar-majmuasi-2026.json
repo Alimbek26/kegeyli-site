@@ -1,0 +1,1384 @@
+{
+ "year": "2026/2027",
+ "source": "Bilim va malakalarni baholash agentligi: \"Fanlar majmuasi\" 2026/2027 (uzbmb.uz/upload/file/pdf/qabul2026/Fanlar majmuasi.pdf)",
+ "keys": {
+  "ma": "Matematika",
+  "fiz": "Fizika",
+  "kim": "Kimyo",
+  "bio": "Biologiya",
+  "tar": "Tarix",
+  "geo": "Geografiya",
+  "en": "Chet tili / Ingliz tili",
+  "ona": "Ona tili va adabiyoti",
+  "uzb": "O'zbek tili va adabiyoti",
+  "rus": "Rus tili va adabiyoti",
+  "kaa": "Qoraqalpoq tili va adabiyoti",
+  "huq": "Huquqshunoslik fanlari",
+  "kasb": "Kasbiy (ijodiy) imtihon",
+  "oth": "Boshqa til va adabiyoti"
+ },
+ "rows": [
+  [
+   "60110100",
+   "Pedagogika",
+   "tar",
+   "ona"
+  ],
+  [
+   "60110200",
+   "Maktabgacha taʼlim",
+   "bio",
+   "ona"
+  ],
+  [
+   "60110300",
+   "Maxsus pedagogika: logopediya",
+   "bio",
+   "ona"
+  ],
+  [
+   "60110300",
+   "Maxsus pedagogika: olegofrenopedagogika",
+   "bio",
+   "ona"
+  ],
+  [
+   "60110300",
+   "Maxsus pedagogika: surdopedagogika",
+   "bio",
+   "ona"
+  ],
+  [
+   "60110300",
+   "Maxsus pedagogika: surdotarjimonlik faoliyati",
+   "kasb",
+   "ona"
+  ],
+  [
+   "60110300",
+   "Maxsus pedagogika: tiflopedagogika",
+   "bio",
+   "ona"
+  ],
+  [
+   "60110400",
+   "Boshlangʻich taʼlim",
+   "ona",
+   "ma"
+  ],
+  [
+   "60110500",
+   "Tasviriy sanʼat va muhandislik grafikasi",
+   "kasb",
+   "kasb"
+  ],
+  [
+   "60110600",
+   "Musiqa taʼlimi",
+   "kasb",
+   "kasb"
+  ],
+  [
+   "60110700",
+   "Oʻzbek tili va adabiyoti",
+   "uzb",
+   "en"
+  ],
+  [
+   "60110800",
+   "Ona tili va adabiyoti: rus tili",
+   "rus",
+   "tar"
+  ],
+  [
+   "60110800",
+   "Ona tili va adabiyoti: qirgʻiz tili",
+   "oth",
+   "tar"
+  ],
+  [
+   "60110800",
+   "Ona tili va adabiyoti: qozoq tili",
+   "oth",
+   "tar"
+  ],
+  [
+   "60110800",
+   "Ona tili va adabiyoti: qoraqalpoq tili",
+   "kaa",
+   "tar"
+  ],
+  [
+   "60110800",
+   "Ona tili va adabiyoti: turkman tili",
+   "oth",
+   "tar"
+  ],
+  [
+   "60110800",
+   "Ona tili va adabiyoti: tojik tili",
+   "oth",
+   "tar"
+  ],
+  [
+   "60110900",
+   "Xorijiy til va adabiyoti: ingliz tili",
+   "en",
+   "ona"
+  ],
+  [
+   "60110900",
+   "Xorijiy til va adabiyoti: nemis tili",
+   "en",
+   "ona"
+  ],
+  [
+   "60110900",
+   "Xorijiy til va adabiyoti: fransuz tili",
+   "en",
+   "ona"
+  ],
+  [
+   "60110900",
+   "Xorijiy til va adabiyoti: koreys tili",
+   "en",
+   "ona"
+  ],
+  [
+   "60111000",
+   "Chaqiriqqacha harbiy taʼlim",
+   "kasb",
+   "kasb"
+  ],
+  [
+   "60111100",
+   "Milliy gʻoya, maʼnaviyat asoslari va huquq taʼlimi",
+   "tar",
+   "ona"
+  ],
+  [
+   "60111200",
+   "Jismoniy madaniyat",
+   "kasb",
+   "kasb"
+  ],
+  [
+   "60111300",
+   "Texnologik taʼlim",
+   "fiz",
+   "ma"
+  ],
+  [
+   "60210100",
+   "Texnogen sanʼat",
+   "kasb",
+   "kasb"
+  ],
+  [
+   "60210200",
+   "Kino-teleoperatorlik",
+   "kasb",
+   "kasb"
+  ],
+  [
+   "60210300",
+   "Muzeyshunoslik: muzey menejmenti va madaniy turizm",
+   "tar",
+   "ona"
+  ],
+  [
+   "60210300",
+   "Muzeyshunoslik: muzey predmetlari ekspertizasi, konservatsiyalash va",
+   "tar",
+   "ona"
+  ],
+  [
+   "60210400",
+   "Dizayn",
+   "kasb",
+   "kasb"
+  ],
+  [
+   "60210500",
+   "Rangtasvir",
+   "kasb",
+   "kasb"
+  ],
+  [
+   "60210600",
+   "Grafika",
+   "kasb",
+   "kasb"
+  ],
+  [
+   "60210700",
+   "Haykaltaroshlik",
+   "kasb",
+   "kasb"
+  ],
+  [
+   "60210800",
+   "Amaliy sanʼat",
+   "kasb",
+   "kasb"
+  ],
+  [
+   "60210900",
+   "Bastakorlik sanʼati",
+   "kasb",
+   "kasb"
+  ],
+  [
+   "60211000",
+   "Sanʼatshunoslik",
+   "kasb",
+   "kasb"
+  ],
+  [
+   "60211100",
+   "Aktyorlik sanʼati",
+   "kasb",
+   "kasb"
+  ],
+  [
+   "60211200",
+   "Rejissyorlik",
+   "kasb",
+   "kasb"
+  ],
+  [
+   "60211300",
+   "Dirijyorlik",
+   "kasb",
+   "kasb"
+  ],
+  [
+   "60211400",
+   "Vokal sanʼati",
+   "kasb",
+   "kasb"
+  ],
+  [
+   "60211500",
+   "Cholgʻu ijrochiligi",
+   "kasb",
+   "kasb"
+  ],
+  [
+   "60211600",
+   "Xoreografiya",
+   "kasb",
+   "kasb"
+  ],
+  [
+   "60211700",
+   "Xalq ijodiyoti",
+   "kasb",
+   "kasb"
+  ],
+  [
+   "60211800",
+   "Madaniyatshunoslik",
+   "tar",
+   "ona"
+  ],
+  [
+   "60220100",
+   "Dinshunoslik",
+   "tar",
+   "kasb"
+  ],
+  [
+   "60220200",
+   "Islomshunoslik",
+   "tar",
+   "kasb"
+  ],
+  [
+   "60220300",
+   "Tarix",
+   "tar",
+   "geo"
+  ],
+  [
+   "60220400",
+   "Arxeologiya",
+   "tar",
+   "geo"
+  ],
+  [
+   "60220500",
+   "Falsafa",
+   "tar",
+   "ona"
+  ],
+  [
+   "60220600",
+   "Antropologiya va etnologiya",
+   "tar",
+   "geo"
+  ],
+  [
+   "60230100",
+   "Filologiya va tillarni oʻqitish: ingliz tili",
+   "en",
+   "ona"
+  ],
+  [
+   "60230100",
+   "Filologiya va tillarni oʻqitish: nemis tili",
+   "en",
+   "ona"
+  ],
+  [
+   "60230100",
+   "Filologiya va tillarni oʻqitish: fransuz tili",
+   "en",
+   "ona"
+  ],
+  [
+   "60230100",
+   "Filologiya va tillarni oʻqitish: ispan tili",
+   "en",
+   "ona"
+  ],
+  [
+   "60230100",
+   "Filologiya va tillarni oʻqitish: xitoy tili",
+   "en",
+   "ona"
+  ],
+  [
+   "60230100",
+   "Filologiya va tillarni oʻqitish: yapon tili",
+   "en",
+   "ona"
+  ],
+  [
+   "60230100",
+   "Filologiya va tillarni oʻqitish: koreys tili",
+   "en",
+   "ona"
+  ],
+  [
+   "60230100",
+   "Filologiya va tillarni oʻqitish: arab tili",
+   "en",
+   "ona"
+  ],
+  [
+   "60230100",
+   "Filologiya va tillarni oʻqitish: turk tili",
+   "en",
+   "ona"
+  ],
+  [
+   "60230100",
+   "Filologiya va tillarni oʻqitish: rus tili",
+   "rus",
+   "en"
+  ],
+  [
+   "60230100",
+   "Filologiya va tillarni oʻqitish: oʻzbek tili",
+   "uzb",
+   "en"
+  ],
+  [
+   "60230100",
+   "Filologiya va tillarni oʻqitish: dariy tili",
+   "en",
+   "ona"
+  ],
+  [
+   "60230100",
+   "Filologiya va tillarni oʻqitish: indonez tili",
+   "en",
+   "ona"
+  ],
+  [
+   "60230100",
+   "Filologiya va tillarni oʻqitish: urdu tili",
+   "en",
+   "ona"
+  ],
+  [
+   "60230100",
+   "Filologiya va tillarni oʻqitish: fors tili",
+   "en",
+   "ona"
+  ],
+  [
+   "60230100",
+   "Filologiya va tillarni oʻqitish: hind tili",
+   "en",
+   "ona"
+  ],
+  [
+   "60230100",
+   "Filologiya va tillarni oʻqitish: malay tili",
+   "en",
+   "ona"
+  ],
+  [
+   "60230100",
+   "Filologiya va tillarni oʻqitish: uygʻur tili",
+   "en",
+   "ona"
+  ],
+  [
+   "60230100",
+   "Filologiya va tillarni oʻqitish: tojik tili",
+   "oth",
+   "en"
+  ],
+  [
+   "60230100",
+   "Filologiya va tillarni oʻqitish: qozoq tili",
+   "oth",
+   "en"
+  ],
+  [
+   "60230100",
+   "Filologiya va tillarni oʻqitish: qoraqalpoq tili",
+   "kaa",
+   "en"
+  ],
+  [
+   "60230100",
+   "Filologiya va tillarni oʻqitish: turkman tili",
+   "oth",
+   "en"
+  ],
+  [
+   "60230100",
+   "Filologiya va tillarni oʻqitish: italyan tili",
+   "en",
+   "ona"
+  ],
+  [
+   "60230200",
+   "Tarjima nazariyasi va amaliyoti: ingliz tili",
+   "en",
+   "ona"
+  ],
+  [
+   "60230200",
+   "Tarjima nazariyasi va amaliyoti: nemis tili",
+   "en",
+   "ona"
+  ],
+  [
+   "60230200",
+   "Tarjima nazariyasi va amaliyoti: fransuz tili",
+   "en",
+   "ona"
+  ],
+  [
+   "60230200",
+   "Tarjima nazariyasi va amaliyoti: italyan tili",
+   "en",
+   "ona"
+  ],
+  [
+   "60230200",
+   "Tarjima nazariyasi va amaliyoti: arab tili",
+   "en",
+   "ona"
+  ],
+  [
+   "60230200",
+   "Tarjima nazariyasi va amaliyoti: turk tili",
+   "en",
+   "ona"
+  ],
+  [
+   "60230200",
+   "Tarjima nazariyasi va amaliyoti: koreys tili",
+   "en",
+   "ona"
+  ],
+  [
+   "60230200",
+   "Tarjima nazariyasi va amaliyoti: rus tili",
+   "rus",
+   "uzb"
+  ],
+  [
+   "60230200",
+   "Tarjima nazariyasi va amaliyoti: xitoy tili",
+   "en",
+   "ona"
+  ],
+  [
+   "60230200",
+   "Tarjima nazariyasi va amaliyoti: dariy tili",
+   "en",
+   "ona"
+  ],
+  [
+   "60230200",
+   "Tarjima nazariyasi va amaliyoti: fors tili",
+   "en",
+   "ona"
+  ],
+  [
+   "60230200",
+   "Tarjima nazariyasi va amaliyoti: ispan tili",
+   "en",
+   "ona"
+  ],
+  [
+   "60230200",
+   "Tarjima nazariyasi va amaliyoti: pushtu tili",
+   "en",
+   "ona"
+  ],
+  [
+   "60230300",
+   "Noshirlik ishi",
+   "ona",
+   "en"
+  ],
+  [
+   "60230400",
+   "Kompyuter lingvistikasi",
+   "ona",
+   "ma"
+  ],
+  [
+   "60310100",
+   "Siyosatshunoslik",
+   "tar",
+   "en"
+  ],
+  [
+   "60310200",
+   "Xalqaro munosabatlar",
+   "tar",
+   "en"
+  ],
+  [
+   "60310300",
+   "Psixologiya",
+   "bio",
+   "ona"
+  ],
+  [
+   "60310400",
+   "Sotsiologiya",
+   "ma",
+   "ona"
+  ],
+  [
+   "60320100",
+   "Jurnalistika",
+   "kasb",
+   "en"
+  ],
+  [
+   "60320200",
+   "Axborot xizmati va jamoatchilik bilan aloqalar",
+   "kasb",
+   "en"
+  ],
+  [
+   "60320300",
+   "Arxivshunoslik",
+   "tar",
+   "ma"
+  ],
+  [
+   "60320400",
+   "Kutubxona-axborot faoliyati",
+   "ma",
+   "ona"
+  ],
+  [
+   "60410100",
+   "Iqtisodiyot",
+   "ma",
+   "en"
+  ],
+  [
+   "60410200",
+   "Buxgalteriya hisobi",
+   "ma",
+   "en"
+  ],
+  [
+   "60410300",
+   "Soliqlar va soliqqa tortish",
+   "ma",
+   "en"
+  ],
+  [
+   "60410400",
+   "Bojxona ishi",
+   "ma",
+   "en"
+  ],
+  [
+   "60410500",
+   "Moliya va moliyaviy texnologiyalar",
+   "ma",
+   "en"
+  ],
+  [
+   "60410600",
+   "Bank ishi",
+   "ma",
+   "en"
+  ],
+  [
+   "60410700",
+   "Statistika",
+   "ma",
+   "en"
+  ],
+  [
+   "60410800",
+   "Menejment",
+   "ma",
+   "en"
+  ],
+  [
+   "60410900",
+   "Biznesni boshqarish",
+   "ma",
+   "en"
+  ],
+  [
+   "60411000",
+   "Inson resurslarini boshqarish",
+   "ma",
+   "en"
+  ],
+  [
+   "60411100",
+   "Jahon iqtisodiyoti va xalqaro iqtisodiy munosabatlar",
+   "ma",
+   "en"
+  ],
+  [
+   "60411200",
+   "Marketing",
+   "ma",
+   "en"
+  ],
+  [
+   "60411300",
+   "Savdo ishi",
+   "ma",
+   "en"
+  ],
+  [
+   "60411400",
+   "Mamlakatshunoslik",
+   "ma",
+   "en"
+  ],
+  [
+   "60420100",
+   "Yurisprudensiya",
+   "huq",
+   "en"
+  ],
+  [
+   "60420200",
+   "Davlat va jamiyat boshqaruvi",
+   "tar",
+   "en"
+  ],
+  [
+   "60510100",
+   "Biologiya",
+   "bio",
+   "kim"
+  ],
+  [
+   "60520100",
+   "Meteorologiya va iqlimshunoslik",
+   "ma",
+   "geo"
+  ],
+  [
+   "60520200",
+   "Ekologiya va atrof-muhit muhofazasi",
+   "kim",
+   "bio"
+  ],
+  [
+   "60530100",
+   "Kimyo",
+   "kim",
+   "ma"
+  ],
+  [
+   "60530200",
+   "Geografiya",
+   "geo",
+   "ma"
+  ],
+  [
+   "60530300",
+   "Geologiya",
+   "ma",
+   "fiz"
+  ],
+  [
+   "60530400",
+   "Gidrologiya",
+   "ma",
+   "geo"
+  ],
+  [
+   "60530500",
+   "Fizika",
+   "fiz",
+   "ma"
+  ],
+  [
+   "60530600",
+   "Mexanika va matematik modellashtirish",
+   "ma",
+   "fiz"
+  ],
+  [
+   "60530700",
+   "Astronomiya",
+   "fiz",
+   "ma"
+  ],
+  [
+   "60530800",
+   "Seysmologiya va seysmometriya",
+   "ma",
+   "geo"
+  ],
+  [
+   "60540100",
+   "Matematika",
+   "ma",
+   "fiz"
+  ],
+  [
+   "60540200",
+   "Amaliy matematika",
+   "ma",
+   "fiz"
+  ],
+  [
+   "60610100",
+   "Axborot tizimlari va texnologiyalari",
+   "ma",
+   "fiz"
+  ],
+  [
+   "60610200",
+   "Axborot xavfsizligi",
+   "ma",
+   "fiz"
+  ],
+  [
+   "60610300",
+   "Kompyuter injiniringi",
+   "ma",
+   "fiz"
+  ],
+  [
+   "60610400",
+   "Dasturiy injiniring",
+   "ma",
+   "fiz"
+  ],
+  [
+   "60610500",
+   "Sunʼiy intellekt",
+   "ma",
+   "fiz"
+  ],
+  [
+   "60610600",
+   "Telekommunikatsiya texnologiyalari",
+   "ma",
+   "fiz"
+  ],
+  [
+   "60610700",
+   "Televizion texnologiyalar",
+   "ma",
+   "fiz"
+  ],
+  [
+   "60610800",
+   "Pochta aloqasi texnologiyasi",
+   "ma",
+   "fiz"
+  ],
+  [
+   "60610900",
+   "Radioelektron qurilmalar va tizimlar",
+   "ma",
+   "fiz"
+  ],
+  [
+   "60611000",
+   "Simsiz aloqa va teleradioeshittirish injiniringi",
+   "ma",
+   "fiz"
+  ],
+  [
+   "60611100",
+   "Infokommunikatsiya injiniringi",
+   "ma",
+   "fiz"
+  ],
+  [
+   "60611200",
+   "Kiberxavfsizlik injiniringi",
+   "ma",
+   "fiz"
+  ],
+  [
+   "60710100",
+   "Kimyo muhandisligi",
+   "kim",
+   "ma"
+  ],
+  [
+   "60710200",
+   "Biotexnologiya",
+   "bio",
+   "kim"
+  ],
+  [
+   "60710300",
+   "Matbaa va qadoqlash muhandisligi",
+   "kim",
+   "ma"
+  ],
+  [
+   "60710400",
+   "Energetika muhandisligi",
+   "ma",
+   "fiz"
+  ],
+  [
+   "60710500",
+   "Elektr muhandisligi",
+   "fiz",
+   "ma"
+  ],
+  [
+   "60710600",
+   "Gidroenergetika",
+   "ma",
+   "fiz"
+  ],
+  [
+   "60710700",
+   "Elektronika va asbobsozlik",
+   "ma",
+   "fiz"
+  ],
+  [
+   "60710800",
+   "Metrologiya va standartlashtirish",
+   "ma",
+   "fiz"
+  ],
+  [
+   "60710900",
+   "Texnologik jarayonlar va ishlab chiqarishni avtomatlashtirish",
+   "ma",
+   "fiz"
+  ],
+  [
+   "60711000",
+   "Mexatronika va robototexnika",
+   "ma",
+   "fiz"
+  ],
+  [
+   "60711100",
+   "Biotibbiyot muhandisligi",
+   "fiz",
+   "ma"
+  ],
+  [
+   "60711200",
+   "Metallurgiya muhandisligi",
+   "kim",
+   "ma"
+  ],
+  [
+   "60711300",
+   "Metallar texnologiyalari",
+   "ma",
+   "fiz"
+  ],
+  [
+   "60711400",
+   "Transport vositalari muhandisligi",
+   "ma",
+   "fiz"
+  ],
+  [
+   "60711500",
+   "Aviatsiya muhandisligi",
+   "ma",
+   "fiz"
+  ],
+  [
+   "60711600",
+   "Kosmik texnologiyalar",
+   "ma",
+   "fiz"
+  ],
+  [
+   "60711700",
+   "Aerokosmik texnologiyalar",
+   "fiz",
+   "ma"
+  ],
+  [
+   "60711800",
+   "Atrof-muhit muhandisligi",
+   "kim",
+   "bio"
+  ],
+  [
+   "60711900",
+   "Barqaror transport",
+   "ma",
+   "fiz"
+  ],
+  [
+   "60712100",
+   "Qayta tiklanuvchi energiya manbalari",
+   "ma",
+   "fiz"
+  ],
+  [
+   "60712200",
+   "Sanoat muhandisligi va menejmenti",
+   "ma",
+   "fiz"
+  ],
+  [
+   "60712300",
+   "Mexanika muhandisligi",
+   "ma",
+   "fiz"
+  ],
+  [
+   "60720100",
+   "Oziq-ovqat texnologiyasi",
+   "kim",
+   "bio"
+  ],
+  [
+   "60720200",
+   "Parfyumeriya-kosmetika mahsulotlari texnologiyasi",
+   "kim",
+   "bio"
+  ],
+  [
+   "60720300",
+   "Materialshunoslik",
+   "kim",
+   "ma"
+  ],
+  [
+   "60720400",
+   "Texnologik mashinalar va jihozlar",
+   "ma",
+   "fiz"
+  ],
+  [
+   "60720400",
+   "Texnologik mashinalar va jihozlar: yogʻochga ishlov berish",
+   "ma",
+   "fiz"
+  ],
+  [
+   "60720500",
+   "Gazni chuqur qayta ishlash texnologiyasi",
+   "kim",
+   "ma"
+  ],
+  [
+   "60720600",
+   "Neft va neft-gazni qayta ishlash texnologiyasi",
+   "kim",
+   "ma"
+  ],
+  [
+   "60720700",
+   "Yengil sanoat muhandisligi",
+   "ma",
+   "fiz"
+  ],
+  [
+   "60720800",
+   "Konchilik ishi",
+   "fiz",
+   "ma"
+  ],
+  [
+   "60720900",
+   "Foydali qazilma konlari geologiyasi, qidiruv va razvedkasi",
+   "fiz",
+   "ma"
+  ],
+  [
+   "60721000",
+   "Gidrogeologiya va muhandislik geologiyasi",
+   "fiz",
+   "ma"
+  ],
+  [
+   "60721100",
+   "Neft va gaz ishi",
+   "fiz",
+   "ma"
+  ],
+  [
+   "60721200",
+   "Konchilik elektr mexanikasi",
+   "ma",
+   "fiz"
+  ],
+  [
+   "60721300",
+   "Geologiya-qidiruv ishlari texnikasi va texnologiyasi",
+   "ma",
+   "fiz"
+  ],
+  [
+   "60721400",
+   "Noyob va radioaktiv metallar rudalarini qazib olish, qayta ishlash",
+   "ma",
+   "fiz"
+  ],
+  [
+   "60721500",
+   "Geodeziya va geoinformatika",
+   "ma",
+   "fiz"
+  ],
+  [
+   "60721600",
+   "Kartografiya va masofadan zondlash",
+   "ma",
+   "geo"
+  ],
+  [
+   "60721700",
+   "Kadastr",
+   "ma",
+   "fiz"
+  ],
+  [
+   "60721800",
+   "Ishlab chiqarish muhandisligi",
+   "ma",
+   "fiz"
+  ],
+  [
+   "60730100",
+   "Arxitektura",
+   "ma",
+   "kasb"
+  ],
+  [
+   "60730200",
+   "Kommunal infratuzilmani tashkil etish va boshqarish",
+   "ma",
+   "fiz"
+  ],
+  [
+   "60730300",
+   "Qurilish muhandisligi",
+   "ma",
+   "fiz"
+  ],
+  [
+   "60730400",
+   "Muhandislik kommunikatsiyalari qurilish va ekspluatatsiyasi",
+   "ma",
+   "fiz"
+  ],
+  [
+   "60730500",
+   "Yoʻl muhandisligi",
+   "ma",
+   "fiz"
+  ],
+  [
+   "60730600",
+   "Gidrotexnika va geotexnika muhandisligi",
+   "ma",
+   "fiz"
+  ],
+  [
+   "60730700",
+   "Qiymat injiniringi va koʻchmas mulkni boshqarish",
+   "ma",
+   "fiz"
+  ],
+  [
+   "60730800",
+   "Arxitektura yodgorliklari rekonstruksiyasi va restavratsiyasi",
+   "ma",
+   "ona"
+  ],
+  [
+   "60730900",
+   "Shahar qurilishi va loyihalash",
+   "ma",
+   "fiz"
+  ],
+  [
+   "60810100",
+   "Qishloq xoʻjaligini mexanizatsiyalashtirish",
+   "ma",
+   "fiz"
+  ],
+  [
+   "60810200",
+   "Agrokimyo va tuproqshunoslik",
+   "bio",
+   "kim"
+  ],
+  [
+   "60810300",
+   "Tuproq bonitirovkasi va yer degradatsiyasi",
+   "bio",
+   "kim"
+  ],
+  [
+   "60810400",
+   "Agronomiya",
+   "bio",
+   "kim"
+  ],
+  [
+   "60810500",
+   "Oʻsimliklar himoyasi va karantini",
+   "kim",
+   "bio"
+  ],
+  [
+   "60810600",
+   "Qishloq xoʻjaligi ekinlari seleksiyasi va urugʻchiligi",
+   "bio",
+   "kim"
+  ],
+  [
+   "60810700",
+   "Qishloq xoʻjalik mahsulotlarini saqlash va qayta ishlash texnologiyasi",
+   "kim",
+   "bio"
+  ],
+  [
+   "60810800",
+   "Zooinjeneriya",
+   "bio",
+   "kim"
+  ],
+  [
+   "60810900",
+   "Ipakchilik va tutchilik",
+   "bio",
+   "kim"
+  ],
+  [
+   "60811000",
+   "Meva-sabzavotchilik va uzumchilik",
+   "bio",
+   "kim"
+  ],
+  [
+   "60811100",
+   "Dorivor oʻsimliklarni yetishtirish va qayta ishlash texnologiyasi",
+   "bio",
+   "kim"
+  ],
+  [
+   "60811200",
+   "Suv xoʻjaligi va melioratsiya",
+   "ma",
+   "fiz"
+  ],
+  [
+   "60811300",
+   "Gidrotexnika inshootlari va nasos stansiyalaridan foydalanish",
+   "ma",
+   "fiz"
+  ],
+  [
+   "60811400",
+   "Meliorativ gidrogeologiya",
+   "fiz",
+   "ma"
+  ],
+  [
+   "60811500",
+   "Suv taʼminoti muhandislik tizimlari",
+   "ma",
+   "fiz"
+  ],
+  [
+   "60811600",
+   "Yer kadastri va yer tuzish",
+   "ma",
+   "fiz"
+  ],
+  [
+   "60811700",
+   "Agromuhandislik",
+   "ma",
+   "fiz"
+  ],
+  [
+   "60820100",
+   "Oʻrmonchilik va aholi yashash joylarini koʻkalamzorlashtirish",
+   "bio",
+   "kim"
+  ],
+  [
+   "60830100",
+   "Suv bioresurslari va akvakultura",
+   "bio",
+   "kim"
+  ],
+  [
+   "60840100",
+   "Veterinariya meditsinasi",
+   "bio",
+   "kim"
+  ],
+  [
+   "60840200",
+   "Veterinariya farmatsevtikasi",
+   "bio",
+   "kim"
+  ],
+  [
+   "60840300",
+   "Veterinariya sanitariya ekspertizasi",
+   "bio",
+   "kim"
+  ],
+  [
+   "60910100",
+   "Stomatologiya",
+   "bio",
+   "kim"
+  ],
+  [
+   "60910200",
+   "Davolash ishi",
+   "bio",
+   "kim"
+  ],
+  [
+   "60910300",
+   "Pediatriya ishi",
+   "bio",
+   "kim"
+  ],
+  [
+   "60910400",
+   "Tibbiy profilaktika ishi",
+   "kim",
+   "bio"
+  ],
+  [
+   "60910600",
+   "Oliy hamshiralik ishi",
+   "bio",
+   "kim"
+  ],
+  [
+   "60910700",
+   "Fundamental tibbiyot",
+   "kim",
+   "bio"
+  ],
+  [
+   "60910800",
+   "Farmatsiya",
+   "kim",
+   "bio"
+  ],
+  [
+   "60910900",
+   "Sanoat farmatsiyasi",
+   "kim",
+   "bio"
+  ],
+  [
+   "60920100",
+   "Ijtimoiy ish",
+   "bio",
+   "ona"
+  ],
+  [
+   "61010100",
+   "Turizm va mehmondoʻstlik",
+   "tar",
+   "en"
+  ],
+  [
+   "61010200",
+   "Sport faoliyati",
+   "kasb",
+   "kasb"
+  ],
+  [
+   "61010300",
+   "Adaptiv jismoniy tarbiya va sport",
+   "kasb",
+   "kasb"
+  ],
+  [
+   "61010400",
+   "Logistika",
+   "ma",
+   "en"
+  ],
+  [
+   "61020100",
+   "Hayot faoliyati xavfsizligi",
+   "ma",
+   "fiz"
+  ],
+  [
+   "61020200",
+   "Mehnat muhofazasi va texnika xavfsizligi",
+   "ma",
+   "fiz"
+  ],
+  [
+   "61040100",
+   "Havodagi harakatni boshqarish",
+   "fiz",
+   "en"
+  ],
+  [
+   "61040200",
+   "Yoʻl harakatini tashkil etish",
+   "ma",
+   "fiz"
+  ],
+  [
+   "61040300",
+   "Havo kemalarining parvoz ekspluatatsiyasi",
+   "fiz",
+   "en"
+  ]
+ ]
+}

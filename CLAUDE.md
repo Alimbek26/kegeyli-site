@@ -17,6 +17,10 @@ the database schema or deleting data. Never commit secrets. Keep CHANGELOG.md up
   student and teacher profiles, SAT club, home wall). Colour rules are shared in `portal/cert-core.js`
   (also inlined into the website build). DTM point rules (93/63/11, 65 rule for 1st/2nd subject, any certificate = full 11 for compulsory, B1 = 75 %) are only in
   `portal/dtm-core.js` (`RULES`); check them each spring when the new admission rules come out. Browser keeps cert_matrix for 2 minutes (`cmGet` in `_src/certmatrix.py`).
+- **Universities tab** (`portal/certs-uni.js`, `uni-core.js`): data `portal/data/uni-<year>.json` made by
+  `python3 _src/unis.py <pass-scores.csv>` from the official data.egov.uz dataset 4-007-0006 (download csv) and
+  `_src/data/fanlar-majmuasi-<year>.json` (from the agency's "Fanlar majmuasi" PDF). Refresh each August after the
+  admission results; update `OT_YEAR` in certs-uni.js. Don't take data from oliygoh.uz (terms forbid scripts).
 - **Absences**: Google Apps Script + Sheet (`_src/certs/Absence.gs`, `AbsBot.gs`), parents' form `absence/`,
   staff desk `absence-desk/` (own username/password).
 - **Teacher check-in bot** (@kegeyliqm_qatnas_bot): separate Apps Script, not in this repo; the website reads its
@@ -39,7 +43,7 @@ the database schema or deleting data. Never commit secrets. Keep CHANGELOG.md up
   were made by hand in Supabase, so the security tests for 20–29 show "relation does not exist" (known, not new).
   `tests/live-columns.sql` holds stand-ins for other hand-made parts (events.grades/arrive_by, rls_auto_enable()).
   08 can't be re-run after 09 (09 widened `events_public()`).
-- `node portal/tests/unit/dtm_test.js`: DTM point rules.
+- `node portal/tests/unit/dtm_test.js`: DTM point rules. `node portal/tests/unit/uni_test.js`: university matching.
 - `node --experimental-strip-types portal/tests/functions/notify_test.mjs`: the notify function with a fake database.
 - `python3 portal/tests/ui/check_pages.py`, `check_tasks.py`, `check_certs.py`: pages in headless Chrome with
   `fake-supabase.js` (set `CHROME=/usr/bin/google-chrome` if Playwright's own browser is missing).
