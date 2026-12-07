@@ -2,6 +2,14 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-08: Certificate tracker: header and totals stay in view, crosshair, smarter search, Excel of a selection
+- **Header and totals stay in view** on computer screens: subject names stick under the top bar and the
+  totals row sticks to the bottom while you scroll a long list. *Check:* "Whole school", scroll down.
+- **Crosshair.** The subject under the mouse (or keyboard focus) is highlighted in the header.
+- **Search finds fields and classes too**: "fizika" / "physics" finds students whose field includes Physics;
+  "10-a" finds that class in the whole-school view.
+- **Excel of the selection.** With students ticked, Excel exports only them; otherwise everyone shown.
+
 ## 2026-12-08: Certificate tracker: gaps, parent sheet, screen readers, fresh data
 - **"Needed, nobody on it" filter.** Students whose field needs a subject that nobody is preparing them for
   (no group, not preparing, not registered). The first filter chip. *Check:* turn it on in any 10–11 class.
