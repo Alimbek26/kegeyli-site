@@ -2,6 +2,15 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-08: Certificate tracker report: "All time" and "Custom period"
+- The Report tab (esabat) had only Month and School year. Now also:
+  - **All time**: every certificate ever recorded, with a **by school year** table (certificates, students,
+    national / international, levels, change from the year before). No "compared with the period before" here.
+  - **Custom period**: any From–To dates, compared with the same length of time just before it; periods longer
+    than about 7 months also get the by-school-year table.
+- Excel and Print work for all four; the all-time Excel has an extra "By school year" sheet.
+- Check: Certificate tracker → Report → All time: the first number is every certificate in the portal.
+
 ## 2026-12-08: Certificate tracker: Universities tab (where can a student study?)
 - **New tab "Universities".** For a student, every direction of the 2026 admission (5,747 directions,
   106 universities) is scored with **its own two subjects** and the student's real certificates, then compared with

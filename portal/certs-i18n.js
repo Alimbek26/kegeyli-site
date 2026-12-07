@@ -529,5 +529,13 @@ Object.assign(TR, {
   otm_places_one: L('{n} orın', '{n} place', '{n} o‘rin', '{n} место'),
   otm_k_n: L('Baǵdarlar', 'Directions', 'Yo‘nalishlar', 'Направлений'),
   otm_xls_done: L('Excel faylı tayın: {n} baǵdar', 'Excel file ready: {n} directions', 'Excel fayli tayyor: {n} ta yo‘nalish', 'Файл Excel готов: направлений {n}'),
+  cr_all: L('Barlıq waqıt', 'All time', 'Butun davr', 'За всё время'),
+  cr_range: L('Óz dáwiri', 'Custom period', 'O‘z davri', 'Свой период'),
+  cr_from: L('Baslap', 'From', 'Dan', 'С'),
+  cr_to: L('Shekem', 'To', 'Gacha', 'По'),
+  cr_all_label: L('Barlıq waqıt ({a} – {b})', 'All time ({a} – {b})', 'Butun davr ({a} – {b})', 'За всё время ({a} – {b})'),
+  cr_by_year: L('Oqıw jılları boyınsha', 'By school year', 'O‘quv yillari bo‘yicha', 'По учебным годам'),
+  cr_nodate: L('Sánesi kórsetilmegen', 'No date given', 'Sanasi ko‘rsatilmagan', 'Дата не указана'),
+  cr_c_nat: L('Milliy / xalıqaralıq', 'National / international', 'Milliy / xalqaro', 'Нац. / междунар.'),
 });
 applyI18n();
