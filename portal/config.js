@@ -535,7 +535,21 @@ function toLocalInput(iso) {
   const d = new Date(iso);
   return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
 }
+// The database returns at most 1000 rows per request: read every page of a growing table.
+// makeQuery must build a fresh, stably ordered query each time.
+async function fetchAll(makeQuery, pageSize = 1000) {
+  const out = [];
+  for (let from = 0; ; from += pageSize) {
+    const { data, error } = await makeQuery().range(from, from + pageSize - 1);
+    if (error) return { data: null, error };
+    out.push(...data);
+    if (data.length < pageSize) return { data: out, error: null };
+  }
+}
 const fromLocalInput = (v) => (v ? new Date(v).toISOString() : null);
+// Today's calendar date here (Tashkent, UTC+5) as YYYY-MM-DD, optionally N days ahead.
+// new Date().toISOString() is UTC and gives yesterday's date before 05:00 local time.
+const localDay = (addDays = 0) => { const d = new Date(); d.setDate(d.getDate() + addDays); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
 
 /* ---------- Features switched on/off (hidden, not deleted: set to true to bring back) ---------- */
 const FEATURES = {

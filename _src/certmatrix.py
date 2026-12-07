@@ -195,7 +195,8 @@ def write_portal(root):
         pairs[(pr[2], pr[3])] = pairs.get((pr[2], pr[3]), 0) + 1
     pairs = [list(k) for k, _ in sorted(pairs.items(), key=lambda kv: -kv[1])]
     data = {"classes": classes, "dflt": dflt, "teachers": {k: v[0] for k, v in names.items()}, "pairs": pairs,
-            "cols": {k: list(v[0]) for k, v in COLS.items()}, "blocks": {k: list(v) for k, v in BLOCKS.items()}}
+            "cols": {k: list(v[0]) for k, v in COLS.items()}, "short": {k: list(v[1]) for k, v in COLS.items()},
+            "blocks": {k: list(v) for k, v in BLOCKS.items()}}
     with open(os.path.join(d, "cert-teachers.json"), "w", encoding="utf-8") as f:
         json.dump(data, f, ensure_ascii=False, separators=(",", ":"))
 
@@ -362,6 +363,8 @@ function progress(){
   var today=C.today(),Y=+today.slice(0,4),Mo=+today.slice(5,7),sy=Mo>=9?Y:Y-1,MN=T.months;
   var all=[];S.forEach(function(s){s.all.forEach(function(c){if(c.from)all.push({from:String(c.from).slice(0,10),k:pkey(c),intl:c.scope==='international'})})});
   (S.hist||[]).forEach(function(c){if(c.from&&c.col)all.push({from:String(c.from).slice(0,10),k:pkey(c),intl:c.scope==='international'})});
+  // no issue dates yet (database not updated with sql/31): hide the section rather than show zeros
+  $('progress').hidden=!all.length;if(!all.length)return;
   var syS=sy+'-09-01',lyS=(sy-1)+'-09-01',lySame=(Y-1)+today.slice(4);
   var thisY=all.filter(function(c){return c.from>=syS&&c.from<=today}).length,lastY=all.filter(function(c){return c.from>=lyS&&c.from<=lySame}).length;
   var ym=today.slice(0,7),pm=Mo===1?(Y-1)+'-12':Y+'-'+('0'+(Mo-1)).slice(-2);

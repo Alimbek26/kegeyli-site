@@ -27,7 +27,7 @@ const state = { q: '' };
 
 async function load() {
   const [rs, sg] = await Promise.all([
-    sb.from('staff_reports').select('*').order('updated_at', { ascending: false }),
+    fetchAll(() => sb.from('staff_reports').select('*').order('updated_at', { ascending: false }).order('id')),
     sb.from('staff_signatures').select('*').eq('profile_id', ME.user.id).maybeSingle()
   ]);
   if (rs.error) return toast(niceError(rs.error), 'err');

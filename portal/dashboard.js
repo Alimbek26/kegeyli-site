@@ -168,8 +168,8 @@ async function simpleDashboard(p) {
 const certKind = (ty) => /SAT/.test(ty || '') ? 'SAT' : /IELTS/.test(ty || '') ? 'IELTS' : /Chet tili/i.test(ty || '') ? t('sp_cert_lang') : t('sp_cert_nat');
 async function staffSchoolCard(p) {
   if (!FEATURES.students) return false;
-  const today = new Date().toISOString().slice(0, 10);
-  const soon = new Date(Date.now() + 90 * 864e5).toISOString().slice(0, 10);
+  const today = localDay();
+  const soon = localDay(90);
   const [certs, exp, studying, linked] = await Promise.all([
     sb.from('student_exam_certificates').select('student_id').order('id').range(0, 4999),   // one small column: counted here
     sb.from('student_exam_certificates').select('id, subject, cert_type, valid_to, student_id, students(id, full_name, status)')
@@ -223,11 +223,11 @@ async function studentSchoolCard() {
   ]);
   // university applications: how many, and the nearest deadline still to meet
   const ua = apps.data || [];
-  const nextApp = ua.filter(a => ['considering', 'preparing'].includes(a.stage) && a.deadline && a.deadline >= new Date().toISOString().slice(0, 10)).sort((a, b) => a.deadline.localeCompare(b.deadline))[0];
+  const nextApp = ua.filter(a => ['considering', 'preparing'].includes(a.stage) && a.deadline && a.deadline >= localDay()).sort((a, b) => a.deadline.localeCompare(b.deadline))[0];
   let nextUni = '';
   if (nextApp) { const { data: u } = await sb.from('universities').select('name').eq('id', nextApp.university_id).maybeSingle(); nextUni = u ? u.name : ''; }
   const list = certs.data || [];
-  const today = new Date().toISOString().slice(0, 10);
+  const today = localDay();
   const next = list.filter(c => c.valid_to && c.valid_to >= today).sort((a, b) => a.valid_to.localeCompare(b.valid_to))[0];
   box.innerHTML = `<div class="card-h"><h2><span class="ic" data-icon="grad"></span> ${esc(t('db_my_school'))}</h2></div>
     <div class="db-me">
@@ -251,8 +251,8 @@ async function tasksCard(p) {
   const box = $('tasksCard');
   const [{ data: mgr }, tk, as] = await Promise.all([
     sb.rpc('can_assign_tasks'),
-    sb.from('staff_tasks').select('id, title, category, priority, due_at, status, created_by, created_at'),
-    sb.from('staff_task_assignees').select('id, task_id, assignee, status, submitted_at, reviewed_at')
+    fetchAll(() => sb.from('staff_tasks').select('id, title, category, priority, due_at, status, created_by, created_at').order('id')),
+    fetchAll(() => sb.from('staff_task_assignees').select('id, task_id, assignee, status, submitted_at, reviewed_at').order('id'))
   ]);
   if (tk.error || as.error) return;
   const me = (await sb.auth.getSession()).data.session.user.id;
@@ -276,7 +276,7 @@ async function tasksCard(p) {
   // this month for managers: reports accepted vs tasks due this month
   let month = '';
   if (mgr) {
-    const ym = new Date().toISOString().slice(0, 7);
+    const ym = localDay().slice(0, 7);
     const inMonth = asg.filter(a => !['removed', 'declined'].includes(a.status) && task(a.task_id)?.status !== 'cancelled'
       && String(task(a.task_id)?.due_at || task(a.task_id)?.created_at || '').slice(0, 7) === ym);
     const done = inMonth.filter(a => a.status === 'approved');
@@ -330,7 +330,7 @@ async function quickActions(p) {
 async function uniCard() {
   const { data: apps, error } = await sb.from('uni_applications').select('id, student_id, university_id, stage, deadline, checked_at');
   if (error || !apps || !apps.length) return;   // nothing in my classes: no card
-  const today = new Date().toISOString().slice(0, 10), in14 = new Date(Date.now() + 14 * 86400000).toISOString().slice(0, 10);
+  const today = localDay(), in14 = localDay(14);
   const soon = apps.filter(a => ['considering', 'preparing'].includes(a.stage) && a.deadline && a.deadline >= today && a.deadline <= in14).sort((a, b) => a.deadline.localeCompare(b.deadline));
   const unchecked = apps.filter(a => !a.checked_at).length;
   const offers = apps.filter(a => ['offer', 'conditional', 'enrolled'].includes(a.stage)).length;
