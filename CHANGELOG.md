@@ -2,6 +2,21 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-08: DTM points: target, "what if", where to focus, parent sheet
+- **Target** (150 to start; e.g. last year's grant score; remembered): every bar has a target line, each student
+  shows "target reached" or how many more points are needed and what share of the remaining test that is, and
+  the **fewest correct answers** that would do it (e.g. "Physics 22/30"). Red when it can't be reached on the
+  test alone.
+- **What if…** (in each student's details): try another field and/or an imagined certificate ("62", "B+", "B2",
+  or "6.5" for IELTS) and see the new total and the difference at once. Nothing is saved.
+- **Where certificates add the most points:** for the students shown, which subject's certificates would add
+  the most points (new and to raise), to plan preparation groups.
+- The **parent sheet** (Print in the student panel) now has the DTM points, the target and the next step.
+  Excel has the target columns too.
+- Rule written down: a place with certificate points keeps them; the test counts only where there is none.
+- Check: DTM points → a student with 104 and target 150 shows "46 more needed · about 55% of the test left" and
+  "Physics 22/30". Open them, choose Physics and type 66 in "What if…": 167, +63.
+
 ## 2026-12-08: Certificate tracker: DTM points tab (what the certificates already guarantee)
 - **New tab "DTM points"** (grades 9–11). For each student with a field: how many of the 189 points the
   certificates guarantee, a bar with the 5 places of the test (1st subject 93, 2nd 63, mother tongue, maths,

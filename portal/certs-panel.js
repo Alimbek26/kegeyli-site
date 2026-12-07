@@ -138,6 +138,7 @@ function printSheet(s) {
     ${s.req ? `<p>${esc(fieldText(s))} — ${esc(t('mc_done_p', { a: s.got, b: s.need }))}</p>
       <table><thead><tr><th>${esc(t('ct_subject'))}</th><th>${esc(t('ct_state'))}</th></tr></thead><tbody>${req.map(k => `<tr data-st="${s.st[k]}"><td>${esc(colName(k))}</td><td>${esc(stTxt(k))}</td></tr>`).join('')}</tbody></table>`
       : `<p>${esc(t('ps_nofield'))}</p>`}
+    ${typeof dtmPrint === 'function' ? dtmPrint(s) : ''}
     <h2>${esc(t('ct_h_cert'))} (${all.length})</h2>
     ${all.length ? `<table><thead><tr><th>${esc(t('ct_subject'))}</th><th>${esc(t('sp_cert_level'))}</th><th>${esc(t('sp_cert_no'))}</th><th>${esc(t('sc_valid_from'))}</th><th>${esc(t('sc_valid_to'))}</th></tr></thead><tbody>
       ${all.map(c => `<tr${CERT.valid(c, now) ? '' : ' class="ex"'}><td>${esc(c.subject || '')}</td><td><b>${esc(CERT.label(c))}</b></td><td>${esc((CROW[c.id] || {}).cert_number || '')}</td><td>${esc(fmtD(c.from))}</td><td>${esc(fmtD(c.valid_to))}${CERT.valid(c, now) ? '' : ' (' + esc(t('ct_expired')) + ')'}</td></tr>`).join('')}</tbody></table>` : `<p>${esc(t('ct_nocert'))}</p>`}

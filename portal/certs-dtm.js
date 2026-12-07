@@ -8,6 +8,7 @@ const DT = { S: null, err: null, open: null };
 const dtGet = (k, d) => { try { return localStorage.getItem(k) || d; } catch { return d; } };
 const dtSet = (k, v) => { try { localStorage.setItem(k, v); } catch {} };
 const dtAdm = () => { const v = dtGet('dtm-adm', ''); return /^\d{4}-\d{2}-\d{2}$/.test(v) && v >= localDay() ? v : DTM.admissionDate(localDay()); };
+const dtT = () => { const v = +dtGet('dtm-t', 150); return v >= 50 && v <= 189 ? v : 150; };
 const dtN = (n) => (Math.round(n * 100) / 100).toString();
 const dtShort = (n) => (Math.round(n * 10) / 10).toString();
 function dtPlace(p) {   // "1st subject · Maths"
@@ -23,10 +24,17 @@ function dtTip(x) {
   if (x.kind === 'raise') return t('dtm_tip_raise', { s, v: x.score, n: dtN(x.gain) });
   return t('dtm_tip_none', { s, n: dtN(x.gain) });
 }
+function dtGoal(r, T) {   // { cls, text } for the target line
+  const g = DTM.toTarget(r, T);
+  if (g.reached) return { g, cls: 'ok', text: t('dtm_reached') + ' (' + T + ')' };
+  if (g.impossible) return { g, cls: 'x', text: t('dtm_impossible') };
+  return { g, cls: g.pct > 70 ? 'x' : g.pct > 40 ? 'w' : '', text: t('dtm_need', { n: dtShort(g.need), p: g.pct }) };
+}
+const dtAns = (g) => g.answers.map(a => `${a.block ? blockName(a.block) : colName(a.col)} ${a.n}/${a.of}`).join(' · ');
 const dtState = (p) => (p.full ? 'full' : p.pts > 0 ? 'part' : 'test');
 // the 189-point bar: one segment per place, as wide as its points; filled by what the certificates give
-function dtBar(r, small) {
-  return `<div class="dtm-bar${small ? ' sm' : ''}" role="img" aria-label="${esc(dtN(r.sure) + ' / 189')}">${r.places.map(p => {
+function dtBar(r, small, T) {
+  return `<div class="dtm-bar${small ? ' sm' : ''}" role="img" aria-label="${esc(dtN(r.sure) + ' / 189')}">${T ? `<b class="dtm-tg" style="left:${Math.round(T / 189 * 1000) / 10}%" title="${esc(t('dtm_target') + ': ' + T)}"></b>` : ''}${r.places.map(p => {
     const { what, name } = dtPlace(p);
     return `<span class="dtm-seg${p.lost ? ' lost' : ''}" style="flex:${p.max}" title="${esc(what + ' · ' + name + ': ' + dtN(p.pts) + ' / ' + p.max)}"><i class="${dtState(p)}" style="width:${Math.round(p.pts / p.max * 1000) / 10}%"></i></span>`;
   }).join('')}</div>`;
@@ -53,11 +61,12 @@ async function dtmView(again) {
             <button type="button" class="ct-ch${g0 === 'all' ? ' on' : ''}" data-dtg="all" aria-pressed="${g0 === 'all'}">${esc(t('dtm_all'))}</button></div>
           <div class="search grow"><span>${icon('search', 16)}</span><input id="dtQ" type="search" autocomplete="off" placeholder="${esc(t('ct_search'))}" aria-label="${esc(t('ct_search'))}"></div>
           <label class="dtm-adm" title="${esc(t('dtm_adm_t'))}">${esc(t('dtm_adm'))} <input type="date" id="dtAdm" value="${dtAdm()}" min="${localDay()}"></label>
+          <label class="dtm-adm" title="${esc(t('dtm_target_t'))}">${esc(t('dtm_target'))} <input type="number" id="dtT" min="50" max="189" step="1" value="${dtT()}" class="dtm-tn"></label>
           <label class="dtm-adm">${esc(t('dtm_sort'))} <select id="dtSort"><option value="pts">${esc(t('dtm_sort_pts'))}</option><option value="name">${esc(t('ct_student'))}</option><option value="cls">${esc(t('ct_class'))}</option></select></label>
           <button type="button" class="btn ghost ct-tbtn" id="dtXls">${icon('download', 16)} <span>Excel</span></button>
         </div>
         <details class="dtm-rules"><summary>${icon('book', 15)} ${esc(t('dtm_rules', { y: R.year }))}</summary>
-          <ul><li>${esc(t('dtm_r1'))}</li><li>${esc(t('dtm_r2'))}</li><li>${esc(t('dtm_r3'))}</li><li>${esc(t('dtm_r4'))}</li><li class="w">${esc(t('dtm_r5'))}</li></ul></details>
+          <ul><li>${esc(t('dtm_r1'))}</li><li>${esc(t('dtm_r2'))}</li><li>${esc(t('dtm_r3'))}</li><li>${esc(t('dtm_r4'))}</li><li>${esc(t('dtm_r6'))}</li><li class="w">${esc(t('dtm_r5'))}</li></ul></details>
       </div>
       <div id="dtBody"><div class="skel" style="height:260px"></div></div>`;
     $('dtSort').value = dtGet('dtm-sort', 'pts');
@@ -66,6 +75,10 @@ async function dtmView(again) {
     $('dtSort').onchange = () => { dtSet('dtm-sort', $('dtSort').value); dtDraw(); };
     $('dtAdm').onchange = () => { const v = $('dtAdm').value; if (/^\d{4}-\d{2}-\d{2}$/.test(v)) dtSet('dtm-adm', v); $('dtAdm').value = dtAdm(); DT.open = null; dtDraw(); };
     $('dtXls').onclick = dtXls;
+    $('dtT').onchange = () => { const v = Math.round(Math.min(189, Math.max(50, +$('dtT').value || 150))); dtSet('dtm-t', v); $('dtT').value = v; dtDraw(); };
+    $('viewD').addEventListener('input', (e) => { if (e.target.closest('.dtm-wi')) dtWhatIf(); });
+    $('viewD').addEventListener('change', (e) => { if (e.target.closest('.dtm-wi')) dtWhatIf(); });
+    $('viewD').addEventListener('toggle', (e) => { if (e.target.classList && e.target.classList.contains('dtm-gain')) dtSet('dtm-gain', e.target.open ? '1' : '0'); }, true);
   }
   if (!DT.S || again) await dtLoad();
   dtDraw();
@@ -85,28 +98,35 @@ function dtDraw() {
   if (DT.err) { box.innerHTML = emptyState('shield', DT.err); return; }
   const { rows, none, adm } = dtList();
   DT.rows = rows; DT.none = none;
+  const T = dtT();
   const avg = rows.length ? rows.reduce((a, x) => a + x.r.sure, 0) / rows.length : 0;
   const k = (v, l, cls) => `<div class="dtm-k${cls ? ' ' + cls : ''}"><b>${esc(String(v))}</b><span>${esc(l)}</span></div>`;
   const lost = rows.filter(x => x.r.lost.length).length;
   const kpis = `<div class="dtm-ks">${k(rows.length + (none.length ? ' / ' + (rows.length + none.length) : ''), t('dtm_k_field'))}${k(rows.length ? dtShort(avg) : '—', t('dtm_k_avg'))}
-    ${k(rows.filter(x => x.r.sure >= 188.995).length, t('dtm_k_full'), 'g')}${k(rows.filter(x => x.r.sure >= 150).length, t('dtm_k_150'))}${k(lost, t('dtm_k_lost'), lost ? 'r' : '')}</div>
+    ${k(rows.filter(x => x.r.sure >= 188.995).length, t('dtm_k_full'), 'g')}${k(rows.filter(x => x.r.sure >= T).length, t('dtm_k_target', { t: T }))}${k(lost, t('dtm_k_lost'), lost ? 'r' : '')}</div>
     <p class="dtm-leg"><span><i class="full"></i>${esc(t('dtm_leg_full'))}</span><span><i class="part"></i>${esc(t('dtm_leg_part'))}</span><span><i class="test"></i>${esc(t('dtm_leg_test'))}</span><span><i class="lost"></i>${esc(t('dtm_k_lost'))}</span>
       <span class="muted">${esc(t('dtm_adm'))}: ${esc(fmtD(adm))}</span></p>`;
+  const gs = DTM.gains(rows).slice(0, 6), gmax = gs.length ? gs[0].pts : 1;
+  const gain = gs.length ? `<details class="card dtm-gain" ${dtGet('dtm-gain', '1') === '1' ? 'open' : ''}><summary><b>${icon('star', 16)} ${esc(t('dtm_gain_h'))}</b></summary>
+      <p class="muted small">${esc(t('dtm_gain_d'))}</p><ol>${gs.map(g => `<li><span class="dtm-gn">${esc(colName(g.col))}</span>
+        <span class="dtm-gb"><i style="width:${Math.max(3, Math.round(g.pts / gmax * 100))}%"></i></span><b>+${esc(dtShort(g.pts))}</b>
+        <small>${esc(t('dtm_gain_n', { n: g.n, a: g.none, b: g.raise }))}</small></li>`).join('')}</ol></details>` : '';
   const row = (x, i) => {
-    const r = x.r, top = r.tips[0], on = DT.open === x.s.id;
+    const r = x.r, top = r.tips[0], on = DT.open === x.s.id, gl = dtGoal(r, T);
     return `<article class="dtm-row${on ? ' on' : ''}" data-dti="${i}">
       <button type="button" class="dtm-who" data-dto="${i}" aria-expanded="${on}"><b>${esc(x.s.name)}</b><small>${esc(x.s.cls)} · ${esc(blockName(x.s.plan.block1))} + ${esc(blockName(x.s.plan.block2))}</small></button>
-      <div class="dtm-mid">${dtBar(r)}${dtChips(r)}</div>
-      <div class="dtm-tot"><b>${esc(dtShort(r.sure))}</b><small>${esc(t('dtm_sure'))}${r.est ? ' *' : ''}</small><small class="muted">${esc(t('dtm_open', { n: dtShort(r.open) }))}</small></div>
-      <div class="dtm-tip">${top ? `<small>${esc(t('dtm_next'))}</small>${esc(dtTip(top))}` : `<span class="dtm-ok">${icon('check', 15)} ${esc(t('dtm_alldone'))}</span>`}</div>
-      ${on ? dtDetail(x, adm) : ''}</article>`;
+      <div class="dtm-mid">${dtBar(r, false, T)}${dtChips(r)}</div>
+      <div class="dtm-tot"><b>${esc(dtShort(r.sure))}</b><small>${esc(t('dtm_sure'))}${r.est ? ' *' : ''}</small><small class="muted">${esc(t('dtm_open', { n: dtShort(r.test) }))}</small></div>
+      <div class="dtm-tip"><p class="dtm-goal ${gl.cls}">${gl.cls === 'ok' ? icon('check', 14) + ' ' : ''}${esc(gl.text)}</p>
+        ${top ? `<small>${esc(t('dtm_next'))}</small>${esc(dtTip(top))}` : `<span class="dtm-ok">${icon('check', 15)} ${esc(t('dtm_alldone'))}</span>`}</div>
+      ${on ? dtDetail(x, adm, T) : ''}</article>`;
   };
-  box.innerHTML = kpis + (rows.length ? `<div class="dtm-list">${rows.map(row).join('')}</div>` : `<div class="card">${emptyState('chart', t('dtm_none'))}</div>`) +
+  box.innerHTML = kpis + gain + (rows.length ? `<div class="dtm-list">${rows.map(row).join('')}</div>` : `<div class="card">${emptyState('chart', t('dtm_none'))}</div>`) +
     (none.length ? `<section class="dtm-nof"><h3>${esc(t('dtm_nofield_h'))} <em>${none.length}</em></h3><p class="muted small">${esc(t('dtm_nofield_d'))}</p>
       <div>${none.map((s, i) => `<button type="button" class="dtm-nb" data-dtn="${i}">${esc(s.name)} <small>${esc(s.cls)}</small></button>`).join('')}</div></section>` : '');
 }
-function dtDetail(x, adm) {
-  const r = x.r;
+function dtDetail(x, adm, T) {
+  const r = x.r, gl = dtGoal(r, T);
   const line = (p) => {
     const { what, name } = dtPlace(p), c = p.cert;
     const used = c ? `${esc(CERT.label(c))}${c.result && CERT.kind(c) === 'nat' ? ' · ' + esc(c.result) : ''}${c.valid_to ? ` <small class="muted">· ${esc(t('ct_valid', { d: fmtD(c.valid_to) }))}</small>` : ''}`
@@ -119,11 +139,36 @@ function dtDetail(x, adm) {
   return `<div class="dtm-det">
     <table class="dtm-tbl"><tbody>${r.places.map(line).join('')}</tbody>
       <tfoot><tr><th scope="row">${esc(t('dtm_sure'))}</th><td>${r.tips.length > 1 ? `<small class="muted">${r.tips.slice(1, 4).map(dtTip).map(esc).join(' · ')}</small>` : ''}</td><td class="dtm-pts"><b>${esc(dtN(r.sure))}</b> / 189</td></tr></tfoot></table>
+    ${!gl.g.reached && gl.g.answers.length ? `<p class="dtm-few"><b>${esc(t('dtm_fewest'))} (${T}):</b> ${esc(dtAns(gl.g))} = ${gl.g.n}</p>` : ''}
+    ${dtWiBox(x)}
     ${alt.length ? `<div class="dtm-alt"><small>${esc(t('dtm_alt'))}</small>${alt.map(a => `<span class="${a.sure > r.sure ? 'up' : ''}">${esc(blockName(a.a))} + ${esc(blockName(a.b))} <b>${esc(dtShort(a.sure))}</b>${a.sure > r.sure ? ` <em>+${esc(dtShort(a.sure - r.sure))}</em>` : ''}</span>`).join('')}</div>` : ''}
     <button type="button" class="btn ghost sm" data-dts="${x.s.id}">${icon('user', 15)} ${esc(t('dtm_open_st'))}</button></div>`;
 }
+// "What if": try another field and one more certificate; nothing is saved
+function dtWiBox(x) {
+  const p = x.s.plan, cur = p.block1 + '|' + p.block2;
+  const pairs = [[p.block1, p.block2]].concat((D.pairs || []).filter(q => q[0] + '|' + q[1] !== cur));
+  const cols = CERT.COLS.filter(k => !CERT.EXTRA[k]);
+  return `<div class="dtm-wi" data-wis="${esc(x.s.id)}"><b>${icon('edit', 15)} ${esc(t('dtm_wi'))}</b>
+    <label>${esc(t('ct_field'))} <select id="dtWiF">${pairs.map(q => `<option value="${q[0]}|${q[1]}">${esc(blockName(q[0]))} + ${esc(blockName(q[1]))}</option>`).join('')}</select></label>
+    <label>${esc(t('dtm_wi_cert'))} <select id="dtWiC"><option value="">${esc(t('dtm_wi_none'))}</option>${cols.map(k => `<option value="${k}">${esc(colName(k))}</option>`).join('')}</select></label>
+    <label><input id="dtWiV" type="text" inputmode="decimal" placeholder="${esc(t('dtm_wi_val'))}" aria-label="${esc(t('dtm_wi_val'))}" autocomplete="off"></label>
+    <output id="dtWiR" aria-live="polite"><small class="muted">${esc(t('dtm_wi_note'))}</small></output></div>`;
+}
+function dtWhatIf() {
+  const box = document.querySelector('.dtm-wi'); if (!box) return;
+  const s = DT.S.find(x => x.id === box.dataset.wis); if (!s) return;
+  const [b1, b2] = $('dtWiF').value.split('|'), col = $('dtWiC').value, txt = $('dtWiV').value;
+  const plan = { block1: b1, block2: b2, native: s.plan.native || 'kaa' };
+  const extra = col && txt ? DTM.parseWhat(col, txt) : null;
+  const base = DTM.calc(s, dtAdm()), r = DTM.whatIf(s, dtAdm(), plan, extra), T = dtT(), d = Math.round((r.sure - base.sure) * 100) / 100, gl = dtGoal(r, T);
+  $('dtWiR').innerHTML = (col && txt && !extra ? `<small class="x">${esc(t('dtm_wi_bad'))}</small>` : '') +
+    `<span>${esc(t('dtm_wi_res'))}: <b>${esc(dtN(r.sure))}</b> / 189 <em class="${d > 0 ? 'up' : d < 0 ? 'dn' : ''}">${d > 0 ? '+' : ''}${esc(dtN(d))}</em></span>${dtBar(r, true, T)}
+    <small class="dtm-goal ${gl.cls}">${esc(gl.text)}</small>`;
+}
 function onDtClick(e) {
   const b = e.target.closest('button'); if (!b) return;
+  if (b.closest('.dtm-gain')) return;
   if (b.dataset.dtg) {
     document.querySelectorAll('[data-dtg]').forEach(x => { const on = x === b; x.classList.toggle('on', on); x.setAttribute('aria-pressed', String(on)); });
     dtSet('dtm-g', b.dataset.dtg); DT.open = null; return dtDraw();
@@ -137,13 +182,14 @@ function dtXls() {
   const { rows, adm } = dtList();
   if (!rows.length) return toast(t('dtm_none'), 'err');
   const head = ['№', t('ct_student'), t('ct_class'), t('dtm_p_b1'), t('dtm_p_b2'), t('dtm_p_b1') + ' (93)', t('dtm_p_b2') + ' (63)', t('ct_native') + ' (11)', colName('ma') + ' (11)', colName('tar') + ' (11)',
-    t('dtm_sure'), t('dtm_open', { n: '' }).trim(), t('dtm_next')].map(v => ({ v, s: 1 }));
+    t('dtm_sure'), t('dtm_open', { n: '' }).trim(), t('dtm_target') + ' ' + dtT(), t('dtm_fewest'), t('dtm_next')].map(v => ({ v, s: 1 }));
   const fill = (p) => (p.full ? 3 : p.pts > 0 ? 5 : 8);   // green / yellow / grey, as in the tracker's Excel
   const out = [[{ v: t('dtm_title') + ' · ' + t('dtm_adm') + ' ' + fmtD(adm), s: 2 }], [], head];
   rows.forEach((x, i) => out.push([{ n: i + 1 }, { v: x.s.name }, { v: x.s.cls }, { v: blockName(x.s.plan.block1) }, { v: blockName(x.s.plan.block2) }]
-    .concat(x.r.places.map(p => ({ n: p.pts, s: fill(p) })), [{ n: x.r.sure, s: 19 }, { n: x.r.open }, { v: x.r.tips[0] ? dtTip(x.r.tips[0]) : t('dtm_alldone') }])));
+    .concat(x.r.places.map(p => ({ n: p.pts, s: fill(p) })), [{ n: x.r.sure, s: 19 }, { n: x.r.test }].concat((() => { const gl = dtGoal(x.r, dtT());
+      return [{ v: gl.text, s: gl.cls === 'ok' ? 3 : gl.cls === 'x' ? 6 : 0 }, { v: gl.g.reached ? '' : dtAns(gl.g) }]; })(), [{ v: x.r.tips[0] ? dtTip(x.r.tips[0]) : t('dtm_alldone') }]))));
   out.push([], [{ v: [t('dtm_r1'), t('dtm_r2'), t('dtm_r3')].join(' ') }]);
-  const blob = CT_XLSX.book([{ name: 'DTM', rows: out, widths: [5, 28, 7, 16, 16, 10, 10, 10, 10, 10, 12, 10, 42], freeze: [2, 3], filterRow: 3, fEnd: out.length - 2 }]);
+  const blob = CT_XLSX.book([{ name: 'DTM', rows: out, widths: [5, 28, 7, 16, 16, 10, 10, 10, 10, 10, 12, 10, 34, 34, 42], freeze: [2, 3], filterRow: 3, fEnd: out.length - 2 }]);
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob); a.download = 'DTM ballari ' + localDay() + '.xlsx';
   document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
@@ -153,7 +199,19 @@ function dtXls() {
 function dtmPanel(s) {
   if (typeof DTM === 'undefined') return '';
   const r = DTM.calc(s, dtAdm()); if (!r) return '';
-  return `<section class="dtm-pn"><h3>${icon('chart', 16)} ${esc(t('dtm_tab'))} <em class="sp-n">${esc(dtShort(r.sure))} / 189</em></h3>${dtBar(r, true)}${dtChips(r)}
+  const gl = dtGoal(r, dtT());
+  return `<section class="dtm-pn"><h3>${icon('chart', 16)} ${esc(t('dtm_tab'))} <em class="sp-n">${esc(dtShort(r.sure))} / 189</em></h3>${dtBar(r, true, dtT())}${dtChips(r)}
+    <p class="small dtm-goal ${gl.cls}">${esc(gl.text)}</p>
     <p class="small">${r.tips[0] ? `<b>${esc(t('dtm_next'))}:</b> ${esc(dtTip(r.tips[0]))}` : `<span class="dtm-ok">${icon('check', 15)} ${esc(t('dtm_alldone'))}</span>`}</p>
     <button type="button" class="ct-freset" data-sp="dtm">${esc(t('dtm_panel_go'))}</button></section>`;
+}
+// for the parent sheet (certs-panel.js printSheet): the five places, the total and what to do next
+function dtmPrint(s) {
+  if (typeof DTM === 'undefined') return '';
+  const r = DTM.calc(s, dtAdm()); if (!r) return '';
+  const gl = dtGoal(r, dtT());
+  return `<h2>${esc(t('dtm_print_h', { d: fmtD(dtAdm()) }))}</h2><table><thead><tr><th>${esc(t('ct_subject'))}</th><th>${esc(t('ct_h_cert'))}</th><th>${esc(t('dtm_sure'))}</th></tr></thead><tbody>
+    ${r.places.map(p => { const { what, name } = dtPlace(p); return `<tr data-st="${p.full ? 'g' : p.pts > 0 ? 'y' : 'r'}"><td>${esc(what)}: ${esc(name)}</td><td>${p.cert ? esc(CERT.label(p.cert)) : '—'}</td><td>${esc(dtN(p.pts))} / ${p.max}</td></tr>`; }).join('')}
+    <tr><td><b>${esc(t('dtm_sure'))}</b></td><td></td><td><b>${esc(dtN(r.sure))} / 189</b></td></tr></tbody></table>
+    <p>${esc(t('dtm_target'))} ${dtT()}: ${esc(gl.text)}${r.tips[0] ? '. ' + esc(t('dtm_next')) + ': ' + esc(dtTip(r.tips[0])) : ''}</p>`;
 }
