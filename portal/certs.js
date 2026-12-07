@@ -79,8 +79,8 @@ async function openClass(id) {
   const multi = SCOPES.includes(id);
   CUR = multi ? { id, name: t('ct_sc_' + id), multi: true } : CLS.find(c => c.id === id); if (!CUR) return;
   try { localStorage.setItem('ct-class', multi ? id : CUR.name); } catch {}
-  const sp0 = new URLSearchParams(location.search).get('s');
-  history.replaceState(null, '', location.pathname + '?c=' + encodeURIComponent(multi ? id : CUR.name) + (sp0 ? '&s=' + encodeURIComponent(sp0) : '') + location.hash);
+  const u0 = new URLSearchParams(location.search); u0.set('c', multi ? id : CUR.name);   // keep filters, sort and panel in the address
+  history.replaceState(null, '', location.pathname + '?' + u0.toString() + location.hash);
   CAN = multi ? (ADMIN || MYHEAD.length > 0) : (ADMIN || MYHEAD.includes(CUR.id));
   if (typeof clearSel === 'function') clearSel();
   classChips();
@@ -145,7 +145,8 @@ function fieldText(s) {
 function cellTxt(s, k) {
   const st = s.st[k], cs = s.certs[k] || [];
   if (st === 'g' || st === 'o') { const b = CERT.best(cs, CERT.today()); return esc(CERT.label(b)) + (cs.length > 1 ? `<sup>×${cs.length}</sup>` : ''); }
-  return { r: '—', y: '…', b: '✓', n: '', e: '', x: '' }[st];
+  if (st === 'b') { const ex = (s.tracks[k] || {}).exam_date; return ex ? '✓ ' + esc(fmtD(ex).slice(0, 5)) : '✓'; }
+  return { r: '—', y: '…', n: '', e: '', x: '' }[st];
 }
 // a valid certificate that runs out within 90 days
 const CERT_SOON = () => localDay(90);
@@ -187,9 +188,9 @@ function render() {
       : can ? `<button type="button" class="ct-fld add" data-f="${s.i}">${icon('plus', 13)} ${esc(t('ct_choose'))}</button>` : '';
     const sel = can ? `<input type="checkbox" class="ct-sel" data-sel="${s.i}" aria-label="${esc(s.name)}"${SEL.has(s.i) ? ' checked' : ''}>` : (CAN ? '<span class="ct-selx"></span>' : '');
     return `<tr${SEL.has(s.i) ? ' class="sel"' : ''}><td class="ct-nm">${sel}<div><button type="button" class="ct-who" data-who="${s.i}" title="${esc(t('pn_open'))}">${esc(s.name)}</button>${multi ? `<span class="ct-cls">${esc(s.cls)}</span>` : ''}${fb}</div></td>` +
-      cols.map(k => { const so = soonCert(s, k), mine = isMine(s, k);
-        const tip = colName(k) + ': ' + t('ct_s_' + s.st[k]) + (so ? ' · ' + t('ct_soon_tip', { d: fmtD(so) }) : '') + (mine ? ' · ' + t('ct_mine_tip') : '');
-        return `<td class="cc-${s.st[k]}"><button type="button" data-l="${esc(colShort(k))}" class="ct-c k-${s.st[k]}${s.req && s.req[k] ? ' need' : ''}${so ? ' soon' : ''}${mine ? ' mine' : ''}" data-i="${s.i}" data-k="${k}" title="${esc(tip)}">${cellTxt(s, k)}${so ? '<i class="ct-dot" aria-hidden="true"></i>' : ''}</button></td>`; }).join('') +
+      cols.map(k => { const so = soonCert(s, k), mine = isMine(s, k), note = CT_NOTES[s.id + '|' + k];
+        const tip = colName(k) + ': ' + t('ct_s_' + s.st[k]) + (so ? ' · ' + t('ct_soon_tip', { d: fmtD(so) }) : '') + (mine ? ' · ' + t('ct_mine_tip') : '') + (note ? ' · ✎ ' + note : '');
+        return `<td class="cc-${s.st[k]}"><button type="button" data-l="${esc(colShort(k))}" class="ct-c k-${s.st[k]}${s.req && s.req[k] ? ' need' : ''}${so ? ' soon' : ''}${mine ? ' mine' : ''}${note ? ' hasnote' : ''}" data-i="${s.i}" data-k="${k}" title="${esc(tip)}">${cellTxt(s, k)}${so ? '<i class="ct-dot" aria-hidden="true"></i>' : ''}</button></td>`; }).join('') +
       `<td class="ct-tot"><b>${s.cnt}</b>${s.req ? `<small>${s.got}/${s.need}</small>` : ''}</td></tr>`;
   }).join('');
   $('more').hidden = PRINTING || list.length <= LIMIT;
@@ -377,10 +378,11 @@ function sortOptions() {
 function setSort(v) {
   SORT = v || 'name';
   try { localStorage.setItem('ct-sort', SORT); } catch {}
+  if (typeof syncUrl === 'function') syncUrl();
   sortOptions(); if (S.length) render();
 }
 function sortSetup() {
-  try { SORT = localStorage.getItem('ct-sort') || 'name'; } catch {}
+  try { SORT = new URLSearchParams(location.search).get('sort') || localStorage.getItem('ct-sort') || 'name'; } catch {}
   if (!SO_KEYS.includes(SORT) && !(SORT.startsWith('col:') && CERT.COLS.includes(SORT.slice(4)))) SORT = 'name';
   sortOptions();
   $('sort').onchange = () => setSort($('sort').value);

@@ -2,6 +2,15 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-08: Certificate tracker: shareable links, saved views, exam dates and notes in cells
+- **The address keeps the view.** Class, filters, subject, status and sort are in the page address, so a copied
+  link opens exactly the same view (a link wins over what the device remembers). *Check:* turn on a filter,
+  press "Copy link", open it in another browser.
+- **Saved views.** "Save this view" gives the current view a name; it appears as a gold chip for one-tap access
+  (up to 12, on this device; × removes it). *Check:* choose 11-A + "No certificate", save, reload.
+- **Exam date in the cell.** Registered cells show the date (✓ 20.12) instead of only ✓.
+- **Teacher notes are visible.** A cell with a note has a small corner mark; hovering shows the note.
+
 ## 2026-12-08: Certificate tracker: totals, keyboard, remembered filters
 - **Totals row** under the table: per subject, how many have a valid certificate, how many of those who need it
   have it, and how many are preparing (+N). Counts everyone shown, not only the first 150. Click a total to sort

@@ -448,3 +448,18 @@ i.ga-c { width: 24px; height: 22px; font-size: 12px; cursor: default; }
 @media (max-width: 700px) { .ct-t tfoot { display: none; } }
 @media print { .ct-t tfoot td { position: static; } }
 .ct-t tfoot td b.z { color: var(--soft); font-weight: 600; }
+
+/* saved views (certs-pro.js viewsUi) */
+.ct-views { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; min-width: 0; }
+.ct-view { display: inline-flex; align-items: center; border: 1px solid color-mix(in srgb, var(--gold, #d4a20a) 55%, var(--line)); border-radius: 99px; background: var(--goldbg, #fff8e1); overflow: hidden; }
+.ct-view a { display: inline-flex; align-items: center; gap: 5px; padding: 6px 4px 6px 11px; font: 600 13px Inter, sans-serif; color: var(--ink); text-decoration: none; }
+.ct-view a svg { color: var(--gold, #d4a20a); }
+.ct-view button { border: 0; background: none; color: var(--soft); font: 600 16px/1 Inter, sans-serif; padding: 4px 10px 6px 6px; cursor: pointer; }
+.ct-view.on { border-color: var(--teal); box-shadow: inset 0 0 0 1px var(--teal); }
+.ct-vbtn { display: inline-flex; align-items: center; gap: 5px; border: 1px dashed var(--line); background: none; color: var(--teal); border-radius: 99px; padding: 6px 11px; font: 600 13px Inter, sans-serif; cursor: pointer; }
+.ct-vbtn:hover { border-color: var(--teal); }
+/* a teacher's note on a cell */
+.ct-c.hasnote::after { content: ""; position: absolute; right: 0; bottom: 0; border: 6px solid transparent; border-right-color: var(--teal); border-bottom-color: var(--teal); border-bottom-right-radius: 7px; }
+@media (max-width: 700px) { .ct-views { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 2px; } .ct-view, .ct-vbtn { flex: none; } }
+@media print { .ct-views { display: none; } }
+@media (min-width: 761px) { .ct-fsel { flex-wrap: nowrap; } .ct-fsel select { min-width: 170px; } }
