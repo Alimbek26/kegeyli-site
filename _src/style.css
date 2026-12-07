@@ -4428,3 +4428,14 @@ a.cqt:hover b{color:var(--c)}
 .cqm{list-style:none;margin:6px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
 .cqm li{display:inline-flex;gap:6px;align-items:baseline;background:var(--bg);border:1px solid var(--line);border-radius:99px;padding:5px 11px;font-size:14px}
 .cqm span{color:var(--soft);font-size:12px}
+.cqg header>div{min-width:0}.cqs{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.02em;text-transform:uppercase;color:var(--c);margin-bottom:3px}
+.cqpage{margin-top:8px}
+.cqks{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:0 0 16px}
+.cqk{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px}.cqk b{display:block;font:800 30px/1.1 Inter,sans-serif;color:var(--c)}.cqk span{font-size:14px;color:var(--soft)}
+.cqf{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 16px}
+.cqf input{flex:1 1 240px;min-height:44px;font:inherit;font-size:16px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:12px;padding:0 12px}
+.cqc{display:flex;flex-wrap:wrap;gap:6px}
+.cqc button{min-height:40px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:99px;padding:0 14px;font:600 14px Inter,sans-serif;cursor:pointer}
+.cqc button.on{background:var(--c);border-color:var(--c);color:#fff}
+@media(max-width:700px){.cqks{grid-template-columns:repeat(2,minmax(0,1fr))}.cqc{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px}.cqc button{flex:none}}
+.cqg[hidden]{display:none}
