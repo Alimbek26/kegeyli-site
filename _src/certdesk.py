@@ -45,33 +45,45 @@ def supabase():
 
 
 def page():
+    """A portal page: the portal's header, menu, language switch, sign-in and look; the desk inside it."""
     cfg = {"portal": True, "logo": "/logo-512.png"}
+    v = "20261207cd2"
     return f"""<!DOCTYPE html>
 <html lang="kaa">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Sertifikat beriw — Kegeyli QM</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sertifikat beriw · School Portal</title>
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
-<meta name="theme-color" content="#353E81">
-<link rel="icon" href="/favicon.ico" sizes="any">
+<meta name="theme-color" content="#0b5f78">
+<link rel="icon" href="/favicon.ico">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Noto+Serif:ital,wght@0,400;0,700;1,400&family=Noto+Sans+Mono:wght@700&display=swap&subset=cyrillic,latin-ext" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;600;700&family=Inter:wght@400;500;600;700&family=Noto+Serif:ital,wght@0,400;0,700;1,400&family=Noto+Sans+Mono:wght@700&display=swap&subset=cyrillic,latin-ext" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v={v}">
 <style>
 {_r("cert.css")}
 {_r("desk.css")}
 </style>
 </head>
 <body>
-<header class="top"><div class="in">
-  <a href="/portal/dashboard.html" title="Portal"><img src="/logo.png" alt="Portal"></a>
+<header class="top">
+<div class="bar">
+<a class="brand" href="/"><img src="/logo-80.png" alt=""><span><b>Kegeyli QM</b><small data-i18n="portal">School Portal</small></span></a>
+<nav class="tabs" id="nav"></nav>
+<div class="user">
+<div data-lang-switch></div>
+<span class="avatar" id="avatar"></span>
+</div>
+</div>
+</header>
+<div class="dk-top"><div class="in">
   <h1><span id="hd-title">Sertifikat beriw</span><small>Kegeyli rayonı qánigelestirilgen mektebi</small></h1>
   <span class="mode" id="mode"></span>
-  <select id="ui-lang" class="uil"></select>
-  <nav class="tabs" role="tablist" id="tabs"></nav>
-</div></header>
+  <select id="ui-lang" hidden></select>
+  <nav class="dk-tabs" role="tablist" id="tabs"></nav>
+</div></div>
 <main class="wrap">
   <section class="panel" id="p-create"></section>
   <section class="panel" id="p-register" hidden></section>
@@ -81,17 +93,17 @@ def page():
 <nav class="btabs" id="btabs" role="tablist"></nav>
 <div id="print"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="i18n.js?v={v}"></script>
+<script src="config.js?v={v}"></script>
 <script>
-// Portal sign-in: only teachers and admins may open the desk. Same session as the rest of the portal.
-var sb = supabase.createClient({json.dumps(supabase()[0])}, {json.dumps(supabase()[1])});
-window.DESK_READY = sb.auth.getSession().then(function (s) {{
-  var ses = s.data && s.data.session;
-  if (!ses) {{ location.replace("/portal/index.html?next=" + encodeURIComponent("/portal/cert-desk.html" + location.hash)); return null; }}
-  return sb.from("profiles").select("id, full_name, role").eq("id", ses.user.id).maybeSingle().then(function (r) {{
-    var p = r.data || {{}};
-    if (p.role !== "teacher" && p.role !== "admin") {{ location.replace("/portal/dashboard.html"); return null; }}
-    return {{user: ses.user, profile: p}};
-  }});
+// Portal sign-in: only teachers and admins may open the desk.
+window.DESK_READY = getMe().then(function (me) {{
+  if (!me) {{ location.replace("index.html?next=" + encodeURIComponent(location.pathname + location.hash)); return null; }}
+  if (!isStaff(me.profile)) {{ location.replace("dashboard.html"); return null; }}
+  fillUser(me.profile, me.user);
+  document.getElementById("nav").innerHTML = navHtml("cd_title", me.profile);
+  hydrateIcons();
+  return me;
 }});
 </script>
 <script>window.DESK_CFG={json.dumps(cfg)};window.DESK_STUDENTS={json.dumps(students(), ensure_ascii=False)};window.DESK_TEACHERS={json.dumps(teachers(), ensure_ascii=False)};</script>
