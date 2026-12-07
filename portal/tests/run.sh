@@ -15,18 +15,24 @@ P="psql -h /tmp -p $PORT -U postgres -v ON_ERROR_STOP=1 -q"
 $P -d postgres -c "drop database if exists kq_test" -c "create database kq_test"
 $P -d kq_test -f "$HERE/stubs.sql"
 # 01-05 were installed before the "safe to run twice" rule; files from 06 on must survive a second run.
-for f in "$SQL"/0*.sql; do $P -d kq_test -f "$f" >/dev/null || { echo "FAILED in $f"; exit 1; }; done
+# Each file runs twice in a row (01-05 once: they were installed before the "safe to run twice" rule).
+# Note: 08 cannot be re-run AFTER 09 (09 widened events_public()); re-run 09 instead.
 for f in "$SQL"/0*.sql; do
-  case "$(basename "$f")" in 0[1-5]-*) continue;; esac
-  $P -d kq_test -f "$f" >/dev/null || { echo "FAILED in $f (second run)"; exit 1; }
+  $P -d kq_test -f "$f" >/dev/null || { echo "FAILED in $f"; exit 1; }
+  case "$(basename "$f")" in 0[1-5]-*) ;; *) $P -d kq_test -f "$f" >/dev/null || { echo "FAILED in $f (second run)"; exit 1; };; esac
+  case "$(basename "$f")" in 08-*) $P -d kq_test -f "$HERE/live-columns.sql" >/dev/null;; esac
 done
+# 34 (Telegram timer) needs only the notifications table: a stand-in is made if the files above did not make it
+$P -d kq_test -c "create table if not exists public.notifications (id bigint generated always as identity primary key, user_id uuid not null, kind text not null, title text not null, body text, link text, read_at timestamptz, tg_sent_at timestamptz, created_at timestamptz not null default now())" >/dev/null
+for i in 1 2; do $P -d kq_test -f "$SQL/34-notify-cron.sql" >/dev/null || { echo "FAILED in 34-notify-cron.sql (run $i)"; exit 1; }; done
 echo "SQL files: all ran (06+ twice) without errors"
 for f in "$HERE"/rls/*.sql; do $P -d kq_test -At -f "$f" 2>&1 | grep -E "PASS|FAIL|ERROR" | sed "s/^.*\(PASS\|FAIL\|ERROR\)/\1/"; done
 # Import files: generate, then run each twice on a fresh copy (second run must change nothing)
 ROOT="$HERE/../.."
 $P -d postgres -c "drop database if exists kq_imp" -c "create database kq_imp"
 $P -d kq_imp -f "$HERE/stubs.sql"
-for f in "$SQL"/0*.sql; do $P -d kq_imp -f "$f" >/dev/null; done
+for f in "$SQL"/0*.sql; do $P -d kq_imp -f "$f" >/dev/null
+  case "$(basename "$f")" in 08-*) $P -d kq_imp -f "$HERE/live-columns.sql" >/dev/null;; esac; done
 for s in "$ROOT"/_src/portal_import/[0-9]*.py; do python3 "$s"; done
 for f in "$ROOT"/_src/portal_import/out/*.sql; do
   a=$($P -d kq_imp -At -f "$f" | tail -1); b=$($P -d kq_imp -At -f "$f" | tail -1)

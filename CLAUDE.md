@@ -11,7 +11,8 @@ the database schema or deleting data. Never commit secrets. Keep CHANGELOG.md up
 - **Portal** (`portal/`): plain HTML/JS pages talking straight to Supabase (project giktgjvhfsijthmogjna) with
   the public key; rules live in the database (RLS), in `portal/sql/NN-*.sql`, run by hand in the Supabase
   SQL Editor, each file safe to run twice. Edge Functions: `portal/functions/files` (Cloudflare R2 uploads and
-  signed downloads) and `portal/functions/notify` (Telegram bot for portal notifications).
+  signed downloads) and `portal/functions/notify` (Telegram bot for portal notifications). Since sql/34 a pg_cron job
+  `notify-flush` calls notify every 10 min 07:00–21:59 Tashkent, with header X-Notify-Cron = `cron_secrets.notify`.
 - **Certificates**: one public function `cert_matrix()` feeds the website (certificates/, certificates/groups/,
   student and teacher profiles, SAT club, home wall). Colour rules are shared in `portal/cert-core.js`
   (also inlined into the website build). Browser keeps cert_matrix for 2 minutes (`cmGet` in `_src/certmatrix.py`).
@@ -32,6 +33,11 @@ the database schema or deleting data. Never commit secrets. Keep CHANGELOG.md up
 - `"/"` already opens the portal-wide search (config.js).
 
 ## Tests
-- `sh portal/tests/run.sh`: all SQL twice on local Postgres + security tests.
+- `sh portal/tests/run.sh`: SQL files 01–09 (each twice) and 34 on local Postgres + security tests. Files 10+ can't
+  be rebuilt from the repo: tables such as `teachers`, `student_exam_certificates`, `issued_certs`, `staff_reports`
+  were made by hand in Supabase, so the security tests for 20–29 show "relation does not exist" (known, not new).
+  `tests/live-columns.sql` holds stand-ins for other hand-made parts (events.grades/arrive_by, rls_auto_enable()).
+  08 can't be re-run after 09 (09 widened `events_public()`).
+- `node --experimental-strip-types portal/tests/functions/notify_test.mjs`: the notify function with a fake database.
 - `python3 portal/tests/ui/check_pages.py`, `check_tasks.py`, `check_certs.py`: pages in headless Chrome with
   `fake-supabase.js` (set `CHROME=/usr/bin/google-chrome` if Playwright's own browser is missing).
