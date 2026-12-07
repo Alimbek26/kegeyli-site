@@ -2,6 +2,17 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-08: DTM points: forecast from mock tests, copy for parents, closest to target
+- **Forecast from mock tests:** where a student has no (or a low) certificate but writes mock tests in a
+  preparation group, the average of the last two mocks is read like a certificate score (65%+ = full points).
+  The row shows "~115 with mocks", the bar shows the extra part striped, the details list it per subject.
+  A weaker mock never lowers an existing certificate. A rough guide only. Also in Excel.
+- **Copy for parents:** in a student's details, one tap copies a short plain-text summary (points per place,
+  target, next step, forecast) to paste into Telegram.
+- **Sort "Closest to target":** students who need the fewest points first; those who reached it last.
+- Check: a student in a group with mocks of 66% and 74% in a subject without a certificate shows the forecast.
+  "Copy for parents" then paste into any chat.
+
 ## 2026-12-08: DTM points: targets by field, next-step status, filters, by class
 - **Targets by field** (e.g. Maths + Physics 165, Biology + Chemistry 170): each student is measured against their
   own field's target; empty = the general target. Saved on this device.

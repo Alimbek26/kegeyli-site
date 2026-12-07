@@ -459,5 +459,14 @@ Object.assign(TR, {
   dtm_st_grp: L('Toparda: {g}', 'In group: {g}', 'Guruhda: {g}', 'В группе: {g}'),
   dtm_st_prep: L('Tayarlanıp atır', 'Preparing', 'Tayyorlanmoqda', 'Готовится'),
   dtm_cls_h: L('Klasslar boyınsha', 'By class', 'Sinflar bo‘yicha', 'По классам'),
+  dtm_fc: L('Sınaq testleri boyınsha boljaw', 'Forecast from mock tests', 'Sinov testlari bo‘yicha prognoz', 'Прогноз по пробным тестам'),
+  dtm_fc_row: L('sınaqlar menen ~{n}', '~{n} with mocks', 'sinovlar bilan ~{n}', '~{n} с пробными'),
+  dtm_fc_line: L('{s}: sınaqlar {p}% → {n}', '{s}: mocks {p}% → {n}', '{s}: sinovlar {p}% → {n}', '{s}: пробные {p}% → {n}'),
+  dtm_fc_note: L('Eger sertifikat sınaq testleri dárejesinde bolsa (sońǵı eki sınaqtıń ortashası). Shamalap.', 'If the certificates come out at the mock-test level (average of the last two). A rough guide.',
+    'Agar sertifikat sinov testlari darajasida bo‘lsa (oxirgi ikkitasining o‘rtachasi). Taxminiy.', 'Если сертификаты будут на уровне пробных тестов (среднее двух последних). Приблизительно.'),
+  dtm_leg_fc: L('Sınaqlar boyınsha boljaw', 'Forecast from mocks', 'Sinovlar bo‘yicha prognoz', 'Прогноз по пробным'),
+  dtm_copy: L('Ata-analarǵa kóshiriw', 'Copy for parents', 'Ota-onalarga nusxalash', 'Копировать для родителей'),
+  dtm_copied: L('Kóshirildi: Telegramǵa qoyıwǵa boladı', 'Copied: ready to paste into Telegram', 'Nusxalandi: Telegramga qo‘yish mumkin', 'Скопировано: можно вставить в Telegram'),
+  dtm_sort_gap: L('Maqsetke eń jaqın', 'Closest to target', 'Maqsadga eng yaqin', 'Ближе всего к цели'),
 });
 applyI18n();

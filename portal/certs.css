@@ -624,3 +624,9 @@ i.ga-c { width: 24px; height: 22px; font-size: 12px; cursor: default; }
 .dtm-ct th, .dtm-ct td { padding: 7px 10px; text-align: left; border-bottom: 1px solid var(--line); white-space: nowrap; }
 .dtm-ct thead th { font-size: 12px; color: var(--soft); font-weight: 700; } .dtm-ct td.g { color: var(--cm-g); font-weight: 700; } .dtm-ct td.x { color: var(--cm-r); font-weight: 700; }
 .dtm-fl .ct-ch { display: inline-flex; flex-direction: row; align-items: center; gap: 6px; }
+/* DTM: forecast from mocks, actions */
+.dtm-seg i.fc, .dtm-leg i.fc { background: repeating-linear-gradient(135deg, color-mix(in srgb, var(--cm-b) 55%, transparent) 0 3px, transparent 3px 6px); }
+.dtm-leg i.fc { border: 1px solid color-mix(in srgb, var(--cm-b) 50%, transparent); }
+.dtm-fcn { color: var(--cm-b) !important; font-weight: 700; }
+.dtm-fcl b { color: var(--cm-b); }
+.dtm-acts { display: flex; flex-wrap: wrap; gap: 8px; }

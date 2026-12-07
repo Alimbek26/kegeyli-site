@@ -69,4 +69,10 @@ ok(near(DTM.whatIf(S[3], ADM, null, DTM.parseWhat('en', '6.5')).places[1].pts, 6
 ok(DTM.parseWhat('tar', 'b+').level === 'B+' && DTM.parseWhat('en', 'b1').lang && DTM.parseWhat('ma', 'abc') === null && DTM.parseWhat('ma', '64,5').result === 64.5, 'what if: reads 62, B+, B1, 64,5 and ignores nonsense');
 const G2 = DTM.gains([{ r: DTM.calc(CERT.build({ s: [['Sınaq', '11-A', 'tar', 'en', 'kaa', 'z']], c: [[0, 'Tarix', 'national', NAT, 'C', '49.5', FAR]], t: [] }, '2026-12-08')[0], ADM) }]);
 ok(G2.find(g => g.col === 'tar').n === 1 && near(G2.find(g => g.col === 'tar').pts, 24.79), 'school view: a student with history as 1st subject and compulsory counts once (points of both added)');
+// forecast from mock tests: Testov Aziz, history mocks 78% -> full 11; Qaraqalpaq mocks 50% -> lower than the 58 certificate: ignored
+const F = DTM.forecast(R[0], { tar: 78, kaa: 50, ma: 40 });
+ok(near(F.extra, 11) && near(F.total, 187.82) && F.lines.length === 1 && F.lines[0].col === 'tar', 'forecast: history mocks 78% would add the full 11; weaker mocks never lower a certificate');
+const F2 = DTM.forecast(R[3], { en: 60 });
+ok(near(F2.lines[0].to, 58.15) && near(F2.extra, 58.15 - 47.25), 'forecast: English mocks 60% read like a score of 60 (60 ÷ 65 × 63 = 58.15), above the B1 75%');
+ok(DTM.forecast(R[1], { tar: 90 }).extra === 0, 'forecast: a full place stays as it is');
 console.log(fails ? fails + ' FAILED' : 'ALL PASSED'); process.exit(fails ? 1 : 0);

@@ -36,7 +36,10 @@ DATA = json.dumps({'classes': classes, 'teacher_classes': [], 'teachers': [], 's
 DATA_OPP = json.dumps({**json.loads(DATA), 'cert_groups': GROUPS, 'cert_group_members': MEMBERS, 'cert_mocks': MOCKS, 'cert_mock_scores': SCORES}, ensure_ascii=False)
 DATA_DTM = json.dumps({**json.loads(DATA), 'cert_plans': [{'student_id': 's0', 'block1': 'ma', 'block2': 'fiz', 'native': 'kaa'},
   {'student_id': 's1', 'block1': 'tar', 'block2': 'en', 'native': 'kaa'}],
-  'cert_tracks': json.loads(DATA)['cert_tracks'] + [{'student_id': 's1', 'subject': 'en', 'status': 'registered', 'exam_date': d(20), 'teacher_slug': None, 'helped_slug': None, 'note': None}]}, ensure_ascii=False)
+  'cert_tracks': json.loads(DATA)['cert_tracks'] + [{'student_id': 's1', 'subject': 'en', 'status': 'registered', 'exam_date': d(20), 'teacher_slug': None, 'helped_slug': None, 'note': None}],
+  'cert_groups': [{**GROUPS[0], 'id': 7, 'subject': 'kaa', 'title': 'Qaraqalpaq A'}], 'cert_group_members': [{'group_id': 7, 'student_id': 's0'}],
+  'cert_mocks': [{'id': 7, 'group_id': 7, 'title': 'Sınaq 1', 'taken_on': d(-20), 'max_score': 100}, {'id': 8, 'group_id': 7, 'title': 'Sınaq 2', 'taken_on': d(-5), 'max_score': 100}],
+  'cert_mock_scores': [{'mock_id': 7, 'student_id': 's0', 'score': 66}, {'mock_id': 8, 'student_id': 's0', 'score': 74}]}, ensure_ascii=False)
 FAKE = open(os.path.join(HERE, 'fake-supabase.js'), encoding='utf-8').read()
 problems = []
 def need(ok, what):
@@ -246,6 +249,21 @@ with sync_playwright() as pw:
     w = p.evaluate('window.__WRITES')
     need(any(x['name'] == 'cert_tracks' and x['op'] == 'insert' and x['v'][0]['subject'] == 'fiz' for x in w), '"Register" on the next step marks the student registered in that subject')
     p.wait_for_selector('.dtm-row', timeout=5000); p.wait_for_timeout(200)
+    # forecast from mock tests, copy for parents, closest to target
+    aziz = p.locator('.dtm-row', has_text='Testov Aziz')
+    need('~115 with mocks' in (aziz.text_content() or ''), 'forecast: Qaraqalpaq mocks average 70% would add 11 → ~115')
+    need(aziz.locator('.dtm-seg i.fc').count() == 1, 'the forecast is drawn as a striped part of the bar')
+    if not p.locator('.dtm-row.on', has_text='Testov Aziz').count():
+        aziz.locator('.dtm-who').click(); p.wait_for_timeout(200)
+    need('Forecast from mock tests: ~115' in (p.text_content('.dtm-row.on .dtm-fcl') or ''), 'details list the forecast per subject')
+    p.evaluate("navigator.clipboard.writeText = async (x) => { window.__CLIP = x }")
+    p.click('.dtm-row.on [data-dtc]'); p.wait_for_timeout(200)
+    clip = p.evaluate('window.__CLIP') or ''
+    need('Testov Aziz (10-A)' in clip and '104 / 189' in clip and '• ' in clip and 'Target 150' in clip and '<' not in clip, 'copy for parents: plain text with the points, target and next step')
+    p.evaluate("document.getElementById('dtTfs').open = true"); p.fill('[data-tf="tar|en"]', '85'); p.dispatch_event('[data-tf="tar|en"]', 'change')
+    p.select_option('#dtSort', 'gap'); p.wait_for_timeout(200)
+    need(p.locator('.dtm-who b').all_text_contents()[:1] == ['Úlgieva Dana'], 'sort "closest to target": 5.8 short of 85 comes before 46 short of 150')
+    p.fill('[data-tf="tar|en"]', ''); p.dispatch_event('[data-tf="tar|en"]', 'change'); p.select_option('#dtSort', 'pts'); p.wait_for_timeout(200)
     p.fill('#dtQ', 'Úlgieva'); p.wait_for_timeout(200)
     need(p.locator('.dtm-row').count() == 1, 'search by name')
     p.fill('#dtQ', '')

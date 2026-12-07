@@ -140,12 +140,24 @@ var DTM = (function () {
     return Object.keys(by).map(function (k) { return by[k]; }).sort(function (a, b) { return b.pts - a.pts; });
   }
 
+  // Forecast: if each certificate still missing (or low) came out at the student's mock-test level.
+  // pct = { col: percent of the mock maximum } — read like a certificate score (65+ = full, 46–64.9 = part).
+  function forecast(r, pct) {
+    var extra = 0, lines = [];
+    r.places.forEach(function (p) {
+      var v = pct && p.col ? pct[p.col] : undefined; if (p.full || v === undefined || v === null || isNaN(v)) return;
+      var f = v >= RULES.full ? 1 : v >= RULES.low ? v / RULES.full : 0, to = r2(f * p.max);
+      if (to > p.pts) { extra = r2(extra + to - p.pts); lines.push({ id: p.id, col: p.col, block: p.block, pct: v, from: p.pts, to: to }); }
+    });
+    return { sure: r.sure, total: r2(r.sure + extra), extra: extra, lines: lines };
+  }
+
   // Default admission date: 1 July of the coming admission (from August on, next year's)
   function admissionDate(now) {
     var d = now ? new Date(now + 'T00:00:00') : new Date(), y = d.getFullYear() + (d.getMonth() >= 7 ? 1 : 0);
     return y + '-07-01';
   }
   return { RULES: RULES, share: share, place: place, calc: calc, alternatives: alternatives, admissionDate: admissionDate,
-           toTarget: toTarget, whatIf: whatIf, parseWhat: parseWhat, gains: gains };
+           toTarget: toTarget, forecast: forecast, whatIf: whatIf, parseWhat: parseWhat, gains: gains };
 })();
 if (typeof module !== 'undefined') module.exports = DTM;
