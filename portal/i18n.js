@@ -612,6 +612,8 @@ const TR = {
   fl_del_public: L('«{x}» óshirilsin be? Saytta usı siltemesi bar jerlerde ol endi kórinbeydi.', 'Delete “{x}”? Wherever its link is used on the website, it will stop showing.', '“{x}” o‘chirilsinmi? Saytda havolasi qo‘yilgan joylarda u endi ko‘rinmaydi.', 'Удалить «{x}»? Там, где на сайте стоит эта ссылка, файл перестанет показываться.'),
   fl_deleted: L('Fayl óshirildi', 'File deleted', 'Fayl o‘chirildi', 'Файл удалён'),
   te_title: L('Muǵallimler', 'Teachers', 'O‘qituvchilar', 'Учителя'),
+  ct_title: L('Sertifikat baqlawı', 'Certificate tracker', 'Sertifikat nazorati', 'Контроль сертификатов'),
+  ct_title_short: L('Sertifikat', 'Certificates', 'Sertifikat', 'Сертификаты'),
   te_sub: L('Mekteptiń barlıq muǵallimleri: pánleri, sabaq kestesi, jetiskenlikleri hám baylanısları.', 'All the school’s teachers: subjects, timetables, achievements and contacts.', 'Maktabning barcha o‘qituvchilari: fanlari, dars jadvali, yutuqlari va kontaktlari.', 'Все учителя школы: предметы, расписание, достижения и контакты.'),
   te_profile: L('Muǵallim profili', 'Teacher profile', 'O‘qituvchi profili', 'Профиль учителя'),
   te_my: L('Meniń muǵallim profilim', 'My teacher profile', 'Mening o‘qituvchi profilim', 'Мой профиль учителя'),
