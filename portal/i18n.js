@@ -14,7 +14,7 @@ const L = (kaa, en, uz, ru) => ({ kaa, en, uz, ru });
 const TR = {
   // ---------- common ----------
   brand: L('Kegeyli QM', 'Kegeyli QM', 'Kegeyli QM', 'Kegeyli QM'),
-  school: L('Kegeyli rayonlıq qánigelestirilgen mektebi', 'Kegeyli District Specialized School', 'Kegeyli tuman ixtisoslashtirilgan maktabi', 'Кегейлийская районная специализированная школа'),
+  school: L('Kegeyli rayonı qánigelestirilgen mektebi', 'Kegeyli District Specialized School', 'Kegeyli tuman ixtisoslashtirilgan maktabi', 'Кегейлийская районная специализированная школа'),
   ft_school: L('Kegeyli rayonı qánigelestirilgen mektebi', 'Kegeyli District Specialized School', 'Kegeyli tumani ixtisoslashtirilgan maktabi', 'Специализированная школа Кегейлийского района'),
   ft_site: L('Mektep saytı', 'School website', 'Maktab sayti', 'Сайт школы'),
   ft_private: L('Portaldaǵı maǵlıwmatlar jabıq: olardı tek ruqsatı barlar kóredi.', 'Portal data is private: only people with access can see it.', 'Portaldagi ma’lumotlar yopiq: ularni faqat ruxsati borlar ko‘radi.', 'Данные портала закрыты: их видят только те, у кого есть доступ.'),
@@ -73,7 +73,7 @@ const TR = {
   hero_b1: L('Mektep daǵazaları', 'School announcements', 'Maktab e’lonlari', 'Объявления школы'),
   hero_b3: L('Universitetke tapsırıw', 'University applications', 'Universitetga topshirish', 'Поступление в вузы'),
   welcome_back: L('Xosh kelipsiz', 'Welcome back', 'Xush kelibsiz', 'С возвращением'),
-  login_sub: L('Kegeyli rayonlıq qánigelestirilgen mektebi portalına kiriń.', 'Log in to the Kegeyli District Specialized School portal.', 'Kegeyli tuman ixtisoslashtirilgan maktabi portaliga kiring.', 'Войдите в портал Кегейлийской специализированной школы.'),
+  login_sub: L('Kegeyli rayonı qánigelestirilgen mektebi portalına kiriń.', 'Log in to the Kegeyli District Specialized School portal.', 'Kegeyli tuman ixtisoslashtirilgan maktabi portaliga kiring.', 'Войдите в портал Кегейлийской специализированной школы.'),
   email: L('Elektron pochta', 'Email', 'Elektron pochta', 'Электронная почта'),
   password: L('Parol', 'Password', 'Parol', 'Пароль'),
   show_password: L('Paroldi kórsetiw', 'Show password', 'Parolni ko‘rsatish', 'Показать пароль'),
