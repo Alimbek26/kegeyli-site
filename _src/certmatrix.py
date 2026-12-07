@@ -202,6 +202,7 @@ def write_portal(root):
 
 
 _CACHE = {}
+_CPN = ("Tayarlıq toparları", "Preparation groups", "Tayyorlov guruhlari", "Группы подготовки")
 def body(i, lang, sb_url, sb_key, teachers_href, up):
     if "t" not in _CACHE:
         _CACHE["t"] = _teacher_index()
@@ -215,7 +216,7 @@ def body(i, lang, sb_url, sb_key, teachers_href, up):
     legend = "".join(f'<span><i class="cm-k k-{k}"></i>{tx["s_" + k]}</span>' for k in "gbyrone") + f'<span><i class="cm-k cm-kn"></i>{tx["s_need"]}</span>'
     return (f'<p class="lead2">{tx["lead"]}</p>'
             f'<div class="cm-kpis" id="cm-kpis" aria-live="polite"><div class="cm-kpi skel"></div><div class="cm-kpi skel"></div><div class="cm-kpi skel"></div><div class="cm-kpi skel"></div></div>'
-            f'<p class="cm-rule">{tx["rule"]} <a href="#progress">{tx["prog_go"]}</a></p>'
+            f'<p class="cm-rule">{tx["rule"]} <a href="#progress">{tx["prog_go"]}</a> · <a href="{teachers_href.replace("teachers/", "")}certificates/groups/">{_CPN[i]} →</a></p>'
             f'<div class="cm-classes" id="cm-classes" role="group" aria-label="{tx["byclass"]}"></div>'
             f'<div class="cm-bar" id="cm-bar">'
             f'<input id="cm-q" type="search" placeholder="{tx["q"]}" aria-label="{tx["q"]}" autocomplete="off">'
