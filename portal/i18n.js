@@ -614,6 +614,7 @@ const TR = {
   te_title: L('Muǵallimler', 'Teachers', 'O‘qituvchilar', 'Учителя'),
   ct_title: L('Sertifikat baqlawı', 'Certificate tracker', 'Sertifikat nazorati', 'Контроль сертификатов'),
   ct_title_short: L('Sertifikat', 'Certificates', 'Sertifikat', 'Сертификаты'),
+  cd_title: L('Sertifikat beriw', 'Certificate desk', 'Sertifikat berish', 'Выдача сертификатов'),   // cert-desk.html (sql/29)
   te_sub: L('Mekteptiń barlıq muǵallimleri: pánleri, sabaq kestesi, jetiskenlikleri hám baylanısları.', 'All the school’s teachers: subjects, timetables, achievements and contacts.', 'Maktabning barcha o‘qituvchilari: fanlari, dars jadvali, yutuqlari va kontaktlari.', 'Все учителя школы: предметы, расписание, достижения и контакты.'),
   te_profile: L('Muǵallim profili', 'Teacher profile', 'O‘qituvchi profili', 'Профиль учителя'),
   te_my: L('Meniń muǵallim profilim', 'My teacher profile', 'Mening o‘qituvchi profilim', 'Мой профиль учителя'),

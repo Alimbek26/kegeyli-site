@@ -1,3 +1,8 @@
+> **7 Dec 2026: certificates moved into the portal.** The desk is now `kegeyliqm.uz/portal/cert-desk.html` (portal sign-in),
+> the register is the Supabase table `issued_certs` (`portal/sql/29-cert-desk.sql`), and the verify page asks Supabase.
+> The Google Sheet below is no longer used for certificates. The Apps Script is still needed for **absences** (Absence.gs, AbsBot.gs).
+> The old address `cert-desk/` redirects to the portal page.
+
 # Certificates: how to connect the register (one time, about 10 minutes)
 
 The website has two parts:
