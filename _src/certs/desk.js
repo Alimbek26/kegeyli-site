@@ -19,17 +19,27 @@
   };
   function today() { var d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 10); }
   var TYPES = ["Achievement", "Participation", "Test result", "Olympiad", "University admission", "Leadership", "Other"];
-  var ISSUERS = ["Alimbek Jumamuratov", "Director"], TCH = window.DESK_TEACHERS || [];
+  // Leadership (from the website's Leadership list) and teachers. "Director" stays a fixed value for old drafts.
+  var LDR = window.DESK_LEADERS || [{n: "Alimbek Jumamuratov", ru: "Алимбек Жумамуратов", r: {}}];
+  var ISSUERS = ["Director"].concat(LDR.map(function (l) { return l.n; })), TCH = window.DESK_TEACHERS || [];
+  var DEFAULT_BY = ISSUERS.indexOf("Alimbek Jumamuratov") >= 0 ? "Alimbek Jumamuratov" : ISSUERS[0];
   function teacherOf(name) { return TCH.filter(function (t) { return t.n == name; })[0]; }
+  function leaderOf(name) { return LDR.filter(function (l) { return l.n == name; })[0]; }
+  function roleOf(name) { var l = leaderOf(name), t = teacherOf(name); return l ? (l.r[UI] || l.r.en || "") : t ? (t.s[UI] || t.s.en || "") : ""; }
   function byOpts(sel) {
     var has = !sel || ISSUERS.indexOf(sel) >= 0 || teacherOf(sel);
-    return '<optgroup label="' + esc(T("grp_staff")) + '">' + opts(ISSUERS, sel) + "</optgroup>" +
+    return '<optgroup label="' + esc(T("grp_staff")) + '">' + opts(ISSUERS, sel, function (n) { var r = n == "Director" ? "" : roleOf(n); return (n == "Director" ? "Direktor (F. Nizamatdinova)" : n) + (r ? " — " + r : ""); }) + "</optgroup>" +
       (TCH.length ? '<optgroup label="' + esc(T("grp_tch")) + '">' + TCH.map(function (t) { var s = t.s[UI] || t.s.en || ""; return '<option value="' + esc(t.n) + '"' + (t.n == sel ? " selected" : "") + ">" + esc(t.n) + (s ? " — " + esc(s) : "") + "</option>"; }).join("") + "</optgroup>" : "") +
       (has ? "" : '<option value="' + esc(sel) + '" selected>' + esc(sel) + "</option>");
   }
-  // the teacher's name and role on the certificate (signature line "Director + teacher")
+  // the second signature: "Director + leadership" uses the chosen leader, "Director + teacher" the chosen teacher
   function withTeacher(d) {
-    var t = teacherOf(d.by);
+    var t = teacherOf(d.by), l = leaderOf(d.by);
+    if (d.signers == 2 && l) {
+      var L0 = d.lang || "kaa", q = (L0 == "ru" ? l.ru : l.n).split(/\s+/);   // leaders are written "Name Surname"
+      d.tName = q.length > 1 ? q[0].charAt(0) + ". " + q.slice(1).join(" ") : q[0];
+      d.tRole = l.r[L0] || l.r.en || "";
+    }
     if (d.signers == 3 && t) {
       var L = d.lang || "kaa", p = (L == "ru" ? t.ru : t.n).split(/\s+/);
       d.tName = p.length > 1 ? p[1].charAt(0) + ". " + p[0] : p[0];
@@ -257,7 +267,7 @@
 
   /* ============================ CREATE ============================ */
   var F = Object.assign({lang: "kaa", tpl: "classic", type: "Achievement", title: "", sub: "", name: "", cls: "", reason: "", date: today(),
-    signers: 2, mark: true, by: ISSUERS[0], notes: "", mode: "one", list: ""}, LS.get("desk_form", {}));
+    signers: 2, mark: true, by: DEFAULT_BY, notes: "", mode: "one", list: ""}, LS.get("desk_form", {}));
   F.date = today(); F.name = ""; F.list = ""; F.cls = ""; F.title = ""; F.sub = ""; F.reason = ""; F.notes = "";
   var pvPage = 0, STU = window.DESK_STUDENTS || {};
   function nameOrder(n) { if (!LS.get("desk_first", true)) return n; var p = String(n).trim().split(/\s+/); return p.length > 1 ? p.slice(1).join(" ") + " " + p[0] : n; }
@@ -331,10 +341,10 @@
       el.addEventListener("input", on); el.addEventListener("change", on);   // some phones only send "change" for lists
     });
     // "Issued by": a searchable list (works the same on every computer and phone)
-    function byLabel() { var t = teacherOf(F.by), s = t ? (t.s[UI] || t.s.en || "") : ""; return esc(F.by == "Director" ? "Direktor" : F.by) + (s ? '<small>' + esc(s) + "</small>" : ""); }
+    function byLabel() { var s = roleOf(F.by); return esc(F.by == "Director" ? "Direktor" : F.by) + (s ? '<small>' + esc(s) + "</small>" : ""); }
     $("#f-by-b").innerHTML = byLabel();
     $("#f-by-b").onclick = function () {
-      var all = ISSUERS.map(function (n) { return {n: n, s: "", g: 0}; }).concat(TCH.map(function (t) { return {n: t.n, s: t.s[UI] || t.s.en || "", g: 1}; }));
+      var all = ISSUERS.map(function (n) { return {n: n, s: n == "Director" ? "" : roleOf(n), g: 0}; }).concat(TCH.map(function (t) { return {n: t.n, s: t.s[UI] || t.s.en || "", g: 1}; }));
       var d = dialog(T("by"), '<input type="search" id="by-q" placeholder="' + esc(T("search")) + '" autocomplete="off"><div class="bylist" id="by-l"></div>', [{label: T("close"), cls: "alt"}]);
       function draw() {
         var q = $("#by-q", d).value.trim().toLowerCase(), g = -1, h = "";
@@ -351,7 +361,7 @@
     };
     // choosing a teacher in "Issued by" switches the signatures to "Director + teacher" (and back)
     function autoSign() {
-      var want = teacherOf(F.by) ? 3 : (F.signers == 3 ? 2 : F.signers);
+      var want = teacherOf(F.by) ? 3 : leaderOf(F.by) && F.signers != 1 ? 2 : (F.signers == 3 ? 2 : F.signers);
       if (want == F.signers) return;
       F.signers = want; $$("#f-signers button").forEach(function (x) { x.setAttribute("aria-pressed", String(x.dataset.v == String(want))); });
     }
@@ -393,7 +403,7 @@
   function changed(k) {
     LS.set("desk_form", {lang: F.lang, tpl: F.tpl, type: F.type, signers: F.signers, mark: F.mark, by: F.by, mode: F.mode});
     $("#one-box").hidden = F.mode != "one"; $("#list-box").hidden = F.mode != "list";
-    if ($("#sg-h")) $("#sg-h").textContent = F.signers == 3 && !teacherOf(F.by) ? T("sign3_h") : "";
+    if ($("#sg-h")) $("#sg-h").textContent = F.signers == 3 && !teacherOf(F.by) ? T("sign3_h") : F.signers == 2 && !leaderOf(F.by) ? T("sign2_h") : "";
     if (k == "type" || k == "lang" || k == "mode" || k == "init") placeholders();
     if (F.mode == "list") {
       var pl = parseList();

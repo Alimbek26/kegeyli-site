@@ -227,3 +227,4 @@ input[type=search]{width:100%;border:1px solid #c9cde0;border-radius:9px;padding
 .byi{display:flex;justify-content:space-between;gap:10px;align-items:center;text-align:left;border:1px solid var(--line);background:#fff;border-radius:10px;padding:10px 12px;cursor:pointer}
 .byi:hover{border-color:var(--navy)}.byi.on{border-color:var(--navy);background:var(--tealbg)}
 .byi span{color:var(--soft);font-size:13px;white-space:nowrap}
+#f-signers button{white-space:normal;line-height:1.25}

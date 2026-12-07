@@ -44,6 +44,15 @@ def supabase():
     return re.search(r"SUPABASE_URL = '([^']+)'", c).group(1), re.search(r"SUPABASE_KEY = '([^']+)'", c).group(1)
 
 
+def leaders():
+    """Leadership for "Issued by" and the second signature (same list as the site's Leadership page), director left out."""
+    try:
+        from teachers import LEADERS, ROLES
+        return [{"n": n, "ru": ru, "r": ROLES.get(r, {})} for n, ru, r in LEADERS if r != "director"]
+    except Exception:
+        return []
+
+
 def page():
     """A portal page: the portal's header, menu, language switch, sign-in and look; the desk inside it."""
     cfg = {"portal": True, "logo": "/logo-512.png"}
@@ -106,7 +115,7 @@ window.DESK_READY = getMe().then(function (me) {{
   return me;
 }});
 </script>
-<script>window.DESK_CFG={json.dumps(cfg)};window.DESK_STUDENTS={json.dumps(students(), ensure_ascii=False)};window.DESK_TEACHERS={json.dumps(teachers(), ensure_ascii=False)};</script>
+<script>window.DESK_CFG={json.dumps(cfg)};window.DESK_STUDENTS={json.dumps(students(), ensure_ascii=False)};window.DESK_TEACHERS={json.dumps(teachers(), ensure_ascii=False)};window.DESK_LEADERS={json.dumps(leaders(), ensure_ascii=False)};</script>
 <script>{_r("qr.js")}</script>
 <script>{_r("cert.js")}</script>
 <script>{_r("i18n.js")}</script>
