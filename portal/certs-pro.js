@@ -5,8 +5,8 @@
 
 let SEL = new Set(), VIS = [], PRINTING = false;
 const FL = { flags: new Set(), subj: '', st: '' };
-const FLAGS = ['missing', 'soon', 'nofield', 'prep', 'none'];
-const FL_ICON = { missing: 'flag', soon: 'clock', nofield: 'pin', prep: 'book', none: 'x' };
+const FLAGS = ['gap', 'missing', 'soon', 'nofield', 'prep', 'none'];
+const FL_ICON = { gap: 'shield', missing: 'flag', soon: 'clock', nofield: 'pin', prep: 'book', none: 'x' };
 
 /* ---------- who is "mine": responsible, helped, group teacher, or the default teacher of a subject still to do ---------- */
 function isMine(s, k) {
@@ -20,6 +20,7 @@ function isMine(s, k) {
 /* ---------- filters ---------- */
 const viewCols = () => (FL.subj ? [FL.subj] : CERT.COLS);
 function flagTest(f, s) {
+  if (f === 'gap') return !!s.req && CERT.COLS.some(k => s.req[k] && s.st[k] === 'r');   // needed for the field, nobody preparing yet
   if (f === 'missing') return !!s.req && s.got < s.need;
   if (f === 'soon') return CERT.COLS.some(k => soonCert(s, k));
   if (f === 'nofield') return !s.req && s.grade >= 8;
@@ -383,3 +384,9 @@ function saveView() {
   };
   d.showModal(); $('vName').select();
 }
+
+/* ---------- coming back to the page after 5 minutes or more: read the class again (others may have changed it) ---------- */
+document.addEventListener('visibilitychange', async () => {
+  if (document.hidden || !CUR || Date.now() - LOADED_AT < 5 * 60e3 || document.querySelector('dialog[open]') || PRINTING) return;
+  const y = scrollY; await openClass(CUR.id); scrollTo(0, y);
+});

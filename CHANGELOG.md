@@ -2,6 +2,16 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-08: Certificate tracker: gaps, parent sheet, screen readers, fresh data
+- **"Needed, nobody on it" filter.** Students whose field needs a subject that nobody is preparing them for
+  (no group, not preparing, not registered). The first filter chip. *Check:* turn it on in any 10–11 class.
+- **Print for parents.** In a student's panel: a one-page A4 summary in Times New Roman (field, required
+  subjects with status, certificates with numbers and dates, upcoming exams, groups, signature lines), in the
+  portal's language. *Check:* open a student → "Print for parents".
+- **Screen readers.** Every cell has a spoken label (student, subject, status, expiry, note).
+- **Fresh data.** Coming back to the tab after 5 minutes or more reloads the class (others may have changed it),
+  keeping your place. *Check:* leave the tracker open, change something on another device, return.
+
 ## 2026-12-08: Certificate tracker: shareable links, saved views, exam dates and notes in cells
 - **The address keeps the view.** Class, filters, subject, status and sort are in the page address, so a copied
   link opens exactly the same view (a link wins over what the device remembers). *Check:* turn on a filter,
