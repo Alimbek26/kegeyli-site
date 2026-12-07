@@ -52,7 +52,7 @@ ${[0, 3].map(f => [...ST].map((k, i) => `<xf xfId="0" fontId="${f}" fillId="${3 
   }
 
   function exportXlsx() {
-    const list = VIS.length ? VIS : [], cols = viewCols(), multi = !!(CUR && CUR.multi), now = CERT.today();
+    const list = SEL.size ? VIS.filter(s => SEL.has(s.i)) : VIS, cols = viewCols(), multi = !!(CUR && CUR.multi), now = CERT.today();
     if (!list.length) return toast(t('ct_none_f'), 'err');
     const title = { v: t('ct_title') + ' · ' + (CUR ? CUR.name : '') + ' · ' + fmtD(localDay()), s: 2 };
     const head = ['№', t('ct_student'), t('ct_class'), t('ct_field')].concat(cols.map(colName), [t('ct_tot'), t('ct_req_done')]).map(v => ({ v, s: 1 }));

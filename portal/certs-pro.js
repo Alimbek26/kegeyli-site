@@ -40,7 +40,8 @@ function stTest(s, k) {
 }
 function visible() {
   const q = normName($('q').value || '');
-  let list = S.filter(s => !q || normName(s.name).includes(q));
+  // a name, a class ("10-a") or a field ("physics", "fizika") — in the language shown
+  let list = S.filter(s => !q || normName(s.name).includes(q) || normName(s.cls) === q || (s.req && normName(fieldText(s)).includes(q)));
   if (CUR && CUR.id === 'mine') list = list.filter(s => CERT.COLS.some(k => isMine(s, k)));
   FL.flags.forEach(f => { list = list.filter(s => flagTest(f, s)); });
   if (FL.st) list = list.filter(s => viewCols().some(k => stTest(s, k)));
@@ -272,6 +273,9 @@ addEventListener('afterprint', () => { if (PRINTING) { PRINTING = false; render(
 
 /* ---------- wiring ---------- */
 (function wire() {
+  // the sticky table header sits just under the portal's top bar, whatever its height
+  const top = () => { const h = document.querySelector('header.top'); document.documentElement.style.setProperty('--ct-top', (h && getComputedStyle(h).position !== 'static' ? h.offsetHeight : 0) + 'px'); };
+  top(); addEventListener('resize', top);
   // filters chosen last time on this device
   try { const v = JSON.parse(localStorage.getItem('ct-fl') || 'null');
     if (v) { (v.f || []).filter(f => FLAGS.includes(f)).forEach(f => FL.flags.add(f)); FL.subj = v.subj || ''; FL.st = v.st || ''; } } catch {}
@@ -292,6 +296,12 @@ addEventListener('afterprint', () => { if (PRINTING) { PRINTING = false; render(
     else { let r = dir[0] > 0 ? tr.nextElementSibling : tr.previousElementSibling; if (r) to = r.querySelector(`button.ct-c[data-k="${b.dataset.k}"]`); }
     if (to) { e.preventDefault(); to.focus(); to.scrollIntoView({ block: 'nearest', inline: 'nearest' }); }
   });
+  // crosshair: the subject under the pointer is highlighted in the header
+  let hlK = null;
+  const hl = (k) => { if (k === hlK) return; hlK = k; $('th').querySelectorAll('th').forEach(th => th.classList.toggle('hl', !!k && !!th.querySelector(`[data-sort="col:${k}"]`))); };
+  $('rows').addEventListener('mouseover', (e) => { const b = e.target.closest('button.ct-c'); hl(b ? b.dataset.k : null); });
+  $('rows').addEventListener('mouseleave', () => hl(null));
+  $('rows').addEventListener('focusin', (e) => { const b = e.target.closest('button.ct-c'); if (b) hl(b.dataset.k); });
   $('tf').addEventListener('click', (e) => { const c = e.target.closest('[data-tk]'); if (c) setSort('col:' + c.dataset.tk); });
   const go = () => {
     if (typeof D === 'undefined' || !D) return setTimeout(go, 150);

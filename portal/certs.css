@@ -480,3 +480,17 @@ i.ga-c { width: 24px; height: 22px; font-size: 12px; cursor: default; }
   .psheet .ps-note { margin-top: 14pt; font-style: italic; }
   .psheet footer { display: flex; justify-content: space-between; margin-top: 28pt; }
 }
+
+/* header stays visible on wide screens: it sticks just under the portal's top bar while the page scrolls.
+   (.ct-tw must not be a scroll box there, or the header would stick inside it instead.) */
+@media (min-width: 1100px) {
+  .ct-tw { overflow: visible; }
+  .ct-t thead th { position: sticky; top: var(--ct-top, 60px); z-index: 3; }
+  .ct-t thead th.ct-nm { z-index: 4; }
+  .ct-t tfoot td { bottom: 0; }
+}
+@media print { .ct-t thead th { position: static; } }
+/* crosshair */
+.ct-t thead th.hl { background: color-mix(in srgb, var(--teal) 22%, var(--tealbg)); }
+.ct-t thead th.hl .ct-sh { color: var(--teal); font-weight: 800; }
+.ct-t tbody tr:hover td.ct-nm { box-shadow: inset 3px 0 0 color-mix(in srgb, var(--teal) 50%, transparent); }
