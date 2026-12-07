@@ -4409,3 +4409,22 @@ button.hu-fld{cursor:pointer}button.hu-fld:hover{border-color:var(--teal)}
 .cm-meter{display:inline-block;width:110px;height:10px;border-radius:5px;background:var(--line);vertical-align:middle;margin-right:8px;overflow:hidden}.cm-meter div{height:100%;background:var(--cm-g)}
 .cm-tip{position:fixed;z-index:50;background:var(--ink);color:var(--bg);font-size:13px;padding:6px 10px;border-radius:8px;pointer-events:none;max-width:280px}
 @media(max-width:760px){.cm-pk{grid-template-columns:1fr}.cm-xl span{font-size:10px}.cm-plot{height:180px}}
+/* club page: preparation groups from the portal (clubprep.py) */
+.cqlead{color:var(--soft);margin:-4px 0 14px}
+.cqgs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:14px}
+.cqg{color:var(--ink);background:var(--card);border:1px solid var(--line);border-top:5px solid var(--c);border-radius:18px;padding:18px;display:flex;flex-direction:column;gap:14px}
+.cqg header{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.cqg h3{margin:0;font-size:20px;line-height:1.25}
+.cqn{flex:none;font-size:13px;font-weight:700;color:var(--c);background:color-mix(in srgb,var(--c) 13%,transparent);border-radius:99px;padding:4px 10px}
+.cqt{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink)}
+.cqt img{width:40px;height:40px;border-radius:50%;object-fit:cover}
+.cqt small,.cqr small{display:block;font-size:12px;color:var(--soft)}.cqt b{font-weight:700}
+a.cqt:hover b{color:var(--c)}
+.cqrs{display:grid;gap:10px}
+.cqr{display:flex;gap:10px;align-items:flex-start}.cqr b{font-weight:600;font-size:16px}
+.cqi{flex:none;width:32px;height:32px;border-radius:10px;display:grid;place-items:center;color:var(--c);background:color-mix(in srgb,var(--c) 12%,transparent)}
+.cqnote{margin:0;font-size:14px;color:var(--soft);border-left:3px solid var(--c);padding-left:10px}
+.cqd summary{cursor:pointer;font-weight:700;padding:6px 0}
+.cqm{list-style:none;margin:6px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+.cqm li{display:inline-flex;gap:6px;align-items:baseline;background:var(--bg);border:1px solid var(--line);border-radius:99px;padding:5px 11px;font-size:14px}
+.cqm span{color:var(--soft);font-size:12px}

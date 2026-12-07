@@ -204,6 +204,7 @@ VIEWS_TXT = {"kaa": ("Bul bet", "Sayt boyınsha jámi", "kóriw"), "en": ("This 
 # Each browser counts once (several open tabs = 1 person). Nothing is stored in the database.
 SB_URL = "https://giktgjvhfsijthmogjna.supabase.co"
 SB_KEY = "sb_publishable_55v3uGbSlNkHDqIPPPzdPw_qrMfp_tp"
+CLB.SB = (SB_URL, SB_KEY)
 ONLINE_TXT = {"kaa": "Házir saytta", "en": "Online now", "uz": "Hozir saytda", "ru": "Сейчас на сайте"}
 WEB3FORMS_KEY = "a9aa2bb5-5bc2-4b33-a802-1eab51f19597"
 FORM_X = {  # sending, sent, failed, mail-fallback hint
