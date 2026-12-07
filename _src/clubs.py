@@ -9,6 +9,7 @@ DESC = L("Oqıwshılarımız sabaqtan tıs shuǵıllanatuǵın klublar: «Jas ak
          "Клубы, где наши ученики занимаются за рамками уроков: «Юные академики» и другие.")
 ICON = ('<path d="M9 3h6"/><path d="M10 3v6L4.500 19a1.500 1.500 0 0 0 1.300 2.200h12.400a1.500 1.500 0 0 0 1.300-2.200L14 9V3"/><path d="M7.500 14h9"/>', "#7c3aed")
 
+SB = ("", "")   # Supabase URL and public key, set by build.py
 T = dict(
  lead=L("Klublarda oqıwshılar sabaqta úyrengenin ámelde qollanadı: joybarlar isleydi, ilimpazlar menen ushırasadı hám jarıslarǵa tayarlanadı.",
         "In our clubs, students put what they learn in class into practice: they work on projects, meet scientists and prepare for competitions.",
@@ -232,7 +233,7 @@ CLUBS.append(dict(key="sat-club", colour="#0b7a8f",
       leader=("Orkenay Jalǵasova", "jalgasova-orkenay", L("ingliz tili muǵallimi", "English teacher", "ingliz tili o‘qituvchisi", "учитель английского языка")),
       teacher=None, where=None, since=None,
       when=L("Siyshembi hám piyshembi, 15:00–17:00", "Tuesday and Thursday, 15:00–17:00", "Seshanba va payshanba, 15:00–17:00", "Вторник и четверг, 15:00–17:00"),
-      days=[2, 4], mtime="15:00", mend="17:00", sat_dates=True, sat_extra=True,
+      days=[2, 4], mtime="15:00", mend="17:00", sat_dates=True, sat_extra=True, prep=["sat"],
       done=_sat_stats(), done_link="achievements/sat/", res_label=L("Barlıq SAT nátiyjeleri", "All SAT results", "Barcha SAT natijalari", "Все результаты SAT"), extra_link=("abroad/sat/", L("SAT qollanbası", "SAT guide", "SAT qo‘llanmasi", "Руководство по SAT")),
       photo=None, join=True, log=[], projects=[], members=[],
       faq=[(L("SAT-qa qalay dizimge alınaman?", "How do I register for the SAT?", "SATga qanday ro‘yxatdan o‘taman?", "Как записаться на SAT?"),
@@ -407,6 +408,9 @@ def club_body(sub, i, up, href):
                 det += f'<span class="clgw">{info["where"][i]}</span>'
             cells += f'<div class="clg" style="--g:{col}"><h3>{nm[i]}</h3>{det or TBC.format(T["tbc"][i])}</div>'
         grp = f'<section class="clsec" id="groups" style="--c:{c["colour"]}"><h2>{T["groups_h"][i]}</h2><div class="clgs">{cells}</div></section>'
+    if c.get("prep"):
+        import clubprep as _CP
+        grp = _CP.section(i, up, href, c["colour"], c["prep"], *SB) + grp
     if c.get("steps"):
         grp += (f'<section class="clsec" id="steps" style="--c:{c["colour"]}"><h2>{T["steps_h"][i]}</h2><ol class="clsteps">'
                 + "".join(f'<li><b>{n + 1}</b><span>{x[i]}</span></li>' for n, x in enumerate(c["steps"])) + '</ol></section>')
@@ -414,6 +418,9 @@ def club_body(sub, i, up, href):
         grp += (f'<section class="clsec" id="stages" style="--c:{c["colour"]}"><h2>{T["stages_h"][i]}</h2><ol class="clstages">'
                 + "".join(f'<li style="--n:{n}"><span>{n + 1}</span>{_A.STAGE[k][i]}</li>' for n, k in enumerate(c["stages"])) + '</ol></section>')
     nav = "".join(f'<a href="#{k}">{T[h][i]}</a>' for k, h in (("about", "about_h"), ("groups", "groups_h"), ("board", "sx_board"), ("planner", "sx_plan"), ("satdates", "sat_h"), ("practice", "sx_prac"), ("why", "why_h"), ("log", "log_h"), ("projects", "proj_h"), ("members", "mem_h"), ("faq", "faq_h")) if (k != "why" or whyh) and (k != "faq" or faqh) and (k != "groups" or c.get("groups")) and (k != "satdates" or c.get("sat_dates")) and (k not in ("board", "planner", "practice") or c.get("sat_extra")))
+    if c.get("prep"):
+        import clubprep as _CP
+        nav = nav.replace('</a>', '</a><a href="#prep">' + _CP.T["h"][i] + '</a>', 1)   # right after "About"
     return (f'<article class="clcard clpage" style="--c:{c["colour"]}">{head}{ph}<p class="clintro">{c["intro"][i]}</p>{lead}{fx}'
             f'{nxt}<p class="btns clbtns">{join}</p></article>'
             f'<nav class="clnav" style="--c:{c["colour"]}">{nav}</nav>'
