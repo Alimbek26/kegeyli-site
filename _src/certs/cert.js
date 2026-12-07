@@ -105,7 +105,7 @@ var CERT = (function () {
     d.lang = TX.title[d.lang] ? d.lang : "kaa";
     var L = d.lang, tpl = ["classic", "modern", "gold", "uni", "portrait"].indexOf(d.tpl) >= 0 ? d.tpl : "classic", el = document.createElement("div");
     el.className = "cert cert-" + tpl + " lang-" + L;
-    var signers = d.signers == 1 ? [["dir"]] : d.signers == 3 && d.tName ? [["tch"], ["dir"]] : [["csl"], ["dir"]];   // the director signs on the right
+    var signers = d.signers == 1 ? [["dir"]] : (d.signers == 3 || d.signers == 2) && d.tName ? [["tch"], ["dir"]] : [["csl"], ["dir"]];   // 2 = director + a leader (or the counselor by default)   // the director signs on the right
     var sig = signers.map(function (s, i) {
       var k = s[0], nm = k == "tch" ? esc(d.tName) : TX[k + "Name"][L], rl = k == "tch" ? esc(d.tRole || "") : TX[k + "Role"][L];
       return '<div class="sg"><div class="sgl">' + (k == "dir" && d.mark !== false ? '<span class="seal">' + TX.seal[L] + "</span>" : "") + '</div>' +
