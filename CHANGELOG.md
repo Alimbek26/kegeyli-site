@@ -2,6 +2,16 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-08: DTM points: targets by field, next-step status, filters, by class
+- **Targets by field** (e.g. Maths + Physics 165, Biology + Chemistry 170): each student is measured against their
+  own field's target; empty = the general target. Saved on this device.
+- **Next step shows what is already happening:** "Registered · exam 28.12.2026", "In group: Fizika A" or
+  "Preparing". If nothing is, a **Register** button marks the student registered in that subject (with Undo).
+- **Quick filters:** All · Below target · Reached · Expire before admission, with counts.
+- **By class:** students with a field, average guaranteed points, reached / below target, expiring certificates.
+- Check: DTM points → Targets by field → set Maths + Physics to 100: those students show "Target reached (100)",
+  others keep 150. Clear the box to go back.
+
 ## 2026-12-08: DTM points: target, "what if", where to focus, parent sheet
 - **Target** (150 to start; e.g. last year's grant score; remembered): every bar has a target line, each student
   shows "target reached" or how many more points are needed and what share of the remaining test that is, and

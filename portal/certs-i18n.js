@@ -447,5 +447,17 @@ Object.assign(TR, {
   dtm_print_h: L('DTM ballı ({d} sánesine)', 'DTM points (on {d})', 'DTM ballari ({d} holatiga)', 'Баллы DTM (на {d})'),
   dtm_r6: L('Sertifikat ballı bar orın sol baldı saqlaydı; test tek sertifikatı joq orınlarda esaplanadı.', 'A place with certificate points keeps them; the test is counted only where there is no certificate.',
     'Sertifikat bali bor joy shu ballni saqlaydi; test faqat sertifikati yo‘q joylarda hisoblanadi.', 'Место с баллами сертификата сохраняет их; тест считается только там, где сертификата нет.'),
+  dtm_tf: L('Baǵdarlar boyınsha maqset', 'Targets by field', 'Yo‘nalishlar bo‘yicha maqsad', 'Цели по направлениям'),
+  dtm_tf_d: L('Bos qalsa ulıwma maqset ({t}) alınadı. Usı qurılmada saqlanadı.', 'Empty = the general target ({t}). Saved on this device.', 'Bo‘sh qolsa umumiy maqsad ({t}) olinadi. Shu qurilmada saqlanadi.', 'Пусто = общая цель ({t}). Сохраняется на этом устройстве.'),
+  dtm_tf_n: L('{n} oqıwshı', '{n} students', '{n} o‘quvchi', 'учеников: {n}'),
+  dtm_k_target2: L('Óz maqsetine jetken', 'Reach their target', 'O‘z maqsadiga yetgan', 'Достигли своей цели'),
+  dtm_f_below: L('Maqsetten tómen', 'Below target', 'Maqsaddan past', 'Ниже цели'),
+  dtm_f_ok: L('Maqsetke jetken', 'Reached', 'Maqsadga yetgan', 'Достигли'),
+  dtm_none_f: L('Bul filtrde oqıwshı joq.', 'No students match this filter.', 'Bu filtrda o‘quvchi yo‘q.', 'Нет учеников под этот фильтр.'),
+  dtm_st_reg: L('Dizimge alınǵan · imtixan {d}', 'Registered · exam {d}', 'Ro‘yxatdan o‘tgan · imtihon {d}', 'Записан · экзамен {d}'),
+  dtm_st_reg0: L('Dizimge alınǵan', 'Registered', 'Ro‘yxatdan o‘tgan', 'Записан'),
+  dtm_st_grp: L('Toparda: {g}', 'In group: {g}', 'Guruhda: {g}', 'В группе: {g}'),
+  dtm_st_prep: L('Tayarlanıp atır', 'Preparing', 'Tayyorlanmoqda', 'Готовится'),
+  dtm_cls_h: L('Klasslar boyınsha', 'By class', 'Sinflar bo‘yicha', 'По классам'),
 });
 applyI18n();

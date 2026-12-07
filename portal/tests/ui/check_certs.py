@@ -35,7 +35,8 @@ DATA = json.dumps({'classes': classes, 'teacher_classes': [], 'teachers': [], 's
   'cert_groups': [], 'cert_group_members': [], 'notifications': []}, ensure_ascii=False)
 DATA_OPP = json.dumps({**json.loads(DATA), 'cert_groups': GROUPS, 'cert_group_members': MEMBERS, 'cert_mocks': MOCKS, 'cert_mock_scores': SCORES}, ensure_ascii=False)
 DATA_DTM = json.dumps({**json.loads(DATA), 'cert_plans': [{'student_id': 's0', 'block1': 'ma', 'block2': 'fiz', 'native': 'kaa'},
-  {'student_id': 's1', 'block1': 'tar', 'block2': 'en', 'native': 'kaa'}]}, ensure_ascii=False)
+  {'student_id': 's1', 'block1': 'tar', 'block2': 'en', 'native': 'kaa'}],
+  'cert_tracks': json.loads(DATA)['cert_tracks'] + [{'student_id': 's1', 'subject': 'en', 'status': 'registered', 'exam_date': d(20), 'teacher_slug': None, 'helped_slug': None, 'note': None}]}, ensure_ascii=False)
 FAKE = open(os.path.join(HERE, 'fake-supabase.js'), encoding='utf-8').read()
 problems = []
 def need(ok, what):
@@ -222,6 +223,29 @@ with sync_playwright() as pw:
     need('Reach the target (100)' in (p.text_content('.dtm-ks') or '') and p.locator('.dtm-goal.ok').count() >= 1, 'changing the target updates the count and the rows')
     need(p.locator('.dtm-tg').count() >= 2, 'the target is drawn as a line on each bar')
     p.fill('#dtT', '150'); p.dispatch_event('#dtT', 'change'); p.wait_for_timeout(200)
+    # targets by field, filters, status of the next step, by class, register
+    dana = p.locator('.dtm-row', has_text='Úlgieva Dana').text_content() or ''
+    need('Registered' in dana and 'exam' in dana, 'next step shows what is already happening (registered, exam date)')
+    p.click('[data-dtf="below"]'); p.wait_for_timeout(150)
+    need(p.locator('.dtm-row').count() == 2, 'filter: below target')
+    p.click('[data-dtf="ok"]'); p.wait_for_timeout(150)
+    need(p.locator('.dtm-row').count() == 0 and 'No students match' in (p.text_content('#dtBody') or ''), 'filter: reached (none yet), with a message')
+    p.click('[data-dtf="all"]'); p.wait_for_timeout(150)
+    p.click('#dtTfs summary'); p.fill('[data-tf="ma|fiz"]', '100'); p.dispatch_event('[data-tf="ma|fiz"]', 'change'); p.wait_for_timeout(200)
+    need('Reach their target' in (p.text_content('.dtm-ks') or '') and 'Target reached (100)' in (p.locator('.dtm-row', has_text='Testov Aziz').text_content() or ''),
+         'a target for one field (Maths + Physics = 100) applies only to its students')
+    need('46 more' not in (p.text_content('#dtBody') or '') and '70.8 more' in (p.text_content('#dtBody') or ''), '…other fields keep the general target')
+    p.fill('[data-tf="ma|fiz"]', ''); p.dispatch_event('[data-tf="ma|fiz"]', 'change'); p.wait_for_timeout(200)
+    need(p.evaluate("localStorage.getItem('dtm-tf')") == '{}', 'clearing a field target goes back to the general one')
+    p.click('.dtm-cls summary'); p.wait_for_timeout(150)
+    need(p.locator('.dtm-ct tbody tr').count() == 2, 'by class: one line per class')
+    p.screenshot(path=f'{OUT}/dtm-v3.png', full_page=True)
+    p.evaluate('window.__WRITES = []')
+    p.locator('.dtm-row', has_text='Testov Aziz').locator('[data-dtr]').click(); p.wait_for_timeout(200)
+    p.fill('#mexam', d(40)); p.click('#mok'); p.wait_for_timeout(500)
+    w = p.evaluate('window.__WRITES')
+    need(any(x['name'] == 'cert_tracks' and x['op'] == 'insert' and x['v'][0]['subject'] == 'fiz' for x in w), '"Register" on the next step marks the student registered in that subject')
+    p.wait_for_selector('.dtm-row', timeout=5000); p.wait_for_timeout(200)
     p.fill('#dtQ', 'Úlgieva'); p.wait_for_timeout(200)
     need(p.locator('.dtm-row').count() == 1, 'search by name')
     p.fill('#dtQ', '')
