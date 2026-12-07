@@ -124,3 +124,11 @@ dialog.ct-dlg form { padding: 0; }
 .ca-drop:hover .ca-dz, .ca-drop:focus-within .ca-dz { border-color: var(--teal, #0f766e); }
 .ca-drop.on .ca-dz { border-style: solid; border-color: var(--cm-g, #15803d); background: color-mix(in srgb, var(--cm-g, #15803d) 8%, transparent); }
 @media (max-width: 560px) { .ca-grid { grid-template-columns: 1fr; } }
+/* sorting (certs.js sortSetup) */
+.ct-sortl { display: flex; align-items: center; gap: 6px; border: 1px solid var(--line); border-radius: 10px; padding: 0 4px 0 10px; background: var(--card, #fff); color: var(--muted); }
+.ct-sortl select { border: 0; background: transparent; min-height: 42px; font: inherit; font-size: 15px; color: var(--ink, inherit); max-width: 260px; cursor: pointer; }
+.ct-sh { all: unset; cursor: pointer; padding: 2px 4px; border-radius: 6px; }
+.ct-sh:hover { color: var(--teal); text-decoration: underline; }
+.ct-sh:focus-visible { outline: 2px solid var(--teal); }
+.ct-sh.on { color: var(--teal); font-weight: 800; }
+@media (max-width: 640px) { .ct-tools { flex-wrap: wrap; } .ct-sortl { flex: 1 1 100%; } .ct-sortl select { max-width: none; flex: 1; } }
