@@ -4287,3 +4287,6 @@ button.hu-fld{cursor:pointer}button.hu-fld:hover{border-color:var(--teal)}
 .cm-note{margin:0;font-size:14px;color:var(--soft)}
 @media(max-width:760px){.cm-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.cm-bar select{max-width:none}.cm-t .cm-nm{min-width:150px}.cm-rk{display:none}.cm-classes{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px;scroll-snap-type:x proximity}.cm-ch{flex:none;scroll-snap-align:start}}
 .cm-kn{background:var(--cm-rb);box-shadow:inset 0 -3px 0 var(--cm-r)}
+
+/* LiveInternet badge in the footer bar: quiet grey until hovered */
+.lvi{display:inline-flex;align-items:center}.lvi a{display:block;line-height:0;border-radius:6px;padding:3px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);transition:background .2s,border-color .2s}.lvi img{display:block;border-radius:3px;filter:grayscale(1) brightness(1.15);opacity:.6;transition:filter .25s,opacity .25s}.lvi a:hover,.lvi a:focus-visible{background:rgba(255,255,255,.12);border-color:rgba(242,177,52,.55)}.lvi a:hover img,.lvi a:focus-visible img{filter:none;opacity:1}@media(prefers-reduced-motion:reduce){.lvi a,.lvi img{transition:none}}@media print{.lvi{display:none!important}}
