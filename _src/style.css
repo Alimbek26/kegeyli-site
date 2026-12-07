@@ -4473,3 +4473,17 @@ a.cqt:hover b{color:var(--c)}
 @media (prefers-color-scheme:dark){.lc-b{background:rgba(76,195,217,.14);color:#4cc3d9}.lc-k>b,.lc-fn{color:#4cc3d9}.lc-b.k-ielts{background:rgba(167,139,250,.16);color:#c4b5fd}.lc-b.k-sat{background:rgba(56,189,248,.14);color:#7dd3fc}}
 :root[data-theme=dark] .lc-b{background:rgba(76,195,217,.14);color:#4cc3d9}:root[data-theme=dark] .lc-k>b,:root[data-theme=dark] .lc-fn{color:#4cc3d9}
 :root[data-theme=light] .lc-b{background:#e6f4f6;color:#0b7a8f}:root[data-theme=light] .lc-k>b,:root[data-theme=light] .lc-fn{color:#0b7a8f}
+/* home: new certificates (certwall.py) */
+.cwall .cw-h{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:16px}
+.cwall .cw-h h2{margin:0 0 4px}.cwall .cw-h p{margin:0;color:var(--soft)}
+.cw-all{font-weight:700;white-space:nowrap}
+.cw-l{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(250px,1fr);gap:12px;overflow-x:auto;padding:4px 2px 12px;scroll-snap-type:x mandatory}
+.cw-c{scroll-snap-align:start;display:flex;gap:12px;align-items:center;padding:14px;border-radius:16px;background:var(--card);border:1px solid var(--line);text-decoration:none;color:var(--ink);transition:transform .15s,box-shadow .15s}
+a.cw-c:hover{transform:translateY(-2px);box-shadow:0 10px 24px rgba(0,0,0,.08)}
+.cw-b{flex:none;width:58px;height:58px;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#e6f4f6;color:#0b7a8f}
+.cw-b b{font:800 19px/1 Inter,sans-serif}.cw-b small{font-size:10.5px;font-weight:700;opacity:.85;margin-top:2px}
+.cw-b.k-ielts{background:#f3e8ff;color:#7c3aed}.cw-b.k-sat{background:#e0f2fe;color:#0369a1}
+.cw-t{display:flex;flex-direction:column;gap:2px;min-width:0}.cw-t b{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cw-t small{color:var(--soft);font-size:13px}.cw-t em{font-style:normal;font-size:12px;font-weight:700;color:#15803d}
+:root[data-theme=dark] .cw-b{background:rgba(76,195,217,.14);color:#4cc3d9}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .cw-b{background:rgba(76,195,217,.14);color:#4cc3d9}}

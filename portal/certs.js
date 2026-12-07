@@ -20,6 +20,7 @@ const tName = (s) => (D.teachers[s] ? L4(D.teachers[s]) : TNAME[s] || s);
 const fmtD = (d) => (d ? String(d).slice(0, 10).split('-').reverse().join('.') : '');
 const dfltOf = (st, k) => ((D.dflt[st.cls] || {})[k] || []);
 
+const START_HASH = location.hash;
 (async () => {
   ME = await getMe();
   if (!ME) return location.replace('index.html?next=' + encodeURIComponent(location.pathname + location.search));
@@ -58,7 +59,8 @@ const dfltOf = (st, k) => ((D.dflt[st.cls] || {})[k] || []);
   $('bTeach').innerHTML = TEACH.map(s => `<option value="${esc(s)}">${esc(tName(s))}</option>`).join('');
   $('bSubj').onchange = () => { const dl = (D.dflt[CUR.name] || {})[$('bSubj').value] || []; if (dl[0]) $('bTeach').value = dl[0]; };
   if (pick) openClass(pick);
-  if (location.hash === '#groups' && typeof showTab === 'function') showTab('g');
+  const hs = { '#groups': 'g', '#import': 'i', '#check': 'c', '#report': 'r' }[START_HASH];
+  if (hs && typeof showTab === 'function') showTab(hs);
 })();
 
 function classChips() {
@@ -77,7 +79,7 @@ async function openClass(id) {
   const multi = SCOPES.includes(id);
   CUR = multi ? { id, name: t('ct_sc_' + id), multi: true } : CLS.find(c => c.id === id); if (!CUR) return;
   try { localStorage.setItem('ct-class', multi ? id : CUR.name); } catch {}
-  history.replaceState(null, '', location.pathname + '?c=' + encodeURIComponent(multi ? id : CUR.name));
+  history.replaceState(null, '', location.pathname + '?c=' + encodeURIComponent(multi ? id : CUR.name) + location.hash);
   CAN = multi ? (ADMIN || MYHEAD.length > 0) : (ADMIN || MYHEAD.includes(CUR.id));
   if (typeof clearSel === 'function') clearSel();
   classChips();

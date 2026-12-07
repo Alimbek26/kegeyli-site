@@ -65,8 +65,7 @@ function card(g,mem){
    (g[15]?'<p class="cqnote">'+esc(g[15])+'</p>':'')+
    '<details class="cqd"'+(mem.length&&mem.length<=12?' open':'')+'><summary>'+esc(T.stu)+' · '+mem.length+'</summary>'+ml+'</details></article>';
 }
-fetch(D.sb[0]+'/rest/v1/rpc/cert_matrix',{method:'POST',headers:{apikey:D.sb[1],Authorization:'Bearer '+D.sb[1],'Content-Type':'application/json'},body:'{}'})
- .then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(x){
+cmGet(D.sb[0]+'/rest/v1/rpc/cert_matrix',D.sb[1]).then(function(x){
   var S=x.s||[],gs=[],M={};(x.m||[]).forEach(function(r){var s=S[r[0]];if(s)(M[r[1]]=M[r[1]]||[]).push(s)});
   var GG=[],st={},te={},sj={};(x.g||[]).forEach(function(g,i){if((!D.subj.length||D.subj.indexOf(g[0])>=0)&&(!D.teacher||g[2]===D.teacher)){GG.push([g,M[i]||[]]);(M[i]||[]).forEach(function(m){st[m[0]+'|'+m[1]]=1});if(g[2]||g[3])te[g[2]||g[3]]=1;sj[g[0]]=1}});
   var order=Object.keys(D.cols||{});GG.sort(function(a,b){return (order.indexOf(a[0][0])-order.indexOf(b[0][0]))||String(a[0][1]).localeCompare(String(b[0][1]))});
@@ -106,18 +105,18 @@ def teacher(i, up, href, slug_, sb_url, sb_key, svg_h2):
     d = json.loads(_data(i, up, href, [], sb_url, sb_key, True)); d.pop("page"); d["teacher"] = slug_; d["tn"] = {}
     return (f'<section class="tpsec" id="tp-prep" hidden style="--c:#0f766e"><h2>{svg_h2} {T["h"][i]}</h2>'
             f'<p class="cqlead">{T["p"][i]} <a href="{href(SUB)}">{T["all"][i]} →</a></p><div id="clprep" aria-live="polite"></div>'
-            f'<script>var CPD={json.dumps(d, ensure_ascii=False, separators=(",", ":"))};{JS}</script></section>')
+            f'<script>var CPD={json.dumps(d, ensure_ascii=False, separators=(",", ":"))};{CMX.CMGET}{JS}</script></section>')
 
 
 def section(i, up, href, colour, subj, sb_url, sb_key):
     return (f'<section class="clsec" id="prep" style="--c:{colour}"><h2>{T["h"][i]}</h2><p class="cqlead">{T["p"][i]} '
             f'<a href="{href(SUB)}">{T["all"][i]} →</a></p>'
             f'<div id="clprep" aria-live="polite"><p class="clempty">{T["load"][i]}</p></div>'
-            f'<script>var CPD={_data(i, up, href, subj, sb_url, sb_key)};{JS}</script></section>')
+            f'<script>var CPD={_data(i, up, href, subj, sb_url, sb_key)};{CMX.CMGET}{JS}</script></section>')
 
 
 def page(i, up, href, sb_url, sb_key):
     return (f'<p class="lead2">{P["lead"][i]}</p>'
             f'<div id="clprep" class="cqpage" style="--c:#0f766e" aria-live="polite"><p class="clempty">{T["load"][i]}</p></div>'
             f'<p class="btns"><a class="btn s" href="{href(CMX.SUB)}">{P["matrix"][i]} →</a></p>'
-            f'<script>var CPD={_data(i, up, href, [], sb_url, sb_key, True)};{JS}</script>')
+            f'<script>var CPD={_data(i, up, href, [], sb_url, sb_key, True)};{CMX.CMGET}{JS}</script>')

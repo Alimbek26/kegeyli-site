@@ -9,17 +9,21 @@ const canCreateGroup = () => ADMIN || MYHEAD.length > 0;
 const canEditGroup = (g) => ADMIN || (g && ME && g.created_by === ME.user.id);
 const clsName = (id) => (CLS.find(c => c.id === id) || {}).name || '';
 
-/* ---------- tabs ---------- */
+/* ---------- tabs: students · groups · import · data check · report ---------- */
+const TABS = { s: 'viewS', g: 'viewG', i: 'viewI', c: 'viewC', r: 'viewR' };
+const TAB_HASH = { g: '#groups', i: '#import', c: '#check', r: '#report' };
 function showTab(which) {
-  const g = which === 'g';
-  $('viewS').hidden = g; $('viewG').hidden = !g;
-  $('tabS').classList.toggle('on', !g); $('tabG').classList.toggle('on', g);
-  $('tabS').setAttribute('aria-selected', String(!g)); $('tabG').setAttribute('aria-selected', String(g));
-  try { history.replaceState(null, '', location.pathname + location.search + (g ? '#groups' : '')); } catch {}
-  if (g) loadGroups();
+  Object.entries(TABS).forEach(([k, v]) => {
+    const on = k === which, b = $('tab' + k.toUpperCase());
+    $(v).hidden = !on; b.classList.toggle('on', on); b.setAttribute('aria-selected', String(on));
+  });
+  try { history.replaceState(null, '', location.pathname + location.search + (TAB_HASH[which] || '')); } catch {}
+  if (which === 'g') loadGroups();
+  if (which === 'i' && typeof importView === 'function') importView();
+  if (which === 'c' && typeof checkView === 'function') checkView();
+  if (which === 'r' && typeof reportView === 'function') reportView();
 }
-$('tabS').onclick = () => showTab('s');
-$('tabG').onclick = () => showTab('g');
+Object.keys(TABS).forEach(k => { $('tab' + k.toUpperCase()).onclick = () => showTab(k); });
 $('gNew').onclick = () => (canCreateGroup() ? groupEditor(null) : toast(t('cg_cant_create'), 'err'));
 $('gSubj').onchange = renderGroups;
 
