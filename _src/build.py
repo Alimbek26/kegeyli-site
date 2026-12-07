@@ -1617,7 +1617,7 @@ alt="" style="border:0" width="88" height="15"/></a><!--/LiveInternet--></span><
 function get(x,id){{return fetch("https://"+C+".goatcounter.com/counter/"+encodeURIComponent(x)+".json").then(function(r){{if(!r.ok)throw 0;return r.json()}}).then(function(j){{document.getElementById(id).textContent=j.count;return 1}})}}
 if(!/^(localhost|127\\.)/.test(location.hostname))Promise.all([get(p,"gcp").catch(function(){{document.getElementById("gcp").textContent="—";return 0}}),get("TOTAL","gct").catch(function(){{return 0}})]).then(function(r){{if(r[0]||r[1])document.getElementById("gcv").hidden=false}})}})();</script>
 <script>(function(){{if(/^(localhost|127\\.)/.test(location.hostname)||!window.WebSocket)return;
-function go(){{var s=document.createElement("script");s.src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2";s.async=true;s.onload=function(){{try{{
+function go(){{var s=document.createElement("script");s.src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0";s.async=true;s.onload=function(){{try{{
 var id;try{{id=localStorage.getItem("kq-vid");if(!id){{id=Math.random().toString(36).slice(2)+Date.now().toString(36);localStorage.setItem("kq-vid",id)}}}}catch(e){{id=Math.random().toString(36).slice(2)}}
 var sb=supabase.createClient("{SB_URL}","{SB_KEY}",{{auth:{{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}}}});
 var ch=sb.channel("site-online",{{config:{{presence:{{key:id}}}}}}),box=document.getElementById("onl"),n=document.getElementById("onc");

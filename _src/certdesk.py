@@ -101,7 +101,7 @@ def page():
 </main>
 <nav class="btabs" id="btabs" role="tablist"></nav>
 <div id="print"></div>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0"></script>
 <script src="i18n.js?v={v}"></script>
 <script src="config.js?v={v}"></script>
 <script>
