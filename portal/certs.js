@@ -60,7 +60,7 @@ const START_HASH = location.hash;
   $('bTeach').innerHTML = TEACH.map(s => `<option value="${esc(s)}">${esc(tName(s))}</option>`).join('');
   $('bSubj').onchange = () => { const dl = (D.dflt[CUR.name] || {})[$('bSubj').value] || []; if (dl[0]) $('bTeach').value = dl[0]; };
   if (pick) openClass(pick);
-  const hs = { '#groups': 'g', '#import': 'i', '#check': 'c', '#report': 'r' }[START_HASH];
+  const hs = { '#groups': 'g', '#opps': 'o', '#import': 'i', '#check': 'c', '#report': 'r' }[START_HASH];
   if (hs && typeof showTab === 'function') showTab(hs);
 })();
 
@@ -88,11 +88,24 @@ async function openClass(id) {
   $('ro').hidden = CAN; $('bulk').hidden = multi || !CAN;
   $('rows').innerHTML = `<tr><td><div class="skel" style="height:160px"></div></td></tr>`; $('sum').innerHTML = '';
   const clsIds = id === 'senior' ? CLS.filter(c => c.grade >= 10).map(c => c.id) : multi ? CLS.map(c => c.id) : [id];
+  const r = await loadScope(clsIds, multi);
+  if (CUR.id !== id) return;   // another class was chosen meanwhile
+  if (r.error) { $('rows').innerHTML = `<tr><td>${emptyState(r.shield ? 'shield' : 'x', r.error)}</td></tr>`; return; }
+  ({ STU, S, CROW, CT_NOTES, GRP, GMEM } = r);
+  LOADED_AT = Date.now();
+  render();
+  if (typeof panelAfterLoad === 'function') panelAfterLoad();
+}
+
+/* Read students of some classes with their field, preparation, certificates and groups, and build the
+   rows the tracker shows. Used by openClass (Students tab) and by the Opportunities tab (certs-opps.js). */
+async function loadScope(clsIds, multi) {
+  let STU, S, CROW = {}, CT_NOTES = {}, GRP, GMEM;
   const st = await fetchAll(() => sb.from('students').select('id, full_name, current_class_id').in('current_class_id', clsIds).eq('status', 'studying').order('full_name').order('id'));
-  if (st.error) { $('rows').innerHTML = `<tr><td>${emptyState('x', niceError(st.error))}</td></tr>`; return; }
+  if (st.error) return { error: niceError(st.error) };
   STU = st.data || [];
   const ids = STU.map(s => s.id), inSet = new Set(ids);
-  if (!ids.length) { S = []; render(); return; }
+  if (!ids.length) return { STU, S: [], CROW, CT_NOTES, GRP: [], GMEM: [] };
   // one class: ask only for its students; several classes: read the (small) tables whole and keep this scope
   const pick = (tbl, cols) => multi ? fetchAll(() => sb.from(tbl).select(cols).order(tbl === 'student_exam_certificates' ? 'id' : 'student_id'))
     : sb.from(tbl).select(cols).in('student_id', ids);
@@ -104,14 +117,12 @@ async function openClass(id) {
     sb.from('cert_groups').select('*').order('subject').order('title'),
     multi ? fetchAll(() => sb.from('cert_group_members').select('group_id, student_id').order('group_id')) : sb.from('cert_group_members').select('group_id, student_id').in('student_id', ids)
   ]);
-  if (CUR.id !== id) return;   // another class was chosen meanwhile
   // groups are optional: before sql/30 is run the page still works without them
   GRP = gq.error ? [] : (gq.data || []); GMEM = gm.error ? [] : (gm.data || []).filter(m => inSet.has(m.student_id));
   const err = p.error || tr.error || ce.error;
-  if (err) { $('rows').innerHTML = `<tr><td>${emptyState('shield', tableMissing(err) ? t('ct_not_ready') : niceError(err))}</td></tr>`; return; }
+  if (err) return { error: tableMissing(err) ? t('ct_not_ready') : niceError(err), shield: true };
   const idx = {}; STU.forEach((s, i) => { idx[s.id] = i; });
   const plan = {}; (p.data || []).forEach(r => { if (inSet.has(r.student_id)) plan[r.student_id] = r; });
-  CT_NOTES = {}; CROW = {};
   const certs = (ce.data || []).filter(r => inSet.has(r.student_id));
   certs.forEach(r => { CROW[r.id] = r; });
   const raw = {
@@ -124,9 +135,7 @@ async function openClass(id) {
   raw.m = GMEM.filter(m => m.group_id in gix && m.student_id in idx).map(m => [idx[m.student_id], gix[m.group_id]]);
   S = CERT.build(raw);
   S.forEach((x, i) => { x.classId = STU[i].current_class_id; });
-  LOADED_AT = Date.now();
-  render();
-  if (typeof panelAfterLoad === 'function') panelAfterLoad();
+  return { STU, S, CROW, CT_NOTES, GRP, GMEM };
 }
 
 function summary() {

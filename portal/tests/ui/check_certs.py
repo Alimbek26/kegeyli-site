@@ -20,10 +20,20 @@ certs = [{'id': 1, 'student_id': 's0', 'subject': 'Matematika', 'scope': 'nation
           'issued_by': 'Agentlik', 'valid_from': d(-20), 'valid_to': d(1075), 'note': None, 'file_id': 'f1', 'file_key': None, 'eduerp_id': None, 'added_by': None, 'added_at': d(-20) + 'T10:00:00Z'},
          {'id': 2, 'student_id': 's0', 'subject': 'Ingliz tili', 'scope': 'international', 'cert_type': 'IELTS (Academic)', 'level': 'B2', 'result': '6.5', 'cert_number': None,
           'issued_by': 'British Council', 'valid_from': d(-700), 'valid_to': d(30), 'note': None, 'file_id': None, 'file_key': None, 'eduerp_id': None, 'added_by': None, 'added_at': None}]
+def cert(i, sid, subj, lv, res):
+    return {'id': i, 'student_id': sid, 'subject': subj, 'scope': 'national', 'cert_type': NAT, 'level': lv, 'result': res, 'cert_number': None, 'issued_by': None,
+            'valid_from': d(-100), 'valid_to': d(900), 'note': None, 'file_id': None, 'file_key': None, 'eduerp_id': None, 'added_by': None, 'added_at': None}
+certs += [cert(10, 's1', 'Tarix', 'C', '49.5'), cert(11, 's3', 'Matematika', 'C+', '54.2'), cert(12, 's5', 'Fizika', 'B', '57'), cert(13, 's5', 'Biologiya', 'B+', '61')]
+GROUPS = [{'id': 1, 'subject': 'fiz', 'title': 'Fizika A', 'teacher_slug': None, 'tutor': 'Test Ustaz', 'days': [2, 4], 'start_time': '15:00', 'end_time': '16:30', 'place': 'school', 'room': '12',
+           'centre': None, 'address': None, 'map_url': None, 'starts_on': None, 'ends_on': None, 'exam_date': None, 'note': None, 'active': True, 'created_by': None}]
+MEMBERS = [{'group_id': 1, 'student_id': 's0'}, {'group_id': 1, 'student_id': 's2'}]
+MOCKS = [{'id': 1, 'group_id': 1, 'title': 'Sınaq 1', 'taken_on': d(-14), 'max_score': 100}, {'id': 2, 'group_id': 1, 'title': 'Sınaq 2', 'taken_on': d(-3), 'max_score': 100}]
+SCORES = [{'mock_id': 1, 'student_id': 's0', 'score': 72}, {'mock_id': 2, 'student_id': 's0', 'score': 78}, {'mock_id': 1, 'student_id': 's2', 'score': 55}, {'mock_id': 2, 'student_id': 's2', 'score': 65}]
 DATA = json.dumps({'classes': classes, 'teacher_classes': [], 'teachers': [], 'students': students, 'student_exam_certificates': certs,
   'cert_plans': [{'student_id': 's0', 'block1': 'ma', 'block2': 'fiz', 'native': 'kaa'}],
   'cert_tracks': [{'student_id': 's0', 'subject': 'tar', 'status': 'registered', 'exam_date': d(5), 'teacher_slug': None, 'helped_slug': None, 'note': 'Qosımsha sabaq sárshembi'}],
   'cert_groups': [], 'cert_group_members': [], 'notifications': []}, ensure_ascii=False)
+DATA_OPP = json.dumps({**json.loads(DATA), 'cert_groups': GROUPS, 'cert_group_members': MEMBERS, 'cert_mocks': MOCKS, 'cert_mock_scores': SCORES}, ensure_ascii=False)
 FAKE = open(os.path.join(HERE, 'fake-supabase.js'), encoding='utf-8').read()
 problems = []
 def need(ok, what):
@@ -37,14 +47,14 @@ srv = socketserver.TCPServer(('127.0.0.1', 0), Quiet); port = srv.server_address
 threading.Thread(target=srv.serve_forever, daemon=True).start()
 URL = f'http://127.0.0.1:{port}/portal/certs.html?c=10-A'
 
-def page(br, width, url=None):
+def page(br, width, url=None, data=None):
     ctx = br.new_context(viewport={'width': width, 'height': 820}, is_mobile=width <= 420, has_touch=width <= 420)
-    ctx.add_init_script(f"window.__DATA = {DATA}; window.__ROLE = 'admin'; localStorage.setItem('portal-lang', 'en');")
+    ctx.add_init_script(f"window.__DATA = {data or DATA}; window.__ROLE = 'admin'; localStorage.setItem('portal-lang', 'en');")
     ctx.route(re.compile(r'https://cdn\.jsdelivr\.net/npm/@supabase/.*'), lambda r: r.fulfill(body=FAKE, content_type='application/javascript'))
     ctx.route(re.compile(r'https://fonts\.(googleapis|gstatic)\.com/.*'), lambda r: r.abort())
     p = ctx.new_page(); errs = []
     p.on('pageerror', lambda e: errs.append(str(e)))
-    p.goto(url or URL); p.wait_for_selector('#rows .ct-c', timeout=8000); p.wait_for_timeout(300)
+    p.goto(url or URL); p.wait_for_selector('#rows .ct-c', state='attached', timeout=8000); p.wait_for_timeout(300)
     return ctx, p, errs
 
 with sync_playwright() as pw:
@@ -150,6 +160,28 @@ with sync_playwright() as pw:
     p.wait_for_timeout(200)
     need('1 ' in (p.evaluate("[...document.querySelectorAll('.toast, [role=status]')].map(e=>e.textContent).join(' | ')") or ''), 'Excel exports only the selected students when some are ticked')
     need(not errs, f'no JavaScript errors (round 5) {errs[:2]}')
+    ctx.close()
+    # 15. Opportunities: who is ready to register (mock tests), who should retake (points to the next level)
+    ctx, p, errs = page(br, 1280, URL + '#opps', DATA_OPP)
+    p.wait_for_selector('#opReady', timeout=8000); p.wait_for_timeout(400)
+    ready = p.text_content('#opReady') or ''
+    need('Testov Aziz' in ready and 'Physics' in ready, 'ready list: a student whose last two mocks average above the pass mark')
+    need('Mısalov Erjan' in (p.text_content('#opAlmost') or ''), 'almost-ready list: last mock within 10% of the pass mark')
+    first = p.locator('#opRetake tbody tr').first.text_content() or ''
+    need('Sınaqova Malika' in first and '2.8' in first, 'retake list: closest to the next level first, with the points still needed')
+    need('46' not in (p.text_content('#opLv') or '') and '57' in (p.text_content('#opLv') or ''), 'level boundaries are learned from the school\'s own certificates and shown')
+    bio = [r for r in p.locator('#opRetake tbody tr').all_text_contents() if 'Biology' in r]
+    need(bio and 'A' in bio[0] and 'A+' not in bio[0] and '?' in bio[0], 'retake shows the very next level, with "?" when its boundary is not known yet')
+    p.fill('#opTh', '80'); p.dispatch_event('#opTh', 'change'); p.wait_for_timeout(300)
+    need('Testov Aziz' not in (p.text_content('#opReady') or '') and 'Testov Aziz' in (p.text_content('#opAlmost') or ''), 'changing the pass mark moves students between lists')
+    p.fill('#opTh', '70'); p.dispatch_event('#opTh', 'change'); p.wait_for_timeout(300)
+    p.evaluate('window.__WRITES = []')
+    p.locator('#opReady [data-reg]').first.click(); p.wait_for_timeout(200)
+    p.fill('#mexam', d(30)); p.click('#mok'); p.wait_for_timeout(500)
+    w = p.evaluate('window.__WRITES')
+    need(any(x['name'] == 'cert_tracks' and x['op'] == 'insert' and x['v'][0]['status'] == 'registered' for x in w), '"Register" marks the student as registered with the exam date')
+    p.screenshot(path=f'{OUT}/opps.png', full_page=True)
+    need(not errs, f'no JavaScript errors (opportunities) {errs[:2]}')
     ctx.close()
     # 4. phone: cards, no sideways scroll
     ctx, p, errs = page(br, 360)
