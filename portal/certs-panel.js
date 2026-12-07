@@ -79,6 +79,7 @@ function openPanel(s) {
       ${gs.length ? `<section><h3>${icon('calendar', 16)} ${esc(t('cg_tab_groups'))}</h3><ul class="sp-gl">${gs.map(g => `<li><b>${esc(g.title)}</b>
         <small>${esc([colName(g.subject), CERT.schedule(g, typeof dayNames === 'function' ? dayNames() : ['1', '2', '3', '4', '5', '6', '7']), g.room, g.teacher ? tName(g.teacher) : g.tutor].filter(Boolean).join(' · '))}</small></li>`).join('')}</ul></section>` : ''}
       <p class="sp-links"><a href="student.html?id=${encodeURIComponent(s.id)}">${icon('user', 15)} ${esc(t('pn_record'))} →</a>
+        <button type="button" class="ct-freset" data-sp="print">${icon('file', 15)} ${esc(t('ps_btn'))}</button>
         <button type="button" class="ct-freset" data-sp="copy">${icon('paste', 15)} ${esc(t('pn_copy'))}</button></p>
     </div>`;
   el.setAttribute('aria-labelledby', 'spT');
@@ -93,6 +94,7 @@ async function onPanelClick(e) {
   if (a === 'prev' || a === 'next') return stepPanel(a === 'next' ? 1 : -1);
   if (a === 'field') return fieldDialog(s);
   if (a === 'add') { CAN = canS(s); return openCertAdd(s, $('spAddK').value); }
+  if (a === 'print') return printSheet(s);
   if (a === 'copy') {
     try { await navigator.clipboard.writeText(location.href); toast(t('pn_copied')); } catch { toast(location.href); }
     return;
@@ -118,3 +120,30 @@ document.addEventListener('keydown', (e) => {
   e.preventDefault(); stepPanel(e.key === 'ArrowRight' ? 1 : -1);
 });
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && SP && !document.querySelector('dialog[open]')) { e.preventDefault(); closePanel(); } });
+
+/* ---------- one A4 page about one student, for parents (in the portal's language) ---------- */
+function printSheet(s) {
+  let el = $('psheet');
+  if (!el) { el = document.createElement('div'); el.id = 'psheet'; el.className = 'psheet'; document.body.appendChild(el); }
+  const now = CERT.today(), req = s.req ? Object.keys(s.req).sort((a, b) => CERT.COLS.indexOf(a) - CERT.COLS.indexOf(b)) : [];
+  const all = s.all.slice().sort((a, b) => String(b.from || '').localeCompare(String(a.from || '')));
+  const gs = []; Object.values(s.groups).forEach(l => l.forEach(g => { if (!gs.includes(g)) gs.push(g); }));
+  const exams = Object.entries(s.tracks).filter(([, tr]) => tr.status === 'registered' && tr.exam_date && tr.exam_date >= now);
+  const stTxt = (k) => t('ct_s_' + s.st[k]) + (s.st[k] === 'g' ? ' · ' + CERT.label(CERT.best(s.certs[k], now)) : s.st[k] === 'b' && s.tracks[k].exam_date ? ' · ' + fmtD(s.tracks[k].exam_date) : '');
+  el.innerHTML = `<header><b>Kegeyli rayonı qánigelestirilgen mektebi</b><h1>${esc(t('ps_title'))}</h1>
+      <p><b>${esc(s.name)}</b> · ${esc(s.cls)} · ${esc(fmtD(localDay()))}</p></header>
+    <h2>${esc(t('ct_field'))}</h2>
+    ${s.req ? `<p>${esc(fieldText(s))} — ${esc(t('mc_done_p', { a: s.got, b: s.need }))}</p>
+      <table><thead><tr><th>${esc(t('ct_subject'))}</th><th>${esc(t('ct_state'))}</th></tr></thead><tbody>${req.map(k => `<tr data-st="${s.st[k]}"><td>${esc(colName(k))}</td><td>${esc(stTxt(k))}</td></tr>`).join('')}</tbody></table>`
+      : `<p>${esc(t('ps_nofield'))}</p>`}
+    <h2>${esc(t('ct_h_cert'))} (${all.length})</h2>
+    ${all.length ? `<table><thead><tr><th>${esc(t('ct_subject'))}</th><th>${esc(t('sp_cert_level'))}</th><th>${esc(t('sp_cert_no'))}</th><th>${esc(t('sc_valid_from'))}</th><th>${esc(t('sc_valid_to'))}</th></tr></thead><tbody>
+      ${all.map(c => `<tr${CERT.valid(c, now) ? '' : ' class="ex"'}><td>${esc(c.subject || '')}</td><td><b>${esc(CERT.label(c))}</b></td><td>${esc((CROW[c.id] || {}).cert_number || '')}</td><td>${esc(fmtD(c.from))}</td><td>${esc(fmtD(c.valid_to))}${CERT.valid(c, now) ? '' : ' (' + esc(t('ct_expired')) + ')'}</td></tr>`).join('')}</tbody></table>` : `<p>${esc(t('ct_nocert'))}</p>`}
+    ${exams.length ? `<h2>${esc(t('ps_exams'))}</h2><ul>${exams.map(([k, tr]) => `<li>${esc(colName(k))}: <b>${esc(fmtD(tr.exam_date))}</b></li>`).join('')}</ul>` : ''}
+    ${gs.length ? `<h2>${esc(t('cg_tab_groups'))}</h2><ul>${gs.map(g => `<li><b>${esc(g.title)}</b> — ${esc([CERT.schedule(g, typeof dayNames === 'function' ? dayNames() : []), g.room, g.teacher ? tName(g.teacher) : g.tutor].filter(Boolean).join(' · '))}</li>`).join('')}</ul>` : ''}
+    <p class="ps-note">${esc(t('ps_note'))}</p>
+    <footer><span>${esc(t('ps_sign'))} ____________________</span><span>${esc(t('ps_parent'))} ____________________</span></footer>`;
+  document.body.classList.add('ps-printing');
+  setTimeout(() => window.print(), 30);
+}
+addEventListener('afterprint', () => document.body.classList.remove('ps-printing'));

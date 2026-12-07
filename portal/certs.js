@@ -8,6 +8,7 @@ const L4 = (a) => (Array.isArray(a) ? a[{ kaa: 0, en: 1, uz: 2, ru: 3 }[LANG]] :
 let GRP = [], GMEM = [];   // preparation groups (sql/30), see certs-groups.js
 let TPROF = {};
 let ME = null, ADMIN = false, D = null, CLS = [], MYHEAD = [], TEACH = [], TNAME = {}, CUR = null, CAN = false;
+let LOADED_AT = 0;   // when this class was last read (see refresh on return, certs-pro.js)
 let STU = [], S = [], CT_NOTES = {}, CROW = {}, MYSLUG = null, CLSBY = {};
 // scopes besides one class: whole school, grades 10–11, students this teacher is responsible for
 const SCOPES = ['all', 'senior', 'mine'];
@@ -123,6 +124,7 @@ async function openClass(id) {
   raw.m = GMEM.filter(m => m.group_id in gix && m.student_id in idx).map(m => [idx[m.student_id], gix[m.group_id]]);
   S = CERT.build(raw);
   S.forEach((x, i) => { x.classId = STU[i].current_class_id; });
+  LOADED_AT = Date.now();
   render();
   if (typeof panelAfterLoad === 'function') panelAfterLoad();
 }
@@ -190,7 +192,7 @@ function render() {
     return `<tr${SEL.has(s.i) ? ' class="sel"' : ''}><td class="ct-nm">${sel}<div><button type="button" class="ct-who" data-who="${s.i}" title="${esc(t('pn_open'))}">${esc(s.name)}</button>${multi ? `<span class="ct-cls">${esc(s.cls)}</span>` : ''}${fb}</div></td>` +
       cols.map(k => { const so = soonCert(s, k), mine = isMine(s, k), note = CT_NOTES[s.id + '|' + k];
         const tip = colName(k) + ': ' + t('ct_s_' + s.st[k]) + (so ? ' · ' + t('ct_soon_tip', { d: fmtD(so) }) : '') + (mine ? ' · ' + t('ct_mine_tip') : '') + (note ? ' · ✎ ' + note : '');
-        return `<td class="cc-${s.st[k]}"><button type="button" data-l="${esc(colShort(k))}" class="ct-c k-${s.st[k]}${s.req && s.req[k] ? ' need' : ''}${so ? ' soon' : ''}${mine ? ' mine' : ''}${note ? ' hasnote' : ''}" data-i="${s.i}" data-k="${k}" title="${esc(tip)}">${cellTxt(s, k)}${so ? '<i class="ct-dot" aria-hidden="true"></i>' : ''}</button></td>`; }).join('') +
+        return `<td class="cc-${s.st[k]}"><button type="button" data-l="${esc(colShort(k))}" class="ct-c k-${s.st[k]}${s.req && s.req[k] ? ' need' : ''}${so ? ' soon' : ''}${mine ? ' mine' : ''}${note ? ' hasnote' : ''}" data-i="${s.i}" data-k="${k}" title="${esc(tip)}" aria-label="${esc(s.name + ' · ' + tip)}">${cellTxt(s, k)}${so ? '<i class="ct-dot" aria-hidden="true"></i>' : ''}</button></td>`; }).join('') +
       `<td class="ct-tot"><b>${s.cnt}</b>${s.req ? `<small>${s.got}/${s.need}</small>` : ''}</td></tr>`;
   }).join('');
   $('more').hidden = PRINTING || list.length <= LIMIT;

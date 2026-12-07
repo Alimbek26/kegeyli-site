@@ -118,6 +118,21 @@ with sync_playwright() as pw:
     need(p.locator('.ct-view', has_text='Matematika joq').count() == 1, 'saved views stay after reload')
     need(not errs, f'no JavaScript errors (views) {errs[:2]}')
     ctx.close()
+    # 13. "needed, nobody on it" filter, screen-reader labels, parent sheet, refresh on return
+    ctx, p, errs = page(br, 1280, URL + '&f=gap')
+    need(p.locator('#flags [data-flag="gap"]').count() == 1, 'a filter for needed subjects nobody is working on')
+    need(p.locator('#rows tr').count() == 1 and 'Testov Aziz' in (p.text_content('#rows') or ''), 'gap filter shows only the student with a needed subject and no action')
+    lab = p.locator('#rows button.ct-c[data-k="ma"]').first.get_attribute('aria-label') or ''
+    need('Testov Aziz' in lab and 'Maths' in lab, 'each cell has a spoken label with student and subject')
+    p.evaluate('window.print = () => { window.__PRINTED = true }')
+    p.locator('#rows [data-who]', has_text='Testov Aziz').click(); p.wait_for_timeout(300)
+    p.click('#sp [data-sp="print"]'); p.wait_for_timeout(300)
+    sheet = p.text_content('#psheet') or ''
+    need(p.evaluate('window.__PRINTED === true') and 'Testov Aziz' in sheet and 'UZ26 100001' in sheet, 'panel prints a one-page summary for parents')
+    p.evaluate("LOADED_AT = 0; document.dispatchEvent(new Event('visibilitychange'))"); p.wait_for_timeout(600)
+    need(p.evaluate('Date.now() - LOADED_AT < 5000'), 'returning to the page after a while reloads the data')
+    need(not errs, f'no JavaScript errors (round 4) {errs[:2]}')
+    ctx.close()
     # 4. phone: cards, no sideways scroll
     ctx, p, errs = page(br, 360)
     sw = p.evaluate('document.documentElement.scrollWidth')
