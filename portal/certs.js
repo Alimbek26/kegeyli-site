@@ -175,7 +175,10 @@ function fieldDialog(s) {
     if (!v.b1 || !v.b2) { er.textContent = t('ct_both'); er.hidden = false; return; }
     if (v.b1 === v.b2) { er.textContent = t('ct_same'); er.hidden = false; return; }
     $('fsave').disabled = true;
-    const { error } = await sb.from('cert_plans').upsert({ student_id: s.id, block1: v.b1, block2: v.b2, native: v.nat }, { onConflict: 'student_id' });
+    // plain insert or update: the database allows these, not a combined upsert (sql/28 column grants)
+    const row = { block1: v.b1, block2: v.b2, native: v.nat }, had = !!(p.block1 || p.block2 || p.native);
+    const { error } = had ? await sb.from('cert_plans').update(row).eq('student_id', s.id)
+      : await sb.from('cert_plans').insert({ student_id: s.id, ...row });
     $('fsave').disabled = false;
     if (error) { er.textContent = niceError(error); er.hidden = false; return; }
     d.close(); toast(t('ct_saved')); openClass(CUR.id);
@@ -227,7 +230,8 @@ function cellDialog(s, k) {
     $('csave').disabled = true;
     const empty = status === 'none' && !row.teacher_slug && !row.helped_slug && !row.note;
     const { error } = empty ? await sb.from('cert_tracks').delete().eq('student_id', s.id).eq('subject', k)
-      : await sb.from('cert_tracks').upsert(row, { onConflict: 'student_id,subject' });
+      : s.tracks[k] ? await sb.from('cert_tracks').update({ status: row.status, exam_date: row.exam_date, teacher_slug: row.teacher_slug, helped_slug: row.helped_slug, note: row.note }).eq('student_id', s.id).eq('subject', k)
+      : await sb.from('cert_tracks').insert(row);
     $('csave').disabled = false;
     if (error) { $('cerr').textContent = niceError(error); $('cerr').hidden = false; return; }
     d.close(); toast(t('ct_saved')); openClass(CUR.id);
@@ -240,8 +244,9 @@ async function bulkApply() {
   const k = $('bSubj').value, sl = $('bTeach').value;
   if (!CAN || !S.length || !k || !sl) return;
   if (!(await ask(t('ct_bulk_ask', { c: CUR.name, s: colName(k), t: tName(sl) }), { danger: false }))) return;
-  const { error } = await sb.from('cert_tracks').upsert(S.map(s => ({ student_id: s.id, subject: k, teacher_slug: sl })), { onConflict: 'student_id,subject' });
-  if (error) return toast(niceError(error), 'err');
+  const have = S.filter(s => s.tracks[k]), fresh = S.filter(s => !s.tracks[k]);
+  if (have.length) { const { error } = await sb.from('cert_tracks').update({ teacher_slug: sl }).in('student_id', have.map(s => s.id)).eq('subject', k); if (error) return toast(niceError(error), 'err'); }
+  if (fresh.length) { const { error } = await sb.from('cert_tracks').insert(fresh.map(s => ({ student_id: s.id, subject: k, teacher_slug: sl }))); if (error) return toast(niceError(error), 'err'); }
   toast(t('ct_bulk_done', { n: S.length })); openClass(CUR.id);
 }
 async function bulkReset() {
