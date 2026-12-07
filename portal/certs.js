@@ -79,7 +79,8 @@ async function openClass(id) {
   const multi = SCOPES.includes(id);
   CUR = multi ? { id, name: t('ct_sc_' + id), multi: true } : CLS.find(c => c.id === id); if (!CUR) return;
   try { localStorage.setItem('ct-class', multi ? id : CUR.name); } catch {}
-  history.replaceState(null, '', location.pathname + '?c=' + encodeURIComponent(multi ? id : CUR.name) + location.hash);
+  const sp0 = new URLSearchParams(location.search).get('s');
+  history.replaceState(null, '', location.pathname + '?c=' + encodeURIComponent(multi ? id : CUR.name) + (sp0 ? '&s=' + encodeURIComponent(sp0) : '') + location.hash);
   CAN = multi ? (ADMIN || MYHEAD.length > 0) : (ADMIN || MYHEAD.includes(CUR.id));
   if (typeof clearSel === 'function') clearSel();
   classChips();
@@ -123,6 +124,7 @@ async function openClass(id) {
   S = CERT.build(raw);
   S.forEach((x, i) => { x.classId = STU[i].current_class_id; });
   render();
+  if (typeof panelAfterLoad === 'function') panelAfterLoad();
 }
 
 function summary() {
@@ -173,10 +175,10 @@ function render() {
     const fb = f ? `<button type="button" class="ct-fld" data-f="${s.i}" ${can ? '' : 'disabled'}>${icon('flag', 13)} ${esc(f)}</button>`
       : can ? `<button type="button" class="ct-fld add" data-f="${s.i}">${icon('plus', 13)} ${esc(t('ct_choose'))}</button>` : '';
     const sel = can ? `<input type="checkbox" class="ct-sel" data-sel="${s.i}" aria-label="${esc(s.name)}"${SEL.has(s.i) ? ' checked' : ''}>` : (CAN ? '<span class="ct-selx"></span>' : '');
-    return `<tr${SEL.has(s.i) ? ' class="sel"' : ''}><td class="ct-nm">${sel}<div><b>${esc(s.name)}</b>${multi ? `<span class="ct-cls">${esc(s.cls)}</span>` : ''}${fb}</div></td>` +
+    return `<tr${SEL.has(s.i) ? ' class="sel"' : ''}><td class="ct-nm">${sel}<div><button type="button" class="ct-who" data-who="${s.i}" title="${esc(t('pn_open'))}">${esc(s.name)}</button>${multi ? `<span class="ct-cls">${esc(s.cls)}</span>` : ''}${fb}</div></td>` +
       cols.map(k => { const so = soonCert(s, k), mine = isMine(s, k);
         const tip = colName(k) + ': ' + t('ct_s_' + s.st[k]) + (so ? ' · ' + t('ct_soon_tip', { d: fmtD(so) }) : '') + (mine ? ' · ' + t('ct_mine_tip') : '');
-        return `<td><button type="button" class="ct-c k-${s.st[k]}${s.req && s.req[k] ? ' need' : ''}${so ? ' soon' : ''}${mine ? ' mine' : ''}" data-i="${s.i}" data-k="${k}" title="${esc(tip)}">${cellTxt(s, k)}${so ? '<i class="ct-dot" aria-hidden="true"></i>' : ''}</button></td>`; }).join('') +
+        return `<td class="cc-${s.st[k]}"><button type="button" data-l="${esc(colShort(k))}" class="ct-c k-${s.st[k]}${s.req && s.req[k] ? ' need' : ''}${so ? ' soon' : ''}${mine ? ' mine' : ''}" data-i="${s.i}" data-k="${k}" title="${esc(tip)}">${cellTxt(s, k)}${so ? '<i class="ct-dot" aria-hidden="true"></i>' : ''}</button></td>`; }).join('') +
       `<td class="ct-tot"><b>${s.cnt}</b>${s.req ? `<small>${s.got}/${s.need}</small>` : ''}</td></tr>`;
   }).join('');
   $('more').hidden = PRINTING || list.length <= LIMIT;
@@ -186,6 +188,7 @@ function render() {
 }
 function onRowClick(e) {
   if (e.target.closest('.ct-sel')) return;
+  const w = e.target.closest('[data-who]'); if (w) return openPanel(S[+w.dataset.who]);
   const f = e.target.closest('[data-f]'); if (f) return fieldDialog(S[+f.dataset.f]);
   const c = e.target.closest('button.ct-c'); if (c) return cellDialog(S[+c.dataset.i], c.dataset.k);
 }

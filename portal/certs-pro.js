@@ -91,17 +91,34 @@ function bulkField() {
     if (!b1 || !b2) return t('ct_both');
     if (b1 === b2) return t('ct_same');
     const list = selected(), row = { block1: b1, block2: b2, native: nat };
+    const before = list.map(s => ({ s, had: !!(s.plan.block1 || s.plan.block2 || s.plan.native), plan: { block1: s.plan.block1 || null, block2: s.plan.block2 || null, native: s.plan.native || null } }));
+    showUndo(t('ct_undo_field', { n: list.length }), async () => {
+      for (const b of before) {
+        const { error } = b.had ? await sb.from('cert_plans').update(b.plan).eq('student_id', b.s.id) : await sb.from('cert_plans').delete().eq('student_id', b.s.id);
+        if (error) throw error;
+      }
+    }, true);
     const have = list.filter(s => s.plan.block1 || s.plan.block2 || s.plan.native), fresh = list.filter(s => !have.includes(s));
     if (have.length) { const { error } = await sb.from('cert_plans').update(row).in('student_id', have.map(s => s.id)); if (error) throw error; }
     if (fresh.length) { const { error } = await sb.from('cert_plans').insert(fresh.map(s => ({ student_id: s.id, ...row }))); if (error) throw error; }
+    armUndo();
   });
   $('dlg').querySelectorAll('.ct-pair').forEach(b => { b.onclick = () => { $('mb1').value = b.dataset.a; $('mb2').value = b.dataset.b; }; });
 }
 async function saveStatus(list, k, status, date) {
+  const before = list.map(s => ({ s, had: !!s.tracks[k], status: (s.tracks[k] || {}).status || 'none', exam_date: (s.tracks[k] || {}).exam_date || null }));
+  showUndo(t('ct_undo_status', { n: list.length, s: colName(k) }), async () => {
+    for (const b of before) {
+      const q = b.had ? sb.from('cert_tracks').update({ status: b.status, exam_date: b.exam_date }).eq('student_id', b.s.id).eq('subject', k)
+        : sb.from('cert_tracks').delete().eq('student_id', b.s.id).eq('subject', k);
+      const { error } = await q; if (error) throw error;
+    }
+  }, true);
   const have = list.filter(s => s.tracks[k]), fresh = list.filter(s => !s.tracks[k]);
   const exam_date = status === 'registered' ? (date || null) : null;
   if (have.length) { const { error } = await sb.from('cert_tracks').update({ status, exam_date }).in('student_id', have.map(s => s.id)).eq('subject', k); if (error) throw error; }
   if (fresh.length && status !== 'none') { const { error } = await sb.from('cert_tracks').insert(fresh.map(s => ({ student_id: s.id, subject: k, status, exam_date }))); if (error) throw error; }
+  armUndo();
 }
 function bulkStatus() {
   miniDialog(t('ct_sel_status'), `
@@ -118,9 +135,18 @@ function bulkTeach() {
     <div><label for="msub">${esc(t('ct_subject'))}</label>${subjSel('msub')}</div>
     <div><label for="mtch">${esc(t('ct_teacher'))}</label><select id="mtch"><option value="">${esc(t('ct_dflt_back'))}</option>${TEACH.map(x => `<option value="${esc(x)}">${esc(tName(x))}</option>`).join('')}</select></div>`, async () => {
     const k = $('msub').value, sl = $('mtch').value || null, list = selected();
+    const before = list.map(s => ({ s, had: !!s.tracks[k], teacher: (s.tracks[k] || {}).teacher || null }));
+    showUndo(t('ct_undo_teach', { n: list.length, s: colName(k) }), async () => {
+      for (const b of before) {
+        const { error } = b.had ? await sb.from('cert_tracks').update({ teacher_slug: b.teacher }).eq('student_id', b.s.id).eq('subject', k)
+          : await sb.from('cert_tracks').delete().eq('student_id', b.s.id).eq('subject', k);
+        if (error) throw error;
+      }
+    }, true);
     const have = list.filter(s => s.tracks[k]), fresh = list.filter(s => !s.tracks[k]);
     if (have.length) { const { error } = await sb.from('cert_tracks').update({ teacher_slug: sl }).in('student_id', have.map(s => s.id)).eq('subject', k); if (error) throw error; }
     if (fresh.length && sl) { const { error } = await sb.from('cert_tracks').insert(fresh.map(s => ({ student_id: s.id, subject: k, teacher_slug: sl }))); if (error) throw error; }
+    armUndo();
   });
 }
 
@@ -279,3 +305,20 @@ addEventListener('afterprint', () => { if (PRINTING) { PRINTING = false; render(
   try { if (localStorage.getItem('ct-cmp') === '0') $('cmp').open = false; } catch {}
   $('cmp').addEventListener('toggle', () => { try { localStorage.setItem('ct-cmp', $('cmp').open ? '1' : '0'); } catch {} });
 })();
+
+/* ---------- undo: the last quick or bulk change can be taken back for 12 seconds ---------- */
+let UNDO = null, UNDO_T = 0;
+// prepare = remember how things were; armUndo() shows the bar once the change was saved
+function showUndo(text, revert, prepare) { UNDO = { text, revert, ready: !prepare }; if (!prepare) armUndo(); }
+function armUndo() {
+  if (!UNDO) return;
+  let bar = $('undo');
+  if (!bar) { bar = document.createElement('div'); bar.id = 'undo'; bar.className = 'ct-undo'; bar.setAttribute('role', 'status'); document.body.appendChild(bar); }
+  bar.innerHTML = `${icon('check', 16)}<span>${esc(UNDO.text)}</span><button type="button">${esc(t('ct_undo'))}</button>`;
+  bar.hidden = false; const u = UNDO;
+  bar.querySelector('button').onclick = async () => {
+    bar.hidden = true; UNDO = null;
+    try { await u.revert(); toast(t('ct_undone')); openClass(CUR.id); } catch (e) { toast(niceError(e), 'err'); }
+  };
+  clearTimeout(UNDO_T); UNDO_T = setTimeout(() => { bar.hidden = true; UNDO = null; }, 12000);
+}

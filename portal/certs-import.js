@@ -255,13 +255,15 @@ function drawRows() {
     const [k, lab] = st[i], dup = dupOf(r);
     return `<tr class="${r.on && !r.done ? '' : 'off'}"><td><input type="checkbox" class="ct-sel" data-r="${r.id}" data-k="on"${r.on ? ' checked' : ''}${r.done ? ' disabled' : ''}></td>
       <td class="ci-f"><b title="${esc(r.fname)}">${esc(r.fname)}</b><small>${r.size0 ? esc(kb(r.size0)) + (r.size1 && r.size1 < r.size0 ? ' → ' + esc(kb(r.size1)) : '') : esc(t('ci_no_file'))}</small>${r.fam ? `<small class="muted">${esc(r.fam + ' ' + (r.giv || ''))}</small>` : ''}</td>
-      <td class="ct-nm"><select class="ci-in" data-r="${r.id}" data-k="sid"${r.done ? ' disabled' : ''}>${stuOpt(r)}</select></td>
+      <td class="ct-nm">${r.searching ? `<input class="ci-in ci-q" data-r="${r.id}" data-k="q" list="ciStu" placeholder="${esc(t('ci_search_stu'))}" autocomplete="off">`
+        : `<select class="ci-in" data-r="${r.id}" data-k="sid"${r.done ? ' disabled' : ''}>${stuOpt(r)}</select>`}</td>
       <td>${inp(r, 'subject', 150)}</td><td>${inp(r, 'level', 50)}</td><td>${inp(r, 'result', 60)}</td>
       <td><input type="date" class="ci-in" data-r="${r.id}" data-k="from" value="${esc(r.from || '')}"${r.done ? ' disabled' : ''}></td>
       <td><input type="date" class="ci-in" data-r="${r.id}" data-k="to" value="${esc(r.to || '')}"${r.done ? ' disabled' : ''}></td>
       <td>${inp(r, 'number', 110)}</td>
       <td><span class="ci-st k-${k}" title="${esc(r.err || (dup ? t('ci_dup_tip', { d: fmtD(dup.valid_from) }) : ''))}">${esc(lab)}</span></td></tr>`;
   }).join('');
+  if (!$('ciStu') && IM.stu) { const dl = document.createElement('datalist'); dl.id = 'ciStu'; dl.innerHTML = IM.stu.map(s => `<option value="${esc(s.name + ' · ' + s.cls)}">`).join(''); $('viewI').appendChild(dl); }
   const go = rows.filter(r => r.on && !r.done && rowState(r)[0] === 'b').length;
   $('ciRunT').textContent = t('ci_run', { n: go }); $('ciRun').disabled = !go || IM.busy;
   $('ciGoT').textContent = t('ci_go_note');
@@ -272,12 +274,17 @@ function onEdit(e) {
   const k = el.dataset.k;
   if (k === 'on') r.on = el.checked;
   else if (k === 'sid') {
-    if (el.value === '?') {   // search any student by name
-      const q = prompt(t('ci_search_stu')); el.value = r.sid || '';
-      if (!q) return;
-      const m = IM.stu.map(s => ({ s, sc: sim(s.key, nameKey(q)) + (s.key.includes(nameKey(q)) ? .3 : 0) })).sort((a, b) => b.sc - a.sc).slice(0, 8);
-      r.cands = m; r.sid = m[0] && m[0].sc > .5 ? m[0].s.id : r.sid;
-    } else r.sid = el.value || null;
+    if (el.value === '?') { r.searching = true; drawRows(); const q = $('ciRows').querySelector(`[data-k="q"][data-r="${r.id}"]`); if (q) q.focus(); return; }
+    r.sid = el.value || null;
+  } else if (k === 'q') {   // typed or picked from the list of all students ("Name · Class")
+    if (e.type === 'input' && !IM.stu.some(s => s.name + ' · ' + s.cls === el.value)) return;
+    const hit = IM.stu.find(s => s.name + ' · ' + s.cls === el.value);
+    if (hit) { r.sid = hit.id; r.cands = [{ s: hit, sc: 1 }].concat((r.cands || []).filter(c => c.s.id !== hit.id)); }
+    else if (el.value.trim()) {
+      const v = nameKey(el.value), m = IM.stu.map(s => ({ s, sc: sim(s.key, v) + (s.key.includes(v) ? .3 : 0) })).sort((a, b) => b.sc - a.sc).slice(0, 8);
+      r.cands = m; if (m[0] && m[0].sc > .5) r.sid = m[0].s.id;
+    }
+    r.searching = false;
   } else { r[k] = el.value.trim(); if (e.type === 'input') return; }
   drawRows();
 }
