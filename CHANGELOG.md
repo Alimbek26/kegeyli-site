@@ -2,6 +2,19 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-08: Certificate tracker: Opportunities tab (who is ready, who should retake)
+- **Ready to register.** Grades 9–11, students in a preparation group whose last two mock tests average at least
+  the pass mark (70% to start; change it on the page, remembered on this device). **Almost ready**: the last mock is
+  within 10% of it. One tap marks a student "registered" with the exam date (Undo works).
+- **Retake opportunities.** Valid certificates below the top level, with the points still needed for the very next
+  level, closest first; ★ marks subjects the student's field needs.
+- **Level boundaries are learned from the school's own certificates** (lowest score seen at each level) and shown
+  under the table, so they can be checked against the official rules. If the school has no certificate at a level
+  yet, the points show "?" instead of a guess.
+- Needs sql/33 for mock tests; without it the retake list still works.
+- *Check:* tracker → Opportunities. Enter two mock scores for a group student, come back, see them in a list.
+- Internal: the class loading moved into `loadScope()` (certs.js) so this tab reuses it.
+
 ## 2026-12-08: Certificate tracker: header and totals stay in view, crosshair, smarter search, Excel of a selection
 - **Header and totals stay in view** on computer screens: subject names stick under the top bar and the
   totals row sticks to the bottom while you scroll a long list. *Check:* "Whole school", scroll down.
