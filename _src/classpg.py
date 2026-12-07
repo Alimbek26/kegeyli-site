@@ -147,16 +147,17 @@ function token(){var s=get();if(!s||!s.access_token||!s.refresh_token)return Pro
      try{localStorage.setItem(AK,JSON.stringify(n))}catch(_){}return n.access_token}).catch(function(){return null})}
 function norm(x){return String(x||'').toLowerCase().replace(/[^a-z0-9]+/g,'')}
 function toast(m){var t=document.createElement('div');t.className='actoast';t.setAttribute('role','status');t.textContent=m;document.body.appendChild(t);setTimeout(function(){t.remove()},3500)}
-token().then(function(tk){if(!tk)return;
-  return fetch(SB+'/rest/v1/students?select=id,student_exam_certificates(id,subject,valid_from,level,file_key)&full_name=eq.'+encodeURIComponent(S.dataset.stu),{headers:{apikey:K,Authorization:'Bearer '+tk}})
+function go(){if(S.dataset.dl)return;S.dataset.dl='1';token().then(function(tk){if(!tk)return;
+  return fetch(SB+'/rest/v1/students?select=id,student_exam_certificates(id,subject,valid_from,level,file_key,file_id)&full_name=eq.'+encodeURIComponent(S.dataset.stu),{headers:{apikey:K,Authorization:'Bearer '+tk}})
    .then(function(r){return r.ok?r.json():[]}).then(function(a){var C=[];(a||[]).forEach(function(s){(s.student_exam_certificates||[]).forEach(function(c){C.push(c)})});
     if(!C.length){N.textContent=U.deny;return}
-    var n=0;S.querySelectorAll('.scert li').forEach(function(li){var d=li.dataset,m=C.filter(function(c){return c.valid_from===d.dt&&norm(c.subject)===norm(d.sj)});
+    var n=0;S.querySelectorAll('.scert li,.lc-l li').forEach(function(li){var d=li.dataset,m=C.filter(function(c){return c.valid_from===d.dt&&norm(c.subject)===norm(d.sj)});
       if(m.length!==1)m=C.filter(function(c){return c.valid_from===d.dt&&String(c.level||'')===d.lv});if(m.length!==1)return;var c=m[0],b;
-      if(c.file_key){b=document.createElement('button');b.type='button';b.className='scert-dl';b.dataset.id=c.id;b.innerHTML=DL+'<span>'+U.dl+'</span>';n++}
+      if(c.file_key||c.file_id){b=document.createElement('button');b.type='button';b.className='scert-dl';b.dataset.id=c.id;b.innerHTML=DL+'<span>'+U.dl+'</span>';n++}
       else{b=document.createElement('span');b.className='scert-nofile';b.textContent=U.none}
       li.appendChild(b);li.classList.add('has-dl')});
-    if(n){L.classList.add('ok');L.innerHTML='✅ <span></span>';L.querySelector('span').textContent=U.ok}})}).catch(function(){});
+    if(n){L.classList.add('ok');L.innerHTML='✅ <span></span>';L.querySelector('span').textContent=U.ok}})}).catch(function(){})}
+document.addEventListener('lc-ready',go);setTimeout(go,9000);
 S.addEventListener('click',function(e){var b=e.target.closest('.scert-dl');if(!b||b.disabled)return;var sp=b.querySelector('span'),t0=sp.textContent;b.disabled=true;sp.textContent=U.wait;
   token().then(function(tk){if(!tk)throw 0;return fetch(SB+'/functions/v1/files',{method:'POST',headers:{apikey:K,Authorization:'Bearer '+tk,'Content-Type':'application/json'},body:JSON.stringify({action:'cert-download',cert_id:+b.dataset.id,download:true})})})
    .then(function(r){return r.json().then(function(j){if(!r.ok||!j.url)throw 0;location.href=j.url})})
@@ -412,17 +413,20 @@ def student_body(sub, lang, h, up, ctx, email):
         first = STU_ACH[r["n"]][0]
         hero = hero.replace('<div class="tpchips">', f'<div class="tpchips"><a class="tpchip gold" href="#tp-ach">{first[0]} {first[1][i]}</a>', 1)
         nav = nav.replace('<nav class="tpnav">', f'<nav class="tpnav"><a href="#tp-ach">{sv(TP.I_STAR, 16)} {STU_ACH_H[i]}</a>', 1)
-    cert = ""
-    if STU_CERTS.get(r["n"]):
-        lst = sorted(STU_CERTS[r["n"]], key=lambda x: x[3], reverse=True)
-        its = "".join(f'<li class="card" data-sj="{esc(sj)}" data-dt="{esc(dt)}" data-lv="{esc(lv)}"><span class="scert-lv">{esc(lv)}</span><div><b>{esc(CE.SUBJ.get(sj, (sj,) * 4)[i])}</b>'
-                      f'<small>{CERT_KIND.get(kd, (kd,) * 4)[i]} · {_date(dt, i)}</small>'
-                      + (f'<span class="scert-sc">{CERT_RES[i]}: {esc(sc)}</span>' if sc else '') + '</div></li>' for sj, kd, lv, dt, sc in lst)
-        _ui = json.dumps({k: v[i] for k, v in CERT_UI.items()}, ensure_ascii=False).replace("</", "<\\/")
-        cert = (f'<section class="tpsec" id="tp-cert" data-stu="{esc(r["n"])}" data-ui=\'{esc(_ui)}\'><h2>{sv(TP.I_CAP, 26)} {CERT_H[i]} <em class="kgn">{len(lst)}</em></h2><ul class="scert">{its}</ul>'
-                f'<p class="scert-lock">🔒 <span>{CERT_LOCK[i]}</span></p><p class="kgsub">{CERT_SRC[i]}</p></section>{CERT_JS}')
-        nav = nav.replace('</nav>', f'<a href="#tp-cert">{sv(TP.I_CAP, 16)} {CERT_H[i]}</a></nav>', 1)
-        hero = hero.replace('<div class="tpchips">', f'<div class="tpchips"><a class="tpchip gold" href="#tp-cert">🎓 {CERT_H[i]}: {len(lst)}</a>', 1)
+    # certificates: built from certs_data.py, then refreshed live from the portal (stucerts.py)
+    import stucerts as _SC
+    import clubs as _CLBX
+    lst = sorted(STU_CERTS.get(r["n"], []), key=lambda x: x[3], reverse=True)
+    its = "".join(f'<li class="card" data-sj="{esc(sj)}" data-dt="{esc(dt)}" data-lv="{esc(lv)}"><span class="scert-lv">{esc(lv)}</span><div><b>{esc(CE.SUBJ.get(sj, (sj,) * 4)[i])}</b>'
+                  f'<small>{CERT_KIND.get(kd, (kd,) * 4)[i]} · {_date(dt, i)}</small>'
+                  + (f'<span class="scert-sc">{CERT_RES[i]}: {esc(sc)}</span>' if sc else '') + '</div></li>' for sj, kd, lv, dt, sc in lst)
+    _ui = json.dumps({k: v[i] for k, v in CERT_UI.items()}, ensure_ascii=False).replace("</", "<\\/")
+    cert = (f'<section class="tpsec" id="tp-cert" data-stu="{esc(r["n"])}" data-ui=\'{esc(_ui)}\' data-cfg=\'{esc(_SC.cfg(r, h))}\'{"" if lst else " hidden"}>'
+            f'<h2>{sv(TP.I_CAP, 26)} {CERT_H[i]} <em class="kgn">{len(lst)}</em></h2><div class="lc-live">' + (f'<ul class="scert">{its}</ul>' if lst else '') + '</div>'
+            f'<p class="scert-lock">🔒 <span>{CERT_LOCK[i]}</span></p><p class="kgsub lc-src">{CERT_SRC[i]}</p></section>{_SC.script(i, _CLBX.SB)}{CERT_JS}')
+    nav = nav.replace('</nav>', f'<a href="#tp-cert" id="tpncert"{"" if lst else " hidden"}>{sv(TP.I_CAP, 16)} {CERT_H[i]}</a></nav>', 1)
+    if lst:
+        hero = hero.replace('<div class="tpchips">', f'<div class="tpchips"><a class="tpchip gold" href="#tp-cert">🎓 {CERT_H[i]}: <span id="tpcc">{len(lst)}</span></a>', 1)
     return f'{hero}{tiles}{nav}{ach}{cert}{two}{subj}{sched}{tch}{cm}{TP.share_js(i)}' + (TP.LB_JS if port else '')
 
 
