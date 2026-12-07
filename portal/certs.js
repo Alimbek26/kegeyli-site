@@ -79,7 +79,7 @@ async function openClass(id) {
   const [p, tr, ce, gq, gm] = await Promise.all([
     sb.from('cert_plans').select('student_id, block1, block2, native').in('student_id', ids),
     sb.from('cert_tracks').select('student_id, subject, status, exam_date, teacher_slug, helped_slug, note').in('student_id', ids),
-    sb.from('student_exam_certificates').select('student_id, subject, scope, cert_type, level, result, valid_to').in('student_id', ids),
+    sb.from('student_exam_certificates').select('id, student_id, subject, scope, cert_type, level, result, valid_from, valid_to, file_id, file_key').in('student_id', ids),
     sb.from('cert_groups').select('*').order('subject').order('title'),
     sb.from('cert_group_members').select('group_id, student_id').in('student_id', ids)
   ]);
@@ -92,7 +92,7 @@ async function openClass(id) {
   CT_NOTES = {};
   const raw = {
     s: STU.map(s => { const r = plan[s.id] || {}; return [s.full_name, CUR.name, r.block1 || null, r.block2 || null, r.native || null, s.id]; }),
-    c: (ce.data || []).map(r => [idx[r.student_id], r.subject, r.scope, r.cert_type, r.level, r.result, r.valid_to]),
+    c: (ce.data || []).map(r => [idx[r.student_id], r.subject, r.scope, r.cert_type, r.level, r.result, r.valid_to, r.valid_from, r.id, !!(r.file_id || r.file_key)]),
     t: (tr.data || []).map(r => { CT_NOTES[r.student_id + '|' + r.subject] = r.note || ''; return [idx[r.student_id], r.subject, r.status, r.exam_date, r.teacher_slug, r.helped_slug]; })
   };
   const act = GRP.filter(g => g.active), gix = {}; act.forEach((g, i) => { gix[g.id] = i; });
@@ -201,11 +201,11 @@ function cellDialog(s, k) {
   const d = $('dlg'), st = s.st[k], tr = s.tracks[k] || {}, now = CERT.today();
   const cs = (s.certs[k] || []).slice().sort((a, b) => String(b.valid_to).localeCompare(String(a.valid_to)));
   const dl = dfltOf(s, k);
-  const certs = cs.length ? cs.map(c => {
+  const certs = (cs.length ? cs.map(c => {
     const ok = CERT.valid(c, now);
     return `<div class="ct-cert${ok ? '' : ' ex'}"><b>${esc(CERT.label(c))}</b><span>${esc(c.type ? c.type.split(' ').slice(0, 4).join(' ') : '')}</span>
-      <em>${c.valid_to ? esc(ok ? t('ct_valid', { d: fmtD(c.valid_to) }) : t('ct_expired') + ' · ' + fmtD(c.valid_to)) : ''}</em></div>`;
-  }).join('') : `<p class="muted small">${esc(t('ct_nocert'))}</p>`;
+      <em>${c.valid_to ? esc(ok ? t('ct_valid', { d: fmtD(c.valid_to) }) : t('ct_expired') + ' · ' + fmtD(c.valid_to)) : ''}</em>${c.file && c.id ? `<button type="button" class="ct-file" data-cfile="${c.id}">${icon('download', 14)} ${esc(t('ca_file'))}</button>` : ''}</div>`;
+  }).join('') : `<p class="muted small">${esc(t('ct_nocert'))}</p>`) + (CAN ? `<button type="button" class="btn sm ghost ct-addc" id="cadd">${icon('plus', 15)} ${esc(t('sc_add'))}</button>` : '');
   const tOpts = (v, first) => `<option value="">${esc(first)}</option>` + TEACH.map(x => `<option value="${esc(x)}"${x === v ? ' selected' : ''}>${esc(tName(x))}</option>`).join('');
   const dText = dl.length ? t('ct_dflt', { n: dl.map(tName).join(', ') }) : t('ct_dflt_none');
   const stv = tr.status || 'none', note = CT_NOTES[s.id + '|' + k] || '';
@@ -215,7 +215,7 @@ function cellDialog(s, k) {
       <div class="ct-db"><div><label>${esc(t('ct_certs'))}</label>${certs}</div>${groupBlock(s, k)}<p class="muted small">${esc(t('ct_x_note'))}</p></div>
       <div class="ct-df"><span class="grow"></span><button type="button" class="btn ghost" id="ccan">${esc(t('ct_cancel'))}</button></div></form>`;
     $('ccan').onclick = () => d.close();
-    bindGroupBlock(s, k);
+    bindGroupBlock(s, k); bindCertAdd(s, k);
     return d.showModal();
   }
   d.innerHTML = `<form method="dialog" novalidate>
@@ -233,7 +233,7 @@ function cellDialog(s, k) {
     <div class="ct-df"><span class="grow"></span><button type="button" class="btn ghost" id="ccan">${esc(t('ct_cancel'))}</button>${ro ? '' : `<button type="submit" class="btn" id="csave">${esc(t('ct_save'))}</button>`}</div>
   </form>`;
   d.querySelectorAll('[name=cst]').forEach(r => { r.onchange = () => { $('cdate').hidden = r.value !== 'registered' || !r.checked; }; });
-  bindGroupBlock(s, k);
+  bindGroupBlock(s, k); bindCertAdd(s, k);
   $('ccan').onclick = () => d.close();
   d.querySelector('form').onsubmit = async (e) => {
     e.preventDefault(); if (ro) return;

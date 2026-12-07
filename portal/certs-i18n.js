@@ -124,5 +124,8 @@ Object.assign(TR, {
   cg_added: L('Qosıldı', 'Added', 'Qo‘shildi', 'Добавлено'),
   cg_days_short: [L('Dú','Mon','Du','Пн'), L('Si','Tue','Se','Вт'), L('Sá','Wed','Ch','Ср'), L('Pi','Thu','Pa','Чт'), L('Ju','Fri','Ju','Пт'), L('Sh','Sat','Sh','Сб'), L('Ek','Sun','Ya','Вс')],
   cg_all_subj: L('Barlıq pánler', 'All subjects', 'Barcha fanlar', 'Все предметы'),
+  ca_file: L('Fayldı ashıw', 'Open file', 'Faylni ochish', 'Открыть файл'),
+  ca_pick: L('Fayl tańlań yamasa usı jerge taslań', 'Choose a file or drop it here', 'Fayl tanlang yoki shu yerga tashlang', 'Выберите файл или перетащите сюда'),
+  ca_need: L('Pándi hám berilgen sánesin kiritiń.', 'Enter the subject and the issue date.', 'Fan va berilgan sanasini kiriting.', 'Укажите предмет и дату выдачи.'),
 });
 applyI18n();
