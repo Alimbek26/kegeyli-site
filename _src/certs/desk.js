@@ -156,14 +156,18 @@
     return d;
   }
   function opts(list, sel, lab) { return list.map(function (x) { var v = Array.isArray(x) ? x[0] : x, l = Array.isArray(x) ? x[1] : (lab ? lab(x) : x); return '<option value="' + esc(v) + '"' + (v == sel ? " selected" : "") + ">" + esc(l) + "</option>"; }).join(""); }
-  function packTpl(f) { return [f.tpl, f.signers, f.mark ? 1 : 0, f.title || "", f.sub || ""].map(function (x) { return String(x).replace(/\|/g, "/"); }).join("|"); }
+  // stored in the register's "tpl" field: design|signers|seal mark|title|subtitle|emblem watermark
+  function packTpl(f) { return [f.tpl, f.signers, f.mark ? 1 : 0, f.title || "", f.sub || "", f.bg == null ? "" : f.bg ? 1 : 0].map(function (x) { return String(x).replace(/\|/g, "/"); }).join("|"); }
   function unpackTpl(s) {
     var p = String(s || "").split("|");
-    return {tpl: TPLS.indexOf(p[0]) >= 0 ? p[0] : "classic", signers: p[1] == "1" ? 1 : p[1] == "3" ? 3 : 2, mark: p[2] !== "0", title: p[3] || "", sub: p[4] || ""};
+    var tpl = TPLS.indexOf(p[0]) >= 0 ? p[0] : "classic";
+    return {tpl: tpl, signers: p[1] == "1" ? 1 : p[1] == "3" ? 3 : 2, mark: p[2] !== "0", title: p[3] || "", sub: p[4] || "",
+            bg: p[5] == "1" ? true : p[5] == "0" ? false : CERT.bgDefault(tpl)};
   }
   function certData(c) { var t = unpackTpl(c.tpl); return withTeacher(Object.assign(t, {lang: c.lang || "kaa", type: c.type, name: c.name, cls: c.cls, reason: c.reason, date: c.date, id: c.id, code: c.code, by: c.by})); }
-  function designs() { return [["classic", T("d_classic"), T("d_classic_h")], ["modern", T("d_modern"), T("d_modern_h")], ["gold", T("d_gold"), T("d_gold_h")], ["uni", T("d_uni"), T("d_uni_h")], ["portrait", T("d_portrait"), T("d_portrait_h")]]; }
-  var TPLS = ["classic", "modern", "gold", "uni", "portrait"];
+  function designs() { return [["classic", T("d_classic"), T("d_classic_h")], ["modern", T("d_modern"), T("d_modern_h")], ["gold", T("d_gold"), T("d_gold_h")], ["uni", T("d_uni"), T("d_uni_h")], ["portrait", T("d_portrait"), T("d_portrait_h")],
+    ["emblem", T("d_emblem"), T("d_emblem_h")], ["minimal", T("d_minimal"), T("d_minimal_h")], ["ribbon", T("d_ribbon"), T("d_ribbon_h")], ["laurel", T("d_laurel"), T("d_laurel_h")]]; }
+  var TPLS = CERT.DESIGNS.map(function (x) { return x.id; });
 
   /* ============================ printing ============================ */
   function whenReady(box) {
@@ -322,6 +326,7 @@
       '<div><label for="f-by-b">' + T("by") + '</label><select id="f-by" hidden>' + byOpts(F.by) + '</select><button type="button" class="pickbtn" id="f-by-b"></button></div></div>' +
       "<label>" + T("sign") + '</label><div class="seg" id="f-signers"><button type="button" data-v="2">' + T("sign2") + '</button><button type="button" data-v="3">' + T("sign3") + '</button><button type="button" data-v="1">' + T("sign1") + '</button></div><div class="hint" id="sg-h"></div>' +
       '<label class="chk"><input type="checkbox" id="f-mark"> ' + T("seal_chk") + "</label>" +
+      '<label class="chk"><input type="checkbox" id="f-bg"> ' + T("bg_chk") + "</label>" +
       '<label for="f-notes">' + T("note") + ' <span class="hint">' + T("note_h") + '</span></label><input type="text" id="f-notes" maxlength="200">' +
       '<div class="acts sticky-acts"><button type="button" class="btn" id="b-save">' + T("save") + '</button><button type="button" class="btn alt" id="b-sample">' + T("sample") + "</button></div>" +
       '<div class="note">' + T("save_note") + "</div>" +
@@ -368,6 +373,8 @@
       F.signers = want; $$("#f-signers button").forEach(function (x) { x.setAttribute("aria-pressed", String(x.dataset.v == String(want))); });
     }
     $("#f-mark").checked = F.mark; $("#f-mark").onchange = function () { F.mark = this.checked; changed("mark"); };
+    if (F.bg == null) F.bg = CERT.bgDefault(F.tpl);
+    $("#f-bg").checked = F.bg; $("#f-bg").onchange = function () { F.bg = this.checked; changed("bg"); };
     $("#b-sample").onclick = function () { var l = formCerts(true); if (l.length) printCerts(l); };
     $("#b-save").onclick = saveDrafts;
     if ($("#b-pick")) $("#b-pick").onclick = pickDialog;
@@ -397,13 +404,14 @@
     return {rows: rows, errs: errs};
   }
   function formCerts(sample) {
-    var base = {lang: F.lang, tpl: F.tpl, type: F.type, title: F.title.trim(), sub: F.sub.trim(), date: F.date || today(), signers: F.signers, mark: F.mark, sample: sample, by: F.by};
+    var base = {lang: F.lang, tpl: F.tpl, type: F.type, title: F.title.trim(), sub: F.sub.trim(), date: F.date || today(), signers: F.signers, mark: F.mark, bg: F.bg, sample: sample, by: F.by};
     if (F.mode == "one") return [withTeacher(Object.assign({}, base, {name: F.name.trim(), cls: F.cls.trim(), reason: F.reason.trim()}))];
     return parseList().rows.map(function (r) { return withTeacher(Object.assign({}, base, {name: r.name, cls: r.cls, reason: r.reason || F.reason.trim()})); });
   }
   var pvTimer;
   function changed(k) {
-    LS.set("desk_form", {lang: F.lang, tpl: F.tpl, type: F.type, signers: F.signers, mark: F.mark, by: F.by, mode: F.mode});
+    if (k == "tpl") { F.bg = CERT.bgDefault(F.tpl); if ($("#f-bg")) $("#f-bg").checked = F.bg; }   // each design starts with its own emblem setting
+    LS.set("desk_form", {lang: F.lang, tpl: F.tpl, type: F.type, signers: F.signers, mark: F.mark, bg: F.bg, by: F.by, mode: F.mode});
     $("#one-box").hidden = F.mode != "one"; $("#list-box").hidden = F.mode != "list";
     if ($("#sg-h")) $("#sg-h").textContent = F.signers == 3 && !teacherOf(F.by) ? T("sign3_h") : F.signers == 2 && !leaderOf(F.by) ? T("sign2_h") : "";
     if (k == "type" || k == "lang" || k == "mode" || k == "init") placeholders();
@@ -577,17 +585,19 @@
     },
     edit: function (x) {
       var t = unpackTpl(x.tpl);
+      setTimeout(function () { var sel = $("dialog #e-tpl"); if (sel) sel.addEventListener("change", function () { $("dialog #e-bg").checked = CERT.bgDefault(sel.value); }); }, 0);
       dialog(T("edit_h", {id: esc(x.id)}), '<div class="note warn">' + T("edit_warn") + "</div>" +
         "<label>" + T("name") + '</label><input type="text" id="e-name" maxlength="80" value="' + esc(x.name) + '">' +
         '<div class="row2"><div><label>' + T("cls") + '</label><input type="text" id="e-cls" maxlength="6" value="' + esc(x.cls) + '"></div><div><label>' + T("date") + '</label><input type="date" id="e-date" value="' + esc(x.date) + '"></div></div>' +
         "<label>" + T("type") + '</label><select id="e-type">' + opts(TYPES, x.type, TY) + "</select>" +
         "<label>" + T("reason") + '</label><textarea id="e-reason" maxlength="400" rows="4">' + esc(x.reason) + "</textarea>" +
         '<div class="row2"><div><label>' + T("cert_lang") + '</label><select id="e-lang">' + opts(LANGS, x.lang || "kaa") + "</select></div><div><label>" + T("design") + '</label><select id="e-tpl">' + opts(designs().map(function (d) { return [d[0], d[1]]; }), t.tpl) + "</select></div></div>" +
-        '<div class="row2"><div><label>' + T("by") + '</label><select id="e-by">' + byOpts(x.by) + "</select></div><div><label>" + T("sign") + '</label><select id="e-sg">' + opts([[2, T("sign2")], [3, T("sign3")], [1, T("sign1")]], t.signers) + "</select></div></div>",
+        '<div class="row2"><div><label>' + T("by") + '</label><select id="e-by">' + byOpts(x.by) + "</select></div><div><label>" + T("sign") + '</label><select id="e-sg">' + opts([[2, T("sign2")], [3, T("sign3")], [1, T("sign1")]], t.signers) + "</select></div></div>" +
+        '<label class="chk"><input type="checkbox" id="e-bg"' + (t.bg ? " checked" : "") + "> " + T("bg_chk") + "</label>",
         [{label: T("cancel"), cls: "alt"}, {label: T("save_ch"), click: function (dd, b) {
           var g = function (i) { return $(i, dd).value.trim(); };
           if (g("#e-name").length < 3) return toast(T("e_name"), "bad");
-          t.tpl = g("#e-tpl"); t.signers = Number(g("#e-sg")) || 2; busy(b, true, T("saving"));
+          t.tpl = g("#e-tpl"); t.signers = Number(g("#e-sg")) || 2; t.bg = $("#e-bg", dd).checked; busy(b, true, T("saving"));
           API.call("edit", {id: x.id, cert: {name: g("#e-name"), cls: g("#e-cls"), date: g("#e-date"), type: g("#e-type"), reason: g("#e-reason"), lang: g("#e-lang"), by: g("#e-by"), tpl: packTpl(t)}})
             .then(function (r) { dd.close(); replace(r.cert); toast(T("saved"), "ok"); })
             .catch(function (e) { busy(b, false); toast(e.message, "bad"); });
