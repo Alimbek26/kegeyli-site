@@ -4367,3 +4367,6 @@ button.hu-fld{cursor:pointer}button.hu-fld:hover{border-color:var(--teal)}
 .cufind [hidden],.cupart[hidden],.curs[hidden]{display:none!important}
 @media(max-width:760px){.cuhero,.cuchkg{grid-template-columns:1fr}.cuhph{display:none}.cuaud{top:58px}.curs{flex-direction:column}.culadder{gap:6px}}
 @media print{.cuaud,.cufind{display:none}.cupart[hidden]{display:block!important}}
+.cushare{border-top:0;padding:0;margin:0 0 22px}.cusht{margin-top:-10px}.cushb{margin:4px 0 14px}.cushp{font-weight:600;margin:0 0 4px}
+.nshare .ns-li:hover{background:#0a66c2!important;color:#fff!important;border-color:#0a66c2!important}.nshare .ns-more:hover{background:#4f46e5!important;color:#fff!important;border-color:#4f46e5!important}
+.nshare .ns-more[hidden]{display:none!important}.cucm{margin-top:28px}

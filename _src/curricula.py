@@ -328,6 +328,29 @@ def _ibbar(i):
             f'<figcaption><b style="color:{C_IB}">6 × 7 = 42</b> + <b style="color:#d97706">3</b> = <b>45</b></figcaption></figure>')
 
 
+I_LI = '<rect x="3" y="3" width="18" height="18" rx="3"/><path d="M8 10v7M8 7v.01M12 17v-4a2 2 0 0 1 4 0v4M12 10v7"/>'
+I_SH = '<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/>'
+SH_P = L("Paydalı bolsa, dostlarıńız hám ata-analar menen bólisiń", "Found it useful? Share it with friends and parents", "Foydali bo‘lsa, do‘stlaringiz va ota-onalar bilan ulashing", "Полезно? Поделитесь с друзьями и родителями")
+MORE = L("Basqa", "More", "Boshqa", "Ещё")
+
+
+def share_bar(i, cls=""):
+    """Share buttons: Telegram, WhatsApp, Facebook, X, LinkedIn, copy link, and the phone's own share menu (Instagram etc.)."""
+    import news as NW
+    from urllib.parse import quote
+    url = NW.SITE + NW.LP[i] + SUB
+    qu, qt = quote(url), quote(T["h"][i] + " — " + NAME[i])
+    links = [("tg", "Telegram", f"https://t.me/share/url?url={qu}&text={qt}", NW._i("tg")),
+             ("wa", "WhatsApp", f"https://wa.me/?text={qt}%20{qu}", NW._i("wa")),
+             ("fb", "Facebook", f"https://www.facebook.com/sharer/sharer.php?u={qu}", NW._i("fb")),
+             ("x", "X", f"https://twitter.com/intent/tweet?url={qu}&text={qt}", NW._i("x")),
+             ("li", "LinkedIn", f"https://www.linkedin.com/sharing/share-offsite/?url={qu}", _svg(I_LI))]
+    return (f'<div class="nshare cushare {cls}"><span>{NW.SHARE[i]}</span>'
+            + "".join(f'<a class="ns-{k}" href="{h}" target="_blank" rel="noopener" aria-label="{lab}" title="{lab}">{ic}</a>' for k, lab, h, ic in links)
+            + f'<button type="button" class="ns-ln" data-u="{url}" data-ok="{NW.COPIED[i]}" title="{NW.COPY[i]}" aria-label="{NW.COPY[i]}">{NW._i("ln")}</button>'
+            + f'<button type="button" class="ns-more" data-u="{url}" data-t="{_html.escape(T["h"][i])}" title="{MORE[i]}" aria-label="{NW.SHARE[i]}: {MORE[i]}" hidden>{_svg(I_SH)}</button></div>')
+
+
 def body(i, up, href, tg="mr_successor"):
     esc = _html.escape
     # ---- hero
@@ -435,7 +458,8 @@ def body(i, up, href, tg="mr_successor"):
     cta = (f'<div class="cscta"><div><h2>{T["ask"][i]}</h2><p>{T["askp"][i]}</p></div><p class="btns">'
            f'<a class="btn p" href="https://t.me/{tg}" rel="noopener" target="_blank">{_svg(I_TG)} Telegram</a>'
            f'<a class="btn s" href="{href("counseling/")}">{T["csl"][i]} →</a></p></div>'
-           f'<p class="note cusrc">{T["src"][i]}</p>')
+           f'<p class="cushp">{SH_P[i]}</p>' + share_bar(i, "cushb") + f'<p class="note cusrc">{T["src"][i]}</p>'
+           + f'<div class="cucm">{__import__("news").comments(None, i, "curricula")}</div>')
 
     fails = {k: v[i] for k, v in FAILS.items()}
     js = ("<script>(function(){"
@@ -469,7 +493,10 @@ def body(i, up, href, tg="mr_successor"):
           "ck.querySelector('.cuwhy').innerHTML=w.map(function(x){return '<li>'+x+'</li>'}).join('')}"
           "ck.addEventListener('change',ib);ib()"
           "})();</script>")
-    return hero + part_s + part_t + cta + js
+    sjs = ("<script>document.querySelectorAll('.cushare').forEach(function(w){var b=w.querySelector('.ns-ln'),m=w.querySelector('.ns-more');"
+           "b.onclick=function(){var u=b.dataset.u;(navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(function(){b.classList.add('ok');b.title=b.dataset.ok;setTimeout(function(){b.classList.remove('ok')},1800)}).catch(function(){prompt('',u)})};"
+           "if(navigator.share){m.hidden=false;m.onclick=function(){navigator.share({title:m.dataset.t,url:m.dataset.u}).catch(function(){})}}})</script>")
+    return hero + share_bar(i, "cusht") + part_s + part_t + cta + js + sjs
 
 
 def json_fails(d):
