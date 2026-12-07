@@ -278,6 +278,10 @@ const TR = {
   tk_title_short: L('Tapsırma', 'Tasks', 'Topshiriq', 'Поручения'),
   students_short: L('Oqıwshı', 'Students', 'O‘quvchi', 'Ученики'),
   nav_menu: L('Menyu', 'Menu', 'Menyu', 'Меню'),
+  // bell: certificates (sql/33)
+  tk_n_cert_exam: L('Imtixan jaqınlastı', 'Exam coming up', 'Imtihon yaqinlashdi', 'Скоро экзамен'),
+  tk_n_cert_expiry: L('Sertifikat múddeti pitpekte', 'Certificate expiring', 'Sertifikat muddati tugamoqda', 'Сертификат истекает'),
+  tk_n_cert_group: L('Tayarlıq toparı ózgerdi', 'Preparation group changed', 'Tayyorlov guruhi o‘zgardi', 'Изменилась группа подготовки'),
   // bell: university applications (sql/27)
   tk_n_uni_deadline: L('Universitet múddeti jaqınlap qaldı', 'University deadline coming up', 'Universitet muddati yaqinlashdi', 'Приближается срок подачи'),
   tk_n_uni_letter_new: L('Usınıs xatı soralmaqta', 'Recommendation letter requested', 'Tavsiyanoma so‘ralmoqda', 'Запрос рекомендации'),

@@ -62,6 +62,7 @@ import gamepages as GP
 import events as EVT
 import certmatrix as CMX
 import clubprep as CPG
+import certwall as CWL
 import speakers as SPK
 import certverify as CV
 import certdesk as CD
@@ -1721,6 +1722,8 @@ def home_body(lang, t, i, up):
     <p class="btns" style="margin-top:18px"><a class="btn p" href="achievements/">{ACH.NAME['achievements/'][i]} →</a><a class="btn s" href="graduates/">{GT['more'][i]} →</a></p>
   </div>
 </section>
+
+{CWL.section(i, up, (SB_URL, SB_KEY))}
 
 {UPC.home_band(lang, CAL.SUB, "admission/")}
 

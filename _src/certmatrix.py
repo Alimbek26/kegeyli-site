@@ -201,6 +201,12 @@ def write_portal(root):
         json.dump(data, f, ensure_ascii=False, separators=(",", ":"))
 
 
+# Reads cert_matrix() once and keeps it for 2 minutes in the browser: the certificates page, groups page, student
+# and teacher profiles and the home page share it, so moving between them is instant.
+CMGET = r"""window.cmGet=window.cmGet||function(u,k){var KEY='kq-cm',now=Date.now(),c=null;try{c=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}
+if(c&&c.d&&now-c.t<120000)return Promise.resolve(c.d);
+return fetch(u,{method:'POST',headers:{'Content-Type':'application/json',apikey:k,Authorization:'Bearer '+k},body:'{}'}).then(function(r){if(!r.ok)throw new Error(r.status);return r.json()})
+.then(function(d){try{localStorage.setItem(KEY,JSON.stringify({t:Date.now(),d:d}))}catch(e){}return d}).catch(function(e){if(c&&c.d)return c.d;throw e})};"""
 _CACHE = {}
 _CPN = ("Tayarlıq toparları", "Preparation groups", "Tayyorlov guruhlari", "Группы подготовки")
 def body(i, lang, sb_url, sb_key, teachers_href, up):
@@ -237,7 +243,7 @@ def body(i, lang, sb_url, sb_key, teachers_href, up):
             f'<div class="cm-tip" id="cm-tip" role="tooltip" hidden></div></section>'
             f'<dialog class="cm-dlg" id="cm-dlg"><div class="cm-dh" id="cm-dh"></div><div class="cm-db" id="cm-db"></div></dialog>'
             f'<noscript><p>{tx["offline"]}</p></noscript>'
-            f'<script>{_CACHE["core"]}</script>'
+            f'<script>{_CACHE["core"]}{CMGET}</script>'
             f'<script>var CMD={json.dumps(data, ensure_ascii=False, separators=(",", ":"))};</script><script>{JS}</script>')
 
 
@@ -407,9 +413,7 @@ var tipEl=null;function tip(e){var t=e.target.closest&&e.target.closest('[data-t
   tipEl.style.left=Math.max(8,Math.min(innerWidth-w-8,r.left+r.width/2-w/2))+'px';tipEl.style.top=(r.top-tipEl.offsetHeight-8)+'px'}
 document.addEventListener('mouseover',tip);document.addEventListener('focusin',tip);addEventListener('scroll',function(){if(tipEl)tipEl.hidden=true},{passive:true});
 function load(){
-  var U=D.sb[0]+'/rest/v1/rpc/cert_matrix',K=D.sb[1];
-  fetch(U,{method:'POST',headers:{'Content-Type':'application/json',apikey:K,Authorization:'Bearer '+K},body:'{}'})
-  .then(function(r){if(!r.ok)throw new Error(r.status);return r.json()})
+  cmGet(D.sb[0]+'/rest/v1/rpc/cert_matrix',D.sb[1])
   .then(function(raw){
     S=C.build(raw);AT=raw.at;
     var seen={};D.classes.forEach(function(c){var d=D.dflt[c]||{};for(var k in d)d[k].forEach(function(s){seen[s]=1})});

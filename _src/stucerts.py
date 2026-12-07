@@ -94,8 +94,7 @@ function draw(s,G){
   R.querySelector('.lc-src').textContent=T.live;
   document.dispatchEvent(new CustomEvent('lc-ready'));
 }
-fetch(D.sb[0]+'/rest/v1/rpc/cert_matrix',{method:'POST',headers:{apikey:D.sb[1],Authorization:'Bearer '+D.sb[1],'Content-Type':'application/json'},body:'{}'})
- .then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(x){
+cmGet(D.sb[0]+'/rest/v1/rpc/cert_matrix',D.sb[1]).then(function(x){
   var S=C.build(x),s=null;for(var i=0;i<S.length;i++){if(S[i].name===D.n&&S[i].cls===D.c){s=S[i];break}}
   if(!s){for(i=0;i<S.length;i++){if(S[i].name===D.n){s=S[i];break}}}
   if(s)draw(s);else document.dispatchEvent(new CustomEvent('lc-ready'));
@@ -126,5 +125,5 @@ def script(i, sb):
         d = {"t": t, "mon": MON[i], "sb": list(sb), "cols": {k: v[0][i] for k, v in CMX.COLS.items()},
              "blocks": {k: v[i] for k, v in CMX.BLOCKS.items()}, "tn": {k: v[0][i] for k, v in names.items()}}
         _SHARED[i] = ("<script>var LCD=" + json.dumps(d, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/") + ";</script>"
-                      "<script>" + _core() + JS + "</script>")
+                      "<script>" + _core() + CMX.CMGET + JS + "</script>")
     return _SHARED[i]
