@@ -11,7 +11,8 @@
 --                 "desk admins": portal admins and the director (teachers.task_level = 'director').
 --   * verify    = cert_verify(id, code): the only thing anonymous visitors can call. Same answers as before.
 -- The tables are closed to direct access: the page talks only to cert_desk(action, req), which checks the rules.
--- Stamp photos go to the public Storage bucket "cert-stamps" (only desk admins can upload).
+-- Stamp photos go to Cloudflare R2 (public files, purpose "cert-stamps", through the portal's "files" function),
+-- so they do not use the Supabase storage quota. Only desk admins confirm, so only they attach photos.
 -- Guessing protection: after 10 wrong check codes for one number within an hour, it answers "locked" for that hour.
 -- A teacher can cancel their own draft (a mistake before stamping); numbers are never reused.
 -- =====================================================================
@@ -38,7 +39,7 @@ create table if not exists public.issued_certs (
   stamped_at timestamptz,
   confirmed_by text not null default '',
   confirmed_by_uid uuid references public.profiles(id) on delete set null,
-  photo text not null default '',            -- Storage path in bucket cert-stamps, or an old full URL
+  photo text not null default '',            -- public URL of the stamp photo in Cloudflare R2
   status_note text not null default ''
 );
 create index if not exists issued_certs_created on public.issued_certs (created_at desc);
@@ -101,9 +102,7 @@ revoke all on function public.cert_code() from public, anon, authenticated;
 
 create or replace function public.cert_photo_url(p text) returns text
 language sql stable set search_path = '' as $$
-  select case when coalesce(p, '') = '' then ''
-              when p ~ '^https?://' then p
-              else 'https://giktgjvhfsijthmogjna.supabase.co/storage/v1/object/public/cert-stamps/' || p end
+  select case when coalesce(p, '') ~ '^https://' then p else '' end
 $$;
 revoke all on function public.cert_photo_url(text) from public, anon, authenticated;
 
@@ -139,7 +138,7 @@ declare
   types text[] := array['Achievement','Participation','Test result','Olympiad','University admission','Leadership','Other'];
   keys text[] := array['school','region','title','leadTop','leadBot','cls','date','place','no','code','verify','seal','dirRole','dirName','cslRole','cslName',
                        'sub_Achievement','sub_Participation','sub_Test result','sub_Olympiad','sub_University admission','sub_Leadership','sub_Other'];
-  yr int; nxt int; x jsonb; out jsonb := '[]'::jsonb; nid text; ncode text; i int := 0; k text; l text; t jsonb; v jsonb; tv text;
+  yr int; nxt int; x jsonb; pf public.files; purl text; out jsonb := '[]'::jsonb; nid text; ncode text; i int := 0; k text; l text; t jsonb; v jsonb; tv text;
 begin
   if me is null or not public.is_staff() then return jsonb_build_object('ok', false, 'error', 'signed_out'); end if;
   select coalesce(nullif(btrim(full_name), ''), 'user') into who from public.profiles where id = me;
@@ -198,12 +197,18 @@ begin
       if coalesce(r->>'code', '') <> '' and upper(regexp_replace(r->>'code', '[^A-Za-z0-9]', '', 'g')) <> c.code then
         return jsonb_build_object('ok', false, 'error', 'Check code does not match this certificate');
       end if;
-      if coalesce(r->>'photo', '') <> '' and (r->>'photo') !~ ('^' || c.id || '-[0-9]+\.(jpg|png|webp)$') then
-        return jsonb_build_object('ok', false, 'error', 'Photo upload failed, try again');
+      purl := '';
+      if coalesce(r->>'photo_file', '') <> '' then   -- the photo was uploaded to R2 by this admin, for this certificate
+        select * into pf from public.files f where f.id::text = r->>'photo_file' and f.owner_id = me
+          and f.purpose = 'cert-stamps' and f.visibility = 'public' and f.status = 'ready';
+        if not found or coalesce(r->>'photo_url', '') !~ '^https://[A-Za-z0-9.-]+/' or right(r->>'photo_url', length(pf.key) + 1) <> '/' || pf.key then
+          return jsonb_build_object('ok', false, 'error', 'Photo upload failed, try again');
+        end if;
+        purl := r->>'photo_url';
       end if;
       update public.issued_certs set status = 'Valid', pub = coalesce((r->>'pub')::boolean, true), stamped_at = now(),
         confirmed_by = coalesce(nullif(public.cert_clean(r->>'by', 60), ''), who), confirmed_by_uid = me,
-        photo = coalesce(nullif(r->>'photo', ''), photo)
+        photo = coalesce(nullif(purl, ''), photo)
       where id = c.id returning * into c;
       perform public.cert_log(who, 'Confirmed stamped', c.id, case when c.photo <> '' then 'with photo' else 'no photo' end || case when c.pub then '' else ', hidden' end);
 
@@ -311,10 +316,6 @@ end $$;
 revoke all on function public.cert_verify(text, text) from public;
 grant execute on function public.cert_verify(text, text) to anon, authenticated;
 
--- ---------- 6. stamp photos (public bucket, desk admins upload) ----------
-insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
-values ('cert-stamps', 'cert-stamps', true, 4194304, array['image/jpeg','image/png','image/webp'])
-on conflict (id) do nothing;
+-- ---------- 6. stamp photos: Cloudflare R2, not Supabase Storage ----------
+-- An early version of this file made a Supabase bucket "cert-stamps"; it is not used. Uploads into it are closed.
 drop policy if exists "desk admins upload stamp photos" on storage.objects;
-create policy "desk admins upload stamp photos" on storage.objects for insert to authenticated
-  with check (bucket_id = 'cert-stamps' and public.cert_desk_admin());

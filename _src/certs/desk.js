@@ -70,10 +70,11 @@
   }
   function portalCall(action, data) {
     var body = Object.assign({}, data || {}), up = Promise.resolve();
-    if (action == "confirm" && body.photo) {   // the stamp photo goes to Storage first; the register keeps its path
-      var f = dataUrlBlob(body.photo), path = body.id + "-" + Date.now() + "." + f.ext;
-      up = sb.storage.from("cert-stamps").upload(path, f.blob, {contentType: f.type, upsert: false})
-        .then(function (r) { if (r.error) throw new Error(r.error.message); body.photo = path; });
+    if (action == "confirm" && body.photo) {   // the stamp photo goes to Cloudflare R2 first (portal "files" service); the register keeps its address
+      var f = dataUrlBlob(body.photo), file = new File([f.blob], body.id + "." + f.ext, {type: f.type});
+      delete body.photo;
+      up = r2Upload(file, {visibility: "public", purpose: "cert-stamps"})
+        .then(function (r) { body.photo_file = r.id; body.photo_url = r.public_url; });
     }
     return up.then(function () { return sb.rpc("cert_desk", {p_action: action, p_req: body}); }).then(function (res) {
       if (res.error) throw new Error(res.error.message);
