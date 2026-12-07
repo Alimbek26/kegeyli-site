@@ -60,10 +60,11 @@ var CERT = (function () {
   function cell(st, col, now) {
     var cs = st.certs[col] || [], tr = st.tracks[col] || {};
     if (cs.some(function (c) { return valid(c, now); })) return 'g';
-    if (EXTRA[col]) return cs.length ? 'o' : 'x';
+    var inGroup = (st.groups[col] || []).length > 0;
+    if (EXTRA[col]) return inGroup ? 'y' : cs.length ? 'o' : 'x';
     var need = st.req ? !!st.req[col] : st.grade >= 8;
     if (tr.status === 'registered') return 'b';
-    if (tr.status === 'preparing') return 'y';
+    if (tr.status === 'preparing' || inGroup) return 'y';
     if (cs.length) return 'o';
     if (st.req) return need ? 'r' : 'n';
     return need ? 'r' : 'e';
@@ -74,7 +75,7 @@ var CERT = (function () {
     now = now || today();
     var S = raw.s.map(function (r, i) {
       var plan = { block1: r[2], block2: r[3], native: r[4] };
-      return { i: i, id: r[5], name: r[0], cls: r[1], grade: parseInt(r[1], 10) || 0, plan: plan, req: required(plan), certs: {}, tracks: {}, all: [] };
+      return { i: i, id: r[5], name: r[0], cls: r[1], grade: parseInt(r[1], 10) || 0, plan: plan, req: required(plan), certs: {}, tracks: {}, all: [], groups: {} };
     });
     raw.c.forEach(function (r) {
       var st = S[r[0]]; if (!st) return;
@@ -87,6 +88,17 @@ var CERT = (function () {
       else add(c.col);
       st.all.push(c);
     });
+    // preparation groups (sql/30): g = [subject, title, teacher, tutor, days, start, end, place, room, centre, address, map, starts, ends, exam, note]
+    var G = (raw.g || []).map(function (r, i) {
+      return { i: i, id: r[16], subject: r[0], title: r[1], teacher: r[2], tutor: r[3], days: r[4] || [], start: r[5], end: r[6], place: r[7],
+               room: r[8], centre: r[9], address: r[10], map: r[11], starts: r[12], ends: r[13], exam: r[14], note: r[15], members: [] };
+    });
+    (raw.m || []).forEach(function (r) {
+      var st = S[r[0]], g = G[r[1]]; if (!st || !g) return;
+      g.members.push(st.i);
+      (st.groups[g.subject] = st.groups[g.subject] || []).push(g);
+    });
+    S.groups = G;
     raw.t.forEach(function (r) {
       var st = S[r[0]]; if (!st) return;
       st.tracks[r[1]] = { status: r[2], exam_date: r[3], teacher: r[4], helped: r[5] };
@@ -101,7 +113,13 @@ var CERT = (function () {
     });
     return S;
   }
-  return { COLS: COLS, EXTRA: EXTRA, LANGS: LANGS, BLOCKS: BLOCKS, BLOCK_COL: BLOCK_COL, colOf: colOf, label: label, kind: kind, valid: valid,
+  // "Mon/Wed/Fri 15:00–16:30" from a group, with day names supplied by the page
+  function schedule(g, dayNames) {
+    var d = (g.days || []).slice().sort().map(function (n) { return dayNames[n - 1]; }).join(', ');
+    var t = g.start ? String(g.start).slice(0, 5) + (g.end ? '–' + String(g.end).slice(0, 5) : '') : '';
+    return [d, t].filter(Boolean).join(' · ');
+  }
+  return { schedule: schedule, COLS: COLS, EXTRA: EXTRA, LANGS: LANGS, BLOCKS: BLOCKS, BLOCK_COL: BLOCK_COL, colOf: colOf, label: label, kind: kind, valid: valid,
            best: best, required: required, cell: cell, build: build, today: today, RANK: RANK };
 })();
 if (typeof module !== 'undefined') module.exports = CERT;

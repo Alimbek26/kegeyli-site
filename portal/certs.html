@@ -12,7 +12,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap&subset=cyrillic,latin-ext" rel="stylesheet">
 <link rel="stylesheet" href="style.css?v=20261207f">
 <link rel="stylesheet" href="records.css?v=20261206w">
-<link rel="stylesheet" href="certs.css?v=20261207b">
+<link rel="stylesheet" href="certs.css?v=20261207g">
 </head>
 <body>
 <header class="top">
@@ -30,6 +30,11 @@
 <div><h1 data-i18n="ct_title">Certificate tracker</h1><p class="muted" data-i18n="ct_sub"></p></div>
 <div class="rec-actions"><a class="btn ghost" id="siteLink" href="/certificates/" target="_blank" rel="noopener"><span data-icon="globe" data-size="17"></span> <span data-i18n="ct_site">View on website</span></a></div>
 </div>
+<div class="ct-tabs" role="tablist">
+<button type="button" role="tab" id="tabS" class="on" aria-selected="true"><span data-icon="users" data-size="16"></span> <span data-i18n="cg_tab_students">Students</span></button>
+<button type="button" role="tab" id="tabG" aria-selected="false"><span data-icon="calendar" data-size="16"></span> <span data-i18n="cg_tab_groups">Preparation groups</span></button>
+</div>
+<section id="viewS">
 <div class="card ct-bar">
 <div class="ct-classes" id="classes" role="group" data-i18n-title="ct_class"></div>
 <div class="ct-tools">
@@ -50,14 +55,20 @@
 <div class="ct-legend" id="legend"></div>
 <p class="muted small ct-help" data-i18n="ct_help"></p>
 <div class="card ct-tw"><table class="ct-t"><thead id="th"></thead><tbody id="rows"><tr><td><div class="skel" style="height:160px"></div></td></tr></tbody></table></div>
+</section>
+<section id="viewG" hidden>
+<div class="ct-gbar"><select id="gSubj" aria-label="Subject"></select><span class="grow"></span><button class="btn" type="button" id="gNew"><span data-icon="plus" data-size="16"></span> <span data-i18n="cg_new">New group</span></button></div>
+<div class="ct-groups" id="groups"></div>
+</section>
 </main>
 <dialog id="dlg" class="ct-dlg"></dialog>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="i18n.js?v=20261207ct"></script>
-<script src="certs-i18n.js?v=20261207b"></script>
+<script src="certs-i18n.js?v=20261207g"></script>
 <script src="config.js?v=20261207ct"></script>
 <script src="records.js?v=20261204b"></script>
-<script src="cert-core.js?v=20261207b"></script>
-<script src="certs.js?v=20261207c"></script>
+<script src="cert-core.js?v=20261207g"></script>
+<script src="certs.js?v=20261207g"></script>
+<script src="certs-groups.js?v=20261207g"></script>
 </body>
 </html>
