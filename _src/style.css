@@ -4376,3 +4376,33 @@ button.hu-fld{cursor:pointer}button.hu-fld:hover{border-color:var(--teal)}
 .cm-gh{display:grid;grid-template-columns:1fr auto;align-items:baseline;gap:0 10px;margin-bottom:4px}.cm-gh small{grid-column:1/-1;font-size:12px;color:var(--cm-y);font-weight:600}
 .cm-gh b{font:700 17px Unbounded,Inter,sans-serif}.cm-gh em{font-style:normal;font-size:13px;color:var(--soft)}
 .cm-grp .cm-row{font-size:14px;padding:3px 0}.cm-grp .cm-row b{font-weight:600;text-align:right}.cm-grp a{color:var(--teal);font-weight:600}
+.cm-prog{margin-top:44px;padding-top:28px;border-top:1px solid var(--line);--pn:light-dark(#0a7ea4,#22a3c4);--pi:light-dark(#8b5cf6,#9b7cf0);--pb:light-dark(#c9d3d7,#3a4d55)}
+.cm-prog h2{font-size:clamp(24px,3vw,32px);margin:0 0 8px}.cm-plead{color:var(--soft);max-width:75ch;margin:0 0 18px}
+.cm-rule a{color:var(--teal);font-weight:600;white-space:nowrap}
+.cm-pk{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:22px}
+.cm-pkk{border:1px solid var(--line);border-radius:16px;padding:16px 18px;background:var(--card)}
+.cm-pkk b{display:block;font:700 clamp(30px,4vw,42px)/1 Unbounded,Inter,sans-serif;color:var(--teal)}.cm-pkk span{display:block;margin-top:6px;font-weight:600;font-size:15px}.cm-pkk small{color:var(--soft);font-size:13px}
+.cm-fig{margin:0 0 26px;border:1px solid var(--line);border-radius:16px;padding:16px 18px 14px;background:var(--card)}
+.cm-fig figcaption{font-weight:700;font-size:16px;margin-bottom:6px}
+.cm-leg{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:13px;color:var(--soft);margin-bottom:10px}.cm-leg span{display:inline-flex;align-items:center;gap:6px}
+.cm-sw{width:12px;height:12px;border-radius:3px;display:inline-block}.cm-sw.n{background:var(--pn)}.cm-sw.i{background:var(--pi)}.cm-sw.a{background:var(--pn)}.cm-sw.b{background:var(--pb)}
+.cm-mch{padding-left:28px}
+.cm-plot{position:relative;height:220px;display:flex;align-items:flex-end;gap:3px;border-bottom:1px solid var(--soft)}
+.cm-gl{position:absolute;left:0;right:0;border-top:1px dashed var(--line);pointer-events:none}.cm-gl span{position:absolute;left:-28px;top:-8px;font-size:11px;color:var(--soft);width:22px;text-align:right}
+.cm-mc{flex:1;height:100%;display:flex;align-items:flex-end;min-width:0;cursor:default;outline-offset:2px;border-radius:4px}
+.cm-mc:hover .cm-stk,.cm-mc:focus .cm-stk{filter:brightness(1.12)}
+.cm-stk{width:100%;display:flex;flex-direction:column;gap:2px;position:relative;min-height:0}
+.cm-stk i{display:block;min-height:2px}.cm-stk i:first-of-type{border-radius:4px 4px 0 0}.cm-stk .n{background:var(--pn)}.cm-stk .i{background:var(--pi)}
+.cm-stk em{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);font:600 12px Inter,sans-serif;font-style:normal;color:var(--ink);padding-bottom:3px}
+.cm-xl{display:flex;gap:3px;margin-top:6px}.cm-xl span{flex:1;font-size:11px;color:var(--soft);white-space:nowrap;overflow:visible;min-width:0}
+.cm-tv{margin-top:10px;font-size:14px}.cm-tv summary{cursor:pointer;color:var(--teal);font-weight:600}
+.cm-st{border-collapse:collapse;width:100%;font-size:14px;margin-top:8px}.cm-st th,.cm-st td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left}
+.cm-st td:not(:first-child),.cm-st th:not(:first-child){text-align:right;font-variant-numeric:tabular-nums}
+.cm-sr{display:grid;grid-template-columns:minmax(90px,160px) 1fr;grid-template-rows:auto auto;column-gap:12px;align-items:center;padding:5px 0}
+.cm-sl{grid-row:span 2;font-size:14px;font-weight:600}
+.cm-sb{display:flex;align-items:center;gap:8px}.cm-sb b{font-size:14px;font-variant-numeric:tabular-nums}.cm-sb small{font-size:12px;color:var(--soft)}
+.cm-bar{height:14px;border-radius:0 4px 4px 0;min-width:2px}.cm-bar.a{background:var(--pn)}.cm-sb.thin .cm-bar{height:6px;background:var(--pb)}
+.cm-gt td:nth-child(3){min-width:200px}.cm-gt td:nth-child(3) span{font-size:13px;color:var(--soft)}
+.cm-meter{display:inline-block;width:110px;height:10px;border-radius:5px;background:var(--line);vertical-align:middle;margin-right:8px;overflow:hidden}.cm-meter div{height:100%;background:var(--cm-g)}
+.cm-tip{position:fixed;z-index:50;background:var(--ink);color:var(--bg);font-size:13px;padding:6px 10px;border-radius:8px;pointer-events:none;max-width:280px}
+@media(max-width:760px){.cm-pk{grid-template-columns:1fr}.cm-xl span{font-size:10px}.cm-plot{height:180px}}

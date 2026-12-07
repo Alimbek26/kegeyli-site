@@ -116,6 +116,33 @@ T = {
  "need": L("kerekli", "required", "kerakli", "нужных"),
  "close": L("Jabıw", "Close", "Yopish", "Закрыть"),
  "byclass": L("Klasslar", "Classes", "Sinflar", "Классы"),
+ "prog": L("Nátiyjeler dinamikası", "Progress over time", "Natijalar dinamikasi", "Динамика результатов"),
+ "prog_go": L("Nátiyjeler dinamikası ↓", "Progress over time ↓", "Natijalar dinamikasi ↓", "Динамика результатов ↓"),
+ "prog_lead": L("Mektep oqıwshıları hár ayda neshe sertifikat alǵanı — házirgi oqıwshılar hám pitkeriwshiler (atları kórsetilmeydi). Sertifikat berilgen sánesi boyınsha.",
+                "How many certificates our students earned each month — current students and graduates (names not shown). By the date each certificate was issued.",
+                "Maktab o‘quvchilari har oyda nechta sertifikat olgani — hozirgi o‘quvchilar va bitiruvchilar (ismlari ko‘rsatilmaydi). Sertifikat berilgan sana bo‘yicha.",
+                "Сколько сертификатов наши ученики получали каждый месяц — нынешние ученики и выпускники (без имён). По дате выдачи сертификата."),
+ "p_year": L("sertifikat bul oqıw jılında ({y})", "certificates this school year ({y})", "sertifikat shu o‘quv yilida ({y})", "сертификатов в этом учебном году ({y})"),
+ "p_vs": L("ótken jıldıń usı waqtında: {n}", "same point last year: {n}", "o‘tgan yilning shu vaqtida: {n}", "к этому же времени в прошлом году: {n}"),
+ "p_month": L("sertifikat usı ayda", "certificates this month", "sertifikat shu oyda", "сертификатов в этом месяце"),
+ "p_prev": L("ótken ayda: {n}", "last month: {n}", "o‘tgan oyda: {n}", "в прошлом месяце: {n}"),
+ "p_all": L("sertifikat barlıq waqıt ishinde", "certificates in total", "sertifikat jami", "сертификатов всего"),
+ "p_since": L("{y} jıldan beri", "since {y}", "{y} yildan beri", "с {y} года"),
+ "p_monthly": L("Hár ayda alınǵan sertifikatlar, sońǵı 24 ay", "Certificates earned per month, last 24 months", "Har oyda olingan sertifikatlar, so‘nggi 24 oy", "Сертификаты по месяцам, последние 24 месяца"),
+ "p_nat": L("Milliy", "National", "Milliy", "Национальные"),
+ "p_intl": L("Xalıqaralıq (IELTS, SAT)", "International (IELTS, SAT)", "Xalqaro (IELTS, SAT)", "Международные (IELTS, SAT)"),
+ "p_tip": L("{m}: {t} sertifikat · milliy {n} · xalıqaralıq {i}", "{m}: {t} certificates · national {n} · international {i}", "{m}: {t} sertifikat · milliy {n} · xalqaro {i}", "{m}: {t} сертификатов · национальных {n} · международных {i}"),
+ "p_subj": L("Pánler boyınsha: bul oqıw jılı hám ótken oqıw jılı", "By subject: this school year and last school year", "Fanlar bo‘yicha: shu o‘quv yili va o‘tgan o‘quv yili", "По предметам: этот и прошлый учебный год"),
+ "p_groups": L("Tayarlıq toparlarınıń nátiyjesi", "Preparation group results", "Tayyorlov guruhlari natijasi", "Результаты групп подготовки"),
+ "p_groups_note": L("Toparǵa qosılǵannan keyin usı pán boyınsha sertifikat alǵan oqıwshılar.", "Students who earned a certificate in the group's subject after joining it.", "Guruhga qo‘shilgandan keyin shu fan bo‘yicha sertifikat olgan o‘quvchilar.", "Ученики, получившие сертификат по предмету группы после вступления в неё."),
+ "p_got": L("Sertifikat alǵanlar", "Earned a certificate", "Sertifikat olganlar", "Получили сертификат"),
+ "p_nogroups": L("Tayarlıq toparları dúzilgennen keyin olardıń nátiyjesi usı jerde kórinedi.", "Group results will appear here once preparation groups are created.", "Tayyorlov guruhlari yaratilgandan keyin ularning natijasi shu yerda ko‘rinadi.", "Результаты появятся здесь, когда будут созданы группы подготовки."),
+ "p_table": L("Kesteni kórsetiw", "Show as a table", "Jadval ko‘rinishida", "Показать таблицей"),
+ "p_mon": L("Ay", "Month", "Oy", "Месяц"),
+ "p_tot": L("Jámi", "Total", "Jami", "Всего"),
+ "months": L(["Yan", "Fev", "Mar", "Apr", "May", "Iyun", "Iyul", "Avg", "Sen", "Okt", "Noy", "Dek"], ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"],
+             ["Yan", "Fev", "Mar", "Apr", "May", "Iyun", "Iyul", "Avg", "Sen", "Okt", "Noy", "Dek"], ["янв", "фев", "мар", "апр", "май", "июн", "июл", "авг", "сен", "окт", "ноя", "дек"]),
+ "subj": L("Pán", "Subject", "Fan", "Предмет"),
  "grp": L("Tayarlıq toparı", "Preparation group", "Tayyorlov guruhi", "Группа подготовки"),
  "allg": L("Barlıq toparlar", "All groups", "Barcha guruhlar", "Все группы"),
  "when": L("Kúnleri hám waqtı", "Days and time", "Kunlari va vaqti", "Дни и время"),
@@ -187,7 +214,7 @@ def body(i, lang, sb_url, sb_key, teachers_href, up):
     legend = "".join(f'<span><i class="cm-k k-{k}"></i>{tx["s_" + k]}</span>' for k in "gbyrone") + f'<span><i class="cm-k cm-kn"></i>{tx["s_need"]}</span>'
     return (f'<p class="lead2">{tx["lead"]}</p>'
             f'<div class="cm-kpis" id="cm-kpis" aria-live="polite"><div class="cm-kpi skel"></div><div class="cm-kpi skel"></div><div class="cm-kpi skel"></div><div class="cm-kpi skel"></div></div>'
-            f'<p class="cm-rule">{tx["rule"]}</p>'
+            f'<p class="cm-rule">{tx["rule"]} <a href="#progress">{tx["prog_go"]}</a></p>'
             f'<div class="cm-classes" id="cm-classes" role="group" aria-label="{tx["byclass"]}"></div>'
             f'<div class="cm-bar" id="cm-bar">'
             f'<input id="cm-q" type="search" placeholder="{tx["q"]}" aria-label="{tx["q"]}" autocomplete="off">'
@@ -199,6 +226,13 @@ def body(i, lang, sb_url, sb_key, teachers_href, up):
             f'<div class="cm-tw"><table class="cm-t"><thead id="cm-th"></thead><tbody id="cm-bd"><tr><td class="cm-load">{tx["loading"]}</td></tr></tbody></table></div>'
             f'<div class="cm-more" id="cm-more"></div>'
             f'<p class="cm-foot"><span id="cm-upd"></span> {tx["privacy"]}</p>'
+            f'<section class="cm-prog" id="progress" aria-labelledby="cm-ph"><h2 id="cm-ph">{tx["prog"]}</h2><p class="cm-plead">{tx["prog_lead"]}</p>'
+            f'<div class="cm-pk" id="cm-pk"></div>'
+            f'<figure class="cm-fig"><figcaption>{tx["p_monthly"]}</figcaption><div class="cm-leg"><span><i class="cm-sw n"></i>{tx["p_nat"]}</span><span><i class="cm-sw i"></i>{tx["p_intl"]}</span></div>'
+            f'<div class="cm-mch" id="cm-mch"></div><details class="cm-tv"><summary>{tx["p_table"]}</summary><div id="cm-mtab"></div></details></figure>'
+            f'<figure class="cm-fig"><figcaption>{tx["p_subj"]}</figcaption><div class="cm-leg" id="cm-sleg"></div><div id="cm-sch"></div></figure>'
+            f'<figure class="cm-fig"><figcaption>{tx["p_groups"]}</figcaption><p class="cm-note">{tx["p_groups_note"]}</p><div id="cm-gch"></div></figure>'
+            f'<div class="cm-tip" id="cm-tip" role="tooltip" hidden></div></section>'
             f'<dialog class="cm-dlg" id="cm-dlg"><div class="cm-dh" id="cm-dh"></div><div class="cm-db" id="cm-db"></div></dialog>'
             f'<noscript><p>{tx["offline"]}</p></noscript>'
             f'<script>{_CACHE["core"]}</script>'
@@ -323,6 +357,51 @@ function open(i,k){
   $('cm-dh').querySelector('.cm-x').onclick=function(){$('cm-dlg').close()};
   if($('cm-dlg').showModal)$('cm-dlg').showModal();else $('cm-dlg').setAttribute('open','');
 }
+function pkey(c){var k=c.kind||C.kind(c);return k==='ielts'?'ielts':k==='sat'?'sat':c.col}
+function progress(){
+  var today=C.today(),Y=+today.slice(0,4),Mo=+today.slice(5,7),sy=Mo>=9?Y:Y-1,MN=T.months;
+  var all=[];S.forEach(function(s){s.all.forEach(function(c){if(c.from)all.push({from:String(c.from).slice(0,10),k:pkey(c),intl:c.scope==='international'})})});
+  (S.hist||[]).forEach(function(c){if(c.from&&c.col)all.push({from:String(c.from).slice(0,10),k:pkey(c),intl:c.scope==='international'})});
+  var syS=sy+'-09-01',lyS=(sy-1)+'-09-01',lySame=(Y-1)+today.slice(4);
+  var thisY=all.filter(function(c){return c.from>=syS&&c.from<=today}).length,lastY=all.filter(function(c){return c.from>=lyS&&c.from<=lySame}).length;
+  var ym=today.slice(0,7),pm=Mo===1?(Y-1)+'-12':Y+'-'+('0'+(Mo-1)).slice(-2);
+  var thisM=all.filter(function(c){return c.from.slice(0,7)===ym}).length,prevM=all.filter(function(c){return c.from.slice(0,7)===pm}).length;
+  var first=all.reduce(function(a,c){return c.from<a?c.from:a},today).slice(0,4);
+  var syl=sy+'/'+String(sy+1).slice(2);
+  $('cm-pk').innerHTML=[[thisY,fill(T.p_year,{y:syl}),fill(T.p_vs,{n:lastY})],[thisM,T.p_month,fill(T.p_prev,{n:prevM})],[all.length,T.p_all,fill(T.p_since,{y:first})]]
+    .map(function(x){return '<div class="cm-pkk"><b>'+x[0]+'</b><span>'+esc(x[1])+'</span><small>'+esc(x[2])+'</small></div>'}).join('');
+  // monthly, last 24 months
+  var ms=[];for(var i=23;i>=0;i--){var d=new Date(Y,Mo-1-i,1);ms.push(d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2))}
+  var cnt=ms.map(function(m){var n=0,t=0;all.forEach(function(c){if(c.from.slice(0,7)===m){if(c.intl)t++;else n++}});return {m:m,n:n,i:t,s:n+t}});
+  var mx=Math.max.apply(null,cnt.map(function(c){return c.s}).concat([1])),step=mx<=10?2:mx<=25?5:mx<=60?10:20,top=Math.ceil(mx/step)*step,pk=cnt.reduce(function(a,c){return c.s>a.s?c:a},cnt[0]);
+  var lab=function(m){return MN[+m.slice(5)-1]+(m.slice(5)==='01'||m===ms[0]?' '+m.slice(0,4):'')};
+  var grid='';for(var v=step;v<=top;v+=step)grid+='<div class="cm-gl" style="bottom:'+(v/top*100)+'%"><span>'+v+'</span></div>';
+  $('cm-mch').innerHTML='<div class="cm-plot">'+grid+cnt.map(function(c,j){
+      var tip=fill(T.p_tip,{m:MN[+c.m.slice(5)-1]+' '+c.m.slice(0,4),t:c.s,n:c.n,i:c.i}),show=c.s&&(c===pk||j===cnt.length-1);
+      return '<div class="cm-mc" tabindex="0" data-tip="'+esc(tip)+'" aria-label="'+esc(tip)+'"><div class="cm-stk" style="height:'+(c.s/top*100)+'%">'+(show?'<em>'+c.s+'</em>':'')+
+        (c.i?'<i class="i" style="flex:'+c.i+'"></i>':'')+(c.n?'<i class="n" style="flex:'+c.n+'"></i>':'')+'</div></div>'}).join('')+'</div>'+
+    '<div class="cm-xl">'+cnt.map(function(c,j){return '<span>'+((j%3===0||c.m.slice(5)==='01')&&j<cnt.length-1||j===cnt.length-1?esc(lab(c.m)):'')+'</span>'}).join('')+'</div>';
+  $('cm-mtab').innerHTML='<table class="cm-st"><thead><tr><th>'+esc(T.p_mon)+'</th><th>'+esc(T.p_nat)+'</th><th>'+esc(T.p_intl)+'</th><th>'+esc(T.p_tot)+'</th></tr></thead><tbody>'+
+    cnt.slice().reverse().map(function(c){return '<tr><td>'+esc(MN[+c.m.slice(5)-1]+' '+c.m.slice(0,4))+'</td><td>'+c.n+'</td><td>'+c.i+'</td><td><b>'+c.s+'</b></td></tr>'}).join('')+'</tbody></table>';
+  // by subject: this school year vs last school year
+  var syE=(sy+1)+'-08-31',lyE=sy+'-08-31',by={};
+  all.forEach(function(c){if(!c.k)return;var o=by[c.k]=by[c.k]||{a:0,b:0};if(c.from>=syS&&c.from<=syE)o.a++;else if(c.from>=lyS&&c.from<=lyE)o.b++});
+  var keys=C.COLS.filter(function(k){return by[k]&&(by[k].a||by[k].b)}).sort(function(x,y){return by[y].a-by[x].a||by[y].b-by[x].b});
+  var smx=Math.max.apply(null,keys.map(function(k){return Math.max(by[k].a,by[k].b)}).concat([1]));
+  $('cm-sleg').innerHTML='<span><i class="cm-sw a"></i>'+esc(syl)+'</span><span><i class="cm-sw b"></i>'+esc((sy-1)+'/'+String(sy).slice(2))+'</span>';
+  $('cm-sch').innerHTML=keys.map(function(k){var o=by[k];
+    return '<div class="cm-sr"><span class="cm-sl">'+esc(cname(k))+'</span><div class="cm-sb"><div class="cm-bar a" style="width:'+(o.a/smx*100)+'%"></div><b>'+o.a+'</b></div><div class="cm-sb thin"><div class="cm-bar b" style="width:'+(o.b/smx*100)+'%"></div><small>'+o.b+'</small></div></div>'}).join('');
+  // groups
+  if(!G.length){$('cm-gch').innerHTML='<p class="cm-note">'+esc(T.p_nogroups)+'</p>';return}
+  var rows=G.map(function(g){var n=g.members.length,got=g.members.filter(function(i){var j=(g.joined||{})[i]||g.starts||'';return S[i].all.some(function(c){return pkey(c)===g.subject&&c.from&&String(c.from).slice(0,10)>=j})}).length;return {g:g,n:n,got:got,r:n?got/n:0}})
+    .sort(function(a,b){return b.r-a.r||b.n-a.n});
+  $('cm-gch').innerHTML='<table class="cm-st cm-gt"><thead><tr><th>'+esc(T.grp)+'</th><th>'+esc(T.subj)+'</th><th>'+esc(T.p_got)+'</th></tr></thead><tbody>'+rows.map(function(r){
+    return '<tr><td><b>'+esc(r.g.title)+'</b></td><td>'+esc(cname(r.g.subject))+'</td><td><div class="cm-meter"><div style="width:'+(r.r*100)+'%"></div></div><span>'+r.got+' / '+r.n+(r.n?' · '+Math.round(r.r*100)+'%':'')+'</span></td></tr>'}).join('')+'</tbody></table>';
+}
+var tipEl=null;function tip(e){var t=e.target.closest&&e.target.closest('[data-tip]');tipEl=tipEl||$('cm-tip');if(!t){tipEl.hidden=true;return}
+  tipEl.textContent=t.getAttribute('data-tip');tipEl.hidden=false;var r=t.getBoundingClientRect(),w=tipEl.offsetWidth;
+  tipEl.style.left=Math.max(8,Math.min(innerWidth-w-8,r.left+r.width/2-w/2))+'px';tipEl.style.top=(r.top-tipEl.offsetHeight-8)+'px'}
+document.addEventListener('mouseover',tip);document.addEventListener('focusin',tip);addEventListener('scroll',function(){if(tipEl)tipEl.hidden=true},{passive:true});
 function load(){
   var U=D.sb[0]+'/rest/v1/rpc/cert_matrix',K=D.sb[1];
   fetch(U,{method:'POST',headers:{'Content-Type':'application/json',apikey:K,Authorization:'Bearer '+K},body:'{}'})
@@ -332,7 +411,7 @@ function load(){
     var seen={};D.classes.forEach(function(c){var d=D.dflt[c]||{};for(var k in d)d[k].forEach(function(s){seen[s]=1})});
     S.forEach(function(s){for(var k in s.tracks){if(s.tracks[k].teacher)seen[s.tracks[k].teacher]=1;if(s.tracks[k].helped)seen[s.tracks[k].helped]=1}});
     G=S.groups||[];G.forEach(function(g){if(g.teacher)seen[g.teacher]=1});TEACH=Object.keys(seen).sort(function(a,b){return tname(a).localeCompare(tname(b))});
-    opts();readUrl();kpis();render();
+    opts();readUrl();kpis();render();try{progress()}catch(e){console.error(e)}
     if(AT){var d=new Date(AT);$('cm-upd').textContent=fill(T.updated,{t:('0'+d.getDate()).slice(-2)+'.'+('0'+(d.getMonth()+1)).slice(-2)+'.'+d.getFullYear()+' '+('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2)})}
   })
   .catch(function(){$('cm-kpis').innerHTML='';$('cm-bd').innerHTML='<tr><td class="cm-empty">'+esc(T.offline)+'</td></tr>'});
