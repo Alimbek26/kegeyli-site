@@ -69,3 +69,43 @@ dialog.ct-dlg form { padding: 0; }
 @media (max-width: 700px) { .ct-bulk-row { grid-template-columns: 1fr; } .ct-2 { grid-template-columns: 1fr; } .ct-t .ct-nm { min-width: 160px; } }
 .k-x { background: transparent; color: var(--cm-n); border: 1px dashed var(--line); }
 .ct-t th.ct-xh { background: light-dark(#efe9fb, #221a35); }
+/* tabs + preparation groups (sql/30) */
+.ct-tabs { display: flex; gap: 6px; margin: 4px 0 14px; border-bottom: 1px solid var(--line); }
+.ct-tabs button { all: unset; display: inline-flex; align-items: center; gap: 8px; padding: 10px 16px; font-weight: 600; color: var(--soft); border-bottom: 3px solid transparent; cursor: pointer; margin-bottom: -1px; }
+.ct-tabs button.on { color: var(--teal); border-bottom-color: var(--teal); }
+.ct-tabs button:focus-visible { outline: 3px solid var(--gold); }
+.ct-gbar { display: flex; gap: 10px; align-items: center; margin-bottom: 14px; }
+.ct-gbar select { max-width: 240px; } .ct-gbar .grow { flex: 1; }
+.ct-groups { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 14px; }
+.ct-gcard { padding: 16px 18px; display: grid; gap: 6px; border-top: 4px solid var(--cm-y); }
+.ct-gcard.off { opacity: .6; border-top-color: var(--line); }
+.ct-gtop { display: flex; gap: 8px; align-items: center; }
+.ct-gsub { font-size: 12px; font-weight: 700; color: var(--teal); background: var(--tealbg); border-radius: 99px; padding: 2px 10px; }
+.ct-goff { font-size: 12px; font-weight: 600; color: var(--soft); border: 1px solid var(--line); border-radius: 99px; padding: 1px 8px; }
+.ct-gcard h3 { margin: 2px 0 4px; font-size: 18px; }
+.ct-grow { display: flex; gap: 8px; align-items: flex-start; font-size: 14px; } .ct-grow svg { color: var(--soft); flex: none; margin-top: 2px; }
+.ct-grow a { color: var(--teal); font-weight: 600; }
+.ct-gact { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.ct-days { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.ct-days label { margin: 0; }
+.ct-days input { position: absolute; opacity: 0; pointer-events: none; }
+.ct-days span { display: inline-grid; place-items: center; min-width: 44px; height: 40px; border: 2px solid var(--line); border-radius: 10px; font-weight: 700; color: var(--soft); cursor: pointer; }
+.ct-days input:checked + span { border-color: var(--teal); background: var(--tealbg); color: var(--teal); }
+.ct-days input:focus-visible + span { outline: 3px solid var(--gold); }
+.ct-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.ct-out { display: grid; gap: 10px; }
+.ct-check { display: flex; gap: 8px; align-items: center; font-weight: 600; }
+.ct-mres { display: grid; gap: 4px; }
+.ct-madd { all: unset; display: flex; gap: 8px; align-items: center; padding: 8px 10px; border-radius: 10px; cursor: pointer; border: 1px dashed var(--line); }
+.ct-madd:hover, .ct-madd:focus-visible { border-color: var(--teal); color: var(--teal); }
+.ct-madd small { color: var(--soft); margin-left: auto; }
+.ct-mem { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.ct-mem li { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 6px 4px; border-bottom: 1px solid var(--line); }
+.ct-mem b { display: block; font-weight: 600; } .ct-mem small { color: var(--soft); font-size: 12px; }
+.btn.sm { min-height: 34px; padding: 0 8px; }
+.ct-gblock { display: grid; gap: 6px; }
+.ct-gin { display: flex; justify-content: space-between; align-items: center; gap: 10px; border: 1px solid color-mix(in srgb, var(--cm-y) 45%, var(--line)); background: color-mix(in srgb, var(--cm-yb) 55%, var(--card)); border-radius: 12px; padding: 8px 12px; }
+.ct-gin b { display: block; } .ct-gin small { color: var(--soft); font-size: 13px; }
+@media (max-width: 700px) { .ct-3 { grid-template-columns: 1fr; } .ct-gbar { flex-wrap: wrap; } }
+.ct-check { cursor: pointer; } .ct-check input { width: 20px; height: 20px; min-height: 0; margin: 0; flex: none; accent-color: var(--teal); }
+.ct-gact .btn { min-height: 38px; }

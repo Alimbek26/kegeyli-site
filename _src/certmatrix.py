@@ -116,6 +116,19 @@ T = {
  "need": L("kerekli", "required", "kerakli", "нужных"),
  "close": L("Jabıw", "Close", "Yopish", "Закрыть"),
  "byclass": L("Klasslar", "Classes", "Sinflar", "Классы"),
+ "grp": L("Tayarlıq toparı", "Preparation group", "Tayyorlov guruhi", "Группа подготовки"),
+ "allg": L("Barlıq toparlar", "All groups", "Barcha guruhlar", "Все группы"),
+ "when": L("Kúnleri hám waqtı", "Days and time", "Kunlari va vaqti", "Дни и время"),
+ "where": L("Orın", "Place", "Joyi", "Место"),
+ "room": L("Mektepte, {r}-xana", "At school, room {r}", "Maktabda, {r}-xona", "В школе, кабинет {r}"),
+ "school": L("Mektepte", "At school", "Maktabda", "В школе"),
+ "outside": L("Mektepten sırtta", "Outside school", "Maktabdan tashqarida", "Вне школы"),
+ "map": L("Kartada ashıw", "Open on the map", "Xaritada ochish", "Открыть на карте"),
+ "period": L("Múddeti", "Period", "Muddati", "Период"),
+ "gteach": L("Sabaq beredi", "Taught by", "Dars beradi", "Ведёт"),
+ "gmem": L("{n} oqıwshı", "Students: {n}", "{n} o‘quvchi", "учеников: {n}"),
+ "ingrp": L("Tayarlıq toparında sabaq beredi", "Teaches the preparation group", "Tayyorlov guruhida dars beradi", "Ведёт группу подготовки"),
+ "days": L(["Dú", "Si", "Sá", "Pi", "Ju", "Sh", "Ek"], ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"], ["Du", "Se", "Ch", "Pa", "Ju", "Sh", "Ya"], ["Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Вс"]),
  "cls_n": L("{a} / {b} oqıwshıda bar", "{a} of {b} have one", "{a} / {b} o‘quvchida bor", "есть у {a} из {b}"),
 }
 
@@ -180,7 +193,7 @@ def body(i, lang, sb_url, sb_key, teachers_href, up):
             f'<input id="cm-q" type="search" placeholder="{tx["q"]}" aria-label="{tx["q"]}" autocomplete="off">'
             f'<select id="cm-fc" aria-label="{tx["allc"]}"></select><select id="cm-fs" aria-label="{tx["alls"]}"></select>'
             f'<select id="cm-ft" aria-label="{tx["allt"]}"></select><select id="cm-fst" aria-label="{tx["allst"]}"></select>'
-            f'<select id="cm-ff" aria-label="{tx["field"]}"></select><select id="cm-so" aria-label="{tx["so0"]}"></select>'
+            f'<select id="cm-ff" aria-label="{tx["field"]}"></select><select id="cm-fg" aria-label="{tx["grp"]}" hidden></select><select id="cm-so" aria-label="{tx["so0"]}"></select>'
             f'<button type="button" id="cm-rst">{tx["rst"]}</button></div>'
             f'<div class="cm-legend">{legend}</div>'
             f'<div class="cm-tw"><table class="cm-t"><thead id="cm-th"></thead><tbody id="cm-bd"><tr><td class="cm-load">{tx["loading"]}</td></tr></tbody></table></div>'
@@ -201,20 +214,22 @@ var cname=function(k){return D.cols[k][0]},cshort=function(k){return D.cols[k][1
 var ini=function(n){var w=String(n).split(' ');return (w[1]?w[1][0]:'')+(w[0]?w[0][0]:'')};
 var tname=function(sl){return D.tn[sl]?D.tn[sl][0]:sl};
 var fmtD=function(d){if(!d)return '';var p=String(d).slice(0,10).split('-');return p[2]+'.'+p[1]+'.'+p[0]};
-function respOf(s,k){var tr=s.tracks[k];if(tr&&tr.teacher)return {list:[tr.teacher],own:1};return {list:(D.dflt[s.cls]||{})[k]||[],own:0}}
+function respOf(s,k){var tr=s.tracks[k];if(tr&&tr.teacher)return {list:[tr.teacher],own:1};var g=(s.groups[k]||[]).map(function(x){return x.teacher}).filter(Boolean);if(g.length)return {list:g.filter(function(v,i){return g.indexOf(v)===i}),own:2};return {list:(D.dflt[s.cls]||{})[k]||[],own:0}}
+var G=[];
 var TEACH=[];
 function opts(){
-  var keep={};['cm-fc','cm-fs','cm-ft','cm-fst','cm-ff','cm-so'].forEach(function(id){keep[id]=$(id).value});
+  var keep={};['cm-fc','cm-fs','cm-ft','cm-fst','cm-ff','cm-fg','cm-so'].forEach(function(id){keep[id]=$(id).value});
   $('cm-fc').innerHTML='<option value="">'+esc(T.allc)+'</option>'+D.classes.map(function(c){return '<option>'+esc(c)+'</option>'}).join('');
   $('cm-fs').innerHTML='<option value="">'+esc(T.alls)+'</option>'+C.COLS.map(function(k){return '<option value="'+k+'">'+esc(cname(k))+'</option>'}).join('');
   $('cm-ft').innerHTML='<option value="">'+esc(T.allt)+'</option>'+TEACH.map(function(s){return '<option value="'+esc(s)+'">'+esc(tname(s))+'</option>'}).join('');
   $('cm-fst').innerHTML='<option value="">'+esc(T.allst)+'</option>'+'grbyo'.split('').map(function(k){return '<option value="'+k+'">'+esc(T['s_'+k])+'</option>'}).join('');
+  $('cm-fg').innerHTML='<option value="">'+esc(T.allg)+'</option>'+G.map(function(g){return '<option value="'+g.i+'">'+esc(cshort(g.subject)+' · '+g.title)+'</option>'}).join('');$('cm-fg').hidden=!G.length;
   $('cm-ff').innerHTML='<option value="">'+esc(T.allf)+'</option><option value="1">'+esc(T.f1)+'</option><option value="0">'+esc(T.f0)+'</option>';
   $('cm-so').innerHTML=['so0','so3','so1','so2'].map(function(k,i){return '<option value="'+['0','3','1','2'][i]+'">'+esc(T[k])+'</option>'}).join('');
   for(var id in keep)$(id).value=keep[id]||(id==='cm-so'?'0':'');
 }
-function readUrl(){try{var p=new URLSearchParams(location.search);[['q','cm-q'],['c','cm-fc'],['s','cm-fs'],['t','cm-ft'],['st','cm-fst'],['f','cm-ff'],['o','cm-so']].forEach(function(a){var v=p.get(a[0]);if(v!=null)$(a[1]).value=v})}catch(_){}}
-function writeUrl(){try{var p=new URLSearchParams();[['q','cm-q'],['c','cm-fc'],['s','cm-fs'],['t','cm-ft'],['st','cm-fst'],['f','cm-ff'],['o','cm-so']].forEach(function(a){var v=$(a[1]).value;if(v&&!(a[0]==='o'&&v==='0'))p.set(a[0],v)});history.replaceState(null,'',location.pathname+(p.toString()?'?'+p:'')+location.hash)}catch(_){}}
+function readUrl(){try{var p=new URLSearchParams(location.search);[['q','cm-q'],['c','cm-fc'],['s','cm-fs'],['t','cm-ft'],['st','cm-fst'],['f','cm-ff'],['g','cm-fg'],['o','cm-so']].forEach(function(a){var v=p.get(a[0]);if(v!=null)$(a[1]).value=v})}catch(_){}}
+function writeUrl(){try{var p=new URLSearchParams();[['q','cm-q'],['c','cm-fc'],['s','cm-fs'],['t','cm-ft'],['st','cm-fst'],['f','cm-ff'],['g','cm-fg'],['o','cm-so']].forEach(function(a){var v=$(a[1]).value;if(v&&!(a[0]==='o'&&v==='0'))p.set(a[0],v)});history.replaceState(null,'',location.pathname+(p.toString()?'?'+p:'')+location.hash)}catch(_){}}
 function kpis(){
   var has=S.filter(function(s){return s.cnt>0}).length,valid=0,now=C.today();
   S.forEach(function(s){s.all.forEach(function(c){if(C.valid(c,now))valid++})});
@@ -229,12 +244,13 @@ function classes(){
     return '<button type="button" class="cm-ch'+(fc===c?' on':'')+'" data-c="'+esc(c)+'" aria-pressed="'+(fc===c)+'" title="'+esc(fill(T.cls_n,{a:n,b:st.length}))+'"><b>'+esc(c)+'</b><i style="--p:'+p.toFixed(0)+'%"></i><small>'+n+'/'+st.length+'</small></button>'}).join('');
 }
 function filtered(){
-  var q=$('cm-q').value.trim().toLowerCase(),fc=$('cm-fc').value,fs=$('cm-fs').value,ft=$('cm-ft').value,fst=$('cm-fst').value,ff=$('cm-ff').value,so=$('cm-so').value;
+  var q=$('cm-q').value.trim().toLowerCase(),fc=$('cm-fc').value,fs=$('cm-fs').value,ft=$('cm-ft').value,fst=$('cm-fst').value,ff=$('cm-ff').value,fg=$('cm-fg').value,so=$('cm-so').value;
   var cols=fs?[fs]:C.COLS;
   var r=S.filter(function(s){
     if(q&&s.name.toLowerCase().indexOf(q)<0)return false;
     if(fc&&s.cls!==fc)return false;
     if(ff&&(!!s.req)!==(ff==='1'))return false;
+    if(fg!==''&&G[+fg]&&G[+fg].members.indexOf(s.i)<0)return false;
     if(ft&&!cols.some(function(k){return respOf(s,k).list.indexOf(ft)>=0||(s.tracks[k]&&s.tracks[k].helped===ft)}))return false;
     if(fst&&!cols.some(function(k){return s.st[k]===fst&&(!ft||respOf(s,k).list.indexOf(ft)>=0||(s.tracks[k]&&s.tracks[k].helped===ft))}))return false;
     return true});
@@ -275,6 +291,16 @@ function tcard(title,sl,empty,note){
   return '<div class="cm-tch"><span class="cm-av">'+av+'</span><span><small>'+esc(title)+'</small><b>'+esc(n||empty)+'</b>'+(n&&note?'<em>'+esc(note)+'</em>':'')+'</span>'+
     (n?'<a href="'+D.th+esc(sl)+'/" aria-label="'+esc(T.tpage+': '+n)+'">'+esc(T.tpage)+' →</a>':'')+'</div>';
 }
+function gcard(g){
+  var row=function(a,b){return b?'<div class="cm-row"><span>'+esc(a)+'</span><b>'+b+'</b></div>':''};
+  var place=g.place==='outside'?esc([g.centre||T.outside,g.address].filter(Boolean).join(', ')):(g.room?esc(fill(T.room,{r:g.room})):esc(T.school));
+  if(g.map)place+=' · <a href="'+esc(g.map)+'" target="_blank" rel="noopener">'+esc(T.map)+' →</a>';
+  var who=g.teacher?tname(g.teacher):g.tutor;
+  var per=(g.starts||g.ends)?esc([fmtD(g.starts),fmtD(g.ends)].filter(Boolean).join(' – ')):'';
+  return '<div class="cm-grp"><div class="cm-gh"><small>'+esc(T.grp)+'</small><b>'+esc(g.title)+'</b><em>'+esc(fill(T.gmem,{n:g.members.length}))+'</em></div>'+
+    row(T.when,esc(C.schedule(g,T.days)))+row(T.where,place)+row(T.gteach,who?esc(who):'')+row(T.period,per)+row(T.exam,g.exam?esc(fmtD(g.exam)):'')+
+    (g.note?'<p class="cm-note">'+esc(g.note)+'</p>':'')+'</div>';
+}
 function open(i,k){
   var s=S[i],st=s.st[k],now=C.today(),tr=s.tracks[k]||{},h='';
   $('cm-dh').className='cm-dh k-'+st;
@@ -286,10 +312,11 @@ function open(i,k){
   if(st==='b'&&tr.exam_date)h+='<div class="cm-row"><span>'+esc(T.exam)+'</span><b>'+esc(fmtD(tr.exam_date))+'</b></div>';
   if(st==='n')h+='<p class="cm-note">'+esc(T.x_n)+'</p>';
   if(st==='e')h+='<p class="cm-note">'+esc(T.x_e)+'</p>';
+  (s.groups[k]||[]).forEach(function(g){h+=gcard(g)});
   if(C.EXTRA[k])h+='<p class="cm-note">'+esc(T.x_x)+'</p>';
   else{if(cs.length)h+=tcard(T.helped,tr.helped||null,T.notrec,'');
   if('rybo'.indexOf(st)>=0){var rp=respOf(s,k);
-    h+=rp.list.length?rp.list.map(function(sl){return tcard(T.resp,sl,'',rp.own?T.assigned:T.dflt)}).join(''):tcard(T.resp,null,T.notas,'')}}
+    h+=rp.list.length?rp.list.map(function(sl){return tcard(T.resp,sl,'',rp.own===1?T.assigned:rp.own===2?T.ingrp:T.dflt)}).join(''):tcard(T.resp,null,T.notas,'')}}
   if(s.req){var p=s.plan;h+='<div class="cm-plan"><small>'+esc(T.field)+'</small><div><span>'+esc(T.b1)+': <b>'+esc(D.blocks[p.block1]||'—')+'</b></span><span>'+esc(T.b2)+': <b>'+esc(D.blocks[p.block2]||'—')+'</b></span><span>'+esc(T.mand)+': <b>'+esc(cname(p.native||'kaa'))+', '+esc(cname('ma'))+', '+esc(cname('tar'))+'</b></span></div></div>'}
   else if(s.grade>=8)h+='<p class="cm-note">'+esc(T.nofield)+'</p>';
   $('cm-db').innerHTML=h;
@@ -304,7 +331,7 @@ function load(){
     S=C.build(raw);AT=raw.at;
     var seen={};D.classes.forEach(function(c){var d=D.dflt[c]||{};for(var k in d)d[k].forEach(function(s){seen[s]=1})});
     S.forEach(function(s){for(var k in s.tracks){if(s.tracks[k].teacher)seen[s.tracks[k].teacher]=1;if(s.tracks[k].helped)seen[s.tracks[k].helped]=1}});
-    TEACH=Object.keys(seen).sort(function(a,b){return tname(a).localeCompare(tname(b))});
+    G=S.groups||[];G.forEach(function(g){if(g.teacher)seen[g.teacher]=1});TEACH=Object.keys(seen).sort(function(a,b){return tname(a).localeCompare(tname(b))});
     opts();readUrl();kpis();render();
     if(AT){var d=new Date(AT);$('cm-upd').textContent=fill(T.updated,{t:('0'+d.getDate()).slice(-2)+'.'+('0'+(d.getMonth()+1)).slice(-2)+'.'+d.getFullYear()+' '+('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2)})}
   })
@@ -313,8 +340,8 @@ function load(){
 $('cm-bd').addEventListener('click',function(e){var b=e.target.closest('button.cm-c');if(b)open(+b.dataset.i,b.dataset.k)});
 $('cm-dlg').addEventListener('click',function(e){if(e.target===$('cm-dlg'))$('cm-dlg').close()});
 $('cm-classes').addEventListener('click',function(e){var b=e.target.closest('button.cm-ch');if(!b)return;$('cm-fc').value=$('cm-fc').value===b.dataset.c?'':b.dataset.c;shown=PAGE;render()});
-['cm-q','cm-fc','cm-fs','cm-ft','cm-fst','cm-ff','cm-so'].forEach(function(id){$(id).addEventListener(id==='cm-q'?'input':'change',function(){shown=PAGE;render()})});
-$('cm-rst').onclick=function(){['cm-q','cm-fc','cm-fs','cm-ft','cm-fst','cm-ff'].forEach(function(id){$(id).value=''});$('cm-so').value='0';shown=PAGE;render()};
+['cm-q','cm-fc','cm-fs','cm-ft','cm-fst','cm-ff','cm-fg','cm-so'].forEach(function(id){$(id).addEventListener(id==='cm-q'?'input':'change',function(){shown=PAGE;render()})});
+$('cm-rst').onclick=function(){['cm-q','cm-fc','cm-fs','cm-ft','cm-fst','cm-ff','cm-fg'].forEach(function(id){$(id).value=''});$('cm-so').value='0';shown=PAGE;render()};
 var rw;addEventListener('resize',function(){clearTimeout(rw);rw=setTimeout(function(){if(S.length)render()},200)});
 opts();load();
 })();

@@ -5,6 +5,7 @@
 // from the timetable through data/cert-teachers.json (made by the site build).
 const $ = (id) => document.getElementById(id);
 const L4 = (a) => (Array.isArray(a) ? a[{ kaa: 0, en: 1, uz: 2, ru: 3 }[LANG]] : a);
+let GRP = [], GMEM = [];   // preparation groups (sql/30), see certs-groups.js
 let ME = null, ADMIN = false, D = null, CLS = [], MYHEAD = [], TEACH = [], TNAME = {}, CUR = null, CAN = false;
 let STU = [], S = [], CT_NOTES = {};
 
@@ -50,6 +51,7 @@ const dfltOf = (st, k) => ((D.dflt[st.cls] || {})[k] || []);
   $('bTeach').innerHTML = TEACH.map(s => `<option value="${esc(s)}">${esc(tName(s))}</option>`).join('');
   $('bSubj').onchange = () => { const dl = (D.dflt[CUR.name] || {})[$('bSubj').value] || []; if (dl[0]) $('bTeach').value = dl[0]; };
   if (pick) openClass(pick.id);
+  if (location.hash === '#groups' && typeof showTab === 'function') showTab('g');
 })();
 
 function classChips() {
@@ -73,11 +75,15 @@ async function openClass(id) {
   STU = st.data || [];
   const ids = STU.map(s => s.id);
   if (!ids.length) { S = []; render(); return; }
-  const [p, tr, ce] = await Promise.all([
+  const [p, tr, ce, gq, gm] = await Promise.all([
     sb.from('cert_plans').select('student_id, block1, block2, native').in('student_id', ids),
     sb.from('cert_tracks').select('student_id, subject, status, exam_date, teacher_slug, helped_slug, note').in('student_id', ids),
-    sb.from('student_exam_certificates').select('student_id, subject, scope, cert_type, level, result, valid_to').in('student_id', ids)
+    sb.from('student_exam_certificates').select('student_id, subject, scope, cert_type, level, result, valid_to').in('student_id', ids),
+    sb.from('cert_groups').select('*').order('subject').order('title'),
+    sb.from('cert_group_members').select('group_id, student_id').in('student_id', ids)
   ]);
+  // groups are optional: before sql/30 is run the page still works without them
+  GRP = gq.error ? [] : (gq.data || []); GMEM = gm.error ? [] : (gm.data || []);
   const err = p.error || tr.error || ce.error;
   if (err) { $('rows').innerHTML = `<tr><td>${emptyState('shield', tableMissing(err) ? t('ct_not_ready') : niceError(err))}</td></tr>`; return; }
   const idx = {}; STU.forEach((s, i) => { idx[s.id] = i; });
@@ -88,6 +94,9 @@ async function openClass(id) {
     c: (ce.data || []).map(r => [idx[r.student_id], r.subject, r.scope, r.cert_type, r.level, r.result, r.valid_to]),
     t: (tr.data || []).map(r => { CT_NOTES[r.student_id + '|' + r.subject] = r.note || ''; return [idx[r.student_id], r.subject, r.status, r.exam_date, r.teacher_slug, r.helped_slug]; })
   };
+  const act = GRP.filter(g => g.active), gix = {}; act.forEach((g, i) => { gix[g.id] = i; });
+  raw.g = act.map(g => [g.subject, g.title, g.teacher_slug, g.tutor, g.days, g.start_time, g.end_time, g.place, g.room, g.centre, g.address, g.map_url, g.starts_on, g.ends_on, g.exam_date, g.note, g.id]);
+  raw.m = GMEM.filter(m => m.group_id in gix && m.student_id in idx).map(m => [idx[m.student_id], gix[m.group_id]]);
   S = CERT.build(raw);
   render();
 }
@@ -202,15 +211,17 @@ function cellDialog(s, k) {
   const ro = !CAN;
   if (CERT.EXTRA[k]) {
     d.innerHTML = `<form method="dialog"><div class="ct-dh k-${st}"><small>${esc(s.name)} · ${esc(s.cls)}</small><h2>${esc(colName(k))}</h2><p>${esc(t('ct_s_' + st))}</p></div>
-      <div class="ct-db"><div><label>${esc(t('ct_certs'))}</label>${certs}</div><p class="muted small">${esc(t('ct_x_note'))}</p></div>
+      <div class="ct-db"><div><label>${esc(t('ct_certs'))}</label>${certs}</div>${groupBlock(s, k)}<p class="muted small">${esc(t('ct_x_note'))}</p></div>
       <div class="ct-df"><span class="grow"></span><button type="button" class="btn ghost" id="ccan">${esc(t('ct_cancel'))}</button></div></form>`;
     $('ccan').onclick = () => d.close();
+    bindGroupBlock(s, k);
     return d.showModal();
   }
   d.innerHTML = `<form method="dialog" novalidate>
     <div class="ct-dh k-${st}"><small>${esc(s.name)} · ${esc(s.cls)}</small><h2>${esc(colName(k))}</h2><p>${esc(t('ct_s_' + st))}</p></div>
     <div class="ct-db">
       <div><label>${esc(t('ct_certs'))}</label>${certs}</div>
+      ${groupBlock(s, k)}
       <div><label>${esc(t('ct_status'))}</label><div class="seg ct-seg3">${['none', 'preparing', 'registered'].map(v => `<label><input type="radio" name="cst" value="${v}"${v === stv ? ' checked' : ''}${ro ? ' disabled' : ''}><span class="pill">${esc(t('ct_st_' + v))}</span></label>`).join('')}</div></div>
       <div id="cdate" ${stv === 'registered' ? '' : 'hidden'}><label for="cexam">${esc(t('ct_exam'))}</label><input type="date" id="cexam" value="${esc(tr.exam_date || '')}"${ro ? ' disabled' : ''}></div>
       <div><label for="cresp">${esc(t('ct_resp'))}</label><select id="cresp"${ro ? ' disabled' : ''}>${tOpts(tr.teacher, dText)}</select></div>
@@ -221,6 +232,7 @@ function cellDialog(s, k) {
     <div class="ct-df"><span class="grow"></span><button type="button" class="btn ghost" id="ccan">${esc(t('ct_cancel'))}</button>${ro ? '' : `<button type="submit" class="btn" id="csave">${esc(t('ct_save'))}</button>`}</div>
   </form>`;
   d.querySelectorAll('[name=cst]').forEach(r => { r.onchange = () => { $('cdate').hidden = r.value !== 'registered' || !r.checked; }; });
+  bindGroupBlock(s, k);
   $('ccan').onclick = () => d.close();
   d.querySelector('form').onsubmit = async (e) => {
     e.preventDefault(); if (ro) return;
