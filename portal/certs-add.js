@@ -15,13 +15,14 @@ const CA_COL = {
   geo: ['nat', 'Geografiya'], kaa: ['nat', 'Qoraqalpoq tili va adabiyoti'], uz: ['nat', 'Ona tili va adabiyot (O‘zb)'],
   ru: ['nat', 'Rus tili va adabiyoti (rus)'], en: ['lang', 'Ingliz tili'], ielts: ['ielts', 'Ingliz tili'], sat: ['sat', 'SAT']
 };
-let CA_S = null;
+let CA_S = null, CA_ROW = null;
+const caKind = (r) => Object.keys(CA_TYPES).find(k => k !== 'other' && CA_TYPES[k].type === r.cert_type) || 'other';
 
 (function caDialog() {
   const d = document.createElement('dialog');
   d.id = 'dlgCertAdd'; d.className = 'ca-dlg';
   d.innerHTML = `<form method="dialog" id="fCA" novalidate>
-  <div class="ct-dh k-g"><small id="caWho"></small><h2>${esc(t('sc_add'))}</h2></div>
+  <div class="ct-dh k-g"><small id="caWho"></small><h2 id="caH">${esc(t('sc_add'))}</h2></div>
   <div class="ct-db ca-grid">
     <div class="span2"><label for="caType">${esc(t('sc_type'))}</label><select id="caType" name="ctype">
       <option value="nat">${esc(t('sp_cert_nat'))}</option><option value="lang">${esc(t('sp_cert_lang'))}</option>
@@ -36,7 +37,7 @@ let CA_S = null;
     <div><label for="caTo">${esc(t('sc_valid_to'))}</label><input id="caTo" name="valid_to" type="date"></div>
     <div class="span2"><label for="caFile">${esc(t('sc_file'))}</label>
       <label class="ca-drop" id="caDrop"><input id="caFile" name="file" type="file" accept=".pdf,.jpg,.jpeg,.png,.webp,application/pdf,image/*">
-      <span class="ca-dz">${icon('upload', 22)}<b id="caFileName">${esc(t('ca_pick'))}</b><small>PDF, JPG, PNG · ≤ 20 MB</small></span></label></div>
+      <span class="ca-dz">${icon('upload', 22)}<b id="caFileName">${esc(t('ca_pick'))}</b><small>PDF, JPG, PNG · ≤ 20 MB</small><small id="caKeep" hidden>${esc(t('sc_file_keep'))}</small></span></label></div>
     <div class="span2"><label for="caNote">${esc(t('sp_notes'))}</label><input id="caNote" name="note" maxlength="300"></div>
     <datalist id="caLevels"></datalist>
     <p class="ct-err span2" id="caErr" hidden></p>
@@ -59,13 +60,19 @@ let CA_S = null;
     f.valid_to.value = x.toISOString().slice(0, 10);
   };
   f.ctype.addEventListener('change', () => preset(true));
-  f.valid_from.addEventListener('change', validTo);
+  f.valid_from.addEventListener('change', () => { if (!CA_ROW) validTo(); });
   f.file.addEventListener('change', () => { const x = f.file.files[0]; $('caFileName').textContent = x ? x.name : t('ca_pick'); $('caDrop').classList.toggle('on', !!x); });
   $('caCancel').onclick = () => d.close();
-  window.openCertAdd = (s, k) => {
-    CA_S = s; f.reset(); $('caErr').hidden = true; $('caFileName').textContent = t('ca_pick'); $('caDrop').classList.remove('on');
+  window.openCertAdd = (s, k, row) => {
+    CA_S = s; CA_ROW = row || null; f.reset(); $('caErr').hidden = true; $('caFileName').textContent = t('ca_pick'); $('caDrop').classList.remove('on');
+    $('caH').textContent = t(row ? 'sc_edit' : 'sc_add'); $('caKeep').hidden = !(row && (row.file_id || row.file_key));
+    if (row) {
+      f.ctype.value = caKind(row); preset(false);
+      ['cert_type', 'subject', 'level', 'result', 'cert_number', 'issued_by', 'valid_from', 'valid_to', 'note'].forEach(n => { f[n].value = row[n] || ''; });
+    } else {
     const [ty, subj] = CA_COL[k] || ['other', ''];
     f.ctype.value = ty; f.subject.value = subj; preset(true);
+    }
     $('caWho').textContent = s.name + ' · ' + s.cls;
     d.showModal(); f.valid_from.focus();
   };
@@ -85,8 +92,11 @@ let CA_S = null;
     let up = null;
     try {
       if (file) { up = await r2Upload(file, { purpose: 'exam-certs', name: file.name }); row.file_id = up.id; }
-      const { error } = await sb.from('student_exam_certificates').insert(row);
+      const ed = CA_ROW;
+      if (ed) delete row.student_id;
+      const { error } = ed ? await sb.from('student_exam_certificates').update(row).eq('id', ed.id) : await sb.from('student_exam_certificates').insert(row);
       if (error) throw error;
+      if (up && ed && ed.file_id) filesApi({ action: 'delete', id: ed.file_id }).catch(() => {});   // replaced file
       d.close(); toast(t('sp_saved')); openClass(CUR.id);
     } catch (x) {
       if (up) filesApi({ action: 'delete', id: up.id }).catch(() => {});
@@ -99,6 +109,8 @@ let CA_S = null;
 function bindCertAdd(s, k) {
   const b = $('cadd');
   if (b) b.onclick = () => { $('dlg').close(); openCertAdd(s, k); };
+  $('dlg').querySelectorAll('[data-cedit]').forEach(x => { x.onclick = () => { $('dlg').close(); openCertAdd(s, k, CROW[x.dataset.cedit]); }; });
+  $('dlg').querySelectorAll('[data-cdel]').forEach(x => { x.onclick = () => { $('dlg').close(); delCert(+x.dataset.cdel); }; });
   $('dlg').querySelectorAll('[data-cfile]').forEach(x => {
     x.onclick = async () => {
       const w = window.open('', '_blank'); x.disabled = true;
