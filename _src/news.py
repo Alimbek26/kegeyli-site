@@ -27,7 +27,7 @@ EMPTY = ("Jańalıqlar tez arada.", "News coming soon.", "Yangiliklar tez orada.
 TG_BTN = ("Telegram kanalımız", "Our Telegram channel", "Telegram kanalimiz", "Наш Telegram-канал")
 ALL = ("Barlıq jańalıqlar", "All news", "Barcha yangiliklar", "Все новости")
 NEWS = [
- dict(date="2026-12-07", tag="event", photo="news/saplaniw-2026-12-07.jpg",
+ dict(date="2026-12-07", tag="event", photo="news/2026-12-07-saplaniw/1.jpg",
   gallery=[f"news/2026-12-07-saplaniw/{k}" for k in range(1, 6)],
   link="teachers/jarilqasinov-aynazar/", link_t=("Muǵallim profili", "Teacher’s profile", "O‘qituvchi profili", "Профиль учителя"),
   title=("Mektep oqıwshıları azanǵı saplanıwǵa toplandı: Konstituciyanıń 34 jıllıǵı", "Morning assembly: 34 years of the Constitution of Uzbekistan", "Maktab o‘quvchilari ertalabki safga yig‘ildi: Konstitutsiyaning 34 yilligi", "Утренняя линейка: 34 года Конституции Узбекистана"),
