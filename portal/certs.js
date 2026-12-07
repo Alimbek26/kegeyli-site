@@ -157,6 +157,16 @@ function soonCert(s, k) {
   return v.map(c => c.valid_to).sort().pop();
 }
 let LIMIT = 150;
+// totals under the table, for everyone shown (not only the first 150): valid certificates, required done, preparing
+function footRow(list, cols) {
+  const cell = (k) => {
+    const g = list.filter(s => s.st[k] === 'g').length, nd = list.filter(s => s.req && s.req[k]), ng = nd.filter(s => s.st[k] === 'g').length;
+    const pr = list.filter(s => s.st[k] === 'y' || s.st[k] === 'b').length;
+    const tip = t('ct_tf_tip', { s: colName(k), g, a: ng, b: nd.length, p: pr });
+    return `<td data-tk="${k}" title="${esc(tip)}"><b${g ? "" : " class=\"z\""}>${g}</b>${nd.length ? `<small>${ng}/${nd.length}</small>` : ''}${pr ? `<em>+${pr}</em>` : ''}</td>`;
+  };
+  return `<tr><td class="ct-nm"><b>${esc(t('ct_tf'))}</b><small>${esc(t('ct_tf_s'))}</small></td>${cols.map(cell).join('')}<td class="ct-tot"><b>${list.reduce((a, s) => a + s.cnt, 0)}</b></td></tr>`;
+}
 function render() {
   summary(); filtersUi(); drawCmp();
   const narrow = innerWidth < 1100, multi = !!(CUR && CUR.multi), cols = viewCols();
@@ -168,6 +178,7 @@ function render() {
   const list = visible();
   VIS = list;
   $('fcount').textContent = list.length === S.length ? t('ct_count_all', { n: S.length }) : t('ct_count', { a: list.length, b: S.length });
+  $('tf').innerHTML = list.length ? footRow(list, cols) : '';
   if (!list.length) { $('rows').innerHTML = `<tr><td colspan="${cols.length + 2}">${emptyState('search', S.length ? t('ct_none_f') : t('sr_none'))}</td></tr>`; $('more').hidden = true; return; }
   const show = PRINTING ? list : list.slice(0, LIMIT);
   $('rows').innerHTML = show.map(s => {

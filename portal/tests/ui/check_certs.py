@@ -1,6 +1,6 @@
 """Certificate tracker (certs.html) with invented data in headless Chrome. Fails on JavaScript errors and on
 missing behaviour. Usage: python3 portal/tests/ui/check_certs.py [screenshot folder]
-Checks: student panel, phone layout (no sideways scroll, cards), undo after a quick change, import student search.
+Checks: student panel (with previous/next), subject totals, arrow keys, remembered filters, phone layout (no sideways scroll, cards), undo after a quick change, import student search.
 (The "/" key already opens the portal-wide search, config.js, so the tracker does not take it.)"""
 import http.server, json, os, re, socketserver, sys, threading
 from datetime import date, timedelta
@@ -73,6 +73,28 @@ with sync_playwright() as pw:
         p.click('#undo button'); p.wait_for_timeout(500)
         w = p.evaluate('window.__WRITES')
         need(any(x['name'] == 'cert_tracks' and x['op'] == 'delete' for x in w), 'Undo removes the change it made')
+    # 6. subject totals under the table
+    p.keyboard.press('Escape')
+    need(p.locator('#tf td').count() >= 13, 'a totals row under the table, one cell per subject')
+    ma = p.locator('#tf [data-tk="ma"]')
+    need(ma.count() == 1 and (ma.text_content() or '').strip().startswith('1'), 'Maths total counts the one Maths certificate')
+    # 7. arrow keys move between cells
+    first = p.locator('#rows tr').first.locator('button.ct-c').first
+    first.focus(); k0 = first.get_attribute('data-k')
+    p.keyboard.press('ArrowRight')
+    need(p.evaluate("document.activeElement.dataset.k") != k0 and p.evaluate("document.activeElement.classList.contains('ct-c')"), 'ArrowRight moves to the next subject')
+    p.keyboard.press('ArrowDown')
+    need(p.evaluate("document.activeElement.closest('tr') === document.querySelectorAll('#rows tr')[1]"), 'ArrowDown moves to the next student')
+    # 8. previous / next student inside the panel
+    p.locator('#rows [data-who]', has_text='Testov Aziz').click(); p.wait_for_timeout(300)
+    p.keyboard.press('ArrowLeft'); p.wait_for_timeout(300)
+    need('Orınbaev Islam' in (p.text_content('#spT') or ''), 'ArrowLeft in the panel shows the previous student')
+    need(p.locator('#sp [data-sp="next"]').count() == 1, 'panel has previous / next buttons')
+    p.keyboard.press('Escape')
+    # 9. filters are remembered on this device
+    p.click('#flags [data-flag="none"]'); p.wait_for_timeout(200)
+    p.reload(); p.wait_for_selector('#rows .ct-c', timeout=8000); p.wait_for_timeout(400)
+    need(p.locator('#flags [data-flag="none"][aria-pressed="true"]').count() == 1, 'filters are remembered after reload')
     need(not errs, f'no JavaScript errors on desktop {errs[:2]}')
     ctx.close()
     # 4. phone: cards, no sideways scroll

@@ -2,6 +2,15 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-08: Certificate tracker: totals, keyboard, remembered filters
+- **Totals row** under the table: per subject, how many have a valid certificate, how many of those who need it
+  have it, and how many are preparing (+N). Counts everyone shown, not only the first 150. Click a total to sort
+  by that subject. *Check:* scroll to the bottom of any class.
+- **Arrow keys** move between cells, Enter opens one. *Check:* click a cell, close it, then use the arrows.
+- **Previous / next in the student panel**: ‹ › buttons and the ← → keys go through the list without closing it,
+  with the position (e.g. 3/18). *Check:* open a student's panel and press →.
+- **Filters are remembered** on this device (like the sort). *Check:* turn on "No certificate", reload the page.
+
 ## 2026-12-08: Certificate tracker: student panel, undo, phone cards
 - **Student panel.** Click a student's name in Sertifikat baqlawı: a side panel shows the field and required
   certificates, all 12 subjects, every certificate (number, dates, file, edit, delete), groups, the next exam,
