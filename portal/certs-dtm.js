@@ -92,6 +92,7 @@ async function dtmView(again) {
           <label class="dtm-adm" title="${esc(t('dtm_adm_t'))}">${esc(t('dtm_adm'))} <input type="date" id="dtAdm" value="${dtAdm()}" min="${localDay()}"></label>
           <label class="dtm-adm" title="${esc(t('dtm_target_t'))}">${esc(t('dtm_target'))} <input type="number" id="dtT" min="50" max="189" step="1" value="${dtT()}" class="dtm-tn"></label>
           <label class="dtm-adm">${esc(t('dtm_sort'))} <select id="dtSort"><option value="pts">${esc(t('dtm_sort_pts'))}</option><option value="gap">${esc(t('dtm_sort_gap'))}</option><option value="name">${esc(t('ct_student'))}</option><option value="cls">${esc(t('ct_class'))}</option></select></label>
+          <button type="button" class="btn ghost ct-tbtn" id="dtPrint">${icon('file', 16)} <span>${esc(t('dtm_print'))}</span></button>
           <button type="button" class="btn ghost ct-tbtn" id="dtXls">${icon('download', 16)} <span>Excel</span></button>
         </div>
         <details class="dtm-rules dtm-tfs" id="dtTfs"><summary>${icon('flag', 15)} ${esc(t('dtm_tf'))}</summary><div id="dtTfBox"></div></details>
@@ -105,6 +106,7 @@ async function dtmView(again) {
     $('dtSort').onchange = () => { dtSet('dtm-sort', $('dtSort').value); dtDraw(); };
     $('dtAdm').onchange = () => { const v = $('dtAdm').value; if (/^\d{4}-\d{2}-\d{2}$/.test(v)) dtSet('dtm-adm', v); $('dtAdm').value = dtAdm(); DT.open = null; dtDraw(); };
     $('dtXls').onclick = dtXls;
+    $('dtPrint').onclick = dtPrintReport;
     $('dtT').onchange = () => { const v = Math.round(Math.min(189, Math.max(50, +$('dtT').value || 150))); dtSet('dtm-t', v); $('dtT').value = v; dtTfDraw(); dtDraw(); };
     $('dtTfBox').addEventListener('change', (e) => {
       const i = e.target.closest('[data-tf]'); if (!i) return;
@@ -298,3 +300,35 @@ function dtmPrint(s) {
     <tr><td><b>${esc(t('dtm_sure'))}</b></td><td></td><td><b>${esc(dtN(r.sure))} / 189</b></td></tr></tbody></table>
     <p>${esc(t('dtm_target'))} ${T}: ${esc(gl.text)}${r.tips[0] ? '. ' + esc(t('dtm_next')) + ': ' + esc(dtTip(r.tips[0])) : ''}</p>`;
 }
+// A4 report for the director (landscape): summary, by class, every student. Same look as the parent sheet.
+function dtPrintReport() {
+  const { rows, adm } = dtList();
+  if (!rows.length) return toast(t('dtm_none'), 'err');
+  let el = $('psheet');
+  if (!el) { el = document.createElement('div'); el.id = 'psheet'; el.className = 'psheet'; document.body.appendChild(el); }
+  const g = (document.querySelector('[data-dtg].on') || {}).dataset?.dtg || 'all', T = dtT();
+  const gl = g === 'all' ? t('dtm_all') : t('dtm_grade', { n: g });
+  const ok = rows.filter(x => x.r.sure >= x.T).length, avg = rows.reduce((a, x) => a + x.r.sure, 0) / rows.length, lost = rows.filter(x => x.r.lost.length).length;
+  const byC = {}; rows.forEach(x => { (byC[x.s.cls] = byC[x.s.cls] || []).push(x); });
+  const cls = Object.keys(byC).sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
+  const P = ['b1', 'b2', 'ona', 'ma', 'tar'];
+  el.className = 'psheet ps-wide';
+  el.innerHTML = `<header><b>Kegeyli rayonı qánigelestirilgen mektebi</b><h1>${esc(t('dtm_rep_title'))}</h1>
+      <p>${esc(t('dtm_rep_sub', { g: gl, d: fmtD(adm), t: T }))} · ${esc(fmtD(localDay()))}</p></header>
+    <p>${esc(t('dtm_k_field'))}: <b>${rows.length}</b> · ${esc(t('dtm_k_avg'))}: <b>${esc(dtShort(avg))}</b> · ${esc(t('dtm_f_ok'))}: <b>${ok}</b> · ${esc(t('dtm_f_below'))}: <b>${rows.length - ok}</b> · ${esc(t('dtm_k_full'))}: <b>${rows.filter(x => x.r.sure >= 188.995).length}</b> · ${esc(t('dtm_k_lost'))}: <b>${lost}</b></p>
+    ${cls.length > 1 ? `<h2>${esc(t('dtm_cls_h'))}</h2><table><thead><tr><th>${esc(t('ct_class'))}</th><th>${esc(t('dtm_k_field'))}</th><th>${esc(t('dtm_k_avg'))}</th><th>${esc(t('dtm_f_ok'))}</th><th>${esc(t('dtm_f_below'))}</th></tr></thead><tbody>
+      ${cls.map(c => { const l = byC[c], o = l.filter(x => x.r.sure >= x.T).length; return `<tr><td>${esc(c)}</td><td>${l.length}</td><td>${esc(dtShort(l.reduce((a, x) => a + x.r.sure, 0) / l.length))}</td><td>${o}</td><td>${l.length - o}</td></tr>`; }).join('')}</tbody></table>` : ''}
+    <h2>${esc(t('dtm_rep_list'))} (${rows.length})</h2>
+    <table class="ps-small"><thead><tr><th>№</th><th>${esc(t('ct_student'))}</th><th>${esc(t('ct_class'))}</th><th>${esc(t('ct_field'))}</th>
+      <th>${esc(t('dtm_p_b1'))}<br>93</th><th>${esc(t('dtm_p_b2'))}<br>63</th><th>${esc(t('ct_native'))}<br>11</th><th>${esc(colName('ma'))}<br>11</th><th>${esc(colName('tar'))}<br>11</th>
+      <th>${esc(t('dtm_sure').replace(/^./, c => c.toUpperCase()))}</th><th>${esc(t('dtm_target'))}</th><th>${esc(t('dtm_next'))}</th></tr></thead><tbody>
+      ${rows.map((x, i) => { const go = dtGoal(x.r, x.T), pl = {}; x.r.places.forEach(p => { pl[p.id] = p; });
+        return `<tr><td>${i + 1}</td><td>${esc(x.s.name)}</td><td>${esc(x.s.cls)}</td><td>${esc(blockName(x.s.plan.block1))} + ${esc(blockName(x.s.plan.block2))}</td>
+          ${P.map(k => `<td class="n${pl[k].full ? ' b' : ''}">${esc(dtShort(pl[k].pts))}</td>`).join('')}<td class="n b">${esc(dtShort(x.r.sure))}</td>
+          <td>${x.T}: ${esc(go.g.reached ? '✓' : '−' + dtShort(go.g.need))}</td><td>${esc(x.r.tips[0] ? dtTip(x.r.tips[0]) : t('dtm_alldone'))}</td></tr>`; }).join('')}</tbody></table>
+    <p class="ps-note">${esc(t('dtm_r1'))} ${esc(t('dtm_r2'))} ${esc(t('dtm_r3'))}</p>
+    <footer><span>${esc(t('dtm_rep_sign'))} ____________________</span><span>${esc(t('dtm_rep_dir'))} ____________________</span></footer>`;
+  document.body.classList.add('ps-printing');
+  setTimeout(() => window.print(), 30);
+}
+addEventListener('afterprint', () => { const el = $('psheet'); if (el) el.className = 'psheet'; });

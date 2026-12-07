@@ -126,7 +126,8 @@ document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && SP && !d
 /* ---------- one A4 page about one student, for parents (in the portal's language) ---------- */
 function printSheet(s) {
   let el = $('psheet');
-  if (!el) { el = document.createElement('div'); el.id = 'psheet'; el.className = 'psheet'; document.body.appendChild(el); }
+  if (!el) { el = document.createElement('div'); el.id = 'psheet'; document.body.appendChild(el); }
+  el.className = 'psheet';
   const now = CERT.today(), req = s.req ? Object.keys(s.req).sort((a, b) => CERT.COLS.indexOf(a) - CERT.COLS.indexOf(b)) : [];
   const all = s.all.slice().sort((a, b) => String(b.from || '').localeCompare(String(a.from || '')));
   const gs = []; Object.values(s.groups).forEach(l => l.forEach(g => { if (!gs.includes(g)) gs.push(g); }));

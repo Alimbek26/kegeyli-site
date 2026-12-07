@@ -264,6 +264,13 @@ with sync_playwright() as pw:
     p.select_option('#dtSort', 'gap'); p.wait_for_timeout(200)
     need(p.locator('.dtm-who b').all_text_contents()[:1] == ['Úlgieva Dana'], 'sort "closest to target": 5.8 short of 85 comes before 46 short of 150')
     p.fill('[data-tf="tar|en"]', ''); p.dispatch_event('[data-tf="tar|en"]', 'change'); p.select_option('#dtSort', 'pts'); p.wait_for_timeout(200)
+    p.evaluate('window.print = () => { window.__PRINTED = true }')
+    p.click('#dtPrint'); p.wait_for_timeout(300)
+    rep = p.text_content('#psheet') or ''
+    need(p.evaluate('window.__PRINTED === true') and 'DTM points report' in rep and 'Testov Aziz' in rep and 'Úlgieva Dana' in rep and 'Director' in rep and 'By class' in rep,
+         'printed report for the director: summary, by class, every student, signatures')
+    p.emulate_media(media='print'); p.pdf(path=f'{OUT}/dtm-report.pdf', prefer_css_page_size=True); p.emulate_media(media='screen')
+    p.evaluate("document.body.classList.remove('ps-printing'); document.getElementById('psheet').className = 'psheet'")
     p.fill('#dtQ', 'Úlgieva'); p.wait_for_timeout(200)
     need(p.locator('.dtm-row').count() == 1, 'search by name')
     p.fill('#dtQ', '')
@@ -290,6 +297,9 @@ with sync_playwright() as pw:
     p.wait_for_selector('.dtm-ks', timeout=8000); p.click('[data-dtg="all"]'); p.wait_for_timeout(300)
     sw = p.evaluate('document.documentElement.scrollWidth')
     need(sw <= 361, f'DTM tab on a phone: no sideways scrolling ({sw}px)')
+    p.locator('[data-dto="0"]').click(); p.evaluate("document.querySelectorAll('.dtm-gain').forEach(d => d.open = true)"); p.wait_for_timeout(300)
+    sw = p.evaluate('document.documentElement.scrollWidth')
+    need(sw <= 361, f'DTM on a phone with details, what-if and tables open: still fits ({sw}px)')
     p.screenshot(path=f'{OUT}/dtm-phone.png', full_page=True)
     need(not errs, f'no JavaScript errors (DTM phone) {errs[:2]}')
     ctx.close()

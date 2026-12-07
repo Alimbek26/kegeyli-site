@@ -2,6 +2,14 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-08: DTM points: printed report for the director
+- **Print report** button: an A4 landscape sheet in Times New Roman with the school name, date, admission date
+  and target; the summary numbers; the by-class table; every student shown (with the 5 places, total, target
+  and next step); the rules in one line; lines to sign for the school counsellor and the director.
+  It prints what is on screen (grade, search, sort).
+- Phone: the tab's controls stack neatly; checked to fit with everything open.
+- Check: DTM points → Print report → "Save as PDF" in the print window.
+
 ## 2026-12-08: DTM points: forecast from mock tests, copy for parents, closest to target
 - **Forecast from mock tests:** where a student has no (or a low) certificate but writes mock tests in a
   preparation group, the average of the last two mocks is read like a certificate score (65%+ = full points).

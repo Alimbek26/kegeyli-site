@@ -630,3 +630,15 @@ i.ga-c { width: 24px; height: 22px; font-size: 12px; cursor: default; }
 .dtm-fcn { color: var(--cm-b) !important; font-weight: 700; }
 .dtm-fcl b { color: var(--cm-b); }
 .dtm-acts { display: flex; flex-wrap: wrap; gap: 8px; }
+/* DTM printed report: A4 landscape (named page), smaller table */
+@page dtmwide { size: A4 landscape; margin: 12mm; }
+@media print {
+  .psheet.ps-wide { page: dtmwide; }
+  .psheet .ps-small { font-size: 9pt; } .psheet .ps-small th, .psheet .ps-small td { padding: 2pt 4pt; font-size: 9pt; }
+  .psheet .ps-small td.n { text-align: right; } .psheet .ps-small td.b { font-weight: bold; }
+}
+@media (max-width: 520px) {
+  .dtm-ctl > .dtm-adm, .dtm-ctl > .search { flex: 1 1 100%; justify-content: space-between; }
+  .dtm-ctl > .ct-tbtn { flex: 1 1 40%; white-space: normal; justify-content: center; }
+  .dtm-adm select { flex: 1; min-width: 0; }
+}

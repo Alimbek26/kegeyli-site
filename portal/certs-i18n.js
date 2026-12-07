@@ -468,5 +468,11 @@ Object.assign(TR, {
   dtm_copy: L('Ata-analarǵa kóshiriw', 'Copy for parents', 'Ota-onalarga nusxalash', 'Копировать для родителей'),
   dtm_copied: L('Kóshirildi: Telegramǵa qoyıwǵa boladı', 'Copied: ready to paste into Telegram', 'Nusxalandi: Telegramga qo‘yish mumkin', 'Скопировано: можно вставить в Telegram'),
   dtm_sort_gap: L('Maqsetke eń jaqın', 'Closest to target', 'Maqsadga eng yaqin', 'Ближе всего к цели'),
+  dtm_print: L('Basıp shıǵarıw', 'Print report', 'Chop etish', 'Печать'),
+  dtm_rep_title: L('DTM ballı boyınsha maǵlıwmatnama', 'DTM points report', 'DTM ballari bo‘yicha ma’lumotnoma', 'Справка о баллах DTM'),
+  dtm_rep_sub: L('{g} · qabıl sánesi {d} · ulıwma maqset {t}', '{g} · admission date {d} · general target {t}', '{g} · qabul sanasi {d} · umumiy maqsad {t}', '{g} · дата приёма {d} · общая цель {t}'),
+  dtm_rep_sign: L('Mektep másláhátshisi:', 'School counsellor:', 'Maktab maslahatchisi:', 'Школьный консультант:'),
+  dtm_rep_dir: L('Direktor:', 'Director:', 'Direktor:', 'Директор:'),
+  dtm_rep_list: L('Oqıwshılar', 'Students', 'O‘quvchilar', 'Ученики'),
 });
 applyI18n();
