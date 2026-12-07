@@ -393,7 +393,7 @@ function progress(){
   var smx=Math.max.apply(null,keys.map(function(k){return Math.max(by[k].a,by[k].b)}).concat([1]));
   $('cm-sleg').innerHTML='<span><i class="cm-sw a"></i>'+esc(syl)+'</span><span><i class="cm-sw b"></i>'+esc((sy-1)+'/'+String(sy).slice(2))+'</span>';
   $('cm-sch').innerHTML=keys.map(function(k){var o=by[k];
-    return '<div class="cm-sr"><span class="cm-sl">'+esc(cname(k))+'</span><div class="cm-sb"><div class="cm-bar a" style="width:'+(o.a/smx*100)+'%"></div><b>'+o.a+'</b></div><div class="cm-sb thin"><div class="cm-bar b" style="width:'+(o.b/smx*100)+'%"></div><small>'+o.b+'</small></div></div>'}).join('');
+    return '<div class="cm-sr"><span class="cm-sl">'+esc(cname(k))+'</span><div class="cm-sb"><div class="cm-hb a" style="width:'+(o.a/smx*100)+'%"></div><b>'+o.a+'</b></div><div class="cm-sb thin"><div class="cm-hb b" style="width:'+(o.b/smx*100)+'%"></div><small>'+o.b+'</small></div></div>'}).join('');
   // groups
   if(!G.length){$('cm-gch').innerHTML='<p class="cm-note">'+esc(T.p_nogroups)+'</p>';return}
   var rows=G.map(function(g){var n=g.members.length,got=g.members.filter(function(i){var j=(g.joined||{})[i]||g.starts||'';return S[i].all.some(function(c){return pkey(c)===g.subject&&c.from&&String(c.from).slice(0,10)>=j})}).length;return {g:g,n:n,got:got,r:n?got/n:0}})
