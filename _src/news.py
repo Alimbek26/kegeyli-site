@@ -27,6 +27,26 @@ EMPTY = ("Jańalıqlar tez arada.", "News coming soon.", "Yangiliklar tez orada.
 TG_BTN = ("Telegram kanalımız", "Our Telegram channel", "Telegram kanalimiz", "Наш Telegram-канал")
 ALL = ("Barlıq jańalıqlar", "All news", "Barcha yangiliklar", "Все новости")
 NEWS = [
+ dict(date="2026-12-07", tag="event", photo="news/saplaniw-2026-12-07.jpg",
+  gallery=[f"news/2026-12-07-saplaniw/{k}" for k in range(1, 6)],
+  link="teachers/jarilqasinov-aynazar/", link_t=("Muǵallim profili", "Teacher’s profile", "O‘qituvchi profili", "Профиль учителя"),
+  title=("Mektep oqıwshıları azanǵı saplanıwǵa toplandı: Konstituciyanıń 34 jıllıǵı", "Morning assembly: 34 years of the Constitution of Uzbekistan", "Maktab o‘quvchilari ertalabki safga yig‘ildi: Konstitutsiyaning 34 yilligi", "Утренняя линейка: 34 года Конституции Узбекистана"),
+  text=("Kegeyli rayonı qánigelestirilgen mektebinde Ózbekstan Respublikası Konstituciyasınıń qabıl etilgenliginiń 34 jıllıǵına baǵıshlanǵan oqıwshılardıń azanǵı saplanıw ilajı bolıp ótti.\n\n"
+        "Ilaj Ózbekstan hám Qaraqalpaqstan Respublikalarınıń mámleketlik gimnleri menen baslandı. Mekteptiń tariyx-huqıq páni muǵallimi Aynazar Jarılqasınov kórgizbeli materiallar menen oqıwshılarǵa Konstituciya haqqında keń túsinik berdi.\n\n"
+        "Saplanıwda ótken hápte dawamında erisilgen jetiskenlikler hám mektebimiz tabıslarına toqtaldı. Máselen, pánler olimpiadasınıń rayonlıq basqıshında jeńimpaz bolıp, Qaraqalpaqstan Respublikalıq basqıshında sıylı orın alǵan oqıwshılar óz aldına atap ótildi.\n\n"
+        "Saplanıwdan soń klass basshıları oqıwshılarǵa «Keleshek saatları»n ótkerdi.",
+        "Kegeyli District Specialized School held a morning assembly dedicated to the 34th anniversary of the adoption of the Constitution of the Republic of Uzbekistan.\n\n"
+        "The assembly opened with the state anthems of Uzbekistan and Karakalpakstan. History and law teacher Aynazar Jarılqasınov used visual materials to give students a detailed explanation of the Constitution.\n\n"
+        "The assembly also looked back at the past week’s achievements and the school’s successes. Students who won the district stage of the subject olympiads and then took prize places at the Karakalpakstan republican stage received special recognition.\n\n"
+        "After the assembly, class teachers held “Future Hour” lessons with their classes.",
+        "Kegeyli tumani ixtisoslashtirilgan maktabida O‘zbekiston Respublikasi Konstitutsiyasi qabul qilinganining 34 yilligiga bag‘ishlangan o‘quvchilarning ertalabki saf tadbiri bo‘lib o‘tdi.\n\n"
+        "Tadbir O‘zbekiston va Qoraqalpog‘iston Respublikalarining davlat madhiyalari bilan boshlandi. Maktabning tarix-huquq fani o‘qituvchisi Aynazar Jarilqasinov ko‘rgazmali materiallar yordamida o‘quvchilarga Konstitutsiya haqida keng tushuncha berdi.\n\n"
+        "Safda o‘tgan hafta davomida erishilgan yutuqlar va maktabimiz muvaffaqiyatlari haqida so‘z bordi. Xususan, fan olimpiadasining tuman bosqichida g‘olib bo‘lib, Qoraqalpog‘iston Respublikasi bosqichida sovrinli o‘rin olgan o‘quvchilar alohida e’tirof etildi.\n\n"
+        "Safdan so‘ng sinf rahbarlari o‘quvchilarga «Kelajak soatlari»ni o‘tkazdi.",
+        "В Кегейлийской районной специализированной школе прошла утренняя линейка, посвящённая 34-летию принятия Конституции Республики Узбекистан.\n\n"
+        "Линейка открылась государственными гимнами Узбекистана и Каракалпакстана. Учитель истории и права Айназар Жарылкасынов с помощью наглядных материалов подробно рассказал ученикам о Конституции.\n\n"
+        "На линейке также подвели итоги прошедшей недели и рассказали об успехах школы. Особо отметили учеников, которые победили на районном этапе предметных олимпиад и заняли призовые места на республиканском этапе в Каракалпакстане.\n\n"
+        "После линейки классные руководители провели с учениками «Уроки будущего».")),
  dict(date="2026-12-04", tag="announce", photo="news/hungary-embassy-meeting-2026.jpg", html=__import__("hungary").news_block,
   link="abroad/hungary/", link_t=("Stipendium Hungaricum qollanbası", "Stipendium Hungaricum guide", "Stipendium Hungaricum qo‘llanmasi", "Гид по Stipendium Hungaricum"),
   link2="events/#e/hungary-ambassador", link2_t=("Ushırasıwǵa jazılıw hám soraw jiberiw", "Sign up & send your questions", "Uchrashuvga yozilish va savol yuborish", "Записаться и задать вопрос"),

@@ -20,6 +20,12 @@ DESC = L("Mektep saytındaǵı eń sońǵı jańalıqlar: jańa betler, jańalı
 
 # (date, link sub ("#search" opens the search), title x4, text x4)
 UPDATES = [
+ ("2026-12-07", "news/2026-12-07-morning-assembly-34-years-of-the/",
+  L("Jańalıq: Konstituciya kúnine azanǵı saplanıw", "News: morning assembly for Constitution Day", "Yangilik: Konstitutsiya kuniga ertalabki saf", "Новость: утренняя линейка ко Дню Конституции"),
+  L("Konstituciyanıń 34 jıllıǵına baǵıshlanǵan azanǵı saplanıw haqqında jańalıq 5 súwret penen qosıldı.",
+    "A news post with 5 photos about the morning assembly for the 34th anniversary of the Constitution.",
+    "Konstitutsiyaning 34 yilligiga bag‘ishlangan ertalabki saf haqida yangilik 5 ta surat bilan qo‘shildi.",
+    "Добавлена новость с 5 фотографиями об утренней линейке к 34-летию Конституции.")),
  ("2026-12-05", "games/",
   L("Jańa bet: Oyınlar — 5 oyın", "New page: Games — 5 games", "Yangi sahifa: O‘yinlar — 5 o‘yin", "Новая страница: Игры — 5 игр"),
   L("Matematika sprinti, Inglis sózleri sprinti (IELTS/SAT), Kúnlik sóz (qaraqalpaqsha), Bayraqlar hám paytaxtlar, Ximiyalıq elementler. Oyna hám úyren!",
