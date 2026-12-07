@@ -15,7 +15,8 @@ the database schema or deleting data. Never commit secrets. Keep CHANGELOG.md up
   `notify-flush` calls notify every 10 min 07:00–21:59 Tashkent, with header X-Notify-Cron = `cron_secrets.notify`.
 - **Certificates**: one public function `cert_matrix()` feeds the website (certificates/, certificates/groups/,
   student and teacher profiles, SAT club, home wall). Colour rules are shared in `portal/cert-core.js`
-  (also inlined into the website build). Browser keeps cert_matrix for 2 minutes (`cmGet` in `_src/certmatrix.py`).
+  (also inlined into the website build). DTM point rules (93/63/11, 65 rule, B1 = 75 %) are only in
+  `portal/dtm-core.js` (`RULES`); check them each spring when the new admission rules come out. Browser keeps cert_matrix for 2 minutes (`cmGet` in `_src/certmatrix.py`).
 - **Absences**: Google Apps Script + Sheet (`_src/certs/Absence.gs`, `AbsBot.gs`), parents' form `absence/`,
   staff desk `absence-desk/` (own username/password).
 - **Teacher check-in bot** (@kegeyliqm_qatnas_bot): separate Apps Script, not in this repo; the website reads its
@@ -38,6 +39,7 @@ the database schema or deleting data. Never commit secrets. Keep CHANGELOG.md up
   were made by hand in Supabase, so the security tests for 20–29 show "relation does not exist" (known, not new).
   `tests/live-columns.sql` holds stand-ins for other hand-made parts (events.grades/arrive_by, rls_auto_enable()).
   08 can't be re-run after 09 (09 widened `events_public()`).
+- `node portal/tests/unit/dtm_test.js`: DTM point rules.
 - `node --experimental-strip-types portal/tests/functions/notify_test.mjs`: the notify function with a fake database.
 - `python3 portal/tests/ui/check_pages.py`, `check_tasks.py`, `check_certs.py`: pages in headless Chrome with
   `fake-supabase.js` (set `CHROME=/usr/bin/google-chrome` if Playwright's own browser is missing).

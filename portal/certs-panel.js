@@ -70,6 +70,7 @@ function openPanel(s) {
           ${missing.length ? `<p class="muted small">${esc(t('pn_missing', { s: missing.map(colName).join(', ') }))}</p>` : `<p class="sp-ok">${icon('check', 15)} ${esc(t('pn_alldone'))}</p>`}`
           : `<p class="muted small">${esc(t('ct_choose'))}</p>`}
         ${can ? `<button type="button" class="btn ghost sm" data-sp="field">${icon('flag', 15)} ${esc(s.req ? t('pn_change_field') : t('ct_choose'))}</button>` : ''}</section>
+      ${typeof dtmPanel === 'function' ? dtmPanel(s) : ''}
       <section><h3>${icon('grad', 16)} ${esc(t('pn_subjects'))}</h3><div class="sp-grid">${CERT.COLS.map(cell).join('')}</div>
         <p class="muted small">${esc(t('pn_tap_cell'))}</p></section>
       <section><h3>${icon('award', 16)} ${esc(t('ct_h_cert'))} <em class="sp-n">${all.length}</em></h3>
@@ -95,6 +96,7 @@ async function onPanelClick(e) {
   if (a === 'field') return fieldDialog(s);
   if (a === 'add') { CAN = canS(s); return openCertAdd(s, $('spAddK').value); }
   if (a === 'print') return printSheet(s);
+  if (a === 'dtm') { closePanel(); return showTab('d'); }
   if (a === 'copy') {
     try { await navigator.clipboard.writeText(location.href); toast(t('pn_copied')); } catch { toast(location.href); }
     return;
