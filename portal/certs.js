@@ -46,6 +46,7 @@ const dfltOf = (st, k) => ((D.dflt[st.cls] || {})[k] || []);
   const pick = CLS.find(x => x.name === want) || CLS.find(x => MYHEAD.includes(x.id)) || CLS[CLS.length - 1];
   $('classes').addEventListener('click', (e) => { const b = e.target.closest('[data-id]'); if (b) openClass(+b.dataset.id); });
   $('q').addEventListener('input', render);
+  sortSetup();
   $('rows').addEventListener('click', onRowClick);
   $('bApply').onclick = bulkApply; $('bReset').onclick = bulkReset;
   $('bSubj').innerHTML = CERT.COLS.filter(k => !CERT.EXTRA[k]).map(k => `<option value="${k}">${esc(colName(k))}</option>`).join('');
@@ -123,10 +124,12 @@ function cellTxt(s, k) {
 function render() {
   summary();
   const narrow = innerWidth < 1100;
-  $('th').innerHTML = `<tr><th class="ct-nm">${esc(t('ct_student'))}</th>` +
-    CERT.COLS.map(k => `<th${CERT.EXTRA[k] ? ' class="ct-xh"' : ''} title="${esc(colName(k))}">${esc(narrow ? colShort(k) : colName(k))}</th>`).join('') + `<th>${esc(t('ct_tot'))}</th></tr>`;
+  $('th').innerHTML = `<tr><th class="ct-nm" aria-sort="${SORT === 'name' ? 'ascending' : 'none'}"><button type="button" class="ct-sh${SORT === 'name' ? ' on' : ''}" data-sort="name">${esc(t('ct_student'))}${SORT === 'name' ? ' ↑' : ''}</button></th>` +
+    CERT.COLS.map(k => { const on = SORT === 'col:' + k;
+      return `<th${CERT.EXTRA[k] ? ' class="ct-xh"' : ''} aria-sort="${on ? 'descending' : 'none'}"><button type="button" class="ct-sh${on ? ' on' : ''}" data-sort="col:${k}" title="${esc(colName(k) + ' · ' + t('ct_sort_hint'))}">${esc(narrow ? colShort(k) : colName(k))}${on ? ' ↓' : ''}</button></th>`; }).join('') +
+    `<th aria-sort="${SORT === 'most' ? 'descending' : 'none'}"><button type="button" class="ct-sh${SORT === 'most' ? ' on' : ''}" data-sort="most">${esc(t('ct_tot'))}${SORT === 'most' ? ' ↓' : ''}</button></th></tr>`;
   const q = normName($('q').value || '');
-  const list = S.filter(s => !q || normName(s.name).includes(q));
+  const list = sortList(S.filter(s => !q || normName(s.name).includes(q)));
   if (!list.length) { $('rows').innerHTML = `<tr><td colspan="${CERT.COLS.length + 2}">${emptyState('search', t('sr_none'))}</td></tr>`; return; }
   $('rows').innerHTML = list.map(s => {
     const f = fieldText(s);
@@ -271,3 +274,50 @@ async function bulkReset() {
   toast(t('ct_bulk_done', { n: S.length })); openClass(CUR.id);
 }
 let _rw; addEventListener('resize', () => { clearTimeout(_rw); _rw = setTimeout(() => { if (S.length) render(); }, 200); });
+
+/* ---------- sorting: menu above the table, or click a column header ---------- */
+let SORT = 'name';
+const SO_KEYS = ['name', 'most', 'least', 'miss', 'done', 'field', 'nofield', 'prep'];
+// a cell's strength for "sort by subject": valid certificate (by level/score) > registered > preparing > expired > needed > rest
+const CELL_RANK = { g: 100, b: 40, y: 30, o: 20, r: 10, x: 5, n: 2, e: 1 };
+function cellScore(s, k) {
+  const st = s.st[k]; let v = CELL_RANK[st] || 0;
+  if (st === 'g') { const b = CERT.best(s.certs[k] || [], CERT.today()); v += (CERT.RANK[b.level] || 0) * 2 + Math.min(parseFloat(b.result) || 0, 1600) / 1000; }
+  return v;
+}
+function sortList(list) {
+  const nm = (a, b) => a.name.localeCompare(b.name);
+  const fk = (s) => (s.req ? [s.plan.block1, s.plan.block2].filter(Boolean).map(blockName).join(' + ') : '\uffff');
+  const miss = (s) => (s.req ? s.need - s.got : -1);
+  const prep = (s) => CERT.COLS.filter(k => s.st[k] === 'y' || s.st[k] === 'b').length;
+  const by = {
+    name: nm,
+    most: (a, b) => b.cnt - a.cnt || b.score - a.score || nm(a, b),
+    least: (a, b) => a.cnt - b.cnt || nm(a, b),
+    miss: (a, b) => miss(b) - miss(a) || nm(a, b),
+    done: (a, b) => (b.req ? b.got / b.need : -1) - (a.req ? a.got / a.need : -1) || b.cnt - a.cnt || nm(a, b),
+    field: (a, b) => fk(a).localeCompare(fk(b)) || nm(a, b),
+    nofield: (a, b) => (!!a.req - !!b.req) || nm(a, b),
+    prep: (a, b) => prep(b) - prep(a) || nm(a, b)
+  };
+  let f = by[SORT];
+  if (!f && SORT.startsWith('col:')) { const k = SORT.slice(4); f = (a, b) => cellScore(b, k) - cellScore(a, k) || nm(a, b); }
+  return list.slice().sort(f || nm);
+}
+function sortOptions() {
+  const col = SORT.startsWith('col:') ? SORT.slice(4) : null;
+  $('sort').innerHTML = SO_KEYS.map(k => `<option value="${k}"${k === SORT ? ' selected' : ''}>${esc(t('ct_so_' + k))}</option>`).join('') +
+    `<optgroup label="${esc(t('ct_sort'))}">` + CERT.COLS.map(k => `<option value="col:${k}"${k === col ? ' selected' : ''}>${esc(t('ct_so_col', { s: colName(k) }))}</option>`).join('') + '</optgroup>';
+}
+function setSort(v) {
+  SORT = v || 'name';
+  try { localStorage.setItem('ct-sort', SORT); } catch {}
+  sortOptions(); if (S.length) render();
+}
+function sortSetup() {
+  try { SORT = localStorage.getItem('ct-sort') || 'name'; } catch {}
+  if (!SO_KEYS.includes(SORT) && !(SORT.startsWith('col:') && CERT.COLS.includes(SORT.slice(4)))) SORT = 'name';
+  sortOptions();
+  $('sort').onchange = () => setSort($('sort').value);
+  $('th').addEventListener('click', (e) => { const b = e.target.closest('[data-sort]'); if (b) setSort(b.dataset.sort); });
+}
