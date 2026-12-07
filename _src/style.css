@@ -4153,7 +4153,7 @@ button.hu-fld{cursor:pointer}button.hu-fld:hover{border-color:var(--teal)}
 .acwt b{font:800 14.5px Inter,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:150px}
 .acpop{position:absolute;right:0;top:calc(100% + 10px);z-index:60;width:300px;max-width:calc(100vw - 24px);padding:14px;border-radius:18px;border:1px solid var(--line);background:var(--card);box-shadow:0 18px 50px rgba(2,32,48,.22);animation:acin .16s ease-out}
 @keyframes acin{from{opacity:0;transform:translateY(-6px) scale(.98)}}
-.acpop:before{content:"";position:absolute;right:22px;top:-7px;width:12px;height:12px;background:var(--card);border-left:1px solid var(--line);border-top:1px solid var(--line);transform:rotate(45deg)}
+.acpop:before{content:"";position:absolute;right:var(--ar,22px);top:-7px;width:12px;height:12px;background:var(--card);border-left:1px solid var(--line);border-top:1px solid var(--line);transform:rotate(45deg)}
 .acph{display:flex;gap:12px;align-items:center;padding:4px 4px 14px;border-bottom:1px solid var(--line);margin-bottom:8px}
 .acph>div{min-width:0;display:flex;flex-direction:column}
 .acph small{font-size:12.5px;color:var(--soft)}.acph b{font-size:16px;line-height:1.25;overflow-wrap:anywhere}
@@ -4173,6 +4173,9 @@ button.hu-fld{cursor:pointer}button.hu-fld:hover{border-color:var(--teal)}
 @media(max-width:1180px){.acwt{display:none}.acchip{padding:3px 8px 3px 3px;gap:6px}}
 @media(max-width:860px){.acb-in,.acb-up{display:none}.acb-ico{display:inline-flex}.acchip>svg{display:none}.acchip{padding:3px;min-height:42px}}
 @media(prefers-reduced-motion:reduce){.acpop,.actoast{animation:none}.acb-up:hover{transform:none}}
+/* phones: flags, search, theme and account on one row; account at the right end */
+@media(max-width:600px){.bar{column-gap:8px}.langs{gap:4px}.langs a{padding:7px 6px;min-width:0}.langs .tbtn{width:38px}.acct{margin-left:auto}.acpop{width:min(300px,calc(100vw - 24px))}}
+@media(max-width:360px){.langs a svg{width:20px;height:14px}.langs a{padding:7px 5px}}
 .top .acb-up,.top .acb-up:visited,.top .acb-up:hover{color:#fff}
 .top .acb-in,.top .acb-in:visited{color:var(--ink)}
 @media(min-width:1100px) and (max-width:1359px){.sbtn{min-width:0;padding:0 10px}.sbtn .sbl,.sbtn .skbd{display:none}}

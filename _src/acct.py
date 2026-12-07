@@ -96,7 +96,14 @@ function hello(){var h=+new Intl.DateTimeFormat('en-US',{timeZone:'Asia/Samarkan
 function av(me,cls){return '<span class="acav '+(cls||'')+'" style="background:'+col(me.name)+'">'+(me.avu&&me.ave>Date.now()?'<img src="'+e(me.avu)+'" alt="">':e(initials(me.name)))+'</span>'}
 // popovers
 function close(x){R.querySelectorAll('[aria-expanded="true"]').forEach(function(b){if(b!==x){b.setAttribute('aria-expanded','false');var p=b.parentNode.querySelector('.acpop');if(p)p.hidden=true}})}
+// keep the open menu inside the screen: on a narrow phone the button can sit near the left edge,
+// and a menu anchored to its right side would stick out to the left. Slide it back, keep the pointer on the button.
+function fit(p){p.style.right='';p.style.removeProperty('--ar');var r=p.getBoundingClientRect(),m=12,d=0;
+  if(r.left<m)d=m-r.left;else if(r.right>innerWidth-m)d=(innerWidth-m)-r.right;
+  if(d){p.style.right=(-d)+'px';p.style.setProperty('--ar',(22+d)+'px')}}
+addEventListener('resize',function(){var p=R.querySelector('.acpop:not([hidden])');if(p)fit(p)});
 function wire(btn){btn.addEventListener('click',function(ev){ev.stopPropagation();var o=btn.getAttribute('aria-expanded')==='true';close(btn);btn.setAttribute('aria-expanded',!o);var p=btn.parentNode.querySelector('.acpop');p.hidden=o;
+  if(!o)fit(p);
   if(!o){var f=p.querySelector('a,button');f&&f.focus({preventScroll:true})}})}
 document.addEventListener('click',function(ev){if(!ev.target.closest('#acct'))close()});
 document.addEventListener('keydown',function(ev){if(ev.key==='Escape'&&R.querySelector('[aria-expanded="true"]')){var b=R.querySelector('[aria-expanded="true"]');close();b.focus()}});
