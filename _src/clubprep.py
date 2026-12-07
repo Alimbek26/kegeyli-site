@@ -54,7 +54,7 @@ function card(g,mem){
   var place=g[7]==='outside'?esc([g[9]||T.outside,g[10]].filter(Boolean).join(', ')):(g[8]?esc(fill(T.room,{r:g[8]})):esc(T.school));
   if(g[11]&&/^https:\/\//.test(g[11]))place+=' · <a href="'+esc(g[11])+'" target="_blank" rel="noopener">'+esc(T.map)+' →</a>';
   var tn=g[2]&&D.tn[g[2]],who='';
-  if(tn)who='<a class="cqt" href="'+D.th+esc(g[2])+'/">'+(tn[1]?'<img src="'+D.up+'photos/teachers/'+esc(g[2])+'-s.jpg" alt="" width="40" height="40" loading="lazy">':'')+'<span><small>'+esc(T.gteach)+'</small><b>'+esc(tn[0])+'</b></span></a>';
+  if(D.teacher)who='';else if(tn)who='<a class="cqt" href="'+D.th+esc(g[2])+'/">'+(tn[1]?'<img src="'+D.up+'photos/teachers/'+esc(g[2])+'-s.jpg" alt="" width="40" height="40" loading="lazy">':'')+'<span><small>'+esc(T.gteach)+'</small><b>'+esc(tn[0])+'</b></span></a>';
   else if(g[3])who='<div class="cqt"><span><small>'+esc(T.gteach)+'</small><b>'+esc(g[3])+'</b></span></div>';
   var per=(g[12]||g[13])?esc([fmtD(g[12]),fmtD(g[13])].filter(Boolean).join(' – ')):'';
   mem.sort(function(a,b){return a[1].localeCompare(b[1],undefined,{numeric:true})||a[0].localeCompare(b[0])});
@@ -68,9 +68,10 @@ function card(g,mem){
 fetch(D.sb[0]+'/rest/v1/rpc/cert_matrix',{method:'POST',headers:{apikey:D.sb[1],Authorization:'Bearer '+D.sb[1],'Content-Type':'application/json'},body:'{}'})
  .then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(x){
   var S=x.s||[],gs=[],M={};(x.m||[]).forEach(function(r){var s=S[r[0]];if(s)(M[r[1]]=M[r[1]]||[]).push(s)});
-  var GG=[],st={},te={},sj={};(x.g||[]).forEach(function(g,i){if(!D.subj.length||D.subj.indexOf(g[0])>=0){GG.push([g,M[i]||[]]);(M[i]||[]).forEach(function(m){st[m[0]+'|'+m[1]]=1});if(g[2]||g[3])te[g[2]||g[3]]=1;sj[g[0]]=1}});
+  var GG=[],st={},te={},sj={};(x.g||[]).forEach(function(g,i){if((!D.subj.length||D.subj.indexOf(g[0])>=0)&&(!D.teacher||g[2]===D.teacher)){GG.push([g,M[i]||[]]);(M[i]||[]).forEach(function(m){st[m[0]+'|'+m[1]]=1});if(g[2]||g[3])te[g[2]||g[3]]=1;sj[g[0]]=1}});
   var order=Object.keys(D.cols||{});GG.sort(function(a,b){return (order.indexOf(a[0][0])-order.indexOf(b[0][0]))||String(a[0][1]).localeCompare(String(b[0][1]))});
   GG.forEach(function(p){gs.push(card(p[0],p[1]))});
+  if(D.teacher){if(!gs.length)return;var sec=document.getElementById('tp-prep');if(sec)sec.hidden=false;var nl=document.getElementById('tpnprep');if(nl)nl.hidden=false}
   if(!gs.length){box.innerHTML='<p class="clempty">'+esc(T.none)+'</p>';return}
   var h='';
   if(D.page){var k=function(n,l){return'<div class="cqk"><b>'+n+'</b><span>'+esc(l)+'</span></div>'};
@@ -84,7 +85,7 @@ fetch(D.sb[0]+'/rest/v1/rpc/cert_matrix',{method:'POST',headers:{apikey:D.sb[1],
    q.addEventListener('input',run);
    box.querySelectorAll('.cqc button').forEach(function(b){b.addEventListener('click',function(){cur=b.dataset.s;box.querySelectorAll('.cqc button').forEach(function(x){x.classList.toggle('on',x===b)});run()})});
    var hs=location.hash.slice(1);if(hs&&sj[hs]){var b=box.querySelector('.cqc [data-s="'+hs+'"]');if(b)b.click()}}
- }).catch(function(){box.innerHTML='<p class="clempty">'+esc(T.err)+'</p>'});
+ }).catch(function(){if(D.teacher)return;box.innerHTML='<p class="clempty">'+esc(T.err)+'</p>'});
 })();"""
 
 
@@ -98,6 +99,14 @@ def _data(i, up, href, subj, sb_url, sb_key, page=False):
     if page:
         data.update(page=1, cols={k: v[0][i] for k, v in CMX.COLS.items()})
     return json.dumps(data, ensure_ascii=False, separators=(",", ":"))
+
+
+def teacher(i, up, href, slug_, sb_url, sb_key, svg_h2):
+    """Teacher profile: their preparation groups. Hidden until the portal returns at least one group."""
+    d = json.loads(_data(i, up, href, [], sb_url, sb_key, True)); d.pop("page"); d["teacher"] = slug_; d["tn"] = {}
+    return (f'<section class="tpsec" id="tp-prep" hidden style="--c:#0f766e"><h2>{svg_h2} {T["h"][i]}</h2>'
+            f'<p class="cqlead">{T["p"][i]} <a href="{href(SUB)}">{T["all"][i]} →</a></p><div id="clprep" aria-live="polite"></div>'
+            f'<script>var CPD={json.dumps(d, ensure_ascii=False, separators=(",", ":"))};{JS}</script></section>')
 
 
 def section(i, up, href, colour, subj, sb_url, sb_key):

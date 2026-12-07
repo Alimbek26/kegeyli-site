@@ -459,7 +459,10 @@ def body(sub, lang, up, href, ctx):
     creds = _LF.tsection(sl, i, up)
     if creds:
         nav = nav.replace('</nav>', f'<a href="#tp-creds">{_svg(I_CERT, 16)} {_LF.T["wall"][i]}</a></nav>', 1)
-    return f'{hero}{att}{tiles}{nav}{two}{creds}{qa}{ach}{sem}{cls}{sched}{coll}{js}' + (LB_JS if port else '')
+    import clubprep as _CPG
+    prep = _CPG.teacher(i, up, href, sl, *_CLB.SB, _svg(I_TEAM, 26))
+    nav = nav.replace('</nav>', f'<a href="#tp-prep" id="tpnprep" hidden>{_svg(I_TEAM, 16)} {_CPG.T["h"][i]}</a></nav>', 1)
+    return f'{hero}{att}{tiles}{nav}{two}{creds}{qa}{ach}{prep}{sem}{cls}{sched}{coll}{js}' + (LB_JS if port else '')
 
 def upcoming_birthdays(lang, up, href):
     import birthdays as _BD
