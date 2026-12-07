@@ -64,9 +64,18 @@ reset role; set role authenticated;
 select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-0000000000a1', false);
 select public.test_ok((public.cert_desk('ping')->>'role') = 'admin', 'a portal admin is a desk admin');
 select public.test_ok((select (public.cert_desk('confirm', jsonb_build_object('id', v->'certs'->0->>'id', 'code', 'ZZZZ'))->>'ok')::boolean is false from cd where k = 'issue'), 'confirming with a wrong code is refused');
-select public.test_ok((select (public.cert_desk('confirm', jsonb_build_object('id', v->'certs'->0->>'id', 'photo', 'other.jpg'))->>'ok')::boolean is false from cd where k = 'issue'), 'a photo path for another certificate is refused');
-insert into cd values ('conf', (select public.cert_desk('confirm', jsonb_build_object('id', v->'certs'->0->>'id', 'code', v->'certs'->0->>'code', 'by', 'Director', 'photo', (v->'certs'->0->>'id') || '-1.jpg')) from cd where k = 'issue'));
-select public.test_ok((select v->'cert'->>'status' = 'Valid' and (v->'cert'->>'pub')::boolean and v->'cert'->>'photo' like 'https://%/cert-stamps/KQM-%' from cd where k = 'conf'), 'the admin confirms: valid, public, with photo');
+reset role;
+insert into public.files (id, visibility, key, name, mime, size, purpose, status, owner_id) values
+  ('30000000-0000-0000-0000-000000000001', 'public', 'cert-stamps/2026/12/abc-stamp.jpg', 'stamp.jpg', 'image/jpeg', 1000, 'cert-stamps', 'ready', '00000000-0000-0000-0000-0000000000a1'),
+  ('30000000-0000-0000-0000-000000000002', 'public', 'news/2026/12/abc-other.jpg', 'other.jpg', 'image/jpeg', 1000, 'news', 'ready', '00000000-0000-0000-0000-0000000000a1')
+on conflict do nothing;
+set role authenticated;
+select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-0000000000a1', false);
+select public.test_ok((select (public.cert_desk('confirm', jsonb_build_object('id', v->'certs'->0->>'id', 'photo_file', '30000000-0000-0000-0000-000000000002', 'photo_url', 'https://files.kegeyliqm.uz/news/2026/12/abc-other.jpg'))->>'ok')::boolean is false from cd where k = 'issue'), 'a file that is not a stamp photo is refused');
+select public.test_ok((select (public.cert_desk('confirm', jsonb_build_object('id', v->'certs'->0->>'id', 'photo_file', '30000000-0000-0000-0000-000000000001', 'photo_url', 'https://evil.example/x.jpg'))->>'ok')::boolean is false from cd where k = 'issue'), 'a photo address that does not match the uploaded file is refused');
+insert into cd values ('conf', (select public.cert_desk('confirm', jsonb_build_object('id', v->'certs'->0->>'id', 'code', v->'certs'->0->>'code', 'by', 'Director',
+  'photo_file', '30000000-0000-0000-0000-000000000001', 'photo_url', 'https://files.kegeyliqm.uz/cert-stamps/2026/12/abc-stamp.jpg')) from cd where k = 'issue'));
+select public.test_ok((select v->'cert'->>'status' = 'Valid' and (v->'cert'->>'pub')::boolean and v->'cert'->>'photo' = 'https://files.kegeyliqm.uz/cert-stamps/2026/12/abc-stamp.jpg' from cd where k = 'conf'), 'the admin confirms: valid, public, with the photo from Cloudflare R2');
 select public.test_ok((select (public.cert_desk('edit', jsonb_build_object('id', v->'certs'->0->>'id', 'cert', '{"name":"X"}'::jsonb))->>'ok')::boolean is false from cd where k = 'issue'), 'a confirmed certificate cannot be edited');
 select public.test_ok((select (public.cert_desk('cancel', jsonb_build_object('id', v->'certs'->1->>'id', 'reason', 'typo'))->'cert'->>'status') = 'Cancelled' from cd where k = 'issue'), 'the admin cancels a draft');
 select public.test_ok((select count(*) >= 4 from jsonb_array_elements(public.cert_desk('log')->'log')), 'the admin reads the activity log');
