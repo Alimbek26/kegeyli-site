@@ -39,7 +39,7 @@
     return d;
   }
   var LANGS = [["kaa", "Qaraqalpaqsha"], ["en", "English"], ["uz", "O‘zbekcha"], ["ru", "Русский"]];
-  var UI = LS.get("desk_ui", "kaa"), LI = {kaa: 0, en: 1, uz: 2, ru: 3};
+  var UI = CFG.portal && typeof LANG != "undefined" ? LANG : LS.get("desk_ui", "kaa"), LI = {kaa: 0, en: 1, uz: 2, ru: 3};
   function T(k, v) {
     var a = DESK_TX[k], s = a ? (a[LI[UI]] || a[1]) : k;
     if (v) Object.keys(v).forEach(function (x) { s = String(s).split("{" + x + "}").join(v[x]); });
@@ -800,7 +800,7 @@
       return '<button type="button" role="tab" data-tab="' + t[0] + '" class="' + (t[0] == "register" ? "tab-reg" : "") + '" aria-selected="' + (CUR == t[0]) + '"><span class="ti">' + t[1] + "</span><span class=\"tl\">" + t[2] + "</span>" + (t[0] == "register" ? '<span class="ct" hidden>0</span>' : "") + "</button>";
     }).join("");
     $("#tabs").innerHTML = html; $("#btabs").innerHTML = html;
-    $$(".tabs button, .btabs button").forEach(function (b) { b.onclick = function () { if (!API.authed() && b.dataset.tab != "settings") return toast(T("need_login"), "bad"); tab(b.dataset.tab); }; });
+    $$(".dk-tabs button, .btabs button").forEach(function (b) { b.onclick = function () { if (!API.authed() && b.dataset.tab != "settings") return toast(T("need_login"), "bad"); tab(b.dataset.tab); }; });
     $("#ui-lang").innerHTML = LANGS.map(function (l) { return '<option value="' + l[0] + '"' + (l[0] == UI ? " selected" : "") + ">" + l[1] + "</option>"; }).join("");
     $("#ui-lang").setAttribute("aria-label", T("ui_lang"));
     var demo = API.demo();
@@ -809,7 +809,7 @@
   }
   function tab(name) {
     CUR = name;
-    $$(".tabs button, .btabs button").forEach(function (b) { b.setAttribute("aria-selected", String(b.dataset.tab == name)); });
+    $$(".dk-tabs button, .btabs button").forEach(function (b) { b.setAttribute("aria-selected", String(b.dataset.tab == name)); });
     $$(".panel").forEach(function (p) { p.hidden = p.id != "p-" + name; });
     if (name == "register") loadReg(false);
     if (name == "create") setTimeout(scalePreview, 0);
