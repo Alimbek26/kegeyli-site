@@ -79,7 +79,7 @@ var CERT = (function () {
     });
     raw.c.forEach(function (r) {
       var st = S[r[0]]; if (!st) return;
-      var c = { col: colOf(r[1], r[3]), subject: r[1], scope: r[2], type: r[3], level: r[4], result: r[5], valid_to: r[6] };
+      var c = { col: colOf(r[1], r[3]), subject: r[1], scope: r[2], type: r[3], level: r[4], result: r[5], valid_to: r[6], from: r[7] || null };
       if (!c.col) return;
       var add = function (k) { (st.certs[k] = st.certs[k] || []).push(c); };
       var kd = kind(c);
@@ -95,10 +95,12 @@ var CERT = (function () {
     });
     (raw.m || []).forEach(function (r) {
       var st = S[r[0]], g = G[r[1]]; if (!st || !g) return;
-      g.members.push(st.i);
+      g.members.push(st.i); g.joined = g.joined || {}; g.joined[st.i] = r[2] || null;
       (st.groups[g.subject] = st.groups[g.subject] || []).push(g);
     });
     S.groups = G;
+    // certificates of former students, no names (sql/31): [subject, scope, type, level, issue date]
+    S.hist = (raw.h || []).map(function (r) { var c = { col: colOf(r[0], r[2]), subject: r[0], scope: r[1], type: r[2], level: r[3], from: r[4] }; c.kind = kind(c); return c; });
     raw.t.forEach(function (r) {
       var st = S[r[0]]; if (!st) return;
       st.tracks[r[1]] = { status: r[2], exam_date: r[3], teacher: r[4], helped: r[5] };
