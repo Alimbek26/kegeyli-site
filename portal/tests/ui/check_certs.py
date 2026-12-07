@@ -35,7 +35,11 @@ DATA = json.dumps({'classes': classes, 'teacher_classes': [], 'teachers': [], 's
   'cert_groups': [], 'cert_group_members': [], 'notifications': []}, ensure_ascii=False)
 DATA_OPP = json.dumps({**json.loads(DATA), 'cert_groups': GROUPS, 'cert_group_members': MEMBERS, 'cert_mocks': MOCKS, 'cert_mock_scores': SCORES}, ensure_ascii=False)
 DATA_DTM = json.dumps({**json.loads(DATA), 'cert_plans': [{'student_id': 's0', 'block1': 'ma', 'block2': 'fiz', 'native': 'kaa'},
-  {'student_id': 's1', 'block1': 'tar', 'block2': 'en', 'native': 'kaa'}]}, ensure_ascii=False)
+  {'student_id': 's1', 'block1': 'tar', 'block2': 'en', 'native': 'kaa'}],
+  'cert_tracks': json.loads(DATA)['cert_tracks'] + [{'student_id': 's1', 'subject': 'en', 'status': 'registered', 'exam_date': d(20), 'teacher_slug': None, 'helped_slug': None, 'note': None}],
+  'cert_groups': [{**GROUPS[0], 'id': 7, 'subject': 'kaa', 'title': 'Qaraqalpaq A'}], 'cert_group_members': [{'group_id': 7, 'student_id': 's0'}],
+  'cert_mocks': [{'id': 7, 'group_id': 7, 'title': 'Sınaq 1', 'taken_on': d(-20), 'max_score': 100}, {'id': 8, 'group_id': 7, 'title': 'Sınaq 2', 'taken_on': d(-5), 'max_score': 100}],
+  'cert_mock_scores': [{'mock_id': 7, 'student_id': 's0', 'score': 66}, {'mock_id': 8, 'student_id': 's0', 'score': 74}]}, ensure_ascii=False)
 FAKE = open(os.path.join(HERE, 'fake-supabase.js'), encoding='utf-8').read()
 problems = []
 def need(ok, what):
@@ -193,6 +197,7 @@ with sync_playwright() as pw:
     need(rows.count() == 1 and 'Úlgieva Dana' in (rows.first.text_content() or '') and '79.2' in (rows.first.text_content() or ''),
          'grade 11 first: history C 49.5 as 1st subject and as compulsory = 70.83 + 8.38 = 79.2')
     need(p.locator('.dtm-nb').count() == 2, 'students without a field are listed apart (2 in grade 11)')
+    p.evaluate('window.__WRITES = []')
     p.click('[data-dtg="all"]'); p.wait_for_timeout(200)
     names = p.locator('.dtm-who b').all_text_contents()
     need(names[:2] == ['Testov Aziz', 'Úlgieva Dana'], f'all grades, most guaranteed points first {names}')
@@ -203,6 +208,70 @@ with sync_playwright() as pw:
     need(p.locator('.dtm-alt span').count() >= 1, 'shows other fields with the same certificates')
     need(p.get_attribute('[data-dto="0"]', 'aria-expanded') == 'true', 'the open row is announced to screen readers')
     p.screenshot(path=f'{OUT}/dtm.png', full_page=True)
+    goal = p.text_content('.dtm-row.on .dtm-goal') or ''
+    need('46' in goal and '55%' in goal, f'target 150: 46 more needed, about 55% of the test still left ({goal})')
+    need('Physics 22/30' in (p.text_content('.dtm-few') or ''), 'fewest correct answers to reach the target: 22 of 30 in physics')
+    p.select_option('#dtWiC', 'fiz'); p.fill('#dtWiV', '66'); p.wait_for_timeout(200)
+    wi = p.text_content('#dtWiR') or ''
+    need('167' in wi and '+63' in wi, f'what if: a physics certificate of 66 gives 167 (+63) ({wi[:60]})')
+    p.fill('#dtWiV', 'abc'); p.wait_for_timeout(150)
+    need(p.locator('#dtWiR .x').count() == 1, 'what if: explains when the typed value is not a score or level')
+    p.fill('#dtWiV', '66'); p.wait_for_timeout(150); p.screenshot(path=f'{OUT}/dtm-whatif.png', full_page=True)
+    p.select_option('#dtWiF', 'ma|en'); p.fill('#dtWiV', ''); p.wait_for_timeout(150)
+    need('104' in (p.text_content('#dtWiR') or ''), 'what if: another field with the same certificates')
+    need(p.evaluate("window.__WRITES ? window.__WRITES.length : 0") == 0, 'what if saves nothing')
+    gain = p.locator('.dtm-gain li')
+    need(gain.count() >= 3 and 'Physics' in (p.text_content('.dtm-gain') or ''), 'school view: which certificates would add the most points')
+    need('1 student ·' in (p.text_content('.dtm-gain') or '') and '1 students' not in (p.text_content('.dtm-gain') or ''), 'English singular: "1 student", not "1 students"')
+    p.fill('#dtT', '100'); p.dispatch_event('#dtT', 'change'); p.wait_for_timeout(200)
+    need('Reach the target (100)' in (p.text_content('.dtm-ks') or '') and p.locator('.dtm-goal.ok').count() >= 1, 'changing the target updates the count and the rows')
+    need(p.locator('.dtm-tg').count() >= 2, 'the target is drawn as a line on each bar')
+    p.fill('#dtT', '150'); p.dispatch_event('#dtT', 'change'); p.wait_for_timeout(200)
+    # targets by field, filters, status of the next step, by class, register
+    dana = p.locator('.dtm-row', has_text='Úlgieva Dana').text_content() or ''
+    need('Registered' in dana and 'exam' in dana, 'next step shows what is already happening (registered, exam date)')
+    p.click('[data-dtf="below"]'); p.wait_for_timeout(150)
+    need(p.locator('.dtm-row').count() == 2, 'filter: below target')
+    p.click('[data-dtf="ok"]'); p.wait_for_timeout(150)
+    need(p.locator('.dtm-row').count() == 0 and 'No students match' in (p.text_content('#dtBody') or ''), 'filter: reached (none yet), with a message')
+    p.click('[data-dtf="all"]'); p.wait_for_timeout(150)
+    p.click('#dtTfs summary'); p.fill('[data-tf="ma|fiz"]', '100'); p.dispatch_event('[data-tf="ma|fiz"]', 'change'); p.wait_for_timeout(200)
+    need('Reach their target' in (p.text_content('.dtm-ks') or '') and 'Target reached (100)' in (p.locator('.dtm-row', has_text='Testov Aziz').text_content() or ''),
+         'a target for one field (Maths + Physics = 100) applies only to its students')
+    need('46 more' not in (p.text_content('#dtBody') or '') and '70.8 more' in (p.text_content('#dtBody') or ''), '…other fields keep the general target')
+    p.fill('[data-tf="ma|fiz"]', ''); p.dispatch_event('[data-tf="ma|fiz"]', 'change'); p.wait_for_timeout(200)
+    need(p.evaluate("localStorage.getItem('dtm-tf')") == '{}', 'clearing a field target goes back to the general one')
+    p.click('.dtm-cls summary'); p.wait_for_timeout(150)
+    need(p.locator('.dtm-ct tbody tr').count() == 2, 'by class: one line per class')
+    p.screenshot(path=f'{OUT}/dtm-v3.png', full_page=True)
+    p.evaluate('window.__WRITES = []')
+    p.locator('.dtm-row', has_text='Testov Aziz').locator('[data-dtr]').click(); p.wait_for_timeout(200)
+    p.fill('#mexam', d(40)); p.click('#mok'); p.wait_for_timeout(500)
+    w = p.evaluate('window.__WRITES')
+    need(any(x['name'] == 'cert_tracks' and x['op'] == 'insert' and x['v'][0]['subject'] == 'fiz' for x in w), '"Register" on the next step marks the student registered in that subject')
+    p.wait_for_selector('.dtm-row', timeout=5000); p.wait_for_timeout(200)
+    # forecast from mock tests, copy for parents, closest to target
+    aziz = p.locator('.dtm-row', has_text='Testov Aziz')
+    need('~115 with mocks' in (aziz.text_content() or ''), 'forecast: Qaraqalpaq mocks average 70% would add 11 → ~115')
+    need(aziz.locator('.dtm-seg i.fc').count() == 1, 'the forecast is drawn as a striped part of the bar')
+    if not p.locator('.dtm-row.on', has_text='Testov Aziz').count():
+        aziz.locator('.dtm-who').click(); p.wait_for_timeout(200)
+    need('Forecast from mock tests: ~115' in (p.text_content('.dtm-row.on .dtm-fcl') or ''), 'details list the forecast per subject')
+    p.evaluate("navigator.clipboard.writeText = async (x) => { window.__CLIP = x }")
+    p.click('.dtm-row.on [data-dtc]'); p.wait_for_timeout(200)
+    clip = p.evaluate('window.__CLIP') or ''
+    need('Testov Aziz (10-A)' in clip and '104 / 189' in clip and '• ' in clip and 'Target 150' in clip and '<' not in clip, 'copy for parents: plain text with the points, target and next step')
+    p.evaluate("document.getElementById('dtTfs').open = true"); p.fill('[data-tf="tar|en"]', '85'); p.dispatch_event('[data-tf="tar|en"]', 'change')
+    p.select_option('#dtSort', 'gap'); p.wait_for_timeout(200)
+    need(p.locator('.dtm-who b').all_text_contents()[:1] == ['Úlgieva Dana'], 'sort "closest to target": 5.8 short of 85 comes before 46 short of 150')
+    p.fill('[data-tf="tar|en"]', ''); p.dispatch_event('[data-tf="tar|en"]', 'change'); p.select_option('#dtSort', 'pts'); p.wait_for_timeout(200)
+    p.evaluate('window.print = () => { window.__PRINTED = true }')
+    p.click('#dtPrint'); p.wait_for_timeout(300)
+    rep = p.text_content('#psheet') or ''
+    need(p.evaluate('window.__PRINTED === true') and 'DTM points report' in rep and 'Testov Aziz' in rep and 'Úlgieva Dana' in rep and 'Director' in rep and 'By class' in rep,
+         'printed report for the director: summary, by class, every student, signatures')
+    p.emulate_media(media='print'); p.pdf(path=f'{OUT}/dtm-report.pdf', prefer_css_page_size=True); p.emulate_media(media='screen')
+    p.evaluate("document.body.classList.remove('ps-printing'); document.getElementById('psheet').className = 'psheet'")
     p.fill('#dtQ', 'Úlgieva'); p.wait_for_timeout(200)
     need(p.locator('.dtm-row').count() == 1, 'search by name')
     p.fill('#dtQ', '')
@@ -218,15 +287,32 @@ with sync_playwright() as pw:
     need('104' in (p.text_content('#sp .dtm-pn') or ''), 'the student panel shows the DTM points too')
     p.click('#sp [data-sp="dtm"]'); p.wait_for_timeout(300)
     need(p.is_visible('#viewD') and not p.is_visible('#sp'), 'from the panel, one tap opens the DTM tab')
+    p.click('#tabS'); p.wait_for_timeout(200)
+    p.locator('#rows [data-who]', has_text='Testov Aziz').click(); p.wait_for_timeout(300)
+    p.evaluate('window.print = () => { window.__PRINTED = true }')
+    p.click('#sp [data-sp="print"]'); p.wait_for_timeout(300)
+    need('104' in (p.text_content('#psheet') or '') and 'DTM' in (p.text_content('#psheet') or ''), 'the parent sheet includes the DTM points')
     need(not errs, f'no JavaScript errors (DTM) {errs[:2]}')
     ctx.close()
     ctx, p, errs = page(br, 360, URL + '#dtm', DATA_DTM)
     p.wait_for_selector('.dtm-ks', timeout=8000); p.click('[data-dtg="all"]'); p.wait_for_timeout(300)
     sw = p.evaluate('document.documentElement.scrollWidth')
     need(sw <= 361, f'DTM tab on a phone: no sideways scrolling ({sw}px)')
+    p.locator('[data-dto="0"]').click(); p.evaluate("document.querySelectorAll('.dtm-gain').forEach(d => d.open = true)"); p.wait_for_timeout(300)
+    sw = p.evaluate('document.documentElement.scrollWidth')
+    need(sw <= 361, f'DTM on a phone with details, what-if and tables open: still fits ({sw}px)')
     p.screenshot(path=f'{OUT}/dtm-phone.png', full_page=True)
     need(not errs, f'no JavaScript errors (DTM phone) {errs[:2]}')
     ctx.close()
+    # 17. DTM tab in every language: no label missing (a missing one shows its key, e.g. "dtm_...")
+    for lang in ['kaa', 'uz', 'ru']:
+        ctx, p, errs = page(br, 1280, URL + '#dtm', DATA_DTM)
+        p.evaluate(f"localStorage.setItem('portal-lang', '{lang}')"); p.reload(); p.wait_for_selector('.dtm-ks', timeout=8000)
+        p.click('[data-dtg="all"]'); p.locator('[data-dto="0"]').click(); p.evaluate("document.querySelectorAll('details').forEach(d => d.open = true)"); p.wait_for_timeout(300)
+        txt = p.text_content('#viewD') or ''
+        raw = re.findall(r'\b(?:dtm|ct|op|pn)_[a-z0-9_]+', txt)
+        need(not raw and not errs, f'DTM tab in {lang}: every label translated {raw[:3]} {errs[:1]}')
+        ctx.close()
     # 4. phone: cards, no sideways scroll
     ctx, p, errs = page(br, 360)
     sw = p.evaluate('document.documentElement.scrollWidth')

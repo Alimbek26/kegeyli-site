@@ -48,4 +48,31 @@ ok(DTM.share({ scope: 'national', type: NAT, level: 'B+', result: '64,9' }).f > 
 const alt = DTM.alternatives(S[1], [['bio', 'kim'], ['kim', 'bio'], ['ma', 'fiz']], ADM);
 ok(alt.length === 2 && alt[0].a === 'kim' && near(alt[0].sure, 189) && near(alt[1].sure, 126), 'other fields: same certificates give 189 for chemistry+biology, 126 for maths+physics');
 ok(DTM.admissionDate('2026-12-08') === '2027-07-01' && DTM.admissionDate('2027-03-01') === '2027-07-01' && DTM.admissionDate('2027-08-10') === '2028-07-01', 'admission date: next 1 July');
+// target: Testov Aziz has 176.82; history (11) is the only place left for the test
+const T0 = DTM.toTarget(R[0], 180);
+ok(!T0.reached && near(T0.need, 3.18) && T0.n === 3 && T0.answers[0].id === 'tar' && T0.pct === 29, 'target 180: 3.18 more = 3 correct history answers (29% of the history part)');
+ok(DTM.toTarget(R[0], 170).reached, 'target 170: already reached');
+ok(DTM.toTarget(R[0], 189).impossible, 'target 189: impossible on the test alone (Qaraqalpaq certificate below 65 keeps its points)');
+ok(near(R[0].test, 11) && near(R[3].test, 93 + 11 + 11 + 11), 'points left for the test: only places with no certificate points');
+// fewest answers go to the 1st subject first: law 3.1 a question
+const T3 = DTM.toTarget(R[3], R[3].sure + 10);
+ok(T3.answers[0].id === 'b1' && T3.n === 4, '10 more points: 4 correct answers in the 1st subject (3.1 each)');
+// what if
+const W = DTM.whatIf(S[0], ADM, null, { col: 'tar', level: 'B+', result: 62 });
+ok(near(W.sure, 176.82 + 10.49), 'what if: history 62 adds 62 ÷ 65 × 11 = 10.49');
+const W2 = DTM.whatIf(S[0], ADM, { block1: 'ma', block2: 'fiz', native: 'kaa' }, { col: 'fiz', level: 'A', result: 66 });
+ok(near(W2.sure, 93 + 63 + 9.82 + 11), 'what if: another field (maths + physics) and a physics A certificate');
+ok(S[0].certs.tar === undefined, 'what if never changes the real student');
+const G = DTM.gains(R.filter(Boolean).map(r => ({ r })));
+ok(G[0].col === 'en' && near(G[0].pts, 39) && G[1].col === 'tar' && G[1].n === 3, 'school view: English adds the most (renew 23.25 + B1→B2 15.75 = 39), then history (3 students × 11)');
+ok(near(DTM.whatIf(S[3], ADM, null, DTM.parseWhat('en', '6.5')).places[1].pts, 63), 'what if: typing 6.5 for English means IELTS 6.5 (B2: full 63)');
+ok(DTM.parseWhat('tar', 'b+').level === 'B+' && DTM.parseWhat('en', 'b1').lang && DTM.parseWhat('ma', 'abc') === null && DTM.parseWhat('ma', '64,5').result === 64.5, 'what if: reads 62, B+, B1, 64,5 and ignores nonsense');
+const G2 = DTM.gains([{ r: DTM.calc(CERT.build({ s: [['Sınaq', '11-A', 'tar', 'en', 'kaa', 'z']], c: [[0, 'Tarix', 'national', NAT, 'C', '49.5', FAR]], t: [] }, '2026-12-08')[0], ADM) }]);
+ok(G2.find(g => g.col === 'tar').n === 1 && near(G2.find(g => g.col === 'tar').pts, 24.79), 'school view: a student with history as 1st subject and compulsory counts once (points of both added)');
+// forecast from mock tests: Testov Aziz, history mocks 78% -> full 11; Qaraqalpaq mocks 50% -> lower than the 58 certificate: ignored
+const F = DTM.forecast(R[0], { tar: 78, kaa: 50, ma: 40 });
+ok(near(F.extra, 11) && near(F.total, 187.82) && F.lines.length === 1 && F.lines[0].col === 'tar', 'forecast: history mocks 78% would add the full 11; weaker mocks never lower a certificate');
+const F2 = DTM.forecast(R[3], { en: 60 });
+ok(near(F2.lines[0].to, 58.15) && near(F2.extra, 58.15 - 47.25), 'forecast: English mocks 60% read like a score of 60 (60 ÷ 65 × 63 = 58.15), above the B1 75%');
+ok(DTM.forecast(R[1], { tar: 90 }).extra === 0, 'forecast: a full place stays as it is');
 console.log(fails ? fails + ' FAILED' : 'ALL PASSED'); process.exit(fails ? 1 : 0);

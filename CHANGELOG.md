@@ -2,6 +2,51 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-08: DTM points: printed report for the director
+- **Print report** button: an A4 landscape sheet in Times New Roman with the school name, date, admission date
+  and target; the summary numbers; the by-class table; every student shown (with the 5 places, total, target
+  and next step); the rules in one line; lines to sign for the school counsellor and the director.
+  It prints what is on screen (grade, search, sort).
+- Phone: the tab's controls stack neatly; checked to fit with everything open.
+- Every DTM label checked in all 4 languages (a test fails if one is missing); English says "1 student".
+- Check: DTM points → Print report → "Save as PDF" in the print window.
+
+## 2026-12-08: DTM points: forecast from mock tests, copy for parents, closest to target
+- **Forecast from mock tests:** where a student has no (or a low) certificate but writes mock tests in a
+  preparation group, the average of the last two mocks is read like a certificate score (65%+ = full points).
+  The row shows "~115 with mocks", the bar shows the extra part striped, the details list it per subject.
+  A weaker mock never lowers an existing certificate. A rough guide only. Also in Excel.
+- **Copy for parents:** in a student's details, one tap copies a short plain-text summary (points per place,
+  target, next step, forecast) to paste into Telegram.
+- **Sort "Closest to target":** students who need the fewest points first; those who reached it last.
+- Check: a student in a group with mocks of 66% and 74% in a subject without a certificate shows the forecast.
+  "Copy for parents" then paste into any chat.
+
+## 2026-12-08: DTM points: targets by field, next-step status, filters, by class
+- **Targets by field** (e.g. Maths + Physics 165, Biology + Chemistry 170): each student is measured against their
+  own field's target; empty = the general target. Saved on this device.
+- **Next step shows what is already happening:** "Registered · exam 28.12.2026", "In group: Fizika A" or
+  "Preparing". If nothing is, a **Register** button marks the student registered in that subject (with Undo).
+- **Quick filters:** All · Below target · Reached · Expire before admission, with counts.
+- **By class:** students with a field, average guaranteed points, reached / below target, expiring certificates.
+- Check: DTM points → Targets by field → set Maths + Physics to 100: those students show "Target reached (100)",
+  others keep 150. Clear the box to go back.
+
+## 2026-12-08: DTM points: target, "what if", where to focus, parent sheet
+- **Target** (150 to start; e.g. last year's grant score; remembered): every bar has a target line, each student
+  shows "target reached" or how many more points are needed and what share of the remaining test that is, and
+  the **fewest correct answers** that would do it (e.g. "Physics 22/30"). Red when it can't be reached on the
+  test alone.
+- **What if…** (in each student's details): try another field and/or an imagined certificate ("62", "B+", "B2",
+  or "6.5" for IELTS) and see the new total and the difference at once. Nothing is saved.
+- **Where certificates add the most points:** for the students shown, which subject's certificates would add
+  the most points (new and to raise), to plan preparation groups.
+- The **parent sheet** (Print in the student panel) now has the DTM points, the target and the next step.
+  Excel has the target columns too.
+- Rule written down: a place with certificate points keeps them; the test counts only where there is none.
+- Check: DTM points → a student with 104 and target 150 shows "46 more needed · about 55% of the test left" and
+  "Physics 22/30". Open them, choose Physics and type 66 in "What if…": 167, +63.
+
 ## 2026-12-08: Certificate tracker: DTM points tab (what the certificates already guarantee)
 - **New tab "DTM points"** (grades 9–11). For each student with a field: how many of the 189 points the
   certificates guarantee, a bar with the 5 places of the test (1st subject 93, 2nd 63, mother tongue, maths,
