@@ -53,8 +53,15 @@ function filtersUi() {
   $('fSt').innerHTML = ['', 'g', 'need', 'prep', 'o', 'soon'].concat(MYSLUG ? ['mine'] : []).map(v => `<option value="${v}"${v === FL.st ? ' selected' : ''}>${esc(t('ct_fs_' + (v || 'any')))}</option>`).join('');
   $('fReset').hidden = !(FL.flags.size || FL.subj || FL.st);
 }
+// the address carries the view (f = flags, subj, st, sort) so it can be shared or bookmarked
+function syncUrl() {
+  const u = new URLSearchParams(location.search);
+  const put = (k, v) => { if (v) u.set(k, v); else u.delete(k); };
+  put('f', [...FL.flags].join(',')); put('subj', FL.subj); put('st', FL.st); put('sort', SORT !== 'name' ? SORT : '');
+  history.replaceState(null, '', location.pathname + '?' + u.toString() + location.hash);
+}
 function refilter() {
-  LIMIT = 150;
+  LIMIT = 150; syncUrl(); viewsUi();
   try { localStorage.setItem('ct-fl', JSON.stringify({ f: [...FL.flags], subj: FL.subj, st: FL.st })); } catch {}
   render();
 }
@@ -267,6 +274,13 @@ addEventListener('afterprint', () => { if (PRINTING) { PRINTING = false; render(
   // filters chosen last time on this device
   try { const v = JSON.parse(localStorage.getItem('ct-fl') || 'null');
     if (v) { (v.f || []).filter(f => FLAGS.includes(f)).forEach(f => FL.flags.add(f)); FL.subj = v.subj || ''; FL.st = v.st || ''; } } catch {}
+  // a shared link wins over what this device remembers
+  const U = new URLSearchParams(location.search);
+  if (U.has('f') || U.has('subj') || U.has('st')) {
+    FL.flags.clear(); (U.get('f') || '').split(',').filter(f => FLAGS.includes(f)).forEach(f => FL.flags.add(f));
+    FL.subj = CERT.COLS.includes(U.get('subj')) ? U.get('subj') : ''; FL.st = U.get('st') || '';
+  }
+  syncUrl(); viewsUi();
   // arrow keys move between cells (Enter opens one)
   $('rows').addEventListener('keydown', (e) => {
     const b = e.target.closest('button.ct-c'); if (!b) return;
@@ -339,4 +353,33 @@ function armUndo() {
     try { await u.revert(); toast(t('ct_undone')); openClass(CUR.id); } catch (e) { toast(niceError(e), 'err'); }
   };
   clearTimeout(UNDO_T); UNDO_T = setTimeout(() => { bar.hidden = true; UNDO = null; }, 12000);
+}
+
+/* ---------- saved views: name the current class + filters + sort, open again in one tap ---------- */
+// function declarations: wire() above calls viewsUi() while this file is still loading
+function views() { try { return JSON.parse(localStorage.getItem('ct-views') || '[]'); } catch { return []; } }
+function viewQuery() { const u = new URLSearchParams(location.search); u.delete('s'); return '?' + u.toString(); }
+function viewsUi() {
+  const box = $('views'); if (!box) return;
+  const v = views(), cur = viewQuery();
+  box.innerHTML = v.map((x, i) => `<span class="ct-view${x.q === cur ? ' on' : ''}"><a href="${esc(location.pathname + x.q)}">${icon('star', 14)} ${esc(x.n)}</a><button type="button" data-vdel="${i}" aria-label="${esc(t('ct_v_del', { n: x.n }))}" title="${esc(t('ct_v_del', { n: x.n }))}">×</button></span>`).join('') +
+    `<button type="button" class="ct-vbtn" id="vSave">${icon('plus', 14)} ${esc(t('ct_v_save'))}</button>` +
+    `<button type="button" class="ct-vbtn" id="vCopy">${icon('paste', 14)} ${esc(t('pn_copy'))}</button>`;
+  $('vSave').onclick = saveView;
+  $('vCopy').onclick = async () => { try { await navigator.clipboard.writeText(location.origin + location.pathname + viewQuery()); toast(t('pn_copied')); } catch { toast(location.href); } };
+  box.querySelectorAll('[data-vdel]').forEach(b => { b.onclick = () => { const l = views(); l.splice(+b.dataset.vdel, 1); localStorage.setItem('ct-views', JSON.stringify(l)); viewsUi(); }; });
+}
+function saveView() {
+  const d = $('dlg');
+  const sug = [CUR ? CUR.name : '', ...[...FL.flags].map(f => t('ct_f_' + f)), FL.subj ? colName(FL.subj) : ''].filter(Boolean).join(' · ');
+  d.innerHTML = `<form method="dialog" novalidate><div class="ct-dh"><h2>${esc(t('ct_v_save'))}</h2></div>
+    <div class="ct-db"><div><label for="vName">${esc(t('ct_v_name'))}</label><input id="vName" maxlength="40" value="${esc(sug)}"></div><p class="muted small">${esc(t('ct_v_note'))}</p></div>
+    <div class="ct-df"><span class="grow"></span><button type="button" class="btn ghost" id="vCan">${esc(t('ct_cancel'))}</button><button type="submit" class="btn" id="vOk">${esc(t('ct_save'))}</button></div></form>`;
+  $('vCan').onclick = () => d.close();
+  d.querySelector('form').onsubmit = (e) => {
+    e.preventDefault(); const n = $('vName').value.trim(); if (!n) return $('vName').focus();
+    const l = views().filter(x => x.n !== n); l.push({ n, q: viewQuery() }); localStorage.setItem('ct-views', JSON.stringify(l.slice(-12)));
+    d.close(); viewsUi(); toast(t('ct_saved'));
+  };
+  d.showModal(); $('vName').select();
 }

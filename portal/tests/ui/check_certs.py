@@ -22,7 +22,7 @@ certs = [{'id': 1, 'student_id': 's0', 'subject': 'Matematika', 'scope': 'nation
           'issued_by': 'British Council', 'valid_from': d(-700), 'valid_to': d(30), 'note': None, 'file_id': None, 'file_key': None, 'eduerp_id': None, 'added_by': None, 'added_at': None}]
 DATA = json.dumps({'classes': classes, 'teacher_classes': [], 'teachers': [], 'students': students, 'student_exam_certificates': certs,
   'cert_plans': [{'student_id': 's0', 'block1': 'ma', 'block2': 'fiz', 'native': 'kaa'}],
-  'cert_tracks': [{'student_id': 's0', 'subject': 'tar', 'status': 'registered', 'exam_date': d(5), 'teacher_slug': None, 'helped_slug': None, 'note': None}],
+  'cert_tracks': [{'student_id': 's0', 'subject': 'tar', 'status': 'registered', 'exam_date': d(5), 'teacher_slug': None, 'helped_slug': None, 'note': 'Qosımsha sabaq sárshembi'}],
   'cert_groups': [], 'cert_group_members': [], 'notifications': []}, ensure_ascii=False)
 FAKE = open(os.path.join(HERE, 'fake-supabase.js'), encoding='utf-8').read()
 problems = []
@@ -37,14 +37,14 @@ srv = socketserver.TCPServer(('127.0.0.1', 0), Quiet); port = srv.server_address
 threading.Thread(target=srv.serve_forever, daemon=True).start()
 URL = f'http://127.0.0.1:{port}/portal/certs.html?c=10-A'
 
-def page(br, width):
+def page(br, width, url=None):
     ctx = br.new_context(viewport={'width': width, 'height': 820}, is_mobile=width <= 420, has_touch=width <= 420)
     ctx.add_init_script(f"window.__DATA = {DATA}; window.__ROLE = 'admin'; localStorage.setItem('portal-lang', 'en');")
     ctx.route(re.compile(r'https://cdn\.jsdelivr\.net/npm/@supabase/.*'), lambda r: r.fulfill(body=FAKE, content_type='application/javascript'))
     ctx.route(re.compile(r'https://fonts\.(googleapis|gstatic)\.com/.*'), lambda r: r.abort())
     p = ctx.new_page(); errs = []
     p.on('pageerror', lambda e: errs.append(str(e)))
-    p.goto(URL); p.wait_for_selector('#rows .ct-c', timeout=8000); p.wait_for_timeout(300)
+    p.goto(url or URL); p.wait_for_selector('#rows .ct-c', timeout=8000); p.wait_for_timeout(300)
     return ctx, p, errs
 
 with sync_playwright() as pw:
@@ -96,6 +96,27 @@ with sync_playwright() as pw:
     p.reload(); p.wait_for_selector('#rows .ct-c', timeout=8000); p.wait_for_timeout(400)
     need(p.locator('#flags [data-flag="none"][aria-pressed="true"]').count() == 1, 'filters are remembered after reload')
     need(not errs, f'no JavaScript errors on desktop {errs[:2]}')
+    ctx.close()
+    # 10. exam date and teacher's note visible in the cell
+    ctx, p, errs = page(br, 1280)
+    p.evaluate("localStorage.removeItem('ct-fl')"); p.reload(); p.wait_for_selector('#rows .ct-c'); p.wait_for_timeout(300)
+    tar = p.locator('#rows button.ct-c[data-k="tar"].k-b')
+    exam = (date.today() + timedelta(days=5)).strftime('%d.%m')
+    need(tar.count() == 1 and exam in (tar.text_content() or ''), 'registered cell shows the exam date')
+    need(tar.count() == 1 and 'hasnote' in (tar.get_attribute('class') or '') and 'sárshembi' in (tar.get_attribute('title') or ''), 'a cell with a teacher note is marked and shows the note')
+    # 11. the address keeps the filters, and a link restores them
+    p.click('#flags [data-flag="none"]'); p.wait_for_timeout(200)
+    need('f=none' in p.url, 'the page address keeps the chosen filters')
+    ctx.close()
+    ctx, p, errs = page(br, 1280, URL + '&subj=ma&f=nofield')
+    need(p.input_value('#fSubj') == 'ma' and p.locator('#flags [data-flag="nofield"][aria-pressed="true"]').count() == 1, 'a link with filters opens with those filters')
+    # 12. saved views
+    p.click('#vSave'); p.wait_for_timeout(200)
+    p.fill('#vName', 'Matematika joq'); p.click('#vOk'); p.wait_for_timeout(300)
+    need(p.locator('.ct-view', has_text='Matematika joq').count() == 1, 'a view can be saved with a name')
+    p.reload(); p.wait_for_selector('#rows .ct-c'); p.wait_for_timeout(300)
+    need(p.locator('.ct-view', has_text='Matematika joq').count() == 1, 'saved views stay after reload')
+    need(not errs, f'no JavaScript errors (views) {errs[:2]}')
     ctx.close()
     # 4. phone: cards, no sideways scroll
     ctx, p, errs = page(br, 360)
