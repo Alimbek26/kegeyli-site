@@ -1,0 +1,20 @@
+# Changelog
+
+Newest first. Each entry: what changed, and how to check it yourself.
+
+## 2026-12-08: Certificate tracker: student panel, undo, phone cards
+- **Student panel.** Click a student's name in Sertifikat baqlawı: a side panel shows the field and required
+  certificates, all 12 subjects, every certificate (number, dates, file, edit, delete), groups, the next exam,
+  and buttons to add a certificate or change the field. It has its own link to send to a colleague.
+  *Check:* open the tracker, click any name, press Esc to close.
+- **Undo.** After a quick status change (right-click a cell) or a bulk change (set field, status or teacher for
+  selected students), an Undo bar appears for 12 seconds. *Check:* right-click a red cell → Preparing → Undo.
+- **Phones.** Under 700 px each student is a card with subject tiles; "not needed" tiles are hidden and the page
+  no longer scrolls sideways. *Check:* open the tracker on a phone.
+- **Import.** Choosing "Search by name…" for a student now shows a search box with every student's name and
+  class, instead of the browser's pop-up. *Check:* Import tab → a row's student list → "Search by name…".
+- Test: `python3 portal/tests/ui/check_certs.py` (13 checks, invented data).
+
+## 2026-12-08: Certificate suite (PR #51)
+Import of PDFs and Excel, Data check, Report, group attendance and mock tests, dashboard cards, daily
+reminders and Telegram messages (`portal/sql/33-cert-suite.sql`), home page "New certificates" wall.

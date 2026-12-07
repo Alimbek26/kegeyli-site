@@ -20,11 +20,13 @@
       maybeSingle() { single = true; return b; }, single() { single = true; return b; },
       update(v) { window.__WRITES = (window.__WRITES || []).concat([{ name, op: 'update', v }]); return b; },
       upsert(v) { window.__WRITES = (window.__WRITES || []).concat([{ name, op: 'upsert', v }]); return b; },
+      insert(v) { window.__WRITES = (window.__WRITES || []).concat([{ name, op: 'insert', v }]); return b; },
+      delete() { window.__WRITES = (window.__WRITES || []).concat([{ name, op: 'delete' }]); return b; },
       then(ok, bad) { return Promise.resolve(err ? { data: null, error: err } : { data: single ? rows[0] || null : rows, error: null, count: rows.length }).then(ok, bad); }
     };
     // Any other query method (limit, gte, not, …) is accepted and ignored
     const P = new Proxy(b, { get: (o, k) => (k in o ? o[k] : () => P) });
-    for (const k of ['select', 'order', 'eq', 'in', 'range', 'maybeSingle', 'single', 'update', 'upsert']) { const f = b[k]; b[k] = (...a) => { f(...a); return P; }; }
+    for (const k of ['select', 'order', 'eq', 'in', 'range', 'maybeSingle', 'single', 'update', 'upsert', 'insert', 'delete']) { const f = b[k]; b[k] = (...a) => { f(...a); return P; }; }
     return P;
   }
   function rpc(name, a) {

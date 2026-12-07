@@ -1,0 +1,94 @@
+"""Certificate tracker (certs.html) with invented data in headless Chrome. Fails on JavaScript errors and on
+missing behaviour. Usage: python3 portal/tests/ui/check_certs.py [screenshot folder]
+Checks: student panel, phone layout (no sideways scroll, cards), undo after a quick change, import student search.
+(The "/" key already opens the portal-wide search, config.js, so the tracker does not take it.)"""
+import http.server, json, os, re, socketserver, sys, threading
+from datetime import date, timedelta
+from playwright.sync_api import sync_playwright
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.abspath(os.path.join(HERE, '..', '..', '..'))
+OUT = sys.argv[1] if len(sys.argv) > 1 else '/tmp/kq-certs'
+os.makedirs(OUT, exist_ok=True)
+d = lambda n: (date.today() + timedelta(days=n)).isoformat()
+# invented students only: this repository is public
+classes = [{'id': 1, 'year_id': '2026/2027', 'name': '10-A', 'grade': 10, 'letter': 'A'}, {'id': 2, 'year_id': '2026/2027', 'name': '11-A', 'grade': 11, 'letter': 'A'}]
+names = ['Testov Aziz', 'Úlgieva Dana', 'Mısalov Erjan', 'Sınaqova Malika', 'Orınbaev Islam', 'Nurlanova Zarina']
+students = [{'id': f's{i}', 'full_name': n, 'current_class_id': 1 + i % 2, 'status': 'studying', 'profile_id': None} for i, n in enumerate(names)]
+NAT = 'Umumtaʼlim fanini bilish darajasi toʻgʻrisidagi milliy sertifikat'
+certs = [{'id': 1, 'student_id': 's0', 'subject': 'Matematika', 'scope': 'national', 'cert_type': NAT, 'level': 'A+', 'result': '70.1', 'cert_number': 'UZ26 100001',
+          'issued_by': 'Agentlik', 'valid_from': d(-20), 'valid_to': d(1075), 'note': None, 'file_id': 'f1', 'file_key': None, 'eduerp_id': None, 'added_by': None, 'added_at': d(-20) + 'T10:00:00Z'},
+         {'id': 2, 'student_id': 's0', 'subject': 'Ingliz tili', 'scope': 'international', 'cert_type': 'IELTS (Academic)', 'level': 'B2', 'result': '6.5', 'cert_number': None,
+          'issued_by': 'British Council', 'valid_from': d(-700), 'valid_to': d(30), 'note': None, 'file_id': None, 'file_key': None, 'eduerp_id': None, 'added_by': None, 'added_at': None}]
+DATA = json.dumps({'classes': classes, 'teacher_classes': [], 'teachers': [], 'students': students, 'student_exam_certificates': certs,
+  'cert_plans': [{'student_id': 's0', 'block1': 'ma', 'block2': 'fiz', 'native': 'kaa'}],
+  'cert_tracks': [{'student_id': 's0', 'subject': 'tar', 'status': 'registered', 'exam_date': d(5), 'teacher_slug': None, 'helped_slug': None, 'note': None}],
+  'cert_groups': [], 'cert_group_members': [], 'notifications': []}, ensure_ascii=False)
+FAKE = open(os.path.join(HERE, 'fake-supabase.js'), encoding='utf-8').read()
+problems = []
+def need(ok, what):
+    print(('PASS ' if ok else 'FAIL ') + what)
+    if not ok: problems.append(what)
+
+class Quiet(http.server.SimpleHTTPRequestHandler):
+    def __init__(self, *a, **k): super().__init__(*a, directory=ROOT, **k)
+    def log_message(self, *a): pass
+srv = socketserver.TCPServer(('127.0.0.1', 0), Quiet); port = srv.server_address[1]
+threading.Thread(target=srv.serve_forever, daemon=True).start()
+URL = f'http://127.0.0.1:{port}/portal/certs.html?c=10-A'
+
+def page(br, width):
+    ctx = br.new_context(viewport={'width': width, 'height': 820}, is_mobile=width <= 420, has_touch=width <= 420)
+    ctx.add_init_script(f"window.__DATA = {DATA}; window.__ROLE = 'admin'; localStorage.setItem('portal-lang', 'en');")
+    ctx.route(re.compile(r'https://cdn\.jsdelivr\.net/npm/@supabase/.*'), lambda r: r.fulfill(body=FAKE, content_type='application/javascript'))
+    ctx.route(re.compile(r'https://fonts\.(googleapis|gstatic)\.com/.*'), lambda r: r.abort())
+    p = ctx.new_page(); errs = []
+    p.on('pageerror', lambda e: errs.append(str(e)))
+    p.goto(URL); p.wait_for_selector('#rows .ct-c', timeout=8000); p.wait_for_timeout(300)
+    return ctx, p, errs
+
+with sync_playwright() as pw:
+    br = pw.chromium.launch(executable_path=os.environ.get('CHROME') or None)
+    # 1. student panel
+    ctx, p, errs = page(br, 1280)
+    who = p.locator('#rows [data-who]')
+    need(who.count() == 3, 'each student name opens a panel (3 students in 10-A)')
+    if who.count():
+        p.locator('#rows [data-who]', has_text='Testov Aziz').click(); p.wait_for_timeout(300)
+        need(p.is_visible('#sp'), 'student panel opens')
+        txt = p.text_content('#sp') or ''
+        need('Testov Aziz' in txt and 'UZ26 100001' in txt and 'A+' in txt, 'panel lists the student and every certificate with its number')
+        need(p.locator('#sp [data-cedit]').count() == 2, 'panel offers edit on each certificate')
+        need('?' in p.url and 's=s0' in p.url, 'panel has its own link (s=student)')
+        p.screenshot(path=f'{OUT}/panel.png')
+        p.keyboard.press('Escape'); p.wait_for_timeout(200)
+        need(not p.is_visible('#sp'), 'Escape closes the panel')
+    # 2. undo after a quick change
+    p.evaluate('window.__WRITES = []')
+    cell = p.locator('#rows button.ct-c[data-k="fiz"]').first
+    cell.click(button='right'); p.wait_for_timeout(150)
+    p.click('#qm [data-q="preparing"]'); p.wait_for_timeout(500)
+    need(p.locator('#undo').count() == 1 and p.is_visible('#undo'), 'an Undo button appears after a quick change')
+    if p.locator('#undo').count():
+        p.click('#undo button'); p.wait_for_timeout(500)
+        w = p.evaluate('window.__WRITES')
+        need(any(x['name'] == 'cert_tracks' and x['op'] == 'delete' for x in w), 'Undo removes the change it made')
+    need(not errs, f'no JavaScript errors on desktop {errs[:2]}')
+    ctx.close()
+    # 4. phone: cards, no sideways scroll
+    ctx, p, errs = page(br, 360)
+    sw = p.evaluate('document.documentElement.scrollWidth')
+    need(sw <= 361, f'phone: no sideways scrolling (page is {sw}px)')
+    need(p.evaluate("getComputedStyle(document.querySelector('#rows tr')).display") == 'grid', 'phone: each student is a card')
+    p.screenshot(path=f'{OUT}/phone.png', full_page=True)
+    need(not errs, f'no JavaScript errors on phone {errs[:2]}')
+    ctx.close()
+    # 5. import: student search without the browser's prompt box
+    ctx, p, errs = page(br, 1280)
+    src = open(os.path.join(ROOT, 'portal', 'certs-import.js'), encoding='utf-8').read()
+    need('prompt(' not in src, 'import: student search uses a search box, not prompt()')
+    ctx.close()
+    br.close()
+srv.shutdown()
+print('ALL PASSED' if not problems else f'{len(problems)} FAILED')
+sys.exit(1 if problems else 0)
