@@ -6,6 +6,8 @@
 //       {action:"flush"}  → send notifications not yet sent (anyone signed in may ask; it is idempotent)
 //       {action:"bot"}    → {username} of the bot, for the "Connect Telegram" link
 //       {action:"setup"}  → admin only: point the bot's webhook at this function
+//   · The database timer (sql/34, every 10 minutes 07:00–22:00), header X-Notify-Cron = the key in
+//     public.cron_secrets: {action:"flush"} only.
 // Secrets needed: TELEGRAM_BOT_TOKEN (from @BotFather), TG_WEBHOOK_SECRET (any long random text).
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "npm:@supabase/supabase-js@2";
@@ -39,6 +41,13 @@ async function tg(method: string, payload: unknown) {
   });
   return r.json().catch(() => ({ ok: false }));
 }
+// compare two keys without leaking, through timing, how many characters matched
+function same(a: string, b: string): boolean {
+  if (a.length !== b.length) return false;
+  let d = 0;
+  for (let i = 0; i < a.length; i++) d |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  return d === 0;
+}
 const escHtml = (s: string) => s.replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]!));
 
 // Message headings (Karakalpak first, Uzbek below, so everyone understands)
@@ -69,12 +78,18 @@ async function flush() {
     .order("created_at").limit(100);
   if (error) throw error;
   if (!rows?.length) return 0;
-  const users = [...new Set(rows.map((r) => r.user_id))];
+  // Claim the rows first: if the timer and a browser flush at the same moment, each message is sent only once
+  const { data: mine } = await admin.from("notifications").update({ tg_sent_at: new Date().toISOString() })
+    .in("id", rows.map((r) => r.id)).is("tg_sent_at", null).select("id");
+  const claimed = new Set((mine ?? []).map((r) => r.id));
+  const todo = rows.filter((r) => claimed.has(r.id));
+  if (!todo.length) return 0;
+  const users = [...new Set(todo.map((r) => r.user_id))];
   const { data: links } = await admin.from("telegram_links").select("profile_id, chat_id").in("profile_id", users);
   const chat: Record<string, number> = {};
   (links ?? []).forEach((l) => { chat[l.profile_id] = l.chat_id; });
   let sent = 0;
-  for (const n of rows) {
+  for (const n of todo) {
     const c = chat[n.user_id];
     if (!c) continue;
     const text = `<b>${HEAD[n.kind] ?? "🔔 Portal"}</b>\n${escHtml(n.title)}` +
@@ -83,8 +98,7 @@ async function flush() {
       chat_id: c, text, parse_mode: "HTML", disable_web_page_preview: true,
       reply_markup: n.link ? { inline_keyboard: [[{ text: "Portalda ashıw · Portalda ochish", url: SITE + n.link }]] } : undefined,
     });
-    // Mark as handled even if the person blocked the bot, so it is not retried forever
-    await admin.from("notifications").update({ tg_sent_at: new Date().toISOString() }).eq("id", n.id);
+    // already marked as handled above (also when the person blocked the bot, so it is not retried forever)
     if (res.ok) sent++;
     else if (res.error_code === 403) await admin.from("telegram_links").delete().eq("chat_id", c);
   }
@@ -119,6 +133,16 @@ Deno.serve(async (req) => {
     const { data: p } = await admin.from("profiles").select("full_name").eq("id", code.profile_id).maybeSingle();
     await tg("sendMessage", { chat_id: msg.chat.id, text: `✅ ${p?.full_name ?? ""}: Telegram jalǵandı. Endi tapsırmalar haqqında xabar usı jerge keledi.\nTelegram ulandi. Endi topshiriqlar haqida xabarlar shu yerga keladi.` });
     return json({ ok: true });
+  }
+
+  // ---- Database timer (sql/34) ----
+  const cron = req.headers.get("X-Notify-Cron");
+  if (cron !== null) {
+    const { data: k } = await admin.from("cron_secrets").select("value").eq("name", "notify").maybeSingle();
+    if (!k?.value || !same(cron, k.value)) return json({ error: "forbidden" }, 403);
+    const body = await req.json().catch(() => ({}));
+    if (body.action !== "flush") return json({ error: "unknown action" }, 400);
+    try { return json({ sent: await flush() }); } catch (e) { console.error(e); return json({ error: "server error" }, 500); }
   }
 
   // ---- Portal ----

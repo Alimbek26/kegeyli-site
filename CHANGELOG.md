@@ -2,6 +2,22 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-08: Telegram messages go out on their own (no need to open the portal)
+- **Before:** reminders (tasks, exam dates, expiring certificates, group changes) reached Telegram only when
+  somebody opened the portal, so on weekends they could wait for days.
+- **Now:** every 10 minutes from 07:00 to 21:59 (Tashkent) the database asks the `notify` function to send what is
+  waiting. Nothing is sent at night. The call is proved with a random key the database makes for itself
+  (table `cron_secrets`, readable by nobody but the server): there is no secret to copy by hand.
+- **No double messages:** the function now marks each message as taken *before* sending, so when the timer and a
+  browser send at the same moment, each message still goes out once.
+- **Setup (once):** run `portal/sql/34-notify-cron.sql` in the Supabase SQL Editor, then redeploy the `notify` function.
+- **Tests:** `node --experimental-strip-types portal/tests/functions/notify_test.mjs` (8 checks; the old function fails 6),
+  and the database checks in `portal/tests/rls/34-notify-cron.sql` (7 checks).
+- **Test runner repaired:** `sh portal/tests/run.sh` stopped at file 09 because two columns of `events` and one
+  function were made by hand in Supabase; `portal/tests/live-columns.sql` now adds stand-ins (test only).
+- Check: on a Saturday, give someone a task, don't open the portal, and see the Telegram message arrive within
+  10 minutes. In Supabase → Integrations → Cron you can see the job `notify-flush` and its run history.
+
 ## 2026-12-08: Certificate tracker: Opportunities tab (who is ready, who should retake)
 - **Ready to register.** Grades 9–11, students in a preparation group whose last two mock tests average at least
   the pass mark (70% to start; change it on the page, remembered on this device). **Almost ready**: the last mock is
