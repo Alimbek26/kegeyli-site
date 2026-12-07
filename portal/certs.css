@@ -67,3 +67,5 @@ dialog.ct-dlg form { padding: 0; }
 .ct-cert.ex b { color: var(--cm-o); }
 .ct-cert span { font-size: 13px; color: var(--soft); } .ct-cert em { font-style: normal; font-size: 13px; }
 @media (max-width: 700px) { .ct-bulk-row { grid-template-columns: 1fr; } .ct-2 { grid-template-columns: 1fr; } .ct-t .ct-nm { min-width: 160px; } }
+.k-x { background: transparent; color: var(--cm-n); border: 1px dashed var(--line); }
+.ct-t th.ct-xh { background: light-dark(#efe9fb, #221a35); }

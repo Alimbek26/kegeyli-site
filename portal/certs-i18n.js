@@ -71,6 +71,8 @@ Object.assign(TR, {
   ct_s_r: L('Sertifikat kerek', 'Needed', 'Sertifikat kerak', 'Нужен'),
   ct_s_o: L('Múddeti ótken', 'Expired', 'Muddati o‘tgan', 'Истёк'),
   ct_s_n: L('Baǵdarına kerek emes', 'Not needed', 'Kerak emas', 'Не нужен'),
+  ct_s_x: L('Ixtıyarıy — joq', 'Optional — none', 'Ixtiyoriy — yo‘q', 'Необязательно — нет'),
+  ct_x_note: L('Xalıqaralıq sertifikat — ixtıyarıy. IELTS ingliz tili baǵanasında da esapqa alınadı; SAT DTM matematikası ornına ótpeydi. Jaǵdayın hám muǵallimdi ingliz tili yamasa matematika katakshasında belgileń.', 'International certificate — optional. IELTS also counts in the English column; SAT does not replace the DTM maths certificate. Set status and teachers in the English or Maths cell.', 'Xalqaro sertifikat — ixtiyoriy. IELTS ingliz tili ustunida ham hisoblanadi; SAT DTM matematikasi o‘rniga o‘tmaydi. Holat va o‘qituvchini ingliz tili yoki matematika katagida belgilang.', 'Международный сертификат — необязателен. IELTS учитывается и в английском; SAT не заменяет сертификат по математике для DTM. Статус и учителей отмечайте в ячейке английского или математики.'),
   ct_s_e: L('Ele erte (5–7)', 'Not yet (5–7)', 'Hali erta (5–7)', 'Пока рано (5–7)'),
 });
 applyI18n();

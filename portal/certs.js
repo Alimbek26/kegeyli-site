@@ -46,7 +46,7 @@ const dfltOf = (st, k) => ((D.dflt[st.cls] || {})[k] || []);
   $('q').addEventListener('input', render);
   $('rows').addEventListener('click', onRowClick);
   $('bApply').onclick = bulkApply; $('bReset').onclick = bulkReset;
-  $('bSubj').innerHTML = CERT.COLS.map(k => `<option value="${k}">${esc(colName(k))}</option>`).join('');
+  $('bSubj').innerHTML = CERT.COLS.filter(k => !CERT.EXTRA[k]).map(k => `<option value="${k}">${esc(colName(k))}</option>`).join('');
   $('bTeach').innerHTML = TEACH.map(s => `<option value="${esc(s)}">${esc(tName(s))}</option>`).join('');
   $('bSubj').onchange = () => { const dl = (D.dflt[CUR.name] || {})[$('bSubj').value] || []; if (dl[0]) $('bTeach').value = dl[0]; };
   if (pick) openClass(pick.id);
@@ -108,13 +108,13 @@ function fieldText(s) {
 function cellTxt(s, k) {
   const st = s.st[k], cs = s.certs[k] || [];
   if (st === 'g' || st === 'o') { const b = CERT.best(cs, CERT.today()); return esc(CERT.label(b)) + (cs.length > 1 ? `<sup>×${cs.length}</sup>` : ''); }
-  return { r: '—', y: '…', b: '✓', n: '', e: '' }[st];
+  return { r: '—', y: '…', b: '✓', n: '', e: '', x: '' }[st];
 }
 function render() {
   summary();
   const narrow = innerWidth < 1100;
   $('th').innerHTML = `<tr><th class="ct-nm">${esc(t('ct_student'))}</th>` +
-    CERT.COLS.map(k => `<th title="${esc(colName(k))}">${esc(narrow ? colName(k).slice(0, 4) : colName(k))}</th>`).join('') + `<th>${esc(t('ct_tot'))}</th></tr>`;
+    CERT.COLS.map(k => `<th${CERT.EXTRA[k] ? ' class="ct-xh"' : ''} title="${esc(colName(k))}">${esc(narrow ? colName(k).slice(0, 4) : colName(k))}</th>`).join('') + `<th>${esc(t('ct_tot'))}</th></tr>`;
   const q = normName($('q').value || '');
   const list = S.filter(s => !q || normName(s.name).includes(q));
   if (!list.length) { $('rows').innerHTML = `<tr><td colspan="${CERT.COLS.length + 2}">${emptyState('search', t('sr_none'))}</td></tr>`; return; }
@@ -197,6 +197,13 @@ function cellDialog(s, k) {
   const dText = dl.length ? t('ct_dflt', { n: dl.map(tName).join(', ') }) : t('ct_dflt_none');
   const stv = tr.status || 'none', note = CT_NOTES[s.id + '|' + k] || '';
   const ro = !CAN;
+  if (CERT.EXTRA[k]) {
+    d.innerHTML = `<form method="dialog"><div class="ct-dh k-${st}"><small>${esc(s.name)} · ${esc(s.cls)}</small><h2>${esc(colName(k))}</h2><p>${esc(t('ct_s_' + st))}</p></div>
+      <div class="ct-db"><div><label>${esc(t('ct_certs'))}</label>${certs}</div><p class="muted small">${esc(t('ct_x_note'))}</p></div>
+      <div class="ct-df"><span class="grow"></span><button type="button" class="btn ghost" id="ccan">${esc(t('ct_cancel'))}</button></div></form>`;
+    $('ccan').onclick = () => d.close();
+    return d.showModal();
+  }
   d.innerHTML = `<form method="dialog" novalidate>
     <div class="ct-dh k-${st}"><small>${esc(s.name)} · ${esc(s.cls)}</small><h2>${esc(colName(k))}</h2><p>${esc(t('ct_s_' + st))}</p></div>
     <div class="ct-db">

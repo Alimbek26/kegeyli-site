@@ -30,6 +30,8 @@ COLS = {
  "kaa": (L("Qaraqalpaq tili", "Karakalpak", "Qoraqalpoq tili", "Каракалпакский"), L("QQ", "Kaa", "QQ", "Ккп")),
  "uz": (L("Ózbek tili", "Uzbek", "O‘zbek tili", "Узбекский"), L("Ózb", "Uzb", "O‘zb", "Узб")),
  "ru": (L("Rus tili", "Russian", "Rus tili", "Русский"), L("Rus", "Rus", "Rus", "Рус")),
+ "ielts": (L("IELTS", "IELTS", "IELTS", "IELTS"), L("IELTS", "IELTS", "IELTS", "IELTS")),
+ "sat": (L("SAT", "SAT", "SAT", "SAT"), L("SAT", "SAT", "SAT", "SAT")),
 }
 # DTM block subjects (field choice): short labels for the field chip
 BLOCKS = {
@@ -86,6 +88,8 @@ T = {
  "s_o": L("Múddeti ótken", "Expired", "Muddati o‘tgan", "Срок истёк"),
  "s_n": L("Baǵdarına kerek emes", "Not needed for the field", "Yo‘nalishiga kerak emas", "Не нужен для направления"),
  "s_need": L("Astı sızılǵan — baǵdarına kerekli pán", "Underlined — needed for the field", "Tagiga chizilgan — yo‘nalishga kerakli fan", "Подчёркнуто — нужно для направления"),
+ "s_x": L("Ixtıyarıy — joq", "Optional — none", "Ixtiyoriy — yo‘q", "Необязательно — нет"),
+ "x_x": L("Xalıqaralıq sertifikat — ixtıyarıy, shet el universitetleri ushın. IELTS ingliz tili baǵanasında da esapqa alınadı; SAT DTM matematikası ornına ótpeydi.", "International certificate — optional, for universities abroad. IELTS also counts in the English column; SAT does not replace the DTM maths certificate.", "Xalqaro sertifikat — ixtiyoriy, xorijiy universitetlar uchun. IELTS ingliz tili ustunida ham hisoblanadi; SAT DTM matematikasi o‘rniga o‘tmaydi.", "Международный сертификат — необязателен, для зарубежных вузов. IELTS учитывается и в столбце английского; SAT не заменяет сертификат по математике для DTM."),
  "s_e": L("5–7-klass: ele erte", "Grades 5–7: not yet", "5–7-sinf: hali erta", "5–7 классы: пока рано"),
  "x_n": L("Bul pán oqıwshınıń tańlaǵan baǵdarına kerek emes.", "This subject is not needed for the student's chosen field.", "Bu fan o‘quvchining tanlagan yo‘nalishiga kerak emas.", "Этот предмет не нужен для выбранного направления."),
  "x_e": L("5–7-klass oqıwshılarınan sertifikat ele talap etilmeydi.", "Certificates are not expected from grades 5–7 yet.", "5–7-sinf o‘quvchilaridan sertifikat hali talab qilinmaydi.", "От учеников 5–7 классов сертификаты пока не требуются."),
@@ -213,7 +217,7 @@ function readUrl(){try{var p=new URLSearchParams(location.search);[['q','cm-q'],
 function writeUrl(){try{var p=new URLSearchParams();[['q','cm-q'],['c','cm-fc'],['s','cm-fs'],['t','cm-ft'],['st','cm-fst'],['f','cm-ff'],['o','cm-so']].forEach(function(a){var v=$(a[1]).value;if(v&&!(a[0]==='o'&&v==='0'))p.set(a[0],v)});history.replaceState(null,'',location.pathname+(p.toString()?'?'+p:'')+location.hash)}catch(_){}}
 function kpis(){
   var has=S.filter(function(s){return s.cnt>0}).length,valid=0,now=C.today();
-  S.forEach(function(s){C.COLS.forEach(function(k){(s.certs[k]||[]).forEach(function(c){if(C.valid(c,now))valid++})})});
+  S.forEach(function(s){s.all.forEach(function(c){if(C.valid(c,now))valid++})});
   var sen=S.filter(function(s){return s.grade>=10}),pct=sen.length?Math.round(sen.filter(function(s){return s.cnt>0}).length/sen.length*100):0;
   var fld=S.filter(function(s){return s.req}).length;
   $('cm-kpis').innerHTML=[[has,T.k1],[valid,T.k2],[pct+'%',T.k3],[fld,T.k4]].map(function(x){return '<div class="cm-kpi"><b>'+x[0]+'</b><span>'+esc(x[1])+'</span></div>'}).join('');
@@ -244,7 +248,7 @@ function filtered(){
 function cellTxt(s,k){
   var st=s.st[k],cs=s.certs[k]||[];
   if(st==='g'||st==='o'){var b=C.best(cs,C.today());return esc(C.label(b))+(cs.length>1?'<sup>×'+cs.length+'</sup>':'')}
-  return {r:'—',y:'…',b:'✓',n:'',e:''}[st];
+  return {r:'—',y:'…',b:'✓',n:'',e:'',x:''}[st];
 }
 function fieldChip(s){
   if(!s.req)return '';
@@ -252,9 +256,9 @@ function fieldChip(s){
   return '<span class="cm-fld" title="'+esc(T.field+': '+b.join(' + '))+'">'+esc(b.join(' + '))+'</span>';
 }
 function render(){
-  var x=filtered(),r=x.r,cols=x.cols,ft=x.ft,narrow=innerWidth<1000&&cols.length>3;
+  var x=filtered(),r=x.r,cols=x.cols,ft=x.ft,narrow=innerWidth<1440&&cols.length>3;
   writeUrl();classes();
-  $('cm-th').innerHTML='<tr><th class="cm-rk">#</th><th class="cm-nm">'+esc(T.stu)+'</th>'+cols.map(function(k){return '<th title="'+esc(cname(k))+'">'+esc(narrow?cshort(k):cname(k))+'</th>'}).join('')+'<th>'+esc(T.tot)+'</th></tr>';
+  $('cm-th').innerHTML='<tr><th class="cm-rk">#</th><th class="cm-nm">'+esc(T.stu)+'</th>'+cols.map(function(k){return '<th'+(C.EXTRA[k]?' class="cm-xh"':'')+' title="'+esc(cname(k))+'">'+esc(narrow?cshort(k):cname(k))+'</th>'}).join('')+'<th>'+esc(T.tot)+'</th></tr>';
   if(!r.length){$('cm-bd').innerHTML='<tr><td colspan="'+(cols.length+3)+'" class="cm-empty">'+esc(T.none)+'</td></tr>';$('cm-more').innerHTML='';return}
   $('cm-bd').innerHTML=r.slice(0,shown).map(function(s,j){
     return '<tr><td class="cm-rk">'+(j+1)+'</td><td class="cm-nm"><b>'+esc(s.name)+'</b><small>'+esc(s.cls)+fieldChip(s)+'</small></td>'+
@@ -282,9 +286,10 @@ function open(i,k){
   if(st==='b'&&tr.exam_date)h+='<div class="cm-row"><span>'+esc(T.exam)+'</span><b>'+esc(fmtD(tr.exam_date))+'</b></div>';
   if(st==='n')h+='<p class="cm-note">'+esc(T.x_n)+'</p>';
   if(st==='e')h+='<p class="cm-note">'+esc(T.x_e)+'</p>';
-  if(cs.length)h+=tcard(T.helped,tr.helped||null,T.notrec,'');
+  if(C.EXTRA[k])h+='<p class="cm-note">'+esc(T.x_x)+'</p>';
+  else{if(cs.length)h+=tcard(T.helped,tr.helped||null,T.notrec,'');
   if('rybo'.indexOf(st)>=0){var rp=respOf(s,k);
-    h+=rp.list.length?rp.list.map(function(sl){return tcard(T.resp,sl,'',rp.own?T.assigned:T.dflt)}).join(''):tcard(T.resp,null,T.notas,'')}
+    h+=rp.list.length?rp.list.map(function(sl){return tcard(T.resp,sl,'',rp.own?T.assigned:T.dflt)}).join(''):tcard(T.resp,null,T.notas,'')}}
   if(s.req){var p=s.plan;h+='<div class="cm-plan"><small>'+esc(T.field)+'</small><div><span>'+esc(T.b1)+': <b>'+esc(D.blocks[p.block1]||'—')+'</b></span><span>'+esc(T.b2)+': <b>'+esc(D.blocks[p.block2]||'—')+'</b></span><span>'+esc(T.mand)+': <b>'+esc(cname(p.native||'kaa'))+', '+esc(cname('ma'))+', '+esc(cname('tar'))+'</b></span></div></div>'}
   else if(s.grade>=8)h+='<p class="cm-note">'+esc(T.nofield)+'</p>';
   $('cm-db').innerHTML=h;

@@ -4370,3 +4370,5 @@ button.hu-fld{cursor:pointer}button.hu-fld:hover{border-color:var(--teal)}
 .cushare{border-top:0;padding:0;margin:0 0 22px}.cusht{margin-top:-10px}.cushb{margin:4px 0 14px}.cushp{font-weight:600;margin:0 0 4px}
 .nshare .ns-li:hover{background:#0a66c2!important;color:#fff!important;border-color:#0a66c2!important}.nshare .ns-more:hover{background:#4f46e5!important;color:#fff!important;border-color:#4f46e5!important}
 .nshare .ns-more[hidden]{display:none!important}.cucm{margin-top:28px}
+.k-x{background:transparent;color:var(--cm-n);border:1px dashed var(--line)}
+.cm-t th.cm-xh{background:light-dark(#efe9fb,#221a35)}

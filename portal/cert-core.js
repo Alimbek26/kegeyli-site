@@ -3,7 +3,10 @@
 // One place decides which subjects a student needs and what colour every cell gets.
 var CERT = (function () {
   // Matrix columns: subjects with a certificate exam
-  var COLS = ['ma', 'en', 'fiz', 'kim', 'bio', 'tar', 'geo', 'kaa', 'uz', 'ru'];
+  var COLS = ['ma', 'en', 'fiz', 'kim', 'bio', 'tar', 'geo', 'kaa', 'uz', 'ru', 'ielts', 'sat'];
+  // International certificates, shown for information: never required, never red.
+  // IELTS also counts in the English column; SAT does not count as Maths for DTM.
+  var EXTRA = { ielts: 1, sat: 1 };
   var LANGS = ['kaa', 'uz', 'ru'];
   // DTM block subject -> matrix column ('ona' = the student's mother tongue; law has no certificate exam)
   var BLOCK_COL = { ma: 'ma', fiz: 'fiz', kim: 'kim', bio: 'bio', en: 'en', tar: 'tar', geo: 'geo', uzb: 'uz', rus: 'ru', huq: null, ona: 'ONA' };
@@ -52,10 +55,12 @@ var CERT = (function () {
   }
   /* Cell status
      g = valid certificate · o = only expired ones · b = registered for an exam · y = preparing
-     r = needed, nothing yet · n = not needed (field chosen, other subject) · e = not yet (grades 5–7, no field) */
+     r = needed, nothing yet · n = not needed (field chosen, other subject) · e = not yet (grades 5–7, no field)
+     x = optional international certificate, none */
   function cell(st, col, now) {
     var cs = st.certs[col] || [], tr = st.tracks[col] || {};
     if (cs.some(function (c) { return valid(c, now); })) return 'g';
+    if (EXTRA[col]) return cs.length ? 'o' : 'x';
     var need = st.req ? !!st.req[col] : st.grade >= 8;
     if (tr.status === 'registered') return 'b';
     if (tr.status === 'preparing') return 'y';
@@ -69,13 +74,18 @@ var CERT = (function () {
     now = now || today();
     var S = raw.s.map(function (r, i) {
       var plan = { block1: r[2], block2: r[3], native: r[4] };
-      return { i: i, id: r[5], name: r[0], cls: r[1], grade: parseInt(r[1], 10) || 0, plan: plan, req: required(plan), certs: {}, tracks: {} };
+      return { i: i, id: r[5], name: r[0], cls: r[1], grade: parseInt(r[1], 10) || 0, plan: plan, req: required(plan), certs: {}, tracks: {}, all: [] };
     });
     raw.c.forEach(function (r) {
       var st = S[r[0]]; if (!st) return;
       var c = { col: colOf(r[1], r[3]), subject: r[1], scope: r[2], type: r[3], level: r[4], result: r[5], valid_to: r[6] };
       if (!c.col) return;
-      (st.certs[c.col] = st.certs[c.col] || []).push(c);
+      var add = function (k) { (st.certs[k] = st.certs[k] || []).push(c); };
+      var kd = kind(c);
+      if (kd === 'ielts') { add('en'); add('ielts'); }
+      else if (kd === 'sat') add('sat');
+      else add(c.col);
+      st.all.push(c);
     });
     raw.t.forEach(function (r) {
       var st = S[r[0]]; if (!st) return;
@@ -85,13 +95,13 @@ var CERT = (function () {
       st.st = {}; st.cnt = 0; st.score = 0; st.need = 0; st.got = 0;
       COLS.forEach(function (k) {
         var s = cell(st, k, now); st.st[k] = s;
-        if (s === 'g') { st.cnt++; st.score += RANK[best(st.certs[k], now).level] || 1; }
+        if (s === 'g' && k !== 'ielts') { st.cnt++; st.score += RANK[best(st.certs[k], now).level] || 1; }
         if (st.req && st.req[k]) { st.need++; if (s === 'g') st.got++; }
       });
     });
     return S;
   }
-  return { COLS: COLS, LANGS: LANGS, BLOCKS: BLOCKS, BLOCK_COL: BLOCK_COL, colOf: colOf, label: label, kind: kind, valid: valid,
+  return { COLS: COLS, EXTRA: EXTRA, LANGS: LANGS, BLOCKS: BLOCKS, BLOCK_COL: BLOCK_COL, colOf: colOf, label: label, kind: kind, valid: valid,
            best: best, required: required, cell: cell, build: build, today: today, RANK: RANK };
 })();
 if (typeof module !== 'undefined') module.exports = CERT;
