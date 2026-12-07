@@ -25,10 +25,12 @@
   var DEFAULT_BY = ISSUERS.indexOf("Alimbek Jumamuratov") >= 0 ? "Alimbek Jumamuratov" : ISSUERS[0];
   function teacherOf(name) { return TCH.filter(function (t) { return t.n == name; })[0]; }
   function leaderOf(name) { return LDR.filter(function (l) { return l.n == name; })[0]; }
+  function issuerName(n) { return n == "Director" ? "Direktor (F. Nizamatdinova)" : n; }
+  function issuerOpts(sel) { return opts(ISSUERS, sel, function (n) { var r = n == "Director" ? "" : roleOf(n); return issuerName(n) + (r ? " — " + r : ""); }); }
   function roleOf(name) { var l = leaderOf(name), t = teacherOf(name); return l ? (l.r[UI] || l.r.en || "") : t ? (t.s[UI] || t.s.en || "") : ""; }
   function byOpts(sel) {
     var has = !sel || ISSUERS.indexOf(sel) >= 0 || teacherOf(sel);
-    return '<optgroup label="' + esc(T("grp_staff")) + '">' + opts(ISSUERS, sel, function (n) { var r = n == "Director" ? "" : roleOf(n); return (n == "Director" ? "Direktor (F. Nizamatdinova)" : n) + (r ? " — " + r : ""); }) + "</optgroup>" +
+    return '<optgroup label="' + esc(T("grp_staff")) + '">' + issuerOpts(sel) + "</optgroup>" +
       (TCH.length ? '<optgroup label="' + esc(T("grp_tch")) + '">' + TCH.map(function (t) { var s = t.s[UI] || t.s.en || ""; return '<option value="' + esc(t.n) + '"' + (t.n == sel ? " selected" : "") + ">" + esc(t.n) + (s ? " — " + esc(s) : "") + "</option>"; }).join("") + "</optgroup>" : "") +
       (has ? "" : '<option value="' + esc(sel) + '" selected>' + esc(sel) + "</option>");
   }
@@ -492,7 +494,7 @@
     } else {
       $("#r-list").innerHTML = rows.map(function (x) {
         var a = [];
-        if (x.status == "Draft") a = [API.admin() ? '<button class="btn sm ok" data-a="confirm">' + T("a_confirm") + "</button>" : "", '<button class="btn sm alt" data-a="print">' + T("a_print") + "</button>", '<button class="btn sm alt" data-a="pdf">PDF</button>', '<button class="btn sm alt" data-a="edit">' + T("a_edit") + "</button>", API.admin() ? '<button class="btn sm alt" data-a="cancel">' + T("a_cancel") + "</button>" : ""];
+        if (x.status == "Draft") a = [API.admin() ? '<button class="btn sm ok" data-a="confirm">' + T("a_confirm") + "</button>" : "", '<button class="btn sm alt" data-a="print">' + T("a_print") + "</button>", '<button class="btn sm alt" data-a="pdf">PDF</button>', (API.admin() || x.mine ? '<button class="btn sm alt" data-a="edit">' + T("a_edit") + "</button>" : ""), (API.admin() || x.mine ? '<button class="btn sm alt" data-a="cancel">' + T("a_cancel") + "</button>" : "")];
         else if (x.status == "Valid") a = ['<button class="btn sm ok" data-a="send">✈ ' + T("a_send") + "</button>", '<button class="btn sm alt" data-a="pdf">PDF</button>', '<button class="btn sm alt" data-a="view">' + T("a_view") + "</button>", '<button class="btn sm alt" data-a="print">' + T("a_print2") + "</button>", API.admin() ? '<button class="btn sm alt" data-a="revoke">' + T("a_revoke") + "</button>" : ""];
         a.push('<button class="btn sm alt" data-a="details">' + T("a_details") + "</button>");
         return '<div class="it' + (REG.sel[x.id] ? " sel" : "") + '" data-id="' + esc(x.id) + '"><input type="checkbox" aria-label="' + esc(x.id) + '"' + (REG.sel[x.id] ? " checked" : "") + ">" +
@@ -558,7 +560,7 @@
       var photo = null;
       var d = dialog(T("c_title"), kv(x) +
         '<label class="chk big"><input type="checkbox" id="c-ok"> <span>' + T("c_chk", {id: esc(x.id)}) + "</span></label>" +
-        '<label for="c-by">' + T("c_by") + '</label><select id="c-by">' + opts(ISSUERS, F.by) + "</select>" +
+        '<label for="c-by">' + T("c_by") + '</label><select id="c-by">' + issuerOpts("Director") + "</select>" +
         '<label for="c-ph">' + T("c_photo") + ' <span class="hint">' + T("c_photo_h") + '</span></label><input type="file" id="c-ph" accept="image/*" capture="environment"><img id="c-pv" class="photo-pv" hidden alt="">' +
         '<label class="chk"><input type="checkbox" id="c-pub" checked> ' + T("c_pub") + "</label>",
         [{label: T("cancel"), cls: "alt"}, {label: T("c_go"), cls: "ok", click: function (dd, b) {
@@ -580,12 +582,13 @@
         '<div class="row2"><div><label>' + T("cls") + '</label><input type="text" id="e-cls" maxlength="6" value="' + esc(x.cls) + '"></div><div><label>' + T("date") + '</label><input type="date" id="e-date" value="' + esc(x.date) + '"></div></div>' +
         "<label>" + T("type") + '</label><select id="e-type">' + opts(TYPES, x.type, TY) + "</select>" +
         "<label>" + T("reason") + '</label><textarea id="e-reason" maxlength="400" rows="4">' + esc(x.reason) + "</textarea>" +
-        '<div class="row2"><div><label>' + T("cert_lang") + '</label><select id="e-lang">' + opts(LANGS, x.lang || "kaa") + "</select></div><div><label>" + T("design") + '</label><select id="e-tpl">' + opts(designs().map(function (d) { return [d[0], d[1]]; }), t.tpl) + "</select></div></div>",
+        '<div class="row2"><div><label>' + T("cert_lang") + '</label><select id="e-lang">' + opts(LANGS, x.lang || "kaa") + "</select></div><div><label>" + T("design") + '</label><select id="e-tpl">' + opts(designs().map(function (d) { return [d[0], d[1]]; }), t.tpl) + "</select></div></div>" +
+        '<div class="row2"><div><label>' + T("by") + '</label><select id="e-by">' + byOpts(x.by) + "</select></div><div><label>" + T("sign") + '</label><select id="e-sg">' + opts([[2, T("sign2")], [3, T("sign3")], [1, T("sign1")]], t.signers) + "</select></div></div>",
         [{label: T("cancel"), cls: "alt"}, {label: T("save_ch"), click: function (dd, b) {
           var g = function (i) { return $(i, dd).value.trim(); };
           if (g("#e-name").length < 3) return toast(T("e_name"), "bad");
-          t.tpl = g("#e-tpl"); busy(b, true, T("saving"));
-          API.call("edit", {id: x.id, cert: {name: g("#e-name"), cls: g("#e-cls"), date: g("#e-date"), type: g("#e-type"), reason: g("#e-reason"), lang: g("#e-lang"), tpl: packTpl(t)}})
+          t.tpl = g("#e-tpl"); t.signers = Number(g("#e-sg")) || 2; busy(b, true, T("saving"));
+          API.call("edit", {id: x.id, cert: {name: g("#e-name"), cls: g("#e-cls"), date: g("#e-date"), type: g("#e-type"), reason: g("#e-reason"), lang: g("#e-lang"), by: g("#e-by"), tpl: packTpl(t)}})
             .then(function (r) { dd.close(); replace(r.cert); toast(T("saved"), "ok"); })
             .catch(function (e) { busy(b, false); toast(e.message, "bad"); });
         }}]);
@@ -614,7 +617,7 @@
     dialog(T("c_bulk", {n: list.length}),
       '<table class="bt"><tr><th>' + T("no") + "</th><th>" + T("k_name") + "</th></tr>" + list.map(function (x) { return "<tr><td>" + esc(x.id) + "</td><td>" + esc(x.name) + "</td></tr>"; }).join("") + "</table>" +
       '<label class="chk big"><input type="checkbox" id="m-ok"> <span>' + T("c_bulk_chk", {n: list.length}) + "</span></label>" +
-      "<label>" + T("c_by") + '</label><select id="m-by">' + opts(ISSUERS, F.by) + '</select><div class="note">' + T("c_bulk_tip") + '</div><div id="m-pr"></div>',
+      "<label>" + T("c_by") + '</label><select id="m-by">' + issuerOpts("Director") + '</select><div class="note">' + T("c_bulk_tip") + '</div><div id="m-pr"></div>',
       [{label: T("cancel"), cls: "alt"}, {label: T("c_all"), cls: "ok", click: function (dd, b) {
         if (!$("#m-ok", dd).checked) return toast(T("c_tick"), "bad");
         busy(b, true); var i = 0, fails = [];
@@ -679,7 +682,7 @@
       '<div class="card"><h2>' + T("by_type") + "</h2>" + bars(tally(issued, function (x) { return TY(x.type); })) + "</div>" +
       '<div class="card"><h2>' + T("by_month", {y: y}) + '</h2><div class="months">' + months.map(function (m) { var mx = Math.max.apply(null, months.map(function (z) { return z[1]; })) || 1; return '<div class="mo"><span class="mv">' + (m[1] || "") + '</span><i style="height:' + (m[1] / mx * 100) + '%"></i><span class="ml">' + m[0] + "</span></div>"; }).join("") + "</div></div>" +
       '<div class="card"><h2>' + T("by_class") + "</h2>" + bars(tally(issued, function (x) { return String(x.cls || "").toUpperCase(); }).slice(0, 12)) + "</div>" +
-      '<div class="card"><h2>' + T("by_who") + "</h2>" + bars(tally(issued, function (x) { return x.confirmedBy || ""; })) + "</div>" +
+      '<div class="card"><h2>' + T("by_who") + "</h2>" + bars(tally(issued, function (x) { return issuerName(x.confirmedBy || ""); })) + "</div>" +
       '<div class="card wide"><h2>' + T("recent") + "</h2>" + (recent.length ? '<table class="bt"><tbody>' + recent.map(function (x) {
         return "<tr><td><b>" + esc(x.id) + "</b></td><td>" + esc(x.name) + '</td><td><span class="badge b-' + esc(x.status) + '">' + esc(T("s_" + x.status)) + "</span></td><td>" + esc(CERT.fmtDate(String(x.stamped || x.created || "").slice(0, 10))) + "</td></tr>";
       }).join("") + "</tbody></table>" : '<p class="hint">' + T("no_data") + "</p>") +

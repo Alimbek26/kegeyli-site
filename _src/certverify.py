@@ -59,6 +59,11 @@ T = {
                 "This number exists, but the check code does not match. Type the code again (codes never contain the letters O and I or the digits 0 and 1).",
                 "Bunday raqam bor, lekin tekshiruv kodi mos kelmadi. Kodni qayta yozing (kodda O va I harflari, 0 va 1 raqamlari bo‘lmaydi).",
                 "Такой номер есть, но код проверки не совпал. Введите код ещё раз (в кодах нет букв O и I и цифр 0 и 1)."),
+ "locked_h": L("Kóp qáte urınıw", "Too many wrong tries", "Juda ko‘p xato urinish", "Слишком много неверных попыток"),
+ "locked_p": L("Bul nomer ushın tekseriw kodı kóp ret qáte jazıldı, sonıń ushın tekseriw bir saatqa toqtatıldı. Keyinirek qaytadan urınıp kóriń yamasa mektep penen baylanısıń.",
+               "The check code for this number was typed wrong too many times, so checking it is paused for one hour. Please try again later or contact the school.",
+               "Bu raqam uchun tekshiruv kodi ko‘p marta xato yozildi, shuning uchun tekshiruv bir soatga to‘xtatildi. Keyinroq qayta urinib ko‘ring yoki maktab bilan bog‘laning.",
+               "Код проверки для этого номера слишком много раз введён неверно, поэтому проверка приостановлена на один час. Попробуйте позже или свяжитесь со школой."),
  "needcode_h": L("Tekseriw kodın jazıń", "Enter the check code", "Tekshiruv kodini kiriting", "Введите код проверки"),
  "needcode_p": L("Bul sertifikattı tekseriw ushın onıń 4 belgili tekseriw kodı kerek. Ol sertifikattıń tómengi oń múyeshinde, QR kodtıń qasında jazılǵan.",
                  "To check this certificate you also need its 4-character check code. It is printed in the bottom-right corner, next to the QR code.",
@@ -198,7 +203,7 @@ function show(r){
       '<div class="vf-acts"><button type="button" class="btn s" id="vf-copy">🔗 '+t.copy+'</button><button type="button" class="btn s" id="vf-again">'+t.again+'</button></div>';
     h=s==='valid'?card('ok','✓',t.valid_h,t.valid_p,dl):card('bad','✕',t.revoked_h,t.revoked_p,dl);
   }else{
-    var map={draft:['warn','!'],cancelled:['bad','✕'],notfound:['bad','?'],badcode:['warn','!'],needcode:['info','#'],private:['info','i'],invalid:['warn','!'],error:['warn','!'],soon:['info','i']};
+    var map={draft:['warn','!'],cancelled:['bad','✕'],notfound:['bad','?'],badcode:['warn','!'],locked:['warn','!'],needcode:['info','#'],private:['info','i'],invalid:['warn','!'],error:['warn','!'],soon:['info','i']};
     var m=map[s]||map.error,staff='';
     if(s==='draft'){try{if(Object.keys(localStorage).some(function(k){return /^sb-.*-auth-token$/.test(k)}))staff='<div class="vf-acts"><a class="btn p" href="/portal/cert-desk.html#confirm='+encodeURIComponent(r.id)+'">'+t.staff+'</a></div>'}catch(e){}}
     h=card(m[0],m[1],t[s+'_h']||t.error_h,t[s+'_p']||t.error_p,staff);

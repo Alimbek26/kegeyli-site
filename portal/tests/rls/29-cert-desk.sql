@@ -45,8 +45,12 @@ select public.test_ok((public.cert_desk('ping')->>'role') = 'teacher', 'a teache
 select public.test_ok((select (public.cert_desk('confirm', jsonb_build_object('id', v->'certs'->0->>'id'))->>'ok')::boolean is false from cd where k = 'issue'), 'a teacher cannot confirm');
 select public.test_ok((select (public.cert_desk('edit', jsonb_build_object('id', v->'certs'->0->>'id', 'cert', '{"cls":"5-B"}'::jsonb))->>'ok')::boolean from cd where k = 'issue'), 'a teacher edits own draft');
 select public.test_ok((public.cert_desk('log')->>'ok')::boolean is false, 'a teacher cannot read the activity log');
+insert into cd values ('own', public.cert_desk('issue', '{"certs":[{"name":"Mistake Draft"}]}'));
+select public.test_ok((select (public.cert_desk('cancel', jsonb_build_object('id', v->'certs'->0->>'id', 'reason', 'typo'))->'cert'->>'status') = 'Cancelled' from cd where k = 'own'), 'a teacher cancels own draft');
 -- another teacher cannot edit it
 select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-0000000000c2', false);
+select public.test_ok((select (public.cert_desk('cancel', jsonb_build_object('id', v->'certs'->0->>'id', 'reason', 'x'))->>'ok')::boolean is false from cd where k = 'issue'), 'another teacher cannot cancel my draft');
+select public.test_ok((public.cert_desk('issue', '{}')->>'ok')::boolean is false, 'issue without a list is refused');
 select public.test_ok((select (public.cert_desk('edit', jsonb_build_object('id', v->'certs'->0->>'id', 'cert', '{"cls":"9-A"}'::jsonb))->>'ok')::boolean is false from cd where k = 'issue'), 'another teacher cannot edit my draft');
 
 -- a visitor checks a draft
@@ -76,6 +80,11 @@ select public.test_ok((select r->>'status' = 'valid' and r->'cert'->>'name' = 'A
   from (select public.cert_verify(lower(v->'certs'->0->>'id'), lower(v->'certs'->0->>'code')) r from cd where k = 'issue') z), 'the right code shows only public fields');
 select public.test_ok((select public.cert_verify(v->'certs'->1->>'id', v->'certs'->1->>'code')->>'status' = 'cancelled' from cd where k = 'issue'), 'a cancelled draft shows as cancelled');
 
+-- guessing protection: 10 wrong codes lock that number for an hour, even for the right code
+select public.cert_verify(v->'certs'->0->>'id', 'ZZZ' || g) from cd, generate_series(1, 10) g where k = 'issue';
+select public.test_ok((select public.cert_verify(v->'certs'->0->>'id', v->'certs'->0->>'code')->>'status' = 'locked' from cd where k = 'issue'), 'after 10 wrong codes the number is locked for an hour');
+reset role;
+delete from public.issued_cert_tries;
 -- revoke
 reset role; set role authenticated;
 select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-0000000000a1', false);

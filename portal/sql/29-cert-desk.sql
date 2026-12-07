@@ -12,6 +12,8 @@
 --   * verify    = cert_verify(id, code): the only thing anonymous visitors can call. Same answers as before.
 -- The tables are closed to direct access: the page talks only to cert_desk(action, req), which checks the rules.
 -- Stamp photos go to the public Storage bucket "cert-stamps" (only desk admins can upload).
+-- Guessing protection: after 10 wrong check codes for one number within an hour, it answers "locked" for that hour.
+-- A teacher can cancel their own draft (a mistake before stamping); numbers are never reused.
 -- =====================================================================
 
 -- ---------- 1. tables ----------
@@ -58,10 +60,18 @@ create table if not exists public.issued_cert_config (
 );
 insert into public.issued_cert_config (id) values (1) on conflict do nothing;
 
+-- wrong check codes typed on the verify page (kept one day)
+create table if not exists public.issued_cert_tries (
+  cert_id text not null,
+  at timestamptz not null default now()
+);
+create index if not exists issued_cert_tries_id on public.issued_cert_tries (cert_id, at);
+
 alter table public.issued_certs enable row level security;
 alter table public.issued_cert_log enable row level security;
 alter table public.issued_cert_config enable row level security;
-revoke all on public.issued_certs, public.issued_cert_log, public.issued_cert_config from anon, authenticated;
+alter table public.issued_cert_tries enable row level security;
+revoke all on public.issued_certs, public.issued_cert_log, public.issued_cert_config, public.issued_cert_tries from anon, authenticated;
 
 -- ---------- 2. who may do what ----------
 create or replace function public.cert_desk_admin() returns boolean
@@ -134,7 +144,7 @@ begin
   if me is null or not public.is_staff() then return jsonb_build_object('ok', false, 'error', 'signed_out'); end if;
   select coalesce(nullif(btrim(full_name), ''), 'user') into who from public.profiles where id = me;
   adm := public.cert_desk_admin();
-  if p_action in ('confirm','cancel','revoke','setConfig','log') and not adm then
+  if p_action in ('confirm','revoke','setConfig','log') and not adm then
     return jsonb_build_object('ok', false, 'error', 'Only an administrator can do this');
   end if;
 
@@ -143,7 +153,7 @@ begin
                               'user', who, 'role', case when adm then 'admin' else 'teacher' end);
 
   elsif p_action = 'issue' then
-    if jsonb_typeof(r->'certs') <> 'array' or jsonb_array_length(r->'certs') not between 1 and 200 then
+    if coalesce(jsonb_typeof(r->'certs'), '') <> 'array' or jsonb_array_length(r->'certs') not between 1 and 200 then
       return jsonb_build_object('ok', false, 'error', 'Send 1–200 certificates');
     end if;
     perform pg_advisory_xact_lock(hashtext('issued_certs_numbers'));
@@ -199,6 +209,9 @@ begin
 
     elsif p_action = 'cancel' then
       if c.status <> 'Draft' then return jsonb_build_object('ok', false, 'error', 'Only a draft can be cancelled. Use Revoke for a valid certificate.'); end if;
+      if not adm and c.created_by is distinct from me then
+        return jsonb_build_object('ok', false, 'error', 'You can cancel only the drafts you made');
+      end if;
       update public.issued_certs set status = 'Cancelled', pub = false,
         status_note = 'Cancelled ' || to_char(now() at time zone 'Asia/Tashkent', 'YYYY-MM-DD') || coalesce(nullif(': ' || public.cert_clean(r->>'reason', 200), ': '), '')
       where id = c.id returning * into c;
@@ -266,7 +279,7 @@ grant execute on function public.cert_desk(text, jsonb) to authenticated;
 
 -- ---------- 5. public check (the verify page): only public fields ----------
 create or replace function public.cert_verify(p_id text, p_code text default '') returns jsonb
-language plpgsql stable security definer set search_path = '' as $$
+language plpgsql volatile security definer set search_path = '' as $$
 declare v_id text := upper(regexp_replace(replace(replace(coalesce(p_id, ''), '–', '-'), '—', '-'), '\s', '', 'g'));
         c public.issued_certs; res jsonb;
 begin
@@ -276,8 +289,14 @@ begin
   if c.status = 'Draft' then return jsonb_build_object('ok', true, 'status', 'draft', 'id', v_id); end if;
   if c.status = 'Cancelled' then return jsonb_build_object('ok', true, 'status', 'cancelled', 'id', v_id); end if;
   if not c.pub then return jsonb_build_object('ok', true, 'status', 'private', 'id', v_id); end if;
-  if upper(regexp_replace(coalesce(p_code, ''), '[^A-Za-z0-9]', '', 'g')) <> c.code then
-    return jsonb_build_object('ok', true, 'status', case when coalesce(p_code, '') = '' then 'needcode' else 'badcode' end, 'id', v_id);
+  if coalesce(p_code, '') = '' then return jsonb_build_object('ok', true, 'status', 'needcode', 'id', v_id); end if;
+  if (select count(*) from public.issued_cert_tries t where t.cert_id = v_id and t.at > now() - interval '1 hour') >= 10 then
+    return jsonb_build_object('ok', true, 'status', 'locked', 'id', v_id);
+  end if;
+  if upper(regexp_replace(p_code, '[^A-Za-z0-9]', '', 'g')) <> c.code then
+    insert into public.issued_cert_tries (cert_id) values (v_id);
+    delete from public.issued_cert_tries t where t.at < now() - interval '1 day';
+    return jsonb_build_object('ok', true, 'status', 'badcode', 'id', v_id);
   end if;
   res := jsonb_build_object('id', v_id, 'name', c.name, 'type', c.type, 'reason', c.reason,
     'date', to_char(c.issue_date, 'YYYY-MM-DD'), 'lang', c.lang,
