@@ -119,6 +119,7 @@ window.DESK_READY = getMe().then(function (me) {{
 <script>{_r("qr.js")}</script>
 <script>{_r("cert.js")}</script>
 <script>{_r("i18n.js")}</script>
+<script>{_r("templates.js")}</script>
 <script>{_r("desk.js")}</script>
 </body>
 </html>

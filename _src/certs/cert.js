@@ -1,7 +1,8 @@
 /* Certificate renderer: builds one A4 landscape certificate as HTML.
    CERT.render(data, opts) -> HTMLElement (.cert, 297 x 210 mm)
    data: {lang, tpl, type, title, sub, name, cls, reason, date, id, code, signers, mark, sample, bg}
-   bg = the school emblem as a light watermark behind the text (default: on for the emblem designs) */
+   bg = the school emblem as a light watermark behind the text (default: on for the emblem designs)
+   nl = no lead lines ("usı sertifikat penen sıylanadı" etc.), for letters of thanks */
 var CERT = (function () {
   var NAVY = "#353E81", GOLD = "#B8913A";
   var SCHOOL = {kaa: "KEGEYLI RAYONÍ QÁNIGELESTIRILGEN MEKTEBI", en: "KEGEYLI DISTRICT SPECIALIZED SCHOOL",
@@ -54,10 +55,12 @@ var CERT = (function () {
     {id: "emblem", name: "Emblem", hint: "Large school emblem behind the text"},
     {id: "minimal", name: "Minimal", hint: "White, clean, emblem at the side"},
     {id: "ribbon", name: "Ribbon", hint: "Corner ribbon and gold rosette"},
-    {id: "laurel", name: "Laurel", hint: "Gold laurel wreath, for winners"}
+    {id: "laurel", name: "Laurel", hint: "Gold laurel wreath, for winners"},
+    {id: "ornament", name: "Ornament", hint: "Geometric ornament border, for honour certificates"},
+    {id: "stars", name: "Stars", hint: "Bright stars, for younger students"}
   ];
   var TPLS = DESIGNS.map(function (x) { return x.id; });
-  var BG_ON = {emblem: 1, minimal: 1, ribbon: 1, laurel: 1};   // designs that show the emblem watermark unless switched off
+  var BG_ON = {emblem: 1, minimal: 1, ribbon: 1, laurel: 1, ornament: 1};   // designs that show the emblem watermark unless switched off
   // editable texts (from the desk's settings): keep the defaults, apply overrides on top
   var DEF = JSON.parse(JSON.stringify({TX: TX, SUB: SUB, SCHOOL: SCHOOL, REGION: REGION}));
   function setTexts(o) {
@@ -122,6 +125,38 @@ var CERT = (function () {
     });
     return '<svg viewBox="-4 -4 108 108" aria-hidden="true">' + g + "</svg>";
   }
+  // ornament border: a band of navy rhombs with gold centres all round the page (mm units)
+  function ornament(w, h) {
+    var b = 9, o = 5, cell = 7, g = "";
+    function band(x0, y0, len, horiz) {
+      var n = Math.floor(len / cell), pad = (len - n * cell) / 2;
+      for (var i = 0; i < n; i++) {
+        var cx = horiz ? x0 + pad + cell * (i + .5) : x0 + b / 2, cy = horiz ? y0 + b / 2 : y0 + pad + cell * (i + .5);
+        g += '<path d="M' + cx + " " + (cy - 3.3) + "L" + (cx + 3.3) + " " + cy + "L" + cx + " " + (cy + 3.3) + "L" + (cx - 3.3) + " " + cy + 'z" fill="' + NAVY + '"/>' +
+             '<path d="M' + cx + " " + (cy - 1.3) + "L" + (cx + 1.3) + " " + cy + "L" + cx + " " + (cy + 1.3) + "L" + (cx - 1.3) + " " + cy + 'z" fill="' + GOLD + '"/>';
+      }
+    }
+    band(o + b, o, w - 2 * (o + b), true); band(o + b, h - o - b, w - 2 * (o + b), true);
+    band(o, o + b, h - 2 * (o + b), false); band(w - o - b, o + b, h - 2 * (o + b), false);
+    [[o, o], [w - o - b, o], [o, h - o - b], [w - o - b, h - o - b]].forEach(function (c) {   // corner squares
+      g += '<rect x="' + c[0] + '" y="' + c[1] + '" width="' + b + '" height="' + b + '" fill="' + NAVY + '"/><rect x="' + (c[0] + 2) + '" y="' + (c[1] + 2) + '" width="' + (b - 4) + '" height="' + (b - 4) + '" fill="none" stroke="' + GOLD + '" stroke-width=".6"/>';
+    });
+    g += '<rect x="' + o + '" y="' + o + '" width="' + (w - 2 * o) + '" height="' + (h - 2 * o) + '" fill="none" stroke="' + NAVY + '" stroke-width=".5"/>' +
+         '<rect x="' + (o + b) + '" y="' + (o + b) + '" width="' + (w - 2 * (o + b)) + '" height="' + (h - 2 * (o + b)) + '" fill="none" stroke="' + NAVY + '" stroke-width=".5"/>' +
+         '<rect x="' + (o + b + 2.2) + '" y="' + (o + b + 2.2) + '" width="' + (w - 2 * (o + b + 2.2)) + '" height="' + (h - 2 * (o + b + 2.2)) + '" fill="none" stroke="' + GOLD + '" stroke-width=".35"/>';
+    return '<svg class="orn" viewBox="0 0 ' + w + " " + h + '" aria-hidden="true">' + g + "</svg>";
+  }
+  // stars for the bright design (positions in mm on the A4 page)
+  function stars() {
+    var S = [[22, 24, 9, GOLD], [40, 15, 5, NAVY], [58, 30, 4, "#e2683c"], [262, 22, 10, GOLD], [244, 36, 5, "#2a9bbb"], [278, 44, 4, NAVY],
+             [17, 166, 5, "#2a9bbb"], [20, 188, 8, GOLD], [281, 186, 8, "#e2683c"], [284, 162, 4, GOLD], [12, 120, 4, GOLD], [288, 100, 4, "#2a9bbb"]];   // kept clear of the text area
+    var g = S.map(function (x) {
+      var p = "";
+      for (var i = 0; i < 10; i++) { var a = -Math.PI / 2 + i * Math.PI / 5, r = i % 2 ? x[2] * .42 : x[2]; p += (x[0] + Math.cos(a) * r).toFixed(2) + "," + (x[1] + Math.sin(a) * r).toFixed(2) + " "; }
+      return '<polygon points="' + p + '" fill="' + x[3] + '" stroke-linejoin="round"/>';
+    }).join("");
+    return '<svg class="str" viewBox="0 0 297 210" aria-hidden="true">' + g + "</svg>";
+  }
   // gold rosette with two ribbon tails (the emblem sits in the middle)
   function rosette() {
     var pts = "";
@@ -138,7 +173,7 @@ var CERT = (function () {
     o = o || {};
     d.lang = TX.title[d.lang] ? d.lang : "kaa";
     var L = d.lang, tpl = TPLS.indexOf(d.tpl) >= 0 ? d.tpl : "classic", el = document.createElement("div");
-    var bg = d.bg == null ? !!BG_ON[tpl] : !!d.bg, gold = tpl == "gold" || tpl == "laurel";
+    var bg = d.bg == null ? !!BG_ON[tpl] : !!d.bg, gold = tpl == "gold" || tpl == "laurel", plain = tpl == "minimal" || tpl == "stars";
     el.className = "cert cert-" + tpl + " lang-" + L + (bg ? " has-emb" : "");
     var signers = d.signers == 1 ? [["dir"]] : (d.signers == 3 || d.signers == 2) && d.tName ? [["tch"], ["dir"]] : [["csl"], ["dir"]];   // 2 = director + a leader (or the counselor by default)   // the director signs on the right
     var sig = signers.map(function (s, i) {
@@ -150,8 +185,8 @@ var CERT = (function () {
     var qr = hasId ? QR.svg(verifyUrl(d), {ecl: "Q", dark: NAVY, border: 0}) :
       '<svg viewBox="0 0 10 10"><rect width="10" height="10" fill="none" stroke="#bbb" stroke-dasharray=".6 .6" stroke-width=".25"/><text x="5" y="5.9" font-size="2.2" text-anchor="middle" fill="#999">QR</text></svg>';
     var clsLine = d.cls ? '<div class="cl">' + esc(TX.cls[L].replace("{c}", d.cls)) + "</div>" : "";
-    var lead1 = TX.leadTop[L] ? '<div class="ld">' + TX.leadTop[L] + "</div>" : "";
-    var lead2 = TX.leadBot[L] ? '<div class="ld ld2">' + TX.leadBot[L] + "</div>" : "";
+    var lead1 = TX.leadTop[L] && !d.nl ? '<div class="ld">' + TX.leadTop[L] + "</div>" : "";
+    var lead2 = TX.leadBot[L] && !d.nl ? '<div class="ld ld2">' + TX.leadBot[L] + "</div>" : "";
     var logo = LOGO ? '<img class="lg" src="' + LOGO + '" alt="">' : "";
     var head = '<div class="sc">' + SCHOOL[L] + '</div><div class="rg">' + REGION[L] + "</div>";
     var core = '<div class="cr">' +
@@ -171,6 +206,10 @@ var CERT = (function () {
     var emb = bg ? '<img class="emb" src="' + (gold ? EMB.gold : EMB.navy) + '" alt="">' : "";
     if (tpl == "minimal") {
       inner = '<div class="mbar"></div><div class="mn"><div class="hd">' + logo + "<div>" + head + "</div></div>" + core + foot + "</div>";
+    } else if (tpl == "ornament") {
+      inner = ornament(297, 210) + '<div class="mn"><div class="hd">' + logo + "<div>" + head + "</div></div>" + core + foot + "</div>";
+    } else if (tpl == "stars") {
+      inner = stars() + '<div class="sfr"></div><div class="mn"><div class="hd">' + logo + "<div>" + head + "</div></div>" + core + foot + "</div>";
     } else if (tpl == "modern") {
       inner = '<aside class="sd">' + logo + '<div class="sdn">' + SCHOOL[L] + '</div><div class="sdy">EST. 2022</div></aside>' +
         '<div class="mn">' + '<div class="rg">' + REGION[L] + "</div>" + core + foot + "</div>";
@@ -186,7 +225,7 @@ var CERT = (function () {
         (tpl == "ribbon" ? '<div class="rb"><span>KEGEYLI QM</span></div><div class="rs2">' + rosette() + '<img src="' + EMB.navy + '" alt=""></div>' : "") +
         '<div class="mn">' + hd + core + foot + "</div>";
     }
-    el.innerHTML = (tpl == "minimal" ? "" : guilloche(gold ? GOLD : NAVY)) + emb + micro(d) + inner +
+    el.innerHTML = (plain ? "" : guilloche(gold ? GOLD : NAVY)) + emb + micro(d) + inner +
       (d.sample ? '<div class="wm">' + TX.sample[L] + "</div>" : "");
     return el;
   }
@@ -201,6 +240,8 @@ var CERT = (function () {
       // still too long: two lines at a readable size instead of one tiny line
       if (nm.scrollWidth > box.clientWidth) { box.style.whiteSpace = "normal"; nm.style.fontSize = (base * 0.72) + "px"; nm.style.lineHeight = "1.12"; }
     }
+    var tt = el.querySelector(".tt"), cr = el.querySelector(".cr");
+    if (tt && cr) { tt.style.fontSize = ""; var tb = parseFloat(getComputedStyle(tt).fontSize), q = 1; while (tt.scrollWidth > cr.clientWidth && q > 0.4) { q -= 0.05; tt.style.fontSize = (tb * q) + "px"; } }
     var rs = el.querySelector(".rs");
     if (rs) { rs.style.fontSize = ""; var rb = parseFloat(getComputedStyle(rs).fontSize), r = 1; while (rs.scrollHeight > rs.clientHeight + 1 && r > 0.5) { r -= 0.05; rs.style.fontSize = (rb * r) + "px"; } }
   }
