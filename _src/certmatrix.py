@@ -1,0 +1,316 @@
+# "Student certificates" (certificates/), 4 languages: every current student × every subject with a certificate exam.
+# The page reads live data from the portal database (portal/sql/28-cert-tracker.sql → cert_matrix()), so a new
+# certificate, a chosen field or a "preparing" mark shows up at once — no rebuild needed.
+# The colour rules are shared with the portal page certs.html: portal/cert-core.js (inlined here).
+# Default responsible teachers come from the timetable: whoever teaches that subject in the student's class.
+# They are also written to portal/data/cert-teachers.json for the portal page.
+import json, os
+
+SUB = "certificates/"
+L = lambda a, b, c, d: (a, b, c, d)
+ORDER = ("kaa", "en", "uz", "ru")
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(HERE)
+
+NAME = L("Oqıwshılar sertifikatları", "Student certificates", "O‘quvchilar sertifikatlari", "Сертификаты учеников")
+DESC = L("Hár bir oqıwshınıń hár bir pán boyınsha sertifikatı: kimde bar, kim tayarlanıp atır hám qaysı muǵallim juwapker. Maǵlıwmatlar portaldan janlı jańalanadı.",
+         "Every student's certificates in every subject: who has one, who is preparing and which teacher is responsible. Updated live from the school portal.",
+         "Har bir o‘quvchining har bir fan bo‘yicha sertifikati: kimda bor, kim tayyorlanmoqda va qaysi o‘qituvchi mas’ul. Ma’lumotlar portaldan jonli yangilanadi.",
+         "Сертификаты каждого ученика по каждому предмету: у кого есть, кто готовится и какой учитель отвечает. Данные обновляются из портала в реальном времени.")
+
+# matrix columns (same order as CERT.COLS in portal/cert-core.js): full name, short name
+COLS = {
+ "ma": (L("Matematika", "Maths", "Matematika", "Математика"), L("Mat", "Math", "Mat", "Мат")),
+ "en": (L("Ingliz tili", "English", "Ingliz tili", "Английский"), L("Ing", "Eng", "Ing", "Англ")),
+ "fiz": (L("Fizika", "Physics", "Fizika", "Физика"), L("Fiz", "Phys", "Fiz", "Физ")),
+ "kim": (L("Ximiya", "Chemistry", "Kimyo", "Химия"), L("Xim", "Chem", "Kim", "Хим")),
+ "bio": (L("Biologiya", "Biology", "Biologiya", "Биология"), L("Bio", "Bio", "Bio", "Био")),
+ "tar": (L("Tariyx", "History", "Tarix", "История"), L("Tar", "Hist", "Tar", "Ист")),
+ "geo": (L("Geografiya", "Geography", "Geografiya", "География"), L("Geo", "Geo", "Geo", "Гео")),
+ "kaa": (L("Qaraqalpaq tili", "Karakalpak", "Qoraqalpoq tili", "Каракалпакский"), L("QQ", "Kaa", "QQ", "Ккп")),
+ "uz": (L("Ózbek tili", "Uzbek", "O‘zbek tili", "Узбекский"), L("Ózb", "Uzb", "O‘zb", "Узб")),
+ "ru": (L("Rus tili", "Russian", "Rus tili", "Русский"), L("Rus", "Rus", "Rus", "Рус")),
+}
+# DTM block subjects (field choice): short labels for the field chip
+BLOCKS = {
+ "ma": L("Matematika", "Maths", "Matematika", "Математика"), "fiz": L("Fizika", "Physics", "Fizika", "Физика"),
+ "kim": L("Ximiya", "Chemistry", "Kimyo", "Химия"), "bio": L("Biologiya", "Biology", "Biologiya", "Биология"),
+ "en": L("Shet tili", "Foreign language", "Chet tili", "Иностранный язык"), "tar": L("Tariyx", "History", "Tarix", "История"),
+ "geo": L("Geografiya", "Geography", "Geografiya", "География"), "ona": L("Ana tili", "Mother tongue", "Ona tili", "Родной язык"),
+ "uzb": L("Ózbek tili", "Uzbek", "O‘zbek tili", "Узбекский"), "rus": L("Rus tili", "Russian", "Rus tili", "Русский"),
+ "huq": L("Huqıqtanıw", "Law", "Huquqshunoslik", "Право"),
+}
+# timetable subject -> column
+TT_COL = {"Matematika": "ma", "Inglis til": "en", "Fizika": "fiz", "Ximiya": "kim", "Biologiya": "bio", "Tariyx": "tar",
+          "Geografiya": "geo", "Ana til": "kaa", "Ozbek til": "uz", "Russ til": "ru"}
+
+T = {
+ "lead": L("Hár bir oqıwshı hám hár bir pán boyınsha: sertifikatı barma, kim tayarlanıp atır hám qaysı muǵallim juwapker. Katakshanı basıń — tolıq maǵlıwmat ashıladı.",
+           "For every student and every subject: do they have a certificate, who is preparing and which teacher is responsible. Tap a cell for details.",
+           "Har bir o‘quvchi va har bir fan bo‘yicha: sertifikati bormi, kim tayyorlanmoqda va qaysi o‘qituvchi mas’ul. Katakni bosing — batafsil ma’lumot ochiladi.",
+           "По каждому ученику и предмету: есть ли сертификат, кто готовится и какой учитель отвечает. Нажмите на ячейку — откроются подробности."),
+ "rule": L("Oqıwshı baǵdarın tańlaǵannan keyin tek kerekli pánler qızıl bolıp qaladı: 1-blok, 2-blok hám májbúriy blok (ana tili, matematika, tariyx). Qalǵanları sur bolıp kórinedi.",
+           "Once a student chooses a field, only the subjects they need stay red: block 1, block 2 and the mandatory block (mother tongue, maths, history). The rest turn grey.",
+           "O‘quvchi yo‘nalishini tanlagandan keyin faqat kerakli fanlar qizil bo‘lib qoladi: 1-blok, 2-blok va majburiy blok (ona tili, matematika, tarix). Qolganlari kulrang bo‘ladi.",
+           "Когда ученик выбирает направление, красными остаются только нужные предметы: 1-й блок, 2-й блок и обязательный блок (родной язык, математика, история). Остальные становятся серыми."),
+ "k1": L("oqıwshınıń jaramlı sertifikatı bar", "students hold a valid certificate", "o‘quvchida amaldagi sertifikat bor", "учеников с действующим сертификатом"),
+ "k2": L("jaramlı sertifikat", "valid certificates", "amaldagi sertifikat", "действующих сертификатов"),
+ "k3": L("10–11-klass oqıwshılarında sertifikat bar", "of grade 10–11 students have one", "10–11-sinf o‘quvchilarida sertifikat bor", "учеников 10–11 классов имеют сертификат"),
+ "k4": L("oqıwshı baǵdarın tańlaǵan", "students have chosen a field", "o‘quvchi yo‘nalishini tanlagan", "учеников выбрали направление"),
+ "q": L("Atı boyınsha izlew", "Search by name", "Ism bo‘yicha qidirish", "Поиск по имени"),
+ "allc": L("Barlıq klasslar", "All classes", "Barcha sinflar", "Все классы"),
+ "alls": L("Barlıq pánler", "All subjects", "Barcha fanlar", "Все предметы"),
+ "allt": L("Barlıq muǵallimler", "All teachers", "Barcha o‘qituvchilar", "Все учителя"),
+ "allst": L("Barlıq jaǵdaylar", "All statuses", "Barcha holatlar", "Все статусы"),
+ "allf": L("Barlıq oqıwshılar", "All students", "Barcha o‘quvchilar", "Все ученики"),
+ "f1": L("Baǵdarı tańlanǵan", "Field chosen", "Yo‘nalishi tanlangan", "Направление выбрано"),
+ "f0": L("Baǵdarı tańlanbaǵan", "No field yet", "Yo‘nalishi tanlanmagan", "Направление не выбрано"),
+ "so0": L("Kóp sertifikat", "Most certificates", "Ko‘p sertifikat", "Больше сертификатов"),
+ "so1": L("Atı boyınsha (A–Z)", "Name (A–Z)", "Ism bo‘yicha (A–Z)", "По имени (A–Z)"),
+ "so2": L("Klass boyınsha", "By class", "Sinf bo‘yicha", "По классам"),
+ "so3": L("Kerekli sertifikatlar", "Required certificates", "Kerakli sertifikatlar", "Нужные сертификаты"),
+ "rst": L("Tazalaw", "Reset", "Tozalash", "Сбросить"),
+ "stu": L("Oqıwshı", "Student", "O‘quvchi", "Ученик"),
+ "tot": L("Jámi", "Total", "Jami", "Всего"),
+ "more": L("Taǵı kórsetiw", "Show more", "Yana ko‘rsatish", "Показать ещё"),
+ "count": L("{a} / {b} oqıwshı", "{a} of {b} students", "{a} / {b} o‘quvchi", "{a} из {b} учеников"),
+ "none": L("Bul filtrler boyınsha oqıwshı tabılmadı.", "No students match these filters.", "Bu filtrlar bo‘yicha o‘quvchi topilmadi.", "Нет учеников по этим фильтрам."),
+ "loading": L("Júklenbekte…", "Loading…", "Yuklanmoqda…", "Загрузка…"),
+ "offline": L("Maǵlıwmatlardı júklew múmkin bolmadı. Internetti tekserip, betti jańalań.", "Could not load the data. Check your connection and refresh the page.", "Ma’lumotlarni yuklab bo‘lmadi. Internetni tekshirib, sahifani yangilang.", "Не удалось загрузить данные. Проверьте интернет и обновите страницу."),
+ "updated": L("Portaldan jańalandı: {t}", "Updated from the portal: {t}", "Portaldan yangilandi: {t}", "Обновлено из портала: {t}"),
+ "privacy": L("Sertifikat nomerleri, fayllar hám jeke maǵlıwmatlar kórsetilmeydi.", "Certificate numbers, files and personal data are not shown.", "Sertifikat raqamlari, fayllar va shaxsiy ma’lumotlar ko‘rsatilmaydi.", "Номера сертификатов, файлы и личные данные не показываются."),
+ "s_g": L("Sertifikatı bar", "Has a certificate", "Sertifikati bor", "Есть сертификат"),
+ "s_b": L("Imtixanǵa jazılǵan", "Registered for the exam", "Imtihonga yozilgan", "Записан на экзамен"),
+ "s_y": L("Tayarlanıp atır", "Preparing", "Tayyorlanmoqda", "Готовится"),
+ "s_r": L("Sertifikat kerek", "Certificate needed", "Sertifikat kerak", "Нужен сертификат"),
+ "s_o": L("Múddeti ótken", "Expired", "Muddati o‘tgan", "Срок истёк"),
+ "s_n": L("Baǵdarına kerek emes", "Not needed for the field", "Yo‘nalishiga kerak emas", "Не нужен для направления"),
+ "s_need": L("Astı sızılǵan — baǵdarına kerekli pán", "Underlined — needed for the field", "Tagiga chizilgan — yo‘nalishga kerakli fan", "Подчёркнуто — нужно для направления"),
+ "s_e": L("5–7-klass: ele erte", "Grades 5–7: not yet", "5–7-sinf: hali erta", "5–7 классы: пока рано"),
+ "x_n": L("Bul pán oqıwshınıń tańlaǵan baǵdarına kerek emes.", "This subject is not needed for the student's chosen field.", "Bu fan o‘quvchining tanlagan yo‘nalishiga kerak emas.", "Этот предмет не нужен для выбранного направления."),
+ "x_e": L("5–7-klass oqıwshılarınan sertifikat ele talap etilmeydi.", "Certificates are not expected from grades 5–7 yet.", "5–7-sinf o‘quvchilaridan sertifikat hali talab qilinmaydi.", "От учеников 5–7 классов сертификаты пока не требуются."),
+ "nat": L("Milliy sertifikat", "National certificate", "Milliy sertifikat", "Национальный сертификат"),
+ "ielts": L("IELTS Academic", "IELTS Academic", "IELTS Academic", "IELTS Academic"),
+ "sat": L("Digital SAT", "Digital SAT", "Digital SAT", "Digital SAT"),
+ "other": L("Xalıqaralıq sertifikat", "International certificate", "Xalqaro sertifikat", "Международный сертификат"),
+ "res": L("Nátiyje", "Score", "Natija", "Результат"),
+ "valid": L("{d} shekem jaramlı", "Valid until {d}", "{d} gacha amal qiladi", "Действует до {d}"),
+ "exp": L("Múddeti ótken: {d}", "Expired: {d}", "Muddati o‘tgan: {d}", "Срок истёк: {d}"),
+ "helped": L("Járdem bergen muǵallim", "Teacher who helped", "Yordam bergan o‘qituvchi", "Помог учитель"),
+ "resp": L("Juwapker muǵallim", "Responsible teacher", "Mas’ul o‘qituvchi", "Ответственный учитель"),
+ "notrec": L("Ele kiritilmegen", "Not recorded yet", "Hali kiritilmagan", "Пока не указан"),
+ "notas": L("Belgilenbegen", "Not assigned", "Biriktirilmagan", "Не назначен"),
+ "dflt": L("Klassta usı pándi oqıtadı", "Teaches this subject in the class", "Sinfda shu fanni o‘qitadi", "Ведёт этот предмет в классе"),
+ "assigned": L("Arnawlı belgilengen", "Specially assigned", "Maxsus biriktirilgan", "Назначен отдельно"),
+ "exam": L("Imtixan sánesi", "Exam date", "Imtihon sanasi", "Дата экзамена"),
+ "tpage": L("Muǵallim beti", "Teacher page", "O‘qituvchi sahifasi", "Страница учителя"),
+ "field": L("Baǵdar", "Field", "Yo‘nalish", "Направление"),
+ "nofield": L("Baǵdar ele tańlanbaǵan", "Field not chosen yet", "Yo‘nalish hali tanlanmagan", "Направление ещё не выбрано"),
+ "b1": L("1-blok", "Block 1", "1-blok", "1-й блок"), "b2": L("2-blok", "Block 2", "2-blok", "2-й блок"),
+ "mand": L("Májbúriy blok", "Mandatory block", "Majburiy blok", "Обязательный блок"),
+ "native": L("Ana tili", "Mother tongue", "Ona tili", "Родной язык"),
+ "need": L("kerekli", "required", "kerakli", "нужных"),
+ "close": L("Jabıw", "Close", "Yopish", "Закрыть"),
+ "byclass": L("Klasslar", "Classes", "Sinflar", "Классы"),
+ "cls_n": L("{a} / {b} oqıwshıda bar", "{a} of {b} have one", "{a} / {b} o‘quvchida bor", "есть у {a} из {b}"),
+}
+
+
+def _teacher_index():
+    """Default responsible teachers per class and column, and the teachers' names (4 languages) and photos."""
+    import classpg as CP, tprofile as TP
+    from teachers import TEACHERS
+    tt = json.load(open(os.path.join(HERE, "timetable.json"), encoding="utf-8"))
+    ctx = {"tt": tt, "M": TP.tt_index(tt)}
+    slug = lambda j: TP.sub_of(j).rstrip("/").split("/")[-1]
+    dflt, names = {}, {}
+    for c in CP.CLASSES:
+        per = {}
+        for (j, s), _n in CP.teachers_of(c, ctx):
+            k = TT_COL.get(s)
+            if not k:
+                continue
+            sl = slug(j)
+            per.setdefault(k, [])
+            if sl not in per[k]:
+                per[k].append(sl)
+            if sl not in names:
+                ph = os.path.exists(os.path.join(ROOT, "photos", "teachers", sl + ".jpg"))
+                names[sl] = [[TP.name(j, l) for l in ORDER], ph]
+        dflt[c] = per
+    return list(CP.CLASSES), dflt, names
+
+
+def write_portal(root):
+    """portal/data/cert-teachers.json: default responsible teachers for the portal page certs.html."""
+    classes, dflt, names = _teacher_index()
+    d = os.path.join(root, "portal", "data"); os.makedirs(d, exist_ok=True)
+    import dtm
+    pairs = {}
+    for pr in dtm.PROG:
+        pairs[(pr[2], pr[3])] = pairs.get((pr[2], pr[3]), 0) + 1
+    pairs = [list(k) for k, _ in sorted(pairs.items(), key=lambda kv: -kv[1])]
+    data = {"classes": classes, "dflt": dflt, "teachers": {k: v[0] for k, v in names.items()}, "pairs": pairs,
+            "cols": {k: list(v[0]) for k, v in COLS.items()}, "blocks": {k: list(v) for k, v in BLOCKS.items()}}
+    with open(os.path.join(d, "cert-teachers.json"), "w", encoding="utf-8") as f:
+        json.dump(data, f, ensure_ascii=False, separators=(",", ":"))
+
+
+_CACHE = {}
+def body(i, lang, sb_url, sb_key, teachers_href, up):
+    if "t" not in _CACHE:
+        _CACHE["t"] = _teacher_index()
+        _CACHE["core"] = open(os.path.join(ROOT, "portal", "cert-core.js"), encoding="utf-8").read()
+    classes, dflt, names = _CACHE["t"]
+    data = {"t": {k: v[i] for k, v in T.items()}, "lang": lang, "sb": [sb_url, sb_key],
+            "cols": {k: [v[0][i], v[1][i]] for k, v in COLS.items()}, "blocks": {k: v[i] for k, v in BLOCKS.items()},
+            "classes": classes, "dflt": dflt, "tn": {k: [v[0][i], v[1]] for k, v in names.items()},
+            "th": teachers_href, "up": up}
+    tx = data["t"]
+    legend = "".join(f'<span><i class="cm-k k-{k}"></i>{tx["s_" + k]}</span>' for k in "gbyrone") + f'<span><i class="cm-k cm-kn"></i>{tx["s_need"]}</span>'
+    return (f'<p class="lead2">{tx["lead"]}</p>'
+            f'<div class="cm-kpis" id="cm-kpis" aria-live="polite"><div class="cm-kpi skel"></div><div class="cm-kpi skel"></div><div class="cm-kpi skel"></div><div class="cm-kpi skel"></div></div>'
+            f'<p class="cm-rule">{tx["rule"]}</p>'
+            f'<div class="cm-classes" id="cm-classes" role="group" aria-label="{tx["byclass"]}"></div>'
+            f'<div class="cm-bar" id="cm-bar">'
+            f'<input id="cm-q" type="search" placeholder="{tx["q"]}" aria-label="{tx["q"]}" autocomplete="off">'
+            f'<select id="cm-fc" aria-label="{tx["allc"]}"></select><select id="cm-fs" aria-label="{tx["alls"]}"></select>'
+            f'<select id="cm-ft" aria-label="{tx["allt"]}"></select><select id="cm-fst" aria-label="{tx["allst"]}"></select>'
+            f'<select id="cm-ff" aria-label="{tx["field"]}"></select><select id="cm-so" aria-label="{tx["so0"]}"></select>'
+            f'<button type="button" id="cm-rst">{tx["rst"]}</button></div>'
+            f'<div class="cm-legend">{legend}</div>'
+            f'<div class="cm-tw"><table class="cm-t"><thead id="cm-th"></thead><tbody id="cm-bd"><tr><td class="cm-load">{tx["loading"]}</td></tr></tbody></table></div>'
+            f'<div class="cm-more" id="cm-more"></div>'
+            f'<p class="cm-foot"><span id="cm-upd"></span> {tx["privacy"]}</p>'
+            f'<dialog class="cm-dlg" id="cm-dlg"><div class="cm-dh" id="cm-dh"></div><div class="cm-db" id="cm-db"></div></dialog>'
+            f'<noscript><p>{tx["offline"]}</p></noscript>'
+            f'<script>{_CACHE["core"]}</script>'
+            f'<script>var CMD={json.dumps(data, ensure_ascii=False, separators=(",", ":"))};</script><script>{JS}</script>')
+
+
+JS = r"""
+(function(){
+var D=CMD,T=D.t,C=CERT,$=function(id){return document.getElementById(id)},S=[],PAGE=50,shown=PAGE,AT=null;
+var esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
+var fill=function(s,o){return s.replace(/\{(\w+)\}/g,function(_,k){return o[k]})};
+var cname=function(k){return D.cols[k][0]},cshort=function(k){return D.cols[k][1]};
+var ini=function(n){var w=String(n).split(' ');return (w[1]?w[1][0]:'')+(w[0]?w[0][0]:'')};
+var tname=function(sl){return D.tn[sl]?D.tn[sl][0]:sl};
+var fmtD=function(d){if(!d)return '';var p=String(d).slice(0,10).split('-');return p[2]+'.'+p[1]+'.'+p[0]};
+function respOf(s,k){var tr=s.tracks[k];if(tr&&tr.teacher)return {list:[tr.teacher],own:1};return {list:(D.dflt[s.cls]||{})[k]||[],own:0}}
+var TEACH=[];
+function opts(){
+  var keep={};['cm-fc','cm-fs','cm-ft','cm-fst','cm-ff','cm-so'].forEach(function(id){keep[id]=$(id).value});
+  $('cm-fc').innerHTML='<option value="">'+esc(T.allc)+'</option>'+D.classes.map(function(c){return '<option>'+esc(c)+'</option>'}).join('');
+  $('cm-fs').innerHTML='<option value="">'+esc(T.alls)+'</option>'+C.COLS.map(function(k){return '<option value="'+k+'">'+esc(cname(k))+'</option>'}).join('');
+  $('cm-ft').innerHTML='<option value="">'+esc(T.allt)+'</option>'+TEACH.map(function(s){return '<option value="'+esc(s)+'">'+esc(tname(s))+'</option>'}).join('');
+  $('cm-fst').innerHTML='<option value="">'+esc(T.allst)+'</option>'+'grbyo'.split('').map(function(k){return '<option value="'+k+'">'+esc(T['s_'+k])+'</option>'}).join('');
+  $('cm-ff').innerHTML='<option value="">'+esc(T.allf)+'</option><option value="1">'+esc(T.f1)+'</option><option value="0">'+esc(T.f0)+'</option>';
+  $('cm-so').innerHTML=['so0','so3','so1','so2'].map(function(k,i){return '<option value="'+['0','3','1','2'][i]+'">'+esc(T[k])+'</option>'}).join('');
+  for(var id in keep)$(id).value=keep[id]||(id==='cm-so'?'0':'');
+}
+function readUrl(){try{var p=new URLSearchParams(location.search);[['q','cm-q'],['c','cm-fc'],['s','cm-fs'],['t','cm-ft'],['st','cm-fst'],['f','cm-ff'],['o','cm-so']].forEach(function(a){var v=p.get(a[0]);if(v!=null)$(a[1]).value=v})}catch(_){}}
+function writeUrl(){try{var p=new URLSearchParams();[['q','cm-q'],['c','cm-fc'],['s','cm-fs'],['t','cm-ft'],['st','cm-fst'],['f','cm-ff'],['o','cm-so']].forEach(function(a){var v=$(a[1]).value;if(v&&!(a[0]==='o'&&v==='0'))p.set(a[0],v)});history.replaceState(null,'',location.pathname+(p.toString()?'?'+p:'')+location.hash)}catch(_){}}
+function kpis(){
+  var has=S.filter(function(s){return s.cnt>0}).length,valid=0,now=C.today();
+  S.forEach(function(s){C.COLS.forEach(function(k){(s.certs[k]||[]).forEach(function(c){if(C.valid(c,now))valid++})})});
+  var sen=S.filter(function(s){return s.grade>=10}),pct=sen.length?Math.round(sen.filter(function(s){return s.cnt>0}).length/sen.length*100):0;
+  var fld=S.filter(function(s){return s.req}).length;
+  $('cm-kpis').innerHTML=[[has,T.k1],[valid,T.k2],[pct+'%',T.k3],[fld,T.k4]].map(function(x){return '<div class="cm-kpi"><b>'+x[0]+'</b><span>'+esc(x[1])+'</span></div>'}).join('');
+}
+function classes(){
+  var fc=$('cm-fc').value;
+  $('cm-classes').innerHTML=D.classes.map(function(c){
+    var st=S.filter(function(s){return s.cls===c}),n=st.filter(function(s){return s.cnt>0}).length,p=st.length?n/st.length*100:0;
+    return '<button type="button" class="cm-ch'+(fc===c?' on':'')+'" data-c="'+esc(c)+'" aria-pressed="'+(fc===c)+'" title="'+esc(fill(T.cls_n,{a:n,b:st.length}))+'"><b>'+esc(c)+'</b><i style="--p:'+p.toFixed(0)+'%"></i><small>'+n+'/'+st.length+'</small></button>'}).join('');
+}
+function filtered(){
+  var q=$('cm-q').value.trim().toLowerCase(),fc=$('cm-fc').value,fs=$('cm-fs').value,ft=$('cm-ft').value,fst=$('cm-fst').value,ff=$('cm-ff').value,so=$('cm-so').value;
+  var cols=fs?[fs]:C.COLS;
+  var r=S.filter(function(s){
+    if(q&&s.name.toLowerCase().indexOf(q)<0)return false;
+    if(fc&&s.cls!==fc)return false;
+    if(ff&&(!!s.req)!==(ff==='1'))return false;
+    if(ft&&!cols.some(function(k){return respOf(s,k).list.indexOf(ft)>=0||(s.tracks[k]&&s.tracks[k].helped===ft)}))return false;
+    if(fst&&!cols.some(function(k){return s.st[k]===fst&&(!ft||respOf(s,k).list.indexOf(ft)>=0||(s.tracks[k]&&s.tracks[k].helped===ft))}))return false;
+    return true});
+  var g=function(s){return s.st[fs]==='g'?1:0};
+  r.sort(so==='1'?function(a,b){return a.name.localeCompare(b.name)}:
+         so==='2'?function(a,b){return a.grade-b.grade||a.cls.localeCompare(b.cls)||a.name.localeCompare(b.name)}:
+         so==='3'?function(a,b){return (b.req?1:0)-(a.req?1:0)||(b.need?b.got/b.need:0)-(a.need?a.got/a.need:0)||b.cnt-a.cnt||a.name.localeCompare(b.name)}:
+         function(a,b){return (fs?g(b)-g(a):0)||b.cnt-a.cnt||b.score-a.score||b.grade-a.grade||a.name.localeCompare(b.name)});
+  return {r:r,cols:cols,ft:ft};
+}
+function cellTxt(s,k){
+  var st=s.st[k],cs=s.certs[k]||[];
+  if(st==='g'||st==='o'){var b=C.best(cs,C.today());return esc(C.label(b))+(cs.length>1?'<sup>×'+cs.length+'</sup>':'')}
+  return {r:'—',y:'…',b:'✓',n:'',e:''}[st];
+}
+function fieldChip(s){
+  if(!s.req)return '';
+  var p=s.plan,b=[p.block1,p.block2].filter(Boolean).map(function(x){return D.blocks[x]||x});
+  return '<span class="cm-fld" title="'+esc(T.field+': '+b.join(' + '))+'">'+esc(b.join(' + '))+'</span>';
+}
+function render(){
+  var x=filtered(),r=x.r,cols=x.cols,ft=x.ft,narrow=innerWidth<1000&&cols.length>3;
+  writeUrl();classes();
+  $('cm-th').innerHTML='<tr><th class="cm-rk">#</th><th class="cm-nm">'+esc(T.stu)+'</th>'+cols.map(function(k){return '<th title="'+esc(cname(k))+'">'+esc(narrow?cshort(k):cname(k))+'</th>'}).join('')+'<th>'+esc(T.tot)+'</th></tr>';
+  if(!r.length){$('cm-bd').innerHTML='<tr><td colspan="'+(cols.length+3)+'" class="cm-empty">'+esc(T.none)+'</td></tr>';$('cm-more').innerHTML='';return}
+  $('cm-bd').innerHTML=r.slice(0,shown).map(function(s,j){
+    return '<tr><td class="cm-rk">'+(j+1)+'</td><td class="cm-nm"><b>'+esc(s.name)+'</b><small>'+esc(s.cls)+fieldChip(s)+'</small></td>'+
+      cols.map(function(k){var st=s.st[k],dim=ft&&respOf(s,k).list.indexOf(ft)<0&&!(s.tracks[k]&&s.tracks[k].helped===ft)?' dim':'',
+        lab=s.name+', '+cname(k)+': '+T['s_'+st];
+        return '<td><button type="button" class="cm-c k-'+st+dim+(s.req&&s.req[k]?' need':'')+'" data-i="'+s.i+'" data-k="'+k+'" aria-label="'+esc(lab)+'" title="'+esc(T['s_'+st])+'">'+cellTxt(s,k)+'</button></td>'}).join('')+
+      '<td class="cm-tot"><b>'+s.cnt+'</b>'+(s.req?'<small>'+s.got+'/'+s.need+' '+esc(T.need)+'</small>':'')+'</td></tr>'}).join('');
+  $('cm-more').innerHTML='<span>'+esc(fill(T.count,{a:Math.min(shown,r.length),b:r.length}))+'</span>'+(shown<r.length?'<button type="button" id="cm-mb">'+esc(T.more)+'</button>':'');
+  if($('cm-mb'))$('cm-mb').onclick=function(){shown+=PAGE;render()};
+}
+function tcard(title,sl,empty,note){
+  var n=sl?tname(sl):null,ph=sl&&D.tn[sl]&&D.tn[sl][1];
+  var av=ph?'<img src="'+D.up+'photos/teachers/'+esc(sl)+'.jpg" alt="" loading="lazy">':esc(n?ini(n):'–');
+  return '<div class="cm-tch"><span class="cm-av">'+av+'</span><span><small>'+esc(title)+'</small><b>'+esc(n||empty)+'</b>'+(n&&note?'<em>'+esc(note)+'</em>':'')+'</span>'+
+    (n?'<a href="'+D.th+esc(sl)+'/" aria-label="'+esc(T.tpage+': '+n)+'">'+esc(T.tpage)+' →</a>':'')+'</div>';
+}
+function open(i,k){
+  var s=S[i],st=s.st[k],now=C.today(),tr=s.tracks[k]||{},h='';
+  $('cm-dh').className='cm-dh k-'+st;
+  $('cm-dh').innerHTML='<button type="button" class="cm-x" aria-label="'+esc(T.close)+'">×</button><small>'+esc(s.name)+' · '+esc(s.cls)+'</small><h2>'+esc(cname(k))+'</h2><p>'+esc(T['s_'+st])+'</p>';
+  var cs=(s.certs[k]||[]).slice().sort(function(a,b){return String(b.valid_to).localeCompare(String(a.valid_to))});
+  h+=cs.map(function(c){var ok=C.valid(c,now),kd=C.kind(c);
+    return '<div class="cm-cert'+(ok?'':' ex')+'"><div><small>'+esc(T[kd])+'</small><b>'+esc(C.label(c))+(kd==='ielts'&&c.level?' · '+esc(c.level):'')+'</b></div>'+
+      '<div class="cm-cr">'+(kd==='nat'&&c.result?'<span>'+esc(T.res)+': <b>'+esc(c.result)+'</b></span>':'')+(c.valid_to?'<span>'+esc(fill(ok?T.valid:T.exp,{d:fmtD(c.valid_to)}))+'</span>':'')+'</div></div>'}).join('');
+  if(st==='b'&&tr.exam_date)h+='<div class="cm-row"><span>'+esc(T.exam)+'</span><b>'+esc(fmtD(tr.exam_date))+'</b></div>';
+  if(st==='n')h+='<p class="cm-note">'+esc(T.x_n)+'</p>';
+  if(st==='e')h+='<p class="cm-note">'+esc(T.x_e)+'</p>';
+  if(cs.length)h+=tcard(T.helped,tr.helped||null,T.notrec,'');
+  if('rybo'.indexOf(st)>=0){var rp=respOf(s,k);
+    h+=rp.list.length?rp.list.map(function(sl){return tcard(T.resp,sl,'',rp.own?T.assigned:T.dflt)}).join(''):tcard(T.resp,null,T.notas,'')}
+  if(s.req){var p=s.plan;h+='<div class="cm-plan"><small>'+esc(T.field)+'</small><div><span>'+esc(T.b1)+': <b>'+esc(D.blocks[p.block1]||'—')+'</b></span><span>'+esc(T.b2)+': <b>'+esc(D.blocks[p.block2]||'—')+'</b></span><span>'+esc(T.mand)+': <b>'+esc(cname(p.native||'kaa'))+', '+esc(cname('ma'))+', '+esc(cname('tar'))+'</b></span></div></div>'}
+  else if(s.grade>=8)h+='<p class="cm-note">'+esc(T.nofield)+'</p>';
+  $('cm-db').innerHTML=h;
+  $('cm-dh').querySelector('.cm-x').onclick=function(){$('cm-dlg').close()};
+  if($('cm-dlg').showModal)$('cm-dlg').showModal();else $('cm-dlg').setAttribute('open','');
+}
+function load(){
+  var U=D.sb[0]+'/rest/v1/rpc/cert_matrix',K=D.sb[1];
+  fetch(U,{method:'POST',headers:{'Content-Type':'application/json',apikey:K,Authorization:'Bearer '+K},body:'{}'})
+  .then(function(r){if(!r.ok)throw new Error(r.status);return r.json()})
+  .then(function(raw){
+    S=C.build(raw);AT=raw.at;
+    var seen={};D.classes.forEach(function(c){var d=D.dflt[c]||{};for(var k in d)d[k].forEach(function(s){seen[s]=1})});
+    S.forEach(function(s){for(var k in s.tracks){if(s.tracks[k].teacher)seen[s.tracks[k].teacher]=1;if(s.tracks[k].helped)seen[s.tracks[k].helped]=1}});
+    TEACH=Object.keys(seen).sort(function(a,b){return tname(a).localeCompare(tname(b))});
+    opts();readUrl();kpis();render();
+    if(AT){var d=new Date(AT);$('cm-upd').textContent=fill(T.updated,{t:('0'+d.getDate()).slice(-2)+'.'+('0'+(d.getMonth()+1)).slice(-2)+'.'+d.getFullYear()+' '+('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2)})}
+  })
+  .catch(function(){$('cm-kpis').innerHTML='';$('cm-bd').innerHTML='<tr><td class="cm-empty">'+esc(T.offline)+'</td></tr>'});
+}
+$('cm-bd').addEventListener('click',function(e){var b=e.target.closest('button.cm-c');if(b)open(+b.dataset.i,b.dataset.k)});
+$('cm-dlg').addEventListener('click',function(e){if(e.target===$('cm-dlg'))$('cm-dlg').close()});
+$('cm-classes').addEventListener('click',function(e){var b=e.target.closest('button.cm-ch');if(!b)return;$('cm-fc').value=$('cm-fc').value===b.dataset.c?'':b.dataset.c;shown=PAGE;render()});
+['cm-q','cm-fc','cm-fs','cm-ft','cm-fst','cm-ff','cm-so'].forEach(function(id){$(id).addEventListener(id==='cm-q'?'input':'change',function(){shown=PAGE;render()})});
+$('cm-rst').onclick=function(){['cm-q','cm-fc','cm-fs','cm-ft','cm-fst','cm-ff'].forEach(function(id){$(id).value=''});$('cm-so').value='0';shown=PAGE;render()};
+var rw;addEventListener('resize',function(){clearTimeout(rw);rw=setTimeout(function(){if(S.length)render()},200)});
+opts();load();
+})();
+"""
