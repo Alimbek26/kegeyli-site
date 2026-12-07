@@ -89,7 +89,7 @@ async function load(id) {
 }
 
 /* ---------- small pieces ---------- */
-const photoUrl = () => PHOTO_SIGNED || (PUB && PUB.ph ? '/' + PUB.ph : '');
+const photoUrl = () => PHOTO_SIGNED || (PUB && PUB.ph ? (/^https:\/\//.test(PUB.ph) ? PUB.ph : '/' + PUB.ph) : '');
 function ageOf(d) {
   if (!d) return null;
   const b = new Date(d + 'T00:00:00'), n = new Date();

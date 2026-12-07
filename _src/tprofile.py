@@ -15,11 +15,12 @@ def small(cy, up, alt, ini=""):
     if os.path.exists(os.path.join(_PH, "teachers", s + "-s.jpg")):
         return f'<img src="{up}photos/teachers/{s}-s.jpg" alt="" width="160" height="160" loading="lazy" decoding="async">'
     return ini
-def portrait(folder, s, up, alt, cap):
-    """Profile hero photo: 3:4 portrait card that opens larger, or None."""
-    if not os.path.exists(os.path.join(_PH, folder, s + "-p.jpg")):
-        return None
-    src = f"{up}photos/{folder}/{s}-p.jpg"
+def portrait(folder, s, up, alt, cap, src=None):
+    """Profile hero photo: 3:4 portrait card that opens larger, or None. `src` = full URL of a photo kept elsewhere (Cloudflare)."""
+    if not src:
+        if not os.path.exists(os.path.join(_PH, folder, s + "-p.jpg")):
+            return None
+        src = f"{up}photos/{folder}/{s}-p.jpg"
     return (f'<button type="button" class="tpport" data-lb="{src}" data-cap="{cap}" aria-label="{alt}">'
             f'<img src="{src}" alt="{alt}" width="720" height="960" fetchpriority="high" decoding="async"><span class="tpzoom" aria-hidden="true">'
             '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg></span></button>')

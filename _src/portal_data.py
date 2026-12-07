@@ -20,10 +20,11 @@ def build(root):
         for k, r in enumerate(rs):
             st = stats[c]
             sl = CP._sslug(r)
-            ph = os.path.exists(os.path.join(root, "photos", "students", sl + ".jpg"))
+            cf = CP.PHOTOS.get(sl)
+            ph = cf["s"] if cf else ("photos/students/" + sl + ".jpg" if os.path.exists(os.path.join(root, "photos", "students", sl + ".jpg")) else "")
             ach = [{"e": a[0], "t": list(a[1]), "d": list(a[2]), "date": a[3], "link": a[5]} for a in CP.STU_ACH.get(r["n"], [])]
             out["students"][r["n"]] = {
-                "sub": r["sub"], "c": c, "ph": ("photos/students/" + sl + ".jpg") if ph else "",
+                "sub": r["sub"], "c": c, "ph": ph,
                 "test": {"date": r["date"], "g": r["g"], "t": r["t"], "ok": r.get("ok"), "qn": r.get("qn"), "s": r["s"],
                          "rank": k + 1, "n": len(rs), "cavg": st["avg"], "gavg": st["gavg"],
                          "savg": {s: list(v) for s, v in st["subj"].items()}},
