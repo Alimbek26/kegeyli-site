@@ -34,6 +34,8 @@ DATA = json.dumps({'classes': classes, 'teacher_classes': [], 'teachers': [], 's
   'cert_tracks': [{'student_id': 's0', 'subject': 'tar', 'status': 'registered', 'exam_date': d(5), 'teacher_slug': None, 'helped_slug': None, 'note': 'Qosımsha sabaq sárshembi'}],
   'cert_groups': [], 'cert_group_members': [], 'notifications': []}, ensure_ascii=False)
 DATA_OPP = json.dumps({**json.loads(DATA), 'cert_groups': GROUPS, 'cert_group_members': MEMBERS, 'cert_mocks': MOCKS, 'cert_mock_scores': SCORES}, ensure_ascii=False)
+DATA_DTM = json.dumps({**json.loads(DATA), 'cert_plans': [{'student_id': 's0', 'block1': 'ma', 'block2': 'fiz', 'native': 'kaa'},
+  {'student_id': 's1', 'block1': 'tar', 'block2': 'en', 'native': 'kaa'}]}, ensure_ascii=False)
 FAKE = open(os.path.join(HERE, 'fake-supabase.js'), encoding='utf-8').read()
 problems = []
 def need(ok, what):
@@ -182,6 +184,48 @@ with sync_playwright() as pw:
     need(any(x['name'] == 'cert_tracks' and x['op'] == 'insert' and x['v'][0]['status'] == 'registered' for x in w), '"Register" marks the student as registered with the exam date')
     p.screenshot(path=f'{OUT}/opps.png', full_page=True)
     need(not errs, f'no JavaScript errors (opportunities) {errs[:2]}')
+    ctx.close()
+    # 16. DTM points: what the certificates already guarantee out of 189
+    ctx, p, errs = page(br, 1280, URL + '#dtm', DATA_DTM)
+    p.wait_for_selector('.dtm-ks', timeout=8000); p.wait_for_timeout(300)
+    need(p.is_visible('#viewD') and p.get_attribute('#tabD', 'aria-selected') == 'true', 'DTM tab opens from its link (#dtm)')
+    rows = p.locator('.dtm-row')
+    need(rows.count() == 1 and 'Úlgieva Dana' in (rows.first.text_content() or '') and '79.2' in (rows.first.text_content() or ''),
+         'grade 11 first: history C 49.5 as 1st subject and as compulsory = 70.83 + 8.38 = 79.2')
+    need(p.locator('.dtm-nb').count() == 2, 'students without a field are listed apart (2 in grade 11)')
+    p.click('[data-dtg="all"]'); p.wait_for_timeout(200)
+    names = p.locator('.dtm-who b').all_text_contents()
+    need(names[:2] == ['Testov Aziz', 'Úlgieva Dana'], f'all grades, most guaranteed points first {names}')
+    top = p.locator('.dtm-row').first.text_content() or ''
+    need('104' in top and 'Physics' in top, 'maths A+ = 93 as 1st subject + 11 as compulsory maths = 104; next step names physics (+63)')
+    p.locator('[data-dto="0"]').click(); p.wait_for_timeout(200)
+    need(p.locator('.dtm-tbl tbody tr').count() == 5, 'opening a student shows all five places of the test with the certificate used')
+    need(p.locator('.dtm-alt span').count() >= 1, 'shows other fields with the same certificates')
+    need(p.get_attribute('[data-dto="0"]', 'aria-expanded') == 'true', 'the open row is announced to screen readers')
+    p.screenshot(path=f'{OUT}/dtm.png', full_page=True)
+    p.fill('#dtQ', 'Úlgieva'); p.wait_for_timeout(200)
+    need(p.locator('.dtm-row').count() == 1, 'search by name')
+    p.fill('#dtQ', '')
+    with p.expect_download() as dl:
+        p.click('#dtXls')
+    need(dl.value.suggested_filename.endswith('.xlsx'), 'Excel of the DTM points')
+    p.fill('#dtAdm', '2099-07-01'); p.dispatch_event('#dtAdm', 'change'); p.wait_for_timeout(200)
+    need(p.evaluate("localStorage.getItem('dtm-adm')") == '2099-07-01', 'the admission date is remembered')
+    need('104' not in (p.locator('.dtm-row').first.text_content() or ''), 'certificates that expire before the admission date stop counting')
+    p.evaluate("localStorage.removeItem('dtm-adm')")
+    p.click('#tabS'); p.wait_for_timeout(200)
+    p.locator('#rows [data-who]', has_text='Testov Aziz').click(); p.wait_for_timeout(300)
+    need('104' in (p.text_content('#sp .dtm-pn') or ''), 'the student panel shows the DTM points too')
+    p.click('#sp [data-sp="dtm"]'); p.wait_for_timeout(300)
+    need(p.is_visible('#viewD') and not p.is_visible('#sp'), 'from the panel, one tap opens the DTM tab')
+    need(not errs, f'no JavaScript errors (DTM) {errs[:2]}')
+    ctx.close()
+    ctx, p, errs = page(br, 360, URL + '#dtm', DATA_DTM)
+    p.wait_for_selector('.dtm-ks', timeout=8000); p.click('[data-dtg="all"]'); p.wait_for_timeout(300)
+    sw = p.evaluate('document.documentElement.scrollWidth')
+    need(sw <= 361, f'DTM tab on a phone: no sideways scrolling ({sw}px)')
+    p.screenshot(path=f'{OUT}/dtm-phone.png', full_page=True)
+    need(not errs, f'no JavaScript errors (DTM phone) {errs[:2]}')
     ctx.close()
     # 4. phone: cards, no sideways scroll
     ctx, p, errs = page(br, 360)

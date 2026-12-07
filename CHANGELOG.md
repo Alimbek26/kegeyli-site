@@ -2,6 +2,23 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-08: Certificate tracker: DTM points tab (what the certificates already guarantee)
+- **New tab "DTM points"** (grades 9–11). For each student with a field: how many of the 189 points the
+  certificates guarantee, a bar with the 5 places of the test (1st subject 93, 2nd 63, mother tongue, maths,
+  history 11 each), what is left for the test, and the **next step** that adds the most (a missing certificate,
+  raising a score to 65, B1 → B2, renewing one that expires before admission).
+- **Rules (2026 admission):** national certificate 65+ = full points, 46–64.9 = score ÷ 65 × full points; foreign
+  language B2+ (IELTS 5.5+) = full points, B1 (IELTS 4.0–5.0) = 75 %. SAT does not count. All numbers are in one
+  place, `portal/dtm-core.js` (`RULES`), to update when the rules change.
+- **Admission date** (1 July by default, changeable, remembered): only certificates still valid then are counted;
+  ones that expire before it are marked in red.
+- Open a student: every place with the certificate used, notes (estimate when a certificate has no score),
+  and **other fields** with the same certificates. Search, sort, grade filter, Excel. The student panel shows
+  a short DTM summary with a link to the tab. No database change: it uses the fields already saved.
+- **Tests:** `node portal/tests/unit/dtm_test.js` (21 checks of the rules) and 17 new checks in `check_certs.py`.
+- Check: Certificate tracker → DTM points. A student with maths A+ and field Maths + Physics shows 104
+  (93 + 11 for compulsory maths). Change the admission date to after a certificate's expiry: the points drop.
+
 ## 2026-12-08: Telegram messages go out on their own (no need to open the portal)
 - **Before:** reminders (tasks, exam dates, expiring certificates, group changes) reached Telegram only when
   somebody opened the portal, so on weekends they could wait for days.
