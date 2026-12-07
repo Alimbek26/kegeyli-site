@@ -79,7 +79,7 @@ var CERT = (function () {
     });
     raw.c.forEach(function (r) {
       var st = S[r[0]]; if (!st) return;
-      var c = { col: colOf(r[1], r[3]), subject: r[1], scope: r[2], type: r[3], level: r[4], result: r[5], valid_to: r[6], from: r[7] || null };
+      var c = { col: colOf(r[1], r[3]), subject: r[1], scope: r[2], type: r[3], level: r[4], result: r[5], valid_to: r[6], from: r[7] || null, id: r[8] || null, file: !!r[9] };
       if (!c.col) return;
       var add = function (k) { (st.certs[k] = st.certs[k] || []).push(c); };
       var kd = kind(c);
