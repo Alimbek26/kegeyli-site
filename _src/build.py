@@ -1569,9 +1569,9 @@ screen.colorDepth:screen.pixelDepth))+";u"+escape(document.URL)+
   </div>
   <div class="wrap"><ul class="sflinks">{foot_more}</ul></div>
   <div class="sfbar"><div class="wrap"><span>© 2022–2026 {t['brand']}. {t['rights'].replace('© 2026 ','')}</span><span>{t['footer_dir']}</span><span>{FOOT[lang][6]}: <a href="{href(lang, sub, lang, 'leadership/alimbek-jumamuratov/')}">Alimbek Jumamuratov</a></span><span class="gcv" id="gcv" hidden><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.500-7 10-7 10 7 10 7-3.500 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><span>{VIEWS_TXT[lang][0]}: <b id="gcp">…</b></span><span>{VIEWS_TXT[lang][1]}: <b id="gct">…</b></span></span><span class="onl" id="onl" hidden><i aria-hidden="true"></i>{ONLINE_TXT[lang]}: <b id="onc">1</b></span><span class="lvi"><!--LiveInternet logo--><a href="https://www.liveinternet.ru/click"
-target="_blank"><img src="https://counter.yadro.ru/logo?11.6"
-title="LiveInternet: показано число просмотров за 24 часа, посетителей за 24 часа и за сегодня"
-alt="" style="border:0" width="88" height="31"/></a><!--/LiveInternet--></span><a href="#top" class="sftop">{FOOT[lang][4]} ↑</a></div></div>
+target="_blank"><img src="https://counter.yadro.ru/logo?24.6"
+title="LiveInternet: number of visitors for today is shown"
+alt="" style="border:0" width="88" height="15"/></a><!--/LiveInternet--></span><a href="#top" class="sftop">{FOOT[lang][4]} ↑</a></div></div>
 </footer>
 
 <script>
