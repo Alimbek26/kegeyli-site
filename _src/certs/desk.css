@@ -234,3 +234,11 @@ input[type=search]{width:100%;border:1px solid #c9cde0;border-radius:9px;padding
 .byi span{color:var(--soft);font-size:13px;white-space:nowrap}
 #f-signers button{white-space:normal;line-height:1.25}
 #f-lang button{font-size:12.5px}
+/* ready-made templates */
+.tpls{display:flex;flex-wrap:wrap;gap:6px}
+.tpls button{display:flex;align-items:center;gap:6px;border:1px solid var(--line);background:#fff;border-radius:20px;padding:6px 11px;font-size:13px;font-weight:600;cursor:pointer;color:var(--ink)}
+.tpls button:hover{border-color:var(--navy);background:var(--tealbg)}
+.tpls button.on{background:var(--navy);border-color:var(--navy);color:#fff}
+.tpls .ic{font-size:15px;line-height:1}
+.designs .sw-ornament{border:3px double var(--navy);background:repeating-linear-gradient(45deg,#fffdf8 0 4px,#eef0f8 4px 5px)}
+.designs .sw-stars{border:2px dashed #c9cdea;background:radial-gradient(circle at 18% 30%,var(--gold) 0 3px,transparent 4px),radial-gradient(circle at 82% 70%,#e2683c 0 3px,transparent 4px),radial-gradient(circle at 70% 25%,#2a9bbb 0 2px,transparent 3px),#fffef9}

@@ -156,17 +156,17 @@
     return d;
   }
   function opts(list, sel, lab) { return list.map(function (x) { var v = Array.isArray(x) ? x[0] : x, l = Array.isArray(x) ? x[1] : (lab ? lab(x) : x); return '<option value="' + esc(v) + '"' + (v == sel ? " selected" : "") + ">" + esc(l) + "</option>"; }).join(""); }
-  // stored in the register's "tpl" field: design|signers|seal mark|title|subtitle|emblem watermark
-  function packTpl(f) { return [f.tpl, f.signers, f.mark ? 1 : 0, f.title || "", f.sub || "", f.bg == null ? "" : f.bg ? 1 : 0].map(function (x) { return String(x).replace(/\|/g, "/"); }).join("|"); }
+  // stored in the register's "tpl" field: design|signers|seal mark|title|subtitle|emblem watermark|no lead lines
+  function packTpl(f) { return [f.tpl, f.signers, f.mark ? 1 : 0, f.title || "", f.sub || "", f.bg == null ? "" : f.bg ? 1 : 0, f.nl ? 1 : ""].map(function (x) { return String(x).replace(/\|/g, "/"); }).join("|"); }
   function unpackTpl(s) {
     var p = String(s || "").split("|");
     var tpl = TPLS.indexOf(p[0]) >= 0 ? p[0] : "classic";
     return {tpl: tpl, signers: p[1] == "1" ? 1 : p[1] == "3" ? 3 : 2, mark: p[2] !== "0", title: p[3] || "", sub: p[4] || "",
-            bg: p[5] == "1" ? true : p[5] == "0" ? false : CERT.bgDefault(tpl)};
+            bg: p[5] == "1" ? true : p[5] == "0" ? false : CERT.bgDefault(tpl), nl: p[6] == "1"};
   }
   function certData(c) { var t = unpackTpl(c.tpl); return withTeacher(Object.assign(t, {lang: c.lang || "kaa", type: c.type, name: c.name, cls: c.cls, reason: c.reason, date: c.date, id: c.id, code: c.code, by: c.by})); }
   function designs() { return [["classic", T("d_classic"), T("d_classic_h")], ["modern", T("d_modern"), T("d_modern_h")], ["gold", T("d_gold"), T("d_gold_h")], ["uni", T("d_uni"), T("d_uni_h")], ["portrait", T("d_portrait"), T("d_portrait_h")],
-    ["emblem", T("d_emblem"), T("d_emblem_h")], ["minimal", T("d_minimal"), T("d_minimal_h")], ["ribbon", T("d_ribbon"), T("d_ribbon_h")], ["laurel", T("d_laurel"), T("d_laurel_h")]]; }
+    ["emblem", T("d_emblem"), T("d_emblem_h")], ["minimal", T("d_minimal"), T("d_minimal_h")], ["ribbon", T("d_ribbon"), T("d_ribbon_h")], ["laurel", T("d_laurel"), T("d_laurel_h")], ["ornament", T("d_ornament"), T("d_ornament_h")], ["stars", T("d_stars"), T("d_stars_h")]]; }
   var TPLS = CERT.DESIGNS.map(function (x) { return x.id; });
 
   /* ============================ printing ============================ */
@@ -310,6 +310,8 @@
       '<div class="grid cgrid"><div class="card fcard">' +
       "<h2>" + T("new_cert") + "</h2>" +
       '<div class="seg" id="f-mode"><button type="button" data-v="one">' + T("one") + '</button><button type="button" data-v="list">' + T("many") + "</button></div>" +
+      (TPLS_READY.length ? "<label>" + T("tpls") + ' <span class="hint">' + T("tpls_h") + '</span></label><div class="tpls" id="f-tpls">' +
+        TPLS_READY.map(function (x) { return '<button type="button" data-id="' + x.id + '"' + (F.tplId == x.id ? ' class="on"' : "") + '><span class="ic">' + x.ic + "</span>" + esc(x.name[LI[UI]] || x.name[1]) + "</button>"; }).join("") + "</div>" : "") +
       "<label>" + T("cert_lang") + '</label><div class="seg" id="f-lang">' + LANGS.map(function (l) { return '<button type="button" data-v="' + l[0] + '">' + l[1] + "</button>"; }).join("") + "</div>" +
       "<label>" + T("design") + '</label><div class="designs" id="f-tpl">' + designs().map(function (d) { return '<button type="button" data-v="' + d[0] + '"><div class="sw sw-' + d[0] + '"></div><b>' + d[1] + "</b><span>" + d[2] + "</span></button>"; }).join("") + "</div>" +
       '<label for="f-type">' + T("type") + '</label><select id="f-type">' + opts(TYPES, F.type, TY) + "</select>" +
@@ -341,6 +343,7 @@
       });
     }
     seg("f-mode", "mode"); seg("f-lang", "lang"); seg("f-tpl", "tpl"); seg("f-signers", "signers", Number);
+    $$("#f-tpls button").forEach(function (b) { b.onclick = function () { applyTemplate(b.dataset.id); }; });
     var fields = {"f-type": "type", "f-title": "title", "f-sub": "sub", "f-name": "name", "f-cls": "cls", "f-list": "list", "f-reason": "reason", "f-date": "date", "f-by": "by", "f-notes": "notes"};
     Object.keys(fields).forEach(function (id) {
       var el = $("#" + id), k = fields[id]; el.value = F[k];
@@ -403,14 +406,35 @@
     });
     return {rows: rows, errs: errs};
   }
+  /* ---------- ready-made templates (templates.js) ---------- */
+  var TPLS_READY = window.DESK_TEMPLATES || [];
+  function tplText(x, k, lang) { return x[k] ? (x[k][LI[lang]] || x[k][1] || "") : ""; }
+  function applyTemplate(id) {
+    var x = TPLS_READY.filter(function (t) { return t.id == id; })[0]; if (!x) return;
+    F.tplId = id; F.tplLang = F.lang; F.tpl = x.tpl; F.type = x.type; F.nl = !!x.nl; F.bg = CERT.bgDefault(x.tpl);
+    F.title = tplText(x, "title", F.lang); F.sub = tplText(x, "sub", F.lang); F.reason = tplText(x, "reason", F.lang);
+    createUI();
+    toast(T("tpl_done", {t: x.name[LI[UI]] || x.name[1]}), "ok");
+    var r = $("#f-reason"), i = F.reason.indexOf("___"); if (r && i >= 0 && window.innerWidth > 760) { r.focus(); r.setSelectionRange(i, i + 3); }
+  }
+  // the certificate language changed: texts still as the template wrote them follow the new language
+  function retranslate() {
+    var x = TPLS_READY.filter(function (t) { return t.id == F.tplId; })[0]; if (!x || F.tplLang == F.lang) return;
+    [["title", "f-title"], ["sub", "f-sub"], ["reason", "f-reason"]].forEach(function (k) {
+      if (F[k[0]] == tplText(x, k[0], F.tplLang)) { F[k[0]] = tplText(x, k[0], F.lang); $("#" + k[1]).value = F[k[0]]; }
+    });
+    F.tplLang = F.lang;
+  }
   function formCerts(sample) {
-    var base = {lang: F.lang, tpl: F.tpl, type: F.type, title: F.title.trim(), sub: F.sub.trim(), date: F.date || today(), signers: F.signers, mark: F.mark, bg: F.bg, sample: sample, by: F.by};
+    var base = {lang: F.lang, tpl: F.tpl, type: F.type, title: F.title.trim(), sub: F.sub.trim(), date: F.date || today(), signers: F.signers, mark: F.mark, bg: F.bg, nl: F.nl, sample: sample, by: F.by};
     if (F.mode == "one") return [withTeacher(Object.assign({}, base, {name: F.name.trim(), cls: F.cls.trim(), reason: F.reason.trim()}))];
     return parseList().rows.map(function (r) { return withTeacher(Object.assign({}, base, {name: r.name, cls: r.cls, reason: r.reason || F.reason.trim()})); });
   }
   var pvTimer;
   function changed(k) {
-    if (k == "tpl") { F.bg = CERT.bgDefault(F.tpl); if ($("#f-bg")) $("#f-bg").checked = F.bg; }   // each design starts with its own emblem setting
+    if (k == "tpl") { F.bg = CERT.bgDefault(F.tpl); if ($("#f-bg")) $("#f-bg").checked = F.bg; }
+    if (k == "lang") retranslate();
+    if (k == "type" && F.tplId) { F.tplId = null; F.nl = false; $$("#f-tpls button").forEach(function (b) { b.classList.remove("on"); }); }   // own choice: back to a normal certificate   // each design starts with its own emblem setting
     LS.set("desk_form", {lang: F.lang, tpl: F.tpl, type: F.type, signers: F.signers, mark: F.mark, bg: F.bg, by: F.by, mode: F.mode});
     $("#one-box").hidden = F.mode != "one"; $("#list-box").hidden = F.mode != "list";
     if ($("#sg-h")) $("#sg-h").textContent = F.signers == 3 && !teacherOf(F.by) ? T("sign3_h") : F.signers == 2 && !leaderOf(F.by) ? T("sign2_h") : "";

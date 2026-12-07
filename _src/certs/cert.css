@@ -17,7 +17,7 @@
 .cert .hd>div{text-align:left}
 .cert .sc{font:700 4.1mm/1.2 Inter,Arial,sans-serif;letter-spacing:.45mm;color:var(--navy);max-width:150mm}
 .cert .rg{font:400 3mm/1.3 Inter,Arial,sans-serif;color:#5b6180;margin-top:.8mm;letter-spacing:.15mm}
-.cert .tt{margin:2mm 0 0;font:700 17mm/1 "Noto Serif",Georgia,serif;letter-spacing:3.2mm;color:var(--navy);padding-left:3.2mm}
+.cert .tt{white-space:nowrap;margin:2mm 0 0;font:700 17mm/1 "Noto Serif",Georgia,serif;letter-spacing:3.2mm;color:var(--navy);padding-left:3.2mm}
 .cert .st{font:italic 400 6mm/1.2 "Noto Serif",Georgia,serif;color:var(--gold);margin-top:2mm}
 .cert .ld{font:400 4.2mm/1.3 Inter,Arial,sans-serif;color:#4a5070;margin-top:5mm;letter-spacing:.1mm}
 .cert .ld2{margin-top:2.5mm}
@@ -140,3 +140,20 @@
 .cert-laurel .tt{color:#8a6a22;margin-top:0;font-size:15mm}
 .cert-laurel .st{color:var(--navy)}
 .cert-laurel .mn{inset:13mm 30mm 21mm}
+/* ornament: geometric border band (navy rhombs, gold centres) */
+.cert-ornament{background:#fffdf8}
+.cert-ornament .orn{position:absolute;inset:0;width:100%;height:100%}
+.cert-ornament .mt-t{top:18mm}.cert-ornament .mt-b{bottom:18mm}
+.cert-ornament .mt{left:20mm;right:20mm}
+.cert-ornament .mn{inset:20mm 30mm 22mm}
+.cert-ornament .tt{font-size:15mm;letter-spacing:2.6mm}
+.cert-ornament .emb{width:125mm}
+/* stars: bright and friendly, for younger students */
+.cert-stars{background:#fffef9}
+.cert-stars .str{position:absolute;inset:0;width:100%;height:100%}
+.cert-stars .sfr{position:absolute;inset:8mm;border:.9mm dashed #c9cdea;border-radius:9mm}
+.cert-stars .mt{display:none}
+.cert-stars .tt{color:#e2683c;letter-spacing:2.4mm}
+.cert-stars .st{color:var(--navy);font-style:normal;font-weight:700;font-family:Inter,Arial,sans-serif;font-size:5.4mm}
+.cert-stars .nm{border-bottom:.6mm dotted var(--gold)}
+.cert-stars .mn{inset:16mm 32mm 20mm}
