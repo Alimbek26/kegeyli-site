@@ -60,7 +60,7 @@ var DTM = (function () {
     plan = plan || st.plan;
     if (!plan || !plan.block1 || !plan.block2) return null;
     var nat = plan.native || 'kaa';
-    var colOfBlock = function (b) { var c = C.BLOCK_COL[b]; return c === 'ONA' ? nat : (c || null); };
+    var colOfBlock = function (b) { var c = C.BLOCK_COL[b]; if (c === undefined && C.COLS.indexOf(b) >= 0) c = b; return c === 'ONA' ? nat : (c || null); };
     var P = [
       { id: 'b1', block: plan.block1, col: colOfBlock(plan.block1), max: RULES.b1 },
       { id: 'b2', block: plan.block2, col: colOfBlock(plan.block2), max: RULES.b2 },

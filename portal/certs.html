@@ -12,7 +12,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap&subset=cyrillic,latin-ext" rel="stylesheet">
 <link rel="stylesheet" href="style.css?v=20261207q">
 <link rel="stylesheet" href="records.css?v=20261206w">
-<link rel="stylesheet" href="certs.css?v=20261208t">
+<link rel="stylesheet" href="certs.css?v=20261208x">
 </head>
 <body>
 <header class="top">
@@ -35,6 +35,7 @@
 <button type="button" role="tab" id="tabG" aria-selected="false"><span data-icon="calendar" data-size="16"></span> <span data-i18n="cg_tab_groups">Preparation groups</span></button>
 <button type="button" role="tab" id="tabO" aria-selected="false"><span data-icon="star" data-size="16"></span> <span data-i18n="op_tab">Opportunities</span></button>
 <button type="button" role="tab" id="tabD" aria-selected="false"><span data-icon="chart" data-size="16"></span> <span data-i18n="dtm_tab">DTM points</span></button>
+<button type="button" role="tab" id="tabU" aria-selected="false"><span data-icon="grad" data-size="16"></span> <span data-i18n="otm_tab">Universities</span></button>
 <button type="button" role="tab" id="tabI" aria-selected="false"><span data-icon="upload" data-size="16"></span> <span data-i18n="ci_tab">Import</span></button>
 <button type="button" role="tab" id="tabC" aria-selected="false"><span data-icon="check" data-size="16"></span> <span data-i18n="cc_tab">Data check</span> <em class="ct-tabn" id="ccN" hidden></em></button>
 <button type="button" role="tab" id="tabR" aria-selected="false"><span data-icon="chart" data-size="16"></span> <span data-i18n="cr_tab">Report</span></button>
@@ -94,6 +95,7 @@
 </section>
 <section id="viewO" hidden></section>
 <section id="viewD" hidden></section>
+<section id="viewU" hidden></section>
 <section id="viewI" hidden></section>
 <section id="viewC" hidden></section>
 <section id="viewR" hidden></section>
@@ -101,13 +103,14 @@
 <dialog id="dlg" class="ct-dlg"></dialog>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0"></script>
 <script src="i18n.js?v=20261208b"></script>
-<script src="certs-i18n.js?v=20261208w"></script>
+<script src="certs-i18n.js?v=20261208y"></script>
 <script src="config.js?v=20261207q"></script>
 <script src="records.js?v=20261207q"></script>
 <script src="cert-core.js?v=20261207s"></script>
-<script src="dtm-core.js?v=20261208d"></script>
-<script src="certs.js?v=20261208m"></script>
-<script src="certs-groups.js?v=20261208m"></script>
+<script src="dtm-core.js?v=20261208e"></script>
+<script src="uni-core.js?v=20261208a"></script>
+<script src="certs.js?v=20261208x"></script>
+<script src="certs-groups.js?v=20261208x"></script>
 <script src="certs-add.js?v=20261208b"></script>
 <script src="certs-pro.js?v=20261208g"></script>
 <script src="certs-xlsx.js?v=20261208g"></script>
@@ -116,7 +119,8 @@
 <script src="certs-report.js?v=20261208b"></script>
 <script src="certs-attend.js?v=20261208b"></script>
 <script src="certs-opps.js?v=20261208h"></script>
-<script src="certs-dtm.js?v=20261208f"></script>
+<script src="certs-dtm.js?v=20261208g"></script>
+<script src="certs-uni.js?v=20261208b"></script>
 <script src="certs-panel.js?v=20261208s"></script>
 </body>
 </html>

@@ -205,7 +205,8 @@ function dtDetail(x, adm, T) {
     ${dtWiBox(x)}
     ${alt.length ? `<div class="dtm-alt"><small>${esc(t('dtm_alt'))}</small>${alt.map(a => `<span class="${a.sure > r.sure ? 'up' : ''}">${esc(blockName(a.a))} + ${esc(blockName(a.b))} <b>${esc(dtShort(a.sure))}</b>${a.sure > r.sure ? ` <em>+${esc(dtShort(a.sure - r.sure))}</em>` : ''}</span>`).join('')}</div>` : ''}
     <div class="dtm-acts"><button type="button" class="btn ghost sm" data-dts="${x.s.id}">${icon('user', 15)} ${esc(t('dtm_open_st'))}</button>
-      <button type="button" class="btn ghost sm" data-dtc="${x.s.id}">${icon('paste', 15)} ${esc(t('dtm_copy'))}</button></div></div>`;
+      <button type="button" class="btn ghost sm" data-dtc="${x.s.id}">${icon('paste', 15)} ${esc(t('dtm_copy'))}</button>
+      ${typeof univFor === 'function' ? `<button type="button" class="btn sm" data-dtu="${x.s.id}">${icon('grad', 15)} ${esc(t('otm_go'))}</button>` : ''}</div></div>`;
 }
 // "What if": try another field and one more certificate; nothing is saved
 function dtWiBox(x) {
@@ -259,6 +260,7 @@ function onDtClick(e) {
   }
   if (b.dataset.dto !== undefined) { const x = DT.rows[+b.dataset.dto]; DT.open = DT.open === x.s.id ? null : x.s.id; dtDraw();
     const el = document.querySelector(`[data-dto="${b.dataset.dto}"]`); if (el) el.focus(); return; }
+  if (b.dataset.dtu) return univFor(b.dataset.dtu);
   if (b.dataset.dtc) { const x = DT.rows.find(y => y.s.id === b.dataset.dtc); if (x) dtCopy(x); return; }
   if (b.dataset.dts) { const s = DT.S.find(x => x.id === b.dataset.dts); if (s) openPanel(s); return; }
   if (b.dataset.dtn !== undefined) { const s = DT.none[+b.dataset.dtn]; if (s) openPanel(s); }

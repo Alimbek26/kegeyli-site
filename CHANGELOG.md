@@ -2,6 +2,22 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-08: Certificate tracker: Universities tab (where can a student study?)
+- **New tab "Universities".** For a student, every direction of the 2026 admission (5,747 directions,
+  106 universities) is scored with **its own two subjects** and the student's real certificates, then compared with
+  last year's grant and contract pass scores: "enough already" (green, with the points to spare), "+N on the test"
+  (yellow: still possible with the test) or "out of reach". Best options first.
+- Filters: their field / all fields (other fields may score better with the same certificates), form of study,
+  language (incl. Karakalpak groups), region, search; compare with certificates + test, or with their target.
+  **Any score** mode: type a score (and subjects) to see every direction it would have reached, for any pupil.
+  Excel of the list. From a student in the DTM tab, "Universities →" opens their list.
+- **Official data only**, from the testing agency (Bilim va malakalarni baholash agentligi): the 2026 pass scores
+  (data.egov.uz, open dataset 4-007-0006) and the 2026/2027 "Fanlar majmuasi" (subjects of each direction).
+  Not from oliygoh.uz: its terms forbid copying its data with scripts. 25 directions not in the official
+  subjects list are left out. Creative-exam directions are not shown (their points can't be counted).
+- Check: Certificate tracker → Universities → a student with maths A+ and IELTS 6.5 shows Maths + English
+  directions with "enough" for a grant where the 2026 grant score was 167 or less.
+
 ## 2026-12-08: DTM points: fix: compulsory subjects get the full 11 for any certificate
 - **Mistake fixed:** for the compulsory subjects (mother tongue, maths, history) any valid certificate, even C,
   gives the full 11 points. Before, a score below 65 was counted in proportion (e.g. 58 gave 9.82). The
