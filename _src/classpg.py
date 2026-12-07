@@ -204,8 +204,14 @@ def _date(d, i):
 _PHS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "photos", "students")
 def _sslug(r):
     return r["sub"].rstrip("/").split("/")[-1]
+# Photos kept in Cloudflare R2 (slug -> {"s": 320px square, "p": 720x960 portrait}); local photos/ files still work.
+with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "student_photos.json"), encoding="utf-8") as _f:
+    PHOTOS = json.load(_f)
 def _sav(r, up):
     """Square photo for student cards, or initials."""
+    cf = PHOTOS.get(_sslug(r))
+    if cf:
+        return f'<img class="cf" src="{cf["s"]}" alt="" width="320" height="320" loading="lazy" decoding="async">'
     if os.path.exists(os.path.join(_PHS, _sslug(r) + ".jpg")):
         return f'<img src="{up}photos/students/{_sslug(r)}.jpg" alt="" width="320" height="320" loading="lazy" decoding="async">'
     return esc(_ini(r["n"]))
@@ -320,7 +326,7 @@ def student_body(sub, lang, h, up, ctx, email):
              else f'<span class="tpchip">{sv(TP.I_STAR, 16)} {T["top"][i].format(k=place, n=len(tested))}</span>')
     chips = (f'<a class="tpchip lead" href="{h(csub(c))}">{sv(TP.I_USR, 16)} {T["pupil"][i].format(c=c)}</a>' + medal
              + (f'<a class="tpchip" href="{h(TP.sub_of(j))}">{sv(TP.I_TEAM, 16)} {T["head"][i]}: {esc(TP.name(j, lang))}</a>' if j is not None else ""))
-    port = TP.portrait("students", _sslug(r), up, esc(r["n"]), esc(r["n"] + " · " + c))
+    port = TP.portrait("students", _sslug(r), up, esc(r["n"]), esc(r["n"] + " · " + c), (PHOTOS.get(_sslug(r)) or {}).get("p"))
     share = f'<div class="tpqs"><button type="button" class="tpq" id="tpsh">{sv(TP.I_SHARE, 18)}<span>{X["share"][i]}</span></button><span id="tpok" role="status"></span></div>'
     hero = (f'<p class="rsback"><a href="{h(csub(c))}">← {T["cls"][i].format(c=c)}</a></p>'
             f'<div class="tphero{" hasp" if port else ""}" style="--ac:{col}">{port or f'<div class="tpav"><span>{esc(_ini(r["n"]))}</span></div>'}<div class="tpht"><h2>{esc(r["n"])}</h2><div class="tpchips">{chips}</div>{share}</div></div>')
@@ -478,7 +484,7 @@ CSS = """
 .kgsts{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px;margin-top:14px}
 .kgst{position:relative;display:flex;align-items:center;gap:10px;padding:10px 12px 14px;border-radius:14px;border:1px solid var(--line);background:var(--card);text-decoration:none;color:var(--ink);overflow:hidden}
 .kgst:hover{border-color:var(--ac)}.kgst[hidden]{display:none}
-.kgsa{width:40px;height:40px;flex:none;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:14px;color:var(--ac);background:color-mix(in srgb,var(--ac) 14%,transparent)}
+.kgsa{width:44px;height:44px;overflow:hidden;flex:none;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:14px;color:var(--ac);background:color-mix(in srgb,var(--ac) 14%,transparent)}.kgsa img{width:100%;height:100%;object-fit:cover;display:block}.kgsa img.cf{transform:scale(1.5);transform-origin:50% 38%}.kgsa:has(img){box-shadow:0 0 0 2px var(--card,#fff),0 0 0 4px color-mix(in srgb,var(--ac) 55%,transparent)}
 .kgst span:nth-child(2){display:flex;flex-direction:column;min-width:0}.kgst b{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.kgst small{color:var(--soft);font-size:12.5px;font-weight:600}
 .kgst i{position:absolute;left:0;bottom:0;height:4px;width:var(--w);background:var(--ac);opacity:.75}
 .kgleg{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;margin:6px 0 10px}.kgleg span::before{content:"";display:inline-block;width:14px;height:10px;border-radius:3px;margin-right:6px;vertical-align:0}

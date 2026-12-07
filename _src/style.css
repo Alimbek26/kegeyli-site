@@ -2765,7 +2765,7 @@ a.alsecchip{text-decoration:none}
 .kgsts{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px;margin-top:14px}
 .kgst{position:relative;display:flex;align-items:center;gap:10px;padding:10px 12px 14px;border-radius:14px;border:1px solid var(--line);background:var(--card);text-decoration:none;color:var(--ink);overflow:hidden}
 .kgst:hover{border-color:var(--ac)}.kgst[hidden]{display:none}
-.kgsa{width:40px;height:40px;flex:none;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:14px;color:var(--ac);background:color-mix(in srgb,var(--ac) 14%,transparent)}
+.kgsa{width:44px;height:44px;overflow:hidden;flex:none;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:14px;color:var(--ac);background:color-mix(in srgb,var(--ac) 14%,transparent)}.kgsa img{width:100%;height:100%;object-fit:cover;display:block}.kgsa img.cf{transform:scale(1.5);transform-origin:50% 38%}.kgsa:has(img){box-shadow:0 0 0 2px var(--card,#fff),0 0 0 4px color-mix(in srgb,var(--ac) 55%,transparent)}
 .kgst span:nth-child(2){display:flex;flex-direction:column;min-width:0}.kgst b{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.kgst small{color:var(--soft);font-size:12.5px;font-weight:600}
 .kgst i{position:absolute;left:0;bottom:0;height:4px;width:var(--w);background:var(--ac);opacity:.75}
 .kgleg{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;margin:6px 0 10px}.kgleg span::before{content:"";display:inline-block;width:14px;height:10px;border-radius:3px;margin-right:6px;vertical-align:0}
