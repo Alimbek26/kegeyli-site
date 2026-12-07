@@ -194,8 +194,8 @@ with sync_playwright() as pw:
     p.wait_for_selector('.dtm-ks', timeout=8000); p.wait_for_timeout(300)
     need(p.is_visible('#viewD') and p.get_attribute('#tabD', 'aria-selected') == 'true', 'DTM tab opens from its link (#dtm)')
     rows = p.locator('.dtm-row')
-    need(rows.count() == 1 and 'Úlgieva Dana' in (rows.first.text_content() or '') and '79.2' in (rows.first.text_content() or ''),
-         'grade 11 first: history C 49.5 as 1st subject and as compulsory = 70.83 + 8.38 = 79.2')
+    need(rows.count() == 1 and 'Úlgieva Dana' in (rows.first.text_content() or '') and '81.8' in (rows.first.text_content() or ''),
+         'grade 11 first: history C 49.5 as 1st subject (49.5 ÷ 65 × 93 = 70.83) and as compulsory (full 11) = 81.8')
     need(p.locator('.dtm-nb').count() == 2, 'students without a field are listed apart (2 in grade 11)')
     p.evaluate('window.__WRITES = []')
     p.click('[data-dtg="all"]'); p.wait_for_timeout(200)
@@ -238,7 +238,7 @@ with sync_playwright() as pw:
     p.click('#dtTfs summary'); p.fill('[data-tf="ma|fiz"]', '100'); p.dispatch_event('[data-tf="ma|fiz"]', 'change'); p.wait_for_timeout(200)
     need('Reach their target' in (p.text_content('.dtm-ks') or '') and 'Target reached (100)' in (p.locator('.dtm-row', has_text='Testov Aziz').text_content() or ''),
          'a target for one field (Maths + Physics = 100) applies only to its students')
-    need('46 more' not in (p.text_content('#dtBody') or '') and '70.8 more' in (p.text_content('#dtBody') or ''), '…other fields keep the general target')
+    need('46 more' not in (p.text_content('#dtBody') or '') and '68.2 more' in (p.text_content('#dtBody') or ''), '…other fields keep the general target')
     p.fill('[data-tf="ma|fiz"]', ''); p.dispatch_event('[data-tf="ma|fiz"]', 'change'); p.wait_for_timeout(200)
     need(p.evaluate("localStorage.getItem('dtm-tf')") == '{}', 'clearing a field target goes back to the general one')
     p.click('.dtm-cls summary'); p.wait_for_timeout(150)
@@ -263,7 +263,7 @@ with sync_playwright() as pw:
     need('Testov Aziz (10-A)' in clip and '104 / 189' in clip and '• ' in clip and 'Target 150' in clip and '<' not in clip, 'copy for parents: plain text with the points, target and next step')
     p.evaluate("document.getElementById('dtTfs').open = true"); p.fill('[data-tf="tar|en"]', '85'); p.dispatch_event('[data-tf="tar|en"]', 'change')
     p.select_option('#dtSort', 'gap'); p.wait_for_timeout(200)
-    need(p.locator('.dtm-who b').all_text_contents()[:1] == ['Úlgieva Dana'], 'sort "closest to target": 5.8 short of 85 comes before 46 short of 150')
+    need(p.locator('.dtm-who b').all_text_contents()[:1] == ['Úlgieva Dana'], 'sort "closest to target": 3.2 short of 85 comes before 46 short of 150')
     p.fill('[data-tf="tar|en"]', ''); p.dispatch_event('[data-tf="tar|en"]', 'change'); p.select_option('#dtSort', 'pts'); p.wait_for_timeout(200)
     p.evaluate('window.print = () => { window.__PRINTED = true }')
     p.click('#dtPrint'); p.wait_for_timeout(300)

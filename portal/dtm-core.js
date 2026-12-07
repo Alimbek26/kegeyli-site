@@ -3,6 +3,7 @@
 // compulsory block (mother tongue, maths, history) 10 × 1.1 = 11 each.
 // A certificate replaces the test in its subject (2026 admission rules):
 //   · national subject certificate: 65 points or more = the full points; 46–64.9 = score ÷ 65 × the full points
+//   · compulsory subjects (mother tongue, maths, history): any valid certificate (C and up) = the full 11
 //   · foreign language (national or international): B2 or higher = the full points; B1 = 75 % of them
 //     (IELTS 5.5+ counts as B2, 4.0–5.0 as B1)
 // RULES holds every number, so a change in the rules is one edit here.
@@ -12,6 +13,7 @@
 var DTM = (function () {
   var C = typeof CERT !== 'undefined' ? CERT : require('./cert-core.js');
   var RULES = { year: 2026, b1: 93, b2: 63, m: 11, total: 189, full: 65, low: 46, langB1: 0.75, ieltsB2: 5.5, ieltsB1: 4,
+                mAnyFull: true,   // compulsory: any valid certificate gives the full points
                 q: { b1: 30, b2: 30, m: 10 }, perQ: { b1: 3.1, b2: 2.1, m: 1.1 } };
   var qOf = function (p) { return p.id === 'b1' || p.id === 'b2' ? p.id : 'm'; };
   // lowest score of each national level: used only when a certificate has a level but no score
@@ -37,12 +39,13 @@ var DTM = (function () {
   }
 
   // Best points for one place in the test, counting only certificates still valid on the admission date
-  function place(st, col, max, onDate) {
+  function place(st, col, max, onDate, compulsory) {
     var out = { col: col, max: max, pts: 0, cert: null, sh: null, lost: null, unknown: 0 };
     if (!col) { out.nocert = true; return out; }   // e.g. law: no certificate exam exists
     var now = C.today();
     (st.certs[col] || []).forEach(function (c) {
       var sh = share(c); if (!sh) { out.unknown++; return; }
+      if (compulsory && RULES.mAnyFull && sh.f > 0) sh = { f: 1, why: 'full', est: sh.est, any: sh.f < 1 };
       var p = r2(sh.f * max);
       if (C.valid(c, onDate)) { if (p > out.pts || (!out.cert && p === out.pts)) { out.pts = p; out.cert = c; out.sh = sh; } }
       else if (C.valid(c, now) && (!out.lost || p > out.lost.pts)) out.lost = { cert: c, pts: p };   // valid today, expired by admission
@@ -64,7 +67,7 @@ var DTM = (function () {
       { id: 'ona', col: nat, max: RULES.m },
       { id: 'ma', col: 'ma', max: RULES.m },
       { id: 'tar', col: 'tar', max: RULES.m }
-    ].map(function (p) { var r = place(st, p.col, p.max, onDate); r.id = p.id; r.block = p.block; return r; });
+    ].map(function (p) { var r = place(st, p.col, p.max, onDate, p.id === 'ona' || p.id === 'ma' || p.id === 'tar'); r.id = p.id; r.block = p.block; return r; });
     var sure = r2(P.reduce(function (a, p) { return a + p.pts; }, 0));
     // what would add the most: a missing certificate, a higher score, B1 → B2, renewing one that expires first
     var tips = P.filter(function (p) { return !p.full; }).map(function (p) {
@@ -146,7 +149,8 @@ var DTM = (function () {
     var extra = 0, lines = [];
     r.places.forEach(function (p) {
       var v = pct && p.col ? pct[p.col] : undefined; if (p.full || v === undefined || v === null || isNaN(v)) return;
-      var f = v >= RULES.full ? 1 : v >= RULES.low ? v / RULES.full : 0, to = r2(f * p.max);
+      var comp = p.id === 'ona' || p.id === 'ma' || p.id === 'tar';
+      var f = v >= RULES.full || (comp && RULES.mAnyFull && v >= RULES.low) ? 1 : v >= RULES.low ? v / RULES.full : 0, to = r2(f * p.max);
       if (to > p.pts) { extra = r2(extra + to - p.pts); lines.push({ id: p.id, col: p.col, block: p.block, pct: v, from: p.pts, to: to }); }
     });
     return { sure: r.sure, total: r2(r.sure + extra), extra: extra, lines: lines };
