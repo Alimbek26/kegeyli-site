@@ -149,3 +149,133 @@ dialog.py-dlg.wide { width: min(760px, calc(100% - 20px)); }
   .py-scale span { height: 46px; }
 }
 @media (prefers-reduced-motion: reduce) { .py-time, button.py-sv { transition: none; } }
+
+/* ===== teacher referrals (psych-refs.js, sql/52). Every class starts with py-rf- ===== */
+.py-count.red { background: var(--red); color: #fff; }
+.avatar.py-av.sm { width: 34px; height: 34px; font-size: 12.5px; }
+.py-rf-wrap { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+.py-rf-form { padding: 20px 22px 22px; display: grid; gap: 4px; }
+.py-rf-head { display: flex; gap: 12px; align-items: flex-start; margin-bottom: 6px; }
+.py-rf-head > svg { flex: none; color: var(--teal); background: var(--tealbg); border-radius: 12px; padding: 9px; width: 42px; height: 42px; }
+.py-rf-head h2 { margin: 0 0 2px; font-size: 19px; }
+.py-rf-head p { margin: 0; }
+.py-rf-step { border-top: 1px solid var(--line); padding: 16px 0 4px; }
+.py-rf-step h3 { display: flex; align-items: center; gap: 10px; font-size: 15px; margin: 0 0 10px; }
+.py-rf-step h3 b { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--teal); color: #fff; font-size: 12.5px; flex: none; }
+.py-rf-step > p { margin: -4px 0 10px; }
+
+/* step 1: who */
+.py-rf-q { margin: 0; }
+.py-rf-res { margin-top: 10px; }
+.py-rf-res-t { font-size: 12px; font-weight: 700; color: var(--soft); text-transform: uppercase; letter-spacing: .03em; margin: 4px 0 8px; }
+.py-rf-people { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 6px; max-height: 300px; overflow-y: auto; padding: 2px; }
+.py-rf-person { display: flex; gap: 9px; align-items: center; text-align: left; background: var(--card); border: 1px solid var(--line); border-radius: 12px;
+  padding: 7px 10px; font: inherit; color: inherit; cursor: pointer; transition: border-color .15s, background .15s; }
+.py-rf-person:hover { border-color: var(--teal); background: var(--tealbg); }
+.py-rf-person:focus-visible { outline: 3px solid var(--gold); outline-offset: 1px; }
+.py-rf-person > span { display: flex; flex-direction: column; min-width: 0; }
+.py-rf-person b { font-size: 13.5px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.py-rf-person small { color: var(--soft); font-size: 12px; }
+.py-rf-pupil { display: flex; gap: 12px; align-items: center; padding: 10px 12px; border: 1.5px solid var(--teal); background: var(--tealbg); border-radius: 14px; }
+.py-rf-pupil > span { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.py-rf-warn { display: flex; gap: 8px; align-items: center; color: #a06a00; background: var(--goldbg); border-radius: 10px; padding: 8px 10px; font-size: 13px; margin: 8px 0 0; }
+
+/* step 2: concerns */
+.py-rf-concerns { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+.py-rf-c { display: flex; gap: 9px; align-items: center; text-align: left; padding: 10px 12px; border: 1.5px solid var(--line); border-radius: 12px;
+  background: var(--card); color: inherit; font: inherit; font-size: 13.5px; font-weight: 600; cursor: pointer; transition: border-color .15s, background .15s, transform .1s; }
+.py-rf-c:hover { border-color: var(--teal); }
+.py-rf-c:active { transform: scale(.98); }
+.py-rf-c:focus-visible { outline: 3px solid var(--gold); outline-offset: 1px; }
+.py-rf-c.on { border-color: var(--teal); background: var(--tealbg); color: var(--teal); box-shadow: inset 0 0 0 1px var(--teal); }
+.py-rf-e { font-size: 20px; line-height: 1; }
+
+/* step 3: urgency */
+.py-rf-urg { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.py-rf-u { position: relative; margin: 0 !important; cursor: pointer; }
+.py-rf-u input { position: absolute; opacity: 0; pointer-events: none; }
+.py-rf-u > span { display: flex; flex-direction: column; gap: 3px; height: 100%; padding: 11px 12px; border: 1.5px solid var(--line); border-radius: 12px; transition: border-color .15s, background .15s; }
+.py-rf-u b { font-size: 14px; }
+.py-rf-u small { color: var(--soft); font-size: 12px; font-weight: 400; line-height: 1.35; }
+.py-rf-u:hover > span { border-color: var(--teal); }
+.py-rf-u input:focus-visible + span { outline: 3px solid var(--gold); outline-offset: 1px; }
+.py-rf-u-normal input:checked + span { border-color: var(--green); background: var(--greenbg); }
+.py-rf-u-soon input:checked + span { border-color: var(--gold); background: var(--goldbg); }
+.py-rf-u-urgent input:checked + span { border-color: var(--red); background: var(--redbg); }
+.py-rf-danger { display: flex; gap: 10px; align-items: flex-start; margin-top: 10px; padding: 12px 14px; border-radius: 12px; background: var(--red); color: #fff; font-size: 13.5px; line-height: 1.45; }
+.py-rf-danger svg { flex: none; margin-top: 1px; }
+
+/* step 4: details */
+.py-rf-hints { margin: 0 0 8px; padding-left: 18px; color: var(--soft); font-size: 13px; display: grid; gap: 2px; }
+.py-rf-count { text-align: right; margin-top: 3px; }
+.py-rf-switch { position: relative; display: flex !important; gap: 10px; align-items: center; cursor: pointer; font-weight: 500; margin-top: 10px; }
+.py-rf-switch input { position: absolute; opacity: 0; pointer-events: none; }
+.py-rf-sw { flex: none; width: 40px; height: 23px; border-radius: 12px; background: var(--line); position: relative; transition: background .15s; }
+.py-rf-sw::after { content: ""; position: absolute; top: 3px; left: 3px; width: 17px; height: 17px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, .25); transition: transform .15s; }
+.py-rf-switch input:checked + .py-rf-sw { background: var(--teal); }
+.py-rf-switch input:checked + .py-rf-sw::after { transform: translateX(17px); }
+.py-rf-switch input:focus-visible + .py-rf-sw { outline: 3px solid var(--gold); outline-offset: 2px; }
+.py-rf-privacy { display: flex; gap: 8px; align-items: center; color: var(--teal); background: var(--tealbg); border-radius: 10px; padding: 9px 12px; font-size: 13px; font-weight: 600; margin: 14px 0 4px; }
+.py-rf-send { width: 100%; justify-content: center; padding: 13px; font-size: 15px; margin-top: 6px; }
+
+/* sent */
+.py-rf-done { padding: 30px 24px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.py-rf-done h2 { margin: 8px 0 0; }
+.py-rf-done p { margin: 0 0 10px; color: var(--soft); max-width: 420px; }
+.py-rf-tick { width: 72px; height: 72px; border-radius: 50%; display: grid; place-items: center; background: var(--greenbg); color: var(--green); animation: py-rf-pop .35s ease-out; }
+@keyframes py-rf-pop { from { transform: scale(.6); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+.py-rf-urgent-note { display: flex; gap: 8px; align-items: flex-start; text-align: left; color: var(--red) !important; background: var(--redbg); border-radius: 10px; padding: 10px 12px; }
+
+/* my referrals */
+.py-rf-mine { padding: 14px 16px; }
+.py-rf-item { padding: 12px 0; border-bottom: 1px solid var(--line); display: grid; gap: 6px; }
+.py-rf-item:last-child { border-bottom: 0; }
+.py-rf-item.fresh { background: linear-gradient(90deg, var(--goldbg), transparent 75%); padding-left: 8px; border-radius: 8px; }
+.py-rf-item-h { display: flex; gap: 6px 8px; align-items: baseline; flex-wrap: wrap; }
+.py-rf-item-h .badge { margin-left: auto; }
+.py-rf-item .btn { justify-self: start; }
+.py-rf-chips { display: flex; flex-wrap: wrap; gap: 5px; }
+.py-rf-chip { display: inline-flex; gap: 4px; align-items: center; font-size: 12px; font-weight: 600; padding: 3px 9px; border-radius: 20px; background: var(--bg); border: 1px solid var(--line); }
+.badge.py-rf-u-normal { background: var(--greenbg); color: var(--green); }
+.badge.py-rf-u-soon { background: var(--goldbg); color: #a06a00; }
+.badge.py-rf-u-urgent { background: var(--redbg); color: var(--red); }
+
+/* progress line */
+.py-rf-steps { list-style: none; margin: 4px 0 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.py-rf-steps li { position: relative; display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 11.5px; color: var(--soft); text-align: center; }
+.py-rf-steps li::before { content: ""; position: absolute; top: 9px; left: -50%; width: 100%; height: 2px; background: var(--line); z-index: 0; }
+.py-rf-steps li:first-child::before { display: none; }
+.py-rf-steps li.done::before, .py-rf-steps li.now::before { background: var(--teal); }
+.py-rf-steps i { position: relative; z-index: 1; width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; background: var(--card); border: 2px solid var(--line); color: #fff; }
+.py-rf-steps li.done i { background: var(--teal); border-color: var(--teal); }
+.py-rf-steps li.now i { border-color: var(--teal); box-shadow: 0 0 0 4px var(--tealbg); }
+.py-rf-steps li.now:last-child i { background: var(--green); border-color: var(--green); box-shadow: none; }
+.py-rf-steps li.now span { color: var(--teal); font-weight: 700; }
+
+/* psychologist: inbox */
+.py-rf-inbox { display: grid; gap: 12px; }
+.py-rf-card { padding: 16px 18px 16px 22px; position: relative; overflow: hidden; display: grid; gap: 8px; }
+.py-rf-card::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 5px; background: var(--green); }
+.py-rf-k-soon::before { background: var(--gold); }
+.py-rf-k-urgent::before { background: var(--red); }
+.py-rf-card.is-new { box-shadow: 0 0 0 1.5px var(--teal), var(--shadow); }
+.py-rf-card-h { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+.py-rf-card-who { display: flex; gap: 10px; align-items: center; min-width: 0; }
+.py-rf-card-who > span { display: flex; flex-direction: column; min-width: 0; }
+.py-rf-card-who b { font-size: 16px; }
+.py-rf-new { color: var(--teal); font-size: inherit; }
+.py-rf-note { margin: 0; padding: 10px 12px; background: var(--bg); border-radius: 10px; border-left: 3px solid var(--line); }
+.py-rf-meta, .py-rf-hist, .py-rf-talk { display: flex; flex-wrap: wrap; gap: 4px 6px; align-items: center; margin: 0; }
+.py-rf-hist { color: #a06a00; }
+.py-rf-talk { color: var(--teal); font-weight: 600; }
+.py-rf-quick { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 2px; }
+.py-rf-quick .chip { cursor: pointer; font: inherit; font-size: 12.5px; text-align: left; }
+
+@media (max-width: 900px) { .py-rf-wrap { grid-template-columns: 1fr; } }
+@media (max-width: 520px) {
+  .py-rf-form { padding: 16px; }
+  .py-rf-urg { grid-template-columns: 1fr; }
+  .py-rf-concerns { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .py-rf-card { padding: 14px 14px 14px 18px; }
+}
+@media (prefers-reduced-motion: reduce) { .py-rf-tick { animation: none; } .py-rf-c, .py-rf-person { transition: none; } }

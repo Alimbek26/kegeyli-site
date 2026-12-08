@@ -6,7 +6,8 @@ const $ = (id) => document.getElementById(id);
 let ME = null, PSY = false, ADMIN = false, PUPIL = null;
 let STAFF = [], NAMES = {};
 let SLOTS = [], QUESTIONS = [], PNOTES = [], SURVEYS = [], ANSWERS = [];      // psychologist
-let OPEN = [], MYTALKS = [], MYQ = [], MYSURV = [];                         // students
+let OPEN = [], MYTALKS = [], MYQ = [], MYSURV = [];
+let REFS = [];                                                               // referrals (psych-refs.js, sql/52)                         // students
 const NF = { q: '', sid: null };
 const QF = { st: 'new' };
 const GRADES = [5, 6, 7, 8, 9, 10, 11];
@@ -78,7 +79,13 @@ async function load() {
     ]);
     SLOTS = a.data || []; QUESTIONS = b.data || []; PNOTES = c.data || []; SURVEYS = d.data || []; ANSWERS = e.data || [];
     SLOTS.forEach(x => ids.add(x.psy_id)); PNOTES.forEach(x => ids.add(x.psy_id));
-  } else {
+  }
+  if (PSY || ADMIN || isStaff(ME.profile)) {   // the psychologist and admins: every referral; a teacher: their own (the database decides)
+    const r = await fetchAll(() => sb.from('psy_referrals').select('*').order('created_at', { ascending: false }).order('id'));
+    REFS = r.data || [];
+    REFS.forEach(x => { ids.add(x.referred_by); ids.add(x.handled_by); });
+  }
+  if (!PSY && !ADMIN) {
     const [o, m, q, v] = await Promise.all([sb.rpc('psy_open_slots'), sb.rpc('psy_my_talks'), sb.rpc('psy_my_questions'), sb.rpc('psy_survey_list')]);
     OPEN = o.data || []; MYTALKS = m.data || []; MYQ = q.data || []; MYSURV = v.data || [];
   }
@@ -89,13 +96,15 @@ async function reload() { await load(); route(); }
 
 /* ---------------- routing ---------------- */
 function tabsFor() {
-  if (PSY || ADMIN) return ['talks', 'box', 'notes', 'psurveys', 'stats'].concat(ADMIN ? ['staff'] : []);
+  if (PSY) return ['talks', 'refs', 'box', 'notes', 'psurveys', 'stats'].concat(ADMIN ? ['staff'] : []);
+  if (ADMIN) return ['talks', 'refs', 'box', 'notes', 'psurveys', 'stats', 'staff', 'refer'];
   if (PUPIL) return ['book', 'ask', 'surveys'];
+  if (isStaff(ME.profile)) return ['refer', 'ask'];
   return ['ask'];
 }
 function route() {
   const tabs = tabsFor();
-  const h = location.hash.slice(1);
+  const [h, arg] = location.hash.slice(1).split(':');   // #refer:<pupil id> opens the form with that pupil
   const tab = tabs.includes(h) ? h : tabs[0];
   const now = new Date();
   const badge = {
@@ -103,9 +112,12 @@ function route() {
     box: QUESTIONS.filter(q => q.status === 'new').length,
     notes: PNOTES.filter(n => n.follow_up && n.follow_up <= localDay()).length,
     ask: MYQ.filter(q => q.answer && !q.seen).length,
-    surveys: MYSURV.length
+    surveys: MYSURV.length,
+    refs: REFS.filter(r => r.status === 'new').length,
+    refer: REFS.filter(r => r.referred_by === ME.user.id && r.reply && r.status !== 'withdrawn' && !refSeen(r)).length
   };
-  $('tabs').innerHTML = tabs.map(k => `<a href="#${k}" class="${k === tab ? 'on' : ''}"${k === tab ? ' aria-current="page"' : ''}>${esc(t('py_tab_' + k))}${badge[k] ? ` <b class="py-count">${badge[k]}</b>` : ''}</a>`).join('');
+  const urgentNew = REFS.some(r => r.status === 'new' && r.urgency === 'urgent');
+  $('tabs').innerHTML = tabs.map(k => `<a href="#${k}" class="${k === tab ? 'on' : ''}"${k === tab ? ' aria-current="page"' : ''}>${esc(t('py_tab_' + k))}${badge[k] ? ` <b class="py-count${k === 'refs' && urgentNew ? ' red' : ''}">${badge[k]}</b>` : ''}</a>`).join('');
   $('sub').textContent = t(PSY ? 'py_sub_psy' : ADMIN ? 'py_sub_admin' : 'py_sub');
   $('acts').innerHTML = PSY ? `<button type="button" class="btn sm" id="aSlot">${icon('plus', 16)} ${esc(t('py_slot_add'))}</button>
     <button type="button" class="btn sm ghost" id="aNote">${icon('edit', 16)} ${esc(t('py_note_add'))}</button>` : '';
@@ -113,12 +125,12 @@ function route() {
   $('hero').innerHTML = PSY || ADMIN ? '' : heroHtml();
   if (!PSY && !ADMIN) fillAvatars($('hero'));
   ({ talks: viewTalks, box: viewBox, notes: viewNotes, psurveys: viewSurveysPsy, stats: viewStats, staff: viewStaff,
-     book: viewBook, ask: viewAsk, surveys: viewSurveysStudent })[tab]();
+     book: viewBook, ask: viewAsk, surveys: viewSurveysStudent, refs: viewRefs, refer: () => viewRefer(arg) })[tab]();
   if (!PSY) readOnly($('view'));
 }
 
 // admins who are not the psychologist only look: the database refuses their writes, so the buttons go too
-const WRITE_CTRL = '[data-set],[data-del],[data-pcancel],[data-note],[data-ans],[data-hide],[data-qnote],[data-add-for],#svNew,#svTpl,[data-open],[data-close-sv],[data-edit],[data-copy],[data-delsv]';
+const WRITE_CTRL = '[data-rx],[data-set],[data-del],[data-pcancel],[data-note],[data-ans],[data-hide],[data-qnote],[data-add-for],#svNew,#svTpl,[data-open],[data-close-sv],[data-edit],[data-copy],[data-delsv]';
 function readOnly(root) {
   root.querySelectorAll(WRITE_CTRL).forEach(el => el.remove());
   root.querySelectorAll('.py-filters:empty').forEach(el => el.remove());
@@ -656,7 +668,8 @@ async function viewStats() {
     <div class="py-tiles">${tile('check', 'py_k_done', st.talks_done, 'green')}${tile('users', 'py_k_students', st.students_seen)}
       ${tile('calendar', 'py_k_booked', st.talks_booked, 'gold')}${tile('x', 'py_k_missed', st.talks_missed, st.talks_missed ? 'red' : '')}
       ${tile('chat', 'py_k_q', st.questions)}${tile('alert', 'py_k_q_open', st.questions_open, st.questions_open ? 'gold' : 'green')}
-      ${tile('quiz', 'py_k_sv', st.surveys)}${tile('file', 'py_k_sv_ans', st.survey_answers)}</div>
+      ${tile('quiz', 'py_k_sv', st.surveys)}${tile('file', 'py_k_sv_ans', st.survey_answers)}
+      ${st.referrals !== undefined ? tile('flag', 'py_k_refs', st.referrals) + tile('bell', 'py_k_refs_open', st.referrals_open, st.referrals_open ? 'gold' : 'green') : ''}</div>
     <div class="py-two mt">
       <div class="card"><div class="card-h"><h2>${icon('chart', 18)} ${esc(t('py_k_months'))}</h2></div>${bars(st.by_month, mon)}</div>
       <div class="card"><div class="card-h"><h2>${icon('users', 18)} ${esc(t('py_k_grades'))}</h2></div>${bars(st.by_grade, (g) => t('py_grade_n', { g }))}</div>
