@@ -37,6 +37,10 @@ the database schema or deleting data. Never commit secrets. Keep CHANGELOG.md up
   write through `forum_guest_thread()`/`forum_guest_reply()`/`forum_guest_like()`/`forum_guest_report()`; website
   reads `forum_public_home()`/`forum_public_threads()`/`forum_public_thread()`. Admin switch `forum_settings.guest_mode`
   (instant | approve | off). In forum.js use `who(row)` (not `person(id)`) for authors, guests have no profile.
+- **Chat**: portal `chat.html`/`chat.js` (labels `chat-i18n.js`, prefix `ch_`, styles `chat.css` prefix `ct-`), database
+  `portal/sql/40-chat.sql`. Rules only in the database: `chat_can_read/_write/_moderate()`; writing only through
+  `chat_send()`; private chats only between students (`chat_dm()`), admin reads them but cannot write. Page reads
+  `chat_rooms_list()` / `chat_messages_list()`; Realtime on `chat_messages` + 8 s polling. Needs sql/38 (text filter).
 - **Absences**: Google Apps Script + Sheet (`_src/certs/Absence.gs`, `AbsBot.gs`), parents' form `absence/`,
   staff desk `absence-desk/` (own username/password).
 - **Teacher check-in bot** (@kegeyliqm_qatnas_bot): separate Apps Script, not in this repo; the website reads its
@@ -61,5 +65,5 @@ the database schema or deleting data. Never commit secrets. Keep CHANGELOG.md up
   08 can't be re-run after 09 (09 widened `events_public()`).
 - `node portal/tests/unit/dtm_test.js`: DTM point rules. `node portal/tests/unit/blog_test.js`: blog Markdown safety. `node portal/tests/unit/uni_test.js`: university matching.
 - `node --experimental-strip-types portal/tests/functions/notify_test.mjs`: the notify function with a fake database.
-- `python3 portal/tests/ui/check_pages.py`, `check_tasks.py`, `check_certs.py`, `check_students.py`, `check_blog.py`, `check_blog_site.py`, `check_forum_site.py` (both need a build): pages in headless Chrome with
+- `python3 portal/tests/ui/check_pages.py`, `check_tasks.py`, `check_certs.py`, `check_students.py`, `check_blog.py`, `check_blog_site.py`, `check_forum_site.py` (both need a build), `check_chat.py`: pages in headless Chrome with
   `fake-supabase.js` (set `CHROME=/usr/bin/google-chrome` if Playwright's own browser is missing).

@@ -253,6 +253,7 @@ NAV_ICON = {
  "certdesk": (_I('<rect x="3" y="4" width="18" height="13" rx="2"/><path d="M7 9h10M7 12h5"/><circle cx="16" cy="17" r="3"/><path d="M14.500 19.500L14 22l2-1 2 1-.5-2.500"/>'), "#353E81"),
  "classes": (_I('<circle cx="8" cy="8" r="3"/><circle cx="16" cy="8" r="3"/><path d="M2 20c.5-3.500 3-5.500 6-5.500 1.500 0 2.800.5 3.800 1.300M22 20c-.5-3.500-3-5.500-6-5.500-3 0-5.500 2-6 5.500"/>'), "#2a7fd1"),
  "study": (_I('<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.500 2M9 2h6"/>'), "#d97706"),
+ "chat": (_I('<path d="M4 5h16v11H8l-4 4z"/><path d="M8 9h8M8 12h5"/>'), "#0e7490"),
  "forum": (_I('<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.500l1.400-4.900A8 8 0 1 1 21 12z"/><path d="M8.500 10.500h7M8.500 14h4.500"/>'), "#7c3aed"),
  "about": (_I('<path d="M3 21h18"/><path d="M5 21V10l7-5 7 5v11"/><path d="M9 21v-6h6v6"/><path d="M12 5V2"/>'), "#0b5f78"),
  "subjects": (_I('<path d="M9 3h6"/><path d="M10 3v6L4.5 19a1.5 1.5 0 0 0 1.3 2.2h12.4a1.5 1.5 0 0 0 1.3-2.2L14 9V3"/><path d="M7.5 15h9"/>'), "#047857"),
@@ -1145,6 +1146,7 @@ NAVG = {
  "abroad": ("Qabıllaw", "Admission", "Qabul", "Приём"),
  "parents": ("Ata-analar", "Parents", "Ota-onalar", "Родителям"),
 }
+CHAT_NAME = ("Oqıwshılar chatı", "Student chat", "O‘quvchilar chati", "Чат учеников")
 FORUM_NAME = ("Oqıwshılar forumı", "Student forum", "O‘quvchilar forumi", "Форум учеников")
 
 def teach_tabs(sub, lang, h):
@@ -1247,6 +1249,7 @@ def page(lang, sub=""):
         (href(lang, sub, lang, "leadership/"), t["lead_h"], "leadership/", "leadership"),
         (href(lang, sub, lang, KG.SUB), KG.NAME[i], KG.SUB, "classes"), (href(lang, sub, lang, "timetable/"), TT_TXT["title"][i], "timetable/", "timetable"), (href(lang, sub, lang, CAL.SUB), CAL.NAME[i], CAL.SUB, "calendar"), (href(lang, sub, lang, GAL.SUB), GAL.NAME[i], GAL.SUB, "gallery"), (href(lang, sub, lang, "study/"), STD.NAME[i], "study/", "study"),
         (href(lang, sub, lang, FRM.SUB), FRM.NAME[i], FRM.SUB, "forum"),
+        (f"{up}portal/chat.html?lang={lang}", CHAT_NAME[i], "", "chat"),
         (href(lang, sub, lang, "achievements/"), ACH.NAME["achievements/"][i], "achievements/", "results"),
         (href(lang, sub, lang, CMX.SUB), CMX.NAME[i], CMX.SUB, "certmatrix"),
         (href(lang, sub, lang, CPG.SUB), CPG.NAME[i], CPG.SUB, "prepgroups"),
@@ -1266,7 +1269,7 @@ def page(lang, sub=""):
         return bool(s_ and (s_ == sub or (s_ == ALU.SUB and (sub in ALU.PSUBS or sub in ALU.CSUBS or sub in ALU.SSUBS)) or (s_ == CLB.SUB and (sub == CLB.JSUB or sub in CLB.CSUBS)) or (s_ == CSL.SUB and sub == CRD.SUB) or (s_ == SEM.SUB and sub in SEM.PSUBS) or (s_ == "news/" and sub in NW.PSUBS) or (s_ == "abroad/" and sub in AB.GROUP) or (s_ == "achievements/" and sub in ACH.SUBS) or (s_ == "canteen/" and sub in CN.SUBS) or (s_ == "results/" and sub in RS.SUBS) or (s_ == "teachers/" and (sub in TP.SUB or sub in ("teachers/class-teachers/", "teachers/by-class/", SEM.SUB, TEAM.SUB, MON.SUB, HRS.SUB))) or (s_ == KG.SUB and sub in KG.SUBS) or (s_ == "leadership/" and sub in LP.SUB) or (s_ == "documents/" and sub.startswith("documents/"))))
     NI = {x[3]: x for x in navitems}
     groups = [("school", NAVG["school"][i], "about", ["about", "history", "leadership", "teachers", "subjects", "news", "blog", "partners", "jobs"]),
-              ("students", NAVG["students"][i], "timetable", ["timetable", "classes", "calendar", "events", "blog", "forum", "clubs", "projects", "games", "study", "canteen"]),
+              ("students", NAVG["students"][i], "timetable", ["timetable", "classes", "calendar", "events", "blog", "forum", "chat", "clubs", "projects", "games", "study", "canteen"]),
               ("results", NAVG["results"][i], "results", ["results", "certmatrix", "prepgroups", "tests", "graduates", "alumni", "verify", "certdesk"]),
               ("abroad", NAVG["abroad"][i], "abroad", ["admission", "dtm", "abroad", "counseling", "curricula"]),
               ("parents", NAVG["parents"][i], "parents", ["parents", "announcements", "events", "absence", "documents", "policies", "donate", "contact"])]

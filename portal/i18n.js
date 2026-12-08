@@ -258,6 +258,8 @@ const TR = {
   tk_n_blog_new: L('Blogta jańa jazba jarıyalandı', 'New blog post published', 'Blogda yangi maqola chiqdi', 'В блоге новая запись'),
   tk_n_blog_comment: L('Blogta jańa pikir', 'New blog comment', 'Blogda yangi izoh', 'Новый комментарий в блоге'),
   bl_title: L('Blog', 'Blog', 'Blog', 'Блог'),
+  ch_title: L('Chat', 'Chat', 'Chat', 'Чат'),
+  tk_n_chat_report: L('Chatta shaǵım', 'Chat message reported', 'Chatda shikoyat', 'Жалоба в чате'),
   tk_n_forum_hidden: L('Forumda jazba jasırıldı (3 shaǵım)', 'Forum post hidden (3 reports)', 'Forumda xabar yashirildi (3 shikoyat)', 'Сообщение на форуме скрыто (3 жалобы)'),
   fg_guest: L('sayt qonaǵı', 'website guest', 'sayt mehmoni', 'гость сайта'),
   fg_guest_t: L('Mektep saytınan kirmey jazılǵan', 'Written on the school website without signing in', 'Maktab saytidan kirmasdan yozilgan', 'Написано на сайте школы без входа'),

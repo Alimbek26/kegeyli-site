@@ -474,6 +474,7 @@ function navHtml(active, profile) {
   if (member) items.push(['blog.html', 'edit', 'bl_title']);   // school blog (sql/37)
   if (FEATURES.lessons) items.push(['learn.html', 'book', 'lessons']);
   if (FEATURES.forum) items.push(['forum.html', 'chat', 'forum']);
+  if (member && FEATURES.chat) items.push(['chat.html', 'chat', 'ch_title']);   // student chat (sql/40)
   if (member) items.push(['teachers.html', 'grad', 'te_title']);
   if (member) items.push(['workers.html', 'tool', 'wk_menu']);   // technical staff (sql/17)
   if (staff) items.push(['files.html', 'upload', 'fl_title']);
@@ -563,6 +564,7 @@ const FEATURES = {
   overview: false,       // admin "Overview" statistics page
   lessons: false,        // lesson library
   forum: true,           // school discussion forum
+  chat: true,            // student chat (sql/40, chat.html)
   students: true,        // school records: student database (staff only) — needs sql/06
   personal_data: false   // date of birth, phones, address, parents: OFF until the director approves the consent text
 };
