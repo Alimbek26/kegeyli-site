@@ -67,6 +67,8 @@ the database schema or deleting data. Never commit secrets. Keep CHANGELOG.md up
   orbit data CelesTrak → wheretheiss.at → copy fetched at build time. Sky maths in `MODEL`
   (tested in `portal/tests/unit/space_test.js`), page code in `APP`; NASA picture of the day (`APOD_KEY`), ISS from
   api.wheretheiss.at, star map iframe from virtualsky.lco.global. Students' photos: list `OBS`, files in photos/space/.
+  **Aral Sea from space** (space/aral/): `_src/spacearal.py` (prefix `ar-`), pictures photos/space/aral/<year>.jpg on one
+  frame (57.8–62.2 E, 42.3–46.9 N, 660×970); add a year = new picture + `DATES` + `AREA`.
 - **Games** (`games/`): hub `_src/games.py`, Maths sprint `sprint.py`, quiz games `gamepages.py` and the biology diagram
   game `gamebio.py` (prefix `bio-`) on the 60-second engine `quizkit.py`; leaderboards sql/10, sql/11, sql/41.
 - **Absences**: Google Apps Script + Sheet (`_src/certs/Absence.gs`, `AbsBot.gs`), parents' form `absence/`,
