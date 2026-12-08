@@ -84,14 +84,16 @@ document.querySelectorAll('input[name=qm]').forEach(function(r){r.onchange=funct
 function view(id){['msSetup','msPlay','msRes'].forEach(function(x){$(x).hidden=x!=id})}
 function setStreak(){$('msStreak').textContent=streak;$('msStk').classList.toggle('fire',streak>=5)}
 function next(){q++;var t=0;do{cur=gen(mode,q);t++}while(used[cur.k]&&t<25);used[cur.k]=1;
- $('msQ').innerHTML=cur.p;var o=$('qzOpts');o.innerHTML=cur.o.map(function(x,k){return '<button type="button" class="qzo" data-i="'+k+'"><kbd>'+(k+1)+'</kbd><span>'+x+'</span></button>'}).join('');o.className='qzopts'+(cur.cls?' '+cur.cls:'')}
-function pick(k){if(run!==1||!cur)return;var bs=document.querySelectorAll('#qzOpts .qzo');if(!bs[k])return;run='w';tries++;
- if(k==cur.a){score++;streak++;if(streak>bstreak)bstreak=streak;$('msScore').textContent=score;setStreak();bs[k].classList.add('ok');beep(streak>=5?1046:784,.09);
+ $('msQ').innerHTML=cur.p;var o=$('qzOpts');o.innerHTML=cur.html||cur.o.map(function(x,k){return '<button type="button" class="qzo" data-i="'+k+'"><kbd>'+(k+1)+'</kbd><span>'+x+'</span></button>'}).join('');o.className='qzopts'+(cur.cls?' '+cur.cls:'')}
+/* answers are found by data-i, so a question may draw its own answers (e.g. parts of a diagram, cur.html) */
+function ob(i){return document.querySelector('#qzOpts .qzo[data-i="'+i+'"]')}
+function pick(k){if(run!==1||!cur)return;var b=ob(k);if(!b)return;run='w';tries++;
+ if(k==cur.a){score++;streak++;if(streak>bstreak)bstreak=streak;$('msScore').textContent=score;setStreak();b.classList.add('ok');beep(streak>=5?1046:784,.09);
   var g=$('msGame');g.classList.remove('bump');void g.offsetWidth;g.classList.add('bump');setTimeout(function(){if(run=='w'){run=1;next()}},260)}
- else{streak=0;setStreak();bs[k].classList.add('bad');bs[cur.a].classList.add('ok');miss.push([cur.rq||cur.p,cur.o[cur.a],cur.o[k]]);beep(196,.15);try{navigator.vibrate&&navigator.vibrate(60)}catch(e){}
-  setTimeout(function(){if(run=='w'){run=1;next()}},900)}}
+ else{streak=0;setStreak();b.classList.add('bad');ob(cur.a).classList.add('ok');if(cur.reveal){var rv=document.createElement('div');rv.className='qzrev';rv.innerHTML=cur.reveal;$('msQ').appendChild(rv)}miss.push([cur.rq||cur.p,cur.o[cur.a],cur.o[k]]);beep(196,.15);try{navigator.vibrate&&navigator.vibrate(60)}catch(e){}
+  setTimeout(function(){if(run=='w'){run=1;next()}},cur.wait||900)}}
 $('qzOpts').addEventListener('click',function(e){var b=e.target.closest('.qzo');if(b)pick(+b.dataset.i)});
-document.addEventListener('keydown',function(e){if(run!==1)return;if(/^[1-4]$/.test(e.key)){pick(+e.key-1);e.preventDefault()}else if(e.key=='Escape')stop()});
+document.addEventListener('keydown',function(e){if(run!==1)return;if(/^[1-4]$/.test(e.key)&&!(cur&&cur.nokeys)){pick(+e.key-1);e.preventDefault()}else if(e.key=='Escape')stop()});
 function tick(){var left=Math.max(0,end-performance.now()),s=Math.ceil(left/1000);$('msTime').textContent=s;$('msArc').style.strokeDashoffset=119.4*(1-left/60000);$('msPlay').classList.toggle('hurry',s<=10);if(left<=0&&run!=='w')finish();else if(left<=0)setTimeout(finish,300)}
 $('msGo').onclick=function(){var n=nm.value.trim().replace(/\s+/g,' ');
  if(n.length<2){$('msMsg').textContent=T.need;nm.focus();return}
