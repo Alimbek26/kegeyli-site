@@ -46,7 +46,8 @@ the database schema or deleting data. Never commit secrets. Keep CHANGELOG.md up
   (`lib_is_librarian()`). Books are titles with a `copies` count; loans and requests are written only through `lib_issue`,
   `lib_return` (also "lost": copies − 1), `lib_reopen`, `lib_extend`, `lib_request`, `lib_request_set`. Free copies for
   members: `lib_avail()`; website-safe list without names: `lib_public_list()`. pg_cron `library-late` runs
-  `lib_remind_late()` daily 09:10 Tashkent. Imports dedupe on `import_key` (`imp:` + hash of title|author|isbn).
+  `lib_remind_late()` daily 09:10 Tashkent. Website catalogue: `_src/library.py` (library/, prefix `lbs-`, styles in
+  style.css) reads `lib_public_list()` live; its "Ask" button opens `portal/library.html#b<id>`. Imports dedupe on `import_key` (`imp:` + hash of title|author|isbn).
 - **STEM lab**: hub `_src/lab.py` (lab/, cards reuse the games `gm*` styles). Equipment catalogue `_src/stemlab.py`
   (lab/equipment/, prefix `sl`, photos in photos/stemlab/, plain list `ITEMS`). **Jet engine simulator**: `_src/jet.py`
   (lab/jet-engine/, old games/jet-engine/ redirects, prefix `je-`, only in the lab, not on the Games page). Missions + leaderboard:
@@ -91,5 +92,5 @@ the database schema or deleting data. Never commit secrets. Keep CHANGELOG.md up
   08 can't be re-run after 09 (09 widened `events_public()`).
 - `node portal/tests/unit/dtm_test.js`: DTM point rules. `node portal/tests/unit/blog_test.js`: blog Markdown safety. `node portal/tests/unit/uni_test.js`: university matching. `node portal/tests/unit/jet_test.js`: jet engine simulator physics (`_src/jet.py` MODEL). `node portal/tests/unit/circuit_test.js`: circuit builder physics.
 - `node --experimental-strip-types portal/tests/functions/notify_test.mjs`: the notify function with a fake database.
-- `python3 portal/tests/ui/check_pages.py`, `check_tasks.py`, `check_certs.py`, `check_students.py`, `check_blog.py`, `check_blog_site.py`, `check_forum_site.py` (both need a build), `check_chat.py`, `check_library.py`, `check_jet.py`, `check_enginesim.py` (need a build): pages in headless Chrome with
+- `python3 portal/tests/ui/check_pages.py`, `check_tasks.py`, `check_certs.py`, `check_students.py`, `check_blog.py`, `check_blog_site.py`, `check_forum_site.py` (both need a build), `check_chat.py`, `check_library.py`, `check_library_site.py` (needs a build), `check_jet.py`, `check_enginesim.py` (need a build): pages in headless Chrome with
   `fake-supabase.js` (set `CHROME=/usr/bin/google-chrome` if Playwright's own browser is missing).

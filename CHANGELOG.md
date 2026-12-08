@@ -2,6 +2,17 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-08: Library catalogue on the public website (library/)
+- New page kegeyliqm.uz/library/ (4 languages), in the Students menu after Chat, and in the footer.
+- Anyone can search the books (title, author, ISBN; works without typing ı, ǵ, ú…), filter by category, language and
+  grade, show only free books, sort, and open a book (cover, details, free copies). Totals on top: books, copies, free now.
+- It reads the portal library live (`lib_public_list()` from sql/42): when the librarian adds or gives out a book, the
+  website shows it at once. It never shows who has a book.
+- "Ask in the portal" opens the same book in the portal, where students press "Keep it for me". A book can be shared
+  with a link (library/?b=<id>).
+- No new SQL to run.
+- Check: kegeyliqm.uz/library/. Test: `python3 _src/build.py` then `python3 portal/tests/ui/check_library_site.py`.
+
 ## 2026-12-08: GPA calculator (abroad/gpa/)
 - New "GPA" tab in the Study abroad section (also in the footer): kegeyliqm.uz/abroad/gpa/, in all 4 languages.
 - Students tap the yearly grade (5, 4, 3, 2) for each subject in grades 9, 10 and 11 and see an estimated US GPA out of
