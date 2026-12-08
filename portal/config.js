@@ -475,6 +475,7 @@ function navHtml(active, profile) {
   if (staff) items.push(['reports.html', 'file', 'rp_title']);
   if (member && FEATURES.universities) items.push(['universities.html', 'globe', 'un_title']);
   if (member) items.push(['blog.html', 'edit', 'bl_title']);   // school blog (sql/37)
+  if (member && FEATURES.library) items.push(['library.html', 'book', 'lb_title']);   // school library (sql/42)
   if (FEATURES.lessons) items.push(['learn.html', 'book', 'lessons']);
   if (FEATURES.forum) items.push(['forum.html', 'chat', 'forum']);
   if (member && FEATURES.chat) items.push(['chat.html', 'chat', 'ch_title']);   // student chat (sql/40)
@@ -568,6 +569,7 @@ const FEATURES = {
   lessons: false,        // lesson library
   forum: true,           // school discussion forum
   chat: true,            // student chat (sql/40, chat.html)
+  library: true,         // school library (sql/42, library.html)
   students: true,        // school records: student database (staff only) — needs sql/06
   personal_data: false   // date of birth, phones, address, parents: OFF until the director approves the consent text
 };
@@ -620,7 +622,7 @@ function pageNavKey(p) {
   const f = (location.pathname.split('/').pop() || 'dashboard.html').replace('.html', '');
   return ({ dashboard: 'dashboard', tasks: 'tk_title', reports: 'rp_title', report: 'rp_title', students: 'students',
     student: isStaff(p) ? 'students' : 'sp_my', forum: 'forum', teachers: 'te_title', teacher: 'te_title', workers: 'wk_menu',
-    worker: 'wk_menu', files: 'fl_title', admin: 'admin', learn: 'lessons', universities: 'un_title', certs: 'ct_title' })[f] || '';
+    worker: 'wk_menu', files: 'fl_title', admin: 'admin', learn: 'lessons', universities: 'un_title', certs: 'ct_title', library: 'lb_title' })[f] || '';
 }
 (function instantHeader() {
   const nav = document.getElementById('nav');

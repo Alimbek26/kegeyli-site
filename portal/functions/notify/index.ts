@@ -77,6 +77,11 @@ const HEAD: Record<string, string> = {
   chat_report: "🚩 Chatta shaǵım · Chatda shikoyat",
   blog_comment: "💬 Blogta jańa pikir · Blogda yangi izoh",
   forum_hidden: "🚩 Forumda jazba jasırıldı (3 shaǵım) · Forumda xabar yashirildi (3 shikoyat)",
+  library_out: "📚 Kitapxanadan kitap aldıńız · Kutubxonadan kitob oldingiz",
+  library_late: "⏰ Kitaptı qaytarıw múddeti ótti · Kitobni qaytarish muddati o‘tdi",
+  library_ready: "📗 Kitabıńız tayar · Kitobingiz tayyor",
+  library_declined: "📕 Kitap sorawı qabıl etilmedi · Kitob so‘rovi rad etildi",
+  library_request: "📚 Kitapxanaǵa jańa soraw · Kutubxonaga yangi so‘rov",
 };
 
 async function flush() {

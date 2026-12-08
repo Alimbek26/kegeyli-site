@@ -2,6 +2,25 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-08: School library in the portal (library.html)
+- New "Kitapxana / Library" item in the portal menu, for every student and teacher.
+- Everyone: search the catalogue (title, author, ISBN, shelf; filters by category and language, "free only"), see how
+  many copies are free, press "Keep it for me" / "Join the waiting list", and see "My books" (what I have, return date,
+  late warning, my requests).
+- Librarian (and the admin): add and edit books (type an ISBN and press "Fill in" to get title, author and cover from
+  Open Library; phones with Chrome can scan the barcode), upload a cover picture, import a whole list (Excel / CSV file or
+  a table pasted from Excel / Google Sheets; books already in the catalogue are skipped), give books out to pupils (from
+  the school records), teachers or anyone else, take back, extend, mark lost (one copy fewer), undo within 7 days,
+  answer requests, statistics (by month, most borrowed, by class, by category), download everything as Excel.
+  Books that were ever lent cannot be deleted: "Write off" hides them and keeps their history.
+- Notices (bell + Telegram): book given out, book ready, request declined, new request (to the librarian), and a reminder
+  for late books every 3 days at 09:10.
+- The admin names the librarian(s) on the "Librarians" tab (teacher accounts only). Until then requests go to the admin.
+- **To switch it on:** run `portal/sql/42-library.sql` in the Supabase SQL Editor (safe to run twice). For the Telegram
+  headings of the new notices, deploy the `notify` function again (without it they arrive as "🔔 Portal").
+- Website visitors can't see the library yet; `lib_public_list()` (titles and free copies, no names) is ready for a
+  website page later.
+- Check: portal → Kitapxana. Tests: `sh portal/tests/run.sh` (security tests rls/42), `python3 portal/tests/ui/check_library.py`.
 ## 2026-12-08: Piston engine simulator with real engine sound (lab/engine/)
 - New STEM lab page, 4 languages: AngeTheGreat's open-source engine-sim (MIT licence) running in the browser. Its C++
   physics and sound were compiled to WebAssembly (files/enginesim/, how: _src/enginesim/README.md); the page adds the
