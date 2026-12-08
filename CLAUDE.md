@@ -31,6 +31,8 @@ the database schema or deleting data. Never commit secrets. Keep CHANGELOG.md up
   admin.js `loadAccounts`), `reg_after_join()` notices `reg_teacher`/`reg_conflict`/`reg_unlinked` (called from
   `reg_on_confirm` and `reg_complete`), `admin_stale_unconfirmed()` (service_role) → admin-users action `cleanup`
   (dry run first, admin button only). Dashboard `welcomeCard` (localStorage `kq-welcome-<id>`); phone `prMountPhone`.
+  Apple sign-in: same box as Google (`prMountGoogle`), button `.pr-apple` shown only if `/auth/v1/settings` says
+  `external.apple` (`prAppleEnabled`, sessionStorage `kq-apple-on`); Apple's client secret in Supabase expires every 6 months.
 - **Certificates**: one public function `cert_matrix()` feeds the website (certificates/, certificates/groups/,
   student and teacher profiles, SAT club, home wall). Colour rules are shared in `portal/cert-core.js`
   (also inlined into the website build). DTM point rules (93/63/11, 65 rule for 1st/2nd subject, any certificate = full 11 for compulsory, B1 = 75 %) are only in

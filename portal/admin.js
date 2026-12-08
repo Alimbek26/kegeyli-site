@@ -247,7 +247,7 @@ $('studentRows').addEventListener('click', async (e) => {
   $('pReset').hidden = id === ME.user.id;
   const a = ACCT[id];
   $('pAcc').hidden = !a;
-  if (a) $('pAcc').innerHTML = `<div>${esc(t('pr_acc_email', { e: a.email || '—' }))}${a.provider === 'google' ? ' · ' + esc(t('pr_acc_google')) : ''}</div>
+  if (a) $('pAcc').innerHTML = `<div>${esc(t('pr_acc_email', { e: a.email || '—' }))}${a.provider === 'google' ? ' · ' + esc(t('pr_acc_google')) : a.provider === 'apple' ? ' · ' + esc(t('pr_acc_apple')) : ''}</div>
     <div class="muted small">${esc(a.last_sign_in_at ? t('pr_acc_last', { d: fmtDate(a.last_sign_in_at) }) : t('pr_acc_never'))}</div>
     ${a.confirmed ? '' : `<div class="pr-unconf-box">${icon('alert', 15)} ${esc(t('pr_unconf_tip'))}
       <button type="button" class="btn sm ghost" id="pResend">${icon('send', 15)} ${esc(t('pr_resend_for'))}</button></div>`}`;

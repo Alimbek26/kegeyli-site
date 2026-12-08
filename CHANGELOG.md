@@ -2,6 +2,28 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-09: "Continue with Apple" on the login and registration pages
+- A black **Apple arqalı kiriw / Continue with Apple** button under the Google one (white in dark mode). It appears
+  **only when Apple is switched on in Supabase**: the page asks Supabase's public settings, so until the setup below is
+  done nobody sees it and nothing breaks. Switch `PR_APPLE_ON` in `portal/auth-tools.js` to hide it for good.
+- Apple accounts work like Google ones: email already confirmed, no role asked yet → the dashboard asks role, class
+  and name once (`finishReg`, sql/56). Apple often hides the real email (`…@privaterelay.appleid.com`) and may not
+  send a name; the name box then starts empty. Admin → People → Edit shows "Apple account".
+- No SQL. Files: `auth-tools.js`, `i18n.js` (`pr_apple`, `pr_acc_apple`), `admin.js`, `style.css` (`.pr-apple`); test
+  `check_auth.py` clicks the Apple button.
+- **How to switch on** (needs a paid Apple Developer account, 99 USD a year):
+  1. developer.apple.com → Certificates, IDs & Profiles → Identifiers: an App ID with "Sign in with Apple" ticked, then a
+     **Services ID** (e.g. `uz.kegeyliqm.portal`) → Sign in with Apple → Configure: domain
+     `giktgjvhfsijthmogjna.supabase.co`, return URL `https://giktgjvhfsijthmogjna.supabase.co/auth/v1/callback`.
+  2. Keys → new key with "Sign in with Apple" → download the `.p8` file once; note the Key ID and your Team ID.
+  3. Supabase → Authentication → Sign In / Providers → Apple: turn on, Client IDs = the Services ID, Secret Key = the
+     code made from the `.p8` file (Supabase's Apple guide has a generator). **This secret ends after 6 months**: put a
+     reminder to make a new one, or Apple sign-in stops.
+  4. Optional, for emails to hidden Apple addresses: Apple Developer → Services → Sign in with Apple for Email
+     Communication → add `kegeyliqm.uz` / `portal@kegeyliqm.uz`.
+- **How to check:** open kegeyliqm.uz/portal/ in a new tab: the Apple button is there. Press it, sign in with an
+  Apple ID, the dashboard asks role/class/name. Admin → People → Edit on that account says "Apple account".
+
 ## 2026-12-09: Registration part 3 — admin account status, notices, cleanup, welcome, phone, "name taken" help
 - **Admin → People:** a red "Email not confirmed" badge on accounts that never opened their confirmation email. In
   "Edit": the account's email, Google or email sign-in, last login, and "Send the confirmation email again".

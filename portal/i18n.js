@@ -145,6 +145,7 @@ const TR = {
 
   // registration part 2: Google, name from the class list, admin password reset (prefix pr_)
   pr_google: L('Google arqalı kiriw', 'Continue with Google', 'Google orqali kirish', 'Войти через Google'),
+  pr_apple: L('Apple arqalı kiriw', 'Continue with Apple', 'Apple orqali kirish', 'Войти через Apple'),
   pr_or: L('yamasa', 'or', 'yoki', 'или'),
   pr_pick_name: L('Atıńızdı dizimnen tabıń', 'Find your name in the list', 'Ismingizni ro‘yxatdan toping', 'Найдите себя в списке'),
   pr_pick_ph: L('— Atıńızdı saylań —', '— Choose your name —', '— Ismingizni tanlang —', '— Выберите своё имя —'),
@@ -171,6 +172,7 @@ const TR = {
   pr_resend_for: L('Tastıyıqlaw xatın qayta jiberiw', 'Send the confirmation email again', 'Tasdiqlash xatini qayta yuborish', 'Отправить письмо подтверждения снова'),
   pr_acc_email: L('Pochta: {e}', 'Email: {e}', 'Pochta: {e}', 'Почта: {e}'),
   pr_acc_google: L('Google arqalı', 'Google account', 'Google orqali', 'Через Google'),
+  pr_acc_apple: L('Apple arqalı', 'Apple account', 'Apple orqali', 'Через Apple'),
   pr_acc_last: L('Sońǵı kiriw: {d}', 'Last login: {d}', 'Oxirgi kirish: {d}', 'Последний вход: {d}'),
   pr_acc_never: L('Ele kirmegen', 'Never logged in', 'Hali kirmagan', 'Ещё не входил(а)'),
   pr_clean_h: L('Tastıyıqlanbaǵan eski akkauntlar', 'Old unconfirmed accounts', 'Tasdiqlanmagan eski hisoblar', 'Старые неподтверждённые аккаунты'),
