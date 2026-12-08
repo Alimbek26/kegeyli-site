@@ -2,6 +2,30 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-09: Password recovery by email + better login and registration
+- **Forgot password?** link on the login page → `portal/forgot.html`: type the email, get a reset link. The page gives
+  the same answer whether the account exists or not (nobody can test which emails are registered); "Send again" waits
+  60 s. The link opens `portal/reset.html`: new password twice (with a strength bar), then every other device is
+  logged out. An expired or used link shows "Get a new link". The token is removed from the address bar.
+- **Login:** an account whose email was never confirmed now says so (instead of "wrong password") and offers
+  "Send the confirmation email again". Too many tries → a clear "wait a few minutes" message.
+- **Registration:** "Did you mean …@gmail.com?" for typos (gmial.com, mail.rux …), a password strength bar, very
+  common passwords (12345678, qwerty123 …) refused, a note to use an email you can open, and "Send again" after signing up.
+- Files: `portal/forgot.html`/`forgot.js`, `portal/reset.html`/`reset.js`, shared helpers `portal/auth-tools.js`,
+  labels `pr_*` in `portal/i18n.js`, styles `pr-` in `style.css`, email texts in `portal/email-templates/`.
+  Test: `python3 portal/tests/ui/check_auth.py`. No database change.
+- **How to switch on (Supabase dashboard, once):**
+  1. Authentication → URL Configuration: Site URL `https://kegeyliqm.uz`; under Redirect URLs add
+     `https://kegeyliqm.uz/portal/**`. Without this the email link opens the home page instead of the reset page.
+  2. Authentication → Emails → SMTP Settings: switch on custom SMTP. Supabase's own sender only reaches the
+     project's team members and a few emails per hour, so pupils would not get the letter. A free option: Resend
+     (resend.com, 3,000 emails a month, add the DNS records it shows at ahost.uz, sender e.g. `portal@kegeyliqm.uz`)
+     or Brevo (300 a day). Then Authentication → Rate Limits: raise "emails per hour" (e.g. 30–60).
+  3. Authentication → Emails → Templates: paste `portal/email-templates/reset-password.html` into "Reset password"
+     and `confirm-signup.html` into "Confirm signup" (subjects are in the first lines of each file).
+- **How to check:** portal login → "Forgot password?" → your own email → open the letter → set a new password →
+  "Go to the portal". Open the same letter's link again: it says the link no longer works.
+
 ## 2026-12-09: Study timer — exam subjects (study/)
 - The subject list now has three groups: 🎯 Exams & certificates (SAT Math, SAT Reading & Writing, IELTS, TOEFL,
   CEFR Multilevel, National certificate, DTM test, Olympiad preparation, Essays & university applications),
