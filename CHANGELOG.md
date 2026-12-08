@@ -2,6 +2,13 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-08: "Your weight and age on other worlds" (space/weight/)
+- New Space corner page: enter your weight (and, if you like, your birthday) to see your weight on the Sun, the 8
+  planets, the Moon and Pluto, sorted from the Sun or by weight. Tap a world for a big panel: weight, gravity
+  (× Earth), the force in newtons, how high you could jump (animated), your age there and days to your next birthday,
+  a fun fact, and a "Share on Telegram" button. Short lessons: mass vs weight, what sets gravity, why years differ.
+- Weight and birthday are kept only on the device. Data: NASA planetary fact sheets (`WORLDS` in _src/spaceweight.py).
+- Check: kegeyliqm.uz/space/weight/ → change the weight, add a birthday, tap Mars and Jupiter.
 ## 2026-12-09: Recommendation letter desk with QR-verified letters (portal letters.html, verify/letter/)
 - **Run first:** `portal/sql/45-letters.sql` in the Supabase SQL Editor (safe to run twice). It builds on the letter
   requests from sql/27 (same table, nothing is lost) and adds a daily reminder job `letter-reminders` (09:20 Tashkent).

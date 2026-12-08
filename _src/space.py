@@ -9,6 +9,7 @@
 import json
 import spacearal as ARAL
 import spacecareers as CAREERS
+import spaceweight as WEIGHT
 
 SUB = "space/"
 L = lambda a, b, c, d: (a, b, c, d)
@@ -136,6 +137,9 @@ PAGES = [
  ("space/careers/", "👩‍🚀", "#9333ea", L("Kosmos kásipleri", "Careers in space", "Kosmos kasblari", "Космические профессии"),
   L("Qaysı kosmos kásibi saǵan say? Test, 7 kásip hám Ózbekstandaǵı baǵdarlar ótiw balları menen.", "Which space career fits you? A quiz, 7 careers and the programmes in Uzbekistan with pass scores.",
     "Qaysi kosmos kasbi senga mos? Test, 7 kasb va O‘zbekistondagi yo‘nalishlar o‘tish ballari bilan.", "Какая космическая профессия тебе подходит? Тест, 7 профессий и направления в Узбекистане с баллами.")),
+ ("space/weight/", "⚖️", "#be185d", L("Basqa planetalarda salmaǵıń", "Your weight on other worlds", "Boshqa sayyoralarda vazning", "Твой вес на других планетах"),
+  L("Ayda, Marsta, Yupiterde qansha salmaqta hám neshe jasta bolar ediń? Sekiriw biyikligi de bar.", "What would you weigh, and how old would you be, on the Moon, Mars or Jupiter? With jump heights too.",
+    "Oyda, Marsda, Yupiterda qancha vaznda va necha yoshda bo‘larding? Sakrash balandligi ham bor.", "Сколько бы ты весил и сколько тебе было бы лет на Луне, Марсе, Юпитере? И как высоко прыгнул бы.")),
  ("space/tonight/", "🌙", "#4338ca", L("Búgingi aspan", "Tonight's sky", "Bugungi osmon", "Небо сегодня"),
   L("Ay, Quyash, planetalar hám qarańǵı aspan waqtı — kez kelgen kún ushın.", "The Moon, the Sun, the planets and when it gets dark — for any date.",
     "Oy, Quyosh, sayyoralar va qorong‘i osmon vaqti — istalgan kun uchun.", "Луна, Солнце, планеты и когда стемнеет — на любую дату.")),
@@ -888,6 +892,8 @@ def body(sub, i, lang, up, href):
         inner = (f'<section class="spc-sec"><h2>✨ {t["star_h"]}</h2><p>{t["star_p"]}</p>{nojs}<div class="spc-stars on" id="spcStars"></div>'
                  f'<p class="spc-soft">{t["star_alt"]} <a href="https://stellarium-web.org/" target="_blank" rel="noopener">Stellarium Web</a></p></section>')
         return inner + more + tail + model + app
+    if sub == WEIGHT.SUB:
+        return WEIGHT.body(i, lang, up, href, more)
     if sub == CAREERS.SUB:
         return CAREERS.body(i, lang, up, href, more)
     if sub == ARAL.SUB:
