@@ -4865,3 +4865,39 @@ a.cw-c:hover{transform:translateY(-2px);box-shadow:0 10px 24px rgba(0,0,0,.08)}
 .spc-ln{display:flex;gap:12px;align-items:center;padding:12px 14px;border-radius:14px;background:var(--card);border:1px solid var(--line);color:var(--ink);text-decoration:none}
 .spc-ln>span{font-size:26px}.spc-ln small{display:block;color:var(--soft);font-size:13px}.spc-ln:hover{border-color:var(--teal)}
 @media (max-width:700px){.spc-sky,.spc-apod,.spc-links{grid-template-columns:1fr}.spc-iss{grid-template-columns:repeat(2,minmax(0,1fr))}.spc-moon svg{width:72px;height:72px}.spc-plan li{flex-direction:column;gap:2px}.spc-plan li>span:last-child{text-align:left}}
+/* Piston engine simulator (lab/engine/, _src/enginesim.py) */
+.es{display:grid;gap:14px;margin-top:8px}
+.es-bar{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end}
+.es-pick{display:grid;gap:4px;flex:1 1 260px;font-weight:600;font-size:14px}
+.es-pick select{font:inherit;font-weight:500;padding:10px 12px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--ink)}
+.es-st{margin:0;font-weight:600;color:var(--soft);min-height:1.4em}.es-st.warn{color:#b91c1c}
+.es-dash{display:grid;grid-template-columns:minmax(240px,340px) minmax(0,1fr);gap:14px;align-items:stretch;padding:16px;border:1.5px solid var(--line);border-radius:20px;background:linear-gradient(180deg,var(--tealbg),var(--card))}
+.es-tach{position:relative;aspect-ratio:1/1;width:100%}
+.es-tach canvas{width:100%;height:100%;display:block}
+.es-rpm{position:absolute;left:0;right:0;bottom:16%;text-align:center;line-height:1}
+.es-rpm b{display:block;font:800 clamp(26px,4.4vw,38px)/1 Inter,system-ui,sans-serif;font-variant-numeric:tabular-nums}
+.es-rpm small{color:var(--soft);font-weight:600}
+.es-gear{position:absolute;right:6%;top:6%;text-align:center;padding:6px 10px;border-radius:12px;background:var(--card);border:1.5px solid var(--line)}
+.es-gear small{display:block;font-size:11px;color:var(--soft);font-weight:700;text-transform:uppercase}.es-gear b{font-size:22px}
+.es-tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-content:center}
+.es-tile{padding:12px 14px;border-radius:14px;background:var(--card);border:1px solid var(--line)}
+.es-tile small{display:block;color:var(--soft);font-weight:600;font-size:12.5px}.es-tile b{font-size:22px;font-variant-numeric:tabular-nums}.es-tile i{font-style:normal;color:var(--soft);margin-left:4px;font-size:13px}
+.es-tile.low{border-color:#f59e0b}
+.es-thr{display:grid;gap:6px;padding:12px 16px;border:1.5px solid var(--line);border-radius:20px;background:var(--card);font-weight:600}
+.es-thr input{width:100%;height:36px;accent-color:#c2410c;cursor:pointer}
+.es-qk{display:flex;flex-wrap:wrap;gap:8px}
+.es-k{font:600 13px/1 Inter,system-ui,sans-serif;padding:9px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;touch-action:none;user-select:none}
+.es-k:active{background:#c2410c;color:#fff;border-color:#c2410c}
+.es-ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.es-ctl .btn{touch-action:none;user-select:none}
+.es-ctl [aria-pressed=true]{background:#c2410c;color:#fff;border-color:#c2410c}
+.es-vol{display:flex;gap:8px;align-items:center;font-weight:600;margin-left:auto;white-space:nowrap}.es-vol input{accent-color:#0b5f78}
+.es-keys{margin:0;color:var(--soft);font-size:13.5px}
+.es-sec{margin-top:26px}.es-strokes{list-style:none;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.es-strokes li{padding:14px;border-radius:16px;background:var(--card);border:1px solid var(--line)}.es-strokes p{margin:6px 0 0;color:var(--soft);font-size:14.5px}
+.es-sn{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:#c2410c;color:#fff;font-weight:800;margin-right:8px}
+.es-try li{margin:6px 0}
+.es-credit{margin-top:22px;padding:14px 16px;border-radius:16px;background:var(--tealbg);font-size:14px}.es-credit p{margin:0}
+.es-credit pre{white-space:pre-wrap;font-size:12px;max-height:240px;overflow:auto}
+@media(max-width:760px){.es-dash{grid-template-columns:1fr}.es-tach{max-width:320px;margin:0 auto}.es-strokes{grid-template-columns:repeat(2,minmax(0,1fr))}.es-vol{margin-left:0}}
+@media(max-width:420px){.es-strokes{grid-template-columns:1fr}}

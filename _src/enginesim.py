@@ -1,0 +1,209 @@
+# Piston engine simulator (lab/engine/, in the STEM lab), 4 languages, prefix es-.
+# The physics and the sound are AngeTheGreat's engine-sim (MIT licence), compiled to WebAssembly: files/enginesim/
+# (how it is built: _src/enginesim/README.md). The page only adds the controls, gauges and Web Audio playback.
+# The engine runs in a Web Worker (files/enginesim/worker.js); it lowers the physics rate itself on slow devices.
+import json
+
+SUB = "lab/engine/"
+L = lambda a, b, c, d: (a, b, c, d)
+NAME = L("Porshenli dvigatel simulyatorı", "Piston engine simulator", "Porshenli dvigatel simulyatori", "Симулятор поршневого двигателя")
+DESC = L("Haqıyqıy fizika hám dawıs: Subaru, V8, Ferrari V12 hám basqa dvigatellerdi iske túsir, gaz ber, berilisti almastır, dinamometrde quwatın ólshe.",
+         "Real physics and real sound: start a Subaru, a V8, a Ferrari V12 and more, rev them, change gears and measure the power on a dyno.",
+         "Haqiqiy fizika va ovoz: Subaru, V8, Ferrari V12 va boshqa dvigatellarni ishga tushir, gaz ber, uzatmani almashtir, dinamometrda quvvatini o‘lcha.",
+         "Настоящая физика и звук: заведи Subaru, V8, Ferrari V12 и другие моторы, газуй, переключай передачи и измеряй мощность на стенде.")
+
+T = {
+ "lead": L("Bul — haqıyqıy porshenli dvigateldiń fizikalıq modeli: hár bir cilindrde hawa hám janılǵı qalay janatuǵını esaplanadı, dawıs ta sol esaplawdan payda boladı. Dvigateldi tańla, «Iske túsiriw»di bas hám gaz ber.",
+           "This is a physical model of a real piston engine: it calculates how air and fuel burn in every cylinder, and the sound comes out of that calculation too. Pick an engine, press “Start” and give it throttle.",
+           "Bu — haqiqiy porshenli dvigatelning fizik modeli: har bir silindrda havo va yoqilg‘i qanday yonishi hisoblanadi, ovoz ham shu hisobdan chiqadi. Dvigatelni tanla, «Ishga tushirish»ni bos va gaz ber.",
+           "Это физическая модель настоящего поршневого двигателя: считается, как сгорают воздух и топливо в каждом цилиндре, и звук рождается из этого же расчёта. Выбери мотор, нажми «Запуск» и дай газу."),
+ "engine": L("Dvigatel", "Engine", "Dvigatel", "Двигатель"),
+ "start": L("Iske túsiriw", "Start", "Ishga tushirish", "Запуск"),
+ "off": L("Óshiriw", "Turn off", "O‘chirish", "Заглушить"),
+ "loading": L("Dvigatel programması júklenip atır (1,5 MB)…", "Loading the engine program (1.5 MB)…", "Dvigatel dasturi yuklanmoqda (1,5 MB)…", "Загружается программа двигателя (1,5 МБ)…"),
+ "ready": L("Tayar. Dvigateldi tańla hám «Iske túsiriw»di bas.", "Ready. Pick an engine and press “Start”.", "Tayyor. Dvigatelni tanla va «Ishga tushirish»ni bos.", "Готово. Выбери двигатель и нажми «Запуск»."),
+ "failed": L("Bul dvigateldi júklew múmkin bolmadı.", "This engine could not be loaded.", "Bu dvigatelni yuklab bo‘lmadi.", "Не удалось загрузить этот двигатель."),
+ "nowasm": L("Bul brauzer WebAssembly-dı qollamaydı. Chrome, Edge, Firefox yamasa Safari-dıń jańa versiyasın paydalanıń.", "This browser does not support WebAssembly. Please use a recent Chrome, Edge, Firefox or Safari.", "Bu brauzer WebAssembly-ni qo‘llamaydi. Chrome, Edge, Firefox yoki Safari-ning yangi versiyasidan foydalaning.", "Этот браузер не поддерживает WebAssembly. Откройте страницу в свежем Chrome, Edge, Firefox или Safari."),
+ "cyl": L("cilindr", "cylinders", "silindr", "цил."),
+ "redline": L("qızıl sızıq", "redline", "qizil chiziq", "красная зона"),
+ "throttle": L("Gaz (drossel)", "Throttle", "Gaz (drossel)", "Газ (дроссель)"),
+ "rpm": L("ayn/min", "rpm", "ayl/min", "об/мин"),
+ "speed": L("Tezlik", "Speed", "Tezlik", "Скорость"),
+ "kmh": L("km/saat", "km/h", "km/soat", "км/ч"),
+ "gear": L("Berilis", "Gear", "Uzatma", "Передача"),
+ "neutral": L("N", "N", "N", "N"),
+ "map": L("Kollektor basımı", "Manifold pressure", "Kollektor bosimi", "Давление во впуске"),
+ "torque": L("Aylandırıw momenti", "Torque", "Aylantiruvchi moment", "Крутящий момент"),
+ "power": L("Quwat", "Power", "Quvvat", "Мощность"),
+ "hp": L("a.k.", "hp", "o.k.", "л.с."),
+ "clutch": L("Ilinisiw", "Clutch", "Ilashish (mufta)", "Сцепление"),
+ "quality": L("Esaplaw sapası", "Physics quality", "Hisoblash sifati", "Точность расчёта"),
+ "gup": L("Berilis +", "Gear up", "Uzatma +", "Передача +"),
+ "gdown": L("Berilis −", "Gear down", "Uzatma −", "Передача −"),
+ "gn": L("Neytral", "Neutral", "Neytral", "Нейтраль"),
+ "clhold": L("Ilinisiw pedalı", "Clutch pedal", "Ilashish pedali", "Педаль сцепления"),
+ "dyno": L("Dinamometr: quwattı ólshew", "Dyno: measure power", "Dinamometr: quvvatni o‘lchash", "Стенд: замерить мощность"),
+ "hold": L("Usı aynalıwda uslap turıw", "Hold this rpm", "Shu aylanishda ushlab turish", "Держать эти обороты"),
+ "volume": L("Dawıs", "Volume", "Ovoz", "Громкость"),
+ "keys": L("Klaviatura: Q W E R — gaz (1% · 10% · 20% · 100%), S — starter, A — ot alıw, ↑ ↓ — berilis, Shift — ilinisiw, D — dinamometr, H — uslap turıw",
+           "Keyboard: Q W E R — throttle (1% · 10% · 20% · 100%), S — starter, A — ignition, ↑ ↓ — gears, Shift — clutch, D — dyno, H — hold",
+           "Klaviatura: Q W E R — gaz (1% · 10% · 20% · 100%), S — starter, A — o‘t oldirish, ↑ ↓ — uzatma, Shift — ilashish, D — dinamometr, H — ushlab turish",
+           "Клавиши: Q W E R — газ (1% · 10% · 20% · 100%), S — стартер, A — зажигание, ↑ ↓ — передачи, Shift — сцепление, D — стенд, H — удержание"),
+ "slow": L("Bul qurılma áste: dawıs anıq bolıwı ushın esaplaw sapası avtomat túrde azaytıldı.", "This device is slow, so the physics quality was lowered automatically to keep the sound smooth.", "Bu qurilma sekin: ovoz uzilmasligi uchun hisoblash sifati avtomatik kamaytirildi.", "Устройство медленное: точность расчёта снижена автоматически, чтобы звук не прерывался."),
+ "stalled": L("Dvigatel óship qaldı! Qaytadan «Iske túsiriw»di basıń. Berilisti ilinisiwdi basıp turıp qosıń.", "The engine stalled! Press “Start” again. Hold the clutch when you put it in gear.", "Dvigatel o‘chib qoldi! Qaytadan «Ishga tushirish»ni bosing. Uzatmani ilashishni bosib turib qo‘shing.", "Двигатель заглох! Нажмите «Запуск» ещё раз. Включайте передачу с выжатым сцеплением."),
+ "tap": L("Dawıstı esitiw ushın betti bir ret basıń.", "Tap the page once to hear the sound.", "Ovozni eshitish uchun sahifani bir marta bosing.", "Нажмите на страницу, чтобы включить звук."),
+ "how_h": L("Tórt taktlı dvigatel qalay isleydi?", "How does a four-stroke engine work?", "To‘rt taktli dvigatel qanday ishlaydi?", "Как работает четырёхтактный двигатель?"),
+ "s1": L("Sorıw", "Intake", "So‘rish", "Впуск"),
+ "s1p": L("Porshen tómenge túsedi, kirgiziw klapanı ashıq: cilindrge hawa menen janılǵı aralaspası kiredi.", "The piston moves down with the intake valve open: air and fuel are drawn into the cylinder.", "Porshen pastga tushadi, kiritish klapani ochiq: silindrga havo va yoqilg‘i aralashmasi kiradi.", "Поршень идёт вниз, впускной клапан открыт: в цилиндр входит смесь воздуха и топлива."),
+ "s2": L("Qısıw", "Compression", "Siqish", "Сжатие"),
+ "s2p": L("Eki klapan da jabıq, porshen joqarıǵa kóterilip aralaspanı 9–12 ese qısadı.", "Both valves close and the piston moves up, squeezing the mixture 9–12 times.", "Ikkala klapan yopiq, porshen yuqoriga ko‘tarilib aralashmani 9–12 marta siqadi.", "Оба клапана закрыты, поршень идёт вверх и сжимает смесь в 9–12 раз."),
+ "s3": L("Jumıs júrisi", "Power", "Ish yo‘li", "Рабочий ход"),
+ "s3p": L("Sham ushqın beredi, aralaspa janadı, ıssı gaz porshendi kúsh penen tómenge iyteredi — dvigatel tek usı taktta jumıs isleydi.", "The spark plug fires, the mixture burns and hot gas pushes the piston down hard — the only stroke that makes power.", "Sham uchqun beradi, aralashma yonadi, issiq gaz porshenni kuch bilan pastga itaradi — dvigatel faqat shu taktda ish bajaradi.", "Свеча даёт искру, смесь сгорает, горячий газ с силой толкает поршень вниз — только этот такт даёт работу."),
+ "s4": L("Shıǵarıw", "Exhaust", "Chiqarish", "Выпуск"),
+ "s4p": L("Shıǵarıw klapanı ashıladı, porshen joqarıǵa kóterilip janǵan gazdı shıǵaradı. Keyin hámmesi qaytalanadı.", "The exhaust valve opens and the piston pushes the burnt gas out. Then it all starts again.", "Chiqarish klapani ochiladi, porshen yuqoriga ko‘tarilib yongan gazni chiqaradi. Keyin hammasi takrorlanadi.", "Открывается выпускной клапан, поршень выталкивает отработавший газ. И всё повторяется."),
+ "try_h": L("Sınap kóriń", "Try this", "Sinab ko‘ring", "Попробуйте"),
+ "try": [
+   L("Bos júriste (gazsız) aynalıwdı jazıp alıń, keyin gazdı bir zamatta 100% ǵa jetkizip qoyıp jiberiń. Dawıs qalay ózgeredi?", "Note the idle rpm, then press the throttle to 100% for a moment and let go. How does the sound change?", "Salt yurishdagi aylanishni yozib oling, keyin gazni bir zumga 100% ga yetkazib qo‘yib yuboring. Ovoz qanday o‘zgaradi?", "Запишите обороты холостого хода, затем на миг дайте 100% газа и отпустите. Как меняется звук?"),
+   L("Gaz basılǵanda kollektor basımına qarań: nege ol 100 kPa (atmosfera) ǵa jaqınlasadı, al gaz jabılǵanda túsedi?", "Watch the manifold pressure: why does it rise towards 100 kPa (the air outside) with full throttle and fall when you let go?", "Gaz bosilganda kollektor bosimiga qarang: nega u 100 kPa (atmosfera) ga yaqinlashadi, gaz yopilganda esa tushadi?", "Следите за давлением во впуске: почему при полном газе оно растёт к 100 кПа (атмосфера), а при сбросе падает?"),
+   L("«Dinamometr»di basıń: ol dvigateldi qızıl sızıqqa shekem aynaldırıp, eń joqarı quwattı tabadı. Qaysı dvigatel eń quwatlı?", "Press “Dyno”: it sweeps the engine up to the redline and finds the peak power. Which engine is the strongest?", "«Dinamometr»ni bosing: u dvigatelni qizil chiziqqacha aylantirib, eng yuqori quvvatni topadi. Qaysi dvigatel eng kuchli?", "Нажмите «Стенд»: он раскрутит мотор до красной зоны и найдёт пиковую мощность. Какой двигатель самый мощный?"),
+   L("V8 penen 4 cilindrli Subaru dawısın salıstırıń. Cilindr sanı hám ot alıw tártibi dawısqa qalay tásir etedi?", "Compare the V8 with the 4-cylinder Subaru. How do the number of cylinders and the firing order change the sound?", "V8 bilan 4 silindrli Subaru ovozini solishtiring. Silindrlar soni va o‘t olish tartibi ovozga qanday ta’sir qiladi?", "Сравните V8 и четырёхцилиндровый Subaru. Как число цилиндров и порядок работы меняют звук?"),
+ ],
+ "credit": L("Dvigatel fizikası hám dawısı: AngeTheGreat (Ange Yaghi) avtorlıǵındaǵı ashıq kodlı <a href=\"https://github.com/ange-yaghi/engine-sim\" rel=\"noopener\">engine-sim</a>, MIT licenziyası. Mektep saytı ushın brauzerge (WebAssembly) kóshirildi.",
+             "Engine physics and sound: the open-source <a href=\"https://github.com/ange-yaghi/engine-sim\" rel=\"noopener\">engine-sim</a> by AngeTheGreat (Ange Yaghi), MIT licence. Brought to the browser (WebAssembly) for our school website.",
+             "Dvigatel fizikasi va ovozi: AngeTheGreat (Ange Yaghi) muallifligidagi ochiq kodli <a href=\"https://github.com/ange-yaghi/engine-sim\" rel=\"noopener\">engine-sim</a>, MIT litsenziyasi. Maktab sayti uchun brauzerga (WebAssembly) ko‘chirildi.",
+             "Физика и звук двигателя: открытый проект <a href=\"https://github.com/ange-yaghi/engine-sim\" rel=\"noopener\">engine-sim</a> автора AngeTheGreat (Ange Yaghi), лицензия MIT. Перенесён в браузер (WebAssembly) для сайта школы."),
+ "licence": L("Licenziya teksti", "Licence text", "Litsenziya matni", "Текст лицензии"),
+}
+
+# (script, label) — the engine scripts that work in the browser build, see _src/enginesim/README.md
+ENGINES = [
+ ("engines/atg-video-2/01_subaru_ej25_eh.mr", "Subaru EJ25 · flat-4 · 2.5 L"),
+ ("engines/atg-video-1/05_honda_vtec.mr", "Honda B18C VTEC · I4 · 1.8 L"),
+ ("engines/atg-video-1/04_hayabusa.mr", "Suzuki Hayabusa · I4 · 1.3 L"),
+ ("engines/atg-video-1/07_audi_i5.mr", "Audi 2.3 · inline-5"),
+ ("engines/atg-video-2/03_2jz.mr", "Toyota 2JZ · I6 · 3.0 L"),
+ ("engines/atg-video-2/04_60_degree_v6.mr", "V6 · 60°"),
+ ("engines/atg-video-2/06_even_fire_v6.mr", "V6 · even-fire"),
+ ("engines/atg-video-2/05_odd_fire_v6.mr", "V6 · odd-fire"),
+ ("engines/atg-video-2/07_gm_ls.mr", "GM LS · V8 · 5.3 L"),
+ ("engines/atg-video-2/08_ferrari_f136_v8.mr", "Ferrari F136 · V8 · 4.5 L"),
+ ("engines/atg-video-2/10_lfa_v10.mr", "Lexus LFA 1LR-GUE · V10 · 4.8 L"),
+ ("engines/atg-video-2/12_ferrari_412_t2.mr", "Ferrari 412 T2 (F1) · V12 · 3.0 L"),
+ ("engines/atg-video-1/03_harley_davidson_shovelhead.mr", "Harley-Davidson Shovelhead · V-twin"),
+ ("engines/atg-video-1/02_kohler_ch750.mr", "Kohler CH750 · V-twin (mower)"),
+ ("engines/atg-video-1/01_honda_trx520.mr", "Honda TRX520 · 1 cylinder (ATV)"),
+ ("engines/atg-video-1/08_radial_5.mr", "Radial-5 (aircraft)"),
+]
+
+LICENCE = open(__file__.replace("enginesim.py", "enginesim/LICENSE-engine-sim.txt"), encoding="utf-8").read().strip()
+
+
+def body(i, lang, up):
+    t = {k: (v[i] if not isinstance(v, list) else [x[i] for x in v]) for k, v in T.items()}
+    opts = "".join(f'<option value="{p}">{n}</option>' for p, n in ENGINES)
+    tile = lambda tid, lab, unit="": f'<div class="es-tile"><small>{lab}</small><b id="{tid}">—</b>{f"<i>{unit}</i>" if unit else ""}</div>'
+    strokes = "".join(f'<li><span class="es-sn">{n}</span><b>{t[f"s{n}"]}</b><p>{t[f"s{n}p"]}</p></li>' for n in range(1, 5))
+    tries = "".join(f"<li>{x}</li>" for x in t["try"])
+    js_t = {k: t[k] for k in ("loading", "ready", "failed", "nowasm", "cyl", "redline", "rpm", "neutral", "hp", "slow", "tap", "stalled")}
+    data = json.dumps({"t": js_t, "wk": up + "files/enginesim/worker.js", "lang": lang}, ensure_ascii=False, separators=(",", ":"))
+    lic = LICENCE.replace("&", "&amp;").replace("<", "&lt;")
+    return (f'<p class="lead2">{t["lead"]}</p>'
+            f'<div class="es" id="esTop"><noscript><p>{t["nowasm"]}</p></noscript>'
+            f'<div class="es-bar"><label class="es-pick"><span>{t["engine"]}</span><select id="esEng">{opts}</select></label>'
+            f'<button class="btn p" type="button" id="esStart" disabled>🔑 {t["start"]}</button><button class="btn s" type="button" id="esOff" disabled>⏹ {t["off"]}</button></div>'
+            f'<p class="es-st" id="esSt" role="status" aria-live="polite">{t["loading"]}</p>'
+            f'<div class="es-dash"><div class="es-tach"><canvas id="esTach" aria-hidden="true"></canvas><div class="es-rpm"><b id="esRpm">0</b><small>{t["rpm"]}</small></div>'
+            f'<div class="es-gear"><small>{t["gear"]}</small><b id="esGear">N</b></div></div>'
+            f'<div class="es-tiles">{tile("esKmh", t["speed"], t["kmh"])}{tile("esMap", t["map"], "kPa")}{tile("esTq", t["torque"], "N·m")}'
+            f'<div class="es-tile"><small>{t["power"]}</small><b id="esKw">—</b><i id="esHp">kW</i></div>{tile("esCl", t["clutch"], "%")}{tile("esQ", t["quality"], "%")}</div></div>'
+            f'<div class="es-thr"><label for="esThr">{t["throttle"]}: <b id="esThrV">0%</b></label><input type="range" id="esThr" min="0" max="100" value="0">'
+            f'<div class="es-qk">{"".join(f"<button type=button class=es-k data-thr={v}>{k} · {v}%</button>" for k, v in (("Q", 1), ("W", 10), ("E", 20), ("R", 100)))}</div></div>'
+            f'<div class="es-ctl"><button class="btn s" type="button" id="esGd">⬇ {t["gdown"]}</button><button class="btn s" type="button" id="esGn">N · {t["gn"]}</button>'
+            f'<button class="btn s" type="button" id="esGu">⬆ {t["gup"]}</button><button class="btn s" type="button" id="esCl2" aria-pressed="false">🦶 {t["clhold"]}</button>'
+            f'<button class="btn s" type="button" id="esDy" aria-pressed="false">📈 {t["dyno"]}</button><button class="btn s" type="button" id="esHo" aria-pressed="false">⏸ {t["hold"]}</button>'
+            f'<label class="es-vol">🔊 {t["volume"]} <input type="range" id="esVol" min="0" max="100" value="70"></label></div>'
+            f'<p class="es-keys">⌨️ {t["keys"]}</p></div>'
+            f'<section class="es-sec"><h2>⚙️ {t["how_h"]}</h2><ol class="es-strokes">{strokes}</ol>'
+            f'<h3>🧪 {t["try_h"]}</h3><ol class="es-try">{tries}</ol></section>'
+            f'<section class="es-credit"><p>ℹ️ {t["credit"]}</p><details><summary>{t["licence"]}</summary><pre>{lic}</pre></details></section>'
+            f'<script>var ESD={data};</script><script>{APP}</script>')
+
+
+APP = r"""
+(function(){
+var D=ESD,T=D.t,$=function(i){return document.getElementById(i)},st=$('esSt');
+if(typeof WebAssembly!=='object'||typeof Worker!=='function'){st.textContent=T.nowasm;return}
+var W=new Worker(D.wk),ac=null,node=null,gain=null,Q=[],qn=0,qi=0,info=null,S={rpm:0,gear:-1},thrSlider=0,thrKey=null,started=false,starterT=0,dynoOn=false,holdOn=false,dynoAt=0,stalled=false,lastName='';
+function fmt(x,d){return x.toFixed(d).replace('.',D.lang==='en'?'.':',')}
+/* ---- sound: the worker sends 44.1 kHz pieces, a small queue feeds the speakers ---- */
+function audio(){if(ac)return;var A=window.AudioContext||window.webkitAudioContext;if(!A)return;ac=new A({sampleRate:44100});
+  gain=ac.createGain();gain.gain.value=$('esVol').value/100;node=ac.createScriptProcessor(1024,0,1);
+  node.onaudioprocess=function(e){var o=e.outputBuffer.getChannelData(0),k=0;while(k<o.length&&Q.length){var a=Q[0],n=Math.min(o.length-k,a.length-qi);o.set(a.subarray(qi,qi+n),k);k+=n;qi+=n;qn-=n;if(qi>=a.length){Q.shift();qi=0}}for(;k<o.length;k++)o[k]=0};
+  node.connect(gain);gain.connect(ac.destination)}
+document.addEventListener('pointerdown',function(){if(ac&&ac.state==='suspended')ac.resume()});
+/* ---- tachometer ---- */
+var cv=$('esTach'),cx=cv.getContext('2d');
+function dark(){var t=document.documentElement.dataset.theme;return t==='dark'||(t!=='light'&&matchMedia('(prefers-color-scheme: dark)').matches)}
+function tach(){var r=window.devicePixelRatio||1,w=cv.clientWidth,h=cv.clientHeight;if(cv.width!==Math.round(w*r)){cv.width=Math.round(w*r);cv.height=Math.round(h*r)}cx.setTransform(r,0,0,r,0,0);cx.clearRect(0,0,w,h);
+  var dk=dark(),R=Math.min(w,h)/2-8,cxp=w/2,cyp=h/2+R*0.08,red=info?info.red:7000,max=Math.ceil(red*1.15/1000)*1000,a0=Math.PI*0.75,a1=Math.PI*2.25;
+  function ang(v){return a0+(a1-a0)*Math.max(0,Math.min(1,v/max))}
+  cx.lineWidth=R*0.1;cx.lineCap='butt';cx.strokeStyle=dk?'#20343c':'#e3ecef';cx.beginPath();cx.arc(cxp,cyp,R*0.9,a0,a1);cx.stroke();
+  cx.strokeStyle='#dc2626';cx.beginPath();cx.arc(cxp,cyp,R*0.9,ang(red),a1);cx.stroke();
+  cx.strokeStyle='#c2410c';cx.beginPath();cx.arc(cxp,cyp,R*0.9,a0,ang(S.rpm));cx.stroke();
+  cx.fillStyle=dk?'#cfe3ea':'#13232b';cx.strokeStyle=cx.fillStyle;cx.font='600 '+Math.round(R*0.12)+'px Inter,system-ui,sans-serif';cx.textAlign='center';cx.textBaseline='middle';
+  for(var v=0;v<=max;v+=500){var a=ang(v),big=v%1000===0,r1=R*0.76,r2=R*(big?0.66:0.71);cx.lineWidth=big?2.2:1;cx.beginPath();cx.moveTo(cxp+Math.cos(a)*r1,cyp+Math.sin(a)*r1);cx.lineTo(cxp+Math.cos(a)*r2,cyp+Math.sin(a)*r2);cx.stroke();
+    if(big)cx.fillText(v/1000,cxp+Math.cos(a)*R*0.54,cyp+Math.sin(a)*R*0.54)}
+  var an=ang(S.rpm);cx.strokeStyle='#ea580c';cx.lineWidth=3.5;cx.lineCap='round';cx.beginPath();cx.moveTo(cxp-Math.cos(an)*R*0.1,cyp-Math.sin(an)*R*0.1);cx.lineTo(cxp+Math.cos(an)*R*0.8,cyp+Math.sin(an)*R*0.8);cx.stroke();
+  cx.fillStyle='#ea580c';cx.beginPath();cx.arc(cxp,cyp,R*0.06,0,7);cx.fill();
+  cx.font='500 '+Math.round(R*0.09)+'px Inter,system-ui,sans-serif';cx.fillStyle=dk?'#8fb2be':'#557';cx.fillText('×1000',cxp,cyp-R*0.3)}
+function loop(){tach();requestAnimationFrame(loop)}
+/* ---- messages from the engine ---- */
+W.onmessage=function(e){var d=e.data;
+  if(d.t==='ready'){st.textContent=T.ready;$('esStart').disabled=false}
+  else if(d.t==='loaded'){if(d.rc){st.textContent=T.failed;return}info=d;started=true;$('esOff').disabled=false;
+    st.textContent=d.name+' · '+d.cyl+' '+T.cyl+' · '+fmt(d.disp,1)+' L · '+T.redline+' '+Math.round(d.red)+' '+T.rpm;
+    W.postMessage({t:'ignition',v:1});W.postMessage({t:'throttle',v:thrSlider});crank(2200)}
+  else if(d.t==='audio'){Q.push(d.f);qn+=d.f.length;while(qn>44100*0.25&&Q.length>1){qn-=Q[0].length-qi;Q.shift();qi=0}if(ac&&ac.state==='suspended'&&!st.dataset.tap){st.dataset.tap=1;st.textContent+=' — '+T.tap}}
+  else if(d.t==='stat'){S=d;$('esRpm').textContent=Math.round(d.rpm);$('esGear').textContent=d.gear<0?T.neutral:d.gear+1;
+    $('esKmh').textContent=Math.round(d.kmh);$('esMap').textContent=Math.round(d.map);$('esTq').textContent=Math.round(Math.max(0,d.tq));$('esKw').textContent=Math.round(Math.max(0,d.kw));$('esHp').textContent='kW · '+Math.round(Math.max(0,d.kw)*1.341)+' '+T.hp;
+    $('esCl').textContent=Math.round(d.clutch*100);$('esQ').textContent=Math.round(d.q*100);$('esQ').parentNode.classList.toggle('low',d.q<0.95);
+    if(dynoOn&&!d.dyno&&Date.now()-dynoAt>800){dynoOn=false;$('esDy').setAttribute('aria-pressed','false')}
+    if(info&&d.ign&&d.rpm<60&&!starting&&!stalled){stalled=true;lastName=st.textContent;st.textContent='⚠️ '+T.stalled;st.classList.add('warn')}
+    else if(stalled&&d.rpm>300){stalled=false;st.textContent=lastName;st.classList.remove('warn')}}};
+W.onerror=function(){st.textContent=T.nowasm};
+/* ---- controls ---- */
+var starting=false;
+function crank(ms){starting=true;W.postMessage({t:'starter',v:1});clearTimeout(starterT);starterT=setTimeout(function(){W.postMessage({t:'starter',v:0});setTimeout(function(){starting=false},1500)},ms)}
+function thr(){var v=thrKey!==null?thrKey:thrSlider;W.postMessage({t:'throttle',v:v});$('esThrV').textContent=Math.round(v*100)+'%'}
+var cur=null;
+$('esStart').onclick=function(){audio();if(ac)ac.resume();var p=$('esEng').value;if(p!==cur){cur=p;started=false;st.textContent=T.loading;W.postMessage({t:'pick',path:p})}else{W.postMessage({t:'ignition',v:1});crank(2200)}};
+$('esEng').onchange=function(){if(cur)$('esStart').click()};
+$('esOff').onclick=function(){W.postMessage({t:'ignition',v:0})};
+$('esThr').oninput=function(){thrSlider=this.value/100;thr()};
+$('esVol').oninput=function(){if(gain)gain.gain.value=this.value/100};
+document.querySelectorAll('.es-k').forEach(function(b){var v=+b.dataset.thr/100;
+  b.addEventListener('pointerdown',function(){thrKey=v;thr()});['pointerup','pointerleave','pointercancel'].forEach(function(ev){b.addEventListener(ev,function(){if(thrKey===v){thrKey=null;thr()}})})});
+function gear(g){var n=info?info.gears:6;g=Math.max(-1,Math.min(n-1,g));W.postMessage({t:'gear',v:g})}
+$('esGu').onclick=function(){gear(S.gear+1)};$('esGd').onclick=function(){gear(S.gear-1)};$('esGn').onclick=function(){gear(-1)};
+var cl=$('esCl2');cl.onclick=function(){var on=cl.getAttribute('aria-pressed')!=='true';cl.setAttribute('aria-pressed',on);W.postMessage({t:'clutch',v:on?0:1})};
+function dyno(){dynoOn=!dynoOn;dynoAt=Date.now();$('esDy').setAttribute('aria-pressed',dynoOn);W.postMessage({t:'dyno',v:dynoOn})}
+function hold(){holdOn=!holdOn;$('esHo').setAttribute('aria-pressed',holdOn);W.postMessage({t:'hold',v:holdOn,rpm:S.rpm})}
+$('esDy').onclick=dyno;$('esHo').onclick=hold;
+var KT={KeyQ:0.01,KeyW:0.1,KeyE:0.2,KeyR:1};
+document.addEventListener('keydown',function(e){var tg=e.target;if(tg&&/INPUT|SELECT|TEXTAREA/.test(tg.tagName)&&tg.type!=='range')return;if(e.ctrlKey||e.metaKey||e.altKey)return;
+  if(KT[e.code]!==undefined){thrKey=KT[e.code];thr();e.preventDefault()}
+  else if(e.repeat)return;
+  else if(e.code==='KeyS'&&started){starting=true;W.postMessage({t:'starter',v:1});e.preventDefault()}
+  else if(e.code==='KeyA'&&started){W.postMessage({t:'ignition',v:!S.ign});e.preventDefault()}
+  else if(e.code==='ArrowUp'&&started){gear(S.gear+1);e.preventDefault()}
+  else if(e.code==='ArrowDown'&&started){gear(S.gear-1);e.preventDefault()}
+  else if((e.code==='ShiftLeft'||e.code==='ShiftRight')&&started){W.postMessage({t:'clutch',v:0});cl.setAttribute('aria-pressed','true')}
+  else if(e.code==='KeyD'&&started){dyno();e.preventDefault()}
+  else if(e.code==='KeyH'&&started){hold();e.preventDefault()}});
+document.addEventListener('keyup',function(e){if(KT[e.code]!==undefined&&thrKey===KT[e.code]){thrKey=null;thr()}
+  else if(e.code==='KeyS'){W.postMessage({t:'starter',v:0});setTimeout(function(){starting=false},1500)}else if(e.code==='ShiftLeft'||e.code==='ShiftRight'){W.postMessage({t:'clutch',v:1});cl.setAttribute('aria-pressed','false')}});
+window.ESIM={worker:W,state:function(){return S},info:function(){return info},queued:function(){return qn}};
+loop();
+})();
+"""
+

@@ -1,0 +1,13 @@
+e009f4ff1c9c4c5874e865e893cdb62e208fb2b3
+diff --git a/include/sparse_matrix.h b/include/sparse_matrix.h
+index c8875c6..3b4a257 100644
+--- a/include/sparse_matrix.h
++++ b/include/sparse_matrix.h
+@@ -4,6 +4,7 @@
+ #include <assert.h>
+ #include <stdint.h>
+ #include <string.h>
++#include "matrix.h"  // web port: full type needed outside MSVC
+ 
+ namespace atg_scs {
+     class Matrix;

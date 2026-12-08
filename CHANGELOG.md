@@ -2,6 +2,21 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-08: Piston engine simulator with real engine sound (lab/engine/)
+- New STEM lab page, 4 languages: AngeTheGreat's open-source engine-sim (MIT licence) running in the browser. Its C++
+  physics and sound were compiled to WebAssembly (files/enginesim/, how: _src/enginesim/README.md); the page adds the
+  controls. 16 engines: Subaru flat-4, Honda VTEC, Hayabusa, Audi I5, Toyota 2JZ, three V6s, GM LS V8, Ferrari V8,
+  Lexus LFA V10, Ferrari F1 V12, Harley V-twin, Kohler, Honda ATV single, Radial-5.
+- Start, ignition, throttle (slider and Q W E R keys like the original), gears, clutch pedal (on/off button or Shift),
+  dyno (sweeps to the redline and shows torque and power), hold rpm, volume. Tachometer, speed, gear, manifold
+  pressure, torque, power, clutch, physics quality. A clear message when the engine stalls (gear in without clutch).
+- The engine runs in a background worker; on slow devices it lowers the physics rate by itself ("physics quality")
+  so the sound keeps going. About 1.5 MB to download, only on this page.
+- Short lesson "How does a four-stroke engine work?" and 4 things to try. Credit and the MIT licence text on the page.
+- STEM lab hub: new "Piston engine" card.
+- Check: kegeyliqm.uz/lab/engine/ → wait for "Ready" → Start → move the throttle (sound needs a tap/click first).
+  Test: `python3 portal/tests/ui/check_enginesim.py` (needs a build).
+
 ## 2026-12-08: New "Space corner" page (space/), in the Students menu next to Games
 - Tonight over Kegeyli: the Moon (drawn as it looks, % lit, moonrise/moonset, next full and new moon), sunrise and
   sunset, when the sky is fully dark, and which planets are up in the evening or before dawn (direction and height).
