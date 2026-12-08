@@ -48,4 +48,9 @@ ok(await call('teacher', { action: 'sign-download', id: 'f-doc' }) === 403, 'a t
 ok(await call('student', { action: 'sign-download', id: 'f-doc' }) === 403, 'a student cannot open it');
 ok(await call('admin2', { action: 'sign-download', id: 'f-doc' }) === 200, 'another admin can open it');
 ok(await call('teacher', { action: 'sign-download', id: 'f-other' }) === 200, 'other private staff files work as before (teacher opens a "documents" file)');
+const pic = { action: 'sign-upload', name: 'lab.jpg', mime: 'image/jpeg', size: 900000, purpose: 'blog', visibility: 'public' };
+ok(await call('student', pic) === 200, 'a student can upload a public picture for a blog post');
+ok(await call('student', { ...pic, name: 'notes.pdf', mime: 'application/pdf' }) === 400, 'the blog folder takes pictures only');
+ok(await call('student', { ...pic, size: 9 * 1024 * 1024 }) === 400, 'blog pictures are at most 8 MB');
+ok(await call('student', { ...up, purpose: 'general', name: 'x.jpg', mime: 'image/jpeg', visibility: 'public' }) === 403, 'students still cannot make other files public');
 console.log(fails ? fails + ' FAILED' : 'ALL PASSED'); process.exit(fails ? 1 : 0);

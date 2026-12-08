@@ -69,6 +69,11 @@ const HEAD: Record<string, string> = {
   cert_exam: "📝 Imtixan jaqınlastı · Imtihon yaqinlashdi",
   cert_expiry: "⏳ Sertifikat múddeti pitpekte · Sertifikat muddati tugamoqda",
   cert_group: "🔄 Tayarlıq toparı ózgerdi · Tayyorlov guruhi o‘zgardi",
+  blog_review: "✍️ Blogqa jańa jazba · Blogga yangi maqola",
+  blog_publish: "🎉 Jazbańız saytta jarıyalandı · Maqolangiz saytda chop etildi",
+  blog_return: "↩️ Jazba qaytarıldı · Maqola qaytarildi",
+  blog_hide: "🙈 Jazba saytta jasırıldı · Maqola saytda yashirildi",
+  blog_comment: "💬 Blogta jańa pikir · Blogda yangi izoh",
 };
 
 async function flush() {

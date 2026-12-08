@@ -471,6 +471,7 @@ function navHtml(active, profile) {
   if (profile && profile.role === 'student' && FEATURES.students) items.push(['student.html', 'idcard', 'sp_my']);
   if (staff) items.push(['reports.html', 'file', 'rp_title']);
   if (member && FEATURES.universities) items.push(['universities.html', 'globe', 'un_title']);
+  if (member) items.push(['blog.html', 'edit', 'bl_title']);   // school blog (sql/37)
   if (FEATURES.lessons) items.push(['learn.html', 'book', 'lessons']);
   if (FEATURES.forum) items.push(['forum.html', 'chat', 'forum']);
   if (member) items.push(['teachers.html', 'grad', 'te_title']);
