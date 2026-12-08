@@ -26,6 +26,10 @@ the database schema or deleting data. Never commit secrets. Keep CHANGELOG.md up
   as `11A klass, 2025-jılı pitkergen; klass basshısı X; házir: oqıwda` (keep this format); the university result comes
   from `uni_applications` (stage + scholarship_note Grant/Kontrakt/Kvota). Documents: `student-docs.js` (student page),
   PDF shrinking shared in `pdf-compress.js`.
+- **Blog**: portal `blog.html`/`blog.js` (labels `blog-i18n.js`, prefix `bl_`/`bl-`), database `portal/sql/37-blog.sql`
+  (approve with `blog_review()`, website reads `blog_public_list()`/`blog_public_post()`, likes `blog_like()`, comments
+  `blog_comment()`), website page `_src/blog.py` (blog/, home strip). Markdown → HTML only through `portal/blog-core.js`
+  (shared, escapes everything; keep it that way). Pictures: files function purpose `blog` (public, pictures only, 8 MB).
 - **Absences**: Google Apps Script + Sheet (`_src/certs/Absence.gs`, `AbsBot.gs`), parents' form `absence/`,
   staff desk `absence-desk/` (own username/password).
 - **Teacher check-in bot** (@kegeyliqm_qatnas_bot): separate Apps Script, not in this repo; the website reads its
@@ -48,7 +52,7 @@ the database schema or deleting data. Never commit secrets. Keep CHANGELOG.md up
   were made by hand in Supabase, so the security tests for 20–29 show "relation does not exist" (known, not new).
   `tests/live-columns.sql` holds stand-ins for other hand-made parts (events.grades/arrive_by, rls_auto_enable()).
   08 can't be re-run after 09 (09 widened `events_public()`).
-- `node portal/tests/unit/dtm_test.js`: DTM point rules. `node portal/tests/unit/uni_test.js`: university matching.
+- `node portal/tests/unit/dtm_test.js`: DTM point rules. `node portal/tests/unit/blog_test.js`: blog Markdown safety. `node portal/tests/unit/uni_test.js`: university matching.
 - `node --experimental-strip-types portal/tests/functions/notify_test.mjs`: the notify function with a fake database.
-- `python3 portal/tests/ui/check_pages.py`, `check_tasks.py`, `check_certs.py`, `check_students.py`: pages in headless Chrome with
+- `python3 portal/tests/ui/check_pages.py`, `check_tasks.py`, `check_certs.py`, `check_students.py`, `check_blog.py`, `check_blog_site.py` (needs a build): pages in headless Chrome with
   `fake-supabase.js` (set `CHROME=/usr/bin/google-chrome` if Playwright's own browser is missing).

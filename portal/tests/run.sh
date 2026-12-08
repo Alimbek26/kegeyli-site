@@ -29,6 +29,8 @@ for i in 1 2; do $P -d kq_test -f "$SQL/34-notify-cron.sql" >/dev/null || { echo
 for i in 1 2; do $P -d kq_test -f "$SQL/35-student-documents.sql" >/dev/null || { echo "FAILED in 35-student-documents.sql (run $i)"; exit 1; }; done
 # 36 (import graduates) needs only 06
 for i in 1 2; do $P -d kq_test -f "$SQL/36-import-graduates.sql" >/dev/null || { echo "FAILED in 36-import-graduates.sql (run $i)"; exit 1; }; done
+# 37 (blog) needs 01, 03, 06 and the notifications table
+for i in 1 2; do $P -d kq_test -f "$SQL/37-blog.sql" >/dev/null || { echo "FAILED in 37-blog.sql (run $i)"; exit 1; }; done
 echo "SQL files: all ran (06+ twice) without errors"
 for f in "$HERE"/rls/*.sql; do $P -d kq_test -At -f "$f" 2>&1 | grep -E "PASS|FAIL|ERROR" | sed "s/^.*\(PASS\|FAIL\|ERROR\)/\1/"; done
 # Import files: generate, then run each twice on a fresh copy (second run must change nothing)

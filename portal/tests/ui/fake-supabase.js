@@ -8,7 +8,7 @@
   const extra = (D.student_accounts || []);
   const tables = { ...D, profiles: [ME].concat(extra), people };
   function builder(name) {
-    let rows = (tables[name] || []).slice(), single = false, err = null;
+    let rows = (tables[name] || []).slice(), single = false, err = null, inserted = null;
     // the database fills search_key; here records.js (loaded by now) does the same job
     if (name === 'students') rows = rows.map(r => ({ ...r, search_key: r.search_key || (typeof normName === 'function' ? normName(r.full_name) : r.full_name) }));
     if (!(name in tables)) err = { code: 'PGRST205', message: 'not found' };
@@ -26,9 +26,9 @@
       maybeSingle() { single = true; return b; }, single() { single = true; return b; },
       update(v) { window.__WRITES = (window.__WRITES || []).concat([{ name, op: 'update', v }]); return b; },
       upsert(v) { window.__WRITES = (window.__WRITES || []).concat([{ name, op: 'upsert', v }]); return b; },
-      insert(v) { window.__WRITES = (window.__WRITES || []).concat([{ name, op: 'insert', v }]); return b; },
+      insert(v) { window.__WRITES = (window.__WRITES || []).concat([{ name, op: 'insert', v }]); inserted = Array.isArray(v) ? v : [{ id: 9000 + (window.__WRITES.length), ...v }]; return b; },
       delete() { window.__WRITES = (window.__WRITES || []).concat([{ name, op: 'delete' }]); return b; },
-      then(ok, bad) { return Promise.resolve(err ? { data: null, error: err } : { data: single ? rows[0] || null : rows, error: null, count: rows.length }).then(ok, bad); }
+      then(ok, bad) { if (inserted) rows = inserted; return Promise.resolve(err ? { data: null, error: err } : { data: single ? rows[0] || null : rows, error: null, count: rows.length }).then(ok, bad); }
     };
     // Any other query method (limit, gte, not, …) is accepted and ignored
     const P = new Proxy(b, { get: (o, k) => (k in o ? o[k] : () => P) });
@@ -50,6 +50,7 @@
       data = { added: a.p_rows.map((r, i) => ({ row: i + 1, name: r.full_name, code: 'KQM-2026-' + String(384 + i).padStart(4, '0') })), skipped: [], errors: [] };
     } else if (name === 'move_students' || name === 'set_students_status') data = a.p_ids.length;
     else if (name === 'link_student_account') { tables.students.forEach(s => { if (s.profile_id === a.p_profile) s.profile_id = null; if (s.id === a.p_student) s.profile_id = a.p_profile; }); }
+    else if (name === 'task_names') data = (D.names || []).filter(x => a.ids.includes(x.id));
     else if (name === 'my_student_id') data = (tables.students.find(x => x.profile_id === ME.id) || {}).id || null;
     else if (name === 'uni_school_history') data = [{ applied: 3, offers: 2, enrolled: 1, last_year: 2026 }];
     else if (name === 'uni_recommenders') data = [{ id: '00000000-0000-0000-0000-0000000000c1', full_name: 'Muǵallimova Gúlnara', subject: 'Matematika' }, { id: '00000000-0000-0000-0000-0000000000a1', full_name: 'Alimbek Jumamuratov', job_title: 'Maslahatshı' }];

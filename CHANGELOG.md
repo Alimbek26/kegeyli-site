@@ -2,6 +2,28 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-08: School blog (portal + website)
+- **Portal → Blog** (`portal/blog.html`): everyone in the portal (students, teachers, staff) can write posts.
+  Editor with a formatting toolbar (headings, bold, lists, quotes, links, pictures, YouTube), **live preview**,
+  word count and reading time, **autosave on the device** (with "bring it back"), cover picture, category, tags,
+  language. Pictures are made smaller and stored publicly in Cloudflare (folder `blog`, pictures only, 8 MB).
+- **Approval**: a student's post goes public only after the admin or the student's **class teacher** approves it;
+  staff posts are approved by the admin (the admin may publish their own). "Return for changes" needs a note the
+  author sees. Editing a published post sends it back for review. Telegram/portal notifications for new posts,
+  approvals, returns and new comments.
+- **Website → Mektep blogı** (`kegeyliqm.uz/blog/`, 4 languages, in the "Students" and "School" menus): approved posts
+  appear at once (read live, no rebuild). Featured post, categories with counts, search, tags, sort (newest / most liked /
+  most read), "show more". Post page: reading progress bar, author with class, likes (once per browser), share
+  (Telegram, Facebook, copy link), **comments that staff approve** before they show, related posts.
+  The home page shows the 3 latest posts.
+- Safety: posts are Markdown shown by `blog-core.js`, which escapes everything (no HTML or scripts from a post);
+  pictures only from the school's own storage; YouTube through the privacy-friendly player.
+- **To do on the live site**: merge, run `portal/sql/37-blog.sql` in the Supabase SQL Editor (safe to run twice),
+  redeploy the `files` and `notify` Edge Functions.
+- Check: Portal → Blog → Write a post → Send for review; as admin → To review → Approve; then kegeyliqm.uz/blog/.
+  Tests: `sh portal/tests/run.sh` (sql/37: 26 checks), `node portal/tests/unit/blog_test.js`,
+  `python3 portal/tests/ui/check_blog.py`, `python3 portal/tests/ui/check_blog_site.py` (after `python3 _src/build.py`).
+
 ## 2026-12-08: Portal check-up (every page opened with real data) and fixes
 - **Universities**: the Overview, student lists, "to check" and the dashboard card count only **current pupils**.
   The 52 graduates' results imported from Notion stay in the **Report** (history) and on the graduate's own page.

@@ -122,7 +122,10 @@ Deno.serve(async (req) => {
         const purpose = /^[a-z0-9-]{2,30}$/.test(body.purpose ?? "") ? body.purpose : "general";
         const ext = name.split(".").pop()?.toLowerCase() ?? "";
         if (!name || !ALLOWED_EXT.has(ext)) return json({ error: "file type not allowed" }, 400);
-        if (vis === "public" && !staff) return json({ error: "only staff can publish public files" }, 403);
+        // blog pictures: any member may upload a public picture (max 8 MB) for a post; posts go public only after approval
+        const blogPic = purpose === "blog" && /^image\/(jpeg|png|webp|gif)$/.test(mime) && ["jpg", "jpeg", "png", "webp", "gif"].includes(ext) && size <= 8 * MB;
+        if (purpose === "blog" && !blogPic) return json({ error: "blog: pictures only (JPG, PNG, WebP, GIF), max 8 MB" }, 400);
+        if (vis === "public" && !staff && !blogPic) return json({ error: "only staff can publish public files" }, 403);
         if (STAFF_UPLOAD.has(purpose) && !staff) return json({ error: "only staff can upload here" }, 403);
         if (ADMIN_ONLY.has(purpose) && (role !== "admin" || vis === "public")) return json({ error: "only admins can upload here" }, 403);
         const limit = staff ? LIMIT.staff : LIMIT.student;
