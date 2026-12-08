@@ -1,4 +1,4 @@
-// University applications tracker (sql/27). Students: own list + letter requests. Class teachers / admins: overview,
+// University applications tracker (sql/27). Students: own list (letter requests: letters.html). Class teachers / admins: overview,
 // each student's list (with "checked" mark), results report. Any staff member: letter requests addressed to them.
 const $ = (id) => document.getElementById(id);
 const isAdmin = () => ME?.profile?.role === 'admin';
@@ -64,7 +64,8 @@ function route() {
   const tabs = STAFF ? (COUNSEL ? ['overview', 'students', 'letters', 'report'] : ['letters']) : ['mine', 'letters'];
   let tab = h.startsWith('s') && STAFF && COUNSEL ? 'students' : h.startsWith('a') ? (STAFF ? 'students' : 'mine') : (tabs.includes(h) ? h : tabs[0]);
   $('sub').textContent = t(STAFF ? 'un_sub_staff' : 'un_sub_student');
-  $('tabs').innerHTML = tabs.map(k => `<a href="#${k}" class="${k === tab ? 'on' : ''}">${esc(t('un_tab_' + k))}${k === 'letters' && myLetterInbox().filter(x => x.status === 'requested').length ? ` <b class="tk-count">${myLetterInbox().filter(x => x.status === 'requested').length}</b>` : ''}</a>`).join('');
+  if (h === 'letters' || tab === 'letters') return location.replace('letters.html');   // old links, reminders, teachers with no other tab
+  $('tabs').innerHTML = tabs.map(k => `<a href="${k === 'letters' ? 'letters.html' : '#' + k}" class="${k === tab ? 'on' : ''}">${esc(t('un_tab_' + k))}${k === 'letters' && myLetterInbox().filter(x => x.status === 'requested').length ? ` <b class="tk-count">${myLetterInbox().filter(x => x.status === 'requested').length}</b>` : ''}</a>`).join('');
   $('acts').innerHTML = '';
   if (h.startsWith('a')) {   // a reminder link: open that application
     const app = allApps().find(x => x.id === +h.slice(1));
@@ -73,7 +74,6 @@ function route() {
   if (tab === 'mine') return viewMine();
   if (tab === 'overview') return viewOverview();
   if (tab === 'students') return h.startsWith('s') ? viewStudent(h.slice(1)) : viewStudents();
-  if (tab === 'letters') return viewLetters();
   if (tab === 'report') return viewReport();
 }
 const myLetterInbox = () => LETTERS.filter(x => x.teacher_id === ME.user.id);
@@ -326,111 +326,8 @@ function viewStudents() {
   F.bind(viewStudents);
 }
 
-/* ---------------- letters ---------------- */
-async function viewLetters() {
-  if (!STAFF) {
-    if (!MY_SID) { $('view').innerHTML = `<div class="card">${emptyState('lock', t('un_not_linked'))}</div>`; return; }
-    $('acts').innerHTML = `<button class="btn" id="askBtn">${icon('send', 16)} ${esc(t('un_l_request'))}</button>`;
-    $('askBtn').onclick = requestLetter;
-    if (!RECS) { const { data } = await sb.rpc('uni_recommenders'); RECS = data || []; RECS.forEach(r => { NAMES[r.id] = r.full_name; }); }
-    const mine = LETTERS.filter(x => x.student_id === MY_SID);
-    $('view').innerHTML = `<p class="un-tip">${icon('chat', 15)} ${esc(t('un_l_tip'))}</p>` + (mine.length ? `<div class="un-letters">${mine.map(x => letterCard(x, 'student')).join('')}</div>` : `<div class="card">${emptyState('send', t('un_l_none_mine'))}</div>`);
-    bindLetters(); return;
-  }
-  const inbox = myLetterInbox();
-  const others = COUNSEL ? LETTERS.filter(x => x.teacher_id !== ME.user.id) : [];
-  $('view').innerHTML = `<h3 class="un-h3">${esc(t('un_l_to_me'))}</h3>` + (inbox.length ? `<div class="un-letters">${inbox.map(x => letterCard(x, 'teacher')).join('')}</div>` : `<div class="card">${emptyState('send', t('un_l_none_me'))}</div>`)
-    + (others.length ? `<h3 class="un-h3">${esc(t('un_l_all'))}</h3><div class="un-letters">${others.map(x => letterCard(x, 'counsel')).join('')}</div>` : '')
-    + `<p class="muted small">${icon('lock', 13)} ${esc(t('un_l_private'))}</p>`;
-  bindLetters();
-}
-function letterCard(x, as) {
-  const due = x.due_date ? `<span class="un-dl ${dlClass(x.due_date)}">${icon('clock', 12)} ${esc(fmtDate(x.due_date))}</span>` : '';
-  const who = as === 'student' ? (NAMES[x.teacher_id] || '—') : `${stuName(x.student_id)}${stuClass(x.student_id) ? ' · ' + stuClass(x.student_id) : ''}`;
-  const acts = [];
-  if (as === 'teacher') {
-    if (x.status === 'requested') acts.push(`<button class="btn sm" data-ls="accepted" data-id="${x.id}">${icon('check', 14)} ${esc(t('un_l_accept'))}</button>`, `<button class="btn ghost sm" data-ls="declined" data-id="${x.id}">${esc(t('un_l_decline'))}</button>`);
-    if (['requested', 'accepted', 'written'].includes(x.status)) acts.push(`<label class="btn ghost sm">${icon('upload', 14)} ${esc(t('un_l_upload'))}<input type="file" accept="application/pdf" data-up="${x.id}" hidden></label>`);
-    if (x.status === 'written') acts.push(`<button class="btn sm" data-ls="sent" data-id="${x.id}">${icon('send', 14)} ${esc(t('un_l_mark_sent'))}</button>`);
-  }
-  if (as !== 'student' && x.letter_file) acts.push(`<button class="btn ghost sm" data-view="${x.id}">${icon('file', 14)} ${esc(t('un_l_view'))}</button>`);
-  if ((as === 'student' && ['requested', 'declined'].includes(x.status)) || as === 'counsel') acts.push(`<button class="iconbtn sm" data-ldel="${x.id}" aria-label="${esc(t('delete'))}">${icon('trash', 14)}</button>`);
-  return `<div class="card un-letter un-l-${x.status}">
-    <div class="un-letter-h"><span class="un-lst">${esc(t('un_ls_' + x.status))}</span><b>${esc(who)}</b>${due}</div>
-    ${x.universities ? `<p><small class="muted">${esc(t('un_l_unis'))}:</small> ${esc(x.universities)}</p>` : ''}
-    ${x.message && as !== 'student' ? `<details><summary>${esc(t('un_l_msg').split('(')[0])}</summary><p class="un-msg">${esc(x.message).replace(/\n/g, '<br>')}</p></details>` : ''}
-    ${x.teacher_note ? `<p class="un-note">${icon('chat', 13)} ${esc(x.teacher_note)}</p>` : ''}
-    ${acts.length ? `<div class="un-letter-a">${acts.join('')}</div>` : ''}</div>`;
-}
-function bindLetters() {
-  const v = $('view');
-  v.querySelectorAll('[data-ls]').forEach(b => b.onclick = async () => {
-    const st = b.dataset.ls; let note;
-    if (st === 'declined' || st === 'accepted') { note = await askText(t('un_l_note_q')); if (note === null) return; }
-    const patch = { status: st }; if (note) patch.teacher_note = note;
-    const { error } = await sb.from('uni_letters').update(patch).eq('id', +b.dataset.id);
-    if (error) return toast(niceError(error), 'err');
-    flushTelegram(); await load(); route();
-  });
-  v.querySelectorAll('[data-up]').forEach(inp => inp.onchange = async () => {
-    const f = inp.files[0]; inp.value = ''; if (!f) return;
-    if (f.type !== 'application/pdf') return toast(t('un_pdf_only'), 'err');
-    try {
-      const up = await r2Upload(f, { purpose: 'uni-letter', name: f.name });
-      const { error } = await sb.from('uni_letters').update({ letter_file: 'r2:' + up.id, status: 'written' }).eq('id', +inp.dataset.up);
-      if (error) throw error;
-      toast(t('un_saved')); flushTelegram(); await load(); route();
-    } catch (e) { toast(niceError(e), 'err'); }
-  });
-  v.querySelectorAll('[data-view]').forEach(b => b.onclick = async () => { const x = LETTERS.find(l => l.id === +b.dataset.view); const url = await signedUrl(x.letter_file); if (url) window.open(url, '_blank', 'noopener'); });
-  v.querySelectorAll('[data-ldel]').forEach(b => b.onclick = async () => {
-    if (!(await ask(t('un_l_cancel_q'), { danger: true }))) return;
-    const { error } = await sb.from('uni_letters').delete().eq('id', +b.dataset.ldel);
-    if (error) return toast(niceError(error), 'err');
-    await load(); route();
-  });
-}
-function askText(label) {
-  return new Promise((resolve) => {
-    const d = document.createElement('dialog'); d.className = 'ask ask-form';
-    d.innerHTML = `<form><label for="atx">${esc(label)}</label><textarea id="atx" rows="3" maxlength="1000"></textarea>
-      <div class="ask-btns"><button type="button" class="btn ghost" value="0">${esc(t('cancel'))}</button><button type="submit" class="btn">${esc(t('save'))}</button></div></form>`;
-    document.body.appendChild(d); d.showModal();
-    const end = (v) => { d.close(); d.remove(); resolve(v); };
-    d.querySelector('[value="0"]').onclick = () => end(null);
-    d.addEventListener('cancel', (e) => { e.preventDefault(); end(null); });
-    d.querySelector('form').onsubmit = (e) => { e.preventDefault(); end(d.querySelector('#atx').value.trim()); };
-    d.querySelector('#atx').focus();
-  });
-}
-async function requestLetter() {
-  const d = document.createElement('dialog'); d.className = 'un-dlg';
-  const unis = [...new Set(APPS.filter(a => a.student_id === MY_SID && !['rejected', 'withdrawn'].includes(a.stage)).map(a => uniName(a.university_id)))].join(', ');
-  d.innerHTML = `<form novalidate><div class="un-dlg-h"><h2>${icon('send', 18)} ${esc(t('un_l_request'))}</h2><button type="button" class="iconbtn" data-x>${icon('x', 18)}</button></div>
-    <p class="un-tip">${icon('chat', 15)} ${esc(t('un_l_tip'))}</p>
-    <div class="un-f"><label class="un-wide">${esc(t('un_l_teacher'))}<select id="lT"><option value="">—</option>${(RECS || []).map(r => `<option value="${r.id}">${esc(r.full_name)}${r.subject || r.job_title ? ' — ' + esc(r.subject || r.job_title) : ''}</option>`).join('')}</select></label>
-      <label class="un-wide">${esc(t('un_l_unis'))}<input id="lU" maxlength="600" value="${esc(unis)}"></label>
-      <label>${esc(t('un_l_due'))}<input id="lD" type="date"></label>
-      <label class="un-wide">${esc(t('un_l_msg'))}<textarea id="lM" rows="5" maxlength="3000" placeholder="${esc(t('un_l_msg_ph'))}"></textarea></label></div>
-    <p class="err" hidden></p>
-    <div class="un-dlg-f"><span></span><div><button type="button" class="btn ghost" data-x>${esc(t('cancel'))}</button> <button type="submit" class="btn">${icon('send', 15)} ${esc(t('un_l_request'))}</button></div></div></form>`;
-  document.body.appendChild(d); d.showModal();
-  const ldraft = keepDraft('letter-' + MY_SID, ['lM', 'lU'], d.querySelector('.un-f'));
-  const close = () => { d.close(); d.remove(); };
-  d.querySelectorAll('[data-x]').forEach(b => b.onclick = close); d.addEventListener('cancel', (e) => { e.preventDefault(); close(); });
-  d.querySelector('form').onsubmit = async (e) => {
-    e.preventDefault();
-    const teacher = d.querySelector('#lT').value;
-    if (!teacher) { const er = d.querySelector('.err'); er.textContent = t('un_l_choose'); er.hidden = false; return; }
-    const { error } = await sb.from('uni_letters').insert({ student_id: MY_SID, teacher_id: teacher, universities: d.querySelector('#lU').value.trim() || null,
-      due_date: d.querySelector('#lD').value || null, message: d.querySelector('#lM').value.trim() || null });
-    if (error) { const er = d.querySelector('.err'); er.textContent = niceError(error); er.hidden = false; return; }
-    ldraft.clear(); close(); toast(t('un_l_sent_ok')); flushTelegram(); await load(); route();
-  };
-}
-function flushTelegram() {
-  sb.auth.getSession().then(({ data }) => { const tok = data.session?.access_token; if (tok) fetch(SUPABASE_URL + '/functions/v1/notify', { method: 'POST', body: JSON.stringify({ action: 'flush' }), headers: { Authorization: 'Bearer ' + tok, apikey: SUPABASE_KEY, 'Content-Type': 'application/json' } }).catch(() => {}); });
-}
+/* ---------------- letters ----------------
+   Recommendation letters moved to their own page, the letter desk (letters.html, sql/45): the tab links there. */
 
 /* ---------------- staff: results report (CIS, website, leadership) ---------------- */
 function viewReport() {
