@@ -55,7 +55,7 @@ GAMES = [
   L("Turboreaktiv dvigateldi óziń iske túsir: starter, throttle, forsaj, pompaj hám qızıp ketiw tájiriybeleri.",
     "Start a turbojet yourself: starter, throttle, afterburner, and experiments with surge and overheating.",
     "Turboreaktiv dvigatelni o‘zing ishga tushir: starter, throttle, forsaj, pompaj va qizib ketish tajribalari.",
-    "Запусти турбореактивный двигатель сам: стартер, РУД, форсаж, опыты с помпажом и перегревом."), "games/jet-engine/"),
+    "Запусти турбореактивный двигатель сам: стартер, РУД, форсаж, опыты с помпажом и перегревом."), "lab/jet-engine/"),   # lives in the STEM lab
  ("elements", "⚗️", "#be123c", L("Ximiyalıq elementler", "Periodic table quiz", "Kimyoviy elementlar", "Таблица Менделеева"),
   L("Element belgisi, atı hám nomeri — Mendeleev kestesin oyın arqalı yadla.",
     "Symbols, names and numbers — learn the periodic table by playing.",
