@@ -3,6 +3,7 @@
   const D = window.__DATA, ROLE = window.__ROLE || 'admin';
   const ME = { id: { admin: '00000000-0000-0000-0000-0000000000a1', student: '00000000-0000-0000-0000-0000000000d1' }[ROLE] || '00000000-0000-0000-0000-0000000000c1',
     full_name: { admin: 'Alimbek Jumamuratov', student: 'Testova Aygúl' }[ROLE] || 'Muǵallimova Gúlnara', role: ROLE, class_name: ROLE === 'student' ? '5-A' : null };
+  Object.assign(ME, window.__ME_EXTRA || {});   // per-test profile columns (check_profile.py)
   const people = [ME, { id: '00000000-0000-0000-0000-0000000000c2', full_name: 'Oqıtıwshıev Bekbol', role: 'teacher' },
     { id: '00000000-0000-0000-0000-0000000000c3', full_name: 'Ustazova Zarina', role: 'teacher' }];
   const extra = (D.student_accounts || []);
@@ -59,7 +60,9 @@
     return Promise.resolve({ data, error: null });
   }
   window.supabase = { createClient: () => ({
-    auth: { getSession: async () => ({ data: { session: { user: { id: ME.id, email: 'x@kegeyliqm.uz' } } } }), signOut: async () => ({}) },
+    auth: { getSession: async () => ({ data: { session: { user: { id: ME.id, email: 'x@kegeyliqm.uz', ...(window.__USER_EXTRA || {}) } } } }), signOut: async () => ({}),
+      getUser: async () => ({ data: { user: { id: ME.id, email: 'x@kegeyliqm.uz', ...(window.__USER_EXTRA || {}) } } }),
+      updateUser: async (v) => { window.__RPC = (window.__RPC || []).concat([{ name: 'auth.updateUser', a: v }]); return { data: {}, error: null }; } },
     from: builder, rpc,
     storage: { from: () => ({ createSignedUrls: async () => ({ data: [] }), createSignedUrl: async () => ({ data: { signedUrl: '#' } }) }) }
   }) };

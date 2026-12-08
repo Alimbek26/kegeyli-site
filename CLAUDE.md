@@ -36,6 +36,11 @@ the database schema or deleting data. Never commit secrets. Keep CHANGELOG.md up
   Telegram: custom OIDC provider `custom:telegram` (button `.pr-telegram`, switch `PR_TELEGRAM_ON` 'auto'|true|false), no email;
   `portal/sql/59-registration-telegram.sql` `reg_verified()`: any non-email provider counts as confirmed (badge, linking, cleanup).
   Settings are read once per tab by `prProviders()` (sessionStorage `kq-auth-ext`).
+- **Profile page** (`profile.html`/`profile.js`, labels `profile-i18n.js` prefix `pf_`, styles `pf-` in community.css; also loads
+  uni-i18n.js and auth-tools.js): tabs profile / record (students) / certificates / notify / security. `portal/sql/60-profile-plus.sql`:
+  profiles.interests/languages/goal/link_url (via `update_my_about`), `tg_muted` (via `set_my_tg_muted`; trigger
+  `notifications_tg_mute` + `notify_group(kind)` map kinds → groups; a new notice kind prefix must be added there),
+  other people via `member_profile(id)` (falls back to `member_cards`). Telegram connect copied from tasks.js (`notifyApi`).
 - **Certificates**: one public function `cert_matrix()` feeds the website (certificates/, certificates/groups/,
   student and teacher profiles, SAT club, home wall). Colour rules are shared in `portal/cert-core.js`
   (also inlined into the website build). DTM point rules (93/63/11, 65 rule for 1st/2nd subject, any certificate = full 11 for compulsory, B1 = 75 %) are only in
