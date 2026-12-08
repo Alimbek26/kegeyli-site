@@ -50,6 +50,9 @@ the database schema or deleting data. Never commit secrets. Keep CHANGELOG.md up
   script because the build turns repeated inline SVGs into shared icons.
   **Electric circuits**: `_src/circuit.py` (lab/circuit/, prefix `ck-`, styles in style.css): physics in `MODEL` (nodal
   analysis, tested in `portal/tests/unit/circuit_test.js`), page code in `APP`; missions kept in localStorage (`ck_missions_v1`).
+- **Space corner**: `_src/space.py` (space/, prefix `spc-`, styles in style.css, menu next to Games). Sky maths in `MODEL`
+  (tested in `portal/tests/unit/space_test.js`), page code in `APP`; NASA picture of the day (`APOD_KEY`), ISS from
+  api.wheretheiss.at, star map iframe from virtualsky.lco.global. Students' photos: list `OBS`, files in photos/space/.
 - **Games** (`games/`): hub `_src/games.py`, Maths sprint `sprint.py`, quiz games `gamepages.py` and the biology diagram
   game `gamebio.py` (prefix `bio-`) on the 60-second engine `quizkit.py`; leaderboards sql/10, sql/11, sql/41.
 - **Absences**: Google Apps Script + Sheet (`_src/certs/Absence.gs`, `AbsBot.gs`), parents' form `absence/`,

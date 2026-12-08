@@ -2,6 +2,19 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-08: New "Space corner" page (space/), in the Students menu next to Games
+- Tonight over Kegeyli: the Moon (drawn as it looks, % lit, moonrise/moonset, next full and new moon), sunrise and
+  sunset, when the sky is fully dark, and which planets are up in the evening or before dawn (direction and height).
+  Today / Tomorrow buttons and a date box. All worked out in the browser for Kegeyli, Tashkent time.
+- NASA's space picture of the day (kept on the phone for the day). Uses the free key `APOD_KEY` in `_src/space.py`;
+  "DEMO_KEY" works, a personal key from api.nasa.gov (free, name + e-mail) gives a bigger limit.
+- Where the International Space Station is now: live map (every 5 s) with day/night, its path, height, speed and
+  distance from Kegeyli; says when it is above our horizon.
+- Star map (VirtualSky, loads only when the button is pressed), coming sky events for 4 months (new/full moons,
+  seasons, meteor showers with a note on moonlight), students' observations (add them to `OBS` in `_src/space.py`,
+  photos in photos/space/) and "Learn more" links.
+- Check: kegeyliqm.uz/space/ and Students menu → Kosmos. Test: `node portal/tests/unit/space_test.js`.
+
 ## 2026-12-08: Jet engine throttle right under the engine
 - The throttle slider moved from the control panel to just below the engine picture, so you can see the engine
   react while you move it. Everything else stays where it was.
