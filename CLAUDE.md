@@ -44,6 +44,8 @@ the database schema or deleting data. Never commit secrets. Keep CHANGELOG.md up
 - **Jet engine simulator**: `_src/jet.py` (games/jet-engine/, prefix `je-`, card in `_src/games.py`). Physics in `MODEL`
   (plain JS, tested in Node), page code in `APP`. Teaching model, not manufacturer data. Gauge dials are drawn by the
   script because the build turns repeated inline SVGs into shared icons.
+- **Games** (`games/`): hub `_src/games.py`, Maths sprint `sprint.py`, quiz games `gamepages.py` and the biology diagram
+  game `gamebio.py` (prefix `bio-`) on the 60-second engine `quizkit.py`, Jet engine simulator `jet.py` (see below); leaderboards sql/10, sql/11, sql/41.
 - **Absences**: Google Apps Script + Sheet (`_src/certs/Absence.gs`, `AbsBot.gs`), parents' form `absence/`,
   staff desk `absence-desk/` (own username/password).
 - **Teacher check-in bot** (@kegeyliqm_qatnas_bot): separate Apps Script, not in this repo; the website reads its

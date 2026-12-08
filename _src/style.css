@@ -3005,6 +3005,40 @@ a.alsecchip{text-decoration:none}
 .gmback{margin:14px 0 0}.gmback a{font-weight:600}
 .el-nm{background:#16a34a}.el-ng{background:#7c3aed}.el-am{background:#dc2626}.el-ae{background:#ea580c}.el-tm{background:#2563eb}.el-pm{background:#0891b2}.el-ml{background:#65a30d}.el-ha{background:#db2777}.el-ac{background:#4b5563}
 @media(max-width:520px){.qzopts{grid-template-columns:1fr}.qzo{min-height:54px}.qzq{min-height:100px}.qzq .qzw{font-size:30px}.qzopts.big{grid-template-columns:1fr 1fr}.qzkeys{display:none}}
+/* Biology game (games/bio/, _src/gamebio.py): tap the part on a diagram, plus the explore mode */
+.qzrev{font-weight:800;color:#16a34a;font-size:16px;animation:biopop .25s}
+.qzopts.bio{display:block}.qzopts.bio+.qzkeys{display:none}
+#qzOpts .bio-dg{max-height:max(280px,calc(100svh - 520px))}.msgame:has(.qzopts.bio) .qzq{min-height:84px;margin:8px 0 10px;gap:4px}
+.bio-stage{border-radius:18px;padding:6px;border:1px solid var(--line);background:radial-gradient(circle at 50% 40%,color-mix(in srgb,#14b8a6 8%,var(--card)),var(--card) 75%)}
+.bio-dg{display:block;width:100%;max-height:62vh;margin:0 auto;-webkit-tap-highlight-color:transparent;user-select:none}
+#qzOpts .bio-p,.bio-x{cursor:pointer;transition:filter .15s,opacity .2s}
+#qzOpts .bio-p:active{transform:none}
+@media(hover:hover){#qzOpts .bio-p:hover,.bio-x:hover{filter:brightness(1.1) drop-shadow(0 0 3px rgba(20,184,166,.9))}}
+#qzOpts .bio-p.ok{filter:drop-shadow(0 0 3px #22c55e) drop-shadow(0 0 7px #22c55e);animation:biopulse .5s 3}
+#qzOpts .bio-p.bad{filter:drop-shadow(0 0 3px #ef4444) drop-shadow(0 0 7px #ef4444)}
+.qzq .bio-nm{font-size:30px}.qzq .bio-fn{font:700 19px/1.35 Inter,sans-serif;max-width:520px}
+@keyframes biopulse{50%{opacity:.45}}@keyframes biopop{from{transform:scale(.7);opacity:0}}
+.bio-ex{margin:20px 0;padding:22px;border-radius:24px;background:var(--card);border:1px solid var(--line)}
+.bio-exh{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:flex-end;justify-content:space-between;margin-bottom:16px}
+.bio-exh h2{margin:0 0 4px;font-size:22px}.bio-exh p{margin:0;color:var(--soft);max-width:560px}
+.bio-tabs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}.bio-tabs::-webkit-scrollbar{display:none}
+.bio-tabs button{flex:none;font:600 14px Inter,sans-serif;padding:8px 14px;border-radius:999px;border:1.5px solid var(--line);background:none;color:var(--ink);cursor:pointer}
+.bio-tabs button.on{background:#0f766e;border-color:#0f766e;color:#fff}
+.bio-exb{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:20px;align-items:start}
+.bio-stage.sel .bio-x:not(.on){opacity:.35}.bio-x.on{filter:drop-shadow(0 0 3px #14b8a6) drop-shadow(0 0 8px #14b8a6)}
+.bio-pins{display:none}.bio-ex.pins .bio-pins{display:inline}
+.bio-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.bio-chip{display:inline-flex;align-items:center;gap:6px;font:600 13.5px Inter,sans-serif;padding:6px 11px 6px 6px;border-radius:999px;border:1.5px solid var(--line);background:none;color:var(--ink);cursor:pointer}
+.bio-chip b{display:grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--line);font-size:11px}
+.bio-chip.on{border-color:#0f766e;background:color-mix(in srgb,#14b8a6 14%,var(--card))}.bio-chip.on b{background:#0f766e;color:#fff}
+.bio-card{position:sticky;top:96px;padding:20px;border-radius:20px;border:1.5px dashed var(--line);display:grid;gap:8px;align-content:start}
+.bio-card.on{border:2px solid #0f766e;background:linear-gradient(160deg,color-mix(in srgb,#14b8a6 12%,var(--card)),var(--card) 70%)}
+.bio-ch{display:flex;gap:12px;align-items:center}.bio-card h3{margin:0;font-size:22px;line-height:1.25}.bio-card p{margin:0;color:var(--soft);line-height:1.5;min-height:1.5em}
+.bio-num{flex:none;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font:800 16px Inter,sans-serif;background:var(--line);color:var(--soft)}
+.bio-card.on .bio-num{background:#0f766e;color:#fff}
+.bio-card:not(.on) h3{font-size:16px;font-weight:600;color:var(--soft)}.bio-card:not(.on) p{display:none}
+.bio-acts{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:4px}.bio-play{min-height:40px;padding:0 16px;font-size:14px}
+@media(max-width:860px){.bio-exb{grid-template-columns:1fr}.bio-ex{padding:16px}.bio-card{top:auto;bottom:10px;z-index:5;padding:14px 16px;gap:6px;background:var(--card);box-shadow:0 12px 32px -12px rgba(0,0,0,.45)}.bio-card.on{background:var(--card)}.bio-card h3{font-size:18px}.bio-card:not(.on) h3{font-size:14.5px}.bio-num{width:30px;height:30px;font-size:14px}}
 .szwrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.8fr);gap:20px;margin:20px 0;align-items:start}
 .szgame{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:20px;position:relative}
 .szmode{justify-content:center;margin-bottom:14px}
