@@ -2,6 +2,11 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-08: Jet engine throttle right under the engine
+- The throttle slider moved from the control panel to just below the engine picture, so you can see the engine
+  react while you move it. Everything else stays where it was.
+- Check: kegeyliqm.uz/lab/jet-engine/: the throttle is the first thing under the picture.
+
 ## 2026-12-08: Jet engine simulator looks like a real engine; it lives only in the STEM lab
 - New picture, drawn like a museum cutaway: the bottom half is the metal skin (bolted flanges, gearbox, fuel pipe,
   nozzle petals), the top half is cut open: inlet lip and spinner, 8 compressor stages (turning blades and fixed
