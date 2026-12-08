@@ -11,6 +11,14 @@ Newest first. Each entry: what changed, and how to check it yourself.
 - Leaderboard: run `portal/sql/46-game-space.sql` once in the Supabase SQL Editor (safe to run twice). Until then the
   game works and keeps scores on the player's device.
 - Check: kegeyliqm.uz/games/space/ → play each mode; tap planets in the explorer.
+## 2026-12-08: Study timer follows the full Pomodoro Technique (study/)
+- After every 4 focus sessions the timer starts a **long break** by itself (25/5 → 15 min, 45/10 → 20, 50/10 → 30,
+  15/3 → 10). Four tomato dots under the clock show "Pomodoro 2 of 4"; the count starts again after the long break
+  or when you change the preset.
+- New card under the leaderboard, 4 languages: what the Pomodoro Technique is (Francesco Cirillo, late 1980s),
+  6 steps for using it, 5 benefits and 4 tips.
+- Check: kegeyliqm.uz/study/ → press Start: the dots show "Pomodoro 1 of 4"; scroll down for the guide.
+
 ## 2026-12-08: Study timer leaderboard (study/)
 - New "Leaderboard" card under the study timer, 4 languages. A student ticks "Show me on the leaderboard", types a
   name and picks a class (or Guest); from then on every **fully finished** focus session adds its minutes.
