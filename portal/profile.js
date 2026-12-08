@@ -61,7 +61,7 @@ async function openPublic(id) {
     sb.from('forum_threads').select('id, title, created_at, reply_count').eq('author_id', id).order('created_at', { ascending: false }).limit(5),
     sb.from('blog_posts').select('id, title, published_at').eq('author_id', id).eq('status', 'published').order('published_at', { ascending: false }).limit(5)
   ]);
-  const p = full.data || (cards.data || [])[0];          // member_profile needs sql/60; member_cards works before it
+  const p = full.data || (cards.data || [])[0];          // member_profile needs sql/63; member_cards works before it
   if (!p) { $('pName').textContent = '—'; $('vPublic').hidden = false; $('vPublic').innerHTML = emptyState('lock', t('not_available_l')); return; }
   renderHero(p);
   const tch = p.teacher;
@@ -108,7 +108,7 @@ function fillForm() {
   $('fLangs').value = p.languages || '';
   $('fGoal').value = p.goal || '';
   $('fLink').value = p.link_url || '';
-  $('pfMore').dataset.ready = 'interests' in p ? '1' : '';   // sql/60 run?
+  $('pfMore').dataset.ready = 'interests' in p ? '1' : '';   // sql/63 run?
   bioCount(); renderDone();
 }
 
@@ -337,7 +337,7 @@ $('logoutAll').addEventListener('click', async () => {
   location.replace('index.html');
 });
 
-/* ---------- Notifications: Telegram link + which groups go to Telegram (sql/20, sql/60) ---------- */
+/* ---------- Notifications: Telegram link + which groups go to Telegram (sql/20, sql/63) ---------- */
 async function notifyApi(body) {
   const { data: { session } } = await sb.auth.getSession();
   const r = await fetch(SUPABASE_URL + '/functions/v1/notify', { method: 'POST', body: JSON.stringify(body),

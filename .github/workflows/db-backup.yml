@@ -1,0 +1,94 @@
+# Weekly backup of the portal database (Supabase) to Cloudflare R2, bucket kegeyli-private, folder db-backups/.
+# Runs every Sunday 03:17 Tashkent (Saturday 22:17 UTC); "Run workflow" on the Actions tab runs it by hand.
+# Keeps backups for 31 days, but never fewer than the newest 4 (so a few failed weeks never empty the folder).
+# The repository is PUBLIC and so are these logs: never print the connection string, keys or the dump.
+#
+# Repository secrets needed (Settings → Secrets and variables → Actions):
+#   SUPABASE_DB_URL       Supabase → Connect → "Session pooler" connection string, with the database password in it
+#   R2_ACCOUNT_ID         Cloudflare account id (R2 overview page)
+#   R2_ACCESS_KEY_ID      R2 API token with "Object Read & Write" on kegeyli-private
+#   R2_SECRET_ACCESS_KEY  (same token)
+# Restore: download the .dump from R2, then  pg_restore --no-owner --no-privileges -d "<connection string>" file.dump
+name: Database backup
+
+on:
+  schedule:
+    - cron: "17 22 * * 6"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: db-backup
+  cancel-in-progress: false
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      BUCKET: kegeyli-private
+      PREFIX: db-backups/
+      KEEP_DAYS: "31"
+      KEEP_MIN: "4"
+      AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+      AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+      AWS_DEFAULT_REGION: auto
+      AWS_REQUEST_CHECKSUM_CALCULATION: when_required
+      AWS_RESPONSE_CHECKSUM_VALIDATION: when_required
+      R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+      DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+    steps:
+      - name: Check the secrets are set
+        run: |
+          for v in DB_URL R2_ACCOUNT_ID AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY; do
+            if [ -z "${!v}" ]; then echo "::error::Missing repository secret for $v"; exit 1; fi
+          done
+
+      - name: Install PostgreSQL 17 client
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq postgresql-common > /dev/null
+          sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y > /dev/null
+          sudo apt-get install -y -qq postgresql-client-17 > /dev/null
+          /usr/lib/postgresql/17/bin/pg_dump --version
+
+      - name: Dump the database
+        run: |
+          set -euo pipefail
+          export PATH=/usr/lib/postgresql/17/bin:$PATH
+          pg_dump "$DB_URL" --format=custom --compress=9 --no-owner --no-privileges \
+            --schema=public --schema=auth --file=backup.dump
+          n=$(pg_restore --list backup.dump | grep -c 'TABLE DATA' || true)
+          size=$(stat -c %s backup.dump)
+          echo "Tables with data: $n, size: $((size / 1024)) KB"
+          if [ "$n" -lt 50 ] || [ "$size" -lt 100000 ]; then echo "::error::Backup looks too small, not uploading"; exit 1; fi
+
+      - name: Upload to R2
+        run: |
+          set -euo pipefail
+          name="${PREFIX}kegeyli-portal-$(TZ=Asia/Tashkent date +%Y-%m-%d_%H%M).dump"
+          aws s3 cp backup.dump "s3://$BUCKET/$name" --endpoint-url "https://$R2_ACCOUNT_ID.r2.cloudflarestorage.com" --only-show-errors
+          echo "Uploaded $name"
+          rm -f backup.dump
+
+      - name: Delete backups older than a month (keep the newest 4)
+        run: |
+          set -euo pipefail
+          EP="https://$R2_ACCOUNT_ID.r2.cloudflarestorage.com"
+          aws s3api list-objects-v2 --bucket "$BUCKET" --prefix "$PREFIX" --endpoint-url "$EP" \
+            --query 'Contents[].[Key,LastModified]' --output text > list.txt || true
+          python3 - <<'PY' > delete.txt
+          import os, datetime as dt
+          rows = [l.split('\t') for l in open('list.txt').read().splitlines() if '\t' in l and l.endswith(('Z', '+00:00'))]
+          rows = [(k, dt.datetime.fromisoformat(t.replace('Z', '+00:00'))) for k, t in rows if k.endswith('.dump')]
+          rows.sort(key=lambda r: r[1], reverse=True)
+          cut = dt.datetime.now(dt.timezone.utc) - dt.timedelta(days=int(os.environ['KEEP_DAYS']))
+          for k, t in rows[int(os.environ['KEEP_MIN']):]:
+              if t < cut: print(k)
+          PY
+          if [ ! -s delete.txt ]; then echo "Nothing to delete"; exit 0; fi
+          while read -r key; do
+            aws s3 rm "s3://$BUCKET/$key" --endpoint-url "$EP" --only-show-errors && echo "Deleted $key"
+          done < delete.txt

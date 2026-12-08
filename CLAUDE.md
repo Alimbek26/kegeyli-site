@@ -31,13 +31,21 @@ the database schema or deleting data. Never commit secrets. Keep CHANGELOG.md up
   admin.js `loadAccounts`), `reg_after_join()` notices `reg_teacher`/`reg_conflict`/`reg_unlinked` (called from
   `reg_on_confirm` and `reg_complete`), `admin_stale_unconfirmed()` (service_role) → admin-users action `cleanup`
   (dry run first, admin button only). Dashboard `welcomeCard` (localStorage `kq-welcome-<id>`); phone `prMountPhone`.
+  `portal/sql/59-registration-code.sql`: school join code in `reg_settings` (value only in the database, never in git);
+  `reg_code_ok`/`reg_check_code`, `reg_class_students(class, code)`, `reg_complete(..., p_code)`; metadata `join_code`;
+  page helper `prMountCode`. Re-running 56/58 brings back the old overloads: run 59 again after them.
+  `portal/sql/60-teacher-email-approve.sql`: `staff_emails` (copy of `_src/emails.py`), `reg_after_join` approves a
+  pending teacher whose confirmed e-mail is listed and joins the teachers row; re-run when emails.py changes.
+  `portal/sql/61-registration-graduates.sql`: graduates register with class value `G<year>` (`reg_class_ok`, `reg_grad_years`,
+  `reg_pick_ok`/`reg_class_students` understand it; page helper `prAddGradYears`); `reg_code_try` = guessing limit
+  (10 wrong / 10 min per hashed address, table `reg_code_tries`); `reg_get_code` for the Admin → People code card.
   Apple sign-in: same box as Google (`prMountGoogle`), button `.pr-apple` shown only if `/auth/v1/settings` says
   `external.apple` (`prAppleEnabled`, sessionStorage `kq-apple-on`); Apple's client secret in Supabase expires every 6 months.
   Telegram: custom OIDC provider `custom:telegram` (button `.pr-telegram`, switch `PR_TELEGRAM_ON` 'auto'|true|false), no email;
-  `portal/sql/59-registration-telegram.sql` `reg_verified()`: any non-email provider counts as confirmed (badge, linking, cleanup).
+  `portal/sql/62-registration-telegram.sql` `reg_verified()`: any non-email provider counts as confirmed (badge, linking, cleanup).
   Settings are read once per tab by `prProviders()` (sessionStorage `kq-auth-ext`).
 - **Profile page** (`profile.html`/`profile.js`, labels `profile-i18n.js` prefix `pf_`, styles `pf-` in community.css; also loads
-  uni-i18n.js and auth-tools.js): tabs profile / record (students) / certificates / notify / security. `portal/sql/60-profile-plus.sql`:
+  uni-i18n.js and auth-tools.js): tabs profile / record (students) / certificates / notify / security. `portal/sql/63-profile-plus.sql`:
   profiles.interests/languages/goal/link_url (via `update_my_about`), `tg_muted` (via `set_my_tg_muted`; trigger
   `notifications_tg_mute` + `notify_group(kind)` map kinds → groups; a new notice kind prefix must be added there),
   other people via `member_profile(id)` (falls back to `member_cards`). Telegram connect copied from tasks.js (`notifyApi`).
@@ -160,6 +168,9 @@ the database schema or deleting data. Never commit secrets. Keep CHANGELOG.md up
   game `gamebio.py` (prefix `bio-`) and the space quiz `gamespace.py` (games/space/, prefix `sq-`, facts in `SKY`/`EXPLORE`,
   planets in `PLANETS`) on the 60-second engine `quizkit.py`; leaderboards sql/10, sql/11, sql/41, sql/46 (each new
   game id must be added to `start_game` and the `game_scores` check).
+- **Backups**: `.github/workflows/db-backup.yml` (weekly, Sun 03:17 Tashkent): pg_dump 17 of schemas public + auth over the
+  Session pooler (`SUPABASE_DB_URL` secret) → R2 `kegeyli-private/db-backups/`; keeps 31 days, never fewer than the newest 4.
+  Public repo = public logs: never print secrets or data in that workflow.
 - **Absences**: Google Apps Script + Sheet (`_src/certs/Absence.gs`, `AbsBot.gs`), parents' form `absence/`,
   staff desk `absence-desk/` (own username/password).
 - **Teacher check-in bot** (@kegeyliqm_qatnas_bot): separate Apps Script, not in this repo; the website reads its

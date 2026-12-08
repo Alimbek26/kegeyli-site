@@ -1,5 +1,5 @@
 -- =====================================================================
--- Kegeyli portal · 60: richer profiles + Telegram notice settings (9 Dec 2026). Needs 05, 14, 20. Safe to run again.
+-- Kegeyli portal · 63: richer profiles + Telegram notice settings (9 Dec 2026). Needs 05, 14, 20. Safe to run again.
 --
 -- Changes:
 --  · profiles: 4 new optional columns for "About me" (interests, languages, goal, link) and tg_muted (which kinds of

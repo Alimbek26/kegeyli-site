@@ -1,4 +1,4 @@
--- 60: profile "About me" extras, Telegram notice settings, another member's profile. Invented people. Rolled back.
+-- 63: profile "About me" extras, Telegram notice settings, another member's profile. Invented people. Rolled back.
 begin;
 reset role;
 insert into auth.users (id, email, raw_user_meta_data) values

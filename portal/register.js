@@ -3,14 +3,18 @@
 const $ = (id) => document.getElementById(id);
 
 $('cls').insertAdjacentHTML('beforeend', CLASSES.map(c => `<option>${c}</option>`).join(''));
+prAddGradYears($('cls'));
 
 // Already logged in? Go to the dashboard.
 getMe().then(me => { if (me) location.replace('dashboard.html'); });
 
 const role = () => document.querySelector('input[name=role]:checked').value;
 // Students pick their name from the class list (sql/56); teachers and "not in the list" type it
+const codeBox = prMountCode($('code'), $('codeBad'));
 const picker = prNamePicker({ cls: $('cls'), pick: $('namePick'), typedBox: $('nameBox'), typed: $('name'),
-  hint: $('pickHint'), isStudent: () => role() === 'student' });
+  hint: $('pickHint'), isStudent: () => role() === 'student', code: () => $('code').value.trim() });
+// the class name list appears only after a right code (sql/59)
+$('code').addEventListener('change', async () => { if (await codeBox.check()) picker.reload(); });
 prMountGoogle();
 prMountPhone($('phone'));
 
@@ -28,6 +32,7 @@ $('regForm').addEventListener('submit', async (e) => {
   e.preventDefault();
   const err = $('err'); showError(err, '');
   const email = $('email').value.trim().toLowerCase(), pw = $('pw').value;
+  if (!$('code').value.trim() || !(await codeBox.check())) { $('code').focus(); return showError(err, t('pr_code_bad')); }
   if (role() === 'student' && !$('cls').value) { $('cls').focus(); return showError(err, t('need_class')); }
   const who = picker.pick();
   if (who.missing) { $('namePick').focus(); return showError(err, t('pr_need_name')); }
@@ -48,6 +53,7 @@ $('regForm').addEventListener('submit', async (e) => {
       class_name: role() === 'student' ? $('cls').value : null,
       student_id: role() === 'student' ? who.id : null,
       requested_role: role(),
+      join_code: $('code').value.trim(),
       phone: $('phone').value.trim() || null
     } }
   });

@@ -164,8 +164,9 @@ function prMountGoogle() {
 }
 
 // Class → list of students without an account (reg_class_students). Elements: class <select>, name <select>,
-// typed-name box (wrapper) and its <input>, hint. Returns { pick() → {id, name} | {missing:true} }.
-function prNamePicker({ cls, pick, typedBox, typed, hint, isStudent = () => true }) {
+// typed-name box (wrapper) and its <input>, hint, code() → the join code (sql/59: no list without it).
+// Returns { pick() → {id, name} | {missing:true}, reload }.
+function prNamePicker({ cls, pick, typedBox, typed, hint, isStudent = () => true, code = () => '' }) {
   let list = null, reqNo = 0;
   const show = () => {
     const student = isStudent();
@@ -180,7 +181,7 @@ function prNamePicker({ cls, pick, typedBox, typed, hint, isStudent = () => true
     list = null; show();
     const c = cls.value; if (!c || !isStudent()) return;
     const my = ++reqNo;
-    const { data, error } = await sb.rpc('reg_class_students', { p_class: c });
+    const { data, error } = await sb.rpc('reg_class_students', { p_class: c, p_code: code() });
     if (my !== reqNo) return;
     list = error ? null : (data || []);          // function not installed yet → typed name, as before
     pick.innerHTML = `<option value="">${esc(t('pr_pick_ph'))}</option>` +
@@ -200,6 +201,35 @@ function prNamePicker({ cls, pick, typedBox, typed, hint, isStudent = () => true
       return { id: pick.value, name: pick.selectedOptions[0].textContent };
     }
   };
+}
+
+// Graduates (sql/61): add "Graduate of <year>" options (value G<year>) under the classes of a class <select>
+async function prAddGradYears(sel) {
+  const { data, error } = await sb.rpc('reg_grad_years');
+  if (error || !data || !data.length) return;
+  sel.insertAdjacentHTML('beforeend', `<optgroup label="${esc(t('pr_grads'))}">` +
+    data.map(r => `<option value="G${r.grad_year}">${esc(t('pr_grad_y', { y: r.grad_year }))}</option>`).join('') + '</optgroup>');
+}
+
+// Join code box (sql/59): checked when the box is left; returns check() → true/false
+function prMountCode(input, msg) {
+  let last = null, ok = null;
+  async function check() {
+    const v = input.value.trim();
+    if (v === last && ok !== null) return ok;
+    last = v;
+    const { data, error } = await sb.rpc('reg_check_code', { p_code: v });
+    const many = !!error && /too_many/.test(error.message || '');     // sql/61: 10 wrong codes in 10 minutes
+    ok = many ? false : error ? true : data === true;                  // function not installed yet → don't block
+    if (many) last = null;
+    msg.textContent = t(many ? 'pr_too_many' : 'pr_code_bad');
+    msg.hidden = ok || !v;
+    input.classList.toggle('bad', !ok && !!v);
+    return ok;
+  }
+  input.addEventListener('blur', () => { if (input.value.trim()) check(); });
+  input.addEventListener('input', () => { msg.hidden = true; input.classList.remove('bad'); });
+  return { check };
 }
 
 /* ---------- Phone box: tidied into +998 XX XXX XX XX ---------- */

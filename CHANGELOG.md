@@ -17,30 +17,77 @@ Newest first. Each entry: what changed, and how to check it yourself.
   password strength meter and weak-password check; "Log out on all devices".
 - **Someone else's profile:** about-me facts, link, teachers' subject and class + link to their page on the website,
   blog posts, forum topics and replies.
-- `portal/sql/60-profile-plus.sql`: **adds 5 columns to `profiles`** (interests, languages, goal, link_url, tg_muted;
+- `portal/sql/63-profile-plus.sql`: **adds 5 columns to `profiles`** (interests, languages, goal, link_url, tg_muted;
   nothing removed), functions `update_my_about`, `set_my_tg_muted`, `member_profile`, `notify_group` and a trigger on
   `notifications` that marks a switched-off notice as already handled for Telegram. Before it is run the page still
   works: the new boxes just say the part is not switched on yet.
 - Files: `profile.html`, `profile.js`, `profile-i18n.js` (new, prefix `pf_`), `community.css` (prefix `pf-`).
-  Tests: `portal/tests/rls/60-profile-plus.sql` (in run.sh), `portal/tests/ui/check_profile.py` (new).
-- **How to switch on:** Supabase → SQL Editor → run `portal/sql/60-profile-plus.sql`.
+  Tests: `portal/tests/rls/63-profile-plus.sql` (in run.sh), `portal/tests/ui/check_profile.py` (new).
+- **How to switch on:** Supabase → SQL Editor → run `portal/sql/63-profile-plus.sql`.
 - **How to check:** Profile → fill "Interests" and save → the bar goes up; open your profile from another account
   (forum → your name) → the interests show. Notifications → switch off "Library" → library notices stop coming to
   Telegram but stay under the bell. A student: Profile → "My record" shows the code, class and universities.
 
+## 2026-12-09: Weekly database backup to R2 (old backups deleted after a month)
+- `.github/workflows/db-backup.yml`: every Sunday 03:17 Tashkent, GitHub copies the portal database (schemas `public`
+  and `auth`: all portal data and the accounts) into R2 bucket `kegeyli-private`, folder `db-backups/`, as
+  `kegeyli-portal-YYYY-MM-DD_HHMM.dump`. Backups older than 31 days are deleted automatically, but the newest 4 are
+  always kept (if backups stop working, the last good ones are not lost). A suspiciously small backup is not uploaded.
+  Portal users cannot reach this folder (the files function only serves files registered in the `files` table).
+- Needs 4 repository secrets (Settings → Secrets and variables → Actions): `SUPABASE_DB_URL` (Supabase → Connect →
+  Session pooler string with the database password), `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`
+  (Cloudflare → R2 → Manage API tokens → Object Read & Write, bucket kegeyli-private). Never put them in files.
+- If a run fails, GitHub e-mails the repository owner.
+- **How to check:** GitHub → Actions → "Database backup" → "Run workflow". After ~2 minutes it is green; Cloudflare →
+  R2 → kegeyli-private → db-backups/ shows the new file.
+- **Restore** (only if data was lost): download the .dump, then
+  `pg_restore --no-owner --no-privileges --data-only -d "<connection string>" file.dump` (ask for help first).
+
+## 2026-12-09: Graduates can register; limit on guessing the join code; join code card in Admin
+- **Graduates:** the class list on the registration page (and in "finish registration" after Google) now ends with
+  "Graduated in 2026 / 2025 / 2024 / 2023". A graduate picks the year, then their name, and the account is joined to
+  their graduate record (so they can download their certificates). Their profile shows class `G2026` etc.
+- **Guessing limit:** after 10 wrong join codes from the same internet address in 10 minutes, the page says
+  "too many tries" for 10 minutes. Only a hash of the address is kept, for one day.
+- **Admin → People:** a new "Registration join code" card shows the current code and lets the admin change it
+  (empty = no code asked). No SQL needed any more.
+- Leaked-password protection was NOT switched on: Supabase offers it only on the paid Pro plan. Instead the Supabase
+  minimum password length was raised from 6 to 8 (Authentication → Sign In / Providers → Email), so the server now
+  has the same 8-character rule as the pages. Existing passwords keep working; the rule applies to new and changed ones.
+- Files: `portal/sql/61-registration-graduates.sql` (already applied), `auth-tools.js` (`prAddGradYears`, too-many
+  message), `register.js`, `dashboard.js`, `admin.html/js` (`loadJoinCode`), `i18n.js` (`pr_grads`, `pr_grad_y`,
+  `pr_code_admin_*`), tests `check_auth.py`, `fake-supabase.js`.
+- **How to check:** registration page → type the code → Class list → "Graduated in 2025" → the names of 2025
+  graduates appear. Admin → People → the code card shows the current code. Type 10 wrong codes → "too many tries".
+
+## 2026-12-09: Registration join code; teachers on the school e-mail list approved automatically
+- **Join code:** the registration page (and the "finish registration" step after Google sign-in) now asks for the
+  school join code. Without the right code nobody becomes a student or asks to be a teacher, and the class name lists
+  stay hidden. Capital letters don't matter. The code is kept only in the database (`reg_settings`), never in this
+  public repository. Change it in the SQL Editor: `update public.reg_settings set join_code = 'NewCode' where id = 1;`
+  (or, signed in as admin, `select public.reg_set_code('NewCode');`).
+- **Class check:** a student's class must be one of the real classes; otherwise the dashboard asks again.
+- **Teachers:** a teacher whose confirmed e-mail (link opened, or Google) is in `_src/emails.py` becomes a teacher at
+  once and is joined to their teacher page; the admins still get a notice. Other teacher sign-ups wait as before.
+  When `emails.py` changes, re-run `portal/sql/60-teacher-email-approve.sql`.
+- Files: `portal/sql/59-registration-code.sql`, `portal/sql/60-teacher-email-approve.sql` (both already applied),
+  `register.html/js`, `dashboard.js`, `auth-tools.js` (`prMountCode`), `i18n.js` (`pr_code*`), test `check_auth.py`.
+- **How to check:** open portal/register.html, type a wrong code → "Wrong code"; type the right code, choose a class →
+  the name list appears. Sign up as a teacher with an e-mail from the staff list → after confirming, the account is a
+  teacher straight away.
 ## 2026-12-09: "Continue with Telegram" on the login and registration pages
 - A blue **Telegram arqalı kiriw / Continue with Telegram** button on top of the Google one. Like Apple, it appears
   **only when Telegram is switched on in Supabase** (custom provider `custom:telegram`), so nothing changes until then.
   If the button does not appear after the setup, set `PR_TELEGRAM_ON = true` in `portal/auth-tools.js`.
 - Telegram gives a name (and photo) but **no email**. The dashboard asks role, class and name once, as for Google.
   These accounts have no password, so "Forgot password" is not for them: they just press the Telegram button again.
-- `portal/sql/59-registration-telegram.sql`: accounts made with a sign-in service (Google, Apple, Telegram) count as
+- `portal/sql/62-registration-telegram.sql`: accounts made with a sign-in service (Google, Apple, Telegram) count as
   confirmed (`reg_verified`). Without it a Telegram account had a red "not confirmed" badge, was not joined to its
   school record by name, and after 14 days could even show up in the clean-up list. Functions only, no tables.
-  Test `portal/tests/rls/59-registration-telegram.sql` (in run.sh); `check_auth.py` clicks the Telegram button.
+  Test `portal/tests/rls/62-registration-telegram.sql` (in run.sh); `check_auth.py` clicks the Telegram button.
 - Admin → People → Edit shows "Telegram account".
 - **How to switch on:**
-  1. Supabase → SQL Editor → run `portal/sql/59-registration-telegram.sql`.
+  1. Supabase → SQL Editor → run `portal/sql/62-registration-telegram.sql`.
   2. Telegram → @BotFather → open the mini app → choose the bot (the portal bot or a new one from `/newbot`) →
      **Login Widget** → "Switch to OpenID Connect Login" if asked → **Add a Redirect URI**:
      `https://giktgjvhfsijthmogjna.supabase.co/auth/v1/callback`. Copy the **Client ID** and **Client Secret**.

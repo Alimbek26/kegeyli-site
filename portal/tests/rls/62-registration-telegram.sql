@@ -1,4 +1,4 @@
--- 59: Telegram accounts (no e-mail) count as confirmed; e-mail sign-ups still must confirm. Invented people. Rolled back.
+-- 62: Telegram accounts (no e-mail) count as confirmed; e-mail sign-ups still must confirm. Invented people. Rolled back.
 begin;
 reset role;
 -- stand-in for 14 (not in this test database): teacher linking does nothing here
