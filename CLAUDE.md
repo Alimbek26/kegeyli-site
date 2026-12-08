@@ -76,6 +76,11 @@ the database schema or deleting data. Never commit secrets. Keep CHANGELOG.md up
   Profile link `psych.html#refer:<student id>` (button in student.js).
   Notices `psy_*` never carry names or text (Telegram). Anonymous survey results hide
   classes with fewer than 3 answers (`MIN_GROUP` in psych.js), Excel too.
+- **Lesson observations**: portal `observe.html`/`observe.js` (labels `observe-i18n.js`, prefix `ob_`; styles `observe.css`,
+  prefix `ob-`), database `portal/sql/53-observe.sql`. Observers = admin + `obs_staff` (`obs_is_observer()`), they read
+  everything; the observed teacher (`teachers.profile_id`, `obs_my_slugs()`) reads own rows at once, reply only through
+  `obs_reply()` / `obs_seen()` (flag `kqm.obs_fn`). Scores jsonb `{A1..D3: 0–4}` (0 = not observed): the ids live in
+  `RUBRIC` (observe.js) AND `obs_guard()`; change both. Notices `obs_new`/`obs_reply` carry no scores. Not on the website.
 - **STEM lab**: hub `_src/lab.py` (lab/, cards reuse the games `gm*` styles). Equipment catalogue `_src/stemlab.py`
   (lab/equipment/, prefix `sl`, photos in photos/stemlab/, plain list `ITEMS`). **Jet engine simulator**: `_src/jet.py`
   (lab/jet-engine/, old games/jet-engine/ redirects, prefix `je-`, only in the lab, not on the Games page). Missions + leaderboard:
@@ -131,5 +136,5 @@ the database schema or deleting data. Never commit secrets. Keep CHANGELOG.md up
   08 can't be re-run after 09 (09 widened `events_public()`).
 - `node portal/tests/unit/dtm_test.js`: DTM point rules. `python3 portal/tests/ui/check_letters.py` (pdf-lib + @pdf-lib/fontkit in /tmp/pdflib, see its header) and `check_letter_verify_site.py` (needs a build): letter desk. `node portal/tests/unit/blog_test.js`: blog Markdown safety. `node portal/tests/unit/uni_test.js`: university matching. `node portal/tests/unit/jet_test.js`: jet engine simulator physics (`_src/jet.py` MODEL). `node portal/tests/unit/circuit_test.js`: circuit builder physics.
 - `node --experimental-strip-types portal/tests/functions/notify_test.mjs`: the notify function with a fake database.
-- `python3 portal/tests/ui/check_pages.py`, `check_tasks.py`, `check_certs.py`, `check_students.py`, `check_blog.py`, `check_blog_site.py`, `check_forum_site.py` (both need a build), `check_chat.py`, `check_library.py`, `check_library_site.py` (needs a build), `check_psych.py`, `check_jet.py`, `check_enginesim.py` (need a build): pages in headless Chrome with
+- `python3 portal/tests/ui/check_pages.py`, `check_tasks.py`, `check_certs.py`, `check_students.py`, `check_blog.py`, `check_blog_site.py`, `check_forum_site.py` (both need a build), `check_chat.py`, `check_library.py`, `check_library_site.py` (needs a build), `check_psych.py`, `check_observe.py`, `check_jet.py`, `check_enginesim.py` (need a build): pages in headless Chrome with
   `fake-supabase.js` (set `CHROME=/usr/bin/google-chrome` if Playwright's own browser is missing).

@@ -2,6 +2,26 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-09: Lesson observations (portal → "Lesson observation")
+- New portal section for visiting lessons, in 4 languages. 13 indicators in 4 domains (planning, classroom culture,
+  instruction, assessment), each rated 1–4 or "not observed"; the structure follows Cognia eleot, World Bank Teach and
+  the Danielson Framework, with our own wording (Rubric tab). Time on task: up to 3 snapshots (% of students on task).
+  Feedback: strengths, area to grow, one next step, follow-up date, "discussed with the teacher".
+- Observers (owner's decision): the admin + people the admin adds in the "Observers" tab (e.g. both deputy directors,
+  methodists). They see every observation: overview (school average, weakest domain, teacher × indicator heatmap,
+  lowest indicators, pending talks and follow-ups), teacher pages (score over time), log with filters and Excel.
+- The observed teacher (owner's decision) sees each observation of their lessons at once in "My lessons", gets a
+  portal + Telegram notice (no scores in the notice) and can write a reply; the observer gets a notice. Teachers never
+  see other teachers' observations. Nothing goes on the public website.
+- Files: `portal/observe.html`, `observe.js`, `observe-i18n.js` (prefix `ob_`), `observe.css` (prefix `ob-`).
+  Database: `portal/sql/53-observe.sql` (needs 14, 15, 20). Telegram labels in `portal/functions/notify`.
+  Tests: `portal/tests/rls/53-observe.sql` (in run.sh), `python3 portal/tests/ui/check_observe.py`.
+- **How to switch on:** 1) Supabase → SQL Editor → run `portal/sql/53-observe.sql`. 2) Redeploy the `notify` function
+  (`supabase functions deploy notify`) so Telegram shows the new notice titles (without it they still arrive, with a
+  plain title). 3) Portal → Lesson observation → "Observers" → type a name → add.
+- **How to check:** as admin open Lesson observation → New observation → pick a teacher, tap a few scores → Save.
+  Sign in as that teacher: the bell shows "Your lesson was observed" and "My lessons" lists it with a "New" badge.
+
 ## 2026-12-09: Teacher referrals to the psychologist ("I'm worried about this student")
 - Teachers get a new "Refer a student" tab on the Psychologist page (and a "Refer to the psychologist" button on every
   pupil's profile). Four short steps: which pupil (their own class is listed, or search by name), what they noticed
@@ -59,7 +79,7 @@ Newest first. Each entry: what changed, and how to check it yourself.
   (A4, QR code to the timer or straight into a room with `#room=CODE`).
 - **Rooms**: staff can set ⏰ auto-start (time + days) for permanent rooms (pg_cron `study-room-auto`, every 5 min).
 - Text check: all page texts in a Sheet for teachers to correct.
-- **To switch it on:** run `portal/sql/50-study-school.sql` in the Supabase SQL Editor (safe to run twice).
+- **To switch it on:** run `portal/sql/53-study-school.sql` in the Supabase SQL Editor (safe to run twice).
 - Check: open study/ in a private window → the tour starts; 🏆 tab shows the class race; the home page shows the strip
   once someone is on the leaderboard; as a teacher open 👩‍🏫 → 👏 a student, make this month's report, print a poster.
 
