@@ -81,6 +81,8 @@ the database schema or deleting data. Never commit secrets. Keep CHANGELOG.md up
   api.wheretheiss.at, star map iframe from virtualsky.lco.global. Students' photos: list `OBS`, files in photos/space/.
   **Aral Sea from space** (space/aral/): `_src/spacearal.py` (prefix `ar-`), pictures photos/space/aral/<year>.jpg on one
   frame (57.8–62.2 E, 42.3–46.9 N, 660×970); add a year = new picture + `DATES` + `AREA`.
+  **Careers in space** (space/careers/): `_src/spacecareers.py` (prefix `cr-`), careers `CAREERS`, quiz `QUIZ`, programme codes
+  `PROGS` (rows read from portal/data/uni-<year>.json at build); Uzbekcosmos facts in `T["f1".."f4"]` — check yearly.
 - **Games** (`games/`): hub `_src/games.py`, Maths sprint `sprint.py`, quiz games `gamepages.py` and the biology diagram
   game `gamebio.py` (prefix `bio-`) on the 60-second engine `quizkit.py`; leaderboards sql/10, sql/11, sql/41.
 - **Absences**: Google Apps Script + Sheet (`_src/certs/Absence.gs`, `AbsBot.gs`), parents' form `absence/`,

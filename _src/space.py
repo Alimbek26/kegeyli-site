@@ -8,6 +8,7 @@
 # celestrak.org (orbit), virtualsky.lco.global (star map).
 import json
 import spacearal as ARAL
+import spacecareers as CAREERS
 
 SUB = "space/"
 L = lambda a, b, c, d: (a, b, c, d)
@@ -132,6 +133,9 @@ PAGES = [
  ("space/aral/", "🌊", "#0369a1", L("Aral kosmostan", "The Aral Sea from space", "Orol kosmosdan", "Арал из космоса"),
   L("NASA súwretleri: Aral 1989-jıldan búginge shekem. Jıllardı salıstır, waqıt-lapstı kór, jıldı tap.", "NASA pictures of the Aral Sea from 1989 to today. Compare years, watch the time-lapse, guess the year.",
     "NASA suratlari: Orol 1989-yildan bugungacha. Yillarni solishtir, taymlapsni ko‘r, yilni top.", "Снимки NASA: Арал с 1989 года до сегодня. Сравнивай годы, смотри таймлапс, угадывай год.")),
+ ("space/careers/", "👩‍🚀", "#9333ea", L("Kosmos kásipleri", "Careers in space", "Kosmos kasblari", "Космические профессии"),
+  L("Qaysı kosmos kásibi saǵan say? Test, 7 kásip hám Ózbekstandaǵı baǵdarlar ótiw balları menen.", "Which space career fits you? A quiz, 7 careers and the programmes in Uzbekistan with pass scores.",
+    "Qaysi kosmos kasbi senga mos? Test, 7 kasb va O‘zbekistondagi yo‘nalishlar o‘tish ballari bilan.", "Какая космическая профессия тебе подходит? Тест, 7 профессий и направления в Узбекистане с баллами.")),
  ("space/tonight/", "🌙", "#4338ca", L("Búgingi aspan", "Tonight's sky", "Bugungi osmon", "Небо сегодня"),
   L("Ay, Quyash, planetalar hám qarańǵı aspan waqtı — kez kelgen kún ushın.", "The Moon, the Sun, the planets and when it gets dark — for any date.",
     "Oy, Quyosh, sayyoralar va qorong‘i osmon vaqti — istalgan kun uchun.", "Луна, Солнце, планеты и когда стемнеет — на любую дату.")),
@@ -841,7 +845,7 @@ def body(sub, i, lang, up, href):
                   f'<a class="spc-g" id="spcGMoon" href="{href("space/tonight/")}"></a><a class="spc-g" id="spcGSun" href="{href("space/tonight/")}"></a>'
                   f'<a class="spc-g iss" id="spcGIss" href="{href("space/iss/")}"><div><span class="spc-lab">🛰️ {J["iss_g"][i]}</span><b>…</b></div></a>'
                   f'<a class="spc-g" id="spcGEv" href="{href("space/events/")}"></a></div></section>')
-        cards = "".join(f'<a class="gmcard on{" big" if p[0] in ("space/iss/", "space/aral/") else ""}" href="{href(p[0])}" style="--c:{p[2]}"><div class="gmic" style="--c:{p[2]}">{p[1]}</div>'
+        cards = "".join(f'<a class="gmcard on{" big" if p[0] in ("space/iss/", "space/aral/", "space/careers/") else ""}" href="{href(p[0])}" style="--c:{p[2]}"><div class="gmic" style="--c:{p[2]}">{p[1]}</div>'
                         f'<div class="gmtx"><h3>{p[3][i]}</h3><p>{p[4][i]}</p><span class="btn p gmbtn">→ {J["open"][i]}</span></div></a>' for p in PAGES)
         explore = f'<section class="spc-sec"><h2>🧭 {t["explore_h"]}</h2><div class="gmgrid">{cards}</div></section>'
         if OBS:
@@ -884,6 +888,8 @@ def body(sub, i, lang, up, href):
         inner = (f'<section class="spc-sec"><h2>✨ {t["star_h"]}</h2><p>{t["star_p"]}</p>{nojs}<div class="spc-stars on" id="spcStars"></div>'
                  f'<p class="spc-soft">{t["star_alt"]} <a href="https://stellarium-web.org/" target="_blank" rel="noopener">Stellarium Web</a></p></section>')
         return inner + more + tail + model + app
+    if sub == CAREERS.SUB:
+        return CAREERS.body(i, lang, up, href, more)
     if sub == ARAL.SUB:
         return ARAL.body(i, lang, up, href, more)
     if sub == "space/events/":
