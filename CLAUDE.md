@@ -83,7 +83,7 @@ the database schema or deleting data. Never commit secrets. Keep CHANGELOG.md up
   `RUBRIC` (observe.js) AND `obs_guard()`; change both. Notices `obs_new`/`obs_reply` carry no scores. Not on the website.
 - **STEM lab**: hub `_src/lab.py` (lab/, cards reuse the games `gm*` styles). Equipment catalogue `_src/stemlab.py`
   (lab/equipment/, prefix `sl`, photos in photos/stemlab/, plain list `ITEMS`). **Jet engine simulator**: `_src/jet.py`
-  (lab/jet-engine/, old games/jet-engine/ redirects, prefix `je-`, only in the lab, not on the Games page). Missions + leaderboard:
+  (lab/jet-engine/, old games/jet-engine/ redirects, prefix `je-`, only in the lab, not on the Games page; on phones `.je-thrbox` is reordered under the gauges and sticky, with mirror buttons `jeStart2`/`jeStop2`). Missions + leaderboard:
   `portal/sql/41-lab.sql` (`lab_start` ticket → `lab_add_score`, `lab_top`; floors in `lab_floor()`, change them if the
   physics changes). Physics in `MODEL`
   (plain JS, tested in Node), page code in `APP`. Teaching model, not manufacturer data. Gauge dials are drawn by the
@@ -92,7 +92,7 @@ the database schema or deleting data. Never commit secrets. Keep CHANGELOG.md up
   files committed in `files/enginesim/` (rebuild steps, patches and `bridge.cpp` in `_src/enginesim/`, see its README).
   Runs in `files/enginesim/worker.js`, sound on the audio thread in `worklet.js` (worker → worklet MessagePort; the worker
   sizes each step from the worklet's buffer). Engine picture from `es_geom()` (layout in bridge.cpp);
-  measurement panels from `es_scope()` (cylinder 1, every 2nd step) and `es_fires()` (ignition log); dyno curve kept per engine in `DY`. Engine list `ENGINES`. Controls "cockpit" `.es-cock` inside `.es-main` (grid with view + dash; on phones sticky at the bottom). Keep the credit + all notices (`files/enginesim/THIRD-PARTY-NOTICES.txt`) on the page. Page watchdog
+  measurement panels from `es_scope()` (cylinder 1, every 2nd step) and `es_fires()` (ignition log); dyno curve kept per engine in `DY`. Engine list `ENGINES`. Controls "cockpit" `.es-cock` inside `.es-main` (grid with view + dash; on phones sticky at the bottom). Driving mode = class `es-drive` on `#esTop` (fixed, fullscreen). Missions `MS`/`msCheck` (localStorage `es_missions_v1`, names in `T["ms"]`), dyno runs saved in `es_dyno_v1`, compare chart `cmpChart`. Files cached by the worker in Cache Storage `es-files-<VER>` (VER = hash of files/enginesim, passed as ?v=); sw.js skips files/enginesim/. Printable worksheet `_src/enginesheet.py` (lab/engine/worksheet/, prefix `ew-`). Keep the credit + all notices (`files/enginesim/THIRD-PARTY-NOTICES.txt`) on the page. Page watchdog
   restarts a silent worker after 4 s; starter times are simulated seconds (`simT`). Test `check_enginesim.py`.
   **Electric circuits**: `_src/circuit.py` (lab/circuit/, prefix `ck-`, styles in style.css): physics in `MODEL` (nodal
   analysis, tested in `portal/tests/unit/circuit_test.js`), page code in `APP`; missions kept in localStorage (`ck_missions_v1`).

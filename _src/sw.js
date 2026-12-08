@@ -5,6 +5,7 @@ self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
 self.addEventListener('fetch', e => {
   const r = e.request;
   if (r.method !== 'GET' || new URL(r.url).origin !== location.origin) return;
+  if (new URL(r.url).pathname.indexOf('/files/enginesim/') >= 0) return;   // the engine simulator keeps its own versioned copy (worker.js)
   e.respondWith(fetch(r).then(res => {
     if (res.ok) { const c = res.clone(); caches.open(CACHE).then(k => k.put(r, c)); }
     return res;

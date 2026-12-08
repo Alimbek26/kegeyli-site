@@ -5440,3 +5440,72 @@ dialog.lbs-dlg::backdrop{background:rgba(8,30,38,.5)}
 .sthwn{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.sthwn div{display:flex;flex-direction:column;padding:12px;border-radius:16px;background:rgba(255,255,255,.12)}.sthwn b{font:800 clamp(26px,4vw,38px)/1 Unbounded,Inter,sans-serif;color:#fde68a;font-variant-numeric:tabular-nums}.sthwn span{font-size:.85rem;opacity:.9;margin-top:4px}
 .sthwb .btn.p{background:#fff;color:#b91c1c;justify-self:start}
 .stpemo{flex-wrap:wrap}.stpemo button{width:42px!important;height:42px!important;font-size:21px!important}
+/* engine simulator: download bar, driving mode, missions, engine comparison (lab/engine/) */
+.es-pb{height:4px;border-radius:4px;background:var(--line);overflow:hidden;margin:-4px 0 10px;display:none}.es-pb.on{display:block}
+.es-pb i{display:block;height:100%;width:var(--p,0%);background:linear-gradient(90deg,#ea580c,#f59e0b);transition:width .2s}
+.es-dvb span{margin-left:6px}
+.es-dx{display:none}
+html.es-lock,html.es-lock body{overflow:hidden}
+.es.es-drive{position:fixed;inset:0;z-index:2000;margin:0;max-width:none;padding:10px max(10px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));
+  display:flex;flex-direction:column;gap:8px;background:#0b1215;color:#e6f0f3;--card:#13232b;--line:#2a4450;--ink:#e6f0f3;--soft:#8fb2be;overflow:hidden}
+.es-drive>.es-keys,.es-drive>.es-ctl,.es-drive>.es-pb{display:none}
+.es-drive>.es-bar{flex:none;gap:8px;flex-wrap:nowrap}.es-drive .es-bar .es-pick{flex:1;min-width:0}.es-drive .es-bar select{width:100%;min-width:0}.es-drive .es-bar .es-pick span{display:none}.es-drive .es-bar select{min-height:40px;background:var(--card);color:var(--ink);border-color:var(--line)}
+.es-drive .es-bar .btn{min-height:40px;padding:0 14px}.es-drive .btn.s{background:var(--card);color:#9be3f5;border-color:#2e6f82}
+.es-drive>.es-st{flex:none;margin:0;font-size:13px;color:var(--soft)}
+.es-drive .es-main{flex:1;min-height:0;display:grid;gap:8px;grid-template-columns:minmax(0,1.55fr) minmax(200px,1fr);grid-template-rows:minmax(0,1fr) auto;grid-template-areas:"view dash" "cock dash"}
+.es-drive .es-view{grid-area:view;min-height:120px;position:relative;align-self:stretch}.es-drive .es-view canvas{position:absolute;inset:0;width:100%;height:100%!important}.es-drive .es-vh{display:none}
+.es-drive .es-dash{grid-area:dash;min-height:0;display:flex;flex-direction:column;justify-content:center;gap:8px;padding:8px;background:var(--card);border-color:var(--line)}
+.es-drive .es-tach{width:min(100%,46vh);margin:0 auto;flex:none}.es-drive .es-rpm b{font-size:min(38px,5.5vh)}.es-drive .es-rpm small{font-size:min(14px,3vh)}
+.es-drive .es-gear{padding:3px 8px;top:2%;right:2%}.es-drive .es-gear b{font-size:min(22px,4.5vh)}.es-drive .es-gear small{font-size:9.5px}
+.es-drive .es-tiles{grid-template-columns:1fr 1fr;gap:6px}.es-drive .es-tile:nth-child(n+5){display:none}.es-drive .es-tile{padding:6px 10px;background:#0f1c22}
+.es-drive .es-cock{grid-area:cock;position:static;order:0;box-shadow:none;padding:8px 12px}
+.es-drive .es-dx{display:inline-flex;align-items:center;gap:6px;position:absolute;top:8px;right:8px;z-index:2;min-height:38px;padding:0 14px;border-radius:999px;border:1px solid #35505a;background:rgba(11,18,21,.8);color:#e6f0f3;font:600 14px Inter,system-ui,sans-serif;cursor:pointer}
+.es-drive .es-dvb{display:none}
+@media(max-height:500px){.es-drive>.es-st{display:none}.es-drive .es-bar .btn{min-height:36px;font-size:13.5px}.es-drive .es-bar select{min-height:36px}.es-drive .es-tile:nth-child(n+3){display:none}
+  .es-drive .es-cock .es-qk{display:none}.es-drive .es-cock{padding:6px 10px;gap:6px 10px}.es-drive .es-gb{min-width:38px;height:38px}.es-drive .es-cro{display:none}}
+@media(orientation:portrait){.es-drive .es-main{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) auto auto;grid-template-areas:"view" "dash" "cock"}
+  .es-drive .es-dash{flex-direction:row;align-items:center}.es-drive .es-tach{width:min(44vw,26vh)}.es-drive .es-tiles{flex:1}}
+/* missions */
+.es-msn{margin:26px 0;padding:18px 20px;border:1.5px solid var(--line);border-radius:22px;background:var(--card)}
+.es-msh{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.es-msh h2{margin:0;font-size:22px}.es-msc{color:var(--soft);font-weight:600}.es-msc b{color:var(--ink);font-size:20px}.es-msh .es-mini{margin-left:auto;background:var(--card);color:var(--ink);border:1.5px solid var(--line);padding:7px 12px}
+.es-msbar{height:8px;border-radius:8px;background:var(--line);overflow:hidden;margin:12px 0 4px}.es-msbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#16a34a,#84cc16);transition:width .5s}
+.es-mcs{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr))}
+.es-mc{display:flex;gap:12px;padding:12px 14px;border-radius:16px;border:1.5px solid var(--line);background:var(--bg,transparent)}
+.es-mc b{display:block;font-size:15.5px}.es-mc p{margin:3px 0 0;font-size:13.5px;color:var(--soft);line-height:1.45}
+.es-mi{flex:none;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font-size:20px;background:var(--line);filter:grayscale(.6)}
+.es-mres{display:block;margin-top:6px;font-weight:700;color:#15803d;font-size:13px}.es-mres:empty{display:none}
+.es-mc.done{border-color:#16a34a;background:rgba(22,163,74,.07)}.es-mc.done .es-mi{background:#dcfce7;filter:none}
+.es-toast{position:fixed;left:50%;bottom:20px;z-index:2100;transform:translate(-50%,30px);opacity:0;pointer-events:none;padding:12px 20px;border-radius:999px;background:#13232b;color:#fff;font-weight:700;box-shadow:0 12px 30px -10px rgba(0,0,0,.5);transition:.3s;max-width:calc(100vw - 32px);text-align:center}
+.es-toast.on{opacity:1;transform:translate(-50%,0)}
+html.es-lock .es-toast{bottom:auto;top:14px}
+/* dyno comparison */
+.es-fcb{display:inline-flex;gap:6px;margin-left:auto}.es-mini[aria-pressed=true]{background:#ea580c;border-color:#ea580c;color:#fff}
+.es-lg{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:3px;font-size:12.5px;color:#cfe3ea}.es-lg:empty{display:none}
+.es-lg li{display:flex;align-items:center;gap:8px}.es-lg i{flex:none;width:18px;height:4px;border-radius:2px}
+.es-wsl{margin-top:16px}
+/* worksheet (lab/engine/worksheet/) */
+.ew-tools{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0 22px}
+.ew-sheet{max-width:820px;padding:28px 32px;border:1.5px solid var(--line);border-radius:18px;background:#fff;color:#111}
+.ew-head{display:flex;gap:12px;align-items:center;border-bottom:2px solid #111;padding-bottom:10px}.ew-head b{display:block;font-size:20px}.ew-head small{color:#555}
+.ew-who{display:grid;grid-template-columns:2fr 1fr 1fr;gap:14px;margin:14px 0 6px}.ew-who div{display:flex;align-items:flex-end;gap:8px}.ew-who small{font-size:12px;color:#444;white-space:nowrap}.ew-who span{flex:1;border-bottom:1px solid #777;height:22px}
+.ew-task{margin-top:16px;break-inside:avoid}.ew-task h2{display:flex;align-items:center;gap:10px;font-size:17px;margin:0 0 6px}.ew-task p{margin:4px 0;font-size:14px;line-height:1.45}
+.ew-n{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:#111;color:#fff;font-size:14px}
+.ew-t{width:100%;border-collapse:collapse;margin:8px 0;font-size:13.5px}.ew-t th,.ew-t td{border:1px solid #888;padding:6px 8px;text-align:left;vertical-align:top}.ew-t th{background:#f1f5f9;font-weight:600}.ew-t td{height:30px}
+.ew-q{font-weight:600}.ew-ln{border-bottom:1px solid #999;height:26px}.ew-f{font-weight:600;background:#fff7ed;border-left:4px solid #ea580c;padding:6px 10px!important}
+.ew-pv{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:8px 0}.ew-pv figure{margin:0}.ew-pv figcaption{font-size:13px;font-weight:600;margin-bottom:4px}
+.ew-grid{position:relative;height:150px;border-left:2px solid #111;border-bottom:2px solid #111;background-image:linear-gradient(#e5e7eb 1px,transparent 1px),linear-gradient(90deg,#e5e7eb 1px,transparent 1px);background-size:20px 20px}
+.ew-ax{position:absolute;left:-16px;top:-4px;font-weight:700}.ew-ay{position:absolute;right:-4px;bottom:-22px;font-weight:700}
+.ew-key{margin-top:20px;border:1px dashed #999;border-radius:12px;padding:8px 14px}.ew-key summary{cursor:pointer;font-weight:600}.ew-key li{font-size:13.5px;margin:6px 0;line-height:1.45}
+@media(max-width:640px){.ew-sheet{padding:16px}.ew-who{grid-template-columns:1fr}.ew-pv{grid-template-columns:1fr}.ew-t{font-size:12px}.ew-t th,.ew-t td{padding:4px}}
+@page ew{size:A4 portrait;margin:12mm}
+@media print{.ew{page:ew}.ew-task{margin-top:9px}.ew-task h2{font-size:15px;margin-bottom:3px}.ew-task p{font-size:12.5px;margin:2px 0}.ew-t{margin:5px 0;font-size:12px}.ew-t td{height:22px;padding:3px 6px}.ew-t th{padding:4px 6px}.ew-ln{height:21px}.ew-grid{height:118px}.ew-who{margin:8px 0 2px}.ew-head{padding-bottom:6px}.ew-noprint,header.top,footer,.orn,.pagehead,.pstrip,.crumbs{display:none!important}.ew-sheet{border:0;padding:0;max-width:none;border-radius:0}
+  .ew-key:not([open]){display:none}.ew-t th{-webkit-print-color-adjust:exact;print-color-adjust:exact}body{background:#fff}}
+/* jet engine on phones: throttle + start/stop pinned to the bottom while you watch the engine and the gauges */
+.je-cb{display:none}
+@media(max-width:760px){
+  .je>*{order:3}.je>.je-stage{order:0}.je>.je-gauges{order:1}
+  .je>.je-thrbox{order:2;position:sticky;bottom:8px;z-index:6;box-shadow:0 10px 30px -12px rgba(0,0,0,.45);gap:8px;padding:10px 12px}
+  .je-cb{display:flex;align-items:center;gap:8px}.je-cb .btn{min-height:40px;padding:0 14px;font-size:14px}
+  .je-cro{margin-left:auto;font-size:12px;color:var(--soft);font-weight:600;text-align:right;font-variant-numeric:tabular-nums}.je-cro b{color:var(--ink);font-size:14.5px}
+  .je-thrbox .je-scale{font-size:11px;grid-template-columns:auto 1fr auto}
+}

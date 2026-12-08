@@ -47,10 +47,10 @@ T = {
  "dyno": L("Dinamometr: quwattı ólshew", "Dyno: measure power", "Dinamometr: quvvatni o‘lchash", "Стенд: замерить мощность"),
  "hold": L("Usı aynalıwda uslap turıw", "Hold this rpm", "Shu aylanishda ushlab turish", "Держать эти обороты"),
  "volume": L("Dawıs", "Volume", "Ovoz", "Громкость"),
- "keys": L("Klaviatura: Q W E R — gaz (1% · 10% · 20% · 100%), S — starter, A — ot alıw, ↑ ↓ — berilis, Shift — ilinisiw, D — dinamometr, H — uslap turıw",
-           "Keyboard: Q W E R — throttle (1% · 10% · 20% · 100%), S — starter, A — ignition, ↑ ↓ — gears, Shift — clutch, D — dyno, H — hold",
-           "Klaviatura: Q W E R — gaz (1% · 10% · 20% · 100%), S — starter, A — o‘t oldirish, ↑ ↓ — uzatma, Shift — ilashish, D — dinamometr, H — ushlab turish",
-           "Клавиши: Q W E R — газ (1% · 10% · 20% · 100%), S — стартер, A — зажигание, ↑ ↓ — передачи, Shift — сцепление, D — стенд, H — удержание"),
+ "keys": L("Klaviatura: Q W E R — gaz (1% · 10% · 20% · 100%), S — starter, A — ot alıw, ↑ ↓ — berilis, Shift — ilinisiw, D — dinamometr, H — uslap turıw, F — haydaw rejimi",
+           "Keyboard: Q W E R — throttle (1% · 10% · 20% · 100%), S — starter, A — ignition, ↑ ↓ — gears, Shift — clutch, D — dyno, H — hold, F — driving mode",
+           "Klaviatura: Q W E R — gaz (1% · 10% · 20% · 100%), S — starter, A — o‘t oldirish, ↑ ↓ — uzatma, Shift — ilashish, D — dinamometr, H — ushlab turish, F — haydash rejimi",
+           "Клавиши: Q W E R — газ (1% · 10% · 20% · 100%), S — стартер, A — зажигание, ↑ ↓ — передачи, Shift — сцепление, D — стенд, H — удержание, F — режим вождения"),
  "slow": L("Bul qurılma áste: dawıs anıq bolıwı ushın esaplaw sapası avtomat túrde azaytıldı.", "This device is slow, so the physics quality was lowered automatically to keep the sound smooth.", "Bu qurilma sekin: ovoz uzilmasligi uchun hisoblash sifati avtomatik kamaytirildi.", "Устройство медленное: точность расчёта снижена автоматически, чтобы звук не прерывался."),
  "stalled": L("Dvigatel óship qaldı! Qaytadan «Iske túsiriw»di basıń. Berilisti ilinisiwdi basıp turıp qosıń.", "The engine stalled! Press “Start” again. Hold the clutch when you put it in gear.", "Dvigatel o‘chib qoldi! Qaytadan «Ishga tushirish»ni bosing. Uzatmani ilashishni bosib turib qo‘shing.", "Двигатель заглох! Нажмите «Запуск» ещё раз. Включайте передачу с выжатым сцеплением."),
  "restart": L("Dvigatel programması juwap bermedi — qaytadan iske túsirilip atır…", "The engine program stopped answering — restarting it…", "Dvigatel dasturi javob bermadi — qayta ishga tushirilmoqda…", "Программа двигателя перестала отвечать — перезапускаем…"),
@@ -103,6 +103,32 @@ T = {
              "Engine physics and sound: the open-source <a href=\"https://github.com/ange-yaghi/engine-sim\" rel=\"noopener\">engine-sim</a> by AngeTheGreat (Ange Yaghi), MIT licence. Brought to the browser (WebAssembly) for our school website.",
              "Dvigatel fizikasi va ovozi: AngeTheGreat (Ange Yaghi) muallifligidagi ochiq kodli <a href=\"https://github.com/ange-yaghi/engine-sim\" rel=\"noopener\">engine-sim</a>, MIT litsenziyasi. Maktab sayti uchun brauzerga (WebAssembly) ko‘chirildi.",
              "Физика и звук двигателя: открытый проект <a href=\"https://github.com/ange-yaghi/engine-sim\" rel=\"noopener\">engine-sim</a> автора AngeTheGreat (Ange Yaghi), лицензия MIT. Перенесён в браузер (WebAssembly) для сайта школы."),
+ "drive": L("Haydaw rejimi", "Driving mode", "Haydash rejimi", "Режим вождения"),
+ "exit": L("Shıǵıw", "Exit", "Chiqish", "Выход"),
+ "dl": L("Dvigatel programması júklenip atır: {p}%", "Downloading the engine program: {p}%", "Dvigatel dasturi yuklanmoqda: {p}%", "Загрузка программы двигателя: {p}%"),
+ "ms_h": L("Missiyalar", "Missions", "Missiyalar", "Миссии"),
+ "ms_p": L("Tapsırmalardı orınlap, dvigateldi basqarıwdı úyreniń. Nátiyjeler tek usı qurılmada saqlanadı.", "Complete the missions to learn how to drive an engine. Your progress is saved on this device only.", "Topshiriqlarni bajarib, dvigatelni boshqarishni o‘rganing. Natijalar faqat shu qurilmada saqlanadi.", "Выполняйте миссии и учитесь управлять двигателем. Прогресс хранится только на этом устройстве."),
+ "ms_done": L("Orınlandı", "Done", "Bajarildi", "Выполнено"),
+ "ms_best": L("Eń jaqsı", "Best", "Eng yaxshi", "Лучшее"),
+ "ms_reset": L("Nolden baslaw", "Start over", "Qaytadan boshlash", "Начать заново"),
+ "ms_ok": L("Missiya orınlandı!", "Mission complete!", "Missiya bajarildi!", "Миссия выполнена!"),
+ "ms_sure": L("Barlıq missiyalardı nolden baslaysız ba?", "Start all missions over?", "Barcha missiyalarni qaytadan boshlaysizmi?", "Начать все миссии заново?"),
+ "ms_rec": L("Jańa rekord!", "New record!", "Yangi rekord!", "Новый рекорд!"),
+ "ms": [
+   L("Bos júris|Dvigateldi iske túsiriń hám gazsız 10 sekund óshirmey islettiriń.", "Idle|Start the engine and let it idle for 10 seconds without stalling.", "Salt yurish|Dvigatelni ishga tushiring va gazsiz 10 soniya o‘chirmasdan ishlating.", "Холостой ход|Заведите двигатель и дайте ему 10 секунд поработать без газа, не заглушив."),
+   L("Gaz ber|Neytral berilisde dvigateldi 5 000 ayn/min ǵa shekem aylandırıń.", "Rev it|In neutral, rev the engine to 5 000 rpm.", "Gaz ber|Neytralda dvigatelni 5 000 ayl/min gacha aylantiring.", "Газу!|На нейтрали раскрутите двигатель до 5 000 об/мин."),
+   L("Jılıp ketiw|20 km/saat tezlikke óshirmey jetiń: ilinisiw pedalı → 1-berilis → gaz → pedaldı qoyıp jiberiw.", "Pull away|Reach 20 km/h without stalling: clutch pedal → 1st gear → throttle → let the pedal go.", "Joyidan qo‘zg‘alish|20 km/soat ga o‘chirmasdan yeting: ilashish pedali → 1-uzatma → gaz → pedalni qo‘yib yuborish.", "Трогаемся|Разгонитесь до 20 км/ч, не заглушив: сцепление → 1-я передача → газ → отпустить педаль."),
+   L("0–100 km/saat|100 km/saat qa múmkinshilik bolǵansha tez jetiń. Saat mashina qozǵalǵanda baslanadı.", "0–100 km/h|Reach 100 km/h as fast as you can. The clock starts when the car begins to move.", "0–100 km/soat|100 km/soat ga iloji boricha tez yeting. Soat mashina qo‘zg‘alganda boshlanadi.", "0–100 км/ч|Разгонитесь до 100 км/ч как можно быстрее. Время идёт с момента, когда машина тронулась."),
+   L("Joqarı berilis|4-berilisde (yamasa joqarıraq) 60 km/saat tan tez júriń.", "Top gear|Drive in 4th gear (or higher) faster than 60 km/h.", "Yuqori uzatma|4-uzatmada (yoki yuqoriroq) 60 km/soat dan tez yuring.", "Высшая передача|Едьте на 4-й передаче (или выше) быстрее 60 км/ч."),
+   L("Turaqlı qol|Tek gaz benen 5 sekund dawamında 3 000 ayn/min (±150) uslap turıń, «Uslap turıw» túymesisiz.", "Steady hand|Hold 3 000 rpm (±150) for 5 seconds using only the throttle — no “Hold” button.", "Barqaror qo‘l|Faqat gaz bilan 5 soniya davomida 3 000 ayl/min (±150) ushlab turing, «Ushlab turish» tugmasisiz.", "Твёрдая рука|Держите 3 000 об/мин (±150) 5 секунд только газом, без кнопки «Держать»."),
+   L("Dinamometr|Dinamometrde quwat iymekligin keminde 2 000 ayn/min keńlikte ólsheń.", "Dyno run|Measure a power curve on the dyno at least 2 000 rpm wide.", "Dinamometr|Dinamometrda quvvat egri chizig‘ini kamida 2 000 ayl/min kenglikda o‘lchang.", "Замер на стенде|Снимите на стенде кривую мощности шириной не меньше 2 000 об/мин."),
+   L("Salıstırıw|Eki túrli dvigateldiń quwatın dinamometrde ólsheń hám «Salıstırıw» grafiginde kóriń.", "Compare|Measure two different engines on the dyno and see them on the “Compare” chart.", "Solishtirish|Ikki xil dvigatel quvvatini dinamometrda o‘lchang va «Solishtirish» grafigida ko‘ring.", "Сравнение|Замерьте на стенде два разных двигателя и посмотрите их на графике «Сравнить»."),
+   L("Aviaciya|Samolyot dvigatelin (radial yamasa Merlin) iske túsiriń.", "Take off|Start an aircraft engine (a radial or the Merlin).", "Aviatsiya|Samolyot dvigatelini (radial yoki Merlin) ishga tushiring.", "Авиация|Заведите авиационный двигатель (звезду или Merlin)."),
+ ],
+ "cmp": L("Salıstırıw", "Compare", "Solishtirish", "Сравнить"),
+ "cmp_none": L("Salıstırıw ushın keminde eki dvigateldi dinamometrde ólsheń.", "Measure at least two engines on the dyno to compare them.", "Solishtirish uchun kamida ikki dvigatelni dinamometrda o‘lchang.", "Замерьте на стенде хотя бы два двигателя, чтобы сравнить их."),
+ "cmp_p": L("Quwat iymeklikleri (kW). Dinamometr ólshewleri usı qurılmada saqlanadı.", "Power curves (kW). Dyno runs are kept on this device.", "Quvvat egri chiziqlari (kW). Dinamometr o‘lchovlari shu qurilmada saqlanadi.", "Кривые мощности (кВт). Замеры стенда хранятся на этом устройстве."),
+ "ws": L("Muǵallim ushın jumıs qaǵazı (baspaǵa)", "Worksheet for the lesson (printable)", "Dars uchun ish varag‘i (chop etish)", "Рабочий лист для урока (печать)"),
  "licence": L("Licenziyalar (barlıq bólekler)", "Licences (all parts)", "Litsenziyalar (barcha qismlar)", "Лицензии (все части)"),
 }
 
@@ -130,25 +156,32 @@ ENGINES = [
  ("engines/atg-video-2/11_merlin_v12.mr", "Rolls-Royce Merlin · V12 · 27 L (aircraft)"),
 ]
 
+import hashlib, os
+_FD = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "files", "enginesim")
+# version of the simulator files: the worker keeps them in the browser's Cache Storage under this name
+VER = hashlib.sha1(b"".join(open(os.path.join(_FD, f), "rb").read() for f in ("enginesim.js", "enginesim.wasm", "enginesim.data", "worker.js", "worklet.js"))).hexdigest()[:10]
+SIZES = f'{os.path.getsize(os.path.join(_FD, "enginesim.wasm"))},{os.path.getsize(os.path.join(_FD, "enginesim.data"))}'
 LICENCE = open(__file__.replace("enginesim.py", "enginesim/THIRD-PARTY-NOTICES.txt"), encoding="utf-8").read().strip()   # all parts: engine-sim, piranha, solver, csv-io, flex
 
 
-def body(i, lang, up):
+def body(i, lang, up, ws_href=""):
     t = {k: (v[i] if not isinstance(v, list) else [x[i] for x in v]) for k, v in T.items()}
     opts = "".join(f'<option value="{p}">{n}</option>' for p, n in ENGINES)
     tile = lambda tid, lab, unit="": f'<div class="es-tile"><small>{lab}</small><b id="{tid}">—</b>{f"<i>{unit}</i>" if unit else ""}</div>'
     strokes = "".join(f'<li><span class="es-sn">{n}</span><b>{t[f"s{n}"]}</b><p>{t[f"s{n}p"]}</p></li>' for n in range(1, 5))
     tries = "".join(f"<li>{x}</li>" for x in t["try"])
-    js_t = {k: t[k] for k in ("loading", "ready", "failed", "nowasm", "cyl", "redline", "rpm", "neutral", "hp", "slow", "tap", "stalled", "peak", "strokes4", "wait", "cyl1", "lh", "crash", "restart")}
-    data = json.dumps({"t": js_t, "wk": up + "files/enginesim/worker.js", "wl": up + "files/enginesim/worklet.js", "lang": lang}, ensure_ascii=False, separators=(",", ":"))
+    js_t = {k: t[k] for k in ("loading", "ready", "failed", "nowasm", "cyl", "redline", "rpm", "neutral", "hp", "slow", "tap", "stalled", "peak", "strokes4", "wait", "cyl1", "lh", "crash", "restart", "dl", "ms_done", "ms_best", "ms_ok", "ms_sure", "ms_rec", "cmp_none", "cmp_p", "kmh")}
+    data = json.dumps({"t": js_t, "wk": up + f"files/enginesim/worker.js?v={VER}&s={SIZES}", "wl": up + f"files/enginesim/worklet.js?v={VER}", "ms": [m.split("|")[0] for m in t["ms"]], "lang": lang}, ensure_ascii=False, separators=(",", ":"))
+    mcards = "".join(f'<li class="es-mc" data-m="{k}"><span class="es-mi" aria-hidden="true">{ic}</span><div><b>{m.split("|")[0]}</b><p>{m.split("|")[1]}</p><small class="es-mres" id="esMs{k}"></small></div></li>' for k, (m, ic) in enumerate(zip(t["ms"], ("🔑", "🏁", "🚗", "⏱", "🛣", "🎯", "📈", "⚖️", "✈️"))))
     lic = LICENCE.replace("&", "&amp;").replace("<", "&lt;")
     return (f'<p class="lead2">{t["lead"]}</p>'
             f'<div class="es" id="esTop"><noscript><p>{t["nowasm"]}</p></noscript>'
             f'<div class="es-bar"><label class="es-pick"><span>{t["engine"]}</span><select id="esEng">{opts}</select></label>'
             f'<button class="btn p" type="button" id="esStart" disabled>🔑 {t["start"]}</button><button class="btn s" type="button" id="esOff" disabled>⏹ {t["off"]}</button></div>'
-            f'<p class="es-st" id="esSt" role="status" aria-live="polite">{t["loading"]}</p>'
+            f'<p class="es-st" id="esSt" role="status" aria-live="polite">{t["loading"]}</p><div class="es-pb" id="esPb" aria-hidden="true"><i></i></div>'
             f'<div class="es-main">'
-            f'<div class="es-view"><canvas id="esView" role="img" aria-label="{t["view"]}"></canvas><span class="es-vh" id="esVh">{t["view_h"]}</span></div>'
+            f'<div class="es-view"><canvas id="esView" role="img" aria-label="{t["view"]}"></canvas><span class="es-vh" id="esVh">{t["view_h"]}</span>'
+            f'<button class="es-dx" type="button" id="esDx" aria-label="{t["exit"]}">✕ <span>{t["exit"]}</span></button></div>'
             # the "cockpit": throttle and gears right under the engine picture (on phones pinned to the bottom of the screen)
             f'<div class="es-cock" id="esCock"><div class="es-cg" role="group" aria-label="{t["gear"]}">'
             f'<button class="btn s es-gb" type="button" id="esGd" aria-label="{t["gdown"]}">−</button>'
@@ -156,6 +189,7 @@ def body(i, lang, up):
             f'<button class="btn s es-gb" type="button" id="esGu" aria-label="{t["gup"]}">+</button>'
             f'<button class="btn s es-gb" type="button" id="esGn" aria-label="{t["gn"]}">N</button>'
             f'<button class="btn s" type="button" id="esCl2" aria-pressed="false">🦶 {t["clhold"]}</button>'
+            f'<button class="btn s es-dvb" type="button" id="esDrv" aria-label="{t["drive"]}" title="{t["drive"]}">⛶ <span>{t["drive"]}</span></button>'
             f'</div>'
             f'<div class="es-thr"><div class="es-tl"><label for="esThr">{t["throttle"]}: <b id="esThrV">0%</b></label>'
             # small rpm + speed readout, shown only on phones where the big gauges are off screen
@@ -170,10 +204,13 @@ def body(i, lang, up):
             f'<div class="es-ctl"><button class="btn s" type="button" id="esDy" aria-pressed="false">📈 {t["dyno"]}</button><button class="btn s" type="button" id="esHo" aria-pressed="false">⏸ {t["hold"]}</button>'
             f'<label class="es-vol">🔊 {t["volume"]} <input type="range" id="esVol" min="0" max="100" value="70"></label></div>'
             f'<p class="es-keys">⌨️ {t["keys"]}</p></div>'
+            f'<section class="es-msn" id="esMsn"><div class="es-msh"><h2>🏆 {t["ms_h"]}</h2><span class="es-msc"><b id="esMsN">0</b> / {len(t["ms"])}</span>'
+            f'<button type="button" class="es-mini" id="esMsR">{t["ms_reset"]}</button></div><div class="es-msbar"><i id="esMsB"></i></div><p class="es-mp">{t["ms_p"]}</p><ol class="es-mcs">{mcards}</ol></section>'
+            f'<div class="es-toast" id="esToast" role="status" aria-live="polite"></div>'
             f'<section class="es-ms"><h2>📊 {t["m_h"]}</h2><p class="es-mp">{t["m_p"]}</p><div class="es-pan">'
             f'<figure class="es-pf"><figcaption>{t["pv_h"]}</figcaption><canvas id="esPv" role="img" aria-label="{t["pv_h"]}"></canvas><p>{t["pv_p"]}</p></figure>'
             f'<figure class="es-pf"><figcaption>{t["pa_h"]}</figcaption><canvas id="esPa" role="img" aria-label="{t["pa_h"]}"></canvas><p>{t["pa_p"]}</p></figure>'
-            f'<figure class="es-pf"><figcaption>{t["dy_h"]} <button type="button" class="es-mini" id="esDyClr">{t["dy_clear"]}</button></figcaption><canvas id="esDc" role="img" aria-label="{t["dy_h"]}"></canvas><p id="esDyP">{t["dy_p"]}</p></figure>'
+            f'<figure class="es-pf"><figcaption>{t["dy_h"]} <span class="es-fcb"><button type="button" class="es-mini" id="esDyCmp" aria-pressed="false">⚖️ {t["cmp"]}</button><button type="button" class="es-mini" id="esDyClr">{t["dy_clear"]}</button></span></figcaption><canvas id="esDc" role="img" aria-label="{t["dy_h"]}"></canvas><ul class="es-lg" id="esDyL"></ul><p id="esDyP">{t["dy_p"]}</p></figure>'
             f'<figure class="es-pf"><figcaption>{t["fl_h"]}</figcaption><canvas id="esFl" role="img" aria-label="{t["fl_h"]}"></canvas><p>{t["fl_p"]}</p></figure>'
             f'<figure class="es-pf"><figcaption>{t["fo_h"]}</figcaption><canvas id="esFo" role="img" aria-label="{t["fo_h"]}"></canvas><p><b id="esFoT">—</b> · {t["fo_p"]}</p></figure>'
             f'<figure class="es-pf"><figcaption>{t["ct_h"]}</figcaption><canvas id="esCt" role="img" aria-label="{t["ct_h"]}"></canvas></figure>'
@@ -183,7 +220,8 @@ def body(i, lang, up):
             f'<div><small>{t["fuel"]}</small><b id="esFu">—</b><i>L</i> <button type="button" class="es-mini" id="esFuR">{t["reset"]}</button></div></div></figure>'
             f'</div></section>'
             f'<section class="es-sec"><h2>⚙️ {t["how_h"]}</h2><ol class="es-strokes">{strokes}</ol>'
-            f'<h3>🧪 {t["try_h"]}</h3><ol class="es-try">{tries}</ol></section>'
+            f'<h3>🧪 {t["try_h"]}</h3><ol class="es-try">{tries}</ol>'
+            + (f'<p class="es-wsl"><a class="btn s" href="{ws_href}">🖨 {t["ws"]}</a></p>' if ws_href else '') + '</section>'
             f'<section class="es-credit"><p>ℹ️ {t["credit"]}</p><details><summary>{t["licence"]}</summary><pre>{lic}</pre></details></section>'
             f'<script>var ESD={data};</script><script>{APP}</script>')
 
@@ -314,7 +352,19 @@ function pa(){var o=cvs('esPa'),c=cyc();if(c.length<20){msg(o,T.wait);return}var
 function fl(){var o=cvs('esFl'),c=cyc();if(c.length<20){msg(o,T.wait);return}var L=12,Tt=8,R=o.w-10,B=o.h-24,t0=tdc(c)+2*Math.PI,m=1e-9;c.forEach(function(q){m=Math.max(m,Math.abs(q[3]),Math.abs(q[4]))});
   bands(o,L,R,Tt,B);var mid=(Tt+B)/2;gl(o,L,mid,R,mid,'#35505a');
   [[4,'#60a5fa'],[3,'#fb923c']].forEach(function(k){o.x.strokeStyle=k[1];o.x.lineWidth=1.6;o.x.beginPath();var pr=null;c.forEach(function(q){var X=angX(q[0],t0,L,R),Y=mid-(mid-Tt)*q[k[0]]/m;if(pr===null||X<pr)o.x.moveTo(X,Y);else o.x.lineTo(X,Y);pr=X});o.x.stroke()})}
-function dynoChart(){var o=cvs('esDc'),d=DY[cur]||{},keys=Object.keys(d).map(Number).sort(function(a,b){return a-b}),red=info?info.red:7000,L=58,Tt=12,R=o.w-56,B=o.h-24;
+var cmpOn=false,CMPC=['#2dd4bf','#fb923c','#a78bfa','#f472b6','#facc15','#60a5fa','#4ade80','#f87171'];
+function engName(p){var o=document.querySelector('#esEng option[value="'+p+'"]');return o?o.textContent:p}
+function dySpan(d){var k=Object.keys(d||{}).map(Number);return k.length<3?0:Math.max.apply(null,k)-Math.min.apply(null,k)}
+function cmpChart(){var o=cvs('esDc'),L=58,Tt=12,R=o.w-16,B=o.h-24,lg=$('esDyL'),es=Object.keys(DY).filter(function(p){return dySpan(DY[p])>=1000});
+  if(es.length<2){lg.innerHTML='';msg(o,T.cmp_none);$('esDyP').textContent=T.cmp_p;return}
+  var xm=1000,pm=1;es.forEach(function(p){Object.keys(DY[p]).forEach(function(k){xm=Math.max(xm,+k);pm=Math.max(pm,DY[p][k][1])})});xm=Math.ceil(xm*1.05/1000)*1000;pm*=1.12;
+  o.x.textAlign='center';o.x.fillStyle='#6f8a94';var stp=xm>10000?2000:1000;for(var r=0;r<=xm;r+=stp){var X=L+(R-L)*r/xm;gl(o,X,Tt,X,B);o.x.fillText(r/1000+'k',X,B+12)}
+  o.x.textAlign='right';for(var v=0;v<=4;v++){var y=B-(B-Tt)*v/4;gl(o,L,y,R,y);o.x.fillText(Math.round(pm*v/4)+(v===4?' kW':''),L-4,y)}
+  lg.innerHTML='';es.forEach(function(p,j){var d=DY[p],ks=Object.keys(d).map(Number).sort(function(a,b){return a-b}),col=CMPC[j%CMPC.length],me=p===cur,best=0,at=0;
+    o.x.strokeStyle=col;o.x.lineWidth=me?3:1.8;o.x.setLineDash(me?[]:[6,4]);o.x.beginPath();ks.forEach(function(k,i){var X=L+(R-L)*k/xm,Y=B-(B-Tt)*d[k][1]/pm;i?o.x.lineTo(X,Y):o.x.moveTo(X,Y);if(d[k][1]>best){best=d[k][1];at=k}});o.x.stroke();o.x.setLineDash([]);
+    var li=document.createElement('li');li.innerHTML='<i style="background:'+col+'"></i>';var b=document.createElement(me?'b':'span');b.textContent=engName(p)+' — '+Math.round(best)+' kW ('+Math.round(best*1.341)+' '+T.hp+') @ '+at+' '+T.rpm;li.appendChild(b);lg.appendChild(li)});
+  $('esDyP').textContent=T.cmp_p}
+function dynoChart(){if(cmpOn){cmpChart();return}$('esDyL').innerHTML='';var o=cvs('esDc'),d=DY[cur]||{},keys=Object.keys(d).map(Number).sort(function(a,b){return a-b}),red=info?info.red:7000,L=58,Tt=12,R=o.w-56,B=o.h-24;
   var xm=Math.ceil(red*1.05/1000)*1000;o.x.textAlign='center';o.x.fillStyle='#6f8a94';for(var r=0;r<=xm;r+=1000){var X=L+(R-L)*r/xm;gl(o,X,Tt,X,B);o.x.fillText(r/1000+'k',X,B+12)}
   if(keys.length<3){msg(o,T.wait.replace('…','')+' → Dyno');return}var tm=1,pm=1,ti=0,pi=0;keys.forEach(function(k){if(d[k][0]>tm){tm=d[k][0];ti=k}if(d[k][1]>pm){pm=d[k][1];pi=k}});tm*=1.15;pm*=1.15;
   [[0,'#fb923c',tm,'N·m',L-4,'right'],[1,'#2dd4bf',pm,'kW',R+4,'left']].forEach(function(z){o.x.strokeStyle=z[1];o.x.lineWidth=2;o.x.beginPath();keys.forEach(function(k,i){var X=L+(R-L)*k/xm,Y=B-(B-Tt)*d[k][z[0]]/z[2];i?o.x.lineTo(X,Y):o.x.moveTo(X,Y)});o.x.stroke();
@@ -334,31 +384,43 @@ function firingIn(fi){if(!G)return;var now=performance.now();if(fi)for(var q=0;q
 function panels(){if($('esPv').clientWidth<40)return;pv();pa();fl();dynoChart();fire();temps()}
 function loop(){tach();view();if(++frameN%3===0)panels();requestAnimationFrame(loop)}
 /* ---- messages from the engine ---- */
-function onMsg(e){var d=e.data;
-  if(d.t==='ready'){if(restartPath){var rp=restartPath;restartPath=null;cur=rp;W.postMessage({t:'pick',path:rp});return}st.textContent=T.ready;$('esStart').disabled=false}
-  else if(d.t==='loaded'){if(d.rc){st.textContent=T.failed;return}info=d;G=null;VB=null;SC={cur:[],prev:[],lastA:-1,vmin:1,vmax:0,pmax:2e5};FIRE={ev:[],last:{},order:''};fuelPrev=null;started=true;$('esOff').disabled=false;
+var ESLOG=[];function elog(){var a=[].slice.call(arguments);a.unshift(Math.round(performance.now()));ESLOG.push(a);if(ESLOG.length>80)ESLOG.shift()}
+function onMsg(e){var d=e.data;if(d.t==='pong'){pongAt=performance.now();return}if(d.t!=='stat'&&d.t!=='geom'&&d.t!=='audio'&&d.t!=='prog')elog(d.t);
+  if(d.t==='prog'){if(!info&&!restartPath){st.textContent=T.dl.replace('{p}',Math.round(d.p*100));$('esPb').style.setProperty('--p',(d.p*100).toFixed(1)+'%');$('esPb').classList.add('on')}return}
+  if(d.t==='ready'){$('esPb').classList.remove('on');if(restartPath){var rp=restartPath;restartPath=null;cur=rp;W.postMessage({t:'pick',path:rp});return}st.textContent=T.ready;$('esStart').disabled=false}
+  else if(d.t==='loaded'){if(d.rc){st.textContent=T.failed;return}info=d;G=null;VB=null;MT={idle:-1,steady:-1,go:-1};SC={cur:[],prev:[],lastA:-1,vmin:1,vmax:0,pmax:2e5};FIRE={ev:[],last:{},order:''};fuelPrev=null;started=true;$('esOff').disabled=false;
     st.textContent=d.name+' · '+d.cyl+' '+T.cyl+' · '+fmt(d.disp,1)+' L · '+T.redline+' '+Math.round(d.red)+' '+T.rpm;
     W.postMessage({t:'ignition',v:1});W.postMessage({t:'throttle',v:thrSlider});crank()}
   else if(d.t==='audio'){Q.push(d.f);qn+=d.f.length;while(qn>44100*0.25&&Q.length>1){qn-=Q[0].length-qi;Q.shift();qi=0}if(ac&&ac.state==='suspended'&&!st.dataset.tap){st.dataset.tap=1;st.textContent+=' — '+T.tap}}
+  else if(d.t==='warn'){if(window.console)console.warn('engine worker: '+d.e)}
   else if(d.t==='crash'){st.textContent='⚠️ '+T.crash;st.classList.add('warn')}
   else if(d.t==='geom'){G=parseGeom(d.g);if(d.sc)scopeIn(d.sc);firingIn(d.fi)}
-  else if(d.t==='stat'){S=d;lastStat=performance.now();if(d.rpm>300)restarts=0;crankTick(d);if(Date.now()-qSaved>5000&&info){qSaved=Date.now();try{localStorage.setItem('es_quality',String(Math.min(1,d.q+0.05)))}catch(e){}}$('esRpm').textContent=Math.round(d.rpm);$('esGear').textContent=$('esGear2').textContent=d.gear<0?T.neutral:d.gear+1;
+  else if(d.t==='stat'){if(!S.simT||Math.floor(d.simT)!==Math.floor(S.simT||0))elog('stat',Math.round(d.simT*100)/100,Math.round(d.rpm));S=d;lastStat=performance.now();if(d.rpm>300)restarts=0;crankTick(d);if(Date.now()-qSaved>5000&&info){qSaved=Date.now();try{localStorage.setItem('es_quality',String(Math.min(1,d.q+0.05)))}catch(e){}}$('esRpm').textContent=Math.round(d.rpm);$('esGear').textContent=$('esGear2').textContent=d.gear<0?T.neutral:d.gear+1;
     $('esKmh').textContent=$('esMk').textContent=Math.round(d.kmh);$('esMr').textContent=Math.round(d.rpm);$('esMap').textContent=Math.round(d.map);$('esTq').textContent=Math.round(Math.max(0,d.tq));$('esKw').textContent=Math.round(Math.max(0,d.kw));$('esHp').textContent='kW · '+Math.round(Math.max(0,d.kw)*1.341)+' '+T.hp;
     // dyno curve: only once the dyno has caught the engine (speeds agree), averaged per 100 rpm
     if(d.dyno&&d.rpm>300&&Date.now()-dynoAt>1500&&Math.abs(d.rpm-d.dynoRpm)<Math.max(120,d.rpm*0.04)){var bk=Math.round(d.rpm/100)*100,dd=DY[cur]=DY[cur]||{},o=dd[bk];
-      dd[bk]=o?[o[0]*0.8+Math.max(0,d.tq)*0.2,o[1]*0.8+Math.max(0,d.kw)*0.2]:[Math.max(0,d.tq),Math.max(0,d.kw)]}
+      dd[bk]=o?[o[0]*0.8+Math.max(0,d.tq)*0.2,o[1]*0.8+Math.max(0,d.kw)*0.2]:[Math.max(0,d.tq),Math.max(0,d.kw)];dySave()}
     var now=performance.now();if(fuelPrev!==null&&now-fuelT>500){var r=(d.fuel-fuelPrev)/((now-fuelT)/3.6e6);if(r>=0)fuelRate=fuelRate*0.7+r*0.3;fuelPrev=d.fuel;fuelT=now}else if(fuelPrev===null){fuelPrev=d.fuel;fuelT=now}
     $('esAfr').textContent=d.afr>0&&d.afr<60?fmt(d.afr,1):'—';$('esO2').textContent=fmt(Math.max(0,d.o2*100),1);$('esAdv').textContent=fmt(d.adv,0);$('esFu').textContent=fmt(d.fuel,3);$('esFr').textContent=fmt(fuelRate,1);
     $('esCl').textContent=Math.round(d.clutch*100);$('esQ').textContent=Math.round(d.q*100);$('esQ').parentNode.classList.toggle('low',d.q<0.95);
     if(dynoOn&&!d.dyno&&Date.now()-dynoAt>800){dynoOn=false;$('esDy').setAttribute('aria-pressed','false')}
     if(info&&d.ign&&d.rpm<60&&!starting&&!stalled){stalled=true;lastName=st.textContent;st.textContent='⚠️ '+T.stalled;st.classList.add('warn')}
-    else if(stalled&&d.rpm>300){stalled=false;st.textContent=lastName;st.classList.remove('warn')}}}
+    else if(stalled&&d.rpm>300){stalled=false;st.textContent=lastName;st.classList.remove('warn')}
+    msCheck(d)}}
 W.onmessage=onMsg;W.onerror=function(){st.textContent=T.nowasm};
 W.postMessage({t:'hint',q:q0});
-// watchdog: if the engine stops answering for 4 s (page visible, engine running), start a fresh engine worker with the
-// same engine. Never more than 3 times in a row: then the page says so.
-var lastStat=0,restartPath=null,restarts=0;
-setInterval(function(){if(!info||!cur||document.hidden||!lastStat||restartPath)return;if(performance.now()-lastStat<4000)return;
+// watchdog: if the engine sends nothing for 4 s (page visible, engine running), ask it "are you alive?" (ping). Only if it
+// does not answer within 3 s is it really stuck: then a fresh engine worker starts with the same engine. A busy PAGE can
+// also delay the engine's messages, so a late check of the page's own timer never counts. Never more than 3 restarts
+// in a row: then the page says so.
+var lastStat=0,restartPath=null,restarts=0,pingAt=0,pongAt=0,wdT=performance.now();
+setInterval(function(){var now=performance.now(),late=now-wdT>1800;wdT=now;
+  if(!info||!cur||document.hidden||!lastStat||restartPath||now-lastStat<4000){pingAt=0;return}
+  if(late)return;                                                     // the page itself was busy: messages may just be waiting
+  if(!pingAt){pingAt=now;W.postMessage({t:'ping'});return}
+  if(pongAt>pingAt){pingAt=0;lastStat=now;W.postMessage({t:'pause',v:false});return}   // alive (maybe a stray pause): carry on
+  if(now-pingAt<3000)return;
+  pingAt=0;elog('restart',restarts);
   if(++restarts>3){st.textContent='⚠️ '+T.crash;st.classList.add('warn');lastStat=0;return}
   try{W.terminate()}catch(x){}W=new Worker(D.wk);W.onmessage=onMsg;W.onerror=function(){st.textContent=T.nowasm};W.postMessage({t:'hint',q:q0});
   restartPath=cur;info=null;G=null;VB=null;lastStat=0;st.textContent=T.restart;if(window.ESIM)ESIM.worker=W;
@@ -401,7 +463,45 @@ document.addEventListener('keydown',function(e){var tg=e.target;if(tg&&/INPUT|SE
   else if(e.code==='KeyH'&&started){hold();e.preventDefault()}});
 document.addEventListener('keyup',function(e){if(KT[e.code]!==undefined&&thrKey===KT[e.code]){thrKey=null;thr()}
   else if(e.code==='KeyS'){W.postMessage({t:'starter',v:0});setTimeout(function(){starting=false},1500)}else if(e.code==='ShiftLeft'||e.code==='ShiftRight'){W.postMessage({t:'clutch',v:1});cl.setAttribute('aria-pressed','false')}});
-window.ESIM={geom:function(){return G},worker:W,state:function(){return S},info:function(){return info},queued:function(){return qn},linked:function(){return wlSent}};
+/* ---- dyno runs kept on this device, so engines can be compared later ---- */
+var dyT=0;function dySave(){var n=Date.now();if(n-dyT<2000)return;dyT=n;try{localStorage.setItem('es_dyno_v1',JSON.stringify(DY))}catch(e){}}
+try{var dyS=JSON.parse(localStorage.getItem('es_dyno_v1')||'{}');Object.keys(dyS).forEach(function(k){if(dyS[k]&&typeof dyS[k]==='object')DY[k]=dyS[k]})}catch(e){}
+$('esDyClr').onclick=function(){DY[cur]={};dyT=0;dySave();$('esDyP').textContent=''};
+$('esDyCmp').onclick=function(){cmpOn=!cmpOn;this.setAttribute('aria-pressed',cmpOn);if(!cmpOn)$('esDyP').textContent='';dynoChart()};
+/* ---- driving mode: picture, gauges and controls on one screen (full screen, sideways on phones) ---- */
+var box=$('esTop'),drv=false,fsAsked=false;
+function drive(on){drv=on;box.classList.toggle('es-drive',on);document.documentElement.classList.toggle('es-lock',on);$('esDrv').setAttribute('aria-pressed',on);
+  if(on){var rq=box.requestFullscreen||box.webkitRequestFullscreen;if(rq){try{var pr=rq.call(box);fsAsked=true;if(pr&&pr.then)pr.then(function(){if(screen.orientation&&screen.orientation.lock&&innerWidth<900)screen.orientation.lock('landscape').catch(function(){})}).catch(function(){fsAsked=false})}catch(e){fsAsked=false}}}
+  else{fsAsked=false;var fe=document.fullscreenElement||document.webkitFullscreenElement;if(fe){try{(document.exitFullscreen||document.webkitExitFullscreen).call(document)}catch(e){}}try{screen.orientation.unlock()}catch(e){}}
+  VB=null;setTimeout(function(){VB=null},300)}
+$('esDrv').onclick=function(){audio();if(ac)ac.resume();drive(!drv)};$('esDx').onclick=function(){drive(false)};
+['fullscreenchange','webkitfullscreenchange'].forEach(function(ev){document.addEventListener(ev,function(){if(drv&&fsAsked&&!(document.fullscreenElement||document.webkitFullscreenElement))drive(false)})});
+document.addEventListener('keydown',function(e){if(e.code==='Escape'&&drv)drive(false);else if(e.code==='KeyF'&&!e.ctrlKey&&!e.metaKey&&!/INPUT|SELECT|TEXTAREA/.test((e.target||{}).tagName||'')){drive(!drv);e.preventDefault()}});
+/* ---- missions: checked on every engine report, progress kept on this device ---- */
+var MS={},MT={idle:-1,steady:-1,go:-1},toastT=0;
+try{MS=JSON.parse(localStorage.getItem('es_missions_v1')||'{}')||{}}catch(e){MS={}}
+function msSave(){try{localStorage.setItem('es_missions_v1',JSON.stringify(MS))}catch(e){}}
+function toast(txt){var t=$('esToast');t.textContent=txt;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(function(){t.classList.remove('on')},3200)}
+function msShow(){var n=0;D.ms.forEach(function(nm,k){var m=MS[k],li=document.querySelector('.es-mc[data-m="'+k+'"]'),r=$('esMs'+k);li.classList.toggle('done',!!m);if(m)n++;
+    r.textContent=m?('✓ '+T.ms_done+(m.best?' · '+T.ms_best+': '+fmt(m.best,1)+' s'+(m.eng?' ('+m.eng+')':''):'')):''});
+  $('esMsN').textContent=n;$('esMsB').style.width=(n/D.ms.length*100)+'%'}
+function done(k,val){var m=MS[k],eng=info?info.name:'';
+  if(val!==undefined){if(m&&m.best&&m.best<=val)return;var rec=!!m;MS[k]={t:Date.now(),best:Math.round(val*10)/10,eng:eng};msSave();msShow();toast((rec?'🏆 '+T.ms_rec:'✅ '+T.ms_ok)+' '+D.ms[k]+' — '+fmt(val,1)+' s');return}
+  if(m)return;MS[k]={t:Date.now()};msSave();msShow();toast('✅ '+T.ms_ok+' '+D.ms[k])}
+function msCheck(d){if(!info||stalled)return;var t=d.simT||0,th=thrKey!==null?thrKey:thrSlider,run=d.rpm>300&&d.ign;
+  if(run&&th<0.02&&!cranking){if(MT.idle<0)MT.idle=t;else if(t-MT.idle>=10)done(0)}else MT.idle=-1;
+  if(run&&d.gear<0&&d.rpm>=5000)done(1);
+  if(run&&d.kmh>=20&&d.gear>=0)done(2);
+  if(d.kmh<0.5)MT.go=-1;else if(MT.go===-1)MT.go=t;   // the clock starts only from standing still
+  if(MT.go>=0&&d.kmh>=100){done(3,t-MT.go);MT.go=-2}
+  if(run&&d.gear>=3&&d.kmh>60)done(4);
+  if(run&&!holdOn&&!d.dyno&&Math.abs(d.rpm-3000)<=150){if(MT.steady<0)MT.steady=t;else if(t-MT.steady>=5)done(5)}else MT.steady=-1;
+  if(dySpan(DY[cur])>=2000)done(6);
+  if(Object.keys(DY).filter(function(p){return dySpan(DY[p])>=1500}).length>=2&&cmpOn)done(7);
+  if(run&&cur&&/radial|merlin/i.test(cur))done(8)}
+$('esMsR').onclick=function(){if(confirm(T.ms_sure)){MS={};msSave();msShow()}};
+msShow();
+window.ESIM={log:function(){return ESLOG},drive:drive,missions:function(){return MS},geom:function(){return G},worker:W,state:function(){return S},info:function(){return info},queued:function(){return qn},linked:function(){return wlSent}};
 loop();
 })();
 """
