@@ -76,6 +76,7 @@ async function load(id) {
     const ids = [...new Set(UAPPS.map(a => a.university_id))];
     if (ids.length) { const u = await sb.from('universities').select('id, name, country').in('id', ids); UNAMES = Object.fromEntries((u.data || []).map(x => [x.id, x])); }
   }));
+  if (canEdit && typeof sdLoad === 'function') jobs.push(sdLoad(S.id));
   if (canPriv) jobs.push(sb.from('student_profile_extra').select('*').eq('student_id', S.id).maybeSingle().then(r => { EXTRA = r.error ? null : r.data; }));
   if (canEdit) jobs.push(sb.from('student_notes').select('*').eq('student_id', S.id).order('created_at', { ascending: false }).then(async r => {
     SNOTES = r.error ? [] : (r.data || []);
@@ -162,6 +163,7 @@ function showTab(k) {
   document.querySelectorAll('.sp-tabs [data-tab]').forEach(b => { const on = b.dataset.tab === k; b.classList.toggle('on', on); b.setAttribute('aria-selected', on); });
   history.replaceState(null, '', '#' + k);
   $('pane').innerHTML = ({ overview: paneOverview, future: paneFuture, personal: panePersonal, results: paneResults, ach: paneAch, notes: paneNotes, history: paneHistory }[k])();
+  if (k === 'personal' && canEdit && typeof sdCard === 'function') $('pane').insertAdjacentHTML('beforeend', sdCard());
   if (k === 'notes' && $('spnBody')) NOTE_DRAFT = keepDraft('student-note-' + S.id, ['spnBody'], $('spnBody').closest('.spn-new'));
   hydrateIcons();
 }

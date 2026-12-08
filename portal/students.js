@@ -4,6 +4,11 @@ let ME = null, YEARS = [], CLASSES_ALL = [], STUDENTS = [], HEADS = [], TEACHERS
 let CERTN = {};                  // exam certificates per student: {student_id: count}
 let YEAR_ROWS = null;            // when a past year is chosen: {student_id: class_id} for that year
 let SORT = { key: 'class', dir: 1 };
+let PRIVS = {};                  // private details the user may read (admin: all, class teacher: own class)
+let APPS = {};                   // graduates' university result: {student_id: {res, uni, program, dtm}}
+let TILE = null;                 // filter set by a summary tile: {k: 'res'|'now'|'cert'|'acc', v}
+const NOWS = { 'oqıwda': 'study', 'jumısta': 'work', 'tayarlıqta': 'prep', 'bandsız': 'idle' };
+const SAVE_KEY = 'kq-students-filters-v1';
 const SEL = new Set();
 const $ = (id) => document.getElementById(id);
 const admin = () => ME.profile.role === 'admin';
@@ -27,13 +32,27 @@ const classesOf = (yearId) => CLASSES_ALL.filter(c => c.year_id === yearId).sort
 })();
 
 async function loadAll() {
-  const [y, c, s, h, ce] = await Promise.all([
+  const [y, c, s, h, ce, pv, ap, un] = await Promise.all([
     sb.from('academic_years').select('*').order('id', { ascending: false }),
     fetchAll(() => sb.from('classes').select('id, year_id, name, grade, letter').order('id')),
-    fetchAll(() => sb.from('students').select('id, student_code, full_name, search_key, status, admission_year, current_class_id, profile_id').order('id')),
+    fetchAll(() => sb.from('students').select('id, student_code, full_name, search_key, status, admission_year, current_class_id, profile_id, gender, left_on, left_reason').order('id')),
     sb.from('teacher_classes').select('profile_id, class_id, role').eq('role', 'head'),
-    fetchAll(() => sb.from('student_exam_certificates').select('student_id').order('id'))
+    fetchAll(() => sb.from('student_exam_certificates').select('student_id').order('id')),
+    // private details and university results: the database only returns what this user may see
+    fetchAll(() => sb.from('student_private').select('student_id, birth_date, phone, guardian1_phone, notes').order('student_id')),
+    fetchAll(() => sb.from('uni_applications').select('student_id, university_id, stage, scholarship_note, program, intake_year, notes').order('id')),
+    sb.from('universities').select('id, name')
   ]);
+  PRIVS = {};
+  (pv.data || []).forEach(r => { PRIVS[r.student_id] = r; });
+  const uname = Object.fromEntries((un.data || []).map(u => [u.id, u.name]));
+  APPS = {};
+  (ap.data || []).forEach(a => {
+    const res = resOf(a), cur = APPS[a.student_id];
+    const row = { res, uni: uname[a.university_id] || '', program: a.program || '', year: a.intake_year || 0, dtm: ((a.notes || '').match(/DTM[^0-9]*([0-9]+(?:[.,][0-9]+)?)/) || [])[1] || '' };
+    const rank = (x) => (x.res && x.res !== 'failed' ? 2 : x.res ? 1 : 0) * 10000 + x.year;
+    if (!cur || rank(row) > rank(cur)) APPS[a.student_id] = row;
+  });
   CERTN = {};
   (ce.data || []).forEach(r => { CERTN[r.student_id] = (CERTN[r.student_id] || 0) + 1; });
   const err = y.error || c.error || s.error || h.error;
@@ -45,7 +64,64 @@ async function loadAll() {
   YEARS = y.data; CLASSES_ALL = c.data; STUDENTS = s.data; HEADS = h.data;
   if (admin()) linkCount();
   fillFilters();
+  restoreFilters();
+  updateBirthdays();
   render();
+}
+
+/* ---------- Graduates, results, missing information ---------- */
+// University result from an application: grant / kontrakt / kvota / failed (Notion import keeps it in scholarship_note)
+function resOf(a) {
+  if (a.stage === 'rejected') return 'failed';
+  const n = (a.scholarship_note || '').toLowerCase();
+  if (/grant/.test(n)) return 'grant';
+  if (/kvota|quota|квот/.test(n)) return 'kvota';
+  if (/kontrakt|contract|контракт/.test(n)) return 'kontrakt';
+  return a.stage === 'enrolled' ? 'enrolled' : null;
+}
+// "11A klass, 2025-jılı pitkergen; klass basshısı X; házir: oqıwda" (written by the graduates import)
+function gradInfo(s) {
+  if (s.status !== 'graduated') return null;
+  const r = s.left_reason || '', m = r.match(/^\s*(\d{1,2})\s*-?\s*([A-Za-zА-Яа-яЁё])\s*klass/);
+  const ry = r.match(/(20\d\d)-jılı/), now = ((r.match(/házir:\s*([^;]+)/) || [])[1] || '').trim().toLowerCase();
+  const failedNote = /^Notion:\s*Failed/i.test(PRIVS[s.id]?.notes || '');
+  return { year: s.left_on ? +s.left_on.slice(0, 4) : ry ? +ry[1] : null, cls: m ? m[1] + '-' + m[2].toUpperCase() : null,
+    head: ((r.match(/klass basshısı\s*([^;]+)/) || [])[1] || '').trim(), now: NOWS[now] || null,
+    res: APPS[s.id]?.res || (failedNote ? 'failed' : null) };
+}
+const headOf = (cid) => HEADS.some(h => h.class_id === cid && h.profile_id === ME.profile.id);
+const canPriv = (s) => admin() || (s.current_class_id && headOf(s.current_class_id));
+const seesPriv = () => admin() || HEADS.some(h => h.profile_id === ME.profile.id);
+// what is missing for this student (private parts only where this user may see them)
+function lacks(s) {
+  const out = [];
+  if (canPriv(s)) {
+    const p = PRIVS[s.id] || {};
+    if (!p.phone) out.push('phone');
+    if (!p.guardian1_phone) out.push('gphone');
+    if (!p.birth_date) out.push('birth');
+  }
+  if (!CERTN[s.id] && s.status !== 'transferred') out.push('cert');
+  if (!s.profile_id && s.status === 'studying') out.push('acc');
+  if (!s.gender) out.push('gender');
+  return out;
+}
+
+/* ---------- Remember filters (this browser only) ---------- */
+function saveFilters() {
+  try { localStorage.setItem(SAVE_KEY, JSON.stringify({ year: $('fYear').value, cls: $('fClass').value, st: $('fStatus').value, adm: $('fAdm').value,
+    grad: $('fGrad').value, gen: $('fGender').value, miss: $('fMiss').value, sort: SORT })); } catch (_) { /* private mode: nothing kept */ }
+}
+let RESTORED = false;
+function restoreFilters() {
+  if (RESTORED) return; RESTORED = true;
+  let v = null;
+  try { v = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null'); } catch (_) { v = null; }
+  if (!v) return;
+  const set = (id, x) => { if (x != null && [...$(id).options].some(o => o.value === String(x))) $(id).value = String(x); };
+  set('fStatus', v.st); set('fAdm', v.adm); set('fGrad', v.grad); set('fGender', v.gen); set('fMiss', v.miss);
+  if (v.year === currentYear()?.id) set('fClass', v.cls);   // a class of another year needs that year's history: start fresh
+  if (v.sort && v.sort.key) SORT = v.sort;
 }
 
 /* ---------- Student accounts not yet linked to a record (admin) ---------- */
@@ -72,6 +148,16 @@ function fillFilters() {
   const keepAdm = $('fAdm').value;
   $('fAdm').innerHTML = `<option value="">${esc(t('sr_adm_year'))}</option>` + adm.map(a => `<option>${a}</option>`).join('');
   $('fAdm').value = keepAdm;
+  const gy = [...new Set(STUDENTS.map(s => gradInfo(s)?.year).filter(Boolean))].sort((a, b) => b - a), keepG = $('fGrad').value;
+  $('fGrad').innerHTML = `<option value="">${esc(t('sx_all_grad_years'))}</option>` + gy.map(a => `<option>${a}</option>`).join('');
+  $('fGrad').value = keepG;
+  const keepGen = $('fGender').value;
+  $('fGender').innerHTML = `<option value="">${esc(t('sx_all_genders'))}</option><option value="female">${esc(t('sx_girls'))}</option><option value="male">${esc(t('sx_boys'))}</option><option value="none">${esc(t('sx_g_none'))}</option>`;
+  $('fGender').value = keepGen;
+  const keepM = $('fMiss').value, mk = seesPriv() ? ['phone', 'gphone', 'birth'] : [];
+  $('fMiss').innerHTML = `<option value="">${esc(t('sx_miss_none'))}</option><option value="any">${esc(t('sx_miss_any'))}</option>` +
+    mk.concat(['cert', 'acc', 'gender']).map(k => `<option value="${k}">${esc(t('sx_miss_' + k))}</option>`).join('');
+  $('fMiss').value = keepM;
 }
 function fillClassFilter() {
   const list = classesOf($('fYear').value);
@@ -105,7 +191,8 @@ $('fYear').addEventListener('change', async () => {
   fillClassFilter();
   render();
 });
-['fClass', 'fStatus', 'fAdm'].forEach(id => $(id).addEventListener('change', render));
+['fClass', 'fAdm', 'fGrad', 'fGender', 'fMiss'].forEach(id => $(id).addEventListener('change', render));
+$('fStatus').addEventListener('change', () => { TILE = null; $('fGrad').value = ''; render(); });
 let qTimer;
 $('q').addEventListener('input', () => { clearTimeout(qTimer); qTimer = setTimeout(render, 120); });
 
@@ -116,14 +203,19 @@ function shownClass(s) {
 }
 function filtered() {
   const q = $('q').value.trim(), cls = $('fClass').value, st = $('fStatus').value, adm = $('fAdm').value;
-  const year = $('fYear').value;
+  const year = $('fYear').value, gy = $('fGrad').value, gen = $('fGender').value, miss = $('fMiss').value;
+  const grad = st === 'graduated';
   return STUDENTS.filter(s => {
     const c = shownClass(s);
     if (YEAR_ROWS && !(s.id in YEAR_ROWS)) return false;
     if (!YEAR_ROWS && year && st === 'studying' && c && c.year_id !== year) return false;
-    if (cls && String(c?.id) !== cls) return false;
+    if (cls && !grad && String(c?.id) !== cls) return false;
     if (st && s.status !== st) return false;
-    if (adm && String(s.admission_year) !== adm) return false;
+    if (adm && !grad && String(s.admission_year) !== adm) return false;
+    if (gy && String(gradInfo(s)?.year || '') !== gy) return false;
+    if (gen && (s.gender || 'none') !== gen) return false;
+    if (miss) { const l = lacks(s); if (miss === 'any' ? !l.length : !l.includes(miss)) return false; }
+    if (TILE && !tileMatch(s, TILE)) return false;
     if (q && !nameMatches(s.search_key || normName(s.full_name), q) && !s.student_code?.toLowerCase().includes(q.toLowerCase())) return false;
     return true;
   });
@@ -133,7 +225,11 @@ function sorted(list) {
   const cmpName = (a, b) => (a.search_key || '').localeCompare(b.search_key || '');
   return list.slice().sort((a, b) => {
     let r = 0;
-    if (k === 'class') { const ca = shownClass(a), cb = shownClass(b); r = (ca ? 0 : 1) - (cb ? 0 : 1) || (ca && cb ? classSort(ca, cb) : 0); }
+    const ga = gradInfo(a), gb = gradInfo(b);
+    if (k === 'class' && (ga || gb)) r = (ga?.cls || '~').localeCompare(gb?.cls || '~', undefined, { numeric: true });
+    else if (k === 'class') { const ca = shownClass(a), cb = shownClass(b); r = (ca ? 0 : 1) - (cb ? 0 : 1) || (ca && cb ? classSort(ca, cb) : 0); }
+    else if (k === 'adm' && (ga || gb)) r = (ga?.year || 0) - (gb?.year || 0);
+    else if (k === 'res') r = RES_ORDER.indexOf(ga?.res || 'none') - RES_ORDER.indexOf(gb?.res || 'none') || String(APPS[a.id]?.uni || '~').localeCompare(String(APPS[b.id]?.uni || '~'));
     else if (k === 'code') r = String(a.student_code).localeCompare(String(b.student_code));
     else if (k === 'adm') r = (a.admission_year || 0) - (b.admission_year || 0);
     else if (k === 'certs') r = (CERTN[a.id] || 0) - (CERTN[b.id] || 0);
@@ -142,36 +238,146 @@ function sorted(list) {
 }
 
 /* ---------- List ---------- */
+const RES_ORDER = ['grant', 'kvota', 'kontrakt', 'enrolled', 'failed', 'none'];
+const RES_IC = { grant: 'star', kvota: 'flag', kontrakt: 'book', enrolled: 'check', failed: 'x', none: 'clock' };
+function tileMatch(s, tl) {
+  if (tl.k === 'res') return (gradInfo(s)?.res || 'none') === tl.v || (tl.v === 'admitted' && ['grant', 'kvota', 'kontrakt', 'enrolled'].includes(gradInfo(s)?.res));
+  if (tl.k === 'now') return gradInfo(s)?.now === tl.v;
+  if (tl.k === 'cert') return !!CERTN[s.id];
+  if (tl.k === 'acc') return !!s.profile_id;
+  if (tl.k === 'gen') return (s.gender || 'none') === tl.v;
+  return true;
+}
+const resBadge = (r) => r ? `<span class="sx-res sx-r-${r}">${icon(RES_IC[r], 12)} ${esc(t('sx_res_' + r))}</span>` : '';
+
+// status tabs with counts (they follow the other filters, not the status itself)
+function renderChips() {
+  const st = $('fStatus').value, keep = $('fStatus').value;
+  $('fStatus').value = '';
+  const base = filteredNoTile();
+  $('fStatus').value = keep;
+  const n = (x) => base.filter(s => s.status === x).length;
+  const shown = ['studying', 'graduated'].concat(STUDENT_STATUSES.filter(x => x !== 'studying' && x !== 'graduated' && n(x)));
+  $('sxChips').innerHTML = shown.map(x => `<button type="button" class="sx-chip${st === x ? ' on' : ''}" data-st="${x}" role="tab" aria-selected="${st === x}">
+      ${esc(t('sr_st_' + x))} <b>${n(x)}</b></button>`).join('') +
+    `<button type="button" class="sx-chip${st === '' ? ' on' : ''}" data-st="" role="tab" aria-selected="${st === ''}">${esc(t('sx_all'))} <b>${base.length}</b></button>`;
+}
+function filteredNoTile() { const k = TILE; TILE = null; const r = filtered(); TILE = k; return r; }
+
+// summary tiles above the table; each tile filters the list when clicked
+function renderSummary(list) {
+  const grad = $('fStatus').value === 'graduated', N = list.length || 0;
+  const pct = (x) => N ? Math.round(x * 100 / N) : 0;
+  const girls = list.filter(s => s.gender === 'female').length, boys = list.filter(s => s.gender === 'male').length;
+  const withC = list.filter(s => CERTN[s.id]).length, nC = list.reduce((a, s) => a + (CERTN[s.id] || 0), 0);
+  const on = (k, v) => TILE && TILE.k === k && String(TILE.v) === String(v);
+  const tile = (k, v, ic, num, label, sub, cls = '', bar = null) => `<button type="button" class="sx-tile ${cls}${on(k, v) ? ' on' : ''}" ${k ? `data-tk="${k}" data-tv="${esc(String(v))}" title="${esc(t('sx_tile_hint'))}"` : 'disabled'}>
+      <span class="sx-ic">${icon(ic, 18)}</span><span class="sx-tx"><b>${num}</b><small>${esc(label)}</small>${sub ? `<em>${sub}</em>` : ''}</span>
+      ${bar != null ? `<span class="sx-bar"><i style="width:${Math.max(0, Math.min(100, bar))}%"></i></span>` : ''}</button>`;
+  const split = `<span class="sx-split" aria-hidden="true"><i class="g" style="width:${pct(girls)}%"></i><i class="b" style="width:${pct(boys)}%"></i></span>`;
+  const first = `<div class="sx-tile sx-main"><span class="sx-ic">${icon(grad ? 'award' : 'users', 18)}</span><span class="sx-tx"><b>${N}</b><small>${esc(t(grad ? 'sx_total_grad' : 'sx_total'))}</small>
+      <em>${esc(t('sx_split', { g: girls, b: boys }))}</em></span>${split}</div>`;
+  let tiles = [];
+  if (grad) {
+    const cnt = (r) => list.filter(s => (gradInfo(s)?.res || 'none') === r).length;
+    const adm = list.filter(s => ['grant', 'kvota', 'kontrakt', 'enrolled'].includes(gradInfo(s)?.res)).length;
+    const nowStudy = list.filter(s => gradInfo(s)?.now === 'study').length;
+    tiles = [
+      tile('res', 'admitted', 'up', adm, t('sx_admitted'), esc(pct(adm) + '%'), 'sx-t-ok', pct(adm)),
+      tile('res', 'grant', 'star', cnt('grant'), t('sx_res_grant'), esc(pct(cnt('grant')) + '%'), 'sx-t-grant', pct(cnt('grant'))),
+      tile('res', 'kontrakt', 'book', cnt('kontrakt'), t('sx_res_kontrakt'), esc(pct(cnt('kontrakt')) + '%'), 'sx-t-kon', pct(cnt('kontrakt'))),
+      tile('res', 'kvota', 'flag', cnt('kvota'), t('sx_res_kvota'), esc(pct(cnt('kvota')) + '%'), 'sx-t-kvo', pct(cnt('kvota'))),
+      tile('now', 'study', 'book', nowStudy, t('sx_now_study'), esc(pct(nowStudy) + '%'), '', pct(nowStudy)),
+      tile('cert', 1, 'award', withC, t('sx_with_certs'), esc(t('sx_pct', { p: pct(withC), n: nC })), '', pct(withC))
+    ];
+  } else {
+    const acc = list.filter(s => s.profile_id).length, inc = list.filter(s => lacks(s).length).length;
+    tiles = [
+      tile('cert', 1, 'award', withC, t('sx_with_certs'), esc(t('sx_pct', { p: pct(withC), n: nC })), 'sx-t-ok', pct(withC)),
+      tile('acc', 1, 'user', acc, t('sx_accounts'), esc(pct(acc) + '%'), '', pct(acc)),
+      `<button type="button" class="sx-tile sx-t-warn${$('fMiss').value === 'any' ? ' on' : ''}" data-miss="any" title="${esc(t('sx_tile_hint'))}"><span class="sx-ic">${icon('alert', 18)}</span>
+        <span class="sx-tx"><b>${inc}</b><small>${esc(t('sx_incomplete'))}</small><em>${esc(t('sx_incomplete_sub'))}</em></span><span class="sx-bar"><i style="width:${pct(inc)}%"></i></span></button>`
+    ];
+  }
+  $('sxSum').innerHTML = first + tiles.join('');
+  // which filters are on, in words, with one button to clear them all
+  const act = [];
+  if (TILE) act.push(TILE.k === 'res' ? (TILE.v === 'admitted' ? t('sx_admitted') : t('sx_res_' + TILE.v)) : TILE.k === 'now' ? t('sx_now_' + TILE.v) : TILE.k === 'cert' ? t('sx_with_certs') : t('sx_accounts'));
+  if ($('fGender').value) act.push($('fGender').selectedOptions[0].text);
+  if ($('fMiss').value) act.push($('fMiss').selectedOptions[0].text);
+  if ($('fGrad').value && grad) act.push($('fGrad').value);
+  if ($('q').value.trim()) act.push('“' + $('q').value.trim() + '”');
+  $('sxActive').hidden = !act.length;
+  $('sxActive').innerHTML = act.length ? `<span>${icon('filter', 14)} ${esc(t('sx_filter_on', { x: act.join(' · ') }))}</span><button type="button" class="btn ghost sm" id="sxClear">${icon('x', 14)} ${esc(t('sx_clear'))}</button>` : '';
+}
+
 function render() {
+  const grad = $('fStatus').value === 'graduated';
+  document.body.classList.toggle('sx-grad', grad);
+  // graduates have no class this year: hide class/year/admission filters, show graduation year
+  $('fYear').hidden = $('fClass').hidden = $('fAdm').hidden = grad;
+  $('fGrad').hidden = !grad && $('fStatus').value !== '';
+  $('thClass').textContent = t(grad ? 'sx_last_class' : 'class');
+  $('thAdm').textContent = t(grad ? 'sx_grad' : 'sr_adm_year');
+  $('thSt').innerHTML = grad ? `<button type="button" class="th-sort" data-sort="res"><span>${esc(t('sx_result'))}</span></button>` : esc(t('status'));
   const list = sorted(filtered());
   document.querySelectorAll('.th-sort').forEach(b => {
     b.classList.toggle('on', b.dataset.sort === SORT.key);
     b.dataset.dir = SORT.dir > 0 ? 'up' : 'down';
     b.title = t('sr_sort_by', { x: b.textContent.trim() });
   });
+  renderChips();
+  renderSummary(list);
   $('countNote').textContent = list.length === STUDENTS.length ? t('sr_n', { n: list.length }) : t('sr_shown', { n: list.length, m: STUDENTS.length });
+  saveFilters();
   if (!STUDENTS.length) {
     $('rows').innerHTML = '';
     $('emptyBox').innerHTML = emptyState('users', t('sr_empty_db'));
     return;
   }
   $('emptyBox').innerHTML = list.length ? '' : emptyState('search', t('sr_none'));
+  const missOn = !!$('fMiss').value;
   // Draw at most 600 rows at once so old phones stay fast; search narrows it down
   $('rows').innerHTML = list.slice(0, 600).map(s => {
-    const c = shownClass(s);
+    const c = shownClass(s), g = gradInfo(s), ap = APPS[s.id];
+    const lack = missOn ? lacks(s) : [];
+    const lackHtml = lack.length ? `<span class="sx-lack">${icon('alert', 12)} ${esc(t('sx_lacks', { x: lack.map(k => t('sx_l_' + k)).join(', ') }))}</span>` : '';
+    const where = g && ap && ap.uni ? `<small class="sx-uni" title="${esc(ap.uni + (ap.program ? ' · ' + ap.program : ''))}">${esc(ap.uni)}${ap.dtm ? ` · ${esc(t('sx_dtm'))} ${esc(ap.dtm)}` : ''}</small>` : '';
     return `<tr data-id="${s.id}" class="${SEL.has(s.id) ? 'sel' : ''}">
       <td class="ck admin-only"><input type="checkbox" data-ck="${s.id}" ${SEL.has(s.id) ? 'checked' : ''} aria-label="${esc(s.full_name)}"></td>
-      <td class="nm"><div class="person"><span class="avatar sm">${esc(initials(s.full_name))}</span><div><a class="sp-link" href="student.html?id=${s.id}"><b>${esc(s.full_name)}</b></a>
-        <small class="m-only">${esc(s.student_code || '')}${CERTN[s.id] ? ` · <span class="crt-n">${icon('award', 12)} ${CERTN[s.id]}</span>` : ''}${s.profile_id ? ' · ' + icon('user', 12) : ''}${s.status !== 'studying' ? ' ' + statusBadge(s.status) : ''}</small></div></div></td>
-      <td class="cl" data-label="${esc(t('class'))}">${c ? esc(c.name) : '—'}${c && c.year_id !== currentYear()?.id && !YEAR_ROWS ? ` <small class="muted">${esc(c.year_id)}</small>` : ''}</td>
+      <td class="nm"><div class="person"><span class="avatar sm${s.gender ? ' sx-' + s.gender : ''}">${esc(initials(s.full_name))}</span><div><a class="sp-link" href="student.html?id=${s.id}"><b>${esc(s.full_name)}</b></a>
+        <small class="m-only">${esc(s.student_code || '')}${CERTN[s.id] ? ` · <span class="crt-n">${icon('award', 12)} ${CERTN[s.id]}</span>` : ''}${s.profile_id ? ' · ' + icon('user', 12) : ''}${s.status !== 'studying' && !g ? ' ' + statusBadge(s.status) : ''}${g ? ' ' + resBadge(g.res) : ''}</small>
+        ${g ? `<span class="m-only">${where}</span>` : ''}${lackHtml}</div></div></td>
+      <td class="cl" data-label="${esc(t('class'))}">${g ? `${esc(g.cls || '—')}${g.year ? ` <small class="muted sx-yr">${g.year}</small>` : ''}` : c ? esc(c.name) : '—'}${!g && c && c.year_id !== currentYear()?.id && !YEAR_ROWS ? ` <small class="muted">${esc(c.year_id)}</small>` : ''}</td>
       <td class="code d-only"><code>${esc(s.student_code || '')}</code>${s.profile_id ? ` <span class="acc" title="${esc(t('sr_has_account'))}">${icon('user', 13)}</span>` : ''}</td>
-      <td class="adm d-only">${s.admission_year || '—'}</td>
+      <td class="adm d-only">${g ? (g.year || '—') : (s.admission_year || '—')}</td>
       <td class="crt d-only">${CERTN[s.id] ? `<span class="crt-n" title="${esc(t('sp_certs'))}">${icon('award', 13)} ${CERTN[s.id]}</span>` : '<span class="muted">—</span>'}</td>
-      <td class="st d-only">${statusBadge(s.status)}</td>
+      <td class="st d-only">${g ? `${resBadge(g.res) || `<span class="muted">${esc(t('sx_res_none'))}</span>`}${where}${g.now ? `<small class="sx-now">${esc(t('sx_now_' + g.now))}</small>` : ''}` : statusBadge(s.status)}</td>
     </tr>`;
   }).join('');
   updateBulk();
 }
+
+// status tabs, summary tiles, "clear filters"
+$('sxChips').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-st]'); if (!b) return;
+  $('fStatus').value = b.dataset.st; TILE = null; $('fGrad').value = '';
+  if (b.dataset.st === 'graduated' && SORT.key === 'class') SORT = { key: 'adm', dir: -1 };
+  render();
+});
+$('sxSum').addEventListener('click', (e) => {
+  const m = e.target.closest('[data-miss]');
+  if (m) { $('fMiss').value = $('fMiss').value === 'any' ? '' : 'any'; return render(); }
+  const b = e.target.closest('[data-tk]'); if (!b) return;
+  const v = { k: b.dataset.tk, v: b.dataset.tv };
+  TILE = TILE && TILE.k === v.k && TILE.v === v.v ? null : v;
+  render();
+});
+$('sxActive').addEventListener('click', (e) => {
+  if (!e.target.closest('#sxClear')) return;
+  TILE = null; $('q').value = ''; ['fGender', 'fMiss', 'fGrad', 'fAdm'].forEach(id => { $(id).value = ''; });
+  render();
+});
 
 document.querySelector('#table thead').addEventListener('click', (e) => {
   const b = e.target.closest('.th-sort');
@@ -250,9 +456,48 @@ $('bulkForm').addEventListener('submit', async (e) => {
 
 /* ---------- Download the shown list (never personal details) ---------- */
 $('dlBtn').addEventListener('click', () => {
-  const rows = sorted(filtered()).map(s => [s.student_code, s.full_name, shownClass(s)?.name || '', s.admission_year || '', CERTN[s.id] || 0, t('sr_st_' + s.status)]);
-  downloadCsv(`students-${new Date().toISOString().slice(0, 10)}.csv`,
-    [[t('sr_code'), t('th_name'), t('class'), t('sr_adm_year'), t('sp_certs'), t('status')], ...rows]);
+  const gen = (s) => s.gender === 'female' ? t('sx_girls') : s.gender === 'male' ? t('sx_boys') : '';
+  const miss = seesPriv() || admin();
+  const rows = sorted(filtered()).map(s => {
+    const g = gradInfo(s), ap = APPS[s.id] || {};
+    return [s.student_code, s.full_name, g ? (g.cls || '') : shownClass(s)?.name || '', s.admission_year || '', gen(s), CERTN[s.id] || 0, t('sr_st_' + s.status),
+      g?.year || '', g?.res ? t('sx_res_' + g.res) : '', ap.uni || '', ap.program || '', ap.dtm || '', g?.now ? t('sx_now_' + g.now) : '', g?.head || '']
+      .concat(miss ? [lacks(s).map(k => t('sx_l_' + k)).join(', ')] : []);
+  });
+  downloadCsv(`students-${localDay()}.csv`,
+    [[t('sr_code'), t('th_name'), t('class'), t('sr_adm_year'), t('sx_gender'), t('sp_certs'), t('status'),
+      t('sx_grad_year'), t('sx_result'), t('sx_university'), t('sx_program'), t('sx_dtm'), t('sx_now'), t('sx_head')].concat(miss ? [t('sx_missing')] : []), ...rows]);
+});
+
+/* ---------- Birthdays in the next 30 days (only students whose private details this user may read) ---------- */
+function upcomingBirthdays(days = 30) {
+  const today = new Date(localDay() + 'T00:00:00'), out = [];
+  STUDENTS.forEach(s => {
+    const b = PRIVS[s.id]?.birth_date;
+    if (!b || s.status !== 'studying') return;
+    const [y, m, d] = b.split('-').map(Number);
+    let next = new Date(today.getFullYear(), m - 1, d);
+    if (next < today) next = new Date(today.getFullYear() + 1, m - 1, d);
+    const inDays = Math.round((next - today) / 86400000);
+    if (inDays <= days) out.push({ s, inDays, age: next.getFullYear() - y, date: next });
+  });
+  return out.sort((a, b) => a.inDays - b.inDays || a.s.full_name.localeCompare(b.s.full_name));
+}
+function updateBirthdays() {
+  const any = Object.values(PRIVS).some(p => p.birth_date);
+  $('bdBtn').hidden = !any;
+  const soon = any ? upcomingBirthdays(7).length : 0;
+  $('bdDot').textContent = soon; $('bdDot').hidden = !soon;
+}
+$('bdBtn').addEventListener('click', () => {
+  const list = upcomingBirthdays(30);
+  const when = (n) => n === 0 ? `<b class="sx-today">${icon('gift', 14)} ${esc(t('sx_today'))}</b>` : n === 1 ? esc(t('sx_tomorrow')) : esc(t('sx_in_days', { n }));
+  $('bdList').innerHTML = list.length ? `<ul class="sx-bd">${list.map(x => `<li class="${x.inDays === 0 ? 'now' : ''}">
+      <span class="sx-bd-d"><b>${x.date.getDate()}</b><small>${esc(MONTHS[LANG][x.date.getMonth()])}</small></span>
+      <span class="sx-bd-n"><a href="student.html?id=${x.s.id}">${esc(x.s.full_name)}</a><small class="muted">${esc(shownClass(x.s)?.name || '')} · ${esc(t('sx_turns', { n: x.age }))}</small></span>
+      <span class="sx-bd-w">${when(x.inDays)}</span></li>`).join('')}</ul>` : emptyState('gift', t('sx_bdays_none'));
+  hydrateIcons();
+  $('bdDlg').showModal();
 });
 
 /* ---------- Add students from Excel / CSV ---------- */
