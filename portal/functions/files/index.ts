@@ -27,6 +27,9 @@ const MEMBER_READ = new Set(["lessons", "assignments"]);
 // "exam-certs": certificate files that head teachers/admins attach to a student; "certificates": personal (staff) certificates.
 // "task", "task-report": assignment planner files (sql/20).
 const STAFF_UPLOAD = new Set(["lessons", "assignments", "site", "news", "gallery", "documents", "exam-certs", "certificates", "task", "task-report"]);
+// Student documents (sql/35: spravka, mandat, kvota, application papers, certificate scans): private only,
+// uploaded and opened by admins only (the uploader too), never public.
+const ADMIN_ONLY = new Set(["student-docs"]);
 // Assignment planner files (sql/20): only the people on the task and the managers may open them.
 const TASK_FILES = new Set(["task", "task-report"]);
 
@@ -121,6 +124,7 @@ Deno.serve(async (req) => {
         if (!name || !ALLOWED_EXT.has(ext)) return json({ error: "file type not allowed" }, 400);
         if (vis === "public" && !staff) return json({ error: "only staff can publish public files" }, 403);
         if (STAFF_UPLOAD.has(purpose) && !staff) return json({ error: "only staff can upload here" }, 403);
+        if (ADMIN_ONLY.has(purpose) && (role !== "admin" || vis === "public")) return json({ error: "only admins can upload here" }, 403);
         const limit = staff ? LIMIT.staff : LIMIT.student;
         if (!(size > 0) || size > limit) return json({ error: `file too large (max ${limit / MB} MB)` }, 400);
 
@@ -154,7 +158,9 @@ Deno.serve(async (req) => {
         const { data: f } = await admin.from("files").select("*").eq("id", body.id).single();
         if (!f || f.status !== "ready") return json({ error: "not found" }, 404);
         if (f.visibility === "public" && !body.download) return json({ url: `${PUBLIC_URL}/${f.key}` });
-        const canRead = TASK_FILES.has(f.purpose)
+        const canRead = ADMIN_ONLY.has(f.purpose)
+          ? f.owner_id === prof!.id || role === "admin"
+          : TASK_FILES.has(f.purpose)
           ? f.owner_id === prof!.id || await canReadTaskFile(f.id, prof!.id, role)
           : f.visibility === "public" || f.owner_id === prof!.id || staff || MEMBER_READ.has(f.purpose);
         if (!canRead) return json({ error: "forbidden" }, 403);

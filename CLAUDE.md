@@ -11,7 +11,7 @@ the database schema or deleting data. Never commit secrets. Keep CHANGELOG.md up
 - **Portal** (`portal/`): plain HTML/JS pages talking straight to Supabase (project giktgjvhfsijthmogjna) with
   the public key; rules live in the database (RLS), in `portal/sql/NN-*.sql`, run by hand in the Supabase
   SQL Editor, each file safe to run twice. Edge Functions: `portal/functions/files` (Cloudflare R2 uploads and
-  signed downloads) and `portal/functions/notify` (Telegram bot for portal notifications). Since sql/34 a pg_cron job
+  signed downloads; folder `student-docs` is admin-only, rows in `student_documents`, sql/35) and `portal/functions/notify` (Telegram bot for portal notifications). Since sql/34 a pg_cron job
   `notify-flush` calls notify every 10 min 07:00–21:59 Tashkent, with header X-Notify-Cron = `cron_secrets.notify`.
 - **Certificates**: one public function `cert_matrix()` feeds the website (certificates/, certificates/groups/,
   student and teacher profiles, SAT club, home wall). Colour rules are shared in `portal/cert-core.js`
