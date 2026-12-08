@@ -45,7 +45,7 @@ SIMS = [
   L("Batareya, lampa hám ajıratqıshlardan shınjır qur — Om nızamın óz kóziń menen kór.",
     "Build circuits from batteries, bulbs and switches — see Ohm’s law with your own eyes.",
     "Batareya, lampa va o‘chirgichlardan zanjir yig‘ — Om qonunini o‘z ko‘zing bilan ko‘r.",
-    "Собирай цепи из батареек, лампочек и выключателей — увидь закон Ома своими глазами."), None),
+    "Собирай цепи из батареек, лампочек и выключателей — увидь закон Ома своими глазами."), "lab/circuit/"),
  ("pendulum", "🕰️", "#0b5f78", L("Mayatnik hám tolqınlar", "Pendulum & waves", "Mayatnik va to‘lqinlar", "Маятник и волны"),
   L("Uzınlıqtı hám tartılıs kúshin ózgert — terbelis dáwirin ólshe.", "Change the length and gravity — measure the period.",
     "Uzunlik va tortishish kuchini o‘zgartir — tebranish davrini o‘lcha.", "Меняй длину и силу тяжести — измеряй период колебаний."), None),

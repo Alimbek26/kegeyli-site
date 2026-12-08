@@ -2,6 +2,17 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-08: STEM lab: Electric circuits (lab/circuit/)
+- New simulator in the STEM lab (the "Elektr shınjırı" card is now live): place batteries, bulbs, switches, resistors and
+  wires on a board; the circuit is solved live. Bulbs glow by power, moving dots show the current, every part shows
+  V, I, R, P and the Ohm's law working; sliders change voltage (1.5–12 V) and resistance. Bulbs burn out above 4 W,
+  a wire across a battery shows a short-circuit warning. Ready-made simple / series / parallel circuits. All 4 languages.
+- 7 missions that check themselves (light a bulb, switch, series, parallel, 0.15 A target, burn-out, short circuit),
+  progress kept on the device (no leaderboard yet: that needs a database change to portal/sql/41-lab.sql).
+- "Predict, then test": currents are hidden, the student types the total current, then sees how close it was.
+- Check: open kegeyliqm.uz/lab/circuit/ on a phone, try the three ready-made circuits, tap a switch, finish mission 1.
+  Physics test: `node portal/tests/unit/circuit_test.js`. Ask a physics teacher to check the Karakalpak terms (`T` in `_src/circuit.py`).
+
 ## 2026-12-08: Lab equipment page (lab/equipment/)
 - New page inside the STEM lab, 4 languages: a catalogue of the lab's real equipment. Each device has a photo,
   a category, a short description and "Details" with what's inside, what you learn, how to use it and safety.
