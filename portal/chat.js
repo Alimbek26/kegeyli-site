@@ -51,12 +51,13 @@ function drawList() {
   $('chList').innerHTML =
     (isStudent() ? `<a class="btn sm ct-newdm" href="#new">${icon('plus', 15)} ${esc(t('ch_new_dm'))}</a>` : '') +
     (mod ? `<a class="ct-room ct-rep${location.hash === '#reports' ? ' on' : ''}" href="#reports"><span class="ct-ric" aria-hidden="true">🚩</span><span class="ct-rb"><b>${esc(t('ch_reports'))}</b></span></a>` : '') +
-    group(t('ch_g_class'), ROOMS.filter(r => r.kind === 'class')) +
+    group(t('ch_g_class'), ROOMS.filter(r => r.kind === 'class').sort((a, b) => String(a.name).localeCompare(String(b.name), undefined, { numeric: true }))) +
     group(t('ch_g_topic'), ROOMS.filter(r => r.kind === 'topic')) +
     group(t('ch_g_dm'), ROOMS.filter(r => r.kind === 'dm' && !r.watch)) +
     group(t('ch_g_watch'), ROOMS.filter(r => r.kind === 'dm' && r.watch));
   hydrateIcons($('chList'));
-  const total = ROOMS.reduce((s, r) => s + (r.unread || 0), 0);
+  const total = ROOMS.reduce((s, r) => s + (r.watch ? 0 : r.unread || 0), 0);
+  if (typeof drawChatN === 'function') { CHAT_N = total; drawChatN(); }
   document.title = (total ? `(${total}) ` : '') + t('ch_title') + ' · ' + t('portal');
 }
 

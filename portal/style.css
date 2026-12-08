@@ -90,6 +90,9 @@ header.top {
   .nav-more { margin-left: auto; }
   .tabs.compact a:not(.active) span { display: inline; }
   .brand small { display: none; }
+  body.has-tabbar .chat-btn { display: none; }
+  .tabbar .tb-chat { position: relative; }
+  .tabbar .tb-chat .chat-n { top: 2px; right: calc(50% - 26px); }
 }
 
 /* ---------- Profile menu (all pages: kept here so every page has it) ---------- */
@@ -535,6 +538,13 @@ dialog.ask[open] { animation: askIn .16s ease-out; }
 }
 @media (max-width: 1180px) { .gs-btn span, .gs-btn kbd { display: none; } .gs-btn { width: 38px; padding: 0; justify-content: center; } }
 .bell-wrap { position: relative; }
+.chat-n {
+  position: absolute; top: -5px; right: -5px; min-width: 18px; height: 18px; padding: 0 4px; border-radius: 9px;
+  background: var(--red); color: #fff; font-size: 11px; font-weight: 700; display: grid; place-items: center; border: 2px solid var(--card);
+}
+.chat-n[hidden] { display: none; }
+.chat-btn { position: relative; display: inline-grid; place-items: center; text-decoration: none; color: inherit; }
+.chat-btn:hover, .chat-btn.on { color: var(--teal); border-color: var(--teal); }
 .bell { position: relative; }
 .bell:hover { color: var(--teal); border-color: var(--teal); }
 .bell-n {

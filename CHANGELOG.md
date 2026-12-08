@@ -2,6 +2,14 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-08: Chat icon always visible
+- Portal top bar: a 💬 chat icon next to the bell on every page, with a red number of unread messages (checked when
+  the page opens, every minute and when you come back to the tab). On phones the chat sits in the bottom bar instead
+  (4th place, with the same number), because the top bar has no room.
+- Chat: class rooms listed in number order (5-A … 11-B).
+- Check: open any portal page: the chat icon is left of the bell; on a phone, "Chat" is in the bottom bar.
+  Tests: `python3 portal/tests/ui/check_chat.py`, `check_pages.py`.
+
 ## 2026-12-08: Student chat (portal/chat.html)
 - New "Chat" page in the portal (and "Oqıwshılar chatı" in the website's Oqıwshılarǵa menu, which opens it).
   Rooms: one per class (its students + class teacher), 5 school-wide topic rooms (Free talk, Lessons, Olympiads,
