@@ -25,6 +25,20 @@ Newest first. Each entry: what changed, and how to check it yourself.
      and `confirm-signup.html` into "Confirm signup" (subjects are in the first lines of each file).
 - **How to check:** portal login → "Forgot password?" → your own email → open the letter → set a new password →
   "Go to the portal". Open the same letter's link again: it says the link no longer works.
+## 2026-12-09: Study timer — 60 badges, levels and the study card (study/)
+- **60 badges** in 4 tiers (bronze, silver, gold, diamond) and 7 groups: time, streaks & goals, focus, subjects &
+  exams (SAT, IELTS, DTM, olympiad, reading, coding), together (rooms, hosting, leaderboard, sharing), explorer
+  (exam countdown, account, app, focus mode) and 6 **secret** badges shown as ❓ until earned. Locked badges show a
+  progress bar ("12 / 14"); filters All · Earned · Almost there · each group. Old badges keep their ids.
+- **Levels and ranks**: XP = minutes studied + badge points (20 / 50 / 120 / 300 by tier); level L needs
+  40·L·(L−1) XP; ranks every 5 levels: 🌱 Seed → 🌿 Sprout → 🪴 Sapling → 🌳 Tree → 🎓 Scholar → 🧠 Master → 👑 Legend.
+  A level card sits above the daily goal; the goal card shows the next badge to aim for.
+- **Level-up celebration** (confetti, big rank emoji; skipped motion for "reduce motion" phones); several new badges
+  at once come as one pop-up.
+- **🖼 My study card**: a 1080×1350 picture (name, class, rank, level, hours, pomodoros, best streak, best badges)
+  to share on Telegram or download.
+- Badges and levels are worked out from the data on the phone / synced account (`metrics()` in `_src/study.py`).
+- Check: study/ → the level card at the top right; 📊 Progress → Badges → "Almost there"; tap "My study card".
 
 ## 2026-12-09: Study timer — exam subjects (study/)
 - The subject list now has three groups: 🎯 Exams & certificates (SAT Math, SAT Reading & Writing, IELTS, TOEFL,
