@@ -79,7 +79,7 @@ the database schema or deleting data. Never commit secrets. Keep CHANGELOG.md up
   files committed in `files/enginesim/` (rebuild steps, patches and `bridge.cpp` in `_src/enginesim/`, see its README).
   Runs in `files/enginesim/worker.js`, sound on the audio thread in `worklet.js` (worker → worklet MessagePort; the worker
   sizes each step from the worklet's buffer). Engine picture from `es_geom()` (layout in bridge.cpp);
-  measurement panels from `es_scope()` (cylinder 1, every 2nd step) and `es_fires()` (ignition log); dyno curve kept per engine in `DY`. Engine list `ENGINES`. Keep the credit + all notices (`files/enginesim/THIRD-PARTY-NOTICES.txt`) on the page. Page watchdog
+  measurement panels from `es_scope()` (cylinder 1, every 2nd step) and `es_fires()` (ignition log); dyno curve kept per engine in `DY`. Engine list `ENGINES`. Controls "cockpit" `.es-cock` inside `.es-main` (grid with view + dash; on phones sticky at the bottom). Keep the credit + all notices (`files/enginesim/THIRD-PARTY-NOTICES.txt`) on the page. Page watchdog
   restarts a silent worker after 4 s; starter times are simulated seconds (`simT`). Test `check_enginesim.py`.
   **Electric circuits**: `_src/circuit.py` (lab/circuit/, prefix `ck-`, styles in style.css): physics in `MODEL` (nodal
   analysis, tested in `portal/tests/unit/circuit_test.js`), page code in `APP`; missions kept in localStorage (`ck_missions_v1`).

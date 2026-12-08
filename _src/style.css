@@ -5340,3 +5340,33 @@ dialog.lbs-dlg::backdrop{background:rgba(8,30,38,.5)}
 .sttvu{grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}
 .stpll,.stbadgel,.sttoday,.strtop,.sttvcl{margin-left:0!important;padding-left:0!important}.stpll li,.stbadgel li,.sttoday li,.strtop li,.sttvcl li{margin-left:0!important}
 .stpls button{min-width:0!important;padding:0!important}
+/* engine simulator "cockpit": picture + controls + gauges together (lab/engine/) */
+.es-main{display:grid;gap:14px}
+.es-cock{display:flex;flex-wrap:wrap;gap:12px 18px;align-items:center;padding:12px 14px;border:1.5px solid var(--line);border-radius:20px;background:var(--card)}
+.es-cock .es-thr{flex:1 1 300px;padding:0;border:0;background:none}
+.es-cg{display:flex;align-items:center;gap:6px}
+.es-gb{min-width:46px;height:46px;padding:0 10px;font-size:22px;font-weight:800;justify-content:center;touch-action:manipulation}
+.es-gv{display:grid;place-items:center;min-width:56px;line-height:1.1}.es-gv small{font-size:11.5px;color:var(--soft);font-weight:700;text-transform:uppercase}.es-gv b{font-size:24px}
+@media(min-width:900px){
+  .es-main{grid-template-columns:minmax(0,1.6fr) minmax(290px,1fr);grid-template-areas:"view dash" "cock dash";align-items:start}
+  .es-main .es-view{grid-area:view}.es-main .es-cock{grid-area:cock}
+  .es-main .es-dash{grid-area:dash;grid-template-columns:1fr;align-self:stretch}
+  .es-main .es-tach{max-width:300px;margin:0 auto}
+}
+@media(max-width:899px){
+  /* phones and tablets: the controls stay pinned at the bottom of the screen while the simulator is in view */
+  /* placed after the gauges so it stays pinned while you scroll over the picture and the speedometer */
+  .es-cock{order:3;position:sticky;bottom:8px;z-index:6;box-shadow:0 10px 30px -12px rgba(0,0,0,.45);padding:10px 12px;gap:8px 12px}
+  .es-cock .es-thr{flex-basis:100%}.es-cock .es-thr input{height:32px}
+  .es-cg{width:100%;justify-content:space-between}.es-gb{min-width:44px;height:44px}
+}
+.es-tl{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.es-cro{display:none;margin-left:auto;font-size:12px;color:var(--soft);font-weight:600;font-variant-numeric:tabular-nums}.es-cro b{color:var(--ink);font-size:15px}
+@media(max-width:899px){
+  .es-cro{display:inline}
+  .es-cg{gap:5px;flex-wrap:nowrap}.es-cg .es-gb{min-width:40px;height:40px;font-size:20px;padding:0 6px}
+  .es-cg #esCl2{padding:2px 10px;min-height:40px;height:auto;font-size:12.5px;line-height:1.15;white-space:normal;text-align:center;margin-left:auto;flex:0 1 auto;min-width:0}
+  .es-gv small{display:none}
+  .es-gv{min-width:38px}.es-gv b{font-size:20px}.es-gv small{font-size:10px}
+  .es-cock .es-thr{gap:4px}.es-cock .es-qk{gap:6px;flex-wrap:nowrap}.es-cock .es-k{flex:1;padding:7px 4px;font-size:12px;text-align:center}
+}
