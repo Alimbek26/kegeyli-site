@@ -112,6 +112,9 @@ the database schema or deleting data. Never commit secrets. Keep CHANGELOG.md up
   **Weight on other worlds** (space/weight/): `_src/spaceweight.py` (prefix `pw-`), gravity/years in `WORLDS`, planet drawings
   reused from `gamespace._planet`; inputs kept in localStorage `pw_me_v1` only.
   **Moon calendar** (space/moon/): `_src/spacemoon.py` (prefix `mc-`), gets the space module (MODEL, PH, MON, MET) as `sp`.
+  **Constellation of the month** (space/constellations/): `_src/spaceconst.py` (prefix `cn-`, gets the space module as `sp`), one entry per
+  month in `CONS` (steps ring stars by Hipparcos number, `NAMES` for labels), stars + figures in `_src/data/sky-stars.json`
+  (d3-celestial, BSD; `make_sky_stars.py`). Test `check_constellations.py` (needs a build).
 - **Games** (`games/`): hub `_src/games.py`, Maths sprint `sprint.py`, quiz games `gamepages.py` and the biology diagram
   game `gamebio.py` (prefix `bio-`) and the space quiz `gamespace.py` (games/space/, prefix `sq-`, facts in `SKY`/`EXPLORE`,
   planets in `PLANETS`) on the 60-second engine `quizkit.py`; leaderboards sql/10, sql/11, sql/41, sql/46 (each new
