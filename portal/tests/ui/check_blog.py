@@ -137,6 +137,17 @@ with sync_playwright() as pw:
     expect(p.query_selector('.bl-warn') is not None, 'editing a published post gives no warning that it goes back to review')
     ctx.close()
 
+    # admin: switch "posts appear at once / after a teacher checks" (sql/39); teachers do not see it
+    ctx, p, errs = open_page(br, 'blog.html#review', 'kaa', 'admin', 360)
+    expect(len(p.query_selector_all('input[name=blMode]')) == 2, 'admin: no "when do posts appear" switch')
+    p.click('input[name=blMode][value=true] + span'); p.wait_for_timeout(300)
+    w = writes(p, 'blog_settings')
+    expect(w and w[-1]['op'] == 'update' and w[-1]['v']['instant'] is True, f'switch did not save: {w}')
+    p.screenshot(path=f'{OUT}/review-admin-switch-360.png', full_page=True)
+    check(p, errs, 'admin switch'); ctx.close()
+    ctx, p, errs = open_page(br, 'blog.html#review', 'kaa', 'teacher', 1280)
+    expect(p.query_selector('input[name=blMode]') is None, 'a teacher sees the admin switch'); ctx.close()
+
     # class teacher: review queue (return needs a note), comments
     for lang, width in (('kaa', 1280), ('ru', 360)):
         ctx, p, errs = open_page(br, 'blog.html#review', lang, 'teacher', width)

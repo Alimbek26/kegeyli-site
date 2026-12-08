@@ -5,7 +5,7 @@
    Text is Markdown, shown with BLOG.md() (blog-core.js), the same code the website uses. */
 let ME = null, ADMIN = false, REVIEWER = false;
 let MINE = [], QUEUE = [], PUB = [], PENDC = [], CCOUNT = {}, NAMES = {}, ERR = null;
-let DIRTY = false;
+let DIRTY = false, INSTANT = false;
 const $ = (id) => document.getElementById(id);
 const SITE = 'https://kegeyliqm.uz/';
 const LPATH = { kaa: '', en: 'en/', uz: 'uz/', ru: 'ru/' };
@@ -41,7 +41,9 @@ async function load() {
     jobs.push(sb.from('blog_posts').select('*').eq('status', 'submitted').order('submitted_at', { ascending: true }));
     jobs.push(sb.from('blog_comments').select('id, post_id, name, body, status, created_at').eq('status', 'pending').order('created_at', { ascending: true }));
   }
-  const [m, p, q, c] = await Promise.all(jobs);
+  const insJob = sb.rpc('blog_instant');
+  const [[m, p, q, c], ins] = await Promise.all([Promise.all(jobs), insJob]);
+  INSTANT = !!(ins && !ins.error && ins.data === true);
   ERR = m.error || p.error || null;
   MINE = m.data || []; PUB = p.data || [];
   QUEUE = q && q.data ? q.data.filter(x => x.author_id !== me || ADMIN) : [];
@@ -162,7 +164,7 @@ function editor(p) {
       <div class="bl-ed-acts">
         <p class="err-text" id="blErr" hidden></p>
         <button class="btn ghost" type="button" id="blDraft">${icon('file', 16)} ${esc(t('bl_save_draft'))}</button>
-        <button class="btn" type="button" id="blSend">${icon('send', 16)} ${esc(t(ADMIN ? 'bl_publish_now' : 'bl_send'))}</button>
+        <button class="btn" type="button" id="blSend">${icon('send', 16)} ${esc(t(ADMIN || INSTANT ? 'bl_publish_now' : 'bl_send'))}</button>
       </div>
     </aside>
   </div>`;
@@ -261,7 +263,7 @@ function editor(p) {
       if (send && ADMIN) { const pr = await sb.rpc('blog_review', { p_id: r.data.id, p_action: 'publish', p_note: null }); if (pr.error) throw pr.error; }
       try { localStorage.removeItem(key); } catch (_) {}
       DIRTY = false;
-      toast(send ? t(ADMIN ? 'bl_published' : 'bl_sent') : t('bl_saved'));
+      toast(send ? t(ADMIN || (r.data && r.data.status === 'published') ? 'bl_published' : 'bl_sent') : t('bl_saved'));
       await load();
       if (send || !p) location.hash = send ? 'mine' : 'edit/' + r.data.id; else route();
     } catch (ex) { err(niceError(ex)); }
@@ -324,9 +326,16 @@ function reviewBox(p) {
       <button class="btn ghost" type="button" data-act="return">${icon('reply', 16)} ${esc(t('bl_return'))}</button></div></div>`;
 }
 function viewReview() {
-  $('view').innerHTML = QUEUE.length ? QUEUE.map(p => `<div class="bl-qitem">${article(p)}
+  $('view').innerHTML = (ADMIN ? `<div class="card bl-mode"><b>${icon('tool', 16)} ${esc(t('bl_mode_h'))}</b>
+      <div class="bl-mode-opts" role="radiogroup">${[[true, 'bl_mode_on'], [false, 'bl_mode_off']].map(([v, k]) => `<label><input type="radio" name="blMode" value="${v}" ${INSTANT === v ? 'checked' : ''}><span><b>${esc(t(k))}</b><small>${esc(t(k + '_p'))}</small></span></label>`).join('')}</div></div>` : '') +
+    (QUEUE.length ? QUEUE.map(p => `<div class="bl-qitem">${article(p)}
       <p class="muted small bl-qwho">${icon('user', 13)} ${esc(NAMES[p.author_id] || '—')} · ${esc(t('bl_submitted_at'))} ${esc(fmtDateTime(p.submitted_at || p.updated_at))}</p>${reviewBox(p)}</div>`).join('')
-    : `<div class="card">${emptyState('check', t('bl_none_review'))}</div>`;
+    : `<div class="card">${emptyState('check', t(INSTANT ? 'bl_none_review_on' : 'bl_none_review'))}</div>`);
+  document.querySelectorAll('input[name=blMode]').forEach(r => r.onchange = async () => {
+    const { error } = await sb.from('blog_settings').update({ instant: r.value === 'true', updated_at: new Date().toISOString() }).eq('id', 1);
+    if (error) { toast(tableMissing(error) ? t('bl_mode_missing') : niceError(error), 'err'); return viewReview(); }
+    INSTANT = r.value === 'true'; toast(t('bl_mode_saved')); viewReview(); hydrateIcons();
+  });
   wireReview();
 }
 function wireReview() {

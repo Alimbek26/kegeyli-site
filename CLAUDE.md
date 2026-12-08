@@ -30,6 +30,8 @@ the database schema or deleting data. Never commit secrets. Keep CHANGELOG.md up
   (approve with `blog_review()`, website reads `blog_public_list()`/`blog_public_post()`, likes `blog_like()`, comments
   `blog_comment()`), website page `_src/blog.py` (blog/, home strip). Markdown → HTML only through `portal/blog-core.js`
   (shared, escapes everything; keep it that way). Pictures: files function purpose `blog` (public, pictures only, 8 MB).
+  `portal/sql/39-blog-instant.sql`: `blog_settings.instant` (admin switch, default on) publishes sent posts at once
+  (trigger `blog_publish_now`, runs after `blog_guard`); `blog_new` notices. rls/37 switches it off for its checks.
 - **Forum**: portal `forum.html`/`forum.js` (members) and website page `_src/forum.py` (forum/, prefix `fo-`), one
   database. `portal/sql/38-forum-public.sql`: guests (no account, `guest_name`/`guest_class`, device token hashed)
   write through `forum_guest_thread()`/`forum_guest_reply()`/`forum_guest_like()`/`forum_guest_report()`; website
