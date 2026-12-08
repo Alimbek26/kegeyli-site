@@ -140,26 +140,151 @@ UI.update({
  "or": ("yamasa", "or", "yoki", "или"),
 })
 # badges: id, emoji, name, how to earn
+# Badges (Dec 2026 v2): id, emoji, tier (1 bronze · 2 silver · 3 gold · 4 diamond), category, metric, target, secret,
+# name (kaa, en, uz, ru). How to earn is made from the metric (BADGE_HOW). Old ids keep their meaning, so earned
+# badges stay earned. Metrics are worked out in the page (function metrics()).
+B = lambda *a: a
 BADGES = [
- ("first", "🌱", ("Birinshi qádem", "First step", "Birinchi qadam", "Первый шаг"), ("1 pomodoro", "Finish 1 pomodoro", "1 pomodoro", "1 помидор")),
- ("cycle", "🍅", ("Tolıq cikl", "Full cycle", "To‘liq sikl", "Полный цикл"), ("Bir kúnde 4 pomodoro", "4 pomodoros in a day", "Bir kunda 4 pomodoro", "4 помидора за день")),
- ("goal", "🎯", ("Maqsetke jettim", "Goal getter", "Maqsadga yetdim", "Цель достигнута"), ("Kúnlik maqsetti orınlaw", "Reach your daily goal", "Kunlik maqsadni bajarish", "Выполнить цель дня")),
- ("marathon", "🏃", ("Marafon", "Marathon", "Marafon", "Марафон"), ("Bir kúnde 8 pomodoro", "8 pomodoros in a day", "Bir kunda 8 pomodoro", "8 помидоров за день")),
- ("s3", "🔥", ("3 kún qatarınan", "3-day streak", "3 kun ketma-ket", "3 дня подряд"), ("3 kún úzliksiz", "Study 3 days in a row", "3 kun uzluksiz", "3 дня без пропусков")),
- ("s7", "⚡", ("Hápte batırı", "Week warrior", "Hafta qahramoni", "Неделя без пропусков"), ("7 kún úzliksiz", "Study 7 days in a row", "7 kun uzluksiz", "7 дней подряд")),
- ("s30", "👑", ("Ay chempionı", "Month master", "Oy chempioni", "Мастер месяца"), ("30 kún úzliksiz", "Study 30 days in a row", "30 kun uzluksiz", "30 дней подряд")),
- ("h10", "⏱", ("10 saat", "10 hours", "10 soat", "10 часов"), ("Jámi 10 saat", "10 hours in total", "Jami 10 soat", "Всего 10 часов")),
- ("h50", "📚", ("50 saat", "50 hours", "50 soat", "50 часов"), ("Jámi 50 saat", "50 hours in total", "Jami 50 soat", "Всего 50 часов")),
- ("h100", "🏆", ("100 saat", "100 hours", "100 soat", "100 часов"), ("Jámi 100 saat", "100 hours in total", "Jami 100 soat", "Всего 100 часов")),
- ("early", "🌅", ("Erte turǵan", "Early bird", "Erta turgan", "Ранняя пташка"), ("Saat 8:00 ge sheyin pomodoro", "A pomodoro before 8:00", "Soat 8:00 gacha pomodoro", "Помидор до 8:00")),
- ("poly", "🧠", ("Kóp tárepli", "All-rounder", "Ko‘p qirrali", "Разносторонний"), ("Bir háptede 4 pán", "4 subjects in a week", "Bir haftada 4 fan", "4 предмета за неделю")),
- ("tasks", "✅", ("Is ustası", "Task master", "Ish ustasi", "Мастер задач"), ("10 wazıypa orınlandı", "10 tasks done", "10 ta vazifa bajarildi", "10 заданий выполнено")),
- ("laser", "🎯", ("Lazer dıqqat", "Laser focus", "Lazer diqqat", "Лазерный фокус"), ("Hesh alańlamay wazıypa orınlaw", "Finish a task with no distractions", "Chalg‘imasdan vazifa bajarish", "Задание без отвлечений")),
- ("room", "👥", ("Komanda", "Team player", "Jamoa", "Командный игрок"), ("Bólmede birge oqıw", "Finish a pomodoro in a study room", "Xonada birga o‘qish", "Помидор в комнате учёбы")),
+ # time
+ B("first", "🌱", 1, "time", "n", 1, 0, ("Birinshi qádem", "First step", "Birinchi qadam", "Первый шаг")),
+ B("n10", "🍅", 1, "time", "n", 10, 0, ("Pomidor baǵı", "Tomato patch", "Pomidor bog‘i", "Грядка помидоров")),
+ B("n50", "🧺", 2, "time", "n", 50, 0, ("Hasıl", "Harvest", "Hosil", "Урожай")),
+ B("n100", "🚜", 3, "time", "n", 100, 0, ("Fermer", "Tomato farmer", "Fermer", "Фермер")),
+ B("n250", "🏭", 3, "time", "n", 250, 0, ("Pomidor zavodı", "Tomato factory", "Pomidor zavodi", "Томатный завод")),
+ B("n500", "💎", 4, "time", "n", 500, 0, ("500 pomodoro", "Pomodoro legend", "500 pomodoro", "Легенда помидоров")),
+ B("h1", "⏳", 1, "time", "h", 60, 0, ("Birinshi saat", "First hour", "Birinchi soat", "Первый час")),
+ B("h10", "⏱", 1, "time", "h", 600, 0, ("10 saat", "10 hours", "10 soat", "10 часов")),
+ B("h25", "📘", 2, "time", "h", 1500, 0, ("25 saat", "25 hours", "25 soat", "25 часов")),
+ B("h50", "📚", 2, "time", "h", 3000, 0, ("50 saat", "50 hours", "50 soat", "50 часов")),
+ B("h100", "🏆", 3, "time", "h", 6000, 0, ("100 saat", "100 hours", "100 soat", "100 часов")),
+ B("h250", "🌋", 4, "time", "h", 15000, 0, ("250 saat", "250 hours", "250 soat", "250 часов")),
+ B("cycle", "🔁", 1, "time", "day", 4, 0, ("Tolıq cikl", "Full cycle", "To‘liq sikl", "Полный цикл")),
+ B("marathon", "🏃", 2, "time", "day", 8, 0, ("Marafon", "Marathon", "Marafon", "Марафон")),
+ B("ultra", "🦾", 3, "time", "day", 12, 0, ("Ultramarafon", "Ultramarathon", "Ultramarafon", "Ультрамарафон")),
+ # streaks and goals
+ B("s3", "🔥", 1, "streak", "bs", 3, 0, ("3 kún qatarınan", "3-day streak", "3 kun ketma-ket", "3 дня подряд")),
+ B("s7", "⚡", 2, "streak", "bs", 7, 0, ("Hápte batırı", "Week warrior", "Hafta qahramoni", "Неделя без пропусков")),
+ B("s14", "🌟", 2, "streak", "bs", 14, 0, ("Eki hápte", "Two-week streak", "Ikki hafta", "Две недели подряд")),
+ B("s30", "👑", 3, "streak", "bs", 30, 0, ("Ay chempionı", "Month master", "Oy chempioni", "Мастер месяца")),
+ B("s60", "🐉", 4, "streak", "bs", 60, 0, ("Ayday kúshli", "Unstoppable", "To‘xtovsiz", "Неудержимый")),
+ B("s100", "☀️", 4, "streak", "bs", 100, 0, ("100 kún", "100-day legend", "100 kun", "100 дней")),
+ B("goal", "🎯", 1, "streak", "goalDays", 1, 0, ("Maqsetke jettim", "Goal getter", "Maqsadga yetdim", "Цель достигнута")),
+ B("goal10", "🏹", 2, "streak", "goalDays", 10, 0, ("Mergen", "Sharpshooter", "Mergan", "Меткий стрелок")),
+ B("goal30", "🥇", 3, "streak", "goalDays", 30, 0, ("Maqset sheberi", "Goal master", "Maqsad ustasi", "Мастер целей")),
+ B("perfweek", "🗓", 3, "streak", "goalRun", 7, 0, ("Kemsiz hápte", "Perfect week", "Mukammal hafta", "Идеальная неделя")),
+ # focus and tasks
+ B("tasks1", "☑️", 1, "focus", "tasks", 1, 0, ("Birinshi wazıypa", "First task done", "Birinchi vazifa", "Первое задание")),
+ B("tasks", "✅", 2, "focus", "tasks", 10, 0, ("Is ustası", "Task master", "Ish ustasi", "Мастер задач")),
+ B("tasks50", "🧱", 3, "focus", "tasks", 50, 0, ("Quriwshı", "Builder", "Quruvchi", "Строитель")),
+ B("laser", "🔦", 1, "focus", "laser", 1, 0, ("Lazer dıqqat", "Laser focus", "Lazer diqqat", "Лазерный фокус")),
+ B("laser10", "🧘", 3, "focus", "laser", 10, 0, ("Temir dıqqat", "Iron focus", "Temir diqqat", "Железный фокус")),
+ B("early", "🌅", 1, "focus", "early", 1, 0, ("Erte turǵan", "Early bird", "Erta turgan", "Ранняя пташка")),
+ B("early10", "🐓", 2, "focus", "early", 10, 0, ("Tań juldızı", "Dawn hero", "Tong yulduzi", "Герой рассвета")),
+ B("weekend", "🏖", 2, "focus", "weekend", 10, 0, ("Dem alıs kúnleri de", "Weekend warrior", "Dam olishda ham", "И в выходные")),
+ B("plan", "🗺", 2, "focus", "plan", 1, 0, ("Reje orınlandı", "Plan crusher", "Reja bajarildi", "План выполнен")),
+ # subjects and exams
+ B("poly", "🧠", 1, "subj", "subj7", 4, 0, ("Kóp tárepli", "All-rounder", "Ko‘p qirrali", "Разносторонний")),
+ B("polymath", "🦉", 3, "subj", "subjAll", 8, 0, ("Polimat", "Polymath", "Polimat", "Эрудит")),
+ B("exam10", "📝", 1, "subj", "exam", 10, 0, ("Imtixanǵa tayarman", "Exam starter", "Imtihonga tayyorman", "Готовлюсь к экзамену")),
+ B("exam100", "🎓", 3, "subj", "exam", 100, 0, ("Imtixan qaharmanı", "Exam hero", "Imtihon qahramoni", "Герой экзаменов")),
+ B("sat", "🇺🇸", 2, "subj", "sat", 20, 0, ("SAT jolında", "SAT path", "SAT yo‘lida", "Путь к SAT")),
+ B("ielts", "🇬🇧", 2, "subj", "ielts", 20, 0, ("IELTS jolında", "IELTS path", "IELTS yo‘lida", "Путь к IELTS")),
+ B("dtm", "🏛", 2, "subj", "dtm", 20, 0, ("Universitetke!", "University bound", "Universitetga!", "В университет!")),
+ B("olymp", "🥇", 2, "subj", "olymp", 20, 0, ("Olimpiadashı", "Olympian", "Olimpiadachi", "Олимпиадник")),
+ B("read", "📖", 1, "subj", "read", 10, 0, ("Kitap súyer", "Bookworm", "Kitobxon", "Книголюб")),
+ B("code", "💻", 1, "subj", "code", 10, 0, ("Programmist", "Coder", "Dasturchi", "Программист")),
+ # together
+ B("room", "👥", 1, "team", "room", 1, 0, ("Komanda", "Team player", "Jamoa", "Командный игрок")),
+ B("room10", "🤝", 2, "team", "room", 10, 0, ("Doslar menen", "Study buddies", "Do‘stlar bilan", "С друзьями")),
+ B("room50", "🏟", 3, "team", "room", 50, 0, ("Komanda kapitanı", "Team captain", "Jamoa sardori", "Капитан команды")),
+ B("host", "🎙", 2, "team", "host", 1, 0, ("Bólme iyesi", "Room host", "Xona egasi", "Ведущий комнаты")),
+ B("board", "📊", 1, "team", "board", 1, 0, ("Reytingte", "On the board", "Reytingda", "В рейтинге")),
+ B("share", "📣", 1, "team", "share", 1, 0, ("Bólisiwshi", "Sharer", "Ulashuvchi", "Делюсь успехом")),
+ # explorer
+ B("examset", "⏳", 1, "explore", "examset", 1, 0, ("Maqsetli", "Eyes on the prize", "Maqsadli", "Цель видна")),
+ B("sync", "☁️", 1, "explore", "sync", 1, 0, ("Bultta saqlanǵan", "Cloud saver", "Bulutda saqlangan", "В облаке")),
+ B("app", "📲", 1, "explore", "app", 1, 0, ("Qosımsha", "App user", "Ilova", "Приложение")),
+ B("focusmode", "⛶", 1, "explore", "fm", 1, 0, ("Tolıq dıqqat", "Deep diver", "To‘liq diqqat", "Глубокое погружение")),
+ # secret: hidden until earned
+ B("comeback", "🦅", 2, "secret", "comeback", 1, 1, ("Qaytıp keldim!", "The comeback", "Qaytib keldim!", "Возвращение")),
+ B("praised", "💌", 2, "secret", "praised", 1, 1, ("Muǵallim maqtadı", "Teacher’s star", "O‘qituvchi maqtadi", "Звезда учителя")),
+ B("champ", "🏆", 4, "secret", "champ", 1, 1, ("Hápteniń klassı", "Class champion", "Haftaning sinfi", "Чемпион класса")),
+ B("deep50", "🐋", 3, "secret", "deep", 1, 1, ("Tereń súńgiw", "Deep work", "Chuqur ish", "Глубокая работа")),
+ B("triple", "🎭", 2, "secret", "triple", 1, 1, ("Úsh pán bir kúnde", "Triple threat", "Uch fan bir kunda", "Три предмета за день")),
+ B("level10", "🎖", 3, "secret", "level", 10, 1, ("10-dáreje", "Level 10", "10-daraja", "10-й уровень")),
 ]
+# how to earn, by metric; {n} = target (hours for "h")
+BADGE_HOW = {
+ "n": ("{n} pomodoro", "Finish {n} pomodoros", "{n} ta pomodoro", "Завершить {n} помидоров"),
+ "h": ("Jámi {n} saat", "{n} hours in total", "Jami {n} soat", "Всего {n} ч"),
+ "day": ("Bir kúnde {n} pomodoro", "{n} pomodoros in one day", "Bir kunda {n} pomodoro", "{n} помидоров за день"),
+ "bs": ("{n} kún úzliksiz", "Study {n} days in a row", "{n} kun uzluksiz", "{n} дней подряд"),
+ "goalDays": ("Kúnlik maqset {n} ret", "Reach your daily goal {n}×", "Kunlik maqsad {n} marta", "Цель дня {n} раз"),
+ "goalRun": ("{n} kún qatarınan maqset", "Daily goal {n} days in a row", "{n} kun ketma-ket maqsad", "Цель дня {n} дней подряд"),
+ "tasks": ("{n} wazıypa orınlandı", "{n} tasks marked done", "{n} ta vazifa bajarildi", "{n} заданий выполнено"),
+ "laser": ("Alańlamay {n} wazıypa", "{n} tasks with no distractions", "Chalg‘imasdan {n} vazifa", "{n} заданий без отвлечений"),
+ "early": ("8:00 ge sheyin {n} pomodoro", "{n} pomodoros before 8:00", "8:00 gacha {n} pomodoro", "{n} помидоров до 8:00"),
+ "weekend": ("Dem alıs kúnleri {n} pomodoro", "{n} pomodoros at weekends", "Dam olish kunlari {n} pomodoro", "{n} помидоров в выходные"),
+ "plan": ("Háptelik rejeni orınlaw", "Finish a weekly plan", "Haftalik rejani bajarish", "Выполнить план недели"),
+ "subj7": ("Bir háptede {n} pán", "{n} subjects in one week", "Bir haftada {n} fan", "{n} предметов за неделю"),
+ "subjAll": ("{n} túrli pán", "{n} different subjects", "{n} xil fan", "{n} разных предметов"),
+ "exam": ("Imtixanlarǵa {n} pomodoro", "{n} pomodoros on exams", "Imtihonlarga {n} pomodoro", "{n} помидоров на экзамены"),
+ "sat": ("SAT ǵa {n} pomodoro", "{n} SAT pomodoros", "SAT ga {n} pomodoro", "{n} помидоров SAT"),
+ "ielts": ("IELTS qa {n} pomodoro", "{n} IELTS pomodoros", "IELTS ga {n} pomodoro", "{n} помидоров IELTS"),
+ "dtm": ("DTM / milliy sertifikatqa {n} pomodoro", "{n} DTM / National certificate pomodoros", "DTM / milliy sertifikatga {n} pomodoro", "{n} помидоров DTM / нацсертификат"),
+ "olymp": ("Olimpiadaǵa {n} pomodoro", "{n} olympiad pomodoros", "Olimpiadaga {n} pomodoro", "{n} помидоров к олимпиаде"),
+ "read": ("Kitap oqıwǵa {n} pomodoro", "{n} reading pomodoros", "Kitob o‘qishga {n} pomodoro", "{n} помидоров чтения"),
+ "code": ("Programmalastırıwǵa {n} pomodoro", "{n} coding pomodoros", "Dasturlashga {n} pomodoro", "{n} помидоров программирования"),
+ "room": ("Bólmede {n} pomodoro", "{n} pomodoros in study rooms", "Xonada {n} pomodoro", "{n} помидоров в комнатах"),
+ "host": ("Bólme ashıp birge oqıw", "Host a room pomodoro", "Xona ochib birga o‘qish", "Провести помидор в своей комнате"),
+ "board": ("Reytingke qosılıw", "Join the leaderboard", "Reytingga qo‘shilish", "Вступить в рейтинг"),
+ "share": ("Esabattı yamasa kartanı bólisiw", "Share your report or study card", "Hisobot yoki kartani ulashish", "Поделиться отчётом или карточкой"),
+ "examset": ("Imtixan sánesin qoyıw", "Set an exam countdown", "Imtihon sanasini qo‘yish", "Задать дату экзамена"),
+ "sync": ("Akkauntqa saqlaw", "Save to your account", "Akkauntga saqlash", "Сохранить в аккаунт"),
+ "app": ("Taymerdi qosımsha etip ornatıw", "Install the timer as an app", "Taymerni ilova qilib o‘rnatish", "Установить как приложение"),
+ "fm": ("Dıqqat rejiminde pomodoro", "A pomodoro in focus mode", "Diqqat rejimida pomodoro", "Помидор в режиме фокуса"),
+ "comeback": ("Jasırın", "Secret", "Yashirin", "Секрет"), "praised": ("Jasırın", "Secret", "Yashirin", "Секрет"), "champ": ("Jasırın", "Secret", "Yashirin", "Секрет"),
+ "deep": ("Jasırın", "Secret", "Yashirin", "Секрет"), "triple": ("Jasırın", "Secret", "Yashirin", "Секрет"), "level": ("Jasırın", "Secret", "Yashirin", "Секрет"),
+}
+# what a secret badge says once earned
+BADGE_SECRET_HOW = {
+ "comeback": ("3+ kún úziliske keyin qayttıńız", "Came back after a 3+ day break", "3+ kunlik tanaffusdan keyin qaytdingiz", "Вернулись после перерыва 3+ дня"),
+ "praised": ("Muǵallimnen maqtaw aldıńız", "Got praise from a teacher", "O‘qituvchidan maqtov oldingiz", "Получили похвалу учителя"),
+ "champ": ("Klassıńız hápteniń klassı boldı", "Your class won Class of the week", "Sinfingiz haftaning sinfi bo‘ldi", "Ваш класс стал классом недели"),
+ "deep": ("50+ minutlıq bir sessiya", "One focus session of 50+ minutes", "50+ daqiqalik bitta sessiya", "Одна сессия 50+ минут"),
+ "triple": ("Bir kúnde 3 túrli pán", "3 different subjects in one day", "Bir kunda 3 xil fan", "3 разных предмета за день"),
+ "level": ("10-dárejege jettińiz", "Reached level 10", "10-darajaga yetdingiz", "Достигли 10-го уровня"),
+}
+BADGE_CATS = [("all", ("Barlıǵı", "All", "Hammasi", "Все")), ("got", ("Alınǵan", "Earned", "Olingan", "Получено")), ("next", ("Jaqın", "Almost there", "Yaqin", "Почти")),
+              ("time", ("⏱ Waqıt", "⏱ Time", "⏱ Vaqt", "⏱ Время")), ("streak", ("🔥 Seriya", "🔥 Streaks", "🔥 Seriya", "🔥 Серии")), ("focus", ("🎯 Dıqqat", "🎯 Focus", "🎯 Diqqat", "🎯 Фокус")),
+              ("subj", ("📚 Pánler", "📚 Subjects", "📚 Fanlar", "📚 Предметы")), ("team", ("👥 Birge", "👥 Together", "👥 Birga", "👥 Вместе")), ("explore", ("🧭 Izertlew", "🧭 Explorer", "🧭 Kashfiyot", "🧭 Исследователь")),
+              ("secret", ("❓ Jasırın", "❓ Secret", "❓ Yashirin", "❓ Секретные"))]
+TIER_PTS = {1: 20, 2: 50, 3: 120, 4: 300}
+# levels: XP = minutes studied + badge points (TIER_PTS); level L needs 40·L·(L−1) XP; a new rank every 5 levels
+RANKS = [(1, "🌱", ("Tuqım", "Seed", "Urug‘", "Семя")), (5, "🌿", ("Nihal", "Sprout", "Nihol", "Росток")), (10, "🪴", ("Kóshet", "Sapling", "Ko‘chat", "Саженец")),
+         (15, "🌳", ("Terek", "Tree", "Daraxt", "Дерево")), (20, "🎓", ("Alım", "Scholar", "Olim", "Учёный")), (25, "🧠", ("Sheber", "Master", "Usta", "Мастер")),
+         (30, "👑", ("Legenda", "Legend", "Afsona", "Легенда"))]
 
 PRESETS = [(25, 5, 15), (45, 10, 20), (50, 10, 30), (15, 3, 10)]  # focus, short break, long break (after 4)
 GOALS = [2, 4, 6, 8, 10]
+# exam and other subjects beside the timetable ones; keys are fixed text so saved stats never move to another subject
+EXTRA_SUBJ = [
+ ("x-sat-m", "exam", "#1e40af", ("SAT Math", "SAT Math", "SAT Math", "SAT Math")),
+ ("x-sat-rw", "exam", "#2563eb", ("SAT Reading & Writing", "SAT Reading & Writing", "SAT Reading & Writing", "SAT Reading & Writing")),
+ ("x-ielts", "exam", "#b91c1c", ("IELTS", "IELTS", "IELTS", "IELTS")),
+ ("x-toefl", "exam", "#9f1239", ("TOEFL", "TOEFL", "TOEFL", "TOEFL")),
+ ("x-cefr", "exam", "#7e22ce", ("CEFR (Multilevel)", "CEFR (Multilevel)", "CEFR (Multilevel)", "CEFR (Multilevel)")),
+ ("x-natcert", "exam", "#0f766e", ("Milliy sertifikat", "National certificate", "Milliy sertifikat", "Национальный сертификат")),
+ ("x-dtm", "exam", "#c2410c", ("DTM testi", "DTM (university entrance test)", "DTM testi", "Тест DTM (поступление)")),
+ ("x-olymp", "exam", "#a16207", ("Olimpiadaǵa tayarlıq", "Olympiad preparation", "Olimpiadaga tayyorgarlik", "Подготовка к олимпиаде")),
+ ("x-essay", "exam", "#be123c", ("Esse / universitetke hújjetler", "Essays & university applications", "Esse / universitetga hujjatlar", "Эссе и документы в вуз")),
+ ("x-home", "other", "#475569", ("Úy jumısı", "Homework", "Uy vazifasi", "Домашнее задание")),
+ ("x-read", "other", "#65a30d", ("Kitap oqıw", "Reading books", "Kitob o‘qish", "Чтение книг")),
+ ("x-code", "other", "#0891b2", ("Programmalastırıw", "Coding", "Dasturlash", "Программирование")),
+]
+SUBJ_GROUPS = {"exam": ("🎯 Imtixanlar hám sertifikatlar", "🎯 Exams & certificates", "🎯 Imtihonlar va sertifikatlar", "🎯 Экзамены и сертификаты"),
+               "school": ("📚 Mektep pánleri", "📚 School subjects", "📚 Maktab fanlari", "📚 Школьные предметы"),
+               "other": ("✨ Basqa", "✨ Other", "✨ Boshqa", "✨ Другое")}
 SCHOOL = ("Kegeyli rayonı qánigelestirilgen mektebi", "Kegeyli District Specialized School", "Kegeyli tuman ixtisoslashtirilgan maktabi", "Кегейлийская районная специализированная школа")
 # poster and report are also printed from a new window, so their styles live in <style> blocks the page copies
 POSTER_CSS = (".stposter{font-family:Inter,Arial,sans-serif;text-align:center;color:#0f172a;background:linear-gradient(160deg,#fff7ed,#fff 40%,#ecfeff);border:3px solid #0b5f78;border-radius:22px;padding:22px;max-width:360px;margin:10px auto;box-sizing:border-box}"
@@ -190,10 +315,10 @@ JS = r"""
   function toast(t){var e=$('sttoast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(function(){e.classList.remove('on')},3600)}
 
   /* ---------- saved state (only on this phone) ---------- */
-  var KEY='studyTimer',st={log:{},cfg:{f:25,b:5,l:15,s:'',goal:4,snd:'',vol:.35,bell:'b',ntf:false},run:null,cyc:0,me:{on:false,n:'',c:''},hist:[],notes:[],task:'',exam:{n:'',d:''},hk:{},room:'',dev:''};
+  var KEY='studyTimer',st={log:{},cfg:{f:25,b:5,l:15,s:'',goal:4,snd:'',vol:.35,bell:'b',ntf:false},run:null,cyc:0,me:{on:false,n:'',c:''},hist:[],notes:[],task:'',ach:{},exam:{n:'',d:''},hk:{},room:'',dev:''};
   try{var raw=localStorage.getItem(KEY);if(raw){var o=JSON.parse(raw);if(o&&typeof o==='object'){var c0=st.cfg;st=Object.assign(st,o);st.cfg=Object.assign(c0,o.cfg||{})}}}catch(e){}
   ['hist','notes'].forEach(function(k){if(!Array.isArray(st[k]))st[k]=[]});
-  ['me','exam','hk'].forEach(function(k){if(!st[k]||typeof st[k]!=='object')st[k]={}});
+  ['me','exam','hk','ach'].forEach(function(k){if(!st[k]||typeof st[k]!=='object')st[k]={}});
   if(typeof st.cyc!=='number')st.cyc=0;if(!Array.isArray(st.rooms))st.rooms=[];if(!st.dev)st.dev=rnd(24);
   function save(){try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}if(typeof dirty==='function')dirty()}
 
@@ -234,7 +359,9 @@ JS = r"""
   function ring(id,left,dur){$(id).style.strokeDashoffset=C*(1-(dur?Math.max(0,Math.min(1,left/dur)):1))}
 
   /* ---------- solo timer ---------- */
-  var sel=$('stsubj');sel.innerHTML='<option value="">'+esc(X.gen)+'</option>'+S.map(function(s,i){return '<option value="'+i+'">'+esc(s.n)+'</option>'}).join('');sel.value=st.cfg.s;
+  var sel=$('stsubj');var SK={};S.forEach(function(s){SK[s.k]=s});
+  sel.innerHTML='<option value="">'+esc(X.gen)+'</option>'+D.sg.map(function(g){var a=S.filter(function(s){return s.g===g[0]});return a.length?'<optgroup label="'+esc(g[1])+'">'+a.map(function(s){return '<option value="'+esc(s.k)+'">'+esc(s.n)+'</option>'}).join('')+'</optgroup>':''}).join('');
+  if(st.cfg.s&&!SK[st.cfg.s])st.cfg.s='';sel.value=st.cfg.s;
   sel.onchange=function(){st.cfg.s=sel.value;save()};
   var pb=$('stpre');
   pb.innerHTML=D.p.map(function(p,i){return '<button type="button" data-i="'+i+'"><b>'+p[0]+'</b>/'+p[1]+'</button>'}).join('')+'<button type="button" data-i="c">'+esc(X.custom)+'</button>';
@@ -253,7 +380,7 @@ JS = r"""
     if(mode==='focus'&&st.me.on&&(st.me.n||'').length>=2&&st.me.c){rpc('study_start',{p_min:st.cfg.f}).then(function(t){if(st.run===r){r.tk=t;save()}}).catch(function(){})}}
   function send(t,mn){var m=$('slmsg');rpc('study_add',{p_token:t,p_name:st.me.n,p_cls:st.me.c,p_lang:D.lang}).then(function(n){m.textContent='📊 '+X.added.replace('{m}',mn).replace('{n}',n);board()}).catch(function(e){m.textContent=e&&e.message==='cap'?X.cap:X.nosave})}
   function finish(){var r=st.run;if(!r)return;
-    if(r.m==='focus'){var mn=Math.round(r.dur/60000);addLog(mn,r.s);addHist({t:Date.now(),m:mn,s:r.s,k:r.k,dn:r.dn||0,d:null});if(r.tk)send(r.tk,mn);
+    if(r.m==='focus'){var mn=Math.round(r.dur/60000);if(typeof FM!=='undefined'&&FM&&!FM.hidden)ach('fm');addLog(mn,r.s);addHist({t:Date.now(),m:mn,s:r.s,k:r.k,dn:r.dn||0,d:null});if(r.tk)send(r.tk,mn);
       st.run=null;st.cyc=(st.cyc||0)+1;var lg=st.cyc>=4;$('stmsg').textContent=lg?X.doneL:X.doneF;notify(lg?X.doneL:X.doneF);begin(lg?'long':'break');if(r.k)askDone()}
     else{if(r.m==='long')st.cyc=0;st.run=null;$('stmsg').textContent=X.doneB;notify(X.doneB)}
     save();stats();draw()}
@@ -317,27 +444,98 @@ JS = r"""
     for(var i=6;i>=0;i--){var dd=new Date();dd.setDate(dd.getDate()-i);var l=st.log[dk(dd)]||{},m=sum(l);days.push({d:dd,m:m,g:(l.n||0)>=goal});if(m>mx)mx=m;if(m)any=true;for(var k in l)if(k!=='n'){per[k]=(per[k]||0)+l[k]}}
     $('stbars').innerHTML=days.map(function(x,i){var h=Math.round(x.m/mx*100);return '<div class="stbar'+(i===6?' tdy':'')+(x.g?' gm':'')+'"><span class="stbv">'+(x.m||'')+'</span><i style="height:'+Math.max(h,x.m?6:2)+'%"></i><small>'+X.dn[x.d.getDay()]+'</small></div>'}).join('');
     var keys=Object.keys(per).sort(function(a,b){return per[b]-per[a]}),tot=keys.reduce(function(a,k){return a+per[k]},0)||1;
-    function sname(k){return k==='g'||k===''||k==null?{n:X.gen,c:'#64748b'}:S[+k]||{n:X.gen,c:'#64748b'}}
+    function sname(k){return k==='g'||k===''||k==null?{n:X.gen,c:'#64748b'}:SK[k]||{n:X.gen,c:'#64748b'}}
     $('stsubjs').innerHTML=any?keys.map(function(k){var s=sname(k);return '<li style="--sc:'+s.c+'"><span>'+esc(s.n)+'</span><div class="stbarh"><i style="width:'+Math.round(per[k]/tot*100)+'%"></i></div><b>'+per[k]+' '+X.min+'</b></li>'}).join(''):'<li class="none">'+esc(X.none)+'</li>';
     /* today's pomodoros */
     var t0=new Date();t0.setHours(0,0,0,0);var th=st.hist.filter(function(h){return h.t>=t0.getTime()});
     $('sttoday').innerHTML=th.length?th.map(function(h){var s=sname(h.s),tm=new Date(h.t);return '<li style="--sc:'+s.c+'"><time>'+('0'+tm.getHours()).slice(-2)+':'+('0'+tm.getMinutes()).slice(-2)+'</time><div><b>'+esc(h.k||s.n)+'</b><small>'+esc(s.n)+' · '+h.m+' '+X.min+(h.room?' · 👥':'')+'</small></div><span class="std'+(h.d||'')+'">'+(h.d==='y'?'✅':h.d==='p'?'◐':h.d==='n'?'✕':'🍅')+'</span></li>'}).reverse().join(''):'<li class="none">'+esc(X.todo_none)+'</li>';
     badges();report(days,keys,per,sk,goal);exam();if(typeof plan==='function'){plan();if(PANE==='progress')heat()}}
-  $('stclear').onclick=function(){if(confirm(X.sure)){st.log={};st.hist=[];st.bdg={};save();stats()}};
+  $('stclear').onclick=function(){if(confirm(X.sure)){st.log={};st.hist=[];st.bdg={};st.ach={};st.lvl=0;save();stats()}};
 
   /* ---------- badges ---------- */
-  function earned(){var tot=0,maxN=0,goal=st.cfg.goal||4,goalHit=false;for(var k in st.log){tot+=sum(st.log[k]);var n=st.log[k].n||0;if(n>maxN)maxN=n;if(n>=goal&&goal>=2)goalHit=true}
-    var wk=Date.now()-7*864e5,subs={};st.hist.forEach(function(h){if(h.t>=wk&&h.s!==''&&h.s!=null)subs[h.s]=1});
-    var bs=bestStreak(),cnt=0;for(var k3 in st.log)cnt+=st.log[k3].n||0;
-    return {first:cnt>=1,cycle:maxN>=4,goal:goalHit,marathon:maxN>=8,s3:bs>=3,s7:bs>=7,s30:bs>=30,h10:tot>=600,h50:tot>=3000,h100:tot>=6000,
-      early:st.hist.some(function(h){return new Date(h.t).getHours()<8}),poly:Object.keys(subs).length>=4,
-      tasks:st.hist.filter(function(h){return h.d==='y'}).length>=10,laser:st.hist.some(function(h){return h.d==='y'&&!h.dn}),room:st.hist.some(function(h){return h.room})}}
-  function badges(){var e=earned(),first=!st.bdg;if(first)st.bdg={};var got=0,neu=[];
-    BD.forEach(function(b){if(e[b.id]){got++;if(!st.bdg[b.id]){st.bdg[b.id]=Date.now();if(!first)neu.push(b)}}});
-    if(neu.length||first)save();
-    neu.forEach(function(b,i){setTimeout(function(){toast(X.badge_new.replace('{b}',b.e+' '+b.n));bell('c')},i*3800)});
+  /* ---------- badges, levels and the study card ---------- */
+  var EXAMK={};S.forEach(function(s){if(s.g==='exam')EXAMK[s.k]=1});
+  function ach(k){st.ach=st.ach||{};if(!st.ach[k]){st.ach[k]=1;save();if(typeof badges==='function')setTimeout(badges,50)}}
+  function dayKeyOf(t){return dk(new Date(t))}
+  function metrics(){var M={n:0,h:0,day:0,goalDays:0,goalRun:0,tasks:0,laser:0,early:0,weekend:0,exam:0,sat:0,ielts:0,dtm:0,olymp:0,read:0,code:0,room:0,deep:0,triple:0,comeback:0,subj7:0,subjAll:0},goal=st.cfg.goal||4,a=st.ach||{};
+    var days=Object.keys(st.log).filter(function(k){return /^\d{4}-\d\d-\d\d$/.test(k)&&sum(st.log[k])>0}).sort(),run=0,prev=null;
+    days.forEach(function(k){var l=st.log[k],n=l.n||0,d=new Date(k+'T12:00:00');M.h+=sum(l);M.n+=n;if(n>M.day)M.day=n;
+      if(prev){var gap=Math.round((d-prev)/864e5);if(gap>=4)M.comeback=1}
+      if(goal>=2&&n>=goal){M.goalDays++;run=prev&&Math.round((d-prev)/864e5)===1&&run>0?run+1:1;if(run>M.goalRun)M.goalRun=run}else run=0;prev=d});
+    M.bs=bestStreak();var all={},wk={},per={},w7=Date.now()-7*864e5;
+    st.hist.forEach(function(h){var s=h.s==null?'':String(h.s),dt=new Date(h.t);
+      if(h.d==='y'){M.tasks++;if(!h.dn)M.laser++}if(dt.getHours()<8)M.early++;if(dt.getDay()===0||dt.getDay()===6)M.weekend++;
+      if(EXAMK[s])M.exam++;if(s==='x-sat-m'||s==='x-sat-rw')M.sat++;if(s==='x-ielts')M.ielts++;if(s==='x-dtm'||s==='x-natcert')M.dtm++;if(s==='x-olymp')M.olymp++;if(s==='x-read')M.read++;if(s==='x-code')M.code++;
+      if(h.room)M.room++;if(h.m>=50)M.deep=1;
+      if(s!==''){all[s]=1;if(h.t>=w7)wk[s]=1;var dd=dayKeyOf(h.t);(per[dd]=per[dd]||{})[s]=1}});
+    M.subjAll=Object.keys(all).length;M.subj7=Object.keys(wk).length;for(var k in per)if(Object.keys(per[k]).length>=3)M.triple=1;
+    ['plan','host','share','praised','champ','fm','sync','app'].forEach(function(k){M[k]=a[k]?1:0});
+    M.board=st.me&&st.me.on?1:0;M.examset=st.exam&&st.exam.d?1:0;return M}
+  function lvlOf(xp){return Math.max(1,Math.floor((40+Math.sqrt(1600+160*xp))/80))}
+  function lvlXp(L){return 40*L*(L-1)}
+  function rankOf(L){var r=D.rk[0];D.rk.forEach(function(x){if(L>=x[0])r=x});return r}
+  var BF='all',LAST=null;
+  function badges(){var M=metrics(),first=!st.bdg;if(first)st.bdg={};var neu=[],got=0,pts=0;
+    function has(b){return (M[b.m]||0)>=b.n}
+    BD.forEach(function(b){if(b.m!=='level'&&has(b)){if(!st.bdg[b.id]){st.bdg[b.id]=Date.now();if(!first)neu.push(b)}}if(st.bdg[b.id]&&b.m!=='level')pts+=D.tp[b.t]});
+    var xp=M.h+pts,L=lvlOf(xp);M.level=L;
+    BD.forEach(function(b){if(b.m==='level'&&has(b)&&!st.bdg[b.id]){st.bdg[b.id]=Date.now();if(!first)neu.push(b)}if(st.bdg[b.id])got++});
+    var up=st.lvl&&L>st.lvl&&!first;st.lvl=L;if(neu.length||first||up)save();
+    if(neu.length>3){toast(X.badge_many.replace('{n}',neu.length)+' '+neu.slice(0,6).map(function(b){return b.e}).join(''));bell('c');confetti(120)}
+    else neu.forEach(function(b,i){setTimeout(function(){toast(X.badge_new.replace('{b}',b.e+' '+b.nm));bell('c');confetti(40)},i*3800)});
+    if(up)setTimeout(function(){levelUp(L)},neu.length?1200:0);
+    LAST={M:M,xp:xp,L:L,got:got};drawLevel();
     $('stbadgep').textContent=X.badges_p.replace('{a}',got).replace('{b}',BD.length);
-    $('stbadgel').innerHTML=BD.map(function(b){var on=!!st.bdg[b.id]&&e[b.id];return '<li class="'+(on?'on':'')+'" title="'+esc(b.d)+'"><span>'+b.e+'</span><b>'+esc(b.n)+'</b><small>'+esc(b.d)+'</small></li>'}).join('')}
+    $('stbf').innerHTML=D.bc.map(function(c){return '<button type="button" data-f="'+c[0]+'" class="'+(c[0]===BF?'on':'')+'">'+esc(c[1])+'</button>'}).join('');
+    function prog(b){var v=Math.min(M[b.m]||0,b.n);return b.m==='h'?[Math.floor(v/60),b.n/60]:[v,b.n]}
+    var list=BD.filter(function(b){var e=!!st.bdg[b.id],p=prog(b);return BF==='all'||(BF==='got'?e:BF==='next'?(!e&&!b.s&&p[0]/p[1]>=.5):b.c===BF)});
+    if(BF==='next')list.sort(function(x,y){var a=prog(x),b=prog(y);return b[0]/b[1]-a[0]/a[1]});
+    $('stbadgel').innerHTML=list.length?list.map(function(b){var e=!!st.bdg[b.id],p=prog(b),hid=b.s&&!e,pc=Math.round(100*p[0]/p[1]);
+      return '<li class="t'+b.t+(e?' on':'')+(hid?' sec':'')+'" title="'+esc(hid?X.bd_secret:(b.s?b.sd:b.d))+'"><span class="stbe">'+(hid?'❓':b.e)+'</span><b>'+esc(hid?'???':b.nm)+'</b><small>'+esc(hid?X.bd_secret:(b.s?b.sd:b.d))+'</small>'
+        +(e?'<em class="stbok">'+esc(X.tiers[b.t-1])+' · +'+D.tp[b.t]+' XP</em>':hid?'':'<div class="stbp"><i style="width:'+pc+'%"></i></div><em>'+p[0]+' / '+p[1]+'</em>')+'</li>'}).join(''):'<li class="none">'+esc(X.bd_none)+'</li>';
+    /* next badge hint in the goal card */
+    var nx=null,best=-1;BD.forEach(function(b){if(st.bdg[b.id]||b.s)return;var p=prog(b),r=p[0]/p[1];if(r<1&&r>best){best=r;nx=b}});
+    $('stnext').innerHTML=nx?'<span>'+esc(X.bd_next)+'</span> <b>'+nx.e+' '+esc(nx.nm)+'</b> <small>'+prog(nx)[0]+' / '+prog(nx)[1]+'</small>':''}
+  $('stbf').onclick=function(e){var b=e.target.closest('button[data-f]');if(!b)return;BF=b.dataset.f;badges()};
+  function drawLevel(){if(!LAST)return;var L=LAST.L,r=rankOf(L),a=lvlXp(L),b=lvlXp(L+1),nr=null;D.rk.forEach(function(x){if(!nr&&x[0]>L)nr=x});
+    $('stlvl').innerHTML='<div class="stlvr"><span class="stlve">'+r[1]+'</span><div><small>'+esc(X.lv_level)+' '+L+'</small><b>'+esc(r[2])+'</b></div><button type="button" class="btn s" id="stcardb">🖼 '+esc(X.cd_btn)+'</button></div>'
+      +'<div class="stlvb"><i style="width:'+Math.round(100*(LAST.xp-a)/(b-a))+'%"></i></div><p class="stlvx"><span>'+(LAST.xp-a)+' / '+(b-a)+' XP</span>'+(nr?'<span>'+esc(X.lv_next.replace('{r}',nr[1]+' '+nr[2]).replace('{n}',nr[0]))+'</span>':'')+'</p>';
+    $('stcardb').onclick=cardOpen}
+  function levelUp(L){var r=rankOf(L),o=$('stlu'),newRank=r[0]===L;$('stlue').textContent=r[1];$('stlut').textContent=X.lv_up.replace('{n}',L);
+    $('stlur').textContent=newRank?X.lv_rank.replace('{r}',r[2]):r[2];o.hidden=false;o.classList.toggle('rank',newRank);confetti(newRank?220:140);bell('c');$('stluok').focus()}
+  $('stluok').onclick=function(){$('stlu').hidden=true};
+  /* confetti on a canvas over the page (skipped when the phone asks for less motion) */
+  function confetti(n){try{if(matchMedia('(prefers-reduced-motion: reduce)').matches)return}catch(e){}
+    var c=document.createElement('canvas'),x=c.getContext('2d'),W=c.width=innerWidth,H=c.height=innerHeight,cols=['#ef4444','#f59e0b','#22c55e','#0ea5e9','#a855f7','#f43f5e','#fde047'],P=[];
+    c.className='stconf';document.body.appendChild(c);
+    for(var i=0;i<n;i++)P.push({x:W/2+(Math.random()-.5)*W*.3,y:H*.35,vx:(Math.random()-.5)*14,vy:-Math.random()*16-4,r:Math.random()*6+4,c:cols[i%cols.length],a:Math.random()*6,s:(Math.random()-.5)*.3,t:Math.random()<.3});
+    var t0=performance.now();(function f(t){var k=(t-t0)/2600;x.clearRect(0,0,W,H);P.forEach(function(p){p.vy+=.45;p.vx*=.99;p.x+=p.vx;p.y+=p.vy;p.a+=p.s;x.save();x.translate(p.x,p.y);x.rotate(p.a);x.globalAlpha=Math.max(0,1-k);x.fillStyle=p.c;
+      if(p.t){x.beginPath();x.arc(0,0,p.r/2,0,7);x.fill()}else x.fillRect(-p.r/2,-p.r/4,p.r,p.r/2);x.restore()});if(k<1)requestAnimationFrame(f);else c.remove()})(t0)}
+  /* the study card: a picture to share on Telegram */
+  function cardDraw(){var cv=document.createElement('canvas');cv.width=1080;cv.height=1350;var g=cv.getContext('2d'),M=LAST.M,L=LAST.L,r=rankOf(L),EF='"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';
+    var bg=g.createLinearGradient(0,0,1080,1350);bg.addColorStop(0,'#0b5f78');bg.addColorStop(.55,'#164e63');bg.addColorStop(1,'#7c2d12');g.fillStyle=bg;g.fillRect(0,0,1080,1350);
+    g.globalAlpha=.08;g.fillStyle='#fff';for(var i=0;i<9;i++){g.beginPath();g.arc(120*i+40,(i%2?120:60)+i*140,60+i*12,0,7);g.fill()}g.globalAlpha=1;
+    g.textAlign='center';g.fillStyle='rgba(255,255,255,.85)';g.font='600 34px Inter,Arial,sans-serif';g.fillText('🍅 '+D.title+' · '+D.school,540,90,1000);
+    var nm=(st.me&&st.me.n)||(who()&&who().name)||'';g.fillStyle='#fff';g.font='800 64px Inter,Arial,sans-serif';g.fillText(nm||'—',540,190,980);
+    if(st.me&&st.me.c&&st.me.c!=='guest'){g.font='600 38px Inter,Arial,sans-serif';g.fillStyle='#fde68a';g.fillText(st.me.c,540,245)}
+    g.font='200px '+EF;g.fillText(r[1],540,500);
+    g.fillStyle='#fde68a';g.font='800 72px Inter,Arial,sans-serif';g.fillText(X.lv_level+' '+L,540,610);g.fillStyle='#fff';g.font='700 44px Inter,Arial,sans-serif';g.fillText(r[2],540,670);
+    var a=lvlXp(L),b=lvlXp(L+1),pw=Math.round(640*(LAST.xp-a)/(b-a));g.fillStyle='rgba(255,255,255,.2)';rr(g,220,705,640,22,11);g.fill();g.fillStyle='#fbbf24';rr(g,220,705,Math.max(22,pw),22,11);g.fill();
+    var tiles=[[fh(M.h),X.cd_time],[M.n,X.cd_pomo],[M.bs,X.cd_streak],[LAST.got,X.cd_badges]];
+    tiles.forEach(function(t,i){var x=60+i*245;g.fillStyle='rgba(255,255,255,.12)';rr(g,x,780,225,170,26);g.fill();g.fillStyle='#fde68a';g.font='800 46px Inter,Arial,sans-serif';g.fillText(String(t[0]),x+112,860,205);g.fillStyle='#fff';g.font='600 26px Inter,Arial,sans-serif';g.fillText(t[1],x+112,910,205)});
+    var top=BD.filter(function(x){return st.bdg[x.id]}).sort(function(x,y){return y.t-x.t||st.bdg[y.id]-st.bdg[x.id]}).slice(0,8);
+    top.forEach(function(x,i){var cx=540+(i-(top.length-1)/2)*118;g.fillStyle=['','#b45309','#94a3b8','#f59e0b','#38bdf8'][x.t];g.beginPath();g.arc(cx,1060,52,0,7);g.fill();g.fillStyle='rgba(15,23,42,.35)';g.beginPath();g.arc(cx,1060,44,0,7);g.fill();g.font='52px '+EF;g.fillStyle='#fff';g.fillText(x.e,cx,1079)});
+    if(!top.length){g.font='600 30px Inter,Arial,sans-serif';g.fillStyle='rgba(255,255,255,.8)';g.fillText(X.bd_next+' '+X.cd_first,540,1070)}
+    g.fillStyle='rgba(255,255,255,.9)';g.font='700 34px Inter,Arial,sans-serif';g.fillText(X.cd_cta,540,1215,980);g.fillStyle='#fde68a';g.font='800 40px Inter,Arial,sans-serif';g.fillText('kegeyliqm.uz/study',540,1275);
+    return cv}
+  function rr(g,x,y,w,h,r){g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath()}
+  var CARD=null;
+  function cardOpen(){if(!LAST)badges();var cv=cardDraw();CARD=cv;$('stcdimg').src=cv.toDataURL('image/png');var d=$('stcd');if(d.showModal)d.showModal();else d.setAttribute('open','')}
+  $('stcdx').onclick=function(){$('stcd').close?$('stcd').close():$('stcd').removeAttribute('open')};
+  $('stcdl').onclick=function(){var a=document.createElement('a');a.href=CARD.toDataURL('image/png');a.download='study-card-'+dk()+'.png';document.body.appendChild(a);a.click();a.remove();ach('share')};
+  $('stcds').onclick=function(){CARD.toBlob(function(bl){var f=new File([bl],'study-card.png',{type:'image/png'}),tx=X.cd_cta+' 🍅 kegeyliqm.uz/study/';
+    if(navigator.canShare&&navigator.canShare({files:[f]}))navigator.share({files:[f],text:tx}).then(function(){ach('share')}).catch(function(){});
+    else{$('stcdl').click();open('https://t.me/share/url?url='+encodeURIComponent('https://kegeyliqm.uz/study/')+'&text='+encodeURIComponent(tx),'_blank')}},'image/png')};
 
   /* ---------- weekly report ---------- */
   var repTxt='';
@@ -347,10 +545,10 @@ JS = r"""
     function dm(d){return d.getDate()+'.'+('0'+(d.getMonth()+1)).slice(-2)}
     var who=st.me.n?' · '+st.me.n+(st.me.c&&st.me.c!=='guest'?' ('+st.me.c+')':''):'';
     var L=[X.rep_t+who+' · '+dm(days[0].d)+'–'+dm(days[6].d),X.rep_tot.replace('{t}',fh(tot)).replace('{n}',n),X.rep_days.replace('{a}',act).replace('{g}',gm),X.rep_str.replace('{n}',sk)];
-    if(keys.length)L.push('📊 '+keys.slice(0,4).map(function(k){var s=k==='g'?X.gen:(S[+k]||{n:X.gen}).n;return s+' '+fh(per[k])}).join(' · '));
+    if(keys.length)L.push('📊 '+keys.slice(0,4).map(function(k){var s=k==='g'?X.gen:(SK[k]||{n:X.gen}).n;return s+' '+fh(per[k])}).join(' · '));
     if(th.length)L.push(X.rep_tasks.replace('{a}',dn).replace('{b}',th.length));
     L.push('🍅 kegeyliqm.uz/study/');repTxt=L.join('\n');$('strep').textContent=repTxt}
-  $('strepsh').onclick=function(){if(navigator.share){navigator.share({text:repTxt}).catch(function(){})}else open('https://t.me/share/url?url='+encodeURIComponent('https://kegeyliqm.uz/study/')+'&text='+encodeURIComponent(repTxt),'_blank')};
+  $('strepsh').onclick=function(){ach('share');if(navigator.share){navigator.share({text:repTxt}).catch(function(){})}else open('https://t.me/share/url?url='+encodeURIComponent('https://kegeyliqm.uz/study/')+'&text='+encodeURIComponent(repTxt),'_blank')};
   $('strepcp').onclick=function(){try{navigator.clipboard.writeText(repTxt).then(function(){toast(X.copied)})}catch(e){}};
 
   /* ---------- exam countdown ---------- */
@@ -422,7 +620,7 @@ JS = r"""
     if(was&&(was.mode!==j.mode||was.round!==j.round)){notify(j.mode==='break'?X.doneF:j.mode==='focus'?X.r_round.replace('{n}',j.round+1):X.doneB)}
     if(!track&&j.mode==='focus'&&!j.paused&&j.ends-j.now>=j.f*60000-30000){track={round:j.round,f:j.f,title:j.title,s:st.cfg.s};
       if(st.me.on&&(st.me.n||'').length>=2&&st.me.c){var tr=track;rpc('study_start',{p_min:j.f}).then(function(t){tr.tk=t}).catch(function(){})}}
-    if(track&&j.round>track.round){addLog(track.f,track.s);addHist({t:Date.now(),m:track.f,s:track.s,k:'👥 '+track.title,dn:0,d:null,room:1});if(track.tk)send(track.tk,track.f);toast(X.r_done);track=null;stats()}
+    if(track&&j.round>track.round){addLog(track.f,track.s);addHist({t:Date.now(),m:track.f,s:track.s,k:'👥 '+track.title,dn:0,d:null,room:1});if(track.tk)send(track.tk,track.f);if(st.hk[j.code])ach('host');toast(X.r_done);track=null;stats()}
     else if(track&&j.mode==='idle')track=null;
     prev={mode:j.mode,round:j.round};
     st.rooms=[{c:j.code,t:j.title}].concat(st.rooms.filter(function(x){return x.c!==j.code})).slice(0,5);
@@ -473,7 +671,7 @@ JS = r"""
     if(r.plan&&r.plan.at&&(!st.plan||!st.plan.at||r.plan.at>st.plan.at))st.plan=r.plan;
     if(r.cfg&&r.cfg.goal&&!st.goalSet)st.cfg.goal=r.cfg.goal}
   function dirty(){if(!SY||!SY.on)return;clearTimeout(SY.t);SY.t=setTimeout(push,4000)}
-  function push(){if(!SY.on)return;SY.busy=true;accDraw();rpcA('study_sync_put',{p_data:pack()}).then(function(){SY.at=Date.now();SY.err=false;SY.busy=false;accDraw()}).catch(function(){SY.err=true;SY.busy=false;accDraw()})}
+  function push(){if(!SY.on)return;SY.busy=true;accDraw();rpcA('study_sync_put',{p_data:pack()}).then(function(){SY.at=Date.now();ach('sync');SY.err=false;SY.busy=false;accDraw()}).catch(function(){SY.err=true;SY.busy=false;accDraw()})}
   function pull(){if(!who())return Promise.resolve();SY.on=true;SY.busy=true;accDraw();
     return rpcA('study_sync_get').then(function(j){if(j&&j.data)merge(j.data);save();stats();exInit();SY.busy=false;push()}).catch(function(){SY.err=true;SY.busy=false;accDraw()})}
   function ago(t){var s=Math.round((Date.now()-t)/1000);return s<60?'<1 '+X.min:s<3600?Math.round(s/60)+' '+X.min:fh(Math.round(s/60))}
@@ -504,16 +702,17 @@ JS = r"""
   /* ---------- weekly plan ---------- */
   function monday(){var d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-((d.getDay()+6)%7));return d}
   function skey(s){return s===''||s==null||s==='g'?'g':String(s)}
-  function sname(k){return k==='g'?{n:X.gen,c:'#64748b'}:S[+k]||{n:X.gen,c:'#64748b'}}
+  function sname(k){return k==='g'?{n:X.gen,c:'#64748b'}:SK[k]||{n:X.gen,c:'#64748b'}}
   if(!st.plan||typeof st.plan!=='object')st.plan={};if(!st.plan.items)st.plan.items={};
   var pa=$('stpla');
   function plan(){var it=st.plan.items,m0=monday().getTime(),done={};st.hist.forEach(function(h){if(h.t>=m0){var k=skey(h.s);done[k]=(done[k]||0)+1}});
     var keys=Object.keys(it).filter(function(k){return it[k]>0}),A=0,B=0;
-    pa.innerHTML='<option value="">'+esc(X.pl_add)+'</option>'+['g'].concat(S.map(function(_,i){return String(i)})).filter(function(k){return !it[k]}).map(function(k){return '<option value="'+k+'">'+esc(sname(k).n)+'</option>'}).join('');
+    pa.innerHTML='<option value="">'+esc(X.pl_add)+'</option>'+['g'].concat(S.map(function(x){return x.k})).filter(function(k){return !it[k]}).map(function(k){return '<option value="'+k+'">'+esc(sname(k).n)+'</option>'}).join('');
     $('stpll').innerHTML=keys.length?keys.map(function(k){var s=sname(k),d=done[k]||0,n=it[k];A+=Math.min(d,n);B+=n;var p=Math.min(100,Math.round(d/n*100));
       return '<li style="--sc:'+s.c+'" class="'+(d>=n?'ok':'')+'"><div class="stplt"><b>'+esc(s.n)+'</b><span>'+d+' / '+n+' 🍅</span></div><div class="stplb"><i style="width:'+p+'%"></i></div>'
         +'<div class="stpls"><button type="button" data-k="'+k+'" data-d="-1" aria-label="−">−</button><button type="button" data-k="'+k+'" data-d="1" aria-label="+">+</button></div></li>'}).join(''):'<li class="none">'+esc(X.pl_empty)+'</li>';
     var left=7-((new Date().getDay()+6)%7),rest=Math.max(0,B-A);
+    if(keys.length&&A>=B)ach('plan');
     $('stplx').innerHTML=keys.length?'<b>'+esc(X.pl_tot.replace('{a}',A).replace('{b}',B).replace('{h}',fh(B*st.cfg.f)))+'</b> '+esc(rest?X.pl_left.replace('{d}',left).replace('{n}',Math.ceil(rest/left)):X.pl_done):''}
   pa.onchange=function(){if(!pa.value)return;st.plan.items[pa.value]=5;st.plan.at=Date.now();save();plan()};
   $('stpll').onclick=function(e){var b=e.target.closest('button[data-k]');if(!b)return;var k=b.dataset.k,n=(st.plan.items[k]||0)+(+b.dataset.d);if(n<=0)delete st.plan.items[k];else st.plan.items[k]=Math.min(60,n);st.plan.at=Date.now();save();plan()};
@@ -548,7 +747,7 @@ JS = r"""
     var g=$('stfmgo');if(solo){g.hidden=false;g.textContent=$('stgo').textContent}else{var b=$('strctl').querySelector('button[data-a]');g.hidden=!b||$('strctl').hidden;if(b)g.textContent=b.textContent}}
 
   /* ---------- install as an app ---------- */
-  var BIP=null,standalone=window.matchMedia&&matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+  var BIP=null,standalone=window.matchMedia&&matchMedia('(display-mode: standalone)').matches||navigator.standalone;if(standalone)ach('app');
   function instShow(kind){if(standalone||(st.instNo&&Date.now()-st.instNo<14*864e5))return;$('stinst').hidden=false;$('stinb').hidden=kind!=='prompt';$('stinios').hidden=kind!=='ios'}
   window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();BIP=e;instShow('prompt')});
   if(/iphone|ipad|ipod/i.test(navigator.userAgent)&&!standalone)instShow('ios');
@@ -614,6 +813,7 @@ JS = r"""
     var h='';if(w.length){var last=w[0];h+='<div class="stchwin"><small>'+esc(X.ch_past)+'</small><div class="stchwl">'+w.map(function(x){return '<span><b>'+esc(x.c)+'</b><small>'+esc(x.w.slice(5).split('-').reverse().join('.'))+' · '+fh(x.m)+'</small></span>'}).join('')+'</div></div>';
       if(isStaff()){var pd=last.podium||[];h+='<button type="button" class="btn s" id="stchsh">'+esc(X.ch_share)+'</button>';
         PS.post=X.ch_post.replace('{c}',last.c).replace('{p}',last.p).replace('{m}',fh(last.m)).replace('{c2}',pd[1]?pd[1].c:'—').replace('{c3}',pd[2]?pd[2].c:'—')}}
+    if(st.me&&st.me.c&&w.some(function(x){return x.c===st.me.c}))ach('champ');
     $('stchw').innerHTML=h;var sh=$('stchsh');if(sh)sh.onclick=function(){if(navigator.share)navigator.share({text:PS.post}).catch(function(){});else open('https://t.me/share/url?url='+encodeURIComponent('https://kegeyliqm.uz/study/')+'&text='+encodeURIComponent(PS.post),'_blank')}}
   setInterval(function(){if(PANE==='board'&&PS)chDraw()},30000);
 
@@ -668,7 +868,7 @@ JS = r"""
   $('stprs').onclick=function(){var em=($('stpemo').querySelector('.on')||{}).textContent||'👏',tx=$('stprt').value.trim();if(!tx||!prTo)return;
     rpcA('study_praise_send',{p_to:prTo,p_emoji:em,p_body:tx}).then(function(){toast(X.pr_sent);$('stprx').click()}).catch(function(){toast(X.r_err)})};
   $('sttvb').addEventListener('click',function(e){var b=e.target.closest('button[data-pr]');if(b)praiseOpen(b.dataset.pr,b.dataset.n)});
-  function praiseMine(){if(!who())return;rpcA('study_praise_mine').then(function(a){a=(a||[]).filter(function(x){return x.new});if(!a.length)return;var p=$('stpr');
+  function praiseMine(){if(!who())return;rpcA('study_praise_mine').then(function(a){if(a&&a.length)ach('praised');a=(a||[]).filter(function(x){return x.new});if(!a.length)return;var p=$('stpr');
     p.innerHTML=a.slice(0,3).map(function(x){return '<div class="stprm"><span class="stpre1">'+esc(x.e)+'</span><div><small>'+esc(X.pr_from.replace('{n}',x.from||''))+'</small><b>'+esc(x.b)+'</b></div></div>'}).join('')+'<button type="button" class="btn p" id="stprok">'+esc(X.pr_ok)+' '+esc(a[0].e)+'</button>';
     p.hidden=false;bell('c');$('stprok').onclick=function(){p.hidden=true;rpcA('study_praise_seen').catch(function(){})}}).catch(function(){})}
 
@@ -694,9 +894,9 @@ JS = r"""
 
 def body(i, up, subjects, classes=(), sb=("", "")):
     U = {k: (v[i] if k != "dn" else list(v[i])) for k, v in UI.items() if k not in ("how", "ben", "tips", "w_p")}
-    data = json.dumps({"t": U, "subj": [{"n": n[i], "c": c} for n, c in subjects], "p": PRESETS, "g": GOALS, "title": NAME[i],
+    data = json.dumps({"t": U, "subj": [{"k": str(j), "n": n[i], "c": c, "g": "school"} for j, (n, c) in enumerate(subjects)] + [{"k": k, "n": n[i], "c": c, "g": g} for k, g, c, n in EXTRA_SUBJ], "sg": [(g, SUBJ_GROUPS[g][i]) for g in ("exam", "school", "other")], "p": PRESETS, "g": GOALS, "title": NAME[i],
                        "cl": list(classes), "sb": list(sb), "lang": ("kaa", "en", "uz", "ru")[i],
-                       "school": SCHOOL[i], "bd": [{"id": b[0], "e": b[1], "n": b[2][i], "d": b[3][i]} for b in BADGES]}, ensure_ascii=False).replace("</", "<\\/")
+                       "school": SCHOOL[i], "bd": [{"id": b[0], "e": b[1], "t": b[2], "c": b[3], "m": b[4], "n": b[5], "s": b[6], "nm": b[7][i], "d": BADGE_HOW[b[4]][i].replace("{n}", str(b[5] // 60 if b[4] == "h" else b[5])), "sd": BADGE_SECRET_HOW.get(b[4], ("",) * 4)[i]} for b in BADGES], "bc": [(k, v[i]) for k, v in BADGE_CATS], "tp": TIER_PTS, "rk": [(l, e, n[i]) for l, e, n in RANKS]}, ensure_ascii=False).replace("</", "<\\/")
     T = lambda k: UI[k][i]
     rg = lambda rid: f'<svg viewBox="0 0 200 200" class="stsvg" aria-hidden="true"><circle cx="100" cy="100" r="90" class="strb"/><circle id="{rid}" cx="100" cy="100" r="90" class="strf" transform="rotate(-90 100 100)"/></svg>'
     sound = "".join(f'<option value="{v}">{T(k)}</option>' for v, k in (("", "snd_off"), ("rain", "snd_rain"), ("waves", "snd_waves"), ("white", "snd_white")))
@@ -744,7 +944,7 @@ def body(i, up, subjects, classes=(), sb=("", "")):
     seg = f'<div class="stseg" id="stseg" role="tablist"><button type="button" role="tab" class="on" aria-selected="true" data-v="solo">{T("solo")}</button><button type="button" role="tab" aria-selected="false" data-v="room">{T("roomtab")}</button></div>'
     goal = (f'<div class="card stgoal" id="stgoal"><div class="stgh"><h3>🎯 {T("goal_h")}</h3><div class="stgoalb" id="stgoalb" role="group" aria-label="{T("goal_set")}"></div></div>'
             f'<div class="stgoalt" id="stgoalt" aria-hidden="true"></div><div class="stgbar"><i id="stgoalbar"></i></div>'
-            f'<p class="stgx"><b id="stgoalx"></b> <span id="stgoalm"></span></p></div>')
+            f'<p class="stgx"><b id="stgoalx"></b> <span id="stgoalm"></span></p><p class="stnext" id="stnext"></p></div>')
     statc = (f'<div class="card ststats"><div class="sttiles"><div><b id="sttod">0</b><span>{T("today")} · {T("min")}</span></div><div><b id="stsess">0</b><span>{T("sess")}</span></div><div><b id="stst">0</b><span>🔥 {T("streak")} · {T("days")}</span></div></div>'
              f'<h3>{T("todo_h")}</h3><ul class="sttoday" id="sttoday"></ul>'
              f'<h3>{T("week")}</h3><div class="stbars" id="stbars"></div><h3>{T("bysubj")}</h3><ul class="stsubjs" id="stsubjs"></ul>'
@@ -772,7 +972,7 @@ def body(i, up, subjects, classes=(), sb=("", "")):
             f'<label>{T("exam_d")}<input id="stexd" type="date"></label></div><div id="stexo"></div></section>')
     report = (f'<section class="card streport"><h2>{T("report_h")}</h2><p class="note">{T("report_p")}</p><pre id="strep" class="strep"></pre>'
               f'<div class="stbtns"><button type="button" class="btn p" id="strepsh">📤 {T("share")}</button><button type="button" class="btn s" id="strepcp">{T("copy")}</button></div></section>')
-    badges = f'<section class="card stbadges"><div class="stbh"><h2>{T("badges_h")}</h2><small id="stbadgep"></small></div><ul class="stbadgel" id="stbadgel"></ul></section>'
+    badges = f'<section class="card stbadges"><div class="stbh"><h2>{T("badges_h")}</h2><small id="stbadgep"></small></div><div class="stbf" id="stbf" role="group"></div><ul class="stbadgel" id="stbadgel"></ul></section>'
     chal = (f'<section class="card stch" id="stch"><div class="stchh"><span class="stchi">🏆</span><div><h2>{T("ch_h")}</h2><p class="note">{T("ch_p")}</p></div></div>'
             f'<div class="stchc" id="stchc"></div><ol class="stchl" id="stchl"></ol><div id="stchw"></div></section>')
     poster = (f'<section class="card stpo" id="stpo"><h2>{T("po_h")}</h2><p class="note">{T("po_p")}</p><div class="strow2"><label>{T("po_t")}<input id="stpot" maxlength="60" placeholder="{T("po_tph")}"></label>'
@@ -801,12 +1001,16 @@ def body(i, up, subjects, classes=(), sb=("", "")):
              f'<h3>{T("tips_h")}</h3><ul class="sttips">' + "".join(f"<li>{x}</li>" for x in T("tips")) + '</ul></section>')
     pz = "".join(f'<div class="stpane" data-pane="{k}" role="tabpanel" hidden>{v}</div>' for k, v in panes.items()).replace("BOARD", board).replace("GUIDE", guide)
     praise = '<div class="stpr" id="stpr" hidden></div>'
+    lvup = (f'<div class="stlu" id="stlu" hidden role="dialog" aria-live="assertive"><div class="stluc"><span class="stlue" id="stlue"></span><b id="stlut"></b><p id="stlur"></p>'
+            f'<button type="button" class="btn p" id="stluok">{T("lv_ok")}</button></div></div>')
+    cdd = (f'<dialog class="stcd" id="stcd"><h3>🖼 {T("cd_btn")}</h3><img id="stcdimg" alt="{T("cd_btn")}"><p class="note">{T("cd_p")}</p>'
+           f'<div class="stbtns"><button type="button" class="btn p" id="stcds">📤 {T("share")}</button><button type="button" class="btn s" id="stcdl">⬇ {T("cd_dl")}</button><button type="button" class="btn s" id="stcdx">✕</button></div></dialog>')
     prd = (f'<dialog class="stprd" id="stprd"><h3 id="stprdh"></h3><div class="stpemo" id="stpemo"></div><div class="stprp" id="stprp"></div>'
            f'<textarea id="stprt" maxlength="200" rows="3"></textarea><div class="stbtns"><button type="button" class="btn p" id="stprs">{T("pr_send")}</button><button type="button" class="btn s" id="stprx">✕</button></div></dialog>')
     tour = (f'<div class="sttour" id="sttour" hidden><div class="sttspot" id="sttspot"></div><div class="sttcard" id="sttcard" role="dialog" aria-live="polite"><small id="sttn"></small><b id="stth"></b><p id="sttp"></p>'
             f'<div class="sttb"><button type="button" class="stts" id="stts">{T("tour_skip")}</button><button type="button" class="btn p" id="sttnx">{T("tour_next")}</button></div></div></div>')
-    return (f'<p class="lead2">{LEAD[i]}</p>{praise}{inst}{seg}<div class="stwrap"><div class="card stmain" id="stcard">{solo}{room}</div><div class="ststack">{goal}{statc}</div></div>'
-            f'{nav}<div class="stpanes">{pz}</div>{fm}{tour}{prd}<style id="stpocss">{POSTER_CSS}</style><style id="strpcss">{REPORT_CSS}</style><div class="sttoast" id="sttoast" role="status" aria-live="polite"></div>'
+    return (f'<p class="lead2">{LEAD[i]}</p>{praise}{inst}{seg}<div class="stwrap"><div class="card stmain" id="stcard">{solo}{room}</div><div class="ststack"><div class="card stlvl" id="stlvl"></div>{goal}{statc}</div></div>'
+            f'{nav}<div class="stpanes">{pz}</div>{fm}{tour}{prd}{lvup}{cdd}<style id="stpocss">{POSTER_CSS}</style><style id="strpcss">{REPORT_CSS}</style><div class="sttoast" id="sttoast" role="status" aria-live="polite"></div>'
             f'<script id="stdata" type="application/json">{data}</script><script>{JS}</script>')
 
 # ---- texts for account sync, reminders, backup, focus mode, calendar, weekly plan, install, teacher view, room extras ----
@@ -946,3 +1150,24 @@ fetch(D.sb[0]+'/rest/v1/rpc/study_public_stats',{method:'POST',headers:{'Content
     data = json.dumps({"t": tx, "sb": list(sb)}, ensure_ascii=False)
     return (f'<section class="band sthwb" id="sthw" hidden><div class="wrap"><div class="sthwg"><div class="sthwt"><h2>{tx["hw_h"]}</h2><div class="sthwc"></div></div>'
             f'<div class="sthwn"></div><a class="btn p" href="{href_study}">{tx["hw_go"]}</a></div></div></section><script>{js.replace("__D__", data)}</script>')
+
+# ---- texts for badges v2, levels and the study card ----
+UI.update({
+ "tiers": (("Bronza", "Gúmis", "Altın", "Almaz"), ("Bronze", "Silver", "Gold", "Diamond"), ("Bronza", "Kumush", "Oltin", "Olmos"), ("Бронза", "Серебро", "Золото", "Алмаз")),
+ "bd_secret": ("Jasırın nıshan — taba alasız ba?", "Secret badge — can you find it?", "Yashirin nishon — topa olasizmi?", "Секретный значок — найдёте?"),
+ "badge_many": ("🏅 {n} jańa nıshan!", "🏅 {n} new badges!", "🏅 {n} ta yangi nishon!", "🏅 Новых значков: {n}!"),
+ "bd_next": ("Keyingi nıshan:", "Next badge:", "Keyingi nishon:", "Следующий значок:"),
+ "bd_none": ("Bul jerde házirshe nıshan joq.", "No badges here yet.", "Bu yerda hozircha nishon yo‘q.", "Здесь пока нет значков."),
+ "lv_level": ("Dáreje", "Level", "Daraja", "Уровень"),
+ "lv_next": ("{n}-dárejede: {r}", "At level {n}: {r}", "{n}-darajada: {r}", "На уровне {n}: {r}"),
+ "lv_up": ("{n}-dáreje!", "Level {n}!", "{n}-daraja!", "Уровень {n}!"),
+ "lv_rank": ("Jańa dárejeńiz: {r}", "New rank: {r}", "Yangi unvon: {r}", "Новое звание: {r}"),
+ "lv_ok": ("Ájayıp! Dawam etemiz", "Awesome! Keep going", "Ajoyib! Davom etamiz", "Отлично! Продолжаем"),
+ "cd_btn": ("Meniń kartam", "My study card", "Mening kartam", "Моя карточка"),
+ "cd_p": ("Telegramda doslarıńız benen bólisiń — olar da qosılsın!", "Share it with your friends on Telegram — invite them to join!", "Telegramda do‘stlaringiz bilan ulashing — ular ham qo‘shilsin!", "Поделитесь с друзьями в Telegram — пусть присоединяются!"),
+ "cd_dl": ("Júklep alıw", "Download", "Yuklab olish", "Скачать"),
+ "cd_time": ("oqıw waqtı", "studied", "o‘qish vaqti", "учёбы"), "cd_pomo": ("pomodoro", "pomodoros", "pomodoro", "помидоров"),
+ "cd_streak": ("eń uzın seriya", "best streak", "eng uzun seriya", "лучшая серия"), "cd_badges": ("nıshan", "badges", "nishon", "значков"),
+ "cd_first": ("birinshi pomodorońızdı baslań!", "start your first pomodoro!", "birinchi pomodoroni boshlang!", "начните первый помидор!"),
+ "cd_cta": ("Men pomodoro usılı menen oqıyman. Sen de qosıl!", "I study with the Pomodoro Technique. Join me!", "Men pomodoro usuli bilan o‘qiyman. Sen ham qo‘shil!", "Я учусь по методу Помодоро. Присоединяйся!"),
+})

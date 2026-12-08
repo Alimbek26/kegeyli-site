@@ -21,6 +21,65 @@ Newest first. Each entry: what changed, and how to check it yourself.
   "All documents" → one PDF with a contents page. Writer → Русский → the PDF is in Russian.
   Tests: `python3 portal/tests/ui/check_letters.py` (needs pdf-lib, fontkit, xlsx in /tmp/pdflib), `check_pages.py`.
 
+## 2026-12-09: Constellation of the month (space/constellations/)
+- New Space corner page: one constellation for each month (Jan Orion, Feb Canis Major, Mar Gemini, Apr Leo, May Ursa
+  Major, Jun Boötes, Jul Scorpius, Aug Lyra, Sep Cygnus, Oct Pegasus, Nov Cassiopeia, Dec Taurus). Opens on this month.
+- A star chart with the figure drawn in, star names and things to see; lines/names switches.
+- "How to find it": 3 star-hopping steps. Tap a step and the chart rings the stars and draws the arrow;
+  "Play the steps" shows them one after another.
+- "Where to look tonight": the whole sky above Kegeyli with the Moon and planets, a time slider (17:00–04:00), the
+  direction and height in "fists", and the best time of the evening.
+- Facts (brightest star, the year its light set off), the story behind the name, local names (Jeti qaraqshı,
+  Temir qazıq, Úrker, Qus jolı, old Uzbek month names), Ulugh Beg and al-Biruni, and a 10-question
+  "Name that constellation" quiz (best score kept in this browser only).
+- Star positions: `_src/data/sky-stars.json` (Hipparcos via d3-celestial, BSD licence; remade by
+  `_src/data/make_sky_stars.py`). Texts: `CONS` in `_src/spaceconst.py`. Test: `portal/tests/ui/check_constellations.py`.
+- **How to check:** kegeyliqm.uz/space/constellations/ → tap step 2 → the chart marks Aldebaran; move the time slider.
+## 2026-12-09: Password recovery by email + better login and registration
+- **Forgot password?** link on the login page → `portal/forgot.html`: type the email, get a reset link. The page gives
+  the same answer whether the account exists or not (nobody can test which emails are registered); "Send again" waits
+  60 s. The link opens `portal/reset.html`: new password twice (with a strength bar), then every other device is
+  logged out. An expired or used link shows "Get a new link". The token is removed from the address bar.
+- **Login:** an account whose email was never confirmed now says so (instead of "wrong password") and offers
+  "Send the confirmation email again". Too many tries → a clear "wait a few minutes" message.
+- **Registration:** "Did you mean …@gmail.com?" for typos (gmial.com, mail.rux …), a password strength bar, very
+  common passwords (12345678, qwerty123 …) refused, a note to use an email you can open, and "Send again" after signing up.
+- Files: `portal/forgot.html`/`forgot.js`, `portal/reset.html`/`reset.js`, shared helpers `portal/auth-tools.js`,
+  labels `pr_*` in `portal/i18n.js`, styles `pr-` in `style.css`, email texts in `portal/email-templates/`.
+  Test: `python3 portal/tests/ui/check_auth.py`. No database change.
+- **How to switch on (Supabase dashboard, once):**
+  1. Authentication → URL Configuration: Site URL `https://kegeyliqm.uz`; under Redirect URLs add
+     `https://kegeyliqm.uz/portal/**`. Without this the email link opens the home page instead of the reset page.
+  2. Authentication → Emails → SMTP Settings: switch on custom SMTP. Supabase's own sender only reaches the
+     project's team members and a few emails per hour, so pupils would not get the letter. A free option: Resend
+     (resend.com, 3,000 emails a month, add the DNS records it shows at ahost.uz, sender e.g. `portal@kegeyliqm.uz`)
+     or Brevo (300 a day). Then Authentication → Rate Limits: raise "emails per hour" (e.g. 30–60).
+  3. Authentication → Emails → Templates: paste `portal/email-templates/reset-password.html` into "Reset password"
+     and `confirm-signup.html` into "Confirm signup" (subjects are in the first lines of each file).
+- **How to check:** portal login → "Forgot password?" → your own email → open the letter → set a new password →
+  "Go to the portal". Open the same letter's link again: it says the link no longer works.
+## 2026-12-09: Study timer — 60 badges, levels and the study card (study/)
+- **60 badges** in 4 tiers (bronze, silver, gold, diamond) and 7 groups: time, streaks & goals, focus, subjects &
+  exams (SAT, IELTS, DTM, olympiad, reading, coding), together (rooms, hosting, leaderboard, sharing), explorer
+  (exam countdown, account, app, focus mode) and 6 **secret** badges shown as ❓ until earned. Locked badges show a
+  progress bar ("12 / 14"); filters All · Earned · Almost there · each group. Old badges keep their ids.
+- **Levels and ranks**: XP = minutes studied + badge points (20 / 50 / 120 / 300 by tier); level L needs
+  40·L·(L−1) XP; ranks every 5 levels: 🌱 Seed → 🌿 Sprout → 🪴 Sapling → 🌳 Tree → 🎓 Scholar → 🧠 Master → 👑 Legend.
+  A level card sits above the daily goal; the goal card shows the next badge to aim for.
+- **Level-up celebration** (confetti, big rank emoji; skipped motion for "reduce motion" phones); several new badges
+  at once come as one pop-up.
+- **🖼 My study card**: a 1080×1350 picture (name, class, rank, level, hours, pomodoros, best streak, best badges)
+  to share on Telegram or download.
+- Badges and levels are worked out from the data on the phone / synced account (`metrics()` in `_src/study.py`).
+- Check: study/ → the level card at the top right; 📊 Progress → Badges → "Almost there"; tap "My study card".
+
+## 2026-12-09: Study timer — exam subjects (study/)
+- The subject list now has three groups: 🎯 Exams & certificates (SAT Math, SAT Reading & Writing, IELTS, TOEFL,
+  CEFR Multilevel, National certificate, DTM test, Olympiad preparation, Essays & university applications),
+  📚 School subjects (from the timetable, as before) and ✨ Other (Homework, Reading books, Coding).
+- The new subjects have fixed keys (`EXTRA_SUBJ` in `_src/study.py`, `x-…`), so adding a timetable subject later
+  never moves saved minutes to another subject. Old stats stay as they were. They also appear in the weekly plan.
+- Check: kegeyliqm.uz/study/ → Subject → choose IELTS, finish a pomodoro → "By subject" shows IELTS.
 ## 2026-12-09: Lesson observations (portal → "Lesson observation")
 - New portal section for visiting lessons, in 4 languages. 13 indicators in 4 domains (planning, classroom culture,
   instruction, assessment), each rated 1–4 or "not observed"; the structure follows Cognia eleot, World Bank Teach and

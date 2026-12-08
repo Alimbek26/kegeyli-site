@@ -675,3 +675,22 @@ dialog.ask-form { text-align: left; width: min(460px, calc(100vw - 32px)); }
 /* Quick deadline buttons (new task) */
 .tk-due-picks { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
 .tk-due-picks .chip { cursor: pointer; font: inherit; font-size: 13px; }
+
+/* ---------- Password recovery, login & registration helpers (auth-tools.js, prefix pr-) ---------- */
+.pr-forgot { text-align: right; margin-top: -6px; font-size: 14px; }
+.pr-forgot a { font-weight: 600; }
+.pr-link { border: 0; background: none; padding: 0; color: var(--teal); font: inherit; font-weight: 700; text-decoration: underline; cursor: pointer; }
+.pr-link:disabled { color: var(--soft); cursor: default; text-decoration: none; }
+.pr-fix { font-size: 13px; margin-top: 6px; padding: 7px 10px; border-radius: 10px; background: var(--tealbg); color: var(--ink, inherit); }
+.pr-meter { display: flex; align-items: center; gap: 8px; margin-top: 6px; font-size: 12.5px; }
+.pr-bar { display: grid; grid-template-columns: repeat(4, 1fr); gap: 3px; flex: 1; max-width: 160px; }
+.pr-bar i { height: 5px; border-radius: 3px; background: var(--line); }
+.pr-meter.s0 i:nth-child(-n+1) { background: var(--red); }   .pr-meter.s0 b { color: var(--red); }
+.pr-meter.s1 i:nth-child(-n+2) { background: #d08a12; }      .pr-meter.s1 b { color: #b57400; }
+.pr-meter.s2 i:nth-child(-n+3) { background: var(--teal); }  .pr-meter.s2 b { color: var(--teal); }
+.pr-meter.s3 i { background: var(--green); }                 .pr-meter.s3 b { color: var(--green); }
+.pr-help { text-align: center; margin-top: 16px; }
+.pr-wait { text-align: center; margin: 26px 0 6px; }
+.done-box .big.pr-bad { background: var(--redbg); color: var(--red); }
+.done-box .btn { margin-top: 12px; display: inline-flex; }
+.err .pr-link { color: inherit; margin-top: 4px; }
