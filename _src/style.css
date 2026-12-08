@@ -5194,3 +5194,10 @@ dialog.lbs-dlg::backdrop{background:rgba(8,30,38,.5)}
 .sq-ex .gmback a{color:#c4b5fd}
 @media (max-width:640px){.sq-card{grid-template-columns:1fr;justify-items:center;text-align:center}.sq-cv svg{width:130px;height:130px}.sq-nums{grid-template-columns:1fr 1fr}.sq-ct ul{text-align:left}.qzq .sq-q{font-size:20px}.qzq .sq-pl{width:120px;height:120px}}
 @media (prefers-reduced-motion:reduce){.sq-card{animation:none}}
+/* study timer: pomodoro cycle + guide (study/) */
+.stcyc{display:flex;flex-direction:column;align-items:center;gap:4px;margin:-4px 0 12px}.stcyc span{display:flex;gap:8px}.stcyc i{width:14px;height:14px;border-radius:50%;border:2px solid #dc2626;background:transparent}.stcyc i.on{background:#dc2626}.stcyc i.now{background:color-mix(in srgb,#dc2626 35%,transparent)}.stcyc small{font:600 12px Inter,sans-serif;color:var(--soft)}
+.stguide{margin-top:18px;padding:22px!important}.stguide h2{margin:0 0 8px;font-size:1.25rem}.stguide h3{margin:18px 0 10px;font-size:1rem}.stguide p{margin:0;line-height:1.6}
+.stgcols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:0 24px}
+.ststeps{margin:0;padding-left:22px;display:grid;gap:8px;line-height:1.5}.ststeps li::marker{font-weight:800;color:#dc2626}
+.stben{list-style:none;margin:0;padding:0;display:grid;gap:8px}.stben li{display:flex;flex-direction:column;gap:2px;padding:10px 12px;border-radius:12px;background:var(--tealbg)}.stben b{color:var(--teal)}.stben span{font-size:.92rem;line-height:1.45}
+.sttips{margin:0;padding-left:20px;display:grid;gap:6px;line-height:1.5}
