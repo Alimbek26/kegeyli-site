@@ -56,6 +56,11 @@ GAMES = [
     "Symbols, names and numbers — learn the periodic table by playing.",
     "Element belgisi, nomi va raqami — Mendeleyev jadvalini o‘yin orqali yodla.",
     "Символы, названия и номера — выучи таблицу Менделеева играя."), "games/elements/"),
+ ("bio", "🧬", "#0f766e", L("Biologiya: kletka hám dene", "Biology: cells & body", "Biologiya: hujayra va tana", "Биология: клетка и тело"),
+  L("Kletka bólimlerin hám adam organların súwrette tawıp bas. Úyreniw rejimi de bar.",
+    "Tap the parts of a cell and the organs of the body on a diagram. With an explore mode to learn first.",
+    "Hujayra qismlari va inson a’zolarini rasmda topib bos. O‘rganish rejimi ham bor.",
+    "Находи части клетки и органы человека на рисунке. Есть режим изучения."), "games/bio/"),
 ]
 
 

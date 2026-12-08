@@ -41,6 +41,8 @@ the database schema or deleting data. Never commit secrets. Keep CHANGELOG.md up
   `portal/sql/40-chat.sql`. Rules only in the database: `chat_can_read/_write/_moderate()`; writing only through
   `chat_send()`; private chats only between students (`chat_dm()`), admin reads them but cannot write. Page reads
   `chat_rooms_list()` / `chat_messages_list()`; Realtime on `chat_messages` + 8 s polling. Needs sql/38 (text filter).
+- **Games** (`games/`): hub `_src/games.py`, Maths sprint `sprint.py`, quiz games `gamepages.py` and the biology diagram
+  game `gamebio.py` (prefix `bio-`), all on the 60-second engine `quizkit.py`; leaderboards sql/10, sql/11, sql/41.
 - **Absences**: Google Apps Script + Sheet (`_src/certs/Absence.gs`, `AbsBot.gs`), parents' form `absence/`,
   staff desk `absence-desk/` (own username/password).
 - **Teacher check-in bot** (@kegeyliqm_qatnas_bot): separate Apps Script, not in this repo; the website reads its

@@ -2,6 +2,20 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-08: New game: Biology: cells & body (games/bio/)
+- Website → Games: a new biology game. A part's name appears (or, from the 4th question, sometimes its job) and the
+  player taps that part on a drawn diagram within 60 seconds. Three diagrams: animal cell (11 parts), plant cell
+  (10 parts), human body (13 organs). A wrong tap makes the right part glow green.
+- "Explore & learn" under the game: tap any part (or its name in the list) to see its name and job, show numbers on the
+  picture, and "Play this diagram". All 4 languages.
+- Shared quiz engine (`_src/quizkit.py`): a question can now draw its own answers (finds them by `data-i`), show the
+  right answer after a mistake (`reveal`), wait longer (`wait`) and switch off the 1–4 keys (`nokeys`). The other
+  quiz games work as before.
+- Leaderboard: run `portal/sql/41-game-bio.sql` once in the Supabase SQL Editor (safe to run twice). Until then the
+  game works and keeps the best score on the player's device only.
+- Ask a biology teacher to check the Karakalpak names (`P` in `_src/gamebio.py`).
+- Check: open kegeyliqm.uz/games/bio/ on a phone, play each diagram; in Explore, tap parts and switch tabs.
+
 ## 2026-12-08: Chat icon always visible
 - Portal top bar: a 💬 chat icon next to the bell on every page, with a red number of unread messages (checked when
   the page opens, every minute and when you come back to the tab). On phones the chat sits in the bottom bar instead
