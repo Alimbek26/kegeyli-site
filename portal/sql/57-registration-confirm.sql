@@ -64,6 +64,8 @@ begin
   end if;
   perform public.auto_link_student(new.id);      -- typed name, or the picked record was taken meanwhile: match by name
   return new;
+exception when others then
+  return new;                                    -- never block an e-mail confirmation; the admin can still link by hand
 end $$;
 revoke all on function public.reg_on_confirm() from public, anon, authenticated;
 drop trigger if exists reg_on_confirm on auth.users;
