@@ -66,6 +66,7 @@ const HEAD: Record<string, string> = {
   uni_letter_declined: "✉️ Usınıs xatınan bas tartıldı · Tavsiyanomadan voz kechildi",
   uni_letter_written: "✉️ Usınıs xatı jazıldı · Tavsiyanoma yozildi",
   uni_letter_sent: "✉️ Usınıs xatı jiberildi · Tavsiyanoma yuborildi",
+  uni_letter_due: "⏰ Usınıs xatı múddeti · Tavsiyanoma muddati",
   cert_exam: "📝 Imtixan jaqınlastı · Imtihon yaqinlashdi",
   cert_expiry: "⏳ Sertifikat múddeti pitpekte · Sertifikat muddati tugamoqda",
   cert_group: "🔄 Tayarlıq toparı ózgerdi · Tayyorlov guruhi o‘zgardi",

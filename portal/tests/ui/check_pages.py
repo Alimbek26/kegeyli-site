@@ -382,9 +382,9 @@ with sync_playwright() as pw:
     ics = open(dl.value.path(), encoding='utf-8').read()
     if 'BEGIN:VEVENT' not in ics or 'Inha University' not in ics or 'TRIGGER:-P7D' not in ics: problems.append('universities: calendar file is wrong')
     if 'KAIST' in ics: problems.append('universities: calendar includes an application that was already submitted')
-    p.goto(BASE + 'universities.html#letters'); p.wait_for_timeout(400)
-    if p.locator('.un-letter [data-ls="accepted"]').count() != 1: problems.append('universities: letter request without an accept button for the teacher')
-    p.screenshot(path=f'{OUT}/uni-letters.png', full_page=True)
+    # letters moved to the letter desk (letters.html, sql/45; tested in check_letters.py): the old tab opens it
+    p.goto(BASE + 'universities.html#letters'); p.wait_for_timeout(600)
+    if not p.url.split('#')[0].endswith('/letters.html'): problems.append(f'universities: the letters tab should open letters.html, got {p.url}')
     p.goto(BASE + 'universities.html#report'); p.wait_for_timeout(400)
     if 'Nazarbayev' not in p.inner_text('#view'): problems.append('universities: report misses the offer')
     p.screenshot(path=f'{OUT}/uni-report.png', full_page=True)

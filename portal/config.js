@@ -474,6 +474,7 @@ function navHtml(active, profile) {
   if (profile && profile.role === 'student' && FEATURES.students) items.push(['student.html', 'idcard', 'sp_my']);
   if (staff) items.push(['reports.html', 'file', 'rp_title']);
   if (member && FEATURES.universities) items.push(['universities.html', 'globe', 'un_title']);
+  if (member && FEATURES.universities) items.push(['letters.html', 'send', 'lt_title']);   // recommendation letter desk (sql/45)
   if (member) items.push(['blog.html', 'edit', 'bl_title']);   // school blog (sql/37)
   if (member && FEATURES.library) items.push(['library.html', 'book', 'lb_title']);   // school library (sql/42)
   if (member && FEATURES.psych) items.push(['psych.html', 'heart', 'py_title']);   // school psychologist (sql/43)
@@ -624,7 +625,7 @@ function pageNavKey(p) {
   const f = (location.pathname.split('/').pop() || 'dashboard.html').replace('.html', '');
   return ({ dashboard: 'dashboard', tasks: 'tk_title', reports: 'rp_title', report: 'rp_title', students: 'students',
     student: isStaff(p) ? 'students' : 'sp_my', forum: 'forum', teachers: 'te_title', teacher: 'te_title', workers: 'wk_menu',
-    worker: 'wk_menu', files: 'fl_title', admin: 'admin', learn: 'lessons', universities: 'un_title', certs: 'ct_title', library: 'lb_title', psych: 'py_title' })[f] || '';
+    worker: 'wk_menu', files: 'fl_title', admin: 'admin', learn: 'lessons', universities: 'un_title', letters: 'lt_title', certs: 'ct_title', library: 'lb_title', psych: 'py_title' })[f] || '';
 }
 (function instantHeader() {
   const nav = document.getElementById('nav');

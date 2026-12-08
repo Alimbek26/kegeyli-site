@@ -2,6 +2,36 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-09: Recommendation letter desk with QR-verified letters (portal letters.html, verify/letter/)
+- **Run first:** `portal/sql/45-letters.sql` in the Supabase SQL Editor (safe to run twice). It builds on the letter
+  requests from sql/27 (same table, nothing is lost) and adds a daily reminder job `letter-reminders` (09:20 Tashkent).
+- New portal page **Usınıs xatları / Recommendation letters** (menu next to Universities; the old Universities →
+  Letters tab now opens it):
+  - **Student:** "Ask for a letter" in 4 steps: teacher → which universities (ticked from their own list, with a
+    suggested date 2 weeks before the earliest deadline) → "about you" (how the teacher knows them, achievements,
+    strengths, a story, goals) → check and send. Each letter shows a progress line (Asked → Accepted → Written → Sent).
+    The student never opens the letter itself (they agree to this; universities trust such letters more).
+  - **Teacher:** requests sent to them; one window with everything the student wrote, their universities and
+    deadlines, an English letter outline to copy, Accept / Decline (a reason is required), upload the PDF.
+  - **QR code:** when a PDF is uploaded, the page adds the letter number and check code to every page and a
+    "Verified recommendation" box with a QR code to the last page (bottom right, bottom left or top right), shows a
+    preview, then saves exactly that file and its SHA-256 fingerprint. "Mark as sent", "Withdraw" (QR then says
+    withdrawn), new version.
+  - **Counsellor (admin / class teacher):** all letters as a board (Requested / Being written / Ready / Sent) or a table,
+    tiles (waiting, overdue, ready, QR checks), filters by class and teacher, teachers' load, "Remind teacher",
+    add a request for a student, Excel.
+- New website page **kegeyliqm.uz/verify/letter/** (4 languages, in the Results menu): scan the QR or type the code →
+  genuine / withdrawn / not found, with student, teacher, date, letter number. A university can drop the PDF there:
+  the browser compares its fingerprint with the original (the file is not sent anywhere). The letter's text is never
+  shown.
+- Telegram: new notice "letter due soon" (teacher, 7/3/1/0 days before; admins when a day late). To get its heading in
+  Telegram, redeploy the `notify` Edge Function (otherwise it shows as "🔔 Portal").
+- How to check: as a student, ask a teacher for a letter; as that teacher, accept and upload any PDF; open the saved
+  letter and press "Verification page" (or scan the QR in the PDF with a phone) — it says "Genuine recommendation
+  letter"; drop the same PDF there — "exactly the original".
+  Tests: `sh portal/tests/run.sh` (rls/45, 34 checks), `python3 portal/tests/ui/check_letters.py`,
+  `python3 portal/tests/ui/check_letter_verify_site.py` (needs a build).
+
 ## 2026-12-08: "Careers in space" page (space/careers/)
 - New page in the Space corner (big card on space/), 4 languages: Uzbekistan's space sector in 4 facts (Uzbekcosmos),
   a 6-question "which space career fits you?" quiz (top 3 matches, kept on the device), 7 career cards with a school
