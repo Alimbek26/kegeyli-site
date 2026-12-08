@@ -79,7 +79,7 @@ Newest first. Each entry: what changed, and how to check it yourself.
   (A4, QR code to the timer or straight into a room with `#room=CODE`).
 - **Rooms**: staff can set ⏰ auto-start (time + days) for permanent rooms (pg_cron `study-room-auto`, every 5 min).
 - Text check: all page texts in a Sheet for teachers to correct.
-- **To switch it on:** run `portal/sql/53-study-school.sql` in the Supabase SQL Editor (safe to run twice).
+- **To switch it on:** run `portal/sql/50-study-school.sql` in the Supabase SQL Editor (safe to run twice).
 - Check: open study/ in a private window → the tour starts; 🏆 tab shows the class race; the home page shows the strip
   once someone is on the leaderboard; as a teacher open 👩‍🏫 → 👏 a student, make this month's report, print a poster.
 
