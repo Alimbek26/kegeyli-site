@@ -4,7 +4,7 @@ const $ = (id) => document.getElementById(id);
 const isAdmin = () => ME?.profile?.role === 'admin';
 function nameColor(n) { let h = 0; for (const ch of n || '') h = (h * 31 + ch.charCodeAt(0)) % 360; return `hsl(${h} 45% 40%)`; }
 let ME = null, STAFF = false, COUNSEL = false, MY_SID = null;
-let APPS = [], UNIS = {}, LETTERS = [], STUDENTS = {}, UCLS = {}, NAMES = {}, RECS = null;
+let APPS = [], PAST = [], UNIS = {}, LETTERS = [], STUDENTS = {}, UCLS = {}, NAMES = {}, RECS = null;
 const STAGES = ['considering', 'preparing', 'submitted', 'interview', 'offer', 'conditional', 'waitlist', 'rejected', 'withdrawn', 'enrolled'];
 const GROUPS = { plan: ['considering', 'preparing'], sent: ['submitted', 'interview'], result: ['offer', 'conditional', 'waitlist', 'rejected', 'withdrawn', 'enrolled'] };
 const GOOD = ['offer', 'conditional', 'enrolled'];
@@ -13,7 +13,9 @@ const CURRENCIES = ['USD', 'EUR', 'GBP', 'KRW', 'UZS', 'TRY', 'RUB', 'KZT', 'CNY
 const daysTo = (d) => d ? Math.round((new Date(d + 'T00:00:00') - new Date(new Date().toDateString())) / 86400000) : null;
 const uniName = (id) => UNIS[id]?.name || '—';
 const stuName = (sid) => STUDENTS[sid]?.full_name || '—';
-const stuClass = (sid) => UCLS[STUDENTS[sid]?.current_class_id]?.name || '';
+// a graduate has no class now: show the last class from "11A klass, 2025-jılı pitkergen; …" (graduates import)
+const stuClass = (sid) => UCLS[STUDENTS[sid]?.current_class_id]?.name || ((STUDENTS[sid]?.left_reason || '').match(/^\s*(\d{1,2})\s*-?\s*([A-Za-zА-Яа-я])\s*klass/) || []).slice(1).join('-').toUpperCase();
+const allApps = () => APPS.concat(PAST);
 const money = (n, c) => (n == null ? '' : Number(n).toLocaleString('en-US', { maximumFractionDigits: 0 }) + ' ' + (c || ''));
 
 (async () => {
@@ -39,9 +41,12 @@ async function load() {
   APPS = a.data || []; LETTERS = l.data || [];
   UNIS = Object.fromEntries((u.data || []).map(x => [x.id, x]));
   if (STAFF) {
-    const [st, cl] = await Promise.all([sb.from('students').select('id, full_name, current_class_id, status, student_code').range(0, 4999), sb.from('classes').select('id, name, year_id')]);
+    const [st, cl] = await Promise.all([sb.from('students').select('id, full_name, current_class_id, status, student_code, left_reason').range(0, 4999), sb.from('classes').select('id, name, year_id')]);
     STUDENTS = Object.fromEntries((st.data || []).map(s => [s.id, s]));
     UCLS = Object.fromEntries((cl.data || []).map(c => [c.id, c]));
+    // former pupils' results (e.g. graduates imported from Notion) are history: only the Report and the student's own list use them
+    PAST = APPS.filter(a => STUDENTS[a.student_id] && STUDENTS[a.student_id].status !== 'studying');
+    APPS = APPS.filter(a => !PAST.includes(a));
     // a student list is "mine to counsel" when I am an admin or I can see applications of that class
     COUNSEL = isAdmin() || APPS.length > 0 || (await sb.from('teacher_classes').select('class_id').eq('profile_id', ME.user.id).eq('role', 'head')).data?.length > 0;
     const ids = [...new Set(LETTERS.flatMap(x => [x.teacher_id]))].filter(i => !NAMES[i]);
@@ -60,7 +65,7 @@ function route() {
   $('tabs').innerHTML = tabs.map(k => `<a href="#${k}" class="${k === tab ? 'on' : ''}">${esc(t('un_tab_' + k))}${k === 'letters' && myLetterInbox().filter(x => x.status === 'requested').length ? ` <b class="tk-count">${myLetterInbox().filter(x => x.status === 'requested').length}</b>` : ''}</a>`).join('');
   $('acts').innerHTML = '';
   if (h.startsWith('a')) {   // a reminder link: open that application
-    const app = APPS.find(x => x.id === +h.slice(1));
+    const app = allApps().find(x => x.id === +h.slice(1));
     if (app) { STAFF ? viewStudent(app.student_id) : viewMine(); setTimeout(() => openApp(app.student_id, app), 50); return; }
   }
   if (tab === 'mine') return viewMine();
@@ -85,13 +90,13 @@ function viewStudent(sid) {
   $('acts').innerHTML = `<a class="btn ghost" href="student.html?id=${esc(sid)}">${icon('user', 16)} ${esc(t('sp_title'))}</a>
     <button class="btn ghost" id="icsBtn">${icon('calendar', 16)} ${esc(t('un_ics'))}</button><button class="btn" id="addBtn">${icon('plus', 17)} ${esc(t('un_add'))}</button>`;
   $('addBtn').onclick = () => openApp(sid, null);
-  $('icsBtn').onclick = () => icsDeadlines(APPS.filter(a => a.student_id === sid), stuName(sid));
+  $('icsBtn').onclick = () => icsDeadlines(allApps().filter(a => a.student_id === sid), stuName(sid));
   $('view').innerHTML = `<a class="un-back" href="#students">${icon('arrowLeft', 16)} ${esc(t('un_tab_students'))}</a>
     <div class="un-who"><span class="avatar" style="--c:${nameColor(stuName(sid))}">${esc(initials(stuName(sid)))}</span><div><h2>${esc(stuName(sid))}</h2><small class="muted">${esc(stuClass(sid))} · ${esc(STUDENTS[sid].student_code || '')}</small></div></div>` + listHtml(sid);
   bindList(sid);
 }
 function listHtml(sid) {
-  const mine = APPS.filter(a => a.student_id === sid);
+  const mine = allApps().filter(a => a.student_id === sid);
   if (!mine.length) return `<div class="card un-empty">${emptyState('globe', t(STAFF ? 'un_empty_staff' : 'un_empty_mine'))}<p class="muted small">${esc(t('un_cat_help'))}</p></div>`;
   const cat = { reach: 0, match: 0, safety: 0 };
   mine.filter(a => !['rejected', 'withdrawn'].includes(a.stage)).forEach(a => { if (a.category) cat[a.category]++; });
@@ -124,7 +129,7 @@ function cardHtml(a) {
   </button>`;
 }
 function bindList(sid) {
-  $('view').querySelectorAll('[data-open]').forEach(b => b.onclick = () => openApp(sid, APPS.find(a => a.id === +b.dataset.open)));
+  $('view').querySelectorAll('[data-open]').forEach(b => b.onclick = () => openApp(sid, allApps().find(a => a.id === +b.dataset.open)));
 }
 
 /* ---------------- deadlines → phone calendar (.ics: Google Calendar, iPhone, Outlook) ---------------- */
@@ -427,10 +432,10 @@ function flushTelegram() {
 
 /* ---------------- staff: results report (CIS, website, leadership) ---------------- */
 function viewReport() {
-  const years = [...new Set(APPS.map(a => a.intake_year).filter(Boolean))].sort().reverse();
+  const years = [...new Set(allApps().map(a => a.intake_year).filter(Boolean))].sort().reverse();
   const f = JSON.parse(sessionStorage.getItem('un-r') || '{}');
-  const y = f.y || String(years[0] || new Date().getFullYear());
-  const list = APPS.filter(a => String(a.intake_year) === y);
+  const y = f.y && years.map(String).includes(f.y) ? f.y : String(years[0] || new Date().getFullYear());
+  const list = allApps().filter(a => String(a.intake_year) === y);
   const byU = {}; list.forEach(a => { const k = a.university_id; byU[k] = byU[k] || { a: 0, o: 0, e: 0, s: [] }; byU[k].a += GROUPS.plan.includes(a.stage) ? 0 : 1; if (GOOD.includes(a.stage)) byU[k].o++; if (a.stage === 'enrolled') byU[k].e++; if (a.scholarship_amount && GOOD.includes(a.stage)) byU[k].s.push(money(a.scholarship_amount, a.scholarship_currency)); });
   const urows = Object.entries(byU).filter(([, v]) => v.a).sort((p, q) => q[1].o - p[1].o || q[1].a - p[1].a);
   const enrolled = list.filter(a => a.stage === 'enrolled');

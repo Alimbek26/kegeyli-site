@@ -435,7 +435,8 @@ button.sx-tile:not([disabled]):hover { border-color: var(--teal); transform: tra
 .sd-dlg { width: min(560px, calc(100vw - 24px)); }
 .sd-dlg h2 { display: flex; align-items: center; gap: 8px; }
 .sd-kinds { display: flex; flex-wrap: wrap; gap: 6px; }
-.sd-kind input { position: absolute; opacity: 0; pointer-events: none; }
+.sd-kind { position: relative; }
+.sd-kind input { position: absolute; left: 0; top: 0; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
 .sd-kind span { display: inline-flex; align-items: center; gap: 5px; padding: 6px 12px; border: 1.5px solid var(--line); border-radius: 999px; cursor: pointer; font-size: 13px; font-weight: 600; }
 .sd-kind input:checked + span { background: var(--teal); border-color: var(--teal); color: #fff; }
 .sd-kind input:focus-visible + span { outline: 2px solid var(--teal); outline-offset: 2px; }
