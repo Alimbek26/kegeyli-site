@@ -7,7 +7,8 @@
 -- name from the class list. Now:
 --  · handle_new_user(): links the picked record at once only when the account is already confirmed
 --    (Google accounts are). Otherwise the pick waits in the sign-up data (student_id).
---  · profiles_auto_link() (13, link by name): skips accounts that are not confirmed yet.
+--  · profiles_auto_link() (13/14, link by name): students are linked only once confirmed; teachers as before (14).
+--    Needs 14 (auto_link_teacher).
 --  · reg_on_confirm(): when the e-mail gets confirmed, the picked record (or the name match) is linked then.
 -- =====================================================================
 
@@ -44,6 +45,7 @@ create or replace function public.profiles_auto_link()
 returns trigger language plpgsql security definer set search_path to '' as $$
 begin
   if new.role = 'student' and public.reg_is_confirmed(new.id) then perform public.auto_link_student(new.id); end if;
+  if new.role in ('teacher', 'admin') then perform public.auto_link_teacher(new.id); end if;   -- as in 14, unchanged
   return new;
 end $$;
 
