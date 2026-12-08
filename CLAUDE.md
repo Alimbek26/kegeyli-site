@@ -24,6 +24,9 @@ the database schema or deleting data. Never commit secrets. Keep CHANGELOG.md up
   `finishReg` asks role/class/name once → `reg_complete()`. Admin reset: Edge Function `portal/functions/admin-users`
   (`reset` → temporary password, user_metadata `pw_temp`, `admin_end_sessions`); login.js/dashboard.js send `pw_temp`
   accounts to reset.html, which clears the flag.
+  "Confirm email" is ON in Supabase. `portal/sql/57-registration-confirm.sql`: records are joined only to confirmed accounts
+  (`reg_is_confirmed`; `handle_new_user` links at once only if `email_confirmed_at` is set; `profiles_auto_link` skips
+  unconfirmed; trigger `reg_on_confirm` on auth.users links the picked `student_id` / name match when the email is confirmed).
 - **Certificates**: one public function `cert_matrix()` feeds the website (certificates/, certificates/groups/,
   student and teacher profiles, SAT club, home wall). Colour rules are shared in `portal/cert-core.js`
   (also inlined into the website build). DTM point rules (93/63/11, 65 rule for 1st/2nd subject, any certificate = full 11 for compulsory, B1 = 75 %) are only in
