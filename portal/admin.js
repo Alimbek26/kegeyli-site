@@ -142,7 +142,7 @@ async function loadProfiles() {
   const { data, error } = await (ME.profile.role === 'admin' ? sb.from('profiles') : sb.rpc('people')).select('*').order('full_name');
   if (error) return toast(niceError(error), 'err');
   PROFILES = data;
-  if (ME.profile.role === 'admin') await loadAccounts();
+  if (ME.profile.role === 'admin') { await loadAccounts(); loadJoinCode(); }
   const classes = [...new Set(members().map(p => p.class_name).filter(Boolean))].sort((a, b) => parseInt(a) - parseInt(b) || a.localeCompare(b));
   const keep = $('classFilter').value;
   $('classFilter').innerHTML = `<option value="">${esc(t('all_classes'))}</option>` + classes.map(c => `<option>${esc(c)}</option>`).join('');
@@ -154,6 +154,23 @@ async function loadProfiles() {
   renderProfiles();
   renderOverview();
 }
+
+/* ---------- Registration join code (sql/59, 61): admin reads and changes it ---------- */
+async function loadJoinCode() {
+  const { data, error } = await sb.rpc('reg_get_code');
+  if (error) return;                                   // not admin or sql/61 not installed
+  $('codeCard').hidden = false;
+  $('codeInput').value = data || '';
+  $('codeState').textContent = data ? '' : t('pr_code_off');
+}
+$('codeForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const v = $('codeInput').value.trim();
+  const { error } = await sb.rpc('reg_set_code', { p_code: v });
+  if (error) return toast(niceError(error), 'err');
+  toast(t('pr_code_saved'));
+  $('codeState').textContent = v ? '' : t('pr_code_off');
+});
 
 /* ---------- Account status (sql/58 admin_accounts): confirmed email, sign-in method, last login ---------- */
 let ACCT = {};

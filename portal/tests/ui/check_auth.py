@@ -31,6 +31,7 @@ window.supabase = { createClient() {
     },
     from() { const b = { select: () => b, eq: () => b, maybeSingle: async () => ({ data: window.__PROFILE || null }) }; return b; },
     async rpc(n, a) { call('rpc:' + n, a);
+      if (n === 'reg_grad_years') return { data: [{ grad_year: 2026 }, { grad_year: 2025 }], error: null };
       if (n === 'reg_check_code') return { data: (a.p_code || '').trim().toLowerCase() === 'testcode', error: null };
       if (n === 'reg_class_students') return { data: a.p_class === '5-A' && a.p_code === 'TestCode' ? [{ id: '00000000-0000-0000-0000-000000000001', name: 'Testova Aygúl' }, { id: '00000000-0000-0000-0000-000000000002', name: 'Mısalov Erjan' }] : [], error: null };
       return { data: 'student', error: null }; },
@@ -141,6 +142,10 @@ with sync_playwright() as pw:
         p.fill('#phone', '')
         tidy(p, f'register-pick-{lang}')
         p.select_option('#cls', '6-A'); p.wait_for_timeout(200); need(p.is_visible('#name') and not p.is_visible('#namePick'), f'{lang} register: empty class → typed')
+        need(p.evaluate("[...document.querySelectorAll('#cls optgroup option')].map(o => o.value).join()") == 'G2026,G2025', f'{lang} register: graduate years')
+        p.select_option('#cls', 'G2026'); p.wait_for_timeout(200)
+        gc = [c for c in p.evaluate('__CALLS') if c[0] == 'rpc:reg_class_students' and c[1]['p_class'] == 'G2026']
+        need(gc and gc[-1][1]['p_code'] == 'TestCode', f'{lang} register: graduate list asked {gc}')
         # dashboard: a Google account with no role yet finishes registration
         p = page(lang); p.add_init_script("window.__SESSION = true; window.__PROFILE = {id:'u1', role:'pending', full_name:'Aziz Testov', requested_role:null};")
         p.goto(BASE + 'dashboard.html'); p.wait_for_selector('#finForm')

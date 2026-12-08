@@ -2,6 +2,22 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-09: Graduates can register; limit on guessing the join code; join code card in Admin
+- **Graduates:** the class list on the registration page (and in "finish registration" after Google) now ends with
+  "Graduated in 2026 / 2025 / 2024 / 2023". A graduate picks the year, then their name, and the account is joined to
+  their graduate record (so they can download their certificates). Their profile shows class `G2026` etc.
+- **Guessing limit:** after 10 wrong join codes from the same internet address in 10 minutes, the page says
+  "too many tries" for 10 minutes. Only a hash of the address is kept, for one day.
+- **Admin → People:** a new "Registration join code" card shows the current code and lets the admin change it
+  (empty = no code asked). No SQL needed any more.
+- Leaked-password protection was NOT switched on: Supabase offers it only on the paid Pro plan. The registration
+  page already refuses short and common passwords (8+ characters, strength meter).
+- Files: `portal/sql/61-registration-graduates.sql` (already applied), `auth-tools.js` (`prAddGradYears`, too-many
+  message), `register.js`, `dashboard.js`, `admin.html/js` (`loadJoinCode`), `i18n.js` (`pr_grads`, `pr_grad_y`,
+  `pr_code_admin_*`), tests `check_auth.py`, `fake-supabase.js`.
+- **How to check:** registration page → type the code → Class list → "Graduated in 2025" → the names of 2025
+  graduates appear. Admin → People → the code card shows the current code. Type 10 wrong codes → "too many tries".
+
 ## 2026-12-09: Registration join code; teachers on the school e-mail list approved automatically
 - **Join code:** the registration page (and the "finish registration" step after Google sign-in) now asks for the
   school join code. Without the right code nobody becomes a student or asks to be a teacher, and the class name lists

@@ -36,6 +36,9 @@ the database schema or deleting data. Never commit secrets. Keep CHANGELOG.md up
   page helper `prMountCode`. Re-running 56/58 brings back the old overloads: run 59 again after them.
   `portal/sql/60-teacher-email-approve.sql`: `staff_emails` (copy of `_src/emails.py`), `reg_after_join` approves a
   pending teacher whose confirmed e-mail is listed and joins the teachers row; re-run when emails.py changes.
+  `portal/sql/61-registration-graduates.sql`: graduates register with class value `G<year>` (`reg_class_ok`, `reg_grad_years`,
+  `reg_pick_ok`/`reg_class_students` understand it; page helper `prAddGradYears`); `reg_code_try` = guessing limit
+  (10 wrong / 10 min per hashed address, table `reg_code_tries`); `reg_get_code` for the Admin → People code card.
 - **Certificates**: one public function `cert_matrix()` feeds the website (certificates/, certificates/groups/,
   student and teacher profiles, SAT club, home wall). Colour rules are shared in `portal/cert-core.js`
   (also inlined into the website build). DTM point rules (93/63/11, 65 rule for 1st/2nd subject, any certificate = full 11 for compulsory, B1 = 75 %) are only in

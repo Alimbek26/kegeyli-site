@@ -78,6 +78,7 @@ function finishReg(me) {
       <button class="btn" id="fBtn" style="padding:13px;font-size:16px">${esc(t('pr_fin_btn'))}</button>
     </form></div>`;
   const role = () => box.querySelector('input[name=frole]:checked').value;
+  prAddGradYears($('fCls'));
   const codeBox = prMountCode($('fCode'), $('fCodeBad'));
   const picker = prNamePicker({ cls: $('fCls'), pick: $('fPick'), typedBox: $('fNameBox'), typed: $('fName'),
     hint: $('fHint'), isStudent: () => role() === 'student', code: () => $('fCode').value.trim() });

@@ -3,6 +3,7 @@
 const $ = (id) => document.getElementById(id);
 
 $('cls').insertAdjacentHTML('beforeend', CLASSES.map(c => `<option>${c}</option>`).join(''));
+prAddGradYears($('cls'));
 
 // Already logged in? Go to the dashboard.
 getMe().then(me => { if (me) location.replace('dashboard.html'); });

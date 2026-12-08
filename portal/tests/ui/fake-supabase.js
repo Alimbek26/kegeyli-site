@@ -37,6 +37,7 @@
   }
   function rpc(name, a) {
     if (name === 'people') return builder('people');   // set-returning function: filters chain like a table
+    if (name === 'reg_get_code') return Promise.resolve({ data: 'TestCode', error: null });
     let data = null;
     if (name === 'new_academic_year') {
       const cur = D.academic_years.find(y => y.is_current);
