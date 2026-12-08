@@ -1811,6 +1811,7 @@ def home_body(lang, t, i, up):
   </div>
 </section>
 {BLG.home_widget(i, lang, SB_URL, SB_KEY, up, "blog/")}
+{STD.home_widget(i, (SB_URL, SB_KEY), "study/")}
 
 <section id="teachers" class="band alt tband">
   <div class="wrap tbwrap">

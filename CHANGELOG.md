@@ -2,6 +2,26 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-09: Study timer v5 — tabs, tour, class of the week, school numbers (study/, home, dashboard)
+- **Tabs** under the timer: 📊 Progress (calendar, report, badges) · 🗓 Plan (weekly plan, exam) · 🏆 Leaderboard
+  (class of the week + leaderboard) · 👤 Me (account, reminder, backup) · 👩‍🏫 Teacher (staff only) · ❓ How it works.
+  The page remembers the last tab; the calendar is drawn only when its tab is open.
+- **Quick tour** (5 steps with a spotlight) on the first visit; "Show the quick tour again" in ❓.
+- **🏆 Class of the week**: live standings with a countdown to Friday 18:00, past winners. pg_cron `study-challenge`
+  saves the winner every Friday 18:00 (Tashkent) from leaderboard minutes since Monday. Staff get "Share to the
+  channel" with a ready post.
+- **Home page strip** (after the blog): this week's hours, students, minutes today, leading class, last winner.
+  **Portal dashboard card**: my study today (tomatoes vs goal, streak) + school numbers (`portal/dash-study.js`).
+- **Teacher tab**: 👏 praise button per student (6 emojis, ready phrases or own text) → shows on the student's
+  study page and goes to their Telegram; **📑 Report for the director** (any period, this/last month): totals,
+  minutes per day chart, classes, top 20, classes of the week → print/PDF or Excel (CSV); **🖨 Classroom poster**
+  (A4, QR code to the timer or straight into a room with `#room=CODE`).
+- **Rooms**: staff can set ⏰ auto-start (time + days) for permanent rooms (pg_cron `study-room-auto`, every 5 min).
+- Text check: all page texts in a Sheet for teachers to correct.
+- **To switch it on:** run `portal/sql/50-study-school.sql` in the Supabase SQL Editor (safe to run twice).
+- Check: open study/ in a private window → the tour starts; 🏆 tab shows the class race; the home page shows the strip
+  once someone is on the leaderboard; as a teacher open 👩‍🏫 → 👏 a student, make this month's report, print a poster.
+
 ## 2026-12-09: Moon calendar (space/moon/)
 - New Space corner page: a month grid with the Moon drawn as it looks over Kegeyli at 21:00 each evening, % lit,
   exact times of new / first quarter / full / last quarter, dark nights for stargazing (blue dot) and meteor showers.
