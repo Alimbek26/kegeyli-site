@@ -1,8 +1,10 @@
 // Engine simulator worker (STEM lab, lab/engine/). Runs AngeTheGreat's engine-sim (MIT licence), compiled to
 // WebAssembly (enginesim.js/.wasm/.data), off the page's main thread and sends the sound back in small pieces.
-// Messages in: pick {path}, throttle {v}, starter {v}, ignition {v}, gear {v}, clutch {v}, dyno {v}, hold {v, rpm}.
-// Messages out: ready, loaded {rc,name,cyl,disp,red,gears}, audio {f: Float32Array}, stat {...}.
+// Messages in: port {port} (MessagePort to worklet.js), pick {path}, throttle {v}, starter {v}, ignition {v}, gear {v}, clutch {v}, dyno {v}, hold {v, rpm}.
+// Messages out: ready, loaded {rc,name,cyl,disp,red,gears}, audio {f: Float32Array}, stat {...}, geom {g: Float64Array, see es_geom in bridge.cpp}.
 importScripts('enginesim.js');
+let aport = null, abuf = 0, asent = 0;  // direct line to the sound thread (AudioWorklet), when the page has one
+let lastGeom = 0;
 let M = null, running = false, last = 0, busy = 0.5, buf = 0, load = null, quality = 1, baseFreq = 0, lastAdj = 0;
 EngineSim({ print: () => {}, printErr: () => {} }).then(m => {
   M = m; load = M.cwrap('es_load', 'number', ['string']); buf = M._malloc(8192 * 2);
@@ -19,28 +21,37 @@ function pick(path) {
 }
 function tick() {
   if (!running) return;
-  const now = performance.now(), dt = Math.min(0.05, (now - last) / 1000); last = now;
+  const now = performance.now(), wall = Math.min(0.05, (now - last) / 1000); last = now;
+  // with a sound thread: make exactly as much sound as it needs to stay ~150 ms ahead (no gaps, no pile-up)
+  let dt = wall;
+  if (aport) { const need = 6600 - (abuf + asent); dt = Math.max(0, Math.min(0.025, need / 44100)); if (dt < 0.003) { busy *= 0.99; setTimeout(tick, 4); return; } }
   const t0 = performance.now();
   M._es_frame(dt);
   const work = (performance.now() - t0) / 1000;
-  busy = busy * 0.95 + 0.05 * (dt > 0 ? work / dt : 0);
+  busy = busy * 0.95 + 0.05 * (wall > 0 ? Math.min(2, work / Math.max(wall, dt)) : 0);
   // this computer is too slow: lower the physics rate step by step (the sound gets a little rougher)
-  if (busy > 0.85 && quality > 0.3 && now - lastAdj > 1000) { quality *= 0.85; M._es_set_frequency(Math.round(baseFreq * quality)); lastAdj = now; busy = 0.6; }
+  if ((busy > 0.85 || (aport && abuf + asent < 900)) && quality > 0.3 && now - lastAdj > 1000) { quality *= 0.85; M._es_set_frequency(Math.round(baseFreq * quality)); lastAdj = now; busy = 0.6; }
   else if (busy < 0.45 && quality < 1 && now - lastAdj > 3000) { quality = Math.min(1, quality / 0.85); M._es_set_frequency(Math.round(baseFreq * quality)); lastAdj = now; }
   let n; const out = [];
   while ((n = M._es_read_audio(8192, buf)) > 0) out.push(M.HEAP16.slice(buf >> 1, (buf >> 1) + n));
   if (out.length) {
     const len = out.reduce((a, b) => a + b.length, 0), f = new Float32Array(len); let k = 0;
     for (const a of out) for (let i = 0; i < a.length; i++) f[k++] = a[i] / 32768;
-    postMessage({ t: 'audio', f }, [f.buffer]);
+    if (aport) { asent += f.length; aport.postMessage({ f }, [f.buffer]); } else postMessage({ t: 'audio', f }, [f.buffer]);
+  }
+  if (now - lastGeom > 15) {   // the moving parts, ~60 times a second, for the engine picture
+    lastGeom = now; const gp = M._es_geom(), gn = M._es_geom_size();
+    const g = M.HEAPF64.slice(gp >> 3, (gp >> 3) + gn); postMessage({ t: 'geom', g }, [g.buffer]);
   }
   postMessage({ t: 'stat', rpm: M._es_rpm(), map: M._es_manifold_kpa(), tq: M._es_torque_nm(), kw: M._es_power_kw(), busy, q: quality,
     freq: M._es_frequency(), ign: M._es_ignition_on(), gear: M._es_gear_get(), clutch: M._es_clutch_get(), kmh: M._es_speed_kmh(),
-    dyno: M._es_dyno_on(), dynoRpm: M._es_dyno_rpm() });
+    dyno: M._es_dyno_on(), dynoRpm: M._es_dyno_rpm(), ab: aport ? abuf : -1 });
   setTimeout(tick, 4);
 }
 onmessage = e => {
-  const d = e.data; if (!M) return;
+  const d = e.data;
+  if (d.t === 'port') { aport = d.port; aport.onmessage = m => { abuf = m.data.b; asent = 0; }; return; }
+  if (!M) return;
   if (d.t === 'pick') pick(d.path);
   else if (!running) return;
   else if (d.t === 'throttle') M._es_throttle(d.v);

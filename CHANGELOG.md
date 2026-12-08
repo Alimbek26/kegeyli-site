@@ -14,6 +14,18 @@ Newest first. Each entry: what changed, and how to check it yourself.
 - Everything stays in the student's own browser (localStorage `kqm_gpa_v1`); no database changes.
 - **How to check:** open kegeyliqm.uz/abroad/gpa/, press "Fill with sample": the dial should show 3.74 (A−), grade 11
   should show 3.85. Switch the language and the labels change.
+## 2026-12-08: Engine simulator: moving engine picture, smoother sound (lab/engine/)
+- Sound: now played on the browser's own audio thread (files/enginesim/worklet.js), fed straight from the engine
+  worker, and the engine makes exactly as much sound as is being played (about 0.15 s ahead). This removes the
+  buzzing/crackling ("phone vibration" sound) that came from gaps in the old sound path. If the buffer ever runs
+  dry it fades out softly instead of clicking. Old browsers without AudioWorklet still use the old path.
+- New moving cross-section above the gauges, drawn from the simulation's own parts like the desktop app: cylinder
+  banks (inline, V, flat/boxer, radial), pistons with rings, connecting rods, crankshaft with counterweights, intake
+  (blue) and exhaust (orange) valves opening by the real cam lift, spark plug flash, gas colour by temperature and an
+  orange flash when a cylinder burns. Cylinders behind the front one are drawn faded.
+- bridge.cpp: new es_geom() (all positions in one array); WebAssembly rebuilt.
+- Check: kegeyliqm.uz/lab/engine/ → Start: the pistons move with the engine; try the V8, the Subaru (flat) and the
+  Radial-5. The sound should be steady, with no buzz. Test: `python3 portal/tests/ui/check_enginesim.py`.
 
 ## 2026-12-08: School library in the portal (library.html)
 - New "Kitapxana / Library" item in the portal menu, for every student and teacher.

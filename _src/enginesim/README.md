@@ -8,7 +8,8 @@ page itself (pictures, gauges, Web Audio).
 
 The finished files live in `files/enginesim/` and are committed as they are (the website build does not compile C++):
 `enginesim.js` + `enginesim.wasm` (the program), `enginesim.data` (engine scripts and exhaust sound samples),
-`worker.js` (runs the engine off the page's main thread and sends the sound back).
+`worker.js` (runs the engine off the page's main thread), `worklet.js` (plays the sound on the audio thread; the
+worker sends sound to it directly and makes exactly as much as is played).
 
 ## Rebuild (only needed when changing the C++ side)
 
@@ -25,7 +26,7 @@ flex -o $WORK/gen/scanner.auto.cpp --header-file=$WORK/gen/scanner.auto.h flex-b
 bison -o $WORK/gen/parser.auto.cpp --defines=$WORK/gen/parser.auto.h flex-bison/specification.y
 sh <repo>/_src/enginesim/build.sh native   # optional: $WORK/out/native/es assets/main.mr out.wav (run inside engine-sim/)
 sh <repo>/_src/enginesim/build.sh web      # makes $WORK/out/web/enginesim.{js,wasm,data}
-cp $WORK/out/web/enginesim.* <repo>/files/enginesim/ && cp <repo>/_src/enginesim/worker.js <repo>/files/enginesim/
+cp $WORK/out/web/enginesim.* <repo>/files/enginesim/ && cp <repo>/_src/enginesim/worker.js <repo>/_src/enginesim/worklet.js <repo>/files/enginesim/
 ```
 
 ## What the patches change (all small, none change the physics)

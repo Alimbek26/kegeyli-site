@@ -25,7 +25,7 @@ if [ "$1" = web ]; then
   cp -r $ES/es/. $WORK/out/fs/es/; cp -r $ES/assets/engines $ES/assets/themes $WORK/out/fs/assets/ 2>/dev/null || true
   cp $ES/assets/main.mr $WORK/out/fs/assets/
   em++ $OBJ -O3 -o $WORK/out/web/enginesim.js -s MODULARIZE=1 -s EXPORT_NAME=EngineSim -s ALLOW_MEMORY_GROWTH=1 -s INITIAL_MEMORY=67108864 \
-    -s EXPORTED_FUNCTIONS='["_es_load","_es_name","_es_throttle","_es_starter","_es_ignition","_es_ignition_on","_es_gear","_es_dyno","_es_dyno_hold","_es_dyno_on","_es_dyno_rpm","_es_gear_get","_es_gear_count","_es_clutch","_es_clutch_get","_es_speed_kmh","_es_frame","_es_read_audio","_es_rpm","_es_manifold_kpa","_es_torque_nm","_es_power_kw","_es_redline","_es_cylinders","_es_displacement_l","_es_latency","_es_set_frequency","_es_frequency","_malloc","_free"]' \
+    -s EXPORTED_FUNCTIONS='["_es_load","_es_name","_es_throttle","_es_starter","_es_ignition","_es_ignition_on","_es_gear","_es_dyno","_es_dyno_hold","_es_dyno_on","_es_dyno_rpm","_es_gear_get","_es_gear_count","_es_clutch","_es_clutch_get","_es_speed_kmh","_es_geom","_es_geom_size","_es_crank_journal_angle","_es_frame","_es_read_audio","_es_rpm","_es_manifold_kpa","_es_torque_nm","_es_power_kw","_es_redline","_es_cylinders","_es_displacement_l","_es_latency","_es_set_frequency","_es_frequency","_malloc","_free"]' \
     -s EXPORTED_RUNTIME_METHODS='["ccall","cwrap","UTF8ToString","FS"]' -s DISABLE_EXCEPTION_CATCHING=0 \
     --preload-file $WORK/out/fs@/
 fi
