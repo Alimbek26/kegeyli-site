@@ -59,3 +59,9 @@ within 0.3 s); otherwise it runs on the clock. Starter times count simulated sec
 worker stops answering for 4 s while the page is visible, the page starts a fresh worker with the same engine (watchdog,
 max 3 times in a row). A WebAssembly error in a frame is reported to the page (`crash`) instead of freezing.
 Debugging: native AddressSanitizer build (clang + libclang-rt-18-dev) and Emscripten's `-fsanitize=address` both work.
+
+## Caching and versions (Dec 2026)
+The page loads `worker.js?v=<VER>&s=<wasm bytes>,<data bytes>`; VER is a hash of the five files in files/enginesim/
+(computed in `_src/enginesim.py` at build time). The worker fetches the .wasm and .data itself (with a progress
+message), keeps them in Cache Storage `es-files-<VER>` and deletes older `es-files-*` caches. After rebuilding the
+WebAssembly files nothing else needs changing: the new hash makes every browser download the new files once.

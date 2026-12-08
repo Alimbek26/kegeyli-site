@@ -1,6 +1,7 @@
 """Piston engine simulator page (lab/engine/, _src/enginesim.py + files/enginesim/) on the BUILT site, in headless Chrome.
 Checks: the WebAssembly engine loads, Start → idle, throttle → revs, sound pieces arrive, gears, dyno button,
-keyboard (R = full throttle), switching engine, the lab hub card, 4 languages, 360/1280 px, no JS errors, no sideways scroll.
+keyboard (R = full throttle), switching engine, the lab hub card, 4 languages, 360/1280 px, no JS errors, no sideways scroll;
+files kept in Cache Storage, missions, dyno comparison, driving mode (desktop + phone sideways), the printable worksheet.
 Run `python3 _src/build.py` first. Usage: python3 portal/tests/ui/check_enginesim.py [output folder]"""
 import http.server, os, re, socketserver, sys, threading
 from playwright.sync_api import sync_playwright
@@ -91,11 +92,18 @@ with sync_playwright() as pw:
     p.select_option('#esEng', 'engines/atg-video-2/01_subaru_ej25_eh.mr')
     p.wait_for_function("document.getElementById('esSt').textContent.indexOf('Subaru')>=0", timeout=30000)
     p.wait_for_timeout(3500); expect(rpm(p) > 300, f'Subaru did not start: {rpm(p)}')
-    # watchdog: freeze the engine worker on purpose (pause it while the page is visible) -> after 4 s the page starts a
-    # fresh worker with the same engine
+    # a stray "pause" while the page is visible: the page asks the worker (ping), gets an answer and simply resumes it
     p.evaluate("ESIM.worker.postMessage({t:'pause',v:true})")
+    p.evaluate('window.__w0 = ESIM.worker')
+    try: p.wait_for_function("ESIM.worker===window.__w0 && performance.now()-0>0 && ESIM.state().rpm>300 && (ESIM.state().simT||0) > 0", timeout=20000)
+    except Exception: pass
+    p.wait_for_timeout(9000)
+    expect(p.evaluate('ESIM.worker===window.__w0') and rpm(p) > 300, f'stray pause: engine not resumed in place (rpm {rpm(p)})')
+    # watchdog: really freeze the engine worker (busy for 12 s) -> it does not answer the ping, so the page starts a
+    # fresh worker with the same engine
+    p.evaluate("ESIM.worker.postMessage({t:'hang',ms:12000})")
     try:
-        p.wait_for_function("document.getElementById('esSt').textContent.indexOf('restarting')>=0", timeout=15000)
+        p.wait_for_function("document.getElementById('esSt').textContent.indexOf('restarting')>=0", timeout=20000)
         p.wait_for_function("document.getElementById('esSt').textContent.indexOf('Subaru')>=0 && (ESIM.state().simT||0) < 30 && ESIM.state().rpm > 300", timeout=60000)
     except Exception: pass
     expect('Subaru' in p.inner_text('#esSt') and rpm(p) > 300, f'watchdog did not bring the engine back: {p.inner_text("#esSt")} rpm {rpm(p)}')
@@ -128,6 +136,46 @@ with sync_playwright() as pw:
     # the lab hub card
     ctx, p, errs = open_page(br, 'lab/', 360)
     expect(p.query_selector('a.gmcard[href*="engine/"]') is not None, 'no engine card on the lab hub'); check(p, errs, 'lab hub'); ctx.close()
+    # file cache, missions, dyno comparison, driving mode (desktop), then driving mode on a phone held sideways
+    import json
+    ctx, p, errs = open_page(br, 'en/lab/engine/', 1280); reqs = []; ctx.on('request', lambda r: reqs.append(r.url))
+    p.wait_for_function("!document.getElementById('esStart').disabled", timeout=40000)
+    expect(any(k.startswith('es-files-') for k in p.evaluate('caches.keys()')), 'simulator files not kept in Cache Storage')
+    curve = lambda pk, red: {str(r): [pk * 9549 / r * 0.9, pk * (1 - ((r - red * 0.85) / red) ** 2)] for r in range(1000, red, 100)}
+    fake = {'engines/atg-video-2/01_subaru_ej25_eh.mr': curve(140, 6500), 'engines/atg-video-2/10_lfa_v10.mr': curve(410, 9000)}
+    p.evaluate('localStorage.setItem("es_dyno_v1", %s)' % json.dumps(json.dumps(fake))); p.reload(); reqs.clear()
+    p.wait_for_function("!document.getElementById('esStart').disabled", timeout=40000)
+    expect(not [u for u in reqs if u.split('?')[0].endswith(('.wasm', '.data'))], 'second visit downloaded the simulator files again')
+    p.select_option('#esEng', 'engines/atg-video-2/07_gm_ls.mr'); p.click('#esStart')
+    p.wait_for_function('ESIM.info() && ESIM.state().rpm > 400', timeout=30000)
+    try: p.wait_for_function('ESIM.missions()[0]', timeout=40000)
+    except Exception: problems.append('mission "idle 10 s" not completed')
+    p.keyboard.down('KeyR')
+    try: p.wait_for_function('ESIM.missions()[1]', timeout=15000)
+    except Exception: problems.append('mission "rev to 5000" not completed')
+    p.keyboard.up('KeyR')
+    expect(p.evaluate("document.getElementById('esMsN').textContent") != '0', 'mission counter not updated')
+    p.click('#esDyCmp'); p.wait_for_timeout(500)
+    expect(p.evaluate("document.querySelectorAll('#esDyL li').length") == 2, 'compare chart legend should list 2 engines')
+    p.click('#esDrv'); p.wait_for_timeout(800)
+    expect(p.evaluate("document.getElementById('esTop').classList.contains('es-drive')"), 'driving mode did not open')
+    vr = p.evaluate("(function(){var r=document.getElementById('esView').getBoundingClientRect();return [r.width,r.height]})()")
+    expect(vr[0] > 500 and vr[1] > 400, f'driving mode picture too small {vr}')
+    p.screenshot(path=os.path.join(OUT, 'drive-1280.png')); p.keyboard.press('Escape'); p.wait_for_timeout(300)
+    expect(not p.evaluate("document.getElementById('esTop').classList.contains('es-drive')"), 'Escape did not leave driving mode')
+    check(p, errs, 'features 1280'); ctx.close()
+    ctx = br.new_context(viewport={'width': 844, 'height': 390}, is_mobile=True, has_touch=True); p = ctx.new_page(); errs = []; p.on('pageerror', lambda e: errs.append(str(e)))
+    p.goto(BASE + 'en/lab/engine/'); p.wait_for_function("!document.getElementById('esStart').disabled", timeout=40000)
+    p.click('#esStart'); p.wait_for_function('ESIM.info() && ESIM.state().rpm > 300', timeout=30000); p.click('#esDrv'); p.wait_for_timeout(800)
+    inview = p.evaluate("['esView','esTach','esThr','esGu','esCl2'].every(function(i){var r=document.getElementById(i).getBoundingClientRect();return r.width>0&&r.top>=0&&r.bottom<=innerHeight+1})")
+    expect(inview, 'driving mode (phone sideways): picture, gauge and controls not all on screen')
+    p.screenshot(path=os.path.join(OUT, 'drive-844x390.png')); check(p, errs, 'drive phone'); ctx.close()
+    # worksheet page
+    ctx, p, errs = open_page(br, 'en/lab/engine/worksheet/', 1280)
+    expect(p.query_selector('.ew-task') is not None and p.query_selector('a[href*="lab/engine/"]') is not None, 'worksheet page incomplete')
+    p.pdf(path=os.path.join(OUT, 'worksheet.pdf'), format='A4'); check(p, errs, 'worksheet'); ctx.close()
+    for lg in ('', 'ru/', 'uz/'):
+        ctx, p, errs = open_page(br, lg + 'lab/engine/worksheet/', 360); check(p, errs, f'worksheet {lg or "kaa"} 360'); ctx.close()
     br.close()
 
 print('\n'.join(problems) if problems else f'ALL PASSED (piston engine simulator). Screenshots: {OUT}')

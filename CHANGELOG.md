@@ -14,6 +14,30 @@ Newest first. Each entry: what changed, and how to check it yourself.
 - **How to check:** register a test student with a picked name but don't open the email: the name is still in the
   class list. Open the email: the name disappears from the list and the account shows the student's school record.
 
+## 2026-12-09: Piston engine part 2: driving mode, missions, engine comparison, worksheet, faster loading; jet bar on phones
+- **Driving mode** (lab/engine/, button ⛶ or key F): full screen with the engine picture, speedometer and controls on
+  one screen; on phones it asks to turn sideways. ✕ or Esc leaves it.
+- **Missions**: 9 tasks (idle 10 s, rev to 5 000, pull away, 0–100 km/h with best time, top gear, steady 3 000 rpm,
+  dyno run, compare engines, start an aircraft engine). Progress is kept on the device (localStorage `es_missions_v1`);
+  no leaderboard yet (that would need a new SQL file — ask first).
+- **Compare engines**: dyno runs are now kept on the device (`es_dyno_v1`); the "Compare" button draws the power
+  curves of every measured engine on one chart with a legend.
+- **Worksheet** lab/engine/worksheet/ (`_src/enginesheet.py`, prefix `ew-`): 7 tasks + reflection, A4 2 pages,
+  teacher's answer notes (printed only if opened). Linked from the simulator page.
+- **Faster loading**: the worker keeps the 1.4 MB of simulator files in the browser's Cache Storage, named by a version
+  made from the files (`VER` in enginesim.py), so the second visit loads nothing; a progress bar shows the first download.
+  The site's offline worker (sw.js) now skips files/enginesim/ (no double copy).
+- **"Engine froze" fix** (the rare Merlin / restart problem): the cause was the page's safety restart, not the engine.
+  When the page itself was busy for a few seconds, it read the engine's silence as a crash and replaced a healthy engine
+  again and again. Now the page first asks the engine "are you alive?" (ping) and restarts it only if there is no answer;
+  a stray pause is simply resumed. Also: old sound is dropped when a new engine starts, a long sound backlog is trimmed
+  instead of making the engine wait, and an engine-loop error is reported instead of silently stopping (worker.js, worklet.js).
+  Test `check_enginesim.py` now freezes the worker for real (`hang`, tests only).
+- **Jet engine on phones**: the throttle bar now sits under the gauges and stays pinned to the bottom of the screen,
+  with Start / Shut down and live spool % and thrust.
+- Check: kegeyliqm.uz/lab/engine/ → press ⛶ Driving mode (on a phone, turn it sideways); let the engine idle 10 s and
+  see the first mission tick; run the dyno on two engines and press "Compare"; open the worksheet link and press Print;
+  reload the page — it should start loading almost at once. Jet: kegeyliqm.uz/lab/jet-engine/ on a phone, scroll the gauges.
 ## 2026-12-09: Registration part 2 — Google sign-in, name from the class list, admin password reset
 - **Continue with Google** on the login and registration pages. A new Google account lands on the dashboard and is
   asked once: student or teacher, class, name (from the list). Students get in at once; teachers wait for approval.

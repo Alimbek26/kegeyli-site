@@ -7,8 +7,11 @@ class EsOut extends AudioWorkletProcessor {
     super();
     this.buf = new Float32Array(1 << 16); this.r = 0; this.w = 0; this.n = 0;
     this.playing = false; this.last = 0; this.src = null; this.tick = 0;
-    this.port.onmessage = e => { if (e.data && e.data.port) { this.src = e.data.port; this.src.onmessage = m => this.push(m.data.f); } };
+    // a new line from the engine worker (first start or a restarted worker): forget the old engine's sound
+    this.port.onmessage = e => { if (e.data && e.data.port) { this.src = e.data.port; this.r = this.w = this.n = 0; this.playing = false; this.src.onmessage = m => this.msg(m.data); } };
   }
+  // trim {keep}: the buffer got too long (the sound would lag behind the engine): drop the oldest part
+  msg(d) { if (d.trim !== undefined) { if (this.n > d.trim) { this.r = (this.r + this.n - d.trim) & (this.buf.length - 1); this.n = d.trim; } } else this.push(d.f); }
   push(f) {
     if (!f) return;
     const cap = this.buf.length;
