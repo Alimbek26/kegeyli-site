@@ -47,7 +47,11 @@ the database schema or deleting data. Never commit secrets. Keep CHANGELOG.md up
   `lib_return` (also "lost": copies − 1), `lib_reopen`, `lib_extend`, `lib_request`, `lib_request_set`. Free copies for
   members: `lib_avail()`; website-safe list without names: `lib_public_list()`. pg_cron `library-late` runs
   `lib_remind_late()` daily 09:10 Tashkent. Website catalogue: `_src/library.py` (library/, prefix `lbs-`, styles in
-  style.css) reads `lib_public_list()` live; its "Ask" button opens `portal/library.html#b<id>`. Imports dedupe on `import_key` (`imp:` + hash of title|author|isbn).
+  style.css) reads `lib_public_list()` live; its "Ask" button opens `portal/library.html#b<id>`. Import wizard + covers tool: `portal/library-tools.js`
+  (prefixes `lbw-`/`lbc-`, labels `lb_w_*`/`lb_cv_*`); saving through `lib_import()` / `lib_import_undo()` (`portal/sql/44-library-import.sql`:
+  `library_imports` batches with a snapshot of updated books, `library_books.import_batch`). New books dedupe on `import_key`
+  (`imp:` + hash of title|author|isbn); matching in the page: import_key → ISBN → title+author, "similar" by title letters.
+  Own covers live in R2 (`https://files.kegeyliqm.uz/library/…`, files function purpose `library`); Open Library covers are copied there.
 - **Psychologist**: portal `psych.html`/`psych.js` (labels `psych-i18n.js`, prefix `py_`; styles `psych.css`, prefix `py-`),
   database `portal/sql/43-psych.sql`. Psychologist = `psy_staff` row for a TEACHER account (`psy_is_psy()`; admin
   accounts never qualify, so the admin cannot read notes). Notes (`psy_notes`) are readable only by their writer.

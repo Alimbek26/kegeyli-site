@@ -17,10 +17,10 @@ problems = []
 D = lambda n: (date.today() + timedelta(days=n)).isoformat()
 
 BOOKS = [
-  {'id': 1, 'title': 'Algebra 7-klass', 'author': 'Mısal Avtor', 'isbn': None, 'lang': 'uz', 'category': 'Darslik', 'grade': '7', 'shelf': 'A-1', 'copies': 2, 'archived': False, 'import_key': None},
+  {'id': 1, 'title': 'Algebra 7-klass', 'author': 'Mısal Avtor', 'isbn': '9789943000001', 'lang': 'uz', 'category': 'Darslik', 'grade': '7', 'shelf': 'A-1', 'copies': 2, 'archived': False, 'import_key': None},
   {'id': 2, 'title': 'Qaraqalpaq ertekleri', 'author': 'Xalıq dóretpesi', 'isbn': None, 'lang': 'kaa', 'category': 'Balalar ádebiyatı', 'grade': None, 'shelf': 'B-2', 'copies': 1, 'archived': False, 'import_key': None,
    'description': 'Mısal ushın jazılǵan qısqasha maǵlıwmat.'},
-  {'id': 3, 'title': 'English Grammar in Practice', 'author': 'Example Author', 'isbn': None, 'lang': 'en', 'category': 'Foreign languages', 'grade': '9-11', 'shelf': 'C-1', 'copies': 5, 'archived': False, 'import_key': None},
+  {'id': 3, 'title': 'English Grammar in Practice', 'author': 'Example Author', 'isbn': '9780000000001', 'lang': 'en', 'category': 'Foreign languages', 'grade': '9-11', 'shelf': 'C-1', 'copies': 5, 'archived': False, 'import_key': None},
   {'id': 4, 'title': 'Eski fizika', 'author': None, 'isbn': None, 'lang': 'ru', 'category': None, 'grade': None, 'shelf': None, 'copies': 0, 'archived': True, 'import_key': None},
 ]
 LOANS = [
@@ -43,9 +43,25 @@ window.__RPCFN = (function () {
     member_cards: (a) => a.ids.map(id => ({ id, full_name: id.endsWith('d2') ? 'Ekinshi Oqıwshı' : id.endsWith('d1') ? 'Testova Aygúl' : 'Kitapxanashı Mısal', class_name: id.endsWith('d2') ? '6-A' : null, role: id.includes('d') ? 'student' : 'teacher' })),
     lib_readers: (a) => [{ kind: 'student', id: 's-9', name: 'MISALOVA DILNAZA', cls: '8-A' }, { kind: 'staff', id: 'u-t9', name: 'Ustazova Zarina', cls: null }],
     lib_issue: () => 99, lib_return: () => null, lib_extend: () => null, lib_reopen: () => null,
-    lib_request: () => 31, lib_request_set: () => null
+    lib_request: () => 31, lib_request_set: () => null,
+    lib_import: (a) => ({ id: 7, added: a.p_rows.filter(r => !r.id).length, updated: a.p_rows.filter(r => r.id).length, skipped: 0 }),
+    lib_import_undo: () => ({ deleted: 2, kept: 0, restored: 2 })
   };
 })();"""
+
+def _png(w=60, h=90):   # a small noisy picture (bigger than 1.5 KB, like a real cover)
+    import zlib, struct, random
+    random.seed(1)
+    raw = b''.join(b'\x00' + bytes(random.randrange(256) for _ in range(w * 3)) for _ in range(h))
+    ch = lambda t, d: struct.pack('>I', len(d)) + t + d + struct.pack('>I', zlib.crc32(t + d) & 0xffffffff)
+    return b'\x89PNG\r\n\x1a\n' + ch(b'IHDR', struct.pack('>IIBBBBB', w, h, 8, 2, 0, 0, 0)) + ch(b'IDAT', zlib.compress(raw)) + ch(b'IEND', b'')
+PNG = _png()
+def files_fn(route):
+    if route.request.method == 'OPTIONS':
+        return route.fulfill(status=200, body='', headers={'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': '*', 'Access-Control-Allow-Methods': 'POST'})
+    b = json.loads(route.request.post_data or '{}')
+    out = {'id': 'f1', 'upload_url': 'https://r2.test/put', 'headers': {'Content-Type': 'image/png'}} if b.get('action') == 'sign-upload' else {'id': 'f1', 'status': 'ready', 'public_url': 'https://files.kegeyliqm.uz/library/2026/12/x-cover.jpg'}
+    route.fulfill(status=200, body=json.dumps(out), content_type='application/json', headers={'Access-Control-Allow-Origin': '*'})
 
 class Quiet(http.server.SimpleHTTPRequestHandler):
     def __init__(self, *a, **k): super().__init__(*a, directory=ROOT, **k)
@@ -57,10 +73,15 @@ BASE = f'http://127.0.0.1:{port}/portal/'
 def open_page(br, page, lang, role, width):
     ctx = br.new_context(viewport={'width': width, 'height': 860}, device_scale_factor=1, is_mobile=width <= 420, has_touch=width <= 420)
     data = json.dumps({'notifications': [], 'library_books': BOOKS, 'library_loans': LOANS, 'library_requests': REQS,
-                       'library_staff': [{'profile_id': '00000000-0000-0000-0000-0000000000c1', 'created_at': '2026-12-08T10:00:00Z'}]})
+                       'library_staff': [{'profile_id': '00000000-0000-0000-0000-0000000000c1', 'created_at': '2026-12-08T10:00:00Z'}],
+                       'library_imports': [{'id': 5, 'source': 'kitaplar.xlsx', 'added': 120, 'updated': 4, 'created_by': '00000000-0000-0000-0000-0000000000c1', 'created_at': '2026-12-07T10:00:00Z', 'undone_at': None}]})
     ctx.add_init_script(f"window.__DATA = {data}; window.__ROLE = '{role}'; localStorage.setItem('portal-lang', '{lang}');" + RPC)
     ctx.route(re.compile(r'https://cdn\.jsdelivr\.net/npm/@supabase/.*'), lambda r: r.fulfill(body=FAKE, content_type='application/javascript'))
-    ctx.route(re.compile(r'https://(fonts\.(googleapis|gstatic)\.com|covers\.openlibrary\.org)/.*'), lambda r: r.abort())
+    ctx.route(re.compile(r'https://fonts\.(googleapis|gstatic)\.com/.*'), lambda r: r.abort())
+    ctx.route(re.compile(r'https://covers\.openlibrary\.org/.*'), lambda r: r.fulfill(body=PNG, content_type='image/png', headers={'Access-Control-Allow-Origin': '*'}))
+    ctx.route(re.compile(r'https://openlibrary\.org/api/books.*'), lambda r: r.fulfill(body=json.dumps({'ISBN:9780140449136': {'title': 'Ignored', 'publishers': [{'name': 'Penguin'}], 'publish_date': '2003', 'cover': {'large': 'https://covers.openlibrary.org/b/id/1-L.jpg'}}}), content_type='application/json', headers={'Access-Control-Allow-Origin': '*'}))
+    ctx.route(re.compile(r'https://[a-z0-9]+\.supabase\.co/functions/v1/files'), files_fn)
+    ctx.route(re.compile(r'https://r2\.test/.*'), lambda r: r.fulfill(status=200, body='', headers={'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Methods': 'PUT', 'Access-Control-Allow-Headers': '*'}))
     p = ctx.new_page(); errs = []
     p.on('pageerror', lambda e: errs.append(str(e)))
     p.on('console', lambda m: m.type == 'error' and 'net::ERR' not in m.text and errs.append(m.text))
@@ -166,16 +187,79 @@ with sync_playwright() as pw:
     p.click('#eSave'); p.wait_for_timeout(300)
     ins = [w for w in writes(p) if w['name'] == 'library_books' and w['op'] == 'insert']
     expect(ins and ins[0]['v']['title'] == 'Fizika 8' and ins[0]['v']['copies'] == 30 and ins[0]['v']['lang'] == 'kaa', f'add book wrong: {ins}')
-    # import a pasted table (with a header in Uzbek and one row without a title)
-    p.click('#aImp'); p.wait_for_timeout(200)
-    p.fill('#mPaste', 'Kitob nomi\tMuallif\tSoni\tTil\nOna tili 5\tA. Avtor\t40\tO‘zbek\n\tbos qatar\t1\t\nRusskiy yazyk\tB. Avtor\t12\tRus tili')
-    p.wait_for_timeout(200)
-    p.screenshot(path=f'{OUT}/import-kaa.png')
-    p.click('#mGo'); p.wait_for_timeout(400)
-    up = [w for w in writes(p) if w['name'] == 'library_books' and w['op'] == 'upsert']
-    rows = up[0]['v'] if up else []
-    expect(len(rows) == 2 and rows[0]['copies'] == 40 and rows[0]['lang'] == 'uz' and rows[1]['lang'] == 'ru' and rows[0]['import_key'].startswith('imp:'), f'import wrong: {rows}')
     check(p, errs, 'librarian tools'); ctx.close()
+
+    # ===== import wizard =====
+    ctx, p, errs = open_page(br, 'library.html', 'en', 'teacher', 1280)
+    p.click('#aImp'); p.wait_for_timeout(300)
+    expect(p.query_selector('.lbw-hrow') is not None and p.query_selector('[data-undo-imp="5"]') is not None, 'wizard: recent imports with an undo button missing')
+    p.screenshot(path=f'{OUT}/wizard-1-en.png')
+    p.click('.lbw-paste summary')
+    p.fill('#wPaste', 'Kitob nomi\tMuallif\tISBN\tSoni\tTil\n'
+        'Algebra 7-klass\tMısal Avtor\t\t40\t\n'                 # existing book (title + author): copies 2 -> 40
+        'Ona tili 5\tA. Avtor\t9780140449136\t25\tO‘zbek\n'      # new, with an ISBN
+        '\tbos qatar\t\t1\t\n'                                    # problem: no title
+        'Qaraqalpaq ertekleri\tBasqa Jazıwshı\t\t3\tqaraqalpaq\n'  # similar to an existing title
+        'Ona tili 5\tA. Avtor\t9780140449136\t25\t\n'            # repeated row: problem
+        'English Grammar in Practice\tExample Author\t\t5\t\n')  # no change
+    p.click('#wPasteGo'); p.wait_for_timeout(300)
+    chips = {b.get_attribute('data-f'): b.inner_text().split()[0] for b in p.query_selector_all('[data-f]')}
+    expect(chips == {'all': '6', 'new': '1', 'upd': '1', 'dup': '1', 'bad': '2', 'same': '1'}, f'wizard: rows sorted wrong {chips}')
+    expect('2 → 40' in p.inner_text('#wr2').replace('\n', ' '), 'wizard: update should show copies 2 → 40')
+    expect(p.query_selector('#wr4 [data-on]').is_disabled(), 'wizard: a row with a problem cannot be selected')
+    p.screenshot(path=f'{OUT}/wizard-2-en.png')
+    # fix the row without a title
+    p.fill('#wr4 [data-k="title"]', 'Fizika 9'); p.press('#wr4 [data-k="title"]', 'Tab'); p.wait_for_timeout(200)
+    expect('New' in p.inner_text('#wr4'), 'wizard: fixing the title should make the row "New"')
+    # similar book: update the existing one instead
+    p.select_option('#wr5 [data-act]', 'upd'); p.wait_for_timeout(200)
+    # fill from ISBN (Open Library answer is faked)
+    p.click('#wIsbn'); p.wait_for_timeout(600)
+    expect(p.query_selector('#wr3 .lbw-fillnote') is not None and 'Publisher' in p.inner_text('#wr3 .lbw-fillnote'), 'wizard: ISBN fill should mark the filled cells')
+    expect('3 new' in p.inner_text('#wSum') or '2 new' in p.inner_text('#wSum'), f'wizard summary: {p.inner_text("#wSum")}')
+    p.click('#wGo'); p.wait_for_timeout(1500)
+    sent = rpcs(p, 'lib_import')
+    rows = sent[0]['p_rows'] if sent else []
+    adds = [r for r in rows if 'id' not in r]; upds = [r for r in rows if 'id' in r]
+    expect(sorted(r['title'] for r in adds) == ['Fizika 9', 'Ona tili 5'] and all(r['import_key'].startswith('imp:') for r in adds), f'wizard: new books sent wrong {adds}')
+    expect(any(r['title'] == 'Ona tili 5' and r.get('publisher') == 'Penguin' and r['lang'] == 'uz' and r['copies'] == 25 for r in adds), f'wizard: ISBN details not sent {adds}')
+    expect({'id': 1, 'copies': 40} in upds and any(r['id'] == 2 and r.get('author') == 'Basqa Jazıwshı' and r.get('copies') == 3 for r in upds), f'wizard: updates sent wrong {upds}')
+    expect(sent and sent[0]['p_source'], 'wizard: source name missing')
+    expect(p.query_selector('.lbw-tile.new') is not None and p.query_selector('.lbw-tile.cov') is not None, 'wizard: done screen should show added and covers saved')
+    covs = [w for w in writes(p) if w['name'] == 'library_books' and w['op'] == 'update' and 'cover_url' in w['v']]
+    expect(covs and covs[0]['v']['cover_url'].startswith('https://files.kegeyliqm.uz/'), f'wizard: cover not copied to our storage {covs}')
+    p.screenshot(path=f'{OUT}/wizard-3-en.png')
+    p.click('#wUndo'); p.wait_for_timeout(200); p.click('dialog.ask button[value="1"]'); p.wait_for_timeout(400)
+    expect(rpcs(p, 'lib_import_undo') == [{'p_id': 7}], f'wizard: undo not sent {rpcs(p, "lib_import_undo")}')
+    check(p, errs, 'import wizard'); ctx.close()
+
+    # wizard on a phone
+    ctx, p, errs = open_page(br, 'library.html', 'kaa', 'teacher', 360)
+    p.click('#aImp'); p.wait_for_timeout(200); p.click('.lbw-paste summary')
+    p.fill('#wPaste', 'Atı\tAvtorı\tNusqa\nJańa kitap\tAvtor\t3'); p.click('#wPasteGo'); p.wait_for_timeout(300)
+    expect(p.query_selector('.lbw-src .badge') is None and len(p.query_selector_all('.lbw-r')) == 1, 'wizard: Karakalpak column names (Atı, Avtorı, Nusqa) not recognised')
+    p.screenshot(path=f'{OUT}/wizard-2-kaa-360.png')
+    check(p, errs, 'wizard phone'); ctx.close()
+
+    # ===== covers tool =====
+    ctx, p, errs = open_page(br, 'library.html', 'en', 'teacher', 1280)
+    p.click('#aCov'); p.wait_for_timeout(300)
+    p.click('[data-tab="isbn"]'); p.wait_for_timeout(200)
+    expect('Copy 2' in p.inner_text('#cvGo'), f'covers: 2 books with an ISBN should be waiting ({p.inner_text("#cvGo")})')
+    p.click('#cvGo'); p.wait_for_timeout(1200)
+    expect(len([w for w in writes(p) if w['name'] == 'library_books' and w['op'] == 'update' and 'cover_url' in w['v']]) == 2, 'covers: ISBN copy did not save 2 covers')
+    p.click('[data-tab="photos"]'); p.wait_for_timeout(200)
+    p.set_input_files('#cvFile', [{'name': '9780000000001.jpg', 'mimeType': 'image/png', 'buffer': PNG}, {'name': 'shelf photo.jpg', 'mimeType': 'image/png', 'buffer': PNG},
+                                  {'name': 'algebra 7-klass.png', 'mimeType': 'image/png', 'buffer': PNG}])
+    p.wait_for_timeout(300)
+    expect(len(p.query_selector_all('.lbc-it')) == 3 and len(p.query_selector_all('.lbc-it.nomatch')) == 1, 'covers: 2 photos should match (ISBN, title), 1 not')
+    p.fill('[data-pickq]', 'ertek'); p.wait_for_timeout(200); p.click('[data-pickres] [data-pick="2"]'); p.wait_for_timeout(200)
+    p.screenshot(path=f'{OUT}/covers-en.png')
+    p.click('#cvSave'); p.wait_for_timeout(1200)
+    covs = [w['v']['cover_url'] for w in writes(p) if w['name'] == 'library_books' and w['op'] == 'update' and 'cover_url' in w['v']][2:]
+    expect(len(covs) == 3 and all(u.startswith('https://files.kegeyliqm.uz/') for u in covs), f'covers: should save 3 covers {covs}')
+    check(p, errs, 'covers'); ctx.close()
+
 
     # admin: librarians tab
     ctx, p, errs = open_page(br, 'library.html#staff', 'en', 'admin', 1280)
