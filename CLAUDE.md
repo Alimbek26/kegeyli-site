@@ -84,7 +84,9 @@ the database schema or deleting data. Never commit secrets. Keep CHANGELOG.md up
   **Careers in space** (space/careers/): `_src/spacecareers.py` (prefix `cr-`), careers `CAREERS`, quiz `QUIZ`, programme codes
   `PROGS` (rows read from portal/data/uni-<year>.json at build); Uzbekcosmos facts in `T["f1".."f4"]` — check yearly.
 - **Games** (`games/`): hub `_src/games.py`, Maths sprint `sprint.py`, quiz games `gamepages.py` and the biology diagram
-  game `gamebio.py` (prefix `bio-`) on the 60-second engine `quizkit.py`; leaderboards sql/10, sql/11, sql/41.
+  game `gamebio.py` (prefix `bio-`) and the space quiz `gamespace.py` (games/space/, prefix `sq-`, facts in `SKY`/`EXPLORE`,
+  planets in `PLANETS`) on the 60-second engine `quizkit.py`; leaderboards sql/10, sql/11, sql/41, sql/46 (each new
+  game id must be added to `start_game` and the `game_scores` check).
 - **Absences**: Google Apps Script + Sheet (`_src/certs/Absence.gs`, `AbsBot.gs`), parents' form `absence/`,
   staff desk `absence-desk/` (own username/password).
 - **Teacher check-in bot** (@kegeyliqm_qatnas_bot): separate Apps Script, not in this repo; the website reads its

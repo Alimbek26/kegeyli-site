@@ -61,6 +61,11 @@ GAMES = [
     "Tap the parts of a cell and the organs of the body on a diagram. With an explore mode to learn first.",
     "Hujayra qismlari va inson a’zolarini rasmda topib bos. O‘rganish rejimi ham bor.",
     "Находи части клетки и органы человека на рисунке. Есть режим изучения."), "games/bio/"),
+ ("space", "🪐", "#4338ca", L("Kosmos viktorinası", "Space quiz", "Kosmos viktorinasi", "Космическая викторина"),
+  L("Planetalar, juldızlar, Ay hám kosmos tariyxı: 3 rejim, súwretli sorawlar hám planetalar atlası.",
+    "Planets, stars, the Moon and space history: 3 modes, picture questions and a planet explorer.",
+    "Sayyoralar, yulduzlar, Oy va kosmos tarixi: 3 rejim, rasmli savollar va sayyoralar atlasi.",
+    "Планеты, звёзды, Луна и история космоса: 3 режима, вопросы с картинками и атлас планет."), "games/space/"),
 ]
 
 
