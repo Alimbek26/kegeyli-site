@@ -2,6 +2,11 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-08: Blog category buttons no longer overlap on phones
+- Website blog page: the category buttons (Hámmesi, Mektep turmısı, Shet elde oqıw, …) were squeezed into each other
+  on narrow screens. Now each keeps its full width and the row scrolls sideways with a finger.
+- Check: open kegeyliqm.uz/blog/ on a phone: the buttons are readable and swipe left/right.
+
 ## 2026-12-08: Chat icon always visible
 - Portal top bar: a 💬 chat icon next to the bell on every page, with a red number of unread messages (checked when
   the page opens, every minute and when you come back to the tab). On phones the chat sits in the bottom bar instead
