@@ -8,7 +8,7 @@ $('cls').insertAdjacentHTML('beforeend', CLASSES.map(c => `<option>${c}</option>
 getMe().then(me => { if (me) location.replace('dashboard.html'); });
 
 const role = () => document.querySelector('input[name=role]:checked').value;
-// Students pick their name from the class list (sql/55); teachers and "not in the list" type it
+// Students pick their name from the class list (sql/56); teachers and "not in the list" type it
 const picker = prNamePicker({ cls: $('cls'), pick: $('namePick'), typedBox: $('nameBox'), typed: $('name'),
   hint: $('pickHint'), isStudent: () => role() === 'student' });
 prMountGoogle();

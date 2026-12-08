@@ -5536,3 +5536,47 @@ dialog.lbs-dlg::backdrop{background:rgba(8,30,38,.5)}
 @media (max-width:860px){.cn-card,.cn-where,.cn-quiz{grid-template-columns:minmax(0,1fr)}.cn-info h2{font-size:28px}.cn-facts{grid-template-columns:1fr 1fr}.cn-facts .lt{grid-column:1/-1}}
 @media (max-width:520px){.cn-card,.cn-where{padding:12px;border-radius:20px}.cn-qo{grid-template-columns:1fr}}
 @media print{.cn-strip,.cn-quiz,.cn-play,.cn-tgs{display:none}}
+
+/* Parents: talk to the school psychologist (parents/psychologist/, _src/psyparents.py). Prefix pp- */
+.pp-banner{display:flex;gap:14px;align-items:center;padding:16px 20px;margin:0 0 22px;text-decoration:none;color:inherit;border:1.5px solid var(--teal);background:var(--tealbg);transition:transform .15s}
+.pp-banner:hover{transform:translateY(-1px)}.pp-banner>span:nth-child(2){flex:1;display:flex;flex-direction:column;gap:2px}.pp-banner small{color:var(--soft)}
+.pp-banner-ic{font-size:30px}.pp-arrow{font-size:22px;color:var(--teal);font-weight:700}
+.pp-alert{display:flex;gap:10px;align-items:flex-start;max-width:820px;padding:12px 16px;border-radius:14px;background:#fdecec;color:#7a1d1d;margin:0 0 18px;line-height:1.5}
+.pp-alert a{color:inherit;font-weight:700}
+.pp-wrap{max-width:820px}
+.pp-form{padding:22px 24px;display:grid;gap:6px}
+.pp-form fieldset{border:0;border-top:1px solid var(--line);margin:0;padding:16px 0 6px;display:grid;gap:10px}
+.pp-form fieldset:first-of-type{border-top:0;padding-top:4px}
+.pp-form legend{display:flex;gap:10px;align-items:center;font-weight:700;font-size:16px;padding:0;margin-bottom:6px}
+.pp-form legend b{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--teal);color:#fff;font-size:13px}
+.pp-form label{display:flex;flex-direction:column;gap:5px;font-weight:600;font-size:14px}
+.pp-form input:not([type=checkbox]):not([type=radio]),.pp-form select,.pp-form textarea{font:inherit;font-weight:400;padding:11px 12px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg,#fff);color:inherit;width:100%;box-sizing:border-box}
+.pp-form input:focus,.pp-form select:focus,.pp-form textarea:focus{outline:3px solid #f2c94c;outline-offset:1px;border-color:var(--teal)}
+.pp-two{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.pp-hint{margin:-6px 0 2px;color:var(--soft);font-size:13.5px}.pp-sub{margin:8px 0 0;font-weight:700;font-size:14px}
+.pp-chips{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px}
+.pp-chip{position:relative;flex-direction:row!important}.pp-chip input{position:absolute;opacity:0;pointer-events:none}
+.pp-chip span{display:flex;gap:9px;align-items:center;width:100%;padding:10px 12px;border:1.5px solid var(--line);border-radius:12px;cursor:pointer;font-weight:600;font-size:13.5px;transition:border-color .15s,background .15s}
+.pp-chip i{font-style:normal;font-size:19px}.pp-chip:hover span{border-color:var(--teal)}
+.pp-chip.on span,.pp-chip input:checked+span{border-color:var(--teal);background:var(--tealbg);color:var(--teal)}
+.pp-chip input:focus-visible+span,.pp-seg input:focus-visible+span{outline:3px solid #f2c94c;outline-offset:1px}
+.pp-segs{display:flex;flex-wrap:wrap;gap:8px}
+.pp-seg{position:relative;flex-direction:row!important}.pp-seg input{position:absolute;opacity:0;pointer-events:none}
+.pp-seg span{display:inline-block;padding:9px 16px;border:1.5px solid var(--line);border-radius:999px;cursor:pointer;font-size:14px}
+.pp-seg input:checked+span{background:var(--teal);border-color:var(--teal);color:#fff}
+.pp-u-urgent input:checked+span{background:#c0392b;border-color:#c0392b}
+.pp-u-soon input:checked+span{background:#d68910;border-color:#d68910}
+.pp-hp{position:absolute!important;left:-9999px;width:1px;height:1px;overflow:hidden}
+.pp-consent{flex-direction:row!important;align-items:flex-start;gap:10px!important;font-weight:500!important;margin-top:8px;cursor:pointer}
+.pp-consent input{width:20px;height:20px;margin:1px 0 0;flex:none;accent-color:var(--teal)}
+.pp-privacy{margin:10px 0 0;padding:10px 14px;border-radius:12px;background:var(--tealbg);color:var(--teal);font-size:13.5px;font-weight:600}
+.pp-err{margin:6px 0 0;color:#c0392b;font-weight:700}
+.pp-send{width:100%;justify-content:center;padding:14px;font-size:16px;margin-top:8px}
+.pp-done{padding:34px 24px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:8px}
+.pp-done h2{margin:6px 0 0;outline:none}.pp-done p{color:var(--soft);max-width:480px;margin:0 0 8px}
+.pp-tick{width:74px;height:74px;border-radius:50%;display:grid;place-items:center;font-size:36px;font-weight:700;background:#e4f5ea;color:#1e8449;animation:pp-pop .35s ease-out}
+@keyframes pp-pop{from{transform:scale(.6);opacity:0}to{transform:scale(1);opacity:1}}
+.pp-how{max-width:820px;margin-top:16px;padding:14px 18px}.pp-how summary{cursor:pointer;font-weight:700}
+@media (max-width:560px){.pp-form{padding:16px}.pp-chips{grid-template-columns:1fr 1fr}.pp-segs .pp-seg{flex:1 1 auto}.pp-seg span{width:100%;text-align:center;box-sizing:border-box}}
+@media (prefers-reduced-motion:reduce){.pp-tick{animation:none}.pp-banner{transition:none}}
+.pp-form[hidden],.pp-done[hidden]{display:none}

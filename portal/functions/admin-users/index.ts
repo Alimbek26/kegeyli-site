@@ -61,7 +61,7 @@ export async function handle(req: Request, db = admin): Promise<Response> {
     const meta = { ...(target.user.user_metadata || {}), pw_temp: true };
     const { error: e2 } = await db.auth.admin.updateUserById(id, { password, user_metadata: meta });
     if (e2) return json({ error: e2.message }, 500);
-    // log out every device that is still signed in with the old password (sql/55, server key only)
+    // log out every device that is still signed in with the old password (sql/56, server key only)
     await db.rpc("admin_end_sessions", { p_user: id });
     return json({ password, email: target.user.email ?? null });
   }

@@ -1,5 +1,5 @@
 -- =====================================================================
--- Kegeyli portal · 55: registration — pick your name from the class list,
+-- Kegeyli portal · 56: registration — pick your name from the class list,
 -- finish registration after "Sign in with Google" (9 Dec 2026)
 -- Needs 10 (handle_new_user) and 13 (auto-link). Safe to run again.
 -- Adds functions only; no tables or columns change.

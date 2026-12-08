@@ -11,17 +11,43 @@ Newest first. Each entry: what changed, and how to check it yourself.
 - **Admin: Reset password.** Admin → People → Edit → "Reset password" makes a temporary password like `Kq-mexa-4827`
   (shown once, with a Copy button) and logs that person out everywhere. When they log in with it, the portal asks them
   to choose their own password first.
-- Files: `portal/sql/55-registration-plus.sql` (functions only: `reg_class_students`, `reg_complete`, `handle_new_user`
+- Files: `portal/sql/56-registration-plus.sql` (functions only: `reg_class_students`, `reg_complete`, `handle_new_user`
   reads `student_id`, `admin_end_sessions`), Edge Function `portal/functions/admin-users` (no secrets needed),
   `auth-tools.js` (`prMountGoogle`, `prNamePicker`), register/login/dashboard/reset/admin pages, labels `pr_*`.
-  Tests: `portal/tests/rls/55-registration-plus.sql` (in run.sh), `node --experimental-strip-types
+  Tests: `portal/tests/rls/56-registration-plus.sql` (in run.sh), `node --experimental-strip-types
   portal/tests/functions/admin_users_test.mjs`, `python3 portal/tests/ui/check_auth.py`.
-- **How to switch on:** 1) Supabase → SQL Editor → run `portal/sql/55-registration-plus.sql`. 2) Edge Functions →
+- **How to switch on:** 1) Supabase → SQL Editor → run `portal/sql/56-registration-plus.sql`. 2) Edge Functions →
   deploy `admin-users` (code from `portal/functions/admin-users/index.ts`, "Verify JWT" on). 3) Google: Google Cloud
   Console → OAuth client (Web), redirect URI `https://giktgjvhfsijthmogjna.supabase.co/auth/v1/callback`; Supabase →
   Authentication → Sign In / Providers → Google → paste Client ID and Client Secret → Save.
 - **How to check:** registration page → Student → class → your name appears in "Find your name in the list".
   Admin → People → Edit someone → Reset password → a temporary password appears. Login page → Continue with Google.
+## 2026-12-09: Psychologist part 3: watch list, group sessions, term comparison, parents' requests
+- **Watch list** (new tab): the psychologist marks a pupil to keep an eye on: level (Keep an eye / Needs support /
+  High priority), short reason, "check again on" date (buttons for 1 week, 2 weeks, 1 month). Each card shows the last
+  contact, the next talk and how many referrals, notes and talks the pupil has; buttons Checked (sets the next date),
+  Invite to a talk, Add note, Edit, Close (with a short outcome), Notes. Tiles on top, filters, search. A badge and a
+  daily 08:20 notice (no names) say how many checks are due. "Add to watch list" also on every referral card.
+- **Group sessions** (new tab): plan a session (title, what it is about, day, time, length, place, seats, grades) or
+  start from the "exam stress" template; tell the pupils of those grades (once); add pupils yourself; mark who came
+  when it starts; cancel (members are told). Pupils see open sessions for their grade under "Book a talk", with free
+  seats, and sign up or leave; they never see who else signed up.
+- **Compare terms** (Surveys → "Compare terms"): pick surveys with the same questions (e.g. "Mood and studies" each
+  term): average for each question, change with ▲/▼, and a chart by grade. In anonymous surveys a grade with fewer than
+  3 answers is hidden (🔒).
+- **Parents** (website: kegeyliqm.uz/parents/psychologist/, in 4 languages, with a banner on "For parents"): a parent
+  asks for a talk about their child without an account: child, class, what worries them, how soon, a few words, their
+  name, phone, how to contact them, consent. Emergency numbers on top. It lands in the psychologist's Referrals with a
+  purple "Parent" mark, the phone to tap and call; "Find the student" links it to the school record (then Invite /
+  Note / Watch work). Limits: 3 a day per device and per phone, 40 an hour for the school; a hidden spam trap.
+- Totals: parents' requests, pupils on the watch list, group sessions, pupils who came.
+- Also fixed: the Telegram notice function (`portal/functions/notify/index.ts`) had been emptied by the lesson
+  observations change; it is restored, with the observation headings added.
+- Database: `portal/sql/55-psych-more.sql` (needs 43, 49, 52). Tests: `portal/tests/rls/55-psych-more.sql`,
+  `check_psych.py`, `check_psych_parents_site.py` (needs a build).
+- **How to switch on:** Supabase → SQL Editor → run `portal/sql/55-psych-more.sql`; redeploy the notify function.
+- **How to check:** as the psychologist open Psychologist → Watch list → "Add to watch list". Open kegeyliqm.uz/en/parents/
+  → "Talk to the school psychologist", send a test request: it shows up in Referrals marked "Parent".
 
 ## 2026-12-09: Spelling fix "isleydi"
 - Karakalpak "islaydı" corrected to "isleydi" (owner's correction): password-recovery messages (`pr_sent_p`,

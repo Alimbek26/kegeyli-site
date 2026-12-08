@@ -23,7 +23,7 @@ const meter = (p) => `<div class="meter"><i style="width:${Math.max(0, Math.min(
 /* ---------- Not approved yet ---------- */
 function waiting(me) {
   const blocked = me.profile.role === 'blocked';
-  // signed in with Google: no role/class asked yet → finish registration once (sql/55 reg_complete)
+  // signed in with Google: no role/class asked yet → finish registration once (sql/56 reg_complete)
   if (!blocked && !me.profile.requested_role && typeof prNamePicker === 'function') return finishReg(me);
   const box = $('waitView');
   box.hidden = false;

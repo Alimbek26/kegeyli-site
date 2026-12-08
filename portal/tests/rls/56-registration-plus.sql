@@ -1,4 +1,4 @@
--- 55: registration — name from the class list, finishing a Google sign-up, ending sessions. Invented people only.
+-- 56: registration — name from the class list, finishing a Google sign-up, ending sessions. Invented people only.
 -- Everything is rolled back. Needs 10 and 13 (run.sh loads them on a copy).
 begin;
 reset role;
