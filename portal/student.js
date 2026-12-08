@@ -12,7 +12,7 @@ const isAdmin = () => ME.profile.role === 'admin';
 const classById = (id) => CLASSES_ALL.find(c => c.id === id);
 let canEdit = false, canPriv = false, own = false;
 let NOTE_DRAFT = null;
-let EXTRA = null, SNOTES = [], SNAMES = {}, PHOTO_SIGNED = '', UAPPS = null, UNAMES = {};
+let EXTRA = null, SNOTES = [], SNAMES = {}, PHOTO_SIGNED = '', UAPPS = null, UNAMES = {}, SLET = null;
 
 (async () => {
   ME = await getMe();
@@ -70,7 +70,13 @@ async function load(id) {
   if (S.profile_id && isStaff(ME.profile)) jobs.push(sb.from('profiles').select('id, full_name, class_name, created_at').eq('id', S.profile_id).maybeSingle().then(r => { ACC = r.data; }));
   if (isStaff(ME.profile) && cls) jobs.push(sb.from('students').select('id, full_name, status').eq('current_class_id', cls.id).order('full_name').then(r => { MATES = r.data || []; }));
   EXTRA = null; SNOTES = []; PHOTO_SIGNED = '';
-  UAPPS = null;
+  UAPPS = null; SLET = null;
+  // letters and documents (letter desk): the database shows each person only the ones they may see
+  jobs.push(sb.from('uni_letters').select('id, kind, status, teacher_id, due_date, letter_no, revoked_at, verify_count').eq('student_id', S.id).order('created_at', { ascending: false }).then(async r => {
+    if (r.error) return; SLET = r.data || [];
+    const ids = [...new Set(SLET.map(x => x.teacher_id))].filter(x => !SNAMES[x]);
+    if (ids.length) { const { data } = await sb.rpc('task_names', { ids }); (data || []).forEach(p => { SNAMES[p.id] = p.full_name; }); }
+  }));
   jobs.push(sb.from('uni_applications').select('id, stage, university_id, program, intake_year, scholarship_note, notes').eq('student_id', S.id).then(async r => {
     if (r.error || !r.data) return; UAPPS = r.data;
     const ids = [...new Set(UAPPS.map(a => a.university_id))];
@@ -635,7 +641,12 @@ function paneFuture() {
       <a class="btn ghost sm" href="universities.html${isStaff(ME.profile) ? '#s' + S.id : ''}">${icon('eye', 14)} ${esc(t('un_title'))}</a></div>
     ${UAPPS.length ? `<p class="muted small">${esc(t('un_summary', { n: UAPPS.length, o: UAPPS.filter(a => ['offer', 'conditional', 'enrolled'].includes(a.stage)).length }))}</p>
       <div class="spx-chips">${UAPPS.map(a => `<span class="spx-chip${a.stage === 'enrolled' ? ' on' : ''}">${esc(UNAMES[a.university_id]?.name || '—')}</span>`).join('')}</div>` : `<p class="muted spx-empty">${esc(t('spx_empty'))}</p>`}</div>` : '';
-  return `<div class="sp-grid">${card('goals')}${uni}${card('interests')}${card('contacts')}
+  const lst = (x) => (x.revoked_at ? 'withdrawn' : x.status);
+  const lets = SLET ? `<div class="card spx-card"><div class="card-h"><h2><span class="ic">${icon('send', 18)}</span>${esc(t('sp_lt_h'))}</h2>
+      <a class="btn ghost sm" href="letters.html">${icon('eye', 14)} ${esc(t('sp_lt_open'))}</a></div>
+    ${SLET.length ? `<ul class="sp-lt-list">${SLET.map(x => `<li><a href="letters.html#l${x.id}"><span><b>${esc(t('sp_lt_k_' + (x.kind || 'teacher')))}</b> <small>· ${esc(SNAMES[x.teacher_id] || '')}${x.letter_no ? ' · ' + esc(x.letter_no) : ''}</small></span>
+        <span class="sp-lt-st ${lst(x)}">${esc(t('sp_lt_s_' + lst(x)))}</span></a></li>`).join('')}</ul>` : `<p class="muted spx-empty">${esc(t('sp_lt_none'))}</p>`}</div>` : '';
+  return `<div class="sp-grid">${card('goals')}${uni}${lets}${card('interests')}${card('contacts')}
     ${EXTRA ? `<p class="muted small spx-saved">${esc(t('sp_saved'))}: ${esc(fmtDateTime(EXTRA.updated_at))}</p>` : ''}</div>`;
 }
 function openExtra(part) {

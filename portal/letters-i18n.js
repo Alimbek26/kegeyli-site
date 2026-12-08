@@ -316,3 +316,51 @@ Object.assign(TR, {
   lt_thanks: L('Muǵallimińizge raxmet aytıwdı umıtpań — qısqa xat yamasa sóz kóp nárseni ańlatadı.', 'Don’t forget to thank your teacher — a short note means a lot.',
     'O‘qituvchingizga rahmat aytishni unutmang — qisqa xat yoki so‘z ko‘p narsani anglatadi.', 'Не забудьте поблагодарить учителя — короткая записка много значит.')
 });
+
+// part 3: languages, reuse, Excel transcripts, one PDF per student, calendar
+Object.assign(TR, {
+  lt_l_lang: L('Hújjet tili', 'Document language', 'Hujjat tili', 'Язык документа'),
+  lt_r_reuse: L('Aldınǵı xattan baslaw…', 'Start from an earlier letter…', 'Oldingi xatdan boshlash…', 'Начать с прежнего письма…'),
+  lt_r_reuse_q: L('Házirgi tekst sol xattıń teksti menen almastırıladı. Dawam etesiz be?', 'The current text will be replaced by that letter’s text. Continue?',
+    'Hozirgi matn o‘sha xat matni bilan almashtiriladi. Davom etasizmi?', 'Текущий текст будет заменён текстом того письма. Продолжить?'),
+  lt_r_reused: L('Tekst kóshirildi — universitet atın hám qatarlardı jańalań.', 'Text copied — update the university name and details.',
+    'Matn nusxalandi — universitet nomi va tafsilotlarni yangilang.', 'Текст скопирован — обновите название университета и детали.'),
+  // Excel → transcripts
+  lt_b_btn: L('Excel-den transkriptler', 'Transcripts from Excel', 'Excel-dan transkriptlar', 'Транскрипты из Excel'),
+  lt_b_h: L('Pútkil klass ushın transkriptler', 'Transcripts for a whole class', 'Butun sinf uchun transkriptlar', 'Транскрипты для всего класса'),
+  lt_b_s1: L('Klasstı tańlap, úlgini júklep alıń', 'Choose the class and download the template', 'Sinfni tanlab, namunani yuklab oling', 'Выберите класс и скачайте шаблон'),
+  lt_b_s2: L('Bahalardı Excel-de toltırıń', 'Fill in the grades in Excel', 'Baholarni Excel-da to‘ldiring', 'Заполните оценки в Excel'),
+  lt_b_s3: L('Faylıń júkleń — hár bir oqıwshıǵa transkript', 'Upload it — a transcript for every student', 'Faylni yuklang — har bir o‘quvchiga transkript', 'Загрузите — транскрипт для каждого ученика'),
+  lt_b_tpl: L('Excel úlgisin júklep alıw', 'Download the Excel template', 'Excel namunasini yuklab olish', 'Скачать шаблон Excel'),
+  lt_b_drop: L('Toltırılǵan Excel faylın bul jerge taslań', 'Drop the filled Excel file here', 'To‘ldirilgan Excel faylni shu yerga tashlang', 'Перетащите заполненный Excel сюда'),
+  lt_b_drop_tip: L('Birinshi baǵana — oqıwshı atı; qalǵanı «Pán 9», «Pán 10», «Pán 11» (bahalar 2–5).', 'First column: student name; the others “Subject 9”, “Subject 10”, “Subject 11” (grades 2–5).',
+    'Birinchi ustun — o‘quvchi ismi; qolganlari «Fan 9», «Fan 10», «Fan 11» (baholar 2–5).', 'Первый столбец — имя ученика; остальные «Предмет 9», «Предмет 10», «Предмет 11» (оценки 2–5).'),
+  lt_b_grades: L('Bahalar', 'Grades', 'Baholar', 'Оценок'),
+  lt_b_nomatch: L('Tabılmadı', 'Not found', 'Topilmadi', 'Не найден'),
+  lt_b_nogr: L('Baha joq', 'No grades', 'Baho yo‘q', 'Нет оценок'),
+  lt_b_empty: L('Faylda oqıwshı joq.', 'No students in the file.', 'Faylda o‘quvchi yo‘q.', 'В файле нет учеников.'),
+  lt_b_bad: L('Fayldı oqıw múmkin bolmadı. Úlgidegi Excel (.xlsx) yamasa CSV bolıwı kerek.', 'The file could not be read. Use the Excel template (.xlsx) or a CSV.',
+    'Faylni o‘qib bo‘lmadi. Namunadagi Excel (.xlsx) yoki CSV bo‘lishi kerak.', 'Не удалось прочитать файл. Нужен шаблон Excel (.xlsx) или CSV.'),
+  lt_b_pdf: L('PDF-lerdi házir jasaw hám QR qosıw (meniń qolım menen)', 'Make the PDFs now and add QR codes (with my signature)',
+    'PDF-larni hozir yasash va QR qo‘shish (mening imzom bilan)', 'Сразу сделать PDF и добавить QR (с моей подписью)'),
+  lt_b_go: L('{n} transkript jasaw', 'Make {n} transcripts', '{n} ta transkript yasash', 'Сделать транскрипты: {n}'),
+  lt_b_done: L('Tayın — jabıw', 'Done — close', 'Tayyor — yopish', 'Готово — закрыть'),
+  lt_b_ok: L('{n} transkript tayın.', '{n} transcripts ready.', '{n} ta transkript tayyor.', 'Готово транскриптов: {n}.'),
+  lt_b_some: L('{n} transkript tayın, bazıları bolmadı — dizimdi qarań.', '{n} transcripts ready, some failed — see the list.', '{n} ta transkript tayyor, ba’zilari bo‘lmadi — ro‘yxatni ko‘ring.', 'Готово {n}, некоторые не получились — см. список.'),
+  // one PDF per student
+  lt_x_btn: L('Barlıq hújjetler', 'All documents', 'Barcha hujjatlar', 'Все документы'),
+  lt_x_h: L('Oqıwshınıń hújjetleri — bir PDF', 'Student’s documents — one PDF', 'O‘quvchi hujjatlari — bitta PDF', 'Документы ученика — один PDF'),
+  lt_x_tip: L('Tańlanǵan hújjetler bir PDF-ke birlestiriledi: transkript, mektep esabatı, másláhátshi hám muǵallim xatları.', 'The chosen documents are joined into one PDF: transcript, school report, counsellor and teacher letters.',
+    'Tanlangan hujjatlar bitta PDF-ga birlashtiriladi: transkript, maktab hisoboti, maslahatchi va o‘qituvchi xatlari.', 'Выбранные документы соединяются в один PDF: транскрипт, отчёт школы, письма консультанта и учителей.'),
+  lt_x_cover: L('Basına mazmun betin qosıw (nomerler hám tekseriw kodları)', 'Add a contents page first (numbers and check codes)', 'Boshiga mundarija sahifasini qo‘shish (raqamlar va tekshiruv kodlari)', 'Добавить в начало страницу содержания (номера и коды)'),
+  lt_x_none: L('Bul oqıwshıda ele berilgen hújjet joq.', 'This student has no issued documents yet.', 'Bu o‘quvchida hali berilgan hujjat yo‘q.', 'У ученика пока нет выданных документов.'),
+  lt_x_go: L('Bir PDF etip júklep alıw', 'Download as one PDF', 'Bitta PDF qilib yuklab olish', 'Скачать одним PDF'),
+  lt_x_making: L('Birlestirilip atır…', 'Joining…', 'Birlashtirilmoqda…', 'Соединяем…'),
+  lt_x_ok: L('{n} hújjet bir PDF-ke birlestirildi.', '{n} documents joined into one PDF.', '{n} ta hujjat bitta PDF-ga birlashtirildi.', 'Документов в PDF: {n}.'),
+  lt_x_fail: L('Bul hújjetlerdi júklew múmkin bolmadı — olardı bólek júklep alıń:', 'These could not be loaded — download them separately:', 'Bularni yuklab bo‘lmadi — ularni alohida yuklab oling:', 'Эти не загрузились — скачайте их отдельно:'),
+  // calendar
+  lt_ics_btn: L('Múddetlerdi kalendarǵa', 'Deadlines to calendar', 'Muddatlarni kalendarga', 'Сроки в календарь'),
+  lt_ics_ok: L('{n} múddet kalendar faylına jazıldı — ashıp, telefonıńızǵa qosıń.', '{n} deadlines saved — open the file to add them to your phone.',
+    '{n} ta muddat kalendar fayliga yozildi — ochib, telefoningizga qo‘shing.', 'Сроков в файле: {n} — откройте его, чтобы добавить в телефон.'),
+  lt_ics_alarm: L('Usınıs xatınıń múddeti jaqın', 'A recommendation letter is due soon', 'Tavsiyanoma muddati yaqin', 'Скоро срок рекомендательного письма')
+});

@@ -377,6 +377,9 @@ function askWizard(sid, edit = null) {
 /* ---------------- teacher: requests sent to me ---------------- */
 function viewInbox() {
   const list = LETTERS.filter(mine);
+  const dueOpen = list.filter(x => OPEN_ST.includes(x.status) && !x.revoked_at && x.due_date);
+  $('acts').innerHTML = dueOpen.length ? `<button type="button" class="btn ghost sm" id="aIcs">${icon('calendar', 16)} ${esc(t('lt_ics_btn'))}</button>` : '';
+  if (dueOpen.length) $('aIcs').onclick = () => LB.ics(dueOpen);
   const groups = [
     ['lt_g_answer', list.filter(x => x.status === 'requested' && !x.revoked_at)],
     ['lt_g_writing', list.filter(x => x.status === 'accepted' && !x.revoked_at)],
@@ -401,8 +404,10 @@ function bindOpen(root) { root.querySelectorAll('[data-open]').forEach(b => b.on
 /* ---------------- counsellor: every letter ---------------- */
 function viewBoard() {
   $('acts').innerHTML = `<button type="button" class="btn ghost sm" id="aXl">${icon('download', 16)} ${esc(t('lt_excel'))}</button>
+    <button type="button" class="btn ghost sm" id="aBx">${icon('upload', 16)} ${esc(t('lt_b_btn'))}</button>
     <button type="button" class="btn sm" id="aNew">${icon('plus', 16)} ${esc(t('lt_new_for'))}</button>`;
   $('aNew').onclick = () => askWizard(null);
+  $('aBx').onclick = () => LB.fromExcel();
   $('aXl').onclick = exportXlsx;
   const all = LETTERS;
   if (!all.length) { $('view').innerHTML = `<div class="card">${emptyState('send', t('lt_none_board'))}</div>`; return; }
@@ -543,7 +548,8 @@ async function openLetter(id) {
   const s = st(x), isT = mine(x), counsel = COUNSEL;
   const d = dlg(`<div class="lt-dlg-h"><div class="lt-one-h">${avatarHtml({ full_name: sName(x.student_id) }, 'lt-av lg')}
       <span><h2>${esc(sName(x.student_id))}</h2><small>${esc([sClass(x.student_id), t('lt_teacher') + ': ' + tName(x.teacher_id)].filter(Boolean).join(' · '))}</small></span></div>
-      <button type="button" class="iconbtn" data-close aria-label="${esc(t('cancel'))}">${icon('x', 18)}</button></div>
+      <span class="lt-one-acts">${COUNSEL && LB.issued(x.student_id).length ? `<button type="button" class="btn ghost sm" id="oBundle">${icon('file', 14)} ${esc(t('lt_x_btn'))} <b class="lt-count">${LB.issued(x.student_id).length}</b></button>` : ''}
+      <button type="button" class="iconbtn" data-close aria-label="${esc(t('cancel'))}">${icon('x', 18)}</button></span></div>
     ${stepper(x)}
     <div class="lt-one">
       <div class="lt-one-l">
@@ -560,6 +566,7 @@ async function openLetter(id) {
       <div class="lt-one-r" id="oSide"></div>
     </div>`, 'lt-wide lt-onedlg');
   history.replaceState(null, '', '#l' + id);
+  if (d.querySelector('#oBundle')) d.querySelector('#oBundle').onclick = () => LB.bundle(x.student_id);
   d.addEventListener('close', () => { if (location.hash === '#l' + id) history.replaceState(null, '', '#' + (tabsFor().includes(location.hash.slice(1)) ? location.hash.slice(1) : tabsFor()[0])); });
   rpc('letter_context', { p_id: id }).then(ctx => {
     const box = d.querySelector('#oCtx'); if (!box) return;
@@ -705,7 +712,9 @@ function bindSide(d, x) {
     const me = TEACH[ME.user.id] || {};
     LD.openWriter(x, { student: sName(x.student_id), cls: d._ctx?.class || sClass(x.student_id), apps: d._ctx?.apps,
       teacherName: me.full_name || ME.profile.full_name, teacherJob: me.job_title || (me.subject ? me.subject + ' teacher' : ''),
-      outline: outlineBody(x, d._ctx), onPdf: (file) => { if (panel.tagName === 'DETAILS') panel.open = true; startStamp(d, x, file, drop, stage); } });
+      outline: outlineBody(x, d._ctx),
+      describe: (lid) => { const l = LETTERS.find(z => z.id === lid); return l && ['teacher', 'counselor'].includes(kindOf(l)) ? `${sName(l.student_id)} · ${l.universities || t('lt_kind_' + kindOf(l))}` : null; },
+      onPdf: (file) => { if (panel.tagName === 'DETAILS') panel.open = true; startStamp(d, x, file, drop, stage); } });
   });
   box.querySelectorAll('[data-drop]').forEach(drop => {
     const input = drop.querySelector('[data-file]'), stage = drop.nextElementSibling;
