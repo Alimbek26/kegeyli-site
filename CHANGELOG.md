@@ -2,6 +2,37 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-09: School psychologist in the portal (psych.html)
+- New "Psixolog / Psychologist" item in the portal menu (heart icon), for every student and teacher.
+- Students: see who the psychologist is (name, room, a short hello) and a red "if it is urgent" line (go to an adult
+  now; ambulance 103, police 102). **Book a talk**: pick a free time, optionally write the topic; at most 2 upcoming
+  talks; cancel your own. **Ask a question**: anonymous by default (the psychologist does not see who wrote it) or
+  with your name; the answer appears on the same page and as a notice. **Surveys**: answer open surveys for your grade
+  once; any question can be skipped.
+- Psychologist (a teacher account the admin names): **Talks**: add free times (several times a day, repeated for up to
+  12 weeks), see who booked and why, cancel with a reason, mark past talks "took place" / "did not come".
+  **Question box**: answer or hide. **Private notes** per pupil (topic, text, "see again on" date, earlier notes);
+  only the writer can read them: not the admin, not the director, not another psychologist. **Surveys**: build them
+  (scale 1–5, choice, free text), or start from the ready "Mood and studies" template; choose grades, anonymous or
+  named, a closing date; open (pupils of those grades get a notice); results with averages, bars, by class, free-text
+  answers, Excel. In anonymous surveys a class with fewer than 3 answers is never shown separately.
+  **Totals**: talks held, different students, by month, by grade, questions, survey answers (handy for reports).
+- Admin: names the psychologist (teacher accounts only, so the admin can never read notes) and sees the totals: never
+  names, questions or notes.
+- Telegram notices never contain a pupil's name or what they wrote, only "new booking" + time, "new question",
+  "the psychologist answered".
+- Database: `portal/sql/43-psych.sql` (new tables psy_*; rules in the database). Security tests:
+  `portal/tests/rls/43-psych.sql`. Page test: `python3 portal/tests/ui/check_psych.py`.
+- Note: anyone who logs in to the Supabase dashboard itself can read every table, these rules protect against
+  portal users. Keep the Supabase password to the admin only.
+- **How to switch it on:** (1) Supabase → SQL Editor → paste `portal/sql/43-psych.sql` → Run. (2) Redeploy the notify
+  function (`portal/functions/notify`) so Telegram shows the new headings (without it they still arrive as "🔔 Portal").
+  (3) Portal → Psychologist → "Psychologist" tab → type the psychologist's name → add.
+- **How to check:** log in as the psychologist → "Add free times" for tomorrow 14:00, 14:40. Log in as a student →
+  Psychologist → the times are there → book one; ask an anonymous question. Back as the psychologist: the booking
+  shows the student's name; the question shows "Anonymous". Log in as the admin: the Psychologist page shows only
+  totals and the staff tab, no names.
+
 ## 2026-12-08: "The Aral Sea from space" page (space/aral/)
 - New page in the Space corner (also a big card on space/): NASA satellite pictures of the Aral Sea for 1989 and every
   August 2000–2026, all on the same map frame (photos/space/aral/, 28 JPEGs, 2.4 MB, loaded only when shown).
