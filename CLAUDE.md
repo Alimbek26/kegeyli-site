@@ -41,7 +41,8 @@ the database schema or deleting data. Never commit secrets. Keep CHANGELOG.md up
   `portal/sql/40-chat.sql`. Rules only in the database: `chat_can_read/_write/_moderate()`; writing only through
   `chat_send()`; private chats only between students (`chat_dm()`), admin reads them but cannot write. Page reads
   `chat_rooms_list()` / `chat_messages_list()`; Realtime on `chat_messages` + 8 s polling. Needs sql/38 (text filter).
-- **STEM lab**: hub `_src/lab.py` (lab/, cards reuse the games `gm*` styles). **Jet engine simulator**: `_src/jet.py`
+- **STEM lab**: hub `_src/lab.py` (lab/, cards reuse the games `gm*` styles). Equipment catalogue `_src/stemlab.py`
+  (lab/equipment/, prefix `sl`, photos in photos/stemlab/, plain list `ITEMS`). **Jet engine simulator**: `_src/jet.py`
   (lab/jet-engine/, old games/jet-engine/ redirects, prefix `je-`, card also in `_src/games.py`). Missions + leaderboard:
   `portal/sql/41-lab.sql` (`lab_start` ticket → `lab_add_score`, `lab_top`; floors in `lab_floor()`, change them if the
   physics changes). Physics in `MODEL`

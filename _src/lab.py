@@ -17,6 +17,12 @@ T = {
  "open": L("Ashıw", "Open", "Ochish", "Открыть"),
  "soon": L("Tez arada", "Coming soon", "Tez orada", "Скоро"),
  "new": L("Jańa", "New", "Yangi", "Новое"),
+ "eq_h": L("Laboratoriya úskeneleri", "Lab equipment", "Laboratoriya jihozlari", "Оборудование лаборатории"),
+ "eq_p": L("Laboratoriyamızda ne bar: Arduino toplamları, datchikler hám basqa úskeneler — súwretleri, ishinde ne barı hám qalay paydalanıw.",
+           "What our lab has: Arduino kits, sensors and other equipment — with photos, what's inside and how to use it.",
+           "Laboratoriyamizda nima bor: Arduino to‘plamlari, datchiklar va boshqa jihozlar — rasmlari, ichida nima borligi va qanday foydalanish.",
+           "Что есть в нашей лаборатории: наборы Arduino, датчики и другое оборудование — с фото, составом и инструкциями."),
+ "eq_b": L("Úskenelerdi kóriw", "See the equipment", "Jihozlarni ko‘rish", "Смотреть оборудование"),
  "teach_h": L("Muǵallimlerge", "For teachers", "O‘qituvchilarga", "Учителям"),
  "teach_p": L("Simulyatordı sabaqta proektorda kórsetiń: «Tayarlaw» túymeleri tájiriybeni bir basıwda dúzedi. Qanday simulyator kerek ekenin mektep maslahatshısına aytıń — qosamız.",
               "Show a simulator on the projector in class: the “Set up” buttons prepare an experiment in one click. Tell the school counsellor which simulator you need and we’ll add it.",
@@ -60,4 +66,6 @@ def body(i, href):
                      else f'<div class="gmcard off" style="--c:{col}" aria-disabled="true">{inner}</div>')
     head = f'<div class="gmhero"><span class="gmkick">🔬 {t["kick"]}</span><h2>{t["h"]}</h2><p>{t["p"]}</p></div>'
     note = f'<section class="gmidea"><span>📚</span><div><h2>{t["teach_h"]}</h2><p>{t["teach_p"]}</p></div></section>'
-    return head + f'<div class="gmgrid">{"".join(cards)}</div>' + note
+    eq = (f'<a class="gmcard on big" href="{href("lab/equipment/")}" style="--c:#0b5f78"><div class="gmic" style="--c:#0b5f78">🧰</div>'
+          f'<div class="gmtx"><h3>{t["eq_h"]}</h3><p>{t["eq_p"]}</p><span class="btn p gmbtn">→ {t["eq_b"]}</span></div></a>')
+    return head + f'<div class="gmgrid">{"".join(cards)}{eq}</div>' + note
