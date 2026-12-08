@@ -70,7 +70,79 @@ T = {
  "edited": L("ózgertildi", "edited", "tahrirlandi", "изменено"),
  "home_h": L("Mektep blogınan", "From the school blog", "Maktab blogidan", "Из школьного блога"),
  "home_all": L("Barlıq jazbalar", "All posts", "Barcha maqolalar", "Все записи"),
+ "why_sum": L("Blog degen ne hám nege jazıw kerek?", "What is a blog and why write one?", "Blog nima va nega yozish kerak?", "Что такое блог и зачем писать?"),
+ "what_h": L("Blog degen ne?", "What is a blog?", "Blog nima?", "Что такое блог?"),
+ "what_p": L("Blog — bul óz oylarıńız, tájiriybeńiz hám bilimińiz benen bólisetuǵın onlayn jazbalar. Mektep blogında oqıwshılar hám muǵallimler mektep turmısı, olimpiadalar, kitaplar, ilim, shet elde oqıw hám bolajaq maqsetleri haqqında jazadı. Hár bir jazbanı mektep oqıwshıları, ata-analar hám pútkil dúnya oqıy aladı.",
+             "A blog is a set of online posts where you share your ideas, experience and knowledge. On our school blog, students and teachers write about school life, olympiads, books, science, studying abroad and their goals. Every post can be read by classmates, parents and the whole world.",
+             "Blog — bu o‘z fikrlaringiz, tajribangiz va bilimingiz bilan bo‘lishadigan onlayn maqolalar. Maktab blogida o‘quvchilar va o‘qituvchilar maktab hayoti, olimpiadalar, kitoblar, fan, chet elda o‘qish va kelajak maqsadlari haqida yozadi. Har bir maqolani sinfdoshlar, ota-onalar va butun dunyo o‘qiy oladi.",
+             "Блог — это записи в интернете, где вы делитесь мыслями, опытом и знаниями. В школьном блоге ученики и учителя пишут о жизни школы, олимпиадах, книгах, науке, учёбе за рубежом и своих целях. Каждую запись могут прочитать одноклассники, родители и весь мир."),
+ "why_h": L("Nege jazıw kerek?", "Why write?", "Nega yozish kerak?", "Зачем писать?"),
+ "w1_h": L("Jazıw kónlikpesi", "Writing skills", "Yozish ko‘nikmasi", "Навык письма"),
+ "w1_p": L("Hár bir jazba oyıńızdı anıq hám qısqa jetkeriwdi úyretedi — bul hár bir pánde, imtixanda hám jumısta kerek.",
+           "Every post teaches you to put your ideas clearly and briefly — a skill you need in every subject, exam and job.",
+           "Har bir maqola fikringizni aniq va qisqa yetkazishni o‘rgatadi — bu har bir fanda, imtihonda va ishda kerak.",
+           "Каждая запись учит излагать мысли ясно и коротко — это нужно в любом предмете, на экзамене и в работе."),
+ "w2_h": L("Universitetke jol", "Your way to university", "Universitetga yo‘l", "Путь в университет"),
+ "w2_p": L("Shet el universitetleri esse hám portfolio soraydı. Blog — tayın portfolio hám esse jazıwǵa eń jaqsı ámeliyat.",
+           "Universities abroad ask for essays and a portfolio. A blog is a ready portfolio and the best practice for essays.",
+           "Chet el universitetlari esse va portfolio so‘raydi. Blog — tayyor portfolio va esse yozish uchun eng yaxshi mashq.",
+           "Зарубежные университеты просят эссе и портфолио. Блог — готовое портфолио и лучшая практика для эссе."),
+ "w3_h": L("Til ámeliyatı", "Language practice", "Til amaliyoti", "Практика языка"),
+ "w3_p": L("Inglis, ózbek, orıs yamasa qaraqalpaq tilinde jazıń — tildi haqıyqıy ámeliyatta bekkemleysiz.",
+           "Write in English, Uzbek, Russian or Karakalpak — and strengthen the language in real use.",
+           "Ingliz, o‘zbek, rus yoki qoraqalpoq tilida yozing — tilni haqiqiy amaliyotda mustahkamlaysiz.",
+           "Пишите на английском, узбекском, русском или каракалпакском — язык крепнет на практике."),
+ "w4_h": L("Bilim menen bólisiw", "Share what you know", "Bilim bilan bo‘lishish", "Делитесь знаниями"),
+ "w4_p": L("Siz úyrengen nárse basqalarǵa járdem beredi: olimpiadaǵa tayarlıq, IELTS keńesleri, kitap sholıwları, tájiriybeler.",
+           "What you learned helps others: olympiad preparation, IELTS tips, book reviews, experiments.",
+           "Siz o‘rgangan narsa boshqalarga yordam beradi: olimpiadaga tayyorlanish, IELTS maslahatlari, kitob sharhlari, tajribalar.",
+           "Ваш опыт помогает другим: подготовка к олимпиадам, советы по IELTS, обзоры книг, эксперименты."),
+ "w5_h": L("Jetiskenliklerdi kórsetiw", "Show your achievements", "Yutuqlarni ko‘rsatish", "Расскажите о достижениях"),
+ "w5_p": L("Olimpiada, joybar, sayahat yamasa klub — ata-analar, dostlar hám dúnya mektebimiz haqqında biledi.",
+           "An olympiad, a project, a trip or a club — parents, friends and the world learn about our school.",
+           "Olimpiada, loyiha, sayohat yoki to‘garak — ota-onalar, do‘stlar va dunyo maktabimiz haqida biladi.",
+           "Олимпиада, проект, поездка или кружок — родители, друзья и весь мир узнают о нашей школе."),
+ "w6_h": L("Muǵallimler ushın", "For teachers", "O‘qituvchilar uchun", "Для учителей"),
+ "w6_p": L("Sabaq usılları, ilim jańalıqları hám oqıwshılarǵa keńesler menen bólisiń. Siziń tájiriybeńiz — kásiplesleriniz hám oqıwshılar ushın úlgi.",
+           "Share your teaching methods, science news and advice for students. Your experience is an example for colleagues and students.",
+           "Dars usullari, fan yangiliklari va o‘quvchilarga maslahatlar bilan bo‘lishing. Sizning tajribangiz — hamkasblar va o‘quvchilar uchun namuna.",
+           "Делитесь методиками, новостями науки и советами ученикам. Ваш опыт — пример для коллег и учеников."),
+ "how_h": L("Qalay jazıladı?", "How it works", "Qanday yoziladi?", "Как это работает"),
+ "h1": L("Mektep portalına kiriń hám «Blog» → «Jazba jazıw» túymesin basıń.", "Sign in to the school portal and press “Blog” → “Write a post”.",
+         "Maktab portaliga kiring va «Blog» → «Maqola yozish» tugmasini bosing.", "Войдите в школьный портал и нажмите «Блог» → «Написать запись»."),
+ "h2": L("Jazıń, súwret yamasa video qosıń hám «Tekseriwge jiberiw» basıń.", "Write, add a picture or a video and press “Send for review”.",
+         "Yozing, rasm yoki video qo‘shing va «Tekshiruvga yuborish»ni bosing.", "Напишите, добавьте фото или видео и нажмите «Отправить на проверку»."),
+ "h3": L("Muǵallim tekseredi — jazbańız usı jerde jarıyalanadı. Dostlarıńız oqıydı, unatadı hám pikir qaldıradı!", "A teacher checks it — and your post appears here. Friends read it, like it and comment!",
+         "O‘qituvchi tekshiradi — maqolangiz shu yerda chop etiladi. Do‘stlaringiz o‘qiydi, yoqtiradi va izoh qoldiradi!", "Учитель проверит — и запись появится здесь. Друзья прочитают, поставят лайк и оставят комментарий!"),
+ "tips_h": L("Jaqsı jazba ushın keńesler", "Tips for a good post", "Yaxshi maqola uchun maslahatlar", "Советы для хорошей записи"),
+ "tips": L("Qızıqlı ataması tańlań · Birinshi gápte oqıwshını qızıqtırıń · Óz tájiriybeńiz haqqında jazıń · Qısqa abzaclar · Súwret yamasa video qosıń · 300–800 sóz jetkilikli",
+           "Pick a catchy title · Hook the reader in the first sentence · Write about your own experience · Keep paragraphs short · Add a picture or a video · 300–800 words is enough",
+           "Qiziqarli sarlavha tanlang · Birinchi gapda o‘quvchini qiziqtiring · O‘z tajribangiz haqida yozing · Qisqa abzaslar · Rasm yoki video qo‘shing · 300–800 so‘z yetarli",
+           "Выберите яркий заголовок · Заинтересуйте с первого предложения · Пишите о своём опыте · Короткие абзацы · Добавьте фото или видео · 300–800 слов достаточно"),
+ "rules_h": L("Qaǵıydalar", "Rules", "Qoidalar", "Правила"),
+ "rules": L("Óz sózlerińiz benen jazıń · Telefon, mekenjay hám pasport maǵlıwmatların jazbań · Basqalardı húrmet etiń · Tek óz súwretlerińizdi (yamasa ruqsat alınǵanların) qoyıń · Derekti kórsetiń",
+            "Write in your own words · No phone numbers, addresses or ID details · Respect others · Use only your own photos (or ones you have permission for) · Name your sources",
+            "O‘z so‘zlaringiz bilan yozing · Telefon, manzil va pasport ma’lumotlarini yozmang · Boshqalarni hurmat qiling · Faqat o‘z rasmlaringizni (yoki ruxsat olinganlarini) qo‘ying · Manbani ko‘rsating",
+            "Пишите своими словами · Без телефонов, адресов и паспортных данных · Уважайте других · Только свои фото (или с разрешения) · Указывайте источники"),
 }
+WHY_IC = ("✍️", "🎓", "🌍", "💡", "🏆", "👩‍🏫")
+
+
+def why_html(i, up):
+    tx = {k: v[i] for k, v in T.items()}
+    cards = "".join(f'<li><span class="bl-why-ic" aria-hidden="true">{WHY_IC[n]}</span><b>{tx[f"w{n + 1}_h"]}</b><span>{tx[f"w{n + 1}_p"]}</span></li>' for n in range(6))
+    steps = "".join(f'<li><span class="bl-step-n" aria-hidden="true">{n}</span><span>{tx[f"h{n}"]}</span></li>' for n in (1, 2, 3))
+    tips = "".join(f"<li>{x}</li>" for x in tx["tips"].split(" · "))
+    rules = "".join(f"<li>{x}</li>" for x in tx["rules"].split(" · "))
+    return (f'<details class="bl-why" id="blWhy" open><summary><span aria-hidden="true">📖</span> {tx["why_sum"]}</summary>'
+            f'<div class="bl-why-in"><h2>{tx["what_h"]}</h2><p class="bl-why-lead">{tx["what_p"]}</p>'
+            f'<h2>{tx["why_h"]}</h2><ul class="bl-why-g">{cards}</ul>'
+            f'<h2>{tx["how_h"]}</h2><ol class="bl-steps">{steps}</ol>'
+            f'<div class="bl-why-2"><div><h3>💡 {tx["tips_h"]}</h3><ul>{tips}</ul></div><div><h3>🛡️ {tx["rules_h"]}</h3><ul>{rules}</ul></div></div>'
+            f'<p class="bl-why-go"><a class="btn p" href="{up}portal/blog.html#write">✍️ {tx["write"]}</a></p></div></details>'
+            # readers who closed it once see it closed next time
+            '<script>(function(){var d=document.getElementById("blWhy");try{if(localStorage.getItem("bl-why")==="0")d.open=false}catch(_){}'
+            'd.addEventListener("toggle",function(){try{localStorage.setItem("bl-why",d.open?"1":"0")}catch(_){}})})();</script>')
 LANGNAME = {"kaa": L("qaraqalpaqsha", "Karakalpak", "qoraqalpoqcha", "каракалпакском"), "en": L("inglizshe", "English", "inglizcha", "английском"),
             "uz": L("ózbekshe", "Uzbek", "o‘zbekcha", "узбекском"), "ru": L("orıssha", "Russian", "ruscha", "русском")}
 MONTHS = [["yanvar", "fevral", "mart", "aprel", "may", "iyun", "iyul", "avgust", "sentyabr", "oktyabr", "noyabr", "dekabr"],
@@ -96,7 +168,8 @@ def body(i, lang, sb_url, sb_key, up):
     tx = {k: v[i] for k, v in T.items()}
     data = _data(i, lang, sb_url, sb_key, up)
     return (f'<div class="bl-top" id="blTop"><p class="lead2">{tx["lead"]}</p>'
-            f'<a class="bl-cta" href="{up}portal/blog.html#write"><span aria-hidden="true">✍️</span><span><b>{tx["write_h"]}</b><small>{tx["write_p"]}</small></span><span class="bl-cta-go">{tx["write"]} →</span></a></div>'
+            f'<a class="bl-cta" href="{up}portal/blog.html#write"><span aria-hidden="true">✍️</span><span><b>{tx["write_h"]}</b><small>{tx["write_p"]}</small></span><span class="bl-cta-go">{tx["write"]} →</span></a>'
+            f'{why_html(i, up)}</div>'
             f'<div id="bl" class="bl-app" aria-live="polite"><div class="bl-skel"><div></div><div></div><div></div></div><noscript><p>{tx["offline"]}</p></noscript></div>'
             f'<script>{_core()}</script><script>var BLD={json.dumps(data, ensure_ascii=False, separators=(",", ":"))};</script><script>{JS}</script>')
 

@@ -2,6 +2,13 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-08: Blog page explains itself and invites people to write
+- kegeyliqm.uz/blog/ now starts with "What is a blog and why write one?" in 4 languages: what a blog is, six reasons
+  (writing skills, university essays and portfolio, language practice, sharing knowledge, showing achievements,
+  for teachers), how it works in 3 steps, tips for a good post, the rules, and a "Write for the blog" button.
+  Readers can fold it; it stays folded on their device. Not shown on a single post.
+- Check: open kegeyliqm.uz/blog/, fold the section, reload: it stays folded. Test: `python3 portal/tests/ui/check_blog_site.py`.
+
 ## 2026-12-08: School blog (portal + website)
 - **Portal → Blog** (`portal/blog.html`): everyone in the portal (students, teachers, staff) can write posts.
   Editor with a formatting toolbar (headings, bold, lists, quotes, links, pictures, YouTube), **live preview**,

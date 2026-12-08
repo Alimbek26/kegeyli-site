@@ -4566,3 +4566,23 @@ a.cw-c:hover{transform:translateY(-2px);box-shadow:0 10px 24px rgba(0,0,0,.08)}
 @media (max-width:760px){.bl-feat{grid-template-columns:1fr}.bl-feat-img{min-height:0;aspect-ratio:16/9}.bl-cta{flex-wrap:wrap}.bl-cta-go{margin-left:0}.bl-body{font-size:17px}.bl-acts{flex-direction:column;align-items:flex-start}}
 @media (prefers-reduced-motion:reduce){.bl-card,.bl-feat,.bl-thumb img,.bl-like .bl-heart{transition:none}.bl-skel div{animation:none}}
 @media print{.bl-prog,.bl-acts,.bl-cf,.bl-rel,.bl-back,.bl-chips,.bl-tools,.bl-cta{display:none!important}.bl-art{border:0}}
+/* blog: "what is a blog / why write" (blog.py why_html) */
+.bl-why{border:1px solid var(--line);border-radius:20px;background:var(--card);overflow:hidden}
+.bl-why summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:10px;padding:16px 20px;font:700 17px Unbounded,Inter,sans-serif;color:var(--teal)}
+.bl-why summary::-webkit-details-marker{display:none}
+.bl-why summary::after{content:"▾";margin-left:auto;transition:transform .2s;font-size:18px}.bl-why[open] summary::after{transform:rotate(180deg)}
+.bl-why summary:focus-visible{outline:2px solid var(--teal);outline-offset:-2px}
+.bl-why-in{padding:4px clamp(16px,3vw,28px) 24px;border-top:1px solid var(--line)}
+.bl-why-in h2{font-size:clamp(19px,2.4vw,24px);margin:22px 0 10px}
+.bl-why-lead{font-size:17px;line-height:1.65;max-width:75ch;margin:0}
+.bl-why-g{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:12px}
+.bl-why-g li{display:grid;gap:6px;padding:16px;border-radius:16px;background:var(--tealbg)}
+.bl-why-ic{font-size:28px;line-height:1}.bl-why-g b{font-size:16px}.bl-why-g li>span:last-child{color:var(--soft);font-size:14.5px;line-height:1.5}
+.bl-steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;counter-reset:s}
+.bl-steps li{display:flex;gap:12px;align-items:flex-start;padding:14px;border:1.5px dashed var(--line);border-radius:16px;font-size:15px;line-height:1.5}
+.bl-step-n{flex:none;display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--teal);color:#fff;font:700 15px Unbounded,Inter,sans-serif}
+.bl-why-2{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;margin-top:20px}
+.bl-why-2>div{padding:16px;border-radius:16px;border:1px solid var(--line)}.bl-why-2 h3{font-size:16px;margin:0 0 8px}
+.bl-why-2 ul{margin:0;padding-left:20px;display:grid;gap:4px;color:var(--soft);font-size:14.5px}
+.bl-why-go{margin:20px 0 0}
+@media (prefers-reduced-motion:reduce){.bl-why summary::after{transition:none}}
