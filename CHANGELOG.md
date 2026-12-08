@@ -42,6 +42,14 @@ Newest first. Each entry: what changed, and how to check it yourself.
 - Check: sign in to the portal, open study/ → "☁️ Your account" shows "Saved to …"; set a reminder; as a teacher
   scroll down to "Teacher view". Rooms: open on two phones, tap 🔥, tap 👑 next to the other person.
 
+## 2026-12-09: Piston engine: throttle and gears next to the engine and speedometer (lab/engine/)
+- Computer: engine picture and speedometer side by side; throttle, gear − / N / + (with the gear shown) and the clutch
+  sit right under the picture. Dyno, hold and volume moved below.
+- Phone: the same controls are a bar pinned to the bottom of the screen while you scroll over the picture and the
+  speedometer, with a small "rpm · km/h" readout next to the throttle.
+- Fixed: the speedometer could look stretched after the layout changed size.
+- Check: kegeyliqm.uz/lab/engine/ on a computer and a phone → start the engine, shift gears and use the throttle
+  while watching the picture.
 ## 2026-12-08: "Your weight and age on other worlds" (space/weight/)
 - New Space corner page: enter your weight (and, if you like, your birthday) to see your weight on the Sun, the 8
   planets, the Moon and Pluto, sorted from the Sun or by weight. Tap a world for a big panel: weight, gravity
