@@ -2,6 +2,25 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-09: Letter desk, part 3: one PDF per student, class transcripts from Excel, Uzbek/Russian, reuse, calendar
+- No database change (works with sql/45 + sql/51).
+- **All documents in one PDF** (counsellor): in a letter's window, "All documents" joins the student's issued
+  transcript, school report, counsellor and teacher letters into one PDF, with a contents page (numbers, check codes,
+  pages) in English, Uzbek or Russian. Each document keeps its own QR code. If a file cannot be loaded, it is offered alone.
+- **Transcripts from Excel** (counsellor, board → "Transcripts from Excel"): choose a class → download the template
+  (student names + "Subject 9/10/11" columns) → fill in grades → drop the file → preview with GPA and "not found"
+  names → one click makes a transcript for every student (request + saved grades), and if ticked also the PDF with QR
+  and your signature. CSV files are read as UTF-8 (Karakalpak letters kept).
+- **Uzbek and Russian documents:** language switch in the writer (letters, transcripts, school reports): letterhead,
+  address, date, headings, grading scale, subject names and ratings in the chosen language.
+- **Reuse a letter:** "Start from an earlier letter…" in the writer copies the text of one of your earlier letters.
+- **Deadlines to the calendar** (teacher, "Sent to me" → "Deadlines to calendar"): .ics file with every open letter's
+  due date and reminders 3 days and the evening before.
+- **Student page:** "Recommendation letters & documents" card on the Goals tab (kind, teacher, number, status, link).
+- How to check: board → Transcripts from Excel → template → fill 2 students → upload → make; open one of them →
+  "All documents" → one PDF with a contents page. Writer → Русский → the PDF is in Russian.
+  Tests: `python3 portal/tests/ui/check_letters.py` (needs pdf-lib, fontkit, xlsx in /tmp/pdflib), `check_pages.py`.
+
 ## 2026-12-09: Constellation of the month (space/constellations/)
 - New Space corner page: one constellation for each month (Jan Orion, Feb Canis Major, Mar Gemini, Apr Leo, May Ursa
   Major, Jun Boötes, Jul Scorpius, Aug Lyra, Sep Cygnus, Oct Pegasus, Nov Cassiopeia, Dec Taurus). Opens on this month.

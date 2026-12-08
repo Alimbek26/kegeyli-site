@@ -457,3 +457,13 @@ button.sx-tile:not([disabled]):hover { border-color: var(--teal); transform: tra
 .sp-grad-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; align-items: center; }
 .sp-grad-dtm { font-size: 12px; color: var(--soft); border: 1px solid var(--line); border-radius: 999px; padding: 2px 9px; }
 .sp-grad-dtm b { color: var(--ink); }
+
+/* letters on the student's page (student.js) */
+.sp-lt-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 6px; }
+.sp-lt-list a { display: flex; gap: 8px; align-items: center; justify-content: space-between; background: var(--bg); border-radius: 10px; padding: 8px 10px; text-decoration: none; color: var(--ink); font-size: 13.5px; }
+.sp-lt-list a:hover { background: var(--tealbg); }
+.sp-lt-list small { color: var(--soft); }
+.sp-lt-st { font-size: 12px; font-weight: 700; border-radius: 99px; padding: 2px 9px; white-space: nowrap; background: var(--tealbg); color: var(--teal); }
+.sp-lt-st.requested { background: var(--goldbg); color: #a06a00; }
+.sp-lt-st.written, .sp-lt-st.sent { background: var(--greenbg); color: var(--green); }
+.sp-lt-st.declined, .sp-lt-st.withdrawn { background: var(--redbg); color: var(--red); }
