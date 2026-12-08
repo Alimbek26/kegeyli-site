@@ -2,6 +2,20 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-09: Constellation of the month (space/constellations/)
+- New Space corner page: one constellation for each month (Jan Orion, Feb Canis Major, Mar Gemini, Apr Leo, May Ursa
+  Major, Jun Boötes, Jul Scorpius, Aug Lyra, Sep Cygnus, Oct Pegasus, Nov Cassiopeia, Dec Taurus). Opens on this month.
+- A star chart with the figure drawn in, star names and things to see; lines/names switches.
+- "How to find it": 3 star-hopping steps. Tap a step and the chart rings the stars and draws the arrow;
+  "Play the steps" shows them one after another.
+- "Where to look tonight": the whole sky above Kegeyli with the Moon and planets, a time slider (17:00–04:00), the
+  direction and height in "fists", and the best time of the evening.
+- Facts (brightest star, the year its light set off), the story behind the name, local names (Jeti qaraqshı,
+  Temir qazıq, Úrker, Qus jolı, old Uzbek month names), Ulugh Beg and al-Biruni, and a 10-question
+  "Name that constellation" quiz (best score kept in this browser only).
+- Star positions: `_src/data/sky-stars.json` (Hipparcos via d3-celestial, BSD licence; remade by
+  `_src/data/make_sky_stars.py`). Texts: `CONS` in `_src/spaceconst.py`. Test: `portal/tests/ui/check_constellations.py`.
+- **How to check:** kegeyliqm.uz/space/constellations/ → tap step 2 → the chart marks Aldebaran; move the time slider.
 ## 2026-12-09: Password recovery by email + better login and registration
 - **Forgot password?** link on the login page → `portal/forgot.html`: type the email, get a reset link. The page gives
   the same answer whether the account exists or not (nobody can test which emails are registered); "Send again" waits
