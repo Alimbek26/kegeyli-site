@@ -10,6 +10,7 @@ create schema if not exists storage;
 create schema if not exists extensions;
 create extension if not exists pgcrypto;
 create table if not exists auth.users (id uuid primary key, email text, raw_user_meta_data jsonb);
+alter table auth.users add column if not exists email_confirmed_at timestamptz;
 create table if not exists auth.sessions (id uuid primary key default gen_random_uuid(), user_id uuid);
 -- Supabase reads the logged-in user from the request; here we read a setting the tests change.
 create or replace function auth.uid() returns uuid language sql stable as $$

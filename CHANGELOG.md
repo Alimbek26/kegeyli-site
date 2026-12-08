@@ -2,6 +2,18 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-09: Email confirmation on; a school record is joined only after confirming
+- Supabase "Confirm email" is now ON (Authentication → Sign In / Providers). New email sign-ups must open the
+  confirmation letter before they can log in; the registration and login pages already explain this and offer
+  "Send again". Google sign-ins are not affected. All 10 existing accounts were already confirmed.
+- `portal/sql/57-registration-confirm.sql`: a sign-up that never confirms its email no longer takes a student's name
+  from the class list. The picked record (or the name match from 13) is joined when the email is confirmed
+  (trigger `reg_on_confirm` on auth.users); if two people pick the same name, the first to confirm gets it.
+  Functions + one trigger only. Test: `portal/tests/rls/57-registration-confirm.sql` (in run.sh).
+- **How to switch on:** Supabase → SQL Editor → run `portal/sql/57-registration-confirm.sql`.
+- **How to check:** register a test student with a picked name but don't open the email: the name is still in the
+  class list. Open the email: the name disappears from the list and the account shows the student's school record.
+
 ## 2026-12-09: Registration part 2 — Google sign-in, name from the class list, admin password reset
 - **Continue with Google** on the login and registration pages. A new Google account lands on the dashboard and is
   asked once: student or teacher, class, name (from the list). Students get in at once; teachers wait for approval.

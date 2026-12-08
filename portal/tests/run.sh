@@ -51,7 +51,7 @@ for i in 1 2; do $P -d kq_test -f "$SQL/52-psych-referrals.sql" >/dev/null || { 
 # 55 (psychologist: watch list, group sessions, parents' requests) needs 43, 49, 52
 for i in 1 2; do $P -d kq_test -f "$SQL/55-psych-more.sql" >/dev/null || { echo "FAILED in 55-psych-more.sql (run $i)"; exit 1; }; done
 echo "SQL files: all ran (06+ twice) without errors"
-for f in "$HERE"/rls/*.sql; do case "$(basename "$f")" in 45-letters*|51-letters*|53-*|54-*|56-*) continue;; esac; $P -d kq_test -At -f "$f" 2>&1 | grep -E "PASS|FAIL|ERROR" | sed "s/^.*\(PASS\|FAIL\|ERROR\)/\1/"; done
+for f in "$HERE"/rls/*.sql; do case "$(basename "$f")" in 45-letters*|51-letters*|53-*|54-*|56-*|57-*) continue;; esac; $P -d kq_test -At -f "$f" 2>&1 | grep -E "PASS|FAIL|ERROR" | sed "s/^.*\(PASS\|FAIL\|ERROR\)/\1/"; done
 # 45 (recommendation letter desk) on a copy that also has 14, 20 and 27. 14 and 20 stop part-way on hand-made pieces
 # (name_words_fit, staff task kinds) after making what 27/45 need (teachers, task_notify); teachers.position is a stand-in.
 $P -d postgres -c "drop database if exists kq_letters" -c "create database kq_letters template kq_test" >/dev/null
@@ -76,6 +76,9 @@ $P -d postgres -c "drop database if exists kq_reg" -c "create database kq_reg te
 $P -d kq_reg -f "$SQL/10-auto-approve-students.sql" >/dev/null && $P -d kq_reg -f "$SQL/13-link-student-accounts.sql" >/dev/null || { echo "FAILED loading 10/13 for 55"; exit 1; }
 for i in 1 2; do $P -d kq_reg -f "$SQL/56-registration-plus.sql" >/dev/null || { echo "FAILED in 56-registration-plus.sql (run $i)"; exit 1; }; done
 $P -d kq_reg -At -f "$HERE/rls/56-registration-plus.sql" 2>&1 | grep -E "PASS|FAIL|ERROR" | sed "s/^.*\(PASS\|FAIL\|ERROR\)/\1/"
+# 57 (record joined only after the e-mail is confirmed) needs 56: same copy
+for i in 1 2; do $P -d kq_reg -f "$SQL/57-registration-confirm.sql" >/dev/null || { echo "FAILED in 57-registration-confirm.sql (run $i)"; exit 1; }; done
+$P -d kq_reg -At -f "$HERE/rls/57-registration-confirm.sql" 2>&1 | grep -E "PASS|FAIL|ERROR" | sed "s/^.*\(PASS\|FAIL\|ERROR\)/\1/"
 # Import files: generate, then run each twice on a fresh copy (second run must change nothing)
 ROOT="$HERE/../.."
 $P -d postgres -c "drop database if exists kq_imp" -c "create database kq_imp"
