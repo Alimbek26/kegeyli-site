@@ -53,6 +53,8 @@ T = {
            "Клавиши: Q W E R — газ (1% · 10% · 20% · 100%), S — стартер, A — зажигание, ↑ ↓ — передачи, Shift — сцепление, D — стенд, H — удержание"),
  "slow": L("Bul qurılma áste: dawıs anıq bolıwı ushın esaplaw sapası avtomat túrde azaytıldı.", "This device is slow, so the physics quality was lowered automatically to keep the sound smooth.", "Bu qurilma sekin: ovoz uzilmasligi uchun hisoblash sifati avtomatik kamaytirildi.", "Устройство медленное: точность расчёта снижена автоматически, чтобы звук не прерывался."),
  "stalled": L("Dvigatel óship qaldı! Qaytadan «Iske túsiriw»di basıń. Berilisti ilinisiwdi basıp turıp qosıń.", "The engine stalled! Press “Start” again. Hold the clutch when you put it in gear.", "Dvigatel o‘chib qoldi! Qaytadan «Ishga tushirish»ni bosing. Uzatmani ilashishni bosib turib qo‘shing.", "Двигатель заглох! Нажмите «Запуск» ещё раз. Включайте передачу с выжатым сцеплением."),
+ "restart": L("Dvigatel programması juwap bermedi — qaytadan iske túsirilip atır…", "The engine program stopped answering — restarting it…", "Dvigatel dasturi javob bermadi — qayta ishga tushirilmoqda…", "Программа двигателя перестала отвечать — перезапускаем…"),
+ "crash": L("Dvigatel programmasında qátelik boldı. Betti qayta júkleń.", "The engine program hit an error. Please reload the page.", "Dvigatel dasturida xatolik yuz berdi. Sahifani qayta yuklang.", "В программе двигателя произошла ошибка. Перезагрузите страницу."),
  "tap": L("Dawıstı esitiw ushın betti bir ret basıń.", "Tap the page once to hear the sound.", "Ovozni eshitish uchun sahifani bir marta bosing.", "Нажмите на страницу, чтобы включить звук."),
  "m_h": L("Dvigatel ólshewleri", "Engine measurements", "Dvigatel o‘lchovlari", "Измерения двигателя"),
  "m_p": L("Bul grafikler 1-cilindrden hár bir fizikalıq qádemde alınadı — haqıyqıy laboratoriyadaǵı oscillograf sıyaqlı.", "These charts are taken from cylinder 1 at every physics step — like an oscilloscope in a real engine lab.", "Bu grafiklar 1-silindrdan har bir fizik qadamda olinadi — haqiqiy laboratoriyadagi ossillograf kabi.", "Эти графики снимаются с 1-го цилиндра на каждом шаге расчёта — как осциллограф в настоящей лаборатории."),
@@ -101,7 +103,7 @@ T = {
              "Engine physics and sound: the open-source <a href=\"https://github.com/ange-yaghi/engine-sim\" rel=\"noopener\">engine-sim</a> by AngeTheGreat (Ange Yaghi), MIT licence. Brought to the browser (WebAssembly) for our school website.",
              "Dvigatel fizikasi va ovozi: AngeTheGreat (Ange Yaghi) muallifligidagi ochiq kodli <a href=\"https://github.com/ange-yaghi/engine-sim\" rel=\"noopener\">engine-sim</a>, MIT litsenziyasi. Maktab sayti uchun brauzerga (WebAssembly) ko‘chirildi.",
              "Физика и звук двигателя: открытый проект <a href=\"https://github.com/ange-yaghi/engine-sim\" rel=\"noopener\">engine-sim</a> автора AngeTheGreat (Ange Yaghi), лицензия MIT. Перенесён в браузер (WebAssembly) для сайта школы."),
- "licence": L("Licenziya teksti", "Licence text", "Litsenziya matni", "Текст лицензии"),
+ "licence": L("Licenziyalar (barlıq bólekler)", "Licences (all parts)", "Litsenziyalar (barcha qismlar)", "Лицензии (все части)"),
 }
 
 # (script, label) — the engine scripts that work in the browser build, see _src/enginesim/README.md
@@ -128,7 +130,7 @@ ENGINES = [
  ("engines/atg-video-2/11_merlin_v12.mr", "Rolls-Royce Merlin · V12 · 27 L (aircraft)"),
 ]
 
-LICENCE = open(__file__.replace("enginesim.py", "enginesim/LICENSE-engine-sim.txt"), encoding="utf-8").read().strip()
+LICENCE = open(__file__.replace("enginesim.py", "enginesim/THIRD-PARTY-NOTICES.txt"), encoding="utf-8").read().strip()   # all parts: engine-sim, piranha, solver, csv-io, flex
 
 
 def body(i, lang, up):
@@ -137,7 +139,7 @@ def body(i, lang, up):
     tile = lambda tid, lab, unit="": f'<div class="es-tile"><small>{lab}</small><b id="{tid}">—</b>{f"<i>{unit}</i>" if unit else ""}</div>'
     strokes = "".join(f'<li><span class="es-sn">{n}</span><b>{t[f"s{n}"]}</b><p>{t[f"s{n}p"]}</p></li>' for n in range(1, 5))
     tries = "".join(f"<li>{x}</li>" for x in t["try"])
-    js_t = {k: t[k] for k in ("loading", "ready", "failed", "nowasm", "cyl", "redline", "rpm", "neutral", "hp", "slow", "tap", "stalled", "peak", "strokes4", "wait", "cyl1", "lh")}
+    js_t = {k: t[k] for k in ("loading", "ready", "failed", "nowasm", "cyl", "redline", "rpm", "neutral", "hp", "slow", "tap", "stalled", "peak", "strokes4", "wait", "cyl1", "lh", "crash", "restart")}
     data = json.dumps({"t": js_t, "wk": up + "files/enginesim/worker.js", "wl": up + "files/enginesim/worklet.js", "lang": lang}, ensure_ascii=False, separators=(",", ":"))
     lic = LICENCE.replace("&", "&amp;").replace("<", "&lt;")
     return (f'<p class="lead2">{t["lead"]}</p>'
@@ -158,12 +160,12 @@ def body(i, lang, up):
             f'<label class="es-vol">🔊 {t["volume"]} <input type="range" id="esVol" min="0" max="100" value="70"></label></div>'
             f'<p class="es-keys">⌨️ {t["keys"]}</p></div>'
             f'<section class="es-ms"><h2>📊 {t["m_h"]}</h2><p class="es-mp">{t["m_p"]}</p><div class="es-pan">'
-            f'<figure class="es-pf"><figcaption>{t["pv_h"]}</figcaption><canvas id="esPv"></canvas><p>{t["pv_p"]}</p></figure>'
-            f'<figure class="es-pf"><figcaption>{t["pa_h"]}</figcaption><canvas id="esPa"></canvas><p>{t["pa_p"]}</p></figure>'
-            f'<figure class="es-pf"><figcaption>{t["dy_h"]} <button type="button" class="es-mini" id="esDyClr">{t["dy_clear"]}</button></figcaption><canvas id="esDc"></canvas><p id="esDyP">{t["dy_p"]}</p></figure>'
-            f'<figure class="es-pf"><figcaption>{t["fl_h"]}</figcaption><canvas id="esFl"></canvas><p>{t["fl_p"]}</p></figure>'
-            f'<figure class="es-pf"><figcaption>{t["fo_h"]}</figcaption><canvas id="esFo"></canvas><p><b id="esFoT">—</b> · {t["fo_p"]}</p></figure>'
-            f'<figure class="es-pf"><figcaption>{t["ct_h"]}</figcaption><canvas id="esCt"></canvas></figure>'
+            f'<figure class="es-pf"><figcaption>{t["pv_h"]}</figcaption><canvas id="esPv" role="img" aria-label="{t["pv_h"]}"></canvas><p>{t["pv_p"]}</p></figure>'
+            f'<figure class="es-pf"><figcaption>{t["pa_h"]}</figcaption><canvas id="esPa" role="img" aria-label="{t["pa_h"]}"></canvas><p>{t["pa_p"]}</p></figure>'
+            f'<figure class="es-pf"><figcaption>{t["dy_h"]} <button type="button" class="es-mini" id="esDyClr">{t["dy_clear"]}</button></figcaption><canvas id="esDc" role="img" aria-label="{t["dy_h"]}"></canvas><p id="esDyP">{t["dy_p"]}</p></figure>'
+            f'<figure class="es-pf"><figcaption>{t["fl_h"]}</figcaption><canvas id="esFl" role="img" aria-label="{t["fl_h"]}"></canvas><p>{t["fl_p"]}</p></figure>'
+            f'<figure class="es-pf"><figcaption>{t["fo_h"]}</figcaption><canvas id="esFo" role="img" aria-label="{t["fo_h"]}"></canvas><p><b id="esFoT">—</b> · {t["fo_p"]}</p></figure>'
+            f'<figure class="es-pf"><figcaption>{t["ct_h"]}</figcaption><canvas id="esCt" role="img" aria-label="{t["ct_h"]}"></canvas></figure>'
             f'<figure class="es-pf es-mx"><figcaption>{t["mx_h"]}</figcaption><div class="es-mxg">'
             f'<div><small>{t["afr"]}</small><b id="esAfr">—</b><i>{t["afr_p"]}</i></div><div><small>{t["o2"]}</small><b id="esO2">—</b><i>%</i></div>'
             f'<div><small>{t["adv"]}</small><b id="esAdv">—</b><i>°</i></div><div><small>{t["fuelrate"]}</small><b id="esFr">—</b><i>{t["lh"]}</i></div>'
@@ -199,7 +201,8 @@ document.addEventListener('pointerdown',function(){if(ac&&ac.state==='suspended'
 /* ---- tachometer ---- */
 var cv=$('esTach'),cx=cv.getContext('2d');
 function dark(){var t=document.documentElement.dataset.theme;return t==='dark'||(t!=='light'&&matchMedia('(prefers-color-scheme: dark)').matches)}
-function tach(){var r=window.devicePixelRatio||1,w=cv.clientWidth,h=cv.clientHeight;if(cv.width!==Math.round(w*r)){cv.width=Math.round(w*r);cv.height=Math.round(h*r)}cx.setTransform(r,0,0,r,0,0);cx.clearRect(0,0,w,h);
+function tach(){var r=window.devicePixelRatio||1,w=cv.clientWidth,h=cv.clientHeight;if(w<40||h<40)return;   // not laid out yet
+  if(cv.width!==Math.round(w*r)){cv.width=Math.round(w*r);cv.height=Math.round(h*r)}cx.setTransform(r,0,0,r,0,0);cx.clearRect(0,0,w,h);
   var dk=dark(),R=Math.min(w,h)/2-8,cxp=w/2,cyp=h/2+R*0.08,red=info?info.red:7000,max=Math.ceil(red*1.15/1000)*1000,a0=Math.PI*0.75,a1=Math.PI*2.25;
   function ang(v){return a0+(a1-a0)*Math.max(0,Math.min(1,v/max))}
   cx.lineWidth=R*0.1;cx.lineCap='butt';cx.strokeStyle=dk?'#20343c':'#e3ecef';cx.beginPath();cx.arc(cxp,cyp,R*0.9,a0,a1);cx.stroke();
@@ -223,7 +226,7 @@ function bounds(E){var x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;function add(x,y){x0=Math.m
   E.C.forEach(function(c){var r=c.thr*2.3;add(c.x-r,c.y-r);add(c.x+r,c.y+r)});
   return{cx:(x0+x1)/2,cy:(y0+y1)/2,w:x1-x0,h:y1-y0}}
 function heatCol(T,a){var k=Math.max(0,Math.min(1,(T-350)/2000));return'rgba('+Math.round(70+185*k)+','+Math.round(110+60*k*k+40*Math.max(0,k-0.6))+','+Math.round(160-130*k)+','+a+')'}
-function view(){var r=window.devicePixelRatio||1,W=ev.clientWidth,H=ev.clientHeight;if(ev.width!==Math.round(W*r)||ev.height!==Math.round(H*r)){ev.width=Math.round(W*r);ev.height=Math.round(H*r)}
+function view(){var r=window.devicePixelRatio||1,W=ev.clientWidth,H=ev.clientHeight;if(W<40||H<40)return;if(ev.width!==Math.round(W*r)||ev.height!==Math.round(H*r)){ev.width=Math.round(W*r);ev.height=Math.round(H*r)}
   vx.setTransform(r,0,0,r,0,0);var bg=vx.createLinearGradient(0,0,0,H);bg.addColorStop(0,'#16232a');bg.addColorStop(1,'#0b1215');vx.fillStyle=bg;vx.fillRect(0,0,W,H);
   if(!G)return;var E=G;if(!VB)VB=bounds(E);var s=Math.min(W/VB.w,H/VB.h)*0.92;
   function X(x){return W/2+(x-VB.cx)*s}function Y(y){return H/2-(y-VB.cy)*s}
@@ -317,17 +320,18 @@ var FLASH={};   // cylinder -> time of its last spark, so short burns still show
 function firingIn(fi){if(!G)return;var now=performance.now();if(fi)for(var q=0;q<fi.length;q++){FIRE.ev.push(fi[q]);FLASH[fi[q]]=now}while(FIRE.ev.length>64)FIRE.ev.shift();
   var n=G.P.length,e=FIRE.ev;if(n<2)FIRE.order='1';else{for(var j=e.length-n;j>=0;j--)if(e[j]===1){var seq=e.slice(j,j+n),ok=seq.length===n&&new Set(seq).size===n;if(ok){FIRE.order=seq.join('-');break}}}
   var t=$('esFoT');if(t&&FIRE.order)t.textContent=FIRE.order}
-function panels(){pv();pa();fl();dynoChart();fire();temps()}
+function panels(){if($('esPv').clientWidth<40)return;pv();pa();fl();dynoChart();fire();temps()}
 function loop(){tach();view();if(++frameN%3===0)panels();requestAnimationFrame(loop)}
 /* ---- messages from the engine ---- */
-W.onmessage=function(e){var d=e.data;
-  if(d.t==='ready'){st.textContent=T.ready;$('esStart').disabled=false}
+function onMsg(e){var d=e.data;
+  if(d.t==='ready'){if(restartPath){var rp=restartPath;restartPath=null;cur=rp;W.postMessage({t:'pick',path:rp});return}st.textContent=T.ready;$('esStart').disabled=false}
   else if(d.t==='loaded'){if(d.rc){st.textContent=T.failed;return}info=d;G=null;VB=null;SC={cur:[],prev:[],lastA:-1,vmin:1,vmax:0,pmax:2e5};FIRE={ev:[],last:{},order:''};fuelPrev=null;started=true;$('esOff').disabled=false;
     st.textContent=d.name+' · '+d.cyl+' '+T.cyl+' · '+fmt(d.disp,1)+' L · '+T.redline+' '+Math.round(d.red)+' '+T.rpm;
     W.postMessage({t:'ignition',v:1});W.postMessage({t:'throttle',v:thrSlider});crank()}
   else if(d.t==='audio'){Q.push(d.f);qn+=d.f.length;while(qn>44100*0.25&&Q.length>1){qn-=Q[0].length-qi;Q.shift();qi=0}if(ac&&ac.state==='suspended'&&!st.dataset.tap){st.dataset.tap=1;st.textContent+=' — '+T.tap}}
+  else if(d.t==='crash'){st.textContent='⚠️ '+T.crash;st.classList.add('warn')}
   else if(d.t==='geom'){G=parseGeom(d.g);if(d.sc)scopeIn(d.sc);firingIn(d.fi)}
-  else if(d.t==='stat'){S=d;crankTick(d.rpm);if(Date.now()-qSaved>5000&&info){qSaved=Date.now();try{localStorage.setItem('es_quality',String(Math.min(1,d.q+0.05)))}catch(e){}}$('esRpm').textContent=Math.round(d.rpm);$('esGear').textContent=d.gear<0?T.neutral:d.gear+1;
+  else if(d.t==='stat'){S=d;lastStat=performance.now();if(d.rpm>300)restarts=0;crankTick(d);if(Date.now()-qSaved>5000&&info){qSaved=Date.now();try{localStorage.setItem('es_quality',String(Math.min(1,d.q+0.05)))}catch(e){}}$('esRpm').textContent=Math.round(d.rpm);$('esGear').textContent=d.gear<0?T.neutral:d.gear+1;
     $('esKmh').textContent=Math.round(d.kmh);$('esMap').textContent=Math.round(d.map);$('esTq').textContent=Math.round(Math.max(0,d.tq));$('esKw').textContent=Math.round(Math.max(0,d.kw));$('esHp').textContent='kW · '+Math.round(Math.max(0,d.kw)*1.341)+' '+T.hp;
     // dyno curve: only once the dyno has caught the engine (speeds agree), averaged per 100 rpm
     if(d.dyno&&d.rpm>300&&Date.now()-dynoAt>1500&&Math.abs(d.rpm-d.dynoRpm)<Math.max(120,d.rpm*0.04)){var bk=Math.round(d.rpm/100)*100,dd=DY[cur]=DY[cur]||{},o=dd[bk];
@@ -337,17 +341,26 @@ W.onmessage=function(e){var d=e.data;
     $('esCl').textContent=Math.round(d.clutch*100);$('esQ').textContent=Math.round(d.q*100);$('esQ').parentNode.classList.toggle('low',d.q<0.95);
     if(dynoOn&&!d.dyno&&Date.now()-dynoAt>800){dynoOn=false;$('esDy').setAttribute('aria-pressed','false')}
     if(info&&d.ign&&d.rpm<60&&!starting&&!stalled){stalled=true;lastName=st.textContent;st.textContent='⚠️ '+T.stalled;st.classList.add('warn')}
-    else if(stalled&&d.rpm>300){stalled=false;st.textContent=lastName;st.classList.remove('warn')}}};
-W.onerror=function(){st.textContent=T.nowasm};
+    else if(stalled&&d.rpm>300){stalled=false;st.textContent=lastName;st.classList.remove('warn')}}}
+W.onmessage=onMsg;W.onerror=function(){st.textContent=T.nowasm};
 W.postMessage({t:'hint',q:q0});
+// watchdog: if the engine stops answering for 4 s (page visible, engine running), start a fresh engine worker with the
+// same engine. Never more than 3 times in a row: then the page says so.
+var lastStat=0,restartPath=null,restarts=0;
+setInterval(function(){if(!info||!cur||document.hidden||!lastStat||restartPath)return;if(performance.now()-lastStat<4000)return;
+  if(++restarts>3){st.textContent='⚠️ '+T.crash;st.classList.add('warn');lastStat=0;return}
+  try{W.terminate()}catch(x){}W=new Worker(D.wk);W.onmessage=onMsg;W.onerror=function(){st.textContent=T.nowasm};W.postMessage({t:'hint',q:q0});
+  restartPath=cur;info=null;G=null;VB=null;lastStat=0;st.textContent=T.restart;if(window.ESIM)ESIM.worker=W;
+  if(node&&node.port){wlSent=false;var ch=new MessageChannel();node.port.postMessage({port:ch.port1},[ch.port1]);wlPort=ch.port2;link()}},1000);
 // page hidden (other tab, phone locked): pause the engine and the sound, so no battery is used
 document.addEventListener('visibilitychange',function(){var h=document.hidden;W.postMessage({t:'pause',v:h});if(ac){if(h)ac.suspend();else ac.resume().then(link)}});
 /* ---- controls ---- */
-// Start: the starter keeps turning until the engine catches (big aircraft engines need several seconds), max 12 s
-var starting=false,crankT0=0,caughtT=0;
-function crank(){starting=true;crankT0=performance.now();caughtT=0;W.postMessage({t:'starter',v:1})}
-function crankTick(rpm){if(!starting||!crankT0)return;var now=performance.now();if(rpm>450){if(!caughtT)caughtT=now}else caughtT=0;
-  if((caughtT&&now-caughtT>400)||now-crankT0>12000){W.postMessage({t:'starter',v:0});crankT0=0;setTimeout(function(){starting=false},1500)}}
+// Start: the starter keeps turning until the engine catches (big aircraft engines need several seconds), max 12 s.
+// Times are SIMULATED seconds (d.simT from the worker): on a slow device the simulation runs slower than the clock.
+var starting=false,cranking=false,crankT0=-1,caughtT=-1;
+function crank(){starting=true;cranking=true;crankT0=-1;caughtT=-1;W.postMessage({t:'starter',v:1})}
+function crankTick(d){if(!cranking)return;var t=d.simT||0;if(crankT0<0)crankT0=t;if(d.rpm>450){if(caughtT<0)caughtT=t}else caughtT=-1;
+  if((caughtT>=0&&t-caughtT>0.4)||t-crankT0>12){W.postMessage({t:'starter',v:0});cranking=false;setTimeout(function(){starting=false},1500)}}
 function thr(){var v=thrKey!==null?thrKey:thrSlider;W.postMessage({t:'throttle',v:v});$('esThrV').textContent=Math.round(v*100)+'%'}
 var cur=null;
 $('esStart').onclick=function(){audio();if(ac)ac.resume();var p=$('esEng').value;if(p!==cur){cur=p;started=false;st.textContent=T.loading;W.postMessage({t:'pick',path:p})}else{W.postMessage({t:'ignition',v:1});crank()}};

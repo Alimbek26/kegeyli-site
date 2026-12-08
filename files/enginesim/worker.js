@@ -1,10 +1,10 @@
 // Engine simulator worker (STEM lab, lab/engine/). Runs AngeTheGreat's engine-sim (MIT licence), compiled to
 // WebAssembly (enginesim.js/.wasm/.data), off the page's main thread and sends the sound back in small pieces.
 // Messages in: hint {q} (starting quality for weak devices), pause {v}, port {port} (MessagePort to worklet.js), pick {path}, throttle {v}, starter {v}, ignition {v}, gear {v}, clutch {v}, dyno {v}, hold {v, rpm}.
-// Messages out: ready, loaded {rc,name,cyl,disp,red,gears}, audio {f: Float32Array}, stat {...}, geom {g: Float64Array (es_geom), sc: Float64Array (es_scope, 8 numbers per sample), fi: Int32Array (es_fires)}.
+// Messages out: crash {e}, ready, loaded {rc,name,cyl,disp,red,gears}, audio {f: Float32Array}, stat {...}, geom {g: Float64Array (es_geom), sc: Float64Array (es_scope, 8 numbers per sample), fi: Int32Array (es_fires)}.
 importScripts('enginesim.js');
-let aport = null, abuf = 0, asent = 0;  // direct line to the sound thread (AudioWorklet), when the page has one
-let lastGeom = 0, startQ = 1, paused = false, loadedAt = 0;
+let aport = null, abuf = 0, asent = 0, aheard = 0, adrain = 0;   // line to the sound thread (AudioWorklet); adrain = last time its buffer went down
+let lastGeom = 0, startQ = 1, paused = false, loadedAt = 0, simT = 0;   // simT: simulated seconds since the engine was loaded
 let M = null, running = false, last = 0, busy = 0.5, buf = 0, load = null, quality = 1, baseFreq = 0, lastAdj = 0;
 EngineSim({ print: () => {}, printErr: () => {} }).then(m => {
   M = m; load = M.cwrap('es_load', 'number', ['string']); buf = M._malloc(8192 * 2);
@@ -17,7 +17,8 @@ function pick(path) {
   const parts = path.split('|'), body = parts[1] ? 'set_engine(' + parts[1] + '())' : 'main()';
   M.FS.writeFile('/assets/sel.mr', 'import "engine_sim.mr"\nimport "themes/default.mr"\nimport "' + parts[0] + '"\n\nuse_default_theme()\n' + body + '\n');
   let rc;
-  try { rc = load('assets/sel.mr'); } catch (e) { rc = 9; }
+  try { rc = load('assets/sel.mr'); } catch (e) { rc = 9; }   // a script error: the page shows "could not be loaded"
+  simT = 0;
   baseFreq = M._es_frequency(); quality = startQ; busy = 0.5; loadedAt = performance.now();
   if (quality < 1) setQ(quality);
   postMessage({ t: 'loaded', rc, name: rc ? '' : M.UTF8ToString(M._es_name()), cyl: M._es_cylinders(), disp: M._es_displacement_l(),
@@ -30,20 +31,23 @@ function tick() {
   const now = performance.now(), wall = Math.min(0.05, (now - last) / 1000); last = now;
   // with a sound thread: make exactly as much sound as it needs to stay ~150 ms ahead (no gaps, no pile-up)
   let dt = wall;
-  if (aport) { const need = 6600 - (abuf + asent); dt = Math.max(0, Math.min(0.025, need / 44100)); if (dt < 0.003) { busy *= 0.99; setTimeout(tick, 4); return; } }
+  // if the sound thread stops asking (audio paused by the browser, no tap yet), the engine keeps running on the clock
+  const live = aport && now - aheard < 250 && now - adrain < 300;   // the sound thread answers AND is really playing
+  if (live) { const need = 6600 - (abuf + asent); dt = Math.max(0, Math.min(0.025, need / 44100)); if (dt < 0.003) { busy *= 0.99; setTimeout(tick, 4); return; } }
   const t0 = performance.now();
-  M._es_frame(dt);
+  try { M._es_frame(dt); } catch (e) { running = false; postMessage({ t: 'crash', e: String(e) }); return; }   // never freeze silently
+  simT += dt;
   const work = (performance.now() - t0) / 1000;
   busy = busy * 0.95 + 0.05 * (wall > 0 ? Math.min(2, work / Math.max(wall, dt)) : 0);
   // this computer is too slow: lower the physics rate step by step (the sound gets a little rougher)
-  if ((busy > 0.85 || (aport && abuf + asent < 900)) && quality > 0.3 && now - lastAdj > (now - loadedAt < 4000 ? 400 : 1000)) { setQ(quality * 0.85); lastAdj = now; busy = 0.6; }
+  if ((busy > 0.85 || (live && abuf + asent < 900)) && quality > 0.3 && now - lastAdj > (now - loadedAt < 4000 ? 400 : 1000)) { setQ(quality * 0.85); lastAdj = now; busy = 0.6; }
   else if (busy < 0.45 && quality < 1 && now - lastAdj > 3000) { setQ(Math.min(1, quality / 0.85)); lastAdj = now; }
   let n; const out = [];
   while ((n = M._es_read_audio(8192, buf)) > 0) out.push(M.HEAP16.slice(buf >> 1, (buf >> 1) + n));
   if (out.length) {
     const len = out.reduce((a, b) => a + b.length, 0), f = new Float32Array(len); let k = 0;
     for (const a of out) for (let i = 0; i < a.length; i++) f[k++] = a[i] / 32768;
-    if (aport) { asent += f.length; aport.postMessage({ f }, [f.buffer]); } else postMessage({ t: 'audio', f }, [f.buffer]);
+    if (aport) { if (live) asent += f.length; aport.postMessage({ f }, [f.buffer]); } else postMessage({ t: 'audio', f }, [f.buffer]);
   }
   if (now - lastGeom > 15) {   // the moving parts, ~60 times a second, for the engine picture
     lastGeom = now; const gp = M._es_geom(), gn = M._es_geom_size();
@@ -55,12 +59,12 @@ function tick() {
   postMessage({ t: 'stat', rpm: M._es_rpm(), map: M._es_manifold_kpa(), tq: M._es_torque_nm(), kw: M._es_power_kw(), busy, q: quality,
     freq: M._es_frequency(), ign: M._es_ignition_on(), gear: M._es_gear_get(), clutch: M._es_clutch_get(), kmh: M._es_speed_kmh(),
     dyno: M._es_dyno_on(), dynoRpm: M._es_dyno_rpm(), ab: aport ? abuf : -1,
-    afr: M._es_afr(), o2: M._es_o2(), fuel: M._es_fuel_l(), adv: M._es_timing_deg() });
+    afr: M._es_afr(), o2: M._es_o2(), fuel: M._es_fuel_l(), adv: M._es_timing_deg(), simT });
   setTimeout(tick, 4);
 }
 onmessage = e => {
   const d = e.data;
-  if (d.t === 'port') { aport = d.port; aport.onmessage = m => { abuf = m.data.b; asent = 0; }; return; }
+  if (d.t === 'port') { aport = d.port; aport.onmessage = m => { const t = performance.now(); if (m.data.b < abuf + asent) adrain = t; abuf = m.data.b; asent = 0; aheard = t; }; aheard = adrain = performance.now(); return; }
   if (d.t === 'hint') { startQ = Math.max(0.3, Math.min(1, d.q || 1)); return; }
   if (!M) return;
   if (d.t === 'pick') pick(d.path);

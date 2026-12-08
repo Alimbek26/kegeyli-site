@@ -4729,7 +4729,7 @@ a.cw-c:hover{transform:translateY(-2px);box-shadow:0 10px 24px rgba(0,0,0,.08)}
 .je-hn{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--teal);color:#fff;font-weight:700}
 .je-words{display:grid;gap:6px;padding-left:20px}
 .je-note{font-size:13px;color:var(--soft);margin-top:14px}
-@media(max-width:560px){.je-gauges{grid-template-columns:repeat(2,1fr)}.je-g b{font-size:16px}.je-snd{margin-left:0}.je-lamp{font-size:9.5px;padding:4px 5px}.je-msg{font-size:13px}}
+@media(max-width:560px){.je-gauges{grid-template-columns:repeat(2,1fr)}.je-g b{font-size:16px}.je-snd{margin-left:0}.je-lamp{font-size:10.5px;padding:4px 6px}.je-msg{font-size:13px}}
 /* jet engine missions (lab/jet-engine/) */
 .je-mcs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:10px}
 .je-mc{display:grid;gap:4px;text-align:left;padding:14px;border:1.5px solid var(--line);border-radius:16px;background:var(--card);color:var(--ink);font:inherit;cursor:pointer;align-content:start}

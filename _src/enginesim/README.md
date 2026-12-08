@@ -1,7 +1,9 @@
 # Engine simulator (lab/engine/): how the WebAssembly files are made
 
 The page `lab/engine/` (`_src/enginesim.py`) runs **engine-sim by AngeTheGreat (Ange Yaghi)**, MIT licence
-(`LICENSE-engine-sim.txt`, keep it next to the files and keep the credit on the page). The original is a Windows
+(`LICENSE-engine-sim.txt`). The program also contains piranha, simple-2d-constraint-solver and csv-io (MIT, same
+author) and flex's FlexLexer.h (BSD): all notices are in `THIRD-PARTY-NOTICES.txt` (shown on the page under "Licences";
+keep it next to the files and keep the credit on the page). The original is a Windows
 desktop program in C++. Here only its physics, sound and engine-script parts are compiled to WebAssembly; the
 Windows window, DirectX pictures and DirectSound are replaced by `bridge.cpp` (a few plain C functions) and by the
 page itself (pictures, gauges, Web Audio).
@@ -51,3 +53,9 @@ Speed: one second of a 4-cylinder engine at full quality takes about 0.7 s of on
 physics rate by itself on slow devices (shown as "quality" on the page) and raises it again when there is room;
 it never goes below what the engine needs (`setQ` in worker.js). Phones start at 75 %; the page remembers the quality
 reached (localStorage `es_quality`) and pauses the engine when the tab is hidden.
+
+Robustness: the worker paces the engine by the sound thread only while that thread really plays (its buffer goes down
+within 0.3 s); otherwise it runs on the clock. Starter times count simulated seconds (`simT`), not clock time. If the
+worker stops answering for 4 s while the page is visible, the page starts a fresh worker with the same engine (watchdog,
+max 3 times in a row). A WebAssembly error in a frame is reported to the page (`crash`) instead of freezing.
+Debugging: native AddressSanitizer build (clang + libclang-rt-18-dev) and Emscripten's `-fsanitize=address` both work.
