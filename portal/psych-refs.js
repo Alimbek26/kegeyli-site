@@ -180,24 +180,31 @@ function viewRefs() {
 }
 function refCard(r) {
   const talk = r.slot_id && SLOTS.find(s => s.id === r.slot_id);
-  const others = REFS.filter(x => x.student_id === r.student_id && x.id !== r.id && x.status !== 'withdrawn').length;
-  const notes = PNOTES.filter(n => n.student_id === r.student_id).length;
-  const talks = SLOTS.filter(s => s.student_id === r.student_id && s.status === 'done').length;
+  const linked = !!r.student_id, parent = r.source === 'parent';
+  const others = linked ? REFS.filter(x => x.student_id === r.student_id && x.id !== r.id && x.status !== 'withdrawn').length : 0;
+  const notes = linked ? PNOTES.filter(n => n.student_id === r.student_id).length : 0;
+  const talks = linked ? SLOTS.filter(s => s.student_id === r.student_id && s.status === 'done').length : 0;
+  const watched = linked && typeof WATCH !== 'undefined' && WATCH.find(w => w.active && w.student_id === r.student_id);
   const btn = (a, ic, k, cls = 'ghost') => `<button type="button" class="btn sm ${cls}" data-rx="${a}" data-id="${r.id}">${icon(ic, 15)} ${esc(t(k))}</button>`;
   const acts = r.status === 'closed' ? btn('reopen', 'arrowLeft', 'py_rf_reopen') + btn('reply', 'reply', 'py_rf_edit_reply')
     : (r.status === 'new' ? btn('seen', 'eye', 'py_rf_mark_seen') : '')
       + (r.status !== 'working' ? btn('take', 'check', 'py_rf_take', r.status === 'new' ? '' : 'ghost') : '')
-      + btn('invite', 'calendar', 'py_rf_invite') + btn('note', 'edit', 'py_note_add') + btn('close', 'flag', 'py_rf_close');
-  return `<article class="card py-rf-card py-rf-k-${r.urgency}${r.status === 'new' ? ' is-new' : ''}">
+      + (linked ? btn('invite', 'calendar', 'py_rf_invite') + btn('note', 'edit', 'py_note_add') + (watched ? '' : btn('watch', 'bell', 'py_w_add'))
+                : btn('link', 'user', 'py_pr_link', 'ghost'))
+      + btn('close', 'flag', 'py_rf_close');
+  return `<article class="card py-rf-card py-rf-k-${r.urgency}${r.status === 'new' ? ' is-new' : ''}${parent ? ' is-parent' : ''}">
     <div class="py-rf-card-h">
       <div class="py-rf-card-who">${avatarHtml({ full_name: r.student_name || '?' }, 'py-av')}<span><b>${esc(nameCase(r.student_name || '—'))}</b>
-        <small class="muted">${esc(r.student_class || '')}${r.status === 'new' ? ` · <b class="py-rf-new">${esc(t('py_rf_st_new'))}</b>` : ''}</small></span></div>
-      ${urgBadge(r.urgency)}
+        <small class="muted">${esc(r.student_class || '')}${parent && !linked ? ` · <span class="py-pr-unlinked">${esc(t('py_pr_unlinked'))}</span>` : ''}${r.status === 'new' ? ` · <b class="py-rf-new">${esc(t('py_rf_st_new'))}</b>` : ''}</small></span></div>
+      <span class="py-rf-badges">${parent ? `<span class="badge py-pr-badge">👪 ${esc(t('py_pr_badge'))}</span>` : ''}${watched ? `<span class="badge py-w-l-${watched.level}">${esc(t('py_w_l_' + watched.level))}</span>` : ''}${urgBadge(r.urgency)}</span>
     </div>
     <div class="py-rf-chips">${r.concerns.map(concernChip).join('')}</div>
     ${r.note ? `<p class="py-pre py-rf-note">${esc(r.note)}</p>` : ''}
-    <p class="py-rf-meta small muted">${icon('user', 13)} ${esc(t('py_rf_from', { x: nameOf(r.referred_by) }))} · ${esc(ago(r.created_at))} ·
-      ${icon(r.student_knows ? 'eye' : 'eyeOff', 13)} ${esc(t(r.student_knows ? 'py_rf_knows_y' : 'py_rf_knows_n'))}</p>
+    ${parent ? `<div class="py-pr-box">${icon('user', 16)}<span><b>${esc(r.parent_name || '')}</b> · ${esc(t('py_pr_rel_' + (r.parent_relation || 'other')))}
+        <small class="muted">${esc(t('py_pr_c_' + (r.contact_pref || 'call')))} · ${esc(ago(r.created_at))}</small></span>
+        ${r.parent_phone ? `<a class="btn sm" href="tel:${esc(r.parent_phone)}">${icon('chat', 15)} ${esc(r.parent_phone)}</a>` : ''}</div>`
+      : `<p class="py-rf-meta small muted">${icon('user', 13)} ${esc(t('py_rf_from', { x: nameOf(r.referred_by) }))} · ${esc(ago(r.created_at))} ·
+      ${icon(r.student_knows ? 'eye' : 'eyeOff', 13)} ${esc(t(r.student_knows ? 'py_rf_knows_y' : 'py_rf_knows_n'))}</p>`}
     ${others || notes || talks ? `<p class="py-rf-hist small">${icon('clock', 13)} ${esc(t('py_rf_before'))} ${esc([[others, 'py_rf_h_r'], [notes, 'py_rf_h_n'], [talks, 'py_rf_h_t']]
       .filter(([n]) => n).map(([n, k]) => t(k, { n })).join(' · '))}</p>` : ''}
     ${talk ? `<p class="py-rf-talk small">${icon('calendar', 14)} ${esc(t('py_rf_talk', { d: fmtDay(dayOf(talk.starts_at)), h: fmtT(talk.starts_at) }))} <span class="badge py-st-${talk.status}">${esc(t('py_st_' + talk.status))}</span></p>` : ''}
@@ -214,6 +221,9 @@ async function refAction(r, a, btn) {
   if (a === 'note') return noteDlg(null, { student_id: r.student_id, student_name: r.student_name, student_class: r.student_class,
     topic: r.concerns.map(k => t('py_rf_c_' + k)).join(', ').slice(0, 120) });
   if (a === 'invite') return inviteDlg(r);
+  if (a === 'watch') return watchDlg(null, { student_id: r.student_id, student_name: r.student_name, student_class: r.student_class,
+    reason: r.concerns.map(k => t('py_rf_c_' + k)).join(', '), level: r.urgency === 'urgent' ? 'priority' : r.urgency === 'soon' ? 'support' : 'watch' });
+  if (a === 'link') return pickStudent(r.student_name, (st) => act(null, () => rpc('psy_ref_link', { p_id: r.id, p_student: st.id }), t('py_pr_linked')));
   if (a === 'close' || a === 'reply') return closeDlg(r, a === 'reply');
 }
 function inviteDlg(r) {
@@ -247,7 +257,7 @@ function closeDlg(r, onlyReply) {
   const quick = ['py_rf_q1', 'py_rf_q2', 'py_rf_q3', 'py_rf_q4'];
   const d = dlg(`<form method="dialog" class="py-form" novalidate>
     <h2>${esc(t(onlyReply ? 'py_rf_edit_reply' : 'py_rf_close_t'))}</h2>
-    <p class="muted small">${esc(t('py_rf_close_p', { x: nameOf(r.referred_by) }))}</p>
+    <p class="muted small">${esc(r.source === 'parent' ? t('py_pr_close_p') : t('py_rf_close_p', { x: nameOf(r.referred_by) }))}</p>
     <div class="py-rf-quick">${quick.map(k => `<button type="button" class="chip" data-q="${esc(t(k))}">${esc(t(k))}</button>`).join('')}</div>
     <label>${esc(t('py_rf_reply'))}</label><textarea name="reply" rows="4" maxlength="600">${esc(r.reply || '')}</textarea>
     <p class="small py-anon">${icon('lock', 13)} ${esc(t('py_rf_reply_p'))}</p>

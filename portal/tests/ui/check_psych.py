@@ -51,6 +51,25 @@ REFS = [
    'urgency': 'soon', 'note': None, 'student_knows': False, 'status': 'closed', 'reply': 'Sóylestim, raxmet.', 'handled_by': PSY, 'slot_id': 4,
    'created_at': T(-20, 9), 'updated_at': T(-15, 9)},
 ]
+REFS.append({'id': 83, 'source': 'parent', 'student_id': None, 'student_name': 'Testov Ruslan', 'student_class': '8-B', 'referred_by': None, 'concerns': ['family', 'mood'],
+   'urgency': 'soon', 'note': 'Úyde kóp jılaydı.', 'student_knows': False, 'status': 'new', 'reply': None, 'handled_by': None, 'slot_id': None,
+   'parent_name': 'Testova Gúlnaz', 'parent_relation': 'mother', 'parent_phone': '+998900000000', 'contact_pref': 'call', 'created_at': T(0, 7), 'updated_at': T(0, 7)})
+WATCH = [
+  {'id': 101, 'student_id': 's-2', 'student_name': 'Sınaqov Bekzat', 'student_class': '9-A', 'level': 'priority', 'reason': 'Imtixan aldında qáweter', 'check_on': D(-1), 'last_check': D(-15), 'active': True, 'created_at': T(-20, 9), 'closed_at': None, 'close_note': None},
+  {'id': 102, 'student_id': 's-5', 'student_name': 'Testov Daniyar', 'student_class': '10-B', 'level': 'watch', 'reason': None, 'check_on': D(10), 'last_check': None, 'active': True, 'created_at': T(-2, 9), 'closed_at': None, 'close_note': None},
+  {'id': 100, 'student_id': 's-4', 'student_name': 'Eski Oqıwshı', 'student_class': '11-A', 'level': 'support', 'reason': 'x', 'check_on': None, 'last_check': D(-30), 'active': False, 'created_at': T(-60, 9), 'closed_at': T(-30, 9), 'close_note': 'Jaqsılandı'},
+]
+GROUPS = [
+  {'id': 201, 'title': 'Imtixan stressi', 'about': 'Dem alıw usılları', 'grades': [9, 11], 'starts_at': T(3, 14, 30), 'minutes': 45, 'place': 'Zal', 'seats': 3, 'status': 'open', 'announced_at': None, 'cancel_note': None},
+  {'id': 202, 'title': 'Doslıq hám janjallar', 'about': None, 'grades': [], 'starts_at': T(0, 0, 1) if False else T(-1, 15), 'minutes': 40, 'place': None, 'seats': 10, 'status': 'open', 'announced_at': T(-5, 9), 'cancel_note': None},
+]
+GMEM = [
+  {'group_id': 201, 'student_id': 's-2', 'student_name': 'Sınaqov Bekzat', 'student_class': '9-A', 'added_by_psy': True, 'attended': None},
+  {'group_id': 202, 'student_id': 's-3', 'student_name': 'Mısalova Dilnaza', 'student_class': '10-B', 'added_by_psy': False, 'attended': None},
+]
+SURVEYS.append({'id': 63, 'title': 'Stress 9–10 (II sheklik)', 'intro': None, 'questions': Q3, 'grades': [9, 10], 'anonymous': True, 'status': 'closed', 'closes_on': None, 'created_at': T(-1, 9)})
+ANSWERS2 = [{'id': 90 + i, 'survey_id': 63, 'class_name': c, 'grade': int(c.split('-')[0]), 'student_id': None, 'student_name': None, 'answers': a, 'created_on': D(-1)}
+  for i, (c, a) in enumerate([('9-A', [5, 0, None]), ('9-A', [4, 1, None]), ('9-A', [4, 2, None]), ('10-B', [2, 0, None])])]
 MY_REFS = [   # what a class teacher (not the psychologist) sees: only their own
   {'id': 91, 'student_id': 's-7', 'student_name': 'Testov Arman', 'student_class': '7-A', 'referred_by': '00000000-0000-0000-0000-0000000000c1', 'concerns': ['family'],
    'urgency': 'soon', 'note': 'x', 'student_knows': False, 'status': 'working', 'reply': 'Islesip atırman.', 'handled_by': PSY, 'slot_id': None, 'created_at': T(-2, 9), 'updated_at': T(-1, 9)},
@@ -70,6 +89,12 @@ window.__RPCFN = (function () {
       ? [{ id: 's-7', name: 'TESTOV ARMAN', cls: '7-A', mine: true }, { id: 's-8', name: 'TESTOVA MADINA', cls: '7-A', mine: true }, { id: 's-9', name: 'Misalov Timur', cls: '7-A', mine: true }]
       : [{ id: 's-3', name: 'Mısalova Dilnaza', cls: '10-B', mine: false }],
     psy_refer: () => 93, psy_ref_withdraw: () => null, psy_ref_set: () => null, psy_invite: () => 99,
+    psy_ref_link: () => null, psy_watch_set: () => 103, psy_watch_checked: () => null, psy_watch_close: () => null,
+    psy_group_add: () => null, psy_group_remove: () => null, psy_group_mark: () => null, psy_group_announce: () => 12, psy_group_cancel: () => null,
+    psy_group_join: () => null, psy_group_leave: () => null,
+    psy_groups_open: () => role === 'student' ? [{ id: 201, title: 'Imtixan stressi', about: 'Dem alıw usılları', starts_at: later(3, 14, 30), minutes: 45, place: 'Zal', seats: 3, taken: 3, joined: false },
+                                                { id: 203, title: 'Kásip tańlaw', about: null, starts_at: later(5, 15), minutes: 40, place: null, seats: 12, taken: 4, joined: false },
+                                                { id: 204, title: 'Doslıq', about: null, starts_at: later(6, 15), minutes: 40, place: null, seats: 12, taken: 5, joined: true }] : [],
     psy_me: () => role === 'student' ? [{ student_id: 's-1', full_name: 'Testova Aygúl', class_name: '9-A', grade: 9 }] : [],
     psy_open_slots: () => [{ id: 3, psy_id: '""" + PSY + r"""', starts_at: later(2, 14, 40), minutes: 30, place: 'Xana 12' },
                            { id: 5, psy_id: '""" + PSY + r"""', starts_at: later(3, 10), minutes: 40, place: 'Xana 12' }],
@@ -99,9 +124,11 @@ def open_page(br, page, lang, role, width):
     ctx = br.new_context(viewport={'width': width, 'height': 860}, device_scale_factor=1, is_mobile=width <= 420, has_touch=width <= 420)
     data = {'notifications': [], 'psy_staff': [{'profile_id': PSY, 'room': 'Xana 12', 'about': 'Sálem! Qálegen waqıtta keliń.', 'created_at': '2026-12-01T10:00:00Z'}]}
     if role in ('teacher', 'admin') and not notpsy:   # the psychologist and (since sql/49) admins read these tables
-        data.update({'psy_slots': SLOTS, 'psy_questions': QUESTIONS, 'psy_notes': NOTES, 'psy_surveys': SURVEYS, 'psy_answers': ANSWERS, 'psy_referrals': REFS})
+        data.update({'psy_slots': SLOTS, 'psy_questions': QUESTIONS, 'psy_notes': NOTES, 'psy_surveys': SURVEYS, 'psy_answers': ANSWERS + ANSWERS2, 'psy_referrals': REFS,
+                     'psy_watch': WATCH, 'psy_groups': GROUPS, 'psy_group_members': GMEM})
     else:
-        data.update({'psy_slots': [], 'psy_questions': [], 'psy_notes': [], 'psy_surveys': [], 'psy_answers': [], 'psy_referrals': MY_REFS if notpsy else []})
+        data.update({'psy_slots': [], 'psy_questions': [], 'psy_notes': [], 'psy_surveys': [], 'psy_answers': [], 'psy_referrals': MY_REFS if notpsy else [],
+                     'psy_watch': [], 'psy_groups': [], 'psy_group_members': []})
     ctx.add_init_script(f"window.__DATA = {json.dumps(data)}; window.__ROLE = '{role}'; window.__NOTPSY = {str(notpsy).lower()}; localStorage.setItem('portal-lang', '{lang}');" + RPC)
     ctx.route(re.compile(r'https://cdn\.jsdelivr\.net/npm/@supabase/.*'), lambda r: r.fulfill(body=FAKE, content_type='application/javascript'))
     ctx.route(re.compile(r'https://fonts\.(googleapis|gstatic)\.com/.*'), lambda r: r.abort())
@@ -125,8 +152,8 @@ tabs_of = lambda p: p.eval_on_selector_all('#tabs a', 'as => as.map(a => a.getAt
 
 with sync_playwright() as pw:
     br = pw.chromium.launch(**({'executable_path': os.environ['CHROME']} if os.environ.get('CHROME') else {}))
-    want = {'teacher': ['talks', 'refs', 'box', 'notes', 'psurveys', 'stats'], 'student': ['book', 'ask', 'surveys'],
-            'admin': ['talks', 'refs', 'box', 'notes', 'psurveys', 'stats', 'staff', 'refer'], 'classteacher': ['refer', 'ask']}
+    want = {'teacher': ['talks', 'refs', 'watch', 'groups', 'box', 'notes', 'psurveys', 'stats'], 'student': ['book', 'ask', 'surveys'],
+            'admin': ['talks', 'refs', 'watch', 'groups', 'box', 'notes', 'psurveys', 'stats', 'staff', 'refer'], 'classteacher': ['refer', 'ask']}
     for lang in ('kaa', 'en', 'uz', 'ru'):
         for width in (360, 1280):
             for role, tabs in want.items():
@@ -246,7 +273,11 @@ with sync_playwright() as pw:
     p.goto(BASE + 'psych.html#psurveys'); p.wait_for_timeout(300)
     expect(p.query_selector('[data-res="61"]') is not None and p.query_selector('#svNew, [data-edit], [data-open]') is None, 'admin: sees results, cannot change surveys')
     p.goto(BASE + 'psych.html#refs'); p.wait_for_timeout(300)
-    expect(len(p.query_selector_all('.py-rf-card')) == 2 and p.query_selector('[data-rx]') is None, 'admin: sees referrals, cannot handle them')
+    expect(len(p.query_selector_all('.py-rf-card')) == 3 and p.query_selector('[data-rx]') is None, 'admin: sees referrals, cannot handle them')
+    for tab in ('watch', 'groups'):
+        p.goto(BASE + 'psych.html#' + tab); p.wait_for_timeout(300)
+        expect(p.query_selector('[data-wx], [data-gx], [data-att], [data-grm]') is None, f'admin: {tab} read-only')
+    expect(len(p.query_selector_all('.py-g-card')) == 1, 'admin: sees group sessions')
     check(p, errs, 'admin read-only')
     p.goto(BASE + 'psych.html#staff'); p.wait_for_timeout(300)
     p.fill('#sQ', 'ust'); p.wait_for_timeout(500)
@@ -300,9 +331,10 @@ with sync_playwright() as pw:
     # psychologist: the inbox
     ctx, p, errs = open_page(br, 'psych.html#refs', 'en', 'teacher', 1280)
     cards = p.query_selector_all('.py-rf-card')
-    expect(len(cards) == 2 and 'Mısalova' in cards[0].inner_text(), 'inbox: open referrals, urgent first')
+    expect(len(cards) == 3 and 'Mısalova' in cards[0].inner_text(), 'inbox: open referrals, urgent first')
     expect(p.query_selector('#tabs a[href="#refs"] .py-count.red') is not None, 'inbox: red badge for a new urgent referral')
-    expect('Before: 1 referral · 1 note · 1 talk' in cards[1].inner_text() and '0 ' not in cards[0].inner_text().split('Before:')[-1].split('\n')[0], 'inbox: earlier history of the pupil shown, zeros hidden')
+    bek = next((c for c in cards if 'Sınaqov' in c.inner_text()), None)
+    expect(bek is not None and 'Before: 1 referral · 1 note · 1 talk' in bek.inner_text() and '0 ' not in cards[0].inner_text().split('Before:')[-1].split('\n')[0], 'inbox: earlier history of the pupil shown, zeros hidden')
     p.screenshot(path=f'{OUT}/psy-inbox-en.png', full_page=True)
     p.click('[data-rx="take"][data-id="82"]'); p.wait_for_timeout(300)
     expect(rpcs(p, 'psy_ref_set') == [{'p_id': 82, 'p_status': 'working'}], f'take on wrong: {rpcs(p, "psy_ref_set")}')
@@ -325,6 +357,84 @@ with sync_playwright() as pw:
     p.click('[data-rf-f="closed"]'); p.wait_for_timeout(200)
     expect(len(p.query_selector_all('.py-rf-card')) == 1 and p.query_selector('[data-rx="reopen"]') is not None, 'inbox: closed filter + reopen')
     check(p, errs, 'psychologist inbox'); ctx.close()
+
+    # parents' request in the inbox: phone, link to the record; no invite before linking
+    ctx, p, errs = open_page(br, 'psych.html#refs', 'kaa', 'teacher', 1280)
+    pc = p.query_selector('.py-rf-card.is-parent')
+    expect(pc is not None and '+998900000000' in pc.inner_text() and pc.query_selector('a[href^="tel:"]') is not None, 'parents: card shows the phone to call')
+    expect(pc.query_selector('[data-rx="invite"]') is None and pc.query_selector('[data-rx="link"]') is not None, 'parents: link first, then invite')
+    p.click('[data-rx="link"][data-id="83"]'); p.wait_for_timeout(600)
+    p.click('#pkRes [data-pk]'); p.wait_for_timeout(300)
+    expect(rpcs(p, 'psy_ref_link') == [{'p_id': 83, 'p_student': 's-9'}], f'parents: link sent wrong: {rpcs(p, "psy_ref_link")}')
+    p.screenshot(path=f'{OUT}/psy-inbox-parent-kaa.png', full_page=True)
+    # watch from a referral card
+    p.click('[data-rx="watch"][data-id="82"]'); p.wait_for_timeout(200)
+    expect(p.is_checked('dialog.py-dlg input[name=level][value=priority]'), 'watch: an urgent referral suggests "high priority"')
+    p.click('dialog.py-dlg [data-d="7"]'); p.click('#wOk'); p.wait_for_timeout(300)
+    w = rpcs(p, 'psy_watch_set')
+    expect(w and w[0]['p_student'] == 's-3' and w[0]['p_level'] == 'priority' and w[0]['p_check_on'] == D(7), f'watch from referral wrong: {w}')
+    check(p, errs, 'parents + watch from referral'); ctx.close()
+
+    # watch list
+    ctx, p, errs = open_page(br, 'psych.html#watch', 'en', 'teacher', 1280)
+    expect(p.query_selector('#tabs a[href="#watch"] .py-count') is not None, 'watch: badge for a due check')
+    cards = p.query_selector_all('.py-w-card')
+    expect(len(cards) == 2 and 'Sınaqov' in cards[0].inner_text() and 'is-due' in (cards[0].get_attribute('class') or ''), 'watch: due one first, closed hidden')
+    expect('1' in p.inner_text('.py-w-t-due'), 'watch: due tile counts 1')
+    p.screenshot(path=f'{OUT}/psy-watch-en.png', full_page=True)
+    p.click('[data-wx="checked"][data-id="101"]'); p.wait_for_timeout(200); p.click('dialog.py-dlg [data-d="30"]'); p.click('#ckOk'); p.wait_for_timeout(300)
+    expect(rpcs(p, 'psy_watch_checked') == [{'p_id': 101, 'p_next': D(30)}], f'watch: checked wrong: {rpcs(p, "psy_watch_checked")}')
+    p.click('[data-wx="close"][data-id="102"]'); p.wait_for_timeout(200); p.click('dialog.py-dlg .py-rf-quick .chip >> nth=0'); p.click('#wcOk'); p.wait_for_timeout(300)
+    expect(rpcs(p, 'psy_watch_close') and rpcs(p, 'psy_watch_close')[0]['p_id'] == 102, 'watch: close sent')
+    p.click('[data-wf="closed"]'); p.wait_for_timeout(200)
+    expect(len(p.query_selector_all('.py-w-card')) == 1 and 'Jaqsılandı' in p.inner_text('#view'), 'watch: closed list')
+    p.click('[data-wf="active"]'); p.wait_for_timeout(200)
+    p.click('[data-wx="add"]'); p.wait_for_timeout(200); p.fill('#pkQ', 'jan'); p.wait_for_timeout(500); p.click('#pkRes [data-pk]'); p.wait_for_timeout(200)
+    p.click('dialog.py-dlg .py-w-u-support'); p.fill('dialog.py-dlg textarea[name=reason]', 'Klasta jalǵız'); p.click('#wOk'); p.wait_for_timeout(300)
+    expect({'p_student': 's-9', 'p_level': 'support', 'p_reason': 'Klasta jalǵız', 'p_check_on': D(14)} in rpcs(p, 'psy_watch_set'), f'watch: add wrong: {rpcs(p, "psy_watch_set")}')
+    check(p, errs, 'watch list'); ctx.close()
+
+    # group sessions: psychologist
+    ctx, p, errs = open_page(br, 'psych.html#groups', 'en', 'teacher', 1280)
+    expect(len(p.query_selector_all('.py-g-card')) == 1 and '1/3' in p.inner_text('.py-g-card'), 'groups: coming session with seats 1/3')
+    p.click('[data-gx="announce"][data-id="201"]'); p.wait_for_timeout(200); p.click('dialog.ask button[value="1"]'); p.wait_for_timeout(300)
+    expect(rpcs(p, 'psy_group_announce') == [{'p_group': 201}], 'groups: announce sent')
+    p.click('[data-gx="tpl"]'); p.wait_for_timeout(200)
+    expect('exam stress' in p.input_value('dialog.py-dlg input[name=title]').lower(), 'groups: template filled')
+    p.fill('dialog.py-dlg input[name=time]', '15:00'); p.fill('dialog.py-dlg input[name=seats]', '12'); p.click('#gOk'); p.wait_for_timeout(300)
+    gi = [x for x in writes(p) if x['name'] == 'psy_groups' and x['op'] == 'insert']
+    if gi:
+        st = datetime.fromisoformat(gi[0]['v']['starts_at'].replace('Z', '+00:00')).astimezone()
+        expect(gi[0]['v']['seats'] == 12 and gi[0]['v']['grades'] == [9, 11] and (st.hour, st.minute) == (15, 0) and st.date().isoformat() == D(3), f'groups: new session wrong: {gi}')
+    else: problems.append('groups: new session not saved')
+    p.click('[data-gf="1"]'); p.wait_for_timeout(200)
+    expect(p.query_selector('[data-att="202|s-3|1"]') is not None, 'groups: attendance buttons for a session that started')
+    p.click('[data-att="202|s-3|1"]'); p.wait_for_timeout(300)
+    expect(rpcs(p, 'psy_group_mark') == [{'p_group': 202, 'p_student': 's-3', 'p_attended': True}], f'groups: attendance wrong: {rpcs(p, "psy_group_mark")}')
+    p.screenshot(path=f'{OUT}/psy-groups-en.png', full_page=True)
+    check(p, errs, 'groups psychologist'); ctx.close()
+
+    # group sessions: student
+    ctx, p, errs = open_page(br, 'psych.html#book', 'en', 'student', 1280)
+    expect(p.query_selector('[data-gjoin="201"][disabled]') is not None, 'groups: a full session cannot be joined')
+    p.click('[data-gjoin="203"]'); p.wait_for_timeout(300)
+    expect(rpcs(p, 'psy_group_join') == [{'p_group': 203}], 'groups: join sent')
+    p.click('[data-gleave="204"]'); p.wait_for_timeout(200); p.click('dialog.ask button[value="1"]'); p.wait_for_timeout(300)
+    expect(rpcs(p, 'psy_group_leave') == [{'p_group': 204}], 'groups: leave sent')
+    p.screenshot(path=f'{OUT}/student-groups-en.png', full_page=True)
+    check(p, errs, 'groups student'); ctx.close()
+    ctx, p, errs = open_page(br, 'psych.html#book', 'kaa', 'student', 360)
+    check(p, errs, 'groups student 360'); p.screenshot(path=f'{OUT}/student-groups-kaa-360.png', full_page=True); ctx.close()
+
+    # compare terms
+    ctx, p, errs = open_page(br, 'psych.html#psurveys', 'en', 'teacher', 1280)
+    p.click('#svCmp'); p.wait_for_timeout(300)
+    body = p.inner_text('#cmpBody')
+    expect('3.00' in body and '3.75' in body and '▲' in body, f'compare: 3.00 → 3.75 with an up arrow: {body[:300]}')
+    bars = p.inner_text('#cmpChart')
+    expect('🔒' in bars and '3.67' in bars and '4.33' in bars, f'compare: 9th grade 3.67 → 4.33, 10th grade hidden (1 answer): {bars[:300]}')
+    p.screenshot(path=f'{OUT}/psy-compare-en.png', full_page=True)
+    check(p, errs, 'compare'); ctx.close()
     br.close()
 
 print('\n'.join(problems) if problems else f'ALL PASSED (psychologist). Screenshots: {OUT}')

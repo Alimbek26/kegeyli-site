@@ -279,3 +279,117 @@ dialog.py-dlg.wide { width: min(760px, calc(100% - 20px)); }
   .py-rf-card { padding: 14px 14px 14px 18px; }
 }
 @media (prefers-reduced-motion: reduce) { .py-rf-tick { animation: none; } .py-rf-c, .py-rf-person { transition: none; } }
+
+/* ===== part 3 (psych-more.js, sql/55): watch list py-w-, groups py-g-, compare py-cmp-, parents py-pr- ===== */
+.py-rf-badges { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+.py-rf-card.is-parent .py-rf-card-who .avatar { background: linear-gradient(150deg, #7a5cc4, #4b3a8c); }
+.badge.py-pr-badge { background: #efe9fb; color: #5b3fa6; }
+.py-pr-unlinked { color: #a06a00; font-weight: 600; }
+.py-pr-box { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; padding: 10px 12px; border-radius: 12px; background: #f6f2fd; border: 1px solid #e3d9f7; }
+.py-pr-box > svg { color: #5b3fa6; flex: none; }
+.py-pr-box > span { flex: 1; min-width: 160px; display: flex; flex-direction: column; }
+@media (prefers-color-scheme: dark) { .py-pr-box { background: #241c38; border-color: #3b2f5c; } .badge.py-pr-badge { background: #2d2347; color: #c9b8f5; } }
+
+/* watch list */
+.py-w-sum { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-bottom: 14px; }
+.py-w-tile { display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto auto; column-gap: 10px; align-items: center; padding: 12px 14px; border-radius: 14px; background: var(--card); border: 1px solid var(--line); }
+.py-w-tile > span { grid-row: span 2; font-size: 22px; }
+.py-w-tile b { font: 700 22px/1.1 Unbounded, Inter, sans-serif; }
+.py-w-tile small { color: var(--soft); font-size: 12.5px; }
+.py-w-t-priority { border-color: color-mix(in srgb, var(--red) 40%, var(--line)); }
+.py-w-t-due { background: var(--goldbg); border-color: transparent; }
+.badge.py-w-l-priority { background: var(--redbg); color: var(--red); }
+.badge.py-w-l-support { background: var(--goldbg); color: #a06a00; }
+.badge.py-w-l-watch { background: #fdf8d8; color: #7d6a00; }
+.py-w-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 12px; }
+.py-w-card { padding: 15px 16px 15px 20px; position: relative; overflow: hidden; display: grid; gap: 9px; align-content: start; }
+.py-w-card::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 5px; background: #e6cf3a; }
+.py-w-k-support::before { background: var(--gold); }
+.py-w-k-priority::before { background: var(--red); }
+.py-w-card.is-due { box-shadow: 0 0 0 1.5px var(--gold), var(--shadow); }
+.py-w-card.closed { opacity: .75; }
+.py-w-card.closed::before { background: var(--line); }
+.py-w-h { display: flex; gap: 10px; align-items: center; }
+.py-w-who { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.py-w-who b { font-size: 15.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.py-w-reason { margin: 0; padding: 9px 11px; background: var(--bg); border-radius: 10px; white-space: pre-line; overflow-wrap: anywhere; font-size: 14px; }
+.py-w-facts { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 13px; color: var(--soft); }
+.py-w-facts span { display: inline-flex; gap: 5px; align-items: center; }
+.py-w-next { color: var(--teal); font-weight: 600; }
+.py-w-counts { display: flex; gap: 8px; }
+.py-w-counts span { flex: 1; text-align: center; padding: 6px 4px; border-radius: 10px; background: var(--tealbg); color: var(--teal); font-size: 12px; }
+.py-w-counts b { display: block; font-size: 17px; }
+.py-w-levels { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.py-w-u-watch input:checked + span { border-color: #d6bd1f; background: #fdf8d8; }
+.py-w-u-support input:checked + span { border-color: var(--gold); background: var(--goldbg); }
+.py-w-u-priority input:checked + span { border-color: var(--red); background: var(--redbg); }
+.py-w-dates { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
+.py-w-dates .chip { cursor: pointer; font: inherit; font-size: 12.5px; }
+
+/* group sessions */
+.py-g-list { display: grid; gap: 12px; }
+.py-g-card { display: flex; gap: 16px; padding: 16px 18px; align-items: flex-start; }
+.py-g-card.cancelled { opacity: .7; }
+.py-g-date { flex: none; width: 64px; border-radius: 14px; background: var(--teal); color: #fff; display: flex; flex-direction: column; align-items: center; padding: 8px 0; line-height: 1.1; }
+.py-g-date b { font: 700 24px Unbounded, Inter, sans-serif; }
+.py-g-date span { font-size: 12px; text-transform: uppercase; letter-spacing: .04em; opacity: .9; }
+.py-g-date small { font-size: 12px; margin-top: 3px; padding-top: 3px; border-top: 1px solid rgba(255, 255, 255, .35); width: 70%; text-align: center; }
+.py-g-date.sm { width: 54px; }
+.py-g-date.sm b { font-size: 20px; }
+.py-g-card.cancelled .py-g-date { background: var(--soft); }
+.py-g-main { flex: 1; min-width: 0; display: grid; gap: 7px; }
+.py-g-main h3 { margin: 0; font-size: 16.5px; }
+.py-g-h { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.py-g-about { margin: 0; color: var(--soft); font-size: 14px; white-space: pre-line; }
+.py-g-seats { display: flex; gap: 10px; align-items: center; max-width: 360px; font-size: 13px; }
+.py-g-bar { flex: 1; height: 9px; border-radius: 6px; background: var(--line); overflow: hidden; }
+.py-g-bar i { display: block; height: 100%; background: var(--teal); border-radius: 6px; transition: width .3s; }
+.py-g-bar i.full { background: var(--gold); }
+.py-g-mem summary { cursor: pointer; font-weight: 600; font-size: 14px; color: var(--teal); }
+.py-g-mem ul { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 4px; }
+.py-g-mem li { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 6px 10px; border-radius: 10px; background: var(--bg); flex-wrap: wrap; }
+.py-g-att { display: inline-flex; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+.py-g-att button { display: inline-flex; gap: 4px; align-items: center; border: 0; background: var(--card); color: var(--soft); font: inherit; font-size: 12.5px; font-weight: 600; padding: 5px 10px; cursor: pointer; }
+.py-g-att button + button { border-left: 1px solid var(--line); }
+.py-g-yes.on { background: var(--greenbg); color: var(--green); }
+.py-g-no.on { background: var(--redbg); color: var(--red); }
+.py-g-att button:focus-visible { outline: 3px solid var(--gold); outline-offset: -3px; }
+.py-g-student { display: grid; gap: 10px; margin: 6px 0 10px; }
+.py-g-sc { display: flex; gap: 12px; padding: 12px; border: 1px solid var(--line); border-radius: 14px; }
+.py-g-sc.joined { border-color: var(--teal); background: var(--tealbg); }
+.py-g-sc .btn { justify-self: start; }
+.py-g-in { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; color: var(--teal); font-weight: 700; margin: 0; }
+
+/* compare terms */
+.py-cmp-pick { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 14px; }
+.py-cmp-pick .chip { cursor: pointer; position: relative; }
+.py-cmp-pick .chip input { position: absolute; opacity: 0; pointer-events: none; }
+.py-cmp-pick .chip small { opacity: .75; }
+.py-cmp-pick .chip:focus-within { outline: 3px solid var(--gold); outline-offset: 1px; }
+.py-cmp-legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 12.5px; color: var(--soft); margin-bottom: 10px; }
+.py-cmp-legend span { display: inline-flex; gap: 6px; align-items: center; }
+.py-cmp-legend i { width: 14px; height: 10px; border-radius: 3px; display: inline-block; }
+.py-cmp-table { overflow-x: auto; }
+.py-cmp-table table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+.py-cmp-table th, .py-cmp-table td { padding: 8px 10px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+.py-cmp-table th { font-size: 12px; color: var(--soft); white-space: nowrap; }
+.py-cmp-table td:not(:first-child) { white-space: nowrap; }
+.py-cmp-up { color: var(--green); font-weight: 700; }
+.py-cmp-dn { color: var(--red); font-weight: 700; }
+.py-cmp-eq { color: var(--soft); }
+#cmpQ { margin: 2px 0 12px; max-width: 100%; }
+.py-cmp-chart { display: grid; gap: 10px; }
+.py-cmp-g { display: grid; grid-template-columns: 80px 1fr; gap: 10px; align-items: center; }
+.py-cmp-gk { font-size: 13px; font-weight: 600; }
+.py-cmp-bars { display: grid; gap: 3px; }
+.py-cmp-bar { display: grid; grid-template-columns: 1fr 44px; gap: 8px; align-items: center; font-size: 12px; }
+.py-cmp-bar i { display: block; height: 12px; border-radius: 4px; min-width: 2px; }
+.py-cmp-bar b { text-align: right; }
+
+@media (max-width: 760px) {
+  .py-w-sum { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .py-w-list { grid-template-columns: 1fr; }
+  .py-w-levels { grid-template-columns: 1fr; }
+  .py-g-card { padding: 14px; gap: 12px; }
+  .py-g-date { width: 54px; }
+}
