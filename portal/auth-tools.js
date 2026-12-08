@@ -136,6 +136,8 @@ function prNamePicker({ cls, pick, typedBox, typed, hint, isStudent = () => true
     pick.closest('[data-pr-pickbox]').hidden = !hasList;
     hint.hidden = !hasList;
     typedBox.hidden = hasList && pick.value !== '__none';
+    const taken = pick.closest('[data-pr-pickbox]').querySelector('.pr-taken');
+    if (taken) taken.hidden = !(hasList && pick.value === '__none');      // "my name is not here / is taken" help
   };
   async function load() {
     list = null; show();
@@ -161,4 +163,20 @@ function prNamePicker({ cls, pick, typedBox, typed, hint, isStudent = () => true
       return { id: pick.value, name: pick.selectedOptions[0].textContent };
     }
   };
+}
+
+/* ---------- Phone box: tidied into +998 XX XXX XX XX ---------- */
+function prPhoneFormat(v) {
+  let d = String(v || '').replace(/\D/g, '');
+  if (!d) return '';
+  if (d.length <= 9 && !d.startsWith('998')) d = '998' + d;           // 90 123 45 67 → +998 90 123 45 67
+  d = d.slice(0, 12);
+  const p = [d.slice(0, 3), d.slice(3, 5), d.slice(5, 8), d.slice(8, 10), d.slice(10, 12)].filter(Boolean);
+  return '+' + p.join(' ');
+}
+const prPhoneOk = (v) => !v || String(v).replace(/\D/g, '').length === 12;
+function prMountPhone(input) {
+  // only digits, spaces, + ( ) - while typing; tidied into +998 XX XXX XX XX when the box is left
+  input.addEventListener('input', () => { const c = input.value.replace(/[^\d+\s()-]/g, ''); if (c !== input.value) input.value = c; });
+  input.addEventListener('blur', () => { input.value = prPhoneFormat(input.value); });
 }

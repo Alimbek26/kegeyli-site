@@ -126,6 +126,12 @@ with sync_playwright() as pw:
         need(su['student_id'] == '00000000-0000-0000-0000-000000000001' and su['full_name'] == 'Testova Aygúl', f'{lang} register pick: {su}')
         p = page(lang); p.goto(BASE + 'register.html'); p.select_option('#cls', '5-A'); p.wait_for_selector('#namePick option:nth-child(3)', state='attached')
         p.select_option('#namePick', '__none'); need(p.is_visible('#name'), f'{lang} register: not-listed shows name box')
+        need(p.is_visible('.pr-taken'), f'{lang} register: name-taken help shown')
+        p.fill('#phone', '90 123 45 67'); p.click('#email')
+        need(p.input_value('#phone') == '+998 90 123 45 67', f'{lang} phone: tidied {p.input_value("#phone")}')
+        p.fill('#phone', '90 12'); p.fill('#name', 'Testov Aziz'); p.fill('#email', 'aziz2@gmail.com'); p.fill('#pw', 'Aziz#Kegeyli26'); p.fill('#pw2', 'Aziz#Kegeyli26')
+        p.click('#regBtn'); need(p.is_visible('#err') and '+998' in p.inner_text('#err'), f'{lang} phone: short number refused')
+        p.fill('#phone', '')
         tidy(p, f'register-pick-{lang}')
         p.select_option('#cls', '6-A'); p.wait_for_timeout(200); need(p.is_visible('#name') and not p.is_visible('#namePick'), f'{lang} register: empty class → typed')
         # dashboard: a Google account with no role yet finishes registration

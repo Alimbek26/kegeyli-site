@@ -12,6 +12,7 @@ const role = () => document.querySelector('input[name=role]:checked').value;
 const picker = prNamePicker({ cls: $('cls'), pick: $('namePick'), typedBox: $('nameBox'), typed: $('name'),
   hint: $('pickHint'), isStudent: () => role() === 'student' });
 prMountGoogle();
+prMountPhone($('phone'));
 
 // Teachers don't pick a class
 document.querySelectorAll('input[name=role]').forEach(r => r.addEventListener('change', () => {
@@ -33,6 +34,8 @@ $('regForm').addEventListener('submit', async (e) => {
   const name = who.name;
   if (name.length < 3) { $('name').focus(); return showError(err, t('full_name') + '?'); }
   if (!/^\S+@\S+\.\S+$/.test(email)) { $('email').focus(); return showError(err, t('email') + '?'); }
+  $('phone').value = prPhoneFormat($('phone').value);
+  if (!prPhoneOk($('phone').value)) { $('phone').focus(); return showError(err, t('pr_phone_bad')); }
   if (pw.length < 8) { $('pw').focus(); return showError(err, t('pw_short')); }
   if (prIsWeak(pw)) { $('pw').focus(); return showError(err, t('pr_weak_pw')); }
   if (pw !== $('pw2').value) { $('pw2').focus(); return showError(err, t('pw_mismatch')); }

@@ -142,6 +142,7 @@ async function loadProfiles() {
   const { data, error } = await (ME.profile.role === 'admin' ? sb.from('profiles') : sb.rpc('people')).select('*').order('full_name');
   if (error) return toast(niceError(error), 'err');
   PROFILES = data;
+  if (ME.profile.role === 'admin') await loadAccounts();
   const classes = [...new Set(members().map(p => p.class_name).filter(Boolean))].sort((a, b) => parseInt(a) - parseInt(b) || a.localeCompare(b));
   const keep = $('classFilter').value;
   $('classFilter').innerHTML = `<option value="">${esc(t('all_classes'))}</option>` + classes.map(c => `<option>${esc(c)}</option>`).join('');
@@ -154,6 +155,20 @@ async function loadProfiles() {
   renderOverview();
 }
 
+/* ---------- Account status (sql/58 admin_accounts): confirmed email, sign-in method, last login ---------- */
+let ACCT = {};
+async function loadAccounts() {
+  const { data, error } = await sb.rpc('admin_accounts');
+  ACCT = {};
+  if (error) return;                                   // sql/58 not installed yet: just no badges
+  (data || []).forEach(a => { ACCT[a.id] = a; });
+  const old = (data || []).filter(a => !a.confirmed && Date.now() - new Date(a.created_at) > 14 * 86400000).length;
+  $('cleanCard').hidden = !old;
+  $('cleanText').textContent = t('pr_clean_p', { n: old });
+}
+const unconfBadge = (id) => ACCT[id] && !ACCT[id].confirmed
+  ? ` <span class="badge pr-unconf" title="${esc(t('pr_unconf_tip'))}">${icon('alert', 12)} ${esc(t('pr_unconf'))}</span>` : '';
+
 function renderPending() {
   const list = pending();
   $('pendingCard').hidden = !list.length || !canEdit();
@@ -162,7 +177,7 @@ function renderPending() {
     const asT = p.requested_role === 'teacher';
     return `<div class="pending-row">
       <div class="person"><span class="avatar sm">${esc(initials(p.full_name))}</span>
-        <div><b>${esc(p.full_name || '—')}</b>
+        <div><b>${esc(p.full_name || '—')}</b>${unconfBadge(p.id)}
           <small>${esc(t('wants_as', { r: ROLE_LABEL(p.requested_role || 'student') }))}${p.class_name ? ' · ' + esc(p.class_name) : ''}${p.phone ? ' · ' + esc(p.phone) : ''} · ${esc(t('registered_at', { d: fmtDate(p.created_at) }))}</small></div></div>
       <div class="filters">
         <button class="btn sm ${asT ? 'ghost' : ''}" data-approve="${p.id}" data-as="student">${icon('check', 15)} ${esc(t('approve_student'))}</button>
@@ -198,7 +213,7 @@ function renderProfiles() {
   $('studentRows').innerHTML = rows.length
     ? rows.map(p => `<tr>
         <td><div class="person"><span class="avatar sm">${esc(initials(p.full_name))}</span>
-          <div><b>${esc(p.full_name || '—')}</b>${p.id === ME.user.id ? `<small>${esc(t('you'))}</small>` : ''}</div></div></td>
+          <div><b>${esc(p.full_name || '—')}</b>${unconfBadge(p.id)}${p.id === ME.user.id ? `<small>${esc(t('you'))}</small>` : ''}</div></div></td>
         <td>${esc(p.class_name || '—')}</td>
         <td class="col-score">${p.sat_score ?? '<span class="muted">—</span>'}</td>
         <td class="col-score">${p.ielts_score ?? '<span class="muted">—</span>'}</td>
@@ -230,6 +245,18 @@ $('studentRows').addEventListener('click', async (e) => {
   $('pSat').value = p.sat_score ?? '';
   $('pIelts').value = p.ielts_score ?? '';
   $('pReset').hidden = id === ME.user.id;
+  const a = ACCT[id];
+  $('pAcc').hidden = !a;
+  if (a) $('pAcc').innerHTML = `<div>${esc(t('pr_acc_email', { e: a.email || '—' }))}${a.provider === 'google' ? ' · ' + esc(t('pr_acc_google')) : ''}</div>
+    <div class="muted small">${esc(a.last_sign_in_at ? t('pr_acc_last', { d: fmtDate(a.last_sign_in_at) }) : t('pr_acc_never'))}</div>
+    ${a.confirmed ? '' : `<div class="pr-unconf-box">${icon('alert', 15)} ${esc(t('pr_unconf_tip'))}
+      <button type="button" class="btn sm ghost" id="pResend">${icon('send', 15)} ${esc(t('pr_resend_for'))}</button></div>`}`;
+  if ($('pResend')) $('pResend').onclick = async (ev) => {
+    const b = ev.currentTarget; b.disabled = true;
+    const { error } = await sb.auth.resend({ type: 'signup', email: a.email, options: { emailRedirectTo: new URL('dashboard.html', location.href).href } });
+    if (error) { b.disabled = false; return toast(/rate|seconds/i.test(error.message || '') ? t('pr_too_many') : niceError(error), 'err'); }
+    toast(t('pr_resent'));
+  };
   $('pResetOut').hidden = true; $('pResetOut').innerHTML = '';
   $('personDlg').showModal();
 });
@@ -508,5 +535,28 @@ $('pResetBtn').addEventListener('click', async () => {
     box.hidden = false;
     $('pCopy').addEventListener('click', () => navigator.clipboard?.writeText(out.password).then(() => toast(t('pr_copied'))));
   } catch (e) { toast(t('pr_ad_fn_missing'), 'err'); }
+  finally { btn.disabled = false; }
+});
+
+/* ---------- Delete old unconfirmed accounts (functions/admin-users "cleanup"; only when the admin presses) ---------- */
+async function usersFn(body) {
+  const { data: { session } } = await sb.auth.getSession();
+  const r = await fetch(SUPABASE_URL + '/functions/v1/admin-users', { method: 'POST',
+    headers: { Authorization: 'Bearer ' + session.access_token, apikey: SUPABASE_KEY, 'Content-Type': 'application/json' },
+    body: JSON.stringify(body) });
+  const out = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(out.error || (r.status === 404 ? t('pr_ad_fn_missing') : t('something_wrong')));
+  return out;
+}
+$('cleanBtn').addEventListener('click', async () => {
+  const btn = $('cleanBtn'); btn.disabled = true;
+  try {
+    const { count } = await usersFn({ action: 'cleanup', dry: true });
+    if (!count) { toast(t('pr_clean_none')); return; }
+    if (!(await ask(t('pr_clean_ask', { n: count }), { danger: true, ok: t('pr_clean_btn') }))) return;
+    const { deleted } = await usersFn({ action: 'cleanup' });
+    toast(t('pr_clean_done', { n: deleted }));
+    loadProfiles();
+  } catch (e) { toast(niceError(e), 'err'); }
   finally { btn.disabled = false; }
 });

@@ -22,10 +22,11 @@ globalThis.__fakeClient = () => ({
     admin: {
       getUserById: async (id) => roles[id] ? { data: { user: { id, email: 'x@example.com', user_metadata: { full_name: 'Testova Aygúl' } } } } : { data: null, error: { message: 'no' } },
       updateUserById: async (id, u) => { log.push(['update', id, u]); return { error: null }; },
+      deleteUser: async (id) => { log.push(['delete', id]); return { error: null }; },
     },
   },
   from: () => { const f = {}; const q = { select: () => q, eq: (c, v) => { f[c] = v; return q; }, maybeSingle: async () => ({ data: { role: roles[f.id] } }) }; return q; },
-  rpc: async (n, a) => { log.push(['rpc', n, a]); return { error: null }; },
+  rpc: async (n, a) => { log.push(['rpc', n, a]); return n === 'admin_stale_unconfirmed' ? { data: ['00000000-0000-0000-0000-0000000000f1', '00000000-0000-0000-0000-0000000000f2'], error: null } : { error: null }; },
 });
 const { handle, tempPassword } = await import(file);
 const call = (tok, body) => handle(new Request('https://x/admin-users', { method: 'POST', headers: { Authorization: 'Bearer ' + tok }, body: JSON.stringify(body) }));
@@ -43,4 +44,10 @@ assert.equal(up[1], KID); assert.equal(up[2].password, out.password);
 assert.equal(up[2].user_metadata.pw_temp, true); assert.equal(up[2].user_metadata.full_name, 'Testova Aygúl', 'keeps other metadata');
 assert.ok(log.some(x => x[0] === 'rpc' && x[1] === 'admin_end_sessions' && x[2].p_user === KID), 'old logins ended');
 const seen = new Set(Array.from({ length: 200 }, () => tempPassword())); assert.ok(seen.size > 190, 'passwords differ');
+assert.equal((await call('tok-teacher', { action: 'cleanup' })).status, 403, 'teacher may not clean up');
+const dry = await (await call('tok-admin', { action: 'cleanup', dry: true, days: 3 })).json();
+assert.equal(dry.count, 2); assert.equal(dry.days, 7, 'at least 7 days');
+assert.ok(!log.some(x => x[0] === 'delete'), 'dry run deletes nothing');
+const del = await (await call('tok-admin', { action: 'cleanup' })).json();
+assert.equal(del.deleted, 2); assert.equal(log.filter(x => x[0] === 'delete').length, 2);
 console.log('admin-users function OK');

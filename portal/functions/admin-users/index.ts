@@ -4,6 +4,9 @@
 //   {action: "reset", user_id}  → admin only: sets a new temporary password for that account and returns it
 //                                  ({password}). The account is marked pw_temp, so on the next login the portal
 //                                  asks the person to choose their own password (login.js / dashboard.js → reset.html).
+//   {action: "cleanup", days, dry} → admin only: accounts that never confirmed their e-mail for `days` (≥ 7, default 14)
+//                                  and hold nothing (sql/58 admin_stale_unconfirmed). dry = true only counts them;
+//                                  otherwise deletes them and returns {deleted}. Started only by the admin's button.
 // No secrets to add: SUPABASE_URL and the server key are provided by Supabase automatically.
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "npm:@supabase/supabase-js@2";
@@ -64,6 +67,19 @@ export async function handle(req: Request, db = admin): Promise<Response> {
     // log out every device that is still signed in with the old password (sql/56, server key only)
     await db.rpc("admin_end_sessions", { p_user: id });
     return json({ password, email: target.user.email ?? null });
+  }
+  if (body.action === "cleanup") {
+    const days = Math.max(7, Math.round(Number((body as { days?: number }).days) || 14));
+    const { data: ids, error: e3 } = await db.rpc("admin_stale_unconfirmed", { p_days: days });
+    if (e3) return json({ error: e3.message }, 500);
+    const list: string[] = (ids ?? []).map((x: unknown) => (typeof x === "string" ? x : (x as Record<string, string>).admin_stale_unconfirmed));
+    if ((body as { dry?: boolean }).dry) return json({ count: list.length, days });
+    let deleted = 0;
+    for (const id of list) {
+      const { error } = await db.auth.admin.deleteUser(id);
+      if (!error) deleted++;
+    }
+    return json({ deleted, days });
   }
   return json({ error: "Unknown action" }, 400);
 }
