@@ -39,6 +39,11 @@ the database schema or deleting data. Never commit secrets. Keep CHANGELOG.md up
   `portal/sql/61-registration-graduates.sql`: graduates register with class value `G<year>` (`reg_class_ok`, `reg_grad_years`,
   `reg_pick_ok`/`reg_class_students` understand it; page helper `prAddGradYears`); `reg_code_try` = guessing limit
   (10 wrong / 10 min per hashed address, table `reg_code_tries`); `reg_get_code` for the Admin → People code card.
+  Apple sign-in: same box as Google (`prMountGoogle`), button `.pr-apple` shown only if `/auth/v1/settings` says
+  `external.apple` (`prAppleEnabled`, sessionStorage `kq-apple-on`); Apple's client secret in Supabase expires every 6 months.
+  Telegram: custom OIDC provider `custom:telegram` (button `.pr-telegram`, switch `PR_TELEGRAM_ON` 'auto'|true|false), no email;
+  `portal/sql/62-registration-telegram.sql` `reg_verified()`: any non-email provider counts as confirmed (badge, linking, cleanup).
+  Settings are read once per tab by `prProviders()` (sessionStorage `kq-auth-ext`).
 - **Certificates**: one public function `cert_matrix()` feeds the website (certificates/, certificates/groups/,
   student and teacher profiles, SAT club, home wall). Colour rules are shared in `portal/cert-core.js`
   (also inlined into the website build). DTM point rules (93/63/11, 65 rule for 1st/2nd subject, any certificate = full 11 for compulsory, B1 = 75 %) are only in

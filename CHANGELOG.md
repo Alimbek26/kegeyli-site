@@ -49,6 +49,49 @@ Newest first. Each entry: what changed, and how to check it yourself.
 - **How to check:** open portal/register.html, type a wrong code → "Wrong code"; type the right code, choose a class →
   the name list appears. Sign up as a teacher with an e-mail from the staff list → after confirming, the account is a
   teacher straight away.
+## 2026-12-09: "Continue with Telegram" on the login and registration pages
+- A blue **Telegram arqalı kiriw / Continue with Telegram** button on top of the Google one. Like Apple, it appears
+  **only when Telegram is switched on in Supabase** (custom provider `custom:telegram`), so nothing changes until then.
+  If the button does not appear after the setup, set `PR_TELEGRAM_ON = true` in `portal/auth-tools.js`.
+- Telegram gives a name (and photo) but **no email**. The dashboard asks role, class and name once, as for Google.
+  These accounts have no password, so "Forgot password" is not for them: they just press the Telegram button again.
+- `portal/sql/62-registration-telegram.sql`: accounts made with a sign-in service (Google, Apple, Telegram) count as
+  confirmed (`reg_verified`). Without it a Telegram account had a red "not confirmed" badge, was not joined to its
+  school record by name, and after 14 days could even show up in the clean-up list. Functions only, no tables.
+  Test `portal/tests/rls/62-registration-telegram.sql` (in run.sh); `check_auth.py` clicks the Telegram button.
+- Admin → People → Edit shows "Telegram account".
+- **How to switch on:**
+  1. Supabase → SQL Editor → run `portal/sql/62-registration-telegram.sql`.
+  2. Telegram → @BotFather → open the mini app → choose the bot (the portal bot or a new one from `/newbot`) →
+     **Login Widget** → "Switch to OpenID Connect Login" if asked → **Add a Redirect URI**:
+     `https://giktgjvhfsijthmogjna.supabase.co/auth/v1/callback`. Copy the **Client ID** and **Client Secret**.
+  3. Supabase → Authentication → Sign In / Providers → **New Provider** → Auto-discovery (OIDC):
+     identifier `custom:telegram`, name `Telegram`, the Client ID and Secret, Issuer URL `https://oauth.telegram.org`,
+     scopes `openid profile`, and allow sign-in **without email** ("email optional"). Create and enable.
+- **How to check:** open kegeyliqm.uz/portal/ in a new tab → the blue Telegram button is there → press it, confirm in
+  Telegram → the dashboard asks role/class/name → Admin → People shows the account with no red badge.
+
+## 2026-12-09: "Continue with Apple" on the login and registration pages
+- A black **Apple arqalı kiriw / Continue with Apple** button under the Google one (white in dark mode). It appears
+  **only when Apple is switched on in Supabase**: the page asks Supabase's public settings, so until the setup below is
+  done nobody sees it and nothing breaks. Switch `PR_APPLE_ON` in `portal/auth-tools.js` to hide it for good.
+- Apple accounts work like Google ones: email already confirmed, no role asked yet → the dashboard asks role, class
+  and name once (`finishReg`, sql/56). Apple often hides the real email (`…@privaterelay.appleid.com`) and may not
+  send a name; the name box then starts empty. Admin → People → Edit shows "Apple account".
+- No SQL. Files: `auth-tools.js`, `i18n.js` (`pr_apple`, `pr_acc_apple`), `admin.js`, `style.css` (`.pr-apple`); test
+  `check_auth.py` clicks the Apple button.
+- **How to switch on** (needs a paid Apple Developer account, 99 USD a year):
+  1. developer.apple.com → Certificates, IDs & Profiles → Identifiers: an App ID with "Sign in with Apple" ticked, then a
+     **Services ID** (e.g. `uz.kegeyliqm.portal`) → Sign in with Apple → Configure: domain
+     `giktgjvhfsijthmogjna.supabase.co`, return URL `https://giktgjvhfsijthmogjna.supabase.co/auth/v1/callback`.
+  2. Keys → new key with "Sign in with Apple" → download the `.p8` file once; note the Key ID and your Team ID.
+  3. Supabase → Authentication → Sign In / Providers → Apple: turn on, Client IDs = the Services ID, Secret Key = the
+     code made from the `.p8` file (Supabase's Apple guide has a generator). **This secret ends after 6 months**: put a
+     reminder to make a new one, or Apple sign-in stops.
+  4. Optional, for emails to hidden Apple addresses: Apple Developer → Services → Sign in with Apple for Email
+     Communication → add `kegeyliqm.uz` / `portal@kegeyliqm.uz`.
+- **How to check:** open kegeyliqm.uz/portal/ in a new tab: the Apple button is there. Press it, sign in with an
+  Apple ID, the dashboard asks role/class/name. Admin → People → Edit on that account says "Apple account".
 
 ## 2026-12-09: Registration part 3 — admin account status, notices, cleanup, welcome, phone, "name taken" help
 - **Admin → People:** a red "Email not confirmed" badge on accounts that never opened their confirmation email. In

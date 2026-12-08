@@ -178,7 +178,8 @@ async function loadAccounts() {
   const { data, error } = await sb.rpc('admin_accounts');
   ACCT = {};
   if (error) return;                                   // sql/58 not installed yet: just no badges
-  (data || []).forEach(a => { ACCT[a.id] = a; });
+  // sign-in services (Google, Apple, Telegram) count as confirmed, even before sql/62 is run
+  (data || []).forEach(a => { if (!['email', 'phone'].includes(a.provider || 'email')) a.confirmed = true; ACCT[a.id] = a; });
   const old = (data || []).filter(a => !a.confirmed && Date.now() - new Date(a.created_at) > 14 * 86400000).length;
   $('cleanCard').hidden = !old;
   $('cleanText').textContent = t('pr_clean_p', { n: old });
@@ -264,7 +265,7 @@ $('studentRows').addEventListener('click', async (e) => {
   $('pReset').hidden = id === ME.user.id;
   const a = ACCT[id];
   $('pAcc').hidden = !a;
-  if (a) $('pAcc').innerHTML = `<div>${esc(t('pr_acc_email', { e: a.email || '—' }))}${a.provider === 'google' ? ' · ' + esc(t('pr_acc_google')) : ''}</div>
+  if (a) $('pAcc').innerHTML = `<div>${esc(t('pr_acc_email', { e: a.email || '—' }))}${a.provider === 'google' ? ' · ' + esc(t('pr_acc_google')) : a.provider === 'apple' ? ' · ' + esc(t('pr_acc_apple')) : /telegram/.test(a.provider || '') ? ' · ' + esc(t('pr_acc_telegram')) : ''}</div>
     <div class="muted small">${esc(a.last_sign_in_at ? t('pr_acc_last', { d: fmtDate(a.last_sign_in_at) }) : t('pr_acc_never'))}</div>
     ${a.confirmed ? '' : `<div class="pr-unconf-box">${icon('alert', 15)} ${esc(t('pr_unconf_tip'))}
       <button type="button" class="btn sm ghost" id="pResend">${icon('send', 15)} ${esc(t('pr_resend_for'))}</button></div>`}`;
