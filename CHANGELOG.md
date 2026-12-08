@@ -2,6 +2,13 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-09: Moon calendar (space/moon/)
+- New Space corner page: a month grid with the Moon drawn as it looks over Kegeyli at 21:00 each evening, % lit,
+  exact times of new / first quarter / full / last quarter, dark nights for stargazing (blue dot) and meteor showers.
+  Month arrows (or swipe), Today button. Tap a day: big Moon, phase, % lit, age, moonrise, moonset, distance from
+  Earth (near/far) and what to look for that night. "This month's main dates" list, a calendar file (.ics) of all
+  full and new Moons for the next 12 months, and a print layout of the month.
+- Uses the Space corner sky maths (no server). Check: kegeyliqm.uz/space/moon/ → tap 24 December (full Moon).
 ## 2026-12-09: Psychologist: admins see everything; an admin can be the psychologist
 - Owner's decision: nothing in the psychologist section is hidden from admins any more.
 - An admin account can now be named psychologist (before: teacher accounts only).

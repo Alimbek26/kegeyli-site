@@ -94,6 +94,7 @@ the database schema or deleting data. Never commit secrets. Keep CHANGELOG.md up
   `PROGS` (rows read from portal/data/uni-<year>.json at build); Uzbekcosmos facts in `T["f1".."f4"]` — check yearly.
   **Weight on other worlds** (space/weight/): `_src/spaceweight.py` (prefix `pw-`), gravity/years in `WORLDS`, planet drawings
   reused from `gamespace._planet`; inputs kept in localStorage `pw_me_v1` only.
+  **Moon calendar** (space/moon/): `_src/spacemoon.py` (prefix `mc-`), gets the space module (MODEL, PH, MON, MET) as `sp`.
 - **Games** (`games/`): hub `_src/games.py`, Maths sprint `sprint.py`, quiz games `gamepages.py` and the biology diagram
   game `gamebio.py` (prefix `bio-`) and the space quiz `gamespace.py` (games/space/, prefix `sq-`, facts in `SKY`/`EXPLORE`,
   planets in `PLANETS`) on the 60-second engine `quizkit.py`; leaderboards sql/10, sql/11, sql/41, sql/46 (each new

@@ -10,6 +10,8 @@ import json
 import spacearal as ARAL
 import spacecareers as CAREERS
 import spaceweight as WEIGHT
+import spacemoon as MOONCAL
+import sys as _sys
 
 SUB = "space/"
 L = lambda a, b, c, d: (a, b, c, d)
@@ -140,6 +142,9 @@ PAGES = [
  ("space/weight/", "⚖️", "#be185d", L("Basqa planetalarda salmaǵıń", "Your weight on other worlds", "Boshqa sayyoralarda vazning", "Твой вес на других планетах"),
   L("Ayda, Marsta, Yupiterde qansha salmaqta hám neshe jasta bolar ediń? Sekiriw biyikligi de bar.", "What would you weigh, and how old would you be, on the Moon, Mars or Jupiter? With jump heights too.",
     "Oyda, Marsda, Yupiterda qancha vaznda va necha yoshda bo‘larding? Sakrash balandligi ham bor.", "Сколько бы ты весил и сколько тебе было бы лет на Луне, Марсе, Юпитере? И как высоко прыгнул бы.")),
+ ("space/moon/", "🌕", "#a16207", L("Ay kalendarı", "Moon calendar", "Oy kalendari", "Лунный календарь"),
+  L("Hár keshe Ay qanday bolatuǵını, tolıq hám jańa ay waqıtları, juldızlarǵa qarańǵı túnler.", "The Moon for every night of the month, full and new Moon times, and dark nights for stargazing.",
+    "Har kecha Oy qanday bo‘lishi, to‘lin va yangi oy vaqtlari, yulduzlar uchun qorong‘i tunlar.", "Луна на каждую ночь месяца, время полнолуний и новолуний, тёмные ночи для звёзд.")),
  ("space/tonight/", "🌙", "#4338ca", L("Búgingi aspan", "Tonight's sky", "Bugungi osmon", "Небо сегодня"),
   L("Ay, Quyash, planetalar hám qarańǵı aspan waqtı — kez kelgen kún ushın.", "The Moon, the Sun, the planets and when it gets dark — for any date.",
     "Oy, Quyosh, sayyoralar va qorong‘i osmon vaqti — istalgan kun uchun.", "Луна, Солнце, планеты и когда стемнеет — на любую дату.")),
@@ -892,6 +897,8 @@ def body(sub, i, lang, up, href):
         inner = (f'<section class="spc-sec"><h2>✨ {t["star_h"]}</h2><p>{t["star_p"]}</p>{nojs}<div class="spc-stars on" id="spcStars"></div>'
                  f'<p class="spc-soft">{t["star_alt"]} <a href="https://stellarium-web.org/" target="_blank" rel="noopener">Stellarium Web</a></p></section>')
         return inner + more + tail + model + app
+    if sub == MOONCAL.SUB:
+        return MOONCAL.body(i, lang, up, href, more, _sys.modules[__name__])
     if sub == WEIGHT.SUB:
         return WEIGHT.body(i, lang, up, href, more)
     if sub == CAREERS.SUB:
