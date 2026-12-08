@@ -347,7 +347,8 @@ with sync_playwright() as pw:
     for lang in LANGS:
         for width in (360, 1280):
             ctx, p, errs = open_page(br, f'student.html?id={first}#future', lang, 'admin', width); p.wait_for_timeout(300)
-            if p.locator('.spx-card').count() != 4: problems.append(f'profile future {lang} {width}: {p.locator(".spx-card").count()} cards')
+            if p.locator('.spx-card').count() != 5:   # goals, universities, letters & documents, interests, contacts
+                problems.append(f'profile future {lang} {width}: {p.locator(".spx-card").count()} cards')
             if 'Computer science' not in p.inner_text('#pane'): problems.append(f'profile future {lang}: goals not shown')
             p.screenshot(path=f'{OUT}/profile-future-{lang}-{width}.png', full_page=True)
             check(p, errs, f'profile future {lang} {width}'); ctx.close()

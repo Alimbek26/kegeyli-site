@@ -99,4 +99,20 @@ Object.assign(TR, {
   sd_not_ready: L('Hújjetler bólimi ele iske qosılmaǵan (portal/sql/35).', 'The documents part is not switched on yet (portal/sql/35).',
     'Hujjatlar bo‘limi hali yoqilmagan (portal/sql/35).', 'Раздел документов ещё не включён (portal/sql/35).')
 });
+// letters and documents on the student's page (letter desk, letters.html)
+Object.assign(TR, {
+  sp_lt_h: L('Usınıs xatları hám hújjetler', 'Recommendation letters & documents', 'Tavsiyanomalar va hujjatlar', 'Рекомендации и документы'),
+  sp_lt_open: L('Xatlar bólimi', 'Letter desk', 'Xatlar bo‘limi', 'Раздел писем'),
+  sp_lt_none: L('Ele soralmaǵan.', 'None requested yet.', 'Hali so‘ralmagan.', 'Пока не запрашивали.'),
+  sp_lt_k_teacher: L('Muǵallim xatı', 'Teacher letter', 'O‘qituvchi xati', 'Письмо учителя'),
+  sp_lt_k_counselor: L('Másláhátshi xatı', 'Counsellor letter', 'Maslahatchi xati', 'Письмо консультанта'),
+  sp_lt_k_transcript: L('Transkript', 'Transcript', 'Transkript', 'Транскрипт'),
+  sp_lt_k_school_report: L('Mektep esabatı', 'School report', 'Maktab hisoboti', 'Отчёт школы'),
+  sp_lt_s_requested: L('Soraldı', 'Requested', 'So‘raldi', 'Запрошено'),
+  sp_lt_s_accepted: L('Jazılıp atır', 'Being written', 'Yozilmoqda', 'Пишется'),
+  sp_lt_s_written: L('Tayın', 'Ready', 'Tayyor', 'Готово'),
+  sp_lt_s_sent: L('Jiberildi', 'Sent', 'Yuborildi', 'Отправлено'),
+  sp_lt_s_declined: L('Bas tartıldı', 'Declined', 'Rad etildi', 'Отказ'),
+  sp_lt_s_withdrawn: L('Biykarlandı', 'Withdrawn', 'Bekor qilindi', 'Отозвано')
+});
 applyI18n();

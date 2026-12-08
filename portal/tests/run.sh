@@ -48,8 +48,10 @@ for i in 1 2; do $P -d kq_test -f "$SQL/44-library-import.sql" >/dev/null || { e
 for i in 1 2; do $P -d kq_test -f "$SQL/49-psych-admins.sql" >/dev/null || { echo "FAILED in 49-psych-admins.sql (run $i)"; exit 1; }; done
 # 52 (teacher referrals to the psychologist) needs 43 and 49
 for i in 1 2; do $P -d kq_test -f "$SQL/52-psych-referrals.sql" >/dev/null || { echo "FAILED in 52-psych-referrals.sql (run $i)"; exit 1; }; done
+# 55 (psychologist: watch list, group sessions, parents' requests) needs 43, 49, 52
+for i in 1 2; do $P -d kq_test -f "$SQL/55-psych-more.sql" >/dev/null || { echo "FAILED in 55-psych-more.sql (run $i)"; exit 1; }; done
 echo "SQL files: all ran (06+ twice) without errors"
-for f in "$HERE"/rls/*.sql; do case "$(basename "$f")" in 45-letters*|51-letters*|53-*) continue;; esac; $P -d kq_test -At -f "$f" 2>&1 | grep -E "PASS|FAIL|ERROR" | sed "s/^.*\(PASS\|FAIL\|ERROR\)/\1/"; done
+for f in "$HERE"/rls/*.sql; do case "$(basename "$f")" in 45-letters*|51-letters*|53-*|54-*) continue;; esac; $P -d kq_test -At -f "$f" 2>&1 | grep -E "PASS|FAIL|ERROR" | sed "s/^.*\(PASS\|FAIL\|ERROR\)/\1/"; done
 # 45 (recommendation letter desk) on a copy that also has 14, 20 and 27. 14 and 20 stop part-way on hand-made pieces
 # (name_words_fit, staff task kinds) after making what 27/45 need (teachers, task_notify); teachers.position is a stand-in.
 $P -d postgres -c "drop database if exists kq_letters" -c "create database kq_letters template kq_test" >/dev/null
@@ -65,6 +67,10 @@ $P -d kq_letters -At -f "$HERE/rls/51-letters-plus.sql" 2>&1 | grep -E "PASS|FAI
 # 53 (lesson observations) needs 14 (teachers) and 20 (notifications): same copy
 for i in 1 2; do $P -d kq_letters -f "$SQL/53-observe.sql" >/dev/null || { echo "FAILED in 53-observe.sql (run $i)"; exit 1; }; done
 $P -d kq_letters -At -f "$HERE/rls/53-observe.sql" 2>&1 | grep -E "PASS|FAIL|ERROR" | sed "s/^.*\(PASS\|FAIL\|ERROR\)/\1/"
+# 54 (lesson observations part 2) needs 53
+for i in 1 2; do $P -d kq_letters -f "$SQL/54-observe-plus.sql" >/dev/null || { echo "FAILED in 54-observe-plus.sql (run $i)"; exit 1; }; done
+$P -d kq_letters -At -f "$HERE/rls/53-observe.sql" 2>&1 | grep -E "FAIL|ERROR" | sed "s/^/after 54: /"
+$P -d kq_letters -At -f "$HERE/rls/54-observe-plus.sql" 2>&1 | grep -E "PASS|FAIL|ERROR" | sed "s/^.*\(PASS\|FAIL\|ERROR\)/\1/"
 # Import files: generate, then run each twice on a fresh copy (second run must change nothing)
 ROOT="$HERE/../.."
 $P -d postgres -c "drop database if exists kq_imp" -c "create database kq_imp"

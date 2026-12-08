@@ -4,7 +4,7 @@ untranslated keys, no sideways scroll); the student asks for a letter through th
 brag sheet saved); the teacher accepts and uploads a PDF: the page stamps it (number on every page, QR code on the
 last page), uploads exactly the stamped bytes and sends their SHA-256 to letter_attach; the QR code in the PDF opens
 the verify page with the letter's code; the counsellor's board, table, filters, reminder and Excel.
-Needs pdf-lib and fontkit (served from local copies): npm i --prefix /tmp/pdflib pdf-lib@1.17.1 @pdf-lib/fontkit@1.1.1
+Needs pdf-lib, fontkit and xlsx (served from local copies): npm i --prefix /tmp/pdflib pdf-lib@1.17.1 @pdf-lib/fontkit@1.1.1 xlsx@0.18.5
 Usage: python3 portal/tests/ui/check_letters.py [output folder]"""
 import hashlib, http.server, io, json, os, re, socketserver, subprocess, sys, threading
 from datetime import date, timedelta
@@ -19,6 +19,7 @@ PDFLIB = os.environ.get('PDFLIB', '/tmp/pdflib/node_modules/pdf-lib/dist/pdf-lib
 # fontkit (npm i --prefix /tmp/pdflib @pdf-lib/fontkit@1.1.1): its UMD build, served as an ES module
 FONTKIT = open(os.environ.get('FONTKIT', '/tmp/pdflib/node_modules/@pdf-lib/fontkit/dist/fontkit.umd.min.js'), encoding='utf-8').read() + '\nexport default globalThis.fontkit;'
 SAMPLE = os.environ.get('SAMPLE_PDF', '/tmp/sample-letter.pdf')
+XLSXJS = os.environ.get('XLSXJS', '/tmp/pdflib/node_modules/xlsx/dist/xlsx.full.min.js')   # npm i --prefix /tmp/pdflib xlsx@0.18.5
 A1, C1, D1 = '00000000-0000-0000-0000-0000000000a1', '00000000-0000-0000-0000-0000000000c1', '00000000-0000-0000-0000-0000000000d1'
 D = lambda n: (date.today() + timedelta(days=n)).isoformat()
 CODE = 'K7QM2XPA94HT'
@@ -51,7 +52,8 @@ LETTERS = [
   L(6, 's-1', A1, 'accepted', kind='transcript', universities='KAIST', due_date=D(10)),
 ]
 DATA = {
-  'notifications': [], 'teacher_classes': [], 'uni_letter_drafts': [], 'letter_signatures': [],
+  'notifications': [], 'teacher_classes': [], 'letter_signatures': [],
+  'uni_letter_drafts': [{'letter_id': 5, 'body': 'Bekzat is an old friend of the maths club. ' * 6, 'data': {'closing': 'Best regards,'}, 'updated_at': '2026-11-30T10:00:00Z'}],
   'classes': [{'id': 1, 'name': '11-A', 'grade': 11, 'year_id': '2026-2027'}, {'id': 2, 'name': '11-B', 'grade': 11, 'year_id': '2026-2027'}],
   'students': [{'id': 's-1', 'full_name': 'TESTOVA AYGÚL', 'current_class_id': 1, 'status': 'studying', 'profile_id': D1},
                {'id': 's-2', 'full_name': 'Sınaqov Bekzat', 'current_class_id': 2, 'status': 'studying', 'profile_id': None}],
@@ -86,6 +88,8 @@ def open_page(br, page, lang, role, width, teacher_head=False):
     ctx.route(re.compile(r'https://cdn\.jsdelivr\.net/npm/@supabase/.*'), lambda r: r.fulfill(body=FAKE, content_type='application/javascript'))
     ctx.route(re.compile(r'https://cdn\.jsdelivr\.net/npm/pdf-lib.*'), lambda r: r.fulfill(path=PDFLIB, content_type='application/javascript'))
     ctx.route(re.compile(r'https://cdn\.jsdelivr\.net/npm/@pdf-lib/fontkit.*'), lambda r: r.fulfill(body=FONTKIT, content_type='application/javascript'))
+    ctx.route(re.compile(r'https://cdn\.jsdelivr\.net/npm/xlsx.*'), lambda r: r.fulfill(path=XLSXJS, content_type='application/javascript'))
+    ctx.route('https://r2.test/get', lambda r: r.fulfill(path=SAMPLE, content_type='application/pdf', headers={'Access-Control-Allow-Origin': '*'}))
     ctx.route(re.compile(r'https://fonts\.(googleapis|gstatic)\.com/.*'), lambda r: r.abort())
     def files(r):
         b = json.loads(r.request.post_data or '{}')
@@ -192,6 +196,11 @@ with sync_playwright() as pw:
            f'letter_attach wrong: {att}')
     expect(att and att[0]['p_sha'] == hashlib.sha256(sent).hexdigest(), 'the saved SHA-256 must be the fingerprint of exactly the uploaded bytes')
     open(f'{OUT}/stamped.pdf', 'wb').write(sent)
+    # deadlines to the phone calendar
+    p.keyboard.press('Escape'); p.goto(BASE + 'letters.html#inbox'); p.wait_for_timeout(400)
+    with p.expect_download() as dl: p.click('#aIcs')
+    ics = open(dl.value.path(), encoding='utf-8').read()
+    expect(ics.count('BEGIN:VEVENT') == 2 and 'TRIGGER:-P3D' in ics and 'Sınaqov Bekzat' in ics, f'calendar file wrong: {ics[:300]}')
     # write on the letterhead: outline filled, signature drawn, PDF made → stamped → saved
     PUT.clear()
     p.goto(BASE + 'letters.html#l2'); p.wait_for_timeout(600)
@@ -199,6 +208,14 @@ with sync_playwright() as pw:
     expect(p.is_visible('dialog.lt-writer'), 'writer: the window should open')
     body = p.input_value('#wBody')
     expect('It is my pleasure to recommend' in body and 'Bekzat' in body, f'writer: outline not filled: {body[:120]}')
+    p.click('#wLang [data-l="ru"]'); p.wait_for_timeout(100)
+    expect(p.input_value('#wTo') == 'В приёмную комиссию' and p.input_value('#wClose') == 'С уважением,', 'writer: Russian defaults not set')
+    p.click('#wLang [data-l="uz"]'); p.wait_for_timeout(100)
+    expect(p.input_value('#wTo') == 'Qabul komissiyasiga', 'writer: Uzbek defaults not set')
+    p.click('#wLang [data-l="en"]'); p.wait_for_timeout(100)
+    expect(p.input_value('#wTo') == 'To the Admissions Committee', 'writer: back to English')
+    p.select_option('#wReuse', '5'); p.wait_for_timeout(200); p.click('dialog.ask button[value="1"]'); p.wait_for_timeout(200)
+    expect('old friend of the maths club' in p.input_value('#wBody') and p.input_value('#wClose') == 'Best regards,', 'writer: reusing an earlier letter failed')
     p.click('#wsEdit'); p.wait_for_timeout(200)
     box = p.query_selector('canvas.lt-pad').bounding_box()
     p.mouse.move(box['x'] + 30, box['y'] + 40); p.mouse.down(); p.mouse.move(box['x'] + 160, box['y'] + 80, steps=8); p.mouse.move(box['x'] + 260, box['y'] + 30, steps=8); p.mouse.up()
@@ -277,6 +294,8 @@ with sync_playwright() as pw:
     expect(p.query_selector('dialog.lt-onedlg .lt-outline') is None, 'transcript: no letter outline')
     PUT.clear()
     p.click('dialog.lt-onedlg [data-a="write"]'); p.wait_for_timeout(600)
+    p.click('#wLang [data-l="ru"]'); p.wait_for_timeout(100)
+    expect(p.input_value('input[data-s="0"]') == 'Математика', 'transcript: subjects should switch to Russian')
     for i, g in enumerate([5, 5, 4]):
         p.select_option(f'select[data-g="0"][data-y="{9 + i}"]', str(g)); p.select_option(f'select[data-g="1"][data-y="{9 + i}"]', '5')
     txt = p.inner_text('#wGpa')
@@ -290,11 +309,41 @@ with sync_playwright() as pw:
     try:
         from pypdf import PdfReader
         tx = ''.join(pg.extract_text() or '' for pg in PdfReader(io.BytesIO(tpdf)).pages)
-        expect('OFFICIAL TRANSCRIPT' in tx and 'Mathematics' in tx and '3.83' in tx and 'Feruza Nizamatdinova' in tx, f'transcript PDF wrong: {tx[:300]}')
+        expect('ОФИЦИАЛЬНАЯ ВЫПИСКА' in tx and 'Математика' in tx and '3.83' in tx and 'Директор' in tx and 'КЕГЕЙЛИЙСКАЯ' in tx, f'Russian transcript PDF wrong: {tx[:300]}')
         subprocess.run(['pdftoppm', '-r', '70', '-png', '-f', '1', '-l', '1', f'{OUT}/transcript.pdf', f'{OUT}/transcript'], check=True)
     except ImportError as e: print('skipped', e)
     # yearly report
+    # transcripts for a class from one Excel/CSV file
     p.keyboard.press('Escape'); p.wait_for_timeout(200)
+    p.goto(BASE + 'letters.html#guide'); p.wait_for_timeout(200); p.goto(BASE + 'letters.html#board'); p.wait_for_timeout(400)
+    p.click('#aBx'); p.wait_for_timeout(300)
+    with p.expect_download() as dl: p.click('#bTpl')
+    expect(dl.value.suggested_filename == 'transcripts-11-A.xlsx', f'template name wrong: {dl.value.suggested_filename}')
+    csv = os.path.join(OUT, 'grades.csv')
+    open(csv, 'w', encoding='utf-8').write('Student,Mathematics 9,Mathematics 10,Mathematics 11,Physics 9,Physics 10,Physics 11\nTestova Aygúl,5,5,4,5,5,5\nSomeone Else,5,5,5,5,5,5\n')
+    PUT.clear(); p.set_input_files('#bFile', csv); p.wait_for_timeout(1200)
+    rows = p.eval_on_selector_all('#bPrev tbody tr', 'rs => rs.map(r => r.innerText)')
+    expect(len(rows) == 2 and '3.83' in rows[0] and 'Not found' in rows[1], f'Excel preview wrong: {rows}')
+    p.screenshot(path=f'{OUT}/admin-excel-en.png', full_page=True)
+    p.click('#bGo'); p.wait_for_timeout(5000)
+    dr = [w['v'] for w in writes(p) if w['name'] == 'uni_letter_drafts' and w['op'] == 'upsert' and w['v']['letter_id'] == 6]
+    expect(dr and dr[-1]['data']['rows'][0] == {'s': 'Mathematics', 'g': {'9': 5, '10': 5, '11': 4}} or dr and dr[-1]['data']['rows'][0]['g'] == {9: 5, 10: 5, 11: 4}, f'Excel: grades not saved to the transcript draft: {dr[-1] if dr else None}')
+    expect(any(a['p_id'] == 6 for a in rpcs(p, 'letter_attach')), 'Excel: the transcript PDF was not attached')
+    expect('ok' in (p.get_attribute('.lt-blog li', 'class') or ''), 'Excel: progress list should show success')
+    p.keyboard.press('Escape'); p.wait_for_timeout(200)
+    # all documents of a student in one PDF
+    p.goto(BASE + 'letters.html#l3'); p.wait_for_timeout(600)
+    p.click('#oBundle'); p.wait_for_timeout(300)
+    with p.expect_download() as dl: p.click('dialog:has(.lt-xlist) button[type=submit]')
+    bpath = os.path.join(OUT, 'bundle.pdf'); dl.value.save_as(bpath)
+    try:
+        from pypdf import PdfReader
+        rd = PdfReader(bpath)
+        expect(len(rd.pages) == 3 and 'APPLICATION DOCUMENTS' in (rd.pages[0].extract_text() or '') and 'KQM-RL-2026-0003' in (rd.pages[0].extract_text() or ''),
+               f'bundle: cover + 2 pages expected, got {len(rd.pages)}')
+        subprocess.run(['pdftoppm', '-r', '70', '-png', '-f', '1', '-l', '1', bpath, f'{OUT}/bundle'], check=True)
+    except ImportError as e: print('skipped', e)
+    for _ in range(2): p.keyboard.press('Escape'); p.wait_for_timeout(200)
     p.goto(BASE + 'letters.html#report'); p.wait_for_timeout(500)
     expect(len(p.query_selector_all('.lt-bars > div')) == 12 and 'KAIST' in p.inner_text('#view'), 'report: month bars / universities missing')
     p.screenshot(path=f'{OUT}/admin-report-en.png', full_page=True)

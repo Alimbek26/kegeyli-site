@@ -13,6 +13,10 @@ the database schema or deleting data. Never commit secrets. Keep CHANGELOG.md up
   SQL Editor, each file safe to run twice. Edge Functions: `portal/functions/files` (Cloudflare R2 uploads and
   signed downloads; folder `student-docs` is admin-only, rows in `student_documents`, sql/35) and `portal/functions/notify` (Telegram bot for portal notifications). Since sql/34 a pg_cron job
   `notify-flush` calls notify every 10 min 07:00–21:59 Tashkent, with header X-Notify-Cron = `cron_secrets.notify`.
+- **Login / registration / password recovery**: `index.html`+`login.js`, `register.html`+`register.js`,
+  `forgot.html`+`forgot.js` (sends the link), `reset.html`+`reset.js` (link lands here, PASSWORD_RECOVERY), shared helpers
+  `auth-tools.js` (prefix `pr`, labels `pr_*` in i18n.js). Email links use `prUrl()`; they only work for addresses in
+  Supabase Redirect URLs (`https://kegeyliqm.uz/portal/**`). Emails need custom SMTP; texts in `portal/email-templates/`.
 - **Certificates**: one public function `cert_matrix()` feeds the website (certificates/, certificates/groups/,
   student and teacher profiles, SAT club, home wall). Colour rules are shared in `portal/cert-core.js`
   (also inlined into the website build). DTM point rules (93/63/11, 65 rule for 1st/2nd subject, any certificate = full 11 for compulsory, B1 = 75 %) are only in
@@ -32,6 +36,10 @@ the database schema or deleting data. Never commit secrets. Keep CHANGELOG.md up
   `uni_letter_drafts` (writer + counsellor only, via `letter_can_id()`; never columns of uni_letters, students read those),
   `letter_signatures` (own only), `letter_teacher_load()`. Writer + PDFs in `portal/letters-docs.js` (`LD`: letterhead,
   transcript GPA same as abroad/gpa/, school report; pdf-lib + fontkit + `files/fonts/liberation-serif/`, OFL). Report tab in letters.js.
+  Part 3 (no SQL): `portal/letters-batch.js` (`LB`, loaded after letters.js): `fromExcel` (class grades → transcript drafts +
+  optional PDFs; CSV read as UTF-8 text), `bundle` (issued documents of a student → one PDF with contents page; R2 files
+  fetched through signedUrl), `ics` (deadlines). Documents in en/uz/ru: `TXT`/`SUBJ` in letters-docs.js, `lang` kept in the draft.
+  Student page card: student.js `SLET` (labels `sp_lt_*` in students-i18n.js, styles `sp-lt-` in records.css).
 - **Students page** (`students.js`, labels `students-i18n.js`, prefixes `sx_` list / `sd_` documents): status tabs,
   summary tiles, graduates view. A graduate's year/class/now are read from `students.left_on` and `left_reason`, written
   as `11A klass, 2025-jılı pitkergen; klass basshısı X; házir: oqıwda` (keep this format); the university result comes
@@ -74,6 +82,13 @@ the database schema or deleting data. Never commit secrets. Keep CHANGELOG.md up
   only through `psy_refer` / `psy_ref_withdraw`, find pupils with `psy_ref_students` (empty search = own class); the
   psychologist uses `psy_ref_set` and `psy_invite` (a booked slot + notice). psych-refs.js is loaded BEFORE psych.js.
   Profile link `psych.html#refer:<student id>` (button in student.js).
+  Part 3 (`portal/sql/55-psych-more.sql`, page code `psych-more.js`, labels `py_w_*`/`py_g_*`/`py_cmp_*`/`py_pr_*`, styles
+  `py-w-`/`py-g-`/`py-cmp-`/`py-pr-`): watch list `psy_watch` (one active row per pupil; `psy_watch_set/_checked/_close`, pg_cron
+  `psy-watch-due` 08:20 Mon–Sat), group sessions `psy_groups` + `psy_group_members` (pupils only through `psy_groups_open`,
+  `psy_group_join/_leave`; psychologist `psy_group_add/_remove/_mark/_announce/_cancel`), term comparison is page-only
+  (`compareDlg`, matches scale questions by text). Parents: website `_src/psyparents.py` (parents/psychologist/, prefix `pp-`,
+  build alias `PPS`, banner on parents/) → anon `psy_parent_request()` → `psy_referrals` with `source = 'parent'`,
+  `student_id` null until `psy_ref_link()`. psych-more.js is loaded BEFORE psych.js too.
   Notices `psy_*` never carry names or text (Telegram). Anonymous survey results hide
   classes with fewer than 3 answers (`MIN_GROUP` in psych.js), Excel too.
 - **Lesson observations**: portal `observe.html`/`observe.js` (labels `observe-i18n.js`, prefix `ob_`; styles `observe.css`,
@@ -81,6 +96,12 @@ the database schema or deleting data. Never commit secrets. Keep CHANGELOG.md up
   everything; the observed teacher (`teachers.profile_id`, `obs_my_slugs()`) reads own rows at once, reply only through
   `obs_reply()` / `obs_seen()` (flag `kqm.obs_fn`). Scores jsonb `{A1..D3: 0–4}` (0 = not observed): the ids live in
   `RUBRIC` (observe.js) AND `obs_guard()`; change both. Notices `obs_new`/`obs_reply` carry no scores. Not on the website.
+  Part 2 (`portal/sql/54-observe-plus.sql`): `notes` per indicator, `photos` (R2 ids, files purpose `observe`, read rule
+  `canReadObsFile` in the files function), `lesson_no`, next steps (`next_status`, marked only via `obs_check_step`),
+  `client_key` (offline queue in IndexedDB `ob-queue`, see `Q`/`send` in observe.js), `pair_of` (calibration),
+  `obs_self` (only via `obs_self_save`), `obs_plan` (observers only) + pg_cron `obs-remind` → `obs_remind()`.
+  Page parts: `observe-plan.js` (`OP`: plan, coverage, timetable picker from /timetable.json, subject groups `GROUPS`,
+  calibration; `BELLS` copy of build.py) and `observe-report.js` (`OR`: report preview, Word via `docx-write.js`, PDF via pdf-lib).
 - **STEM lab**: hub `_src/lab.py` (lab/, cards reuse the games `gm*` styles). Equipment catalogue `_src/stemlab.py`
   (lab/equipment/, prefix `sl`, photos in photos/stemlab/, plain list `ITEMS`). **Jet engine simulator**: `_src/jet.py`
   (lab/jet-engine/, old games/jet-engine/ redirects, prefix `je-`, only in the lab, not on the Games page; on phones `.je-thrbox` is reordered under the gauges and sticky, with mirror buttons `jeStart2`/`jeStop2`). Missions + leaderboard:
@@ -108,6 +129,9 @@ the database schema or deleting data. Never commit secrets. Keep CHANGELOG.md up
   **Weight on other worlds** (space/weight/): `_src/spaceweight.py` (prefix `pw-`), gravity/years in `WORLDS`, planet drawings
   reused from `gamespace._planet`; inputs kept in localStorage `pw_me_v1` only.
   **Moon calendar** (space/moon/): `_src/spacemoon.py` (prefix `mc-`), gets the space module (MODEL, PH, MON, MET) as `sp`.
+  **Constellation of the month** (space/constellations/): `_src/spaceconst.py` (prefix `cn-`, gets the space module as `sp`), one entry per
+  month in `CONS` (steps ring stars by Hipparcos number, `NAMES` for labels), stars + figures in `_src/data/sky-stars.json`
+  (d3-celestial, BSD; `make_sky_stars.py`). Test `check_constellations.py` (needs a build).
 - **Games** (`games/`): hub `_src/games.py`, Maths sprint `sprint.py`, quiz games `gamepages.py` and the biology diagram
   game `gamebio.py` (prefix `bio-`) and the space quiz `gamespace.py` (games/space/, prefix `sq-`, facts in `SKY`/`EXPLORE`,
   planets in `PLANETS`) on the 60-second engine `quizkit.py`; leaderboards sql/10, sql/11, sql/41, sql/46 (each new
@@ -134,7 +158,7 @@ the database schema or deleting data. Never commit secrets. Keep CHANGELOG.md up
   were made by hand in Supabase, so the security tests for 20–29 show "relation does not exist" (known, not new).
   `tests/live-columns.sql` holds stand-ins for other hand-made parts (events.grades/arrive_by, rls_auto_enable()).
   08 can't be re-run after 09 (09 widened `events_public()`).
-- `node portal/tests/unit/dtm_test.js`: DTM point rules. `python3 portal/tests/ui/check_letters.py` (pdf-lib + @pdf-lib/fontkit in /tmp/pdflib, see its header) and `check_letter_verify_site.py` (needs a build): letter desk. `node portal/tests/unit/blog_test.js`: blog Markdown safety. `node portal/tests/unit/uni_test.js`: university matching. `node portal/tests/unit/jet_test.js`: jet engine simulator physics (`_src/jet.py` MODEL). `node portal/tests/unit/circuit_test.js`: circuit builder physics.
+- `node portal/tests/unit/dtm_test.js`: DTM point rules. `python3 portal/tests/ui/check_letters.py` (pdf-lib, @pdf-lib/fontkit and xlsx in /tmp/pdflib, see its header) and `check_letter_verify_site.py` (needs a build): letter desk. `node portal/tests/unit/blog_test.js`: blog Markdown safety. `node portal/tests/unit/uni_test.js`: university matching. `node portal/tests/unit/jet_test.js`: jet engine simulator physics (`_src/jet.py` MODEL). `node portal/tests/unit/circuit_test.js`: circuit builder physics.
 - `node --experimental-strip-types portal/tests/functions/notify_test.mjs`: the notify function with a fake database.
-- `python3 portal/tests/ui/check_pages.py`, `check_tasks.py`, `check_certs.py`, `check_students.py`, `check_blog.py`, `check_blog_site.py`, `check_forum_site.py` (both need a build), `check_chat.py`, `check_library.py`, `check_library_site.py` (needs a build), `check_psych.py`, `check_observe.py`, `check_jet.py`, `check_enginesim.py` (need a build): pages in headless Chrome with
+- `python3 portal/tests/ui/check_pages.py`, `check_tasks.py`, `check_certs.py`, `check_students.py`, `check_blog.py`, `check_blog_site.py`, `check_forum_site.py` (both need a build), `check_chat.py`, `check_library.py`, `check_library_site.py` (needs a build), `check_psych.py`, `check_psych_parents_site.py` (needs a build), `check_observe.py`, `check_jet.py`, `check_enginesim.py` (need a build): pages in headless Chrome with
   `fake-supabase.js` (set `CHROME=/usr/bin/google-chrome` if Playwright's own browser is missing).

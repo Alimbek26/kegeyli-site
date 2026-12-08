@@ -26,6 +26,142 @@ Newest first. Each entry: what changed, and how to check it yourself.
 - Check: kegeyliqm.uz/lab/engine/ → press ⛶ Driving mode (on a phone, turn it sideways); let the engine idle 10 s and
   see the first mission tick; run the dyno on two engines and press "Compare"; open the worksheet link and press Print;
   reload the page — it should start loading almost at once. Jet: kegeyliqm.uz/lab/jet-engine/ on a phone, scroll the gauges.
+## 2026-12-09: Psychologist part 3: watch list, group sessions, term comparison, parents' requests
+- **Watch list** (new tab): the psychologist marks a pupil to keep an eye on: level (Keep an eye / Needs support /
+  High priority), short reason, "check again on" date (buttons for 1 week, 2 weeks, 1 month). Each card shows the last
+  contact, the next talk and how many referrals, notes and talks the pupil has; buttons Checked (sets the next date),
+  Invite to a talk, Add note, Edit, Close (with a short outcome), Notes. Tiles on top, filters, search. A badge and a
+  daily 08:20 notice (no names) say how many checks are due. "Add to watch list" also on every referral card.
+- **Group sessions** (new tab): plan a session (title, what it is about, day, time, length, place, seats, grades) or
+  start from the "exam stress" template; tell the pupils of those grades (once); add pupils yourself; mark who came
+  when it starts; cancel (members are told). Pupils see open sessions for their grade under "Book a talk", with free
+  seats, and sign up or leave; they never see who else signed up.
+- **Compare terms** (Surveys → "Compare terms"): pick surveys with the same questions (e.g. "Mood and studies" each
+  term): average for each question, change with ▲/▼, and a chart by grade. In anonymous surveys a grade with fewer than
+  3 answers is hidden (🔒).
+- **Parents** (website: kegeyliqm.uz/parents/psychologist/, in 4 languages, with a banner on "For parents"): a parent
+  asks for a talk about their child without an account: child, class, what worries them, how soon, a few words, their
+  name, phone, how to contact them, consent. Emergency numbers on top. It lands in the psychologist's Referrals with a
+  purple "Parent" mark, the phone to tap and call; "Find the student" links it to the school record (then Invite /
+  Note / Watch work). Limits: 3 a day per device and per phone, 40 an hour for the school; a hidden spam trap.
+- Totals: parents' requests, pupils on the watch list, group sessions, pupils who came.
+- Also fixed: the Telegram notice function (`portal/functions/notify/index.ts`) had been emptied by the lesson
+  observations change; it is restored, with the observation headings added.
+- Database: `portal/sql/55-psych-more.sql` (needs 43, 49, 52). Tests: `portal/tests/rls/55-psych-more.sql`,
+  `check_psych.py`, `check_psych_parents_site.py` (needs a build).
+- **How to switch on:** Supabase → SQL Editor → run `portal/sql/55-psych-more.sql`; redeploy the notify function.
+- **How to check:** as the psychologist open Psychologist → Watch list → "Add to watch list". Open kegeyliqm.uz/en/parents/
+  → "Talk to the school psychologist", send a test request: it shows up in Referrals marked "Parent".
+
+## 2026-12-09: Spelling fix "isleydi"
+- Karakalpak "islaydı" corrected to "isleydi" (owner's correction): password-recovery messages (`pr_sent_p`,
+  `pr_link_bad_p`), the reset-password email template, and "Qalay isleydi" on the events page.
+- Check: portal → Forgot password? → send → the message ends "Silteme 1 saat isleydi."
+
+## 2026-12-09: Letter desk, part 3: one PDF per student, class transcripts from Excel, Uzbek/Russian, reuse, calendar
+- No database change (works with sql/45 + sql/51).
+- **All documents in one PDF** (counsellor): in a letter's window, "All documents" joins the student's issued
+  transcript, school report, counsellor and teacher letters into one PDF, with a contents page (numbers, check codes,
+  pages) in English, Uzbek or Russian. Each document keeps its own QR code. If a file cannot be loaded, it is offered alone.
+- **Transcripts from Excel** (counsellor, board → "Transcripts from Excel"): choose a class → download the template
+  (student names + "Subject 9/10/11" columns) → fill in grades → drop the file → preview with GPA and "not found"
+  names → one click makes a transcript for every student (request + saved grades), and if ticked also the PDF with QR
+  and your signature. CSV files are read as UTF-8 (Karakalpak letters kept).
+- **Uzbek and Russian documents:** language switch in the writer (letters, transcripts, school reports): letterhead,
+  address, date, headings, grading scale, subject names and ratings in the chosen language.
+- **Reuse a letter:** "Start from an earlier letter…" in the writer copies the text of one of your earlier letters.
+- **Deadlines to the calendar** (teacher, "Sent to me" → "Deadlines to calendar"): .ics file with every open letter's
+  due date and reminders 3 days and the evening before.
+- **Student page:** "Recommendation letters & documents" card on the Goals tab (kind, teacher, number, status, link).
+- How to check: board → Transcripts from Excel → template → fill 2 students → upload → make; open one of them →
+  "All documents" → one PDF with a contents page. Writer → Русский → the PDF is in Russian.
+  Tests: `python3 portal/tests/ui/check_letters.py` (needs pdf-lib, fontkit, xlsx in /tmp/pdflib), `check_pages.py`.
+
+## 2026-12-09: Constellation of the month (space/constellations/)
+- New Space corner page: one constellation for each month (Jan Orion, Feb Canis Major, Mar Gemini, Apr Leo, May Ursa
+  Major, Jun Boötes, Jul Scorpius, Aug Lyra, Sep Cygnus, Oct Pegasus, Nov Cassiopeia, Dec Taurus). Opens on this month.
+- A star chart with the figure drawn in, star names and things to see; lines/names switches.
+- "How to find it": 3 star-hopping steps. Tap a step and the chart rings the stars and draws the arrow;
+  "Play the steps" shows them one after another.
+- "Where to look tonight": the whole sky above Kegeyli with the Moon and planets, a time slider (17:00–04:00), the
+  direction and height in "fists", and the best time of the evening.
+- Facts (brightest star, the year its light set off), the story behind the name, local names (Jeti qaraqshı,
+  Temir qazıq, Úrker, Qus jolı, old Uzbek month names), Ulugh Beg and al-Biruni, and a 10-question
+  "Name that constellation" quiz (best score kept in this browser only).
+- Star positions: `_src/data/sky-stars.json` (Hipparcos via d3-celestial, BSD licence; remade by
+  `_src/data/make_sky_stars.py`). Texts: `CONS` in `_src/spaceconst.py`. Test: `portal/tests/ui/check_constellations.py`.
+- **How to check:** kegeyliqm.uz/space/constellations/ → tap step 2 → the chart marks Aldebaran; move the time slider.
+## 2026-12-09: Password recovery by email + better login and registration
+- **Forgot password?** link on the login page → `portal/forgot.html`: type the email, get a reset link. The page gives
+  the same answer whether the account exists or not (nobody can test which emails are registered); "Send again" waits
+  60 s. The link opens `portal/reset.html`: new password twice (with a strength bar), then every other device is
+  logged out. An expired or used link shows "Get a new link". The token is removed from the address bar.
+- **Login:** an account whose email was never confirmed now says so (instead of "wrong password") and offers
+  "Send the confirmation email again". Too many tries → a clear "wait a few minutes" message.
+- **Registration:** "Did you mean …@gmail.com?" for typos (gmial.com, mail.rux …), a password strength bar, very
+  common passwords (12345678, qwerty123 …) refused, a note to use an email you can open, and "Send again" after signing up.
+- Files: `portal/forgot.html`/`forgot.js`, `portal/reset.html`/`reset.js`, shared helpers `portal/auth-tools.js`,
+  labels `pr_*` in `portal/i18n.js`, styles `pr-` in `style.css`, email texts in `portal/email-templates/`.
+  Test: `python3 portal/tests/ui/check_auth.py`. No database change.
+- **How to switch on (Supabase dashboard, once):**
+  1. Authentication → URL Configuration: Site URL `https://kegeyliqm.uz`; under Redirect URLs add
+     `https://kegeyliqm.uz/portal/**`. Without this the email link opens the home page instead of the reset page.
+  2. Authentication → Emails → SMTP Settings: switch on custom SMTP. Supabase's own sender only reaches the
+     project's team members and a few emails per hour, so pupils would not get the letter. A free option: Resend
+     (resend.com, 3,000 emails a month, add the DNS records it shows at ahost.uz, sender e.g. `portal@kegeyliqm.uz`)
+     or Brevo (300 a day). Then Authentication → Rate Limits: raise "emails per hour" (e.g. 30–60).
+  3. Authentication → Emails → Templates: paste `portal/email-templates/reset-password.html` into "Reset password"
+     and `confirm-signup.html` into "Confirm signup" (subjects are in the first lines of each file).
+- **How to check:** portal login → "Forgot password?" → your own email → open the letter → set a new password →
+  "Go to the portal". Open the same letter's link again: it says the link no longer works.
+## 2026-12-09: Study timer — 60 badges, levels and the study card (study/)
+- **60 badges** in 4 tiers (bronze, silver, gold, diamond) and 7 groups: time, streaks & goals, focus, subjects &
+  exams (SAT, IELTS, DTM, olympiad, reading, coding), together (rooms, hosting, leaderboard, sharing), explorer
+  (exam countdown, account, app, focus mode) and 6 **secret** badges shown as ❓ until earned. Locked badges show a
+  progress bar ("12 / 14"); filters All · Earned · Almost there · each group. Old badges keep their ids.
+- **Levels and ranks**: XP = minutes studied + badge points (20 / 50 / 120 / 300 by tier); level L needs
+  40·L·(L−1) XP; ranks every 5 levels: 🌱 Seed → 🌿 Sprout → 🪴 Sapling → 🌳 Tree → 🎓 Scholar → 🧠 Master → 👑 Legend.
+  A level card sits above the daily goal; the goal card shows the next badge to aim for.
+- **Level-up celebration** (confetti, big rank emoji; skipped motion for "reduce motion" phones); several new badges
+  at once come as one pop-up.
+- **🖼 My study card**: a 1080×1350 picture (name, class, rank, level, hours, pomodoros, best streak, best badges)
+  to share on Telegram or download.
+- Badges and levels are worked out from the data on the phone / synced account (`metrics()` in `_src/study.py`).
+- Check: study/ → the level card at the top right; 📊 Progress → Badges → "Almost there"; tap "My study card".
+
+## 2026-12-09: Study timer — exam subjects (study/)
+- The subject list now has three groups: 🎯 Exams & certificates (SAT Math, SAT Reading & Writing, IELTS, TOEFL,
+  CEFR Multilevel, National certificate, DTM test, Olympiad preparation, Essays & university applications),
+  📚 School subjects (from the timetable, as before) and ✨ Other (Homework, Reading books, Coding).
+- The new subjects have fixed keys (`EXTRA_SUBJ` in `_src/study.py`, `x-…`), so adding a timetable subject later
+  never moves saved minutes to another subject. Old stats stay as they were. They also appear in the weekly plan.
+- Check: kegeyliqm.uz/study/ → Subject → choose IELTS, finish a pomodoro → "By subject" shows IELTS.
+## 2026-12-09: Lesson observations, part 2 (plan, report, timetable, next steps, self-rating, photos, offline, calibration)
+- **Monthly report** (Report tab): the official report on the letterhead, for a month or any dates, one observer or all:
+  summary, results by teacher (A–D), domain averages, strongest/weakest indicators, teachers not observed, and a draft
+  of conclusions and recommendations written from the numbers (editable). Download as **Word** or **PDF**, or print.
+  Signer and position are remembered. Word writer: `portal/docx-write.js`; PDF: pdf-lib + Liberation Serif (as letters).
+- **From the timetable**: the new-observation form shows the lessons going on now (website timetable.json); one tap fills
+  teacher, class, subject and lesson number. Teacher names are matched by surname + initial.
+- **Plan** tab: who has not been observed in 30/60/90 days, a monthly plan (add, start, delete; missed visits in red),
+  "Fill the month automatically", follow-up visits. Daily reminder at 07:30 (pg_cron `obs-remind`) for planned visits and
+  follow-ups due today. Teachers never see the plan.
+- **Next steps tracked**: each next step is open / done / partly / not yet. Marked at the next visit (the form lists the
+  teacher's earlier open steps) or on the observation page. "Growth path" on teacher pages, % achieved on the overview.
+- **Teacher self-rating**: the teacher rates the lesson on the same 13 indicators (plus a reflection) before seeing the
+  scores (can skip); observer and teacher scores are shown side by side with the differences.
+- **Evidence**: a short note per indicator and up to 6 photos (camera) per observation. Photos are private (only
+  observers, admins and the observed teacher open them).
+- **Offline**: with no internet the observation (with photos) is kept on the phone and sends itself when the internet
+  returns; a banner shows how many are waiting. A repeated send is ignored by the database (client_key).
+- **By subject group** (overview, teachers) and **observer agreement**: a second observer can co-observe a lesson; the page
+  shows exact / ±1 agreement and where observers differ most.
+- Database: `portal/sql/54-observe-plus.sql` (needs 53). Files function: new private purpose `observe`.
+  Tests: `portal/tests/rls/54-observe-plus.sql`, `check_observe.py` (all parts, 4 languages, Word + PDF opened).
+- **How to switch on:** 1) Supabase → SQL Editor → run `portal/sql/54-observe-plus.sql`. 2) Redeploy the Edge Functions
+  `files` (photos) and `notify` (Telegram titles; this also brings back notify after the #114 merge accident).
+- **How to check:** Lesson observation → New observation → tap a lesson under "From the timetable"; Report → Word.
+
 ## 2026-12-09: Lesson observations (portal → "Lesson observation")
 - New portal section for visiting lessons, in 4 languages. 13 indicators in 4 domains (planning, classroom culture,
   instruction, assessment), each rated 1–4 or "not observed"; the structure follows Cognia eleot, World Bank Teach and

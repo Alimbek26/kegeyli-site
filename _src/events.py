@@ -129,7 +129,7 @@ T = {
  "answered": L("Juwap berildi", "Answered", "Javob berildi", "Отвечен"),
  "lbl_parent": L("Ata-ana", "Parent", "Ota-ona", "Родитель"), "lbl_teacher": L("Muǵallim", "Teacher", "O‘qituvchi", "Учитель"), "lbl_guest": L("Miyman", "Guest", "Mehmon", "Гость"),
  "anon": L("Atı kórsetilmeydi", "Anonymous", "Anonim", "Аноним"),
- "how_h": L("Qalay islaydı", "How it works", "Qanday ishlaydi", "Как это работает"),
+ "how_h": L("Qalay isleydi", "How it works", "Qanday ishlaydi", "Как это работает"),
  "how1": L("Ilajdı tańlań hám jazılıń", "Choose an event and sign up", "Tadbirni tanlang va yoziling", "Выберите мероприятие и запишитесь"),
  "how2": L("QR-kodlı biletińizdi alıń", "Get your ticket with a QR code", "QR-kodli chiptangizni oling", "Получите билет с QR-кодом"),
  "how3": L("Sorawlarıńızdı aldınnan jiberiń", "Send your questions in advance", "Savollaringizni oldindan yuboring", "Отправьте вопросы заранее"),

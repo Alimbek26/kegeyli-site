@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap&subset=cyrillic,latin-ext" rel="stylesheet">
 <link rel="stylesheet" href="style.css?v=20261208g">
-<link rel="stylesheet" href="observe.css?v=20261209o">
+<link rel="stylesheet" href="observe.css?v=20261209p">
 </head>
 <body>
 <header class="top">
@@ -29,14 +29,18 @@
 <div><h1 data-i18n="ob_title">Lesson observation</h1><p class="muted" id="sub"></p></div>
 <div class="page-h-acts" id="acts"></div>
 </div>
+<div class="ob-queue" id="obQueue" role="status" hidden></div>
 <nav class="ob-tabs" id="tabs"></nav>
 <section id="view"><div class="card skel" style="height:160px"></div></section>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0"></script>
-<script src="i18n.js?v=20261209o"></script>
+<script src="i18n.js?v=20261209t"></script>
 <script src="config.js?v=20261209o"></script>
 <script src="xlsx-write.js?v=20261206b"></script>
-<script src="observe-i18n.js?v=20261209o"></script>
-<script src="observe.js?v=20261209o"></script>
+<script src="docx-write.js?v=20261209p"></script>
+<script src="observe-i18n.js?v=20261209p"></script>
+<script src="observe.js?v=20261209p"></script>
+<script src="observe-plan.js?v=20261209p"></script>
+<script src="observe-report.js?v=20261209p"></script>
 </body>
 </html>

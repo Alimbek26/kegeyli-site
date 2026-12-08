@@ -85,6 +85,15 @@ async function load() {
     REFS = r.data || [];
     REFS.forEach(x => { ids.add(x.referred_by); ids.add(x.handled_by); });
   }
+  if (PSY || ADMIN) {   // watch list and group sessions (psych-more.js, sql/55)
+    const [w, g, m] = await Promise.all([
+      fetchAll(() => sb.from('psy_watch').select('*').order('id')),
+      fetchAll(() => sb.from('psy_groups').select('*').order('starts_at').order('id')),
+      fetchAll(() => sb.from('psy_group_members').select('*').order('group_id').order('student_id'))
+    ]);
+    WATCH = w.data || []; GROUPS = g.data || []; GMEM = m.data || [];
+  }
+  if (PUPIL) { const g = await sb.rpc('psy_groups_open'); MYGROUPS = g.data || []; }
   if (!PSY && !ADMIN) {
     const [o, m, q, v] = await Promise.all([sb.rpc('psy_open_slots'), sb.rpc('psy_my_talks'), sb.rpc('psy_my_questions'), sb.rpc('psy_survey_list')]);
     OPEN = o.data || []; MYTALKS = m.data || []; MYQ = q.data || []; MYSURV = v.data || [];
@@ -96,8 +105,8 @@ async function reload() { await load(); route(); }
 
 /* ---------------- routing ---------------- */
 function tabsFor() {
-  if (PSY) return ['talks', 'refs', 'box', 'notes', 'psurveys', 'stats'].concat(ADMIN ? ['staff'] : []);
-  if (ADMIN) return ['talks', 'refs', 'box', 'notes', 'psurveys', 'stats', 'staff', 'refer'];
+  if (PSY) return ['talks', 'refs', 'watch', 'groups', 'box', 'notes', 'psurveys', 'stats'].concat(ADMIN ? ['staff'] : []);
+  if (ADMIN) return ['talks', 'refs', 'watch', 'groups', 'box', 'notes', 'psurveys', 'stats', 'staff', 'refer'];
   if (PUPIL) return ['book', 'ask', 'surveys'];
   if (isStaff(ME.profile)) return ['refer', 'ask'];
   return ['ask'];
@@ -114,6 +123,7 @@ function route() {
     ask: MYQ.filter(q => q.answer && !q.seen).length,
     surveys: MYSURV.length,
     refs: REFS.filter(r => r.status === 'new').length,
+    watch: watchBadge(),
     refer: REFS.filter(r => r.referred_by === ME.user.id && r.reply && r.status !== 'withdrawn' && !refSeen(r)).length
   };
   const urgentNew = REFS.some(r => r.status === 'new' && r.urgency === 'urgent');
@@ -125,12 +135,12 @@ function route() {
   $('hero').innerHTML = PSY || ADMIN ? '' : heroHtml();
   if (!PSY && !ADMIN) fillAvatars($('hero'));
   ({ talks: viewTalks, box: viewBox, notes: viewNotes, psurveys: viewSurveysPsy, stats: viewStats, staff: viewStaff,
-     book: viewBook, ask: viewAsk, surveys: viewSurveysStudent, refs: viewRefs, refer: () => viewRefer(arg) })[tab]();
+     book: viewBook, ask: viewAsk, surveys: viewSurveysStudent, refs: viewRefs, refer: () => viewRefer(arg), watch: viewWatch, groups: viewGroups })[tab]();
   if (!PSY) readOnly($('view'));
 }
 
 // admins who are not the psychologist only look: the database refuses their writes, so the buttons go too
-const WRITE_CTRL = '[data-rx],[data-set],[data-del],[data-pcancel],[data-note],[data-ans],[data-hide],[data-qnote],[data-add-for],#svNew,#svTpl,[data-open],[data-close-sv],[data-edit],[data-copy],[data-delsv]';
+const WRITE_CTRL = '[data-rx],[data-wx],[data-gx],[data-grm],[data-set],[data-del],[data-pcancel],[data-note],[data-ans],[data-hide],[data-qnote],[data-add-for],#svNew,#svTpl,[data-open],[data-close-sv],[data-edit],[data-copy],[data-delsv]';
 function readOnly(root) {
   root.querySelectorAll(WRITE_CTRL).forEach(el => el.remove());
   root.querySelectorAll('.py-filters:empty').forEach(el => el.remove());
@@ -169,7 +179,9 @@ function viewBook() {
     ${past.length ? `<details class="card py-card mt"><summary>${esc(t('py_my_past', { n: past.length }))}</summary>
       ${past.map(s => `<div class="py-row"><span><b>${esc(fmtDate(s.starts_at))} · ${esc(fmtT(s.starts_at))}</b>
         ${s.cancel_note ? `<small class="muted">${esc(s.cancel_note)}</small>` : ''}</span>
-        <span class="badge py-st-${s.status}">${esc(t('py_st_' + s.status))}</span></div>`).join('')}</details>` : ''}`;
+        <span class="badge py-st-${s.status}">${esc(t('py_st_' + s.status))}</span></div>`).join('')}</details>` : ''}
+    ${studentGroupsHtml()}`;
+  bindStudentGroups();
   $('view').querySelectorAll('[data-book]').forEach(b => { b.onclick = () => bookDlg(OPEN.find(s => s.id === +b.dataset.book)); });
   $('view').querySelectorAll('[data-cancel]').forEach(b => { b.onclick = async () => {
     if (!(await ask(t('py_cancel_q'), { danger: true }))) return;
@@ -509,7 +521,8 @@ function noteDlg(n, preset = {}) {
 const answersOf = (id) => ANSWERS.filter(a => a.survey_id === id);
 function viewSurveysPsy() {
   $('view').innerHTML = `<div class="py-filters"><button type="button" class="btn sm" id="svNew">${icon('plus', 16)} ${esc(t('py_sv_new'))}</button>
-      <button type="button" class="btn sm ghost" id="svTpl">${icon('file', 16)} ${esc(t('py_sv_tpl'))}</button></div>
+      <button type="button" class="btn sm ghost" id="svTpl">${icon('file', 16)} ${esc(t('py_sv_tpl'))}</button>
+      <button type="button" class="btn sm ghost" id="svCmp">${icon('chart', 16)} ${esc(t('py_cmp_btn'))}</button></div>
     ${SURVEYS.length ? `<div class="py-grid">${SURVEYS.map(v => { const n = answersOf(v.id).length; return `<div class="card py-sv">
       <div class="py-qq-h"><span class="badge py-sv-${v.status}">${esc(t('py_svs_' + v.status))}</span><small class="muted">${esc(t('py_n_ans', { n }))}</small></div>
       <b>${esc(v.title)}</b>
@@ -525,6 +538,7 @@ function viewSurveysPsy() {
       </div></div>`; }).join('')}</div>` : `<div class="card">${emptyState('quiz', t('py_sv_empty'))}</div>`}`;
   $('svNew').onclick = () => surveyDlg(null);
   $('svTpl').onclick = () => surveyDlg(null, TEMPLATE());
+  $('svCmp').onclick = compareDlg;
   const v = $('view'), byId = (id) => SURVEYS.find(s => s.id === +id);
   v.querySelectorAll('[data-res]').forEach(b => { b.onclick = () => resultsDlg(byId(b.dataset.res)); });
   v.querySelectorAll('[data-edit]').forEach(b => { b.onclick = () => surveyDlg(byId(b.dataset.edit)); });
@@ -669,7 +683,9 @@ async function viewStats() {
       ${tile('calendar', 'py_k_booked', st.talks_booked, 'gold')}${tile('x', 'py_k_missed', st.talks_missed, st.talks_missed ? 'red' : '')}
       ${tile('chat', 'py_k_q', st.questions)}${tile('alert', 'py_k_q_open', st.questions_open, st.questions_open ? 'gold' : 'green')}
       ${tile('quiz', 'py_k_sv', st.surveys)}${tile('file', 'py_k_sv_ans', st.survey_answers)}
-      ${st.referrals !== undefined ? tile('flag', 'py_k_refs', st.referrals) + tile('bell', 'py_k_refs_open', st.referrals_open, st.referrals_open ? 'gold' : 'green') : ''}</div>
+      ${st.referrals !== undefined ? tile('flag', 'py_k_refs', st.referrals) + tile('bell', 'py_k_refs_open', st.referrals_open, st.referrals_open ? 'gold' : 'green') : ''}
+      ${st.watch_active !== undefined ? tile('user', 'py_k_parents', st.parent_requests) + tile('alert', 'py_k_watch', st.watch_active, st.watch_active ? 'gold' : '')
+        + tile('users', 'py_k_groups', st.groups) + tile('check', 'py_k_group_came', st.group_attended, 'green') : ''}</div>
     <div class="py-two mt">
       <div class="card"><div class="card-h"><h2>${icon('chart', 18)} ${esc(t('py_k_months'))}</h2></div>${bars(st.by_month, mon)}</div>
       <div class="card"><div class="card-h"><h2>${icon('users', 18)} ${esc(t('py_k_grades'))}</h2></div>${bars(st.by_grade, (g) => t('py_grade_n', { g }))}</div>
