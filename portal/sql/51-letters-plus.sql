@@ -1,4 +1,4 @@
--- 49: Letter desk, part 2 (portal letters.html). Safe to run twice. Needs 45-letters.sql.
+-- 51: Letter desk, part 2 (portal letters.html). Safe to run twice. Needs 45-letters.sql.
 --   * kinds of documents: teacher letter (as before), counsellor letter, transcript, school report. All of them get a
 --     number, a QR code and the public check, like teacher letters. The website check now also says which kind it is.
 --   * drafts written in the portal on the school letterhead (uni_letter_drafts). Only the writer and the counsellor

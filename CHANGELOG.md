@@ -3,7 +3,7 @@
 Newest first. Each entry: what changed, and how to check it yourself.
 
 ## 2026-12-09: Letter desk, part 2: write on the letterhead, transcripts, school reports, yearly report
-- **Run first:** `portal/sql/49-letters-plus.sql` in the Supabase SQL Editor (safe to run twice; needs 45-letters.sql).
+- **Run first:** `portal/sql/51-letters-plus.sql` in the Supabase SQL Editor (safe to run twice; needs 45-letters.sql).
 - **Write here (on letterhead):** in a letter's window, "Write here" opens an editor with the student's notes already
   turned into an outline. The portal makes the PDF on the school letterhead (logo, name in English and Karakalpak,
   address, contacts; Times-style font with ǵ ń ı ú), adds the signature, then the usual QR stamp and preview.
@@ -22,7 +22,7 @@ Newest first. Each entry: what changed, and how to check it yourself.
 - Font: Liberation Serif (SIL OFL 1.1) in `files/fonts/liberation-serif/` with its licence.
 - How to check: open a letter in the portal → "Write here" → write → "Make PDF and add QR" → preview → save; open the
   QR. As counsellor: "Add a request for a student" → Transcript → open it → "Write here" → choose grades. Report tab → Excel.
-  Tests: `sh portal/tests/run.sh` (rls/49), `python3 portal/tests/ui/check_letters.py`, `check_letter_verify_site.py`.
+  Tests: `sh portal/tests/run.sh` (rls/51), `python3 portal/tests/ui/check_letters.py`, `check_letter_verify_site.py`.
 ## 2026-12-09: Study timer v5 — tabs, tour, class of the week, school numbers (study/, home, dashboard)
 - **Tabs** under the timer: 📊 Progress (calendar, report, badges) · 🗓 Plan (weekly plan, exam) · 🏆 Leaderboard
   (class of the week + leaderboard) · 👤 Me (account, reminder, backup) · 👩‍🏫 Teacher (staff only) · ❓ How it works.

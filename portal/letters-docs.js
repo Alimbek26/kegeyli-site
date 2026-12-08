@@ -1,4 +1,4 @@
-// Letter desk, part 2 (sql/49): write documents in the portal on the school letterhead, then the usual QR stamp.
+// Letter desk, part 2 (sql/51): write documents in the portal on the school letterhead, then the usual QR stamp.
 // Kinds: teacher letter, counsellor letter (both: free text), transcript (grades table → GPA), school report (form).
 // Drafts live in uni_letter_drafts (only the writer and the counsellor read them), signatures in letter_signatures.
 // PDFs are made in the browser with pdf-lib + fontkit and Liberation Serif (Times New Roman look, has ǵ ń ı ú).

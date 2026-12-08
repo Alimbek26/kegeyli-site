@@ -1,4 +1,4 @@
--- Tests for 49-letters-plus.sql (after 45's tests: a1 admin, c1 head of 5-A, c2 head of 5-B, d1 = Aygúl in 5-A,
+-- Tests for 51-letters-plus.sql (after 45's tests: a1 admin, c1 head of 5-A, c2 head of 5-B, d1 = Aygúl in 5-A,
 -- d2 = Nargúl in 5-B; Aygúl has letters to c2 (from 27), c1 and a1 (from 45)). Invented names only.
 reset role;
 create temp table u49 (k text primary key, v text);

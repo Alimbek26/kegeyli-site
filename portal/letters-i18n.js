@@ -216,7 +216,7 @@ Object.assign(TR, {
   lt_e_setup: L('Usınıs xatları bólimi ele iske túspegen (sql/45 kerek).', 'The letter desk is not switched on yet (needs sql/45).', 'Tavsiyanomalar bo‘limi hali ishga tushmagan (sql/45 kerak).', 'Раздел рекомендаций ещё не включён (нужен sql/45).')
 });
 
-// part 2 (sql/49): kinds of documents, writing on the letterhead, report, helpers
+// part 2 (sql/51): kinds of documents, writing on the letterhead, report, helpers
 Object.assign(TR, {
   lt_kind_teacher: L('Muǵallim xatı', 'Teacher letter', 'O‘qituvchi xati', 'Письмо учителя'),
   lt_kind_counselor: L('Másláhátshi xatı', 'Counsellor letter', 'Maslahatchi xati', 'Письмо консультанта'),

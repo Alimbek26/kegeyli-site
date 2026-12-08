@@ -28,7 +28,7 @@ the database schema or deleting data. Never commit secrets. Keep CHANGELOG.md up
   The page stamps the PDF in the browser (pdf-lib, `stampLetter`, QR from `qr.js`) and saves the SHA-256 of exactly the
   uploaded bytes. Public check `letter_verify()` → website `_src/letterverify.py` (verify/letter/, prefix `lv-`; build
   alias `LTV` because `LV` is taken). Reminders `uni_letter_reminders()` (pg_cron `letter-reminders`). universities.html#letters redirects.
-  Part 2 (`portal/sql/49-letters-plus.sql`): `uni_letters.kind` (teacher | counselor | transcript | school_report), drafts in
+  Part 2 (`portal/sql/51-letters-plus.sql`): `uni_letters.kind` (teacher | counselor | transcript | school_report), drafts in
   `uni_letter_drafts` (writer + counsellor only, via `letter_can_id()`; never columns of uni_letters, students read those),
   `letter_signatures` (own only), `letter_teacher_load()`. Writer + PDFs in `portal/letters-docs.js` (`LD`: letterhead,
   transcript GPA same as abroad/gpa/, school report; pdf-lib + fontkit + `files/fonts/liberation-serif/`, OFL). Report tab in letters.js.
