@@ -229,6 +229,8 @@ $('studentRows').addEventListener('click', async (e) => {
   $('pRole').value = p.role;
   $('pSat').value = p.sat_score ?? '';
   $('pIelts').value = p.ielts_score ?? '';
+  $('pReset').hidden = id === ME.user.id;
+  $('pResetOut').hidden = true; $('pResetOut').innerHTML = '';
   $('personDlg').showModal();
 });
 
@@ -484,4 +486,27 @@ $('sprintList')?.addEventListener('click', async (e) => {
   const { error } = await sb.from(tbl).delete().eq('id', row.dataset.sid);
   if (error) return toast(niceError(error), 'err');
   toast(t('cm_deleted')); loadSprint();
+});
+
+/* ---------- Admin: temporary password for someone who can't open their email (functions/admin-users) ---------- */
+$('pResetBtn').addEventListener('click', async () => {
+  const p = PROFILES.find(x => x.id === editPersonId); if (!p) return;
+  if (!(await ask(t('pr_ad_reset_ask', { n: p.full_name || '—' }), { danger: false, ok: t('pr_ad_reset') }))) return;
+  const btn = $('pResetBtn'); btn.disabled = true;
+  try {
+    const { data: { session } } = await sb.auth.getSession();
+    const r = await fetch(SUPABASE_URL + '/functions/v1/admin-users', { method: 'POST',
+      headers: { Authorization: 'Bearer ' + session.access_token, apikey: SUPABASE_KEY, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action: 'reset', user_id: p.id }) });
+    const out = await r.json().catch(() => ({}));
+    if (r.status === 404 && !out.error) return toast(t('pr_ad_fn_missing'), 'err');
+    if (!r.ok) return toast(out.error || t('something_wrong'), 'err');
+    const box = $('pResetOut');
+    box.innerHTML = `<b>${esc(t('pr_ad_reset_h'))}</b><code>${esc(out.password)}</code>
+      <p class="small muted" style="margin:0 0 10px">${esc(t('pr_ad_reset_p', { n: p.full_name || '—', e: out.email || '—' }))}</p>
+      <button type="button" class="btn sm" id="pCopy">${icon('paste', 15)} ${esc(t('pr_copy'))}</button>`;
+    box.hidden = false;
+    $('pCopy').addEventListener('click', () => navigator.clipboard?.writeText(out.password).then(() => toast(t('pr_copied'))));
+  } catch (e) { toast(t('pr_ad_fn_missing'), 'err'); }
+  finally { btn.disabled = false; }
 });

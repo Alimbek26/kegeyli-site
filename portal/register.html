@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap&subset=cyrillic,latin-ext" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=20261209pr">
+<link rel="stylesheet" href="style.css?v=20261209ps">
 </head>
 <body>
 <div class="reg-page">
@@ -23,16 +23,13 @@
 <p data-i18n="reg_sub">Join the school portal.</p>
 </div>
 <form id="regForm" novalidate>
+<div data-pr-google></div>
 <div>
 <label data-i18n="i_am">I am a…</label>
 <div class="seg">
 <label><input type="radio" name="role" value="student" checked><span class="pill"><span data-icon="grad" data-size="18"></span><span data-i18n="student">Student</span></span></label>
 <label><input type="radio" name="role" value="teacher"><span class="pill"><span data-icon="book" data-size="18"></span><span data-i18n="teacher">Teacher</span></span></label>
 </div>
-</div>
-<div>
-<label for="name" data-i18n="full_name">Full name</label>
-<input id="name" autocomplete="name" data-i18n-ph="full_name_ph" required maxlength="100">
 </div>
 <div class="two">
 <div id="classBox">
@@ -43,6 +40,15 @@
 <label for="phone" data-i18n="phone">Phone (optional)</label>
 <input id="phone" type="tel" autocomplete="tel" placeholder="+998 __ ___ __ __" maxlength="20">
 </div>
+</div>
+<div data-pr-pickbox hidden>
+<label for="namePick" data-i18n="pr_pick_name">Find your name in the list</label>
+<select id="namePick"></select>
+<div class="hint" id="pickHint" data-i18n="pr_pick_hint" hidden></div>
+</div>
+<div id="nameBox">
+<label for="name" data-i18n="full_name">Full name</label>
+<input id="name" autocomplete="name" data-i18n-ph="full_name_ph" required maxlength="100">
 </div>
 <div>
 <label for="email" data-i18n="email">Email</label>
@@ -71,9 +77,9 @@
 </div>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0"></script>
-<script src="i18n.js?v=20261209t"></script>
+<script src="i18n.js?v=20261209u"></script>
 <script src="config.js?v=20261209o"></script>
-<script src="auth-tools.js?v=20261209a"></script>
-<script src="register.js?v=20261209a"></script>
+<script src="auth-tools.js?v=20261209b"></script>
+<script src="register.js?v=20261209b"></script>
 </body>
 </html>

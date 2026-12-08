@@ -34,7 +34,7 @@ async function save(e) {
   if (prIsWeak(a)) { $('pw').focus(); return showError(err, t('pr_weak_pw')); }
   if (a !== b) { $('pw2').focus(); return showError(err, t('pw_mismatch')); }
   const btn = $('saveBtn'); btn.disabled = true; btn.textContent = t('pr_saving');
-  const { error } = await sb.auth.updateUser({ password: a });
+  const { error } = await sb.auth.updateUser({ password: a, data: { pw_temp: null } });
   btn.disabled = false; btn.textContent = t('pr_save_btn');
   if (error) {
     const k = prErrKind(error);
@@ -56,6 +56,10 @@ else {
     if (event === 'PASSWORD_RECOVERY' || (session && event === 'SIGNED_IN' && fromLink)) showForm();
   });
   sb.auth.getSession().then(({ data }) => {
+    if (data.session?.user?.user_metadata?.pw_temp) {          // logged in with the admin's temporary password
+      document.querySelector('.crest h1').textContent = t('pr_temp_h');
+      document.querySelector('.crest p').textContent = t('pr_temp_sub');
+    }
     if (data.session) return showForm();               // logged in already (link worked, or the user came here on purpose)
     if (!fromLink) return badLink();                    // opened without a link
     setTimeout(() => { if (!shown) badLink(); }, 1500); // link token could not be used
