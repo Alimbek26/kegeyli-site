@@ -1,15 +1,41 @@
 // Engine simulator worker (STEM lab, lab/engine/). Runs AngeTheGreat's engine-sim (MIT licence), compiled to
 // WebAssembly (enginesim.js/.wasm/.data), off the page's main thread and sends the sound back in small pieces.
-// Messages in: hint {q} (starting quality for weak devices), pause {v}, port {port} (MessagePort to worklet.js), pick {path}, throttle {v}, starter {v}, ignition {v}, gear {v}, clutch {v}, dyno {v}, hold {v, rpm}.
-// Messages out: crash {e}, ready, loaded {rc,name,cyl,disp,red,gears}, audio {f: Float32Array}, stat {...}, geom {g: Float64Array (es_geom), sc: Float64Array (es_scope, 8 numbers per sample), fi: Int32Array (es_fires)}.
-importScripts('enginesim.js');
+// Messages in: ping (answered with pong), hang {ms} (tests only), hint {q} (starting quality for weak devices), pause {v}, port {port} (MessagePort to worklet.js), pick {path}, throttle {v}, starter {v}, ignition {v}, gear {v}, clutch {v}, dyno {v}, hold {v, rpm}.
+// Messages out: prog {p: 0..1 download}, crash {e}, ready, loaded {rc,name,cyl,disp,red,gears}, audio {f: Float32Array}, stat {...}, geom {g: Float64Array (es_geom), sc: Float64Array (es_scope, 8 numbers per sample), fi: Int32Array (es_fires)}.
+// ?v=<version>&s=<wasm bytes>,<data bytes>: the page passes a version (from the files' contents) so the big files are
+// kept in the browser's Cache Storage and loaded from there next time (works offline too); a new version replaces them.
+const P = new URL(self.location.href).searchParams, VER = P.get('v') || '0', SIZES = (P.get('s') || '').split(',').map(Number);
+importScripts('enginesim.js?v=' + VER);
 let aport = null, abuf = 0, asent = 0, aheard = 0, adrain = 0;   // line to the sound thread (AudioWorklet); adrain = last time its buffer went down
+let played = 0, rateT = 0, slowUntil = 0, lowSeen = true;   // samples the sound thread actually played in the last second
 let lastGeom = 0, startQ = 1, paused = false, loadedAt = 0, simT = 0;   // simT: simulated seconds since the engine was loaded
 let M = null, running = false, last = 0, busy = 0.5, buf = 0, load = null, quality = 1, baseFreq = 0, lastAdj = 0;
-EngineSim({ print: () => {}, printErr: () => {} }).then(m => {
-  M = m; load = M.cwrap('es_load', 'number', ['string']); buf = M._malloc(8192 * 2);
+const got = [0, 0];   // bytes received so far, for the progress bar
+function prog() { const tot = (SIZES[0] || 570000) + (SIZES[1] || 835000); postMessage({ t: 'prog', p: Math.min(1, (got[0] + got[1]) / tot) }); }
+async function getFile(name, k) {
+  const url = name + '?v=' + VER; let cache = null;
+  try { cache = await caches.open('es-files-' + VER); const hit = await cache.match(url); if (hit) { const b = await hit.arrayBuffer(); got[k] = b.byteLength; prog(); return b; } } catch (e) { cache = null; }
+  const r = await fetch(url); if (!r.ok) throw new Error(name + ' ' + r.status);
+  let b;
+  if (r.body && r.body.getReader) {   // read piece by piece, so the page can show how much has arrived
+    const rd = r.body.getReader(), parts = []; let n = 0, lastP = 0;
+    for (;;) { const { done, value } = await rd.read(); if (done) break; parts.push(value); n += value.length; got[k] = n; if (n - lastP > 60000) { lastP = n; prog(); } }
+    const u = new Uint8Array(n); let o = 0; for (const x of parts) { u.set(x, o); o += x.length; } b = u.buffer;
+  } else b = await r.arrayBuffer();
+  got[k] = b.byteLength; prog();
+  if (cache) cache.put(url, new Response(b.slice(0))).catch(() => {});
+  return b;
+}
+async function boot() {
+  let wasm = null, data = null;
+  try { [wasm, data] = await Promise.all([getFile('enginesim.wasm', 0), getFile('enginesim.data', 1)]); } catch (e) { wasm = data = null; }   // fall back to the normal loading
+  try { caches.keys().then(ks => ks.forEach(k => { if (k.startsWith('es-files-') && k !== 'es-files-' + VER) caches.delete(k); })).catch(() => {}); } catch (e) {}   // old versions
+  const opt = { print: () => {}, printErr: () => {}, locateFile: f => f + '?v=' + VER };
+  if (wasm && data) { opt.wasmBinary = wasm; opt.getPreloadedPackage = () => data; }
+  M = await EngineSim(opt); load = M.cwrap('es_load', 'number', ['string']); buf = M._malloc(8192 * 2);
   postMessage({ t: 'ready' });
-});
+}
+boot().catch(e => postMessage({ t: 'crash', e: String(e) }));
 // never below what the engine needs to keep running (big slow engines like the Merlin stop working below ~3.5 kHz)
 function setQ(q) { quality = q; M._es_set_frequency(Math.round(Math.max(Math.min(baseFreq, Math.max(3600, baseFreq * 0.45)), baseFreq * q))); }
 function pick(path) {
@@ -25,14 +51,27 @@ function pick(path) {
     red: M._es_redline(), gears: M._es_gear_count(), freq: baseFreq });
   if (!running && !rc) { running = true; last = performance.now(); setTimeout(tick, 0); }
 }
+// the loop must never die silently: an unexpected error is reported (once a second at most) and the loop goes on
+let lastErr = 0;
 function tick() {
   if (!running) return;
+  try { step(); } catch (e) {
+    const n = performance.now(); if (n - lastErr > 1000) { lastErr = n; postMessage({ t: 'warn', e: String(e && e.stack || e) }); }
+    setTimeout(tick, 20);
+  }
+}
+function step() {
   if (paused) { last = performance.now(); setTimeout(tick, 50); return; }   // page hidden: the engine waits, no battery used
   const now = performance.now(), wall = Math.min(0.05, (now - last) / 1000); last = now;
   // with a sound thread: make exactly as much sound as it needs to stay ~150 ms ahead (no gaps, no pile-up)
   let dt = wall;
   // if the sound thread stops asking (audio paused by the browser, no tap yet), the engine keeps running on the clock
-  const live = aport && now - aheard < 250 && now - adrain < 300;   // the sound thread answers AND is really playing
+  // judged only over a second when the sound thread had plenty to play (buffer never near empty), so a normal start-up
+  // or a short gap never counts as "slow"
+  if (now - rateT > 1000) { if (aport && !lowSeen && now - aheard < 250 && played < 0.5 * 44100 * (now - rateT) / 1000) slowUntil = now + 3000; played = 0; rateT = now; lowSeen = false; }
+  const live = aport && now - aheard < 250 && now - adrain < 300 && now > slowUntil;   // the sound thread answers AND really plays at full speed
+  // too much sound waiting (e.g. after a pause or a slow spell): cut it to ~100 ms instead of stopping the engine until it plays out
+  if (aport && now - aheard < 250 && abuf + asent > 13200) { aport.postMessage({ trim: 4400 }); abuf = 4400; asent = 0; }
   if (live) { const need = 6600 - (abuf + asent); dt = Math.max(0, Math.min(0.025, need / 44100)); if (dt < 0.003) { busy *= 0.99; setTimeout(tick, 4); return; } }
   const t0 = performance.now();
   try { M._es_frame(dt); } catch (e) { running = false; postMessage({ t: 'crash', e: String(e) }); return; }   // never freeze silently
@@ -47,7 +86,7 @@ function tick() {
   if (out.length) {
     const len = out.reduce((a, b) => a + b.length, 0), f = new Float32Array(len); let k = 0;
     for (const a of out) for (let i = 0; i < a.length; i++) f[k++] = a[i] / 32768;
-    if (aport) { if (live) asent += f.length; aport.postMessage({ f }, [f.buffer]); } else postMessage({ t: 'audio', f }, [f.buffer]);
+    if (aport) { asent += f.length; aport.postMessage({ f }, [f.buffer]); } else postMessage({ t: 'audio', f }, [f.buffer]);
   }
   if (now - lastGeom > 15) {   // the moving parts, ~60 times a second, for the engine picture
     lastGeom = now; const gp = M._es_geom(), gn = M._es_geom_size();
@@ -64,7 +103,9 @@ function tick() {
 }
 onmessage = e => {
   const d = e.data;
-  if (d.t === 'port') { aport = d.port; aport.onmessage = m => { const t = performance.now(); if (m.data.b < abuf + asent) adrain = t; abuf = m.data.b; asent = 0; aheard = t; }; aheard = adrain = performance.now(); return; }
+  if (d.t === 'port') { aport = d.port; aport.onmessage = m => { const t = performance.now(); if (m.data.b < abuf + asent) { adrain = t; played += abuf + asent - m.data.b; } abuf = m.data.b; asent = 0; aheard = t; if (abuf < 3000) lowSeen = true; }; aheard = adrain = performance.now(); return; }
+  if (d.t === 'ping') { postMessage({ t: 'pong' }); return; }   // the page asks "are you alive?" before replacing this worker
+  if (d.t === 'hang') { const end = performance.now() + (d.ms || 0); while (performance.now() < end); return; }   // tests only: freeze this worker on purpose
   if (d.t === 'hint') { startQ = Math.max(0.3, Math.min(1, d.q || 1)); return; }
   if (!M) return;
   if (d.t === 'pick') pick(d.path);

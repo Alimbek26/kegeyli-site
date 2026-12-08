@@ -379,7 +379,8 @@ function ui(){
   var sfc=S.thrust>0.3?(S.ff*3600)/S.thrust:0;gauge('jgS',sfc/400,false,sfc?Math.round(sfc)+'':'—','kg / kN·h');
   $('jeMsg').textContent=T[S.msg]||'';$('jeMsg').className='je-msg'+(/surge|hot|burnt|hung|abort|empty/.test(S.msg)?' bad':S.msg==='m_ab'?' ab':'');
   lamp('jlS',S.starter);lamp('jlI',S.fuelOn&&!S.lit&&S.n>=0.12);lamp('jlR',S.lit);lamp('jlA',S.ab);lamp('jlH',S.t4>M.T_LIMIT);lamp('jlU',S.surge>0);lamp('jlF',S.fuel<40);
-  $('jeStart').disabled=S.lit||S.starter||S.burnt||S.fuel<=0;$('jeStop').disabled=!S.fuelOn&&!S.lit;
+  $('jeStart').disabled=$('jeStart2').disabled=S.lit||S.starter||S.burnt||S.fuel<=0;$('jeStop').disabled=$('jeStop2').disabled=!S.fuelOn&&!S.lit;
+  $('jeMN').textContent=(S.n*100).toFixed(0);$('jeMF').textContent=fmt(S.thrust,1);
   $('jePlaV').textContent=Math.round(C.pla*100)+'%';
 }
 document.querySelectorAll('.je-dial').forEach(function(d){d.outerHTML='<svg viewBox="0 0 80 50" aria-hidden="true"><path d="M10 45 A30 30 0 1 1 70 45" class="je-bg"/><path d="M10 45 A30 30 0 1 1 70 45" class="je-arc" stroke-dasharray="188.5" stroke-dashoffset="188.5"/></svg>'});
@@ -418,7 +419,7 @@ function frame(ts){var dt=last?Math.min(0.05,(ts-last)/1000):0.016;last=ts;
 /* ----- controls ----- */
 function setPla(v){C.pla=Math.max(0,Math.min(1,v));$('jePla').value=Math.round(C.pla*100)}
 $('jePla').addEventListener('input',function(){C.pla=this.value/100});
-$('jeStart').onclick=function(){M.start(S)};$('jeStop').onclick=function(){M.stop(S)};
+$('jeStart').onclick=function(){M.start(S)};$('jeStop').onclick=function(){M.stop(S)};$('jeStart2').onclick=function(){$('jeStart').click()};$('jeStop2').onclick=function(){$('jeStop').click()};
 $('jeReset').onclick=function(){misEnd();S=M.fresh();HIST=[];setPla(0);C.abReq=false;$('jeAb').checked=false};
 $('jeAb').onchange=function(){C.abReq=this.checked};
 document.querySelectorAll('input[name=jeMode]').forEach(function(r){r.onchange=function(){C.mode=this.value}});
@@ -520,6 +521,9 @@ def body(i, lang, sb_url="", sb_key=""):
             f'<div class="je-panel je-thrbox">'
             f'<label class="je-thr"><span>{t["throttle"]}: <b id="jePlaV">0%</b></span><input type="range" id="jePla" min="0" max="100" value="0" step="1" aria-label="{t["throttle"]}">'
             f'<span class="je-scale"><span>{t["idle"]}</span><span>{t["max"]}</span><span class="je-abz">{t["ab"]}</span></span></label>'
+            # phones only: start / shut down and the main numbers next to the throttle (this bar is pinned to the bottom)
+            f'<div class="je-cb"><button class="btn p" type="button" id="jeStart2">🔑 {t["start"]}</button><button class="btn s" type="button" id="jeStop2">⏹ {t["stop"]}</button>'
+            f'<span class="je-cro" aria-hidden="true"><b id="jeMN">0</b>% N · <b id="jeMF">0.0</b> kN</span></div>'
             f'</div>'
             f'<div class="je-gauges">{gauges}</div>'
             f'<div class="je-panel">'
