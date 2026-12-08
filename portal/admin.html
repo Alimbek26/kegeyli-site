@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap&subset=cyrillic,latin-ext" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=20261209ps">
+<link rel="stylesheet" href="style.css?v=20261209pt">
 <link rel="stylesheet" href="learn.css?v=20261204b">
 <link rel="stylesheet" href="community.css?v=20261208f">
 <link rel="stylesheet" href="events.css?v=20261204b">
@@ -83,6 +83,11 @@
 <div class="card-h"><h2><span class="ic" data-icon="clock"></span> <span id="pendingTitle"></span></h2></div>
 <div class="pending-list" id="pendingList"></div>
 </div>
+<div class="card pr-clean" id="cleanCard" hidden>
+<div class="card-h"><h2><span class="ic" data-icon="trash"></span> <span data-i18n="pr_clean_h">Old unconfirmed accounts</span></h2></div>
+<p class="muted" id="cleanText"></p>
+<button class="btn sm danger" id="cleanBtn" type="button"><span data-icon="trash" data-size="15"></span> <span data-i18n="pr_clean_btn">Delete them</span></button>
+</div>
 <div class="card">
 <div class="card-h">
 <h2><span class="ic" data-icon="users"></span> <span data-i18n="students_staff">Students &amp; staff</span> <span class="badge" id="peopleCount"></span></h2>
@@ -150,6 +155,7 @@
 <div class="col-score"><label for="pSat" data-i18n="sat_score">SAT score</label><input id="pSat" type="number" min="400" max="1600" step="10"></div>
 <div class="col-score"><label for="pIelts" data-i18n="ielts_band">IELTS band</label><input id="pIelts" type="number" min="0" max="9" step="0.5"></div>
 </div>
+<div class="pr-acc" id="pAcc" hidden></div>
 <div id="pReset"><button type="button" class="btn sm ghost" id="pResetBtn"><span data-icon="lock" data-size="15"></span> <span data-i18n="pr_ad_reset">Reset password</span></button>
 <div class="pr-temp" id="pResetOut" hidden></div></div>
 <div class="dlg-actions">
@@ -178,9 +184,9 @@
 </form>
 </dialog>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0"></script>
-<script src="i18n.js?v=20261209u"></script>
+<script src="i18n.js?v=20261209v"></script>
 <script src="config.js?v=20261209o"></script>
-<script src="admin.js?v=20261209b"></script>
-<script src="events-admin.js?v=20261209b"></script>
+<script src="admin.js?v=20261209c"></script>
+<script src="events-admin.js?v=20261209c"></script>
 </body>
 </html>

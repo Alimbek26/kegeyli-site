@@ -100,6 +100,9 @@ const HEAD: Record<string, string> = {
   obs_self: "🪞 Muǵallim óz sabaǵın bahaladı · O‘qituvchi o‘z darsini baholadi",
   obs_plan_today: "🗓 Búgin rejelestirilgen baqlawlar · Bugun rejalashtirilgan kuzatuvlar",
   obs_follow_due: "🔁 Búgin qayta kiriw kerek · Bugun qayta kuzatish kerak",
+  reg_teacher: "🧑‍🏫 Jańa muǵallim tastıyıqlawdı kútip tur · Yangi o‘qituvchi tasdiqlashni kutmoqda",
+  reg_conflict: "⚠️ Oqıwshınıń atı band · O‘quvchining ismi band",
+  reg_unlinked: "🔗 Oqıwshı bazaǵa baylanbadı · O‘quvchi bazaga bog‘lanmadi",
 };
 
 async function flush() {

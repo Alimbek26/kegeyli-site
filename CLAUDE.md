@@ -27,6 +27,10 @@ the database schema or deleting data. Never commit secrets. Keep CHANGELOG.md up
   "Confirm email" is ON in Supabase. `portal/sql/57-registration-confirm.sql`: records are joined only to confirmed accounts
   (`reg_is_confirmed`; `handle_new_user` links at once only if `email_confirmed_at` is set; `profiles_auto_link` skips
   unconfirmed; trigger `reg_on_confirm` on auth.users links the picked `student_id` / name match when the email is confirmed).
+  `portal/sql/58-registration-admin.sql`: `admin_accounts()` (admin: email/confirmed/provider/last login → badges + resend in
+  admin.js `loadAccounts`), `reg_after_join()` notices `reg_teacher`/`reg_conflict`/`reg_unlinked` (called from
+  `reg_on_confirm` and `reg_complete`), `admin_stale_unconfirmed()` (service_role) → admin-users action `cleanup`
+  (dry run first, admin button only). Dashboard `welcomeCard` (localStorage `kq-welcome-<id>`); phone `prMountPhone`.
 - **Certificates**: one public function `cert_matrix()` feeds the website (certificates/, certificates/groups/,
   student and teacher profiles, SAT club, home wall). Colour rules are shared in `portal/cert-core.js`
   (also inlined into the website build). DTM point rules (93/63/11, 65 rule for 1st/2nd subject, any certificate = full 11 for compulsory, B1 = 75 %) are only in

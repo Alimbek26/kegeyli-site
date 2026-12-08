@@ -2,6 +2,26 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-09: Registration part 3 — admin account status, notices, cleanup, welcome, phone, "name taken" help
+- **Admin → People:** a red "Email not confirmed" badge on accounts that never opened their confirmation email. In
+  "Edit": the account's email, Google or email sign-in, last login, and "Send the confirmation email again".
+- **Clean-up card** (Admin → People, only when there are any): accounts that never confirmed for 14+ days and hold
+  nothing. The admin presses "Delete them" and confirms; nothing is deleted automatically.
+- **Notices to the admins** (portal bell + Telegram): a new teacher waits for approval (`reg_teacher`), a student's name
+  is already joined to another account (`reg_conflict`, "my name is taken"), a student could not be joined to any
+  school record (`reg_unlinked`). The last two open students.html#link.
+- **Registration page:** "My name is not in the list" now explains that the admin will check and fix it; the phone box
+  is tidied to `+998 90 123 45 67` and an incomplete number is refused.
+- **Dashboard:** new accounts (first 30 days) see a "Welcome" card with three steps (students: profile, school record,
+  library; staff: profile, Telegram, class). "Got it" hides it for good on that device.
+- Files: `portal/sql/58-registration-admin.sql` (functions + replaced `reg_on_confirm`/`reg_complete`, no tables),
+  `functions/admin-users` (action `cleanup`), `functions/notify` (headings for `reg_*`), admin/dashboard/register pages.
+  Tests: `portal/tests/rls/58-registration-admin.sql` (in run.sh), `admin_users_test.mjs`, `check_auth.py`.
+- **How to switch on:** 1) SQL Editor → run `portal/sql/58-registration-admin.sql`. 2) Redeploy the `admin-users`
+  function (cleanup) and the `notify` function (Telegram headings; without it notices still arrive with a plain heading).
+- **How to check:** Admin → People → an unconfirmed account shows the red badge; Edit → "Send the confirmation email
+  again". Register a test teacher and confirm the email: the bell (and Telegram) says a teacher is waiting.
+
 ## 2026-12-09: Email confirmation on; a school record is joined only after confirming
 - Supabase "Confirm email" is now ON (Authentication → Sign In / Providers). New email sign-ups must open the
   confirmation letter before they can log in; the registration and login pages already explain this and offer

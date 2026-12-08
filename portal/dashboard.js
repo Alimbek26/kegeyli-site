@@ -36,6 +36,25 @@ function waiting(me) {
   </div>`;
 }
 
+/* ---------- First weeks: three quick steps, hidden for good when closed (per account, this browser) ---------- */
+function welcomeCard(p, user) {
+  const key = 'kq-welcome-' + user.id;
+  try { if (localStorage.getItem(key)) return; } catch { return; }
+  if (Date.now() - new Date(user.created_at || 0) > 30 * 86400000) return;   // only for new accounts
+  const steps = p.role === 'student'
+    ? [['profile.html', 'pr_wel_photo'], ['student.html', 'pr_wel_record'], ['library.html', 'pr_wel_library']]
+    : [['profile.html', 'pr_wel_photo'], ['tasks.html', 'pr_wel_tg'], ['students.html', 'pr_wel_class']];
+  const box = document.createElement('div');
+  box.className = 'card mt pr-wel';
+  box.innerHTML = `<h2 style="font-size:19px;margin:0">${esc(t('pr_wel_h', { n: (p.full_name || '').split(' ').slice(-1)[0] || '' }))}</h2>
+    <p class="muted" style="margin:6px 0 0">${esc(t('pr_wel_p'))}</p>
+    <ol>${steps.map(([href, k], i) => `<li><a href="${href}"><b>${i + 1}</b><span>${esc(t(k))}</span>${icon('arrowRight', 16)}</a></li>`).join('')}</ol>
+    <button type="button" class="btn sm ghost" id="welClose">${icon('check', 15)} ${esc(t('pr_wel_close'))}</button>`;
+  const hero = document.querySelector('#mainView .hero');
+  (hero ? hero.after(box) : $('mainView').prepend(box));
+  $('welClose').onclick = () => { try { localStorage.setItem(key, '1'); } catch {} box.remove(); };
+}
+
 function finishReg(me) {
   const box = $('waitView');
   box.hidden = false;
@@ -49,7 +68,7 @@ function finishReg(me) {
       <div id="fClassBox"><label for="fCls">${esc(t('class'))}</label>
         <select id="fCls"><option value="">${esc(t('choose_class'))}</option>${CLASSES.map(c => `<option>${c}</option>`).join('')}</select></div>
       <div data-pr-pickbox hidden><label for="fPick">${esc(t('pr_pick_name'))}</label><select id="fPick"></select>
-        <div class="hint" id="fHint" hidden>${esc(t('pr_pick_hint'))}</div></div>
+        <div class="hint" id="fHint" hidden>${esc(t('pr_pick_hint'))}</div><div class="pr-taken" hidden>${esc(t('pr_taken_hint'))}</div></div>
       <div id="fNameBox"><label for="fName">${esc(t('full_name'))}</label>
         <input id="fName" maxlength="100" value="${esc(me.profile.full_name && !me.profile.full_name.includes('@') ? me.profile.full_name : '')}" placeholder="${esc(t('full_name_ph'))}"></div>
       <div class="err" id="fErr" hidden></div>
@@ -100,6 +119,7 @@ function upcomingRow(item) {
   if (p.role === 'admin') $('newAnn').hidden = false;
   $('nav').hidden = false;
   $('mainView').hidden = false;
+  welcomeCard(p, me.user);
   $('greet').textContent = greeting() + ',';
   $('hello').textContent = p.full_name || me.user.email;
   $('sub').innerHTML =
