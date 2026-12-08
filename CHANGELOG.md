@@ -2,6 +2,21 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-08: Library: new import wizard and covers tool
+- **Import** (portal → Kitapxana → Import) is now 3 steps: 1) drop an Excel / CSV file or paste a table (column names
+  in Karakalpak, Uzbek, Russian or English); 2) check every row before saving: **New**, **Update** (a book already
+  there by ISBN or title + author: shows exactly what changes, e.g. copies 2 → 40), **Similar** (choose "add as new" or
+  "update that book"), **Problem** (no title, wrong number, twice in the list, fewer copies than given out) and
+  **No change**. Cells can be edited in the table; rows can be left out. "Fill in from ISBN" takes missing title,
+  author, publisher, year and cover from Open Library (filled cells are marked); 3) save, with a summary.
+- **Undo import**: every import can be undone (on the last screen or in "Recent imports"): new books that were never
+  lent are deleted, updated books go back to how they were.
+- **Covers** (new button): a meter shows how many books have a cover in our storage, an Open Library link, or none.
+  "Upload photos": drop many photos at once; each is matched to its book by file name (ISBN, inventory number or
+  title), unmatched ones can be picked by hand; option to replace existing covers. "By ISBN": copies Open Library
+  covers into our own storage (Cloudflare R2). The import can do this by itself after saving (switch on by default).
+- **To switch it on:** run `portal/sql/44-library-import.sql` in the Supabase SQL Editor (safe to run twice).
+- Check: portal → Kitapxana → Import / Muqabalar. Tests: `sh portal/tests/run.sh` (rls/44), `python3 portal/tests/ui/check_library.py`.
 ## 2026-12-09: School psychologist in the portal (psych.html)
 - New "Psixolog / Psychologist" item in the portal menu (heart icon), for every student and teacher.
 - Students: see who the psychologist is (name, room, a short hello) and a red "if it is urgent" line (go to an adult

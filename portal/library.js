@@ -8,7 +8,7 @@ const Q = { q: '', cat: '', lang: '', free: false, old: false, sort: 'title', n:
 const LF = { st: 'out', q: '', n: 150 };
 const LANGS = ['kaa', 'uz', 'ru', 'en', 'other'];
 const DEF_CATS = ['lb_c_textbook', 'lb_c_fiction', 'lb_c_science', 'lb_c_reference', 'lb_c_history', 'lb_c_children', 'lb_c_languages', 'lb_c_method'];
-const norm = (s) => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[‘’ʻʼ'`]/g, '').toLowerCase().trim();
+const norm = (s) => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[‘’ʻʼ'`]/g, '').replace(/ı/g, 'i').toLowerCase().trim();
 const bookById = (id) => BOOKS.find(b => b.id === id);
 const free = (b) => Math.max((b.copies || 0) - (AV[b.id]?.out_n || 0), 0);
 const daysBetween = (a, b) => Math.round((new Date(b + 'T00:00:00') - new Date(a + 'T00:00:00')) / 86400000);
@@ -82,11 +82,13 @@ function route() {
     <button type="button" class="btn sm" id="aIssue">${icon('arrowRight', 16)} ${esc(t('lb_issue'))}</button>
     <button type="button" class="btn sm ghost" id="aAdd">${icon('plus', 16)} ${esc(t('lb_add'))}</button>
     <button type="button" class="btn sm ghost" id="aImp">${icon('upload', 16)} ${esc(t('lb_import'))}</button>
+    <button type="button" class="btn sm ghost" id="aCov">${icon('image', 16)} ${esc(t('lb_covers'))}</button>
     <button type="button" class="btn sm ghost" id="aXls">${icon('download', 16)} Excel</button>` : '';
   if (LIB) {
     $('aIssue').onclick = () => issueDlg();
     $('aAdd').onclick = () => editBook(null);
-    $('aImp').onclick = importDlg;
+    $('aImp').onclick = () => importWizard();
+    $('aCov').onclick = () => coversDlg();
     $('aXls').onclick = exportXlsx;
   }
   if (tab === 'books') viewBooks(); else if (tab === 'loans') viewLoans(); else if (tab === 'requests') viewRequests();
@@ -597,110 +599,7 @@ function viewStaff() {
   };
 }
 
-/* ---------------- import (Excel / CSV / pasted table) ---------------- */
-const IMP_COLS = {
-  title: ['title', 'name', 'nomi', 'kitob nomi', 'kitob', 'ati', 'kitap ati', 'kitap', 'название', 'наименование', 'книга'],
-  author: ['author', 'authors', 'muallif', 'avtor', 'avtori', 'автор', 'авторы'],
-  isbn: ['isbn'],
-  publisher: ['publisher', 'nashriyot', 'baspa', 'издательство'],
-  pub_year: ['year', 'yil', 'jil', 'nashr yili', 'shiqqan jili', 'год', 'год издания'],
-  lang: ['language', 'lang', 'til', 'tili', 'язык'],
-  category: ['category', 'subject', 'fan', 'predmet', 'kategoriya', 'turkum', 'bolim', 'tur', 'категория', 'предмет', 'раздел'],
-  grade: ['grade', 'sinf', 'klass', 'класс'],
-  shelf: ['shelf', 'javon', 'tokcha', 'polka', 'sore', 'полка'],
-  copies: ['copies', 'count', 'qty', 'nusxa', 'soni', 'dana', 'sani', 'nusxasi', 'количество', 'экземпляры', 'кол-во'],
-  inv_no: ['inventory', 'inv', 'inv no', 'inventar', 'inventar raqami', 'инвентарный номер', 'инв'],
-  description: ['description', 'izoh', 'tusindirme', 'описание', 'note', 'notes']
-};
-const ORDER = ['title', 'author', 'isbn', 'pub_year', 'lang', 'category', 'grade', 'shelf', 'copies'];
-function langOf(v) {
-  const s = norm(v);
-  if (!s) return 'uz';
-  if (/qaraq|karak|kaa|кара/.test(s)) return 'kaa';
-  if (/^uz|ozbek|uzbek|узб/.test(s)) return 'uz';
-  if (/^ru|rus|рус/.test(s)) return 'ru';
-  if (/^en|ingl|engl|англ/.test(s)) return 'en';
-  return 'other';
-}
-function parseTable(rows) {   // rows: array of arrays (first row may be a header)
-  rows = rows.map(r => r.map(c => String(c ?? '').trim())).filter(r => r.some(Boolean));
-  if (!rows.length) return [];
-  const head = rows[0].map(h => norm(h).replace(/[^\p{L}\p{N} ]/gu, ' ').replace(/\s+/g, ' ').trim());
-  const map = {};
-  head.forEach((h, i) => { for (const [k, al] of Object.entries(IMP_COLS)) if (!(k in map) && al.map(norm).includes(h)) map[k] = i; });
-  const hasHead = 'title' in map;
-  if (!hasHead) ORDER.forEach((k, i) => { map[k] = i; });
-  const ck = (s) => { let h = 0; for (const ch of s) h = (Math.imul(h, 31) + ch.charCodeAt(0)) | 0; return (h >>> 0).toString(36); };
-  return rows.slice(hasHead ? 1 : 0).map(r => {
-    const g = (k) => (k in map ? r[map[k]] || '' : '');
-    const title = g('title').slice(0, 300);
-    if (!title) return null;
-    const isbn = g('isbn').replace(/[^0-9Xx]/g, '').slice(0, 20) || null;
-    const author = g('author').slice(0, 200) || null;
-    const y = parseInt(g('pub_year'), 10), c = parseInt(g('copies'), 10);
-    return { title, author, isbn, publisher: g('publisher').slice(0, 200) || null, pub_year: y >= 1800 && y <= 2100 ? y : null,
-      lang: langOf(g('lang')), category: g('category').slice(0, 60) || null, grade: g('grade').slice(0, 20) || null,
-      shelf: g('shelf').slice(0, 40) || null, copies: c >= 0 && c <= 9999 ? c : 1, inv_no: g('inv_no').slice(0, 200) || null,
-      description: g('description').slice(0, 2000) || null,
-      import_key: 'imp:' + ck(norm(title) + '|' + norm(author) + '|' + (isbn || '')) };
-  }).filter(Boolean);
-}
-const XLSXJS = 'https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js';
-async function readSheetFile(f) {
-  if (!window.XLSX) await new Promise((ok, no) => { const s = document.createElement('script'); s.src = XLSXJS; s.onload = ok; s.onerror = no; document.head.appendChild(s); });
-  const wb = XLSX.read(await f.arrayBuffer(), { type: 'array' });
-  return XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1, defval: '', raw: false });
-}
-function importDlg() {
-  let rows = [];
-  const d = dlg(`<div class="lb-dlg-in lb-form"><h2>${esc(t('lb_imp_t'))}</h2>
-    <p class="muted small">${esc(t('lb_imp_p'))}</p>
-    <p class="small"><button type="button" class="lb-link" id="mTpl">${icon('download', 14)} ${esc(t('lb_imp_tpl'))}</button></p>
-    <label>${esc(t('lb_imp_file'))}</label><input type="file" id="mFile" accept=".xlsx,.xls,.csv,.ods">
-    <label class="mt">${esc(t('lb_imp_paste'))}</label><textarea id="mPaste" rows="5" placeholder="${esc(t('lb_imp_paste_ph'))}"></textarea>
-    <div id="mPrev" class="mt"></div>
-    <div class="dlg-actions"><button type="button" class="btn ghost" data-close>${esc(t('cancel'))}</button><button type="button" class="btn" id="mGo" disabled>${esc(t('lb_import'))}</button></div></div>`);
-  const show = () => {
-    const known = new Set(BOOKS.map(b => b.import_key));
-    const fresh = rows.filter(r => !known.has(r.import_key));
-    $('mPrev').innerHTML = rows.length ? `<p><b>${esc(t('lb_imp_found', { n: rows.length }))}</b>${rows.length - fresh.length ? ` · <span class="muted">${esc(t('lb_imp_skip', { n: rows.length - fresh.length }))}</span>` : ''}</p>
-      <div class="table-wrap lb-imp-t"><table><thead><tr><th>${esc(t('lb_f_title'))}</th><th>${esc(t('lb_f_author'))}</th><th>${esc(t('lb_f_lang'))}</th><th>${esc(t('lb_f_copies'))}</th></tr></thead>
-      <tbody>${rows.slice(0, 8).map(r => `<tr><td>${esc(r.title)}</td><td>${esc(r.author || '')}</td><td>${esc(langName(r.lang))}</td><td>${r.copies}</td></tr>`).join('')}</tbody></table></div>
-      ${rows.length > 8 ? `<p class="muted small">… +${rows.length - 8}</p>` : ''}` : '';
-    $('mGo').disabled = !fresh.length;
-  };
-  $('mTpl').onclick = () => downloadXlsx('Kitapxana shablon.xlsx', [{ name: 'Kitaplar', widths: [36, 26, 16, 8, 12, 18, 8, 10, 8],
-    rows: [['Title', 'Author', 'ISBN', 'Year', 'Language', 'Category', 'Grade', 'Shelf', 'Copies'],
-      ['Algebra 7-klass', 'Sh. Alimov', '9789943000000', 2022, 'uz', t('lb_c_textbook'), '7', 'A-3', 25]] }]);
-  $('mFile').onchange = async (e) => {
-    const f = e.target.files[0]; if (!f) return;
-    try { rows = parseTable(await readSheetFile(f)); show(); if (!rows.length) toast(t('lb_imp_empty'), 'err'); }
-    catch (err) { toast(niceError(err), 'err'); }
-  };
-  $('mPaste').oninput = (e) => {
-    const txt = e.target.value;
-    const sep = txt.includes('\t') ? '\t' : (txt.split('\n')[0].split(';').length > txt.split('\n')[0].split(',').length ? ';' : ',');
-    rows = parseTable(txt.split(/\r?\n/).map(l => l.split(sep).map(c => c.replace(/^"|"$/g, ''))));
-    show();
-  };
-  $('mGo').onclick = async () => {
-    const known = new Set(BOOKS.map(b => b.import_key));
-    const seen = new Set();
-    const todo = rows.filter(r => !known.has(r.import_key) && !seen.has(r.import_key) && seen.add(r.import_key));
-    const btn = $('mGo'); btn.disabled = true;
-    let done = 0;
-    try {
-      for (let i = 0; i < todo.length; i += 200) {
-        const { error } = await sb.from('library_books').upsert(todo.slice(i, i + 200), { onConflict: 'import_key', ignoreDuplicates: true });
-        if (error) throw error;
-        done += Math.min(200, todo.length - i);
-        btn.textContent = `${done} / ${todo.length}`;
-      }
-      toast(t('lb_imp_ok', { n: done }));
-      d.close(); await reload();
-    } catch (err) { toast(errText(err), 'err'); btn.disabled = false; btn.textContent = t('lb_import'); }
-  };
-}
+/* ---------------- import wizard and covers tool: library-tools.js ---------------- */
 
 /* ---------------- Excel ---------------- */
 function exportXlsx() {
