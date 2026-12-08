@@ -2,6 +2,13 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-08: Blog page is calmer: "What is a blog and why write?" has its own page
+- The long explainer (what a blog is, why write, how it works, tips, rules) no longer opens on kegeyliqm.uz/blog/.
+  The blog page now shows only one small link "📖 Blog degen ne hám nege jazıw kerek? →", and the posts come right after.
+- The text moved to its own page kegeyliqm.uz/blog/about/ (4 languages), with "Write for the blog" and
+  "Back to the school blog" buttons and a breadcrumb back to the blog.
+- How to check: open kegeyliqm.uz/blog/ — just the link, then the posts; click it — the full explainer opens.
+
 ## 2026-12-08: Forum on the public website (kegeyliqm.uz/forum/)
 - New page forum/ in 4 languages, in the menu under Students (the menu and footer used to open the portal forum).
   It shows the same topics and answers as the portal forum, live: categories, search, sort (active / new / most

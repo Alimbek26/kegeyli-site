@@ -70,14 +70,19 @@ with sync_playwright() as pw:
             p.screenshot(path=f'{OUT}/list-{lang}-{width}.png', full_page=True)
             ctx.close()
 
-    # "what is a blog / why write": open at first, remembered when folded
+    # "what is a blog / why write": only a small link on blog/, the text lives on blog/about/
     ctx, p, errs = open_page(br, 'blog/', 1280)
-    expect(p.get_attribute('#blWhy', 'open') is not None and len(p.query_selector_all('.bl-why-g li')) == 6 and len(p.query_selector_all('.bl-steps li')) == 3, 'why-write section missing')
-    p.click('#blWhy summary'); p.wait_for_timeout(100); p.reload(); p.wait_for_timeout(600)
-    expect(p.get_attribute('#blWhy', 'open') is None, 'folded why-write section opened again after reload')
+    expect(p.query_selector('.bl-why-g') is None and p.is_visible('.bl-whylink'), 'blog/ should show only the why-write link')
+    p.click('.bl-whylink'); p.wait_for_load_state()
+    expect(p.url.endswith('/blog/about/') and len(p.query_selector_all('.bl-why-g li')) == 6 and len(p.query_selector_all('.bl-steps li')) == 3, 'blog/about/ page missing its sections')
     ctx.close()
+    for lang, pre in (('kaa', ''), ('en', 'en/'), ('uz', 'uz/'), ('ru', 'ru/')):
+        ctx, p, errs = open_page(br, pre + 'blog/about/', 360)
+        check(p, errs, f'about {lang} 360')
+        p.screenshot(path=f'{OUT}/about-{lang}-360.png', full_page=True)
+        ctx.close()
     ctx, p, errs = open_page(br, 'blog/?p=jazba-1', 360)
-    expect(not p.is_visible('#blWhy'), 'why-write section shown on a post page')
+    expect(not p.is_visible('.bl-whylink'), 'why-write link shown on a post page')
     ctx.close()
     ctx, p, errs = open_page(br, 'en/blog/', 1280)
     p.click('#blMore'); p.wait_for_timeout(200)

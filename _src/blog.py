@@ -128,21 +128,34 @@ T = {
 WHY_IC = ("✍️", "🎓", "🌍", "💡", "🏆", "👩‍🏫")
 
 
-def why_html(i, up):
+ABOUT_SUB = "blog/about/"
+ABOUT_NAME = T["why_sum"]
+ABOUT_DESC = L("Blog degen ne, nege jazıw kerek, qalay jazıladı: keńesler hám qaǵıydalar.",
+               "What a blog is, why to write one and how: tips and rules for our school blog.",
+               "Blog nima, nega yozish kerak va qanday yoziladi: maslahatlar va qoidalar.",
+               "Что такое блог, зачем писать и как: советы и правила школьного блога.")
+BACK = L("Mektep blogına qaytıw", "Back to the school blog", "Maktab blogiga qaytish", "Назад в школьный блог")
+
+
+def why_link(i):
+    """Small link on blog/ that opens the explainer page (blog/about/)."""
+    return (f'<a class="bl-whylink" href="about/"><span aria-hidden="true">📖</span>'
+            f'<span>{T["why_sum"][i]}</span><span class="bl-whylink-go" aria-hidden="true">→</span></a>')
+
+
+def about_body(i, up):
+    """The page blog/about/: what a blog is, why write, how, tips and rules."""
     tx = {k: v[i] for k, v in T.items()}
     cards = "".join(f'<li><span class="bl-why-ic" aria-hidden="true">{WHY_IC[n]}</span><b>{tx[f"w{n + 1}_h"]}</b><span>{tx[f"w{n + 1}_p"]}</span></li>' for n in range(6))
     steps = "".join(f'<li><span class="bl-step-n" aria-hidden="true">{n}</span><span>{tx[f"h{n}"]}</span></li>' for n in (1, 2, 3))
     tips = "".join(f"<li>{x}</li>" for x in tx["tips"].split(" · "))
     rules = "".join(f"<li>{x}</li>" for x in tx["rules"].split(" · "))
-    return (f'<details class="bl-why" id="blWhy" open><summary><span aria-hidden="true">📖</span> {tx["why_sum"]}</summary>'
-            f'<div class="bl-why-in"><h2>{tx["what_h"]}</h2><p class="bl-why-lead">{tx["what_p"]}</p>'
+    return (f'<div class="bl-why bl-why-page"><div class="bl-why-in"><h2>{tx["what_h"]}</h2><p class="bl-why-lead">{tx["what_p"]}</p>'
             f'<h2>{tx["why_h"]}</h2><ul class="bl-why-g">{cards}</ul>'
             f'<h2>{tx["how_h"]}</h2><ol class="bl-steps">{steps}</ol>'
             f'<div class="bl-why-2"><div><h3>💡 {tx["tips_h"]}</h3><ul>{tips}</ul></div><div><h3>🛡️ {tx["rules_h"]}</h3><ul>{rules}</ul></div></div>'
-            f'<p class="bl-why-go"><a class="btn p" href="{up}portal/blog.html#write">✍️ {tx["write"]}</a></p></div></details>'
-            # readers who closed it once see it closed next time
-            '<script>(function(){var d=document.getElementById("blWhy");try{if(localStorage.getItem("bl-why")==="0")d.open=false}catch(_){}'
-            'd.addEventListener("toggle",function(){try{localStorage.setItem("bl-why",d.open?"1":"0")}catch(_){}})})();</script>')
+            f'<p class="bl-why-go"><a class="btn p" href="{up}portal/blog.html#write">✍️ {tx["write"]}</a> '
+            f'<a class="btn" href="../">← {BACK[i]}</a></p></div></div>')
 LANGNAME = {"kaa": L("qaraqalpaqsha", "Karakalpak", "qoraqalpoqcha", "каракалпакском"), "en": L("inglizshe", "English", "inglizcha", "английском"),
             "uz": L("ózbekshe", "Uzbek", "o‘zbekcha", "узбекском"), "ru": L("orıssha", "Russian", "ruscha", "русском")}
 MONTHS = [["yanvar", "fevral", "mart", "aprel", "may", "iyun", "iyul", "avgust", "sentyabr", "oktyabr", "noyabr", "dekabr"],
@@ -169,7 +182,7 @@ def body(i, lang, sb_url, sb_key, up):
     data = _data(i, lang, sb_url, sb_key, up)
     return (f'<div class="bl-top" id="blTop"><p class="lead2">{tx["lead"]}</p>'
             f'<a class="bl-cta" href="{up}portal/blog.html#write"><span aria-hidden="true">✍️</span><span><b>{tx["write_h"]}</b><small>{tx["write_p"]}</small></span><span class="bl-cta-go">{tx["write"]} →</span></a>'
-            f'{why_html(i, up)}</div>'
+            f'{why_link(i)}</div>'
             f'<div id="bl" class="bl-app" aria-live="polite"><div class="bl-skel"><div></div><div></div><div></div></div><noscript><p>{tx["offline"]}</p></noscript></div>'
             f'<script>{_core()}</script><script>var BLD={json.dumps(data, ensure_ascii=False, separators=(",", ":"))};</script><script>{JS}</script>')
 
