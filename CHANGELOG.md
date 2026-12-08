@@ -2,6 +2,15 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-08: Space quiz game (games/space/)
+- New game on the Games page (also linked from the Space corner): 60 seconds, 4 answers, 3 modes — The planets (drawn
+  planets, order from the Sun, which is closest/biggest, clues), Stars & the Moon (drawn Moon phases + 21 facts) and
+  Space exploration (25 facts, incl. Ulugh Beg, Uzbekcosmos, Samarkand IAC 2028, Vladimir Dzhanibekov).
+  Same engine as the other quiz games: streaks, sound, mistake review, Telegram challenge, class leaderboard.
+- Below the game: "Planet explorer" — tap a planet for its distance, size (vs Earth), day length and facts.
+- Leaderboard: run `portal/sql/46-game-space.sql` once in the Supabase SQL Editor (safe to run twice). Until then the
+  game works and keeps scores on the player's device.
+- Check: kegeyliqm.uz/games/space/ → play each mode; tap planets in the explorer.
 ## 2026-12-08: Study timer leaderboard (study/)
 - New "Leaderboard" card under the study timer, 4 languages. A student ticks "Show me on the leaderboard", types a
   name and picks a class (or Guest); from then on every **fully finished** focus session adds its minutes.

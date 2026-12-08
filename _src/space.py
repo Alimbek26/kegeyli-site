@@ -63,7 +63,7 @@ T = {
               "Совет: поставь телефон на опору и снимай с таймером 3 секунды — снимок получится чётким."),
  "learn_h": L("Kóbirek úyren", "Learn more", "Ko‘proq o‘rgan", "Узнай больше"),
  "lab": L("Mektep STEM laboratoriyası — fizika simulyatorları", "The school STEM lab — physics simulators", "Maktab STEM laboratoriyasi — fizika simulyatorlari", "Школьная STEM-лаборатория — симуляторы по физике"),
- "games": L("Bilim oyınları", "Learning games", "Bilim o‘yinlari", "Учебные игры"),
+ "games": L("Kosmos viktorinası — 60 sekundlıq oyın", "Space quiz — a 60-second game", "Kosmos viktorinasi — 60 soniyalik o‘yin", "Космическая викторина — игра на 60 секунд"),
  "nojs": L("Bul bet JavaScript penen isleydi.", "This page needs JavaScript.", "Bu sahifa JavaScript bilan ishlaydi.", "Для этой страницы нужен JavaScript."),
 }
 # labels the browser script needs
@@ -858,7 +858,7 @@ def body(sub, i, lang, up, href):
         obs = f'<section class="spc-sec"><h2>🧑‍🚀 {t["obs_h"]}</h2>{obs}</section>'
         links = "".join(f'<a class="spc-ln" href="{u}" target="_blank" rel="noopener"><span>{ic}</span><div><b>{n}</b><small>{d[i]}</small></div></a>' for u, ic, n, d in LINKS)
         links += (f'<a class="spc-ln" href="{href("lab/")}"><span>🔬</span><div><b>{t["lab"]}</b></div></a>'
-                  f'<a class="spc-ln" href="{href("games/")}"><span>🎮</span><div><b>{t["games"]}</b></div></a>')
+                  f'<a class="spc-ln" href="{href("games/space/")}"><span>🪐</span><div><b>{t["games"]}</b></div></a>')
         learn = f'<section class="spc-sec"><h2>📚 {t["learn_h"]}</h2><div class="spc-links">{links}</div></section>'
         return head + glance + explore + obs + learn + tail + sat + model + app
     more = _more(sub, i, href, t)
