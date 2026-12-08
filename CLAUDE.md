@@ -64,12 +64,13 @@ the database schema or deleting data. Never commit secrets. Keep CHANGELOG.md up
   (`imp:` + hash of title|author|isbn); matching in the page: import_key → ISBN → title+author, "similar" by title letters.
   Own covers live in R2 (`https://files.kegeyliqm.uz/library/…`, files function purpose `library`); Open Library covers are copied there.
 - **Psychologist**: portal `psych.html`/`psych.js` (labels `psych-i18n.js`, prefix `py_`; styles `psych.css`, prefix `py-`),
-  database `portal/sql/43-psych.sql`. Psychologist = `psy_staff` row for a TEACHER account (`psy_is_psy()`; admin
-  accounts never qualify, so the admin cannot read notes). Notes (`psy_notes`) are readable only by their writer.
+  database `portal/sql/43-psych.sql` + `49-psych-admins.sql`. Psychologist = `psy_staff` row for a teacher or admin account
+  (`psy_is_psy()`). Since 49 every admin READS the whole section (`psy_can_see()`; owner's decision), writing stays with the
+  psychologist; in psych.js `readOnly()` removes write buttons for admins who are not the psychologist.
   Who asked a question lives in `psy_question_owner` (no grants, only functions read it); who answered a survey in
   `psy_answered` (no grants, no time) apart from `psy_answers`. Bookings only through `psy_book`/`psy_cancel`/
   `psy_slot_set`; students read `psy_open_slots()`/`psy_my_talks()`/`psy_my_questions()`/`psy_survey_list()`.
-  Admin sees only `psy_stats()`. Notices `psy_*` never carry names or text (Telegram). Anonymous survey results hide
+  Notices `psy_*` never carry names or text (Telegram). Anonymous survey results hide
   classes with fewer than 3 answers (`MIN_GROUP` in psych.js), Excel too.
 - **STEM lab**: hub `_src/lab.py` (lab/, cards reuse the games `gm*` styles). Equipment catalogue `_src/stemlab.py`
   (lab/equipment/, prefix `sl`, photos in photos/stemlab/, plain list `ITEMS`). **Jet engine simulator**: `_src/jet.py`
@@ -82,7 +83,7 @@ the database schema or deleting data. Never commit secrets. Keep CHANGELOG.md up
   files committed in `files/enginesim/` (rebuild steps, patches and `bridge.cpp` in `_src/enginesim/`, see its README).
   Runs in `files/enginesim/worker.js`, sound on the audio thread in `worklet.js` (worker → worklet MessagePort; the worker
   sizes each step from the worklet's buffer). Engine picture from `es_geom()` (layout in bridge.cpp);
-  measurement panels from `es_scope()` (cylinder 1, every 2nd step) and `es_fires()` (ignition log); dyno curve kept per engine in `DY`. Engine list `ENGINES`. Keep the credit + all notices (`files/enginesim/THIRD-PARTY-NOTICES.txt`) on the page. Page watchdog
+  measurement panels from `es_scope()` (cylinder 1, every 2nd step) and `es_fires()` (ignition log); dyno curve kept per engine in `DY`. Engine list `ENGINES`. Controls "cockpit" `.es-cock` inside `.es-main` (grid with view + dash; on phones sticky at the bottom). Keep the credit + all notices (`files/enginesim/THIRD-PARTY-NOTICES.txt`) on the page. Page watchdog
   restarts a silent worker after 4 s; starter times are simulated seconds (`simT`). Test `check_enginesim.py`.
   **Electric circuits**: `_src/circuit.py` (lab/circuit/, prefix `ck-`, styles in style.css): physics in `MODEL` (nodal
   analysis, tested in `portal/tests/unit/circuit_test.js`), page code in `APP`; missions kept in localStorage (`ck_missions_v1`).
@@ -97,6 +98,7 @@ the database schema or deleting data. Never commit secrets. Keep CHANGELOG.md up
   `PROGS` (rows read from portal/data/uni-<year>.json at build); Uzbekcosmos facts in `T["f1".."f4"]` — check yearly.
   **Weight on other worlds** (space/weight/): `_src/spaceweight.py` (prefix `pw-`), gravity/years in `WORLDS`, planet drawings
   reused from `gamespace._planet`; inputs kept in localStorage `pw_me_v1` only.
+  **Moon calendar** (space/moon/): `_src/spacemoon.py` (prefix `mc-`), gets the space module (MODEL, PH, MON, MET) as `sp`.
 - **Games** (`games/`): hub `_src/games.py`, Maths sprint `sprint.py`, quiz games `gamepages.py` and the biology diagram
   game `gamebio.py` (prefix `bio-`) and the space quiz `gamespace.py` (games/space/, prefix `sq-`, facts in `SKY`/`EXPLORE`,
   planets in `PLANETS`) on the 60-second engine `quizkit.py`; leaderboards sql/10, sql/11, sql/41, sql/46 (each new

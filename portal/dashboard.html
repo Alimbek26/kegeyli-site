@@ -14,6 +14,7 @@
 <link rel="stylesheet" href="community.css?v=20261208f">
 <link rel="stylesheet" href="tasks.css?v=20261206s">
 <link rel="stylesheet" href="dash-certs.css?v=20261208b">
+<style>.dsw{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}.dsw>div{display:flex;flex-direction:column;gap:4px;padding:12px 14px;border-radius:14px;background:var(--tealbg,#e6f2f5)}.dsw small{font-weight:700;color:var(--muted,#64748b);text-transform:uppercase;font-size:11px;letter-spacing:.06em}.dsw b{font-size:1.3rem}.dsw-dots{display:flex;flex-wrap:wrap;gap:3px}.dsw-dots i{font-style:normal;font-size:20px;filter:grayscale(1);opacity:.3}.dsw-dots i.on{filter:none;opacity:1}.dsw-n{display:flex;gap:14px}.dsw .small b{font-size:inherit}</style>
 </head>
 <body>
 <header class="top">
@@ -46,6 +47,7 @@
 </div>
 <nav class="quick mt" id="quick" hidden></nav>
 <section class="card mt" id="tasksCard" hidden></section>
+<section class="card mt dsw-card" id="studyCard" hidden></section>
 <section class="card mt" id="uniCard" hidden></section>
 <section class="card mt dw" id="certWeek" hidden></section>
 <section class="card mt mc" id="myCerts" hidden></section>
@@ -76,5 +78,6 @@
 <script src="dashboard.js?v=20261208t"></script>
 <script src="cert-core.js?v=20261208b"></script>
 <script src="dash-certs.js?v=20261208b"></script>
+<script src="dash-study.js?v=20261209a"></script>
 </body>
 </html>

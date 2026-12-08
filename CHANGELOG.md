@@ -23,6 +23,46 @@ Newest first. Each entry: what changed, and how to check it yourself.
 - How to check: open a letter in the portal → "Write here" → write → "Make PDF and add QR" → preview → save; open the
   QR. As counsellor: "Add a request for a student" → Transcript → open it → "Write here" → choose grades. Report tab → Excel.
   Tests: `sh portal/tests/run.sh` (rls/49), `python3 portal/tests/ui/check_letters.py`, `check_letter_verify_site.py`.
+## 2026-12-09: Study timer v5 — tabs, tour, class of the week, school numbers (study/, home, dashboard)
+- **Tabs** under the timer: 📊 Progress (calendar, report, badges) · 🗓 Plan (weekly plan, exam) · 🏆 Leaderboard
+  (class of the week + leaderboard) · 👤 Me (account, reminder, backup) · 👩‍🏫 Teacher (staff only) · ❓ How it works.
+  The page remembers the last tab; the calendar is drawn only when its tab is open.
+- **Quick tour** (5 steps with a spotlight) on the first visit; "Show the quick tour again" in ❓.
+- **🏆 Class of the week**: live standings with a countdown to Friday 18:00, past winners. pg_cron `study-challenge`
+  saves the winner every Friday 18:00 (Tashkent) from leaderboard minutes since Monday. Staff get "Share to the
+  channel" with a ready post.
+- **Home page strip** (after the blog): this week's hours, students, minutes today, leading class, last winner.
+  **Portal dashboard card**: my study today (tomatoes vs goal, streak) + school numbers (`portal/dash-study.js`).
+- **Teacher tab**: 👏 praise button per student (6 emojis, ready phrases or own text) → shows on the student's
+  study page and goes to their Telegram; **📑 Report for the director** (any period, this/last month): totals,
+  minutes per day chart, classes, top 20, classes of the week → print/PDF or Excel (CSV); **🖨 Classroom poster**
+  (A4, QR code to the timer or straight into a room with `#room=CODE`).
+- **Rooms**: staff can set ⏰ auto-start (time + days) for permanent rooms (pg_cron `study-room-auto`, every 5 min).
+- Text check: all page texts in a Sheet for teachers to correct.
+- **To switch it on:** run `portal/sql/50-study-school.sql` in the Supabase SQL Editor (safe to run twice).
+- Check: open study/ in a private window → the tour starts; 🏆 tab shows the class race; the home page shows the strip
+  once someone is on the leaderboard; as a teacher open 👩‍🏫 → 👏 a student, make this month's report, print a poster.
+
+## 2026-12-09: Moon calendar (space/moon/)
+- New Space corner page: a month grid with the Moon drawn as it looks over Kegeyli at 21:00 each evening, % lit,
+  exact times of new / first quarter / full / last quarter, dark nights for stargazing (blue dot) and meteor showers.
+  Month arrows (or swipe), Today button. Tap a day: big Moon, phase, % lit, age, moonrise, moonset, distance from
+  Earth (near/far) and what to look for that night. "This month's main dates" list, a calendar file (.ics) of all
+  full and new Moons for the next 12 months, and a print layout of the month.
+- Uses the Space corner sky maths (no server). Check: kegeyliqm.uz/space/moon/ → tap 24 December (full Moon).
+## 2026-12-09: Psychologist: admins see everything; an admin can be the psychologist
+- Owner's decision: nothing in the psychologist section is hidden from admins any more.
+- An admin account can now be named psychologist (before: teacher accounts only).
+- Every admin sees all tabs of the Psychologist page: bookings with names, the question box, private notes (with who
+  wrote them), surveys and results, totals. Admins who are not the psychologist only look: they cannot add times,
+  answer, write or change notes, or make surveys (the database refuses it too).
+- Anonymous questions stay anonymous for everyone, admins included (students are promised this on the page).
+- Students' texts now say "only the psychologist and the school administration see this".
+- Database: `portal/sql/49-psych-admins.sql` (needs 43). Tests: `portal/tests/rls/49-psych-admins.sql`, `check_psych.py`.
+- **How to switch on:** Supabase → SQL Editor → run `portal/sql/49-psych-admins.sql`. Then Portal → Psychologist →
+  "Psychologist" tab → type the name → add (admin accounts are now in the list).
+- **How to check:** as an admin who is not the psychologist, open Psychologist → "Private notes": notes are listed,
+  a note opens greyed out with no Save button.
 
 ## 2026-12-09: Study timer v4 (study/)
 - **Account sync**: a student signed in to the portal (same browser) has stats, tasks, badges, plan and exam saved to
@@ -39,10 +79,18 @@ Newest first. Each entry: what changed, and how to check it yourself.
   someone in the room, staff can make a room permanent (code never changes; removed after 30 days unused), recent rooms.
 - **📲 Install as an app** banner (Android/desktop button, iPhone tip); app shortcut to the timer in the manifest.
 - **💾 Backup**: export to a .json file, import on another phone.
-- **To switch it on:** run `portal/sql/48-study-plus.sql` in the Supabase SQL Editor (safe to run twice).
+- **To switch it on:** run `portal/sql/49-study-plus.sql` in the Supabase SQL Editor (safe to run twice).
 - Check: sign in to the portal, open study/ → "☁️ Your account" shows "Saved to …"; set a reminder; as a teacher
   scroll down to "Teacher view". Rooms: open on two phones, tap 🔥, tap 👑 next to the other person.
 
+## 2026-12-09: Piston engine: throttle and gears next to the engine and speedometer (lab/engine/)
+- Computer: engine picture and speedometer side by side; throttle, gear − / N / + (with the gear shown) and the clutch
+  sit right under the picture. Dyno, hold and volume moved below.
+- Phone: the same controls are a bar pinned to the bottom of the screen while you scroll over the picture and the
+  speedometer, with a small "rpm · km/h" readout next to the throttle.
+- Fixed: the speedometer could look stretched after the layout changed size.
+- Check: kegeyliqm.uz/lab/engine/ on a computer and a phone → start the engine, shift gears and use the throttle
+  while watching the picture.
 ## 2026-12-08: "Your weight and age on other worlds" (space/weight/)
 - New Space corner page: enter your weight (and, if you like, your birthday) to see your weight on the Sun, the 8
   planets, the Moon and Pluto, sorted from the Sun or by weight. Tap a world for a big panel: weight, gravity
