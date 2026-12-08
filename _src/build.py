@@ -1368,7 +1368,8 @@ def page(lang, sub=""):
         elif sub == "about/":
             inner = AU.body(i, up, t, {**{k: href(lang, sub, lang, k) for k, _ in AU.GO}, "history/": href(lang, sub, lang, "history/"), "gallery/": href(lang, sub, lang, "gallery/")})
         elif sub == "study/":
-            inner = STD.body(i, up, [(v_[:4], v_[4]) for v_ in TT_SUBJ.values()])
+            import classpg as _CP
+            inner = STD.body(i, up, [(v_[:4], v_[4]) for v_ in TT_SUBJ.values()], _CP.CLASSES, NW._SB)
         elif sub == "news/":
             inner = NW.body(i, up, TG)
         elif sub == CAL.SUB:

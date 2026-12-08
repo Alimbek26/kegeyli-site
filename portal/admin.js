@@ -462,13 +462,16 @@ $('commentList').addEventListener('click', async (e) => {
 /* ---------- Maths sprint scores (public game sprint/) ---------- */
 async function loadSprint() {
   const box = $('sprintList'); if (!box) return;
-  const [a, g] = await Promise.all([
+  const [a, g, st] = await Promise.all([
     sb.from('sprint_scores').select('id,name,cls,level,score,lang,created_at').order('created_at', { ascending: false }).limit(100),
-    sb.from('game_scores').select('id,name,cls,game,score,lang,created_at').order('created_at', { ascending: false }).limit(100)]);
+    sb.from('game_scores').select('id,name,cls,game,score,lang,created_at').order('created_at', { ascending: false }).limit(100),
+    sb.from('study_scores').select('id,name,cls,minutes,lang,created_at').order('created_at', { ascending: false }).limit(100)]);
   if (a.error) { box.innerHTML = emptyState('x', niceError(a.error)); return; }
   // other games (words, flags, elements) share one list; the table may not exist yet
   const data = a.data.map(r => ({ ...r, t: 'sprint_scores', tag: 'L' + r.level }))
     .concat(g.error ? [] : g.data.map(r => ({ ...r, t: 'game_scores', tag: r.game })))
+    // study timer leaderboard (sql/45); minutes shown as the score
+    .concat(st.error ? [] : st.data.map(r => ({ ...r, t: 'study_scores', tag: 'study', score: r.minutes + ' min' })))
     .sort((x, y) => y.created_at.localeCompare(x.created_at)).slice(0, 120);
   box.innerHTML = (data || []).length ? data.map(r => `<div class="report-row row-between" data-sid="${r.id}" data-t="${r.t}">
     <div><b>${esc(r.name)}</b> <small class="muted">· ${esc(r.cls === 'guest' ? '—' : r.cls)} · ${esc(r.tag)} · ${esc(fmtDateTime(r.created_at))}</small></div>
@@ -477,7 +480,8 @@ async function loadSprint() {
 $('sprintList')?.addEventListener('click', async (e) => {
   const b = e.target.closest('[data-sdel]'); if (!b) return;
   if (!(await ask(t('sp_confirm'), { key: 'sp_confirm' }))) return;
-  const row = b.closest('[data-sid]'); const { error } = await sb.from(row.dataset.t === 'game_scores' ? 'game_scores' : 'sprint_scores').delete().eq('id', row.dataset.sid);
+  const row = b.closest('[data-sid]'); const tbl = ['game_scores', 'study_scores'].includes(row.dataset.t) ? row.dataset.t : 'sprint_scores';
+  const { error } = await sb.from(tbl).delete().eq('id', row.dataset.sid);
   if (error) return toast(niceError(error), 'err');
   toast(t('cm_deleted')); loadSprint();
 });
