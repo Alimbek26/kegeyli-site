@@ -90,6 +90,27 @@ Newest first. Each entry: what changed, and how to check it yourself.
 - **To switch it on:** run `portal/sql/45-study-board.sql` in the Supabase SQL Editor (safe to run twice).
 - Check: kegeyliqm.uz/study/ → tick the box, enter a name and class, choose the 15/3 preset, let it finish →
   your name appears under Students → Today.
+## 2026-12-09: STEM lab audit and fixes
+- Audit of lab/, lab/equipment/, lab/jet-engine/, lab/engine/, lab/circuit/ in 4 languages at phone and computer
+  width: no script errors, no sideways scrolling, no broken links or pictures, no untranslated text. The jet engine
+  leaderboard rules (portal/sql/41-lab.sql) were reviewed: one-time tickets, time floors, real-time check, staff-only
+  reading, fixed search_path — no changes needed.
+- Licences: the engine simulator also contains three more MIT libraries by the same author (piranha, the 2D physics
+  solver, csv-io) and flex's FlexLexer.h (BSD). Their notices were missing; now all are in
+  files/enginesim/THIRD-PARTY-NOTICES.txt and on the page under "Licences (all parts)".
+- Engine simulator reliability:
+  - Start counts cranking time in simulated seconds, so on slow devices the starter no longer gives up too early
+    (the Merlin could stay dead on a slow computer).
+  - The engine no longer waits for a sound channel that has stopped playing (it then runs on the clock), so it
+    cannot freeze when the browser pauses audio.
+  - Watchdog: if the engine stops answering for 4 seconds, the page restarts it by itself with the same engine.
+  - A crash inside the engine program now shows a message instead of a frozen page.
+  - The speedometer and charts no longer try to draw before the page is laid out (an error seen on phones).
+- Accessibility: the six measurement charts have names for screen readers; jet engine warning lamps are a little larger
+  on phones.
+- Tests: check_enginesim.py now also tests the watchdog and judges the Merlin start by simulated time.
+- Check: kegeyliqm.uz/lab/engine/ → "Licences (all parts)" lists 5 projects; start the Merlin: it catches after a few
+  seconds even on a slow computer.
 
 ## 2026-12-08: "Careers in space" page (space/careers/)
 - New page in the Space corner (big card on space/), 4 languages: Uzbekistan's space sector in 4 facts (Uzbekcosmos),
