@@ -175,6 +175,14 @@ with sync_playwright() as pw:
             expect(p.is_visible('#sdErr'), 'saving without a file gave no message')
             p.keyboard.press('Escape')
         ctx.close()
+    # a graduate's page: Graduate card with university, result and DTM; last class and class teacher read from the import text
+    for lang, width in (('en', 1280), ('kaa', 360)):
+        ctx, p, errs = open_page(br, f'student.html?id={U(13)}', lang, 'admin', width); p.wait_for_timeout(300)
+        check(p, errs, f'graduate page {lang} {width}')
+        g = p.inner_text('.sp-grad') if p.query_selector('.sp-grad') else ''
+        expect('Sınaq mámleketlik universiteti' in g and '185.7' in g and '11-A' in g and 'Muǵallimova' in g, f'graduate card ({lang} {width}): {g[:200]}')
+        expect('klass basshısı' not in p.inner_text('#pane'), 'raw import text shown on the graduate page')
+        p.screenshot(path=f'{OUT}/graduate-page-{lang}-{width}.png', full_page=True); ctx.close()
     ctx, p, errs = open_page(br, f'student.html?id={U(1)}#personal', 'en', 'teacher', 360)
     p.wait_for_timeout(300)
     expect(p.query_selector('.sd-card') is None, 'a teacher who is not the class head sees documents')

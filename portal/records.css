@@ -441,3 +441,11 @@ button.sx-tile:not([disabled]):hover { border-color: var(--teal); transform: tra
 .sd-kind input:checked + span { background: var(--teal); border-color: var(--teal); color: #fff; }
 .sd-kind input:focus-visible + span { outline: 2px solid var(--teal); outline-offset: 2px; }
 @media (max-width: 520px) { .sd-acts .btn span { display: none; } }
+
+/* ===== Student page · Graduate card (uses .sx-res badges) ===== */
+.sp-grad .sp-grad-main { padding: 12px 14px; border-radius: 12px; background: linear-gradient(135deg, var(--tealbg), transparent 80%); margin-bottom: 12px; }
+.sp-grad-uni { display: grid; gap: 2px; }
+.sp-grad-uni b { font-size: 16px; }
+.sp-grad-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; align-items: center; }
+.sp-grad-dtm { font-size: 12px; color: var(--soft); border: 1px solid var(--line); border-radius: 999px; padding: 2px 9px; }
+.sp-grad-dtm b { color: var(--ink); }
