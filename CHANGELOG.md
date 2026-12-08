@@ -2,6 +2,29 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-08: Study timer, big update (study/)
+- **Task for each pomodoro**: "What will you do in this pomodoro?" shows inside the clock; when the focus ends the page
+  asks "Did you finish?" (Done / Partly / Not yet). New list "Today’s pomodoros" with time, task, subject and mark.
+- **Daily goal** (2–10 pomodoros): tomato row + progress bar; goal days are marked green in the 7-day chart.
+- **💭 Distraction** button during focus: write the thought down without stopping; the notes appear in the break.
+- **Settings** (⚙): keep screen on, 🔔 alert when time is up (phone notification when the page is in the background;
+  on a locked phone it may come a little late), background sound during focus (rain, ocean waves, white noise, made
+  in the browser, no files), volume, bell sound (bell, chime, digital) with a test button.
+- **Custom times** (⚙ Custom preset): focus 5–90, short break 1–30, long break 5–60 minutes.
+- **Exam countdown**: exam name + date → days left, a dot per day and "≈ N pomodoros before the exam" from the goal.
+- **Weekly report**: ready text (total time, days studied, goal days, streak, subjects, tasks done) with Share
+  (Telegram) and Copy — for parents or the class teacher.
+- **15 badges** (first step, full cycle, 3/7/30-day streak, 10/50/100 hours, early bird, all-rounder, task master,
+  laser focus, team player…), with a pop-up when a new one is earned.
+- **Study rooms** (👥 tab): a teacher or student creates a room (name + preset) and gets a 6-letter code; others join
+  with the code and everyone sees the same timer and who is studying now. Only the creator's phone can start, pause,
+  skip, reset or close it. Finished room pomodoros count in the student's stats and the leaderboard.
+  Rooms are deleted 12 hours after their last change.
+- Everything except rooms and the leaderboard stays on the phone (localStorage), as before.
+- **To switch rooms on:** run `portal/sql/47-study-rooms.sql` in the Supabase SQL Editor (safe to run twice).
+- Check: kegeyliqm.uz/study/ → type a task, choose ⚙ Custom 5/1/5, press Start and wait 5 minutes → "Did you finish?",
+  a new badge and the report update. Rooms: open the 👥 tab on two phones, create on one, join with the code on the other.
+
 ## 2026-12-08: Space quiz game (games/space/)
 - New game on the Games page (also linked from the Space corner): 60 seconds, 4 answers, 3 modes — The planets (drawn
   planets, order from the Sun, which is closest/biggest, clues), Stars & the Moon (drawn Moon phases + 21 facts) and
