@@ -109,7 +109,14 @@ with sync_playwright() as pw:
             expect(len(rows(p)) == 5, f'{lang} {width}: graduates rows {len(rows(p))}')
             body = p.inner_text('#listCard')
             expect('Grantova Madina' in body and 'Sınaq mámleketlik universiteti' in body or width == 360, f'{lang} {width}: university not shown for a graduate')
+            if width == 360:
+                expect(not p.is_visible('#fGender') and p.is_visible('#sxFiltBtn'), f'{lang}: filters not folded on a phone')
+                p.click('#sxFiltBtn'); p.wait_for_timeout(100)
             expect(p.is_visible('#fGrad') and not p.is_visible('#fClass'), f'{lang} {width}: graduation-year filter not swapped in')
+            if width == 360:
+                p.select_option('#fGrad', '2025'); p.wait_for_timeout(150)
+                expect(p.inner_text('#sxFiltN').strip() == '1', f'{lang}: filter button does not count the filter on')
+                p.select_option('#fGrad', ''); p.wait_for_timeout(150)
             first = rows(p)[0]
             expect('2026' in first, f'{lang} {width}: graduates not newest first: {first[:80]}')
             p.screenshot(path=f'{OUT}/graduates-{lang}-{width}.png', full_page=True)

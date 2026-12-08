@@ -328,6 +328,9 @@ function render() {
   });
   renderChips();
   renderSummary(list);
+  // phones: filters fold behind one button that shows how many are on
+  const nOn = ['fClass', 'fAdm', 'fGrad', 'fGender', 'fMiss'].filter(id => !$(id).hidden && $(id).value).length + ($('fYear').value && $('fYear').value !== currentYear()?.id ? 1 : 0);
+  $('sxFiltN').textContent = nOn; $('sxFiltN').hidden = !nOn;
   $('countNote').textContent = list.length === STUDENTS.length ? t('sr_n', { n: list.length }) : t('sr_shown', { n: list.length, m: STUDENTS.length });
   saveFilters();
   if (!STUDENTS.length) {
@@ -358,6 +361,10 @@ function render() {
   updateBulk();
 }
 
+$('sxFiltBtn').addEventListener('click', () => {
+  const open = !document.querySelector('#listCard .rec-filters').classList.toggle('sx-closed');
+  $('sxFiltBtn').setAttribute('aria-expanded', String(open));
+});
 // status tabs, summary tiles, "clear filters"
 $('sxChips').addEventListener('click', (e) => {
   const b = e.target.closest('[data-st]'); if (!b) return;

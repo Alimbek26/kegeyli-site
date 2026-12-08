@@ -66,6 +66,7 @@ Object.assign(TR, {
   sx_bdays_note: L('Tek siz kóre alatuǵın oqıwshılar (administrator — hámmesi, klass basshısı — óz klassı).', 'Only students you can see (admin: all; class teacher: own class).',
     'Faqat siz ko‘ra oladigan o‘quvchilar (administrator — hammasi, sinf rahbari — o‘z sinfi).', 'Только ученики, которых вы видите (администратор — все, классный руководитель — свой класс).'),
   sx_close: L('Jabıw', 'Close', 'Yopish', 'Закрыть'),
+  sx_filters: L('Filtrler', 'Filters', 'Filtrlar', 'Фильтры'),
 
   sd_title: L('Hújjetler', 'Documents', 'Hujjatlar', 'Документы'),
   sd_add: L('Hújjet qosıw', 'Add a document', 'Hujjat qo‘shish', 'Добавить документ'),

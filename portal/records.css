@@ -347,6 +347,8 @@ dialog.spx-dlg { max-height: calc(100vh - 32px); overflow: auto; }
 #listCard .rec-filters .grow { flex: 3 1 220px; }
 #listCard .rec-filters select { flex: 1 1 140px; min-width: 0; }
 #listCard .rec-filters [hidden] { display: none; }
+.sx-fbtn { display: none; }
+.sx-fn { background: var(--gold); color: #13232b; border-radius: 999px; font-size: 11px; padding: 0 7px; }
 .sx-chips { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; margin: -2px 0 12px; scrollbar-width: none; }
 .sx-chips::-webkit-scrollbar { display: none; }
 .sx-chip { all: unset; cursor: pointer; display: inline-flex; align-items: center; gap: 7px; white-space: nowrap; padding: 7px 14px; border-radius: 999px;
@@ -413,6 +415,12 @@ button.sx-tile:not([disabled]):hover { border-color: var(--teal); transform: tra
   .sx-ic { width: 28px; height: 28px; border-radius: 8px; }
   .sx-tx b { font-size: 18px; }
   #listCard .rec-filters select { flex: 1 1 calc(50% - 4px); }
+  .sx-fbtn { display: inline-flex; align-items: center; gap: 6px; flex: 0 0 auto; }
+  #listCard .rec-filters .grow { flex: 1 1 150px; }
+  #listCard .rec-filters.sx-closed select { display: none; }
+  #listCard .rec-meta .btn { flex: 1 1 auto; justify-content: center; }
+  #listCard #bdBtn, #listCard #bdBtn[hidden] + #dlBtn { margin-left: 0; }
+  #countNote { flex: 1 1 100%; }
   .sx-uni { max-width: 190px; }
 }
 @media (prefers-reduced-motion: reduce) { .sx-tile, .sx-bar i, .sx-split i { transition: none; } }
