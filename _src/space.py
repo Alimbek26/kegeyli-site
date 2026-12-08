@@ -2,8 +2,10 @@
 # a star map, coming sky events and our students' own observations. 4 languages, prefix spc-.
 # Sky maths (MODEL) runs in the browser, no server: Sun and Moon low-precision formulas, planets from JPL's
 # "Approximate positions of the planets" (1800–2050), tested against astropy in portal/tests/unit/space_test.js.
-# Outside services (all free, no account): api.nasa.gov (picture of the day, APOD_KEY below), api.wheretheiss.at (ISS),
-# virtualsky.lco.global (star map, only loaded when the button is pressed).
+# Hub (space/) with sub-pages in PAGES. ISS passes: SGP4 from files/vendor/satellite.min.js (satellite.js 5.0.0, MIT) on
+# orbit elements from CelesTrak (fallback api.wheretheiss.at, then the copy fetched at build time).
+# Outside services (all free, no account): api.nasa.gov (picture of the day, APOD_KEY below), api.wheretheiss.at (ISS map),
+# celestrak.org (orbit), virtualsky.lco.global (star map).
 import json
 
 SUB = "space/"
@@ -120,6 +122,88 @@ PL = {
  "mercury": L("Merkuriy", "Mercury", "Merkuriy", "Меркурий"), "venus": L("Venera", "Venus", "Venera", "Венера"),
  "mars": L("Mars", "Mars", "Mars", "Марс"), "jupiter": L("Yupiter", "Jupiter", "Yupiter", "Юпитер"), "saturn": L("Saturn", "Saturn", "Saturn", "Сатурн"),
 }
+
+# Space corner sub-pages: (address, icon, colour, name, card text)
+PAGES = [
+ ("space/iss/", "🛰️", "#b91c1c", L("Kosmos stanciyasın kóriw", "See the space station", "Kosmik stansiyani ko‘rish", "Увидеть МКС"),
+  L("Stanciya Kegeyli ústinen qashan ótedi hám qay tárepke qaraw kerek. Házir qay jerde ekeni — kartada.", "When the station flies over Kegeyli and where to look. Where it is right now — on the map.",
+    "Stansiya Kegeyli ustidan qachon o‘tadi va qaysi tomonga qarash kerak. Hozir qayerdaligi — xaritada.", "Когда станция пролетит над Кегейли и куда смотреть. Где она сейчас — на карте.")),
+ ("space/tonight/", "🌙", "#4338ca", L("Búgingi aspan", "Tonight's sky", "Bugungi osmon", "Небо сегодня"),
+  L("Ay, Quyash, planetalar hám qarańǵı aspan waqtı — kez kelgen kún ushın.", "The Moon, the Sun, the planets and when it gets dark — for any date.",
+    "Oy, Quyosh, sayyoralar va qorong‘i osmon vaqti — istalgan kun uchun.", "Луна, Солнце, планеты и когда стемнеет — на любую дату.")),
+ ("space/picture/", "📸", "#0e7490", L("NASA súwreti", "NASA picture of the day", "NASA kunlik surati", "Снимок дня NASA"),
+  L("Hár kúni kosmostan jańa súwret hám onıń túsindirmesi.", "A new space picture every day, with its story.", "Har kuni kosmosdan yangi surat va uning tushuntirishi.", "Каждый день новый снимок космоса и его история.")),
+ ("space/star-map/", "✨", "#7c3aed", L("Juldız kartası", "Star map", "Yulduz xaritasi", "Карта неба"),
+  L("Kegeyli ústindegi aspan dál házir: juldız toparları hám planetalar.", "The sky above Kegeyli right now: constellations and planets.", "Kegeyli ustidagi osmon aynan hozir: yulduz turkumlari va sayyoralar.", "Небо над Кегейли прямо сейчас: созвездия и планеты.")),
+ ("space/events/", "📅", "#c2410c", L("Aspan kalendarı", "Sky calendar", "Osmon kalendari", "Небесный календарь"),
+  L("Bir jıl ishindegi tolıq aylar, juldız jawınları, máwsimler hám kosmos kúnleri.", "A year of full moons, meteor showers, seasons and space days.", "Bir yil ichidagi to‘lin oylar, yulduz yomg‘irlari, fasllar va kosmos kunlari.", "Год полнолуний, звездопадов, сезонов и космических дат.")),
+]
+SUBS = [p[0] for p in PAGES]
+PNAME = {p[0]: p[3] for p in PAGES}
+PDESC = {p[0]: L(*(f"{p[3][k]}. {p[4][k]}" for k in range(4))) for p in PAGES}
+# special days for the sky calendar: name, month, day, icon, text
+SDAYS = [
+ (L("Kosmonavtika kúni", "Cosmonautics Day", "Kosmonavtika kuni", "День космонавтики"), 4, 12, "🚀",
+  L("1961-jılı 12-aprelde Yuriy Gagarin kosmosqa ushqan birinshi adam boldı.", "On 12 April 1961 Yuri Gagarin became the first person in space.", "1961-yil 12-aprelda Yuriy Gagarin kosmosga uchgan birinchi inson bo‘ldi.", "12 апреля 1961 года Юрий Гагарин стал первым человеком в космосе.")),
+ (L("Aydaǵı birinshi qádem", "First step on the Moon", "Oydagi birinchi qadam", "Первый шаг на Луне"), 7, 20, "👨‍🚀",
+  L("1969-jılı «Apollon-11»: Nil Armstrong Ayǵa qádem qoydı.", "1969, Apollo 11: Neil Armstrong stepped onto the Moon.", "1969-yil, «Apollon-11»: Nil Armstrong Oyga qadam qo‘ydi.", "1969 год, «Аполлон-11»: Нил Армстронг ступил на Луну.")),
+ (L("Dúnyalıq kosmos háptesi", "World Space Week", "Butunjahon kosmos haftaligi", "Всемирная неделя космоса"), 10, 4, "🛰️",
+  L("1957-jılı 4-oktyabrde birinshi joldas — «Sputnik-1» ushırıldı.", "On 4 October 1957 the first satellite, Sputnik 1, was launched.", "1957-yil 4-oktabrda birinchi sun’iy yo‘ldosh — «Sputnik-1» uchirildi.", "4 октября 1957 года запущен первый спутник — «Спутник-1».")),
+]
+MONF = L(["Yanvar", "Fevral", "Mart", "Aprel", "May", "Iyun", "Iyul", "Avgust", "Sentyabr", "Oktyabr", "Noyabr", "Dekabr"],
+         ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"],
+         ["Yanvar", "Fevral", "Mart", "Aprel", "May", "Iyun", "Iyul", "Avgust", "Sentabr", "Oktabr", "Noyabr", "Dekabr"],
+         ["Январь", "Февраль", "Март", "Апрель", "Май", "Июнь", "Июль", "Август", "Сентябрь", "Октябрь", "Ноябрь", "Декабрь"])
+DIR4 = L(["A", "Sh", "Q", "B"], ["N", "E", "S", "W"], ["Sh", "Shq", "J", "G‘"], ["С", "В", "Ю", "З"])
+J2 = {
+ "open": L("Ashıw", "Open", "Ochish", "Открыть"),
+ "today": L("Búgin", "Today", "Bugun", "Сегодня"), "tomorrow": L("Erteń", "Tomorrow", "Ertaga", "Завтра"),
+ "loading": L("Júklenip atır…", "Loading…", "Yuklanmoqda…", "Загрузка…"),
+ "tonight": L("Búgin keshte", "This evening", "Bugun kechqurun", "Сегодня вечером"),
+ "next_ev": L("Keyingi waqıya", "Next sky event", "Keyingi hodisa", "Ближайшее событие"),
+ "iss_next": L("Stanciyanı keyingi kóriw", "Next time you can see the ISS", "Stansiyani keyingi ko‘rish", "Следующий раз увидеть МКС"),
+ "iss_g": L("Stanciya Kegeyli ústinde", "ISS over Kegeyli", "Stansiya Kegeyli ustida", "МКС над Кегейли"),
+ "iss_sel": L("Tańlanǵan ótiw", "Selected pass", "Tanlangan o‘tish", "Выбранный пролёт"),
+ "iss_back": L("Eń jaqınına qaytıw", "Back to the next one", "Eng yaqiniga qaytish", "К ближайшему"),
+ "iss_none_s": L("10 kúnde kórinbeydi", "Not visible in the next 10 days", "10 kunda ko‘rinmaydi", "10 дней не видна"),
+ "iss_open": L("Ótiw waqıtların kóriw", "See the pass times", "O‘tish vaqtlarini ko‘rish", "Смотреть время пролётов"),
+ "iss_none": L("Keyingi 10 kúnde stanciya biziń aspanda kórinbeydi", "The station won't be visible from Kegeyli in the next 10 days", "Keyingi 10 kunda stansiya bizning osmonda ko‘rinmaydi", "Ближайшие 10 дней станцию из Кегейли не увидеть"),
+ "iss_none_p": L("Bul waqıtta ol bizdiń ústimizden kúndiz yamasa Jerdiń sayasında ótedi. Bunday dáwirler ádette 1–2 hápte dawam etedi — keyinirek qayta kiriń.",
+                 "Right now it passes over us in daylight or in Earth's shadow. These spells usually last 1–2 weeks — come back a little later.",
+                 "Hozir u ustimizdan kunduzi yoki Yer soyasida o‘tadi. Bunday davrlar odatda 1–2 hafta davom etadi — keyinroq qayta kiring.",
+                 "Сейчас она пролетает над нами днём или в тени Земли. Такие периоды обычно длятся 1–2 недели — загляните чуть позже."),
+ "st_appear": L("Payda boladı", "Appears", "Paydo bo‘ladi", "Появится"),
+ "st_high": L("Eń biyik", "Highest", "Eng baland", "Выше всего"),
+ "st_gone": L("Joǵaladı", "Disappears", "Yo‘qoladi", "Исчезнет"),
+ "mag1": L("Ańsat kórinedi", "Easy to see", "Oson ko‘rinadi", "Хорошо видна"),
+ "mag2": L("Jarqın — eń jarqın juldızlardan da jarıq", "Bright — brighter than the brightest stars", "Yorqin — eng yorqin yulduzlardan ham yorug‘", "Яркая — ярче самых ярких звёзд"),
+ "mag3": L("Júdá jarqın — Yupiterden de jarıq!", "Very bright — brighter than Jupiter!", "Juda yorqin — Yupiterdan ham yorug‘!", "Очень яркая — ярче Юпитера!"),
+ "overhead": L("Tóbemizden ótedi", "Goes almost overhead", "Tepamizdan o‘tadi", "Пройдёт почти над головой"),
+ "add_cal": L("Kalendarǵa qosıw", "Add to calendar", "Kalendarga qo‘shish", "В календарь"),
+ "share_txt": L("Xalıqaralıq kosmos stanciyası Kegeyli ústinen ótedi: {d}, {a} tárepten {b} tárepke. Aspanǵa qarań!",
+                "The International Space Station flies over Kegeyli: {d}, from the {a} to the {b}. Look up!",
+                "Xalqaro kosmik stansiya Kegeyli ustidan o‘tadi: {d}, {a} tomondan {b} tomonga. Osmonga qarang!",
+                "МКС пролетит над Кегейли: {d}, с направления {a} на {b}. Посмотрите на небо!"),
+ "ics_title": L("Kosmos stanciyası Kegeyli ústinde", "Space station over Kegeyli", "Kosmik stansiya Kegeyli ustida", "МКС над Кегейли"),
+ "ics_desc": L("{a} tárepten shıǵadı, eń biyik: {m}, {b} tárepte joǵaladı.", "Appears in the {a}, highest {m}, disappears in the {b}.", "{a} tomondan chiqadi, eng baland: {m}, {b} tomonda yo‘qoladi.", "Появится: {a}, выше всего: {m}, исчезнет: {b}."),
+ "look_now": L("Házir aspanǵa qara!", "Look up now!", "Hozir osmonga qara!", "Смотри на небо сейчас!"),
+ "in_t": L("{x} qaldı", "in {x}", "{x} qoldi", "через {x}"),
+ "dshort": L("kún", "d", "kun", "д"), "sec": L("sek", "s", "son", "с"),
+ "b_vis": L("Kórinedi", "Visible", "Ko‘rinadi", "Видна"), "b_day": L("Kúndiz", "Daylight", "Kunduzi", "Днём"), "b_shadow": L("Sayada", "In shadow", "Soyada", "В тени"),
+ "max_h": L("biyikligi", "height", "balandligi", "высота"),
+ "n_vis": L("10 kúnde {n} kóriw múmkinshiligi", "{n} chances to see it in 10 days", "10 kunda {n} ta ko‘rish imkoniyati", "{n} возможностей увидеть за 10 дней"),
+ "dome_aria": L("Aspanda stanciyanıń jolı", "The station's path across the sky", "Osmonda stansiyaning yo‘li", "Путь станции по небу"),
+ "dome_tip": L("Telefondı basıń ústinde tut, «A» (arqa) arqaǵa qarasın. Sarı sızıq — kórinetuǵın bólegi, ortası — tóbeń.",
+               "Hold the phone above your head with “N” towards north. The yellow line is the part you can see; the centre is straight overhead.",
+               "Telefonni boshing ustida tut, «Sh» (shimol) shimolga qarasin. Sariq chiziq — ko‘rinadigan qismi, o‘rtasi — tepang.",
+               "Держи телефон над головой, «С» — на север. Жёлтая линия — видимая часть пути, центр — прямо над головой."),
+ "tle_note": L("Orbita maǵlıwmatı {h} saat burın jańalanǵan (CelesTrak). Stanciya geyde dvigatelin iske túsiredi — waqıt bir minutqa ózgeriwi múmkin, kúni qayta tekser.",
+               "Orbit data updated {h} hours ago (CelesTrak). The station sometimes fires its engines, so times can move by a minute — check again on the day.",
+               "Orbita ma’lumoti {h} soat oldin yangilangan (CelesTrak). Stansiya ba’zan dvigatelini ishga tushiradi — vaqt bir daqiqaga o‘zgarishi mumkin, kuni yana tekshir.",
+               "Данные орбиты обновлены {h} ч назад (CelesTrak). Станция иногда включает двигатели, время может сдвинуться на минуту — проверь в тот же день."),
+ "tle_err": L("Orbita maǵlıwmatı házir júklenbedi. NASA saytınan kóriń:", "The orbit data didn't load right now. Try NASA's site:", "Orbita ma’lumoti hozir yuklanmadi. NASA saytidan ko‘ring:", "Данные орбиты сейчас не загрузились. Смотрите на сайте NASA:"),
+}
+J.update(J2)
 PCOL = {"mercury": "#a8a29e", "venus": "#fde68a", "mars": "#f87171", "jupiter": "#fdba74", "saturn": "#facc15"}
 SE = {
  "spring": (L("Báhárgi kún-tún teńligi", "Spring equinox", "Bahorgi kun-tun tengligi", "Весеннее равноденствие"),
@@ -290,11 +374,70 @@ var SKY = (function () {
   return { gmst: gmst, eq: eq, LAT: LAT, LON: LON, TZ: TZ, sun: sun, moon: moon, sunPos: sunPos, moonPos: moonPos, phase: phase, riseSet: riseSet,
     planet: planet, tonight: tonight, dark: dark, phases: phases, seasons: seasons, compass: compass, gc: gc, dayStart: dayStart, PLANETS: PLANETS };
 })();
+var ISSM = (function () {
+  // Pass predictions for Kegeyli with SGP4 (satellite.js) from the station's latest orbit elements (TLE).
+  // Visible = station in sunlight, our sky dark enough (Sun below -6°), at least 10° above the horizon.
+  var R = Math.PI / 180, OBS = { longitude: SKY.LON * R, latitude: SKY.LAT * R, height: 0.07 };
+  function rec(l1, l2) { return satellite.twoline2satrec(l1.trim(), l2.trim()); }
+  function epoch(l1) {                                   // TLE epoch as ms
+    var y = +l1.substr(18, 2), d = parseFloat(l1.substr(20, 12));
+    return Date.UTC(y < 57 ? 2000 + y : 1900 + y, 0, 1) + (d - 1) * 86400000;
+  }
+  function look(sr, t) {
+    var d = new Date(t), pv = satellite.propagate(sr, d);
+    if (!pv || !pv.position || typeof pv.position === "boolean") return null;
+    var ecf = satellite.eciToEcf(pv.position, satellite.gstime(d)), la = satellite.ecfToLookAngles(OBS, ecf);
+    return { t: t, el: la.elevation / R, az: (la.azimuth / R + 360) % 360, km: la.rangeSat, p: pv.position };
+  }
+  function lit(p, t) {                                   // false when the station is in Earth's (cylindrical) shadow
+    var s = SKY.sun(t), e = SKY.eq(s.lon, 0, t), ra = e.ra * R, de = e.dec * R;
+    var sx = Math.cos(de) * Math.cos(ra), sy = Math.cos(de) * Math.sin(ra), sz = Math.sin(de), d = p.x * sx + p.y * sy + p.z * sz;
+    if (d > 0) return true;
+    var x = p.x - d * sx, y = p.y - d * sy, z = p.z - d * sz;
+    return Math.sqrt(x * x + y * y + z * z) > 6371;
+  }
+  function edge(sr, a, b, up) {                          // time the station crosses the horizon between a and b (to 1 s)
+    while (b - a > 1000) { var m = (a + b) / 2, l = look(sr, m); if ((l && l.el > 0) === up) b = m; else a = m; }
+    return (a + b) / 2;
+  }
+  function passes(l1, l2, t0, days, minEl) {
+    var sr = rec(l1, l2), out = [], step = 20000, end = t0 + days * 86400000, prev = look(sr, t0), t = t0;
+    minEl = minEl == null ? 10 : minEl;
+    if (!prev) return out;
+    while (t < end) {
+      var t2 = t + step, cur = look(sr, t2);
+      if (!cur) return out;
+      if (prev.el <= 0 && cur.el > 0) {                  // the station rises: follow it to the set
+        var start = edge(sr, t, t2, true), pts = [], x = start, l;
+        while ((l = look(sr, x)) && (l.el > 0 || x === start) && x < start + 20 * 60000) {
+          l.sun = SKY.sunPos(x).alt; l.lit = lit(l.p, x); delete l.p; pts.push(l); x += 5000;
+        }
+        var stop = edge(sr, x - 5000, x, false), top = pts.reduce(function (m, q) { return q.el > m.el ? q : m; }, pts[0]);
+        var vis = pts.filter(function (q) { return q.lit && q.sun < -6 && q.el >= 10; });
+        if (top.el >= minEl) {
+          var o = { start: start, end: stop, max: { t: top.t, el: top.el, az: top.az }, az0: look(sr, start + 1000).az, az1: look(sr, stop - 1000).az,
+            path: pts.filter(function (q, k) { return k % 3 === 0 || k === pts.length - 1; }).map(function (q) { return [Math.round(q.az * 10) / 10, Math.round(q.el * 10) / 10, q.lit && q.sun < -6 ? 1 : 0]; }),
+            day: SKY.sunPos(top.t).alt > -6, vis: vis.length >= 6 };   // at least 30 s worth seeing
+          if (o.vis) {
+            var vt = vis.reduce(function (m, q) { return q.el > m.el ? q : m; }, vis[0]);
+            o.v = { start: vis[0].t, end: vis[vis.length - 1].t, az0: vis[0].az, az1: vis[vis.length - 1].az, el0: vis[0].el, el1: vis[vis.length - 1].el,
+              max: { t: vt.t, el: vt.el, az: vt.az }, mag: -1.8 + 5 * Math.log10(vt.km / 1000) };
+          }
+          out.push(o);
+        }
+        t = stop + step; prev = look(sr, t); if (!prev) return out; continue;
+      }
+      prev = cur; t = t2;
+    }
+    return out;
+  }
+  return { passes: passes, epoch: epoch, look: function (l1, l2, t) { return look(rec(l1, l2), t); } };
+})();
 """
 
 APP = r"""
 (function () {
-  var D = SPD, t = D.t, S = SKY, HOUR = 3600000, DAY = 86400000;
+  var D = SPD, t = D.t, S = SKY, HOUR = 3600000, DAY = 86400000, MIN = 60000;
   function $(id) { return document.getElementById(id); }
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
   function pad(n) { return (n < 10 ? "0" : "") + n; }
@@ -304,6 +447,11 @@ APP = r"""
   function wd(x) { return D.wd[loc(x).getUTCDay()]; }
   function dur(ms) { var m = Math.round(ms / 60000); return Math.floor(m / 60) + " " + t.h + " " + pad(m % 60) + " " + t.min; }
   function dirw(az) { return D.dir[Math.round(az / 45) % 8]; }
+  function dayWord(x) {                                     // Today / Tomorrow / Wed, 10 Dec
+    var a = S.dayStart(Date.now()), b = S.dayStart(x);
+    return b === a ? t.today : b === a + DAY ? t.tomorrow : wd(x) + ", " + dm(x);
+  }
+  function store(k, v) { try { if (v === undefined) return JSON.parse(localStorage.getItem(k) || "null"); localStorage.setItem(k, JSON.stringify(v)); } catch (e) { return null; } }
 
   // ---- the Moon drawn as it looks (lit on the right while growing, as seen from the northern hemisphere)
   function moonSvg(e, size) {
@@ -313,46 +461,13 @@ APP = r"""
       '<path d="' + d + '" fill="#f6efcf"/><circle cx="50" cy="50" r="46" fill="none" stroke="rgba(255,255,255,.28)"/></svg>';
   }
 
-  // ---- tonight over Kegeyli
-  function sky(day) {
-    var mid = S.dayStart(day) + 12 * HOUR, sr = S.riseSet(S.sunPos, -0.833, mid), mr = S.riseSet(S.moonPos, -0.833, mid),
-      ph = S.phase(mid + 10 * HOUR), dk = S.dark(mid), pl = S.tonight(mid), nx = S.phases(mid, 32);
-    var nf = nx.filter(function (p) { return p.key === "full"; })[0], nn = nx.filter(function (p) { return p.key === "new"; })[0];
-    var h = '<div class="spc-tile spc-moon">' + moonSvg(ph.elong, 92) + '<div><span class="spc-lab">🌙 ' + t.moon + '</span><b>' + t.ph[ph.key] + '</b>' +
-      '<p>' + t.lit + ': ' + Math.round(ph.illum * 100) + '% · ' + t.age + ': ' + Math.round(ph.age) + ' ' + t.days + '</p>' +
-      '<p>' + t.rise + ' ' + hm(mr.rise) + ' · ' + t.set + ' ' + hm(mr.set) + '</p>' +
-      '<p class="spc-soft">' + (nf ? '🌕 ' + dm(nf.t) : '') + (nn ? ' · 🌑 ' + dm(nn.t) : '') + '</p></div></div>';
-    h += '<div class="spc-tile"><span class="spc-lab">☀️ ' + t.sun + '</span><b>' + hm(sr.rise) + ' → ' + hm(sr.set) + '</b>' +
-      '<p>' + t.daylen + ': ' + (sr.rise && sr.set ? dur(sr.set - sr.rise) : '—') + '</p></div>';
-    h += '<div class="spc-tile"><span class="spc-lab">🌌 ' + t.dark + '</span><b>' + hm(dk.from) + ' → ' + hm(dk.to) + '</b>' +
-      '<p>' + (ph.illum < 0.35 ? t.dark_good : ph.illum < 0.75 ? t.dark_mid : t.dark_bad) + '</p></div>';
-    var rows = pl.map(function (p) {
-      var w = [];
-      if (p.eve) w.push('🌆 ' + t.eve + ': <b>' + dirw(p.eve.az) + '</b>, ' + Math.round(p.eve.alt) + '°');
-      if (p.mor) w.push('🌅 ' + t.mor + ': <b>' + dirw(p.mor.az) + '</b>, ' + Math.round(p.mor.alt) + '°');
-      return '<li class="' + (w.length ? "on" : "off") + '"><span class="spc-pn"><i style="background:' + D.pc[p.key] + '"></i>' + t.pl[p.key] + '</span><span>' +
-        (w.length ? w.join('<br>') : (p.elong < 20 ? t.near_sun : t.not_vis)) + '</span></li>';
-    }).join("");
-    h += '<div class="spc-tile spc-plan"><span class="spc-lab">🪐 ' + t.planets + '</span><ul>' + rows + '</ul><p class="spc-soft">' + t.pl_tip + '</p></div>';
-    $("spcSky").innerHTML = h;
-    $("spcDayLab").textContent = wd(mid) + ", " + dm(mid);
-  }
-  function setDay(x) { var d = loc(x); $("spcDate").value = d.getUTCFullYear() + "-" + pad(d.getUTCMonth() + 1) + "-" + pad(d.getUTCDate()); sky(x); }
-  $("spcToday").onclick = function () { setDay(Date.now()); };
-  $("spcTom").onclick = function () { setDay(Date.now() + DAY); };
-  $("spcDate").onchange = function () {
-    var v = this.value.split("-"); if (v.length !== 3) return;
-    sky(Date.UTC(+v[0], +v[1] - 1, +v[2], 12) - S.TZ * HOUR);
-  };
-  setDay(Date.now());
-
-  // ---- coming sky events (next 4 months): new/full moons, seasons, meteor showers
-  function events() {
-    var a = S.dayStart(Date.now()), b = a + 120 * DAY, ev = [], y = loc(a).getUTCFullYear();
-    S.phases(a, 120).forEach(function (p) {
+  // ---- coming sky events: new/full moons, seasons, meteor showers
+  function eventList(days) {
+    var a = S.dayStart(Date.now()), b = a + days * DAY, ev = [], y = loc(a).getUTCFullYear();
+    S.phases(a, days).forEach(function (p) {
       if (p.key === "new" || p.key === "full") ev.push({ t: p.t, ic: p.key === "full" ? "🌕" : "🌑", h: t.ph[p.key], p: p.key === "full" ? t.ev_full : t.ev_new, tm: true });
     });
-    S.seasons(a, 120).forEach(function (p) { ev.push({ t: p.t, ic: D.sic[p.key], h: t.se[p.key], p: t.se_p[p.key], tm: true }); });
+    S.seasons(a, days).forEach(function (p) { ev.push({ t: p.t, ic: D.sic[p.key], h: t.se[p.key], p: t.se_p[p.key], tm: true }); });
     D.met.forEach(function (m) {
       [y, y + 1].forEach(function (yy) {
         var x = Date.UTC(yy, m[1] - 1, m[2], 22) - S.TZ * HOUR;
@@ -361,92 +476,303 @@ APP = r"""
         ev.push({ t: x, ic: "☄️", h: m[0], p: t.met_p.replace("{n}", m[3]) + " " + t.q[q], night: true, cls: q });
       });
     });
-    ev.sort(function (p, q) { return p.t - q.t; });
-    $("spcEv").innerHTML = ev.map(function (e) {
-      var d = e.night ? loc(e.t).getUTCDate() + "–" + dm(e.t + DAY) : dm(e.t);
-      return '<li class="' + (e.cls || "") + '"><span class="spc-ed"><b>' + esc(d) + '</b><small>' + (e.night ? t.night : wd(e.t) + (e.tm ? " · " + hm(e.t) : "")) + '</small></span>' +
+    D.days.forEach(function (m) {
+      [y, y + 1].forEach(function (yy) {
+        var x = Date.UTC(yy, m[1] - 1, m[2], 7) - S.TZ * HOUR;
+        if (x >= a && x <= b) ev.push({ t: x, ic: m[3], h: m[0], p: m[4] });
+      });
+    });
+    return ev.sort(function (p, q) { return p.t - q.t; });
+  }
+  function evDate(e) { return e.night ? loc(e.t).getUTCDate() + "–" + dm(e.t + DAY) : dm(e.t); }
+
+  // ================= Tonight's sky (space/tonight/)
+  if ($("spcSky")) {
+    var sky = function (day) {
+      var mid = S.dayStart(day) + 12 * HOUR, sr = S.riseSet(S.sunPos, -0.833, mid), mr = S.riseSet(S.moonPos, -0.833, mid),
+        ph = S.phase(mid + 10 * HOUR), dk = S.dark(mid), pl = S.tonight(mid), nx = S.phases(mid, 32);
+      var nf = nx.filter(function (p) { return p.key === "full"; })[0], nn = nx.filter(function (p) { return p.key === "new"; })[0];
+      var h = '<div class="spc-tile spc-moon">' + moonSvg(ph.elong, 92) + '<div><span class="spc-lab">🌙 ' + t.moon + '</span><b>' + t.ph[ph.key] + '</b>' +
+        '<p>' + t.lit + ': ' + Math.round(ph.illum * 100) + '% · ' + t.age + ': ' + Math.round(ph.age) + ' ' + t.days + '</p>' +
+        '<p>' + t.rise + ' ' + hm(mr.rise) + ' · ' + t.set + ' ' + hm(mr.set) + '</p>' +
+        '<p class="spc-soft">' + (nf ? '🌕 ' + dm(nf.t) : '') + (nn ? ' · 🌑 ' + dm(nn.t) : '') + '</p></div></div>';
+      h += '<div class="spc-tile"><span class="spc-lab">☀️ ' + t.sun + '</span><b>' + hm(sr.rise) + ' → ' + hm(sr.set) + '</b>' +
+        '<p>' + t.daylen + ': ' + (sr.rise && sr.set ? dur(sr.set - sr.rise) : '—') + '</p></div>';
+      h += '<div class="spc-tile"><span class="spc-lab">🌌 ' + t.dark + '</span><b>' + hm(dk.from) + ' → ' + hm(dk.to) + '</b>' +
+        '<p>' + (ph.illum < 0.35 ? t.dark_good : ph.illum < 0.75 ? t.dark_mid : t.dark_bad) + '</p></div>';
+      var rows = pl.map(function (p) {
+        var w = [];
+        if (p.eve) w.push('🌆 ' + t.eve + ': <b>' + dirw(p.eve.az) + '</b>, ' + Math.round(p.eve.alt) + '°');
+        if (p.mor) w.push('🌅 ' + t.mor + ': <b>' + dirw(p.mor.az) + '</b>, ' + Math.round(p.mor.alt) + '°');
+        return '<li class="' + (w.length ? "on" : "off") + '"><span class="spc-pn"><i style="background:' + D.pc[p.key] + '"></i>' + t.pl[p.key] + '</span><span>' +
+          (w.length ? w.join('<br>') : (p.elong < 20 ? t.near_sun : t.not_vis)) + '</span></li>';
+      }).join("");
+      h += '<div class="spc-tile spc-plan"><span class="spc-lab">🪐 ' + t.planets + '</span><ul>' + rows + '</ul><p class="spc-soft">' + t.pl_tip + '</p></div>';
+      $("spcSky").innerHTML = h;
+      $("spcDayLab").textContent = wd(mid) + ", " + dm(mid);
+    };
+    var setDay = function (x) { var d = loc(x); $("spcDate").value = d.getUTCFullYear() + "-" + pad(d.getUTCMonth() + 1) + "-" + pad(d.getUTCDate()); sky(x); };
+    $("spcToday").onclick = function () { setDay(Date.now()); };
+    $("spcTom").onclick = function () { setDay(Date.now() + DAY); };
+    $("spcDate").onchange = function () { var v = this.value.split("-"); if (v.length === 3) sky(Date.UTC(+v[0], +v[1] - 1, +v[2], 12) - S.TZ * HOUR); };
+    setDay(Date.now());
+  }
+
+  // ================= Sky calendar (space/events/)
+  if ($("spcEv")) {
+    var lastMon = -1;
+    $("spcEv").innerHTML = eventList(+$("spcEv").dataset.days || 120).map(function (e) {
+      var mo = loc(e.t).getUTCMonth(), head = mo !== lastMon ? '<li class="spc-mh">' + esc(D.monf[mo]) + '</li>' : '';
+      lastMon = mo;
+      return head + '<li class="' + (e.cls || "") + '"><span class="spc-ed"><b>' + esc(evDate(e)) + '</b><small>' + (e.night ? t.night : wd(e.t) + (e.tm ? " · " + hm(e.t) : "")) + '</small></span>' +
         '<span class="spc-ei">' + e.ic + '</span><span><b>' + esc(e.h) + '</b><small>' + esc(e.p) + '</small></span></li>';
     }).join("");
   }
-  events();
 
-  // ---- NASA picture of the day (kept on the device for the day, so the free key is not used up)
-  function apod() {
-    var box = $("spcApod"), key = "spc_apod_v1", day = loc(Date.now()).toISOString().slice(0, 10);
-    function fail() { box.innerHTML = '<p class="spc-soft">' + t.apod_err + ' <a href="https://apod.nasa.gov/apod/astropix.html" target="_blank" rel="noopener">apod.nasa.gov</a></p>'; }
-    function ok(u) { return typeof u === "string" && /^https:\/\//.test(u); }
-    function show(j) {
+  // ================= NASA picture of the day (space/picture/), kept on the device per date
+  if ($("spcApod")) {
+    var box = $("spcApod"), today = loc(Date.now()).toISOString().slice(0, 10), cur = today;
+    var ok = function (u) { return typeof u === "string" && /^https:\/\//.test(u); };
+    var fail = function () { box.innerHTML = '<p class="spc-soft">' + t.apod_err + ' <a href="https://apod.nasa.gov/apod/astropix.html" target="_blank" rel="noopener">apod.nasa.gov</a></p>'; };
+    var show = function (j) {
       var img = j.media_type === "image" ? j.url : j.thumbnail_url, link = ok(j.hdurl) ? j.hdurl : j.url;
       if (!ok(img) && !ok(link)) return fail();
       var pic = ok(img) ? '<a class="spc-apic" href="' + esc(ok(link) ? link : img) + '" target="_blank" rel="noopener"><img src="' + esc(img) + '" alt="' + esc(j.title) + '" loading="lazy">' +
         (j.media_type === "video" ? '<span class="spc-play">▶</span>' : '') + '</a>' : '<p><a href="' + esc(link) + '" target="_blank" rel="noopener">▶ ' + t.apod_video + '</a></p>';
       box.innerHTML = pic + '<div class="spc-atx"><span class="spc-lab">' + esc(j.date) + (j.copyright ? ' · © ' + esc(String(j.copyright).trim()) : ' · NASA') + '</span><h3>' + esc(j.title) + '</h3>' +
-        '<details><summary>' + t.apod_more + '</summary>' + (D.lang !== "en" ? '<p class="spc-soft">' + t.apod_en + '</p>' : '') + '<p>' + esc(j.explanation) + '</p></details>' +
+        (D.lang !== "en" ? '<p class="spc-soft">' + t.apod_en + '</p>' : '') + '<p>' + esc(j.explanation) + '</p>' +
         '<p><a href="https://apod.nasa.gov/apod/astropix.html" target="_blank" rel="noopener">apod.nasa.gov →</a></p></div>';
-    }
-    try { var c = JSON.parse(localStorage.getItem(key) || "null"); if (c && c.day === day && c.j) return show(c.j); } catch (e) {}
-    fetch("https://api.nasa.gov/planetary/apod?thumbs=true&api_key=" + encodeURIComponent(D.key))
-      .then(function (r) { if (!r.ok) throw r.status; return r.json(); })
-      .then(function (j) { try { localStorage.setItem(key, JSON.stringify({ day: day, j: j })); } catch (e) {} show(j); })
-      .catch(fail);
+    };
+    var load = function (day) {
+      cur = day; $("spcApodNext").disabled = day >= today;
+      box.innerHTML = '<p class="spc-soft">' + t.loading + '</p>';
+      var c = store("spc_apod_" + day); if (c && c.title) return show(c);
+      fetch("https://api.nasa.gov/planetary/apod?thumbs=true&date=" + day + "&api_key=" + encodeURIComponent(D.key))
+        .then(function (r) { if (!r.ok) throw r.status; return r.json(); })
+        .then(function (j) { store("spc_apod_" + day, j); show(j); }).catch(fail);
+    };
+    var shift = function (n) { var d = new Date(Date.parse(cur + "T12:00:00Z") + n * DAY).toISOString().slice(0, 10); if (d <= today) load(d); };
+    $("spcApodPrev").onclick = function () { shift(-1); };
+    $("spcApodNext").onclick = function () { shift(1); };
+    load(today);
   }
-  apod();
 
-  // ---- where is the ISS now? (api.wheretheiss.at, every 5 seconds while the page is open)
-  var trail = [], NS = "http://www.w3.org/2000/svg", issOn = false, issT = null, fails = 0;
-  function xy(lat, lon) { return [lon + 180, 90 - lat]; }
-  function line(pts) {                       // polyline split where it wraps round the map edge
-    var d = "", last = null;
-    pts.forEach(function (p) { var q = xy(p[0], p[1]); d += (last && Math.abs(q[0] - last[0]) < 180 ? "L" : "M") + q[0].toFixed(1) + " " + q[1].toFixed(1); last = q; });
-    return d;
-  }
-  function night() {                         // the half of the Earth where it is night now
-    var now = Date.now(), s = S.sun(now), e = S.eq(s.lon, 0, now), sl = ((e.ra - S.gmst(now) + 540) % 360) - 180, td = Math.tan(e.dec * Math.PI / 180), d = "";
-    for (var lo = -180; lo <= 180; lo += 4) {
-      var la = Math.atan(-Math.cos((lo - sl) * Math.PI / 180) / td) * 180 / Math.PI;
-      d += (lo === -180 ? "M" : "L") + (lo + 180) + " " + (90 - la).toFixed(1);
-    }
-    var edge = e.dec > 0 ? 180 : 0;
-    $("spcNight").setAttribute("d", d + "L360 " + edge + "L0 " + edge + "Z");
-  }
-  function iss() {
-    if (!issOn || document.hidden) return;
-    fetch("https://api.wheretheiss.at/v1/satellites/25544").then(function (r) { if (!r.ok) throw r.status; return r.json(); }).then(function (j) {
-      fails = 0;
-      var la = +j.latitude, lo = +j.longitude, dist = S.gc(S.LAT, S.LON, la, lo), p = xy(la, lo);
-      trail.push([la, lo]); if (trail.length > 180) trail.shift();
-      $("spcTrail").setAttribute("d", line(trail));
-      $("spcIss").setAttribute("transform", "translate(" + p[0].toFixed(2) + " " + p[1].toFixed(2) + ")");
-      $("spcIss").style.display = "";
-      $("spcIssSt").innerHTML =
-        '<div><small>' + t.iss_pos + '</small><b>' + Math.abs(la).toFixed(1) + '°' + (la >= 0 ? t.N : t.S) + ', ' + Math.abs(lo).toFixed(1) + '°' + (lo >= 0 ? t.E : t.W) + '</b></div>' +
-        '<div><small>' + t.iss_alt + '</small><b>' + Math.round(j.altitude) + ' km</b></div>' +
-        '<div><small>' + t.iss_spd + '</small><b>' + Math.round(j.velocity).toLocaleString("ru-RU") + ' km/h</b></div>' +
-        '<div><small>' + t.iss_dist + '</small><b>' + Math.round(dist).toLocaleString("ru-RU") + ' km</b></div>';
-      $("spcIssNote").textContent = (dist < 2200 ? "🎉 " + t.iss_near + " " : "") + (j.visibility === "eclipsed" ? t.iss_shadow : t.iss_sun);
-    }).catch(function () { if (++fails >= 3) $("spcIssNote").textContent = t.iss_err; });
-  }
-  function issStart() {
-    if (issOn) return; issOn = true; night(); iss(); issT = setInterval(iss, 5000); setInterval(night, 60000);
-    var now = Math.floor(Date.now() / 1000), ts = []; for (var k = 1; k <= 10; k++) ts.push(now + k * 540);
-    fetch("https://api.wheretheiss.at/v1/satellites/25544/positions?units=kilometers&timestamps=" + ts.join(","))
-      .then(function (r) { return r.ok ? r.json() : []; })
-      .then(function (a) { if (a && a.length) $("spcNext").setAttribute("d", line([trail[trail.length - 1] || [a[0].latitude, a[0].longitude]].concat(a.map(function (q) { return [q.latitude, q.longitude]; })))); })
-      .catch(function () {});
-  }
-  if ("IntersectionObserver" in window) {
-    new IntersectionObserver(function (es, o) { if (es[0].isIntersecting) { issStart(); o.disconnect(); } }, { rootMargin: "200px" }).observe($("spcMap"));
-  } else issStart();
-  document.addEventListener("visibilitychange", function () { if (!document.hidden && issOn) iss(); });
-
-  // ---- star map: only loaded on request (it is big for phones)
-  $("spcMapBtn").onclick = function () {
+  // ================= star map (space/star-map/)
+  if ($("spcStars")) {
     var f = document.createElement("iframe");
-    f.src = D.sky; f.title = t.star_h; f.loading = "lazy"; f.setAttribute("allowfullscreen", "");
-    var box = $("spcStars"); box.innerHTML = ""; box.appendChild(f); box.classList.add("on");
-  };
+    f.src = D.sky; f.title = t.star_h; f.setAttribute("allowfullscreen", "");
+    $("spcStars").appendChild(f);
+  }
+
+  // ================= the station's orbit data (TLE): two free sources, kept on the device for 6 hours
+  function getTle() {
+    var c = store("spc_tle_v1"), good = function (a, b) { return /^1 25544/.test(a) && /^2 25544/.test(b) ? { l1: a.trim(), l2: b.trim(), at: Date.now() } : null; };
+    if (c && Date.now() - c.at < 6 * HOUR) return Promise.resolve(c);
+    var src = [
+      function () { return fetch("https://celestrak.org/NORAD/elements/gp.php?CATNR=25544&FORMAT=TLE").then(function (r) { if (!r.ok) throw 0; return r.text(); })
+        .then(function (x) { var l = x.trim().split(/\r?\n/); return good(l[l.length - 2] || "", l[l.length - 1] || ""); }); },
+      function () { return fetch("https://api.wheretheiss.at/v1/satellites/25544/tles").then(function (r) { if (!r.ok) throw 0; return r.json(); })
+        .then(function (j) { return good(j.line1 || "", j.line2 || ""); }); }
+    ];
+    var tryN = function (n) {
+      if (n >= src.length) {
+        var old = c && Date.now() - ISSM.epoch(c.l1) < 10 * DAY ? c : D.tle && Date.now() - ISSM.epoch(D.tle[0]) < 10 * DAY ? { l1: D.tle[0], l2: D.tle[1], at: 0 } : null;
+        return old ? Promise.resolve(old) : Promise.reject();
+      }
+      return src[n]().then(function (r) { if (!r) throw 0; store("spc_tle_v1", r); return r; }).catch(function () { return tryN(n + 1); });
+    };
+    return tryN(0);
+  }
+  function allPasses(T) { return ISSM.passes(T.l1, T.l2, Date.now() - 12 * MIN, 10).filter(function (p) { return p.end > Date.now(); }); }
+  function bright(m) { return m < -3 ? t.mag3 : m < -2 ? t.mag2 : t.mag1; }
+
+  // ================= hub (space/): tonight at a glance
+  if ($("spcGlance")) {
+    var now = Date.now(), ph = S.phase(now), sr = S.riseSet(S.sunPos, -0.833, now), dk = S.dark(S.dayStart(now) + 12 * HOUR), ev = eventList(60)[0];
+    $("spcGMoon").innerHTML = moonSvg(ph.elong, 56) + '<div><span class="spc-lab">' + t.moon + '</span><b>' + t.ph[ph.key] + '</b><small>' + Math.round(ph.illum * 100) + '% ' + t.lit.toLowerCase() + '</small></div>';
+    $("spcGSun").innerHTML = '<div><span class="spc-lab">' + t.tonight + '</span><b>🌇 ' + hm(sr.set) + '</b><small>' + t.dark + ': ' + hm(dk.from) + '</small></div>';
+    $("spcGEv").innerHTML = ev ? '<div><span class="spc-lab">' + t.next_ev + '</span><b>' + ev.ic + ' ' + esc(ev.h) + '</b><small>' + esc(evDate(ev)) + '</small></div>' : '';
+    if (window.satellite) getTle().then(function (T) {
+      var n = allPasses(T).filter(function (p) { return p.vis; })[0];
+      $("spcGIss").innerHTML = '<div><span class="spc-lab">🛰️ ' + t.iss_g + '</span>' + (n ? '<b>' + esc(dayWord(n.v.start)) + ', ' + hm(n.v.start) + '</b><small>' + dirw(n.v.az0) + ' → ' + dirw(n.v.az1) + ' · ' + Math.round(n.v.max.el) + '°</small>'
+        : '<b>—</b><small>' + t.iss_none_s + '</small>') + '</div>';
+    }).catch(function () { $("spcGIss").innerHTML = '<div><span class="spc-lab">🛰️ ' + t.iss_g + '</span><b>→</b><small>' + t.iss_open + '</small></div>'; });
+  }
+
+  // ================= ISS passes over Kegeyli (space/iss/)
+  var NS = "http://www.w3.org/2000/svg";
+  function domeXY(az, el, r) { var d = (90 - Math.max(el, 0)) / 90 * r, a = az * Math.PI / 180; return [-Math.sin(a) * d, -Math.cos(a) * d]; }   // N up, E left (sky overhead)
+  function dome(p) {
+    var r = 100, g = '<svg viewBox="-128 -128 256 256" class="spc-dome" role="img" aria-label="' + esc(t.dome_aria) + '"><defs><radialGradient id="spcDg"><stop offset="0" stop-color="#1e3a8a"/><stop offset="1" stop-color="#0b1330"/></radialGradient>' +
+      '<marker id="spcAr" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#fde047"/></marker></defs>' +
+      '<circle r="' + r + '" fill="url(#spcDg)" stroke="#475569"/>';
+    [30, 60].forEach(function (e) { g += '<circle r="' + ((90 - e) / 90 * r).toFixed(1) + '" fill="none" stroke="rgba(148,163,184,.25)" stroke-dasharray="2 3"/>'; });
+    g += '<path d="M0 -' + r + 'V' + r + 'M-' + r + ' 0H' + r + '" stroke="rgba(148,163,184,.18)"/>';
+    g += '<text x="3" y="' + (-(60 / 90) * r + 10).toFixed(0) + '" class="spc-dt">30°</text><text x="3" y="' + (-(30 / 90) * r + 10).toFixed(0) + '" class="spc-dt">60°</text>';
+    D.dir4.forEach(function (n, k) { var q = domeXY(k * 90, 0, r + 16); g += '<text x="' + q[0].toFixed(1) + '" y="' + (q[1] + 5).toFixed(1) + '" class="spc-dn">' + esc(n) + '</text>'; });
+    var segs = [], cur = null;
+    p.path.forEach(function (q) { if (!cur || cur.v !== q[2]) { if (cur) cur.pts.push(q); cur = { v: q[2], pts: cur ? [cur.pts[cur.pts.length - 1]] : [] }; segs.push(cur); } cur.pts.push(q); });
+    segs.forEach(function (s) {
+      var d = s.pts.map(function (q, k) { var xy = domeXY(q[0], q[1], r); return (k ? "L" : "M") + xy[0].toFixed(1) + " " + xy[1].toFixed(1); }).join("");
+      g += '<path d="' + d + '" class="' + (s.v ? "spc-pv" : "spc-pi") + '"' + (s.v ? ' marker-end="url(#spcAr)"' : '') + '/>';
+    });
+    if (p.v) {
+      var a = domeXY(p.v.az0, p.v.el0, r), m = domeXY(p.v.max.az, p.v.max.el, r), b = domeXY(p.v.az1, p.v.el1, r);
+      g += '<circle cx="' + a[0].toFixed(1) + '" cy="' + a[1].toFixed(1) + '" r="4.5" class="spc-p0"/><circle cx="' + m[0].toFixed(1) + '" cy="' + m[1].toFixed(1) + '" r="5.5" class="spc-pm"/>' +
+        '<text x="' + (m[0] + 9).toFixed(1) + '" y="' + (m[1] + 4).toFixed(1) + '" class="spc-dl">' + Math.round(p.v.max.el) + '°</text>' +
+        '<circle cx="' + b[0].toFixed(1) + '" cy="' + b[1].toFixed(1) + '" r="3.5" class="spc-p1"/>';
+    }
+    return g + '<circle r="2" fill="#94a3b8"/></svg>';
+  }
+  function ics(p) {
+    var f = function (x) { return new Date(x).toISOString().replace(/[-:]/g, "").slice(0, 15) + "Z"; }, v = p.v;
+    var desc = t.ics_desc.replace("{a}", dirw(v.az0)).replace("{m}", dirw(v.max.az) + " (" + Math.round(v.max.el) + "°)").replace("{b}", dirw(v.az1));
+    var txt = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//kegeyliqm.uz//space//EN", "BEGIN:VEVENT", "UID:iss-" + v.start + "@kegeyliqm.uz", "DTSTAMP:" + f(Date.now()),
+      "DTSTART:" + f(v.start - 2 * MIN), "DTEND:" + f(v.end + MIN), "SUMMARY:🛰️ " + t.ics_title, "LOCATION:Kegeyli", "DESCRIPTION:" + desc.replace(/[,;]/g, "\\$&"), "URL:" + location.href.split("#")[0],
+      "BEGIN:VALARM", "TRIGGER:-PT10M", "ACTION:DISPLAY", "DESCRIPTION:" + t.ics_title, "END:VALARM", "END:VEVENT", "END:VCALENDAR"].join("\r\n");
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([txt], { type: "text/calendar" })); a.download = "iss-kegeyli-" + loc(v.start).toISOString().slice(0, 10) + ".ics";
+    document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+  }
+  if ($("spcPass")) {
+    var P = [], sel = null, tick = null, nextVis = null;
+    var card = function (p, isNext) {
+      sel = p;
+      if (!p) { $("spcPass").innerHTML = '<div class="spc-pc-none"><span>🌤️</span><div><b>' + t.iss_none + '</b><p>' + t.iss_none_p + '</p></div></div>'; return; }
+      var v = p.v, mins = Math.max(1, Math.round((v.end - v.start) / MIN));
+      $("spcPass").innerHTML =
+        '<div class="spc-pc-l"><span class="spc-lab">' + (isNext ? t.iss_next : t.iss_sel) + '</span>' +
+        '<h3 class="spc-pc-d">' + esc(dayWord(v.start)) + '</h3><div class="spc-pc-t">' + hm(v.start) + '<span> → ' + hm(v.end) + '</span></div>' +
+        '<p class="spc-cd" id="spcCd" aria-live="off"></p>' +
+        '<ol class="spc-steps">' +
+        '<li><i>1</i><b>' + t.st_appear + '</b><span>' + hm(v.start) + '</span><small>' + dirw(v.az0) + ', ' + Math.round(v.el0) + '°</small></li>' +
+        '<li class="m"><i>2</i><b>' + t.st_high + '</b><span>' + hm(v.max.t) + '</span><small>' + dirw(v.max.az) + ', ' + Math.round(v.max.el) + '°</small></li>' +
+        '<li><i>3</i><b>' + t.st_gone + '</b><span>' + hm(v.end) + '</span><small>' + dirw(v.az1) + ', ' + Math.round(v.el1) + '°</small></li></ol>' +
+        '<div class="spc-chips"><span>⏱️ ' + mins + ' ' + t.min + '</span><span>✨ ' + bright(v.mag) + '</span>' + (v.max.el >= 60 ? '<span>🎯 ' + t.overhead + '</span>' : '') + '</div>' +
+        '<div class="spc-acts"><button type="button" class="btn p" id="spcIcs">📅 ' + t.add_cal + '</button>' +
+        '<a class="btn" target="_blank" rel="noopener" href="https://t.me/share/url?url=' + encodeURIComponent(location.href.split("#")[0]) + '&text=' +
+        encodeURIComponent("🛰️ " + t.share_txt.replace("{d}", dayWord(v.start) + " " + hm(v.start)).replace("{a}", dirw(v.az0)).replace("{b}", dirw(v.az1))) + '">📤 Telegram</a>' +
+        (isNext ? '' : '<button type="button" class="btn" id="spcBack">↺ ' + t.iss_back + '</button>') + '</div></div>' +
+        '<div class="spc-pc-r">' + dome(p) + '<p class="spc-soft">' + t.dome_tip + '</p></div>';
+      $("spcIcs").onclick = function () { ics(p); };
+      if ($("spcBack")) $("spcBack").onclick = function () { card(nextVis, true); list(); };
+      countdown();
+    };
+    var countdown = function () {
+      var el = $("spcCd"); if (!el || !sel || !sel.v) return;
+      var now = Date.now(), v = sel.v, s;
+      if (now >= v.start - MIN && now <= v.end) { el.className = "spc-cd now"; el.textContent = "👀 " + t.look_now; return; }
+      if (now > v.end) { el.className = "spc-cd"; el.textContent = ""; return; }
+      var x = Math.floor((v.start - now) / 1000), dd = Math.floor(x / 86400), hh = Math.floor(x % 86400 / 3600), mm = Math.floor(x % 3600 / 60), ss = x % 60;
+      s = (dd ? dd + " " + t.dshort + " " : "") + (dd || hh ? hh + " " + t.h + " " : "") + pad(mm) + " " + t.min + " " + pad(ss) + " " + t.sec;
+      el.className = "spc-cd" + (x < 900 ? " soon" : ""); el.textContent = "⏳ " + t.in_t.replace("{x}", s);
+    };
+    var list = function () {
+      var all = $("spcAll").checked, ps = P.filter(function (p) { return all || p.vis; }), last = -1, h = "";
+      ps.forEach(function (p) {
+        var x = p.vis ? p.v.start : p.start, d0 = S.dayStart(x);
+        if (d0 !== last) { h += '<li class="spc-ph">' + esc(dayWord(x)) + '</li>'; last = d0; }
+        var e = p.vis ? p.v.max.el : p.max.el, badge = p.vis ? '<em class="v">✨ ' + t.b_vis + '</em>' : p.day ? '<em>☀️ ' + t.b_day + '</em>' : '<em>🌑 ' + t.b_shadow + '</em>';
+        h += '<li><button type="button" class="spc-pr' + (p.vis ? " v" : "") + (sel === p ? " on" : "") + '" data-i="' + P.indexOf(p) + '"' + (p.vis ? "" : " disabled") + '>' +
+          '<span class="spc-pt"><b>' + hm(x) + '</b><small>' + (p.vis ? Math.max(1, Math.round((p.v.end - p.v.start) / MIN)) : Math.round((p.end - p.start) / MIN)) + ' ' + t.min + '</small></span>' +
+          '<span class="spc-pd">' + dirw(p.vis ? p.v.az0 : p.az0) + ' → ' + dirw(p.vis ? p.v.az1 : p.az1) + '<span class="spc-eb"><i style="width:' + Math.round(e / 90 * 100) + '%"></i></span><small>' + t.max_h + ' ' + Math.round(e) + '°</small></span>' +
+          badge + '</button></li>';
+      });
+      $("spcPasses").innerHTML = h || '<li class="spc-soft">' + t.iss_none_p + '</li>';
+      Array.prototype.forEach.call($("spcPasses").querySelectorAll("button[data-i]"), function (b) {
+        b.onclick = function () { card(P[+b.dataset.i], P[+b.dataset.i] === nextVis); list(); $("spcPass").scrollIntoView({ behavior: "smooth", block: "start" }); };
+      });
+      var nv = P.filter(function (p) { return p.vis; }).length;
+      $("spcCount").textContent = t.n_vis.replace("{n}", nv);
+    };
+    $("spcAll").onchange = list;
+    getTle().then(function (T) {
+      P = allPasses(T); nextVis = P.filter(function (p) { return p.vis; })[0] || null;
+      card(nextVis, true); list(); tick = setInterval(countdown, 1000);
+      var age = Math.max(0, Math.round((Date.now() - ISSM.epoch(T.l1)) / HOUR));
+      $("spcTle").textContent = t.tle_note.replace("{h}", age);
+    }).catch(function () { $("spcPass").innerHTML = '<p class="spc-soft">' + t.tle_err + ' <a href="https://spotthestation.nasa.gov/" target="_blank" rel="noopener">Spot the Station</a></p>'; $("spcPasses").innerHTML = ""; });
+  }
+
+  // ================= where is the ISS now? (live map, every 5 seconds while the page is open)
+  if ($("spcMap")) {
+    var trail = [], issOn = false, fails = 0;
+    var xy = function (lat, lon) { return [lon + 180, 90 - lat]; };
+    var line = function (pts) {
+      var d = "", last = null;
+      pts.forEach(function (p) { var q = xy(p[0], p[1]); d += (last && Math.abs(q[0] - last[0]) < 180 ? "L" : "M") + q[0].toFixed(1) + " " + q[1].toFixed(1); last = q; });
+      return d;
+    };
+    var night = function () {
+      var now = Date.now(), s = S.sun(now), e = S.eq(s.lon, 0, now), sl = ((e.ra - S.gmst(now) + 540) % 360) - 180, td = Math.tan(e.dec * Math.PI / 180), d = "";
+      for (var lo = -180; lo <= 180; lo += 4) d += (lo === -180 ? "M" : "L") + (lo + 180) + " " + (90 - Math.atan(-Math.cos((lo - sl) * Math.PI / 180) / td) * 180 / Math.PI).toFixed(1);
+      var edge = e.dec > 0 ? 180 : 0;
+      $("spcNight").setAttribute("d", d + "L360 " + edge + "L0 " + edge + "Z");
+    };
+    var iss = function () {
+      if (!issOn || document.hidden) return;
+      fetch("https://api.wheretheiss.at/v1/satellites/25544").then(function (r) { if (!r.ok) throw r.status; return r.json(); }).then(function (j) {
+        fails = 0;
+        var la = +j.latitude, lo = +j.longitude, dist = S.gc(S.LAT, S.LON, la, lo), p = xy(la, lo);
+        trail.push([la, lo]); if (trail.length > 180) trail.shift();
+        $("spcTrail").setAttribute("d", line(trail));
+        $("spcIss").setAttribute("transform", "translate(" + p[0].toFixed(2) + " " + p[1].toFixed(2) + ")");
+        $("spcIss").style.display = "";
+        $("spcIssSt").innerHTML =
+          '<div><small>' + t.iss_pos + '</small><b>' + Math.abs(la).toFixed(1) + '°' + (la >= 0 ? t.N : t.S) + ', ' + Math.abs(lo).toFixed(1) + '°' + (lo >= 0 ? t.E : t.W) + '</b></div>' +
+          '<div><small>' + t.iss_alt + '</small><b>' + Math.round(j.altitude) + ' km</b></div>' +
+          '<div><small>' + t.iss_spd + '</small><b>' + Math.round(j.velocity).toLocaleString("ru-RU") + ' km/h</b></div>' +
+          '<div><small>' + t.iss_dist + '</small><b>' + Math.round(dist).toLocaleString("ru-RU") + ' km</b></div>';
+        $("spcIssNote").textContent = (dist < 2200 ? "🎉 " + t.iss_near + " " : "") + (j.visibility === "eclipsed" ? t.iss_shadow : t.iss_sun);
+      }).catch(function () { if (++fails >= 3) $("spcIssNote").textContent = t.iss_err; });
+    };
+    var issStart = function () {
+      if (issOn) return; issOn = true; night(); iss(); setInterval(iss, 5000); setInterval(night, 60000);
+      var now = Math.floor(Date.now() / 1000), ts = []; for (var k = 1; k <= 10; k++) ts.push(now + k * 540);
+      fetch("https://api.wheretheiss.at/v1/satellites/25544/positions?units=kilometers&timestamps=" + ts.join(","))
+        .then(function (r) { return r.ok ? r.json() : []; })
+        .then(function (a) { if (a && a.length) $("spcNext").setAttribute("d", line([trail[trail.length - 1] || [a[0].latitude, a[0].longitude]].concat(a.map(function (q) { return [q.latitude, q.longitude]; })))); })
+        .catch(function () {});
+    };
+    if ("IntersectionObserver" in window) new IntersectionObserver(function (es, o) { if (es[0].isIntersecting) { issStart(); o.disconnect(); } }, { rootMargin: "200px" }).observe($("spcMap"));
+    else issStart();
+    document.addEventListener("visibilitychange", function () { if (!document.hidden && issOn) iss(); });
+  }
 })();
 """
+T.update({
+ "glance_h": L("Qısqasha", "At a glance", "Qisqacha", "Коротко"),
+ "explore_h": L("Kosmos múyeshin aralap kór", "Explore the space corner", "Kosmos burchagini aylanib chiq", "Разделы уголка космоса"),
+ "more_h": L("Kosmos múyeshinde jáne", "More in the space corner", "Kosmos burchagida yana", "Ещё в уголке космоса"),
+ "pass_h": L("Stanciyanı qashan kóriwge boladı?", "When can I see it?", "Stansiyani qachon ko‘rish mumkin?", "Когда её можно увидеть?"),
+ "pass_p": L("Keyingi 10 kúnde Kegeyli ústinen ótiwler. Kórinetuǵınların bas — aspanda jolın kóresiń.",
+             "Passes over Kegeyli in the next 10 days. Tap a visible one to see its path across the sky.",
+             "Keyingi 10 kunda Kegeyli ustidan o‘tishlar. Ko‘rinadiganini bos — osmondagi yo‘lini ko‘rasan.",
+             "Пролёты над Кегейли на 10 дней вперёд. Нажми на видимый — увидишь его путь по небу."),
+ "show_all": L("Kúndizgi hám sayadaǵı ótiwlerdi de kórset", "Also show daylight and shadow passes", "Kunduzgi va soyadagi o‘tishlarni ham ko‘rsat", "Показать и дневные пролёты"),
+ "calc": L("Esaplanıp atır…", "Working it out…", "Hisoblanmoqda…", "Считаем…"),
+ "how_h": L("Qalay baqlaw kerek", "How to watch", "Qanday kuzatish kerak", "Как наблюдать"),
+ "how": L(["Teleskop kerek emes — kóz jetkilikli.", "Stanciya jıltıramaytuǵın, tez qozǵalatuǵın jarqın juldızǵa uqsaydı. Samolettiń janıp-óshetuǵın shıraqları boladı, stanciyada joq.",
+           "5 minut aldın sırtqa shıq, kózlerińe qarańǵılıqqa úyreniwge waqıt ber.", "Kóriniw tárepke ashıq orın tańla: úyler hám teraklar jasırmasın."],
+          ["No telescope needed — your eyes are enough.", "It looks like a bright star that doesn't twinkle and moves steadily across the sky. Planes have blinking lights; the station doesn't.",
+           "Go out 5 minutes early so your eyes get used to the dark.", "Pick a spot with an open view in that direction, away from tall buildings and trees."],
+          ["Teleskop kerak emas — ko‘z yetarli.", "Stansiya miltillamaydigan, tez harakatlanadigan yorqin yulduzga o‘xshaydi. Samolyotning yonib-o‘chadigan chiroqlari bor, stansiyada yo‘q.",
+           "5 daqiqa oldin tashqariga chiq, ko‘zlaring qorong‘ilikka o‘rganib olsin.", "O‘sha tomonga ochiq joy tanla: uylar va daraxtlar to‘smasin."],
+          ["Телескоп не нужен — хватит глаз.", "Станция похожа на яркую немерцающую звезду, которая плавно плывёт по небу. У самолёта мигают огни, у станции — нет.",
+           "Выйди за 5 минут, чтобы глаза привыкли к темноте.", "Выбери место с открытым видом в ту сторону, без высоких домов и деревьев."]),
+ "why_h": L("Nege hár keshe kórinbeydi?", "Why not every night?", "Nega har kecha ko‘rinmaydi?", "Почему не каждую ночь?"),
+ "why_p": L("Stanciyanıń ózi jaqtı shıǵarmaydı — Quyash nurın shaǵılıstıradı. Sonlıqtan ol tek bizde qarańǵı, al stanciya ele Quyash nurında bolǵanda kórinedi: Quyash batqannan keyin hám shıǵıwdan aldın.",
+            "The station has no light of its own — it reflects sunlight. So we only see it when it's dark here but the station, 420 km up, is still in sunshine: soon after sunset or before sunrise.",
+            "Stansiyaning o‘zi yorug‘lik chiqarmaydi — Quyosh nurini qaytaradi. Shuning uchun u faqat bizda qorong‘i, stansiya esa hali Quyosh nurida bo‘lganda ko‘rinadi: Quyosh botgandan keyin va chiqishidan oldin.",
+            "Станция не светится сама — она отражает солнечный свет. Поэтому её видно, только когда у нас уже темно, а станция на высоте 420 км ещё освещена Солнцем: вскоре после заката или перед рассветом."),
+ "live_h": L("Stanciya dál házir qay jerde?", "Where is it right now?", "Stansiya aynan hozir qayerda?", "Где она прямо сейчас?"),
+ "prev": L("← Aldınǵı kún", "← Previous day", "← Oldingi kun", "← Предыдущий день"),
+ "next": L("Keyingi kún →", "Next day →", "Keyingi kun →", "Следующий день →"),
+ "ev_p12": L("Keyingi 12 ay: tolıq hám jańa aylar, juldız jawınları, máwsimler hám kosmos kúnleri. Jasıl — Ay kesent bermeytuǵın juldız jawını.",
+             "The next 12 months: full and new moons, meteor showers, seasons and space days. Green = a meteor shower with no moonlight in the way.",
+             "Keyingi 12 oy: to‘lin va yangi oylar, yulduz yomg‘irlari, fasllar va kosmos kunlari. Yashil — Oy xalaqit bermaydigan yulduz yomg‘iri.",
+             "Следующие 12 месяцев: полнолуния и новолуния, звездопады, сезоны и космические даты. Зелёным — звездопад без мешающей Луны."),
+})
 
 
 def _sky_url(lang):
@@ -455,45 +781,107 @@ def _sky_url(lang):
             "&gridlines_az=true&live=true&keyboard=false&lang=" + ("ru" if lang == "ru" else "en"))
 
 
-def body(i, lang, up, href):
-    t = {k: v[i] for k, v in T.items()}
+_TLE = []
+
+
+def _tle():
+    # latest orbit elements, fetched once per build (GitHub Actions can reach CelesTrak); the page fetches fresh ones
+    # itself and only falls back to these
+    if not _TLE:
+        try:
+            import urllib.request
+            with urllib.request.urlopen("https://celestrak.org/NORAD/elements/gp.php?CATNR=25544&FORMAT=TLE", timeout=8) as r:
+                ls = [x.strip() for x in r.read().decode().strip().splitlines()]
+            _TLE.append([ls[-2], ls[-1]] if len(ls) >= 2 and ls[-2].startswith("1 25544") and ls[-1].startswith("2 25544") else None)
+        except Exception:
+            _TLE.append(None)
+    return _TLE[0]
+
+
+def _data(i, lang):
     js = {k: v[i] for k, v in J.items()}
     js["ph"] = {k: v[i] for k, v in PH.items()}
     js["pl"] = {k: v[i] for k, v in PL.items()}
     js["se"] = {k: v[0][i] for k, v in SE.items()}
     js["se_p"] = {k: v[1][i] for k, v in SE.items()}
     js["q"] = {k: v[i] for k, v in Q.items()}
-    data = json.dumps({"t": js, "lang": lang, "key": APOD_KEY, "mon": MON[i], "wd": WD[i], "dir": DIR[i], "pc": PCOL, "sic": SIC,
-                       "met": [[m[0][i], m[1], m[2], m[3]] for m in MET], "sky": _sky_url(lang)}, ensure_ascii=False, separators=(",", ":"))
-    head = f'<div class="gmhero spc-hero"><span class="gmkick">🔭 {t["kick"]}</span><h2>{t["h"]}</h2><p>{t["p"]}</p></div>'
-    sky = (f'<section class="spc-sec"><div class="spc-top"><h2>🌙 {t["sky_h"]}: <span id="spcDayLab"></span></h2>'
-           f'<div class="spc-ctl"><button type="button" class="spc-b" id="spcToday">{t["today"]}</button><button type="button" class="spc-b" id="spcTom">{t["tom"]}</button>'
-           f'<input type="date" id="spcDate" aria-label="{t["date"]}"></div></div>'
-           f'<noscript><p>{t["nojs"]}</p></noscript><div class="spc-sky" id="spcSky"></div><p class="spc-soft">🕒 {t["times"]}</p></section>')
-    apod = (f'<section class="spc-sec"><h2>📸 {t["apod_h"]}</h2><div class="spc-apod" id="spcApod"><p class="spc-soft">{t["apod_load"]}</p></div></section>')
-    iss = (f'<section class="spc-sec"><h2>🛰️ {t["iss_h"]}</h2><p>{t["iss_p"]}</p>'
-           f'<div class="spc-map" id="spcMap"><svg viewBox="0 0 360 180" role="img" aria-label="{t["iss_h"]}"><rect width="360" height="180" class="spc-sea"/>'
-           f'<path class="spc-land" d="{LAND}"/><path id="spcNight" class="spc-night" d=""/>'
-           f'<path id="spcNext" class="spc-next" d=""/><path id="spcTrail" class="spc-trail" d=""/>'
-           f'<circle cx="239.61" cy="47.22" r="2.6" class="spc-home"/>'
-           f'<g id="spcIss" style="display:none"><circle r="5" class="spc-halo"/><rect x="-4.5" y="-1" width="9" height="2" rx=".5" fill="#e2e8f0"/><rect x="-1.4" y="-2" width="2.8" height="4" rx=".6" fill="#ef4444"/></g>'
-           f'</svg></div><div class="spc-iss" id="spcIssSt"></div><p class="spc-note" id="spcIssNote" role="status" aria-live="polite"></p>'
-           f'<p><a href="https://spotthestation.nasa.gov/" target="_blank" rel="noopener">👀 {t["iss_spot"]} →</a></p></section>')
-    stars = (f'<section class="spc-sec"><h2>✨ {t["star_h"]}</h2><p>{t["star_p"]}</p><div class="spc-stars" id="spcStars">'
-             f'<button type="button" class="btn p" id="spcMapBtn">🌌 {t["star_btn"]}</button></div>'
-             f'<p class="spc-soft">{t["star_alt"]} <a href="https://stellarium-web.org/" target="_blank" rel="noopener">Stellarium Web</a></p></section>')
-    ev = (f'<section class="spc-sec"><h2>📅 {t["ev_h"]}</h2><p>{t["ev_p"]}</p><ul class="spc-ev" id="spcEv"></ul></section>')
-    if OBS:
-        cards = "".join(
-            f'<figure class="spc-ob">' + (f'<img src="{up}photos/space/{ph}" alt="{tx[i]}" loading="lazy">' if ph else "")
-            + f'<figcaption><b>{nm}, {cl}</b><small>{d}</small><span>{tx[i]}</span></figcaption></figure>' for d, nm, cl, tx, ph in OBS)
-        obs = f'<div class="spc-obs">{cards}</div><p class="spc-soft">📷 {t["obs_empty"].split("! ", 1)[-1]}</p>'
-    else:
-        obs = f'<div class="gmidea"><span>📷</span><div><p>{t["obs_empty"]}</p><p class="spc-soft">💡 {t["obs_tip"]}</p></div></div>'
-    obs = f'<section class="spc-sec"><h2>🧑‍🚀 {t["obs_h"]}</h2>{obs}</section>'
-    links = "".join(f'<a class="spc-ln" href="{u}" target="_blank" rel="noopener"><span>{ic}</span><div><b>{n}</b><small>{d[i]}</small></div></a>' for u, ic, n, d in LINKS)
-    links += (f'<a class="spc-ln" href="{href("lab/")}"><span>🔬</span><div><b>{t["lab"]}</b></div></a>'
-              f'<a class="spc-ln" href="{href("games/")}"><span>🎮</span><div><b>{t["games"]}</b></div></a>')
-    learn = f'<section class="spc-sec"><h2>📚 {t["learn_h"]}</h2><div class="spc-links">{links}</div></section>'
-    return (head + sky + apod + iss + stars + ev + obs + learn
-            + f'<script>var SPD={data};</script><script>{MODEL}</script><script>{APP}</script>')
+    return json.dumps({"t": js, "lang": lang, "key": APOD_KEY, "mon": MON[i], "monf": MONF[i], "wd": WD[i], "dir": DIR[i], "dir4": DIR4[i], "pc": PCOL, "sic": SIC,
+                       "met": [[m[0][i], m[1], m[2], m[3]] for m in MET], "days": [[d[0][i], d[1], d[2], d[3], d[4][i]] for d in SDAYS],
+                       "sky": _sky_url(lang), "tle": _tle()}, ensure_ascii=False, separators=(",", ":"))
+
+
+def _more(sub, i, href, t):
+    chips = "".join(f'<a class="spc-chip{" on" if p[0] == sub else ""}" href="{href(p[0])}">{p[1]} {p[3][i]}</a>' for p in PAGES)
+    return f'<nav class="spc-more" aria-label="{t["more_h"]}"><a class="spc-chip home" href="{href(SUB)}">🔭 {T["h"][i]}</a>{chips}</nav>'
+
+
+def _map(t):
+    return (f'<div class="spc-map" id="spcMap"><svg viewBox="0 0 360 180" role="img" aria-label="{t["iss_h"]}"><rect width="360" height="180" class="spc-sea"/>'
+            f'<path class="spc-land" d="{LAND}"/><path id="spcNight" class="spc-night" d=""/>'
+            f'<path id="spcNext" class="spc-next" d=""/><path id="spcTrail" class="spc-trail" d=""/>'
+            f'<circle cx="239.61" cy="47.22" r="2.6" class="spc-home"/>'
+            f'<g id="spcIss" style="display:none"><circle r="5" class="spc-halo"/><rect x="-4.5" y="-1" width="9" height="2" rx=".5" fill="#e2e8f0"/><rect x="-1.4" y="-2" width="2.8" height="4" rx=".6" fill="#ef4444"/></g>'
+            f'</svg></div><div class="spc-iss" id="spcIssSt"></div><p class="spc-note" id="spcIssNote" role="status" aria-live="polite"></p>')
+
+
+def body(sub, i, lang, up, href):
+    t = {k: v[i] for k, v in T.items()}
+    sat = f'<script src="{up}files/vendor/satellite.min.js"></script>'
+    tail = f'<script>var SPD={_data(i, lang)};</script>'
+    model = f'<script>{MODEL}</script>'
+    app = f'<script>{APP}</script>'
+    nojs = f'<noscript><p>{t["nojs"]}</p></noscript>'
+    if sub == SUB:
+        head = f'<div class="gmhero spc-hero"><span class="gmkick">🔭 {t["kick"]}</span><h2>{t["h"]}</h2><p>{t["p"]}</p></div>'
+        glance = (f'<section class="spc-sec"><h2>👀 {t["glance_h"]}</h2>{nojs}<div class="spc-glance" id="spcGlance">'
+                  f'<a class="spc-g" id="spcGMoon" href="{href("space/tonight/")}"></a><a class="spc-g" id="spcGSun" href="{href("space/tonight/")}"></a>'
+                  f'<a class="spc-g iss" id="spcGIss" href="{href("space/iss/")}"><div><span class="spc-lab">🛰️ {J["iss_g"][i]}</span><b>…</b></div></a>'
+                  f'<a class="spc-g" id="spcGEv" href="{href("space/events/")}"></a></div></section>')
+        cards = "".join(f'<a class="gmcard on{" big" if p[0] == "space/iss/" else ""}" href="{href(p[0])}" style="--c:{p[2]}"><div class="gmic" style="--c:{p[2]}">{p[1]}</div>'
+                        f'<div class="gmtx"><h3>{p[3][i]}</h3><p>{p[4][i]}</p><span class="btn p gmbtn">→ {J["open"][i]}</span></div></a>' for p in PAGES)
+        explore = f'<section class="spc-sec"><h2>🧭 {t["explore_h"]}</h2><div class="gmgrid">{cards}</div></section>'
+        if OBS:
+            oc = "".join(
+                f'<figure class="spc-ob">' + (f'<img src="{up}photos/space/{ph}" alt="{tx[i]}" loading="lazy">' if ph else "")
+                + f'<figcaption><b>{nm}, {cl}</b><small>{d}</small><span>{tx[i]}</span></figcaption></figure>' for d, nm, cl, tx, ph in OBS)
+            obs = f'<div class="spc-obs">{oc}</div><p class="spc-soft">📷 {t["obs_empty"].split("! ", 1)[-1]}</p>'
+        else:
+            obs = f'<div class="gmidea"><span>📷</span><div><p>{t["obs_empty"]}</p><p class="spc-soft">💡 {t["obs_tip"]}</p></div></div>'
+        obs = f'<section class="spc-sec"><h2>🧑‍🚀 {t["obs_h"]}</h2>{obs}</section>'
+        links = "".join(f'<a class="spc-ln" href="{u}" target="_blank" rel="noopener"><span>{ic}</span><div><b>{n}</b><small>{d[i]}</small></div></a>' for u, ic, n, d in LINKS)
+        links += (f'<a class="spc-ln" href="{href("lab/")}"><span>🔬</span><div><b>{t["lab"]}</b></div></a>'
+                  f'<a class="spc-ln" href="{href("games/")}"><span>🎮</span><div><b>{t["games"]}</b></div></a>')
+        learn = f'<section class="spc-sec"><h2>📚 {t["learn_h"]}</h2><div class="spc-links">{links}</div></section>'
+        return head + glance + explore + obs + learn + tail + sat + model + app
+    more = _more(sub, i, href, t)
+    if sub == "space/tonight/":
+        inner = (f'<section class="spc-sec"><div class="spc-top"><h2>🌙 {t["sky_h"]}: <span id="spcDayLab"></span></h2>'
+                 f'<div class="spc-ctl"><button type="button" class="spc-b" id="spcToday">{t["today"]}</button><button type="button" class="spc-b" id="spcTom">{t["tom"]}</button>'
+                 f'<input type="date" id="spcDate" aria-label="{t["date"]}"></div></div>'
+                 f'{nojs}<div class="spc-sky" id="spcSky"></div><p class="spc-soft">🕒 {t["times"]}</p></section>')
+        return inner + more + tail + model + app
+    if sub == "space/iss/":
+        how = "".join(f"<li>{x}</li>" for x in t["how"])
+        inner = (f'<section class="spc-sec"><h2>🛰️ {t["pass_h"]}</h2><p>{t["pass_p"]}</p>{nojs}'
+                 f'<div class="spc-pc" id="spcPass" aria-live="polite"><p class="spc-soft">{t["calc"]}</p></div>'
+                 f'<div class="spc-plh"><b id="spcCount"></b><label class="spc-tg"><input type="checkbox" id="spcAll"> {t["show_all"]}</label></div>'
+                 f'<ul class="spc-pl" id="spcPasses"></ul><p class="spc-soft" id="spcTle"></p></section>'
+                 f'<div class="spc-two"><section class="spc-box"><h3>🔭 {t["how_h"]}</h3><ul>{how}</ul></section>'
+                 f'<section class="spc-box"><h3>❓ {t["why_h"]}</h3><p>{t["why_p"]}</p></section></div>'
+                 f'<section class="spc-sec"><h2>🌍 {t["live_h"]}</h2><p>{t["iss_p"]}</p>{_map(t)}'
+                 f'<p><a href="https://spotthestation.nasa.gov/" target="_blank" rel="noopener">👀 {t["iss_spot"]} →</a></p></section>')
+        return inner + more + tail + sat + model + app
+    if sub == "space/picture/":
+        inner = (f'<section class="spc-sec"><div class="spc-top"><h2>📸 {t["apod_h"]}</h2><div class="spc-ctl">'
+                 f'<button type="button" class="spc-b" id="spcApodPrev">{t["prev"]}</button><button type="button" class="spc-b" id="spcApodNext">{t["next"]}</button></div></div>'
+                 f'{nojs}<div class="spc-apod" id="spcApod"><p class="spc-soft">{t["apod_load"]}</p></div></section>')
+        return inner + more + tail + model + app
+    if sub == "space/star-map/":
+        inner = (f'<section class="spc-sec"><h2>✨ {t["star_h"]}</h2><p>{t["star_p"]}</p>{nojs}<div class="spc-stars on" id="spcStars"></div>'
+                 f'<p class="spc-soft">{t["star_alt"]} <a href="https://stellarium-web.org/" target="_blank" rel="noopener">Stellarium Web</a></p></section>')
+        return inner + more + tail + model + app
+    if sub == "space/events/":
+        inner = (f'<section class="spc-sec"><h2>📅 {PNAME[sub][i]}</h2><p>{t["ev_p12"]}</p>{nojs}<ul class="spc-ev" id="spcEv" data-days="366"></ul>'
+                 f'<p class="spc-soft">🕒 {t["times"]}</p></section>')
+        return inner + more + tail + model + app
+    return ""

@@ -48,6 +48,18 @@ Newest first. Each entry: what changed, and how to check it yourself.
 - STEM lab hub: new "Piston engine" card.
 - Check: kegeyliqm.uz/lab/engine/ → wait for "Ready" → Start → move the throttle (sound needs a tap/click first).
   Test: `python3 portal/tests/ui/check_enginesim.py` (needs a build).
+## 2026-12-08: Space corner split into pages; new "See the space station" page with pass times
+- space/ is now a hub: "at a glance" tiles (Moon, this evening, next ISS pass over Kegeyli, next sky event), cards to
+  the pages, students' observations and links. Pages: space/iss/, space/tonight/, space/picture/ (with previous/next
+  day), space/star-map/ (opens straight away), space/events/ (now 12 months, plus Cosmonautics Day, first Moon step,
+  World Space Week). Every page has a row of links to the others; the menu item stays lit on all of them.
+- space/iss/: the next time the International Space Station can be seen from Kegeyli with a live countdown, the
+  3 moments (appears / highest / disappears, time, direction, height), how long and how bright, its path drawn on a
+  sky dome, "Add to calendar" (.ics with a 10-minute reminder) and "Share on Telegram". Below: every pass for 10 days
+  (tap one to see it; daylight/shadow passes behind a tick box), how to watch, why not every night, and the live map.
+  Orbit maths: SGP4 (satellite.js, files/vendor/satellite.min.js) on CelesTrak orbit data, checked against skyfield
+  to within 1 second.
+- Check: kegeyliqm.uz/space/ → "See the space station". Test: `node portal/tests/unit/space_test.js`.
 
 ## 2026-12-08: New "Space corner" page (space/), in the Students menu next to Games
 - Tonight over Kegeyli: the Moon (drawn as it looks, % lit, moonrise/moonset, next full and new moon), sunrise and

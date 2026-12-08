@@ -59,7 +59,9 @@ the database schema or deleting data. Never commit secrets. Keep CHANGELOG.md up
   Runs in `files/enginesim/worker.js`; engine list `ENGINES`. Keep the credit + licence on the page. Test `check_enginesim.py`.
   **Electric circuits**: `_src/circuit.py` (lab/circuit/, prefix `ck-`, styles in style.css): physics in `MODEL` (nodal
   analysis, tested in `portal/tests/unit/circuit_test.js`), page code in `APP`; missions kept in localStorage (`ck_missions_v1`).
-- **Space corner**: `_src/space.py` (space/, prefix `spc-`, styles in style.css, menu next to Games). Sky maths in `MODEL`
+- **Space corner**: `_src/space.py` (hub space/ + sub-pages in `PAGES`: iss/, tonight/, picture/, star-map/, events/; prefix `spc-`,
+  styles in style.css, menu next to Games). ISS passes: `ISSM` in `MODEL`, SGP4 from `files/vendor/satellite.min.js` (satellite.js 5, MIT),
+  orbit data CelesTrak → wheretheiss.at → copy fetched at build time. Sky maths in `MODEL`
   (tested in `portal/tests/unit/space_test.js`), page code in `APP`; NASA picture of the day (`APOD_KEY`), ISS from
   api.wheretheiss.at, star map iframe from virtualsky.lco.global. Students' photos: list `OBS`, files in photos/space/.
 - **Games** (`games/`): hub `_src/games.py`, Maths sprint `sprint.py`, quiz games `gamepages.py` and the biology diagram
