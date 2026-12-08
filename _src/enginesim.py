@@ -111,10 +111,12 @@ ENGINES = [
  ("engines/atg-video-1/04_hayabusa.mr", "Suzuki Hayabusa · I4 · 1.3 L"),
  ("engines/atg-video-1/07_audi_i5.mr", "Audi 2.3 · inline-5"),
  ("engines/atg-video-2/03_2jz.mr", "Toyota 2JZ · I6 · 3.0 L"),
+ ("engines/bmw/M52B28.mr|M52B28", "BMW M52B28 · I6 · 2.8 L"),
  ("engines/atg-video-2/04_60_degree_v6.mr", "V6 · 60°"),
  ("engines/atg-video-2/06_even_fire_v6.mr", "V6 · even-fire"),
  ("engines/atg-video-2/05_odd_fire_v6.mr", "V6 · odd-fire"),
  ("engines/atg-video-2/07_gm_ls.mr", "GM LS · V8 · 5.3 L"),
+ ("engines/chevrolet/chev_truck_454.mr|chev_truck_454", "Chevrolet 454 big-block · V8 · 7.4 L"),
  ("engines/atg-video-2/08_ferrari_f136_v8.mr", "Ferrari F136 · V8 · 4.5 L"),
  ("engines/atg-video-2/10_lfa_v10.mr", "Lexus LFA 1LR-GUE · V10 · 4.8 L"),
  ("engines/atg-video-2/12_ferrari_412_t2.mr", "Ferrari 412 T2 (F1) · V12 · 3.0 L"),
@@ -122,6 +124,8 @@ ENGINES = [
  ("engines/atg-video-1/02_kohler_ch750.mr", "Kohler CH750 · V-twin (mower)"),
  ("engines/atg-video-1/01_honda_trx520.mr", "Honda TRX520 · 1 cylinder (ATV)"),
  ("engines/atg-video-1/08_radial_5.mr", "Radial-5 (aircraft)"),
+ ("engines/atg-video-2/09_radial_9.mr", "Radial-9 (aircraft)"),
+ ("engines/atg-video-2/11_merlin_v12.mr", "Rolls-Royce Merlin · V12 · 27 L (aircraft)"),
 ]
 
 LICENCE = open(__file__.replace("enginesim.py", "enginesim/LICENSE-engine-sim.txt"), encoding="utf-8").read().strip()
@@ -175,6 +179,9 @@ APP = r"""
 (function(){
 var D=ESD,T=D.t,$=function(i){return document.getElementById(i)},st=$('esSt');
 if(typeof WebAssembly!=='object'||typeof Worker!=='function'){st.textContent=T.nowasm;return}
+// weak devices (phones, ≤4 cores) start at a lower physics rate; afterwards the quality this device reached is remembered
+var weakDev=(navigator.hardwareConcurrency||4)<=4||(navigator.deviceMemory||8)<=3||/Android|iPhone|iPad|Mobile/.test(navigator.userAgent),q0=weakDev?0.75:1,qSaved=0;
+try{var savedQ=parseFloat(localStorage.getItem('es_quality'));if(savedQ>0.2&&savedQ<=1)q0=savedQ}catch(e){}
 var W=new Worker(D.wk),ac=null,node=null,gain=null,Q=[],qn=0,qi=0,info=null,S={rpm:0,gear:-1},thrSlider=0,thrKey=null,started=false,starterT=0,dynoOn=false,holdOn=false,dynoAt=0,stalled=false,lastName='';
 function fmt(x,d){return x.toFixed(d).replace('.',D.lang==='en'?'.':',')}
 /* ---- sound: on the browser's audio thread (worklet.js), fed straight from the engine worker ---- */
@@ -317,10 +324,10 @@ W.onmessage=function(e){var d=e.data;
   if(d.t==='ready'){st.textContent=T.ready;$('esStart').disabled=false}
   else if(d.t==='loaded'){if(d.rc){st.textContent=T.failed;return}info=d;G=null;VB=null;SC={cur:[],prev:[],lastA:-1,vmin:1,vmax:0,pmax:2e5};FIRE={ev:[],last:{},order:''};fuelPrev=null;started=true;$('esOff').disabled=false;
     st.textContent=d.name+' · '+d.cyl+' '+T.cyl+' · '+fmt(d.disp,1)+' L · '+T.redline+' '+Math.round(d.red)+' '+T.rpm;
-    W.postMessage({t:'ignition',v:1});W.postMessage({t:'throttle',v:thrSlider});crank(2200)}
+    W.postMessage({t:'ignition',v:1});W.postMessage({t:'throttle',v:thrSlider});crank()}
   else if(d.t==='audio'){Q.push(d.f);qn+=d.f.length;while(qn>44100*0.25&&Q.length>1){qn-=Q[0].length-qi;Q.shift();qi=0}if(ac&&ac.state==='suspended'&&!st.dataset.tap){st.dataset.tap=1;st.textContent+=' — '+T.tap}}
   else if(d.t==='geom'){G=parseGeom(d.g);if(d.sc)scopeIn(d.sc);firingIn(d.fi)}
-  else if(d.t==='stat'){S=d;$('esRpm').textContent=Math.round(d.rpm);$('esGear').textContent=d.gear<0?T.neutral:d.gear+1;
+  else if(d.t==='stat'){S=d;crankTick(d.rpm);if(Date.now()-qSaved>5000&&info){qSaved=Date.now();try{localStorage.setItem('es_quality',String(Math.min(1,d.q+0.05)))}catch(e){}}$('esRpm').textContent=Math.round(d.rpm);$('esGear').textContent=d.gear<0?T.neutral:d.gear+1;
     $('esKmh').textContent=Math.round(d.kmh);$('esMap').textContent=Math.round(d.map);$('esTq').textContent=Math.round(Math.max(0,d.tq));$('esKw').textContent=Math.round(Math.max(0,d.kw));$('esHp').textContent='kW · '+Math.round(Math.max(0,d.kw)*1.341)+' '+T.hp;
     // dyno curve: only once the dyno has caught the engine (speeds agree), averaged per 100 rpm
     if(d.dyno&&d.rpm>300&&Date.now()-dynoAt>1500&&Math.abs(d.rpm-d.dynoRpm)<Math.max(120,d.rpm*0.04)){var bk=Math.round(d.rpm/100)*100,dd=DY[cur]=DY[cur]||{},o=dd[bk];
@@ -332,12 +339,18 @@ W.onmessage=function(e){var d=e.data;
     if(info&&d.ign&&d.rpm<60&&!starting&&!stalled){stalled=true;lastName=st.textContent;st.textContent='⚠️ '+T.stalled;st.classList.add('warn')}
     else if(stalled&&d.rpm>300){stalled=false;st.textContent=lastName;st.classList.remove('warn')}}};
 W.onerror=function(){st.textContent=T.nowasm};
+W.postMessage({t:'hint',q:q0});
+// page hidden (other tab, phone locked): pause the engine and the sound, so no battery is used
+document.addEventListener('visibilitychange',function(){var h=document.hidden;W.postMessage({t:'pause',v:h});if(ac){if(h)ac.suspend();else ac.resume().then(link)}});
 /* ---- controls ---- */
-var starting=false;
-function crank(ms){starting=true;W.postMessage({t:'starter',v:1});clearTimeout(starterT);starterT=setTimeout(function(){W.postMessage({t:'starter',v:0});setTimeout(function(){starting=false},1500)},ms)}
+// Start: the starter keeps turning until the engine catches (big aircraft engines need several seconds), max 12 s
+var starting=false,crankT0=0,caughtT=0;
+function crank(){starting=true;crankT0=performance.now();caughtT=0;W.postMessage({t:'starter',v:1})}
+function crankTick(rpm){if(!starting||!crankT0)return;var now=performance.now();if(rpm>450){if(!caughtT)caughtT=now}else caughtT=0;
+  if((caughtT&&now-caughtT>400)||now-crankT0>12000){W.postMessage({t:'starter',v:0});crankT0=0;setTimeout(function(){starting=false},1500)}}
 function thr(){var v=thrKey!==null?thrKey:thrSlider;W.postMessage({t:'throttle',v:v});$('esThrV').textContent=Math.round(v*100)+'%'}
 var cur=null;
-$('esStart').onclick=function(){audio();if(ac)ac.resume();var p=$('esEng').value;if(p!==cur){cur=p;started=false;st.textContent=T.loading;W.postMessage({t:'pick',path:p})}else{W.postMessage({t:'ignition',v:1});crank(2200)}};
+$('esStart').onclick=function(){audio();if(ac)ac.resume();var p=$('esEng').value;if(p!==cur){cur=p;started=false;st.textContent=T.loading;W.postMessage({t:'pick',path:p})}else{W.postMessage({t:'ignition',v:1});crank()}};
 $('esEng').onchange=function(){if(cur)$('esStart').click()};
 $('esOff').onclick=function(){W.postMessage({t:'ignition',v:0})};
 $('esThr').oninput=function(){thrSlider=this.value/100;thr()};

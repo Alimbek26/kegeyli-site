@@ -40,9 +40,14 @@ cp $WORK/out/web/enginesim.* <repo>/files/enginesim/ && cp <repo>/_src/enginesim
 
 ## Engines
 
-Engines are the `.mr` scripts in `engine-sim/assets/engines/`; the page lists the ones that work in `ENGINES`
-(`_src/enginesim.py`). The 5 old scripts in `audi/`, `bmw/`, `chevrolet/`, `kohler/` use an older script format and do
-not load. The radial 9 and Merlin V12 load but need a longer start.
+Engines are the `.mr` scripts in `engine-sim/assets/engines/`; the page lists them in `ENGINES` (`_src/enginesim.py`).
+Most have their own `main()` (engine + car + gearbox). Older scripts only describe the engine: list them as
+`"file.mr|engine_node"` and the worker loads them with `set_engine(engine_node())` and the default car from bridge.cpp
+(in use: BMW M52B28, Chevrolet 454). Not used: audi/i5 (stalls at idle), kohler/ and chevrolet/engine_03_for_e1 (copies).
+The big aircraft engines (Radial-9, Merlin) need 3–6 s of cranking: the page keeps the starter on until the engine
+catches (max 12 s). The script compiler keeps its output in a static object; bridge.cpp clears it before each load.
 
 Speed: one second of a 4-cylinder engine at full quality takes about 0.7 s of one CPU core. The worker lowers the
-physics rate by itself on slow devices (shown as "quality" on the page) and raises it again when there is room.
+physics rate by itself on slow devices (shown as "quality" on the page) and raises it again when there is room;
+it never goes below what the engine needs (`setQ` in worker.js). Phones start at 75 %; the page remembers the quality
+reached (localStorage `es_quality`) and pauses the engine when the tab is hidden.
