@@ -2,6 +2,15 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-08: Import graduates of past years (Notion "Pitkeriwshiler")
+- **New database function `import_graduates()`** (portal/sql/36): an admin can add former pupils as
+  "graduated" without putting them into a class of this school year (the normal "admit" only does that).
+  Each one carries an import key, so running the same import twice adds nobody again.
+- Already imported from Notion for the 47 graduates who were in the portal: phones, parent phone, birth date
+  (private details), 26 certificates, 18 universities and 44 admission results (Universities → applications).
+  Certificates from Notion have no date; their note says so.
+- Check: `sh portal/tests/run.sh` (sql/36: 6 checks). In the portal: Students → status "Graduated".
+
 ## 2026-12-08: Student documents (for the graduates import)
 - **New table `student_documents`** (portal/sql/35): papers about a student kept in Cloudflare R2 — spravka,
   mandat, kvota, application, shahodatnama, certificate. Admins and the student's head teacher can see them;
