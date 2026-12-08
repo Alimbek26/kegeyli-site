@@ -2,7 +2,7 @@
 manager and staff views, 4 languages, phone (360 px) and desktop width.
 Fails on JavaScript errors, sideways scrolling on phones, or untranslated tk_ labels.
 Usage: python3 portal/tests/ui/check_tasks.py [output folder for screenshots]"""
-import http.server, json, os, socketserver, sys, threading
+import http.server, json, os, re, socketserver, sys, threading
 from datetime import datetime, timedelta, timezone
 from playwright.sync_api import sync_playwright
 
@@ -105,7 +105,7 @@ with sync_playwright() as p:
                 errs = []
                 pg.on('pageerror', lambda e: errs.append(str(e)))
                 pg.on('console', lambda m: m.type == 'error' and 'Failed to load resource' not in m.text and errs.append(m.text))
-                pg.route('**/supabase-js@2', lambda r: r.fulfill(body=FAKE, content_type='application/javascript'))
+                pg.route(re.compile(r'.*/supabase-js@2[^/]*$'), lambda r: r.fulfill(body=FAKE, content_type='application/javascript'))
                 pg.add_init_script(f"window.__D={json.dumps(data_for(me_id))};window.__ME={json.dumps({'id': me_id, 'mgr': bool(mgr), 'level': mgr if isinstance(mgr, str) else None})};localStorage.setItem('portal-lang','{lang}');")
                 for v in views:
                     pg.goto(f'http://127.0.0.1:{port}/portal/tasks.html#{v}')
@@ -127,7 +127,7 @@ with sync_playwright() as p:
                 for e in errs: problems.append(f'{lang} {width} {who}: JS error {e}')
                 pg.close()
         pg = br.new_page(viewport={'width': 390, 'height': 900})
-        pg.route('**/supabase-js@2', lambda r: r.fulfill(body=FAKE, content_type='application/javascript'))
+        pg.route(re.compile(r'.*/supabase-js@2[^/]*$'), lambda r: r.fulfill(body=FAKE, content_type='application/javascript'))
         pg.add_init_script(f"window.__D={json.dumps(data_for(DIR))};window.__ME={json.dumps({'id': DIR, 'mgr': True})};localStorage.setItem('portal-lang','{lang}');")
         errs = []; pg.on('pageerror', lambda e: errs.append(str(e)))
         pg.goto(f'http://127.0.0.1:{port}/portal/report.html?n=KQM-H-2026-0001&c=K7PX2M'); pg.wait_for_timeout(400)
@@ -139,7 +139,7 @@ with sync_playwright() as p:
     import zipfile
     for who, me_id, mgr in [('mgr', DIR, True), ('staff', T1, False)]:
         pg = br.new_page(viewport={'width': 1100, 'height': 1300}, accept_downloads=True)
-        pg.route('**/supabase-js@2', lambda r: r.fulfill(body=FAKE, content_type='application/javascript'))
+        pg.route(re.compile(r'.*/supabase-js@2[^/]*$'), lambda r: r.fulfill(body=FAKE, content_type='application/javascript'))
         pg.add_init_script(f"window.__D={json.dumps(data_for(me_id))};window.__ME={json.dumps({'id': me_id, 'mgr': mgr})};localStorage.setItem('portal-lang','kaa');window.print=()=>{{}};")
         errs = []; pg.on('pageerror', lambda e: errs.append(str(e)))
         pg.goto(f'http://127.0.0.1:{port}/portal/dashboard.html'); pg.wait_for_timeout(700)
@@ -163,7 +163,7 @@ with sync_playwright() as p:
         for e in errs: problems.append(f'stats: JS error {e}')
         pg.close()
     pg = br.new_page(viewport={'width': 1000, 'height': 1300})
-    pg.route('**/supabase-js@2', lambda r: r.fulfill(body=FAKE, content_type='application/javascript'))
+    pg.route(re.compile(r'.*/supabase-js@2[^/]*$'), lambda r: r.fulfill(body=FAKE, content_type='application/javascript'))
     pg.add_init_script(f"window.__D={json.dumps(data_for(DIR))};window.__ME={json.dumps({'id': DIR, 'mgr': True})};localStorage.setItem('portal-lang','kaa');window.print=()=>{{}};")
     pg.goto(f'http://127.0.0.1:{port}/portal/reports.html#r3'); pg.wait_for_timeout(500)
     if pg.locator('#docBox .doc-foot .slip-qr svg').count() != 1: problems.append('report document: no QR code')
@@ -175,7 +175,7 @@ with sync_playwright() as p:
     pg.close()
     # drafts: typed text survives a reload (new task, report editor); quick deadline buttons
     pg = br.new_page(viewport={'width': 1100, 'height': 1200})
-    pg.route('**/supabase-js@2', lambda r: r.fulfill(body=FAKE, content_type='application/javascript'))
+    pg.route(re.compile(r'.*/supabase-js@2[^/]*$'), lambda r: r.fulfill(body=FAKE, content_type='application/javascript'))
     pg.add_init_script(f"window.__D={json.dumps(data_for(DIR))};window.__ME={json.dumps({'id': DIR, 'mgr': True})};localStorage.setItem('portal-lang','en');")
     pg.goto(f'http://127.0.0.1:{port}/portal/tasks.html#new'); pg.wait_for_timeout(500)
     pg.fill('#fTitle', 'Dekabr esabatı'); pg.fill('#fDesc', 'Uzın tekst…'); pg.wait_for_timeout(700)
@@ -197,7 +197,7 @@ with sync_playwright() as p:
 
     # administrators: delete an accepted document with their password; record list; public check says "withdrawn"
     pg = br.new_page(viewport={'width': 1200, 'height': 1000})
-    pg.route('**/supabase-js@2', lambda r: r.fulfill(body=FAKE, content_type='application/javascript'))
+    pg.route(re.compile(r'.*/supabase-js@2[^/]*$'), lambda r: r.fulfill(body=FAKE, content_type='application/javascript'))
     pg.add_init_script(f"window.__D={json.dumps(data_for(DIR, 'admin'))};window.__ME={json.dumps({'id': DIR, 'mgr': True})};localStorage.setItem('portal-lang','kaa');")
     pg.goto(f'http://127.0.0.1:{port}/portal/tasks.html#archive'); pg.wait_for_timeout(600)
     if pg.locator('[data-deldoc]').count() < 1: problems.append('admin archive: no delete button')
@@ -213,13 +213,13 @@ with sync_playwright() as p:
     if pg.locator('.tk-deleted').count() != 1: problems.append('admin archive: no list of deleted documents')
     pg.close()
     pg = br.new_page(viewport={'width': 1200, 'height': 1000})
-    pg.route('**/supabase-js@2', lambda r: r.fulfill(body=FAKE, content_type='application/javascript'))
+    pg.route(re.compile(r'.*/supabase-js@2[^/]*$'), lambda r: r.fulfill(body=FAKE, content_type='application/javascript'))
     pg.add_init_script(f"window.__D={json.dumps(dict(data_for(DIR), verify={'result': 'valid'}))};window.__ME={json.dumps({'id': DIR, 'mgr': True})};localStorage.setItem('portal-lang','kaa');")
     pg.goto(f'http://127.0.0.1:{port}/portal/tasks.html#archive'); pg.wait_for_timeout(500)
     if pg.locator('[data-deldoc]').count(): problems.append('a non-admin director sees the delete-document button')
     pg.close()
     pg = br.new_page(viewport={'width': 900, 'height': 900})
-    pg.route('**/supabase-js@2', lambda r: r.fulfill(body=FAKE, content_type='application/javascript'))
+    pg.route(re.compile(r'.*/supabase-js@2[^/]*$'), lambda r: r.fulfill(body=FAKE, content_type='application/javascript'))
     pg.add_init_script(f"window.__D={json.dumps(dict(data_for(DIR), verify={'result': 'not_found'}, withdrawn={'result': 'withdrawn', 'report_no': 'KQM-H-2026-0009', 'withdrawn_at': iso(now)}))};window.__ME={json.dumps({'id': DIR, 'mgr': False})};localStorage.setItem('portal-lang','en');")
     pg.goto(f'http://127.0.0.1:{port}/portal/report.html?n=KQM-H-2026-0009&c=ABCDEF'); pg.wait_for_timeout(700)
     if 'Withdrawn' not in pg.inner_text('body'): problems.append('public check: a deleted document is not shown as withdrawn')
@@ -228,7 +228,7 @@ with sync_playwright() as p:
 
     # the author can delete an unsent draft (in-portal confirm box), never a sent one
     pg = br.new_page(viewport={'width': 1000, 'height': 1300})
-    pg.route('**/supabase-js@2', lambda r: r.fulfill(body=FAKE, content_type='application/javascript'))
+    pg.route(re.compile(r'.*/supabase-js@2[^/]*$'), lambda r: r.fulfill(body=FAKE, content_type='application/javascript'))
     pg.add_init_script(f"window.__D={json.dumps(data_for(T1))};window.__ME={json.dumps({'id': T1, 'mgr': False})};localStorage.setItem('portal-lang','en');")
     pg.goto(f'http://127.0.0.1:{port}/portal/reports.html#r1'); pg.wait_for_timeout(500)
     if pg.locator('#dDel').count() != 1: problems.append('draft: no delete button for the author')
@@ -244,7 +244,7 @@ with sync_playwright() as p:
     pg.close()
     # the printable acceptance slip with its QR code
     pg = br.new_page(viewport={'width': 1000, 'height': 1300})
-    pg.route('**/supabase-js@2', lambda r: r.fulfill(body=FAKE, content_type='application/javascript'))
+    pg.route(re.compile(r'.*/supabase-js@2[^/]*$'), lambda r: r.fulfill(body=FAKE, content_type='application/javascript'))
     pg.add_init_script(f"window.__D={json.dumps(data_for(DIR))};window.__ME={json.dumps({'id': DIR, 'mgr': True})};localStorage.setItem('portal-lang','kaa');window.print=()=>{{}};")
     pg.goto(f'http://127.0.0.1:{port}/portal/tasks.html#archive'); pg.wait_for_timeout(400)
     pg.click('[data-slip]'); pg.wait_for_timeout(200); pg.emulate_media(media='print')

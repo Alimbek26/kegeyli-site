@@ -8,6 +8,8 @@ let APPS = [], PAST = [], UNIS = {}, LETTERS = [], STUDENTS = {}, UCLS = {}, NAM
 const STAGES = ['considering', 'preparing', 'submitted', 'interview', 'offer', 'conditional', 'waitlist', 'rejected', 'withdrawn', 'enrolled'];
 const GROUPS = { plan: ['considering', 'preparing'], sent: ['submitted', 'interview'], result: ['offer', 'conditional', 'waitlist', 'rejected', 'withdrawn', 'enrolled'] };
 const GOOD = ['offer', 'conditional', 'enrolled'];
+// Uzbekistan admission result written in scholarship_note (Notion import, or typed by the counselor)
+const payKind = (a) => { const n = (a.scholarship_note || '').toLowerCase(); return /grant|грант/.test(n) ? 'grant' : /kvota|quota|квот/.test(n) ? 'kvota' : /kontrakt|contract|контракт/.test(n) ? 'kontrakt' : null; };
 const CHECK_DEFAULT = ['form', 'transcript', 'passport', 'tests', 'essay', 'letters', 'fee'];
 const CURRENCIES = ['USD', 'EUR', 'GBP', 'KRW', 'UZS', 'TRY', 'RUB', 'KZT', 'CNY', 'JPY', 'HUF', 'MYR'];
 const daysTo = (d) => d ? Math.round((new Date(d + 'T00:00:00') - new Date(new Date().toDateString())) / 86400000) : null;
@@ -436,21 +438,24 @@ function viewReport() {
   const f = JSON.parse(sessionStorage.getItem('un-r') || '{}');
   const y = f.y && years.map(String).includes(f.y) ? f.y : String(years[0] || new Date().getFullYear());
   const list = allApps().filter(a => String(a.intake_year) === y);
-  const byU = {}; list.forEach(a => { const k = a.university_id; byU[k] = byU[k] || { a: 0, o: 0, e: 0, s: [] }; byU[k].a += GROUPS.plan.includes(a.stage) ? 0 : 1; if (GOOD.includes(a.stage)) byU[k].o++; if (a.stage === 'enrolled') byU[k].e++; if (a.scholarship_amount && GOOD.includes(a.stage)) byU[k].s.push(money(a.scholarship_amount, a.scholarship_currency)); });
+  const byU = {}; list.forEach(a => { const k = a.university_id; byU[k] = byU[k] || { a: 0, o: 0, e: 0, s: [], pk: {} }; byU[k].a += GROUPS.plan.includes(a.stage) ? 0 : 1; if (GOOD.includes(a.stage)) byU[k].o++; if (a.stage === 'enrolled') byU[k].e++; if (a.scholarship_amount && GOOD.includes(a.stage)) byU[k].s.push(money(a.scholarship_amount, a.scholarship_currency));
+    const pk = GOOD.includes(a.stage) && payKind(a); if (pk) byU[k].pk[pk] = (byU[k].pk[pk] || 0) + 1; });
+  const pkN = (k) => list.filter(a => GOOD.includes(a.stage) && payKind(a) === k).length;
+  const pkTxt = (pk) => ['grant', 'kontrakt', 'kvota'].filter(k => pk[k]).map(k => `${t('un_pk_' + k)} ${pk[k]}`).join(' · ');
   const urows = Object.entries(byU).filter(([, v]) => v.a).sort((p, q) => q[1].o - p[1].o || q[1].a - p[1].a);
   const enrolled = list.filter(a => a.stage === 'enrolled');
   const applicants = new Set(list.filter(a => !GROUPS.plan.includes(a.stage)).map(a => a.student_id)).size;
   $('acts').innerHTML = `<select id="ry" class="un-sel">${(years.length ? years : [y]).map(v => `<option ${String(v) === y ? 'selected' : ''}>${v}</option>`).join('')}</select>
     <button class="btn ghost" id="rCsv">${icon('download', 16)} ${esc(t('un_excel'))}</button><button class="btn" id="rPrint">${icon('file', 16)} ${esc(t('un_print'))}</button>`;
   const body = `<h2 class="un-rh">${esc(t('un_report_h', { y }))}</h2>
-    <div class="stats un-stats">${[['users', applicants, 'un_k_submitted'], ['check', list.filter(a => GOOD.includes(a.stage)).length, 'un_k_offers'], ['grad', enrolled.length, 'un_k_enrolled'], ['globe', new Set(urows.map(([k]) => UNIS[k]?.country)).size, 'un_country']].map(([ic, v, l]) => `<div class="card stat"><div class="ic">${icon(ic, 22)}</div><div><div class="k">${esc(t(l))}</div><div class="v">${v}</div></div></div>`).join('')}</div>
+    <div class="stats un-stats">${[['users', applicants, 'un_k_submitted'], ['check', list.filter(a => GOOD.includes(a.stage)).length, 'un_k_offers'], ['grad', enrolled.length, 'un_k_enrolled'], ['globe', new Set(urows.map(([k]) => UNIS[k]?.country)).size, 'un_country']].concat(pkN('grant') + pkN('kontrakt') + pkN('kvota') ? [['star', pkN('grant'), 'un_pk_grant'], ['book', pkN('kontrakt'), 'un_pk_kontrakt'], ['flag', pkN('kvota'), 'un_pk_kvota']] : []).map(([ic, v, l]) => `<div class="card stat"><div class="ic">${icon(ic, 22)}</div><div><div class="k">${esc(t(l))}</div><div class="v">${v}</div></div></div>`).join('')}</div>
     <div class="card tk-table-wrap"><h3>${esc(t('un_by_uni'))}</h3><table class="tk-table"><thead><tr><th>${esc(t('un_university'))}</th><th>${esc(t('un_country'))}</th><th>${esc(t('un_col_apps'))}</th><th>${esc(t('un_col_offers'))}</th><th>${esc(t('un_col_enrolled'))}</th><th>${esc(t('un_k_sch'))}</th></tr></thead><tbody>
-      ${urows.map(([k, v]) => `<tr><td><b>${esc(uniName(+k))}</b></td><td>${esc(UNIS[k]?.country || '')}</td><td>${v.a}</td><td>${v.o}</td><td>${v.e}</td><td>${esc(v.s.join(', '))}</td></tr>`).join('') || `<tr><td colspan="6" class="muted">—</td></tr>`}</tbody></table></div>
+      ${urows.map(([k, v]) => `<tr><td><b>${esc(uniName(+k))}</b></td><td>${esc(UNIS[k]?.country || '')}</td><td>${v.a}</td><td>${v.o}</td><td>${v.e}</td><td>${esc([v.s.join(', '), pkTxt(v.pk)].filter(Boolean).join(' · '))}</td></tr>`).join('') || `<tr><td colspan="6" class="muted">—</td></tr>`}</tbody></table></div>
     <div class="card tk-table-wrap"><h3>${esc(t('un_report_enrolled'))}</h3><table class="tk-table"><thead><tr><th>${esc(t('un_student'))}</th><th>${esc(t('class'))}</th><th>${esc(t('un_university'))}</th><th>${esc(t('un_program'))}</th><th>${esc(t('un_scholarship'))}</th></tr></thead><tbody>
-      ${enrolled.map(a => `<tr><td>${esc(stuName(a.student_id))}</td><td>${esc(stuClass(a.student_id))}</td><td>${esc(uniName(a.university_id))}</td><td>${esc(a.program || '')}</td><td>${esc(money(a.scholarship_amount, a.scholarship_currency))}</td></tr>`).join('') || `<tr><td colspan="5" class="muted">—</td></tr>`}</tbody></table></div>`;
+      ${enrolled.map(a => `<tr><td>${esc(stuName(a.student_id))}</td><td>${esc(stuClass(a.student_id))}</td><td>${esc(uniName(a.university_id))}</td><td>${esc(a.program || '')}</td><td>${esc(money(a.scholarship_amount, a.scholarship_currency) || (payKind(a) ? t('un_pk_' + payKind(a)) : a.scholarship_note || ''))}</td></tr>`).join('') || `<tr><td colspan="5" class="muted">—</td></tr>`}</tbody></table></div>`;
   $('view').innerHTML = body;
   $('ry').onchange = () => { sessionStorage.setItem('un-r', JSON.stringify({ y: $('ry').value })); viewReport(); };
-  $('rCsv').onclick = () => downloadCsv(`universities-${y}.csv`, [[t('un_student'), t('class'), t('un_university'), t('un_country'), t('un_program'), t('un_stage'), t('un_cat'), t('un_deadline'), t('un_amount'), t('un_currency')],
-    ...list.map(a => [stuName(a.student_id), stuClass(a.student_id), uniName(a.university_id), UNIS[a.university_id]?.country || '', a.program || '', t('un_st_' + a.stage), a.category ? t('un_cat_' + a.category) : '', a.deadline || '', a.scholarship_amount ?? '', a.scholarship_currency || ''])]);
+  $('rCsv').onclick = () => downloadCsv(`universities-${y}.csv`, [[t('un_student'), t('class'), t('un_university'), t('un_country'), t('un_program'), t('un_stage'), t('un_cat'), t('un_deadline'), t('un_amount'), t('un_currency'), t('un_scholarship')],
+    ...list.map(a => [stuName(a.student_id), stuClass(a.student_id), uniName(a.university_id), UNIS[a.university_id]?.country || '', a.program || '', t('un_st_' + a.stage), a.category ? t('un_cat_' + a.category) : '', a.deadline || '', a.scholarship_amount ?? '', a.scholarship_currency || '', payKind(a) ? t('un_pk_' + payKind(a)) : a.scholarship_note || ''])]);
   $('rPrint').onclick = () => { $('printArea').innerHTML = `<header class="un-ph"><img src="/logo-512.png" alt=""><div><b>${esc({ kaa: 'Kegeyli rayonı qánigelestirilgen mektebi', en: 'Kegeyli District Specialized School', uz: 'Kegeyli tumani ixtisoslashtirilgan maktabi', ru: 'Кегейлийская районная специализированная школа' }[LANG] || 'Kegeyli QM')}</b><small>kegeyliqm.uz</small></div></header>` + body; window.print(); };
 }
