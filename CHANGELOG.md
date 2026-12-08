@@ -2,6 +2,17 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-08: "The Aral Sea from space" page (space/aral/)
+- New page in the Space corner (also a big card on space/): NASA satellite pictures of the Aral Sea for 1989 and every
+  August 2000–2026, all on the same map frame (photos/space/aral/, 28 JPEGs, 2.4 MB, loaded only when shown).
+- Compare two years with a drag line (mouse, finger or arrow keys), swap button, the 1960 shoreline (yellow dashes)
+  and names (Kegeyli "we are here", Nukus, Muynak, North Aral, Aralkum, Amu Darya delta) that can be switched off.
+- Time-lapse with Play/Pause, speed and a year slider; water counted in each picture with a bar chart (tap a bar to
+  jump to that year); key figures, a 1960–2020 story, why it matters, what is being done; "Which year?" game.
+- 1989 is NASA's Landsat mosaic (sea area only, the rest greyed); the water counts are a computer estimate and are
+  explained as such on the page. Data/notes at the top of `_src/spacearal.py`.
+- Check: kegeyliqm.uz/space/aral/ → drag the line, press Play, play the game.
+
 ## 2026-12-08: Library catalogue on the public website (library/)
 - New page kegeyliqm.uz/library/ (4 languages), in the Students menu after Chat, and in the footer.
 - Anyone can search the books (title, author, ISBN; works without typing ı, ǵ, ú…), filter by category, language and
