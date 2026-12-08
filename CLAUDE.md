@@ -70,6 +70,10 @@ the database schema or deleting data. Never commit secrets. Keep CHANGELOG.md up
   Who asked a question lives in `psy_question_owner` (no grants, only functions read it); who answered a survey in
   `psy_answered` (no grants, no time) apart from `psy_answers`. Bookings only through `psy_book`/`psy_cancel`/
   `psy_slot_set`; students read `psy_open_slots()`/`psy_my_talks()`/`psy_my_questions()`/`psy_survey_list()`.
+  Referrals (`portal/sql/51-psych-referrals.sql`, page code `psych-refs.js`, labels `py_rf_*`, styles `py-rf-`): teachers write
+  only through `psy_refer` / `psy_ref_withdraw`, find pupils with `psy_ref_students` (empty search = own class); the
+  psychologist uses `psy_ref_set` and `psy_invite` (a booked slot + notice). psych-refs.js is loaded BEFORE psych.js.
+  Profile link `psych.html#refer:<student id>` (button in student.js).
   Notices `psy_*` never carry names or text (Telegram). Anonymous survey results hide
   classes with fewer than 3 answers (`MIN_GROUP` in psych.js), Excel too.
 - **STEM lab**: hub `_src/lab.py` (lab/, cards reuse the games `gm*` styles). Equipment catalogue `_src/stemlab.py`

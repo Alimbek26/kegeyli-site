@@ -124,7 +124,9 @@ function render() {
   const heroActs = [
     canEdit ? `<button class="btn sm" type="button" data-act="edit">${icon('edit', 15)} ${esc(t('sp_edit'))}</button>` : '',
     `<button class="btn ghost sm" type="button" data-act="sheet">${icon('file', 15)} ${esc(t('sp_report'))}</button>`,
-    PUB ? `<a class="btn ghost sm" href="${esc(pubLink(PUB.sub))}" target="_blank" rel="noopener">${icon('globe', 15)} ${esc(t('sp_public'))}</a>` : ''
+    PUB ? `<a class="btn ghost sm" href="${esc(pubLink(PUB.sub))}" target="_blank" rel="noopener">${icon('globe', 15)} ${esc(t('sp_public'))}</a>` : '',
+    // teachers: tell the psychologist about this pupil (psych.html, sql/51)
+    isStaff(ME.profile) && FEATURES.psych && S.status === 'studying' ? `<a class="btn ghost sm" href="psych.html#refer:${esc(S.id)}">${icon('heart', 15)} ${esc(t('sp_refer_psy'))}</a>` : ''
   ].join('');
   const tabs = [['overview', 'home'], ['future', 'star'], ['personal', 'lock'], ['results', 'chart'], ['ach', 'award']]
     .concat(canEdit ? [['notes', 'chat']] : []).concat([['history', 'clock']]);

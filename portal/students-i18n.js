@@ -1,6 +1,7 @@
 // Student database extras (students.html: status tabs, summary, graduates, missing data, birthdays) and
 // student documents (student.html). Order: Karakalpak, English, Uzbek, Russian. Prefixes: sx_ (list), sd_ (documents).
 Object.assign(TR, {
+  sp_refer_psy: L('Psixologqa jiberiw', 'Refer to the psychologist', 'Psixologga yo‘llash', 'Направить к психологу'),
   sx_all: L('Hámmesi', 'All', 'Hammasi', 'Все'),
   sx_grad_year: L('Pitkergen jılı', 'Graduation year', 'Bitirgan yili', 'Год выпуска'),
   sx_all_grad_years: L('Barlıq jıllar', 'All years', 'Barcha yillar', 'Все годы'),

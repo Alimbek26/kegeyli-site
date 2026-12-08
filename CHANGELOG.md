@@ -2,6 +2,26 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-09: Teacher referrals to the psychologist ("I'm worried about this student")
+- Teachers get a new "Refer a student" tab on the Psychologist page (and a "Refer to the psychologist" button on every
+  pupil's profile). Four short steps: which pupil (their own class is listed, or search by name), what they noticed
+  (low mood, behaviour, conflicts, bullying, grades, absences, family, health, other), how urgent (can wait / this week /
+  urgent today: a red note says to go to an adult now if the pupil may be in danger, 103 / 102), details (with hints:
+  what you saw, since when, what you tried) and "the student knows". One open referral per teacher per pupil.
+- Teachers see "My referrals" with progress (Sent → Seen → In progress → Done) and the psychologist's short reply;
+  a referral not opened yet can be withdrawn.
+- The psychologist gets a "Referrals" inbox (red badge for a new urgent one): urgent first, the pupil's earlier
+  referrals / notes / talks, buttons Mark seen, Take it on, Invite to a talk (makes a booked time and tells the pupil,
+  without the reason), Add note, Close with a reply to the teacher (ready short replies). Filters and search.
+- Admins see the inbox read-only and can refer too. Students never see referrals. Telegram notices carry no names or text.
+- Totals: teacher referrals and open referrals.
+- Database: `portal/sql/51-psych-referrals.sql` (needs 43 and 49). Tests: `portal/tests/rls/51-psych-referrals.sql`,
+  `check_psych.py`.
+- **How to switch on:** Supabase → SQL Editor → run `portal/sql/51-psych-referrals.sql`; redeploy the notify function
+  for the new Telegram headings.
+- **How to check:** as a class teacher open Psychologist → "Refer a student" → pick a pupil, tick "Low mood", Send.
+  As the psychologist: Referrals shows it; press "Invite to a talk" → the pupil sees the talk under "My talks".
+
 ## 2026-12-09: Letter desk, part 2: write on the letterhead, transcripts, school reports, yearly report
 - **Run first:** `portal/sql/51-letters-plus.sql` in the Supabase SQL Editor (safe to run twice; needs 45-letters.sql).
 - **Write here (on letterhead):** in a letter's window, "Write here" opens an editor with the student's notes already

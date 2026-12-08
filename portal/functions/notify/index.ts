@@ -88,6 +88,9 @@ const HEAD: Record<string, string> = {
   psy_question: "💬 Psixologqa jańa soraw · Psixologga yangi savol",
   psy_answer: "💚 Psixolog juwap berdi · Psixolog javob berdi",
   psy_survey: "📝 Jańa sorawnama · Yangi so‘rovnoma",
+  psy_referral: "🚩 Psixologqa jańa joldama · Psixologga yangi yo‘llanma",
+  psy_referral_update: "🚩 Joldama boyınsha jańalıq · Yo‘llanma bo‘yicha yangilik",
+  psy_invite: "💚 Psixolog sáwbetke shaqıradı · Psixolog suhbatga chaqiradi",
 };
 
 async function flush() {
