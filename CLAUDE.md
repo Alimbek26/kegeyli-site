@@ -60,12 +60,13 @@ the database schema or deleting data. Never commit secrets. Keep CHANGELOG.md up
   (`imp:` + hash of title|author|isbn); matching in the page: import_key → ISBN → title+author, "similar" by title letters.
   Own covers live in R2 (`https://files.kegeyliqm.uz/library/…`, files function purpose `library`); Open Library covers are copied there.
 - **Psychologist**: portal `psych.html`/`psych.js` (labels `psych-i18n.js`, prefix `py_`; styles `psych.css`, prefix `py-`),
-  database `portal/sql/43-psych.sql`. Psychologist = `psy_staff` row for a TEACHER account (`psy_is_psy()`; admin
-  accounts never qualify, so the admin cannot read notes). Notes (`psy_notes`) are readable only by their writer.
+  database `portal/sql/43-psych.sql` + `48-psych-admins.sql`. Psychologist = `psy_staff` row for a teacher or admin account
+  (`psy_is_psy()`). Since 48 every admin READS the whole section (`psy_can_see()`; owner's decision), writing stays with the
+  psychologist; in psych.js `readOnly()` removes write buttons for admins who are not the psychologist.
   Who asked a question lives in `psy_question_owner` (no grants, only functions read it); who answered a survey in
   `psy_answered` (no grants, no time) apart from `psy_answers`. Bookings only through `psy_book`/`psy_cancel`/
   `psy_slot_set`; students read `psy_open_slots()`/`psy_my_talks()`/`psy_my_questions()`/`psy_survey_list()`.
-  Admin sees only `psy_stats()`. Notices `psy_*` never carry names or text (Telegram). Anonymous survey results hide
+  Notices `psy_*` never carry names or text (Telegram). Anonymous survey results hide
   classes with fewer than 3 answers (`MIN_GROUP` in psych.js), Excel too.
 - **STEM lab**: hub `_src/lab.py` (lab/, cards reuse the games `gm*` styles). Equipment catalogue `_src/stemlab.py`
   (lab/equipment/, prefix `sl`, photos in photos/stemlab/, plain list `ITEMS`). **Jet engine simulator**: `_src/jet.py`

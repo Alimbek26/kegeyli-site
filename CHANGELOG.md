@@ -2,6 +2,20 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-09: Psychologist: admins see everything; an admin can be the psychologist
+- Owner's decision: nothing in the psychologist section is hidden from admins any more.
+- An admin account can now be named psychologist (before: teacher accounts only).
+- Every admin sees all tabs of the Psychologist page: bookings with names, the question box, private notes (with who
+  wrote them), surveys and results, totals. Admins who are not the psychologist only look: they cannot add times,
+  answer, write or change notes, or make surveys (the database refuses it too).
+- Anonymous questions stay anonymous for everyone, admins included (students are promised this on the page).
+- Students' texts now say "only the psychologist and the school administration see this".
+- Database: `portal/sql/48-psych-admins.sql` (needs 43). Tests: `portal/tests/rls/48-psych-admins.sql`, `check_psych.py`.
+- **How to switch on:** Supabase → SQL Editor → run `portal/sql/48-psych-admins.sql`. Then Portal → Psychologist →
+  "Psychologist" tab → type the name → add (admin accounts are now in the list).
+- **How to check:** as an admin who is not the psychologist, open Psychologist → "Private notes": notes are listed,
+  a note opens greyed out with no Save button.
+
 ## 2026-12-09: Study timer v4 (study/)
 - **Account sync**: a student signed in to the portal (same browser) has stats, tasks, badges, plan and exam saved to
   the account (`study_sync`), so a new phone gets everything back. Same-day minutes from two phones are merged by

@@ -44,6 +44,8 @@ for i in 1 2; do $P -d kq_test -f "$SQL/42-library.sql" >/dev/null || { echo "FA
 # 43 (school psychologist) needs 03, 06 and the notifications table
 for i in 1 2; do $P -d kq_test -f "$SQL/43-psych.sql" >/dev/null || { echo "FAILED in 43-psych.sql (run $i)"; exit 1; }; done
 for i in 1 2; do $P -d kq_test -f "$SQL/44-library-import.sql" >/dev/null || { echo "FAILED in 44-library-import.sql (run $i)"; exit 1; }; done
+# 48 (psychologist: admins read everything, an admin may be the psychologist) needs 43
+for i in 1 2; do $P -d kq_test -f "$SQL/48-psych-admins.sql" >/dev/null || { echo "FAILED in 48-psych-admins.sql (run $i)"; exit 1; }; done
 echo "SQL files: all ran (06+ twice) without errors"
 for f in "$HERE"/rls/*.sql; do case "$(basename "$f")" in 45-*) continue;; esac; $P -d kq_test -At -f "$f" 2>&1 | grep -E "PASS|FAIL|ERROR" | sed "s/^.*\(PASS\|FAIL\|ERROR\)/\1/"; done
 # 45 (recommendation letter desk) on a copy that also has 14, 20 and 27. 14 and 20 stop part-way on hand-made pieces

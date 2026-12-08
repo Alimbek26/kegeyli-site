@@ -1,7 +1,7 @@
 // School psychologist (psych.html, sql/43). Labels in psych-i18n.js (prefix py_), styles in psych.css (prefix py-).
 // Students: book a talk, question box (with or without name), surveys. Teachers: question box.
 // Psychologist (psy_staff, a teacher account): talks, questions, private notes (only the writer reads them),
-// surveys with results, totals. Admin: names the psychologist and sees totals only.
+// surveys with results, totals. Admins (sql/48): see everything read-only, name the psychologist; an admin can also be the psychologist.
 const $ = (id) => document.getElementById(id);
 let ME = null, PSY = false, ADMIN = false, PUPIL = null;
 let STAFF = [], NAMES = {};
@@ -68,7 +68,7 @@ async function load() {
   const s = await sb.from('psy_staff').select('*').order('created_at');
   STAFF = s.data || [];
   const ids = new Set(STAFF.map(x => x.profile_id));
-  if (PSY) {
+  if (PSY || ADMIN) {
     const [a, b, c, d, e] = await Promise.all([
       fetchAll(() => sb.from('psy_slots').select('*').order('starts_at').order('id')),
       fetchAll(() => sb.from('psy_questions').select('*').order('id', { ascending: false })),
@@ -77,7 +77,7 @@ async function load() {
       fetchAll(() => sb.from('psy_answers').select('*').order('id'))
     ]);
     SLOTS = a.data || []; QUESTIONS = b.data || []; PNOTES = c.data || []; SURVEYS = d.data || []; ANSWERS = e.data || [];
-    SLOTS.forEach(x => ids.add(x.psy_id));
+    SLOTS.forEach(x => ids.add(x.psy_id)); PNOTES.forEach(x => ids.add(x.psy_id));
   } else {
     const [o, m, q, v] = await Promise.all([sb.rpc('psy_open_slots'), sb.rpc('psy_my_talks'), sb.rpc('psy_my_questions'), sb.rpc('psy_survey_list')]);
     OPEN = o.data || []; MYTALKS = m.data || []; MYQ = q.data || []; MYSURV = v.data || [];
@@ -89,8 +89,7 @@ async function reload() { await load(); route(); }
 
 /* ---------------- routing ---------------- */
 function tabsFor() {
-  if (PSY) return ['talks', 'box', 'notes', 'psurveys', 'stats'];
-  if (ADMIN) return ['stats', 'staff', 'ask'];
+  if (PSY || ADMIN) return ['talks', 'box', 'notes', 'psurveys', 'stats'].concat(ADMIN ? ['staff'] : []);
   if (PUPIL) return ['book', 'ask', 'surveys'];
   return ['ask'];
 }
@@ -111,10 +110,18 @@ function route() {
   $('acts').innerHTML = PSY ? `<button type="button" class="btn sm" id="aSlot">${icon('plus', 16)} ${esc(t('py_slot_add'))}</button>
     <button type="button" class="btn sm ghost" id="aNote">${icon('edit', 16)} ${esc(t('py_note_add'))}</button>` : '';
   if (PSY) { $('aSlot').onclick = slotDlg; $('aNote').onclick = () => noteDlg(null); }
-  $('hero').innerHTML = PSY ? '' : heroHtml();
-  if (!PSY) fillAvatars($('hero'));
+  $('hero').innerHTML = PSY || ADMIN ? '' : heroHtml();
+  if (!PSY && !ADMIN) fillAvatars($('hero'));
   ({ talks: viewTalks, box: viewBox, notes: viewNotes, psurveys: viewSurveysPsy, stats: viewStats, staff: viewStaff,
      book: viewBook, ask: viewAsk, surveys: viewSurveysStudent })[tab]();
+  if (!PSY) readOnly($('view'));
+}
+
+// admins who are not the psychologist only look: the database refuses their writes, so the buttons go too
+const WRITE_CTRL = '[data-set],[data-del],[data-pcancel],[data-note],[data-ans],[data-hide],[data-qnote],[data-add-for],#svNew,#svTpl,[data-open],[data-close-sv],[data-edit],[data-copy],[data-delsv]';
+function readOnly(root) {
+  root.querySelectorAll(WRITE_CTRL).forEach(el => el.remove());
+  root.querySelectorAll('.py-filters:empty').forEach(el => el.remove());
 }
 
 /* ---------------- who is the psychologist + safety note (everyone but the psychologist) ---------------- */
@@ -461,8 +468,15 @@ function noteDlg(n, preset = {}) {
       <button type="button" class="btn ghost" data-close>${esc(t('cancel'))}</button><button class="btn" id="nOk">${esc(t('save'))}</button></div>
   </form>`, 'wide');
   const f = d.querySelector('form'), F = f.elements;
+  if (!PSY) {   // an admin reads the note, cannot change it
+    [...F].forEach(x => { if (x.name) x.disabled = true; });
+    ['nOk', 'nDel'].forEach(id => $(id)?.remove());
+    d.querySelector('h2').textContent = t('py_note_view');
+    if (n && n.psy_id) f.querySelector('.py-pick small').textContent += ' · ' + t('py_note_by', { x: nameOf(n.psy_id) });
+  }
   f.onsubmit = async (e) => {
     e.preventDefault();
+    if (!PSY) return;
     if (!F.body.value.trim()) return formErr($('nErr'), t('py_e_note'));
     const row = { noted_on: F.noted_on.value || localDay(), topic: F.topic.value.trim() || null, body: F.body.value.trim(), follow_up: F.follow_up.value || null };
     $('nOk').disabled = true;
@@ -672,7 +686,7 @@ function viewStaff() {
   $('sQ').oninput = async (e) => {
     const q = norm(e.target.value);
     if (q.length < 2) { $('sRes').innerHTML = ''; return; }
-    if (!teachers) { const { data } = await sb.rpc('people').select('id, full_name, role').eq('role', 'teacher').order('full_name'); teachers = data || []; }
+    if (!teachers) { const { data } = await sb.rpc('people').select('id, full_name, role').order('full_name'); teachers = (data || []).filter(x => x.role === 'teacher' || x.role === 'admin'); }
     const list = teachers.filter(x => norm(x.full_name).includes(q) && !STAFF.some(s => s.profile_id === x.id)).slice(0, 10);
     $('sRes').innerHTML = list.map(x => `<button type="button" data-add="${x.id}"><b>${esc(x.full_name)}</b></button>`).join('') || `<p class="small muted">${esc(t('py_nobody'))}</p>`;
     $('sRes').querySelectorAll('[data-add]').forEach(b => { b.onclick = () => act(b, async () => {

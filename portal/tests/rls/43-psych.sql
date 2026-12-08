@@ -1,4 +1,4 @@
--- 43: school psychologist. Invented people only. Everything is rolled back at the end.
+-- 43: school psychologist (as changed by 48: admins read everything). Invented people only. Everything is rolled back at the end.
 -- a1 admin · p1 psychologist (teacher) · p2 second psychologist · c2 another teacher · s1, s2 students in 9-X, s3 in 5-X
 begin;
 reset role;
@@ -21,12 +21,11 @@ insert into public.students (full_name, admission_year, current_class_id, profil
   ('Ekinshi Oqıwshı', 2040, (select id from public.classes where name = '9-X'), '00000000-0000-0000-0000-0000000043d2', 't43:2'),
   ('Kishi Oqıwshı', 2042, (select id from public.classes where name = '5-X'), '00000000-0000-0000-0000-0000000043d3', 't43:3');
 
--- naming the psychologist: only the admin, only teacher accounts (an admin account can never be one)
+-- naming the psychologist: only the admin (an admin account may be one since 48: see rls/48)
 set role authenticated;
 select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-0000000043c2', true);
 select public.test_fails($$insert into public.psy_staff (profile_id) values ('00000000-0000-0000-0000-0000000043c2')$$, 'psych: a teacher cannot make themself the psychologist');
 select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-0000000043a1', true);
-select public.test_fails($$insert into public.psy_staff (profile_id) values ('00000000-0000-0000-0000-0000000043a1')$$, 'psych: an admin account cannot be the psychologist');
 select public.test_fails($$insert into public.psy_staff (profile_id) values ('00000000-0000-0000-0000-0000000043d1')$$, 'psych: a student cannot be the psychologist');
 insert into public.psy_staff (profile_id) values ('00000000-0000-0000-0000-0000000043b1'), ('00000000-0000-0000-0000-0000000043b2');
 
@@ -64,7 +63,7 @@ update public.psy_slots set starts_at = now() - interval '1 hour' where id = cur
 set role authenticated;
 select public.psy_slot_set(current_setting('t.s1')::bigint, 'done');
 
--- notes: only the writer reads them; not the admin, not the second psychologist, not a teacher
+-- notes: the writer and the admins read them; not the second psychologist, not a teacher
 insert into public.psy_notes (student_id, body, topic) values ((select id from public.students where import_key = 't43:1'), 'Mısal jazıw', 'stress');
 select public.test_ok((select student_name = 'Birinshi Oqıwshı' and student_class = '9-X' and psy_id = '00000000-0000-0000-0000-0000000043b1'
   from public.psy_notes), 'psych: a note keeps the pupil and its writer');
@@ -73,9 +72,9 @@ select public.test_ok((select count(*) = 2 and bool_and(psy_id = '00000000-0000-
 select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-0000000043b2', true);
 select public.test_ok((select count(*) = 0 from public.psy_notes), 'psych: the second psychologist does not see the first one''s notes');
 select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-0000000043a1', true);
-select public.test_ok((select count(*) = 0 from public.psy_notes), 'psych: the admin does not see notes');
-select public.test_ok((select count(*) = 0 from public.psy_slots), 'psych: the admin does not see who booked');
-select public.test_ok((public.psy_stats()->>'talks_done')::int = 1 and public.psy_stats()::text not like '%Oqıwshı%', 'psych: the admin sees totals without names');
+select public.test_ok((select count(*) = 2 from public.psy_notes), 'psych: the admin reads the notes (48)');
+select public.test_ok((select count(*) > 0 and bool_or(student_name = 'Birinshi Oqıwshı') from public.psy_slots), 'psych: the admin sees who booked (48)');
+select public.test_ok((public.psy_stats()->>'talks_done')::int = 1 and public.psy_stats()::text not like '%Oqıwshı%', 'psych: the admin sees the totals');
 update public.psy_notes set body = 'changed';
 select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-0000000043c2', true);
 select public.test_ok((select count(*) = 0 from public.psy_notes), 'psych: a teacher does not see notes');
