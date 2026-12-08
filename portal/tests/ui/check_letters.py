@@ -4,7 +4,7 @@ untranslated keys, no sideways scroll); the student asks for a letter through th
 brag sheet saved); the teacher accepts and uploads a PDF: the page stamps it (number on every page, QR code on the
 last page), uploads exactly the stamped bytes and sends their SHA-256 to letter_attach; the QR code in the PDF opens
 the verify page with the letter's code; the counsellor's board, table, filters, reminder and Excel.
-Needs pdf-lib (served from a local copy): npm i --prefix /tmp/pdflib pdf-lib@1.17.1
+Needs pdf-lib and fontkit (served from local copies): npm i --prefix /tmp/pdflib pdf-lib@1.17.1 @pdf-lib/fontkit@1.1.1
 Usage: python3 portal/tests/ui/check_letters.py [output folder]"""
 import hashlib, http.server, io, json, os, re, socketserver, subprocess, sys, threading
 from datetime import date, timedelta
@@ -16,6 +16,8 @@ OUT = sys.argv[1] if len(sys.argv) > 1 else '/tmp/kq-shots-letters'
 os.makedirs(OUT, exist_ok=True)
 FAKE = open(os.path.join(HERE, 'fake-supabase.js'), encoding='utf-8').read()
 PDFLIB = os.environ.get('PDFLIB', '/tmp/pdflib/node_modules/pdf-lib/dist/pdf-lib.esm.min.js')
+# fontkit (npm i --prefix /tmp/pdflib @pdf-lib/fontkit@1.1.1): its UMD build, served as an ES module
+FONTKIT = open(os.environ.get('FONTKIT', '/tmp/pdflib/node_modules/@pdf-lib/fontkit/dist/fontkit.umd.min.js'), encoding='utf-8').read() + '\nexport default globalThis.fontkit;'
 SAMPLE = os.environ.get('SAMPLE_PDF', '/tmp/sample-letter.pdf')
 A1, C1, D1 = '00000000-0000-0000-0000-0000000000a1', '00000000-0000-0000-0000-0000000000c1', '00000000-0000-0000-0000-0000000000d1'
 D = lambda n: (date.today() + timedelta(days=n)).isoformat()
@@ -46,9 +48,10 @@ LETTERS = [
   L(4, 's-2', A1, 'sent', universities='Inha', letter_file='r2:11111111-2222-3333-4444-666666666666', letter_no='KQM-RL-2026-0001',
     verify_code='MNPQRSTUVWXY', issued_at='2026-11-20T09:00:00Z', file_sha256='cd' * 32, file_pages=1, sent_on='2026-11-22', sent_note='Common App'),
   L(5, 's-2', C1, 'declined', teacher_note='Bul jılı waqtım joq'),
+  L(6, 's-1', A1, 'accepted', kind='transcript', universities='KAIST', due_date=D(10)),
 ]
 DATA = {
-  'notifications': [], 'teacher_classes': [],
+  'notifications': [], 'teacher_classes': [], 'uni_letter_drafts': [], 'letter_signatures': [],
   'classes': [{'id': 1, 'name': '11-A', 'grade': 11, 'year_id': '2026-2027'}, {'id': 2, 'name': '11-B', 'grade': 11, 'year_id': '2026-2027'}],
   'students': [{'id': 's-1', 'full_name': 'TESTOVA AYGÚL', 'current_class_id': 1, 'status': 'studying', 'profile_id': D1},
                {'id': 's-2', 'full_name': 'Sınaqov Bekzat', 'current_class_id': 2, 'status': 'studying', 'profile_id': None}],
@@ -60,7 +63,8 @@ RPC = r"""
 window.__RPCFN = {
   letter_context: () => ({ class: '11-A', apps: [{ uni: 'KAIST', country: 'South Korea', program: 'Computer Science', deadline: '""" + D(30) + r"""' }], others: 1 }),
   letter_issue: () => ({ no: 'KQM-RL-2026-0007', code: '""" + CODE + r"""', student: 'Testova Aygúl', teacher: 'Muǵallimova Gúlnara' }),
-  letter_attach: () => null, letter_revoke: () => null, letter_remind: () => null
+  letter_attach: () => null, letter_revoke: () => null, letter_remind: () => null,
+  letter_teacher_load: () => [{ teacher_id: '""" + C1 + r"""', open: 6 }]
 };"""
 
 class Quiet(http.server.SimpleHTTPRequestHandler):
@@ -81,6 +85,7 @@ def open_page(br, page, lang, role, width, teacher_head=False):
     ctx.add_init_script(f"window.__DATA = {json.dumps(data)}; window.__ROLE = '{role}'; try {{ localStorage.setItem('portal-lang', '{lang}'); }} catch (e) {{}}" + RPC)
     ctx.route(re.compile(r'https://cdn\.jsdelivr\.net/npm/@supabase/.*'), lambda r: r.fulfill(body=FAKE, content_type='application/javascript'))
     ctx.route(re.compile(r'https://cdn\.jsdelivr\.net/npm/pdf-lib.*'), lambda r: r.fulfill(path=PDFLIB, content_type='application/javascript'))
+    ctx.route(re.compile(r'https://cdn\.jsdelivr\.net/npm/@pdf-lib/fontkit.*'), lambda r: r.fulfill(body=FONTKIT, content_type='application/javascript'))
     ctx.route(re.compile(r'https://fonts\.(googleapis|gstatic)\.com/.*'), lambda r: r.abort())
     def files(r):
         b = json.loads(r.request.post_data or '{}')
@@ -112,7 +117,7 @@ tabs_of = lambda p: p.eval_on_selector_all('#tabs a', 'as => as.map(a => a.getAt
 
 with sync_playwright() as pw:
     br = pw.chromium.launch(**({'executable_path': os.environ['CHROME']} if os.environ.get('CHROME') else {}))
-    want = {'student': ['mine', 'guide'], 'teacher': ['inbox', 'guide'], 'admin': ['board', 'inbox', 'guide']}
+    want = {'student': ['mine', 'guide'], 'teacher': ['inbox', 'guide'], 'admin': ['board', 'inbox', 'report', 'guide']}
     for lang in ('kaa', 'en', 'uz', 'ru'):
         for width in (360, 1280):
             for role, tabs in want.items():
@@ -127,7 +132,9 @@ with sync_playwright() as pw:
 
     # student: sees her 2 letters (never a file button), asks a new one through the 4 steps
     ctx, p, errs = open_page(br, 'letters.html', 'en', 'student', 1280)
-    expect(len(p.query_selector_all('.lt-card')) == 2, 'student: 2 letter cards expected')
+    expect(len(p.query_selector_all('.lt-card')) == 3, 'student: 3 letter cards expected')
+    expect(len(p.query_selector_all('.lt-ck li')) == 2 and '0 / 1 ready' in p.inner_text('.lt-ck'), f'student: checklist of 2 universities expected: {p.inner_text(".lt-ck") if p.query_selector(".lt-ck") else None}')
+    expect(p.query_selector('.lt-card .lt-kind-transcript') is not None, 'student: the transcript request should be labelled')
     expect(p.query_selector('[data-a="view"], [data-a="download"]') is None, 'student must never get a button to open the letter')
     expect('Checked 2 times' in p.inner_text('#view'), 'student: QR check count not shown on the ready letter')
     expect(p.query_selector('[data-edit="1"]') and not p.query_selector('[data-edit="3"]'), 'student: only a waiting request can be edited')
@@ -135,6 +142,10 @@ with sync_playwright() as pw:
     expect(p.query_selector(f'.lt-tcard[data-tid="{C1}"]').is_disabled(), 'student: a teacher with an open request cannot be chosen again')
     p.click('#wNext'); p.wait_for_timeout(150)
     expect(p.is_visible('dialog .err'), 'step 1: no teacher should show an error')
+    expect('6 open requests' in p.inner_text('#wTl'), 'student: teacher load not shown')
+    p.click('[data-k="counselor"]'); p.wait_for_timeout(100)
+    expect(not p.query_selector(f'.lt-tcard[data-tid="{C1}"]').is_disabled(), 'student: another kind may go to the same teacher')
+    p.click('[data-k="teacher"]'); p.wait_for_timeout(100)
     p.click(f'.lt-tcard[data-tid="{A1}"]'); p.click('#wNext'); p.wait_for_timeout(200)
     expect(len(p.query_selector_all('.lt-app')) == 2, 'step 2: the student\'s 2 applications should be listed')
     p.click('#wNext'); p.wait_for_timeout(150)
@@ -151,7 +162,7 @@ with sync_playwright() as pw:
     p.click('#wSend'); p.wait_for_timeout(400)
     ins = [w['v'] for w in writes(p) if w['name'] == 'uni_letters' and w['op'] == 'insert']
     expect(ins and ins[0]['teacher_id'] == A1 and ins[0]['student_id'] == 's-1' and ins[0]['application_ids'] == [11] and ins[0]['due_date'] == D(16)
-           and ins[0]['brag'] == {'achievements': 'Olympiad winner', 'goals': 'Computer Science'} and ins[0]['waived'] is True and ins[0]['universities'] == 'KAIST',
+           and ins[0]['brag'] == {'achievements': 'Olympiad winner', 'goals': 'Computer Science'} and ins[0]['waived'] is True and ins[0]['universities'] == 'KAIST' and ins[0]['kind'] == 'teacher',
            f'student request insert wrong: {ins}')
     check(p, errs, 'student flow'); ctx.close()
 
@@ -181,7 +192,38 @@ with sync_playwright() as pw:
            f'letter_attach wrong: {att}')
     expect(att and att[0]['p_sha'] == hashlib.sha256(sent).hexdigest(), 'the saved SHA-256 must be the fingerprint of exactly the uploaded bytes')
     open(f'{OUT}/stamped.pdf', 'wb').write(sent)
+    # write on the letterhead: outline filled, signature drawn, PDF made → stamped → saved
+    PUT.clear()
+    p.goto(BASE + 'letters.html#l2'); p.wait_for_timeout(600)
+    p.click('dialog.lt-onedlg [data-a="write"]'); p.wait_for_timeout(600)
+    expect(p.is_visible('dialog.lt-writer'), 'writer: the window should open')
+    body = p.input_value('#wBody')
+    expect('It is my pleasure to recommend' in body and 'Bekzat' in body, f'writer: outline not filled: {body[:120]}')
+    p.click('#wsEdit'); p.wait_for_timeout(200)
+    box = p.query_selector('canvas.lt-pad').bounding_box()
+    p.mouse.move(box['x'] + 30, box['y'] + 40); p.mouse.down(); p.mouse.move(box['x'] + 160, box['y'] + 80, steps=8); p.mouse.move(box['x'] + 260, box['y'] + 30, steps=8); p.mouse.up()
+    p.fill('#sgTitle', 'Mathematics teacher'); p.click('dialog:has(canvas.lt-pad) button[type=submit]'); p.wait_for_timeout(300)
+    sig = [w for w in writes(p) if w['name'] == 'letter_signatures']
+    expect(sig and sig[0]['op'] == 'upsert' and sig[0]['v']['image'].startswith('data:image/png;base64,'), 'signature: not saved')
+    p.fill('#wBody', 'Too short.'); p.click('#wMake'); p.wait_for_timeout(200)
+    expect(p.is_visible('dialog.lt-writer .err'), 'writer: a too short letter should show an error')
+    p.fill('#wBody', ('Bekzat Sınaqov is a curious and hard-working student. ' * 12) + '\n\n' + ('Muǵallimova Gúlnara recommends him without reservation. ' * 6))
+    p.screenshot(path=f'{OUT}/teacher-writer-en.png', full_page=True)
+    p.click('#wMake'); p.wait_for_timeout(3500)
+    dr = [w for w in writes(p) if w['name'] == 'uni_letter_drafts']
+    expect(dr and dr[0]['v']['letter_id'] == 2 and 'curious' in dr[0]['v']['body'], 'writer: the draft should be saved')
+    expect(p.query_selector('dialog.lt-onedlg iframe.lt-frame') is not None, 'writer: the made PDF should go to the QR preview')
+    p.click('dialog.lt-onedlg [data-save]'); p.wait_for_timeout(1500)
+    wpdf = PUT.get('body') or b''
+    open(f'{OUT}/written.pdf', 'wb').write(wpdf)
     check(p, errs, 'teacher flow'); ctx.close()
+    try:
+        from pypdf import PdfReader
+        tx = ''.join(pg.extract_text() or '' for pg in PdfReader(io.BytesIO(wpdf)).pages)
+        expect('KEGEYLI DISTRICT SPECIALIZED SCHOOL' in tx and 'qánigelestirilgen' in tx and 'Muǵallimova' in tx and 'VERIFIED RECOMMENDATION' in tx,
+               f'written PDF: letterhead / Karakalpak letters / QR box missing: {tx[:300]}')
+        subprocess.run(['pdftoppm', '-r', '70', '-png', '-f', '1', '-l', '1', f'{OUT}/written.pdf', f'{OUT}/written'], check=True)
+    except ImportError as e: print('skipped', e)
 
     # the stamped PDF: number + code on every page, QR on the last page that opens the verify page
     try:
@@ -204,16 +246,16 @@ with sync_playwright() as pw:
     # counsellor (admin): board + table + filter + reminder + withdraw + Excel
     ctx, p, errs = open_page(br, 'letters.html', 'en', 'admin', 1280)
     cols = p.eval_on_selector_all('.lt-col', 'cs => cs.map(c => c.querySelectorAll(".lt-mini").length)')
-    expect(cols == [1, 1, 1, 1], f'board: one letter per column expected (declined hidden), got {cols}')
+    expect(cols == [1, 2, 1, 1], f'board: letters per column wrong (declined hidden), got {cols}')
     tl = p.inner_text('.lt-tiles')
     expect('1\nOverdue' in tl, f'board: 1 overdue letter expected: {tl}')
     p.check('#fX'); p.wait_for_timeout(200)
     expect(len(p.query_selector_all('.lt-col')) == 5, 'board: "show declined" should add a column')
     p.select_option('#fT', A1); p.wait_for_timeout(200)
-    expect(len(p.query_selector_all('.lt-mini')) == 2, 'board: teacher filter should leave 2 letters')
+    expect(len(p.query_selector_all('.lt-mini')) == 3, 'board: teacher filter should leave 3 letters')
     p.select_option('#fT', ''); p.wait_for_timeout(200)
     p.click('.lt-seg [data-v="table"]'); p.wait_for_timeout(200)
-    expect(len(p.query_selector_all('.lt-table tbody tr')) == 5, 'table: 5 rows expected with closed shown')
+    expect(len(p.query_selector_all('.lt-table tbody tr')) == 6, 'table: 6 rows expected with closed shown')
     p.screenshot(path=f'{OUT}/admin-table-en.png', full_page=True)
     with p.expect_download() as dl: p.click('#aXl')
     expect(dl.value.suggested_filename.startswith('letters-') and dl.value.suggested_filename.endswith('.xlsx'), 'Excel download missing')
@@ -230,6 +272,34 @@ with sync_playwright() as pw:
     p.fill('#ltx', 'Wrong details'); p.click('dialog.ask button[type=submit]'); p.wait_for_timeout(400)
     expect(rpcs(p, 'letter_revoke') == [{'p_id': 3, 'p_note': 'Wrong details', 'p_undo': False}], f'withdraw wrong: {rpcs(p, "letter_revoke")}')
     p.screenshot(path=f'{OUT}/admin-issued-en.png', full_page=True)
+    # transcript: grades → GPA → PDF
+    p.goto(BASE + 'letters.html#l6'); p.wait_for_timeout(600)
+    expect(p.query_selector('dialog.lt-onedlg .lt-outline') is None, 'transcript: no letter outline')
+    PUT.clear()
+    p.click('dialog.lt-onedlg [data-a="write"]'); p.wait_for_timeout(600)
+    for i, g in enumerate([5, 5, 4]):
+        p.select_option(f'select[data-g="0"][data-y="{9 + i}"]', str(g)); p.select_option(f'select[data-g="1"][data-y="{9 + i}"]', '5')
+    txt = p.inner_text('#wGpa')
+    expect('4.83 / 5' in txt and 'GPA 3.83 / 4.0' in txt, f'transcript GPA wrong: {txt}')
+    p.fill('#wGrad', 'June 2027'); p.fill('#wName', 'Alimbek Jumamuratov'); p.fill('#wTitle', 'College counsellor')
+    p.screenshot(path=f'{OUT}/admin-transcript-en.png', full_page=True)
+    p.click('#wMake'); p.wait_for_timeout(3500)
+    p.click('dialog.lt-onedlg [data-save]'); p.wait_for_timeout(1500)
+    tpdf = PUT.get('body') or b''
+    open(f'{OUT}/transcript.pdf', 'wb').write(tpdf)
+    try:
+        from pypdf import PdfReader
+        tx = ''.join(pg.extract_text() or '' for pg in PdfReader(io.BytesIO(tpdf)).pages)
+        expect('OFFICIAL TRANSCRIPT' in tx and 'Mathematics' in tx and '3.83' in tx and 'Feruza Nizamatdinova' in tx, f'transcript PDF wrong: {tx[:300]}')
+        subprocess.run(['pdftoppm', '-r', '70', '-png', '-f', '1', '-l', '1', f'{OUT}/transcript.pdf', f'{OUT}/transcript'], check=True)
+    except ImportError as e: print('skipped', e)
+    # yearly report
+    p.keyboard.press('Escape'); p.wait_for_timeout(200)
+    p.goto(BASE + 'letters.html#report'); p.wait_for_timeout(500)
+    expect(len(p.query_selector_all('.lt-bars > div')) == 12 and 'KAIST' in p.inner_text('#view'), 'report: month bars / universities missing')
+    p.screenshot(path=f'{OUT}/admin-report-en.png', full_page=True)
+    with p.expect_download() as dl: p.click('#rXl')
+    expect(dl.value.suggested_filename.startswith('letters-report-'), 'report Excel missing')
     check(p, errs, 'counsellor flow'); ctx.close()
 
     # old universities link → letter desk

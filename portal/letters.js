@@ -12,7 +12,11 @@ const SCHOOL_EN = 'Kegeyli District Specialized School';
 const STEPS = ['requested', 'accepted', 'written', 'sent'];
 const OPEN_ST = ['requested', 'accepted'];
 let ME = null, STAFF = false, ADMIN = false, COUNSEL = false, MY_SID = null;
-let LETTERS = [], RECS = [], TEACH = {}, STUDENTS = {}, LCLS = {}, MYAPPS = [], UNIS = {};
+let LETTERS = [], RECS = [], TEACH = {}, STUDENTS = {}, LCLS = {}, MYAPPS = [], UNIS = {}, LOAD = null;
+const KIND_IC = { teacher: 'user', counselor: 'star', transcript: 'file', school_report: 'quiz' };
+const kindOf = (x) => x.kind || 'teacher';
+// a small label for documents that are not ordinary teacher letters
+const kindTag = (x, always) => (kindOf(x) === 'teacher' && !always ? '' : `<span class="lt-kind lt-kind-${kindOf(x)}">${icon(KIND_IC[kindOf(x)], 12)} ${esc(t('lt_kind_' + kindOf(x)))}</span>`);
 const BF = (() => { try { return JSON.parse(sessionStorage.getItem('lt-board') || '{}'); } catch { return {}; } })();
 
 const st = (x) => (x.revoked_at ? 'withdrawn' : x.status);
@@ -122,7 +126,7 @@ async function reload() { await load(); route(); }
 /* ---------------- routing ---------------- */
 function tabsFor() {
   if (!STAFF) return ['mine', 'guide'];
-  return COUNSEL ? ['board', 'inbox', 'guide'] : ['inbox', 'guide'];
+  return COUNSEL ? ['board', 'inbox', 'report', 'guide'] : ['inbox', 'guide'];
 }
 function route() {
   const tabs = tabsFor();
@@ -133,7 +137,7 @@ function route() {
   $('tabs').innerHTML = tabs.map(k => `<a href="#${k}" class="${k === tab ? 'on' : ''}"${k === tab ? ' aria-current="page"' : ''}>${esc(t('lt_tab_' + k))}${k === 'inbox' && inboxWait ? ` <b class="lt-count">${inboxWait}</b>` : ''}</a>`).join('');
   $('sub').textContent = t(!STAFF ? 'lt_sub_student' : COUNSEL ? 'lt_sub_counsel' : 'lt_sub_teacher');
   $('acts').innerHTML = '';
-  ({ mine: viewMine, inbox: viewInbox, board: viewBoard, guide: viewGuide })[tab]();
+  ({ mine: viewMine, inbox: viewInbox, board: viewBoard, report: viewReport, guide: viewGuide })[tab]();
   if (openId) {
     if (STAFF && LETTERS.some(x => x.id === openId)) openLetter(openId);
     else { const el = document.querySelector(`[data-card="${openId}"]`); if (el) { el.classList.add('lt-flash'); el.scrollIntoView({ block: 'center', behavior: 'smooth' }); } }
@@ -180,7 +184,7 @@ function viewMine() {
   $('acts').innerHTML = `<button type="button" class="btn" id="aAsk">${icon('send', 16)} ${esc(t('lt_ask'))}</button>`;
   $('aAsk').onclick = () => askWizard(MY_SID);
   const list = LETTERS.filter(x => x.student_id === MY_SID);
-  $('view').innerHTML = `<p class="lt-lock">${icon('lock', 15)} ${esc(t('lt_private_student'))}</p>` +
+  $('view').innerHTML = `<p class="lt-lock">${icon('lock', 15)} ${esc(t('lt_private_student'))}</p>` + checklist(list) +
     (list.length ? `<div class="lt-grid">${list.map(studentCard).join('')}</div>`
       : `<div class="card lt-empty">${emptyState('send', t('lt_none_mine'))}<button type="button" class="btn" id="aAsk2">${icon('send', 16)} ${esc(t('lt_ask'))}</button></div>`);
   if ($('aAsk2')) $('aAsk2').onclick = () => askWizard(MY_SID);
@@ -190,16 +194,29 @@ function viewMine() {
     act(b, async () => { const { error } = await sb.from('uni_letters').delete().eq('id', +b.dataset.cancel); if (error) throw error; });
   });
 }
+// my universities: how many letters are linked to each, and how many are ready
+function checklist(list) {
+  if (!MYAPPS.length) return '';
+  const ok = (x) => ['written', 'sent'].includes(x.status) && !x.revoked_at;
+  return `<details class="card lt-ck" open><summary>${icon('globe', 16)} ${esc(t('lt_ck_h'))}</summary><ul>${MYAPPS.map(a => {
+      const ls = list.filter(x => (x.application_ids || []).includes(a.id) && x.status !== 'declined' && !x.revoked_at);
+      const r = ls.filter(ok).length, n = daysTo(a.deadline);
+      return `<li class="${ls.length && r === ls.length ? 'done' : ''}"><span><b>${esc(UNIS[a.university_id]?.name || '—')}</b>${a.deadline ? `<small>${icon('clock', 11)} ${esc(fmtDate(a.deadline))}${n != null && n >= 0 && n <= 30 ? ' · ' + esc(t('lt_days_left', { n })) : ''}</small>` : ''}</span>
+        <em>${ls.length ? esc(t('lt_ck_ready', { a: r, b: ls.length })) : esc(t('lt_ck_none'))}</em></li>`; }).join('')}</ul>
+    <p class="muted small">${icon('star', 13)} ${esc(t('lt_ck_tip'))}</p></details>`;
+}
 function studentCard(x) {
   const s = st(x), job = tJob(x.teacher_id);
   const ready = ['written', 'sent'].includes(s);
   return `<article class="card lt-card lt-s-${s}" data-card="${x.id}">
     <header class="lt-card-h">${avatarHtml({ full_name: tName(x.teacher_id) }, 'lt-av')}
       <span class="lt-who"><b>${esc(tName(x.teacher_id))}</b>${job ? `<small>${esc(job)}</small>` : ''}</span>${pill(x)}</header>
+    ${kindTag(x)}
     ${stepper(x)}
     <div class="lt-meta">${dueChip(x)}${x.letter_no ? `<span class="lt-no">${esc(x.letter_no)}</span>` : ''}</div>
     ${forText(x)}
     ${x.teacher_note ? `<p class="lt-note">${icon('chat', 14)} <span><small>${esc(t('lt_teacher_note'))}:</small> ${esc(x.teacher_note)}</span></p>` : ''}
+    ${s === 'sent' ? `<p class="lt-thanks">💌 ${esc(t('lt_thanks'))}</p>` : ''}
     ${ready ? `<p class="lt-ready">${icon('shield', 15)} <span>${esc(t('lt_ready_student'))}${x.verify_count ? ` <small>· ${esc(t('lt_checked_n', { n: x.verify_count }))}</small>` : ''}</span></p>` : ''}
     ${x.status === 'requested' && !x.revoked_at ? `<footer class="lt-card-f"><button type="button" class="btn ghost sm" data-edit="${x.id}">${icon('edit', 14)} ${esc(t('lt_edit_req'))}</button>
       <button type="button" class="btn ghost sm lt-danger" data-cancel="${x.id}">${icon('x', 14)} ${esc(t('lt_cancel_req'))}</button></footer>` : ''}
@@ -210,7 +227,8 @@ function studentCard(x) {
 const BRAG = [['achievements', 4], ['strengths', 3], ['story', 3], ['goals', 3], ['extra', 2]];
 function askWizard(sid, edit = null) {
   const forStudent = !sid;   // counsellor: choose the student first
-  const S = { sid, teacher: edit?.teacher_id || '', apps: new Set(edit?.application_ids || []), step: 0 };
+  const S = { sid, kind: edit?.kind || 'teacher', teacher: edit?.teacher_id || '', apps: new Set(edit?.application_ids || []), step: 0 };
+  if (!LOAD) sb.rpc('letter_teacher_load').then(({ data }) => { LOAD = Object.fromEntries((data || []).map(r => [r.teacher_id, r.open])); if (d.open) drawTeachers(); });
   const b = edit?.brag || {};
   const steps = ['lt_ask_s1', 'lt_ask_s2', 'lt_ask_s3', 'lt_ask_s4'];
   const d = dlg(`<form novalidate class="lt-wiz">
@@ -218,7 +236,9 @@ function askWizard(sid, edit = null) {
     <ol class="lt-wsteps">${steps.map((k, i) => `<li data-ws="${i}"><span>${i + 1}</span>${esc(t(k))}</li>`).join('')}</ol>
     <section data-pane="0">
       ${forStudent ? `<label class="lt-lbl">${esc(t('lt_student'))}</label><input type="search" id="wSq" placeholder="${esc(t('lt_find_student'))}" autocomplete="off"><div class="lt-pick" id="wSl"></div>` : ''}
-      <p class="lt-tip">${icon('star', 15)} ${esc(t('lt_teacher_tip'))}</p>
+      <label class="lt-lbl">${esc(t('lt_kind_q'))}</label>
+      <div class="lt-kinds" id="wK">${LD.KINDS.map(k => `<button type="button" data-k="${k}" class="${S.kind === k ? 'on' : ''}" ${edit ? 'disabled' : ''}>${icon(KIND_IC[k], 16)} ${esc(t('lt_kind_' + k))}</button>`).join('')}</div>
+      <p class="lt-tip" id="wKt">${icon('star', 15)} ${esc(t('lt_teacher_tip'))}</p>
       <input type="search" id="wTq" placeholder="${esc(t('lt_find_teacher'))}" autocomplete="off" ${edit ? 'disabled' : ''}>
       <div class="lt-teachers" id="wTl"></div>
     </section>
@@ -257,12 +277,12 @@ function askWizard(sid, edit = null) {
   // teachers
   const drawTeachers = () => {
     const nq = normName(q('#wTq').value);
-    const taken = new Set(LETTERS.filter(x => x.student_id === S.sid && OPEN_ST.includes(x.status) && x.id !== edit?.id).map(x => x.teacher_id));
+    const taken = new Set(LETTERS.filter(x => x.student_id === S.sid && kindOf(x) === S.kind && OPEN_ST.includes(x.status) && x.id !== edit?.id).map(x => x.teacher_id));
     const list = RECS.filter(r => !nq || normName(r.full_name + ' ' + (r.subject || '') + ' ' + (r.job_title || '')).includes(nq));
     q('#wTl').innerHTML = list.map(r => `<button type="button" class="lt-tcard ${S.teacher === r.id ? 'on' : ''}" data-tid="${r.id}" ${taken.has(r.id) || edit ? 'disabled' : ''}>
-      ${avatarHtml({ full_name: r.full_name }, 'lt-av sm')}<span><b>${esc(r.full_name)}</b><small>${esc(taken.has(r.id) ? t('lt_already_asked') : r.subject || r.job_title || '')}</small></span>
+      ${avatarHtml({ full_name: r.full_name }, 'lt-av sm')}<span><b>${esc(r.full_name)}</b><small>${esc(taken.has(r.id) ? t('lt_already_asked') : r.subject || r.job_title || '')}</small>${LOAD?.[r.id] ? `<small class="lt-load-n ${LOAD[r.id] >= 5 ? 'busy' : ''}">${esc(t('lt_open_n', { n: LOAD[r.id] }))}</small>` : ''}</span>
       ${S.teacher === r.id ? `<i>${icon('check', 16)}</i>` : ''}</button>`).join('') || `<p class="muted">—</p>`;
-    q('#wTl').querySelectorAll('[data-tid]').forEach(x => x.onclick = () => { S.teacher = x.dataset.tid; drawTeachers(); });
+    q('#wTl').querySelectorAll('[data-tid]').forEach(x => x.onclick = () => { S.teacher = x.dataset.tid; drawTeachers(); if ((LOAD?.[S.teacher] || 0) >= 5) toast(t('lt_busy'), 'err'); });
   };
   // applications: the student's own list, or (counsellor) the chosen student's list
   const COUNSEL_APPS = [];
@@ -296,6 +316,7 @@ function askWizard(sid, edit = null) {
     const bg = brag();
     q('#wSum').innerHTML = `<dl class="lt-dl">
       ${forStudent ? `<dt>${esc(t('lt_student'))}</dt><dd>${esc(sName(S.sid))} ${sClass(S.sid) ? `<small>${esc(sClass(S.sid))}</small>` : ''}</dd>` : ''}
+      <dt>${esc(t('lt_kind_q'))}</dt><dd>${esc(t('lt_kind_' + S.kind))}</dd>
       <dt>${esc(t('lt_teacher'))}</dt><dd>${esc(tName(S.teacher))}</dd>
       <dt>${esc(t('lt_for'))}</dt><dd>${esc(unisText() || '—')}</dd>
       <dt>${esc(t('lt_due'))}</dt><dd>${esc(q('#wD').value ? fmtDate(q('#wD').value) : '—')}</dd>
@@ -338,12 +359,18 @@ function askWizard(sid, edit = null) {
       brag: brag(), application_ids: [...S.apps], waived: q('#wW').checked };
     const btn = q('#wSend'); btn.disabled = true;
     const { error } = edit ? await sb.from('uni_letters').update(row).eq('id', edit.id)
-      : await sb.from('uni_letters').insert({ ...row, student_id: S.sid, teacher_id: S.teacher });
+      : await sb.from('uni_letters').insert({ ...row, student_id: S.sid, teacher_id: S.teacher, kind: S.kind });
     btn.disabled = false;
     if (error) return showErr(errText(error));
     if (draft) draft.clear();
     d.close(); toast(t(edit ? 'saved' : 'lt_sent_ok')); flushTelegram(); await reload();
   };
+  d.querySelectorAll('[data-k]').forEach(b => b.onclick = () => {
+    S.kind = b.dataset.k; S.teacher = '';
+    d.querySelectorAll('[data-k]').forEach(x => x.classList.toggle('on', x === b));
+    q('#wKt').innerHTML = `${icon('star', 15)} ${esc(t(S.kind === 'teacher' ? 'lt_teacher_tip' : 'lt_kind_tip'))}`;
+    drawTeachers();
+  });
   drawStudents(); drawTeachers(); go(0);
 }
 
@@ -367,7 +394,7 @@ function rowHtml(x) {
   return `<button type="button" class="lt-row lt-s-${st(x)}" data-open="${x.id}" data-card="${x.id}">
     ${avatarHtml({ full_name: sName(x.student_id) }, 'lt-av')}
     <span class="lt-who"><b>${esc(sName(x.student_id))}</b><small>${esc([sClass(x.student_id), x.universities].filter(Boolean).join(' · '))}</small></span>
-    ${dueChip(x)}${pill(x)}${icon('arrowRight', 16)}</button>`;
+    ${kindTag(x)}${dueChip(x)}${pill(x)}${icon('arrowRight', 16)}</button>`;
 }
 function bindOpen(root) { root.querySelectorAll('[data-open]').forEach(b => b.onclick = () => openLetter(+b.dataset.open)); }
 
@@ -419,7 +446,7 @@ function filtered() {
 function miniCard(x) {
   return `<button type="button" class="lt-mini lt-s-${st(x)}" data-open="${x.id}" data-card="${x.id}">
     <span class="lt-mini-t"><b>${esc(sName(x.student_id))}</b>${sClass(x.student_id) ? `<small>${esc(sClass(x.student_id))}</small>` : ''}</span>
-    <span class="lt-mini-s">${icon('user', 13)} ${esc(tName(x.teacher_id))}</span>
+    <span class="lt-mini-s">${icon('user', 13)} ${esc(tName(x.teacher_id))}</span>${kindTag(x)}
     ${x.universities ? `<span class="lt-mini-s">${icon('globe', 13)} ${esc(x.universities)}</span>` : ''}
     <span class="lt-mini-f">${dueChip(x)}${x.revoked_at ? pill(x) : ''}${x.verify_count ? `<span class="lt-qrn" title="${esc(t('lt_k_checks'))}">${icon('shield', 12)} ${x.verify_count}</span>` : ''}${x.status === 'sent' && x.sent_on ? `<span class="lt-due lt-due-soft">${icon('send', 12)} ${esc(fmtDate(x.sent_on))}</span>` : ''}</span>
   </button>`;
@@ -428,17 +455,86 @@ function tableHtml(list) {
   return `<div class="card lt-table-wrap"><table class="lt-table"><thead><tr><th>${esc(t('lt_student'))}</th><th>${esc(t('lt_class'))}</th><th>${esc(t('lt_teacher'))}</th>
     <th>${esc(t('lt_status'))}</th><th>${esc(t('lt_due'))}</th><th>${esc(t('lt_no'))}</th><th>${esc(t('lt_sent_on'))}</th><th>QR</th></tr></thead><tbody>
     ${list.map(x => `<tr data-open="${x.id}" tabindex="0"><td><b>${esc(sName(x.student_id))}</b></td><td>${esc(sClass(x.student_id))}</td><td>${esc(tName(x.teacher_id))}</td>
-      <td>${pill(x)}</td><td>${dueChip(x)}</td><td class="lt-mono">${esc(x.letter_no || '')}</td><td>${esc(x.sent_on ? fmtDate(x.sent_on) : '')}</td><td>${x.verify_count || ''}</td></tr>`).join('')}
+      <td>${pill(x)} ${kindTag(x)}</td><td>${dueChip(x)}</td><td class="lt-mono">${esc(x.letter_no || '')}</td><td>${esc(x.sent_on ? fmtDate(x.sent_on) : '')}</td><td>${x.verify_count || ''}</td></tr>`).join('')}
     </tbody></table></div>`;
 }
 function exportXlsx() {
-  const rows = filtered().map(x => [sName(x.student_id), sClass(x.student_id), tName(x.teacher_id), t('lt_st_' + st(x)), x.universities || '',
+  const rows = filtered().map(x => [sName(x.student_id), sClass(x.student_id), tName(x.teacher_id), t('lt_st_' + st(x)) + (kindOf(x) === 'teacher' ? '' : ' · ' + t('lt_kind_' + kindOf(x))), x.universities || '',
     x.due_date || '', x.letter_no || '', x.issued_at ? localDayOf(x.issued_at) : '', x.sent_on || '', x.sent_note || '', x.verify_count || 0]);
   downloadXlsx(`letters-${localDay()}.xlsx`, [{ name: t('lt_title').slice(0, 30), title: t('lt_title') + ' · ' + fmtDate(localDay()),
     rows: [[t('lt_student'), t('lt_class'), t('lt_teacher'), t('lt_status'), t('lt_for'), t('lt_due'), t('lt_no'), t('lt_issued'), t('lt_sent_on'), t('lt_sent_q').split('?')[0], t('lt_k_checks')], ...rows],
     widths: [30, 8, 28, 14, 40, 12, 18, 12, 12, 24, 10] }]);
 }
 const localDayOf = (iso) => { const d = new Date(iso); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+
+/* ---------------- counsellor: yearly report ---------------- */
+// school year = September … August, counted by the day the request was made
+const schoolYear = (iso) => { const d = new Date(iso); return d.getMonth() >= 8 ? d.getFullYear() : d.getFullYear() - 1; };
+const MONTHS_SY = [8, 9, 10, 11, 0, 1, 2, 3, 4, 5, 6, 7];
+function reportData(y) {
+  const list = LETTERS.filter(x => schoolYear(x.created_at) === y);
+  const done = (x) => ['written', 'sent'].includes(x.status) && !x.revoked_at;
+  const days = (x) => (x.issued_at ? Math.max(0, Math.round((new Date(x.issued_at) - new Date(x.created_at)) / 86400000)) : null);
+  const avg = (a) => (a.length ? Math.round(a.reduce((p, q) => p + q, 0) / a.length) : null);
+  const withDue = list.filter(x => done(x) && x.due_date && x.issued_at);
+  const byT = {};
+  list.forEach(x => { const r = byT[x.teacher_id] = byT[x.teacher_id] || { n: 0, done: 0, open: 0, declined: 0, d: [] };
+    r.n++; if (done(x)) { r.done++; if (days(x) != null) r.d.push(days(x)); } if (OPEN_ST.includes(x.status) && !x.revoked_at) r.open++; if (x.status === 'declined') r.declined++; });
+  const byU = {};
+  list.filter(x => x.status !== 'declined').forEach(x => (x.universities || '').split(',').map(u => u.trim()).filter(Boolean).forEach(u => { byU[u] = (byU[u] || 0) + 1; }));
+  const byM = MONTHS_SY.map(m => list.filter(x => new Date(x.created_at).getMonth() === m).length);
+  const byK = Object.fromEntries(LD.KINDS.map(k => [k, list.filter(x => kindOf(x) === k).length]));
+  return { list, done: list.filter(done), students: new Set(list.map(x => x.student_id)).size,
+    avgDays: avg(list.map(days).filter(v => v != null)),
+    onTime: withDue.length ? Math.round(100 * withDue.filter(x => localDayOf(x.issued_at) <= x.due_date).length / withDue.length) : null,
+    checks: list.reduce((p, x) => p + (x.verify_count || 0), 0),
+    byT: Object.entries(byT).map(([id, r]) => ({ id, ...r, avg: avg(r.d) })).sort((a, b) => b.n - a.n),
+    byU: Object.entries(byU).sort((a, b) => b[1] - a[1]), byM, byK };
+}
+function viewReport() {
+  const years = [...new Set(LETTERS.map(x => schoolYear(x.created_at)))].sort((a, b) => b - a);
+  const now = schoolYear(new Date().toISOString());
+  if (!years.includes(now)) years.unshift(now);
+  const y = years.includes(+BF.ry) ? +BF.ry : years[0];
+  const R = reportData(y), mon = (m) => (MONTHS?.[LANG]?.[m] || String(m + 1)).slice(0, 3);
+  $('acts').innerHTML = `<select id="rY" class="lt-sel" aria-label="${esc(t('lt_r_year'))}">${years.map(v => `<option value="${v}" ${v === y ? 'selected' : ''}>${v}–${v + 1}</option>`).join('')}</select>
+    <button type="button" class="btn ghost sm" id="rXl">${icon('download', 16)} ${esc(t('lt_excel'))}</button>`;
+  $('rY').onchange = () => { BF.ry = $('rY').value; sessionStorage.setItem('lt-board', JSON.stringify(BF)); viewReport(); };
+  $('rXl').onclick = () => reportXlsx(y, R);
+  if (!R.list.length) { $('view').innerHTML = `<div class="card">${emptyState('chart', t('lt_r_none'))}</div>`; return; }
+  const max = Math.max(1, ...R.byM);
+  const T = [['file', R.list.length, 'lt_r_total', ''], ['users', R.students, 'lt_r_students', ''], ['check', R.done.length, 'lt_k_ready', 'green'],
+    ['clock', R.avgDays != null ? R.avgDays : '—', 'lt_r_days', ''], ['star', R.onTime != null ? R.onTime + '%' : '—', 'lt_r_ontime', R.onTime != null && R.onTime < 80 ? 'red' : 'green'], ['shield', R.checks, 'lt_k_checks', '']];
+  $('view').innerHTML = `<div class="lt-tiles">${T.map(([ic, v, k, c]) => `<div class="lt-tile ${c}"><span class="lt-tile-ic">${icon(ic, 18)}</span><b>${esc(v)}</b><small>${esc(t(k))}</small></div>`).join('')}</div>
+    <div class="lt-rep">
+      <section class="card"><h3 class="lt-h4">${icon('chart', 15)} ${esc(t('lt_r_by_month'))}</h3>
+        <div class="lt-bars">${R.byM.map((n, i) => `<div title="${n}"><i style="height:${Math.round(100 * n / max)}%"></i><b>${n || ''}</b><small>${esc(mon(MONTHS_SY[i]))}</small></div>`).join('')}</div></section>
+      <section class="card"><h3 class="lt-h4">${icon('file', 15)} ${esc(t('lt_r_by_kind'))}</h3>
+        <ul class="lt-rlist">${LD.KINDS.map(k => `<li><span>${icon(KIND_IC[k], 14)} ${esc(t('lt_kind_' + k))}</span><b>${R.byK[k]}</b></li>`).join('')}</ul></section>
+    </div>
+    <section class="card lt-table-wrap"><h3 class="lt-h4" style="padding:12px 14px 0">${icon('users', 15)} ${esc(t('lt_r_by_teacher'))}</h3>
+      <table class="lt-table"><thead><tr><th>${esc(t('lt_teacher'))}</th><th>${esc(t('lt_r_letters'))}</th><th>${esc(t('lt_k_ready'))}</th><th>${esc(t('lt_k_writing'))}</th><th>${esc(t('lt_st_declined'))}</th><th>${esc(t('lt_r_days'))}</th></tr></thead>
+      <tbody>${R.byT.map(r => `<tr><td><b>${esc(tName(r.id))}</b></td><td>${r.n}</td><td>${r.done}</td><td>${r.open}</td><td>${r.declined}</td><td>${r.avg ?? '—'}</td></tr>`).join('')}</tbody></table></section>
+    <section class="card"><h3 class="lt-h4">${icon('globe', 15)} ${esc(t('lt_r_by_uni'))}</h3>
+      <ul class="lt-rlist cols">${R.byU.slice(0, 40).map(([u, n]) => `<li><span>${esc(u)}</span><b>${n}</b></li>`).join('') || '<li>—</li>'}</ul></section>`;
+}
+function reportXlsx(y, R) {
+  const mon = (m) => MONTHS?.en?.[m] || String(m + 1);
+  downloadXlsx(`letters-report-${y}-${y + 1}.xlsx`, [
+    { name: 'Summary', title: `${t('lt_title')} · ${y}–${y + 1}`, widths: [40, 14],
+      rows: [[t('lt_r_year'), `${y}–${y + 1}`], [t('lt_r_total'), R.list.length], [t('lt_r_students'), R.students], [t('lt_k_ready'), R.done.length],
+        [t('lt_r_days'), R.avgDays ?? ''], [t('lt_r_ontime'), R.onTime != null ? R.onTime + '%' : ''], [t('lt_k_checks'), R.checks],
+        ...LD.KINDS.map(k => [t('lt_kind_' + k), R.byK[k]])] },
+    { name: 'Teachers', widths: [32, 10, 10, 12, 10, 14],
+      rows: [[t('lt_teacher'), t('lt_r_letters'), t('lt_k_ready'), t('lt_k_writing'), t('lt_st_declined'), t('lt_r_days')], ...R.byT.map(r => [tName(r.id), r.n, r.done, r.open, r.declined, r.avg ?? ''])] },
+    { name: 'Universities', widths: [44, 10], rows: [[t('lt_for'), t('lt_r_letters')], ...R.byU] },
+    { name: 'Months', widths: [16, 10], rows: [[t('lt_r_by_month'), t('lt_r_letters')], ...MONTHS_SY.map((m, i) => [mon(m), R.byM[i]])] },
+    { name: 'Letters', widths: [30, 8, 28, 22, 14, 40, 12, 18, 12, 12, 10],
+      rows: [[t('lt_student'), t('lt_class'), t('lt_teacher'), t('lt_kind_q'), t('lt_status'), t('lt_for'), t('lt_due'), t('lt_no'), t('lt_issued'), t('lt_sent_on'), t('lt_k_checks')],
+        ...R.list.map(x => [sName(x.student_id), sClass(x.student_id), tName(x.teacher_id), t('lt_kind_' + kindOf(x)), t('lt_st_' + st(x)), x.universities || '', x.due_date || '',
+          x.letter_no || '', x.issued_at ? localDayOf(x.issued_at) : '', x.sent_on || '', x.verify_count || 0])] }
+  ]);
+}
 
 /* ---------------- one letter (teacher / counsellor) ---------------- */
 async function openLetter(id) {
@@ -451,7 +547,7 @@ async function openLetter(id) {
     ${stepper(x)}
     <div class="lt-one">
       <div class="lt-one-l">
-        <div class="lt-meta">${pill(x)}${dueChip(x)}${x.letter_no ? `<span class="lt-no">${esc(x.letter_no)}</span>` : ''}${x.waived === false ? `<span class="lt-pill lt-p-requested">${esc(t('lt_waive_no'))}</span>` : ''}</div>
+        <div class="lt-meta">${pill(x)}${kindTag(x, true)}${dueChip(x)}${x.letter_no ? `<span class="lt-no">${esc(x.letter_no)}</span>` : ''}${x.waived === false ? `<span class="lt-pill lt-p-requested">${esc(t('lt_waive_no'))}</span>` : ''}</div>
         <h3 class="lt-h4">${icon('user', 15)} ${esc(t('lt_about'))}</h3>
         <dl class="lt-dl">${x.relationship ? `<dt>${esc(t('lt_rel'))}</dt><dd>${esc(x.relationship)}</dd>` : ''}
           ${BRAG.filter(([k]) => x.brag?.[k]).map(([k]) => `<dt>${esc(t('lt_b_' + k))}</dt><dd class="lt-pre">${esc(x.brag[k])}</dd>`).join('')}
@@ -484,7 +580,7 @@ function sidePanel(d, x, can) {
   if (can && ['requested', 'accepted'].includes(x.status) && !x.revoked_at) parts.push(uploadPanel(x, false));
   if (x.letter_file && x.verify_code) parts.push(letterPanel(x, can));
   if (can && ['written', 'sent'].includes(x.status) && !x.revoked_at) parts.push(uploadPanel(x, true));
-  if (can && ['requested', 'accepted'].includes(x.status) && !x.revoked_at) parts.push(outlinePanel(x));
+  if (can && ['requested', 'accepted'].includes(x.status) && !x.revoked_at && ['teacher', 'counselor'].includes(kindOf(x))) parts.push(outlinePanel(x));
   const extra = [];
   if (COUNSEL && OPEN_ST.includes(x.status) && !x.revoked_at && !mine(x)) extra.push(`<button type="button" class="btn ghost sm" data-a="remind"${x.reminded_on === localDay() ? ' disabled' : ''}>${icon('bell', 14)} ${esc(t('lt_remind'))}</button>`);
   if (COUNSEL && x.status === 'declined') extra.push(`<button type="button" class="btn ghost sm" data-a="reopen">${icon('reply', 14)} ${esc(t('lt_reopen'))}</button>`);
@@ -513,8 +609,35 @@ function letterPanel(x, can) {
   </div>`;
 }
 function uploadPanel(x, again) {
-  if (again) return `<details class="lt-panel lt-up-again"><summary>${icon('upload', 15)} ${esc(t('lt_upload_new'))}</summary>${dropHtml()}</details>`;
-  return `<div class="lt-panel"><h3 class="lt-h4">${icon('shield', 15)} ${esc(t('lt_qr_h'))}</h3><p class="muted small">${esc(t('lt_qr_p'))}</p>${dropHtml()}</div>`;
+  const write = `<button type="button" class="btn lt-write" data-a="write">${icon('edit', 15)} ${esc(t('lt_w_write'))}</button>
+    <p class="muted small lt-or">${esc(t('lt_w_write_tip'))} ${esc(t('lt_w_or'))}:</p>`;
+  if (again) return `<details class="lt-panel lt-up-again"><summary>${icon('upload', 15)} ${esc(t('lt_upload_new'))}</summary>${write}${dropHtml()}</details>`;
+  return `<div class="lt-panel"><h3 class="lt-h4">${icon('shield', 15)} ${esc(t('lt_qr_h'))}</h3><p class="muted small">${esc(t('lt_qr_p'))}</p>${write}${dropHtml()}</div>`;
+}
+// the paragraphs only (date, address, closing and signature are separate fields in the writer)
+function outlineBody(x, ctx) {
+  const full = sName(x.student_id), first = full.split(/\s+/)[1] || full.split(/\s+/)[0];
+  const tr = TEACH[ME.user.id] || TEACH[x.teacher_id] || {}, b = x.brag || {};
+  const grade = (ctx?.class || sClass(x.student_id) || '__').replace(/-.*/, '');
+  const note = (k) => (b[k] ? ` [Student's notes: ${b[k].replace(/\s+/g, ' ').trim()}]` : '');
+  if (kindOf(x) === 'counselor') return `As the college counsellor at ${SCHOOL_EN}, I am pleased to recommend ${first}, a student in grade ${grade}. [How long and in what way you know ${first}.]${x.relationship ? ` [${x.relationship}]` : ''}
+
+[Academic profile in the context of our school: course load, results, how ${first} compares with classmates.]${note('achievements')}
+
+[Character and contribution to the school community — one real example.]${note('strengths')}${note('story')}
+
+[Goals and why ${first} is ready for university.]${note('goals')}
+
+I recommend ${first} with enthusiasm. Please do not hesitate to contact me for any further information.`;
+  return `It is my pleasure to recommend ${first}, a student in grade ${grade} at ${SCHOOL_EN}, Karakalpakstan, Uzbekistan. I have known ${first} for __ years as ${tr.subject ? `${first}'s ${tr.subject} teacher` : '__'}.${x.relationship ? ` [How we know each other: ${x.relationship}]` : ''}
+
+[Academic ability — one concrete example; compare with peers: "one of the top __% of students I have taught in __ years".]${note('achievements')}
+
+[Character — 2–3 qualities, each with a short real example.]${note('strengths')}${note('story')}
+
+[Goals and fit — why ${first} will do well in this programme.]${note('goals')}
+
+I recommend ${first} without reservation. Please contact me if you need any further information.`;
 }
 function dropHtml() {
   return `<label class="lt-drop" data-drop>${icon('upload', 26)}<b>${esc(t('lt_drop'))}</b><small>${esc(t('lt_pdf_only'))}</small>
@@ -577,6 +700,13 @@ function bindSide(d, x) {
   on('copy', async (b) => { const ta = box.querySelector('[data-outline]'); try { await navigator.clipboard.writeText(ta.value); } catch { ta.select(); document.execCommand('copy'); } b.innerHTML = `${icon('check', 14)} ${esc(t('lt_copied'))}`; });
   const ol = box.querySelector('.lt-outline');
   if (ol) ol.addEventListener('toggle', () => { const ta = ol.querySelector('[data-outline]'); if (ol.open && !ta.value) ta.value = outlineText(x, d._ctx); });
+  box.querySelectorAll('[data-a="write"]').forEach(b => b.onclick = () => {
+    const panel = b.closest('.lt-panel'), drop = panel.querySelector('[data-drop]'), stage = drop.nextElementSibling;
+    const me = TEACH[ME.user.id] || {};
+    LD.openWriter(x, { student: sName(x.student_id), cls: d._ctx?.class || sClass(x.student_id), apps: d._ctx?.apps,
+      teacherName: me.full_name || ME.profile.full_name, teacherJob: me.job_title || (me.subject ? me.subject + ' teacher' : ''),
+      outline: outlineBody(x, d._ctx), onPdf: (file) => { if (panel.tagName === 'DETAILS') panel.open = true; startStamp(d, x, file, drop, stage); } });
+  });
   box.querySelectorAll('[data-drop]').forEach(drop => {
     const input = drop.querySelector('[data-file]'), stage = drop.nextElementSibling;
     input.onchange = () => { const f = input.files[0]; input.value = ''; if (f) startStamp(d, x, f, drop, stage); };
@@ -599,7 +729,7 @@ async function startStamp(d, x, file, drop, stage) {
     [info, src] = await Promise.all([rpc('letter_issue', { p_id: x.id }), file.arrayBuffer()]);
   } catch (e) { toast(errText(e), 'err'); return back(); }
   const draw = async (place) => {
-    try { out = await stampLetter(src, info, place); }
+    try { out = await stampLetter(src, { ...info, kind: kindOf(x) }, place); }
     catch (e) { console.warn(e); toast(t('lt_pdf_bad'), 'err'); return back(); }
     cleanup(); url = URL.createObjectURL(new Blob([out.bytes], { type: 'application/pdf' }));
     stage.innerHTML = `<h3 class="lt-h4">${icon('eye', 15)} ${esc(t('lt_preview'))}</h3>
@@ -655,7 +785,7 @@ async function stampLetter(srcBuf, info, place = 'br') {
     }
   }
   const tx = qx + qs + 10;
-  p.drawText('VERIFIED RECOMMENDATION', { x: tx, y: y0 + bh - 15, size: 7.6, font: fb, color: teal });
+  p.drawText(['teacher', 'counselor'].includes(info.kind || 'teacher') ? 'VERIFIED RECOMMENDATION' : 'VERIFIED SCHOOL DOCUMENT', { x: tx, y: y0 + bh - 15, size: 7.6, font: fb, color: teal });
   p.drawText(SCHOOL_EN, { x: tx, y: y0 + bh - 25, size: 6.2, font: f, color: ink });
   p.drawText('Scan the QR code or open', { x: tx, y: y0 + bh - 37, size: 6.2, font: f, color: grey });
   p.drawText('kegeyliqm.uz/verify/letter', { x: tx, y: y0 + bh - 46, size: 6.6, font: fb, color: ink });

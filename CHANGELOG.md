@@ -2,6 +2,27 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-09: Letter desk, part 2: write on the letterhead, transcripts, school reports, yearly report
+- **Run first:** `portal/sql/51-letters-plus.sql` in the Supabase SQL Editor (safe to run twice; needs 45-letters.sql).
+- **Write here (on letterhead):** in a letter's window, "Write here" opens an editor with the student's notes already
+  turned into an outline. The portal makes the PDF on the school letterhead (logo, name in English and Karakalpak,
+  address, contacts; Times-style font with ǵ ń ı ú), adds the signature, then the usual QR stamp and preview.
+  Drafts are saved and only the writer and the counsellor can read them (never the student).
+- **Signature:** draw it with a finger/mouse or upload a picture once; it is kept for that person only.
+- **Kinds of documents:** a student (or the counsellor for a student) can ask for a *teacher letter*, *counsellor
+  letter*, *transcript* or *school report*. Transcript: choose yearly grades 9–11 per subject → 5-point average and
+  GPA 4.0 are worked out (same rule as abroad/gpa/), PDF with counsellor and director signature lines and a place for
+  the seal. School report: class size, GPA, rank, course rigor, ratings, comments. All get a number and QR code; the
+  website check now says which kind it is ("Official transcript", "School report"…).
+- **Report tab** (counsellor): per school year — totals, average days from request to ready, % ready on time, QR
+  checks, letters by month, by kind, by teacher, by university; Excel with 5 sheets.
+- **Student helpers:** "My universities and letters" checklist (ready / linked for each university, deadline,
+  how many letters countries usually ask for); teachers' number of open requests shown when choosing (warning at 5+);
+  a "thank your teacher" note when a letter is sent.
+- Font: Liberation Serif (SIL OFL 1.1) in `files/fonts/liberation-serif/` with its licence.
+- How to check: open a letter in the portal → "Write here" → write → "Make PDF and add QR" → preview → save; open the
+  QR. As counsellor: "Add a request for a student" → Transcript → open it → "Write here" → choose grades. Report tab → Excel.
+  Tests: `sh portal/tests/run.sh` (rls/51), `python3 portal/tests/ui/check_letters.py`, `check_letter_verify_site.py`.
 ## 2026-12-09: Study timer v5 — tabs, tour, class of the week, school numbers (study/, home, dashboard)
 - **Tabs** under the timer: 📊 Progress (calendar, report, badges) · 🗓 Plan (weekly plan, exam) · 🏆 Leaderboard
   (class of the week + leaderboard) · 👤 Me (account, reminder, backup) · 👩‍🏫 Teacher (staff only) · ❓ How it works.

@@ -64,8 +64,19 @@ T = {
  "soon_p": L("Házirshe xattı tastıyıqlaw ushın mektep penen baylanısıń.", "Until then, please contact the school to confirm a letter.",
              "Hozircha xatni tasdiqlash uchun maktab bilan bog‘laning.", "Пока что для подтверждения письма свяжитесь со школой."),
  # details
+ "kind": L("Hújjet", "Document", "Hujjat", "Документ"),
+ "k_teacher": L("Muǵallimniń usınıs xatı", "Teacher recommendation letter", "O‘qituvchi tavsiyanomasi", "Рекомендательное письмо учителя"),
+ "k_counselor": L("Másláhátshiniń usınıs xatı", "Counsellor recommendation letter", "Maslahatchi tavsiyanomasi", "Рекомендательное письмо консультанта"),
+ "k_transcript": L("Rásmiy transkript (bahalar)", "Official transcript (grades)", "Rasmiy transkript (baholar)", "Официальный транскрипт (оценки)"),
+ "k_school_report": L("Mektep esabatı (School Report)", "School report", "Maktab hisoboti (School Report)", "Отчёт школы (School Report)"),
+ "valid_doc_h": L("Haqıyqıy hújjet", "Genuine document", "Haqiqiy hujjat", "Подлинный документ"),
+ "valid_doc_p": L("Bul hújjetti mektebimiz bergen hám portalımızda dizimge alınǵan. Tómendegi maǵlıwmatlar hújjettegi menen birdey bolıwı kerek.",
+                  "This document was issued by our school and recorded in our portal. The details below must match the document.",
+                  "Bu hujjatni maktabimiz bergan va portalimizda ro‘yxatga olingan. Quyidagi ma’lumotlar hujjatdagi bilan bir xil bo‘lishi kerak.",
+                  "Этот документ выдан нашей школой и зарегистрирован в нашем портале. Данные ниже должны совпадать с документом."),
  "student": L("Oqıwshı", "Student", "O‘quvchi", "Ученик"),
  "teacher": L("Xattı jazǵan", "Written by", "Xatni yozgan", "Автор письма"),
+ "issuer_by": L("Bergen", "Issued by", "Bergan", "Выдал"),
  "date": L("Berilgen sánesi", "Date issued", "Berilgan sana", "Дата выдачи"),
  "revoked_on": L("Biykarlanǵan sánesi", "Withdrawn on", "Bekor qilingan sana", "Дата отзыва"),
  "no": L("Xat nomeri", "Letter number", "Xat raqami", "Номер письма"),
@@ -188,14 +199,15 @@ function show(r){
   var s=r.status,c=r.letter||{},h='';SHA='';
   if(s==='valid'||s==='revoked'){
     SHA=c.sha||'';
-    var dl='<dl class="lv-dl"><dt>'+t.student+'</dt><dd class="lv-name">'+esc(nc(c.student))+'</dd>'+
-      '<dt>'+t.teacher+'</dt><dd>'+esc(c.teacher)+(c.job?' <small style="font-weight:400;color:var(--soft)">· '+esc(c.job)+'</small>':'')+'</dd>'+
+    var kd=c.kind||'teacher',letter=kd==='teacher'||kd==='counselor';
+    var dl='<dl class="lv-dl"><dt>'+t.kind+'</dt><dd>'+esc(t['k_'+kd]||t.k_teacher)+'</dd><dt>'+t.student+'</dt><dd class="lv-name">'+esc(nc(c.student))+'</dd>'+
+      '<dt>'+(letter?t.teacher:t.issuer_by)+'</dt><dd>'+esc(c.teacher)+(c.job?' <small style="font-weight:400;color:var(--soft)">· '+esc(c.job)+'</small>':'')+'</dd>'+
       '<dt>'+t.date+'</dt><dd>'+d(c.issued)+'</dd>'+(s==='revoked'&&c.revoked?'<dt>'+t.revoked_on+'</dt><dd>'+d(c.revoked)+'</dd>':'')+
       '<dt>'+t.no+'</dt><dd class="lv-mono">'+esc(c.no)+'</dd>'+(c.pages?'<dt>'+t.pages+'</dt><dd>'+esc(c.pages)+'</dd>':'')+
       '<dt>'+t.issuer+'</dt><dd>'+esc(t.brand)+'</dd>'+(c.sha?'<dt>'+t.fp+'</dt><dd class="lv-fp">'+esc(c.sha)+'</dd>':'')+'</dl>'+
       (c.sha?'<div class="lv-file" id="lv-drop"><h4>📄 '+t.file_h+'</h4><p>'+t.file_p+'</p><label class="btn s">'+t.file_btn+'<input type="file" accept="application/pdf,.pdf" id="lv-in" hidden></label><div class="lv-fres" id="lv-fres"></div></div>':'')+
       '<div class="lv-acts"><button type="button" class="btn s" id="lv-copy">🔗 '+t.copy+'</button><button type="button" class="btn s" id="lv-again">'+t.again+'</button></div>';
-    h=s==='valid'?card('ok','✓',t.valid_h,t.valid_p,dl):card('bad','✕',t.revoked_h,t.revoked_p,dl);
+    h=s==='valid'?card('ok','✓',letter?t.valid_h:t.valid_doc_h,letter?t.valid_p:t.valid_doc_p,dl):card('bad','✕',t.revoked_h,t.revoked_p,dl);
   }else{
     var map={pending:['warn','!'],notfound:['bad','?'],invalid:['warn','!'],error:['warn','!'],soon:['info','i']};
     var m=map[s]||map.error;
