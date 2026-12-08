@@ -1,5 +1,5 @@
 // Dashboard card "Study timer": my study today (from my synced timer data, sql/48), this week's school numbers and
-// the class of the week (study_public_stats, sql/50). Shown to students, teachers and admins.
+// the class of the week (study_public_stats, sql/50). Shown to students only.
 (function () {
   const L = (kaa, en, uz, ru) => ({ kaa, en, uz, ru })[LANG] ?? en;
   const T = {
@@ -23,6 +23,9 @@
   async function load() {
     const { data: { session } } = await sb.auth.getSession();
     if (!session) return;
+    // students only: staff do not use the study timer, it only took space on their dashboard
+    const { data: me } = await sb.from('profiles').select('role').eq('id', session.user.id).maybeSingle();
+    if (!me || me.role !== 'student') return;
     const [mine, pub] = await Promise.all([sb.rpc('study_sync_get'), sb.rpc('study_public_stats')]);
     const lc = local(), log = {}, merge = (src) => { for (const d in (src || {})) { const a = log[d] || (log[d] = {}); for (const k in src[d]) a[k] = Math.max(+a[k] || 0, +src[d][k] || 0); } };
     merge(lc.log); merge(mine.data?.data?.log);

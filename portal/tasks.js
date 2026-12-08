@@ -162,7 +162,7 @@ function viewMine() {
   list.sort((x, y) => (x.tk.due_at ? new Date(x.tk.due_at) : 9e15) - (y.tk.due_at ? new Date(y.tk.due_at) : 9e15));
   $('view').innerHTML = `<div class="tk-grid">
     <div>${chips([['todo', 'tk_f_todo', groups.todo.length], ['review', 'tk_st_submitted', groups.review.length], ['done', 'tk_f_done', groups.done.length], ['all', 'tk_f_all', groups.all.length]], state.mine, 'mine')}
-      <div class="tk-list">${list.length ? list.map(({ a, tk }) => taskCard(tk, a)).join('') : emptyState('check', t('tk_empty_mine'))}</div></div>
+      <div class="tk-list">${list.length ? list.map(({ a, tk }) => taskCard(tk, a)).join('') : emptyState('check', t(groups.all.length ? 'tk_empty_mine_tab' : 'tk_empty_mine'))}</div></div>
     <aside>${tgCard()}</aside></div>`;
   fillAvatars($('view'));
   bindTg();

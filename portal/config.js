@@ -465,6 +465,7 @@ function richText(src) {
 // Header menu shared by every page after login.
 // Order = how often people use it. Personal pages (account, own staff page) live in the avatar menu, not here.
 function navHtml(active, profile) {
+  if (profile && profile.role === 'teacher') return navLinks(teacherNav(), active);
   const staff = isStaff(profile), member = isMember(profile);
   const items = [['dashboard.html', 'home', 'dashboard']];
   if (staff) items.push(['tasks.html', 'check', 'tk_title']);
@@ -489,6 +490,30 @@ function navHtml(active, profile) {
   if (staff) items.push(['admin.html', 'shield', 'admin']);
   // A personal page that is open right now stays visible in the bar, so you can see where you are
   if (active === 'te_my' || active === 'te_my_profile') items.push(['teacher.html', 'user', active]);
+  return navLinks(items, active);
+}
+// Teachers: the everyday pages first (they stay in the bar), the rest falls into "More". No admin panel:
+// it is read-only for teachers and only confused them.
+function teacherNav() {
+  const items = [['dashboard.html', 'home', 'dashboard'], ['tasks.html', 'check', 'tk_title']];
+  if (FEATURES.students) items.push(['students.html', 'users', 'students']);
+  items.push(['reports.html', 'file', 'rp_title']);
+  if (FEATURES.universities) items.push(['letters.html', 'send', 'lt_title'], ['universities.html', 'globe', 'un_title']);
+  if (FEATURES.students) items.push(['certs.html', 'award', 'ct_title']);
+  items.push(['cert-desk.html', 'file', 'cd_title']);
+  if (FEATURES.psych) items.push(['psych.html', 'heart', 'py_title']);
+  if (FEATURES.observe) items.push(['observe.html', 'eye', 'ob_title']);
+  if (FEATURES.library) items.push(['library.html', 'book', 'lb_title']);
+  items.push(['blog.html', 'edit', 'bl_title']);
+  if (FEATURES.lessons) items.push(['learn.html', 'book', 'lessons']);
+  if (FEATURES.forum) items.push(['forum.html', 'chat', 'forum']);
+  if (FEATURES.chat) items.push(['chat.html', 'chat', 'ch_title']);
+  items.push(['teachers.html', 'grad', 'te_title'], ['workers.html', 'tool', 'wk_menu'], ['files.html', 'upload', 'fl_title']);
+  return items;
+}
+function navLinks(items, active) {
+  if (active === 'admin' && !items.some(i => i[2] === 'admin')) items.push(['admin.html', 'shield', 'admin']);
+  if ((active === 'te_my' || active === 'te_my_profile') && !items.some(i => i[2] === active)) items.push(['teacher.html', 'user', active]);
   return items.map(([href, ic, key]) =>
     `<a href="${href}" class="${key === active ? 'active' : ''}" title="${esc(t(key))}"${TR[key + '_short'] ? ` data-short="${esc(t(key + '_short'))}"` : ''}${key === active ? ' aria-current="page"' : ''}>${icon(ic, 17)} <span>${esc(t(key))}</span></a>`).join('') +
     `<div class="nav-more" hidden><button type="button" class="nav-more-btn" aria-haspopup="true" aria-expanded="false">${icon('menu', 17)} <span>${esc(t('nav_more'))}</span>${icon('chevDown', 14)}</button>
@@ -824,7 +849,9 @@ function renderTabbar() {
   if (!links.length) { bar?.remove(); document.body.classList.remove('has-tabbar'); return; }
   if (!bar) { bar = document.createElement('nav'); bar.className = 'tabbar'; bar.setAttribute('aria-label', t('nav_menu')); document.body.appendChild(bar); }
   // the chat always has a place in the bar (with its unread number); the other places: the first pages + the open one
-  const chat = links.find(a => a.getAttribute('href') === 'chat.html');
+  // (teachers: no pinned chat, it is the students' chat; their 4 places go to dashboard, tasks, students, reports)
+  const who = (typeof CURRENT_PROFILE !== 'undefined' && CURRENT_PROFILE) || (typeof CACHED_ME !== 'undefined' && CACHED_ME) || {};
+  const chat = who.role === 'teacher' ? null : links.find(a => a.getAttribute('href') === 'chat.html');
   const main = links.filter(a => a !== chat).slice(0, chat ? 3 : 4);
   const act = links.find(a => a.classList.contains('active'));
   if (act && act !== chat && !main.includes(act)) main[main.length - 1] = act;

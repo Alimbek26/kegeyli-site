@@ -43,15 +43,16 @@ function welcomeCard(p, user) {
   if (Date.now() - new Date(user.created_at || 0) > 30 * 86400000) return;   // only for new accounts
   const steps = p.role === 'student'
     ? [['profile.html', 'pr_wel_photo'], ['student.html', 'pr_wel_record'], FEATURES.counsel ? ['counsel.html', 'pr_wel_counsel'] : ['library.html', 'pr_wel_library']]
-    : [['profile.html', 'pr_wel_photo'], ['tasks.html', 'pr_wel_tg'], ['students.html', 'pr_wel_class']];
+    : [['profile.html', 'pr_wel_photo'], ['profile.html#notify', 'pr_wel_tg'], ['students.html', 'pr_wel_class']];
   const box = document.createElement('div');
-  box.className = 'card mt pr-wel';
+  box.className = 'card pr-wel';
   box.innerHTML = `<h2 style="font-size:19px;margin:0">${esc(t('pr_wel_h', { n: (p.full_name || '').split(' ').slice(-1)[0] || '' }))}</h2>
     <p class="muted" style="margin:6px 0 0">${esc(t('pr_wel_p'))}</p>
     <ol>${steps.map(([href, k], i) => `<li><a href="${href}"><b>${i + 1}</b><span>${esc(t(k))}</span>${icon('arrowRight', 16)}</a></li>`).join('')}</ol>
     <button type="button" class="btn sm ghost" id="welClose">${icon('check', 15)} ${esc(t('pr_wel_close'))}</button>`;
-  const hero = document.querySelector('#mainView .hero');
-  (hero ? hero.after(box) : $('mainView').prepend(box));
+  // inside the lifted column (not between hero and column), or the column's negative margin covers it
+  const lift = document.querySelector('#mainView main.lift');
+  (lift ? lift.prepend(box) : $('mainView').prepend(box));
   $('welClose').onclick = () => { try { localStorage.setItem(key, '1'); } catch {} box.remove(); };
 }
 
@@ -218,7 +219,7 @@ async function simpleDashboard(p) {
     ]);
     let tiles = '';
     if (FEATURES.students) tiles += statTile('users', '', t('students'), stu.count ?? '—', '', 'students.html');
-    tiles += statTile('calendar', 'gold', t('events_open'), ev.count ?? '—', '', 'admin.html#events');
+    tiles += statTile('calendar', 'gold', t('events_open'), ev.count ?? '—', '', p.role === 'admin' ? 'admin.html#events' : '');
     if (p.role === 'admin') tiles += statTile('check', pend.count ? 'red' : 'green', t('pending_tile'), pend.count ?? 0, '', 'admin.html#students');
     if (FEATURES.forum) tiles += statTile('chat', '', t('forum'), th.count ?? '—', '', 'forum.html');
     $('stats').hidden = false;
@@ -269,10 +270,10 @@ async function staffSchoolCard(p) {
     <p class="muted small" style="margin-top:-8px">${esc(t('db_certs_sum', { n: all.length, s: nStu }))}</p>
     <h3 class="db-sub">${icon('clock', 15)} ${esc(t('db_expiring'))}${rows.length ? ` <span class="badge">${rows.length}</span>` : ''}</h3>
     ${list ? `<ul class="db-exp-list">${list}</ul>` : `<p class="muted small">${esc(t('db_no_expiring'))}</p>`}
-    <h3 class="db-sub">${icon('user', 15)} ${esc(t('db_accounts'))}</h3>
+    ${p.role === 'admin' ? `<h3 class="db-sub">${icon('user', 15)} ${esc(t('db_accounts'))}</h3>
     <p class="small" style="margin:0 0 6px">${esc(t('db_accounts_sum', { a: nLinked, n: nAll }))}</p>
     <div class="meter db-meter"><i style="width:${pct}%"></i></div>
-    ${p.role === 'admin' ? `<a class="btn sm" style="margin-top:12px" href="students.html#link">${icon('user', 14)} ${esc(t('db_link_open'))}</a>` : ''}`;
+    <a class="btn sm" style="margin-top:12px" href="students.html#link">${icon('user', 14)} ${esc(t('db_link_open'))}</a>` : ''}`;
   return true;
 }
 

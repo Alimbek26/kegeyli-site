@@ -152,6 +152,7 @@ Object.assign(TR, {
   tk_ev_cancelled: L('tapsırmanı biykar etti', 'cancelled the task', 'topshiriqni bekor qildi', 'отменил(а) поручение'),
 
   // notifications and Telegram
+  tk_empty_mine_tab: L('Bul bólimde tapsırma joq. Basqa tapsırmalarıńızdı «Barlıǵı» bóliminen kóriń.', 'Nothing here. See your other tasks under “All”.', 'Bu bo‘limda topshiriq yo‘q. Boshqa topshiriqlaringizni «Barchasi» bo‘limida ko‘ring.', 'Здесь пусто. Остальные поручения — во вкладке «Все».'),
   tk_tg: L('Telegram xabarları', 'Telegram messages', 'Telegram xabarlari', 'Сообщения в Telegram'),
   tk_tg_off: L('Jańa tapsırma hám esabat haqqında Telegramǵa xabar alıń.', 'Get a Telegram message about new tasks and reports.', 'Yangi topshiriq va hisobot haqida Telegramga xabar oling.', 'Получайте сообщения в Telegram о новых поручениях и отчётах.'),
   tk_tg_on: L('Jalǵanǵan: {u}', 'Connected: {u}', 'Ulangan: {u}', 'Подключено: {u}'),

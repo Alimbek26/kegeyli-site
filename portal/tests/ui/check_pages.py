@@ -34,6 +34,7 @@ def build_sample():
                              'profile_id': '00000000-0000-0000-0000-0000000000d1' if n in (2, 10) else None})
     return json.dumps({'academic_years': [{'id': '2026/2027', 'starts_on': '2026-09-02', 'ends_on': '2027-05-25', 'is_current': True}],
                        'classes': classes, 'students': students,
+                       'telegram_links': [],
                        'teacher_classes': [{'profile_id': '00000000-0000-0000-0000-0000000000c1', 'class_id': 10, 'role': 'head'}],
                        'enrollments': [{'id': 1, 'student_id': students[0]['id'], 'class_id': 1, 'from_date': '2026-09-02', 'to_date': None, 'reason': 'imported'}],
                        'student_private': [{'student_id': students[0]['id'], 'birth_date': '2015-03-04', 'phone': '+998 90 000 00 00', 'address': 'Kegeyli, Test kóshesi 1',
@@ -476,6 +477,37 @@ with sync_playwright() as pw:
         if role == 'student' and not p.query_selector('#schoolCard .db-uni'): problems.append('student dashboard: no link to the university list')
         p.screenshot(path=f'{OUT}/dashboard-{role}-{width}.png', full_page=True)
         check(p, errs, f'dashboard {role} {width}px'); ctx.close()
+
+    # Teacher view (Dec 2026): own menu without the admin panel, "My class" card, Telegram reminder,
+    # no study timer, welcome card not covered by the tiles; Telegram connect on profile → Notifications
+    for lang in ('kaa', 'en'):
+        for width in (360, 1280):
+            ctx = br.new_context(viewport={'width': width, 'height': 780}, is_mobile=width <= 420, has_touch=width <= 420)
+            ctx.add_init_script(f"window.__DATA = {DATA}; window.__ROLE = 'teacher'; window.__USER_EXTRA = {{ created_at: new Date().toISOString() }}; localStorage.setItem('portal-lang', '{lang}');")
+            ctx.route(re.compile(r'https://cdn\.jsdelivr\.net/npm/@supabase/.*'), lambda r: r.fulfill(body=FAKE, content_type='application/javascript'))
+            ctx.route(re.compile(r'https://fonts\.(googleapis|gstatic)\.com/.*'), lambda r: r.abort())
+            p = ctx.new_page(); errs = []
+            p.on('pageerror', lambda e: errs.append(str(e)))
+            p.goto(BASE + 'dashboard.html'); p.wait_for_timeout(900)
+            lb = f'teacher dashboard {lang} {width}'
+            if p.query_selector('#nav a[href="admin.html"]'): problems.append(f'{lb}: admin panel in the menu')
+            if not p.query_selector('#nav a[href="tasks.html"]'): problems.append(f'{lb}: no tasks in the menu')
+            if not p.is_visible('#classCard') or '9-A' not in p.inner_text('#classCard'): problems.append(f'{lb}: no "My class" card for 9-A')
+            if p.is_visible('#studyCard'): problems.append(f'{lb}: study timer shown to a teacher')
+            if not p.is_visible('#tgNudge'): problems.append(f'{lb}: no Telegram reminder')
+            w, s2 = p.query_selector('.pr-wel'), p.query_selector('#stats')
+            if not w: problems.append(f'{lb}: no welcome card for a new account')
+            elif s2 and s2.is_visible() and w.bounding_box()['y'] + w.bounding_box()['height'] > s2.bounding_box()['y'] + 1: problems.append(f'{lb}: welcome card covered by the tiles')
+            p.screenshot(path=f'{OUT}/dashboard-teacher-{lang}-{width}.png', full_page=True)
+            check(p, errs, lb)
+            p.goto(BASE + 'profile.html#notify'); p.wait_for_timeout(600)
+            if not p.is_visible('#vNotify') or not p.query_selector('#pfTg #tgOn'): problems.append(f'teacher profile {lang} {width}: no Telegram connect button on the Notifications tab')
+            p.screenshot(path=f'{OUT}/profile-notify-{lang}-{width}.png', full_page=True)
+            check(p, errs, f'teacher profile {lang} {width}')
+            p.goto(BASE + 'students.html?class=3&miss=any'); p.wait_for_timeout(700)
+            if p.eval_on_selector('#fClass', 'e => e.options[e.selectedIndex].text').split(' ')[0] != '6-A': problems.append(f'students ?class= {lang} {width}: class from the link not picked')
+            if p.eval_on_selector('#fMiss', 'e => e.value') != 'any': problems.append(f'students ?miss= {lang} {width}: filter from the link not picked')
+            ctx.close()
 
     # Pages that changed (D6): must still open without errors
     for page_name in ('admin.html', 'dashboard.html'):
