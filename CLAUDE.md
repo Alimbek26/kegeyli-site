@@ -43,7 +43,7 @@ the database schema or deleting data. Never commit secrets. Keep CHANGELOG.md up
   `chat_rooms_list()` / `chat_messages_list()`; Realtime on `chat_messages` + 8 s polling. Needs sql/38 (text filter).
 - **STEM lab**: hub `_src/lab.py` (lab/, cards reuse the games `gm*` styles). Equipment catalogue `_src/stemlab.py`
   (lab/equipment/, prefix `sl`, photos in photos/stemlab/, plain list `ITEMS`). **Jet engine simulator**: `_src/jet.py`
-  (lab/jet-engine/, old games/jet-engine/ redirects, prefix `je-`, card also in `_src/games.py`). Missions + leaderboard:
+  (lab/jet-engine/, old games/jet-engine/ redirects, prefix `je-`, only in the lab, not on the Games page). Missions + leaderboard:
   `portal/sql/41-lab.sql` (`lab_start` ticket → `lab_add_score`, `lab_top`; floors in `lab_floor()`, change them if the
   physics changes). Physics in `MODEL`
   (plain JS, tested in Node), page code in `APP`. Teaching model, not manufacturer data. Gauge dials are drawn by the
@@ -51,7 +51,7 @@ the database schema or deleting data. Never commit secrets. Keep CHANGELOG.md up
   **Electric circuits**: `_src/circuit.py` (lab/circuit/, prefix `ck-`, styles in style.css): physics in `MODEL` (nodal
   analysis, tested in `portal/tests/unit/circuit_test.js`), page code in `APP`; missions kept in localStorage (`ck_missions_v1`).
 - **Games** (`games/`): hub `_src/games.py`, Maths sprint `sprint.py`, quiz games `gamepages.py` and the biology diagram
-  game `gamebio.py` (prefix `bio-`) on the 60-second engine `quizkit.py`, Jet engine simulator `jet.py` (see below); leaderboards sql/10, sql/11, sql/41.
+  game `gamebio.py` (prefix `bio-`) on the 60-second engine `quizkit.py`; leaderboards sql/10, sql/11, sql/41.
 - **Absences**: Google Apps Script + Sheet (`_src/certs/Absence.gs`, `AbsBot.gs`), parents' form `absence/`,
   staff desk `absence-desk/` (own username/password).
 - **Teacher check-in bot** (@kegeyliqm_qatnas_bot): separate Apps Script, not in this repo; the website reads its
