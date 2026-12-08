@@ -2,7 +2,7 @@
 Checks: every tab for student / psychologist / admin in 4 languages at 360 and 1280 px (no JS errors, no untranslated
 keys, no sideways scroll); student books a talk, asks a question (anonymous and named), answers a survey; psychologist
 marks a past talk, adds times, answers a question, writes a note, makes a survey from the template, opens results
-(small classes hidden in anonymous surveys); admin sees totals and adds a psychologist, and never sees notes.
+(small classes hidden in anonymous surveys); admin (sql/49) sees every tab read-only and adds a psychologist.
 Usage: python3 portal/tests/ui/check_psych.py [output folder]"""
 import http.server, json, os, re, socketserver, sys, threading
 from datetime import date, datetime, timedelta, timezone
@@ -75,7 +75,7 @@ BASE = f'http://127.0.0.1:{port}/portal/'
 def open_page(br, page, lang, role, width):
     ctx = br.new_context(viewport={'width': width, 'height': 860}, device_scale_factor=1, is_mobile=width <= 420, has_touch=width <= 420)
     data = {'notifications': [], 'psy_staff': [{'profile_id': PSY, 'room': 'Xana 12', 'about': 'Sálem! Qálegen waqıtta keliń.', 'created_at': '2026-12-01T10:00:00Z'}]}
-    if role == 'teacher':   # only the psychologist can read these tables
+    if role in ('teacher', 'admin'):   # the psychologist and (since sql/49) admins read these tables
         data.update({'psy_slots': SLOTS, 'psy_questions': QUESTIONS, 'psy_notes': NOTES, 'psy_surveys': SURVEYS, 'psy_answers': ANSWERS})
     else:
         data.update({'psy_slots': [], 'psy_questions': [], 'psy_notes': [], 'psy_surveys': [], 'psy_answers': []})
@@ -102,7 +102,7 @@ tabs_of = lambda p: p.eval_on_selector_all('#tabs a', 'as => as.map(a => a.getAt
 
 with sync_playwright() as pw:
     br = pw.chromium.launch(**({'executable_path': os.environ['CHROME']} if os.environ.get('CHROME') else {}))
-    want = {'teacher': ['talks', 'box', 'notes', 'psurveys', 'stats'], 'student': ['book', 'ask', 'surveys'], 'admin': ['stats', 'staff', 'ask']}
+    want = {'teacher': ['talks', 'box', 'notes', 'psurveys', 'stats'], 'student': ['book', 'ask', 'surveys'], 'admin': ['talks', 'box', 'notes', 'psurveys', 'stats', 'staff']}
     for lang in ('kaa', 'en', 'uz', 'ru'):
         for width in (360, 1280):
             for role, tabs in want.items():
@@ -206,12 +206,22 @@ with sync_playwright() as pw:
     expect(dl.value.suggested_filename.endswith('.xlsx'), 'results: Excel download')
     check(p, errs, 'psychologist'); ctx.close()
 
-    # admin: totals and naming the psychologist; no notes, no names
+    # admin (sql/49): sees everything, read-only
     ctx, p, errs = open_page(br, 'psych.html#stats', 'en', 'admin', 1280)
-    expect('14' in p.inner_text('#view') and 'Sınaqov' not in p.inner_text('body'), 'admin: totals shown, no student names')
-    expect(p.query_selector('#meF') is None, 'admin: no psychologist card form')
+    expect('14' in p.inner_text('#view'), 'admin: totals shown')
+    expect(p.query_selector('#meF') is None and p.query_selector('#aSlot') is None, 'admin: no psychologist tools')
+    p.goto(BASE + 'psych.html#talks'); p.wait_for_timeout(300)
+    expect('Sınaqov' in p.inner_text('#view') and p.query_selector('[data-set], [data-del], [data-pcancel], [data-note]') is None, 'admin: sees bookings, no buttons to change them')
+    p.goto(BASE + 'psych.html#box'); p.wait_for_timeout(300)
+    expect(len(p.query_selector_all('.py-qq')) == 2 and p.query_selector('[data-ans], [data-hide]') is None, 'admin: sees questions, cannot answer')
     p.goto(BASE + 'psych.html#notes'); p.wait_for_timeout(300)
-    expect('notes' not in tabs_of(p) and p.query_selector('.py-note') is None, 'admin must not reach notes')
+    expect(len(p.query_selector_all('.py-note')) == 2 and p.query_selector('[data-add-for]') is None, 'admin: reads notes, cannot add')
+    p.click('[data-open-note="51"]'); p.wait_for_timeout(200)
+    expect(p.query_selector('#nOk') is None and p.is_disabled('dialog.py-dlg textarea[name=body]'), 'admin: a note opens read-only')
+    p.keyboard.press('Escape'); p.wait_for_timeout(200)
+    p.goto(BASE + 'psych.html#psurveys'); p.wait_for_timeout(300)
+    expect(p.query_selector('[data-res="61"]') is not None and p.query_selector('#svNew, [data-edit], [data-open]') is None, 'admin: sees results, cannot change surveys')
+    check(p, errs, 'admin read-only')
     p.goto(BASE + 'psych.html#staff'); p.wait_for_timeout(300)
     p.fill('#sQ', 'ust'); p.wait_for_timeout(500)
     expect(p.query_selector('#sRes [data-add]') is not None, 'admin: teacher search found nobody')
