@@ -120,6 +120,15 @@ with sync_playwright() as pw:
         expect(not rpcs(p, 'blog_review'), 'a student publish call was made')
         check(p, errs, f'editor after send {width}'); ctx.close()
 
+    # title written as "## ..." in the text with the title box empty: taken as the title, not "no title"
+    ctx, p, errs = open_page(br, 'blog.html#write', 'kaa', 'student', 360)
+    p.click('#blDraft'); p.wait_for_timeout(200)
+    expect(p.is_visible('#blErr') and 'bad' in (p.get_attribute('#blTitle', 'class') or ''), 'empty title: no message or red title box')
+    p.fill('#blBody', '## Bizdiń sayaxat\n\nBiz Nókiske bardıq.'); p.click('#blDraft'); p.wait_for_timeout(400)
+    w = writes(p, 'blog_posts')
+    expect(w and w[-1]['v']['title'] == 'Bizdiń sayaxat' and w[-1]['v']['body'].startswith('Biz Nókiske'), f'"## title" in the text not used as the title: {w[-1] if w else None}')
+    check(p, errs, 'title from text'); ctx.close()
+
     # returned post: note shown in the editor
     ctx, p, errs = open_page(br, 'blog.html#edit/2', 'en', 'student', 1280)
     expect('Atamanı qısqartıń' in p.inner_text('#view') and p.input_value('#blTitle') == 'Kitap haqqında oylarım', 'returned post not opened in the editor with its note')

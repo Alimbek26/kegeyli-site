@@ -17,6 +17,15 @@ Newest first. Each entry: what changed, and how to check it yourself.
   write an answer with an invented name, see it in portal/forum.html with the "website guest" label.
   Tests: `sh portal/tests/run.sh` (rls/38), `python3 portal/tests/ui/check_forum_site.py` (needs a build).
 
+## 2026-12-08: Blog editor: "title needed" although a title was written
+- Cause: the hint in the text box said (in Karakalpak) "put ## for the title", so people wrote `## My title` in the
+  text and left the title box empty; and the empty title box's big grey hint looked like a real title.
+- Now: the hint says "## for a section heading"; the title box has a "Title" label and a pale hint; if the title box
+  is empty and the text starts with `## something`, that line becomes the title (with a message to check it);
+  otherwise the title box turns red and gets the cursor.
+- Check: portal → Blog → Write, leave the title empty, type `## Test` as the first line, press Save draft.
+  Test: `python3 portal/tests/ui/check_blog.py`.
+
 ## 2026-12-08: Blog page explains itself and invites people to write
 - kegeyliqm.uz/blog/ now starts with "What is a blog and why write one?" in 4 languages: what a blog is, six reasons
   (writing skills, university essays and portfolio, language practice, sharing knowledge, showing achievements,
