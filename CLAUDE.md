@@ -28,6 +28,10 @@ the database schema or deleting data. Never commit secrets. Keep CHANGELOG.md up
   The page stamps the PDF in the browser (pdf-lib, `stampLetter`, QR from `qr.js`) and saves the SHA-256 of exactly the
   uploaded bytes. Public check `letter_verify()` → website `_src/letterverify.py` (verify/letter/, prefix `lv-`; build
   alias `LTV` because `LV` is taken). Reminders `uni_letter_reminders()` (pg_cron `letter-reminders`). universities.html#letters redirects.
+  Part 2 (`portal/sql/49-letters-plus.sql`): `uni_letters.kind` (teacher | counselor | transcript | school_report), drafts in
+  `uni_letter_drafts` (writer + counsellor only, via `letter_can_id()`; never columns of uni_letters, students read those),
+  `letter_signatures` (own only), `letter_teacher_load()`. Writer + PDFs in `portal/letters-docs.js` (`LD`: letterhead,
+  transcript GPA same as abroad/gpa/, school report; pdf-lib + fontkit + `files/fonts/liberation-serif/`, OFL). Report tab in letters.js.
 - **Students page** (`students.js`, labels `students-i18n.js`, prefixes `sx_` list / `sd_` documents): status tabs,
   summary tiles, graduates view. A graduate's year/class/now are read from `students.left_on` and `left_reason`, written
   as `11A klass, 2025-jılı pitkergen; klass basshısı X; házir: oqıwda` (keep this format); the university result comes
@@ -119,7 +123,7 @@ the database schema or deleting data. Never commit secrets. Keep CHANGELOG.md up
   were made by hand in Supabase, so the security tests for 20–29 show "relation does not exist" (known, not new).
   `tests/live-columns.sql` holds stand-ins for other hand-made parts (events.grades/arrive_by, rls_auto_enable()).
   08 can't be re-run after 09 (09 widened `events_public()`).
-- `node portal/tests/unit/dtm_test.js`: DTM point rules. `python3 portal/tests/ui/check_letters.py` (pdf-lib copy in /tmp/pdflib, see its header) and `check_letter_verify_site.py` (needs a build): letter desk. `node portal/tests/unit/blog_test.js`: blog Markdown safety. `node portal/tests/unit/uni_test.js`: university matching. `node portal/tests/unit/jet_test.js`: jet engine simulator physics (`_src/jet.py` MODEL). `node portal/tests/unit/circuit_test.js`: circuit builder physics.
+- `node portal/tests/unit/dtm_test.js`: DTM point rules. `python3 portal/tests/ui/check_letters.py` (pdf-lib + @pdf-lib/fontkit in /tmp/pdflib, see its header) and `check_letter_verify_site.py` (needs a build): letter desk. `node portal/tests/unit/blog_test.js`: blog Markdown safety. `node portal/tests/unit/uni_test.js`: university matching. `node portal/tests/unit/jet_test.js`: jet engine simulator physics (`_src/jet.py` MODEL). `node portal/tests/unit/circuit_test.js`: circuit builder physics.
 - `node --experimental-strip-types portal/tests/functions/notify_test.mjs`: the notify function with a fake database.
 - `python3 portal/tests/ui/check_pages.py`, `check_tasks.py`, `check_certs.py`, `check_students.py`, `check_blog.py`, `check_blog_site.py`, `check_forum_site.py` (both need a build), `check_chat.py`, `check_library.py`, `check_library_site.py` (needs a build), `check_psych.py`, `check_jet.py`, `check_enginesim.py` (need a build): pages in headless Chrome with
   `fake-supabase.js` (set `CHROME=/usr/bin/google-chrome` if Playwright's own browser is missing).

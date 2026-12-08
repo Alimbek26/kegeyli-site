@@ -45,7 +45,7 @@ for i in 1 2; do $P -d kq_test -f "$SQL/42-library.sql" >/dev/null || { echo "FA
 for i in 1 2; do $P -d kq_test -f "$SQL/43-psych.sql" >/dev/null || { echo "FAILED in 43-psych.sql (run $i)"; exit 1; }; done
 for i in 1 2; do $P -d kq_test -f "$SQL/44-library-import.sql" >/dev/null || { echo "FAILED in 44-library-import.sql (run $i)"; exit 1; }; done
 echo "SQL files: all ran (06+ twice) without errors"
-for f in "$HERE"/rls/*.sql; do case "$(basename "$f")" in 45-*) continue;; esac; $P -d kq_test -At -f "$f" 2>&1 | grep -E "PASS|FAIL|ERROR" | sed "s/^.*\(PASS\|FAIL\|ERROR\)/\1/"; done
+for f in "$HERE"/rls/*.sql; do case "$(basename "$f")" in 45-letters*|49-*) continue;; esac; $P -d kq_test -At -f "$f" 2>&1 | grep -E "PASS|FAIL|ERROR" | sed "s/^.*\(PASS\|FAIL\|ERROR\)/\1/"; done
 # 45 (recommendation letter desk) on a copy that also has 14, 20 and 27. 14 and 20 stop part-way on hand-made pieces
 # (name_words_fit, staff task kinds) after making what 27/45 need (teachers, task_notify); teachers.position is a stand-in.
 $P -d postgres -c "drop database if exists kq_letters" -c "create database kq_letters template kq_test" >/dev/null
@@ -56,6 +56,8 @@ $P -d kq_letters -f "$SQL/27-university-applications.sql" >/dev/null || { echo "
 $P -d kq_letters -At -f "$HERE/rls/27-university-applications.sql" >/dev/null 2>&1
 for i in 1 2; do $P -d kq_letters -f "$SQL/45-letters.sql" >/dev/null || { echo "FAILED in 45-letters.sql (run $i)"; exit 1; }; done
 $P -d kq_letters -At -f "$HERE/rls/45-letters.sql" 2>&1 | grep -E "PASS|FAIL|ERROR" | sed "s/^.*\(PASS\|FAIL\|ERROR\)/\1/"
+for i in 1 2; do $P -d kq_letters -f "$SQL/49-letters-plus.sql" >/dev/null || { echo "FAILED in 49-letters-plus.sql (run $i)"; exit 1; }; done
+$P -d kq_letters -At -f "$HERE/rls/49-letters-plus.sql" 2>&1 | grep -E "PASS|FAIL|ERROR" | sed "s/^.*\(PASS\|FAIL\|ERROR\)/\1/"
 # Import files: generate, then run each twice on a fresh copy (second run must change nothing)
 ROOT="$HERE/../.."
 $P -d postgres -c "drop database if exists kq_imp" -c "create database kq_imp"

@@ -19,7 +19,8 @@ LETTER = {'no': 'KQM-RL-2026-0007', 'student': 'TESTOVA AYG√öL', 'teacher': 'Mu«
           'issued': '2026-12-08', 'pages': 2, 'sha': SHA}
 ANSWERS = {'K7QM2XPA94HT': {'ok': True, 'status': 'valid', 'letter': LETTER},
            'MNPQRSTUVWXY': {'ok': True, 'status': 'revoked', 'letter': {**LETTER, 'revoked': '2026-12-09'}},
-           'ZZZZZZZZZZZZ': {'ok': True, 'status': 'notfound'}}
+           'ZZZZZZZZZZZZ': {'ok': True, 'status': 'notfound'},
+           'TTTTTTTTTTTT': {'ok': True, 'status': 'valid', 'letter': {**LETTER, 'kind': 'transcript'}}}
 
 class Quiet(http.server.SimpleHTTPRequestHandler):
     def __init__(self, *a, **k): super().__init__(*a, directory=ROOT, **k)
@@ -52,6 +53,9 @@ with sync_playwright() as pw:
                 p.screenshot(path=f'{OUT}/valid-same-{width}.png', full_page=True)
                 p.set_input_files('#lv-in', OTHER); p.wait_for_timeout(400)
                 expect(p.query_selector('#lv-fres.diff') is not None, f'{width}: another PDF should be "different"')
+                p.fill('#lv-c', 'TTTTTTTTTTTT'); p.click('#lv-f button[type=submit]'); p.wait_for_timeout(500)
+                rt = p.inner_text('#lv-res')
+                expect('Genuine document' in rt and 'Official transcript' in rt and 'Issued by' in rt, f'{width}: a transcript should be shown as a document: {rt[:160]}')
                 for code, cls in (('MNPQRSTUVWXY', 'lv-bad'), ('ZZZZZZZZZZZZ', 'lv-bad'), ('ABC', 'lv-warn')):
                     p.fill('#lv-c', code); p.click('#lv-f button[type=submit]'); p.wait_for_timeout(500)
                     expect(p.query_selector(f'.lv-card.{cls}') is not None, f'{width}: {code} should show {cls}')
