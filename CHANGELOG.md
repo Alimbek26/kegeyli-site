@@ -9,6 +9,32 @@ Newest first. Each entry: what changed, and how to check it yourself.
 - The new subjects have fixed keys (`EXTRA_SUBJ` in `_src/study.py`, `x-…`), so adding a timetable subject later
   never moves saved minutes to another subject. Old stats stay as they were. They also appear in the weekly plan.
 - Check: kegeyliqm.uz/study/ → Subject → choose IELTS, finish a pomodoro → "By subject" shows IELTS.
+## 2026-12-09: Lesson observations, part 2 (plan, report, timetable, next steps, self-rating, photos, offline, calibration)
+- **Monthly report** (Report tab): the official report on the letterhead, for a month or any dates, one observer or all:
+  summary, results by teacher (A–D), domain averages, strongest/weakest indicators, teachers not observed, and a draft
+  of conclusions and recommendations written from the numbers (editable). Download as **Word** or **PDF**, or print.
+  Signer and position are remembered. Word writer: `portal/docx-write.js`; PDF: pdf-lib + Liberation Serif (as letters).
+- **From the timetable**: the new-observation form shows the lessons going on now (website timetable.json); one tap fills
+  teacher, class, subject and lesson number. Teacher names are matched by surname + initial.
+- **Plan** tab: who has not been observed in 30/60/90 days, a monthly plan (add, start, delete; missed visits in red),
+  "Fill the month automatically", follow-up visits. Daily reminder at 07:30 (pg_cron `obs-remind`) for planned visits and
+  follow-ups due today. Teachers never see the plan.
+- **Next steps tracked**: each next step is open / done / partly / not yet. Marked at the next visit (the form lists the
+  teacher's earlier open steps) or on the observation page. "Growth path" on teacher pages, % achieved on the overview.
+- **Teacher self-rating**: the teacher rates the lesson on the same 13 indicators (plus a reflection) before seeing the
+  scores (can skip); observer and teacher scores are shown side by side with the differences.
+- **Evidence**: a short note per indicator and up to 6 photos (camera) per observation. Photos are private (only
+  observers, admins and the observed teacher open them).
+- **Offline**: with no internet the observation (with photos) is kept on the phone and sends itself when the internet
+  returns; a banner shows how many are waiting. A repeated send is ignored by the database (client_key).
+- **By subject group** (overview, teachers) and **observer agreement**: a second observer can co-observe a lesson; the page
+  shows exact / ±1 agreement and where observers differ most.
+- Database: `portal/sql/54-observe-plus.sql` (needs 53). Files function: new private purpose `observe`.
+  Tests: `portal/tests/rls/54-observe-plus.sql`, `check_observe.py` (all parts, 4 languages, Word + PDF opened).
+- **How to switch on:** 1) Supabase → SQL Editor → run `portal/sql/54-observe-plus.sql`. 2) Redeploy the Edge Functions
+  `files` (photos) and `notify` (Telegram titles; this also brings back notify after the #114 merge accident).
+- **How to check:** Lesson observation → New observation → tap a lesson under "From the timetable"; Report → Word.
+
 ## 2026-12-09: Lesson observations (portal → "Lesson observation")
 - New portal section for visiting lessons, in 4 languages. 13 indicators in 4 domains (planning, classroom culture,
   instruction, assessment), each rated 1–4 or "not observed"; the structure follows Cognia eleot, World Bank Teach and
