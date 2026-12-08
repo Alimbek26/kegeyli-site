@@ -1,5 +1,5 @@
 -- =====================================================================
--- Kegeyli portal · 59: Telegram sign-in accounts count as confirmed (9 Dec 2026). Needs 57 and 58. Safe to run again.
+-- Kegeyli portal · 62: Telegram sign-in accounts count as confirmed (9 Dec 2026). Needs 57 and 58. Safe to run again.
 -- Functions only; no tables or columns change.
 --
 -- Telegram (Supabase custom provider `custom:telegram`) gives no e-mail, so email_confirmed_at stays empty.

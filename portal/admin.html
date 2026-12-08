@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap&subset=cyrillic,latin-ext" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=20261209tg">
+<link rel="stylesheet" href="style.css?v=20261209mg">
 <link rel="stylesheet" href="learn.css?v=20261204b">
 <link rel="stylesheet" href="community.css?v=20261208f">
 <link rel="stylesheet" href="events.css?v=20261204b">
@@ -82,6 +82,15 @@
 <div class="card pending-card" id="pendingCard" hidden>
 <div class="card-h"><h2><span class="ic" data-icon="clock"></span> <span id="pendingTitle"></span></h2></div>
 <div class="pending-list" id="pendingList"></div>
+</div>
+<div class="card pr-code" id="codeCard" hidden>
+<div class="card-h"><h2><span class="ic" data-icon="lock"></span> <span data-i18n="pr_code_admin_h">Registration join code</span></h2></div>
+<p class="muted small" data-i18n="pr_code_admin_p"></p>
+<form id="codeForm" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+<input id="codeInput" data-i18n-ph="pr_code" aria-label="School join code" autocomplete="off" spellcheck="false" maxlength="40" style="width:220px">
+<button class="btn sm" type="submit" data-i18n="save">Save</button>
+<span class="muted small" id="codeState"></span>
+</form>
 </div>
 <div class="card pr-clean" id="cleanCard" hidden>
 <div class="card-h"><h2><span class="ic" data-icon="trash"></span> <span data-i18n="pr_clean_h">Old unconfirmed accounts</span></h2></div>
@@ -184,9 +193,9 @@
 </form>
 </dialog>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0"></script>
-<script src="i18n.js?v=20261209tg"></script>
+<script src="i18n.js?v=20261209mg"></script>
 <script src="config.js?v=20261209o"></script>
-<script src="admin.js?v=20261209tg"></script>
-<script src="events-admin.js?v=20261209c"></script>
+<script src="admin.js?v=20261209mg"></script>
+<script src="events-admin.js?v=20261209d"></script>
 </body>
 </html>
