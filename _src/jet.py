@@ -1,11 +1,12 @@
-# Jet engine simulator (games/jet-engine/), 4 languages. Our own simplified model of a small single-spool turbojet
+# Jet engine simulator (lab/jet-engine/, in the STEM lab), 4 languages. Missions with a leaderboard: portal/sql/41-lab.sql. Our own simplified model of a small single-spool turbojet
 # (about the size of the engines in light jet trainers), written for lessons: start sequence, idle, throttle,
 # afterburner, digital (FADEC) versus mechanical fuel control, surge, hung start, overheating, fuel use. No server,
 # no data: everything runs in the browser. The physics (MODEL below) is plain JS so it can be tested in Node
 # (portal/tests/unit/jet_test.js). Numbers are rounded teaching values, not a manufacturer's data.
 import json
 
-SUB = "games/jet-engine/"
+SUB = "lab/jet-engine/"
+OLD_SUB = "games/jet-engine/"   # first address (redirects here)
 L = lambda a, b, c, d: (a, b, c, d)
 NAME = L("Reaktiv dvigatel simulyatorı", "Jet engine simulator", "Reaktiv dvigatel simulyatori", "Симулятор реактивного двигателя")
 DESC = L("Turboreaktiv dvigateldi óziń iske túsir: starter, ot alıw, throttle, forsaj, kompyuter (FADEC) hám mexanikalıq basqarıw, pompaj hám qızıp ketiw tájiriybeleri.",
@@ -126,6 +127,44 @@ T = {
  "w5": L("Forsaj — turbinadan keyin qosımsha janılǵı jaǵıw: tartıw ósedi, biraq janılǵı júdá kóp ketedi.", "Afterburner — burning extra fuel behind the turbine: more thrust, but a lot more fuel.", "Forsaj — turbinadan keyin qo‘shimcha yoqilg‘i yoqish: tortish oshadi, lekin yoqilg‘i juda ko‘p ketadi.", "Форсаж — дожигание топлива за турбиной: тяга растёт, но топлива уходит очень много."),
  "note": L("Bul oqıw ushın ápiwayılastırılǵan model: sanlar shama menen alınǵan, haqıyqıy dvigateldiń rásmiy maǵlıwmatları emes.", "A simplified model for learning: the numbers are rounded, not a real engine’s official data.",
            "Bu o‘qish uchun soddalashtirilgan model: raqamlar taxminiy, haqiqiy dvigatelning rasmiy ma’lumotlari emas.", "Упрощённая учебная модель: числа округлены, это не официальные данные реального двигателя."),
+ "mis_h": L("Missiyalar", "Missions", "Missiyalar", "Миссии"),
+ "mis_p": L("Óz sheberligińdi kórset: missiyanı tez hám qátesiz orınla, atıńdı reytingke jaz. Reyting hár dúysembide jańalanadı.",
+            "Show your skill: finish a mission fast and without mistakes, and put your name on the leaderboard. The board restarts every Monday.",
+            "Mahoratingni ko‘rsat: missiyani tez va xatosiz bajar, ismingni reytingga yoz. Reyting har dushanba yangilanadi.",
+            "Покажи мастерство: выполни миссию быстро и без ошибок и впиши имя в рейтинг. Рейтинг обновляется каждый понедельник."),
+ "ms1": L("Tegis tolı quwat", "Smooth full power", "Silliq to‘liq quvvat", "Плавно на максимал"),
+ "ms1p": L("Mexanikalıq basqarıw. Bos júristen 98% aylanıwǵa eń tez jet — biraq bir de pompaj bolmasın!", "Mechanical control. Get from idle to 98% speed as fast as you can — without a single surge!",
+           "Mexanik boshqaruv. Salt yurishdan 98% aylanishga eng tez yet — lekin bitta ham pompaj bo‘lmasin!", "Гидромеханика. Как можно быстрее с малого газа до 98% оборотов — без единого помпажа!"),
+ "ms2": L("Tartıw nıshanaları", "Thrust targets", "Tortish nishonlari", "Цели по тяге"),
+ "ms2p": L("Kompyuter basqarıwı. 5 nıshanadaǵı tartıw kúshin (±0,4 kN) hár birin 2 sekund uslap tur: 4 → 10 → 6 → 12 → 3 kN.",
+           "Computer control. Hold each of 5 thrust targets (±0.4 kN) for 2 seconds: 4 → 10 → 6 → 12 → 3 kN.",
+           "Kompyuter boshqaruvi. 5 ta nishondagi tortish kuchini (±0,4 kN) har birini 2 soniya ushlab tur: 4 → 10 → 6 → 12 → 3 kN.",
+           "Цифровое управление. Удержи 5 целей по тяге (±0,4 кН) по 2 секунды: 4 → 10 → 6 → 12 → 3 кН."),
+ "ms3": L("Nıshanalar: qıyın", "Targets: hard", "Nishonlar: qiyin", "Цели: сложно"),
+ "ms3p": L("Sol nıshanalar, biraq mexanikalıq basqarıw menen. Pompaj — missiya pitti!", "The same targets with mechanical control. A surge ends the mission!",
+           "Xuddi shu nishonlar, lekin mexanik boshqaruv bilan. Pompaj — missiya tugadi!", "Те же цели, но на гидромеханике. Помпаж — миссия провалена!"),
+ "mbest": L("Rekord: ~{s} s", "Record: ~{s} s", "Rekord: ~{s} s", "Рекорд: ~{s} с"),
+ "go": L("Baslaw", "Begin", "Boshlash", "Начать"),
+ "quit": L("Toqtatıw", "Stop", "To‘xtatish", "Стоп"),
+ "again": L("Qaytadan", "Try again", "Qaytadan", "Ещё раз"),
+ "m_time": L("Waqıt", "Time", "Vaqt", "Время"),
+ "m_target": L("Nıshana {k}/5: {f} kN", "Target {k}/5: {f} kN", "Nishon {k}/5: {f} kN", "Цель {k}/5: {f} кН"),
+ "m_goal": L("Maqset: 98% aylanıw, pompajsız", "Goal: 98% speed, no surge", "Maqsad: 98% aylanish, pompajsiz", "Цель: 98% оборотов без помпажа"),
+ "m_ready": L("Dvigatel bos júriste. Throttle-di jılıstırsań — waqıt basladı!", "The engine is at idle. The clock is running!", "Dvigatel salt yurishda. Vaqt ketdi!", "Двигатель на малом газе. Время пошло!"),
+ "m_win": L("Missiya orınlandı! Waqıtıń: {s} s", "Mission complete! Your time: {s} s", "Missiya bajarildi! Vaqting: {s} s", "Миссия выполнена! Твоё время: {s} с"),
+ "m_lose": L("Pompaj — missiya orınlanbadı. Throttle-di astaraq jılıstır!", "Surge — mission failed. Move the throttle more gently!", "Pompaj — missiya bajarilmadi. Throttle-ni sekinroq sur!", "Помпаж — миссия провалена. Двигай РУД плавнее!"),
+ "your_name": L("Atıń hám familiyań", "Your first and last name", "Isming va familiyang", "Имя и фамилия"),
+ "your_cls": L("Klasıń", "Your class", "Sinfing", "Класс"),
+ "guest": L("Mehman / basqa", "Guest / other", "Mehmon / boshqa", "Гость / другое"),
+ "save": L("Reytingke jazıw", "Save to the leaderboard", "Reytingga yozish", "В рейтинг"),
+ "saved": L("Saqlandı! Usı háptede sen {n}-orındasań.", "Saved! You are #{n} this week.", "Saqlandi! Shu haftada sen {n}-o‘rindasan.", "Сохранено! Ты на {n}-м месте на этой неделе."),
+ "s_err": L("Saqlaw múmkin bolmadı.", "Could not save.", "Saqlab bo‘lmadi.", "Не удалось сохранить."),
+ "s_name": L("Atıńdı jaz (keminde 2 hárip).", "Write your name (at least 2 letters).", "Ismingni yoz (kamida 2 harf).", "Напиши имя (не меньше 2 букв)."),
+ "board": L("Reyting", "Leaderboard", "Reyting", "Рейтинг"),
+ "week": L("Usı hápte", "This week", "Shu hafta", "Эта неделя"),
+ "all": L("Barlıq waqıt", "All time", "Barcha vaqt", "За всё время"),
+ "nobody": L("Ele heshkim joq — birinshi bol!", "Nobody yet — be the first!", "Hali hech kim yo‘q — birinchi bo‘l!", "Пока никого — будь первым!"),
+ "offline_b": L("Reyting júklenbedi.", "Could not load the leaderboard.", "Reyting yuklanmadi.", "Не удалось загрузить рейтинг."),
  "nojs": L("Simulyator ushın JavaScript kerek.", "The simulator needs JavaScript.", "Simulyator uchun JavaScript kerak.", "Для симулятора нужен JavaScript."),
 }
 
@@ -298,18 +337,18 @@ function soundTick(){if(!AUDIO)return;var t=AUDIO.ctx.currentTime,k=0.08;
   AUDIO.whine.gain.setTargetAtTime(S.n>0.01?0.012+0.03*S.n:0,t,k);AUDIO.osc.frequency.setTargetAtTime(120+3800*S.n,t,k);AUDIO.ab.gain.setTargetAtTime(S.ab?0.6:0,t,0.15)}
 function bang(){if(!AUDIO)return;var c=AUDIO.ctx,s=AUDIO.noise(),f=c.createBiquadFilter(),g=c.createGain();f.type='lowpass';f.frequency.value=900;g.gain.setValueAtTime(1.2,c.currentTime);g.gain.exponentialRampToValueAtTime(0.001,c.currentTime+0.5);s.connect(f);f.connect(g);g.connect(AUDIO.master);s.stop(c.currentTime+0.6)}
 /* ----- main loop: physics in 2 ms steps ----- */
-function advance(sec){var ev=[];while(sec>0){var h=Math.min(0.002,sec);ev=ev.concat(M.step(S,C,h));sec-=h;
+function advance(sec){var ev=[];while(sec>0){var h=Math.min(0.002,sec);ev=ev.concat(M.step(S,C,h));sec-=h;if(typeof misHold==='function')misHold(h);
   if(!HIST.length||S.time-HIST[HIST.length-1].tt>0.1)HIST.push({tt:S.time,n:S.n,t:S.t4,f:S.thrust})}
   while(HIST.length&&S.time-HIST[0].tt>30)HIST.shift();
   ev.forEach(function(e){if(e==='surge'){flash=1;bang()}});return ev}
 function frame(ts){var dt=last?Math.min(0.05,(ts-last)/1000):0.016;last=ts;
   if(keyUp)setPla(C.pla+dt*0.6);if(keyDown)setPla(C.pla-dt*0.6);
-  advance(dt);draw(dt);ui();chart();soundTick();requestAnimationFrame(frame)}
+  var ev=advance(dt);misTick(ev);draw(dt);ui();chart();soundTick();requestAnimationFrame(frame)}
 /* ----- controls ----- */
 function setPla(v){C.pla=Math.max(0,Math.min(1,v));$('jePla').value=Math.round(C.pla*100)}
 $('jePla').addEventListener('input',function(){C.pla=this.value/100});
 $('jeStart').onclick=function(){M.start(S)};$('jeStop').onclick=function(){M.stop(S)};
-$('jeReset').onclick=function(){S=M.fresh();HIST=[];setPla(0);C.abReq=false;$('jeAb').checked=false};
+$('jeReset').onclick=function(){misEnd();S=M.fresh();HIST=[];setPla(0);C.abReq=false;$('jeAb').checked=false};
 $('jeAb').onchange=function(){C.abReq=this.checked};
 document.querySelectorAll('input[name=jeMode]').forEach(function(r){r.onchange=function(){C.mode=this.value}});
 $('jeCut').addEventListener('input',function(){C.cutout=this.value/100;$('jeCutV').textContent=this.value+'%'});
@@ -323,8 +362,47 @@ function setCut(v){C.cutout=v/100;$('jeCut').value=v;$('jeCutV').textContent=v+'
 function toIdle(){S=M.fresh();HIST=[];M.start(S);var k=0;while(k++<400&&!(S.lit&&Math.abs(S.n-M.N_IDLE)<0.01&&!S.starter))advance(0.05)}
 var SETUP={1:function(){S=M.fresh();HIST=[];setMode('fadec');setCut(45);setPla(0)},2:function(){S=M.fresh();HIST=[];setMode('mech');setCut(30);setPla(0)},
   3:function(){setMode('mech');setCut(45);setPla(0);toIdle()},4:function(){setMode('fadec');setCut(45);setPla(0);toIdle();setPla(1);advance(8)},5:function(){setMode('fadec');setCut(45);setPla(0);toIdle()}};
-document.querySelectorAll('[data-exp]').forEach(function(b){b.onclick=function(){C.abReq=false;$('jeAb').checked=false;SETUP[b.dataset.exp]();document.getElementById('jeTop').scrollIntoView({behavior:'smooth',block:'start'})}});
-window.JETSIM={state:function(){return S},ctrl:C,advance:advance,start:function(){return M.start(S)},setPla:setPla};
+document.querySelectorAll('[data-exp]').forEach(function(b){b.onclick=function(){misEnd();C.abReq=false;$('jeAb').checked=false;SETUP[b.dataset.exp]();document.getElementById('jeTop').scrollIntoView({behavior:'smooth',block:'start'})}});
+/* ----- missions: timed challenges with a leaderboard (portal/sql/41-lab.sql) ----- */
+var MIS={id:null,run:false,t0:0,k:0,hold:0,token:null,ms:0},TGT=[4,10,6,12,3],PER='week';
+function rpc(n,b){return fetch(D.sb[0]+'/rest/v1/rpc/'+n,{method:'POST',headers:{'Content-Type':'application/json',apikey:D.sb[1],Authorization:'Bearer '+D.sb[1]},body:JSON.stringify(b||{})})
+  .then(function(r){return r.text().then(function(x){var j=null;try{j=x?JSON.parse(x):null}catch(_){}if(!r.ok)throw new Error((j&&j.message)||'err');return j})})}
+function E(x){return String(x==null?'':x).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function lockCtl(on){document.querySelectorAll('input[name=jeMode],#jeCut,#jeAb').forEach(function(x){x.disabled=on});document.querySelectorAll('[data-exp]').forEach(function(x){x.disabled=on})}
+function misPick(id){misEnd();MIS.id=id;document.querySelectorAll('[data-mis]').forEach(function(b){var on=b.dataset.mis===id;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});
+  $('jeMrun').hidden=false;$('jeMres').textContent='';$('jeMres').className='je-mres';$('jeMsave').hidden=true;$('jeMgo').textContent='▶ '+T.go;$('jeMt').textContent='0.0 s';$('jeMbar').style.width='0';
+  $('jeMg').textContent=id==='jet-ramp'?T.m_goal:T.m_target.replace('{k}',1).replace('{f}',TGT[0]);board()}
+function misBegin(){
+  if(!MIS.id)return;var mech=MIS.id!=='jet-targets';C.abReq=false;$('jeAb').checked=false;setMode(mech?'mech':'fadec');setCut(45);setPla(0);toIdle();
+  MIS.run=true;MIS.k=0;MIS.hold=0;MIS.t0=S.time;MIS.sg=S.surges;MIS.token=null;MIS.ms=0;lockCtl(true);
+  $('jeMgo').hidden=true;$('jeMquit').hidden=false;$('jeMsave').hidden=true;$('jeMres').textContent=T.m_ready;$('jeMres').className='je-mres';
+  rpc('lab_start',{p_mission:MIS.id}).then(function(t){MIS.token=t}).catch(function(){MIS.token=null});
+  document.getElementById('jeTop').scrollIntoView({behavior:'smooth',block:'start'})}
+function misEnd(){if(!MIS.id)return;MIS.run=false;lockCtl(false);$('jeMgo').hidden=false;$('jeMquit').hidden=true}
+function misTick(ev){
+  if(!MIS.run)return;var t=S.time-MIS.t0;$('jeMt').textContent=fmt(t,1)+' s';
+  if(MIS.id!=='jet-targets'&&S.surges>MIS.sg){misEnd();$('jeMres').textContent=T.m_lose;$('jeMres').className='je-mres bad';$('jeMgo').textContent='↺ '+T.again;return}
+  if(MIS.id==='jet-ramp'){$('jeMbar').style.width=Math.max(0,Math.min(100,(S.n-0.52)/(0.98-0.52)*100))+'%';if(S.n>=0.98)return misWin(t)}
+  else if(MIS.run)$('jeMbar').style.width=((MIS.k+Math.min(1,MIS.hold/2))/TGT.length*100)+'%'}
+function misHold(dt){if(!MIS.run||MIS.id==='jet-ramp')return;var F=TGT[MIS.k];
+  if(Math.abs(S.thrust-F)<=0.4)MIS.hold+=dt;else MIS.hold=0;
+  if(MIS.hold>=2){MIS.k++;MIS.hold=0;if(MIS.k>=TGT.length)return misWin(S.time-MIS.t0);$('jeMg').textContent=T.m_target.replace('{k}',MIS.k+1).replace('{f}',TGT[MIS.k])}}
+function misWin(t){misEnd();MIS.ms=Math.round(t*1000);$('jeMbar').style.width='100%';$('jeMres').textContent=T.m_win.replace('{s}',fmt(t,2));$('jeMres').className='je-mres ok';
+  $('jeMgo').textContent='↺ '+T.again;var me={};try{me=JSON.parse(localStorage.getItem('lab-me')||'{}')}catch(_){}$('jeMn').value=me.n||'';$('jeMc').value=me.c||'guest';$('jeMsave').hidden=!MIS.token}
+$('jeMsave').onsubmit=function(e){e.preventDefault();var n=$('jeMn').value.trim(),c=$('jeMc').value,b=this.querySelector('button');
+  if(n.length<2){$('jeMres').textContent=T.s_name;$('jeMres').className='je-mres bad';return}
+  b.disabled=true;try{localStorage.setItem('lab-me',JSON.stringify({n:n,c:c}))}catch(_){}
+  rpc('lab_add_score',{p_token:MIS.token,p_name:n,p_cls:c,p_ms:MIS.ms,p_lang:D.lang}).then(function(place){$('jeMres').textContent=T.saved.replace('{n}',place);$('jeMres').className='je-mres ok';$('jeMsave').hidden=true;MIS.token=null;PER='week';board()})
+  .catch(function(){$('jeMres').textContent=T.s_err;$('jeMres').className='je-mres bad'}).then(function(){b.disabled=false})};
+function board(){var box=$('jeBl');if(!MIS.id)return;box.innerHTML='<li class="je-bm">…</li>';
+  document.querySelectorAll('[data-per]').forEach(function(b){b.classList.toggle('on',b.dataset.per===PER)});
+  rpc('lab_top',{p_mission:MIS.id,p_period:PER}).then(function(L){L=(L||[]).slice(0,10);
+    box.innerHTML=L.length?L.map(function(r,k){return'<li><span class="je-br">'+(k<3?['🥇','🥈','🥉'][k]:(k+1))+'</span><b>'+E(r.name)+'</b><small>'+(r.cls==='guest'?'':E(r.cls))+'</small><em>'+fmt(r.ms/1000,2)+' s</em></li>'}).join(''):'<li class="je-bm">'+E(T.nobody)+'</li>'})
+  .catch(function(){box.innerHTML='<li class="je-bm">'+E(T.offline_b)+'</li>'})}
+document.querySelectorAll('[data-mis]').forEach(function(b){b.onclick=function(){misPick(b.dataset.mis)}});
+document.querySelectorAll('[data-per]').forEach(function(b){b.onclick=function(){PER=b.dataset.per;board()}});
+$('jeMgo').onclick=misBegin;$('jeMquit').onclick=function(){misEnd();$('jeMres').textContent='';$('jeMgo').textContent='▶ '+T.go};
+window.JETSIM={state:function(){return S},ctrl:C,advance:advance,start:function(){return M.start(S)},setPla:setPla,mission:function(){return MIS}};
 ui();requestAnimationFrame(frame);
 })();
 """
@@ -335,16 +413,35 @@ def _gauge(gid, label):
     return f'<div class="je-g" id="{gid}"><span class="je-dial"></span><span class="je-gl">{label}</span><b>—</b><small></small></div>'
 
 
-def body(i, lang):
+MISSIONS = [("jet-ramp", "ms1", "🏁", 5), ("jet-targets", "ms2", "🎯", 20), ("jet-targets2", "ms3", "🔥", 21)]
+CLASSES = [f"{g}-{l}" for g in range(5, 12) for l in "ABCD"]
+
+
+def missions_html(t):
+    cards = "".join(f'<button type="button" class="je-mc" data-mis="{mid}" aria-pressed="false"><span class="je-mi">{ic}</span><b>{t[k]}</b><small>{t[k + "p"]}</small>'
+                    f'<em>{t["mbest"].format(s=best)}</em></button>' for mid, k, ic, best in MISSIONS)
+    opts = f'<option value="guest">{t["guest"]}</option>' + "".join(f'<option>{c}</option>' for c in CLASSES)
+    return (f'<section class="je-sec je-missions" id="jeMis"><h2>🏆 {t["mis_h"]}</h2><p>{t["mis_p"]}</p><div class="je-mcs">{cards}</div>'
+            f'<div class="je-mrun" id="jeMrun" hidden><div class="je-mhud"><span class="je-mtime"><small>{t["m_time"]}</small><b id="jeMt">0.0 s</b></span>'
+            f'<span class="je-mgoal" id="jeMg"></span><div class="je-mbar"><i id="jeMbar"></i></div>'
+            f'<button class="btn p" type="button" id="jeMgo">▶ {t["go"]}</button><button class="btn s" type="button" id="jeMquit" hidden>✕ {t["quit"]}</button></div>'
+            f'<p class="je-mres" id="jeMres" role="status" aria-live="polite"></p>'
+            f'<form class="je-msave" id="jeMsave" hidden><label><span>{t["your_name"]}</span><input id="jeMn" maxlength="40" autocomplete="name"></label>'
+            f'<label><span>{t["your_cls"]}</span><select id="jeMc">{opts}</select></label><button class="btn p" type="submit">💾 {t["save"]}</button></form>'
+            f'<div class="je-board"><div class="je-bh"><b>🏆 {t["board"]}</b><span class="je-bt" role="tablist"><button type="button" class="on" data-per="week">{t["week"]}</button><button type="button" data-per="all">{t["all"]}</button></span></div>'
+            f'<ol class="je-bl" id="jeBl"></ol></div></div></section>')
+
+
+def body(i, lang, sb_url="", sb_key=""):
     t = {k: v[i] for k, v in T.items()}
-    js_t = {k: t[k] for k in t if k.startswith("m_") or k in ("inlet", "comp", "comb", "turb", "noz", "rpm")}
+    js_t = {k: t[k] for k in t if k.startswith("m_") or k in ("inlet", "comp", "comb", "turb", "noz", "rpm", "saved", "s_err", "s_name", "nobody", "offline_b", "go", "again", "quit")}
     lamps = "".join(f'<span class="je-lamp{c}" id="{lid}">{t[k]}</span>' for lid, k, c in
                     (("jlS", "l_start", ""), ("jlI", "l_ign", ""), ("jlR", "l_run", " ok"), ("jlA", "l_ab", " ab"), ("jlH", "l_hot", " bad"), ("jlU", "l_surge", " bad"), ("jlF", "l_fuel", " bad")))
     gauges = "".join(_gauge(g, t[k]) for g, k in (("jgN", "g_n"), ("jgT", "g_egt"), ("jgF", "g_thr"), ("jgW", "g_ff"), ("jgK", "g_fuel"), ("jgS", "g_sfc")))
     exps = "".join(f'<li class="je-exp"><div><h3>{t[f"e{n}h"]}</h3><p>{t[f"e{n}p"]}</p></div><button class="btn s" type="button" data-exp="{n}">🧪 {t["setup"]}</button></li>' for n in range(1, 6))
     how = "".join(f'<li><span class="je-hn">{n}</span><b>{t[f"how{n}"]}</b><p>{t[f"how{n}p"]}</p></li>' for n in range(1, 5))
     words = "".join(f'<li>{t[f"w{n}"]}</li>' for n in range(1, 6))
-    data = json.dumps({"t": js_t, "lang": lang}, ensure_ascii=False, separators=(",", ":"))
+    data = json.dumps({"t": js_t, "lang": lang, "sb": [sb_url, sb_key]}, ensure_ascii=False, separators=(",", ":"))
     return (f'<p class="lead2">{t["lead"]}</p>'
             f'<div class="je" id="jeTop"><noscript><p>{t["nojs"]}</p></noscript>'
             f'<div class="je-stage"><canvas id="jeCv" class="je-cv" role="img" aria-label="{NAME[i]}"></canvas>'
@@ -363,6 +460,7 @@ def body(i, lang):
             f'<p class="je-keys">⌨️ {t["keys"]}</p></div>'
             f'<div class="je-chartbox"><div class="je-ch-h"><b>📈 {t["chart"]}</b><span class="je-key n">{t["g_n"]}</span><span class="je-key t">{t["g_egt"]}</span><span class="je-key f">{t["g_thr"]}</span></div><canvas id="jeChart" class="je-chart" aria-hidden="true"></canvas></div>'
             f'</div>'
+            f'{missions_html(t)}'
             f'<section class="je-sec"><h2>🧪 {t["exp_h"]}</h2><p>{t["exp_p"]}</p><ol class="je-exps">{exps}</ol></section>'
             f'<section class="je-sec"><h2>✈️ {t["how_h"]}</h2><ol class="je-how">{how}</ol><h3>📖 {t["words_h"]}</h3><ul class="je-words">{words}</ul><p class="je-note">ℹ️ {t["note"]}</p></section>'
             f'<script>var JETD={data};</script><script>{MODEL}</script><script>{APP}</script>')

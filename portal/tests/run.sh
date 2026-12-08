@@ -37,6 +37,8 @@ for i in 1 2; do $P -d kq_test -f "$SQL/38-forum-public.sql" >/dev/null || { ech
 for i in 1 2; do $P -d kq_test -f "$SQL/39-blog-instant.sql" >/dev/null || { echo "FAILED in 39-blog-instant.sql (run $i)"; exit 1; }; done
 # 40 (student chat) needs 06, 20 and 38
 for i in 1 2; do $P -d kq_test -f "$SQL/40-chat.sql" >/dev/null || { echo "FAILED in 40-chat.sql (run $i)"; exit 1; }; done
+# 41 (STEM lab missions leaderboard)
+for i in 1 2; do $P -d kq_test -f "$SQL/41-lab.sql" >/dev/null || { echo "FAILED in 41-lab.sql (run $i)"; exit 1; }; done
 echo "SQL files: all ran (06+ twice) without errors"
 for f in "$HERE"/rls/*.sql; do $P -d kq_test -At -f "$f" 2>&1 | grep -E "PASS|FAIL|ERROR" | sed "s/^.*\(PASS\|FAIL\|ERROR\)/\1/"; done
 # Import files: generate, then run each twice on a fresh copy (second run must change nothing)

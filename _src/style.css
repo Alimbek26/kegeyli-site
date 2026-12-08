@@ -4728,3 +4728,27 @@ a.cw-c:hover{transform:translateY(-2px);box-shadow:0 10px 24px rgba(0,0,0,.08)}
 .je-words{display:grid;gap:6px;padding-left:20px}
 .je-note{font-size:13px;color:var(--soft);margin-top:14px}
 @media(max-width:560px){.je-gauges{grid-template-columns:repeat(2,1fr)}.je-g b{font-size:16px}.je-snd{margin-left:0}.je-lamp{font-size:9.5px;padding:4px 5px}.je-msg{font-size:13px}}
+/* jet engine missions (lab/jet-engine/) */
+.je-mcs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:10px}
+.je-mc{display:grid;gap:4px;text-align:left;padding:14px;border:1.5px solid var(--line);border-radius:16px;background:var(--card);color:var(--ink);font:inherit;cursor:pointer;align-content:start}
+.je-mc:hover{border-color:#c2410c}.je-mc.on{border-color:#c2410c;background:color-mix(in srgb,#c2410c 9%,var(--card));box-shadow:0 0 0 3px #c2410c22}
+.je-mi{font-size:26px}.je-mc small{color:var(--soft);font-size:13.5px;line-height:1.4}.je-mc em{font-style:normal;font-size:12px;font-weight:700;color:#c2410c}
+.je-mrun{margin-top:12px;display:grid;gap:12px;padding:16px;border:1.5px solid #c2410c55;border-radius:20px;background:var(--card)}
+.je-mhud{display:grid;grid-template-columns:auto 1fr auto auto;gap:10px 14px;align-items:center}
+.je-mtime{display:grid;line-height:1.1}.je-mtime small{font-size:11.5px;color:var(--soft);font-weight:700;text-transform:uppercase}
+.je-mtime b{font:700 26px/1.1 Inter,system-ui,sans-serif;font-variant-numeric:tabular-nums;min-width:4.5ch}
+.je-mgoal{font-weight:700}
+.je-mbar{grid-column:1/-1;height:10px;border-radius:999px;background:var(--line);overflow:hidden}.je-mbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#f59e0b,#c2410c);transition:width .15s}
+.je-mres{margin:0;font-weight:700;min-height:1.3em}.je-mres.ok{color:#15803d}.je-mres.bad{color:#b91c1c}
+.je-msave{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end}
+.je-msave label{display:grid;gap:4px;font-weight:600;font-size:14px;flex:1 1 200px}
+.je-msave input,.je-msave select{font:inherit;font-weight:400;border:1.5px solid var(--line);border-radius:12px;padding:9px 12px;min-height:44px;background:var(--card);color:var(--ink)}
+.je-board{border-top:1px solid var(--line);padding-top:10px}
+.je-bh{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
+.je-bt{display:inline-flex;gap:4px}.je-bt button{border:1.5px solid var(--line);background:none;color:var(--ink);border-radius:999px;padding:5px 12px;font:inherit;font-size:13px;font-weight:600;cursor:pointer;min-height:34px}
+.je-bt button.on{background:#c2410c;border-color:#c2410c;color:#fff}
+.je-bl{list-style:none;margin:0;padding:0;display:grid;gap:2px}
+.je-bl li{display:grid;grid-template-columns:34px 1fr auto auto;gap:8px;align-items:center;padding:7px 8px;border-radius:10px}
+.je-bl li:nth-child(odd){background:var(--tealbg)}.je-bl small{color:var(--soft)}.je-bl em{font-style:normal;font-weight:700;font-variant-numeric:tabular-nums}
+.je-br{text-align:center;font-weight:700}.je-bl li.je-bm{display:block;color:var(--soft);background:none}
+@media(max-width:560px){.je-mhud{grid-template-columns:auto 1fr}.je-mhud .btn{grid-column:1/-1}}

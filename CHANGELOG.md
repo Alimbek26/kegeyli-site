@@ -2,6 +2,18 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-08: STEM lab section + jet engine missions with a leaderboard
+- New page "STEM laboratoriya" (lab/, Oqıwshılarǵa menu and footer): the jet engine simulator plus cards for
+  simulators still to come (rocket, circuits, pendulum, acids & bases). The simulator moved to lab/jet-engine/;
+  the old address games/jet-engine/ forwards there, and the Games page card points to it.
+- 3 missions in the simulator, timed, with a weekly / all-time leaderboard (name + class, no login, like the
+  Maths sprint): Smooth full power (mechanical, no surge), Thrust targets (computer), Thrust targets: hard.
+  During a mission the fuel-control choice is locked. Fake times are refused by the database (portal/sql/41-lab.sql:
+  a one-time ticket per mission, the time must fit the real time passed and be above the fastest possible).
+- Check: run portal/sql/41-lab.sql in the Supabase SQL Editor, then `notify pgrst, 'reload schema';`. Open
+  kegeyliqm.uz/lab/ → Reaktiv dvigatel → Missiyalar → pick one → Baslaw. Tests: `sh portal/tests/run.sh` (rls/41),
+  `python3 portal/tests/ui/check_jet.py` (needs a build).
+
 ## 2026-12-08: New game: Biology: cells & body (games/bio/)
 - Website → Games: a new biology game. A part's name appears (or, from the 4th question, sometimes its job) and the
   player taps that part on a drawn diagram within 60 seconds. Three diagrams: animal cell (11 parts), plant cell
