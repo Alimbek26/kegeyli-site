@@ -82,6 +82,11 @@ const HEAD: Record<string, string> = {
   library_ready: "📗 Kitabıńız tayar · Kitobingiz tayyor",
   library_declined: "📕 Kitap sorawı qabıl etilmedi · Kitob so‘rovi rad etildi",
   library_request: "📚 Kitapxanaǵa jańa soraw · Kutubxonaga yangi so‘rov",
+  psy_booked: "🗓 Psixologqa jańa jazılıw · Psixologga yangi yozilish",
+  psy_cancelled: "🗓 Ushırasıw biykarlandı · Uchrashuv bekor qilindi",
+  psy_question: "💬 Psixologqa jańa soraw · Psixologga yangi savol",
+  psy_answer: "💚 Psixolog juwap berdi · Psixolog javob berdi",
+  psy_survey: "📝 Jańa sorawnama · Yangi so‘rovnoma",
 };
 
 async function flush() {

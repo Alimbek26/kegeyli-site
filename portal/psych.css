@@ -1,0 +1,151 @@
+/* School psychologist (psych.html, sql/43). Every class starts with py- */
+.py-page .page-h { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; margin-bottom: 14px; }
+.py-page .page-h h1 { font-size: clamp(22px, 3vw, 30px); }
+.py-page .page-h p { margin: 6px 0 0; }
+.py-page .page-h-acts { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.py-tabs { display: flex; gap: 4px; border-bottom: 1.5px solid var(--line); margin: 6px 0 18px; overflow-x: auto; scrollbar-width: none; }
+.py-tabs::-webkit-scrollbar { display: none; }
+.py-tabs a { flex: none; padding: 10px 14px; text-decoration: none; color: var(--soft); font-weight: 600; font-size: 14px; white-space: nowrap; border-bottom: 2.5px solid transparent; margin-bottom: -1.5px; }
+.py-tabs a.on { color: var(--teal); border-color: var(--teal); }
+.py-count { background: var(--gold); color: #13232b; border-radius: 10px; padding: 0 7px; font-size: 12px; margin-left: 2px; }
+
+/* who is the psychologist + safety line */
+.py-hero { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 14px 22px; padding: 16px 18px; margin-bottom: 8px; }
+.py-hero-l { display: grid; gap: 12px; }
+.py-who { display: flex; gap: 12px; align-items: flex-start; }
+.py-who > span { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.py-who small:last-child:not(.muted) { white-space: pre-line; }
+.avatar.py-av { width: 46px; height: 46px; font-size: 16px; flex: none; }
+.py-safe { display: flex; gap: 10px; align-items: flex-start; background: var(--redbg); color: var(--ink); border-radius: 12px; padding: 12px 14px; font-size: 13.5px; line-height: 1.45; }
+.py-safe svg { color: var(--red); flex: none; margin-top: 2px; }
+
+.py-card { padding: 14px 16px; }
+.py-card summary { cursor: pointer; font-weight: 600; }
+.py-two { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 14px; align-items: start; }
+.py-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px; }
+.py-filters { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 12px; }
+.py-filters select { width: auto; max-width: 220px; }
+.py-q { flex: 1 1 260px; margin: 0; }
+.py-acts { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+.py-red { color: var(--red); font-weight: 600; }
+.py-gold { color: #a06a00; font-weight: 600; }
+.py-pre { white-space: pre-line; overflow-wrap: anywhere; margin: 6px 0; }
+.py-big { font-size: 16px; display: flex; gap: 8px; align-items: center; margin: 6px 0 2px; }
+.py-h3 { font-size: 15px; margin: 18px 0 8px; }
+.py-h4 { font-size: 13px; margin: 14px 0 6px; color: var(--soft); }
+.py-lock { display: flex; gap: 8px; align-items: center; background: var(--tealbg); color: var(--teal); border-radius: 10px; padding: 10px 12px; font-size: 13.5px; font-weight: 600; margin: 0 0 12px; }
+.py-anon { display: flex; gap: 6px; align-items: center; color: var(--teal); }
+.py-check { display: flex !important; gap: 8px; align-items: center; font-weight: 500; cursor: pointer; margin-top: 10px; }
+.py-check input { width: auto; margin: 0; }
+
+/* rows: talks, my talks, staff */
+.py-row { display: flex; gap: 12px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--line); width: 100%; }
+.py-row:last-child { border-bottom: 0; }
+.py-row > span:not(.badge):not(.py-acts):not(.py-red):not(.py-gold) { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.py-link { background: none; border: 0; border-bottom: 1px solid var(--line); font: inherit; color: inherit; text-align: left; cursor: pointer; }
+.py-link:hover { background: var(--tealbg); }
+.py-slot .py-when { flex: 0 0 76px !important; }
+.py-slot.open .py-who2 { opacity: .8; }
+.py-slot.cancelled, .py-slot.missed { opacity: .65; }
+.py-dayline { font-size: 12.5px; font-weight: 700; color: var(--soft); text-transform: uppercase; letter-spacing: .03em; margin: 14px 0 0; }
+.py-dayline:first-of-type { margin-top: 4px; }
+.py-warnc { border-color: var(--gold); background: linear-gradient(180deg, var(--goldbg), var(--card) 70%); }
+.badge.py-st-open { background: var(--tealbg); color: var(--teal); }
+.badge.py-st-booked { background: var(--goldbg); color: #a06a00; }
+.badge.py-st-done { background: var(--greenbg); color: var(--green); }
+.badge.py-st-missed { background: var(--redbg); color: var(--red); }
+.badge.py-st-cancelled { background: var(--line); color: var(--soft); }
+.badge.py-sv-draft { background: var(--line); color: var(--soft); }
+.badge.py-sv-open { background: var(--greenbg); color: var(--green); }
+.badge.py-sv-closed { background: var(--goldbg); color: #a06a00; }
+
+/* student: free times */
+.py-day h3 { font-size: 14px; margin: 14px 0 8px; }
+.py-times { display: flex; flex-wrap: wrap; gap: 8px; }
+.py-time { display: flex; flex-direction: column; align-items: center; gap: 1px; min-width: 88px; padding: 9px 12px; border: 1.5px solid var(--line); border-radius: 12px;
+  background: var(--card); color: inherit; font: inherit; cursor: pointer; transition: border-color .15s, background .15s; }
+.py-time b { font-size: 16px; }
+.py-time small { font-size: 11.5px; color: var(--soft); }
+.py-time:hover { border-color: var(--teal); background: var(--tealbg); }
+.py-time:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+
+/* questions */
+.py-mq { padding: 10px 0; border-bottom: 1px solid var(--line); }
+.py-mq:last-child { border-bottom: 0; }
+.py-mq.fresh { background: linear-gradient(90deg, var(--goldbg), transparent 70%); padding-left: 8px; border-radius: 8px; }
+.py-mq-b { margin: 0 0 2px; white-space: pre-line; overflow-wrap: anywhere; }
+.py-ans { display: flex; gap: 8px; align-items: flex-start; background: var(--tealbg); border-radius: 10px; padding: 9px 11px; margin: 8px 0 2px; }
+.py-ans svg { color: var(--teal); flex: none; margin-top: 3px; }
+.py-ans span { white-space: pre-line; overflow-wrap: anywhere; }
+.py-qq { margin-bottom: 10px; }
+.py-qq-h { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+.py-quote { border-left: 3px solid var(--line); padding-left: 10px; color: var(--soft); max-height: 200px; overflow-y: auto; }
+
+/* notes */
+.py-note { display: flex; flex-direction: column; gap: 4px; width: 100%; text-align: left; background: none; border: 0; border-top: 1px solid var(--line);
+  padding: 10px 2px; font: inherit; color: inherit; cursor: pointer; }
+.py-note:hover { background: var(--tealbg); }
+.py-note-h { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.py-note-b { white-space: pre-line; overflow-wrap: anywhere; font-size: 14px; color: var(--soft); }
+.py-hist { border-top: 1px solid var(--line); padding: 8px 0; }
+.py-pick { display: flex; gap: 10px; align-items: center; padding: 8px 10px; border: 1.5px solid var(--teal); background: var(--tealbg); border-radius: 10px; margin-top: 6px; }
+.py-pick > span { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.py-res { display: grid; gap: 4px; margin-top: 6px; max-height: 300px; overflow-y: auto; }
+.py-res button { text-align: left; background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; font: inherit; color: inherit; cursor: pointer; display: flex; flex-direction: column; }
+.py-res button:hover { border-color: var(--teal); background: var(--tealbg); }
+.py-res small { color: var(--soft); }
+
+/* surveys */
+.py-sv { display: flex; flex-direction: column; gap: 6px; text-align: left; padding: 14px 16px; font: inherit; color: inherit; }
+button.py-sv { cursor: pointer; border: 1px solid var(--line); transition: border-color .15s; }
+button.py-sv:hover { border-color: var(--teal); }
+.py-meta { display: flex; flex-wrap: wrap; gap: 4px 8px; font-size: 12px; color: var(--soft); }
+.py-meta span + span::before { content: "·"; margin-right: 8px; }
+.py-gr { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.py-gr .chip { cursor: pointer; position: relative; }
+.py-gr .chip input { position: absolute; opacity: 0; pointer-events: none; }
+.py-gr .chip:focus-within { outline: 3px solid var(--gold); outline-offset: 1px; }
+.py-qe { border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; margin-bottom: 8px; display: grid; gap: 6px; }
+.py-qe-h { display: flex; gap: 8px; align-items: center; }
+.py-qe-h .py-acts { margin-left: auto; }
+.py-fq { border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px 12px; margin: 10px 0 0; }
+.py-fq legend { font-weight: 600; padding: 0 4px; }
+.py-scale { display: flex; gap: 8px; margin-top: 6px; }
+.py-scale label { flex: 1; margin: 0; }
+.py-scale input { position: absolute; opacity: 0; pointer-events: none; }
+.py-scale span { display: grid; place-items: center; height: 42px; border: 1.5px solid var(--line); border-radius: 10px; font-weight: 700; cursor: pointer; }
+.py-scale input:checked + span { background: var(--teal); border-color: var(--teal); color: #fff; }
+.py-scale input:focus-visible + span { outline: 3px solid var(--gold); outline-offset: 2px; }
+.py-scale-k { display: flex; justify-content: space-between; margin-top: 4px; }
+.py-opts { display: grid; gap: 2px; }
+.py-opts .py-check { margin-top: 6px; }
+.py-res-q { border-top: 1px solid var(--line); }
+.py-avg { margin: 0 0 8px; }
+.py-texts { margin: 0; padding-left: 18px; display: grid; gap: 6px; max-height: 320px; overflow-y: auto; }
+.py-texts li { white-space: pre-line; overflow-wrap: anywhere; }
+
+/* totals */
+.py-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 12px; }
+.py-tiles .card { padding: 16px; }
+.py-bar { display: grid; grid-template-columns: minmax(80px, 38%) 1fr auto; gap: 10px; align-items: center; font-size: 13.5px; margin-bottom: 7px; }
+.py-bar-k { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.py-bar-t { height: 10px; background: var(--line); border-radius: 6px; overflow: hidden; }
+.py-bar-t i { display: block; height: 100%; background: var(--teal); border-radius: 6px; }
+
+/* dialogs */
+dialog.py-dlg { padding: 0; width: min(560px, calc(100% - 20px)); max-height: calc(100dvh - 24px); }
+dialog.py-dlg.wide { width: min(760px, calc(100% - 20px)); }
+.py-dlg .py-form { padding: 22px; position: relative; }
+.py-form label { margin-top: 12px; }
+.py-form h2 { margin-bottom: 6px; padding-right: 36px; }
+.py-x { position: absolute; top: 12px; right: 12px; }
+.danger-t { color: var(--red); margin-right: auto; }
+
+@media (max-width: 760px) {
+  .py-hero { grid-template-columns: 1fr; }
+  .py-row { flex-wrap: wrap; }
+  .py-slot .py-acts { width: 100%; }
+  .py-page .page-h-acts { width: 100%; }
+  .py-scale span { height: 46px; }
+}
+@media (prefers-reduced-motion: reduce) { .py-time, button.py-sv { transition: none; } }

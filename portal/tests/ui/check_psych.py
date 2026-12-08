@@ -1,0 +1,225 @@
+"""School psychologist (portal/psych.html, sql/43) in headless Chrome with fake-supabase.js and invented people.
+Checks: every tab for student / psychologist / admin in 4 languages at 360 and 1280 px (no JS errors, no untranslated
+keys, no sideways scroll); student books a talk, asks a question (anonymous and named), answers a survey; psychologist
+marks a past talk, adds times, answers a question, writes a note, makes a survey from the template, opens results
+(small classes hidden in anonymous surveys); admin sees totals and adds a psychologist, and never sees notes.
+Usage: python3 portal/tests/ui/check_psych.py [output folder]"""
+import http.server, json, os, re, socketserver, sys, threading
+from datetime import date, datetime, timedelta, timezone
+from playwright.sync_api import sync_playwright
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.abspath(os.path.join(HERE, '..', '..', '..'))
+OUT = sys.argv[1] if len(sys.argv) > 1 else '/tmp/kq-shots-psych'
+os.makedirs(OUT, exist_ok=True)
+FAKE = open(os.path.join(HERE, 'fake-supabase.js'), encoding='utf-8').read()
+PSY = '00000000-0000-0000-0000-0000000000c1'
+problems = []
+D = lambda n: (date.today() + timedelta(days=n)).isoformat()
+def T(days, hour, minute=0):
+    d = datetime.now().astimezone().replace(hour=hour, minute=minute, second=0, microsecond=0) + timedelta(days=days)
+    return d.astimezone(timezone.utc).isoformat().replace('+00:00', 'Z')
+
+SLOTS = [
+  {'id': 1, 'psy_id': PSY, 'starts_at': T(-1, 14), 'minutes': 30, 'place': 'Xana 12', 'status': 'booked', 'student_id': 's-2', 'student_name': 'Sınaqov Bekzat', 'student_class': '9-A', 'topic': 'Imtixan qorqınıshı', 'cancel_note': None},
+  {'id': 2, 'psy_id': PSY, 'starts_at': T(2, 14), 'minutes': 30, 'place': 'Xana 12', 'status': 'booked', 'student_id': 's-3', 'student_name': 'Mısalova Dilnaza', 'student_class': '10-B', 'topic': None, 'cancel_note': None},
+  {'id': 3, 'psy_id': PSY, 'starts_at': T(2, 14, 40), 'minutes': 30, 'place': 'Xana 12', 'status': 'open', 'student_id': None, 'student_name': None, 'student_class': None, 'topic': None, 'cancel_note': None},
+  {'id': 4, 'psy_id': PSY, 'starts_at': T(-8, 15), 'minutes': 30, 'place': None, 'status': 'done', 'student_id': 's-2', 'student_name': 'Sınaqov Bekzat', 'student_class': '9-A', 'topic': None, 'cancel_note': None},
+]
+QUESTIONS = [
+  {'id': 41, 'body': 'Klasta hesh kim men menen sóylespeydi, ne isleyin?', 'asker_name': None, 'asker_class': None, 'answer': None, 'status': 'new', 'created_on': D(-1), 'answered_at': None},
+  {'id': 42, 'body': 'Qaysı kásipti tańlawdı bilmeymen.', 'asker_name': 'Mısalova Dilnaza', 'asker_class': '10-B', 'answer': None, 'status': 'new', 'created_on': D(0), 'answered_at': None},
+  {'id': 40, 'body': 'Imtixan aldında uyıqlay almayman.', 'asker_name': None, 'asker_class': None, 'answer': 'Keshte telefondı erte qoyıp…', 'status': 'answered', 'created_on': D(-5), 'answered_at': T(-4, 10)},
+]
+NOTES = [
+  {'id': 51, 'psy_id': PSY, 'student_id': 's-2', 'student_name': 'Sınaqov Bekzat', 'student_class': '9-A', 'noted_on': D(-8), 'topic': 'Imtixan qáweteri', 'body': 'Mısal jazıw: imtixan aldında qáweter.', 'follow_up': D(-1)},
+  {'id': 52, 'psy_id': PSY, 'student_id': 's-3', 'student_name': 'Mısalova Dilnaza', 'student_class': '10-B', 'noted_on': D(-3), 'topic': None, 'body': 'Kásip tańlaw boyınsha sáwbet.', 'follow_up': None},
+]
+Q3 = [{'q': 'Kewil-kúyińiz?', 't': 'scale'}, {'q': 'Ne járdem beredi?', 't': 'choice', 'o': ['Sport', 'Kitap', 'Dos']}, {'q': 'Pikiriń', 't': 'text'}]
+SURVEYS = [
+  {'id': 61, 'title': 'Stress 9–10', 'intro': 'Atsız sorawnama', 'questions': Q3, 'grades': [9, 10], 'anonymous': True, 'status': 'open', 'closes_on': D(10), 'created_at': T(-6, 9)},
+  {'id': 62, 'title': 'Qaralama sorawnama', 'intro': None, 'questions': Q3[:1], 'grades': [], 'anonymous': True, 'status': 'draft', 'closes_on': None, 'created_at': T(-1, 9)},
+]
+ANSWERS = [{'id': 70 + i, 'survey_id': 61, 'class_name': c, 'grade': int(c.split('-')[0]), 'student_id': None, 'student_name': None, 'answers': a, 'created_on': D(-2)}
+  for i, (c, a) in enumerate([('9-A', [4, 0, 'Jaqsı']), ('9-A', [2, 1, None]), ('9-A', [5, 2, 'Raxmet']), ('10-B', [1, 0, 'Shárshadım'])])]
+
+RPC = r"""
+window.__RPCFN = (function () {
+  const role = window.__ROLE;
+  const later = (d, h, m) => { const x = new Date(); x.setDate(x.getDate() + d); x.setHours(h, m || 0, 0, 0); return x.toISOString(); };
+  return {
+    psy_is_psy: () => role === 'teacher',
+    psy_me: () => role === 'student' ? [{ student_id: 's-1', full_name: 'Testova Aygúl', class_name: '9-A', grade: 9 }] : [],
+    psy_open_slots: () => [{ id: 3, psy_id: '""" + PSY + r"""', starts_at: later(2, 14, 40), minutes: 30, place: 'Xana 12' },
+                           { id: 5, psy_id: '""" + PSY + r"""', starts_at: later(3, 10), minutes: 40, place: 'Xana 12' }],
+    psy_my_talks: () => role === 'student' ? [{ id: 8, psy_id: '""" + PSY + r"""', starts_at: later(1, 9), minutes: 30, place: 'Xana 12', status: 'booked', topic: 'Doslar', cancel_note: null },
+                                             { id: 7, psy_id: '""" + PSY + r"""', starts_at: later(-9, 9), minutes: 30, place: null, status: 'done', topic: null, cancel_note: null }] : [],
+    psy_my_questions: () => role === 'student' ? [{ id: 40, body: 'Imtixan aldında uyıqlay almayman.', named: false, answer: 'Keshte telefondı erte qoyıp…', answered_at: later(-4, 10), status: 'answered', created_on: '2026-12-01', seen: false }] : [],
+    psy_survey_list: () => role === 'student' ? [{ id: 61, title: 'Stress 9–10', intro: 'Atsız sorawnama', questions: """ + json.dumps(Q3) + r""", anonymous: true, closes_on: null }] : [],
+    psy_seen: () => null, psy_book: () => null, psy_cancel: () => null, psy_slot_add: () => 2, psy_slot_set: () => null,
+    psy_ask: () => 43, psy_answer: () => null, psy_survey_open: () => 2, psy_survey_submit: () => null,
+    psy_students: () => [{ id: 's-9', name: 'Jańa Oqıwshı', cls: '7-A' }],
+    psy_stats: () => ({ from: '2026-09-01', to: '2026-12-08', talks_done: 14, talks_missed: 2, talks_booked: 3, students_seen: 11,
+      by_grade: { '9': 6, '10': 5, '11': 3 }, by_month: { '2026-10': 5, '2026-11': 7, '2026-12': 2 }, questions: 9, questions_open: 2, surveys: 1, survey_answers: 48 }),
+    member_cards: (a) => a.ids.map(id => ({ id, full_name: 'Psixologova Gúlnara', role: 'teacher' }))
+  };
+})();"""
+
+class Quiet(http.server.SimpleHTTPRequestHandler):
+    def __init__(self, *a, **k): super().__init__(*a, directory=ROOT, **k)
+    def log_message(self, *a): pass
+srv = socketserver.ThreadingTCPServer(('127.0.0.1', 0), Quiet); port = srv.server_address[1]
+threading.Thread(target=srv.serve_forever, daemon=True).start()
+BASE = f'http://127.0.0.1:{port}/portal/'
+
+def open_page(br, page, lang, role, width):
+    ctx = br.new_context(viewport={'width': width, 'height': 860}, device_scale_factor=1, is_mobile=width <= 420, has_touch=width <= 420)
+    data = {'notifications': [], 'psy_staff': [{'profile_id': PSY, 'room': 'Xana 12', 'about': 'Sálem! Qálegen waqıtta keliń.', 'created_at': '2026-12-01T10:00:00Z'}]}
+    if role == 'teacher':   # only the psychologist can read these tables
+        data.update({'psy_slots': SLOTS, 'psy_questions': QUESTIONS, 'psy_notes': NOTES, 'psy_surveys': SURVEYS, 'psy_answers': ANSWERS})
+    else:
+        data.update({'psy_slots': [], 'psy_questions': [], 'psy_notes': [], 'psy_surveys': [], 'psy_answers': []})
+    ctx.add_init_script(f"window.__DATA = {json.dumps(data)}; window.__ROLE = '{role}'; localStorage.setItem('portal-lang', '{lang}');" + RPC)
+    ctx.route(re.compile(r'https://cdn\.jsdelivr\.net/npm/@supabase/.*'), lambda r: r.fulfill(body=FAKE, content_type='application/javascript'))
+    ctx.route(re.compile(r'https://fonts\.(googleapis|gstatic)\.com/.*'), lambda r: r.abort())
+    p = ctx.new_page(); errs = []
+    p.on('pageerror', lambda e: errs.append(str(e)))
+    p.on('console', lambda m: m.type == 'error' and 'net::ERR' not in m.text and errs.append(m.text))
+    p.goto(BASE + page); p.wait_for_timeout(600)
+    return ctx, p, errs
+
+def check(p, errs, label):
+    if errs: problems.append(f'{label}: JS error {errs}')
+    sw = p.evaluate('document.documentElement.scrollWidth'); vw = p.evaluate('innerWidth')
+    if sw > vw + 1: problems.append(f'{label}: page is {sw}px wide on a {vw}px screen (sideways scroll)')
+    raw = sorted(set(re.findall(r'\b(?:py|tk_n)_[a-z0-9_]+\b', p.evaluate('document.body.innerText'))))
+    if raw: problems.append(f'{label}: untranslated keys {raw}')
+def expect(c, m):
+    if not c: problems.append(m)
+rpcs = lambda p, name: p.evaluate(f'(window.__RPC || []).filter(x => x.name === "{name}").map(x => x.a)')
+writes = lambda p: p.evaluate('window.__WRITES || []')
+tabs_of = lambda p: p.eval_on_selector_all('#tabs a', 'as => as.map(a => a.getAttribute("href").slice(1))')
+
+with sync_playwright() as pw:
+    br = pw.chromium.launch(**({'executable_path': os.environ['CHROME']} if os.environ.get('CHROME') else {}))
+    want = {'teacher': ['talks', 'box', 'notes', 'psurveys', 'stats'], 'student': ['book', 'ask', 'surveys'], 'admin': ['stats', 'staff', 'ask']}
+    for lang in ('kaa', 'en', 'uz', 'ru'):
+        for width in (360, 1280):
+            for role, tabs in want.items():
+                ctx, p, errs = open_page(br, 'psych.html', lang, role, width)
+                expect(tabs_of(p) == tabs, f'{lang} {role}: tabs {tabs_of(p)}, want {tabs}')
+                expect('psych.html' in (p.get_attribute('#nav a.active', 'href') or ''), f'{lang} {role}: menu item not active')
+                for tab in tabs:
+                    p.goto(BASE + 'psych.html#' + tab); p.wait_for_timeout(300)
+                    check(p, errs, f'{role} {tab} {lang} {width}')
+                    if lang in ('kaa', 'en'): p.screenshot(path=f'{OUT}/{role}-{tab}-{lang}-{width}.png', full_page=True)
+                ctx.close()
+
+    # student: hero with the psychologist and the safety line; book a talk; cancel; ask; answer a survey
+    ctx, p, errs = open_page(br, 'psych.html', 'en', 'student', 1280)
+    expect('Psixologova' in p.inner_text('#hero') and '103' in p.inner_text('#hero'), 'student: psychologist card or safety line missing')
+    expect(len(p.query_selector_all('.py-time')) == 2, 'student: 2 free times expected')
+    p.click('[data-book="5"]'); p.wait_for_timeout(200)
+    p.fill('dialog.py-dlg input[name=topic]', 'Friends'); p.click('#bOk'); p.wait_for_timeout(300)
+    expect(rpcs(p, 'psy_book') == [{'p_slot': 5, 'p_topic': 'Friends'}], f'booking wrong: {rpcs(p, "psy_book")}')
+    p.click('[data-cancel="8"]'); p.wait_for_timeout(200); p.click('dialog.ask button[value="1"]'); p.wait_for_timeout(300)
+    expect(rpcs(p, 'psy_cancel') == [{'p_slot': 8}], f'cancel wrong: {rpcs(p, "psy_cancel")}')
+    p.goto(BASE + 'psych.html#ask'); p.wait_for_timeout(300)
+    expect(p.query_selector('.py-mq.fresh') is not None, 'student: a new answer should be highlighted')
+    expect(rpcs(p, 'psy_seen') == [None] or len(rpcs(p, 'psy_seen')) == 1, 'student: answers should be marked as read')
+    p.click('#askOk'); p.wait_for_timeout(200)
+    expect(p.is_visible('#askErr') and not rpcs(p, 'psy_ask'), 'student: an empty question should show an error')
+    p.fill('#askF textarea', 'Men ushın bul jasırın soraw'); p.click('#askOk'); p.wait_for_timeout(300)
+    p.fill('#askF textarea', 'Atım menen soraw beremen'); p.check('#askF input[name=named]'); p.click('#askOk'); p.wait_for_timeout(300)
+    expect(rpcs(p, 'psy_ask') == [{'p_body': 'Men ushın bul jasırın soraw', 'p_show_name': False}, {'p_body': 'Atım menen soraw beremen', 'p_show_name': True}],
+           f'questions wrong: {rpcs(p, "psy_ask")}')
+    p.goto(BASE + 'psych.html#surveys'); p.wait_for_timeout(300)
+    p.click('[data-sv="61"]'); p.wait_for_timeout(200)
+    p.screenshot(path=f'{OUT}/student-survey-en.png')
+    p.click('#sOk'); p.wait_for_timeout(200)
+    expect(p.is_visible('#sErr') and not rpcs(p, 'psy_survey_submit'), 'survey: sending nothing should show an error')
+    p.click('.py-scale label:nth-child(4) span'); p.click('.py-opts label:nth-child(2)'); p.fill('dialog.py-dlg textarea', 'Jaqsı')
+    p.click('#sOk'); p.wait_for_timeout(300)
+    expect(rpcs(p, 'psy_survey_submit') == [{'p_survey': 61, 'p_answers': [4, 1, 'Jaqsı']}], f'survey answers wrong: {rpcs(p, "psy_survey_submit")}')
+    expect(not any(w['name'] == 'psy_notes' for w in writes(p)), 'student must never write notes')
+    check(p, errs, 'student flow'); ctx.close()
+
+    # psychologist
+    ctx, p, errs = open_page(br, 'psych.html', 'kaa', 'teacher', 1280)
+    expect(p.inner_html('#hero') == '', 'psychologist: no student card on top')
+    expect(p.query_selector('.py-warnc [data-set="done"][data-id="1"]') is not None, 'psychologist: the past booked talk should be in "mark"')
+    expect(p.query_selector('[data-set="done"][data-id="2"]') is None, 'psychologist: a future talk cannot be marked done')
+    expect('Imtixan qorqınıshı' in p.inner_text('#view'), 'psychologist: topic of a booking not shown')
+    p.click('.py-warnc [data-set="done"][data-id="1"]'); p.wait_for_timeout(300)
+    expect(rpcs(p, 'psy_slot_set') == [{'p_slot': 1, 'p_status': 'done'}], f'mark done wrong: {rpcs(p, "psy_slot_set")}')
+    p.click('#aSlot'); p.wait_for_timeout(200)
+    p.fill('dialog.py-dlg input[name=times]', '10:00, 25:00'); p.click('#slOk'); p.wait_for_timeout(200)
+    expect(p.is_visible('#slErr') and not rpcs(p, 'psy_slot_add'), 'a wrong time (25:00) should show an error')
+    p.fill('dialog.py-dlg input[name=times]', '10:00, 10.40'); p.select_option('dialog.py-dlg select[name=weeks]', '4')
+    p.click('#slOk'); p.wait_for_timeout(400)
+    got = rpcs(p, 'psy_slot_add')
+    expect(len(got) == 2 and all(g['p_weeks'] == 4 and g['p_minutes'] == 30 and g['p_place'] == 'Xana 12' for g in got), f'add times wrong: {got}')
+    if len(got) == 2:
+        h = [datetime.fromisoformat(g['p_starts'].replace('Z', '+00:00')).astimezone() for g in got]
+        expect((h[0].hour, h[0].minute, h[1].hour, h[1].minute) == (10, 0, 10, 40) and h[0].date().isoformat() == D(1), f'times sent wrong: {h}')
+    # question box: anonymous shows no name; answer; named one offers a note
+    p.goto(BASE + 'psych.html#box'); p.wait_for_timeout(300)
+    expect(len(p.query_selector_all('.py-qq')) == 2, 'box: 2 new questions expected')
+    expect(p.query_selector('[data-qnote="41"]') is None and p.query_selector('[data-qnote="42"]') is not None, 'box: a note can be linked only to a named question')
+    p.click('[data-ans="41"]'); p.wait_for_timeout(200)
+    p.fill('dialog.py-dlg textarea', 'Sálem! Keliń, sóylesemiz.'); p.click('#aOk'); p.wait_for_timeout(300)
+    expect(rpcs(p, 'psy_answer') == [{'p_id': 41, 'p_answer': 'Sálem! Keliń, sóylesemiz.', 'p_hide': False}], f'answer wrong: {rpcs(p, "psy_answer")}')
+    # notes: search, add a note for a new pupil
+    p.goto(BASE + 'psych.html#notes'); p.wait_for_timeout(300)
+    expect(len(p.query_selector_all('.py-note')) == 2, 'notes: 2 notes expected')
+    p.fill('#nQ', 'kasip'); p.wait_for_timeout(500)
+    expect(len(p.query_selector_all('.py-note')) == 1, 'notes: search "kasip" (without the accent) should find 1')
+    p.click('#aNote'); p.wait_for_timeout(200)
+    p.fill('#pkQ', 'jan'); p.wait_for_timeout(500)
+    p.click('#pkRes [data-pk="s-9"]'); p.wait_for_timeout(200)
+    p.click('#nOk'); p.wait_for_timeout(200)
+    expect(p.is_visible('#nErr'), 'notes: an empty note should show an error')
+    p.fill('dialog.py-dlg textarea[name=body]', 'Birinshi sáwbet.'); p.fill('dialog.py-dlg input[name=follow_up]', D(7))
+    p.screenshot(path=f'{OUT}/psy-note-kaa.png')
+    p.click('#nOk'); p.wait_for_timeout(300)
+    ins = [w for w in writes(p) if w['name'] == 'psy_notes' and w['op'] == 'insert']
+    expect(ins and ins[0]['v']['student_id'] == 's-9' and ins[0]['v']['body'] == 'Birinshi sáwbet.' and ins[0]['v']['follow_up'] == D(7), f'note insert wrong: {ins}')
+    # surveys: template, open, results (anonymous: 10-B has 1 answer, hidden)
+    p.goto(BASE + 'psych.html#psurveys'); p.wait_for_timeout(300)
+    p.click('#svTpl'); p.wait_for_timeout(200)
+    expect(len(p.query_selector_all('.py-qe')) == 6, 'template should have 6 questions')
+    p.click('dialog.py-dlg .py-gr label:has(input[value="9"])'); p.click('#svOk'); p.wait_for_timeout(300)
+    sv = [w for w in writes(p) if w['name'] == 'psy_surveys' and w['op'] == 'insert']
+    expect(sv and len(sv[0]['v']['questions']) == 6 and sv[0]['v']['grades'] == [9] and sv[0]['v']['anonymous'] is True, f'survey insert wrong: {sv}')
+    p.click('[data-open="62"]'); p.wait_for_timeout(200); p.click('dialog.ask button[value="1"]'); p.wait_for_timeout(300)
+    expect(rpcs(p, 'psy_survey_open') == [{'p_survey': 62}], 'open survey not sent')
+    expect(p.query_selector('[data-delsv="61"]') is None and p.query_selector('[data-delsv="62"]') is not None, 'a survey with answers cannot be deleted')
+    p.click('[data-res="61"]'); p.wait_for_timeout(300)
+    body = p.inner_text('#rBody')
+    expect('3.00' in body, f'results: average of 4, 2, 5, 1 should be 3.00: {body[:200]}')
+    expect(p.query_selector('#rCls option[disabled]') is not None and p.eval_on_selector('#rCls option[disabled]', 'o => o.textContent') == '10-B', 'results: a class with 1 answer should be hidden in an anonymous survey')
+    expect('Shárshadım' in body, 'results: text answers listed')
+    p.screenshot(path=f'{OUT}/psy-results-kaa.png', full_page=True)
+    p.select_option('#rCls', '9-A'); p.wait_for_timeout(200)
+    expect('3.67' in p.inner_text('#rBody'), 'results: 9-A average of 4, 2, 5 should be 3.67')
+    with p.expect_download() as dl: p.click('#rXls')
+    expect(dl.value.suggested_filename.endswith('.xlsx'), 'results: Excel download')
+    check(p, errs, 'psychologist'); ctx.close()
+
+    # admin: totals and naming the psychologist; no notes, no names
+    ctx, p, errs = open_page(br, 'psych.html#stats', 'en', 'admin', 1280)
+    expect('14' in p.inner_text('#view') and 'Sınaqov' not in p.inner_text('body'), 'admin: totals shown, no student names')
+    expect(p.query_selector('#meF') is None, 'admin: no psychologist card form')
+    p.goto(BASE + 'psych.html#notes'); p.wait_for_timeout(300)
+    expect('notes' not in tabs_of(p) and p.query_selector('.py-note') is None, 'admin must not reach notes')
+    p.goto(BASE + 'psych.html#staff'); p.wait_for_timeout(300)
+    p.fill('#sQ', 'ust'); p.wait_for_timeout(500)
+    expect(p.query_selector('#sRes [data-add]') is not None, 'admin: teacher search found nobody')
+    p.click('#sRes [data-add]'); p.wait_for_timeout(300)
+    expect(any(w['name'] == 'psy_staff' and w['op'] == 'insert' for w in writes(p)), 'adding the psychologist not saved')
+    p.screenshot(path=f'{OUT}/admin-staff-en-1280.png', full_page=True)
+    check(p, errs, 'admin'); ctx.close()
+    br.close()
+
+print('\n'.join(problems) if problems else f'ALL PASSED (psychologist). Screenshots: {OUT}')
+sys.exit(1 if problems else 0)
