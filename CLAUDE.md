@@ -17,6 +17,13 @@ the database schema or deleting data. Never commit secrets. Keep CHANGELOG.md up
   `forgot.html`+`forgot.js` (sends the link), `reset.html`+`reset.js` (link lands here, PASSWORD_RECOVERY), shared helpers
   `auth-tools.js` (prefix `pr`, labels `pr_*` in i18n.js). Email links use `prUrl()`; they only work for addresses in
   Supabase Redirect URLs (`https://kegeyliqm.uz/portal/**`). Emails need custom SMTP; texts in `portal/email-templates/`.
+  Emails go through Resend (SMTP smtp.resend.com, sender portal@kegeyliqm.uz, domain verified with DNS records at ahost.uz).
+  Part 2 (`portal/sql/56-registration-plus.sql`): students pick their name from `reg_class_students(class)` (free records
+  only); `handle_new_user` takes metadata `student_id` → record name + link (`reg_pick_ok`/`reg_link_pick`). Google
+  sign-in (`prMountGoogle`, switch `PR_GOOGLE_ON`) creates a pending profile with no `requested_role`; dashboard.js
+  `finishReg` asks role/class/name once → `reg_complete()`. Admin reset: Edge Function `portal/functions/admin-users`
+  (`reset` → temporary password, user_metadata `pw_temp`, `admin_end_sessions`); login.js/dashboard.js send `pw_temp`
+  accounts to reset.html, which clears the flag.
 - **Certificates**: one public function `cert_matrix()` feeds the website (certificates/, certificates/groups/,
   student and teacher profiles, SAT club, home wall). Colour rules are shared in `portal/cert-core.js`
   (also inlined into the website build). DTM point rules (93/63/11, 65 rule for 1st/2nd subject, any certificate = full 11 for compulsory, B1 = 75 %) are only in

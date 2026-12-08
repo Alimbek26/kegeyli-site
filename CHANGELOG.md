@@ -26,6 +26,26 @@ Newest first. Each entry: what changed, and how to check it yourself.
 - Check: kegeyliqm.uz/lab/engine/ → press ⛶ Driving mode (on a phone, turn it sideways); let the engine idle 10 s and
   see the first mission tick; run the dyno on two engines and press "Compare"; open the worksheet link and press Print;
   reload the page — it should start loading almost at once. Jet: kegeyliqm.uz/lab/jet-engine/ on a phone, scroll the gauges.
+## 2026-12-09: Registration part 2 — Google sign-in, name from the class list, admin password reset
+- **Continue with Google** on the login and registration pages. A new Google account lands on the dashboard and is
+  asked once: student or teacher, class, name (from the list). Students get in at once; teachers wait for approval.
+- **Pick your name from the class list.** After choosing a class, students choose their own name from the students of
+  that class who have no account yet. The account takes the record's exact spelling and is joined to the school
+  record at once (no more linking by hand). "My name is not in the list" still lets them type it.
+- **Admin: Reset password.** Admin → People → Edit → "Reset password" makes a temporary password like `Kq-mexa-4827`
+  (shown once, with a Copy button) and logs that person out everywhere. When they log in with it, the portal asks them
+  to choose their own password first.
+- Files: `portal/sql/56-registration-plus.sql` (functions only: `reg_class_students`, `reg_complete`, `handle_new_user`
+  reads `student_id`, `admin_end_sessions`), Edge Function `portal/functions/admin-users` (no secrets needed),
+  `auth-tools.js` (`prMountGoogle`, `prNamePicker`), register/login/dashboard/reset/admin pages, labels `pr_*`.
+  Tests: `portal/tests/rls/56-registration-plus.sql` (in run.sh), `node --experimental-strip-types
+  portal/tests/functions/admin_users_test.mjs`, `python3 portal/tests/ui/check_auth.py`.
+- **How to switch on:** 1) Supabase → SQL Editor → run `portal/sql/56-registration-plus.sql`. 2) Edge Functions →
+  deploy `admin-users` (code from `portal/functions/admin-users/index.ts`, "Verify JWT" on). 3) Google: Google Cloud
+  Console → OAuth client (Web), redirect URI `https://giktgjvhfsijthmogjna.supabase.co/auth/v1/callback`; Supabase →
+  Authentication → Sign In / Providers → Google → paste Client ID and Client Secret → Save.
+- **How to check:** registration page → Student → class → your name appears in "Find your name in the list".
+  Admin → People → Edit someone → Reset password → a temporary password appears. Login page → Continue with Google.
 ## 2026-12-09: Psychologist part 3: watch list, group sessions, term comparison, parents' requests
 - **Watch list** (new tab): the psychologist marks a pupil to keep an eye on: level (Keep an eye / Needs support /
   High priority), short reason, "check again on" date (buttons for 1 week, 2 weeks, 1 month). Each card shows the last

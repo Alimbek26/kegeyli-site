@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap&subset=cyrillic,latin-ext" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=20261208g">
+<link rel="stylesheet" href="style.css?v=20261209ps">
 <link rel="stylesheet" href="learn.css?v=20261204b">
 <link rel="stylesheet" href="community.css?v=20261208f">
 <link rel="stylesheet" href="events.css?v=20261204b">
@@ -150,6 +150,8 @@
 <div class="col-score"><label for="pSat" data-i18n="sat_score">SAT score</label><input id="pSat" type="number" min="400" max="1600" step="10"></div>
 <div class="col-score"><label for="pIelts" data-i18n="ielts_band">IELTS band</label><input id="pIelts" type="number" min="0" max="9" step="0.5"></div>
 </div>
+<div id="pReset"><button type="button" class="btn sm ghost" id="pResetBtn"><span data-icon="lock" data-size="15"></span> <span data-i18n="pr_ad_reset">Reset password</span></button>
+<div class="pr-temp" id="pResetOut" hidden></div></div>
 <div class="dlg-actions">
 <button class="btn ghost" value="cancel" formnovalidate data-i18n="cancel">Cancel</button>
 <button class="btn" value="save" data-i18n="save_changes">Save changes</button>
@@ -176,9 +178,9 @@
 </form>
 </dialog>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0"></script>
-<script src="i18n.js?v=20261209t"></script>
+<script src="i18n.js?v=20261209u"></script>
 <script src="config.js?v=20261209o"></script>
-<script src="admin.js?v=20261208s"></script>
-<script src="events-admin.js?v=20261208s"></script>
+<script src="admin.js?v=20261209b"></script>
+<script src="events-admin.js?v=20261209b"></script>
 </body>
 </html>
