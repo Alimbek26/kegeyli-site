@@ -2,6 +2,16 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-08: Lab equipment page (lab/equipment/)
+- New page inside the STEM lab, 4 languages: a catalogue of the lab's real equipment. Each device has a photo,
+  a category, a short description and "Details" with what's inside, what you learn, how to use it and safety.
+  Category buttons and a search box filter the list; a link like lab/equipment/#slug opens that device.
+  Side boxes: general lab rules, who to ask for a device, links to the simulators. The lab hub (lab/) has a new
+  "Lab equipment" card.
+- First device: the Keyestudio wooden Arduino kit (photo in photos/stemlab/).
+- To add a device: copy a block in `ITEMS` in `_src/stemlab.py`, put its photo in `photos/stemlab/`.
+- Check: kegeyliqm.uz/lab/ → "See the equipment" → press "Details" on the kit; type "zzz" in search: "Nothing found".
+
 ## 2026-12-08: STEM lab section + jet engine missions with a leaderboard
 - New page "STEM laboratoriya" (lab/, Oqıwshılarǵa menu and footer): the jet engine simulator plus cards for
   simulators still to come (rocket, circuits, pendulum, acids & bases). The simulator moved to lab/jet-engine/;
