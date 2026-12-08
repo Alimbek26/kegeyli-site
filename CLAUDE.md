@@ -31,6 +31,11 @@ the database schema or deleting data. Never commit secrets. Keep CHANGELOG.md up
   admin.js `loadAccounts`), `reg_after_join()` notices `reg_teacher`/`reg_conflict`/`reg_unlinked` (called from
   `reg_on_confirm` and `reg_complete`), `admin_stale_unconfirmed()` (service_role) → admin-users action `cleanup`
   (dry run first, admin button only). Dashboard `welcomeCard` (localStorage `kq-welcome-<id>`); phone `prMountPhone`.
+  `portal/sql/59-registration-code.sql`: school join code in `reg_settings` (value only in the database, never in git);
+  `reg_code_ok`/`reg_check_code`, `reg_class_students(class, code)`, `reg_complete(..., p_code)`; metadata `join_code`;
+  page helper `prMountCode`. Re-running 56/58 brings back the old overloads: run 59 again after them.
+  `portal/sql/60-teacher-email-approve.sql`: `staff_emails` (copy of `_src/emails.py`), `reg_after_join` approves a
+  pending teacher whose confirmed e-mail is listed and joins the teachers row; re-run when emails.py changes.
 - **Certificates**: one public function `cert_matrix()` feeds the website (certificates/, certificates/groups/,
   student and teacher profiles, SAT club, home wall). Colour rules are shared in `portal/cert-core.js`
   (also inlined into the website build). DTM point rules (93/63/11, 65 rule for 1st/2nd subject, any certificate = full 11 for compulsory, B1 = 75 %) are only in

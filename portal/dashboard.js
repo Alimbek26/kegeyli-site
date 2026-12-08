@@ -61,6 +61,9 @@ function finishReg(me) {
   box.innerHTML = `<div class="card pr-fin"><h1 style="font-size:22px">${esc(t('pr_fin_h'))}</h1>
     <p class="muted">${esc(t('pr_fin_p'))}</p>
     <form id="finForm" novalidate>
+      <div><label for="fCode">${esc(t('pr_code'))}</label>
+        <input id="fCode" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="40">
+        <div class="hint">${esc(t('pr_code_hint'))}</div><div class="err" id="fCodeBad" hidden>${esc(t('pr_code_bad'))}</div></div>
       <div class="seg">
         <label><input type="radio" name="frole" value="student" checked><span class="pill">${icon('grad', 18)}<span>${esc(t('student'))}</span></span></label>
         <label><input type="radio" name="frole" value="teacher"><span class="pill">${icon('book', 18)}<span>${esc(t('teacher'))}</span></span></label>
@@ -75,21 +78,24 @@ function finishReg(me) {
       <button class="btn" id="fBtn" style="padding:13px;font-size:16px">${esc(t('pr_fin_btn'))}</button>
     </form></div>`;
   const role = () => box.querySelector('input[name=frole]:checked').value;
+  const codeBox = prMountCode($('fCode'), $('fCodeBad'));
   const picker = prNamePicker({ cls: $('fCls'), pick: $('fPick'), typedBox: $('fNameBox'), typed: $('fName'),
-    hint: $('fHint'), isStudent: () => role() === 'student' });
+    hint: $('fHint'), isStudent: () => role() === 'student', code: () => $('fCode').value.trim() });
+  $('fCode').addEventListener('change', async () => { if (await codeBox.check()) picker.reload(); });
   box.querySelectorAll('input[name=frole]').forEach(r => r.addEventListener('change', () => {
     $('fClassBox').hidden = role() === 'teacher'; picker.show();
   }));
   $('finForm').addEventListener('submit', async (e) => {
     e.preventDefault();
     const err = $('fErr'); showError(err, '');
+    if (!$('fCode').value.trim() || !(await codeBox.check())) { $('fCode').focus(); return showError(err, t('pr_code_bad')); }
     if (role() === 'student' && !$('fCls').value) return showError(err, t('need_class'));
     const who = picker.pick();
     if (who.missing) return showError(err, t('pr_need_name'));
     if ((who.name || '').length < 3) { $('fName').focus(); return showError(err, t('full_name') + '?'); }
     const btn = $('fBtn'); btn.disabled = true;
     const { error } = await sb.rpc('reg_complete', { p_role: role(), p_class: role() === 'student' ? $('fCls').value : null,
-      p_student: who.id || null, p_name: who.name, p_phone: null });
+      p_student: who.id || null, p_name: who.name, p_phone: null, p_code: $('fCode').value.trim() });
     btn.disabled = false;
     if (error) return showError(err, niceError(error));
     location.reload();

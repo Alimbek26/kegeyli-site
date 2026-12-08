@@ -31,7 +31,8 @@ window.supabase = { createClient() {
     },
     from() { const b = { select: () => b, eq: () => b, maybeSingle: async () => ({ data: window.__PROFILE || null }) }; return b; },
     async rpc(n, a) { call('rpc:' + n, a);
-      if (n === 'reg_class_students') return { data: a.p_class === '5-A' ? [{ id: '00000000-0000-0000-0000-000000000001', name: 'Testova Aygúl' }, { id: '00000000-0000-0000-0000-000000000002', name: 'Mısalov Erjan' }] : [], error: null };
+      if (n === 'reg_check_code') return { data: (a.p_code || '').trim().toLowerCase() === 'testcode', error: null };
+      if (n === 'reg_class_students') return { data: a.p_class === '5-A' && a.p_code === 'TestCode' ? [{ id: '00000000-0000-0000-0000-000000000001', name: 'Testova Aygúl' }, { id: '00000000-0000-0000-0000-000000000002', name: 'Mısalov Erjan' }] : [], error: null };
       return { data: 'student', error: null }; },
   };
 } };
@@ -103,6 +104,9 @@ with sync_playwright() as pw:
         p.wait_for_selector('a[href="forgot.html"]'); tidy(p, f'reset-expired-{lang}')
         # register: typo hint, strength meter, weak password, resend after sign-up
         p = page(lang); p.goto(BASE + 'register.html')
+        p.fill('#code', 'wrong'); p.click('h1'); p.wait_for_selector('#codeBad:not([hidden])')
+        p.fill('#code', 'TestCode'); p.click('h1'); p.wait_for_timeout(150)
+        need(not p.is_visible('#codeBad'), f'{lang} register: right code still marked wrong')
         p.select_option('#cls', '6-A'); p.wait_for_timeout(150); p.fill('#name', 'Testov Aziz')
         p.fill('#email', 'aziz@mail.rux'); p.click('#name'); p.wait_for_selector('#emailFix:not([hidden])')
         p.click('#emailFix button'); need(p.input_value('#email') == 'aziz@mail.ru', f'{lang} register: typo fix')
@@ -111,20 +115,23 @@ with sync_playwright() as pw:
         p.fill('#pw', 'Aziz#Kegeyli26'); p.fill('#pw2', 'Aziz#Kegeyli26'); p.click('#regBtn'); p.wait_for_selector('#againBtn')
         su = [c for c in p.evaluate('__CALLS') if c[0] == 'signUp']
         need(su and su[0][1]['options']['emailRedirectTo'].endswith('/portal/dashboard.html'), f'{lang} register: redirect {su}')
+        need(su[0][1]['options']['data']['join_code'] == 'TestCode', f'{lang} register: join_code not sent')
         tidy(p, f'register-done-{lang}')
         # register: Google button, name from the class list (5-A has two names, 6-A none → typed name)
         p = page(lang); p.goto(BASE + 'register.html')
         p.click('.pr-google'); p.wait_for_timeout(100)
         oa = [c for c in p.evaluate('__CALLS') if c[0] == 'oauth']
         need(oa and oa[0][1]['provider'] == 'google' and oa[0][1]['options']['redirectTo'].endswith('/portal/dashboard.html'), f'{lang} google: {oa}')
-        p.select_option('#cls', '5-A'); p.wait_for_selector('#namePick option:nth-child(3)', state='attached')
+        p.select_option('#cls', '5-A'); p.wait_for_timeout(200)
+        need(not p.is_visible('#namePick'), f'{lang} register: class list shown without the code')
+        p.fill('#code', 'TestCode'); p.click('h1'); p.select_option('#cls', '6-A'); p.select_option('#cls', '5-A'); p.wait_for_selector('#namePick option:nth-child(3)', state='attached')
         need(not p.is_visible('#name'), f'{lang} register: typed name should hide when list shows')
         p.fill('#email', 'aygul@gmail.com'); p.fill('#pw', 'Aygul#Kegeyli26'); p.fill('#pw2', 'Aygul#Kegeyli26')
         p.click('#regBtn'); need(p.is_visible('#err'), f'{lang} register: no name picked accepted')
         p.select_option('#namePick', '00000000-0000-0000-0000-000000000001'); p.click('#regBtn'); p.wait_for_selector('#againBtn')
         su = [c for c in p.evaluate('__CALLS') if c[0] == 'signUp'][0][1]['options']['data']
         need(su['student_id'] == '00000000-0000-0000-0000-000000000001' and su['full_name'] == 'Testova Aygúl', f'{lang} register pick: {su}')
-        p = page(lang); p.goto(BASE + 'register.html'); p.select_option('#cls', '5-A'); p.wait_for_selector('#namePick option:nth-child(3)', state='attached')
+        p = page(lang); p.goto(BASE + 'register.html'); p.fill('#code', 'TestCode'); p.click('h1'); p.select_option('#cls', '5-A'); p.wait_for_selector('#namePick option:nth-child(3)', state='attached')
         p.select_option('#namePick', '__none'); need(p.is_visible('#name'), f'{lang} register: not-listed shows name box')
         need(p.is_visible('.pr-taken'), f'{lang} register: name-taken help shown')
         p.fill('#phone', '90 123 45 67'); p.click('#email')
@@ -137,12 +144,12 @@ with sync_playwright() as pw:
         # dashboard: a Google account with no role yet finishes registration
         p = page(lang); p.add_init_script("window.__SESSION = true; window.__PROFILE = {id:'u1', role:'pending', full_name:'Aziz Testov', requested_role:null};")
         p.goto(BASE + 'dashboard.html'); p.wait_for_selector('#finForm')
-        p.select_option('#fCls', '5-A'); p.wait_for_selector('#fPick option:nth-child(3)', state='attached')
+        p.fill('#fCode', 'TestCode'); p.click('h1'); p.select_option('#fCls', '5-A'); p.wait_for_selector('#fPick option:nth-child(3)', state='attached')
         p.select_option('#fPick', '00000000-0000-0000-0000-000000000002')
         tidy(p, f'finish-{lang}')
         p.click('#fBtn'); p.wait_for_timeout(300)
         rc = [c for c in p.evaluate("JSON.parse(sessionStorage.getItem('calls') || '[]')") if c[0] == 'rpc:reg_complete']
-        need(rc and rc[0][1]['p_student'] == '00000000-0000-0000-0000-000000000002' and rc[0][1]['p_role'] == 'student', f'{lang} finish: {rc}')
+        need(rc and rc[0][1]['p_student'] == '00000000-0000-0000-0000-000000000002' and rc[0][1]['p_role'] == 'student' and rc[0][1]['p_code'] == 'TestCode', f'{lang} finish: {rc}')
         # temporary password: login lands on reset page with its own heading
         p = page(lang); p.add_init_script("window.__SESSION = true; window.__META = {pw_temp: true};")
         p.goto(BASE + 'reset.html'); p.wait_for_selector('#newPwForm')

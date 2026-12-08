@@ -2,6 +2,22 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-09: Registration join code; teachers on the school e-mail list approved automatically
+- **Join code:** the registration page (and the "finish registration" step after Google sign-in) now asks for the
+  school join code. Without the right code nobody becomes a student or asks to be a teacher, and the class name lists
+  stay hidden. Capital letters don't matter. The code is kept only in the database (`reg_settings`), never in this
+  public repository. Change it in the SQL Editor: `update public.reg_settings set join_code = 'NewCode' where id = 1;`
+  (or, signed in as admin, `select public.reg_set_code('NewCode');`).
+- **Class check:** a student's class must be one of the real classes; otherwise the dashboard asks again.
+- **Teachers:** a teacher whose confirmed e-mail (link opened, or Google) is in `_src/emails.py` becomes a teacher at
+  once and is joined to their teacher page; the admins still get a notice. Other teacher sign-ups wait as before.
+  When `emails.py` changes, re-run `portal/sql/60-teacher-email-approve.sql`.
+- Files: `portal/sql/59-registration-code.sql`, `portal/sql/60-teacher-email-approve.sql` (both already applied),
+  `register.html/js`, `dashboard.js`, `auth-tools.js` (`prMountCode`), `i18n.js` (`pr_code*`), test `check_auth.py`.
+- **How to check:** open portal/register.html, type a wrong code → "Wrong code"; type the right code, choose a class →
+  the name list appears. Sign up as a teacher with an e-mail from the staff list → after confirming, the account is a
+  teacher straight away.
+
 ## 2026-12-09: Registration part 3 — admin account status, notices, cleanup, welcome, phone, "name taken" help
 - **Admin → People:** a red "Email not confirmed" badge on accounts that never opened their confirmation email. In
   "Edit": the account's email, Google or email sign-in, last login, and "Send the confirmation email again".
