@@ -2,6 +2,21 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-09: Weekly database backup to R2 (old backups deleted after a month)
+- `.github/workflows/db-backup.yml`: every Sunday 03:17 Tashkent, GitHub copies the portal database (schemas `public`
+  and `auth`: all portal data and the accounts) into R2 bucket `kegeyli-private`, folder `db-backups/`, as
+  `kegeyli-portal-YYYY-MM-DD_HHMM.dump`. Backups older than 31 days are deleted automatically, but the newest 4 are
+  always kept (if backups stop working, the last good ones are not lost). A suspiciously small backup is not uploaded.
+  Portal users cannot reach this folder (the files function only serves files registered in the `files` table).
+- Needs 4 repository secrets (Settings → Secrets and variables → Actions): `SUPABASE_DB_URL` (Supabase → Connect →
+  Session pooler string with the database password), `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`
+  (Cloudflare → R2 → Manage API tokens → Object Read & Write, bucket kegeyli-private). Never put them in files.
+- If a run fails, GitHub e-mails the repository owner.
+- **How to check:** GitHub → Actions → "Database backup" → "Run workflow". After ~2 minutes it is green; Cloudflare →
+  R2 → kegeyli-private → db-backups/ shows the new file.
+- **Restore** (only if data was lost): download the .dump, then
+  `pg_restore --no-owner --no-privileges --data-only -d "<connection string>" file.dump` (ask for help first).
+
 ## 2026-12-09: Graduates can register; limit on guessing the join code; join code card in Admin
 - **Graduates:** the class list on the registration page (and in "finish registration" after Google) now ends with
   "Graduated in 2026 / 2025 / 2024 / 2023". A graduate picks the year, then their name, and the account is joined to
