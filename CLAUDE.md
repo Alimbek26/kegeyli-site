@@ -85,6 +85,12 @@ the database schema or deleting data. Never commit secrets. Keep CHANGELOG.md up
   everything; the observed teacher (`teachers.profile_id`, `obs_my_slugs()`) reads own rows at once, reply only through
   `obs_reply()` / `obs_seen()` (flag `kqm.obs_fn`). Scores jsonb `{A1..D3: 0–4}` (0 = not observed): the ids live in
   `RUBRIC` (observe.js) AND `obs_guard()`; change both. Notices `obs_new`/`obs_reply` carry no scores. Not on the website.
+  Part 2 (`portal/sql/54-observe-plus.sql`): `notes` per indicator, `photos` (R2 ids, files purpose `observe`, read rule
+  `canReadObsFile` in the files function), `lesson_no`, next steps (`next_status`, marked only via `obs_check_step`),
+  `client_key` (offline queue in IndexedDB `ob-queue`, see `Q`/`send` in observe.js), `pair_of` (calibration),
+  `obs_self` (only via `obs_self_save`), `obs_plan` (observers only) + pg_cron `obs-remind` → `obs_remind()`.
+  Page parts: `observe-plan.js` (`OP`: plan, coverage, timetable picker from /timetable.json, subject groups `GROUPS`,
+  calibration; `BELLS` copy of build.py) and `observe-report.js` (`OR`: report preview, Word via `docx-write.js`, PDF via pdf-lib).
 - **STEM lab**: hub `_src/lab.py` (lab/, cards reuse the games `gm*` styles). Equipment catalogue `_src/stemlab.py`
   (lab/equipment/, prefix `sl`, photos in photos/stemlab/, plain list `ITEMS`). **Jet engine simulator**: `_src/jet.py`
   (lab/jet-engine/, old games/jet-engine/ redirects, prefix `je-`, only in the lab, not on the Games page). Missions + leaderboard:
