@@ -20,6 +20,12 @@ document.getElementById('pwToggle').addEventListener('click', () => {
   pw.type = pw.type === 'password' ? 'text' : 'password';
 });
 
+// "Forgot password?" carries the email already typed
+document.getElementById('forgotLink').addEventListener('click', (e) => {
+  const em = document.getElementById('email').value.trim();
+  if (em) e.currentTarget.href = 'forgot.html?email=' + encodeURIComponent(em);
+});
+
 document.getElementById('loginForm').addEventListener('submit', async (e) => {
   e.preventDefault();
   const btn = document.getElementById('loginBtn');
@@ -34,10 +40,19 @@ document.getElementById('loginForm').addEventListener('submit', async (e) => {
   });
 
   if (error) {
-    showError(err, t('wrong_login'));
     btn.disabled = false;
     btn.textContent = t('login_btn');
-    return;
+    const kind = prErrKind(error);
+    if (kind === 'rate') return showError(err, t('pr_too_many'));
+    if (kind === 'unconfirmed') {
+      // registered but never opened the confirmation email: offer to send it again
+      showError(err, t('pr_not_confirmed'));
+      err.insertAdjacentHTML('beforeend', ` <button type="button" class="pr-link" id="resendConf" data-label="${esc(t('pr_resend_confirm'))}">${esc(t('pr_resend_confirm'))}</button>`);
+      const rb = document.getElementById('resendConf');
+      rb.addEventListener('click', async () => { if (await prResendConfirm(document.getElementById('email').value.trim())) prCooldown(rb, 60); });
+      return;
+    }
+    return showError(err, t('wrong_login'));
   }
   await goToHome();
 });

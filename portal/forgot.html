@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="kaa">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title data-i18n-doc="pr_forgot_title">Password · School Portal</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0b5f78">
+<link rel="icon" href="/favicon.ico">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap&subset=cyrillic,latin-ext" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=20261209pr">
+</head>
+<body>
+<div class="reg-page">
+<div data-lang-switch></div>
+<div class="reg-card" style="margin-top:62px;max-width:440px">
+<div class="crest">
+<div class="ring-logo"><img src="/logo-512.png" alt="Kegeyli District Specialized School"></div>
+<div class="kicker" data-i18n="portal">School Portal</div>
+<h1 data-i18n="pr_forgot_title">Reset your password</h1>
+<p data-i18n="pr_forgot_sub">Enter the email you registered with.</p>
+</div>
+<div id="prBox">
+<form id="forgotForm" novalidate>
+<div>
+<label for="email" data-i18n="email">Email</label>
+<input id="email" type="email" autocomplete="email" placeholder="name@gmail.com" required>
+<div class="pr-fix" id="emailFix" hidden></div>
+</div>
+<div class="err" id="err" hidden></div>
+<button class="btn" type="submit" id="sendBtn" style="padding:13px;font-size:16px" data-i18n="pr_send_btn">Send reset link</button>
+</form>
+</div>
+<p class="hint pr-help" data-i18n="pr_no_email_help"></p>
+<div class="reg-foot"><a href="index.html" class="back" style="margin:0"><span data-icon="arrowLeft" data-size="16"></span> <span data-i18n="pr_back_login">Back to log in</span></a></div>
+</div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0"></script>
+<script src="i18n.js?v=20261209p"></script>
+<script src="config.js?v=20261209o"></script>
+<script src="auth-tools.js?v=20261209a"></script>
+<script src="forgot.js?v=20261209a"></script>
+</body>
+</html>
