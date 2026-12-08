@@ -1,4 +1,4 @@
-// Teacher referrals to the psychologist (psych.html, sql/51). Loaded BEFORE psych.js (which may call route() at once);
+// Teacher referrals to the psychologist (psych.html, sql/52). Loaded BEFORE psych.js (which may call route() at once);
 // the functions here use psych.js helpers only when they run.
 // Teachers (and admins): tab "refer" — a short form (who, what you noticed, how urgent, details) and "My referrals"
 // with progress and the psychologist's reply. Psychologist: tab "refs" — the inbox: take on, invite to a talk,

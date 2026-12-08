@@ -1,4 +1,4 @@
--- 51: teacher referrals to the school psychologist + "invite a student to a talk". Safe to run twice. Needs 43 and 49.
+-- 52: teacher referrals to the school psychologist + "invite a student to a talk". Safe to run twice. Needs 43 and 49.
 -- Who does what:
 --   teachers and admins: refer a pupil ("I am worried about this student"), see their own referrals, the status and
 --     the short reply the psychologist writes for them; withdraw a referral the psychologist has not opened yet;

@@ -15,9 +15,9 @@ Newest first. Each entry: what changed, and how to check it yourself.
   without the reason), Add note, Close with a reply to the teacher (ready short replies). Filters and search.
 - Admins see the inbox read-only and can refer too. Students never see referrals. Telegram notices carry no names or text.
 - Totals: teacher referrals and open referrals.
-- Database: `portal/sql/51-psych-referrals.sql` (needs 43 and 49). Tests: `portal/tests/rls/51-psych-referrals.sql`,
+- Database: `portal/sql/52-psych-referrals.sql` (needs 43 and 49). Tests: `portal/tests/rls/52-psych-referrals.sql`,
   `check_psych.py`.
-- **How to switch on:** Supabase → SQL Editor → run `portal/sql/51-psych-referrals.sql`; redeploy the notify function
+- **How to switch on:** Supabase → SQL Editor → run `portal/sql/52-psych-referrals.sql`; redeploy the notify function
   for the new Telegram headings.
 - **How to check:** as a class teacher open Psychologist → "Refer a student" → pick a pupil, tick "Low mood", Send.
   As the psychologist: Referrals shows it; press "Invite to a talk" → the pupil sees the talk under "My talks".

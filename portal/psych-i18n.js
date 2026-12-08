@@ -262,7 +262,7 @@ Object.assign(TR, {
     '{x} endi psixolog bo‘lmaydi. Uning yozuvlari saqlanadi (adminlar ko‘ra oladi). Davom etamizmi?', '{x} больше не будет психологом. Заметки сохранятся (админы смогут их читать). Продолжить?'),
   py_since: L('{d} kúnnen', 'since {d}', '{d} dan', 'с {d}'),
 
-  // teacher referrals (psych-refs.js, sql/51)
+  // teacher referrals (psych-refs.js, sql/52)
   py_tab_refs: L('Joldamalar', 'Referrals', 'Yo‘llanmalar', 'Направления'),
   py_tab_refer: L('Oqıwshını jiberiw', 'Refer a student', 'O‘quvchini yo‘llash', 'Направить ученика'),
   py_k_refs: L('Muǵallim joldamaları', 'Teacher referrals', 'O‘qituvchi yo‘llanmalari', 'Направления учителей'),

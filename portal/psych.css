@@ -150,7 +150,7 @@ dialog.py-dlg.wide { width: min(760px, calc(100% - 20px)); }
 }
 @media (prefers-reduced-motion: reduce) { .py-time, button.py-sv { transition: none; } }
 
-/* ===== teacher referrals (psych-refs.js, sql/51). Every class starts with py-rf- ===== */
+/* ===== teacher referrals (psych-refs.js, sql/52). Every class starts with py-rf- ===== */
 .py-count.red { background: var(--red); color: #fff; }
 .avatar.py-av.sm { width: 34px; height: 34px; font-size: 12.5px; }
 .py-rf-wrap { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 16px; align-items: start; }

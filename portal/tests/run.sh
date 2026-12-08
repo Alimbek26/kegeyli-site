@@ -46,8 +46,8 @@ for i in 1 2; do $P -d kq_test -f "$SQL/43-psych.sql" >/dev/null || { echo "FAIL
 for i in 1 2; do $P -d kq_test -f "$SQL/44-library-import.sql" >/dev/null || { echo "FAILED in 44-library-import.sql (run $i)"; exit 1; }; done
 # 49 (psychologist: admins read everything, an admin may be the psychologist) needs 43
 for i in 1 2; do $P -d kq_test -f "$SQL/49-psych-admins.sql" >/dev/null || { echo "FAILED in 49-psych-admins.sql (run $i)"; exit 1; }; done
-# 51 (teacher referrals to the psychologist) needs 43 and 49
-for i in 1 2; do $P -d kq_test -f "$SQL/51-psych-referrals.sql" >/dev/null || { echo "FAILED in 51-psych-referrals.sql (run $i)"; exit 1; }; done
+# 52 (teacher referrals to the psychologist) needs 43 and 49
+for i in 1 2; do $P -d kq_test -f "$SQL/52-psych-referrals.sql" >/dev/null || { echo "FAILED in 52-psych-referrals.sql (run $i)"; exit 1; }; done
 echo "SQL files: all ran (06+ twice) without errors"
 for f in "$HERE"/rls/*.sql; do case "$(basename "$f")" in 45-letters*|51-letters*) continue;; esac; $P -d kq_test -At -f "$f" 2>&1 | grep -E "PASS|FAIL|ERROR" | sed "s/^.*\(PASS\|FAIL\|ERROR\)/\1/"; done
 # 45 (recommendation letter desk) on a copy that also has 14, 20 and 27. 14 and 20 stop part-way on hand-made pieces

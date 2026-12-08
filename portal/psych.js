@@ -7,7 +7,7 @@ let ME = null, PSY = false, ADMIN = false, PUPIL = null;
 let STAFF = [], NAMES = {};
 let SLOTS = [], QUESTIONS = [], PNOTES = [], SURVEYS = [], ANSWERS = [];      // psychologist
 let OPEN = [], MYTALKS = [], MYQ = [], MYSURV = [];
-let REFS = [];                                                               // referrals (psych-refs.js, sql/51)                         // students
+let REFS = [];                                                               // referrals (psych-refs.js, sql/52)                         // students
 const NF = { q: '', sid: null };
 const QF = { st: 'new' };
 const GRADES = [5, 6, 7, 8, 9, 10, 11];

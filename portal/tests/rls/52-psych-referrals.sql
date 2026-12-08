@@ -1,4 +1,4 @@
--- 51: teacher referrals to the psychologist + invitations. Invented people only. Everything is rolled back.
+-- 52: teacher referrals to the psychologist + invitations. Invented people only. Everything is rolled back.
 -- a1 admin · p1 psychologist (teacher) · c1 class teacher of 6-X · c2 another teacher · s1, s2 students in 6-X
 begin;
 reset role;
