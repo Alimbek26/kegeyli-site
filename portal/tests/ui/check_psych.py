@@ -2,7 +2,7 @@
 Checks: every tab for student / psychologist / admin in 4 languages at 360 and 1280 px (no JS errors, no untranslated
 keys, no sideways scroll); student books a talk, asks a question (anonymous and named), answers a survey; psychologist
 marks a past talk, adds times, answers a question, writes a note, makes a survey from the template, opens results
-(small classes hidden in anonymous surveys); admin (sql/48) sees every tab read-only and adds a psychologist.
+(small classes hidden in anonymous surveys); admin (sql/49) sees every tab read-only and adds a psychologist.
 Usage: python3 portal/tests/ui/check_psych.py [output folder]"""
 import http.server, json, os, re, socketserver, sys, threading
 from datetime import date, datetime, timedelta, timezone
@@ -75,7 +75,7 @@ BASE = f'http://127.0.0.1:{port}/portal/'
 def open_page(br, page, lang, role, width):
     ctx = br.new_context(viewport={'width': width, 'height': 860}, device_scale_factor=1, is_mobile=width <= 420, has_touch=width <= 420)
     data = {'notifications': [], 'psy_staff': [{'profile_id': PSY, 'room': 'Xana 12', 'about': 'Sálem! Qálegen waqıtta keliń.', 'created_at': '2026-12-01T10:00:00Z'}]}
-    if role in ('teacher', 'admin'):   # the psychologist and (since sql/48) admins read these tables
+    if role in ('teacher', 'admin'):   # the psychologist and (since sql/49) admins read these tables
         data.update({'psy_slots': SLOTS, 'psy_questions': QUESTIONS, 'psy_notes': NOTES, 'psy_surveys': SURVEYS, 'psy_answers': ANSWERS})
     else:
         data.update({'psy_slots': [], 'psy_questions': [], 'psy_notes': [], 'psy_surveys': [], 'psy_answers': []})
@@ -206,7 +206,7 @@ with sync_playwright() as pw:
     expect(dl.value.suggested_filename.endswith('.xlsx'), 'results: Excel download')
     check(p, errs, 'psychologist'); ctx.close()
 
-    # admin (sql/48): sees everything, read-only
+    # admin (sql/49): sees everything, read-only
     ctx, p, errs = open_page(br, 'psych.html#stats', 'en', 'admin', 1280)
     expect('14' in p.inner_text('#view'), 'admin: totals shown')
     expect(p.query_selector('#meF') is None and p.query_selector('#aSlot') is None, 'admin: no psychologist tools')

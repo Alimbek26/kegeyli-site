@@ -1,7 +1,7 @@
 // School psychologist (psych.html, sql/43). Labels in psych-i18n.js (prefix py_), styles in psych.css (prefix py-).
 // Students: book a talk, question box (with or without name), surveys. Teachers: question box.
 // Psychologist (psy_staff, a teacher account): talks, questions, private notes (only the writer reads them),
-// surveys with results, totals. Admins (sql/48): see everything read-only, name the psychologist; an admin can also be the psychologist.
+// surveys with results, totals. Admins (sql/49): see everything read-only, name the psychologist; an admin can also be the psychologist.
 const $ = (id) => document.getElementById(id);
 let ME = null, PSY = false, ADMIN = false, PUPIL = null;
 let STAFF = [], NAMES = {};

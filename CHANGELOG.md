@@ -10,8 +10,8 @@ Newest first. Each entry: what changed, and how to check it yourself.
   answer, write or change notes, or make surveys (the database refuses it too).
 - Anonymous questions stay anonymous for everyone, admins included (students are promised this on the page).
 - Students' texts now say "only the psychologist and the school administration see this".
-- Database: `portal/sql/48-psych-admins.sql` (needs 43). Tests: `portal/tests/rls/48-psych-admins.sql`, `check_psych.py`.
-- **How to switch on:** Supabase → SQL Editor → run `portal/sql/48-psych-admins.sql`. Then Portal → Psychologist →
+- Database: `portal/sql/49-psych-admins.sql` (needs 43). Tests: `portal/tests/rls/49-psych-admins.sql`, `check_psych.py`.
+- **How to switch on:** Supabase → SQL Editor → run `portal/sql/49-psych-admins.sql`. Then Portal → Psychologist →
   "Psychologist" tab → type the name → add (admin accounts are now in the list).
 - **How to check:** as an admin who is not the psychologist, open Psychologist → "Private notes": notes are listed,
   a note opens greyed out with no Save button.
@@ -31,7 +31,7 @@ Newest first. Each entry: what changed, and how to check it yourself.
   someone in the room, staff can make a room permanent (code never changes; removed after 30 days unused), recent rooms.
 - **📲 Install as an app** banner (Android/desktop button, iPhone tip); app shortcut to the timer in the manifest.
 - **💾 Backup**: export to a .json file, import on another phone.
-- **To switch it on:** run `portal/sql/48-study-plus.sql` in the Supabase SQL Editor (safe to run twice).
+- **To switch it on:** run `portal/sql/49-study-plus.sql` in the Supabase SQL Editor (safe to run twice).
 - Check: sign in to the portal, open study/ → "☁️ Your account" shows "Saved to …"; set a reminder; as a teacher
   scroll down to "Teacher view". Rooms: open on two phones, tap 🔥, tap 👑 next to the other person.
 

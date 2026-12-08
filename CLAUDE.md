@@ -60,8 +60,8 @@ the database schema or deleting data. Never commit secrets. Keep CHANGELOG.md up
   (`imp:` + hash of title|author|isbn); matching in the page: import_key → ISBN → title+author, "similar" by title letters.
   Own covers live in R2 (`https://files.kegeyliqm.uz/library/…`, files function purpose `library`); Open Library covers are copied there.
 - **Psychologist**: portal `psych.html`/`psych.js` (labels `psych-i18n.js`, prefix `py_`; styles `psych.css`, prefix `py-`),
-  database `portal/sql/43-psych.sql` + `48-psych-admins.sql`. Psychologist = `psy_staff` row for a teacher or admin account
-  (`psy_is_psy()`). Since 48 every admin READS the whole section (`psy_can_see()`; owner's decision), writing stays with the
+  database `portal/sql/43-psych.sql` + `49-psych-admins.sql`. Psychologist = `psy_staff` row for a teacher or admin account
+  (`psy_is_psy()`). Since 49 every admin READS the whole section (`psy_can_see()`; owner's decision), writing stays with the
   psychologist; in psych.js `readOnly()` removes write buttons for admins who are not the psychologist.
   Who asked a question lives in `psy_question_owner` (no grants, only functions read it); who answered a survey in
   `psy_answered` (no grants, no time) apart from `psy_answers`. Bookings only through `psy_book`/`psy_cancel`/

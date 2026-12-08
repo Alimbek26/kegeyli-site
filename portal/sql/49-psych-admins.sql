@@ -1,4 +1,4 @@
--- 48: psychologist section, admins see everything (owner's decision, Dec 2026). Safe to run twice. Needs 43.
+-- 49: psychologist section, admins see everything (owner's decision, Dec 2026). Safe to run twice. Needs 43.
 -- Changes from 43:
 --   * an ADMIN account can now be named psychologist (before: teacher accounts only);
 --   * every admin can READ the whole section: bookings, questions, private notes, survey answers;
