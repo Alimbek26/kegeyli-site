@@ -257,44 +257,115 @@ window.addEventListener('resize',fit);fit();
 function dark(){return matchMedia('(prefers-color-scheme: dark)').matches&&document.documentElement.dataset.theme!=='light'||document.documentElement.dataset.theme==='dark'}
 /* ----- the engine picture ----- */
 function heat(t){var k=Math.max(0,Math.min(1,(t-500)/800));return'rgb('+Math.round(120+135*k)+','+Math.round(60+150*k*k)+','+Math.round(40+30*k*k*k)+')'}
+/* The engine is drawn like a museum cutaway: the bottom half shows the metal skin, the top half is cut open
+   along the shaft so the inside is visible. Shapes follow a small single-spool turbojet with an afterburner:
+   inlet and spinner, 8 axial compressor stages (rotor + stator), annular combustor, 2 turbine stages,
+   exhaust cone, afterburner (spray ring + flame holders) and a nozzle that opens when the afterburner lights.
+   ro(f) / rh(f): outer wall and hub radius of the gas path at f = 0 (front) … 1 (nozzle exit), 1 = max radius. */
+var NZ=0.56;
+function tab(t,f){if(f<=t[0][0])return t[0][1];for(var i=1;i<t.length;i++)if(f<=t[i][0]){var a=t[i-1],b=t[i];return a[1]+(b[1]-a[1])*(f-a[0])/(b[0]-a[0])}return t[t.length-1][1]}
+var RO=[[0,.95],[.05,.94],[.10,.92],[.46,.76],[.50,.82],[.53,.90],[.63,.90],[.66,.79],[.77,.85],[.83,.80],[.95,.80]];
+var RH=[[.10,.34],[.46,.58],[.50,.52],[.655,.52],[.665,.56],[.75,.52],[.79,.44],[.86,.07],[.875,0]];
+function ro(f){return f>.95?.80+(NZ-.80)*(f-.95)/.05:tab(RO,f)}
+function rh(f){return f<.10?.34*Math.pow(Math.max(0,f)/.10,0.55):tab(RH,f)}
+var SK=0.075;function sk(f){return ro(f)+SK*(f>.95?1-0.6*(f-.95)/.05:1)}
 function draw(dt){
-  var W=cv.clientWidth,H=cv.clientHeight,dk=dark(),cy=H*0.5,x0=W*0.04,L=W*0.70,rad=H*0.34;
+  var W=cv.clientWidth,H=cv.clientHeight,dk=dark(),fs2=Math.max(10,Math.min(13,W/70)),narrow=W<640,LT=narrow?66:54,top=LT+(narrow?2:1)*(fs2+6)+6,bot=narrow?8:40,x0=W*0.035,L=W*0.70,R=Math.min(H*0.34,L/5.2,(H-top-bot)/2.17),cy=top+0.98*R+Math.max(0,(H-top-bot-2.17*R)/2);
+  function X(f){return x0+f*L}function Yt(r){return cy-r*R}function Yb(r){return cy+r*R}
+  function band(top,bot,f0,f1,fill,stroke){cx.beginPath();var f;for(f=f0;f<=f1+1e-9;f+=0.005)cx.lineTo(X(f),Yt(top(f)));for(f=f1;f>=f0-1e-9;f-=0.005)cx.lineTo(X(f),Yt(bot(f)));cx.closePath();if(fill){cx.fillStyle=fill;cx.fill()}if(stroke){cx.strokeStyle=stroke;cx.lineWidth=1.2;cx.stroke()}}
+  function quad(f0,f1,r0a,r0b,r1a,r1b,fill){cx.beginPath();cx.moveTo(X(f0),Yt(r0a));cx.lineTo(X(f0),Yt(r0b));cx.lineTo(X(f1),Yt(r1b));cx.lineTo(X(f1),Yt(r1a));cx.closePath();cx.fillStyle=fill;cx.fill()}
+  var K=dk?{a:'#2d4852',b:'#6d8d99',c:'#16262c',cut:'#3d5c67',cutL:'#4f707b',gas:'#10232a',ink:'#d6e8ee',line:'#8fb2be',blade:'#a9cdd9',stat:'#5f8996',disk:'#56747f',shaft:'#7d9aa4',pill:'rgba(16,35,42,.82)'}
+          :{a:'#8a9ba3',b:'#f1f5f7',c:'#667982',cut:'#b4c3c9',cutL:'#d3dde1',gas:'#f6f9fa',ink:'#13232b',line:'#3c5560',blade:'#527f8f',stat:'#8ea8b2',disk:'#97aab2',shaft:'#6e858e',pill:'rgba(255,255,255,.85)'};
   cx.clearRect(0,0,W,H);
   angle+=S.n*dt*3.2;
-  // exhaust plume
-  var xn=x0+L,len=(S.lit?40+S.thrust*14:0)*(W/900);
+  NZ+=((S.ab?0.70:0.56)-NZ)*Math.min(1,dt*3);
+  var lit=S.lit,hk=lit?Math.max(0,Math.min(1,(S.t4-600)/700)):0,fl=0.75+0.25*Math.random(),f,i;
+  /* ---- exhaust plume (behind everything) ---- */
+  var xn=X(1),len=(lit?40+S.thrust*14:0)*(W/900),hh=R*NZ*0.92;
   if(len>2){var g=cx.createLinearGradient(xn,0,xn+len,0);
     g.addColorStop(0,S.ab?'rgba(255,170,60,.95)':'rgba(255,140,60,'+Math.min(.85,.2+S.t4/1600)+')');g.addColorStop(.5,S.ab?'rgba(255,90,40,.6)':'rgba(120,160,255,.25)');g.addColorStop(1,'rgba(120,160,255,0)');
-    cx.fillStyle=g;cx.beginPath();var hh=rad*(S.ab?0.62:0.5);cx.moveTo(xn,cy-hh);cx.quadraticCurveTo(xn+len*0.6,cy-hh*(0.8+Math.random()*0.1),xn+len,cy);cx.quadraticCurveTo(xn+len*0.6,cy+hh*(0.8+Math.random()*0.1),xn,cy+hh);cx.fill();
-    if(S.ab){cx.fillStyle='rgba(255,255,220,.55)';for(var d=1;d<5;d++){var dx=xn+len*d*0.17;cx.beginPath();cx.ellipse(dx,cy,8*(W/900),hh*0.35*(1-d*0.15),0,0,7);cx.fill()}}}
-  // casing
-  cx.lineWidth=2;cx.strokeStyle=dk?'#7fa6b3':'#3c5560';cx.fillStyle=dk?'#16303a':'#e9f0f2';
-  cx.beginPath();cx.moveTo(x0,cy-rad*1.05);cx.lineTo(x0+L*0.18,cy-rad);cx.lineTo(x0+L*0.55,cy-rad*0.92);cx.lineTo(x0+L*0.8,cy-rad*0.88);cx.lineTo(x0+L,cy-rad*(S.ab?0.62:0.5));
-  cx.lineTo(x0+L,cy+rad*(S.ab?0.62:0.5));cx.lineTo(x0+L*0.8,cy+rad*0.88);cx.lineTo(x0+L*0.55,cy+rad*0.92);cx.lineTo(x0+L*0.18,cy+rad);cx.lineTo(x0,cy+rad*1.05);cx.closePath();cx.fill();cx.stroke();
-  // flowing air
-  var spd=(0.05+S.n*1.4)*dt;cx.fillStyle=dk?'rgba(160,210,230,.55)':'rgba(40,110,140,.45)';
-  parts.forEach(function(p){p.x+=spd*(0.6+p.y*0.6);if(p.x>1){p.x-=1;p.y=Math.random()}var px=x0+p.x*L,yy=(p.y-0.5)*2,sq=px<x0+L*0.55?1-0.25*(px-x0)/(L*0.55):0.75;cx.fillRect(px,cy+yy*rad*0.8*sq,3,1.5)});
-  // shaft
-  cx.fillStyle=dk?'#5d7c87':'#8aa0a8';cx.fillRect(x0+L*0.08,cy-4,L*0.62,8);
-  // compressor: 7 rows of blades, shorter as the air is squeezed
-  for(var k=0;k<7;k++){var bx=x0+L*(0.09+k*0.06),bh=rad*(0.92-k*0.06);blades(bx,bh,k,dk?'#9fd3e3':'#0b5f78')}
-  // combustor
-  var cxs=x0+L*0.53,cw=L*0.16;cx.fillStyle=S.lit?heat(S.t4):(dk?'#22373f':'#cfd9dc');
-  [-1,1].forEach(function(sg){cx.beginPath();cx.ellipse(cxs+cw/2,cy+sg*rad*0.5,cw/2,rad*0.28,0,0,7);cx.fill()});
-  if(S.lit){cx.globalAlpha=0.35+0.3*Math.random();cx.fillStyle='#ffd27a';[-1,1].forEach(function(sg){cx.beginPath();cx.ellipse(cxs+cw*0.55,cy+sg*rad*0.5,cw*0.35,rad*0.15,0,0,7);cx.fill()});cx.globalAlpha=1}
-  // turbine: 2 rows, glowing with heat
-  for(var k2=0;k2<2;k2++)blades(x0+L*(0.74+k2*0.05),rad*0.78,k2+3,S.lit?heat(S.t4*0.92):(dk?'#9fd3e3':'#7a5a3a'));
+    cx.fillStyle=g;cx.beginPath();cx.moveTo(xn,cy-hh);cx.quadraticCurveTo(xn+len*0.6,cy-hh*(0.8+Math.random()*0.1),xn+len,cy);cx.quadraticCurveTo(xn+len*0.6,cy+hh*(0.8+Math.random()*0.1),xn,cy+hh);cx.fill();
+    if(S.ab){for(var d=1;d<6;d++){var dx=xn+len*d*0.15,dh=hh*0.42*(1-d*0.13);var gd=cx.createRadialGradient(dx,cy,0,dx,cy,dh);gd.addColorStop(0,'rgba(255,255,235,.85)');gd.addColorStop(1,'rgba(255,200,120,0)');
+      cx.fillStyle=gd;cx.beginPath();cx.moveTo(dx-dh*0.9,cy);cx.lineTo(dx,cy-dh);cx.lineTo(dx+dh*0.9,cy);cx.lineTo(dx,cy+dh);cx.closePath();cx.fill()}}}
+  /* ---- bottom half: the outside skin ---- */
+  var gs=cx.createLinearGradient(0,cy,0,cy+R*1.0);gs.addColorStop(0,K.a);gs.addColorStop(.38,K.b);gs.addColorStop(.8,K.a);gs.addColorStop(1,K.c);
+  cx.beginPath();cx.moveTo(X(0),cy);for(f=0;f<=1.0001;f+=0.005)cx.lineTo(X(f),Yb(sk(f)));cx.lineTo(X(1),Yb(ro(1)));cx.lineTo(X(1),cy);cx.closePath();
+  cx.fillStyle=gs;cx.fill();
+  if(hk>0||S.ab){var gh=cx.createLinearGradient(X(.6),0,X(1),0);gh.addColorStop(0,'rgba(255,120,40,0)');gh.addColorStop(.35,'rgba(255,110,40,'+(.22*hk)+')');gh.addColorStop(1,'rgba(255,90,30,'+(.3*hk+(S.ab?.25:0))+')');cx.fillStyle=gh;cx.fill()}
+  cx.strokeStyle=K.line;cx.lineWidth=1.3;cx.stroke();
+  // flanges where the engine sections are bolted together
+  [.10,.46,.50,.665,.77,.83,.95].forEach(function(q){var y2=Yb(sk(q));cx.strokeStyle=K.c;cx.lineWidth=2.4;cx.globalAlpha=.55;cx.beginPath();cx.moveTo(X(q),cy+2);cx.lineTo(X(q),y2);cx.stroke();
+    cx.strokeStyle=K.b;cx.lineWidth=1;cx.globalAlpha=.8;cx.beginPath();cx.moveTo(X(q)+2,cy+2);cx.lineTo(X(q)+2,y2);cx.stroke();cx.globalAlpha=1;
+    cx.fillStyle=K.c;for(var b2=0.25;b2<1;b2+=0.25){cx.beginPath();cx.arc(X(q)-1.5,cy+(y2-cy)*b2,1.3,0,7);cx.fill()}});
+  // nozzle petals
+  cx.strokeStyle=K.c;cx.lineWidth=1;for(i=1;i<5;i++){var py=cy+(Yb(sk(.95))-cy)*i/5;cx.beginPath();cx.moveTo(X(.95),py);cx.lineTo(X(1),cy+(Yb(ro(1))-cy)*i/5);cx.stroke()}
+  // gearbox and fuel pipe under the compressor
+  var gy=Yb(sk(.27))-3,gb=cx.createLinearGradient(0,gy,0,gy+R*0.15);gb.addColorStop(0,K.a);gb.addColorStop(.5,K.b);gb.addColorStop(1,K.c);
+  cx.fillStyle=gb;cx.beginPath();if(cx.roundRect)cx.roundRect(X(.19),gy,X(.35)-X(.19),R*0.15,5);else cx.rect(X(.19),gy,X(.35)-X(.19),R*0.15);cx.fill();cx.strokeStyle=K.line;cx.lineWidth=1;cx.stroke();
+  cx.strokeStyle=S.fuelOn?'#c2410c':K.c;cx.lineWidth=2.2;cx.beginPath();cx.moveTo(X(.35),gy+R*0.08);cx.bezierCurveTo(X(.42),gy+R*0.08,X(.45),Yb(sk(.5))+R*0.05,X(.515),Yb(sk(.515))+1);cx.stroke();
+  /* ---- top half: cut open ---- */
+  band(sk,ro,0,1,K.cut,K.line);                                  // casing wall (cut face)
+  var gg=cx.createLinearGradient(X(0),0,X(1),0);gg.addColorStop(0,K.gas);gg.addColorStop(.5,K.gas);
+  gg.addColorStop(.56,lit?'rgba(255,190,120,'+(.25+.3*hk)+')':K.gas);gg.addColorStop(.75,lit?'rgba(255,150,80,'+(.2+.35*hk)+')':K.gas);gg.addColorStop(1,S.ab?'rgba(255,140,60,.55)':lit?'rgba(255,170,110,'+(.1+.2*hk)+')':K.gas);
+  band(ro,rh,0,1,gg,null);                                       // gas path
+  band(rh,function(){return 0},0,.875,K.cutL,K.line);            // drum, spinner and exhaust cone
+  // spinner shine
+  var gsp=cx.createLinearGradient(X(0),Yt(.3),X(.1),cy);gsp.addColorStop(0,'rgba(255,255,255,.55)');gsp.addColorStop(1,'rgba(255,255,255,0)');band(rh,function(){return 0},0,.1,gsp,null);
+  // shaft and bearings
+  cx.fillStyle=K.shaft;cx.fillRect(X(.06),Yt(.065),X(.80)-X(.06),.065*R);
+  [.07,.48,.79].forEach(function(q){cx.fillStyle=K.disk;cx.strokeStyle=K.line;cx.lineWidth=1;cx.beginPath();cx.arc(X(q),Yt(.11),.05*R,0,7);cx.fill();cx.stroke()});
+  // compressor: 8 stages, each a rotor (turns) and a stator (fixed to the casing)
+  for(i=0;i<8;i++){var fr=.115+i*.043,w=.016,fs=fr+.022;
+    quad(fr-.002,fr+w+.002,.07,rh(fr),.07,rh(fr+w),K.disk);                      // disk
+    var bt=ro(fr)-.012,bh=rh(fr)+.004,bt2=ro(fr+w)-.012,bh2=rh(fr+w)+.004;
+    cx.beginPath();cx.moveTo(X(fr),Yt(bh));cx.lineTo(X(fr+.004),Yt(bt));cx.lineTo(X(fr+w),Yt(bt2));cx.lineTo(X(fr+w),Yt(bh2));cx.closePath();cx.fillStyle=K.blade;cx.fill();
+    cx.save();cx.clip();for(var j=0;j<3;j++){var u=((angle*0.9+j/3+i*0.13)%1+1)%1;cx.fillStyle='rgba(255,255,255,'+(0.18+0.25*Math.min(1,S.n*1.4))+')';cx.fillRect(X(fr),Yt(bh+(bt-bh)*u)-1.5,X(fr+w)-X(fr),3)}cx.restore();
+    cx.beginPath();cx.moveTo(X(fs),Yt(ro(fs)));cx.lineTo(X(fs+.011),Yt(ro(fs+.011)));cx.lineTo(X(fs+.009),Yt(rh(fs+.009)+.03));cx.lineTo(X(fs+.002),Yt(rh(fs)+.03));cx.closePath();cx.fillStyle=K.stat;cx.fill()}
+  // combustor: liner (with air holes), fuel nozzle, igniter and the flame
+  var lo=.60,hi=.84;
+  cx.beginPath();cx.moveTo(X(.525),Yt(hi));cx.lineTo(X(.645),Yt(hi-.03));cx.quadraticCurveTo(X(.662),Yt((hi+lo)/2),X(.645),Yt(lo+.03));cx.lineTo(X(.525),Yt(lo));cx.quadraticCurveTo(X(.497),Yt((hi+lo)/2),X(.525),Yt(hi));cx.closePath();
+  if(lit){var gf=cx.createLinearGradient(X(.52),0,X(.66),0);gf.addColorStop(0,'rgba(255,245,200,'+(.9*fl)+')');gf.addColorStop(.45,heat(S.t4*1.05));gf.addColorStop(1,heat(S.t4*0.9));cx.fillStyle=gf}else cx.fillStyle=K.cutL;
+  cx.fill();cx.strokeStyle=K.line;cx.lineWidth=1.6;cx.stroke();
+  if(lit){var fx=X(.535),fw=(X(.62)-X(.535))*(0.5+0.5*S.n)*fl,gfl=cx.createRadialGradient(fx,Yt((hi+lo)/2),1,fx,Yt((hi+lo)/2),fw);gfl.addColorStop(0,'rgba(255,255,240,.95)');gfl.addColorStop(.5,'rgba(255,210,90,.6)');gfl.addColorStop(1,'rgba(255,140,40,0)');
+    cx.fillStyle=gfl;cx.beginPath();cx.ellipse(fx+fw*0.45,Yt((hi+lo)/2),fw*0.8,(hi-lo)*R*0.36,0,0,7);cx.fill()}
+  cx.fillStyle=K.gas;[.56,.59,.62].forEach(function(q){[hi-.006-(q-.525)*.25,lo+.004].forEach(function(r){cx.beginPath();cx.arc(X(q),Yt(r),1.6,0,7);cx.fill()})});
+  cx.strokeStyle=K.line;cx.lineWidth=2.2;cx.beginPath();cx.moveTo(X(.512),Yt(ro(.512)));cx.lineTo(X(.518),Yt((hi+lo)/2+.03));cx.stroke();
+  cx.fillStyle=S.fuelOn?'#c2410c':K.line;cx.beginPath();cx.arc(X(.519),Yt((hi+lo)/2+.02),2.6,0,7);cx.fill();
+  cx.lineWidth=1.6;cx.beginPath();cx.moveTo(X(.57),Yt(ro(.57)));cx.lineTo(X(.57),Yt(hi-.01));cx.stroke();
+  if(S.starter&&S.fuelOn&&!lit&&Math.random()<0.5){cx.fillStyle='#fde047';cx.beginPath();cx.arc(X(.57),Yt(hi-.02),3.5,0,7);cx.fill()}
+  // turbine: 2 stages (guide vanes + rotor), glowing with heat
+  var hotB=lit?heat(S.t4*0.95):K.blade,hotV=lit?heat(S.t4):K.stat;
+  [[.668,.684],[.708,.724]].forEach(function(st,k){var fv=st[0],fb=st[1];
+    cx.beginPath();cx.moveTo(X(fv),Yt(ro(fv)));cx.lineTo(X(fv+.01),Yt(ro(fv+.01)));cx.lineTo(X(fv+.012),Yt(rh(fv+.012)));cx.lineTo(X(fv+.002),Yt(rh(fv)));cx.closePath();cx.fillStyle=hotV;cx.fill();
+    var gd2=cx.createLinearGradient(X(fb),0,X(fb+.02),0);gd2.addColorStop(0,K.disk);gd2.addColorStop(.5,K.cutL);gd2.addColorStop(1,K.disk);quad(fb-.003,fb+.021,.07,rh(fb),.07,rh(fb+.018),gd2);
+    cx.beginPath();cx.moveTo(X(fb),Yt(rh(fb)));cx.lineTo(X(fb),Yt(ro(fb)-.012));cx.lineTo(X(fb+.018),Yt(ro(fb+.018)-.012));cx.lineTo(X(fb+.018),Yt(rh(fb+.018)));cx.closePath();cx.fillStyle=hotB;cx.fill();
+    cx.save();cx.clip();for(var j2=0;j2<3;j2++){var u2=((angle*0.9+j2/3+k*0.3)%1+1)%1;cx.fillStyle='rgba(255,255,255,'+(0.15+0.2*Math.min(1,S.n*1.4))+')';cx.fillRect(X(fb),Yt(rh(fb)+(ro(fb)-rh(fb))*u2)-1.5,X(fb+.018)-X(fb),3)}cx.restore()});
+  // exhaust struts, afterburner spray ring and flame holders
+  cx.fillStyle=K.stat;quad(.80,.812,ro(.80),rh(.80),ro(.812),rh(.812),K.stat);
+  if(S.ab){var ga=cx.createLinearGradient(X(.88),0,X(1),0);ga.addColorStop(0,'rgba(255,250,210,'+(.85*fl)+')');ga.addColorStop(.6,'rgba(255,160,60,.8)');ga.addColorStop(1,'rgba(255,110,40,.75)');
+    band(function(q){return ro(q)-.01},function(){return 0},.885,1,ga,null)}
+  cx.strokeStyle=K.line;cx.lineWidth=1;cx.setLineDash([3,3]);cx.beginPath();cx.moveTo(X(.83),Yt(ro(.83)-.02));cx.lineTo(X(.95),Yt(ro(.95)-.02));cx.stroke();cx.setLineDash([]);
+  cx.fillStyle=S.ab?'#fde68a':K.line;[.2,.42,.64].forEach(function(r){cx.beginPath();cx.arc(X(.872),Yt(r),1.8,0,7);cx.fill()});
+  cx.strokeStyle=S.ab?'#fff7d6':K.line;cx.lineWidth=2.4;[.3,.56].forEach(function(r){cx.beginPath();cx.moveTo(X(.898),Yt(r+.07));cx.lineTo(X(.885),Yt(r));cx.lineTo(X(.898),Yt(r-.07));cx.stroke()});
+  // inlet lip (rounded), drawn over both halves
+  [-1,1].forEach(function(sg){var r=ro(0)+SK/2,y=cy-sg*r*R,gl=cx.createRadialGradient(X(.012)-2,y-2*sg,1,X(.012),y,SK*R);gl.addColorStop(0,K.b);gl.addColorStop(1,K.a);
+    cx.fillStyle=gl;cx.beginPath();cx.ellipse(X(.012),y,L*0.016,SK*R*0.72,0,0,7);cx.fill();cx.strokeStyle=K.line;cx.lineWidth=1.2;cx.stroke()});
+  // air (blue) and hot gas (orange) moving through the cut half
+  var spd=(0.05+S.n*1.4)*dt;
+  parts.forEach(function(p){p.x+=spd*(0.6+p.y*0.6)*(p.x>.5?1.6:1);if(p.x>1){p.x-=1;p.y=Math.random()}
+    var q=p.x,inL=q>.515&&q<.655,r=rh(q)+(ro(q)-rh(q))*(0.12+0.76*p.y);if(inL&&r>lo&&r<hi)return;
+    cx.fillStyle=q<.52||!lit?(dk?'rgba(170,220,240,.7)':'rgba(30,110,150,.6)'):'rgba(255,'+Math.round(200-90*hk)+',90,.8)';cx.fillRect(X(q),Yt(r),3.2,1.6)});
+  // centre line, like on an engineering drawing
+  cx.strokeStyle=K.line;cx.globalAlpha=.6;cx.lineWidth=1;cx.setLineDash([12,4,2,4]);cx.beginPath();cx.moveTo(X(0)-6,cy);cx.lineTo(X(1)+6,cy);cx.stroke();cx.setLineDash([]);cx.globalAlpha=1;
   // surge flash at the inlet
-  if(flash>0){cx.fillStyle='rgba(255,200,80,'+flash+')';cx.beginPath();cx.ellipse(x0,cy,rad*0.5*(1+flash),rad*1.1,0,0,7);cx.fill();flash=Math.max(0,flash-dt*2.5)}
-  // labels
-  cx.font='600 '+Math.max(10,Math.min(13,W/70))+'px Inter,system-ui,sans-serif';cx.textAlign='center';cx.fillStyle=dk?'#cfe3ea':'#13232b';
-  [[0.04,T.inlet],[0.27,T.comp],[0.61,T.comb],[0.77,T.turb],[0.95,T.noz]].forEach(function(a){cx.fillText(a[1],x0+L*a[0],cy+rad*1.05+18)});
+  if(flash>0){cx.fillStyle='rgba(255,200,80,'+flash+')';cx.beginPath();cx.ellipse(X(0),cy,R*0.5*(1+flash),R*1.1,0,0,7);cx.fill();flash=Math.max(0,flash-dt*2.5)}
+  // labels with pointer lines into the cut half
+  cx.font='600 '+fs2+'px Inter,system-ui,sans-serif';cx.textAlign='center';cx.textBaseline='middle';
+  [[.035,T.inlet],[.29,T.comp],[.585,T.comb],[.71,T.turb],[.975,T.noz]].forEach(function(a,k){var x=X(a[0]),ly=LT+fs2*0.65+(narrow&&k%2?fs2+6:0),ty=Yt((rh(a[0])+ro(a[0]))/2);
+    cx.strokeStyle=K.ink;cx.globalAlpha=.55;cx.lineWidth=1;cx.beginPath();cx.moveTo(x,ly+fs2*0.6);cx.lineTo(x,ty);cx.stroke();cx.globalAlpha=1;cx.fillStyle=K.ink;cx.beginPath();cx.arc(x,ty,2.2,0,7);cx.fill();
+    var tw=cx.measureText(a[1]).width+10;cx.fillStyle=K.pill;cx.fillRect(x-tw/2,ly-fs2*0.65,tw,fs2*1.3);cx.fillStyle=K.ink;cx.fillText(a[1],Math.max(tw/2+2,x),ly)});
+  cx.textBaseline='alphabetic';
 }
-// one row of blades seen from the side: blades going round look like lines moving up and down
-function blades(x,h,k,col){var c=cv.clientHeight*0.5,n=9,ph=angle/6+k*0.37;cx.strokeStyle=col;cx.lineWidth=2.2;
-  for(var j=0;j<n;j++){var a=2*Math.PI*(j/n+ph),y=Math.cos(a),z=Math.sin(a);if(z<0)continue;
-    cx.globalAlpha=0.3+0.7*z;cx.beginPath();cx.moveTo(x-3,c-h*y);cx.lineTo(x+3,c-h*y*0.82);cx.stroke()}
-  cx.globalAlpha=0.3;cx.beginPath();cx.moveTo(x,c-h);cx.lineTo(x,c+h);cx.stroke();cx.globalAlpha=1}
 /* ----- gauges ----- */
 function gauge(id,frac,red,txt,sub){var el=$(id);if(!el)return;var a=Math.max(0,Math.min(1,frac));
   el.querySelector('.je-arc').setAttribute('stroke-dashoffset',(1-a)*188.5);el.classList.toggle('red',!!red);el.querySelector('b').textContent=txt;el.querySelector('small').textContent=sub}

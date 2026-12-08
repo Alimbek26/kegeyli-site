@@ -2,6 +2,18 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-08: Jet engine simulator looks like a real engine; it lives only in the STEM lab
+- New picture, drawn like a museum cutaway: the bottom half is the metal skin (bolted flanges, gearbox, fuel pipe,
+  nozzle petals), the top half is cut open: inlet lip and spinner, 8 compressor stages (turning blades and fixed
+  vanes on their disks), the combustion chamber with fuel nozzle, igniter spark, air holes and flame, 2 glowing
+  turbine stages, exhaust cone, afterburner spray ring and flame holders, and a nozzle that opens with the
+  afterburner. Cold air is blue, hot gas orange; the skin glows when hot; shock diamonds in the afterburner flame.
+  Labels point into the engine. Works in light and dark mode and on phones (warning lamps move under the picture).
+- The simulator card is removed from the Games page; it is in the STEM lab (lab/). The old games/jet-engine/ address
+  still forwards to lab/jet-engine/.
+- Check: kegeyliqm.uz/lab/jet-engine/ → Start, throttle up, Afterburner. kegeyliqm.uz/games/ has no jet engine card.
+  Tests: `node portal/tests/unit/jet_test.js`, `python3 portal/tests/ui/check_jet.py` (needs a build).
+
 ## 2026-12-08: STEM lab: Electric circuits (lab/circuit/)
 - New simulator in the STEM lab (the "Elektr shınjırı" card is now live): place batteries, bulbs, switches, resistors and
   wires on a board; the circuit is solved live. Bulbs glow by power, moving dots show the current, every part shows

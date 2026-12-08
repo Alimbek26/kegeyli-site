@@ -4678,10 +4678,11 @@ a.cw-c:hover{transform:translateY(-2px);box-shadow:0 10px 24px rgba(0,0,0,.08)}
 /* ===== Jet engine simulator (games/jet-engine/, _src/jet.py). Prefix je- ===== */
 .je{display:grid;gap:14px;margin-top:8px}
 .je-stage{position:relative;border:1.5px solid var(--line);border-radius:20px;background:linear-gradient(180deg,var(--tealbg),var(--card));overflow:hidden}
-.je-cv{display:block;width:100%;height:clamp(220px,38vw,380px)}
+.je-cv{display:block;width:100%;height:clamp(250px,40vw,400px)}
 .je-msg{position:absolute;left:12px;top:10px;right:12px;margin:0;max-width:none;font-weight:700;font-size:14.5px;padding:7px 12px;border-radius:12px;background:color-mix(in srgb,var(--card) 88%,transparent);width:fit-content}
 .je-msg.bad{color:#fff;background:#b91c1c}.je-msg.ab{color:#fff;background:#c2410c}
 .je-lamps{position:absolute;left:10px;bottom:8px;display:flex;flex-wrap:wrap;gap:5px}
+@media(max-width:640px){.je-lamps{position:static;padding:0 10px 10px}}
 .je-lamp{font:700 10.5px/1 Inter,system-ui,sans-serif;letter-spacing:.04em;padding:5px 7px;border-radius:6px;border:1px solid var(--line);color:var(--soft);background:var(--card);opacity:.55}
 .je-lamp.on{opacity:1;background:#f59e0b;color:#1c1300;border-color:#f59e0b;box-shadow:0 0 10px #f59e0b88}
 .je-lamp.ok.on{background:#16a34a;border-color:#16a34a;color:#fff;box-shadow:0 0 10px #16a34a88}

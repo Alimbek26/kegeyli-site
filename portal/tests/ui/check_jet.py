@@ -113,11 +113,11 @@ with sync_playwright() as pw:
     expect(p.url.endswith('/en/lab/jet-engine/'), f'old address did not forward: {p.url}'); ctx.close()
     # the STEM lab hub
     ctx, p, errs = open_page(br, 'lab/', 360)
-    expect(p.query_selector('a.gmcard[href*="jet-engine"]') is not None and len(p.query_selector_all('.gmcard.off')) == 4, 'lab hub cards wrong')
+    expect(p.query_selector('a.gmcard[href*="jet-engine"]') is not None and len(p.query_selector_all('.gmcard.off')) == 3, 'lab hub cards wrong')
     p.screenshot(path=f'{OUT}/lab-360.png', full_page=True); check(p, errs, 'lab hub'); ctx.close()
-    # games page card
+    # the simulator lives only in the STEM lab, not on the Games page
     ctx, p, errs = open_page(br, 'games/', 360)
-    expect(p.query_selector('a.gmcard[href*="jet-engine"]') is not None, 'no simulator card on the Games page'); ctx.close()
+    expect(p.query_selector('a.gmcard[href*="jet-engine"]') is None, 'simulator card still on the Games page'); ctx.close()
     br.close()
 
 print('\n'.join(problems) if problems else f'ALL PASSED (jet engine simulator). Screenshots: {OUT}')
