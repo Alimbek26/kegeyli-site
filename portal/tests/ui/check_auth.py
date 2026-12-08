@@ -56,7 +56,7 @@ with sync_playwright() as pw:
         ctx.route(re.compile(r'https://cdn\.jsdelivr\.net/npm/@supabase/.*'), lambda r: r.fulfill(body=FAKE, content_type='application/javascript'))
         ctx.route(re.compile(r'https://fonts\.(googleapis|gstatic)\.com/.*'), lambda r: r.abort())
         # Supabase public settings: Apple switched on (page shows the Apple button only then)
-        ctx.route(re.compile(r'.*/auth/v1/settings$'), lambda r: r.fulfill(body='{"external":{"google":true,"apple":true}}', content_type='application/json'))
+        ctx.route(re.compile(r'.*/auth/v1/settings$'), lambda r: r.fulfill(body='{"external":{"google":true,"apple":true,"custom:telegram":true}}', content_type='application/json'))
         p = ctx.new_page(); p.errs = []
         p.on('pageerror', lambda e: p.errs.append(str(e)))
         p.on('console', lambda m: m.type == 'error' and 'net::ERR' not in m.text and p.errs.append(m.text))
@@ -123,6 +123,9 @@ with sync_playwright() as pw:
         oa = [c for c in p.evaluate('__CALLS') if c[0] == 'oauth']
         need(len(oa) == 2 and oa[1][1]['provider'] == 'apple' and oa[1][1]['options']['redirectTo'].endswith('/portal/dashboard.html')
              and 'queryParams' not in oa[1][1]['options'], f'{lang} apple: {oa}')
+        p.wait_for_selector('.pr-telegram:not([hidden])'); p.click('.pr-telegram'); p.wait_for_timeout(100)
+        oa = [c for c in p.evaluate('__CALLS') if c[0] == 'oauth']
+        need(len(oa) == 3 and oa[2][1]['provider'] == 'custom:telegram' and oa[2][1]['options']['redirectTo'].endswith('/portal/dashboard.html'), f'{lang} telegram: {oa}')
         p.select_option('#cls', '5-A'); p.wait_for_selector('#namePick option:nth-child(3)', state='attached')
         need(not p.is_visible('#name'), f'{lang} register: typed name should hide when list shows')
         p.fill('#email', 'aygul@gmail.com'); p.fill('#pw', 'Aygul#Kegeyli26'); p.fill('#pw2', 'Aygul#Kegeyli26')

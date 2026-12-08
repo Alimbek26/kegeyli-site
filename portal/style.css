@@ -699,6 +699,12 @@ dialog.ask-form { text-align: left; width: min(460px, calc(100vw - 32px)); }
   border: 1.5px solid var(--line); background: var(--card); color: var(--ink); font: inherit; font-weight: 600; font-size: 15.5px; cursor: pointer; }
 .pr-google:hover { background: var(--tealbg); }
 .pr-google:disabled { opacity: .6; cursor: default; }
+/* Telegram: brand blue */
+.pr-telegram { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; padding: 12px; border-radius: 12px;
+  border: 1.5px solid #229ED9; background: #229ED9; color: #fff; font: inherit; font-weight: 600; font-size: 15.5px; cursor: pointer; }
+.pr-telegram[hidden], .pr-or[hidden] { display: none; }
+.pr-telegram:hover { background: #1b8cc2; }
+.pr-telegram:disabled { opacity: .6; cursor: default; }
 /* Apple's rules: black button, white logo + text (white button in dark mode) */
 .pr-apple { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; padding: 12px; border-radius: 12px;
   border: 1.5px solid #000; background: #000; color: #fff; font: inherit; font-weight: 600; font-size: 15.5px; cursor: pointer; }
