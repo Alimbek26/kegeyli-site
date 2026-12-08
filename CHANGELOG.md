@@ -2,6 +2,15 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-08: STEM lab equipment page (stem-lab/)
+- New page "STEM laboratoriya" in the Students menu, 4 languages: a catalogue of the lab's equipment. Each device
+  has a photo, a category, a short description and "Details" with what's inside, what you learn, how to use it
+  and safety. Category buttons and a search box filter the list; a link like stem-lab/#slug opens that device.
+  Side boxes: general lab rules, who to ask for a device, links to the jet engine and periodic table games.
+- First device: the Keyestudio wooden Arduino kit (photo in photos/stemlab/).
+- To add a device: copy a block in `ITEMS` in `_src/stemlab.py`, put its photo in `photos/stemlab/`.
+- Check: kegeyliqm.uz/stem-lab/ → press "Details" on the kit; type "zzz" in search: "Nothing found" appears.
+
 ## 2026-12-08: Jet engine simulator (games/jet-engine/)
 - New page in Games (Oyınlar), 4 languages: an animated turbojet cut in half (compressor, combustor, turbine,
   nozzle, exhaust), 6 gauges (speed, gas temperature, thrust, fuel flow, tank, specific fuel use), warning lamps,
