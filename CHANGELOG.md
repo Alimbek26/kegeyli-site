@@ -10,8 +10,9 @@ Newest first. Each entry: what changed, and how to check it yourself.
   "too many tries" for 10 minutes. Only a hash of the address is kept, for one day.
 - **Admin → People:** a new "Registration join code" card shows the current code and lets the admin change it
   (empty = no code asked). No SQL needed any more.
-- Leaked-password protection was NOT switched on: Supabase offers it only on the paid Pro plan. The registration
-  page already refuses short and common passwords (8+ characters, strength meter).
+- Leaked-password protection was NOT switched on: Supabase offers it only on the paid Pro plan. Instead the Supabase
+  minimum password length was raised from 6 to 8 (Authentication → Sign In / Providers → Email), so the server now
+  has the same 8-character rule as the pages. Existing passwords keep working; the rule applies to new and changed ones.
 - Files: `portal/sql/61-registration-graduates.sql` (already applied), `auth-tools.js` (`prAddGradYears`, too-many
   message), `register.js`, `dashboard.js`, `admin.html/js` (`loadJoinCode`), `i18n.js` (`pr_grads`, `pr_grad_y`,
   `pr_code_admin_*`), tests `check_auth.py`, `fake-supabase.js`.
