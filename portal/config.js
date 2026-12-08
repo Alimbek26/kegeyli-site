@@ -1,3 +1,6 @@
+// chat unread number (top-bar icon and phone bottom bar), set by chatUnread() below
+let CHAT_T = null, CHAT_N = 0;
+const drawChatN = () => document.querySelectorAll('.chat-n').forEach(b => { b.hidden = !CHAT_N; b.textContent = CHAT_N > 99 ? '99+' : CHAT_N; });
 // ===== Kegeyli portal: shared settings and helpers =====
 // The publishable key is safe to keep here. NEVER put the secret/service_role key in any file.
 const SUPABASE_URL = 'https://giktgjvhfsijthmogjna.supabase.co';
@@ -641,11 +644,28 @@ function headerTools(p) {
   const key = /Mac|iPhone|iPad/.test(navigator.platform) ? '⌘K' : 'Ctrl K';
   if (!box.querySelector('.gs-btn')) box.insertAdjacentHTML('beforeend',
     `<button type="button" class="gs-btn" aria-label="${esc(t('gs_open'))}" title="${esc(t('gs_open'))} (${key})">${icon('search', 18)}<span>${esc(t('gs_open'))}</span><kbd>${key}</kbd></button>`);
+  // chat icon with the number of unread messages (sql/40), always visible next to the bell
+  if (FEATURES.chat && !box.querySelector('.chat-btn')) {
+    const on = /chat\.html$/.test(location.pathname);
+    box.insertAdjacentHTML('beforeend', `<a class="iconbtn chat-btn${on ? ' on' : ''}" href="chat.html" aria-label="${esc(t('ch_title'))}" title="${esc(t('ch_title'))}"${on ? ' aria-current="page"' : ''}>${icon('chat', 19)}<b class="chat-n" hidden></b></a>`);
+    chatUnread();
+  }
   if (!box.querySelector('.bell')) {
     box.insertAdjacentHTML('beforeend', `<div class="bell-wrap"><button type="button" class="iconbtn bell" aria-haspopup="true" aria-expanded="false" aria-label="${esc(t('tk_notifs'))}" title="${esc(t('tk_notifs'))}">${icon('bell', 19)}<b class="bell-n" hidden></b></button>
       <div class="menu-pop bell-pop" hidden></div></div>`);
   }
 }
+
+// unread chat messages for the chat icon; checked on load, every minute and when the page comes back into view
+async function chatUnread() {
+  if (!document.querySelector('.chat-btn')) return;
+  const { data, error } = await sb.rpc('chat_rooms_list');
+  if (error) { if (/chat_rooms_list|schema cache|does not exist/i.test(error.message || '')) document.querySelector('.chat-btn')?.remove(); return; }
+  CHAT_N = (data || []).reduce((s, r) => s + (r.watch ? 0 : r.unread || 0), 0);
+  drawChatN();
+  clearTimeout(CHAT_T); CHAT_T = setTimeout(() => { if (!document.hidden) chatUnread(); }, 60000);
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden && document.querySelector('.chat-n')) chatUnread().catch(() => {}); });
 
 /* ---------- Notifications (tasks, reports): bell on every page ---------- */
 let NOTES = null;
@@ -660,7 +680,7 @@ async function loadNotes() {
     sb.auth.getSession().then(({ data: s2 }) => { const tok = s2.session?.access_token; if (tok) fetch(SUPABASE_URL + '/functions/v1/notify', { method: 'POST', body: JSON.stringify({ action: 'flush' }), headers: { Authorization: 'Bearer ' + tok, apikey: SUPABASE_KEY, 'Content-Type': 'application/json' } }).catch(() => {}); });
   }
   const n = NOTES.filter(x => !x.read_at).length;
-  document.querySelectorAll('.bell-n').forEach(b => { b.hidden = !n; b.textContent = n > 9 ? '9+' : n; });
+  document.querySelectorAll('.bell .bell-n').forEach(b => { b.hidden = !n; b.textContent = n > 9 ? '9+' : n; });
 }
 function drawNotes(pop) {
   pop.innerHTML = `<div class="bell-h"><b>${esc(t('tk_notifs'))}</b></div>` + (NOTES && NOTES.length
@@ -680,7 +700,7 @@ document.addEventListener('click', async (e) => {
   drawNotes(pop); pop.hidden = false; btn.setAttribute('aria-expanded', 'true');
   if (NOTES && NOTES.some(x => !x.read_at)) {
     const { error } = await sb.rpc('notifications_read', { p_ids: null });
-    if (!error) { NOTES.forEach(x => { x.read_at = x.read_at || new Date().toISOString(); }); document.querySelectorAll('.bell-n').forEach(b => { b.hidden = true; }); }
+    if (!error) { NOTES.forEach(x => { x.read_at = x.read_at || new Date().toISOString(); }); document.querySelectorAll('.bell .bell-n').forEach(b => { b.hidden = true; }); }
   }
 });
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { const p = document.querySelector('.bell-pop'); if (p) p.hidden = true; } });
@@ -794,12 +814,16 @@ function renderTabbar() {
   let bar = document.querySelector('.tabbar');
   if (!links.length) { bar?.remove(); document.body.classList.remove('has-tabbar'); return; }
   if (!bar) { bar = document.createElement('nav'); bar.className = 'tabbar'; bar.setAttribute('aria-label', t('nav_menu')); document.body.appendChild(bar); }
-  const main = links.slice(0, 4);
+  // the chat always has a place in the bar (with its unread number); the other places: the first pages + the open one
+  const chat = links.find(a => a.getAttribute('href') === 'chat.html');
+  const main = links.filter(a => a !== chat).slice(0, chat ? 3 : 4);
   const act = links.find(a => a.classList.contains('active'));
-  if (act && !main.includes(act)) main[3] = act;
-  const item = (a) => `<a href="${a.getAttribute('href')}" class="${a.classList.contains('active') ? 'on' : ''}"${a.classList.contains('active') ? ' aria-current="page"' : ''}>${a.querySelector('svg').outerHTML}<span>${esc(a.dataset.short || a.textContent.trim())}</span></a>`;
+  if (act && act !== chat && !main.includes(act)) main[main.length - 1] = act;
+  if (chat) main.push(chat);
+  const item = (a) => `<a href="${a.getAttribute('href')}" class="${a.classList.contains('active') ? 'on' : ''}${a === chat ? ' tb-chat' : ''}"${a.classList.contains('active') ? ' aria-current="page"' : ''}>${a.querySelector('svg').outerHTML}${a === chat ? '<b class="chat-n" hidden></b>' : ''}<span>${esc(a.dataset.short || a.textContent.trim())}</span></a>`;
   bar.innerHTML = main.map(item).join('') + (links.length > 4 ? `<button type="button" class="tb-more" aria-haspopup="true" aria-expanded="false">${icon('menu', 20)}<span>${esc(t('nav_menu'))}</span></button>` : '');
   document.body.classList.add('has-tabbar');
+  drawChatN();
   const more = bar.querySelector('.tb-more');
   if (more) more.onclick = () => {
     const d = document.createElement('dialog');

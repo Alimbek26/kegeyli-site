@@ -86,6 +86,12 @@ with sync_playwright() as pw:
     ctx, p, errs = open_page(br, 'chat.html', 'kaa', 'student', 1280)
     expect(len(p.query_selector_all('a.ct-room')) == 4 and p.query_selector('.ct-unread') is not None, 'room list / unread badge wrong')
     expect(p.query_selector('a.ct-newdm') is not None and p.query_selector('a.ct-rep') is None, 'student: new private chat button missing or reports shown')
+    expect(p.query_selector('header .chat-btn') is not None and p.inner_text('header .chat-n') == '3', 'chat icon with unread count missing in the top bar')
+    p.close(); ctx.close()
+    ctx, p, errs = open_page(br, 'dashboard.html', 'kaa', 'student', 360); p.wait_for_timeout(500)
+    expect(p.query_selector('.tabbar .tb-chat') is not None and p.inner_text('.tabbar .tb-chat .chat-n') == '3' and not p.is_visible('header .chat-btn'), 'phone: chat (with unread number) not in the bottom bar')
+    p.screenshot(path=f'{OUT}/phone-tabbar-360.png'); check(p, errs, 'phone tabbar')
+    ctx.close(); ctx, p, errs = open_page(br, 'chat.html', 'kaa', 'student', 1280)
     p.screenshot(path=f'{OUT}/list-1280.png'); check(p, errs, 'list'); ctx.close()
     # sending: escaped text, link, Enter, phone error, reply, report, delete own
     ctx, p, errs = open_page(br, 'chat.html#r1', 'en', 'student', 1280)
