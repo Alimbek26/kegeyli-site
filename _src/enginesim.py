@@ -147,16 +147,27 @@ def body(i, lang, up):
             f'<div class="es-bar"><label class="es-pick"><span>{t["engine"]}</span><select id="esEng">{opts}</select></label>'
             f'<button class="btn p" type="button" id="esStart" disabled>🔑 {t["start"]}</button><button class="btn s" type="button" id="esOff" disabled>⏹ {t["off"]}</button></div>'
             f'<p class="es-st" id="esSt" role="status" aria-live="polite">{t["loading"]}</p>'
+            f'<div class="es-main">'
             f'<div class="es-view"><canvas id="esView" role="img" aria-label="{t["view"]}"></canvas><span class="es-vh" id="esVh">{t["view_h"]}</span></div>'
+            # the "cockpit": throttle and gears right under the engine picture (on phones pinned to the bottom of the screen)
+            f'<div class="es-cock" id="esCock"><div class="es-cg" role="group" aria-label="{t["gear"]}">'
+            f'<button class="btn s es-gb" type="button" id="esGd" aria-label="{t["gdown"]}">−</button>'
+            f'<span class="es-gv"><small>{t["gear"]}</small><b id="esGear2">N</b></span>'
+            f'<button class="btn s es-gb" type="button" id="esGu" aria-label="{t["gup"]}">+</button>'
+            f'<button class="btn s es-gb" type="button" id="esGn" aria-label="{t["gn"]}">N</button>'
+            f'<button class="btn s" type="button" id="esCl2" aria-pressed="false">🦶 {t["clhold"]}</button>'
+            f'</div>'
+            f'<div class="es-thr"><div class="es-tl"><label for="esThr">{t["throttle"]}: <b id="esThrV">0%</b></label>'
+            # small rpm + speed readout, shown only on phones where the big gauges are off screen
+            f'<span class="es-cro" aria-hidden="true"><b id="esMr">0</b> {t["rpm"]} · <b id="esMk">0</b> {t["kmh"]}</span></div>'
+            f'<input type="range" id="esThr" min="0" max="100" value="0">'
+            f'<div class="es-qk">{"".join(f"<button type=button class=es-k data-thr={v}>{k} · {v}%</button>" for k, v in (("Q", 1), ("W", 10), ("E", 20), ("R", 100)))}</div></div></div>'
             f'<div class="es-dash"><div class="es-tach"><canvas id="esTach" aria-hidden="true"></canvas><div class="es-rpm"><b id="esRpm">0</b><small>{t["rpm"]}</small></div>'
             f'<div class="es-gear"><small>{t["gear"]}</small><b id="esGear">N</b></div></div>'
             f'<div class="es-tiles">{tile("esKmh", t["speed"], t["kmh"])}{tile("esMap", t["map"], "kPa")}{tile("esTq", t["torque"], "N·m")}'
             f'<div class="es-tile"><small>{t["power"]}</small><b id="esKw">—</b><i id="esHp">kW</i></div>{tile("esCl", t["clutch"], "%")}{tile("esQ", t["quality"], "%")}</div></div>'
-            f'<div class="es-thr"><label for="esThr">{t["throttle"]}: <b id="esThrV">0%</b></label><input type="range" id="esThr" min="0" max="100" value="0">'
-            f'<div class="es-qk">{"".join(f"<button type=button class=es-k data-thr={v}>{k} · {v}%</button>" for k, v in (("Q", 1), ("W", 10), ("E", 20), ("R", 100)))}</div></div>'
-            f'<div class="es-ctl"><button class="btn s" type="button" id="esGd">⬇ {t["gdown"]}</button><button class="btn s" type="button" id="esGn">N · {t["gn"]}</button>'
-            f'<button class="btn s" type="button" id="esGu">⬆ {t["gup"]}</button><button class="btn s" type="button" id="esCl2" aria-pressed="false">🦶 {t["clhold"]}</button>'
-            f'<button class="btn s" type="button" id="esDy" aria-pressed="false">📈 {t["dyno"]}</button><button class="btn s" type="button" id="esHo" aria-pressed="false">⏸ {t["hold"]}</button>'
+            f'</div>'
+            f'<div class="es-ctl"><button class="btn s" type="button" id="esDy" aria-pressed="false">📈 {t["dyno"]}</button><button class="btn s" type="button" id="esHo" aria-pressed="false">⏸ {t["hold"]}</button>'
             f'<label class="es-vol">🔊 {t["volume"]} <input type="range" id="esVol" min="0" max="100" value="70"></label></div>'
             f'<p class="es-keys">⌨️ {t["keys"]}</p></div>'
             f'<section class="es-ms"><h2>📊 {t["m_h"]}</h2><p class="es-mp">{t["m_p"]}</p><div class="es-pan">'
@@ -202,7 +213,7 @@ document.addEventListener('pointerdown',function(){if(ac&&ac.state==='suspended'
 var cv=$('esTach'),cx=cv.getContext('2d');
 function dark(){var t=document.documentElement.dataset.theme;return t==='dark'||(t!=='light'&&matchMedia('(prefers-color-scheme: dark)').matches)}
 function tach(){var r=window.devicePixelRatio||1,w=cv.clientWidth,h=cv.clientHeight;if(w<40||h<40)return;   // not laid out yet
-  if(cv.width!==Math.round(w*r)){cv.width=Math.round(w*r);cv.height=Math.round(h*r)}cx.setTransform(r,0,0,r,0,0);cx.clearRect(0,0,w,h);
+  if(cv.width!==Math.round(w*r)||cv.height!==Math.round(h*r)){cv.width=Math.round(w*r);cv.height=Math.round(h*r)}cx.setTransform(r,0,0,r,0,0);cx.clearRect(0,0,w,h);
   var dk=dark(),R=Math.min(w,h)/2-8,cxp=w/2,cyp=h/2+R*0.08,red=info?info.red:7000,max=Math.ceil(red*1.15/1000)*1000,a0=Math.PI*0.75,a1=Math.PI*2.25;
   function ang(v){return a0+(a1-a0)*Math.max(0,Math.min(1,v/max))}
   cx.lineWidth=R*0.1;cx.lineCap='butt';cx.strokeStyle=dk?'#20343c':'#e3ecef';cx.beginPath();cx.arc(cxp,cyp,R*0.9,a0,a1);cx.stroke();
@@ -331,8 +342,8 @@ function onMsg(e){var d=e.data;
   else if(d.t==='audio'){Q.push(d.f);qn+=d.f.length;while(qn>44100*0.25&&Q.length>1){qn-=Q[0].length-qi;Q.shift();qi=0}if(ac&&ac.state==='suspended'&&!st.dataset.tap){st.dataset.tap=1;st.textContent+=' — '+T.tap}}
   else if(d.t==='crash'){st.textContent='⚠️ '+T.crash;st.classList.add('warn')}
   else if(d.t==='geom'){G=parseGeom(d.g);if(d.sc)scopeIn(d.sc);firingIn(d.fi)}
-  else if(d.t==='stat'){S=d;lastStat=performance.now();if(d.rpm>300)restarts=0;crankTick(d);if(Date.now()-qSaved>5000&&info){qSaved=Date.now();try{localStorage.setItem('es_quality',String(Math.min(1,d.q+0.05)))}catch(e){}}$('esRpm').textContent=Math.round(d.rpm);$('esGear').textContent=d.gear<0?T.neutral:d.gear+1;
-    $('esKmh').textContent=Math.round(d.kmh);$('esMap').textContent=Math.round(d.map);$('esTq').textContent=Math.round(Math.max(0,d.tq));$('esKw').textContent=Math.round(Math.max(0,d.kw));$('esHp').textContent='kW · '+Math.round(Math.max(0,d.kw)*1.341)+' '+T.hp;
+  else if(d.t==='stat'){S=d;lastStat=performance.now();if(d.rpm>300)restarts=0;crankTick(d);if(Date.now()-qSaved>5000&&info){qSaved=Date.now();try{localStorage.setItem('es_quality',String(Math.min(1,d.q+0.05)))}catch(e){}}$('esRpm').textContent=Math.round(d.rpm);$('esGear').textContent=$('esGear2').textContent=d.gear<0?T.neutral:d.gear+1;
+    $('esKmh').textContent=$('esMk').textContent=Math.round(d.kmh);$('esMr').textContent=Math.round(d.rpm);$('esMap').textContent=Math.round(d.map);$('esTq').textContent=Math.round(Math.max(0,d.tq));$('esKw').textContent=Math.round(Math.max(0,d.kw));$('esHp').textContent='kW · '+Math.round(Math.max(0,d.kw)*1.341)+' '+T.hp;
     // dyno curve: only once the dyno has caught the engine (speeds agree), averaged per 100 rpm
     if(d.dyno&&d.rpm>300&&Date.now()-dynoAt>1500&&Math.abs(d.rpm-d.dynoRpm)<Math.max(120,d.rpm*0.04)){var bk=Math.round(d.rpm/100)*100,dd=DY[cur]=DY[cur]||{},o=dd[bk];
       dd[bk]=o?[o[0]*0.8+Math.max(0,d.tq)*0.2,o[1]*0.8+Math.max(0,d.kw)*0.2]:[Math.max(0,d.tq),Math.max(0,d.kw)]}
