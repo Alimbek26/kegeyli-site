@@ -2,6 +2,19 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-08: Study timer leaderboard (study/)
+- New "Leaderboard" card under the study timer, 4 languages. A student ticks "Show me on the leaderboard", types a
+  name and picks a class (or Guest); from then on every **fully finished** focus session adds its minutes.
+  Tabs: Students / Classes, and Today / Week / All time. Your own row is outlined; after a session the page says
+  "+25 min added · you are #3 this week".
+- Off by default: without the tick nothing leaves the phone (as before).
+- Cheating is made hard: the server hands out a ticket when the session starts and only accepts it after the real
+  minutes have passed; one ticket = one session; one player's sessions can't overlap; at most 600 min a day.
+- Bad names: portal → Admin → "Maths sprint scores" list now also shows study entries (tag "study") with Delete.
+- **To switch it on:** run `portal/sql/45-study-board.sql` in the Supabase SQL Editor (safe to run twice).
+- Check: kegeyliqm.uz/study/ → tick the box, enter a name and class, choose the 15/3 preset, let it finish →
+  your name appears under Students → Today.
+
 ## 2026-12-08: "Careers in space" page (space/careers/)
 - New page in the Space corner (big card on space/), 4 languages: Uzbekistan's space sector in 4 facts (Uzbekcosmos),
   a 6-question "which space career fits you?" quiz (top 3 matches, kept on the device), 7 career cards with a school
