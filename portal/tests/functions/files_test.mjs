@@ -1,0 +1,51 @@
+// Runs portal/functions/files/index.ts in Node with a fake database and a fake R2 signer (no network).
+// Checks the access rules of the "student-docs" folder (sql/35). Usage: node --experimental-strip-types portal/tests/functions/files_test.mjs
+import { readFileSync, writeFileSync, mkdtempSync } from 'node:fs';
+import { join, dirname } from 'node:path';
+import { tmpdir } from 'node:os';
+import { fileURLToPath } from 'node:url';
+const HERE = dirname(fileURLToPath(import.meta.url));
+const src = readFileSync(process.env.FILES_SRC || join(HERE, '../../functions/files/index.ts'), 'utf8')
+  .replace(/^import .*$/gm, '').replace('const admin = createClient(', 'const admin = globalThis.__fakeClient(')
+  .replace('const r2 = new AwsClient(', 'const r2 = globalThis.__fakeR2(');
+const file = join(mkdtempSync(join(tmpdir(), 'files-')), 'files.ts'); writeFileSync(file, src);
+
+const USERS = { admin: { id: 'u-admin', role: 'admin' }, admin2: { id: 'u-admin2', role: 'admin' }, teacher: { id: 'u-teach', role: 'teacher' }, student: { id: 'u-stud', role: 'student' } };
+const DB = { files: [{ id: 'f-doc', key: 'student-docs/2026/12/x-mandat.pdf', name: 'mandat.pdf', mime: 'application/pdf', purpose: 'student-docs', visibility: 'private', status: 'ready', owner_id: 'u-admin' },
+                     { id: 'f-other', key: 'documents/2026/12/y.pdf', name: 'y.pdf', mime: 'application/pdf', purpose: 'documents', visibility: 'private', status: 'ready', owner_id: 'u-admin' }], profiles: Object.values(USERS) };
+let me = null;
+globalThis.__fakeR2 = () => ({ sign: async (r) => ({ url: r.url + '&signed=1' }) });
+globalThis.__fakeClient = () => ({
+  auth: { getUser: async () => ({ data: { user: me ? { id: me.id } : null }, error: me ? null : { message: 'no' } }) },
+  from(t) {
+    const f = []; let patch = null, ins = null;
+    const q = {
+      select() { return q; }, order() { return q; }, limit() { return q; },
+      eq(c, v) { f.push(r => r[c] === v); return q; }, insert(v) { ins = v; return q; }, update(p) { patch = p; return q; }, delete() { return q; },
+      single() { return q.maybeSingle(); },
+      maybeSingle() {
+        if (ins) { const row = { id: 'f-new', status: 'pending', ...ins }; DB[t].push(row); return Promise.resolve({ data: row, error: null }); }
+        const r = DB[t].find(x => f.every(g => g(x))) || null; return Promise.resolve({ data: r, error: null });
+      },
+      then(ok) { const rows = DB[t].filter(x => f.every(g => g(x))); if (patch) rows.forEach(r => Object.assign(r, patch)); return Promise.resolve({ data: rows, error: null }).then(ok); }
+    };
+    return q;
+  } });
+let handler;
+globalThis.Deno = { env: { get: k => ({ R2_ACCOUNT_ID: 'acc', R2_ACCESS_KEY_ID: 'k', R2_SECRET_ACCESS_KEY: 's', SUPABASE_URL: 'http://x' })[k] }, serve: h => { handler = h; } };
+await import(file);
+
+let fails = 0;
+const ok = (c, label) => { console.log((c ? 'PASS ' : 'FAIL ') + label); if (!c) fails++; };
+const call = async (who, body) => { me = USERS[who]; const r = await handler(new Request('http://x/files', { method: 'POST', headers: { Authorization: 'Bearer t' }, body: JSON.stringify(body) })); return r.status; };
+const up = { action: 'sign-upload', name: 'spravka.pdf', mime: 'application/pdf', size: 200000, purpose: 'student-docs' };
+
+ok(await call('teacher', up) === 403, 'a teacher cannot upload into student documents');
+ok(await call('student', up) === 403, 'a student cannot upload into student documents');
+ok(await call('admin', { ...up, visibility: 'public' }) === 403, 'student documents can never be public');
+ok(await call('admin', up) === 200, 'an admin can upload a student document');
+ok(await call('teacher', { action: 'sign-download', id: 'f-doc' }) === 403, 'a teacher cannot open a student document, even with its id');
+ok(await call('student', { action: 'sign-download', id: 'f-doc' }) === 403, 'a student cannot open it');
+ok(await call('admin2', { action: 'sign-download', id: 'f-doc' }) === 200, 'another admin can open it');
+ok(await call('teacher', { action: 'sign-download', id: 'f-other' }) === 200, 'other private staff files work as before (teacher opens a "documents" file)');
+console.log(fails ? fails + ' FAILED' : 'ALL PASSED'); process.exit(fails ? 1 : 0);

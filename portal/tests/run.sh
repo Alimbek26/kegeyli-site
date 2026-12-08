@@ -25,6 +25,8 @@ done
 # 34 (Telegram timer) needs only the notifications table: a stand-in is made if the files above did not make it
 $P -d kq_test -c "create table if not exists public.notifications (id bigint generated always as identity primary key, user_id uuid not null, kind text not null, title text not null, body text, link text, read_at timestamptz, tg_sent_at timestamptz, created_at timestamptz not null default now())" >/dev/null
 for i in 1 2; do $P -d kq_test -f "$SQL/34-notify-cron.sql" >/dev/null || { echo "FAILED in 34-notify-cron.sql (run $i)"; exit 1; }; done
+# 35 (student documents) needs only 06 (students, classes, helpers)
+for i in 1 2; do $P -d kq_test -f "$SQL/35-student-documents.sql" >/dev/null || { echo "FAILED in 35-student-documents.sql (run $i)"; exit 1; }; done
 echo "SQL files: all ran (06+ twice) without errors"
 for f in "$HERE"/rls/*.sql; do $P -d kq_test -At -f "$f" 2>&1 | grep -E "PASS|FAIL|ERROR" | sed "s/^.*\(PASS\|FAIL\|ERROR\)/\1/"; done
 # Import files: generate, then run each twice on a fresh copy (second run must change nothing)

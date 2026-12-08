@@ -2,6 +2,17 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-08: Student documents (for the graduates import)
+- **New table `student_documents`** (portal/sql/35): papers about a student kept in Cloudflare R2 — spravka,
+  mandat, kvota, application, shahodatnama, certificate. Admins and the student's head teacher can see them;
+  only admins can delete. Passport/ID numbers, STIR and ID scans are deliberately **not** kept here.
+- **Files function**: new folder `student-docs` that only admins can upload to, and only the uploader or an
+  admin can open (not other teachers, not the student).
+- To do on the live site: run `portal/sql/35-student-documents.sql` in the Supabase SQL Editor (safe to run
+  twice) and redeploy the `files` Edge Function.
+- Check: `sh portal/tests/run.sh` (sql/35 checks) and `node --experimental-strip-types
+  portal/tests/functions/files_test.mjs` (8 checks).
+
 ## 2026-12-08: Certificate tracker report: "All time" and "Custom period"
 - The Report tab (esabat) had only Month and School year. Now also:
   - **All time**: every certificate ever recorded, with a **by school year** table (certificates, students,
