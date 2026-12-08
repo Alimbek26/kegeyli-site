@@ -2,6 +2,11 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-09: Spelling fix "isleydi"
+- Karakalpak "islaydı" corrected to "isleydi" (owner's correction): password-recovery messages (`pr_sent_p`,
+  `pr_link_bad_p`), the reset-password email template, and "Qalay isleydi" on the events page.
+- Check: portal → Forgot password? → send → the message ends "Silteme 1 saat isleydi."
+
 ## 2026-12-09: Letter desk, part 3: one PDF per student, class transcripts from Excel, Uzbek/Russian, reuse, calendar
 - No database change (works with sql/45 + sql/51).
 - **All documents in one PDF** (counsellor): in a letter's window, "All documents" joins the student's issued
