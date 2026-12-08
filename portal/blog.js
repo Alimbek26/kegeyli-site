@@ -135,6 +135,7 @@ function editor(p) {
   ${p && p.status === 'rejected' && p.review_note ? `<p class="bl-note">${icon('reply', 14)} <b>${esc(t('bl_returned_note'))}:</b> ${esc(p.review_note)}</p>` : ''}
   <div class="bl-ed">
     <div class="card bl-ed-main">
+      <label class="bl-title-l" for="blTitle">${esc(t('bl_title_lbl'))}</label>
       <input class="bl-title-in" id="blTitle" maxlength="160" placeholder="${esc(t('bl_title_ph'))}" aria-label="${esc(t('bl_title_ph'))}">
       <textarea class="bl-sum-in" id="blSum" maxlength="300" rows="2" placeholder="${esc(t('bl_summary_ph'))}" aria-label="${esc(t('bl_summary'))}"></textarea>
       <div class="bl-modes" role="tablist"><button type="button" class="on" data-mode="write" role="tab">${icon('edit', 14)} ${esc(t('bl_editor'))}</button><button type="button" data-mode="preview" role="tab">${icon('eye', 14)} ${esc(t('bl_preview'))}</button>
@@ -190,6 +191,7 @@ function editor(p) {
     if (!$('blPrev').hidden) preview();
   };
   ['blTitle', 'blSum', 'blBody', 'blTags', 'blLang'].forEach(id => $(id).addEventListener('input', changed));
+  $('blTitle').addEventListener('input', () => $('blTitle').classList.remove('bad'));
   $('blCats').addEventListener('change', changed);
   if (newer) {
     $('blRestoreY').onclick = () => { fill({ ...v, ...saved }); $('blRestore').remove(); DIRTY = true; };
@@ -236,8 +238,18 @@ function editor(p) {
   ta.addEventListener('drop', (e) => { const f = [...(e.dataTransfer?.files || [])].find(x => /^image\//.test(x.type)); if (f) { e.preventDefault(); uploadPic(f).then(r => r && block(`![${r.name}](${r.url})`)); } });
 
   async function save(send) {
-    const x = read(), err = (m) => { $('blErr').textContent = m; $('blErr').hidden = !m; };
-    if (x.title.trim().length < 3) return err(t('bl_need_title'));
+    let x = read();
+    const err = (m) => { $('blErr').textContent = m; $('blErr').hidden = !m; };
+    // title written as the first line of the text ("## My title"): move it into the title box
+    if (x.title.trim().length < 3) {
+      const m = x.body.match(/^\s*#{1,3}[ \t]+(.{3,160})[ \t]*(?:\n+|$)/);
+      if (m && m[1].trim().length >= 3) {
+        $('blTitle').value = m[1].replace(/[*_`]/g, '').trim(); $('blBody').value = x.body.slice(m[0].length);
+        changed(); toast(t('bl_title_moved')); x = read();
+      }
+    }
+    $('blTitle').classList.toggle('bad', x.title.trim().length < 3);
+    if (x.title.trim().length < 3) { $('blTitle').focus(); $('blTitle').scrollIntoView({ block: 'center', behavior: 'smooth' }); return err(t('bl_need_title')); }
     if (send && BLOG.words(x.body) < 30) return err(t('bl_need_body'));
     err('');
     const row = { title: x.title.trim(), summary: x.summary.trim() || null, body: x.body, category: x.category, lang: x.lang, cover_url: x.cover || null,
