@@ -478,6 +478,7 @@ function navHtml(active, profile) {
   if (member) items.push(['blog.html', 'edit', 'bl_title']);   // school blog (sql/37)
   if (member && FEATURES.library) items.push(['library.html', 'book', 'lb_title']);   // school library (sql/42)
   if (member && FEATURES.psych) items.push(['psych.html', 'heart', 'py_title']);   // school psychologist (sql/43)
+  if (profile && ['student', 'admin'].includes(profile.role) && FEATURES.counsel) items.push(['counsel.html', 'calendar', 'cs_title']);   // meetings with the counsellor (sql/64)
   if (staff && FEATURES.observe) items.push(['observe.html', 'eye', 'ob_title']);   // lesson observations (sql/53)
   if (FEATURES.lessons) items.push(['learn.html', 'book', 'lessons']);
   if (FEATURES.forum) items.push(['forum.html', 'chat', 'forum']);
@@ -574,6 +575,7 @@ const FEATURES = {
   chat: true,            // student chat (sql/40, chat.html)
   library: true,         // school library (sql/42, library.html)
   psych: true,           // school psychologist (sql/43, psych.html)
+  counsel: true,         // meetings with the school counsellor (sql/64, counsel.html)
   observe: true,         // lesson observations (sql/53, observe.html)
   students: true,        // school records: student database (staff only) — needs sql/06
   personal_data: false   // date of birth, phones, address, parents: OFF until the director approves the consent text

@@ -14,6 +14,7 @@
 <link rel="stylesheet" href="community.css?v=20261208f">
 <link rel="stylesheet" href="tasks.css?v=20261206s">
 <link rel="stylesheet" href="dash-certs.css?v=20261208b">
+<link rel="stylesheet" href="dash-today.css?v=20261209a">
 <style>.dsw{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}.dsw>div{display:flex;flex-direction:column;gap:4px;padding:12px 14px;border-radius:14px;background:var(--tealbg,#e6f2f5)}.dsw small{font-weight:700;color:var(--muted,#64748b);text-transform:uppercase;font-size:11px;letter-spacing:.06em}.dsw b{font-size:1.3rem}.dsw-dots{display:flex;flex-wrap:wrap;gap:3px}.dsw-dots i{font-style:normal;font-size:20px;filter:grayscale(1);opacity:.3}.dsw-dots i.on{filter:none;opacity:1}.dsw-n{display:flex;gap:14px}.dsw .small b{font-size:inherit}</style>
 </head>
 <body>
@@ -46,6 +47,7 @@
 <div class="card skel"></div><div class="card skel"></div><div class="card skel"></div><div class="card skel"></div>
 </div>
 <nav class="quick mt" id="quick" hidden></nav>
+<section class="card mt ttd-card" id="todayCard" hidden></section>
 <section class="card mt" id="tasksCard" hidden></section>
 <section class="card mt dsw-card" id="studyCard" hidden></section>
 <section class="card mt" id="uniCard" hidden></section>
@@ -72,13 +74,14 @@
 </main>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0"></script>
-<script src="i18n.js?v=20261209mh"></script>
+<script src="i18n.js?v=20261209cs"></script>
 <script src="tasks-i18n.js?v=20261208c"></script>
-<script src="config.js?v=20261209o"></script>
+<script src="config.js?v=20261209cs"></script>
 <script src="auth-tools.js?v=20261209mh"></script>
-<script src="dashboard.js?v=20261209e"></script>
+<script src="dashboard.js?v=20261209cs"></script>
 <script src="cert-core.js?v=20261208b"></script>
 <script src="dash-certs.js?v=20261208b"></script>
 <script src="dash-study.js?v=20261209a"></script>
+<script src="dash-today.js?v=20261209a"></script>
 </body>
 </html>

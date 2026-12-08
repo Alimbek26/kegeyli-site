@@ -50,6 +50,8 @@ for i in 1 2; do $P -d kq_test -f "$SQL/49-psych-admins.sql" >/dev/null || { ech
 for i in 1 2; do $P -d kq_test -f "$SQL/52-psych-referrals.sql" >/dev/null || { echo "FAILED in 52-psych-referrals.sql (run $i)"; exit 1; }; done
 # 55 (psychologist: watch list, group sessions, parents' requests) needs 43, 49, 52
 for i in 1 2; do $P -d kq_test -f "$SQL/55-psych-more.sql" >/dev/null || { echo "FAILED in 55-psych-more.sql (run $i)"; exit 1; }; done
+# 64 (meetings with the counsellor) needs 03, 06 and the notifications table
+for i in 1 2; do $P -d kq_test -f "$SQL/64-counsel.sql" >/dev/null || { echo "FAILED in 64-counsel.sql (run $i)"; exit 1; }; done
 echo "SQL files: all ran (06+ twice) without errors"
 for f in "$HERE"/rls/*.sql; do case "$(basename "$f")" in 45-letters*|51-letters*|53-*|54-*|56-*|57-*|58-*|62-*|63-*) continue;; esac; $P -d kq_test -At -f "$f" 2>&1 | grep -E "PASS|FAIL|ERROR" | sed "s/^.*\(PASS\|FAIL\|ERROR\)/\1/"; done
 # 45 (recommendation letter desk) on a copy that also has 14, 20 and 27. 14 and 20 stop part-way on hand-made pieces

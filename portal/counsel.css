@@ -1,0 +1,80 @@
+/* Meetings with the school counsellor (counsel.html, sql/64). Every class starts with cs- */
+.cs-page .page-h { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; margin-bottom: 14px; }
+.cs-page .page-h h1 { font-size: clamp(22px, 3vw, 30px); }
+.cs-page .page-h p { margin: 6px 0 0; }
+.cs-page .page-h-acts { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.cs-tabs { display: flex; gap: 4px; border-bottom: 1.5px solid var(--line); margin: 6px 0 18px; overflow-x: auto; scrollbar-width: none; }
+.cs-tabs::-webkit-scrollbar { display: none; }
+.cs-tabs a { flex: none; padding: 10px 14px; text-decoration: none; color: var(--soft); font-weight: 600; font-size: 14px; white-space: nowrap; border-bottom: 2.5px solid transparent; margin-bottom: -1.5px; }
+.cs-tabs a.on { color: var(--teal); border-color: var(--teal); }
+.cs-count { background: var(--gold); color: #13232b; border-radius: 10px; padding: 0 7px; font-size: 12px; margin-left: 2px; }
+
+.cs-hero { display: grid; gap: 12px; padding: 16px 18px; margin-bottom: 8px; }
+.cs-who { display: flex; gap: 12px; align-items: flex-start; flex: 1; min-width: 0; }
+.cs-who > span { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.cs-who small:last-child:not(.muted) { white-space: pre-line; }
+.avatar.cs-av { width: 46px; height: 46px; font-size: 16px; flex: none; }
+
+.cs-card { padding: 14px 16px; }
+.cs-card summary { cursor: pointer; font-weight: 600; }
+.cs-warn { background: var(--goldbg); padding: 8px 12px; border-radius: 10px; font-weight: 600; }
+.cs-big { font-size: 16px; display: flex; gap: 8px; align-items: center; margin: 6px 0 2px; }
+.cs-check { display: flex !important; gap: 8px; align-items: center; font-weight: 500; cursor: pointer; margin-top: 10px; }
+.cs-check input { width: auto; margin: 0; }
+
+.cs-row { display: flex; gap: 12px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--line); width: 100%; }
+.cs-row:last-child { border-bottom: 0; }
+.cs-row > span:not(.badge):not(.cs-acts):not(.cs-who) { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; align-items: flex-start; }
+.cs-acts { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+.cs-slot .cs-when { flex: 0 0 64px !important; }
+.cs-slot.open .cs-who2 { opacity: .8; }
+.cs-slot.cancelled, .cs-slot.missed { opacity: .65; }
+.cs-who2 a { color: inherit; }
+.cs-dayline { font-size: 12.5px; font-weight: 700; color: var(--soft); text-transform: uppercase; letter-spacing: .03em; margin: 14px 0 0; }
+.cs-dayline:first-of-type { margin-top: 4px; }
+.cs-warnc { border-color: var(--gold); background: linear-gradient(180deg, var(--goldbg), var(--card) 70%); }
+.badge.cs-st-open { background: var(--tealbg); color: var(--teal); }
+.badge.cs-st-booked { background: var(--goldbg); color: #a06a00; }
+.badge.cs-st-done { background: var(--greenbg); color: var(--green); }
+.badge.cs-st-missed { background: var(--redbg); color: var(--red); }
+.badge.cs-st-cancelled { background: var(--line); color: var(--soft); }
+.cs-kind { display: inline-flex; gap: 5px; align-items: center; font-size: 12px; font-weight: 600; padding: 2px 9px; border-radius: 999px; background: var(--tealbg); color: var(--teal); }
+.cs-kindsum { display: flex; flex-wrap: wrap; gap: 8px; }
+.cs-steps { margin: 0 0 10px; padding: 10px 12px; border-radius: 12px; background: var(--greenbg); }
+.cs-steps b { display: flex; gap: 6px; align-items: center; color: var(--green); }
+.cs-steps p { margin: 6px 0 0; }
+.cs-steps-s { color: var(--green); display: flex; gap: 4px; align-items: flex-start; white-space: pre-line; }
+
+.cs-day h3 { font-size: 14px; margin: 14px 0 8px; }
+.cs-times { display: flex; flex-wrap: wrap; gap: 8px; }
+.cs-time { display: flex; flex-direction: column; align-items: center; gap: 1px; min-width: 88px; padding: 9px 12px; border: 1.5px solid var(--line); border-radius: 12px;
+  background: var(--card); color: inherit; font: inherit; cursor: pointer; transition: border-color .15s, background .15s; }
+.cs-time b { font-size: 16px; }
+.cs-time small { font-size: 11.5px; color: var(--soft); }
+.cs-time:hover:not(:disabled) { border-color: var(--teal); background: var(--tealbg); }
+.cs-time:disabled { cursor: not-allowed; opacity: .55; }
+.cs-time:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+
+.cs-kinds { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.cs-kinds label { position: relative; margin: 0; }
+.cs-kinds input { position: absolute; inset: 0; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+.cs-kinds .pill { display: flex; gap: 6px; align-items: center; padding: 9px 11px; border: 1.5px solid var(--line); border-radius: 12px; font-size: 13.5px; font-weight: 600; cursor: pointer; }
+.cs-kinds input:checked + .pill { border-color: var(--teal); background: var(--tealbg); color: var(--teal); }
+.cs-kinds input:focus-visible + .pill { outline: 3px solid var(--gold); outline-offset: 2px; }
+
+.cs-add { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 12px; }
+.cs-add select { width: auto; max-width: 260px; }
+
+dialog.cs-dlg { padding: 0; width: min(560px, calc(100% - 20px)); max-height: calc(100dvh - 24px); }
+.cs-dlg .cs-form { padding: 22px; position: relative; }
+.cs-form label { margin-top: 12px; }
+.cs-form h2 { margin-bottom: 6px; padding-right: 36px; }
+.cs-own { padding: 0; }
+
+@media (max-width: 760px) {
+  .cs-row { flex-wrap: wrap; }
+  .cs-slot .cs-acts { width: 100%; }
+  .cs-page .page-h-acts { width: 100%; }
+}
+@media (max-width: 420px) { .cs-kinds { grid-template-columns: 1fr; } }
+@media (prefers-reduced-motion: reduce) { .cs-time { transition: none; } }

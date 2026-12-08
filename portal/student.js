@@ -36,6 +36,7 @@ function fail(msg, ic = 'search') {
 }
 
 async function load(id) {
+  if (typeof SDM !== 'undefined') SDM.reset();
   const [s, c, y, e, pub] = await Promise.all([
     sb.from('students').select('*').eq('id', id).maybeSingle(),
     fetchAll(() => sb.from('classes').select('id, year_id, name, grade, letter').order('id')),
@@ -134,7 +135,8 @@ function render() {
     // teachers: tell the psychologist about this pupil (psych.html, sql/51)
     isStaff(ME.profile) && FEATURES.psych && S.status === 'studying' ? `<a class="btn ghost sm" href="psych.html#refer:${esc(S.id)}">${icon('heart', 15)} ${esc(t('sp_refer_psy'))}</a>` : ''
   ].join('');
-  const tabs = [['overview', 'home'], ['future', 'star'], ['personal', 'lock'], ['results', 'chart'], ['ach', 'award']]
+  const tabs = [['overview', 'home'], ['future', 'star'], ['personal', 'lock'], ['results', 'chart']]
+    .concat(dtmOn() ? [['dtm', 'flag']] : []).concat([['ach', 'award']])
     .concat(canEdit ? [['notes', 'chat']] : []).concat([['history', 'clock']]);
   $('box').innerHTML = `
   <section class="card sp-hero">
@@ -166,11 +168,13 @@ function render() {
 function kpi(v, label, ic) { return `<div class="sp-kpi"><span class="ic">${icon(ic, 18)}</span><b>${v}</b><small>${esc(label)}</small></div>`; }
 function nameColor(n) { let h = 0; for (const ch of n || '') h = (h * 31 + ch.charCodeAt(0)) % 360; return `hsl(${h} 45% 40%)`; }
 
+// DTM points tab (student-dtm.js): grades 9–11
+const dtmOn = () => typeof SDM !== 'undefined' && SDM.show(classById(S.current_class_id));
 function showTab(k) {
-  if (!['overview', 'future', 'personal', 'results', 'ach', 'history'].concat(canEdit ? ['notes'] : []).includes(k)) k = 'overview';
+  if (!['overview', 'future', 'personal', 'results', 'ach', 'history'].concat(canEdit ? ['notes'] : []).concat(dtmOn() ? ['dtm'] : []).includes(k)) k = 'overview';
   document.querySelectorAll('.sp-tabs [data-tab]').forEach(b => { const on = b.dataset.tab === k; b.classList.toggle('on', on); b.setAttribute('aria-selected', on); });
   history.replaceState(null, '', '#' + k);
-  $('pane').innerHTML = ({ overview: paneOverview, future: paneFuture, personal: panePersonal, results: paneResults, ach: paneAch, notes: paneNotes, history: paneHistory }[k])();
+  $('pane').innerHTML = ({ overview: paneOverview, future: paneFuture, personal: panePersonal, results: paneResults, ach: paneAch, notes: paneNotes, history: paneHistory, dtm: () => SDM.pane() }[k])();
   if (k === 'personal' && canEdit && typeof sdCard === 'function') $('pane').insertAdjacentHTML('beforeend', sdCard());
   if (k === 'notes' && $('spnBody')) NOTE_DRAFT = keepDraft('student-note-' + S.id, ['spnBody'], $('spnBody').closest('.spn-new'));
   hydrateIcons();

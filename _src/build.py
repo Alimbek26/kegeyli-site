@@ -1985,6 +1985,7 @@ CD.build(ROOT)   # certificate desk (private tool, not in the sitemap)
 ABD.build(ROOT)  # absence requests: staff page (private, not in the sitemap)
 import portal_data as _PD
 _PD.build_teachers(ROOT, TT, TP_M, TT_SUBJ, BELLS)  # portal/data/teachers.json for portal teacher profiles
+_PD.build_timetable(ROOT, TT, TP_M, TT_SUBJ, BELLS)  # portal/data/timetable.json for the dashboard card "Today's lessons"
 CMX.write_portal(ROOT)  # portal/data/cert-teachers.json for the portal page certs.html
 _PD.build(ROOT)  # portal/data/students.json: public test results, achievements and photos for portal student profiles
 os.makedirs(os.path.join(ROOT, "absence"), exist_ok=True)   # class lists for the Telegram bot (same names as on /absence/)

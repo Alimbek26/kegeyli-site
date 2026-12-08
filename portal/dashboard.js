@@ -42,7 +42,7 @@ function welcomeCard(p, user) {
   try { if (localStorage.getItem(key)) return; } catch { return; }
   if (Date.now() - new Date(user.created_at || 0) > 30 * 86400000) return;   // only for new accounts
   const steps = p.role === 'student'
-    ? [['profile.html', 'pr_wel_photo'], ['student.html', 'pr_wel_record'], ['library.html', 'pr_wel_library']]
+    ? [['profile.html', 'pr_wel_photo'], ['student.html', 'pr_wel_record'], FEATURES.counsel ? ['counsel.html', 'pr_wel_counsel'] : ['library.html', 'pr_wel_library']]
     : [['profile.html', 'pr_wel_photo'], ['tasks.html', 'pr_wel_tg'], ['students.html', 'pr_wel_class']];
   const box = document.createElement('div');
   box.className = 'card mt pr-wel';
@@ -288,7 +288,7 @@ async function studentSchoolCard() {
     return true;
   }
   const [cls, certs, apps] = await Promise.all([
-    st.current_class_id ? sb.from('classes').select('name, year_id').eq('id', st.current_class_id).maybeSingle() : Promise.resolve({ data: null }),
+    st.current_class_id ? sb.from('classes').select('name, year_id, grade').eq('id', st.current_class_id).maybeSingle() : Promise.resolve({ data: null }),
     sb.from('student_exam_certificates').select('id, subject, cert_type, level, result, valid_from, valid_to').eq('student_id', st.id).order('valid_from', { ascending: false }),
     FEATURES.universities ? sb.from('uni_applications').select('id, stage, deadline, university_id').eq('student_id', st.id) : Promise.resolve({ data: null })
   ]);
@@ -312,8 +312,11 @@ async function studentSchoolCard() {
     ${next ? `<p class="small muted">${esc(t('db_next_expiry', { s: next.subject || '—', d: fmtDate(next.valid_to) }))}</p>` : ''}
     ${FEATURES.universities ? `<a class="db-uni" href="universities.html${nextApp ? '#a' + nextApp.id : ''}"><span class="ic">${icon('globe', 18)}</span>
       <span><b>${esc(t('un_title'))}</b><small class="muted">${ua.length ? esc(t('db_uni_n', { n: ua.length })) + (nextApp ? ' · ' + esc(t('db_uni_next', { u: nextUni, d: fmtDate(nextApp.deadline) })) : '') : esc(t('db_uni_start'))}</small></span>${icon('arrowRight', 16)}</a>` : ''}
+    ${cls.data && cls.data.grade >= 9 ? `<a class="db-uni" href="student.html#dtm"><span class="ic">${icon('flag', 18)}</span>
+      <span><b>${esc(t('db_dtm'))}</b><small class="muted">${esc(t('db_dtm_p'))}</small></span>${icon('arrowRight', 16)}</a>` : ''}
     <div class="db-acts"><a class="btn sm" href="student.html">${icon('user', 14)} ${esc(t('sp_my'))}</a>
-      <a class="btn ghost sm" href="profile.html#certificates">${icon('award', 14)} ${esc(t('my_certificates'))}</a></div>`;
+      <a class="btn ghost sm" href="profile.html#certificates">${icon('award', 14)} ${esc(t('my_certificates'))}</a>
+      ${FEATURES.counsel ? `<a class="btn ghost sm" href="counsel.html">${icon('calendar', 14)} ${esc(t('db_counsel'))}</a>` : ''}</div>`;
   return true;
 }
 

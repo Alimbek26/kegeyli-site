@@ -99,3 +99,28 @@ def build_teachers(root, tt, M, tt_subj, bells):
     with open(os.path.join(d, "teachers.json"), "w", encoding="utf-8") as f:
         json.dump(out, f, ensure_ascii=False, separators=(",", ":"))
     return len(out["teachers"])
+
+
+def build_timetable(root, tt, M, tt_subj, bells):
+    """portal/data/timetable.json: the dashboard card "Today's lessons" (portal/dash-today.js).
+    Classes and lessons as on the website's Timetable page, subject names in 4 languages, teacher names and pages,
+    bell times, and the school calendar (holidays, days off) so the card knows which day is a school day.
+    Changes for a single day (substitutes, cancelled lessons) are read live from /changes.json by the card."""
+    from teachers import TEACHERS
+    import schoolcal as CAL
+    L4 = ("kaa", "en", "uz", "ru")
+    names = {x[1] for cl in tt["classes"].values() for d in cl.values() for p in d.values() for x in p if x[1]}
+    tmap = {}
+    for t in sorted(names):
+        j = M.get(t)
+        if j is None:
+            continue
+        tmap[t] = [TP.slug(TEACHERS[j][0]), [TP.name(j, l) for l in L4]]
+    subj = {k: list(v[:5]) for k, v in tt_subj.items()}
+    out = {"date": tt["date"], "bells": [list(b) for b in bells], "subj": subj, "teachers": tmap, "classes": tt["classes"],
+           "cal": {"terms": [list(x) for x in CAL.TERMS], "breaks": [[k, a, b, list(CAL.BREAK[k])] for k, a, b in CAL.BREAKS],
+                   "off": [[d, list(CAL.OFF[k])] for d, k in CAL.DAYS_OFF]}}
+    d = os.path.join(root, "portal", "data"); os.makedirs(d, exist_ok=True)
+    with open(os.path.join(d, "timetable.json"), "w", encoding="utf-8") as f:
+        json.dump(out, f, ensure_ascii=False, separators=(",", ":"))
+    return len(out["classes"])

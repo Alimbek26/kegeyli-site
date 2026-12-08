@@ -2,6 +2,35 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-09: For students — today's lessons, "My DTM points", meetings with the counselor
+- **Today's lessons** (dashboard card): a student sees their class's lessons for today with times, teachers (links to
+  their pages), the lesson happening now with the minutes left, and the next one. Substitutes, cancelled, extra and
+  moved lessons from `_src/changes.py` show up on their day. After the last lesson, at weekends, on days off and in
+  holidays it shows the next school day (holiday name included). Teachers and admins joined to a teacher page see
+  their own lessons. Data: `portal/data/timetable.json`, written by the site build (`_src/portal_data.py`
+  `build_timetable`) from the same timetable and school calendar as the website.
+- **My DTM points** (student page, new tab "DTM points", grades 9–11): how many of the 189 points the student's
+  certificates already guarantee on admission day, place by place (1st/2nd subject, compulsory), certificates that
+  expire before admission, the steps that add the most points, a target score with the fewest correct answers needed,
+  a forecast from mock tests, and "What if I get a new certificate?". Same rules as the certificate tracker
+  (`dtm-core.js`). If the class teacher has not saved the student's field yet, the student can try one: it stays on
+  their phone only, nothing is written. The dashboard "My school" card links to it.
+- **Counselor** (new page `counsel.html`, menu item for students and admins): the counselor opens free times (one day
+  or every week); students book one with a topic (university, career, certificates/IELTS/SAT, documents, abroad,
+  other), at most 2 ahead, and can cancel. The counselor marks meetings done / did not come and writes **next steps**
+  that the student reads under "My meetings". Notices (portal bell + Telegram) carry only the time. Admins see every
+  meeting; an admin names the counselor (Counselors tab, "I am the counselor"). The student welcome steps now point
+  here instead of the (still empty) library.
+- Files: `portal/sql/64-counsel.sql` (tables `cns_staff`, `cns_slots` + functions), `counsel.html/js/css`,
+  `counsel-i18n.js`, `dash-today.js/css`, `student-dtm.js`, `student.js/html`, `dashboard.js/html`, `records.css`,
+  `config.js` (menu, `FEATURES.counsel`), `i18n.js`, `students-i18n.js`, `functions/notify` (headings `cs_*`),
+  `_src/portal_data.py`, `_src/build.py`. Tests: `portal/tests/rls/64-counsel.sql` (in run.sh),
+  `portal/tests/unit/today_test.js`, `portal/tests/ui/check_student_tools.py`.
+- **How to switch on:** 1) SQL Editor → run `portal/sql/64-counsel.sql`. 2) Portal → Counselor → Counselors →
+  "I am the counselor", then "Open free times". 3) Optional: redeploy the `notify` function for nicer Telegram headings.
+- **How to check:** log in as a student → the dashboard shows today's lessons; "My school record" → "DTM points";
+  menu "Counselor" → book a free time → the counselor's bell shows the booking.
+
 ## 2026-12-09: Profile page part 2 — more about me, my school record, notifications, sign-in & safety, better public profile
 - **My profile:** a "Profile 60 % complete · Add: photo, languages" bar, and "More about me": interests, languages,
   my goal, one link (portfolio, GitHub …). Other members see these; phone and email stay hidden. Phone box tidied to
