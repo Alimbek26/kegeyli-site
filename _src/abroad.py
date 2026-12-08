@@ -9,6 +9,7 @@ import calculator as CAL
 import sat as SAT
 import plan as PL
 import essay as ESS
+import gpa as GPA
 NAME = ("Shet elde oqıw", "Study abroad", "Xorijda o‘qish", "Учёба за рубежом")
 TABS = {  # key: (url sub, labels)
  "abroad/": ("abroad/", ("Jol kartası", "Roadmap", "Yo‘l xaritasi", "Дорожная карта")),
@@ -19,6 +20,7 @@ TABS = {  # key: (url sub, labels)
  "abroad/calendar/": ("abroad/calendar/", DLN.TAB),
  "abroad/checklist/": ("abroad/checklist/", CKL.TAB),
  "abroad/calculator/": ("abroad/calculator/", CAL.TAB),
+ "abroad/gpa/": ("abroad/gpa/", GPA.TAB),
  "abroad/sat/": ("abroad/sat/", SAT.TAB),
  "abroad/essay/": ("abroad/essay/", ESS.TAB),
  "abroad/top10/": ("abroad/top10/", TP.TAB),
@@ -36,6 +38,7 @@ TAB_ICON = {  # (svg, colour)
  "abroad/sat/": (_I('<rect x="4" y="3" width="16" height="18" rx="2"/><circle cx="8.500" cy="8" r="1"/><circle cx="8.500" cy="12" r="1"/><circle cx="8.500" cy="16" r="1"/><path d="M12 8h5M12 12h5M12 16h3"/>'), "#7c3aed"),
  "abroad/essay/": (_I('<path d="M4 20l1-4L16 5a2.100 2.100 0 0 1 3 3L8 19z"/><path d="M14 7l3 3M4 20h6"/>'), "#be185d"),
  "abroad/calculator/": (_I('<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 11h2M12 11h2M8 15h2M12 15h2M8 18h2M12 18h4"/>'), "#b45309"),
+ "abroad/gpa/": (_I('<path d="M4 20h16M7 20V12M12 20V7M17 20V4"/>'), "#0b5f78"),
  "abroad/checklist/": (_I('<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8l1.5 1.5L12 7M8 14l1.5 1.5L12 13M14 9h3M14 15h3"/>'), "#047857"),
  "abroad/calendar/": (_I('<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M8 14h3M13 14h3M8 18h3"/>'), "#d6452f"),
  "abroad/countries/": (_I('<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>'), "#2a7fd1"),
@@ -46,7 +49,7 @@ TAB_ICON = {  # (svg, colour)
 }
 SUBNAME = {k: v[1] for k, v in TABS.items()}
 DESC = {
- "abroad/plan/": PL.DESC, "abroad/top10/": TP.DESC, "abroad/countries/": CO.DESC, "abroad/calendar/": DLN.DESC, "abroad/checklist/": CKL.DESC, "abroad/calculator/": CAL.DESC, "abroad/sat/": SAT.DESC, "abroad/essay/": ESS.DESC, **AP.DESC,
+ "abroad/plan/": PL.DESC, "abroad/top10/": TP.DESC, "abroad/countries/": CO.DESC, "abroad/calendar/": DLN.DESC, "abroad/checklist/": CKL.DESC, "abroad/calculator/": CAL.DESC, "abroad/gpa/": GPA.DESC, "abroad/sat/": SAT.DESC, "abroad/essay/": ESS.DESC, **AP.DESC,
  "abroad/": ("Shet elde oqıw: 9–11-klass boyınsha jol kartası, universitetke arza tayarlaw hám keńes. Kegeyli qánigelestirilgen mektebi.",
              "Studying abroad: a roadmap for grades 9–11, how to prepare university applications, and counselling. Kegeyli specialized school.",
              "Xorijda o‘qish: 9–11-sinflar uchun yo‘l xaritasi, universitetga ariza tayyorlash va maslahat. Kegeyli ixtisoslashtirilgan maktabi.",
@@ -210,6 +213,8 @@ def body(sub, lang, i, t, href, ctx):
         return ESS.body(i, tb, href)
     if sub == "abroad/calculator/":
         return CAL.body(i, tb)
+    if sub == "abroad/gpa/":
+        return GPA.body(i, tb)
     if sub == "abroad/checklist/":
         return CKL.body(i, tb)
     if sub == "abroad/calendar/":

@@ -2,6 +2,19 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-08: GPA calculator (abroad/gpa/)
+- New "GPA" tab in the Study abroad section (also in the footer): kegeyliqm.uz/abroad/gpa/, in all 4 languages.
+- Students tap the yearly grade (5, 4, 3, 2) for each subject in grades 9, 10 and 11 and see an estimated US GPA out of
+  4.0: a big dial, letter grade, 5-point average, GPA for each year and overall. Scale: 5 = A (4.0), 4 = B (3.0),
+  3 = C (2.0), 2 = F (0.0).
+- Switches: weight by weekly hours, academic subjects only (PE and pre-conscription training are off by default).
+  Subjects can be renamed, added and removed; hours are typical values students can change.
+- "Copy summary" gives an English text for applications; Print; quick "average → GPA" converter; the grading scale
+  table for admissions offices; notes that it is only an estimate.
+- Everything stays in the student's own browser (localStorage `kqm_gpa_v1`); no database changes.
+- **How to check:** open kegeyliqm.uz/abroad/gpa/, press "Fill with sample": the dial should show 3.74 (A−), grade 11
+  should show 3.85. Switch the language and the labels change.
+
 ## 2026-12-08: School library in the portal (library.html)
 - New "Kitapxana / Library" item in the portal menu, for every student and teacher.
 - Everyone: search the catalogue (title, author, ISBN, shelf; filters by category and language, "free only"), see how
