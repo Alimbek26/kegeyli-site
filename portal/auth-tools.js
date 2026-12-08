@@ -104,3 +104,61 @@ document.addEventListener('click', (e) => {
   const b = e.target.closest('.pwToggle,[data-pr-toggle]'); if (!b) return;
   const i = document.getElementById(b.dataset.for || b.dataset.prToggle); if (i) i.type = i.type === 'password' ? 'text' : 'password';
 });
+
+/* ---------- Part 2: Google sign-in, name from the class list (sql/55) ---------- */
+// Switch off here if Google sign-in is ever turned off in Supabase (Auth → Sign In / Providers → Google)
+const PR_GOOGLE_ON = true;
+const PR_GOOGLE_SVG = '<svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2c-2 1.5-4.5 2.4-7.2 2.4-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>';
+
+// <div data-pr-google></div> → "Continue with Google" button + "or" line
+function prMountGoogle() {
+  document.querySelectorAll('[data-pr-google]').forEach(box => {
+    if (!PR_GOOGLE_ON) { box.remove(); return; }
+    box.className = 'pr-google-box';
+    box.innerHTML = `<button type="button" class="pr-google">${PR_GOOGLE_SVG}<span>${esc(t('pr_google'))}</span></button>
+      <div class="pr-or"><span>${esc(t('pr_or'))}</span></div>`;
+    box.querySelector('button').addEventListener('click', async (e) => {
+      const b = e.currentTarget; b.disabled = true;
+      const { error } = await sb.auth.signInWithOAuth({ provider: 'google',
+        options: { redirectTo: prUrl('dashboard.html'), queryParams: { prompt: 'select_account' } } });
+      if (error) { b.disabled = false; toast(niceError(error), 'err'); }
+    });
+  });
+}
+
+// Class → list of students without an account (reg_class_students). Elements: class <select>, name <select>,
+// typed-name box (wrapper) and its <input>, hint. Returns { pick() → {id, name} | {missing:true} }.
+function prNamePicker({ cls, pick, typedBox, typed, hint, isStudent = () => true }) {
+  let list = null, reqNo = 0;
+  const show = () => {
+    const student = isStudent();
+    const hasList = student && list && list.length > 0;
+    pick.closest('[data-pr-pickbox]').hidden = !hasList;
+    hint.hidden = !hasList;
+    typedBox.hidden = hasList && pick.value !== '__none';
+  };
+  async function load() {
+    list = null; show();
+    const c = cls.value; if (!c || !isStudent()) return;
+    const my = ++reqNo;
+    const { data, error } = await sb.rpc('reg_class_students', { p_class: c });
+    if (my !== reqNo) return;
+    list = error ? null : (data || []);          // function not installed yet → typed name, as before
+    pick.innerHTML = `<option value="">${esc(t('pr_pick_ph'))}</option>` +
+      (list || []).map(s => `<option value="${esc(s.id)}">${esc(s.name)}</option>`).join('') +
+      `<option value="__none">${esc(t('pr_not_listed'))}</option>`;
+    show();
+  }
+  cls.addEventListener('change', load);
+  pick.addEventListener('change', () => { show(); if (pick.value === '__none') typed.focus(); });
+  show();
+  return {
+    reload: load, show,
+    pick() {
+      if (!isStudent() || !list || !list.length) return { id: null, name: typed.value.trim() };
+      if (pick.value === '__none') return { id: null, name: typed.value.trim() };
+      if (!pick.value) return { missing: true };
+      return { id: pick.value, name: pick.selectedOptions[0].textContent };
+    }
+  };
+}

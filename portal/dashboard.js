@@ -23,6 +23,8 @@ const meter = (p) => `<div class="meter"><i style="width:${Math.max(0, Math.min(
 /* ---------- Not approved yet ---------- */
 function waiting(me) {
   const blocked = me.profile.role === 'blocked';
+  // signed in with Google: no role/class asked yet → finish registration once (sql/55 reg_complete)
+  if (!blocked && !me.profile.requested_role && typeof prNamePicker === 'function') return finishReg(me);
   const box = $('waitView');
   box.hidden = false;
   box.innerHTML = `<div class="card wait">
@@ -32,6 +34,47 @@ function waiting(me) {
     ${blocked ? '' : `<p class="small">${esc(t('wait_tip'))}</p>
       <button class="btn" onclick="location.reload()" style="margin-top:8px">${icon('check', 17)} ${esc(t('check_again'))}</button>`}
   </div>`;
+}
+
+function finishReg(me) {
+  const box = $('waitView');
+  box.hidden = false;
+  box.innerHTML = `<div class="card pr-fin"><h1 style="font-size:22px">${esc(t('pr_fin_h'))}</h1>
+    <p class="muted">${esc(t('pr_fin_p'))}</p>
+    <form id="finForm" novalidate>
+      <div class="seg">
+        <label><input type="radio" name="frole" value="student" checked><span class="pill">${icon('grad', 18)}<span>${esc(t('student'))}</span></span></label>
+        <label><input type="radio" name="frole" value="teacher"><span class="pill">${icon('book', 18)}<span>${esc(t('teacher'))}</span></span></label>
+      </div>
+      <div id="fClassBox"><label for="fCls">${esc(t('class'))}</label>
+        <select id="fCls"><option value="">${esc(t('choose_class'))}</option>${CLASSES.map(c => `<option>${c}</option>`).join('')}</select></div>
+      <div data-pr-pickbox hidden><label for="fPick">${esc(t('pr_pick_name'))}</label><select id="fPick"></select>
+        <div class="hint" id="fHint" hidden>${esc(t('pr_pick_hint'))}</div></div>
+      <div id="fNameBox"><label for="fName">${esc(t('full_name'))}</label>
+        <input id="fName" maxlength="100" value="${esc(me.profile.full_name && !me.profile.full_name.includes('@') ? me.profile.full_name : '')}" placeholder="${esc(t('full_name_ph'))}"></div>
+      <div class="err" id="fErr" hidden></div>
+      <button class="btn" id="fBtn" style="padding:13px;font-size:16px">${esc(t('pr_fin_btn'))}</button>
+    </form></div>`;
+  const role = () => box.querySelector('input[name=frole]:checked').value;
+  const picker = prNamePicker({ cls: $('fCls'), pick: $('fPick'), typedBox: $('fNameBox'), typed: $('fName'),
+    hint: $('fHint'), isStudent: () => role() === 'student' });
+  box.querySelectorAll('input[name=frole]').forEach(r => r.addEventListener('change', () => {
+    $('fClassBox').hidden = role() === 'teacher'; picker.show();
+  }));
+  $('finForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const err = $('fErr'); showError(err, '');
+    if (role() === 'student' && !$('fCls').value) return showError(err, t('need_class'));
+    const who = picker.pick();
+    if (who.missing) return showError(err, t('pr_need_name'));
+    if ((who.name || '').length < 3) { $('fName').focus(); return showError(err, t('full_name') + '?'); }
+    const btn = $('fBtn'); btn.disabled = true;
+    const { error } = await sb.rpc('reg_complete', { p_role: role(), p_class: role() === 'student' ? $('fCls').value : null,
+      p_student: who.id || null, p_name: who.name, p_phone: null });
+    btn.disabled = false;
+    if (error) return showError(err, niceError(error));
+    location.reload();
+  });
 }
 
 // "Coming up" row: date box + title + small line, links to the item
@@ -48,6 +91,7 @@ function upcomingRow(item) {
 (async () => {
   const me = await getMe();
   if (!me) return location.replace('index.html');
+  if (me.user.user_metadata?.pw_temp) return location.replace('reset.html');   // admin's temporary password
   const p = me.profile;
   fillUser(p, me.user);
   if (!isMember(p)) return waiting(me);

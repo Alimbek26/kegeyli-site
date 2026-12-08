@@ -7,11 +7,17 @@ $('cls').insertAdjacentHTML('beforeend', CLASSES.map(c => `<option>${c}</option>
 // Already logged in? Go to the dashboard.
 getMe().then(me => { if (me) location.replace('dashboard.html'); });
 
+const role = () => document.querySelector('input[name=role]:checked').value;
+// Students pick their name from the class list (sql/55); teachers and "not in the list" type it
+const picker = prNamePicker({ cls: $('cls'), pick: $('namePick'), typedBox: $('nameBox'), typed: $('name'),
+  hint: $('pickHint'), isStudent: () => role() === 'student' });
+prMountGoogle();
+
 // Teachers don't pick a class
 document.querySelectorAll('input[name=role]').forEach(r => r.addEventListener('change', () => {
   $('classBox').style.visibility = role() === 'teacher' ? 'hidden' : 'visible';
+  picker.show();
 }));
-const role = () => document.querySelector('input[name=role]:checked').value;
 
 // show/hide password buttons: auth-tools.js
 prMountEmailFix($('email'), $('emailFix'));
@@ -20,9 +26,12 @@ prMountMeter($('pw'), $('pwMeter'));
 $('regForm').addEventListener('submit', async (e) => {
   e.preventDefault();
   const err = $('err'); showError(err, '');
-  const name = $('name').value.trim(), email = $('email').value.trim().toLowerCase(), pw = $('pw').value;
-  if (name.length < 3) { $('name').focus(); return showError(err, t('full_name') + '?'); }
+  const email = $('email').value.trim().toLowerCase(), pw = $('pw').value;
   if (role() === 'student' && !$('cls').value) { $('cls').focus(); return showError(err, t('need_class')); }
+  const who = picker.pick();
+  if (who.missing) { $('namePick').focus(); return showError(err, t('pr_need_name')); }
+  const name = who.name;
+  if (name.length < 3) { $('name').focus(); return showError(err, t('full_name') + '?'); }
   if (!/^\S+@\S+\.\S+$/.test(email)) { $('email').focus(); return showError(err, t('email') + '?'); }
   if (pw.length < 8) { $('pw').focus(); return showError(err, t('pw_short')); }
   if (prIsWeak(pw)) { $('pw').focus(); return showError(err, t('pr_weak_pw')); }
@@ -34,6 +43,7 @@ $('regForm').addEventListener('submit', async (e) => {
     options: { emailRedirectTo: prUrl('dashboard.html'), data: {
       full_name: name,
       class_name: role() === 'student' ? $('cls').value : null,
+      student_id: role() === 'student' ? who.id : null,
       requested_role: role(),
       phone: $('phone').value.trim() || null
     } }

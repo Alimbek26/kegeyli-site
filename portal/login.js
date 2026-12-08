@@ -8,6 +8,8 @@ function safeNext() {
 async function goToHome() {
   const me = await getMe();
   if (!me) return false;
+  // temporary password from the admin → choose your own first
+  if (me.user.user_metadata?.pw_temp) { location.replace('reset.html'); return true; }
   location.replace(safeNext() || 'dashboard.html');
   return true;
 }
@@ -62,3 +64,5 @@ document.querySelectorAll('.features > span').forEach(el => {
   const k = el.querySelector('[data-i18n]')?.dataset.i18n;
   if ((k === 'hero_b3' && !FEATURES.applications)) el.hidden = true;
 });
+
+prMountGoogle();

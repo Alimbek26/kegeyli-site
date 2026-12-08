@@ -694,3 +694,14 @@ dialog.ask-form { text-align: left; width: min(460px, calc(100vw - 32px)); }
 .done-box .big.pr-bad { background: var(--redbg); color: var(--red); }
 .done-box .btn { margin-top: 12px; display: inline-flex; }
 .err .pr-link { color: inherit; margin-top: 4px; }
+.pr-google-box { display: grid; gap: 14px; }
+.pr-google { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; padding: 12px; border-radius: 12px;
+  border: 1.5px solid var(--line); background: var(--card); color: var(--ink); font: inherit; font-weight: 600; font-size: 15.5px; cursor: pointer; }
+.pr-google:hover { background: var(--tealbg); }
+.pr-google:disabled { opacity: .6; cursor: default; }
+.pr-or { display: flex; align-items: center; gap: 10px; color: var(--soft); font-size: 13px; }
+.pr-or::before, .pr-or::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+.pr-temp { margin-top: 12px; padding: 14px; border-radius: 12px; background: var(--tealbg); }
+.pr-temp code { display: block; font-size: 22px; font-weight: 700; letter-spacing: .04em; margin: 6px 0 10px; user-select: all; }
+.pr-fin { max-width: 520px; margin: 30px auto; }
+.pr-fin form { display: grid; gap: 15px; margin-top: 16px; }

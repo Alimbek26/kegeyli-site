@@ -143,6 +143,28 @@ const TR = {
   pr_strength_3: L('Kúshli', 'Strong', 'Kuchli', 'Надёжный'),
   pr_email_tip: L('Ózińiz kiretuǵın pochtanı jazıń: parol umıtılsa, tiklew siltemesi usı pochtaǵa keledi.', 'Use an email you can open: if you forget your password, the reset link comes here.', 'O‘zingiz kiradigan pochtani yozing: parol unutilsa, tiklash havolasi shu pochtaga keladi.', 'Укажите почту, к которой есть доступ: при забытом пароле ссылка придёт сюда.'),
 
+  // registration part 2: Google, name from the class list, admin password reset (prefix pr_)
+  pr_google: L('Google arqalı kiriw', 'Continue with Google', 'Google orqali kirish', 'Войти через Google'),
+  pr_or: L('yamasa', 'or', 'yoki', 'или'),
+  pr_pick_name: L('Atıńızdı dizimnen tabıń', 'Find your name in the list', 'Ismingizni ro‘yxatdan toping', 'Найдите себя в списке'),
+  pr_pick_ph: L('— Atıńızdı saylań —', '— Choose your name —', '— Ismingizni tanlang —', '— Выберите своё имя —'),
+  pr_not_listed: L('Meniń atım dizimde joq', 'My name is not in the list', 'Ismim ro‘yxatda yo‘q', 'Меня нет в списке'),
+  pr_pick_first: L('Aldın klassıńızdı saylań', 'Choose your class first', 'Avval sinfingizni tanlang', 'Сначала выберите класс'),
+  pr_pick_hint: L('Atıńızdı saylasańız, akkauntıńız mektep bazasındaǵı jazıwıńız benen birden baylanadı.', 'Pick your name and your account is joined to your school record straight away.', 'Ismingizni tanlasangiz, hisobingiz maktab bazasidagi yozuvingizga darhol bog‘lanadi.', 'Выберите своё имя — аккаунт сразу свяжется с вашей записью в школьной базе.'),
+  pr_need_name: L('Atıńızdı dizimnen saylań yamasa «Meniń atım dizimde joq» dep belgileń.', 'Choose your name in the list, or pick "My name is not in the list".', 'Ismingizni ro‘yxatdan tanlang yoki «Ismim ro‘yxatda yo‘q» ni belgilang.', 'Выберите своё имя в списке или пункт «Меня нет в списке».'),
+  pr_fin_h: L('Dizimnen ótiwdi tamamlań', 'Finish your registration', 'Ro‘yxatdan o‘tishni yakunlang', 'Завершите регистрацию'),
+  pr_fin_p: L('Bir ret ǵana: kim ekenińizdi hám klassıńızdı saylań.', 'Just once: tell us who you are and choose your class.', 'Faqat bir marta: kimligingizni va sinfingizni tanlang.', 'Только один раз: укажите, кто вы, и выберите класс.'),
+  pr_fin_btn: L('Tamamlaw', 'Finish', 'Yakunlash', 'Завершить'),
+  pr_temp_h: L('Óz parolıńızdı qoyıń', 'Choose your own password', 'O‘z parolingizni qo‘ying', 'Придумайте свой пароль'),
+  pr_temp_sub: L('Siz administrator bergen waqıtsha parol menen kirdińiz. Endi tek ózińiz biletuǵın parol qoyıń.', 'You logged in with a temporary password from the administrator. Now set a password only you know.', 'Siz administrator bergan vaqtinchalik parol bilan kirdingiz. Endi faqat o‘zingiz biladigan parol qo‘ying.', 'Вы вошли по временному паролю от администратора. Теперь задайте пароль, который знаете только вы.'),
+  pr_ad_reset: L('Paroldi jańalaw', 'Reset password', 'Parolni yangilash', 'Сбросить пароль'),
+  pr_ad_reset_ask: L('{n} ushın jańa waqıtsha parol jasalsın ba? Eski parol islemey qaladı hám barlıq qurılmalardan shıǵarıladı.', 'Make a new temporary password for {n}? The old password stops working and all devices are logged out.', '{n} uchun yangi vaqtinchalik parol yaratilsinmi? Eski parol ishlamay qoladi va barcha qurilmalardan chiqariladi.', 'Создать новый временный пароль для {n}? Старый пароль перестанет работать, все устройства выйдут из аккаунта.'),
+  pr_ad_reset_h: L('Waqıtsha parol', 'Temporary password', 'Vaqtinchalik parol', 'Временный пароль'),
+  pr_ad_reset_p: L('Bul paroldi {n} ge beriń (pochta: {e}). Kirgennen keyin portal óz parolın qoyıwdı soraydı.', 'Give this password to {n} (email: {e}). After logging in, the portal asks them to choose their own.', 'Bu parolni {n} ga bering (pochta: {e}). Kirgandan keyin portal o‘z parolini qo‘yishni so‘raydi.', 'Передайте этот пароль: {n} (почта: {e}). После входа портал попросит задать свой пароль.'),
+  pr_copy: L('Kóshiriw', 'Copy', 'Nusxalash', 'Копировать'),
+  pr_copied: L('Kóshirildi', 'Copied', 'Nusxalandi', 'Скопировано'),
+  pr_ad_fn_missing: L('Server funkciyası ele ornatılmaǵan (admin-users).', 'The server function is not set up yet (admin-users).', 'Server funksiyasi hali o‘rnatilmagan (admin-users).', 'Серверная функция ещё не установлена (admin-users).'),
+
   // ---------- waiting ----------
   wait_h: L('Tastıyıqlaw kútilmekte', 'Waiting for approval', 'Tasdiqlash kutilmoqda', 'Ожидает подтверждения'),
   wait_p: L('Rahmet, {n}! Akkauntıńız jaratıldı. Mektep administratorı onı tastıyıqlaǵannan keyin bul jerde testler, daǵazalar hám nátiyjelerińizdi kóresiz.', 'Thank you, {n}! Your account has been created. Once the school administrator approves it, you will see your quizzes, announcements and results here.', 'Rahmat, {n}! Hisobingiz yaratildi. Maktab administratori uni tasdiqlagach, bu yerda testlar, e’lonlar va natijalaringizni ko‘rasiz.', 'Спасибо, {n}! Аккаунт создан. Когда администратор школы его подтвердит, здесь появятся ваши тесты, объявления и результаты.'),
