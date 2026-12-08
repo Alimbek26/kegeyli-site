@@ -82,6 +82,13 @@ the database schema or deleting data. Never commit secrets. Keep CHANGELOG.md up
   only through `psy_refer` / `psy_ref_withdraw`, find pupils with `psy_ref_students` (empty search = own class); the
   psychologist uses `psy_ref_set` and `psy_invite` (a booked slot + notice). psych-refs.js is loaded BEFORE psych.js.
   Profile link `psych.html#refer:<student id>` (button in student.js).
+  Part 3 (`portal/sql/55-psych-more.sql`, page code `psych-more.js`, labels `py_w_*`/`py_g_*`/`py_cmp_*`/`py_pr_*`, styles
+  `py-w-`/`py-g-`/`py-cmp-`/`py-pr-`): watch list `psy_watch` (one active row per pupil; `psy_watch_set/_checked/_close`, pg_cron
+  `psy-watch-due` 08:20 Mon–Sat), group sessions `psy_groups` + `psy_group_members` (pupils only through `psy_groups_open`,
+  `psy_group_join/_leave`; psychologist `psy_group_add/_remove/_mark/_announce/_cancel`), term comparison is page-only
+  (`compareDlg`, matches scale questions by text). Parents: website `_src/psyparents.py` (parents/psychologist/, prefix `pp-`,
+  build alias `PPS`, banner on parents/) → anon `psy_parent_request()` → `psy_referrals` with `source = 'parent'`,
+  `student_id` null until `psy_ref_link()`. psych-more.js is loaded BEFORE psych.js too.
   Notices `psy_*` never carry names or text (Telegram). Anonymous survey results hide
   classes with fewer than 3 answers (`MIN_GROUP` in psych.js), Excel too.
 - **Lesson observations**: portal `observe.html`/`observe.js` (labels `observe-i18n.js`, prefix `ob_`; styles `observe.css`,
@@ -153,5 +160,5 @@ the database schema or deleting data. Never commit secrets. Keep CHANGELOG.md up
   08 can't be re-run after 09 (09 widened `events_public()`).
 - `node portal/tests/unit/dtm_test.js`: DTM point rules. `python3 portal/tests/ui/check_letters.py` (pdf-lib, @pdf-lib/fontkit and xlsx in /tmp/pdflib, see its header) and `check_letter_verify_site.py` (needs a build): letter desk. `node portal/tests/unit/blog_test.js`: blog Markdown safety. `node portal/tests/unit/uni_test.js`: university matching. `node portal/tests/unit/jet_test.js`: jet engine simulator physics (`_src/jet.py` MODEL). `node portal/tests/unit/circuit_test.js`: circuit builder physics.
 - `node --experimental-strip-types portal/tests/functions/notify_test.mjs`: the notify function with a fake database.
-- `python3 portal/tests/ui/check_pages.py`, `check_tasks.py`, `check_certs.py`, `check_students.py`, `check_blog.py`, `check_blog_site.py`, `check_forum_site.py` (both need a build), `check_chat.py`, `check_library.py`, `check_library_site.py` (needs a build), `check_psych.py`, `check_observe.py`, `check_jet.py`, `check_enginesim.py` (need a build): pages in headless Chrome with
+- `python3 portal/tests/ui/check_pages.py`, `check_tasks.py`, `check_certs.py`, `check_students.py`, `check_blog.py`, `check_blog_site.py`, `check_forum_site.py` (both need a build), `check_chat.py`, `check_library.py`, `check_library_site.py` (needs a build), `check_psych.py`, `check_psych_parents_site.py` (needs a build), `check_observe.py`, `check_jet.py`, `check_enginesim.py` (need a build): pages in headless Chrome with
   `fake-supabase.js` (set `CHROME=/usr/bin/google-chrome` if Playwright's own browser is missing).
