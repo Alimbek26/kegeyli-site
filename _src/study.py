@@ -179,8 +179,8 @@ JS = r"""
   try{var raw=localStorage.getItem(KEY);if(raw){var o=JSON.parse(raw);if(o&&typeof o==='object'){var c0=st.cfg;st=Object.assign(st,o);st.cfg=Object.assign(c0,o.cfg||{})}}}catch(e){}
   ['hist','notes'].forEach(function(k){if(!Array.isArray(st[k]))st[k]=[]});
   ['me','exam','hk'].forEach(function(k){if(!st[k]||typeof st[k]!=='object')st[k]={}});
-  if(typeof st.cyc!=='number')st.cyc=0;if(!st.dev)st.dev=rnd(24);
-  function save(){try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}}
+  if(typeof st.cyc!=='number')st.cyc=0;if(!Array.isArray(st.rooms))st.rooms=[];if(!st.dev)st.dev=rnd(24);
+  function save(){try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}if(typeof dirty==='function')dirty()}
 
   /* ---------- sound: bell + background noise (made in the browser, no files) ---------- */
   var AC=null,amb=null;
@@ -283,7 +283,7 @@ JS = r"""
 
   /* ---------- statistics, goal, today list ---------- */
   var gb=$('stgoalb');gb.innerHTML=D.g.map(function(n){return '<button type="button" data-n="'+n+'">'+n+'</button>'}).join('');
-  gb.onclick=function(e){var b=e.target.closest('button');if(!b)return;st.cfg.goal=+b.dataset.n;save();stats()};
+  gb.onclick=function(e){var b=e.target.closest('button');if(!b)return;st.cfg.goal=+b.dataset.n;st.goalSet=1;save();stats()};
   function streakAt(d){var n=0;d=new Date(d);if(!sum(st.log[dk(d)]||{}))d.setDate(d.getDate()-1);while(sum(st.log[dk(d)]||{})>0){n++;d.setDate(d.getDate()-1)}return n}
   function bestStreak(){var ks=Object.keys(st.log).filter(function(k){return sum(st.log[k])>0}).sort(),b=0,c=0,prev=null;
     ks.forEach(function(k){var d=new Date(k+'T12:00:00');if(prev&&Math.round((d-prev)/864e5)===1)c++;else c=1;if(c>b)b=c;prev=d});return b}
@@ -307,7 +307,7 @@ JS = r"""
     /* today's pomodoros */
     var t0=new Date();t0.setHours(0,0,0,0);var th=st.hist.filter(function(h){return h.t>=t0.getTime()});
     $('sttoday').innerHTML=th.length?th.map(function(h){var s=sname(h.s),tm=new Date(h.t);return '<li style="--sc:'+s.c+'"><time>'+('0'+tm.getHours()).slice(-2)+':'+('0'+tm.getMinutes()).slice(-2)+'</time><div><b>'+esc(h.k||s.n)+'</b><small>'+esc(s.n)+' · '+h.m+' '+X.min+(h.room?' · 👥':'')+'</small></div><span class="std'+(h.d||'')+'">'+(h.d==='y'?'✅':h.d==='p'?'◐':h.d==='n'?'✕':'🍅')+'</span></li>'}).reverse().join(''):'<li class="none">'+esc(X.todo_none)+'</li>';
-    badges();report(days,keys,per,sk,goal);exam()}
+    badges();report(days,keys,per,sk,goal);exam();if(typeof plan==='function'){plan();heat()}}
   $('stclear').onclick=function(){if(confirm(X.sure)){st.log={};st.hist=[];st.bdg={};save();stats()}};
 
   /* ---------- badges ---------- */
@@ -339,7 +339,7 @@ JS = r"""
   $('strepcp').onclick=function(){try{navigator.clipboard.writeText(repTxt).then(function(){toast(X.copied)})}catch(e){}};
 
   /* ---------- exam countdown ---------- */
-  var en=$('stexn'),ed=$('stexd');en.value=st.exam.n||'';ed.value=st.exam.d||'';
+  var en=$('stexn'),ed=$('stexd');function exInit(){en.value=st.exam.n||'';ed.value=st.exam.d||''}exInit();
   en.oninput=ed.oninput=function(){st.exam={n:en.value.slice(0,40),d:ed.value};save();exam()};
   function exam(){var o=$('stexo'),d=st.exam.d;if(!d||!st.exam.n){o.innerHTML='<p class="note">'+esc(X.exam_empty)+'</p>';return}
     var t=new Date();t.setHours(0,0,0,0);var x=new Date(d+'T00:00:00'),days=Math.round((x-t)/864e5),g=st.cfg.goal||4;
@@ -371,7 +371,7 @@ JS = r"""
   function showTab(v){tab=v;[].forEach.call($('stseg').children,function(b){var on=b.dataset.v===v;b.classList.toggle('on',on);b.setAttribute('aria-selected',on)});
     $('stsolo').hidden=v!=='solo';$('stroom').hidden=v!=='room';if(v==='room'){roomView();if(st.room)poll()}else{document.title=D.title;draw()}sync()}
   $('stseg').onclick=function(e){var b=e.target.closest('button');if(b)showTab(b.dataset.v)};
-  function roomView(){var inn=!!st.room;$('strmout').hidden=inn;$('strmin').hidden=!inn}
+  function roomView(){var inn=!!st.room;$('strmout').hidden=inn;$('strmin').hidden=!inn;if(!inn&&typeof recent==='function')recent()}
   $('strcode').oninput=function(){this.value=this.value.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,6)};
   $('strjoinf').onsubmit=function(e){e.preventDefault();if(!rme())return;var c=$('strcode').value;if(c.length!==6){$('strcode').focus();return}
     $('strmsg').textContent='…';rpc('study_room_get',{p_code:c,p_device:st.dev,p_name:st.me.n,p_cls:st.me.c}).then(function(j){if(!j.ok){$('strmsg').textContent=X.r_nf;return}$('strmsg').textContent='';enter(c,j)}).catch(function(){$('strmsg').textContent=X.r_err})};
@@ -379,9 +379,21 @@ JS = r"""
   $('strmakef').onsubmit=function(e){e.preventDefault();if(!rme())return;var t=$('strtitle').value.trim();if(t.length<2){$('strtitle').focus();return}
     var p=D.p[+rp.value],key=rnd(32);$('strmsg').textContent='…';
     rpc('study_room_create',{p_title:t,p_key:key,p_f:p[0],p_b:p[1],p_l:p[2]}).then(function(c){st.hk[c]=key;save();$('strmsg').textContent='';enter(c)}).catch(function(){$('strmsg').textContent=X.r_err})};
-  function enter(c,j){st.room=c;save();prev=null;track=null;R=null;roomView();if(j)got(j);poll()}
+  function enter(c,j){st.room=c;save();prev=null;track=null;R=null;RX={last:0,mine:{}};roomView();if(j)got(j);poll()}
   function leave(msg){st.room='';R=null;track=null;clearTimeout(pollT);save();roomView();$('strmsg').textContent=msg||'';sync();document.title=D.title}
   $('strleave').onclick=function(){leave()};
+  $('strpl').onclick=function(e){var b=e.target.closest('button[data-hand]');if(!b||!R)return;if(!confirm(X.r_make_q.replace('{n}',b.dataset.n)))return;var c=R.code;
+    rpc('study_room_control',{p_code:c,p_key:st.hk[c],p_action:'hand:'+b.dataset.hand}).then(function(){toast(X.r_handed);setTimeout(function(){delete st.hk[c];save();poll()},6000)}).catch(function(){toast(X.r_err)})};
+  $('strkeep').onchange=function(){var on=this.checked;rpcA('study_room_control',{p_code:R.code,p_key:st.hk[R.code],p_action:on?'keep':'unkeep'}).then(poll).catch(function(){toast(X.r_err);$('strkeep').checked=!on})};
+  /* reactions */
+  var RX={last:0,mine:{}};
+  function fly(e){var f=$('strfx'),i=document.createElement('i');i.textContent=e;i.style.left=(10+Math.random()*80)+'%';i.style.setProperty('--dx',(Math.random()*60-30)+'px');f.appendChild(i);setTimeout(function(){i.remove()},2600)}
+  function reacts(a,first){a.forEach(function(r){if(r.id<=RX.last)return;RX.last=r.id;if(first)return;if(RX.mine[r.e]>0){RX.mine[r.e]--;return}fly(r.e)})}
+  $('strrx').onclick=function(e){var b=e.target.closest('button');if(!b||!st.room)return;var em=b.textContent;fly(em);RX.mine[em]=(RX.mine[em]||0)+1;
+    rpc('study_room_react',{p_code:st.room,p_device:st.dev,p_emoji:em}).then(function(ok){if(!ok)RX.mine[em]--;setTimeout(poll,300)}).catch(function(){RX.mine[em]--})};
+  function recent(){var r=st.rooms.filter(function(x){return x.c!==st.room});$('strrecw').hidden=!r.length;
+    $('strrec').innerHTML=r.map(function(x){return '<button type="button" data-c="'+esc(x.c)+'"><b>'+esc(x.c)+'</b><span>'+esc(x.t)+'</span></button>'}).join('')}
+  $('strrec').onclick=function(e){var b=e.target.closest('button[data-c]');if(!b)return;$('strcode').value=b.dataset.c;$('strjoinf').requestSubmit?$('strjoinf').requestSubmit():$('strjoinf').onsubmit(new Event('submit'))};
   $('strclose').onclick=function(){if(!confirm(X.r_close_q))return;rpc('study_room_control',{p_code:st.room,p_key:st.hk[st.room],p_action:'close'}).then(function(){delete st.hk[st.room];leave(X.r_closed)}).catch(function(){toast(X.r_err)})};
   $('strinv').onclick=function(){var t=X.r_inv_t.replace('{c}',st.room);if(navigator.share)navigator.share({text:t}).catch(function(){});else open('https://t.me/share/url?url='+encodeURIComponent('https://kegeyliqm.uz/study/')+'&text='+encodeURIComponent(t),'_blank')};
   $('strctl').onclick=function(e){var b=e.target.closest('button[data-a]');if(!b||busy)return;busy=true;ac();
@@ -390,12 +402,16 @@ JS = r"""
     rpc('study_room_get',{p_code:st.room,p_device:st.dev,p_name:st.me.n||'',p_cls:st.me.c||'guest'}).then(function(j){if(!j.ok){leave(X.r_closed);return}got(j)}).catch(function(){})
     .then(function(){if(st.room)pollT=setTimeout(poll,document.hidden?15000:4000)})}
   function got(j){var was=prev;R=j;off=j.now-Date.now();
+    if(j.hostkey){st.hk[j.code]=j.hostkey;save();toast(X.r_now_host);bell('c')}
+    reacts(j.reacts||[],!was);
     if(was&&(was.mode!==j.mode||was.round!==j.round)){notify(j.mode==='break'?X.doneF:j.mode==='focus'?X.r_round.replace('{n}',j.round+1):X.doneB)}
     if(!track&&j.mode==='focus'&&!j.paused&&j.ends-j.now>=j.f*60000-30000){track={round:j.round,f:j.f,title:j.title,s:st.cfg.s};
       if(st.me.on&&(st.me.n||'').length>=2&&st.me.c){var tr=track;rpc('study_start',{p_min:j.f}).then(function(t){tr.tk=t}).catch(function(){})}}
     if(track&&j.round>track.round){addLog(track.f,track.s);addHist({t:Date.now(),m:track.f,s:track.s,k:'👥 '+track.title,dn:0,d:null,room:1});if(track.tk)send(track.tk,track.f);toast(X.r_done);track=null;stats()}
     else if(track&&j.mode==='idle')track=null;
-    prev={mode:j.mode,round:j.round};renderRoom()}
+    prev={mode:j.mode,round:j.round};
+    st.rooms=[{c:j.code,t:j.title}].concat(st.rooms.filter(function(x){return x.c!==j.code})).slice(0,5);
+    renderRoom()}
   function renderRoom(){if(!R||tab!=='room')return;$('stcard').className='card stmain inroom';var host=!!st.hk[R.code],now=Date.now()+off,dur=R.mode==='idle'?R.f*60000:R.dur,left=R.mode==='idle'?dur:R.paused?R.left:R.ends-now;
     if(R.mode!=='idle'&&!R.paused&&left<=0&&Date.now()-lastPoll>2500)poll();
     var lbl=R.mode==='focus'?X.focus:R.mode==='break'?(R.round%4===0?X.long:X.brk):X.focus;
@@ -408,13 +424,145 @@ JS = r"""
     $('strctl').innerHTML=R.mode==='idle'?'<button type="button" class="btn p" data-a="start">'+esc(X.start)+'</button>'
       :'<button type="button" class="btn p" data-a="'+(R.paused?'resume':'pause')+'">'+esc(R.paused?X.resume:X.pause)+'</button><button type="button" class="btn s" data-a="skip">'+esc(X.r_skip)+'</button><button type="button" class="btn s" data-a="reset">'+esc(X.reset)+'</button>';
     $('strpn').textContent=X.r_people.replace('{n}',R.people.length);
-    $('strpl').innerHTML=R.people.map(function(p){var me=p.n===st.me.n&&p.c===(st.me.c||'guest');return '<span class="'+(me?'me':'')+'"><i>'+esc((p.n||'?').charAt(0).toUpperCase())+'</i>'+esc(p.n)+(p.c==='guest'?'':' <small>'+esc(p.c)+'</small>')+'</span>'}).join('');
+    $('strpl').innerHTML=R.people.map(function(p){var me=p.me||(p.n===st.me.n&&p.c===(st.me.c||'guest'));return '<span class="'+(me?'me':'')+'"><i>'+esc((p.n||'?').charAt(0).toUpperCase())+'</i>'+esc(p.n)+(p.c==='guest'?'':' <small>'+esc(p.c)+'</small>')+(p.m?' <em>'+p.m+'′</em>':'')+(host&&!me&&p.id?'<button type="button" data-hand="'+esc(p.id)+'" data-n="'+esc(p.n)+'" title="'+esc(X.r_make)+'" aria-label="'+esc(X.r_make)+'">👑</button>':'')+'</span>'}).join('');
+    var tp=R.top||[];$('strtopw').hidden=!tp.length;$('strtop').innerHTML=tp.map(function(p,k){return '<li><span>'+(k<3?['🥇','🥈','🥉'][k]:k+1)+'</span><b>'+esc(p.n)+'</b><small>'+(p.c==='guest'?'':esc(p.c))+'</small><em>'+fh(p.m)+'</em></li>'}).join('');
+    var kp=$('strkeepw');kp.hidden=!(host&&isStaff());$('strkeep').checked=!!R.keep;$('strkept').hidden=!R.keep;
     document.title=R.mode!=='idle'&&!R.paused?fmt(left)+' · '+lbl:D.title}
   document.addEventListener('visibilitychange',function(){if(!document.hidden){if(st.room&&tab==='room')poll();sync()}});
 
-  markPre();stats();draw();meTxt();board();
+  /* ---------- signed-in portal member (same browser): token + profile kept by the site header (acct.py) ---------- */
+  var AK='sb-giktgjvhfsijthmogjna-auth-token';
+  function lsg(k){try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}}
+  function token(){var s=lsg(AK);if(!s||!s.access_token||!s.refresh_token)return Promise.resolve(null);
+    if(!s.expires_at||s.expires_at*1e3>Date.now()+6e4)return Promise.resolve(s.access_token);
+    return fetch(D.sb[0]+'/auth/v1/token?grant_type=refresh_token',{method:'POST',headers:{apikey:D.sb[1],'Content-Type':'application/json'},body:JSON.stringify({refresh_token:s.refresh_token})})
+      .then(function(r){if(r.status===400||r.status===401)return null;return r.ok?r.json():'keep'})
+      .then(function(n){if(n==='keep')return s.access_token;if(!n)return null;if(!n.expires_at)n.expires_at=Math.floor(Date.now()/1e3)+(n.expires_in||3600);try{localStorage.setItem(AK,JSON.stringify(n))}catch(e){}return n.access_token})
+      .catch(function(){return s.access_token})}
+  function rpcA(f,a){return token().then(function(tk){if(!tk)throw {message:'not_signed_in'};
+    return fetch(U+f,{method:'POST',headers:{'Content-Type':'application/json',apikey:D.sb[1],Authorization:'Bearer '+tk},body:JSON.stringify(a||{})}).then(function(r){if(!r.ok)return r.json().then(function(j){throw j},function(){throw r});return r.text().then(function(x){return x?JSON.parse(x):null})})})}
+  function who(){var s=lsg(AK),m=lsg('kq-me');return s&&s.access_token&&m&&m.id&&(m.role==='student'||m.role==='teacher'||m.role==='admin')?m:null}
+  function isStaff(){var m=who();return !!m&&(m.role==='teacher'||m.role==='admin')}
+
+  /* ---------- account sync (portal/sql/48-study-plus.sql) ---------- */
+  var SY={on:false,t:null,at:0,err:false,busy:false};
+  function pack(){return {v:1,log:st.log,hist:st.hist,bdg:st.bdg||{},exam:st.exam,plan:st.plan||{},cfg:{goal:st.cfg.goal,f:st.cfg.f,b:st.cfg.b,l:st.cfg.l}}}
+  function merge(r){if(!r||typeof r!=='object')return;
+    var L=r.log||{};for(var d in L){if(!/^\d{4}-\d\d-\d\d$/.test(d))continue;var a=st.log[d]||(st.log[d]={}),b=L[d]||{};for(var k in b){var v=+b[k]||0;if(v>(+a[k]||0))a[k]=v}}
+    var seen={};st.hist.forEach(function(h){seen[h.t]=h});
+    (r.hist||[]).forEach(function(h){if(!h||!h.t)return;var m=seen[h.t];if(!m){st.hist.push(h);seen[h.t]=h}else if(!m.d&&h.d)m.d=h.d});
+    st.hist.sort(function(x,y){return x.t-y.t});if(st.hist.length>400)st.hist=st.hist.slice(-400);
+    st.bdg=st.bdg||{};var rb=r.bdg||{};for(var k2 in rb)if(!st.bdg[k2]||rb[k2]<st.bdg[k2])st.bdg[k2]=rb[k2];
+    if(r.exam&&r.exam.d&&!(st.exam&&st.exam.d))st.exam=r.exam;
+    if(r.plan&&r.plan.at&&(!st.plan||!st.plan.at||r.plan.at>st.plan.at))st.plan=r.plan;
+    if(r.cfg&&r.cfg.goal&&!st.goalSet)st.cfg.goal=r.cfg.goal}
+  function dirty(){if(!SY||!SY.on)return;clearTimeout(SY.t);SY.t=setTimeout(push,4000)}
+  function push(){if(!SY.on)return;SY.busy=true;accDraw();rpcA('study_sync_put',{p_data:pack()}).then(function(){SY.at=Date.now();SY.err=false;SY.busy=false;accDraw()}).catch(function(){SY.err=true;SY.busy=false;accDraw()})}
+  function pull(){if(!who())return Promise.resolve();SY.on=true;SY.busy=true;accDraw();
+    return rpcA('study_sync_get').then(function(j){if(j&&j.data)merge(j.data);save();stats();exInit();SY.busy=false;push()}).catch(function(){SY.err=true;SY.busy=false;accDraw()})}
+  function ago(t){var s=Math.round((Date.now()-t)/1000);return s<60?'<1 '+X.min:s<3600?Math.round(s/60)+' '+X.min:fh(Math.round(s/60))}
+  function accDraw(){var m=who();$('stacc').classList.toggle('in',!!m);$('staccout').hidden=!!m;$('staccin').hidden=!m;if(!m)return;
+    $('staccn').textContent=X.acc_on.replace('{n}',m.name+(m.cls?' · '+m.cls:''));
+    $('staccs').textContent=SY.busy?X.acc_syncing:SY.err?X.acc_err:SY.at?X.acc_sync.replace('{t}',ago(SY.at)):'';
+    $('staccs').className='stacs'+(SY.err?' bad':'')}
+  $('staccl').href='/portal/index.html?lang='+D.lang+'&next='+encodeURIComponent(location.pathname);
+  /* Telegram reminder */
+  var rmt=$('strmt'),rmd=$('strmd'),RM={tg:false,at:'',days:127};
+  var opts='<option value="">'+esc(X.rem_off)+'</option>';for(var hh=7;hh<=21;hh++)['00','30'].forEach(function(mm){opts+='<option>'+('0'+hh).slice(-2)+':'+mm+'</option>'});rmt.innerHTML=opts;
+  rmd.innerHTML=X.wd.map(function(w,i){return '<button type="button" data-b="'+i+'">'+esc(w)+'</button>'}).join('');
+  function remDraw(){[].forEach.call(rmd.children,function(b){b.classList.toggle('on',!!(RM.days&(1<<+b.dataset.b)))});rmt.value=RM.at||'';
+    $('sttg').hidden=RM.tg;$('sttgok').hidden=!RM.tg;$('strem').classList.toggle('notg',!RM.tg)}
+  rmd.onclick=function(e){var b=e.target.closest('button');if(!b)return;var x=RM.days^(1<<+b.dataset.b);if(x)RM.days=x;remDraw()};
+  $('strems').onclick=function(){rpcA('study_reminder_set',{p_at:rmt.value,p_days:RM.days}).then(function(){RM.at=rmt.value;toast(X.rem_saved)}).catch(function(){toast(X.acc_err)})};
+  function remLoad(){if(!who())return;rpcA('study_reminder_get').then(function(j){if(!j)return;RM.tg=!!j.tg;RM.at=j.at||'';RM.days=j.days||127;remDraw()}).catch(function(){})}
+  $('sttgb').onclick=function(){var w=window.open('','_blank');
+    Promise.all([token().then(function(tk){return fetch(D.sb[0]+'/functions/v1/notify',{method:'POST',headers:{apikey:D.sb[1],Authorization:'Bearer '+tk,'Content-Type':'application/json'},body:JSON.stringify({action:'bot'})}).then(function(r){return r.json()})}),rpcA('telegram_link_code')])
+    .then(function(a){if(!a[0]||!a[0].username||!a[1])throw 0;w.location='https://t.me/'+a[0].username+'?start='+a[1];$('sttgw').hidden=false}).catch(function(){if(w)w.close();toast(X.acc_err)})};
+  document.addEventListener('visibilitychange',function(){if(!document.hidden&&who()){remLoad();if(Date.now()-SY.at>3e5)pull()}});
+  /* backup */
+  $('stbkx').onclick=function(){var b=new Blob([JSON.stringify({kind:'kegeyliqm-study',at:Date.now(),data:pack()},null,1)],{type:'application/json'}),a=document.createElement('a');
+    a.href=URL.createObjectURL(b);a.download='study-timer-'+dk()+'.json';document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},500)};
+  $('stbki').onclick=function(){$('stbkf').click()};
+  $('stbkf').onchange=function(){var f=this.files[0];if(!f)return;var r=new FileReader();r.onload=function(){try{var j=JSON.parse(r.result);if(!j||j.kind!=='kegeyliqm-study'||!j.data)throw 0;merge(j.data);save();stats();exInit();toast(X.bk_ok)}catch(e){toast(X.bk_bad)}};r.readAsText(f);this.value=''};
+
+  /* ---------- weekly plan ---------- */
+  function monday(){var d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-((d.getDay()+6)%7));return d}
+  function skey(s){return s===''||s==null||s==='g'?'g':String(s)}
+  function sname(k){return k==='g'?{n:X.gen,c:'#64748b'}:S[+k]||{n:X.gen,c:'#64748b'}}
+  if(!st.plan||typeof st.plan!=='object')st.plan={};if(!st.plan.items)st.plan.items={};
+  var pa=$('stpla');
+  function plan(){var it=st.plan.items,m0=monday().getTime(),done={};st.hist.forEach(function(h){if(h.t>=m0){var k=skey(h.s);done[k]=(done[k]||0)+1}});
+    var keys=Object.keys(it).filter(function(k){return it[k]>0}),A=0,B=0;
+    pa.innerHTML='<option value="">'+esc(X.pl_add)+'</option>'+['g'].concat(S.map(function(_,i){return String(i)})).filter(function(k){return !it[k]}).map(function(k){return '<option value="'+k+'">'+esc(sname(k).n)+'</option>'}).join('');
+    $('stpll').innerHTML=keys.length?keys.map(function(k){var s=sname(k),d=done[k]||0,n=it[k];A+=Math.min(d,n);B+=n;var p=Math.min(100,Math.round(d/n*100));
+      return '<li style="--sc:'+s.c+'" class="'+(d>=n?'ok':'')+'"><div class="stplt"><b>'+esc(s.n)+'</b><span>'+d+' / '+n+' 🍅</span></div><div class="stplb"><i style="width:'+p+'%"></i></div>'
+        +'<div class="stpls"><button type="button" data-k="'+k+'" data-d="-1" aria-label="−">−</button><button type="button" data-k="'+k+'" data-d="1" aria-label="+">+</button></div></li>'}).join(''):'<li class="none">'+esc(X.pl_empty)+'</li>';
+    var left=7-((new Date().getDay()+6)%7),rest=Math.max(0,B-A);
+    $('stplx').innerHTML=keys.length?'<b>'+esc(X.pl_tot.replace('{a}',A).replace('{b}',B).replace('{h}',fh(B*st.cfg.f)))+'</b> '+esc(rest?X.pl_left.replace('{d}',left).replace('{n}',Math.ceil(rest/left)):X.pl_done):''}
+  pa.onchange=function(){if(!pa.value)return;st.plan.items[pa.value]=5;st.plan.at=Date.now();save();plan()};
+  $('stpll').onclick=function(e){var b=e.target.closest('button[data-k]');if(!b)return;var k=b.dataset.k,n=(st.plan.items[k]||0)+(+b.dataset.d);if(n<=0)delete st.plan.items[k];else st.plan.items[k]=Math.min(60,n);st.plan.at=Date.now();save();plan()};
+
+  /* ---------- study calendar (heat map, 53 weeks) ---------- */
+  var hmFirst=true;
+  function heat(){var g=$('sthmg'),end=new Date();end.setHours(0,0,0,0);var start=new Date(end);start.setDate(start.getDate()-((end.getDay()+6)%7)-52*7);
+    var cells='',months='',tot=0,lastM=-1;
+    for(var w=0;w<53;w++){var col='',d0=new Date(start);d0.setDate(d0.getDate()+w*7);
+      if(d0.getMonth()!==lastM&&d0.getDate()<=7){months+='<span style="grid-column:'+(w+1)+'">'+esc(X.mo[d0.getMonth()])+'</span>';lastM=d0.getMonth()}
+      for(var r=0;r<7;r++){var d=new Date(start);d.setDate(d.getDate()+w*7+r);if(d>end){col+='<i class="x"></i>';continue}
+        var m=sum(st.log[dk(d)]||{});tot+=m;var lv=!m?0:m<30?1:m<60?2:m<120?3:4;
+        col+='<i class="l'+lv+'" title="'+dk(d)+' · '+(m?fh(m):'0')+'"></i>'}
+      cells+='<div>'+col+'</div>'}
+    g.innerHTML='<div class="sthmm">'+months+'</div><div class="sthmc">'+cells+'</div>';
+    $('sthmd').innerHTML=X.wd.map(function(w,i){return '<span>'+(i%2?'':esc(w))+'</span>'}).join('');
+    $('sthms').textContent=X.hm_sum.replace('{t}',fh(tot)).replace('{s}',bestStreak());
+    if(hmFirst){hmFirst=false;var sc=$('sthmw');setTimeout(function(){sc.scrollLeft=sc.scrollWidth},50)}}
+
+  /* ---------- focus mode (full screen) ---------- */
+  var FM=$('stfm');
+  function fmOpen(){FM.hidden=false;document.body.classList.add('stfm-on');try{if(FM.requestFullscreen)FM.requestFullscreen().catch(function(){})}catch(e){}fmTick()}
+  function fmClose(){FM.hidden=true;document.body.classList.remove('stfm-on');try{if(document.fullscreenElement)document.exitFullscreen()}catch(e){}}
+  $('stfmo').onclick=fmOpen;$('strfmo').onclick=fmOpen;$('stfmx').onclick=fmClose;
+  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!FM.hidden)fmClose()});
+  document.addEventListener('fullscreenchange',function(){if(!document.fullscreenElement&&!FM.hidden)fmClose()});
+  $('stfmgo').onclick=function(){if(tab==='solo')$('stgo').click();else{var b=$('strctl').querySelector('button[data-a]');if(b)b.click()}};
+  function fmTick(){if(FM.hidden)return;var solo=tab==='solo',src=solo?['stmode','sttime','sttnow','stcyc']:['strmode','strtime','strround',null];
+    $('stfmm').textContent=$(src[0]).textContent;$('stfmt').textContent=$(src[1]).textContent;$('stfmk').textContent=$(src[2]).textContent;
+    $('stfmd').innerHTML=src[3]?$(src[3]).querySelector('span').outerHTML:'';
+    var brk=solo?!!(st.run&&st.run.m!=='focus'):!!(R&&R.mode==='break');FM.classList.toggle('brk',brk);
+    var g=$('stfmgo');if(solo){g.hidden=false;g.textContent=$('stgo').textContent}else{var b=$('strctl').querySelector('button[data-a]');g.hidden=!b||$('strctl').hidden;if(b)g.textContent=b.textContent}}
+
+  /* ---------- install as an app ---------- */
+  var BIP=null,standalone=window.matchMedia&&matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+  function instShow(kind){if(standalone||(st.instNo&&Date.now()-st.instNo<14*864e5))return;$('stinst').hidden=false;$('stinb').hidden=kind!=='prompt';$('stinios').hidden=kind!=='ios'}
+  window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();BIP=e;instShow('prompt')});
+  if(/iphone|ipad|ipod/i.test(navigator.userAgent)&&!standalone)instShow('ios');
+  $('stinb').onclick=function(){if(!BIP)return;BIP.prompt();BIP.userChoice.then(function(){BIP=null;$('stinst').hidden=true})};
+  $('stinl').onclick=function(){st.instNo=Date.now();save();$('stinst').hidden=true};
+  window.addEventListener('appinstalled',function(){$('stinst').hidden=true});
+
+  /* ---------- teacher view (staff only, study_staff_overview) ---------- */
+  var TV=null;
+  function tvInit(){if(!isStaff())return;$('sttv').hidden=false;var c=$('sttvc');c.innerHTML='<option value="">'+esc(X.tv_all)+'</option>'+D.cl.map(function(x){return '<option>'+esc(x)+'</option>'}).join('');c.onchange=tvLoad;tvLoad()}
+  function tvLoad(){$('sttvb').innerHTML='<p class="note">…</p>';rpcA('study_staff_overview',{p_class:$('sttvc').value||null}).then(function(j){TV=j;tvDraw()}).catch(function(){$('sttvb').innerHTML='<p class="note">'+esc(X.r_err)+'</p>'})}
+  function tvDraw(){var j=TV,b=j.board||{},p=j.board_prev||{};
+    function tile(v,l,sub){return '<div><b>'+v+'</b><span>'+esc(l)+'</span>'+(sub?'<small>'+esc(sub)+'</small>':'')+'</div>'}
+    var h='<div class="sttvu">'+tile(b.players||0,X.tv_u_pl,X.tv_prev.replace('{n}',p.players||0))+tile(Math.round((b.minutes||0)/6)/10,X.tv_u_h,X.tv_prev.replace('{n}',Math.round((p.minutes||0)/6)/10))
+      +tile(b.sessions||0,X.tv_u_s,X.tv_prev.replace('{n}',p.sessions||0))+tile(j.synced||0,X.tv_u_sync)+tile(j.reminders||0,X.tv_u_rem)+tile(j.rooms||0,X.tv_u_rooms)+'</div>';
+    var cl=j.classes||[],mx=Math.max.apply(null,cl.map(function(c){return c.m7}).concat([1]));
+    if(cl.length)h+='<h3>'+esc(X.tv_cls)+'</h3><ul class="sttvcl">'+cl.map(function(c){return '<li><b>'+esc(c.c||'—')+'</b><div class="slbar"><i style="width:'+Math.round(100*c.m7/mx)+'%"></i></div><em>'+fh(c.m7)+'</em><small>'+esc(X.tv_act.replace('{a}',c.active).replace('{n}',c.n))+'</small></li>'}).join('')+'</ul>';
+    var s=j.students||[];
+    h+=s.length?'<div class="sttvt"><table><thead><tr><th>'+esc(X.tv_c_n)+'</th><th>'+esc(X.tv_c_t)+'</th><th>'+esc(X.tv_c_w)+'</th><th>'+esc(X.tv_c_d)+'</th><th>'+esc(X.tv_c_l)+'</th></tr></thead><tbody>'
+      +s.map(function(r){return '<tr class="'+(r.m7?'':'idle')+'"><td><b>'+esc(r.n)+'</b><small>'+esc(r.c)+'</small></td><td>'+(r.m0?fh(r.m0):'—')+'</td><td><b>'+(r.m7?fh(r.m7):'—')+'</b></td><td><span class="sttvd">'+Array.apply(null,Array(7)).map(function(_,i){return '<i class="'+(i<r.d7?'on':'')+'"></i>'}).join('')+'</span></td><td>'+esc(r.last||'—')+'</td></tr>'}).join('')+'</tbody></table></div>'
+      +'<button type="button" class="btn s" id="sttvx">'+esc(X.tv_csv)+'</button>':'<p class="note">'+esc(X.tv_none)+'</p>';
+    $('sttvb').innerHTML=h;var x=$('sttvx');if(x)x.onclick=function(){var rows=[[X.tv_c_n,X.cls,X.tv_c_t,X.tv_c_w,X.tv_c_d,X.tv_c_l]].concat(s.map(function(r){return [r.n,r.c,r.m0,r.m7,r.d7,r.last||'']}));
+      var csv='﻿'+rows.map(function(r){return r.map(function(v){return '"'+String(v==null?'':v).replace(/"/g,'""')+'"'}).join(',')}).join('\r\n'),a=document.createElement('a');
+      a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='study-'+($('sttvc').value||'school')+'-'+dk()+'.csv';document.body.appendChild(a);a.click();setTimeout(function(){a.remove()},500)}}
+
+  var M0=who();if(M0&&!st.me.n&&M0.name){st.me.n=String(M0.name).slice(0,40);if(/^(5|6|7|8|9|10|11)-[A-D]$/.test(M0.cls||''))st.me.c=M0.cls;nm.value=st.me.n;cl.value=st.me.c||'';rn.value=st.me.n;rc.value=st.me.c||''}
+  markPre();stats();draw();meTxt();board();accDraw();recent();
+  if(who()){pull();remLoad();tvInit()}else setTimeout(function(){if(who()){accDraw();pull();remLoad();tvInit()}},2500);
   if(st.room)showTab('room');
-  setInterval(function(){if(tab==='solo'){if(st.run&&st.run.p==null)draw()}else renderRoom()},250);
+  setInterval(function(){if(tab==='solo'){if(st.run&&st.run.p==null)draw()}else renderRoom();fmTick()},250);
   setInterval(function(){if(!document.hidden&&!(st.run&&st.run.p==null))board()},60000);
 })();
 """
@@ -438,6 +586,7 @@ def body(i, up, subjects, classes=(), sb=("", "")):
             f'<div class="stcyc" id="stcyc" aria-live="polite"></div>'
             f'<label class="stl" for="stsubj">{T("subj")}</label><select id="stsubj"></select>'
             f'<div class="stbtns"><button type="button" class="btn p" id="stgo">{T("start")}</button><button type="button" class="btn s" id="streset" hidden>{T("reset")}</button><button type="button" class="btn s" id="stskip" hidden>{T("skip")}</button></div>'
+            f'<button type="button" class="stfmb1" id="stfmo">{T("fm")}</button>'
             f'<div class="stdis" id="stdis" hidden><button type="button" class="stdisb" id="stdisb">{T("distr")}</button>'
             f'<form id="stdisf" class="stdisf" hidden><input id="stdisi" maxlength="200" placeholder="{T("distr_ph")}" autocomplete="off"><button type="submit" class="btn p">+</button></form></div>'
             f'<div class="stcheck" id="stcheck" hidden><p>{T("check_q")}<b id="stcheckt"></b></p><div><button type="button" data-d="y">{T("yes")}</button><button type="button" data-d="p">{T("part")}</button><button type="button" data-d="n">{T("no")}</button></div></div>'
@@ -456,11 +605,15 @@ def body(i, up, subjects, classes=(), sb=("", "")):
             f'<div class="stror"><span>{T("or")}</span></div>'
             f'<form id="strmakef" class="strbox"><h3>{T("r_new")}</h3><label>{T("r_title")}<input id="strtitle" maxlength="60" placeholder="{T("r_title_ph")}"></label>'
             f'<label>{T("presets")}<select id="strpre"></select></label><button class="btn p" type="submit">{T("r_create")}</button></form>'
-            f'<p class="stmsg" id="strmsg" role="status"></p></div>'
-            f'<div id="strmin" hidden><div class="strhead"><div class="strcodew"><small>{T("r_code")}</small><b id="strcodeb"></b></div><div><h3 id="strtitleb"></h3><small id="strhost" hidden>{T("r_host")}</small></div></div>'
-            f'<div id="strcard" class="strin"><div class="stringw">{rg("string2")}<div class="strt"><small id="strmode"></small><b id="strtime">25:00</b><em id="strround"></em></div></div>'
+            f'<p class="stmsg" id="strmsg" role="status"></p><div class="strrecw" id="strrecw" hidden><h3>{T("r_recent")}</h3><div class="strrec" id="strrec"></div></div></div>'
+            f'<div id="strmin" hidden><div class="strhead"><div class="strcodew"><small>{T("r_code")}</small><b id="strcodeb"></b></div><div><h3 id="strtitleb"></h3><small id="strhost" hidden>{T("r_host")}</small> <small id="strkept" class="strkept" hidden>{T("r_kept")}</small></div></div>'
+            f'<div id="strcard" class="strin"><div class="strfx" id="strfx" aria-hidden="true"></div><div class="stringw">{rg("string2")}<div class="strt"><small id="strmode"></small><b id="strtime">25:00</b><em id="strround"></em></div></div>'
             f'<p class="strwait" id="strwait"></p><div class="stbtns" id="strctl" hidden></div></div>'
+            f'<div class="strrx" id="strrx" role="group" aria-label="👍">' + "".join(f'<button type="button">{e}</button>' for e in ("👍", "🔥", "💪", "👏", "🍅")) + '</div>'
+            f'<button type="button" class="stfmb1" id="strfmo">{T("fm")}</button>'
             f'<div class="strpeople"><b id="strpn"></b><div id="strpl" class="strchips"></div></div>'
+            f'<div class="strtopw" id="strtopw" hidden><h3>{T("r_top")}</h3><ol class="strtop" id="strtop"></ol></div>'
+            f'<label class="stwl strkeepw" id="strkeepw" hidden><input type="checkbox" id="strkeep"> {T("r_keep")}</label>'
             f'<div class="stbtns"><button type="button" class="btn s" id="strinv">{T("r_invite")}</button><button type="button" class="btn s" id="strleave">{T("r_leave")}</button><button type="button" class="btn s strdanger" id="strclose" hidden>{T("r_close")}</button></div></div></div>')
     seg = f'<div class="stseg" id="stseg" role="tablist"><button type="button" role="tab" class="on" aria-selected="true" data-v="solo">{T("solo")}</button><button type="button" role="tab" aria-selected="false" data-v="room">{T("roomtab")}</button></div>'
     goal = (f'<div class="card stgoal" id="stgoal"><div class="stgh"><h3>🎯 {T("goal_h")}</h3><div class="stgoalb" id="stgoalb" role="group" aria-label="{T("goal_set")}"></div></div>'
@@ -470,11 +623,30 @@ def body(i, up, subjects, classes=(), sb=("", "")):
              f'<h3>{T("todo_h")}</h3><ul class="sttoday" id="sttoday"></ul>'
              f'<h3>{T("week")}</h3><div class="stbars" id="stbars"></div><h3>{T("bysubj")}</h3><ul class="stsubjs" id="stsubjs"></ul>'
              f'<button type="button" class="stclr" id="stclear">{T("clear")}</button></div>')
+    plan = (f'<section class="card stplan"><h2>{T("pl_h")}</h2><p class="note">{T("pl_p")}</p><ul class="stpll" id="stpll"></ul>'
+            f'<select id="stpla" class="stpla" aria-label="{T("pl_add")}"></select><p class="stplx" id="stplx"></p></section>')
+    heat = (f'<section class="card sthm"><div class="stbh"><h2>{T("hm_h")}</h2><small id="sthms"></small></div>'
+            f'<div class="sthmbox"><div class="sthmd" id="sthmd" aria-hidden="true"></div><div class="sthmw" id="sthmw"><div class="sthmg" id="sthmg"></div></div></div>'
+            f'<div class="sthml">{T("hm_less")}<i class="l0"></i><i class="l1"></i><i class="l2"></i><i class="l3"></i><i class="l4"></i>{T("hm_more")}</div></section>')
+    acc = (f'<section class="card stacc" id="stacc"><h2>{T("acc_h")}</h2>'
+           f'<div id="staccout"><p>{T("acc_out")}</p><a class="btn p" id="staccl" href="/portal/">{T("acc_in")}</a></div>'
+           f'<div id="staccin" hidden><p class="stacn"><b id="staccn"></b><small class="stacs" id="staccs"></small></p><p class="note">🔒 {T("acc_priv")}</p>'
+           f'<div class="strem" id="strem"><h3>{T("rem_h")}</h3><p class="note">{T("rem_p")}</p>'
+           f'<div class="sttg" id="sttg" hidden><span>{T("tg_no")}</span> <button type="button" class="btn s" id="sttgb">✈️ {T("tg_btn")}</button><small id="sttgw" hidden>{T("tg_wait")}</small></div>'
+           f'<p class="sttgok" id="sttgok" hidden>{T("tg_ok")}</p>'
+           f'<div class="stremr"><select id="strmt" aria-label="{T("rem_h")}"></select><div class="strmd" id="strmd" role="group"></div><button type="button" class="btn p" id="strems">{T("rem_save")}</button></div></div></div>'
+           f'<div class="stbk"><h3>{T("bk_h")}</h3><p class="note">{T("bk_p")}</p><div class="stbtns"><button type="button" class="btn s" id="stbkx">{T("bk_ex")}</button><button type="button" class="btn s" id="stbki">{T("bk_im")}</button></div>'
+           f'<input type="file" id="stbkf" accept="application/json,.json" hidden></div></section>')
+    tv = (f'<section class="card sttv" id="sttv" hidden><div class="stbh"><h2>{T("tv_h")}</h2><select id="sttvc" aria-label="{T("cls")}"></select></div><p class="note">{T("tv_p")}</p><div id="sttvb"></div></section>')
+    inst = (f'<div class="stinst" id="stinst" hidden><span class="stini">📲</span><div><b>{T("in_h")}</b><small>{T("in_p")}</small><small id="stinios" hidden>{T("in_ios")}</small></div>'
+            f'<button type="button" class="btn p" id="stinb" hidden>{T("in_btn")}</button><button type="button" class="stinl" id="stinl" aria-label="{T("in_later")}">✕</button></div>')
+    fm = (f'<div class="stfm" id="stfm" hidden><button type="button" class="stfmx" id="stfmx">{T("fm_exit")}</button><div class="stfmc"><small id="stfmm"></small><b id="stfmt"></b><em id="stfmk"></em><div class="stfmd" id="stfmd"></div></div>'
+          f'<button type="button" class="btn p stfmgo" id="stfmgo"></button></div>')
     extra = (f'<div class="stgrid2"><section class="card stexam"><h2>{T("exam_h")}</h2><div class="strow2"><label>{T("exam_n")}<input id="stexn" maxlength="40" placeholder="{T("exam_nph")}"></label>'
-             f'<label>{T("exam_d")}<input id="stexd" type="date"></label></div><div id="stexo"></div></section>'
+             f'<label>{T("exam_d")}<input id="stexd" type="date"></label></div><div id="stexo"></div></section>' + plan + '</div>' + heat + '<div class="stgrid2">'
              f'<section class="card streport"><h2>{T("report_h")}</h2><p class="note">{T("report_p")}</p><pre id="strep" class="strep"></pre>'
-             f'<div class="stbtns"><button type="button" class="btn p" id="strepsh">📤 {T("share")}</button><button type="button" class="btn s" id="strepcp">{T("copy")}</button></div></section></div>'
-             f'<section class="card stbadges"><div class="stbh"><h2>{T("badges_h")}</h2><small id="stbadgep"></small></div><ul class="stbadgel" id="stbadgel"></ul></section>')
+             f'<div class="stbtns"><button type="button" class="btn p" id="strepsh">📤 {T("share")}</button><button type="button" class="btn s" id="strepcp">{T("copy")}</button></div></section>' + acc + '</div>'
+             f'<section class="card stbadges"><div class="stbh"><h2>{T("badges_h")}</h2><small id="stbadgep"></small></div><ul class="stbadgel" id="stbadgel"></ul></section>' + tv)
     board = (f'<section class="card slboard" aria-labelledby="slh"><div class="slhead"><div><h2 id="slh">🏅 {T("board")}</h2><p class="note">{T("board_p")}</p></div>'
              f'<div class="sltabs" id="slkind"><button type="button" class="on" data-v="p">{T("people")}</button><button type="button" data-v="c">{T("classes")}</button></div>'
              f'<div class="sltabs" id="slper"><button type="button" data-v="day">{T("pday")}</button><button type="button" class="on" data-v="week">{T("pweek")}</button><button type="button" data-v="all">{T("pall")}</button></div></div>'
@@ -486,6 +658,73 @@ def body(i, up, subjects, classes=(), sb=("", "")):
              f'<div><h3>{T("how_h")}</h3><ol class="ststeps">' + "".join(f"<li>{x}</li>" for x in T("how")) + '</ol></div>'
              f'<div><h3>{T("ben_h")}</h3><ul class="stben">' + "".join(f"<li><b>{a}</b><span>{b}</span></li>" for a, b in T("ben")) + '</ul></div></div>'
              f'<h3>{T("tips_h")}</h3><ul class="sttips">' + "".join(f"<li>{x}</li>" for x in T("tips")) + '</ul></section>')
-    return (f'<p class="lead2">{LEAD[i]}</p>{seg}<div class="stwrap"><div class="card stmain" id="stcard">{solo}{room}</div><div class="ststack">{goal}{statc}</div></div>'
-            f'{extra}{board}{guide}<div class="sttoast" id="sttoast" role="status" aria-live="polite"></div>'
+    return (f'<p class="lead2">{LEAD[i]}</p>{inst}{seg}<div class="stwrap"><div class="card stmain" id="stcard">{solo}{room}</div><div class="ststack">{goal}{statc}</div></div>'
+             f'{extra}{board}{guide}{fm}<div class="sttoast" id="sttoast" role="status" aria-live="polite"></div>'
             f'<script id="stdata" type="application/json">{data}</script><script>{JS}</script>')
+
+# ---- texts for account sync, reminders, backup, focus mode, calendar, weekly plan, install, teacher view, room extras ----
+UI.update({
+ "acc_h": ("☁️ Akkaunt", "☁️ Your account", "☁️ Akkaunt", "☁️ Аккаунт"),
+ "acc_out": ("Portalǵa kirsańız, statistikańız hár qanday telefonda saqlanadı hám Telegram eslatpası isleydi.", "Sign in to the portal to keep your stats on any phone and get Telegram reminders.", "Portalga kirsangiz, statistikangiz istalgan telefonda saqlanadi va Telegram eslatmasi ishlaydi.", "Войдите в портал — статистика сохранится на любом телефоне и заработают напоминания в Telegram."),
+ "acc_in": ("Portalǵa kiriw", "Sign in to the portal", "Portalga kirish", "Войти в портал"),
+ "acc_on": ("{n} akkauntına saqlanadı", "Saved to {n}’s account", "{n} akkauntiga saqlanadi", "Сохраняется в аккаунт: {n}"),
+ "acc_sync": ("Sońǵı sinxronlaw: {t}", "Last synced: {t}", "Oxirgi sinxronlash: {t}", "Синхронизировано: {t}"),
+ "acc_syncing": ("Sinxronlanıp atır…", "Syncing…", "Sinxronlanmoqda…", "Синхронизация…"),
+ "acc_err": ("Sinxronlaw bolmadı — keyin qayta urınamız.", "Couldn’t sync — will try again later.", "Sinxronlab bo‘lmadi — keyinroq qayta urinamiz.", "Не удалось синхронизировать — попробуем позже."),
+ "acc_priv": ("Muǵallimler tek oqıw waqtıńızdı (minutlar) kóre aladı. Wazıypalar hám jazbalar tek sizde.", "Teachers can see only your study time (minutes). Your tasks and notes stay private.", "O‘qituvchilar faqat o‘qish vaqtingizni (daqiqalar) ko‘ra oladi. Vazifa va yozuvlar faqat sizda.", "Учителя видят только ваше время учёбы (минуты). Задания и заметки видны только вам."),
+ "rem_h": ("🔔 Telegram eslatpası", "🔔 Telegram reminder", "🔔 Telegram eslatmasi", "🔔 Напоминание в Telegram"),
+ "rem_p": ("Tańlaǵan waqıtta bot «Oqıw waqtı!» dep jazadı. Kúnlik maqset orınlanǵan bolsa, jazbaydı.", "The bot writes “Time to study!” at your time. If today’s goal is already done, it stays quiet.", "Tanlangan vaqtda bot «O‘qish vaqti!» deb yozadi. Kunlik maqsad bajarilgan bo‘lsa, yozmaydi.", "Бот напишет «Время учиться!» в выбранное время. Если цель дня уже выполнена, промолчит."),
+ "rem_off": ("Óshirilgen", "Off", "O‘chiq", "Выкл"), "rem_save": ("Saqlaw", "Save", "Saqlash", "Сохранить"),
+ "rem_saved": ("Eslatpa saqlandı ✓", "Reminder saved ✓", "Eslatma saqlandi ✓", "Напоминание сохранено ✓"),
+ "tg_no": ("Aldın Telegramdı jalǵań:", "First connect Telegram:", "Avval Telegramni ulang:", "Сначала подключите Telegram:"),
+ "tg_btn": ("Telegramdı jalǵaw", "Connect Telegram", "Telegramni ulash", "Подключить Telegram"),
+ "tg_wait": ("Botta «Start» túymesin basıń, keyin bul betke qaytıń.", "Press Start in the bot, then come back to this page.", "Botda «Start» tugmasini bosing, keyin shu sahifaga qayting.", "Нажмите «Start» в боте и вернитесь на эту страницу."),
+ "tg_ok": ("✅ Telegram jalǵanǵan", "✅ Telegram connected", "✅ Telegram ulangan", "✅ Telegram подключён"),
+ "wd": (("Dú", "Si", "Sá", "Pi", "Ju", "Sh", "Ye"), ("Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"), ("Du", "Se", "Ch", "Pa", "Ju", "Sh", "Ya"), ("Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Вс")),
+ "mo": (("Yan", "Fev", "Mar", "Apr", "May", "Iyn", "Iyl", "Avg", "Sen", "Okt", "Noy", "Dek"), ("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"),
+        ("Yan", "Fev", "Mar", "Apr", "May", "Iyn", "Iyl", "Avg", "Sen", "Okt", "Noy", "Dek"), ("Янв", "Фев", "Мар", "Апр", "Май", "Июн", "Июл", "Авг", "Сен", "Окт", "Ноя", "Дек")),
+ "bk_h": ("💾 Rezerv nusqa", "💾 Backup", "💾 Zaxira nusxa", "💾 Резервная копия"),
+ "bk_p": ("Barlıq maǵlıwmatlardı faylǵa saqlań yamasa basqa telefonǵa kóshiriń.", "Save all your data to a file, or move it to another phone.", "Barcha ma’lumotlarni faylga saqlang yoki boshqa telefonga ko‘chiring.", "Сохраните все данные в файл или перенесите на другой телефон."),
+ "bk_ex": ("⬇ Faylǵa saqlaw", "⬇ Export", "⬇ Faylga saqlash", "⬇ Экспорт"), "bk_im": ("⬆ Fayldan júklew", "⬆ Import", "⬆ Fayldan yuklash", "⬆ Импорт"),
+ "bk_ok": ("Maǵlıwmatlar qosıldı ✓", "Data imported ✓", "Ma’lumotlar qo‘shildi ✓", "Данные импортированы ✓"),
+ "bk_bad": ("Bul fayl oqıw taymeriniki emes.", "This isn’t a study timer file.", "Bu fayl o‘qish taymeriniki emas.", "Это не файл таймера учёбы."),
+ "fm": ("⛶ Dıqqat rejimi", "⛶ Focus mode", "⛶ Diqqat rejimi", "⛶ Режим фокуса"), "fm_exit": ("✕ Shıǵıw", "✕ Exit", "✕ Chiqish", "✕ Выйти"),
+ "hm_h": ("📅 Oqıw kalendarı", "📅 Study calendar", "📅 O‘qish kalendari", "📅 Календарь учёбы"),
+ "hm_sum": ("Sońǵı 12 ayda: {t} · eń uzın seriya: {s} kún", "Last 12 months: {t} · longest streak: {s} days", "So‘nggi 12 oyda: {t} · eng uzun seriya: {s} kun", "За 12 месяцев: {t} · самая длинная серия: {s} дн."),
+ "hm_less": ("Az", "Less", "Kam", "Меньше"), "hm_more": ("Kóp", "More", "Ko‘p", "Больше"),
+ "pl_h": ("🗓 Háptelik reje", "🗓 This week’s plan", "🗓 Haftalik reja", "🗓 План на неделю"),
+ "pl_p": ("Hár pánge neshe pomodoro? Tamamlanǵanları ózi esaplanadı.", "How many pomodoros per subject? Finished ones are counted for you.", "Har bir fanga nechta pomodoro? Bajarilganlari o‘zi hisoblanadi.", "Сколько помидоров на каждый предмет? Выполненные считаются сами."),
+ "pl_add": ("+ Pán qosıw", "+ Add subject", "+ Fan qo‘shish", "+ Добавить предмет"),
+ "pl_tot": ("Jámi: {a} / {b} pomodoro ({h})", "Total: {a} of {b} pomodoros ({h})", "Jami: {a} / {b} pomodoro ({h})", "Всего: {a} из {b} помидоров ({h})"),
+ "pl_empty": ("Reje bos. Pán qosıp, maqset qoyıń.", "No plan yet. Add a subject and set a target.", "Reja bo‘sh. Fan qo‘shib, maqsad qo‘ying.", "План пуст. Добавьте предмет и цель."),
+ "pl_left": ("Hápte pitkenshe {d} kún — kúnine ≈{n} pomodoro.", "{d} days left this week — about {n} pomodoros a day.", "Hafta tugashiga {d} kun — kuniga ≈{n} pomodoro.", "До конца недели {d} дн. — примерно {n} помидора в день."),
+ "pl_done": ("🎉 Háptelik reje orınlandı!", "🎉 Weekly plan done!", "🎉 Haftalik reja bajarildi!", "🎉 План на неделю выполнен!"),
+ "in_h": ("📲 Qosımsha retinde ornatıń", "📲 Install as an app", "📲 Ilova sifatida o‘rnating", "📲 Установите как приложение"),
+ "in_p": ("Taymer telefon ekranınan óz belgisi menen ashıladı.", "Open the timer from your home screen with its own icon.", "Taymer telefon ekranidan o‘z belgisi bilan ochiladi.", "Открывайте таймер с главного экрана, со своим значком."),
+ "in_btn": ("Ornatıw", "Install", "O‘rnatish", "Установить"),
+ "in_ios": ("iPhone: Safari'de ⬆ «Bólisiw» → «Bas ekranǵa».", "iPhone: in Safari tap ⬆ Share → “Add to Home Screen”.", "iPhone: Safari’da ⬆ «Ulashish» → «Bosh ekranga».", "iPhone: в Safari ⬆ «Поделиться» → «На экран „Домой“»."),
+ "in_later": ("Keyin", "Later", "Keyinroq", "Позже"),
+ "tv_h": ("👩‍🏫 Muǵallim ushın", "👩‍🏫 Teacher view", "👩‍🏫 O‘qituvchi uchun", "👩‍🏫 Для учителя"),
+ "tv_p": ("Portalǵa kirgen oqıwshılardıń oqıw waqtı (sońǵı 7 kún) hám mektep boyınsha sanlar. Tek muǵallimler kóredi.", "Study time of signed-in students (last 7 days) and school-wide numbers. Only staff see this.", "Portalga kirgan o‘quvchilarning o‘qish vaqti (so‘nggi 7 kun) va maktab bo‘yicha raqamlar. Faqat o‘qituvchilar ko‘radi.", "Время учёбы вошедших учеников (7 дней) и цифры по школе. Видят только сотрудники."),
+ "tv_all": ("Barlıq klasslar", "All classes", "Barcha sinflar", "Все классы"),
+ "tv_c_n": ("Oqıwshı", "Student", "O‘quvchi", "Ученик"), "tv_c_t": ("Búgin", "Today", "Bugun", "Сегодня"), "tv_c_w": ("7 kún", "7 days", "7 kun", "7 дней"),
+ "tv_c_d": ("Kúnler", "Days", "Kunlar", "Дни"), "tv_c_l": ("Sońǵı", "Last", "Oxirgi", "Последний"),
+ "tv_none": ("Házirshe hesh bir oqıwshı akkauntqa saqlamaǵan.", "No signed-in students have synced yet.", "Hozircha hech bir o‘quvchi akkauntga saqlamagan.", "Пока ни один ученик не синхронизировал."),
+ "tv_u_pl": ("Reyting qatnasıwshıları", "Leaderboard players", "Reyting ishtirokchilari", "Участники рейтинга"),
+ "tv_u_h": ("Oqıw saatı", "Study hours", "O‘qish soati", "Часы учёбы"), "tv_u_s": ("Pomodorolar", "Pomodoros", "Pomodorolar", "Помидоры"),
+ "tv_u_sync": ("Akkauntqa saqlaytuǵınlar", "Students syncing", "Akkauntga saqlaydiganlar", "Синхронизируют"),
+ "tv_u_rem": ("Telegram eslatpaları", "Telegram reminders", "Telegram eslatmalari", "Напоминания в Telegram"),
+ "tv_u_rooms": ("Bólmeler (7 kún)", "Rooms (7 days)", "Xonalar (7 kun)", "Комнаты (7 дней)"),
+ "tv_week": ("usı hápte", "this week", "shu hafta", "эта неделя"), "tv_prev": ("ótken hápte: {n}", "last week: {n}", "o‘tgan hafta: {n}", "прошлая неделя: {n}"),
+ "tv_cls": ("Klasslar (7 kún)", "Classes (7 days)", "Sinflar (7 kun)", "Классы (7 дней)"),
+ "tv_act": ("{a} / {n} aktiv", "{a} of {n} active", "{a} / {n} faol", "{a} из {n} активны"),
+ "tv_csv": ("⬇ Excel (CSV)", "⬇ Excel (CSV)", "⬇ Excel (CSV)", "⬇ Excel (CSV)"),
+ "r_top": ("🏆 Bólme reytingi", "🏆 Room top", "🏆 Xona reytingi", "🏆 Лучшие в комнате"),
+ "r_make_q": ("{n} bólme iyesi bolsın ba? Siz basqarıwdı joǵaltasız.", "Make {n} the host? You will lose the controls.", "{n} xona egasi bo‘lsinmi? Siz boshqaruvni yo‘qotasiz.", "Сделать {n} ведущим? Вы потеряете управление."),
+ "r_make": ("Bólme iyesi etiw", "Make host", "Xona egasi qilish", "Сделать ведущим"),
+ "r_handed": ("Basqarıw berildi.", "Host role handed over.", "Boshqaruv topshirildi.", "Управление передано."),
+ "r_now_host": ("👑 Endi siz bólme iyesisiz!", "👑 You are now the host!", "👑 Endi siz xona egasisiz!", "👑 Теперь вы ведущий!"),
+ "r_keep": ("📌 Turaqlı klass bólmesi (kod ózgermeydi)", "📌 Permanent class room (code never changes)", "📌 Doimiy sinf xonasi (kod o‘zgarmaydi)", "📌 Постоянная комната класса (код не меняется)"),
+ "r_kept": ("📌 Turaqlı bólme", "📌 Permanent room", "📌 Doimiy xona", "📌 Постоянная комната"),
+ "r_recent": ("Sońǵı bólmeler", "Recent rooms", "Oxirgi xonalar", "Недавние комнаты"),
+})
