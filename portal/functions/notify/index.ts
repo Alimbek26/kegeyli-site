@@ -74,6 +74,7 @@ const HEAD: Record<string, string> = {
   blog_return: "↩️ Jazba qaytarıldı · Maqola qaytarildi",
   blog_hide: "🙈 Jazba saytta jasırıldı · Maqola saytda yashirildi",
   blog_new: "📰 Blogta jańa jazba jarıyalandı · Blogda yangi maqola chiqdi",
+  chat_report: "🚩 Chatta shaǵım · Chatda shikoyat",
   blog_comment: "💬 Blogta jańa pikir · Blogda yangi izoh",
   forum_hidden: "🚩 Forumda jazba jasırıldı (3 shaǵım) · Forumda xabar yashirildi (3 shikoyat)",
 };

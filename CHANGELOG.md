@@ -2,6 +2,21 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-08: Student chat (portal/chat.html)
+- New "Chat" page in the portal (and "Oqıwshılar chatı" in the website's Oqıwshılarǵa menu, which opens it).
+  Rooms: one per class (its students + class teacher), 5 school-wide topic rooms (Free talk, Lessons, Olympiads,
+  IELTS/SAT, Universities), and private chats between two students.
+- Safety: private chats only student ↔ student (teachers/staff cannot start one with a student); the admin can open
+  private chats for safety but not write in them (students are told on the page); block a student; Report button
+  (3 reports hide a message, the admin is told at once); phone numbers / rude words / more than 2 links refused;
+  8 messages per 30 seconds at most.
+- Moderators: the admin everywhere, class teachers in their class room, any teacher in topic rooms: delete, hide,
+  mute a student (hours), "Reports" list. Messages are kept until deleted (`chat_cleanup(days)` exists, not scheduled).
+- New messages appear live (Supabase Realtime) and are also checked every 8 seconds; unread counts per room.
+- Check: run portal/sql/40-chat.sql in the Supabase SQL Editor, then `notify pgrst, 'reload schema';`. Open
+  portal → Chat: your class room and the topic rooms are listed. Tests: `sh portal/tests/run.sh` (rls/40, 29 checks),
+  `python3 portal/tests/ui/check_chat.py`.
+
 ## 2026-12-08: Blog page is calmer: "What is a blog and why write?" has its own page
 - The long explainer (what a blog is, why write, how it works, tips, rules) no longer opens on kegeyliqm.uz/blog/.
   The blog page now shows only one small link "📖 Blog degen ne hám nege jazıw kerek? →", and the posts come right after.

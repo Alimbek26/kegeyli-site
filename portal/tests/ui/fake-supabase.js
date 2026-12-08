@@ -54,6 +54,7 @@
     else if (name === 'my_student_id') data = (tables.students.find(x => x.profile_id === ME.id) || {}).id || null;
     else if (name === 'uni_school_history') data = [{ applied: 3, offers: 2, enrolled: 1, last_year: 2026 }];
     else if (name === 'uni_recommenders') data = [{ id: '00000000-0000-0000-0000-0000000000c1', full_name: 'Muǵallimova Gúlnara', subject: 'Matematika' }, { id: '00000000-0000-0000-0000-0000000000a1', full_name: 'Alimbek Jumamuratov', job_title: 'Maslahatshı' }];
+    else if (window.__RPCFN && window.__RPCFN[name]) { const r = window.__RPCFN[name](a); if (r && r.__error) { window.__RPC = (window.__RPC || []).concat([{ name, a }]); return Promise.resolve({ data: null, error: r.__error }); } data = r; }   // per-test answers (check_chat.py)
     window.__RPC = (window.__RPC || []).concat([{ name, a }]);
     return Promise.resolve({ data, error: null });
   }
