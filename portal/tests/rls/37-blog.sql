@@ -2,6 +2,8 @@
 -- a1 admin · c1 class teacher of 10-T · c2 another teacher · d1 student in 10-T · d2 another student
 begin;
 reset role;
+-- these checks are about the "teacher approves first" way (sql/39 can switch that off)
+do $$ begin if to_regclass('public.blog_settings') is not null then update public.blog_settings set instant = false; end if; end $$;
 insert into auth.users (id, email, raw_user_meta_data) values
   ('00000000-0000-0000-0000-0000000037a1', 'a37@x', '{"full_name":"Admin Sınaq"}'),
   ('00000000-0000-0000-0000-0000000037c1', 'c37@x', '{"full_name":"Klass Basshısı"}'),

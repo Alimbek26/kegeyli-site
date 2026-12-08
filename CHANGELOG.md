@@ -17,6 +17,17 @@ Newest first. Each entry: what changed, and how to check it yourself.
   write an answer with an invented name, see it in portal/forum.html with the "website guest" label.
   Tests: `sh portal/tests/run.sh` (rls/38), `python3 portal/tests/ui/check_forum_site.py` (needs a build).
 
+## 2026-12-08: Blog posts appear on the website at once
+- portal/sql/39-blog-instant.sql: when an author presses "Publish", the post goes on the website straight away
+  with their name and class (no teacher check first). Drafts stay drafts. A post a teacher hid does not come back
+  by itself after editing; it waits for a teacher.
+- The admins and the author's class teacher get a notice "New blog post published" (portal + Telegram), so they can
+  hide a post if needed.
+- Admin switch in the portal: Blog → Review → "When do posts appear on the website?" At once / After a teacher checks.
+- Check: run sql/39 in the Supabase SQL Editor, then `notify pgrst, 'reload schema';`. Write a post as a student:
+  the button says "Publish" and the post is on kegeyliqm.uz/blog/ right away.
+  Tests: `sh portal/tests/run.sh` (rls/39), `python3 portal/tests/ui/check_blog.py`.
+
 ## 2026-12-08: Blog editor: "title needed" although a title was written
 - Cause: the hint in the text box said (in Karakalpak) "put ## for the title", so people wrote `## My title` in the
   text and left the title box empty; and the empty title box's big grey hint looked like a real title.

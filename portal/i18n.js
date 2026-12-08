@@ -255,6 +255,7 @@ const TR = {
   tk_n_blog_publish: L('Jazbańız jarıyalandı', 'Your post is published', 'Maqolangiz chop etildi', 'Ваша запись опубликована'),
   tk_n_blog_return: L('Jazba qaytarıldı', 'Post returned', 'Maqola qaytarildi', 'Запись возвращена'),
   tk_n_blog_hide: L('Jazba jasırıldı', 'Post hidden', 'Maqola yashirildi', 'Запись скрыта'),
+  tk_n_blog_new: L('Blogta jańa jazba jarıyalandı', 'New blog post published', 'Blogda yangi maqola chiqdi', 'В блоге новая запись'),
   tk_n_blog_comment: L('Blogta jańa pikir', 'New blog comment', 'Blogda yangi izoh', 'Новый комментарий в блоге'),
   bl_title: L('Blog', 'Blog', 'Blog', 'Блог'),
   tk_n_forum_hidden: L('Forumda jazba jasırıldı (3 shaǵım)', 'Forum post hidden (3 reports)', 'Forumda xabar yashirildi (3 shikoyat)', 'Сообщение на форуме скрыто (3 жалобы)'),
