@@ -14,6 +14,7 @@
 #include "../engine-sim/include/connecting_rod.h"
 #include "../engine-sim/include/crankshaft.h"
 #include "../engine-sim/include/combustion_chamber.h"
+#include "../engine-sim/include/ignition_module.h"
 
 #include <cstdio>
 #include <cstdlib>
@@ -29,6 +30,38 @@ static Transmission *g_trans = nullptr;
 static double g_speed = 0.0, g_target = 0.0, g_clutch = 1.0, g_clutchTarget = 1.0, g_dynoSpeed = 0.0;
 static bool g_dynoOn = false, g_dynoHold = false;
 static std::string g_name;
+
+// Fast measurements of cylinder 1, taken every 2nd physics step like the desktop app's oscilloscopes
+// (OscilloscopeCluster::sample). 8 numbers per sample: cycle angle (0..4π), cylinder pressure (Pa), volume (m³),
+// exhaust flow, intake flow (mol/s), exhaust valve lift, intake valve lift (m), total exhaust flow (mol/s).
+static std::vector<double> g_scope, g_scopeOut;
+static std::vector<int> g_fires, g_firesOut;   // cylinders (1-based) in the order they lit, every step
+static std::vector<char> g_litPrev;
+static void sampleFires() {
+    const int n = g_engine->getCylinderCount();
+    if ((int)g_litPrev.size() != n) g_litPrev.assign(n, 0);
+    for (int i = 0; i < n; ++i) {
+        const bool lit = g_engine->getChamber(i)->isLit();
+        if (lit && !g_litPrev[i]) {
+            Piston *p = g_engine->getChamber(i)->getPiston(); int idx = 0;
+            for (int k = 0; k < n; ++k) if (g_engine->getPiston(k) == p) idx = k;
+            if (g_fires.size() < 4096) g_fires.push_back(idx + 1);
+        }
+        g_litPrev[i] = lit;
+    }
+}
+static void sampleScope() {
+    if (g_sim->getCurrentIteration() % 2 != 0) return;
+    CombustionChamber *c = g_engine->getChamber(0);
+    double a = g_engine->getCrankshaft(0)->getCycleAngle();
+    if (!g_engine->isSpinningCw()) a = 4 * constants::pi - a;
+    const double dt = g_sim->getTimestep();
+    const int cyl = c->getPiston()->getCylinderIndex();
+    double v[8] = { a, c->m_system.pressure() + c->m_system.dynamicPressure(-1.0, 0.0), c->getVolume(),
+        c->getLastTimestepExhaustFlow() / dt, c->getLastTimestepIntakeFlow() / dt,
+        c->getCylinderHead()->exhaustValveLift(cyl), c->getCylinderHead()->intakeValveLift(cyl), g_sim->getTotalExhaustFlow() / dt };
+    if (g_scope.size() < 8 * 6000) g_scope.insert(g_scope.end(), v, v + 8);
+}
 
 // minimal reader for the mono 16-bit PCM .wav impulse responses
 static bool readWav(const std::string &file, std::vector<int16_t> &out) {
@@ -101,6 +134,7 @@ int es_load(const char *path) {
         if (!readWav(r->getFilename(), w)) { std::printf("missing impulse response %s\n", r->getFilename().c_str()); return 3; }
         g_sim->synthesizer().initializeImpulseResponse(w.data(), (unsigned)w.size(), r->getVolume(), i);
     }
+    g_scope.clear(); g_fires.clear(); g_litPrev.clear();
     g_speed = g_target = 0.0; g_clutch = g_clutchTarget = 1.0; g_dynoSpeed = 0.0; g_dynoOn = g_dynoHold = false;
     return 0;
 }
@@ -143,7 +177,7 @@ int es_frame(double dt) {
     // clutch
     { const double rc = 0.001, k = dt / (dt + rc); g_clutch = g_clutch * (1 - k) + g_clutchTarget * k; g_trans->setClutchPressure(g_clutch); }
     g_sim->startFrame(dt);
-    while (g_sim->simulateStep()) {}
+    while (g_sim->simulateStep()) { sampleScope(); sampleFires(); }
     g_sim->endFrame();
     g_sim->synthesizer().renderAudioNonblocking();
     return g_sim->getFrameIterationCount();
@@ -212,6 +246,17 @@ const double *es_geom() {
     return g_geom.data();
 }
 int es_geom_size() { return (int)g_geom.size(); }
+// hands over the samples collected since the last call (see sampleScope)
+const double *es_scope() { g_scopeOut.swap(g_scope); g_scope.clear(); return g_scopeOut.data(); }
+int es_scope_size() { return (int)g_scopeOut.size(); }
+const int *es_fires() { g_firesOut.swap(g_fires); g_fires.clear(); return g_firesOut.data(); }
+int es_fires_size() { return (int)g_firesOut.size(); }
+double es_afr() { return g_engine ? g_engine->getIntakeAfr() : 0.0; }
+double es_o2() { return g_engine ? g_engine->getExhaustO2() : 0.0; }
+double es_fuel_l() { return g_engine ? g_engine->getTotalVolumeFuelConsumed() / units::L : 0.0; }
+void es_fuel_reset() { if (g_engine) g_engine->resetFuelConsumption(); }
+double es_timing_deg() { return g_engine ? g_engine->getIgnitionModule()->getTimingAdvance() * 180.0 / constants::pi : 0.0; }
+double es_cycle_angle() { return g_engine ? g_engine->getCrankshaft(0)->getCycleAngle() : 0.0; }
 double es_crank_journal_angle(int crank, int j) { return g_engine ? g_engine->getCrankshaft(crank)->getRodJournalAngle(j) : 0.0; }
 
 } // extern "C"
