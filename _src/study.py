@@ -160,6 +160,24 @@ BADGES = [
 
 PRESETS = [(25, 5, 15), (45, 10, 20), (50, 10, 30), (15, 3, 10)]  # focus, short break, long break (after 4)
 GOALS = [2, 4, 6, 8, 10]
+# exam and other subjects beside the timetable ones; keys are fixed text so saved stats never move to another subject
+EXTRA_SUBJ = [
+ ("x-sat-m", "exam", "#1e40af", ("SAT Math", "SAT Math", "SAT Math", "SAT Math")),
+ ("x-sat-rw", "exam", "#2563eb", ("SAT Reading & Writing", "SAT Reading & Writing", "SAT Reading & Writing", "SAT Reading & Writing")),
+ ("x-ielts", "exam", "#b91c1c", ("IELTS", "IELTS", "IELTS", "IELTS")),
+ ("x-toefl", "exam", "#9f1239", ("TOEFL", "TOEFL", "TOEFL", "TOEFL")),
+ ("x-cefr", "exam", "#7e22ce", ("CEFR (Multilevel)", "CEFR (Multilevel)", "CEFR (Multilevel)", "CEFR (Multilevel)")),
+ ("x-natcert", "exam", "#0f766e", ("Milliy sertifikat", "National certificate", "Milliy sertifikat", "Национальный сертификат")),
+ ("x-dtm", "exam", "#c2410c", ("DTM testi", "DTM (university entrance test)", "DTM testi", "Тест DTM (поступление)")),
+ ("x-olymp", "exam", "#a16207", ("Olimpiadaǵa tayarlıq", "Olympiad preparation", "Olimpiadaga tayyorgarlik", "Подготовка к олимпиаде")),
+ ("x-essay", "exam", "#be123c", ("Esse / universitetke hújjetler", "Essays & university applications", "Esse / universitetga hujjatlar", "Эссе и документы в вуз")),
+ ("x-home", "other", "#475569", ("Úy jumısı", "Homework", "Uy vazifasi", "Домашнее задание")),
+ ("x-read", "other", "#65a30d", ("Kitap oqıw", "Reading books", "Kitob o‘qish", "Чтение книг")),
+ ("x-code", "other", "#0891b2", ("Programmalastırıw", "Coding", "Dasturlash", "Программирование")),
+]
+SUBJ_GROUPS = {"exam": ("🎯 Imtixanlar hám sertifikatlar", "🎯 Exams & certificates", "🎯 Imtihonlar va sertifikatlar", "🎯 Экзамены и сертификаты"),
+               "school": ("📚 Mektep pánleri", "📚 School subjects", "📚 Maktab fanlari", "📚 Школьные предметы"),
+               "other": ("✨ Basqa", "✨ Other", "✨ Boshqa", "✨ Другое")}
 SCHOOL = ("Kegeyli rayonı qánigelestirilgen mektebi", "Kegeyli District Specialized School", "Kegeyli tuman ixtisoslashtirilgan maktabi", "Кегейлийская районная специализированная школа")
 # poster and report are also printed from a new window, so their styles live in <style> blocks the page copies
 POSTER_CSS = (".stposter{font-family:Inter,Arial,sans-serif;text-align:center;color:#0f172a;background:linear-gradient(160deg,#fff7ed,#fff 40%,#ecfeff);border:3px solid #0b5f78;border-radius:22px;padding:22px;max-width:360px;margin:10px auto;box-sizing:border-box}"
@@ -234,7 +252,9 @@ JS = r"""
   function ring(id,left,dur){$(id).style.strokeDashoffset=C*(1-(dur?Math.max(0,Math.min(1,left/dur)):1))}
 
   /* ---------- solo timer ---------- */
-  var sel=$('stsubj');sel.innerHTML='<option value="">'+esc(X.gen)+'</option>'+S.map(function(s,i){return '<option value="'+i+'">'+esc(s.n)+'</option>'}).join('');sel.value=st.cfg.s;
+  var sel=$('stsubj');var SK={};S.forEach(function(s){SK[s.k]=s});
+  sel.innerHTML='<option value="">'+esc(X.gen)+'</option>'+D.sg.map(function(g){var a=S.filter(function(s){return s.g===g[0]});return a.length?'<optgroup label="'+esc(g[1])+'">'+a.map(function(s){return '<option value="'+esc(s.k)+'">'+esc(s.n)+'</option>'}).join('')+'</optgroup>':''}).join('');
+  if(st.cfg.s&&!SK[st.cfg.s])st.cfg.s='';sel.value=st.cfg.s;
   sel.onchange=function(){st.cfg.s=sel.value;save()};
   var pb=$('stpre');
   pb.innerHTML=D.p.map(function(p,i){return '<button type="button" data-i="'+i+'"><b>'+p[0]+'</b>/'+p[1]+'</button>'}).join('')+'<button type="button" data-i="c">'+esc(X.custom)+'</button>';
@@ -317,7 +337,7 @@ JS = r"""
     for(var i=6;i>=0;i--){var dd=new Date();dd.setDate(dd.getDate()-i);var l=st.log[dk(dd)]||{},m=sum(l);days.push({d:dd,m:m,g:(l.n||0)>=goal});if(m>mx)mx=m;if(m)any=true;for(var k in l)if(k!=='n'){per[k]=(per[k]||0)+l[k]}}
     $('stbars').innerHTML=days.map(function(x,i){var h=Math.round(x.m/mx*100);return '<div class="stbar'+(i===6?' tdy':'')+(x.g?' gm':'')+'"><span class="stbv">'+(x.m||'')+'</span><i style="height:'+Math.max(h,x.m?6:2)+'%"></i><small>'+X.dn[x.d.getDay()]+'</small></div>'}).join('');
     var keys=Object.keys(per).sort(function(a,b){return per[b]-per[a]}),tot=keys.reduce(function(a,k){return a+per[k]},0)||1;
-    function sname(k){return k==='g'||k===''||k==null?{n:X.gen,c:'#64748b'}:S[+k]||{n:X.gen,c:'#64748b'}}
+    function sname(k){return k==='g'||k===''||k==null?{n:X.gen,c:'#64748b'}:SK[k]||{n:X.gen,c:'#64748b'}}
     $('stsubjs').innerHTML=any?keys.map(function(k){var s=sname(k);return '<li style="--sc:'+s.c+'"><span>'+esc(s.n)+'</span><div class="stbarh"><i style="width:'+Math.round(per[k]/tot*100)+'%"></i></div><b>'+per[k]+' '+X.min+'</b></li>'}).join(''):'<li class="none">'+esc(X.none)+'</li>';
     /* today's pomodoros */
     var t0=new Date();t0.setHours(0,0,0,0);var th=st.hist.filter(function(h){return h.t>=t0.getTime()});
@@ -347,7 +367,7 @@ JS = r"""
     function dm(d){return d.getDate()+'.'+('0'+(d.getMonth()+1)).slice(-2)}
     var who=st.me.n?' · '+st.me.n+(st.me.c&&st.me.c!=='guest'?' ('+st.me.c+')':''):'';
     var L=[X.rep_t+who+' · '+dm(days[0].d)+'–'+dm(days[6].d),X.rep_tot.replace('{t}',fh(tot)).replace('{n}',n),X.rep_days.replace('{a}',act).replace('{g}',gm),X.rep_str.replace('{n}',sk)];
-    if(keys.length)L.push('📊 '+keys.slice(0,4).map(function(k){var s=k==='g'?X.gen:(S[+k]||{n:X.gen}).n;return s+' '+fh(per[k])}).join(' · '));
+    if(keys.length)L.push('📊 '+keys.slice(0,4).map(function(k){var s=k==='g'?X.gen:(SK[k]||{n:X.gen}).n;return s+' '+fh(per[k])}).join(' · '));
     if(th.length)L.push(X.rep_tasks.replace('{a}',dn).replace('{b}',th.length));
     L.push('🍅 kegeyliqm.uz/study/');repTxt=L.join('\n');$('strep').textContent=repTxt}
   $('strepsh').onclick=function(){if(navigator.share){navigator.share({text:repTxt}).catch(function(){})}else open('https://t.me/share/url?url='+encodeURIComponent('https://kegeyliqm.uz/study/')+'&text='+encodeURIComponent(repTxt),'_blank')};
@@ -504,12 +524,12 @@ JS = r"""
   /* ---------- weekly plan ---------- */
   function monday(){var d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-((d.getDay()+6)%7));return d}
   function skey(s){return s===''||s==null||s==='g'?'g':String(s)}
-  function sname(k){return k==='g'?{n:X.gen,c:'#64748b'}:S[+k]||{n:X.gen,c:'#64748b'}}
+  function sname(k){return k==='g'?{n:X.gen,c:'#64748b'}:SK[k]||{n:X.gen,c:'#64748b'}}
   if(!st.plan||typeof st.plan!=='object')st.plan={};if(!st.plan.items)st.plan.items={};
   var pa=$('stpla');
   function plan(){var it=st.plan.items,m0=monday().getTime(),done={};st.hist.forEach(function(h){if(h.t>=m0){var k=skey(h.s);done[k]=(done[k]||0)+1}});
     var keys=Object.keys(it).filter(function(k){return it[k]>0}),A=0,B=0;
-    pa.innerHTML='<option value="">'+esc(X.pl_add)+'</option>'+['g'].concat(S.map(function(_,i){return String(i)})).filter(function(k){return !it[k]}).map(function(k){return '<option value="'+k+'">'+esc(sname(k).n)+'</option>'}).join('');
+    pa.innerHTML='<option value="">'+esc(X.pl_add)+'</option>'+['g'].concat(S.map(function(x){return x.k})).filter(function(k){return !it[k]}).map(function(k){return '<option value="'+k+'">'+esc(sname(k).n)+'</option>'}).join('');
     $('stpll').innerHTML=keys.length?keys.map(function(k){var s=sname(k),d=done[k]||0,n=it[k];A+=Math.min(d,n);B+=n;var p=Math.min(100,Math.round(d/n*100));
       return '<li style="--sc:'+s.c+'" class="'+(d>=n?'ok':'')+'"><div class="stplt"><b>'+esc(s.n)+'</b><span>'+d+' / '+n+' 🍅</span></div><div class="stplb"><i style="width:'+p+'%"></i></div>'
         +'<div class="stpls"><button type="button" data-k="'+k+'" data-d="-1" aria-label="−">−</button><button type="button" data-k="'+k+'" data-d="1" aria-label="+">+</button></div></li>'}).join(''):'<li class="none">'+esc(X.pl_empty)+'</li>';
@@ -694,7 +714,7 @@ JS = r"""
 
 def body(i, up, subjects, classes=(), sb=("", "")):
     U = {k: (v[i] if k != "dn" else list(v[i])) for k, v in UI.items() if k not in ("how", "ben", "tips", "w_p")}
-    data = json.dumps({"t": U, "subj": [{"n": n[i], "c": c} for n, c in subjects], "p": PRESETS, "g": GOALS, "title": NAME[i],
+    data = json.dumps({"t": U, "subj": [{"k": str(j), "n": n[i], "c": c, "g": "school"} for j, (n, c) in enumerate(subjects)] + [{"k": k, "n": n[i], "c": c, "g": g} for k, g, c, n in EXTRA_SUBJ], "sg": [(g, SUBJ_GROUPS[g][i]) for g in ("exam", "school", "other")], "p": PRESETS, "g": GOALS, "title": NAME[i],
                        "cl": list(classes), "sb": list(sb), "lang": ("kaa", "en", "uz", "ru")[i],
                        "school": SCHOOL[i], "bd": [{"id": b[0], "e": b[1], "n": b[2][i], "d": b[3][i]} for b in BADGES]}, ensure_ascii=False).replace("</", "<\\/")
     T = lambda k: UI[k][i]

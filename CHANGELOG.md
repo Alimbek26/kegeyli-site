@@ -2,6 +2,13 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-09: Study timer — exam subjects (study/)
+- The subject list now has three groups: 🎯 Exams & certificates (SAT Math, SAT Reading & Writing, IELTS, TOEFL,
+  CEFR Multilevel, National certificate, DTM test, Olympiad preparation, Essays & university applications),
+  📚 School subjects (from the timetable, as before) and ✨ Other (Homework, Reading books, Coding).
+- The new subjects have fixed keys (`EXTRA_SUBJ` in `_src/study.py`, `x-…`), so adding a timetable subject later
+  never moves saved minutes to another subject. Old stats stay as they were. They also appear in the weekly plan.
+- Check: kegeyliqm.uz/study/ → Subject → choose IELTS, finish a pomodoro → "By subject" shows IELTS.
 ## 2026-12-09: Lesson observations (portal → "Lesson observation")
 - New portal section for visiting lessons, in 4 languages. 13 indicators in 4 domains (planning, classroom culture,
   instruction, assessment), each rated 1–4 or "not observed"; the structure follows Cognia eleot, World Bank Teach and
