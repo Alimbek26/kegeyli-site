@@ -2,6 +2,28 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-09: Portal from the teacher's side: own menu, "My class" card, Telegram reminder
+- **Menu for teachers:** dashboard, Tasks, Students and Reports come first (they stay in the bar), the rest goes
+  under "More". The **Admin panel is gone from teachers' menu** and from their search (it was read-only for them).
+  On phones the bottom bar no longer pins the students' chat for teachers, so Reports gets that place. Admins keep their menu.
+- **"My class" card** on the dashboard for class heads: class size (girls/boys), how many records are complete
+  (phone, parent's phone, birthday, gender), with certificates, with a portal account, and birthdays this week.
+  Each number opens the class list already filtered (`students.html?class=<id>&miss=any`).
+- **Telegram:** the welcome step "Connect Telegram" now opens My profile → Notifications (`profile.html#notify`),
+  where the connect button lives since the profile update (it used to open Tasks). Staff who have not connected see
+  a reminder on the dashboard that opens the same place ("Later" hides it for 7 days).
+- **Dashboard clean-up:** the study timer card is shown to students only; the "portal accounts" meter and the
+  "Open events" link to the Admin panel are admin-only now.
+- **Fix:** the welcome card for new accounts was covered by the number tiles; it now sits above them.
+- **Tasks:** an empty "To do" tab no longer says "You have no tasks yet" when you do have tasks in other tabs.
+- No database changes. Files: `config.js` (`teacherNav`, `navLinks`, tab bar), `dashboard.html/js`, new
+  `dash-class.js` (labels `dc_`/styles `dc-`), `dash-study.js`, `students.js` (`urlFilters`),
+  `tasks.js`, `tasks-i18n.js` (`tk_empty_mine_tab`), `style.css`; test `check_pages.py`
+  (teacher dashboard, profile Notifications tab, link filters).
+- **How to check:** sign in as a teacher (or ask one): the menu has no Admin panel; a class head sees "My class"
+  with their class; the dashboard's Telegram reminder → Connect opens My profile → Notifications; on a phone the bottom bar shows
+  Dashboard · Tasks · Students · Reports · Menu.
+
 ## 2026-12-09: For students — today's lessons, "My DTM points", meetings with the counselor
 - **Today's lessons** (dashboard card): a student sees their class's lessons for today with times, teachers (links to
   their pages), the lesson happening now with the minutes left, and the next one. Substitutes, cancelled, extra and

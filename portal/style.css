@@ -728,3 +728,30 @@ dialog.ask-form { text-align: left; width: min(460px, calc(100vw - 32px)); }
 .pr-wel li a:hover { background: var(--tealbg); }
 .pr-wel li b { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; background: var(--teal); color: #fff; font-size: 13px; flex: none; }
 .pr-taken { font-size: 12.5px; color: var(--soft); margin-top: 6px; }
+
+/* Welcome card sits inside the lifted column now (dashboard.js welcomeCard) */
+.lift > .pr-wel { margin-bottom: 18px; }
+
+/* Dashboard: Telegram reminder + "My class" card (dash-class.js, prefix dc-) */
+.dc-tg { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding: 14px 16px; border: 1px solid var(--teal); }
+.dc-tg-ic { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; background: var(--tealbg); color: var(--teal); flex: none; }
+.dc-tg-tx { flex: 1 1 220px; display: flex; flex-direction: column; gap: 2px; }
+.dc-tg-tx small { color: var(--soft); }
+.dc-cls + .dc-cls { border-top: 1px solid var(--line); margin-top: 16px; padding-top: 16px; }
+.dc-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.dc-name { font-size: 20px; margin-right: 6px; }
+.dc-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 12px; }
+.dc-st { display: flex; flex-direction: column; gap: 4px; padding: 12px; border: 1px solid var(--line); border-radius: 12px; color: inherit; text-decoration: none; }
+.dc-st:hover { background: var(--tealbg); }
+.dc-st b { font-size: 22px; line-height: 1; }
+.dc-st b small { font-size: 13px; color: var(--soft); font-weight: 600; }
+.dc-st span { font-size: 13px; color: var(--soft); }
+.dc-bar { display: block; height: 5px; border-radius: 3px; background: var(--line); overflow: hidden; }
+.dc-bar i { display: block; height: 100%; background: var(--teal); }
+.dc-st.warn .dc-bar i { background: var(--gold, #d49a2a); }
+.dc-hint { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin: 10px 0 0; color: var(--soft); }
+.dc-sub { display: flex; align-items: center; gap: 6px; font-size: 14px; margin: 16px 0 8px; }
+.dc-bd { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.dc-bd a { display: flex; justify-content: space-between; gap: 10px; padding: 8px 10px; border-radius: 10px; border: 1px solid var(--line); color: inherit; text-decoration: none; }
+.dc-bd small { color: var(--soft); white-space: nowrap; }
+@media (max-width: 560px) { .dc-stats { grid-template-columns: 1fr; } .dc-st { flex-direction: row; flex-wrap: wrap; align-items: baseline; } .dc-bar { flex-basis: 100%; } }

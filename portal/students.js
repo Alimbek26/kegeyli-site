@@ -65,6 +65,7 @@ async function loadAll() {
   if (admin()) linkCount();
   fillFilters();
   restoreFilters();
+  urlFilters();
   updateBirthdays();
   render();
 }
@@ -122,6 +123,15 @@ function restoreFilters() {
   set('fStatus', v.st); set('fAdm', v.adm); set('fGrad', v.grad); set('fGender', v.gen); set('fMiss', v.miss);
   if (v.year === currentYear()?.id) set('fClass', v.cls);   // a class of another year needs that year's history: start fresh
   if (v.sort && v.sort.key) SORT = v.sort;
+}
+
+// students.html?class=<id>&miss=any (links from the dashboard "My class" card) win over the saved filters, once
+let URL_DONE = false;
+function urlFilters() {
+  if (URL_DONE) return; URL_DONE = true;
+  const u = new URLSearchParams(location.search), set = (id, x) => { if (x && [...$(id).options].some(o => o.value === x)) $(id).value = x; };
+  if (u.has('class')) { $('fYear').value = currentYear()?.id || $('fYear').value; fillClassFilter(); set('fClass', u.get('class')); set('fStatus', 'studying'); }
+  if (u.has('miss')) set('fMiss', u.get('miss'));
 }
 
 /* ---------- Student accounts not yet linked to a record (admin) ---------- */
