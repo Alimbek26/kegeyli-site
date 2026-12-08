@@ -71,11 +71,12 @@ async function load(id) {
   if (isStaff(ME.profile) && cls) jobs.push(sb.from('students').select('id, full_name, status').eq('current_class_id', cls.id).order('full_name').then(r => { MATES = r.data || []; }));
   EXTRA = null; SNOTES = []; PHOTO_SIGNED = '';
   UAPPS = null;
-  jobs.push(sb.from('uni_applications').select('id, stage, university_id, program, intake_year').eq('student_id', S.id).then(async r => {
+  jobs.push(sb.from('uni_applications').select('id, stage, university_id, program, intake_year, scholarship_note, notes').eq('student_id', S.id).then(async r => {
     if (r.error || !r.data) return; UAPPS = r.data;
     const ids = [...new Set(UAPPS.map(a => a.university_id))];
     if (ids.length) { const u = await sb.from('universities').select('id, name, country').in('id', ids); UNAMES = Object.fromEntries((u.data || []).map(x => [x.id, x])); }
   }));
+  if (canEdit && typeof sdLoad === 'function') jobs.push(sdLoad(S.id));
   if (canPriv) jobs.push(sb.from('student_profile_extra').select('*').eq('student_id', S.id).maybeSingle().then(r => { EXTRA = r.error ? null : r.data; }));
   if (canEdit) jobs.push(sb.from('student_notes').select('*').eq('student_id', S.id).order('created_at', { ascending: false }).then(async r => {
     SNOTES = r.error ? [] : (r.data || []);
@@ -162,22 +163,58 @@ function showTab(k) {
   document.querySelectorAll('.sp-tabs [data-tab]').forEach(b => { const on = b.dataset.tab === k; b.classList.toggle('on', on); b.setAttribute('aria-selected', on); });
   history.replaceState(null, '', '#' + k);
   $('pane').innerHTML = ({ overview: paneOverview, future: paneFuture, personal: panePersonal, results: paneResults, ach: paneAch, notes: paneNotes, history: paneHistory }[k])();
+  if (k === 'personal' && canEdit && typeof sdCard === 'function') $('pane').insertAdjacentHTML('beforeend', sdCard());
   if (k === 'notes' && $('spnBody')) NOTE_DRAFT = keepDraft('student-note-' + S.id, ['spnBody'], $('spnBody').closest('.spn-new'));
   hydrateIcons();
 }
 
 /* ---------- Overview ---------- */
+// A graduate's year, last class, class teacher and what they do now, from "11A klass, 2025-jılı pitkergen;
+// klass basshısı X; házir: oqıwda" (graduates import). null for anyone else or a reason typed by hand.
+function gradOf() {
+  if (S.status !== 'graduated') return null;
+  const r = S.left_reason || '', m = r.match(/^\s*(\d{1,2})\s*-?\s*([A-Za-zА-Яа-я])\s*klass/);
+  if (!m) return null;
+  const now = ((r.match(/házir:\s*([^;]+)/) || [])[1] || '').trim().toLowerCase();
+  return { cls: m[1] + '-' + m[2].toUpperCase(), year: S.left_on ? +S.left_on.slice(0, 4) : null,
+    head: ((r.match(/klass basshısı\s*([^;]+)/) || [])[1] || '').trim(),
+    now: { 'oqıwda': 'study', 'jumısta': 'work', 'tayarlıqta': 'prep', 'bandsız': 'idle' }[now] || null };
+}
+// result of the best application: grant / kontrakt / kvota / failed
+function uniResult(a) {
+  if (a.stage === 'rejected') return 'failed';
+  const n = (a.scholarship_note || '').toLowerCase();
+  return /grant/.test(n) ? 'grant' : /kvota|quota/.test(n) ? 'kvota' : /kontrakt|contract/.test(n) ? 'kontrakt' : a.stage === 'enrolled' ? 'enrolled' : null;
+}
+function gradCard(G) {
+  const apps = (UAPPS || []).slice().sort((a, b) => (b.stage === 'enrolled') - (a.stage === 'enrolled') || (b.intake_year || 0) - (a.intake_year || 0));
+  const a = apps[0], res = a && uniResult(a), dtm = a ? ((a.notes || '').match(/DTM[^0-9]*([0-9]+(?:[.,][0-9]+)?)/) || [])[1] : '';
+  const RIC = { grant: 'star', kvota: 'flag', kontrakt: 'book', enrolled: 'check', failed: 'x' };
+  return `<div class="card sp-grad"><div class="card-h"><h2><span class="ic">${icon('grad', 18)}</span>${esc(t('sx_grad'))}${G.year ? ` · ${G.year}` : ''}</h2>
+      ${isStaff(ME.profile) ? `<a class="btn ghost sm" href="universities.html#s${S.id}">${esc(t('un_title'))} →</a>` : ''}</div>
+    <div class="sp-grad-main">
+      ${a ? `<div class="sp-grad-uni"><b>${esc(UNAMES[a.university_id]?.name || '—')}</b><small class="muted">${esc(a.program || '')}</small>
+        <div class="sp-grad-tags">${res ? `<span class="sx-res sx-r-${res}">${icon(RIC[res], 12)} ${esc(t('sx_res_' + res))}</span>` : ''}${dtm ? `<span class="sp-grad-dtm">${esc(t('sx_dtm'))} <b>${esc(dtm)}</b></span>` : ''}</div></div>`
+        : `<p class="muted">${esc(t('sx_res_none'))}</p>`}
+    </div>
+    <div class="sp-facts">
+      ${fact(t('sx_last_class'), esc(G.cls), 'users')}
+      ${fact(t('sx_head'), esc(G.head || '—'), 'user')}
+      ${fact(t('sx_now'), G.now ? esc(t('sx_now_' + G.now)) : '—', 'clock')}
+    </div></div>`;
+}
 function paneOverview() {
+  const G = gradOf();
   const cls = classById(S.current_class_id), yr = YEARS.find(y => y.id === cls?.year_id);
   const facts = [
-    fact(t('class'), cls ? esc(cls.name) + (yr ? ` <small class="muted">${esc(yr.id)}</small>` : '') : '—', 'users'),
+    fact(G ? t('sx_last_class') : t('class'), G ? esc(G.cls) : cls ? esc(cls.name) + (yr ? ` <small class="muted">${esc(yr.id)}</small>` : '') : '—', 'users'),
     fact(t('sr_code'), `<code>${esc(S.student_code || '—')}</code>`, 'key'),
     fact(t('sp_father'), esc(S.father_name || '—'), 'user'),
     fact(t('sp_gender'), S.gender ? esc(t('sp_g_' + S.gender)) : '—', 'user'),
     fact(t('status'), statusBadge(S.status), 'flag'),
     fact(t('sr_adm_year'), esc(S.admission_year || '—') + (S.admitted_on ? ` <small class="muted">${esc(fmtDate(S.admitted_on))}</small>` : ''), 'calendar'),
-    fact(t('sp_head'), HEADROW ? esc(L4(HEADROW.n)) : '—', 'user'),
-    S.left_on ? fact(t('sr_st_' + S.status), esc(fmtDate(S.left_on)) + (S.left_reason ? ` <small class="muted">${esc(S.left_reason)}</small>` : ''), 'flag') : '',
+    fact(t('sp_head'), HEADROW ? esc(L4(HEADROW.n)) : G && G.head ? esc(G.head) : '—', 'user'),
+    S.left_on ? fact(t('sr_st_' + S.status), esc(fmtDate(S.left_on)) + (S.left_reason && !G ? ` <small class="muted">${esc(S.left_reason)}</small>` : ''), 'flag') : '',
     fact(t('sp_account'), (S.profile_id ? `<span class="okmark">${icon('check', 14)}</span> ${esc(ACC ? ACC.full_name : t('sp_acc_yes'))}${ACC && ACC.class_name ? ` <small class="muted">${esc(ACC.class_name)}</small>` : ''}` : esc(t('sp_acc_no')))
       + (isAdmin() ? `<span class="sp-acc-act">${S.profile_id ? `<button class="btn ghost sm" type="button" data-act="unlink">${esc(t('lk_unlink'))}</button>` : `<button class="btn sm" type="button" data-act="link">${icon('user', 14)} ${esc(t('lk_link'))}</button>`}</span>` : ''), 'lock')
   ].join('');
@@ -196,7 +233,7 @@ function paneOverview() {
   return `<div class="sp-grid">
     <div class="card"><div class="card-h"><h2><span class="ic">${icon('user', 18)}</span>${esc(t('sp_main'))}</h2>${canEdit ? `<button class="btn ghost sm" data-act="edit">${icon('edit', 14)} ${esc(t('sp_edit'))}</button>` : ''}</div>
       <div class="sp-facts">${facts}</div></div>
-    ${testCard}${achCard}
+    ${G ? gradCard(G) : ''}${testCard}${achCard}
     <div class="card"><div class="card-h"><h2><span class="ic">${icon('clock', 18)}</span>${esc(t('sp_hist_classes'))}</h2></div>${timeline()}</div>
   </div>`;
 }
@@ -214,6 +251,9 @@ function scoreRing(tst, noDate) {
     </ul>${noDate ? '' : `<p class="muted small">${esc(t('sp_test_of', { d: fmtDate(tst.date) }))}</p>`}`;
 }
 function timeline() {
+  const G = gradOf();
+  if (!ENR.length && G) return `<ol class="sp-tl"><li><span class="dot"></span><div><b>${esc(G.cls)}</b>${G.year ? ` <small class="muted">${G.year - 1}/${G.year}</small>` : ''}
+      <div class="small">${esc(t('sr_st_graduated'))}</div>${S.left_on ? `<small class="muted">${esc(fmtDate(S.left_on))}</small>` : ''}</div></li></ol>`;
   if (!ENR.length) return `<p class="muted">—</p>`;
   return `<ol class="sp-tl">${ENR.slice().reverse().map(e => {
     const c = classById(e.class_id);

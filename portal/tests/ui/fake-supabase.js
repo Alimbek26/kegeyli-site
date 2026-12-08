@@ -14,7 +14,13 @@
     if (!(name in tables)) err = { code: 'PGRST205', message: 'not found' };
     const b = {
       select() { return b; }, order() { return b; },
-      eq(c, v) { rows = rows.filter(r => String(r[c]) === String(v)); return b; },
+      eq(c, v) {
+        if (c.includes('.')) {   // filter on an embedded table, e.g. students.status with students!inner(status)
+          const [rel, col] = c.split('.'), key = rel.replace(/s$/, '') + '_id';
+          rows = rows.filter(r => { const o = (tables[rel] || []).find(x => x.id === r[key]); return o && String(o[col]) === String(v); });
+        } else rows = rows.filter(r => String(r[c]) === String(v));
+        return b;
+      },
       in(c, vs) { rows = rows.filter(r => vs.map(String).includes(String(r[c]))); return b; },
       range(a, z) { rows = rows.slice(a, z + 1); return b; },
       maybeSingle() { single = true; return b; }, single() { single = true; return b; },

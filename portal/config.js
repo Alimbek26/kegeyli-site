@@ -85,6 +85,9 @@ const ICONS = {
   logout: '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5M21 12H9"/>',
   eye: '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
   check: '<path d="M20 6 9 17l-5-5"/>',
+  alert: '<path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/>',
+  filter: '<path d="M22 3H2l8 9.5V19l4 2v-8.5z"/>',
+  gift: '<rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"/><path d="M7.5 8a2.5 2.5 0 0 1 0-5C11 3 12 8 12 8s1-5 4.5-5a2.5 2.5 0 0 1 0 5"/>',
   clock: '<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',
   trash: '<path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/>',
   plus: '<path d="M12 5v14M5 12h14"/>',
@@ -702,10 +705,15 @@ async function gsLoad(p) {
   if (isMember(p)) jobs.push(sb.rpc('tech_staff').then(({ data }) => (data || []).forEach(x => items.push({ group: 'gs_staff', name: nameCase(x.full_name),
     sub: (x.positions || []).map(q => q.position || q.subject).filter(Boolean)[0] || '', href: 'worker.html?id=' + encodeURIComponent(x.id), ic: 'tool' }))).catch(() => {}));
   if (isStaff(p) && FEATURES.students) jobs.push((async () => {
-    const [cl, st] = await Promise.all([sb.from('classes').select('id, name'), sb.from('students').select('id, full_name, student_code, current_class_id, status').range(0, 4999)]);
+    const [cl, st] = await Promise.all([sb.from('classes').select('id, name'), sb.from('students').select('id, full_name, student_code, current_class_id, status, left_on, left_reason').range(0, 4999)]);
     const cname = Object.fromEntries((cl.data || []).map(c => [c.id, c.name]));
-    (st.data || []).forEach(s => items.push({ group: 'gs_students', name: s.full_name, sub: [cname[s.current_class_id], s.student_code, s.status !== 'studying' ? t('sr_st_' + s.status) : ''].filter(Boolean).join(' · '),
-      href: 'student.html?id=' + encodeURIComponent(s.id), ic: 'user', extra: s.student_code }));
+    (st.data || []).forEach(s => {
+      // a graduate: "Graduated 2025 · 11-A" (last class from the graduates import text)
+      const m = s.status === 'graduated' && (s.left_reason || '').match(/^\s*(\d{1,2})\s*-?\s*([A-Za-zА-Яа-я])\s*klass/);
+      const left = s.status !== 'studying' ? t('sr_st_' + s.status) + (s.left_on ? ' ' + s.left_on.slice(0, 4) : '') : '';
+      items.push({ group: 'gs_students', name: s.full_name, sub: [cname[s.current_class_id] || (m ? m[1] + '-' + m[2].toUpperCase() : ''), s.student_code, left].filter(Boolean).join(' · '),
+        href: 'student.html?id=' + encodeURIComponent(s.id), ic: s.status === 'graduated' ? 'grad' : 'user', extra: s.student_code, later: s.status !== 'studying' });
+    });
   })().catch(() => {}));
   // staff: tasks (also by document number), reports, universities
   if (isStaff(p)) jobs.push((async () => {
@@ -743,7 +751,7 @@ function gsOpen() {
     let html = '';
     for (const g of groups) {
       const hits = GS.filter(x => x.group === g && (!words.length ? g === 'gs_pages' : words.every(w => x.key.includes(w))))
-        .sort((a, b) => (words.length && b.key.startsWith(' ' + words[0]) ? 1 : 0) - (words.length && a.key.startsWith(' ' + words[0]) ? 1 : 0)).slice(0, g === 'gs_pages' ? 12 : 6);
+        .sort((a, b) => (words.length && b.key.startsWith(' ' + words[0]) ? 1 : 0) - (words.length && a.key.startsWith(' ' + words[0]) ? 1 : 0) || (a.later ? 1 : 0) - (b.later ? 1 : 0)).slice(0, g === 'gs_pages' ? 12 : 6);
       if (!hits.length) continue;
       html += `<div class="gs-g">${esc(t(g))}</div>` + hits.map(x => { shown.push(x); const i = shown.length - 1;
         return `<a class="gs-it" role="option" href="${esc(x.href)}" data-i="${i}"><span class="gs-ic">${icon(x.ic, 16)}</span><span class="gs-t"><b>${esc(x.name)}</b>${x.sub ? `<small>${esc(x.sub)}</small>` : ''}</span></a>`; }).join('');

@@ -2,6 +2,40 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-08: Portal check-up (every page opened with real data) and fixes
+- **Universities**: the Overview, student lists, "to check" and the dashboard card count only **current pupils**.
+  The 52 graduates' results imported from Notion stay in the **Report** (history) and on the graduate's own page.
+  The Report now counts **Grant / Contract / Quota** (tiles, per university, Excel column) and shows graduates' last class.
+- **Student page of a graduate**: a "Graduated · year" card with university, programme, Grant/Contract/Quota, DTM,
+  last class, class teacher and what they do now; the raw import text is no longer shown.
+- **Portal search (Ctrl+K)**: graduates show "11-A · Graduated 2026"; current pupils come first.
+- **No sideways scrolling**: Certificate tracker at 1100–1440 px, Files (hidden radio buttons), Certificate desk
+  (its chart styles used the class name `.bar`, which squeezed the portal's top bar).
+- **Students page on phones**: filters fold behind a "Filters" button with a count. "Information incomplete" no longer
+  counts a missing portal account.
+- Tests: `check_tasks.py` intercepted `supabase-js@2` but pages load `@2.120.0`, so it ran without its sample data — fixed.
+- Checked and fine: no JavaScript errors on any page, all pages have their data within 1–3 s, buttons/fields/images have
+  names for screen readers.
+- Check: Universities → Overview shows 0 to check (no current applications yet); Report 2026 shows Grant 21 · Contract 21 · Quota 8.
+
+## 2026-12-08: Students page: graduates view, summary tiles, missing information, birthdays, documents
+- **Status tabs** (Studying · Graduated · Transferred · All) with counts, instead of a status drop-down.
+- **Summary tiles** above the list that follow the filters: students (girls/boys bar), with certificates, with a portal
+  account, information incomplete. For graduates: went to university, Grant, Contract, Quota, studying now.
+  **Click a tile to show only those students**; click again (or "Clear filters") to undo.
+- **Graduates view**: last class (11-A…), graduation year filter, result badge (Grant / Contract / Quota / Not admitted),
+  university and DTM score, what they do now. Newest graduates first.
+- **Missing information filter** (no phone, no parent phone, no birth date, no certificate, no account, gender not set);
+  the row says what is missing. Private details are judged only where you may see them (admin: all; class teacher: own class).
+- **Gender filter**, coloured initials (girls/boys), **Birthdays** window (next 30 days, dot = this week).
+- **Filters are remembered** in this browser (status, year, class, gender, missing, sort).
+- **CSV** now also has gender, graduation year, result, university, programme, DTM, now, class teacher, missing information.
+- **Student page → Personal → Documents**: spravka, mandat, kvota, application, shahodatnama, certificate. The admin adds
+  (PDFs and photos are made smaller first), opens and deletes; the class teacher sees the list. Files stay in Cloudflare R2.
+- Data: the 141 graduates now all have a graduation year, last class and class teacher, gender, and (100 of them)
+  what they do now, from the Notion graduates database.
+- Check: Students → "Graduated" tab → click "Grant". Tests: `python3 portal/tests/ui/check_students.py`.
+
 ## 2026-12-08: Import graduates of past years (Notion "Pitkeriwshiler")
 - **New database function `import_graduates()`** (portal/sql/36): an admin can add former pupils as
   "graduated" without putting them into a class of this school year (the normal "admit" only does that).

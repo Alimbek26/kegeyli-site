@@ -21,6 +21,11 @@ the database schema or deleting data. Never commit secrets. Keep CHANGELOG.md up
   `python3 _src/unis.py <pass-scores.csv>` from the official data.egov.uz dataset 4-007-0006 (download csv) and
   `_src/data/fanlar-majmuasi-<year>.json` (from the agency's "Fanlar majmuasi" PDF). Refresh each August after the
   admission results; update `OT_YEAR` in certs-uni.js. Don't take data from oliygoh.uz (terms forbid scripts).
+- **Students page** (`students.js`, labels `students-i18n.js`, prefixes `sx_` list / `sd_` documents): status tabs,
+  summary tiles, graduates view. A graduate's year/class/now are read from `students.left_on` and `left_reason`, written
+  as `11A klass, 2025-jılı pitkergen; klass basshısı X; házir: oqıwda` (keep this format); the university result comes
+  from `uni_applications` (stage + scholarship_note Grant/Kontrakt/Kvota). Documents: `student-docs.js` (student page),
+  PDF shrinking shared in `pdf-compress.js`.
 - **Absences**: Google Apps Script + Sheet (`_src/certs/Absence.gs`, `AbsBot.gs`), parents' form `absence/`,
   staff desk `absence-desk/` (own username/password).
 - **Teacher check-in bot** (@kegeyliqm_qatnas_bot): separate Apps Script, not in this repo; the website reads its
@@ -45,5 +50,5 @@ the database schema or deleting data. Never commit secrets. Keep CHANGELOG.md up
   08 can't be re-run after 09 (09 widened `events_public()`).
 - `node portal/tests/unit/dtm_test.js`: DTM point rules. `node portal/tests/unit/uni_test.js`: university matching.
 - `node --experimental-strip-types portal/tests/functions/notify_test.mjs`: the notify function with a fake database.
-- `python3 portal/tests/ui/check_pages.py`, `check_tasks.py`, `check_certs.py`: pages in headless Chrome with
+- `python3 portal/tests/ui/check_pages.py`, `check_tasks.py`, `check_certs.py`, `check_students.py`: pages in headless Chrome with
   `fake-supabase.js` (set `CHROME=/usr/bin/google-chrome` if Playwright's own browser is missing).

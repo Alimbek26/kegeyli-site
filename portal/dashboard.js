@@ -328,7 +328,8 @@ async function quickActions(p) {
 
 /* ---------- Dashboard card: university applications (class teachers, counselor) ---------- */
 async function uniCard() {
-  const { data: apps, error } = await sb.from('uni_applications').select('id, student_id, university_id, stage, deadline, checked_at');
+  // current pupils only: former pupils' results (graduates imported from Notion) are history, not work to do
+  const { data: apps, error } = await sb.from('uni_applications').select('id, student_id, university_id, stage, deadline, checked_at, students!inner(status)').eq('students.status', 'studying');
   if (error || !apps || !apps.length) return;   // nothing in my classes: no card
   const today = localDay(), in14 = localDay(14);
   const soon = apps.filter(a => ['considering', 'preparing'].includes(a.stage) && a.deadline && a.deadline >= today && a.deadline <= in14).sort((a, b) => a.deadline.localeCompare(b.deadline));

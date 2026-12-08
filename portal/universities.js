@@ -4,16 +4,20 @@ const $ = (id) => document.getElementById(id);
 const isAdmin = () => ME?.profile?.role === 'admin';
 function nameColor(n) { let h = 0; for (const ch of n || '') h = (h * 31 + ch.charCodeAt(0)) % 360; return `hsl(${h} 45% 40%)`; }
 let ME = null, STAFF = false, COUNSEL = false, MY_SID = null;
-let APPS = [], UNIS = {}, LETTERS = [], STUDENTS = {}, UCLS = {}, NAMES = {}, RECS = null;
+let APPS = [], PAST = [], UNIS = {}, LETTERS = [], STUDENTS = {}, UCLS = {}, NAMES = {}, RECS = null;
 const STAGES = ['considering', 'preparing', 'submitted', 'interview', 'offer', 'conditional', 'waitlist', 'rejected', 'withdrawn', 'enrolled'];
 const GROUPS = { plan: ['considering', 'preparing'], sent: ['submitted', 'interview'], result: ['offer', 'conditional', 'waitlist', 'rejected', 'withdrawn', 'enrolled'] };
 const GOOD = ['offer', 'conditional', 'enrolled'];
+// Uzbekistan admission result written in scholarship_note (Notion import, or typed by the counselor)
+const payKind = (a) => { const n = (a.scholarship_note || '').toLowerCase(); return /grant|грант/.test(n) ? 'grant' : /kvota|quota|квот/.test(n) ? 'kvota' : /kontrakt|contract|контракт/.test(n) ? 'kontrakt' : null; };
 const CHECK_DEFAULT = ['form', 'transcript', 'passport', 'tests', 'essay', 'letters', 'fee'];
 const CURRENCIES = ['USD', 'EUR', 'GBP', 'KRW', 'UZS', 'TRY', 'RUB', 'KZT', 'CNY', 'JPY', 'HUF', 'MYR'];
 const daysTo = (d) => d ? Math.round((new Date(d + 'T00:00:00') - new Date(new Date().toDateString())) / 86400000) : null;
 const uniName = (id) => UNIS[id]?.name || '—';
 const stuName = (sid) => STUDENTS[sid]?.full_name || '—';
-const stuClass = (sid) => UCLS[STUDENTS[sid]?.current_class_id]?.name || '';
+// a graduate has no class now: show the last class from "11A klass, 2025-jılı pitkergen; …" (graduates import)
+const stuClass = (sid) => UCLS[STUDENTS[sid]?.current_class_id]?.name || ((STUDENTS[sid]?.left_reason || '').match(/^\s*(\d{1,2})\s*-?\s*([A-Za-zА-Яа-я])\s*klass/) || []).slice(1).join('-').toUpperCase();
+const allApps = () => APPS.concat(PAST);
 const money = (n, c) => (n == null ? '' : Number(n).toLocaleString('en-US', { maximumFractionDigits: 0 }) + ' ' + (c || ''));
 
 (async () => {
@@ -39,9 +43,12 @@ async function load() {
   APPS = a.data || []; LETTERS = l.data || [];
   UNIS = Object.fromEntries((u.data || []).map(x => [x.id, x]));
   if (STAFF) {
-    const [st, cl] = await Promise.all([sb.from('students').select('id, full_name, current_class_id, status, student_code').range(0, 4999), sb.from('classes').select('id, name, year_id')]);
+    const [st, cl] = await Promise.all([sb.from('students').select('id, full_name, current_class_id, status, student_code, left_reason').range(0, 4999), sb.from('classes').select('id, name, year_id')]);
     STUDENTS = Object.fromEntries((st.data || []).map(s => [s.id, s]));
     UCLS = Object.fromEntries((cl.data || []).map(c => [c.id, c]));
+    // former pupils' results (e.g. graduates imported from Notion) are history: only the Report and the student's own list use them
+    PAST = APPS.filter(a => STUDENTS[a.student_id] && STUDENTS[a.student_id].status !== 'studying');
+    APPS = APPS.filter(a => !PAST.includes(a));
     // a student list is "mine to counsel" when I am an admin or I can see applications of that class
     COUNSEL = isAdmin() || APPS.length > 0 || (await sb.from('teacher_classes').select('class_id').eq('profile_id', ME.user.id).eq('role', 'head')).data?.length > 0;
     const ids = [...new Set(LETTERS.flatMap(x => [x.teacher_id]))].filter(i => !NAMES[i]);
@@ -60,7 +67,7 @@ function route() {
   $('tabs').innerHTML = tabs.map(k => `<a href="#${k}" class="${k === tab ? 'on' : ''}">${esc(t('un_tab_' + k))}${k === 'letters' && myLetterInbox().filter(x => x.status === 'requested').length ? ` <b class="tk-count">${myLetterInbox().filter(x => x.status === 'requested').length}</b>` : ''}</a>`).join('');
   $('acts').innerHTML = '';
   if (h.startsWith('a')) {   // a reminder link: open that application
-    const app = APPS.find(x => x.id === +h.slice(1));
+    const app = allApps().find(x => x.id === +h.slice(1));
     if (app) { STAFF ? viewStudent(app.student_id) : viewMine(); setTimeout(() => openApp(app.student_id, app), 50); return; }
   }
   if (tab === 'mine') return viewMine();
@@ -85,13 +92,13 @@ function viewStudent(sid) {
   $('acts').innerHTML = `<a class="btn ghost" href="student.html?id=${esc(sid)}">${icon('user', 16)} ${esc(t('sp_title'))}</a>
     <button class="btn ghost" id="icsBtn">${icon('calendar', 16)} ${esc(t('un_ics'))}</button><button class="btn" id="addBtn">${icon('plus', 17)} ${esc(t('un_add'))}</button>`;
   $('addBtn').onclick = () => openApp(sid, null);
-  $('icsBtn').onclick = () => icsDeadlines(APPS.filter(a => a.student_id === sid), stuName(sid));
+  $('icsBtn').onclick = () => icsDeadlines(allApps().filter(a => a.student_id === sid), stuName(sid));
   $('view').innerHTML = `<a class="un-back" href="#students">${icon('arrowLeft', 16)} ${esc(t('un_tab_students'))}</a>
     <div class="un-who"><span class="avatar" style="--c:${nameColor(stuName(sid))}">${esc(initials(stuName(sid)))}</span><div><h2>${esc(stuName(sid))}</h2><small class="muted">${esc(stuClass(sid))} · ${esc(STUDENTS[sid].student_code || '')}</small></div></div>` + listHtml(sid);
   bindList(sid);
 }
 function listHtml(sid) {
-  const mine = APPS.filter(a => a.student_id === sid);
+  const mine = allApps().filter(a => a.student_id === sid);
   if (!mine.length) return `<div class="card un-empty">${emptyState('globe', t(STAFF ? 'un_empty_staff' : 'un_empty_mine'))}<p class="muted small">${esc(t('un_cat_help'))}</p></div>`;
   const cat = { reach: 0, match: 0, safety: 0 };
   mine.filter(a => !['rejected', 'withdrawn'].includes(a.stage)).forEach(a => { if (a.category) cat[a.category]++; });
@@ -124,7 +131,7 @@ function cardHtml(a) {
   </button>`;
 }
 function bindList(sid) {
-  $('view').querySelectorAll('[data-open]').forEach(b => b.onclick = () => openApp(sid, APPS.find(a => a.id === +b.dataset.open)));
+  $('view').querySelectorAll('[data-open]').forEach(b => b.onclick = () => openApp(sid, allApps().find(a => a.id === +b.dataset.open)));
 }
 
 /* ---------------- deadlines → phone calendar (.ics: Google Calendar, iPhone, Outlook) ---------------- */
@@ -427,25 +434,28 @@ function flushTelegram() {
 
 /* ---------------- staff: results report (CIS, website, leadership) ---------------- */
 function viewReport() {
-  const years = [...new Set(APPS.map(a => a.intake_year).filter(Boolean))].sort().reverse();
+  const years = [...new Set(allApps().map(a => a.intake_year).filter(Boolean))].sort().reverse();
   const f = JSON.parse(sessionStorage.getItem('un-r') || '{}');
-  const y = f.y || String(years[0] || new Date().getFullYear());
-  const list = APPS.filter(a => String(a.intake_year) === y);
-  const byU = {}; list.forEach(a => { const k = a.university_id; byU[k] = byU[k] || { a: 0, o: 0, e: 0, s: [] }; byU[k].a += GROUPS.plan.includes(a.stage) ? 0 : 1; if (GOOD.includes(a.stage)) byU[k].o++; if (a.stage === 'enrolled') byU[k].e++; if (a.scholarship_amount && GOOD.includes(a.stage)) byU[k].s.push(money(a.scholarship_amount, a.scholarship_currency)); });
+  const y = f.y && years.map(String).includes(f.y) ? f.y : String(years[0] || new Date().getFullYear());
+  const list = allApps().filter(a => String(a.intake_year) === y);
+  const byU = {}; list.forEach(a => { const k = a.university_id; byU[k] = byU[k] || { a: 0, o: 0, e: 0, s: [], pk: {} }; byU[k].a += GROUPS.plan.includes(a.stage) ? 0 : 1; if (GOOD.includes(a.stage)) byU[k].o++; if (a.stage === 'enrolled') byU[k].e++; if (a.scholarship_amount && GOOD.includes(a.stage)) byU[k].s.push(money(a.scholarship_amount, a.scholarship_currency));
+    const pk = GOOD.includes(a.stage) && payKind(a); if (pk) byU[k].pk[pk] = (byU[k].pk[pk] || 0) + 1; });
+  const pkN = (k) => list.filter(a => GOOD.includes(a.stage) && payKind(a) === k).length;
+  const pkTxt = (pk) => ['grant', 'kontrakt', 'kvota'].filter(k => pk[k]).map(k => `${t('un_pk_' + k)} ${pk[k]}`).join(' · ');
   const urows = Object.entries(byU).filter(([, v]) => v.a).sort((p, q) => q[1].o - p[1].o || q[1].a - p[1].a);
   const enrolled = list.filter(a => a.stage === 'enrolled');
   const applicants = new Set(list.filter(a => !GROUPS.plan.includes(a.stage)).map(a => a.student_id)).size;
   $('acts').innerHTML = `<select id="ry" class="un-sel">${(years.length ? years : [y]).map(v => `<option ${String(v) === y ? 'selected' : ''}>${v}</option>`).join('')}</select>
     <button class="btn ghost" id="rCsv">${icon('download', 16)} ${esc(t('un_excel'))}</button><button class="btn" id="rPrint">${icon('file', 16)} ${esc(t('un_print'))}</button>`;
   const body = `<h2 class="un-rh">${esc(t('un_report_h', { y }))}</h2>
-    <div class="stats un-stats">${[['users', applicants, 'un_k_submitted'], ['check', list.filter(a => GOOD.includes(a.stage)).length, 'un_k_offers'], ['grad', enrolled.length, 'un_k_enrolled'], ['globe', new Set(urows.map(([k]) => UNIS[k]?.country)).size, 'un_country']].map(([ic, v, l]) => `<div class="card stat"><div class="ic">${icon(ic, 22)}</div><div><div class="k">${esc(t(l))}</div><div class="v">${v}</div></div></div>`).join('')}</div>
+    <div class="stats un-stats">${[['users', applicants, 'un_k_submitted'], ['check', list.filter(a => GOOD.includes(a.stage)).length, 'un_k_offers'], ['grad', enrolled.length, 'un_k_enrolled'], ['globe', new Set(urows.map(([k]) => UNIS[k]?.country)).size, 'un_country']].concat(pkN('grant') + pkN('kontrakt') + pkN('kvota') ? [['star', pkN('grant'), 'un_pk_grant'], ['book', pkN('kontrakt'), 'un_pk_kontrakt'], ['flag', pkN('kvota'), 'un_pk_kvota']] : []).map(([ic, v, l]) => `<div class="card stat"><div class="ic">${icon(ic, 22)}</div><div><div class="k">${esc(t(l))}</div><div class="v">${v}</div></div></div>`).join('')}</div>
     <div class="card tk-table-wrap"><h3>${esc(t('un_by_uni'))}</h3><table class="tk-table"><thead><tr><th>${esc(t('un_university'))}</th><th>${esc(t('un_country'))}</th><th>${esc(t('un_col_apps'))}</th><th>${esc(t('un_col_offers'))}</th><th>${esc(t('un_col_enrolled'))}</th><th>${esc(t('un_k_sch'))}</th></tr></thead><tbody>
-      ${urows.map(([k, v]) => `<tr><td><b>${esc(uniName(+k))}</b></td><td>${esc(UNIS[k]?.country || '')}</td><td>${v.a}</td><td>${v.o}</td><td>${v.e}</td><td>${esc(v.s.join(', '))}</td></tr>`).join('') || `<tr><td colspan="6" class="muted">—</td></tr>`}</tbody></table></div>
+      ${urows.map(([k, v]) => `<tr><td><b>${esc(uniName(+k))}</b></td><td>${esc(UNIS[k]?.country || '')}</td><td>${v.a}</td><td>${v.o}</td><td>${v.e}</td><td>${esc([v.s.join(', '), pkTxt(v.pk)].filter(Boolean).join(' · '))}</td></tr>`).join('') || `<tr><td colspan="6" class="muted">—</td></tr>`}</tbody></table></div>
     <div class="card tk-table-wrap"><h3>${esc(t('un_report_enrolled'))}</h3><table class="tk-table"><thead><tr><th>${esc(t('un_student'))}</th><th>${esc(t('class'))}</th><th>${esc(t('un_university'))}</th><th>${esc(t('un_program'))}</th><th>${esc(t('un_scholarship'))}</th></tr></thead><tbody>
-      ${enrolled.map(a => `<tr><td>${esc(stuName(a.student_id))}</td><td>${esc(stuClass(a.student_id))}</td><td>${esc(uniName(a.university_id))}</td><td>${esc(a.program || '')}</td><td>${esc(money(a.scholarship_amount, a.scholarship_currency))}</td></tr>`).join('') || `<tr><td colspan="5" class="muted">—</td></tr>`}</tbody></table></div>`;
+      ${enrolled.map(a => `<tr><td>${esc(stuName(a.student_id))}</td><td>${esc(stuClass(a.student_id))}</td><td>${esc(uniName(a.university_id))}</td><td>${esc(a.program || '')}</td><td>${esc(money(a.scholarship_amount, a.scholarship_currency) || (payKind(a) ? t('un_pk_' + payKind(a)) : a.scholarship_note || ''))}</td></tr>`).join('') || `<tr><td colspan="5" class="muted">—</td></tr>`}</tbody></table></div>`;
   $('view').innerHTML = body;
   $('ry').onchange = () => { sessionStorage.setItem('un-r', JSON.stringify({ y: $('ry').value })); viewReport(); };
-  $('rCsv').onclick = () => downloadCsv(`universities-${y}.csv`, [[t('un_student'), t('class'), t('un_university'), t('un_country'), t('un_program'), t('un_stage'), t('un_cat'), t('un_deadline'), t('un_amount'), t('un_currency')],
-    ...list.map(a => [stuName(a.student_id), stuClass(a.student_id), uniName(a.university_id), UNIS[a.university_id]?.country || '', a.program || '', t('un_st_' + a.stage), a.category ? t('un_cat_' + a.category) : '', a.deadline || '', a.scholarship_amount ?? '', a.scholarship_currency || ''])]);
+  $('rCsv').onclick = () => downloadCsv(`universities-${y}.csv`, [[t('un_student'), t('class'), t('un_university'), t('un_country'), t('un_program'), t('un_stage'), t('un_cat'), t('un_deadline'), t('un_amount'), t('un_currency'), t('un_scholarship')],
+    ...list.map(a => [stuName(a.student_id), stuClass(a.student_id), uniName(a.university_id), UNIS[a.university_id]?.country || '', a.program || '', t('un_st_' + a.stage), a.category ? t('un_cat_' + a.category) : '', a.deadline || '', a.scholarship_amount ?? '', a.scholarship_currency || '', payKind(a) ? t('un_pk_' + payKind(a)) : a.scholarship_note || ''])]);
   $('rPrint').onclick = () => { $('printArea').innerHTML = `<header class="un-ph"><img src="/logo-512.png" alt=""><div><b>${esc({ kaa: 'Kegeyli rayonı qánigelestirilgen mektebi', en: 'Kegeyli District Specialized School', uz: 'Kegeyli tumani ixtisoslashtirilgan maktabi', ru: 'Кегейлийская районная специализированная школа' }[LANG] || 'Kegeyli QM')}</b><small>kegeyliqm.uz</small></div></header>` + body; window.print(); };
 }

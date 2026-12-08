@@ -6,12 +6,11 @@
 
 const IM = { rows: [], stu: null, busy: false };
 const PDFJS = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/';
-const PDFLIB = 'https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/+esm';
 const XLSXJS = 'https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js';
 const NAT_TYPE = 'Umumtaʼlim fanini bilish darajasi toʻgʻrisidagi milliy sertifikat';
 const LANG_TYPE = 'Chet tilini bilish darajasini aniqlash boʻyicha milliy sertifikat';
 const AGENCY = 'Bilim va malakalarni baholash agentligi';
-let _pdfjs = null, _pdflib = null;
+let _pdfjs = null;
 
 /* ---------- names: Karakalpak / Uzbek / Russian spellings meet in one plain form ---------- */
 function nameKey(s) {
@@ -84,52 +83,7 @@ function parseCert(txt) {
   return r;
 }
 
-/* ---------- making a PDF smaller: re-save big lossless pictures as JPEG ---------- */
-async function inflate(u8) {
-  const ds = new DecompressionStream('deflate');
-  return new Uint8Array(await new Response(new Blob([u8]).stream().pipeThrough(ds)).arrayBuffer());
-}
-function unpredict(raw, w, h, bpp) {   // PNG row filters (Predictor ≥ 10) → plain pixels
-  const row = w * bpp, out = new Uint8Array(row * h);
-  for (let y = 0; y < h; y++) {
-    const f = raw[y * (row + 1)], src = y * (row + 1) + 1, dst = y * row;
-    for (let x = 0; x < row; x++) {
-      const a = x >= bpp ? out[dst + x - bpp] : 0, b = y ? out[dst - row + x] : 0, c = (x >= bpp && y) ? out[dst - row + x - bpp] : 0;
-      let v = raw[src + x];
-      if (f === 1) v += a; else if (f === 2) v += b; else if (f === 3) v += (a + b) >> 1;
-      else if (f === 4) { const p = a + b - c, pa = Math.abs(p - a), pb = Math.abs(p - b), pc = Math.abs(p - c); v += pa <= pb && pa <= pc ? a : pb <= pc ? b : c; }
-      out[dst + x] = v & 255;
-    }
-  }
-  return out;
-}
-async function compressPdf(bytes) {
-  try {
-    if (!_pdflib) _pdflib = await import(PDFLIB);
-    const { PDFDocument, PDFName, PDFRawStream, PDFNumber } = _pdflib;
-    const doc = await PDFDocument.load(bytes, { updateMetadata: false });
-    let changed = 0;
-    for (const [ref, obj] of doc.context.enumerateIndirectObjects()) {
-      if (!(obj instanceof PDFRawStream)) continue;
-      const d = obj.dict, nm = (k) => { const v = d.get(PDFName.of(k)); return v ? v.toString() : ''; };
-      if (nm('Subtype') !== '/Image' || nm('Filter') !== '/FlateDecode' || nm('ColorSpace') !== '/DeviceRGB' || nm('BitsPerComponent') !== '8') continue;
-      const w = +nm('Width'), h = +nm('Height'); if (w * h < 40000) continue;
-      const dp = d.get(PDFName.of('DecodeParms')), pred = dp ? +((dp.get(PDFName.of('Predictor')) || '1').toString()) : 1;
-      let px = await inflate(obj.contents);
-      if (pred >= 10) px = unpredict(px, w, h, 3); else if (pred !== 1) continue;
-      const rgba = new Uint8ClampedArray(w * h * 4);
-      for (let i = 0, j = 0; i < w * h; i++, j += 3) { rgba[i * 4] = px[j]; rgba[i * 4 + 1] = px[j + 1]; rgba[i * 4 + 2] = px[j + 2]; rgba[i * 4 + 3] = 255; }
-      const cv = document.createElement('canvas'); cv.width = w; cv.height = h; cv.getContext('2d').putImageData(new ImageData(rgba, w, h), 0, 0);
-      const jpg = new Uint8Array(await (await new Promise(r => cv.toBlob(r, 'image/jpeg', 0.72))).arrayBuffer());
-      const nd = d.clone(doc.context);
-      nd.set(PDFName.of('Filter'), PDFName.of('DCTDecode')); nd.delete(PDFName.of('DecodeParms')); nd.set(PDFName.of('Length'), PDFNumber.of(jpg.length));
-      doc.context.assign(ref, PDFRawStream.of(nd, jpg)); changed++;
-    }
-    if (!changed) return bytes;
-    const out = await doc.save({ useObjectStreams: true });
-    return out.length < bytes.length ? out : bytes;
-  } catch (e) { console.warn('compress', e); return bytes; }
-}
+/* making a PDF smaller: compressPdf() lives in pdf-compress.js (shared with the student page) */
 
 /* ---------- students and their certificates (for matching and duplicates) ---------- */
 async function loadStudents() {
