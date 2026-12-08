@@ -30,6 +30,11 @@ the database schema or deleting data. Never commit secrets. Keep CHANGELOG.md up
   (approve with `blog_review()`, website reads `blog_public_list()`/`blog_public_post()`, likes `blog_like()`, comments
   `blog_comment()`), website page `_src/blog.py` (blog/, home strip). Markdown → HTML only through `portal/blog-core.js`
   (shared, escapes everything; keep it that way). Pictures: files function purpose `blog` (public, pictures only, 8 MB).
+- **Forum**: portal `forum.html`/`forum.js` (members) and website page `_src/forum.py` (forum/, prefix `fo-`), one
+  database. `portal/sql/38-forum-public.sql`: guests (no account, `guest_name`/`guest_class`, device token hashed)
+  write through `forum_guest_thread()`/`forum_guest_reply()`/`forum_guest_like()`/`forum_guest_report()`; website
+  reads `forum_public_home()`/`forum_public_threads()`/`forum_public_thread()`. Admin switch `forum_settings.guest_mode`
+  (instant | approve | off). In forum.js use `who(row)` (not `person(id)`) for authors, guests have no profile.
 - **Absences**: Google Apps Script + Sheet (`_src/certs/Absence.gs`, `AbsBot.gs`), parents' form `absence/`,
   staff desk `absence-desk/` (own username/password).
 - **Teacher check-in bot** (@kegeyliqm_qatnas_bot): separate Apps Script, not in this repo; the website reads its
@@ -54,5 +59,5 @@ the database schema or deleting data. Never commit secrets. Keep CHANGELOG.md up
   08 can't be re-run after 09 (09 widened `events_public()`).
 - `node portal/tests/unit/dtm_test.js`: DTM point rules. `node portal/tests/unit/blog_test.js`: blog Markdown safety. `node portal/tests/unit/uni_test.js`: university matching.
 - `node --experimental-strip-types portal/tests/functions/notify_test.mjs`: the notify function with a fake database.
-- `python3 portal/tests/ui/check_pages.py`, `check_tasks.py`, `check_certs.py`, `check_students.py`, `check_blog.py`, `check_blog_site.py` (needs a build): pages in headless Chrome with
+- `python3 portal/tests/ui/check_pages.py`, `check_tasks.py`, `check_certs.py`, `check_students.py`, `check_blog.py`, `check_blog_site.py`, `check_forum_site.py` (both need a build): pages in headless Chrome with
   `fake-supabase.js` (set `CHROME=/usr/bin/google-chrome` if Playwright's own browser is missing).

@@ -22,7 +22,10 @@ async function loadPeople(ids) {
   (data || []).forEach(p => { PEOPLE[p.id] = p; });
 }
 const person = (id) => PEOPLE[id] || { id, full_name: '—', role: 'student' };
-const roleTag = (p) => (p.role === 'teacher' || p.role === 'admin') ? `<span class="badge role-teacher">${icon('award', 12)} ${esc(t('teacher'))}</span>` : '';
+// a topic or post written on the public website (sql/38): no portal account, just a name and class
+const who = (row) => row.author_id ? person(row.author_id) : { id: null, full_name: row.guest_name || '—', class_name: row.guest_class, role: 'guest' };
+const guestTag = (a) => a.role === 'guest' ? `<span class="badge fg-guest" title="${esc(t('fg_guest_t'))}">${icon('globe', 12)} ${esc(t('fg_guest'))}</span>` : '';
+const roleTag = (p) => (p.role === 'teacher' || p.role === 'admin') ? `<span class="badge role-teacher">${icon('award', 12)} ${esc(t('teacher'))}</span>` : guestTag(p);
 
 (async () => {
   if (!FEATURES.forum) return location.replace('dashboard.html');
@@ -47,14 +50,14 @@ function route() {
 }
 
 function threadRow(th) {
-  const a = person(th.author_id), c = catById(th.category_id);
+  const a = who(th), c = catById(th.category_id);
   return `<a class="thread-row" href="#t/${th.id}">
     ${avatarHtml(a)}
     <div style="flex:1;min-width:0">
       <h3>${th.pinned ? `<span class="tag pin">${icon('pinIcon', 12)} ${esc(t('pinned'))}</span>` : ''}${esc(th.title)}
         ${th.solved_post_id ? `<span class="tag solved">${icon('check', 12)} ${esc(t('solved'))}</span>` : ''}
         ${th.locked ? `<span class="tag lock">${icon('lock', 12)}</span>` : ''}${th.hidden ? `<span class="tag hid">${icon('eyeOff', 12)} ${esc(t('hidden'))}</span>` : ''}</h3>
-      <div class="meta">${esc(a.full_name)}${c ? ' · ' + esc(catName(c)) : ''} · ${esc(timeAgo(th.last_activity_at))}</div>
+      <div class="meta">${esc(a.full_name)}${a.role === 'guest' ? ' · ' + esc(t('fg_guest')) : ''}${c ? ' · ' + esc(catName(c)) : ''} · ${esc(timeAgo(th.last_activity_at))}</div>
     </div>
     <div class="num"><b>${th.reply_count}</b><small>${esc(t('replies'))}</small></div></a>`;
 }
@@ -71,6 +74,7 @@ async function openHome() {
       <div class="filters"><div class="search"><span>${icon('search', 16)}</span><input id="q" placeholder="${esc(t('search_topics'))}" style="width:220px"></div>
         ${muted() ? '' : `<a class="btn" href="#new">${icon('plus', 17)} ${esc(t('new_topic'))}</a>`}</div></div>
     ${muted() ? `<div class="notice-bar">${icon('mute', 17)} <span>${esc(t('you_are_muted', { x: fmtDate(ME.profile.muted_until) }))}</span></div>` : ''}
+    ${ME.profile.role === 'admin' ? `<div class="card fg-switch" id="fgSwitch"></div>` : ''}
     <div class="cat-grid">${CATS.map(c => `<a class="card cat-card" href="#c/${esc(c.slug)}">
       <div class="ic">${icon(c.icon, 24)}</div>
       <div style="flex:1;min-width:0"><h3>${esc(catName(c))}</h3>
@@ -86,6 +90,26 @@ async function openHome() {
   };
   $('q').addEventListener('input', renderLatest);
   renderLatest();
+  if ($('fgSwitch')) guestSwitch();
+}
+
+/* ---------- Admin: how posts from the public website appear (sql/38 forum_settings) ---------- */
+async function guestSwitch() {
+  const box = $('fgSwitch');
+  const { data, error } = await sb.from('forum_settings').select('guest_mode').eq('id', 1).maybeSingle();
+  if (error || !data) { box.remove(); return; }
+  const draw = (m) => {
+    box.innerHTML = `<div class="fg-sw-h">${icon('globe', 18)} <b>${esc(t('fg_site'))}</b> <a href="/${{ kaa: '', en: 'en/', uz: 'uz/', ru: 'ru/' }[LANG] || ''}forum/" target="_blank" rel="noopener">${esc(t('fg_open'))} →</a></div>
+      <p class="muted small">${esc(t('fg_site_p'))}</p>
+      <div class="fg-modes" role="radiogroup">${['instant', 'approve', 'off'].map(k => `<label class="fg-mode"><input type="radio" name="fgm" value="${k}" ${m === k ? 'checked' : ''}><span><b>${esc(t('fg_m_' + k))}</b><small>${esc(t('fg_m_' + k + '_p'))}</small></span></label>`).join('')}</div>`;
+    hydrateIcons(box);
+    box.querySelectorAll('input[name=fgm]').forEach(r => r.onchange = async () => {
+      const { error: e } = await sb.from('forum_settings').update({ guest_mode: r.value, updated_at: new Date().toISOString() }).eq('id', 1);
+      if (e) { toast(niceError(e), 'err'); return draw(m); }
+      toast(t('fg_saved')); draw(r.value);
+    });
+  };
+  draw(data.guest_mode);
 }
 
 /* ---------- Category ---------- */
@@ -150,14 +174,14 @@ async function openThread(id) {
 }
 
 function postHtml(p) {
-  const a = person(p.author_id), mine = p.author_id === ME.user.id;
+  const a = who(p), mine = !!p.author_id && p.author_id === ME.user.id;
   const isBest = TH.solved_post_id === p.id;
   const canBest = !p.is_first && (TH.author_id === ME.user.id || staff());
   return `<article class="card post ${isBest ? 'best' : ''} ${p.hidden ? 'is-hidden' : ''}" id="p${p.id}" data-pid="${p.id}">
-    <a href="profile.html?id=${a.id}">${avatarHtml(a)}</a>
+    ${a.id ? `<a href="profile.html?id=${a.id}">${avatarHtml(a)}</a>` : avatarHtml(a)}
     <div style="min-width:0">
-      <div class="post-head"><a href="profile.html?id=${a.id}">${esc(a.full_name)}</a>${roleTag(a)}
-        ${a.class_name && a.role === 'student' ? `<span class="muted">${esc(a.class_name)}</span>` : ''}
+      <div class="post-head">${a.id ? `<a href="profile.html?id=${a.id}">${esc(a.full_name)}</a>` : `<b>${esc(a.full_name)}</b>`}${roleTag(a)}
+        ${a.class_name && (a.role === 'student' || a.role === 'guest') ? `<span class="muted">${esc(a.class_name)}</span>` : ''}
         <span class="muted">· ${esc(timeAgo(p.created_at))}${p.edited_at ? ' · ' + esc(t('edited')) : ''}</span>
         ${isBest ? `<span class="best-label">${icon('check', 14)} ${esc(t('best_answer'))}</span>` : ''}
         ${p.hidden ? `<span class="tag hid">${icon('eyeOff', 12)} ${esc(t('hidden'))}</span>` : ''}</div>
@@ -240,7 +264,7 @@ $('main').addEventListener('click', async (e) => {
     }
     case 'reply': {
       const box = $('replyText'); if (!box) return;
-      const name = person(p.author_id).full_name;
+      const name = who(p).full_name;
       box.value = (box.value ? box.value + '\n' : '') + '@' + name + ', ';
       box.focus(); box.scrollIntoView({ behavior: 'smooth', block: 'center' });
       return;

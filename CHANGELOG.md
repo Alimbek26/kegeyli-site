@@ -2,6 +2,21 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-08: Forum on the public website (kegeyliqm.uz/forum/)
+- New page forum/ in 4 languages, in the menu under Students (the menu and footer used to open the portal forum).
+  It shows the same topics and answers as the portal forum, live: categories, search, sort (active / new / most
+  answers), topic pages with the teacher's best answer right under the question, likes and a Report button.
+- Anyone can start a topic or answer there without signing in: they type a name and (optionally) a class. These
+  posts show "website guest" in both places. Teachers answer and mark the best answer in the portal as before.
+- Safety (portal/sql/38-forum-public.sql): per-device limits (3 topics and 10 answers an hour, 120 for the whole
+  site), at most 2 links, no phone numbers, a rude-word filter; 3 reports hide a post and admins get a Telegram/
+  portal notice ("forum_hidden"). News-type categories stay teachers-only.
+- Admin switch on the portal forum home: "Shown at once" / "Checked first" (hidden until a teacher presses Unhide) /
+  "Read only".
+- Check: run sql/38 in the Supabase SQL Editor, then `notify pgrst, 'reload schema';`. Open kegeyliqm.uz/forum/,
+  write an answer with an invented name, see it in portal/forum.html with the "website guest" label.
+  Tests: `sh portal/tests/run.sh` (rls/38), `python3 portal/tests/ui/check_forum_site.py` (needs a build).
+
 ## 2026-12-08: Blog page explains itself and invites people to write
 - kegeyliqm.uz/blog/ now starts with "What is a blog and why write one?" in 4 languages: what a blog is, six reasons
   (writing skills, university essays and portfolio, language practice, sharing knowledge, showing achievements,

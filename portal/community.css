@@ -70,3 +70,16 @@
 .profile-hero .who { padding-top: 60px; }
 a.chip { text-decoration: none; display: inline-flex; align-items: center; gap: 6px; }
 @media (max-width: 560px) { .profile-hero .who { padding-top: 0; } }
+
+/* ===== Forum: website guests and the admin's switch (sql/38). Prefix fg- ===== */
+.badge.fg-guest { background: var(--tealbg); color: var(--teal); display: inline-flex; align-items: center; gap: 3px; }
+.fg-switch { margin-bottom: 16px; display: grid; gap: 8px; }
+.fg-sw-h { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; } .fg-sw-h a { margin-left: auto; font-weight: 600; font-size: 14px; }
+.fg-switch p { margin: 0; }
+.fg-modes { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 8px; }
+.fg-mode { position: relative; margin: 0; }
+.fg-mode input { position: absolute; left: 0; top: 0; width: 1px; height: 1px; opacity: 0; }
+.fg-mode span { display: grid; gap: 2px; padding: 10px 12px; border: 1.5px solid var(--line); border-radius: 12px; cursor: pointer; }
+.fg-mode small { color: var(--soft); font-size: 12.5px; }
+.fg-mode input:checked + span { border-color: var(--teal); background: var(--tealbg); }
+.fg-mode input:focus-visible + span { outline: 2px solid var(--teal); outline-offset: 2px; }
