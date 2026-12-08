@@ -1265,7 +1265,7 @@ def page(lang, sub=""):
     def _cur(s_):
         return bool(s_ and (s_ == sub or (s_ == ALU.SUB and (sub in ALU.PSUBS or sub in ALU.CSUBS or sub in ALU.SSUBS)) or (s_ == CLB.SUB and (sub == CLB.JSUB or sub in CLB.CSUBS)) or (s_ == CSL.SUB and sub == CRD.SUB) or (s_ == SEM.SUB and sub in SEM.PSUBS) or (s_ == "news/" and sub in NW.PSUBS) or (s_ == "abroad/" and sub in AB.GROUP) or (s_ == "achievements/" and sub in ACH.SUBS) or (s_ == "canteen/" and sub in CN.SUBS) or (s_ == "results/" and sub in RS.SUBS) or (s_ == "teachers/" and (sub in TP.SUB or sub in ("teachers/class-teachers/", "teachers/by-class/", SEM.SUB, TEAM.SUB, MON.SUB, HRS.SUB))) or (s_ == KG.SUB and sub in KG.SUBS) or (s_ == "leadership/" and sub in LP.SUB) or (s_ == "documents/" and sub.startswith("documents/"))))
     NI = {x[3]: x for x in navitems}
-    groups = [("school", NAVG["school"][i], "about", ["about", "history", "leadership", "teachers", "subjects", "news", "blog", "partners", "jobs"]),
+    groups = [("school", NAVG["school"][i], "about", ["about", "history", "leadership", "teachers", "subjects", "news", "partners", "jobs"]),
               ("students", NAVG["students"][i], "timetable", ["timetable", "classes", "calendar", "events", "blog", "forum", "clubs", "projects", "games", "study", "canteen"]),
               ("results", NAVG["results"][i], "results", ["results", "certmatrix", "prepgroups", "tests", "graduates", "alumni", "verify", "certdesk"]),
               ("abroad", NAVG["abroad"][i], "abroad", ["admission", "dtm", "abroad", "counseling", "curricula"]),

@@ -24,6 +24,10 @@ Newest first. Each entry: what changed, and how to check it yourself.
   write an answer with an invented name, see it in portal/forum.html with the "website guest" label.
   Tests: `sh portal/tests/run.sh` (rls/38), `python3 portal/tests/ui/check_forum_site.py` (needs a build).
 
+## 2026-12-08: "Mektep blogı" only in the "Oqıwshılarǵa" menu
+- The blog link was in two menus (Mektep and Oqıwshılarǵa); now only in Oqıwshılarǵa. Footer unchanged.
+- Check: open kegeyliqm.uz, open the Mektep menu (no blog), then Oqıwshılarǵa (blog is there).
+
 ## 2026-12-08: Blog posts appear on the website at once
 - portal/sql/39-blog-instant.sql: when an author presses "Publish", the post goes on the website straight away
   with their name and class (no teacher check first). Drafts stay drafts. A post a teacher hid does not come back
