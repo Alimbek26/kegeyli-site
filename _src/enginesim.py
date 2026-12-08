@@ -54,6 +54,33 @@ T = {
  "slow": L("Bul qurılma áste: dawıs anıq bolıwı ushın esaplaw sapası avtomat túrde azaytıldı.", "This device is slow, so the physics quality was lowered automatically to keep the sound smooth.", "Bu qurilma sekin: ovoz uzilmasligi uchun hisoblash sifati avtomatik kamaytirildi.", "Устройство медленное: точность расчёта снижена автоматически, чтобы звук не прерывался."),
  "stalled": L("Dvigatel óship qaldı! Qaytadan «Iske túsiriw»di basıń. Berilisti ilinisiwdi basıp turıp qosıń.", "The engine stalled! Press “Start” again. Hold the clutch when you put it in gear.", "Dvigatel o‘chib qoldi! Qaytadan «Ishga tushirish»ni bosing. Uzatmani ilashishni bosib turib qo‘shing.", "Двигатель заглох! Нажмите «Запуск» ещё раз. Включайте передачу с выжатым сцеплением."),
  "tap": L("Dawıstı esitiw ushın betti bir ret basıń.", "Tap the page once to hear the sound.", "Ovozni eshitish uchun sahifani bir marta bosing.", "Нажмите на страницу, чтобы включить звук."),
+ "m_h": L("Dvigatel ólshewleri", "Engine measurements", "Dvigatel o‘lchovlari", "Измерения двигателя"),
+ "m_p": L("Bul grafikler 1-cilindrden hár bir fizikalıq qádemde alınadı — haqıyqıy laboratoriyadaǵı oscillograf sıyaqlı.", "These charts are taken from cylinder 1 at every physics step — like an oscilloscope in a real engine lab.", "Bu grafiklar 1-silindrdan har bir fizik qadamda olinadi — haqiqiy laboratoriyadagi ossillograf kabi.", "Эти графики снимаются с 1-го цилиндра на каждом шаге расчёта — как осциллограф в настоящей лаборатории."),
+ "pv_h": L("Basım — kólem (P–V) diagramması", "Pressure–volume (P–V) diagram", "Bosim — hajm (P–V) diagrammasi", "Диаграмма давление — объём (P–V)"),
+ "pv_p": L("Bir aylanıwdaǵı tuyıq sızıq. Onıń ishki maydanı — bir ciklde islengen jumıs: maydan qanshama úlken bolsa, dvigatel sonshama kúshli.", "One closed loop per cycle. The area inside is the work done in one cycle: the bigger the loop, the stronger the engine.", "Har siklda bitta yopiq chiziq. Ichki maydoni — bir siklda bajarilgan ish: maydon qancha katta bo‘lsa, dvigatel shuncha kuchli.", "Одна замкнутая петля за цикл. Её площадь — работа за цикл: чем больше петля, тем сильнее двигатель."),
+ "pa_h": L("Cilindrdegi basım hám klapanlar (720°)", "Cylinder pressure and valves (720°)", "Silindrdagi bosim va klapanlar (720°)", "Давление в цилиндре и клапаны (720°)"),
+ "pa_p": L("Bir tolıq cikl = tirsekli valdıń 2 aylanıwı. Basım janıwdan keyin eń joqarı boladı; kók — kirgiziw, qızǵılt-sarı — shıǵarıw klapanı.", "One full cycle = 2 turns of the crankshaft. Pressure peaks just after the spark; blue is the intake valve, orange the exhaust valve.", "Bitta to‘liq sikl = tirsakli valning 2 aylanishi. Bosim uchqundan keyin eng yuqori bo‘ladi; ko‘k — kiritish, to‘q sariq — chiqarish klapani.", "Полный цикл = 2 оборота коленвала. Давление максимально сразу после искры; синий — впускной клапан, оранжевый — выпускной."),
+ "fl_h": L("Hawa aǵımı", "Gas flow", "Havo oqimi", "Поток газа"),
+ "fl_p": L("Kók — cilindrge kiretuǵın hawa, qızǵılt-sarı — shıǵatuǵın gaz. Qadamlar dawıstıń payda bolıwına sebep boladı.", "Blue is air going into the cylinder, orange is gas going out. These pulses are what you hear.", "Ko‘k — silindrga kiradigan havo, to‘q sariq — chiqadigan gaz. Shu zarbalar ovozni hosil qiladi.", "Синий — воздух в цилиндр, оранжевый — газ из него. Эти импульсы вы и слышите."),
+ "dy_h": L("Quwat hám moment iymekligi (dinamometr)", "Power and torque curves (dyno)", "Quvvat va moment egri chizig‘i (dinamometr)", "Кривые мощности и момента (стенд)"),
+ "dy_p": L("Gazdı tolıq beriń (R-dı basıp turıń) hám «Dinamometr»di basıń: dvigatel qızıl sızıqqa shekem aynaladı hám iymeklik sızıladı.", "Give full throttle (hold R) and press “Dyno”: the engine is swept up to the redline and the curves are drawn.", "Gazni to‘liq bering (R ni bosib turing) va «Dinamometr»ni bosing: dvigatel qizil chiziqqacha aylantiriladi va egri chiziqlar chiziladi.", "Дайте полный газ (держите R) и нажмите «Стенд»: двигатель раскрутится до красной зоны, и кривые построятся."),
+ "dy_clear": L("Tazalaw", "Clear", "Tozalash", "Очистить"),
+ "peak": L("eń joqarı", "peak", "eng yuqori", "пик"),
+ "fo_h": L("Ot alıw tártibi", "Firing order", "O‘t olish tartibi", "Порядок работы"),
+ "fo_p": L("Cilindrler qaysı izbe-izlikte janadı. Bul tártip dvigateldiń dawısın anıqlaydı.", "The order in which the cylinders fire. It shapes the sound of the engine.", "Silindrlar qaysi ketma-ketlikda yonadi. Bu tartib dvigatel ovozini belgilaydi.", "В каком порядке вспыхивают цилиндры. Он определяет звук двигателя."),
+ "ct_h": L("Cilindrlerdegi gaz temperaturası", "Gas temperature in each cylinder", "Silindrlardagi gaz harorati", "Температура газа в цилиндрах"),
+ "mx_h": L("Janılǵı hám ot alıw", "Fuel and ignition", "Yoqilg‘i va o‘t oldirish", "Топливо и зажигание"),
+ "afr": L("Hawa : janılǵı", "Air : fuel", "Havo : yoqilg‘i", "Воздух : топливо"),
+ "afr_p": L("ideal 14,7 : 1", "ideal 14.7 : 1", "ideal 14,7 : 1", "идеал 14,7 : 1"),
+ "o2": L("Shıǵarıwdaǵı O₂", "Exhaust O₂", "Chiqindidagi O₂", "O₂ в выхлопе"),
+ "adv": L("Ot alıw aldınlıwı", "Ignition advance", "O‘t oldirish oldinlashi", "Опережение зажигания"),
+ "fuel": L("Janılǵı sarpı", "Fuel used", "Yoqilg‘i sarfi", "Расход топлива"),
+ "fuelrate": L("Házirgi sarp", "Fuel flow now", "Hozirgi sarf", "Расход сейчас"),
+ "lh": L("l/saat", "L/h", "l/soat", "л/ч"),
+ "reset": L("Nolge", "Reset", "Nolga", "Сброс"),
+ "cyl1": L("1-cilindr", "cylinder 1", "1-silindr", "1-й цилиндр"),
+ "strokes4": L("Sorıw|Qısıw|Jumıs|Shıǵarıw", "Intake|Compression|Power|Exhaust", "So‘rish|Siqish|Ish|Chiqarish", "Впуск|Сжатие|Рабочий|Выпуск"),
+ "wait": L("Dvigateldi iske túsiriń…", "Start the engine…", "Dvigatelni ishga tushiring…", "Запустите двигатель…"),
  "how_h": L("Tórt taktlı dvigatel qalay isleydi?", "How does a four-stroke engine work?", "To‘rt taktli dvigatel qanday ishlaydi?", "Как работает четырёхтактный двигатель?"),
  "s1": L("Sorıw", "Intake", "So‘rish", "Впуск"),
  "s1p": L("Porshen tómenge túsedi, kirgiziw klapanı ashıq: cilindrge hawa menen janılǵı aralaspası kiredi.", "The piston moves down with the intake valve open: air and fuel are drawn into the cylinder.", "Porshen pastga tushadi, kiritish klapani ochiq: silindrga havo va yoqilg‘i aralashmasi kiradi.", "Поршень идёт вниз, впускной клапан открыт: в цилиндр входит смесь воздуха и топлива."),
@@ -106,7 +133,7 @@ def body(i, lang, up):
     tile = lambda tid, lab, unit="": f'<div class="es-tile"><small>{lab}</small><b id="{tid}">—</b>{f"<i>{unit}</i>" if unit else ""}</div>'
     strokes = "".join(f'<li><span class="es-sn">{n}</span><b>{t[f"s{n}"]}</b><p>{t[f"s{n}p"]}</p></li>' for n in range(1, 5))
     tries = "".join(f"<li>{x}</li>" for x in t["try"])
-    js_t = {k: t[k] for k in ("loading", "ready", "failed", "nowasm", "cyl", "redline", "rpm", "neutral", "hp", "slow", "tap", "stalled")}
+    js_t = {k: t[k] for k in ("loading", "ready", "failed", "nowasm", "cyl", "redline", "rpm", "neutral", "hp", "slow", "tap", "stalled", "peak", "strokes4", "wait", "cyl1", "lh")}
     data = json.dumps({"t": js_t, "wk": up + "files/enginesim/worker.js", "wl": up + "files/enginesim/worklet.js", "lang": lang}, ensure_ascii=False, separators=(",", ":"))
     lic = LICENCE.replace("&", "&amp;").replace("<", "&lt;")
     return (f'<p class="lead2">{t["lead"]}</p>'
@@ -126,6 +153,18 @@ def body(i, lang, up):
             f'<button class="btn s" type="button" id="esDy" aria-pressed="false">📈 {t["dyno"]}</button><button class="btn s" type="button" id="esHo" aria-pressed="false">⏸ {t["hold"]}</button>'
             f'<label class="es-vol">🔊 {t["volume"]} <input type="range" id="esVol" min="0" max="100" value="70"></label></div>'
             f'<p class="es-keys">⌨️ {t["keys"]}</p></div>'
+            f'<section class="es-ms"><h2>📊 {t["m_h"]}</h2><p class="es-mp">{t["m_p"]}</p><div class="es-pan">'
+            f'<figure class="es-pf"><figcaption>{t["pv_h"]}</figcaption><canvas id="esPv"></canvas><p>{t["pv_p"]}</p></figure>'
+            f'<figure class="es-pf"><figcaption>{t["pa_h"]}</figcaption><canvas id="esPa"></canvas><p>{t["pa_p"]}</p></figure>'
+            f'<figure class="es-pf"><figcaption>{t["dy_h"]} <button type="button" class="es-mini" id="esDyClr">{t["dy_clear"]}</button></figcaption><canvas id="esDc"></canvas><p id="esDyP">{t["dy_p"]}</p></figure>'
+            f'<figure class="es-pf"><figcaption>{t["fl_h"]}</figcaption><canvas id="esFl"></canvas><p>{t["fl_p"]}</p></figure>'
+            f'<figure class="es-pf"><figcaption>{t["fo_h"]}</figcaption><canvas id="esFo"></canvas><p><b id="esFoT">—</b> · {t["fo_p"]}</p></figure>'
+            f'<figure class="es-pf"><figcaption>{t["ct_h"]}</figcaption><canvas id="esCt"></canvas></figure>'
+            f'<figure class="es-pf es-mx"><figcaption>{t["mx_h"]}</figcaption><div class="es-mxg">'
+            f'<div><small>{t["afr"]}</small><b id="esAfr">—</b><i>{t["afr_p"]}</i></div><div><small>{t["o2"]}</small><b id="esO2">—</b><i>%</i></div>'
+            f'<div><small>{t["adv"]}</small><b id="esAdv">—</b><i>°</i></div><div><small>{t["fuelrate"]}</small><b id="esFr">—</b><i>{t["lh"]}</i></div>'
+            f'<div><small>{t["fuel"]}</small><b id="esFu">—</b><i>L</i> <button type="button" class="es-mini" id="esFuR">{t["reset"]}</button></div></div></figure>'
+            f'</div></section>'
             f'<section class="es-sec"><h2>⚙️ {t["how_h"]}</h2><ol class="es-strokes">{strokes}</ol>'
             f'<h3>🧪 {t["try_h"]}</h3><ol class="es-try">{tries}</ol></section>'
             f'<section class="es-credit"><p>ℹ️ {t["credit"]}</p><details><summary>{t["licence"]}</summary><pre>{lic}</pre></details></section>'
@@ -223,17 +262,71 @@ function view(){var r=window.devicePixelRatio||1,W=ev.clientWidth,H=ev.clientHei
     if(p.lit)circ(sp[0],sp[1],b.bore*0.07*s,'#fde047')});
   pistons(true);
 }
-function loop(){tach();view();requestAnimationFrame(loop)}
+/* ---- measurement panels (like the desktop app's oscilloscopes and gauges) ---- */
+var SC={cur:[],prev:[],lastA:-1,vmin:1,vmax:0,pmax:2e5},DY={},FIRE={ev:[],last:{},order:''},fuelPrev=null,fuelT=0,fuelRate=0,frameN=0;
+function scopeIn(a){for(var i=0;i<a.length;i+=8){var ang=a[i];if(ang<SC.lastA-Math.PI){if(SC.cur.length>40)SC.prev=SC.cur;SC.cur=[]}SC.lastA=ang;
+  SC.cur.push([ang,a[i+1],a[i+2],a[i+3],a[i+4],a[i+5],a[i+6]]);if(SC.cur.length>30000)SC.cur.shift();
+  SC.vmin=Math.min(SC.vmin,a[i+2]);SC.vmax=Math.max(SC.vmax,a[i+2]);SC.pmax=Math.max(SC.pmax,a[i+1])}}
+function cvs(id){var c=$(id),x=c.getContext('2d'),r=window.devicePixelRatio||1,w=c.clientWidth,h=c.clientHeight;if(c.width!==Math.round(w*r)||c.height!==Math.round(h*r)){c.width=Math.round(w*r);c.height=Math.round(h*r)}
+  x.setTransform(r,0,0,r,0,0);x.fillStyle='#0b1215';x.fillRect(0,0,w,h);x.font='11px Inter,system-ui,sans-serif';x.textBaseline='middle';return{x:x,w:w,h:h}}
+function msg(o,txt){o.x.fillStyle='#6f8a94';o.x.textAlign='center';o.x.fillText(txt,o.w/2,o.h/2)}
+function gl(o,x0,y0,x1,y1,col){o.x.strokeStyle=col||'#1f3038';o.x.lineWidth=1;o.x.beginPath();o.x.moveTo(x0,y0);o.x.lineTo(x1,y1);o.x.stroke()}
+var PT=[0,100e3,500e3,1e6,2e6,4e6,8e6];function sq(p){return Math.sqrt(Math.max(0,p))}
+function pAxis(o,L,T,B,top){o.x.textAlign='right';o.x.fillStyle='#6f8a94';PT.forEach(function(p){if(p>top*1.02)return;var y=B-(B-T)*sq(p)/sq(top);gl(o,L,y,o.w-8,y);o.x.fillText(p>=1e6?(p/1e6)+' MPa':(p/1e3)+' kPa',L-4,y)})}
+function cyc(){return SC.prev.length?SC.prev:SC.cur}
+// top dead centre of the power stroke: the smallest volume near the pressure peak (within 1/8 of a cycle, so the
+// other top dead centre, between exhaust and intake, is never picked)
+function tdc(c){var im=0,i,w=Math.max(3,Math.floor(c.length/8));for(i=1;i<c.length;i++)if(c[i][1]>c[im][1])im=i;var best=im;
+  for(var j=im-w;j<=im+w;j++){var k=(j+c.length)%c.length;if(c[k][2]<c[best][2])best=k}return c.length?c[best][0]:0}
+function pv(){var o=cvs('esPv'),c=cyc();if(c.length<20){msg(o,T.wait);return}var L=56,Tt=10,R=o.w-10,B=o.h-24,top=SC.pmax*1.05,v0=SC.vmin*1e6,v1=SC.vmax*1e6;
+  pAxis(o,L,Tt,B,top);o.x.textAlign='center';for(var v=0;v<=v1;v+=v1>1500?500:v1>600?200:100){if(v<v0*0.9)continue;var xx=L+(R-L)*(v-v0)/(v1-v0);gl(o,xx,Tt,xx,B);o.x.fillText(v+' cm³',xx,B+12)}
+  o.x.beginPath();c.forEach(function(q,i){var X=L+(R-L)*(q[2]*1e6-v0)/(v1-v0),Y=B-(B-Tt)*sq(q[1])/sq(top);i?o.x.lineTo(X,Y):o.x.moveTo(X,Y)});o.x.closePath();
+  o.x.fillStyle='rgba(234,88,12,.18)';o.x.fill();o.x.strokeStyle='#fb923c';o.x.lineWidth=1.8;o.x.stroke()}
+function angX(a,t0,L,R){var d=((a-t0)%(4*Math.PI)+4*Math.PI)%(4*Math.PI);return L+(R-L)*d/(4*Math.PI)}
+function bands(o,L,R,Tt,B){var nm=T.strokes4.split('|'),cl=['rgba(96,165,250,.08)','rgba(148,163,184,.06)','rgba(251,146,60,.10)','rgba(148,163,184,.03)'];
+  for(var k=0;k<4;k++){var x0=L+(R-L)*k/4,x1=L+(R-L)*(k+1)/4;o.x.fillStyle=cl[k];o.x.fillRect(x0,Tt,x1-x0,B-Tt);gl(o,x0,Tt,x0,B,'#2a3d45');o.x.fillStyle='#8fa6af';o.x.textAlign='center';o.x.fillText(nm[k],(x0+x1)/2,B+12)}}
+function pa(){var o=cvs('esPa'),c=cyc();if(c.length<20){msg(o,T.wait);return}var L=56,Tt=10,R=o.w-10,B=o.h-24,top=SC.pmax*1.05,t0=tdc(c)+2*Math.PI;   // start of the intake stroke
+  bands(o,L,R,Tt,B);pAxis(o,L,Tt,B,top);var lm=0;c.forEach(function(q){lm=Math.max(lm,q[5],q[6])});
+  [[6,'#60a5fa'],[5,'#fb923c']].forEach(function(k){o.x.strokeStyle=k[1];o.x.lineWidth=1.5;o.x.globalAlpha=.8;o.x.beginPath();var pr=null;
+    c.forEach(function(q){var X=angX(q[0],t0,L,R),Y=B-(B-Tt)*0.3*(lm?q[k[0]]/lm:0);if(pr!==null&&X<pr)o.x.moveTo(X,Y);else if(pr===null)o.x.moveTo(X,Y);else o.x.lineTo(X,Y);pr=X});o.x.stroke();o.x.globalAlpha=1});
+  o.x.strokeStyle='#fde68a';o.x.lineWidth=1.8;o.x.beginPath();var pr=null;c.forEach(function(q){var X=angX(q[0],t0,L,R),Y=B-(B-Tt)*sq(q[1])/sq(top);if(pr===null||X<pr)o.x.moveTo(X,Y);else o.x.lineTo(X,Y);pr=X});o.x.stroke()}
+function fl(){var o=cvs('esFl'),c=cyc();if(c.length<20){msg(o,T.wait);return}var L=12,Tt=8,R=o.w-10,B=o.h-24,t0=tdc(c)+2*Math.PI,m=1e-9;c.forEach(function(q){m=Math.max(m,Math.abs(q[3]),Math.abs(q[4]))});
+  bands(o,L,R,Tt,B);var mid=(Tt+B)/2;gl(o,L,mid,R,mid,'#35505a');
+  [[4,'#60a5fa'],[3,'#fb923c']].forEach(function(k){o.x.strokeStyle=k[1];o.x.lineWidth=1.6;o.x.beginPath();var pr=null;c.forEach(function(q){var X=angX(q[0],t0,L,R),Y=mid-(mid-Tt)*q[k[0]]/m;if(pr===null||X<pr)o.x.moveTo(X,Y);else o.x.lineTo(X,Y);pr=X});o.x.stroke()})}
+function dynoChart(){var o=cvs('esDc'),d=DY[cur]||{},keys=Object.keys(d).map(Number).sort(function(a,b){return a-b}),red=info?info.red:7000,L=58,Tt=12,R=o.w-56,B=o.h-24;
+  var xm=Math.ceil(red*1.05/1000)*1000;o.x.textAlign='center';o.x.fillStyle='#6f8a94';for(var r=0;r<=xm;r+=1000){var X=L+(R-L)*r/xm;gl(o,X,Tt,X,B);o.x.fillText(r/1000+'k',X,B+12)}
+  if(keys.length<3){msg(o,T.wait.replace('…','')+' → Dyno');return}var tm=1,pm=1,ti=0,pi=0;keys.forEach(function(k){if(d[k][0]>tm){tm=d[k][0];ti=k}if(d[k][1]>pm){pm=d[k][1];pi=k}});tm*=1.15;pm*=1.15;
+  [[0,'#fb923c',tm,'N·m',L-4,'right'],[1,'#2dd4bf',pm,'kW',R+4,'left']].forEach(function(z){o.x.strokeStyle=z[1];o.x.lineWidth=2;o.x.beginPath();keys.forEach(function(k,i){var X=L+(R-L)*k/xm,Y=B-(B-Tt)*d[k][z[0]]/z[2];i?o.x.lineTo(X,Y):o.x.moveTo(X,Y)});o.x.stroke();
+    o.x.fillStyle=z[1];o.x.textAlign=z[5];for(var v=0;v<=4;v++){o.x.fillText(Math.round(z[2]*v/4)+(v===4?' '+z[3]:''),z[4],B-(B-Tt)*v/4)}});
+  $('esDyP').textContent=T.peak+': '+Math.round(tm/1.15)+' N·m @ '+ti+' '+T.rpm+' · '+Math.round(pm/1.15)+' kW ('+Math.round(pm/1.15*1.341)+' '+T.hp+') @ '+pi+' '+T.rpm}
+function fire(){var o=cvs('esFo');if(!G){msg(o,T.wait);return}var n=G.P.length,cx=o.w/2,cy=o.h/2,R=Math.max(8,Math.min(o.w,o.h)/2-22),ord=FIRE.order?FIRE.order.split('-').map(Number):G.P.map(function(p,i){return i+1});
+  o.x.strokeStyle='#2a3d45';o.x.lineWidth=2;o.x.beginPath();o.x.arc(cx,cy,R,0,7);o.x.stroke();o.x.textAlign='center';o.x.font='600 13px Inter,system-ui,sans-serif';
+  ord.forEach(function(c,k){var a=-Math.PI/2+2*Math.PI*k/ord.length,x=cx+Math.cos(a)*R,y=cy+Math.sin(a)*R,p=G.P[c-1],on=p&&p.lit;
+    o.x.fillStyle=on?'#fb923c':'#1d2c33';o.x.beginPath();o.x.arc(x,y,on?15:12,0,7);o.x.fill();o.x.strokeStyle=on?'#fde68a':'#3c5560';o.x.stroke();o.x.fillStyle=on?'#111':'#cfe3ea';o.x.fillText(c,x,y+1)});}
+function temps(){var o=cvs('esCt');if(!G){msg(o,T.wait);return}var n=G.P.length,L=40,Tt=8,R=o.w-8,B=o.h-22,w=(R-L)/n,top=2500;o.x.textAlign='right';o.x.fillStyle='#6f8a94';
+  [0,500,1000,1500,2000,2500].forEach(function(t){var y=B-(B-Tt)*t/top;gl(o,L,y,R,y);o.x.fillText(t+'°',L-4,y)});o.x.textAlign='center';
+  G.P.forEach(function(p,i){var tc=Math.max(0,p.T-273),h=(B-Tt)*Math.min(1,tc/top);o.x.fillStyle=heatCol(p.T,1);o.x.fillRect(L+i*w+w*0.18,B-h,w*0.64,h);o.x.fillStyle='#8fa6af';o.x.fillText(i+1,L+i*w+w/2,B+11)})}
+var FLASH={};   // cylinder -> time of its last spark, so short burns still show
+function firingIn(fi){if(!G)return;var now=performance.now();if(fi)for(var q=0;q<fi.length;q++){FIRE.ev.push(fi[q]);FLASH[fi[q]]=now}while(FIRE.ev.length>64)FIRE.ev.shift();
+  var n=G.P.length,e=FIRE.ev;if(n<2)FIRE.order='1';else{for(var j=e.length-n;j>=0;j--)if(e[j]===1){var seq=e.slice(j,j+n),ok=seq.length===n&&new Set(seq).size===n;if(ok){FIRE.order=seq.join('-');break}}}
+  var t=$('esFoT');if(t&&FIRE.order)t.textContent=FIRE.order}
+function panels(){pv();pa();fl();dynoChart();fire();temps()}
+function loop(){tach();view();if(++frameN%3===0)panels();requestAnimationFrame(loop)}
 /* ---- messages from the engine ---- */
 W.onmessage=function(e){var d=e.data;
   if(d.t==='ready'){st.textContent=T.ready;$('esStart').disabled=false}
-  else if(d.t==='loaded'){if(d.rc){st.textContent=T.failed;return}info=d;G=null;VB=null;started=true;$('esOff').disabled=false;
+  else if(d.t==='loaded'){if(d.rc){st.textContent=T.failed;return}info=d;G=null;VB=null;SC={cur:[],prev:[],lastA:-1,vmin:1,vmax:0,pmax:2e5};FIRE={ev:[],last:{},order:''};fuelPrev=null;started=true;$('esOff').disabled=false;
     st.textContent=d.name+' · '+d.cyl+' '+T.cyl+' · '+fmt(d.disp,1)+' L · '+T.redline+' '+Math.round(d.red)+' '+T.rpm;
     W.postMessage({t:'ignition',v:1});W.postMessage({t:'throttle',v:thrSlider});crank(2200)}
   else if(d.t==='audio'){Q.push(d.f);qn+=d.f.length;while(qn>44100*0.25&&Q.length>1){qn-=Q[0].length-qi;Q.shift();qi=0}if(ac&&ac.state==='suspended'&&!st.dataset.tap){st.dataset.tap=1;st.textContent+=' — '+T.tap}}
-  else if(d.t==='geom'){G=parseGeom(d.g)}
+  else if(d.t==='geom'){G=parseGeom(d.g);if(d.sc)scopeIn(d.sc);firingIn(d.fi)}
   else if(d.t==='stat'){S=d;$('esRpm').textContent=Math.round(d.rpm);$('esGear').textContent=d.gear<0?T.neutral:d.gear+1;
     $('esKmh').textContent=Math.round(d.kmh);$('esMap').textContent=Math.round(d.map);$('esTq').textContent=Math.round(Math.max(0,d.tq));$('esKw').textContent=Math.round(Math.max(0,d.kw));$('esHp').textContent='kW · '+Math.round(Math.max(0,d.kw)*1.341)+' '+T.hp;
+    // dyno curve: only once the dyno has caught the engine (speeds agree), averaged per 100 rpm
+    if(d.dyno&&d.rpm>300&&Date.now()-dynoAt>1500&&Math.abs(d.rpm-d.dynoRpm)<Math.max(120,d.rpm*0.04)){var bk=Math.round(d.rpm/100)*100,dd=DY[cur]=DY[cur]||{},o=dd[bk];
+      dd[bk]=o?[o[0]*0.8+Math.max(0,d.tq)*0.2,o[1]*0.8+Math.max(0,d.kw)*0.2]:[Math.max(0,d.tq),Math.max(0,d.kw)]}
+    var now=performance.now();if(fuelPrev!==null&&now-fuelT>500){var r=(d.fuel-fuelPrev)/((now-fuelT)/3.6e6);if(r>=0)fuelRate=fuelRate*0.7+r*0.3;fuelPrev=d.fuel;fuelT=now}else if(fuelPrev===null){fuelPrev=d.fuel;fuelT=now}
+    $('esAfr').textContent=d.afr>0&&d.afr<60?fmt(d.afr,1):'—';$('esO2').textContent=fmt(Math.max(0,d.o2*100),1);$('esAdv').textContent=fmt(d.adv,0);$('esFu').textContent=fmt(d.fuel,3);$('esFr').textContent=fmt(fuelRate,1);
     $('esCl').textContent=Math.round(d.clutch*100);$('esQ').textContent=Math.round(d.q*100);$('esQ').parentNode.classList.toggle('low',d.q<0.95);
     if(dynoOn&&!d.dyno&&Date.now()-dynoAt>800){dynoOn=false;$('esDy').setAttribute('aria-pressed','false')}
     if(info&&d.ign&&d.rpm<60&&!starting&&!stalled){stalled=true;lastName=st.textContent;st.textContent='⚠️ '+T.stalled;st.classList.add('warn')}
@@ -257,6 +350,7 @@ var cl=$('esCl2');cl.onclick=function(){var on=cl.getAttribute('aria-pressed')!=
 function dyno(){dynoOn=!dynoOn;dynoAt=Date.now();$('esDy').setAttribute('aria-pressed',dynoOn);W.postMessage({t:'dyno',v:dynoOn})}
 function hold(){holdOn=!holdOn;$('esHo').setAttribute('aria-pressed',holdOn);W.postMessage({t:'hold',v:holdOn,rpm:S.rpm})}
 $('esDy').onclick=dyno;$('esHo').onclick=hold;
+$('esDyClr').onclick=function(){DY[cur]={};$('esDyP').textContent=''};$('esFuR').onclick=function(){W.postMessage({t:'fuelreset'});fuelPrev=null;fuelRate=0};
 var KT={KeyQ:0.01,KeyW:0.1,KeyE:0.2,KeyR:1};
 document.addEventListener('keydown',function(e){var tg=e.target;if(tg&&/INPUT|SELECT|TEXTAREA/.test(tg.tagName)&&tg.type!=='range')return;if(e.ctrlKey||e.metaKey||e.altKey)return;
   if(KT[e.code]!==undefined){thrKey=KT[e.code];thr();e.preventDefault()}

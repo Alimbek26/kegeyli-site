@@ -1,7 +1,7 @@
 // Engine simulator worker (STEM lab, lab/engine/). Runs AngeTheGreat's engine-sim (MIT licence), compiled to
 // WebAssembly (enginesim.js/.wasm/.data), off the page's main thread and sends the sound back in small pieces.
 // Messages in: port {port} (MessagePort to worklet.js), pick {path}, throttle {v}, starter {v}, ignition {v}, gear {v}, clutch {v}, dyno {v}, hold {v, rpm}.
-// Messages out: ready, loaded {rc,name,cyl,disp,red,gears}, audio {f: Float32Array}, stat {...}, geom {g: Float64Array, see es_geom in bridge.cpp}.
+// Messages out: ready, loaded {rc,name,cyl,disp,red,gears}, audio {f: Float32Array}, stat {...}, geom {g: Float64Array (es_geom), sc: Float64Array (es_scope, 8 numbers per sample), fi: Int32Array (es_fires)}.
 importScripts('enginesim.js');
 let aport = null, abuf = 0, asent = 0;  // direct line to the sound thread (AudioWorklet), when the page has one
 let lastGeom = 0;
@@ -41,11 +41,15 @@ function tick() {
   }
   if (now - lastGeom > 15) {   // the moving parts, ~60 times a second, for the engine picture
     lastGeom = now; const gp = M._es_geom(), gn = M._es_geom_size();
-    const g = M.HEAPF64.slice(gp >> 3, (gp >> 3) + gn); postMessage({ t: 'geom', g }, [g.buffer]);
+    const g = M.HEAPF64.slice(gp >> 3, (gp >> 3) + gn);
+    const sp = M._es_scope(), sn = M._es_scope_size(), sc = M.HEAPF64.slice(sp >> 3, (sp >> 3) + sn);   // fast measurements since last time
+    const fp = M._es_fires(), fn = M._es_fires_size(), fi = M.HEAP32.slice(fp >> 2, (fp >> 2) + fn);   // cylinders that fired, in order
+    postMessage({ t: 'geom', g, sc, fi }, [g.buffer, sc.buffer, fi.buffer]);
   }
   postMessage({ t: 'stat', rpm: M._es_rpm(), map: M._es_manifold_kpa(), tq: M._es_torque_nm(), kw: M._es_power_kw(), busy, q: quality,
     freq: M._es_frequency(), ign: M._es_ignition_on(), gear: M._es_gear_get(), clutch: M._es_clutch_get(), kmh: M._es_speed_kmh(),
-    dyno: M._es_dyno_on(), dynoRpm: M._es_dyno_rpm(), ab: aport ? abuf : -1 });
+    dyno: M._es_dyno_on(), dynoRpm: M._es_dyno_rpm(), ab: aport ? abuf : -1,
+    afr: M._es_afr(), o2: M._es_o2(), fuel: M._es_fuel_l(), adv: M._es_timing_deg() });
   setTimeout(tick, 4);
 }
 onmessage = e => {
@@ -60,5 +64,6 @@ onmessage = e => {
   else if (d.t === 'gear') M._es_gear(d.v);
   else if (d.t === 'clutch') M._es_clutch(d.v);
   else if (d.t === 'dyno') M._es_dyno(d.v ? 1 : 0);
+  else if (d.t === 'fuelreset') M._es_fuel_reset();
   else if (d.t === 'hold') M._es_dyno_hold(d.v ? 1 : 0, d.rpm || 0);
 };

@@ -55,6 +55,12 @@ with sync_playwright() as pw:
     lit = p.evaluate('''(function(){var c=document.getElementById('esView'),x=c.getContext('2d').getImageData(0,0,c.width,c.height).data,n=0;for(var i=0;i<x.length;i+=16)if(x[i]>150&&x[i+1]>150)n++;return n})()''')
     expect(lit > 200, f'engine picture looks empty ({lit} bright pixels)')
     expect(p.evaluate('ESIM.linked()'), 'sound not on the audio thread (worklet)')
+    # measurement panels: P-V loop drawn (orange pixels), firing order found (8 cylinders), mixture numbers shown
+    p.wait_for_timeout(1500)
+    orange = p.evaluate('''(function(){var c=document.getElementById('esPv'),x=c.getContext('2d').getImageData(0,0,c.width,c.height).data,n=0;for(var i=0;i<x.length;i+=8)if(x[i]>200&&x[i+1]>100&&x[i+1]<190&&x[i+2]<120)n++;return n})()''')
+    expect(orange > 100, f'P-V diagram looks empty ({orange})')
+    fo = p.inner_text('#esFoT'); expect(len(fo.split('-')) == 8 and fo.startswith('1'), 'firing order: ' + fo)
+    expect(p.inner_text('#esAfr') not in ('', '—'), 'air:fuel ratio missing')
     expect('GM LS' in p.inner_text('#esSt'), 'engine name not shown: ' + p.inner_text('#esSt'))
     expect(p.evaluate('ESIM.queued()') > 0 or p.evaluate('ESIM.state().rpm') > 0, 'no sound pieces')
     p.fill('#esThr', '80'); p.dispatch_event('#esThr', 'input'); p.wait_for_timeout(2500)

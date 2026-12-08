@@ -12,6 +12,17 @@ Newest first. Each entry: what changed, and how to check it yourself.
   with a link (library/?b=<id>).
 - No new SQL to run.
 - Check: kegeyliqm.uz/library/. Test: `python3 _src/build.py` then `python3 portal/tests/ui/check_library_site.py`.
+## 2026-12-08: Engine simulator: measurement panels like an engine lab (lab/engine/)
+- New "Engine measurements" section under the simulator, 4 languages, dark oscilloscope style:
+  P–V diagram (pressure–volume loop of cylinder 1; its area is the work per cycle), cylinder pressure over the
+  720° cycle with the four strokes marked and the intake/exhaust valve lift, gas flow in and out of the cylinder,
+  dyno power and torque curves with the peak values (full throttle + "Dyno"; "Clear" button), firing order (found
+  from the simulation, cylinders light up as they fire), gas temperature in every cylinder, and air:fuel ratio,
+  exhaust O₂, ignition advance, fuel flow now (L/h) and fuel used (with reset).
+- bridge.cpp: samples cylinder 1 every 2nd physics step like the desktop app's oscilloscopes (es_scope), logs every
+  ignition (es_fires), plus es_afr / es_o2 / es_fuel_l / es_timing_deg. WebAssembly rebuilt.
+- Check: kegeyliqm.uz/lab/engine/ → Start → scroll to "Engine measurements": the P–V loop and pressure curve move;
+  hold R and press "Dyno" to draw the power curve. Test: `python3 portal/tests/ui/check_enginesim.py`.
 
 ## 2026-12-08: GPA calculator (abroad/gpa/)
 - New "GPA" tab in the Study abroad section (also in the footer): kegeyliqm.uz/abroad/gpa/, in all 4 languages.

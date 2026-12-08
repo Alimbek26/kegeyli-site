@@ -58,7 +58,8 @@ the database schema or deleting data. Never commit secrets. Keep CHANGELOG.md up
   **Piston engine** (lab/engine/, `_src/enginesim.py`, prefix `es-`): AngeTheGreat's engine-sim (MIT) compiled to WebAssembly,
   files committed in `files/enginesim/` (rebuild steps, patches and `bridge.cpp` in `_src/enginesim/`, see its README).
   Runs in `files/enginesim/worker.js`, sound on the audio thread in `worklet.js` (worker → worklet MessagePort; the worker
-  sizes each step from the worklet's buffer). Engine picture from `es_geom()` (layout in bridge.cpp). Engine list `ENGINES`. Keep the credit + licence on the page. Test `check_enginesim.py`.
+  sizes each step from the worklet's buffer). Engine picture from `es_geom()` (layout in bridge.cpp);
+  measurement panels from `es_scope()` (cylinder 1, every 2nd step) and `es_fires()` (ignition log); dyno curve kept per engine in `DY`. Engine list `ENGINES`. Keep the credit + licence on the page. Test `check_enginesim.py`.
   **Electric circuits**: `_src/circuit.py` (lab/circuit/, prefix `ck-`, styles in style.css): physics in `MODEL` (nodal
   analysis, tested in `portal/tests/unit/circuit_test.js`), page code in `APP`; missions kept in localStorage (`ck_missions_v1`).
 - **Space corner**: `_src/space.py` (hub space/ + sub-pages in `PAGES`: iss/, tonight/, picture/, star-map/, events/; prefix `spc-`,
