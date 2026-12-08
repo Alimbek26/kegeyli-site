@@ -99,6 +99,9 @@ extern "C" {
 // returns 0 on success; path is the main .mr file (e.g. "assets/main.mr")
 int es_load(const char *path) {
     unload();
+    // the script compiler keeps its output in a static object: clear it, or an engine script without its own car would
+    // get the previous engine's (already deleted) car and gearbox
+    { es_script::Compiler::Output *o = es_script::Compiler::output(); o->engine = nullptr; o->vehicle = nullptr; o->transmission = nullptr; }
     es_script::Compiler compiler;
     compiler.initialize();
     if (!compiler.compile(path)) { compiler.destroy(); return 1; }

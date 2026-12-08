@@ -1,26 +1,32 @@
 // Engine simulator worker (STEM lab, lab/engine/). Runs AngeTheGreat's engine-sim (MIT licence), compiled to
 // WebAssembly (enginesim.js/.wasm/.data), off the page's main thread and sends the sound back in small pieces.
-// Messages in: port {port} (MessagePort to worklet.js), pick {path}, throttle {v}, starter {v}, ignition {v}, gear {v}, clutch {v}, dyno {v}, hold {v, rpm}.
+// Messages in: hint {q} (starting quality for weak devices), pause {v}, port {port} (MessagePort to worklet.js), pick {path}, throttle {v}, starter {v}, ignition {v}, gear {v}, clutch {v}, dyno {v}, hold {v, rpm}.
 // Messages out: ready, loaded {rc,name,cyl,disp,red,gears}, audio {f: Float32Array}, stat {...}, geom {g: Float64Array (es_geom), sc: Float64Array (es_scope, 8 numbers per sample), fi: Int32Array (es_fires)}.
 importScripts('enginesim.js');
 let aport = null, abuf = 0, asent = 0;  // direct line to the sound thread (AudioWorklet), when the page has one
-let lastGeom = 0;
+let lastGeom = 0, startQ = 1, paused = false, loadedAt = 0;
 let M = null, running = false, last = 0, busy = 0.5, buf = 0, load = null, quality = 1, baseFreq = 0, lastAdj = 0;
 EngineSim({ print: () => {}, printErr: () => {} }).then(m => {
   M = m; load = M.cwrap('es_load', 'number', ['string']); buf = M._malloc(8192 * 2);
   postMessage({ t: 'ready' });
 });
+// never below what the engine needs to keep running (big slow engines like the Merlin stop working below ~3.5 kHz)
+function setQ(q) { quality = q; M._es_set_frequency(Math.round(Math.max(Math.min(baseFreq, Math.max(3600, baseFreq * 0.45)), baseFreq * q))); }
 function pick(path) {
-  M.FS.writeFile('/assets/sel.mr', 'import "engine_sim.mr"\nimport "themes/default.mr"\nimport "' + path + '"\n\nuse_default_theme()\nmain()\n');
+  // "file.mr" has its own main(); older scripts are "file.mr|engine_node" (engine only, the default car is used)
+  const parts = path.split('|'), body = parts[1] ? 'set_engine(' + parts[1] + '())' : 'main()';
+  M.FS.writeFile('/assets/sel.mr', 'import "engine_sim.mr"\nimport "themes/default.mr"\nimport "' + parts[0] + '"\n\nuse_default_theme()\n' + body + '\n');
   let rc;
   try { rc = load('assets/sel.mr'); } catch (e) { rc = 9; }
-  baseFreq = M._es_frequency(); quality = 1; busy = 0.5;
+  baseFreq = M._es_frequency(); quality = startQ; busy = 0.5; loadedAt = performance.now();
+  if (quality < 1) setQ(quality);
   postMessage({ t: 'loaded', rc, name: rc ? '' : M.UTF8ToString(M._es_name()), cyl: M._es_cylinders(), disp: M._es_displacement_l(),
     red: M._es_redline(), gears: M._es_gear_count(), freq: baseFreq });
   if (!running && !rc) { running = true; last = performance.now(); setTimeout(tick, 0); }
 }
 function tick() {
   if (!running) return;
+  if (paused) { last = performance.now(); setTimeout(tick, 50); return; }   // page hidden: the engine waits, no battery used
   const now = performance.now(), wall = Math.min(0.05, (now - last) / 1000); last = now;
   // with a sound thread: make exactly as much sound as it needs to stay ~150 ms ahead (no gaps, no pile-up)
   let dt = wall;
@@ -30,8 +36,8 @@ function tick() {
   const work = (performance.now() - t0) / 1000;
   busy = busy * 0.95 + 0.05 * (wall > 0 ? Math.min(2, work / Math.max(wall, dt)) : 0);
   // this computer is too slow: lower the physics rate step by step (the sound gets a little rougher)
-  if ((busy > 0.85 || (aport && abuf + asent < 900)) && quality > 0.3 && now - lastAdj > 1000) { quality *= 0.85; M._es_set_frequency(Math.round(baseFreq * quality)); lastAdj = now; busy = 0.6; }
-  else if (busy < 0.45 && quality < 1 && now - lastAdj > 3000) { quality = Math.min(1, quality / 0.85); M._es_set_frequency(Math.round(baseFreq * quality)); lastAdj = now; }
+  if ((busy > 0.85 || (aport && abuf + asent < 900)) && quality > 0.3 && now - lastAdj > (now - loadedAt < 4000 ? 400 : 1000)) { setQ(quality * 0.85); lastAdj = now; busy = 0.6; }
+  else if (busy < 0.45 && quality < 1 && now - lastAdj > 3000) { setQ(Math.min(1, quality / 0.85)); lastAdj = now; }
   let n; const out = [];
   while ((n = M._es_read_audio(8192, buf)) > 0) out.push(M.HEAP16.slice(buf >> 1, (buf >> 1) + n));
   if (out.length) {
@@ -55,6 +61,7 @@ function tick() {
 onmessage = e => {
   const d = e.data;
   if (d.t === 'port') { aport = d.port; aport.onmessage = m => { abuf = m.data.b; asent = 0; }; return; }
+  if (d.t === 'hint') { startQ = Math.max(0.3, Math.min(1, d.q || 1)); return; }
   if (!M) return;
   if (d.t === 'pick') pick(d.path);
   else if (!running) return;
@@ -64,6 +71,7 @@ onmessage = e => {
   else if (d.t === 'gear') M._es_gear(d.v);
   else if (d.t === 'clutch') M._es_clutch(d.v);
   else if (d.t === 'dyno') M._es_dyno(d.v ? 1 : 0);
+  else if (d.t === 'pause') paused = !!d.v;
   else if (d.t === 'fuelreset') M._es_fuel_reset();
   else if (d.t === 'hold') M._es_dyno_hold(d.v ? 1 : 0, d.rpm || 0);
 };

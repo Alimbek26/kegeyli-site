@@ -58,6 +58,17 @@ Newest first. Each entry: what changed, and how to check it yourself.
 - 1989 is NASA's Landsat mosaic (sea area only, the rest greyed); the water counts are a computer estimate and are
   explained as such on the page. Data/notes at the top of `_src/spacearal.py`.
 - Check: kegeyliqm.uz/space/aral/ → drag the line, press Play, play the game.
+## 2026-12-08: Engine simulator polish: 20 engines, aircraft engines start, phone tuning (lab/engine/)
+- Start now keeps the starter turning until the engine catches (max 12 s), like a real starter. The big aircraft
+  engines need several seconds: Radial-9 and Rolls-Royce Merlin V12 (27 L) are now in the list.
+- Two engines from the older script format added: BMW M52B28 (I6) and Chevrolet 454 big-block (V8), loaded with a
+  default car. Fixed a crash when switching to one of them after another engine (the script compiler kept the old
+  car and gearbox; found with a memory checker).
+- Phones: weak devices start at 75 % physics quality and the quality reached is remembered for the next visit; the
+  engine and sound pause when the tab is hidden or the phone is locked (no battery used); the quality never drops
+  below what the engine needs to keep running.
+- Check: kegeyliqm.uz/lab/engine/ → pick "Rolls-Royce Merlin" → Start: it cranks for a few seconds, then runs; pick
+  "BMW M52B28" after another engine: it starts. Test: `python3 portal/tests/ui/check_enginesim.py`.
 
 ## 2026-12-08: Library catalogue on the public website (library/)
 - New page kegeyliqm.uz/library/ (4 languages), in the Students menu after Chat, and in the footer.

@@ -89,6 +89,16 @@ with sync_playwright() as pw:
     p.select_option('#esEng', 'engines/atg-video-2/01_subaru_ej25_eh.mr')
     p.wait_for_function("document.getElementById('esSt').textContent.indexOf('Subaru')>=0", timeout=30000)
     p.wait_for_timeout(3500); expect(rpm(p) > 300, f'Subaru did not start: {rpm(p)}')
+    # older script format (engine only) loads with the default car
+    p.select_option('#esEng', 'engines/bmw/M52B28.mr|M52B28')
+    p.wait_for_function("document.getElementById('esSt').textContent.indexOf('BMW')>=0", timeout=30000)
+    p.wait_for_timeout(3500); expect(rpm(p) > 300, f'BMW did not start: {rpm(p)}')
+    # big aircraft engine: Start keeps cranking until it catches (needs ~6 s)
+    p.select_option('#esEng', 'engines/atg-video-2/11_merlin_v12.mr')
+    p.wait_for_function("document.getElementById('esSt').textContent.indexOf('Merlin')>=0", timeout=30000)
+    try: p.wait_for_function('ESIM.state().rpm > 450', timeout=25000)
+    except Exception: pass
+    expect(rpm(p) > 450, f'Merlin did not start: {rpm(p)}')
     check(p, errs, 'en 1280'); ctx.close()
     # other languages and phones: page renders, engine program loads
     for lang, path in (('kaa', 'lab/engine/'), ('uz', 'uz/lab/engine/'), ('ru', 'ru/lab/engine/')):
