@@ -214,7 +214,7 @@ function filtered() {
     if (adm && !grad && String(s.admission_year) !== adm) return false;
     if (gy && String(gradInfo(s)?.year || '') !== gy) return false;
     if (gen && (s.gender || 'none') !== gen) return false;
-    if (miss) { const l = lacks(s); if (miss === 'any' ? !l.length : !l.includes(miss)) return false; }
+    if (miss) { const l = lacks(s); if (miss === 'any' ? !l.some(k => k !== 'acc') : !l.includes(miss)) return false; }
     if (TILE && !tileMatch(s, TILE)) return false;
     if (q && !nameMatches(s.search_key || normName(s.full_name), q) && !s.student_code?.toLowerCase().includes(q.toLowerCase())) return false;
     return true;
@@ -291,7 +291,7 @@ function renderSummary(list) {
       tile('cert', 1, 'award', withC, t('sx_with_certs'), esc(t('sx_pct', { p: pct(withC), n: nC })), '', pct(withC))
     ];
   } else {
-    const acc = list.filter(s => s.profile_id).length, inc = list.filter(s => lacks(s).length).length;
+    const acc = list.filter(s => s.profile_id).length, inc = list.filter(s => lacks(s).some(k => k !== 'acc')).length;   // an account is not information
     tiles = [
       tile('cert', 1, 'award', withC, t('sx_with_certs'), esc(t('sx_pct', { p: pct(withC), n: nC })), 'sx-t-ok', pct(withC)),
       tile('acc', 1, 'user', acc, t('sx_accounts'), esc(pct(acc) + '%'), '', pct(acc)),
