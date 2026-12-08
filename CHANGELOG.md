@@ -2,6 +2,18 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-08: Jet engine simulator (games/jet-engine/)
+- New page in Games (Oyınlar), 4 languages: an animated turbojet cut in half (compressor, combustor, turbine,
+  nozzle, exhaust), 6 gauges (speed, gas temperature, thrust, fuel flow, tank, specific fuel use), warning lamps,
+  a 30-second chart, optional engine sound.
+- Controls: Start, Shut down, Reset, throttle (keyboard ↑ ↓, S, X), afterburner, computer (FADEC) or mechanical
+  fuel control, starter cut-out speed.
+- 5 experiments with a "Set up" button (normal start, hung start, surge, afterburner and fuel, efficiency) and a
+  short lesson "How does a jet engine work?" with words to know.
+- Our own simplified teaching model (rounded numbers), runs fully in the browser; no database.
+- Check: kegeyliqm.uz/games/jet-engine/ → Start, wait for idle, move the throttle. Experiment 3 with mechanical
+  control should bang (surge). Tests: `node portal/tests/unit/jet_test.js`, `python3 portal/tests/ui/check_jet.py`.
+
 ## 2026-12-08: Blog category buttons no longer overlap on phones
 - Website blog page: the category buttons (Hámmesi, Mektep turmısı, Shet elde oqıw, …) were squeezed into each other
   on narrow screens. Now each keeps its full width and the row scrolls sideways with a finger.
