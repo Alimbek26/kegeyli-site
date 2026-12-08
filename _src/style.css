@@ -5003,3 +5003,6 @@ a.cw-c:hover{transform:translateY(-2px);box-shadow:0 10px 24px rgba(0,0,0,.08)}
 @media (max-width:480px){.spc-steps{grid-template-columns:1fr}.spc-steps li{flex-direction:row;flex-wrap:wrap;align-items:baseline;gap:4px 10px}.spc-steps b{width:100%}.spc-steps i{display:none}}
 @media (max-width:420px){.spc-glance{grid-template-columns:1fr}}
 @media (prefers-reduced-motion:reduce){.spc-cd.now{animation:none}}
+.es-view{position:relative;border-radius:20px;overflow:hidden;border:1.5px solid var(--line);background:#0b1215}
+.es-view canvas{display:block;width:100%;height:clamp(260px,46vw,480px)}
+.es-vh{display:block;padding:4px 12px 10px;font-size:12.5px;color:#9fb6bf;background:#0b1215}

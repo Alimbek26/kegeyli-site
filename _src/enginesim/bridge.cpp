@@ -8,6 +8,12 @@
 #include "../engine-sim/include/exhaust_system.h"
 #include "../engine-sim/include/impulse_response.h"
 #include "../engine-sim/include/units.h"
+#include "../engine-sim/include/cylinder_bank.h"
+#include "../engine-sim/include/cylinder_head.h"
+#include "../engine-sim/include/piston.h"
+#include "../engine-sim/include/connecting_rod.h"
+#include "../engine-sim/include/crankshaft.h"
+#include "../engine-sim/include/combustion_chamber.h"
 
 #include <cstdio>
 #include <cstdlib>
@@ -152,6 +158,61 @@ double es_redline() { return g_engine ? units::toRpm(g_engine->getRedline()) : 0
 int es_cylinders() { return g_engine ? g_engine->getCylinderCount() : 0; }
 double es_displacement_l() { return g_engine ? g_engine->getDisplacement() / units::L : 0.0; }
 double es_latency() { return g_sim ? g_sim->getSynthesizerInputLatency() : 0.0; }
+
+
+// Everything the page needs to draw the engine, in one array of numbers (metres, radians, Pa, K).
+// [0] banks, [1] pistons, [2] crankshafts, [3] 1 if it turns clockwise, then
+// banks    x10: x, y, dx, dy, bore, deck height, chamber height, display depth, angle, flip display
+// pistons  x22: bank, cylinder in bank, layer, piston x, y, angle, compression height, wrist pin (local),
+//               rod big-end x, y, little-end x, y, rod half-width, crank index, lit (0/1), intake lift, exhaust lift,
+//               cylinder pressure, temperature, slave (1 if rod hangs on a master rod), journal x, y
+// cranks    x5: x, y, angle, throw, journal count
+static std::vector<double> g_geom;
+const double *es_geom() {
+    g_geom.clear();
+    if (!g_engine) { g_geom.assign(4, 0.0); return g_geom.data(); }
+    Engine *e = g_engine;
+    g_geom.push_back(e->getCylinderBankCount()); g_geom.push_back(e->getCylinderCount());
+    g_geom.push_back(e->getCrankshaftCount()); g_geom.push_back(e->isSpinningCw() ? 1 : 0);
+    for (int b = 0; b < e->getCylinderBankCount(); ++b) {
+        CylinderBank *bk = e->getCylinderBank(b); CylinderHead *hd = e->getHead(b);
+        const double area = constants::pi * bk->getBore() * bk->getBore() / 4.0;
+        double v[10] = { bk->getX(), bk->getY(), bk->getDx(), bk->getDy(), bk->getBore(), bk->getDeckHeight(),
+            hd->getCombustionChamberVolume() / area, bk->getDisplayDepth(), bk->getAngle(), hd->getFlipDisplay() ? 1.0 : 0.0 };
+        g_geom.insert(g_geom.end(), v, v + 10);
+    }
+    for (int i = 0; i < e->getCylinderCount(); ++i) {
+        Piston *p = e->getPiston(i); ConnectingRod *r = p->getRod(); CylinderBank *bk = p->getCylinderBank();
+        CylinderHead *hd = e->getHead(bk->getIndex());
+        CombustionChamber *ch = nullptr;
+        for (int k = 0; k < e->getCylinderCount(); ++k) if (e->getChamber(k)->getPiston() == p) { ch = e->getChamber(k); break; }
+        double bx, by, lx, ly, jx = 0, jy = 0;
+        r->m_body.localToWorld(0, r->getBigEndLocal(), &bx, &by);
+        r->m_body.localToWorld(0, r->getLittleEndLocal(), &lx, &ly);
+        int crank = 0;
+        for (int k = 0; k < e->getCrankshaftCount(); ++k) if (e->getCrankshaft(k) == r->getCrankshaft()) crank = k;
+        const bool slave = r->getMasterRod() != nullptr;
+        if (slave) {   // radial engines: the slave rod hangs on a pin of the master rod
+            ConnectingRod *m = r->getMasterRod();
+            for (int k = 0; k < m->getRodJournalCount(); ++k) { double ax, ay; m->getRodJournalPositionGlobal(k, &ax, &ay);
+                if (std::hypot(ax - bx, ay - by) < 1e-3 || k == 0) { jx = ax; jy = ay; } }
+        }
+        double v[22] = { (double)bk->getIndex(), (double)p->getCylinderIndex(), (double)r->getLayer(),
+            p->m_body.p_x, p->m_body.p_y, p->m_body.theta, p->getCompressionHeight(), p->getWristPinLocation(),
+            bx, by, lx, ly, r->getCrankshaft()->getThrow() * 0.25, (double)crank, ch && ch->isLit() ? 1.0 : 0.0,
+            hd->intakeValveLift(p->getCylinderIndex()), hd->exhaustValveLift(p->getCylinderIndex()),
+            ch ? ch->m_system.pressure() : 101325.0, ch ? ch->m_system.temperature() : 300.0, slave ? 1.0 : 0.0, jx, jy };
+        g_geom.insert(g_geom.end(), v, v + 22);
+    }
+    for (int k = 0; k < e->getCrankshaftCount(); ++k) {
+        Crankshaft *c = e->getCrankshaft(k);
+        double v[5] = { c->m_body.p_x, c->m_body.p_y, c->m_body.theta, c->getThrow(), (double)c->getRodJournalCount() };
+        g_geom.insert(g_geom.end(), v, v + 5);
+    }
+    return g_geom.data();
+}
+int es_geom_size() { return (int)g_geom.size(); }
+double es_crank_journal_angle(int crank, int j) { return g_engine ? g_engine->getCrankshaft(crank)->getRodJournalAngle(j) : 0.0; }
 
 } // extern "C"
 
