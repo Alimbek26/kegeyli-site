@@ -2,6 +2,25 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-09: Study timer v4 (study/)
+- **Account sync**: a student signed in to the portal (same browser) has stats, tasks, badges, plan and exam saved to
+  the account (`study_sync`), so a new phone gets everything back. Same-day minutes from two phones are merged by
+  taking the larger number. Teachers see only minutes (point 6).
+- **Telegram reminder**: pick a time (07:00–21:30) and days; connect Telegram right on the page. The bot writes
+  "Time to study!" (pg_cron `study-remind` 5 minutes before, sent by notify-flush); no message if the day's goal is met.
+- **⛶ Focus mode**: full screen, big clock, task and tomato dots; works in solo and in rooms.
+- **📅 Study calendar**: 12-month heat map (darker = more minutes), total and longest streak.
+- **🗓 Weekly plan**: pomodoros per subject for the week, filled automatically, with "≈ N a day" to finish.
+- **👩‍🏫 Teacher view** (teachers/admin only, when signed in): this week's leaderboard numbers vs last week, students
+  syncing, reminders, rooms; classes; each signed-in student's minutes today / 7 days / active days; CSV for Excel.
+- **Rooms**: reactions (👍🔥💪👏🍅 float over the clock), "Room top" (minutes in this room), 👑 hand the host role to
+  someone in the room, staff can make a room permanent (code never changes; removed after 30 days unused), recent rooms.
+- **📲 Install as an app** banner (Android/desktop button, iPhone tip); app shortcut to the timer in the manifest.
+- **💾 Backup**: export to a .json file, import on another phone.
+- **To switch it on:** run `portal/sql/48-study-plus.sql` in the Supabase SQL Editor (safe to run twice).
+- Check: sign in to the portal, open study/ → "☁️ Your account" shows "Saved to …"; set a reminder; as a teacher
+  scroll down to "Teacher view". Rooms: open on two phones, tap 🔥, tap 👑 next to the other person.
+
 ## 2026-12-08: "Your weight and age on other worlds" (space/weight/)
 - New Space corner page: enter your weight (and, if you like, your birthday) to see your weight on the Sun, the 8
   planets, the Moon and Pluto, sorted from the Sun or by weight. Tap a world for a big panel: weight, gravity
