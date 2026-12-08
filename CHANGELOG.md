@@ -2,6 +2,18 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-08: "Careers in space" page (space/careers/)
+- New page in the Space corner (big card on space/), 4 languages: Uzbekistan's space sector in 4 facts (Uzbekcosmos),
+  a 6-question "which space career fits you?" quiz (top 3 matches, kept on the device), 7 career cards with a school
+  subject filter (what they do, skills, where to study in Uzbekistan, majors abroad, a page on our site to try it).
+- Programme finder: the real programmes for these careers (aviation, space and aerospace technologies, astronomy,
+  physics, geodesy & geoinformatics, meteorology, AI, telecoms, mechatronics) with grant/contract pass scores and
+  places, exam subjects and a "Karakalpakstan only" switch. Read at build time from portal/data/uni-<year>.json, so it
+  updates with the Universities tab each August.
+- "Path to space" from grade 9 with links to olympiads, STEM lab, certificates, DTM and GPA calculators, scholarships,
+  counsellor; "Start learning now" links (NASA Space Apps, Uzbekcosmos, ESA, NASA).
+- Check: kegeyliqm.uz/space/careers/ → take the quiz, tap a programme in a career card.
+
 ## 2026-12-08: Library: new import wizard and covers tool
 - **Import** (portal → Kitapxana → Import) is now 3 steps: 1) drop an Excel / CSV file or paste a table (column names
   in Karakalpak, Uzbek, Russian or English); 2) check every row before saving: **New**, **Update** (a book already
