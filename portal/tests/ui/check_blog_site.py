@@ -70,6 +70,15 @@ with sync_playwright() as pw:
             p.screenshot(path=f'{OUT}/list-{lang}-{width}.png', full_page=True)
             ctx.close()
 
+    # "what is a blog / why write": open at first, remembered when folded
+    ctx, p, errs = open_page(br, 'blog/', 1280)
+    expect(p.get_attribute('#blWhy', 'open') is not None and len(p.query_selector_all('.bl-why-g li')) == 6 and len(p.query_selector_all('.bl-steps li')) == 3, 'why-write section missing')
+    p.click('#blWhy summary'); p.wait_for_timeout(100); p.reload(); p.wait_for_timeout(600)
+    expect(p.get_attribute('#blWhy', 'open') is None, 'folded why-write section opened again after reload')
+    ctx.close()
+    ctx, p, errs = open_page(br, 'blog/?p=jazba-1', 360)
+    expect(not p.is_visible('#blWhy'), 'why-write section shown on a post page')
+    ctx.close()
     ctx, p, errs = open_page(br, 'en/blog/', 1280)
     p.click('#blMore'); p.wait_for_timeout(200)
     expect(cards(p) == 17, f'show more: {cards(p)} cards, expected 17')
