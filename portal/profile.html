@@ -10,10 +10,10 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap&subset=cyrillic,latin-ext" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=20261209mg">
+<link rel="stylesheet" href="style.css?v=20261209mh">
 <link rel="stylesheet" href="quiz.css?v=20261204b">
 <link rel="stylesheet" href="learn.css?v=20261204b">
-<link rel="stylesheet" href="community.css?v=20261208f">
+<link rel="stylesheet" href="community.css?v=20261209pg">
 </head>
 <body>
 <header class="top">
@@ -41,6 +41,7 @@
 <!-- My profile -->
 <section class="card" id="vProfile" hidden>
 <div class="card-h"><h2><span class="ic" data-icon="user"></span> <span data-i18n="my_profile">My profile</span></h2></div>
+<div class="pf-done" id="pfDone"><div class="pf-done-top"><b id="pfDoneT"></b><small class="muted" id="pfDoneAdd"></small></div><div class="pf-bar"><i id="pfDoneBar"></i></div></div>
 <div class="fgrid">
 <div class="full"><label data-i18n="photo">Photo</label>
 <div class="photo-actions">
@@ -55,6 +56,14 @@
 <div><label data-i18n="class">Class</label><input id="fClass" disabled></div>
 </div>
 <p class="hint" data-i18n="class_hint"></p>
+<h3 class="pf-sub"><span data-icon="star" data-size="16"></span> <span data-i18n="pf_more">More about me</span></h3>
+<p class="muted small" data-i18n="pf_more_hint"></p>
+<div class="fgrid" id="pfMore">
+<div class="full"><label for="fInterests" data-i18n="pf_interests">Interests</label><input id="fInterests" maxlength="300" data-i18n-ph="pf_interests_ph"></div>
+<div><label for="fLangs" data-i18n="pf_languages">Languages</label><input id="fLangs" maxlength="150" data-i18n-ph="pf_languages_ph"></div>
+<div><label for="fGoal" data-i18n="pf_goal">My goal</label><input id="fGoal" maxlength="200" data-i18n-ph="pf_goal_ph"></div>
+<div class="full"><label for="fLink" data-i18n="pf_link">My link</label><input id="fLink" type="url" inputmode="url" maxlength="300" data-i18n-ph="pf_link_ph"></div>
+</div>
 <div style="text-align:right;margin-top:12px"><button class="btn" id="saveProfile"><span data-icon="check" data-size="17"></span> <span data-i18n="save_changes">Save changes</span></button></div>
 </section>
 <!-- Certificates -->
@@ -65,17 +74,39 @@
 <p class="muted small" style="margin-top:-6px" id="certsNote" data-i18n="certs_note"></p>
 <div class="cert-grid" id="certGrid"></div>
 </section>
-<!-- Security -->
+<!-- My school record (students) -->
+<section class="card" id="vRecord" hidden></section>
+<!-- Notifications -->
+<section class="card" id="vNotify" hidden>
+<div class="card-h"><h2><span class="ic" data-icon="bell"></span> <span data-i18n="pf_tab_notify">Notifications</span></h2></div>
+<div class="pf-tg" id="pfTg"></div>
+<h3 class="pf-sub"><span data-icon="send" data-size="16"></span> <span data-i18n="pf_mute_h">Which notices go to Telegram?</span></h3>
+<p class="muted small" data-i18n="pf_mute_hint"></p>
+<div class="pf-mute" id="pfMute"></div>
+</section>
+<!-- Sign-in & safety -->
 <section class="card" id="vSecurity" hidden>
-<div class="card-h"><h2><span class="ic" data-icon="key"></span> <span data-i18n="password">Password</span></h2></div>
+<div class="card-h"><h2><span class="ic" data-icon="shield"></span> <span data-i18n="pf_tab_safety">Sign-in &amp; safety</span></h2></div>
+<h3 class="pf-sub"><span data-icon="key" data-size="16"></span> <span data-i18n="pf_ways_h">How you sign in</span></h3>
+<div class="pf-ways" id="pfWays"></div>
+<div class="pf-box" id="pfBackup" hidden>
+<h3 class="pf-sub"><span data-icon="alert" data-size="16"></span> <span data-i18n="pf_backup_h">Backup way in</span></h3>
+<p class="muted" data-i18n="pf_backup_p"></p>
+<div class="pf-row"><input id="bkEmail" type="email" autocomplete="email" placeholder="name@gmail.com"><button class="btn" id="bkAdd"><span data-icon="send" data-size="15"></span> <span data-i18n="pf_backup_add">Add email</span></button></div>
+<p class="hint" id="bkSent" hidden></p>
+</div>
+<div id="pfPwBox">
+<h3 class="pf-sub"><span data-icon="lock" data-size="16"></span> <span id="pfPwH" data-i18n="change_password">Change password</span></h3>
+<p class="muted small" id="pfPwP" hidden data-i18n="pf_pw_set_p"></p>
 <div class="fgrid" style="max-width:520px">
-<div class="full"><label for="newPw" data-i18n="new_password">New password</label><input id="newPw" type="password" autocomplete="new-password" minlength="8"><div class="hint" data-i18n="pw_hint"></div></div>
+<div class="full"><label for="newPw" data-i18n="new_password">New password</label><input id="newPw" type="password" autocomplete="new-password" minlength="8"><div id="pwMeter"></div><div class="hint" data-i18n="pw_hint"></div></div>
 <div class="full"><label for="newPw2" data-i18n="pw_confirm">Repeat password</label><input id="newPw2" type="password" autocomplete="new-password"></div>
 </div>
-<div style="margin-top:14px;display:flex;gap:10px;flex-wrap:wrap">
-<button class="btn" id="changePw"><span data-icon="key" data-size="16"></span> <span data-i18n="change_password">Change password</span></button>
-<button class="btn ghost" id="logoutAll"><span data-icon="logout" data-size="16"></span> <span data-i18n="logout_all">Log out on all devices</span></button>
+<div style="margin-top:14px"><button class="btn" id="changePw"><span data-icon="key" data-size="16"></span> <span data-i18n="change_password">Change password</span></button></div>
 </div>
+<h3 class="pf-sub"><span data-icon="logout" data-size="16"></span> <span data-i18n="pf_sessions_h">Devices</span></h3>
+<p class="muted small" data-i18n="pf_sessions_p"></p>
+<button class="btn ghost" id="logoutAll"><span data-icon="logout" data-size="16"></span> <span data-i18n="logout_all">Log out on all devices</span></button>
 </section>
 </div>
 </main>
@@ -96,8 +127,11 @@
 </form>
 </dialog>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0"></script>
-<script src="i18n.js?v=20261209mg"></script>
+<script src="i18n.js?v=20261209mh"></script>
+<script src="uni-i18n.js?v=20261208c"></script>
+<script src="profile-i18n.js?v=20261209ph"></script>
 <script src="config.js?v=20261209o"></script>
-<script src="profile.js?v=20261207q"></script>
+<script src="auth-tools.js?v=20261209mh"></script>
+<script src="profile.js?v=20261209ph"></script>
 </body>
 </html>

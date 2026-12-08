@@ -2,6 +2,32 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-09: Profile page part 2 — more about me, my school record, notifications, sign-in & safety, better public profile
+- **My profile:** a "Profile 60 % complete · Add: photo, languages" bar, and "More about me": interests, languages,
+  my goal, one link (portfolio, GitHub …). Other members see these; phone and email stay hidden. Phone box tidied to
+  `+998 90 123 45 67`. Telegram accounts don't see an empty email box.
+- **My record** (students only, read-only): student code, class, year at school, valid official certificates,
+  university list with stages and deadlines, recommendation letters ready, and the goals/interests the class
+  teacher filled in. Not joined to a school record yet → a message to tell the class teacher.
+- **Notifications** (new tab): connect / disconnect Telegram here (not only on the tasks page) and switch off groups
+  of notices for Telegram (tasks, university, library, blog/forum/chat, psychologist, observations, certificates,
+  admin). Students see only their groups. Switched-off notices still appear under the bell.
+- **Sign-in & safety** (was "Password"): how you sign in (email, Google, Apple, Telegram) and last sign-in; accounts
+  with no email (Telegram) get a yellow "Backup way in" box to add an email, after which they can set a password;
+  password strength meter and weak-password check; "Log out on all devices".
+- **Someone else's profile:** about-me facts, link, teachers' subject and class + link to their page on the website,
+  blog posts, forum topics and replies.
+- `portal/sql/63-profile-plus.sql`: **adds 5 columns to `profiles`** (interests, languages, goal, link_url, tg_muted;
+  nothing removed), functions `update_my_about`, `set_my_tg_muted`, `member_profile`, `notify_group` and a trigger on
+  `notifications` that marks a switched-off notice as already handled for Telegram. Before it is run the page still
+  works: the new boxes just say the part is not switched on yet.
+- Files: `profile.html`, `profile.js`, `profile-i18n.js` (new, prefix `pf_`), `community.css` (prefix `pf-`).
+  Tests: `portal/tests/rls/63-profile-plus.sql` (in run.sh), `portal/tests/ui/check_profile.py` (new).
+- **How to switch on:** Supabase → SQL Editor → run `portal/sql/63-profile-plus.sql`.
+- **How to check:** Profile → fill "Interests" and save → the bar goes up; open your profile from another account
+  (forum → your name) → the interests show. Notifications → switch off "Library" → library notices stop coming to
+  Telegram but stay under the bell. A student: Profile → "My record" shows the code, class and universities.
+
 ## 2026-12-09: Weekly database backup to R2 (old backups deleted after a month)
 - `.github/workflows/db-backup.yml`: every Sunday 03:17 Tashkent, GitHub copies the portal database (schemas `public`
   and `auth`: all portal data and the accounts) into R2 bucket `kegeyli-private`, folder `db-backups/`, as
