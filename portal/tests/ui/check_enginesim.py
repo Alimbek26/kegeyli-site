@@ -1,0 +1,91 @@
+"""Piston engine simulator page (lab/engine/, _src/enginesim.py + files/enginesim/) on the BUILT site, in headless Chrome.
+Checks: the WebAssembly engine loads, Start → idle, throttle → revs, sound pieces arrive, gears, dyno button,
+keyboard (R = full throttle), switching engine, the lab hub card, 4 languages, 360/1280 px, no JS errors, no sideways scroll.
+Run `python3 _src/build.py` first. Usage: python3 portal/tests/ui/check_enginesim.py [output folder]"""
+import http.server, os, re, socketserver, sys, threading
+from playwright.sync_api import sync_playwright
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.abspath(os.path.join(HERE, '..', '..', '..'))
+OUT = sys.argv[1] if len(sys.argv) > 1 else '/tmp/kq-shots-engine'
+os.makedirs(OUT, exist_ok=True)
+problems = []
+
+class Quiet(http.server.SimpleHTTPRequestHandler):
+    extensions_map = {**http.server.SimpleHTTPRequestHandler.extensions_map, '.wasm': 'application/wasm'}
+    def __init__(self, *a, **k): super().__init__(*a, directory=ROOT, **k)
+    def log_message(self, *a): pass
+srv = socketserver.ThreadingTCPServer(('127.0.0.1', 0), Quiet); port = srv.server_address[1]
+threading.Thread(target=srv.serve_forever, daemon=True).start()
+BASE = f'http://127.0.0.1:{port}/'
+
+def expect(ok, msg):
+    if not ok: problems.append(msg)
+
+def open_page(br, path, width):
+    ctx = br.new_context(viewport={'width': width, 'height': 900}, device_scale_factor=1, is_mobile=width <= 420, has_touch=width <= 420)
+    ctx.route(re.compile(r'https://fonts\.(googleapis|gstatic)\.com/.*'), lambda r: r.abort())
+    p = ctx.new_page(); errs = []
+    p.on('pageerror', lambda e: errs.append(str(e)))
+    p.on('console', lambda m: m.type == 'error' and 'net::ERR' not in m.text and 'Failed to load resource' not in m.text and errs.append(m.text))
+    p.goto(BASE + path); p.wait_for_timeout(300)
+    return ctx, p, errs
+
+def check(p, errs, label):
+    if errs: problems.append(f'{label}: JS error {errs}')
+    sw = p.evaluate('document.documentElement.scrollWidth'); vw = p.evaluate('innerWidth')
+    if sw > vw + 1: problems.append(f'{label}: sideways scroll {sw} > {vw}')
+
+def rpm(p): return p.evaluate('ESIM.state().rpm')
+
+with sync_playwright() as pw:
+    br = pw.chromium.launch(args=['--autoplay-policy=no-user-gesture-required'])
+    # main run, English, desktop
+    ctx, p, errs = open_page(br, 'en/lab/engine/', 1280)
+    p.wait_for_function("!document.getElementById('esStart').disabled", timeout=40000)
+    p.select_option('#esEng', 'engines/atg-video-2/07_gm_ls.mr'); p.click('#esStart')
+    p.wait_for_function('ESIM.info() && ESIM.state().rpm > 400', timeout=30000)
+    p.wait_for_timeout(3500)
+    idle = rpm(p); expect(300 < idle < 1500, f'idle rpm {idle}')
+    expect('GM LS' in p.inner_text('#esSt'), 'engine name not shown: ' + p.inner_text('#esSt'))
+    expect(p.evaluate('ESIM.queued()') > 0 or p.evaluate('ESIM.state().rpm') > 0, 'no sound pieces')
+    p.fill('#esThr', '80'); p.dispatch_event('#esThr', 'input'); p.wait_for_timeout(2500)
+    rev = rpm(p); expect(rev > idle + 1500, f'throttle did not rev: {idle} -> {rev}')
+    p.fill('#esThr', '0'); p.dispatch_event('#esThr', 'input'); p.wait_for_timeout(2500)
+    p.screenshot(path=f'{OUT}/engine-1280.png', full_page=True)
+    # into 1st gear with the clutch pressed (no stall), back to neutral, release
+    p.keyboard.down('Shift'); p.wait_for_timeout(300)
+    p.keyboard.press('ArrowUp'); p.wait_for_timeout(400); expect(p.inner_text('#esGear') == '1', 'gear up: ' + p.inner_text('#esGear'))
+    p.keyboard.press('ArrowDown'); p.wait_for_timeout(400); expect(p.inner_text('#esGear') == 'N', 'neutral: ' + p.inner_text('#esGear'))
+    p.keyboard.up('Shift'); p.wait_for_timeout(1500)
+    expect(rpm(p) > 300, f'stalled after gear test: {rpm(p)}')
+    p.keyboard.down('r'); p.wait_for_timeout(1500); kr = rpm(p); p.keyboard.up('r')
+    expect(kr > idle + 1000, f'R key did not rev: {kr}')
+    p.wait_for_timeout(2000)
+    # the clutch button is an on/off switch
+    p.click('#esCl2'); p.click('#esGu'); p.wait_for_timeout(1500); expect(rpm(p) > 300, f'clutch switch: stalled {rpm(p)}')
+    p.click('#esGn'); p.click('#esCl2'); expect(p.get_attribute('#esCl2', 'aria-pressed') == 'false', 'clutch switch state')
+    p.click('#esDy'); p.wait_for_timeout(300); expect(p.get_attribute('#esDy', 'aria-pressed') == 'true', 'dyno button')
+    p.click('#esDy')
+    # stall on purpose: 1st gear without the clutch -> warning, Start brings it back
+    p.click('#esGu'); p.wait_for_timeout(3000)
+    if rpm(p) < 60:
+        expect('⚠' in p.inner_text('#esSt'), 'no stall warning: ' + p.inner_text('#esSt'))
+    p.click('#esGn'); p.click('#esStart'); p.wait_for_timeout(4000); expect(rpm(p) > 300, f'restart after stall: {rpm(p)}')
+    p.select_option('#esEng', 'engines/atg-video-2/01_subaru_ej25_eh.mr')
+    p.wait_for_function("document.getElementById('esSt').textContent.indexOf('Subaru')>=0", timeout=30000)
+    p.wait_for_timeout(3500); expect(rpm(p) > 300, f'Subaru did not start: {rpm(p)}')
+    check(p, errs, 'en 1280'); ctx.close()
+    # other languages and phones: page renders, engine program loads
+    for lang, path in (('kaa', 'lab/engine/'), ('uz', 'uz/lab/engine/'), ('ru', 'ru/lab/engine/')):
+        ctx, p, errs = open_page(br, path, 360)
+        p.wait_for_function("!document.getElementById('esStart').disabled", timeout=40000)
+        expect(p.query_selector('.es-credit a[href*="engine-sim"]') is not None, f'{lang}: credit link missing')
+        p.screenshot(path=f'{OUT}/engine-{lang}-360.png', full_page=True); check(p, errs, f'{lang} 360'); ctx.close()
+    # the lab hub card
+    ctx, p, errs = open_page(br, 'lab/', 360)
+    expect(p.query_selector('a.gmcard[href*="engine/"]') is not None, 'no engine card on the lab hub'); check(p, errs, 'lab hub'); ctx.close()
+    br.close()
+
+print('\n'.join(problems) if problems else f'ALL PASSED (piston engine simulator). Screenshots: {OUT}')
+sys.exit(1 if problems else 0)

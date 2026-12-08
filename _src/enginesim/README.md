@@ -1,0 +1,47 @@
+# Engine simulator (lab/engine/): how the WebAssembly files are made
+
+The page `lab/engine/` (`_src/enginesim.py`) runs **engine-sim by AngeTheGreat (Ange Yaghi)**, MIT licence
+(`LICENSE-engine-sim.txt`, keep it next to the files and keep the credit on the page). The original is a Windows
+desktop program in C++. Here only its physics, sound and engine-script parts are compiled to WebAssembly; the
+Windows window, DirectX pictures and DirectSound are replaced by `bridge.cpp` (a few plain C functions) and by the
+page itself (pictures, gauges, Web Audio).
+
+The finished files live in `files/enginesim/` and are committed as they are (the website build does not compile C++):
+`enginesim.js` + `enginesim.wasm` (the program), `enginesim.data` (engine scripts and exhaust sound samples),
+`worker.js` (runs the engine off the page's main thread and sends the sound back).
+
+## Rebuild (only needed when changing the C++ side)
+
+Tested on Ubuntu 24.04 with the system packages `emscripten` (3.1.6), `clang`, `flex` and `bison`.
+
+```sh
+export WORK=$HOME/es && mkdir -p $WORK/gen && cd $WORK
+git clone --recurse-submodules https://github.com/ange-yaghi/engine-sim   # commit 85f7c3b959a908ed5232ede4f1a4ac7eafe6b630
+cd engine-sim && git apply <repo>/_src/enginesim/engine-sim.patch
+(cd dependencies/submodules/piranha && git apply <repo>/_src/enginesim/piranha.patch)
+(cd dependencies/submodules/simple-2d-constraint-solver && git apply <repo>/_src/enginesim/scs.patch)
+cd dependencies/submodules/piranha
+flex -o $WORK/gen/scanner.auto.cpp --header-file=$WORK/gen/scanner.auto.h flex-bison/scanner.l
+bison -o $WORK/gen/parser.auto.cpp --defines=$WORK/gen/parser.auto.h flex-bison/specification.y
+sh <repo>/_src/enginesim/build.sh native   # optional: $WORK/out/native/es assets/main.mr out.wav (run inside engine-sim/)
+sh <repo>/_src/enginesim/build.sh web      # makes $WORK/out/web/enginesim.{js,wasm,data}
+cp $WORK/out/web/enginesim.* <repo>/files/enginesim/ && cp <repo>/_src/enginesim/worker.js <repo>/files/enginesim/
+```
+
+## What the patches change (all small, none change the physics)
+
+- Windows-only C++: `__forceinline`, `__int64`, `\` in include paths, `extern constexpr` → `inline constexpr`,
+  a struct moved out of a class and a template parameter renamed (clang is stricter than Visual Studio).
+- piranha (the engine-script language): `std::filesystem` instead of Boost.
+- Synthesizer: `renderAudioNonblocking()`, so sound is made on the same thread as the physics (no audio thread).
+- `getGearCount()` on the transmission.
+- `bridge.cpp` sets the sound leveller a bit lower than the desktop app (18000), so loud engines do not clip.
+
+## Engines
+
+Engines are the `.mr` scripts in `engine-sim/assets/engines/`; the page lists the ones that work in `ENGINES`
+(`_src/enginesim.py`). The 5 old scripts in `audi/`, `bmw/`, `chevrolet/`, `kohler/` use an older script format and do
+not load. The radial 9 and Merlin V12 load but need a longer start.
+
+Speed: one second of a 4-cylinder engine at full quality takes about 0.7 s of one CPU core. The worker lowers the
+physics rate by itself on slow devices (shown as "quality" on the page) and raises it again when there is room.

@@ -1,0 +1,114 @@
+432f0b122bb1663b686c553c7e7269300afac3bc
+diff --git a/include/path.h b/include/path.h
+index eed8798..f9330f7 100644
+--- a/include/path.h
++++ b/include/path.h
+@@ -3,17 +3,12 @@
+ 
+ #include <string>
+ 
+-// Forward Boost declaration
+-namespace boost {
+-    namespace filesystem {
+-        class path;
+-    } /* namespace filesystem */
+-} /* namespace boost */
++#include <filesystem>  // web port: std::filesystem instead of Boost
+ 
+ namespace piranha {
+ 
+     class Path {        
+-    protected: Path(const boost::filesystem::path &path);
++    protected: Path(const std::filesystem::path &path);
+     public:
+         Path(const std::string &path);
+         Path(const char *path);
+@@ -38,10 +33,10 @@ namespace piranha {
+         bool exists() const;
+ 
+     protected:
+-        boost::filesystem::path *m_path;
++        std::filesystem::path *m_path;
+ 
+     protected:
+-        const boost::filesystem::path &getBoostPath() const { return *m_path; }
++        const std::filesystem::path &getBoostPath() const { return *m_path; }
+     };
+ 
+ } /* namespace piranha */
+diff --git a/src/path.cpp b/src/path.cpp
+index 6e71118..43a674f 100644
+--- a/src/path.cpp
++++ b/src/path.cpp
+@@ -2,7 +2,7 @@
+ 
+ #include "../include/memory_tracker.h"
+ 
+-#include <boost/filesystem.hpp>
++#include <filesystem>
+ 
+ piranha::Path::Path(const std::string &path) {
+     m_path = nullptr;
+@@ -15,7 +15,7 @@ piranha::Path::Path(const char *path) {
+ }
+ 
+ piranha::Path::Path(const Path &path) {
+-    m_path = TRACK(new boost::filesystem::path);
++    m_path = TRACK(new std::filesystem::path);
+     *m_path = path.getBoostPath();
+ }
+ 
+@@ -23,8 +23,8 @@ piranha::Path::Path() {
+     m_path = nullptr;
+ }
+ 
+-piranha::Path::Path(const boost::filesystem::path &path) {
+-    m_path = TRACK(new boost::filesystem::path);
++piranha::Path::Path(const std::filesystem::path &path) {
++    m_path = TRACK(new std::filesystem::path);
+     *m_path = path;
+ }
+ 
+@@ -39,11 +39,11 @@ std::string piranha::Path::toString() const {
+ void piranha::Path::setPath(const std::string &path) {
+     if (m_path != nullptr) delete FTRACK(m_path);
+ 
+-    m_path = TRACK(new boost::filesystem::path(path));
++    m_path = TRACK(new std::filesystem::path(path));
+ }
+ 
+ bool piranha::Path::operator==(const Path &path) const {
+-    return boost::filesystem::equivalent(this->getBoostPath(), path.getBoostPath());
++    return std::filesystem::equivalent(this->getBoostPath(), path.getBoostPath());
+ }
+ 
+ piranha::Path piranha::Path::append(const Path &path) const {
+@@ -51,14 +51,14 @@ piranha::Path piranha::Path::append(const Path &path) const {
+ }
+ 
+ void piranha::Path::getParentPath(Path *path) const {
+-    path->m_path = TRACK(new boost::filesystem::path);
++    path->m_path = TRACK(new std::filesystem::path);
+     *path->m_path = m_path->parent_path();
+ }
+ 
+ const piranha::Path &piranha::Path::operator=(const Path &b) {
+     if (m_path != nullptr) delete FTRACK(m_path);
+ 
+-    m_path = TRACK(new boost::filesystem::path);
++    m_path = TRACK(new std::filesystem::path);
+     *m_path = b.getBoostPath();
+ 
+     return *this;
+@@ -73,9 +73,9 @@ std::string piranha::Path::getStem() const {
+ }
+ 
+ bool piranha::Path::isAbsolute() const {
+-    return m_path->is_complete();
++    return m_path->is_absolute();
+ }
+ 
+ bool piranha::Path::exists() const {
+-    return boost::filesystem::exists(*m_path);
++    return std::filesystem::exists(*m_path);
+ }
