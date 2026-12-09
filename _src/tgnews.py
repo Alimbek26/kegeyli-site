@@ -1,0 +1,355 @@
+# Telegram news archive (news/archive/): every post of the school's Telegram channel, with its exact date and time.
+# Posts are copied every night by _src/tgimport.py (workflow .github/workflows/tg-news.yml) into _src/data/tg/<year>.json.
+# Photos live in Cloudflare R2: https://files.kegeyliqm.uz/tg/<post id>/<n>.webp (+ "-t.webp" thumbnail).
+# Pages: news/archive/ (years, months, newest posts) and news/archive/YYYY-MM/ (all posts of one month).
+# Post text stays in the language it was written in; only the page around it is in 4 languages. Styles: prefix tga-.
+import html as _html
+import json as _json
+import os as _os
+from html.parser import HTMLParser as _HP
+
+CHANNEL = "Kegeyliqanigelestirilgenmektebi"
+FILES = "https://files.kegeyliqm.uz/"
+DIR = _os.path.join(_os.path.dirname(__file__), "data", "tg")
+SUB = "news/archive/"
+
+
+def L(a, b, c, d):
+    return (a, b, c, d)
+
+
+# ---------- data ----------
+def load_all():
+    out = []
+    if _os.path.isdir(DIR):
+        for f in sorted(_os.listdir(DIR)):
+            if f[:4].isdigit() and f.endswith(".json"):
+                with open(_os.path.join(DIR, f), encoding="utf-8") as fh:
+                    out += _json.load(fh)
+    return out
+
+
+def save_all(posts):
+    _os.makedirs(DIR, exist_ok=True)
+    by = {}
+    for p in sorted(posts, key=lambda x: x["id"]):
+        by.setdefault(p["date"][:4], []).append(p)
+    for f in _os.listdir(DIR):
+        if f[:4].isdigit() and f.endswith(".json") and f[:4] not in by:
+            _os.remove(_os.path.join(DIR, f))
+    for y, ps in by.items():
+        with open(_os.path.join(DIR, f"{y}.json"), "w", encoding="utf-8") as fh:
+            fh.write("[\n" + ",\n".join(_json.dumps(p, ensure_ascii=False, separators=(",", ":")) for p in ps) + "\n]\n")
+
+
+def load_state():
+    try:
+        with open(_os.path.join(DIR, "state.json"), encoding="utf-8") as fh:
+            return _json.load(fh)
+    except FileNotFoundError:
+        return {}
+
+
+def save_state(s):
+    _os.makedirs(DIR, exist_ok=True)
+    with open(_os.path.join(DIR, "state.json"), "w", encoding="utf-8") as fh:
+        _json.dump(s, fh, ensure_ascii=False, indent=1)
+        fh.write("\n")
+
+
+# ---------- text cleaner: keeps only a few harmless tags (used by the importer AND again at build time) ----------
+_KEEP = {"b": "b", "strong": "b", "i": "i", "em": "i", "u": "u", "s": "s", "del": "s", "code": "code", "pre": "pre", "blockquote": "blockquote"}
+
+
+class _Clean(_HP):
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.out, self.stack, self.emoji, self.hide = [], [], 0, 0
+
+    def handle_starttag(self, tag, attrs):
+        a = dict(attrs)
+        if tag in ("script", "style"):
+            self.hide += 1; return
+        if self.emoji:
+            self.emoji += tag not in ("br",)
+            return
+        if tag == "i" and "emoji" in (a.get("class") or ""):
+            self.emoji = 1; return
+        if tag == "br":
+            self.out.append("<br>"); return
+        if tag == "a":
+            h = (a.get("href") or "").strip()
+            if h.startswith(("https://", "http://", "tg://", "mailto:")):
+                self.out.append(f'<a href="{_html.escape(h, quote=True)}" rel="noopener nofollow" target="_blank">'); self.stack.append("a")
+            else:
+                self.stack.append(None)
+            return
+        t = _KEEP.get(tag)
+        self.stack.append(t)
+        if t:
+            self.out.append(f"<{t}>")
+
+    def handle_endtag(self, tag):
+        if tag in ("script", "style"):
+            self.hide = max(0, self.hide - 1); return
+        if self.emoji:
+            self.emoji -= 1; return
+        if tag == "br" or not self.stack:
+            return
+        t = self.stack.pop()
+        if t:
+            self.out.append(f"</{t}>")
+
+    def handle_startendtag(self, tag, attrs):
+        if tag == "br" and not self.emoji:
+            self.out.append("<br>")
+
+    def handle_data(self, d):
+        if self.hide:
+            return
+        self.out.append(_html.escape(d, quote=False))
+
+
+def clean(raw):
+    """Telegram's message HTML → safe HTML (b, i, u, s, code, pre, blockquote, br, links). Outer div is dropped."""
+    c = _Clean()
+    c.feed(raw or "")
+    c.close()
+    while c.stack:
+        t = c.stack.pop()
+        if t:
+            c.out.append(f"</{t}>")
+    s = "".join(c.out).strip()
+    while s.endswith("<br>"):
+        s = s[:-4].rstrip()
+    return s
+
+
+def plain(h):
+    import re
+    return _html.unescape(re.sub(r"<[^>]+>", " ", (h or "").replace("<br>", "\n"))).strip()
+
+
+def hidden():
+    """Post numbers listed in _src/data/tg/hidden.txt (one per line, # = comment) are never shown and never imported again."""
+    try:
+        with open(_os.path.join(DIR, "hidden.txt"), encoding="utf-8") as fh:
+            return {int(x.split("#")[0].strip().rsplit("/", 1)[-1]) for x in fh if x.split("#")[0].strip()}
+    except FileNotFoundError:
+        return set()
+
+
+# ---------- pages ----------
+_HID = hidden()
+POSTS = sorted((p for p in load_all() if p["id"] not in _HID), key=lambda p: (p["date"], p.get("time", ""), p["id"]), reverse=True)
+MONTHS_DATA = {}
+for _p in POSTS:
+    MONTHS_DATA.setdefault(_p["date"][:7], []).append(_p)
+SUBS = [SUB] + [f"{SUB}{m}/" for m in sorted(MONTHS_DATA, reverse=True)]
+PSUBS = {f"{SUB}{p['id']}/": p for p in POSTS}  # one page per post, built in Karakalpak only
+_PORDER = list(PSUBS)
+
+
+def title(p):
+    """Title for a post page: its first line of text (shortened), else the date."""
+    for line in plain(p.get("html", "")).split("\n"):
+        line = " ".join(line.split()).strip(" .,:;-–—•*")
+        if len(line) >= 8:
+            return line if len(line) <= 90 else line[:87].rsplit(" ", 1)[0] + "…"
+    return None
+
+
+def photo(sub):
+    p = PSUBS.get(sub)
+    m = next((m for m in (p or {}).get("media", []) if m.get("k")), None)
+    return f"{FILES}{m['k']}.webp" if m else None
+
+
+def lang_target(sub):
+    """Language switcher on a post page (which exists only in Karakalpak) goes to that month's page."""
+    return f"{SUB}{PSUBS[sub]['date'][:7]}/" if sub in PSUBS else sub
+
+T = {
+ "name": L("Telegram jańalıqlar arxivi", "Telegram news archive", "Telegram yangiliklar arxivi", "Архив новостей из Telegram"),
+ "desc": L("Mektebimizdiń Telegram kanalındaǵı barlıq jańalıqlar anıq sánesi menen, jıllar hám aylar boyınsha.",
+           "Every post from our school's Telegram channel with its exact date, by year and month.",
+           "Maktabimiz Telegram kanalidagi barcha yangiliklar aniq sanasi bilan, yillar va oylar bo‘yicha.",
+           "Все публикации Telegram-канала школы с точной датой, по годам и месяцам."),
+ "intro": L("Bul jerde mekteptiń rásmiy Telegram kanalındaǵı barlıq jańalıqlar jıynalǵan. Arxiv hár túni avtomat túrde jańalanadı. Tekstler kanalda jazılǵan tilinde berilgen.",
+            "This page collects every post from the school's official Telegram channel. It updates automatically every night. Posts are shown in the language they were written in.",
+            "Bu yerda maktabning rasmiy Telegram kanalidagi barcha yangiliklar jamlangan. Arxiv har tunda avtomatik yangilanadi. Matnlar kanalda yozilgan tilida berilgan.",
+            "Здесь собраны все публикации официального Telegram-канала школы. Архив обновляется автоматически каждую ночь. Тексты даны на языке оригинала."),
+ "latest": L("Sońǵı jańalıqlar", "Latest posts", "So‘nggi yangiliklar", "Последние публикации"),
+ "by_month": L("Aylar boyınsha", "By month", "Oylar bo‘yicha", "По месяцам"),
+ "posts": L("jańalıq", "posts", "ta yangilik", "публ."),
+ "empty": L("Arxiv tayarlanbaqta: jańalıqlar Telegramnan kóshirilip atır.", "The archive is being prepared: posts are being copied from Telegram.",
+            "Arxiv tayyorlanmoqda: yangiliklar Telegramdan ko‘chirilmoqda.", "Архив готовится: публикации копируются из Telegram."),
+ "open": L("Telegramda ashıw", "Open in Telegram", "Telegramda ochish", "Открыть в Telegram"),
+ "video": L("Videonı Telegramda kóriw", "Watch the video on Telegram", "Videoni Telegramda ko‘rish", "Смотреть видео в Telegram"),
+ "file": L("Fayl", "File", "Fayl", "Файл"),
+ "back": L("Arxivke qaytıw", "Back to the archive", "Arxivga qaytish", "Назад в архив"),
+ "news": L("Tańlanǵan jańalıqlar", "Featured news", "Tanlangan yangiliklar", "Избранные новости"),
+ "older": L("Aldıńǵı ay", "Previous month", "Oldingi oy", "Предыдущий месяц"),
+ "newer": L("Keyingi ay", "Next month", "Keyingi oy", "Следующий месяц"),
+ "post": L("Jańalıq", "Post", "Yangilik", "Публикация"),
+ "prev_p": L("Aldıńǵı jańalıq", "Previous post", "Oldingi yangilik", "Предыдущая"),
+ "next_p": L("Keyingi jańalıq", "Next post", "Keyingi yangilik", "Следующая"),
+ "month_all": L("Usı aydıń barlıq jańalıqları", "All posts of this month", "Shu oyning barcha yangiliklari", "Все публикации месяца"),
+ "find": L("Usı aydan izlew", "Search this month", "Shu oydan qidirish", "Поиск в этом месяце"),
+ "teaser_h": L("Telegram kanalımızdıń barlıq jańalıqları", "All posts from our Telegram channel", "Telegram kanalimizning barcha yangiliklari", "Все публикации нашего Telegram-канала"),
+ "teaser_p": L("{n} jańalıq anıq sánesi menen, jıllar hám aylar boyınsha.", "{n} posts with exact dates, by year and month.",
+               "{n} ta yangilik aniq sanasi bilan, yillar va oylar bo‘yicha.", "{n} публикаций с точными датами, по годам и месяцам."),
+}
+
+_MON = (
+ ("Yanvar", "Fevral", "Mart", "Aprel", "May", "Iyun", "Iyul", "Avgust", "Sentyabr", "Oktyabr", "Noyabr", "Dekabr"),
+ ("January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"),
+ ("Yanvar", "Fevral", "Mart", "Aprel", "May", "Iyun", "Iyul", "Avgust", "Sentabr", "Oktabr", "Noyabr", "Dekabr"),
+ ("Январь", "Февраль", "Март", "Апрель", "Май", "Июнь", "Июль", "Август", "Сентябрь", "Октябрь", "Ноябрь", "Декабрь"),
+)
+
+
+def month_name(ym, i):
+    y, m = ym.split("-")
+    return f"{_MON[i][int(m) - 1]} {y}"
+
+
+def name(sub, i):
+    if sub in PSUBS:
+        p = PSUBS[sub]
+        return title(p) or f'{T["post"][i]} · {p["date"]}'
+    return T["name"][i] if sub == SUB else f'{month_name(sub[len(SUB):-1], i)} · {T["name"][i]}'
+
+
+def desc(sub):
+    if sub in PSUBS:
+        t = " ".join(plain(PSUBS[sub].get("html", "")).split())
+        t = t if len(t) <= 160 else t[:155].rsplit(" ", 1)[0] + "…"
+        return (t or T["desc"][0],) * 4
+    if sub == SUB:
+        return T["desc"]
+    ym = sub[len(SUB):-1]
+    n = len(MONTHS_DATA.get(ym, []))
+    return tuple(f'{month_name(ym, i)}: {n} {T["posts"][i]}. {T["desc"][i]}' for i in range(4))
+
+
+def crumbs(sub, i, href, news_name):
+    a = f'<a href="{href("news/")}">{news_name}</a> <span aria-hidden="true">›</span> '
+    if sub in PSUBS:
+        ym = PSUBS[sub]["date"][:7]
+        return (a + f'<a href="{href(SUB)}">{T["name"][i]}</a> <span aria-hidden="true">›</span> '
+                f'<a href="{href(f"{SUB}{ym}/")}">{month_name(ym, i)}</a> <span aria-hidden="true">›</span> ')
+    return a if sub == SUB else a + f'<a href="{href(SUB)}">{T["name"][i]}</a> <span aria-hidden="true">›</span> '
+
+
+def _date(p, i, fmt):
+    return f'<time datetime="{p["date"]}T{p.get("time", "00:00")}+05:00">{fmt(p["date"], i)}, {p.get("time", "")}</time>'
+
+
+def post(p, i, fmt, up="", href=None):
+    tg = f"https://t.me/{CHANNEL}/{p['id']}"
+    own = href(f"{SUB}{p['id']}/") if href else None
+    media, gal = p.get("media", []), ""
+    pics = [m for m in media if m.get("k")]
+    if pics:
+        gal = f'<div class="tga-gal n{min(len(pics), 4)}">' + "".join(
+            (f'<a class="tga-v" href="{tg}" target="_blank" rel="noopener" aria-label="{T["video"][i]}">' if m["t"] == "v" else
+             f'<button type="button" class="tga-ph" data-lb="{FILES}{m["k"]}.webp" data-cap="{fmt(p["date"], i)} · {k + 1}/{len(pics)}" aria-label="{k + 1}/{len(pics)}">')
+            + f'<img src="{FILES}{m["k"]}-t.webp" alt="" loading="lazy" decoding="async"'
+            + (f' width="{min(320, m["w"])}" height="{round(m["h"] * min(320, m["w"]) / m["w"])}"' if m.get("w") else "") + '>'
+            + (f'<span class="tga-play" aria-hidden="true">▶{(" " + _html.escape(m["d"])) if m.get("d") else ""}</span></a>' if m["t"] == "v" else '</button>')
+            for k, m in enumerate(pics)) + '</div>'
+    vbox = "".join(f'<a class="tga-vbox" href="{tg}" target="_blank" rel="noopener"><span class="tga-play" aria-hidden="true">▶{(" " + _html.escape(m["d"])) if m.get("d") else ""}</span>{T["video"][i]}</a>'
+                   for m in media if m["t"] == "v" and not m.get("k"))
+    extra = vbox + "".join(f'<p class="tga-file">📎 {T["file"][i]}: {_html.escape(m.get("n", ""))}</p>' for m in media if m["t"] == "f")
+    text = clean(p.get("html", ""))
+    return (f'<article class="tga-post" id="p{p["id"]}"><header class="tga-meta">'
+            + (f'<a class="tga-own" href="{own}">{_date(p, i, fmt)}</a>' if own else _date(p, i, fmt))
+            + f'<a class="tga-tg" href="{tg}" target="_blank" rel="noopener">{T["open"][i]} ↗</a></header>'
+            + (f'<div class="tga-text">{text}</div>' if text else "") + gal + extra + '</article>')
+
+
+def teaser(i, href):
+    if not POSTS:
+        return ""
+    return (f'<aside class="tga-teaser"><div><h2>{T["teaser_h"][i]}</h2><p>{T["teaser_p"][i].format(n=len(POSTS))}</p></div>'
+            f'<a class="btn p" href="{href(SUB)}">{T["name"][i]} →</a></aside>')
+
+
+def _months(i, href):
+    years = {}
+    for ym in sorted(MONTHS_DATA, reverse=True):
+        years.setdefault(ym[:4], []).append(ym)
+    return "".join(
+        f'<section class="tga-year"><h2>{y} <small>{sum(len(MONTHS_DATA[m]) for m in ms)} {T["posts"][i]}</small></h2><div class="tga-months">'
+        + "".join(f'<a href="{href(f"{SUB}{m}/")}"><b>{_MON[i][int(m[5:]) - 1]}</b><span>{len(MONTHS_DATA[m])}</span></a>' for m in ms)
+        + '</div></section>' for y, ms in years.items())
+
+
+def body(sub, i, up, href, fmt, lbjs=""):
+    if sub == SUB:
+        if not POSTS:
+            return f'<p class="tga-intro">{T["intro"][i]}</p><p class="tga-empty">{T["empty"][i]}</p>'
+        latest = "".join(post(p, i, fmt, up, href) for p in POSTS[:12])
+        return (f'<p class="tga-intro">{T["intro"][i]}</p><p class="btns"><a class="btn s" href="{href("news/")}">← {T["news"][i]}</a>'
+                f'<a class="btn s" href="https://t.me/{CHANNEL}" target="_blank" rel="noopener">Telegram ↗</a></p>'
+                f'<h2 class="tga-h">{T["by_month"][i]}</h2>{_months(i, href)}'
+                f'<h2 class="tga-h">{T["latest"][i]}</h2><div class="tga-list">{latest}</div>{lbjs}')
+    ym = sub[len(SUB):-1]
+    keys = sorted(MONTHS_DATA, reverse=True)
+    k = keys.index(ym)
+    newer, older = (keys[k - 1] if k else None), (keys[k + 1] if k + 1 < len(keys) else None)
+    nav = ('<nav class="spnav">' + (f'<a href="{href(f"{SUB}{older}/")}"><small>← {T["older"][i]}</small><b>{month_name(older, i)}</b></a>' if older else "<span></span>")
+           + (f'<a class="r" href="{href(f"{SUB}{newer}/")}"><small>{T["newer"][i]} →</small><b>{month_name(newer, i)}</b></a>' if newer else "<span></span>") + '</nav>')
+    items = MONTHS_DATA[ym]
+    search = (f'<label class="tga-find"><span class="vh">{T["find"][i]}</span><input id="tgaQ" type="search" placeholder="{T["find"][i]}" autocomplete="off"></label>'
+              '<script>(function(){var q=document.getElementById("tgaQ");if(!q)return;q.oninput=function(){var v=q.value.trim().toLowerCase();'
+              'document.querySelectorAll(".tga-post").forEach(function(a){a.hidden=!!v&&a.textContent.toLowerCase().indexOf(v)<0})}})()</script>') if len(items) > 8 else ""
+    return (f'<p class="tga-count">{len(items)} {T["posts"][i]}</p>{search}<div class="tga-list">'
+            + "".join(post(p, i, fmt, up, href) for p in items) + f'</div>{nav}'
+            f'<p class="btns nback"><a class="btn s" href="{href(SUB)}">← {T["back"][i]}</a></p>{lbjs}')
+
+
+def post_page(sub, i, up, href, fmt, lbjs=""):
+    import json
+    p = PSUBS[sub]
+    k = _PORDER.index(sub)
+    newer = PSUBS[_PORDER[k - 1]] if k else None
+    older = PSUBS[_PORDER[k + 1]] if k + 1 < len(_PORDER) else None
+    lab = lambda x: _html.escape(title(x) or fmt(x["date"], i))
+    nav = ('<nav class="spnav">' + (f'<a href="{href(f"{SUB}{older["id"]}/")}"><small>← {T["prev_p"][i]}</small><b>{lab(older)}</b></a>' if older else "<span></span>")
+           + (f'<a class="r" href="{href(f"{SUB}{newer["id"]}/")}"><small>{T["next_p"][i]} →</small><b>{lab(newer)}</b></a>' if newer else "<span></span>") + '</nav>')
+    ld = {"@context": "https://schema.org", "@type": "NewsArticle", "headline": (title(p) or p["date"])[:110],
+          "datePublished": f'{p["date"]}T{p.get("time", "00:00")}:00+05:00', "inLanguage": "kaa",
+          "mainEntityOfPage": f"https://kegeyliqm.uz/{sub}", "isBasedOn": f"https://t.me/{CHANNEL}/{p['id']}",
+          "author": {"@type": "Organization", "name": "Kegeyli rayonı qánigelestirilgen mektebi", "url": "https://kegeyliqm.uz/"},
+          "publisher": {"@type": "Organization", "name": "Kegeyli rayonı qánigelestirilgen mektebi", "logo": {"@type": "ImageObject", "url": "https://kegeyliqm.uz/logo.png"}}}
+    if photo(sub):
+        ld["image"] = photo(sub)
+    ym = p["date"][:7]
+    return (post(p, i, fmt, up) + nav
+            + f'<p class="btns nback"><a class="btn s" href="{href(f"{SUB}{ym}/")}">← {T["month_all"][i]}: {month_name(ym, i)}</a>'
+            f'<a class="btn s" href="{href(SUB)}">{T["name"][i]}</a></p>'
+            f'<script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>{lbjs}')
+
+
+def light_page(sub, css, fmt, lbjs=""):
+    """A small stand-alone page for one post (about 5 KB instead of ~120 KB for a full site page),
+    so ~9,000 posts stay well inside GitHub Pages' size limit. Shares the site stylesheet."""
+    p = PSUBS[sub]
+    E = _html.escape
+    ttl = E(name(sub, 0)); d = E(desc(sub)[0]); url = f"https://kegeyliqm.uz/{sub}"
+    img = photo(sub) or "https://kegeyliqm.uz/logo-512.png"
+    up = "../../../"
+    h = lambda k: up + k
+    ym = p["date"][:7]
+    top = (f'<header class="tga-top"><a class="tga-brand" href="{up}"><img src="{up}logo-80.png" alt="" width="36" height="36">'
+           f'<span>Kegeyli rayonı qánigelestirilgen mektebi</span></a>'
+           f'<nav><a href="{h("news/")}">Jańalıqlar</a><a href="{h(SUB)}">Arxiv</a><a href="{h(f"{SUB}{ym}/")}">{month_name(ym, 0)}</a></nav></header>')
+    return (f'<!DOCTYPE html><html lang="kaa"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">'
+            f'<title>{ttl} — Kegeyli QM</title><meta name="description" content="{d}"><link rel="canonical" href="{url}">'
+            f'<meta name="robots" content="index, follow"><meta property="og:type" content="article"><meta property="og:title" content="{ttl}">'
+            f'<meta property="og:description" content="{d}"><meta property="og:url" content="{url}"><meta property="og:image" content="{img}">'
+            f'<meta name="twitter:card" content="summary_large_image"><link rel="icon" href="{up}favicon.ico">'
+            f'<link rel="stylesheet" href="{up}{css}"></head><body class="tga-light">{top}'
+            f'<main class="wrap tga-main"><h1>{ttl}</h1>{post_page(sub, 0, up, h, fmt, lbjs)}</main></body></html>')

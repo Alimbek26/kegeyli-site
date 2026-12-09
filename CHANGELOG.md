@@ -2,6 +2,25 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-09: Telegram news archive (every post of the school channel on the website)
+- **New pages:** `news/archive/` (years and months, newest posts), `news/archive/YYYY-MM/` (all posts of a month, with
+  search) and one small page per post `news/archive/<post number>/` (Karakalpak only, title from the first line,
+  exact date and time in Tashkent time, photos, link to the original on Telegram). The News page shows a box linking to it.
+- **Copied every night** at 23:20 by `.github/workflows/tg-news.yml` running `_src/tgimport.py`: new posts, edits of
+  the newest ~60, and older posts back to the first one ("backfill", continues where it stopped). Forwarded posts and
+  service lines are skipped. Texts in `_src/data/tg/<year>.json`.
+- **Photos** shrunk to 1080 px WebP + 320 px thumbnail (about 100 KB per photo) in R2 `kegeyli-public/tg/`
+  (`https://files.kegeyliqm.uz/tg/...`). Videos are not stored: the page links to them on Telegram.
+- **Removing a post:** add its number to `_src/data/tg/hidden.txt`; at the next night it leaves the site and its photos are deleted from R2.
+- **Search engines:** only the Karakalpak copy of archive pages is indexed (en/uz/ru copies are `noindex`, not in the
+  sitemap); post pages are in the sitemap with their dates and carry NewsArticle data. Archive pages are kept out of the site search.
+- **Keys:** uses the existing R2 secrets (`R2_ACCESS_KEY_ID`/`R2_SECRET_ACCESS_KEY`, token already allowed on
+  `kegeyli-public`); optional own token `R2_NEWS_ACCESS_KEY_ID`/`R2_NEWS_SECRET_ACCESS_KEY` is used first if set.
+- Files: new `_src/tgnews.py`, `_src/tgimport.py`, `.github/workflows/tg-news.yml`, `_src/data/tg/hidden.txt`;
+  `_src/build.py`, `_src/search.py`, `_src/slim.py`, `_src/style.css` (prefix `tga-`).
+- **How to check:** Actions → "Telegram news archive" → Run workflow (backfill ticked). When it is green, wait for
+  "Build site" to finish, then open kegeyliqm.uz/news/archive/ and a month: dates must match the posts on Telegram.
+
 ## 2026-12-09: Portal from the teacher's side: own menu, "My class" card, Telegram reminder
 - **Menu for teachers:** dashboard, Tasks, Students and Reports come first (they stay in the bar), the rest goes
   under "More". The **Admin panel is gone from teachers' menu** and from their search (it was read-only for them).
