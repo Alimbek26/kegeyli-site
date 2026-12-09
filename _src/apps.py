@@ -65,7 +65,7 @@ UC = {
  "tips": [
   ("Jeke bayanat barlıq 5 tańlawǵa birdey ketedi, sonlıqtan hesh qaysı universitettiń atın aytpań.", "The statement goes to all five choices, so students must not mention any single university.", "Bayonot barcha 5 tanlovga bir xil ketadi, shuning uchun hech bir universitet nomini aytmang.", "Заявление уходит во все пять вариантов, поэтому нельзя упоминать конкретный вуз."),
   ("Spelling tekseriw joq, formatlaw (bold, tizim) qabıl etilmeydi — tekstti aldınan basqa jerde tekserip jazıń.", "There is no spell check and no formatting, so draft and proofread elsewhere first.", "Imlo tekshiruvi yo‘q, formatlash (qalin, ro‘yxat) qabul qilinmaydi — matnni oldindan boshqa joyda tekshirib yozing.", "Проверки орфографии нет, форматирование не поддерживается — готовьте и вычитывайте текст заранее."),
-  ("Hár universitettiń óz ingliz tili dárejesin kurs betinen tekseriń (IELTS bólimine qarań).", "Check each university’s own English level on the course page (see the IELTS tab).", "Har bir universitetning ingliz tili darajasini kurs sahifasidan tekshiring (IELTS bo‘limiga qarang).", "Проверяйте уровень английского на странице курса (см. вкладку IELTS)."),
+  ("Hár universitettiń óz inglis tili dárejesin kurs betinen tekseriń (IELTS bólimine qarań).", "Check each university’s own English level on the course page (see the IELTS tab).", "Har bir universitetning ingliz tili darajasini kurs sahifasidan tekshiring (IELTS bo‘limiga qarang).", "Проверяйте уровень английского на странице курса (см. вкладку IELTS)."),
  ],
  "url": "https://www.ucas.com/undergraduate"}
 

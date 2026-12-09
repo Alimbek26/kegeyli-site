@@ -21,7 +21,7 @@ DESC = L("Hár bir oqıwshınıń hár bir pán boyınsha sertifikatı: kimde ba
 # matrix columns (same order as CERT.COLS in portal/cert-core.js): full name, short name
 COLS = {
  "ma": (L("Matematika", "Maths", "Matematika", "Математика"), L("Mat", "Math", "Mat", "Мат")),
- "en": (L("Ingliz tili", "English", "Ingliz tili", "Английский"), L("Ing", "Eng", "Ing", "Англ")),
+ "en": (L("Inglis tili", "English", "Ingliz tili", "Английский"), L("Ing", "Eng", "Ing", "Англ")),
  "fiz": (L("Fizika", "Physics", "Fizika", "Физика"), L("Fiz", "Phys", "Fiz", "Физ")),
  "kim": (L("Ximiya", "Chemistry", "Kimyo", "Химия"), L("Xim", "Chem", "Kim", "Хим")),
  "bio": (L("Biologiya", "Biology", "Biologiya", "Биология"), L("Bio", "Bio", "Bio", "Био")),
@@ -89,7 +89,7 @@ T = {
  "s_n": L("Baǵdarına kerek emes", "Not needed for the field", "Yo‘nalishiga kerak emas", "Не нужен для направления"),
  "s_need": L("Astı sızılǵan — baǵdarına kerekli pán", "Underlined — needed for the field", "Tagiga chizilgan — yo‘nalishga kerakli fan", "Подчёркнуто — нужно для направления"),
  "s_x": L("Ixtıyarıy — joq", "Optional — none", "Ixtiyoriy — yo‘q", "Необязательно — нет"),
- "x_x": L("Xalıqaralıq sertifikat — ixtıyarıy, shet el universitetleri ushın. IELTS ingliz tili baǵanasında da esapqa alınadı; SAT DTM matematikası ornına ótpeydi.", "International certificate — optional, for universities abroad. IELTS also counts in the English column; SAT does not replace the DTM maths certificate.", "Xalqaro sertifikat — ixtiyoriy, xorijiy universitetlar uchun. IELTS ingliz tili ustunida ham hisoblanadi; SAT DTM matematikasi o‘rniga o‘tmaydi.", "Международный сертификат — необязателен, для зарубежных вузов. IELTS учитывается и в столбце английского; SAT не заменяет сертификат по математике для DTM."),
+ "x_x": L("Xalıqaralıq sertifikat — ixtıyarıy, shet el universitetleri ushın. IELTS inglis tili baǵanasında da esapqa alınadı; SAT DTM matematikası ornına ótpeydi.", "International certificate — optional, for universities abroad. IELTS also counts in the English column; SAT does not replace the DTM maths certificate.", "Xalqaro sertifikat — ixtiyoriy, xorijiy universitetlar uchun. IELTS ingliz tili ustunida ham hisoblanadi; SAT DTM matematikasi o‘rniga o‘tmaydi.", "Международный сертификат — необязателен, для зарубежных вузов. IELTS учитывается и в столбце английского; SAT не заменяет сертификат по математике для DTM."),
  "s_e": L("5–7-klass: ele erte", "Grades 5–7: not yet", "5–7-sinf: hali erta", "5–7 классы: пока рано"),
  "x_n": L("Bul pán oqıwshınıń tańlaǵan baǵdarına kerek emes.", "This subject is not needed for the student's chosen field.", "Bu fan o‘quvchining tanlagan yo‘nalishiga kerak emas.", "Этот предмет не нужен для выбранного направления."),
  "x_e": L("5–7-klass oqıwshılarınan sertifikat ele talap etilmeydi.", "Certificates are not expected from grades 5–7 yet.", "5–7-sinf o‘quvchilaridan sertifikat hali talab qilinmaydi.", "От учеников 5–7 классов сертификаты пока не требуются."),

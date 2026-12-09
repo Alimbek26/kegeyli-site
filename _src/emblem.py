@@ -40,7 +40,7 @@ PARTS = [
     "Внешняя рамка — два наложенных квадрата, образующих восьмиконечную звезду, классический мотив среднеазиатского орнамента. Обычно её понимают как гармонию и равновесие.")),
  (53.5, 26.0, "#0b5f78", '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>',
   L("Baylanısqan noqatlı globus", "Globe with linked points", "Bog‘langan nuqtali globus", "Глобус со связанными точками"),
-  L("Meridian hám parallelleri bar globus, onıń ústinde tarmaq sıyaqlı baylanısqan noqatlar. Bul xalıqaralıq kózqarastı hám zamanagóy ilim-texnologiyanı — mektebimizdiń matematika, ingliz tili hám STEM baǵdarın eske saladı.",
+  L("Meridian hám parallelleri bar globus, onıń ústinde tarmaq sıyaqlı baylanısqan noqatlar. Bul xalıqaralıq kózqarastı hám zamanagóy ilim-texnologiyanı — mektebimizdiń matematika, inglis tili hám STEM baǵdarın eske saladı.",
     "A globe with lines of latitude and longitude, and points linked like a network. It suggests an international outlook and modern science and technology — our focus on maths, English and STEM.",
     "Meridian va parallellari bor globus, uning ustida tarmoq kabi bog‘langan nuqtalar. Bu xalqaro dunyoqarash va zamonaviy fan-texnologiyani — maktabimizning matematika, ingliz tili va STEM yo‘nalishini eslatadi.",
     "Глобус с меридианами и параллелями и точками, связанными, как сеть. Он напоминает о международном кругозоре и современной науке и технике — нашем профиле: математика, английский и STEM.")),

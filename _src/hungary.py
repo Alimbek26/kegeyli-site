@@ -42,7 +42,7 @@ STATS = [
  ("200", L("Ózbekstan ushın jıllıq grant orın (2026/27 dan joba)", "scholarship places a year for Uzbekistan (planned from 2026/27)", "O‘zbekiston uchun yillik grant o‘rni (2026/27 dan reja)", "мест в год для Узбекистана (план с 2026/27)")),
  ("110", L("ózbekstanlı 2026/27 oqıw jılında grant aldı", "Uzbek students won the scholarship in 2026/27", "nafar o‘zbekistonlik 2026/27 o‘quv yilida grant oldi", "граждан Узбекистана получили стипендию в 2026/27")),
  ("533", L("ózbekstanlı stipendiat 2019/20 dan beri", "Uzbek scholarship holders since 2019/20", "nafar o‘zbekistonlik stipendiat 2019/20 dan beri", "стипендиатов из Узбекистана с 2019/20")),
- ("~900", L("ingliz tilindegi hám basqa baǵdarlamalar", "degree programmes, most taught in English", "dastur, asosan ingliz tilida", "программ, в основном на английском")),
+ ("~900", L("inglis tilindegi hám basqa baǵdarlamalar", "degree programmes, most taught in English", "dastur, asosan ingliz tilida", "программ, в основном на английском")),
 ]
 
 U = {
@@ -194,13 +194,13 @@ U = {
  "life_h": L("Vengriyada turmıs", "Life in Hungary", "Vengriyada hayot", "Жизнь в Венгрии"),
  "facts": [
   (L("Paytaxt", "Capital", "Poytaxt", "Столица"), L("Budapesht", "Budapest", "Budapesht", "Будапешт")),
-  (L("Til", "Language", "Til", "Язык"), L("Venger tili; oqıw — ingliz tilinde", "Hungarian; studies in English", "Venger tili; o‘qish — ingliz tilida", "Венгерский; учёба — на английском")),
+  (L("Til", "Language", "Til", "Язык"), L("Venger tili; oqıw — inglis tilinde", "Hungarian; studies in English", "Venger tili; o‘qish — ingliz tilida", "Венгерский; учёба — на английском")),
   (L("Pul", "Currency", "Pul", "Валюта"), L("Forint (HUF)", "Forint (HUF)", "Forint (HUF)", "Форинт (HUF)")),
   (L("Waqıt", "Time", "Vaqt", "Время"), L("Tashkentten 4 saat artta (jazda 3)", "4 hours behind Tashkent (3 in summer)", "Toshkentdan 4 soat orqada (yozda 3)", "На 4 часа меньше Ташкента (летом на 3)")),
   (L("Viza", "Visa", "Viza", "Виза"), L("ES hám Shengen eli — studentlik turaq ruqsatı", "EU and Schengen member: student residence permit", "YeI va Shengen a’zosi — talabalik yashash ruxsatnomasi", "Член ЕС и Шенгена — студенческий вид на жительство")),
   (L("Elshixana", "Embassy", "Elchixona", "Посольство"), L("Tashkentte, 2016-jıldan", "In Tashkent since 2016", "Toshkentda, 2016-yildan", "В Ташкенте с 2016 года")),
  ],
- "life_p": L("Birinshi jılı ingliz tilinde oqıytuǵın bakalavr hám magistr studentleri venger tili hám mádeniyatı kursın májbúriy oqıydı. Oǵan qatnaspasa, stipendiya azayadı.",
+ "life_p": L("Birinshi jılı inglis tilinde oqıytuǵın bakalavr hám magistr studentleri venger tili hám mádeniyatı kursın májbúriy oqıydı. Oǵan qatnaspasa, stipendiya azayadı.",
              "In the first year, every bachelor's and master's student taught in English must take a Hungarian language and culture course. Skipping it reduces the stipend.",
              "Birinchi yili ingliz tilida o‘qiydigan bakalavr va magistr talabalari venger tili va madaniyati kursini majburiy o‘qiydi. Qatnashmasa, stipendiya kamayadi.",
              "На первом курсе все студенты бакалавриата и магистратуры на английском обязательно проходят курс венгерского языка и культуры. Пропуск уменьшает стипендию."),
@@ -231,7 +231,7 @@ U = {
  "q_uni": L("universitetke", "for the university", "universitetga", "университету"),
  "q_uni_t": L("Bul sorawdı universitetke bergen jaqsı", "Better to ask the university this one", "Bu savolni universitetga bergan ma’qul", "Этот вопрос лучше задать университету"),
  "q_title": L("Vengriya elshisi menen ushırasıwǵa sorawlarım", "My questions for the meeting with the Ambassador of Hungary", "Vengriya elchisi bilan uchrashuvga savollarim", "Мои вопросы к встрече с послом Венгрии"),
- "q_tip": L("Keńes: soraw qısqa bolsın, atıńız hám klassıńızdı aytıń, bir adam 1–2 soraw beredi. Ushırasıw ingliz tilinde bolıwı múmkin — sorawıńızdı inglizshe de tayarlań.",
+ "q_tip": L("Keńes: soraw qısqa bolsın, atıńız hám klassıńızdı aytıń, bir adam 1–2 soraw beredi. Ushırasıw inglis tilinde bolıwı múmkin — sorawıńızdı inglisshe de tayarlań.",
             "Tip: keep it short, say your name and class, and ask 1–2 questions each. The meeting may be in English, so prepare your question in English too.",
             "Maslahat: savol qisqa bo‘lsin, ismingiz va sinfingizni ayting, har kim 1–2 savol bersin. Uchrashuv ingliz tilida bo‘lishi mumkin — savolingizni inglizchada ham tayyorlang.",
             "Совет: вопрос — коротко, назовите имя и класс, по 1–2 вопроса на человека. Встреча может быть на английском — подготовьте вопрос и на английском."),
@@ -241,7 +241,7 @@ U = {
  "d_ready": L("tayar", "ready", "tayyor", "готово"),
  "docs": [
   ("pass", L("Pasport (yamasa ID-karta) skanı", "Passport (or ID card) scan", "Pasport (yoki ID-karta) skani", "Скан паспорта (или ID-карты)"), L("Atıńızdı pasporttaǵıday latın háriplerinde jazıń", "Type your name exactly as in the passport, in Latin letters", "Ismingizni pasportdagidek lotin harflarida yozing", "Имя — точно как в паспорте, латиницей")),
-  ("cert", L("Mektep attestatı + notarial awdarma", "School certificate + notarised translation", "Maktab attestati + notarial tarjima", "Аттестат + нотариальный перевод"), L("Inglizshe awdarma kerek; bitirmegen bolsańız — deklaraciya, 1-avgustqa shekem júkleysiz", "An English translation is needed; if you haven't graduated yet, upload a declaration and the certificate by 1 August", "Inglizcha tarjima kerak; hali bitirmagan bo‘lsangiz — deklaratsiya, attestatni 1-avgustgacha yuklaysiz", "Нужен перевод на английский; если ещё не окончили — декларация, аттестат загрузить до 1 августа")),
+  ("cert", L("Mektep attestatı + notarial awdarma", "School certificate + notarised translation", "Maktab attestati + notarial tarjima", "Аттестат + нотариальный перевод"), L("Inglisshe awdarma kerek; bitirmegen bolsańız — deklaraciya, 1-avgustqa shekem júkleysiz", "An English translation is needed; if you haven't graduated yet, upload a declaration and the certificate by 1 August", "Inglizcha tarjima kerak; hali bitirmagan bo‘lsangiz — deklaratsiya, attestatni 1-avgustgacha yuklaysiz", "Нужен перевод на английский; если ещё не окончили — декларация, аттестат загрузить до 1 августа")),
   ("tran", L("Bahalar vedomostı (transcript)", "Transcript of grades", "Baholar vedomosti (transcript)", "Выписка оценок (transcript)"), L("Barlıq tamamlanǵan jıllar ushın; múddetten keyin júklep bolmaydı", "For all completed years; cannot be uploaded after the deadline", "Barcha tugallangan yillar uchun; muddatdan keyin yuklab bo‘lmaydi", "За все оконченные годы; после срока загрузить нельзя")),
   ("lang", L("Til sertifikatı (IELTS hám t.b.)", "Language certificate (IELTS etc.)", "Til sertifikati (IELTS va b.)", "Языковой сертификат (IELTS и др.)"), L("Minimal ball universitetke baylanıslı — baǵdarlama betinen tekseriń", "The minimum score depends on the university; check the programme page", "Minimal ball universitetga bog‘liq — dastur sahifasidan tekshiring", "Минимальный балл зависит от университета — смотрите страницу программы")),
   ("moti", L("Motivaciya xatı", "Motivation letter", "Motivatsiya xati", "Мотивационное письмо"), L("Universitetke qaratıp jazıń, sáne hám qolıńızdı qoyıń, belgi sheginen aspań", "Address it to the Hungarian university, date and sign it, respect the character limit", "Universitetga qaratib yozing, sana va imzo qo‘ying, belgi chegarasidan oshmang", "Адресуйте университету, поставьте дату и подпись, соблюдайте лимит знаков")),
@@ -289,7 +289,7 @@ SUBJ = {  # school subject -> fields
  "kim": (L("Ximiya", "Chemistry", "Kimyo", "Химия"), ["sci", "med", "ener"]),
  "bio": (L("Biologiya", "Biology", "Biologiya", "Биология"), ["med", "sci", "agr"]),
  "inf": (L("Informatika", "Computer science", "Informatika", "Информатика"), ["it", "eng"]),
- "en": (L("Ingliz tili", "English", "Ingliz tili", "Английский"), ["hum", "econ"]),
+ "en": (L("Inglis tili", "English", "Ingliz tili", "Английский"), ["hum", "econ"]),
  "geo": (L("Geografiya", "Geography", "Geografiya", "География"), ["ener", "agr"]),
  "art": (L("Sızılma, muzıka", "Drawing, music", "Chizmachilik, musiqa", "Черчение, музыка"), ["arts", "eng"]),
 }
@@ -357,7 +357,7 @@ QS = [  # (category, question x4, for university?)
  ("sel", L("Olimpiada jeńimpazlarına yamasa awıl mekteplerinen kelgenlerge qosımsha imkaniyat bar ma?", "Is there any extra chance for olympiad winners or students from rural schools?", "Olimpiada g‘oliblari yoki qishloq maktablaridan kelganlarga qo‘shimcha imkoniyat bormi?", "Есть ли дополнительные шансы у призёров олимпиад или учеников сельских школ?"), 0),
  ("after", L("Oqıwdan keyin Vengriyada jumıs islewge bola ma?", "Can graduates stay and work in Hungary?", "O‘qishdan keyin Vengriyada ishlash mumkinmi?", "Можно ли после учёбы остаться работать в Венгрии?"), 0),
  ("after", L("Grant alǵannan keyin Ózbekstanǵa qaytıw shárt pe?", "Do scholarship holders have to return to Uzbekistan afterwards?", "Grant olgandan keyin O‘zbekistonga qaytish shartmi?", "Обязаны ли стипендиаты потом вернуться в Узбекистан?"), 0),
- ("lang", L("Venger tilin úyreniw qanshelli qıyın? Kúndelikli turmısta ingliz tili jeter me?", "How hard is Hungarian? Is English enough for daily life?", "Venger tilini o‘rganish qanchalik qiyin? Kundalik hayotda ingliz tili yetadimi?", "Насколько сложен венгерский? Хватает ли английского в быту?"), 0),
+ ("lang", L("Venger tilin úyreniw qanshelli qıyın? Kúndelikli turmısta inglis tili jeter me?", "How hard is Hungarian? Is English enough for daily life?", "Venger tilini o‘rganish qanchalik qiyin? Kundalik hayotda ingliz tili yetadimi?", "Насколько сложен венгерский? Хватает ли английского в быту?"), 0),
  ("uni", L("BME de injenerlik baǵdarlaması ushın qanday IELTS balı kerek?", "What IELTS score does an engineering programme at BME need?", "BMEda muhandislik dasturi uchun qanday IELTS bali kerak?", "Какой балл IELTS нужен на инженерную программу BME?"), 1),
  ("uni", L("Medicina fakultetine kiriw imtixanı qaysı pánlerden?", "Which subjects are on the medical school entrance exam?", "Tibbiyot fakultetiga kirish imtihoni qaysi fanlardan?", "По каким предметам вступительный экзамен на медицинский?"), 1),
 ]

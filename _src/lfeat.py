@@ -40,14 +40,14 @@ CREDS = {
          ("shield", "#23085a", ("IELTS dizimge alıw agenti", "IELTS registration agent", "IELTS ro‘yxatga olish agenti", "Агент регистрации IELTS"))],
   items=[
    ("star", "#d4a017", ("Joqarı kategoriya — Oliy toifa", "Highest category — Oliy toifa", "Oliy toifa", "Высшая категория — Oliy toifa"),
-    ("Ingliz tili muǵallimi · attestaciya 88 ball · 2030-jılǵa shekem", "English teacher · attestation 88 points · valid to 2030",
+    ("Inglis tili muǵallimi · attestaciya 88 ball · 2030-jılǵa shekem", "English teacher · attestation 88 points · valid to 2030",
      "Ingliz tili o‘qituvchisi · attestatsiya 88 ball · 2030-yilgacha", "Учитель английского · аттестация 88 баллов · до 2030"), "2025", "certs/alimbek-attestation-2025"),
    ("lang", "#d6452f", _S("IELTS Academic 7.0 · C1"),
     ("Listening 9.0 · British Council", "Listening 9.0 · British Council", "Listening 9.0 · British Council", "Listening 9.0 · British Council"), "2025", "certs/alimbek-ielts-2025"),
-   ("lang", "#0e7490", ("CEFR Multilevel: ingliz tili C1", "CEFR Multilevel: English C1", "CEFR Multilevel: ingliz tili C1", "CEFR Multilevel: английский C1"),
+   ("lang", "#0e7490", ("CEFR Multilevel: inglis tili C1", "CEFR Multilevel: English C1", "CEFR Multilevel: ingliz tili C1", "CEFR Multilevel: английский C1"),
     ("Ulıwma 65 · L 69 · R 66 · W 63 · S 60 · 2026-jıl iyunge shekem", "Overall 65 · L 69 · R 66 · W 63 · S 60 · valid to June 2026",
      "Umumiy 65 · L 69 · R 66 · W 63 · S 60 · 2026-yil iyungacha", "Общий 65 · L 69 · R 66 · W 63 · S 60 · до июня 2026"), "2024", "certs/alimbek-multilevel-c1-2024"),
-   ("lang", "#0e7490", ("CEFR Multilevel: ingliz tili C1", "CEFR Multilevel: English C1", "CEFR Multilevel: ingliz tili C1", "CEFR Multilevel: английский C1"),
+   ("lang", "#0e7490", ("CEFR Multilevel: inglis tili C1", "CEFR Multilevel: English C1", "CEFR Multilevel: ingliz tili C1", "CEFR Multilevel: английский C1"),
     ("Ulıwma 67 · L 69 · R 70 · W 65 · S 65 · 2024-jıl mayǵa shekem", "Overall 67 · L 69 · R 70 · W 65 · S 65 · valid to May 2024",
      "Umumiy 67 · L 69 · R 70 · W 65 · S 65 · 2024-yil maygacha", "Общий 67 · L 69 · R 70 · W 65 · S 65 · до мая 2024"), "2022", "certs/alimbek-multilevel-c1-2022"),
    ("globe", "#1f5fbf", ("British Council: UK boyınsha másláhátshi", "British Council certified UK counsellor", "British Council: UK bo‘yicha maslahatchi", "British Council: консультант по Великобритании"),
@@ -72,7 +72,7 @@ TCREDS = {
  "jarilqasinov-aynazar": dict(
   chips=[("star", "#d4a017", _S("Oliy toifa")), ("award", "#15803d", ("70% ústeme", "70% bonus", "70% ustama", "Надбавка 70%")), ("award", "#d6452f", ("Milliy sertifikat A+", "National certificate A+", "Milliy sertifikat A+", "Нац. сертификат A+")),
          ("cap", "#0b7a8f", ("Magistr · tariyx", "Master’s · History", "Magistr · tarix", "Магистр · история")),
-         ("lang", "#0e7490", ("Ingliz hám túrk tilleri", "English and Turkish", "Ingliz va turk tillari", "Английский и турецкий"))],
+         ("lang", "#0e7490", ("Inglis hám túrk tilleri", "English and Turkish", "Ingliz va turk tillari", "Английский и турецкий"))],
   items=[
    ("star", "#d4a017", ("Joqarı kategoriya — Oliy toifa", "Highest category — Oliy toifa", "Oliy toifa", "Высшая категория — Oliy toifa"),
     ("Tariyx muǵallimi · attestaciya 90 ball (72 + 18) · 2031-jılǵa shekem", "History teacher · attestation 90 points (72 + 18) · valid to 2031",
@@ -86,7 +86,7 @@ TCREDS = {
    ("cap", "#0b7a8f", ("Bakalavr: tariyx — Qaraqalpaq mámleketlik universiteti", "Bachelor’s in History — Karakalpak State University", "Bakalavr: tarix — Qoraqalpoq davlat universiteti", "Бакалавр: история — Каракалпакский госуниверситет"),
     ("Tariyxshı-pedagog", "Historian-pedagogue", "Tarixchi-pedagog", "Историк-педагог"), "2024", "certs/jarilqasinov-bachelor-2024"),
    ("lang", "#0e7490", ("Shet tilleri", "Foreign languages", "Chet tillari", "Иностранные языки"),
-    ("Ingliz hám túrk tilleri", "English and Turkish", "Ingliz va turk tillari", "Английский и турецкий"), "", None),
+    ("Inglis hám túrk tilleri", "English and Turkish", "Ingliz va turk tillari", "Английский и турецкий"), "", None),
   ]),
 }
 

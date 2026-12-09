@@ -152,7 +152,7 @@ SCHOL = [  # url, (country x4), (level x4), (covers x4), (note x4)
   ("Bakalavr hám joqarı dárejeler", "Bachelor’s and higher", "Bakalavr va yuqori darajalar", "Бакалавриат и выше"),
   ("Oqıw haqınan azat etiw, jataqxana yamasa kompensaciya, aylıq stipendiya, densawlıqtı saqlandırıw", "Tuition waiver, dormitory or housing subsidy, monthly stipend, medical insurance",
    "O‘qish to‘lovidan ozod qilish, yotoqxona yoki kompensatsiya, oylik stipendiya, tibbiy sug‘urta", "Освобождение от платы за обучение, общежитие или компенсация, ежемесячная стипендия, мед. страховка"),
-  ("Xabarlarǵa qaraǵanda, 2026/2027 oqıw jılınan bakalavr talapkerleri CSCA testin tapsırıwı kerek. Aniqlıq ushın rásmiy saytqa qarań.", "Reports say undergraduate applicants must take the CSCA test starting with 2026/2027. Confirm on the official site.",
+  ("Xabarlarǵa qaraǵanda, 2026/2027 oqıw jılınan bakalavr talapkerleri CSCA testin tapsırıwı kerek. Anıqlıq ushın rásmiy saytqa qarań.", "Reports say undergraduate applicants must take the CSCA test starting with 2026/2027. Confirm on the official site.",
    "Xabarlarga ko‘ra, 2026/2027 o‘quv yilidan bakalavr abituriyentlari CSCA testini topshirishi kerak. Aniqlik uchun rasmiy saytga qarang.", "По сообщениям, с 2026/2027 учебного года абитуриенты бакалавриата должны сдавать тест CSCA. Уточняйте на официальном сайте.")),
  ("https://www.studyinjapan.go.jp/en/planning/about-scholarship/",
   ("Yaponiya", "Japan", "Yaponiya", "Япония"), "MEXT (Japanese Government Scholarship)",

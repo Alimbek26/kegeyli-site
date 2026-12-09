@@ -13,8 +13,8 @@ DEG = {"ba": ("bakalavriat", "Bachelor's", "bakalavriat", "бакалавриа�
 
 SPEC = {
  "math": ("Matematika", "Mathematics", "Matematika", "Математика"),
- "eng_lit": ("Ingliz tili hám ádebiyatı", "English language and literature", "Ingliz tili va adabiyoti", "Английский язык и литература"),
- "foreign_eng": ("Shet tili hám ádebiyatı (ingliz tili)", "Foreign language and literature (English)", "Xorijiy til va adabiyoti (ingliz tili)", "Иностранный язык и литература (английский)"),
+ "eng_lit": ("Inglis tili hám ádebiyatı", "English language and literature", "Ingliz tili va adabiyoti", "Английский язык и литература"),
+ "foreign_eng": ("Shet tili hám ádebiyatı (inglis tili)", "Foreign language and literature (English)", "Xorijiy til va adabiyoti (ingliz tili)", "Иностранный язык и литература (английский)"),
  "art_eng": ("Súwretlew óneri hám injenerlik grafikası", "Fine arts and engineering graphics", "Tasviriy san’at va muhandislik grafikasi", "Изобразительное искусство и инженерная графика"),
  "phys": ("Fizika", "Physics", "Fizika", "Физика"),
  "bioorg": ("Bioorganikalıq ximiya, tábiyiy hám fiziologiyalıq aktiv birikpeler ximiyası", "Bioorganic chemistry and chemistry of natural and physiologically active compounds", "Bioorganik kimyo, tabiiy va fiziologik faol birikmalar kimyosi", "Биоорганическая химия, химия природных и физиологически активных соединений"),
@@ -27,11 +27,11 @@ SPEC = {
  "hist": ("Tariyx", "History", "Tarix", "История"),
  "inf_method": ("Informatika oqıtıw metodikası", "Methods of teaching computer science", "Informatika o‘qitish metodikasi", "Методика преподавания информатики"),
  "uzb_lit": ("Ózbek tili hám ádebiyatı", "Uzbek language and literature", "O‘zbek tili va adabiyoti", "Узбекский язык и литература"),
- "phil_eng": ("Filologiya: ingliz tili", "Philology: English", "Filologiya: ingliz tili", "Филология: английский язык"),
+ "phil_eng": ("Filologiya: inglis tili", "Philology: English", "Filologiya: ingliz tili", "Филология: английский язык"),
  "appl_math": ("Ámeliy matematika hám informatika", "Applied mathematics and computer science", "Amaliy matematika va informatika", "Прикладная математика и информатика"),
  "kaa_lit": ("Qaraqalpaq tili hám ádebiyatı", "Karakalpak language and literature", "Qoraqalpoq tili va adabiyoti", "Каракалпакский язык и литература"),
  "chem": ("Ximiya", "Chemistry", "Kimyo", "Химия"),
- "guide_eng": ("Gid-awdarmashılıq iskerligi (ingliz tili)", "Tour guiding and translation (English)", "Gid hamrohligi va tarjimonlik faoliyati (ingliz tili)", "Сопровождение гида и переводческая деятельность (английский)"),
+ "guide_eng": ("Gid-awdarmashılıq iskerligi (inglis tili)", "Tour guiding and translation (English)", "Gid hamrohligi va tarjimonlik faoliyati (ingliz tili)", "Сопровождение гида и переводческая деятельность (английский)"),
  "phil_rus": ("Filologiya hám tillerdi oqıtıw: rus tili", "Philology and language teaching: Russian", "Filologiya va tillarni o‘qitish: rus tili", "Филология и преподавание языков: русский язык"),
  "bio_method": ("Biologiya oqıtıw metodikası", "Methods of teaching biology", "Biologiya o‘qitish metodikasi", "Методика преподавания биологии"),
  "nat_idea": ("Milliy ideya, ruwxıylıq tiykarları hám huqıq tálimi", "National idea, spirituality and law education", "Milliy g‘oya, ma’naviyat asoslari va huquq ta’limi", "Национальная идея, основы духовности и правовое образование"),
@@ -48,7 +48,7 @@ def nc(level, subj=None):
          "uzb": ("ózbek tili hám ádebiyatı", "Uzbek language and literature", "o‘zbek tili va adabiyoti", "узбекский язык и литература"),
          "native": ("ana tili hám ádebiyatı", "native language and literature", "ona tili va adabiyoti", "родной язык и литература"),
          "hist": ("tariyx", "history", "tarix", "история"),
-         "eng": ("ingliz tili", "English", "ingliz tili", "английский язык"),
+         "eng": ("inglis tili", "English", "ingliz tili", "английский язык"),
          "turk": ("túrk tili", "Turkish", "turk tili", "турецкий язык")}.get(subj)
     lv = f" {level}" if level else ""
     if s:
@@ -117,7 +117,7 @@ PROFILES = [
    ("Attestaciyadan 82 ball toplap, birinshi kvalifikaciya kategoriyasına ótti (3-dekabr, 2026)", "Passed attestation with 82 points and was awarded the first qualification category (3 December 2026)", "Attestatsiyadan 82 ball to‘plab, birinchi malaka toifasiga o‘tdi (2026-yil 3-dekabr)", "Прошла аттестацию с 82 баллами и получила первую квалификационную категорию (3 декабря 2026)"),
    ("Slovakiya Milliy stipendiyası grantı menen Pavol Jozef Šafárik universitetinde 1 semestr almasıw baǵdarlaması (2023)", "Slovak National Scholarship: one-semester exchange at Pavol Jozef Šafárik University (2023)", "Slovakiya Milliy stipendiyasi granti bilan Pavol Jozef Šafárik universitetida 1 semestr almashinuv dasturi (2023)", "Национальная стипендия Словакии: семестр по обмену в Университете Павла Йозефа Шафарика (2023)"),
    ("Italiyadaǵı Bolonya universitetinde magistraturada oqıǵan (2024–2026)", "Master’s studies at the University of Bologna, Italy (2024–2026)", "Italiyadagi Boloniya universitetida magistraturada o‘qigan (2024–2026)", "Магистратура Болонского университета, Италия (2024–2026)"),
-   ("IELTS 6.5 hám milliy C1 (ingliz tili)", "IELTS 6.5 and national C1 (English)", "IELTS 6.5 va milliy C1 (ingliz tili)", "IELTS 6.5 и национальный C1 (английский)")]),
+   ("IELTS 6.5 hám milliy C1 (inglis tili)", "IELTS 6.5 and national C1 (English)", "IELTS 6.5 va milliy C1 (ingliz tili)", "IELTS 6.5 и национальный C1 (английский)")]),
  # 16 Jangabaeva Nargiza
  dict(edu=[(2021, "nspi", "ba"), (2023, "nspi", "ma")], spec="edu_theory", train=2026, ach=[
    ("IT center «Fundamentals of Robotics» kursınıń sertifikatı", "“Fundamentals of Robotics” course certificate (IT Center)", "IT center «Fundamentals of Robotics» kursi sertifikati", "Сертификат курса «Fundamentals of Robotics» (IT Center)"),
@@ -155,14 +155,14 @@ PROFILES = [
    ("Is tájiriybesi Qaraqalpaqstan kóleminde keń tarqatılǵan", "Teaching practice shared across Karakalpakstan as best practice", "Ish tajribasi Qoraqalpog‘iston miqyosida ommalashtirilgan", "Опыт работы распространён в масштабах Каракалпакстана")]),
  # 23 Nazbergenova Ziyada
  dict(edu=[(2010, "nspi", "ba")], spec="eng_lit", train=2022, ach=[EXCEL_RK,
-   ("2022-jılı American Councils ESN joybarında ingliz tili muǵallimleriniń treneri", "Trainer of English teachers in the American Councils ESN project (2022)", "2022-yil American Councils ESN loyihasida ingliz tili o‘qituvchilari treneri", "Тренер учителей английского языка в проекте American Councils ESN (2022)"),
+   ("2022-jılı American Councils ESN joybarında inglis tili muǵallimleriniń treneri", "Trainer of English teachers in the American Councils ESN project (2022)", "2022-yil American Councils ESN loyihasida ingliz tili o‘qituvchilari treneri", "Тренер учителей английского языка в проекте American Councils ESN (2022)"),
    ("TQUK Level 5 TEFL sertifikatı", "TQUK Level 5 TEFL certificate", "TQUK Level 5 TEFL sertifikati", "Сертификат TQUK Level 5 TEFL"),
    ("TESOL xalıqaralıq konferenciyasınıń qatnasıwshısı", "Participant of the international TESOL conference", "TESOL xalqaro konferensiyasi ishtirokchisi", "Участник международной конференции TESOL")]),
  # 24 Orazalieva Risgul
  dict(edu=[(2016, "ksu", "ba")], spec="appl_math", train=None, ach=[
    ("Oqıwshısı AKHU STEM olimpiadasınıń finalına shıqtı (MAAB akademiyasınıń 25 mln sumlıq vaucheri)", "Her student reached the final of the AKHU STEM Olympiad (25 million so‘m MAAB academy voucher)", "O‘quvchisi AKHU STEM olimpiadasining finalida qatnashdi (MAAB akademiyasining 25 mln so‘mlik vaucheri)", "Её ученик вышел в финал олимпиады AKHU STEM (ваучер академии MAAB на 25 млн сумов)"),
    ("Oqıwshısı pán olimpiadasınıń rayon basqıshında 3-orın aldı", "Her student took 3rd place at the district stage of the subject olympiad", "O‘quvchisi fan olimpiadasining tuman bosqichida 3-o‘rinni egalladi", "Её ученик занял 3-е место на районном этапе предметной олимпиады"),
-   ("Xalıqaralıq GRE hám milliy B1 (ingliz tili) sertifikatları", "International GRE and national B1 (English) certificates", "Xalqaro GRE va milliy B1 (ingliz tili) sertifikatlari", "Международный GRE и национальный B1 (английский)")]),
+   ("Xalıqaralıq GRE hám milliy B1 (inglis tili) sertifikatları", "International GRE and national B1 (English) certificates", "Xalqaro GRE va milliy B1 (ingliz tili) sertifikatlari", "Международный GRE и национальный B1 (английский)")]),
  # 25 Oserbaeva Zulfiya
  dict(edu=[(2019, "ksu", "ba")], spec="foreign_eng", train=None, ach=[
    ("Xalıqaralıq Highfield Level 5 TEFL hám milliy C1 sertifikatları", "International Highfield Level 5 TEFL and national C1 certificates", "Xalqaro Highfield Level 5 TEFL va milliy C1 sertifikatlari", "Международный Highfield Level 5 TEFL и национальный C1"),

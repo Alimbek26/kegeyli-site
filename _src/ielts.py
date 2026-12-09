@@ -6,7 +6,7 @@ DESC = ("IELTS tayarlıǵı: ball esaplaw kalkulyatorı, oqıw rejesi, keńesler
         "Подготовка к IELTS: калькулятор баллов, план занятий, советы и слово дня. Кегейлийская специализированная школа.")
 BANDS = {5.5: 4, 6.0: 5, 6.5: 1}   # IELTS results of our graduates (totals only)
 S = {
- "intro": ("IELTS — ingliz tili dárejesin xalıqaralıq tastıyıqlaytuǵın imtihan. Bul bet imtihanǵa tayarlanıw ushın: ball kalkulyatorı, oqıw rejesi, keńesler hám kúnlik sózler.",
+ "intro": ("IELTS — inglis tili dárejesin xalıqaralıq tastıyıqlaytuǵın imtihan. Bul bet imtihanǵa tayarlanıw ushın: ball kalkulyatorı, oqıw rejesi, keńesler hám kúnlik sózler.",
            "IELTS is an international test of English. This page helps you prepare: a band calculator, a study planner, tips and a word of the day.",
            "IELTS — ingliz tili darajasini xalqaro miqyosda tasdiqlovchi imtihon. Bu sahifa tayyorgarlik uchun: ball kalkulyatori, o‘quv reja, maslahatlar va kunlik so‘z.",
            "IELTS — международный экзамен по английскому языку. Эта страница поможет подготовиться: калькулятор баллов, план занятий, советы и слово дня."),
