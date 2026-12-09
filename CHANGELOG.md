@@ -2,6 +2,17 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-09: 5 newest Telegram posts promoted to the News page in 4 languages
+- New `_src/tgfeatured.py`: Telegram posts rewritten as full News posts (title, short card title, text in kaa/en/uz/ru),
+  added to `news.NEWS`, with the comments, share buttons and gallery of any news post. Photos come from the archive in R2
+  (`photo`/`photo_t`/`gallery` with `gext` — news.py now accepts http photo addresses via `_p()`), plus "Original on Telegram".
+  First 5: Constitution Day celebration (8 Dec), 5th-grade book event (5 Dec), "Yangi O‘zbekiston" article (2 Dec),
+  anti-drug prevention event (1 Dec), Language Day teacher workshop (1 Dec).
+- Posts in `tgfeatured.POSTS` or `ALSO_IN_NEWS` (Telegram posts that already have a hand-written news entry: 8878, 8879,
+  8880, 8859) are left out of the archive lists so nothing shows twice. Their saved data and photos are unchanged.
+- **How to check:** kegeyliqm.uz/news/ starts with the Constitution Day post; switch language to see the translations;
+  kegeyliqm.uz/news/archive/ no longer lists those posts.
+
 ## 2026-12-09: Meta descriptions end with a whole sentence
 - Descriptions longer than 165 signs were cut at 160 with "…". `_src/build.py` now cuts after the last whole sentence that fits
   (if it is at least 70 signs); only otherwise the old "…" cut. Home page: kaa/en/uz end at "…mektep." etc.; the Russian
