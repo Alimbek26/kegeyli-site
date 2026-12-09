@@ -26,10 +26,20 @@ T = dict(
  for_=L("Kim ushın oqıysız?", "Who are you?", "Kim uchun o‘qiysiz?", "Для кого читаете?"),
  aud_s=L("Oqıwshılar hám ata-analar", "Students & parents", "O‘quvchilar va ota-onalar", "Ученики и родители"),
  aud_t=L("Muǵallimler hám másláhátshiler", "Teachers & counsellors", "O‘qituvchilar va maslahatchilar", "Учителя и консультанты"),
- note_us=L("Bizdiń mektep milliy baǵdarlama boyınsha oqıtadı. A-Level hám AP emtixanların oqıwshılar qosımsha tapsırıwı múmkin — qaysısı paydalı ekenin másláhátshi menen birge sheshiń.",
-           "Our school teaches the national curriculum. Students can add A-Level or AP exams on top of it — decide together with the counsellor which ones are worth it.",
-           "Maktabimiz milliy dastur bo‘yicha o‘qitadi. O‘quvchilar A-Level yoki AP imtihonlarini qo‘shimcha topshirishi mumkin — qaysi biri foydali ekanini maslahatchi bilan birga hal qiling.",
-           "Наша школа учит по национальной программе. Ученики могут дополнительно сдавать A-Level или AP — какие из них нужны, решайте вместе с консультантом."),
+ note_us=L("Bizdiń mektep milliy baǵdarlama boyınsha oqıtadı hám IB mektebi emes. IB tek IB mekteplerinde oqıladı; A-Level hám AP emtixanların bolsa qosımsha tapsırıwǵa boladı. Tómende — Kegeyliden qaysı jol haqıyqatında múmkin.",
+           "Our school teaches the national curriculum and is not an IB school. IB can only be studied at an IB school; A-Level and AP exams can be added on top. Below: what is actually possible from Kegeyli.",
+           "Maktabimiz milliy dastur bo‘yicha o‘qitadi va IB maktabi emas. IB faqat IB maktablarida o‘qitiladi; A-Level va AP imtihonlarini esa qo‘shimcha topshirish mumkin. Quyida — Kegeylidan qaysi yo‘l haqiqatan mumkin.",
+           "Наша школа учит по национальной программе и не является IB-школой. IB можно пройти только в IB-школе, а экзамены A-Level и AP — сдать дополнительно. Ниже — что реально возможно из Кегейли."),
+ # "what is realistic here" section
+ r0=L("Bul Kegeyli oqıwshısı ushın neni ańlatadı?", "What this means for a student in Kegeyli", "Bu Kegeyli o‘quvchisi uchun nimani anglatadi?", "Что это значит для ученика из Кегейли"),
+ r0p=L("Úsh jol bar. Kópshilik oqıwshılarımız ushın eń real jol — milliy attestat + IELTS (+ SAT). A-Level hám AP — kúshli qosımsha, biraq aldın ala joybar hám qárejet talap etedi.",
+       "There are three routes. For most of our students the realistic one is the national certificate + IELTS (+ SAT). A-Level and AP are a strong extra, but they need early planning and money.",
+       "Uchta yo‘l bor. Ko‘pchilik o‘quvchilarimiz uchun eng real yo‘l — milliy attestat + IELTS (+ SAT). A-Level va AP — kuchli qo‘shimcha, lekin oldindan reja va xarajat talab qiladi.",
+       "Есть три пути. Для большинства наших учеников реальный путь — национальный аттестат + IELTS (+ SAT). A-Level и AP — сильное дополнение, но нужны ранний план и деньги."),
+ r0n=L("2026-jıl dekabr jaǵdayı boyınsha tekserildi. Oraylar hám tólemler ózgeredi — tapsırıwdan aldın másláhátshiden hám rásmiy saytlardan anıqlań.",
+       "Checked in December 2026. Centres and fees change — confirm with the counsellor and the official sites before you register.",
+       "2026-yil dekabr holatiga ko‘ra tekshirildi. Markazlar va to‘lovlar o‘zgaradi — ro‘yxatdan o‘tishdan oldin maslahatchi va rasmiy saytlardan aniqlang.",
+       "Проверено в декабре 2026. Центры и сборы меняются — перед регистрацией уточните у консультанта и на официальных сайтах."),
  # students section
  sum1=L("IB — keńlik hám oylanıw · A-Level — tereńlik hám erte tańlaw · AP — hár pán boyınsha universitet dárejesindegi sınaq.", "IB = breadth with reflection · A-Level = depth with early choice · AP = college-level challenge by subject.", "IB — kenglik va fikrlash · A-Level — chuqurlik va erta tanlov · AP — har fan bo‘yicha universitet darajasidagi sinov.", "IB — широта и рефлексия · A-Level — глубина и ранний выбор · AP — вызов университетского уровня по предметам."),
  sum2=L("Dúzilisti oqıwshıǵa sáykeslestiriń — keyin onıń jolın qorǵań.", "Match the structure to the student — then protect the path.", "Tuzilmani o‘quvchiga moslang — keyin uning yo‘lini himoya qiling.", "Подберите систему под ученика — а затем защитите его путь."),
@@ -56,14 +66,14 @@ T = dict(
  s7=L("Ata-analar jiyi beretuǵın sorawlar", "Questions parents ask most", "Ota-onalar ko‘p beradigan savollar", "Частые вопросы родителей"),
  # teachers section
  t0=L("Másláhátshiniń wazıypası: baha qoyıwdan — háreketke", "The counsellor's job: from grading to action", "Maslahatchining vazifasi: baho qo‘yishdan — harakatga", "Задача консультанта: от оценки — к действию"),
- t0p=L("Biz baǵdarlamanı oqıtpaymız. Biz sistemanı oqıwshıǵa sáykeslestiremiz, bahalaw qaǵıydaların oqıymız, nátiyjelerdi universitetke túsindiremiz hám ata-analardıń kútiwlerin teńlestiremiz.",
-       "We do not teach the curricula. We match the system to the student, read the assessment rules, explain results to universities and align parents' expectations.",
-       "Biz dasturni o‘qitmaymiz. Biz tizimni o‘quvchiga moslaymiz, baholash qoidalarini o‘qiymiz, natijalarni universitetga tushuntiramiz va ota-onalarning kutganlarini muvofiqlashtiramiz.",
-       "Мы не преподаём программы. Мы подбираем систему под ученика, читаем правила оценивания, объясняем результаты университетам и выравниваем ожидания родителей."),
+ t0p=L("Bizdiń mektep bul baǵdarlamalardı oqıtpaydı hám IB mektebi emes. Biz sistemanı oqıwshıǵa sáykeslestiremiz, bahalaw qaǵıydaların oqıymız, nátiyjelerdi universitetke túsindiremiz hám ata-analardıń kútiwlerin teńlestiremiz.",
+       "Our school does not teach these programmes and is not an IB school. We match the system to the student, read the assessment rules, explain results to universities and align parents' expectations.",
+       "Maktabimiz bu dasturlarni o‘qitmaydi va IB maktabi emas. Biz tizimni o‘quvchiga moslaymiz, baholash qoidalarini o‘qiymiz, natijalarni universitetga tushuntiramiz va ota-onalarning kutganlarini muvofiqlashtiramiz.",
+       "Наша школа не преподаёт эти программы и не является IB-школой. Мы подбираем систему под ученика, читаем правила оценивания, объясняем результаты университетам и выравниваем ожидания родителей."),
  from_=L("Muǵallim: «Qanday baha?»", "Teacher: “What grade?”", "O‘qituvchi: «Qanday baho?»", "Учитель: «Какая оценка?»"),
  to_=L("Másláhátshi: «Bul baha menen endi ne isleymiz?»", "Counsellor: “What do we do next with this grade?”", "Maslahatchi: «Bu baho bilan endi nima qilamiz?»", "Консультант: «Что делаем дальше с этой оценкой?»"),
  t1=L("IB DP: diplom qaǵıydaları", "IB DP: the diploma rules", "IB DP: diplom qoidalari", "IB DP: правила диплома"),
- t1p=L("Maksimum 45 ball: 6 pán × 7 ball = 42, oǵan TOK hám Extended Essay ushın 3 ballǵa shekem qosıladı. CAS ball bermeydi, biraq májbúriy.", "Maximum 45 points: 6 subjects × 7 = 42, plus up to 3 points for TOK and the Extended Essay. CAS gives no points but is required.", "Maksimum 45 ball: 6 fan × 7 = 42, unga TOK va Extended Essay uchun 3 ballgacha qo‘shiladi. CAS ball bermaydi, lekin majburiy.", "Максимум 45 баллов: 6 предметов × 7 = 42 плюс до 3 баллов за TOK и Extended Essay. CAS баллов не даёт, но обязателен."),
+ t1p=L("Maksimum 45 ball: 6 pán × 7 ball = 42, oǵan TOK hám Extended Essay ushın 3 ballǵa shekem qosıladı. CAS ball bermeydi, biraq májbúriy. Bul bólim IB oqıwshıları menen bir qatarda arza beretuǵın oqıwshılarımızdı túsiniw ushın.", "Maximum 45 points: 6 subjects × 7 = 42, plus up to 3 points for TOK and the Extended Essay. CAS gives no points but is required. This section helps us understand the IB applicants our students compete with.", "Maksimum 45 ball: 6 fan × 7 = 42, unga TOK va Extended Essay uchun 3 ballgacha qo‘shiladi. CAS ball bermaydi, lekin majburiy. Bu bo‘lim o‘quvchilarimiz raqobatlashadigan IB abituriyentlarini tushunish uchun.", "Максимум 45 баллов: 6 предметов × 7 = 42 плюс до 3 баллов за TOK и Extended Essay. CAS баллов не даёт, но обязателен. Раздел нужен, чтобы понимать IB-абитуриентов, с которыми конкурируют наши ученики."),
  thr=L("Diplom alıw ushın HÁMMESI orınlanıwı kerek", "ALL of these must hold for the diploma", "Diplom olish uchun HAMMASI bajarilishi kerak", "Для диплома должно выполняться ВСЁ"),
  chk=L("IB diplom tekseriwshisi", "IB diploma checker", "IB diplom tekshiruvchisi", "Проверка IB-диплома"),
  chkp=L("Boljawlı (predicted) bahalardı kirgiziń — diplom qáwipte me, kóriń. Másláhátshiler bunı «diplom qáwip tekseriwi» ushın paydalanadı.", "Enter predicted grades to see whether the diploma is at risk. Counsellors use this for the “diploma risk review”.", "Bashoratli (predicted) baholarni kiriting — diplom xavf ostidami, ko‘ring. Maslahatchilar buni «diplom xavf tekshiruvi» uchun ishlatadi.", "Введите прогнозные оценки и проверьте, есть ли риск для диплома. Консультанты используют это для «проверки рисков диплома»."),
@@ -92,10 +102,10 @@ T = dict(
  ask=L("Sorawıńız bar ma?", "Questions?", "Savolingiz bormi?", "Есть вопросы?"),
  askp=L("Qaysı baǵdarlama hám qaysı emtixanlar sizge kerek ekenin birge sheshemiz. Telegram arqalı jazıń yamasa ushırasıwǵa jazılıń.", "We will decide together which programme and which exams you need. Write on Telegram or book a meeting.", "Qaysi dastur va qaysi imtihonlar sizga kerakligini birga hal qilamiz. Telegram orqali yozing yoki uchrashuvga yoziling.", "Вместе решим, какая программа и какие экзамены вам нужны. Напишите в Telegram или запишитесь на встречу."),
  csl=L("Universitetke kiriw boyınsha másláhát", "College counselling", "Universitetga kirish bo‘yicha maslahat", "Консультации по поступлению"),
- src=L("Derek: mektep másláhátshisiniń «Xalıqaralıq bilim ekosisteması hám kolledj másláhátshiligi» kursınıń 1-modulı boyınsha jazbaları (2026-jıl dekabr). Qaǵıydalar ózgeriwi múmkin — rásmiy saytlardan tekseriń: ibo.org, cambridgeinternational.org, qualifications.pearson.com, oxfordaqa.com, apstudents.collegeboard.org.",
-       "Source: the school counsellor's notes from Module 1 of the training course “International Education Ecosystem & College Counseling System Building” (December 2026). Rules can change — check the official sites: ibo.org, cambridgeinternational.org, qualifications.pearson.com, oxfordaqa.com, apstudents.collegeboard.org.",
-       "Manba: maktab maslahatchisining «Xalqaro ta’lim ekotizimi va kollej maslahatchiligi» kursining 1-moduli bo‘yicha yozuvlari (2026-yil dekabr). Qoidalar o‘zgarishi mumkin — rasmiy saytlardan tekshiring: ibo.org, cambridgeinternational.org, qualifications.pearson.com, oxfordaqa.com, apstudents.collegeboard.org.",
-       "Источник: записи школьного консультанта по модулю 1 курса «International Education Ecosystem & College Counseling System Building» (декабрь 2026). Правила могут меняться — проверяйте на официальных сайтах: ibo.org, cambridgeinternational.org, qualifications.pearson.com, oxfordaqa.com, apstudents.collegeboard.org."),
+ src=L("Derek: mektep másláhátshisiniń «Xalıqaralıq bilim ekosisteması hám kolledj másláhátshiligi» kursınıń 1-modulı boyınsha jazbaları (2026-jıl dekabr). Qaǵıydalar ózgeriwi múmkin — rásmiy saytlardan tekseriń: ibo.org, cambridgeinternational.org, qualifications.pearson.com, oxfordaqa.com, apstudents.collegeboard.org, internationalschools.britishcouncil.org.",
+       "Source: the school counsellor's notes from Module 1 of the training course “International Education Ecosystem & College Counseling System Building” (December 2026). Rules can change — check the official sites: ibo.org, cambridgeinternational.org, qualifications.pearson.com, oxfordaqa.com, apstudents.collegeboard.org, internationalschools.britishcouncil.org.",
+       "Manba: maktab maslahatchisining «Xalqaro ta’lim ekotizimi va kollej maslahatchiligi» kursining 1-moduli bo‘yicha yozuvlari (2026-yil dekabr). Qoidalar o‘zgarishi mumkin — rasmiy saytlardan tekshiring: ibo.org, cambridgeinternational.org, qualifications.pearson.com, oxfordaqa.com, apstudents.collegeboard.org, internationalschools.britishcouncil.org.",
+       "Источник: записи школьного консультанта по модулю 1 курса «International Education Ecosystem & College Counseling System Building» (декабрь 2026). Правила могут меняться — проверяйте на официальных сайтах: ibo.org, cambridgeinternational.org, qualifications.pearson.com, oxfordaqa.com, apstudents.collegeboard.org, internationalschools.britishcouncil.org."),
 )
 
 # ---- three systems ---------------------------------------------------------
@@ -143,6 +153,44 @@ ROWS = [  # comparison table rows (label, IB, A-Level, AP)
   L("Pánler qánigelik talabına say kelmeydi", "Subjects don't meet the major's requirements", "Fanlar mutaxassislik talabiga mos kelmaydi", "Предметы не подходят под требования специальности"), L("Erte waqıtta júdá kóp emtixan", "Too many exams stacked too early", "Erta vaqtda juda ko‘p imtihon", "Слишком много экзаменов слишком рано")),
 ]
 
+# ---- what is realistic from Kegeyli (checked Dec 2026; recheck centres and fees each year) -----------
+ROUTES = [  # colour, title, one-liner, [(label, text)]
+ ("#15803d", L("Milliy attestat + IELTS / SAT", "National certificate + IELTS / SAT", "Milliy attestat + IELTS / SAT", "Национальный аттестат + IELTS / SAT"),
+  L("Kópshilik oqıwshılarımız ushın eń real jol", "The realistic route for most of our students", "Ko‘pchilik o‘quvchilarimiz uchun eng real yo‘l", "Реальный путь для большинства наших учеников"),
+  [(L("Ne kerek", "What you need", "Nima kerak", "Что нужно"),
+    L("Jaqsı bahalı attestat + IELTS (AQSh hám basqa kóp el ushın + SAT). IELTS'ke mektebimiz arqalı jazılıwǵa boladı — biz British Council'diń rásmiy dizimge alıw punktimiz.",
+      "A certificate with good grades + IELTS (+ SAT for the USA and many other countries). You can register for IELTS through our school — we are an official British Council registration point.",
+      "Yaxshi baholi attestat + IELTS (AQSh va boshqa ko‘p davlatlar uchun + SAT). IELTS'ga maktabimiz orqali yozilish mumkin — biz British Council'ning rasmiy ro‘yxatga olish punktimiz.",
+      "Аттестат с хорошими оценками + IELTS (+ SAT для США и многих других стран). На IELTS можно записаться через нашу школу — мы официальный пункт регистрации British Council.")),
+   (L("AQSh, Aziya, Evropa", "USA, Asia, Europe", "AQSh, Osiyo, Yevropa", "США, Азия, Европа"),
+    L("Kóp universitet attestattı SAT hám IELTS penen birge tikkeley qabıl etedi.", "Many universities accept the certificate with SAT and IELTS for direct entry.", "Ko‘p universitetlar attestatni SAT va IELTS bilan birga to‘g‘ridan-to‘g‘ri qabul qiladi.", "Многие вузы принимают аттестат с SAT и IELTS на первый курс.")),
+   (L("Ullı Britaniya", "UK", "Buyuk Britaniya", "Великобритания"),
+    L("Kópshilik universitetler aldın bir jıllıq foundation baǵdarlamasın soraydı; ayırımları kúshli SAT yamasa A-Level penen tikkeley qabıl etedi.", "Most universities ask for a one-year foundation programme first; some take a strong SAT or A-Levels for direct entry.", "Ko‘pchilik universitetlar avval bir yillik foundation dasturini so‘raydi; ba’zilari kuchli SAT yoki A-Level bilan to‘g‘ridan-to‘g‘ri qabul qiladi.", "Большинство вузов сначала просят годичную программу foundation; некоторые берут сразу с сильным SAT или A-Level."))]),
+ (C_AL, L("+ A-Level yamasa AP emtixanları", "+ A-Level or AP exams", "+ A-Level yoki AP imtihonlari", "+ экзамены A-Level или AP"),
+  L("Kúshli qosımsha — erte joybar hám qárejet kerek", "A strong extra — needs early planning and money", "Kuchli qo‘shimcha — erta reja va xarajat kerak", "Сильное дополнение — нужны ранний план и деньги"),
+  [(L("A-Level", "A-Level", "A-Level", "A-Level"),
+    L("Sırttan keletuǵın (private) oqıwshılardı qabıl etetuǵın Cambridge yamasa Pearson emtixan orayı kerek. British Council Ózbekstanda private oqıwshılardı dizimge almaydı, sonlıqtan orayın (kóbinese Tashkentte yamasa shet elde) másláhátshi menen birge tabamız.",
+      "You need a Cambridge or Pearson exam centre that accepts outside (private) candidates. The British Council does not register private candidates in Uzbekistan, so we find a centre together (usually in Tashkent or abroad).",
+      "Tashqaridan keladigan (private) o‘quvchilarni qabul qiladigan Cambridge yoki Pearson imtihon markazi kerak. British Council O‘zbekistonda private o‘quvchilarni ro‘yxatga olmaydi, shuning uchun markazni (ko‘pincha Toshkentda yoki xorijda) maslahatchi bilan birga topamiz.",
+      "Нужен экзаменационный центр Cambridge или Pearson, который принимает внешних (private) кандидатов. British Council в Узбекистане частных кандидатов не регистрирует, поэтому центр (обычно в Ташкенте или за рубежом) ищем вместе с консультантом.")),
+   (L("AP", "AP", "AP", "AP"),
+    L("Emtixanlar hár jılı mayda. College Board dizimine Ózbekstanda rásmiy test orayı kirmegen: AP ótkizetuǵın hám sırttaǵı oqıwshılardı qabıl etetuǵın mektep yamasa oray tabıladı. Dizimge alıw — aldınǵı gúzde.",
+      "Exams every May. College Board's official list has no test centre in Uzbekistan: you test at a school or centre that runs AP and accepts outside students. Register the autumn before.",
+      "Imtihonlar har yili mayda. College Board ro‘yxatida O‘zbekistonda rasmiy test markazi yo‘q: AP o‘tkazadigan va tashqi o‘quvchilarni qabul qiladigan maktab yoki markaz topiladi. Ro‘yxatdan o‘tish — oldingi kuzda.",
+      "Экзамены каждый май. В официальном списке College Board центров в Узбекистане нет: сдают в школе или центре, который проводит AP и принимает внешних учеников. Регистрация — осенью накануне.")),
+   (L("Qárejet", "Cost", "Xarajat", "Расходы"),
+    L("AP: AQSh'tan tıs jerde bir emtixan shama menen 129 $ dan (oraylar kóbirek alıwı múmkin). A-Level tólemlerin oray belgileydi. Oǵan kitaplar hám Tashkentke barıw qosıladı.",
+      "AP: about $129 per exam outside the USA (centres may charge more). A-Level fees are set by the centre. Add books and travel to Tashkent.",
+      "AP: AQShdan tashqarida bir imtihon taxminan 129 $ dan (markazlar ko‘proq olishi mumkin). A-Level to‘lovlarini markaz belgilaydi. Bunga kitoblar va Toshkentga borish qo‘shiladi.",
+      "AP: около 129 $ за экзамен вне США (центры могут брать больше). Сборы за A-Level устанавливает центр. Плюс книги и поездки в Ташкент."))]),
+ (C_IB, L("IB diplomı", "IB Diploma", "IB diplomi", "Диплом IB"),
+  L("Bizdiń mektepte joq", "Not available at our school", "Maktabimizda yo‘q", "В нашей школе нет"),
+  [(L("Nege", "Why", "Nega", "Почему"),
+    L("IB'ni tek rásmiy IB mektebi oqıtadı hám diplom beredi; oqıwshı onı óz betinshe tapsıra almaydı.", "Only an authorised IB school can teach it and award the diploma; a student cannot sit it alone.", "IB'ni faqat rasmiy IB maktabi o‘qitadi va diplom beradi; o‘quvchi uni mustaqil topshira olmaydi.", "IB преподаёт и выдаёт диплом только авторизованная IB-школа; сдать его самостоятельно нельзя.")),
+   (L("Nege bul bette", "Why it is on this page", "Nega bu sahifada", "Зачем он здесь"),
+    L("Shet elde kóp abiturient IB menen keledi — universitetler sizdi kim menen salıstıratuǵının biliw paydalı.", "Many applicants abroad come with IB — it helps to know who universities compare you with.", "Xorijda ko‘p abituriyentlar IB bilan keladi — universitetlar sizni kim bilan solishtirishini bilish foydali.", "Многие абитуриенты за рубежом приходят с IB — полезно знать, с кем вас сравнивают вузы."))]),
+]
+
 QUIZ = [  # question, options [(label, (ib, al, ap))]
  (L("Qaysı qánigelikti oqıytuǵınıńızdı bilesiz be?", "Do you know what you want to study?", "Qaysi mutaxassislikni o‘qishingizni bilasizmi?", "Вы знаете, что хотите изучать?"),
   [(L("Awa, anıq", "Yes, clearly", "Ha, aniq", "Да, точно"), (0, 2, 1)), (L("Shama menen", "Roughly", "Taxminan", "Примерно"), (1, 1, 1)), (L("Ele joq", "Not yet", "Hali yo‘q", "Пока нет"), (2, 0, 1))]),
@@ -155,10 +203,10 @@ QUIZ = [  # question, options [(label, (ib, al, ap))]
   [(L("Tolıq, dúzilgen baǵdarlama", "A full, structured programme", "To‘liq, tuzilgan dastur", "Полная, чёткая программа"), (2, 1, 0)), (L("Az pán, biraq tereń", "Few subjects, in depth", "Kam fan, lekin chuqur", "Мало предметов, но глубоко"), (0, 2, 0)), (L("Iykemli: kurslardı birim-birim qosıw", "Flexible: add courses one by one", "Moslashuvchan: kurslarni birma-bir qo‘shish", "Гибко: добавлять курсы по одному"), (0, 0, 2))]),
 ]
 WHY = {
- "ib": L("Siz keń qızıǵıwshılıqlı hám bir neshe elge ashıq oqıwshısız. IB barlıq tárepińizdi kórsetedi — biraq TOK, EE hám CAS ushın 2 jıl turaqlı miynet kerek.",
-         "You are broad-minded and open to several countries. IB shows every side of you — but TOK, the EE and CAS need two years of steady work.",
-         "Siz keng qiziqishli va bir necha davlatga ochiq o‘quvchisiz. IB barcha tomoningizni ko‘rsatadi — lekin TOK, EE va CAS uchun 2 yil muntazam mehnat kerak.",
-         "У вас широкие интересы и вы открыты нескольким странам. IB покажет вас со всех сторон — но TOK, EE и CAS требуют двух лет постоянной работы."),
+ "ib": L("Siz keń qızıǵıwshılıqlı hám bir neshe elge ashıq oqıwshısız. IB barlıq tárepińizdi kórsetedi — biraq TOK, EE hám CAS ushın 2 jıl turaqlı miynet kerek. Bizdiń mektepte IB joq: oǵan eń jaqın jol — kúshli attestat, IELTS/SAT hám bir neshe AP yamasa A-Level. Másláhátshi menen sóylesiń.",
+         "You are broad-minded and open to several countries. IB shows every side of you — but TOK, the EE and CAS need two years of steady work. IB isn't offered at our school: the closest route is a strong certificate, IELTS/SAT and a few AP or A-Level exams. Talk to the counsellor.",
+         "Siz keng qiziqishli va bir necha davlatga ochiq o‘quvchisiz. IB barcha tomoningizni ko‘rsatadi — lekin TOK, EE va CAS uchun 2 yil muntazam mehnat kerak. Maktabimizda IB yo‘q: unga eng yaqin yo‘l — kuchli attestat, IELTS/SAT va bir nechta AP yoki A-Level. Maslahatchi bilan gaplashing.",
+         "У вас широкие интересы и вы открыты нескольким странам. IB покажет вас со всех сторон — но TOK, EE и CAS требуют двух лет постоянной работы. В нашей школе IB нет: ближайший путь — сильный аттестат, IELTS/SAT и несколько экзаменов AP или A-Level. Поговорите с консультантом."),
  "al": L("Baǵdarıńız anıq hám STEM pánlerde kúshlisiz. 3 pándi qánigelik talabına qaray tańlań (mısalı, Matematika + Fizika + Ximiya) hám olardı 9-klassta bekitiń.",
          "Your direction is clear and you are strong in STEM. Choose 3 subjects that match your major (e.g. Maths + Physics + Chemistry) and fix them by Grade 9.",
          "Yo‘nalishingiz aniq va STEM fanlarda kuchlisiz. 3 fanni mutaxassislik talabiga qarab tanlang (masalan, Matematika + Fizika + Kimyo) va ularni 9-sinfda belgilang.",
@@ -179,24 +227,47 @@ MAJORS = [  # major, IB HL, A-Level, AP
 
 ROAD = [  # colour, when, what
  ("#0891b2", L("8-klass, báhár", "Grade 8, spring", "8-sinf, bahor", "8 класс, весна"),
-  L("Baǵdardı tańlaw: Ullı Britaniya, AQSh, bir neshe el yamasa Ózbekstan. Pánlerdiń birinshi joybarı.", "Choose a direction: UK, USA, several countries or Uzbekistan. First draft of the subject plan.", "Yo‘nalishni tanlash: Buyuk Britaniya, AQSh, bir necha davlat yoki O‘zbekiston. Fanlarning birinchi loyihasi.", "Выбор направления: Великобритания, США, несколько стран или Узбекистан. Первый план предметов.")),
+  L("Baǵdardı tańlaw: Ullı Britaniya, AQSh, bir neshe el yamasa Ózbekstan — hám jol: milliy attestat + IELTS/SAT yamasa oǵan A-Level/AP qosıw. Pánlerdiń birinshi joybarı.",
+    "Choose a direction (UK, USA, several countries or Uzbekistan) and a route: national certificate + IELTS/SAT, or add A-Level/AP exams. First draft of the subject plan.",
+    "Yo‘nalishni tanlash (Buyuk Britaniya, AQSh, bir necha davlat yoki O‘zbekiston) va yo‘l: milliy attestat + IELTS/SAT yoki unga A-Level/AP qo‘shish. Fanlarning birinchi loyihasi.",
+    "Выбор направления (Великобритания, США, несколько стран или Узбекистан) и пути: национальный аттестат + IELTS/SAT или плюс экзамены A-Level/AP. Первый план предметов.")),
  ("#4f46e5", L("9-klass, gúz", "Grade 9, autumn", "9-sinf, kuz", "9 класс, осень"),
-  L("Pánler bekitiledi: A-Level ushın 3 pán, IB ushın HL/SL, birinshi AP kursı. Ata-analar menen kútiwler haqqında ushırasıw.", "Subjects locked: 3 A-Level subjects, IB HL/SL, first AP course. Meeting with parents about expectations.", "Fanlar belgilanadi: A-Level uchun 3 fan, IB uchun HL/SL, birinchi AP kursi. Ota-onalar bilan kutishlar haqida uchrashuv.", "Предметы закреплены: 3 предмета A-Level, HL/SL в IB, первый курс AP. Встреча с родителями об ожиданиях.")),
+  L("Pánler bekitiledi: A-Level tapsıratuǵınlar ushın 3 pán, AP ushın birinshi kurs. IELTS tayarlıǵı baslanadı. Ata-analar menen kútiwler hám qárejet haqqında ushırasıw.",
+    "Subjects locked: 3 subjects for those taking A-Level, first course for AP. IELTS preparation starts. Meeting with parents about expectations and costs.",
+    "Fanlar belgilanadi: A-Level topshiradiganlar uchun 3 fan, AP uchun birinchi kurs. IELTS tayyorgarligi boshlanadi. Ota-onalar bilan kutishlar va xarajatlar haqida uchrashuv.",
+    "Предметы закреплены: 3 предмета для сдающих A-Level, первый курс для AP. Начинается подготовка к IELTS. Встреча с родителями об ожиданиях и расходах.")),
  ("#7c3aed", L("9-klass, báhár", "Grade 9, spring", "9-sinf, bahor", "9 класс, весна"),
-  L("Ilimiy jumıs temasın tańlaw (IB EE sıyaqlı), AS emtixanlarına jazılıw, AP emtixanlarına dizimge alıw (gúzde).", "Research topic chosen (like the IB EE), AS exam entry, AP exam registration (in autumn).", "Ilmiy ish mavzusini tanlash (IB EE kabi), AS imtihonlariga yozilish, AP imtihonlariga ro‘yxatdan o‘tish (kuzda).", "Тема исследования (как IB EE), запись на AS, регистрация на AP (осенью).")),
+  L("Óz ilimiy jumısı yamasa olimpiada baǵdarı tańlanadı (universitetler bunı joqarı bahalaydı). A-Level/AP ushın emtixan orayı tabıladı hám onıń múddetleri tekseriledi.",
+    "Choose your own research project or olympiad track (universities value it). Find an exam centre for A-Level/AP and check its deadlines.",
+    "O‘z ilmiy ishi yoki olimpiada yo‘nalishi tanlanadi (universitetlar buni yuqori baholaydi). A-Level/AP uchun imtihon markazi topiladi va uning muddatlari tekshiriladi.",
+    "Выбор собственного исследования или олимпиадного направления (вузы это ценят). Найти экзаменационный центр для A-Level/AP и проверить его сроки.")),
+ ("#0e7490", L("10-klass, gúz", "Grade 10, autumn", "10-sinf, kuz", "10 класс, осень"),
+  L("Maydaǵı AP emtixanlarına dizimge alıw — ádette noyabrge shekem. AS emtixanlarına jazılıw (orayınıń múddeti boyınsha).",
+    "Register for May AP exams — usually by November. Enter for AS exams (by your centre's deadline).",
+    "May oyidagi AP imtihonlariga ro‘yxatdan o‘tish — odatda noyabrgacha. AS imtihonlariga yozilish (markaz muddati bo‘yicha).",
+    "Регистрация на майские экзамены AP — обычно до ноября. Запись на AS (по срокам вашего центра).")),
  ("#be185d", L("10-klass, may–iyun", "Grade 10, May–June", "10-sinf, may–iyun", "10 класс, май–июнь"),
-  L("AS emtixanları hám birinshi AP emtixanları. Nátiyjelerge qaray: kengesti ózgertiw, qayta tapsırıw yamasa 4-pán qosıw.", "AS exams and first AP exams. Based on results: switch board, resit or add a 4th subject.", "AS imtihonlari va birinchi AP imtihonlari. Natijalarga qarab: kengashni o‘zgartirish, qayta topshirish yoki 4-fan qo‘shish.", "Экзамены AS и первые AP. По результатам: сменить совет, пересдать или добавить 4-й предмет.")),
+  L("AS emtixanları hám birinshi AP emtixanları, birinshi IELTS. Nátiyjelerge qaray: qayta tapsırıw, pán qosıw yamasa jol ózgertiw.",
+    "AS exams, first AP exams and a first IELTS. Based on results: resit, add a subject or change route.",
+    "AS imtihonlari, birinchi AP imtihonlari va birinchi IELTS. Natijalarga qarab: qayta topshirish, fan qo‘shish yoki yo‘lni o‘zgartirish.",
+    "Экзамены AS, первые AP и первый IELTS. По результатам: пересдать, добавить предмет или сменить путь.")),
  ("#d97706", L("11-klass, gúz", "Grade 11, autumn", "11-sinf, kuz", "11 класс, осень"),
-  L("Boljawlı bahalar (predicted grades), mektep profili, usınıs xatları. UCAS: Oxford, Cambridge, medicina — 15-oktyabr; basqaları — yanvar. Common App 1-avgustta ashıladı.", "Predicted grades, School Profile, recommendations. UCAS: Oxford, Cambridge, medicine — 15 October; others — January. Common App opens 1 August.", "Bashoratli baholar (predicted grades), maktab profili, tavsiya xatlari. UCAS: Oxford, Cambridge, tibbiyot — 15-oktyabr; boshqalar — yanvar. Common App 1-avgustda ochiladi.", "Прогнозные оценки, профиль школы, рекомендации. UCAS: Оксфорд, Кембридж, медицина — 15 октября; остальные — январь. Common App открывается 1 августа.")),
+  L("SAT, boljawlı bahalar, mektep profili, usınıs xatları. UCAS: Oxford, Cambridge, medicina — 15-oktyabr; kópshilik basqaları — yanvar aqırı. Common App 1-avgustta ashıladı.",
+    "SAT, predicted grades, School Profile, recommendations. UCAS: Oxford, Cambridge, medicine — 15 October; most others — end of January. Common App opens 1 August.",
+    "SAT, bashoratli baholar, maktab profili, tavsiya xatlari. UCAS: Oxford, Cambridge, tibbiyot — 15-oktyabr; ko‘pchilik boshqalar — yanvar oxiri. Common App 1-avgustda ochiladi.",
+    "SAT, прогнозные оценки, профиль школы, рекомендации. UCAS: Оксфорд, Кембридж, медицина — 15 октября; большинство остальных — конец января. Common App открывается 1 августа.")),
  ("#15803d", L("11-klass, báhár–jaz", "Grade 11, spring–summer", "11-sinf, bahor–yoz", "11 класс, весна–лето"),
-  L("Aqırǵı emtixanlar (A2, AP, IB — may). Shártli usınıslar (conditional offers) tastıyıqlanadı, universitet aqırǵı tańlanadı.", "Final exams (A2, AP, IB — May). Conditional offers are confirmed and the final university is chosen.", "Yakuniy imtihonlar (A2, AP, IB — may). Shartli takliflar (conditional offers) tasdiqlanadi, universitet yakuniy tanlanadi.", "Итоговые экзамены (A2, AP, IB — май). Условные предложения подтверждаются, выбор вуза окончательный.")),
+  L("Aqırǵı emtixanlar (A2 hám AP — may) hám attestat. Shártli usınıslar tastıyıqlanadı; Ullı Britaniya ushın kóbinese foundation jılı orını bekitiledi. Universitet aqırǵı tańlanadı.",
+    "Final exams (A2 and AP — May) and the school certificate. Conditional offers are confirmed; for the UK this is often a foundation-year place. The final university is chosen.",
+    "Yakuniy imtihonlar (A2 va AP — may) va attestat. Shartli takliflar tasdiqlanadi; Buyuk Britaniya uchun ko‘pincha foundation yili o‘rni. Universitet yakuniy tanlanadi.",
+    "Итоговые экзамены (A2 и AP — май) и аттестат. Условные предложения подтверждаются; для Великобритании это часто место на foundation-году. Окончательный выбор вуза.")),
 ]
 
 MYTHS = [
  (L("«Sistema qanshelli qıyın bolsa, universitetler sonshelli tán aladı.»", "“The harder the system, the more universities recognise it.”", "«Tizim qanchalik qiyin bo‘lsa, universitetlar shunchalik tan oladi.»", "«Чем сложнее система, тем больше её ценят вузы.»"),
-  L("Universitetler qánigelikke say pánlerdi hám oqıwshınıń óz ortalıǵındaǵı nátiyjesin bahalaydı. Injenerlik ushın A-Level A*A*A, IB-dagı hámme 6 dan kúshlirek.", "Universities value subjects aligned to the major and results in context. For engineering, A-Level A*A*A in the right subjects beats all 6s in IB.", "Universitetlar mutaxassislikka mos fanlarni va o‘quvchining o‘z muhitidagi natijasini baholaydi. Muhandislik uchun A-Level A*A*A IB dagi hamma 6 dan kuchliroq.", "Вузы ценят предметы под специальность и результат в контексте. Для инженерии A-Level A*A*A по нужным предметам сильнее, чем все шестёрки в IB.")),
+  L("Universitetler qánigelikke say pánlerdi hám oqıwshınıń óz ortalıǵındaǵı nátiyjesin bahalaydı. Mısalı, injenerlik ushın Matematika hám Fizikadaǵı kúshli nátiyje nadurıs pánlerdegi joqarı jámi balldan áhmiyetlirek.", "Universities value subjects aligned to the major and results in context. For engineering, for example, strong results in Maths and Physics matter more than a high total in the wrong subjects.", "Universitetlar mutaxassislikka mos fanlarni va o‘quvchining o‘z muhitidagi natijasini baholaydi. Masalan, muhandislik uchun Matematika va Fizikadagi kuchli natija noto‘g‘ri fanlardagi yuqori jami balldan muhimroq.", "Вузы ценят предметы под специальность и результат в контексте. Например, для инженерии сильные результаты по математике и физике важнее высокого общего балла по ненужным предметам.")),
  (L("«Házir sistemaǵa kirgizip qoyayıq, qánigelikti keyin tańlaymız.»", "“Put the student into a system now, decide the major later.”", "«Hozir tizimga kiritib qo‘yaylik, mutaxassislikni keyin tanlaymiz.»", "«Запишем в систему сейчас, специальность выберем потом.»"),
-  L("A-Level pánleri hám IB HL tańlawı 9-klassqa shekem bekitiledi. Keshigip sheshiw esiklerdi sezdirmey jabadı.", "A-Level subjects and IB HL choices are effectively fixed by Grade 9 (Grade 10 abroad). Deciding late silently closes doors.", "A-Level fanlari va IB HL tanlovi 9-sinfgacha belgilanadi. Kech qaror qilish eshiklarni sezdirmay yopadi.", "Предметы A-Level и выбор HL фактически закрепляются к 9 классу. Позднее решение незаметно закрывает двери.")),
+  L("A-Level pánleri 9-klassqa shekem bekitiledi. Keshigip sheshiw esiklerdi sezdirmey jabadı.", "A-Level subjects are effectively fixed by Grade 9 (Grade 10 in 12-year systems). Deciding late silently closes doors.", "A-Level fanlari 9-sinfgacha belgilanadi. Kech qaror qilish eshiklarni sezdirmay yopadi.", "Предметы A-Level фактически закрепляются к 9 классу. Позднее решение незаметно закрывает двери.")),
  (L("«Másláhátshi tek arza beriw máwsiminde isleydi.»", "“Counsellors only work in application season.”", "«Maslahatchi faqat ariza berish mavsumida ishlaydi.»", "«Консультант работает только в сезон подачи.»"),
   L("8–9-klasslardaǵı pán hám jol joybarı 10–11-klasslarda arzaǵa ne jazıla alatuǵının sheshedi. Másláhátshiniń paydası eki jıl aldında.", "Subject and pathway planning in Grades 8–9 decides what can be written in Grades 10–11. A counsellor's value sits two years ahead.", "8–9-sinflardagi fan va yo‘l rejasi 10–11-sinflarda arizaga nima yozilishini hal qiladi. Maslahatchining foydasi ikki yil oldinda.", "План предметов и пути в 8–9 классах определяет, что можно будет написать в 10–11. Ценность консультанта — на два года вперёд.")),
 ]
@@ -204,10 +275,16 @@ MYTHS = [
 FAQ = [
  (L("«Qaysı baǵdarlama eń qıyın?»", "“Which curriculum is the hardest?”", "«Qaysi dastur eng qiyin?»", "«Какая программа самая сложная?»"),
   L("Qıyınlıqtı emes, sáykeslikti salıstırıń: bári balańızdıń kúshli tárepine hám maqset etken eline baylanıslı.", "Compare fit, not difficulty: it depends on your child's strengths and target country.", "Qiyinlikni emas, moslikni solishtiring: hammasi farzandingizning kuchli tomoni va maqsad qilgan davlatiga bog‘liq.", "Сравнивайте соответствие, а не сложность: всё зависит от сильных сторон ребёнка и страны.")),
- (L("«IB 32 ball menen Oxford yamasa Harvard'qa kire me?»", "“Can my child get into Oxford or Harvard with IB 32?”", "«IB 32 ball bilan Oxford yoki Harvard'ga kira oladimi?»", "«Поступит ли ребёнок в Оксфорд или Гарвард с IB 32?»"),
-  L("Ádette bunday universitetler kóbirek talap etedi (Oxford ushın kóbinese 38–40+) hám belgili HL pánlerdi soraydı. Házir eń zárúri — HL tańlawın hám EE-di qorǵaw.", "These universities usually ask for much more (Oxford often 38–40+) and name specific HL subjects. What matters now is protecting the HL choices and the EE.", "Odatda bunday universitetlar ko‘proq talab qiladi (Oxford uchun ko‘pincha 38–40+) va aniq HL fanlarni so‘raydi. Hozir eng muhimi — HL tanlovi va EE ni himoya qilish.", "Обычно такие вузы требуют значительно больше (Оксфорд — часто 38–40+) и называют конкретные HL. Сейчас главное — сохранить правильные HL и EE.")),
- (L("«IB-dan A-Level'ge ótiwge bola ma?»", "“Can we switch from IB to A-Level halfway?”", "«IB dan A-Level'ga o‘tsa bo‘ladimi?»", "«Можно ли перейти с IB на A-Level на полпути?»"),
-  L("Texnikalıq jaqtan múmkin, biraq kredit hám waqıt joǵaladı. Baǵdar pútkilley ózgermese, usınıs etpeymiz.", "Technically possible, but credits and progress are lost. Unless the direction changes completely, we don't recommend it.", "Texnik jihatdan mumkin, lekin kredit va vaqt yo‘qoladi. Yo‘nalish butunlay o‘zgarmasa, tavsiya qilmaymiz.", "Технически возможно, но теряются баллы и время. Если направление не меняется полностью, не рекомендуем.")),
+ (L("«Mektebimizde IB bar ma?»", "“Does our school offer IB?”", "«Maktabimizda IB bormi?»", "«Есть ли в нашей школе IB?»"),
+  L("Joq. IB diplomın tek rásmiy IB mektebi bere aladı, oqıwshı onı óz betinshe tapsıra almaydı. Bul bette IB universitetler sizdi kim menen salıstıratuǵının túsiniw ushın berilgen.",
+    "No. Only an authorised IB school can award the IB Diploma; a student cannot sit it alone. IB is on this page so you understand who universities compare you with.",
+    "Yo‘q. IB diplomini faqat rasmiy IB maktabi bera oladi, o‘quvchi uni mustaqil topshira olmaydi. Bu sahifada IB universitetlar sizni kim bilan solishtirishini tushunish uchun berilgan.",
+    "Нет. Диплом IB может выдать только авторизованная IB-школа, сдать его самостоятельно нельзя. IB здесь, чтобы вы понимали, с кем вас сравнивают вузы.")),
+ (L("«Tek mektep attestatı menen shet elge kiriwge bola ma?»", "“Can my child apply abroad with only our school certificate?”", "«Faqat maktab attestati bilan chet elga kirsa bo‘ladimi?»", "«Можно ли поступить за рубеж только с нашим аттестатом?»"),
+  L("Awa, kóp elde: AQSh hám kóp Aziya hám Evropa universitetleri attestattı IELTS hám SAT penen birge qabıl etedi. Ullı Britaniyanıń kópshilik universitetleri bolsa aldın bir jıllıq foundation baǵdarlamasın soraydı (ayırımları kúshli SAT yamasa A-Level'di qabıl etedi).",
+    "Yes, in many countries: the USA and many universities in Asia and Europe accept the certificate together with IELTS and SAT. Most UK universities, though, ask for a one-year foundation programme first (some accept a strong SAT or A-Levels instead).",
+    "Ha, ko‘p davlatlarda: AQSh va Osiyo hamda Yevropaning ko‘p universitetlari attestatni IELTS va SAT bilan birga qabul qiladi. Buyuk Britaniyaning ko‘pchilik universitetlari esa avval bir yillik foundation dasturini so‘raydi (ba’zilari kuchli SAT yoki A-Level'ni qabul qiladi).",
+    "Да, во многих странах: США и многие вузы Азии и Европы принимают аттестат вместе с IELTS и SAT. Большинство британских вузов сначала просят годичную программу foundation (некоторые принимают вместо неё сильный SAT или A-Level).")),
 ]
 
 THRESH = [
@@ -384,6 +461,11 @@ def body(i, up, href, tg="mr_successor"):
         cards += (f'<article class="cusys" style="--c:{c}"><div class="cusyh">{_art(k, c)}<div><h3>{n}</h3><p class="cuone">{one[i]}</p></div></div>'
                   f'<dl><dt>{T["philo"][i]}</dt><dd>{ph[i]}</dd><dt>{T["suits"][i]}</dt><dd>{su[i]}</dd>'
                   f'<dt>{T["score"][i]}</dt><dd>{sc[i]}</dd><dt>{T["known"][i]}</dt><dd>{kn[i]}</dd></dl></article>')
+    rc = ""
+    for c, n, one, rows in ROUTES:
+        dl = "".join(f'<dt>{k[i]}</dt><dd>{v[i]}</dd>' for k, v in rows)
+        rc += f'<article class="cusys" style="--c:{c}"><div class="cusyh"><div><h3>{n[i]}</h3><p class="cuone">{one[i]}</p></div></div><dl>{dl}</dl></article>'
+    s_r = f'<section class="cusec" id="routes"><h2>{T["r0"][i]}</h2><p class="culead">{T["r0p"][i]}</p><div class="cusyss">{rc}</div><p class="cunote">{T["r0n"][i]}</p></section>'
     s1 = f'<blockquote class="cusum"><p>{T["sum1"][i]}</p><b>{T["sum2"][i]}</b></blockquote><section class="cusec" id="systems"><h2>{T["s1"][i]}</h2><p class="culead">{T["s1p"][i]}</p><div class="cusyss">{cards}</div><p class="cunote">{T["note_us"][i]}</p></section>'
 
     th = "".join(f'<th scope="col" style="--c:{c}">{n}</th>' for k, n, c, *_ in SYS)
@@ -414,7 +496,7 @@ def body(i, up, href, tg="mr_successor"):
     fq = "".join(f'<details class="cufaq"><summary>{q[i]}</summary><p>{a[i]}</p></details>' for q, a in FAQ)
     s7 = f'<section class="cusec"><h2>{T["s7"][i]}</h2>{fq}</section>'
 
-    part_s = f'<div class="cupart" data-a="s">{s1}{video(i)}{s2}{s3}{s4}{s5}{s6}{s7}</div>'
+    part_s = f'<div class="cupart" data-a="s">{s1}{video(i)}{s_r}{s2}{s3}{s4}{s5}{s6}{s7}</div>'
 
     # ================= TEACHERS & COUNSELLORS =================
     shift = (f'<div class="cushift"><div class="cusf">{T["from_"][i]}</div><svg viewBox="0 0 60 24" width="60" height="24" aria-hidden="true"><path d="M2 12h50M42 4l10 8-10 8" fill="none" stroke="#d97706" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>'

@@ -2,6 +2,20 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-09: Curricula page made honest for Kegeyli students
+- **New section "What this means for a student in Kegeyli"** (after the video): three cards. (1) National
+  certificate + IELTS/SAT, the realistic route for most students (IELTS registration through our school; the UK
+  usually wants a foundation year). (2) Adding A-Level/AP: the British Council does not register private candidates
+  in Uzbekistan, and College Board lists no AP test centre here, so a centre has to be found; AP is about $129 per exam
+  outside the USA. (3) IB: not available at our school. Data in `ROUTES` (`_src/curricula.py`), checked Dec 2026:
+  **recheck centres and fees each year**.
+- **Clear about IB everywhere:** note under the system cards, quiz result for IB, counsellor intro, IB rules section.
+- **Road map** rewritten for our routes (no IB steps; AP registration moved to "Grade 10, autumn"; UCAS "end of
+  January"; foundation year). **Myth 1** no longer claims "A*A*A beats all 6s in IB". **Parents' questions:** two
+  IB-only questions replaced with "Does our school offer IB?" and "Can my child apply abroad with only our certificate?".
+- **How to check:** open kegeyliqm.uz/en/curricula/ (and /curricula/ in Karakalpak): after the video there are three
+  cards (green, blue, teal); the road map has 7 steps and no "IB EE"; the last two parents' questions are the new ones.
+
 ## 2026-12-09: Video on the Curricula page
 - **curricula/** (Students & parents view): new section "Video: IB vs A-Levels vs AP — which should you choose?"
   (StudyIB, YouTube, privacy-friendly youtube-nocookie player) right after the three system cards, before the
