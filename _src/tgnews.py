@@ -162,6 +162,37 @@ KINDS = {"agency": L("Agentlik xabarı", "Agency news", "Agentlik xabari", "Но
 # ---------- pages ----------
 _HID = hidden()
 POSTS = sorted((p for p in load_all() if p["id"] not in _HID), key=lambda p: (p["date"], p.get("time", ""), p["id"]), reverse=True)
+
+
+def _merge_dupes(posts):
+    """The channel sometimes posts the same caption twice within a few days (usually with more photos).
+    Display only: the earliest copy is kept with all photos combined, later copies are left out of the lists and
+    their old addresses forward to it. The saved posts in _src/data/tg/ are not changed. Returns (posts, {old id: kept id})."""
+    import re
+    from datetime import date
+
+    def key(p):
+        t = re.sub(r"<[^>]+>", " ", (p.get("html") or "").replace("<br>", "\n"))
+        t = re.sub(r"#\w+", " ", _html.unescape(t)).lower()
+        t = re.sub(r"telegram|instagram|facebook|you ?tube|portal|https?://\S+", " ", t)
+        return "".join(ch for ch in t if ch.isalnum())  # posts with under 30 letters of real text are never merged
+    groups, moved = {}, {}
+    for p in sorted(posts, key=lambda p: p["id"]):
+        k = key(p)
+        if len(k) < 30:
+            continue
+        d = date.fromisoformat(p["date"]).toordinal()
+        keep = groups.get(k)
+        if keep and d - date.fromisoformat(keep["date"]).toordinal() <= 3:
+            moved[p["id"]] = keep["id"]
+            have = {m.get("k") for m in keep.get("media", [])}
+            keep["media"] = keep.get("media", []) + [m for m in p.get("media", []) if not m.get("k") or m["k"] not in have]
+        else:
+            groups[k] = p
+    return [p for p in posts if p["id"] not in moved], moved
+
+
+POSTS, MERGED = _merge_dupes(POSTS)
 MONTHS_DATA = {}
 for _p in POSTS:
     MONTHS_DATA.setdefault(_p["date"][:7], []).append(_p)
@@ -499,6 +530,17 @@ def post_page(sub, i, up, href, fmt, lbjs=""):
             + f'<p class="btns nback"><a class="btn s" href="{href(f"{SUB}{ym}/")}">← {T["month_all"][i]}: {month_name(ym, i)}</a>'
             f'<a class="btn s" href="{href(SUB)}">{T["name"][i]}</a></p>'
             f'<script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>{lbjs}')
+
+
+REDIRECTS = {f"{SUB}{old}/": f"{SUB}{new}/" for old, new in MERGED.items()}
+
+
+def redirect_page(sub):
+    """Old address of a merged duplicate post: forwards to the kept post (and tells search engines it is the same)."""
+    to = "https://kegeyliqm.uz/" + REDIRECTS[sub]
+    return (f'<!DOCTYPE html><html lang="kaa"><head><meta charset="utf-8"><title>Kegeyli QM</title>'
+            f'<link rel="canonical" href="{to}"><meta name="robots" content="noindex"><meta http-equiv="refresh" content="0; url={to}"></head>'
+            f'<body><a href="{to}">{to}</a></body></html>')
 
 
 def light_page(sub, css, fmt, lbjs=""):

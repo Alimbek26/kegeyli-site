@@ -1974,6 +1974,10 @@ for sub in TGA.PSUBS:  # one page per Telegram post, Karakalpak only (the text i
     os.makedirs(os.path.dirname(out), exist_ok=True)
     open(out, "w", encoding="utf-8").write(TGA.light_page(sub, CSS_FILE, NW.fmt, NW._LBJS))
     LASTMOD[path(l) + sub] = TGA.PSUBS[sub]["date"]
+for sub in TGA.REDIRECTS:  # merged duplicate posts: their old addresses forward to the kept post
+    out = os.path.join(ROOT, sub, "index.html")
+    os.makedirs(os.path.dirname(out), exist_ok=True)
+    open(out, "w", encoding="utf-8").write(TGA.redirect_page(sub))
 open(os.path.join(ROOT, "sitemap.xml"), "w", encoding="utf-8").write(sitemap())
 os.makedirs(os.path.dirname(_LM_FILE), exist_ok=True)
 json.dump({k: v for k, v in _LM.items() if k in LASTMOD}, open(_LM_FILE, "w", encoding="utf-8"), separators=(",", ":"))
