@@ -90,6 +90,13 @@ the database schema or deleting data. Never commit secrets. Keep CHANGELOG.md up
   in `portal/articles-core.js` (`ART`, shared, also inlined into the website); category ids must match the check in sql/66.
 - **Counsellor course**: `_src/course.py` (build alias `CRS`, prefix `ks-`, also reuses curricula `cu*` styles): hub `course/`
   (`LESSONS` list; lesson 1.1 is `curricula/`, which shows `course_badge()`), lesson 1.2 `course/admissions/` (`lesson()`).
+  Course style (Dec 2026): `_src/coursequiz.py` (prefix `cq-`, questions in `coursequiz_data.py`): 5-question check at the end of each
+  lesson (`CQ.block`), progress on the hub (localStorage `kqm_course_v1`, a lesson counts with 4/5), Module 1 test `course/test/`
+  (15 questions, pass 12). A pass is saved with anon `course_result_save()` (`portal/sql/67-course-certs.sql`, table `course_results`,
+  kind `module`). The certificate is only for the WHOLE course: `course_settings` (modules list + `complete`, changed with
+  `course_set()`); when complete, the page offers `course_cert_request()` (needs a saved pass of every module) → notice
+  `cert_course_request` → certificate desk box `_src/certs/courseq.js` (`DESK_HOOK.fill` fills the "course" template; saving marks
+  the request issued). Adding a module: questions + test page with module id `m2` + `course_set(array['m1','m2'], false)`.
 - **Forum**: portal `forum.html`/`forum.js` (members) and website page `_src/forum.py` (forum/, prefix `fo-`), one
   database. `portal/sql/38-forum-public.sql`: guests (no account, `guest_name`/`guest_class`, device token hashed)
   write through `forum_guest_thread()`/`forum_guest_reply()`/`forum_guest_like()`/`forum_guest_report()`; website

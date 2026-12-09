@@ -6,10 +6,11 @@
 # (plus the shared curricula styles cu*). Add a new lesson = one entry in LESSONS (+ its own page).
 import html as _html
 import curricula as CUA
+import coursequiz as CQ
 
 SUB = "course/"
 LSUB = "course/admissions/"
-SUBS = (SUB, LSUB)
+SUBS = (SUB, LSUB, CQ.SUB_TEST)
 L = lambda a, b, c, d: (a, b, c, d)
 _svg = CUA._svg
 
@@ -102,25 +103,40 @@ def course_badge(i, href, num):
         nav += f'<a class="ks-bn" href="{href(prv[-1][1])}">← {H["les"][i]} {prv[-1][0]}</a>'
     if nxt:
         nav += f'<a class="ks-bn" href="{href(nxt[0][1])}">{H["les"][i]} {nxt[0][0]} →</a>'
+    else:
+        nav += f'<a class="ks-bn" href="{href(CQ.SUB_TEST)}">{CQ.T["final_h"][i]} →</a>'
     return (f'<div class="ks-badge"><span class="ks-bnum">{num}</span><div><small>{H["les"][i]} {num} · {H["mod"][i]}</small>'
             f'<a href="{href(SUB)}"><b>{COURSE[i]}</b></a></div><div class="ks-bnav">{nav}</div></div>')
 
 
+def test_badge(i, href):
+    """Banner for the final test page (course/test/)."""
+    last = LESSONS[-1]
+    return (f'<div class="ks-badge"><span class="ks-bnum">✓</span><div><small>{H["mod"][i]}</small>'
+            f'<a href="{href(SUB)}"><b>{COURSE[i]}</b></a></div><div class="ks-bnav"><a class="ks-bn" href="{href(last[1])}">← {H["les"][i]} {last[0]}</a></div></div>')
+
+
+def test_page(i, up, href, sb, verify_sub):
+    return CQ.test_page(i, up, href, LESSONS, sb, test_badge(i, href), verify_sub)
+
+
 def hub(i, up, href):
     path = "".join(f'<li style="--c:{c}"><a href="{href(p)}"><span>{n}</span><b>{t[i]}</b></a></li>' for n, p, t, s, w, c in LESSONS)
+    path += f'<li style="--c:#b45309"><a href="{href(CQ.SUB_TEST)}"><span>✓</span><b>{CQ.T["final_h"][i]}</b></a></li>'
+    prog, fcard = CQ.hub_progress(i, href)
     cards = ""
     for n, p, t, s, w, c in LESSONS:
         ul = "".join(f'<li>{x[i]}</li>' for x in w)
         cards += (f'<article class="ks-les" style="--c:{c}"><div class="ks-lnum"><small>{H["les"][i]}</small><b>{n}</b></div>'
                   f'<div class="ks-lbody"><h3><a href="{href(p)}">{t[i]}</a></h3>' + ('<p class="ks-lfl">' + "".join(_flag(c, 26) for c in ("us", "ca", "gb", "sg", "my", "cn")) + '</p>' if p == LSUB else "") + f'<p>{s[i]}</p><h4>{H["learn"][i]}</h4><ul>{ul}</ul>'
-                  f'<a class="btn p" href="{href(p)}">{H["open_"][i]} →</a></div></article>')
+                  f'{CQ.status(n)}<a class="btn p" href="{href(p)}">{H["open_"][i]} →</a></div></article>')
     stats = (f'<div class="ks-stats"><div><b>{len(LESSONS)}</b><span>{H["n_les"][i]}</span></div><div><b>4</b><span>{H["n_lang"][i]}</span></div>'
              f'<div><b>8</b><span>{H["n_sys"][i]}</span></div></div>')
     hero = (f'<div class="ks-hero"><span class="cueb" style="color:{BLUE};background:color-mix(in srgb,{BLUE} 10%,transparent)">{_svg(ICON[0], 16)} {H["eb"][i]}</span>'
             f'<h2>{COURSE[i]}</h2><p>{H["lead"][i]}</p>{stats}<p class="ks-who"><b>{H["who"][i]}:</b> {H["who_t"][i]}</p></div>')
     mod = (f'<section class="cusec"><h2><span class="cutag" style="--c:{BLUE}">{H["mod"][i]}</span> {H["modh"][i]}</h2>'
-           f'<ol class="ks-path" aria-label="{H["path"][i]}">{path}</ol><div class="ks-lessons">{cards}</div><p class="cunote">{H["soon"][i]}</p></section>')
-    return hero + mod + _share(i, SUB, COURSE[i]) + f'<p class="note cusrc">{H["src"][i]}</p>'
+           f'{prog}<ol class="ks-path" aria-label="{H["path"][i]}">{path}</ol><div class="ks-lessons">{cards}{fcard}</div><p class="cunote">{H["soon"][i]}</p></section>')
+    return hero + mod + _share(i, SUB, COURSE[i]) + f'<p class="note cusrc">{H["src"][i]}</p>' + CQ.JS
 
 
 # ---- Lesson 1.2 -------------------------------------------------------------
@@ -615,4 +631,4 @@ def lesson(i, up, href, tg="mr_successor"):
     js = ("<script>(function(){var b=document.querySelectorAll('.ks-tab'),p=document.querySelectorAll('.ks-panel');"
           "b.forEach(function(x){x.addEventListener('click',function(){b.forEach(function(y){y.setAttribute('aria-selected',y===x)});"
           "p.forEach(function(q){q.hidden=q.dataset.t!==x.dataset.t})})})})();</script>")
-    return hero + toc + s1 + s2 + s3 + s4 + s5 + s6 + s7 + s8 + s9a + s9 + s10 + s11 + cta + js
+    return hero + toc + s1 + s2 + s3 + s4 + s5 + s6 + s7 + s8 + s9a + s9 + s10 + s11 + CQ.block(i, "1.2", href, (CQ.SUB_TEST, "to_test")) + cta + js

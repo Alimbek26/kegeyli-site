@@ -477,6 +477,8 @@
       API.call("issue", {certs: payload}).then(function (r) {
         busy(btn, false);
         var done = r.certs.map(function (x, i) { return Object.assign({}, list[i], {id: x.id, code: x.code, sample: false}); });
+        if (F.reqId && done.length == 1 && window.DESK_HOOK && DESK_HOOK.issued) DESK_HOOK.issued(F.reqId, done[0].id);
+        F.reqId = null;
         REG.loaded = false;
         F.name = ""; F.cls = ""; F.list = ""; $("#f-name").value = ""; $("#f-cls").value = ""; $("#f-list").value = ""; changed("name");
         var d = dialog(T("saved_h", {n: done.length}),
@@ -874,6 +876,17 @@
     if (m) { history.replaceState(null, "", location.pathname); openConfirm(m[1].toUpperCase()); }
   }
   function rebuild() { createUI(); registerUI(); boot(CUR); }
+  // used by courseq.js (certificate requests from the website course): fill the form with the "course" template
+  window.DESK_HOOK = Object.assign(window.DESK_HOOK || {}, {
+    T: T, toast: toast, esc: esc, ui: function () { return UI; }, admin: function () { return API.admin(); },
+    fill: function (o) {
+      if (o.lang && LANGS.some(function (l) { return l[0] == o.lang; })) F.lang = o.lang;
+      F.mode = "one"; applyTemplate("course");
+      F.name = o.name || ""; F.cls = ""; F.notes = o.notes || ""; F.reqId = o.id;
+      if (o.course) F.reason = F.reason.split("___").join(o.course);
+      createUI(); tab("create");
+    }
+  });
   document.addEventListener("DOMContentLoaded", function () {
     $("#ui-lang").onchange = function () { UI = this.value; LS.set("desk_ui", UI); rebuild(); };
     window.addEventListener("resize", scalePreview);

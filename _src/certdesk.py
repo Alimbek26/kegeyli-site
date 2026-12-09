@@ -94,6 +94,7 @@ def page():
   <nav class="dk-tabs" role="tablist" id="tabs"></nav>
 </div></div>
 <main class="wrap">
+  <section class="cqd" id="cq-req" hidden></section>
   <section class="panel" id="p-create"></section>
   <section class="panel" id="p-register" hidden></section>
   <section class="panel" id="p-stats" hidden></section>
@@ -121,6 +122,7 @@ window.DESK_READY = getMe().then(function (me) {{
 <script>{_r("i18n.js")}</script>
 <script>{_r("templates.js")}</script>
 <script>{_r("desk.js")}</script>
+<script>{_r("courseq.js")}</script>
 </body>
 </html>
 """

@@ -2,6 +2,25 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-09: Counsellor course in course style (lesson checks, progress, Module 1 test, results for the certificate)
+- **Each lesson ends with a 5-question check** (1.1 on curricula/, 1.2 on course/admissions/): pick an answer, see at once if it is
+  right, with an explanation; then "Next lesson". 4 of 5 correct = lesson done.
+- **Course page course/**: progress bar and a status under each lesson ("✓ Check: 5/5", "Best: 2/5 — try again"), plus a
+  "Module 1 test" card. Progress is kept in the reader's browser only (no sign-in).
+- **New page course/test/**: Module 1 test, 15 questions (order shuffled every time), 12 correct (80%) passes, unlimited retries,
+  explanations after checking. After passing, the reader **saves the result** (name, school, role, city, contact, certificate
+  language).
+- **Certificate only after the whole course** (owner's decision): module results are only recorded. When the last module is added,
+  the admin runs `select public.course_set(array['m1', …], true);` — then the page shows "Request the course certificate", which
+  works only if the person saved a pass for every module. The request reaches the admins (bell + Telegram, no name in the notice)
+  and the **certificate desk** shows a box "Course certificate requests" with each person's module scores: "Make certificate"
+  fills the form with the "Course" template; saving marks the request issued. The box also lists all saved module results.
+- **Database:** new file `portal/sql/67-course-certs.sql` (tables `course_settings`, `course_results`; functions `course_status`,
+  `course_result_save`, `course_cert_request`, `course_cert_requests_list`, `course_cert_request_set`, `course_set`).
+  Test: `portal/tests/rls/67-course-certs.sql` (24 checks), stand-ins in `portal/tests/stubs-29.sql`.
+- **How to check:** run 67 in the Supabase SQL Editor. Open kegeyliqm.uz/en/course/admissions/, answer the 5 questions at the end;
+  open kegeyliqm.uz/en/course/: the lesson shows its score. Open course/test/, pass the test, save the result with an invented
+  name; then the portal certificate desk shows "Saved module results: 1" in the course box.
 ## 2026-12-09: Lesson 1.2 page — flags and campus photos
 - `course/admissions/`: country flags (flagcdn.com, like the flags game) on the country cards, tabs, comparison table,
   dates and Uzbekistan notes; a photo collage in the top box; one campus photo per country next to each tab
