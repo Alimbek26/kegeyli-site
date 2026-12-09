@@ -2,6 +2,12 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-09: Video on the Curricula page
+- **curricula/** (Students & parents view): new section "Video: IB vs A-Levels vs AP — which should you choose?"
+  (StudyIB, YouTube, privacy-friendly youtube-nocookie player) right after the three system cards, before the
+  comparison table. Title and note in all 4 languages; video id `VIDEO_ID` in `_src/curricula.py`.
+- **How to check:** open kegeyliqm.uz/en/curricula/, scroll past the IB / A-Level / AP cards: the video plays there.
+
 ## 2026-12-09: Photos for 7-C and 9-B students (Cloudflare R2)
 - **31 students** (19 of 7-C, 11 of 9-B, and a new photo for Kurbanbaeva Shaxinur, 8-B) get a round face photo on the class
   page and in the portal, and a head-and-shoulders portrait on their profile page (opens larger).

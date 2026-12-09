@@ -351,6 +351,22 @@ def share_bar(i, cls=""):
             + f'<button type="button" class="ns-more" data-u="{url}" data-t="{_html.escape(T["h"][i])}" title="{MORE[i]}" aria-label="{NW.SHARE[i]}: {MORE[i]}" hidden>{_svg(I_SH)}</button></div>')
 
 
+# Explainer video (YouTube, StudyIB); order: kaa, en, uz, ru
+VIDEO_ID = "rAl6Sr2PKVU"
+H_VIDEO = ("Videoda: IB, A-Level hám AP — qaysısın tańlaw kerek?", "Video: IB vs A-Levels vs AP — which should you choose?",
+           "Videoda: IB, A-Level va AP — qaysi birini tanlash kerak?", "Видео: IB, A-Level и AP — что выбрать?")
+P_VIDEO = ("Úsh sistemanı qısqasha salıstırıwshı video (inglis tilinde, StudyIB kanalı).",
+           "A short video comparing the three systems (StudyIB channel).",
+           "Uchala tizimni qisqacha solishtiruvchi video (ingliz tilida, StudyIB kanali).",
+           "Короткое видео со сравнением трёх систем (на английском, канал StudyIB).")
+
+
+def video(i):
+    return (f'<section class="cusec" id="video"><h2>{H_VIDEO[i]}</h2><p class="culead">{P_VIDEO[i]}</p>'
+            f'<div class="tvideo"><iframe src="https://www.youtube-nocookie.com/embed/{VIDEO_ID}" title="{H_VIDEO[i]}" loading="lazy" '
+            f'referrerpolicy="strict-origin-when-cross-origin" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div></section>')
+
+
 def body(i, up, href, tg="mr_successor"):
     esc = _html.escape
     # ---- hero
@@ -398,7 +414,7 @@ def body(i, up, href, tg="mr_successor"):
     fq = "".join(f'<details class="cufaq"><summary>{q[i]}</summary><p>{a[i]}</p></details>' for q, a in FAQ)
     s7 = f'<section class="cusec"><h2>{T["s7"][i]}</h2>{fq}</section>'
 
-    part_s = f'<div class="cupart" data-a="s">{s1}{s2}{s3}{s4}{s5}{s6}{s7}</div>'
+    part_s = f'<div class="cupart" data-a="s">{s1}{video(i)}{s2}{s3}{s4}{s5}{s6}{s7}</div>'
 
     # ================= TEACHERS & COUNSELLORS =================
     shift = (f'<div class="cushift"><div class="cusf">{T["from_"][i]}</div><svg viewBox="0 0 60 24" width="60" height="24" aria-hidden="true"><path d="M2 12h50M42 4l10 8-10 8" fill="none" stroke="#d97706" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>'
