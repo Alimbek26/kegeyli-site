@@ -7,9 +7,9 @@
 # (public address https://files.kegeyliqm.uz/tg/...). Post texts are saved in _src/data/tg/<year>.json and committed.
 #
 # Repository secrets needed (Settings → Secrets and variables → Actions):
-#   R2_ACCOUNT_ID               already there (used by the database backup)
-#   R2_NEWS_ACCESS_KEY_ID       R2 API token with "Object Read & Write" on bucket kegeyli-public
-#   R2_NEWS_SECRET_ACCESS_KEY   (same token)
+#   R2_ACCOUNT_ID, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY   already there (database backup); used when the token
+#                               also has "Object Read & Write" on kegeyli-public (the school's tokens do, Dec 2026)
+#   R2_NEWS_ACCESS_KEY_ID / R2_NEWS_SECRET_ACCESS_KEY   optional: a separate token only for this job (used first if set)
 # The repository is PUBLIC and so are these logs: never print the keys.
 name: Telegram news archive
 
@@ -37,8 +37,8 @@ jobs:
     timeout-minutes: 330
     env:
       BUCKET: kegeyli-public
-      AWS_ACCESS_KEY_ID: ${{ secrets.R2_NEWS_ACCESS_KEY_ID }}
-      AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_NEWS_SECRET_ACCESS_KEY }}
+      AWS_ACCESS_KEY_ID: ${{ secrets.R2_NEWS_ACCESS_KEY_ID || secrets.R2_ACCESS_KEY_ID }}
+      AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_NEWS_SECRET_ACCESS_KEY || secrets.R2_SECRET_ACCESS_KEY }}
       AWS_DEFAULT_REGION: auto
       AWS_REQUEST_CHECKSUM_CALCULATION: when_required
       AWS_RESPONSE_CHECKSUM_VALIDATION: when_required

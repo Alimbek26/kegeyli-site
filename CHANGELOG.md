@@ -14,8 +14,8 @@ Newest first. Each entry: what changed, and how to check it yourself.
 - **Removing a post:** add its number to `_src/data/tg/hidden.txt`; at the next night it leaves the site and its photos are deleted from R2.
 - **Search engines:** only the Karakalpak copy of archive pages is indexed (en/uz/ru copies are `noindex`, not in the
   sitemap); post pages are in the sitemap with their dates and carry NewsArticle data. Archive pages are kept out of the site search.
-- **Needs once:** an R2 API token with Object Read & Write on `kegeyli-public`, saved as repository secrets
-  `R2_NEWS_ACCESS_KEY_ID` and `R2_NEWS_SECRET_ACCESS_KEY`.
+- **Keys:** uses the existing R2 secrets (`R2_ACCESS_KEY_ID`/`R2_SECRET_ACCESS_KEY`, token already allowed on
+  `kegeyli-public`); optional own token `R2_NEWS_ACCESS_KEY_ID`/`R2_NEWS_SECRET_ACCESS_KEY` is used first if set.
 - Files: new `_src/tgnews.py`, `_src/tgimport.py`, `.github/workflows/tg-news.yml`, `_src/data/tg/hidden.txt`;
   `_src/build.py`, `_src/search.py`, `_src/slim.py`, `_src/style.css` (prefix `tga-`).
 - **How to check:** Actions → "Telegram news archive" → Run workflow (backfill ticked). When it is green, wait for

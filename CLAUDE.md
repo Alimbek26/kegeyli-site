@@ -184,7 +184,7 @@ the database schema or deleting data. Never commit secrets. Keep CHANGELOG.md up
 - **Telegram news archive** (Dec 2026): `_src/tgnews.py` (news/archive/, months `news/archive/YYYY-MM/`, prefix `tga-`, build alias `TGA`;
   post pages `news/archive/<id>/` are small stand-alone pages from `light_page()`, Karakalpak only, skipped by slim.py and search.py)
   fed by `_src/tgimport.py` via `.github/workflows/tg-news.yml` (nightly 23:20 Tashkent, scrapes t.me/s, commits `_src/data/tg/<year>.json`,
-  photos → R2 `kegeyli-public/tg/`, secrets `R2_NEWS_ACCESS_KEY_ID`/`R2_NEWS_SECRET_ACCESS_KEY`). Hide posts with `_src/data/tg/hidden.txt`.
+  photos → R2 `kegeyli-public/tg/`, secrets `R2_NEWS_*` if set, else the backup's `R2_ACCESS_KEY_ID`/`R2_SECRET_ACCESS_KEY`). Hide posts with `_src/data/tg/hidden.txt`.
   Non-kaa archive copies are noindex. Text cleaner `tgnews.clean()` is the only way post HTML reaches a page; keep it strict.
 - **Absences**: Google Apps Script + Sheet (`_src/certs/Absence.gs`, `AbsBot.gs`), parents' form `absence/`,
   staff desk `absence-desk/` (own username/password).
