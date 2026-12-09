@@ -2,6 +2,11 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-09: Archive search always loads the newest post list
+- Phones kept an older copy of `news/archive/posts.json` for a few minutes, so the "Improved only" filter found nothing.
+  The search page now asks for the file with a version code (`?v=` + its hash), so a new list is fetched at once.
+- **How to check:** kegeyliqm.uz/news/archive/search/?ai=1 lists 20 posts.
+
 ## 2026-12-09: Archive search: "Improved only" filter
 - Tick "✨ Tek jaqsılanǵanlar" on news/archive/search/ to list only posts with an AI-improved version (link: `?ai=1`).
   Meant for checking the AI work; can be removed later (`s_ai` in `_src/tgnews.py`).
