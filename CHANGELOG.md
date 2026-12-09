@@ -2,6 +2,13 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-09: News archive photos: use the bucket's r2.dev address
+- Photos showed as broken: files.kegeyliqm.uz was never created (the domain's DNS is at ahost.uz; R2 custom domains need
+  the domain on Cloudflare). Archive photos now load from the bucket's public address
+  `https://pub-9aa19e01d0fe440eb38a5a0065748028.r2.dev/` (`FILES` in `_src/tgnews.py`; Cloudflare rate-limits it).
+  Later: move the domain's DNS to Cloudflare and switch back to files.kegeyliqm.uz.
+- **How to check:** open kegeyliqm.uz/news/archive/ (refresh): post photos show.
+
 ## 2026-12-09: News archive import in batches of 500
 - The import now works in batches: copy 500 posts → upload their photos → save → rebuild the website, then the next
   500. During the long first import the archive grows on the site step by step, and a problem loses at most one batch.
