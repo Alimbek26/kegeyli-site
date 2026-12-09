@@ -1,4 +1,4 @@
--- 65: articles. Invented people only. Everything is rolled back at the end.
+-- 66: articles. Invented people only. Everything is rolled back at the end.
 -- a1 admin · c1 teacher · d1 student (no permission) · d2 student the admin lets write
 begin;
 reset role;

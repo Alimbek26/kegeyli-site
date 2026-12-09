@@ -76,10 +76,10 @@ Object.assign(TR, {
   ax_writer_added: L('Avtor qosıldı', 'Writer added', 'Muallif qo‘shildi', 'Автор добавлен'),
   ax_writer_rm: L('Ruqsattı alıw', 'Remove', 'Ruxsatni olish', 'Убрать'),
   ax_writers_none: L('Qosımsha avtorlar joq.', 'No extra writers.', 'Qo‘shimcha mualliflar yo‘q.', 'Дополнительных авторов нет.'),
-  ax_not_ready: L('Maqalalar bólimi ele iske túspegen: admin 65-articles.sql faylın Supabase-te iske túsiriwi kerek.',
-    'Articles are not set up yet: the admin needs to run 65-articles.sql in Supabase.',
-    'Maqolalar bo‘limi hali ishga tushmagan: admin 65-articles.sql faylini Supabase’da ishga tushirishi kerak.',
-    'Раздел статей ещё не настроен: админу нужно запустить 65-articles.sql в Supabase.'),
+  ax_not_ready: L('Maqalalar bólimi ele iske túspegen: admin 66-articles.sql faylın Supabase-te iske túsiriwi kerek.',
+    'Articles are not set up yet: the admin needs to run 66-articles.sql in Supabase.',
+    'Maqolalar bo‘limi hali ishga tushmagan: admin 66-articles.sql faylini Supabase’da ishga tushirishi kerak.',
+    'Раздел статей ещё не настроен: админу нужно запустить 66-articles.sql в Supabase.'),
   ax_words: L('{n} sóz · {m} min oqıw', '{n} words · {m} min read', '{n} so‘z · {m} daq o‘qish', '{n} слов · {m} мин чтения'),
   ax_submitted_at: L('jiberildi', 'sent', 'yuborildi', 'отправлено')
 });

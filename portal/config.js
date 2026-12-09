@@ -476,7 +476,7 @@ function navHtml(active, profile) {
   if (staff) items.push(['reports.html', 'file', 'rp_title']);
   if (member && FEATURES.universities) items.push(['universities.html', 'globe', 'un_title']);
   if (member && FEATURES.universities) items.push(['letters.html', 'send', 'lt_title']);   // recommendation letter desk (sql/45)
-  if (member) items.push(['articles.html', 'book', 'ax_title']);   // articles (sql/65)
+  if (member) items.push(['articles.html', 'book', 'ax_title']);   // articles (sql/66)
   if (member) items.push(['blog.html', 'edit', 'bl_title']);   // school blog (sql/37)
   if (member && FEATURES.library) items.push(['library.html', 'book', 'lb_title']);   // school library (sql/42)
   if (member && FEATURES.psych) items.push(['psych.html', 'heart', 'py_title']);   // school psychologist (sql/43)

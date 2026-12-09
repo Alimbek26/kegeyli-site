@@ -1,6 +1,6 @@
 # "Articles" (articles/), 4 languages: a professional learning library, apart from the informal blog (blog/).
 # Teachers and the admin write in the portal (portal/articles.html); an article shows here once the admin publishes
-# it (portal/sql/65-articles.sql). The page reads them live from Supabase (art_public_list / art_public_get),
+# it (portal/sql/66-articles.sql). The page reads them live from Supabase (art_public_list / art_public_get),
 # so no rebuild is needed.
 #   articles/                 home: search, 10 category tiles, featured article, newest articles
 #   articles/?c=<category>    one category (banner in its colour), filter by audience, sort

@@ -14,12 +14,12 @@ Newest first. Each entry: what changed, and how to check it yourself.
   (toolbar, preview, cover picture, autosave) plus topic, audience, author's position and sources. A teacher's article
   goes to the admin for review (Telegram notice); the admin publishes, returns with a note, features or hides. Editing a
   published article sends it back for review. Admin tab "Writers" lets chosen students (or graduates) write too.
-- **Database:** new file `portal/sql/65-articles.sql` (tables `articles`, `article_writers`, `article_votes`; functions
+- **Database:** new file `portal/sql/66-articles.sql` (tables `articles`, `article_writers`, `article_votes`; functions
   `art_review`, `art_public_list`, `art_public_get`, `art_vote`). Notice kinds `blog_art_*` (filed under "community").
   **Run it once in the Supabase SQL Editor** — until then the website shows the topics with "Coming soon" and the portal page
   says it is not set up. Also redeploy the `notify` function for the new Telegram texts (optional).
-- Tests: `portal/tests/rls/65-articles.sql` (in run.sh), `check_articles.py`, `check_articles_site.py` (needs a build).
-- **How to check:** after running 65 in Supabase, open the portal → Articles → Write an article, fill it in and press
+- Tests: `portal/tests/rls/66-articles.sql` (in run.sh), `check_articles.py`, `check_articles_site.py` (needs a build).
+- **How to check:** after running 66 in Supabase, open the portal → Articles → Write an article, fill it in and press
   Publish (admin publishes at once). Open kegeyliqm.uz/articles/: the article is in its topic, the tile shows "1 article".
 ## 2026-12-09: Library covers, blog pictures and certificate photos: working address
 - files.kegeyliqm.uz was never created (the domain's DNS is at ahost.uz), so every picture saved with that address

@@ -1,4 +1,4 @@
-/* ===== Articles (articles.html, sql/65) =====
+/* ===== Articles (articles.html, sql/66) =====
    Teachers, the admin and members the admin allows (article_writers) write. A writer's article goes to the website
    (kegeyliqm.uz/articles/) only after the admin publishes it; the admin's own articles are published at once.
    Tabs: #mine · #write · #edit/<id> · #a<id> (read) · #review (admin) · #all · #writers (admin).

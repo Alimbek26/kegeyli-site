@@ -1,4 +1,4 @@
--- 65: Articles (kegeyliqm.uz/articles/). A professional learning library, apart from the informal blog (37):
+-- 66: Articles (kegeyliqm.uz/articles/). A professional learning library, apart from the informal blog (37):
 -- guides on study skills, exams, university admission, study abroad, careers, science, languages, wellbeing,
 -- digital skills and for parents. Teachers and the admin write in the portal (articles.html); the admin can also
 -- let other members write (article_writers). A writer's article goes to the website only after the admin approves
