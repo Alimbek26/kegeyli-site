@@ -1,0 +1,209 @@
+# "Opportunities" (opportunities/), 4 languages: a feed of things our students can apply for or join:
+# scholarships, summer programmes, competitions, exams and free online courses. Prefix opp- (op- is taken in portal/certs.css).
+# Plain data in ITEMS, newest first. The page works out "open / opens soon / closing soon / closed" in the browser from the
+# dates, so an item disappears by itself after its deadline (no rebuild needed). Closed items stay under "Show closed".
+# To add an opportunity: copy one dict at the top of ITEMS and fill in:
+#   id: short unique word (used in links: opportunities/#<id>)    added: "YYYY-MM-DD" (shows "New" for 14 days)
+#   c: category key in CATS    f: flag emoji    org: who runs it (as they write it)
+#   t / n / who: title, 1–2 sentences, who can apply — each in 4 languages (kaa, en, uz, ru)
+#   g: grades that can apply, e.g. (10, 11)    cost: "free" | "aid" (costs money, but aid/waiver exists) | "paid"
+#   d: deadline "YYYY-MM-DD" or None (no deadline / not announced)    o: date it opens, or None (already open)
+#   s: "c" = date confirmed on the official page for this cycle, "e" = expected (based on last year)
+#   u: official link    local: page on our site with more help (e.g. "ielts/"), or None
+import json
+
+SUB = "opportunities/"
+L = lambda a, b, c, d: (a, b, c, d)
+NAME = L("Múmkinshilikler", "Opportunities", "Imkoniyatlar", "Возможности")
+DESC = L("Oqıwshılar ushın stipendiyalar, jazǵı programmalar, tańlawlar hám onlayn kurslar: kim arza bere aladı, qashanǵa shekem hám qalay.",
+         "Scholarships, summer programmes, competitions and online courses for our students: who can apply, by when and how.",
+         "O‘quvchilar uchun stipendiyalar, yozgi dasturlar, tanlovlar va onlayn kurslar: kim ariza bera oladi, qachongacha va qanday.",
+         "Стипендии, летние программы, конкурсы и онлайн-курсы для наших учеников: кто может подать, до какого срока и как.")
+UI = {
+ "lead": L("Mektep másláhátshisi tańlaǵan hám tekserilgen múmkinshilikler. Klassıńızdı tańlań — sizge sáykes keletuǵınları qaladı. Hár hápte jańalanadı.",
+           "Opportunities picked and checked by the school counselor. Choose your grade to see what fits you. Updated every week.",
+           "Maktab maslahatchisi tanlagan va tekshirgan imkoniyatlar. Sinfingizni tanlang — sizga mosi qoladi. Har hafta yangilanadi.",
+           "Возможности, которые отобрал и проверил школьный консультант. Выберите класс — останутся подходящие. Обновляется каждую неделю."),
+ "all": L("Hámmesi", "All", "Hammasi", "Все"),
+ "grade": L("Klass", "Grade", "Sinf", "Класс"), "anyg": L("Hár qanday klass", "Any grade", "Istalgan sinf", "Любой класс"),
+ "gn": L("{n}-klass", "Grade {n}", "{n}-sinf", "{n} класс"), "gr": L("{a}–{b}-klasslar", "Grades {a}–{b}", "{a}–{b}-sinflar", "{a}–{b} классы"),
+ "freeonly": L("Tek tólemsiz", "Free only", "Faqat bepul", "Только бесплатные"),
+ "past": L("Jabılǵanlardı kórsetiw", "Show closed", "Yopilganlarni ko‘rsatish", "Показать закрытые"),
+ "free": L("Tólemsiz", "Free", "Bepul", "Бесплатно"), "aid": L("Járdem bar", "Aid available", "Yordam bor", "Есть помощь"), "paid": L("Tólemli", "Paid", "Pullik", "Платно"),
+ "new": L("Jańa", "New", "Yangi", "Новое"),
+ "open": L("Ashıq", "Open", "Ochiq", "Открыто"), "soon": L("Tez arada ashıladı", "Opens soon", "Tez orada ochiladi", "Скоро откроется"),
+ "closing": L("Muddet jaqın", "Closing soon", "Muddat yaqin", "Скоро закрывается"), "closed": L("Jabıldı", "Closed", "Yopildi", "Закрыто"),
+ "always": L("Hár waqıt ashıq", "Always open", "Doim ochiq", "Открыто всегда"),
+ "dl": L("Muddet", "Deadline", "Muddat", "Срок"), "opens": L("Ashıladı", "Opens", "Ochiladi", "Открывается"),
+ "tba": L("Sanası ele járiyalanbaǵan", "Date not announced yet", "Sanasi hali e’lon qilinmagan", "Дата ещё не объявлена"),
+ "est": L("shama menen", "expected", "taxminan", "ожидается"),
+ "left": L("{n} kún qaldı", "{n} days left", "{n} kun qoldi", "осталось {n} дн."), "today": L("Búgin sońǵı kún!", "Last day today!", "Bugun oxirgi kun!", "Сегодня последний день!"),
+ "in": L("{n} kúnnen keyin", "in {n} days", "{n} kundan keyin", "через {n} дн."),
+ "who": L("Kim qatnasa aladı", "Who can apply", "Kim qatnasha oladi", "Кто может участвовать"),
+ "go": L("Rásmiy bet →", "Official page →", "Rasmiy sahifa →", "Официальная страница →"),
+ "help": L("Bizdiń saytta járdem", "Help on our site", "Saytimizda yordam", "Помощь на нашем сайте"),
+ "cal": L("Kalendarǵa", "Add to calendar", "Kalendarga", "В календарь"), "share": L("Bólisiw", "Share", "Ulashish", "Поделиться"),
+ "copied": L("Siltew kóshirildi", "Link copied", "Havola nusxalandi", "Ссылка скопирована"),
+ "found": L("{n} múmkinshilik", "{n} opportunities", "{n} ta imkoniyat", "Возможностей: {n}"),
+ "nothing": L("Bul filtr boyınsha házir hesh nárse joq. Basqa klass yamasa bólimdi tańlań.", "Nothing for this filter right now. Try another grade or category.",
+              "Bu filtr bo‘yicha hozir hech narsa yo‘q. Boshqa sinf yoki bo‘limni tanlang.", "По этому фильтру сейчас ничего нет. Выберите другой класс или раздел."),
+ "next": L("Eń jaqın muddetler", "Closing next", "Eng yaqin muddatlar", "Ближайшие сроки"),
+ "months": (["yanvar", "fevral", "mart", "aprel", "may", "iyun", "iyul", "avgust", "sentyabr", "oktyabr", "noyabr", "dekabr"],
+            ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"],
+            ["yanvar", "fevral", "mart", "aprel", "may", "iyun", "iyul", "avgust", "sentabr", "oktabr", "noyabr", "dekabr"],
+            ["января", "февраля", "марта", "апреля", "мая", "июня", "июля", "августа", "сентября", "октября", "ноября", "декабря"]),
+}
+TEXT = {
+ "more_h": L("Usınısıńız bar ma?", "Know an opportunity?", "Taklifingiz bormi?", "Знаете возможность?"),
+ "more": L("Oqıwshılarǵa paydalı múmkinshilik tapsańız, mektep másláhátshisine jiberiń — tekserip, usı betke qosamız. Universitetlerdiń arza muddetleri bolsa, <a href=\"{cal}\">Muddetler kalendarı</a>n qarań.",
+           "If you find something useful for our students, send it to the school counselor — we check it and add it here. For university application dates, see the <a href=\"{cal}\">Deadline calendar</a>.",
+           "O‘quvchilarga foydali imkoniyat topsangiz, maktab maslahatchisiga yuboring — tekshirib, shu sahifaga qo‘shamiz. Universitetlarning ariza muddatlari uchun <a href=\"{cal}\">Muddatlar kalendari</a>ni ko‘ring.",
+           "Нашли что-то полезное для учеников — отправьте школьному консультанту: мы проверим и добавим сюда. Сроки подачи в университеты — в <a href=\"{cal}\">Календаре дедлайнов</a>."),
+ "contact": L("Mektep másláhátshisi menen baylanısıw", "Contact the school counselor", "Maktab maslahatchisi bilan bog‘lanish", "Связаться со школьным консультантом"),
+ "foot": L("Sanalar hár jılı ózgeredi. Arza beriwden aldın rásmiy betti tekseriń. «Shama menen» — aldınǵı jıl tiykarında.",
+           "Dates change every year: always check the official page before you apply. “Expected” dates are based on last year.",
+           "Sanalar har yili o‘zgaradi. Ariza topshirishdan oldin rasmiy sahifani tekshiring. «Taxminan» — o‘tgan yil asosida.",
+           "Даты меняются каждый год: перед подачей проверяйте официальную страницу. «Ожидается» — по прошлому году."),
+}
+CATS = [
+ ("schol", "🎓", L("Stipendiyalar", "Scholarships", "Stipendiyalar", "Стипендии")),
+ ("summer", "☀️", L("Jazǵı programmalar", "Summer programmes", "Yozgi dasturlar", "Летние программы")),
+ ("comp", "🏆", L("Tańlawlar", "Competitions", "Tanlovlar", "Конкурсы")),
+ ("exam", "📝", L("Imtixanlar", "Exams", "Imtihonlar", "Экзамены")),
+ ("online", "💻", L("Onlayn kurslar", "Online courses", "Onlayn kurslar", "Онлайн-курсы")),
+]
+ITEMS = [
+ dict(id="yygs", added="2026-12-09", c="summer", f="🇺🇸", org="Yale University", g=(10, 11), cost="aid", d="2027-01-06", o=None, s="c",
+      t=L("Yale Young Global Scholars 2027", "Yale Young Global Scholars 2027", "Yale Young Global Scholars 2027", "Yale Young Global Scholars 2027"),
+      n=L("Yale universitetinde 2 hápte: dúnyanıń 150-den aslam mámleketinen kelgen oqıwshılar menen lekciyalar, seminarlar hám jobalar. Arza tólemi $100 (mútáj bolsa, mektep arqalı biykarlanadı); oqıw haqısınıń 100%-ine shekem járdem beriledi.",
+          "Two weeks at Yale University with students from 150+ countries: lectures, seminars and projects. The application fee is $100 (a school official can request a waiver), and need-based aid can cover up to 100% of tuition.",
+          "Yale universitetida 2 hafta: 150 dan ortiq davlatdan kelgan o‘quvchilar bilan ma’ruzalar, seminarlar va loyihalar. Ariza to‘lovi $100 (ehtiyoj bo‘lsa, maktab orqali bekor qilinadi); o‘qish haqining 100% gacha yordam beriladi.",
+          "Две недели в Йельском университете со школьниками из 150+ стран: лекции, семинары, проекты. Сбор за заявку $100 (школа может запросить освобождение); помощь покрывает до 100% стоимости обучения."),
+      who=L("16–18 jas (2027-jıl 18-iyulge shekem), házirgi 10–11-klasslar", "Ages 16–18 by 18 July 2027 — our current grades 10–11", "16–18 yosh (2027-yil 18-iyulgacha), hozirgi 10–11-sinflar", "16–18 лет на 18 июля 2027 — наши нынешние 10–11 классы"),
+      u="https://globalscholars.yale.edu/how-apply/application-deadlines", local=None),
+ dict(id="ssp", added="2026-12-09", c="summer", f="🇺🇸", org="Summer Science Program", g=(10,), cost="aid", d=None, o="2027-01-04", s="c",
+      t=L("Summer Science Program 2027", "Summer Science Program 2027", "Summer Science Program 2027", "Summer Science Program 2027"),
+      n=L("AQSh universitetlerinde 5 háptelik ilimiy izertlew: astrofizika, bioximiya, genomika. Arza tólemsiz, qabıllaw qarjıǵa qaramaydı; tabısı az shańaraqlarǵa tolıq járdem. Arzalar 4-yanvarda ashıladı, xalıqaralıq muddet yanvarda (anıq sanası dekabrde járiyalanadı).",
+          "Five weeks of real research at US universities: astrophysics, biochemistry, genomics. The application is free and admission is need-blind; families with lower incomes often get full aid. Applications open on 4 January; the international deadline is in January (exact date to be announced in December).",
+          "AQSh universitetlarida 5 haftalik ilmiy tadqiqot: astrofizika, biokimyo, genomika. Ariza bepul, qabul moliyaga qaramaydi; daromadi past oilalarga to‘liq yordam. Arizalar 4-yanvarda ochiladi, xalqaro muddat yanvarda (aniq sanasi dekabrda e’lon qilinadi).",
+          "Пять недель настоящих исследований в университетах США: астрофизика, биохимия, геномика. Заявка бесплатная, приём не зависит от финансов; семьям с низким доходом часто дают полную помощь. Приём открывается 4 января, срок для иностранцев — в январе (точная дата будет в декабре)."),
+      who=L("2028-jılı mektepti pitkeretuǵınlar — házirgi 10-klass", "Students finishing school in 2028 — our current grade 10", "2028-yilda maktabni bitiradiganlar — hozirgi 10-sinf", "Окончание школы в 2028 году — наш нынешний 10 класс"),
+      u="https://ssp.org/application/", local=None),
+ dict(id="hungaricum", added="2026-12-09", c="schol", f="🇭🇺", org="Tempus Public Foundation", g=(11,), cost="free", d="2027-01-15", o=None, s="e",
+      t=L("Stipendium Hungaricum 2027/28", "Stipendium Hungaricum 2027/28", "Stipendium Hungaricum 2027/28", "Stipendium Hungaricum 2027/28"),
+      n=L("Vengriya húkimetiniń tolıq stipendiyası: oqıw tólemsiz, ayına stipendiya, jataqxana hám saqlıq qamsızlandırıwı. 2027/28 arzaları «tez arada» ashıladı; aldınǵı jılı muddet 15-yanvar, 14:00 (CET) edi.",
+          "A full Hungarian government scholarship: free tuition, a monthly stipend, housing support and health insurance. Applications for 2027/28 open “soon”; last year the deadline was 15 January, 14:00 CET.",
+          "Vengriya hukumatining to‘liq stipendiyasi: o‘qish bepul, oylik stipendiya, yotoqxona va tibbiy sug‘urta. 2027/28 arizalari «tez orada» ochiladi; o‘tgan yili muddat 15-yanvar, 14:00 (CET) edi.",
+          "Полная стипендия правительства Венгрии: бесплатное обучение, ежемесячная стипендия, жильё и медстраховка. Приём на 2027/28 откроется «скоро»; в прошлом году срок был 15 января, 14:00 CET."),
+      who=L("11-klass (bakalavriatqa)", "Grade 11 (for a bachelor’s degree)", "11-sinf (bakalavriatga)", "11 класс (бакалавриат)"),
+      u="https://stipendiumhungaricum.hu/apply/", local="abroad/hungary/"),
+ dict(id="turkiye", added="2026-12-09", c="schol", f="🇹🇷", org="Türkiye Bursları (YTB)", g=(11,), cost="free", d="2027-02-20", o="2027-01-10", s="e",
+      t=L("Türkiye Bursları 2027", "Türkiye Scholarships 2027", "Türkiye Bursları 2027", "Türkiye Bursları 2027"),
+      n=L("Túrkiya húkimetiniń tolıq stipendiyası: oqıw, jataqxana, ayına stipendiya, saqlıq qamsızlandırıwı, ushaq bileti hám 1 jıl túrk tili kursı. Arza onlayn hám tólemsiz, jılına bir ret beriledi.",
+          "A full Turkish government scholarship: tuition, housing, a monthly stipend, health insurance, a flight ticket and a one-year Turkish course. The application is online, free and once a year.",
+          "Turkiya hukumatining to‘liq stipendiyasi: o‘qish, yotoqxona, oylik stipendiya, tibbiy sug‘urta, aviachipta va 1 yillik turk tili kursi. Ariza onlayn va bepul, yiliga bir marta.",
+          "Полная стипендия правительства Турции: обучение, общежитие, ежемесячная стипендия, страховка, авиабилет и годовой курс турецкого. Заявка онлайн, бесплатно, раз в год."),
+      who=L("11-klass (bakalavriatqa)", "Grade 11 (for a bachelor’s degree)", "11-sinf (bakalavriatga)", "11 класс (бакалавриат)"),
+      u="https://www.turkiyeburslari.gov.tr", local=None),
+ dict(id="technovation", added="2026-12-09", c="comp", f="🌍", org="Technovation", g=(8, 9, 10, 11), cost="free", d="2027-03-11", o=None, s="c",
+      t=L("Technovation Girls 2027", "Technovation Girls 2027", "Technovation Girls 2027", "Technovation Girls 2027"),
+      n=L("Qızlar komandası jámiyettegi bir mashqalanı sheshetuǵın mobil yamasa veb-qosımsha hám biznes-joba dúzedi. Tólemsiz, barlıq materiallar onlayn. Dizimnen ótiw 11-martqa shekem, jobanı tapsırıw 5-mayǵa shekem.",
+          "A team of girls builds a mobile or web app that solves a problem in their community, plus a business plan. Free, with all materials online. Register by 11 March; projects are due 5 May.",
+          "Qizlar jamoasi jamiyatdagi muammoni hal qiladigan mobil yoki veb-ilova va biznes-reja tuzadi. Bepul, barcha materiallar onlayn. Ro‘yxatdan o‘tish 11-martgacha, loyihani topshirish 5-maygacha.",
+          "Команда девушек создаёт мобильное или веб-приложение, решающее проблему их сообщества, и бизнес-план. Бесплатно, все материалы онлайн. Регистрация до 11 марта, проекты — до 5 мая."),
+      who=L("Qızlar, 8–18 jas", "Girls aged 8–18", "Qizlar, 8–18 yosh", "Девушки 8–18 лет"),
+      u="https://technovationchallenge.org/get-involved/students", local=None),
+ dict(id="johnlocke", added="2026-12-09", c="comp", f="🇬🇧", org="John Locke Institute", g=(9, 10, 11), cost="free", d="2027-03-31", o="2027-02-01", s="e",
+      t=L("John Locke esse tańlawı 2027", "John Locke Global Essay Prize 2027", "John Locke esse tanlovi 2027", "Конкурс эссе John Locke 2027"),
+      n=L("Ekonomika, tariyx, filosofiya, siyasat, psixologiya hám basqa bólimler boyınsha inglis tilinde esse. Qatnasıw tólemsiz. 2026-jılı sorawlar 2-fevralda shıqtı, dizimnen ótiw 31-martqa, esse 31-mayǵa shekem edi.",
+          "An English essay on economics, history, philosophy, politics, psychology and more. Entry is free. In 2026 the questions came out on 2 February, registration closed on 31 March and essays were due on 31 May.",
+          "Iqtisodiyot, tarix, falsafa, siyosat, psixologiya va boshqa bo‘limlar bo‘yicha ingliz tilida esse. Qatnashish bepul. 2026-yilda savollar 2-fevralda chiqdi, ro‘yxatdan o‘tish 31-martgacha, esse 31-maygacha edi.",
+          "Эссе на английском по экономике, истории, философии, политике, психологии и др. Участие бесплатное. В 2026 вопросы вышли 2 февраля, регистрация — до 31 марта, эссе — до 31 мая."),
+      who=L("19 jasqa shekemgi oqıwshılar, hár qanday mámleketten", "Students under 19, from any country", "19 yoshgacha bo‘lgan o‘quvchilar, istalgan davlatdan", "Школьники до 19 лет из любой страны"),
+      u="https://www.johnlockeinstitute.com/essay-competition", local=None),
+ dict(id="ielts", added="2026-12-09", c="exam", f="🇬🇧", org="British Council", g=(9, 10, 11), cost="paid", d=None, o=None, s="c",
+      t=L("IELTS — mektebimizde dizimge alıw", "IELTS — register at our school", "IELTS — maktabimizda ro‘yxatdan o‘tish", "IELTS — регистрация в нашей школе"),
+      n=L("Mektebimiz British Council-dıń rásmiy IELTS dizimge alıw punkti. Imtixan sanasın tańlaw hám dizimge alıw ushın mektep másláhátshisine keliń.",
+          "Our school is an official British Council IELTS Registration Point. Come to the school counselor to pick a test date and register.",
+          "Maktabimiz British Council’ning rasmiy IELTS ro‘yxatdan o‘tkazish punkti. Imtihon sanasini tanlash va ro‘yxatdan o‘tish uchun maktab maslahatchisiga keling.",
+          "Наша школа — официальный пункт регистрации на IELTS British Council. Чтобы выбрать дату и зарегистрироваться, приходите к школьному консультанту."),
+      who=L("Hár kim; universitetke kiriw ushın ádette 10–11-klass", "Anyone; for university entry usually grades 10–11", "Hamma; universitetga kirish uchun odatda 10–11-sinf", "Все; для поступления обычно 10–11 классы"),
+      u="https://www.britishcouncil.org/exam/ielts", local="ielts/"),
+ dict(id="cs50", added="2026-12-09", c="online", f="🇺🇸", org="Harvard University", g=(8, 9, 10, 11), cost="free", d=None, o=None, s="c",
+      t=L("CS50x: Harvard programmalastırıw kursı", "CS50x: Harvard’s intro to computer science", "CS50x: Harvard dasturlash kursi", "CS50x: курс программирования Гарварда"),
+      n=L("Programmalastırıwdı nolden úyreniw: C, Python, SQL, veb. Tólemsiz, óz tempıńızda, inglis tilinde. Barlıq tapsırmalardı orınlasańız, Harvard-tan tólemsiz sertifikat alasız — universitetke arza ushın jaqsı dálil.",
+          "Learn programming from zero: C, Python, SQL and the web. Free, at your own pace, in English. Finish all the problem sets to get a free certificate from Harvard — good evidence for university applications.",
+          "Dasturlashni noldan o‘rganish: C, Python, SQL, veb. Bepul, o‘z tempingizda, ingliz tilida. Barcha topshiriqlarni bajarsangiz, Harvard’dan bepul sertifikat olasiz — universitetga ariza uchun yaxshi dalil.",
+          "Программирование с нуля: C, Python, SQL, веб. Бесплатно, в своём темпе, на английском. Выполните все задания — получите бесплатный сертификат Гарварда: хороший аргумент для поступления."),
+      who=L("Hár kim, inglis tili ortasha dárejede", "Anyone with intermediate English", "Hamma, ingliz tili o‘rta darajada", "Все, английский средний уровень"),
+      u="https://cs50.harvard.edu/x/", local=None),
+]
+
+
+def body(i, h):
+    ui = {k: v[i] for k, v in UI.items()}
+    items = [dict(id=x["id"], a=x["added"], c=x["c"], f=x["f"], org=x["org"], g=list(x["g"]), cost=x["cost"], d=x["d"], o=x["o"], s=x["s"],
+                  t=x["t"][i], n=x["n"][i], who=x["who"][i], u=x["u"], loc=h(x["local"]) if x.get("local") else None) for x in ITEMS]
+    data = {"ui": ui, "cats": [[k, e, n[i]] for k, e, n in CATS], "items": items}
+    js = JS.replace("__DATA__", json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/"))
+    noscript = "".join('<li><a href="%s">%s</a> — %s</li>' % (x["u"], x["t"][i], x["n"][i]) for x in ITEMS)
+    more = TEXT["more"][i].replace("{cal}", h("abroad/calendar/"))
+    return (f'<p class="lead2">{ui["lead"]}</p>'
+            f'<section class="opp" id="opp"><div id="oppTop"></div>'
+            f'<div class="opp-bar"><div class="fchips" id="oppCat" role="group"></div>'
+            f'<div class="opp-row"><div class="fchips" id="oppG" role="group" aria-label="{ui["grade"]}"></div>'
+            f'<label class="opp-ck"><input type="checkbox" id="oppFree"> {ui["freeonly"]}</label>'
+            f'<label class="opp-ck"><input type="checkbox" id="oppPast"> {ui["past"]}</label></div></div>'
+            f'<p class="fcount" id="oppN" aria-live="polite"></p><div id="oppList" class="opp-list"></div>'
+            f'<noscript><ul>{noscript}</ul></noscript></section>'
+            f'<div class="card opp-more"><h3>{TEXT["more_h"][i]}</h3><p>{more}</p><p><a class="btn s" href="{h("counseling/")}">{TEXT["contact"][i]}</a></p></div>'
+            f'<p class="note">{TEXT["foot"][i]}</p><script>{js}</script>')
+
+
+JS = r"""(function(){var D=__DATA__,U=D.ui,$=function(i){return document.getElementById(i)};
+var cat='all',gr=0,free=false,past=false;
+function e(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function P(s){var a=s.split('-');return new Date(+a[0],a[1]-1,+(a[2]||1))}
+var now=new Date(),today=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+function diff(d){return Math.round((P(d)-today)/864e5)}
+function fmt(d){var x=P(d);return x.getDate()+' '+U.months[x.getMonth()]+' '+x.getFullYear()}
+function st(x){if(x.d&&diff(x.d)<0)return'closed';if(x.o&&diff(x.o)>0)return'soon';if(x.d&&diff(x.d)<=14)return'closing';return x.d?'open':'always'}
+function gtxt(g){return g.length==1?U.gn.replace('{n}',g[0]):U.gr.replace('{a}',g[0]).replace('{b}',g[g.length-1])}
+function vis(x){return(cat=='all'||x.c==cat)&&(!gr||x.g.indexOf(gr)>-1)&&(!free||x.cost=='free')&&(past||st(x)!='closed')}
+var ORD={closing:0,open:1,soon:2,always:3,closed:4};
+function key(x){return x.d||x.o||'9999'}
+function ics(x){var p=function(n){return(n<10?'0':'')+n},d8=function(s){return s.replace(/-/g,'')},nx=function(s){var y=P(s);y.setDate(y.getDate()+1);return y.getFullYear()+p(y.getMonth()+1)+p(y.getDate())},cl=function(s){return s.replace(/[,;\\]/g,' ').replace(/\n/g,' ')};
+var d=x.d||x.o,t=(x.s=='e'?'('+U.est+') ':'')+U.dl+': '+x.t;
+var o=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//kegeyliqm.uz//opportunities//EN','BEGIN:VEVENT','UID:opp-'+x.id+'@kegeyliqm.uz','DTSTAMP:'+now.getFullYear()+p(now.getMonth()+1)+p(now.getDate())+'T000000Z','DTSTART;VALUE=DATE:'+d8(d),'DTEND;VALUE=DATE:'+nx(d),'SUMMARY:'+cl(t),'DESCRIPTION:'+cl(x.n)+' '+x.u,'URL:'+x.u,
+'BEGIN:VALARM','TRIGGER:-P7D','ACTION:DISPLAY','DESCRIPTION:'+cl(t),'END:VALARM','BEGIN:VALARM','TRIGGER:-P1D','ACTION:DISPLAY','DESCRIPTION:'+cl(t),'END:VALARM','END:VEVENT','END:VCALENDAR'];
+var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([o.join('\r\n')],{type:'text/calendar'}));a.download='kegeyli-'+x.id+'.ics';document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},500)}
+function when(x,s){var est=x.s=='e'?' <i>('+U.est+')</i>':'',h='';
+ if(s=='soon')h+='<span>'+U.opens+': <b>'+fmt(x.o)+'</b>'+est+' · '+U['in'].replace('{n}',diff(x.o))+'</span>';
+ if(x.d){var n=diff(x.d);h+='<span>'+U.dl+': <b>'+fmt(x.d)+'</b>'+est+(n>0&&s!='soon'?' · <b class="opp-left">'+U.left.replace('{n}',n)+'</b>':n==0?' · <b class="opp-left">'+U.today+'</b>':'')+'</span>'}
+ else if(s!='always')h+='<span>'+U.dl+': '+U.tba+'</span>';
+ return h}
+function card(x){var s=st(x),c=D.cats.filter(function(k){return k[0]==x.c})[0],isNew=diff(x.a)>=-14;
+ return'<article class="opp-c s-'+s+'" id="'+e(x.id)+'"><div class="opp-h"><span class="opp-f" aria-hidden="true">'+x.f+'</span><div><h3>'+e(x.t)+'</h3><p class="opp-org">'+e(x.org)+' · '+c[1]+' '+e(c[2])+'</p></div></div>'
+ +'<div class="opp-tags"><span class="opp-t st-'+s+'">'+U[s]+'</span><span class="opp-t c-'+x.cost+'">'+U[x.cost]+'</span><span class="opp-t">'+gtxt(x.g)+'</span>'+(isNew?'<span class="opp-t nw">'+U['new']+'</span>':'')+'</div>'
+ +'<p class="opp-n">'+e(x.n)+'</p><p class="opp-who"><b>'+U.who+':</b> '+e(x.who)+'</p><p class="opp-w">'+when(x,s)+'</p>'
+ +'<div class="opp-a"><a class="btn p" href="'+e(x.u)+'" rel="noopener" target="_blank">'+U.go+'</a>'+(x.loc?'<a class="fc" href="'+e(x.loc)+'">'+U.help+'</a>':'')
+ +((x.d||x.o)&&s!='closed'?'<button type="button" class="fc" data-a="cal" data-id="'+e(x.id)+'">📅 '+U.cal+'</button>':'')+'<button type="button" class="fc" data-a="sh" data-id="'+e(x.id)+'">'+U.share+'</button></div></article>'}
+function top(){var up=D.items.filter(function(x){return x.d&&diff(x.d)>=0&&(!gr||x.g.indexOf(gr)>-1)}).sort(function(a,b){return a.d<b.d?-1:1}).slice(0,3);
+ $('oppTop').innerHTML=up.length?'<h2 class="opp-th">'+U.next+'</h2><div class="opp-top">'+up.map(function(x){var n=diff(x.d);return'<a class="opp-tc" href="#'+e(x.id)+'"><b>'+n+'</b><small>'+U.left.replace('{n}','').trim()+'</small><span>'+x.f+' '+e(x.t)+'</span></a>'}).join('')+'</div>':''}
+function render(){var L=D.items.filter(vis).sort(function(a,b){return ORD[st(a)]-ORD[st(b)]||(key(a)<key(b)?-1:key(a)>key(b)?1:0)});
+ $('oppN').textContent=U.found.replace('{n}',L.length);$('oppList').innerHTML=L.length?L.map(card).join(''):'<p class="opp-empty">'+U.nothing+'</p>';top()}
+function chips(){var n=function(k){return D.items.filter(function(x){return(k=='all'||x.c==k)&&st(x)!='closed'}).length};
+ $('oppCat').innerHTML=[['all','',U.all]].concat(D.cats).map(function(k){return'<button type="button" class="fc'+(k[0]==cat?' on':'')+'" data-v="'+k[0]+'" aria-pressed="'+(k[0]==cat)+'">'+(k[1]?k[1]+' ':'')+e(k[2])+' <small>'+n(k[0])+'</small></button>'}).join('');
+ $('oppG').innerHTML=[0,8,9,10,11].map(function(g){return'<button type="button" class="fc'+(g==gr?' on':'')+'" data-g="'+g+'" aria-pressed="'+(g==gr)+'">'+(g?U.gn.replace('{n}',g):U.anyg)+'</button>'}).join('')}
+function remember(){try{localStorage.setItem('oppGrade',String(gr))}catch(_){}}
+try{gr=+(localStorage.getItem('oppGrade')||0)||0}catch(_){}
+$('oppCat').addEventListener('click',function(ev){var b=ev.target.closest('.fc');if(!b)return;cat=b.dataset.v;chips();render()});
+$('oppG').addEventListener('click',function(ev){var b=ev.target.closest('.fc');if(!b)return;gr=+b.dataset.g;remember();chips();render()});
+$('oppFree').addEventListener('change',function(){free=this.checked;render()});
+$('oppPast').addEventListener('change',function(){past=this.checked;chips();render()});
+$('oppList').addEventListener('click',function(ev){var b=ev.target.closest('button');if(!b)return;var x=D.items.filter(function(y){return y.id==b.dataset.id})[0];if(!x)return;
+ if(b.dataset.a=='cal')ics(x);else{var url=location.origin+location.pathname+'#'+x.id;if(navigator.share)navigator.share({title:x.t,url:url}).catch(function(){});
+ else if(navigator.clipboard)navigator.clipboard.writeText(url).then(function(){b.textContent=U.copied})}});
+chips();render();
+if(location.hash){var t=document.getElementById(location.hash.slice(1));if(t&&t.classList.contains('opp-c')){t.classList.add('hl');t.scrollIntoView()}else if(location.hash.length>1){past=true;gr=0;cat='all';$('oppPast').checked=true;chips();render();t=document.getElementById(location.hash.slice(1));if(t){t.classList.add('hl');t.scrollIntoView()}}}
+})();"""

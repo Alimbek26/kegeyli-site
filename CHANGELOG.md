@@ -2,6 +2,18 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-09: New "Opportunities" page (opportunities/)
+- New `_src/opportunities.py` (prefix `opp-`, styles at the end of style.css): a feed of scholarships, summer programmes,
+  competitions, exams and free online courses for our students, in 4 languages. Menu: Students → Opportunities; also in the footer.
+- Filters: category, grade (8–11, remembered on the phone), "Free only", "Show closed". Each card shows status (open / opens soon /
+  closing soon / closed — worked out in the browser from the dates, so items close by themselves), cost, grades, who can apply,
+  days left, official link, "Add to calendar" (.ics with reminders 7 days and 1 day before) and Share (link opportunities/#<id>).
+  "Closing next" strip at the top; "New" badge for 14 days after `added`.
+- First 8: Yale Young Global Scholars (6 Jan 2027), Summer Science Program (opens 4 Jan), Stipendium Hungaricum (expected 15 Jan),
+  Türkiye Bursları (expected 10 Jan – 20 Feb), Technovation Girls (register by 11 Mar), John Locke essay prize (expected),
+  IELTS at our school, Harvard CS50x. Dates checked on official pages on 9 Dec 2026; "expected" = based on last year.
+- **To add one:** copy a dict at the top of `ITEMS` in `_src/opportunities.py` (instructions at the top of the file).
+- **How to check:** kegeyliqm.uz/opportunities/ — pick "11-klass": only grade-11 items stay; tap "Kalendarǵa" to download a reminder.
 ## 2026-12-09: Karakalpak spelling: "inglis", "anıq"
 - In the Karakalpak (first) text of every 4-language label in `_src/*.py` and in `T["kaa"]` of `_src/texts.py`, the Uzbek
   spellings ingliz/Ingliz/aniq/Aniq became inglis/Inglis/anıq/Anıq (69 places, 26 files). Uzbek texts keep "ingliz"/"aniq".
