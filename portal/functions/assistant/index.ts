@@ -153,7 +153,7 @@ function system(lang: Lang, page: string) {
     `For general study questions (e.g. how to prepare for IELTS or SAT) you may give short general advice, and mention the school's ` +
     `related pages if the site has them. Politely decline topics unrelated to school and education.`,
     `Keep answers short: 2–6 sentences or a short list. Link the pages you used as Markdown links with site paths, e.g. [Admission](/en/admission/). ` +
-    `Use only links to pages you actually found. Plain Markdown only (bold, lists, links); no tables, no headings.`,
+    `When the answer is a list (times, dates, steps, documents), read the page with read_page first and give the COMPLETE list, never part of it. Use only links to pages you actually found. Plain Markdown only (bold, lists, links); no tables, no headings.`,
     `School contacts: address 9-úy, Kegeyli Gúzarı, Kegeyli qalası, Qaraqalpaqstan Respublikası (postal index 230500); phone +998 90 654 33 98; ` +
     `e-mail ixm013@piima.uz; Telegram channel https://t.me/Kegeyliqanigelestirilgenmektebi; contact page ${PREFIX[lang]}contact/.`,
     `The visitor is now on the page ${page || PREFIX[lang]} and uses the ${LANG_NAME[lang]} version of the site (pages start with ${PREFIX[lang]}).`,
