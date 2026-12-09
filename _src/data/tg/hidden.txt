@@ -2,3 +2,4 @@
 # Write one post number per line. The number is at the end of the post's Telegram link:
 #   https://t.me/Kegeyliqanigelestirilgenmektebi/8890  ->  8890
 # At the next nightly update the post disappears from news/archive/ and its photos are deleted from R2.
+8885  # 2026-12-07 morning assembly (Constitution 34 years); owner asked to remove as duplicate of 8890
