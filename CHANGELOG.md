@@ -2,6 +2,14 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-09: Partner strip: each partner once for screen readers and Tab
+- The home-page partner strip repeats the logos so the scroll loops (two tracks; `_rep` copies each). The repeated copies in the
+  first track are now `aria-hidden` and `tabindex=-1` too, so screen readers and keyboard users meet each partner once.
+  Removed `role="list"` (it had no list items). Looks the same. File: `_src/build.py` (`partners_html`).
+- Checked "Ingliz tili Joybar jumısları" from the audit: not garbled — it is the card title "Ingliz tili" followed by its
+  text "Joybar jumısları hám IELTS, SAT…" (Project work and IELTS/SAT preparation). No change.
+- **How to check:** home page → partners strip still scrolls smoothly; pressing Tab goes through 5 partners, not 10.
+
 ## 2026-12-09: Duplicate Telegram posts merged
 - 20 posts were the same caption posted again within 3 days (usually with more photos), e.g. "Ashıq esikler kúninen
   fotokórinisler" on 3 May 2026. The archive now shows one post with all photos combined (`_merge_dupes` in

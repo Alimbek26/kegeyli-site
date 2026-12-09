@@ -20,6 +20,12 @@ DESC = L("Mektep saytındaǵı eń sońǵı jańalıqlar: jańa betler, jańalı
 
 # (date, link sub ("#search" opens the search), title x4, text x4)
 UPDATES = [
+ ("2026-12-09", "partners/",
+  L("Hamkarlar qatarı ekran oqıǵıshlar ushın qolaylı boldı", "Partner logos easier for screen readers", "Hamkorlar qatori ekran o‘quvchilar uchun qulay bo‘ldi", "Логотипы партнёров удобнее для экранных дикторов"),
+  L("Bas bettegi aylanıp turatuǵın hamkarlar qatarında hár hamkar endi tek bir ret oqıladı hám Tab penen bir ret ótiledi (burın 2 ret). Kórinisi ózgermedi.",
+    "In the scrolling partner strip on the home page, each partner is now read out and reached with Tab only once (before: twice). It looks the same.",
+    "Bosh sahifadagi aylanib turuvchi hamkorlar qatorida har bir hamkor endi faqat bir marta o‘qiladi va Tab bilan bir marta o‘tiladi (avval 2 marta). Ko‘rinishi o‘zgarmadi.",
+    "В бегущей строке партнёров на главной каждый партнёр теперь озвучивается и выбирается клавишей Tab один раз (раньше дважды). Внешне ничего не изменилось.")),
  ("2026-12-09", "",
   L("Kóriwler sanaǵı dúzetildi", "View counter fixed", "Ko‘rishlar hisoblagichi tuzatildi", "Счётчик просмотров исправлен"),
   L("Saytıń tómenindegi kóriwler sanaǵı endi bos «…» kórsetpeydi: san júklenbese, ol qatar jasırınadı.",
