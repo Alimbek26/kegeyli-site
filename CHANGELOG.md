@@ -2,6 +2,13 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-09: Duplicate Telegram posts merged
+- 20 posts were the same caption posted again within 3 days (usually with more photos), e.g. "Ashıq esikler kúninen
+  fotokórinisler" on 3 May 2026. The archive now shows one post with all photos combined (`_merge_dupes` in
+  `_src/tgnews.py`); the extra copy's old address forwards to it (`REDIRECTS`, noindex + canonical). Display only:
+  the saved posts in `_src/data/tg/` are unchanged. Posts with under 30 letters of real text are never merged.
+- **How to check:** kegeyliqm.uz/news/archive/8171/ shows 10 photos; kegeyliqm.uz/news/archive/8176/ opens 8171.
+
 ## 2026-12-09: View counter never shows an empty "…"
 - Footer counter (GoatCounter): if "Bul bet" or "Sayt boyınsha jámi" can't be loaded, that part is now hidden
   (`gcpw`/`gctw` in `_src/build.py`) instead of staying "…" / "—". The whole counter stays hidden if both fail.
