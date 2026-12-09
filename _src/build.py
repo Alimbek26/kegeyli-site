@@ -1963,6 +1963,8 @@ for l in ORDER:
         if _LM.get(_k, [None])[0] != _fp:
             _LM[_k] = [_fp, _TODAY]
         LASTMOD[_k] = _LM[_k][1]
+os.makedirs(os.path.join(ROOT, os.path.dirname(TGA.INDEX)), exist_ok=True)  # data for the archive search page
+open(os.path.join(ROOT, TGA.INDEX), "w", encoding="utf-8").write(TGA.index_json())
 for sub in TGA.PSUBS:  # one page per Telegram post, Karakalpak only (the text is not translated)
     l = ORDER[0]
     out = os.path.join(ROOT, path(l), sub, "index.html")

@@ -147,16 +147,20 @@ POSTS = sorted((p for p in load_all() if p["id"] not in _HID), key=lambda p: (p[
 MONTHS_DATA = {}
 for _p in POSTS:
     MONTHS_DATA.setdefault(_p["date"][:7], []).append(_p)
-SUBS = [SUB] + [f"{SUB}{m}/" for m in sorted(MONTHS_DATA, reverse=True)]
+SEARCH = f"{SUB}search/"
+INDEX = "news/archive/posts.json"  # written by build.py: every post as [id, date, time, plain text, first photo key]
+SUBS = [SUB, SEARCH] + [f"{SUB}{m}/" for m in sorted(MONTHS_DATA, reverse=True)]
 PSUBS = {f"{SUB}{p['id']}/": p for p in POSTS}  # one page per post, built in Karakalpak only
 _PORDER = list(PSUBS)
 
 
 def title(p):
     """Title for a post page: its first line of text (shortened), else the date."""
+    import re
     for line in plain(p.get("html", "")).split("\n"):
-        line = " ".join(line.split()).strip(" .,:;-–—•*")
-        if len(line) >= 8:
+        line = re.sub(r"#\w+", " ", line)  # hashtag-only lines (#Kegeyli_QM) are not titles
+        line = re.sub(r"^[^\w«\"(]+", "", " ".join(line.split())).strip(" .,:;-–—•*")  # leading emoji
+        if sum(ch.isalpha() for ch in line) >= 8:
             return line if len(line) <= 90 else line[:87].rsplit(" ", 1)[0] + "…"
     return None
 
@@ -193,6 +197,21 @@ T = {
  "news": L("Tańlanǵan jańalıqlar", "Featured news", "Tanlangan yangiliklar", "Избранные новости"),
  "older": L("Aldıńǵı ay", "Previous month", "Oldingi oy", "Предыдущий месяц"),
  "newer": L("Keyingi ay", "Next month", "Keyingi oy", "Следующий месяц"),
+ "search": L("Arxivten izlew", "Search the archive", "Arxivdan qidirish", "Поиск по архиву"),
+ "search_d": L("Mektep Telegram kanalınıń barlıq jańalıqlarınan izlew: atı, sóz yamasa hashtag boyınsha.",
+               "Search every post of the school's Telegram channel by name, word or hashtag.",
+               "Maktab Telegram kanalining barcha yangiliklaridan ism, so‘z yoki hashtag bo‘yicha qidirish.",
+               "Поиск по всем публикациям Telegram-канала школы: по имени, слову или хештегу."),
+ "s_ph": L("Mısalı: olimpiada, IELTS, oqıwshınıń atı…", "e.g. olympiad, IELTS, a student's name…", "Masalan: olimpiada, IELTS, o‘quvchi ismi…", "Например: олимпиада, IELTS, имя ученика…"),
+ "s_all": L("Barlıq jıllar", "All years", "Barcha yillar", "Все годы"),
+ "s_found": L("{n} jańalıq tabıldı", "{n} posts found", "{n} ta yangilik topildi", "Найдено: {n}"),
+ "s_none": L("Hesh nárse tabılmadı. Basqa sózdi sınap kóriń.", "Nothing found. Try another word.", "Hech narsa topilmadi. Boshqa so‘zni sinab ko‘ring.", "Ничего не найдено. Попробуйте другое слово."),
+ "s_load": L("Arxiv júklenbekte…", "Loading the archive…", "Arxiv yuklanmoqda…", "Загрузка архива…"),
+ "s_more": L("Jáne kórsetiw", "Show more", "Yana ko‘rsatish", "Показать ещё"),
+ "s_tip": L("Bir neshe sóz jazsańız, hámmesi bar jańalıqlar shıǵadı. Arnawlı hárıpler (á, ı, ń, ǵ…) shárt emes.",
+            "Several words find posts containing all of them. Special letters (á, ı, ń, ǵ…) are optional.",
+            "Bir nechta so‘z yozsangiz, hammasi bor yangiliklar chiqadi. Maxsus harflar (á, ı, ń, ǵ…) shart emas.",
+            "Несколько слов — найдутся публикации со всеми ними. Особые буквы (á, ı, ń, ǵ…) не обязательны."),
  "post": L("Jańalıq", "Post", "Yangilik", "Публикация"),
  "prev_p": L("Aldıńǵı jańalıq", "Previous post", "Oldingi yangilik", "Предыдущая"),
  "next_p": L("Keyingi jańalıq", "Next post", "Keyingi yangilik", "Следующая"),
@@ -220,10 +239,14 @@ def name(sub, i):
     if sub in PSUBS:
         p = PSUBS[sub]
         return title(p) or f'{T["post"][i]} · {p["date"]}'
+    if sub == SEARCH:
+        return T["search"][i]
     return T["name"][i] if sub == SUB else f'{month_name(sub[len(SUB):-1], i)} · {T["name"][i]}'
 
 
 def desc(sub):
+    if sub == SEARCH:
+        return T["search_d"]
     if sub in PSUBS:
         t = " ".join(plain(PSUBS[sub].get("html", "")).split())
         t = t if len(t) <= 160 else t[:155].rsplit(" ", 1)[0] + "…"
@@ -250,7 +273,7 @@ def _date(p, i, fmt):
 
 def post(p, i, fmt, up="", href=None):
     tg = f"https://t.me/{CHANNEL}/{p['id']}"
-    own = href(f"{SUB}{p['id']}/") if href else None
+    own = f"{up}{SUB}{p['id']}/" if href else None  # post pages exist only in Karakalpak, at the site root
     media, gal = p.get("media", []), ""
     pics = [m for m in media if m.get("k")]
     if pics:
@@ -289,11 +312,13 @@ def _months(i, href):
 
 
 def body(sub, i, up, href, fmt, lbjs=""):
+    if sub == SEARCH:
+        return search_page(i, up, href)
     if sub == SUB:
         if not POSTS:
             return f'<p class="tga-intro">{T["intro"][i]}</p><p class="tga-empty">{T["empty"][i]}</p>'
         latest = "".join(post(p, i, fmt, up, href) for p in POSTS[:12])
-        return (f'<p class="tga-intro">{T["intro"][i]}</p><p class="btns"><a class="btn s" href="{href("news/")}">← {T["news"][i]}</a>'
+        return (f'<p class="tga-intro">{T["intro"][i]}</p><p class="btns"><a class="btn p" href="{href(SEARCH)}">🔍 {T["search"][i]}</a><a class="btn s" href="{href("news/")}">← {T["news"][i]}</a>'
                 f'<a class="btn s" href="https://t.me/{CHANNEL}" target="_blank" rel="noopener">Telegram ↗</a></p>'
                 f'<h2 class="tga-h">{T["by_month"][i]}</h2>{_months(i, href)}'
                 f'<h2 class="tga-h">{T["latest"][i]}</h2><div class="tga-list">{latest}</div>{lbjs}')
@@ -355,3 +380,54 @@ def light_page(sub, css, fmt, lbjs=""):
             f'<meta name="twitter:card" content="summary_large_image"><link rel="icon" href="{up}favicon.ico">'
             f'<link rel="stylesheet" href="{up}{css}"></head><body class="tga-light">{top}'
             f'<main class="wrap tga-main"><h1>{ttl}</h1>{post_page(sub, 0, up, h, fmt, lbjs)}</main></body></html>')
+
+
+def index_json():
+    """All posts for the archive search page: [id, date, time, plain text, first photo key or ""]."""
+    rows = []
+    for p in POSTS:
+        k = next((m["k"] for m in p.get("media", []) if m.get("k")), "")
+        rows.append([p["id"], p["date"], p.get("time", ""), " ".join(plain(p.get("html", "")).split()), k])
+    return _json.dumps({"files": FILES, "posts": rows}, ensure_ascii=False, separators=(",", ":"))
+
+
+def search_page(i, up, href):
+    years = sorted({p["date"][:4] for p in POSTS}, reverse=True)
+    lab = {k: T[k][i] for k in ("s_found", "s_none", "s_load", "s_more", "open")}
+    lab["months"] = list(_MON[i])
+    return (f'<p class="tga-intro">{T["s_tip"][i]}</p>'
+            f'<div class="tga-sbar"><label class="vh" for="tgaS">{T["search"][i]}</label>'
+            f'<input id="tgaS" type="search" placeholder="{T["s_ph"][i]}" autocomplete="off">'
+            f'<select id="tgaY" aria-label="{T["s_all"][i]}"><option value="">{T["s_all"][i]}</option>'
+            + "".join(f'<option>{y}</option>' for y in years) + '</select></div>'
+            f'<p id="tgaN" class="tga-count" aria-live="polite">{T["s_load"][i]}</p><div id="tgaR" class="tga-sres"></div>'
+            f'<p class="btns"><button type="button" id="tgaM" class="btn s" hidden>{T["s_more"][i]}</button>'
+            f'<a class="btn s" href="{href(SUB)}">← {T["back"][i]}</a></p>'
+            '<script>(function(){var L=' + _json.dumps(lab, ensure_ascii=False) + ',IDX="' + up + INDEX + '",POST="' + up + SUB + '";'
+            + _SEARCH_JS + '})()</script>')
+
+
+# Plain JS, no libraries. norm() folds case and Karakalpak/Uzbek letters: "ashiq" finds "Ashıq", "oquvchi" finds "o‘quvchi".
+_SEARCH_JS = r"""
+var q=document.getElementById("tgaS"),yr=document.getElementById("tgaY"),out=document.getElementById("tgaR"),
+ num=document.getElementById("tgaN"),more=document.getElementById("tgaM"),DATA=null,FILES="",hits=[],shown=0,STEP=30;
+function norm(s){return (s||"").toLowerCase().replace(/ı/g,"i").replace(/[ʻʼ'‘’`]/g,"").normalize("NFD").replace(/[̀-ͯ]/g,"")}
+function esc(s){return s.replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function day(d){var m=+d.slice(5,7);return (+d.slice(8,10))+" "+L.months[m-1].toLowerCase()+" "+d.slice(0,4)}
+function snip(t,words){var n=norm(t),pos=words.length?n.indexOf(words[0]):0;if(pos<0)pos=0;
+ var a=Math.max(0,pos-80),b=Math.min(t.length,a+240),s=(a?"…":"")+esc(t.slice(a,b))+(b<t.length?"…":"");
+ words.forEach(function(w){if(w.length<2)return;var r=new RegExp("("+w.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+")","gi");
+  s=s.replace(r,"<mark>$1</mark>")});return s}
+function draw(){var words=norm(q.value).split(/\s+/).filter(Boolean),end=Math.min(hits.length,shown+STEP),h="";
+ for(var i=shown;i<end;i++){var p=hits[i];h+='<a class="tga-hit" href="'+POST+p[0]+'/">'+(p[4]?'<img src="'+FILES+p[4]+'-t.webp" alt="" loading="lazy">':'<span class="tga-noimg">📰</span>')
+  +'<span><small>'+day(p[1])+(p[2]?", "+p[2]:"")+'</small><span>'+snip(p[3],words)+'</span></span></a>'}
+ out.insertAdjacentHTML("beforeend",h);shown=end;more.hidden=shown>=hits.length}
+function run(){if(!DATA)return;var words=norm(q.value).split(/\s+/).filter(Boolean),y=yr.value;
+ hits=DATA.filter(function(p){if(y&&p[1].slice(0,4)!==y)return false;for(var i=0;i<words.length;i++)if(p._n.indexOf(words[i])<0)return false;return true});
+ out.innerHTML="";shown=0;num.textContent=hits.length?L.s_found.replace("{n}",hits.length):L.s_none;draw();
+ try{history.replaceState(null,"","?q="+encodeURIComponent(q.value)+(y?"&y="+y:""))}catch(e){}}
+var t;q.oninput=function(){clearTimeout(t);t=setTimeout(run,200)};yr.onchange=run;more.onclick=draw;
+var u=new URLSearchParams(location.search);if(u.get("q"))q.value=u.get("q");if(u.get("y"))yr.value=u.get("y");
+fetch(IDX).then(function(r){return r.json()}).then(function(j){FILES=j.files;DATA=j.posts;DATA.forEach(function(p){p._n=norm(p[3])});run()})
+ .catch(function(){num.textContent="⚠"});
+"""
