@@ -2,6 +2,18 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-09: Photos for 7-C and 9-B students (Cloudflare R2)
+- **31 students** (19 of 7-C, 11 of 9-B, and a new photo for Kurbanbaeva Shaxinur, 8-B) get a round face photo on the class
+  page and in the portal, and a head-and-shoulders portrait on their profile page (opens larger).
+- Each photo is cropped around the face automatically, then compressed to WebP: about 45 KB per student for both sizes
+  (1.4 MB for all, down from 3.8 MB of originals). Kept in R2 `kegeyli-public/students/`, not in the repository.
+- **New way to add student photos:** put the two WebP files into `_src/photo-inbox/` and push; workflow
+  `student-photos.yml` uploads them to R2, writes `_src/student_photos.json`, empties the inbox and rebuilds the site
+  (`_src/photo_inbox.py`, rules in `_src/photo-inbox/README.md`). Face-cropped squares are marked `"f": 1` and are
+  not zoomed (class `cfx`); the older 8-B photos keep the zoom (`cf`).
+- **How to check:** Actions → "Student photos to R2" is green and `_src/photo-inbox/` holds only README.md; then open
+  kegeyliqm.uz/classes/7-c/: students have round photos; open one student: a large portrait at the top.
+
 ## 2026-12-09: Articles — a professional learning library (website + portal)
 - **Website `articles/`** (menu Students → Articles, footer too): a library of guides apart from the informal blog.
   Home: big search, **10 topic tiles** (Study skills, Exam preparation, University admission, Study abroad, Careers,

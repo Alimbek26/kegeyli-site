@@ -205,14 +205,15 @@ def _date(d, i):
 _PHS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "photos", "students")
 def _sslug(r):
     return r["sub"].rstrip("/").split("/")[-1]
-# Photos kept in Cloudflare R2 (slug -> {"s": 320px square, "p": 720x960 portrait}); local photos/ files still work.
+# Photos kept in Cloudflare R2 (slug -> {"s": 320px square, "p": 720x960 portrait, "f": 1 = square already cropped to the
+# face, so no zoom}); local photos/ files still work. New photos: _src/photo-inbox/README.md.
 with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "student_photos.json"), encoding="utf-8") as _f:
     PHOTOS = json.load(_f)
 def _sav(r, up):
     """Square photo for student cards, or initials."""
     cf = PHOTOS.get(_sslug(r))
     if cf:
-        return f'<img class="cf" src="{cf["s"]}" alt="" width="320" height="320" loading="lazy" decoding="async">'
+        return f'<img class="{"cfx" if cf.get("f") else "cf"}" src="{cf["s"]}" alt="" width="320" height="320" loading="lazy" decoding="async">'
     if os.path.exists(os.path.join(_PHS, _sslug(r) + ".jpg")):
         return f'<img src="{up}photos/students/{_sslug(r)}.jpg" alt="" width="320" height="320" loading="lazy" decoding="async">'
     return esc(_ini(r["n"]))

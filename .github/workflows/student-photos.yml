@@ -1,0 +1,66 @@
+# Student photos: copies the compressed WebP photos in _src/photo-inbox/ to Cloudflare R2 (bucket kegeyli-public,
+# folder students/), writes their public addresses into _src/student_photos.json, empties the inbox and rebuilds the site.
+# Starts by itself when photos are pushed to _src/photo-inbox/; "Run workflow" on the Actions tab runs it by hand.
+# Uses the same R2 secrets as tg-news.yml. The repository is PUBLIC and so are these logs: never print the keys.
+name: Student photos to R2
+
+on:
+  push:
+    branches: [main]
+    paths: ["_src/photo-inbox/**.webp"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: student-photos
+  cancel-in-progress: false
+
+jobs:
+  upload:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      BUCKET: kegeyli-public
+      AWS_ACCESS_KEY_ID: ${{ secrets.R2_NEWS_ACCESS_KEY_ID || secrets.R2_ACCESS_KEY_ID }}
+      AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_NEWS_SECRET_ACCESS_KEY || secrets.R2_SECRET_ACCESS_KEY }}
+      AWS_DEFAULT_REGION: auto
+      AWS_REQUEST_CHECKSUM_CALCULATION: when_required
+      AWS_RESPONSE_CHECKSUM_VALIDATION: when_required
+      R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+    steps:
+      - name: Check the secrets are set
+        run: |
+          for v in R2_ACCOUNT_ID AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY; do
+            if [ -z "${!v}" ]; then echo "::error::Missing repository secret for $v (see the top of tg-news.yml)"; exit 1; fi
+          done
+
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Upload photos, save addresses, rebuild the site
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          EP="https://$R2_ACCOUNT_ID.r2.cloudflarestorage.com"
+          python3 _src/photo_inbox.py plan > plan.txt
+          [ -s plan.txt ] || { echo "Nothing to upload."; exit 0; }
+          echo "Uploading $(wc -l < plan.txt) files"
+          while read -r f k; do
+            aws s3 cp "$f" "s3://$BUCKET/$k" --endpoint-url "$EP" --only-show-errors \
+              --content-type image/webp --cache-control "public, max-age=31536000, immutable"
+          done < plan.txt
+          python3 _src/photo_inbox.py apply
+          rm plan.txt
+          git config user.name "student-photos bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A _src/student_photos.json _src/photo-inbox
+          git commit -q -m "Student photos: moved to Cloudflare R2"
+          for k in 1 2 3; do git pull -q --rebase && git push -q && break; sleep 5; done
+          gh workflow run build.yml --ref main || true
