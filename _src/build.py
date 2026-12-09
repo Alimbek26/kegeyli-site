@@ -1579,7 +1579,7 @@ def page(lang, sub=""):
 <meta property="og:description" content="{desc}">
 <meta property="og:url" content="{url}">
 {og_meta(og_card, sub, title)}
-{f'<link rel="alternate" type="application/rss+xml" title="{NW.NAME[i]}" href="{up}{NW.LP[i]}news/feed.xml">' if (sub == "news/" or sub in NW.PSUBS) else ""}
+{f'<link rel="alternate" type="application/rss+xml" title="{NW.NAME[i]}" href="{up}{NW.LP[i]}news/feed.xml">' if (sub == "news/" or sub in NW.PSUBS) else f'<link rel="alternate" type="application/atom+xml" title="{TGA.T["name"][0]}" href="{up}{TGA.SUB}feed.xml">' if sub in TGA.SUBS else ""}
 <meta name="theme-color" content="#0b5f78">
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="48x48" href="{up}favicon-48.png">
@@ -1783,6 +1783,7 @@ def home_body(lang, t, i, up):
 </section>
 
 {ANN.home(LI[lang], lambda k: k)}
+{TGA.home(i, up, NW.fmt)}
 
 <section id="results" class="band results">
   <div class="wrap">
@@ -1964,6 +1965,8 @@ for l in ORDER:
             _LM[_k] = [_fp, _TODAY]
         LASTMOD[_k] = _LM[_k][1]
 os.makedirs(os.path.join(ROOT, os.path.dirname(TGA.INDEX)), exist_ok=True)  # data for the archive search page
+open(os.path.join(ROOT, TGA.SUB, "feed.xml"), "w", encoding="utf-8").write(TGA.feed())          # Atom feed, newest 50 posts
+open(os.path.join(ROOT, "news-sitemap.xml"), "w", encoding="utf-8").write(TGA.news_sitemap())   # Google News: last 2 days
 open(os.path.join(ROOT, TGA.INDEX), "w", encoding="utf-8").write(TGA.index_json())
 for sub in TGA.PSUBS:  # one page per Telegram post, Karakalpak only (the text is not translated)
     l = ORDER[0]
