@@ -2,6 +2,11 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-09: Clearer source line under the home-page achievement numbers
+- `results_note` in `_src/texts.py` (4 languages) now reads "Maǵlıwmatlar derekleri: mektep esabatları, 2022/2023–2025/2026 oqıw jılları."
+  ("Data sources: school records, …") instead of the shorter "Derek: …" line.
+- **How to check:** kegeyliqm.uz → achievements numbers → small line under them.
+
 ## 2026-12-09: Partner strip: each partner once for screen readers and Tab
 - The home-page partner strip repeats the logos so the scroll loops (two tracks; `_rep` copies each). The repeated copies in the
   first track are now `aria-hidden` and `tabindex=-1` too, so screen readers and keyboard users meet each partner once.

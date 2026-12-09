@@ -20,6 +20,12 @@ DESC = L("Mektep saytındaǵı eń sońǵı jańalıqlar: jańa betler, jańalı
 
 # (date, link sub ("#search" opens the search), title x4, text x4)
 UPDATES = [
+ ("2026-12-09", "",
+  L("Jetiskenlikler sanları astındaǵı derek anıǵıraq jazıldı", "Clearer source line under the achievement numbers", "Yutuqlar raqamlari ostidagi manba aniqroq yozildi", "Яснее подпись об источнике под цифрами достижений"),
+  L("Bas bettegi jetiskenlikler sanları astında endi: «Maǵlıwmatlar derekleri: mektep esabatları, 2022/2023–2025/2026 oqıw jılları.»",
+    "Under the achievement numbers on the home page it now says: “Data sources: school records, 2022/2023–2025/2026 school years.”",
+    "Bosh sahifadagi yutuqlar raqamlari ostida endi: «Ma’lumotlar manbalari: maktab hisobotlari, 2022/2023–2025/2026 o‘quv yillari.»",
+    "Под цифрами достижений на главной теперь написано: «Источники данных: отчёты школы, 2022/2023–2025/2026 учебные годы.»")),
  ("2026-12-09", "partners/",
   L("Hamkarlar qatarı ekran oqıǵıshlar ushın qolaylı boldı", "Partner logos easier for screen readers", "Hamkorlar qatori ekran o‘quvchilar uchun qulay bo‘ldi", "Логотипы партнёров удобнее для экранных дикторов"),
   L("Bas bettegi aylanıp turatuǵın hamkarlar qatarında hár hamkar endi tek bir ret oqıladı hám Tab penen bir ret ótiledi (burın 2 ret). Kórinisi ózgermedi.",
