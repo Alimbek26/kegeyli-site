@@ -9,7 +9,9 @@ import os as _os
 from html.parser import HTMLParser as _HP
 
 CHANNEL = "Kegeyliqanigelestirilgenmektebi"
-FILES = "https://files.kegeyliqm.uz/"
+# files.kegeyliqm.uz does not exist yet (kegeyliqm.uz DNS is at ahost.uz, not Cloudflare), so photos use the bucket's
+# public r2.dev address. When the domain moves to Cloudflare and files.kegeyliqm.uz is connected, change it back here.
+FILES = "https://pub-9aa19e01d0fe440eb38a5a0065748028.r2.dev/"
 DIR = _os.path.join(_os.path.dirname(__file__), "data", "tg")
 SUB = "news/archive/"
 
