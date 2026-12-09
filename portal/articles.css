@@ -1,0 +1,17 @@
+/* Articles page (articles.html). Editor and cards reuse blog.css (bl-*); own bits use the prefix ax-. */
+.ax-chip { display: inline-flex; align-items: center; gap: 5px; padding: 3px 10px; border-radius: 999px; font-size: 12.5px; font-weight: 600; color: var(--c); background: color-mix(in srgb, var(--c) 12%, transparent); }
+.ax-aud { display: inline-flex; padding: 3px 9px; border-radius: 999px; font-size: 12px; font-weight: 600; color: var(--muted, #64748b); border: 1px solid var(--line); }
+.ax-ph { background: linear-gradient(135deg, color-mix(in srgb, var(--c) 24%, transparent), color-mix(in srgb, var(--c) 6%, transparent)); }
+.ax-cats { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.ax-catpick { position: relative; margin: 0 !important; }
+.ax-catpick input { position: absolute; left: 0; top: 0; width: 1px; height: 1px; opacity: 0; }
+.ax-catpick > span { display: flex; align-items: center; gap: 6px; height: 100%; padding: 7px 10px; border: 1.5px solid var(--line); border-radius: 12px; font-size: 13px; font-weight: 600; color: var(--ink); cursor: pointer; line-height: 1.25; }
+.ax-catpick input:checked + span { background: color-mix(in srgb, var(--c) 14%, transparent); border-color: var(--c); color: var(--c); }
+.ax-catpick input:focus-visible + span { outline: 2px solid var(--c); outline-offset: 2px; }
+.ax-src-p { margin: 18px 0 6px; padding: 14px 18px; border-radius: 14px; background: color-mix(in srgb, var(--teal) 7%, transparent); font-size: 14px; }
+.ax-src-p ol { margin: 6px 0 0; padding-left: 1.3em; } .ax-src-p li { overflow-wrap: anywhere; }
+.ax-wr .search { max-width: 420px; }
+.ax-wres { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0; }
+.ax-wlist { list-style: none; padding: 0; margin: 14px 0 0; display: grid; gap: 8px; }
+.ax-wlist li { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 12px; }
+@media (max-width: 520px) { .ax-cats { grid-template-columns: 1fr; } }
