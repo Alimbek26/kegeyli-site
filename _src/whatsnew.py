@@ -21,6 +21,12 @@ DESC = L("Mektep saytındaǵı eń sońǵı jańalıqlar: jańa betler, jańalı
 # (date, link sub ("#search" opens the search), title x4, text x4)
 UPDATES = [
  ("2026-12-09", "",
+  L("Google ushın qısqa jazıwlar endi tolıq gáp penen", "Google descriptions now end with a full sentence", "Google uchun qisqa tavsiflar endi to‘liq gap bilan", "Описания для Google теперь — полные предложения"),
+  L("Google-da sayt silteme astında kórsetiletuǵın qısqa jazıw endi «…» menen úzilmeydi: múmkin bolsa tolıq gáp penen tamamlanadı. Bas bet hám kóp betlerde.",
+    "The short text Google shows under a link to the site is no longer cut off with “…”: where possible it ends with a full sentence. On the home page and many other pages.",
+    "Google’da sayt havolasi ostida ko‘rsatiladigan qisqa matn endi «…» bilan uzilmaydi: iloji bo‘lsa to‘liq gap bilan tugaydi. Bosh sahifa va ko‘plab sahifalarda.",
+    "Короткий текст, который Google показывает под ссылкой на сайт, больше не обрывается на «…»: где возможно, он заканчивается полным предложением. На главной и многих других страницах.")),
+ ("2026-12-09", "",
   L("Jetiskenlikler sanları astındaǵı derek anıǵıraq jazıldı", "Clearer source line under the achievement numbers", "Yutuqlar raqamlari ostidagi manba aniqroq yozildi", "Яснее подпись об источнике под цифрами достижений"),
   L("Bas bettegi jetiskenlikler sanları astında endi: «Maǵlıwmatlar derekleri: mektep esabatları, 2022/2023–2025/2026 oqıw jılları.»",
     "Under the achievement numbers on the home page it now says: “Data sources: school records, 2022/2023–2025/2026 school years.”",

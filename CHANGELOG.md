@@ -2,6 +2,13 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-09: Meta descriptions end with a whole sentence
+- Descriptions longer than 165 signs were cut at 160 with "…". `_src/build.py` now cuts after the last whole sentence that fits
+  (if it is at least 70 signs); only otherwise the old "…" cut. Home page: kaa/en/uz end at "…mektep." etc.; the Russian
+  home `desc` in `_src/texts.py` was shortened so it fits too. Pages whose first sentence is very long still get "…".
+- **How to check:** view-source of kegeyliqm.uz → `<meta name="description">` ends with a full stop, no "…" (also /en/, /uz/, /ru/).
+  Google updates its snippet after the next crawl (days to weeks).
+
 ## 2026-12-09: Clearer source line under the home-page achievement numbers
 - `results_note` in `_src/texts.py` (4 languages) now reads "Maǵlıwmatlar derekleri: mektep esabatları, 2022/2023–2025/2026 oqıw jılları."
   ("Data sources: school records, …") instead of the shorter "Derek: …" line.

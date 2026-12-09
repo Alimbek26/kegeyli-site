@@ -1557,7 +1557,9 @@ def page(lang, sub=""):
     _wants = sub == "" or sub in ALU.PSUBS or sub in ALU.CSUBS or sub in ALU.SSUBS or sub in TP.SUB or sub in LP.SUB or sub in NW.PSUBS
     og_card = OGC.card(t["brand"], _kick, _html_unesc(_ttl), _html_unesc(desc), _ph) if _wants else None
     if len(desc) > 165:
-        desc = desc[:160].rsplit(" ", 1)[0].rstrip(",.;:—-") + "…"
+        # prefer a whole sentence (Google shows ~160 signs); only cut mid-sentence with "…" if no sentence fits
+        _end = max(desc[:166].rfind(x) for x in (". ", "! ", "? "))
+        desc = desc[:_end + 1] if _end >= 70 else desc[:160].rsplit(" ", 1)[0].rstrip(",.;:—-") + "…"
     body = body.replace("{UP}", up)
     ldjs = "\n".join(f'<script type="application/ld+json">{json.dumps(x, ensure_ascii=False, indent=1)}</script>' for x in ld)
     return f"""<!DOCTYPE html>
