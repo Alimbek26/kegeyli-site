@@ -2,6 +2,13 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-09: News archive import in batches of 500
+- The import now works in batches: copy 500 posts → upload their photos → save → rebuild the website, then the next
+  500. During the long first import the archive grows on the site step by step, and a problem loses at most one batch.
+  Files: `_src/tgimport.py` (`--max-new`), `.github/workflows/tg-news.yml` (one loop step).
+- **How to check:** Actions → "Telegram news archive" → the running job shows "Batch 1, Batch 2…"; after each batch a
+  "Build site" run starts and kegeyliqm.uz/news/archive/ shows more months.
+
 ## 2026-12-09: News archive import: skip broken pictures, never lose a night's work
 - The first import copied 578 posts, then stopped on one picture Telegram could not send (HTTP 500), and nothing was
   saved. Now such a picture is skipped (the post is kept without it) and any other stop still saves, uploads and
