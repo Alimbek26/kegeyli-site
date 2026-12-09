@@ -1,0 +1,112 @@
+# Copies the school's Telegram channel (t.me/Kegeyliqanigelestirilgenmektebi) to the website's news archive (news/archive/).
+# Runs every night at 23:20 Tashkent (18:20 UTC), before the nightly site build at 00:05; it also starts a build itself when
+# something changed. "Run workflow" on the Actions tab runs it by hand; tick "backfill" to keep copying old posts back to
+# the very first one (it stops after ~5 hours and continues next time).
+#
+# Photos are shrunk (1080 px WebP + 320 px thumbnail) and copied to Cloudflare R2, bucket kegeyli-public, folder tg/
+# (public address https://files.kegeyliqm.uz/tg/...). Post texts are saved in _src/data/tg/<year>.json and committed.
+#
+# Repository secrets needed (Settings → Secrets and variables → Actions):
+#   R2_ACCOUNT_ID               already there (used by the database backup)
+#   R2_NEWS_ACCESS_KEY_ID       R2 API token with "Object Read & Write" on bucket kegeyli-public
+#   R2_NEWS_SECRET_ACCESS_KEY   (same token)
+# The repository is PUBLIC and so are these logs: never print the keys.
+name: Telegram news archive
+
+on:
+  schedule:
+    - cron: "20 18 * * *"
+  workflow_dispatch:
+    inputs:
+      backfill:
+        description: "Also copy older posts, back to the first post of the channel"
+        type: boolean
+        default: true
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: tg-news
+  cancel-in-progress: false
+
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    timeout-minutes: 330
+    env:
+      BUCKET: kegeyli-public
+      AWS_ACCESS_KEY_ID: ${{ secrets.R2_NEWS_ACCESS_KEY_ID }}
+      AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_NEWS_SECRET_ACCESS_KEY }}
+      AWS_DEFAULT_REGION: auto
+      AWS_REQUEST_CHECKSUM_CALCULATION: when_required
+      AWS_RESPONSE_CHECKSUM_VALIDATION: when_required
+      R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+    steps:
+      - name: Check the secrets are set
+        run: |
+          for v in R2_ACCOUNT_ID AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY; do
+            if [ -z "${!v}" ]; then echo "::error::Missing repository secret for $v (see the top of tg-news.yml)"; exit 1; fi
+          done
+
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Install tools
+        run: pip install --quiet beautifulsoup4 "pillow>=11"
+
+      - name: Check R2 can be written
+        run: |
+          set -euo pipefail
+          echo ok > probe.txt
+          aws s3 cp probe.txt "s3://$BUCKET/tg/_probe.txt" --endpoint-url "https://$R2_ACCOUNT_ID.r2.cloudflarestorage.com" --only-show-errors \
+            || { echo "::error::Could not write to R2 bucket $BUCKET. Does the token have Object Read & Write on kegeyli-public?"; exit 1; }
+          aws s3 rm "s3://$BUCKET/tg/_probe.txt" --endpoint-url "https://$R2_ACCOUNT_ID.r2.cloudflarestorage.com" --only-show-errors
+          rm probe.txt
+
+      - name: Copy new posts from Telegram
+        id: imp
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ "${{ inputs.backfill }}" = "true" ]; then
+            python3 _src/tgimport.py --backfill --minutes 270
+          else
+            python3 _src/tgimport.py --backfill --minutes 60
+          fi
+
+      - name: Upload photos to R2
+        run: |
+          set -euo pipefail
+          EP="https://$R2_ACCOUNT_ID.r2.cloudflarestorage.com"
+          if [ -d out/r2/tg ]; then
+            n=$(find out/r2/tg -type f | wc -l); size=$(du -sh out/r2/tg | cut -f1)
+            echo "Uploading $n files ($size)"
+            aws s3 cp out/r2/tg "s3://$BUCKET/tg" --recursive --endpoint-url "$EP" --only-show-errors \
+              --content-type image/webp --cache-control "public, max-age=31536000, immutable"
+          fi
+          if [ -s out/hidden-keys.txt ]; then
+            while read -r k; do
+              aws s3 rm "s3://$BUCKET/$k" --recursive --endpoint-url "$EP" --only-show-errors
+            done < out/hidden-keys.txt
+          fi
+
+      - name: Save the posts in the repository
+        id: save
+        run: |
+          set -euo pipefail
+          git config user.name "tg-news bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add _src/data/tg
+          git diff --cached --quiet && exit 0
+          git commit -q -m "News archive: new posts from Telegram"
+          for k in 1 2 3; do git pull -q --rebase && git push -q && break; sleep 5; done
+          echo "pushed=true" >> "$GITHUB_OUTPUT"
+
+      - name: Rebuild the website
+        if: steps.save.outputs.pushed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run build.yml --ref main

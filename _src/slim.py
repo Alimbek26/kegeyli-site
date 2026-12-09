@@ -55,11 +55,17 @@ def _picture(m, _d):
         return m.group(0)
     return f'<picture class="pwebp"><source srcset="{jpg[:-4]}.webp" type="image/webp">{m.group(0)}</picture>'
 
+import re as _re_mod
+_re_tgpost = _re_mod.compile(r"/news/archive/\d+$")
+
+
 def run(root):
     make_webp(root)
     files = []
     for d, dirs, fs in os.walk(root):
         dirs[:] = [x for x in dirs if not x.startswith((".", "_")) and x not in ("js",)]
+        if _re_tgpost.search(d.replace(os.sep, "/")):  # small stand-alone Telegram post pages (tgnews.light_page): left as they are
+            continue
         files += [os.path.join(d, f) for f in fs if f.endswith(".html")]
     files.sort()  # same order on every computer, so icon and script names stay stable
     pages = {f: open(f, encoding="utf-8").read() for f in files}

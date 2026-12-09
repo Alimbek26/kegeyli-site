@@ -67,6 +67,8 @@ RX_NOINDEX = re.compile(r'<meta name="robots" content="noindex')
 def _page(path, html):
     if 'http-equiv="refresh"' in html:   # redirect pages
         return None
+    if "/news/archive/" in path and not path.endswith("/news/archive/"):  # thousands of Telegram posts: kept out of the site search
+        return None
     if path.startswith(("/cert-desk/", "/absence-desk/", "/portal/")):      # private staff tools and the login portal
         return None
     main = RX_MAIN.search(html)
