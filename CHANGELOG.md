@@ -2,6 +2,16 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-09: AI-improved news posts (first 20)
+- Archive posts can now have an improved version in `_src/data/tg/ai.json`: title, short summary (for Google), clean
+  text (same facts, no hashtag/link rows), tags and a kind (school | greeting | agency | general | unclear). The page shows
+  the improved version first and the Telegram original folded under "Telegramdaǵı originalı"; agency reposts get the label
+  "Agentlik xabarı", general posts "Qızıqlı", greetings "Qutlıqlaw". The archive search also finds the improved words.
+- Only entries with `"checked": true` are shown. The first 20 (the sample the owner reviewed) are on.
+- Files: `_src/tgnews.py` (`AI`, `KINDS`, `post`, `title`, `desc`, `index_json`), `_src/data/tg/ai.json`, `_src/style.css`.
+- **How to check:** kegeyliqm.uz/news/archive/7999/ shows "Futbol: mektebimiz komandası rayon jarısında 2-orındı iyeledi";
+  kegeyliqm.uz/news/archive/6582/ has the "Agentlik xabarı" label.
+
 ## 2026-12-09: Search the whole news archive
 - **New page** `news/archive/search/` (button "🔍 Arxivten izlew" on the archive page): type a word, a name or a hashtag
   and see every matching Telegram post with date, photo and the matching words highlighted; filter by year; "Show more"

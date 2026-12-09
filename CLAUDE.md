@@ -185,7 +185,7 @@ the database schema or deleting data. Never commit secrets. Keep CHANGELOG.md up
   post pages `news/archive/<id>/` are small stand-alone pages from `light_page()`, Karakalpak only, skipped by slim.py and search.py)
   fed by `_src/tgimport.py` via `.github/workflows/tg-news.yml` (nightly 23:20 Tashkent, scrapes t.me/s, commits `_src/data/tg/<year>.json`,
   photos → R2 `kegeyli-public/tg/`, secrets `R2_NEWS_*` if set, else the backup's `R2_ACCESS_KEY_ID`/`R2_SECRET_ACCESS_KEY`). Hide posts with `_src/data/tg/hidden.txt`.
-  Non-kaa archive copies are noindex. Text cleaner `tgnews.clean()` is the only way post HTML reaches a page; keep it strict.
+  AI versions in `_src/data/tg/ai.json` (shown only with "checked": true; original always kept). Non-kaa archive copies are noindex. Text cleaner `tgnews.clean()` is the only way post HTML reaches a page; keep it strict.
 - **Absences**: Google Apps Script + Sheet (`_src/certs/Absence.gs`, `AbsBot.gs`), parents' form `absence/`,
   staff desk `absence-desk/` (own username/password).
 - **Teacher check-in bot** (@kegeyliqm_qatnas_bot): separate Apps Script, not in this repo; the website reads its

@@ -141,6 +141,23 @@ def hidden():
         return set()
 
 
+def load_ai():
+    """AI-improved versions (_src/data/tg/ai.json): {id: {kind, title, summary, text, tags, checked}}.
+    kind: school | greeting | agency | general | unclear. The original post is always kept and shown too.
+    Only entries with "checked": true are shown (olympiad/graduate posts wait for a person's OK)."""
+    try:
+        with open(_os.path.join(DIR, "ai.json"), encoding="utf-8") as fh:
+            return {int(k): v for k, v in _json.load(fh).items() if v.get("checked")}
+    except FileNotFoundError:
+        return {}
+
+
+AI = load_ai()
+KINDS = {"agency": L("Agentlik xabarı", "Agency news", "Agentlik xabari", "Новость агентства"),
+         "general": L("Qızıqlı", "Interesting", "Qiziqarli", "Интересное"),
+         "greeting": L("Qutlıqlaw", "Greeting", "Tabrik", "Поздравление")}
+
+
 # ---------- pages ----------
 _HID = hidden()
 POSTS = sorted((p for p in load_all() if p["id"] not in _HID), key=lambda p: (p["date"], p.get("time", ""), p["id"]), reverse=True)
@@ -155,8 +172,10 @@ _PORDER = list(PSUBS)
 
 
 def title(p):
-    """Title for a post page: its first line of text (shortened), else the date."""
+    """Title for a post page: the AI title if there is one, else its first real line of text (shortened)."""
     import re
+    if p["id"] in AI and AI[p["id"]].get("title"):
+        return AI[p["id"]]["title"]
     for line in plain(p.get("html", "")).split("\n"):
         line = re.sub(r"#\w+", " ", line)  # hashtag-only lines (#Kegeyli_QM) are not titles
         line = re.sub(r"^[^\w«\"(]+", "", " ".join(line.split())).strip(" .,:;-–—•*")  # leading emoji
@@ -212,6 +231,7 @@ T = {
             "Several words find posts containing all of them. Special letters (á, ı, ń, ǵ…) are optional.",
             "Bir nechta so‘z yozsangiz, hammasi bor yangiliklar chiqadi. Maxsus harflar (á, ı, ń, ǵ…) shart emas.",
             "Несколько слов — найдутся публикации со всеми ними. Особые буквы (á, ı, ń, ǵ…) не обязательны."),
+ "orig": L("Telegramdaǵı originalı", "Original Telegram post", "Telegramdagi asl matn", "Оригинал в Telegram"),
  "post": L("Jańalıq", "Post", "Yangilik", "Публикация"),
  "prev_p": L("Aldıńǵı jańalıq", "Previous post", "Oldingi yangilik", "Предыдущая"),
  "next_p": L("Keyingi jańalıq", "Next post", "Keyingi yangilik", "Следующая"),
@@ -248,7 +268,8 @@ def desc(sub):
     if sub == SEARCH:
         return T["search_d"]
     if sub in PSUBS:
-        t = " ".join(plain(PSUBS[sub].get("html", "")).split())
+        a = AI.get(PSUBS[sub]["id"])
+        t = a["summary"] if a and a.get("summary") else " ".join(plain(PSUBS[sub].get("html", "")).split())
         t = t if len(t) <= 160 else t[:155].rsplit(" ", 1)[0] + "…"
         return (t or T["desc"][0],) * 4
     if sub == SUB:
@@ -288,10 +309,20 @@ def post(p, i, fmt, up="", href=None):
                    for m in media if m["t"] == "v" and not m.get("k"))
     extra = vbox + "".join(f'<p class="tga-file">📎 {T["file"][i]}: {_html.escape(m.get("n", ""))}</p>' for m in media if m["t"] == "f")
     text = clean(p.get("html", ""))
+    a = AI.get(p["id"])
+    E = _html.escape
+    if a:  # improved version first, the Telegram original folded underneath
+        badge = f'<span class="tga-kind {a["kind"]}">{KINDS[a["kind"]][i]}</span>' if a.get("kind") in KINDS else ""
+        head = (f'<h3 class="tga-title">{f"<a href={chr(34)}{own}{chr(34)}>" if own else ""}{E(a["title"])}{"</a>" if own else ""}</h3>' if own else "")
+        body = (head + f'<div class="tga-text"><p>{E(a.get("text") or a.get("summary", ""))}</p></div>'
+                + ('<p class="tga-tags">' + "".join(f'<span>#{E(t)}</span>' for t in a.get("tags", [])) + '</p>' if a.get("tags") else "")
+                + (f'<details class="tga-orig"><summary>{T["orig"][i]}</summary><div class="tga-text">{text}</div></details>' if text else ""))
+    else:
+        badge, body = "", (f'<div class="tga-text">{text}</div>' if text else "")
     return (f'<article class="tga-post" id="p{p["id"]}"><header class="tga-meta">'
-            + (f'<a class="tga-own" href="{own}">{_date(p, i, fmt)}</a>' if own else _date(p, i, fmt))
+            + (f'<a class="tga-own" href="{own}">{_date(p, i, fmt)}</a>' if own else _date(p, i, fmt)) + badge
             + f'<a class="tga-tg" href="{tg}" target="_blank" rel="noopener">{T["open"][i]} ↗</a></header>'
-            + (f'<div class="tga-text">{text}</div>' if text else "") + gal + extra + '</article>')
+            + body + gal + extra + '</article>')
 
 
 def teaser(i, href):
@@ -387,7 +418,11 @@ def index_json():
     rows = []
     for p in POSTS:
         k = next((m["k"] for m in p.get("media", []) if m.get("k")), "")
-        rows.append([p["id"], p["date"], p.get("time", ""), " ".join(plain(p.get("html", "")).split()), k])
+        a = AI.get(p["id"])
+        txt = " ".join(plain(p.get("html", "")).split())
+        if a:  # search finds the improved words too; the result shows the AI title first
+            txt = f'{a.get("title", "")}. {a.get("text", "")} {" ".join("#" + t for t in a.get("tags", []))} — {txt}'
+        rows.append([p["id"], p["date"], p.get("time", ""), txt, k])
     return _json.dumps({"files": FILES, "posts": rows}, ensure_ascii=False, separators=(",", ":"))
 
 
