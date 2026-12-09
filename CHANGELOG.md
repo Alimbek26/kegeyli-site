@@ -2,6 +2,13 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-09: View counter never shows an empty "…"
+- Footer counter (GoatCounter): if "Bul bet" or "Sayt boyınsha jámi" can't be loaded, that part is now hidden
+  (`gcpw`/`gctw` in `_src/build.py`) instead of staying "…" / "—". The whole counter stays hidden if both fail.
+- Checked "Qabıllaw 20275-klass" from the audit: not a typo. It is the badge "Qabıllaw 2027" next to "5-klass — …";
+  only a text-only reader glues them together. No change.
+- **How to check:** bottom of kegeyliqm.uz shows real numbers, or no counter line, never "…".
+
 ## 2026-12-09: News archive extras: topics, teacher news, home strip, numbers, feeds
 - **Topic pages** `news/archive/topic/<slug>/` (Olimpiadalar, Sertifikatlar, Sport, Qabıllaw, Muǵallimler, Bayramlar,
   Ata-analar, Biziń maqtanıshımız, Ádebiyat hám mádeniyat, Ekologiya), found from the posts' own hashtags, AI tags, title

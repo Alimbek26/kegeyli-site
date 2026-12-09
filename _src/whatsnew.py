@@ -20,6 +20,12 @@ DESC = L("Mektep saytındaǵı eń sońǵı jańalıqlar: jańa betler, jańalı
 
 # (date, link sub ("#search" opens the search), title x4, text x4)
 UPDATES = [
+ ("2026-12-09", "",
+  L("Kóriwler sanaǵı dúzetildi", "View counter fixed", "Ko‘rishlar hisoblagichi tuzatildi", "Счётчик просмотров исправлен"),
+  L("Saytıń tómenindegi kóriwler sanaǵı endi bos «…» kórsetpeydi: san júklenbese, ol qatar jasırınadı.",
+    "The view counter at the bottom of the site no longer shows an empty “…”: if a number can’t load, that line is hidden.",
+    "Sayt pastidagi ko‘rishlar hisoblagichi endi bo‘sh «…» ko‘rsatmaydi: son yuklanmasa, u qator yashiriladi.",
+    "Счётчик просмотров внизу сайта больше не показывает пустое «…»: если число не загрузилось, строка скрывается.")),
  ("2026-12-09", "contact/",
   L("Jumıs waqtı anıǵıraq jazıldı", "Clearer school hours", "Ish vaqti aniqroq yozildi", "Часы работы указаны точнее"),
   L("Endi saytta eki waqıt bólek kórsetiledi: sabaqlar dúyshembi–juma, administraciya dúyshembi–shembi, 08:30–17:00. Bas bette, baylanıs betinde, saytıń tómeninde hám «Kóp beriletuǵın sorawlar»da.",
