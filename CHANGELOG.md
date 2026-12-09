@@ -2,6 +2,10 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-09: Support page: 385 students
+- Support page ("Oqıwshılarımızǵa qollaw") now says 385 students instead of "about 380", in all 4 languages (`_src/support.py`).
+- **How to check:** open kegeyliqm.uz support page after the build finishes (2–3 min); the first paragraph says 385.
+
 ## 2026-12-09: AI assistant on the website (chat bubble, 4 languages)
 - **New chat bubble "Mektep járdemshisi / School assistant"** in the bottom-right corner of every website page (Karakalpak,
   English, Uzbek, Russian). Visitors type a question ("How do I get admitted?", "Bell times?") and get a short answer with
