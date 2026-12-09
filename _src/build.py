@@ -1915,7 +1915,7 @@ CT_TX = {
  "more": ("Barlıq baylanıs hám xabar jiberiw", "All contacts and message form", "Barcha kontaktlar va xabar yuborish", "Все контакты и форма сообщения"),
 }
 
-def contact_core(t, lang):
+def contact_core(t, lang, pol):
     c = t["contact_labels"]
     return f"""  <div class="two">
     <div>
@@ -1937,7 +1937,7 @@ def contact_core(t, lang):
       <input type="checkbox" name="botcheck" tabindex="-1" autocomplete="off" style="display:none" aria-hidden="true">
       <button type="submit">{t['form'][4]}</button>
       <p id="ok" role="status"></p>
-      {PRIV.note(lang, POL.SUB + "#privacy")}
+      {PRIV.note(lang, pol)}
     </form>
   </div>
   <div class="map"><iframe title="{t['map_title']}" src="https://maps.google.com/maps?q={LAT},{LNG}&amp;z=17&amp;hl={ {'kaa':'uz'}.get(t['html_lang'],t['html_lang']) }&amp;output=embed" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe></div>
@@ -1952,7 +1952,7 @@ def contact_page(t, lang, sub):
     who = "".join(f'<a class="ctw card" href="{h(u)}"><span class="mi" style="--mc:{NAV_ICON[ic][1]}">{NAV_ICON[ic][0]}</span><b>{a[i]}</b><small>{b[i]}</small></a>' for u, ic, a, b in CT_TX["w"])
     return (f'<h2 class="ct-h">{CT_TX["quick"][i]}</h2><div class="ctqs">{quick}</div>'
             f'<h2 class="ct-h">{CT_TX["who"][i]}</h2><div class="ctws">{who}</div>'
-            f'<div class="ctbox">{contact_core(t, lang)}</div>')
+            f'<div class="ctbox">{contact_core(t, lang, h(POL.SUB) + "#privacy")}</div>')
 
 def sitemap():
     rows = []

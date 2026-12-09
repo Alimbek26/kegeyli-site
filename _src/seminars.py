@@ -65,7 +65,7 @@ SEMINARS = [
  dict(date="2027-04-03", who=["Худайбергенова Қумар"], subj="math", topic=""),
  dict(date="2027-04-10", who=["Темирханова Айнура"], subj="eng", topic=""),
  dict(date="2027-04-17", who=["Сапаров Мансур"], subj="math", topic=""),
- dict(date="2027-04-24", who=["Салиева Элмира"], subj="kaa", topic="Zamanagóy muǵallimniń 7 sırı"),
+ dict(date="2027-04-24", who=["Салиева Элмира"], subj="kaa", topic=("Zamanagóy muǵallimniń 7 sırı", "7 secrets of a modern teacher", "Zamonaviy o‘qituvchining 7 siri", "7 секретов современного учителя")),
  dict(date="2027-05-01", who=["Айназаров Ажинияз"], subj="math", topic=""),
  dict(date="2027-05-08", who=["Аманбаева Қуралай"], subj="eng", topic=""),
  dict(date="2027-05-15", who=["Оразалиева Рисгул"], subj="math", topic=""),
