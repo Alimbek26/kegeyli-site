@@ -2,7 +2,7 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
-## 2026-12-09: AI assistant on the website (chat bubble, 4 languages) — switched off until set up
+## 2026-12-09: AI assistant on the website (chat bubble, 4 languages)
 - **New chat bubble "Mektep járdemshisi / School assistant"** in the bottom-right corner of every website page (Karakalpak,
   English, Uzbek, Russian). Visitors type a question ("How do I get admitted?", "Bell times?") and get a short answer with
   links to the pages it came from. Three example questions are shown at the start. On phones it opens full screen.
@@ -12,8 +12,9 @@ Newest first. Each entry: what changed, and how to check it yourself.
   The conversation stays in the visitor's browser tab; no question text is stored anywhere.
 - **Limits (stay in the free Gemini plan):** `portal/sql/68-assistant.sql`: 20 questions per visitor per day, 400 for the
   whole site per day, an on/off switch. Visitors are counted by a hash of their internet address (the address is not kept).
-- **Switched off for now:** `ON = False` in `_src/assistant.py`. You can try it yourself by adding `?ai=1` to any page address
-  (your browser remembers it; `?ai=0` forgets it).
+- **Set up and switched on (9 Dec 2026):** sql/68 run, function `assistant` deployed (Verify JWT off), `GEMINI_API_KEY` added,
+  `ON = True` in `_src/assistant.py`. When Google's main model is overloaded the function tries again, then uses the lighter
+  model (`GEMINI_MODEL_FALLBACK`, default `gemini-flash-lite-latest`); if both are busy the visitor sees "Busy, try in a minute".
 - **How to switch on:** 1) Get a free key: aistudio.google.com → "Get API key" → "Create API key". 2) Supabase → Edge Functions →
   Secrets: add `GEMINI_API_KEY` = the key (optional `ASSISTANT_SALT` = any long random text). 3) Supabase → SQL Editor → run
   `portal/sql/68-assistant.sql`. 4) Edge Functions → Deploy a new function named `assistant`, paste

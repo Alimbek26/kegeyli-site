@@ -6,7 +6,7 @@
 # The conversation is kept only in the visitor's browser tab (sessionStorage), never on the server.
 import json
 
-ON = False
+ON = True
 FN = "https://giktgjvhfsijthmogjna.supabase.co/functions/v1/assistant"
 KEY = "sb_publishable_55v3uGbSlNkHDqIPPPzdPw_qrMfp_tp"
 L = lambda a, b, c, d: {"kaa": a, "en": b, "uz": c, "ru": d}
