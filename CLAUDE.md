@@ -102,7 +102,7 @@ the database schema or deleting data. Never commit secrets. Keep CHANGELOG.md up
   (prefixes `lbw-`/`lbc-`, labels `lb_w_*`/`lb_cv_*`); saving through `lib_import()` / `lib_import_undo()` (`portal/sql/44-library-import.sql`:
   `library_imports` batches with a snapshot of updated books, `library_books.import_batch`). New books dedupe on `import_key`
   (`imp:` + hash of title|author|isbn); matching in the page: import_key → ISBN → title+author, "similar" by title letters.
-  Own covers live in R2 (`https://files.kegeyliqm.uz/library/…`, files function purpose `library`); Open Library covers are copied there.
+  Own covers live in R2 (public address `https://pub-9aa19e01d0fe440eb38a5a0065748028.r2.dev/library/…` since sql/65; files.kegeyliqm.uz does not exist yet, files function purpose `library`); Open Library covers are copied there.
 - **Psychologist**: portal `psych.html`/`psych.js` (labels `psych-i18n.js`, prefix `py_`; styles `psych.css`, prefix `py-`),
   database `portal/sql/43-psych.sql` + `49-psych-admins.sql`. Psychologist = `psy_staff` row for a teacher or admin account
   (`psy_is_psy()`). Since 49 every admin READS the whole section (`psy_can_see()`; owner's decision), writing stays with the

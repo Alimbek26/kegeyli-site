@@ -13,7 +13,8 @@ const BUCKETS: Record<string, string> = {
   public: env("R2_PUBLIC_BUCKET", "kegeyli-public"),
   private: env("R2_PRIVATE_BUCKET", "kegeyli-private"),
 };
-const PUBLIC_URL = env("R2_PUBLIC_URL", "https://files.kegeyliqm.uz").replace(/\/$/, "");
+// files.kegeyliqm.uz does not exist yet (DNS at ahost.uz), so the default is the bucket's public r2.dev address (sql/65).
+const PUBLIC_URL = env("R2_PUBLIC_URL", "https://pub-9aa19e01d0fe440eb38a5a0065748028.r2.dev").replace(/\/$/, "");
 
 const MB = 1024 * 1024;
 const LIMIT = { staff: 200 * MB, student: 20 * MB };

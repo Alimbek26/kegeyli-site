@@ -2,6 +2,18 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-09: Library covers, blog pictures and certificate photos: working address
+- files.kegeyliqm.uz was never created (the domain's DNS is at ahost.uz), so every picture saved with that address
+  (library covers, blog pictures, certificate stamp photos) was broken. They now use the R2 bucket's public address
+  `https://pub-9aa19e01d0fe440eb38a5a0065748028.r2.dev/`.
+- **Run once in Supabase SQL Editor:** `portal/sql/65-files-address.sql` (rewrites saved addresses in library_books,
+  blog_posts and issued_certs; published blog posts stay published; safe to run twice; prints how many rows changed).
+- **Set once in Supabase → Edge Functions → Secrets:** `R2_PUBLIC_URL` = `https://pub-9aa19e01d0fe440eb38a5a0065748028.r2.dev`
+  (new uploads get the working address). The files function's built-in default is now the same address.
+- **Later:** after moving the DNS to Cloudflare and connecting files.kegeyliqm.uz to kegeyli-public, run 65 with the
+  addresses swapped and change the secret back.
+- **How to check:** kegeyliqm.uz/library/ shows covers; a blog post with a picture shows it.
+
 ## 2026-12-09: 5 newest Telegram posts promoted to the News page in 4 languages
 - New `_src/tgfeatured.py`: Telegram posts rewritten as full News posts (title, short card title, text in kaa/en/uz/ru),
   added to `news.NEWS`, with the comments, share buttons and gallery of any news post. Photos come from the archive in R2
