@@ -476,6 +476,7 @@ function navHtml(active, profile) {
   if (staff) items.push(['reports.html', 'file', 'rp_title']);
   if (member && FEATURES.universities) items.push(['universities.html', 'globe', 'un_title']);
   if (member && FEATURES.universities) items.push(['letters.html', 'send', 'lt_title']);   // recommendation letter desk (sql/45)
+  if (member) items.push(['articles.html', 'book', 'ax_title']);   // articles (sql/66)
   if (member) items.push(['blog.html', 'edit', 'bl_title']);   // school blog (sql/37)
   if (member && FEATURES.library) items.push(['library.html', 'book', 'lb_title']);   // school library (sql/42)
   if (member && FEATURES.psych) items.push(['psych.html', 'heart', 'py_title']);   // school psychologist (sql/43)
@@ -504,6 +505,7 @@ function teacherNav() {
   if (FEATURES.psych) items.push(['psych.html', 'heart', 'py_title']);
   if (FEATURES.observe) items.push(['observe.html', 'eye', 'ob_title']);
   if (FEATURES.library) items.push(['library.html', 'book', 'lb_title']);
+  items.push(['articles.html', 'book', 'ax_title']);
   items.push(['blog.html', 'edit', 'bl_title']);
   if (FEATURES.lessons) items.push(['learn.html', 'book', 'lessons']);
   if (FEATURES.forum) items.push(['forum.html', 'chat', 'forum']);

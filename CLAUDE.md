@@ -83,6 +83,11 @@ the database schema or deleting data. Never commit secrets. Keep CHANGELOG.md up
   (shared, escapes everything; keep it that way). Pictures: files function purpose `blog` (public, pictures only, 8 MB).
   `portal/sql/39-blog-instant.sql`: `blog_settings.instant` (admin switch, default on) publishes sent posts at once
   (trigger `blog_publish_now`, runs after `blog_guard`); `blog_new` notices. rls/37 switches it off for its checks.
+- **Articles** (professional guides, apart from the blog): portal `articles.html`/`articles.js` (labels `articles-i18n.js`, prefix `ax_`;
+  styles `articles.css`, prefix `ax-`, editor reuses blog.css `bl-*` and blog labels `bl_t_*`), database `portal/sql/66-articles.sql`.
+  Writers = staff + `article_writers` (`art_can_write()`); only the admin approves (`art_review`). Website page `_src/articles.py`
+  (articles/, prefix `ax-`, build alias `ART`) reads `art_public_list()`/`art_public_get()`, votes `art_vote()`. Topics + audiences
+  in `portal/articles-core.js` (`ART`, shared, also inlined into the website); category ids must match the check in sql/66.
 - **Forum**: portal `forum.html`/`forum.js` (members) and website page `_src/forum.py` (forum/, prefix `fo-`), one
   database. `portal/sql/38-forum-public.sql`: guests (no account, `guest_name`/`guest_class`, device token hashed)
   write through `forum_guest_thread()`/`forum_guest_reply()`/`forum_guest_like()`/`forum_guest_report()`; website
