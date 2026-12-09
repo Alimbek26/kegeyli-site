@@ -2,6 +2,16 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-09: Search the whole news archive
+- **New page** `news/archive/search/` (button "🔍 Arxivten izlew" on the archive page): type a word, a name or a hashtag
+  and see every matching Telegram post with date, photo and the matching words highlighted; filter by year; "Show more"
+  after 30. Special letters are optional ("ashiq" finds "Ashıq"). The link keeps the search (`?q=IELTS&y=2024`), so it can be shared.
+  Works from a file of all posts the build writes, `news/archive/posts.json` (about 400 KB on the phone).
+- **Fixes:** post titles now skip hashtag/emoji lines (e.g. "MEKTEP OQÍWSHÍLARÍ AZANǴÍ SAPLANÍWǴA TOPLANDÍ" instead of
+  "#Azanǵı_saplanıw"); links to single posts from the en/uz/ru archive pages went to pages that do not exist.
+- Files: `_src/tgnews.py` (`search_page`, `index_json`, `title`), `_src/build.py`, `_src/style.css`.
+- **How to check:** kegeyliqm.uz/news/archive/search/?q=olimpiada shows about 120 posts; tap one: its own page opens.
+
 ## 2026-12-09: News archive photos: use the bucket's r2.dev address
 - Photos showed as broken: files.kegeyliqm.uz was never created (the domain's DNS is at ahost.uz; R2 custom domains need
   the domain on Cloudflare). Archive photos now load from the bucket's public address

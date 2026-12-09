@@ -5682,3 +5682,11 @@ html.es-lock .es-toast{bottom:auto;top:14px}
 .tga-light{margin:0}.tga-top{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding:10px 16px;border-bottom:1px solid var(--line,#e5e7eb)}
 .tga-brand{display:flex;gap:8px;align-items:center;text-decoration:none;color:inherit;font-weight:600}.tga-top nav{display:flex;gap:14px}.tga-top nav a{text-decoration:none}
 .tga-main{max-width:760px;margin:0 auto;padding:16px}.tga-main h1{font-size:1.4rem;line-height:1.3}
+.tga-sbar{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.tga-sbar input{flex:1 1 240px;padding:12px 14px;border:1px solid var(--line,#ccc);border-radius:12px;font:inherit;font-size:1rem}
+.tga-sbar select{padding:10px;border:1px solid var(--line,#ccc);border-radius:12px;font:inherit;background:var(--card,#fff);color:inherit}
+.tga-sres{display:grid;gap:10px}
+.tga-hit{display:flex;gap:12px;align-items:flex-start;padding:10px;border:1px solid var(--line,#e5e7eb);border-radius:12px;text-decoration:none;color:inherit;background:var(--card,#fff)}
+.tga-hit:hover{border-color:#2a7fd1}.tga-hit img,.tga-noimg{flex:0 0 84px;width:84px;height:64px;object-fit:cover;border-radius:8px;background:var(--line,#eee);display:flex;align-items:center;justify-content:center;font-size:1.6rem}
+.tga-hit small{display:block;color:var(--muted,#666);margin-bottom:2px}.tga-hit>span{min-width:0;overflow-wrap:anywhere;line-height:1.45;font-size:.95rem}
+.tga-hit mark{background:#ffe58a;color:inherit;border-radius:3px;padding:0 1px}
