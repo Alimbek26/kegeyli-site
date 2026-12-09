@@ -88,6 +88,8 @@ the database schema or deleting data. Never commit secrets. Keep CHANGELOG.md up
   Writers = staff + `article_writers` (`art_can_write()`); only the admin approves (`art_review`). Website page `_src/articles.py`
   (articles/, prefix `ax-`, build alias `ART`) reads `art_public_list()`/`art_public_get()`, votes `art_vote()`. Topics + audiences
   in `portal/articles-core.js` (`ART`, shared, also inlined into the website); category ids must match the check in sql/66.
+- **Counsellor course**: `_src/course.py` (build alias `CRS`, prefix `ks-`, also reuses curricula `cu*` styles): hub `course/`
+  (`LESSONS` list; lesson 1.1 is `curricula/`, which shows `course_badge()`), lesson 1.2 `course/admissions/` (`lesson()`).
 - **Forum**: portal `forum.html`/`forum.js` (members) and website page `_src/forum.py` (forum/, prefix `fo-`), one
   database. `portal/sql/38-forum-public.sql`: guests (no account, `guest_name`/`guest_class`, device token hashed)
   write through `forum_guest_thread()`/`forum_guest_reply()`/`forum_guest_like()`/`forum_guest_report()`; website

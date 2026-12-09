@@ -2,6 +2,17 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-09: Counsellor course page + Lesson 1.2 (admissions logic & office SOP), 4 languages
+- **New course page** `course/` (menu Qabıllaw → "Másláhátshiler ushın kurs"): keeps the course lessons together —
+  Lesson 1.1 = the existing `curricula/` page, Lesson 1.2 = the new `course/admissions/` page. Add later lessons in
+  `LESSONS` in `_src/course.py`.
+- **Lesson 1.2** (`course/admissions/`): how US/Canada, UK, Singapore, Malaysia and China read an application (tabs with
+  step diagrams), comparison table, notes for Uzbek students (11-year certificate, Foundation), 2026–27 dates, four tips,
+  the office SOP (roles, one page per student, process cards, G9→G12 calendar, quality control, crisis), 90-day plan,
+  two case questions with answers, glossary, official links, comments. Based on the Ye Wenbing seminar notes.
+- The curricula page now shows a "Lesson 1.1" bar with links to the course and to Lesson 1.2.
+- **How to check:** open kegeyliqm.uz/course/ and /en/, /uz/, /ru/ versions; click both lessons; on Lesson 1.2 click the
+  five country buttons; open curricula/ and see the "1.1" bar at the top.
 ## 2026-12-09: Curricula page made honest for Kegeyli students
 - **New section "What this means for a student in Kegeyli"** (after the video): three cards. (1) National
   certificate + IELTS/SAT, the realistic route for most students (IELTS registration through our school; the UK

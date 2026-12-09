@@ -594,7 +594,8 @@ def body(i, up, href, tg="mr_successor"):
     sjs = ("<script>document.querySelectorAll('.cushare').forEach(function(w){var b=w.querySelector('.ns-ln'),m=w.querySelector('.ns-more');"
            "b.onclick=function(){var u=b.dataset.u;(navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(function(){b.classList.add('ok');b.title=b.dataset.ok;setTimeout(function(){b.classList.remove('ok')},1800)}).catch(function(){prompt('',u)})};"
            "if(navigator.share){m.hidden=false;m.onclick=function(){navigator.share({title:m.dataset.t,url:m.dataset.u}).catch(function(){})}}})</script>")
-    return hero + share_bar(i, "cusht") + part_s + part_t + cta + js + sjs
+    import course as _CRS  # lesson 1.1 of the counsellor course (course/)
+    return _CRS.course_badge(i, href, "1.1") + hero + share_bar(i, "cusht") + part_s + part_t + cta + js + sjs
 
 
 def json_fails(d):
