@@ -2,6 +2,17 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-09: Tidier news archive + dark-mode colours
+- **Cards in lists:** month pages and the archive home show each post as a short card: first photo with "+N", a title,
+  3 lines of text, tags and "Tolıq oqıw →" to the post's own page (which still shows the whole text and all photos).
+- **Display clean-up** (`tidy()` in `_src/tgnews.py`, the saved posts are never changed): hashtag-only lines become small
+  tags, "Telegram · Instagram · Facebook · You Tube" rows, "follow us" lines, bare channel links and ____ lines are hidden,
+  ALL-CAPS titles are shown in sentence case (`_soft_caps`, Í→ı, a few proper names kept). The archive search uses the
+  cleaned text too.
+- **Dark mode:** the "Telegram kanalımızdıń barlıq jańalıqları" box on the News page and grey texts in the archive were
+  almost invisible (styles used a colour variable the site doesn't have); they now use the site's `--card`/`--line`/`--soft`.
+- **How to check:** kegeyliqm.uz/news/archive/2025-11/ shows cards; switch the site to dark mode: the box on /news/ is readable.
+
 ## 2026-12-09: Archive search always loads the newest post list
 - Phones kept an older copy of `news/archive/posts.json` for a few minutes, so the "Improved only" filter found nothing.
   The search page now asks for the file with a version code (`?v=` + its hash), so a new list is fetched at once.

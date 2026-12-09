@@ -172,17 +172,42 @@ PSUBS = {f"{SUB}{p['id']}/": p for p in POSTS}  # one page per post, built in Ka
 _PORDER = list(PSUBS)
 
 
-def title(p):
-    """Title for a post page: the AI title if there is one, else its first real line of text (shortened)."""
+_PROPER = ("Kegeyli", "Qaraqalpaqstan", "Ózbekstan", "Respublikası", "Respublikasınıń", "Prezident", "Nókis", "Tashkent", "QM")
+
+
+def _soft_caps(line):
+    """An ALL-CAPS heading → sentence case for display (Karakalpak Í → ı), keeping a few proper names."""
+    letters = [ch for ch in line if ch.isalpha()]
+    if len(letters) < 8 or sum(ch.isupper() for ch in letters) / len(letters) < 0.8:
+        return line
+    low = line.replace("Í", "ı").lower()
+    for w in _PROPER:
+        low = low.replace(w.lower(), w)
+    for k, ch in enumerate(low):
+        if ch.isalpha():
+            return low[:k] + ch.upper() + low[k + 1:]
+    return low
+
+
+def _first_line(p):
+    """The post's first real line of text (no hashtags, emoji or link rows), unshortened, or ""."""
     import re
-    if p["id"] in AI and AI[p["id"]].get("title"):
-        return AI[p["id"]]["title"]
-    for line in plain(p.get("html", "")).split("\n"):
-        line = re.sub(r"#\w+", " ", line)  # hashtag-only lines (#Kegeyli_QM) are not titles
+    body, _ = tidy(clean(p.get("html", "")))
+    for line in plain(body).split("\n"):
         line = re.sub(r"^[^\w«\"(]+", "", " ".join(line.split())).strip(" .,:;-–—•*")  # leading emoji
         if sum(ch.isalpha() for ch in line) >= 8:
-            return line if len(line) <= 90 else line[:87].rsplit(" ", 1)[0] + "…"
-    return None
+            return line
+    return ""
+
+
+def title(p):
+    """Title for a post: the AI title if there is one, else its first real line of text (shortened, calmer caps)."""
+    if p["id"] in AI and AI[p["id"]].get("title"):
+        return AI[p["id"]]["title"]
+    line = _soft_caps(_first_line(p))
+    if not line:
+        return None
+    return line if len(line) <= 110 else line[:107].rsplit(" ", 1)[0] + "…"
 
 
 def photo(sub):
@@ -233,6 +258,7 @@ T = {
             "Several words find posts containing all of them. Special letters (á, ı, ń, ǵ…) are optional.",
             "Bir nechta so‘z yozsangiz, hammasi bor yangiliklar chiqadi. Maxsus harflar (á, ı, ń, ǵ…) shart emas.",
             "Несколько слов — найдутся публикации со всеми ними. Особые буквы (á, ı, ń, ǵ…) не обязательны."),
+ "more": L("Tolıq oqıw", "Read more", "To‘liq o‘qish", "Читать полностью"),
  "orig": L("Telegramdaǵı originalı", "Original Telegram post", "Telegramdagi asl matn", "Оригинал в Telegram"),
  "post": L("Jańalıq", "Post", "Yangilik", "Публикация"),
  "prev_p": L("Aldıńǵı jańalıq", "Previous post", "Oldingi yangilik", "Предыдущая"),
@@ -294,37 +320,100 @@ def _date(p, i, fmt):
     return f'<time datetime="{p["date"]}T{p.get("time", "00:00")}+05:00">{fmt(p["date"], i)}, {p.get("time", "")}</time>'
 
 
+_SOCIAL = ("telegram", "instagram", "facebook", "youtube", "you tube", "portal")
+_FOLLOW = ("bizge aǵza bolıń", "bizni kuzating", "biz bilan kuzating", "bizga obuna", "kanalımızǵa aǵza")
+
+
+def tidy(text_html):
+    """Display-only tidy-up of a cleaned post (the saved post is never changed).
+    Returns (html, hashtags): hashtag-only lines become tags, "Telegram · Instagram · Facebook" rows,
+    "follow us" lines, bare channel links and ____ rules are dropped, all-caps lines become small headings."""
+    import re
+    tags, out = [], []
+    for line in (text_html or "").split("<br>"):
+        txt = _html.unescape(re.sub(r"<[^>]+>", "", line)).strip()
+        low = txt.lower()
+        words = re.findall(r"[#\w’'‘ʻ-]+", txt)
+        if words and all(w.startswith("#") for w in words):
+            tags += [w[1:].replace("_", " ") for w in words if len(w) > 1]
+            continue
+        if sum(s in low for s in _SOCIAL) >= 2 and sum(ch.isalpha() for ch in re.sub("|".join(_SOCIAL), "", low)) < 8:
+            continue
+        if any(f in low for f in _FOLLOW) and len(txt) < 70:
+            continue
+        if re.fullmatch(r"(https?://)?t\.me/\S+", txt) or re.fullmatch(r"[_\-–—=\s]{3,}", txt):
+            continue
+        letters = [ch for ch in txt if ch.isalpha()]
+        if len(letters) >= 12 and sum(ch.isupper() for ch in letters) / len(letters) > 0.8:
+            out.append(f'<strong class="tga-cap">{line.strip()}</strong>')
+            continue
+        out.append(line)
+    s = "<br>".join(out)
+    s = re.sub(r"(\s*<br>\s*){3,}", "<br><br>", s)
+    s = re.sub(r"^(\s*<br>)+|(<br>\s*)+$", "", s.strip())
+    seen = []
+    for t in tags:
+        if t.lower() not in [x.lower() for x in seen]:
+            seen.append(t)
+    return s, seen
+
+
 def post(p, i, fmt, up="", href=None):
+    """A post. With href (month and archive lists): a short card that opens the post page.
+    Without href (the post's own page): everything, with all photos."""
+    E = _html.escape
     tg = f"https://t.me/{CHANNEL}/{p['id']}"
-    own = f"{up}{SUB}{p['id']}/" if href else None  # post pages exist only in Karakalpak, at the site root
-    media, gal = p.get("media", []), ""
+    card = bool(href)
+    own = f"{up}{SUB}{p['id']}/" if card else None  # post pages exist only in Karakalpak, at the site root
+    media = p.get("media", [])
     pics = [m for m in media if m.get("k")]
+    vids = [m for m in media if m["t"] == "v"]
+    text, tags = tidy(clean(p.get("html", "")))
+    a = AI.get(p["id"])
+    if a:
+        tags = list(a.get("tags", [])) or tags
+    badge = f'<span class="tga-kind {a["kind"]}">{KINDS[a["kind"]][i]}</span>' if a and a.get("kind") in KINDS else ""
+    head = (f'<header class="tga-meta">{_date(p, i, fmt)}{badge}'
+            + ("" if card else f'<a class="tga-tg" href="{tg}" target="_blank" rel="noopener">{T["open"][i]} ↗</a>') + '</header>')
+    tagline = ('<p class="tga-tags">' + "".join(f'<span>#{E(t)}</span>' for t in tags[:6]) + '</p>') if tags else ""
+    if card:
+        ttl = E(title(p) or fmt(p["date"], i))
+        if a:
+            ex = E(a.get("text") or a.get("summary", ""))
+        else:
+            import re
+            first = _first_line(p)
+            lines = [re.sub(r"^[^\w«\"(]+", "", " ".join(l.split())) for l in plain(text).split("\n")]
+            lines = [l for l in lines if l]
+            if lines and first and first in lines[0]:
+                lines = lines[1:]
+            ex = E(" ".join(lines))
+        thumb = ""
+        if pics:
+            m = pics[0]
+            thumb = (f'<a class="tga-thumb" href="{own}" tabindex="-1" aria-hidden="true"><img src="{FILES}{m["k"]}-t.webp" alt="" loading="lazy" decoding="async">'
+                     + (f'<span>+{len(pics) - 1}</span>' if len(pics) > 1 else "") + '</a>')
+        elif vids:
+            thumb = f'<a class="tga-thumb tga-vt" href="{own}" tabindex="-1" aria-hidden="true">▶</a>'
+        return (f'<article class="tga-post tga-card" id="p{p["id"]}">{thumb}<div class="tga-cbody">{head}'
+                f'<h3 class="tga-title"><a href="{own}">{ttl}</a></h3>'
+                + (f'<p class="tga-ex">{ex}</p>' if ex else "") + tagline
+                + f'<a class="tga-more" href="{own}">{T["more"][i]} →</a></div></article>')
+    gal = ""
     if pics:
         gal = f'<div class="tga-gal n{min(len(pics), 4)}">' + "".join(
-            (f'<a class="tga-v" href="{tg}" target="_blank" rel="noopener" aria-label="{T["video"][i]}">' if m["t"] == "v" else
-             f'<button type="button" class="tga-ph" data-lb="{FILES}{m["k"]}.webp" data-cap="{fmt(p["date"], i)} · {k + 1}/{len(pics)}" aria-label="{k + 1}/{len(pics)}">')
-            + f'<img src="{FILES}{m["k"]}-t.webp" alt="" loading="lazy" decoding="async"'
-            + (f' width="{min(320, m["w"])}" height="{round(m["h"] * min(320, m["w"]) / m["w"])}"' if m.get("w") else "") + '>'
-            + (f'<span class="tga-play" aria-hidden="true">▶{(" " + _html.escape(m["d"])) if m.get("d") else ""}</span></a>' if m["t"] == "v" else '</button>')
+            f'<button type="button" class="tga-ph" data-lb="{FILES}{m["k"]}.webp" data-cap="{fmt(p["date"], i)} · {k + 1}/{len(pics)}" aria-label="{k + 1}/{len(pics)}">'
+            f'<img src="{FILES}{m["k"]}-t.webp" alt="" loading="lazy" decoding="async"'
+            + (f' width="{min(320, m["w"])}" height="{round(m["h"] * min(320, m["w"]) / m["w"])}"' if m.get("w") else "") + '></button>'
             for k, m in enumerate(pics)) + '</div>'
-    vbox = "".join(f'<a class="tga-vbox" href="{tg}" target="_blank" rel="noopener"><span class="tga-play" aria-hidden="true">▶{(" " + _html.escape(m["d"])) if m.get("d") else ""}</span>{T["video"][i]}</a>'
-                   for m in media if m["t"] == "v" and not m.get("k"))
-    extra = vbox + "".join(f'<p class="tga-file">📎 {T["file"][i]}: {_html.escape(m.get("n", ""))}</p>' for m in media if m["t"] == "f")
-    text = clean(p.get("html", ""))
-    a = AI.get(p["id"])
-    E = _html.escape
-    if a:  # improved version first, the Telegram original folded underneath
-        badge = f'<span class="tga-kind {a["kind"]}">{KINDS[a["kind"]][i]}</span>' if a.get("kind") in KINDS else ""
-        head = (f'<h3 class="tga-title">{f"<a href={chr(34)}{own}{chr(34)}>" if own else ""}{E(a["title"])}{"</a>" if own else ""}</h3>' if own else "")
-        body = (head + f'<div class="tga-text"><p>{E(a.get("text") or a.get("summary", ""))}</p></div>'
-                + ('<p class="tga-tags">' + "".join(f'<span>#{E(t)}</span>' for t in a.get("tags", [])) + '</p>' if a.get("tags") else "")
+    extra = "".join(f'<a class="tga-vbox" href="{tg}" target="_blank" rel="noopener"><span class="tga-play" aria-hidden="true">▶{(" " + E(m["d"])) if m.get("d") else ""}</span>{T["video"][i]}</a>' for m in vids)
+    extra += "".join(f'<p class="tga-file">📎 {T["file"][i]}: {E(m.get("n", ""))}</p>' for m in media if m["t"] == "f")
+    if a:
+        body = (f'<div class="tga-text"><p>{E(a.get("text") or a.get("summary", ""))}</p></div>' + tagline
                 + (f'<details class="tga-orig"><summary>{T["orig"][i]}</summary><div class="tga-text">{text}</div></details>' if text else ""))
     else:
-        badge, body = "", (f'<div class="tga-text">{text}</div>' if text else "")
-    return (f'<article class="tga-post" id="p{p["id"]}"><header class="tga-meta">'
-            + (f'<a class="tga-own" href="{own}">{_date(p, i, fmt)}</a>' if own else _date(p, i, fmt)) + badge
-            + f'<a class="tga-tg" href="{tg}" target="_blank" rel="noopener">{T["open"][i]} ↗</a></header>'
-            + body + gal + extra + '</article>')
+        body = (f'<div class="tga-text">{text}</div>' if text else "") + tagline
+    return f'<article class="tga-post" id="p{p["id"]}">{head}{body}{gal}{extra}</article>'
 
 
 def teaser(i, href):
@@ -421,7 +510,8 @@ def index_json():
     for p in POSTS:
         k = next((m["k"] for m in p.get("media", []) if m.get("k")), "")
         a = AI.get(p["id"])
-        txt = " ".join(plain(p.get("html", "")).split())
+        body, htags = tidy(clean(p.get("html", "")))
+        txt = " ".join(plain(body).split()) + (" " + " ".join("#" + t.replace(" ", "_") for t in htags) if htags else "")
         if a:  # search finds the improved words too; the result shows the AI title first
             txt = f'{a.get("title", "")}. {a.get("text", "")} {" ".join("#" + t for t in a.get("tags", []))} — {txt}'
         rows.append([p["id"], p["date"], p.get("time", ""), txt, k, 1 if a else 0])
