@@ -908,7 +908,7 @@ GT2 = {
           "C": ("Ximiya", "Chemistry", "Kimyo", "Химия"), "B": ("Biologiya", "Biology", "Biologiya", "Биология"),
           "H": ("Tariyx", "History", "Tarix", "История"), "G": ("Geografiya", "Geography", "Geografiya", "География"),
           "L": ("Ana tili hám ádebiyat", "Native language and literature", "Ona tili va adabiyot", "Родной язык и литература"),
-          "E": ("Ingliz tili (CEFR)", "English (CEFR)", "Ingliz tili (CEFR)", "Английский язык (CEFR)"),
+          "E": ("Inglis tili (CEFR)", "English (CEFR)", "Ingliz tili (CEFR)", "Английский язык (CEFR)"),
           "U": ("Ózbek tili", "Uzbek language", "O‘zbek tili", "Узбекский язык"), "Q": ("Qaraqalpaq tili", "Karakalpak language", "Qoraqalpoq tili", "Каракалпакский язык"),
           "T": ("Túrk tili (CEFR)", "Turkish (CEFR)", "Turk tili (CEFR)", "Турецкий язык (CEFR)")},
  "na": ("Maǵlıwmat kiritilmegen", "Not specified", "Ko‘rsatilmagan", "Не указано"),

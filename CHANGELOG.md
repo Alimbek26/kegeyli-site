@@ -21,6 +21,13 @@ Newest first. Each entry: what changed, and how to check it yourself.
 - Tests: `portal/tests/rls/66-articles.sql` (in run.sh), `check_articles.py`, `check_articles_site.py` (needs a build).
 - **How to check:** after running 66 in Supabase, open the portal → Articles → Write an article, fill it in and press
   Publish (admin publishes at once). Open kegeyliqm.uz/articles/: the article is in its topic, the tile shows "1 article".
+## 2026-12-09: Karakalpak spelling: "inglis", "anıq"
+- In the Karakalpak (first) text of every 4-language label in `_src/*.py` and in `T["kaa"]` of `_src/texts.py`, the Uzbek
+  spellings ingliz/Ingliz/aniq/Aniq became inglis/Inglis/anıq/Anıq (69 places, 26 files). Uzbek texts keep "ingliz"/"aniq".
+- Not changed: the Telegram news archive (`_src/data/tg/`, posts stay as written), `certs_data.py` (database subject names
+  like 'Ingliz tili' are keys; their Karakalpak label was already "Inglis tili").
+- **How to check:** kegeyliqm.uz home → subjects: "Inglis tili"; /uz/ still says "Ingliz tili".
+
 ## 2026-12-09: Library covers, blog pictures and certificate photos: working address
 - files.kegeyliqm.uz was never created (the domain's DNS is at ahost.uz), so every picture saved with that address
   (library covers, blog pictures, certificate stamp photos) was broken. They now use the R2 bucket's public address

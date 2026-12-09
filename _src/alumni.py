@@ -65,7 +65,7 @@ SUBJ = {"M": ("Matematika", "Mathematics", "Matematika", "Математика")
         "C": ("Ximiya", "Chemistry", "Kimyo", "Химия"), "B": ("Biologiya", "Biology", "Biologiya", "Биология"),
         "H": ("Tariyx", "History", "Tarix", "История"), "G": ("Geografiya", "Geography", "Geografiya", "География"),
         "L": ("Ana tili hám ádebiyat", "Native language and literature", "Ona tili va adabiyot", "Родной язык и литература"),
-        "E": ("Ingliz tili", "English", "Ingliz tili", "Английский язык"), "U": ("Ózbek tili", "Uzbek language", "O‘zbek tili", "Узбекский язык"),
+        "E": ("Inglis tili", "English", "Ingliz tili", "Английский язык"), "U": ("Ózbek tili", "Uzbek language", "O‘zbek tili", "Узбекский язык"),
         "Q": ("Qaraqalpaq tili", "Karakalpak language", "Qoraqalpoq tili", "Каракалпакский язык"), "T": ("Túrk tili", "Turkish", "Turk tili", "Турецкий язык")}
 CEFR = {"E", "T"}
 

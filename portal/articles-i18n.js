@@ -29,7 +29,7 @@ Object.assign(TR, {
   ax_category: L('Tema', 'Topic', 'Mavzu', 'Тема'),
   ax_audience: L('Kim ushın', 'Who is it for', 'Kim uchun', 'Для кого'),
   ax_atitle: L('Lawazımıńız (saytta atıńız astında)', 'Your position (shown under your name)', 'Lavozimingiz (saytda ismingiz ostida)', 'Ваша должность (под именем на сайте)'),
-  ax_atitle_ph: L('Mısalı: Ingliz tili muǵallimi', 'e.g. English teacher', 'Masalan: Ingliz tili o‘qituvchisi', 'Например: Учитель английского'),
+  ax_atitle_ph: L('Mısalı: Inglis tili muǵallimi', 'e.g. English teacher', 'Masalan: Ingliz tili o‘qituvchisi', 'Например: Учитель английского'),
   ax_sources: L('Derekler (hár qatarda bireu)', 'Sources (one per line)', 'Manbalar (har qatorda bittadan)', 'Источники (по одному в строке)'),
   ax_sources_ph: L('https://…\nKitap ataması, avtor, jıl', 'https://…\nBook title, author, year', 'https://…\nKitob nomi, muallif, yil', 'https://…\nНазвание книги, автор, год'),
   ax_tips_h: L('Jaqsı maqala ushın', 'For a good article', 'Yaxshi maqola uchun', 'Для хорошей статьи'),

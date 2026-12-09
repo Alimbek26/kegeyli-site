@@ -64,7 +64,7 @@ SUBJ = {
  "chem": ("Ximiya", "Chemistry", "Kimyo", "Химия"),
  "bio": ("Biologiya", "Biology", "Biologiya", "Биология"),
  "inf": ("Informatika", "Computer science", "Informatika", "Информатика"),
- "eng": ("Ingliz tili", "English", "Ingliz tili", "Английский язык"),
+ "eng": ("Inglis tili", "English", "Ingliz tili", "Английский язык"),
  "stem": ("STEM", "STEM", "STEM", "STEM"),
  "astro": ("Astronomiya", "Astronomy", "Astronomiya", "Астрономия"),
  "hist": ("Tariyx", "History", "Tarix", "История"),

@@ -73,7 +73,7 @@ LOOK = [
  L("Óz páni boyınsha joqarı bilim", "A university degree in your subject", "O‘z fani bo‘yicha oliy ma’lumot", "Высшее образование по своему предмету"),
  L("Pándi tereń biliw hám olimpiadaǵa tayarlawǵa qızıǵıwshılıq", "Deep subject knowledge and interest in olympiad preparation", "Fanni chuqur bilish va olimpiadaga tayyorlashga qiziqish", "Глубокое знание предмета и интерес к олимпиадной подготовке"),
  L("Milliy yamasa xalıqaralıq sertifikatlar (bar bolsa)", "National or international certificates (if you have them)", "Milliy yoki xalqaro sertifikatlar (bor bo‘lsa)", "Национальные или международные сертификаты (если есть)"),
- L("Ingliz tilin biliw — artıqmashlıq", "English is an advantage", "Ingliz tilini bilish — afzallik", "Знание английского — преимущество"),
+ L("Inglis tilin biliw — artıqmashlıq", "English is an advantage", "Ingliz tilini bilish — afzallik", "Знание английского — преимущество"),
  L("Jańa usıllardı úyreniwge hám kollegalar menen bólisiwge tayarlıq", "Readiness to learn new methods and share with colleagues", "Yangi usullarni o‘rganish va hamkasblar bilan bo‘lishishga tayyorlik", "Готовность осваивать новые методы и делиться с коллегами"),
 ]
 

@@ -156,7 +156,7 @@ def about_body(i, up):
             f'<div class="bl-why-2"><div><h3>💡 {tx["tips_h"]}</h3><ul>{tips}</ul></div><div><h3>🛡️ {tx["rules_h"]}</h3><ul>{rules}</ul></div></div>'
             f'<p class="bl-why-go"><a class="btn p" href="{up}portal/blog.html#write">✍️ {tx["write"]}</a> '
             f'<a class="btn" href="../">← {BACK[i]}</a></p></div></div>')
-LANGNAME = {"kaa": L("qaraqalpaqsha", "Karakalpak", "qoraqalpoqcha", "каракалпакском"), "en": L("inglizshe", "English", "inglizcha", "английском"),
+LANGNAME = {"kaa": L("qaraqalpaqsha", "Karakalpak", "qoraqalpoqcha", "каракалпакском"), "en": L("inglisshe", "English", "inglizcha", "английском"),
             "uz": L("ózbekshe", "Uzbek", "o‘zbekcha", "узбекском"), "ru": L("orıssha", "Russian", "ruscha", "русском")}
 MONTHS = [["yanvar", "fevral", "mart", "aprel", "may", "iyun", "iyul", "avgust", "sentyabr", "oktyabr", "noyabr", "dekabr"],
           ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"],

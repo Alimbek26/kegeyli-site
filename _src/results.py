@@ -31,7 +31,7 @@ SUBJ = {  # key: (names kaa, en, uz, ru), colour, short label
  "fiz": (("Fizika", "Physics", "Fizika", "Физика"), "#d97706", "FIZ"),
  "bio": (("Biologiya", "Biology", "Biologiya", "Биология"), "#2f8f5b", "BIO"),
  "kim": (("Ximiya", "Chemistry", "Kimyo", "Химия"), "#b23a48", "KIM"),
- "en": (("Ingliz tili", "English", "Ingliz tili", "Английский язык"), "#7c3aed", "EN"),
+ "en": (("Inglis tili", "English", "Ingliz tili", "Английский язык"), "#7c3aed", "EN"),
 }
 ORDER = ["ma", "alg", "geo", "fiz", "bio", "kim", "en"]
 CLSCOL = ["#2a7fd1", "#7c3aed", "#d97706"]
@@ -79,7 +79,7 @@ X = {
            "Тесты 5–11 классов. Выберите класс — графики, оценки и результат каждого ученика."),
  "open": ("Kóriw", "Open", "Ko‘rish", "Открыть"),
  "gcmp_h": ("Klasslar boyınsha ortasha nátiyje", "Average score by grade", "Sinflar bo‘yicha o‘rtacha natija", "Средний результат по классам"),
- "gcmp_p": ("Ulıwma nátiyje hám ingliz tili — barlıq klasslar tapsırǵan pán.", "Overall score and English — the subject every grade took.", "Umumiy natija va ingliz tili — barcha sinflar topshirgan fan.", "Общий результат и английский — предмет, который сдавали все."),
+ "gcmp_p": ("Ulıwma nátiyje hám inglis tili — barlıq klasslar tapsırǵan pán.", "Overall score and English — the subject every grade took.", "Umumiy natija va ingliz tili — barcha sinflar topshirgan fan.", "Общий результат и английский — предмет, который сдавали все."),
  "top5_h": ("Barlıq klasslar boyınsha eń jaqsı 10", "Top 10 across all grades", "Barcha sinflar bo‘yicha eng yaxshi 10", "Топ-10 по всем классам"),
  "subjavg_h": ("Pánler boyınsha mektep ortashası", "School average by subject", "Fanlar bo‘yicha maktab o‘rtachasi", "Средний балл школы по предметам"),
  "stud": ("oqıwshı", "students", "nafar o‘quvchi", "учеников"),
