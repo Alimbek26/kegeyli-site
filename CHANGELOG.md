@@ -2,6 +2,12 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-09: Lessons vs office hours shown separately
+- Visitors could read "Monday–Saturday, 08:30–17:00" as lesson days. Now the home-page contact block, the footer and
+  the contact page say "Administraciya: dúyshembi–shembi, 08:30–17:00 · Sabaqlar: dúyshembi–juma" (all 4 languages);
+  the home facts label is "Administraciya jumıs waqtı"; the FAQ answer names both. Files: `_src/texts.py`, `_src/whatsnew.py`.
+- **How to check:** kegeyliqm.uz → contact block at the bottom of the home page, and kegeyliqm.uz/whatsnew/.
+
 ## 2026-12-09: Tidier news archive + dark-mode colours
 - **Cards in lists:** month pages and the archive home show each post as a short card: first photo with "+N", a title,
   3 lines of text, tags and "Tolıq oqıw →" to the post's own page (which still shows the whole text and all photos).

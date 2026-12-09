@@ -20,6 +20,12 @@ DESC = L("Mektep saytındaǵı eń sońǵı jańalıqlar: jańa betler, jańalı
 
 # (date, link sub ("#search" opens the search), title x4, text x4)
 UPDATES = [
+ ("2026-12-09", "contact/",
+  L("Jumıs waqtı anıǵıraq jazıldı", "Clearer school hours", "Ish vaqti aniqroq yozildi", "Часы работы указаны точнее"),
+  L("Endi saytta eki waqıt bólek kórsetiledi: sabaqlar dúyshembi–juma, administraciya dúyshembi–shembi, 08:30–17:00. Bas bette, baylanıs betinde, saytıń tómeninde hám «Kóp beriletuǵın sorawlar»da.",
+    "The site now shows two times separately: lessons Monday–Friday, the school office (administration) Monday–Saturday, 08:30–17:00. On the home page, the contact page, the footer and in the FAQ.",
+    "Endi saytda ikki vaqt alohida ko‘rsatiladi: darslar dushanba–juma, ma’muriyat dushanba–shanba, 08:30–17:00. Bosh sahifada, aloqa sahifasida, sayt pastida va «Ko‘p beriladigan savollar»da.",
+    "Теперь на сайте два времени показаны отдельно: уроки пн–пт, администрация пн–сб, 08:30–17:00. На главной, на странице контактов, внизу сайта и в разделе «Частые вопросы».")),
  ("2026-12-07", "news/2026-12-07-morning-assembly-34-years-of-the/",
   L("Jańalıq: Konstituciya kúnine azanǵı saplanıw", "News: morning assembly for Constitution Day", "Yangilik: Konstitutsiya kuniga ertalabki saf", "Новость: утренняя линейка ко Дню Конституции"),
   L("Konstituciyanıń 34 jıllıǵına baǵıshlanǵan azanǵı saplanıw haqqında jańalıq 5 súwret penen qosıldı.",
