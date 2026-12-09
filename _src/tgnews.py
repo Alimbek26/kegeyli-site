@@ -161,7 +161,8 @@ KINDS = {"agency": L("Agentlik xabarı", "Agency news", "Agentlik xabari", "Но
 
 # ---------- pages ----------
 _HID = hidden()
-POSTS = sorted((p for p in load_all() if p["id"] not in _HID), key=lambda p: (p["date"], p.get("time", ""), p["id"]), reverse=True)
+import tgfeatured as _TGF  # posts promoted to the News page are not repeated in the archive lists
+POSTS = sorted((p for p in load_all() if p["id"] not in _HID and p["id"] not in _TGF.IN_NEWS), key=lambda p: (p["date"], p.get("time", ""), p["id"]), reverse=True)
 
 
 def _merge_dupes(posts):

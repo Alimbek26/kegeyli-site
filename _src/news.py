@@ -272,7 +272,14 @@ def psub(n):
     return f"news/{slug(n)}/"
 
 
+import tgfeatured as _TGF  # Telegram posts promoted to this page with 4-language texts (photos in R2)
+NEWS += _TGF.entries()
 _ORDER = sorted(NEWS, key=lambda n: n["date"], reverse=True)
+
+
+def _p(x, up):
+    """Photo address: R2 links (http…) as they are, local files under photos/."""
+    return x if x.startswith("http") else f"{up}photos/{x}"
 PSUBS = {psub(n): n for n in _ORDER}
 assert len(PSUBS) == len(NEWS), "duplicate news slugs"
 
@@ -367,9 +374,12 @@ def thumb(photo):
 def _img(n, i, up, big=False):
     if not n.get("photo"):
         return ""
-    ph = n["photo"] if big else thumb(n["photo"])
+    if n["photo"].startswith("http"):
+        src = n["photo"] if big else n.get("photo_t", n["photo"])
+    else:
+        src = f'{up}photos/{n["photo"] if big else thumb(n["photo"])}'
     style = f' style="object-position:{n["focus"]}"' if n.get("focus") else ""
-    return (f'<img class="nph" src="{up}photos/{ph}" alt="{_plain(n["title"][i])}" width="{1200 if big else 640}" height="{600 if big else 320}"'
+    return (f'<img class="nph" src="{src}" alt="{_plain(n["title"][i])}" width="{1200 if big else 640}" height="{600 if big else 320}"'
             f'{"" if big else " loading=\"lazy\""} decoding="async"{style}>')
 
 
@@ -488,7 +498,7 @@ def feed(i):
         p = n["date"] + {4: "-01-01", 7: "-01"}.get(len(n["date"]), "")
         dt = format_datetime(_d.datetime(*map(int, p.split("-")), 9, 0, tzinfo=_d.timezone(_d.timedelta(hours=5))))
         url = SITE + LP[i] + psub(n)
-        enc = f'<enclosure url="{SITE}photos/{thumb(n["photo"])}" type="image/jpeg" length="{_os.path.getsize(_os.path.join(_ROOT, "photos", thumb(n["photo"])))}"/>' if n.get("photo") else ""
+        enc = f'<enclosure url="{SITE}photos/{thumb(n["photo"])}" type="image/jpeg" length="{_os.path.getsize(_os.path.join(_ROOT, "photos", thumb(n["photo"])))}"/>' if n.get("photo") and not n["photo"].startswith("http") else ""
         items += (f'<item><title>{x(_plain(n["title"][i]))}</title><link>{url}</link><guid isPermaLink="true">{url}</guid><pubDate>{dt}</pubDate>'
                   f'<category>{x(TAGS[n.get("tag", "announce")][i])}</category><description>{x(_plain(n["text"][i])[:400])}</description>{enc}</item>')
     return ('<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom"><channel>'
@@ -626,15 +636,15 @@ def page(sub, i, up, href):
     from urllib.parse import quote
     n = PSUBS[sub]; tg = n.get("tag", "announce")
     url = SITE + LP[i] + psub(n); qt = quote(n["title"][i]); qu = quote(url)
-    ph = f'<figure class="npph"><img src="{up}photos/{n["photo"]}" alt="{n["title"][i]}"></figure>' if n.get("photo") else ""
+    ph = f'<figure class="npph"><img src="{_p(n["photo"], up)}" alt="{n["title"][i]}"></figure>' if n.get("photo") else ""
     paras = "".join(f"<p>{x}</p>" for x in n["text"][i].split("\n\n"))
     vid = (f'<div class="nvid{" short" if n.get("short") else ""}"><iframe src="https://www.youtube-nocookie.com/embed/{n["video"]}" title="{n["title"][i]}" loading="lazy" '
            f'referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe></div>') if n.get("video") else ""
     gal = ""
     if n.get("gallery"):
         gal = ('<div class="ngal">' + "".join(
-            f'<button type="button" class="ngi" data-lb="{up}photos/{g}.jpg" data-cap="{n["title"][i]} · {k + 1}/{len(n["gallery"])}" aria-label="{n["title"][i]} — {k + 1}">'
-            f'<img src="{up}photos/{g}-t.jpg" alt="" loading="lazy" decoding="async"></button>' for k, g in enumerate(n["gallery"])) + '</div>')
+            f'<button type="button" class="ngi" data-lb="{_p(g, up)}{n.get("gext", ".jpg")}" data-cap="{n["title"][i]} · {k + 1}/{len(n["gallery"])}" aria-label="{n["title"][i]} — {k + 1}">'
+            f'<img src="{_p(g, up)}{n.get("gext_t", "-t.jpg")}" alt="" loading="lazy" decoding="async"></button>' for k, g in enumerate(n["gallery"])) + '</div>')
     extra = (f'<a class="btn p" href="{href(n["link"])}">{n["link_t"][i]} →</a>' if n.get("link") else "") + \
             (f'<a class="btn s" href="{href(n["link2"])}">{n["link2_t"][i]} →</a>' if n.get("link2") else "") + \
             (f'<a class="btn s" href="{n["url"]}" rel="noopener" target="_blank">{ORIG[i]} →</a>' if n.get("url") else "")
@@ -649,14 +659,14 @@ def page(sub, i, up, href):
            + (f'<a class="r" href="{href(psub(newer))}"><small>{NEXT[i]} →</small><b>{newer["title"][i]}</b></a>' if newer else "<span></span>") + '</nav>')
     rel = [x for x in _ORDER if x is not n and x.get("tag") == tg][:3]
     rel += [x for x in _ORDER if x is not n and x not in rel][:3 - len(rel)]
-    relh = "".join(f'<a class="nrel" href="{href(psub(x))}">' + (f'<img src="{up}photos/{x["photo"]}" alt="" loading="lazy">' if x.get("photo") else "")
+    relh = "".join(f'<a class="nrel" href="{href(psub(x))}">' + (f'<img src="{_p(x.get("photo_t", x["photo"]), up)}" alt="" loading="lazy">' if x.get("photo") else "")
                    + f'<span><time>{fmt(x["date"], i)}</time><b>{x["title"][i]}</b></span></a>' for x in rel)
     ld = {"@context": "https://schema.org", "@type": "NewsArticle", "headline": n["title"][i][:110], "datePublished": n["date"],
           "inLanguage": ("kaa", "en", "uz", "ru")[i], "mainEntityOfPage": url,
           "author": {"@type": "Organization", "name": SCHOOL[i], "url": SITE},
           "publisher": {"@type": "Organization", "name": SCHOOL[i], "logo": {"@type": "ImageObject", "url": SITE + "logo.png"}}}
     if n.get("photo"):
-        ld["image"] = SITE + "photos/" + n["photo"]
+        ld["image"] = n["photo"] if n["photo"].startswith("http") else SITE + "photos/" + n["photo"]
     js = ('<script>(function(){var b=document.querySelector(".ns-ln");if(!b)return;b.onclick=function(){var u=b.dataset.u;'
           '(navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(function(){b.classList.add("ok");b.title=b.dataset.ok;setTimeout(function(){b.classList.remove("ok")},1800)}).catch(function(){prompt("",u)})}})();</script>')
     return (f'<article class="npost" style="--mc:{TAGCOL[tg]}"><div class="nmeta"><span class="ntag"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">{TAGICON[tg]}</svg>{TAGS[tg][i]}</span></div>'

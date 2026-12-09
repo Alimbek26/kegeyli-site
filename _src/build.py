@@ -170,7 +170,7 @@ def og_img(sub):
         if sub in subs and os.path.exists(os.path.join(ROOT, "photos", folder, key(subs[sub]) + ".jpg")):
             return f"photos/{folder}/{key(subs[sub])}.jpg"
     if sub in NW.PSUBS and NW.PSUBS[sub].get("photo"):
-        return "photos/" + NW.PSUBS[sub]["photo"]
+        return NW.PSUBS[sub]["photo"] if NW.PSUBS[sub]["photo"].startswith("http") else "photos/" + NW.PSUBS[sub]["photo"]
     if sub in TGA.PSUBS and TGA.photo(sub):
         return TGA.photo(sub)
     if sub == "counseling/":

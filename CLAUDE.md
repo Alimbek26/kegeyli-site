@@ -187,6 +187,7 @@ the database schema or deleting data. Never commit secrets. Keep CHANGELOG.md up
   photos → R2 `kegeyli-public/tg/`, secrets `R2_NEWS_*` if set, else the backup's `R2_ACCESS_KEY_ID`/`R2_SECRET_ACCESS_KEY`). Hide posts with `_src/data/tg/hidden.txt`.
   Topics `TOPICS` (news/archive/topic/<slug>/), stats news/archive/stats/, home strip `TGA.home()`, teacher block
   `teacher_section()` (called from tprofile.py), feeds news/archive/feed.xml + /news-sitemap.xml (robots.txt).
+  Promoted posts: `_src/tgfeatured.py` (4-language News entries with R2 photos; `IN_NEWS` ids are skipped by the archive).
   AI versions in `_src/data/tg/ai.json` (shown only with "checked": true; original always kept). Non-kaa archive copies are noindex. Text cleaner `tgnews.clean()` is the only way post HTML reaches a page; keep it strict.
 - **Absences**: Google Apps Script + Sheet (`_src/certs/Absence.gs`, `AbsBot.gs`), parents' form `absence/`,
   staff desk `absence-desk/` (own username/password).
