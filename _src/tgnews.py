@@ -3,6 +3,7 @@
 # Photos live in Cloudflare R2: https://files.kegeyliqm.uz/tg/<post id>/<n>.webp (+ "-t.webp" thumbnail).
 # Pages: news/archive/ (years, months, newest posts) and news/archive/YYYY-MM/ (all posts of one month).
 # Post text stays in the language it was written in; only the page around it is in 4 languages. Styles: prefix tga-.
+import hashlib as _hashlib
 import html as _html
 import json as _json
 import os as _os
@@ -440,7 +441,7 @@ def search_page(i, up, href):
             f'<p id="tgaN" class="tga-count" aria-live="polite">{T["s_load"][i]}</p><div id="tgaR" class="tga-sres"></div>'
             f'<p class="btns"><button type="button" id="tgaM" class="btn s" hidden>{T["s_more"][i]}</button>'
             f'<a class="btn s" href="{href(SUB)}">← {T["back"][i]}</a></p>'
-            '<script>(function(){var L=' + _json.dumps(lab, ensure_ascii=False) + ',IDX="' + up + INDEX + '",POST="' + up + SUB + '";'
+            '<script>(function(){var L=' + _json.dumps(lab, ensure_ascii=False) + ',IDX="' + up + INDEX + '?v=' + _hashlib.md5(index_json().encode()).hexdigest()[:10] + '",POST="' + up + SUB + '";'
             + _SEARCH_JS + '})()</script>')
 
 
