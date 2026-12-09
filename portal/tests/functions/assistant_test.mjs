@@ -21,7 +21,7 @@ globalThis.fetch = async (url, o) => {
   if (url.startsWith('https://generativelanguage.googleapis.com/')) {
     const body = JSON.parse(o.body); gemCalls.push(body);
     const next = script.shift();
-    if (next === 429) return new Response('{}', { status: 429 });
+    if (next === 429 || next === 503) return new Response('{}', { status: next });
     return new Response(JSON.stringify({ candidates: [{ content: { role: 'model', parts: next } }] }));
   }
   const u = new URL(url);
@@ -72,9 +72,12 @@ limit = { ok: false, reason: 'visitor' };
 r = await call({ q: 'again?', lang: 'en' }); j = await r.json();
 ok(r.status === 429 && j.reason === 'visitor', 'the daily limit per visitor is respected');
 ok(hits.every(h => h.length === 40 && !h.includes('10.0.0.1')), 'visitors are counted by a hash, not the address');
-limit = { ok: true, left: 1 }; script = [429];
+limit = { ok: true, left: 1 }; gemCalls.length = 0; script = [503, 503, [{ text: 'Light answer.' }]];
 r = await call({ q: 'busy?', lang: 'en' }); j = await r.json();
-ok(r.status === 429 && j.reason === 'busy', 'Gemini being busy is reported as busy');
+ok(j.ok && j.text === 'Light answer.', 'when Gemini is overloaded it tries again, then the lighter model answers');
+script = [429, 503, 503];
+r = await call({ q: 'busy?', lang: 'en' }); j = await r.json();
+ok(r.status === 429 && j.reason === 'busy', 'when every model is busy it is reported as busy');
 r = await call({ q: 'x', lang: 'en' }); ok(r.status === 400, 'an empty question is refused');
 ENV.GEMINI_API_KEY = '';
 r = await handler(new Request('http://x/assistant', { method: 'POST', body: '{"q":"hello"}' }));

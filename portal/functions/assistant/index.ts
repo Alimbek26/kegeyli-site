@@ -15,6 +15,8 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 const env = (k: string, d?: string) => Deno.env.get(k) ?? d ?? "";
 const KEY = () => env("GEMINI_API_KEY");
 const MODEL = env("GEMINI_MODEL", "gemini-flash-latest");
+// used when the main model is overloaded (Google answers 503/429 at busy times)
+const MODEL_2 = env("GEMINI_MODEL_FALLBACK", "gemini-flash-lite-latest");
 const SALT = env("ASSISTANT_SALT", "kegeyliqm-assistant");
 const SITE = "https://kegeyliqm.uz";
 const LANGS = ["kaa", "en", "uz", "ru"] as const;
@@ -162,7 +164,19 @@ type Part = { text?: string; functionCall?: { id?: string; name: string; args?: 
 type Content = { role: "user" | "model"; parts: Part[] };
 
 async function gemini(contents: Content[], sys: string): Promise<Content> {
-  const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(MODEL)}:generateContent`, {
+  // main model, a short wait and one more try, then the lighter model
+  const plan = [MODEL, MODEL, MODEL_2];
+  for (let i = 0; i < plan.length; i++) {
+    try { return await geminiOnce(plan[i], contents, sys); } catch (e) {
+      if ((e as { code?: string }).code !== "busy" || i === plan.length - 1) throw e;
+      if (i === 0) await new Promise((r) => setTimeout(r, 1200));
+    }
+  }
+  throw new Error("unreachable");
+}
+
+async function geminiOnce(model: string, contents: Content[], sys: string): Promise<Content> {
+  const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
     method: "POST",
     headers: { "Content-Type": "application/json", "x-goog-api-key": KEY() },
     body: JSON.stringify({
@@ -175,7 +189,7 @@ async function gemini(contents: Content[], sys: string): Promise<Content> {
       })),
     }),
   });
-  if (r.status === 429) throw Object.assign(new Error("busy"), { code: "busy" });
+  if (r.status === 429 || r.status === 503) throw Object.assign(new Error("busy " + r.status), { code: "busy" });
   if (!r.ok) throw new Error("gemini " + r.status + " " + (await r.text()).slice(0, 300));
   const j = await r.json();
   const c = j.candidates?.[0]?.content;
