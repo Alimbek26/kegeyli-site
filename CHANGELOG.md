@@ -2,6 +2,12 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-09: News archive import: skip broken pictures, never lose a night's work
+- The first import copied 578 posts, then stopped on one picture Telegram could not send (HTTP 500), and nothing was
+  saved. Now such a picture is skipped (the post is kept without it) and any other stop still saves, uploads and
+  commits what was copied; the next run continues from there. File: `_src/tgimport.py`.
+- **How to check:** Actions → "Telegram news archive": the run is green; kegeyliqm.uz/news/archive/ shows posts.
+
 ## 2026-12-09: Telegram news archive (every post of the school channel on the website)
 - **New pages:** `news/archive/` (years and months, newest posts), `news/archive/YYYY-MM/` (all posts of a month, with
   search) and one small page per post `news/archive/<post number>/` (Karakalpak only, title from the first line,

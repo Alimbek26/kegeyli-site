@@ -43,7 +43,7 @@ def get(url, tries=4):
             if code == 404:
                 return None
             wait = 30 if code == 429 else 3 * (k + 1)
-            print(f"  retry {k + 1} after {wait}s: {url.split('?')[0]} ({code or e})")
+            print(f"  retry {k + 1} after {wait}s: …{url.split('?')[0][-40:]} ({code or e})")
             time.sleep(wait)
     raise RuntimeError(f"could not download {url}")
 
@@ -114,7 +114,11 @@ def store_media(p):
             item["n"] = md["name"]
         elif md["kind"] == "photo" and md.get("src"):  # video previews are not stored (saves space); the page shows a play box
             key = f"tg/{p['id']}/{k}"
-            raw = get(md["src"])
+            try:
+                raw = get(md["src"], tries=3)
+            except RuntimeError as e:  # Telegram sometimes cannot serve one picture (HTTP 500): skip it, keep going
+                print(f"  picture {key} skipped: {e.__class__.__name__}")
+                raw = None
             if raw:
                 try:
                     w, h = shrink(raw, os.path.join(OUT, key + ".webp"), os.path.join(OUT, key + "-t.webp"))
@@ -185,16 +189,27 @@ def main():
     # 1) newest posts: until we reach what we already have, then a few extra pages for edits
     newest_known = max(known) if known else None
     print(f"Channel {TG.CHANNEL}: {len(known)} posts saved so far.")
-    first = walk(None, stop_at=newest_known)  # with nothing saved yet this walks the whole channel (time budget applies)
+    try:
+        first = walk(None, stop_at=newest_known)
+    except Exception as e:  # never lose a whole night's work: save what we have, the next run continues
+        print(f"::warning::Import stopped early ({e.__class__.__name__}: {str(e)[:120]}); saving what was copied.")
+        first, a.backfill = -1, False
     if newest_known is None and first is None:
         state["complete"] = True
     if newest_known:
-        walk(None, pages=a.recheck)
+        try:
+            walk(None, pages=a.recheck)
+        except Exception as e:
+            print(f"::warning::Re-check of newest posts stopped ({e.__class__.__name__}).")
     # 2) backfill: continue from the oldest post we have
     if a.backfill and not state.get("complete"):
         start = state.get("oldest") or (min(known) if known else None)
         print(f"Backfill from before post {start} …")
-        res = walk(start)
+        try:
+            res = walk(start)
+        except Exception as e:
+            print(f"::warning::Backfill stopped early ({e.__class__.__name__}: {str(e)[:120]}); saving what was copied.")
+            res = -1
         if res is None:
             state["complete"] = True
             print("Reached the first post of the channel.")
