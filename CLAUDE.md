@@ -203,6 +203,13 @@ the database schema or deleting data. Never commit secrets. Keep CHANGELOG.md up
   `teacher_section()` (called from tprofile.py), feeds news/archive/feed.xml + /news-sitemap.xml (robots.txt).
   Promoted posts: `_src/tgfeatured.py` (4-language News entries with R2 photos; `IN_NEWS` ids are skipped by the archive).
   AI versions in `_src/data/tg/ai.json` (shown only with "checked": true; original always kept). Non-kaa archive copies are noindex. Text cleaner `tgnews.clean()` is the only way post HTML reaches a page; keep it strict.
+- **AI assistant** (Dec 2026): chat bubble on every website page, `_src/assistant.py` (build alias `KAI`, prefix `kai-`,
+  styles in style.css, switch `ON`; `?ai=1` shows it in one browser while off; history in sessionStorage `kai-h`). Answers from
+  Edge Function `portal/functions/assistant` (Verify JWT OFF; secrets `GEMINI_API_KEY`, optional `GEMINI_MODEL` (default
+  `gemini-flash-latest`), `ASSISTANT_SALT`): Gemini with two tools, `search_site` (reads `/search-<lang>.json` from search.py)
+  and `read_page` (public pages only, never /portal/). No database data reaches it, on purpose (owner chose "public info
+  only"). Limits/switch `portal/sql/68-assistant.sql` (`assistant_hit` service_role only, `assistant_settings`). The widget renders
+  Markdown itself after escaping everything (`md()` in assistant.py); keep it that way. Test `portal/tests/functions/assistant_test.mjs`.
 - **Absences**: Google Apps Script + Sheet (`_src/certs/Absence.gs`, `AbsBot.gs`), parents' form `absence/`,
   staff desk `absence-desk/` (own username/password).
 - **Teacher check-in bot** (@kegeyliqm_qatnas_bot): separate Apps Script, not in this repo; the website reads its

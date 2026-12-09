@@ -33,6 +33,7 @@ import cognia as CG
 import cis as CIS
 import upcoming as UPC
 import search as SRCH
+import assistant as KAI
 import jobs as JOBS
 import donate as DON
 import logo as LG
@@ -1642,6 +1643,7 @@ screen.colorDepth:screen.pixelDepth))+";u"+escape(document.URL)+
   {BL.strip(LI[lang], BELLS, href(lang, sub, lang, 'timetable/') + '#bellh', ANN.bar_items(LI[lang], lambda k: href(lang, sub, lang, k)))}
 </header>
 {SRCH.config(lang)}
+{KAI.config(lang)}
 <main id="main" tabindex="-1">
 {body}
 </main>

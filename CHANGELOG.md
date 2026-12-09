@@ -2,6 +2,28 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-09: AI assistant on the website (chat bubble, 4 languages) — switched off until set up
+- **New chat bubble "Mektep járdemshisi / School assistant"** in the bottom-right corner of every website page (Karakalpak,
+  English, Uzbek, Russian). Visitors type a question ("How do I get admitted?", "Bell times?") and get a short answer with
+  links to the pages it came from. Three example questions are shown at the start. On phones it opens full screen.
+- **How it works:** the Edge Function `portal/functions/assistant` (Google Gemini) is a small agent: it searches the site's own
+  search index and reads public pages of kegeyliqm.uz, then answers. It cannot see the portal, the database or anything private.
+  It is told never to invent dates, numbers or names and to send people to the school's contacts when the site has no answer.
+  The conversation stays in the visitor's browser tab; no question text is stored anywhere.
+- **Limits (stay in the free Gemini plan):** `portal/sql/68-assistant.sql`: 20 questions per visitor per day, 400 for the
+  whole site per day, an on/off switch. Visitors are counted by a hash of their internet address (the address is not kept).
+- **Switched off for now:** `ON = False` in `_src/assistant.py`. You can try it yourself by adding `?ai=1` to any page address
+  (your browser remembers it; `?ai=0` forgets it).
+- **How to switch on:** 1) Get a free key: aistudio.google.com → "Get API key" → "Create API key". 2) Supabase → Edge Functions →
+  Secrets: add `GEMINI_API_KEY` = the key (optional `ASSISTANT_SALT` = any long random text). 3) Supabase → SQL Editor → run
+  `portal/sql/68-assistant.sql`. 4) Edge Functions → Deploy a new function named `assistant`, paste
+  `portal/functions/assistant/index.ts`, turn **"Verify JWT" OFF**, deploy. 5) Open kegeyliqm.uz/?ai=1 and ask a question.
+  6) When happy, set `ON = True` in `_src/assistant.py` (or ask Claude) so everyone sees it.
+- **Switch off quickly:** SQL Editor → `update public.assistant_settings set enabled = false where id = 1;`
+- **Tests:** `node --experimental-strip-types portal/tests/functions/assistant_test.mjs` (needs a build; fake Gemini, 17 checks),
+  `portal/tests/rls/68-assistant.sql` (14 checks, in `run.sh`).
+- **How to check:** after step 5, ask "Qońıraw kestesi qanday?" on kegeyliqm.uz/?ai=1: the answer gives the bell times and a
+  link to the timetable page. Ask 21 questions in a day: the 21st says the daily limit is reached.
 ## 2026-12-09: Director's profile: Educational Intensive 2026 + news post in 4 languages
 - **Director's profile** (leadership/feruza-nizamatdinova/): new "Qualifications & certificates" block (chips also show on the
   Leadership page card) with her two documents: the Russian Federation certificate of professional development (32 academic hours,

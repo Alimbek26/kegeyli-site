@@ -57,6 +57,8 @@ for i in 1 2; do $P -d kq_test -f "$SQL/66-articles.sql" >/dev/null || { echo "F
 # 67 (course certificate requests) needs 01, 20 and three parts of 29 (stand-ins in stubs-29.sql)
 $P -d kq_test -f "$HERE/stubs-29.sql" >/dev/null
 for i in 1 2; do $P -d kq_test -f "$SQL/67-course-certs.sql" >/dev/null || { echo "FAILED in 67-course-certs.sql (run $i)"; exit 1; }; done
+# 68 (AI assistant limits) needs 01
+for i in 1 2; do $P -d kq_test -f "$SQL/68-assistant.sql" >/dev/null || { echo "FAILED in 68-assistant.sql (run $i)"; exit 1; }; done
 echo "SQL files: all ran (06+ twice) without errors"
 for f in "$HERE"/rls/*.sql; do case "$(basename "$f")" in 45-letters*|51-letters*|53-*|54-*|56-*|57-*|58-*|62-*|63-*) continue;; esac; $P -d kq_test -At -f "$f" 2>&1 | grep -E "PASS|FAIL|ERROR" | sed "s/^.*\(PASS\|FAIL\|ERROR\)/\1/"; done
 # 45 (recommendation letter desk) on a copy that also has 14, 20 and 27. 14 and 20 stop part-way on hand-made pieces
