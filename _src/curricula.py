@@ -7,7 +7,7 @@ import html as _html
 
 SUB = "curricula/"
 L = lambda a, b, c, d: (a, b, c, d)
-NAME = L("Xalıqaralıq oqıw baǵdarlamaları", "International curricula", "Xalqaro o‘quv dasturlari", "Международные программы")
+NAME = L("Xalıqaralıq oqıw baǵdarlamaları", "International curricula", "Xalqaro o‘quv dasturlari", "Международные учебные программы")
 DESC = L("IB, A-Level hám AP: olardıń parqı, qaysı oqıwshıǵa sáykes keledi, universitetler ne kóredi — oqıwshılar, ata-analar hám muǵallimler ushın qollanba.",
          "IB, A-Level and AP explained: how they differ, which student each one suits and what universities look at — a guide for students, parents and teachers.",
          "IB, A-Level va AP: farqlari, qaysi o‘quvchiga mos keladi va universitetlar nimaga qaraydi — o‘quvchilar, ota-onalar va o‘qituvchilar uchun qo‘llanma.",

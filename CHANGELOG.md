@@ -2,6 +2,24 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-09: Weekly site check: 4 broken links/pictures fixed, 2 titles fixed
+- **Contact page** (all 4 languages): the "Privacy policy →" link under the message form led to a missing page
+  (`contact/policies/`). It now opens the School policies page at "Website privacy" (`_src/build.py`, `contact_core`).
+- **What's new page** (all 4 languages): 4 news cards with photos from the Telegram channel showed a broken picture
+  (the photo address was glued to `photos/`). Full web addresses are now kept as they are (`_src/whatsnew.py`).
+- **What's new page** (English, Uzbek, Russian): the "New: Issue certificates" item led to a missing page (`en/cert-desk/`
+  exists only in Karakalpak). It now opens the portal page `/portal/cert-desk.html` directly in every language.
+  Links starting with "/" in `UPDATES` now mean "from the site root" (also in the feed and the weekly digest).
+- **Seminar of 24 April 2027** ("Zamanagóy muǵallimniń 7 sırı"): the topic was only in Karakalpak, so English, Uzbek and
+  Russian pages (15 pages: seminar list, the seminar page, the teacher's profile) showed it untranslated. Now in 4 languages
+  (`_src/seminars.py`).
+- **Russian title**: "Международные программы" was the title of two different pages (curricula/ and achievements/programmes/),
+  which confuses Google. The curricula guide is now "Международные учебные программы" (`_src/curricula.py`).
+- **How to check:** after the build (2–3 min): kegeyliqm.uz/contact/ → under the form press "Qupıyalıq qaǵıydası →": the
+  School policies page opens. kegeyliqm.uz/en/whatsnew/ → the news cards from 2, 8 Dec show their photos; "New: Issue
+  certificates" opens the portal. kegeyliqm.uz/en/teachers/seminars/2027-04-24/ → title "7 secrets of a modern teacher".
+  kegeyliqm.uz/ru/curricula/ → browser tab says "Международные учебные программы".
+
 ## 2026-12-09: Support page: 385 students
 - Support page ("Oqıwshılarımızǵa qollaw") now says 385 students instead of "about 380", in all 4 languages (`_src/support.py`).
 - **How to check:** open kegeyliqm.uz support page after the build finishes (2–3 min); the first paragraph says 385.

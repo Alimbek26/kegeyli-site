@@ -332,7 +332,7 @@ UPDATES = [
     "A profile for Russian teacher Dastanbek Begdullaev, with his timetable and attendance.",
     "Rus tili o‘qituvchisi Begdullaev Dastanbek profili dars jadvali va davomat bilan qo‘shildi.",
     "Добавлен профиль учителя русского языка Дастанбека Бегдуллаева с расписанием и посещаемостью.")),
- ("2026-12-02", "cert-desk/",
+ ("2026-12-02", "/portal/cert-desk.html",
   L("Jańa: Sertifikat beriw", "New: Issue certificates", "Yangi: Sertifikat berish", "Новое: выдача сертификатов"),
   L("Muǵallimler endi sertifikat hám maqtaw qaǵazların saytta tayarlaydı: klass dizimi, 4 tilde dizayn, PDF hám QR kodı. Hár bir sertifikat mekteptiń reestrine jazıladı (tek xızmetkerler ushın).",
     "Teachers can now prepare certificates and awards on the website: class lists, designs in 4 languages, PDF download and a QR code. Every certificate is recorded in the school register (staff sign-in only).",
@@ -618,7 +618,7 @@ def items(i):
                         img=("photos/whatsnew/" + mt["img"] + ".jpg") if mt.get("img") else ""))
     for n in NW.NEWS:
         out.append(dict(d=_iso(n["date"]), k="news", t=n["title"][i], p=_clip(n["text"][i]), href=NW.psub(n), m=1 if n.get("photo") else 0,
-                        a="pst", img=("photos/" + n["photo"]) if n.get("photo") else ""))
+                        a="pst", img=(n["photo"] if n["photo"].startswith("http") else "photos/" + n["photo"]) if n.get("photo") else ""))
     y0 = str(int(DON.YEAR) - 1)
     for d, nm, a, v in DON.DONATIONS:
         if len(d) == 10 and d[:4] >= y0:
@@ -636,8 +636,15 @@ def _svg(p, s=18, w=2):
     return f'<svg viewBox="0 0 24 24" width="{s}" height="{s}" fill="none" stroke="currentColor" stroke-width="{w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{p}</svg>'
 
 
+def _full(base, h):
+    """Full address for feeds/digest: a link starting with "/" is from the site root, not the language root."""
+    return SITE.rstrip("/") + h if h.startswith("/") else base + h
+
+
 def _attr(x, base):
     h = x["href"]
+    if h.startswith("/"):                     # site-wide address (e.g. a portal page that exists only once)
+        return f'href="{h}"'
     if h == "#search":
         return 'href="#" data-wnsearch="1"'
     if h.startswith("#"):
@@ -654,7 +661,7 @@ def _aud(x, i):
 def _card(x, i, base, up="", tag="li"):
     """Main update: big card with a picture."""
     k = KIND[x["k"]]; e = _html.escape
-    img = (f'<span class="wnimg"><img src="{up}{x["img"]}" alt="" loading="lazy" decoding="async"></span>' if x["img"] else "")
+    img = (f'<span class="wnimg"><img src="{"" if x["img"].startswith("http") else up}{x["img"]}" alt="" loading="lazy" decoding="async"></span>' if x["img"] else "")
     return (f'<{tag} class="wnit wnmain" data-k="{x["k"]}" data-a="{x["a"]}" data-d="{x["d"]}" style="--c:{k["c"]}"><a class="wncard" {_attr(x, base)}>{img}'
             f'<span class="wnbody"><span class="wntop"><span class="wnic">{_svg(k["ic"], 16)}</span><span class="wnkind">{k["t"][i]}</span><em class="wnnew" hidden>{T["new"][i]}</em></span>'
             f'<b class="wnt">{e(x["t"])}</b><span class="wnp">{e(x["p"])}</span>{_aud(x, i)}'
@@ -750,7 +757,7 @@ def digest(i, its):
     base = SITE + LP[i]
     lines = [f'✨ {T["dg_t"][i]} ({_fdate(min(x["d"] for x in wk), i)} – {_fdate(max(x["d"] for x in wk), i)})', ""]
     for x in wk[:12]:
-        link = base if x["href"] == "#search" else base + x["href"]
+        link = base if x["href"] == "#search" else _full(base, x["href"])
         lines.append(f'{"🔹" if x["m"] else "▫️"} {x["t"]}\n{link}')
     if len(wk) > 12:
         lines.append("…")
@@ -808,7 +815,7 @@ def feed(i):
     upd = (its[0]["d"] if its else "2026-01-01") + "T00:00:00+05:00"
     ents = ""
     for x in its:
-        link = base if x["href"] == "#search" else base + x["href"]
+        link = base if x["href"] == "#search" else _full(base, x["href"])
         ents += (f'<entry><title>{e(x["t"])}</title><link href="{e(link)}"/><id>{e(link)}#{x["d"]}-{x["k"]}</id>'
                  f'<updated>{x["d"]}T00:00:00+05:00</updated><category term="{x["k"]}" label="{e(KIND[x["k"]]["t"][i])}"/><summary>{e(x["p"])}</summary></entry>\n')
     return (f'<?xml version="1.0" encoding="utf-8"?>\n<feed xmlns="http://www.w3.org/2005/Atom" xml:lang="{lang}">\n'
