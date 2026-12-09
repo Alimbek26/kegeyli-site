@@ -195,9 +195,16 @@ def _first_line(p):
     body, _ = tidy(clean(p.get("html", "")))
     for line in plain(body).split("\n"):
         line = re.sub(r"^[^\w«\"(]+", "", " ".join(line.split())).strip(" .,:;-–—•*")  # leading emoji
-        if sum(ch.isalpha() for ch in line) >= 8:
+        if sum(ch.isalpha() for ch in line) >= 8 and not _just_school(line):
             return line
     return ""
+
+
+def _just_school(line):
+    """A line that only names the school ("Kegeyli rayonı Qánigelestirilgen mektebi") is not a title."""
+    import re
+    f = re.sub(r"[^a-z ]", "", _fold(line)).split()
+    return len(f) <= 5 and {"kegeyli", "qanigelestirilgen"} <= set(f) and f[-1].startswith("mekteb")
 
 
 def title(p):
@@ -284,6 +291,10 @@ def month_name(ym, i):
 
 
 def name(sub, i):
+    if sub == STATS:
+        return T["stats"][i]
+    if sub in TSUBS:
+        return f'{_TNAME[TSUBS[sub]][i]} · {T["name"][i]}'
     if sub in PSUBS:
         p = PSUBS[sub]
         return title(p) or f'{T["post"][i]} · {p["date"]}'
@@ -293,6 +304,10 @@ def name(sub, i):
 
 
 def desc(sub):
+    if sub == STATS:
+        return T["stats_d"]
+    if sub in TSUBS:
+        return tuple(T["topic_d"][k].format(t=_TNAME[TSUBS[sub]][k]) for k in range(4))
     if sub == SEARCH:
         return T["search_d"]
     if sub in PSUBS:
@@ -434,6 +449,10 @@ def _months(i, href):
 
 
 def body(sub, i, up, href, fmt, lbjs=""):
+    if sub == STATS:
+        return stats_body(i, up, href)
+    if sub in TSUBS:
+        return topic_body(sub, i, up, href, fmt, lbjs)
     if sub == SEARCH:
         return search_page(i, up, href)
     if sub == SUB:
@@ -442,7 +461,7 @@ def body(sub, i, up, href, fmt, lbjs=""):
         latest = "".join(post(p, i, fmt, up, href) for p in POSTS[:12])
         return (f'<p class="tga-intro">{T["intro"][i]}</p><p class="btns"><a class="btn p" href="{href(SEARCH)}">🔍 {T["search"][i]}</a><a class="btn s" href="{href("news/")}">← {T["news"][i]}</a>'
                 f'<a class="btn s" href="https://t.me/{CHANNEL}" target="_blank" rel="noopener">Telegram ↗</a></p>'
-                f'<h2 class="tga-h">{T["by_month"][i]}</h2>{_months(i, href)}'
+                + topics_nav(i, href) + f'<h2 class="tga-h">{T["by_month"][i]}</h2>{_months(i, href)}'
                 f'<h2 class="tga-h">{T["latest"][i]}</h2><div class="tga-list">{latest}</div>{lbjs}')
     ym = sub[len(SUB):-1]
     keys = sorted(MONTHS_DATA, reverse=True)
@@ -559,3 +578,223 @@ var u=new URLSearchParams(location.search);if(u.get("q"))q.value=u.get("q");if(u
 fetch(IDX).then(function(r){return r.json()}).then(function(j){FILES=j.files;DATA=j.posts;DATA.forEach(function(p){p._n=norm(p[3])});run()})
  .catch(function(){num.textContent="⚠"});
 """
+
+
+# ---------- topics, stats, home strip, teacher news, feeds (Dec 2026) ----------
+import unicodedata as _ud
+
+
+def _fold(s):
+    """Lower case, Karakalpak ı → i, accents removed: for matching words."""
+    s = (s or "").replace("ı", "i").replace("Í", "i").lower()
+    return "".join(ch for ch in _ud.normalize("NFD", s) if _ud.category(ch) != "Mn")
+
+
+TOPICS = [  # (slug, name, words looked for in hashtags, AI tags, title and the start of the text)
+    ("olimpiada", L("Olimpiadalar", "Olympiads", "Olimpiadalar", "Олимпиады"), ("olimpiada", "jenimpaz", "hakim kubog")),
+    ("sertifikat", L("Sertifikatlar", "Certificates", "Sertifikatlar", "Сертификаты"), ("sertifikat", "ielts", "multilevel", "cefr")),
+    ("sport", L("Sport", "Sport", "Sport", "Спорт"), ("sport", "futbol", "voleybol", "basketbol", "shaxmat", "shashka", "jaris")),
+    ("qabillaw", L("Qabıllaw", "Admissions", "Qabul", "Приём"), ("qabillaw", "qabul", "imtihon", "kiriw imtihan", "ixtisoslashtirilgan maktab")),
+    ("muallimler", L("Muǵallimler", "Teachers", "O‘qituvchilar", "Учителя"), ("seminar", "trening", "pedagog", "ashiq sabaq", "ustaz", "muallim")),
+    ("bayram", L("Bayramlar", "Holidays", "Bayramlar", "Праздники"), ("bayram", "mubarek", "nawbahar", "juweri gurtik", "garezsizlik", "konstituciya")),
+    ("ata-analar", L("Ata-analar", "Parents", "Ota-onalar", "Родителям"), ("ata ana", "ata-ana", "ata analar")),
+    ("maqtanish", L("Biziń maqtanıshımız", "Our pride", "Faxrimiz", "Наша гордость"), ("maqtanish", "xosh xabar", "jetiskenlik")),
+    ("adebiyat", L("Ádebiyat hám mádeniyat", "Literature and culture", "Adabiyot va madaniyat", "Литература и культура"), ("ullilardan", "adebiyat", "ajiniyaz", "ana til", "kitap", "teatr", "shayir")),
+    ("ekologiya", L("Ekologiya", "Ecology", "Ekologiya", "Экология"), ("eco school", "ekolog", "jasil makan", "jasil tabiyat", "nihal")),
+]
+TOPIC = f"{SUB}topic/"
+STATS = f"{SUB}stats/"
+
+
+def _topic_text(p):
+    _, tags = tidy(clean(p.get("html", "")))
+    a = AI.get(p["id"]) or {}
+    return _fold(" ".join(tags) + " " + " ".join(a.get("tags", [])) + " " + (title(p) or "") + " " + plain(p.get("html", ""))[:400])
+
+
+TOPIC_POSTS = {slug: [] for slug, _, _ in TOPICS}
+for _p in POSTS:
+    _t = _topic_text(_p)
+    for _slug, _, _words in TOPICS:
+        if any(w in _t for w in _words):
+            TOPIC_POSTS[_slug].append(_p)
+TSUBS = {f"{TOPIC}{slug}/": slug for slug, _, _ in TOPICS if TOPIC_POSTS[slug]}
+SUBS += [STATS] + list(TSUBS)
+_TNAME = {slug: nm for slug, nm, _ in TOPICS}
+
+T.update({
+ "topics": L("Temalar", "Topics", "Mavzular", "Темы"),
+ "stats": L("Jańalıqlar sanlarda", "News in numbers", "Yangiliklar raqamlarda", "Новости в цифрах"),
+ "stats_d": L("Mektep Telegram kanalı jıllar hám aylar boyınsha: jańalıqlar, fotosúwretler hám temalar sanı.",
+              "The school's Telegram channel by year and month: how many posts, photos and topics.",
+              "Maktab Telegram kanali yillar va oylar bo‘yicha: yangiliklar, fotosuratlar va mavzular soni.",
+              "Telegram-канал школы по годам и месяцам: сколько публикаций, фото и тем."),
+ "topic_d": L("{t}: mektep Telegram kanalınıń usı temadaǵı barlıq jańalıqları.", "{t}: every post of the school's Telegram channel on this topic.",
+              "{t}: maktab Telegram kanalining shu mavzudagi barcha yangiliklari.", "{t}: все публикации Telegram-канала школы на эту тему."),
+ "s_year": L("Jıl", "Year", "Yil", "Год"), "s_posts": L("Jańalıqlar", "Posts", "Yangiliklar", "Публикации"),
+ "s_photos": L("Fotolar", "Photos", "Fotolar", "Фото"), "s_busy": L("Eń kóp jańalıq bolǵan ay", "Busiest month", "Eng ko‘p yangilik bo‘lgan oy", "Самый насыщенный месяц"),
+ "s_total": L("Barlıǵı", "Total", "Jami", "Всего"), "s_bytopic": L("Temalar boyınsha", "By topic", "Mavzular bo‘yicha", "По темам"),
+ "s_bymonth": L("Aylar boyınsha", "By month", "Oylar bo‘yicha", "По месяцам"),
+ "h_latest": L("Telegram kanalımızdan sońǵı jańalıqlar", "Latest from our Telegram channel", "Telegram kanalimizdan so‘nggi yangiliklar", "Последнее из нашего Telegram-канала"),
+ "h_otd": L("Usı kúni bıltır hám aldın", "On this day in earlier years", "Shu kuni avvalgi yillarda", "В этот день в прошлые годы"),
+ "h_ago": L("{n} jıl aldın", "{n} year(s) ago", "{n} yil oldin", "{n} г. назад"),
+ "h_all": L("Barlıq jańalıqlar", "All news", "Barcha yangiliklar", "Все новости"),
+ "t_news": L("Jańalıqlarda", "In the news", "Yangiliklarda", "В новостях"),
+ "t_news_p": L("Mektep Telegram kanalınıń usı muǵallim tilge alınǵan jańalıqları.", "Posts of the school's Telegram channel that mention this teacher.",
+               "Maktab Telegram kanalining shu o‘qituvchi tilga olingan yangiliklari.", "Публикации Telegram-канала школы, где упоминается этот учитель."),
+ "feed": L("RSS lenta", "RSS feed", "RSS lenta", "RSS-лента"),
+})
+
+
+def topics_nav(i, href, active=None):
+    return ('<nav class="tga-topics" aria-label="' + T["topics"][i] + '">'
+            + "".join(f'<a href="{href(sub)}"{" aria-current=page" if sub == active else ""}>{_TNAME[slug][i]} <span>{len(TOPIC_POSTS[slug])}</span></a>'
+                      for sub, slug in TSUBS.items())
+            + f'<a href="{href(STATS)}"{" aria-current=page" if active == STATS else ""}>📊 {T["stats"][i]}</a></nav>')
+
+
+def topic_body(sub, i, up, href, fmt, lbjs=""):
+    slug = TSUBS[sub]
+    items = TOPIC_POSTS[slug]
+    return (topics_nav(i, href, sub) + f'<p class="tga-count">{len(items)} {T["posts"][i]}</p><div class="tga-list">'
+            + "".join(post(p, i, fmt, up, href) for p in items) + f'</div><p class="btns nback"><a class="btn s" href="{href(SUB)}">← {T["back"][i]}</a></p>{lbjs}')
+
+
+def stats_body(i, up, href):
+    E = _html.escape
+    years = {}
+    for p in POSTS:
+        y = years.setdefault(p["date"][:4], {"n": 0, "ph": 0, "m": [0] * 12})
+        y["n"] += 1; y["ph"] += sum(1 for m in p.get("media", []) if m.get("k")); y["m"][int(p["date"][5:7]) - 1] += 1
+    tot_n = sum(v["n"] for v in years.values()); tot_ph = sum(v["ph"] for v in years.values())
+    mx = max((max(v["m"]) for v in years.values()), default=1) or 1
+    busiest = max(MONTHS_DATA, key=lambda k: len(MONTHS_DATA[k])) if MONTHS_DATA else None
+    tiles = (f'<div class="tga-tiles"><div><b>{tot_n}</b><span>{T["s_posts"][i]}</span></div><div><b>{tot_ph}</b><span>{T["s_photos"][i]}</span></div>'
+             f'<div><b>{len(years)}</b><span>{T["s_year"][i]}</span></div>'
+             + (f'<div><b>{month_name(busiest, i)}</b><span>{T["s_busy"][i]} · {len(MONTHS_DATA[busiest])}</span></div>' if busiest else "") + '</div>')
+    head = "".join(f'<th scope="col">{_MON[i][k][:3]}</th>' for k in range(12))
+    rows = ""
+    for y in sorted(years, reverse=True):
+        v = years[y]
+        cells = "".join(
+            (f'<td style="--a:{0.12 + 0.88 * c / mx:.2f}"><a href="{href(f"{SUB}{y}-{k + 1:02d}/")}">{c}</a></td>' if c else '<td class="z">·</td>')
+            for k, c in enumerate(v["m"]))
+        rows += f'<tr><th scope="row">{y}</th>{cells}<td class="t">{v["n"]}</td><td class="t">{v["ph"]}</td></tr>'
+    table = (f'<div class="scroll"><table class="tga-heat"><thead><tr><th></th>{head}<th>{T["s_posts"][i]}</th><th>{T["s_photos"][i]}</th></tr></thead>'
+             f'<tbody>{rows}</tbody></table></div>')
+    tmax = max((len(v) for v in TOPIC_POSTS.values()), default=1) or 1
+    bars = "".join(f'<a class="tga-bar" href="{href(sub)}"><span>{_TNAME[s][i]}</span><i style="width:{100 * len(TOPIC_POSTS[s]) / tmax:.0f}%"></i><b>{len(TOPIC_POSTS[s])}</b></a>'
+                   for sub, s in sorted(TSUBS.items(), key=lambda x: -len(TOPIC_POSTS[x[1]])))
+    return (topics_nav(i, href, STATS) + tiles + f'<h2 class="tga-h">{T["s_bymonth"][i]}</h2>' + table
+            + f'<h2 class="tga-h">{T["s_bytopic"][i]}</h2><div class="tga-bars">{bars}</div>'
+            + f'<p class="btns nback"><a class="btn s" href="{href(SUB)}">← {T["back"][i]}</a></p>')
+
+
+def _today():
+    from datetime import datetime, timezone, timedelta
+    return (datetime.now(timezone.utc) + timedelta(hours=5)).date()
+
+
+def on_this_day(n=3):
+    """Posts from today's day and month in earlier years (Tashkent date at build time; the site rebuilds every night).
+    Falls back to ±3 days when that exact day has nothing. Posts with photos first."""
+    d = _today()
+    for spread in (0, 1, 2, 3):
+        days = {((d.toordinal() + k)) for k in range(-spread, spread + 1)}
+        from datetime import date
+        hits = []
+        for p in POSTS:
+            y, m, dd = map(int, p["date"].split("-"))
+            if y >= d.year:
+                continue
+            try:
+                same = date(d.year, m, dd).toordinal() in days
+            except ValueError:
+                continue
+            if same:
+                hits.append(p)
+        if hits:
+            hits.sort(key=lambda p: (not any(m.get("k") for m in p.get("media", [])), -int(p["date"][:4])))
+            seen, out = set(), []
+            for p in hits:  # one per year first, so the strip shows different years
+                if p["date"][:4] not in seen:
+                    out.append(p); seen.add(p["date"][:4])
+            out += [p for p in hits if p not in out]
+            return out[:n]
+    return []
+
+
+def home(i, up, fmt):
+    """Home page strip: newest posts + 'on this day'. Links go to the Karakalpak post pages."""
+    if not POSTS:
+        return ""
+    h = lambda k: up + k
+    latest = [p for p in POSTS if (AI.get(p["id"]) or {}).get("kind") not in ("agency", "general")][:3]
+    d = _today()
+    otd = on_this_day()
+    otd_html = "".join(f'<div class="tga-otd"><span class="tga-ago">{T["h_ago"][i].format(n=d.year - int(p["date"][:4]))}</span>{post(p, i, fmt, up, h)}</div>' for p in otd)
+    return (f'<section class="band tga-home"><div class="wrap"><h2>{T["h_latest"][i]}</h2><div class="tga-list tga-hgrid">'
+            + "".join(post(p, i, fmt, up, h) for p in latest) + '</div>'
+            + (f'<h3 class="tga-h">📅 {T["h_otd"][i]}</h3><div class="tga-list tga-hgrid">{otd_html}</div>' if otd else "")
+            + f'<p class="btns"><a class="btn p" href="{h(SUB)}">{T["h_all"][i]} →</a><a class="btn s" href="{h(SEARCH)}">🔍 {T["search"][i]}</a></p></div></section>')
+
+
+def _name_keys(latin_name):
+    """Ways a teacher's name is written in posts: 'Surname Name', 'Name Surname', 'N.Surname', 'N. Surname'."""
+    parts = _fold(latin_name).replace("'", "").split()
+    if len(parts) < 2:
+        return []
+    sur, giv = parts[0], parts[1]
+    return [f"{sur} {giv}", f"{giv} {sur}", f"{giv[0]}.{sur}", f"{giv[0]}. {sur}"]
+
+
+_FOLDED = None
+
+
+def teacher_posts(latin_name):
+    global _FOLDED
+    if _FOLDED is None:
+        _FOLDED = [(p, " ".join(_fold(plain(p.get("html", ""))).replace("'", "").split())) for p in POSTS]
+    keys = _name_keys(latin_name)
+    return [p for p, t in _FOLDED if any(k in t for k in keys)] if keys else []
+
+
+def teacher_section(latin_name, i, up, fmt):
+    ps = teacher_posts(latin_name)
+    if not ps:
+        return ""
+    h = lambda k: up + k
+    more = f'<p class="btns"><a class="btn s" href="{h(SEARCH)}?q={_html.escape(latin_name.split()[0])}">🔍 {T["search"][i]} ({len(ps)})</a></p>' if len(ps) > 6 else ""
+    return (f'<section class="tpsec" id="tp-news"><h2>{T["t_news"][i]} <small>{len(ps)}</small></h2><p class="tga-intro">{T["t_news_p"][i]}</p>'
+            f'<div class="tga-list">' + "".join(post(p, i, fmt, up, h) for p in ps[:6]) + f'</div>{more}</section>')
+
+
+def feed():
+    """Atom feed of the newest 50 posts (Karakalpak post pages): news/archive/feed.xml."""
+    e = _html.escape; base = "https://kegeyliqm.uz/"
+    ents = ""
+    for p in POSTS[:50]:
+        a = AI.get(p["id"]) or {}
+        link = f"{base}{SUB}{p['id']}/"
+        summ = a.get("summary") or " ".join(plain(tidy(clean(p.get("html", "")))[0]).split())[:300]
+        ents += (f'<entry><title>{e(title(p) or p["date"])}</title><link href="{link}"/><id>{link}</id>'
+                 f'<updated>{p["date"]}T{p.get("time", "00:00")}:00+05:00</updated><summary>{e(summ)}</summary></entry>\n')
+    upd = f'{POSTS[0]["date"]}T{POSTS[0].get("time", "00:00")}:00+05:00' if POSTS else "2026-01-01T00:00:00+05:00"
+    return (f'<?xml version="1.0" encoding="utf-8"?>\n<feed xmlns="http://www.w3.org/2005/Atom" xml:lang="kaa">\n'
+            f'<title>{e(T["name"][0])} — kegeyliqm.uz</title><subtitle>{e(T["desc"][0])}</subtitle>'
+            f'<link href="{base}{SUB}feed.xml" rel="self"/><link href="{base}{SUB}"/><id>{base}{SUB}</id><updated>{upd}</updated>'
+            f'<author><name>Kegeyli rayonı qánigelestirilgen mektebi</name></author>\n{ents}</feed>\n')
+
+
+def news_sitemap():
+    """Google News sitemap: posts of the last 2 days (Google's rule). Empty list is still a valid file."""
+    from datetime import timedelta
+    e = _html.escape
+    since = (_today() - timedelta(days=2)).isoformat()
+    rows = "".join(
+        f'<url><loc>https://kegeyliqm.uz/{SUB}{p["id"]}/</loc><news:news><news:publication><news:name>Kegeyli QM</news:name>'
+        f'<news:language>kaa</news:language></news:publication><news:publication_date>{p["date"]}T{p.get("time", "00:00")}:00+05:00</news:publication_date>'
+        f'<news:title>{e(title(p) or p["date"])}</news:title></news:news></url>\n'
+        for p in POSTS if p["date"] >= since)
+    return ('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" '
+            'xmlns:news="http://www.google.com/schemas/sitemap-news/0.9">\n' + rows + '</urlset>\n')

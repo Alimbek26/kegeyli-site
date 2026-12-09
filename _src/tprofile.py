@@ -462,7 +462,11 @@ def body(sub, lang, up, href, ctx):
     import clubprep as _CPG
     prep = _CPG.teacher(i, up, href, sl, *_CLB.SB, _svg(I_TEAM, 26))
     nav = nav.replace('</nav>', f'<a href="#tp-prep" id="tpnprep" hidden>{_svg(I_TEAM, 16)} {_CPG.T["h"][i]}</a></nav>', 1)
-    return f'{hero}{att}{tiles}{nav}{two}{creds}{qa}{ach}{prep}{sem}{cls}{sched}{coll}{js}' + (LB_JS if port else '')
+    import tgnews as _TGA, news as _NWS  # posts of the school's Telegram channel that mention this teacher
+    tnews = _TGA.teacher_section(latin(cy), i, up, _NWS.fmt)
+    if tnews:
+        nav = nav.replace('</nav>', f'<a href="#tp-news">{_svg(I_BOOK, 16)} {_TGA.T["t_news"][i]}</a></nav>', 1)
+    return f'{hero}{att}{tiles}{nav}{two}{creds}{qa}{ach}{prep}{sem}{tnews}{cls}{sched}{coll}{js}' + (LB_JS if port else '')
 
 def upcoming_birthdays(lang, up, href):
     import birthdays as _BD

@@ -2,6 +2,22 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-09: News archive extras: topics, teacher news, home strip, numbers, feeds
+- **Topic pages** `news/archive/topic/<slug>/` (Olimpiadalar, Sertifikatlar, Sport, Qabıllaw, Muǵallimler, Bayramlar,
+  Ata-analar, Biziń maqtanıshımız, Ádebiyat hám mádeniyat, Ekologiya), found from the posts' own hashtags, AI tags, title
+  and first lines (`TOPICS` in `_src/tgnews.py`: add words there to improve a topic). Topic buttons on the archive page.
+- **Teacher pages** show "Jańalıqlarda": up to 6 posts that mention the teacher ("Surname Name", "Name Surname" or
+  "N.Surname"), with a search link for the rest; 32 of 44 teachers have posts. `teacher_section()` ← `_src/tprofile.py`.
+- **Home page**: "Telegram kanalımızdan sońǵı jańalıqlar" (3 newest school posts) and "Usı kúni bıltır hám aldın"
+  (posts from the same day in earlier years, ±3 days if none; Tashkent date at build time, the site rebuilds nightly).
+- **Jańalıqlar sanlarda** `news/archive/stats/`: totals, busiest month, a year × month table (click a number to open the
+  month) and posts per topic. Handy for yearly reports.
+- **Feeds for Google and readers:** Atom feed `news/archive/feed.xml` (newest 50) linked from archive pages, and
+  `news-sitemap.xml` (posts of the last 2 days, Google News format), listed in robots.txt.
+- Titles skip lines that only name the school.
+- **How to check:** home page shows the two new blocks; kegeyliqm.uz/news/archive/stats/; kegeyliqm.uz/news/archive/topic/olimpiada/;
+  a teacher page such as Joldasbaev Bazarbay has "Jańalıqlarda".
+
 ## 2026-12-09: Lessons vs office hours shown separately
 - Visitors could read "Monday–Saturday, 08:30–17:00" as lesson days. Now the home-page contact block, the footer and
   the contact page say "Administraciya: dúyshembi–shembi, 08:30–17:00 · Sabaqlar: dúyshembi–juma" (all 4 languages);
