@@ -2,6 +2,14 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-09: Lesson 1.2 page — flags and campus photos
+- `course/admissions/`: country flags (flagcdn.com, like the flags game) on the country cards, tabs, comparison table,
+  dates and Uzbekistan notes; a photo collage in the top box; one campus photo per country next to each tab
+  (Harvard, Oxford, NUS, University of Malaya, Tsinghua). Photos are free-licence files from Wikimedia Commons, loaded
+  from there (not stored on our site, so no storage used); author + licence under each photo. If a photo ever
+  disappears, its box hides itself. The course page shows the flags on the Lesson 1.2 card.
+- **How to check:** open kegeyliqm.uz/course/admissions/, click each country button and see its photo with the credit.
+
 ## 2026-12-09: Counsellor course page + Lesson 1.2 (admissions logic & office SOP), 4 languages
 - **New course page** `course/` (menu Qabıllaw → "Másláhátshiler ushın kurs"): keeps the course lessons together —
   Lesson 1.1 = the existing `curricula/` page, Lesson 1.2 = the new `course/admissions/` page. Add later lessons in

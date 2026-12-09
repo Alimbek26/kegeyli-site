@@ -25,7 +25,7 @@ LDESC = L("AQSh/Kanada, Ullı Britaniya, Singapur, Malayziya hám Qıtay univers
           "Как вузы США/Канады, Великобритании, Сингапура, Малайзии и Китая читают заявку и как должен работать школьный консультационный отдел — наглядное руководство.")
 ICON = ('<path d="M3 6l9-3 9 3-9 3z"/><path d="M7 7.5V12c0 1.5 2.2 3 5 3s5-1.5 5-3V7.5"/><path d="M5 20h14M8 20v-3M12 20v-3M16 20v-3"/>', "#353E81")
 BLUE = "#353E81"
-C = dict(us="#2f6fd6", uk="#c2364a", sg="#d9822b", my="#1f9a7a", cn="#8a3fb8")
+C = dict(us="#2f6fd6", uk="#c2364a", sg="#d9822b", my="#1f9a7a", cn="#8a3fb8", cnsg="#8a3fb8", uz="#1eb53a")
 
 COURSE = L("Xalıqaralıq bilim ekosisteması hám kolledj másláhátshiligi sistemasın qurıw",
            "International Education Ecosystem & College Counselling System Building",
@@ -112,7 +112,7 @@ def hub(i, up, href):
     for n, p, t, s, w, c in LESSONS:
         ul = "".join(f'<li>{x[i]}</li>' for x in w)
         cards += (f'<article class="ks-les" style="--c:{c}"><div class="ks-lnum"><small>{H["les"][i]}</small><b>{n}</b></div>'
-                  f'<div class="ks-lbody"><h3><a href="{href(p)}">{t[i]}</a></h3><p>{s[i]}</p><h4>{H["learn"][i]}</h4><ul>{ul}</ul>'
+                  f'<div class="ks-lbody"><h3><a href="{href(p)}">{t[i]}</a></h3>' + ('<p class="ks-lfl">' + "".join(_flag(c, 26) for c in ("us", "ca", "gb", "sg", "my", "cn")) + '</p>' if p == LSUB else "") + f'<p>{s[i]}</p><h4>{H["learn"][i]}</h4><ul>{ul}</ul>'
                   f'<a class="btn p" href="{href(p)}">{H["open_"][i]} →</a></div></article>')
     stats = (f'<div class="ks-stats"><div><b>{len(LESSONS)}</b><span>{H["n_les"][i]}</span></div><div><b>4</b><span>{H["n_lang"][i]}</span></div>'
              f'<div><b>8</b><span>{H["n_sys"][i]}</span></div></div>')
@@ -334,7 +334,7 @@ UZ = [  # key, title, text
     "UM's 12-year rule means most of our graduates will enter through a Foundation year. Plan this in Grade 10 so families know the full duration and cost.",
     "UM’ning 12 yil qoidasi sababli bitiruvchilarimizning ko‘pchiligi Foundation yili orqali kiradi. Buni 10-sinfda rejalashtiring — oila to‘liq muddat va narxni oldindan bilsin.",
     "Из-за правила 12 лет в UM большинство наших выпускников поступит через год Foundation. Планируйте это в 10 классе, чтобы семья заранее знала полный срок и стоимость.")),
- ("cn", L("Qıtay hám Singapur", "China & Singapore", "Xitoy va Singapur", "Китай и Сингапур"),
+ ("cnsg", L("Qıtay hám Singapur", "China & Singapore", "Xitoy va Singapur", "Китай и Сингапур"),
   L("Qıtay orta mektep attestatın qabıllaydı, biraq ol notarial tastıyıqlanıp, legallestiriliwi kerek, kóp qánigeliklerde CSCA endi májbúriy. Singapur ushın attestattıń universitet diziminde bar-joqlıǵın tekseriń; bolmasa, A-Level, IB, SAT yamasa AP nátiyjeleri kerek bolıwı múmkin.",
     "China accepts a senior-secondary certificate, but it must be notarised and legalised, and CSCA is now required for many programmes. For Singapore, check whether the national certificate is on the university's accepted list; if not, A-Level, IB, SAT or AP results may be needed.",
     "Xitoy o‘rta maktab attestatini qabul qiladi, lekin u notarial tasdiqlanib, legallashtirilishi kerak, ko‘p yo‘nalishlarda CSCA endi majburiy. Singapur uchun attestatning universitet ro‘yxatida bor-yo‘qligini tekshiring; bo‘lmasa, A-Level, IB, SAT yoki AP natijalari kerak bo‘lishi mumkin.",
@@ -456,8 +456,54 @@ LINKS = [("UCAS", "https://www.ucas.com", L("Ullı Britaniya arzaları", "UK app
          ("CSCA", "https://www.csca.cn", L("Qıtay · test sáneleri", "China · test dates", "Xitoy · test sanalari", "Китай · даты теста"))]
 
 
+# flags (flagcdn.com, as on games/flags/) and one free-licence campus photo per country (Wikimedia Commons, hotlinked;
+# the figure removes itself if a file ever disappears). Keep author + licence shown next to each photo.
+FLAGS = dict(us=("us", "ca"), uk=("gb",), sg=("sg",), my=("my",), cn=("cn",), uz=("uz",), cnsg=("cn", "sg"))
+_WM = "https://commons.wikimedia.org/wiki/Special:FilePath/"
+PHOTOS = {
+ "us": (_WM + "Harvard_University_Widener_Library.jpg?width=960", "Harvard_University_Widener_Library.jpg",
+        L("Garvard universiteti · Widener kitapxanası (AQSh)", "Harvard University · Widener Library (USA)", "Garvard universiteti · Widener kutubxonasi (AQSh)", "Гарвардский университет · библиотека Уайденера (США)"),
+        "Joseph Williams", "CC BY 2.0", "https://creativecommons.org/licenses/by/2.0/"),
+ "uk": (_WM + "Radcliffe_Camera%2C_Oxford_-_Oct_2006.jpg?width=960", "Radcliffe_Camera,_Oxford_-_Oct_2006.jpg",
+        L("Oksford universiteti · Radcliffe Camera", "University of Oxford · Radcliffe Camera", "Oksford universiteti · Radcliffe Camera", "Оксфордский университет · Рэдклиф-Камера"),
+        "David Iliff", "CC BY 2.5", "https://creativecommons.org/licenses/by/2.5/"),
+ "sg": (_WM + "NUS_Garden.JPG?width=960", "NUS_Garden.JPG",
+        L("Singapur milliy universiteti (NUS) · tábiyiy pánler fakulteti baǵı", "National University of Singapore (NUS) · Faculty of Science garden", "Singapur milliy universiteti (NUS) · tabiiy fanlar fakulteti bog‘i", "Национальный университет Сингапура (NUS) · сад факультета естественных наук"),
+        "Kcdtsg", L("Jámiyetlik múlk", "Public domain", "Jamoat mulki", "Общественное достояние"), ""),
+ "my": (_WM + "My_um.JPG?width=960", "My_um.JPG",
+        L("Malaya universiteti (UM) · kiriw", "University of Malaya (UM) · entrance", "Malaya universiteti (UM) · kirish", "Университет Малайя (UM) · вход"),
+        "Eriang87", "CC BY-SA 3.0", "https://creativecommons.org/licenses/by-sa/3.0/"),
+ "cn": (_WM + "%E6%B8%85%E5%8D%8E%E5%9B%AD%E5%B9%BF%E5%9C%BA.JPG?width=960", "%E6%B8%85%E5%8D%8E%E5%9B%AD%E5%B9%BF%E5%9C%BA.JPG",
+        L("Sinxua universiteti · Úlken auditoriya (Beyjing)", "Tsinghua University · Grand Auditorium (Beijing)", "Tsinghua universiteti · Katta auditoriya (Pekin)", "Университет Цинхуа · Большая аудитория (Пекин)"),
+        "Charlie Fong", "CC BY 2.5", "https://creativecommons.org/licenses/by/2.5/"),
+}
+PH_W = L("Foto", "Photo", "Foto", "Фото")
+PH_SRC = L("Fotolar Wikimedia Commons tan, avtorları hám licenziyaları hár fotonıń astında kórsetilgen. Bayraqlar: flagcdn.com.",
+           "Photos from Wikimedia Commons; the author and licence are shown under each photo. Flags: flagcdn.com.",
+           "Fotolar Wikimedia Commons’dan, mualliflari va litsenziyalari har bir foto ostida ko‘rsatilgan. Bayroqlar: flagcdn.com.",
+           "Фото с Wikimedia Commons; автор и лицензия указаны под каждым снимком. Флаги: flagcdn.com.")
+
+
+def _flag(c, w=28):
+    return (f'<img class="ks-fl" src="https://flagcdn.com/w80/{c}.png" width="{w}" height="{round(w * .7)}" alt="{c.upper()}" '
+            f'loading="lazy" decoding="async" referrerpolicy="no-referrer">')
+
+
+def _flags(k, w=28):
+    return "".join(_flag(c, w) for c in FLAGS[k])
+
+
+def _photo(k, i, big=False):
+    src, file, cap, who, lic, lurl = PHOTOS[k]
+    lic = lic[i] if isinstance(lic, tuple) else lic
+    lt = f'<a href="{lurl}" target="_blank" rel="noopener license">{lic}</a>' if lurl else lic
+    return (f'<figure class="ks-photo{" big" if big else ""}" style="--c:{C[k]}"><a href="https://commons.wikimedia.org/wiki/File:{file}" target="_blank" rel="noopener">'
+            f'<img src="{src}" alt="{_html.escape(cap[i])}" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.closest(\'figure\').remove()"></a>'
+            f'<figcaption><span class="ks-pfl">{_flags(k, 22)}</span><b>{cap[i]}</b><small>{PH_W[i]}: {who} · {lt} · Wikimedia Commons</small></figcaption></figure>')
+
+
 def _chip(k, txt=None):
-    return f'<span class="ks-chip" style="--c:{C[k]}">{txt or k.upper()}</span>'
+    return f'<span class="ks-chip" style="--c:{C[k]}">{_flag(FLAGS[k][0], 18)}{txt or k.upper()}</span>'
 
 
 def _gates(gs, c, i):
@@ -477,18 +523,20 @@ def _onepage_svg():
 
 def lesson(i, up, href, tg="mr_successor"):
     esc = _html.escape
-    chips = "".join(f'<div class="cuhs" style="--c:{C[k]}"><b>{n[i]}</b></div>' for k, n, tag, q in SYSTEMS)
+    chips = "".join(f'<div class="cuhs" style="--c:{C[k]}">{_flags(k, 26)}<b>{n[i]}</b></div>' for k, n, tag, q in SYSTEMS)
+    mosaic = '<div class="ks-mosaic" aria-hidden="true">' + "".join(
+        f'<img src="{PHOTOS[k][0]}" alt="" loading="eager" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">' for k in ("uk", "us", "cn", "sg", "my")) + '</div>'
     hero = (course_badge(i, href, "1.2")
             + f'<div class="ks-hero"><span class="cueb" style="color:{BLUE};background:color-mix(in srgb,{BLUE} 10%,transparent)">{_svg(ICON[0], 16)} {T["eb"][i]}</span>'
-            f'<h2>{T["h"][i]}</h2><p>{T["lead"][i]}</p><div class="cuhsys">{chips}</div></div>')
+            f'<div class="ks-hgrid"><div><h2>{T["h"][i]}</h2><p>{T["lead"][i]}</p></div>{mosaic}</div><div class="cuhsys">{chips}</div></div>')
     toc_items = [("five", T["s1"]), ("tracks", T["s2"]), ("compare", T["s3"]), ("uzbekistan", T["s4"]), ("dates", T["s5"]), ("tips", T["s6"]),
                  ("sop", T["s7"]), ("calendar", L("Kalendar", "Calendar", "Kalendar", "Календарь")), ("roadmap", T["s9"]), ("cases", T["s10"]), ("glossary", T["s11"])]
     toc = '<nav class="ks-toc" aria-label="Contents">' + "".join(f'<a href="#{a}">{n + 1}. {t[i]}</a>' for n, (a, t) in enumerate(toc_items)) + '</nav>'
 
-    cards = "".join(f'<article class="ks-sys" style="--c:{C[k]}"><span class="ks-flag">{k.upper()}</span><span class="ks-tag">{tag[i]}</span><h3>{n[i]}</h3><p>{q[i]}</p></article>' for k, n, tag, q in SYSTEMS)
+    cards = "".join(f'<article class="ks-sys" style="--c:{C[k]}"><span class="ks-flags">{_flags(k, 40)}</span><span class="ks-tag">{tag[i]}</span><h3>{n[i]}</h3><p>{q[i]}</p></article>' for k, n, tag, q in SYSTEMS)
     s1 = f'<p class="ks-part">{T["p1"][i]}</p><section class="cusec" id="five"><h2>{T["s1"][i]}</h2><p class="culead">{T["s1p"][i]}</p><div class="ks-syss">{cards}</div></section>'
 
-    tabs = "".join(f'<button type="button" role="tab" class="ks-tab" data-t="{k}" style="--c:{C[k]}" aria-selected="{"true" if k == "us" else "false"}">{n[i]}</button>' for k, n, tag, q in SYSTEMS)
+    tabs = "".join(f'<button type="button" role="tab" class="ks-tab" data-t="{k}" style="--c:{C[k]}" aria-selected="{"true" if k == "us" else "false"}">{_flags(k, 22)}{n[i]}</button>' for k, n, tag, q in SYSTEMS)
     panels = ""
     for k, *_ in SYSTEMS:
         title, core, gates, acts, warn, table = TRACKS[k]
@@ -504,17 +552,17 @@ def lesson(i, up, href, tg="mr_successor"):
             body += f'<ul class="cuact" style="--c:{c}">' + "".join(f'<li>{a[i]}</li>' for a in acts) + '</ul>'
         if warn:
             body += f'<p class="cunote">{warn[i]}</p>'
-        panels += f'<div class="ks-panel" role="tabpanel" data-t="{k}" style="--c:{c}"{"" if k == "us" else " hidden"}><h3 class="ks-ph">{title[i]}</h3>{body}</div>'
+        panels += f'<div class="ks-panel" role="tabpanel" data-t="{k}" style="--c:{c}"{"" if k == "us" else " hidden"}><h3 class="ks-ph">{title[i]}</h3><div class="ks-pgrid"><div>{body}</div>{_photo(k, i)}</div></div>'
     s2 = f'<section class="cusec" id="tracks"><h2>{T["s2"][i]}</h2><p class="culead">{T["s2p"][i]}</p><div class="ks-tabs" role="tablist">{tabs}</div>{panels}</section>'
 
-    th = "".join(f'<th scope="col" style="--c:{C[k]}">{n[i]}</th>' for k, n, tag, q in SYSTEMS)
+    th = "".join(f'<th scope="col" style="--c:{C[k]}"><span class="ks-thf">{_flags(k, 24)}</span>{n[i]}</th>' for k, n, tag, q in SYSTEMS)
     tb = "".join(f'<tr><th scope="row">{r[0][i]}</th>' + "".join(f'<td>{x[i]}</td>' for x in r[1:]) + '</tr>' for r in MATRIX)
     tk = "".join(f'<li><b>{h[i]}</b><p>{t[i]}</p></li>' for h, t in TAKE)
     s3 = (f'<section class="cusec" id="compare"><h2>{T["s3"][i]}</h2><div class="cutw"><table class="cutab ks-mx"><thead><tr><th>{T["dim"][i]}</th>{th}</tr></thead><tbody>{tb}</tbody></table></div>'
           f'<h3>{T["take"][i]}</h3><ol class="ks-take">{tk}</ol></section>')
 
-    uz = "".join(f'<article class="ks-uz" style="--c:{C[k]}"><h3>{n[i]}</h3><p>{t[i]}</p></article>' for k, n, t in UZ)
-    s4 = f'<section class="cusec" id="uzbekistan"><h2>{T["s4"][i]}</h2><p class="culead">{T["s4p"][i]}</p><div class="ks-uzs">{uz}</div><p class="cunote">{UZ_NOTE[i]}</p></section>'
+    uz = "".join(f'<article class="ks-uz" style="--c:{C[k]}"><h3>{_flags(k, 26)} {n[i]}</h3><p>{t[i]}</p></article>' for k, n, t in UZ)
+    s4 = f'<section class="cusec" id="uzbekistan"><h2>{_flag("uz", 36)} {T["s4"][i]}</h2><p class="culead">{T["s4p"][i]}</p><div class="ks-uzs">{uz}</div><p class="cunote">{UZ_NOTE[i]}</p></section>'
 
     dr = "".join(f'<tr><th scope="row">{w[i]}</th><td>{_chip(k)}</td><td>{t[i]}</td></tr>' for w, k, t in DATES)
     s5 = (f'<section class="cusec" id="dates"><h2>{T["s5"][i]}</h2><p class="culead">{T["s5p"][i]}</p><div class="cutw"><table class="cutab ks-dt">'
@@ -561,7 +609,7 @@ def lesson(i, up, href, tg="mr_successor"):
     cta = (f'<div class="cscta"><div><h2>{CUA.T["ask"][i]}</h2><p>{CUA.T["askp"][i]}</p></div><p class="btns">'
            f'<a class="btn p" href="https://t.me/{tg}" rel="noopener" target="_blank">{_svg(CUA.I_TG)} Telegram</a>'
            f'<a class="btn s" href="{href(SUB)}">{NAME[i]} →</a></p></div>'
-           + _share(i, LSUB, T["h"][i]) + f'<p class="note cusrc">{T["src"][i]}</p>'
+           + _share(i, LSUB, T["h"][i]) + f'<p class="note cusrc">{T["src"][i]} {PH_SRC[i]}</p>'
            + f'<div class="cucm">{__import__("news").comments(None, i, "course-admissions")}</div>')
 
     js = ("<script>(function(){var b=document.querySelectorAll('.ks-tab'),p=document.querySelectorAll('.ks-panel');"
