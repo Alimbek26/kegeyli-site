@@ -68,45 +68,39 @@ jobs:
           aws s3 rm "s3://$BUCKET/tg/_probe.txt" --endpoint-url "https://$R2_ACCOUNT_ID.r2.cloudflarestorage.com" --only-show-errors
           rm probe.txt
 
-      - name: Copy new posts from Telegram
-        id: imp
-        run: |
-          if [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ "${{ inputs.backfill }}" = "true" ]; then
-            python3 _src/tgimport.py --backfill --minutes 270
-          else
-            python3 _src/tgimport.py --backfill --minutes 60
-          fi
-
-      - name: Upload photos to R2
-        run: |
-          set -euo pipefail
-          EP="https://$R2_ACCOUNT_ID.r2.cloudflarestorage.com"
-          if [ -d out/r2/tg ]; then
-            n=$(find out/r2/tg -type f | wc -l); size=$(du -sh out/r2/tg | cut -f1)
-            echo "Uploading $n files ($size)"
-            aws s3 cp out/r2/tg "s3://$BUCKET/tg" --recursive --endpoint-url "$EP" --only-show-errors \
-              --content-type image/webp --cache-control "public, max-age=31536000, immutable"
-          fi
-          if [ -s out/hidden-keys.txt ]; then
-            while read -r k; do
-              aws s3 rm "s3://$BUCKET/$k" --recursive --endpoint-url "$EP" --only-show-errors
-            done < out/hidden-keys.txt
-          fi
-
-      - name: Save the posts in the repository
-        id: save
-        run: |
-          set -euo pipefail
-          git config user.name "tg-news bot"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add _src/data/tg
-          git diff --cached --quiet && exit 0
-          git commit -q -m "News archive: new posts from Telegram"
-          for k in 1 2 3; do git pull -q --rebase && git push -q && break; sleep 5; done
-          echo "pushed=true" >> "$GITHUB_OUTPUT"
-
-      - name: Rebuild the website
-        if: steps.save.outputs.pushed == 'true'
+      # Works in batches of 500 posts: copy → upload photos → save → rebuild the site, then the next 500,
+      # so the archive grows on the website during a long first import and a problem never loses more than one batch.
+      - name: Copy posts in batches of 500 and publish each batch
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh workflow run build.yml --ref main
+        run: |
+          set -uo pipefail
+          EP="https://$R2_ACCOUNT_ID.r2.cloudflarestorage.com"
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ "${{ inputs.backfill }}" = "true" ]; then BUDGET=290; else BUDGET=60; fi
+          START=$(date +%s)
+          git config user.name "tg-news bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          for batch in $(seq 1 60); do
+            LEFT=$(( BUDGET - ( $(date +%s) - START ) / 60 ))
+            [ "$LEFT" -lt 8 ] && { echo "Time is up for this run; the next run continues."; break; }
+            rm -rf out; echo "::group::Batch $batch ($LEFT min left)"
+            python3 _src/tgimport.py --backfill --max-new 500 --minutes $(( LEFT - 5 )) || echo "::warning::importer exited with an error"
+            echo "::endgroup::"
+            if [ -d out/r2/tg ]; then
+              echo "Uploading $(find out/r2/tg -type f | wc -l) photo files ($(du -sh out/r2/tg | cut -f1))"
+              aws s3 cp out/r2/tg "s3://$BUCKET/tg" --recursive --endpoint-url "$EP" --only-show-errors \
+                --content-type image/webp --cache-control "public, max-age=31536000, immutable" \
+                || { echo "::error::Photo upload failed; this batch is not saved and will be copied again next time."; exit 1; }
+            fi
+            if [ -s out/hidden-keys.txt ]; then
+              while read -r k; do aws s3 rm "s3://$BUCKET/$k" --recursive --endpoint-url "$EP" --only-show-errors; done < out/hidden-keys.txt
+            fi
+            git add _src/data/tg
+            if ! git diff --cached --quiet; then
+              ADDED=$(grep -m1 '^added=' out/result.env 2>/dev/null | cut -d= -f2)
+              git commit -q -m "News archive: ${ADDED:-new} posts from Telegram (batch $batch)"
+              for k in 1 2 3; do git pull -q --rebase && git push -q && break; sleep 5; done
+              gh workflow run build.yml --ref main || true
+            fi
+            grep -q '^more=true' out/result.env 2>/dev/null || { echo "All posts copied."; break; }
+          done

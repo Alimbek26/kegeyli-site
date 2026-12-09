@@ -140,6 +140,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--backfill", action="store_true", help="also walk back to the first post of the channel")
     ap.add_argument("--minutes", type=float, default=150, help="stop (and save) after this many minutes")
+    ap.add_argument("--max-new", type=int, default=0, help="stop after this many new posts (0 = no limit), so they can be published in batches")
     ap.add_argument("--recheck", type=int, default=3, help="pages of newest posts to read again for edits")
     a = ap.parse_args()
     t0 = time.time()
@@ -177,6 +178,9 @@ def main():
             if not got:
                 return None
             take(got)
+            if a.max_new and added >= a.max_new:
+                print(f"Batch of {added} new posts done, saving.")
+                return got[0]["id"]
             oldest = got[0]["id"]; n += 1
             if oldest <= 1 or (stop_at is not None and oldest <= stop_at) or (pages and n >= pages):
                 return oldest if oldest > 1 else None
@@ -222,8 +226,11 @@ def main():
           f"(forwarded/service/empty), {round((time.time() - t0) / 60, 1)} min.")
     with open(os.path.join(OUT, "..", "hidden-keys.txt"), "w") as f:  # photos of hidden posts: the workflow deletes them from R2
         f.write("".join(f"tg/{h}/\n" for h in sorted(hide)))
-    with open(os.environ.get("GITHUB_OUTPUT", os.devnull), "a") as f:
-        f.write(f"changed={'true' if added or changed else 'false'}\n")
+    more = bool(a.backfill and not state.get("complete") and added)
+    for dest in (os.environ.get("GITHUB_OUTPUT", os.devnull), os.path.join(OUT, "..", "result.env")):
+        os.makedirs(os.path.dirname(os.path.abspath(dest)), exist_ok=True)
+        with open(dest, "a") as f:
+            f.write(f"changed={'true' if added or changed else 'false'}\nmore={'true' if more else 'false'}\nadded={added}\n")
 
 
 if __name__ == "__main__":
