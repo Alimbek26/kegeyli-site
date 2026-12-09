@@ -226,6 +226,7 @@ T = {
  "s_found": L("{n} jańalıq tabıldı", "{n} posts found", "{n} ta yangilik topildi", "Найдено: {n}"),
  "s_none": L("Hesh nárse tabılmadı. Basqa sózdi sınap kóriń.", "Nothing found. Try another word.", "Hech narsa topilmadi. Boshqa so‘zni sinab ko‘ring.", "Ничего не найдено. Попробуйте другое слово."),
  "s_load": L("Arxiv júklenbekte…", "Loading the archive…", "Arxiv yuklanmoqda…", "Загрузка архива…"),
+ "s_ai": L("Tek jaqsılanǵanlar", "Improved only", "Faqat yaxshilanganlar", "Только улучшенные"),
  "s_more": L("Jáne kórsetiw", "Show more", "Yana ko‘rsatish", "Показать ещё"),
  "s_tip": L("Bir neshe sóz jazsańız, hámmesi bar jańalıqlar shıǵadı. Arnawlı hárıpler (á, ı, ń, ǵ…) shárt emes.",
             "Several words find posts containing all of them. Special letters (á, ı, ń, ǵ…) are optional.",
@@ -422,7 +423,7 @@ def index_json():
         txt = " ".join(plain(p.get("html", "")).split())
         if a:  # search finds the improved words too; the result shows the AI title first
             txt = f'{a.get("title", "")}. {a.get("text", "")} {" ".join("#" + t for t in a.get("tags", []))} — {txt}'
-        rows.append([p["id"], p["date"], p.get("time", ""), txt, k])
+        rows.append([p["id"], p["date"], p.get("time", ""), txt, k, 1 if a else 0])
     return _json.dumps({"files": FILES, "posts": rows}, ensure_ascii=False, separators=(",", ":"))
 
 
@@ -434,7 +435,8 @@ def search_page(i, up, href):
             f'<div class="tga-sbar"><label class="vh" for="tgaS">{T["search"][i]}</label>'
             f'<input id="tgaS" type="search" placeholder="{T["s_ph"][i]}" autocomplete="off">'
             f'<select id="tgaY" aria-label="{T["s_all"][i]}"><option value="">{T["s_all"][i]}</option>'
-            + "".join(f'<option>{y}</option>' for y in years) + '</select></div>'
+            + "".join(f'<option>{y}</option>' for y in years) + '</select>'
+            f'<label class="tga-aion"><input type="checkbox" id="tgaA"> ✨ {T["s_ai"][i]} ({len(AI)})</label></div>'
             f'<p id="tgaN" class="tga-count" aria-live="polite">{T["s_load"][i]}</p><div id="tgaR" class="tga-sres"></div>'
             f'<p class="btns"><button type="button" id="tgaM" class="btn s" hidden>{T["s_more"][i]}</button>'
             f'<a class="btn s" href="{href(SUB)}">← {T["back"][i]}</a></p>'
@@ -444,7 +446,7 @@ def search_page(i, up, href):
 
 # Plain JS, no libraries. norm() folds case and Karakalpak/Uzbek letters: "ashiq" finds "Ashıq", "oquvchi" finds "o‘quvchi".
 _SEARCH_JS = r"""
-var q=document.getElementById("tgaS"),yr=document.getElementById("tgaY"),out=document.getElementById("tgaR"),
+var q=document.getElementById("tgaS"),yr=document.getElementById("tgaY"),ai=document.getElementById("tgaA"),out=document.getElementById("tgaR"),
  num=document.getElementById("tgaN"),more=document.getElementById("tgaM"),DATA=null,FILES="",hits=[],shown=0,STEP=30;
 function norm(s){return (s||"").toLowerCase().replace(/ı/g,"i").replace(/[ʻʼ'‘’`]/g,"").normalize("NFD").replace(/[̀-ͯ]/g,"")}
 function esc(s){return s.replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
@@ -458,11 +460,11 @@ function draw(){var words=norm(q.value).split(/\s+/).filter(Boolean),end=Math.mi
   +'<span><small>'+day(p[1])+(p[2]?", "+p[2]:"")+'</small><span>'+snip(p[3],words)+'</span></span></a>'}
  out.insertAdjacentHTML("beforeend",h);shown=end;more.hidden=shown>=hits.length}
 function run(){if(!DATA)return;var words=norm(q.value).split(/\s+/).filter(Boolean),y=yr.value;
- hits=DATA.filter(function(p){if(y&&p[1].slice(0,4)!==y)return false;for(var i=0;i<words.length;i++)if(p._n.indexOf(words[i])<0)return false;return true});
+ hits=DATA.filter(function(p){if(y&&p[1].slice(0,4)!==y)return false;if(ai.checked&&!p[5])return false;for(var i=0;i<words.length;i++)if(p._n.indexOf(words[i])<0)return false;return true});
  out.innerHTML="";shown=0;num.textContent=hits.length?L.s_found.replace("{n}",hits.length):L.s_none;draw();
- try{history.replaceState(null,"","?q="+encodeURIComponent(q.value)+(y?"&y="+y:""))}catch(e){}}
-var t;q.oninput=function(){clearTimeout(t);t=setTimeout(run,200)};yr.onchange=run;more.onclick=draw;
-var u=new URLSearchParams(location.search);if(u.get("q"))q.value=u.get("q");if(u.get("y"))yr.value=u.get("y");
+ try{history.replaceState(null,"","?q="+encodeURIComponent(q.value)+(y?"&y="+y:"")+(ai.checked?"&ai=1":""))}catch(e){}}
+var t;q.oninput=function(){clearTimeout(t);t=setTimeout(run,200)};yr.onchange=run;ai.onchange=run;more.onclick=draw;
+var u=new URLSearchParams(location.search);if(u.get("q"))q.value=u.get("q");if(u.get("y"))yr.value=u.get("y");if(u.get("ai"))ai.checked=true;
 fetch(IDX).then(function(r){return r.json()}).then(function(j){FILES=j.files;DATA=j.posts;DATA.forEach(function(p){p._n=norm(p[3])});run()})
  .catch(function(){num.textContent="⚠"});
 """

@@ -2,6 +2,11 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-09: Archive search: "Improved only" filter
+- Tick "✨ Tek jaqsılanǵanlar" on news/archive/search/ to list only posts with an AI-improved version (link: `?ai=1`).
+  Meant for checking the AI work; can be removed later (`s_ai` in `_src/tgnews.py`).
+- **How to check:** kegeyliqm.uz/news/archive/search/?ai=1 lists 20 posts.
+
 ## 2026-12-09: AI-improved news posts (first 20)
 - Archive posts can now have an improved version in `_src/data/tg/ai.json`: title, short summary (for Google), clean
   text (same facts, no hashtag/link rows), tags and a kind (school | greeting | agency | general | unclear). The page shows
