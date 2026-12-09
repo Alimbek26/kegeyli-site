@@ -11,7 +11,6 @@ Newest first. Each entry: what changed, and how to check it yourself.
   `student-photos.yml` uploads them to R2, writes `_src/student_photos.json`, empties the inbox and rebuilds the site
   (`_src/photo_inbox.py`, rules in `_src/photo-inbox/README.md`). Face-cropped squares are marked `"f": 1` and are
   not zoomed (class `cfx`); the older 8-B photos keep the zoom (`cf`).
-- Not added yet: `Muratbaev_zuxrat.jpg` (a different boy from Muratbaev Zuxratdin; waiting for the right name).
 - **How to check:** Actions → "Student photos to R2" is green and `_src/photo-inbox/` holds only README.md; then open
   kegeyliqm.uz/classes/7-c/: students have round photos; open one student: a large portrait at the top.
 
