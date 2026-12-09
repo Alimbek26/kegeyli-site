@@ -103,4 +103,71 @@ def sections(i, href, ctx):
           "body:JSON.stringify({access_key:" + json.dumps(ctx["KEY"]) + ",subject:'Meeting request (Director) — '+n,from_name:'kegeyliqm.uz',name:n,phone:p,topic:f.mt.value,message:f.mm.value})});"
           "var j=await r.json();ok.textContent=j.success?" + json.dumps(T["f_ok"][i]) + ":" + json.dumps(T["f_err"][i]) + ";if(j.success)f.reset()}catch(x){ok.textContent=" + json.dumps(T["f_err"][i]) + "}b.disabled=false})})();</script>")
     note = f'<p class="lpprevnote">{T["preview"][i]}</p>'
-    return dict(top=note + word, mid=f'<div class="actwo">{career}{awards}</div>{goals}{ach}', side=hours, bottom=f'{form}{js}')
+    return dict(top=note + word, mid=f'{intensive(i, href, ctx.get("up", ""))}<div class="actwo">{career}{awards}</div>{goals}{ach}', side=hours, bottom=f'{form}{js}')
+
+# ---- Professional development: Educational Intensive 2026 (real content, not SAMPLE) ----
+NEWS_SUB = "news/2026-12-09-our-director-completes-the-educational-intensive/"
+INT_PH = "news/2026-12-09-intensiv/"
+INT = {
+ "eb": ("Malaka asırıw · 2026", "Professional development · 2026", "Malaka oshirish · 2026", "Повышение квалификации · 2026"),
+ "h": ("Ózbekstan bilim beriw shólkemleri basshıları ushın Bilimlendiriw intensivi", "Educational Intensive for school leaders of Uzbekistan",
+       "O‘zbekiston ta’lim tashkilotlari rahbarlari uchun Ta’lim intensivi", "Образовательный интенсив для руководителей образовательных организаций Узбекистана"),
+ "p": ("Mektep direktorı Feruza Nizamatdinova TMD mámleketleriniń innovaciyalıq birge islesiw Mámleketleraralıq baǵdarlaması janındaǵı Bilimlendiriw hám akseleraciya kompetenciyalar orayı shólkemlestirgen intensivti tabıslı tamamladı. "
+       "Ol «Basshı mektebi: bilim beriw shólkemin rawajlandırıwdı basqarıwdıń zamanagóy ámeliyatları» baǵdarlaması boyınsha oqıp, Rossiya Federaciyasınıń malaka asırıw haqqındaǵı gúwalıǵın aldı.",
+       "Our director Feruza Nizamatdinova successfully completed the Intensive run by the CIS Competence Centre for Education and Acceleration of the Interstate Programme for Innovation Cooperation. "
+       "She studied on the programme “School of Leadership: modern practices in managing the development of an educational organisation” and received a Russian Federation certificate of professional development.",
+       "Maktab direktori Feruza Nizamatdinova MDH davlatlarining innovatsion hamkorlik Davlatlararo dasturi huzuridagi Ta’lim va akseleratsiya kompetensiyalar markazi tashkil etgan intensivni muvaffaqiyatli tamomladi. "
+       "U «Rahbar maktabi: ta’lim tashkiloti rivojlanishini boshqarishning zamonaviy amaliyotlari» dasturi bo‘yicha o‘qib, Rossiya Federatsiyasining malaka oshirish to‘g‘risidagi guvohnomasini oldi.",
+       "Директор школы Феруза Низаматдинова успешно прошла Образовательный интенсив Центра компетенций в сфере образования и акселерации Межгосударственной программы инновационного сотрудничества СНГ. "
+       "Она обучалась по программе «Школа руководителя: современные практики управления развитием образовательной организации» и получила удостоверение о повышении квалификации Российской Федерации."),
+ "stats": [("32", ("akademiyalıq saat", "academic hours", "akademik soat", "академических часа")),
+           ("19", ("kún oqıw", "days of study", "kun o‘qish", "дней обучения")),
+           ("2", ("bólim: onlayn + ámeliy", "parts: online + in person", "qism: onlayn + amaliy", "части: онлайн + очно")),
+           ("6", ("Rossiyalı ekspert", "Russian experts", "rossiyalik ekspert", "экспертов из России"))],
+ "tl": [("16–29.11", ("Teoriya · onlayn platformada", "Theory · online platform", "Nazariya · onlayn platformada", "Теория · онлайн-платформа"),
+                     ("Basqarıw, oqıw hám tárbiya jumısı boyınsha video sabaqlar hám materiallar", "Recorded lectures and materials on management, teaching and upbringing",
+                      "Boshqaruv, o‘quv va tarbiya ishi bo‘yicha video darslar va materiallar", "Видеолекции и материалы по управлению, учебной и воспитательной работе")),
+        ("2–4.12", ("Ámeliyat · Tashkent", "Practice · Tashkent", "Amaliyot · Toshkent", "Практика · Ташкент"),
+                   ("Gercen atındaǵı Rossiya mámleketlik pedagogikalıq universitetiniń Tashkent filialında seminarlar hám toparlıq jumıs",
+                    "Workshops and group work at the Tashkent branch of Herzen State Pedagogical University of Russia",
+                    "Gersen nomidagi Rossiya davlat pedagogika universitetining Toshkent filialida seminarlar va guruh ishlari",
+                    "Семинары и групповая работа в Ташкентском филиале РГПУ им. А. И. Герцена")),
+        ("4.12", ("Attestaciya hám gúwalıq", "Assessment and certificate", "Attestatsiya va guvohnoma", "Аттестация и удостоверение"),
+                 ("Juwmaqlawshı attestaciya, gúwalıq hám sertifikattıń saltanatlı túrde tapsırılıwı", "Final assessment and the formal presentation of certificates",
+                  "Yakuniy attestatsiya, guvohnoma va sertifikatning tantanali topshirilishi", "Итоговая аттестация и торжественное вручение документов"))],
+ "org": ("Shólkemlestiriwshiler: TMD Bilimlendiriw hám akseleraciya kompetenciyalar orayı · Rossotrudnichestvo hám onıń Ózbekstandaǵı wákilxanası · Rossiya Federaciyasınıń Ózbekstandaǵı Elshixanası · Gercen atındaǵı RMPU Tashkent filialı",
+         "Organisers: CIS Competence Centre for Education and Acceleration · Rossotrudnichestvo and its office in Uzbekistan · Embassy of the Russian Federation in Uzbekistan · Tashkent branch of Herzen University",
+         "Tashkilotchilar: MDH Ta’lim va akseleratsiya kompetensiyalar markazi · Rossotrudnichestvo va uning O‘zbekistondagi vakolatxonasi · Rossiya Federatsiyasining O‘zbekistondagi elchixonasi · Gersen nomidagi RDPU Toshkent filiali",
+         "Организаторы: Центр компетенций в сфере образования и акселерации СНГ · Россотрудничество и его представительство в Узбекистане · Посольство Российской Федерации в Узбекистане · Ташкентский филиал РГПУ им. Герцена"),
+ "docs": ("Alınǵan hújjetler", "Documents received", "Olingan hujjatlar", "Полученные документы"),
+ "d1": ("Malaka asırıw haqqında gúwalıq · 32 saat", "Certificate of professional development · 32 h", "Malaka oshirish guvohnomasi · 32 soat", "Удостоверение о повышении квалификации · 32 ч"),
+ "d2": ("Intensivke qatnasıw sertifikatı", "Certificate of participation", "Intensivda ishtirok sertifikati", "Сертификат участника интенсива"),
+ "ph": ("Intensivten kórinisler", "Moments from the Intensive", "Intensivdan lavhalar", "Моменты интенсива"),
+ "cap": [("Gúwalıqtıń tapsırılıwı", "Receiving the certificate", "Guvohnomaning topshirilishi", "Вручение удостоверения"),
+         ("Gúwalıq hám sertifikat penen", "With her certificates", "Guvohnoma va sertifikat bilan", "С удостоверением и сертификатом"),
+         ("Gercen universiteti filialında", "At the Herzen University branch", "Gersen universiteti filialida", "В филиале университета Герцена"),
+         ("Kásiplesler menen", "With fellow school leaders", "Hamkasblar bilan", "С коллегами")],
+ "more": ("Tolıq jańalıq hám fotosúwretler", "Full story and photos", "To‘liq yangilik va suratlar", "Полная новость и фото"),
+ "nav": ("Malaka asırıw", "Development", "Malaka oshirish", "Повышение квалификации"),
+}
+I_SPARK = '<path d="M12 3l1.900 5.100L19 10l-5.100 1.900L12 17l-1.900-5.100L5 10l5.100-1.900z"/><path d="M19 15l.800 2.200L22 18l-2.200.800L19 21l-.800-2.200L16 18l2.200-.800z"/>'
+I_DOC = '<path d="M7 3h8l4 4v14H7z"/><path d="M15 3v4h4M10 12h6M10 16h6"/>'
+
+def intensive(i, href, up):
+    T = INT
+    st = "".join(f'<div><b>{n}</b><span>{l[i]}</span></div>' for n, l in T["stats"])
+    tl = "".join(f'<li><span class="lpin-d">{d}</span><div><b>{h[i]}</b><small>{t[i]}</small></div></li>' for d, h, t in T["tl"])
+    def doc(img, lab):
+        return (f'<button type="button" class="lpin-doc" data-lfb="{up}photos/certs/{img}.jpg" data-cap="{lab[i]}" aria-label="{lab[i]}">'
+                f'<img src="{up}photos/certs/{img}-t.jpg" alt="" loading="lazy" decoding="async"><span>{_svg(I_DOC, 15)} {lab[i]}</span></button>')
+    docs = doc("nizamatdinova-intensiv-udostoverenie-2026", T["d1"]) + doc("nizamatdinova-intensiv-sertifikat-2026", T["d2"])
+    phs = "".join(f'<button type="button" class="lpin-ph{" big" if k == 0 else ""}" data-lfb="{up}photos/{INT_PH}{n}.jpg" data-cap="{c[i]}" aria-label="{c[i]}">'
+                  f'<img src="{up}photos/{INT_PH}{n}{"" if k == 0 else "-t"}.jpg" alt="" loading="lazy" decoding="async"><span>{c[i]}</span></button>'
+                  for k, (n, c) in enumerate(zip((1, 2, 3, 5), T["cap"])))
+    return (f'<section class="lpin" id="lp-int"><div class="lpin-top"><div class="lpin-txt"><span class="lpin-eb">{_svg(I_SPARK, 15)} {T["eb"][i]}</span>'
+            f'<h2>{T["h"][i]}</h2><p>{T["p"][i]}</p><div class="lpin-st">{st}</div></div>'
+            f'<div class="lpin-docs"><h4>{T["docs"][i]}</h4>{docs}</div></div>'
+            f'<ol class="lpin-tl">{tl}</ol>'
+            f'<h4 class="lpin-h4">{T["ph"][i]}</h4><div class="lpin-phs">{phs}</div>'
+            f'<p class="lpin-org">{T["org"][i]}</p>'
+            f'<p class="btns"><a class="btn p" href="{href(NEWS_SUB)}">{T["more"][i]} →</a></p></section>')

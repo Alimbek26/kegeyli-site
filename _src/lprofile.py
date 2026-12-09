@@ -329,12 +329,12 @@ def body(sub, lang, up, href, ctx):
     if tj is not None:
         tlink = (f'<a class="card lpteach" href="{href(TP.sub_of(tj))}"><span>{_svg(I_BOOK, 22)}</span><div><b>{X["teaches"][i]}</b>'
                  f'<small>{X["tprof"][i]} →</small></div></a>')
-    D = DIR.sections(i, href, dict(ctx, name=esc(nm))) if r == "director" else dict(top="", mid="", side="", bottom="")
+    D = DIR.sections(i, href, dict(ctx, name=esc(nm), up=up)) if r == "director" else dict(top="", mid="", side="", bottom="")
     sem = _SEM.for_person("lead:" + LEADERS[n][0], lang, href, TP.sub_of, sub_of)
     if sem:
         sem = f'<section class="tpsec" id="lp-sem">{sem}</section>'
     nav = [("tp-contact", X["ct_h"][i] if "ct_h" in X else TP.X["ct_h"][i], I_PHONE)] + ([("lp-duty", X["nav_duty"][i], I_OK)] if (duty or resp) else []) + \
-          ([("lp-about", X["nav_about"][i], I_INFO)] if (about or certw) else []) + ([("lp-sem", X["nav_sem"][i], I_BOOK)] if sem else []) + [("lp-org", X["nav_org"][i], I_ORG)]
+          ([("lp-about", X["nav_about"][i], I_INFO)] if (about or certw) else []) + ([("lp-int", DIR.INT["nav"][i], I_BOOK)] if r == "director" else []) + ([("lp-sem", X["nav_sem"][i], I_BOOK)] if sem else []) + [("lp-org", X["nav_org"][i], I_ORG)]
     nav = '<nav class="tpnav">' + "".join(f'<a href="#{a_}">{_svg(ic, 16)} {t_}</a>' for a_, t_, ic in nav) + '</nav>'
     side = about + tlink + D["side"]
     if resp:

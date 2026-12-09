@@ -2,6 +2,18 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-09: Director's profile: Educational Intensive 2026 + news post in 4 languages
+- **Director's profile** (leadership/feruza-nizamatdinova/): new "Qualifications & certificates" block (chips also show on the
+  Leadership page card) with her two documents: the Russian Federation certificate of professional development (32 academic hours,
+  "School of Leadership") and the certificate of participation. Both photos were straightened, cropped and sharpened.
+- New section **"Educational Intensive for school leaders of Uzbekistan"** (`DIR.intensive`, styles `lpin-`): short story, 4 figures,
+  timeline (16–29 Nov online, 2–4 Dec Tashkent, 4 Dec certificates), document cards and a photo mosaic; all pictures open larger.
+  New menu chip "Development". Content in `_src/director.py` (`INT`), credentials in `_src/lfeat.py` (`CREDS`, new options
+  `agent=False` and `priv`).
+- **News post** (news/2026-12-09-our-director-completes-the-educational-intensive/) in all 4 languages, 7 photos + both documents.
+- Photos: photos/news/2026-12-09-intensiv/, photos/certs/nizamatdinova-intensiv-*.jpg (about 2 MB in total).
+- How to check: open the director's profile, click "Development" and tap a certificate; open the News page — the post is on top.
+
 ## 2026-12-09: Counsellor course in course style (lesson checks, progress, Module 1 test, results for the certificate)
 - **Each lesson ends with a 5-question check** (1.1 on curricula/, 1.2 on course/admissions/): pick an answer, see at once if it is
   right, with an explanation; then "Next lesson". 4 of 5 correct = lesson done.

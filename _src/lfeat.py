@@ -65,6 +65,23 @@ CREDS = {
    ("web", "#2f8f5b", ("kegeyliqm.uz saytınıń administratorı", "Administrator of kegeyliqm.uz", "kegeyliqm.uz sayti administratori", "Администратор сайта kegeyliqm.uz"),
     ("Domen dizimge alınǵan: dekabr 2024", "Domain registered December 2024", "Domen ro‘yxatdan o‘tgan: 2024-yil dekabr", "Домен зарегистрирован в декабре 2024"), "2024", "certs/kegeyliqm-domain-2024"),
   ]),
+ "Feruza Nizamatdinova": dict(agent=False, priv=("Hújjetler túp nusqadan alınǵan, tek kesip alınıp, anıqlıǵı jaqsılanǵan.", "Photographed from the originals; only cropped and sharpened.",
+                                                  "Hujjatlar asl nusxadan olingan, faqat kesilib, aniqligi oshirilgan.", "Сняты с оригиналов; только обрезаны и улучшена чёткость."),
+  chips=[("award", "#1f5fbf", ("Malaka asırıw · 32 saat", "Professional development · 32 h", "Malaka oshirish · 32 soat", "Повышение квалификации · 32 ч")),
+         ("cap", "#a3202c", ("Basshı mektebi · 2026", "School of Leadership · 2026", "Rahbar maktabi · 2026", "Школа руководителя · 2026")),
+         ("globe", "#0b7a8f", ("TMD bilimlendiriw intensivi", "CIS Educational Intensive", "MDH ta’lim intensivi", "Образовательный интенсив СНГ"))],
+  items=[
+   ("award", "#1f5fbf", ("Malaka asırıw haqqında gúwalıq", "Certificate of professional development", "Malaka oshirish to‘g‘risida guvohnoma", "Удостоверение о повышении квалификации"),
+    ("«Basshı mektebi: bilim beriw shólkemin rawajlandırıwdı basqarıwdıń zamanagóy ámeliyatları» · 32 akademiyalıq saat · 16.11–04.12.2026",
+     "“School of Leadership: modern practices in managing the development of an educational organisation” · 32 academic hours · 16 Nov – 4 Dec 2026",
+     "«Rahbar maktabi: ta’lim tashkiloti rivojlanishini boshqarishning zamonaviy amaliyotlari» · 32 akademik soat · 16.11–04.12.2026",
+     "«Школа руководителя: современные практики управления развитием образовательной организации» · 32 академических часа · 16.11–04.12.2026"),
+    "2026", "certs/nizamatdinova-intensiv-udostoverenie-2026"),
+   ("cap", "#a3202c", ("Bilimlendiriw intensivine qatnasıw sertifikatı", "Certificate of participation: Educational Intensive", "Ta’lim intensivida ishtirok sertifikati", "Сертификат участника образовательного интенсива"),
+    ("Ózbekstan bilim beriw shólkemleriniń basshıları hám orınbasarları ushın · Tashkent, 4-dekabr 2026", "For heads of educational organisations of Uzbekistan and their deputies · Tashkent, 4 December 2026",
+     "O‘zbekiston ta’lim tashkilotlari rahbarlari va o‘rinbosarlari uchun · Toshkent, 4-dekabr 2026", "Для руководителей образовательных организаций Узбекистана и их заместителей · Ташкент, 4 декабря 2026"),
+    "2026", "certs/nizamatdinova-intensiv-sertifikat-2026"),
+  ]),
 }
 
 # Teacher profiles (keyed by the teacher's page slug): same credential tiles + certificate wall, no IELTS agent block.
@@ -109,7 +126,7 @@ def _tile(it, i, up):
 
 def wall(la, i, up, priv=None):
     """Certificate thumbnails that open larger (redacted copies)."""
-    c = CREDS[la]; out = ""
+    c = CREDS[la]; out = ""; priv = priv or c.get("priv")
     for ic, col, t, d, y, img in c["items"]:
         if not img:
             continue
@@ -170,5 +187,5 @@ def agent(i, up, ielts_href, tg="mr_successor"):
 def section(la, i, up, href):
     """Full-width block for the person's own profile page: credential tiles + certificate wall."""
     tiles = "".join(_tile(it, i, up) for it in CREDS[la]["items"])
-    return (f'<section class="card lfprof" id="lp-about"><h3>{_svg(I["shield"], 20)} {T["creds"][i]}</h3>{chips(la, i)}{agent(i, up, href("ielts/"))}'
+    return (f'<section class="card lfprof" id="lp-about"><h3>{_svg(I["shield"], 20)} {T["creds"][i]}</h3>{chips(la, i)}{agent(i, up, href("ielts/")) if CREDS[la].get("agent", True) else ""}'
             f'<ul class="lfgrid">{tiles}</ul>{wall(la, i, up)}</section>{lb(i)}')
