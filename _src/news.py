@@ -27,7 +27,7 @@ EMPTY = ("Jańalıqlar tez arada.", "News coming soon.", "Yangiliklar tez orada.
 TG_BTN = ("Telegram kanalımız", "Our Telegram channel", "Telegram kanalimiz", "Наш Telegram-канал")
 ALL = ("Barlıq jańalıqlar", "All news", "Barcha yangiliklar", "Все новости")
 NEWS = [
- dict(date="2026-12-10", tag="event", photo="news/hungary-embassy-meeting-2026.jpg",
+ dict(date="2026-12-10", tag="event", photo="news/2026-12-10-vengriya/hero.jpg", focus="75% 55%",
   link="abroad/hungary/", link_t=("Stipendium Hungaricum qollanbası", "Stipendium Hungaricum guide", "Stipendium Hungaricum qo‘llanmasi", "Гид по Stipendium Hungaricum"),
   link2="events/speakers/jozsef-rozsa/", link2_t=("Elshiniń profili", "Ambassador’s profile", "Elchi profili", "Профиль посла"),
   card=("Vengriya Elshisi menen ushırasıw: Stipendium Hungaricum", "Meeting with the Ambassador of Hungary: Stipendium Hungaricum", "Vengriya elchisi bilan uchrashuv: Stipendium Hungaricum", "Встреча с Послом Венгрии: Stipendium Hungaricum"),

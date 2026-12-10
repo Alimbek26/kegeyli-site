@@ -596,6 +596,9 @@ a.sjc{text-decoration:none;color:inherit}.sjc{position:relative;display:block;pa
 @media(prefers-reduced-motion:reduce){.ptrack{animation:none}.pmar{overflow-x:auto}.ptrack[aria-hidden]{display:none}}
 .pitem{border:0!important;background:none!important;box-shadow:none!important;padding:0 18px!important;height:92px!important;min-width:0!important}.pitem:hover{transform:scale(1.08)!important}
 .pitem img{height:76px!important;max-width:200px;filter:grayscale(.6);opacity:.9}.pitem:hover img{filter:none;opacity:1}
+.pl-d{display:none!important}
+:root[data-theme=dark] .pl-d{display:inline-block!important}:root[data-theme=dark] .pl-l{display:none!important}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .pl-d{display:inline-block!important}:root:not([data-theme=light]) .pl-l{display:none!important}}
 :root[data-theme=dark] .pinv img{filter:brightness(0) invert(1)!important;opacity:.9}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]) .pinv img{filter:brightness(0) invert(1)!important;opacity:.9}}
 .pitem{width:176px;min-width:176px!important;justify-content:center;padding:0 12px!important}.pitem img{width:150px;height:76px!important;max-width:none;object-fit:contain}

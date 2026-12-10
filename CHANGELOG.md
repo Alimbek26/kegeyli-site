@@ -2,6 +2,13 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-10 (8): Embassy logo in dark mode and bigger; meeting photo
+- Embassy of Hungary logo redrawn more compact (emblem + 3 lines of text) so it fills the logo box like the other
+  partners. Dark mode shows a copy with light text (`logo_dark` in partners.py, classes `pl-l`/`pl-d` in style.css),
+  keeping the emblem's colours. Any partner can get a `logo_dark` the same way.
+- The 10 Dec news post now uses the real meeting photo (photos/news/2026-12-10-vengriya/hero.jpg).
+- **How to check:** bottom of the home page in light and dark mode; kegeyliqm.uz/news/ shows the new photo.
+
 ## 2026-12-10 (7): Hungary guide after the meeting
 - `MEET_DONE = True` in `_src/hungary.py`: the guide no longer asks students to sign up. Removed the "Register / send
   questions" buttons, the meeting countdown card, the sign-up section and the question-voting box. The top now reads as

@@ -1,6 +1,6 @@
 # Partner organisations shown in the scrolling strip above the footer.
 # To add one: append a line below. "logo" is a file inside photos/partners/ (PNG/SVG/JPG, ideally with a transparent or white background);
-# leave logo="" to show the name as a badge instead. "url" must be the partner's official website.
+# leave logo="" to show the name as a badge instead. Optional logo_dark="file.png": a copy shown in dark mode (keeps colours, unlike dark=True). "url" must be the partner's official website.
 DESCR = {
  "PIIMA": [
   "Ixtisoslashtirilgan ta’lim muassasalari agentligi: Ózbekstanda ixtisoslashtirilgan mektepler isin basqaradı. Mektepke qabıllaw arzaları usı agentlik arqalı beriledi.",
@@ -45,7 +45,7 @@ PARTNERS = [
  dict(name="PIIMA", url="https://piima.uz", logo="piima.png", dark=True),
  dict(name="Ájiniyaz atındaǵı NMPI", url="https://ndpi.uz", logo="nmpi.png"),
  dict(name="New Uzbekistan University", url="https://newuu.uz", logo="newuu.png"),
- dict(name="Embassy of Hungary in Tashkent", url="https://taskent.mfa.gov.hu/", logo="hungary-embassy.png"),
+ dict(name="Embassy of Hungary in Tashkent", url="https://taskent.mfa.gov.hu/", logo="hungary-embassy.png", logo_dark="hungary-embassy-dark.png"),
 ]
 H = ("Hámkarlarımız", "Our partners", "Hamkorlarimiz", "Наши партнёры")
 P = ("Biz menen birge islesetuǵın shólkemler. Logotipti basıp, olardıń saytına ótiń.",
@@ -64,7 +64,8 @@ X = {"visit": ("Saytqa ótiw", "Visit website", "Saytga o‘tish", "Перейт
 def body(i, up, ctx):
     cards = ""
     for p in PARTNERS:
-        logo = (f'<img src="{up}photos/partners/{p["logo"]}" alt="{p["name"]}" height="72" loading="lazy" decoding="async">' if p["logo"] else f'<span class="pbadge">{p["name"][:2].upper()}</span>')
+        logo = (f'<img{" class=pl-l" if p.get("logo_dark") else ""} src="{up}photos/partners/{p["logo"]}" alt="{p["name"]}" height="72" loading="lazy" decoding="async">'
+                + (f'<img class="pl-d" src="{up}photos/partners/{p["logo_dark"]}" alt="" height="72" loading="lazy" decoding="async">' if p.get("logo_dark") else "") if p["logo"] else f'<span class="pbadge">{p["name"][:2].upper()}</span>')
         d = DESCR.get(p["name"], ("", "", "", ""))[i]
         cards += (f'<article class="card pcard"><div class="plogo{" pinv" if p.get("dark") else ""}">{logo}</div><h3>{p["name"]}</h3><p>{d}</p>'
                   f'<a class="btn s" href="{p["url"]}" target="_blank" rel="noopener">{X["visit"][i]} →</a></article>')
