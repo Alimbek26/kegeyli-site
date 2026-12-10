@@ -59,6 +59,7 @@ alter table public.chess_players enable row level security;
 alter table public.chess_games enable row level security;
 revoke all on public.chess_players, public.chess_games from anon, authenticated;
 grant select on public.chess_players, public.chess_games to authenticated;      -- reading only; members may watch games
+grant select on public.chess_games to service_role;      -- the referee function reads the moves (this project gives the service key no table rights by default)
 drop policy if exists "chess players: members read" on public.chess_players;
 create policy "chess players: members read" on public.chess_players for select to authenticated using (public.is_member());
 drop policy if exists "chess games: members read" on public.chess_games;

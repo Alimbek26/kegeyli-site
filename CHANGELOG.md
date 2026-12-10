@@ -21,6 +21,8 @@ A chess page in Games, in 4 languages, for phones and computers.
   2) Supabase → Edge Functions → Deploy a new function named `chess-referee`, paste
      `portal/functions/chess-referee/index.ts`, keep **"Verify JWT" ON**, deploy. (Until this is done games still
      finish: both players' browsers must report the same ending.)
+- **Set up (10 Dec 2026):** sql/72 run and `chess-referee` deployed (Verify JWT on) through the Supabase connector;
+  nothing more to do in Supabase.
 - **How to check:** kegeyliqm.uz/games/chess/ → play a few moves against level 1 → "Take back", "Hint". Then sign in
   to the portal in two browsers as two different members → Online → one creates a game, the other presses Play →
   finish the game → both see the rating change and the leaderboard below updates.
