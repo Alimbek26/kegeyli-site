@@ -257,6 +257,33 @@ the database schema or deleting data. Never commit secrets. Keep CHANGELOG.md up
   staff desk `absence-desk/` (own username/password).
 - **Teacher check-in bot** (@kegeyliqm_qatnas_bot): separate Apps Script, not in this repo; the website reads its
   public `?view=today|month` endpoint and matches teachers by the name list in `_src/attendance.py`.
+  The code is ONE file (`Code.gs`, ~6,700 lines) bound to the Google Sheet "Kegeyli QM — Check-in" (tabs Teachers, Hours,
+  Settings, Log, Absences, Laws, …). There is no copy in git and no test copy: an edit is live after Save (time triggers run the
+  saved code) plus Deploy → Manage deployments → New version (the Telegram webhook runs the deployed version; v47 on 10 Dec 2026).
+  A day's result comes from `evaluateAttendance_` (status ABSENT | WAITING | EXCUSED | PRESENT, flags LATE / EARLY / NO_LEAVE; an
+  absence request counts as excused while still pending); `adminGroups_()` is today split into here / left / late / waiting /
+  absent / excused, `publicDays_(keys)` is the per-day record the website uses. `checkMissedClasses` runs every 15 minutes and
+  calls every `*Auto_` function below; it returns early at night (before 06:00, after 21:00 or the report hour + 1 h).
+  `doPost` takes the script lock; an update that cannot get it within 28 s is kept as script property `q_<update_id>` and run by
+  the next holder (`drainQueue_`). Check-in time = the Telegram message time (`tapTime_`).
+  **Group features (Dec 2026)**, all at the end of the file, texts in `GRP_TX_` (4 languages, read with `gtx_`), posts to the
+  teachers' group always in the default language (kaa) through `postToGroup_`:
+  morning list `groupAbsentAuto_` (private warning ~15 min before, then "Kelmegenler"; keeps checking for 90 min), midday update
+  `groupMiddayAuto_` (only people absent since the morning list), evening `groupEveningSend_` (absent + forgot to press Leave,
+  private note to each absent teacher with buttons `ga:was` / `ga:abs`; on Saturday also `groupWeekText_`), "I was at work" →
+  admins `gw:m` / `gw:r` (`wasDecide_` writes that date's normal hours to the Log), monthly note to each teacher
+  `monthlyNotesAuto_` (first working day), weekly admin alert `patternAuto_` (levels 🟡🟠🔴), daily health message `healthAuto_`.
+  Admin panel: "send to group" under every list (`sg:ask:<key>`, `sg:ask:all`), announcements to the group (`an:g`, `an:b`;
+  a private mass send is confirmed first, `an:ya` / `an:yb`), Laws menu `lw` (texts from the Laws tab: A = title, B = text),
+  guide `mm:guide` (`ADMIN_GUIDE_`, Karakalpak), status page `/group` with "delete the last group post" (`sg:del`).
+  Commands written in the group (bot admins only, silent for others): `/setgroup`, `/grouptime HH:MM | sat HH:MM | off`,
+  `/groupmidday`, `/groupevening`, `/groupweek on|off`. Private: `/group`, `/grouptest on|off|morning|midday|evening|week|month|pattern`
+  (test mode sends everything to the tester instead of the group/teachers; `gTest_()`), `/health`, `/monthly`, `/pattern`, `/guide`.
+  Settings are script properties: `TEACHER_GROUP_ID`, `GROUP_TEST`, `GROUP_LIST_TIME` (09:30), `GROUP_LIST_TIME_SAT` (10:30),
+  `GROUP_MIDDAY_TIME` (14:45), `GROUP_EVENING_TIME` (19:00), `GROUP_WEEK`, `MONTHLY_NOTES`, `PATTERN_ALERT`, `HEALTH_CHAT`,
+  once-a-day markers `GROUP_*_LAST` / `GROUP_*_SENT`, `GROUP_POSTS` (the bot's last 10 group posts), `was_<row>_<date>` requests.
+  Reading the code from a browser tool is slow (the page-script output filter hides most of it): search for line numbers with a
+  script, then read the lines on screen. Close the Apps Script tab after each change: a stale tab blocks the deployments dialog.
 - **Student QR attendance bot** (grades 9–11): not in this repo.
 
 ## Conventions and traps

@@ -2,6 +2,28 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-10 (12): Teacher check-in bot (@kegeyliqm_qatnas_bot): lists in the teachers' group, and notes about the bot
+Nothing on the website changed. The bot itself is a Google Apps Script outside this repository; it went from version 23 to
+version 47 in one evening, and this entry is the record of what it now does. `CLAUDE.md` got a technical note about it.
+- **In the teachers' group (automatic):** "Kelmegenler" in the morning (09:30, Saturday 10:30; each absent teacher gets a private
+  warning about 15 minutes before), a midday update at 14:45 (only teachers absent since the morning list), an evening post at
+  19:00 (who did not come, who forgot to press Leave), and a weekly summary on Saturday evening.
+- **To teachers privately:** an evening note to each absent teacher with two buttons ("I was at work" → an admin confirms or
+  rejects; "Send a reason" → the usual absence request), and from January a monthly summary of their own attendance.
+- **To admins privately:** the "I was at work" requests, a weekly alert about repeated absence / lateness / missing Leave with
+  three levels, and a daily health message for the admin who switched it on.
+- **New admin buttons:** "send to group" under every list in the panel and "Send all" (full report); announcements can go to the
+  group; a Laws menu fed by the new "Laws" tab of the check-in spreadsheet; a guide in Karakalpak; a settings page with a button
+  that deletes the bot's last group post.
+- **Under the hood:** taps that arrive while the bot is busy are queued, not lost; a check-in is recorded at the time Telegram
+  received it; the 15-minute checks pause at night.
+- **How to check:** 1) write `/group` to the bot: it shows whether the group is set, the times, and what was sent today.
+  2) `/grouptest on`, then `/grouptest morning`, `midday`, `evening`, `week`, `month`, `pattern`: each sample comes only to you.
+  3) `/guide` for the admin guide. 4) In the teachers' group an admin writes `/setgroup` once; without it nothing is posted there.
+- **Limits to know:** none of this had run in real use when it was written down; the two texts in the Laws tab (Labour Code
+  articles 200 and 22, my own Karakalpak translation) wait for the director's approval and a language check; the bot's code has
+  no copy outside Google and no test copy.
+
 ## 2026-12-10 (11): Chess, phase 2: daily puzzle, tournaments, game review, lessons, Telegram notice
 Five new parts on kegeyliqm.uz/games/chess/, and a tidier page (a coloured strip at the top, five tabs, four board colours).
 - **Daily puzzle** (tab "Másele / Puzzle"): one checkmate puzzle a day (Mon–Wed mate in 1, Thu–Sat mate in 2, Sun mate in 3),
