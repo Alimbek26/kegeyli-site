@@ -16,6 +16,8 @@ MEET = "2026-12-10T14:00:00+05:00"   # confirmed by the embassy on 4 Dec 2026 (1
 MEET_LINK = None       # the Zoom / Meet link is shared with students privately, not here
 DEADLINE = "2027-01-15T13:00:00Z"   # 14:00 CET; expected, same as the last rounds
 DEADLINE_OK = False    # True once the official 2027/28 call confirms the date
+# News post about the meeting (news.py builds the address from the English title; update this if that title changes).
+RECAP = "news/2026-12-10-the-ambassador-of-hungary-told-our/"
 
 NAME = L("Vengriya: Stipendium Hungaricum", "Hungary: Stipendium Hungaricum", "Vengriya: Stipendium Hungaricum", "Венгрия: Stipendium Hungaricum")
 DESC = L("Vengriya húkimetiniń Stipendium Hungaricum granti haqqında tolıq qollanba: ne beredi, Ózbekstan oqıwshıları qalay tańlanadı, qaysı universitetler bar, hújjetler dizimi hám Vengriya elshisi menen onlayn ushırasıwǵa sorawlar tayarlaw.",
@@ -39,7 +41,8 @@ def img(k, w=900):
     return WM + PH[k][0] + "?width=" + str(w)
 
 STATS = [
- ("200", L("Ózbekstan ushın jıllıq grant orın (2026/27 dan joba)", "scholarship places a year for Uzbekistan (planned from 2026/27)", "O‘zbekiston uchun yillik grant o‘rni (2026/27 dan reja)", "мест в год для Узбекистана (план с 2026/27)")),
+ ("200", L("kandidatqa shekem Ózbekstan ministrligi usına aladı (kvota; grant orınları emes)", "candidates at most that Uzbekistan’s ministry can nominate (quota, not scholarship places)", "nafargacha nomzodni O‘zbekiston vazirligi tavsiya qila oladi (kvota; grant o‘rinlari emas)", "кандидатов максимум может рекомендовать министерство Узбекистана (квота, не число стипендий)")),
+ ("60–100", L("ózbekstanlı oqıwshı hár jılı qabıl etiledi (Elshi, 10.12.2026)", "students from Uzbekistan accepted each year (Ambassador, 10 Dec 2026)", "nafar o‘zbekistonlik har yili qabul qilinadi (elchi, 10.12.2026)", "студентов из Узбекистана принимают ежегодно (посол, 10.12.2026)")),
  ("110", L("ózbekstanlı 2026/27 oqıw jılında grant aldı", "Uzbek students won the scholarship in 2026/27", "nafar o‘zbekistonlik 2026/27 o‘quv yilida grant oldi", "граждан Узбекистана получили стипендию в 2026/27")),
  ("533", L("ózbekstanlı stipendiat 2019/20 dan beri", "Uzbek scholarship holders since 2019/20", "nafar o‘zbekistonlik stipendiat 2019/20 dan beri", "стипендиатов из Узбекистана с 2019/20")),
  ("~900", L("inglis tilindegi hám basqa baǵdarlamalar", "degree programmes, most taught in English", "dastur, asosan ingliz tilida", "программ, в основном на английском")),
@@ -53,6 +56,9 @@ U = {
            "Vengriyaning O‘zbekistondagi elchisi Jojef Roja maktabimiz o‘quvchilari bilan onlayn uchrashuv o‘tkazishga rozi bo‘ldi. Bu sahifada Stipendium Hungaricum granti haqida bilishingiz kerak bo‘lgan hamma narsa va uchrashuvga savollar tayyorlash vositasi bor.",
            "Посол Венгрии в Узбекистане Йожеф Рожа согласился провести онлайн-встречу с нашими учениками. На этой странице — всё, что нужно знать о стипендии Stipendium Hungaricum, и инструмент для подготовки вопросов к встрече."),
  "meet_tba": L("Sánesi anıqlanbaqta — 18-dekabrǵa shekem, dúysembi–juma", "Date being arranged: before 18 December, Monday–Friday", "Sanasi aniqlanmoqda — 18-dekabrgacha, dushanba–juma", "Дата согласуется: до 18 декабря, пн–пт"),
+ "recap_k": L("Ushırasıw bolıp ótti · 10-dekabr", "The meeting took place · 10 December", "Uchrashuv bo‘lib o‘tdi · 10-dekabr", "Встреча состоялась · 10 декабря"),
+ "recap_t": L("Elshi aytqanlardıń hámmesin oqıń", "Read everything the Ambassador said", "Elchi aytganlarning barchasini o‘qing", "Читайте всё, что сказал Посол"),
+ "recap_p": L("Kvota, saralaw, jataqxana, viza hám keńesler — jańalıqlar bóliminde.", "Quota, selection, housing, visas and advice — in our News.", "Kvota, saralash, yotoqxona, viza va maslahatlar — yangiliklar bo‘limida.", "Квота, отбор, жильё, визы и советы — в разделе новостей."),
  "meet_on": L("Ushırasıw", "Meeting", "Uchrashuv", "Встреча"),
  "meet_link": L("Konferenc-zal, 2-qabat · 13:30 ǵa shekem keliń", "Conference hall, 2nd floor · arrive by 13:30", "Konferens-zal, 2-qavat · 13:30 gacha keling", "Конференц-зал, 2-й этаж · приходите к 13:30"),
  "reg_kick": L("Orın bronlaw", "Reserve your seat", "Joy band qilish", "Забронируйте место"),
@@ -415,6 +421,7 @@ def body(i, href, tg=""):
     stats = "".join(f'<div class="hu-stat"><b>{n}</b><span>{t[i]}</span></div>' for n, t in STATS)
     hero = (f'<div class="huhero" style="--img:url(\'{img("parl", 1600)}\')"><div class="huhero-in">'
             f'<span class="hu-kick">🇭🇺 {T("kick")}</span><h2>{T("h")}</h2><p>{T("lead")}</p>'
+            f'<a class="hu-recap" href="{href(RECAP)}"><span>📰 {T("recap_k")}</span><b>{T("recap_t")} →</b><small>{T("recap_p")}</small></a>'
             f'<div class="hu-cards"><div class="hu-meet" id="hu-meetbox"><small>📅 {T("meet_on")}</small><b id="hu-mt">{T("meet_tba")}</b><span id="hu-mc"></span></div>'
             f'<div class="hu-meet hu-dl"><small>⏳ {T("dl_h")}</small><b><span id="hu-dd">—</span> {T("dl_days")}</b><span>{T("dl_ok") if DEADLINE_OK else T("dl_exp")}</span></div></div>'
             f'<div class="hu-hbtn"><a class="hu-reg-go" href="{href("events/")}#e/hungary-ambassador">🎟️ <span>{T("reg_btn")}</span></a><a class="hu-reg-ask" href="{href("events/")}#e/hungary-ambassador">💬 {T("reg_ask")}</a></div>'
@@ -582,6 +589,11 @@ CSS = """
 .hu-nav::-webkit-scrollbar{display:none}
 .hu-nav a{flex:none;padding:8px 14px;border-radius:999px;border:1px solid var(--line);text-decoration:none;color:var(--ink);font-size:14px;font-weight:600;background:var(--card)}
 .hu-nav a.on,.hu-nav a:hover{background:var(--teal);border-color:var(--teal);color:#fff}
+.hu-recap{display:grid;gap:2px;margin:14px 0 4px;padding:12px 16px;border-radius:14px;background:#fff;color:#1b2440;text-decoration:none;border-left:5px solid #c8102e;box-shadow:0 6px 18px rgba(0,0,0,.18);max-width:560px}
+.hu-recap span{font-size:.8rem;font-weight:700;color:#c8102e;text-transform:uppercase;letter-spacing:.03em}
+.hu-recap b{font-size:1.05rem}
+.hu-recap small{color:#55607a}
+.hu-recap:hover b{text-decoration:underline}
 .hu-stats{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));margin-top:10px}
 .hu-stat{padding:18px;border-radius:16px;background:var(--tealbg);border-left:5px solid #ce2939}
 .hu-stat b{display:block;font:700 clamp(28px,3.4vw,38px)/1 Unbounded,Inter,sans-serif;color:var(--teal);margin-bottom:6px}

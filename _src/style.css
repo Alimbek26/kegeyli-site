@@ -3737,6 +3737,11 @@ img.fav{object-fit:cover;background:var(--tealbg);border:2px solid color-mix(in 
 .hu-nav::-webkit-scrollbar{display:none}
 .hu-nav a{flex:none;padding:8px 14px;border-radius:999px;border:1px solid var(--line);text-decoration:none;color:var(--ink);font-size:14px;font-weight:600;background:var(--card)}
 .hu-nav a.on,.hu-nav a:hover{background:var(--teal);border-color:var(--teal);color:#fff}
+.hu-recap{display:grid;gap:2px;margin:14px 0 4px;padding:12px 16px;border-radius:14px;background:#fff;color:#1b2440;text-decoration:none;border-left:5px solid #c8102e;box-shadow:0 6px 18px rgba(0,0,0,.18);max-width:560px}
+.hu-recap span{font-size:.8rem;font-weight:700;color:#c8102e;text-transform:uppercase;letter-spacing:.03em}
+.hu-recap b{font-size:1.05rem}
+.hu-recap small{color:#55607a}
+.hu-recap:hover b{text-decoration:underline}
 .hu-stats{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));margin-top:10px}
 .hu-stat{padding:18px;border-radius:16px;background:var(--tealbg);border-left:5px solid #ce2939}
 .hu-stat b{display:block;font:700 clamp(28px,3.4vw,38px)/1 Unbounded,Inter,sans-serif;color:var(--teal);margin-bottom:6px}

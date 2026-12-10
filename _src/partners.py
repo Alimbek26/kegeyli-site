@@ -26,6 +26,12 @@ DESCR = {
   "Yangi O‘zbekiston universiteti (Toshkent, 2021): muhandislik, kompyuter fanlari, sun’iy intellekt va boshqa STEM yo‘nalishlarida ingliz tilidagi dasturlar.",
   "Университет Новый Узбекистан (Ташкент, открыт в 2021 году): программы на английском языке по инженерии, компьютерным наукам, ИИ и другим STEM-направлениям."
  ],
+ "Embassy of Hungary in Tashkent": [
+  "Vengriyanıń Tashkenttegi Elshixanası. 2026-jıl 10-dekabrde Elshi Jójef Rója oqıwshılarımız benen onlayn ushırasıp, Stipendium Hungaricum stipendiyası haqqında aytıp berdi hám mektebimizge elshixana logotipin saytta paydalanıwǵa ruqsat berdi.",
+  "The Embassy of Hungary in Tashkent. On 10 December 2026 Ambassador József Rózsa held an online meeting with our students about the Stipendium Hungaricum scholarship and allowed our school to show the Embassy’s logo on our website.",
+  "Vengriyaning Toshkentdagi elchixonasi. 2026-yil 10-dekabrda elchi Jojef Roja o‘quvchilarimiz bilan onlayn uchrashib, Stipendium Hungaricum stipendiyasi haqida so‘zlab berdi va maktabimizga elchixona logotipini saytda ishlatishga ruxsat berdi.",
+  "Посольство Венгрии в Ташкенте. 10 декабря 2026 года Посол Йожеф Рожа провёл онлайн-встречу с нашими учениками о стипендии Stipendium Hungaricum и разрешил школе разместить логотип посольства на сайте."
+ ],
  "British Council": [
   "Birlesken Korollik xalıqaralıq mádeniy qatnaslar hám bilim beriw shólkemi. Inglis tili, IELTS hám oqıw imkaniyatları boyınsha járdem beredi. 2026-jıl yanvardan mektebimiz British Council-dıń rásmiy IELTS dizimge alıw punkti.",
   "The UK’s international organisation for cultural relations and educational opportunities. Supports English-language learning, IELTS and study opportunities. Since January 2026 our school is an official IELTS Registration Point in partnership with the British Council.",
@@ -39,6 +45,7 @@ PARTNERS = [
  dict(name="PIIMA", url="https://piima.uz", logo="piima.png", dark=True),
  dict(name="Ájiniyaz atındaǵı NMPI", url="https://ndpi.uz", logo="nmpi.png"),
  dict(name="New Uzbekistan University", url="https://newuu.uz", logo="newuu.png"),
+ dict(name="Embassy of Hungary in Tashkent", url="https://taskent.mfa.gov.hu/", logo="hungary-embassy.png"),
 ]
 H = ("Hámkarlarımız", "Our partners", "Hamkorlarimiz", "Наши партнёры")
 P = ("Biz menen birge islesetuǵın shólkemler. Logotipti basıp, olardıń saytına ótiń.",
@@ -46,10 +53,10 @@ P = ("Biz menen birge islesetuǵın shólkemler. Logotipti basıp, olardıń say
      "Biz bilan hamkorlik qiluvchi tashkilotlar. Logotipni bosib, ularning saytiga o‘ting.",
      "Организации, с которыми мы сотрудничаем. Нажмите на логотип, чтобы перейти на их сайт.")
 
-PAGE_DESC = ("Mektepimizdiń hámkarları: PIIMA, Ájiniyaz atındaǵı NMPI, Prezident mektebi, Jańa Ózbekstan universiteti hám British Council.",
-             "The partners of Kegeyli specialized school: PIIMA, Nukus State Pedagogical Institute, the Presidential School, New Uzbekistan University and the British Council.",
-             "Kegeyli ixtisoslashtirilgan maktabining hamkorlari: PIIMA, Nukus davlat pedagogika instituti, Prezident maktabi, Yangi O‘zbekiston universiteti va British Council.",
-             "Партнёры Кегейлийской специализированной школы: PIIMA, Нукусский педагогический институт, Президентская школа, Университет Новый Узбекистан и British Council.")
+PAGE_DESC = ("Mektepimizdiń hámkarları: PIIMA, Ájiniyaz atındaǵı NMPI, Prezident mektebi, Jańa Ózbekstan universiteti, British Council hám Vengriyanıń Tashkenttegi Elshixanası.",
+             "The partners of Kegeyli specialized school: PIIMA, Nukus State Pedagogical Institute, the Presidential School, New Uzbekistan University, the British Council and the Embassy of Hungary in Tashkent.",
+             "Kegeyli ixtisoslashtirilgan maktabining hamkorlari: PIIMA, Nukus davlat pedagogika instituti, Prezident maktabi, Yangi O‘zbekiston universiteti, British Council va Vengriyaning Toshkentdagi elchixonasi.",
+             "Партнёры Кегейлийской специализированной школы: PIIMA, Нукусский педагогический институт, Президентская школа, Университет Новый Узбекистан, British Council и Посольство Венгрии в Ташкенте.")
 X = {"visit": ("Saytqa ótiw", "Visit website", "Saytga o‘tish", "Перейти на сайт"),
      "join_h": ("Hámkar bolǵıńız keledi me?", "Want to partner with us?", "Hamkor bo‘lmoqchimisiz?", "Хотите стать партнёром?"),
      "join_p": ("Birgelikte oqıw, ótkeriletuǵın ilajlar yamasa ǵárezsiz jobalar boyınsha usınısıńız bolsa, bizge jazıń.", "If you have an idea for joint lessons, events or projects, write to us.", "Qo‘shma darslar, tadbirlar yoki loyihalar bo‘yicha taklifingiz bo‘lsa, bizga yozing.", "Если у вас есть идея совместных занятий, мероприятий или проектов, напишите нам."),

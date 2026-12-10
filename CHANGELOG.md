@@ -2,11 +2,19 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
-## 2026-12-10 (6): News post about the meeting with the Ambassador of Hungary
-- New News post (4 languages) summarising the 10 December online meeting with Ambassador József Rózsa on Stipendium
-  Hungaricum: what it covers, how the Uzbek ministry shortlist works, language/GPA facts, visas, self-funded option.
-  Uses the photo of the 4 Dec announcement; buttons link to the Hungary guide and the Ambassador's speaker page.
-- **How to check:** open kegeyliqm.uz/news/ — the post is at the top; open it and switch languages.
+## 2026-12-10 (6): Meeting with the Ambassador of Hungary: news post, guide link, partner logo
+- New News post (4 languages) with everything from the 10 December meeting notes with Ambassador József Rózsa:
+  what Stipendium Hungaricum covers, housing (not guaranteed), ~300 programmes incl. sports, the 3 application steps,
+  the 200 quota (= nominees, not places; 170 before), 91 countries, ~80,000 applicants, 60–100 accepted a year, 400+
+  Uzbek students, no GPA rule, ~2,000 applicants, April–May withdrawals, language, visa (VIP fast track), self-funded
+  option, advice and regions outside Tashkent, logo permission. Photo: the 4 Dec announcement photo for now.
+- Hungary guide (abroad/hungary/): white box under the top text linking to the news post (`RECAP` in hungary.py, style
+  `.hu-recap` in style.css). Fixed the "200 scholarship places" figure: 200 is the most nominees Uzbekistan can send;
+  added "60–100 accepted each year".
+- Partners: "Embassy of Hungary in Tashkent" added (photos/partners/hungary-embassy.png, emblem + name), so it shows on
+  partners/ and in the moving logo strip above the footer.
+- **How to check:** kegeyliqm.uz/news/ (post at the top), kegeyliqm.uz/abroad/hungary/ (white box → opens the post),
+  bottom of the home page (embassy logo moves with the others), kegeyliqm.uz/partners/.
 
 ## 2026-12-10 (5): Birthday wishes ("Qutlıqlaw tilekleri")
 - Under every birthday card (home page, Teachers page, Classes page, class pages, teacher and student profiles) there is
