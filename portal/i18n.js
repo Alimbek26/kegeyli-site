@@ -384,6 +384,7 @@ const TR = {
   tk_n_psy_cancelled: L('Psixolog penen ushırasıw biykarlandı', 'A talk with the psychologist was cancelled', 'Psixolog bilan uchrashuv bekor qilindi', 'Встреча с психологом отменена'),
   tk_n_psy_question: L('Psixologqa jańa soraw', 'New question for the psychologist', 'Psixologga yangi savol', 'Новый вопрос психологу'),
   tk_n_psy_answer: L('Psixolog sorawıńızǵa juwap berdi', 'The psychologist answered your question', 'Psixolog savolingizga javob berdi', 'Психолог ответил на ваш вопрос'),
+  tk_n_chess_challenge: L('Sizdi shaxmat oynawǵa shaqırdı', 'challenges you to a game of chess', 'Sizni shaxmat o‘ynashga chaqirdi', 'вызывает вас на партию в шахматы'),
   tk_n_obs_new: L('Sabaqıńızǵa baqlaw kirdi', 'Your lesson was observed', 'Darsingizga kuzatuv kirdi', 'Ваш урок посетили'),
   tk_n_obs_reply: L('Muǵallim baqlawǵa juwap berdi', 'A teacher replied to your observation', 'O‘qituvchi kuzatuvga javob berdi', 'Учитель ответил на наблюдение'),
   tk_n_psy_survey: L('Jańa sorawnama', 'New survey', 'Yangi so‘rovnoma', 'Новый опрос'),

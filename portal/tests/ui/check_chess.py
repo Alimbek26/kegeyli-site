@@ -2,7 +2,8 @@
 Checks: board and pieces in 4 languages at 360/1280 px, a game against the computer (move, answer, take back, hint,
 looking back through the moves), pawn promotion, two players on one device (fool's mate), and ONLINE play between
 two signed-in students in two browser windows against a small stand-in for the database (lobby, challenge, accept,
-moves arriving, clocks, checkmate confirmed by both browsers, rating change, leaderboard, history, admin list).
+moves arriving, clocks, checkmate confirmed by both browsers, rating change, leaderboard, history, admin list),
+the daily puzzle (visitor and member), the lessons in 4 languages, the game review and a tournament (create, join, pairing).
 Invented names only. Run `python3 _src/build.py` first. Usage: python3 portal/tests/ui/check_chess.py [output folder]"""
 import http.server, json, os, re, socketserver, sys, threading, time
 from playwright.sync_api import sync_playwright
@@ -33,16 +34,78 @@ def row(g):
     spent = int((time.time() - g['turn_at']) * 1000) if g['status'] == 'live' else 0
     return {'id': g['id'], 'status': g['status'], 'host': g['host'], 'host_color': g['color'], 'invited': g['invited'], 'white': who(g['white']), 'black': who(g['black']),
             'host_who': who(g['host']), 'base': g['base'], 'inc': g['inc'], 'rated': g['rated'], 'moves': ' '.join(g['moves']), 'ply': len(g['moves']), 'w_ms': g['w_ms'], 'b_ms': g['b_ms'],
-            'spent': spent, 'draw_by': g['draw_by'], 'result': g['result'], 'reason': g['reason'], 'w_rating': 1200, 'b_rating': 1200, 'w_delta': g['wd'], 'b_delta': g['bd'], 'started_at': None, 'ended_at': None}
+            'spent': spent, 'draw_by': g['draw_by'], 'result': g['result'], 'reason': g['reason'], 'w_rating': 1200, 'b_rating': 1200, 'w_delta': g['wd'], 'b_delta': g['bd'], 'started_at': None, 'ended_at': None, 'tour': g.get('tour')}
 def finish(g, result, reason):
     if g['status'] != 'live': return
     g.update(status='done', result=result, reason=reason, draw_by=None)
     sw = {'1-0': 1, '0-1': 0}.get(result, 0.5); g['wd'] = round(40 * (sw - 0.5)); g['bd'] = -g['wd']
     for u, s, d in ((g['white'], sw, g['wd']), (g['black'], 1 - sw, g['bd'])):
         pl = DB['players'][u]; pl['rating'] += d; pl['games'] += 1; pl['w' if s == 1 else 'l' if s == 0 else 'd'] += 1
+        if g.get('tour'): tp = TOUR[g['tour']]['pl'][u]; tp['score'] += s; tp['games'] += 1; tp['wins'] += int(s == 1)
+# daily puzzle (portal/sql/73): one real mate in 2, the same every day
+PUZ = {'fen': '4kr2/1b6/rpn2Q2/p5B1/P3p3/2P5/R2KP3/6R1 w - - 1 53', 'sol': 'f6e6 c6e7 e6e7'.split(), 'today': '2026-12-10', 'runs': {}}
+PZ_RPC = ('chess_puzzle', 'chess_puzzle_move', 'chess_puzzle_show', 'chess_puzzle_top')
+def puzzle_rpc(name, a, u):
+    day = a.get('p_day') or PUZ['today']; member = bool(u)
+    if name == 'chess_puzzle_top':
+        return [{'id': x, 'name': PEOPLE[x][0], 'cls': PEOPLE[x][1] or PEOPLE[x][2], 'pts': 3 if r['mistakes'] == 0 else 2, 'solved': 1, 'clean': int(r['mistakes'] == 0), 'streak': 1} for x, r in PUZ['runs'].items() if r['solved']]
+    r = PUZ['runs'].setdefault(u, {'step': 0, 'mistakes': 0, 'solved': False, 'gave_up': False}) if member and day == PUZ['today'] else None
+    if name == 'chess_puzzle':
+        mine = None
+        if r: mine = dict(r, points=(3 if r['mistakes'] == 0 else 2) if r['solved'] else 0, played=' '.join(PUZ['sol'][:len(PUZ['sol']) if r['solved'] or r['gave_up'] else 2 * r['step']]))
+        d0 = (int(day[-2:]) - 7) + 1
+        return {'day': day, 'today': PUZ['today'], 'first': '2026-12-07', 'no': d0, 'fen': PUZ['fen'], 'mate': 2, 'mine': mine, 'member': member, 'streak': 1 if r and r['solved'] else 0, 'solvers': 0}
+    if name == 'chess_puzzle_show':
+        if r and not r['solved']: r['gave_up'] = True
+        return ' '.join(PUZ['sol'])
+    st = a['p_step']; ok = PUZ['sol'][2 * st] == a['p_uci']; fin = ok and 2 * st + 1 == len(PUZ['sol']); pts = None
+    if r and not r['solved'] and not r['gave_up'] and st == r['step']:
+        if ok: r['step'] += 1; r['solved'] = fin
+        else: r['mistakes'] += 1
+        if fin: pts = 3 if r['mistakes'] == 0 else 2
+    return {'ok': ok, 'reply': PUZ['sol'][2 * st + 1] if ok and not fin else None, 'done': fin, 'points': pts, 'streak': 1 if pts else None}
+# tournaments (portal/sql/73): one arena, pairing of two waiting players
+TOUR = {}
+def tour_head(t):
+    return {'id': t['id'], 'name': t['name'], 'state': 'running', 'starts_at': '2026-12-10T10:00:00Z', 'minutes': t['minutes'], 'base': t['base'], 'inc': t['inc'], 'by': 'Admin Mısal', 'starts_in': 0, 'left': 1500, 'players': len(t['pl'])}
+def tour_table(t):
+    rows = [{'id': x, 'name': PEOPLE[x][0], 'cls': PEOPLE[x][1] or PEOPLE[x][2], 'score': p['score'], 'games': p['games'], 'wins': p['wins'], 'rating': who(x)['rating'], 'playing': False, 'waiting': p['waiting']} for x, p in t['pl'].items()]
+    return sorted(rows, key=lambda r: -r['score'])
+def tour_rpc(name, a, u):
+    if name == 'chess_tour_public':
+        t = next(iter(TOUR.values()), None)
+        return dict(tour_head(t), table=tour_table(t), classes=[{'cls': '10-B', 'pts': 1, 'players': 1}]) if t else None
+    if not u: return ('err', 'not_member')
+    if name == 'chess_tours_list':
+        return {'staff': PEOPLE[u][2] != 'student', 'list': [dict(tour_head(t), joined=u in t['pl'], winner=None) for t in TOUR.values()]}
+    if name == 'chess_tour_new':
+        if PEOPLE[u][2] == 'student': return ('err', 'staff_only')
+        tid = '00000000-0000-4000-9000-%012d' % (len(TOUR) + 1)
+        TOUR[tid] = {'id': tid, 'name': a['p_name'], 'minutes': a['p_minutes'], 'base': a['p_base'], 'inc': a['p_inc'], 'pl': {}}; return tid
+    t = TOUR.get(a.get('p_id'))
+    if not t: return ('err', 'gone')
+    if name == 'chess_tour_join':
+        if a.get('p_on', True): t['pl'].setdefault(u, {'score': 0, 'games': 0, 'wins': 0, 'waiting': False})
+        else: t['pl'].pop(u, None)
+        return None
+    me = t['pl'].get(u)
+    if name == 'chess_tour_ready':
+        if not me: return ('err', 'not_joined')
+        me['waiting'] = bool(a.get('p_on', True))
+    live = lambda x: next((g['id'] for g in DB['games'].values() if g['status'] == 'live' and x in (g['white'], g['black'])), None)
+    if me and me['waiting'] and not live(u):
+        o = next((x for x, p in t['pl'].items() if x != u and p['waiting'] and not live(x)), None)
+        if o:
+            DB['n'] += 1; gid = '00000000-0000-4000-8000-%012d' % DB['n']
+            DB['games'][gid] = dict(id=gid, host=u, color='w', invited=None, white=u, black=o, base=t['base'], inc=t['inc'], rated=True, status='live', moves=[], w_ms=t['base'] * 1000, b_ms=t['base'] * 1000,
+                                    turn_at=time.time(), draw_by=None, result=None, reason=None, wd=0, bd=0, claims={}, tour=t['id'])
+            me['waiting'] = False; t['pl'][o]['waiting'] = False
+    return dict(tour_head(t), mine=PEOPLE[u][2] != 'student', me=dict(me, game=live(u)) if me else None, table=tour_table(t), classes=[], live=[])
 def rpc(name, a, u):
     DB['calls'].append((name, u))
     G = DB['games']; g = G.get(a.get('p_id'))
+    if name in PZ_RPC: return puzzle_rpc(name, a, u)
+    if name.startswith('chess_tour'): return tour_rpc(name, a, u)
     if name == 'chess_top':
         rows = [dict(who(x), wins=p['w'], draws=p['d'], losses=p['l'], pts=p['w'] + p['d'] / 2, delta=p['rating'] - 1200) for x, p in DB['players'].items() if p['games']]
         return sorted(rows, key=lambda r: -r['rating'])
@@ -227,8 +290,92 @@ with sync_playwright() as pw:
     # 7. the Games page has the card
     ctx, p, errs = open_page(br, 'en/games/', 1280)
     expect(p.query_selector('a.gmcard[href$="chess/"]') is not None, 'the Games page has no chess card'); ctx.close()
+    # 8. daily puzzle as a visitor: wrong move, right moves, solved; kept on the device
+    ctx, p, errs = open_page(br, 'en/games/chess/?puzzle', 360)
+    expect(wait_for(p, 'CZ.state().mode === "pz" && document.querySelector("#czPz .cz-pzgoal")'), 'puzzle: did not open from ?puzzle')
+    expect('mate in 2' in p.inner_text('#czPz') and 'White to move' in p.inner_text('#czPz'), 'puzzle: the goal line is missing')
+    mv(p, 'g1', 'g2'); expect(wait_for(p, 'document.querySelector("#czPz .cz-pzmsg.bad")', 4000), 'puzzle: a wrong move should say so')
+    p.wait_for_timeout(700); expect(st(p)['moves'] == '', f'puzzle: the wrong move should be taken back ({st(p)})')
+    mv(p, 'f6', 'e6'); expect(wait_for(p, 'CZ.state().moves === "f6e6 c6e7"', 5000), f'puzzle: the defender should answer ({st(p)})')
+    mv(p, 'e6', 'e7'); expect(wait_for(p, 'document.querySelector("#czPz .cz-banner.ok")', 5000) and 'Solved' in p.inner_text('#czPz'), 'puzzle: solving it should show "Solved"')
+    expect('🔥 1' in p.inner_text('#czPz') and '✅' in p.inner_text('#czTilePz'), 'puzzle: streak 1 and the tile at the top should update')
+    p.screenshot(path=f'{OUT}/puzzle-solved-360.png')
+    p.reload(); expect(wait_for(p, 'document.querySelector("#czPz .cz-banner.ok")', 5000), 'puzzle: a visitor\'s solved puzzle is not remembered after a reload')
+    p.click('#czPz [data-pz="prev"]'); expect(wait_for(p, 'CZ.state().moves === "" && document.querySelector("#czPz [data-pz=today]")', 5000), 'puzzle: the previous day should open as a fresh puzzle')
+    check(p, errs, 'puzzle visitor'); ctx.close()
+    # 9. daily puzzle as a member: points, leaderboard; another member looks at the answer
+    ctx, p, errs = open_page(br, 'en/games/chess/', 1280, user='s1', store={'cz_mode': '"pz"'})
+    expect(wait_for(p, 'document.querySelector("#czPz .cz-pzgoal")'), 'puzzle (member): did not load')
+    p.screenshot(path=f'{OUT}/puzzle-1280.png')
+    mv(p, 'f6', 'e6'); wait_for(p, 'CZ.state().moves === "f6e6 c6e7"', 5000); mv(p, 'e6', 'e7')
+    expect(wait_for(p, 'document.querySelector("#czPz .cz-banner.ok")', 5000) and '+3' in p.inner_text('#czPz'), 'puzzle (member): a clean solve should give +3')
+    p.click('#czLbTabs [data-lb="pz"]'); expect(wait_for(p, 'document.querySelector("#czLbBox tr.me")', 5000), 'puzzle: the member should be on the puzzle leaderboard')
+    check(p, errs, 'puzzle member'); ctx.close()
+    ctx, p, errs = open_page(br, 'en/games/chess/', 360, user='s2', store={'cz_mode': '"pz"'})
+    wait_for(p, 'document.querySelector("#czPz [data-pz=show]")'); p.once('dialog', lambda d: d.accept()); p.click('#czPz [data-pz="show"]')
+    expect(wait_for(p, 'CZ.state().moves === "f6e6 c6e7 e6e7" && document.querySelector("#czPz .cz-banner")', 8000) and 'answer' in p.inner_text('#czPz').lower(), 'puzzle: "show the answer" should play the solution')
+    check(p, errs, 'puzzle answer'); ctx.close()
+    # 10. lessons: list, a stars task, a find-the-move task with a wrong try, progress kept
+    for lang, pre in (('kaa', ''), ('en', 'en/'), ('uz', 'uz/'), ('ru', 'ru/')):
+        ctx, p, errs = open_page(br, pre + 'games/chess/?learn', 360); lab = f'lessons {lang}'
+        expect(wait_for(p, 'document.querySelectorAll("#czLn .cz-lesson").length === 12'), f'{lab}: 12 lessons should be listed')
+        if lang == 'en': p.screenshot(path=f'{OUT}/lessons-360.png', full_page=True)
+        p.click('#czLn .cz-lesson'); expect(wait_for(p, 'document.querySelectorAll("#czGrid .mk-star").length === 2'), f'{lab}: the first task should show two stars')
+        tap(p, 'h1'); expect(len(p.query_selector_all('#czGrid .tg')) == 0, f'{lab}: only the lesson piece may move')
+        mv(p, 'a1', 'a5'); mv(p, 'a5', 'e5')
+        expect(wait_for(p, 'document.querySelector("#czLn .cz-banner.ok")', 4000), f'{lab}: collecting the stars should finish the task')
+        if lang == 'kaa': p.screenshot(path=f'{OUT}/lesson-rook-kaa-360.png')
+        p.click('#czLn [data-ln="next"]'); p.wait_for_timeout(150); p.click('#czLn [data-ln="list"]')
+        expect(wait_for(p, 'document.querySelector("#czLn .cz-lesson small").innerText.indexOf("1 / 3") >= 0', 3000), f'{lab}: progress 1 / 3 should show in the list')
+        check(p, errs, lab); ctx.close()
+    ctx, p, errs = open_page(br, 'en/games/chess/?learn', 1280, store={'cz_learn_v1': json.dumps({'rook': 3, 'bishop': 3, 'queen': 2, 'knight': 3, 'king': 2, 'pawn': 3, 'value': 2, 'check': 4})})
+    p.click('#czLn .cz-lesson[data-k="8"]'); expect(wait_for(p, 'CZ.state().fen.indexOf("6k1/5ppp") === 0'), 'lessons: the checkmate lesson did not open')
+    mv(p, 'a1', 'a7'); expect(wait_for(p, 'document.querySelector("#czLn .cz-pzmsg.bad")', 3000), 'lessons: a wrong move should say so')
+    p.wait_for_timeout(1100); mv(p, 'a1', 'a8'); expect(wait_for(p, 'document.querySelector("#czLn .cz-banner.ok")', 3000), 'lessons: Ra8 mate should be accepted')
+    p.screenshot(path=f'{OUT}/lesson-mate-1280.png')
+    p.click('#czLn [data-ln="list"]'); p.click('#czLn .cz-lesson[data-k="11"]'); wait_for(p, 'CZ.state().fen.indexOf("7k/5Q2/5K2") === 0')
+    mv(p, 'f6', 'g6'); expect(wait_for(p, 'document.querySelector("#czLn .cz-pzmsg.bad") && document.querySelector("#czLn .cz-pzmsg.bad").innerText.toLowerCase().indexOf("stalemate") >= 0', 3000), 'lessons: stalemate should get its own warning')
+    check(p, errs, 'lessons desktop'); ctx.close()
+    # 11. game review of a finished two-player game (fool's mate)
+    ctx, p, errs = open_page(br, 'en/games/chess/', 1280, store={'cz_mode': '"two"', 'cz_two_v1': json.dumps({'m': 'f2f3 e7e5 g2g4 d8h4'})})
+    expect(wait_for(p, '!document.querySelector("#czRev").hidden && document.querySelector("#czRev [data-rv=go]")'), 'review: no review card after a finished game')
+    p.click('#czRev [data-rv="go"]')
+    expect(wait_for(p, 'CZX.review.state().res', 20000), 'review: the analysis did not finish')
+    rows = p.evaluate('CZX.review.state().res.rows.map(r => r.ply + r.tag)')
+    expect('2b' in rows, f'review: 2.g4 should be marked as a blunder ({rows})')
+    expect(p.query_selector('#czRev svg.cz-chart') is not None and '%' in p.inner_text('#czRev .cz-acc'), 'review: chart or accuracy missing')
+    p.click('#czRev [data-rv="at"][data-ply="2"]'); expect(wait_for(p, 'document.querySelectorAll("#czArr g").length === 2', 3000), 'review: clicking a mistake should draw the two arrows')
+    p.screenshot(path=f'{OUT}/review-1280.png')
+    check(p, errs, 'review'); ctx.close()
+    ctx, p, errs = open_page(br, 'en/games/chess/', 360)
+    expect(p.evaluate('document.querySelector("#czRev").hidden'), 'review: must not be offered during a game'); ctx.close()
+    # 12. tournament: the admin creates it, two students join, are paired, play; standings
+    ca, pa, ea = open_page(br, 'en/games/chess/', 1280, user='a1', store={'cz_mode': '"on"'})
+    expect(wait_for(pa, 'document.querySelector("#czOn [data-act=tourform]")', 8000), 'tournament: staff should see "Create a tournament"')
+    pa.click('#czOn [data-act="tourform"]'); pa.fill('#czTfName', 'Sınaq arenası'); pa.wait_for_timeout(5600)
+    expect(pa.input_value('#czTfName') == 'Sınaq arenası', 'tournament: the form lost what was typed when the lobby refreshed')
+    pa.click('#czOn [data-act="toursave"]'); expect(wait_for(pa, 'document.querySelector("#czOn .cz-trhead")', 5000), 'tournament: after creating, its page should open')
+    c1, p1, e1 = open_page(br, 'en/games/chess/', 1280, user='s1', store={'cz_mode': '"on"'})
+    c2, p2, e2 = open_page(br, 'en/games/chess/', 360, user='s2', store={'cz_mode': '"on"'})
+    for pg in (p1, p2):
+        expect(wait_for(pg, 'document.querySelector("#czTours [data-act=tour]")', 8000), 'tournament: students should see it in the lobby'); pg.click('#czTours [data-act="tour"]')
+        expect(wait_for(pg, 'document.querySelector("#czOn [data-act=tourjoin]")', 5000), 'tournament: no Join button'); pg.click('#czOn [data-act="tourjoin"]')
+        expect(wait_for(pg, 'document.querySelector("#czOn [data-act=tourplay]")', 6000), 'tournament: no Play button after joining')
+    p2.screenshot(path=f'{OUT}/tournament-360.png')
+    p1.click('#czOn [data-act="tourplay"]'); expect(wait_for(p1, 'document.querySelector("#czOn [data-act=tourpause]")', 4000), 'tournament: the first player should be waiting')
+    p2.click('#czOn [data-act="tourplay"]')
+    ok1 = wait_for(p1, 'CZ.state().on.st && CZ.state().on.st.status === "live"', 10000); ok2 = wait_for(p2, 'CZ.state().on.st && CZ.state().on.st.status === "live"', 10000)
+    expect(ok1 and ok2, f'tournament: the two players were not paired into a game ({ok1}, {ok2})')
+    p2.once('dialog', lambda d: d.accept()); p2.click('#czOn [data-act="resign"]')
+    expect(wait_for(p1, 'document.querySelector("#czOn [data-act=totour]")', 10000), 'tournament: after the game there is no way back to the tournament')
+    p1.click('#czOn [data-act="totour"]')
+    expect(wait_for(p1, 'document.querySelector("#czOn .cz-t tr.me") && document.querySelector("#czOn .cz-t tr.me").innerText.indexOf("1") >= 0', 8000), 'tournament: the standings should show my point')
+    p1.screenshot(path=f'{OUT}/tournament-standings-1280.png')
+    p1.click('#czLbTabs [data-lb="tour"]'); expect(wait_for(p1, 'document.querySelector("#czLbBox").innerText.indexOf("Sınaq arenası") >= 0', 5000), 'tournament: the public tab should show it')
+    for pg, er, lb in ((pa, ea, 'tournament admin'), (p1, e1, 'tournament s1'), (p2, e2, 'tournament s2')): check(pg, er, lb)
+    ca.close(); c1.close(); c2.close()
     br.close()
 
 if problems:
     print('FAIL'); [print(' -', x) for x in problems]; sys.exit(1)
-print(f'PASS  chess page: computer, promotion, two players, online game between two students, leaderboard, admin (screenshots: {OUT})')
+print(f'PASS  chess page: computer, two players, online game, leaderboard, admin, daily puzzle, lessons, review, tournament (screenshots: {OUT})')

@@ -98,4 +98,55 @@ ok(AI.think(new C.Game('7k/5Q2/6K1/8/8/8/8/8 b - - 0 1'), 3) === null, 'no move 
   if (c && process.argv.includes('--sync')) { ts = ts.slice(0, c[0]) + core.trim() + '\n' + ts.slice(c[1]); fs.writeFileSync(f, ts); c = cut(); }
   ok(!!c && ts.slice(c[0], c[1]).trim() === core.trim(), 'the referee holds an exact copy of chess-core.js (refresh it with --sync)');
 })();
+// 7. Daily puzzles (_src/data/chess-puzzles.json and the copy inside portal/sql/73-chess-plus.sql): every solution is
+//    legal, ends in checkmate, and at each step the solver has exactly ONE move that still forces mate in time.
+(function () {
+  const list = JSON.parse(fs.readFileSync(path.join(__dirname, '../../../_src/data/chess-puzzles.json'), 'utf8'));
+  const sql = fs.readFileSync(path.join(__dirname, '../../sql/73-chess-plus.sql'), 'utf8');
+  function forcedAny(g, n) { if (n < 1) return false; for (const m of g.legal()) { g.make(m); const rep = g.legal(); let okk; if (!rep.length) okk = g.inCheck(); else if (n === 1) okk = false; else { okk = true; for (const r of rep) { g.make(r); const s = forcedAny(g, n - 1); g.undo(); if (!s) { okk = false; break; } } } g.undo(); if (okk) return true; } return false; }
+  function winners(g, n) { return g.legal().filter(m => { g.make(m); const rep = g.legal(); let okk; if (!rep.length) okk = g.inCheck(); else if (n === 1) okk = false; else okk = rep.every(r => { g.make(r); const s = forcedAny(g, n - 1); g.undo(); return s; }); g.undo(); return okk; }); }
+  let bad = [], inSql = 0; const seen = new Set();
+  list.forEach((p, k) => {
+    const g = new C.Game(p.fen), sol = p.sol.split(' '); let left = p.n, okk = sol.length === 2 * p.n - 1 && !seen.has(p.fen);
+    seen.add(p.fen);
+    for (let i = 0; okk && i < sol.length; i++) {
+      if (i % 2 === 0) { const w = winners(g, left); if (w.length !== 1 || C.uci(w[0]) !== sol[i]) okk = false; left--; }
+      const m = g.fromUci(sol[i]); if (!m) okk = false; else g.make(m);
+    }
+    if (okk && g.status().reason !== 'mate') okk = false;
+    if (!okk) bad.push(k + 1);
+    if (sql.includes(`(${k + 1}, '${p.fen}', '${p.sol}', ${p.n})`)) inSql++;
+  });
+  ok(list.length >= 150 && bad.length === 0, `${list.length} daily puzzles: each has one right move at every step and ends in checkmate` + (bad.length ? ' — wrong: ' + bad.join(',') : ''));
+  ok(inSql === list.length, 'the SQL file holds the same puzzles as the list (' + inSql + '/' + list.length + ')');
+})();
+
+// 8. Lessons (_src/chess_lessons.py): every task can be done.
+(function () {
+  const out = require('child_process').execFileSync('python3', ['-c', 'import sys, json; sys.path.insert(0, sys.argv[1]); import chess_lessons as L; print(json.dumps(L.for_lang(1)))', path.join(__dirname, '../../../_src')], { encoding: 'utf8' });
+  const lessons = JSON.parse(out), bad = []; let n = 0;
+  for (const l of lessons) l.tasks.forEach((t, k) => {
+    n++; const g = new C.Game(t.fen), id = l.id + '#' + (k + 1);
+    if (g.turn !== 0) return bad.push(id + ' not White to move');
+    if (t.t === 'stars') {
+      let at = C.sqOf(t.piece), todo = t.stars.map(C.sqOf); if (!g.get(at) || g.get(at) > 7) return bad.push(id + ' no white piece on ' + t.piece);
+      // walk the stars in the given order, each time by the shortest way (Black never moves)
+      for (const star of todo) {
+        const seenSq = new Set([g.fen()]); let frontier = [[g.fen(), at]], found = null;
+        for (let depth = 0; depth < 6 && !found; depth++) {
+          const next = [];
+          for (const [f, sq] of frontier) { const h = new C.Game(f); for (const m of h.legal()) { if (C.from(m) !== sq || C.to(m) === h.ksq[1] || (C.promo(m) && C.promo(m) !== 5)) continue; h.make(m); h.turn = 0; h.ep = -1; const nf = h.fen(); if (C.to(m) === star) { found = nf; break; } if (!seenSq.has(nf)) { seenSq.add(nf); next.push([nf, C.to(m)]); } h.load(f); } if (found) break; }
+          frontier = next;
+        }
+        if (!found) return bad.push(id + ' star cannot be reached');
+        g.load(found); at = star;
+      }
+    } else {
+      const ms = g.legal(), good = ms.filter(m => { if (t.accept === 'any') return true; if (Array.isArray(t.accept)) return t.accept.includes(C.uci(m)); g.make(m); const s = g.status(); g.undo(); return t.accept === 'mate' ? s.reason === 'mate' : s.check; });
+      if (!good.length || (Array.isArray(t.accept) && good.length !== t.accept.length)) bad.push(id + ' has no legal answer');
+      if (t.accept !== 'any' && good.length === ms.length) bad.push(id + ' every move is right');
+    }
+  });
+  ok(lessons.length === 12 && n >= 28 && bad.length === 0, `${lessons.length} lessons, ${n} tasks: every task can be done` + (bad.length ? ' — ' + bad.join('; ') : ''));
+})();
 process.exit(fails ? 1 : 0);
