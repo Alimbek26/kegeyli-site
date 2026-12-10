@@ -2,6 +2,17 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-10 (2): Birthday card and fireworks also on the Teachers page and the teacher's profile
+- The birthday card from the home page now also appears at the top of the **Teachers page** (teachers/), with the same
+  buttons; it opens the teacher's profile and, if there is one, the birthday news post. Hidden on other days.
+- The **fireworks with sound** now also start on the Teachers page and on the birthday teacher's own profile (once per
+  visit on each page). The profile's birthday strip got a "Salyut" button.
+- The home card got a button to the birthday news post: it appears by itself when a News post dated on the birthday
+  links to the teacher's profile (`link="teachers/<slug>/"`), only in the same year.
+- Code: the fireworks + sound engine is now shared (`birthdays.FX`, `window.KQFX`), used by `homebday.py` and `birthdays.JS`.
+- **How to check:** on 10 December open kegeyliqm.uz/teachers/ and kegeyliqm.uz/teachers/aynazarov-ajiniyaz/: card
+  and fireworks; press "Salyut". On 11 December neither page shows them.
+
 ## 2026-12-10: Teachers' birthdays on the home page, with fireworks and sound
 - **Home page** (all 4 languages): on a teacher's birthday a colourful greeting card appears at the very top, with the
   teacher's photo, subject, age ("Búgin 31 jasqa toldı!"), a link to the profile and a wish from the school. If two teachers

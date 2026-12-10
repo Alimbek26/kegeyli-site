@@ -1527,7 +1527,7 @@ def page(lang, sub=""):
         elif sub == "partners/":
             inner = PT.body(i, up, {"EMAIL": EMAIL, "TG": "https://t.me/mr_successor", "PHONE": PHONE, "PHONE_TXT": PHONE_TXT, "SUP_HREF": href(lang, sub, lang, SUP.SUB)})
         elif sub == "teachers/":
-            inner = f'{teach_tabs(sub, lang, lambda k: href(lang, sub, lang, k))}{staff_strip(lang)}{TEAM.spotlight(lang, lambda k: href(lang, sub, lang, k), up)}{TP.upcoming_birthdays(lang, up, lambda k: href(lang, sub, lang, k))}<p>{t["teach_p"].format(n=len(TEACHERS))}</p>{teacher_cards(lang, up)}'
+            inner = f'{HBD.band(lang, i, up, lambda k: href(lang, sub, lang, k))}{teach_tabs(sub, lang, lambda k: href(lang, sub, lang, k))}{staff_strip(lang)}{TEAM.spotlight(lang, lambda k: href(lang, sub, lang, k), up)}{TP.upcoming_birthdays(lang, up, lambda k: href(lang, sub, lang, k))}<p>{t["teach_p"].format(n=len(TEACHERS))}</p>{teacher_cards(lang, up)}'
         elif sub == "teachers/by-class/":
             inner = f'{teach_tabs(sub, lang, lambda k: href(lang, sub, lang, k))}{by_class(lang, up)}'
         elif sub in NW.PSUBS:

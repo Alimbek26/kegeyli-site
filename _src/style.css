@@ -5956,6 +5956,7 @@ html.es-lock .es-toast{bottom:auto;top:14px}
 .hbd-b{font:inherit;font-size:14px;font-weight:700;padding:8px 16px;border-radius:999px;border:1px solid rgba(255,255,255,.55);background:rgba(255,255,255,.18);color:#fff;cursor:pointer}
 .hbd-b.hbd-post{background:#fff;color:#be185d;border-color:#fff;text-decoration:none}.hbd-b.hbd-post:hover{background:#fff7fb}
 .hbd-b:hover{background:rgba(255,255,255,.3)}
+.bdban .bdfx{position:relative;flex:none;margin-left:12px}.bdban:not(:has(.bdturns:not([hidden]))) .bdfx{margin-left:auto}
 .hbd-cv{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:9999}
 @media(max-width:560px){.hbd-box{padding:18px}.hbd-ph{width:72px;height:72px}.hbd-p{width:100%}}
 @media(prefers-reduced-motion:reduce){.hbd-conf,.hbd-ph{animation:none}}
