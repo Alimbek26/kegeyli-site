@@ -27,6 +27,25 @@ EMPTY = ("Jańalıqlar tez arada.", "News coming soon.", "Yangiliklar tez orada.
 TG_BTN = ("Telegram kanalımız", "Our Telegram channel", "Telegram kanalimiz", "Наш Telegram-канал")
 ALL = ("Barlıq jańalıqlar", "All news", "Barcha yangiliklar", "Все новости")
 NEWS = [
+ dict(date="2026-12-10", tag="announce", photo="news/2026-12-10-tuwilgan-kun/hero.jpg", focus="50% 25%",
+  link="teachers/aynazarov-ajiniyaz/", link_t=("Muǵallim profili", "Teacher’s profile", "O‘qituvchi profili", "Профиль учителя"),
+  card=("Ajiniyaz Aynazarovtı tuwılǵan kúni menen qutlıqlaymız!", "Happy birthday, Ajiniyaz Aynazarov!", "Ajiniyaz Aynazarovni tug‘ilgan kuni bilan tabriklaymiz!", "Поздравляем Ажинияза Айназарова с днём рождения!"),
+  title=("Matematika muǵallimimiz Ajiniyaz Aynazarovtı tuwılǵan kúni menen qutlıqlaymız!",
+         "Happy birthday to our mathematics teacher Ajiniyaz Aynazarov!",
+         "Matematika o‘qituvchimiz Ajiniyaz Aynazarovni tug‘ilgan kuni bilan tabriklaymiz!",
+         "Поздравляем нашего учителя математики Ажинияза Айназарова с днём рождения!"),
+  text=("Búgin, 10-dekabr kúni mektebimizdiń joqarı kategoriyalı matematika muǵallimi Ajiniyaz Aynazarovtıń tuwılǵan kúni! 🎂\n\n"
+        "Ajiniyaz Aynazarov 2018-jılı Qaraqalpaq mámleketlik universitetin tamamlaǵan, 7 jıldan beri muǵallim bolıp islep kiyatır. Ol oqıwshılarına matematikanı súyiwdi úyretip, xalıqaralıq SAT hám milliy sertifikatları menen ózi de olarǵa úlgi bolıp kiyatır.\n\n"
+        "Mektep jámáátı atınan ustazımızdı shın júrekten qutlıqlaymız! Sizge bekkem densawlıq, shańaraǵıńızǵa baxıt, jumısıńızda jańa tabıslar hám talantlı oqıwshılar tileymiz! 🎉",
+        "Today, 10 December, is the birthday of Ajiniyaz Aynazarov, our higher-category mathematics teacher! 🎂\n\n"
+        "Ajiniyaz Aynazarov graduated from Karakalpak State University in 2018 and has been teaching for 7 years. He teaches his students to love mathematics and sets an example himself, holding an international SAT certificate and a national certificate.\n\n"
+        "On behalf of the whole school, warm congratulations to our teacher! We wish you good health, happiness for your family, new successes in your work and many talented students! 🎉",
+        "Bugun, 10-dekabr kuni maktabimizning oliy toifali matematika o‘qituvchisi Ajiniyaz Aynazarovning tug‘ilgan kuni! 🎂\n\n"
+        "Ajiniyaz Aynazarov 2018-yilda Qoraqalpoq davlat universitetini tamomlagan, 7 yildan beri o‘qituvchi bo‘lib ishlab kelmoqda. U o‘quvchilariga matematikani sevishni o‘rgatib, xalqaro SAT va milliy sertifikatlari bilan o‘zi ham ularga namuna bo‘lib kelmoqda.\n\n"
+        "Maktab jamoasi nomidan ustozimizni chin qalbdan tabriklaymiz! Sizga mustahkam sog‘lik, oilangizga baxt, ishingizda yangi yutuqlar va iqtidorli o‘quvchilar tilaymiz! 🎉",
+        "Сегодня, 10 декабря, день рождения у учителя математики высшей категории нашей школы Ажинияза Айназарова! 🎂\n\n"
+        "Ажинияз Айназаров окончил Каракалпакский государственный университет в 2018 году и уже 7 лет работает учителем. Он учит учеников любить математику и сам служит им примером: у него международный сертификат SAT и национальный сертификат.\n\n"
+        "От имени всего коллектива школы сердечно поздравляем нашего учителя! Желаем крепкого здоровья, счастья вашей семье, новых успехов в работе и талантливых учеников! 🎉")),
  dict(date="2026-12-09", tag="result", photo="news/2026-12-09-intensiv/hero.jpg",
   gallery=[f"news/2026-12-09-intensiv/{k}" for k in (1, 2, 3, 4, 5, 6, 8)] + ["certs/nizamatdinova-intensiv-udostoverenie-2026", "certs/nizamatdinova-intensiv-sertifikat-2026"],
   link="leadership/feruza-nizamatdinova/#lp-int", link_t=("Direktordıń profili", "Director’s profile", "Direktor profili", "Профиль директора"),
