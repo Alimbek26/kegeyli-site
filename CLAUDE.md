@@ -259,7 +259,7 @@ the database schema or deleting data. Never commit secrets. Keep CHANGELOG.md up
   public `?view=today|month` endpoint and matches teachers by the name list in `_src/attendance.py`.
   The code is ONE file (`Code.gs`, ~6,700 lines) bound to the Google Sheet "Kegeyli QM — Check-in" (tabs Teachers, Hours,
   Settings, Log, Absences, Laws, …). There is no copy in git and no test copy: an edit is live after Save (time triggers run the
-  saved code) plus Deploy → Manage deployments → New version (the Telegram webhook runs the deployed version; v47 on 10 Dec 2026).
+  saved code) plus Deploy → Manage deployments → New version (the Telegram webhook runs the deployed version; v49 on 10 Dec 2026).
   A day's result comes from `evaluateAttendance_` (status ABSENT | WAITING | EXCUSED | PRESENT, flags LATE / EARLY / NO_LEAVE; an
   absence request counts as excused while still pending); `adminGroups_()` is today split into here / left / late / waiting /
   absent / excused, `publicDays_(keys)` is the per-day record the website uses. `checkMissedClasses` runs every 15 minutes and
@@ -274,7 +274,9 @@ the database schema or deleting data. Never commit secrets. Keep CHANGELOG.md up
   admins `gw:m` / `gw:r` (`wasDecide_` writes that date's normal hours to the Log), monthly note to each teacher
   `monthlyNotesAuto_` (first working day), weekly admin alert `patternAuto_` (levels 🟡🟠🔴), daily health message `healthAuto_`.
   Admin panel: "send to group" under every list (`sg:ask:<key>`, `sg:ask:all`), announcements to the group (`an:g`, `an:b`;
-  a private mass send is confirmed first, `an:ya` / `an:yb`), Laws menu `lw` (texts from the Laws tab: A = title, B = text),
+  a private mass send is confirmed first, `an:ya` / `an:yb`; "Send later" `al` → where `al:g|a|b` → the admin writes a time
+  (`annLaterParse_`, 06:00–20:45) → one script property `annl_<id>` per waiting announcement, sent once by `annLaterAuto_`
+  from `checkMissedClasses`, dropped with a notice when over 90 min late, cancel `al:x:<id>`, listed on `/group`), Laws menu `lw` (texts from the Laws tab: A = title, B = text),
   guide `mm:guide` (`ADMIN_GUIDE_`, Karakalpak), status page `/group` with "delete the last group post" (`sg:del`).
   Commands written in the group (bot admins only, silent for others): `/setgroup`, `/grouptime HH:MM | sat HH:MM | off`,
   `/groupmidday`, `/groupevening`, `/groupweek on|off`. Private: `/group`, `/grouptest on|off|morning|midday|evening|week|month|pattern`
