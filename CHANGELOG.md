@@ -2,6 +2,12 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-10 (6): News post about the meeting with the Ambassador of Hungary
+- New News post (4 languages) summarising the 10 December online meeting with Ambassador József Rózsa on Stipendium
+  Hungaricum: what it covers, how the Uzbek ministry shortlist works, language/GPA facts, visas, self-funded option.
+  Uses the photo of the 4 Dec announcement; buttons link to the Hungary guide and the Ambassador's speaker page.
+- **How to check:** open kegeyliqm.uz/news/ — the post is at the top; open it and switch languages.
+
 ## 2026-12-10 (5): Birthday wishes ("Qutlıqlaw tilekleri")
 - Under every birthday card (home page, Teachers page, Classes page, class pages, teacher and student profiles) there is
   now a wishes box: visitors write their name and a wish, and it appears at once for everyone (owner's choice: no login,
