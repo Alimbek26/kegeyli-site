@@ -18,10 +18,10 @@ Five new parts on kegeyliqm.uz/games/chess/, and a tidier page (a coloured strip
   castling, en passant, stalemate), in 4 languages. Progress is kept on the device.
 - **Telegram notice**: a personal challenge makes a portal notification; members who connected Telegram get it at once. It can be
   muted on the profile page (Notifications → "Chess").
-- **How to switch on:** Supabase → SQL Editor → run `portal/sql/73-chess-plus.sql` (new tables only; nothing is deleted). Until
-  then the puzzle tab says it is not switched on and no tournaments show; lessons, review and everything from phase 1 work at
-  once. The `notify` function does NOT need a redeploy: the notice text is in the notice itself. When you next deploy `notify`
-  for another reason, chess notices also get their own heading (already in `portal/functions/notify/index.ts`).
+- **Set up (10 Dec 2026):** `portal/sql/73-chess-plus.sql` was run through the Supabase connector (213 puzzles loaded and
+  compared with the list by checksum); nothing more to do in Supabase. The `notify` function was not redeployed and does not
+  need it: the notice text is in the notice itself. When you next deploy `notify` for another reason, chess notices also get
+  their own heading (already in `portal/functions/notify/index.ts`).
 - **How to check:** 1) kegeyliqm.uz/games/chess/?puzzle → solve today's puzzle; try a wrong move first. 2) Tab "Learn" → lesson 1.
   3) Play a short game against level 1 to the end → "Game review". 4) Signed in as admin or teacher: Online → "Create a
   tournament" starting now; two students join and press Play. 5) Challenge a schoolmate by name; they get a bell notice and,
