@@ -2,6 +2,14 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-10 (7): Hungary guide after the meeting
+- `MEET_DONE = True` in `_src/hungary.py`: the guide no longer asks students to sign up. Removed the "Register / send
+  questions" buttons, the meeting countdown card, the sign-up section and the question-voting box. The top now reads as
+  a guide ("Study in Hungary for free: a Stipendium Hungaricum guide"); the meeting section shows the Ambassador card and
+  a link to the news post. The question builder stays (for universities / the counsellor).
+- 4 Dec announcement post: its "Sign up" button now leads to the 10 Dec news post.
+- **How to check:** open kegeyliqm.uz/abroad/hungary/ — no sign-up buttons; the deadline countdown still works.
+
 ## 2026-12-10 (6): Meeting with the Ambassador of Hungary: news post, guide link, partner logo
 - New News post (4 languages) with everything from the 10 December meeting notes with Ambassador József Rózsa:
   what Stipendium Hungaricum covers, housing (not guaranteed), ~300 programmes incl. sports, the 3 application steps,

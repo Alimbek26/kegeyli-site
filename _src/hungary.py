@@ -13,6 +13,7 @@ SUB = "abroad/hungary/"
 L = lambda a, b, c, d: (a, b, c, d)
 
 MEET = "2026-12-10T14:00:00+05:00"   # confirmed by the embassy on 4 Dec 2026 (14:00–15:00)
+MEET_DONE = True       # the meeting took place on 10 Dec 2026: sign-up parts are hidden, the page reads as a guide
 MEET_LINK = None       # the Zoom / Meet link is shared with students privately, not here
 DEADLINE = "2027-01-15T13:00:00Z"   # 14:00 CET; expected, same as the last rounds
 DEADLINE_OK = False    # True once the official 2027/28 call confirms the date
@@ -59,6 +60,15 @@ U = {
  "recap_k": L("Ushırasıw bolıp ótti · 10-dekabr", "The meeting took place · 10 December", "Uchrashuv bo‘lib o‘tdi · 10-dekabr", "Встреча состоялась · 10 декабря"),
  "recap_t": L("Elshi aytqanlardıń hámmesin oqıń", "Read everything the Ambassador said", "Elchi aytganlarning barchasini o‘qing", "Читайте всё, что сказал Посол"),
  "recap_p": L("Kvota, saralaw, jataqxana, viza hám keńesler — jańalıqlar bóliminde.", "Quota, selection, housing, visas and advice — in our News.", "Kvota, saralash, yotoqxona, viza va maslahatlar — yangiliklar bo‘limida.", "Квота, отбор, жильё, визы и советы — в разделе новостей."),
+ "kick_done": L("Vengriya húkimetiniń granti", "Hungarian Government Scholarship", "Vengriya hukumati granti", "Стипендия правительства Венгрии"),
+ "h_done": L("Vengriyada biypul oqıw: Stipendium Hungaricum qollanbası", "Study in Hungary for free: a Stipendium Hungaricum guide", "Vengriyada bepul o‘qish: Stipendium Hungaricum qo‘llanmasi", "Учёба в Венгрии бесплатно: гид по Stipendium Hungaricum"),
+ "lead_done": L("Stipendium Hungaricum granti haqqında bilip alıwıńız kerek bolǵan hámme nárse: ne beredi, Ózbekstan oqıwshıları qalay saralanadı, qaysı universitetler bar hám hújjetler dizimi. 10-dekabr kúni Vengriya Elshisi Jójef Rója oqıwshılarımız benen onlayn ushırastı.",
+                 "Everything you need to know about the Stipendium Hungaricum scholarship: what it covers, how Uzbek students are selected, which universities take part and which documents you need. On 10 December Ambassador of Hungary József Rózsa met our students online.",
+                 "Stipendium Hungaricum granti haqida bilishingiz kerak bo‘lgan hamma narsa: nima beradi, O‘zbekiston o‘quvchilari qanday saralanadi, qaysi universitetlar bor va hujjatlar ro‘yxati. 10-dekabr kuni Vengriya elchisi Jojef Roja o‘quvchilarimiz bilan onlayn uchrashdi.",
+                 "Всё, что нужно знать о стипендии Stipendium Hungaricum: что она даёт, как отбирают учеников из Узбекистана, какие университеты участвуют и какие нужны документы. 10 декабря Посол Венгрии Йожеф Рожа провёл онлайн-встречу с нашими учениками."),
+ "meet_h_done": L("Elshi menen ushırasıw (10-dekabr)", "Meeting with the Ambassador (10 December)", "Elchi bilan uchrashuv (10-dekabr)", "Встреча с Послом (10 декабря)"),
+ "q_h_done": L("Sorawlarımdı tayarlayman", "Prepare my questions", "Savollarimni tayyorlayman", "Готовлю свои вопросы"),
+ "q_p_done": L("Universitetke yamasa mektep másláhátshisine beretuǵın sorawlarıńızdı belgileń yamasa óz sorawıńızdı jazıń. Dizim usı qurılmada saqlanadı.", "Tick the questions you want to ask a university or our school counsellor, or write your own. The list is saved on this device.", "Universitetga yoki maktab maslahatchisiga beradigan savollaringizni belgilang yoki o‘zingiz yozing. Ro‘yxat shu qurilmada saqlanadi.", "Отметьте вопросы, которые хотите задать университету или школьному консультанту, или напишите свой. Список сохраняется на этом устройстве."),
  "meet_on": L("Ushırasıw", "Meeting", "Uchrashuv", "Встреча"),
  "meet_link": L("Konferenc-zal, 2-qabat · 13:30 ǵa shekem keliń", "Conference hall, 2nd floor · arrive by 13:30", "Konferens-zal, 2-qavat · 13:30 gacha keling", "Конференц-зал, 2-й этаж · приходите к 13:30"),
  "reg_kick": L("Orın bronlaw", "Reserve your seat", "Joy band qilish", "Забронируйте место"),
@@ -236,7 +246,7 @@ U = {
  "q_clear": L("Tazalaw", "Clear", "Tozalash", "Очистить"),
  "q_uni": L("universitetke", "for the university", "universitetga", "университету"),
  "q_uni_t": L("Bul sorawdı universitetke bergen jaqsı", "Better to ask the university this one", "Bu savolni universitetga bergan ma’qul", "Этот вопрос лучше задать университету"),
- "q_title": L("Vengriya elshisi menen ushırasıwǵa sorawlarım", "My questions for the meeting with the Ambassador of Hungary", "Vengriya elchisi bilan uchrashuvga savollarim", "Мои вопросы к встрече с послом Венгрии"),
+ "q_title": L("Stipendium Hungaricum: sorawlarım", "Stipendium Hungaricum: my questions", "Stipendium Hungaricum: savollarim", "Stipendium Hungaricum: мои вопросы"),
  "q_tip": L("Keńes: soraw qısqa bolsın, atıńız hám klassıńızdı aytıń, bir adam 1–2 soraw beredi. Ushırasıw inglis tilinde bolıwı múmkin — sorawıńızdı inglisshe de tayarlań.",
             "Tip: keep it short, say your name and class, and ask 1–2 questions each. The meeting may be in English, so prepare your question in English too.",
             "Maslahat: savol qisqa bo‘lsin, ismingiz va sinfingizni ayting, har kim 1–2 savol bersin. Uchrashuv ingliz tilida bo‘lishi mumkin — savolingizni inglizchada ham tayyorlang.",
@@ -420,11 +430,11 @@ def body(i, href, tg=""):
     nav = "".join(f'<a href="#hu-{k}">{n}</a>' for k, n in zip(nav_ids, T("nav")))
     stats = "".join(f'<div class="hu-stat"><b>{n}</b><span>{t[i]}</span></div>' for n, t in STATS)
     hero = (f'<div class="huhero" style="--img:url(\'{img("parl", 1600)}\')"><div class="huhero-in">'
-            f'<span class="hu-kick">🇭🇺 {T("kick")}</span><h2>{T("h")}</h2><p>{T("lead")}</p>'
+            f'<span class="hu-kick">🇭🇺 {T("kick_done" if MEET_DONE else "kick")}</span><h2>{T("h_done" if MEET_DONE else "h")}</h2><p>{T("lead_done" if MEET_DONE else "lead")}</p>'
             f'<a class="hu-recap" href="{href(RECAP)}"><span>📰 {T("recap_k")}</span><b>{T("recap_t")} →</b><small>{T("recap_p")}</small></a>'
-            f'<div class="hu-cards"><div class="hu-meet" id="hu-meetbox"><small>📅 {T("meet_on")}</small><b id="hu-mt">{T("meet_tba")}</b><span id="hu-mc"></span></div>'
+            f'<div class="hu-cards">' + ('' if MEET_DONE else f'<div class="hu-meet" id="hu-meetbox"><small>📅 {T("meet_on")}</small><b id="hu-mt">{T("meet_tba")}</b><span id="hu-mc"></span></div>') +
             f'<div class="hu-meet hu-dl"><small>⏳ {T("dl_h")}</small><b><span id="hu-dd">—</span> {T("dl_days")}</b><span>{T("dl_ok") if DEADLINE_OK else T("dl_exp")}</span></div></div>'
-            f'<div class="hu-hbtn"><a class="hu-reg-go" href="{href("events/")}#e/hungary-ambassador">🎟️ <span>{T("reg_btn")}</span></a><a class="hu-reg-ask" href="{href("events/")}#e/hungary-ambassador">💬 {T("reg_ask")}</a></div>'
+            + ('' if MEET_DONE else f'<div class="hu-hbtn"><a class="hu-reg-go" href="{href("events/")}#e/hungary-ambassador">🎟️ <span>{T("reg_btn")}</span></a><a class="hu-reg-ask" href="{href("events/")}#e/hungary-ambassador">💬 {T("reg_ask")}</a></div>') +
             f'</div><p class="hu-credit">Photo: {PH["parl"][1]}, {PH["parl"][2]}, Wikimedia Commons</p></div>'
             f'<nav class="hu-nav" aria-label="{NAME[i]}">{nav}</nav>'
             f'<div class="hu-stats">{stats}</div><p class="note">{T("dl_news")}</p>')
@@ -437,7 +447,12 @@ def body(i, href, tg=""):
            f'<div class="hu-reg-r"><div class="hu-reg-d"><small>{T("reg_mon")}</small><b>10</b><small>14:00</small></div>'
            f'<div class="hu-reg-st"><div><b id="hu-rn">—</b><span>{T("reg_n")}</span></div><div><b id="hu-rq">—</b><span>{T("reg_q")}</span></div></div></div></section>'
            + REG_JS.replace("__MINE__", json.dumps(T("reg_mine"), ensure_ascii=False)))
-    meet = (reg + f'<section class="hu-sec" id="hu-meet"><h2>{T("meet_h")}</h2><div class="hu-two">'
+    if MEET_DONE:
+        meet = (f'<section class="hu-sec" id="hu-meet"><h2>{T("meet_h_done")}</h2><div class="hu-two">'
+                f'<div class="card hu-amb"><h3>{T("meet_who")}</h3><p>{T("meet_who_p")}</p></div>'
+                f'<a class="hu-recap" style="align-self:start" href="{href(RECAP)}"><span>📰 {T("recap_k")}</span><b>{T("recap_t")} →</b><small>{T("recap_p")}</small></a></div></section>')
+    else:
+     meet = (reg + f'<section class="hu-sec" id="hu-meet"><h2>{T("meet_h")}</h2><div class="hu-two">'
             f'<div class="card hu-amb"><h3>{T("meet_who")}</h3><p>{T("meet_who_p")}</p></div>'
             f'<div class="hu-ask"><div class="card hu-yes"><h3>✅ {T("ask_amb")}</h3><ul>{"".join(f"<li>{x}</li>" for x in T("ask_amb_l"))}</ul></div>'
             f'<div class="card hu-no"><h3>🏛️ {T("ask_uni")}</h3><ul>{"".join(f"<li>{x}</li>" for x in T("ask_uni_l"))}</ul></div></div></div>'
@@ -473,8 +488,8 @@ def body(i, href, tg=""):
     for n, (c, q, u) in enumerate(QS):
         qcats.setdefault(c, []).append(f'<label class="hu-q{" uni" if u else ""}"><input type="checkbox" data-q="{n}"><span>{q[i]}' + (f' <em title="{T("q_uni_t")}">→ {T("q_uni")}</em>' if u else "") + '</span></label>')
     qhtml = "".join(f'<details class="hu-qc"{" open" if j < 2 else ""}><summary>{QCAT[c][i]} <small>{len(v)}</small></summary>{"".join(v)}</details>' for j, (c, v) in enumerate(qcats.items()))
-    questions = (f'<section class="hu-sec" id="hu-questions"><h2>{T("q_h")}</h2><p>{T("q_p")}</p>'
-                 f'<div class="hu-qsend"><span>🗳️</span><div><b>{T("q_send_h")}</b><p>{T("q_send_p")}</p></div><a class="btn p" href="{href("events/")}#e/hungary-ambassador">{T("q_send_b")} →</a></div>'
+    questions = (f'<section class="hu-sec" id="hu-questions"><h2>{T("q_h_done" if MEET_DONE else "q_h")}</h2><p>{T("q_p_done" if MEET_DONE else "q_p")}</p>'
+                 + ('' if MEET_DONE else f'<div class="hu-qsend"><span>🗳️</span><div><b>{T("q_send_h")}</b><p>{T("q_send_p")}</p></div><a class="btn p" href="{href("events/")}#e/hungary-ambassador">{T("q_send_b")} →</a></div>') +
                  f'<div class="hu-qw"><div class="hu-qbank">{qhtml}'
                  f'<form class="hu-own" id="hu-own"><input id="hu-ownq" maxlength="240" placeholder="{T("q_own")}" aria-label="{T("q_own")}"><button type="submit" class="btn p">{T("q_add")}</button></form></div>'
                  f'<aside class="card hu-mine"><h3>📝 {T("q_mine")} <span id="hu-qn">0</span></h3><ol id="hu-ql"></ol><p class="note" id="hu-qe">{T("q_empty")}</p>'
@@ -498,7 +513,7 @@ def body(i, href, tg=""):
                 f'<p class="note">{T("checked")}</p><details class="card hu-src"><summary>{T("src")}</summary><ul>{src}</ul><ul class="hu-cred">{cred}</ul></details></section>')
 
     data = {
-        "meet": MEET, "dl": DEADLINE, "tg": tg,
+        "meet": None if MEET_DONE else MEET, "dl": DEADLINE, "tg": tg,
         "t": {k: T(k) for k in ("in_d", "q_copy", "q_copied", "q_title", "finder_none", "finder_res", "finder_go", "u_cnt", "u_site", "u_portal", "meet_link", "q_uni")},
         "q": [q[i] for c, q, u in QS], "qu": [u for c, q, u in QS],
         "f": {k: [ic, n[i], p] for k, (ic, n, p) in FIELDS.items()},
