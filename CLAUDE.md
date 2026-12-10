@@ -218,6 +218,8 @@ the database schema or deleting data. Never commit secrets. Keep CHANGELOG.md up
   today card on home + classes/ + class pages, next-30-days list on classes/ and class pages. Browser calls anon
   `student_birthdays_public(p_days)` (`portal/sql/69-student-birthdays.sql`: name, class, month, day, days_left; never year)
   and `/bd-students.json` ("class|name" → page + photo, `write_map()` at build). No birth dates in the repo.
+  Student profile: `SBD.profile()` (chip `#sbdChip`, facts row `#sbdFact`, strip `#sbdBan`) ← anon `student_birthday_public(class, name)`
+  (`portal/sql/70`); classpg gets the Supabase address via `ctx["SB"]`.
 - **Absences**: Google Apps Script + Sheet (`_src/certs/Absence.gs`, `AbsBot.gs`), parents' form `absence/`,
   staff desk `absence-desk/` (own username/password).
 - **Teacher check-in bot** (@kegeyliqm_qatnas_bot): separate Apps Script, not in this repo; the website reads its

@@ -2,6 +2,14 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-10 (4): Birthday on each student's profile page (parents agreed)
+- **Student pages** (classes/<class>/<name>/): a birthday chip under the name ("10-dekabr · 14 kúnnen keyin") and a
+  "Tuwılǵan kúni" row in the Profile card, like the teachers' profiles. On the birthday itself: the greeting strip
+  "Búgin … tuwılǵan kúni! Qutlıqlaymız!" with a "Salyut" button and fireworks + sound.
+- **Privacy**: day and month only (no year, no age). The page asks the database function
+  `student_birthday_public(class, name)` (portal/sql/70; current students only); nothing is stored in the website code.
+- **How to check:** open any student's page, e.g. from kegeyliqm.uz/classes/: the chip with the cake shows the date.
+
 ## 2026-12-10 (3): Students' birthdays (parents agreed)
 - **Classes page** (classes/): a new "Oqıwshılardıń jaqın tuwılǵan kúnleri" list shows every student whose birthday is
   in the next 30 days (photo, name, class, day + month, "búgin / erteń / N kúnnen keyin"); each card opens the student's page.

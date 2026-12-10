@@ -1537,7 +1537,7 @@ def page(lang, sub=""):
             inner = SEM.page(sub, lang, lambda k: href(lang, sub, lang, k), TP.sub_of, LP.sub_of, up)
         elif sub in KG.SUBS:
             _h = lambda k: href(lang, sub, lang, k)
-            _kctx = {"tt": TT, "M": TP_M, "TT_SUBJ": TT_SUBJ, "BELLS": BELLS}
+            _kctx = {"tt": TT, "M": TP_M, "TT_SUBJ": TT_SUBJ, "BELLS": BELLS, "SB": (SB_URL, SB_KEY)}
             inner = KG.hub(lang, _h, "{UP}") if sub == KG.SUB else KG.class_body(sub, lang, _h, "{UP}", _kctx) if sub in KG.CSUBS else KG.student_body(sub, lang, _h, "{UP}", _kctx, EMAIL)
             if sub == KG.SUB:   # students' birthdays: today's card + next 30 days, all classes (studentbday.py)
                 inner = SBD.today_band(lang, i, "{UP}", _h("")) + SBD.upcoming(lang, i, "{UP}", _h("")) + inner + SBD.js(lang, i, SB_URL, SB_KEY)

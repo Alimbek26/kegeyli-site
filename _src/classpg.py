@@ -323,21 +323,23 @@ def student_body(sub, lang, h, up, ctx, email):
     has = r["t"] is not None; tested = [x for x in rs if x["t"] is not None]   # new students may not have a CHSB result yet
     place = sorted(tested, key=lambda x: -x["t"]).index(r) + 1 if has else None; gplace = grs.index(r) + 1 if has else None
     j = head_of(c)
+    import studentbday as _SBD   # birthday chip / row / today's strip, filled from the database (day + month only)
+    bdban, bdchip, bdfact, bdjs = _SBD.profile(lang, i, c, r["n"], ctx.get("SB", ("", "")))
     # hero
     medal = "" if not has else (f'<span class="tpchip gold">{"🥇🥈🥉"[place - 1]} {T["top"][i].format(k=place, n=len(tested))}</span>' if place <= 3
              else f'<span class="tpchip">{sv(TP.I_STAR, 16)} {T["top"][i].format(k=place, n=len(tested))}</span>')
     chips = (f'<a class="tpchip lead" href="{h(csub(c))}">{sv(TP.I_USR, 16)} {T["pupil"][i].format(c=c)}</a>' + medal
-             + (f'<a class="tpchip" href="{h(TP.sub_of(j))}">{sv(TP.I_TEAM, 16)} {T["head"][i]}: {esc(TP.name(j, lang))}</a>' if j is not None else ""))
+             + (f'<a class="tpchip" href="{h(TP.sub_of(j))}">{sv(TP.I_TEAM, 16)} {T["head"][i]}: {esc(TP.name(j, lang))}</a>' if j is not None else "")) + bdchip
     port = TP.portrait("students", _sslug(r), up, esc(r["n"]), esc(r["n"] + " · " + c), (PHOTOS.get(_sslug(r)) or {}).get("p"))
     share = f'<div class="tpqs"><button type="button" class="tpq" id="tpsh">{sv(TP.I_SHARE, 18)}<span>{X["share"][i]}</span></button><span id="tpok" role="status"></span></div>'
-    hero = (f'<p class="rsback"><a href="{h(csub(c))}">← {T["cls"][i].format(c=c)}</a></p>'
+    hero = (f'<p class="rsback"><a href="{h(csub(c))}">← {T["cls"][i].format(c=c)}</a></p>{bdban}'
             f'<div class="tphero{" hasp" if port else ""}" style="--ac:{col}">{port or f'<div class="tpav"><span>{esc(_ini(r["n"]))}</span></div>'}<div class="tpht"><h2>{esc(r["n"])}</h2><div class="tpchips">{chips}</div>{share}</div></div>')
     # tiles
     tiles = [(f'{_pct(r["t"])}%', T["t_res"][i], TP.I_STAR, col), (f'{r["ok"]}/{r["qn"]}', T["t_ok"][i], TP.I_BOOK, "#2a7fd1"),
              (f'{place}/{len(tested)}', T["t_cls"][i], TP.I_USR, "#d4a017"), (f'{gplace}/{len(grs)}', T["t_grd"][i].format(g=g), TP.I_TEAM, "#7c3aed")] if has else []
     tiles = ('<div class="actiles">' + "".join(f'<div class="actile" style="--ac:{c_}"><span class="aci">{sv(p_)}</span><b>{v}</b><span>{l}</span></div>' for v, l, p_, c_ in tiles) + '</div>') if has else ""
     # facts card + result card
-    facts = (f'<div><dt>{T["f_cls"][i]}</dt><dd><a href="{h(csub(c))}">{c}</a></dd></div><div><dt>{T["f_grade"][i]}</dt><dd>{T["grade"][i].format(g=g)}</dd></div>'
+    facts = bdfact + (f'<div><dt>{T["f_cls"][i]}</dt><dd><a href="{h(csub(c))}">{c}</a></dd></div><div><dt>{T["f_grade"][i]}</dt><dd>{T["grade"][i].format(g=g)}</dd></div>'
              + (f'<div><dt>{T["head"][i]}</dt><dd><a href="{h(TP.sub_of(j))}">{esc(TP.name(j, lang))}</a></dd></div>' if j is not None else "")
              + (f'<div><dt>{T["f_test"][i]}</dt><dd>CHSB · {RS.tname(RS.TERMS[0], i)} · {_date(t["date"], i)}</dd></div>'
                 + f'<div><dt>{T["f_avg"][i]}</dt><dd>{T["vs"][i].format(c=_pct(st["avg"]), g=g, r=_pct(st["gavg"]))}</dd></div>' if has
@@ -428,7 +430,7 @@ def student_body(sub, lang, h, up, ctx, email):
     nav = nav.replace('</nav>', f'<a href="#tp-cert" id="tpncert"{"" if lst else " hidden"}>{sv(TP.I_CAP, 16)} {CERT_H[i]}</a></nav>', 1)
     if lst:
         hero = hero.replace('<div class="tpchips">', f'<div class="tpchips"><a class="tpchip gold" href="#tp-cert">🎓 {CERT_H[i]}: <span id="tpcc">{len(lst)}</span></a>', 1)
-    return f'{hero}{tiles}{nav}{ach}{cert}{two}{subj}{sched}{tch}{cm}{TP.share_js(i)}' + (TP.LB_JS if port else '')
+    return f'{hero}{tiles}{nav}{ach}{cert}{two}{subj}{sched}{tch}{cm}{TP.share_js(i)}{bdjs}' + (TP.LB_JS if port else '')
 
 
 def name(sub, i, lang):

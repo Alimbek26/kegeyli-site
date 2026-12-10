@@ -78,3 +78,26 @@ Promise.all([rq,mp]).then(function(a){var rows=a[0]||[],M=a[1]||{},fire=0;
   s.hidden=false});
  if(fire&&window.KQFX)KQFX.auto(location.pathname)});
 })();</script>""")
+
+
+def profile(lang, i, cls, name, sb):
+    """Student profile: birthday chip (hero), "Birthday" row (facts), and on the day a greeting strip + fireworks.
+    Filled by the browser from student_birthday_public(class, name) (portal/sql/70): day + month only, never the year."""
+    esc = _html.escape
+    cake = HBD.SVG_CAKE.replace('width="22" height="22"', 'width="16" height="16"')
+    ban = (f'<div class="bdban" id="sbdBan" hidden><span class="bdconf" aria-hidden="true"></span>{HBD.SVG_CAKE}'
+           f'<b>{BD.T["today"][i].format(n=esc(name))}</b><button type="button" class="hbd-b bdfx" data-fx="1">{BD.T["fx"][i]}</button></div>')
+    chip = f'<span class="tpchip bday" id="sbdChip" hidden title="{BD.T["bd"][i]}">{cake} <span class="sbd-d"></span><em class="bdleft"></em></span>'
+    fact = f'<div class="bdfact" id="sbdFact" hidden><dt>{BD.T["bd"][i]}</dt><dd>{cake} <span class="sbd-d"></span><em class="bdleft"></em></dd></div>'
+    lab = {"t": BD.T["today_s"][i], "tm": BD.T["tomorrow"][i], "in": BD.T["in"][i], "mon": BD.MONTHS[lang], "lang": lang}
+    js = BD.FX + ("<script>(function(){"
+        f"var SB={json.dumps(sb[0])},K={json.dumps(sb[1])},Lb={json.dumps(lab, ensure_ascii=False)},C={json.dumps(cls)},N={json.dumps(name, ensure_ascii=False)};"
+        r"""fetch(SB+'/rest/v1/rpc/student_birthday_public',{method:'POST',headers:{apikey:K,Authorization:'Bearer '+K,'Content-Type':'application/json'},
+ body:JSON.stringify({p_class:C,p_name:N})}).then(function(r){return r.ok?r.json():[]}).then(function(a){var r=a&&a[0];if(!r)return;
+ var n=Lb.mon[r.m-1],ds=Lb.lang==='en'||Lb.lang==='ru'?r.d+' '+n:r.d+'-'+n,
+  lf=r.days_left===0?Lb.t:r.days_left===1?Lb.tm:r.days_left<=30?Lb.in.replace('{n}',r.days_left):'';
+ ['sbdChip','sbdFact'].forEach(function(id){var e=document.getElementById(id);if(!e)return;e.querySelector('.sbd-d').textContent=ds;
+  var l=e.querySelector('.bdleft');if(lf)l.textContent=lf;else l.remove();if(r.days_left===0)e.classList.add('bdtoday');e.hidden=false});
+ if(r.days_left===0){var b=document.getElementById('sbdBan');if(b)b.hidden=false;if(window.KQFX)KQFX.auto(location.pathname)}}).catch(function(){});
+})();</script>""")
+    return ban, chip, fact, js
