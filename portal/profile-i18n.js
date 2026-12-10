@@ -75,6 +75,7 @@ Object.assign(TR, {
   pf_g_psych: L('Psixolog', 'Psychologist', 'Psixolog', 'Психолог'),
   pf_g_observe: L('Sabaq baqlawları', 'Lesson observations', 'Dars kuzatuvlari', 'Посещения уроков'),
   pf_g_certs: L('Sertifikatlar', 'Certificates', 'Sertifikatlar', 'Сертификаты'),
+  pf_g_chess: L('Shaxmat (oyınǵa shaqırıw)', 'Chess (game challenges)', 'Shaxmat (o‘yinga chaqiriq)', 'Шахматы (вызовы на игру)'),
   pf_g_admin: L('Administrator xabarları', 'Admin notices', 'Administrator xabarlari', 'Уведомления администратора'),
   // sign-in & safety
   pf_ways_h: L('Kiriw usılları', 'How you sign in', 'Kirish usullari', 'Способы входа'),

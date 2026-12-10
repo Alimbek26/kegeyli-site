@@ -2,6 +2,37 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-10 (11): Chess, phase 2: daily puzzle, tournaments, game review, lessons, Telegram notice
+Five new parts on kegeyliqm.uz/games/chess/, and a tidier page (a coloured strip at the top, five tabs, four board colours).
+- **Daily puzzle** (tab "Másele / Puzzle"): one checkmate puzzle a day (Mon–Wed mate in 1, Thu–Sat mate in 2, Sun mate in 3),
+  213 puzzles made by our own chess computer, each with exactly one right move at every step. Everyone can solve; members get
+  points (3 / 2 / 1) and a streak (days in a row) and a "Puzzles" leaderboard. Older days can be replayed for practice. The
+  answers stay in the database: the page sends one move at a time, so the solution cannot be read from the page.
+- **Tournaments** (Online tab, "arena"): admins and teachers create one (name, start, length, time per game). Students join,
+  press Play and are paired automatically with somebody who is waiting. Win 1, draw ½. Standings, class table (a class's three
+  best scores), live games to watch, and a public "Tournament" tab in the leaderboard. Not making the first move in 45 seconds,
+  or leaving at once, loses that game.
+- **Game review**: after any finished game press "Game review": accuracy for both sides, a chart of who was winning, and every
+  mistake with the better move as a green arrow. It runs on the device; it is never offered during an online game.
+- **Lessons** (tab "Sabaqlar / Learn"): 12 lessons for beginners with 31 tasks on the board (pieces, values, check, checkmate,
+  castling, en passant, stalemate), in 4 languages. Progress is kept on the device.
+- **Telegram notice**: a personal challenge makes a portal notification; members who connected Telegram get it at once. It can be
+  muted on the profile page (Notifications → "Chess").
+- **How to switch on:** Supabase → SQL Editor → run `portal/sql/73-chess-plus.sql` (new tables only; nothing is deleted). Until
+  then the puzzle tab says it is not switched on and no tournaments show; lessons, review and everything from phase 1 work at
+  once. The `notify` function does NOT need a redeploy: the notice text is in the notice itself. When you next deploy `notify`
+  for another reason, chess notices also get their own heading (already in `portal/functions/notify/index.ts`).
+- **How to check:** 1) kegeyliqm.uz/games/chess/?puzzle → solve today's puzzle; try a wrong move first. 2) Tab "Learn" → lesson 1.
+  3) Play a short game against level 1 to the end → "Game review". 4) Signed in as admin or teacher: Online → "Create a
+  tournament" starting now; two students join and press Play. 5) Challenge a schoolmate by name; they get a bell notice and,
+  with Telegram connected, a message.
+- **Please read** the new Karakalpak words: "Másele" (puzzle), "Sabaqlar", "Turnir", "Oyındı tallaw", "anıqlıq", "Jolda urıp alıw"
+  (en passant), "Pat", and the 12 lesson texts in `_src/chess_lessons.py`.
+- Tests: `node portal/tests/unit/chess_test.js` (also proves every puzzle and lesson task), `sh portal/tests/run.sh` (36 checks
+  in `tests/rls/73-chess-plus.sql`), `python3 portal/tests/ui/check_chess.py` (needs a build).
+- Limits to know: puzzle answers are also in this public repository (in the SQL file); tournament pairing needs the two players
+  to have the page open; lesson progress and a visitor's puzzle streak live on one device only.
+
 ## 2026-12-10 (10): New menu "AI for students" with the first lesson: how AI learns from its mistakes
 - New section **AI for students** (kegeyliqm.uz/ai/) in the Students menu, next to STEM lab, in 4 languages. It is a hub of
   lessons; three more are shown as "Coming soon" (`LESSONS` in `_src/aihub.py`).

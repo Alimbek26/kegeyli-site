@@ -35,23 +35,29 @@
 
   /* ---------- the game on screen ---------- */
   var mode = 'ai';
-  var G = { g: new C.Game(), mv: [], san: [], st: null, view: -1, orient: 0, sel: -1, legal: [], hint: null, end: null, endShown: false };
+  var G = { g: new C.Game(), mv: [], san: [], st: null, view: -1, orient: 0, sel: -1, legal: [], hint: null, end: null, endShown: false, fen0: null, ply0: 0, arrows: [], marks: {} };
+  var X; var MODES = {}, HOOKS = { render: [], lobby: [], mode: [] }, LBX = {};      // extra modes and hooks come from the other chess_*.js parts
   G.st = G.g.status();
-  function uciList() { return G.mv.map(C.uci); }
-  function setGame(moves) {
-    var r = C.replay(moves || '', true);
-    G.g = r.game; G.mv = r.game.history(); G.san = r.san; G.st = r.status; G.view = -1; G.sel = -1; G.hint = null; G.end = null; G.endShown = false;
-    return r;
-  }
   var shownCache = { n: -2, g: null };
+  function uciList() { return G.mv.map(C.uci); }
+  // puts a game on the board: moves ("e2e4 e7e5 …") played from the start, or from the position `fen`
+  function setGame(moves, fen) {
+    var a = typeof moves === 'string' ? moves.trim().split(/\s+/).filter(Boolean) : (moves || []), g = new C.Game(fen || C.START), san = [], ok = true, i, m, st = g.status();
+    G.ply0 = (g.full - 1) * 2 + g.turn;
+    for (i = 0; i < a.length; i++) { if (st.over) break; m = g.fromUci(a[i]); if (!m) { ok = false; break; } san.push(g.san(m)); g.make(m); st = g.status(); }
+    G.g = g; G.fen0 = fen || null; G.mv = g.history(); G.san = san; G.st = st; G.view = -1; G.sel = -1; G.hint = null; G.end = null; G.endShown = false; G.arrows = []; G.marks = {}; G.tags = null;
+    shownCache.n = -2;
+    return { ok: ok, status: st };
+  }
   function shown() {            // the position on the board (an earlier one while looking back)
     if (G.view < 0 || G.view >= G.mv.length) return G.g;
     if (shownCache.n === G.view && shownCache.len === G.mv.length) return shownCache.g;
-    var x = new C.Game(), i; for (i = 0; i < G.view; i++) x.make(G.mv[i]);
+    var x = new C.Game(G.fen0 || C.START), i; for (i = 0; i < G.view; i++) x.make(G.mv[i]);
     shownCache = { n: G.view, len: G.mv.length, g: x }; return x;
   }
   function canMove() {
     if (G.view >= 0 && G.view < G.mv.length) return false;
+    if (MODES[mode]) return MODES[mode].canMove();
     if (G.st.over || G.end) return false;
     if (mode === 'ai') return G.g.turn === AI.my && !AI.thinking;
     if (mode === 'two') return true;
@@ -81,6 +87,7 @@
     return { taken: out, lead: mat[0] - mat[1] };
   }
   function names() {            // [white, black] → { name, sub }
+    if (MODES[mode] && MODES[mode].names) return MODES[mode].names();
     if (mode === 'ai') { var me = { name: T.you, sub: '' }, co = { name: T.comp, sub: T.level + ' ' + AI.level + ' · ' + T['lv' + AI.level] }; return AI.my === 0 ? [me, co] : [co, me]; }
     if (mode === 'on' && ON.st && ON.st.white && ON.st.black) return [ON.st.white, ON.st.black].map(function (w, i) {
       var r = ON.st.status === 'live' || !ON.st[i ? 'b_rating' : 'w_rating'] ? w.rating : ON.st[i ? 'b_rating' : 'w_rating'];
@@ -98,10 +105,10 @@
     for (row = 0; row < 8; row++) for (col = 0; col < 8; col++) {
       r = G.orient ? row : 7 - row; f = G.orient ? 7 - col : col; s = r * 16 + f; p = b[s];
       cls = 'cz-sq' + ((r + f) & 1 ? '' : ' d') + (s === lf || s === lt ? ' last' : '') + (live && s === G.sel ? ' sel' : '') + (s === chk ? ' chk' : '')
-        + (tg[s] ? ' tg' + (p || (g.ep === s && (b[G.sel] & 7) === 1) ? ' cp' : '') : '') + (G.hint && live && (s === G.hint[0] || s === G.hint[1]) ? ' hnt' : '') + (animate && s === lt ? ' mv' : '');
+        + (tg[s] ? ' tg' + (p || (g.ep === s && (b[G.sel] & 7) === 1) ? ' cp' : '') : '') + (G.hint && live && (s === G.hint[0] || s === G.hint[1]) ? ' hnt' : '') + (animate && s === lt ? ' mv' : '') + (G.marks[s] ? ' mk-' + G.marks[s] : '');
       html += '<div class="' + cls + '" data-s="' + s + '">' + (col === 0 ? '<span class="cz-co r">' + (r + 1) + '</span>' : '') + (row === 7 ? '<span class="cz-co f">' + 'abcdefgh'.charAt(f) + '</span>' : '') + (p ? pieceSvg(p) : '') + '</div>';
     }
-    var grid = $('czGrid'); grid.innerHTML = html;
+    var grid = $('czGrid'); grid.innerHTML = html; arrows();
     if (animate && lastM && live) {       // slide the piece from where it came
       var to = grid.querySelector('[data-s="' + lt + '"] svg'), a = grid.querySelector('[data-s="' + lf + '"]'), z = grid.querySelector('[data-s="' + lt + '"]');
       if (to && a && z) { var ra = a.getBoundingClientRect(), rz = z.getBoundingClientRect(); to.style.transition = 'none'; to.style.transform = 'translate(' + (ra.left - rz.left) + 'px,' + (ra.top - rz.top) + 'px)'; void to.offsetWidth; to.style.transition = ''; to.style.transform = ''; }
@@ -117,13 +124,28 @@
     });
     // move list
     var m = '', n = G.san.length, cur = G.view < 0 ? n : G.view;
-    for (i = 0; i < n; i++) m += (i % 2 ? '' : '<i>' + (i / 2 + 1) + '.</i>') + '<button type="button" data-ply="' + (i + 1) + '"' + (cur === i + 1 ? ' class="on"' : '') + '>' + esc(fig(G.san[i])) + '</button>';
+    for (i = 0; i < n; i++) m += ((i + G.ply0) % 2 ? (i ? '' : '<i>' + ((G.ply0 >> 1) + 1) + '.</i><span>…</span>') : '<i>' + (((i + G.ply0) >> 1) + 1) + '.</i>') + '<button type="button" data-ply="' + (i + 1) + '" class="' + (cur === i + 1 ? 'on' : '') + (G.tags && G.tags[i] ? ' tg-' + G.tags[i] : '') + '">' + esc(fig(G.san[i])) + (G.tags && G.tags[i] ? '<sup>' + { b: '??', m: '?', i: '?!' }[G.tags[i]] + '</sup>' : '') + '</button>';
     var mvEl = $('czMoves'); mvEl.innerHTML = m || '<p style="grid-column:1/-1;margin:0;color:var(--soft)">' + esc(T.nomoves) + '</p>';
     var on = mvEl.querySelector('.on'); if (on && mvEl.scrollHeight > mvEl.clientHeight) mvEl.scrollTop = on.offsetTop - mvEl.offsetTop - mvEl.clientHeight / 2;
     $('czFirst').disabled = $('czPrev').disabled = cur === 0; $('czNext').disabled = $('czLast').disabled = cur === n;
     status(); endCard(); clocks();
+    var say = MODES[mode] && MODES[mode].say ? MODES[mode].say() : ''; $('czSay').textContent = say; $('czSay').hidden = !say;
+    for (i = 0; i < HOOKS.render.length; i++) HOOKS.render[i]();
+  }
+  function sqXY(s) { var f = s & 7, r = s >> 4; return [(G.orient ? 7 - f : f) * 12.5 + 6.25, (G.orient ? r : 7 - r) * 12.5 + 6.25]; }
+  function arrows() {           // G.arrows = [[from, to, colour], …] drawn over the board (hint, review, puzzle answer)
+    var old = $('czArr'); if (old) old.remove(); if (!G.arrows.length) return;
+    var h = '<svg id="czArr" class="cz-arr" viewBox="0 0 100 100" aria-hidden="true">', i, a, p, q, dx, dy, L, ux, uy;
+    for (i = 0; i < G.arrows.length; i++) {
+      a = G.arrows[i]; p = sqXY(a[0]); q = sqXY(a[1]); dx = q[0] - p[0]; dy = q[1] - p[1]; L = Math.sqrt(dx * dx + dy * dy) || 1; ux = dx / L; uy = dy / L;
+      var ex = q[0] - ux * 4.2, ey = q[1] - uy * 4.2;
+      h += '<g fill="' + a[2] + '" stroke="' + a[2] + '" opacity=".82"><line x1="' + (p[0] + ux * 3) + '" y1="' + (p[1] + uy * 3) + '" x2="' + ex + '" y2="' + ey + '" stroke-width="2.3" stroke-linecap="round"/>'
+        + '<polygon stroke="none" points="' + q[0] + ',' + q[1] + ' ' + (ex - uy * 2.9) + ',' + (ey + ux * 2.9) + ' ' + (ex + uy * 2.9) + ',' + (ey - ux * 2.9) + '"/></g>';
+    }
+    $('czWrap').insertAdjacentHTML('beforeend', h + '</svg>');
   }
   function resultText() {       // { title, sub } for a finished game, from the viewer's side
+    if (MODES[mode]) return null;
     var e = G.end || (G.st.over ? { result: G.st.result, reason: G.st.reason } : null); if (!e) return null;
     var mine = mode === 'ai' ? AI.my : mode === 'on' ? ON.side : -1, title;
     if (!e.result) title = T['by_' + e.reason] || e.reason;
@@ -134,6 +156,7 @@
   }
   function status() {
     var el = $('czStatus'), rt = resultText(), x;
+    if (MODES[mode] && MODES[mode].status) { x = MODES[mode].status(); el.textContent = x; el.className = 'cz-status'; el.parentNode.hidden = !x; return; }
     if (G.view >= 0 && G.view < G.mv.length) x = '👀 ' + T.s_view;
     else if (rt) x = '🏁 ' + rt.title + (rt.sub ? ' (' + rt.sub + ')' : '');
     else if (mode === 'ai') x = AI.thinking ? '🤔 ' + T.s_think : '👉 ' + T.s_you;
@@ -155,13 +178,14 @@
 
   function play(m) {            // make a legal move on the real game
     var cap = G.g.b[C.to(m)] || C.flag(m) === 2, s = G.g.san(m);
-    G.g.make(m); G.mv.push(m); G.san.push(s); G.st = G.g.status(); G.view = -1; G.sel = -1; G.hint = null;
+    G.g.make(m); G.mv.push(m); G.san.push(s); G.st = G.g.status(); G.view = -1; G.sel = -1; G.hint = null; G.arrows = []; G.tags = null;
     sound(G.st.over ? 'end' : G.st.check ? 'check' : cap ? 'cap' : 'move');
     render(true);
   }
   function human(m) {
     if (mode === 'ai') { play(m); aiSave(); if (G.st.over) aiEnd(); else aiGo(); }
     else if (mode === 'two') { play(m); ls('cz_two_v1', { m: uciList().join(' ') }); if ($('czAuto').checked && !G.st.over) setTimeout(function () { if (mode === 'two') { G.orient = G.g.turn; render(); } }, 350); }
+    else if (MODES[mode]) MODES[mode].human(m);
     else onMove(m);
   }
   function tryTo(s) {           // a move from the selected square to s, if there is one
@@ -176,7 +200,7 @@
     };
     $('czWrap').appendChild(box); return true;
   }
-  function select(s) { G.sel = s; G.legal = G.g.legal(); render(); }
+  function select(s) { G.sel = s; G.legal = MODES[mode] && MODES[mode].legal ? MODES[mode].legal() : G.g.legal(); render(); }
 
   /* pointer: tap-tap or drag */
   var drag = null;
@@ -217,7 +241,7 @@
       render();
     } else if (d.again) { G.sel = -1; render(); }
   }
-  function goto(n) { n = Math.max(0, Math.min(G.mv.length, n)); G.view = n === G.mv.length ? -1 : n; G.sel = -1; render(); }
+  function goto(n) { if (MODES[mode] && MODES[mode].noNav) return; n = Math.max(0, Math.min(G.mv.length, n)); G.view = n === G.mv.length ? -1 : n; G.sel = -1; G.arrows = []; if (X.onView) X.onView(n); render(); }
 
   /* ---------- computer ---------- */
   var AI = { level: ls('cz_lv') || 2, pick: ls('cz_col') || 'w', my: 0, thinking: false, req: 0, w: null, hintId: 0 };
@@ -226,7 +250,8 @@
     AI.w = new Worker(D.ai);
     AI.w.onmessage = function (ev) {
       var d = ev.data || {};
-      if (d.id === 'h' + AI.hintId) { if (d.move && mode !== 'on' && canMove()) { var hm = G.g.fromUci(d.move); if (hm) { G.hint = [C.from(hm), C.to(hm)]; render(); } } return; }
+      if (typeof d.id === 'string' && d.id.charAt(0) === 'r') { if (X.onReview) X.onReview(d); return; }
+      if (d.id === 'h' + AI.hintId) { if (d.move && mode !== 'on' && canMove()) { var hm = G.g.fromUci(d.move); if (hm) { G.hint = [C.from(hm), C.to(hm)]; G.arrows = [[C.from(hm), C.to(hm), '#16a34a']]; render(); } } return; }
       if (d.id !== AI.req || mode !== 'ai' || !AI.thinking) return;
       var wait = Math.max(0, 420 - (Date.now() - AI.t0));
       setTimeout(function () {
@@ -414,10 +439,12 @@
     var b = document.createElement('span'); b.className = 'cz-say'; b.textContent = T['say' + k]; el.appendChild(b); setTimeout(function () { b.remove(); }, 4500);
   }
 
-  function lobbyLook() { $('czTop').classList.toggle('cz-lobby', mode === 'on' && !(ON.st && ON.st.status !== 'open')); }
+  function lobbyLook() { $('czTop').classList.toggle('cz-lobby', (mode === 'on' && !(ON.st && ON.st.status !== 'open')) || !!(MODES[mode] && MODES[mode].noBoard && MODES[mode].noBoard())); }
   function onDraw() {
     var box = $('czOn'), h = '', L = ON.lobby, st = ON.st, i;
     lobbyLook();
+    if (/^czTf/.test((document.activeElement || {}).id || '')) return;      // somebody is typing in the tournament form: do not redraw under their fingers
+    if (signedIn() && !ON.gid && X.tourDraw && X.tourDraw(box)) return;
     if (!signedIn()) { box.innerHTML = '<p>' + esc(T.on_out) + '</p><a class="cz-b p" href="/portal/index.html?lang=' + D.lang + '&next=' + encodeURIComponent(location.pathname + location.search) + '">' + esc(T.on_in) + '</a>'; return; }
     if (ON.err && !st) { box.innerHTML = '<p>' + esc(ON.err) + '</p><button type="button" class="cz-b" data-act="retry">↻</button>'; return; }
     if (ON.gid && !st) { box.innerHTML = '<p>…</p>'; return; }
@@ -440,7 +467,7 @@
       if (mine && ON.chan && ON.rtOk) h += '<div class="cz-row">' + [1, 2, 3, 4].map(function (k) { return '<button type="button" class="cz-b sm" data-act="say" data-k="' + k + '">' + esc(T['say' + k]) + '</button>'; }).join('') + '</div>';
       if (!live) {
         var opp = ON.side === 0 ? st.black : st.white;
-        h += '<div class="cz-row">' + (mine && opp ? '<button type="button" class="cz-b p" data-act="rematch" data-id="' + opp.id + '">↻ ' + esc(T.rematch) + '</button>' : '') + '<button type="button" class="cz-b" data-act="lobby">' + esc(T.lobby) + '</button></div>';
+        h += '<div class="cz-row">' + (st.tour ? '<button type="button" class="cz-b p" data-act="totour" data-id="' + st.tour + '">🏆 ' + esc(T.tr_back) + '</button>' : mine && opp ? '<button type="button" class="cz-b p" data-act="rematch" data-id="' + opp.id + '">↻ ' + esc(T.rematch) + '</button>' : '') + '<button type="button" class="cz-b" data-act="lobby">' + esc(T.lobby) + '</button></div>';
       } else if (!mine) h += '<div class="cz-row"><button type="button" class="cz-b" data-act="lobby">' + esc(T.lobby) + '</button></div>';
       box.innerHTML = h; return;
     }
@@ -451,7 +478,7 @@
       + '<div><b>' + rec.w + ' / ' + rec.d + ' / ' + rec.l + '</b><small>' + esc(T.wdl) + '</small></div></div>';
     var hot = L.open.filter(function (o) { return o.for_me; });
     for (i = 0; i < hot.length; i++) h += '<div class="cz-banner" style="margin-top:8px"><span>⚔️ ' + esc(hot[i].who.name) + ' ' + esc(T.for_you) + ' · ' + tcText(hot[i].base, hot[i].inc) + '</span><button type="button" class="cz-b sm p" data-act="join" data-id="' + hot[i].id + '">' + esc(T.play) + '</button><button type="button" class="cz-b sm" data-act="decl" data-id="' + hot[i].id + '">' + esc(T.decline) + '</button></div>';
-    h += '<h4>' + esc(T.create) + '</h4><div class="cz-chips" id="czTc">' + [['180+2', '3+2'], ['300+0', '5+0'], ['600+0', '10+0'], ['900+10', '15+10']].map(function (x) { return '<button type="button" class="cz-chip" data-act="tc" data-tc="' + x[0] + '" aria-pressed="' + (ON.tc === x[0]) + '">' + x[1] + '<small>' + esc(T.min) + '</small></button>'; }).join('') + '</div>'
+    h += '<div id="czTours"></div><h4>' + esc(T.create) + '</h4><div class="cz-chips" id="czTc">' + [['180+2', '3+2'], ['300+0', '5+0'], ['600+0', '10+0'], ['900+10', '15+10']].map(function (x) { return '<button type="button" class="cz-chip" data-act="tc" data-tc="' + x[0] + '" aria-pressed="' + (ON.tc === x[0]) + '">' + x[1] + '<small>' + esc(T.min) + '</small></button>'; }).join('') + '</div>'
       + '<div class="cz-chips" style="margin-top:6px">' + [['r', T.random], ['w', T.white], ['b', T.black]].map(function (x) { return '<button type="button" class="cz-chip" data-act="oc" data-c="' + x[0] + '" aria-pressed="' + (ON.col === x[0]) + '">' + esc(x[1]) + '</button>'; }).join('') + '</div>'
       + '<label class="cz-chk"><input type="checkbox" id="czRated"' + (ON.rated ? ' checked' : '') + '> ' + esc(T.rated) + '</label>'
       + '<div class="cz-row" style="margin-top:4px"><button type="button" class="cz-b p" data-act="create">▶ ' + esc(T.create) + '</button></div>';
@@ -468,10 +495,11 @@
     box.innerHTML = h;
     if (fv) { $('czFind').value = fv; $('czFound').innerHTML = found; } if (had) $('czFind').focus();
     if (hist) { $('czHist').innerHTML = hist; $('czHist').dataset.open = 1; } if (adm && $('czAdmin')) { $('czAdmin').innerHTML = adm; $('czAdmin').dataset.open = 1; }
+    for (i = 0; i < HOOKS.lobby.length; i++) HOOKS.lobby[i]();
   }
   function create(invite) {
     var p = ON.tc.split('+');
-    rpcA('chess_new', { p_base: +p[0], p_inc: +p[1], p_color: ON.col, p_rated: ON.rated, p_invite: invite || null }).then(function (id) { openGame(id); fetchLobbyQuiet(); }).catch(function (e) { toast(errText(e)); });
+    rpcA('chess_new', { p_base: +p[0], p_inc: +p[1], p_color: ON.col, p_rated: ON.rated, p_invite: invite || null }).then(function (id) { openGame(id); fetchLobbyQuiet(); if (invite) token().then(function (tk) { fetch(D.sb[0] + '/functions/v1/notify', { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: D.sb[1], Authorization: 'Bearer ' + tk }, body: JSON.stringify({ action: 'flush' }) }).catch(function () { /* the timer sends it later */ }); }); }).catch(function (e) { toast(errText(e)); });
   }
   function fetchLobbyQuiet() { rpcA('chess_lobby').then(function (j) { ON.lobby = j; if (ON.st && ON.st.status === 'open') onDraw(); }).catch(function () { /* next poll */ }); }
   var findT = 0;
@@ -489,6 +517,7 @@
   }
   function onClick(ev) {
     var b = ev.target.closest('[data-act]'); if (!b) return; var a = b.dataset.act, id = b.dataset.id;
+    if (X.tourClick && X.tourClick(a, id, b)) return;
     if (a === 'retry') { ON.err = ''; onStart(); }
     else if (a === 'tc') { ON.tc = b.dataset.tc; ls('cz_tc', ON.tc); onDraw(); }
     else if (a === 'oc') { ON.col = b.dataset.c; onDraw(); }
@@ -531,6 +560,7 @@
   var LB = { tab: 'rating', cache: {} };
   function lbLoad(force) {
     var tab = LB.tab, box = $('czLbBox'), c = LB.cache[tab];
+    if (LBX[tab]) return LBX[tab](box, force);
     if (c && !force && Date.now() - c.at < 60000) return lbDraw(c.rows);
     if (!c) box.innerHTML = '<p style="margin:12px">…</p>';
     (tab === 'class' ? call('chess_top_classes', { p_period: 'month' }) : call('chess_top', { p_board: tab, p_limit: 50 }))
@@ -548,13 +578,19 @@
   }
 
   /* ---------- wiring ---------- */
-  function setMode(m, keep) {
+  var PANELS = { ai: 'czPai', two: 'czPtwo', on: 'czPon', pz: 'czPpz', ln: 'czPln' };
+  function setMode(m, keep, arg) {
+    if (!PANELS[m]) m = 'ai';
     if (mode === 'ai') { AI.req++; AI.thinking = false; }
     if (mode === 'on') onStop();
+    if (MODES[mode] && MODES[mode].leave) MODES[mode].leave();
     mode = m; if (!keep) ls('cz_mode', m);
     [].forEach.call(document.querySelectorAll('.cz-mode'), function (b) { b.setAttribute('aria-selected', b.dataset.mode === m ? 'true' : 'false'); });
-    $('czPai').hidden = m !== 'ai'; $('czPtwo').hidden = m !== 'two'; $('czPon').hidden = m !== 'on'; lobbyLook();
+    for (var k in PANELS) $(PANELS[k]).hidden = k !== m;
+    G.tags = null; lobbyLook(); $('czTop').dataset.mode = m;
+    for (var i = 0; i < HOOKS.mode.length; i++) HOOKS.mode[i](m);
     if (m === 'ai') aiLoad(); else if (m === 'two') twoLoad();
+    else if (MODES[m]) MODES[m].enter(arg);
     else { if (ON.st && ON.st.status !== 'open') { var s = ON.st; ON.st = null; ON.firstFor = null; applyOn(s, true); } else { setGame(''); G.orient = 0; render(); } onDraw(); onStart(); }
   }
   document.querySelector('.cz-modes').addEventListener('click', function (ev) { var b = ev.target.closest('.cz-mode'); if (b && b.dataset.mode !== mode) setMode(b.dataset.mode); });
@@ -585,8 +621,21 @@
   document.addEventListener('visibilitychange', function () { if (!document.hidden && mode === 'on' && signedIn()) { if (ON.gid) fetchGame(); else fetchLobby(); } });
   window.addEventListener('resize', function () { if (drag && drag.el) { drag.el.remove(); drag = null; render(); } });
 
-  var start = /[?&]g=[0-9a-f-]{36}/i.test(location.search) ? 'on' : (ls('cz_mode') || 'ai');
-  if (start !== 'ai' && start !== 'two' && start !== 'on') start = 'ai';
-  setMode(start, true); lbLoad();
+  var THEMES = ['teal', 'green', 'wood', 'night'], theme = ls('cz_theme') || 'teal';
+  function setTheme(t) { theme = THEMES.indexOf(t) >= 0 ? t : 'teal'; $('czTop').dataset.theme = theme; }
+  setTheme(theme);
+  $('czTheme').onclick = function () { setTheme(THEMES[(THEMES.indexOf(theme) + 1) % THEMES.length]); ls('cz_theme', theme); };
+  [].forEach.call(document.querySelectorAll('[data-go]'), function (el) { el.addEventListener('click', function () { setMode(el.dataset.go); $('czTop').scrollIntoView({ block: 'start', behavior: 'smooth' }); }); });
+
+  // what the other parts (puzzle, lessons, review, tournaments) may use
+  X = window.CZX = { D: D, T: T, C: C, G: G, $: $, esc: esc, ls: ls, toast: toast, MODES: MODES, HOOKS: HOOKS, LBX: LBX, LB: LB, ON: ON, AI: AI,
+    setGame: setGame, render: render, play: play, sound: sound, pieceSvg: pieceSvg, fig: fig, uciList: uciList, goto: goto, worker: worker,
+    call: call, rpcA: rpcA, token: token, signedIn: signedIn, myId: myId, clsName: clsName, whoHtml: whoHtml, errText: errText, tcText: tcText, fmt: fmt,
+    mode: function () { return mode; }, setMode: setMode, openGame: openGame, toLobby: toLobby, onDraw: onDraw, lbLoad: lbLoad, canMove: canMove,
+    rpcMaybe: function (f, a) { return (signedIn() ? token() : Promise.resolve(null)).then(function (tk) { return call(f, a, tk || undefined); }); },
+    start: function () {
+      var q = location.search, start = /[?&]g=[0-9a-f-]{36}/i.test(q) ? 'on' : /[?&]puzzle\b/.test(q) ? 'pz' : /[?&]learn\b/.test(q) ? 'ln' : (ls('cz_mode') || 'ai');
+      setMode(PANELS[start] ? start : 'ai', true); lbLoad();
+    } };
   window.CZ = { state: function () { return { mode: mode, fen: G.g.fen(), moves: uciList().join(' '), over: G.st.over, result: G.st.result, thinking: AI.thinking, my: AI.my, orient: G.orient, on: ON }; }, setMode: setMode };
 })();

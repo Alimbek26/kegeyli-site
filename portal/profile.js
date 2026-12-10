@@ -382,8 +382,8 @@ function renderTelegram() {
 // Which groups each role can get at all
 function muteGroups() {
   const r = ME.profile.role;
-  if (r === 'student') return ['university', 'library', 'community', 'psych', 'certs'];
-  const g = ['tasks', 'university', 'library', 'community', 'psych', 'observe', 'certs'];
+  if (r === 'student') return ['university', 'library', 'community', 'psych', 'certs', 'chess'];
+  const g = ['tasks', 'university', 'library', 'community', 'psych', 'observe', 'certs', 'chess'];
   if (r === 'admin') g.push('admin');
   return g;
 }

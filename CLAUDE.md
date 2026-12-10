@@ -209,6 +209,18 @@ the database schema or deleting data. Never commit secrets. Keep CHANGELOG.md up
   phrases as broadcast) and the page polls anyway (2.5 s without Realtime). Time settings are listed in THREE places: the check
   on `chess_games.base_s/inc_s`, `chess_new`, and the chips in `onDraw` (chess_app.js). Local saves: `cz_ai_v1`, `cz_two_v1`,
   `cz_beat_v1`, `cz_mode`. Profile tile: `chess_card()` in profile.js. Phase 2 ideas are at the end of the CHANGELOG entry.
+  **Chess part 2** (Dec 2026): page code is five files inlined in this order (`PARTS` in chess.py): `chess_app.js` (core; exposes
+  `window.CZX` with `MODES`, `HOOKS`, `LBX`), `chess_puzzle.js` (mode `pz`), `chess_learn.js` (mode `ln`, lessons in
+  `_src/chess_lessons.py`), `chess_review.js` (worker ids `r<run>:<ply>`), `chess_tour.js` (inside the Online tab). A new mode =
+  `X.MODES.<id> = {enter, canMove, human, …}` + a panel id in `PANELS` + a tab in chess.py. Styles of part 2 are `CSS2`.
+  Database `portal/sql/73-chess-plus.sql`: puzzles (`chess_puzzles` has no grants; `chess_puzzle()` never returns `sol`;
+  `chess_puzzle_move` checks one move; runs in `chess_puzzle_runs`; day → puzzle in `chess_puzzle_no`, puzzle 1 = Mon 7 Dec 2026),
+  tournaments (`chess_tours`, `chess_tour_players`, `chess_games.tour_id`; pairing only in `chess_tour_pair`, called from
+  `chess_tour_ready` and the 3-second poll `chess_tour`; points added in `chess_finish`), notice `chess_challenge` (group `chess`).
+  73 REPLACES `chess_row`, `chess_finish`, `chess_flag_if_late`, `chess_resign`, `chess_new` (72) and `notify_group`,
+  `set_my_tg_muted` (63): after re-running 72 or 63, run 73 again. Puzzles: `node _src/chess_puzzles_make.js <seed> <games> <file>`
+  (slow, ~5 s a game) then `--merge` → `_src/data/chess-puzzles.json`; the block between `-- >>> puzzles` markers in 73 is made
+  from that list (the unit test checks they match). Local saves added: `cz_pz_v1`, `cz_learn_v1`, `cz_theme`.
 - **Backups**: `.github/workflows/db-backup.yml` (weekly, Sun 03:17 Tashkent): pg_dump 17 of schemas public + auth over the
   Session pooler (`SUPABASE_DB_URL` secret) → R2 `kegeyli-private/db-backups/`; keeps 31 days, never fewer than the newest 4.
   Public repo = public logs: never print secrets or data in that workflow.
