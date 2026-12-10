@@ -2,6 +2,15 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-10 (13): Photos of 20 students of class 7-A
+20 class photos of 7-A were cropped to the face and compressed to WebP (a 320×320 round-avatar picture and a head-and-shoulders
+portrait for each student; about 40 KB per student, 2.3 MB of JPEGs → 0.8 MB). They go through `_src/photo-inbox/`, so the
+"Student photos to R2" workflow copies them to Cloudflare R2 (`kegeyli-public/students/`), writes the addresses into
+`_src/student_photos.json`, empties the inbox and rebuilds the site. Portraits were not enlarged (kept at the camera's own pixels).
+- **How to check:** 1) Actions tab → "Student photos to R2" is green. 2) `_src/student_photos.json` has entries such as
+  `kaypova-aysedora` pointing to `pub-…r2.dev/students/`. 3) After the rebuild, open kegeyliqm.uz/classes/7-a/: the 20 students
+  have their photos; click one for the larger portrait.
+
 ## 2026-12-10 (12): Teacher check-in bot (@kegeyliqm_qatnas_bot): lists in the teachers' group, and notes about the bot
 Nothing on the website changed. The bot itself is a Google Apps Script outside this repository; it went from version 23 to
 version 47 in one evening, and this entry is the record of what it now does. `CLAUDE.md` got a technical note about it.
