@@ -2,6 +2,19 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-10 (13): Teacher check-in bot: announcements can be sent later
+Nothing on the website changed; the bot (outside this repository) is now at version 49.
+- In the announcement preview there is a new button "⏰ Keyinirek jiberiw" (Send later). The admin chooses where it goes
+  (group, teachers privately, or both) and writes a time such as `08:30` or `erteń 08:30`. Only 06:00–20:45, because the bot
+  does not run at night; a time already passed today means tomorrow.
+- The message goes out once, up to 15 minutes after the chosen time, and the bot confirms privately to the admin. If the bot
+  was not running and the message is more than 90 minutes late, it is not sent and the admin is told.
+- `/group` lists the waiting messages, each with a cancel button. The admin guide (`/guide`) describes the button.
+- **How to check:** in the bot, Announcements → write a short text → "⏰ Keyinirek jiberiw" → group → a time a few minutes
+  ahead. The bot answers "✅ Saqlandı" with the date and time; `/group` shows it waiting; within 15 minutes after that time
+  it arrives. To try without touching the real group, switch `/grouptest on` first.
+- **Limits to know:** only the time-reading part was tested before publishing; the full flow had not run in Telegram.
+
 ## 2026-12-10 (14): Photos of 7-A again, in better quality
 The first 7-A photos were cropped too tightly, so the site stretched them and they looked soft. New versions: portraits 600×800
 at the photo's own pixels (never enlarged), round pictures cropped a little wider, WebP quality 92 (was 84–86), with a light clean-up (JPEG blocks and noise removed, gentle sharpening; faces and colours not changed, no AI redrawing). About 75 KB
