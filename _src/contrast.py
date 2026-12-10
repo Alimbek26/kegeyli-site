@@ -5,7 +5,7 @@
 import re
 
 NEUTRAL = {"--ink", "--soft", "--bg", "--card", "--line", "--tealbg"}
-SKIP = re.compile(r"\.hero|\.huhero|\.hu-meet|\.hu-ph|\.hu-stat|\.hkick|\.adm|\.cxhero|\.cxstats|\.jbhero|\.jbstats|\.jbcv|\.alhero|\.dnhero|\.wnphero|\.wnstats|\.wnnew|\.wnspark|\.dngoal|\.dnphone|\.dnscr|\.dnpa|\.dntg|\.dnapps|\.dnpill|\.dnok|\.dnbal|\.dnnums|\.dnmeta|\.dnprog|\.altch|\.alchero|\.alprof|\.alyear|\.alchip|\.alstats|\.alshare|\.alask|\.alcons|\.rsn\b|footer|\.sf\b|\.hlead|::selection|:root|^html|^body")
+SKIP = re.compile(r"\.hero|\.huhero|\.hu-meet|\.hu-ph|\.hu-stat|\.hkick|\.adm|\.cxhero|\.cxstats|\.jbhero|\.jbstats|\.jbcv|\.alhero|\.dnhero|\.wnphero|\.wnstats|\.wnnew|\.wnspark|\.dngoal|\.dnphone|\.dnscr|\.dnpa|\.dntg|\.dnapps|\.dnpill|\.dnok|\.dnbal|\.dnnums|\.dnmeta|\.dnprog|\.altch|\.alchero|\.alprof|\.alyear|\.alchip|\.alstats|\.alshare|\.alask|\.alcons|\.rsn\b|footer|\.sf\b|\.hlead|\.bpn|::selection|:root|^html|^body")
 LIGHT_MAX, DARK_MIN, BG_MAX = ".48", ".76", ".5"
 LIGHTBG = re.compile(r"\.btn\.s\b|\.clmore|\.tpchip\.lead")
 

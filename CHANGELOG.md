@@ -2,6 +2,19 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-10 (10): New menu "AI for students" with the first lesson: how AI learns from its mistakes
+- New section **AI for students** (kegeyliqm.uz/ai/) in the Students menu, next to STEM lab, in 4 languages. It is a hub of
+  lessons; three more are shown as "Coming soon" (`LESSONS` in `_src/aihub.py`).
+- First lesson **How AI learns from its mistakes** (ai/backpropagation/): explains the YouTube short by @insightforge_9.
+  A real small neural network learns in the browser: Train / One step, slowly / Start again / New network, learning-rate
+  slider, loss chart, tap any line to see its weight, slope and new weight. Then: the idea in 4 steps (the card lights up
+  while that step plays), "one weight on a hill" with the video's numbers (0.40 → 0.58), the video (YouTube loads only
+  after pressing play; credit and link shown), 5 words to know, 3 check questions.
+- The contrast guard skips the lesson's dark panels (`\.bpn` in `_src/contrast.py`).
+- Test: `node portal/tests/unit/backprop_test.js` (15 checks of the maths).
+- **How to check:** Students menu → AI for students → open the lesson → press Train: the prediction climbs from 0.22 to
+  about 0.92 in ~50 epochs and "Converged" appears. In the hill part set η to 0.75 and press "Take a step": the ball
+  jumps away from the valley.
 ## 2026-12-10 (9): Chess (games/chess/), phase 1
 A chess page in Games, in 4 languages, for phones and computers.
 - **Against the computer**: 6 levels (1–2 make beginner mistakes on purpose, 5–6 are strong), choose your colour,
