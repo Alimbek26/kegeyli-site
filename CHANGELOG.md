@@ -2,6 +2,13 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-10 (14): Photos of 7-A again, in better quality
+The first 7-A photos were cropped too tightly, so the site stretched them and they looked soft. New versions: portraits 600×800
+at the photo's own pixels (never enlarged), round pictures cropped a little wider, WebP quality 92 (was 84–86), with a light clean-up (JPEG blocks and noise removed, gentle sharpening; faces and colours not changed, no AI redrawing). About 75 KB
+per student. They replace the old addresses in `_src/student_photos.json` (new R2 files; the old ones stay unused in R2).
+- **How to check:** Actions → "Student photos to R2" is green; open kegeyliqm.uz/classes/7-a/ and a 7-A student's page,
+  click the portrait: it should be sharp. Better still: send the original phone photos (not through Telegram) for the next class.
+
 ## 2026-12-10 (13): Photos of 20 students of class 7-A
 20 class photos of 7-A were cropped to the face and compressed to WebP (a 320×320 round-avatar picture and a head-and-shoulders
 portrait for each student; about 40 KB per student, 2.3 MB of JPEGs → 0.8 MB). They go through `_src/photo-inbox/`, so the
