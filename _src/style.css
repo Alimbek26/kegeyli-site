@@ -5957,6 +5957,7 @@ html.es-lock .es-toast{bottom:auto;top:14px}
 .hbd-b.hbd-post{background:#fff;color:#be185d;border-color:#fff;text-decoration:none}.hbd-b.hbd-post:hover{background:#fff7fb}
 .hbd-b:hover{background:rgba(255,255,255,.3)}
 .bdban .bdfx{position:relative;flex:none;margin-left:12px}.bdban:not(:has(.bdturns:not([hidden]))) .bdfx{margin-left:auto}
+.sbd-up[hidden],.sbd-today[hidden]{display:none!important}.sbd-n{font-size:14px;font-weight:600;color:var(--soft)}.sbd-box{background:linear-gradient(120deg,#0e7490,#7c3aed 55%,#db2777)}.sbd-p{text-decoration:none}
 .hbd-cv{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:9999}
 @media(max-width:560px){.hbd-box{padding:18px}.hbd-ph{width:72px;height:72px}.hbd-p{width:100%}}
 @media(prefers-reduced-motion:reduce){.hbd-conf,.hbd-ph{animation:none}}

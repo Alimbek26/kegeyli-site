@@ -214,6 +214,10 @@ the database schema or deleting data. Never commit secrets. Keep CHANGELOG.md up
   `birthdays.BDAY` is in the HTML hidden, the browser shows today's (Tashkent). Fireworks canvas `.hbd-cv` + Web Audio sound
   (needs a first tap), once per visit (sessionStorage `kq-hbd-<date>`), mute in localStorage `kq-hbd-mute`. Engine shared as `birthdays.FX` (`window.KQFX`: show/auto/unlock/setMute;
   any `[data-fx]` button plays it); `birthdays.JS` starts it on teacher pages when a birthday is today.
+- **Students' birthdays** (Dec 2026, parents agreed): `_src/studentbday.py` (prefix `sbd-`, reuses `hbd-`/`bdcard` styles):
+  today card on home + classes/ + class pages, next-30-days list on classes/ and class pages. Browser calls anon
+  `student_birthdays_public(p_days)` (`portal/sql/69-student-birthdays.sql`: name, class, month, day, days_left; never year)
+  and `/bd-students.json` ("class|name" → page + photo, `write_map()` at build). No birth dates in the repo.
 - **Absences**: Google Apps Script + Sheet (`_src/certs/Absence.gs`, `AbsBot.gs`), parents' form `absence/`,
   staff desk `absence-desk/` (own username/password).
 - **Teacher check-in bot** (@kegeyliqm_qatnas_bot): separate Apps Script, not in this repo; the website reads its

@@ -46,6 +46,7 @@ import curriculum as CUR
 import projects as PRJ
 import ogcards as OGC
 import homebday as HBD
+import studentbday as SBD
 import privacy_note as PRIV
 import alumni as ALU
 import changes as CHG
@@ -1538,6 +1539,11 @@ def page(lang, sub=""):
             _h = lambda k: href(lang, sub, lang, k)
             _kctx = {"tt": TT, "M": TP_M, "TT_SUBJ": TT_SUBJ, "BELLS": BELLS}
             inner = KG.hub(lang, _h, "{UP}") if sub == KG.SUB else KG.class_body(sub, lang, _h, "{UP}", _kctx) if sub in KG.CSUBS else KG.student_body(sub, lang, _h, "{UP}", _kctx, EMAIL)
+            if sub == KG.SUB:   # students' birthdays: today's card + next 30 days, all classes (studentbday.py)
+                inner = SBD.today_band(lang, i, "{UP}", _h("")) + SBD.upcoming(lang, i, "{UP}", _h("")) + inner + SBD.js(lang, i, SB_URL, SB_KEY)
+            elif sub in KG.CSUBS:   # the same for one class: card at the top, list above the students
+                _c = KG.CSUBS[sub]
+                inner = SBD.today_band(lang, i, "{UP}", _h(""), _c) + inner.replace('<section class="kgsec" id="students">', SBD.upcoming(lang, i, "{UP}", _h(""), _c) + '<section class="kgsec" id="students">', 1) + SBD.js(lang, i, SB_URL, SB_KEY)
         elif sub == HRS.SUB:
             _h = lambda k: href(lang, sub, lang, k)
             inner = f'{teach_tabs(sub, lang, _h)}{HRS.body(lang, _h, up)}'
@@ -1790,7 +1796,7 @@ def home_body(lang, t, i, up):
         gallery = f'<section id="gallery" class="band"><div class="wrap"><h2>{t["gallery_h"]}</h2><div class="gal">{figs}</div></div></section>'
     faqs = EX.faq_html(t)
     c = t["contact_labels"]
-    return f"""{HBD.band(lang, i, up)}<section class="hero hero2" aria-labelledby="t">
+    return f"""{HBD.band(lang, i, up)}{SBD.today_band(lang, i, up, "")}{SBD.js(lang, i, SB_URL, SB_KEY)}<section class="hero hero2" aria-labelledby="t">
   <div class="hpic"><img src="{up}photos/school.jpg" alt="{t['brand']}" width="1440" height="810" fetchpriority="high"></div>
   <div class="htxt">
     <p class="hkick">{HKICK[lang]}</p>
@@ -2039,6 +2045,7 @@ _PD.build_timetable(ROOT, TT, TP_M, TT_SUBJ, BELLS)  # portal/data/timetable.jso
 CMX.write_portal(ROOT)  # portal/data/cert-teachers.json for the portal page certs.html
 _PD.build(ROOT)  # portal/data/students.json: public test results, achievements and photos for portal student profiles
 os.makedirs(os.path.join(ROOT, "absence"), exist_ok=True)   # class lists for the Telegram bot (same names as on /absence/)
+SBD.write_map(ROOT, KG)   # /bd-students.json: class|name -> student page + photo, for the students' birthday cards
 with open(os.path.join(ROOT, "absence", "roster.json"), "w", encoding="utf-8") as _f:
     json.dump({c: [r["n"] for r in KG.roster(c)] for c in KG.CLASSES}, _f, ensure_ascii=False, separators=(",", ":"))
 import slim as _slim

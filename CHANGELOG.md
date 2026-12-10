@@ -2,6 +2,20 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-10 (3): Students' birthdays (parents agreed)
+- **Classes page** (classes/): a new "Oqıwshılardıń jaqın tuwılǵan kúnleri" list shows every student whose birthday is
+  in the next 30 days (photo, name, class, day + month, "búgin / erteń / N kúnnen keyin"); each card opens the student's page.
+- **Each class page** (classes/7-a/ etc.): the same list for that class only, above the student list (hidden if none).
+- **Today's birthdays**: a greeting card ("Búgin oqıwshılarımızdıń tuwılǵan kúni") with fireworks + sound on the home page
+  (all students), classes/ (all) and the class page (that class). Hidden on days without a birthday.
+- **Privacy**: only name, class, day and month are shown, never the year of birth or age. The dates are NOT in the
+  website code: the pages ask the new database function `student_birthdays_public()` (portal/sql/69, next 30 days,
+  studying students only, data from the portal's student records). Student pages and photos are matched with
+  /bd-students.json, built from the public class lists (`_src/studentbday.py`, prefix `sbd-`).
+- **Needs once**: run `portal/sql/69-student-birthdays.sql` in the Supabase SQL Editor (done by Claude on 10 Dec 2026).
+- **How to check:** open kegeyliqm.uz/classes/: the list of the next 30 days is under the title. On a day when a student
+  has a birthday, the home page shows the students' card and fireworks.
+
 ## 2026-12-10 (2): Birthday card and fireworks also on the Teachers page and the teacher's profile
 - The birthday card from the home page now also appears at the top of the **Teachers page** (teachers/), with the same
   buttons; it opens the teacher's profile and, if there is one, the birthday news post. Hidden on other days.
