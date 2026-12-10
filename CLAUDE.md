@@ -173,6 +173,11 @@ the database schema or deleting data. Never commit secrets. Keep CHANGELOG.md up
   restarts a silent worker after 4 s; starter times are simulated seconds (`simT`). Test `check_enginesim.py`.
   **Electric circuits**: `_src/circuit.py` (lab/circuit/, prefix `ck-`, styles in style.css): physics in `MODEL` (nodal
   analysis, tested in `portal/tests/unit/circuit_test.js`), page code in `APP`; missions kept in localStorage (`ck_missions_v1`).
+- **AI for students** (Dec 2026): `_src/aihub.py` (build alias `AIH`, prefix `bpn-`, styles in style.css, menu key `ai` next to lab):
+  hub `ai/` (`LESSONS`, cards reuse `gm*` styles) and lesson `ai/backpropagation/` (`bp_body`): a real 3-4-4-2 network trained in
+  the browser, maths in `MODEL` (tested in `portal/tests/unit/backprop_test.js`), page code in `APP`. The YouTube short (`VIDEO`)
+  is embedded only after a press, never copied. Its dark panels are skipped by contrast.py (`\.bpn`). A new lesson = page
+  function + `LESSONS` + `SUBS` + NAMES/desc/body lines in build.py.
 - **Space corner**: `_src/space.py` (hub space/ + sub-pages in `PAGES`: iss/, tonight/, picture/, star-map/, events/; prefix `spc-`,
   styles in style.css, menu next to Games). ISS passes: `ISSM` in `MODEL`, SGP4 from `files/vendor/satellite.min.js` (satellite.js 5, MIT),
   orbit data CelesTrak → wheretheiss.at → copy fetched at build time. Sky maths in `MODEL`
@@ -258,7 +263,7 @@ the database schema or deleting data. Never commit secrets. Keep CHANGELOG.md up
   were made by hand in Supabase, so the security tests for 20–29 show "relation does not exist" (known, not new).
   `tests/live-columns.sql` holds stand-ins for other hand-made parts (events.grades/arrive_by, rls_auto_enable()).
   08 can't be re-run after 09 (09 widened `events_public()`).
-- `node portal/tests/unit/dtm_test.js`: DTM point rules. `python3 portal/tests/ui/check_letters.py` (pdf-lib, @pdf-lib/fontkit and xlsx in /tmp/pdflib, see its header) and `check_letter_verify_site.py` (needs a build): letter desk. `node portal/tests/unit/blog_test.js`: blog Markdown safety. `node portal/tests/unit/uni_test.js`: university matching. `node portal/tests/unit/jet_test.js`: jet engine simulator physics (`_src/jet.py` MODEL). `node portal/tests/unit/circuit_test.js`: circuit builder physics. `node portal/tests/unit/today_test.js`: today's lessons card. `python3 portal/tests/ui/check_student_tools.py`: today card, DTM tab, counsellor page.
+- `node portal/tests/unit/dtm_test.js`: DTM point rules. `python3 portal/tests/ui/check_letters.py` (pdf-lib, @pdf-lib/fontkit and xlsx in /tmp/pdflib, see its header) and `check_letter_verify_site.py` (needs a build): letter desk. `node portal/tests/unit/blog_test.js`: blog Markdown safety. `node portal/tests/unit/uni_test.js`: university matching. `node portal/tests/unit/jet_test.js`: jet engine simulator physics (`_src/jet.py` MODEL). `node portal/tests/unit/circuit_test.js`: circuit builder physics. `node portal/tests/unit/backprop_test.js`: AI lesson maths (`_src/aihub.py` MODEL). `node portal/tests/unit/today_test.js`: today's lessons card. `python3 portal/tests/ui/check_student_tools.py`: today card, DTM tab, counsellor page.
 - `node portal/tests/unit/chess_test.js`: chess rules (move counts against published numbers), endings, notation, the computer, and that the referee's copy of the rules is current. `node --experimental-strip-types portal/tests/functions/chess_referee_test.mjs`: the referee. `python3 portal/tests/ui/check_chess.py` (needs a build): the page, with an online game between two browser windows.
 - `node --experimental-strip-types portal/tests/functions/notify_test.mjs`: the notify function with a fake database.
 - `python3 portal/tests/ui/check_pages.py`, `check_tasks.py`, `check_certs.py`, `check_students.py`, `check_blog.py`, `check_blog_site.py`, `check_forum_site.py` (both need a build), `check_chat.py`, `check_library.py`, `check_library_site.py` (needs a build), `check_psych.py`, `check_psych_parents_site.py` (needs a build), `check_observe.py`, `check_jet.py`, `check_enginesim.py` (need a build): pages in headless Chrome with
