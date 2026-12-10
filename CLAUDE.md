@@ -192,6 +192,18 @@ the database schema or deleting data. Never commit secrets. Keep CHANGELOG.md up
   game `gamebio.py` (prefix `bio-`) and the space quiz `gamespace.py` (games/space/, prefix `sq-`, facts in `SKY`/`EXPLORE`,
   planets in `PLANETS`) on the 60-second engine `quizkit.py`; leaderboards sql/10, sql/11, sql/41, sql/46 (each new
   game id must be added to `start_game` and the `game_scores` check).
+- **Chess** (games/chess/, Dec 2026): page `_src/chess.py` (labels `T`, styles in its own `<style>`, prefix `cz-`) + page code
+  `_src/chess_app.js` (inlined; `window.CZ.state()` for tests). Rules in ONE file `portal/chess-core.js` (`CHESS`: 0x88 board,
+  `Game`, `replay`), shared by the page, the computer `portal/chess-ai.js` (Web Worker, levels in `LEVELS`) and the Edge Function
+  `portal/functions/chess-referee` (holds a copy between `// >>> chess-core.js` markers: after changing the rules run
+  `node portal/tests/unit/chess_test.js --sync` and redeploy the function). Online play: `portal/sql/72-chess.sql`
+  (`chess_games`, `chess_players`; no table writes from pages, only `chess_new/_join/_move/_resign/_draw/_claim/_dispute`;
+  `chess_finish` does Elo; `chess_judge` is service-role only = the referee; `chess_claim`/`chess_dispute` are the spare road when
+  the referee cannot be reached; leaderboards `chess_top`, `chess_top_classes` are anon). The page talks to the database with
+  plain fetch + the portal token in localStorage (like study/); supabase-js is loaded only for Realtime (`chess_games` changes,
+  phrases as broadcast) and the page polls anyway (2.5 s without Realtime). Time settings are listed in THREE places: the check
+  on `chess_games.base_s/inc_s`, `chess_new`, and the chips in `onDraw` (chess_app.js). Local saves: `cz_ai_v1`, `cz_two_v1`,
+  `cz_beat_v1`, `cz_mode`. Profile tile: `chess_card()` in profile.js. Phase 2 ideas are at the end of the CHANGELOG entry.
 - **Backups**: `.github/workflows/db-backup.yml` (weekly, Sun 03:17 Tashkent): pg_dump 17 of schemas public + auth over the
   Session pooler (`SUPABASE_DB_URL` secret) → R2 `kegeyli-private/db-backups/`; keeps 31 days, never fewer than the newest 4.
   Public repo = public logs: never print secrets or data in that workflow.
@@ -247,6 +259,7 @@ the database schema or deleting data. Never commit secrets. Keep CHANGELOG.md up
   `tests/live-columns.sql` holds stand-ins for other hand-made parts (events.grades/arrive_by, rls_auto_enable()).
   08 can't be re-run after 09 (09 widened `events_public()`).
 - `node portal/tests/unit/dtm_test.js`: DTM point rules. `python3 portal/tests/ui/check_letters.py` (pdf-lib, @pdf-lib/fontkit and xlsx in /tmp/pdflib, see its header) and `check_letter_verify_site.py` (needs a build): letter desk. `node portal/tests/unit/blog_test.js`: blog Markdown safety. `node portal/tests/unit/uni_test.js`: university matching. `node portal/tests/unit/jet_test.js`: jet engine simulator physics (`_src/jet.py` MODEL). `node portal/tests/unit/circuit_test.js`: circuit builder physics. `node portal/tests/unit/today_test.js`: today's lessons card. `python3 portal/tests/ui/check_student_tools.py`: today card, DTM tab, counsellor page.
+- `node portal/tests/unit/chess_test.js`: chess rules (move counts against published numbers), endings, notation, the computer, and that the referee's copy of the rules is current. `node --experimental-strip-types portal/tests/functions/chess_referee_test.mjs`: the referee. `python3 portal/tests/ui/check_chess.py` (needs a build): the page, with an online game between two browser windows.
 - `node --experimental-strip-types portal/tests/functions/notify_test.mjs`: the notify function with a fake database.
 - `python3 portal/tests/ui/check_pages.py`, `check_tasks.py`, `check_certs.py`, `check_students.py`, `check_blog.py`, `check_blog_site.py`, `check_forum_site.py` (both need a build), `check_chat.py`, `check_library.py`, `check_library_site.py` (needs a build), `check_psych.py`, `check_psych_parents_site.py` (needs a build), `check_observe.py`, `check_jet.py`, `check_enginesim.py` (need a build): pages in headless Chrome with
   `fake-supabase.js` (set `CHROME=/usr/bin/google-chrome` if Playwright's own browser is missing).
