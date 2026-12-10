@@ -91,6 +91,11 @@ async function openPublic(id) {
     ${threads.data?.length ? `<h3 class="pf-sub">${icon('chat', 15)} ${esc(t('recent_topics'))}</h3>
       <div class="threads">${threads.data.map(th => `<a class="thread-row" href="forum.html#t/${th.id}"><div style="flex:1"><h3>${esc(th.title)}</h3>
       <div class="meta">${fmtDate(th.created_at)} · ${esc(t('n_replies', { n: th.reply_count }))}</div></div></a>`).join('')}</div>` : ''}`;
+  // chess rating (games/chess/, portal/sql/72-chess.sql); nothing is shown before the first rated game or before sql/72 is run
+  sb.rpc('chess_card', { p_who: id }).then(({ data }) => {
+    const box = $('vPublic').querySelector('.pf-links');
+    if (data && box) box.insertAdjacentHTML('beforeend', `<a class="btn ghost sm" href="/games/chess/">♟ ${esc(t('pf_chess'))}: <b>${+data.rating}</b> · #${+data.rank}</a>`);
+  }, () => {});
 }
 
 /* ---------- Edit my profile ---------- */

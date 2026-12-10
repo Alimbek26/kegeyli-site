@@ -105,5 +105,6 @@ Object.assign(TR, {
   pf_pub_head: L('Klass basshısı: {c}', 'Class teacher of {c}', 'Sinf rahbari: {c}', 'Классный руководитель {c}'),
   pf_pub_site: L('Saytta kóriw', 'Page on the website', 'Saytda ko‘rish', 'Страница на сайте'),
   pf_pub_posts: L('Blog jazbaları', 'Blog posts', 'Blog maqolalari', 'Записи в блоге'),
+  pf_chess: L('Shaxmat reytingi', 'Chess rating', 'Shaxmat reytingi', 'Шахматный рейтинг'),
   pf_pub_empty: L('{n} ele óz haqqında jazbaǵan.', '{n} has not written about themselves yet.', '{n} hali o‘zi haqida yozmagan.', '{n} пока ничего о себе не написал(а).'),
 });

@@ -2,6 +2,36 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-10 (9): Chess (games/chess/), phase 1
+A chess page in Games, in 4 languages, for phones and computers.
+- **Against the computer**: 6 levels (1–2 make beginner mistakes on purpose, 5–6 are strong), choose your colour,
+  take back, hint, the game is kept on the device. Works for every visitor, also offline after the first visit.
+- **Two players on one phone**: the board turns round after each move.
+- **Online between portal members**: lobby, open challenges, challenge a schoolmate by name, invite link, clocks
+  (3+2, 5+0, 10+0, 15+10), resign, draw offer, four ready-made phrases (no free chat), rematch, watching other games,
+  my finished games with move-by-move replay.
+- **Rating and leaderboards** (public, at the bottom of the page): rating (everyone starts at 1200), this week, this
+  month, class against class. Only the first 3 rated games a day between the same two players change the rating.
+- **Fair play**: the page cannot write results; the database keeps turns and clocks; the Edge Function
+  `chess-referee` replays every finished game with the same rules file (`portal/chess-core.js`) and an impossible move
+  loses. Admins (Chess → Online → Admin) can cancel a game (points go back) and block a player.
+- A member's chess rating shows on their portal profile (other people's view) after the first rated game.
+- **How to switch on online play** (computer and two-player modes work at once, without any of this):
+  1) Supabase → SQL Editor → run `portal/sql/72-chess.sql`.
+  2) Supabase → Edge Functions → Deploy a new function named `chess-referee`, paste
+     `portal/functions/chess-referee/index.ts`, keep **"Verify JWT" ON**, deploy. (Until this is done games still
+     finish: both players' browsers must report the same ending.)
+- **How to check:** kegeyliqm.uz/games/chess/ → play a few moves against level 1 → "Take back", "Hint". Then sign in
+  to the portal in two browsers as two different members → Online → one creates a game, the other presses Play →
+  finish the game → both see the rating change and the leaderboard below updates.
+- The Karakalpak chess words (Ferz, Ladya, Pil, At, shax, mat, "Teń oyın") are in `T` in `_src/chess.py`: please read
+  them once and tell me what to change.
+- Tests: `node portal/tests/unit/chess_test.js` (rules, computer), `sh portal/tests/run.sh` (42 database checks in
+  `tests/rls/72-chess.sql`), `node --experimental-strip-types portal/tests/functions/chess_referee_test.mjs`,
+  `python3 portal/tests/ui/check_chess.py` (needs a build; two browser windows play an online game).
+- Not yet (phase 2): daily puzzle, tournaments, game review that shows mistakes, lessons for beginners, Telegram
+  notice when somebody challenges you.
+
 ## 2026-12-10 (8): Embassy logo in dark mode and bigger; meeting photo
 - Embassy of Hungary logo redrawn more compact (emblem + 3 lines of text) so it fills the logo box like the other
   partners. Dark mode shows a copy with light text (`logo_dark` in partners.py, classes `pl-l`/`pl-d` in style.css),
