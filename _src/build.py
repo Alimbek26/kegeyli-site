@@ -45,6 +45,7 @@ import whatsnew as WN
 import curriculum as CUR
 import projects as PRJ
 import ogcards as OGC
+import homebday as HBD
 import privacy_note as PRIV
 import alumni as ALU
 import changes as CHG
@@ -1789,7 +1790,7 @@ def home_body(lang, t, i, up):
         gallery = f'<section id="gallery" class="band"><div class="wrap"><h2>{t["gallery_h"]}</h2><div class="gal">{figs}</div></div></section>'
     faqs = EX.faq_html(t)
     c = t["contact_labels"]
-    return f"""<section class="hero hero2" aria-labelledby="t">
+    return f"""{HBD.band(lang, i, up)}<section class="hero hero2" aria-labelledby="t">
   <div class="hpic"><img src="{up}photos/school.jpg" alt="{t['brand']}" width="1440" height="810" fetchpriority="high"></div>
   <div class="htxt">
     <p class="hkick">{HKICK[lang]}</p>

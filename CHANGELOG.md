@@ -2,6 +2,20 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-10: Teachers' birthdays on the home page, with fireworks and sound
+- **Home page** (all 4 languages): on a teacher's birthday a colourful greeting card appears at the very top, with the
+  teacher's photo, subject, age ("Búgin 31 jasqa toldı!"), a link to the profile and a wish from the school. If two teachers
+  share the day, both are shown. On every other day nothing is shown. Dates come from `_src/birthdays.py` (`BDAY`), the
+  day is decided in the visitor's browser by Tashkent time, so it changes at midnight without a rebuild (`_src/homebday.py`,
+  styles `hbd-` in style.css).
+- **Fireworks with sound**: when someone opens the home page that day, fireworks fly over the page for about 9 seconds
+  (once per visit; clicks pass through). The bangs and whistles are made by the browser itself (no sound file).
+  Browsers do not let a website play sound before the visitor touches the page, so the sound starts with the first
+  tap/click. Buttons: "Salyut" plays the fireworks again (with sound), "Dawıs" turns the sound off/on (remembered).
+  People who chose "reduce motion" on their device get the card without automatic fireworks.
+- **How to check:** after the build (2–3 min), on 10 December open kegeyliqm.uz: the card for Aynazarov Ajiniyaz is at
+  the top and the fireworks start; tap anywhere and press "Salyut" to hear the sound. On 11 December the card is gone.
+
 ## 2026-12-09: Weekly site check: 4 broken links/pictures fixed, 2 titles fixed
 - **Contact page** (all 4 languages): the "Privacy policy →" link under the message form led to a missing page
   (`contact/policies/`). It now opens the School policies page at "Website privacy" (`_src/build.py`, `contact_core`).

@@ -210,6 +210,9 @@ the database schema or deleting data. Never commit secrets. Keep CHANGELOG.md up
   and `read_page` (public pages only, never /portal/). No database data reaches it, on purpose (owner chose "public info
   only"). Limits/switch `portal/sql/68-assistant.sql` (`assistant_hit` service_role only, `assistant_settings`). The widget renders
   Markdown itself after escaping everything (`md()` in assistant.py); keep it that way. Test `portal/tests/functions/assistant_test.mjs`.
+- **Home birthday band** (Dec 2026): `_src/homebday.py` (`HBD.band`, prefix `hbd-`), first thing in `home_body`; every teacher in
+  `birthdays.BDAY` is in the HTML hidden, the browser shows today's (Tashkent). Fireworks canvas `.hbd-cv` + Web Audio sound
+  (needs a first tap), once per visit (sessionStorage `kq-hbd-<date>`), mute in localStorage `kq-hbd-mute`.
 - **Absences**: Google Apps Script + Sheet (`_src/certs/Absence.gs`, `AbsBot.gs`), parents' form `absence/`,
   staff desk `absence-desk/` (own username/password).
 - **Teacher check-in bot** (@kegeyliqm_qatnas_bot): separate Apps Script, not in this repo; the website reads its
