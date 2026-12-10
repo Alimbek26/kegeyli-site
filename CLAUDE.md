@@ -220,6 +220,10 @@ the database schema or deleting data. Never commit secrets. Keep CHANGELOG.md up
   and `/bd-students.json` ("class|name" → page + photo, `write_map()` at build). No birth dates in the repo.
   Student profile: `SBD.profile()` (chip `#sbdChip`, facts row `#sbdFact`, strip `#sbdBan`) ← anon `student_birthday_public(class, name)`
   (`portal/sql/70`); classpg gets the Supabase address via `ctx["SB"]`.
+- **Birthday wishes** (Dec 2026, owner: anyone writes, shown at once): `birthdays.wish_zone()` + `wish_js()` (`window.KQW.mount`,
+  prefix `kqw-`) under every birthday card/strip; database `portal/sql/71-birthday-wishes.sql` (`bday_wishes`, no grants; anon
+  `bday_wishes_list`/`bday_wish_add` with `forum_text_problem` + 5/device/hour; admin `bday_wish_hide`, `bday_wish_can_hide` via the
+  portal token in localStorage). Targets: teacher slug, or `<class>|<full name>` for students (only birthday .. +3 days).
 - **Absences**: Google Apps Script + Sheet (`_src/certs/Absence.gs`, `AbsBot.gs`), parents' form `absence/`,
   staff desk `absence-desk/` (own username/password).
 - **Teacher check-in bot** (@kegeyliqm_qatnas_bot): separate Apps Script, not in this repo; the website reads its

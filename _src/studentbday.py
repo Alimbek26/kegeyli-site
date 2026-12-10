@@ -38,7 +38,7 @@ def today_band(lang, i, up, root_link, cls=""):
             f'<span class="hbd-conf" aria-hidden="true"></span><div class="hbd-top"><p class="hbd-kick">{HBD.SVG_CAKE} {HBD.T["kick"][i]}</p>'
             f'<h2 class="hbd-h" data-one="{T["one"][i]}" data-many="{T["many"][i]}">{T["one"][i]}</h2></div>'
             f'<div class="hbd-list sbd-list"></div><p class="hbd-wish">{T["wish"][i]}</p>'
-            f'<div class="hbd-btns"><button type="button" class="hbd-b" data-fx="1">{BD.T["fx"][i]}</button></div></div></div></section>')
+            f'<div class="hbd-btns"><button type="button" class="hbd-b" data-fx="1">{BD.T["fx"][i]}</button></div><div class="kqw-wrap sbd-wz"></div></div></div></section>')
 
 
 def upcoming(lang, i, up, root_link, cls=""):
@@ -52,7 +52,7 @@ def upcoming(lang, i, up, root_link, cls=""):
 def js(lang, i, sb_url, sb_key):
     lab = {"t": BD.T["today_s"][i], "tm": BD.T["tomorrow"][i], "in": BD.T["in"][i], "cls": T["cls"][i],
            "mon": BD.MONTHS[lang], "lang": lang}
-    return BD.FX + ("<script>(function(){var S=document.querySelectorAll('[data-sbd]');if(!S.length)return;"
+    return BD.FX + BD.wish_js(i) + ("<script>(function(){var S=document.querySelectorAll('[data-sbd]');if(!S.length)return;"
         f"var SB={json.dumps(sb_url)},K={json.dumps(sb_key)},Lb={json.dumps(lab, ensure_ascii=False)},up=S[0].dataset.up;"
         r"""function fmt(m,d){var n=Lb.mon[m-1];return Lb.lang==='en'||Lb.lang==='ru'?d+' '+n:d+'-'+n}
 function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
@@ -67,7 +67,9 @@ Promise.all([rq,mp]).then(function(a){var rows=a[0]||[],M=a[1]||{},fire=0;
   if(s.dataset.sbd==='today'){var td=list.filter(function(r){return r.days_left===0});if(!td.length){s.remove();return}
    var L=s.querySelector('.sbd-list');td.forEach(function(r){var h=link(r),c=el(h?'a':'div','hbd-p sbd-p');if(h)c.href=h;
     c.appendChild(av(ph(r),r.full_name,'hbd-ph'));
-    var t=el('span','hbd-pt');t.appendChild(el('b',null,r.full_name));t.appendChild(el('small',null,Lb.cls.replace('{c}',r.class_name)));c.appendChild(t);L.appendChild(c)});
+    var t=el('span','hbd-pt');t.appendChild(el('b',null,r.full_name));t.appendChild(el('small',null,Lb.cls.replace('{c}',r.class_name)));c.appendChild(t);L.appendChild(c);
+    var z=document.createElement('div');z.className='kqw-zone';z.hidden=true;z.dataset.wk='student';z.dataset.wt=r.class_name+'|'+r.full_name;z.dataset.wn=r.full_name;
+    s.querySelector('.sbd-wz').appendChild(z);if(window.KQW)KQW.mount(z)});
    if(td.length>1){var H=s.querySelector('.hbd-h');H.textContent=H.dataset.many}s.hidden=false;fire=1;return}
   var G=s.querySelector('.sbd-grid');
   if(!list.length){if(cls){s.remove();return}s.querySelector('.sbd-none').hidden=false;s.hidden=false;return}
@@ -86,11 +88,12 @@ def profile(lang, i, cls, name, sb):
     esc = _html.escape
     cake = HBD.SVG_CAKE.replace('width="22" height="22"', 'width="16" height="16"')
     ban = (f'<div class="bdban" id="sbdBan" hidden><span class="bdconf" aria-hidden="true"></span>{HBD.SVG_CAKE}'
-           f'<b>{BD.T["today"][i].format(n=esc(name))}</b><button type="button" class="hbd-b bdfx" data-fx="1">{BD.T["fx"][i]}</button></div>')
+           f'<b>{BD.T["today"][i].format(n=esc(name))}</b><button type="button" class="hbd-b bdfx" data-fx="1">{BD.T["fx"][i]}</button></div>'
+           + BD.wish_zone("student", f"{cls}|{name}", name).replace('class="kqw-zone"', 'class="kqw-zone kqw-solo" id="sbdWish"', 1))
     chip = f'<span class="tpchip bday" id="sbdChip" hidden title="{BD.T["bd"][i]}">{cake} <span class="sbd-d"></span><em class="bdleft"></em></span>'
     fact = f'<div class="bdfact" id="sbdFact" hidden><dt>{BD.T["bd"][i]}</dt><dd>{cake} <span class="sbd-d"></span><em class="bdleft"></em></dd></div>'
     lab = {"t": BD.T["today_s"][i], "tm": BD.T["tomorrow"][i], "in": BD.T["in"][i], "mon": BD.MONTHS[lang], "lang": lang}
-    js = BD.FX + ("<script>(function(){"
+    js = BD.FX + BD.wish_js(i) + ("<script>(function(){"
         f"var SB={json.dumps(sb[0])},K={json.dumps(sb[1])},Lb={json.dumps(lab, ensure_ascii=False)},C={json.dumps(cls)},N={json.dumps(name, ensure_ascii=False)};"
         r"""fetch(SB+'/rest/v1/rpc/student_birthday_public',{method:'POST',headers:{apikey:K,Authorization:'Bearer '+K,'Content-Type':'application/json'},
  body:JSON.stringify({p_class:C,p_name:N})}).then(function(r){return r.ok?r.json():[]}).then(function(a){var r=a&&a[0];if(!r)return;
@@ -98,6 +101,6 @@ def profile(lang, i, cls, name, sb):
   lf=r.days_left===0?Lb.t:r.days_left===1?Lb.tm:r.days_left<=30?Lb.in.replace('{n}',r.days_left):'';
  ['sbdChip','sbdFact'].forEach(function(id){var e=document.getElementById(id);if(!e)return;e.querySelector('.sbd-d').textContent=ds;
   var l=e.querySelector('.bdleft');if(lf)l.textContent=lf;else l.remove();if(r.days_left===0)e.classList.add('bdtoday');e.hidden=false});
- if(r.days_left===0){var b=document.getElementById('sbdBan');if(b)b.hidden=false;if(window.KQFX)KQFX.auto(location.pathname)}}).catch(function(){});
+ if(r.days_left===0){var b=document.getElementById('sbdBan');if(b)b.hidden=false;var wz=document.getElementById('sbdWish');if(wz&&window.KQW)KQW.mount(wz);if(window.KQFX)KQFX.auto(location.pathname)}}).catch(function(){});
 })();</script>""")
     return ban, chip, fact, js

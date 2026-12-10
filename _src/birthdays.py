@@ -1,3 +1,4 @@
+import json, html as _html
 # Teachers' birthdays (month, day, year) — published with the teachers' consent (Nov 2026).
 BDAY = {
  "Аманбаева Қуралай": (12, 13, 2004),
@@ -113,8 +114,60 @@ window.__bdLeft=left;
 document.querySelectorAll('[data-bd]').forEach(function(e){var p=e.dataset.bd.split('-'),n=left(+p[0],+p[1]),o=e.querySelector('.bdleft');
  if(p[2]){var a=Y-(+p[2])-((M<+p[0]||(M==+p[0]&&D<+p[1]))?1:0),g=e.querySelector('.bdage');if(g){var v=n===0?a:(g.dataset.next?a+1:a),m10=v%10,m100=v%100;g.textContent=g.dataset.f.replace('{n}',v).replace('{y}',(m10==1&&m100!=11)?'год':(m10>=2&&m10<=4&&(m100<12||m100>14))?'года':'лет');g.hidden=false}}
  if(o){o.textContent=n===0?o.dataset.t:n===1?o.dataset.tm:o.dataset.in.replace('{n}',n);o.hidden=false}
- if(n===0){any=1;e.classList.add('bdtoday');var b=document.getElementById('bdban');if(b)b.hidden=false}});
+ if(n===0){any=1;e.classList.add('bdtoday');var b=document.getElementById('bdban');if(b){b.hidden=false;var wz=document.getElementById('bdwish');if(wz&&window.KQW)KQW.mount(wz)}}});
 var L=document.getElementById('bdup');if(L){var it=[].slice.call(L.children);it.forEach(function(c){var p=c.dataset.bd.split('-');c.dataset.n=left(+p[0],+p[1])});
  it.sort(function(a,b){return a.dataset.n-b.dataset.n});it.forEach(function(c,k){if(k<6){L.appendChild(c);c.hidden=false}else c.remove()})}
 if(any&&window.KQFX)KQFX.auto(location.pathname);
 })();</script>"""
+
+
+# ---- Birthday wishes (Dec 2026, portal/sql/71): a box under each birthday card where anyone writes a wish.
+# Put <div class="kqw-zone" hidden data-wk="teacher|student" data-wt="<slug | class|name>" data-wn="<name>"></div>
+# on the page and call KQW.mount(zone) when the card is shown. Prefix `kqw-`. Admins (portal login) see ✕ to hide a wish.
+SB = ("https://giktgjvhfsijthmogjna.supabase.co", "sb_publishable_55v3uGbSlNkHDqIPPPzdPw_qrMfp_tp")
+WT = {"h": ("Qutlıqlaw tilekleri", "Birthday wishes", "Tabriklar", "Поздравления"),
+      "name": ("Atıńız", "Your name", "Ismingiz", "Ваше имя"),
+      "body": ("Qutlıqlaw tilegińizdi jazıń…", "Write your birthday wish…", "Tabrigingizni yozing…", "Напишите поздравление…"),
+      "send": ("Jiberiw", "Send", "Yuborish", "Отправить"),
+      "empty": ("Birinshi bolıp qutlıqlań! 🎉", "Be the first to send a wish! 🎉", "Birinchi bo‘lib tabriklang! 🎉", "Поздравьте первым! 🎉"),
+      "ok": ("Rahmet! Tilegińiz qosıldı 🎉", "Thank you! Your wish was added 🎉", "Rahmat! Tabrigingiz qo‘shildi 🎉", "Спасибо! Поздравление добавлено 🎉"),
+      "err": ("Jiberilmedi, qaytadan urınıp kóriń", "Could not send, please try again", "Yuborilmadi, qayta urinib ko‘ring", "Не отправлено, попробуйте ещё раз"),
+      "polite": ("Iltimas, sıpayı sózler menen jazıń", "Please write politely", "Iltimos, odobli so‘zlar bilan yozing", "Пожалуйста, пишите вежливо"),
+      "phone": ("Telefon nomerlerin jazbań", "Please don’t write phone numbers", "Telefon raqamlarini yozmang", "Не пишите номера телефонов"),
+      "many": ("Kóp jiberildi, keyinirek urınıp kóriń", "Too many wishes from this device, try later", "Ko‘p yuborildi, keyinroq urinib ko‘ring", "Слишком много, попробуйте позже"),
+      "short": ("Atıńızdı hám tilegińizdi jazıń", "Write your name and your wish", "Ismingiz va tabrigingizni yozing", "Напишите имя и поздравление"),
+      "del": ("Jasırıw", "Hide", "Yashirish", "Скрыть"),
+      "for": ("{n} ushın", "for {n}", "{n} uchun", "для {n}")}
+
+def wish_zone(kind, target, name):
+    e = _html.escape
+    return f'<div class="kqw-zone" hidden data-wk="{kind}" data-wt="{e(target)}" data-wn="{e(name)}"></div>'
+
+def wish_js(i):
+    lab = {k: v[i] for k, v in WT.items()}
+    return ("<script>(function(){if(window.KQW)return;"
+            f"var SB={json.dumps(SB[0])},K={json.dumps(SB[1])},T={json.dumps(lab, ensure_ascii=False)};"
+            r"""var AK='sb-giktgjvhfsijthmogjna-auth-token',tok,adm=null;
+function st(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){}}
+tok=st('kq-wish-token');if(!tok){tok='';for(var q=0;q<32;q++)tok+='abcdefghijklmnopqrstuvwxyz0123456789'[Math.random()*36|0];st('kq-wish-token',tok)}
+function rpc(f,b,bearer){return fetch(SB+'/rest/v1/rpc/'+f,{method:'POST',headers:{apikey:K,Authorization:'Bearer '+(bearer||K),'Content-Type':'application/json'},body:JSON.stringify(b||{})})
+ .then(function(r){return r.text().then(function(t){var j=null;try{j=JSON.parse(t)}catch(e){}if(!r.ok)throw new Error((j&&j.message)||'');return j})})}
+function bearer(){try{var s=JSON.parse(localStorage.getItem(AK)||'null');return s&&s.access_token}catch(e){return null}}
+function isAdm(){if(adm)return adm;var b=bearer();adm=b?rpc('bday_wish_can_hide',{},b).then(function(v){return v===true}).catch(function(){return false}):Promise.resolve(false);return adm}
+function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+function when(s){var d=new Date(s);return d.toLocaleTimeString([], {hour:'2-digit',minute:'2-digit',hour12:false})}
+function item(w,L){var li=el('li','kqw-i');li.appendChild(el('b',null,w.name));li.appendChild(el('span','kqw-t',when(w.created_at)));li.appendChild(el('p',null,w.body));
+ isAdm().then(function(a){if(!a)return;var x=el('button','kqw-x','✕');x.type='button';x.title=T.del;x.onclick=function(){rpc('bday_wish_hide',{p_id:w.id},bearer()).then(function(){li.remove();cnt(L)})};li.appendChild(x)});return li}
+function cnt(L){var z=L.closest('.kqw-zone'),n=L.children.length;z.querySelector('.kqw-n').textContent=n?' · '+n:'';z.querySelector('.kqw-empty').hidden=n>0}
+window.KQW={mount:function(z){if(!z||z.dataset.on)return;z.dataset.on=1;z.hidden=false;var k=z.dataset.wk,t=z.dataset.wt;
+ var h=el('h3','kqw-h','💬 '+T.h);h.appendChild(el('span','kqw-n',''));h.appendChild(el('small','kqw-for',T['for'].replace('{n}',z.dataset.wn)));z.appendChild(h);
+ var f=el('form','kqw-f'),nm=el('input'),tx=el('textarea'),bt=el('button','kqw-send',T.send),ms=el('p','kqw-m');
+ nm.placeholder=T.name;nm.maxLength=40;nm.value=st('kq-wish-name')||'';nm.autocomplete='name';tx.placeholder=T.body;tx.maxLength=400;tx.rows=2;bt.type='submit';ms.setAttribute('role','status');
+ f.appendChild(nm);f.appendChild(tx);f.appendChild(bt);f.appendChild(ms);z.appendChild(f);
+ var L=el('ul','kqw-l'),E=el('p','kqw-empty',T.empty);z.appendChild(E);z.appendChild(L);
+ rpc('bday_wishes_list',{p_kind:k,p_target:t}).then(function(a){(a||[]).forEach(function(w){L.appendChild(item(w,L))});cnt(L)}).catch(function(){cnt(L)});
+ f.onsubmit=function(e){e.preventDefault();var n=nm.value.trim(),b=tx.value.trim();if(n.length<2||b.length<2){ms.textContent=T.short;return}
+  bt.disabled=true;ms.textContent='…';rpc('bday_wish_add',{p_kind:k,p_target:t,p_name:n,p_body:b,p_token:tok}).then(function(a){var w=a&&a[0];if(w){L.insertBefore(item(w,L),L.firstChild);cnt(L)}
+   tx.value='';st('kq-wish-name',n);ms.textContent=T.ok;if(window.KQFX)KQFX.show(4)}).catch(function(er){var m=er.message||'';
+   ms.textContent=/polite/.test(m)?T.polite:/phone|links/.test(m)?T.phone:/too many/.test(m)?T.many:/name|text/.test(m)?T.short:T.err}).then(function(){bt.disabled=false})}}};
+})();</script>""")

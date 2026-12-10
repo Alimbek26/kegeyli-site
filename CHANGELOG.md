@@ -2,6 +2,18 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-10 (5): Birthday wishes ("Qutlıqlaw tilekleri")
+- Under every birthday card (home page, Teachers page, Classes page, class pages, teacher and student profiles) there is
+  now a wishes box: visitors write their name and a wish, and it appears at once for everyone (owner's choice: no login,
+  no approval). Each card shows how many wishes there are; sending a wish sets off a short burst of fireworks.
+- Safety: the forum's text check (rude words, phone numbers, more than 2 links are refused), at most 5 wishes per
+  device per hour and 300 per hour for the whole site; students can get wishes only on the birthday and up to 3 days after.
+  The admin, when logged in to the portal in the same browser, sees "✕" next to each wish to hide it.
+- Database: `portal/sql/71-birthday-wishes.sql` (table `bday_wishes`, functions `bday_wishes_list`, `bday_wish_add`,
+  `bday_wish_hide`, `bday_wish_can_hide`). Wishes belong to one year; next year's birthday starts with an empty box.
+- **How to check:** on a birthday, open the home page, write a wish under the card and press "Jiberiw"; it appears in
+  the list at once. Logged in to the portal as admin, a ✕ hides it.
+
 ## 2026-12-10 (4): Birthday on each student's profile page (parents agreed)
 - **Student pages** (classes/<class>/<name>/): a birthday chip under the name ("10-dekabr · 14 kúnnen keyin") and a
   "Tuwılǵan kúni" row in the Profile card, like the teachers' profiles. On the birthday itself: the greeting strip

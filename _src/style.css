@@ -5961,3 +5961,22 @@ html.es-lock .es-toast{bottom:auto;top:14px}
 .hbd-cv{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:9999}
 @media(max-width:560px){.hbd-box{padding:18px}.hbd-ph{width:72px;height:72px}.hbd-p{width:100%}}
 @media(prefers-reduced-motion:reduce){.hbd-conf,.hbd-ph{animation:none}}
+/* ---- Birthday wishes (birthdays.wish_js, prefix kqw-) ---- */
+.kqw-zone[hidden]{display:none!important}
+.kqw-wrap{position:relative;display:grid;gap:12px;margin-top:14px}.kqw-wrap:empty{display:none}
+.kqw-zone{position:relative;background:rgba(255,255,255,.96);color:var(--ink,#16202a);border-radius:18px;padding:16px 18px;box-shadow:0 8px 24px -16px rgba(0,0,0,.4)}
+.kqw-solo{margin:0 0 18px;border:1px solid var(--line,#e3e8ee);box-shadow:none;background:var(--card,#fff)}
+.kqw-h{margin:0 0 10px;font-size:17px;display:flex;flex-wrap:wrap;align-items:baseline;gap:6px;color:inherit}
+.kqw-n{color:#db2777}.kqw-for{font-size:13px;font-weight:600;color:var(--soft,#5b6875)}
+.kqw-f{display:grid;grid-template-columns:minmax(120px,190px) 1fr auto;gap:8px;align-items:start}
+.kqw-f input,.kqw-f textarea{font:inherit;font-size:15px;padding:9px 12px;border:1px solid var(--line,#d5dce4);border-radius:12px;background:var(--bg,#fff);color:inherit;min-width:0}
+.kqw-f textarea{resize:vertical;min-height:42px}
+.kqw-send{font:inherit;font-weight:700;padding:9px 18px;border-radius:12px;border:0;background:linear-gradient(120deg,#db2777,#7c3aed);color:#fff;cursor:pointer}
+.kqw-send:disabled{opacity:.6}.kqw-m{grid-column:1/-1;margin:0;font-size:14px;min-height:0;color:#be185d;font-weight:600}.kqw-m:empty{display:none}
+.kqw-empty{margin:10px 0 0;color:var(--soft,#5b6875);font-size:14px}
+.kqw-l{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:8px;max-height:360px;overflow:auto}
+.kqw-i{position:relative;padding:9px 34px 9px 12px;border-radius:12px;background:#fdf2f8;border:1px solid #fbcfe8}
+.kqw-i b{font-size:14px}.kqw-t{margin-left:8px;font-size:12px;color:var(--soft,#5b6875)}.kqw-i p{margin:3px 0 0;font-size:15px;white-space:pre-wrap;overflow-wrap:anywhere}
+.kqw-x{position:absolute;top:6px;right:6px;border:0;background:none;cursor:pointer;color:#9f1239;font-size:14px;padding:4px}
+@media(max-width:640px){.kqw-f{grid-template-columns:1fr}}
+[data-theme=dark] .kqw-zone:not(.kqw-solo){background:rgba(17,24,32,.92);color:#e8eef4}[data-theme=dark] .kqw-i{background:rgba(219,39,119,.12);border-color:rgba(219,39,119,.35)}

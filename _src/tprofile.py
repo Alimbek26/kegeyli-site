@@ -323,6 +323,7 @@ def body(sub, lang, up, href, ctx):
     la_ = latin_raw(cy).split()
     share, contact = contact_block(i, up, ph, tg, em, (la_[0], " ".join(la_[1:2])), X["teacher"][1].format(s=SUBJECTS[sk]["en"]), sub, slug(cy), ctx, mem=slug(cy))
     banner = (f'<div class="bdban" id="bdban" data-bd="{bdattr}" hidden><span class="bdconf" aria-hidden="true"></span>{_svg(I_CAKE, 28)}<b>{_BD.T["today"][i].format(n=esc(nm))}</b>' + (f'<span class="bdage bdturns" hidden data-f="{_BD.T["turns"][i]}"></span>' if bdage else "") + f'<button type="button" class="hbd-b bdfx" data-fx="1">{_BD.T["fx"][i]}</button></div>') if bd else ""
+    if bd: banner += _BD.wish_zone("teacher", slug(cy), nm).replace('class="kqw-zone"', 'class="kqw-zone kqw-solo" id="bdwish"', 1) + _BD.wish_js(i)
     hero = (f'<p class="rsback"><a href="{href("teachers/")}">← {X["back"][i]}</a></p>{banner}'
             f'<div class="tphero{" hasp" if port else ""}" style="--ac:{col}">{port or f'<div class="tpav">{av}</div>'}<div class="tpht"><h2>{esc(nm)}</h2><div class="tpchips">{chips}</div>{share}</div></div>')
     grad = max((y for y, u, d in pr["edu"]), default=None)

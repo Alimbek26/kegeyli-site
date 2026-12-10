@@ -46,7 +46,7 @@ def _photo(cy, up):
 def band(lang, i, up, link=lambda k: k):
     """`link` turns a site address (teachers/x/) into a link from the current page (home: as is)."""
     esc = _html.escape
-    cards = ""
+    cards = ""; zones = ""
     for j, t in enumerate(TEACHERS):
         bd = BD.BDAY.get(t[0])
         if not bd:
@@ -55,7 +55,8 @@ def band(lang, i, up, link=lambda k: k):
         ph = _photo(t[0], up) or f'<span>{esc("".join(w[0] for w in nm.split()[:2]))}</span>'
         yy = f"-{bd[2]}" if len(bd) > 2 else ""
         age = f'<span class="hbd-age" hidden data-f="{BD.T["turns"][i]}"></span>' if yy else ""
-        cards += (f'<a class="hbd-p" hidden data-bd="{bd[0]}-{bd[1]}{yy}"{_post(j, bd, link)} data-nm="{esc(nm)}" href="{link(TP.sub_of(j))}">'
+        zones += BD.wish_zone("teacher", TP.slug(t[0]), nm).replace('class="kqw-zone"', f'class="kqw-zone" data-for="{TP.slug(t[0])}"', 1)
+        cards += (f'<a class="hbd-p" hidden data-slug="{TP.slug(t[0])}" data-bd="{bd[0]}-{bd[1]}{yy}"{_post(j, bd, link)} data-nm="{esc(nm)}" href="{link(TP.sub_of(j))}">'
                   f'<span class="hbd-ph">{ph}</span><span class="hbd-pt"><b>{esc(nm)}</b>'
                   f'<small>{SUBJECTS[t[1]][lang]}</small>{age}<em>{T["prof"][i]} →</em></span></a>')
     if not cards:
@@ -67,13 +68,14 @@ def band(lang, i, up, link=lambda k: k):
             f'<div class="hbd-list">{cards}</div><p class="hbd-wish">{T["wish"][i]}</p>'
             f'<div class="hbd-btns" data-post="{T["post"][i]}"><button type="button" class="hbd-b" id="hbdGo">🎆 {T["again"][i]}</button>'
             f'<button type="button" class="hbd-b" id="hbdMute" aria-pressed="false" aria-label="{T["sound"][i]}">🔊 {T["sound"][i]}</button></div>'
-            f'</div></div></section>{JS}')
+            f'<div class="kqw-wrap">{zones}</div></div></div></section>{BD.wish_js(i)}{JS}')
 
 JS = BD.FX + r"""<script>(function(){var S=document.getElementById('hbd');if(!S)return;
 var f=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Tashkent'}).format(new Date()).split('-'),Y=+f[0],M=+f[1],D=+f[2],n=0;
 S.querySelectorAll('.hbd-p').forEach(function(c){var p=c.dataset.bd.split('-');if(+p[0]===M&&+p[1]===D){c.hidden=false;n++;
  var g=c.querySelector('.hbd-age');if(g&&p[2]){var a=Y-(+p[2]),m10=a%10,m100=a%100;g.textContent=g.dataset.f.replace('{n}',a).replace('{y}',(m10==1&&m100!=11)?'год':(m10>=2&&m10<=4&&(m100<12||m100>14))?'года':'лет');g.hidden=false}}else c.remove()});
 if(!n){S.remove();return}
+S.querySelectorAll('.kqw-zone').forEach(function(z){var c=S.querySelector('.hbd-p[data-slug="'+z.dataset.for+'"]');if(!c)z.remove();else if(window.KQW)KQW.mount(z)});
 var H=S.querySelector('.hbd-h');if(n>1)H.textContent=H.dataset.many;S.hidden=false;
 var BX=S.querySelector('.hbd-btns');S.querySelectorAll('.hbd-p[data-post]').forEach(function(c){if(+c.dataset.py!==Y)return;
  var a=document.createElement('a');a.className='hbd-b hbd-post';a.href=c.dataset.post;a.textContent='📰 '+BX.dataset.post+(n>1?': '+c.dataset.nm:'');BX.insertBefore(a,BX.firstChild)});
