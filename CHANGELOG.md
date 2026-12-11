@@ -2,6 +2,26 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-11 (1): Teachers can check in through the website when Telegram does not work
+Two teachers' ideas from the first day of the group lists. The bot (outside this repository) is now at version 51.
+- **New page `kegeyliqm.uz/portal/checkin.html`**: a teacher opens it (by scanning a QR poster at school), allows location and
+  presses "Keldim" or "Kettim". The check-in goes into the same log the bot uses, so the group lists, the admin panel and
+  the attendance page see it like any other. It is accepted only inside the school radius, the same rule as in the bot.
+- **Connecting a phone, once:** in the bot the teacher presses the new button "🌐 Sayt arqalı" and gets a 6-digit code
+  (valid 10 minutes, used once), then types it on the page. The phone is remembered. The page works on one phone per
+  teacher: a new code entered on another phone switches the old one off. No portal account is needed.
+- **So nobody can check in for someone else unnoticed:** the teacher gets a Telegram message about every website check-in
+  and when a phone is connected; website check-ins are marked "WEB" in the bot's log.
+- **Poster:** `kegeyliqm.uz/portal/checkin.html?poster=1` is a printable page with the QR code.
+- **Also new in the bot:** button "🏫 Mekteptemen, umıtıppan" for a teacher who came on time but forgot to press (or whose
+  Telegram was down): the bot checks them in now and asks an admin, who can mark them as on time.
+- **How to check:** 1) `python3 portal/tests/ui/check_checkin.py` (the page with a pretend bot: all lines "ok").
+  2) For real: in the bot press "🌐 Sayt arqalı", open the page on your phone, type the code; your name appears. At school
+  press "Keldim": the bot writes to you in Telegram and the Log sheet gets a row with "WEB" in the last column.
+- **Limits to know:** a browser's location is rougher than Telegram's, especially indoors: "too far" can appear inside the
+  building (go near a window and press again). A check-in from the website cannot be more trusted than one from the bot:
+  both can be fooled by a phone that fakes its location. First tested with real teachers on 11 Dec 2026.
+
 ## 2026-12-10 (13): Teacher check-in bot: announcements can be sent later
 Nothing on the website changed; the bot (outside this repository) is now at version 49.
 - In the announcement preview there is a new button "⏰ Keyinirek jiberiw" (Send later). The admin chooses where it goes
