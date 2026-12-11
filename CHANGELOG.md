@@ -2,6 +2,18 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-11 (2): Photos for 52 students (classes 6-A, 7-B, 7-C, 8-A, 9-A, 10-A)
+- 52 new photos, each made into the two usual WebP files in `_src/photo-inbox/`: a 720×960 portrait (the whole photo, like
+  the existing ones) and a 320×320 square cropped to the face (round avatar). Quality WebP 86 (SSIM vs. the resized original
+  at least 0.975, no visible difference); about 78 KB per student, a little over the inbox's 45 KB guide, chosen on purpose
+  to keep quality.
+- The "Student photos to R2" workflow copies them to Cloudflare R2 (`kegeyli-public/students/`), writes the addresses into
+  `_src/student_photos.json`, empties the inbox and rebuilds the site. The original photos are not in git.
+- Names were matched from the file names; two were close but not exact and were checked by the owner:
+  "Muxammedinova Uzlada" → Maxamatdinova Ulzada (7-B), "Qadirbergenov Bekzat" → Kadirbergenov Begzod (8-A).
+- **How to check:** Actions tab → "Student photos to R2" is green; then open a class page, e.g. kegeyliqm.uz/classes/6-a/,
+  and the students show photos instead of initials; open a student to see the portrait.
+
 ## 2026-12-11 (1): Teachers can check in through the website when Telegram does not work
 Two teachers' ideas from the first day of the group lists. The bot (outside this repository) is now at version 51.
 - **New page `kegeyliqm.uz/portal/checkin.html`**: a teacher opens it (by scanning a QR poster at school), allows location and
