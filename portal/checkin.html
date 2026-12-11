@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="kaa">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Qatnas · Kegeyli QM</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0b5f78">
+<link rel="icon" href="/favicon.ico">
+<style>
+/* Teacher check-in through the website (prefix wci-). Stands alone on purpose: no portal scripts, no web fonts,
+   so it opens fast on a weak connection and never asks for a portal login. */
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:#eef4f6;color:#12303a;line-height:1.45;-webkit-text-size-adjust:100%}
+.wci-wrap{max-width:460px;margin:0 auto;padding:14px 14px 40px}
+.wci-top{display:flex;align-items:center;gap:10px;margin:4px 0 12px}
+.wci-top img{width:44px;height:44px;border-radius:50%;background:#fff}
+.wci-top b{display:block;font-size:15px;line-height:1.2}
+.wci-top span{font-size:12.5px;color:#4d6770}
+.wci-langs{margin-left:auto;display:flex;gap:4px}
+.wci-langs button{border:1px solid #c5d6dc;background:#fff;color:#12303a;border-radius:8px;padding:6px 8px;font-size:12.5px;font-weight:600;cursor:pointer}
+.wci-langs button[aria-pressed="true"]{background:#0b5f78;border-color:#0b5f78;color:#fff}
+.wci-card{background:#fff;border:1px solid #d5e2e7;border-radius:16px;padding:18px 16px;box-shadow:0 2px 10px rgba(11,95,120,.06)}
+.wci-card h1{font-size:20px;margin:0 0 6px}
+.wci-card p{margin:0 0 10px;font-size:15px}
+.wci-muted{color:#4d6770;font-size:13.5px}
+.wci-name{font-size:21px;font-weight:700;margin:0 0 2px}
+.wci-rows{margin:12px 0 4px;border-top:1px solid #e3ecef}
+.wci-rows div{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid #e3ecef;font-size:15px}
+.wci-rows div b{font-variant-numeric:tabular-nums}
+.wci-btn{display:block;width:100%;border:0;border-radius:14px;padding:17px 14px;font-size:18px;font-weight:700;cursor:pointer;margin-top:12px;color:#fff;background:#0b5f78}
+.wci-btn.wci-out{background:#7a4a12}
+.wci-btn.wci-ghost{background:#fff;color:#0b5f78;border:1.5px solid #0b5f78}
+.wci-btn:disabled{opacity:.45;cursor:default}
+.wci-code{width:100%;font-size:30px;letter-spacing:.3em;text-align:center;padding:12px 8px;border:1.5px solid #9db6bf;border-radius:12px;font-variant-numeric:tabular-nums;color:#12303a;background:#fff}
+.wci-code:focus{outline:3px solid #9fd3e4;border-color:#0b5f78}
+.wci-msg{margin-top:12px;border-radius:12px;padding:12px 13px;font-size:15px}
+.wci-msg.ok{background:#e4f5ea;border:1px solid #9bd0ad;color:#124a26}
+.wci-msg.bad{background:#fdecea;border:1px solid #e8aaa3;color:#6b1a12}
+.wci-msg.info{background:#eaf3f7;border:1px solid #b9d3dd;color:#12303a}
+.wci-steps{margin:8px 0 12px;padding-left:20px;font-size:15px}
+.wci-steps li{margin:4px 0}
+.wci-foot{margin-top:14px;text-align:center}
+.wci-link{background:none;border:0;color:#0b5f78;text-decoration:underline;font-size:13.5px;cursor:pointer;padding:6px}
+.wci-spin{display:inline-block;width:18px;height:18px;border:3px solid #c5d6dc;border-top-color:#0b5f78;border-radius:50%;animation:wci-r .8s linear infinite;vertical-align:-3px;margin-right:8px}
+@keyframes wci-r{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.wci-spin{animation:none}}
+/* poster (checkin.html?poster=1): one A4 page with the QR code */
+.wci-poster{max-width:720px;margin:0 auto;padding:28px 22px;text-align:center}
+.wci-poster h1{font-size:34px;margin:14px 0 6px}
+.wci-poster h2{font-size:22px;font-weight:600;margin:0 0 18px;color:#0b5f78}
+.wci-poster .wci-qr{width:min(78vw,420px);margin:0 auto 16px}
+.wci-poster .wci-qr svg{width:100%;height:auto;display:block}
+.wci-poster ol{display:inline-block;text-align:left;font-size:19px;margin:6px 0 14px;padding-left:26px}
+.wci-poster .wci-url{font-size:17px;font-weight:600}
+@media print{body{background:#fff}.wci-noprint{display:none!important}.wci-poster{padding:0}}
+</style>
+</head>
+<body>
+<div id="wciApp"></div>
+<script src="qr.js?v=20261211a"></script>
+<script>
+(function () {
+  'use strict';
+  var API = 'https://script.google.com/macros/s/AKfycbyr2wwVO_RMkL9cbkBr_bGjnM5NrjIpEzQ6NlYfiUrufKR5A9GrHOgQgbcKQqyOwwpwVg/exec?web=1';
+  var PAGE = 'https://kegeyliqm.uz/portal/checkin.html';
+  var LANGS = ['kaa', 'uz', 'en', 'ru'];
+  var LNAME = { kaa: 'QQ', uz: 'UZ', en: 'EN', ru: 'RU' };
+  var TX = {
+    school: { kaa: 'Kegeyli rayonı qánigelestirilgen mektebi', uz: 'Kegeyli tumani ixtisoslashtirilgan maktabi', en: 'Kegeyli District Specialized School', ru: 'Кегейлийская районная специализированная школа' },
+    sub: { kaa: 'Muǵallimler qatnası', uz: 'Oʻqituvchilar davomati', en: 'Teacher check-in', ru: 'Отметка учителей' },
+    loading: { kaa: 'Júklenip atır…', uz: 'Yuklanmoqda…', en: 'Loading…', ru: 'Загрузка…' },
+    pairTitle: { kaa: 'Telefonıńızdı qosıń', uz: 'Telefoningizni ulang', en: 'Connect your phone', ru: 'Подключите телефон' },
+    pairText: { kaa: 'Bul bir ret ǵana kerek. Keyin QR-kodtı skanerlew jetkilikli.', uz: 'Bu bir marta kerak. Keyin QR-kodni skanerlash yetarli.', en: 'This is needed only once. After that, scanning the QR code is enough.', ru: 'Это нужно один раз. Потом достаточно сканировать QR-код.' },
+    pair1: { kaa: 'Telegramda qatnas botın ashıń.', uz: 'Telegramda davomat botini oching.', en: 'Open the attendance bot in Telegram.', ru: 'Откройте бота посещаемости в Telegram.' },
+    pair2: { kaa: '«🌐 Sayt arqalı» túymesin basıń.', uz: '«🌐 Sayt orqali» tugmasini bosing.', en: 'Press "🌐 Via website".', ru: 'Нажмите «🌐 Через сайт».' },
+    pair3: { kaa: 'Bot jibergen 6 sanlı kodtı usı jerge jazıń.', uz: 'Bot yuborgan 6 xonali kodni shu yerga yozing.', en: 'Type the 6-digit code from the bot here.', ru: 'Введите здесь 6-значный код от бота.' },
+    codeLabel: { kaa: 'Kod', uz: 'Kod', en: 'Code', ru: 'Код' },
+    connect: { kaa: 'Qosıw', uz: 'Ulash', en: 'Connect', ru: 'Подключить' },
+    today: { kaa: 'Búgin', uz: 'Bugun', en: 'Today', ru: 'Сегодня' },
+    hours: { kaa: 'Sabaq waqtı', uz: 'Dars vaqti', en: 'Lesson hours', ru: 'Время уроков' },
+    noHours: { kaa: 'búgin sabaq joq', uz: 'bugun dars yoʻq', en: 'no lessons today', ru: 'сегодня уроков нет' },
+    arrived: { kaa: 'Keldim', uz: 'Keldim', en: 'Arrived', ru: 'Пришёл(ла)' },
+    left: { kaa: 'Kettim', uz: 'Ketdim', en: 'Left', ru: 'Ушёл(ла)' },
+    btnIn: { kaa: '✅ Keldim', uz: '✅ Keldim', en: '✅ I have arrived', ru: '✅ Я пришёл(ла)' },
+    btnOut: { kaa: '🚪 Kettim', uz: '🚪 Ketdim', en: '🚪 I am leaving', ru: '🚪 Я ухожу' },
+    locating: { kaa: 'Jaylasqan jerińiz anıqlanıp atır…', uz: 'Joylashuvingiz aniqlanmoqda…', en: 'Finding your location…', ru: 'Определяем местоположение…' },
+    sending: { kaa: 'Jiberilip atır…', uz: 'Yuborilmoqda…', en: 'Sending…', ru: 'Отправка…' },
+    okIn: { kaa: 'Belgilendi: keldińiz, {t}.', uz: 'Belgilandi: keldingiz, {t}.', en: 'Recorded: arrived at {t}.', ru: 'Отмечено: приход в {t}.' },
+    okOut: { kaa: 'Belgilendi: kettińiz, {t}.', uz: 'Belgilandi: ketdingiz, {t}.', en: 'Recorded: left at {t}.', ru: 'Отмечено: уход в {t}.' },
+    early: { kaa: 'Sabaq waqtıńız {t} da tamamlanadı. Házir ketip atırsız ba?', uz: 'Dars vaqtingiz {t} da tugaydi. Hozir ketyapsizmi?', en: 'Your lessons end at {t}. Are you leaving now?', ru: 'Ваши уроки заканчиваются в {t}. Вы уходите сейчас?' },
+    yesLeave: { kaa: 'Awa, kettim', uz: 'Ha, ketdim', en: 'Yes, I am leaving', ru: 'Да, ухожу' },
+    stay: { kaa: 'Yaq, qalaman', uz: 'Yoʻq, qolaman', en: 'No, I am staying', ru: 'Нет, остаюсь' },
+    e_code: { kaa: 'Kod nadurıs yamasa waqtı ótken. Bottan jańa kod alıń.', uz: 'Kod notoʻgʻri yoki muddati oʻtgan. Botdan yangi kod oling.', en: 'The code is wrong or has expired. Get a new code from the bot.', ru: 'Код неверный или устарел. Получите новый код у бота.' },
+    e_wait: { kaa: 'Kóp ret qáte kiritildi. 10 minuttan keyin qaytadan urınıp kóriń.', uz: 'Koʻp marta xato kiritildi. 10 daqiqadan keyin qayta urinib koʻring.', en: 'Too many wrong codes. Try again in 10 minutes.', ru: 'Слишком много неверных кодов. Попробуйте через 10 минут.' },
+    e_key: { kaa: 'Bul telefon endi qosılmaǵan. Bottan jańa kod alıp, qaytadan qosıń.', uz: 'Bu telefon endi ulanmagan. Botdan yangi kod olib, qayta ulang.', en: 'This phone is no longer connected. Get a new code from the bot and connect again.', ru: 'Этот телефон больше не подключён. Получите новый код у бота и подключите снова.' },
+    e_far: { kaa: 'Siz mektepten {d} m qashıqlıqta kórinip tursız (ruxsat: {r} m). Mektepte bolsańız, ayna yamasa esik janına barıp, qaytadan basıń.', uz: 'Siz maktabdan {d} m uzoqlikda koʻrinyapsiz (ruxsat: {r} m). Maktabda boʻlsangiz, deraza yoki eshik yoniga borib, qayta bosing.', en: 'You appear to be {d} m from the school (allowed: {r} m). If you are at school, go near a window or door and press again.', ru: 'Вы определяетесь в {d} м от школы (допустимо: {r} м). Если вы в школе, подойдите к окну или двери и нажмите ещё раз.' },
+    e_noloc: { kaa: 'Jaylasqan jerdi anıqlap bolmadı. Telefonda geolokaciya qosılǵanın hám brauzerge ruxsat berilgenin tekseriń.', uz: 'Joylashuvni aniqlab boʻlmadi. Telefonda geolokatsiya yoqilganini va brauzerga ruxsat berilganini tekshiring.', en: 'Your location could not be found. Check that location is switched on and that the browser is allowed to use it.', ru: 'Не удалось определить местоположение. Проверьте, что геолокация включена и браузеру разрешён доступ.' },
+    e_denied: { kaa: 'Brauzerge jaylasqan jerdi kóriwge ruxsat berilmegen. Brauzer sazlawlarında usı sayt ushın «Geolokaciya»ǵa ruxsat beriń hám betti jańalań.', uz: 'Brauzerga joylashuvni koʻrishga ruxsat berilmagan. Brauzer sozlamalarida shu sayt uchun «Geolokatsiya»ga ruxsat bering va sahifani yangilang.', en: 'The browser is not allowed to see your location. Allow "Location" for this site in the browser settings and reload the page.', ru: 'Браузеру не разрешён доступ к местоположению. Разрешите «Геолокацию» для этого сайта в настройках браузера и обновите страницу.' },
+    e_already: { kaa: 'Siz búgin aldın belgilengensiz.', uz: 'Siz bugun avval belgilangansiz.', en: 'You are already checked in today.', ru: 'Вы сегодня уже отмечены.' },
+    e_notin: { kaa: 'Aldın «Keldim» belgisin qoyıń.', uz: 'Avval «Keldim» belgisini qoʻying.', en: 'Press "Arrived" first.', ru: 'Сначала отметьте приход.' },
+    e_left: { kaa: 'Ketkenińiz aldın belgilengen.', uz: 'Ketganingiz avval belgilangan.', en: 'Your leaving is already recorded.', ru: 'Ваш уход уже отмечен.' },
+    e_busy: { kaa: 'Sistema bánt. Bir minuttan keyin qaytadan basıń.', uz: 'Tizim band. Bir daqiqadan keyin qayta bosing.', en: 'The system is busy. Press again in a minute.', ru: 'Система занята. Нажмите ещё раз через минуту.' },
+    e_net: { kaa: 'Internet baylanısı joq yamasa server juwap bermedi. Qaytadan urınıp kóriń.', uz: 'Internet aloqasi yoʻq yoki server javob bermadi. Qayta urinib koʻring.', en: 'No internet connection, or the server did not answer. Please try again.', ru: 'Нет интернета или сервер не ответил. Попробуйте ещё раз.' },
+    e_store: { kaa: 'Bul brauzer maǵlıwmattı saqlay almaydı (jasırın rejim?). Ádettegi brauzer aynasında ashıń.', uz: 'Bu brauzer maʼlumotni saqlay olmaydi (maxfiy rejim?). Oddiy brauzer oynasida oching.', en: 'This browser cannot save data (private mode?). Open the page in a normal browser window.', ru: 'Этот браузер не может сохранять данные (режим инкогнито?). Откройте страницу в обычном окне.' },
+    retry: { kaa: 'Qaytadan', uz: 'Qayta', en: 'Try again', ru: 'Повторить' },
+    unpair: { kaa: 'Bul telefondı ajıratıw', uz: 'Bu telefonni uzish', en: 'Disconnect this phone', ru: 'Отключить этот телефон' },
+    note: { kaa: 'Belgi mektep aymaǵında ǵana qabıl etiledi. Hár bir belgi haqqında Telegramǵa xabar baradı.', uz: 'Belgi faqat maktab hududida qabul qilinadi. Har bir belgi haqida Telegramga xabar boradi.', en: 'A check-in is accepted only on the school grounds. You get a Telegram message about every check-in.', ru: 'Отметка принимается только на территории школы. О каждой отметке приходит сообщение в Telegram.' },
+    posterH: { kaa: 'Muǵallimler qatnası', uz: 'Oʻqituvchilar davomati', en: 'Teacher check-in', ru: 'Отметка учителей' },
+    poster1: { kaa: 'Telefon kamerası menen QR-kodtı skanerleń.', uz: 'Telefon kamerasi bilan QR-kodni skanerlang.', en: 'Scan the QR code with your phone camera.', ru: 'Отсканируйте QR-код камерой телефона.' },
+    poster2: { kaa: 'Jaylasqan jerdi kóriwge ruxsat beriń.', uz: 'Joylashuvni koʻrishga ruxsat bering.', en: 'Allow the page to see your location.', ru: 'Разрешите доступ к местоположению.' },
+    poster3: { kaa: '«Keldim» yamasa «Kettim» túymesin basıń.', uz: '«Keldim» yoki «Ketdim» tugmasini bosing.', en: 'Press "Arrived" or "Leaving".', ru: 'Нажмите «Пришёл» или «Ушёл».' },
+    posterNote: { kaa: 'Birinshi ret: botta «🌐 Sayt arqalı» túymesin basıp, kod alıń.', uz: 'Birinchi marta: botda «🌐 Sayt orqali» tugmasini bosib, kod oling.', en: 'First time: press "🌐 Via website" in the bot to get a code.', ru: 'В первый раз: нажмите в боте «🌐 Через сайт» и получите код.' },
+    print: { kaa: 'Basıp shıǵarıw', uz: 'Chop etish', en: 'Print', ru: 'Печать' }
+  };
+
+  var store = {
+    get: function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+    set: function (k, v) { try { localStorage.setItem(k, v); return localStorage.getItem(k) === v; } catch (e) { return false; } },
+    del: function (k) { try { localStorage.removeItem(k); } catch (e) {} }
+  };
+  var lang = (function () { var s = store.get('portal-lang'); return LANGS.indexOf(s) >= 0 ? s : 'kaa'; })();
+  function t(key, vars) {
+    var s = (TX[key] && (TX[key][lang] || TX[key].kaa)) || key;
+    if (vars) Object.keys(vars).forEach(function (k) { s = s.split('{' + k + '}').join(String(vars[k])); });
+    return s;
+  }
+  function esc(s) { return String(s === null || s === undefined ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+
+  var app = document.getElementById('wciApp');
+  var S = { view: 'loading', state: null, msg: null, busy: null, confirmLeave: false };
+
+  function device() {
+    var d = store.get('kq-wci-dev');
+    if (d && /^[A-Za-z0-9_-]{16,64}$/.test(d)) return d;
+    var a = new Uint8Array(24), out = '';
+    (window.crypto || window.msCrypto).getRandomValues(a);
+    for (var i = 0; i < a.length; i++) out += ('0' + a[i].toString(16)).slice(-2);
+    return store.set('kq-wci-dev', out) ? out : null;
+  }
+
+  function call(body) {
+    return fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body), cache: 'no-store' })
+      .then(function (r) { return r.json(); });
+  }
+
+  /* Best position within a few seconds: phones often start with a rough fix and improve it. */
+  function locate() {
+    return new Promise(function (resolve, reject) {
+      if (!navigator.geolocation) return reject({ code: 0 });
+      var best = null, done = false, wid = null, t1 = null, t2 = null;
+      function finish(err) {
+        if (done) return; done = true;
+        if (wid !== null) navigator.geolocation.clearWatch(wid);
+        clearTimeout(t1); clearTimeout(t2);
+        if (best) resolve(best); else reject(err || { code: 3 });
+      }
+      wid = navigator.geolocation.watchPosition(function (p) {
+        if (!best || p.coords.accuracy < best.coords.accuracy) best = p;
+        if (p.coords.accuracy <= 40) finish();
+      }, function (err) { if (err && err.code === 1) finish(err); }, { enableHighAccuracy: true, maximumAge: 0, timeout: 25000 });
+      t1 = setTimeout(function () { if (best) finish(); }, 8000);
+      t2 = setTimeout(function () { finish({ code: 3 }); }, 26000);
+    });
+  }
+
+  function head() {
+    return '<div class="wci-top"><img src="/logo-80.png" alt=""><div><b>' + esc(t('school')) + '</b><span>' + esc(t('sub')) + '</span></div>' +
+      '<div class="wci-langs wci-noprint">' + LANGS.map(function (l) {
+        return '<button type="button" data-lang="' + l + '" aria-pressed="' + (l === lang) + '">' + LNAME[l] + '</button>';
+      }).join('') + '</div></div>';
+  }
+  function msgBox() {
+    if (S.busy) return '<div class="wci-msg info" role="status"><span class="wci-spin"></span>' + esc(S.busy) + '</div>';
+    if (S.msg) return '<div class="wci-msg ' + S.msg.kind + '" role="' + (S.msg.kind === 'bad' ? 'alert' : 'status') + '">' + esc(S.msg.text) + '</div>';
+    return '';
+  }
+
+  function render() {
+    document.documentElement.lang = lang;
+    var h = head();
+    if (S.view === 'loading') {
+      h += '<div class="wci-card"><p><span class="wci-spin"></span>' + esc(t('loading')) + '</p>' + msgBox() + '</div>';
+    } else if (S.view === 'pair') {
+      h += '<div class="wci-card"><h1>' + esc(t('pairTitle')) + '</h1><p class="wci-muted">' + esc(t('pairText')) + '</p>' +
+        '<ol class="wci-steps"><li>' + esc(t('pair1')) + '</li><li>' + esc(t('pair2')) + '</li><li>' + esc(t('pair3')) + '</li></ol>' +
+        '<form id="wciPair" novalidate><label class="wci-muted" for="wciCode">' + esc(t('codeLabel')) + '</label>' +
+        '<input class="wci-code" id="wciCode" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]*" placeholder="······">' +
+        '<button class="wci-btn" type="submit"' + (S.busy ? ' disabled' : '') + '>' + esc(t('connect')) + '</button></form>' + msgBox() + '</div>';
+    } else {
+      var s = S.state || {};
+      var canIn = !s.atWork, canOut = !!s.atWork;
+      h += '<div class="wci-card"><p class="wci-name">' + esc(s.name || '') + '</p><p class="wci-muted">' + esc(t('today')) + ': ' + esc(s.day || '') + '</p>' +
+        '<div class="wci-rows">' +
+        '<div><span>' + esc(t('hours')) + '</span><b>' + (s.from ? esc(s.from + ' – ' + s.to) : esc(t('noHours'))) + '</b></div>' +
+        '<div><span>' + esc(t('arrived')) + '</span><b>' + esc(s.arrive || '—') + '</b></div>' +
+        '<div><span>' + esc(t('left')) + '</span><b>' + esc(s.leave || '—') + '</b></div></div>';
+      if (S.confirmLeave) {
+        h += '<div class="wci-msg info" role="alert">' + esc(t('early', { t: s.to })) + '</div>' +
+          '<button class="wci-btn wci-out" type="button" id="wciYes">' + esc(t('yesLeave')) + '</button>' +
+          '<button class="wci-btn wci-ghost" type="button" id="wciNo">' + esc(t('stay')) + '</button>';
+      } else {
+        h += '<button class="wci-btn" type="button" id="wciIn"' + (canIn && !S.busy ? '' : ' disabled') + '>' + esc(t('btnIn')) + '</button>' +
+          '<button class="wci-btn wci-out" type="button" id="wciOut"' + (canOut && !S.busy ? '' : ' disabled') + '>' + esc(t('btnOut')) + '</button>';
+      }
+      h += msgBox() + '<p class="wci-muted" style="margin:14px 0 0">' + esc(t('note')) + '</p></div>' +
+        '<div class="wci-foot"><button class="wci-link" type="button" id="wciUnpair">' + esc(t('unpair')) + '</button></div>';
+    }
+    app.innerHTML = '<div class="wci-wrap">' + h + '</div>';
+    var c = document.getElementById('wciCode');
+    if (c && !S.busy) { try { c.focus(); } catch (e) {} }
+  }
+
+  function fail(code, extra) {
+    S.busy = null;
+    if (code === 'key') { store.del('kq-wci-k'); S.view = 'pair'; S.state = null; }
+    S.msg = { kind: 'bad', text: t('e_' + code, extra) === 'e_' + code ? t('e_net') : t('e_' + code, extra) };
+    render();
+  }
+
+  function load() {
+    var dev = device();
+    if (!dev) { S.view = 'pair'; S.msg = { kind: 'bad', text: t('e_store') }; return render(); }
+    var k = store.get('kq-wci-k');
+    if (!k) { S.view = 'pair'; return render(); }
+    S.view = 'loading'; render();
+    call({ a: 'state', k: k, dev: dev }).then(function (r) {
+      if (!r || !r.ok) return fail((r && r.err) || 'net');
+      S.state = r; S.view = 'main'; render();
+    }).catch(function () { S.view = 'main'; S.state = S.state || {}; fail('net'); });
+  }
+
+  function pair(code) {
+    var dev = device();
+    if (!dev) return fail('store');
+    code = String(code || '').replace(/\D/g, '');
+    if (code.length !== 6) return fail('code');
+    S.busy = t('sending'); S.msg = null; render();
+    call({ a: 'pair', code: code, dev: dev }).then(function (r) {
+      if (!r || !r.ok || !r.k) return fail((r && r.err) || 'net');
+      if (!store.set('kq-wci-k', r.k)) return fail('store');
+      S.busy = null; S.state = r; S.view = 'main'; S.msg = null; render();
+    }).catch(function () { fail('net'); });
+  }
+
+  function check(a) {
+    var dev = device(), k = store.get('kq-wci-k');
+    if (!dev || !k) return fail('key');
+    S.confirmLeave = false; S.msg = null; S.busy = t('locating'); render();
+    locate().then(function (p) {
+      S.busy = t('sending'); render();
+      return call({ a: a, k: k, dev: dev, lat: p.coords.latitude, lng: p.coords.longitude, acc: p.coords.accuracy });
+    }).then(function (r) {
+      if (!r) return fail('net');
+      if (r.name) S.state = r;
+      if (!r.ok) return fail(r.err || 'net', { d: r.dist, r: r.radius });
+      S.busy = null;
+      S.msg = { kind: 'ok', text: t(a === 'arrive' ? 'okIn' : 'okOut', { t: r.time }) };
+      render();
+    }).catch(function (err) {
+      if (err && typeof err.code === 'number') return fail(err.code === 1 ? 'denied' : 'noloc');
+      fail('net');
+    });
+  }
+
+  function mins(s) { var m = /^(\d{1,2}):(\d{2})$/.exec(String(s || '')); return m ? Number(m[1]) * 60 + Number(m[2]) : null; }
+
+  function poster() {
+    document.documentElement.lang = lang;
+    var svg = window.QR ? QR.svg(PAGE, { ecl: 'M', dark: '#000', light: '#fff', border: 2 }) : '';
+    app.innerHTML = '<div class="wci-wrap wci-noprint" style="padding-bottom:0">' + head() + '</div>' +
+      '<div class="wci-poster"><img src="/logo-512.png" alt="" width="96" height="96">' +
+      '<h1>' + esc(t('posterH')) + '</h1><h2>' + esc(t('school')) + '</h2>' +
+      '<div class="wci-qr">' + svg + '</div>' +
+      '<ol><li>' + esc(t('poster1')) + '</li><li>' + esc(t('poster2')) + '</li><li>' + esc(t('poster3')) + '</li></ol>' +
+      '<p class="wci-muted" style="font-size:16px">' + esc(t('posterNote')) + '</p>' +
+      '<p class="wci-url">kegeyliqm.uz/portal/checkin.html</p>' +
+      '<button class="wci-btn wci-noprint" type="button" id="wciPrint" style="max-width:260px;margin:16px auto 0">' + esc(t('print')) + '</button></div>';
+  }
+
+  var isPoster = /[?&]poster=1(&|$)/.test(location.search);
+
+  document.addEventListener('click', function (ev) {
+    var b = ev.target.closest ? ev.target.closest('button') : null;
+    if (!b) return;
+    if (b.dataset.lang) { lang = b.dataset.lang; store.set('portal-lang', lang); return isPoster ? poster() : render(); }
+    if (b.id === 'wciPrint') return window.print();
+    if (b.id === 'wciIn') return check('arrive');
+    if (b.id === 'wciOut') {
+      var s = S.state || {}, end = mins(s.to), now = new Date();
+      if (end !== null && now.getHours() * 60 + now.getMinutes() < end) { S.confirmLeave = true; S.msg = null; return render(); }
+      return check('leave');
+    }
+    if (b.id === 'wciYes') return check('leave');
+    if (b.id === 'wciNo') { S.confirmLeave = false; return render(); }
+    if (b.id === 'wciUnpair') { store.del('kq-wci-k'); S.view = 'pair'; S.state = null; S.msg = null; return render(); }
+  });
+  document.addEventListener('submit', function (ev) {
+    if (ev.target && ev.target.id === 'wciPair') { ev.preventDefault(); pair(document.getElementById('wciCode').value); }
+  });
+  document.addEventListener('input', function (ev) {
+    if (ev.target && ev.target.id === 'wciCode') ev.target.value = ev.target.value.replace(/\D/g, '').slice(0, 6);
+  });
+
+  window.WCI = { state: function () { return S; } }; // for the page test
+  if (isPoster) poster(); else load();
+})();
+</script>
+</body>
+</html>

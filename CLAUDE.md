@@ -259,7 +259,7 @@ the database schema or deleting data. Never commit secrets. Keep CHANGELOG.md up
   public `?view=today|month` endpoint and matches teachers by the name list in `_src/attendance.py`.
   The code is ONE file (`Code.gs`, ~6,700 lines) bound to the Google Sheet "Kegeyli QM — Check-in" (tabs Teachers, Hours,
   Settings, Log, Absences, Laws, …). There is no copy in git and no test copy: an edit is live after Save (time triggers run the
-  saved code) plus Deploy → Manage deployments → New version (the Telegram webhook runs the deployed version; v49 on 10 Dec 2026).
+  saved code) plus Deploy → Manage deployments → New version (the Telegram webhook runs the deployed version; v51 on 11 Dec 2026).
   A day's result comes from `evaluateAttendance_` (status ABSENT | WAITING | EXCUSED | PRESENT, flags LATE / EARLY / NO_LEAVE; an
   absence request counts as excused while still pending); `adminGroups_()` is today split into here / left / late / waiting /
   absent / excused, `publicDays_(keys)` is the per-day record the website uses. `checkMissedClasses` runs every 15 minutes and
@@ -284,6 +284,16 @@ the database schema or deleting data. Never commit secrets. Keep CHANGELOG.md up
   Settings are script properties: `TEACHER_GROUP_ID`, `GROUP_TEST`, `GROUP_LIST_TIME` (09:30), `GROUP_LIST_TIME_SAT` (10:30),
   `GROUP_MIDDAY_TIME` (14:45), `GROUP_EVENING_TIME` (19:00), `GROUP_WEEK`, `MONTHLY_NOTES`, `PATTERN_ALERT`, `HEALTH_CHAT`,
   once-a-day markers `GROUP_*_LAST` / `GROUP_*_SENT`, `GROUP_POSTS` (the bot's last 10 group posts), `was_<row>_<date>` requests.
+  **"Forgot to press"** (menu button `mForgot`, inline `fgo`; `forgotFlow_` → check-in now with `p.forgot` → `forgotAsk_` →
+  admins `fg:m` / `fg:r` in `forgotDecide_`): approving adds an ARRIVE row at the scheduled start (the earliest ARRIVE of a day
+  counts in `evaluateAttendance_`), one request per teacher and day in property `fg_<row>_<date>`.
+  **Check-in through the website** (for days without Telegram): page `portal/checkin.html` (stands alone on purpose: no portal
+  scripts or login, prefix `wci-`, local saves `kq-wci-dev` / `kq-wci-k`; `?poster=1` = printable QR poster made with `qr.js`)
+  posts JSON as text/plain to `<web app>/exec?web=1` → `webApi_` / `webHandle_` (branch at the top of `doPost`, before the
+  webhook key check). Pairing: menu button `mWeb` → 6-digit code (cache `wc_<code>`, 10 min, once; 6 wrong tries per phone)
+  → page sends code + its device id → key in property `wk_<key>` = {row, name, dev}, `wkr_<row>` = current key (a new
+  pairing switches the old phone off). Actions `state | arrive | leave` (`webCheck_`: same radius rule as the bot, Log note
+  "WEB", Telegram note to the teacher). Codes and keys travel only in the request body, never in a URL. Test `check_checkin.py`.
   Reading the code from a browser tool is slow (the page-script output filter hides most of it): search for line numbers with a
   script, then read the lines on screen. Close the Apps Script tab after each change: a stale tab blocks the deployments dialog.
 - **Student QR attendance bot** (grades 9–11): not in this repo.
@@ -304,7 +314,7 @@ the database schema or deleting data. Never commit secrets. Keep CHANGELOG.md up
   were made by hand in Supabase, so the security tests for 20–29 show "relation does not exist" (known, not new).
   `tests/live-columns.sql` holds stand-ins for other hand-made parts (events.grades/arrive_by, rls_auto_enable()).
   08 can't be re-run after 09 (09 widened `events_public()`).
-- `node portal/tests/unit/dtm_test.js`: DTM point rules. `python3 portal/tests/ui/check_letters.py` (pdf-lib, @pdf-lib/fontkit and xlsx in /tmp/pdflib, see its header) and `check_letter_verify_site.py` (needs a build): letter desk. `node portal/tests/unit/blog_test.js`: blog Markdown safety. `node portal/tests/unit/uni_test.js`: university matching. `node portal/tests/unit/jet_test.js`: jet engine simulator physics (`_src/jet.py` MODEL). `node portal/tests/unit/circuit_test.js`: circuit builder physics. `node portal/tests/unit/backprop_test.js`: AI lesson maths (`_src/aihub.py` MODEL). `node portal/tests/unit/today_test.js`: today's lessons card. `python3 portal/tests/ui/check_student_tools.py`: today card, DTM tab, counsellor page.
+- `node portal/tests/unit/dtm_test.js`: DTM point rules. `python3 portal/tests/ui/check_letters.py` (pdf-lib, @pdf-lib/fontkit and xlsx in /tmp/pdflib, see its header) and `check_letter_verify_site.py` (needs a build): letter desk. `node portal/tests/unit/blog_test.js`: blog Markdown safety. `node portal/tests/unit/uni_test.js`: university matching. `node portal/tests/unit/jet_test.js`: jet engine simulator physics (`_src/jet.py` MODEL). `node portal/tests/unit/circuit_test.js`: circuit builder physics. `node portal/tests/unit/backprop_test.js`: AI lesson maths (`_src/aihub.py` MODEL). `node portal/tests/unit/today_test.js`: today's lessons card. `python3 portal/tests/ui/check_student_tools.py`: today card, DTM tab, counsellor page. `python3 portal/tests/ui/check_checkin.py`: teacher check-in page with a pretend bot.
 - `node portal/tests/unit/chess_test.js`: chess rules (move counts against published numbers), endings, notation, the computer, and that the referee's copy of the rules is current. `node --experimental-strip-types portal/tests/functions/chess_referee_test.mjs`: the referee. `python3 portal/tests/ui/check_chess.py` (needs a build): the page, with an online game between two browser windows.
 - `node --experimental-strip-types portal/tests/functions/notify_test.mjs`: the notify function with a fake database.
 - `python3 portal/tests/ui/check_pages.py`, `check_tasks.py`, `check_certs.py`, `check_students.py`, `check_blog.py`, `check_blog_site.py`, `check_forum_site.py` (both need a build), `check_chat.py`, `check_library.py`, `check_library_site.py` (needs a build), `check_psych.py`, `check_psych_parents_site.py` (needs a build), `check_observe.py`, `check_jet.py`, `check_enginesim.py` (need a build): pages in headless Chrome with
