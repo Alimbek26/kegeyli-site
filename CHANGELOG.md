@@ -2,6 +2,10 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-11 (3): Photos for 2 more students (9-B)
+- Maxsetbaeva Aziza (new photo) and Muratbaev Zuxratdin (replaces his old photo), same sizes and quality as entry (2).
+- **How to check:** kegeyliqm.uz/classes/9-b/ shows both photos after the "Student photos to R2" job and the rebuild.
+
 ## 2026-12-11 (2): Photos for 52 students (classes 6-A, 7-B, 7-C, 8-A, 9-A, 10-A)
 - 52 new photos, each made into the two usual WebP files in `_src/photo-inbox/`: a 720×960 portrait (the whole photo, like
   the existing ones) and a 320×320 square cropped to the face (round avatar). Quality WebP 86 (SSIM vs. the resized original
