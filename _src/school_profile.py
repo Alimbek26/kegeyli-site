@@ -11,7 +11,7 @@ DRAFT = False   # True adds noindex and a DRAFT ribbon
 
 SUBJ_EN = {"Matematika": "Mathematics", "Fizika": "Physics", "Inglis til": "English", "Ana til": "Karakalpak language & literature",
            "Tariyx": "History", "Informatika": "Computer science", "Ozbek til": "Uzbek language", "Russ til": "Russian language",
-           "Dene tarbiya": "Physical education", "JSHSHT": "Pre-conscription training", "Tarbiya": "Character education",
+           "Dene tarbiya": "Physical education", "Kelajak soati": "Career guidance (Kelajak soati)", "JSHSHT": "Pre-conscription training", "Tarbiya": "Character education",
            "Biologiya": "Biology", "Ximiya": "Chemistry", "Geografiya": "Geography", "Texnologiya": "Technology", "ART": "Art"}
 
 
@@ -107,11 +107,11 @@ def build(root, domain="https://kegeyliqm.uz/"):
     rib = '<div class="ribbon">DRAFT</div>' if DRAFT else ""
 
     # ---------- page 1 ----------
-    facts = [("2022", "Founded"), ("Grades 5–11", "Ages about 10–17"), (f"≈{d['students']}", "Students (2026–27)"), ("17", "Classes"),
+    facts = [("2022", "Founded"), ("Grades 5–11", "Ages about 10–17"), (str(d["students"]), "Students (2026–27)"), ("17", "Classes"),
              (str(d["teachers"]), "Teachers"), (f"≈{round(d['students'] / d['teachers'])} : 1", "Student–teacher ratio"),
              (f"≈{round(d['students'] / 17)}", "Students per class"), ("Karakalpak", "Language of instruction")]
     facts_h = "".join(f"<div><b>{a}</b><span>{b}</span></div>" for a, b in facts)
-    order = ["Matematika", "Fizika", "Inglis til", "Informatika", "Ana til", "Ozbek til", "Russ til", "Tariyx", "JSHSHT", "Dene tarbiya", "Tarbiya"]
+    order = ["Matematika", "Fizika", "Inglis til", "Informatika", "Ana til", "Ozbek til", "Russ til", "Tariyx", "JSHSHT", "Dene tarbiya", "Tarbiya", "Kelajak soati"]
     rows = "".join(f'<tr><td>{SUBJ_EN.get(s, s)}</td><td class="n">{wk[s]}</td></tr>'
                    for s in order if wk.get(s))
     grade_rows = "".join(f"<tr><td><b>{m}</b></td><td>{w}</td><td>{us}</td></tr>" for m, w, us in [
@@ -219,7 +219,7 @@ which runs Uzbekistan’s Presidential, creative and specialized schools. The sc
 </div></div>
 
 <div class="box"><b>Verify online.</b> Every figure in this profile is published, with details, at <b>kegeyliqm.uz/en/</b>: graduates (graduates/), certificates, IELTS and SAT results (achievements/), offers from abroad (achievements/offers/), school status (about/#status).</div>
-<div class="foot"><span>Figures as of {_fmt_date(PD.AS_OF)}. Enrolment ≈ students who sat the Term I quarterly summative assessment (Oct–Nov 2026).</span><span>Page 2 of 2</span></div>
+<div class="foot"><span>Figures as of {_fmt_date(PD.AS_OF)}. Enrolment = students on roll on {_fmt_date(PD.ENROLMENT_AS_OF)}.</span><span>Page 2 of 2</span></div>
 </section>"""
 
     def _og(domain, y):
