@@ -3,7 +3,7 @@
 # The meanings describe each element and its common symbolism; replace NOTE / texts if the school has an official description.
 L = lambda a, b, c, d: (a, b, c, d)
 
-H = L("Mektebimizdiń emblemasi", "Our emblem", "Maktabimiz emblemasi", "Наша эмблема")
+H = L("Mektebimizdiń embleması", "Our emblem", "Maktabimiz emblemasi", "Наша эмблема")
 INTRO = L("Emblema mektebimizdiń kirisinde, Ózbekstan hám Qaraqalpaqstan Respublikası bayraqlarınıń ortasında turadı. Hár bir elementti basıp, onıń mánisin oqıń.",
           "The emblem hangs at the school entrance, between the flags of Uzbekistan and the Republic of Karakalpakstan. Tap any element to see what it stands for.",
           "Emblema maktabimiz kirish qismida, O‘zbekiston va Qoraqalpog‘iston Respublikasi bayroqlari o‘rtasida turadi. Har bir elementni bosib, uning ma’nosini o‘qing.",
@@ -27,7 +27,7 @@ DL_NOTE = L("Emblemanı mektep haqqındaǵı materiallarda paydalanıwǵa bolad�
             "You may use the emblem in materials about the school; please don’t alter its shape or colours.",
             "Emblemadan maktab haqidagi materiallarda foydalanish mumkin; shakli va rangini o‘zgartirmang.",
             "Эмблему можно использовать в материалах о школе; не меняйте её форму и цвета.")
-ALT = L("Ózbekstan hám Qaraqalpaqstan bayraqları arasındaǵı mektep emblemasi", "The school emblem between the flags of Uzbekistan and Karakalpakstan",
+ALT = L("Ózbekstan hám Qaraqalpaqstan bayraqları arasındaǵı mektep embleması", "The school emblem between the flags of Uzbekistan and Karakalpakstan",
         "O‘zbekiston va Qoraqalpog‘iston bayroqlari orasidagi maktab emblemasi", "Эмблема школы между флагами Узбекистана и Каракалпакстана")
 
 # (x %, y %) on photos/emblem.jpg, colour, icon, title, text

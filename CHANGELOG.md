@@ -2,6 +2,25 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-13: Corrected figures found in a site audit (385 students, 44 teachers)
+- **School profile** (school-profile/ and its PDF): students 383 → **385** (students on roll, 13 Dec 2026, from the portal;
+  6th grade 47, 11th grade 38). 383 was the number who sat the Term I CHSB test. The "≈" is gone and the footnote now says
+  what the number is. The PDF was made again with `make_profile_pdf.py`.
+- **School profile timetable**: the Grades 10–11 table listed subjects adding up to 32 while "Total per week" said 33. The
+  missing row was "Kelajak soati" (1 period); it is now listed as "Career guidance (Kelajak soati)".
+- **What's new**: the classes entry said "383 students" → 385 (4 languages).
+- **Test results pages**: "383 oqıwshı" now reads "383 oqıwshı qatnastı" (students who took part), so it is not read as the
+  school's size.
+- **About page**: the teachers tile said 43 teachers, 34.9% highest category; the home page already said 44 and 34.1%. The
+  About tile now follows the teacher list like the home page (`about.teacher_tile`), and the typed text in texts.py is 44 / 34.1%.
+- **IELTS tile** (home + about): "10 students took IELTS" → "10 graduates", so it no longer seems to contradict
+  "16 students hold an IELTS certificate" (16 counts current students too).
+- **News 10 Dec** (Ajiniyaz Aynazarov's birthday): "graduated in 2018, teaching for 7 years" did not add up; now "graduated
+  in 2018 and has been teaching ever since" (4 languages).
+- **Emblem heading** (kaa): "emblemasi" → "embleması".
+- **How to check:** after the rebuild open kegeyliqm.uz/school-profile/ (385 Students, Total per week 33 with the Kelajak soati
+  row), the PDF button, kegeyliqm.uz/about/ (44 muǵallim, 34,1%), kegeyliqm.uz/whatsnew/ and kegeyliqm.uz/results/term-1/.
+
 ## 2026-12-11 (3): Photos for 2 more students (9-B)
 - Maxsetbaeva Aziza (new photo) and Muratbaev Zuxratdin (replaces his old photo), same sizes and quality as entry (2).
 - **How to check:** kegeyliqm.uz/classes/9-b/ shows both photos after the "Student photos to R2" job and the rebuild.

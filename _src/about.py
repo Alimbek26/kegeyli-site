@@ -121,13 +121,23 @@ def tour(i):
     return (f'<h2 class="ah" id="tour">{H_TOUR[i]}</h2><div class="tvideo atour"><iframe src="https://www.youtube-nocookie.com/embed/{TOUR_ID}" '
             f'title="{H_TOUR[i]}" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div>')
 
+def teacher_tile(i, results):
+    """Tile 5 (teachers) follows the teacher list, like the home page, so it can't fall out of date."""
+    import re
+    from teachers import TEACHERS
+    high = sum(1 for x in TEACHERS if x[2] == "high")
+    pct = f"{100 * high / len(TEACHERS):.1f}".replace(".", "." if i == 1 else ",") + "%"
+    return [(str(len(TEACHERS)), re.sub(r"\d+[.,]\d+%", pct, l)) if k == 4 and re.fullmatch(r"\d+", n) and re.search(r"\d+[.,]\d+%", l) else (n, l)
+            for k, (n, l) in enumerate(results)]
+
+
 EMBLEM_ON = True
 def body(i, up, t, hrefs):
     import achieve as _A
     tl = "".join(f'<li><span class="aty">{y}</span><div class="atc card"><h3>{h[i]}</h3><p>{p[i].replace("{n}", str(len(_A.IELTS)))}</p></div></li>' for y, h, p in TIMELINE)
     vals = "".join(f'<div class="card avc" style="--mc:{c}"><span class="mi"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">{ic}</svg></span><h3>{h[i]}</h3><p>{p[i]}</p></div>' for h, p, c, ic in VALUES)
     facts = "".join(f"<li><b>{k}</b><span>{v}</span></li>" for k, v in t["facts"])
-    nums = "".join(f'<div class="card anc"><b>{n}</b><span>{l}</span></div>' for n, l in t["results"])
+    nums = "".join(f'<div class="card anc"><b>{n}</b><span>{l}</span></div>' for n, l in teacher_tile(i, t["results"]))
     go = "".join(f'<a class="btn s" href="{hrefs[k]}">{n[i]} →</a>' for k, n in GO)
     return (f'<div class="ahero"><img src="{up}photos/school.jpg" alt="{FULL[i]}" fetchpriority="high"></div>'
             f'<div class="card aname"><small>{OFFICIAL[i]}</small><h2>{FULL[i]}</h2><p>{SUB[i]}</p></div>'

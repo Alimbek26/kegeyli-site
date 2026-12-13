@@ -82,7 +82,7 @@ X = {
  "gcmp_p": ("Ulıwma nátiyje hám inglis tili — barlıq klasslar tapsırǵan pán.", "Overall score and English — the subject every grade took.", "Umumiy natija va ingliz tili — barcha sinflar topshirgan fan.", "Общий результат и английский — предмет, который сдавали все."),
  "top5_h": ("Barlıq klasslar boyınsha eń jaqsı 10", "Top 10 across all grades", "Barcha sinflar bo‘yicha eng yaxshi 10", "Топ-10 по всем классам"),
  "subjavg_h": ("Pánler boyınsha mektep ortashası", "School average by subject", "Fanlar bo‘yicha maktab o‘rtachasi", "Средний балл школы по предметам"),
- "stud": ("oqıwshı", "students", "nafar o‘quvchi", "учеников"),
+ "stud": ("oqıwshı qatnastı", "students took part", "nafar o‘quvchi qatnashdi", "учеников сдавали"),   # test-takers, not enrolment
  "subj": ("pán", "subjects", "ta fan", "предметов"),
  "grs": ("klass", "grades", "ta sinf", "классов"),
  "q": ("soraw", "questions", "ta savol", "вопросов"),
