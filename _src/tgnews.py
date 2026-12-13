@@ -249,6 +249,12 @@ def title(p):
     return line if len(line) <= 110 else line[:107].rsplit(" ", 1)[0] + "…"
 
 
+def indexable(p):
+    """A post with no text of its own (photo only) is a thin page with a stock title and description:
+    keep it for visitors but out of search results and the sitemaps."""
+    return bool(title(p))
+
+
 def photo(sub):
     p = PSUBS.get(sub)
     m = next((m for m in (p or {}).get("media", []) if m.get("k")), None)
@@ -559,7 +565,7 @@ def light_page(sub, css, fmt, lbjs=""):
            f'<nav><a href="{h("news/")}">Jańalıqlar</a><a href="{h(SUB)}">Arxiv</a><a href="{h(f"{SUB}{ym}/")}">{month_name(ym, 0)}</a></nav></header>')
     return (f'<!DOCTYPE html><html lang="kaa"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">'
             f'<title>{ttl} — Kegeyli QM</title><meta name="description" content="{d}"><link rel="canonical" href="{url}">'
-            f'<meta name="robots" content="index, follow"><meta property="og:type" content="article"><meta property="og:title" content="{ttl}">'
+            f'<meta name="robots" content="{"index, follow" if indexable(p) else "noindex, follow"}"><meta property="og:type" content="article"><meta property="og:title" content="{ttl}">'
             f'<meta property="og:description" content="{d}"><meta property="og:url" content="{url}"><meta property="og:image" content="{img}">'
             f'<meta name="twitter:card" content="summary_large_image"><link rel="icon" href="{up}favicon.ico">'
             f'<link rel="stylesheet" href="{up}{css}"></head><body class="tga-light">{top}'
@@ -837,7 +843,7 @@ def news_sitemap():
     rows = "".join(
         f'<url><loc>https://kegeyliqm.uz/{SUB}{p["id"]}/</loc><news:news><news:publication><news:name>Kegeyli QM</news:name>'
         f'<news:language>kaa</news:language></news:publication><news:publication_date>{p["date"]}T{p.get("time", "00:00")}:00+05:00</news:publication_date>'
-        f'<news:title>{e(title(p) or p["date"])}</news:title></news:news></url>\n'
-        for p in POSTS if p["date"] >= since)
+        f'<news:title>{e(title(p))}</news:title></news:news></url>\n'
+        for p in POSTS if p["date"] >= since and indexable(p))
     return ('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" '
             'xmlns:news="http://www.google.com/schemas/sitemap-news/0.9">\n' + rows + '</urlset>\n')

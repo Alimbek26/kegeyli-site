@@ -1348,7 +1348,8 @@ def page(lang, sub=""):
       "alternateName": [T[l]["brand"] for l in ORDER if l != lang] + ["Kegeyli QM", "Kegeyli IM"],
       "url": DOMAIN + path(lang), "telephone": PHONE, "email": EMAIL, "sameAs": [TG, MAP], "logo": DOMAIN + "logo-512.png",
       "openingHours": "Mo-Sa 08:30-17:00", "hasMap": MAP,
-      "geo": {"@type": "GeoCoordinates", "latitude": LAT, "longitude": LNG}, "inLanguage": t["html_lang"],
+      "geo": {"@type": "GeoCoordinates", "latitude": LAT, "longitude": LNG}, "knowsLanguage": ["kaa", "uz", "ru", "en"],
+      "@id": DOMAIN + path(lang) + "#school", "image": DOMAIN + "photos/school.jpg",
       "address": {"@type": "PostalAddress", "streetAddress": t["street"], "addressLocality": t["town"],
                   "addressRegion": t["region"], "addressCountry": "UZ"},
       "employee": [{"@type": "Person", "name": (cy if lang == "ru" else la), "jobTitle": ROLES[r][lang]} for la, cy, r in LEADERS]}
@@ -1357,6 +1358,10 @@ def page(lang, sub=""):
         title, desc = t["title"], t["desc"]
         ld.append({"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [
             {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in t["faq"]]})
+        # WebSite: tells Google the site's name (shown above the link in results) and its other names
+        ld.append({"@context": "https://schema.org", "@type": "WebSite", "@id": DOMAIN + path(lang) + "#website", "url": DOMAIN + path(lang),
+                   "name": t["brand"], "alternateName": [T[l]["brand"] for l in ORDER if l != lang] + ["Kegeyli QM", "kegeyliqm.uz"],
+                   "inLanguage": t["html_lang"], "publisher": {"@id": DOMAIN + path(lang) + "#school"}})
         body = home_body(lang, t, i, up)
     else:
         NAMES = {"contact/": t["nav"][5], HU.SUB: HU.NAME[i], ANN.SUB: ANN.NAME[i], "abroad/": AB.NAME[i], "abroad/applications/": AB.SUBNAME["abroad/applications/"][i], "abroad/scholarships/": AB.SUBNAME["abroad/scholarships/"][i], "abroad/top10/": AB.TP.NAME[i], "abroad/countries/": AB.CO.NAME[i], "abroad/calendar/": AB.DLN.NAME[i], "abroad/checklist/": AB.CKL.NAME[i], "abroad/calculator/": AB.CAL.NAME[i], "abroad/gpa/": AB.GPA.NAME[i], "abroad/sat/": AB.SAT.NAME[i], "abroad/plan/": AB.PL.TITLE[i], "abroad/essay/": AB.ESS.NAME[i], "abroad/commonapp/": AB.AP.NAME["abroad/commonapp/"][i], "abroad/ucas/": AB.AP.NAME["abroad/ucas/"][i], "ielts/": IE.NAME[i], "partners/": PT.H[i], CAL.SUB: CAL.NAME[i], GAL.SUB: GAL.NAME[i], INTL.SUB: INTL.NAME[i], SUP.SUB: SUP.NAME[i], CSL.SUB: CSL.NAME[i], CUA.SUB: CUA.NAME[i], CRS.SUB: CRS.NAME[i], CRS.LSUB: CRS.LNAME[i], CRS.CQ.SUB_TEST: CRS.CQ.TNAME[i], POL.SUB: POL.NAME[i], CLB.SUB: CLB.NAME[i], HIS.SUB: HIS.NAME[i], CG.SUB: CG.NAME[i], CIS.SUB: CIS.NAME[i], JOBS.SUB: JOBS.NAME[i], DON.SUB: DON.NAME[i], LG.SUB: LG.NAME[i], CUR.SUB: CUR.NAME[i], SPR.SUB: SPR.NAME[i], GM.SUB: GM.NAME[i], **{g["sub"]: g["name"][i] for g in (GP.WORDS, GP.SOZ, GP.FLAGS, GP.CHEM, GB.BIO, GSP.SPACE)}, **{s_: PRJ.name(s_, i) for s_ in PRJ.SUBS}, DTM.SUB: DTM.NAME[i], EVT.SUB: EVT.NAME[i], BLG.SUB: BLG.NAME[i], BLG.ABOUT_SUB: BLG.ABOUT_NAME[i], ART.SUB: ART.NAME[i], FRM.SUB: FRM.NAME[i], LBS.SUB: LBS.NAME[i], OPP.SUB: OPP.NAME[i], JET.SUB: JET.NAME[i], CKT.SUB: CKT.NAME[i], CZ.SUB: CZ.NAME[i], ESIM.SUB: ESIM.NAME[i], ESW.SUB: ESW.NAME[i], SL.SUB: SL.NAME[i], LAB.SUB: LAB.NAME[i], AIH.SUB: AIH.NAME[i], AIH.BP: AIH.BPNAME[i], SPC.SUB: SPC.NAME[i], **{k: v[i] for k, v in SPC.PNAME.items()}, CMX.SUB: CMX.NAME[i], CPG.SUB: CPG.NAME[i], **{k: SPK.name(k, i) for k in SPK.SUBS}, **{k: TGA.name(k, i) for k in TGA.SUBS}, TEAM.SUB: TEAM.NAME[i], MON.SUB: MON.NAME[i], HRS.SUB: HRS.NAME[i], **{k: KG.name(k, i, lang) for k in KG.SUBS}, WN.SUB: WN.NAME[i], ALU.SUB: ALU.NAME[i], **{k: ALU.pname(k, i) for k in list(ALU.PSUBS) + list(ALU.CSUBS) + list(ALU.SSUBS)}, CC.SUB: CC.NAME[i], CV.SUB: CV.NAME[i], LTV.SUB: LTV.NAME[i], PPS.SUB: PPS.NAME[i], ABS.SUB: ABS.NAME[i], CRD.SUB: CRD.NAME[i], **{k: SEM.pname(k, i) for k in SEM.PSUBS}, **{k: NW.pname(k, i) for k in NW.PSUBS}, CLB.JSUB: CLB.JNAME[i], **{k: CLB.cname(k, i) for k in CLB.CSUBS}, "about/": AU.NAME[i], "news/": NW.NAME[i], "study/": STD.NAME[i], "admission/": t["nav"][2], "parents/": EX.NAME["parents/"][i], "documents/": EX.NAME["documents/"][i], "teachers/": t["teach_h"], "leadership/": t["lead_h"], "timetable/": TT_TXT["title"][i], "graduates/": GT["title"][i], **{k: CN.NAMES[k][i] for k in CN.SUBS}, **RS.names(i), **LW.names(i), "teachers/class-teachers/": HD.T["h"][i], "teachers/by-class/": BYC["h"][i], SEM.SUB: SEM.NAME[i], **{k: TP.name(j, lang) for k, j in TP.SUB.items()}, **{k: LP.name(n, lang) for k, n in LP.SUB.items()}, **{k: ACH.NAME[k][i] for k in ACH.SUBS}}; name = TGA.name(sub, i) if sub in TGA.PSUBS else NAMES[sub]
@@ -1594,6 +1599,7 @@ def page(lang, sub=""):
     # cards only for the pages people share most (to keep the site small); other pages keep the photo or logo
     _wants = sub == "" or sub in ALU.PSUBS or sub in ALU.CSUBS or sub in ALU.SSUBS or sub in TP.SUB or sub in LP.SUB or sub in NW.PSUBS
     og_card = OGC.card(t["brand"], _kick, _html_unesc(_ttl), _html_unesc(desc), _ph) if _wants else None
+    desc = " ".join(desc.split())   # a line break inside the meta description shows up as a stray space/gap in results
     if len(desc) > 165:
         # prefer a whole sentence (Google shows ~160 signs); only cut mid-sentence with "…" if no sentence fits
         _end = max(desc[:166].rfind(x) for x in (". ", "! ", "? "))
@@ -1631,7 +1637,8 @@ def page(lang, sub=""):
 <meta name="apple-mobile-web-app-title" content="Kegeyli QM">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Inter:wght@400;600&display=swap&subset=cyrillic,latin-ext" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Inter:wght@400;600&display=swap&subset=cyrillic,latin-ext" rel="stylesheet" media="print" onload="this.media='all'">
+<noscript><link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Inter:wght@400;600&display=swap&subset=cyrillic,latin-ext" rel="stylesheet"></noscript>
 {ldjs}
 <script>try{{var m=localStorage.getItem("theme");if(m)document.documentElement.dataset.theme=m}}catch(e){{}}</script>
 <link rel="stylesheet" href="{up}{CSS_FILE}">
@@ -1978,7 +1985,7 @@ def sitemap():
         for l in (ORDER[:1] if sub in TGA.SUBS else ORDER):
             alts = "" if sub in TGA.SUBS else "".join(f'\n    <xhtml:link rel="alternate" hreflang="{a}" href="{DOMAIN + path(a) + sub}"/>' for a in ORDER)
             rows.append(f"  <url>\n    <loc>{DOMAIN + path(l) + sub}</loc>{alts}\n    <lastmod>{LASTMOD.get(path(l) + sub, _TODAY)}</lastmod>\n  </url>")
-    rows += [f"  <url>\n    <loc>{DOMAIN + sub}</loc>\n    <lastmod>{LASTMOD.get(sub, _TODAY)}</lastmod>\n  </url>" for sub in TGA.PSUBS]
+    rows += [f"  <url>\n    <loc>{DOMAIN + sub}</loc>\n    <lastmod>{LASTMOD.get(sub, _TODAY)}</lastmod>\n  </url>" for sub in TGA.PSUBS if TGA.indexable(TGA.PSUBS[sub])]
     rows.append(f"  <url>\n    <loc>{DOMAIN}school-profile/</loc>\n    <lastmod>{_dt.date.today().isoformat()}</lastmod>\n  </url>")
     return ('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" '
             'xmlns:xhtml="http://www.w3.org/1999/xhtml">\n' + "\n".join(rows) + "\n</urlset>\n")
