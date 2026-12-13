@@ -2,6 +2,24 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-13 (2): Search engine (SEO) check and fixes
+An audit of the built site (885 pages × 4 languages) and the live site: all 3,581 sitemap addresses answer 200 with no
+redirects, no broken links between pages, every page has a title, description, canonical address, hreflang links and the
+School structured data. What was still missing or wrong, now fixed:
+- **Site name in Google**: the home page (4 languages) now also has `WebSite` structured data (name + other names such as
+  "Kegeyli QM"), which Google uses for the site name shown above the link in results.
+- **School structured data**: `inLanguage` (not a property of a school) → `knowsLanguage` (kaa, uz, ru, en); added `@id` and
+  the school photo (`image`).
+- **Descriptions with line breaks**: 16 news pages had a line break inside the meta description; spaces are now tidied.
+- **Thin Telegram archive pages**: 21 posts with only photos and no text (title "Jańalıq · date", same stock description) are
+  now `noindex, follow` and left out of sitemap.xml and news-sitemap.xml (`tgnews.indexable`). Visitors still see them.
+- **Faster first paint**: the Google Fonts stylesheet no longer blocks the page from drawing (loads with `media="print"`
+  → `all`, `<noscript>` fallback). Text shows at once in the system font and switches when the font arrives.
+- Not changed, for the record: the "404" lines in the browser console on news pages come from the GoatCounter view counter
+  (it answers 404 for a page with no views yet); harmless. The service worker error is already caught by the page.
+- **How to check:** after the rebuild open view-source:kegeyliqm.uz/ and find `"@type": "WebSite"`; paste kegeyliqm.uz into
+  search.google.com/test/rich-results; open kegeyliqm.uz/news/archive/8910/ and look for `noindex` in the source.
+
 ## 2026-12-13: Corrected figures found in a site audit (385 students, 44 teachers)
 - **School profile** (school-profile/ and its PDF): students 383 → **385** (students on roll, 13 Dec 2026, from the portal;
   6th grade 47, 11th grade 38). 383 was the number who sat the Term I CHSB test. The "≈" is gone and the footnote now says
