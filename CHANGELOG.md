@@ -2,6 +2,14 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-15 (agent): Footer: the visitor counter picture has a name
+- The small LiveInternet counter picture at the bottom of every page is a link, but it had no name: a screen reader
+  said only "link", and accessibility checks (Lighthouse) marked every page for it. The picture now has a short name
+  in the page's language ("LiveInternet: búgin saytqa kirgenler sanı", "LiveInternet: number of visitors today", …);
+  the same words show when the mouse rests on it (before: English on every language). The counter itself did not change.
+- The link also got `rel="noopener"`, like the other links that open a new tab. Texts: `LVI_TXT` in `_src/build.py`.
+- How to check: open https://kegeyliqm.uz/ru/ → scroll to the very bottom → rest the mouse on the small counter
+  picture: "LiveInternet: число посетителей за сегодня". With a screen reader the link is read with that name.
 ## 2026-12-15 (agent): Partners: names in the page's language
 - On the Partners page and in the partner strip above the footer, three names were the same in every language
   ("Nukus Prezident maktabi" in Uzbek, "Ájiniyaz atındaǵı NMPI" in Karakalpak, "Embassy of Hungary in Tashkent" in
