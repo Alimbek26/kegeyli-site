@@ -2,6 +2,16 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-15 (agent): Partners: names in the page's language
+- On the Partners page and in the partner strip above the footer, three names were the same in every language
+  ("Nukus Prezident maktabi" in Uzbek, "Ájiniyaz atındaǵı NMPI" in Karakalpak, "Embassy of Hungary in Tashkent" in
+  English). They now follow the page language, e.g. English "Presidential School in Nukus" and "Nukus State
+  Pedagogical Institute (NSPI)", Russian "Посольство Венгрии в Ташкенте". The same name is read by screen readers
+  and shown when the mouse rests on a logo. Brand names (British Council, PIIMA, New Uzbekistan University) stay.
+- The names are in the new list `SHOWN` in `_src/partners.py`; a partner that is not listed there shows its one name
+  everywhere, as before. Links, logos and descriptions did not change.
+- How to check: open https://kegeyliqm.uz/en/partners/ and https://kegeyliqm.uz/ru/partners/ → the card headings are
+  in English / Russian. On any page, rest the mouse on a logo in the strip above the footer: the name is in that language.
 ## 2026-12-15 (agent): News archive: search-result descriptions start with the text, not hashtags
 - Each Telegram post page (`news/archive/<id>/`) has a short description that Google and link previews show.
   It used to begin with the post's hashtags and emoji ("🧤 #Xosh_xabar 🧤 #Jeńimpazlar …"), so little of the real
