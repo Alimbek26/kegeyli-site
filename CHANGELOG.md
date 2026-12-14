@@ -2,6 +2,11 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-14 (4): Opportunities: add 1 (Stanford SUMaC)
+- **Stanford SUMaC 2027** (grades 10–11, proof-based maths camp, online 3 weeks $3,865 or at Stanford 4 weeks $9,220, need-based
+  aid also for international students): deadline 7 January 2027, *confirmed* on sumac.spcs.stanford.edu (aid form by 14 January).
+- **How to check:** kegeyliqm.uz/opportunities/#sumac (all 4 languages).
+
 ## 2026-12-14 (3): Opportunities: add 1 (Purple Comet! Math Meet)
 - **Purple Comet! Math Meet 2027** (grades 8–11, free, online team maths contest): 6–15 April 2027, team registration opens
   1 February; *confirmed* on purplecomet.org. A teacher (21+) supervises the team at school; problems also come in translation.
