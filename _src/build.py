@@ -239,6 +239,9 @@ SB_URL = "https://giktgjvhfsijthmogjna.supabase.co"
 SB_KEY = "sb_publishable_55v3uGbSlNkHDqIPPPzdPw_qrMfp_tp"
 CLB.SB = (SB_URL, SB_KEY)
 ONLINE_TXT = {"kaa": "Házir saytta", "en": "Online now", "uz": "Hozir saytda", "ru": "Сейчас на сайте"}
+# Name of the LiveInternet counter picture in the footer (read by screen readers, shown when the mouse rests on it).
+LVI_TXT = {"kaa": "LiveInternet: búgin saytqa kirgenler sanı", "en": "LiveInternet: number of visitors today",
+           "uz": "LiveInternet: bugun saytga kirganlar soni", "ru": "LiveInternet: число посетителей за сегодня"}
 WEB3FORMS_KEY = "a9aa2bb5-5bc2-4b33-a802-1eab51f19597"
 FORM_X = {  # sending, sent, failed, mail-fallback hint
  "kaa": ("Jiberilmekte…", "Raxmet! Xabarıńız jiberildi. Tez arada baylanısamız.", "Jiberiw ámelge aspadı. Telefon yamasa Telegram arqalı jazıń.", "E-pochta programması ashıldı. Xabardı usı jerden jiberiń yamasa telefon / Telegram arqalı baylanısıń."),
@@ -1701,9 +1704,9 @@ screen.colorDepth:screen.pixelDepth))+";u"+escape(document.URL)+
   </div>
   <div class="wrap"><ul class="sflinks">{foot_more}</ul></div>
   <div class="sfbar"><div class="wrap"><span>© 2022–2026 {t['brand']}. {t['rights'].replace('© 2026 ','')}</span><span>{t['footer_dir']}</span><span>{FOOT[lang][6]}: <a href="{href(lang, sub, lang, 'leadership/alimbek-jumamuratov/')}">Alimbek Jumamuratov</a></span><span class="gcv" id="gcv" hidden><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.500-7 10-7 10 7 10 7-3.500 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><span id="gcpw">{VIEWS_TXT[lang][0]}: <b id="gcp">…</b></span><span id="gctw">{VIEWS_TXT[lang][1]}: <b id="gct">…</b></span></span><span class="onl" id="onl" hidden><i aria-hidden="true"></i>{ONLINE_TXT[lang]}: <b id="onc">1</b></span><span class="lvi"><!--LiveInternet logo--><a href="https://www.liveinternet.ru/click"
-target="_blank"><img src="https://counter.yadro.ru/logo?24.6"
-title="LiveInternet: number of visitors for today is shown"
-alt="" style="border:0" width="88" height="15"/></a><!--/LiveInternet--></span><a href="#top" class="sftop">{FOOT[lang][4]} ↑</a></div></div>
+target="_blank" rel="noopener"><img src="https://counter.yadro.ru/logo?24.6"
+title="{LVI_TXT[lang]}"
+alt="{LVI_TXT[lang]}" style="border:0" width="88" height="15"/></a><!--/LiveInternet--></span><a href="#top" class="sftop">{FOOT[lang][4]} ↑</a></div></div>
 </footer>
 
 <script>
