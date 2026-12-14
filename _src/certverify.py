@@ -1,9 +1,16 @@
 # "Verify a certificate" (verify/), 4 languages.
 # Anyone can check a certificate issued by the school: scan its QR code or type the number and check code.
 # The answer comes from the portal database (Supabase function cert_verify, portal/sql/29-cert-desk.sql).
-# Only public fields are ever sent: number, name, award type, reason, dates, status, stamp photo.
-import json
-from certdesk import supabase
+# Only public fields are ever sent: number, name, award type, reason, dates, status, stamp photo, and (since
+# portal/sql/75-cert-verify-preview.sql) what is printed on the paper anyway: class, design, signer, the desk's fixed texts.
+# With those the page draws the certificate as it was issued (certs/cert.js, the same code as the desk), so whoever scans
+# the QR code can compare it with the paper in their hands.
+import json, os
+from certdesk import supabase, teachers, leaders
+
+_C = os.path.join(os.path.dirname(os.path.abspath(__file__)), "certs")
+_r = lambda n: open(os.path.join(_C, n), encoding="utf-8").read()
+TCH_ROLE = {"kaa": "{s} muǵallimi", "en": "{s} teacher", "uz": "{s} o‘qituvchisi", "ru": "Учитель: {s}"}   # same as tch_role in certs/i18n.js
 
 SUB = "verify/"
 L = lambda a, b, c, d: (a, b, c, d)
@@ -92,6 +99,10 @@ T = {
  "stamped": L("Mór menen tastıyıqlanǵan", "Signed and stamped", "Muhr bilan tasdiqlangan", "Заверен печатью"),
  "revoked_on": L("Biykarlanǵan sánesi", "Revoked on", "Bekor qilingan sana", "Дата отзыва"),
  "issuer": L("Bergen mekeme", "Issued by", "Bergan muassasa", "Выдан"),
+ "preview": L("Sertifikattıń reestrdegi kórinisi. Qolıńızdaǵı qaǵaz usınday bolıwı kerek (qol hám mór qaǵazda boladı).",
+               "The certificate as recorded in the register. The paper in your hands should look like this (the signature and stamp are on the paper).",
+               "Sertifikatning reyestrdagi ko‘rinishi. Qo‘lingizdagi qog‘oz shunday bo‘lishi kerak (imzo va muhr qog‘ozda bo‘ladi).",
+               "Сертификат, как он записан в реестре. Бумажный экземпляр должен выглядеть так же (подпись и печать — на бумаге)."),
  "photo": L("Mór basılǵan nusqanıń súwreti", "Photo of the stamped original", "Muhr bosilgan nusxa surati", "Фото заверенного оригинала"),
  "copy": L("Siltemeni kóshiriw", "Copy link", "Havolani nusxalash", "Скопировать ссылку"),
  "copied": L("Kóshirildi", "Copied", "Nusxalandi", "Скопировано"),
@@ -161,6 +172,9 @@ CSS = """<style>
 @media(max-width:820px){.vf-steps{grid-template-columns:1fr}}
 .vf-steps li{counter-increment:s;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 16px 16px 58px;position:relative}
 .vf-steps li::before{content:counter(s);position:absolute;left:16px;top:14px;width:30px;height:30px;border-radius:50%;background:var(--teal);color:#fff;display:grid;place-items:center;font-weight:700}
+.vf-cert{margin-top:16px}
+.vf-cert .vf-sc{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff}
+.vf-cert figcaption{font-size:.85rem;color:var(--soft);margin-top:6px}
 .vf-spin{display:inline-block;width:18px;height:18px;border:2.5px solid var(--teal);border-right-color:transparent;border-radius:50%;animation:vfs .7s linear infinite;vertical-align:-3px;margin-right:8px}
 @keyframes vfs{to{transform:rotate(360deg)}}
 </style>"""
@@ -176,6 +190,7 @@ def body(i, lang, phone, phone_txt, email, tg):
             f'<label for="vf-c">{tx["code"]} <small>· {tx["code_h"]}</small></label><input id="vf-c" name="c" placeholder="7KQ2" maxlength="4" spellcheck="false">'
             f'<button class="btn p" type="submit">{tx["check"]}</button>'
             f'<p class="vf-tip"><span aria-hidden="true">📱</span><span>{tx["scan"]}</span></p></form>')
+    staff = {"teachers": teachers(), "leaders": leaders(), "role": TCH_ROLE}
     return (CSS +
             f'<div class="vf-hero"><div><h2>{tx["hero_h"]}</h2><p class="lead2">{tx["hero_p"]}</p><p class="note">{tx["privacy"]}</p></div>{form}</div>'
             f'<div class="vf-res" id="vf-res" aria-live="polite"></div>'
@@ -183,6 +198,10 @@ def body(i, lang, phone, phone_txt, email, tg):
             f'<div class="card" style="margin-top:22px"><h3>{tx["uni_h"]}</h3><p>{tx["uni_p"]}</p>'
             f'<p class="btns"><a class="btn s" href="mailto:{email}">✉ {email}</a> <a class="btn s" href="tel:{phone}">☎ {phone_txt}</a> <a class="btn s" href="{tg}" rel="noopener">Telegram</a></p></div>'
             f'<script>window.VF={json.dumps({"api": supabase()[0] + "/rest/v1/rpc/cert_verify", "key": supabase()[1], "t": tx}, ensure_ascii=False)};</script>'
+            f'<script>{_r("qr.js")}</script><script>{_r("cert.js")}</script>'
+            # cert.css goes in as text: the certificate is drawn inside a shadow root, because the website's own styles
+            # (style.css has its own .tt, .nm, .hd ...) would otherwise move parts of it
+            f'<script>window.VF.staff={json.dumps(staff, ensure_ascii=False)};window.VF.css={json.dumps(_r("cert.css"), ensure_ascii=False)};</script>'
             f'<script>{JS}</script>')
 
 
@@ -192,6 +211,20 @@ function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return
 function d(iso){var m=String(iso||'').match(/^(\d{4})-(\d{2})-(\d{2})/);return m?m[3]+'.'+m[2]+'.'+m[1]:esc(iso)}
 function normId(v){v=String(v||'').toUpperCase().replace(/[\s–—]/g,'').replace(/[^A-Z0-9-]/g,'');var m=v.match(/^(KQM)-?(\d{4})-?(\d{1,4})$/);return m?m[1]+'-'+m[2]+'-'+('000'+m[3]).slice(-4):v}
 function card(k,ic,h,p,inner){return '<div class="vf-card vf-'+k+'"><div class="vf-top"><span class="vf-ic" aria-hidden="true">'+ic+'</span><div><h3>'+h+'</h3><p>'+p+'</p></div></div>'+(inner?'<div class="vf-body">'+inner+'</div>':'')+'</div>'}
+// the certificate itself, drawn by the desk's own code and shrunk to the card's width
+function draw(c){
+  var box=document.getElementById('vf-sc');
+  try{
+    if(!document.getElementById('vf-fonts')){var l=document.createElement('link');l.id='vf-fonts';l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Serif:ital,wght@0,400;0,700;1,400&family=Noto+Sans+Mono:wght@700&display=swap&subset=cyrillic,latin-ext';document.head.appendChild(l)}
+    if(c.texts)CERT.setTexts(c.texts);
+    CERT.setLogo('/logo-512.png');
+    var el=CERT.render(CERT.fromRegister({id:c.id,code:C.value,name:c.name,cls:c.cls,type:c.type,reason:c.reason,date:c.date,lang:c.lang,tpl:c.tpl,by:c.by},V.staff));
+    var sh=box.attachShadow({mode:'open'});sh.innerHTML='<style>:host{all:initial;display:block;overflow:hidden}'+V.css+'.cert{transform-origin:0 0}</style>';sh.appendChild(el);
+    var fit=function(){if(!el.isConnected)return;el.style.transform='';var k=box.clientWidth/el.offsetWidth;el.style.transform='scale('+k+')';box.style.height=(el.offsetHeight*k)+'px';CERT.fit(el)};
+    fit();window.addEventListener('resize',fit);
+    if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){setTimeout(fit,50);setTimeout(fit,900)});
+  }catch(e){var f=box.closest('figure');if(f)f.remove()}
+}
 function show(r){
   var s=r.status,c=r.cert||{},h='';
   if(s==='valid'||s==='revoked'){
@@ -199,6 +232,7 @@ function show(r){
       '<dt>'+t.reason+'</dt><dd>'+esc(c.reason)+'</dd><dt>'+t.date+'</dt><dd>'+d(c.date)+'</dd>'+
       (c.stamped?'<dt>'+t.stamped+'</dt><dd>'+d(c.stamped)+'</dd>':'')+(s==='revoked'&&c.revoked?'<dt>'+t.revoked_on+'</dt><dd>'+d(c.revoked)+'</dd>':'')+
       '<dt>'+t.no+'</dt><dd class="vf-no">'+esc(c.id)+'</dd><dt>'+t.issuer+'</dt><dd>'+esc(t.brand)+'</dd></dl>'+
+      (s==='valid'&&window.CERT&&c.tpl!=null?'<figure class="vf-cert"><div class="vf-sc" id="vf-sc"></div><figcaption>'+t.preview+'</figcaption></figure>':'')+
       (c.photo?'<figure class="vf-ph"><a href="'+esc(c.photo)+'" target="_blank" rel="noopener"><img src="'+esc(c.photo)+'" alt="'+esc(t.photo)+'" loading="lazy" referrerpolicy="no-referrer" onerror="this.closest(\'figure\').remove()"></a><figcaption>'+t.photo+'</figcaption></figure>':'')+
       '<div class="vf-acts"><button type="button" class="btn s" id="vf-copy">🔗 '+t.copy+'</button><button type="button" class="btn s" id="vf-again">'+t.again+'</button></div>';
     h=s==='valid'?card('ok','✓',t.valid_h,t.valid_p,dl):card('bad','✕',t.revoked_h,t.revoked_p,dl);
@@ -209,6 +243,7 @@ function show(r){
     h=card(m[0],m[1],t[s+'_h']||t.error_h,t[s+'_p']||t.error_p,staff);
   }
   R.innerHTML=h;
+  if(document.getElementById('vf-sc'))draw(c);
   var cp=document.getElementById('vf-copy');if(cp)cp.onclick=function(){var u=location.href;(navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(function(){cp.textContent='✓ '+t.copied}).catch(function(){prompt('',u)})};
   var ag=document.getElementById('vf-again');if(ag)ag.onclick=function(){I.value='';C.value='';R.innerHTML='';history.replaceState(null,'',location.pathname);I.focus()};
   if(s==='needcode')C.focus();
