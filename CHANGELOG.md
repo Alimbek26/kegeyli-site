@@ -2,6 +2,11 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-14 (18): Opportunities: add 1 (USACO programming olympiad)
+- **USACO 2026–2027** (`usaco`): free online programming olympiad open to everyone; rounds 8–11 Jan, 29 Jan – 1 Feb,
+  19–22 Feb 2027 (confirmed on usaco.org). Deadline shown = 22 February (end of the last round open to us).
+- **How to check:** kegeyliqm.uz/opportunities/#usaco
+
 ## 2026-12-14 (17): Letter desk: the mistake check also reads uploaded PDFs
 
 - **Why:** entry (16) only checked letters written in the portal. A letter written in Word and uploaded as a PDF got the
