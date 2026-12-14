@@ -350,3 +350,4 @@ dialog.lt-dlg::backdrop { background: rgba(8, 25, 32, .5); backdrop-filter: blur
 .lt-mc-t { flex: 1; min-width: 0; display: grid; gap: 2px; font-size: 14px; overflow-wrap: anywhere; }
 .lt-mc-t small { color: var(--soft); font-size: 12.5px; }
 .lt-mc-row .btn { flex: none; align-self: center; }
+.lt-mc-pg { flex: none; align-self: center; font-size: 12.5px; font-weight: 600; color: var(--soft); white-space: nowrap; }

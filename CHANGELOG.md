@@ -2,6 +2,25 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-14 (17): Letter desk: the mistake check also reads uploaded PDFs
+
+- **Why:** entry (16) only checked letters written in the portal. A letter written in Word and uploaded as a PDF got the
+  QR code with no check at all.
+- **What:** when a teacher or the counsellor drops a PDF for a teacher / counsellor letter, the page reads its text in the
+  browser (pdf.js, the same version the certificate import uses; the file is not sent anywhere) and runs the same check
+  **before a letter number is given**. The list shows the page of each place. "Choose another file" goes back with no number
+  used; "Add QR anyway" goes on as before. It never blocks.
+- **Differences from a written letter:** no length warning (the page also holds the letterhead and signature), long `____`
+  signature lines and dotted lines are not "unfinished places", no "Show" button (the page number instead).
+- **A scan** (a PDF with no text) or pdf.js not loading: a yellow note above the preview asks to check by hand; nothing stops.
+- A PDF just made by the portal's writer is not checked twice. Transcripts and school reports are not checked.
+- **No database change, no SQL to run.**
+- **How to check:** portal → Recommendation letters → open a letter → drop a PDF that names a student from another of your
+  letters: the list opens with the page number, and the letter has no number yet. Drop a photo-scan PDF: the preview opens
+  with the yellow note.
+  Tests: `node portal/tests/unit/letters_check_test.js` (32 checks), `python3 portal/tests/ui/check_letters.py`
+  (now also needs `npm i --prefix /tmp/pdflib pdfjs-dist@4.10.38`).
+
 ## 2026-12-14 (16): Letter desk: mistake check before the PDF
 
 - **Why:** "Start from an earlier letter" copies the old text as it is, so another student's name or university could

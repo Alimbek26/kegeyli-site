@@ -73,6 +73,15 @@ ok(ids(r) === 'short:amber' && r[0].n === 65, 'a short letter (under 150 words)'
 r = run('Malika is a fine student. ' + pad(700));
 ok(ids(r) === 'long:amber', 'a long letter (over 650 words)');
 
+// uploaded PDFs (o.pdf): the text also holds the letterhead and signature lines
+const pdf = (body) => LMC.check({ ...BASE, pdf: true, fields: [{ key: 'body', text: body }] });
+ok(pdf('Malika is a fine student. Signature: ______________ Date: ........ <stamp>').length === 0, 'PDF: signature lines, dotted lines and no length warning');
+r = pdf('Malika is a fine student. I have known her for __ years. [one example]');
+ok(ids(r) === 'ph:amber' && r[0].n === 2, 'PDF: short blanks and [notes] are still found');
+r = pdf('KEGEYLI DISTRICT SPECIALIZED SCHOOL\n\nI recommend Aziz for Harvard University. Aygul Testova');
+ok(ids(r) === 'name:red uni:red noname:amber', 'PDF: another student, their university, own name missing');
+ok(LMC.pageOf([0, 100, 250], 0) === 1 && LMC.pageOf([0, 100, 250], 100) === 2 && LMC.pageOf([0, 100, 250], 999) === 3, 'pageOf: the page of a place in the text');
+
 // order
 r = run(good.replace('She is', 'Aziz is') + ' [note] Like Umid.');
 ok(r[0].level === 'red' && r.slice(1).every(x => x.level === 'amber') && r.length === 3, 'red lines come first');

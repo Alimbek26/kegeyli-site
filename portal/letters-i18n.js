@@ -388,5 +388,16 @@ Object.assign(TR, {
   lt_mc_show: L('Kórsetiw', 'Show', 'Ko‘rsatish', 'Показать'),
   lt_mc_note: L('Bul tek járdemshi tekseriw: sheshimdi ózińiz qabıllaysız.', 'This is only a helper: the decision is yours.', 'Bu faqat yordamchi tekshiruv: qarorni o‘zingiz qabul qilasiz.', 'Это только подсказка: решение за вами.'),
   lt_mc_back: L('Xatqa qaytıw', 'Back to the letter', 'Xatga qaytish', 'Вернуться к письму'),
-  lt_mc_anyway: L('Báribir PDF jasaw', 'Make PDF anyway', 'Baribir PDF yasash', 'Всё равно сделать PDF')
+  lt_mc_anyway: L('Báribir PDF jasaw', 'Make PDF anyway', 'Baribir PDF yasash', 'Всё равно сделать PDF'),
+  // the same check for an uploaded PDF
+  lt_mc_sub_pdf: L('{s} ushın júklengen fayldıń tekstinde tómendegilerge qarap shıǵıń.', 'Please look at these places in the text of the file uploaded for {s}.',
+    '{s} uchun yuklangan fayl matnida quyidagilarni ko‘rib chiqing.', 'Посмотрите эти места в тексте файла, загруженного для {s}.'),
+  lt_mc_h_pdf: L('QR qosıwdan aldın tekseriń', 'Check before adding the QR code', 'QR qo‘shishdan oldin tekshiring', 'Проверьте перед добавлением QR'),
+  lt_mc_page: L('{n}-bet', 'page {n}', '{n}-bet', 'стр. {n}'),
+  lt_mc_anyway_pdf: L('Báribir QR qosıw', 'Add QR anyway', 'Baribir QR qo‘shish', 'Всё равно добавить QR'),
+  lt_mc_back_pdf: L('Basqa fayl tańlaw', 'Choose another file', 'Boshqa fayl tanlash', 'Выбрать другой файл'),
+  lt_mc_unread: L('Bul PDF-tiń tekstin oqıw múmkin bolmadı (skaner bolıwı múmkin). Atlardı hám universitetlerdi ózińiz tekseriń.',
+    'The text of this PDF could not be read (it may be a scan). Please check the names and universities yourself.',
+    'Bu PDF matnini o‘qib bo‘lmadi (skaner bo‘lishi mumkin). Ismlar va universitetlarni o‘zingiz tekshiring.',
+    'Текст этого PDF не удалось прочитать (возможно, это скан). Проверьте имена и университеты сами.')
 });

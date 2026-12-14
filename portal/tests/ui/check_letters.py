@@ -3,7 +3,8 @@ Checks: every tab for student / teacher / admin (counsellor) in 4 languages at 3
 untranslated keys, no sideways scroll); the student asks for a letter through the 4-step form (errors on empty steps,
 brag sheet saved); the teacher accepts and uploads a PDF: the page stamps it (number on every page, QR code on the
 last page), uploads exactly the stamped bytes and sends their SHA-256 to letter_attach; the QR code in the PDF opens
-the verify page with the letter's code; the counsellor's board, table, filters, reminder and Excel; the mistake check before a written letter becomes a PDF.
+the verify page with the letter's code; the counsellor's board, table, filters, reminder and Excel; the mistake check before a written letter becomes a PDF
+and for an uploaded PDF (pdf.js: npm i --prefix /tmp/pdflib pdfjs-dist@4.10.38).
 Needs pdf-lib, fontkit and xlsx (served from local copies): npm i --prefix /tmp/pdflib pdf-lib@1.17.1 @pdf-lib/fontkit@1.1.1 xlsx@0.18.5
 Usage: python3 portal/tests/ui/check_letters.py [output folder]"""
 import hashlib, http.server, io, json, os, re, socketserver, subprocess, sys, threading
@@ -18,7 +19,9 @@ FAKE = open(os.path.join(HERE, 'fake-supabase.js'), encoding='utf-8').read()
 PDFLIB = os.environ.get('PDFLIB', '/tmp/pdflib/node_modules/pdf-lib/dist/pdf-lib.esm.min.js')
 # fontkit (npm i --prefix /tmp/pdflib @pdf-lib/fontkit@1.1.1): its UMD build, served as an ES module
 FONTKIT = open(os.environ.get('FONTKIT', '/tmp/pdflib/node_modules/@pdf-lib/fontkit/dist/fontkit.umd.min.js'), encoding='utf-8').read() + '\nexport default globalThis.fontkit;'
-SAMPLE = os.environ.get('SAMPLE_PDF', '/tmp/sample-letter.pdf')
+SAMPLE = os.environ.get('SAMPLE_PDF', '/tmp/sample-letter-2.pdf')
+BADPDF, SCANPDF = '/tmp/sample-letter-bad.pdf', '/tmp/sample-letter-scan.pdf'   # another student's name on page 2; a PDF without text
+PDFJS = os.environ.get('PDFJS', '/tmp/pdflib/node_modules/pdfjs-dist/build/')   # npm i --prefix /tmp/pdflib pdfjs-dist@4.10.38
 XLSXJS = os.environ.get('XLSXJS', '/tmp/pdflib/node_modules/xlsx/dist/xlsx.full.min.js')   # npm i --prefix /tmp/pdflib xlsx@0.18.5
 A1, C1, D1 = '00000000-0000-0000-0000-0000000000a1', '00000000-0000-0000-0000-0000000000c1', '00000000-0000-0000-0000-0000000000d1'
 D = lambda n: (date.today() + timedelta(days=n)).isoformat()
@@ -30,8 +33,12 @@ if not os.path.exists(SAMPLE):   # a 2-page sample letter, made with the same pd
 import {{ PDFDocument, StandardFonts }} from '{PDFLIB}';
 import fs from 'fs';
 const d = await PDFDocument.create(); const f = await d.embedFont(StandardFonts.Helvetica);
-for (let i = 0; i < 2; i++) {{ const p = d.addPage([595, 842]); for (let k = 0; k < 30; k++) p.drawText('Sample letter line ' + k, {{ x: 72, y: 760 - k * 20, size: 11, font: f }}); }}
-fs.writeFileSync('{SAMPLE}', await d.save());"""], check=True)
+const make = async (file, extra) => {{ const d = await PDFDocument.create(); const f = await d.embedFont(StandardFonts.Helvetica);
+  for (let i = 0; i < 2; i++) {{ const p = d.addPage([595, 842]); for (let k = 0; k < 30; k++) p.drawText(k === 3 && i === 1 && extra ? extra : k === 0 ? 'Letter of recommendation for Aygul Testova' : 'Sample letter line ' + k, {{ x: 72, y: 760 - k * 20, size: 11, font: f }}); }}
+  fs.writeFileSync(file, await d.save()); }};
+await make('{SAMPLE}');
+await make('{BADPDF}', 'I recommend Bekzat for Harvard University. [add an example]');
+const e = await PDFDocument.create(); e.addPage([595, 842]); fs.writeFileSync('{SCANPDF}', await e.save());"""], check=True)
 
 def L(id, sid, teacher, status, **kw):
     row = {'id': id, 'student_id': sid, 'teacher_id': teacher, 'status': status, 'universities': None, 'due_date': None, 'message': None,
@@ -88,6 +95,7 @@ def open_page(br, page, lang, role, width, teacher_head=False):
     ctx.route(re.compile(r'https://cdn\.jsdelivr\.net/npm/@supabase/.*'), lambda r: r.fulfill(body=FAKE, content_type='application/javascript'))
     ctx.route(re.compile(r'https://cdn\.jsdelivr\.net/npm/pdf-lib.*'), lambda r: r.fulfill(path=PDFLIB, content_type='application/javascript'))
     ctx.route(re.compile(r'https://cdn\.jsdelivr\.net/npm/@pdf-lib/fontkit.*'), lambda r: r.fulfill(body=FONTKIT, content_type='application/javascript'))
+    ctx.route(re.compile(r'https://cdn\.jsdelivr\.net/npm/pdfjs-dist@[^/]+/build/(.*)'), lambda r: r.fulfill(path=PDFJS + r.request.url.rsplit('/', 1)[1], content_type='application/javascript'))
     ctx.route(re.compile(r'https://cdn\.jsdelivr\.net/npm/xlsx.*'), lambda r: r.fulfill(path=XLSXJS, content_type='application/javascript'))
     ctx.route('https://r2.test/get', lambda r: r.fulfill(path=SAMPLE, content_type='application/pdf', headers={'Access-Control-Allow-Origin': '*'}))
     ctx.route(re.compile(r'https://fonts\.(googleapis|gstatic)\.com/.*'), lambda r: r.abort())
@@ -184,9 +192,30 @@ with sync_playwright() as pw:
     up = [w['v'] for w in writes(p) if w['name'] == 'uni_letters' and w['op'] == 'update']
     expect(up and up[0] == {'status': 'accepted', 'teacher_note': 'Albette!'}, f'accept wrong: {up}')
     p.goto(BASE + 'letters.html#l1'); p.wait_for_timeout(500)
+    # mistake check of an uploaded PDF: another student's name and a university, read from the file's text
+    p.set_input_files('dialog.lt-onedlg [data-file]', BADPDF); p.wait_for_timeout(2500)
+    expect(p.is_visible('dialog.lt-mc'), 'upload check: the list should open for a PDF with another student’s name')
+    rows = p.eval_on_selector_all('dialog.lt-mc .lt-mc-row', 'els => els.map(e => e.dataset.id + ":" + (e.classList.contains("lt-mc-red") ? "red" : "amber") + ":" + e.querySelector("b").textContent + ":" + (e.querySelector(".lt-mc-pg")?.textContent || ""))')
+    expect(len(rows) == 3 and rows[0].startswith('name:red') and 'Bekzat' in rows[0] and rows[0].endswith('page 2'), f'upload check: name row wrong: {rows}')
+    expect(any(r.startswith('uni:amber') and 'Harvard University' in r for r in rows) and any(r.startswith('ph:amber') for r in rows), f'upload check: rows wrong: {rows}')
+    expect(not p.query_selector('dialog.lt-mc [data-show]') and 'lt_mc_' not in p.inner_text('dialog.lt-mc'), 'upload check: no "Show" buttons for a PDF, all labels translated')
+    expect(rpcs(p, 'letter_issue') == [], 'upload check: no letter number may be given while the list is open')
+    p.screenshot(path=f'{OUT}/teacher-upload-check-en.png')
+    p.click('dialog.lt-mc .lt-dlg-f [data-back]'); p.wait_for_timeout(300)
+    expect(rpcs(p, 'letter_issue') == [] and p.is_visible('dialog.lt-onedlg [data-drop]') and p.query_selector('dialog.lt-onedlg iframe.lt-frame') is None,
+           'upload check: "Choose another file" goes back without a number')
+    p.set_input_files('dialog.lt-onedlg [data-file]', BADPDF); p.wait_for_timeout(2000)
+    p.click('dialog.lt-mc [data-make]'); p.wait_for_timeout(2500)
+    expect(p.query_selector('dialog.lt-onedlg iframe.lt-frame') is not None and rpcs(p, 'letter_issue') == [{'p_id': 1}], 'upload check: "Add QR anyway" goes on to the preview')
+    p.click('dialog.lt-onedlg [data-other]'); p.wait_for_timeout(200)
+    p.set_input_files('dialog.lt-onedlg [data-file]', SCANPDF); p.wait_for_timeout(2500)   # no text in the file: a note, never a stop
+    expect(not p.is_visible('dialog.lt-mc') and p.is_visible('dialog.lt-onedlg .lt-mc-unread') and p.query_selector('dialog.lt-onedlg iframe.lt-frame') is not None,
+           'upload check: a PDF without text should go on with a note')
+    p.click('dialog.lt-onedlg [data-other]'); p.wait_for_timeout(200)
     p.set_input_files('dialog.lt-onedlg [data-file]', SAMPLE); p.wait_for_timeout(2500)
+    expect(not p.is_visible('dialog.lt-mc') and not p.query_selector('dialog.lt-onedlg .lt-mc-unread'), 'upload check: a clean PDF gives no list and no note')
     expect(p.query_selector('dialog.lt-onedlg iframe.lt-frame') is not None, 'upload: the stamped preview should appear')
-    expect(rpcs(p, 'letter_issue') == [{'p_id': 1}], f'upload: letter_issue not called: {rpcs(p, "letter_issue")}')
+    expect(rpcs(p, 'letter_issue')[-1:] == [{'p_id': 1}], f'upload: letter_issue not called: {rpcs(p, "letter_issue")}')
     p.screenshot(path=f'{OUT}/teacher-stamp-preview-en.png', full_page=True)
     p.select_option('dialog.lt-onedlg [data-place]', 'bl'); p.wait_for_timeout(1500)
     p.click('dialog.lt-onedlg [data-save]'); p.wait_for_timeout(1500)
@@ -275,7 +304,7 @@ with sync_playwright() as pw:
         texts = [pg.extract_text() or '' for pg in rd.pages]
         expect(len(texts) == 2 and all('KQM-RL-2026-0007' in x and 'K7QM-2XPA-94HT' in x for x in texts), 'stamp: number and code should be on every page')
         expect('VERIFIED RECOMMENDATION' in texts[-1] and 'VERIFIED RECOMMENDATION' not in texts[0], 'stamp: the QR box should be on the last page only')
-        expect('line 0' in texts[0], 'stamp: the original text must stay')
+        expect('line 1' in texts[0] and 'Aygul Testova' in texts[0], 'stamp: the original text must stay')
         expect((rd.metadata or {}).get('/Title') == 'Recommendation letter KQM-RL-2026-0007', f'stamp: PDF title wrong: {rd.metadata}')
         subprocess.run(['pdftoppm', '-r', '150', '-png', '-f', '2', '-l', '2', f'{OUT}/stamped.pdf', f'{OUT}/stamped'], check=True)
         import cv2
