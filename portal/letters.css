@@ -338,3 +338,15 @@ dialog.lt-dlg::backdrop { background: rgba(8, 25, 32, .5); backdrop-filter: blur
 .lt-xlist .lt-check { margin: 0; align-items: center; }
 .lt-xlist .lt-check > span { display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: center; }
 .lt-xlist small { color: var(--soft); font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 12px; }
+
+/* mistake check before the PDF (letters-check.js) */
+.lt-mc-list { list-style: none; margin: 12px 0; padding: 0; display: grid; gap: 8px; }
+.lt-mc-row { display: flex; gap: 10px; align-items: flex-start; border-radius: 12px; padding: 10px 12px; }
+.lt-mc-red { background: var(--redbg); }
+.lt-mc-amber { background: var(--goldbg); }
+.lt-mc-ic { flex: none; margin-top: 2px; }
+.lt-mc-red .lt-mc-ic { color: var(--red); }
+.lt-mc-amber .lt-mc-ic { color: #a06a00; }
+.lt-mc-t { flex: 1; min-width: 0; display: grid; gap: 2px; font-size: 14px; overflow-wrap: anywhere; }
+.lt-mc-t small { color: var(--soft); font-size: 12.5px; }
+.lt-mc-row .btn { flex: none; align-self: center; }

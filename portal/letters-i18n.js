@@ -362,5 +362,31 @@ Object.assign(TR, {
   lt_ics_btn: L('Múddetlerdi kalendarǵa', 'Deadlines to calendar', 'Muddatlarni kalendarga', 'Сроки в календарь'),
   lt_ics_ok: L('{n} múddet kalendar faylına jazıldı — ashıp, telefonıńızǵa qosıń.', '{n} deadlines saved — open the file to add them to your phone.',
     '{n} ta muddat kalendar fayliga yozildi — ochib, telefoningizga qo‘shing.', 'Сроков в файле: {n} — откройте его, чтобы добавить в телефон.'),
-  lt_ics_alarm: L('Usınıs xatınıń múddeti jaqın', 'A recommendation letter is due soon', 'Tavsiyanoma muddati yaqin', 'Скоро срок рекомендательного письма')
+  lt_ics_alarm: L('Usınıs xatınıń múddeti jaqın', 'A recommendation letter is due soon', 'Tavsiyanoma muddati yaqin', 'Скоро срок рекомендательного письма'),
+
+  // mistake check before the PDF (letters-check.js)
+  lt_mc_h: L('PDF jasawdan aldın tekseriń', 'Check before making the PDF', 'PDF yasashdan oldin tekshiring', 'Проверьте перед созданием PDF'),
+  lt_mc_sub: L('{s} ushın xatta tómendegilerge qarap shıǵıń.', 'Please look at these places in the letter for {s}.', '{s} uchun xatda quyidagilarni ko‘rib chiqing.', 'Посмотрите эти места в письме для {s}.'),
+  lt_mc_name: L('Basqa oqıwshınıń atı: «{w}»', 'Another student’s name: “{w}”', 'Boshqa o‘quvchining ismi: «{w}»', 'Имя другого ученика: «{w}»'),
+  lt_mc_name_letter: L('{p} — siz bul oqıwshıǵa da xat jazǵansız.', '{p} — you also have a letter for this student.', '{p} — siz bu o‘quvchiga ham xat yozgansiz.', '{p} — для этого ученика у вас тоже есть письмо.'),
+  lt_mc_name_school: L('{p} — mekteptiń basqa oqıwshısı.', '{p} — another student of the school.', '{p} — maktabning boshqa o‘quvchisi.', '{p} — другой ученик школы.'),
+  lt_mc_uni: L('Bul oqıwshınıń diziminde joq universitet: «{w}»', 'A university not on this student’s list: “{w}”', 'Bu o‘quvchining ro‘yxatida yo‘q universitet: «{w}»', 'Университета нет в списке ученика: «{w}»'),
+  lt_mc_uni_from: L('Ol {p} ushın jazılǵan xatıńızda bar.', 'It is in your letter for {p}.', 'U {p} uchun yozilgan xatingizda bor.', 'Он есть в вашем письме для {p}.'),
+  lt_mc_uni_list: L('Bul oqıwshınıń universitetleri: {l}.', 'This student’s universities: {l}.', 'Bu o‘quvchining universitetlari: {l}.', 'Университеты этого ученика: {l}.'),
+  lt_mc_uni_none: L('Bul oqıwshıda universitetler dizimi joq.', 'This student has no list of universities yet.', 'Bu o‘quvchida universitetlar ro‘yxati yo‘q.', 'У этого ученика пока нет списка университетов.'),
+  lt_mc_ph: L('Toltırılmaǵan orın: «{w}»', 'An unfinished place: “{w}”', 'To‘ldirilmagan joy: «{w}»', 'Незаполненное место: «{w}»'),
+  lt_mc_more: L('Jáne {n} orın.', 'And {n} more.', 'Yana {n} ta joy.', 'И ещё {n}.'),
+  lt_mc_ph_d: L('Úlgiden qalǵan qawsırmalar, bos orınlar yamasa eskertpeler.', 'Brackets, blanks or notes left from the outline.', 'Namunadan qolgan qavslar, bo‘sh joylar yoki eslatmalar.', 'Скобки, пропуски или заметки, оставшиеся от шаблона.'),
+  lt_mc_noname: L('Tekstte oqıwshınıń atı ({w}) joq', 'The student’s name ({w}) is not in the text', 'Matnda o‘quvchining ismi ({w}) yo‘q', 'В тексте нет имени ученика ({w})'),
+  lt_mc_noname_d: L('Xat usı oqıwshı haqqında ekenin tekseriń.', 'Check that the letter is about this student.', 'Xat shu o‘quvchi haqida ekanini tekshiring.', 'Проверьте, что письмо об этом ученике.'),
+  lt_mc_pron: L('«he» hám «she» ekewi de qollanılǵan', 'Both “he” and “she” are used', '«he» va «she» ikkalasi ham ishlatilgan', 'В тексте есть и «he», и «she»'),
+  lt_mc_pron_d: L('he / him / his: {a} · she / her: {b}', 'he / him / his: {a} · she / her: {b}', 'he / him / his: {a} · she / her: {b}', 'he / him / his: {a} · she / her: {b}'),
+  lt_mc_short: L('Xat qısqa: {n} sóz', 'A short letter: {n} words', 'Xat qisqa: {n} so‘z', 'Короткое письмо: {n} слов'),
+  lt_mc_short_d: L('Jaqsı xat ádette bir bettey boladı (300–500 sóz).', 'A strong letter is usually about one page (300–500 words).', 'Yaxshi xat odatda bir betcha bo‘ladi (300–500 so‘z).', 'Хорошее письмо обычно занимает около страницы (300–500 слов).'),
+  lt_mc_long: L('Xat uzın: {n} sóz', 'A long letter: {n} words', 'Xat uzun: {n} so‘z', 'Длинное письмо: {n} слов'),
+  lt_mc_long_d: L('Bir betten uzın bolıwı múmkin.', 'It may be longer than one page.', 'Bir betdan uzun bo‘lishi mumkin.', 'Может быть длиннее одной страницы.'),
+  lt_mc_show: L('Kórsetiw', 'Show', 'Ko‘rsatish', 'Показать'),
+  lt_mc_note: L('Bul tek járdemshi tekseriw: sheshimdi ózińiz qabıllaysız.', 'This is only a helper: the decision is yours.', 'Bu faqat yordamchi tekshiruv: qarorni o‘zingiz qabul qilasiz.', 'Это только подсказка: решение за вами.'),
+  lt_mc_back: L('Xatqa qaytıw', 'Back to the letter', 'Xatga qaytish', 'Вернуться к письму'),
+  lt_mc_anyway: L('Báribir PDF jasaw', 'Make PDF anyway', 'Baribir PDF yasash', 'Всё равно сделать PDF')
 });

@@ -3,6 +3,7 @@
 // Drafts live in uni_letter_drafts (only the writer and the counsellor read them), signatures in letter_signatures.
 // PDFs are made in the browser with pdf-lib + fontkit and Liberation Serif (Times New Roman look, has ǵ ń ı ú).
 // Used by letters.js: LD.openWriter(letter, { onPdf(file) }), LD.KINDS. Labels lt_w_* in letters-i18n.js.
+// Before a letter becomes a PDF its text goes through the mistake check in letters-check.js (LMC).
 const LD = (() => {
   const PDFLIB = 'https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/+esm';
   const FONTKIT = 'https://cdn.jsdelivr.net/npm/@pdf-lib/fontkit@1.1.1/+esm';
@@ -249,7 +250,7 @@ const LD = (() => {
   }
 
   /* ---------- the writer window ---------- */
-  async function openWriter(x, { onPdf, student, cls, teacherName, teacherJob, outline, apps, describe }) {
+  async function openWriter(x, { onPdf, student, cls, teacherName, teacherJob, outline, apps, describe, check }) {
     const kind = x.kind || 'teacher', isLetter = kind === 'teacher' || kind === 'counselor';
     const [dr, sg, others] = await Promise.all([
       sb.from('uni_letter_drafts').select('*').eq('letter_id', x.id).maybeSingle(),
@@ -386,6 +387,15 @@ const LD = (() => {
       if ((kind === 'teacher' || kind === 'counselor') && (v.body.match(/\S+/g) || []).length < 40) return showErr(t('lt_w_short'));
       if (kind === 'transcript' && !gpa(v.rows, years).all) return showErr(t('lt_w_nogrades'));
       if (!v.name) return showErr(t('lt_w_noname'));
+      // mistake check (letters-check.js): another student's name or university, blanks left from the outline…
+      if (isLetter && typeof LMC !== 'undefined') {
+        const issues = LMC.check({ fields: [{ key: 'to', text: v.to }, { key: 're', text: v.re }, { key: 'body', text: v.body }], student, signer: v.name, lang: v.lang,
+          school: SCHOOL.name, unis: [...(apps || []).map(a => a.uni), ...LMC.splitUnis(x.universities), ...(check?.unis || [])], others: check?.others, teachers: check?.teachers, otherUnis: check?.otherUnis });
+        if (issues.length) {
+          const r = await LMC.review(issues, { student });
+          if (!r?.make) { if (r?.issue) LMC.show(q({ to: '#wTo', re: '#wRe', body: '#wBody' }[r.issue.field]), r.issue); return; }
+        }
+      }
       b.disabled = true; b.innerHTML = `<span class="lt-spin"></span> ${esc(t('lt_stamping'))}`;
       try {
         await save().catch(() => {});   // the PDF is still made if the draft cannot be saved

@@ -2,6 +2,26 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-14 (16): Letter desk: mistake check before the PDF
+
+- **Why:** "Start from an earlier letter" copies the old text as it is, so another student's name or university could
+  stay in a letter that then gets the school's QR code.
+- **What:** in the writer (teacher and counsellor letters), "Make PDF and add QR" first reads the text. If something looks
+  wrong, a list opens before anything is made:
+  - 🔴 the name of a student from **another letter of the same writer** (accents don't matter: Ulgiev = Úlgiev);
+  - 🔴 a university from another letter of the writer that is not on this student's list;
+  - 🟡 the name of another student of the school; a university not on this student's list ("… University / College / Institute");
+  - 🟡 unfinished places (`[notes]`, `__`, `XXX`, `....`), the student's own name missing, "he" and "she" both used
+    (English letters only), under 150 or over 650 words.
+  "Show" puts the cursor on the words in the letter. "Make PDF anyway" is always there: the check never blocks.
+  The "To" and "Re" lines are checked too. Uploaded PDFs, transcripts and school reports are not checked.
+- **No database change, no SQL to run.** New file `portal/letters-check.js` (`LMC`), labels `lt_mc_*`, styles `lt-mc-`.
+  The text is checked in the browser only; nothing is sent anywhere.
+- **How to check:** portal → Recommendation letters → open a letter → "Write here" → type the first name of a student
+  from another of your letters and leave a `[note]` → "Make PDF and add QR": the list shows both; "Show" selects the name.
+  Fix the text → the PDF is made as before.
+  Tests: `node portal/tests/unit/letters_check_test.js` (28 checks), `python3 portal/tests/ui/check_letters.py`.
+
 ## 2026-12-14 (15): Certificate count follows the portal
 
 - The certificate figure (home page hero tile, results band, About, Achievements highlights and growth box, director profile)
