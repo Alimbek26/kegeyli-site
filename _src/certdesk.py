@@ -119,6 +119,7 @@ window.DESK_READY = getMe().then(function (me) {{
 <script>window.DESK_CFG={json.dumps(cfg)};window.DESK_STUDENTS={json.dumps(students(), ensure_ascii=False)};window.DESK_TEACHERS={json.dumps(teachers(), ensure_ascii=False)};window.DESK_LEADERS={json.dumps(leaders(), ensure_ascii=False)};</script>
 <script>{_r("qr.js")}</script>
 <script>{_r("cert.js")}</script>
+<script>{_r("pdftext.js")}</script>
 <script>{_r("i18n.js")}</script>
 <script>{_r("templates.js")}</script>
 <script>{_r("desk.js")}</script>

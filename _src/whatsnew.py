@@ -20,6 +20,12 @@ DESC = L("Mektep saytındaǵı eń sońǵı jańalıqlar: jańa betler, jańalı
 
 # (date, link sub ("#search" opens the search), title x4, text x4)
 UPDATES = [
+ ("2026-12-14", "",
+  L("Sertifikatlar: jańa «Áskeriy» dizayn hám dúzetiwler", "Certificates: new “Military” design and fixes", "Sertifikatlar: yangi «Harbiy» dizayn va tuzatishlar", "Сертификаты: новый дизайн «Военный» и исправления"),
+  L("Sertifikat dizaynlarındaǵı kishi qorǵaw jazıwı endi mektep gerbine hám lentaǵa tiymeydi; barlıq dizaynlar tekserildi. Áskeriy-patriotlıq jarıslar ushın jańa «Áskeriy» dizayn hám tayar shablonlar qosıldı; sertifikat beriw beti endi túngi rejimde de isleydi.",
+    "The small security line on certificates no longer touches the school crest and the ribbon; every design was checked. A new “Military” design and ready-made templates were added for military-patriotic competitions, and the certificate desk now has a night mode.",
+    "Sertifikat dizaynlaridagi mayda himoya yozuvi endi maktab gerbi va lentaga tegmaydi; barcha dizaynlar tekshirildi. Harbiy-vatanparvarlik musobaqalari uchun yangi «Harbiy» dizayn va tayyor shablonlar qo‘shildi; sertifikat berish sahifasi endi tungi rejimda ham ishlaydi.",
+    "Мелкая защитная строка на сертификатах больше не задевает герб школы и ленту; проверены все дизайны. Для военно-патриотических соревнований добавлены новый дизайн «Военный» и готовые шаблоны; страница выдачи сертификатов теперь работает и в ночном режиме.")),
  ("2026-12-09", "",
   L("Qaraqalpaqsha jazıw birdey boldı: «inglis», «anıq»", "Karakalpak spelling made consistent: “inglis”, “anıq”", "Qoraqalpoqcha yozuv bir xil bo‘ldi: «inglis», «anıq»", "Единое написание на каракалпакском: «inglis», «anıq»"),
   L("Saytıń qaraqalpaqsha betlerinde «ingliz» hám «aniq» (ózbekshe jazıw) «inglis» hám «anıq» bolıp dúzetildi — 26 faylda 69 orın. Telegram arxivindegi postlar ózgertilmedi.",
