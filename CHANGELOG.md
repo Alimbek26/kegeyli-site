@@ -2,6 +2,11 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-14 (3): Opportunities: add 1 (Purple Comet! Math Meet)
+- **Purple Comet! Math Meet 2027** (grades 8–11, free, online team maths contest): 6–15 April 2027, team registration opens
+  1 February; *confirmed* on purplecomet.org. A teacher (21+) supervises the team at school; problems also come in translation.
+- **How to check:** kegeyliqm.uz/opportunities/#purplecomet (all 4 languages).
+
 ## 2026-12-14 (2): Opportunities: add 2 (Russian Government quota, Ross maths programme)
 - **Russian Government quota** (free bachelor's study, grade 11): deadline shown as *expected* 15 January (last year's date);
   the 2027/2028 rules come out by 20 January, so check the date then.

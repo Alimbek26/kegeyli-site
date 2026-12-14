@@ -73,6 +73,14 @@ CATS = [
  ("online", "💻", L("Onlayn kurslar", "Online courses", "Onlayn kurslar", "Онлайн-курсы")),
 ]
 ITEMS = [
+ dict(id="purplecomet", added="2026-12-14", c="comp", f="🌍", org="Purple Comet! Math Meet", g=(8, 9, 10, 11), cost="free", d="2027-04-15", o="2027-02-01", s="c",
+      t=L("Purple Comet! 2027: xalıqaralıq onlayn matematika jarısı (topar menen)", "Purple Comet! 2027: international online team maths contest", "Purple Comet! 2027: xalqaro onlayn matematika musobaqasi (jamoaviy)", "Purple Comet! 2027: международная онлайн-олимпиада по математике (командная)"),
+      n=L("Tólemsiz onlayn jarıs: topar mektepte, muǵallimniń baqlawında máseleler sheshedi (8-klass: 20 másele, 60 minut; 9–11-klass: 30 másele, 90 minut). 2027-jılı 6–15-aprel kúnleri ótedi, dizimnen ótiw 1-fevraldan ashıladı. Máseleler basqa tillerge de awdarılǵan.",
+          "A free online contest: a team solves problems at school with a teacher watching (grade 8: 20 problems in 60 minutes; grades 9–11: 30 problems in 90 minutes). It runs 6–15 April 2027, and team registration opens on 1 February. Problems are also given in translation.",
+          "Bepul onlayn musobaqa: jamoa maktabda, o‘qituvchi kuzatuvida masalalar yechadi (8-sinf: 20 masala, 60 daqiqa; 9–11-sinf: 30 masala, 90 daqiqa). 2027-yil 6–15-aprel kunlari o‘tadi, ro‘yxatdan o‘tish 1-fevraldan ochiladi. Masalalar boshqa tillarga ham tarjima qilingan.",
+          "Бесплатная онлайн-олимпиада: команда решает задачи в школе под присмотром учителя (8 класс: 20 задач за 60 минут; 9–11 классы: 30 задач за 90 минут). Проходит 6–15 апреля 2027 года, регистрация команд открывается 1 февраля. Задачи есть и в переводе."),
+      who=L("8–11-klass oqıwshıları; toparda 1–6 oqıwshı hám 21 jastan úlken baqlawshı (muǵallim)", "Students in grades 8–11; teams of 1–6 students with an adult supervisor aged 21+ (a teacher)", "8–11-sinf o‘quvchilari; jamoada 1–6 o‘quvchi va 21 yoshdan katta nazoratchi (o‘qituvchi)", "Ученики 8–11 классов; команда из 1–6 учеников и взрослый наблюдатель от 21 года (учитель)"),
+      u="https://purplecomet.org/", local=None),
  dict(id="rusquota", added="2026-12-14", c="schol", f="🇷🇺", org="Rossotrudnichestvo (Education in Russia)", g=(11,), cost="free", d="2027-01-15", o=None, s="e",
       t=L("Rossiya húkimetiniń kvotası: tólemsiz bakalavriat (2027/2028)", "Russian Government quota: free bachelor's study (2027/2028)", "Rossiya hukumati kvotasi: bepul bakalavriat (2027/2028)", "Квота Правительства России: бесплатный бакалавриат (2027/2028)"),
       n=L("Kvota oqıw tólemin, kerek bolsa rus tili boyınsha tayarlıq kursın hám aylıq stipendiyanı jabadı; jataq, jol hám saqlandırıw óz esabıńızdan. Arza education-in-russia.com portalında beriledi. Ótken jılı muddet 15-yanvar edi; 2027/2028 qaǵıydaları 20-yanvardan keshiktirmey járiyalanadı.",
