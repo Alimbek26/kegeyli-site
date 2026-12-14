@@ -21,6 +21,12 @@ DESC = L("Mektep saytındaǵı eń sońǵı jańalıqlar: jańa betler, jańalı
 # (date, link sub ("#search" opens the search), title x4, text x4)
 UPDATES = [
  ("2026-12-14", "",
+  L("Usınıs xatları: júklengen PDF te tekseriledi", "Recommendation letters: uploaded PDFs are checked too", "Tavsiyanomalar: yuklangan PDF ham tekshiriladi", "Рекомендательные письма: загруженные PDF тоже проверяются"),
+  L("Muǵallim tayar PDF júklegende de portal onıń tekstin oqıp, basqa oqıwshınıń atı yamasa universiteti bar-joǵın tekseredi hám betin kórsetedi. Fayl hesh jerge jiberilmeydi; skaner etilgen PDF ushın eskertiw shıǵadı.",
+    "When a teacher uploads a ready PDF, the portal now reads its text too and looks for another student’s name or university, with the page number. The file is not sent anywhere; a scanned PDF gets a note instead.",
+    "O‘qituvchi tayyor PDF yuklaganda ham portal uning matnini o‘qib, boshqa o‘quvchining ismi yoki universiteti bor-yo‘qligini tekshiradi va betini ko‘rsatadi. Fayl hech qayerga yuborilmaydi; skaner qilingan PDF uchun eslatma chiqadi.",
+    "Когда учитель загружает готовый PDF, портал теперь читает и его текст: ищет имя или университет другого ученика и показывает страницу. Файл никуда не отправляется; для скана PDF выводится заметка.")),
+ ("2026-12-14", "",
   L("Usınıs xatları: PDF aldınan qátelerdi tekseriw", "Recommendation letters: a mistake check before the PDF", "Tavsiyanomalar: PDF oldidan xatolarni tekshirish", "Рекомендательные письма: проверка ошибок перед PDF"),
   L("Muǵallim portalda xat jazıp, «PDF jasaw» túymesin basqanda, portal tekstti tekseredi: basqa oqıwshınıń atı yamasa universiteti, toltırılmaǵan orınlar, «he» hám «she» aralasqanı, júdá qısqa yamasa uzın xat. Sheshimdi muǵallim ózi qabıllaydı.",
     "When a teacher writes a letter in the portal and presses “Make PDF”, the portal first checks the text: another student’s name or university, unfinished places, mixed “he” and “she”, a very short or long letter. The teacher always decides.",
@@ -494,6 +500,7 @@ UPDATES = [
 #   img = picture in photos/whatsnew/ (main updates only)
 # New entries: add the title here too (otherwise it is a small update for everyone).
 META = {
+ "Recommendation letters: uploaded PDFs are checked too": dict(a="t"),
  "Recommendation letters: a mistake check before the PDF": dict(a="t"),
  "New page: Games — 5 games": dict(m=1, a="ps", img="games"),
  "Log in and sign up — at the top of every page": dict(m=1, a="pst", img="header-login"),

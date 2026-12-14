@@ -1,10 +1,13 @@
 // Letter desk: mistake check before a letter becomes a PDF (no database part).
 // "Start from an earlier letter" copies the old text as it is, so another student's name or university can stay in it.
 // LMC.check() only reads the text and returns a list of things to look at; LMC.review() shows that list. It never
-// blocks: the writer can always press "Make PDF anyway". Used by letters-docs.js (openWriter); labels lt_mc_* in
-// letters-i18n.js, styles lt-mc- in letters.css. The check part is plain JS, tested in tests/unit/letters_check_test.js.
+// blocks: the writer can always press "Make PDF anyway". Used by letters-docs.js (openWriter) for letters written in
+// the portal and by letters.js (startStamp) for uploaded PDFs, whose text is read in the browser with pdf.js
+// (LMC.pdfText; the file is not sent anywhere). Labels lt_mc_* in letters-i18n.js, styles lt-mc- in letters.css.
+// The check part is plain JS, tested in tests/unit/letters_check_test.js.
 const LMC = (() => {
-  const SHORT = 150, LONG = 650;
+  const SHORT = 150, LONG = 650, PDF_MIN = 20;
+  const PDFJS = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/';   // same version as certs-import.js
   // same folding as the portal search: lower case, no accents or apostrophes, ı = i
   const fold = (v) => String(v || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[‘’'ʻʼ`]/g, '').replace(/ı/g, 'i');
   const WORD = /[\p{L}\p{M}][\p{L}\p{M}‘’'ʻʼ`-]*/gu;
@@ -65,6 +68,8 @@ const LMC = (() => {
      o.fields: [{ key, text }] — the body must have key 'body'; o.student: this student's full name; o.signer: the writer's
      name; o.others: [{ name, cls, src: 'letter' | 'school' }]; o.teachers: [names]; o.unis: this student's universities;
      o.otherUnis: [{ name, who }] from the writer's other letters; o.school: the school's own name; o.lang: 'en' | 'uz' | 'ru'.
+     o.pdf: the text was read from an uploaded PDF (letterhead and signature lines are in it): no length check, and
+     long ____ lines and dotted lines are not "unfinished places".
      Red = almost surely a slip (a student or university from the writer's OTHER letters); amber = worth a look.
      Returns [{ id, level: 'red' | 'amber', field, i, len, w, ... }], red first. */
   function check(o) {
@@ -99,7 +104,8 @@ const LMC = (() => {
     if (mine.length) fields.forEach(f => findUnis(f.text).forEach(u => { if (!isMine(u.w)) addUni(f, { i: u.i, len: u.w.length }, u.w, ''); }));
 
     // 3. unfinished places: [notes], blanks, XXX
-    const PH = /\[[^\]\n]{0,300}\]|_{2,}|\bX{3,}\b|\b(?:TODO|TBD|FIXME)\b|\.{4,}|…{2,}|\{[^}\n]{1,40}\}|<[^>\n]{1,40}>|lorem ipsum/gi;
+    const PH = o.pdf ? /\[[^\]\n]{0,300}\]|(?<!_)_{2,6}(?!_)|\bX{3,}\b|\b(?:TODO|TBD|FIXME)\b|lorem ipsum/gi
+      : /\[[^\]\n]{0,300}\]|_{2,}|\bX{3,}\b|\b(?:TODO|TBD|FIXME)\b|\.{4,}|…{2,}|\{[^}\n]{1,40}\}|<[^>\n]{1,40}>|lorem ipsum/gi;
     const ph = [...body.matchAll(PH)];
     if (ph.length) issues.push({ id: 'ph', level: 'amber', field: 'body', i: ph[0].index, len: ph[0][0].length, w: ph[0][0].length > 60 ? ph[0][0].slice(0, 57) + '…' : ph[0][0], n: ph.length });
 
@@ -117,7 +123,8 @@ const LMC = (() => {
 
     // 6. length
     const n = (body.match(/\S+/g) || []).length;
-    if (n && n < SHORT) issues.push({ id: 'short', level: 'amber', field: 'body', i: 0, len: 0, n });
+    if (o.pdf) { /* the page also holds the letterhead, address and signature: the count would mislead */ }
+    else if (n && n < SHORT) issues.push({ id: 'short', level: 'amber', field: 'body', i: 0, len: 0, n });
     else if (n > LONG) issues.push({ id: 'long', level: 'amber', field: 'body', i: 0, len: 0, n });
 
     return [...issues.filter(x => x.level === 'red'), ...issues.filter(x => x.level !== 'red')];
@@ -140,15 +147,16 @@ const LMC = (() => {
       const d = document.createElement('dialog');
       d.className = 'lt-dlg lt-mc';
       d.innerHTML = `<form novalidate>
-        <div class="lt-dlg-h"><h2>${icon('search', 18)} ${esc(t('lt_mc_h'))}</h2><button type="button" class="iconbtn" data-back aria-label="${esc(t('cancel'))}">${icon('x', 18)}</button></div>
-        <p class="muted small">${esc(t('lt_mc_sub', { s: o.student || '' }))}</p>
+        <div class="lt-dlg-h"><h2>${icon('search', 18)} ${esc(t(o.pdf ? 'lt_mc_h_pdf' : 'lt_mc_h'))}</h2><button type="button" class="iconbtn" data-back aria-label="${esc(t('cancel'))}">${icon('x', 18)}</button></div>
+        <p class="muted small">${esc(t(o.pdf ? 'lt_mc_sub_pdf' : 'lt_mc_sub', { s: o.student || '' }))}</p>
         <ul class="lt-mc-list">${issues.map((x, k) => `<li class="lt-mc-row lt-mc-${x.level}" data-id="${x.id}">
           <span class="lt-mc-ic">${icon(x.level === 'red' ? 'alert' : 'eye', 16)}</span>
           <span class="lt-mc-t"><b>${esc(title(x))}</b><small>${esc(detail(x))}</small></span>
-          ${x.len || x.field !== 'body' ? `<button type="button" class="btn ghost sm" data-show="${k}">${esc(t('lt_mc_show'))}</button>` : ''}</li>`).join('')}</ul>
+          ${o.pdf ? (x.page && x.len ? `<span class="lt-mc-pg">${esc(t('lt_mc_page', { n: x.page }))}</span>` : '')
+            : x.len || x.field !== 'body' ? `<button type="button" class="btn ghost sm" data-show="${k}">${esc(t('lt_mc_show'))}</button>` : ''}</li>`).join('')}</ul>
         <p class="muted small">${esc(t('lt_mc_note'))}</p>
-        <div class="lt-dlg-f"><button type="button" class="btn ghost" data-make>${esc(t('lt_mc_anyway'))}</button>
-          <button type="button" class="btn" data-back>${icon('edit', 15)} ${esc(t('lt_mc_back'))}</button></div></form>`;
+        <div class="lt-dlg-f"><button type="button" class="btn ghost" data-make>${esc(t(o.pdf ? 'lt_mc_anyway_pdf' : 'lt_mc_anyway'))}</button>
+          <button type="button" class="btn" data-back>${icon(o.pdf ? 'upload' : 'edit', 15)} ${esc(t(o.pdf ? 'lt_mc_back_pdf' : 'lt_mc_back'))}</button></div></form>`;
       let done = false;
       const end = (v) => { if (done) return; done = true; d.close(); d.remove(); resolve(v); };
       d.addEventListener('click', (e) => {
@@ -180,6 +188,24 @@ const LMC = (() => {
     } catch (e) { /* old browsers: the field is focused, that is enough */ }
   }
 
-  return { check, review, show, sameUni, findUnis, splitUnis, fold, SHORT, LONG };
+  /* ----- uploaded PDFs: the text, read in the browser -----
+     Returns { text, pages: [start of each page in text], words } or null when the PDF has no text (a scan). */
+  let _pdfjs = null;
+  async function pdfText(buf) {
+    if (!_pdfjs) { _pdfjs = await import(PDFJS + 'pdf.min.mjs'); _pdfjs.GlobalWorkerOptions.workerSrc = PDFJS + 'pdf.worker.min.mjs'; }
+    const doc = await _pdfjs.getDocument({ data: new Uint8Array(buf.slice(0)) }).promise;   // pdf.js keeps the bytes: give it a copy
+    let text = ''; const pages = [];
+    for (let p = 1; p <= Math.min(doc.numPages, 12); p++) {
+      const tc = await (await doc.getPage(p)).getTextContent();
+      pages.push(text.length);
+      text += tc.items.map(it => it.str + (it.hasEOL ? ' ' : '')).join('').replace(/[ \t]+/g, ' ') + '\n\n';
+    }
+    try { doc.destroy(); } catch (e) { /* nothing to free */ }
+    const n = (text.match(/\p{L}{2,}/gu) || []).length;
+    return n >= PDF_MIN ? { text, pages, words: n } : null;
+  }
+  const pageOf = (pages, i) => { let n = 1; pages.forEach((st, k) => { if (i >= st) n = k + 1; }); return n; };
+
+  return { check, review, show, pdfText, pageOf, sameUni, findUnis, splitUnis, fold, SHORT, LONG };
 })();
 if (typeof module !== 'undefined') module.exports = LMC;

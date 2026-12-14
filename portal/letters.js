@@ -715,7 +715,7 @@ function bindSide(d, x) {
       outline: outlineBody(x, d._ctx),
       describe: (lid) => { const l = LETTERS.find(z => z.id === lid); return l && ['teacher', 'counselor'].includes(kindOf(l)) ? `${sName(l.student_id)} · ${l.universities || t('lt_kind_' + kindOf(l))}` : null; },
       check: checkCtx(x),
-      onPdf: (file) => { if (panel.tagName === 'DETAILS') panel.open = true; startStamp(d, x, file, drop, stage); } });
+      onPdf: (file) => { if (panel.tagName === 'DETAILS') panel.open = true; startStamp(d, x, file, drop, stage, { checked: true }); } });
   });
   box.querySelectorAll('[data-drop]').forEach(drop => {
     const input = drop.querySelector('[data-file]'), stage = drop.nextElementSibling;
@@ -740,22 +740,35 @@ function checkCtx(x) {
 }
 
 /* ---------------- stamping the PDF ---------------- */
-async function startStamp(d, x, file, drop, stage) {
+// opts.checked: the PDF was just made by the writer, whose text went through the mistake check already
+async function startStamp(d, x, file, drop, stage, opts = {}) {
   if (!/\.pdf$/i.test(file.name) && file.type !== 'application/pdf') return toast(t('lt_pdf_only'), 'err');
   if (file.size > 20 * 1024 * 1024) return toast(t('file_too_big', { x: file.name }), 'err');
   drop.hidden = true; stage.hidden = false;
   stage.innerHTML = `<p class="lt-working"><span class="lt-spin"></span> ${esc(t('lt_stamping'))}</p>`;
-  let info, src, out, url;
+  let info, src, out, url, note = '';
   const cleanup = () => { if (url) URL.revokeObjectURL(url); };
   const back = () => { cleanup(); stage.hidden = true; stage.innerHTML = ''; drop.hidden = false; };
-  try {
-    [info, src] = await Promise.all([rpc('letter_issue', { p_id: x.id }), file.arrayBuffer()]);
-  } catch (e) { toast(errText(e), 'err'); return back(); }
+  try { src = await file.arrayBuffer(); } catch (e) { toast(errText(e), 'err'); return back(); }
+  // mistake check of an uploaded letter (letters-check.js), BEFORE a number is given to it
+  if (!opts.checked && ['teacher', 'counselor'].includes(kindOf(x))) {
+    let read = null;
+    try { read = await LMC.pdfText(src); } catch (e) { console.warn('letter text', e); }
+    if (!read) note = t('lt_mc_unread');   // a scan, or pdf.js could not be loaded: say so and go on
+    else {
+      const c = checkCtx(x), student = sName(x.student_id);
+      const issues = LMC.check({ pdf: true, fields: [{ key: 'body', text: read.text }], student, signer: tName(x.teacher_id), lang: 'en', school: SCHOOL_EN,
+        unis: [...(d._ctx?.apps || []).map(a => a.uni), ...c.unis], others: c.others, teachers: c.teachers, otherUnis: c.otherUnis });
+      issues.forEach(i => { i.page = LMC.pageOf(read.pages, i.i); });
+      if (issues.length && !(await LMC.review(issues, { student, pdf: true }))?.make) return back();
+    }
+  }
+  try { info = await rpc('letter_issue', { p_id: x.id }); } catch (e) { toast(errText(e), 'err'); return back(); }
   const draw = async (place) => {
     try { out = await stampLetter(src, { ...info, kind: kindOf(x) }, place); }
     catch (e) { console.warn(e); toast(t('lt_pdf_bad'), 'err'); return back(); }
     cleanup(); url = URL.createObjectURL(new Blob([out.bytes], { type: 'application/pdf' }));
-    stage.innerHTML = `<h3 class="lt-h4">${icon('eye', 15)} ${esc(t('lt_preview'))}</h3>
+    stage.innerHTML = `${note ? `<p class="lt-tip lt-mc-unread">${icon('eye', 15)} <span>${esc(note)}</span></p>` : ''}<h3 class="lt-h4">${icon('eye', 15)} ${esc(t('lt_preview'))}</h3>
       <iframe class="lt-frame" src="${url}#view=FitH&page=${out.pages}" title="${esc(t('lt_preview'))}"></iframe>
       <div class="lt-stage-row"><label>${esc(t('lt_place'))} <select data-place>${['br', 'bl', 'tr'].map(p => `<option value="${p}" ${p === place ? 'selected' : ''}>${esc(t('lt_place_' + p))}</option>`).join('')}</select></label>
         <a href="${url}" target="_blank" rel="noopener" class="btn ghost sm">${icon('file', 14)} ${esc(t('lt_preview_open'))}</a></div>
