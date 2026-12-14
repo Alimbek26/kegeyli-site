@@ -21,6 +21,12 @@ DESC = L("Mektep saytındaǵı eń sońǵı jańalıqlar: jańa betler, jańalı
 # (date, link sub ("#search" opens the search), title x4, text x4)
 UPDATES = [
  ("2026-12-14", "",
+  L("Usınıs xatları: PDF aldınan qátelerdi tekseriw", "Recommendation letters: a mistake check before the PDF", "Tavsiyanomalar: PDF oldidan xatolarni tekshirish", "Рекомендательные письма: проверка ошибок перед PDF"),
+  L("Muǵallim portalda xat jazıp, «PDF jasaw» túymesin basqanda, portal tekstti tekseredi: basqa oqıwshınıń atı yamasa universiteti, toltırılmaǵan orınlar, «he» hám «she» aralasqanı, júdá qısqa yamasa uzın xat. Sheshimdi muǵallim ózi qabıllaydı.",
+    "When a teacher writes a letter in the portal and presses “Make PDF”, the portal first checks the text: another student’s name or university, unfinished places, mixed “he” and “she”, a very short or long letter. The teacher always decides.",
+    "O‘qituvchi portalda xat yozib, «PDF yasash» tugmasini bosganda, portal matnni tekshiradi: boshqa o‘quvchining ismi yoki universiteti, to‘ldirilmagan joylar, «he» va «she» aralashgani, juda qisqa yoki uzun xat. Qarorni o‘qituvchi o‘zi qabul qiladi.",
+    "Когда учитель пишет письмо в портале и нажимает «Сделать PDF», портал сначала проверяет текст: имя или университет другого ученика, незаполненные места, смешение «he» и «she», слишком короткое или длинное письмо. Решение всегда за учителем.")),
+ ("2026-12-14", "",
   L("Sertifikatlar sanı endi portaldan ózi jańalanadı", "Certificate count now updates itself from the portal", "Sertifikatlar soni endi portaldan o‘zi yangilanadi", "Число сертификатов теперь обновляется из портала само"),
   L("Bas bettegi, «Mektep haqqında», «Jetiskenlikler» hám direktor betlerindegi sertifikat sanı endi qolda jazılmaydı: portaldaǵı oqıwshılardıń barlıq sertifikatları (milliy hám xalıqaralıq) sanaladı hám sayt hár túni jańalanadı.",
     "The certificate figure on the home, About, Achievements and director pages is no longer typed by hand: it counts all student certificates in the portal (national and international) and the site refreshes it every night.",
@@ -488,6 +494,7 @@ UPDATES = [
 #   img = picture in photos/whatsnew/ (main updates only)
 # New entries: add the title here too (otherwise it is a small update for everyone).
 META = {
+ "Recommendation letters: a mistake check before the PDF": dict(a="t"),
  "New page: Games — 5 games": dict(m=1, a="ps", img="games"),
  "Log in and sign up — at the top of every page": dict(m=1, a="pst", img="header-login"),
  "Comments: replies, likes and more": dict(m=1, a="pst", img="comments-replies"),

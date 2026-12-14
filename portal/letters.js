@@ -714,6 +714,7 @@ function bindSide(d, x) {
       teacherName: me.full_name || ME.profile.full_name, teacherJob: me.job_title || (me.subject ? me.subject + ' teacher' : ''),
       outline: outlineBody(x, d._ctx),
       describe: (lid) => { const l = LETTERS.find(z => z.id === lid); return l && ['teacher', 'counselor'].includes(kindOf(l)) ? `${sName(l.student_id)} · ${l.universities || t('lt_kind_' + kindOf(l))}` : null; },
+      check: checkCtx(x),
       onPdf: (file) => { if (panel.tagName === 'DETAILS') panel.open = true; startStamp(d, x, file, drop, stage); } });
   });
   box.querySelectorAll('[data-drop]').forEach(drop => {
@@ -723,6 +724,19 @@ function bindSide(d, x) {
     drop.addEventListener('dragleave', () => drop.classList.remove('over'));
     drop.addEventListener('drop', (e) => { e.preventDefault(); drop.classList.remove('over'); const f = e.dataTransfer.files[0]; if (f) startStamp(d, x, f, drop, stage); });
   });
+}
+
+// what the mistake check (letters-check.js) compares a letter with: students and universities of this person's OTHER
+// letters (red when found in the text), the rest of the school list (amber), and teachers' names (never flagged)
+function checkCtx(x) {
+  const lets = LETTERS.filter(l => l.student_id !== x.student_id && l.status !== 'declined');
+  const inLetters = new Set(lets.map(l => l.student_id));
+  const others = [...inLetters].map(sid => ({ name: sName(sid), cls: sClass(sid), src: 'letter' }))
+    .concat(Object.values(STUDENTS).filter(s => s.id !== x.student_id && !inLetters.has(s.id)).map(s => ({ name: nameCase(s.full_name), cls: sClass(s.id), src: 'school' })))
+    .filter(p => p.name && p.name !== '—');
+  const otherUnis = lets.flatMap(l => LMC.splitUnis(l.universities).map(name => ({ name, who: sName(l.student_id) })));
+  const unis = LETTERS.filter(l => l.student_id === x.student_id).flatMap(l => LMC.splitUnis(l.universities));   // this student's, from every letter
+  return { others, otherUnis, unis, teachers: Object.values(TEACH).map(tc => tc.full_name).filter(Boolean) };
 }
 
 /* ---------------- stamping the PDF ---------------- */

@@ -3,7 +3,7 @@ Checks: every tab for student / teacher / admin (counsellor) in 4 languages at 3
 untranslated keys, no sideways scroll); the student asks for a letter through the 4-step form (errors on empty steps,
 brag sheet saved); the teacher accepts and uploads a PDF: the page stamps it (number on every page, QR code on the
 last page), uploads exactly the stamped bytes and sends their SHA-256 to letter_attach; the QR code in the PDF opens
-the verify page with the letter's code; the counsellor's board, table, filters, reminder and Excel.
+the verify page with the letter's code; the counsellor's board, table, filters, reminder and Excel; the mistake check before a written letter becomes a PDF.
 Needs pdf-lib, fontkit and xlsx (served from local copies): npm i --prefix /tmp/pdflib pdf-lib@1.17.1 @pdf-lib/fontkit@1.1.1 xlsx@0.18.5
 Usage: python3 portal/tests/ui/check_letters.py [output folder]"""
 import hashlib, http.server, io, json, os, re, socketserver, subprocess, sys, threading
@@ -226,7 +226,33 @@ with sync_playwright() as pw:
     expect(p.is_visible('dialog.lt-writer .err'), 'writer: a too short letter should show an error')
     p.fill('#wBody', ('Bekzat Sınaqov is a curious and hard-working student. ' * 12) + '\n\n' + ('Muǵallimova Gúlnara recommends him without reservation. ' * 6))
     p.screenshot(path=f'{OUT}/teacher-writer-en.png', full_page=True)
-    p.click('#wMake'); p.wait_for_timeout(3500)
+    # mistake check: another student's name (red), a university not on the list, blanks from the outline, he + she
+    good = p.input_value('#wBody')
+    p.fill('#wBody', good + ' Aygúl is ready for Harvard University. She has known me for __ years. [one more example]')
+    p.click('#wMake'); p.wait_for_timeout(300)
+    expect(p.is_visible('dialog.lt-mc'), 'mistake check: the list should open before the PDF is made')
+    rows = p.eval_on_selector_all('dialog.lt-mc .lt-mc-row', 'els => els.map(e => e.dataset.id + ":" + (e.classList.contains("lt-mc-red") ? "red" : "amber") + ":" + e.querySelector("b").textContent)')
+    expect(len(rows) == 5 and rows[0].startswith('name:red') and 'Aygúl' in rows[0], f'mistake check: another student’s name should be first and red: {rows}')
+    expect(any(r.startswith('uni:amber') and 'Harvard University' in r for r in rows) and any(r.startswith('ph:amber') and '__' in r for r in rows)
+           and any(r.startswith('pron:amber') for r in rows), f'mistake check: university / blanks / he-she rows missing: {rows}')
+    expect('lt_mc_' not in p.inner_text('dialog.lt-mc'), 'mistake check: untranslated label')
+    expect(not [w for w in writes(p) if w['name'] == 'uni_letter_drafts'], 'mistake check: nothing is made or saved while the list is open')
+    p.screenshot(path=f'{OUT}/teacher-mistake-check-en.png')
+    i18n = open(os.path.join(ROOT, 'portal', 'letters-i18n.js'), encoding='utf-8').read()   # every label in 4 languages
+    mc = re.findall(r"^\s*(lt_mc_\w+): L\((.*)\),?$", i18n, re.M)
+    bad = [k for k, v in mc if len(re.findall(r"'(?:[^'\\]|\\.)*'", v)) != 4]
+    expect(len(mc) >= 20 and not bad, f'mistake check: labels need 4 languages: {bad or len(mc)}')
+    p.click('dialog.lt-mc [data-show="0"]'); p.wait_for_timeout(200)
+    sel = p.evaluate("(() => { const el = document.querySelector('#wBody'); return [document.activeElement === el, el.value.slice(el.selectionStart, el.selectionEnd)]; })()")
+    expect(not p.is_visible('dialog.lt-mc') and sel == [True, 'Aygúl'], f'mistake check: "Show" should select the name in the letter: {sel}')
+    p.fill('#wBody', good)
+    p.click('#wMake'); p.wait_for_timeout(300)
+    rows = p.eval_on_selector_all('dialog.lt-mc .lt-mc-row', 'els => els.map(e => e.dataset.id)')
+    expect(rows == ['short'], f'mistake check: only "short letter" should be left: {rows}')
+    p.keyboard.press('Escape'); p.wait_for_timeout(150)
+    expect(not p.is_visible('dialog.lt-mc') and p.is_visible('dialog.lt-writer'), 'mistake check: Esc goes back to the letter')
+    p.click('#wMake'); p.wait_for_timeout(300)
+    p.click('dialog.lt-mc [data-make]'); p.wait_for_timeout(3500)
     dr = [w for w in writes(p) if w['name'] == 'uni_letter_drafts']
     expect(dr and dr[0]['v']['letter_id'] == 2 and 'curious' in dr[0]['v']['body'], 'writer: the draft should be saved')
     expect(p.query_selector('dialog.lt-onedlg iframe.lt-frame') is not None, 'writer: the made PDF should go to the QR preview')
