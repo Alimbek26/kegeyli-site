@@ -317,7 +317,8 @@ async function studentSchoolCard() {
       <span><b>${esc(t('db_dtm'))}</b><small class="muted">${esc(t('db_dtm_p'))}</small></span>${icon('arrowRight', 16)}</a>` : ''}
     <div class="db-acts"><a class="btn sm" href="student.html">${icon('user', 14)} ${esc(t('sp_my'))}</a>
       <a class="btn ghost sm" href="profile.html#certificates">${icon('award', 14)} ${esc(t('my_certificates'))}</a>
-      ${FEATURES.counsel ? `<a class="btn ghost sm" href="counsel.html">${icon('calendar', 14)} ${esc(t('db_counsel'))}</a>` : ''}</div>`;
+      ${FEATURES.counsel ? `<a class="btn ghost sm" href="counsel.html">${icon('calendar', 14)} ${esc(t('db_counsel'))}</a>` : ''}
+      ${FEATURES.tests ? `<a class="btn ghost sm" href="tests.html">${icon('quiz', 14)} ${esc(t('db_tests'))}</a>` : ''}</div>`;
   return true;
 }
 

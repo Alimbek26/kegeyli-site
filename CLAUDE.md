@@ -171,6 +171,19 @@ the database schema or deleting data. Never commit secrets. Keep CHANGELOG.md up
   (teacher or admin, admin names them; `cns_is()`), `cns_slots` read by counsellors + admins; students only through
   `cns_open_slots`/`cns_my_meetings`/`cns_book`/`cns_cancel`; counsellor `cns_slot_add`/`cns_slot_set`/`cns_cancel`/`cns_set_steps`
   (next steps the student reads). Notices `cs_booked`/`cs_cancelled`/`cs_steps` carry only the time. Menu item: students + admins.
+- **Test practice** (Dec 2026, stage 1 of the "Test Platform Plan"): portal `tests.html`/`tests.js` (labels `tests-i18n.js`, prefix `tp_`,
+  `tp_title`/`db_tests` in i18n.js; styles `tests.css`, prefix `tp-`; switch `FEATURES.tests`), database `portal/sql/79-tests.sql`.
+  Pages read NO table except `tp_reviewers`: right answers leave the database only through `tp_answer()` (one pick → right/wrong,
+  right option, explanation) and, for reviewers, `tp_review_list()`. A round = `tp_start(grade, term, topic|null, n)` (questions not
+  yet answered right first; row in `tp_sessions`), answers in `tp_answers`, reports in `tp_reports` (`tp_report`, one per person and
+  question). Students see only `status = 'live'`. Reviewers = admins + `tp_reviewers` (teacher accounts, admin adds them;
+  `tp_can_review()`): `tp_review_set(ids, approve|retire|draft)`, `tp_review_save()` (new = draft, source teacher), `tp_reports_close()`.
+  Question batches: plain list `_src/data/tests/<name>.txt` → `python3 _src/tests_seed.py` → `portal/sql/80-…sql` (drafts, source
+  `ai`, `import_key` stops doubles; re-running never overwrites a teacher's corrections). A new batch = a new list + a new numbered
+  SQL file, ALWAYS as drafts (owner's rule: a subject teacher checks every batch before it is live). New subjects/exams: widen the
+  checks on `tp_questions.subject`/`exam` and `tp_reviewers.subject`, add `tp_subject_<id>` labels. The page mixes the order of
+  options itself (`mixOrder`; not for "both/all of the above"). Not on the website. Later stages: mock exams, teacher tools,
+  leaderboards, weekly batch (see CHANGELOG 2026-12-14 (22)).
 - **STEM lab**: hub `_src/lab.py` (lab/, cards reuse the games `gm*` styles). Equipment catalogue `_src/stemlab.py`
   (lab/equipment/, prefix `sl`, photos in photos/stemlab/, plain list `ITEMS`). **Jet engine simulator**: `_src/jet.py`
   (lab/jet-engine/, old games/jet-engine/ redirects, prefix `je-`, only in the lab, not on the Games page; on phones `.je-thrbox` is reordered under the gauges and sticky, with mirror buttons `jeStart2`/`jeStop2`). Missions + leaderboard:
@@ -339,6 +352,7 @@ the database schema or deleting data. Never commit secrets. Keep CHANGELOG.md up
   08 can't be re-run after 09 (09 widened `events_public()`).
 - `node portal/tests/unit/dtm_test.js`: DTM point rules. `node portal/tests/unit/letters_check_test.js`: letter mistake check. `python3 portal/tests/ui/check_letters.py` (pdf-lib, @pdf-lib/fontkit, xlsx and pdfjs-dist in /tmp/pdflib, see its header) and `check_letter_verify_site.py` (needs a build): letter desk. `node portal/tests/unit/blog_test.js`: blog Markdown safety. `node portal/tests/unit/uni_test.js`: university matching. `node portal/tests/unit/jet_test.js`: jet engine simulator physics (`_src/jet.py` MODEL). `node portal/tests/unit/circuit_test.js`: circuit builder physics. `node portal/tests/unit/backprop_test.js`: AI lesson maths (`_src/aihub.py` MODEL). `node portal/tests/unit/today_test.js`: today's lessons card. `python3 portal/tests/ui/check_student_tools.py`: today card, DTM tab, counsellor page. `python3 portal/tests/ui/check_checkin.py`: teacher check-in page with a pretend bot.
 - `node portal/tests/unit/chess_test.js`: chess rules (move counts against published numbers), endings, notation, the computer, and that the referee's copy of the rules is current. `node --experimental-strip-types portal/tests/functions/chess_referee_test.mjs`: the referee. `python3 portal/tests/ui/check_chess.py` (needs a build): the page, with an online game between two browser windows.
+- `python3 portal/tests/ui/check_tests.py`: test practice page (student round, results, review, reviewers); security checks in `portal/tests/rls/79-tests.sql`.
 - `node --experimental-strip-types portal/tests/functions/notify_test.mjs`: the notify function with a fake database.
 - `python3 portal/tests/ui/check_pages.py`, `check_tasks.py`, `check_certs.py`, `check_cert_layout.py` (certificate designs: no portal style leaking into `.cert`, nothing touching the security line), `check_students.py`, `check_blog.py`, `check_blog_site.py`, `check_forum_site.py` (both need a build), `check_chat.py`, `check_library.py`, `check_library_site.py` (needs a build), `check_psych.py`, `check_psych_parents_site.py` (needs a build), `check_observe.py`, `check_jet.py`, `check_enginesim.py`, `check_newyear_site.py` (need a build): pages in headless Chrome with
   `fake-supabase.js` (set `CHROME=/usr/bin/google-chrome` if Playwright's own browser is missing).

@@ -2,6 +2,40 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-14 (22): Tests: practice for term exams (stage 1: English, term 2, grades 5–11)
+
+- **Run first (in this order):** `portal/sql/79-tests.sql`, then `portal/sql/80-tests-english-term2.sql`, in the Supabase SQL
+  Editor (both safe to run twice; 79 needs sql/01, 03, 06). Until 79 is run, the new page says the section is not switched on yet.
+- **New portal page "Tests"** (menu → Tests, and a button on the student dashboard). A student picks a grade (their own is
+  chosen), a term and a topic, or "Mixed practice", and gets up to 10 questions, one at a time. After each answer the page
+  shows right or wrong, the right option and a short explanation. At the end: the score, a list of the mistakes with
+  explanations, "Again" and "Back to topics". Keyboard: 1–4 (or A–D) to answer, Enter for the next question.
+- **My results:** rounds played, share of right answers, the topics that need more practice (weakest first, with a
+  "Practise" button), and every past round, which can be opened again.
+- **Nothing reaches students unchecked.** Every question starts as a draft. A **reviewer** sees it with its right answer
+  and explanation and presses Approve, Correct or Retire; only approved questions are offered. Admins are always reviewers;
+  an admin names English teachers under **Tests → Reviewers**. Reviewers can also write new questions.
+- **"Something is wrong with this question":** after answering, a student can report a question (once each). Reports appear
+  under Tests → Review → "Reported by students", next to the question, so the teacher can correct or retire it.
+- **First batch: 210 questions written by AI** (7 grades × 3 grammar topics × 10), all drafts. The topics are a sensible
+  guess for each level (e.g. grade 5: present simple, there is/are, can; grade 11: third conditional, modals of deduction,
+  wishes), **not yet the school's real term 2 programme**: the English teachers should approve what fits, correct or retire
+  the rest, and tell us the real topics for the next batch.
+- **Answers are kept in the database.** The page never receives a right answer before the student has answered that
+  question: a round is handed out by `tp_start()` without answers, and `tp_answer()` checks one pick and explains.
+  (The batch file itself is in this public repository, like the chess puzzles: fine for practice, not for real exams.)
+- The next round of a topic starts with the questions the student has not yet answered right.
+- Options are shown in a mixed order each time, so "it was B last time" does not help.
+- Not in this stage (planned next): timed mock exams, teacher assignments and class reports, leaderboards and Telegram
+  notices, the weekly batch of new questions, a public practice page on the website.
+- Technical: page `portal/tests.html` + `tests.js` (labels `tests-i18n.js`, prefix `tp_`; styles `tests.css`, prefix `tp-`),
+  switch `FEATURES.tests`; batch made by `python3 _src/tests_seed.py` from `_src/data/tests/english-term2.txt`.
+  Tests: `portal/tests/rls/79-tests.sql` (50 security checks) and `python3 portal/tests/ui/check_tests.py`.
+- **How to check:** after running the two SQL files, log in as admin → Tests → Review: 210 questions wait under "Waiting
+  for a check". Approve one topic (button "Approve the 10 questions shown"), then open Tests → Practice: that grade and
+  topic appear; play a round. Log in as a student: only approved topics show, the student's own grade is chosen, and there
+  is no Review tab. Under Tests → Reviewers add an English teacher and check that this teacher now sees the Review tab.
+
 ## 2026-12-14 (21): New Year, part 2: wish tree, Santa's sleigh, settling snow, fireworks, three songs, snow on every page
 
 - **Run first:** `portal/sql/78-newyear-wishes.sql` in the Supabase SQL Editor (safe to run twice; needs sql/38). Without it

@@ -481,6 +481,7 @@ function navHtml(active, profile) {
   if (member && FEATURES.library) items.push(['library.html', 'book', 'lb_title']);   // school library (sql/42)
   if (member && FEATURES.psych) items.push(['psych.html', 'heart', 'py_title']);   // school psychologist (sql/43)
   if (profile && ['student', 'admin'].includes(profile.role) && FEATURES.counsel) items.push(['counsel.html', 'calendar', 'cs_title']);   // meetings with the counsellor (sql/64)
+  if (member && FEATURES.tests) items.push(['tests.html', 'quiz', 'tp_title']);   // test practice (sql/79)
   if (staff && FEATURES.observe) items.push(['observe.html', 'eye', 'ob_title']);   // lesson observations (sql/53)
   if (FEATURES.lessons) items.push(['learn.html', 'book', 'lessons']);
   if (FEATURES.forum) items.push(['forum.html', 'chat', 'forum']);
@@ -504,6 +505,7 @@ function teacherNav() {
   items.push(['cert-desk.html', 'file', 'cd_title']);
   if (FEATURES.psych) items.push(['psych.html', 'heart', 'py_title']);
   if (FEATURES.observe) items.push(['observe.html', 'eye', 'ob_title']);
+  if (FEATURES.tests) items.push(['tests.html', 'quiz', 'tp_title']);
   if (FEATURES.library) items.push(['library.html', 'book', 'lb_title']);
   items.push(['articles.html', 'book', 'ax_title']);
   items.push(['blog.html', 'edit', 'bl_title']);
@@ -604,6 +606,7 @@ const FEATURES = {
   psych: true,           // school psychologist (sql/43, psych.html)
   counsel: true,         // meetings with the school counsellor (sql/64, counsel.html)
   observe: true,         // lesson observations (sql/53, observe.html)
+  tests: true,           // test practice for term exams (sql/79, tests.html)
   students: true,        // school records: student database (staff only) — needs sql/06
   personal_data: false   // date of birth, phones, address, parents: OFF until the director approves the consent text
 };
@@ -656,7 +659,7 @@ function pageNavKey(p) {
   const f = (location.pathname.split('/').pop() || 'dashboard.html').replace('.html', '');
   return ({ dashboard: 'dashboard', tasks: 'tk_title', reports: 'rp_title', report: 'rp_title', students: 'students',
     student: isStaff(p) ? 'students' : 'sp_my', forum: 'forum', teachers: 'te_title', teacher: 'te_title', workers: 'wk_menu',
-    worker: 'wk_menu', files: 'fl_title', admin: 'admin', learn: 'lessons', universities: 'un_title', letters: 'lt_title', certs: 'ct_title', library: 'lb_title', psych: 'py_title', observe: 'ob_title' })[f] || '';
+    worker: 'wk_menu', files: 'fl_title', admin: 'admin', learn: 'lessons', universities: 'un_title', letters: 'lt_title', certs: 'ct_title', library: 'lb_title', psych: 'py_title', observe: 'ob_title', tests: 'tp_title' })[f] || '';
 }
 (function instantHeader() {
   const nav = document.getElementById('nav');
