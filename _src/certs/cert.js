@@ -177,7 +177,7 @@ var CERT = (function () {
   }
   // badge of the "Watan súyenishi" movement (picture given by the school, white background; 1024 px, the badge itself is
   // the part 124..856 x 74..897, cut out with CSS in cert.css)
-  var MIL_EMB = "/photos/brand/vatan_suyenshi_emblema.jpg";
+  var MIL_EMB = "/photos/brand/vatan%20suyenshi%20emblema.jpg";
   function milBadge() { return '<div class="mle"><img src="' + MIL_EMB + '" alt="Watan súyenishi"></div>'; }
   function micro(d) {
     var s = ("KEGEYLI QM · " + (d.id || "KQM") + " · KEGEYLIQM.UZ/VERIFY · ").repeat(14);
