@@ -2,6 +2,12 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-14 (2): Opportunities: add 2 (Russian Government quota, Ross maths programme)
+- **Russian Government quota** (free bachelor's study, grade 11): deadline shown as *expected* 15 January (last year's date);
+  the 2027/2028 rules come out by 20 January, so check the date then.
+- **Ross Mathematics Program 2027** (grades 9–11): opens ~15 January, deadline *expected* 8 March, $7,500 with need-based aid.
+- **How to check:** kegeyliqm.uz/opportunities/#rusquota and #ross (all 4 languages).
+
 ## 2026-12-13 (2): Search engine (SEO) check and fixes
 An audit of the built site (885 pages × 4 languages) and the live site: all 3,581 sitemap addresses answer 200 with no
 redirects, no broken links between pages, every page has a title, description, canonical address, hreflang links and the
