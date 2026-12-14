@@ -21,6 +21,12 @@ DESC = L("Mektep saytındaǵı eń sońǵı jańalıqlar: jańa betler, jańalı
 # (date, link sub ("#search" opens the search), title x4, text x4)
 UPDATES = [
  ("2026-12-14", "",
+  L("Bas bette Jańa jıl: qar, shıraqlar hám «Jingle Bells»", "New Year on the home page: snow, lights and “Jingle Bells”", "Bosh sahifada Yangi yil: qor, chiroqlar va «Jingle Bells»", "Новый год на главной: снег, огни и «Jingle Bells»"),
+  L("Bas bette Jańa jılǵa shekem sanaw, janıp-óshetuǵın shıraqlar, bezelgen shırsha hám qońırawlar payda boldı; pútkil bette qar jawadı. «Muzıka» túymesin bassańız, «Jingle Bells» oynaydı. Qardı hám muzıkanı óshiriwge boladı. 10-yanvarǵa shekem.",
+    "The home page now has a countdown to the New Year, twinkling lights, a decorated tree and bells, with snow falling over the whole page. Press “Music” to hear “Jingle Bells”. Snow and music can be switched off. Until 10 January.",
+    "Bosh sahifada Yangi yilgacha sanoq, yonib-o‘chadigan chiroqlar, bezatilgan archa va qo‘ng‘iroqlar paydo bo‘ldi; butun sahifada qor yog‘adi. «Musiqa» tugmasini bossangiz, «Jingle Bells» yangraydi. Qor va musiqani o‘chirish mumkin. 10-yanvargacha.",
+    "На главной появились отсчёт до Нового года, мигающие огни, наряженная ёлка и колокольчики, а по всей странице идёт снег. Нажмите «Музыка», чтобы услышать «Jingle Bells». Снег и музыку можно выключить. До 10 января.")),
+ ("2026-12-14", "",
   L("Usınıs xatları: jazılǵan tekst endi joǵalmaydı", "Recommendation letters: written text is no longer lost", "Tavsiyanomalar: yozilgan matn endi yo‘qolmaydi", "Рекомендательные письма: написанный текст больше не теряется"),
   L("Portalda xat jazǵanda joybar ózi saqlanadı («Saqlandı 14:32»), aynanı japqanda da saqlanadı. Internet úzilse, tekst usı qurılmada qaladı hám keyingi sapar qaytarıw usınıladı.",
     "When a letter is written in the portal, the draft now saves itself (“Saved 14:32”) and is saved when the window is closed. If the internet drops, the text stays on the device and is offered back next time.",
@@ -506,6 +512,7 @@ UPDATES = [
 #   img = picture in photos/whatsnew/ (main updates only)
 # New entries: add the title here too (otherwise it is a small update for everyone).
 META = {
+ "New Year on the home page: snow, lights and “Jingle Bells”": dict(a="pst"),
  "Recommendation letters: written text is no longer lost": dict(a="t"),
  "Recommendation letters: uploaded PDFs are checked too": dict(a="t"),
  "Recommendation letters: a mistake check before the PDF": dict(a="t"),

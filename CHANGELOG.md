@@ -2,6 +2,24 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-14 (20): New Year on the home page: snow, lights, countdown and "Jingle Bells"
+
+- **What:** a night-sky card at the top of the home page (4 languages): countdown to 1 January (Tashkent time), a garland
+  of twinkling lights, a decorated tree with a glowing star, two swinging bells, and **snow falling over the whole page**.
+  On 1 January the countdown turns into "Happy New Year 2027!".
+- **Music:** the "Music" button plays "Jingle Bells" (1857, public domain). The browser makes the sound itself (bells, bass
+  and sleigh bells with Web Audio): there is no music file, nothing to download, no copyright question. **Browsers do not
+  allow a page to start sound by itself**, so the first time the visitor presses "Music"; that choice is remembered and on
+  later visits the song starts at the first tap anywhere on the page. The bells swing faster while it plays.
+- **Switches:** "Snow" and "Music" are remembered on the device (`kq-ny-snow`, `kq-ny-music`). With "reduce motion" on in
+  the phone/computer settings, snow and swinging start switched off.
+- **Dates:** shown from 1 December to 10 January, by itself, every year (`FROM`, `TO` in `_src/newyear.py`); on other
+  days the browser removes it. `kegeyliqm.uz/?ny=1` shows it on any day.
+- New file `_src/newyear.py` (`NYR.band`, prefix `ny-`), one line in `home_body` (build.py). No database, no portal change.
+- **How to check:** open kegeyliqm.uz: card, lights, falling snow, the seconds ticking. Press "Music": the song plays and the
+  bells swing faster; press again: it stops. Press "Snow": the snow stops and stays off after a reload.
+  Test: `python3 portal/tests/ui/check_newyear_site.py` (needs a build).
+
 ## 2026-12-14 (19): Letter desk: the writer no longer loses text
 
 - **Why:** in "Write here" the text was saved only by "Save draft" or "Make PDF". Esc, the ✕, a closed tab or a phone
