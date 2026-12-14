@@ -1,6 +1,7 @@
 /* The desk is a portal page (portal/cert-desk.html): colours, fonts, header and menu come from portal/style.css.
-   Light theme only, because certificates are designed on white paper. */
-:root{color-scheme:light;--navy:var(--teal);--navy2:var(--teal-dark);--gold:#B8913A;--ok:#15803d;--warn:#b45309;--bad:#b91c1c;--draft:#a16207}
+   The page follows the device's light / night mode like the rest of the portal (dark rules at the end of this file);
+   the certificate itself always stays on white paper, on screen, in print and in the PDF. */
+:root{color-scheme:light dark;--navy:var(--teal);--navy2:var(--teal-dark);--gold:#B8913A;--ok:#15803d;--warn:#b45309;--bad:#b91c1c;--draft:#a16207}
 *{box-sizing:border-box}
 button,input,select,textarea{font:inherit;color:inherit}
 a{color:var(--navy)}
@@ -29,8 +30,8 @@ input[type=text],input[type=date],input[type=password],input[type=url],select,te
 input:focus,select:focus,textarea:focus{outline:2px solid #8c95d8;border-color:var(--navy)}
 textarea{min-height:86px;resize:vertical}
 .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.seg{display:flex;border:1px solid #c9cde0;border-radius:10px;overflow:hidden;background:#fff}
-.seg button{flex:1;border:0;background:transparent;padding:8px 3px;white-space:nowrap;cursor:pointer;font-weight:600;font-size:13px}
+.seg{display:flex;flex-wrap:wrap;border:1px solid #c9cde0;border-radius:10px;overflow:hidden;background:#fff}
+.seg button{flex:1 1 auto;min-width:max-content;border:0;background:transparent;padding:8px 3px;white-space:nowrap;cursor:pointer;font-weight:600;font-size:13px}
 .seg button[aria-pressed=true]{background:var(--navy);color:#fff}
 .designs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .designs button{border:2px solid var(--line);border-radius:10px;background:#fff;padding:8px 6px;cursor:pointer;text-align:center;font-size:12px}
@@ -242,6 +243,7 @@ input[type=search]{width:100%;border:1px solid #c9cde0;border-radius:9px;padding
 .tpls .ic{font-size:15px;line-height:1}
 .designs .sw-ornament{border:3px double var(--navy);background:repeating-linear-gradient(45deg,#fffdf8 0 4px,#eef0f8 4px 5px)}
 .designs .sw-stars{border:2px dashed #c9cdea;background:radial-gradient(circle at 18% 30%,var(--gold) 0 3px,transparent 4px),radial-gradient(circle at 82% 70%,#e2683c 0 3px,transparent 4px),radial-gradient(circle at 70% 25%,#2a9bbb 0 2px,transparent 3px),#fffef9}
+.designs .sw-military{border-color:#3f4d24;background:#fff}.designs .sw-military::after{background-image:url(/photos/brand/vatan_suyenshi_emblema.jpg);background-position:right center;inset:2px 4px;mix-blend-mode:multiply;opacity:1}
 /* course certificate requests (courseq.js) */
 .cqd{margin:16px 0;padding:14px 18px;border:2px solid #353E81;border-radius:14px;background:var(--card)}
 .cqd-h{display:flex;justify-content:space-between;align-items:center;gap:10px}.cqd-n{display:inline-block;min-width:24px;padding:0 7px;border-radius:99px;background:#353E81;color:#fff;font-size:13px;text-align:center}
@@ -249,3 +251,27 @@ input[type=search]{width:100%;border:1px solid #c9cde0;border-radius:9px;padding
 .cqd-r{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:10px 0;border-top:1px solid var(--line)}
 .cqd-r small{display:block;opacity:.8;font-size:13px}.cqd-a{display:flex;gap:8px}
 .cqd-rec{margin-top:10px;font-size:14px}.cqd-rec summary{cursor:pointer;font-weight:600}.cqd-rec table{width:100%;margin-top:8px}
+.dups{margin:8px 0 0;padding-left:20px;max-height:40vh;overflow:auto}.dups li{margin:3px 0}
+/* ---------- night mode: the page only; .cert keeps its paper colours ---------- */
+@media (prefers-color-scheme: dark){
+  :root{--ok:#4cc27a;--warn:#e0a13a;--bad:#e0606a;--draft:#e3b955}
+  input[type=text],input[type=date],input[type=password],input[type=url],input[type=search],select,textarea,
+  .seg,.chip,.fchips button,.byi,.tpls button,.designs button,.steps li,.it,.kpi,.btabs,.sticky-acts,.btn.alt,.selbar .btn.alt{background-color:var(--card);border-color:var(--line);color:var(--ink)}
+  .btn.alt,.selbar .btn.alt{color:var(--teal)}
+  .pickbtn{background-color:var(--card);border-color:var(--line);color:var(--ink)}
+  .seg button{color:var(--ink)}
+  .seg button[aria-pressed=true],.chip.on,.fchips button[aria-pressed=true],.tpls button.on{background:var(--navy);border-color:var(--navy);color:#06222b}
+  .btn,.selbar{color:#06222b}.btn.tg,.btn.gold{color:#fff}
+  .dk-tabs button[aria-selected=true]{color:#06222b}
+  .designs button[aria-pressed=true],.it.sel{background-color:var(--tealbg)}
+  .note,.sendmsg{background:var(--tealbg);border-color:var(--line);color:var(--ink)}
+  .note.warn{background:var(--goldbg);border-color:#5c4a1c;color:#f1dba6}
+  .note.bad{background:var(--redbg);border-color:#6b2a30;color:#f3c1c5}
+  .chk.big{background:var(--greenbg);border-color:#24523a}
+  .pvbox{background:#1b2c33}
+  .b-Draft{background:var(--goldbg)}.b-Valid{background:var(--greenbg)}.b-Cancelled{background:#26353b;color:#a9bcc3}.b-Revoked{background:var(--redbg)}
+  dialog{background:var(--card);color:var(--ink)}
+  .toast{background:#e9f1f3;color:#13232b}
+  .uil option{color:var(--ink);background:var(--card)}
+  .cqd{border-color:var(--teal)}.cqd-n{background:var(--teal);color:#06222b}
+}
