@@ -168,7 +168,12 @@ var DESK_TX = {
  selected: ["{n} tańlandı", "{n} selected", "{n} ta tanlandi", "Выбрано: {n}"],
  sel_print: ["{n} basıp shıǵarıw", "Print {n}", "{n} ta chop etish", "Печатать {n}"],
  sel_conf: ["✓ {n} mór basıldı", "✓ Confirm {n} stamped", "✓ {n} ta muhr bosildi", "✓ Подтвердить печать: {n}"],
- sel_clear: ["Tazalaw", "Clear", "Tozalash", "Сбросить"],
+ sel_clear: ["Tańlawdı alıp taslaw", "Clear selection", "Tanlovni bekor qilish", "Снять выбор"],
+ a_del: ["Óshiriw", "Delete", "O‘chirish", "Удалить"],
+ sel_del: ["{n} óshiriw", "Delete {n}", "{n} ta o‘chirish", "Удалить {n}"],
+ del_h: ["Biykar etilgen sertifikat óshirilsin be? ({n})", "Delete cancelled certificates? ({n})", "Bekor qilingan sertifikat o‘chirilsinmi? ({n})", "Удалить аннулированные сертификаты? ({n})"],
+ del_p: ["Reestrden birotala óshiriledi: atı hám sebebi joq etiledi, qaytarıp bolmaydı. Nomer qayta qollanılmaydı, tekseriw beti onı «biykar etilgen» dep kórsete beredi.", "They are removed from the register for good: the name and reason are erased and this cannot be undone. The number is not reused, and the check page keeps answering “cancelled” for it.", "Reyestrdan butunlay o‘chiriladi: ism va sabab yo‘q qilinadi, qaytarib bo‘lmaydi. Raqam qayta ishlatilmaydi, tekshirish sahifasi uni «bekor qilingan» deb ko‘rsataveradi.", "Удаляются из реестра навсегда: имя и основание стираются, отменить нельзя. Номер повторно не используется, страница проверки по-прежнему отвечает «аннулирован»."],
+ del_done: ["{n} óshirildi", "{n} deleted", "{n} ta o‘chirildi", "Удалено: {n}"],
  // details / confirm dialogs
  k_no: ["Nomeri", "Number", "Raqami", "Номер"], k_code: ["Tekseriw kodı", "Check code", "Tekshiruv kodi", "Код проверки"],
  k_name: ["Atı", "Name", "Ismi", "Имя"], k_type: ["Túri", "Award type", "Turi", "Вид"], k_reason: ["Sebebi", "Reason", "Sababi", "Причина"], k_date: ["Sánesi", "Issue date", "Sanasi", "Дата"],

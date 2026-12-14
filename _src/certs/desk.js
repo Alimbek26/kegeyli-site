@@ -199,7 +199,8 @@
     var a = loadLib("https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js", function () { return !!window.html2canvas; });
     return pdf ? a.then(function () { return loadLib("https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js", function () { return !!(window.jspdf && window.jspdf.jsPDF); }); }) : a;
   }
-  function toCanvas(d) {
+  // prep(el): called when the certificate is laid out, just before the picture is taken (pdftext.js measures and hides the text there)
+  function toCanvas(d, prep, scale) {
     var box = document.createElement("div");
     var por = CERT.portrait(d);
     box.style.cssText = "position:fixed;left:-99999px;top:0;width:" + (por ? "210mm" : "297mm") + ";height:" + (por ? "297mm" : "210mm") + ";overflow:hidden";
@@ -207,7 +208,8 @@
     var el = CERT.render(d); el.classList.add("cert-raster"); box.appendChild(el);
     return whenReady(box).then(function () {
       CERT.fit(el);
-      return window.html2canvas(el, {scale: 3.125,   // 300 dpi on A4 (was 230), so the small text stays sharp in the PDF
+      if (prep) prep(el);
+      return window.html2canvas(el, {scale: scale || 3.125,   // 300 dpi on A4 (was 230), so the small text stays sharp in the picture PDF
          backgroundColor: "#ffffff", useCORS: true, logging: false});
     }).then(function (c) { box.remove(); return c; }, function (e) { box.remove(); throw e; });
   }
@@ -217,23 +219,14 @@
     a.href = u; a.download = name; document.body.appendChild(a); a.click(); a.remove();
     setTimeout(function () { URL.revokeObjectURL(u); }, 4000);
   }
-  function downloadPDF(d, btn) {
-    busy(btn, true, T("making"));
-    return libs(true).then(function () { return toCanvas(d); }).then(function (c) {
-      var por = CERT.portrait(d), pdf = new window.jspdf.jsPDF({orientation: por ? "portrait" : "landscape", unit: "mm", format: "a4", compress: true});
-      pdf.addImage(c.toDataURL("image/jpeg", 0.92), "JPEG", 0, 0, por ? 210 : 297, por ? 297 : 210);
-      pdf.setProperties({title: (d.id || "") + " " + (d.name || ""), creator: "Kegeyli QM certificate desk"});
-      saveBlob(pdf.output("blob"), fileName(d, "pdf"));
-      busy(btn, false); toast(T("downloaded"), "ok");
-    }).catch(function (e) { busy(btn, false); toast(e.message, "bad"); });
-  }
-  // several certificates in ONE PDF, a page each (a class set for the printer)
-  function downloadAllPDF(list, btn) {
-    var old = btn ? btn.innerHTML : "", pdf = null, i = 0;
+  /* PDF bytes for one or many certificates (a page each).
+     First choice: real text on a picture of the frame (pdftext.js). If that fails for any reason (fonts not reachable,
+     a letter no font has), the old way: the whole certificate as one picture (jsPDF). */
+  function picturePdf(list, onStep) {
+    var pdf = null, i = 0;
     var step = function () {
-      if (i >= list.length) return;
-      var d = list[i];
-      if (btn) { btn.disabled = true; btn.textContent = T("pdf_n", {i: i + 1, n: list.length}); }
+      if (i >= list.length) return null;
+      var d = list[i]; if (onStep) onStep(i + 1, list.length);
       return toCanvas(d).then(function (c) {
         var por = CERT.portrait(d), o = por ? "portrait" : "landscape";
         if (!pdf) pdf = new window.jspdf.jsPDF({orientation: o, unit: "mm", format: "a4", compress: true}); else pdf.addPage("a4", o);
@@ -242,18 +235,31 @@
         return step();
       });
     };
-    return libs(true).then(step).then(function () {
-      pdf.setProperties({title: T("desk") + " · " + list.length, creator: "Kegeyli QM certificate desk"});
-      saveBlob(pdf.output("blob"), "certificates-" + today() + "-" + list.length + ".pdf");
+    return libs(true).then(step).then(function () { pdf.setProperties({title: pdfTitle(list), creator: "Kegeyli QM certificate desk"}); return pdf.output("arraybuffer"); });
+  }
+  function pdfTitle(list) { return list.length == 1 ? (list[0].id || "") + " " + (list[0].name || "") : T("desk") + " · " + list.length; }
+  function pdfBytes(list, onStep) {
+    if (!window.CERTPDF || LS.get("desk_pdf_picture", false)) return picturePdf(list, onStep);
+    return libs(false).then(function () { return CERTPDF.make(list, toCanvas, onStep, {title: pdfTitle(list)}); })
+      .catch(function (e) { if (window.console) console.warn("Text PDF failed, making a picture PDF instead:", e); return picturePdf(list, onStep); });
+  }
+  function downloadPDF(d, btn) {
+    busy(btn, true, T("making"));
+    return pdfBytes([d]).then(function (b) {
+      saveBlob(new Blob([b], {type: "application/pdf"}), fileName(d, "pdf"));
+      busy(btn, false); toast(T("downloaded"), "ok");
+    }).catch(function (e) { busy(btn, false); toast(e.message, "bad"); });
+  }
+  // several certificates in ONE PDF, a page each (a class set for the printer)
+  function downloadAllPDF(list, btn) {
+    var old = btn ? btn.innerHTML : "";
+    return pdfBytes(list, function (i, n) { if (btn) { btn.disabled = true; btn.textContent = T("pdf_n", {i: i, n: n}); } }).then(function (b) {
+      saveBlob(new Blob([b], {type: "application/pdf"}), "certificates-" + today() + "-" + list.length + ".pdf");
       if (btn) { btn.disabled = false; btn.innerHTML = old; } toast(T("downloaded"), "ok");
     }).catch(function (e) { if (btn) { btn.disabled = false; btn.innerHTML = old; } toast(e.message, "bad"); });
   }
   function pdfFile(d) {
-    return libs(true).then(function () { return toCanvas(d); }).then(function (c) {
-      var por = CERT.portrait(d), pdf = new window.jspdf.jsPDF({orientation: por ? "portrait" : "landscape", unit: "mm", format: "a4", compress: true});
-      pdf.addImage(c.toDataURL("image/jpeg", 0.92), "JPEG", 0, 0, por ? 210 : 297, por ? 297 : 210);
-      return new File([pdf.output("blob")], fileName(d, "pdf"), {type: "application/pdf"});
-    });
+    return pdfBytes([d]).then(function (b) { return new File([b], fileName(d, "pdf"), {type: "application/pdf"}); });
   }
   function sendMsg(d) { return T("send_msg", {name: d.name, school: T("brand"), id: d.id, url: CERT.verifyUrl(d)}); }
   function sendDialog(d) {
@@ -569,6 +575,7 @@
         var a = [];
         if (x.status == "Draft") a = [API.admin() ? '<button class="btn sm ok" data-a="confirm">' + T("a_confirm") + "</button>" : "", '<button class="btn sm alt" data-a="print">' + T("a_print") + "</button>", '<button class="btn sm alt" data-a="pdf">PDF</button>', (API.admin() || x.mine ? '<button class="btn sm alt" data-a="edit">' + T("a_edit") + "</button>" : ""), (API.admin() || x.mine ? '<button class="btn sm alt" data-a="cancel">' + T("a_cancel") + "</button>" : "")];
         else if (x.status == "Valid") a = ['<button class="btn sm ok" data-a="send">✈ ' + T("a_send") + "</button>", '<button class="btn sm alt" data-a="pdf">PDF</button>', '<button class="btn sm alt" data-a="view">' + T("a_view") + "</button>", '<button class="btn sm alt" data-a="print">' + T("a_print2") + "</button>", API.admin() ? '<button class="btn sm alt" data-a="revoke">' + T("a_revoke") + "</button>" : ""];
+        if (x.status == "Cancelled" && API.admin()) a.push('<button class="btn sm alt" data-a="del">' + T("a_del") + "</button>");
         a.push('<button class="btn sm alt" data-a="details">' + T("a_details") + "</button>");
         return '<div class="it' + (REG.sel[x.id] ? " sel" : "") + '" data-id="' + esc(x.id) + '"><input type="checkbox" aria-label="' + esc(x.id) + '"' + (REG.sel[x.id] ? " checked" : "") + ">" +
           '<div class="id">' + esc(x.id) + "<small>" + esc(CERT.fmtDate(x.date)) + "</small></div>" +
@@ -586,16 +593,19 @@
   }
   function find(id) { return REG.all.filter(function (y) { return y.id == id; })[0]; }
   function selBar() {
-    var s = Object.keys(REG.sel).map(function (k) { return REG.sel[k]; }), drafts = s.filter(function (x) { return x.status == "Draft"; });
+    var s = Object.keys(REG.sel).map(function (k) { return REG.sel[k]; }), drafts = s.filter(function (x) { return x.status == "Draft"; }),
+        dead = s.filter(function (x) { return x.status == "Cancelled"; });
     $("#r-sel").innerHTML = s.length ? '<div class="selbar"><b>' + T("selected", {n: s.length}) + "</b>" +
       '<button class="btn sm alt" id="s-print">' + T("sel_print", {n: s.length}) + "</button>" +
       (s.length > 1 ? '<button class="btn sm alt" id="s-pdf">' + T("sel_pdf", {n: s.length}) + "</button>" : "") +
       (drafts.length && API.admin() ? '<button class="btn sm ok" id="s-conf">' + T("sel_conf", {n: drafts.length}) + "</button>" : "") +
+      (dead.length && API.admin() ? '<button class="btn sm bad" id="s-del">' + T("sel_del", {n: dead.length}) + "</button>" : "") +
       '<button class="btn sm alt" id="s-clear">' + T("sel_clear") + "</button></div>" : "";
     if (!s.length) return;
     $("#s-print").onclick = function () { printCerts(s.map(certData)); };
     if ($("#s-pdf")) $("#s-pdf").onclick = function () { downloadAllPDF(s.map(certData), this); };
     $("#s-clear").onclick = function () { REG.sel = {}; drawList(); };
+    if ($("#s-del")) $("#s-del").onclick = function () { askDelete(dead); };
     if ($("#s-conf")) $("#s-conf").onclick = function () { bulkConfirm(drafts); };
   }
   function replace(cert) { REG.all = REG.all.map(function (x) { return x.id == cert.id ? cert : x; }); delete REG.sel[cert.id]; drawList(); }
@@ -670,6 +680,7 @@
             .catch(function (e) { busy(b, false); toast(e.message, "bad"); });
         }}]);
     },
+    del: function (x) { askDelete([x]); },
     cancel: function (x) {
       dialog(T("x_title", {id: esc(x.id)}), "<p>" + T("x_p", {id: esc(x.id)}) + "</p>" +
         "<label>" + T("why") + '</label><input type="text" id="x-r" maxlength="150">',
@@ -690,6 +701,19 @@
         }}]);
     }
   };
+  // cancelled certificates only (admin): erased from the register for good; the number stays taken (portal/sql/74-cert-delete.sql)
+  function askDelete(list) {
+    dialog(T("del_h", {n: list.length}), '<div class="note bad">' + T("del_p") + "</div>" +
+      '<table class="bt"><tr><th>' + T("no") + "</th><th>" + T("k_name") + "</th></tr>" + list.map(function (x) { return "<tr><td>" + esc(x.id) + "</td><td>" + esc(x.name) + "</td></tr>"; }).join("") + "</table>",
+      [{label: T("cancel"), cls: "alt"}, {label: T("sel_del", {n: list.length}), cls: "bad", click: function (dd, b) {
+        busy(b, true);
+        API.call("delete", {ids: list.map(function (x) { return x.id; })}).then(function (r) {
+          var gone = {}; (r.deleted || []).forEach(function (id) { gone[id] = 1; });
+          REG.all = REG.all.filter(function (x) { return !gone[x.id]; }); Object.keys(gone).forEach(function (id) { delete REG.sel[id]; });
+          dd.close(); drawList(); toast(T("del_done", {n: (r.deleted || []).length}), "ok");
+        }).catch(function (e) { busy(b, false); toast(e.message, "bad"); });
+      }}]);
+  }
   function bulkConfirm(list) {
     dialog(T("c_bulk", {n: list.length}),
       '<table class="bt"><tr><th>' + T("no") + "</th><th>" + T("k_name") + "</th></tr>" + list.map(function (x) { return "<tr><td>" + esc(x.id) + "</td><td>" + esc(x.name) + "</td></tr>"; }).join("") + "</table>" +
