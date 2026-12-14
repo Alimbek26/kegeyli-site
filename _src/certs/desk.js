@@ -167,7 +167,7 @@
   }
   function certData(c) { var t = unpackTpl(c.tpl); return withTeacher(Object.assign(t, {lang: c.lang || "kaa", type: c.type, name: c.name, cls: c.cls, reason: c.reason, date: c.date, id: c.id, code: c.code, by: c.by})); }
   function designs() { return [["classic", T("d_classic"), T("d_classic_h")], ["modern", T("d_modern"), T("d_modern_h")], ["gold", T("d_gold"), T("d_gold_h")], ["uni", T("d_uni"), T("d_uni_h")], ["portrait", T("d_portrait"), T("d_portrait_h")],
-    ["emblem", T("d_emblem"), T("d_emblem_h")], ["minimal", T("d_minimal"), T("d_minimal_h")], ["ribbon", T("d_ribbon"), T("d_ribbon_h")], ["laurel", T("d_laurel"), T("d_laurel_h")], ["ornament", T("d_ornament"), T("d_ornament_h")], ["stars", T("d_stars"), T("d_stars_h")]]; }
+    ["emblem", T("d_emblem"), T("d_emblem_h")], ["minimal", T("d_minimal"), T("d_minimal_h")], ["ribbon", T("d_ribbon"), T("d_ribbon_h")], ["laurel", T("d_laurel"), T("d_laurel_h")], ["ornament", T("d_ornament"), T("d_ornament_h")], ["stars", T("d_stars"), T("d_stars_h")], ["military", T("d_military"), T("d_military_h")]]; }
   var TPLS = CERT.DESIGNS.map(function (x) { return x.id; });
 
   /* ============================ printing ============================ */
@@ -207,7 +207,8 @@
     var el = CERT.render(d); el.classList.add("cert-raster"); box.appendChild(el);
     return whenReady(box).then(function () {
       CERT.fit(el);
-      return window.html2canvas(el, {scale: 2.4, backgroundColor: "#ffffff", useCORS: true, logging: false});
+      return window.html2canvas(el, {scale: 3.125,   // 300 dpi on A4 (was 230), so the small text stays sharp in the PDF
+         backgroundColor: "#ffffff", useCORS: true, logging: false});
     }).then(function (c) { box.remove(); return c; }, function (e) { box.remove(); throw e; });
   }
   function fileName(d, ext) { return (d.id || "certificate") + "-" + String(d.name || "").replace(/[^\wÀ-žЀ-ӿ]+/g, "-").replace(/^-|-$/g, "") + "." + ext; }
@@ -225,6 +226,27 @@
       saveBlob(pdf.output("blob"), fileName(d, "pdf"));
       busy(btn, false); toast(T("downloaded"), "ok");
     }).catch(function (e) { busy(btn, false); toast(e.message, "bad"); });
+  }
+  // several certificates in ONE PDF, a page each (a class set for the printer)
+  function downloadAllPDF(list, btn) {
+    var old = btn ? btn.innerHTML : "", pdf = null, i = 0;
+    var step = function () {
+      if (i >= list.length) return;
+      var d = list[i];
+      if (btn) { btn.disabled = true; btn.textContent = T("pdf_n", {i: i + 1, n: list.length}); }
+      return toCanvas(d).then(function (c) {
+        var por = CERT.portrait(d), o = por ? "portrait" : "landscape";
+        if (!pdf) pdf = new window.jspdf.jsPDF({orientation: o, unit: "mm", format: "a4", compress: true}); else pdf.addPage("a4", o);
+        pdf.addImage(c.toDataURL("image/jpeg", 0.92), "JPEG", 0, 0, por ? 210 : 297, por ? 297 : 210);
+        c.width = c.height = 0; i++;
+        return step();
+      });
+    };
+    return libs(true).then(step).then(function () {
+      pdf.setProperties({title: T("desk") + " · " + list.length, creator: "Kegeyli QM certificate desk"});
+      saveBlob(pdf.output("blob"), "certificates-" + today() + "-" + list.length + ".pdf");
+      if (btn) { btn.disabled = false; btn.innerHTML = old; } toast(T("downloaded"), "ok");
+    }).catch(function (e) { if (btn) { btn.disabled = false; btn.innerHTML = old; } toast(e.message, "bad"); });
   }
   function pdfFile(d) {
     return libs(true).then(function () { return toCanvas(d); }).then(function (c) {
@@ -485,12 +507,28 @@
           "<p>" + T("saved_p") + '</p><table class="bt"><tr><th>' + T("no") + "</th><th>" + T("code") + "</th><th>" + T("k_name") + "</th><th></th></tr>" +
           done.map(function (x, i) { return "<tr><td><b>" + x.id + "</b></td><td>" + x.code + "</td><td>" + esc(x.name) + '</td><td><button type="button" class="btn alt sm" data-pdf="' + i + '">PDF</button></td></tr>'; }).join("") + "</table>" +
           '<div class="note">' + T("next") + "</div>",
-          [{label: T("print_now"), click: function (dd) { dd.close(); printCerts(done); }}, {label: T("later"), cls: "alt"}]);
+          (done.length > 1 ? [{label: T("pdf_all"), cls: "alt", click: function (dd, x) { downloadAllPDF(done, x); }}] : []).concat(
+          [{label: T("print_now"), click: function (dd) { dd.close(); printCerts(done); }}, {label: T("later"), cls: "alt"}]));
         $$("[data-pdf]", d).forEach(function (b) { b.onclick = function () { downloadPDF(done[+b.dataset.pdf], b); }; });
       }).catch(function (e) { busy(btn, false); toast(e.message, "bad"); });
     };
-    if (list.length > 1) dialog(T("confirm_many", {n: list.length}), "<p>" + T("confirm_many_p") + "</p>", [{label: T("cancel"), cls: "alt"}, {label: T("save"), click: function (d) { d.close(); go(); }}]);
-    else go();
+    var ask = function () {
+      if (list.length > 1) dialog(T("confirm_many", {n: list.length}), "<p>" + T("confirm_many_p") + "</p>", [{label: T("cancel"), cls: "alt"}, {label: T("save"), click: function (d) { d.close(); go(); }}]);
+      else go();
+    };
+    var dups = findDups(list);
+    if (dups.length) dialog(T("dup_h", {n: dups.length}), "<p>" + T("dup_p") + '</p><ul class="dups">' +
+      dups.map(function (x) { return "<li>" + esc(x.name) + " — " + (x.id ? "<b>" + esc(x.id) + "</b>" : T("dup_twice")) + "</li>"; }).join("") + "</ul>",
+      [{label: T("cancel"), cls: "alt"}, {label: T("dup_go"), click: function (d) { d.close(); ask(); }}]);
+    else ask();
+  }
+  // same student + same reason as a certificate already in the register (not cancelled/revoked), or twice in this list
+  function dupKey(c) { var n = function (v) { return String(v || "").toLowerCase().replace(/\s+/g, " ").trim(); }; return n(c.name) + "|" + n(c.reason); }
+  function findDups(list) {
+    var seen = {}, out = [];
+    (REG.all || []).forEach(function (x) { if (x.status != "Cancelled" && x.status != "Revoked") seen[dupKey(x)] = x.id; });
+    list.forEach(function (c) { var k = dupKey(c); if (seen[k]) out.push({name: c.name, id: seen[k] === true ? "" : seen[k]}); else seen[k] = true; });
+    return out;
   }
 
   /* ============================ REGISTER ============================ */
@@ -551,10 +589,12 @@
     var s = Object.keys(REG.sel).map(function (k) { return REG.sel[k]; }), drafts = s.filter(function (x) { return x.status == "Draft"; });
     $("#r-sel").innerHTML = s.length ? '<div class="selbar"><b>' + T("selected", {n: s.length}) + "</b>" +
       '<button class="btn sm alt" id="s-print">' + T("sel_print", {n: s.length}) + "</button>" +
+      (s.length > 1 ? '<button class="btn sm alt" id="s-pdf">' + T("sel_pdf", {n: s.length}) + "</button>" : "") +
       (drafts.length && API.admin() ? '<button class="btn sm ok" id="s-conf">' + T("sel_conf", {n: drafts.length}) + "</button>" : "") +
       '<button class="btn sm alt" id="s-clear">' + T("sel_clear") + "</button></div>" : "";
     if (!s.length) return;
     $("#s-print").onclick = function () { printCerts(s.map(certData)); };
+    if ($("#s-pdf")) $("#s-pdf").onclick = function () { downloadAllPDF(s.map(certData), this); };
     $("#s-clear").onclick = function () { REG.sel = {}; drawList(); };
     if ($("#s-conf")) $("#s-conf").onclick = function () { bulkConfirm(drafts); };
   }
