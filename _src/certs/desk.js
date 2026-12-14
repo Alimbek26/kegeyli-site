@@ -847,7 +847,7 @@
     if (!rows.length) return '<p class="hint">' + T("no_data") + "</p>";
     var max = Math.max.apply(null, rows.map(function (r) { return r[1]; })) || 1;
     return '<div class="bars">' + rows.map(function (r) {
-      return '<div class="bar"><span class="bl">' + esc(r[0]) + '</span><span class="bt2"><i style="width:' + Math.max(2, r[1] / max * 100) + '%"></i></span><span class="bv">' + r[1] + "</span></div>";
+      return '<div class="st-bar"><span class="bl">' + esc(r[0]) + '</span><span class="bt2"><i style="width:' + Math.max(2, r[1] / max * 100) + '%"></i></span><span class="bv">' + r[1] + "</span></div>";
     }).join("") + "</div>";
   }
   function tally(list, key) { var m = {}; list.forEach(function (x) { var k = key(x); if (k) m[k] = (m[k] || 0) + 1; }); return Object.keys(m).map(function (k) { return [k, m[k]]; }).sort(function (a, b) { return b[1] - a[1]; }); }

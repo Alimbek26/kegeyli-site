@@ -2,6 +2,15 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-14 (12): Certificate desk: top menu no longer squeezed (language switch under the avatar)
+
+- **What**: on the certificate desk the right side of the portal header was crushed: search, chat and the language switch sat under
+  the round account button. Cause: desk.css had its own `.bar` (bars on the Statistics tab) and the portal header is also `.bar`.
+  The desk's style is now `.st-bar`.
+- **Files**: `_src/certs/desk.css`, `_src/certs/desk.js` (statistics rows).
+- **How to check**: open the certificate desk on a computer: search box, chat, QQ/EN/UZ/RU and the account button stand in one row,
+  as on the dashboard. Statistics tab: the bars still draw.
+
 ## 2026-12-14 (11): Certificates: password asked again before revoking or deleting
 
 - **What**: revoking a confirmed (valid) certificate and deleting cancelled ones now ask for the admin's own portal password, next to
