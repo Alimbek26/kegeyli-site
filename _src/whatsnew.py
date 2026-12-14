@@ -21,6 +21,12 @@ DESC = L("Mektep saytındaǵı eń sońǵı jańalıqlar: jańa betler, jańalı
 # (date, link sub ("#search" opens the search), title x4, text x4)
 UPDATES = [
  ("2026-12-14", "",
+  L("Jańa jıl: tilekler shırshası, Ayaz ata, salyut hám jáne eki qosıq", "New Year: wish tree, Santa’s sleigh, fireworks and two more songs", "Yangi yil: tilaklar archasi, Qorbobo, salyut va yana ikki qo‘shiq", "Новый год: ёлка желаний, сани Деда Мороза, салют и ещё две песни"),
+  L("Bas bettegi Jańa jıl kartasında endi tilekler shırshası bar: tilegińizdi jazıń, ol shırshaǵa oyınshıq bolıp ilinedi. Ayaz atanıń shanası ushıp ótip, sawǵalar taslaydı; qar kartalardıń ústine jıynaladı hám tıshqannan qashadı; shırsha juldızın bassańız ushqınlar shashıladı; 1-yanvar túninde salyut atıladı. Muzıkada endi úsh qosıq. Jeńil qar barlıq betlerde jawadı, onı ❄️ túymesi menen óshiriwge boladı.",
+    "The New Year card on the home page now has a wish tree: write a wish and it hangs on the tree as an ornament. Santa’s sleigh flies past and drops presents, snow settles on the cards and moves away from the pointer, the tree star gives off sparkles when tapped, and fireworks go off at midnight on 1 January. The music now has three songs. Light snow falls on every page, with a ❄️ button to switch it off.",
+    "Bosh sahifadagi Yangi yil kartasida endi tilaklar archasi bor: tilagingizni yozing, u archaga o‘yinchoq bo‘lib ilinadi. Qorboboning chanasi uchib o‘tib, sovg‘alar tashlaydi; qor kartalar ustiga yig‘iladi va sichqonchadan qochadi; archa yulduzini bossangiz uchqunlar sochiladi; 1-yanvar tunida salyut otiladi. Musiqada endi uchta qo‘shiq. Yengil qor barcha sahifalarda yog‘adi, uni ❄️ tugmasi bilan o‘chirish mumkin.",
+    "В новогодней карточке на главной появилась ёлка желаний: напишите желание, и оно повиснет на ёлке игрушкой. Пролетают сани Деда Мороза и сбрасывают подарки, снег ложится на карточки и разлетается от курсора, звезда на ёлке рассыпает искры при нажатии, а в полночь 1 января будет салют. В музыке теперь три песни. Лёгкий снег идёт на всех страницах, его выключает кнопка ❄️.")),
+ ("2026-12-14", "",
   L("Bas bette Jańa jıl: qar, shıraqlar hám «Jingle Bells»", "New Year on the home page: snow, lights and “Jingle Bells”", "Bosh sahifada Yangi yil: qor, chiroqlar va «Jingle Bells»", "Новый год на главной: снег, огни и «Jingle Bells»"),
   L("Bas bette Jańa jılǵa shekem sanaw, janıp-óshetuǵın shıraqlar, bezelgen shırsha hám qońırawlar payda boldı; pútkil bette qar jawadı. «Muzıka» túymesin bassańız, «Jingle Bells» oynaydı. Qardı hám muzıkanı óshiriwge boladı. 10-yanvarǵa shekem.",
     "The home page now has a countdown to the New Year, twinkling lights, a decorated tree and bells, with snow falling over the whole page. Press “Music” to hear “Jingle Bells”. Snow and music can be switched off. Until 10 January.",
@@ -512,6 +518,7 @@ UPDATES = [
 #   img = picture in photos/whatsnew/ (main updates only)
 # New entries: add the title here too (otherwise it is a small update for everyone).
 META = {
+ "New Year: wish tree, Santa’s sleigh, fireworks and two more songs": dict(a="pst"),
  "New Year on the home page: snow, lights and “Jingle Bells”": dict(a="pst"),
  "Recommendation letters: written text is no longer lost": dict(a="t"),
  "Recommendation letters: uploaded PDFs are checked too": dict(a="t"),

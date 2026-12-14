@@ -1674,6 +1674,7 @@ screen.colorDepth:screen.pixelDepth))+";u"+escape(document.URL)+
 </header>
 {SRCH.config(lang)}
 {KAI.config(lang)}
+{NYR.site(LI[lang])}
 <main id="main" tabindex="-1">
 {body}
 </main>
