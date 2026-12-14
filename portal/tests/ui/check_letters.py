@@ -4,7 +4,7 @@ untranslated keys, no sideways scroll); the student asks for a letter through th
 brag sheet saved); the teacher accepts and uploads a PDF: the page stamps it (number on every page, QR code on the
 last page), uploads exactly the stamped bytes and sends their SHA-256 to letter_attach; the QR code in the PDF opens
 the verify page with the letter's code; the counsellor's board, table, filters, reminder and Excel; the mistake check before a written letter becomes a PDF
-and for an uploaded PDF (pdf.js: npm i --prefix /tmp/pdflib pdfjs-dist@4.10.38).
+and for an uploaded PDF; the writer saving by itself (pdf.js: npm i --prefix /tmp/pdflib pdfjs-dist@4.10.38).
 Needs pdf-lib, fontkit and xlsx (served from local copies): npm i --prefix /tmp/pdflib pdf-lib@1.17.1 @pdf-lib/fontkit@1.1.1 xlsx@0.18.5
 Usage: python3 portal/tests/ui/check_letters.py [output folder]"""
 import hashlib, http.server, io, json, os, re, socketserver, subprocess, sys, threading
@@ -265,7 +265,7 @@ with sync_playwright() as pw:
     expect(any(r.startswith('uni:amber') and 'Harvard University' in r for r in rows) and any(r.startswith('ph:amber') and '__' in r for r in rows)
            and any(r.startswith('pron:amber') for r in rows), f'mistake check: university / blanks / he-she rows missing: {rows}')
     expect('lt_mc_' not in p.inner_text('dialog.lt-mc'), 'mistake check: untranslated label')
-    expect(not [w for w in writes(p) if w['name'] == 'uni_letter_drafts'], 'mistake check: nothing is made or saved while the list is open')
+    expect(p.query_selector('dialog.lt-onedlg iframe.lt-frame') is None, 'mistake check: no PDF is made while the list is open')
     p.screenshot(path=f'{OUT}/teacher-mistake-check-en.png')
     i18n = open(os.path.join(ROOT, 'portal', 'letters-i18n.js'), encoding='utf-8').read()   # every label in 4 languages
     mc = re.findall(r"^\s*(lt_mc_\w+): L\((.*)\),?$", i18n, re.M)
@@ -283,11 +283,52 @@ with sync_playwright() as pw:
     p.click('#wMake'); p.wait_for_timeout(300)
     p.click('dialog.lt-mc [data-make]'); p.wait_for_timeout(3500)
     dr = [w for w in writes(p) if w['name'] == 'uni_letter_drafts']
-    expect(dr and dr[0]['v']['letter_id'] == 2 and 'curious' in dr[0]['v']['body'], 'writer: the draft should be saved')
+    expect(dr and dr[-1]['v']['letter_id'] == 2 and 'curious' in dr[-1]['v']['body'], 'writer: the draft should be saved')
     expect(p.query_selector('dialog.lt-onedlg iframe.lt-frame') is not None, 'writer: the made PDF should go to the QR preview')
     p.click('dialog.lt-onedlg [data-save]'); p.wait_for_timeout(1500)
     wpdf = PUT.get('body') or b''
     open(f'{OUT}/written.pdf', 'wb').write(wpdf)
+    # the writer saves by itself, saves on Esc, and keeps a spare copy on the device when the save fails
+    KEY = f'lt-draft-2-{C1}'
+    drafts = lambda: [w['v'] for w in writes(p) if w['name'] == 'uni_letter_drafts' and w['op'] == 'upsert']
+    def writer():
+        p.goto(BASE + 'letters.html#l2'); p.wait_for_timeout(600)
+        p.click('dialog.lt-onedlg [data-a="write"]'); p.wait_for_timeout(600)
+    writer(); b0 = len(drafts())
+    expect(p.inner_text('#wAuto') == '' and p.evaluate(f"localStorage.getItem('{KEY}')") is None, 'autosave: nothing is saved before a change')
+    p.wait_for_timeout(3000)
+    expect(len(drafts()) == b0, 'autosave: an untouched writer must not save a draft')
+    p.fill('#wBody', 'Bekzat keeps a notebook of every proof he has ever got wrong. ' * 5); p.wait_for_timeout(700)
+    sp = json.loads(p.evaluate(f"localStorage.getItem('{KEY}')") or 'null')
+    expect(sp and 'notebook' in sp['v']['body'] and len(drafts()) == b0, f'autosave: the spare copy on the device comes first: {str(sp)[:120]}')
+    p.wait_for_timeout(2600)
+    expect(len(drafts()) == b0 + 1 and 'notebook' in drafts()[-1]['body'] and re.match(r'Saved \d\d:\d\d$', p.inner_text('#wAuto')), f'autosave: the draft should save itself: {p.inner_text("#wAuto")}')
+    expect(p.evaluate(f"localStorage.getItem('{KEY}')") is None, 'autosave: the spare copy is removed once the database has the draft')
+    p.fill('#wClose', 'With best wishes,'); p.keyboard.press('Escape'); p.wait_for_timeout(600)
+    expect(not p.is_visible('dialog.lt-writer') and len(drafts()) == b0 + 2 and drafts()[-1]['data']['closing'] == 'With best wishes,', 'autosave: Esc saves the change, then closes')
+    writer()
+    p.evaluate("(() => { const f = sb.from.bind(sb); sb.from = (n) => { const b = f(n); if (n === 'uni_letter_drafts' && window.__NONET) b.upsert = async () => ({ error: { message: 'Failed to fetch' } }); return b; }; window.__NONET = true; })()")
+    p.fill('#wBody', 'Bekzat built the school weather station on his own. ' * 6); p.wait_for_timeout(3300)
+    expect('lt-as-fail' in p.get_attribute('#wAuto', 'class') and 'weather station' in (p.evaluate(f"localStorage.getItem('{KEY}')") or ''), 'autosave: a failed save says so and keeps the text on the device')
+    p.click('dialog.lt-writer [data-close]'); p.wait_for_timeout(500)
+    expect(p.is_visible('dialog.ask') and p.is_visible('dialog.lt-writer'), 'autosave: closing after a failed save should ask first')
+    p.click('dialog.ask button[value="0"]'); p.wait_for_timeout(200)
+    expect(p.is_visible('dialog.lt-writer'), 'autosave: "Cancel" keeps the writer open')
+    p.click('dialog.lt-writer [data-close]'); p.wait_for_timeout(500); p.click('dialog.ask button[value="1"]'); p.wait_for_timeout(300)
+    n0 = len(drafts())
+    p.evaluate("window.__NONET = false")
+    writer()   # a new visit: the unsaved copy is offered
+    expect(p.is_visible('.lt-as-found') and 'weather station' not in p.input_value('#wBody') and 'lt_as_' not in p.inner_text('dialog.lt-writer'), 'autosave: the unsaved copy should be offered, not applied by itself')
+    p.screenshot(path=f'{OUT}/teacher-writer-spare-en.png')
+    p.click('.lt-as-found [data-as="back"]'); p.wait_for_timeout(3400)
+    expect('weather station' in p.input_value('#wBody') and not p.is_visible('.lt-as-found'), 'autosave: "Bring it back" puts the text in the writer')
+    expect(len(drafts()) == n0 + 1 and 'weather station' in drafts()[-1]['body'] and p.evaluate(f"localStorage.getItem('{KEY}')") is None, 'autosave: the restored text is saved and the spare copy removed')
+    p.keyboard.press('Escape'); p.wait_for_timeout(300)
+    p.evaluate(f"localStorage.setItem('{KEY}', JSON.stringify({{ at: Date.now(), v: {{ body: 'old text', lang: 'en' }} }}))")
+    writer(); p.click('.lt-as-found [data-as="drop"]'); p.wait_for_timeout(200)
+    expect(not p.is_visible('.lt-as-found') and p.evaluate(f"localStorage.getItem('{KEY}')") is None, 'autosave: "Not needed" removes the copy')
+    p.keyboard.press('Escape'); p.wait_for_timeout(300)
+    expect(not p.is_visible('dialog.lt-writer') and len(drafts()) == n0 + 1, 'autosave: closing an unchanged writer saves nothing')
     check(p, errs, 'teacher flow'); ctx.close()
     try:
         from pypdf import PdfReader

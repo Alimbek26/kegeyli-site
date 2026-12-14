@@ -82,6 +82,9 @@ the database schema or deleting data. Never commit secrets. Keep CHANGELOG.md up
   red = a student or university from the writer's other letters (`checkCtx` in letters.js), amber = the rest. It never blocks.
   Uploaded PDFs: `startStamp` reads the text with `LMC.pdfText` (pdf.js, same version as certs-import.js) and checks with
   `pdf: true` BEFORE `letter_issue`; a PDF without text only gets a note (`lt_mc_unread`); `opts.checked` skips writer-made PDFs.
+  Autosave (Dec 2026, no SQL, in `openWriter`): `snap()` compares the form with the last saved state; `touched` → spare copy in
+  localStorage `lt-draft-<letter>-<user>` after 0.4 s and `save()` after 2.5 s; `leave()` (✕ / Esc) saves first and asks only
+  when that fails; an older spare copy is offered (`_spare` reopens the writer with it), never applied by itself. Labels `lt_as_*`.
 - **Students page** (`students.js`, labels `students-i18n.js`, prefixes `sx_` list / `sd_` documents): status tabs,
   summary tiles, graduates view. A graduate's year/class/now are read from `students.left_on` and `left_reason`, written
   as `11A klass, 2025-jılı pitkergen; klass basshısı X; házir: oqıwda` (keep this format); the university result comes

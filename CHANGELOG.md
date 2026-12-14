@@ -2,6 +2,26 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-14 (19): Letter desk: the writer no longer loses text
+
+- **Why:** in "Write here" the text was saved only by "Save draft" or "Make PDF". Esc, the ✕, a closed tab or a phone
+  reloading the page threw away everything written since.
+- **What** (letters, transcripts and school reports):
+  - **Saves by itself** 2.5 seconds after the last change; "Saved 14:32" shows between the two buttons. An untouched
+    writer saves nothing.
+  - **Closing saves first:** Esc and ✕ save the draft, then close. Only if the save fails (no internet) does the writer ask
+    "Close anyway?", and says the text stays on the device. Closing the tab with unsaved text gets the browser's warning.
+  - **Spare copy on the device:** unsaved text is kept in the browser (`lt-draft-<letter>-<user>`) and removed as soon as
+    the database has the draft. If a copy is left (failed save, crashed browser), the next visit shows a yellow bar
+    "There is an unsaved copy on this device" with "Bring it back" / "Not needed". It is never applied by itself, and a
+    copy older than the saved draft is dropped.
+- **No database change, no SQL to run** (uses `uni_letter_drafts` from sql/51). Drafts stay private to the writer and the
+  counsellor. The spare copy is plain browser storage on that device: on a shared computer it is not shown in the portal
+  without the teacher's login.
+- **How to check:** open a letter → "Write here" → type a sentence → wait 3 seconds: "Saved HH:MM". Type more → press Esc →
+  open the writer again: the text is there. Switch the internet off, type, close ("Close anyway"), switch it on, open the
+  writer: the yellow bar offers the text back.
+  Tests: `python3 portal/tests/ui/check_letters.py`.
 ## 2026-12-14 (18): Opportunities: add 1 (USACO programming olympiad)
 - **USACO 2026–2027** (`usaco`): free online programming olympiad open to everyone; rounds 8–11 Jan, 29 Jan – 1 Feb,
   19–22 Feb 2027 (confirmed on usaco.org). Deadline shown = 22 February (end of the last round open to us).
