@@ -2,6 +2,55 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-14 (7): Certificates: PDF with real text, delete cancelled certificates, clearer "clear selection" button
+- **PDF with real text** (`_src/certs/pdftext.js`, `CERTPDF.make`): the frame, logos and QR stay a picture (250 dpi), every line
+  of text is written on top as text in the certificate's own fonts (Noto Serif, Inter, Noto Sans Mono; static TTF from the
+  Fontsource CDN), measured line by line in the page. Sharp at any zoom, searchable, copyable; a 12-page class file is about
+  half the size it was. Used by the PDF button, the one-PDF-for-many button and "send". The corner sash word, the stamp guide
+  and the SAMPLE mark stay in the picture. If the fonts cannot be loaded or a letter is in no font, the desk quietly makes
+  the old picture PDF (300 dpi) instead. Fonts are embedded whole: fontkit's subsetting drops letters built from parts (ǵ, ń).
+- **Delete cancelled certificates** (admins): "Óshiriw" on a cancelled row, or tick several and "n óshiriw". The name, class,
+  reason and notes are erased and the row leaves the register for good. The number stays taken and the public check page
+  keeps answering "cancelled" for it. Database: `portal/sql/74-cert-delete.sql` (column `issued_certs.deleted_at`; the function
+  from 29 is renamed `cert_desk_core`, `cert_desk` is now a wrapper that adds `delete` and hides deleted rows). **Already run
+  on the live database** on 14 Dec 2026. After re-running 29, run 74 again.
+- **"Tazalaw" → "Tańlawdı alıp taslaw"**: the button only un-ticks the selection; the old name looked like "delete".
+- **How to check:** Reestr → open a valid certificate → PDF: zoom in to 400 %, the letters stay sharp and can be selected.
+  Reestr → "Biykar etilgen" → Óshiriw on one row: it disappears; kegeyliqm.uz/verify still says cancelled for that number.
+
+## 2026-12-14 (6): Certificates: security line clear of the logos, audit fixes, Military design, night mode, one PDF for a class
+- **The bug:** since the certificate desk moved into the portal, the portal stylesheet's own `.mt` rule (margin-top 18px) also
+  hit the certificate's small security line (`.cert .mt`) and pushed the top line 5 mm down, into the school crest, the gold
+  rosette, the medal, the laurel wreath and the corner ornaments. Fixed in `_src/certs/cert.css` (`margin:0`); the line is back
+  just under the gold frame line on every design.
+- **Ribbon design:** the top line now starts after the corner sash, so it is no longer cut in the middle of a word.
+- **Modern design, Russian:** «СПЕЦИАЛИЗИРОВАННАЯ» was wider than the navy side panel; the school name there is a little smaller.
+- **Signature row:** with two long signatures the QR block could slide 9 mm to the right on verify/ but not on the desk; both
+  now lay the row out the same way (`min-width:0`).
+- **Text:** Karakalpak "Maqtaw qaǵazı" template said «a’lo bahalarǵa» (Uzbek word) → «ayrıqsha bahalarǵa».
+- **New design "Military" (Áskeriy)** (`military`): olive frame, eight-pointed star corners (the star of
+  Uzbekistan's emblem and of local ornament, not the five-pointed army star), and the badge of the "Watan súyenishi"
+  movement in the top right corner (picture given by the school: `photos/brand/vatan suyenshi emblema.jpg`, cut to the badge with CSS). New ready-made
+  template 🎖️ "Áskeriy jarıs jeńimpazı" (military-patriotic competition winner) in 4 languages, which uses it.
+- Second template 🪖 "Áskeriy jarıs qatnasıwshısı" (participant); the first one is now named "…jeńimpazı" (winner).
+- **Gold design:** the medal now hangs under the small top line instead of across it.
+- **Stamp guide** (dashed "M.O." circle): 18 mm and only 1 mm under the signature line, so it no longer crosses the director's name.
+- **Language switch** on the desk: each button fits its text ("Qaraqalpaqsha" was cut to "Qaraqalpaqsh").
+- **Night mode:** the desk page now follows the device's light/dark setting like the rest of the portal (`desk.css`, dark rules
+  at the end). The certificate itself stays on white paper on screen, in print and in the PDF.
+- **One PDF for many certificates:** after saving a list, "Barlıǵın bir PDF etip júklew"; in the register, tick several and
+  press "Bir PDF (n)". One page per certificate (`downloadAllPDF` in `desk.js`).
+- **Duplicate warning:** saving a certificate with the same name and reason as one already in the register (not cancelled or
+  revoked), or the same student twice in a list, asks first (`findDups`). Page-side only, no database change.
+- **Guard test:** `python3 portal/tests/ui/check_cert_layout.py` (144 layouts): fails if a portal style changes the certificate
+  layout, if the security line touches a logo/sash/medal, or if the stamp guide crosses a name.
+- Audit: 12 designs × 4 languages × 1/2/3 signatures × short/long texts + the 12 ready-made templates (336 layouts) checked
+  for overlaps, text outside the frame and cut text.
+- **How to check:** portal → Sertifikat beriw: pick "Is-ilajǵa qatnasıw" (Ribbon) — the small top line is clear of the crest,
+  the rosette and the sash. Pick 🎖️ "Áskeriy jarıs jeńimpazı" to see the new design. Switch the computer or phone to dark
+  mode: the desk turns dark, the certificate stays white. Paste 2–3 names in "Oqıwshılar dizimi", save, press the one-PDF
+  button. Save the same name and reason again: a warning appears. No database change.
+
 ## 2026-12-14 (5): Opportunities: add 1 (Blue Planet Awareness Contest)
 - **Blue Planet Awareness Contest 2027** (Bow Seat, formerly Ocean Awareness Contest; ages 11–18 worldwide, free; art, writing,
   poetry, film, music…; theme "Nature of Truth"; prizes $50–$1,000; entries in English or with an English translation):
