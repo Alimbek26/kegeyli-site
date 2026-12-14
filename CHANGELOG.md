@@ -8,6 +8,8 @@ Newest first. Each entry: what changed, and how to check it yourself.
   in the page's language ("LiveInternet: búgin saytqa kirgenler sanı", "LiveInternet: number of visitors today", …);
   the same words show when the mouse rests on it (before: English on every language). The counter itself did not change.
 - The link also got `rel="noopener"`, like the other links that open a new tab. Texts: `LVI_TXT` in `_src/build.py`.
+- Also saved the small card copy of the Hungary news photo (`photos/news/cards/news-2026-12-10-vengriya-hero.jpg`),
+  which the build makes by itself; it was the only card copy not yet kept in the repository. Nothing visible changed.
 - How to check: open https://kegeyliqm.uz/ru/ → scroll to the very bottom → rest the mouse on the small counter
   picture: "LiveInternet: число посетителей за сегодня". With a screen reader the link is read with that name.
 ## 2026-12-15 (agent): Partners: names in the page's language
