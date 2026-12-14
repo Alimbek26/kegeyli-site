@@ -2,6 +2,25 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-14 (8): Certificates: register book, certificate shown on the check page, cleaner Watan súyenishi badge
+- **Register book** (admins): Reestr → "📖 Reestr kitabı" → choose the year → the print window opens with every certificate of
+  that year except drafts (number, name, class, type, reason, date, status, stamped by), totals and a line for the
+  director's signature. A4 landscape, the heading row repeats on each page; choose "Save as PDF" for a PDF (`bookDialog`,
+  `printBook` in `desk.js`, styles `#print .book` in `desk.css`).
+- **Check page draws the certificate** (verify/): for a valid certificate with the right code, the page shows the
+  certificate itself as recorded in the register (same code as the desk, `CERT.fromRegister` in `cert.js`), inside a shadow
+  root so the website's styles cannot move it. Needs `portal/sql/75-cert-verify-preview.sql` (cert_verify also returns
+  class, design, signer and the desk's fixed texts). **75 is NOT run on the live database yet**: until it is, the page
+  works exactly as before, without the picture.
+- **Watan súyenishi badge**: the white background is cut away (`photos/brand/watan-suyenishi.png`), so the Military design is
+  back on cream paper and the fine background lines run behind the badge. The old `vatan suyenshi emblema.jpg` is no longer
+  used and can be deleted.
+- **School logo in PDFs**: on cream and gold paper the PDF showed a white square behind the logo (html2canvas cannot do the
+  CSS blend that hides it on screen). The white is now made see-through before the picture is taken (`clearWhite`).
+- **How to check:** Reestr → 📖 Reestr kitabı → print preview shows the list. Make a PDF of a Gold or Military certificate:
+  no white square around the logo or badge. After running 75: open a valid certificate's QR link, the certificate picture
+  appears under the details.
+
 ## 2026-12-14 (7): Certificates: PDF with real text, delete cancelled certificates, clearer "clear selection" button
 - **PDF with real text** (`_src/certs/pdftext.js`, `CERTPDF.make`): the frame, logos and QR stay a picture (250 dpi), every line
   of text is written on top as text in the certificate's own fonts (Noto Serif, Inter, Noto Sans Mono; static TTF from the
