@@ -2,6 +2,13 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-14 (23): Articles: one version of a translated article per page language
+
+- The daily article task publishes each article in four languages. The Articles page now lists only the version in the
+  page's language (English if there is none). Articles written in one language only are shown as before.
+- **How to check:** after the first four-language article, open /articles/, /en/articles/, /uz/articles/ and
+  /ru/articles/: the article appears once on each, in that language.
+
 ## 2026-12-14 (22): Tests: practice for term exams (stage 1: English, term 2, grades 5–11)
 
 - **Run first (in this order):** `portal/sql/79-tests.sql`, then `portal/sql/80-tests-english-term2.sql`, in the Supabase SQL

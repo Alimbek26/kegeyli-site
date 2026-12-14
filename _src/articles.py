@@ -117,7 +117,9 @@ function qs(){var o={};location.search.replace(/^\?/,'').split('&').forEach(func
 function link(q){var s=Object.keys(q).filter(function(k){return q[k]}).map(function(k){return encodeURIComponent(k)+'='+encodeURIComponent(q[k])}).join('&');return location.pathname+(s?'?'+s:'')}
 function go(q){history.pushState(null,'',link(q));route();window.scrollTo(0,0)}
 function norm(s){return String(s||'').toLowerCase().replace(/[áà]/g,'a').replace(/[ǵğ]/g,'g').replace(/[ıí]/g,'i').replace(/ń/g,'n').replace(/ó/g,'o').replace(/[úü]/g,'u').replace(/[ʻʼ‘’'`]/g,'')}
-function load(){if(LIST)return Promise.resolve(LIST);return rpc('art_public_list').then(function(l){LIST=l||[];return LIST})}
+/* translations are published in one transaction, so they share the time and category: list one, in the page language */
+function oneLang(L){var k={},o=[];L.forEach(function(p){var g=p.at+'|'+p.cat,i=k[g];if(i===undefined){k[g]=o.length;o.push(p)}else if(p.lang===D.lang||(p.lang==='en'&&o[i].lang!==D.lang))o[i]=p});return o}
+function load(){if(LIST)return Promise.resolve(LIST);return rpc('art_public_list').then(function(l){LIST=oneLang(l||[]);return LIST})}
 function meta(title,desc){document.title=title?title+' · '+BASE:BASE;var m=document.querySelector('meta[name=description]');if(m)m.content=desc||DESC0}
 function token(){var t=null;try{t=localStorage.getItem('ax-token')}catch(_){}if(!t){t='';for(var i=0;i<32;i++)t+='abcdefghijklmnopqrstuvwxyz0123456789'.charAt(Math.floor(Math.random()*36));try{localStorage.setItem('ax-token',t)}catch(_){}}return t}
 function myVote(id){try{return(JSON.parse(localStorage.getItem('ax-votes')||'{}'))[id]}catch(_){return undefined}}

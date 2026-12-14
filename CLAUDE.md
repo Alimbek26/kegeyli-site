@@ -99,7 +99,8 @@ the database schema or deleting data. Never commit secrets. Keep CHANGELOG.md up
 - **Articles** (professional guides, apart from the blog): portal `articles.html`/`articles.js` (labels `articles-i18n.js`, prefix `ax_`;
   styles `articles.css`, prefix `ax-`, editor reuses blog.css `bl-*` and blog labels `bl_t_*`), database `portal/sql/66-articles.sql`.
   Writers = staff + `article_writers` (`art_can_write()`); only the admin approves (`art_review`). Website page `_src/articles.py`
-  (articles/, prefix `ax-`, build alias `ART`) reads `art_public_list()`/`art_public_get()`, votes `art_vote()`. Topics + audiences
+  (articles/, prefix `ax-`, build alias `ART`) reads `art_public_list()`/`art_public_get()`, votes `art_vote()`. Translations inserted in one transaction share
+  `published_at` + category; the list shows one of them (`oneLang`). Topics + audiences
   in `portal/articles-core.js` (`ART`, shared, also inlined into the website); category ids must match the check in sql/66.
 - **Counsellor course**: `_src/course.py` (build alias `CRS`, prefix `ks-`, also reuses curricula `cu*` styles): hub `course/`
   (`LESSONS` list; lesson 1.1 is `curricula/`, which shows `course_badge()`), lesson 1.2 `course/admissions/` (`lesson()`).
