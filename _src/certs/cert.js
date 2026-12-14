@@ -4,7 +4,7 @@
    bg = the school emblem as a light watermark behind the text (default: on for the emblem designs)
    nl = no lead lines ("usı sertifikat penen sıylanadı" etc.), for letters of thanks */
 var CERT = (function () {
-  var NAVY = "#353E81", GOLD = "#B8913A";
+  var NAVY = "#353E81", GOLD = "#B8913A", OLIVE = "#3f4d24";
   var SCHOOL = {kaa: "KEGEYLI RAYONÍ QÁNIGELESTIRILGEN MEKTEBI", en: "KEGEYLI DISTRICT SPECIALIZED SCHOOL",
                 uz: "KEGEYLI TUMAN IXTISOSLASHTIRILGAN MAKTABI", ru: "КЕГЕЙЛИЙСКАЯ РАЙОННАЯ СПЕЦИАЛИЗИРОВАННАЯ ШКОЛА"};
   var REGION = {kaa: "Qaraqalpaqstan Respublikası", en: "Republic of Karakalpakstan, Uzbekistan",
@@ -57,7 +57,8 @@ var CERT = (function () {
     {id: "ribbon", name: "Ribbon", hint: "Corner ribbon and gold rosette"},
     {id: "laurel", name: "Laurel", hint: "Gold laurel wreath, for winners"},
     {id: "ornament", name: "Ornament", hint: "Geometric ornament border, for honour certificates"},
-    {id: "stars", name: "Stars", hint: "Bright stars, for younger students"}
+    {id: "stars", name: "Stars", hint: "Bright stars, for younger students"},
+    {id: "military", name: "Military", hint: "Olive frame, eight-pointed stars and the Watan súyenishi badge, for military-patriotic competitions"}
   ];
   var TPLS = DESIGNS.map(function (x) { return x.id; });
   var BG_ON = {emblem: 1, minimal: 1, ribbon: 1, laurel: 1, ornament: 1};   // designs that show the emblem watermark unless switched off
@@ -164,6 +165,20 @@ var CERT = (function () {
     return '<svg viewBox="0 0 100 130" aria-hidden="true"><path d="M30 70 18 126l14-9 9 13 10-52z" fill="' + NAVY + '"/><path d="M70 70l12 56-14-9-9 13-10-52z" fill="#4b55a0"/>' +
       '<polygon points="' + pts + '" fill="' + GOLD + '"/><circle cx="50" cy="46" r="33" fill="#fffaf0"/><circle cx="50" cy="46" r="30" fill="none" stroke="' + GOLD + '" stroke-width="1.2"/></svg>';
   }
+  // military design: eight-pointed star (the star of Uzbekistan's emblem and of local ornament) in corner brackets
+  function star8(cx, cy, r, fill) {
+    var p = "";
+    for (var i = 0; i < 16; i++) { var a = -Math.PI / 2 + i * Math.PI / 8, q = i % 2 ? r * .765 : r; p += (cx + Math.cos(a) * q).toFixed(2) + "," + (cy + Math.sin(a) * q).toFixed(2) + " "; }
+    return '<polygon points="' + p + '" fill="' + fill + '"/>';
+  }
+  function milCorner() {
+    return '<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M2 38V2h36" fill="none" stroke="' + OLIVE + '" stroke-width="2.4"/>' +
+      '<path d="M8.5 38V8.5H38" fill="none" stroke="' + GOLD + '" stroke-width="1"/>' + star8(19.5, 19.5, 6, GOLD) + "</svg>";
+  }
+  // badge of the "Watan súyenishi" movement (picture given by the school, white background; 1024 px, the badge itself is
+  // the part 124..856 x 74..897, cut out with CSS in cert.css)
+  var MIL_EMB = "/photos/brand/vatan_suyenshi_emblema.jpg";
+  function milBadge() { return '<div class="mle"><img src="' + MIL_EMB + '" alt="Watan súyenishi"></div>'; }
   function micro(d) {
     var s = ("KEGEYLI QM · " + (d.id || "KQM") + " · KEGEYLIQM.UZ/VERIFY · ").repeat(14);
     return '<div class="mt mt-t">' + s + '</div><div class="mt mt-b">' + s + "</div>";
@@ -173,7 +188,7 @@ var CERT = (function () {
     o = o || {};
     d.lang = TX.title[d.lang] ? d.lang : "kaa";
     var L = d.lang, tpl = TPLS.indexOf(d.tpl) >= 0 ? d.tpl : "classic", el = document.createElement("div");
-    var bg = d.bg == null ? !!BG_ON[tpl] : !!d.bg, gold = tpl == "gold" || tpl == "laurel", plain = tpl == "minimal" || tpl == "stars";
+    var bg = d.bg == null ? !!BG_ON[tpl] : !!d.bg, gold = tpl == "gold" || tpl == "laurel", mil = tpl == "military", plain = tpl == "minimal" || tpl == "stars";
     el.className = "cert cert-" + tpl + " lang-" + L + (bg ? " has-emb" : "");
     var signers = d.signers == 1 ? [["dir"]] : (d.signers == 3 || d.signers == 2) && d.tName ? [["tch"], ["dir"]] : [["csl"], ["dir"]];   // 2 = director + a leader (or the counselor by default)   // the director signs on the right
     var sig = signers.map(function (s, i) {
@@ -203,7 +218,7 @@ var CERT = (function () {
           '<i>' + TX.verify[L] + ":<br>kegeyliqm.uz/verify</i></div></div>" +
       "</div>";
     var inner;
-    var emb = bg ? '<img class="emb" src="' + (gold ? EMB.gold : EMB.navy) + '" alt="">' : "";
+    var emb = bg ? '<img class="emb" src="' + (gold || mil ? EMB.gold : EMB.navy) + '" alt="">' : "";
     if (tpl == "minimal") {
       inner = '<div class="mbar"></div><div class="mn"><div class="hd">' + logo + "<div>" + head + "</div></div>" + core + foot + "</div>";
     } else if (tpl == "ornament") {
@@ -220,12 +235,13 @@ var CERT = (function () {
       var hd = tpl == "laurel" ? '<div class="hd"><div class="wr">' + laurel(GOLD) + logo + "</div><div>" + head + "</div></div>"
                                  : '<div class="hd">' + logo + "<div>" + head + "</div></div>";
       inner = '<div class="fr"></div><div class="fr2"></div>' +
-        (tpl == "ribbon" ? "" : ["tl", "tr", "bl", "br"].map(function (c) { return '<div class="cn cn-' + c + '">' + corner(gold ? GOLD : NAVY) + "</div>"; }).join("")) +
+        (tpl == "ribbon" ? "" : (mil ? ["tl", "bl", "br"] : ["tl", "tr", "bl", "br"]).map(function (c) { return '<div class="cn cn-' + c + '">' + (mil ? milCorner() : corner(gold ? GOLD : NAVY)) + "</div>"; }).join("")) +
+        (mil ? milBadge() : "") +
         (tpl == "gold" ? '<div class="md">' + medal() + "</div>" : "") +
         (tpl == "ribbon" ? '<div class="rb"><span>KEGEYLI QM</span></div><div class="rs2">' + rosette() + '<img src="' + EMB.navy + '" alt=""></div>' : "") +
         '<div class="mn">' + hd + core + foot + "</div>";
     }
-    el.innerHTML = (plain ? "" : guilloche(gold ? GOLD : NAVY)) + emb + micro(d) + inner +
+    el.innerHTML = (plain ? "" : guilloche(gold ? GOLD : mil ? OLIVE : NAVY)) + emb + micro(d) + inner +
       (d.sample ? '<div class="wm">' + TX.sample[L] + "</div>" : "");
     return el;
   }
@@ -248,5 +264,5 @@ var CERT = (function () {
   return {render: render, fit: fit, TX: TX, SUB: SUB, IDEAS: IDEAS, DESIGNS: DESIGNS, verifyUrl: verifyUrl, fmtDate: fmtDate,
           setTexts: setTexts, defaults: defaults, school: function (l) { return SCHOOL[l]; }, region: function (l) { return REGION[l]; },
           portrait: function (d) { return d && d.tpl == "portrait"; }, setLogo: function (u) { LOGO = u; },
-          bgDefault: function (tpl) { return !!BG_ON[tpl]; }, setEmblem: function (navy, gold) { EMB = {navy: navy, gold: gold || navy}; }};
+          bgDefault: function (tpl) { return !!BG_ON[tpl]; }, setEmblem: function (navy, gold) { EMB = {navy: navy, gold: gold || navy}; }, setMilBadge: function (u) { MIL_EMB = u; }};
 })();
