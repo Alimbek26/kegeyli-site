@@ -165,7 +165,9 @@
     return {tpl: tpl, signers: p[1] == "1" ? 1 : p[1] == "3" ? 3 : 2, mark: p[2] !== "0", title: p[3] || "", sub: p[4] || "",
             bg: p[5] == "1" ? true : p[5] == "0" ? false : CERT.bgDefault(tpl), nl: p[6] == "1"};
   }
-  function certData(c) { var t = unpackTpl(c.tpl); return withTeacher(Object.assign(t, {lang: c.lang || "kaa", type: c.type, name: c.name, cls: c.cls, reason: c.reason, date: c.date, id: c.id, code: c.code, by: c.by})); }
+  function certData(c) { var t = unpackTpl(c.tpl); return withTeacher(Object.assign(t, {lang: c.lang || "kaa", type: c.type, name: c.name, cls: c.cls, reason: c.reason, date: c.date, id: c.id, code: c.code, by: c.by, void: dead(c) ? c.status : ""})); }
+  // a cancelled or revoked certificate is never printed or downloaded as a normal one: only as an archive copy with a mark across it
+  function dead(c) { return c.status == "Cancelled" || c.status == "Revoked"; }
   function designs() { return [["classic", T("d_classic"), T("d_classic_h")], ["modern", T("d_modern"), T("d_modern_h")], ["gold", T("d_gold"), T("d_gold_h")], ["uni", T("d_uni"), T("d_uni_h")], ["portrait", T("d_portrait"), T("d_portrait_h")],
     ["emblem", T("d_emblem"), T("d_emblem_h")], ["minimal", T("d_minimal"), T("d_minimal_h")], ["ribbon", T("d_ribbon"), T("d_ribbon_h")], ["laurel", T("d_laurel"), T("d_laurel_h")], ["ornament", T("d_ornament"), T("d_ornament_h")], ["stars", T("d_stars"), T("d_stars_h")], ["military", T("d_military"), T("d_military_h")]]; }
   var TPLS = CERT.DESIGNS.map(function (x) { return x.id; });
@@ -642,18 +644,19 @@
   function find(id) { return REG.all.filter(function (y) { return y.id == id; })[0]; }
   function selBar() {
     var s = Object.keys(REG.sel).map(function (k) { return REG.sel[k]; }), drafts = s.filter(function (x) { return x.status == "Draft"; }),
-        dead = s.filter(function (x) { return x.status == "Cancelled"; });
+        gone = s.filter(function (x) { return x.status == "Cancelled"; }), live = s.filter(function (x) { return !dead(x); });
     $("#r-sel").innerHTML = s.length ? '<div class="selbar"><b>' + T("selected", {n: s.length}) + "</b>" +
-      '<button class="btn sm alt" id="s-print">' + T("sel_print", {n: s.length}) + "</button>" +
-      (s.length > 1 ? '<button class="btn sm alt" id="s-pdf">' + T("sel_pdf", {n: s.length}) + "</button>" : "") +
+      (live.length ? '<button class="btn sm alt" id="s-print">' + T("sel_print", {n: live.length}) + "</button>" : "") +
+      (live.length > 1 ? '<button class="btn sm alt" id="s-pdf">' + T("sel_pdf", {n: live.length}) + "</button>" : "") +
       (drafts.length && API.admin() ? '<button class="btn sm ok" id="s-conf">' + T("sel_conf", {n: drafts.length}) + "</button>" : "") +
-      (dead.length && API.admin() ? '<button class="btn sm bad" id="s-del">' + T("sel_del", {n: dead.length}) + "</button>" : "") +
-      '<button class="btn sm alt" id="s-clear">' + T("sel_clear") + "</button></div>" : "";
+      (gone.length && API.admin() ? '<button class="btn sm bad" id="s-del">' + T("sel_del", {n: gone.length}) + "</button>" : "") +
+      '<button class="btn sm alt" id="s-clear">' + T("sel_clear") + "</button>" +
+      (live.length < s.length ? '<span class="selnote">' + T("sel_dead", {n: s.length - live.length}) + "</span>" : "") + "</div>" : "";
     if (!s.length) return;
-    $("#s-print").onclick = function () { printCerts(s.map(certData)); };
-    if ($("#s-pdf")) $("#s-pdf").onclick = function () { downloadAllPDF(s.map(certData), this); };
+    if ($("#s-print")) $("#s-print").onclick = function () { printCerts(live.map(certData)); };
+    if ($("#s-pdf")) $("#s-pdf").onclick = function () { downloadAllPDF(live.map(certData), this); };
     $("#s-clear").onclick = function () { REG.sel = {}; drawList(); };
-    if ($("#s-del")) $("#s-del").onclick = function () { askDelete(dead); };
+    if ($("#s-del")) $("#s-del").onclick = function () { askDelete(gone); };
     if ($("#s-conf")) $("#s-conf").onclick = function () { bulkConfirm(drafts); };
   }
   function replace(cert) { REG.all = REG.all.map(function (x) { return x.id == cert.id ? cert : x; }); delete REG.sel[cert.id]; drawList(); }
@@ -686,8 +689,10 @@
         "</dd><dt>" + T("k_by") + "</dt><dd>" + esc(x.by || "—") + "</dd><dt>" + T("k_created") + "</dt><dd>" + esc(x.created || "—") + "</dd><dt>" + T("k_stamped") + "</dt><dd>" + esc(x.stamped || "—") + (x.confirmedBy ? " · " + esc(x.confirmedBy) : "") +
         "</dd><dt>" + T("k_pub") + "</dt><dd>" + (x.pub ? T("yes") : "—") + "</dd><dt>" + T("k_photo") + "</dt><dd>" + (x.photo ? '<a href="' + esc(x.photo) + '" target="_blank" rel="noopener">' + T("open") + "</a>" : "—") +
         "</dd><dt>" + T("k_note") + "</dt><dd>" + esc(x.notes || "—") + "</dd><dt>" + T("k_snote") + "</dt><dd>" + esc(x.note || "—") + "</dd></dl>" +
-        (x.status == "Valid" ? '<div class="acts"><button class="btn sm alt" id="dd-link">🔗 ' + T("a_link") + "</button></div>" : ""), [{label: T("close"), cls: "alt"}]);
+        (x.status == "Valid" ? '<div class="acts"><button class="btn sm alt" id="dd-link">🔗 ' + T("a_link") + "</button></div>" : "") +
+        (dead(x) && x.name != "—" ? '<div class="acts"><button class="btn sm alt" id="dd-arch">🗄 ' + T("a_archive") + '</button></div><p class="hint">' + T("a_archive_h") + "</p>" : ""), [{label: T("close"), cls: "alt"}]);
       if ($("#dd-link", d)) $("#dd-link", d).onclick = function () { copyLink(x); };
+      if ($("#dd-arch", d)) $("#dd-arch", d).onclick = function () { d.close(); printCerts([certData(x)]); };
     },
     confirm: function (x) {
       var photo = null;

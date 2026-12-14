@@ -2,6 +2,17 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-14 (10): Certificates: cancelled and revoked certificates cannot be printed as normal ones
+
+- **What**: a cancelled or revoked certificate could still be printed or saved as PDF from the selection bar and looked valid on paper.
+  Now "Print" and "One PDF" in the selection bar take only drafts and valid certificates, and a note says how many were left out.
+  In "Details" of a cancelled / revoked certificate there is a new button "Archive copy (marked)": it prints the certificate with a
+  large red mark across it (BIYKAR ETILGEN / BIYKARLANǴAN, in the certificate's own language).
+- **Files**: `_src/certs/desk.js` (`dead()`, `certData` sets `void`, `selBar`, `ACT.details`), `_src/certs/cert.js` (`TX.voidC`/`voidR`,
+  `.wm-void`), `_src/certs/cert.css`, `_src/certs/desk.css`, `_src/certs/i18n.js` (`a_archive`, `a_archive_h`, `sel_dead`). No database change.
+- **How to check**: Certificate desk → Register → "All". Tick a valid and a cancelled certificate: the Print button counts only the valid
+  one. Open "Details" of the cancelled one → "Archive copy (marked)" → the print preview shows the red mark.
+
 ## 2026-12-14 (9): Opportunities: add 1 (NSS Space Settlement Contest)
 - **NSS Space Settlement Contest** (National Space Society; students up to grade 12 worldwide, ages 11–18; alone or in teams;
   design a settlement in orbit: design, research, essay, model or art, one PDF up to 50 pages; entry $15, waived in hardship;

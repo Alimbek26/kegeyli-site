@@ -50,6 +50,9 @@
 .cert .vt span{display:block;font:700 3.4mm/1.25 "Noto Sans Mono",Menlo,Consolas,monospace;color:var(--ink);margin-bottom:.8mm;letter-spacing:.15mm}
 .cert .vt i{display:block;font-style:normal;margin-top:.4mm}
 .cert .wm{position:absolute;inset:0;display:grid;place-items:center;font:700 42mm/1 Inter,Arial,sans-serif;color:rgba(200,40,50,.10);transform:rotate(-24deg);pointer-events:none;letter-spacing:6mm}
+/* archive copy of a cancelled / revoked certificate: the mark must be impossible to miss or to crop away */
+.cert .wm-void{font-size:24mm;letter-spacing:2mm;white-space:nowrap;color:rgba(200,30,40,.55);z-index:9;text-shadow:0 0 1.2mm #fff}
+.cert-portrait .wm-void{font-size:19mm;letter-spacing:1.4mm}
 /* gold award */
 .cert-gold{background:#fffaf0}
 .cert-gold .fr{border-color:var(--gold);border-width:1.6mm}

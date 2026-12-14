@@ -1,6 +1,6 @@
 /* Certificate renderer: builds one A4 landscape certificate as HTML.
    CERT.render(data, opts) -> HTMLElement (.cert, 297 x 210 mm)
-   data: {lang, tpl, type, title, sub, name, cls, reason, date, id, code, signers, mark, sample, bg}
+   data: {lang, tpl, type, title, sub, name, cls, reason, date, id, code, signers, mark, sample, void, bg}
    bg = the school emblem as a light watermark behind the text (default: on for the emblem designs)
    nl = no lead lines ("usı sertifikat penen sıylanadı" etc.), for letters of thanks */
 var CERT = (function () {
@@ -21,6 +21,9 @@ var CERT = (function () {
     verify:  {kaa: "Haqıyqıylıǵın tekseriw", en: "Verify this certificate", uz: "Haqiqiyligini tekshirish", ru: "Проверка подлинности"},
     seal:    {kaa: "M.O.", en: "SEAL", uz: "M.O‘.", ru: "М.П."},
     sample:  {kaa: "NAMUNA", en: "SAMPLE", uz: "NAMUNA", ru: "ОБРАЗЕЦ"},
+    // printed across an archive copy of a certificate that is no longer valid (desk.js certData sets d.void)
+    voidC:   {kaa: "BIYKAR ETILGEN", en: "CANCELLED", uz: "BEKOR QILINGAN", ru: "АННУЛИРОВАН"},
+    voidR:   {kaa: "BIYKARLANǴAN", en: "REVOKED", uz: "BEKOR QILINGAN", ru: "ОТОЗВАН"},
     dirRole: {kaa: "Mektep direktorı", en: "School Director", uz: "Maktab direktori", ru: "Директор школы"},
     dirName: {kaa: "F. Nizamatdinova", en: "F. Nizamatdinova", uz: "F. Nizamatdinova", ru: "Ф. Низаматдинова"},
     cslRole: {kaa: "Mektep másláhátshisi", en: "School Counselor", uz: "Maktab maslahatchisi", ru: "Школьный консультант"},
@@ -241,7 +244,7 @@ var CERT = (function () {
         '<div class="mn">' + hd + core + foot + "</div>";
     }
     el.innerHTML = (plain ? "" : guilloche(gold ? GOLD : mil ? OLIVE : NAVY)) + emb + micro(d) + inner +
-      (d.sample ? '<div class="wm">' + TX.sample[L] + "</div>" : "");
+      (d.void ? '<div class="wm wm-void">' + (d.void == "Revoked" ? TX.voidR : TX.voidC)[L] + "</div>" : d.sample ? '<div class="wm">' + TX.sample[L] + "</div>" : "");
     return el;
   }
   // Certificate data from a register row, for pages that have no desk (the public check page verify/).
