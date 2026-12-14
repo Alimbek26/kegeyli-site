@@ -351,3 +351,9 @@ dialog.lt-dlg::backdrop { background: rgba(8, 25, 32, .5); backdrop-filter: blur
 .lt-mc-t small { color: var(--soft); font-size: 12.5px; }
 .lt-mc-row .btn { flex: none; align-self: center; }
 .lt-mc-pg { flex: none; align-self: center; font-size: 12.5px; font-weight: 600; color: var(--soft); white-space: nowrap; }
+
+/* the writer saves by itself (letters-docs.js) */
+.lt-as { flex: 1; min-width: 0; align-self: center; text-align: center; font-size: 12.5px; color: var(--soft); }
+.lt-as-fail { color: var(--red); font-weight: 600; }
+.lt-as-found { align-items: center; flex-wrap: wrap; }
+.lt-as-found span { flex: 1; min-width: 160px; }

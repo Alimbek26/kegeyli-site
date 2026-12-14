@@ -4,6 +4,8 @@
 // PDFs are made in the browser with pdf-lib + fontkit and Liberation Serif (Times New Roman look, has ǵ ń ı ú).
 // Used by letters.js: LD.openWriter(letter, { onPdf(file) }), LD.KINDS. Labels lt_w_* in letters-i18n.js.
 // Before a letter becomes a PDF its text goes through the mistake check in letters-check.js (LMC).
+// The writer saves the draft by itself (2.5 s after the last change, and when it is closed) and keeps a spare copy of
+// unsaved text in localStorage (`lt-draft-<letter>-<user>`) until the database has it. Labels lt_as_*, styles lt-as.
 const LD = (() => {
   const PDFLIB = 'https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/+esm';
   const FONTKIT = 'https://cdn.jsdelivr.net/npm/@pdf-lib/fontkit@1.1.1/+esm';
@@ -250,7 +252,17 @@ const LD = (() => {
   }
 
   /* ---------- the writer window ---------- */
-  async function openWriter(x, { onPdf, student, cls, teacherName, teacherJob, outline, apps, describe, check }) {
+  // spare copy of unsaved text on this device (one per letter and person), removed as soon as the draft is in the database
+  const spareKey = (id) => `lt-draft-${id}-${ME.user.id}`;
+  const spare = {
+    get(id) { try { return JSON.parse(localStorage.getItem(spareKey(id)) || 'null'); } catch { return null; } },
+    set(id, v) { try { localStorage.setItem(spareKey(id), JSON.stringify({ at: Date.now(), v })); } catch { /* private mode or full: the database copy is the real one */ } },
+    drop(id) { try { localStorage.removeItem(spareKey(id)); } catch { /* same */ } }
+  };
+  const hhmm = (d) => new Date(d).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false });
+
+  async function openWriter(x, opts) {
+    const { onPdf, student, cls, teacherName, teacherJob, outline, apps, describe, check, _spare } = opts;
     const kind = x.kind || 'teacher', isLetter = kind === 'teacher' || kind === 'counselor';
     const [dr, sg, others] = await Promise.all([
       sb.from('uni_letter_drafts').select('*').eq('letter_id', x.id).maybeSingle(),
@@ -260,7 +272,8 @@ const LD = (() => {
     ]);
     if (dr.error && !/does not exist|not found/i.test(dr.error.message || '')) toast(niceError(dr.error), 'err');
     let SIG = sg.data || null;
-    const D = dr.data?.data || {}, body0 = dr.data?.body;
+    // _spare: the writer was reopened with the unsaved copy from this device instead of the saved draft
+    const D = _spare ? _spare.v : dr.data?.data || {}, body0 = _spare ? _spare.v.body ?? _spare.v.comments : dr.data?.body;
     const myName = teacherName || ME.profile.full_name || '';
     const years = D.years || [9, 10, 11];
     let lang = TXT[D.lang] ? D.lang : 'en';
@@ -313,10 +326,12 @@ const LD = (() => {
       ${form}
       <p class="err" hidden></p>
       <div class="lt-dlg-f"><button type="button" class="btn ghost" id="wSave">${icon('check', 15)} ${esc(t('lt_w_save'))}</button>
+        <small class="lt-as" id="wAuto" aria-live="polite"></small>
         <button type="submit" class="btn" id="wMake">${icon('shield', 15)} ${esc(t('lt_w_make'))}</button></div></form>`;
     document.body.appendChild(d);
     d.addEventListener('close', () => d.remove());
-    d.addEventListener('click', (e) => { if (e.target.closest('[data-close]')) d.close(); });
+    d.addEventListener('click', (e) => { if (e.target.closest('[data-close]')) leave(); });
+    d.addEventListener('cancel', (e) => { e.preventDefault(); leave(); });   // Esc
     d.showModal();
     const q = (s) => $q(d, s), err = q('.err');
 
@@ -372,15 +387,57 @@ const LD = (() => {
         rate: Object.fromEntries([...d.querySelectorAll('[data-rate]')].map(s => [s.dataset.rate, s.value]).filter(([, r]) => r)) });
       return v;
     };
-    const save = async () => {
-      const v = values(), body = v.body ?? v.comments ?? null;
-      const data = { ...v }; delete data.body; delete data.comments; delete data.date;   // lang stays in the draft
-      const { error } = await sb.from('uni_letter_drafts').upsert({ letter_id: x.id, body, data }, { onConflict: 'letter_id' });
-      if (error) throw error;
-      return v;
+    /* ----- nothing gets lost: the draft saves itself, a spare copy stays on this device, closing saves first ----- */
+    const snap = () => { const v = values(); delete v.date; return JSON.stringify(v); };
+    let clean = _spare ? null : snap(), asTimer = 0, spTimer = 0, chain = Promise.resolve(), gone = false;
+    const dirty = () => !gone && snap() !== clean;
+    const mark = (state, at) => { const el = q('#wAuto'); if (!el) return; el.className = 'lt-as' + (state === 'fail' ? ' lt-as-fail' : '');
+      el.textContent = state === 'saving' ? t('lt_as_saving') : state === 'saved' ? t('lt_as_saved', { t: hhmm(at || Date.now()) }) : state === 'fail' ? t('lt_as_fail') : ''; };
+    const save = () => {   // one save at a time, in order
+      const run = async () => {
+        const v = values(), body = v.body ?? v.comments ?? null, was = snap();
+        const data = { ...v }; delete data.body; delete data.comments; delete data.date;   // lang stays in the draft
+        const { error } = await sb.from('uni_letter_drafts').upsert({ letter_id: x.id, body, data }, { onConflict: 'letter_id' });
+        if (error) throw error;
+        clean = was; spare.drop(x.id); if (!gone) { mark('saved'); if (snap() !== was) spare.set(x.id, values()); }
+        return v;
+      };
+      const p = chain.then(run, run); chain = p.catch(() => {}); return p;
     };
+    const auto = async () => { clearTimeout(asTimer); if (!dirty()) return true; mark('saving');
+      try { await save(); return true; } catch (er) { console.warn('draft', er); if (!gone) { spare.set(x.id, values()); mark('fail'); } return false; } };
+    const touched = () => {
+      clearTimeout(spTimer); spTimer = setTimeout(() => { if (dirty()) spare.set(x.id, values()); }, 400);
+      clearTimeout(asTimer); asTimer = setTimeout(auto, 2500);
+    };
+    d.addEventListener('input', touched); d.addEventListener('change', touched); d.addEventListener('click', (e) => { if (e.target.closest('button')) setTimeout(() => { if (dirty()) touched(); }, 0); });
+    const onHide = () => { if (document.visibilityState === 'hidden' && dirty()) { spare.set(x.id, values()); auto(); } };
+    const onUnload = (e) => { if (dirty()) { spare.set(x.id, values()); e.preventDefault(); e.returnValue = ''; } };
+    document.addEventListener('visibilitychange', onHide); window.addEventListener('beforeunload', onUnload);
+    const finish = () => { gone = true; clearTimeout(asTimer); clearTimeout(spTimer); document.removeEventListener('visibilitychange', onHide); window.removeEventListener('beforeunload', onUnload); };
+    d.addEventListener('close', finish);
+    let leaving = false;
+    async function leave() {   // ✕ or Esc: save first; ask only when the save did not work
+      if (leaving) return; leaving = true;
+      try {
+        if (dirty()) { const saved = await auto(); if (saved) toast(t('lt_w_saved')); else if (!(await ask(t('lt_as_close_q'), { danger: true, ok: t('lt_as_close_yes') }))) return; }
+        d.close();
+      } finally { leaving = false; }
+    }
+    // an unsaved copy from an earlier visit on this device (newer than the saved draft): offer it once
+    const old = _spare ? null : spare.get(x.id);
+    if (old && old.v && (() => { const v = { ...old.v }; delete v.date; return JSON.stringify(v) !== clean; })() && !(dr.data?.updated_at && new Date(dr.data.updated_at).getTime() > old.at)) {
+      const bar = document.createElement('p'); bar.className = 'lt-tip lt-as-found';
+      bar.innerHTML = `${icon('clock', 15)} <span>${esc(t('lt_as_found', { t: fmtDateTime(new Date(old.at).toISOString()) }))}</span>
+        <button type="button" class="btn sm" data-as="back">${esc(t('lt_as_restore'))}</button><button type="button" class="btn ghost sm" data-as="drop">${esc(t('lt_as_drop'))}</button>`;
+      q('.lt-langbar').before(bar);
+      bar.querySelector('[data-as="drop"]').onclick = () => { spare.drop(x.id); bar.remove(); };
+      bar.querySelector('[data-as="back"]').onclick = () => { finish(); d.close(); openWriter(x, { ...opts, _spare: old }); };
+    } else if (old && !_spare) spare.drop(x.id);
+    if (_spare) { toast(t('lt_as_restored')); touched(); }
+
     const showErr = (m) => { err.textContent = m; err.hidden = !m; };
-    q('#wSave').onclick = async (e) => { const b = e.currentTarget; b.disabled = true; try { await save(); toast(t('lt_w_saved')); } catch (er) { showErr(niceError(er)); } b.disabled = false; };
+    q('#wSave').onclick = async (e) => { const b = e.currentTarget; b.disabled = true; clearTimeout(asTimer); try { await save(); toast(t('lt_w_saved')); } catch (er) { spare.set(x.id, values()); mark('fail'); showErr(niceError(er)); } b.disabled = false; };
     q('form').onsubmit = async (e) => {
       e.preventDefault(); showErr('');
       const b = q('#wMake'), v = values();
@@ -398,7 +455,8 @@ const LD = (() => {
       }
       b.disabled = true; b.innerHTML = `<span class="lt-spin"></span> ${esc(t('lt_stamping'))}`;
       try {
-        await save().catch(() => {});   // the PDF is still made if the draft cannot be saved
+        clearTimeout(asTimer);
+        await save().catch(() => { spare.set(x.id, values()); });   // the PDF is still made if the draft cannot be saved
         const bytes = await (kind === 'transcript' ? transcriptPdf(v, SIG) : kind === 'school_report' ? reportPdf(v, SIG) : letterPdf(v, SIG));
         d.close();
         onPdf(new File([bytes], `letter-${x.id}.pdf`, { type: 'application/pdf' }));

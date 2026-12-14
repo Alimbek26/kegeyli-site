@@ -21,6 +21,12 @@ DESC = L("Mektep saytındaǵı eń sońǵı jańalıqlar: jańa betler, jańalı
 # (date, link sub ("#search" opens the search), title x4, text x4)
 UPDATES = [
  ("2026-12-14", "",
+  L("Usınıs xatları: jazılǵan tekst endi joǵalmaydı", "Recommendation letters: written text is no longer lost", "Tavsiyanomalar: yozilgan matn endi yo‘qolmaydi", "Рекомендательные письма: написанный текст больше не теряется"),
+  L("Portalda xat jazǵanda joybar ózi saqlanadı («Saqlandı 14:32»), aynanı japqanda da saqlanadı. Internet úzilse, tekst usı qurılmada qaladı hám keyingi sapar qaytarıw usınıladı.",
+    "When a letter is written in the portal, the draft now saves itself (“Saved 14:32”) and is saved when the window is closed. If the internet drops, the text stays on the device and is offered back next time.",
+    "Portalda xat yozilganda qoralama o‘zi saqlanadi («Saqlandi 14:32»), oyna yopilganda ham saqlanadi. Internet uzilsa, matn shu qurilmada qoladi va keyingi safar qaytarish taklif qilinadi.",
+    "Когда письмо пишут в портале, черновик теперь сохраняется сам («Сохранено 14:32») и при закрытии окна. Если пропал интернет, текст остаётся на устройстве, и в следующий раз его предложат вернуть.")),
+ ("2026-12-14", "",
   L("Usınıs xatları: júklengen PDF te tekseriledi", "Recommendation letters: uploaded PDFs are checked too", "Tavsiyanomalar: yuklangan PDF ham tekshiriladi", "Рекомендательные письма: загруженные PDF тоже проверяются"),
   L("Muǵallim tayar PDF júklegende de portal onıń tekstin oqıp, basqa oqıwshınıń atı yamasa universiteti bar-joǵın tekseredi hám betin kórsetedi. Fayl hesh jerge jiberilmeydi; skaner etilgen PDF ushın eskertiw shıǵadı.",
     "When a teacher uploads a ready PDF, the portal now reads its text too and looks for another student’s name or university, with the page number. The file is not sent anywhere; a scanned PDF gets a note instead.",
@@ -500,6 +506,7 @@ UPDATES = [
 #   img = picture in photos/whatsnew/ (main updates only)
 # New entries: add the title here too (otherwise it is a small update for everyone).
 META = {
+ "Recommendation letters: written text is no longer lost": dict(a="t"),
  "Recommendation letters: uploaded PDFs are checked too": dict(a="t"),
  "Recommendation letters: a mistake check before the PDF": dict(a="t"),
  "New page: Games — 5 games": dict(m=1, a="ps", img="games"),
