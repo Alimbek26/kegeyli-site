@@ -76,7 +76,7 @@ def check_page(path, must=None):
         if must == "</html>":
             if len(body) < 800:
                 return "is almost empty (%d bytes)" % len(body)
-            m = re.search(rb"<title>\s*([^<]*)</title>", body)
+            m = re.search(rb"<title\b[^>]*>\s*([^<]*)</title>", body, re.I)
             if not m or not m.group(1).strip():
                 return "has no title"
         if sec > SLOW_S:
