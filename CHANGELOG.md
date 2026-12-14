@@ -2,6 +2,13 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-14 (9): Opportunities: add 1 (NSS Space Settlement Contest)
+- **NSS Space Settlement Contest** (National Space Society; students up to grade 12 worldwide, ages 11–18; alone or in teams;
+  design a settlement in orbit: design, research, essay, model or art, one PDF up to 50 pages; entry $15, waived in hardship;
+  $5,000 Herman Rubin scholarship + $500 prizes, certificate for everyone): deadline 15 February 2027 (02:00 PST = 15:00 Tashkent),
+  *expected*: nss.org says "opens each December, deadline February 15" without naming the year. Help link goes to our space/ corner.
+- **How to check:** kegeyliqm.uz/opportunities/#nssspace (all 4 languages).
+
 ## 2026-12-14 (8): Certificates: register book, certificate shown on the check page, cleaner Watan súyenishi badge
 - **Register book** (admins): Reestr → "📖 Reestr kitabı" → choose the year → the print window opens with every certificate of
   that year except drafts (number, name, class, type, reason, date, status, stamped by), totals and a line for the
