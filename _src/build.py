@@ -8,6 +8,10 @@ Edit texts in _src/texts.py, then run this script again.
 import json, os, sys, collections
 sys.path.insert(0, os.path.dirname(__file__))
 from texts import T, ORDER, MAIN
+import certcount as CCT
+# the certificate figure (3rd result tile) follows the portal's student certificates, not a typed number
+for _k, _l in enumerate(ORDER):
+    T[_l]["results"][2] = (str(CCT.TOTAL), CCT.LABEL[_k])
 import partners as PT
 import about as AU
 import news as NW
@@ -1764,10 +1768,10 @@ VIDEO_TXT = {
 THEMETXT = {"kaa": "Jaqtı yamasa qarańǵı tema", "en": "Light or dark theme", "uz": "Yorug‘ yoki qorong‘i mavzu", "ru": "Светлая или тёмная тема"}
 SKIPTXT = {"kaa": "Tiykarǵı mazmunǵa ótiw", "en": "Skip to main content", "uz": "Asosiy mazmunga o‘tish", "ru": "Перейти к основному содержанию"}
 
-HPROOF = {"kaa": ("pitkeriwshi joqarı oqıw orınlarında", "ChSB sapa kórsetkishi", "milliy sertifikat imtihanı, 2025/2026"),
-          "en": ("of graduates go on to university", "ChSB quality rate", "national certificate exams, 2025/26"),
-          "uz": ("bitiruvchilar oliygohlarda", "ChSB sifat ko‘rsatkichi", "milliy sertifikat imtihoni, 2025/2026"),
-          "ru": ("выпускников учатся в вузах", "качество знаний по ЧСБ", "экзаменов на нацсертификат, 2025/26")}
+HPROOF = {"kaa": ("pitkeriwshi joqarı oqıw orınlarında", "ChSB sapa kórsetkishi", CCT.SHORT[0]),
+          "en": ("of graduates go on to university", "ChSB quality rate", CCT.SHORT[1]),
+          "uz": ("bitiruvchilar oliygohlarda", "ChSB sifat ko‘rsatkichi", CCT.SHORT[2]),
+          "ru": ("выпускников учатся в вузах", "качество знаний по ЧСБ", CCT.SHORT[3])}
 def home_body(lang, t, i, up):
     _mx = max(sum(1 for x in TEACHERS if x[1] == k) for k in SUBJECTS)
     subj_tags = "".join(

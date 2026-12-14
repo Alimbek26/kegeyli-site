@@ -1,5 +1,6 @@
 # Extra sections for the director's profile. SAMPLE sections are shown only with ?preview in the URL
 # (e.g. /leadership/feruza-nizamatdinova/?preview) until real content replaces them: set SAMPLE[...] = False after editing.
+import certcount as CC
 import json
 SAMPLE = {"word": True, "career": True, "awards": True, "goals": True, "hours": True}
 
@@ -42,7 +43,7 @@ T = {
  "ach_h": ("Basshılıǵı astında mektep jetiskenlikleri", "School achievements under her leadership", "Rahbarligi ostida maktab yutuqlari", "Достижения школы под её руководством"),
  "a_sat": ("eń joqarı SAT ballı", "best SAT score", "eng yuqori SAT bali", "лучший балл SAT"),
  "a_ielts": ("eń joqarı IELTS", "best IELTS band", "eng yuqori IELTS", "лучший IELTS"),
- "a_cert": ("milliy sertifikat imtihanı (2025/2026)", "national certificate exams (2025/2026)", "milliy sertifikat imtihoni (2025/2026)", "экзаменов на нацсертификат (2025/2026)"),
+ "a_cert": CC.LABEL,   # number comes from the portal (certcount.py)
  "a_chsb": ("CHSB I-sherek ortashası", "Term I CHSB average", "CHSB I-chorak o‘rtachasi", "средний CHSB, I четверть"),
  "a_more": ("Barlıq jetiskenlikler", "All achievements", "Barcha yutuqlar", "Все достижения"),
  "hours_h": ("Qabıllaw waqtı", "Reception hours", "Qabul vaqti", "Часы приёма"),

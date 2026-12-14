@@ -2,6 +2,17 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-14 (15): Certificate count follows the portal
+
+- The certificate figure (home page hero tile, results band, About, Achievements highlights and growth box, director profile)
+  is no longer typed by hand (it said "95 national certificate exams, 2025/2026"). It now shows **all student certificates in
+  the portal** (`student_exam_certificates`, national + international, every year): 337 today. Label: "student certificates".
+- **Database**: `portal/sql/77-cert-count.sql` → public `cert_count()` (counts only, no names; already run).
+- **Website**: `_src/certcount.py` reads `cert_count()` once per build (every push and nightly at 00:05). If the portal can't be
+  reached, the last number in `_src/data/cert_count.json` is used. Used by `build.py` (`CCT`), `achieve.py` and `director.py`.
+- Left as written: the dated history line "95 national certificate exams taken in 2025/2026" on About → history and History.
+- **How to check:** add or delete a certificate in the portal; after the next nightly build (or any push) the home page tile changes.
+
 ## 2026-12-14 (14): Opportunities: add 1 (KAIST international admission)
 - **KAIST, Korea: bachelor's admission, autumn 2027, Regular track** (grade 11 finishing school in 2027; non-Korean citizens with
   non-Korean parents; needs one standardized result (SAT/ACT/A-Level/national exam) + IELTS 6.5 or TOEFL; fee $80, no waiver for

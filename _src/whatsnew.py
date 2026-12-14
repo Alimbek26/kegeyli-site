@@ -21,6 +21,12 @@ DESC = L("Mektep saytındaǵı eń sońǵı jańalıqlar: jańa betler, jańalı
 # (date, link sub ("#search" opens the search), title x4, text x4)
 UPDATES = [
  ("2026-12-14", "",
+  L("Sertifikatlar sanı endi portaldan ózi jańalanadı", "Certificate count now updates itself from the portal", "Sertifikatlar soni endi portaldan o‘zi yangilanadi", "Число сертификатов теперь обновляется из портала само"),
+  L("Bas bettegi, «Mektep haqqında», «Jetiskenlikler» hám direktor betlerindegi sertifikat sanı endi qolda jazılmaydı: portaldaǵı oqıwshılardıń barlıq sertifikatları (milliy hám xalıqaralıq) sanaladı hám sayt hár túni jańalanadı.",
+    "The certificate figure on the home, About, Achievements and director pages is no longer typed by hand: it counts all student certificates in the portal (national and international) and the site refreshes it every night.",
+    "Bosh sahifa, «Maktab haqida», «Yutuqlar» va direktor sahifalaridagi sertifikatlar soni endi qo‘lda yozilmaydi: portaldagi o‘quvchilarning barcha sertifikatlari (milliy va xalqaro) sanaladi va sayt har kecha yangilanadi.",
+    "Число сертификатов на главной, на страницах «О школе», «Достижения» и директора больше не вписывается вручную: считаются все сертификаты учеников в портале (национальные и международные), сайт обновляет его каждую ночь.")),
+ ("2026-12-14", "",
   L("Sertifikatlar: jańa «Áskeriy» dizayn hám dúzetiwler", "Certificates: new “Military” design and fixes", "Sertifikatlar: yangi «Harbiy» dizayn va tuzatishlar", "Сертификаты: новый дизайн «Военный» и исправления"),
   L("Sertifikat dizaynlarındaǵı kishi qorǵaw jazıwı endi mektep gerbine hám lentaǵa tiymeydi; barlıq dizaynlar tekserildi. Áskeriy-patriotlıq jarıslar ushın jańa «Áskeriy» dizayn hám tayar shablonlar qosıldı; sertifikat beriw beti endi túngi rejimde de isleydi.",
     "The small security line on certificates no longer touches the school crest and the ribbon; every design was checked. A new “Military” design and ready-made templates were added for military-patriotic competitions, and the certificate desk now has a night mode.",

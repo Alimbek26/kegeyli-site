@@ -7,6 +7,7 @@
 #   subj:  subject key from SUBJ below (or None)
 #   name:  olympiad name in 4 languages; who: optional student/class text in 4 languages (only with permission)
 import collections
+import certcount as CC
 import graduates as G
 import natcert as NC
 import offers as OF
@@ -125,7 +126,7 @@ X = {
  "hl_h": ("Eń jaqsı nátiyjeler", "Highlights", "Eng yaxshi natijalar", "Лучшие результаты"),
  "hl_sat": ("SAT ballı — mektebimizdiń eń joqarı nátiyjesi", "SAT — the best score in our school", "SAT bali — maktabimizning eng yuqori natijasi", "SAT — лучший результат школы"),
  "hl_ap": ("A+ milliy sertifikat", "A+ national certificates", "ta A+ milliy sertifikat", "национальных сертификатов A+"),
- "hl_ex": ("milliy sertifikat imtihanı 2025/2026 jılı ({p} aldıńǵı jılı)", "national certificate exams taken in 2025/2026 ({p} a year earlier)", "ta milliy sertifikat imtihoni 2025/2026 yilda ({p} avvalgi yili)", "экзаменов на нацсертификат в 2025/2026 ({p} годом ранее)"),
+ "hl_ex": CC.LABEL,   # number comes from the portal (certcount.py)
  "grad_link": ("Pitkeriwshiler qayerde oqıp atır", "Where our graduates study", "Bitiruvchilar qayerda o‘qimoqda", "Где учатся выпускники"),
  # olympiads
  "o_ladder": ("Olimpiada basqıshları", "Olympiad stages", "Olimpiada bosqichlari", "Этапы олимпиад"),
@@ -272,7 +273,7 @@ LVCOL = {"A+": "#a3202c", "A": "#d6452f", "B+": "#e07a1f", "B": "#f2b134", "C+":
          "C1": "#4c1d95", "B2": "#7c3aed", "B1": "#b8a3f0"}
 SCOL = {"M": "#2a7fd1", "P": "#0b7a8f", "C": "#047857", "B": "#2f8f5b", "H": "#b45309", "G": "#2a7fd1", "L": "#d97706",
         "E": "#7c3aed", "U": "#0b7a8f", "Q": "#d97706", "T": "#b23a48"}
-EXAMS = (95, 32)   # national certificate exams taken in 2025/2026 and 2024/2025 (about page)
+EXAMS = (CC.TOTAL, None)   # all student certificates in the portal (certcount.py → cert_count())
 
 def _svg(p, s=22):
     return f'<svg viewBox="0 0 24 24" width="{s}" height="{s}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{p}</svg>'
