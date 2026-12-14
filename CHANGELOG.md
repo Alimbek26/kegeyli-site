@@ -2,6 +2,14 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-15 (agent): News archive: search-result descriptions start with the text, not hashtags
+- Each Telegram post page (`news/archive/<id>/`) has a short description that Google and link previews show.
+  It used to begin with the post's hashtags and emoji ("🧤 #Xosh_xabar 🧤 #Jeńimpazlar …"), so little of the real
+  text fitted. It is now made from the same tidied text the page shows: hashtag rows, "Telegram · Instagram" rows
+  and leading emoji are left out. Nothing on the page itself changed (`_desc_text` in `_src/tgnews.py`).
+- Posts that have only hashtags or links keep the general archive description (they are already hidden from search).
+- How to check: open https://kegeyliqm.uz/news/archive/4864/ → right click → "View page source" → the line
+  `<meta name="description"` starts with "MEKTEBIMIZ JÁMÁÁTINIŃ JEŃISI Kegeyli rayonı…", with no # before it.
 ## 2026-12-14 (24): Site watchdog (every 10 minutes) and the hourly fixer agent
 - **Watchdog** (`_src/watch.py`, workflow "Site watch"): every 10 minutes it opens the live site and checks the main
   pages in 4 languages, a rotating part of all pages (the whole site every few hours), the links, scripts and pictures

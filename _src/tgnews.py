@@ -341,6 +341,19 @@ def name(sub, i):
     return T["name"][i] if sub == SUB else f'{month_name(sub[len(SUB):-1], i)} · {T["name"][i]}'
 
 
+def _desc_text(p):
+    """Plain text of a post for the search-result description: the tidied text (no hashtag rows, social-link
+    rows or "follow us" lines), each line without its leading emoji, so it starts with real words."""
+    import re
+    body, _ = tidy(clean(p.get("html", "")))
+    out = []
+    for line in plain(body).split("\n"):
+        line = re.sub(r"^[^\w«\"(]+", "", " ".join(line.split()))
+        if any(ch.isalpha() for ch in line):
+            out.append(line)
+    return " ".join(out)
+
+
 def desc(sub):
     if sub == STATS:
         return T["stats_d"]
@@ -350,7 +363,7 @@ def desc(sub):
         return T["search_d"]
     if sub in PSUBS:
         a = AI.get(PSUBS[sub]["id"])
-        t = a["summary"] if a and a.get("summary") else " ".join(plain(PSUBS[sub].get("html", "")).split())
+        t = a["summary"] if a and a.get("summary") else _desc_text(PSUBS[sub])
         t = t if len(t) <= 160 else t[:155].rsplit(" ", 1)[0] + "…"
         return (t or T["desc"][0],) * 4
     if sub == SUB:
