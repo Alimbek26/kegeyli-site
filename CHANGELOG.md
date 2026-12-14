@@ -2,6 +2,21 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-14 (24): Site watchdog (every 10 minutes) and the hourly fixer agent
+- **Watchdog** (`_src/watch.py`, workflow "Site watch"): every 10 minutes it opens the live site and checks the main
+  pages in 4 languages, a rotating part of all pages (the whole site every few hours), the links, scripts and pictures
+  on them, the live data the website reads from the database, the https certificate and whether the last build
+  worked. No AI, so it is free. A problem counts only when it fails twice in a row.
+- What it finds is kept in ONE GitHub issue with the label `site-watch` (GitHub e-mails you when it opens). The issue
+  updates itself and closes when everything works again.
+- **Fixer agent**: a Claude scheduled task ("Kegeyli site fixer", every hour) reads that issue, fixes what can be fixed
+  in the repository and puts it online itself; when nothing is broken it makes at most 3 small improvements a day.
+  Its rules are in `_src/agents/site-fixer.md` (it never touches the database, logins, workflows or people's data, and
+  never removes anything; bigger ideas go to an issue labelled `needs-owner`). Its entries here are headed "(agent)".
+- How to check: GitHub → Actions → "Site watch" shows a green run every ~10 minutes; press "Run workflow" to try it
+  now. GitHub → Issues → label `site-watch` shows current problems (no open issue = all good).
+- To stop the watchdog: Actions → Site watch → "…" → Disable workflow. To stop the agent: switch off the scheduled
+  task in Claude.
 ## 2026-12-14 (23): Articles: one version of a translated article per page language
 
 - The daily article task publishes each article in four languages. The Articles page now lists only the version in the

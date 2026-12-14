@@ -1,0 +1,29 @@
+# Site watchdog: every 10 minutes looks at the live website (pages, links, live data, certificate, last build)
+# and keeps ONE issue with the label "site-watch" listing what is broken (closed by itself when all is well).
+# Plain checks, no AI: see _src/watch.py. The Claude "fixer" agent (_src/agents/site-fixer.md) reads that issue.
+# GitHub may start a scheduled run a few minutes late when its servers are busy; that is normal.
+name: Site watch
+on:
+  schedule:
+    - cron: "3-59/10 * * * *"
+  workflow_dispatch:
+permissions:
+  contents: read
+  issues: write
+  actions: read
+concurrency:
+  group: site-watch
+  cancel-in-progress: false
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: _src/watch.py
+          sparse-checkout-cone-mode: false
+      - name: Check the live site
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python3 _src/watch.py --issue
