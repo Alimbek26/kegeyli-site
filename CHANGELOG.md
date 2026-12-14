@@ -2,6 +2,18 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-14 (11): Certificates: password asked again before revoking or deleting
+
+- **What**: revoking a confirmed (valid) certificate and deleting cancelled ones now ask for the admin's own portal password, next to
+  the reason and the typed number. The password is checked by the login service through a throw-away client (`pwCheck` in desk.js), so
+  the page's session is not touched and nothing is stored; after a password change the new one works at once.
+  This protects against someone at an open admin computer. It is a check in the page, not in the database (owner chose the simple way).
+  Accounts without a password (Google / Telegram only) are told to set one with "Forgot password?".
+- **Files**: `_src/certs/desk.js` (`pwField`, `pwWire`, `pwCheck`, `ACT.revoke`, `askDelete`), `_src/certs/i18n.js` (`pw_*`),
+  `portal/tests/ui/fake-supabase.js` (`signInWithPassword` for tests). No database change.
+- **How to check**: Register → a valid certificate → "Revoke": a wrong password says "Wrong password" and nothing changes; the right
+  one revokes. Do not save the admin password in the browser of a shared computer, or the check protects nothing there.
+
 ## 2026-12-14 (10): Certificates: cancelled and revoked certificates cannot be printed as normal ones
 
 - **What**: a cancelled or revoked certificate could still be printed or saved as PDF from the selection bar and looked valid on paper.

@@ -62,6 +62,7 @@
   }
   window.supabase = { createClient: () => ({
     auth: { getSession: async () => ({ data: { session: { user: { id: ME.id, email: 'x@kegeyliqm.uz', ...(window.__USER_EXTRA || {}) } } } }), signOut: async () => ({}),
+      signInWithPassword: async (v) => { window.__PWTRY = (window.__PWTRY || 0) + 1; return v.password === (window.__PW || 'test-password') ? { data: { user: { id: ME.id } }, error: null } : { data: { user: null }, error: { message: 'Invalid login credentials', status: 400 } }; },
       getUser: async () => ({ data: { user: { id: ME.id, email: 'x@kegeyliqm.uz', ...(window.__USER_EXTRA || {}) } } }),
       updateUser: async (v) => { window.__RPC = (window.__RPC || []).concat([{ name: 'auth.updateUser', a: v }]); return { data: {}, error: null }; } },
     from: builder, rpc,

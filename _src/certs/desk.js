@@ -676,6 +676,32 @@
       img.src = url;
     });
   }
+  /* Actions that cannot be undone (revoke a valid certificate, delete) ask for the admin's own portal password again.
+     The password is checked by the login service with a throw-away client, so the page's own session is not touched and
+     nothing is kept. This stops a person at an open computer; it is a check in the page, not in the database. */
+  function pwField() {
+    if (!PORTAL) return "";
+    return "<label for=\"v-pw\">" + T("pw_label") + ' <span class="hint">' + T("pw_hint") + '</span></label><input type="password" id="v-pw" autocomplete="off" readonly maxlength="200">';
+  }
+  function pwWire(dd) { var f = $("#v-pw", dd); if (f) f.addEventListener("focus", function () { f.removeAttribute("readonly"); }); }   // readonly until touched: browsers do not prefill it
+  function pwCheck(dd) {
+    var f = $("#v-pw", dd); if (!f) return Promise.resolve();
+    var pw = f.value; if (!pw) return Promise.reject(new Error(T("pw_need")));
+    return sb.auth.getSession().then(function (res) {
+      var u = res && res.data && res.data.session && res.data.session.user;
+      if (!u) throw new Error(T("pw_bad"));
+      if (!u.email) throw new Error(T("pw_none"));
+      var tmp = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {auth: {persistSession: false, autoRefreshToken: false, detectSessionInUrl: false, storageKey: "kq-pwcheck"}});
+      return tmp.auth.signInWithPassword({email: u.email, password: pw}).then(function (r) {
+        f.value = "";
+        if (r.error || !r.data || !r.data.user || r.data.user.id != u.id) {
+          var m = String(r.error && (r.error.message || "") || "").toLowerCase(), st = r.error && r.error.status;
+          throw new Error(st == 429 || m.indexOf("rate") >= 0 || m.indexOf("too many") >= 0 ? T("pw_wait") : T("pw_bad"));
+        }
+        try { tmp.auth.signOut({scope: "local"}).catch(function () {}); } catch (e) {}   // ends only this extra sign-in, never the page's session
+      });
+    });
+  }
   var ACT = {
     print: function (x) { printCerts([certData(x)]); },
     pdf: function (x, b) { downloadPDF(certData(x), b); },
@@ -743,29 +769,32 @@
         }}]);
     },
     revoke: function (x) {
-      dialog(T("r_title", {id: esc(x.id)}), '<div class="note bad">' + T("r_warn") + "</div>" + kv(x) +
+      var rd = dialog(T("r_title", {id: esc(x.id)}), '<div class="note bad">' + T("r_warn") + "</div>" + kv(x) +
         "<label>" + T("r_reason") + '</label><input type="text" id="v-r" maxlength="150">' +
-        "<label>" + T("r_type", {id: esc(x.id)}) + '</label><input type="text" id="v-id" autocomplete="off" autocapitalize="characters">',
+        "<label>" + T("r_type", {id: esc(x.id)}) + '</label><input type="text" id="v-id" autocomplete="off" autocapitalize="characters">' + pwField(),
         [{label: T("r_keep"), cls: "alt"}, {label: T("r_go"), cls: "bad", click: function (dd, b) {
           if ($("#v-id", dd).value.trim().toUpperCase() != x.id) return toast(T("r_mismatch"), "bad");
           if ($("#v-r", dd).value.trim().length < 3) return toast(T("e_reason"), "bad");
-          busy(b, true); API.call("revoke", {id: x.id, reason: $("#v-r", dd).value}).then(function (r) { dd.close(); replace(r.cert); toast(T("r_done", {id: x.id})); })
+          var reason = $("#v-r", dd).value;
+          busy(b, true); pwCheck(dd).then(function () { return API.call("revoke", {id: x.id, reason: reason}); }).then(function (r) { dd.close(); replace(r.cert); toast(T("r_done", {id: x.id})); })
             .catch(function (e) { busy(b, false); toast(e.message, "bad"); });
         }}]);
+      pwWire(rd);
     }
   };
   // cancelled certificates only (admin): erased from the register for good; the number stays taken (portal/sql/74-cert-delete.sql)
   function askDelete(list) {
-    dialog(T("del_h", {n: list.length}), '<div class="note bad">' + T("del_p") + "</div>" +
-      '<table class="bt"><tr><th>' + T("no") + "</th><th>" + T("k_name") + "</th></tr>" + list.map(function (x) { return "<tr><td>" + esc(x.id) + "</td><td>" + esc(x.name) + "</td></tr>"; }).join("") + "</table>",
+    var dd0 = dialog(T("del_h", {n: list.length}), '<div class="note bad">' + T("del_p") + "</div>" +
+      '<table class="bt"><tr><th>' + T("no") + "</th><th>" + T("k_name") + "</th></tr>" + list.map(function (x) { return "<tr><td>" + esc(x.id) + "</td><td>" + esc(x.name) + "</td></tr>"; }).join("") + "</table>" + pwField(),
       [{label: T("cancel"), cls: "alt"}, {label: T("sel_del", {n: list.length}), cls: "bad", click: function (dd, b) {
         busy(b, true);
-        API.call("delete", {ids: list.map(function (x) { return x.id; })}).then(function (r) {
+        pwCheck(dd).then(function () { return API.call("delete", {ids: list.map(function (x) { return x.id; })}); }).then(function (r) {
           var gone = {}; (r.deleted || []).forEach(function (id) { gone[id] = 1; });
           REG.all = REG.all.filter(function (x) { return !gone[x.id]; }); Object.keys(gone).forEach(function (id) { delete REG.sel[id]; });
           dd.close(); drawList(); toast(T("del_done", {n: (r.deleted || []).length}), "ok");
         }).catch(function (e) { busy(b, false); toast(e.message, "bad"); });
       }}]);
+    pwWire(dd0);
   }
   function bulkConfirm(list) {
     dialog(T("c_bulk", {n: list.length}),
