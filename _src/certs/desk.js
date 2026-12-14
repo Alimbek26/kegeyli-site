@@ -199,6 +199,26 @@
     var a = loadLib("https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js", function () { return !!window.html2canvas; });
     return pdf ? a.then(function () { return loadLib("https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js", function () { return !!(window.jspdf && window.jspdf.jsPDF); }); }) : a;
   }
+  // The school logo file has a white background. On screen and in print CSS blends it away (mix-blend-mode), but html2canvas
+  // cannot, so on cream or gold paper the PDF showed a white square. Here white becomes see-through before the picture is taken.
+  function clearWhite(im) {
+    return new Promise(function (done) {
+      try {
+        if (getComputedStyle(im).mixBlendMode != "multiply" || !im.naturalWidth) return done();
+        var c = document.createElement("canvas"); c.width = im.naturalWidth; c.height = im.naturalHeight;
+        var x = c.getContext("2d"); x.drawImage(im, 0, 0);
+        var d = x.getImageData(0, 0, c.width, c.height), p = d.data;
+        for (var i = 0; i < p.length; i += 4) {
+          var a = (255 - Math.min(p[i], p[i + 1], p[i + 2])) / 255;
+          if (a <= 0.004) { p[i + 3] = 0; continue; }
+          for (var k = 0; k < 3; k++) p[i + k] = Math.max(0, Math.min(255, (p[i + k] - 255 * (1 - a)) / a));
+          p[i + 3] = Math.round(p[i + 3] * a);
+        }
+        x.putImageData(d, 0, 0);
+        im.onload = im.onerror = function () { done(); }; im.style.mixBlendMode = "normal"; im.src = c.toDataURL("image/png");
+      } catch (e) { done(); }
+    });
+  }
   // prep(el): called when the certificate is laid out, just before the picture is taken (pdftext.js measures and hides the text there)
   function toCanvas(d, prep, scale) {
     var box = document.createElement("div");
@@ -206,7 +226,7 @@
     box.style.cssText = "position:fixed;left:-99999px;top:0;width:" + (por ? "210mm" : "297mm") + ";height:" + (por ? "297mm" : "210mm") + ";overflow:hidden";
     document.body.appendChild(box);
     var el = CERT.render(d); el.classList.add("cert-raster"); box.appendChild(el);
-    return whenReady(box).then(function () {
+    return whenReady(box).then(function () { return Promise.all($$("img.lg", el).map(clearWhite)); }).then(function () {
       CERT.fit(el);
       if (prep) prep(el);
       return window.html2canvas(el, {scale: scale || 3.125,   // 300 dpi on A4 (was 230), so the small text stays sharp in the picture PDF
@@ -542,13 +562,41 @@
   function registerUI() {
     var p = $("#p-register");
     p.innerHTML = '<div class="rtools"><div class="fchips" id="r-f"></div><input type="search" id="r-q" placeholder="' + esc(T("search")) + '">' +
-      '<button type="button" class="btn alt sm" id="r-reload">↻ ' + T("refresh") + "</button>" + ("BarcodeDetector" in window ? '<button type="button" class="btn alt sm" id="r-scan">📷 ' + T("scan") + "</button>" : "") + "</div>" +
+      '<button type="button" class="btn alt sm" id="r-reload">↻ ' + T("refresh") + "</button>" +
+      (API.admin() ? '<button type="button" class="btn alt sm" id="r-book">📖 ' + T("bk_btn") + "</button>" : "") + ("BarcodeDetector" in window ? '<button type="button" class="btn alt sm" id="r-scan">📷 ' + T("scan") + "</button>" : "") + "</div>" +
       '<div class="list" id="r-list"><div class="empty"><span class="spin"></span> ' + T("loading") + '</div></div><div id="r-sel"></div>';
     $("#r-q").value = REG.q;
     $("#r-q").oninput = function () { REG.q = this.value.trim().toLowerCase(); drawList(); };
     $("#r-reload").onclick = function () { loadReg(true); };
+    if ($("#r-book")) $("#r-book").onclick = bookDialog;
     if ($("#r-scan")) $("#r-scan").onclick = scanQR;
     if (REG.loaded) drawList();
+  }
+  /* Register book: every certificate of a year except drafts, as a printed list for the director to sign and file.
+     It goes through the browser's print window (choose "Save as PDF" there for a PDF), so the text is real text. */
+  function certYear(x) { return String(x.id || "").slice(4, 8); }
+  function bookDialog() {
+    var ys = {}; REG.all.forEach(function (x) { if (x.status != "Draft") ys[certYear(x)] = 1; });
+    var years = Object.keys(ys).sort().reverse();
+    if (!years.length) return toast(T("bk_none"), "bad");
+    dialog(T("bk_h"), "<p>" + T("bk_p") + "</p><label>" + T("bk_year") + '</label><select id="bk-y">' + years.map(function (y) { return "<option>" + esc(y) + "</option>"; }).join("") + "</select>",
+      [{label: T("cancel"), cls: "alt"}, {label: T("print_now"), click: function (dd) { var y = $("#bk-y", dd).value; dd.close(); printBook(y); }}]);
+  }
+  function printBook(year) {
+    var rows = REG.all.filter(function (x) { return x.status != "Draft" && certYear(x) == year; }).sort(function (a, b) { return a.id < b.id ? -1 : 1; });
+    var n = {Valid: 0, Revoked: 0, Cancelled: 0}; rows.forEach(function (x) { if (n[x.status] != null) n[x.status]++; });
+    var th = ["#", T("no"), T("k_name"), T("pick_cls"), T("k_type"), T("k_reason"), T("date"), T("bk_status"), T("k_stamped")];
+    var box = $("#print");
+    box.innerHTML = '<div class="book"><h1>' + esc(T("bk_title", {y: year})) + '</h1><div class="bk-sub">' + esc(CERT.school(UI)) + " · " + esc(T("bk_printed", {d: CERT.fmtDate(today())})) + "</div>" +
+      "<table><colgroup>" + th.map(function (h, i) { return '<col class="c' + (i + 1) + '">'; }).join("") + "</colgroup><thead><tr>" + th.map(function (h) { return "<th>" + esc(h) + "</th>"; }).join("") + "</tr></thead><tbody>" +
+      rows.map(function (x, i) {
+        return "<tr><td>" + (i + 1) + '</td><td class="bk-no">' + esc(x.id) + "</td><td>" + esc(x.name) + "</td><td>" + esc(x.cls || "") + "</td><td>" + esc(TY(x.type)) + "</td><td>" + esc(x.reason) +
+          "</td><td>" + esc(CERT.fmtDate(x.date)) + "</td><td>" + esc(T("s_" + x.status)) + (x.status != "Valid" && x.noteDate ? " " + esc(CERT.fmtDate(x.noteDate)) : "") +
+          "</td><td>" + (x.stamped ? esc(CERT.fmtDate(x.stamped.slice(0, 10))) + (x.confirmedBy ? ", " + esc(x.confirmedBy) : "") : "") + "</td></tr>";
+      }).join("") + "</tbody></table>" +
+      '<div class="bk-foot"><div>' + esc(T("bk_total", {n: rows.length})) + " · " + esc(T("s_Valid")) + ": " + n.Valid + " · " + esc(T("s_Revoked")) + ": " + n.Revoked + " · " + esc(T("s_Cancelled")) + ": " + n.Cancelled +
+      "</div><div>" + esc(T("bk_gap")) + '</div><div class="bk-sign"><span>' + esc(CERT.TX.dirRole[UI]) + ": <i>&nbsp;</i> " + esc(CERT.TX.dirName[UI]) + "</span><span>" + esc(CERT.TX.seal[UI]) + "</span><span>" + esc(T("bk_date")) + ": <i>&nbsp;</i></span></div></div></div>";
+    setTimeout(function () { window.print(); }, 60);
   }
   function loadReg(force) {
     if (REG.loaded && !force) { drawList(); return Promise.resolve(); }

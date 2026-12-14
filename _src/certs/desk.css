@@ -124,6 +124,20 @@ video.scan{width:100%;border-radius:10px;background:#000}
   #print .cert{page-break-after:always;break-after:page}
   #print .cert:last-child{page-break-after:auto;break-after:auto}
 }
+/* register book: a printed list of the year's certificates (desk.js printBook), A4 landscape with margins */
+@page book{size:A4 landscape;margin:12mm 12mm 14mm}
+#print .book{page:book;font:8pt/1.25 Inter,Arial,sans-serif;color:#000}
+#print .book h1{font:700 15pt/1.2 Inter,Arial,sans-serif;margin:0}
+#print .book .bk-sub{margin:2px 0 10px;color:#333}
+#print .book table{width:100%;border-collapse:collapse;table-layout:fixed;font:inherit}   /* the portal gives tables their own font size */
+#print .book col.c1{width:3%}#print .book col.c2{width:12.5%}#print .book col.c3{width:16%}#print .book col.c4{width:5%}#print .book col.c5{width:8.5%}#print .book col.c7{width:8%}#print .book col.c8{width:9%}#print .book col.c9{width:11%}
+#print .book th,#print .book td{font:inherit;border:.5pt solid #555;padding:2pt 3pt;overflow-wrap:anywhere;text-align:left;vertical-align:top}
+#print .book th{background:#e9ecf3;font-weight:700;text-transform:none;letter-spacing:0;color:#000;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+#print .book tr{break-inside:avoid;page-break-inside:avoid}
+#print .book .bk-no{white-space:nowrap;font-weight:600}
+#print .book .bk-foot{margin-top:10pt;break-inside:avoid;page-break-inside:avoid}
+#print .book .bk-sign{display:flex;gap:26pt;align-items:flex-end;margin-top:22pt}
+#print .book .bk-sign i{display:inline-block;width:150pt;border-bottom:.6pt solid #000}
 /* ---------- v2: language switch, statistics, phone layout ---------- */
 .uil{width:auto;background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.3);border-radius:8px;padding:6px 8px;font-size:13px}
 .uil option{color:#1b2040}
@@ -243,7 +257,7 @@ input[type=search]{width:100%;border:1px solid #c9cde0;border-radius:9px;padding
 .tpls .ic{font-size:15px;line-height:1}
 .designs .sw-ornament{border:3px double var(--navy);background:repeating-linear-gradient(45deg,#fffdf8 0 4px,#eef0f8 4px 5px)}
 .designs .sw-stars{border:2px dashed #c9cdea;background:radial-gradient(circle at 18% 30%,var(--gold) 0 3px,transparent 4px),radial-gradient(circle at 82% 70%,#e2683c 0 3px,transparent 4px),radial-gradient(circle at 70% 25%,#2a9bbb 0 2px,transparent 3px),#fffef9}
-.designs .sw-military{border-color:#3f4d24;background:#fff}.designs .sw-military::after{background-image:url(/photos/brand/vatan%20suyenshi%20emblema.jpg);background-position:right center;inset:2px 4px;mix-blend-mode:multiply;opacity:1}
+.designs .sw-military{border-color:#3f4d24;background:#fbfaf1}.designs .sw-military::after{background-image:url(/photos/brand/watan-suyenishi.png);background-position:right center;inset:2px 4px;opacity:1}
 /* course certificate requests (courseq.js) */
 .cqd{margin:16px 0;padding:14px 18px;border:2px solid #353E81;border-radius:14px;background:var(--card)}
 .cqd-h{display:flex;justify-content:space-between;align-items:center;gap:10px}.cqd-n{display:inline-block;min-width:24px;padding:0 7px;border-radius:99px;background:#353E81;color:#fff;font-size:13px;text-align:center}
