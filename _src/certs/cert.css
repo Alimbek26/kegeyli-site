@@ -162,13 +162,12 @@
 .cert-stars .st{color:var(--navy);font-style:normal;font-weight:700;font-family:Inter,Arial,sans-serif;font-size:5.4mm}
 .cert-stars .nm{border-bottom:.6mm dotted var(--gold)}
 .cert-stars .mn{inset:16mm 32mm 20mm}
-/* military: olive frame, eight-pointed star corners and the Watan súyenishi badge (top right), for military-patriotic competitions.
-   White paper, because the badge picture has a white background. */
-.cert-military{--navy:#3f4d24;background:#fff}
+/* military: olive frame, eight-pointed star corners and the Watan súyenishi badge (top right), for military-patriotic competitions */
+.cert-military{--navy:#3f4d24;background:#fbfaf1}
 .cert-military .fr{border-width:2.6mm}
 .cert-military .cn{width:17mm;height:17mm}
-.cert-military .mle{position:absolute;top:13.4mm;right:13.4mm;width:32mm;height:36mm;overflow:hidden}
-.cert-military .mle img{position:absolute;left:-5.42mm;top:-3.24mm;width:44.77mm;max-width:none;mix-blend-mode:multiply}
+.cert-military .mle{position:absolute;top:13.4mm;right:13.4mm;width:32mm;height:36mm}
+.cert-military .mle img{display:block;width:100%;height:100%;object-fit:contain}
 .cert-military .tt{letter-spacing:3.8mm;padding-left:3.8mm}
 .cert-military .st{font:700 4.4mm/1.2 Inter,Arial,sans-serif;letter-spacing:.7mm;text-transform:uppercase;margin-top:3mm}
 .cert-military .nm{border-bottom-width:.6mm}

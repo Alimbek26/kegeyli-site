@@ -55,7 +55,8 @@ the database schema or deleting data. Never commit secrets. Keep CHANGELOG.md up
   `portal/dtm-core.js` (`RULES`); check them each spring when the new admission rules come out. Browser keeps cert_matrix for 2 minutes (`cmGet` in `_src/certmatrix.py`).
 - **Certificate desk PDF**: `_src/certs/pdftext.js` (`CERTPDF`) writes real text over a picture of the frame; `desk.js` `pdfBytes()` falls back to
   `picturePdf()` (jsPDF) when it throws. Deleting cancelled certificates: `portal/sql/74-cert-delete.sql` (`cert_desk` wraps `cert_desk_core`;
-  re-run 74 after 29).
+  re-run 74 after 29). The check page verify/ (`_src/certverify.py`) draws the certificate in a shadow root with
+  `CERT.fromRegister`; it needs `portal/sql/75-cert-verify-preview.sql` (re-run after 29). Register book: `printBook` in desk.js.
 - **Universities tab** (`portal/certs-uni.js`, `uni-core.js`): data `portal/data/uni-<year>.json` made by
   `python3 _src/unis.py <pass-scores.csv>` from the official data.egov.uz dataset 4-007-0006 (download csv) and
   `_src/data/fanlar-majmuasi-<year>.json` (from the agency's "Fanlar majmuasi" PDF). Refresh each August after the

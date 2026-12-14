@@ -175,9 +175,8 @@ var CERT = (function () {
     return '<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M2 38V2h36" fill="none" stroke="' + OLIVE + '" stroke-width="2.4"/>' +
       '<path d="M8.5 38V8.5H38" fill="none" stroke="' + GOLD + '" stroke-width="1"/>' + star8(19.5, 19.5, 6, GOLD) + "</svg>";
   }
-  // badge of the "Watan súyenishi" movement (picture given by the school, white background; 1024 px, the badge itself is
-  // the part 124..856 x 74..897, cut out with CSS in cert.css)
-  var MIL_EMB = "/photos/brand/vatan%20suyenshi%20emblema.jpg";
+  // badge of the "Watan súyenishi" movement: the school's picture with its white background cut away (photos/brand/watan-suyenishi.png)
+  var MIL_EMB = "/photos/brand/watan-suyenishi.png";
   function milBadge() { return '<div class="mle"><img src="' + MIL_EMB + '" alt="Watan súyenishi"></div>'; }
   function micro(d) {
     var s = ("KEGEYLI QM · " + (d.id || "KQM") + " · KEGEYLIQM.UZ/VERIFY · ").repeat(14);
@@ -245,6 +244,28 @@ var CERT = (function () {
       (d.sample ? '<div class="wm">' + TX.sample[L] + "</div>" : "");
     return el;
   }
+  // Certificate data from a register row, for pages that have no desk (the public check page verify/).
+  // c: {id, code, name, cls, type, reason, date, lang, tpl, by}; staff: {teachers: [{n, ru, s}], leaders: [{n, ru, r}], role: {kaa: "{s} muǵallimi", ...}}
+  // Same rules as the desk: desk.js unpackTpl (design|signers|seal mark|title|subtitle|emblem|no lead lines) and withTeacher.
+  function fromRegister(c, staff) {
+    var p = String(c.tpl || "").split("|"), tpl = TPLS.indexOf(p[0]) >= 0 ? p[0] : "classic", L = TX.title[c.lang] ? c.lang : "kaa";
+    var d = {tpl: tpl, signers: p[1] == "1" ? 1 : p[1] == "3" ? 3 : 2, mark: p[2] !== "0", title: p[3] || "", sub: p[4] || "",
+             bg: p[5] == "1" ? true : p[5] == "0" ? false : !!BG_ON[tpl], nl: p[6] == "1",
+             lang: L, type: c.type, name: c.name, cls: c.cls, reason: c.reason, date: c.date, id: c.id, code: c.code, by: c.by};
+    staff = staff || {};
+    var l = (staff.leaders || []).filter(function (x) { return x.n == c.by; })[0], t = (staff.teachers || []).filter(function (x) { return x.n == c.by; })[0], q, subj;
+    if (d.signers == 2 && l) {   // leaders are written "Name Surname"
+      q = (L == "ru" ? l.ru : l.n).split(/\s+/);
+      d.tName = q.length > 1 ? q[0].charAt(0) + ". " + q.slice(1).join(" ") : q[0]; d.tRole = l.r[L] || l.r.en || "";
+    }
+    if (d.signers == 3 && t) {   // teachers are written "Surname Name"
+      q = (L == "ru" ? t.ru : t.n).split(/\s+/);
+      d.tName = q.length > 1 ? q[1].charAt(0) + ". " + q[0] : q[0];
+      subj = t.s[L] || t.s.en || "";
+      d.tRole = subj && staff.role && staff.role[L] ? staff.role[L].replace("{s}", L == "ru" ? subj.toLowerCase() : subj) : "";
+    }
+    return d;
+  }
   // shrink the name and reason until they fit (call after the element is in the page)
   function fit(el) {
     var nm = el.querySelector(".nm span"), box = el.querySelector(".nm");
@@ -261,7 +282,7 @@ var CERT = (function () {
     var rs = el.querySelector(".rs");
     if (rs) { rs.style.fontSize = ""; var rb = parseFloat(getComputedStyle(rs).fontSize), r = 1; while (rs.scrollHeight > rs.clientHeight + 1 && r > 0.5) { r -= 0.05; rs.style.fontSize = (rb * r) + "px"; } }
   }
-  return {render: render, fit: fit, TX: TX, SUB: SUB, IDEAS: IDEAS, DESIGNS: DESIGNS, verifyUrl: verifyUrl, fmtDate: fmtDate,
+  return {render: render, fit: fit, fromRegister: fromRegister, TX: TX, SUB: SUB, IDEAS: IDEAS, DESIGNS: DESIGNS, verifyUrl: verifyUrl, fmtDate: fmtDate,
           setTexts: setTexts, defaults: defaults, school: function (l) { return SCHOOL[l]; }, region: function (l) { return REGION[l]; },
           portrait: function (d) { return d && d.tpl == "portrait"; }, setLogo: function (u) { LOGO = u; },
           bgDefault: function (tpl) { return !!BG_ON[tpl]; }, setEmblem: function (navy, gold) { EMB = {navy: navy, gold: gold || navy}; }, setMilBadge: function (u) { MIL_EMB = u; }};
