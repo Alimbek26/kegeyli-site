@@ -47,6 +47,15 @@ PARTNERS = [
  dict(name="New Uzbekistan University", url="https://newuu.uz", logo="newuu.png"),
  dict(name="Embassy of Hungary in Tashkent", url="https://taskent.mfa.gov.hu/", logo="hungary-embassy.png", logo_dark="hungary-embassy-dark.png"),
 ]
+# The name shown for a partner in each language (kaa, en, uz, ru). A partner that is not listed here shows its
+# "name" from PARTNERS in every language (brand names such as British Council stay as they are).
+SHOWN = {
+ "Nukus Prezident maktabi": ("Nókis Prezident mektebi", "Presidential School in Nukus", "Nukus Prezident maktabi", "Президентская школа в Нукусе"),
+ "Ájiniyaz atındaǵı NMPI": ("Ájiniyaz atındaǵı NMPI", "Nukus State Pedagogical Institute (NSPI)", "Ajiniyoz nomidagi NDPI", "НГПИ имени Ажинияза"),
+ "Embassy of Hungary in Tashkent": ("Vengriyanıń Tashkenttegi Elshixanası", "Embassy of Hungary in Tashkent", "Vengriyaning Toshkentdagi elchixonasi", "Посольство Венгрии в Ташкенте"),
+}
+def shown(p, i):
+    return SHOWN.get(p["name"], (p["name"],) * 4)[i]
 H = ("Hámkarlarımız", "Our partners", "Hamkorlarimiz", "Наши партнёры")
 P = ("Biz menen birge islesetuǵın shólkemler. Logotipti basıp, olardıń saytına ótiń.",
      "Organizations we work with. Tap a logo to visit their website.",
@@ -64,10 +73,11 @@ X = {"visit": ("Saytqa ótiw", "Visit website", "Saytga o‘tish", "Перейт
 def body(i, up, ctx):
     cards = ""
     for p in PARTNERS:
-        logo = (f'<img{" class=pl-l" if p.get("logo_dark") else ""} src="{up}photos/partners/{p["logo"]}" alt="{p["name"]}" height="72" loading="lazy" decoding="async">'
-                + (f'<img class="pl-d" src="{up}photos/partners/{p["logo_dark"]}" alt="" height="72" loading="lazy" decoding="async">' if p.get("logo_dark") else "") if p["logo"] else f'<span class="pbadge">{p["name"][:2].upper()}</span>')
+        nm = shown(p, i)
+        logo = (f'<img{" class=pl-l" if p.get("logo_dark") else ""} src="{up}photos/partners/{p["logo"]}" alt="{nm}" height="72" loading="lazy" decoding="async">'
+                + (f'<img class="pl-d" src="{up}photos/partners/{p["logo_dark"]}" alt="" height="72" loading="lazy" decoding="async">' if p.get("logo_dark") else "") if p["logo"] else f'<span class="pbadge">{nm[:2].upper()}</span>')
         d = DESCR.get(p["name"], ("", "", "", ""))[i]
-        cards += (f'<article class="card pcard"><div class="plogo{" pinv" if p.get("dark") else ""}">{logo}</div><h3>{p["name"]}</h3><p>{d}</p>'
+        cards += (f'<article class="card pcard"><div class="plogo{" pinv" if p.get("dark") else ""}">{logo}</div><h3>{nm}</h3><p>{d}</p>'
                   f'<a class="btn s" href="{p["url"]}" target="_blank" rel="noopener">{X["visit"][i]} →</a></article>')
     return (f'<p class="lead2">{P[i]}</p><div class="pgrid">{cards}</div>'
             f'<div class="card pjoin"><h3>{X["join_h"][i]}</h3><p>{X["join_p"][i]}</p><div class="btns"><a class="btn p" href="{ctx.get("SUP_HREF", "")}">{__import__("support").NAME[i]} →</a><a class="btn p" href="mailto:{ctx["EMAIL"]}">{ctx["EMAIL"]}</a><a class="btn s" href="{ctx["TG"]}" rel="noopener">Telegram</a><a class="btn s" href="tel:{ctx["PHONE"]}">{ctx["PHONE_TXT"]}</a></div></div>')

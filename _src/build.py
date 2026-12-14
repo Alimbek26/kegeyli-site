@@ -1329,9 +1329,10 @@ def page(lang, sub=""):
                 f'<svg class="ngc" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.500" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>'
                 f'<div class="ngp" id="ng-{gk}" hidden>{links}</div></li>')
     def _pi(p):
-        inner = (f'<img{" class=pl-l" if p.get("logo_dark") else ""} src="{up}photos/partners/{p["logo"]}" alt="{p["name"]}" height="52" loading="lazy" decoding="async">'
-                 + (f'<img class="pl-d" src="{up}photos/partners/{p["logo_dark"]}" alt="" height="52" loading="lazy" decoding="async">' if p.get("logo_dark") else "") if p["logo"] else f'<span class="pbadge">{p["name"][:2].upper()}</span><span class="pname">{p["name"]}</span>')
-        return f'<a class="pitem{" pinv" if p.get("dark") else ""}" href="{p["url"]}" target="_blank" rel="noopener" aria-label="{p["name"]}" title="{p["name"]}">{inner}</a>'
+        nm = PT.shown(p, i)
+        inner = (f'<img{" class=pl-l" if p.get("logo_dark") else ""} src="{up}photos/partners/{p["logo"]}" alt="{nm}" height="52" loading="lazy" decoding="async">'
+                 + (f'<img class="pl-d" src="{up}photos/partners/{p["logo_dark"]}" alt="" height="52" loading="lazy" decoding="async">' if p.get("logo_dark") else "") if p["logo"] else f'<span class="pbadge">{nm[:2].upper()}</span><span class="pname">{nm}</span>')
+        return f'<a class="pitem{" pinv" if p.get("dark") else ""}" href="{p["url"]}" target="_blank" rel="noopener" aria-label="{nm}" title="{nm}">{inner}</a>'
     _pl = [_pi(p) for p in PT.PARTNERS]
     _rep = max(2, -(-8 // max(1, len(_pl))))
     partners_html = (f'<section id="partners" class="band pstrip"><div class="wrap"><h2>{PT.H[i]}</h2><p>{PT.P[i]} <a href="{href(lang, sub, lang, "partners/")}" class="pall">{PT.X["all"][i]} →</a></p></div>'
