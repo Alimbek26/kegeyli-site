@@ -22,6 +22,7 @@ Newest first. Each entry: what changed, and how to check it yourself.
   open the writer again: the text is there. Switch the internet off, type, close ("Close anyway"), switch it on, open the
   writer: the yellow bar offers the text back.
   Tests: `python3 portal/tests/ui/check_letters.py`.
+
 ## 2026-12-14 (18): Opportunities: add 1 (USACO programming olympiad)
 - **USACO 2026–2027** (`usaco`): free online programming olympiad open to everyone; rounds 8–11 Jan, 29 Jan – 1 Feb,
   19–22 Feb 2027 (confirmed on usaco.org). Deadline shown = 22 February (end of the last round open to us).
