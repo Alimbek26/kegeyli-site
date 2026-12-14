@@ -1,0 +1,256 @@
+# Test practice: English, term 2, grades 5-11. A SAMPLE set written by AI (Dec 2026) until the English teachers give
+# the real term 2 topics. Every question goes into the database as a DRAFT: students see it only after a reviewer approves it.
+# One question per line:  question | option | option | option | option | explanation      (* marks the right option)
+# Turned into portal/sql/80-tests-english-term2.sql by:  python3 _src/tests_seed.py
+
+## 5 | Present simple
+She ___ to school every day. | go | *goes | going | is go | With he, she and it the verb takes -s or -es in the present simple: she goes.
+My brother ___ football on Sundays. | play | *plays | playing | are playing | "My brother" is he, so the verb takes -s: plays.
+___ you like ice cream? | *Do | Does | Are | Is | Questions with I, you, we and they start with Do.
+___ your father work in a hospital? | Do | *Does | Is | Are | "Your father" is he, so the question starts with Does.
+We ___ live in a big city. | doesn't | *don't | aren't | isn't | With we the negative is don't + verb.
+Tom ___ like milk. | don't | *doesn't | isn't | not | With he, she and it the negative is doesn't + verb.
+The sun ___ in the east. | rise | *rises | rising | is rise | Facts use the present simple. "The sun" is it, so we say rises.
+My parents ___ up at six o'clock. | *get | gets | getting | is get | "My parents" are they, so the verb has no -s: get.
+What time ___ the lesson start? | do | *does | is | are | "The lesson" is it, so the question uses does.
+I ___ my teeth every morning. | *brush | brushes | brushing | am brush | With I the verb has no ending: I brush.
+
+## 5 | There is and there are
+There ___ a book on the table. | *is | are | am | be | One thing (a book) takes there is.
+There ___ two windows in my room. | is | *are | am | be | More than one thing (two windows) takes there are.
+___ there a park near your house? | *Is | Are | Do | Does | The question for one thing is "Is there ...?"
+___ there any apples in the bag? | Is | *Are | Do | Does | "Apples" is plural, so the question is "Are there ...?"
+There ___ any milk in the fridge. | *isn't | aren't | don't | doesn't | Milk cannot be counted, so we use there isn't.
+There ___ any chairs in the room. | isn't | *aren't | don't | doesn't | "Chairs" is plural, so we use there aren't.
+There are ___ pencils in my bag. | a | an | *some | any | In a positive sentence with a plural noun we use some.
+There is ___ orange on the plate. | a | *an | some | any | "Orange" starts with a vowel sound, so we use an.
+How many students ___ in your class? | is there | *are there | there is | there are | After "How many + plural noun" the question is "are there".
+Is there a TV in your room? — Yes, ___. | there are | *there is | it is | they are | The short answer to "Is there ...?" is "Yes, there is."
+
+## 5 | Can and can't
+I ___ swim very well. | *can | cans | am can | can to | Can never changes: I can, he can, they can.
+She can ___ the piano. | plays | *play | playing | to play | After can we use the verb without to and without -s.
+___ you ride a bike? — Yes, I can. | Do | *Can | Are | Does | The answer is "Yes, I can", so the question starts with Can.
+Birds can fly, but they ___ read. | can | *can't | don't can | not can | The negative of can is can't (cannot).
+Can he speak English? — No, he ___. | doesn't | isn't | *can't | can | The short negative answer to a Can question uses can't.
+My little sister is only six months old. She ___ walk. | can | *can't | cans | doesn't can | A six-month-old baby is not able to walk, so we use can't.
+What ___ you see in the picture? | *can | are | is | does | "What can you see?" asks what you are able to see.
+Fish ___ swim. | *can | can't | cans | is can | Fish are able to swim, and can never takes -s.
+He ___ run fast today because his leg hurts. | can | *can't | cans | can to | His leg hurts, so he is not able to run fast: can't.
+Can they ___ us tomorrow? | helps | helping | *help | to help | After can the verb has no ending and no to: help.
+
+## 6 | Present continuous and present simple
+Look! The children ___ in the garden. | play | plays | *are playing | is playing | "Look!" shows the action is happening now, and "children" is plural: are playing.
+She usually ___ tea in the morning. | *drinks | is drinking | drink | drinking | "Usually" shows a habit, so we use the present simple: drinks.
+Be quiet! The baby ___. | sleeps | sleep | *is sleeping | are sleeping | The action is happening now, and "the baby" is one person: is sleeping.
+I ___ my homework right now. | do | does | *am doing | doing | "Right now" needs the present continuous: am doing.
+We ___ to school on foot every day. | *go | goes | are going | going | "Every day" shows a habit, so we use the present simple: go.
+What ___ you doing at the moment? | do | does | is | *are | The present continuous question with you uses are.
+He ___ like coffee. | isn't | *doesn't | don't | aren't | "Like" is not used in the continuous; the present simple negative with he is doesn't.
+My mother ___ dinner now. | cooks | cook | *is cooking | are cooking | "Now" needs the present continuous: is cooking.
+On Saturdays my father ___ his car. | is washing | wash | *washes | washing | "On Saturdays" shows a habit, and "my father" is he: washes.
+Listen! Someone ___ at the door. | knocks | knock | *is knocking | are knocking | "Listen!" shows the action is happening now: is knocking.
+
+## 6 | Past simple
+We ___ a film yesterday. | watch | *watched | watching | watches | "Yesterday" needs the past simple. Watch is regular: watched.
+She ___ to London last year. | go | goes | *went | gone | The past simple of go is went.
+___ you see Ali yesterday? | Do | Does | *Did | Were | Past simple questions start with Did.
+I ___ breakfast this morning because I was late. | don't have | *didn't have | didn't had | wasn't have | The past simple negative is didn't + verb without an ending.
+They ___ at home last night. | was | *were | are | did | The past of "are" with they is were.
+He ___ a new bike two days ago. | buy | buys | *bought | buyed | Buy is irregular: the past simple is bought.
+Where ___ you born? | did | *were | was | are | We say "to be born", and with you the past of be is were.
+She didn't ___ the answer. | knew | knows | *know | knowing | After didn't the verb has no ending: know.
+My grandfather ___ a teacher when he was young. | *was | were | is | did | The past of "is" with he is was.
+What time ___ the lesson finish yesterday? | does | *did | was | do | A past simple question uses did + verb.
+
+## 6 | Comparatives and superlatives
+An elephant is ___ than a horse. | big | *bigger | biggest | more big | Short adjectives take -er before than: bigger.
+This book is ___ interesting than that one. | *more | most | much | very | Long adjectives make the comparative with more.
+Mount Everest is the ___ mountain in the world. | high | higher | *highest | most high | "The ... in the world" needs the superlative: highest.
+My bag is heavy, but your bag is ___. | heavy | *heavier | heaviest | more heavy | Heavy ends in -y, so the comparative is heavier.
+She is the ___ student in our class. | good | better | *best | goodest | Good is irregular: good, better, the best.
+Today is ___ than yesterday. | hot | *hotter | hottest | more hot | Hot doubles the last letter: hotter than.
+This is the ___ beautiful park in our city. | more | *most | much | very | Long adjectives make the superlative with the most.
+His marks are ___ than mine. I must study more. | good | *better | best | more good | The comparative of good is better.
+A car is ___ expensive than a bicycle. | *more | most | very | the most | Before than we need the comparative: more expensive.
+The weather today is ___ than yesterday. It is raining again. | bad | *worse | worst | badder | Bad is irregular: bad, worse, the worst.
+
+## 7 | Past continuous and past simple
+I ___ TV when the phone rang. | watch | *was watching | am watching | were watching | A longer action in progress in the past: was watching. The phone rang in the middle of it.
+While we were playing football, it ___ to rain. | starts | was starting | *started | start | The short action that interrupts is in the past simple: started.
+What ___ you doing at 8 o'clock last night? | did | was | *were | are | The past continuous with you uses were.
+She ___ her leg while she was skiing. | was breaking | *broke | breaks | break | Breaking a leg is one short, finished action: broke.
+When I came into the room, they ___ about the film. | talk | are talking | *were talking | was talking | They were in the middle of talking, and "they" takes were.
+He ___ listening to the teacher, so he didn't hear the question. | isn't | *wasn't | weren't | didn't | Past continuous negative with he: wasn't listening.
+While my mother ___ dinner, my father was reading a newspaper. | cook | *was cooking | cooks | is cooking | Two actions in progress at the same time in the past both use the past continuous.
+When the teacher came in, the students ___ up. | *stood | stand | are standing | stands | One action followed the other, so both are in the past simple: came, stood.
+I saw Malika yesterday. She ___ a red dress. | wears | *was wearing | is wearing | wear | We describe what she had on at that moment in the past: was wearing.
+___ it raining when you left home? | Did | *Was | Were | Is | Past continuous question with it: Was it raining?
+
+## 7 | Future: will and be going to
+Look at those black clouds! It ___ rain. | will to | *is going to | going to | is go to | We can see the clouds now, so we predict with be going to.
+I think our team ___ win the match. | *will | is | going to | wills | After "I think" we give an opinion about the future with will.
+We ___ visit our grandparents next weekend. We have already bought the tickets. | are going | *are going to | going to | will to | A plan made before uses be going to + verb.
+"The phone is ringing." — "I ___ answer it." | *will | am going to | going to | am | A decision made at the moment of speaking uses will.
+She ___ be ten years old next month. | *will | is going | going to | wills | A future fact uses will.
+___ you help me with this bag, please? | *Will | Are | Going | Does | We ask somebody to do something with "Will you ...?"
+They are going to ___ a new house next year. | buys | bought | *buy | buying | After be going to the verb has no ending: buy.
+I ___ not be at school tomorrow. I have a doctor's appointment. | *will | am | going | do | "Will not be" is the future negative of be.
+What ___ you going to do after school today? | will | do | *are | is | The question is "What are you going to do?"
+Don't worry, I ___ tell anyone your secret. | *won't | am not | don't going to | not will | A promise uses will; the negative is won't.
+
+## 7 | Some, any, much, many
+There isn't ___ milk in the fridge. | some | *any | many | a | In negative sentences we use any.
+How ___ sugar do you need? | many | *much | any | some | Sugar cannot be counted, so we ask "How much?"
+How ___ students are there in your class? | *many | much | any | a lot | Students can be counted, so we ask "How many?"
+I'd like ___ water, please. | *some | any | many | a | When we ask for something politely, we use some.
+Are there ___ eggs in the kitchen? | a | *any | much | an | In questions with a plural noun we normally use any.
+We haven't got ___ time. Hurry up! | many | *much | a | an | Time cannot be counted, so in the negative we use much.
+She has ___ friends in her new school, so she is never lonely. | much | *a lot of | any | a little | Friends can be counted and the sentence is positive: a lot of.
+There are ___ books on the shelf, about five or six. | much | any | *some | a little | A positive sentence with a plural noun takes some.
+I don't eat ___ sweets. They are bad for my teeth. | *many | much | a | a little | Sweets can be counted, so in the negative we use many.
+Can I have ___ juice, please? | *some | any | many | a | In requests we use some.
+
+## 8 | Present perfect and past simple
+I have never ___ to Samarkand. | be | was | *been | being | After have we need the third form: been.
+She ___ her homework yet. | didn't finish | *hasn't finished | doesn't finish | hasn't finish | "Yet" goes with the present perfect: hasn't finished.
+We ___ to the cinema last Friday. | have gone | *went | go | have been | "Last Friday" is a finished time, so we use the past simple: went.
+___ you ever eaten sushi? | Did | Do | *Have | Has | "Ever" with a third form (eaten) needs Have.
+He has lived in Nukus ___ 2015. | for | *since | from | ago | Since shows the starting point: since 2015.
+They have known each other ___ ten years. | *for | since | ago | from | For shows the length of time: for ten years.
+I ___ my keys. I can't open the door now. | lose | *have lost | was losing | had lose | A past action with a result now uses the present perfect: have lost.
+When ___ you buy this phone? | have | has | *did | do | "When" asks about a finished time, so we use the past simple with did.
+She has ___ finished her project. She can go home now. | yet | *already | ever | since | Already means "before now" and goes between has and the verb.
+My brother ___ his leg in 2023. | has broken | *broke | breaks | has broke | "In 2023" is a finished time, so we use the past simple: broke.
+
+## 8 | Must, have to and should
+You ___ wear a uniform at our school. It is the rule. | *must | should to | can to | mustn't | A rule or strong obligation uses must.
+You ___ eat in the library. It is not allowed. | don't have to | *mustn't | should | must | Mustn't means it is forbidden.
+Tomorrow is Sunday, so I ___ get up early. | mustn't | *don't have to | must | have to | Don't have to means it is not necessary.
+You look tired. You ___ go to bed early. | *should | mustn't | don't have to | shouldn't | We give advice with should.
+She ___ to wear glasses because she can't see well. | must | should | *has | have | Before "to" we need has (she has to), not must or should.
+You ___ eat so many sweets. They are bad for your teeth. | should | *shouldn't | don't have to | must | Advice not to do something uses shouldn't.
+___ we have to do all the exercises? | *Do | Must | Should | Are | Questions with have to are made with do.
+He ___ to go to school yesterday because it was a holiday. | mustn't | doesn't have | *didn't have | hadn't | The past of "doesn't have to" is "didn't have to".
+Students ___ be late for lessons. | *mustn't | don't have to | should | have to | Being late is against the rules: mustn't.
+If you have a toothache, you ___ see a dentist. | *should | shouldn't | mustn't | don't have to | Seeing a dentist is good advice: should.
+
+## 8 | First conditional
+If it rains tomorrow, we ___ at home. | *will stay | stayed | would stay | staying | First conditional: if + present simple, will + verb.
+If you ___ hard, you will pass the exam. | *study | will study | studied | studying | After if we use the present simple, not will.
+She will be angry if we ___ late. | will be | *are | were | be | The if-part takes the present simple: if we are late.
+If I see Timur, I ___ him the news. | *will tell | told | would tell | telling | The result part takes will + verb.
+We won't go to the park if the weather ___ bad. | will be | *is | was | be | After if we use the present simple: is.
+What will you do if you ___ the bus? | will miss | *miss | missed | missing | After if we use the present simple: miss.
+If he doesn't hurry, he ___ the train. | miss | *will miss | missed | would miss | The result of a possible future action takes will.
+Unless you water the plants, they ___. | *will die | died | would die | dying | Unless means "if not"; the result part takes will.
+If you ___ me your address, I will send you a postcard. | will give | *give | gave | giving | After if we use the present simple: give.
+I ___ you if I need help. | *will call | called | would call | calling | The result part takes will + verb: will call.
+
+## 9 | Passive voice
+English ___ in many countries. | speaks | *is spoken | is speaking | spoke | People speak English, so English is spoken (present passive).
+This bridge ___ in 1990. | built | *was built | is built | was building | A finished past action in the passive: was built.
+The letters ___ every morning. | deliver | *are delivered | is delivered | delivers | "Letters" is plural, so the present passive is are delivered.
+The window ___ by the boys yesterday. | broke | *was broken | is broken | has broken | "By the boys" and "yesterday" show the past passive: was broken.
+Cotton ___ by farmers in autumn. | picks | *is picked | is picking | picked | Farmers pick the cotton, so the cotton is picked.
+Who was the telephone ___ by? | invent | *invented | inventing | invents | After was in the passive we need the third form: invented.
+The homework must ___ by Friday. | do | *be done | done | be doing | After a modal verb the passive is be + third form.
+A new school ___ in our town next year. | builds | *will be built | will build | is build | The future passive is will be + third form.
+The rooms ___ cleaned yesterday. They are still dirty. | *weren't | wasn't | aren't | didn't | "Rooms" is plural and the time is past: weren't cleaned.
+"Hamlet" ___ by Shakespeare. | wrote | *was written | is writing | has written | The play did not write itself: it was written by Shakespeare.
+
+## 9 | Second conditional
+If I ___ a lot of money, I would travel around the world. | have | *had | will have | would have | Second conditional: if + past simple, would + verb.
+If she studied more, she ___ better marks. | gets | will get | *would get | got | The result part takes would + verb.
+What would you do if you ___ a wallet in the street? | find | *found | will find | would find | After if we use the past simple: found.
+If I ___ you, I would talk to the teacher. | am | *were | will be | would be | We give advice with "If I were you".
+He would buy a car if he ___ enough money. | has | *had | will have | would have | After if we use the past simple: had.
+If we lived near the sea, we ___ swimming every day. | go | will go | *would go | went | The result of an unreal situation takes would.
+I ___ help you if I knew the answer. | will | *would | can | am | "If I knew" is unreal, so the result takes would.
+If it ___ so cold, we could go for a walk. | isn't | *weren't | won't be | wouldn't be | An unreal present situation takes the past form after if: weren't.
+Where would you live if you ___ choose any country? | can | *could | will | would | After if the past form of can is could.
+If my brother ___ taller, he would play basketball. | is | *were | will be | would be | In the second conditional we use were after if.
+
+## 9 | Relative clauses
+The man ___ lives next door is a doctor. | which | *who | where | whose | For people we use who.
+This is the book ___ I bought yesterday. | who | *which | where | whose | For things we use which (or that).
+That is the school ___ my mother works. | which | who | *where | that | For a place in which something happens we use where.
+The girl ___ father is a pilot is my classmate. | who | which | *whose | that | Whose shows possession: her father.
+I remember the day ___ we first met. | where | which | *when | who | For a time we use when.
+The film ___ we watched last night was boring. | who | *that | where | whose | For things we use that (or which).
+A baker is a person ___ makes bread. | which | *who | whose | where | For people we use who.
+Nukus is the city ___ I was born. | which | *where | who | when | "I was born there", so we use where.
+The students ___ passed the exam were very happy. | which | *who | whose | where | For people we use who.
+Is this the phone ___ you lost? | who | whose | *which | where | For things we use which (or that).
+
+## 10 | Reported speech
+"I am tired," she said. → She said that she ___ tired. | is | *was | has been | will be | In reported speech the present simple changes to the past simple: am → was.
+"I will help you," he said. → He said that he ___ help me. | will | *would | can | is going to | In reported speech will changes to would.
+"We have finished," they said. → They said that they ___ finished. | have | *had | has | were | The present perfect changes to the past perfect: have → had.
+"Do you like music?" she asked me. → She asked me ___ I liked music. | that | *if | what | do | A yes/no question is reported with if (or whether).
+"Where do you live?" he asked. → He asked me where ___. | do I live | did I live | *I lived | I live | A reported question has normal word order and the tense moves back: where I lived.
+"Open the window," the teacher told us. → The teacher told us ___ the window. | open | *to open | opening | that open | A reported order uses told + person + to + verb.
+"Don't be late," she told him. → She told him ___ late. | don't be | to not being | *not to be | not be | A reported negative order uses not to + verb.
+"I can swim," Aziz said. → Aziz said that he ___ swim. | can | *could | will | may | In reported speech can changes to could.
+"I saw this film yesterday," she said. → She said that she had seen that film ___. | yesterday | *the day before | tomorrow | the next day | In reported speech yesterday changes to the day before.
+He ___ me that he was busy. | said | *told | spoke | talked | Tell is followed by a person (told me); say is not.
+
+## 10 | Past perfect
+When we arrived at the station, the train ___. | already left | *had already left | has already left | already leaves | The train left before we arrived: the earlier action takes the past perfect.
+She was hungry because she ___ anything all day. | *hadn't eaten | hasn't eaten | doesn't eat | isn't eating | Not eating happened before she was hungry: hadn't eaten.
+After he ___ his homework, he went out. | finishes | *had finished | has finished | was finishing | The first of two past actions takes the past perfect.
+I didn't recognise her because she ___ her hair. | cuts | *had cut | has cut | is cutting | She cut her hair before I saw her: had cut.
+By the time the film started, we ___ our seats. | find | have found | *had found | are finding | "By the time" + past simple needs the past perfect for the earlier action.
+He told me he ___ that book before. | reads | has read | *had read | is reading | Reading happened before he told me: had read.
+___ you ever been to Tashkent before you moved there? | Have | *Had | Did | Were | An experience before another past action takes the past perfect: Had you been ...?
+The ground was white because it ___ during the night. | snows | has snowed | *had snowed | is snowing | The snow fell before the moment we are describing: had snowed.
+She ___ never seen the sea before she went to Turkey. | has | *had | was | did | An experience before a past event takes the past perfect: had never seen.
+When I got home, I realised that I ___ my keys at school. | leave | have left | *had left | am leaving | Leaving the keys happened before I got home: had left.
+
+## 10 | Gerunds and infinitives
+I enjoy ___ books in the evening. | read | to read | *reading | reads | Enjoy is followed by the -ing form.
+She decided ___ medicine at university. | study | *to study | studying | studies | Decide is followed by to + verb.
+He is good at ___ chess. | play | to play | *playing | plays | After a preposition (at) we use the -ing form.
+We hope ___ you again soon. | see | *to see | seeing | saw | Hope is followed by to + verb.
+Would you mind ___ the door? | close | to close | *closing | closed | Mind is followed by the -ing form.
+They want ___ a new computer. | buy | *to buy | buying | bought | Want is followed by to + verb.
+___ is good for your health. | Swim | *Swimming | Swims | Swam | A verb used as the subject of a sentence takes the -ing form.
+She promised ___ late again. | not be | *not to be | not being | don't be | Promise is followed by to + verb; the negative is not to.
+He finished ___ his essay at midnight. | write | to write | *writing | wrote | Finish is followed by the -ing form.
+I am looking forward to ___ you. | meet | *meeting | met | meets | "Look forward to" ends in a preposition, so it takes the -ing form.
+
+## 11 | Third conditional
+If I had studied harder, I ___ the exam. | would pass | *would have passed | will pass | passed | Third conditional: if + past perfect, would have + third form.
+If she ___ earlier, she wouldn't have missed the bus. | left | *had left | has left | would leave | The if-part of the third conditional takes the past perfect.
+We would have gone to the beach if the weather ___ better. | was | would be | *had been | has been | An unreal past condition takes the past perfect: had been.
+If you had told me, I ___ you. | would help | will help | *would have helped | helped | The unreal past result takes would have + third form.
+He wouldn't have had the accident if he ___ more carefully. | drove | *had driven | has driven | would drive | The if-part takes the past perfect: had driven.
+What would you have done if you ___ the money? | found | *had found | have found | would find | "Would have done" shows the third conditional, so the if-part takes had found.
+If they ___ the map, they wouldn't have got lost. | took | *had taken | have taken | would take | The if-part takes the past perfect: had taken.
+I ___ you if I had known you were in hospital. | would visit | *would have visited | will visit | visited | "If I had known" is the unreal past, so the result is would have visited.
+If it hadn't rained, we ___ the match. | would play | *would have played | will play | played | The unreal past result takes would have + third form.
+If I ___ my phone at home, I could have called you. | didn't leave | *hadn't left | haven't left | wouldn't leave | The if-part takes the past perfect negative: hadn't left.
+
+## 11 | Modals of deduction
+She has been working all day. She ___ be tired. | can't | *must | mustn't | can | When we are sure something is true, we use must.
+He ___ be at home. I saw him at school five minutes ago. | must | *can't | mustn't | can | When we are sure something is not true, we use can't.
+I'm not sure where Dana is. She ___ be in the library. | must | can't | *might | mustn't | When something is possible but not certain, we use might.
+The lights are off and it is midnight. They ___ be asleep. | *must | can't | mustn't | can | The facts make us almost certain: must.
+That ___ be Timur's bag. His bag is blue, and this one is red. | must | *can't | might | should | The colours are different, so we are sure it is not his: can't.
+Take an umbrella. It ___ rain later. | must | can't | *might | mustn't | Rain is possible, not certain: might.
+The ground is wet. It ___ have rained last night. | *must | can't | should | mustn't | A sure guess about the past uses must have + third form.
+She ___ have passed the exam. She looks very sad. | must | *can't | mustn't | will | Her sad face makes us sure she did not pass: can't have passed.
+Whose pen is this? — I'm not sure. It ___ be Aziza's. | must | can't | *could | mustn't | "I'm not sure" shows it is only possible: could.
+You ___ be serious! That story is impossible. | must | *can't | might | should | We are sure it is not true, so we use can't.
+
+## 11 | I wish and if only
+I wish I ___ taller. | am | *were | will be | would be | A wish about the present takes the past form: I wish I were.
+I wish I ___ speak French. | can | *could | will | may | A wish about an ability we do not have takes could.
+She wishes she ___ a brother or sister. | has | *had | will have | would have | A wish about the present takes the past simple: had.
+I wish I ___ harder for the exam last week. | studied | *had studied | have studied | would study | A regret about the past takes the past perfect: had studied.
+If only it ___ raining! I want to go out. | stops | *would stop | will stop | has stopped | When we want a situation to change, we use would after wish or if only.
+I wish you ___ so much noise. I'm trying to work. | don't make | *wouldn't make | won't make | aren't making | A complaint about what somebody does takes wouldn't.
+He wishes he ___ that expensive phone. Now he has no money. | didn't buy | *hadn't bought | hasn't bought | wouldn't buy | A regret about a past action takes the past perfect: hadn't bought.
+I wish today ___ Sunday. | is | *were | will be | has been | A wish about the present takes the past form: were.
+If only I ___ the answer! | know | *knew | will know | have known | A wish about the present takes the past simple: knew.
+We wish we ___ to the party yesterday. Everybody says it was great. | went | *had gone | have gone | would go | A regret about yesterday takes the past perfect: had gone.
