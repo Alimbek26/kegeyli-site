@@ -2,6 +2,36 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-14 (21): New Year, part 2: wish tree, Santa's sleigh, settling snow, fireworks, three songs, snow on every page
+
+- **Run first:** `portal/sql/78-newyear-wishes.sql` in the Supabase SQL Editor (safe to run twice; needs sql/38). Without it
+  everything else works and the wish-tree button simply does not appear.
+- **Wish tree** (home card → "🎄 Wish tree"): a visitor writes a name and a wish (up to 140 letters); it hangs on a big tree
+  as a coloured ornament (the newest 30 on the tree, all of them in the list under it). Tap an ornament to read its wish.
+  No login, shown at once, like birthday wishes. Safety: the same text filter (rude words, phone numbers, links), 3 wishes
+  per device per hour, 200 per hour for the site, only 1 December – 10 January. **An admin logged in to the portal sees ✕
+  on an opened wish and can hide it.** Text is always shown as plain text.
+- **Santa's sleigh:** every minute or so (first after 7 seconds on the home page, 22 on others) a sleigh with two reindeer
+  flies across the top, leaves a golden trail and drops three presents that burst into sparkles.
+- **Snow you can play with:** flakes move away from the mouse or finger; snow slowly settles on top of the New Year and
+  birthday cards and melts when the page is scrolled. (Not on the menu bar: it sits at the very top of the screen, so a
+  pile there could not be seen.)
+- **Star:** tap the star of either tree for a burst of sparkles (with a little chime when the music is on).
+- **Fireworks:** when the countdown reaches zero the page fills with fireworks (the birthday fireworks engine) and the
+  card says "Happy New Year 2027!"; on 1 January they also play once per visit, and a "Fireworks" button stays until 10 January.
+- **Music:** three public-domain melodies now, one after another: "Jingle Bells", "We Wish You a Merry Christmas",
+  "Deck the Halls". A ⏭ button skips to the next; the song's name shows under the buttons.
+- **Northern lights** move slowly across the sky of the card; the countdown numbers flip when they change.
+- **Snow on every page:** a lighter snowfall (and Santa) on all website pages, with a small round ❄️ switch at the bottom
+  left. It is the same switch as "Snow" on the home card (`kq-ny-snow`): off in one place is off everywhere.
+  With "reduce motion" on in the device, everything starts off. Not in the portal.
+- `_src/newyear.py` is now two parts: `NYR.site(i)` (snow engine `KQSNOW`, in the page template for every page) and
+  `NYR.band` (the home card). Nothing shows outside 1 December – 10 January.
+- **How to check:** open kegeyliqm.uz and wait a few seconds for the sleigh; move the mouse through the snow; tap the star;
+  open "Wish tree", write a wish and watch it drop onto the tree; press "Music" and then ⏭. Open any other page: light snow
+  and the ❄️ button. Fireworks can be seen early with `KQNY.fireworks()` in the browser console.
+  Test: `python3 portal/tests/ui/check_newyear_site.py` (needs a build).
+
 ## 2026-12-14 (20): New Year on the home page: snow, lights, countdown and "Jingle Bells"
 
 - **What:** a night-sky card at the top of the home page (4 languages): countdown to 1 January (Tashkent time), a garland

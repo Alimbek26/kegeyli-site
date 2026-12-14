@@ -256,10 +256,16 @@ the database schema or deleting data. Never commit secrets. Keep CHANGELOG.md up
   `birthdays.BDAY` is in the HTML hidden, the browser shows today's (Tashkent). Fireworks canvas `.hbd-cv` + Web Audio sound
   (needs a first tap), once per visit (sessionStorage `kq-hbd-<date>`), mute in localStorage `kq-hbd-mute`. Engine shared as `birthdays.FX` (`window.KQFX`: show/auto/unlock/setMute;
   any `[data-fx]` button plays it); `birthdays.JS` starts it on teacher pages when a birthday is today.
-- **New Year card** (Dec 2026): `_src/newyear.py` (`NYR.band`, prefix `ny-`, own `<style>` + script, home page only, first thing in
-  `home_body`): countdown to 1 Jan (Tashkent), garland, tree, bells, snow canvas `.ny-cv` over the whole page, "Jingle Bells" made with
-  Web Audio (`MEL`/`BAS` in the script; no file). Shown 1 Dec – 10 Jan (`FROM`/`TO`; the browser removes it otherwise, `?ny=1` shows it).
-  Music only after a tap (browser rule); local saves `kq-ny-music`, `kq-ny-snow`; `window.KQNY.state()` for the test.
+- **New Year** (Dec 2026): `_src/newyear.py` (build alias `NYR`, prefix `ny-`, own styles + scripts, nothing in style.css). Shown
+  1 Dec – 10 Jan (`FROM`/`TO`; the browser does nothing otherwise, `?ny=1` shows it). Two parts:
+  `NYR.site(i)` in the page template (every website page): snow engine `window.KQSNOW` (canvas `.ny-cv`, wind from the pointer, snow
+  settling on "ledges" given by `KQSNOW.ledges(selector)`, sparkles `KQSNOW.spark`, Santa's sleigh `SANTA` drawn on the same canvas,
+  round switch `.ny-tg` on pages without the card); one switch `kq-ny-snow` for all of it.
+  `NYR.band` (first thing in `home_body`): countdown to 1 Jan (Tashkent), northern lights, music made with Web Audio (`SONGS`: notes as
+  "E5/1", one chord per bar; three public-domain melodies, no files; only after a tap; `kq-ny-music`, `kq-ny-song`), fireworks through
+  `birthdays.FX` at zero and once per visit on 1 Jan, wish tree (`portal/sql/78-newyear-wishes.sql`: `ny_wishes` no grants, anon
+  `ny_wishes_list` / `ny_wish_add`, admin `ny_wish_hide`; ornament places `SLOTS`; the button stays hidden if the list call fails).
+  `window.KQNY.state()` / `KQNY.fireworks()` for the test and for checking by hand.
 - **Students' birthdays** (Dec 2026, parents agreed): `_src/studentbday.py` (prefix `sbd-`, reuses `hbd-`/`bdcard` styles):
   today card on home + classes/ + class pages, next-30-days list on classes/ and class pages. Browser calls anon
   `student_birthdays_public(p_days)` (`portal/sql/69-student-birthdays.sql`: name, class, month, day, days_left; never year)
