@@ -10,7 +10,8 @@ Newest first. Each entry: what changed, and how to check it yourself.
 - **Database**: `portal/sql/77-cert-count.sql` → public `cert_count()` (counts only, no names; already run).
 - **Website**: `_src/certcount.py` reads `cert_count()` once per build (every push and nightly at 00:05). If the portal can't be
   reached, the last number in `_src/data/cert_count.json` is used. Used by `build.py` (`CCT`), `achieve.py` and `director.py`.
-- Left as written: the dated history line "95 national certificate exams taken in 2025/2026" on About → history and History.
+- The history lines on About (timeline 2025) and History (AKHU STEM entry) also show the live total now, instead of
+  "95 national certificate exams taken in 2025/2026 (32 a year earlier)" (`about.py` `{c}`, `history.py`).
 - **How to check:** add or delete a certificate in the portal; after the next nightly build (or any push) the home page tile changes.
 
 ## 2026-12-14 (14): Opportunities: add 1 (KAIST international admission)

@@ -1,6 +1,7 @@
 # "Our story": the school's history 2022 -> today, in 4 languages.
 # Every milestone comes from data already published on the site (news, results, graduates, offers).
 # To add a milestone: copy a dict in EVENTS (date "YYYY", "YYYY-MM" or "YYYY-MM-DD"; big=True for a highlighted card).
+import certcount as _CC
 import graduates as G
 import offers as OF
 
@@ -81,8 +82,8 @@ EVENTS = [
 
  dict(date="2025-2026", cat="result", link="achievements/olympiads/",
       title=L("AKHU STEM olimpiadasında bronza", "Bronze at the AKHU STEM Olympiad", "AKHU STEM olimpiadasida bronza", "Бронза на олимпиаде AKHU STEM"),
-      text=L("2025/2026 oqıw jılında AKHU STEM olimpiadasında bronza medal hám 95 milliy sertifikat imtixanı (aldıńǵı jılı 32).", "A bronze medal at the AKHU STEM Olympiad, and 95 national certificate exams taken in 2025/2026 (32 a year earlier).",
-             "2025/2026 o‘quv yilida AKHU STEM olimpiadasida bronza medal va 95 ta milliy sertifikat imtihoni (oldingi yili 32 ta).", "Бронзовая медаль олимпиады AKHU STEM и 95 экзаменов на национальные сертификаты в 2025/2026 году (годом ранее — 32).")),
+      text=L(f"AKHU STEM olimpiadasında bronza medal. Búgin oqıwshılarımızda {_CC.TOTAL} sertifikat bar (milliy hám xalıqaralıq).", f"A bronze medal at the AKHU STEM Olympiad. Our students now hold {_CC.TOTAL} certificates (national and international).",
+             f"AKHU STEM olimpiadasida bronza medal. Bugun o‘quvchilarimizda {_CC.TOTAL} ta sertifikat bor (milliy va xalqaro).", f"Бронзовая медаль олимпиады AKHU STEM. Сейчас у наших учеников {_CC.TOTAL} сертификатов (национальные и международные).")),
  dict(date="2026-01-29", cat="recog", big=True, link="ielts/",
       title=L("Rásmiy IELTS dizimge alıw punkti", "Official IELTS Registration Point", "Rasmiy IELTS ro‘yxatga olish nuqtasi", "Официальный пункт регистрации IELTS"),
       text=L("Mektep British Council penen sheriklikte rásmiy IELTS dizimge alıw punkti boldı.", "The school becomes an official IELTS Registration Point in partnership with the British Council.", "Maktab British Council bilan hamkorlikda rasmiy IELTS ro‘yxatga olish nuqtasiga aylandi.", "Школа становится официальным пунктом регистрации IELTS в партнёрстве с British Council.")),

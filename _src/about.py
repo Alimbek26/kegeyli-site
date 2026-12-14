@@ -19,7 +19,7 @@ TIMELINE = [
  ("2024", ("Xalıqaralıq imtihanlar", "International exams begin", "Xalqaro imtihonlar", "Международные экзамены"),
   ("Oqıwshılarımız birinshi IELTS sertifikatların aldı. Búgin {n} oqıwshınıń IELTS sertifikatı bar.", "Our students receive their first IELTS certificates. Today {n} students hold one.", "O‘quvchilarimiz birinchi IELTS sertifikatlarini oldi. Bugun {n} nafar o‘quvchining IELTS sertifikati bor.", "Ученики получают первые сертификаты IELTS. Сегодня сертификат IELTS есть у {n} учеников.")),
  ("2025", ("Milliy sertifikat hám olimpiada", "National certificates and olympiads", "Milliy sertifikat va olimpiada", "Нацсертификаты и олимпиады"),
-  ("2025/2026 oqıw jılında 95 milliy sertifikat imtihanı tapsırıldı (aldıńǵı jılı 32). AKHU STEM olimpiadasında bronza medal.", "In 2025/2026 students took 95 national certificate exams (32 a year earlier) and won a bronze medal at the AKHU STEM Olympiad.", "2025/2026 o‘quv yilida 95 ta milliy sertifikat imtihoni topshirildi (avvalgi yili 32). AKHU STEM olimpiadasida bronza medal.", "В 2025/2026 учебном году сдано 95 нацсертификатов (годом ранее 32) и получена бронзовая медаль на олимпиаде AKHU STEM.")),
+  ("Búgin oqıwshılarımızda {c} sertifikat bar (milliy hám xalıqaralıq). AKHU STEM olimpiadasında bronza medal.", "Our students now hold {c} certificates (national and international), and won a bronze medal at the AKHU STEM Olympiad.", "Bugun o‘quvchilarimizda {c} ta sertifikat bor (milliy va xalqaro). AKHU STEM olimpiadasida bronza medal.", "Сейчас у наших учеников {c} сертификатов (национальные и международные), а также бронзовая медаль олимпиады AKHU STEM.")),
  ("2026", ("Sayt hám Study abroad orayı", "Website and Study abroad center", "Sayt va Study abroad markazi", "Сайт и центр Study abroad"),
   ("kegeyliqm.uz iske qosıldı: 4 tilde mektep haqqında maǵlıwmat hám shet elde oqıwǵa tayarlıq quralları.", "kegeyliqm.uz goes live in four languages with school information and tools for studying abroad.", "kegeyliqm.uz 4 tilda ishga tushdi: maktab haqida ma’lumot va chet elda o‘qishga tayyorlov vositalari.", "Запущен kegeyliqm.uz на четырёх языках: информация о школе и инструменты для поступления за рубеж.")),
 ]
@@ -134,7 +134,8 @@ def teacher_tile(i, results):
 EMBLEM_ON = True
 def body(i, up, t, hrefs):
     import achieve as _A
-    tl = "".join(f'<li><span class="aty">{y}</span><div class="atc card"><h3>{h[i]}</h3><p>{p[i].replace("{n}", str(len(_A.IELTS)))}</p></div></li>' for y, h, p in TIMELINE)
+    import certcount as _CC
+    tl = "".join(f'<li><span class="aty">{y}</span><div class="atc card"><h3>{h[i]}</h3><p>{p[i].replace("{n}", str(len(_A.IELTS))).replace("{c}", str(_CC.TOTAL))}</p></div></li>' for y, h, p in TIMELINE)
     vals = "".join(f'<div class="card avc" style="--mc:{c}"><span class="mi"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">{ic}</svg></span><h3>{h[i]}</h3><p>{p[i]}</p></div>' for h, p, c, ic in VALUES)
     facts = "".join(f"<li><b>{k}</b><span>{v}</span></li>" for k, v in t["facts"])
     nums = "".join(f'<div class="card anc"><b>{n}</b><span>{l}</span></div>' for n, l in teacher_tile(i, t["results"]))
