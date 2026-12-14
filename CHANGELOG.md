@@ -2,6 +2,13 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-14 (14): Opportunities: add 1 (KAIST international admission)
+- **KAIST, Korea: bachelor's admission, autumn 2027, Regular track** (grade 11 finishing school in 2027; non-Korean citizens with
+  non-Korean parents; needs one standardized result (SAT/ACT/A-Level/national exam) + IELTS 6.5 or TOEFL; fee $80, no waiver for
+  Uzbekistan; KAIST scholarship: 8 semesters tuition-free, 350,000 won a month, health insurance): deadline 14 January 2027,
+  18:00 KST = 14:00 Tashkent, *confirmed* on admission.kaist.ac.kr (letters by 21 January, results 25 March).
+- **How to check:** kegeyliqm.uz/opportunities/#kaist (all 4 languages).
+
 ## 2026-12-14 (13): Certificates: standard designs first, teacher can ask the admin to confirm
 
 - **Standard designs first**: the design picker shows the school's standard set (Classic, Gold, University, Military, Stars; list `STD`
