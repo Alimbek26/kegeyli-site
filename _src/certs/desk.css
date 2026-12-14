@@ -291,3 +291,11 @@ input[type=search]{width:100%;border:1px solid #c9cde0;border-radius:9px;padding
   .cqd{border-color:var(--teal)}.cqd-n{background:var(--teal);color:#06222b}
 }
 .selbar .selnote{font-size:12.5px;color:var(--soft)}
+
+/* standard designs first, the rest behind "More designs"; a chosen extra design stays visible */
+.designs:not(.all) button.dz-ex:not([aria-pressed=true]){display:none}
+.dz-more{margin-top:6px;border:0;background:none;color:var(--navy);font:600 13px/1.4 inherit;font-family:inherit;cursor:pointer;padding:4px 2px;text-decoration:underline}
+/* teacher asked the admin to confirm a stamped certificate */
+.badge.b-req{background:#fff3cd;color:#7a5600;border:1px solid #e6c860}
+.it .asked{font-size:12.5px;color:var(--soft);padding:0 6px;white-space:nowrap}
+@media (prefers-color-scheme: dark){.badge.b-req{background:#3a2f0b;color:#f0d78a;border-color:#6b5a1e}}

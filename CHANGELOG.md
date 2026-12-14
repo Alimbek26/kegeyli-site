@@ -2,6 +2,20 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-14 (13): Certificates: standard designs first, teacher can ask the admin to confirm
+
+- **Standard designs first**: the design picker shows the school's standard set (Classic, Gold, University, Military, Stars; list `STD`
+  in desk.js) and hides the other seven behind "More designs (7)". A design chosen by a ready template stays visible. The choice
+  open/closed is remembered in the browser (`desk_designs_all`).
+- **"Stamped: ask to confirm"**: on their own draft a teacher gets a green button; it sends the admins a notice (bell + Telegram, kind
+  `cert_stamp_request`, number only, no name) whose link opens the confirm dialog. The admin sees the badge "Stamped · please confirm"
+  on that row. Asking again within 6 hours sends nothing; editing the draft clears the request.
+- **Database**: `portal/sql/76-cert-stamp-request.sql` (new column `issued_certs.stamp_req_at`, action `request` in the `cert_desk`
+  wrapper; it replaces the wrapper from 74, so after re-running 74 run 76 again).
+- **Files**: `_src/certs/desk.js` (`STD`, `designsOrdered`, `designsMore`, `ACT.ask`), `_src/certs/desk.css`, `_src/certs/i18n.js`.
+- **How to check**: New → Design shows five designs and "More designs (7)". As a teacher: Register → own draft → "Stamped: ask to
+  confirm" → an admin gets the notice and sees the badge on the row.
+
 ## 2026-12-14 (12): Certificate desk: top menu no longer squeezed (language switch under the avatar)
 
 - **What**: on the certificate desk the right side of the portal header was crushed: search, chat and the language switch sat under

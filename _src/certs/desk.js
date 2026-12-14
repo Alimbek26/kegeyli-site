@@ -171,6 +171,16 @@
   function designs() { return [["classic", T("d_classic"), T("d_classic_h")], ["modern", T("d_modern"), T("d_modern_h")], ["gold", T("d_gold"), T("d_gold_h")], ["uni", T("d_uni"), T("d_uni_h")], ["portrait", T("d_portrait"), T("d_portrait_h")],
     ["emblem", T("d_emblem"), T("d_emblem_h")], ["minimal", T("d_minimal"), T("d_minimal_h")], ["ribbon", T("d_ribbon"), T("d_ribbon_h")], ["laurel", T("d_laurel"), T("d_laurel_h")], ["ornament", T("d_ornament"), T("d_ornament_h")], ["stars", T("d_stars"), T("d_stars_h")], ["military", T("d_military"), T("d_military_h")]]; }
   var TPLS = CERT.DESIGNS.map(function (x) { return x.id; });
+  // The school's standard set is shown first; the other designs sit behind "More designs" (a chosen one always stays visible).
+  var STD = ["classic", "gold", "uni", "military", "stars"];
+  function designsOrdered() { var all = designs(); return STD.map(function (id) { return all.filter(function (d) { return d[0] == id; })[0]; }).filter(Boolean).concat(all.filter(function (d) { return STD.indexOf(d[0]) < 0; })); }
+  function designsMore() {
+    var box = $("#f-tpl"), b = $("#f-tpl-more"); if (!box || !b) return;
+    var open = box.classList.contains("all");
+    b.textContent = open ? T("d_less") : T("d_more", {n: designs().length - STD.length});
+    b.setAttribute("aria-expanded", open);
+    b.onclick = function () { box.classList.toggle("all"); LS.set("desk_designs_all", box.classList.contains("all")); designsMore(); };
+  }
 
   /* ============================ printing ============================ */
   function whenReady(box) {
@@ -364,7 +374,8 @@
       (TPLS_READY.length ? "<label>" + T("tpls") + ' <span class="hint">' + T("tpls_h") + '</span></label><div class="tpls" id="f-tpls">' +
         TPLS_READY.map(function (x) { return '<button type="button" data-id="' + x.id + '"' + (F.tplId == x.id ? ' class="on"' : "") + '><span class="ic">' + x.ic + "</span>" + esc(x.name[LI[UI]] || x.name[1]) + "</button>"; }).join("") + "</div>" : "") +
       "<label>" + T("cert_lang") + '</label><div class="seg" id="f-lang">' + LANGS.map(function (l) { return '<button type="button" data-v="' + l[0] + '">' + l[1] + "</button>"; }).join("") + "</div>" +
-      "<label>" + T("design") + '</label><div class="designs" id="f-tpl">' + designs().map(function (d) { return '<button type="button" data-v="' + d[0] + '"><div class="sw sw-' + d[0] + '"></div><b>' + d[1] + "</b><span>" + d[2] + "</span></button>"; }).join("") + "</div>" +
+      "<label>" + T("design") + '</label><div class="designs' + (LS.get("desk_designs_all", false) ? " all" : "") + '" id="f-tpl">' + designsOrdered().map(function (d) { return '<button type="button" data-v="' + d[0] + '"' + (STD.indexOf(d[0]) < 0 ? ' class="dz-ex"' : "") + '><div class="sw sw-' + d[0] + '"></div><b>' + d[1] + "</b><span>" + d[2] + "</span></button>"; }).join("") + "</div>" +
+      '<button type="button" class="dz-more" id="f-tpl-more"></button>' +
       '<label for="f-type">' + T("type") + '</label><select id="f-type">' + opts(TYPES, F.type, TY) + "</select>" +
       '<div class="row2"><div><label for="f-title">' + T("title") + ' <span class="hint">' + T("auto") + '</span></label><input type="text" id="f-title" maxlength="40"></div>' +
       '<div><label for="f-sub">' + T("subtitle") + ' <span class="hint">' + T("auto") + '</span></label><input type="text" id="f-sub" maxlength="80"></div></div>' +
@@ -393,7 +404,7 @@
         b.onclick = function () { F[key] = cast ? cast(b.dataset.v) : b.dataset.v; $$("#" + id + " button").forEach(function (x) { x.setAttribute("aria-pressed", String(x === b)); }); changed(key); };
       });
     }
-    seg("f-mode", "mode"); seg("f-lang", "lang"); seg("f-tpl", "tpl"); seg("f-signers", "signers", Number);
+    seg("f-mode", "mode"); seg("f-lang", "lang"); seg("f-tpl", "tpl"); seg("f-signers", "signers", Number); designsMore();
     $$("#f-tpls button").forEach(function (b) { b.onclick = function () { applyTemplate(b.dataset.id); }; });
     var fields = {"f-type": "type", "f-title": "title", "f-sub": "sub", "f-name": "name", "f-cls": "cls", "f-list": "list", "f-reason": "reason", "f-date": "date", "f-by": "by", "f-notes": "notes"};
     Object.keys(fields).forEach(function (id) {
@@ -625,11 +636,12 @@
         var a = [];
         if (x.status == "Draft") a = [API.admin() ? '<button class="btn sm ok" data-a="confirm">' + T("a_confirm") + "</button>" : "", '<button class="btn sm alt" data-a="print">' + T("a_print") + "</button>", '<button class="btn sm alt" data-a="pdf">PDF</button>', (API.admin() || x.mine ? '<button class="btn sm alt" data-a="edit">' + T("a_edit") + "</button>" : ""), (API.admin() || x.mine ? '<button class="btn sm alt" data-a="cancel">' + T("a_cancel") + "</button>" : "")];
         else if (x.status == "Valid") a = ['<button class="btn sm ok" data-a="send">✈ ' + T("a_send") + "</button>", '<button class="btn sm alt" data-a="pdf">PDF</button>', '<button class="btn sm alt" data-a="view">' + T("a_view") + "</button>", '<button class="btn sm alt" data-a="print">' + T("a_print2") + "</button>", API.admin() ? '<button class="btn sm alt" data-a="revoke">' + T("a_revoke") + "</button>" : ""];
+        if (x.status == "Draft" && PORTAL && !API.admin() && x.mine) a.splice(1, 0, x.req ? '<span class="asked">' + T("asked") + "</span>" : '<button class="btn sm ok" data-a="ask">' + T("a_ask") + "</button>");
         if (x.status == "Cancelled" && API.admin()) a.push('<button class="btn sm alt" data-a="del">' + T("a_del") + "</button>");
         a.push('<button class="btn sm alt" data-a="details">' + T("a_details") + "</button>");
         return '<div class="it' + (REG.sel[x.id] ? " sel" : "") + '" data-id="' + esc(x.id) + '"><input type="checkbox" aria-label="' + esc(x.id) + '"' + (REG.sel[x.id] ? " checked" : "") + ">" +
           '<div class="id">' + esc(x.id) + "<small>" + esc(CERT.fmtDate(x.date)) + "</small></div>" +
-          '<div class="who"><span class="nm">' + esc(x.name) + "</span>" + (x.cls ? " · " + esc(x.cls) : "") + '<span class="badge b-' + esc(x.status) + '">' + esc(T("s_" + x.status)) + "</span>" +
+          '<div class="who"><span class="nm">' + esc(x.name) + "</span>" + (x.cls ? " · " + esc(x.cls) : "") + '<span class="badge b-' + esc(x.status) + '">' + esc(T("s_" + x.status)) + "</span>" + (x.status == "Draft" && x.req && API.admin() ? '<span class="badge b-req">' + esc(T("req_badge")) + "</span>" : "") +
           '<div class="ds">' + esc(TY(x.type)) + " — " + esc(x.reason) + "</div></div>" +
           '<div class="ia">' + a.join("") + "</div></div>";
       }).join("");
@@ -708,6 +720,15 @@
     share: function (x, b) { shareCert(certData(x), b); },
     send: function (x) { sendDialog(certData(x)); },
     view: function (x) { window.open(CERT.verifyUrl(x), "_blank", "noopener"); },
+    // a teacher tells the admin "the paper is signed and stamped, please confirm" (portal/sql/76-cert-stamp-request.sql)
+    ask: function (x) {
+      dialog(T("ask_h", {id: esc(x.id)}), "<p>" + T("ask_p") + "</p>" + kv(x),
+        [{label: T("cancel"), cls: "alt"}, {label: T("ask_go"), cls: "ok", click: function (dd, b) {
+          busy(b, true);
+          API.call("request", {id: x.id}).then(function () { x.req = true; dd.close(); drawList(); toast(T("ask_done"), "ok"); })
+            .catch(function (e) { busy(b, false); toast(e.message, "bad"); });
+        }}]);
+    },
     details: function (x) {
       var t = unpackTpl(x.tpl), dn = {}; designs().forEach(function (d) { dn[d[0]] = d[1]; });
       var d = dialog(esc(x.id) + ' <span class="badge b-' + esc(x.status) + '">' + esc(T("s_" + x.status)) + "</span>", kv(x) +
