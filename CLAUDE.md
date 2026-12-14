@@ -248,6 +248,13 @@ the database schema or deleting data. Never commit secrets. Keep CHANGELOG.md up
   `set_my_tg_muted` (63): after re-running 72 or 63, run 73 again. Puzzles: `node _src/chess_puzzles_make.js <seed> <games> <file>`
   (slow, ~5 s a game) then `--merge` → `_src/data/chess-puzzles.json`; the block between `-- >>> puzzles` markers in 73 is made
   from that list (the unit test checks they match). Local saves added: `cz_pz_v1`, `cz_learn_v1`, `cz_theme`.
+- **Site watchdog + fixer agent** (Dec 2026): `_src/watch.py` (stdlib only, run by `.github/workflows/site-watch.yml` every
+  10 min against the LIVE site: `KEY` pages, a rotating slice of the sitemap, same-site links, `RPCS`, certificate, last build)
+  keeps ONE issue labelled `site-watch` (the list is also stored in the issue body as `<!-- keep:… -->`; an old problem is
+  dropped only after a direct re-check). A new always-needed page or public database function → add it to `KEY` / `RPCS`.
+  The hourly Claude scheduled task "Kegeyli site fixer" reads that issue and merges its own small fixes (commits start
+  `Agent:`, CHANGELOG entries "(agent)"); its rules are `_src/agents/site-fixer.md` (owner chose full hands off; keep
+  the limits there). Things it must not do alone go to an issue labelled `needs-owner`.
 - **Backups**: `.github/workflows/db-backup.yml` (weekly, Sun 03:17 Tashkent): pg_dump 17 of schemas public + auth over the
   Session pooler (`SUPABASE_DB_URL` secret) → R2 `kegeyli-private/db-backups/`; keeps 31 days, never fewer than the newest 4.
   Public repo = public logs: never print secrets or data in that workflow.
