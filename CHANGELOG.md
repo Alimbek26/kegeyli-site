@@ -2,6 +2,12 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-14 (5): Opportunities: add 1 (Blue Planet Awareness Contest)
+- **Blue Planet Awareness Contest 2027** (Bow Seat, formerly Ocean Awareness Contest; ages 11–18 worldwide, free; art, writing,
+  poetry, film, music…; theme "Nature of Truth"; prizes $50–$1,000; entries in English or with an English translation):
+  deadline 7 June 2027, *confirmed* on bowseat.org (rules & eligibility page).
+- **How to check:** kegeyliqm.uz/opportunities/#bowseat (all 4 languages).
+
 ## 2026-12-14 (4): Opportunities: add 1 (Stanford SUMaC)
 - **Stanford SUMaC 2027** (grades 10–11, proof-based maths camp, online 3 weeks $3,865 or at Stanford 4 weeks $9,220, need-based
   aid also for international students): deadline 7 January 2027, *confirmed* on sumac.spcs.stanford.edu (aid form by 14 January).
