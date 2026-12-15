@@ -148,6 +148,15 @@ revoke all on public.staff_tasks, public.staff_task_assignees, public.staff_task
   public.notifications, public.telegram_links, public.telegram_link_codes from anon, authenticated;
 grant select on public.staff_tasks, public.staff_task_assignees, public.staff_task_events,
   public.notifications, public.telegram_links to authenticated;
+-- The "notify" Edge Function works with the server key (service_role). On this project that role gets no rights on
+-- new tables by itself, so they are given here (found 15 Dec 2026: "permission denied for table notifications").
+do $$ begin
+  if exists (select 1 from pg_roles where rolname = 'service_role') then
+    execute 'grant select, update on public.notifications to service_role';
+    execute 'grant select, insert, update, delete on public.telegram_links to service_role';
+    execute 'grant select, delete on public.telegram_link_codes to service_role';
+  end if;
+end $$;
 
 -- Audit log (sql/06) for the official records
 drop trigger if exists staff_tasks_audit on public.staff_tasks;
