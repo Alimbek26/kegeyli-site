@@ -321,11 +321,21 @@ the database schema or deleting data. Never commit secrets. Keep CHANGELOG.md up
   Class teacher = `teacher_classes.role = 'head'` of the current year (`abs_my_classes()`), all classes for `abs_admin()`
   (= `cert_desk_admin()`). Doctor's notes in `abs_notes` (bytea, logged in `abs_log`). Notices `abs_new` carry the class only.
   The old Apps Script (`_src/certs/Absence.gs`, `AbsBot.gs`, Google Sheet "Kegeyli QM – Absences") is no longer used; its bot
-  @kegeyliqm_absence_bot was deleted by the owner. Still to do: absence work in @kegeyliqm_qatnas_bot (AbsBot.gs is the model).
+  @kegeyliqm_absence_bot was deleted by the owner.
+  **In the qatnas bot** (15 Dec 2026, deployment version 71): file `Absence.gs` in the Check-in bot project, copy in
+  `_src/bot/Absence.gs` (change the copy and the script together; everything is prefixed `abq` / `ABQ_`, buttons `ka:`).
+  Hooks marked `// Absence.gs`: Code.gs `handleUpdate_` (`abqPrivate_`, before `spPrivate_`), `onCallback_` (`ka`),
+  `checkMissedClasses` (`abqAuto_`), StudentsParents.gs `spDone_` (`abqParentRows_`). Parents registered through
+  StudentsParents.gs report today / tomorrow / both (longer → website form, because of the doctor's note); the class teacher
+  (`ABQ_HEADS`: class → name in the Teachers sheet, update each school year; else the bot admins) answers with buttons.
+  Database side `portal/sql/83-absence-bot.sql`: `abs_bot_report/_pull/_ack/_decide/_mine(key, …)`, columns `tg_sent_at`,
+  `parent_told_at`; the key is made by the bot (`abqSetup`, script property `ABQ_KEY`), only its sha256 is in `abs_settings`.
+  New key: `insert into abs_settings values ('enrol_until', now() + interval '15 min')` then run `abqSetup`. Check: `abqCheck`.
+  Not done yet: 8:00 class lists, weekly report, 5+ days alert of the old bot (AbsBot.gs is the model).
   Tests `portal/tests/rls/82-absence.sql`, `portal/tests/ui/check_absdesk.py`.
 - **Teacher check-in bot** (@kegeyliqm_qatnas_bot): separate Apps Script, not in this repo; the website reads its
   public `?view=today|month` endpoint and matches teachers by the name list in `_src/attendance.py`.
-  The code is ONE file (`Code.gs`, ~6,700 lines) bound to the Google Sheet "Kegeyli QM — Check-in" (tabs Teachers, Hours,
+  The main code is `Code.gs` (~7,100 lines; also PhotoMonitor.gs, StudentsParents.gs, AI.gs, Absence.gs) bound to the Google Sheet "Kegeyli QM — Check-in" (tabs Teachers, Hours,
   Settings, Log, Absences, Laws, …). There is no copy in git and no test copy: an edit is live after Save (time triggers run the
   saved code) plus Deploy → Manage deployments → New version (the Telegram webhook runs the deployed version; v51 on 11 Dec 2026).
   A day's result comes from `evaluateAttendance_` (status ABSENT | WAITING | EXCUSED | PRESENT, flags LATE / EARLY / NO_LEAVE; an

@@ -2,6 +2,21 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-15 (31): Absence requests work in @kegeyliqm_qatnas_bot
+- **Parents** who are registered in the bot as a parent see two new buttons under their registration card:
+  "📝 Kelmew arzası" (child → what happened → day → time or reason → send) and "📋 Meniń arzalarım". In the bot a request is
+  for today, tomorrow or both; for longer absences the bot gives the website form (3+ sick days need a doctor's note).
+- **Class teachers** get every new request of their class in the bot, with ✅ Qabıl etiw / ❌ Qabıl etpew (not accepting asks
+  for a reason). Requests sent from the website arrive within about 15 minutes (06:00 – about 21:00). A class whose class
+  teacher is not in the bot goes to the bot admins. The same requests stay on the portal desk; an answer given there is
+  sent to the parent by the bot too.
+- Bot: new file `Absence.gs` + four hook lines, deployment version 71. Database: `portal/sql/83-absence-bot.sql` (run).
+  The bot's key was made by the bot itself; it is not in the repository or in any chat.
+- Not yet: the old bot's 8:00 class lists, weekly report and 5+ days alert.
+- How to check: as a parent open the bot → /start → "📝 Kelmew arzası" and send a request for today; the class teacher of
+  that class gets it with two buttons; after pressing one, the parent gets the answer and the desk
+  (kegeyliqm.uz/portal/absence-desk.html) shows the same answer.
+
 ## 2026-12-15 (30): News archive: same design as the News page, 4 languages, first 86 posts translated
 - **Same look as other news.** Every Telegram archive post (about 1,900) now opens as an article: category, school press
   office line, large photo, clean paragraphs, gallery, share buttons, related posts. Lists (archive, months, topics, home
