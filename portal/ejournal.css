@@ -72,9 +72,7 @@
 .ej-save, .ej-pad { position: fixed; z-index: 12; left: 0; right: 0; bottom: 0; margin: 0 auto; max-width: 760px; background: var(--card); border-top: 1px solid var(--line); box-shadow: 0 -8px 28px rgba(8, 40, 50, .16); padding: 10px 12px calc(10px + env(safe-area-inset-bottom)); }
 .ej-save { display: flex; align-items: center; gap: 8px; } .ej-save span { flex: 1; font-size: 14px; font-weight: 600; line-height: 1.3; }
 .ej-save .btn, .ej-ph .btn { min-height: 46px; padding: 8px 14px; white-space: nowrap; } .ej-undo { border: 0; background: none; min-height: 46px; padding: 6px; font-size: 14px !important; color: var(--soft) !important; }
-.ej-pad { border-radius: 18px 18px 0 0; animation: ejup .16s ease-out; }
-.ej-ph + * { animation: none; }
-@keyframes ejup { from { opacity: .6; } }
+.ej-pad { border-radius: 18px 18px 0 0; }
 .ej-ph { display: flex; align-items: center; gap: 6px; min-height: 48px; margin-bottom: 8px; } .ej-ph > b { flex: 1; font-size: 15px; line-height: 1.25; }
 .ej-big-v { font-size: 24px; font-weight: 700; font-variant-numeric: tabular-nums; } .ej-big-v small { font-size: 14px; font-weight: 500; color: var(--soft); }
 .ej-keys { display: grid; gap: 7px; } .k5 { grid-template-columns: repeat(5, 1fr); } .k3 { grid-template-columns: repeat(3, 1fr); }  .k4 { grid-template-columns: repeat(4, 1fr); } .ej-low { margin-top: 7px; }
