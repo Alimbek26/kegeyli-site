@@ -23,6 +23,7 @@ const WD = { kaa: 'Ek Dú Si Sá Pi Ju Sh', en: 'Sun Mon Tue Wed Thu Fri Sat', u
 const dOf = (d) => new Date(d + 'T00:00:00');
 const nice = (s) => String(s || '').toLocaleLowerCase('uz').replace(/(^|[\s-])(\p{L})/gu, (m, a, b) => a + b.toLocaleUpperCase('uz'));
 
+let DIAG = '';   // short code from the server when no journal was found (for support)
 let SID = store.get('ej-sid'), NAME = store.get('ej-name') || '', LIST = null;
 let J = null, TERM = 0, LES = null, TAB = 'mark', CUR = null, DRAFT = {}, BUSY = false, NOW = null, SEQ = 0;
 
@@ -121,13 +122,13 @@ async function viewList(fresh) {
   const seq = ++SEQ;
   if (!LIST || fresh) {
     skel();
-    try { const d = await api('/journals', { fresh: !!fresh }); if (seq !== SEQ) return; LIST = d.journals; NAME = d.name || NAME; top(nice(NAME), t('ej_mine')); }
+    try { const d = await api('/journals', { fresh: !!fresh }); if (seq !== SEQ) return; LIST = d.journals; DIAG = d.diag || ''; NAME = d.name || NAME; top(nice(NAME), t('ej_mine')); }
     catch (e) { if (seq === SEQ) fail(e, () => viewList(true)); return; }
   }
   const by = new Map(); LIST.forEach(j => { if (!by.has(j.cls)) by.set(j.cls, []); by.get(j.cls).push(j); });
   $('view').innerHTML = demoBar() + (LIST.length ? `<div class="ej-classes">${[...by].map(([c, js]) => `<section class="ej-class"><h2>${esc(c)}</h2><div>
     ${js.map(j => `<a href="#j-${j.id}"><span><b>${esc(j.subject)}</b>${j.group ? `<small>${esc(t('ej_group', { n: j.group }))}</small>` : ''}</span>${ico('go', 18)}</a>`).join('')}</div></section>`).join('')}</div>`
-    : `<div class="ej-empty"><p>${esc(t('ej_none'))}</p></div>`) + langBar();
+    : `<div class="ej-empty"><p>${esc(t('ej_none'))}</p>${DIAG ? `<small class="muted">kod: ${esc(DIAG)}</small>` : ''}</div>`) + langBar();
 }
 
 /* ---------- one journal ---------- */
