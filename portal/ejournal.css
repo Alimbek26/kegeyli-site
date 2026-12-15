@@ -77,9 +77,9 @@
 @keyframes ejup { from { opacity: .6; } }
 .ej-ph { display: flex; align-items: center; gap: 6px; min-height: 48px; margin-bottom: 8px; } .ej-ph > b { flex: 1; font-size: 15px; line-height: 1.25; }
 .ej-big-v { font-size: 24px; font-weight: 700; font-variant-numeric: tabular-nums; } .ej-big-v small { font-size: 14px; font-weight: 500; color: var(--soft); }
-.ej-keys { display: grid; gap: 7px; } .k5 { grid-template-columns: repeat(5, 1fr); } .k3 { grid-template-columns: repeat(3, 1fr); } .ej-low { margin-top: 7px; }
+.ej-keys { display: grid; gap: 7px; } .k5 { grid-template-columns: repeat(5, 1fr); } .k3 { grid-template-columns: repeat(3, 1fr); }  .k4 { grid-template-columns: repeat(4, 1fr); } .ej-low { margin-top: 7px; }
 .ej-keys button { display: grid; place-items: center; min-height: 54px; padding: 4px; border: 2px solid transparent; border-radius: 13px; background: var(--bg); font-size: 20px; font-weight: 700; }
-.k3:not(.ej-low) button { min-height: 48px; } .ej-low button { min-height: 46px; font-size: 14.5px; }
+.k4:not(.ej-low) button { min-height: 48px; } .ej-low button { min-height: 46px; font-size: 14.5px; }
 .ej-keys .go { background: #0b5f78; color: #fff; } .ej-keys button:active { transform: scale(.95); } .ej-keys .sel { border-color: currentColor; }
 
 .ej-tw { overflow: auto; max-height: calc(100dvh - 150px); margin: 0 -14px; border-block: 1px solid var(--line); background: var(--card); }

@@ -35,6 +35,7 @@ Object.assign(TR, {
   ej_clear: L('Óshiriw', 'Clear', 'Tozalash', 'Очистить'),
   ej_next: L('Keyingi', 'Next', 'Keyingi', 'Далее'),
   ej_close: L('Jabıw', 'Close', 'Yopish', 'Закрыть'),
+  ej_point: L('Noqat (yarım ball)', 'Decimal point', 'Nuqta (yarim ball)', 'Точка (половина балла)'),
   ej_bksp: L('Sońǵı sandı óshiriw', 'Delete last digit', 'Oxirgi raqamni o‘chirish', 'Удалить цифру'),
   ej_save: L('Saqlaw ({n})', 'Save ({n})', 'Saqlash ({n})', 'Сохранить ({n})'),
   ej_saving: L('Saqlanbaqta…', 'Saving…', 'Saqlanmoqda…', 'Сохраняем…'),

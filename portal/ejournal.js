@@ -179,7 +179,7 @@ function paneMark() {
   $('days').onclick = (e) => { const b = e.target.closest('[data-l]'); if (b && !BUSY) pick(Number(b.dataset.l)); };
   const on = $('days').querySelector('[aria-current]');
   if (on) $('days').scrollLeft = on.offsetLeft - ($('days').clientWidth - on.offsetWidth) / 2;
-  $('st').onclick = (e) => { const b = e.target.closest('[data-s]'); if (b && LES.open && !BUSY) { CUR = Number(b.dataset.s); rows(); dock(); reveal(); } };
+  $('st').onclick = (e) => { const b = e.target.closest('[data-s]'); if (b && LES.open && !BUSY) { CUR = Number(b.dataset.s); TYPED = null; rows(); dock(); reveal(); } };
   rows(); dock();
 }
 function rows() {
@@ -206,15 +206,16 @@ function dock() {
     const v = val(CUR), small = LES.max <= 10;
     const key = (k, lab, c = '', aria = '') => `<button data-k="${k}" class="${c}${v === k ? ' sel' : ''}" ${aria ? `aria-label="${esc(aria)}"` : ''}>${lab}</button>`;
     const nums = small ? Array.from({ length: LES.max }, (_, i) => LES.max - i).map(x => key(String(x), x, cls(String(x), LES.max))).join('')
-      : [1, 2, 3, 4, 5, 6, 7, 8, 9].map(x => `<button data-k="d${x}">${x}</button>`).join('') + key('bksp', ico('del'), '', t('ej_bksp')) + '<button data-k="d0">0</button>' + key('next', ico('go'), 'go', t('ej_next'));
+      : [1, 2, 3, 'bksp', 4, 5, 6, 0, 7, 8, 9, '.'].map(x => x === 'bksp' ? key('bksp', ico('del'), '', t('ej_bksp')) : `<button data-k="d${x}"${x === '.' ? ` aria-label="${esc(t('ej_point'))}"` : ''}>${x}</button>`).join('');
     $('dock').innerHTML = `<div class="ej-pad"><div class="ej-ph"><button class="ej-ib" data-k="close" aria-label="${esc(t('ej_close'))}">${ico('x', 20)}</button>
-      <b>${esc(nice(st.name))}</b>${small ? '' : `<span class="ej-big-v">${esc(txt(v) || '0')}<small>/${LES.max}</small></span>`}${saveB}</div>
-      <div class="ej-keys ${small ? 'k5' : 'k3'}">${nums}</div>
-      <div class="ej-keys k3 ej-low">${key('N', esc(t('ej_nb')), 'nb')}${key('S', esc(t('ej_ex')), 'ex')}<button data-k="clear">${esc(t('ej_clear'))}</button></div></div>`;
+      <b>${esc(nice(st.name))}</b>${small ? '' : `<span class="ej-big-v">${esc((TYPED && TYPED.s === CUR ? TYPED.x : txt(v)) || '0')}<small>/${LES.max}</small></span>`}${saveB}</div>
+      <div class="ej-keys ${small ? 'k5' : 'k4'}">${nums}</div>
+      <div class="ej-keys ${small ? 'k3' : 'k4'} ej-low">${key('N', esc(t('ej_nb')), 'nb')}${key('S', esc(t('ej_ex')), 'ex')}<button data-k="clear">${esc(t('ej_clear'))}</button>${small ? '' : key('next', ico('go'), 'go', t('ej_next'))}</div></div>`;
   }
 }
 function next() { const i = J.students.findIndex(s => s.id === CUR); CUR = J.students[i + 1]?.id || null; }
-let fresh = null;   // pupil whose multi-digit grade is being typed (the first digit replaces the old grade)
+let TYPED = null;   // {s: pupil, x: text so far} while a test grade is typed, e.g. "20." (the first digit replaces the old grade)
+const plain = (x) => /\./.test(x) ? x.replace(/0+$/, '').replace(/\.$/, '') : x;
 $('dock').addEventListener('click', (e) => {
   const k = e.target.closest('[data-k]')?.dataset.k; if (!k || BUSY) return;
   if (k === 'save') return save();
@@ -222,13 +223,14 @@ $('dock').addEventListener('click', (e) => {
   if (k === 'close') CUR = null;
   else if (k === 'next') next();
   else if (k === 'clear') put(CUR, '');
-  else if (k === 'bksp') { const v = val(CUR); put(CUR, /^\d+$/.test(v) ? v.slice(0, -1) : ''); fresh = CUR; }
+  else if (k === 'bksp') { const o = TYPED ? TYPED.x : val(CUR); TYPED = { s: CUR, x: /^\d/.test(o) ? o.slice(0, -1) : '' }; put(CUR, Number(TYPED.x) > 0 ? plain(TYPED.x) : ''); }
   else if (k[0] === 'd') {
-    const o = fresh === CUR ? val(CUR) : ''; const v = String(Number((/^\d+$/.test(o) ? o : '') + k.slice(1)));
-    if (Number(v) > LES.max) return toast(t('ej_max', { n: LES.max }), true);
-    if (v !== '0') { put(CUR, v); fresh = CUR; }
+    const c = k.slice(1), o = TYPED ? TYPED.x : '', x = c === '.' ? (o || '0') + '.' : o === '0' ? c : o + c;
+    if (!/^\d{1,3}(\.\d{0,2})?$/.test(x)) return;
+    if (Number(x) > LES.max) return toast(t('ej_max', { n: LES.max }), true);
+    TYPED = { s: CUR, x }; put(CUR, Number(x) > 0 ? plain(x) : '');
   } else { put(CUR, k); next(); }
-  if (CUR !== fresh) fresh = null;
+  if (TYPED && (TYPED.s !== CUR || ['clear', 'N', 'S'].includes(k))) TYPED = null;
   rows(); dock(); if (CUR) reveal();
 });
 async function save() {
