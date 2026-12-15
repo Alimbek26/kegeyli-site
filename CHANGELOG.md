@@ -2,6 +2,15 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-15 (31): News archive: all school news translated into 4 languages (1171 posts)
+- After the first 86 posts, 1085 more were translated (Karakalpak title, English, Uzbek, Russian), back to September 2022.
+  Every block was checked by script (all languages present, no numbers that are not in the post); about 35 were also read
+  next to the original. They are AI translations: a mistake in a name is possible, the original is on every page.
+- Left in their original language on purpose: agency and ministry reposts (mostly in Uzbek), poems, quotes, fun facts and
+  posts with almost no text. New Telegram posts are not translated by themselves.
+- To correct one: find its number (the end of the page address) in `_src/data/tg/translations.txt`.
+- How to check: open https://kegeyliqm.uz/en/news/archive/2023-10/ → titles and texts in English.
+
 ## 2026-12-15 (32): Absence bot: morning list at 08:00
 - Every school day (Monday–Saturday) at about 08:00 @kegeyliqm_qatnas_bot sends each class teacher the pupils of the own
   class who are away, late or leaving early today (⏳ = the request still waits for an answer), and sends the bot admins
