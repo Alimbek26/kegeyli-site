@@ -14,6 +14,11 @@ let TEACHERS = [], OBS = [], STAFF = [], MYSLUGS = [], NAMES = {}, SELF = {}, PL
 let F = null;                                    // the form being filled (new or edit)
 const FL = { t: '', o: '', type: '', q: '', p: 'all', g: '' };   // log + overview filters
 let RO = null;                                   // trend chart observer
+// Opening without internet (the installed app): who I am and the lists a new observation needs are kept from the last
+// online visit. No observation, score or feedback is kept here: those show again when the internet is back.
+let OFFSTART = false;
+const BOOT = { read() { try { return JSON.parse(localStorage.getItem('ob-boot') || 'null'); } catch { return null; } },
+  write(v) { try { localStorage.setItem('ob-boot', JSON.stringify(v)); } catch {} } };
 
 const isNum = (v) => typeof v === 'number' && !isNaN(v);
 const mean = (a) => (a.length ? a.reduce((x, y) => x + y, 0) / a.length : null);
@@ -47,25 +52,41 @@ function errText(e) {
 const netFail = (e) => !navigator.onLine || /Failed to fetch|NetworkError|Load failed|network/i.test(String(e?.message || e || ''));
 
 (async () => {
-  ME = await getMe();
+  const boot = BOOT.read();
+  // without internet an old sign-in can take very long to give up: with a saved start, wait 2.5 s at most
+  try { ME = await Promise.race([getMe(), new Promise(ok => setTimeout(ok, !navigator.onLine && boot ? 2500 : 120000, null))]); } catch { ME = null; }
+  if (!ME && boot && !navigator.onLine) { ME = { user: { id: boot.uid, email: '' }, profile: boot.profile }; OFFSTART = true; }   // sign-in ran out while offline
   if (!ME) return location.replace('index.html');
+  let o = { data: null }, s = { data: null };
+  if (!OFFSTART) {
+    [o, s] = await Promise.all([sb.rpc('obs_is_observer'), sb.rpc('obs_my_slugs')]);
+    if (o.error && netFail(o.error) && boot && boot.uid === ME.user.id) { ME.profile = boot.profile; OFFSTART = true; }
+  }
   if (!isStaff(ME.profile) || !requireFeature('observe')) return location.replace('dashboard.html');
   fillUser(ME.profile, ME.user);
   $('nav').innerHTML = navHtml('ob_title', ME.profile);
   ADMIN = ME.profile.role === 'admin';
-  const [o, s] = await Promise.all([sb.rpc('obs_is_observer'), sb.rpc('obs_my_slugs')]);
-  if (o.error) { $('view').innerHTML = `<div class="card">${emptyState('eye', errText(o.error))}</div>`; return; }
-  OBSERVER = !!o.data;
-  MYSLUGS = (s.data || []).map(x => (typeof x === 'string' ? x : x.obs_my_slugs));
+  if (OFFSTART) { OBSERVER = !!boot.observer; MYSLUGS = boot.slugs || []; }
+  else {
+    if (o.error) { $('view').innerHTML = `<div class="card">${emptyState('eye', errText(o.error))}</div>`; return; }
+    OBSERVER = !!o.data;
+    MYSLUGS = (s.data || []).map(x => (typeof x === 'string' ? x : x.obs_my_slugs));
+  }
   await load();
+  if (typeof OA !== 'undefined') OA.promo();
   window.addEventListener('hashchange', () => { route(); window.scrollTo(0, 0); });
-  window.addEventListener('online', () => Q.flush());
+  window.addEventListener('online', () => { if (OFFSTART) location.reload(); else Q.flush(); });
   window.addEventListener('offline', () => Q.banner());
   route();
   Q.flush();
 })();
 
 async function load() {
+  if (OFFSTART) {   // no internet at the start: the saved teacher list and plan, plus what waits on this phone
+    const boot = BOOT.read() || {};
+    TEACHERS = boot.teachers || []; PLAN = boot.plan || []; STAFF = []; SELF = {}; OBS = await Q.pending();
+    return;
+  }
   const [a, b, c, d, e] = await Promise.all([
     sb.from('teachers').select('slug, full_name, subject, kind, position, profile_id').order('full_name'),
     fetchAll(() => sb.from('lesson_observations').select('*').order('observed_on', { ascending: false }).order('id', { ascending: false })),
@@ -78,6 +99,8 @@ async function load() {
   OBS = OBS.concat(await Q.pending());   // observations saved offline show at once, marked "waiting to send"
   const need = [...new Set(OBS.map(x => x.observer_id).concat(STAFF.map(x => x.profile_id), PLAN.map(x => x.observer_id)))].filter(i => i && !NAMES[i]);
   if (need.length) { const { data } = await sb.rpc('member_cards', { ids: need }); (data || []).forEach(x => { NAMES[x.id] = x; }); }
+  if (a.data && ME.profile.role) BOOT.write({ uid: ME.user.id, profile: ME.profile, observer: OBSERVER, slugs: MYSLUGS, teachers: TEACHERS,
+    plan: PLAN.filter(p => !p.done_obs && p.observer_id === ME.user.id && p.planned_on >= localDay(-7)) });
 }
 async function reload() { await load(); route(); }
 
@@ -99,10 +122,10 @@ const Q = (() => {
   async function banner() {
     const n = (await all()).length, el = $('obQueue');
     if (!el) return;
-    const off = !navigator.onLine;
+    const off = !navigator.onLine || OFFSTART;
     el.hidden = !n && !off;
     el.className = 'ob-queue' + (off ? ' off' : '');
-    el.innerHTML = n || off ? `${icon(off ? 'alert' : 'upload', 16)}<span>${esc(n ? t('ob_q_wait', { n }) : t('ob_offline_p'))}</span>${n && !off ? `<button type="button" class="btn sm ghost" id="obQGo">${esc(t('ob_q_send'))}</button>` : ''}` : '';
+    el.innerHTML = n || off ? `${icon(off ? 'alert' : 'upload', 16)}<span>${esc(n ? t('ob_q_wait', { n }) : t(OFFSTART ? 'ob_off_start' : 'ob_offline_p'))}</span>${n && !off ? `<button type="button" class="btn sm ghost" id="obQGo">${esc(t('ob_q_send'))}</button>` : ''}` : '';
     if ($('obQGo')) $('obQGo').onclick = () => flush(true);
   }
   async function flush(manual) {
@@ -118,7 +141,7 @@ const Q = (() => {
     await banner();
     if (sent) { toast(t('ob_q_sent', { n: sent })); await reload(); }
   }
-  return { put, pending, flush, banner };
+  return { put, pending, flush, banner, count: async () => (await all()).length };
 })();
 
 // one save: photos first (R2), then the row (client_key makes a repeated send harmless), then the follow-ups
@@ -167,7 +190,8 @@ function route() {
     plan: PLAN.filter(p => !p.done_obs && p.planned_on === today && p.observer_id === ME.user.id).length + OBS.filter(o => o.follow_up === today && o.observer_id === ME.user.id).length };
   $('tabs').innerHTML = tabs.map(k => `<a href="#${k}" class="${k === tab ? 'on' : ''}"${k === tab ? ' aria-current="page"' : ''}>${esc(t('ob_tab_' + k))}${badge[k] ? ` <b class="ob-count">${badge[k]}</b>` : ''}</a>`).join('');
   $('sub').textContent = t(OBSERVER ? 'ob_sub_obs' : 'ob_sub_teacher');
-  $('acts').innerHTML = OBSERVER && tab !== 'new' ? `<a class="btn sm" href="#new">${icon('plus', 16)} ${esc(t('ob_new'))}</a>` : '';
+  $('acts').innerHTML = (typeof OA !== 'undefined' ? OA.button() : '') + (OBSERVER && tab !== 'new' ? `<a class="btn sm" href="#new">${icon('plus', 16)} ${esc(t('ob_new'))}</a>` : '');
+  if (typeof OA !== 'undefined') Q.count().then(n => OA.badge((badge.plan || 0) + n));
   view();
   Q.banner();
 }
@@ -379,7 +403,7 @@ async function saveForm() {
   btn.disabled = true;
   const done = () => { try { localStorage.removeItem('ob-draft'); } catch {} F = null; NEWFILES = []; };
   try {
-    if (!navigator.onLine && !it.editId) throw new Error('Failed to fetch');
+    if ((!navigator.onLine || OFFSTART) && !it.editId) throw new Error('Failed to fetch');
     const id = await send(it);
     done(); toast(t('saved')); await load(); location.hash = 'o' + id;
   } catch (e) {

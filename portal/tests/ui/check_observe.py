@@ -5,6 +5,9 @@ with evidence notes and an earlier next step marked; plans a visit on a lesson f
 automatically (every visit on a real lesson) and repairs visits without a lesson or on a missed day; sees the pair
 comparison; makes the monthly report as Word (opened with python-docx) and PDF; saves an observation offline and it is
 sent when the internet comes back. The teacher sees only "My lessons", rates the lesson before seeing the scores, replies.
+Installable app: the install button, card and sheet (steps without a browser offer, one button with it), opening with
+the database unreachable (saved teacher list, a new observation is kept on the phone), and the real service worker:
+the page opens with the network switched off. MAKE_APP_SHOTS=1 also renews the pictures in portal/app/ for the manifest.
 Needs pdf-lib + fontkit copies: npm i --prefix /tmp/pdflib pdf-lib@1.17.1 @pdf-lib/fontkit@1.1.1, and python-docx.
 Usage: python3 portal/tests/ui/check_observe.py [output folder]"""
 import http.server, json, os, re, socketserver, sys, threading
@@ -64,7 +67,7 @@ RPC = r"""
 window.__RPCFN = (function () {
   const role = window.__ROLE;
   return {
-    obs_is_observer: () => role === 'admin',
+    obs_is_observer: () => (localStorage.getItem('test-netdown') ? { __error: { message: 'TypeError: Failed to fetch' } } : role === 'admin'),
     obs_my_slugs: () => role === 'teacher' ? ['mugallimova-gulnara'] : [],
     obs_seen: () => null, obs_reply: () => null, obs_self_save: () => null, obs_check_step: () => null,
     member_cards: (a) => a.ids.map(id => ({ id, full_name: id.endsWith('a1') ? 'Alimbek Jumamuratov' : 'Oqıtıwshıev Bekbol', role: 'teacher' }))
@@ -78,8 +81,8 @@ srv = socketserver.ThreadingTCPServer(('127.0.0.1', 0), Quiet); port = srv.serve
 threading.Thread(target=srv.serve_forever, daemon=True).start()
 BASE = f'http://127.0.0.1:{port}/portal/'
 
-def open_page(br, lang, role, width, hash=''):
-    ctx = br.new_context(viewport={'width': width, 'height': 860}, device_scale_factor=1, is_mobile=width <= 420, has_touch=width <= 420, accept_downloads=True)
+def open_page(br, lang, role, width, hash='', sw='block', height=860, dsf=1):
+    ctx = br.new_context(viewport={'width': width, 'height': height}, device_scale_factor=dsf, is_mobile=width <= 420, has_touch=width <= 420, accept_downloads=True, service_workers=sw)
     mineonly = [o for o in OBS if o['teacher_slug'] == 'mugallimova-gulnara']
     data = {'notifications': [], 'teachers': TEACHERS, 'obs_staff': [{'profile_id': OB2, 'created_at': '2026-12-01T10:00:00Z'}],
             'lesson_observations': OBS if role == 'admin' else mineonly, 'obs_self': SELF if role == 'admin' else [], 'obs_plan': PLAN if role == 'admin' else []}
@@ -223,6 +226,49 @@ with sync_playwright() as pw:
     expect(pdf[:5] == b'%PDF-' and len(pdf) > 20000, f'pdf wrong: {len(pdf)} bytes')
     open(f'{OUT}/report.pdf', 'wb').write(pdf)
     check(p, errs, 'admin flow'); ctx.close()
+
+    # installable app: button + card; the sheet shows steps when the browser offers nothing, one button when it does
+    for lang, width in (('en', 1280), ('kaa', 390)):
+        ctx, p, errs = open_page(br, lang, 'admin', width, height=844)
+        expect(p.is_visible('.oa-btn') and p.is_visible('#obApp'), f'app {lang}: install button or card missing')
+        p.click('.oa-btn'); p.wait_for_timeout(500)
+        expect(len(p.query_selector_all('.oa-dlg .oa-feats li')) == 3 and len(p.query_selector_all('.oa-dlg .oa-steps li')) >= 2 and not p.query_selector('#oaGo'), f'app {lang}: sheet without steps')
+        check(p, errs, f'app sheet {lang} {width}'); p.screenshot(path=f'{OUT}/app-sheet-steps-{lang}-{width}.png')
+        p.evaluate("(() => { const e = new Event('beforeinstallprompt'); e.prompt = () => { window.__asked = true; }; e.userChoice = Promise.resolve({ outcome: 'accepted' }); window.dispatchEvent(e); })()")
+        p.wait_for_timeout(200)
+        expect(p.is_visible('#oaGo') and not p.query_selector('.oa-dlg .oa-steps'), f'app {lang}: no install button when the browser offers the install')
+        p.screenshot(path=f'{OUT}/app-sheet-install-{lang}-{width}.png')
+        p.click('#oaGo'); p.wait_for_timeout(300)
+        expect(p.evaluate('window.__asked === true') and not p.query_selector('.oa-dlg') and not p.is_visible('.oa-btn') and not p.is_visible('#obApp'), f'app {lang}: after installing the button, card or sheet stays')
+        check(p, errs, f'app installed {lang}'); ctx.close()
+    ctx, p, errs = open_page(br, 'en', 'admin', 390)
+    p.click('#obApp [data-oa-hide]'); p.wait_for_timeout(150)
+    expect(not p.is_visible('#obApp') and p.is_visible('.oa-btn'), 'app: the card does not close, or closing it removed the button too')
+    # the database cannot be reached at the start: the saved teacher list opens, a new observation stays on the phone
+    p.evaluate("localStorage.setItem('test-netdown', '1')"); p.goto(BASE + 'observe.html#new'); p.reload(); p.wait_for_timeout(900)
+    expect('new' in tabs_of(p) and len(p.query_selector_all('#fT option')) > 3, f'offline start: tabs {tabs_of(p)} or the teacher list is missing')
+    expect(p.is_visible('#obQueue') and 'Offline mode' in p.inner_text('#obQueue'), 'offline start: no offline notice')
+    p.select_option('#fT', 'fizikov-bekbol'); p.click('[data-sc="A1"][data-v="3"]'); p.click('#fSave'); p.wait_for_timeout(700)
+    expect(not [w for w in writes(p) if w['name'] == 'lesson_observations'] and '1' in p.inner_text('#obQueue'), f'offline start: the observation was not kept on the phone: {p.inner_text("#obQueue")}')
+    check(p, errs, 'offline start'); p.screenshot(path=f'{OUT}/app-offline-start.png'); ctx.close()
+    # the real service worker: after one visit the page opens with the network switched off
+    ctx, p, errs = open_page(br, 'en', 'admin', 390, sw='allow')
+    try:
+        p.evaluate('navigator.serviceWorker.ready.then(() => 1)'); p.wait_for_timeout(2500)
+        p.reload(); p.wait_for_timeout(800)
+        expect(p.evaluate('!!navigator.serviceWorker.controller'), 'service worker: the page is not controlled after a reload')
+        ctx.set_offline(True); p.reload(); p.wait_for_timeout(1500)
+        expect(p.query_selector('#tabs a') is not None and 'Lesson observation' in p.inner_text('h1'), 'service worker: the page does not open without the network')
+        ctx.set_offline(False)
+    except Exception as e: problems.append(f'service worker test: {e}')
+    ctx.close()
+    if os.environ.get('MAKE_APP_SHOTS'):   # pictures for the install dialog (manifest "screenshots"), invented names
+        from PIL import Image
+        for name, w, h, dsf, tab in (('shot-phone-1', 390, 844, 2, 'overview'), ('shot-phone-2', 390, 844, 2, 'plan'), ('shot-wide', 1280, 800, 1, 'overview')):
+            ctx, p, errs = open_page(br, 'kaa', 'admin', w, height=h, dsf=dsf)
+            p.evaluate("localStorage.setItem('ob-app-hide', '1')"); p.goto(BASE + 'observe.html#' + tab); p.reload(); p.wait_for_timeout(700)
+            p.screenshot(path=f'{OUT}/{name}.png'); Image.open(f'{OUT}/{name}.png').convert('RGB').save(os.path.join(ROOT, 'portal', 'app', name + '.jpg'), quality=78, optimize=True)
+            ctx.close()
 
     # offline: saved on the phone, sent when the internet comes back
     ctx, p, errs = open_page(br, 'en', 'admin', 360, '#new')

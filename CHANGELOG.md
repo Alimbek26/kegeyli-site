@@ -2,6 +2,24 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-15 (26): Lesson observation can be installed like an app
+- The Lesson observation page has an **"Install app"** button (top right; on phones a small download icon) and, the first
+  time, a card under the title. Installed, it is its own app "Sabaq baqlawı" with its own icon (an eye with a tick), opens
+  full screen straight on Lesson observation, and is separate from the website app that opens the timetable.
+- **Android, Windows, Mac with Chrome/Edge**: the sheet has one "Install" button. **iPhone/iPad** and browsers that do not
+  let a page start the install (also Telegram's built-in browser): the sheet shows the steps and a "Copy the link" button.
+- **Works without internet**: after one online visit the app opens with no connection. The teacher list and your own
+  open plan are kept on the device; you record a new observation and it is sent by itself when the internet is back
+  (the page says "Offline mode"). Earlier observations and scores are NOT kept on the device: they show when online.
+- Press and hold the app icon: shortcuts "Jańa baqlaw" and "Baqlaw rejesi". Where the device supports it, the icon shows
+  the number of today's planned visits plus observations waiting to be sent.
+- New: `portal/observe.webmanifest`, `portal/observe-app.js`, `portal/sw.js`, pictures in `portal/app/`. No database changes.
+- Good to know: once someone has opened Lesson observation, the portal's own offline helper (`portal/sw.js`) also serves the
+  other portal pages for them (newest version first, the saved copy only when offline or the connection is very slow).
+- Not on the public website (observations are private), so no "What's new" entry.
+- How to check: on a phone open kegeyliqm.uz/portal/observe.html in Chrome → "Install" → the icon appears on the home
+  screen. Open the app, then switch on flight mode and open it again: the page opens with "Offline mode", choose a
+  teacher, rate one line, Save → "1 observation waiting to send"; switch flight mode off → it is sent.
 ## 2026-12-15 (25): Lesson observations: the plan chooses a real lesson
 - Before, a planned visit said only "this teacher, this date": the observer had to look up the lesson, and the
   automatic plan could put a visit on a day the teacher does not teach, or in the holidays.
