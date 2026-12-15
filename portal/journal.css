@@ -69,3 +69,17 @@
 .jr-err { text-align: center; }
 .jr-err .jr-err-d { display: block; margin: -6px auto 12px; max-width: 520px; font-size: 12px; word-break: break-word; }
 .jr-err .jr-retry { margin: 0 auto 6px; }
+
+/* "Refresh now" progress (journal.js followSync) */
+.jr-prog { background: var(--card, #fff); border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px; margin-bottom: 12px; }
+.jr-prog-t { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; font-size: 13px; margin-bottom: 8px; }
+.jr-prog-t span { color: var(--muted); }
+.jr-prog-bar { height: 8px; border-radius: 99px; background: var(--line); overflow: hidden; position: relative; }
+.jr-prog-bar i { display: block; height: 100%; background: var(--teal, #0f8b8d); border-radius: 99px; transition: width .6s ease; }
+.jr-prog-bar.wait i { width: 30% !important; animation: jr-slide 1.4s ease-in-out infinite; }
+@keyframes jr-slide { 0% { transform: translateX(-100%); } 100% { transform: translateX(340%); } }
+.jr-prog.ok .jr-prog-bar i { background: var(--green); }
+.jr-prog.ok b { color: var(--green); }
+.jr-prog.bad .jr-prog-bar i { background: var(--red); }
+.jr-prog.bad b { color: var(--red); }
+@media (prefers-reduced-motion: reduce) { .jr-prog-bar.wait i { animation: none; } }

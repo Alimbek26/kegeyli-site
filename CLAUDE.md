@@ -370,6 +370,11 @@ the database schema or deleting data. Never commit secrets. Keep CHANGELOG.md up
   Teacher page tab "Journal": `portal/teacher-journal.js` (`TJR`, labels `tjr_*` in journal-i18n.js, tab label `te_tab_journal`,
   styles `tjr-`/`sjr-` in records.css + journal.css): only the teacher themself (`MINE` in teacher.js) and admins; journals by
   `teacher_slug`, grades fetched in pieces of 150 lesson ids; test `portal/tests/ui/check_teacher_journal.py`.
+  "Refresh now" button (`portal/sql/88-journal-refresh.sql`, re-run after 86): staff call `pj_request_sync(class|null)` (null =
+  whole school, admins only; teachers only classes they see; joins a waiting request; 3-min "just refreshed"), table
+  `pj_sync_requests` (no grants). The bot server asks `pj_sync_claim` every ~20 s, runs `portal_sync.py --request <id> [--class X]`,
+  which reports `pj_sync_progress` per class and `pj_sync_done`; the page polls `pj_sync_status` (journal.js `askSync`/`followSync`,
+  request id kept in sessionStorage `jr-req`, labels `jr_refresh*`/`jr_prog_*`, styles `jr-prog`). Requests older than 30 min = timeout.
 - **Teacher check-in bot** (@kegeyliqm_qatnas_bot): separate Apps Script, not in this repo; the website reads its
   public `?view=today|month` endpoint and matches teachers by the name list in `_src/attendance.py`.
   The main code is `Code.gs` (~7,100 lines; also PhotoMonitor.gs, StudentsParents.gs, AI.gs, Absence.gs) bound to the Google Sheet "Kegeyli QM — Check-in" (tabs Teachers, Hours,

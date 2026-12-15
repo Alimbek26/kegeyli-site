@@ -56,20 +56,94 @@ const byName = (a, b) => String(a).localeCompare(String(b));
 
 // First load (journal list, own PIIMA rows, sync log). On failure the Retry button runs this again.
 async function start() {
-  try {
-    if (STUDENT) {
-      const s = await sb.from('pj_students').select('*');
-      if (s.error) throw s.error;
-      MY = s.data || [];
-    }
-    const j = await fetchAll(() => sb.from('pj_journals').select('*').order('class_name').order('subject'));
-    if (j.error) throw j.error;
-    JOURNALS = j.data || [];
-    if (ADMIN) { const r = await sb.from('pj_sync').select('*').order('id', { ascending: false }).limit(10); SYNC = r.data || []; }
-  } catch (e) { $('view').innerHTML = errBox(e, start); return; }
+  try { await loadBase(); } catch (e) { $('view').innerHTML = errBox(e, start); return; }
   termPicker();
   window.addEventListener('hashchange', route);
   route();
+  const pending = Number(sessionStorage.getItem('jr-req') || 0);
+  if (!STUDENT && pending) followSync(pending);
+}
+async function loadBase() {
+  if (STUDENT) {
+    const s = await sb.from('pj_students').select('*');
+    if (s.error) throw s.error;
+    MY = s.data || [];
+  }
+  const j = await fetchAll(() => sb.from('pj_journals').select('*').order('class_name').order('subject'));
+  if (j.error) throw j.error;
+  JOURNALS = j.data || [];
+  if (ADMIN) { const r = await sb.from('pj_sync').select('*').order('id', { ascending: false }).limit(10); SYNC = r.data || []; }
+}
+
+/* ---------- "Refresh now": leave a request (pj_request_sync, sql/88); the PIIMA bot server picks it up
+   within ~20 s and reports progress per class (pj_sync_status). Admins on the list/gaps/sync tabs refresh
+   the whole school; on a class or journal page (and for teachers) only that class. ---------- */
+let SYNC_TIMER = null;
+const REFRESH_SVG = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 1-15.5 6.3L3 16M3 12a9 9 0 0 1 15.5-6.3L21 8"/><path d="M21 3v5h-5M3 21v-5h5"/></svg>';
+function syncScope() {
+  const [k, id] = location.hash.slice(1).split('/');
+  let cls = null;
+  if (k === 'class') cls = (JOURNALS.find(j => j.class_id === Number(id)) || {}).class_name;
+  if (k === 'j') cls = (JOURNALS.find(j => j.id === Number(id)) || {}).class_name;
+  if (!cls && !ADMIN) { const names = [...new Set(JOURNALS.map(j => j.class_name))]; if (names.length === 1) cls = names[0]; }
+  return cls || (ADMIN ? null : undefined);   // undefined = no button here
+}
+function syncButton() {
+  const b = $('jrRefresh');
+  if (!b) return;
+  const sc = syncScope();
+  b.hidden = sc === undefined;
+  b.title = sc ? t('jr_refresh_cls', { c: sc }) : t('jr_refresh_all');
+  b.querySelector('span').textContent = sc ? t('jr_refresh_c', { c: sc }) : t('jr_refresh');
+  b.disabled = !!SYNC_TIMER;
+}
+async function askSync() {
+  const sc = syncScope();
+  if (sc === undefined) return;
+  $('jrRefresh').disabled = true;
+  try {
+    const r = await rpc('pj_request_sync', { p_class: sc });
+    if (r.recent) { toast(t('jr_sync_recent')); $('jrRefresh').disabled = false; return; }
+    sessionStorage.setItem('jr-req', String(r.id));
+    followSync(r.id);
+  } catch (e) { toast(niceError(e), 'err'); $('jrRefresh').disabled = false; }
+}
+function drawProg(s) {
+  const box = $('jrSync');
+  box.hidden = false;
+  const total = s.total_n || 0, done = s.done_n || 0;
+  let pct, txt, cls = '';
+  if (s.state === 'waiting') {
+    const sec = Math.max(0, Math.round((Date.now() - new Date(s.created_at)) / 1000));
+    pct = 3; txt = t('jr_prog_wait', { s: sec }) + (s.ahead ? ' · ' + t('jr_prog_ahead', { n: s.ahead }) : '');
+  } else if (s.state === 'running') {
+    pct = total ? Math.max(5, Math.round(done * 100 / total)) : 5;
+    txt = total ? t('jr_prog_run', { d: done, n: total }) + (s.current ? ' · ' + s.current : '') : t('jr_prog_start');
+  } else if (s.state === 'done') { pct = 100; txt = t('jr_prog_done'); cls = ' ok'; }
+  else { pct = 100; txt = t('jr_prog_fail') + (s.note ? ': ' + s.note : ''); cls = ' bad'; }
+  box.className = 'jr-prog' + cls;
+  box.innerHTML = `<div class="jr-prog-t"><span>${esc(s.class ? t('jr_refresh_cls', { c: s.class }) : t('jr_refresh_all'))}</span><b>${esc(txt)}</b></div>
+    <div class="jr-prog-bar${s.state === 'waiting' ? ' wait' : ''}"><i style="width:${pct}%"></i></div>`;
+}
+function followSync(id) {
+  clearTimeout(SYNC_TIMER);
+  const tick = async () => {
+    let s = null;
+    try { s = await rpc('pj_sync_status', { p_id: id }); } catch (e) { /* network hiccup: try again */ }
+    if (!s) { SYNC_TIMER = setTimeout(tick, 4000); return; }
+    drawProg(s);
+    if (s.state === 'done' || s.state === 'failed') {
+      SYNC_TIMER = null; sessionStorage.removeItem('jr-req'); syncButton();
+      if (s.state === 'done') {
+        try { await loadBase(); Object.keys(cache).forEach(k => delete cache[k]); MAXOF = {}; route(); toast(t('jr_prog_done')); } catch (e) { /* keep old view */ }
+      }
+      setTimeout(() => { if (!SYNC_TIMER) $('jrSync').hidden = true; }, s.state === 'done' ? 6000 : 15000);
+      return;
+    }
+    SYNC_TIMER = setTimeout(tick, 2500);
+  };
+  SYNC_TIMER = setTimeout(tick, 0);
+  syncButton();
 }
 
 /* ---------- term picker ---------- */
@@ -85,6 +159,10 @@ function termPicker() {
   $('acts').innerHTML = `<select id="term" aria-label="term"><option value="0">${esc(t('jr_all_terms'))}</option>${[1, 2, 3, 4].map(n => `<option value="${n}">${esc(t('jr_term', { n }))}</option>`).join('')}</select>`;
   $('term').value = String(TERM);
   $('term').onchange = () => { TERM = Number($('term').value); sessionStorage.setItem('jr-term', String(TERM)); route(); };
+  if (!STUDENT) {
+    $('acts').insertAdjacentHTML('beforeend', `<button class="btn sm" id="jrRefresh" type="button">${REFRESH_SVG} <span></span></button>`);
+    $('jrRefresh').onclick = askSync;
+  }
 }
 
 /* ---------- routing: #subj/<jid> (student), #class/<cid>, #j/<jid>, #gaps, #sync ---------- */
@@ -100,6 +178,7 @@ function route() {
   $('tabs').innerHTML = tabs.map(([key, lab]) => `<a href="#${key}" class="${(key === k || (!key && ['class', 'j', ''].includes(k))) ? 'on' : ''}">${esc(t(lab))}</a>`).join('');
   const last = (SYNC || [])[0];
   $('foot').textContent = (last?.finished_at ? t('jr_updated', { t: fmtDateTime(last.finished_at) }) + ' · ' : '') + t('jr_privacy');
+  syncButton();
   if (STUDENT) return k === 'subj' ? viewStudentSubject(Number(id)) : viewStudent();
   if (k === 'gaps') return viewGaps();
   if (k === 'sync' && ADMIN) return viewSync();

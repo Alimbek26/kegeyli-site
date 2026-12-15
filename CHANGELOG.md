@@ -2,6 +2,15 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-16 (6): Journal "Refresh now" button with progress
+- Journal page: a **Refresh** button (staff). Admins refresh the whole school from the class list, Gaps or Sync tab; on a class
+  or journal page (and for teachers) it refreshes just that class. A bar shows the progress: waiting for the server → "3 of 17
+  classes copied · 9-B" → done; the page then reloads the data by itself. Leaving the page and coming back keeps following it.
+- Database: `portal/sql/88-journal-refresh.sql` (already run in Supabase). Bot server: `bot.py` checks for requests every 20 s,
+  `portal_sync.py --request/--class` (private repo, pulled by the server automatically).
+- One class takes about 40 seconds, the whole school about 6 minutes.
+- **How to check:** open the portal → Journal → a class → press "Refresh 10-C". Within ~20 s the bar starts moving and after
+  about half a minute it says "Refreshed". Students do not see the button.
 ## 2026-12-16 (5): Journal tab on the teacher page
 - Teacher page (`teacher.html`, "My teacher profile") has a new tab **Jurnal / Journal** (`portal/teacher-journal.js`, `TJR`,
   loaded after teacher.js): the journals this teacher keeps in PIIMA, from the portal copy. It fills itself after every sync.
