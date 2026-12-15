@@ -192,7 +192,11 @@ function finish(){clearInterval(timer);run=null;view('msRes');stats.g=(stats.g||
  var rv=$('msRev');if(!miss.length){rv.innerHTML=score?'<p class="msok">✅ '+T.perfect+'</p>':''}
  else rv.innerHTML='<h3>'+T.review+'</h3><ul>'+miss.slice(0,8).map(function(m){return '<li><span>'+show(m[0])+'</span><b>= '+String(m[1]).replace('-','−')+'</b><small>'+(m[2]===null?T.skipped:T.yours+': '+E(m[2].replace('-','−')))+'</small></li>'}).join('')+'</ul>';
  var pl=$('msPlace');if(!tok||!score){pl.textContent=score?T.nosave:'';return}pl.textContent=T.saving;var tk=tok;
- setTimeout(function(){rpc('add_sprint_score',{p_token:tk,p_name:me.n,p_cls:me.c,p_score:score,p_lang:LG}).then(function(r){pl.textContent='📊 '+T.place.replace('{n}',r).replace('{l}',lvl);board();classes()}).catch(function(){pl.textContent=T.nosave})},1500)}
+ /* The server counts the 60 seconds from the moment the "start" request reached it. On a slow connection that is a few
+    seconds after the game began here, so the first save can come too early ("bad_time"): wait and try once more. */
+ var sc=score,lv=lvl,who0={n:me.n,c:me.c};
+ function save(again){rpc('add_sprint_score',{p_token:tk,p_name:who0.n,p_cls:who0.c,p_score:sc,p_lang:LG}).then(function(r){pl.textContent='📊 '+T.place.replace('{n}',r).replace('{l}',lv);board();classes()}).catch(function(){if(again)setTimeout(function(){save(false)},6000);else pl.textContent=T.nosave})}
+ setTimeout(function(){save(true)},1500)}
 $('msAgain').onclick=function(){view('msSetup');setLv(lvl);$('msMsg').textContent='';if(stats.g){$('msGames').hidden=false;$('msGames').textContent='🎮 '+T.games+': '+stats.g}};
 $('msShare').onclick=function(){var tx=T.share_t.replace('{n}',score).replace('{l}',lvl),u=location.href.split('#')[0];if(navigator.share){navigator.share({text:tx,url:u}).catch(function(){})}else{open('https://t.me/share/url?url='+encodeURIComponent(u)+'&text='+encodeURIComponent(tx),'_blank')}};
 
