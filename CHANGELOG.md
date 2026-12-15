@@ -2,6 +2,25 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-15 (27): Maths sprint: a score is no longer lost on slow internet; two missing database files run
+- **Maths sprint** (games/sprint/): about a third of finished games showed "Couldn't save to the leaderboard" (19 of 62 in
+  one day, all refused by the database as "bad_time"). The database counts the 60 seconds from the moment the "start"
+  request reaches it; on a slow connection that is a few seconds after the game began on the phone, so the save came
+  too early. Now, when the first save is refused, the page waits 6 seconds and tries once more before giving up. The
+  anti-cheat rule in the database (`add_sprint_score`, at least 58 seconds) is unchanged. Slow internet is the likely
+  cause, not a proven one: if the message still appears often, look again. Changed: `_src/sprint.py` (`finish`).
+- **Found by the portal audit, run on the live database (no file changed):** `portal/sql/34-notify-cron.sql` (Telegram
+  timer `notify-flush`, pg_net) and `portal/sql/39-blog-instant.sql` (blog "publish at once" switch; blog.js was calling
+  `blog_instant()`, which did not exist) had never been run. Both are now in place.
+- **Telegram notices switched on (15 Dec):** the owner added the secrets `TELEGRAM_BOT_TOKEN` and `TG_WEBHOOK_SECRET` to
+  the notify function and the admin "Set up bot webhook" button in Tasks answered "Webhook OK". Each person still has to
+  press "Connect Telegram" once.
+- **Small hardening:** `cert_subject_name` now has a fixed search path, on the live database and in
+  `portal/sql/33-cert-suite.sql` (so re-running 33 keeps it).
+- **Tidy-up:** the tables `students_backup_20261205` and `enrollments_backup_20261205` (copies made before the Eduerp
+  sync) were deleted from the live database with the owner's agreement; nothing used them.
+- How to check: play a Maths sprint on a phone with weak internet; after "Saving to the leaderboard…" the place appears
+  (it can take up to ~8 seconds). In Supabase → Logs, `add_sprint_score` answers 400 much less often.
 ## 2026-12-15 (26): Lesson observation can be installed like an app
 - The Lesson observation page has an **"Install app"** button (top right; on phones a small download icon) and, the first
   time, a card under the title. Installed, it is its own app "Sabaq baqlawı" with its own icon (an eye with a tick), opens

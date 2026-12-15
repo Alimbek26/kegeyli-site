@@ -20,6 +20,12 @@ DESC = L("Mektep saytındaǵı eń sońǵı jańalıqlar: jańa betler, jańalı
 
 # (date, link sub ("#search" opens the search), title x4, text x4)
 UPDATES = [
+ ("2026-12-15", "games/sprint/",
+  L("Matematika sprinti: ball endi áste internette de saqlanadı", "Maths sprint: scores now save on slow internet too", "Matematika sprinti: ball endi sekin internetda ham saqlanadi", "Математический спринт: результат сохраняется и при медленном интернете"),
+  L("Ayırım oyınlardan soń «Reytingke jazılmadı» degen xabar shıǵatuǵın edi. Endi bet birinshi ret saqlay almasa, bir neshe sekundtan soń jáne bir ret urınıp kóredi.",
+    "After some games the page said “Couldn’t save to the leaderboard”. Now, if the first save fails, the page tries once more a few seconds later.",
+    "Ayrim o‘yinlardan so‘ng «Reytingga yozilmadi» degan xabar chiqar edi. Endi sahifa birinchi marta saqlay olmasa, bir necha soniyadan so‘ng yana bir marta urinib ko‘radi.",
+    "После некоторых игр появлялось сообщение «Не удалось сохранить в рейтинг». Теперь, если первая попытка не удалась, страница через несколько секунд пробует ещё раз.")),
  ("2026-12-14", "",
   L("Jańa jıl: tilekler shırshası, Ayaz ata, salyut hám jáne eki qosıq", "New Year: wish tree, Santa’s sleigh, fireworks and two more songs", "Yangi yil: tilaklar archasi, Qorbobo, salyut va yana ikki qo‘shiq", "Новый год: ёлка желаний, сани Деда Мороза, салют и ещё две песни"),
   L("Bas bettegi Jańa jıl kartasında endi tilekler shırshası bar: tilegińizdi jazıń, ol shırshaǵa oyınshıq bolıp ilinedi. Ayaz atanıń shanası ushıp ótip, sawǵalar taslaydı; qar kartalardıń ústine jıynaladı hám tıshqannan qashadı; shırsha juldızın bassańız ushqınlar shashıladı; 1-yanvar túninde salyut atıladı. Muzıkada endi úsh qosıq. Jeńil qar barlıq betlerde jawadı, onı ❄️ túymesi menen óshiriwge boladı.",
