@@ -2,6 +2,19 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-15 (29): Telegram notices: nothing is lost for people who connect later
+- Before, every 10 minutes the notify function marked ALL waiting notices as handled, also those of people who had not
+  connected Telegram. Somebody who connected an hour later never got that morning's notices on the phone.
+- Now a notice is marked as handled only when it was really sent, when the person blocked the bot, or when Telegram
+  refuses that message for good. Notices of people without Telegram stay waiting (for two days, as before): when they
+  connect, the waiting ones arrive. If Telegram is down or busy, the notice is given back and the next run sends it.
+- The server role's rights on `notifications`, `telegram_links`, `telegram_link_codes` are now in
+  `portal/sql/20-staff-tasks.sql` (they were missing on the live database until 15 Dec and were added there by hand).
+- Changed: `portal/functions/notify/index.ts` (`flush`), `portal/tests/functions/notify_test.mjs`. The function must be
+  deployed again for this to take effect. No new SQL to run on the live database.
+- Good to know: the first time a person connects, up to two days of notices can arrive one after another.
+- How to check: `node --experimental-strip-types portal/tests/functions/notify_test.mjs` → ALL PASSED. Live: give a task
+  to a teacher who has no Telegram, let them press "Connect Telegram" → Start; within 10 minutes the task notice arrives.
 ## 2026-12-15 (28): Absence requests moved into the portal (desk, database, parents' form)
 - The staff page **Kelmew arzaları** is now a portal page: `kegeyliqm.uz/portal/absence-desk.html`, opened with the portal
   account (no separate username/password), portal look, menu item "Absence requests", night mode. The old address

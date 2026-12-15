@@ -113,36 +113,46 @@ const HEAD: Record<string, string> = {
   chess_challenge: "♟ Sizdi shaxmat oynawǵa shaqırdı · Sizni shaxmat o‘ynashga chaqirdi",
 };
 
+// Sends waiting notices to people who have connected Telegram. A notice is marked as handled (tg_sent_at) only when it
+// was really sent, or when sending again cannot help (the person blocked the bot, Telegram refused the message).
+// Notices for people WITHOUT Telegram are left waiting: if they connect within two days, they still get them.
 async function flush() {
+  const { data: links, error: e1 } = await admin.from("telegram_links").select("profile_id, chat_id").limit(1000);
+  if (e1) throw e1;
+  const chat: Record<string, number> = {};
+  (links ?? []).forEach((l) => { chat[l.profile_id] = l.chat_id; });
+  if (!Object.keys(chat).length) return 0;
   const since = new Date(Date.now() - 2 * 86400000).toISOString();
-  const { data: rows, error } = await admin.from("notifications")
+  const { data: waiting, error } = await admin.from("notifications")
     .select("id, user_id, kind, title, body, link").is("tg_sent_at", null).gte("created_at", since)
-    .order("created_at").limit(100);
+    .order("created_at").limit(1000);
   if (error) throw error;
-  if (!rows?.length) return 0;
+  const rows = (waiting ?? []).filter((r) => chat[r.user_id]).slice(0, 100);
+  if (!rows.length) return 0;
   // Claim the rows first: if the timer and a browser flush at the same moment, each message is sent only once
   const { data: mine } = await admin.from("notifications").update({ tg_sent_at: new Date().toISOString() })
     .in("id", rows.map((r) => r.id)).is("tg_sent_at", null).select("id");
   const claimed = new Set((mine ?? []).map((r) => r.id));
   const todo = rows.filter((r) => claimed.has(r.id));
-  if (!todo.length) return 0;
-  const users = [...new Set(todo.map((r) => r.user_id))];
-  const { data: links } = await admin.from("telegram_links").select("profile_id, chat_id").in("profile_id", users);
-  const chat: Record<string, number> = {};
-  (links ?? []).forEach((l) => { chat[l.profile_id] = l.chat_id; });
   let sent = 0;
   for (const n of todo) {
     const c = chat[n.user_id];
-    if (!c) continue;
     const text = `<b>${HEAD[n.kind] ?? "🔔 Portal"}</b>\n${escHtml(n.title)}` +
       (n.body ? `\n\n${escHtml(String(n.body).slice(0, 600))}` : "");
-    const res = await tg("sendMessage", {
-      chat_id: c, text, parse_mode: "HTML", disable_web_page_preview: true,
-      reply_markup: n.link ? { inline_keyboard: [[{ text: "Portalda ashıw · Portalda ochish", url: SITE + n.link }]] } : undefined,
-    });
-    // already marked as handled above (also when the person blocked the bot, so it is not retried forever)
-    if (res.ok) sent++;
-    else if (res.error_code === 403) await admin.from("telegram_links").delete().eq("chat_id", c);
+    let res: { ok?: boolean; error_code?: number } = {};
+    try {
+      res = await tg("sendMessage", {
+        chat_id: c, text, parse_mode: "HTML", disable_web_page_preview: true,
+        reply_markup: n.link ? { inline_keyboard: [[{ text: "Portalda ashıw · Portalda ochish", url: SITE + n.link }]] } : undefined,
+      });
+    } catch { res = {}; }   // no answer from Telegram at all
+    if (res.ok) { sent++; continue; }
+    if (res.error_code === 403) { await admin.from("telegram_links").delete().eq("chat_id", c); continue; }   // blocked the bot
+    // Telegram was unreachable, busy (429) or broken (5xx): give the notice back, the next run tries again.
+    // Any other refusal (a 400) would fail the same way every time, so that notice stays handled.
+    if (!res.error_code || res.error_code === 429 || res.error_code >= 500) {
+      await admin.from("notifications").update({ tg_sent_at: null }).eq("id", n.id);
+    }
   }
   return sent;
 }

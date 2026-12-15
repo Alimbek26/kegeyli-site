@@ -12,10 +12,13 @@ writeFileSync(file, src);
 
 // ---- fakes ----
 const DB = { cron_secrets: [{ name: 'notify', value: 'k'.repeat(64) }],
-  notifications: [1, 2, 3].map(i => ({ id: i, user_id: 'u1', kind: 'cert_exam', title: 'Exam ' + i, body: null, link: null, tg_sent_at: null, created_at: new Date().toISOString() })),
+  notifications: [1, 2, 3].map(i => ({ id: i, user_id: 'u1', kind: 'cert_exam', title: 'Exam ' + i, body: null, link: null, tg_sent_at: null, created_at: new Date().toISOString() }))
+    // u2 has not connected Telegram; u3's messages meet a Telegram that is down, then one that refuses, then a block
+    .concat([4, 5].map(i => ({ id: i, user_id: 'u2', kind: 'task_new', title: 'Task ' + i, body: null, link: null, tg_sent_at: null, created_at: new Date().toISOString() }))),
   telegram_links: [{ profile_id: 'u1', chat_id: 99 }] };
 const sent = [];
-globalThis.fetch = async (url, o) => { sent.push(JSON.parse(o.body)); await new Promise(r => setTimeout(r, 5)); return { json: async () => ({ ok: true }) }; };
+let TG = () => ({ ok: true });   // what the pretend Telegram answers
+globalThis.fetch = async (url, o) => { const body = JSON.parse(o.body); sent.push(body); await new Promise(r => setTimeout(r, 5)); const a = TG(body); if (a === 'down') throw new Error('network'); return { json: async () => a }; };
 globalThis.__fakeClient = () => ({
   auth: { getUser: async () => ({ data: { user: null } }) },
   from(t) {
@@ -49,6 +52,27 @@ const [a, b] = await Promise.all([call('k'.repeat(64), { action: 'flush' }), cal
 const na = (await a.json()).sent, nb = (await b.json()).sent;
 ok(a.status === 200 && b.status === 200, 'the timer with the right key is accepted');
 ok(sent.length === 3 && na + nb === 3, `two flushes at the same moment send each message once (sent ${sent.length})`);
-ok(DB.notifications.every(n => n.tg_sent_at), 'every message is marked as sent');
+ok(DB.notifications.filter(n => n.user_id === 'u1').every(n => n.tg_sent_at), 'every sent message is marked as sent');
+ok(DB.notifications.filter(n => n.user_id === 'u2').every(n => n.tg_sent_at === null), 'notices of a person without Telegram stay waiting');
+// the person connects: the waiting notices now arrive
+DB.telegram_links.push({ profile_id: 'u2', chat_id: 77 });
+let r = await (await call('k'.repeat(64), { action: 'flush' })).json();
+ok(r.sent === 2 && sent.filter(m => m.chat_id === 77).length === 2, 'after connecting, the person gets the notices that waited');
+// Telegram is down: the notice is given back and sent by the next run
+const add = (id, user) => DB.notifications.push({ id, user_id: user, kind: 'task_new', title: 'T' + id, body: null, link: null, tg_sent_at: null, created_at: new Date().toISOString() });
+const row = id => DB.notifications.find(n => n.id === id);
+add(6, 'u1'); TG = () => 'down';
+r = await (await call('k'.repeat(64), { action: 'flush' })).json();
+ok(r.sent === 0 && row(6).tg_sent_at === null, 'when Telegram cannot be reached, the notice stays waiting');
+TG = () => ({ ok: false, error_code: 502 });
+r = await (await call('k'.repeat(64), { action: 'flush' })).json();
+ok(r.sent === 0 && row(6).tg_sent_at === null, 'a Telegram server error also keeps the notice waiting');
+TG = () => ({ ok: true });
+r = await (await call('k'.repeat(64), { action: 'flush' })).json();
+ok(r.sent === 1 && row(6).tg_sent_at, 'the next run sends it');
+// a refusal that would repeat forever is not retried
+add(7, 'u1'); TG = () => ({ ok: false, error_code: 400 });
+await call('k'.repeat(64), { action: 'flush' });
+ok(row(7).tg_sent_at, 'a message Telegram refuses (400) is not tried again');
 ok((await call(undefined, { action: 'flush' })).status === 401, 'without a key or a sign-in, nothing happens');
 console.log(fails ? `${fails} FAILED` : 'ALL PASSED'); process.exit(fails ? 1 : 0);
