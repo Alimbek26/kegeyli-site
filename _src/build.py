@@ -2083,6 +2083,13 @@ for _lang in ORDER:
 CD.build(ROOT)   # certificate desk (private tool, not in the sitemap)
 ABD.build(ROOT)  # absence requests: staff page (private, not in the sitemap)
 import portal_data as _PD
+# Short address for teachers: kegeyliqm.uz/journal -> the phone journal (portal/ejournal.html). Not in any menu, not for search engines.
+os.makedirs(os.path.join(ROOT, "journal"), exist_ok=True)
+with open(os.path.join(ROOT, "journal", "index.html"), "w", encoding="utf-8") as _jf:
+    _jf.write('<!DOCTYPE html><html lang="kaa"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">'
+              '<title>Telefon jurnalı · Kegeyli QM</title><meta name="robots" content="noindex, nofollow">'
+              '<meta http-equiv="refresh" content="0;url=/portal/ejournal.html"></head>'
+              '<body><p><a href="/portal/ejournal.html">→ Telefon jurnalı</a></p></body></html>')
 _PD.build_teachers(ROOT, TT, TP_M, TT_SUBJ, BELLS)  # portal/data/teachers.json for portal teacher profiles
 _PD.build_timetable(ROOT, TT, TP_M, TT_SUBJ, BELLS)  # portal/data/timetable.json for the dashboard card "Today's lessons"
 CMX.write_portal(ROOT)  # portal/data/cert-teachers.json for the portal page certs.html

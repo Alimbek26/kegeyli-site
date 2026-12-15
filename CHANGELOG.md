@@ -2,6 +2,12 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-16 (9): Short address kegeyliqm.uz/journal, phone journal as an app
+- The phone journal can be installed: own icon, full screen (`portal/ejournal.webmanifest`, card "Telefonǵa ornatıń" on the sign-in page and the
+  class list; one tap in Chrome, steps on iPhone). Needs internet; grades and names are never saved for offline use.
+- `kegeyliqm.uz/journal` opens the phone journal for teachers (small redirect page written by `_src/build.py`; in no menu, hidden from search engines).
+- How to check: open kegeyliqm.uz/journal → the PIIMA sign-in page of the phone journal.
+
 ## 2026-12-16 (8): Phone journal: lesson topics, missed lessons, calendar plan, term grades
 - `portal/ejournal.html`, as on the PIIMA site: correct a topic, classwork and homework (pencil, on open days); add the lesson running
   now, a missed lesson (while PIIMA's day limit allows) or an older one PIIMA lists as not added; lesson types with BSB (50 points a term

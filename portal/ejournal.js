@@ -89,6 +89,34 @@ document.addEventListener('click', (e) => {
   if (l && l !== LANG) { store.set('portal-lang', l); const u = new URL(location.href); u.searchParams.delete('lang'); if (u.href === location.href) location.reload(); else location.replace(u.href); }
 });
 
+/* ---------- installable app (ejournal.webmanifest, the portal's sw.js): one tap where the browser allows it, steps elsewhere ---------- */
+const UA = navigator.userAgent || '', IOS = /iPad|iPhone|iPod/.test(UA) || (/Macintosh/.test(UA) && navigator.maxTouchPoints > 1);
+const inApp = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+const APP_ON = !window.EJ_FORCE_DEMO;   // not in the single-file demo
+let ask = null;
+const appCard = () => `<div id="app">${appHtml()}</div>`;
+function appHtml() {
+  if (!APP_ON || inApp() || store.get('ej-app') === 'on' || store.get('ej-app') === 'hide') return '';
+  return `<div class="ej-app"><img src="app/ej-icon-192.png" width="48" height="48" alt=""><p><b>${esc(t('ej_app_t'))}</b><span>${esc(t('ej_app_p'))}</span></p><button type="button" class="btn" data-app="go">${esc(t('ej_app_go'))}</button><button type="button" class="ej-ib" data-app="hide" aria-label="${esc(t('ej_close'))}">${ico('x', 18)}</button></div>`;
+}
+const appDraw = () => { if ($('app')) $('app').innerHTML = appHtml(); };
+function appSteps() {
+  const dl = document.createElement('dialog'); dl.className = 'ej-dlg';
+  dl.innerHTML = `<form method="dialog"><h2>${esc(t('ej_app_how'))}</h2><ol class="ej-steps">${(IOS ? ['ej_app_i1', 'ej_app_i2', 'ej_app_i3'] : ['ej_app_a1', 'ej_app_a2']).map(k => `<li>${esc(t(k))}</li>`).join('')}</ol><p class="ej-note">${esc(t(IOS ? 'ej_app_tgi' : 'ej_app_tga'))}</p><button class="btn ej-big">${esc(t('ej_close'))}</button></form>`;
+  dl.onclose = () => dl.remove(); document.body.append(dl); dl.showModal();
+}
+if (APP_ON) {
+  if ('serviceWorker' in navigator && location.protocol === 'https:') addEventListener('load', () => { navigator.serviceWorker.register('sw.js', { scope: './' }).catch(() => {}); });
+  addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); ask = e; if (store.get('ej-app') === 'on') store.set('ej-app', null); appDraw(); });
+  addEventListener('appinstalled', () => { ask = null; store.set('ej-app', 'on'); appDraw(); toast(t('ej_app_done')); });
+  document.addEventListener('click', async (e) => {
+    const k = e.target.closest('[data-app]')?.dataset.app; if (!k) return;
+    if (k === 'hide') { store.set('ej-app', 'hide'); return appDraw(); }
+    if (!ask) return appSteps();
+    const p = ask; ask = null; try { p.prompt(); const r = await p.userChoice; if (r && r.outcome === 'accepted') store.set('ej-app', 'on'); } catch {} appDraw();
+  });
+}
+
 /* ---------- sign in ---------- */
 function viewLogin(msg) {
   SEQ++; J = null; LES = null; $('dock').innerHTML = '';
@@ -100,7 +128,7 @@ function viewLogin(msg) {
     <label>${esc(t('password'))}<input id="lp" type="password" autocomplete="current-password" required></label>
     <button type="button" class="ej-show" id="ls" aria-pressed="false">${esc(t('show_password'))}</button>
     <button class="btn ej-big" id="lb">${esc(t('ej_enter'))}</button>
-    <p class="ej-safe">${ico('lock', 18)}<span>${esc(t('ej_safe'))}</span></p></form>${langBar()}`;
+    <p class="ej-safe">${ico('lock', 18)}<span>${esc(t('ej_safe'))}</span></p></form>${appCard()}${langBar()}`;
   $('ls').onclick = () => { const on = $('lp').type === 'password'; $('lp').type = on ? 'text' : 'password'; $('ls').setAttribute('aria-pressed', on); };
   $('lf').onsubmit = async (ev) => {
     ev.preventDefault();
@@ -126,7 +154,7 @@ async function viewList(fresh) {
     catch (e) { if (seq === SEQ) fail(e, () => viewList(true)); return; }
   }
   const by = new Map(); LIST.forEach(j => { if (!by.has(j.cls)) by.set(j.cls, []); by.get(j.cls).push(j); });
-  $('view').innerHTML = demoBar() + (LIST.length ? `<div class="ej-classes">${[...by].map(([c, js]) => `<section class="ej-class"><h2>${esc(c)}</h2><div>
+  $('view').innerHTML = demoBar() + appCard() + (LIST.length ? `<div class="ej-classes">${[...by].map(([c, js]) => `<section class="ej-class"><h2>${esc(c)}</h2><div>
     ${js.map(j => `<a href="#j-${j.id}"><span><b>${esc(j.subject)}</b>${j.group ? `<small>${esc(t('ej_group', { n: j.group }))}</small>` : ''}</span>${ico('go', 18)}</a>`).join('')}</div></section>`).join('')}</div>`
     : `<div class="ej-empty"><p>${esc(t('ej_none'))}</p>${DIAG ? `<small class="muted">kod: ${esc(DIAG)}</small>` : ''}</div>`) + langBar();
 }

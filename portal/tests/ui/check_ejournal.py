@@ -59,6 +59,14 @@ with sync_playwright() as p:
     g.click('[data-tab="final"]'); g.wait_for_selector('.ej-fin'); ok(g.locator('.ej-fin tbody tr').count() == 15 and wide(g) <= 0, 'term grades'); g.wait_for_timeout(2800); shot(g, '9e-final'); ok(not g.errs, f'no errors {g.errs}')
     for w, h, d, n in ((360, 740, True, '6-dark'), (1200, 800, False, '7-desktop')):
         g = new(w, h, d); g.goto(B + '?demo=1&lang=kaa#j-1'); g.wait_for_selector('.ej-st'); g.click('.ej-st li:nth-child(3) button'); g.wait_for_timeout(400); shot(g, n)
+    if os.environ.get('MAKE_APP_SHOTS'):   # pictures for the install dialog (manifest "screenshots"), invented names
+        from PIL import Image
+        for name, w, h, dsf in (('ej-shot-phone-1', 390, 844, 2), ('ej-shot-phone-2', 390, 844, 2), ('ej-shot-wide', 1280, 800, 1)):
+            c = br.new_context(viewport={'width': w, 'height': h}, device_scale_factor=dsf); g = c.new_page(); g.add_init_script("localStorage.setItem('ej-app','hide')")
+            g.goto(B + '?demo=1&lang=kaa#j-1'); g.wait_for_selector('.ej-st'); g.add_style_tag(content='.ej-demo{display:none}')
+            if name.endswith('1'): g.click('.ej-st li:nth-child(1) button'); [g.click(f'#dock [data-k="{k}"]') for k in ('9', '10', '8')]
+            else: g.click('[data-tab="%s"]' % ('topics' if name.endswith('2') else 'table'))
+            g.wait_for_timeout(900); g.screenshot(path=f'/tmp/{name}.png'); Image.open(f'/tmp/{name}.png').convert('RGB').save(os.path.join(ROOT, 'portal', 'app', name + '.jpg'), quality=80); c.close()
     print('3) sign-in and errors with a pretend server')
     g = new(); st = {'save': 'session', 'req': []}
     L = {'id': 5, 'date': '2026-12-15', 'no': 4, 'term': 2, 'code': '1', 'type': 'X', 'max': 10, 'topic': '<img src=x onerror=alert(1)>', 'hw': '', 'cw': '', 'open': True, 'marks': {}}
@@ -89,5 +97,14 @@ with sync_playwright() as p:
     g.click('#ag'); g.wait_for_function("document.querySelector('.ej-les h2')?.textContent==='Plan T'"); ok(st['lesson']['plan'] == 7 and st['lesson']['key'] == 'now:6' and st['lesson']['type'] == 31, 'the lesson is added')
     ok(g.locator('.ej-main img, .ej-st b b').count() == 0, 'text from PIIMA is never run as page code')
     ok('p1' not in json.dumps(g.evaluate('({...localStorage})')) and not any('p1' in u for u, _ in st['req']), 'the password is kept nowhere'); ok(not g.errs, f'no errors {g.errs}')
+    print('4) installable app')
+    m = json.load(open(os.path.join(ROOT, 'portal', 'ejournal.webmanifest')))
+    from PIL import Image
+    ok(all('%dx%d' % Image.open(os.path.join(ROOT, 'portal', i['src'])).size == i['sizes'] for i in m['icons'] + m['screenshots']), 'icons and pictures exist in the stated sizes')
+    g = new(); g.goto(B + '?demo=1&lang=kaa'); g.wait_for_selector('.ej-app'); ok(wide(g) <= 0, 'install card fits'); g.wait_for_timeout(500); shot(g, 'a-card')
+    g.click('[data-app="go"]'); g.wait_for_selector('dialog[open] .ej-steps'); ok(g.locator('.ej-steps li').count() == 2, 'without a browser offer: steps'); g.click('dialog .btn')
+    g.evaluate("(()=>{const e=new Event('beforeinstallprompt');e.prompt=()=>{window.__p=1};e.userChoice=Promise.resolve({outcome:'accepted'});dispatchEvent(e)})()")
+    g.click('[data-app="go"]'); g.wait_for_selector('.ej-app', state='detached'); ok(g.evaluate('window.__p') == 1, 'with an offer: one tap installs and the card goes away')
+    g = new(); g.goto(B + '?demo=1&lang=kaa'); g.click('[data-app="hide"]'); g.reload(); g.wait_for_selector('.ej-class a'); ok(g.locator('.ej-app').count() == 0, 'a closed card stays closed')
     br.close()
 print('FAILED: ' + '; '.join(FAILS) if FAILS else 'all good'); sys.exit(bool(FAILS))

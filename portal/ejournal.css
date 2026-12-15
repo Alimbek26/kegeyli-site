@@ -112,3 +112,8 @@
 .ej-dlg h2 { margin-bottom: 4px; } .ej-dlg .ej-ml { margin-bottom: 14px; } .ej-two + .ej-note { margin-top: -4px; }
 .ej-fin { max-height: none; } .ej-fin table { width: 100%; } .ej-fin :is(th, td) { padding: 9px 4px; } .ej-fin .av { font-size: 16px; color: var(--teal); }
 @media (max-width: 400px) { .ej-tabs button { font-size: 13.5px; padding: 4px 2px; } }
+/* install card */
+.ej-app { display: flex; align-items: center; gap: 10px; margin: 0 0 14px; padding: 10px 4px 10px 12px; border-radius: 14px; background: var(--tealbg); } .ej-login + #app { max-width: 420px; margin: 22px auto 0; }
+.ej-app img { flex: none; } .ej-app p { flex: 1; margin: 0; line-height: 1.35; } .ej-app b, .ej-app span { display: block; } .ej-app b { font-size: 14.5px; } .ej-app span { font-size: 13px; color: var(--soft); }
+.ej-app .btn { min-height: 44px; padding: 8px 14px; font-size: 14px; } .ej-app .ej-ib { width: 40px; margin-left: -6px; color: var(--soft); }
+.ej-steps { margin: 12px 0; padding-left: 22px; } .ej-steps li { margin: 10px 0; padding-left: 4px; }

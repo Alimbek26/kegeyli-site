@@ -1,0 +1,25 @@
+{
+ "id": "/portal/ejournal",
+ "name": "Telefon jurnalı · Kegeyli QM",
+ "short_name": "Telefon jurnalı",
+ "description": "Muǵallimler ushın PIIMA jurnalı: telefonnan baha, NB hám sabaq teması.",
+ "lang": "kaa",
+ "dir": "ltr",
+ "start_url": "ejournal.html?app=1",
+ "scope": "./",
+ "display": "standalone",
+ "orientation": "any",
+ "background_color": "#0b5f78",
+ "theme_color": "#0b5f78",
+ "categories": ["education", "productivity"],
+ "icons": [
+  { "src": "app/ej-icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+  { "src": "app/ej-icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+  { "src": "app/ej-icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+ ],
+ "screenshots": [
+  { "src": "app/ej-shot-phone-1.jpg", "sizes": "780x1688", "type": "image/jpeg", "form_factor": "narrow", "label": "Baha qoyıw" },
+  { "src": "app/ej-shot-phone-2.jpg", "sizes": "780x1688", "type": "image/jpeg", "form_factor": "narrow", "label": "Sabaq temaları" },
+  { "src": "app/ej-shot-wide.jpg", "sizes": "1280x800", "type": "image/jpeg", "form_factor": "wide", "label": "Jurnal kestesi" }
+ ]
+}
