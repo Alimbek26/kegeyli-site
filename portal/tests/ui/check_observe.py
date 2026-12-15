@@ -1,7 +1,8 @@
 """Lesson observations (portal/observe.html, sql/53 + 54) in headless Chrome with fake-supabase.js and invented people.
 Checks: every tab for the admin (observer) and an observed teacher in 4 languages at 360 and 1280 px (no JS errors, no
 untranslated keys, no sideways scroll); the admin records an observation from the timetable (teacher matched by name),
-with evidence notes and an earlier next step marked; plans a visit and fills a month automatically; sees the pair
+with evidence notes and an earlier next step marked; plans a visit on a lesson from the timetable, fills a month
+automatically (every visit on a real lesson) and repairs visits without a lesson or on a missed day; sees the pair
 comparison; makes the monthly report as Word (opened with python-docx) and PDF; saves an observation offline and it is
 sent when the internet comes back. The teacher sees only "My lessons", rates the lesson before seeing the scores, replies.
 Needs pdf-lib + fontkit copies: npm i --prefix /tmp/pdflib pdf-lib@1.17.1 @pdf-lib/fontkit@1.1.1, and python-docx.
@@ -44,7 +45,20 @@ OBS = [obs(0, 'mugallimova-gulnara', -60, 2, next_status='done'), obs(1, 'fiziko
        obs(6, 'ximiyaeva-zarina', -20, 3, obsr=OB2, pair_of=103)]
 SELF = [{'observation_id': 102, 'scores': {'A1': 4, 'A2': 3, 'C2': 4}, 'reflection': 'Men ózimdi jaqsı dep oyladım', 'created_at': '2026-12-01T10:00:00Z'}]
 PLAN = [{'id': 1, 'observer_id': ADM, 'teacher_slug': 'inglisova-aru', 'planned_on': D(0), 'lesson_no': 3, 'class_name': '10-B', 'note': 'Tańlaw', 'done_obs': None},
-        {'id': 2, 'observer_id': ADM, 'teacher_slug': 'fizikov-bekbol', 'planned_on': D(-3), 'lesson_no': 1, 'class_name': '9-A', 'note': None, 'done_obs': 104}]
+        {'id': 2, 'observer_id': ADM, 'teacher_slug': 'fizikov-bekbol', 'planned_on': D(-3), 'lesson_no': 1, 'class_name': '9-A', 'note': None, 'done_obs': 104},
+        # two visits the "match the plan to the timetable" button must repair: one missed, one without a lesson
+        {'id': 3, 'observer_id': ADM, 'teacher_slug': 'ximiyaeva-zarina', 'planned_on': D(-2), 'lesson_no': None, 'class_name': None, 'note': None, 'done_obs': None},
+        {'id': 4, 'observer_id': ADM, 'teacher_slug': 'mugallimova-gulnara', 'planned_on': D(9), 'lesson_no': None, 'class_name': None, 'note': None, 'done_obs': None}]
+# invented week for portal/data/timetable.json (the real file has real names): every teacher has lessons Mon–Fri
+WK = ['mon', 'tue', 'wed', 'thu', 'fri']
+PTT = {'date': '01.12.2026', 'bells': [], 'subj': {'Matematika': ['Matematika', 'Mathematics', 'Matematika', 'Математика', '#000'], 'Ximiya': ['Ximiya', 'Chemistry', 'Kimyo', 'Химия', '#000']},
+       'teachers': {'Mugallimova G': ['mugallimova-gulnara', []], 'Fizikov B': ['fizikov-bekbol', []], 'Ximiyaeva Z': ['ximiyaeva-zarina', []], 'Inglisova A': ['inglisova-aru', []], 'Pirimbetov A': ['pirimbetov-a', []]},
+       'classes': {'9-A': {d: {'1': [['Kelajak soati', 'Mugallimova G']], '2': [['Matematika', 'Mugallimova G']], '3': [['Fizika', 'Fizikov B']], '4': [['Ximiya', 'Ximiyaeva Z']]} for d in WK},
+                   '10-B': {d: {'2': [['Ximiya', 'Ximiyaeva Z']], '3': [['Inglis til', 'Inglisova A']], '5': [['Matematika', 'Pirimbetov A']]} for d in WK}}}
+def weekday_from(n):
+    d = date.today() + timedelta(days=n)
+    while d.weekday() > 4: d += timedelta(days=1)
+    return d.isoformat()
 
 RPC = r"""
 window.__RPCFN = (function () {
@@ -74,6 +88,7 @@ def open_page(br, lang, role, width, hash=''):
     ctx.route(re.compile(r'https://cdn\.jsdelivr\.net/npm/pdf-lib.*'), lambda r: r.fulfill(path=PDFLIB, content_type='application/javascript'))
     ctx.route(re.compile(r'https://cdn\.jsdelivr\.net/npm/@pdf-lib/fontkit.*'), lambda r: r.fulfill(body=FONTKIT, content_type='application/javascript'))
     ctx.route(re.compile(r'https://fonts\.(googleapis|gstatic)\.com/.*'), lambda r: r.abort())
+    ctx.route(re.compile(r'.*/portal/data/timetable\.json.*'), lambda r: r.fulfill(body=json.dumps(PTT), content_type='application/json'))
     p = ctx.new_page(); errs = []
     p.on('pageerror', lambda e: errs.append(str(e)))
     p.on('console', lambda m: m.type == 'error' and 'net::ERR' not in m.text and 'Failed to load resource' not in m.text and errs.append(m.text))
@@ -147,10 +162,35 @@ with sync_playwright() as pw:
     # plan: add, auto-fill
     p.goto(BASE + 'observe.html#plan'); p.wait_for_timeout(400)
     expect(p.query_selector('.ob-pday.today') is not None, 'plan: today\'s planned visit missing')
+    # the plan knows two visits have no real lesson; one button repairs them (new day for the missed one, lesson for both)
+    expect(p.query_selector('#pFix') is not None, 'plan: no "match the plan to the timetable" notice for visits without a lesson')
+    if p.query_selector('#pFix'):
+        p.click('#pFix'); p.wait_for_timeout(300)
+        expect(len(p.query_selector_all('#fxPrev li')) == 2 and len(p.query_selector_all('#fxPrev li.mv')) == 1, f'plan repair: preview wrong: {p.inner_text("#fxPrev")}')
+        p.screenshot(path=f'{OUT}/admin-planfix-en.png')
+        p.click('#fxOk'); p.wait_for_timeout(500)
+        up = [w['v'] for w in writes(p) if w['name'] == 'obs_plan' and w['op'] == 'update' and 'planned_on' in w['v']]
+        expect(len(up) == 2 and all(u['lesson_no'] and u['class_name'] and date.fromisoformat(u['planned_on']).weekday() < 5 for u in up), f'plan repair: saved rows wrong: {up}')
+        expect(any(u['planned_on'] == D(9) or date.fromisoformat(D(9)).weekday() > 4 for u in up) and all(u['planned_on'] > D(0) for u in up), f'plan repair: days wrong: {up}')
+        expect(all(u['lesson_no'] != 1 for u in up), f'plan repair: the class hour was chosen although a subject lesson is free: {up}')
+    p.goto(BASE + 'observe.html#plan'); p.wait_for_timeout(300)
+    # a single visit: the teacher's lessons on the chosen day are offered; one click fills lesson and class
+    day3 = weekday_from(3)
     p.click('#pAdd'); p.wait_for_timeout(200)
-    p.select_option('#plT', 'ximiyaeva-zarina'); p.fill('#plD', D(3)); p.select_option('#plN', '4'); p.click('#plOk'); p.wait_for_timeout(400)
+    p.select_option('#plT', 'ximiyaeva-zarina'); p.fill('#plD', day3); p.dispatch_event('#plD', 'change'); p.wait_for_timeout(200)
+    expect(len(p.query_selector_all('#plSlots [data-slot]')) == 2, f'plan: lessons of the teacher on that day not offered: {p.inner_text("#plSlots")}')
+    p.screenshot(path=f'{OUT}/admin-planadd-en.png')
+    if p.query_selector('#plSlots [data-slot="1"]'): p.click('#plSlots [data-slot="1"]')
+    p.click('#plOk'); p.wait_for_timeout(400)
     pl = [w for w in writes(p) if w['name'] == 'obs_plan' and w['op'] == 'insert']
-    expect(pl and pl[0]['v']['teacher_slug'] == 'ximiyaeva-zarina' and pl[0]['v']['planned_on'] == D(3) and pl[0]['v']['lesson_no'] == 4 and pl[0]['v']['observer_id'] == ADM, f'plan insert wrong: {pl}')
+    expect(pl and pl[0]['v']['teacher_slug'] == 'ximiyaeva-zarina' and pl[0]['v']['planned_on'] == day3 and pl[0]['v']['lesson_no'] == 4 and pl[0]['v']['class_name'] == '9-A' and pl[0]['v']['observer_id'] == ADM, f'plan insert wrong: {pl}')
+    # a weekend: the dialog says it is not a school day
+    sat = date.today() + timedelta(days=(5 - date.today().weekday()) % 7 or 7)
+    p.goto(BASE + 'observe.html#plan'); p.wait_for_timeout(300)
+    p.click('#pAdd'); p.wait_for_timeout(200)
+    p.select_option('#plT', 'ximiyaeva-zarina'); p.fill('#plD', sat.isoformat()); p.dispatch_event('#plD', 'change'); p.wait_for_timeout(200)
+    expect(p.query_selector('#plSlots .ob-red') is not None and not p.query_selector_all('#plSlots [data-slot]'), 'plan: a Saturday is offered as a school day')
+    p.keyboard.press('Escape')
     p.goto(BASE + 'observe.html#plan'); p.wait_for_timeout(300)
     if p.query_selector('#pAuto'):
         p.click('#pAuto'); p.wait_for_timeout(300)
@@ -159,6 +199,9 @@ with sync_playwright() as pw:
         p.click('#auOk'); p.wait_for_timeout(400)
         au = [w for w in writes(p) if w['name'] == 'obs_plan' and w['op'] == 'insert' and isinstance(w['v'], list)]
         expect(au and len(au[0]['v']) >= 1 and all(r['observer_id'] == ADM for r in au[0]['v']), f'auto plan wrong: {au}')
+        rows = au[0]['v'] if au else []
+        expect(all(r['lesson_no'] and r['class_name'] and date.fromisoformat(r['planned_on']).weekday() < 5 for r in rows), f'auto plan: a visit without a real lesson: {rows}')
+        expect(len({(r['planned_on'], r['lesson_no']) for r in rows}) == len(rows), f'auto plan: two visits at the same time: {rows}')
     else: problems.append('plan: auto-plan button missing')
     # report: Word + PDF
     p.goto(BASE + 'observe.html#report'); p.wait_for_timeout(400)
