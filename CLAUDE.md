@@ -384,7 +384,8 @@ the database schema or deleting data. Never commit secrets. Keep CHANGELOG.md up
   PIIMA: `absentWithCause` true = excused, false = unexcused, null = present. Unsaved grades: localStorage `ej-d-<journal>-<lesson>`.
   Lessons (server v4; `GET /health` shows the version): `addable()` = now (lesson time) | missed (type 2, `missedLessonId`, day limit "simpleLesson") |
   old (type 3, no limit, PIIMA's own list); `edit_lesson` sends the whole lesson back with new texts and checks that the grades did not change;
-  BSB max = 50 minus the term's other BSB (`test_left`), ChSB = 40, formative (code 2) is never offered. Page: `lessonSheet`, `paneTopics`, `paneFinal`.
+  PIIMA facts: the calendar plan call returns only rows NOT used yet; lesson types come in one set per school type (`type_list` picks the set the
+  journal uses); `typeOfAssessment` 1 none, 10 each term, 20 twice a year, 30 once a year. BSB max = 50 minus the period's other BSB (`test_left`), ChSB = 40, formative (code 2) is never offered. Page: `lessonSheet`, `paneTopics`, `paneFinal`.
   The server is updated through a one-time step in the bot (`bir_marta.py`, raise `VER`); remove that step when the page is finished.
   Short address kegeyliqm.uz/journal (redirect page written at the end of build.py). Installable app: `portal/ejournal.webmanifest` (id `/portal/ejournal`),
   icons `portal/app/ej-*.png` (`_src/tools/ej_icon.py`), pictures `ej-shot-*.jpg` (test with `MAKE_APP_SHOTS=1`), card `appCard` in ejournal.js

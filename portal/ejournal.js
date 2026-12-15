@@ -321,9 +321,11 @@ function paneTopics() {
   const seg = `<div class="ej-seg" role="group">${[[0, 'ej_done'], [1, 'ej_plan_t']].map(([v, k]) => `<button data-p="${v}" aria-pressed="${!!v === PLAN}">${esc(t(k))}</button>`).join('')}</div>`;
   let h;
   if (PLAN) {
-    const ps = NOW ? NOW.plan.filter(p => !p.term || p.term === TERM) : [];
+    // PIIMA sends only the topics that are still left; the taught ones come from the lessons themselves
+    const done = inTerm().filter(l => l.plan).map(l => ({ id: l.plan, topic: l.topic, hw: l.hw })), ids = new Set(done.map(p => p.id));
+    const ps = NOW ? done.concat(NOW.plan.filter(p => (!p.term || p.term === TERM) && !ids.has(p.id))) : [];
     h = !NOW ? '<div class="ej-sk"></div>'.repeat(4) : ps.length ? `<p class="ej-count">${esc(t('ej_plan_n', { a: ps.filter(p => byPlan.has(p.id)).length, b: ps.length }))}</p>
-      <ul class="ej-topics">${ps.map(p => { const l = byPlan.get(p.id); return `<li class="ej-pl${l ? ' ok' : ''}"><span>${p.n ?? ''}<small>${l ? `${dOf(l.date).getDate()} ${MON[dOf(l.date).getMonth()]}` : ''}</small></span><span><b>${esc(p.topic || '—')}</b>${p.hw ? `<small>${esc(t('ej_hw'))}: ${esc(p.hw)}</small>` : ''}</span></li>`; }).join('')}</ul>`
+      <ul class="ej-topics">${ps.map((p, i) => { const l = byPlan.get(p.id); return `<li class="ej-pl${l ? ' ok' : ''}"><span>${i + 1}<small>${l ? `${dOf(l.date).getDate()} ${MON[dOf(l.date).getMonth()]}` : ''}</small></span><span><b>${esc(p.topic || '—')}</b>${p.hw ? `<small>${esc(t('ej_hw'))}: ${esc(p.hw)}</small>` : ''}</span></li>`; }).join('')}</ul>`
       : `<div class="ej-empty"><p>${esc(t('ej_no_plan'))}</p></div>`;
   } else {
     h = `${adds.length ? `<h3 class="ej-h3">${esc(t('ej_missing', { n: adds.length }))}</h3><ul class="ej-topics">${adds.map(addHtml).join('')}</ul><h3 class="ej-h3">${esc(t('ej_in_journal'))}</h3>` : ''}
@@ -351,7 +353,7 @@ async function paneFinal() {
     if (TAB !== 'final') return;
   }
   const f = (v) => v === null || v === undefined ? '–' : String(Math.round(v * 10) / 10);
-  const any = FIN.students.some(s => FIN.finals[s.id]?.[TERM]);
+  const any = FIN.students.some(s => Object.values(FIN.finals[s.id]?.[TERM] || {}).some(v => v !== null));
   $('pane').innerHTML = !any ? `<div class="ej-empty"><p>${esc(t('ej_no_final'))}</p></div>` : `<div class="ej-tw ej-fin" tabindex="0"><table><thead><tr><th scope="col">${esc(t('ej_student'))}</th><th scope="col">FB</th><th scope="col">BSB</th><th scope="col">ChSB</th><th scope="col">${esc(t('ej_total'))}</th></tr></thead>
     <tbody>${FIN.students.map(s => { const x = FIN.finals[s.id]?.[TERM] || {}; return `<tr><th scope="row">${esc(nice(s.name).split(' ').slice(0, 2).join(' '))}</th><td>${f(x.fb)}</td><td>${f(x.bsb)}</td><td>${f(x.chsb)}</td><td class="av">${f(x.score)}</td></tr>`; }).join('')}</tbody></table></div><p class="ej-note">${esc(t('ej_final_p'))}</p>`;
 }
@@ -359,9 +361,10 @@ async function paneFinal() {
 /* ---------- add a lesson (a = entry from the server's list) or correct one (l = lesson) ---------- */
 function lessonSheet(a, l) {
   if (!NOW || BUSY) return;
-  const { plan, types } = NOW, jid = J.journal.id, usedIds = new Set(J.lessons.filter(x => x.plan && x !== l).map(x => x.plan));
+  const { types } = NOW, plan = l && l.plan && !NOW.plan.some(p => p.id === l.plan) ? [{ id: l.plan, type: l.typeId, topic: l.topic, cw: l.cw, hw: l.hw }, ...NOW.plan] : NOW.plan, jid = J.journal.id, usedIds = new Set(J.lessons.filter(x => x.plan && x !== l).map(x => x.plan));
   const hasMarks = l && Object.keys(l.marks).length > 0, left = l ? l.left : a.left, codeOf = (id) => types.find(x => x.id === id)?.code;
   const type0 = l ? l.typeId : types.find(x => x.code === '1')?.id;
+  if (!l && !type0) return toast(t('ej_e_other'), true);
   const typeSel = !hasMarks && types.some(x => x.id === type0);
   const dl = document.createElement('dialog'); dl.className = 'ej-dlg';
   dl.innerHTML = `<form><h2>${esc(t(l ? 'ej_edit' : 'ej_add_t'))}</h2><p class="ej-ml">${[when(l || a), (l || a).no ? t('ej_lesson_no', { n: (l || a).no }) : '', a && a.start ? `${a.start}–${a.end}` : '', l ? l.type : ''].filter(Boolean).map(esc).join(' · ')}</p>
@@ -378,7 +381,7 @@ function lessonSheet(a, l) {
   const planFor = (keepId) => {
     const ps = plan.filter(p => !p.type || p.type === typeNow() || p.id === keepId), nx = keepId ? null : ps.find(p => !usedIds.has(p.id) && (!p.term || p.term === a?.term)) || ps.find(p => !usedIds.has(p.id));
     q('#apl').hidden = !ps.length;
-    q('#ap').innerHTML = `<option value="">—</option>${ps.map(p => `<option value="${p.id}" ${p.id === keepId || p === nx ? 'selected' : ''}>${usedIds.has(p.id) ? '✓ ' : ''}${esc((p.n ?? '') + '. ' + p.topic)}</option>`).join('')}`;
+    q('#ap').innerHTML = `<option value="">—</option>${ps.map(p => `<option value="${p.id}" ${p.id === keepId || p === nx ? 'selected' : ''}>${usedIds.has(p.id) ? '✓ ' : ''}${esc((p.n ? p.n + '. ' : '') + p.topic)}</option>`).join('')}`;
   };
   const ball = (first) => {
     if (!typeSel) return; const c = codeOf(typeNow()), m = q('#am'), over = c === '3' && left < 1;
@@ -421,5 +424,5 @@ function route() {
 }
 addEventListener('hashchange', () => { if (SID || DEMO) route(); });
 addEventListener('beforeunload', (e) => { if (BUSY) e.preventDefault(); });
-if (DEMO && !window.EJ_DEMO) { const s = document.createElement('script'); s.src = 'ejournal-demo.js?v=20261216f'; s.onload = route; document.head.append(s); } else route();
+if (DEMO && !window.EJ_DEMO) { const s = document.createElement('script'); s.src = 'ejournal-demo.js?v=20261216h'; s.onload = route; document.head.append(s); } else route();
 })();
