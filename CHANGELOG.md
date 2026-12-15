@@ -2,6 +2,14 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-16 (8): Phone journal: lesson topics, missed lessons, calendar plan, term grades
+- `portal/ejournal.html`, as on the PIIMA site: correct a topic, classwork and homework (pencil, on open days); add the lesson running
+  now, a missed lesson (while PIIMA's day limit allows) or an older one PIIMA lists as not added; lesson types with BSB (50 points a term
+  in all) and ChSB (always 40); "Temalar" tab with the calendar plan and what is already taught; "Juwmaq" tab with FB / BSB / ChSB (view only).
+- Server `jurnal_api.py` version 4 (`/now`, `/lesson`, `/edit`, `/final`). Rules copied from PIIMA's page code, checked on the server.
+- Not included: attached (double) lessons, deleting lessons, access requests with a file, entering term grades. Use the PIIMA site for those.
+- How to check: `portal/ejournal.html?demo=1` → a class → Temalar / Juwmaq. Nothing is sent anywhere.
+
 ## 2026-12-16 (7): Phone journal: teachers write grades from a phone (server live, page not in the menu yet)
 - New page `portal/ejournal.html`: a teacher signs in with the PIIMA username and password, opens a journal, taps a pupil and
   a grade; the next pupil is selected by itself. Absent / excused, 40- and 50-point tests (half points too), table, topics, and adding the lesson

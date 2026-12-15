@@ -15,7 +15,7 @@ const store = {
 const I = {
   back: '<path d="m15 5-7 7 7 7"/>', out: '<path d="M14 4h5v16h-5M10 8l-4 4 4 4M6 12h9"/>', reload: '<path d="M20 11a8 8 0 1 0-2.3 6.3M20 5v6h-6"/>',
   lock: '<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>', plus: '<path d="M12 5v14M5 12h14"/>',
-  x: '<path d="m6 6 12 12M18 6 6 18"/>', del: '<path d="M9 5h11v14H9l-6-7zM12 9l5 6M17 9l-5 6"/>', go: '<path d="m9 5 7 7-7 7"/>'
+  x: '<path d="m6 6 12 12M18 6 6 18"/>', del: '<path d="M9 5h11v14H9l-6-7zM12 9l5 6M17 9l-5 6"/>', go: '<path d="m9 5 7 7-7 7"/>', pen: '<path d="M4 20h4L19 9l-4-4L4 16zM13 7l4 4"/>'
 };
 const ico = (n, s = 22) => `<svg viewBox="0 0 24 24" width="${s}" height="${s}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${I[n]}</svg>`;
 const MON = { kaa: 'yan fev mar apr may iyn iyl avg sen okt noy dek', en: 'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec', uz: 'yan fev mar apr may iyn iyl avg sen okt noy dek', ru: 'янв фев мар апр мая июн июл авг сен окт ноя дек' }[LANG].split(' ');
@@ -25,7 +25,7 @@ const nice = (s) => String(s || '').toLocaleLowerCase('uz').replace(/(^|[\s-])(\
 
 let DIAG = '';   // short code from the server when no journal was found (for support)
 let SID = store.get('ej-sid'), NAME = store.get('ej-name') || '', LIST = null;
-let J = null, TERM = 0, LES = null, TAB = 'mark', CUR = null, DRAFT = {}, BUSY = false, NOW = null, SEQ = 0;
+let J = null, TERM = 0, LES = null, TAB = 'mark', CUR = null, DRAFT = {}, BUSY = false, NOW = null, FIN = null, SEQ = 0;
 
 /* ---------- server ---------- */
 async function api(path, body) {
@@ -35,7 +35,7 @@ async function api(path, body) {
   try {
     r = await fetch(API + path, { method: 'POST', cache: 'no-store', signal: ctl.signal, body: JSON.stringify(body || {}),
       headers: { 'Content-Type': 'application/json', ...(SID ? { Authorization: 'Bearer ' + SID } : {}) } });
-  } catch { throw { code: path === '/save' || path === '/lesson' ? 'unsure' : 'net' }; }
+  } catch { throw { code: ['/save', '/lesson', '/edit'].includes(path) ? 'unsure' : 'net' }; }
   finally { clearTimeout(tm); }
   const d = await r.json().catch(() => ({ err: 'other' }));
   if (!r.ok) throw { code: d.err || 'other' };
@@ -134,14 +134,19 @@ async function viewList(fresh) {
 /* ---------- one journal ---------- */
 async function openJournal(id, keep) {
   const seq = ++SEQ, old = keep && LES ? LES.id : null;
-  if (!keep) { TAB = 'mark'; TERM = 0; NOW = null; }
+  FIN = null; if (!keep) { TAB = 'mark'; TERM = 0; NOW = null; PLAN = false; }
   const m = (LIST || []).find(x => x.id === id);
   J = J && J.journal.id === id ? J : null; CUR = null;
   top(m ? `${m.cls} · ${m.subject}` : t('ej_title'), '', () => { location.hash = ''; });
   skel();
   try { const d = await api('/journal', { id }); if (seq !== SEQ) return; setJournal(d, old); }
   catch (e) { if (seq === SEQ) fail(e, () => openJournal(id)); return; }
-  try { const n = await api('/now', { id }); if (seq === SEQ && n.add.length) { NOW = n; draw(); } else if (seq === SEQ) NOW = null; } catch {}
+  loadNow(id);
+}
+// lessons that may be added, the calendar plan and the lesson types (comes a moment after the journal itself)
+async function loadNow(id) {
+  const seq = SEQ;
+  try { const n = await api('/now', { id }); if (seq !== SEQ || !J || J.journal.id !== id) return; NOW = n; if (TAB === 'topics') paneTopics(); else if (!CUR) bars(); } catch {}
 }
 function setJournal(d, lid) {
   J = d;
@@ -155,15 +160,24 @@ function setJournal(d, lid) {
 const inTerm = () => J.lessons.filter(l => l.term === TERM);
 function draw() {
   const j = J.journal, terms = [...new Set(J.lessons.map(l => l.term).filter(Boolean))].sort();
-  top(`${j.cls} · ${j.subject}`, [j.group ? t('ej_group', { n: j.group }) : '', t('ej_term', { n: TERM })].filter(Boolean).join(' · '), () => { location.hash = ''; });
-  $('view').innerHTML = `${demoBar()}<div class="ej-bar"><div class="ej-tabs" role="tablist">${['mark', 'table', 'topics'].map(k => `<button role="tab" aria-selected="${TAB === k}" data-tab="${k}">${esc(t('ej_tab_' + k))}</button>`).join('')}</div>
-    <select id="tm" aria-label="${esc(t('ej_term_l'))}">${terms.map(n => `<option value="${n}" ${n === TERM ? 'selected' : ''}>${esc(t('ej_term', { n }))}</option>`).join('')}</select></div>
-    ${NOW ? NOW.add.map(a => `<button class="ej-add" data-add="${a.no}">${ico('plus')}<span><b>${esc(t('ej_add', { n: a.no }))}</b><small>${esc(t('ej_add_p', { a: a.start, b: a.end }))}</small></span></button>`).join('') : ''}
+  top(`${j.cls} · ${j.subject}`, j.group ? t('ej_group', { n: j.group }) : nice(NAME), () => { location.hash = ''; });
+  $('view').innerHTML = `${demoBar()}<div class="ej-bar"><div class="ej-tabs" role="tablist">${['mark', 'table', 'topics', 'final'].map(k => `<button role="tab" aria-selected="${TAB === k}" data-tab="${k}">${esc(t('ej_tab_' + k))}</button>`).join('')}</div></div>
+    <select id="tm" aria-label="${esc(t('ej_term_l'))}">${terms.map(n => `<option value="${n}" ${n === TERM ? 'selected' : ''}>${esc(t('ej_term', { n }))}</option>`).join('')}</select>
+    <div id="bars"></div>
     <div id="pane"></div>`;
   $('tm').onchange = () => { TERM = Number($('tm').value); CUR = null; setJournal(J); };
   $('view').querySelectorAll('[data-tab]').forEach(b => { b.onclick = () => { TAB = b.dataset.tab; CUR = null; draw(); }; });
-  $('view').querySelectorAll('[data-add]').forEach(b => { b.onclick = () => addSheet(Number(b.dataset.add)); });
-  ({ mark: paneMark, table: paneTable, topics: paneTopics })[TAB]();
+  $('top').querySelector('.ej-tt').after($('tm')); bars();
+  ({ mark: paneMark, table: paneTable, topics: paneTopics, final: paneFinal })[TAB]();
+}
+// above the pane: the lesson running now, and how many lessons still can be added
+function bars() {
+  const box = $('bars'); if (!box) return;
+  const add = NOW ? NOW.add : [], run = add.filter(a => a.kind === 'now'), miss = add.filter(a => a.kind !== 'now' && a.open);
+  box.innerHTML = run.map(a => `<button class="ej-add" data-add="${esc(a.key)}">${ico('plus')}<span><b>${esc(t('ej_add', { n: a.no }))}</b><small>${esc(t('ej_add_p', { a: a.start, b: a.end }))}</small></span></button>`).join('')
+    + (miss.length && TAB === 'mark' ? `<button class="ej-missbar">${ico('plus', 18)}<span>${esc(t('ej_missing', { n: miss.length }))}</span>${ico('go', 18)}</button>` : '');
+  box.querySelectorAll('[data-add]').forEach(b => { b.onclick = () => lessonSheet(NOW.add.find(a => a.key === b.dataset.add)); });
+  const mb = box.querySelector('.ej-missbar'); if (mb) mb.onclick = () => { TAB = 'topics'; PLAN = false; if (!miss.some(a => a.term === TERM)) TERM = miss[0].term; CUR = null; draw(); };
 }
 function pick(id) { LES = J.lessons.find(l => l.id === id); CUR = null; loadDraft(); TAB = 'mark'; draw(); }
 
@@ -173,13 +187,14 @@ function paneMark() {
   $('pane').innerHTML = `<div class="ej-days" id="days">${ls.map(l => { const d = dOf(l.date); return `<button data-l="${l.id}" class="${l.open ? '' : 'shut'}${['3', '4'].includes(l.code) ? ' big' : ''}" ${l.id === LES.id ? 'aria-current="true"' : ''}>
       <small>${WD[d.getDay()]}</small><b>${d.getDate()}</b><small>${MON[d.getMonth()]}</small></button>`; }).join('')}</div>
     <div class="ej-les"><p class="ej-ml">${[LES.date === J.today ? t('ej_today') : '', LES.no ? t('ej_lesson_no', { n: LES.no }) : '', LES.type, t('ej_max', { n: LES.max })].filter(Boolean).map(esc).join(' · ')}</p>
-      <h2>${esc(LES.topic || '—')}</h2>${LES.hw ? `<p class="ej-hw">${esc(t('ej_hw'))}: ${esc(LES.hw)}</p>` : ''}
+      <div class="ej-th"><h2>${esc(LES.topic || '—')}</h2>${LES.open ? `<button class="ej-ib" id="ed" aria-label="${esc(t('ej_edit'))}">${ico('pen', 20)}</button>` : ''}</div>${LES.hw ? `<p class="ej-hw">${esc(t('ej_hw'))}: ${esc(LES.hw)}</p>` : ''}
       ${LES.open ? '' : `<p class="ej-lock">${ico('lock', 18)}<span>${esc(t('ej_locked'))}</span></p>`}</div>
     <p class="ej-count" id="cnt"></p><ol class="ej-st" id="st"></ol>`;
   $('days').onclick = (e) => { const b = e.target.closest('[data-l]'); if (b && !BUSY) pick(Number(b.dataset.l)); };
   const on = $('days').querySelector('[aria-current]');
   if (on) $('days').scrollLeft = on.offsetLeft - ($('days').clientWidth - on.offsetWidth) / 2;
   $('st').onclick = (e) => { const b = e.target.closest('[data-s]'); if (b && LES.open && !BUSY) { CUR = Number(b.dataset.s); TYPED = null; rows(); dock(); reveal(); } };
+  if ($('ed')) $('ed').onclick = () => lessonSheet(null, LES);
   rows(); dock();
 }
 function rows() {
@@ -266,40 +281,105 @@ function paneTable() {
   $('tw').scrollLeft = $('tw').scrollWidth;
   $('tw').onclick = (e) => { const b = e.target.closest('[data-l]'); if (b) pick(Number(b.dataset.l)); };
 }
+// Topics: lessons not in the journal yet (PIIMA's rules decide which may be added), lessons already taught, and the calendar plan
+let PLAN = false;
+const when = (x) => { const d = dOf(x.date); return `${d.getDate()} ${MON[d.getMonth()]}, ${WD[d.getDay()]}`; };
+const addHtml = (a) => `<li><button class="ej-miss" data-add="${esc(a.key)}" ${a.open ? '' : 'disabled'}><span>${when(a)}<small>${a.no ? esc(t('ej_lesson_no', { n: a.no })) : ''}</small></span>
+  <span><b>${esc(t(a.open ? 'ej_add_this' : 'ej_add_closed'))}</b></span>${ico(a.open ? 'plus' : 'lock', 20)}</button></li>`;
 function paneTopics() {
   dock();
-  $('pane').innerHTML = `<ul class="ej-topics">${inTerm().slice().reverse().map(l => { const d = dOf(l.date); return `<li><button data-l="${l.id}"><span>${d.getDate()} ${MON[d.getMonth()]}<small>${esc(l.type)}</small></span><span><b>${esc(l.topic || '—')}</b>${l.hw ? `<small>${esc(t('ej_hw'))}: ${esc(l.hw)}</small>` : ''}</span></button></li>`; }).join('')}</ul>`;
-  $('pane').onclick = (e) => { const b = e.target.closest('[data-l]'); if (b) pick(Number(b.dataset.l)); };
+  const ls = inTerm().slice().reverse(), adds = (NOW ? NOW.add : []).filter(a => a.term === TERM && a.kind !== 'now');
+  const byPlan = new Map(J.lessons.filter(l => l.plan).map(l => [l.plan, l]));
+  const seg = `<div class="ej-seg" role="group">${[[0, 'ej_done'], [1, 'ej_plan_t']].map(([v, k]) => `<button data-p="${v}" aria-pressed="${!!v === PLAN}">${esc(t(k))}</button>`).join('')}</div>`;
+  let h;
+  if (PLAN) {
+    const ps = NOW ? NOW.plan.filter(p => !p.term || p.term === TERM) : [];
+    h = !NOW ? '<div class="ej-sk"></div>'.repeat(4) : ps.length ? `<p class="ej-count">${esc(t('ej_plan_n', { a: ps.filter(p => byPlan.has(p.id)).length, b: ps.length }))}</p>
+      <ul class="ej-topics">${ps.map(p => { const l = byPlan.get(p.id); return `<li class="ej-pl${l ? ' ok' : ''}"><span>${p.n ?? ''}<small>${l ? `${dOf(l.date).getDate()} ${MON[dOf(l.date).getMonth()]}` : ''}</small></span><span><b>${esc(p.topic || '—')}</b>${p.hw ? `<small>${esc(t('ej_hw'))}: ${esc(p.hw)}</small>` : ''}</span></li>`; }).join('')}</ul>`
+      : `<div class="ej-empty"><p>${esc(t('ej_no_plan'))}</p></div>`;
+  } else {
+    h = `${adds.length ? `<h3 class="ej-h3">${esc(t('ej_missing', { n: adds.length }))}</h3><ul class="ej-topics">${adds.map(addHtml).join('')}</ul><h3 class="ej-h3">${esc(t('ej_in_journal'))}</h3>` : ''}
+      ${ls.length ? `<ul class="ej-topics">${ls.map(l => `<li class="ej-tr"><button data-l="${l.id}"><span>${when(l)}<small>${esc(l.type)}</small></span><span><b>${esc(l.topic || '—')}</b>${l.hw ? `<small>${esc(t('ej_hw'))}: ${esc(l.hw)}</small>` : ''}</span></button>
+        ${l.open ? `<button class="ej-ib" data-e="${l.id}" aria-label="${esc(t('ej_edit'))}: ${esc(l.topic)}">${ico('pen', 20)}</button>` : ''}</li>`).join('')}</ul>` : `<div class="ej-empty"><p>${esc(t('ej_no_lessons'))}</p></div>`}`;
+  }
+  $('pane').innerHTML = seg + h;
+  $('pane').onclick = (e) => {
+    const b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.p) { PLAN = b.dataset.p === '1'; paneTopics(); }
+    else if (b.dataset.l) pick(Number(b.dataset.l));
+    else if (b.dataset.e) lessonSheet(null, J.lessons.find(l => l.id === Number(b.dataset.e)));
+    else if (b.dataset.add) lessonSheet(NOW.add.find(x => x.key === b.dataset.add));
+  };
 }
 
-/* ---------- add the lesson that is running now ---------- */
-function addSheet(no) {
-  const used = new Set(J.lessons.map(l => l.topic.trim().toLowerCase()));
-  const plan = NOW.plan, nextP = plan.find(p => !used.has(p.topic.trim().toLowerCase()));
+/* ---------- term grades (only shown: PIIMA works them out) ---------- */
+async function paneFinal() {
+  dock();
+  const jid = J.journal.id;
+  if (!FIN) {
+    $('pane').innerHTML = '<div class="ej-sk"></div>'.repeat(5);
+    try { const d = await api('/final', { id: jid }); if (!J || J.journal.id !== jid) return; FIN = d; }
+    catch (e) { if (e && e.code === 'session') return fail(e); if (J && J.journal.id === jid && TAB === 'final') { $('pane').innerHTML = `<div class="ej-empty"><p>${esc(errText(e))}</p></div>`; } return; }
+    if (TAB !== 'final') return;
+  }
+  const f = (v) => v === null || v === undefined ? '–' : String(Math.round(v * 10) / 10);
+  const any = FIN.students.some(s => FIN.finals[s.id]?.[TERM]);
+  $('pane').innerHTML = !any ? `<div class="ej-empty"><p>${esc(t('ej_no_final'))}</p></div>` : `<div class="ej-tw ej-fin" tabindex="0"><table><thead><tr><th scope="col">${esc(t('ej_student'))}</th><th scope="col">FB</th><th scope="col">BSB</th><th scope="col">ChSB</th><th scope="col">${esc(t('ej_total'))}</th></tr></thead>
+    <tbody>${FIN.students.map(s => { const x = FIN.finals[s.id]?.[TERM] || {}; return `<tr><th scope="row">${esc(nice(s.name).split(' ').slice(0, 2).join(' '))}</th><td>${f(x.fb)}</td><td>${f(x.bsb)}</td><td>${f(x.chsb)}</td><td class="av">${f(x.score)}</td></tr>`; }).join('')}</tbody></table></div><p class="ej-note">${esc(t('ej_final_p'))}</p>`;
+}
+
+/* ---------- add a lesson (a = entry from the server's list) or correct one (l = lesson) ---------- */
+function lessonSheet(a, l) {
+  if (!NOW || BUSY) return;
+  const { plan, types } = NOW, jid = J.journal.id, usedIds = new Set(J.lessons.filter(x => x.plan && x !== l).map(x => x.plan));
+  const hasMarks = l && Object.keys(l.marks).length > 0, left = l ? l.left : a.left, codeOf = (id) => types.find(x => x.id === id)?.code;
+  const type0 = l ? l.typeId : types.find(x => x.code === '1')?.id;
+  const typeSel = !hasMarks && types.some(x => x.id === type0);
   const dl = document.createElement('dialog'); dl.className = 'ej-dlg';
-  dl.innerHTML = `<form><h2>${esc(t('ej_add', { n: no }))}</h2>
-    ${plan.length ? `<label>${esc(t('ej_plan'))}<select id="ap"><option value="">—</option>${plan.map(p => `<option value="${p.id}" ${p === nextP ? 'selected' : ''}>${esc((p.n ?? '') + '. ' + p.topic)}</option>`).join('')}</select></label>` : ''}
+  dl.innerHTML = `<form><h2>${esc(t(l ? 'ej_edit' : 'ej_add_t'))}</h2><p class="ej-ml">${[when(l || a), (l || a).no ? t('ej_lesson_no', { n: (l || a).no }) : '', a && a.start ? `${a.start}–${a.end}` : '', l ? l.type : ''].filter(Boolean).map(esc).join(' · ')}</p>
+    ${typeSel ? `<div class="ej-two"><label>${esc(t('ej_type'))}<select id="ay">${types.map(x => `<option value="${x.id}" ${x.id === type0 ? 'selected' : ''}>${esc(x.name)}</option>`).join('')}</select></label>
+      <label id="aml">${esc(t('ej_max_l'))}<input id="am" type="number" inputmode="numeric" min="1" step="1" required></label></div><p class="ej-note" id="an" hidden></p>` : ''}
+    <label id="apl">${esc(t('ej_plan'))}<select id="ap"></select></label>
     <label>${esc(t('ej_topic'))}<textarea id="at" rows="2" maxlength="500" required></textarea></label>
     <label>${esc(t('ej_cw'))}<input id="ac" maxlength="500" required></label><label>${esc(t('ej_hw'))}<input id="ah" maxlength="500" required></label>
     <p class="ej-err" id="ae" role="alert" hidden></p>
-    <div class="ej-da"><button type="button" class="btn ghost" id="ax">${esc(t('cancel'))}</button><button class="btn" id="ag">${esc(t('ej_add_go'))}</button></div></form>`;
+    <div class="ej-da"><button type="button" class="btn ghost" id="ax">${esc(t('cancel'))}</button><button class="btn" id="ag">${esc(t(l ? 'ej_edit_go' : 'ej_add_go'))}</button></div></form>`;
   document.body.append(dl);
-  const q = (s) => dl.querySelector(s), fill = () => { const p = plan.find(x => String(x.id) === q('#ap')?.value); if (p) { q('#at').value = p.topic; q('#ac').value = p.cw; q('#ah').value = p.hw; } };
-  if (q('#ap')) { q('#ap').onchange = fill; fill(); }
+  const q = (x) => dl.querySelector(x), typeNow = () => typeSel ? Number(q('#ay').value) : type0;
+  const fill = () => { const p = plan.find(x => String(x.id) === q('#ap').value); if (p) { q('#at').value = p.topic; q('#ac').value = p.cw; q('#ah').value = p.hw; } };
+  const planFor = (keepId) => {
+    const ps = plan.filter(p => !p.type || p.type === typeNow() || p.id === keepId), nx = keepId ? null : ps.find(p => !usedIds.has(p.id) && (!p.term || p.term === a?.term)) || ps.find(p => !usedIds.has(p.id));
+    q('#apl').hidden = !ps.length;
+    q('#ap').innerHTML = `<option value="">—</option>${ps.map(p => `<option value="${p.id}" ${p.id === keepId || p === nx ? 'selected' : ''}>${usedIds.has(p.id) ? '✓ ' : ''}${esc((p.n ?? '') + '. ' + p.topic)}</option>`).join('')}`;
+  };
+  const ball = (first) => {
+    if (!typeSel) return; const c = codeOf(typeNow()), m = q('#am'), over = c === '3' && left < 1;
+    m.max = c === '3' ? Math.max(1, left) : c === '4' ? 40 : 10; m.readOnly = c !== '3';
+    m.value = first && l ? l.max : m.max; q('#aml').hidden = c === '1';
+    q('#an').hidden = c !== '3'; q('#an').textContent = t(over ? 'ej_bsb_none' : 'ej_bsb_left', { n: left }); q('#ag').disabled = over;
+  };
+  planFor(l ? l.plan : null); ball(true);
+  if (l) { q('#at').value = l.topic; q('#ac').value = l.cw; q('#ah').value = l.hw; } else fill();
+  q('#ap').onchange = fill;
+  if (typeSel) q('#ay').onchange = () => { planFor(l ? l.plan : null); ball(); if (!l) fill(); };
   q('#ax').onclick = () => dl.close(); dl.onclose = () => dl.remove();
+  dl.addEventListener('cancel', (e) => { if (q('#ag').classList.contains('wait')) e.preventDefault(); });
   q('form').onsubmit = async (ev) => {
-    ev.preventDefault(); const b = q('#ag'), jid = J.journal.id; b.disabled = true; b.classList.add('wait'); q('#ae').hidden = true;
-    const p = plan.find(x => String(x.id) === q('#ap')?.value);
+    ev.preventDefault(); const b = q('#ag'); b.disabled = q('#ax').disabled = true; b.classList.add('wait'); q('#ae').hidden = true;
+    const changedType = typeSel && (!l || typeNow() !== l.typeId || Number(q('#am').value) !== l.max);
+    const f = { journal: jid, plan: Number(q('#ap').value) || null, topic: q('#at').value, cw: q('#ac').value, hw: q('#ah').value, type: changedType ? typeNow() : null, max: changedType ? Number(q('#am').value) : null };
     try {
-      const r = await api('/lesson', { journal: jid, no, plan: p ? p.id : null, term: p && p.term || null, topic: q('#at').value, cw: q('#ac').value, hw: q('#ah').value });
+      const r = l ? await api('/edit', { ...f, lesson: l.id, was: { topic: l.topic, cw: l.cw, hw: l.hw } }) : await api('/lesson', { ...f, key: a.key });
       dl.close(); if (!J || J.journal.id !== jid) return;
-      NOW = null; TAB = 'mark'; TERM = 0; setJournal(r.data, r.lesson); TERM = LES.term; draw(); toast(t('ej_added'));
+      if (a && NOW) NOW.add = NOW.add.filter(x => x !== a);
+      const nl = r.data.lessons.find(x => x.id === r.lesson); if (a) { TAB = 'mark'; if (nl) TERM = nl.term || TERM; }
+      CUR = null; setJournal(r.data, a || TAB === 'mark' ? r.lesson : LES?.id); toast(t(l ? 'ej_edited' : 'ej_added')); loadNow(jid);
     } catch (e) {
       if (e && e.code === 'session') { dl.close(); return fail(e); }
-      q('#ae').textContent = errText(e); q('#ae').hidden = false; b.disabled = false; b.classList.remove('wait');
+      q('#ae').textContent = errText(e); q('#ae').hidden = false; b.disabled = q('#ax').disabled = false; b.classList.remove('wait'); q('#ae').scrollIntoView({ block: 'nearest' });
     }
   };
-  dl.showModal();
+  dl.showModal(); if (!l) q('#at').blur();
 }
 
 /* ---------- start ---------- */
@@ -313,5 +393,5 @@ function route() {
 }
 addEventListener('hashchange', () => { if (SID || DEMO) route(); });
 addEventListener('beforeunload', (e) => { if (BUSY) e.preventDefault(); });
-if (DEMO && !window.EJ_DEMO) { const s = document.createElement('script'); s.src = 'ejournal-demo.js?v=20261216a'; s.onload = route; document.head.append(s); } else route();
+if (DEMO && !window.EJ_DEMO) { const s = document.createElement('script'); s.src = 'ejournal-demo.js?v=20261216f'; s.onload = route; document.head.append(s); } else route();
 })();

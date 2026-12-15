@@ -382,6 +382,10 @@ the database schema or deleting data. Never commit secrets. Keep CHANGELOG.md up
   stored; the PIIMA token stays in the server's memory, the phone only has a session key (`ej-sid`). The SERVER enforces own journals, PIIMA's
   day limits and "changed elsewhere" conflicts; never move those checks to the page and never use the bot's admin account there.
   PIIMA: `absentWithCause` true = excused, false = unexcused, null = present. Unsaved grades: localStorage `ej-d-<journal>-<lesson>`.
+  Lessons (server v4; `GET /health` shows the version): `addable()` = now (lesson time) | missed (type 2, `missedLessonId`, day limit "simpleLesson") |
+  old (type 3, no limit, PIIMA's own list); `edit_lesson` sends the whole lesson back with new texts and checks that the grades did not change;
+  BSB max = 50 minus the term's other BSB (`test_left`), ChSB = 40, formative (code 2) is never offered. Page: `lessonSheet`, `paneTopics`, `paneFinal`.
+  The server is updated through a one-time step in the bot (`bir_marta.py`, raise `VER`); remove that step when the page is finished.
   Test `portal/tests/ui/check_ejournal.py`.
 - **Teacher check-in bot** (@kegeyliqm_qatnas_bot): separate Apps Script, not in this repo; the website reads its
   public `?view=today|month` endpoint and matches teachers by the name list in `_src/attendance.py`.

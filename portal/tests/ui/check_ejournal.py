@@ -50,7 +50,13 @@ with sync_playwright() as p:
     g.click('#dock [data-k="d1"]'); ok(g.inner_text('.ej-st li:nth-child(1) .ej-m') == '37' and 'bad' in g.get_attribute('#toast', 'class'), 'more than 40 is refused')
     g.click('.ej-days button:nth-child(2)'); ok(g.is_disabled('.ej-st button') and g.is_visible('.ej-lock'), 'a closed day is view-only')
     g.click('[data-tab="table"]'); ok(wide(g) <= 0, 'the table scrolls inside itself'); g.wait_for_timeout(3000); shot(g, '5-table')
-    g.click('[data-tab="topics"]'); ok(g.locator('.ej-topics li').count() == 12, 'topics'); ok(not g.errs, f'no errors {g.errs}')
+    g.click('[data-tab="topics"]'); ok(g.locator('.ej-tr').count() == 12 and g.locator('.ej-miss').count() == 2 and g.locator('.ej-miss:disabled').count() == 1, 'topics: 12 taught, 2 not added (1 closed)'); ok(wide(g) <= 0, 'topics fit'); shot(g, '9-topics')
+    g.click('.ej-tr .ej-ib >> nth=0'); g.wait_for_selector('dialog[open]'); ok(g.locator('#ay').count() == 0, 'a lesson with grades keeps its type'); g.fill('#at', 'Corrected topic'); g.wait_for_timeout(2800); shot(g, '9b-edit'); g.click('#ag'); g.wait_for_selector('dialog', state='detached'); ok('Corrected topic' in g.inner_text('.ej-tr >> nth=0'), 'a topic is corrected')
+    g.click('[data-p="1"]'); ok(g.locator('.ej-pl').count() == 16 and g.locator('.ej-pl.ok').count() == 12, 'plan: 12 of 16 taught'); shot(g, '9c-plan'); g.click('[data-p="0"]')
+    g.click('.ej-miss:not([disabled])'); g.wait_for_selector('dialog[open]'); ok(g.input_value('#at') == 'Arithmetic progressions', 'next untaught topic is filled in'); ok(not g.is_visible('#am'), 'ordinary lesson: no score box')
+    g.select_option('#ay', '32'); ok(g.input_value('#am') == '25' and '25' in g.inner_text('#an'), 'BSB: points left this term'); ok(wide(g) <= 0, 'form fits'); shot(g, '9d-bsb'); g.select_option('#ay', '33'); ok(g.input_value('#am') == '40' and g.get_attribute('#am', 'readonly') is not None, 'ChSB is always 40')
+    g.select_option('#ay', '31'); g.click('#ag'); g.wait_for_selector('dialog', state='detached'); ok('Arithmetic progressions' in g.inner_text('.ej-les') and g.locator('.ej-st button:not([disabled])').count() == 15, 'the missed lesson is added and ready for grades')
+    g.click('[data-tab="final"]'); g.wait_for_selector('.ej-fin'); ok(g.locator('.ej-fin tbody tr').count() == 15 and wide(g) <= 0, 'term grades'); g.wait_for_timeout(2800); shot(g, '9e-final'); ok(not g.errs, f'no errors {g.errs}')
     for w, h, d, n in ((360, 740, True, '6-dark'), (1200, 800, False, '7-desktop')):
         g = new(w, h, d); g.goto(B + '?demo=1&lang=kaa#j-1'); g.wait_for_selector('.ej-st'); g.click('.ej-st li:nth-child(3) button'); g.wait_for_timeout(400); shot(g, n)
     print('3) sign-in and errors with a pretend server')
@@ -64,7 +70,7 @@ with sync_playwright() as p:
         if path == '/login': c, d = (200, {'sid': 'S1', 'name': 'TESTOVA AMINA'}) if b['password'] == 'p1' else (403, {'err': 'login'})
         elif path == '/journals': d = {'name': 'TESTOVA AMINA', 'journals': [{'id': 1, 'cls': '9-A', 'degree': 9, 'subject': 'Algebra', 'group': 0}]}
         elif path == '/journal': d = data()
-        elif path == '/now': d = {'add': [{'no': 6, 'start': '10:00', 'end': '10:45'}], 'plan': [{'id': 7, 'n': 1, 'term': 2, 'topic': 'Plan T', 'cw': 'C', 'hw': 'H'}]}
+        elif path == '/now': d = {'add': [] if 'lesson' in st else [{'key': 'now:6', 'kind': 'now', 'date': '2026-12-16', 'no': 6, 'term': 2, 'open': True, 'left': 50, 'start': '10:00', 'end': '10:45'}], 'types': [{'id': 31, 'code': '1', 'name': 'Oddiy'}], 'plan': [{'id': 7, 'n': 1, 'term': 2, 'type': 31, 'topic': 'Plan T', 'cw': 'C', 'hw': 'H'}]}
         elif path == '/lesson': st['lesson'] = b; n = {**L, 'id': 6, 'date': '2026-12-16', 'no': 6, 'topic': b['topic']}; d = {'lesson': 6, 'data': {**data(), 'lessons': [L, n]}}
         elif path == '/save':
             if st['save'] == 'session': c, d = 401, {'err': 'session'}
@@ -80,7 +86,7 @@ with sync_playwright() as p:
     st['save'] = 'failed'; g.click('[data-k="save"]'); g.wait_for_selector('.ej-toast.bad.on'); ok(g.locator('.ej-m.new').count() == 1, 'a grade PIIMA refused stays marked')
     st['save'] = 'ok'; g.click('[data-k="save"]'); g.wait_for_function("!document.querySelector('.ej-m.new')"); ok(g.inner_text('.ej-m') == '9', 'the second try saves it')
     g.click('.ej-add'); g.wait_for_selector('dialog[open]'); ok(g.input_value('#at') == 'Plan T', 'the next topic of the plan is filled in'); shot(g, '8-add')
-    g.click('#ag'); g.wait_for_function("document.querySelector('.ej-les h2')?.textContent==='Plan T'"); ok(st['lesson']['plan'] == 7 and st['lesson']['no'] == 6, 'the lesson is added')
+    g.click('#ag'); g.wait_for_function("document.querySelector('.ej-les h2')?.textContent==='Plan T'"); ok(st['lesson']['plan'] == 7 and st['lesson']['key'] == 'now:6' and st['lesson']['type'] == 31, 'the lesson is added')
     ok(g.locator('.ej-main img, .ej-st b b').count() == 0, 'text from PIIMA is never run as page code')
     ok('p1' not in json.dumps(g.evaluate('({...localStorage})')) and not any('p1' in u for u, _ in st['req']), 'the password is kept nowhere'); ok(not g.errs, f'no errors {g.errs}')
     br.close()
