@@ -2,6 +2,23 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-16 (1): PIIMA journal in the portal
+- New portal page **Jurnal** (`portal/journal.html`, menu item for every member): a copy of the PIIMA journal with
+  grades, absences (NB, excused shown in yellow), lesson topics, homework and journal gaps. Term picker (1–4 or whole year).
+- Who sees what (database rules, `portal/sql/86-journal.sql`): a **student** only their own grades and absences (plus the
+  lessons and topics of their class); a **class teacher** their class (`teacher_classes` head or `teachers.head_classes`);
+  a **subject teacher** the journals they teach (matched by name to the teachers list); **admins** everything.
+- Staff see Classes → subject → a table of students × lesson dates (hover a date for type and topic), average and NB
+  count per student, and a Gaps tab (same rules as the bot's daily check: lesson not added, no grades, BSB/ChSB missing).
+  Admins also get a Sync tab: last copy, counts, and lists to link PIIMA names that did not match a portal student or teacher.
+- How it is filled: the PIIMA journal bot on the Oracle server (private repo Alimbek26/piima-jurnal-bot, `portal_sync.py`)
+  logs in to PIIMA at 14:00 and 20:00 and sends each class through `pj_ingest_class`. It uses only the public key and a
+  secret; the database keeps only the secret's sha256 (`cron_secrets.pj_sync_sha256`, not in git). PIIMA's admin
+  password never reaches the website.
+- Director approved showing journal data in the portal (owner, 15 Dec 2026).
+- How to check: log in as a student whose account is linked → Jurnal → subject cards with own grades only. As admin →
+  Jurnal → Sync: the last copy should be green with the number of classes/journals/lessons/grades.
+
 ## 2026-12-15 (35): Parents can install the absence form like an app
 - The page kegeyliqm.uz/absence/ (and its English, Uzbek and Russian versions) shows a card "Kelmew arzası" with an
   **"Ornatıw"** button. Installed, it is its own app with a red calendar icon that opens the form full screen, in the

@@ -351,6 +351,15 @@ the database schema or deleting data. Never commit secrets. Keep CHANGELOG.md up
   already accepted row with source Teacher, once per pupil and day. Pupils come from the bot's Students sheet (`spStudents_`).
   Not done yet: weekly report and 5+ days alert of the old bot (AbsBot.gs is the model).
   Tests `portal/tests/rls/82-absence.sql`, `portal/tests/ui/check_absdesk.py`.
+- **PIIMA journal copy** (Dec 2026): portal `journal.html`/`journal.js` (labels `journal-i18n.js`, prefix `jr_`, `jr_title` in i18n.js;
+  styles `journal.css`, prefix `jr-`; switch `FEATURES.journal`), database `portal/sql/86-journal.sql` (tables `pj_*`, read-only RLS:
+  student own marks via `pj_my_piima_ids()`, class `pj_can_class()`, journal `pj_can_journal()`). Filled by the PIIMA bot server
+  (private repo Alimbek26/piima-jurnal-bot, `portal_sync.py`, 14:00/20:00) through `pj_ingest_start/_class/_finish` (secret checked
+  against `cron_secrets.pj_sync_sha256`). Name matching (`pj_match_teacher`, `pj_match_student`): `pj_norm()` (Latin letters only, Cyrillic transliterated)
+  → `pj_key()` first two words (either order) → `pj_skel()` consonant skeleton (Uzbek -yev = Karakalpak -ev, q=k, x=h), used only
+  when exactly one person fits; fixes in `pj_teacher_map` and `pj_set_student_match()` (Sync tab). Grades are out of
+  `pj_lessons.max_score` (10 for ordinary lessons, 20–50 for BSB/ChSB): the page shows averages on a 10-point scale.
+  Tables have grants for `authenticated` only (RLS decides rows); anon has none. `pj_sync.sample` shows the field names PIIMA sent (for topic/NB detection).
 - **Teacher check-in bot** (@kegeyliqm_qatnas_bot): separate Apps Script, not in this repo; the website reads its
   public `?view=today|month` endpoint and matches teachers by the name list in `_src/attendance.py`.
   The main code is `Code.gs` (~7,100 lines; also PhotoMonitor.gs, StudentsParents.gs, AI.gs, Absence.gs) bound to the Google Sheet "Kegeyli QM — Check-in" (tabs Teachers, Hours,

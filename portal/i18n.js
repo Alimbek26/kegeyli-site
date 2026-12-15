@@ -367,6 +367,7 @@ const TR = {
   lb_title: L('Kitapxana', 'Library', 'Kutubxona', 'Библиотека'),
   py_title: L('Psixolog', 'Psychologist', 'Psixolog', 'Психолог'),
   cs_title: L('Maslahatshı', 'Counselor', 'Maslahatchi', 'Консультант'),
+  jr_title: L('Jurnal', 'Journal', 'Jurnal', 'Журнал'),   // PIIMA journal copy (sql/86, journal.html)
   cs_title_short: L('Maslahat', 'Counsel', 'Maslahat', 'Консульт.'),
   tp_title: L('Testler', 'Tests', 'Testlar', 'Тесты'),
   ob_title: L('Sabaq baqlawı', 'Lesson observation', 'Dars kuzatuvi', 'Посещение уроков'),

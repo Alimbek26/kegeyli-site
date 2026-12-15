@@ -474,6 +474,7 @@ function navHtml(active, profile) {
   if (staff) items.push(['cert-desk.html', 'file', 'cd_title']);   // certificate desk (sql/29): make, print, confirm school certificates
   if (staff) items.push(['absence-desk.html', 'calendar', 'ab_title']);   // absence requests (sql/82): class teachers answer parents
   if (profile && profile.role === 'student' && FEATURES.students) items.push(['student.html', 'idcard', 'sp_my']);
+  if (member && FEATURES.journal) items.push(['journal.html', 'quiz', 'jr_title']);   // PIIMA journal copy (sql/86)
   if (staff) items.push(['reports.html', 'file', 'rp_title']);
   if (member && FEATURES.universities) items.push(['universities.html', 'globe', 'un_title']);
   if (member && FEATURES.universities) items.push(['letters.html', 'send', 'lt_title']);   // recommendation letter desk (sql/45)
@@ -499,6 +500,7 @@ function navHtml(active, profile) {
 // it is read-only for teachers and only confused them.
 function teacherNav() {
   const items = [['dashboard.html', 'home', 'dashboard'], ['tasks.html', 'check', 'tk_title']];
+  if (FEATURES.journal) items.push(['journal.html', 'quiz', 'jr_title']);   // PIIMA journal copy (sql/86)
   if (FEATURES.students) items.push(['students.html', 'users', 'students']);
   items.push(['reports.html', 'file', 'rp_title']);
   if (FEATURES.universities) items.push(['letters.html', 'send', 'lt_title'], ['universities.html', 'globe', 'un_title']);
@@ -609,6 +611,7 @@ const FEATURES = {
   counsel: true,         // meetings with the school counsellor (sql/64, counsel.html)
   observe: true,         // lesson observations (sql/53, observe.html)
   tests: true,           // test practice for term exams (sql/79, tests.html)
+  journal: true,         // copy of the PIIMA journal: grades, NB, topics, gaps (sql/86, journal.html)
   students: true,        // school records: student database (staff only) — needs sql/06
   personal_data: false   // date of birth, phones, address, parents: OFF until the director approves the consent text
 };
