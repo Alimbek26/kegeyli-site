@@ -15,6 +15,9 @@
  *   Code.gs checkMissedClasses:   try { abqAuto_(now); } catch (e) { console.warn('abq: ' + e); }
  *   StudentsParents.gs spDone_:   abqParentRows_(markup);                           (adds the buttons for parents)
  *
+ * Every school day at 08:00 class teachers get their class's absences of the day and the admins the whole school
+ * (abqMorningAuto_, from abqAuto_).
+ *
  * Setup (once): the website admin opens the door in the database, then run abqSetup from the editor. It makes
  * the bot's secret key, registers it and keeps it in the script property ABQ_KEY. Nothing works without it.
  */
@@ -178,12 +181,53 @@ function abqTell_(r) {
 /** Every 15 minutes (from checkMissedClasses): requests sent on the website → class teacher; desk answers → parent. */
 function abqAuto_(now) {
   if (!abqKey_()) return;
+  try { abqMorningAuto_(now); } catch (e) { console.warn('abq morning: ' + e); }
   const got = abqCall_('abs_bot_pull', {});
   if (!got.ok) return;
   const sent = [], told = [];
   (got.new || []).forEach((r) => { if (abqNotify_(r)) sent.push(r.ref); });
   (got.decided || []).forEach((r) => { if (abqTell_(r)) told.push(r.ref); });
   if (sent.length || told.length) abqCall_('abs_bot_ack', { p_sent: sent, p_told: told });
+}
+
+/* ---------- morning list (08:00, Monday–Saturday) ---------- */
+
+const ABQ_MORNING = '08:00'; // Tashkent time; sent by the first 15-minute check after it, not later than 11:00
+
+function abqDayLine_(r) {
+  const one = r.type === 'late' || r.type === 'early';
+  return '• <b>' + esc_(r.student) + '</b> — ' + (ABQ_TYPE_[r.type] || r.type) + (one && r.time ? ' ' + esc_(r.time) : '') + (r.status === 'New' ? ' ⏳' : '');
+}
+/** Sends today's absences once a day: each class teacher gets the own class, the admins get the whole school. */
+function abqMorningAuto_(now) {
+  const hm = Utilities.formatDate(now, 'Asia/Tashkent', 'HH:mm');
+  if (hm < ABQ_MORNING || hm >= '11:00') return;
+  if (Utilities.formatDate(now, 'Asia/Tashkent', 'u') === '7') return; // Sunday
+  const P = PropertiesService.getScriptProperties();
+  const today = Utilities.formatDate(now, 'Asia/Tashkent', 'yyyy-MM-dd');
+  if (P.getProperty('ABQ_MORNING_LAST') === today) return;
+  const got = abqCall_('abs_bot_day', {});
+  if (!got.ok) return; // tried again at the next check
+  P.setProperty('ABQ_MORNING_LAST', today);
+  abqMorningSend_(got.items || [], today);
+}
+function abqMorningSend_(items, today) {
+  const by = {};
+  items.forEach((r) => { (by[r.cls] = by[r.cls] || []).push(r); });
+  const classes = Object.keys(by).sort((a, b) => (parseInt(a, 10) - parseInt(b, 10)) || a.localeCompare(b));
+  if (!classes.length) return;
+  const foot = '\n\n<i>⏳ — juwap kútilmekte</i>';
+  const wait = items.some((r) => r.status === 'New');
+  classes.forEach((c) => {
+    const want = abqNorm_(ABQ_HEADS[c]);
+    getTeachers_().filter((t) => t.tgId && t.role !== 'admin' && want && abqNorm_(t.name) === want).forEach((t) => {
+      send_(t.tgId, '📅 <b>' + esc_(c) + '</b> · ' + abqDM_(today) + '\nBúgin kelmeydi yamasa keshigedi: <b>' + by[c].length + '</b>\n\n' +
+        by[c].map(abqDayLine_).join('\n') + (by[c].some((r) => r.status === 'New') ? foot : ''));
+    });
+  });
+  const all = '📅 <b>Mektep boyınsha kelmewler</b> · ' + abqDM_(today) + '\nJámi: <b>' + items.length + '</b>\n\n' +
+    classes.map((c) => '<b>' + esc_(c) + '</b> (' + by[c].length + ')\n' + by[c].map(abqDayLine_).join('\n')).join('\n\n') + (wait ? foot : '');
+  getAdmins_().forEach((a) => send_(a.tgId, all));
 }
 
 /* ---------- hooks ---------- */
