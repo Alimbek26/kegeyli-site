@@ -912,7 +912,7 @@ def body(i, up, subjects, classes=(), sb=("", "")):
             f'<div class="stbtns"><button type="button" class="btn p" id="stgo">{T("start")}</button><button type="button" class="btn s" id="streset" hidden>{T("reset")}</button><button type="button" class="btn s" id="stskip" hidden>{T("skip")}</button></div>'
             f'<button type="button" class="stfmb1" id="stfmo">{T("fm")}</button>'
             f'<div class="stdis" id="stdis" hidden><button type="button" class="stdisb" id="stdisb">{T("distr")}</button>'
-            f'<form id="stdisf" class="stdisf" hidden><input id="stdisi" maxlength="200" placeholder="{T("distr_ph")}" autocomplete="off"><button type="submit" class="btn p">+</button></form></div>'
+            f'<form id="stdisf" class="stdisf" hidden><input id="stdisi" aria-label="{T("distr_ph")}" maxlength="200" placeholder="{T("distr_ph")}" autocomplete="off"><button type="submit" class="btn p">+</button></form></div>'
             f'<div class="stcheck" id="stcheck" hidden><p>{T("check_q")}<b id="stcheckt"></b></p><div><button type="button" data-d="y">{T("yes")}</button><button type="button" data-d="p">{T("part")}</button><button type="button" data-d="n">{T("no")}</button></div></div>'
             f'<div class="stnotes" id="stnotes" hidden><h3>💭 {T("notes_h")}</h3><ul id="stnotesl"></ul></div>'
             f'<p class="stmsg" id="stmsg" role="status"></p>'
@@ -938,7 +938,7 @@ def body(i, up, subjects, classes=(), sb=("", "")):
             f'<div class="strpeople"><b id="strpn"></b><div id="strpl" class="strchips"></div></div>'
             f'<div class="strtopw" id="strtopw" hidden><h3>{T("r_top")}</h3><ol class="strtop" id="strtop"></ol></div>'
             f'<label class="stwl strkeepw" id="strkeepw" hidden><input type="checkbox" id="strkeep"> {T("r_keep")}</label>'
-            f'<div class="strau" id="strau" hidden><h3>{T("au_h")}</h3><p class="note">{T("au_p")}</p><div class="stremr"><input type="time" id="strauat" step="300"><div class="strmd" id="strauds"></div>'
+            f'<div class="strau" id="strau" hidden><h3>{T("au_h")}</h3><p class="note">{T("au_p")}</p><div class="stremr"><input type="time" aria-label="{T("au_h")}" id="strauat" step="300"><div class="strmd" id="strauds"></div>'
             f'<button type="button" class="btn p" id="strausv">{T("au_save")}</button><button type="button" class="btn s" id="strauof">{T("au_off")}</button></div></div>'
             f'<div class="stbtns"><button type="button" class="btn s" id="strinv">{T("r_invite")}</button><button type="button" class="btn s" id="strleave">{T("r_leave")}</button><button type="button" class="btn s strdanger" id="strclose" hidden>{T("r_close")}</button></div></div></div>')
     seg = f'<div class="stseg" id="stseg" role="tablist"><button type="button" role="tab" class="on" aria-selected="true" data-v="solo">{T("solo")}</button><button type="button" role="tab" aria-selected="false" data-v="room">{T("roomtab")}</button></div>'
@@ -1006,7 +1006,7 @@ def body(i, up, subjects, classes=(), sb=("", "")):
     cdd = (f'<dialog class="stcd" id="stcd"><h3>🖼 {T("cd_btn")}</h3><img id="stcdimg" alt="{T("cd_btn")}"><p class="note">{T("cd_p")}</p>'
            f'<div class="stbtns"><button type="button" class="btn p" id="stcds">📤 {T("share")}</button><button type="button" class="btn s" id="stcdl">⬇ {T("cd_dl")}</button><button type="button" class="btn s" id="stcdx">✕</button></div></dialog>')
     prd = (f'<dialog class="stprd" id="stprd"><h3 id="stprdh"></h3><div class="stpemo" id="stpemo"></div><div class="stprp" id="stprp"></div>'
-           f'<textarea id="stprt" maxlength="200" rows="3"></textarea><div class="stbtns"><button type="button" class="btn p" id="stprs">{T("pr_send")}</button><button type="button" class="btn s" id="stprx">✕</button></div></dialog>')
+           f'<textarea id="stprt" aria-labelledby="stprdh" maxlength="200" rows="3"></textarea><div class="stbtns"><button type="button" class="btn p" id="stprs">{T("pr_send")}</button><button type="button" class="btn s" id="stprx">✕</button></div></dialog>')
     tour = (f'<div class="sttour" id="sttour" hidden><div class="sttspot" id="sttspot"></div><div class="sttcard" id="sttcard" role="dialog" aria-live="polite"><small id="sttn"></small><b id="stth"></b><p id="sttp"></p>'
             f'<div class="sttb"><button type="button" class="stts" id="stts">{T("tour_skip")}</button><button type="button" class="btn p" id="sttnx">{T("tour_next")}</button></div></div></div>')
     return (f'<p class="lead2">{LEAD[i]}</p>{praise}{inst}{seg}<div class="stwrap"><div class="card stmain" id="stcard">{solo}{room}</div><div class="ststack"><div class="card stlvl" id="stlvl"></div>{goal}{statc}</div></div>'

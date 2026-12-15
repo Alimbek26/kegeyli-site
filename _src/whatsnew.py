@@ -20,6 +20,12 @@ DESC = L("Mektep saytındaǵı eń sońǵı jańalıqlar: jańa betler, jańalı
 
 # (date, link sub ("#search" opens the search), title x4, text x4)
 UPDATES = [
+ ("2026-12-15", "news/archive/",
+  L("Jańalıqlar arxivi jańa dizaynda hám 4 tilde", "News archive: new design, now in 4 languages", "Yangiliklar arxivi yangi dizaynda va 4 tilda", "Архив новостей: новый дизайн и 4 языка"),
+  L("Telegram kanalımızdaǵı 1900 den aslam jańalıq endi basqa jańalıqlar menen birdey kóriniste: úlken súwret, kategoriya, bólisiw túymeleri, qarańǵı rejim hám til almastırıw. Dáslepki 86 jańalıq 4 tilge tolıq awdarıldı, tiykarınan 2026–2027-oqıw jılınan; qalǵanları originalında turıptı.",
+    "More than 1,900 posts from our Telegram channel now look like the rest of our news: a large photo, a category, share buttons, dark mode and a language switcher. The first 86 posts, mostly from the 2026–2027 school year, are fully translated into 4 languages; the rest are still in their original language.",
+    "Telegram kanalimizdagi 1900 dan ortiq yangilik endi boshqa yangiliklar bilan bir xil ko‘rinishda: katta surat, kategoriya, ulashish tugmalari, tungi rejim va til almashtirish. Dastlabki 86 ta yangilik, asosan 2026–2027-o‘quv yilidan, 4 tilga to‘liq tarjima qilindi; qolganlari asl tilida.",
+    "Более 1900 публикаций нашего Telegram-канала теперь выглядят как остальные новости: большое фото, рубрика, кнопки «Поделиться», тёмный режим и выбор языка. Первые 86 публикаций, в основном 2026–2027 учебного года, полностью переведены на 4 языка; остальные пока на языке оригинала.")),
  ("2026-12-14", "",
   L("Jańa jıl: tilekler shırshası, Ayaz ata, salyut hám jáne eki qosıq", "New Year: wish tree, Santa’s sleigh, fireworks and two more songs", "Yangi yil: tilaklar archasi, Qorbobo, salyut va yana ikki qo‘shiq", "Новый год: ёлка желаний, сани Деда Мороза, салют и ещё две песни"),
   L("Bas bettegi Jańa jıl kartasında endi tilekler shırshası bar: tilegińizdi jazıń, ol shırshaǵa oyınshıq bolıp ilinedi. Ayaz atanıń shanası ushıp ótip, sawǵalar taslaydı; qar kartalardıń ústine jıynaladı hám tıshqannan qashadı; shırsha juldızın bassańız ushqınlar shashıladı; 1-yanvar túninde salyut atıladı. Muzıkada endi úsh qosıq. Jeńil qar barlıq betlerde jawadı, onı ❄️ túymesi menen óshiriwge boladı.",

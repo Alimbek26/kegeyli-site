@@ -130,7 +130,8 @@ def clean(raw):
 
 def plain(h):
     import re
-    return _html.unescape(re.sub(r"<[^>]+>", " ", (h or "").replace("<br>", "\n"))).strip()
+    h = re.sub(r"</?(?:b|i|u|s|code)>", "", (h or "").replace("<br>", "\n"))  # inline tags never split a word
+    return _html.unescape(re.sub(r"<[^>]+>", " ", h)).strip()
 
 
 def hidden():
@@ -154,6 +155,37 @@ def load_ai():
 
 
 AI = load_ai()
+
+
+def load_tr():
+    """Full translations (_src/data/tg/translations.txt, plain text, see the top of that file):
+    {id: {tag, title: (kaa, en, uz, ru), text: (kaa, en, uz, ru)}}; an empty part falls back to the original post."""
+    out, cur, idx = {}, None, {"k": 0, "e": 1, "u": 2, "r": 3}
+    try:
+        with open(_os.path.join(DIR, "translations.txt"), encoding="utf-8") as fh:
+            lines = fh.read().split("\n")
+    except FileNotFoundError:
+        return {}
+    for n, line in enumerate(lines, 1):
+        line = line.strip()
+        if not line or line.startswith("#"):
+            continue
+        if line.startswith("@@"):
+            a = line[2:].split()
+            assert int(a[0]) not in out, f"translations.txt line {n}: post {a[0]} is there twice"
+            cur = out[int(a[0])] = {"tag": a[1] if len(a) > 1 else "event", "title": [""] * 4, "text": [""] * 4}
+            continue
+        key, _, val = line.partition(":")
+        assert cur is not None and key.lower() in idx and len(key) == 1, f"translations.txt line {n}: {line[:60]}"
+        cur["title" if key.isupper() else "text"][idx[key.lower()]] = val.strip()
+    for k, v in out.items():
+        assert all(v["title"]), f"translations.txt: post {k} needs its title in 4 languages (K, E, U, R)"
+        a = AI.get(k) or {}
+        v["text"][0] = v["text"][0] or a.get("text", "")
+    return out
+
+
+TR = load_tr()
 KINDS = {"agency": L("Agentlik xabarı", "Agency news", "Agentlik xabari", "Новость агентства"),
          "general": L("Qızıqlı", "Interesting", "Qiziqarli", "Интересное"),
          "greeting": L("Qutlıqlaw", "Greeting", "Tabrik", "Поздравление")}
@@ -207,14 +239,36 @@ _PORDER = list(PSUBS)
 _PROPER = ("Kegeyli", "Qaraqalpaqstan", "Ózbekstan", "Respublikası", "Respublikasınıń", "Prezident", "Nókis", "Tashkent", "QM")
 
 
+_CASE = None
+
+
+def _names():
+    """Words the channel itself writes with a capital inside sentences (names, places): used to calm ALL-CAPS headings
+    without losing the capitals of names."""
+    global _CASE
+    if _CASE is None:
+        import re
+        up, low = {}, {}
+        for p in load_all():
+            for m in re.finditer(r"(?<=[^\W\d_] )([^\W\d_]{3,})", plain(p.get("html", ""))):
+                w = m.group(1)
+                if w[1:].islower():
+                    d = up if w[0].isupper() else low
+                    d[w.lower()] = d.get(w.lower(), 0) + 1
+        _CASE = {w for w, n in up.items() if n >= 2 and n > 3 * low.get(w, 0)}
+    return _CASE
+
+
 def _soft_caps(line):
-    """An ALL-CAPS heading → sentence case for display (Karakalpak Í → ı), keeping a few proper names."""
+    """An ALL-CAPS heading → sentence case for display (Karakalpak Í → ı), keeping names and places."""
+    import re
     letters = [ch for ch in line if ch.isalpha()]
     if len(letters) < 8 or sum(ch.isupper() for ch in letters) / len(letters) < 0.8:
         return line
     low = line.replace("Í", "ı").lower()
-    for w in _PROPER:
-        low = low.replace(w.lower(), w)
+    names = _names()
+    low = re.sub(r"[^\W\d_]+", lambda m: m.group(0)[0].upper() + m.group(0)[1:] if m.group(0) in names else m.group(0), low)
+    low = re.sub(r"\bqm\b", "QM", low)
     for k, ch in enumerate(low):
         if ch.isalpha():
             return low[:k] + ch.upper() + low[k + 1:]
@@ -239,14 +293,126 @@ def _just_school(line):
     return len(f) <= 5 and {"kegeyli", "qanigelestirilgen"} <= set(f) and f[-1].startswith("mekteb")
 
 
-def title(p):
-    """Title for a post: the AI title if there is one, else its first real line of text (shortened, calmer caps)."""
-    if p["id"] in AI and AI[p["id"]].get("title"):
-        return AI[p["id"]]["title"]
+def lang_of(p):
+    """Language the post was written in: 0 kaa, 1 en, 2 uz, 3 ru (a post in two languages counts as its first one)."""
+    import re
+    t = plain(tidy(clean(p.get("html", "")))[0])[:500].lower()
+    cyr = sum("а" <= ch <= "я" for ch in t)
+    if cyr > 20 and cyr > sum("a" <= ch <= "z" for ch in t):
+        return 0 if re.search("[әңүөұ]", t) else 2 if re.search("[ўқғҳ]", t) else 3
+    if len(re.findall("[áńǵúóíı]", t)) >= 3:
+        return 0
+    if re.search(r"[og][‘ʻʼ'’`]|\b(?:va|uchun|bilan|maktab\w*|kuni|hamda)\b", t):
+        return 2
+    return 1 if len(re.findall(r"\b(?:the|and|of|for|is|our)\b", t)) >= 3 else 0
+
+
+def own_title(p):
+    """The post's first real line of text, shortened, with calmer capitals (in the language of the post), or None."""
     line = _soft_caps(_first_line(p))
     if not line:
         return None
     return line if len(line) <= 110 else line[:107].rsplit(" ", 1)[0] + "…"
+
+
+# What a post is about, when it has no full translation yet: (words in the first lines, News tag, title in 4 languages).
+# First match wins. Kept general on purpose: a title must be true for every post it can be given to.
+KIND_T = [
+ (r"azang\w* saplan|saplaniwga", "event", L("Azanǵı saplanıw", "Morning assembly", "Ertalabki saflanish", "Утренняя линейка")),
+ (r"ashiq esikler|ochiq eshiklar", "event", L("Ashıq esikler kúni", "Open Day", "Ochiq eshiklar kuni", "День открытых дверей")),
+ (r"ata.?analar (?:jiynal|komitet|ushin)|ota.?onalar yig", "event", L("Ata-analar jıynalısı", "Parents’ meeting", "Ota-onalar yig‘ilishi", "Родительское собрание")),
+ (r"ashiq.?sabaq", "event", L("Ashıq sabaq", "Open lesson", "Ochiq dars", "Открытый урок")),
+ (r"keleshek saat", "event", L("Keleshek saatı", "Future Hour (class hour)", "Kelajak soati", "«Час будущего»")),
+ (r"amel\w+ (?:shin|sabag)|laboratoriya", "event", L("Ámeliy shınıǵıw", "Practical lesson", "Amaliy mashg‘ulot", "Практическое занятие")),
+ (r"shsb|summativ", "event", L("Shereklik summativ bahalaw", "End-of-term assessments", "Choraklik summativ baholash", "Суммативное оценивание за четверть")),
+ (r"ielts", "result", L("IELTS nátiyjesi", "IELTS news", "IELTS yangiligi", "Новости об IELTS")),
+ (r"sertifikat", "result", L("Sertifikat haqqında jańalıq", "Certificate news", "Sertifikat haqida yangilik", "Новости о сертификатах")),
+ (r"olimpiada", "result", L("Olimpiada jańalıqları", "Olympiad news", "Olimpiada yangiliklari", "Новости олимпиад")),
+ (r"zakaw?v?at|intellektual oyin", "event", L("Intellektual oyın", "Quiz game", "Intellektual o‘yin", "Интеллектуальная игра")),
+ (r"futbol|voleybol|volleybol|basketbol|shaxmat|shashka|tennis|sport", "event", L("Sport jańalıqları", "Sports news", "Sport yangiliklari", "Новости спорта")),
+ (r"kirish imtihon|ariza\.piima|hujjatlar qabul|qabillaw|qabul", "announce", L("Qabıllaw jańalıqları", "Admissions news", "Qabul yangiliklari", "Новости приёма")),
+ (r"vakant|job\.piima|ishga taklif", "announce", L("Vakansiyalar", "Job vacancies", "Vakansiyalar", "Вакансии")),
+ (r"seminar|trening|treining", "event", L("Seminar hám treningler", "Seminars and training", "Seminar va treninglar", "Семинары и тренинги")),
+ (r"sayaxat", "event", L("Sayaxat", "School visit or trip", "Sayohat", "Экскурсия")),
+ (r"kitap|kitob", "event", L("Kitap hám oqıw", "Books and reading", "Kitob va mutolaa", "Книги и чтение")),
+ (r"qutliqla|mubarek|muborak|tabrikla", "announce", L("Qutlıqlaw", "Greetings", "Tabrik", "Поздравление")),
+ (r"ushirasiw", "event", L("Ushırasıw", "Meeting", "Uchrashuv", "Встреча")),
+ (r"tanlaw|tanlov", "event", L("Tańlaw", "Contest", "Tanlov", "Конкурс")),
+ (r"joybar", "project", L("Joybar jumısları", "Project work", "Loyiha ishlari", "Проектные работы")),
+]
+_KCACHE = {}
+
+
+def kind_of(p):
+    """(News tag, title in 4 languages or None) for a post without a full translation, from the words in its first lines."""
+    import re
+    if p["id"] not in _KCACHE:
+        body, tags = tidy(clean(p.get("html", "")))
+        t = _fold(" ".join(tags) + " " + " ".join(plain(body).split())[:260])
+        ttl = _fold(own_title(p) or "")  # weaker words (from "seminar" on) count only in the post's own title
+        weak = next(k for k, x in enumerate(KIND_T) if x[0].startswith("seminar"))
+        hit = next(((tag, nm) for k, (rx, tag, nm) in enumerate(KIND_T) if re.search(rx, t if k < weak else ttl)), None)
+        if hit:
+            c = re.search(r"(?<!\d)(1[01]|[5-9])\s*-+\s*([abcаbвсs])\b\s*[- ]?(?:klas|sinf)", t)
+            if c:
+                hit = (hit[0], tuple(f"{x} · {c.group(1)}-{ {'а': 'A', 'в': 'B', 'с': 'C'}.get(c.group(2), c.group(2).upper()) }" for x in hit[1]))
+        _KCACHE[p["id"]] = hit or ("event" if any(m.get("k") for m in p.get("media", [])) else "announce", None)
+    return _KCACHE[p["id"]]
+
+
+def tag_of(p):
+    return TR[p["id"]]["tag"] if p["id"] in TR else kind_of(p)[0]
+
+
+def title(p, i=0):
+    """Title of a post in language i: the translation, else the post's own first line when it is written in that
+    language, else what the post is about (kind_of), else its own first line."""
+    if p["id"] in TR:
+        return TR[p["id"]]["title"][i]
+    if i == 0 and AI.get(p["id"], {}).get("title"):
+        return AI[p["id"]]["title"]
+    own = own_title(p)
+    if i == 0 or (own and lang_of(p) == i):
+        return own
+    return kind_of(p)[1][i] if own and kind_of(p)[1] else own
+
+
+_BYE = ("bizden uzaqlaspan", "biz bilan qoling", "rasmiy sahifalar")
+
+
+def paras(p):
+    """The original post as clean paragraphs (HTML, links kept): no emoji bullets, bold, "stay with us" lines or repeated title."""
+    import re
+    body, _ = tidy(clean(p.get("html", "")))
+    body = re.sub(r"</?(?!a\b)[a-z]+(?: [^>]*)?>", "", body.replace("<br>", "\n"))
+    body = re.sub(r"<a [^>]*>([^\w<]*)</a>", r"\1", body)  # links around a space or an emoji only
+    own, out, cur = _fold(own_title(p) or ""), [], []
+    for line in body.split("\n") + [""]:
+        if line.count("<a ") != line.count("</a>"):
+            line = re.sub(r"</?a\b[^>]*>", "", line)
+        line = re.sub(r"^((?:<a [^>]*>)?)(?:(?!&)[^\w<«\"“(@])+", r"\1", " ".join(line.split()))
+        txt = " ".join(_html.unescape(re.sub(r"<[^>]+>", "", line)).split())
+        if not any(ch.isalnum() for ch in txt):
+            if cur:
+                out.append("<br>".join(cur)); cur = []
+            continue
+        f = _fold(txt)
+        if any(b in f for b in _BYE) and len(txt) < 40:
+            continue
+        if not out and not cur and own and f.strip(" .,:;-–—•*!?") == own:
+            continue
+        cur.append(_html.escape(_soft_caps(txt), quote=False) if txt.isupper() else line)
+    return out
+
+
+def text_of(p, i):
+    """(paragraphs as HTML, True when they are in language i)."""
+    tr = TR.get(p["id"])
+    if tr and tr["text"][i]:
+        return [_html.escape(x.strip(), quote=False) for x in tr["text"][i].split(" | ")], True
+    if i == 0 and AI.get(p["id"], {}).get("text"):
+        return [_html.escape(AI[p["id"]]["text"], quote=False)], True
+    return paras(p), lang_of(p) == i
 
 
 def indexable(p):
@@ -262,8 +428,9 @@ def photo(sub):
 
 
 def lang_target(sub):
-    """Language switcher on a post page (which exists only in Karakalpak) goes to that month's page."""
-    return f"{SUB}{PSUBS[sub]['date'][:7]}/" if sub in PSUBS else sub
+    """Every post page exists in all 4 languages, so the language switcher stays on the post."""
+    return sub
+
 
 T = {
  "name": L("Telegram jańalıqlar arxivi", "Telegram news archive", "Telegram yangiliklar arxivi", "Архив новостей из Telegram"),
@@ -271,10 +438,10 @@ T = {
            "Every post from our school's Telegram channel with its exact date, by year and month.",
            "Maktabimiz Telegram kanalidagi barcha yangiliklar aniq sanasi bilan, yillar va oylar bo‘yicha.",
            "Все публикации Telegram-канала школы с точной датой, по годам и месяцам."),
- "intro": L("Bul jerde mekteptiń rásmiy Telegram kanalındaǵı barlıq jańalıqlar jıynalǵan. Arxiv hár túni avtomat túrde jańalanadı. Tekstler kanalda jazılǵan tilinde berilgen.",
-            "This page collects every post from the school's official Telegram channel. It updates automatically every night. Posts are shown in the language they were written in.",
-            "Bu yerda maktabning rasmiy Telegram kanalidagi barcha yangiliklar jamlangan. Arxiv har tunda avtomatik yangilanadi. Matnlar kanalda yozilgan tilida berilgan.",
-            "Здесь собраны все публикации официального Telegram-канала школы. Архив обновляется автоматически каждую ночь. Тексты даны на языке оригинала."),
+ "intro": L("Bul jerde mekteptiń rásmiy Telegram kanalındaǵı barlıq jańalıqlar jıynalǵan. Arxiv hár túni avtomat túrde jańalanadı. Jańalıqlar basqıshpa-basqısh 4 tilge awdarılmaqta; awdarılmaǵanları kanalda jazılǵan tilinde.",
+            "This page collects every post from the school's official Telegram channel. It updates automatically every night. Posts are being translated into 4 languages step by step; the rest are shown in the language they were written in.",
+            "Bu yerda maktabning rasmiy Telegram kanalidagi barcha yangiliklar jamlangan. Arxiv har tunda avtomatik yangilanadi. Yangiliklar bosqichma-bosqich 4 tilga tarjima qilinmoqda; qolganlari kanalda yozilgan tilida.",
+            "Здесь собраны все публикации официального Telegram-канала школы. Архив обновляется автоматически каждую ночь. Публикации постепенно переводятся на 4 языка; остальные даны на языке оригинала."),
  "latest": L("Sońǵı jańalıqlar", "Latest posts", "So‘nggi yangiliklar", "Последние публикации"),
  "by_month": L("Aylar boyınsha", "By month", "Oylar bo‘yicha", "По месяцам"),
  "posts": L("jańalıq", "posts", "ta yangilik", "публ."),
@@ -297,7 +464,7 @@ T = {
  "s_found": L("{n} jańalıq tabıldı", "{n} posts found", "{n} ta yangilik topildi", "Найдено: {n}"),
  "s_none": L("Hesh nárse tabılmadı. Basqa sózdi sınap kóriń.", "Nothing found. Try another word.", "Hech narsa topilmadi. Boshqa so‘zni sinab ko‘ring.", "Ничего не найдено. Попробуйте другое слово."),
  "s_load": L("Arxiv júklenbekte…", "Loading the archive…", "Arxiv yuklanmoqda…", "Загрузка архива…"),
- "s_ai": L("Tek jaqsılanǵanlar", "Improved only", "Faqat yaxshilanganlar", "Только улучшенные"),
+ "s_ai": L("Tek 4 tilge awdarılǵanlar", "Translated only", "Faqat 4 tilga tarjima qilinganlar", "Только переведённые"),
  "s_more": L("Jáne kórsetiw", "Show more", "Yana ko‘rsatish", "Показать ещё"),
  "s_tip": L("Bir neshe sóz jazsańız, hámmesi bar jańalıqlar shıǵadı. Arnawlı hárıpler (á, ı, ń, ǵ…) shárt emes.",
             "Several words find posts containing all of them. Special letters (á, ı, ń, ǵ…) are optional.",
@@ -305,6 +472,8 @@ T = {
             "Несколько слов — найдутся публикации со всеми ними. Особые буквы (á, ı, ń, ǵ…) не обязательны."),
  "more": L("Tolıq oqıw", "Read more", "To‘liq o‘qish", "Читать полностью"),
  "orig": L("Telegramdaǵı originalı", "Original Telegram post", "Telegramdagi asl matn", "Оригинал в Telegram"),
+ "asis": L("Tekst kanalda jazılǵan tilinde berilgen.", "This post has not been translated yet: the text is in the language it was written in.", "Matn kanalda yozilgan tilida berilgan.", "Эта публикация ещё не переведена: текст дан на языке оригинала."),
+ "photos": L("foto", "photos", "foto", "фото"), "menu": L("Arxiv menyusı", "Archive menu", "Arxiv menyusi", "Меню архива"),
  "post": L("Jańalıq", "Post", "Yangilik", "Публикация"),
  "prev_p": L("Aldıńǵı jańalıq", "Previous post", "Oldingi yangilik", "Предыдущая"),
  "next_p": L("Keyingi jańalıq", "Next post", "Keyingi yangilik", "Следующая"),
@@ -335,7 +504,7 @@ def name(sub, i):
         return f'{_TNAME[TSUBS[sub]][i]} · {T["name"][i]}'
     if sub in PSUBS:
         p = PSUBS[sub]
-        return title(p) or f'{T["post"][i]} · {p["date"]}'
+        return title(p, i) or f'{T["post"][i]} · {p["date"]}'
     if sub == SEARCH:
         return T["search"][i]
     return T["name"][i] if sub == SUB else f'{month_name(sub[len(SUB):-1], i)} · {T["name"][i]}'
@@ -362,10 +531,13 @@ def desc(sub):
     if sub == SEARCH:
         return T["search_d"]
     if sub in PSUBS:
-        a = AI.get(PSUBS[sub]["id"])
-        t = a["summary"] if a and a.get("summary") else _desc_text(PSUBS[sub])
-        t = t if len(t) <= 160 else t[:155].rsplit(" ", 1)[0] + "…"
-        return (t or T["desc"][0],) * 4
+        import re
+        out = []
+        for i in range(4):
+            t = " ".join(_html.unescape(re.sub(r"<[^>]+>", " ", " ".join(text_of(PSUBS[sub], i)[0]))).split())
+            t = t if len(t) <= 160 else t[:155].rsplit(" ", 1)[0] + "…"
+            out.append(t if len(t) > 25 else T["desc"][i])
+        return tuple(out)
     if sub == SUB:
         return T["desc"]
     ym = sub[len(SUB):-1]
@@ -424,62 +596,90 @@ def tidy(text_html):
     return s, seen
 
 
+def _pill(tg, i):
+    import news as NW
+    return NW._tagpill(tg, i)
+
+
 def post(p, i, fmt, up="", href=None):
-    """A post. With href (month and archive lists): a short card that opens the post page.
-    Without href (the post's own page): everything, with all photos."""
+    """A post as a card, the same card as on the News page (styles ncard in style.css)."""
+    import re
+    import news as NW
     E = _html.escape
-    tg = f"https://t.me/{CHANNEL}/{p['id']}"
-    card = bool(href)
-    own = f"{up}{SUB}{p['id']}/" if card else None  # post pages exist only in Karakalpak, at the site root
     media = p.get("media", [])
     pics = [m for m in media if m.get("k")]
-    vids = [m for m in media if m["t"] == "v"]
-    text, tags = tidy(clean(p.get("html", "")))
-    a = AI.get(p["id"])
-    if a:
-        tags = list(a.get("tags", [])) or tags
-    badge = f'<span class="tga-kind {a["kind"]}">{KINDS[a["kind"]][i]}</span>' if a and a.get("kind") in KINDS else ""
-    head = (f'<header class="tga-meta">{_date(p, i, fmt)}{badge}'
-            + ("" if card else f'<a class="tga-tg" href="{tg}" target="_blank" rel="noopener">{T["open"][i]} ↗</a>') + '</header>')
-    tagline = ('<p class="tga-tags">' + "".join(f'<span>#{E(t)}</span>' for t in tags[:6]) + '</p>') if tags else ""
-    if card:
-        ttl = E(title(p) or fmt(p["date"], i))
-        if a:
-            ex = E(a.get("text") or a.get("summary", ""))
-        else:
-            import re
-            first = _first_line(p)
-            lines = [re.sub(r"^[^\w«\"(]+", "", " ".join(l.split())) for l in plain(text).split("\n")]
-            lines = [l for l in lines if l]
-            if lines and first and first in lines[0]:
-                lines = lines[1:]
-            ex = E(" ".join(lines))
-        thumb = ""
-        if pics:
-            m = pics[0]
-            thumb = (f'<a class="tga-thumb" href="{own}" tabindex="-1" aria-hidden="true"><img src="{FILES}{m["k"]}-t.webp" alt="" loading="lazy" decoding="async">'
-                     + (f'<span>+{len(pics) - 1}</span>' if len(pics) > 1 else "") + '</a>')
-        elif vids:
-            thumb = f'<a class="tga-thumb tga-vt" href="{own}" tabindex="-1" aria-hidden="true">▶</a>'
-        return (f'<article class="tga-post tga-card" id="p{p["id"]}">{thumb}<div class="tga-cbody">{head}'
-                f'<h3 class="tga-title"><a href="{own}">{ttl}</a></h3>'
-                + (f'<p class="tga-ex">{ex}</p>' if ex else "") + tagline
-                + f'<a class="tga-more" href="{own}">{T["more"][i]} →</a></div></article>')
+    vid = any(m["t"] == "v" for m in media)
+    tg = tag_of(p)
+    ps, same = text_of(p, i)
+    ex = " ".join(re.sub(r"<[^>]+>", " ", " ".join(ps)).split())[:320]  # already escaped
+    if len(ex) == 320:
+        ex = ex.rsplit(" ", 1)[0] + "…"
+    ttl = title(p, i) or f'{T["post"][i]} · {fmt(p["date"], i)}'
+    lg = "" if same or not ex else f' lang="{("kaa", "en", "uz", "ru")[lang_of(p)]}"'
+    img = (f'<img class="nph" src="{FILES}{pics[0]["k"]}-t.webp" alt="" width="640" height="320" loading="lazy" decoding="async">' if pics
+           else f'<span class="tga-noph" aria-hidden="true">{"▶" if vid else "✈"}</span>')
+    facts = " · ".join(([f'{len(pics)} {T["photos"][i]}'] if len(pics) > 1 else []) + (["▶ video" if i != 3 else "▶ видео"] if vid else []))
+    return (f'<article class="card ncard tga-i" id="p{p["id"]}" style="--mc:{NW.TAGCOL[tg]}"><div class="nphw">{img}</div>'
+            f'<div class="nbody"><div class="nmeta">{_pill(tg, i)}<time datetime="{p["date"]}T{p.get("time", "00:00")}+05:00">{fmt(p["date"], i)}</time></div>'
+            f'<h3><a class="nhl" href="{href(f"{SUB}{p["id"]}/")}">{E(ttl)}</a></h3>' + (f'<p class="nclamp"{lg}>{ex}</p>' if ex else "")
+            + f'<div class="nfoot"><span class="nlink" aria-hidden="true">{NW.READ[i]} →</span><span class="nfm">{facts}</span></div></div></article>')
+
+
+def post_body(p, i, up, fmt, url):
+    """The whole post, laid out like an article on the News page (npost, nby, nptext, ngal, nshare)."""
+    import news as NW
+    from urllib.parse import quote
+    E = _html.escape
+    media = p.get("media", [])
+    pics = [m for m in media if m.get("k")]
+    tg = tag_of(p); tgurl = f"https://t.me/{CHANNEL}/{p['id']}"
+    ttl = title(p, i) or f'{T["post"][i]} · {fmt(p["date"], i)}'
+    ps, same = text_of(p, i)
+    lg = "" if same else f' lang="{("kaa", "en", "uz", "ru")[lang_of(p)]}"'
+    a = AI.get(p["id"]) or {}
+    badge = f'<span class="tga-kind {a["kind"]}">{KINDS[a["kind"]][i]}</span>' if a.get("kind") in KINDS else ""
+    by = (f'<div class="nby"><img src="{up}logo-80.png" alt="" width="44" height="44"><div><b>{NW.PRESS[i]}</b><span>{NW.SCHOOL[i]}</span></div>'
+          f'<div class="nbymeta"><span>{NW.PUB[i]}: {_date(p, i, fmt)}</span><span>{NW._mins(" ".join(ps))} {NW.MIN[i]}</span></div></div>')
+    cap = E(ttl)
+    fig = (f'<figure class="npph"><img src="{FILES}{pics[0]["k"]}.webp" alt="{cap}"'
+           + (f' width="{pics[0]["w"]}" height="{pics[0]["h"]}"' if pics[0].get("w") and pics[0].get("h") else "") + '></figure>') if pics else ""
+    text = f'<div class="nptext"{lg}>' + "".join(f"<p>{x}</p>" for x in ps) + '</div>' if ps else ""
+    note = f'<p class="tga-asis">{T["asis"][i]}</p>' if ps and not same else ""
     gal = ""
-    if pics:
-        gal = f'<div class="tga-gal n{min(len(pics), 4)}">' + "".join(
-            f'<button type="button" class="tga-ph" data-lb="{FILES}{m["k"]}.webp" data-cap="{fmt(p["date"], i)} · {k + 1}/{len(pics)}" aria-label="{k + 1}/{len(pics)}">'
-            f'<img src="{FILES}{m["k"]}-t.webp" alt="" loading="lazy" decoding="async"'
-            + (f' width="{min(320, m["w"])}" height="{round(m["h"] * min(320, m["w"]) / m["w"])}"' if m.get("w") else "") + '></button>'
-            for k, m in enumerate(pics)) + '</div>'
-    extra = "".join(f'<a class="tga-vbox" href="{tg}" target="_blank" rel="noopener"><span class="tga-play" aria-hidden="true">▶{(" " + E(m["d"])) if m.get("d") else ""}</span>{T["video"][i]}</a>' for m in vids)
+    if len(pics) > 1:
+        gal = '<div class="ngal">' + "".join(
+            f'<button type="button" class="ngi" data-lb="{FILES}{m["k"]}.webp" data-cap="{cap} · {k + 1}/{len(pics)}" aria-label="{k + 1}/{len(pics)}">'
+            f'<img src="{FILES}{m["k"]}-t.webp" alt="" loading="lazy" decoding="async"></button>' for k, m in enumerate(pics)) + '</div>'
+    extra = "".join(f'<a class="tga-vbox" href="{tgurl}" target="_blank" rel="noopener"><span class="tga-play" aria-hidden="true">▶{(" " + E(m["d"])) if m.get("d") else ""}</span>{T["video"][i]}</a>' for m in media if m["t"] == "v")
     extra += "".join(f'<p class="tga-file">📎 {T["file"][i]}: {E(m.get("n", ""))}</p>' for m in media if m["t"] == "f")
-    if a:
-        body = (f'<div class="tga-text"><p>{E(a.get("text") or a.get("summary", ""))}</p></div>' + tagline
-                + (f'<details class="tga-orig"><summary>{T["orig"][i]}</summary><div class="tga-text">{text}</div></details>' if text else ""))
-    else:
-        body = (f'<div class="tga-text">{text}</div>' if text else "") + tagline
-    return f'<article class="tga-post" id="p{p["id"]}">{head}{body}{gal}{extra}</article>'
+    orig = ""
+    if p["id"] in TR or (i == 0 and a.get("text")):
+        o = paras(p)
+        if o:
+            orig = f'<details class="tga-orig"><summary>{T["orig"][i]}</summary><div class="tga-text" lang="{("kaa", "en", "uz", "ru")[lang_of(p)]}">' + "".join(f"<p>{x}</p>" for x in o) + '</div></details>'
+    qt, qu = quote(ttl), quote(url)
+    share = (f'<div class="nshare"><span>{NW.SHARE[i]}</span>' + "".join(
+        f'<a class="ns-{k}" href="{h}" target="_blank" rel="noopener" aria-label="{lab}" title="{lab}">{NW._i(k)}</a>' for k, lab, h in (
+            ("tg", "Telegram", f"https://t.me/share/url?url={qu}&text={qt}"), ("fb", "Facebook", f"https://www.facebook.com/sharer/sharer.php?u={qu}"),
+            ("wa", "WhatsApp", f"https://wa.me/?text={qt}%20{qu}"), ("x", "X", f"https://twitter.com/intent/tweet?url={qu}&text={qt}")))
+        + f'<button type="button" class="ns-ln" data-u="{url}" data-ok="{NW.COPIED[i]}" title="{NW.COPY[i]}" aria-label="{NW.COPY[i]}">{NW._i("ln")}</button></div>')
+    js = ('<script>(function(){var b=document.querySelector(".ns-ln");if(!b)return;b.onclick=function(){var u=b.dataset.u;'
+          '(navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(function(){b.classList.add("ok");b.title=b.dataset.ok;setTimeout(function(){b.classList.remove("ok")},1800)}).catch(function(){prompt("",u)})}})();</script>')
+    return (f'<article class="npost" style="--mc:{NW.TAGCOL[tg]}"><div class="nmeta">{_pill(tg, i)}{badge}</div>{by}{fig}{note}{text}{extra}{gal}{orig}'
+            f'<p class="btns"><a class="btn s" href="{tgurl}" target="_blank" rel="noopener">{T["open"][i]} →</a></p>{share}</article>{js}')
+
+
+def _related(p, n=3):
+    """Newest posts of the same kind (with a photo) published before this one."""
+    tg, k = tag_of(p), _PORDER.index(f"{SUB}{p['id']}/")
+    out = []
+    for sub in _PORDER[k + 2:k + 80]:
+        x = PSUBS[sub]
+        if any(m.get("k") for m in x.get("media", [])) and (tag_of(x) == tg) and own_title(x):
+            out.append(x)
+            if len(out) == n:
+                break
+    return out
 
 
 def teaser(i, href):
@@ -513,7 +713,7 @@ def body(sub, i, up, href, fmt, lbjs=""):
         return (f'<p class="tga-intro">{T["intro"][i]}</p><p class="btns"><a class="btn p" href="{href(SEARCH)}">🔍 {T["search"][i]}</a><a class="btn s" href="{href("news/")}">← {T["news"][i]}</a>'
                 f'<a class="btn s" href="https://t.me/{CHANNEL}" target="_blank" rel="noopener">Telegram ↗</a></p>'
                 + topics_nav(i, href) + f'<h2 class="tga-h">{T["by_month"][i]}</h2>{_months(i, href)}'
-                f'<h2 class="tga-h">{T["latest"][i]}</h2><div class="tga-list">{latest}</div>{lbjs}')
+                f'<h2 class="tga-h">{T["latest"][i]}</h2><div class="ngrid tga-grid">{latest}</div>{lbjs}')
     ym = sub[len(SUB):-1]
     keys = sorted(MONTHS_DATA, reverse=True)
     k = keys.index(ym)
@@ -523,8 +723,8 @@ def body(sub, i, up, href, fmt, lbjs=""):
     items = MONTHS_DATA[ym]
     search = (f'<label class="tga-find"><span class="vh">{T["find"][i]}</span><input id="tgaQ" type="search" placeholder="{T["find"][i]}" autocomplete="off"></label>'
               '<script>(function(){var q=document.getElementById("tgaQ");if(!q)return;q.oninput=function(){var v=q.value.trim().toLowerCase();'
-              'document.querySelectorAll(".tga-post").forEach(function(a){a.hidden=!!v&&a.textContent.toLowerCase().indexOf(v)<0})}})()</script>') if len(items) > 8 else ""
-    return (f'<p class="tga-count">{len(items)} {T["posts"][i]}</p>{search}<div class="tga-list">'
+              'document.querySelectorAll(".tga-i").forEach(function(a){a.hidden=!!v&&a.textContent.toLowerCase().indexOf(v)<0})}})()</script>') if len(items) > 8 else ""
+    return (f'<p class="tga-count">{len(items)} {T["posts"][i]}</p>{search}<div class="ngrid tga-grid">'
             + "".join(post(p, i, fmt, up, href) for p in items) + f'</div>{nav}'
             f'<p class="btns nback"><a class="btn s" href="{href(SUB)}">← {T["back"][i]}</a></p>{lbjs}')
 
@@ -532,21 +732,25 @@ def body(sub, i, up, href, fmt, lbjs=""):
 def post_page(sub, i, up, href, fmt, lbjs=""):
     import json
     p = PSUBS[sub]
+    import news as NW
+    url = f"https://kegeyliqm.uz/{NW.LP[i]}{sub}"
     k = _PORDER.index(sub)
     newer = PSUBS[_PORDER[k - 1]] if k else None
     older = PSUBS[_PORDER[k + 1]] if k + 1 < len(_PORDER) else None
-    lab = lambda x: _html.escape(title(x) or fmt(x["date"], i))
+    lab = lambda x: _html.escape(title(x, i) or fmt(x["date"], i))
     nav = ('<nav class="spnav">' + (f'<a href="{href(f"{SUB}{older["id"]}/")}"><small>← {T["prev_p"][i]}</small><b>{lab(older)}</b></a>' if older else "<span></span>")
            + (f'<a class="r" href="{href(f"{SUB}{newer["id"]}/")}"><small>{T["next_p"][i]} →</small><b>{lab(newer)}</b></a>' if newer else "<span></span>") + '</nav>')
-    ld = {"@context": "https://schema.org", "@type": "NewsArticle", "headline": (title(p) or p["date"])[:110],
-          "datePublished": f'{p["date"]}T{p.get("time", "00:00")}:00+05:00', "inLanguage": "kaa",
-          "mainEntityOfPage": f"https://kegeyliqm.uz/{sub}", "isBasedOn": f"https://t.me/{CHANNEL}/{p['id']}",
+    ld = {"@context": "https://schema.org", "@type": "NewsArticle", "headline": (title(p, i) or p["date"])[:110],
+          "datePublished": f'{p["date"]}T{p.get("time", "00:00")}:00+05:00', "inLanguage": ("kaa", "en", "uz", "ru")[i if p["id"] in TR else lang_of(p)],
+          "mainEntityOfPage": url, "isBasedOn": f"https://t.me/{CHANNEL}/{p['id']}",
           "author": {"@type": "Organization", "name": "Kegeyli rayonı qánigelestirilgen mektebi", "url": "https://kegeyliqm.uz/"},
           "publisher": {"@type": "Organization", "name": "Kegeyli rayonı qánigelestirilgen mektebi", "logo": {"@type": "ImageObject", "url": "https://kegeyliqm.uz/logo.png"}}}
     if photo(sub):
         ld["image"] = photo(sub)
     ym = p["date"][:7]
-    return (post(p, i, fmt, up) + nav
+    rel = "".join(f'<a class="nrel" href="{href(f"{SUB}{x["id"]}/")}"><img src="{FILES}{next(m["k"] for m in x["media"] if m.get("k"))}-t.webp" alt="" loading="lazy">'
+                  f'<span><time>{fmt(x["date"], i)}</time><b>{lab(x)}</b></span></a>' for x in _related(p))
+    return (post_body(p, i, up, fmt, url) + nav + (f'<section class="nmore"><h2>{NW.MORE[i]}</h2><div class="nrels">{rel}</div></section>' if rel else "")
             + f'<p class="btns nback"><a class="btn s" href="{href(f"{SUB}{ym}/")}">← {T["month_all"][i]}: {month_name(ym, i)}</a>'
             f'<a class="btn s" href="{href(SUB)}">{T["name"][i]}</a></p>'
             f'<script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>{lbjs}')
@@ -563,26 +767,45 @@ def redirect_page(sub):
             f'<body><a href="{to}">{to}</a></body></html>')
 
 
-def light_page(sub, css, fmt, lbjs=""):
-    """A small stand-alone page for one post (about 5 KB instead of ~120 KB for a full site page),
-    so ~9,000 posts stay well inside GitHub Pages' size limit. Shares the site stylesheet."""
+_TOGGLE = ('<script>(function(){var b=document.getElementById("themebtn"),r=document.documentElement;function cur(){return r.dataset.theme||(matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light")}'
+           'function sync(){b.setAttribute("aria-pressed",cur()==="dark")}sync();b.onclick=function(){var n=cur()==="dark"?"light":"dark";r.dataset.theme=n;try{localStorage.setItem("theme",n)}catch(e){}sync()}})();</script>')
+_SUNMOON = ('<svg class="ti-moon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>'
+            '<svg class="ti-sun" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>')
+
+
+def light_page(sub, css, fmt, lbjs, i, href, ui):
+    """One post as a page that looks like an article on the News page, but with a small header and footer (about 15 KB
+    instead of ~120 KB), because there are ~2,000 posts × 4 languages. `href(k, l)` = address of page k in language l.
+    ui: flags, language names, labels from build.py. Only translated posts are offered to search engines in 4 languages."""
+    import news as NW
     p = PSUBS[sub]
     E = _html.escape
-    ttl = E(name(sub, 0)); d = E(desc(sub)[0]); url = f"https://kegeyliqm.uz/{sub}"
+    codes = ("kaa", "en", "uz", "ru")
+    h = lambda k: href(k, i)
+    ttl = E(name(sub, i)); d = E(desc(sub)[i]); url = f"https://kegeyliqm.uz/{NW.LP[i]}{sub}"
     img = photo(sub) or "https://kegeyliqm.uz/logo-512.png"
-    up = "../../../"
-    h = lambda k: up + k
+    up = "../../../" + ("../" if i else "")
     ym = p["date"][:7]
-    top = (f'<header class="tga-top"><a class="tga-brand" href="{up}"><img src="{up}logo-80.png" alt="" width="36" height="36">'
-           f'<span>Kegeyli rayonı qánigelestirilgen mektebi</span></a>'
-           f'<nav><a href="{h("news/")}">Jańalıqlar</a><a href="{h(SUB)}">Arxiv</a><a href="{h(f"{SUB}{ym}/")}">{month_name(ym, 0)}</a></nav></header>')
-    return (f'<!DOCTYPE html><html lang="kaa"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">'
-            f'<title>{ttl} — Kegeyli QM</title><meta name="description" content="{d}"><link rel="canonical" href="{url}">'
-            f'<meta name="robots" content="{"index, follow" if indexable(p) else "noindex, follow"}"><meta property="og:type" content="article"><meta property="og:title" content="{ttl}">'
+    tr = p["id"] in TR
+    idx = indexable(p) and (tr or i == 0)
+    alts = ("".join(f'<link rel="alternate" hreflang="{c}" href="https://kegeyliqm.uz/{NW.LP[k]}{sub}">' for k, c in enumerate(codes))
+            + f'<link rel="alternate" hreflang="x-default" href="https://kegeyliqm.uz/{sub}">') if tr else ""
+    langs = "".join(f'<a href="{href(sub, k)}" hreflang="{c}" lang="{c}" title="{ui["lname"][k]}"{" aria-current=page" if k == i else ""}>{ui["flags"][k]}<span>{ui["lcode"][k]}</span></a>' for k, c in enumerate(codes))
+    return (f'<!DOCTYPE html><html lang="{codes[i]}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">'
+            f'<title>{ttl} — Kegeyli QM</title><meta name="description" content="{d}"><link rel="canonical" href="{url}">{alts}'
+            f'<meta name="robots" content="{"index, follow" if idx else "noindex, follow"}"><meta property="og:type" content="article"><meta property="og:title" content="{ttl}">'
             f'<meta property="og:description" content="{d}"><meta property="og:url" content="{url}"><meta property="og:image" content="{img}">'
             f'<meta name="twitter:card" content="summary_large_image"><link rel="icon" href="{up}favicon.ico">'
-            f'<link rel="stylesheet" href="{up}{css}"></head><body class="tga-light">{top}'
-            f'<main class="wrap tga-main"><h1>{ttl}</h1>{post_page(sub, 0, up, h, fmt, lbjs)}</main></body></html>')
+            '<script>try{var m=localStorage.getItem("theme");if(m)document.documentElement.dataset.theme=m}catch(e){}</script>'
+            f'<link rel="stylesheet" href="{up}{css}"></head><body class="tga-light"><a class="skip" href="#main">{ui["skip"][i]}</a>'
+            f'<header class="top"><div class="bar"><a class="brand" href="{h("")}"><img src="{up}logo-80.png" alt="" width="36" height="36"><span>{NW.SCHOOL[i]}</span></a>'
+            f'<nav class="langs" aria-label="{ui["llabel"][i]}">{langs}<button type="button" id="themebtn" class="tbtn" aria-label="{ui["theme"][i]}">{_SUNMOON}</button></nav>'
+            f'<nav class="tga-nav" aria-label="{T["menu"][i]}"><a href="{h("")}">{ui["home"][i]}</a><a href="{h("news/")}">{ui["news"][i]}</a><a href="{h(SUB)}">{T["name"][i]}</a>'
+            f'<a href="{h(SEARCH)}">{T["search"][i]}</a><a href="{h("contact/")}">{ui["contact"][i]}</a></nav></div></header>'
+            f'<main id="main" tabindex="-1"><section class="pagehead"><div class="wrap"><nav class="crumbs" aria-label="breadcrumb"><a href="{h("")}">{ui["home"][i]}</a> <span aria-hidden="true">›</span> '
+            f'{crumbs(sub, i, h, ui["news"][i])}<span>{fmt(p["date"], i)}</span></nav><h1>{ttl}</h1></div></section><div class="orn"></div>'
+            f'<section class="wrap tga-main">{post_page(sub, i, up, h, fmt, lbjs)}</section></main><div class="orn"></div>'
+            f'<footer class="tga-foot"><div class="wrap"><b>{NW.SCHOOL[i]}</b><span><a href="{h("")}">kegeyliqm.uz</a> · <a href="https://t.me/{CHANNEL}" rel="noopener">Telegram</a> · <a href="{h("contact/")}">{ui["contact"][i]}</a></span></div></footer>{_TOGGLE}</body></html>')
 
 
 def index_json():
@@ -595,7 +818,8 @@ def index_json():
         txt = " ".join(plain(body).split()) + (" " + " ".join("#" + t.replace(" ", "_") for t in htags) if htags else "")
         if a:  # search finds the improved words too; the result shows the AI title first
             txt = f'{a.get("title", "")}. {a.get("text", "")} {" ".join("#" + t for t in a.get("tags", []))} — {txt}'
-        rows.append([p["id"], p["date"], p.get("time", ""), txt, k, 1 if a else 0])
+        tr = TR.get(p["id"])
+        rows.append([p["id"], p["date"], p.get("time", ""), txt, k, 1 if tr else 0] + ([tr["title"]] if tr else []))
     return _json.dumps({"files": FILES, "posts": rows}, ensure_ascii=False, separators=(",", ":"))
 
 
@@ -608,11 +832,11 @@ def search_page(i, up, href):
             f'<input id="tgaS" type="search" placeholder="{T["s_ph"][i]}" autocomplete="off">'
             f'<select id="tgaY" aria-label="{T["s_all"][i]}"><option value="">{T["s_all"][i]}</option>'
             + "".join(f'<option>{y}</option>' for y in years) + '</select>'
-            f'<label class="tga-aion"><input type="checkbox" id="tgaA"> ✨ {T["s_ai"][i]} ({len(AI)})</label></div>'
+            f'<label class="tga-aion"><input type="checkbox" id="tgaA"> ✨ {T["s_ai"][i]} ({len(TR)})</label></div>'
             f'<p id="tgaN" class="tga-count" aria-live="polite">{T["s_load"][i]}</p><div id="tgaR" class="tga-sres"></div>'
             f'<p class="btns"><button type="button" id="tgaM" class="btn s" hidden>{T["s_more"][i]}</button>'
             f'<a class="btn s" href="{href(SUB)}">← {T["back"][i]}</a></p>'
-            '<script>(function(){var L=' + _json.dumps(lab, ensure_ascii=False) + ',IDX="' + up + INDEX + '?v=' + _hashlib.md5(index_json().encode()).hexdigest()[:10] + '",POST="' + up + SUB + '";'
+            '<script>(function(){var L=' + _json.dumps(lab, ensure_ascii=False) + ',IDX="' + up + INDEX + '?v=' + _hashlib.md5(index_json().encode()).hexdigest()[:10] + '",LI=' + str(i) + ',POST="' + href(SUB) + '";'
             + _SEARCH_JS + '})()</script>')
 
 
@@ -629,7 +853,7 @@ function snip(t,words){var n=norm(t),pos=words.length?n.indexOf(words[0]):0;if(p
   s=s.replace(r,"<mark>$1</mark>")});return s}
 function draw(){var words=norm(q.value).split(/\s+/).filter(Boolean),end=Math.min(hits.length,shown+STEP),h="";
  for(var i=shown;i<end;i++){var p=hits[i];h+='<a class="tga-hit" href="'+POST+p[0]+'/">'+(p[4]?'<img src="'+FILES+p[4]+'-t.webp" alt="" loading="lazy">':'<span class="tga-noimg">📰</span>')
-  +'<span><small>'+day(p[1])+(p[2]?", "+p[2]:"")+'</small><span>'+snip(p[3],words)+'</span></span></a>'}
+  +'<span><small>'+day(p[1])+(p[2]?", "+p[2]:"")+'</small><span>'+(p[6]?"<b>"+snip(p[6][LI],words)+"</b> ":"")+snip(p[3],words)+'</span></span></a>'}
  out.insertAdjacentHTML("beforeend",h);shown=end;more.hidden=shown>=hits.length}
 function run(){if(!DATA)return;var words=norm(q.value).split(/\s+/).filter(Boolean),y=yr.value;
  hits=DATA.filter(function(p){if(y&&p[1].slice(0,4)!==y)return false;if(ai.checked&&!p[5])return false;for(var i=0;i<words.length;i++)if(p._n.indexOf(words[i])<0)return false;return true});
@@ -637,7 +861,7 @@ function run(){if(!DATA)return;var words=norm(q.value).split(/\s+/).filter(Boole
  try{history.replaceState(null,"","?q="+encodeURIComponent(q.value)+(y?"&y="+y:"")+(ai.checked?"&ai=1":""))}catch(e){}}
 var t;q.oninput=function(){clearTimeout(t);t=setTimeout(run,200)};yr.onchange=run;ai.onchange=run;more.onclick=draw;
 var u=new URLSearchParams(location.search);if(u.get("q"))q.value=u.get("q");if(u.get("y"))yr.value=u.get("y");if(u.get("ai"))ai.checked=true;
-fetch(IDX).then(function(r){return r.json()}).then(function(j){FILES=j.files;DATA=j.posts;DATA.forEach(function(p){p._n=norm(p[3])});run()})
+fetch(IDX).then(function(r){return r.json()}).then(function(j){FILES=j.files;DATA=j.posts;DATA.forEach(function(p){p._n=norm(p[3]+(p[6]?" "+p[6].join(" "):""))});run()})
  .catch(function(){num.textContent="⚠"});
 """
 
@@ -718,7 +942,7 @@ def topics_nav(i, href, active=None):
 def topic_body(sub, i, up, href, fmt, lbjs=""):
     slug = TSUBS[sub]
     items = TOPIC_POSTS[slug]
-    return (topics_nav(i, href, sub) + f'<p class="tga-count">{len(items)} {T["posts"][i]}</p><div class="tga-list">'
+    return (topics_nav(i, href, sub) + f'<p class="tga-count">{len(items)} {T["posts"][i]}</p><div class="ngrid tga-grid">'
             + "".join(post(p, i, fmt, up, href) for p in items) + f'</div><p class="btns nback"><a class="btn s" href="{href(SUB)}">← {T["back"][i]}</a></p>{lbjs}')
 
 
@@ -790,14 +1014,14 @@ def home(i, up, fmt):
     """Home page strip: newest posts + 'on this day'. Links go to the Karakalpak post pages."""
     if not POSTS:
         return ""
-    h = lambda k: up + k
+    h = lambda k: f'{up}{("", "en/", "uz/", "ru/")[i]}{k}'
     latest = [p for p in POSTS if (AI.get(p["id"]) or {}).get("kind") not in ("agency", "general")][:3]
     d = _today()
     otd = on_this_day()
     otd_html = "".join(f'<div class="tga-otd"><span class="tga-ago">{T["h_ago"][i].format(n=d.year - int(p["date"][:4]))}</span>{post(p, i, fmt, up, h)}</div>' for p in otd)
-    return (f'<section class="band tga-home"><div class="wrap"><h2>{T["h_latest"][i]}</h2><div class="tga-list tga-hgrid">'
+    return (f'<section class="band tga-home"><div class="wrap"><h2>{T["h_latest"][i]}</h2><div class="ngrid tga-grid">'
             + "".join(post(p, i, fmt, up, h) for p in latest) + '</div>'
-            + (f'<h3 class="tga-h">📅 {T["h_otd"][i]}</h3><div class="tga-list tga-hgrid">{otd_html}</div>' if otd else "")
+            + (f'<h3 class="tga-h">📅 {T["h_otd"][i]}</h3><div class="ngrid tga-grid">{otd_html}</div>' if otd else "")
             + f'<p class="btns"><a class="btn p" href="{h(SUB)}">{T["h_all"][i]} →</a><a class="btn s" href="{h(SEARCH)}">🔍 {T["search"][i]}</a></p></div></section>')
 
 
@@ -825,10 +1049,10 @@ def teacher_section(latin_name, i, up, fmt):
     ps = teacher_posts(latin_name)
     if not ps:
         return ""
-    h = lambda k: up + k
+    h = lambda k: f'{up}{("", "en/", "uz/", "ru/")[i]}{k}'
     more = f'<p class="btns"><a class="btn s" href="{h(SEARCH)}?q={_html.escape(latin_name.split()[0])}">🔍 {T["search"][i]} ({len(ps)})</a></p>' if len(ps) > 6 else ""
     return (f'<section class="tpsec" id="tp-news"><h2>{T["t_news"][i]} <small>{len(ps)}</small></h2><p class="tga-intro">{T["t_news_p"][i]}</p>'
-            f'<div class="tga-list">' + "".join(post(p, i, fmt, up, h) for p in ps[:6]) + f'</div>{more}</section>')
+            f'<div class="ngrid tga-grid">' + "".join(post(p, i, fmt, up, h) for p in ps[:6]) + f'</div>{more}</section>')
 
 
 def feed():

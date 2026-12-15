@@ -545,7 +545,7 @@ def tt_body(lang, i):
     <p class="ttatt" id="ttatt" hidden></p>
   </div>
 <dialog class="ttshd" id="ttshd"><button type="button" class="ttshx" aria-label="×">×</button><h3 id="shh"></h3><p class="note">{TT_TXT['sh_p'][i]}</p>
-  <div class="ttshl"><input id="shu" readonly><button type="button" class="btn p" id="shc">{TT_TXT['sh_copy'][i]}</button></div>
+  <div class="ttshl"><input id="shu" readonly aria-labelledby="shh"><button type="button" class="btn p" id="shc">{TT_TXT['sh_copy'][i]}</button></div>
   <div class="ttshb"><a class="ttshtg" id="shtg" target="_blank" rel="noopener">Telegram</a><a class="ttshwa" id="shwa" target="_blank" rel="noopener">WhatsApp</a></div>
   <figure class="ttqr"><div id="shqr"></div><figcaption>{TT_TXT['sh_qr'][i]}</figcaption></figure><p class="btns ttshp"><button type="button" class="btn p" id="shp">🖨 {TT_TXT['sh_print'][i]}</button><button type="button" class="btn s" id="shpa">{TT_TXT['pt_all'][i]}</button></p></dialog>
 <script>{open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "certs", "qr.js"), encoding="utf-8").read()}</script>
@@ -1996,6 +1996,7 @@ def sitemap():
             alts = "" if sub in TGA.SUBS else "".join(f'\n    <xhtml:link rel="alternate" hreflang="{a}" href="{DOMAIN + path(a) + sub}"/>' for a in ORDER)
             rows.append(f"  <url>\n    <loc>{DOMAIN + path(l) + sub}</loc>{alts}\n    <lastmod>{LASTMOD.get(path(l) + sub, _TODAY)}</lastmod>\n  </url>")
     rows += [f"  <url>\n    <loc>{DOMAIN + sub}</loc>\n    <lastmod>{LASTMOD.get(sub, _TODAY)}</lastmod>\n  </url>" for sub in TGA.PSUBS if TGA.indexable(TGA.PSUBS[sub])]
+    rows += [f"  <url>\n    <loc>{DOMAIN + path(l) + sub}</loc>\n    <lastmod>{LASTMOD.get(sub, _TODAY)}</lastmod>\n  </url>" for sub in TGA.PSUBS if TGA.PSUBS[sub]["id"] in TGA.TR for l in ORDER if path(l)]
     rows.append(f"  <url>\n    <loc>{DOMAIN}school-profile/</loc>\n    <lastmod>{_dt.date.today().isoformat()}</lastmod>\n  </url>")
     return ('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" '
             'xmlns:xhtml="http://www.w3.org/1999/xhtml">\n' + "\n".join(rows) + "\n</urlset>\n")
@@ -2026,12 +2027,16 @@ os.makedirs(os.path.join(ROOT, os.path.dirname(TGA.INDEX)), exist_ok=True)  # da
 open(os.path.join(ROOT, TGA.SUB, "feed.xml"), "w", encoding="utf-8").write(TGA.feed())          # Atom feed, newest 50 posts
 open(os.path.join(ROOT, "news-sitemap.xml"), "w", encoding="utf-8").write(TGA.news_sitemap())   # Google News: last 2 days
 open(os.path.join(ROOT, TGA.INDEX), "w", encoding="utf-8").write(TGA.index_json())
-for sub in TGA.PSUBS:  # one page per Telegram post, Karakalpak only (the text is not translated)
-    l = ORDER[0]
-    out = os.path.join(ROOT, path(l), sub, "index.html")
-    os.makedirs(os.path.dirname(out), exist_ok=True)
-    open(out, "w", encoding="utf-8").write(TGA.light_page(sub, CSS_FILE, NW.fmt, NW._LBJS))
-    LASTMOD[path(l) + sub] = TGA.PSUBS[sub]["date"]
+_TGL = ("kaa", "en", "uz", "ru")
+_TGUI = {"flags": [FLAGS[l] for l in _TGL], "lname": [T[l]["lang_name"] for l in _TGL], "lcode": [T[l]["lang_code"] for l in _TGL],
+         "llabel": [T[l]["lang_label"] for l in _TGL], "theme": [THEMETXT[l] for l in _TGL], "skip": [SKIPTXT[l] for l in _TGL],
+         "home": TL["home"], "news": NW.NAME, "contact": [T[l]["nav"][5] for l in _TGL]}
+for sub in TGA.PSUBS:  # one small page per Telegram post, in 4 languages
+    for _i, l in enumerate(_TGL):
+        out = os.path.join(ROOT, path(l), sub, "index.html")
+        os.makedirs(os.path.dirname(out), exist_ok=True)
+        open(out, "w", encoding="utf-8").write(TGA.light_page(sub, CSS_FILE, NW.fmt, NW._LBJS, _i, lambda k, j: href(l, sub, _TGL[j], k), _TGUI))
+        LASTMOD[path(l) + sub] = TGA.PSUBS[sub]["date"]
 for sub in TGA.REDIRECTS:  # merged duplicate posts: their old addresses forward to the kept post
     out = os.path.join(ROOT, sub, "index.html")
     os.makedirs(os.path.dirname(out), exist_ok=True)
