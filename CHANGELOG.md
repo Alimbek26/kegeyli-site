@@ -2,6 +2,17 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-15 (33): Absence bot: the class teacher marks a pupil who did not come
+- In @kegeyliqm_qatnas_bot a class teacher writes **/kelmedi** (or presses "➕ Kelmegendi belgilew" under the morning list)
+  → chooses the pupil of the own class → chooses the reason (❓ Sebepsiz, 🤒 Awırıw, 👪 Shańaraq sebebi, ⏰ Keshikti). The
+  pupil is saved as away today, already accepted, marked "Klass basshısı belgiledi" on the portal desk, and counted in
+  the morning list and the statistics. A bot admin can do it for any class (chooses the class first).
+- The same pupil cannot be marked twice for one day; if a parent's request already covers today the bot says so.
+- Database: `portal/sql/85-absence-mark.sql` (run). Bot: `Absence.gs`, deployment version 72.
+- How to check: as a class teacher send /kelmedi to the bot, choose a pupil and "❓ Sebepsiz"; the bot answers
+  "✅ Búgin kelmedi dep belgilendi" with a number, and the pupil appears on kegeyliqm.uz/portal/absence-desk.html
+  under "Qabıl etilgen" and "Kún boyınsha".
+
 ## 2026-12-15 (32): Site watchdog: schedule repaired
 - The watchdog had never run by its 10-minute schedule (GitHub skipped it); it ran only when started by hand.
   It is now set to run twice an hour, and also after every build of the site.

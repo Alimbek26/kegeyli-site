@@ -322,7 +322,7 @@ the database schema or deleting data. Never commit secrets. Keep CHANGELOG.md up
   (= `cert_desk_admin()`). Doctor's notes in `abs_notes` (bytea, logged in `abs_log`). Notices `abs_new` carry the class only.
   The old Apps Script (`_src/certs/Absence.gs`, `AbsBot.gs`, Google Sheet "Kegeyli QM – Absences") is no longer used; its bot
   @kegeyliqm_absence_bot was deleted by the owner.
-  **In the qatnas bot** (15 Dec 2026, deployment version 71): file `Absence.gs` in the Check-in bot project, copy in
+  **In the qatnas bot** (15 Dec 2026, deployment versions 71–72): file `Absence.gs` in the Check-in bot project, copy in
   `_src/bot/Absence.gs` (change the copy and the script together; everything is prefixed `abq` / `ABQ_`, buttons `ka:`).
   Hooks marked `// Absence.gs`: Code.gs `handleUpdate_` (`abqPrivate_`, before `spPrivate_`), `onCallback_` (`ka`),
   `checkMissedClasses` (`abqAuto_`), StudentsParents.gs `spDone_` (`abqParentRows_`). Parents registered through
@@ -334,6 +334,10 @@ the database schema or deleting data. Never commit secrets. Keep CHANGELOG.md up
   Morning list (`abqMorningAuto_`, from `abqAuto_`; `ABQ_MORNING` 08:00, Mon–Sat, once a day by property `ABQ_MORNING_LAST`,
   not after 11:00): class teachers get the own class, bot admins the whole school; nothing when nobody is away; data from
   `abs_bot_day(key, day)` (`portal/sql/84-absence-day.sql`). It runs from the time trigger, so saving is enough (no new deployment).
+  Marking by the teacher (deployment version 72): `/kelmedi` (or `/absent`) and the button under the morning list (`ka:m` → `ka:mc`
+  class → `ka:mp` pupil row of the Students sheet → `ka:mt` reason; `abqMarkButton_`): a class teacher for the own class, a bot
+  admin for any class; saved by `abs_bot_mark(key, class, pupil, type, name, day)` (`portal/sql/85-absence-mark.sql`) as an
+  already accepted row with source Teacher, once per pupil and day. Pupils come from the bot's Students sheet (`spStudents_`).
   Not done yet: weekly report and 5+ days alert of the old bot (AbsBot.gs is the model).
   Tests `portal/tests/rls/82-absence.sql`, `portal/tests/ui/check_absdesk.py`.
 - **Teacher check-in bot** (@kegeyliqm_qatnas_bot): separate Apps Script, not in this repo; the website reads its
