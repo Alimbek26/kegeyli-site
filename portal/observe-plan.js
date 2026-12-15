@@ -1,4 +1,5 @@
 // Lesson observations, part 2 (sql/54): observation plan + coverage, timetable picker, subject groups, calibration.
+// The plan puts every visit on a real lesson: rules in observe-pick.js (OPK), data in data/timetable.json (site build).
 // Uses the globals of observe.js (OBS, TEACHERS, PLAN, F, ...). Labels ob_* in observe-i18n.js, styles ob- in observe.css.
 const OP = (() => {
   // lesson times (same as BELLS in _src/build.py: change both)
@@ -87,6 +88,34 @@ const OP = (() => {
     saveDraft(); viewForm();
   }
 
+  /* ---------- real lessons for the plan (data/timetable.json + observe-pick.js) ---------- */
+  let PT = null, IX = {};
+  async function loadPT() {
+    if (PT) return PT;
+    let d = {};
+    try { const r = await fetch('data/timetable.json', { cache: 'no-cache' }); if (r.ok) d = await r.json(); } catch {}
+    IX = OPK.index(d, n => { const s = d.teachers?.[n]?.[0]; return s && tch(s) ? s : matchTeacher(n); });
+    PT = d;
+    return PT;
+  }
+  const hasTT = () => !!Object.keys(PT?.classes || {}).length;
+  const LI = () => ({ kaa: 0, en: 1, uz: 2, ru: 3 }[LANG] ?? 0);
+  const subjName = (k) => PT?.subj?.[k]?.[LI()] || k || '';
+  const slotText = (s) => `${t('ob_lesson_n', { n: s.no })} · ${BELLS[s.no - 1][0]} · ${s.cls} · ${subjName(s.subj)}`;
+  const planSubj = (p) => (p.lesson_no && hasTT() ? subjName(OPK.subjectOf(IX, PT, p.teacher_slug, p.planned_on, p.lesson_no, p.class_name)) : '');
+  // one observer's other planned visits: the lessons they are busy at, and how many visits each day has
+  const others = (who, skip) => PLAN.filter(p => p.observer_id === who && !p.done_obs && !(skip && skip.has(p.id)));
+  const busyOf = (who, skip) => new Set(others(who, skip).filter(p => p.lesson_no).map(p => p.planned_on + '|' + p.lesson_no));
+  // the first lesson of today that has not begun yet (99 when the school day is over)
+  const nowNo = () => { const d = new Date(), m = d.getHours() * 60 + d.getMinutes(); const i = BELLS.findIndex(b => { const [h, mm] = b[0].split(':').map(Number); return h * 60 + mm > m; }); return i < 0 ? 99 : i + 1; };
+  const loadOf = (who, skip) => { const m = {}; others(who, skip).forEach(p => { m[p.planned_on] = (m[p.planned_on] || 0) + 1; }); return m; };
+  // planned visits (mine, or all for the admin) that are missed, on a day without school, or have no lesson chosen
+  function needFix() {
+    if (!hasTT()) return [];
+    const today = localDay();
+    return PLAN.filter(p => !p.done_obs && canChange(p) && (p.planned_on < today || OPK.dayOff(PT, p.planned_on) || (!p.lesson_no && (IX[p.teacher_slug] || []).length)));
+  }
+
   /* ---------- plan ---------- */
   const wd = (d) => WEEKDAYS[LANG][new Date(d + 'T00:00:00').getDay()];
   const monthDays = (ym) => { const [y, m] = ym.split('-').map(Number); const n = new Date(y, m, 0).getDate(); return Array.from({ length: n }, (_, i) => `${ym}-${String(i + 1).padStart(2, '0')}`); };
@@ -96,6 +125,8 @@ const OP = (() => {
   const lastSeen = (slug) => { const L2 = byTeacher(slug).filter(o => !o._queued); return L2.length ? L2[L2.length - 1].observed_on : null; };
   const canChange = (p) => ADMIN || p.observer_id === ME.user.id;
   function viewPlan() {
+    if (!PT) loadPT().then(() => { if ($('pAdd')) viewPlan(); });
+    const bad = needFix();
     const teachers = TEACHERS.filter(x => x.kind !== 'leader');
     const cov = teachers.map(x => ({ x, last: lastSeen(x.slug) })).map(r => ({ ...r, days: r.last ? daysAgo(r.last) : null }));
     const ok = cov.filter(r => r.days != null && r.days <= S.win).length;
@@ -119,10 +150,11 @@ const OP = (() => {
       <div class="card ob-card"><div class="ob-card-h"><h3 class="ob-h3">${icon('calendar', 16)} ${esc(t('ob_plan_t'))}</h3>
           <span class="ob-month"><button type="button" class="btn sm ghost" id="pPrev" aria-label="‹">‹</button><b>${esc(monthName(S.month))}</b><button type="button" class="btn sm ghost" id="pNext" aria-label="›">›</button></span></div>
         <button type="button" class="btn sm" id="pAdd">${icon('plus', 15)} ${esc(t('ob_plan_add'))}</button>
+        ${bad.length ? `<div class="ob-fix" id="obFix">${icon('alert', 18)}<span>${esc(t('ob_fix_warn', { n: bad.length }))}</span><button type="button" class="btn sm" id="pFix">${esc(t('ob_fix_t'))}</button></div>` : ''}
         ${days.length ? days.map(d => `<div class="ob-pday${d === today ? ' today' : ''}"><h4>${esc(wd(d))}, ${esc(fmtD(d))}</h4>${items.filter(p => p.planned_on === d).sort((a, b) => (a.lesson_no || 9) - (b.lesson_no || 9)).map(p => {
-          const missed = !p.done_obs && d < today;
+          const missed = !p.done_obs && d < today, off = !p.done_obs && !missed && hasTT() && OPK.dayOff(PT, d);
           return `<div class="ob-pit${p.done_obs ? ' done' : missed ? ' missed' : ''}"><span class="ob-pit-t">${p.lesson_no ? `<b>${p.lesson_no}</b><small>${esc(BELLS[p.lesson_no - 1][0])}</small>` : '<b>—</b>'}</span>
-            <span class="ob-pit-m"><b>${esc(tName(p.teacher_slug))}</b><small class="muted">${esc([p.class_name, tch(p.teacher_slug)?.subject, nameOf(p.observer_id)].filter(Boolean).join(' · '))}</small>${p.note ? `<small>${esc(p.note)}</small>` : ''}</span>
+            <span class="ob-pit-m"><b>${esc(tName(p.teacher_slug))}</b><small class="muted">${esc([p.class_name, planSubj(p) || tch(p.teacher_slug)?.subject, nameOf(p.observer_id)].filter(Boolean).join(' · '))}</small>${p.note ? `<small>${esc(p.note)}</small>` : ''}${off ? `<small class="ob-red">${esc(t('ob_pk_off', { x: OPK.offName(PT, d, LI()) ? ': ' + OPK.offName(PT, d, LI()) : '' }))}</small>` : ''}</span>
             <span class="ob-acts">${p.done_obs ? `<a class="ob-chip ob-c4" href="#o${p.done_obs}">${icon('check', 12)} ${esc(t('ob_plan_done'))}</a>` : `${missed ? `<span class="ob-chip ob-c1">${esc(t('ob_plan_missed'))}</span>` : ''}${p.observer_id === ME.user.id ? `<button type="button" class="btn sm" data-start="${p.id}">${esc(t('ob_plan_start'))}</button>` : ''}`}
               ${canChange(p) && !p.done_obs ? `<button type="button" class="btn sm ghost" data-pdel="${p.id}" aria-label="${esc(t('delete'))}">${icon('trash', 14)}</button>` : ''}</span></div>`; }).join('')}</div>`).join('')
           : `<p class="muted mt-s">${esc(t('ob_plan_empty'))}</p>`}
@@ -133,11 +165,12 @@ const OP = (() => {
     $('pPrev').onclick = () => { S.month = shiftMonth(S.month, -1); viewPlan(); };
     $('pNext').onclick = () => { S.month = shiftMonth(S.month, 1); viewPlan(); };
     $('pAdd').onclick = () => planDlg({});
+    if ($('pFix')) $('pFix').onclick = () => fixDlg();
     if ($('pAuto')) $('pAuto').onclick = () => autoDlg(late.filter(r => !planned.has(r.x.slug)).map(r => r.x.slug));
     const v = $('view');
     v.querySelectorAll('[data-plan]').forEach(b => { b.onclick = () => planDlg({ teacher_slug: b.dataset.plan }); });
     v.querySelectorAll('[data-now]').forEach(b => { b.onclick = () => { F = draftOr(b.dataset.now); location.hash = 'new'; }; });
-    v.querySelectorAll('[data-start]').forEach(b => { b.onclick = () => { const p = PLAN.find(x => String(x.id) === b.dataset.start); F = { ...draftOr(p.teacher_slug), class_name: p.class_name || '', lesson_no: p.lesson_no, plan_id: p.id }; location.hash = 'new'; }; });
+    v.querySelectorAll('[data-start]').forEach(b => { b.onclick = () => { const p = PLAN.find(x => String(x.id) === b.dataset.start); F = { ...draftOr(p.teacher_slug), class_name: p.class_name || '', lesson_no: p.lesson_no, plan_id: p.id }; if (planSubj(p)) F.subject = planSubj(p); location.hash = 'new'; }; });
     v.querySelectorAll('[data-follow]').forEach(b => { b.onclick = () => { const o = OBS.find(x => String(x.id) === b.dataset.follow); F = { ...draftOr(o.teacher_slug), class_name: o.class_name || '' }; location.hash = 'new'; }; });
     v.querySelectorAll('[data-pdel]').forEach(b => { b.onclick = async () => {
       if (!(await ask(t('ob_plan_del_q'), { danger: true }))) return;
@@ -160,10 +193,27 @@ const OP = (() => {
       <div class="ob-grid"><div><label for="plD">${esc(t('ob_f_date'))} *</label><input id="plD" type="date" min="${localDay()}" value="${esc(p.planned_on || localDay(1))}"></div>
         <div><label for="plN">${esc(t('ob_f_lesson'))}</label><select id="plN"><option value="">—</option>${BELLS.map((b, i) => `<option value="${i + 1}">${i + 1} · ${b.join('–')}</option>`).join('')}</select></div>
         <div><label for="plC">${esc(t('ob_f_class'))}</label><input id="plC" maxlength="20" list="obCl2"><datalist id="obCl2">${CLASSES.map(c => `<option value="${esc(c)}">`).join('')}</datalist></div></div>
+      <div id="plSlots" class="ob-slots"></div>
       ${ADMIN ? `<label for="plO">${esc(t('ob_observer'))}</label><select id="plO">${observerOpts(ME.user.id)}</select>` : ''}
       <label for="plX">${esc(t('ob_plan_note'))}</label><input id="plX" maxlength="300" placeholder="${esc(t('ob_plan_note_ph'))}">
       <p class="ask-err" id="plE" hidden></p>
       <div class="dlg-actions"><button type="button" class="btn ghost" data-close>${esc(t('cancel'))}</button><button class="btn" id="plOk">${esc(t('save'))}</button></div></form>`);
+    const drawSlots = () => {
+      const box = $('plSlots'); if (!box) return;
+      const slug = $('plT').value, day = $('plD').value;
+      if (!hasTT() || !slug || !day) { box.innerHTML = ''; return; }
+      if (OPK.dayOff(PT, day)) { const n = OPK.offName(PT, day, LI()); box.innerHTML = `<p class="small ob-red">${esc(t('ob_pk_off', { x: n ? ': ' + n : '' }))}</p>`; return; }
+      const all = IX[slug] || [];
+      if (!all.length) { box.innerHTML = `<p class="small muted">${esc(t('ob_pk_none'))}</p>`; return; }
+      const l = OPK.lessonsOn(IX, PT, slug, day);
+      if (!l.length) { box.innerHTML = `<p class="small ob-red">${esc(t('ob_pk_noday', { x: [...new Set(all.map(s => s.wd))].map(i => WEEKDAYS[LANG][i]).join(', ') }))}</p>`; return; }
+      const busy = busyOf(ADMIN && $('plO') ? $('plO').value : ME.user.id);
+      box.innerHTML = `<label>${esc(t('ob_pk_pick'))}</label><div class="ob-tt-list">${l.map((s, i) => { const b = busy.has(day + '|' + s.no);
+        return `<button type="button" class="ob-tt-c${Number($('plN').value) === s.no && $('plC').value.trim() === s.cls ? ' on' : ''}${b ? ' nm' : ''}" data-slot="${i}"><b>${s.no} · ${esc(BELLS[s.no - 1][0])}</b><span>${esc(s.cls)}</span><small>${esc(b ? t('ob_pk_busy') : subjName(s.subj))}</small></button>`; }).join('')}</div>`;
+      box.querySelectorAll('[data-slot]').forEach(b => { b.onclick = () => { const s = l[Number(b.dataset.slot)]; $('plN').value = String(s.no); $('plC').value = s.cls; drawSlots(); }; });
+    };
+    ['plT', 'plD', 'plO'].forEach(id => { if ($(id)) $(id).addEventListener('change', drawSlots); });
+    loadPT().then(drawSlots);
     d.querySelector('form').onsubmit = async (e) => {
       e.preventDefault();
       if (!$('plT').value || !$('plD').value) { $('plE').textContent = t('ob_e_need_plan'); $('plE').hidden = false; return; }
@@ -185,7 +235,14 @@ const OP = (() => {
       <div class="ob-wds">${[1, 2, 3, 4, 5, 6].map(i => `<label class="ob-check"><input type="checkbox" value="${i}" ${i <= 5 ? 'checked' : ''}> ${esc(WEEKDAYS[LANG][i])}</label>`).join('')}</div>
       <div id="auPrev" class="ob-auto-prev"></div>
       <div class="dlg-actions"><button type="button" class="btn ghost" data-close>${esc(t('cancel'))}</button><button class="btn" id="auOk">${esc(t('ob_auto_save'))}</button></div></form>`);
+    const who = () => (ADMIN && $('auO') ? $('auO').value : ME.user.id);
     const build = () => {
+      if (hasTT()) {   // each teacher on a lesson they really have, on a school day, never two visits at one time
+        const md = monthDays($('auM').value || S.month), today = localDay();
+        const r = OPK.arrange(IX, PT, slugs.map(s => ({ key: s, slug: s })), { today: md[0] > today ? OPK.addDays(md[0], -1) : today, until: md[md.length - 1], per: Number($('auK').value),
+          wds: new Set([...d.querySelectorAll('.ob-wds input:checked')].map(i => Number(i.value))), busy: busyOf(who()), load: loadOf(who()) });
+        return { out: r.out.map(x => ({ teacher_slug: x.slug, planned_on: x.date, lesson_no: x.no, class_name: x.cls, subj: x.subj })), left: r.left.length };
+      }
       const days = monthDays($('auM').value || S.month).filter(x => x >= localDay(1) && [...d.querySelectorAll('.ob-wds input:checked')].map(i => Number(i.value)).includes(new Date(x + 'T00:00:00').getDay()));
       const per = Number($('auK').value), out = [];
       let k = 0;
@@ -193,17 +250,53 @@ const OP = (() => {
       return { out, left: slugs.length - k };
     };
     const draw = () => { const { out, left } = build();
-      $('auPrev').innerHTML = out.length ? `<ol>${out.map(r => `<li><b>${esc(fmtD(r.planned_on))}</b> ${esc(wd(r.planned_on))} — ${esc(tName(r.teacher_slug))}</li>`).join('')}</ol>${left ? `<p class="small ob-red">${esc(t('ob_auto_left', { n: left }))}</p>` : ''}` : `<p class="muted">${esc(t('ob_auto_none'))}</p>`; };
-    d.addEventListener('change', draw); draw();
+      $('auPrev').innerHTML = out.length ? `<ol>${out.map(r => `<li><b>${esc(fmtD(r.planned_on))}</b> ${esc(wd(r.planned_on))} — ${esc(tName(r.teacher_slug))}${hasTT() ? `<small>${esc(r.lesson_no ? slotText({ no: r.lesson_no, cls: r.class_name, subj: r.subj }) : t('ob_pk_none'))}</small>` : ''}</li>`).join('')}</ol>${left ? `<p class="small ob-red">${esc(t('ob_auto_left', { n: left }))}</p>` : ''}` : `<p class="muted">${esc(t('ob_auto_none'))}</p>`; };
+    d.addEventListener('change', draw); draw(); loadPT().then(draw);
     d.querySelector('form').onsubmit = async (e) => {
       e.preventDefault();
       const { out } = build(); if (!out.length) return;
-      const who = ADMIN && $('auO') ? $('auO').value : ME.user.id;
       $('auOk').disabled = true;
-      const { error } = await sb.from('obs_plan').insert(out.map(r => ({ ...r, observer_id: who })));
+      const { error } = await sb.from('obs_plan').insert(out.map(r => ({ teacher_slug: r.teacher_slug, planned_on: r.planned_on, lesson_no: r.lesson_no ?? null, class_name: r.class_name ?? null, observer_id: who() })));
       $('auOk').disabled = false;
       if (error) return toast(errText(error), 'err');
       d.close(); toast(t('ob_auto_done', { n: out.length })); S.month = out[0].planned_on.slice(0, 7); await reload();
+    };
+  }
+
+  // existing visits: give each a real lesson; move the missed ones and those on a day that does not work
+  function fixDlg() {
+    const rows = needFix(); if (!rows.length) return;
+    const d = dlg(`<form method="dialog" class="ob-dform"><h2 class="ob-h2">${esc(t('ob_fix_t'))}</h2><p class="small muted">${esc(t('ob_fix_p'))}</p>
+      <div class="ob-grid"><div><label for="fxK">${esc(t('ob_auto_per'))}</label><select id="fxK">${[2, 3, 4].map(n => `<option value="${n}">${n}</option>`).join('')}</select></div></div>
+      <div id="fxPrev" class="ob-auto-prev ob-fix-prev"></div><p class="ask-err" id="fxE" hidden></p>
+      <div class="dlg-actions"><button type="button" class="btn ghost" data-close>${esc(t('cancel'))}</button><button class="btn" id="fxOk">${esc(t('ob_fix_save'))}</button></div></form>`);
+    const build = () => {
+      const by = {}, all = []; let left = 0;
+      rows.forEach(p => { (by[p.observer_id] = by[p.observer_id] || []).push(p); });
+      Object.entries(by).forEach(([who, list]) => {
+        const skip = new Set(list.map(p => p.id));
+        const r = OPK.arrange(IX, PT, list.map(p => ({ key: p.id, slug: p.teacher_slug, date: p.planned_on })), { today: localDay(), nowNo: nowNo(), per: Number($('fxK').value), busy: busyOf(who, skip), load: loadOf(who, skip) });
+        r.out.forEach(x => all.push({ ...x, p: list.find(p => p.id === x.key) })); left += r.left.length;
+      });
+      all.sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : (a.no || 9) - (b.no || 9)));
+      return { all: all.filter(x => x.moved || x.no), left };
+    };
+    const draw = () => { const { all, left } = build();
+      $('fxPrev').innerHTML = `<p class="small"><b>${esc(t('ob_fix_sum', { m: all.filter(x => x.moved).length, k: all.filter(x => x.no).length }))}</b>${left ? ` <span class="ob-red">${esc(t('ob_fix_left', { n: left }))}</span>` : ''}</p>
+        <ol>${all.map(x => `<li${x.moved ? ' class="mv"' : ''}><b>${esc(fmtD(x.date))}</b> ${esc(wd(x.date))} — ${esc(tName(x.slug))}<small>${esc(x.no ? slotText(x) : t('ob_pk_none'))}</small>
+          ${x.moved ? `<small class="ob-was">${esc(t('ob_pk_was', { d: fmtD(x.p.planned_on) }))} · ${esc(t('ob_pk_why_' + (x.why || 'missed')))}</small>` : ''}</li>`).join('')}</ol>`;
+      $('fxOk').disabled = !all.length; };
+    $('fxK').onchange = draw; draw();
+    d.querySelector('form').onsubmit = async (e) => {
+      e.preventDefault();
+      const { all } = build(); if (!all.length) return;
+      $('fxOk').disabled = true; let n = 0;
+      for (const x of all) {
+        const { error } = await sb.from('obs_plan').update({ planned_on: x.date, lesson_no: x.no, class_name: x.cls || x.p.class_name || null }).eq('id', x.key);
+        if (error) { $('fxE').textContent = errText(error); $('fxE').hidden = false; $('fxOk').disabled = false; if (n) await load(); return; }
+        n++;
+      }
+      d.close(); toast(t('ob_fix_done', { n })); S.month = all[0].date.slice(0, 7); await reload();
     };
   }
 

@@ -2,6 +2,26 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-15 (25): Lesson observations: the plan chooses a real lesson
+- Before, a planned visit said only "this teacher, this date": the observer had to look up the lesson, and the
+  automatic plan could put a visit on a day the teacher does not teach, or in the holidays.
+- Now every planned visit is put on a lesson the teacher really has in the timetable: lesson number, time, class and
+  subject. School holidays, days off and weekends are skipped, and one observer never gets two visits at the same time.
+  A subject lesson is chosen before the class hour ("Kelajak soati").
+- **Automatic month plan**: the preview shows the lesson for each teacher before you save.
+- **Plan a visit**: after you choose the teacher and the date, the teacher's lessons of that day appear as buttons;
+  one click fills the lesson and the class. If the teacher has no lesson that day, the days they teach are shown.
+- **Old plans**: when visits have no lesson, were missed or fall on a day without school, a yellow notice appears in
+  the plan with the button "Match the plan to the timetable". It shows every change (old day → new day, lesson) and
+  saves only after you press "Save the changes". A visit whose day still works keeps its day.
+- "Start" on a planned visit now also fills the subject.
+- The 07:30 reminder lists today's visits ("3) 10:40 · 9-A · teacher") instead of a number only
+  (`portal/sql/81-observe-remind.sql`, replaces one function, no table changes).
+- Rules: `portal/observe-pick.js`; tests: `node portal/tests/unit/observe_pick_test.js`, `check_observe.py`.
+- Not on the public website (observations are private), so no "What's new" entry.
+- How to check: portal → Lesson observation → Plan. Press "Plan a visit", choose a teacher and a school day: lesson
+  buttons appear. Choose a Saturday: "This is not a school day". If the yellow notice is there, press its button and
+  read the list before saving.
 ## 2026-12-15 (agent): Footer: the visitor counter picture has a name
 - The small LiveInternet counter picture at the bottom of every page is a link, but it had no name: a screen reader
   said only "link", and accessibility checks (Lighthouse) marked every page for it. The picture now has a short name
