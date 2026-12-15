@@ -2,6 +2,15 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-16 (7): Phone journal: teachers write grades from a phone (NOT LIVE until the journal server is installed)
+- New page `portal/ejournal.html`: a teacher signs in with the PIIMA username and password, opens a journal, taps a pupil and
+  a grade; the next pupil is selected by itself. Absent / excused, 40- and 50-point tests, table, topics, and adding the lesson
+  that is running now from the calendar plan. 4 languages, dark mode, unsaved grades stay on the phone until saved.
+- The page talks to a small server on the Oracle machine (`jurnal_api.py` in the private bot repo), which writes to PIIMA as that
+  teacher. The password is not stored. Only own journals and days PIIMA still allows; every save is read back and confirmed.
+- Not linked from any menu yet: add the link after the first real grade has been saved and checked on online.piima.uz.
+- How to check now: open `portal/ejournal.html?demo=1` on a phone: an invented class, nothing is sent anywhere.
+
 ## 2026-12-16 (6): Journal "Refresh now" button with progress
 - Journal page: a **Refresh** button (staff). Admins refresh the whole school from the class list, Gaps or Sync tab; on a class
   or journal page (and for teachers) it refreshes just that class. A bar shows the progress: waiting for the server → "3 of 17

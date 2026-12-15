@@ -1,0 +1,83 @@
+"""Phone journal (portal/ejournal.html): invented class (?demo=1) and a pretend server for sign-in and errors.
+Usage: CHROME=/usr/bin/google-chrome python3 portal/tests/ui/check_ejournal.py   (SHOTS=<folder> keeps pictures)"""
+import http.server, json, os, socketserver, sys, threading
+from playwright.sync_api import sync_playwright
+ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..'))
+SH, FAILS = os.environ.get('SHOTS'), []
+def ok(c, w):
+    print(('  ok   ' if c else '  FAIL ') + w); FAILS.append(w) if not c else None
+class Q(http.server.SimpleHTTPRequestHandler):
+    def __init__(self, *a, **k): super().__init__(*a, directory=ROOT, **k)
+    def log_message(self, *a): pass
+socketserver.ThreadingTCPServer.daemon_threads = True
+srv = socketserver.ThreadingTCPServer(('127.0.0.1', 0), Q); threading.Thread(target=srv.serve_forever, daemon=True).start()
+B = f'http://127.0.0.1:{srv.server_address[1]}/portal/ejournal.html'
+with sync_playwright() as p:
+    br = p.chromium.launch(executable_path=os.environ.get('CHROME') or None, args=['--no-sandbox'])
+    def new(w=360, h=740, dark=False):
+        c = br.new_context(viewport={'width': w, 'height': h}, has_touch=w < 700, device_scale_factor=2, color_scheme='dark' if dark else 'light')
+        g = c.new_page(); g.errs = []; g.on('pageerror', lambda e: g.errs.append(str(e)))
+        if not os.environ.get('FONTS'): g.route('https://fonts.g*/**', lambda r: r.abort())
+        return g
+    shot = lambda g, n: g.screenshot(path=f'{SH}/{n}.png') if SH else None
+    wide = lambda g: g.evaluate('document.documentElement.scrollWidth - innerWidth')
+    print('1) demo: four languages, no sideways scrolling, tap targets')
+    for lang in ('kaa', 'en', 'uz', 'ru'):
+        g = new(); g.goto(f'{B}?demo=1&lang={lang}'); g.wait_for_selector('.ej-class a'); a = wide(g)
+        g.click('.ej-class a'); g.wait_for_selector('.ej-st button:not([disabled])'); b = wide(g)
+        g.click('.ej-st li:nth-child(11) button'); c = wide(g)
+        small = g.evaluate("[...document.querySelectorAll('button,select')].filter(x=>{const r=x.getBoundingClientRect();return r.width&&(r.height<40||r.width<40)}).length")
+        raw = g.evaluate("/\\bej_\\w+/.test(document.body.innerText)")
+        ok(max(a, b, c) <= 0 and not small and not raw and not g.errs, f'{lang}: fits 360 px, big buttons, all labels ({a},{b},{c},{small},{raw},{g.errs})')
+        g.context.close()
+    print('2) grading')
+    g = new(); g.goto(B + '?demo=1&lang=kaa'); g.wait_for_selector('.ej-class a'); shot(g, '1-list')
+    g.click('.ej-class a'); g.wait_for_selector('.ej-st'); g.click('.ej-st li:nth-child(1) button')
+    for k in ('9', '10', 'N', '8'): g.click(f'#dock [data-k="{k}"]')
+    ok(g.evaluate("[...document.querySelectorAll('.ej-m.new')].map(x=>x.textContent).join()") == '9,10,NB,8', 'one tap = one grade, then the next pupil')
+    ok(g.evaluate("document.querySelector('.ej-st .on i').textContent") == '5', 'the fifth pupil is selected'); g.wait_for_timeout(400); shot(g, '2-pad')
+    ok(g.evaluate("document.querySelector('.ej-st .on').getBoundingClientRect().bottom < document.querySelector('.ej-pad').getBoundingClientRect().top"), 'the pad never hides the selected pupil')
+    g.reload(); g.wait_for_selector('.ej-m.new'); ok(g.locator('.ej-m.new').count() == 4, 'unsaved grades survive a reload'); ok(g.evaluate("document.querySelector('#top').offsetWidth") == 360, 'the header keeps its full width'); g.wait_for_timeout(300); shot(g, '3-unsaved')
+    g.click('[data-k="save"]'); g.wait_for_selector('.ej-toast.on'); ok(g.locator('.ej-m.new').count() == 0 and g.inner_text('.ej-st li:nth-child(2) .ej-m') == '10', 'saved')
+    ok(g.evaluate("Object.keys(localStorage).filter(k=>k.startsWith('ej-d-')).length") == 0, 'drafts are cleared after saving')
+    g.click('.ej-days .big'); g.wait_for_selector('.ej-st button'); g.click('.ej-st li:nth-child(1) button')
+    for k in ('d3', 'd7'): g.click(f'#dock [data-k="{k}"]')
+    ok(g.inner_text('.ej-st li:nth-child(1) .ej-m') == '37', 'two-digit grade for a 40-point test'); g.wait_for_timeout(2800); shot(g, '4-test40')
+    g.click('#dock [data-k="d1"]'); ok(g.inner_text('.ej-st li:nth-child(1) .ej-m') == '37' and 'bad' in g.get_attribute('#toast', 'class'), 'more than 40 is refused')
+    g.click('.ej-days button:nth-child(2)'); ok(g.is_disabled('.ej-st button') and g.is_visible('.ej-lock'), 'a closed day is view-only')
+    g.click('[data-tab="table"]'); ok(wide(g) <= 0, 'the table scrolls inside itself'); g.wait_for_timeout(3000); shot(g, '5-table')
+    g.click('[data-tab="topics"]'); ok(g.locator('.ej-topics li').count() == 12, 'topics'); ok(not g.errs, f'no errors {g.errs}')
+    for w, h, d, n in ((360, 740, True, '6-dark'), (1200, 800, False, '7-desktop')):
+        g = new(w, h, d); g.goto(B + '?demo=1&lang=kaa#j-1'); g.wait_for_selector('.ej-st'); g.click('.ej-st li:nth-child(3) button'); g.wait_for_timeout(400); shot(g, n)
+    print('3) sign-in and errors with a pretend server')
+    g = new(); st = {'save': 'session', 'req': []}
+    L = {'id': 5, 'date': '2026-12-15', 'no': 4, 'term': 2, 'code': '1', 'type': 'X', 'max': 10, 'topic': '<img src=x onerror=alert(1)>', 'hw': '', 'cw': '', 'open': True, 'marks': {}}
+    data = lambda: {'journal': {'id': 1, 'cls': '9-A', 'subject': 'Algebra', 'group': 0}, 'students': [{'id': 11, 'name': 'TESTOV <b>A'}], 'lessons': [L], 'today': '2026-12-16'}
+    def serve(r):
+        H = {'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': '*'}
+        if r.request.method == 'OPTIONS': return r.fulfill(status=204, headers=H)
+        path, b = r.request.url.split('.uz')[1], json.loads(r.request.post_data or '{}'); st['req'].append((r.request.url, path)); c, d = 200, {}
+        if path == '/login': c, d = (200, {'sid': 'S1', 'name': 'TESTOVA AMINA'}) if b['password'] == 'p1' else (403, {'err': 'login'})
+        elif path == '/journals': d = {'name': 'TESTOVA AMINA', 'journals': [{'id': 1, 'cls': '9-A', 'degree': 9, 'subject': 'Algebra', 'group': 0}]}
+        elif path == '/journal': d = data()
+        elif path == '/now': d = {'add': [{'no': 6, 'start': '10:00', 'end': '10:45'}], 'plan': [{'id': 7, 'n': 1, 'term': 2, 'topic': 'Plan T', 'cw': 'C', 'hw': 'H'}]}
+        elif path == '/lesson': st['lesson'] = b; n = {**L, 'id': 6, 'date': '2026-12-16', 'no': 6, 'topic': b['topic']}; d = {'lesson': 6, 'data': {**data(), 'lessons': [L, n]}}
+        elif path == '/save':
+            if st['save'] == 'session': c, d = 401, {'err': 'session'}
+            elif st['save'] == 'failed': d = {'conflict': [], 'failed': [11], 'why': 'piima_error', 'data': data()}
+            else: L['marks'] = {'11': b['marks'][0]['v']}; d = {'conflict': [], 'failed': [], 'data': data()}
+        r.fulfill(status=c, headers=H, content_type='application/json', body=json.dumps(d))
+    g.route('https://jurnal.kegeyliqm.uz/**', serve); g.goto(B + '?lang=kaa'); g.wait_for_selector('#lu'); shot(g, '0-login')
+    def enter(pw): g.fill('#lu', 'ustoz'); g.fill('#lp', pw); g.click('#lb')
+    enter('xx'); g.wait_for_selector('#le:not([hidden])'); ok('qáte' in g.inner_text('#le'), 'wrong password is explained')
+    enter('p1'); g.click('.ej-class a'); g.wait_for_selector('.ej-st button'); g.click('.ej-st button'); g.click('[data-k="9"]'); g.click('[data-k="save"]')
+    g.wait_for_selector('#lu'); ok('Sessiya' in g.inner_text('#le'), 'an ended session asks to sign in again')
+    enter('p1'); g.wait_for_selector('.ej-m.new'); ok(g.inner_text('.ej-m.new') == '9', 'and the unsaved grade is still there')
+    st['save'] = 'failed'; g.click('[data-k="save"]'); g.wait_for_selector('.ej-toast.bad.on'); ok(g.locator('.ej-m.new').count() == 1, 'a grade PIIMA refused stays marked')
+    st['save'] = 'ok'; g.click('[data-k="save"]'); g.wait_for_function("!document.querySelector('.ej-m.new')"); ok(g.inner_text('.ej-m') == '9', 'the second try saves it')
+    g.click('.ej-add'); g.wait_for_selector('dialog[open]'); ok(g.input_value('#at') == 'Plan T', 'the next topic of the plan is filled in'); shot(g, '8-add')
+    g.click('#ag'); g.wait_for_function("document.querySelector('.ej-les h2')?.textContent==='Plan T'"); ok(st['lesson']['plan'] == 7 and st['lesson']['no'] == 6, 'the lesson is added')
+    ok(g.locator('.ej-main img, .ej-st b b').count() == 0, 'text from PIIMA is never run as page code')
+    ok('p1' not in json.dumps(g.evaluate('({...localStorage})')) and not any('p1' in u for u, _ in st['req']), 'the password is kept nowhere'); ok(not g.errs, f'no errors {g.errs}')
+    br.close()
+print('FAILED: ' + '; '.join(FAILS) if FAILS else 'all good'); sys.exit(bool(FAILS))
