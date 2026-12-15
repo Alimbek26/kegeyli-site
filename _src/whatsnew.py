@@ -20,6 +20,12 @@ DESC = L("Mektep saytındaǵı eń sońǵı jańalıqlar: jańa betler, jańalı
 
 # (date, link sub ("#search" opens the search), title x4, text x4)
 UPDATES = [
+ ("2026-12-15", "absence/",
+  L("Kelmew arzaları mektep portalına kóshti", "Absence requests moved into the school portal", "Kelmaslik arizalari maktab portaliga ko‘chdi", "Заявки об отсутствии переехали в школьный портал"),
+  L("Ata-analar arzanı burınǵıday usı betten jiberedi hám juwaptı jeke silteme arqalı kóredi. Klass basshıları endi arzalarǵa mektep portalında, óz portal akkauntı menen juwap beredi.",
+    "Parents send a request from this page as before and follow the answer with their private link. Class teachers now answer requests in the school portal with their own portal account.",
+    "Ota-onalar arizani avvalgidek shu sahifadan yuboradi va javobni shaxsiy havola orqali ko‘radi. Sinf rahbarlari endi arizalarga maktab portalida, o‘z portal hisobi bilan javob beradi.",
+    "Родители, как и раньше, отправляют заявку с этой страницы и следят за ответом по личной ссылке. Классные руководители теперь отвечают на заявки в школьном портале под своим аккаунтом.")),
  ("2026-12-15", "games/sprint/",
   L("Matematika sprinti: ball endi áste internette de saqlanadı", "Maths sprint: scores now save on slow internet too", "Matematika sprinti: ball endi sekin internetda ham saqlanadi", "Математический спринт: результат сохраняется и при медленном интернете"),
   L("Ayırım oyınlardan soń «Reytingke jazılmadı» degen xabar shıǵatuǵın edi. Endi bet birinshi ret saqlay almasa, bir neshe sekundtan soń jáne bir ret urınıp kóredi.",
