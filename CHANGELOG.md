@@ -2,7 +2,7 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
-## 2026-12-15 (28): Absence requests desk moves into the portal (step 1 of 2: page + database)
+## 2026-12-15 (28): Absence requests moved into the portal (desk, database, parents' form)
 - The staff page **Kelmew arzaları** is now a portal page: `kegeyliqm.uz/portal/absence-desk.html`, opened with the portal
   account (no separate username/password), portal look, menu item "Absence requests", night mode. The old address
   `kegeyliqm.uz/absence-desk/` sends people to the new page.
@@ -18,7 +18,8 @@ Newest first. Each entry: what changed, and how to check it yourself.
 - **Still to do**: absence work in @kegeyliqm_qatnas_bot (parents report in Telegram, class teachers answer with buttons,
   morning lists). Until then: website form + portal desk + portal notices.
 - Tests: `portal/tests/rls/82-absence.sql` (28 security checks), `python3 portal/tests/ui/check_absdesk.py`.
-- How to check (after step 2 is live): open the portal → menu → "Kelmew arzaları"; send a test request from
+- Published 15 Dec. The watchdog also checks `abs_status`.
+- How to check: open the portal → menu → "Kelmew arzaları"; send a test request from
   kegeyliqm.uz/absence/ for your own class and it appears under "Jańa" within a minute.
 
 ## 2026-12-15 (27): Maths sprint: a score is no longer lost on slow internet; two missing database files run
