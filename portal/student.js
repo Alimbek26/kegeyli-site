@@ -37,6 +37,7 @@ function fail(msg, ic = 'search') {
 
 async function load(id) {
   if (typeof SDM !== 'undefined') SDM.reset();
+  if (typeof SJR !== 'undefined') SJR.reset();
   const [s, c, y, e, pub] = await Promise.all([
     sb.from('students').select('*').eq('id', id).maybeSingle(),
     fetchAll(() => sb.from('classes').select('id, year_id, name, grade, letter').order('id')),
@@ -136,6 +137,7 @@ function render() {
     isStaff(ME.profile) && FEATURES.psych && S.status === 'studying' ? `<a class="btn ghost sm" href="psych.html#refer:${esc(S.id)}">${icon('heart', 15)} ${esc(t('sp_refer_psy'))}</a>` : ''
   ].join('');
   const tabs = [['overview', 'home'], ['future', 'star'], ['personal', 'lock'], ['results', 'chart']]
+    .concat(sjrOn() ? [['journal', 'quiz']] : [])
     .concat(dtmOn() ? [['dtm', 'flag']] : []).concat([['ach', 'award']])
     .concat(canEdit ? [['notes', 'chat']] : []).concat([['history', 'clock']]);
   $('box').innerHTML = `
@@ -170,11 +172,13 @@ function nameColor(n) { let h = 0; for (const ch of n || '') h = (h * 31 + ch.ch
 
 // DTM points tab (student-dtm.js): grades 9–11
 const dtmOn = () => typeof SDM !== 'undefined' && SDM.show(classById(S.current_class_id));
+// Journal tab (student-journal.js): grades and absences from the PIIMA journal copy (sql/86)
+const sjrOn = () => typeof SJR !== 'undefined' && SJR.show();
 function showTab(k) {
-  if (!['overview', 'future', 'personal', 'results', 'ach', 'history'].concat(canEdit ? ['notes'] : []).concat(dtmOn() ? ['dtm'] : []).includes(k)) k = 'overview';
+  if (!['overview', 'future', 'personal', 'results', 'ach', 'history'].concat(canEdit ? ['notes'] : []).concat(dtmOn() ? ['dtm'] : []).concat(sjrOn() ? ['journal'] : []).includes(k)) k = 'overview';
   document.querySelectorAll('.sp-tabs [data-tab]').forEach(b => { const on = b.dataset.tab === k; b.classList.toggle('on', on); b.setAttribute('aria-selected', on); });
   history.replaceState(null, '', '#' + k);
-  $('pane').innerHTML = ({ overview: paneOverview, future: paneFuture, personal: panePersonal, results: paneResults, ach: paneAch, notes: paneNotes, history: paneHistory, dtm: () => SDM.pane() }[k])();
+  $('pane').innerHTML = ({ overview: paneOverview, future: paneFuture, personal: panePersonal, results: paneResults, ach: paneAch, notes: paneNotes, history: paneHistory, dtm: () => SDM.pane(), journal: () => SJR.pane() }[k])();
   if (k === 'personal' && canEdit && typeof sdCard === 'function') $('pane').insertAdjacentHTML('beforeend', sdCard());
   if (k === 'notes' && $('spnBody')) NOTE_DRAFT = keepDraft('student-note-' + S.id, ['spnBody'], $('spnBody').closest('.spn-new'));
   hydrateIcons();

@@ -2,6 +2,29 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-16 (4): Journal tab on the student page
+- Student page (`student.html`, "My record" for students) has a new tab **Jurnal / Journal** (`portal/student-journal.js`, `SJR`,
+  loaded after student-dtm.js): the student's grades, absences (excused in yellow) and lesson topics from the PIIMA journal copy.
+  It fills itself after every sync (14:00, 20:00); nothing to do by hand.
+- Shows: term picker (same choice as the journal page), overall average on a 10-point scale, number of absences, strongest and
+  weakest subject, one card per subject (average, teacher, lessons, latest grades); a card opens the lessons with topic,
+  homework and grade; link "Full journal" → journal.html.
+- Who sees it: the database rules of sql/86/87 decide, as on the journal page: the student their own, the class teacher and
+  admins the whole class, a subject teacher only the subjects they teach (others get a plain "not visible to you" note).
+  A record not matched to a PIIMA name gets a note pointing to Journal → Sync. Shown only for students who are studying.
+- Labels `sp_tab_journal`, `sjr_*` (students-i18n.js) + `jr_*` (journal-i18n.js, now also loaded by student.html); styles `sjr-`
+  in records.css + journal.css. New test `portal/tests/ui/check_student_journal.py`.
+- How to check: log in as a student → My record → Jurnal: your subjects with averages; tap a subject → its lessons.
+  As a class teacher: Students → a pupil of your class → Jurnal.
+
+## 2026-12-16 (3): Journal opens again (database rules made faster)
+- Problem (16 Dec, 00:18–00:36): every journal timed out when loading its grades. The read rule on `pj_marks` checked the
+  journal → class → teacher again for every one of the 65,000 grade rows.
+- Fix (`portal/sql/87-journal-fast-rls.sql`, applied in Supabase as migration `pj_fast_read_policies`): new functions
+  `pj_my_journal_ids()` / `pj_my_lesson_ids()` work out the allowed journals once per request; the rules on `pj_marks` and
+  `pj_lessons` use them. Who sees what did not change (checked: same rows for an admin, a teacher and a student).
+- How to check: open Jurnal → any class → any subject: the table appears within a second.
+
 ## 2026-12-16 (2): Journal page stays fast after a sync, and says clearly when it cannot load
 - Problem (16 Dec, 00:22): right after the sync that ended at 00:20, opening a journal gave the raw database text
   "canceling statement due to statement timeout". Each sync deletes and re-inserts all grades (about 65,000 rows); until

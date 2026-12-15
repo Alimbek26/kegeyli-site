@@ -362,6 +362,11 @@ the database schema or deleting data. Never commit secrets. Keep CHANGELOG.md up
   Tables have grants for `authenticated` only (RLS decides rows); anon has none. `pj_sync.sample` shows the field names PIIMA sent (for topic/NB detection).
   `pj_ingest_finish` ends with `analyze` of the `pj_*` tables (each sync rewrites all marks; stale statistics made the page time out).
   Page errors go through `errBox(e, retry)` (plain text for timeouts, Retry button `.jr-retry`); test `portal/tests/ui/check_journal.py`.
+  `portal/sql/87-journal-fast-rls.sql`: the read rules on `pj_marks`/`pj_lessons` compare with `pj_my_journal_ids()` /
+  `pj_my_lesson_ids()` (worked out once per request); never go back to a per-row function call there (65,000 rows timed out).
+  Student page tab "Journal": `portal/student-journal.js` (`SJR`, labels `sjr_*` in students-i18n.js + `jr_*`, styles `sjr-` in
+  records.css + journal.css), reads `pj_students` by `student_id` → class journals → lessons + own marks; RLS decides; test
+  `portal/tests/ui/check_student_journal.py`.
 - **Teacher check-in bot** (@kegeyliqm_qatnas_bot): separate Apps Script, not in this repo; the website reads its
   public `?view=today|month` endpoint and matches teachers by the name list in `_src/attendance.py`.
   The main code is `Code.gs` (~7,100 lines; also PhotoMonitor.gs, StudentsParents.gs, AI.gs, Absence.gs) bound to the Google Sheet "Kegeyli QM — Check-in" (tabs Teachers, Hours,
