@@ -2,6 +2,20 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-16 (5): Journal tab on the teacher page
+- Teacher page (`teacher.html`, "My teacher profile") has a new tab **Jurnal / Journal** (`portal/teacher-journal.js`, `TJR`,
+  loaded after teacher.js): the journals this teacher keeps in PIIMA, from the portal copy. It fills itself after every sync.
+- Shows: term picker, totals (journals, lessons given, class average on a 10-point scale, absences, lessons with no topic,
+  gaps), one card per journal (class · subject · group, average, lessons, absences, last lesson date, red badges for lessons
+  without a topic and for gaps, green "In order" otherwise; a card opens that journal's table on journal.html), and two
+  fold-out lists: lessons with no topic (newest first, up to 60) and gaps (same rules as the Gaps tab of the journal page).
+- Who sees it: only the teacher on their own profile and admins (others would see averages of only part of the grades).
+  The database rules (sql/86/87) still decide the rows. Grades are read in pieces of 150 lessons (one web address is limited).
+- Labels `te_tab_journal` (i18n.js), `tjr_*` (journal-i18n.js, now also loaded by teacher.html); styles `tjr-` in records.css
+  + journal.css. New test `portal/tests/ui/check_teacher_journal.py`.
+- How to check: log in as a teacher → My teacher profile → Jurnal: your classes with averages and any missing topics.
+  As admin: Teachers → any teacher → Jurnal.
+
 ## 2026-12-16 (4): Journal tab on the student page
 - Student page (`student.html`, "My record" for students) has a new tab **Jurnal / Journal** (`portal/student-journal.js`, `SJR`,
   loaded after student-dtm.js): the student's grades, absences (excused in yellow) and lesson topics from the PIIMA journal copy.

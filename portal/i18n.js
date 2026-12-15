@@ -804,6 +804,7 @@ const TR = {
   te_tab_classes: L('Klassları', 'Classes', 'Sinflari', 'Классы'),
   te_tab_ach: L('Jetiskenlikler', 'Achievements', 'Yutuqlar', 'Достижения'),
   te_tab_contact: L('Baylanıs', 'Contact', 'Bog‘lanish', 'Контакты'),
+  te_tab_journal: L('Jurnal', 'Journal', 'Jurnal', 'Журнал'),
   te_edu: L('Bilimi', 'Education', 'Ma’lumoti', 'Образование'),
   te_spec: L('Qánigeligi', 'Specialization', 'Mutaxassisligi', 'Специальность'),
   te_train: L('Malaka asırıw', 'Professional training', 'Malaka oshirish', 'Повышение квалификации'),

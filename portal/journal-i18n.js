@@ -75,5 +75,23 @@ Object.assign(TR, {
     'The journal did not load. Please try again; if it keeps happening, tell the school counselor.',
     'Jurnal yuklanmadi. Qayta urinib ko‘ring; xato takrorlansa, maktab maslahatchisiga ayting.',
     'Журнал не загрузился. Попробуйте ещё раз; если ошибка повторяется, сообщите школьному консультанту.'),
-  jr_retry: L('Qayta urınıw', 'Try again', 'Qayta urinish', 'Повторить')
+  jr_retry: L('Qayta urınıw', 'Try again', 'Qayta urinish', 'Повторить'),
+  // teacher page, tab "Journal" (teacher-journal.js)
+  tjr_journals: L('Jurnallar', 'Journals', 'Jurnallar', 'Журналы'),
+  tjr_lessons: L('Ótkerilgen sabaqlar', 'Lessons given', 'O‘tilgan darslar', 'Проведено уроков'),
+  tjr_avg: L('Klasslardıń ortasha bahası', 'Class average', 'Sinflarning o‘rtacha bahosi', 'Средний балл классов'),
+  tjr_no_topic: L('Teması jazılmaǵan sabaqlar', 'Lessons with no topic', 'Mavzusi yozilmagan darslar', 'Уроки без темы'),
+  tjr_nt_n: L('{n} sabaqta tema joq', '{n} without topic', '{n} ta darsda mavzu yo‘q', 'Без темы: {n}'),
+  tjr_last: L('Sońǵı sabaq', 'Last lesson', 'Oxirgi dars', 'Последний урок'),
+  tjr_ok: L('Tártipte', 'In order', 'Tartibda', 'В порядке'),
+  tjr_more: L('Jáne {n} sabaq — tolıq jurnalda', '{n} more in the full journal', 'Yana {n} ta dars — to‘liq jurnalda', 'Ещё {n} — в полном журнале'),
+  tjr_full: L('Tolıq jurnal', 'Full journal', 'To‘liq jurnal', 'Полный журнал'),
+  tjr_note: L('PIIMA jurnalınan kúnine 2 ret (14:00, 20:00) avtomat túrde jańalanadı. Ortasha baha 10 ballıq shkalada.',
+    'Updated automatically from the PIIMA journal twice a day (14:00, 20:00). Averages are on a 10-point scale.',
+    'PIIMA jurnalidan kuniga 2 marta (14:00, 20:00) avtomatik yangilanadi. O‘rtacha baho 10 ballik shkalada.',
+    'Обновляется автоматически из журнала PIIMA 2 раза в день (14:00, 20:00). Средний балл по 10-балльной шкале.'),
+  tjr_none: L('PIIMA jurnalında bul muǵallimge baylanısqan jurnal tabılmadı. Atı sáykes kelmese, Jurnal → Jańalanıw bólimine qarań.',
+    'No PIIMA journals are linked to this teacher. If the name did not match, see Journal → Sync.',
+    'PIIMA jurnalida bu o‘qituvchiga bog‘langan jurnal topilmadi. Ismi mos kelmasa, Jurnal → Yangilanish bo‘limiga qarang.',
+    'В журнале PIIMA нет журналов, связанных с этим учителем. Если имя не совпало, смотрите Журнал → Обновление.')
 });

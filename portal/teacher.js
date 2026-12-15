@@ -4,7 +4,7 @@
 const $ = (id) => document.getElementById(id);
 const L4 = (a) => (Array.isArray(a) ? a[{ kaa: 0, en: 1, uz: 2, ru: 3 }[LANG]] : a);
 const PUBP = () => '/' + ({ kaa: '', en: 'en/', uz: 'uz/', ru: 'ru/' }[LANG]);
-let ME = null, TD = null, T = null, ROW = null, CT = null, ACC = null, SR = null;
+let ME = null, TD = null, T = null, ROW = null, CT = null, ACC = null, SR = null, MINE = false;
 const isAdmin = () => ME.profile.role === 'admin';
 
 (async () => {
@@ -36,6 +36,7 @@ async function load(slug) {
     sb.from('teacher_contacts').select('phone, tg').eq('slug', slug).maybeSingle()
   ]);
   ROW = r.data; CT = c.data; ACC = null;
+  if (typeof TJR !== 'undefined') TJR.reset();
   const mine = ROW && ROW.profile_id === ME.user.id;
   $('nav').innerHTML = navHtml(mine ? (isAdmin() ? 'te_my_profile' : 'te_my') : 'te_title', ME.profile);
   if (isAdmin() && ROW && ROW.profile_id) { const { data } = await sb.from('profiles').select('id, full_name, role').eq('id', ROW.profile_id).maybeSingle(); ACC = data; }
@@ -51,6 +52,7 @@ const fmtPhone = (p) => p && p.length === 13 ? `${p.slice(0, 4)} ${p.slice(4, 6)
 function expYears() { if (!T.exp) return null; return Math.max(1, new Date().getFullYear() - T.exp); }
 
 function render(mine) {
+  MINE = !!mine;
   document.title = L4(T.n) + ' · ' + t('portal');
   // previous / next teacher in the same subject
   const same = TD.teachers.filter(x => x.sk === T.sk).sort((a, b) => L4(a.n).localeCompare(L4(b.n)));
@@ -59,7 +61,7 @@ function render(mine) {
     $('stepNav').hidden = false; $('prevS').href = go(k - 1); $('nextS').href = go(k + 1); $('stepPos').textContent = `${k + 1} / ${same.length} · ${L4(T.subj)}`;
   }
   const ph = T.ph ? '/' + T.ph : '', yrs = expYears();
-  const tabs = [['overview', 'home'], ['timetable', 'calendar'], ['classes', 'users'], ['ach', 'award'], ['contact', 'send']];
+  const tabs = [['overview', 'home'], ['timetable', 'calendar'], ['classes', 'users']].concat(tjrOn() ? [['journal', 'quiz']] : []).concat([['ach', 'award'], ['contact', 'send']]);
   $('box').innerHTML = `
   <section class="card sp-hero te-hero" style="--cc:${esc(T.col)}">
     <div class="sp-photo${ph ? ' has' : ''}" style="--c:${nameColor(T.cy)}">${ph ? `<img src="${esc(ph)}" alt="">` : esc(initials(L4(T.n)))}</div>
@@ -91,11 +93,13 @@ function render(mine) {
   showTab((location.hash || '#overview').slice(1));
 }
 
+// Journal tab (teacher-journal.js): own journals from the PIIMA copy (sql/86); the teacher themself and admins
+const tjrOn = () => typeof TJR !== 'undefined' && TJR.show(MINE);
 function showTab(k) {
-  if (!['overview', 'timetable', 'classes', 'ach', 'contact'].includes(k)) k = 'overview';
+  if (!['overview', 'timetable', 'classes', 'ach', 'contact'].concat(tjrOn() ? ['journal'] : []).includes(k)) k = 'overview';
   document.querySelectorAll('.sp-tabs [data-tab]').forEach(b => { const on = b.dataset.tab === k; b.classList.toggle('on', on); b.setAttribute('aria-selected', on); });
   history.replaceState(null, '', '#' + k);
-  $('pane').innerHTML = ({ overview: paneOverview, timetable: paneTimetable, classes: paneClasses, ach: paneAch, contact: paneContact }[k])();
+  $('pane').innerHTML = ({ overview: paneOverview, timetable: paneTimetable, classes: paneClasses, ach: paneAch, contact: paneContact, journal: () => TJR.pane() }[k])();
   hydrateIcons();
 }
 
