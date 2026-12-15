@@ -2,7 +2,7 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
-## 2026-12-15 (27): News archive: same design as the News page, 4 languages, first 86 posts translated
+## 2026-12-15 (30): News archive: same design as the News page, 4 languages, first 86 posts translated
 - **Same look as other news.** Every Telegram archive post (about 1,900) now opens as an article: category, school press
   office line, large photo, clean paragraphs, gallery, share buttons, related posts. Lists (archive, months, topics, home
   page, teacher pages) use the News cards. Emoji bullets and "stay with us" lines are left out when the page is shown;
@@ -19,6 +19,58 @@ Newest first. Each entry: what changed, and how to check it yourself.
 - How to check: open https://kegeyliqm.uz/en/news/archive/8664/ → press each flag: the same post in that language → open
   "Original Telegram post". Open https://kegeyliqm.uz/news/archive/2026-11/ → cards like on the News page.
 
+## 2026-12-15 (29): Telegram notices: nothing is lost for people who connect later
+- Before, every 10 minutes the notify function marked ALL waiting notices as handled, also those of people who had not
+  connected Telegram. Somebody who connected an hour later never got that morning's notices on the phone.
+- Now a notice is marked as handled only when it was really sent, when the person blocked the bot, or when Telegram
+  refuses that message for good. Notices of people without Telegram stay waiting (for two days, as before): when they
+  connect, the waiting ones arrive. If Telegram is down or busy, the notice is given back and the next run sends it.
+- The server role's rights on `notifications`, `telegram_links`, `telegram_link_codes` are now in
+  `portal/sql/20-staff-tasks.sql` (they were missing on the live database until 15 Dec and were added there by hand).
+- Changed: `portal/functions/notify/index.ts` (`flush`), `portal/tests/functions/notify_test.mjs`. The function must be
+  deployed again for this to take effect. No new SQL to run on the live database.
+- Good to know: the first time a person connects, up to two days of notices can arrive one after another.
+- How to check: `node --experimental-strip-types portal/tests/functions/notify_test.mjs` → ALL PASSED. Live: give a task
+  to a teacher who has no Telegram, let them press "Connect Telegram" → Start; within 10 minutes the task notice arrives.
+## 2026-12-15 (28): Absence requests moved into the portal (desk, database, parents' form)
+- The staff page **Kelmew arzaları** is now a portal page: `kegeyliqm.uz/portal/absence-desk.html`, opened with the portal
+  account (no separate username/password), portal look, menu item "Absence requests", night mode. The old address
+  `kegeyliqm.uz/absence-desk/` sends people to the new page.
+- Same tabs as before: Requests (accept / do not accept with a reply to the parent, doctor's note), By day, Statistics
+  (with the Excel download), Settings. A class teacher sees the classes where the portal says he or she is the class
+  teacher; the admin and the director see every class. A new request makes a portal notice for the class teacher (and
+  Telegram for those who connected it on the profile page); the notice shows the class only, never a name or a reason.
+- Database: new file `portal/sql/82-absence.sql` (tables `abs_requests`, `abs_notes`, `abs_log`, `abs_tries`; functions
+  `abs_report`, `abs_status`, `abs_desk`). Doctor's notes are kept in the database with no direct access; each opening is logged.
+- 15 Dec: `82-absence.sql` was run in Supabase and the 19 old requests were copied from the Google Sheet (none had a
+  doctor's note). The parents' form `absence/` now sends to the portal database (`abs_report`, `abs_status`); the link to
+  the old bot @kegeyliqm_absence_bot (deleted by the owner) is removed from the form.
+- **Still to do**: absence work in @kegeyliqm_qatnas_bot (parents report in Telegram, class teachers answer with buttons,
+  morning lists). Until then: website form + portal desk + portal notices.
+- Tests: `portal/tests/rls/82-absence.sql` (28 security checks), `python3 portal/tests/ui/check_absdesk.py`.
+- Published 15 Dec. The watchdog also checks `abs_status`.
+- How to check: open the portal → menu → "Kelmew arzaları"; send a test request from
+  kegeyliqm.uz/absence/ for your own class and it appears under "Jańa" within a minute.
+
+## 2026-12-15 (27): Maths sprint: a score is no longer lost on slow internet; two missing database files run
+- **Maths sprint** (games/sprint/): about a third of finished games showed "Couldn't save to the leaderboard" (19 of 62 in
+  one day, all refused by the database as "bad_time"). The database counts the 60 seconds from the moment the "start"
+  request reaches it; on a slow connection that is a few seconds after the game began on the phone, so the save came
+  too early. Now, when the first save is refused, the page waits 6 seconds and tries once more before giving up. The
+  anti-cheat rule in the database (`add_sprint_score`, at least 58 seconds) is unchanged. Slow internet is the likely
+  cause, not a proven one: if the message still appears often, look again. Changed: `_src/sprint.py` (`finish`).
+- **Found by the portal audit, run on the live database (no file changed):** `portal/sql/34-notify-cron.sql` (Telegram
+  timer `notify-flush`, pg_net) and `portal/sql/39-blog-instant.sql` (blog "publish at once" switch; blog.js was calling
+  `blog_instant()`, which did not exist) had never been run. Both are now in place.
+- **Telegram notices switched on (15 Dec):** the owner added the secrets `TELEGRAM_BOT_TOKEN` and `TG_WEBHOOK_SECRET` to
+  the notify function and the admin "Set up bot webhook" button in Tasks answered "Webhook OK". Each person still has to
+  press "Connect Telegram" once.
+- **Small hardening:** `cert_subject_name` now has a fixed search path, on the live database and in
+  `portal/sql/33-cert-suite.sql` (so re-running 33 keeps it).
+- **Tidy-up:** the tables `students_backup_20261205` and `enrollments_backup_20261205` (copies made before the Eduerp
+  sync) were deleted from the live database with the owner's agreement; nothing used them.
+- How to check: play a Maths sprint on a phone with weak internet; after "Saving to the leaderboard…" the place appears
+  (it can take up to ~8 seconds). In Supabase → Logs, `add_sprint_score` answers 400 much less often.
 ## 2026-12-15 (26): Lesson observation can be installed like an app
 - The Lesson observation page has an **"Install app"** button (top right; on phones a small download icon) and, the first
   time, a card under the title. Installed, it is its own app "Sabaq baqlawı" with its own icon (an eye with a tick), opens

@@ -4,7 +4,7 @@
 # teacher gets a Telegram message and answers on the staff page (absence-desk/). The parent follows the answer
 # here with a private link. Doctor's notes stay private (only the class teacher and administrators see them).
 import json
-from certdesk import API_URL
+from certdesk import supabase   # requests go to the portal database (portal/sql/82-absence.sql)
 
 SUB = "absence/"
 L = lambda a, b, c, d: (a, b, c, d)
@@ -138,11 +138,11 @@ def body(i, lang, phone, phone_txt, students, heads):
             f'<div class="ab-hero"><div><h2>{tx["hero_h"]}</h2><p class="lead2">{tx["hero_p"]}</p>'
             f'<ol class="ab-steps"><li>{tx["s1"]}</li><li>{tx["s2"]}</li><li>{tx["s3"]}</li></ol>'
             f'<p class="ab-urgent">📞 {tx["urgent"]} <a href="tel:{phone}">{phone_txt}</a></p>'
-            f'<p class="ab-tgb">✈️ {tx["tg_bot"]} <a href="https://t.me/{BOT}?start=report" target="_blank" rel="noopener">@{BOT}</a></p></div>'
+            '</div>'
             f'<div class="ab-art" aria-hidden="true">{ART}</div></div>'
             f'<div id="ab-status"></div><div id="ab-main">{form}</div><div id="ab-mine"></div>'
             f'<p class="ab-staff"><a href="/absence-desk/">{tx["staff"]}</a></p>'
-            f'<script>window.AB={json.dumps({"api": API_URL, "t": tx, "students": students, "heads": heads}, ensure_ascii=False)};</script>'
+            f'<script>window.AB={json.dumps({"sb": supabase()[0], "key": supabase()[1], "t": tx, "students": students, "heads": heads}, ensure_ascii=False)};</script>'
             f'<script>{JS}</script>')
 
 
@@ -213,16 +213,16 @@ function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){retur
 var LS={get:function(k,d){try{var v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set:function(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del:function(k){try{localStorage.removeItem(k)}catch(e){}}};
 function today(){var d=new Date();d.setMinutes(d.getMinutes()-d.getTimezoneOffset());return d.toISOString().slice(0,10)}
 function dmy(s){return s?s.slice(8,10)+'.'+s.slice(5,7)+'.'+s.slice(0,4):''}
-function call(o){return fetch(A.api,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(o)}).then(function(r){return r.json()})}
+function call(o){var rep=o.action=='absReport';return fetch(A.sb+'/rest/v1/rpc/'+(rep?'abs_report':'abs_status'),{method:'POST',headers:{'Content-Type':'application/json','apikey':A.key,'Authorization':'Bearer '+A.key},body:JSON.stringify(rep?{p_form:o.form}:{p_ref:o.ref,p_key:o.k})}).then(function(r){return r.json()})}
 function days(a,b){if(!a||!b||b<a)return 0;var d=new Date(a+'T12:00:00'),e=new Date(b+'T12:00:00'),n=0;while(d<=e&&n<400){if(d.getDay()!=0)n++;d.setDate(d.getDate()+1)}return n}
 var photo=null,type='';
 // ---- status link (?ref=..&k=..)
 var q=new URLSearchParams(location.search);
 function statusCard(r){var x=r.req;return '<div class="ab-card'+(x.status=='Approved'?' ok':'')+'"><h3>'+t.st_h+' · '+esc(x.ref)+'</h3><p><b>'+esc(x.student)+'</b> · '+esc(x.cls)+' · '+esc(t['t_'+x.type])+'<br>'+dmy(x.from)+(x.to&&x.to!=x.from?' – '+dmy(x.to):'')+(x.time?' · '+esc(x.time):'')+'</p><p><span class="ab-badge ab-'+esc(x.status)+'">'+esc(t['st_'+x.status]||x.status)+'</span></p>'+(x.comment?'<p><b>'+t.comment+':</b> '+esc(x.comment)+'</p>':'')+'</div>'}
-if(q.get('ref')&&A.api){call({action:'absStatus',ref:q.get('ref'),k:q.get('k')}).then(function(r){$('ab-status').innerHTML=r.found?statusCard(r):'<div class="ab-card"><p>'+t.st_nf+'</p></div>'}).catch(function(){})}
+if(q.get('ref')&&A.sb){call({action:'absStatus',ref:q.get('ref'),k:q.get('k')}).then(function(r){$('ab-status').innerHTML=r.found?statusCard(r):'<div class="ab-card"><p>'+t.st_nf+'</p></div>'}).catch(function(){})}
 // ---- my requests on this phone
 function mine(){
-  var list=LS.get('ab_mine',[]);if(!list.length||!A.api){$('ab-mine').innerHTML='';return}
+  var list=LS.get('ab_mine',[]);if(!list.length||!A.sb){$('ab-mine').innerHTML='';return}
   $('ab-mine').innerHTML='<h3>'+t.mine+'</h3><div class="ab-list" id="ab-ml"></div><p><button type="button" class="btn s" id="ab-clr">'+t.forget+'</button></p>';
   $('ab-clr').onclick=function(){LS.del('ab_mine');mine()};
   list.slice(0,10).forEach(function(m){
@@ -231,7 +231,7 @@ function mine(){
   });
 }
 mine();
-if(!A.api){$('ab-main').innerHTML='<div class="ab-card"><p>'+t.soon+'</p></div>';return}
+if(!A.sb){$('ab-main').innerHTML='<div class="ab-card"><p>'+t.soon+'</p></div>';return}
 // ---- class -> students
 var cls=$('ab-cls'),st=$('ab-st'),st2=$('ab-st2');
 function fillStudents(){

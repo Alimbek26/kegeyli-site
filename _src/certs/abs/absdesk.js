@@ -1,4 +1,5 @@
-/* Absence requests – staff page (kegeyliqm.uz/absence-desk/). Uses the same sign-in as the certificate desk. */
+/* Absence requests – staff page in the portal (portal/absence-desk.html, built by _src/absdesk.py).
+   Signed in with the portal account; data through abs_desk() in portal/sql/82-absence.sql. */
 (function () {
   "use strict";
   var CFG = window.ABD_CFG || {}, TX = window.ABD_TX, HEADS = window.ABD_HEADS || {};
@@ -8,28 +9,24 @@
   var LS = {get: function (k, d) { try { var v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
             set: function (k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }, del: function (k) { try { localStorage.removeItem(k); } catch (e) {} }};
   var SS = {get: function (k) { try { return sessionStorage.getItem(k); } catch (e) { return null; } }, set: function (k, v) { try { sessionStorage.setItem(k, v); } catch (e) {} }, del: function (k) { try { sessionStorage.removeItem(k); } catch (e) {} }};
-  var UI = LS.get("desk_ui", "kaa"), LI = {kaa: 0, en: 1, uz: 2, ru: 3};
+  var UI = typeof LANG != "undefined" ? LANG : "kaa", LI = {kaa: 0, en: 1, uz: 2, ru: 3};
   function T(k, v) { var a = TX[k], s = a ? (a[LI[UI]] || a[1]) : k; if (v) Object.keys(v).forEach(function (x) { s = String(s).split("{" + x + "}").join(v[x]); }); return s; }
   function today() { var d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 10); }
   function dm(s) { return s ? String(s).slice(8, 10) + "." + String(s).slice(5, 7) : ""; }
   var ICON = {sick: "🤒", family: "👪", late: "⏰", early: "🚪", past: "📝", unknown: "❓"};
 
-  /* ---------- connection (same sign-in as the certificate desk) ---------- */
+  /* ---------- connection: the portal's database (one function, abs_desk) ---------- */
   var API = {
-    token: function () { return SS.get("desk_token") || LS.get("desk_token", ""); },
-    user: function () { return SS.get("desk_user") || LS.get("desk_user", ""); },
-    role: function () { return LS.get("desk_role", "") || SS.get("desk_role") || "admin"; },
-    setToken: function (t, u, rem, role) { SS.set("desk_token", t); SS.set("desk_user", u); SS.set("desk_role", role); LS.set("desk_role", role); if (rem) { LS.set("desk_token", t); LS.set("desk_user", u); } else { LS.del("desk_token"); LS.del("desk_user"); } },
-    forget: function () { ["desk_token", "desk_user", "desk_role", "desk_key"].forEach(function (k) { SS.del(k); LS.del(k); }); },
     call: function (action, data) {
-      var body = Object.assign({action: action}, data || {});
-      if (action != "login") body.token = API.token();
-      return fetch(CFG.api, {method: "POST", headers: {"Content-Type": "text/plain;charset=utf-8"}, body: JSON.stringify(body)})
-        .then(function (r) { if (!r.ok) throw new Error("Server " + r.status); return r.json(); })
-        .then(function (r) {
-          if (!r.ok) { if (r.error == "signed_out" || r.error == "wrong_key") { API.forget(); render(); throw new Error(T("again")); } throw new Error(r.error); }
-          return r;
-        });
+      return sb.rpc("abs_desk", {p_action: action, p_req: data || {}}).then(function (res) {
+        if (res.error) throw new Error(res.error.message);
+        var r = res.data || {};
+        if (!r.ok) {
+          if (r.error == "signed_out") { location.replace("/portal/index.html?next=" + encodeURIComponent("/portal/absence-desk.html")); throw new Error(T("again")); }
+          throw new Error(r.error == "comment" ? T("why_needed") : r.error);
+        }
+        return r;
+      });
     }
   };
   function toast(m, k) { $$(".toast").forEach(function (o) { o.remove(); }); var t = document.createElement("div"); t.className = "toast " + (k || ""); t.textContent = m; document.body.appendChild(t); setTimeout(function () { t.remove(); }, k == "bad" ? 6000 : 3000); }
@@ -44,10 +41,10 @@
   }
 
   /* ---------- state ---------- */
-  var S = {items: [], loaded: false, tab: "inbox", filter: "New", cls: "", q: "", day: today(), me: "", role: "", tg: false, bot: "", mine: null};
+  var S = {items: [], loaded: false, tab: "inbox", filter: "New", cls: "", q: "", day: today(), me: "", role: "", tg: false, mine: null};
   function load() {
-    return API.call("absList").then(function (r) {
-      S.items = r.items; S.loaded = true; S.me = r.me; S.role = r.role; S.tg = r.tg; S.bot = r.bot; S.mine = r.classes;
+    return API.call("list").then(function (r) {
+      S.items = r.items; S.loaded = true; S.me = r.me; S.role = r.role; S.tg = r.tg; S.mine = r.classes;
       draw();
     }).catch(function (e) { if ($("#ab-body")) $("#ab-body").innerHTML = '<div class="empty">' + esc(e.message) + "</div>"; });
   }
@@ -55,16 +52,12 @@
 
   /* ---------- shell ---------- */
   function render() {
-    document.documentElement.lang = UI;
     $("#hd-title").textContent = T("title");
-    $("#ui-lang").value = UI;
-    var signed = !!API.token();
-    $("#mode").textContent = signed ? T("signed", {u: API.user() || ""}) : T("not_signed");
-    var tabs = signed ? [["inbox", "📥", T("t_inbox")], ["today", "📅", T("t_today")], ["stats", "▥", T("t_stats")], ["settings", "⚙", T("t_settings")]] : [];
+    $("#mode").textContent = S.loaded ? T(S.role == "admin" ? "r_admin" : "r_teacher") : "";
+    var tabs = [["inbox", "📥", T("t_inbox")], ["today", "📅", T("t_today")], ["stats", "▥", T("t_stats")], ["settings", "⚙", T("t_settings")]];
     var h = tabs.map(function (t) { return '<button type="button" data-tab="' + t[0] + '" aria-selected="' + (S.tab == t[0]) + '"><span class="ti">' + t[1] + '</span><span class="tl">' + t[2] + "</span>" + (t[0] == "inbox" ? '<span class="ct" hidden></span>' : "") + "</button>"; }).join("");
     $("#tabs").innerHTML = h; $("#btabs").innerHTML = h;
-    $$(".tabs button,.btabs button").forEach(function (b) { b.onclick = function () { S.tab = b.dataset.tab; render(); }; });
-    if (!signed) return loginUI();
+    $$("#tabs button,#btabs button").forEach(function (b) { b.onclick = function () { S.tab = b.dataset.tab; render(); }; });
     if (!S.loaded) { $("#main").innerHTML = '<div class="empty"><span class="spin"></span></div>'; load(); return; }
     draw();
   }
@@ -72,23 +65,9 @@
     var c = counts();
     $$(".ct").forEach(function (b) { b.textContent = c.New; b.hidden = !c.New; });
     document.title = (c.New ? "(" + c.New + ") " : "") + T("title") + " — Kegeyli QM";
-    $$(".tabs button,.btabs button").forEach(function (b) { b.setAttribute("aria-selected", String(b.dataset.tab == S.tab)); });
+    $("#mode").textContent = T(S.role == "admin" ? "r_admin" : "r_teacher");
+    $$("#tabs button,#btabs button").forEach(function (b) { b.setAttribute("aria-selected", String(b.dataset.tab == S.tab)); });
     ({inbox: inboxUI, today: todayUI, stats: statsUI, settings: settingsUI})[S.tab]();
-  }
-
-  /* ---------- sign in ---------- */
-  function loginUI() {
-    $("#main").innerHTML = '<div class="card lock" style="max-width:460px;margin:30px auto"><h2>' + T("login_h") + '</h2><div class="note" style="margin:0 0 6px">' + T("staff_only") + "</div>" +
-      '<form id="lf"><label for="lu">' + T("user") + '</label><input type="text" id="lu" autocomplete="username" autocapitalize="none" spellcheck="false">' +
-      '<label for="lp">' + T("pass") + '</label><input type="password" id="lp" autocomplete="current-password">' +
-      '<label class="chk"><input type="checkbox" id="lr"> ' + T("stay") + '</label><div class="acts"><button class="btn wide" id="lb">' + T("signin") + "</button></div></form>" +
-      '<div class="note">' + T("no_acct") + "</div></div>";
-    $("#lf").onsubmit = function (e) {
-      e.preventDefault(); var b = $("#lb"); busy(b, true);
-      API.call("login", {user: $("#lu").value.trim(), pass: $("#lp").value, remember: $("#lr").checked}).then(function (r) {
-        API.setToken(r.token, r.user, $("#lr").checked, r.role); S.loaded = false; S.tab = "inbox"; render();
-      }).catch(function (e) { busy(b, false); $("#lp").value = ""; toast(e.message, "bad"); });
-    };
   }
 
   /* ---------- inbox ---------- */
@@ -139,7 +118,7 @@
     re: function (x) { decide(x, x.status == "Approved" ? "Rejected" : "Approved"); },
     note: function (x, b) {
       busy(b, true);
-      API.call("absNote", {ref: x.ref}).then(function (r) { busy(b, false); dialog(T("note") + " · " + esc(x.ref), '<img src="' + r.data + '" alt="" style="max-width:100%;border-radius:8px">', [{label: T("close"), cls: "alt"}]); })
+      API.call("note", {ref: x.ref}).then(function (r) { busy(b, false); dialog(T("note") + " · " + esc(x.ref), '<img src="' + r.data + '" alt="" style="max-width:100%;border-radius:8px">', [{label: T("close"), cls: "alt"}]); })
         .catch(function (e) { busy(b, false); toast(e.message, "bad"); });
     }
   };
@@ -152,7 +131,7 @@
       [{label: T("cancel"), cls: "alt"}, {label: st == "Approved" ? "✓ " + T("approve") : T("reject"), cls: st == "Approved" ? "ok" : "bad", click: function (dd, b) {
         if (st == "Rejected" && $("#dc", dd).value.trim().length < 3) return toast(T("why_needed"), "bad");
         busy(b, true);
-        API.call("absDecide", {ref: x.ref, status: st, comment: $("#dc", dd).value.trim()}).then(function () {
+        API.call("decide", {ref: x.ref, status: st, comment: $("#dc", dd).value.trim()}).then(function () {
           x.status = st; x.comment = $("#dc", dd).value.trim(); x.decidedBy = S.me; x.decidedAt = new Date().toISOString().replace("T", " ").slice(0, 16);
           dd.close(); toast(T("saved"), "ok"); draw();
         }).catch(function (e) { busy(b, false); toast(e.message, "bad"); });
@@ -207,106 +186,37 @@
 
   /* ---------- settings: Telegram + class teachers ---------- */
   function settingsUI() {
-    $("#main").innerHTML = '<div class="grid agrid"><div class="card"><h2>📨 Telegram</h2><div id="tgb"></div></div>' +
+    $("#main").innerHTML = '<div class="grid agrid"><div class="card"><h2>📨 Telegram</h2>' +
+      (S.tg ? "<p>✅ " + T("tg_on_p") + "</p>" : "<p>" + T("tg_hint") + " " + T("tg_how") + "</p>") +
+      '<div class="acts"><a class="btn ' + (S.tg ? "alt" : "tg") + '" href="profile.html#notify">' + (S.tg ? T("tg_manage") : "✈ " + T("tg_connect")) + "</a></div></div>" +
       '<div class="card"><h2>' + T("acct") + "</h2><p>" + T("signed_p", {u: esc(S.me), r: T(S.role == "admin" ? "r_admin" : "r_teacher")}) + "</p>" +
       (S.mine ? "<p>" + T("my_cls") + ": <b>" + (S.mine.length ? esc(S.mine.join(", ")) : "—") + "</b></p>" : "<p>" + T("all_cls_p") + "</p>") +
-      '<div class="acts"><button class="btn alt" id="so">' + T("signout") + '</button><a class="btn alt" href="/portal/cert-desk.html">🎓 ' + T("cert_desk") + "</a></div></div>" +
-      (S.role == "admin" ? '<div class="card wide2"><h2>' + T("cls_h") + '</h2><p class="hint">' + T("cls_p") + '</p><div id="clt"><span class="spin"></span></div></div>' +
-        '<div class="card"><h2>👔 ' + T("adm_h") + '</h2><p class="hint">' + T("adm_p") + '</p><div id="wtl"><span class="spin"></span></div></div>' +
-        '<div class="card"><h2>🤖 ' + T("bot_h") + '</h2><div id="botb"><span class="spin"></span></div></div>' : "") + "</div>";
-    $("#so").onclick = function () { var t = API.token(); API.forget(); if (t) fetch(CFG.api, {method: "POST", headers: {"Content-Type": "text/plain;charset=utf-8"}, body: JSON.stringify({action: "logout", token: t})}).catch(function () {}); S.loaded = false; render(); };
-    tgUI();
+      '<div class="acts"><a class="btn alt" href="/absence/" target="_blank" rel="noopener">📝 ' + T("parent_form") + "</a></div></div>" +
+      (S.role == "admin" ? '<div class="card wide2"><h2>' + T("cls_h") + '</h2><p class="hint">' + T("cls_p2") + '</p><div id="clt"><span class="spin"></span></div></div>' : "") + "</div>";
     if (S.role == "admin") classUI();
   }
-  function tgUI() {
-    var b = $("#tgb");
-    if (!S.bot) { b.innerHTML = '<div class="note warn">' + T("tg_nobot") + "</div>"; return; }
-    if (S.tg) {
-      b.innerHTML = "<p>✅ " + T("tg_on", {b: "@" + esc(S.bot)}) + '</p><div class="acts"><button class="btn alt sm" id="tgoff">' + T("tg_off") + "</button></div>";
-      $("#tgoff").onclick = function () { API.call("absTgOff").then(function () { S.tg = false; tgUI(); }); };
-      return;
-    }
-    b.innerHTML = "<ol class=\"tgsteps\"><li>" + T("tg_s1") + "</li><li>" + T("tg_s2", {b: "@" + esc(S.bot)}) + "</li><li>" + T("tg_s3") + "</li></ol>" +
-      '<div class="acts"><button class="btn tg" id="tg1">✈ ' + T("tg_connect") + '</button><button class="btn alt" id="tg2" disabled>' + T("tg_check") + "</button></div>";
-    $("#tg1").onclick = function () {
-      var w = window.open("about:blank", "_blank");
-      API.call("absTgLink").then(function (r) { if (w) w.location = r.url; else location.href = r.url; $("#tg2").disabled = false; })
-        .catch(function (e) { if (w) w.close(); toast(e.message == "no_bot" ? T("tg_nobot") : e.message, "bad"); });
-    };
-    $("#tg2").onclick = function () {
-      var x = this; busy(x, true);
-      API.call("absTgCheck").then(function (r) { busy(x, false); if (r.linked) { S.tg = true; toast(T("tg_done"), "ok"); tgUI(); } else toast(T("tg_wait"), "bad"); })
-        .catch(function (e) { busy(x, false); toast(e.message, "bad"); });
-    };
-  }
-  function shareDialog(title, intro, url, text) {
-    dialog(title, "<p>" + intro + '</p><input readonly class="invurl" value="' + esc(url) + '" onclick="this.select()">',
-      [{label: "✈️ " + T("share_tg"), click: function () { window.open("https://t.me/share/url?url=" + encodeURIComponent(url) + "&text=" + encodeURIComponent(text), "_blank"); }},
-       {label: "📋 " + T("copy"), cls: "alt", click: function () { var m = text + "\n" + url; (navigator.clipboard ? navigator.clipboard.writeText(m) : Promise.reject()).then(function () { toast(T("copied"), "ok"); }).catch(function () { $(".invurl").select(); document.execCommand("copy"); toast(T("copied"), "ok"); }); }},
-       {label: T("close"), cls: "alt", click: function (d) { d.close(); classUI(); }}]);
-  }
-  function adminUI(r) {
-    var w = r.watchers || [];
-    $("#wtl").innerHTML = (w.length ? '<ul class="wl">' + w.map(function (x) { return '<li><span>✅ <b>' + esc(x.name) + '</b> <small class="hint">' + esc(x.since) + '</small></span><button type="button" class="btn sm alt" data-wrm="' + esc(x.id) + '">' + T("remove") + "</button></li>"; }).join("") + "</ul>" : '<p class="hint">' + T("adm_none") + "</p>") +
-      '<div class="acts"><button type="button" class="btn sm" id="w-inv">🔗 ' + T("adm_inv") + "</button></div>";
-    $("#w-inv").onclick = function () { var b = this; busy(b, true); API.call("absWatchInvite").then(function (x) { busy(b, false); shareDialog(T("adm_inv"), T("adm_p2"), x.url, T("adm_msg")); }).catch(function (e) { busy(b, false); toast(e.message, "bad"); }); };
-    $$("[data-wrm]").forEach(function (b) { b.onclick = function () { if (!confirm(T("remove") + "?")) return; busy(b, true); API.call("absWatchRemove", {id: b.dataset.wrm}).then(function () { classUI(); }).catch(function (e) { busy(b, false); toast(e.message, "bad"); }); }; });
-    var pu = "https://t.me/" + r.bot + "?start=report";
-    $("#botb").innerHTML = "<p>" + T("bot_p") + '</p><input readonly class="invurl" value="' + esc(pu) + '" onclick="this.select()"><div class="acts"><a class="btn sm" href="https://t.me/share/url?url=' + encodeURIComponent(pu) + '" target="_blank" rel="noopener">✈️ ' + T("share_tg") + '</a><a class="btn sm alt" href="' + esc(pu) + '" target="_blank" rel="noopener">@' + esc(r.bot) + "</a></div>";
-  }
   function classUI() {
-    API.call("absSetup").then(function (r) {
-      var users = r.users, cls = Object.keys(HEADS);
-      if (!r.bot) { $("#clt").innerHTML = $("#wtl").innerHTML = $("#botb").innerHTML = '<p class="hint">' + T("tg_nobot") + "</p>"; return; }
-      adminUI(r);
-      $("#clt").innerHTML = '<div class="scroll"><table class="bt clst"><thead><tr><th>' + T("cls") + "</th><th>" + T("head") + "</th><th>Telegram</th><th></th></tr></thead><tbody>" +
+    API.call("setup").then(function (r) {
+      var cls = Object.keys(HEADS), extra = Object.keys(r.heads).filter(function (c) { return cls.indexOf(c) < 0; });
+      cls = cls.concat(extra);
+      $("#clt").innerHTML = '<div class="scroll"><table class="bt clst"><thead><tr><th>' + T("cls") + "</th><th>" + T("head") + "</th><th>" + T("acc") + "</th><th>Telegram</th></tr></thead><tbody>" +
         cls.map(function (c) {
-          var x = r.classes[c] || {};
-          return "<tr><td><b>" + esc(c) + "</b></td><td>" + esc(HEADS[c]) + "</td><td>" +
-            (x.tg ? '<span class="tgok">✅<span class="tgl"> ' + esc(x.tgName || T("linked")) + "</span></span>" : '<span class="tgno">—<span class="tgl"> ' + T("not_linked") + "</span></span>") + '</td><td class="tga">' +
-            '<button type="button" class="btn sm" data-inv="' + esc(c) + '">🔗 ' + T("inv") + "</button>" +
-            (x.tg ? '<button type="button" class="btn sm alt" data-unl="' + esc(c) + '">' + T("unlink") + "</button>" : "") + "</td></tr>";
+          var who = r.heads[c] || [];
+          return "<tr><td><b>" + esc(c) + "</b></td><td>" + esc(HEADS[c] || "—") + "</td><td>" +
+            (who.length ? '<span class="tgok">✅ ' + who.map(function (w) { return esc(w.name); }).join(", ") + "</span>" : '<span class="tgno">— ' + T("no_acc") + "</span>") + "</td><td>" +
+            (who.some(function (w) { return w.tg; }) ? '<span class="tgok">✅</span>' : '<span class="tgno">—</span>') + "</td></tr>";
         }).join("") + "</tbody></table></div>" +
-        (r.auto ? "" : '<p class="hint">ℹ️ ' + T("auto_off") + "</p>") +
-        '<details class="adv"><summary>' + T("adv") + '</summary><div class="scroll"><table class="bt"><thead><tr><th>' + T("cls") + "</th><th>" + T("desk_user") + "</th></tr></thead><tbody>" +
-        cls.map(function (c) {
-          var cur = (r.classes[c] || {}).user || "";
-          return "<tr><td><b>" + esc(c) + '</b></td><td><select data-c="' + esc(c) + '"><option value="">—</option>' + users.map(function (x) { return '<option value="' + esc(x.n) + '"' + (x.n == cur ? " selected" : "") + ">" + esc(x.n) + (x.tg ? " ✅" : "") + "</option>"; }).join("") + "</select></td></tr>";
-        }).join("") + "</tbody></table></div>" +
-        '<div class="acts"><button class="btn" id="cls-s">' + T("save") + "</button></div></details>" +
-        '<p class="hint">' + T("cls_note") + "</p>" +
-        (r.book ? '<div class="acts"><a class="btn alt" href="' + esc(r.book) + '" target="_blank" rel="noopener">' + T("sheet") + " ↗</a></div>" : "");
-      $("#cls-s").onclick = function () {
-        var b = this; busy(b, true);
-        API.call("absSetup", {classes: cls.map(function (c) { return {cls: c, teacher: HEADS[c], user: $('select[data-c="' + c + '"]').value}; })})
-          .then(function () { busy(b, false); toast(T("saved"), "ok"); S.loaded = false; load(); }).catch(function (e) { busy(b, false); toast(e.message, "bad"); });
-      };
-      $$("[data-inv]").forEach(function (b) { b.onclick = function () {
-        var c = b.dataset.inv; busy(b, true);
-        API.call("absInvite", {cls: c, teacher: HEADS[c]}).then(function (x) {
-          busy(b, false);
-          var msg = T("inv_msg", {c: c}) + "\n" + x.url;
-          dialog(T("inv_h", {c: esc(c)}), "<p>" + T("inv_p", {t: esc(HEADS[c] || c), c: esc(c)}) + '</p><input readonly class="invurl" value="' + esc(x.url) + '" onclick="this.select()">',
-            [{label: "✈️ " + T("share_tg"), click: function () { window.open("https://t.me/share/url?url=" + encodeURIComponent(x.url) + "&text=" + encodeURIComponent(T("inv_msg", {c: c})), "_blank"); }},
-             {label: "📋 " + T("copy"), cls: "alt", click: function () { (navigator.clipboard ? navigator.clipboard.writeText(msg) : Promise.reject()).then(function () { toast(T("copied"), "ok"); }).catch(function () { $(".invurl").select(); document.execCommand("copy"); toast(T("copied"), "ok"); }); }},
-             {label: T("close"), cls: "alt", click: function (d) { d.close(); classUI(); }}]);
-        }).catch(function (e) { busy(b, false); toast(e.message, "bad"); });
-      }; });
-      $$("[data-unl]").forEach(function (b) { b.onclick = function () {
-        var c = b.dataset.unl;
-        if (!confirm(T("unlink_q", {c: c}))) return;
-        busy(b, true);
-        API.call("absUnlink", {cls: c}).then(function () { toast(T("saved"), "ok"); classUI(); }).catch(function (e) { busy(b, false); toast(e.message, "bad"); });
-      }; });
+        '<p class="hint">' + T("cls_note2") + '</p><div class="acts"><a class="btn alt" href="admin.html">' + T("to_admin") + "</a></div>";
     }).catch(function (e) { $("#clt").innerHTML = '<p class="hint">' + esc(e.message) + "</p>"; });
   }
 
-
   document.addEventListener("DOMContentLoaded", function () {
-    $("#ui-lang").onchange = function () { UI = this.value; LS.set("desk_ui", UI); render(); };
-    if (/^#AB-\d{4}-\d{4}$/.test(location.hash)) S.filter = "All";   // opened from a Telegram message
-    render();
-    setInterval(function () { if (!document.hidden && API.token() && S.loaded && !document.querySelector("dialog[open]") && !/INPUT|TEXTAREA|SELECT/.test((document.activeElement || {}).tagName || "")) load(); }, 60000);
-    window.addEventListener("hashchange", function () { S.tab = "inbox"; S.filter = "All"; draw(); });
+    if (/^#AB-\d{4}-\d{4}$/.test(location.hash)) S.filter = "All";   // opened from a notice
+    (window.DESK_READY || Promise.resolve(true)).then(function (me) {
+      if (!me) return;
+      render();
+      setInterval(function () { if (!document.hidden && S.loaded && !document.querySelector("dialog[open]") && !/INPUT|TEXTAREA|SELECT/.test((document.activeElement || {}).tagName || "")) load(); }, 60000);
+      window.addEventListener("hashchange", function () { S.tab = "inbox"; S.filter = "All"; draw(); });
+    });
   });
 })();

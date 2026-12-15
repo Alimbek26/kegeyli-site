@@ -109,7 +109,7 @@ create policy "student reads own tracks" on public.cert_tracks for select to aut
 
 -- ---------- 3. reminders ----------
 create or replace function public.cert_subject_name(k text)
-returns text language sql immutable as $$
+returns text language sql immutable set search_path = '' as $$
   select case k when 'ma' then 'Matematika' when 'en' then 'Ingliz tili' when 'fiz' then 'Fizika' when 'kim' then 'Ximiya'
     when 'bio' then 'Biologiya' when 'tar' then 'Tariyx' when 'geo' then 'Geografiya' when 'kaa' then 'Qaraqalpaq tili'
     when 'uz' then 'Ózbek tili' when 'ru' then 'Rus tili' when 'ielts' then 'IELTS' when 'sat' then 'SAT' else coalesce(k, '') end;

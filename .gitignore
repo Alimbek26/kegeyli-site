@@ -30,5 +30,6 @@
 __pycache__/
 _src/portal_import/out/
 /portal/cert-desk.html
+/portal/absence-desk.html
 !/CHANGELOG.md
 !/CLAUDE.md
