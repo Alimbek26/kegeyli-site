@@ -18,6 +18,9 @@
  * Every school day at 08:00 class teachers get their class's absences of the day and the admins the whole school
  * (abqMorningAuto_, from abqAuto_).
  *
+ * A class teacher (or a bot admin) can mark a pupil who did not come today: /kelmedi or the button under the
+ * morning list → pupil → reason (abqMarkButton_).
+ *
  * Setup (once): the website admin opens the door in the database, then run abqSetup from the editor. It makes
  * the bot's secret key, registers it and keeps it in the script property ABQ_KEY. Nothing works without it.
  */
@@ -222,12 +225,12 @@ function abqMorningSend_(items, today) {
     const want = abqNorm_(ABQ_HEADS[c]);
     getTeachers_().filter((t) => t.tgId && t.role !== 'admin' && want && abqNorm_(t.name) === want).forEach((t) => {
       send_(t.tgId, '📅 <b>' + esc_(c) + '</b> · ' + abqDM_(today) + '\nBúgin kelmeydi yamasa keshigedi: <b>' + by[c].length + '</b>\n\n' +
-        by[c].map(abqDayLine_).join('\n') + (by[c].some((r) => r.status === 'New') ? foot : ''));
+        by[c].map(abqDayLine_).join('\n') + (by[c].some((r) => r.status === 'New') ? foot : ''), ABQ_MARK_KB_);
     });
   });
   const all = '📅 <b>Mektep boyınsha kelmewler</b> · ' + abqDM_(today) + '\nJámi: <b>' + items.length + '</b>\n\n' +
     classes.map((c) => '<b>' + esc_(c) + '</b> (' + by[c].length + ')\n' + by[c].map(abqDayLine_).join('\n')).join('\n\n') + (wait ? foot : '');
-  getAdmins_().forEach((a) => send_(a.tgId, all));
+  getAdmins_().forEach((a) => send_(a.tgId, all, ABQ_MARK_KB_));
 }
 
 /* ---------- hooks ---------- */
@@ -242,9 +245,16 @@ function abqParentRows_(markup) {
 /** Code.gs handleUpdate_: a typed answer inside an absence conversation. True when handled here. */
 function abqPrivate_(m) {
   const chatId = m.chat.id;
+  const text = String(m.text || '').trim();
+  if (/^\/(kelmedi|absent)(@\w+)?$/i.test(text)) { // a class teacher marks a pupil who did not come
+    const teacher = identify_(m.from);
+    if (!teacher || !abqKey_()) return false;
+    abqSetState_(chatId, null);
+    abqMarkStart_(chatId, teacher, null);
+    return true;
+  }
   const st = abqState_(chatId);
   if (!st) return false;
-  const text = String(m.text || '').trim();
   if (!text || text.charAt(0) === '/' || matchButton_(text)) { abqSetState_(chatId, null); return false; } // a command or a menu button ends it
   const t = abqT_();
   if (st.step === 'why') { // a class teacher writes why the request is not accepted
@@ -279,6 +289,8 @@ function abqCallback_(q, parts, edit) {
   const chatId = q.message.chat.id;
   const kind = parts[1];
   if (kind === 'ok' || kind === 'no') return abqTeacherButton_(q, parts, edit);
+  if (kind === 'x' && findTeacherByTg_(q.from.id)) { abqSetState_(chatId, null); return edit('Biykar etildi.'); }
+  if (kind === 'm' || kind === 'mc' || kind === 'mp' || kind === 'mt') return abqMarkButton_(q, parts, edit);
   if (findTeacherByTg_(q.from.id) && !spParentRows_(q.from.id).length) return;
   useLangOf_(null, q.from, chatId);
   const t = abqT_();
@@ -369,6 +381,73 @@ function abqDecide_(chatId, from, ref, cls, status, comment, mid) {
   if (res.ok) {
     if (!mid || status === 'Rejected') send_(chatId, line + ' · ' + esc_(r.ref));
     if (abqTell_(r)) abqCall_('abs_bot_ack', { p_sent: [], p_told: [r.ref] });
+  }
+}
+
+/* ---------- class teacher marks a pupil who did not come (/kelmedi, or the button under the morning list) ---------- */
+
+const ABQ_MARK_KB_ = { inline_keyboard: [[{ text: '➕ Kelmegendi belgilew', callback_data: 'ka:m' }]] };
+const ABQ_MARK_TYPES_ = { unknown: '❓ Sebepsiz', sick: '🤒 Awırıw', family: '👪 Shańaraq sebebi', late: '⏰ Keshikti' };
+
+/** Classes a teacher may mark: every class for a bot admin, the own class for a class teacher. */
+function abqMarkClasses_(teacher) {
+  const have = spClasses_(spStudents_().map((s) => ({ cls: String(s.cls).toUpperCase() })));
+  if (teacher.role === 'admin') return have;
+  const me = abqNorm_(teacher.name);
+  return have.filter((c) => ABQ_HEADS[c] && abqNorm_(ABQ_HEADS[c]) === me);
+}
+function abqMarkStart_(chatId, teacher, edit) {
+  const say = (text, kb) => (edit ? edit(text, kb) : send_(chatId, text, kb));
+  const cls = abqMarkClasses_(teacher);
+  if (!cls.length) return say('Bul buyrıq klass basshıları ushın.');
+  if (cls.length === 1) return abqMarkPupils_(chatId, cls[0], edit);
+  const rows = [];
+  for (let i = 0; i < cls.length; i += 4) rows.push(cls.slice(i, i + 4).map((c) => ({ text: c, callback_data: 'ka:mc:' + c })));
+  rows.push([{ text: '✖ Biykar etiw', callback_data: 'ka:x' }]);
+  return say('Qaysı klass?', { inline_keyboard: rows });
+}
+function abqMarkPupils_(chatId, cls, edit) {
+  const say = (text, kb) => (edit ? edit(text, kb) : send_(chatId, text, kb));
+  const list = spStudents_().filter((s) => String(s.cls).toUpperCase() === cls);
+  if (!list.length) return say(esc_(cls) + ': oqıwshılar dizimi tabılmadı.');
+  const rows = [];
+  for (let i = 0; i < list.length; i += 2) rows.push(list.slice(i, i + 2).map((s) => ({ text: s.name, callback_data: 'ka:mp:' + s.row })));
+  rows.push([{ text: '✖ Biykar etiw', callback_data: 'ka:x' }]);
+  return say('<b>' + esc_(cls) + '</b> · búgin kim kelmedi?', { inline_keyboard: rows });
+}
+function abqMarkButton_(q, parts, edit) {
+  const chatId = q.message.chat.id;
+  const teacher = identify_(q.from);
+  if (!teacher) return;
+  const kind = parts[1];
+  if (kind === 'm') return abqMarkStart_(chatId, teacher, null);
+  if (kind === 'mc') {
+    const cls = String(parts[2] || '').toUpperCase();
+    if (!abqMay_(teacher, cls)) return;
+    return abqMarkPupils_(chatId, cls, edit);
+  }
+  if (kind === 'mp') {
+    const s = spStudents_().find((x) => x.row === Number(parts[2]));
+    if (!s) return edit('Oqıwshı tabılmadı. Qaytadan baslań: /kelmedi');
+    const cls = String(s.cls).toUpperCase();
+    if (!abqMay_(teacher, cls)) return;
+    abqSetState_(chatId, { step: 'mark', cls: cls, student: s.name });
+    return edit('👤 <b>' + esc_(s.name) + '</b> · ' + esc_(cls) + '\n\nSebebi?', { inline_keyboard: [
+      [{ text: ABQ_MARK_TYPES_.unknown, callback_data: 'ka:mt:unknown' }, { text: ABQ_MARK_TYPES_.sick, callback_data: 'ka:mt:sick' }],
+      [{ text: ABQ_MARK_TYPES_.family, callback_data: 'ka:mt:family' }, { text: ABQ_MARK_TYPES_.late, callback_data: 'ka:mt:late' }],
+      [{ text: '✖ Biykar etiw', callback_data: 'ka:x' }],
+    ] });
+  }
+  if (kind === 'mt') {
+    const st = abqState_(chatId);
+    if (!st || st.step !== 'mark' || !ABQ_MARK_TYPES_[parts[2]]) return edit('Waqıt ótip ketti. Qaytadan baslań: /kelmedi');
+    if (!abqMay_(teacher, st.cls)) return;
+    abqSetState_(chatId, null);
+    const res = abqCall_('abs_bot_mark', { p_class: st.cls, p_student: st.student, p_type: parts[2], p_name: shortName_(teacher.name) });
+    const head = '👤 <b>' + esc_(st.student) + '</b> · ' + esc_(st.cls) + '\n';
+    if (res.error === 'exists') return edit(head + 'Búgin ushın aldın belgilengen: ' + (ABQ_TYPE_[res.req.type] || res.req.type) + (res.req.status === 'New' ? ' ⏳' : ''), ABQ_MARK_KB_);
+    if (!res.ok) return edit(head + 'Saqlanbadı. Keyinirek qaytadan urınıp kóriń.');
+    return edit(head + '✅ Búgin kelmedi dep belgilendi: ' + ABQ_MARK_TYPES_[parts[2]] + '\n<i>' + esc_(res.req.ref) + '</i>', ABQ_MARK_KB_);
   }
 }
 
