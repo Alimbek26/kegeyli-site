@@ -2,6 +2,18 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-15 (35): Parents can install the absence form like an app
+- The page kegeyliqm.uz/absence/ (and its English, Uzbek and Russian versions) shows a card "Kelmew arzası" with an
+  **"Ornatıw"** button. Installed, it is its own app with a red calendar icon that opens the form full screen, in the
+  language it was installed from. It is separate from the school website app (timetable) and from the staff app.
+- Android / Chrome: one tap. iPhone and Telegram's built-in browser: the card shows the steps. A closed card stays
+  closed; the link "📲 Bul betti qosımsha sıpatında ornatıw" at the bottom of the page brings it back.
+- As before, the phone remembers the parent's name, phone, child and earlier requests with the teacher's answer.
+- It needs internet, and no notification comes when the teacher answers (the bot is for that).
+- New: `files/absence-app/` (icons, pictures), one `absence/app.webmanifest` per language made at build time,
+  test `portal/tests/ui/check_absence_site.py`. No database changes. "What's new" entry added.
+- How to check: on a phone open kegeyliqm.uz/absence/ in Chrome → "Ornatıw" → the red icon appears on the home screen.
+
 ## 2026-12-15 (34): Absence requests desk can be installed like an app
 - The page Kelmew arzaları (portal) has an **"Install app"** button at the top (on phones a ⬇ icon) and, the first time,
   a card under the title. Installed, it is its own app "Kelmew arzaları" with its own icon (a calendar with a cross),

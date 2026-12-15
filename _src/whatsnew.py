@@ -20,6 +20,12 @@ DESC = L("Mektep saytındaǵı eń sońǵı jańalıqlar: jańa betler, jańalı
 
 # (date, link sub ("#search" opens the search), title x4, text x4)
 UPDATES = [
+ ("2026-12-15", "absence/",
+  L("Kelmew arzasın telefonǵa qosımsha sıpatında ornatıwǵa boladı", "The absence form can be installed on your phone like an app", "Kelmaslik arizasini telefonga ilova sifatida o‘rnatish mumkin", "Форму заявки об отсутствии можно установить на телефон как приложение"),
+  L("«Sabaqqa kelmewdi xabarlaw» betinde «Ornatıw» túymesin basıń: bas ekranda óz belgishesi payda boladı hám forma bir basıwda ashıladı. Atıńız, balańız hám aldınǵı arzalarıńız telefonda este qaladı.",
+    "On the “Report an absence” page press “Install”: it gets its own icon on the home screen and the form opens in one tap. Your name, your child and your earlier requests are remembered on the phone.",
+    "«Darsga kelmaslikni xabar qilish» sahifasida «O‘rnatish» tugmasini bosing: bosh ekranda o‘z belgisi paydo bo‘ladi va shakl bir bosishda ochiladi. Ismingiz, farzandingiz va avvalgi arizalaringiz telefonda eslab qolinadi.",
+    "На странице «Сообщить об отсутствии» нажмите «Установить»: на главном экране появится свой значок, и форма будет открываться в одно касание. Ваше имя, ребёнок и прежние заявки запоминаются на телефоне.")),
  ("2026-12-15", "news/archive/",
   L("Jańalıqlar arxivi jańa dizaynda hám 4 tilde", "News archive: new design, now in 4 languages", "Yangiliklar arxivi yangi dizaynda va 4 tilda", "Архив новостей: новый дизайн и 4 языка"),
   L("Telegram kanalımızdaǵı 1900 den aslam jańalıq endi basqa jańalıqlar menen birdey kóriniste: úlken súwret, kategoriya, bólisiw túymeleri, qarańǵı rejim hám til almastırıw. 1100 den aslam mektep jańalıǵı, 2022-jıldan baslap, 4 tilge awdarıldı; qalǵanları originalında turıptı.",

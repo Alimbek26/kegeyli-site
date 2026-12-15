@@ -100,9 +100,36 @@ T = {
  "comment": L("Klass basshısınıń juwabı", "Class teacher’s reply", "Sinf rahbarining javobi", "Ответ классного руководителя"),
  "forget": L("Bul tizimdi óshiriw", "Clear this list", "Bu ro‘yxatni o‘chirish", "Очистить список"),
  "soon": L("Onlayn arza tez arada iske túsedi. Házirshe klass basshısına qońıraw etiń.", "Online requests are coming soon. For now, please call the class teacher.", "Onlayn ariza tez orada ishga tushadi. Hozircha sinf rahbariga qo‘ng‘iroq qiling.", "Онлайн-заявки скоро заработают. Пока позвоните классному руководителю."),
+ "app_name": L("Kelmew arzası", "Absence request", "Kelmaslik arizasi", "Заявка об отсутствии"),
+ "app_promo": L("Bul betti telefonıńızǵa qosımsha sıpatında ornatıń: bir basıwda ashıladı, atıńız hám aldınǵı arzalarıńız este qaladı.", "Put this page on your phone like an app: one tap to open, your name and earlier requests are remembered.", "Bu sahifani telefoningizga ilova sifatida o‘rnating: bir bosishda ochiladi, ismingiz va avvalgi arizalaringiz eslab qolinadi.", "Установите эту страницу на телефон как приложение: открывается в одно касание, ваше имя и прежние заявки запоминаются."),
+ "app_go": L("Ornatıw", "Install", "O‘rnatish", "Установить"),
+ "app_later": L("Keyin", "Later", "Keyinroq", "Позже"),
+ "app_done": L("Qosımsha ornatıldı ✓", "The app is installed ✓", "Ilova o‘rnatildi ✓", "Приложение установлено ✓"),
+ "app_how": L("Qalay ornatıladı", "How to install", "Qanday o‘rnatiladi", "Как установить"),
+ "app_i1": L("Brauzerdegi «Bólisiw» (Поделиться) túymesin basıń", "Tap the Share button in the browser", "Brauzerdagi «Ulashish» (Поделиться) tugmasini bosing", "Нажмите кнопку «Поделиться» в браузере"),
+ "app_i2": L("«На экран „Домой“» (Add to Home Screen) qatarın saylań", "Choose “Add to Home Screen”", "«На экран „Домой“» (Add to Home Screen) qatorini tanlang", "Выберите «На экран „Домой“»"),
+ "app_i3": L("«Добавить» (Add) túymesin basıń", "Tap “Add”", "«Добавить» (Add) tugmasini bosing", "Нажмите «Добавить»"),
+ "app_a1": L("Brauzer menyusın ashıń (⋮)", "Open the browser menu (⋮)", "Brauzer menyusini oching (⋮)", "Откройте меню браузера (⋮)"),
+ "app_a2": L("«Qosımshanı ornatıw» yamasa «Bas ekranǵa qosıw» qatarın saylań", "Choose “Install app” or “Add to Home screen”", "«Ilovani o‘rnatish» yoki «Bosh ekranga qo‘shish» qatorini tanlang", "Выберите «Установить приложение» или «Добавить на главный экран»"),
+ "app_a3": L("Bet Telegram ishinde ashılǵan bolsa, aldın onı Chrome brauzerinde ashıń.", "If this page opened inside Telegram, open it in Chrome first.", "Sahifa Telegram ichida ochilgan bo‘lsa, avval uni Chrome brauzerida oching.", "Если страница открылась внутри Telegram, сначала откройте её в Chrome."),
+ "app_link": L("📲 Bul betti qosımsha sıpatında ornatıw", "📲 Install this page like an app", "📲 Bu sahifani ilova sifatida o‘rnatish", "📲 Установить эту страницу как приложение"),
  "staff": L("Muǵallimler ushın: arzalardı kóriw →", "For teachers: see the requests →", "O‘qituvchilar uchun: arizalarni ko‘rish →", "Для учителей: заявки →"),
 }
 
+
+APP_ICONS = "/files/absence-app/"   # drawn by _src/tools/abs_icon.py (second argument: parents)
+
+
+def manifest(i, html_lang, base):
+    """The parents' app of one language: opens the form of that language. base = '/' or '/en/' ..."""
+    return {"id": base + SUB, "name": T["app_name"][i] + " · Kegeyli QM", "short_name": T["app_name"][i], "lang": html_lang, "dir": "ltr",
+            "start_url": "./?app=1", "scope": "./", "display": "standalone", "background_color": "#ffffff", "theme_color": "#0b5f78",
+            "categories": ["education"],
+            "icons": [{"src": APP_ICONS + "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+                      {"src": APP_ICONS + "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+                      {"src": APP_ICONS + "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}],
+            "screenshots": [{"src": APP_ICONS + "shot-phone-1.jpg", "sizes": "780x1688", "type": "image/jpeg", "form_factor": "narrow"},
+                            {"src": APP_ICONS + "shot-wide.jpg", "sizes": "1280x800", "type": "image/jpeg", "form_factor": "wide"}]}
 
 def body(i, lang, phone, phone_txt, students, heads):
     """students: {class: [names]}, heads: {class: class teacher name in this language}"""
@@ -140,7 +167,9 @@ def body(i, lang, phone, phone_txt, students, heads):
             f'<p class="ab-urgent">📞 {tx["urgent"]} <a href="tel:{phone}">{phone_txt}</a></p>'
             '</div>'
             f'<div class="ab-art" aria-hidden="true">{ART}</div></div>'
+            '<div class="ab-app" id="ab-app" hidden></div>'
             f'<div id="ab-status"></div><div id="ab-main">{form}</div><div id="ab-mine"></div>'
+            f'<p class="ab-staff"><button type="button" class="ab-applink" id="ab-applink" hidden>{tx["app_link"]}</button></p>'
             f'<p class="ab-staff"><a href="/absence-desk/">{tx["staff"]}</a></p>'
             f'<script>window.AB={json.dumps({"sb": supabase()[0], "key": supabase()[1], "t": tx, "students": students, "heads": heads}, ensure_ascii=False)};</script>'
             f'<script>{JS}</script>')
@@ -205,6 +234,11 @@ CSS = """<style>
 .ab-badge{font-weight:700;font-size:.8rem;border-radius:999px;padding:3px 10px;white-space:nowrap}
 .ab-New{background:#fef3c7;color:#92400e}.ab-Approved{background:#dcfce7;color:#166534}.ab-Rejected{background:#fee2e2;color:#991b1b}
 .ab-staff{margin-top:26px;font-size:.92rem}
+.ab-app{display:grid;grid-template-columns:48px minmax(0,1fr) auto;gap:10px 12px;align-items:center;border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin:0 0 18px;background:var(--card)}
+.ab-app[hidden],.ab-applink[hidden]{display:none}.ab-app img{border-radius:12px;display:block}.ab-app p{margin:0;font-size:.92rem;color:var(--soft)}.ab-app p b{display:block;color:var(--ink);font-size:1rem}
+.ab-app-x{border:0;background:transparent;color:var(--soft);font-size:1.4rem;line-height:1;cursor:pointer;width:32px;height:32px;border-radius:50%;align-self:start}
+.ab-app-a{grid-column:2/4;display:flex;gap:8px;flex-wrap:wrap}.ab-app-s{grid-column:1/4;margin:0;font-size:.92rem}.ab-app-s ol{margin:6px 0 0;padding-left:20px}.ab-app-s li{margin-bottom:4px}
+.ab-applink{border:0;background:none;padding:0;font:inherit;color:var(--teal);cursor:pointer;text-decoration:underline}
 </style>"""
 
 JS = r"""(function(){
@@ -303,4 +337,28 @@ f.addEventListener('submit',function(e){
     mine();window.scrollTo({top:$('ab-main').offsetTop-80,behavior:'smooth'});
   }).catch(function(){b.disabled=false;b.textContent=t.send;bad(null,t.e_net)});
 });
+// ---- install like an app (manifest absence/app.webmanifest of this language; labels app_*)
+(function(){
+  var box=$('ab-app'),lnk=$('ab-applink');if(!box)return;
+  var ua=navigator.userAgent||'',IOS=/iPad|iPhone|iPod/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1),ask=null,steps=false;
+  function alone(){return(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true}
+  function inst(){return alone()||LS.get('ab_app_installed','')==='1'}
+  function draw(){
+    var show=!inst()&&(LS.get('ab_app_hide','')!=='1'||steps);
+    box.hidden=!show;if(lnk)lnk.hidden=inst()||show;
+    if(!show){box.innerHTML='';return}
+    box.innerHTML='<img src="/files/absence-app/icon-192.png" width="48" height="48" alt=""><p><b>'+esc(t.app_name)+'</b>'+esc(t.app_promo)+'</p><button type="button" class="ab-app-x" id="ab-app-x" aria-label="'+esc(t.app_later)+'">×</button>'+
+      '<div class="ab-app-a"><button type="button" class="btn s" id="ab-app-go">'+esc(t.app_go)+'</button></div>'+
+      (steps&&!ask?'<div class="ab-app-s"><b>'+esc(t.app_how)+'</b><ol>'+(IOS?['app_i1','app_i2','app_i3']:['app_a1','app_a2']).map(function(k){return'<li>'+esc(t[k])+'</li>'}).join('')+'</ol>'+(IOS?'':esc(t.app_a3))+'</div>':'');
+    $('ab-app-x').onclick=function(){LS.set('ab_app_hide','1');steps=false;draw()};
+    $('ab-app-go').onclick=function(){
+      var p=ask;if(!p){steps=true;draw();return}
+      Promise.resolve(p.prompt()).then(function(){return p.userChoice}).then(function(r){if(r&&r.outcome=='accepted'){ask=null;LS.set('ab_app_installed','1');draw()}}).catch(function(){});
+    };
+  }
+  if(lnk)lnk.onclick=function(){LS.del('ab_app_hide');steps=!ask;draw();box.scrollIntoView({block:'center',behavior:'smooth'})};
+  window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();ask=e;LS.set('ab_app_installed','0');draw()});
+  window.addEventListener('appinstalled',function(){ask=null;LS.set('ab_app_installed','1');draw()});
+  draw();
+})();
 })();"""

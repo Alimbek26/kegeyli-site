@@ -1257,6 +1257,16 @@ def teacher_cards(lang, up):
             f"if(c.tg)h+='<a class=\"tca tg\" href=\"https://t.me/'+e(c.tg)+'\" rel=\"noopener\" target=\"_blank\" aria-label=\"Telegram\">{_sv(_TP.I_TG).replace(chr(34), chr(92) + chr(34))}</a>';"
             "a.querySelector('.tcacts').insertAdjacentHTML('afterbegin',h)})});</script>")
 
+def _app_head(up, lang, sub):
+    """Which installable app a page belongs to: the parents' absence form is its own app, every other page the site app."""
+    if sub == ABS.SUB:
+        return (f'<link rel="apple-touch-icon" href="{ABS.APP_ICONS}apple-touch-icon.png">\n<link rel="manifest" href="app.webmanifest">\n'
+                f'<meta name="apple-mobile-web-app-capable" content="yes">\n<meta name="mobile-web-app-capable" content="yes">\n'
+                f'<meta name="apple-mobile-web-app-title" content="{ABS.T["app_name"][ORDER.index(lang)]}">')
+    return (f'<link rel="apple-touch-icon" href="{up}logo-512.png">\n<link rel="manifest" href="{up}{path(lang)}manifest.webmanifest">\n'
+            '<meta name="apple-mobile-web-app-capable" content="yes">\n<meta name="apple-mobile-web-app-title" content="Kegeyli QM">')
+
+
 def page(lang, sub=""):
     t = T[lang]; i = LI[lang]; url = DOMAIN + path(lang) + sub
     here = path(lang) + sub
@@ -1640,10 +1650,7 @@ def page(lang, sub=""):
 <link rel="icon" type="image/png" sizes="48x48" href="{up}favicon-48.png">
 <link rel="icon" type="image/png" sizes="96x96" href="{up}favicon-96.png">
 <link rel="icon" type="image/png" href="{up}logo.png">
-<link rel="apple-touch-icon" href="{up}logo-512.png">
-<link rel="manifest" href="{up}{path(lang)}manifest.webmanifest">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Kegeyli QM">
+{_app_head(up, lang, sub)}
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Inter:wght@400;600&display=swap&subset=cyrillic,latin-ext" rel="stylesheet" media="print" onload="this.media='all'">
@@ -2053,6 +2060,9 @@ for l in ORDER:
            "display": "standalone", "background_color": "#ffffff", "theme_color": "#0b5f78",
            "icons": [{"src": "/logo.png", "sizes": "192x192", "type": "image/png"}, {"src": "/logo-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"}, {"src": "/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}]}
     open(os.path.join(ROOT, path(l), "manifest.webmanifest"), "w", encoding="utf-8").write(json.dumps(man, ensure_ascii=False, indent=1))
+    os.makedirs(os.path.join(ROOT, path(l), ABS.SUB), exist_ok=True)   # the parents' absence form is its own installable app
+    open(os.path.join(ROOT, path(l), ABS.SUB, "app.webmanifest"), "w", encoding="utf-8").write(
+        json.dumps(ABS.manifest(ORDER.index(l), T[l]["html_lang"], "/" + path(l)), ensure_ascii=False, indent=1))
 json.dump(TT, open(os.path.join(ROOT, "timetable.json"), "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
 json.dump(CHG.upcoming(), open(os.path.join(ROOT, "changes.json"), "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
 for _f in os.listdir(ROOT):

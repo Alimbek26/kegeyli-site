@@ -326,6 +326,11 @@ the database schema or deleting data. Never commit secrets. Keep CHANGELOG.md up
   `abd-app-hide`): header button `#aba-btn`, one-time card `#aba-promo`, sheet with one Install button when the browser gives
   `beforeinstallprompt`, steps otherwise; number of new requests on the app icon (`setAppBadge`); registers `portal/sw.js`.
   The desk needs internet (requests are never kept on the device).
+  Parents' app (15 Dec 2026, no SQL): the form page is its own installable app in each language: `<lang>/absence/app.webmanifest`
+  (written by build.py from `ABS.manifest()`, id `/<lang>/absence/`, scope the absence/ folder); `_app_head()` in build.py gives
+  the form page this manifest instead of the site's; icons + pictures `files/absence-app/` (`_src/tools/abs_icon.py … parents`,
+  pictures by the test with `MAKE_APP_SHOTS=1`); install card `#ab-app` + link `#ab-applink` at the end of `JS` in absence.py
+  (labels `app_*`, local saves `ab_app_installed` / `ab_app_hide`). Test `portal/tests/ui/check_absence_site.py` (needs a build).
   The old Apps Script (`_src/certs/Absence.gs`, `AbsBot.gs`, Google Sheet "Kegeyli QM – Absences") is no longer used; its bot
   @kegeyliqm_absence_bot was deleted by the owner.
   **In the qatnas bot** (15 Dec 2026, deployment versions 71–72): file `Absence.gs` in the Check-in bot project, copy in
