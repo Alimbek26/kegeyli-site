@@ -1,11 +1,14 @@
-# Site watchdog: every 10 minutes looks at the live website (pages, links, live data, certificate, last build)
+# Site watchdog: twice an hour and after every site build looks at the live website (pages, links, live data, certificate, last build)
 # and keeps ONE issue with the label "site-watch" listing what is broken (closed by itself when all is well).
 # Plain checks, no AI: see _src/watch.py. The Claude "fixer" agent (_src/agents/site-fixer.md) reads that issue.
 # GitHub may start a scheduled run a few minutes late when its servers are busy; that is normal.
 name: Site watch
 on:
   schedule:
-    - cron: "3-59/10 * * * *"
+    - cron: "11,41 * * * *"   # twice an hour: GitHub skipped every run of the old 10-minute schedule
+  workflow_run:               # and after every build of the site, which does not depend on GitHub's schedule
+    workflows: ["Build site"]
+    types: [completed]
   workflow_dispatch:
 permissions:
   contents: read

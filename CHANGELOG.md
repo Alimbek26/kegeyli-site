@@ -2,6 +2,13 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-15 (32): Site watchdog: schedule repaired
+- The watchdog had never run by its 10-minute schedule (GitHub skipped it); it ran only when started by hand.
+  It is now set to run twice an hour, and also after every build of the site.
+- The fixer agent now runs once a day instead of every hour, to use less of the owner's Claude plan.
+- How to check: GitHub → Actions → "Site watch": a new run appears after each "Build site" run, and runs marked
+  "Scheduled" should appear during the day.
+
 ## 2026-12-15 (32): Dashboard welcome card greets by the given name
 - The welcome card of new accounts took the LAST word of the name, so everybody written as "Given Surname" was greeted
   by the surname ("Welcome to the portal, Tolibaev!"), and some by the father's name.
