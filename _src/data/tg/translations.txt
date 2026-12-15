@@ -1,0 +1,797 @@
+# Translations of Telegram archive posts (news/archive/), read by load_tr() in _src/tgnews.py. Newest first.
+# One block per post:
+#   @@<post number> <event | result | project | announce>
+#   K: E: U: R:   title in Karakalpak, English, Uzbek, Russian (all four are needed)
+#   k: e: u: r:   text; " | " starts a new paragraph. Without k: (or u:) the original post is shown, cleaned of emoji.
+# Rules: no new facts; names, numbers, dates and places exactly as in the post; leave out poems, hashtags, emoji and
+# "follow us" lines. The original post always stays on the page under "Original Telegram post".
+
+@@8902 event
+K: Ózbekstan Respublikası Mámleketlik gimni qabıl etilgen kún mektebimizde belgilendi
+E: Our school marks the day the National Anthem of Uzbekistan was adopted
+U: Maktabimizda O‘zbekiston Respublikasi Davlat madhiyasi qabul qilingan kun nishonlandi
+R: В школе отметили день принятия Государственного гимна Узбекистана
+e: 10 December is an important date in our country’s history: the day the National Anthem of the Republic of Uzbekistan was adopted. Our school held a festive event in high spirits. | Students learned about how the anthem was created, what it says and its place in the life of the people. Special attention was given to love for the homeland and respect for the state symbols.
+u: 10-dekabr — mamlakatimiz tarixidagi muhim sana: O‘zbekiston Respublikasi Davlat madhiyasi qabul qilingan kun. Shu kunga bag‘ishlangan bayram tadbiri maktabimizda ko‘tarinki ruhda o‘tdi. | O‘quvchilarga madhiyaning yaratilish tarixi, mazmuni va xalq hayotidagi o‘rni haqida keng tushuncha berildi. Vatanga muhabbat va davlat ramzlariga hurmat tuyg‘usini mustahkamlashga alohida e’tibor qaratildi.
+r: 10 декабря — важная дата в истории страны: день принятия Государственного гимна Республики Узбекистан. В нашей школе прошёл торжественный праздник. | Ученикам рассказали об истории создания гимна, его содержании и месте в жизни народа. Особое внимание уделили любви к Родине и уважению к государственным символам.
+
+@@8900 announce
+K: Qayǵırıw: Sádwaqas Ibrayimov
+E: Condolences: Sádwaqas Ibrayimov
+U: Ta’ziya: Sadvaqas Ibrayimov
+R: Соболезнование: Садвакас Ибрайимов
+k: Qánigelestirilgen bilimlendiriw mákemeleri agentligi hám Kegeyli rayonı qánigelestirilgen mektebi jámááti mektebimizdiń tex xızmetkeri Ibrayimov Sádwaqas Ótemisovichtiń mezgilsiz qaytıs bolıwına baylanıslı marhumnıń shańaraq aǵzalarına tereń qayǵırıw menen kewil aytadı.
+e: The Agency for Specialized Educational Institutions and the staff of Kegeyli District Specialized School offer their deepest condolences to the family of Sádwaqas Ótemisovich Ibrayimov, a member of our technical staff, on his untimely death.
+u: Ixtisoslashtirilgan ta’lim muassasalari agentligi va Kegeyli tumani ixtisoslashtirilgan maktabi jamoasi maktabimiz texnik xodimi Ibrayimov Sadvaqas O‘temisovichning bevaqt vafoti munosabati bilan marhumning oila a’zolariga chuqur ta’ziya bildiradi.
+r: Агентство специализированных образовательных учреждений и коллектив Кегейлийской районной специализированной школы выражают глубокие соболезнования семье Садвакаса Отемисовича Ибрайимова, технического сотрудника школы, в связи с его безвременной кончиной.
+
+@@8853 announce
+K: Qaraqalpaq tiline mámleketlik til statusı berilgenine 37 jıl: direktor qutlıqlawı
+E: 37 years of Karakalpak as a state language: greetings from our director
+U: Qoraqalpoq tiliga davlat tili maqomi berilganiga 37 yil: direktor tabrigi
+R: 37 лет государственному статусу каракалпакского языка: поздравление директора
+e: Dear teachers, parents and students! We warmly congratulate you on the 37th anniversary of Karakalpak becoming a state language. | Our mother tongue is the mirror of our national identity, a witness to our history and a priceless part of our spiritual heritage. Cherishing it, developing it and passing it on to future generations is the duty of each of us. | Feruza Nizamatdinova, school director
+u: Qadrli ustozlar, hurmatli ota-onalar va aziz o‘quvchilar! Sizlarni qoraqalpoq tiliga davlat tili maqomi berilganining 37 yilligi bilan chin yurakdan tabriklaymiz. | Ona tilimiz — milliy o‘zligimiz ko‘zgusi, tariximiz guvohi, ma’naviy boyligimizning bebaho merosi. Uni e’zozlash, rivojlantirish va kelajak avlodga yetkazish — har birimizning burchimiz. | Maktab direktori F.Nizamatdinova
+r: Дорогие учителя, родители и ученики! От всего сердца поздравляем вас с 37-летием присвоения каракалпакскому языку статуса государственного. | Родной язык — зеркало нашей национальной самобытности, свидетель истории и бесценное духовное наследие. Беречь его, развивать и передавать будущим поколениям — долг каждого из нас. | Директор школы Ф. Низаматдинова
+
+@@8847 event
+K: Mektepte azanǵı saplanıw ilajı bolıp ótti (30-noyabr)
+E: Morning assembly at school (30 November)
+U: Maktabda ertalabki saflanish bo‘lib o‘tdi (30-noyabr)
+R: Утренняя линейка в школе (30 ноября)
+e: A morning assembly was held at our school. It began with the national anthems and continued with talks on good conduct and upbringing. | Afterwards, class teachers held the Future Hour lessons with their classes.
+u: Maktabimizda o‘quvchilarning ertalabki saflanishi bo‘lib o‘tdi. Tadbir davlat madhiyalari bilan boshlanib, tarbiyaviy masalalar bilan davom etdi. | Saflanishdan so‘ng sinf rahbarlari Kelajak soatlarini o‘tkazdi.
+r: В нашей школе прошла утренняя линейка. Она началась с государственных гимнов и продолжилась беседой на воспитательные темы. | После линейки классные руководители провели «Час будущего».
+
+@@8839 event
+K: «Prezident xatı — jaslarǵa úlgi»: xat oqıwshılarǵa oqıp berildi
+E: “The President’s letter, an example for young people” read to our students
+U: «Prezident xati — yoshlarga namuna»: xat o‘quvchilarga o‘qib eshittirildi
+R: «Письмо Президента — пример для молодёжи»: письмо прочитали ученикам
+e: The letter that President Shavkat Mirziyoyev wrote to his grandson Shavkatbek was read to the students of our school, followed by talks about its meaning and the important ideas in it. | The post notes that the letter helps young people think about love for their homeland, respect for parents, the wish to learn, humanity and responsibility, and encourages them to set goals.
+u: O‘zbekiston Respublikasi Prezidenti Shavkat Mirziyoyevning nabirasi Shavkatbekka yozgan xati maktabimiz o‘quvchilariga o‘qib eshittirildi. Xat mazmuni va undagi muhim fikrlarning tarbiyaviy ahamiyati tushuntirildi. | Xabarda aytilishicha, xat yoshlarning Vatanga muhabbat, ota-onaga hurmat, bilimga intilish, insoniylik va mas’uliyat haqidagi tushunchalarini mustahkamlaydi hamda o‘z oldiga maqsad qo‘yishga chorlaydi.
+r: Ученикам нашей школы прочитали письмо Президента Узбекистана Шавката Мирзиёева внуку Шавкатбеку и объяснили его смысл и воспитательное значение. | Как отмечается в публикации, письмо помогает молодёжи задуматься о любви к Родине, уважении к родителям, стремлении к знаниям, человечности и ответственности и призывает ставить перед собой цели.
+
+@@8831 event
+K: Azanǵı saplanıw: ádep-ikramlıq hám júris-turıs qaǵıydaları (23-noyabr)
+E: Morning assembly: good manners and rules of behaviour (23 November)
+U: Ertalabki saflanish: odob-axloq va xulq qoidalari (23-noyabr)
+R: Утренняя линейка: вежливость и правила поведения (23 ноября)
+e: At the morning assembly students were reminded, with examples from everyday life, how to behave at school and in public places: to respect elders and teachers, honour their parents and greet people politely. | The assembly also looked back at the past week’s achievements and the school’s successes. Class teachers then held the Future Hour lessons.
+u: Ertalabki saflanishda o‘quvchilarga maktabda va jamoat joylarida o‘zini tutish qoidalari, kattalar va ustozlarga hurmat, ota-onani e’zozlash, salomlashish kabi odob me’yorlari hayotiy misollar bilan tushuntirildi. | Tadbirda o‘tgan haftadagi yutuqlar va maktabimiz muvaffaqiyatlariga to‘xtalib o‘tildi. So‘ng sinf rahbarlari Kelajak soatlarini o‘tkazdi.
+r: На утренней линейке ученикам на жизненных примерах напомнили, как вести себя в школе и общественных местах: уважать старших и учителей, почитать родителей, здороваться. | Говорили и о достижениях прошедшей недели и успехах школы. Затем классные руководители провели «Час будущего».
+
+@@8830 result
+K: 11-B klass oqıwshısı Dawıtbek Arıslanbaevtıń sertifikatları
+E: Dawitbek Arislanbaev (11-B) and his certificates
+U: 11-B sinf o‘quvchisi Dovutbek Arislanbaevning sertifikatlari
+R: Сертификаты ученика 11-B класса Даутбека Арысланбаева
+e: Dawitbek Arislanbaev, a student of class 11-B, has earned these certificates: Physics — A+, Mathematics — A, IELTS — C1, SAT — 1440, Russian — B+. | These results come from his own steady work, his teachers’ knowledge and support, and his parents’ trust. We congratulate him and wish him great success in his studies.
+u: Maktabimizning 11-B sinf o‘quvchisi Dovutbek Arislanbaev quyidagi sertifikatlarga ega: Fizika — A+, Matematika — A, IELTS — C1, SAT — 1440, Rus tili — B+. | Bu natijalar tinimsiz izlanish, ustozlar bergan bilim va qo‘llab-quvvatlash hamda ota-ona ishonchining mevasidir. O‘quvchimizni chin dildan tabriklaymiz va o‘qishlarida katta muvaffaqiyatlar tilaymiz.
+r: Ученик 11-B класса Даутбек Арысланбаев получил сертификаты: физика — A+, математика — A, IELTS — C1, SAT — 1440, русский язык — B+. | Эти результаты — плод постоянного труда, знаний и поддержки учителей и доверия родителей. Поздравляем и желаем больших успехов в учёбе!
+
+@@8826 event
+K: Pútkil jer júzlik balalar kúni: oqıwshılarımız respublikalıq ushırasıwda
+E: World Children’s Day: our students at a meeting of active young people
+U: Butunjahon bolalar kuni: o‘quvchilarimiz faol yoshlar uchrashuvida
+R: Всемирный день ребёнка: наши ученики на встрече активной молодёжи
+e: 20 November is World Children’s Day, proclaimed by the UN General Assembly. To mark it, the Youth Affairs Department of Karakalpakstan and the Children’s Organization of Uzbekistan held a meeting on 20 November 2026 for active and talented students aged 10 to 18. | Several active students of our school took part. Young people shared their views on the main topics and offered suggestions and initiatives on the problems raised.
+u: BMT Bosh Assambleyasi 20-noyabrni Butunjahon bolalar kuni deb e’lon qilgan. Shu munosabat bilan Qoraqalpog‘iston Respublikasi yoshlar ishlari boshqarmasi va O‘zbekiston bolalar tashkiloti 2026-yil 20-noyabr kuni 10–18 yoshdagi faol va qobiliyatli o‘quvchilar ishtirokida uchrashuv o‘tkazdi. | Unda maktabimizning bir qator faol o‘quvchilari ham qatnashdi. Yoshlar asosiy yo‘nalishlar bo‘yicha fikrlari, muammoli masalalar yuzasidan taklif va tashabbuslarini bildirdi.
+r: 20 ноября Генеральная Ассамблея ООН объявила Всемирным днём ребёнка. По этому случаю 20 ноября 2026 года управление по делам молодёжи Каракалпакстана и Детская организация Узбекистана провели встречу с активными и способными учениками 10–18 лет. | В ней участвовали и активные ученики нашей школы. Ребята делились мнениями по основным направлениям, предлагали решения и инициативы.
+
+@@8825 project
+K: 9-C klass oqıwshıları inglis tilinen joybar jumısların tapsırdı
+E: Class 9-C present their English projects
+U: 9-C sinf o‘quvchilari ingliz tilidan loyiha ishlarini topshirdi
+R: 9-C класс сдал проектные работы по английскому языку
+e: A video of class 9-C presenting their project work in English.
+u: 9-C sinf o‘quvchilarining ingliz tili fanidan loyiha ishlarini topshirish jarayonidan videolavha.
+r: Видео о том, как ученики 9-C класса сдавали проектные работы по английскому языку.
+
+@@8824 event
+K: Inglis tili sabaǵınan videokórinis
+E: A look inside our English lessons
+U: Ingliz tili darsidan videolavha
+R: Видео с урока английского языка
+e: Lessons at our school are taught in an interesting format that holds students’ attention. Watch a moment from an English lesson.
+u: Maktabimizda darslar qiziqarli va o‘quvchilar e’tiborini tortadigan shaklda olib boriladi. Ingliz tili darsidan lavhani tomosha qilishingiz mumkin.
+r: Уроки в нашей школе проходят интересно и увлекают учеников. Посмотрите фрагмент урока английского языка.
+
+@@8823 event
+K: Ximiya sabaǵında tájiriybe jolı menen Mámleketlik bayraq kórinisi jaratıldı
+E: Students recreate the national flag in a chemistry experiment
+U: Kimyo darsida tajriba yo‘li bilan Davlat bayrog‘i ko‘rinishi yaratildi
+R: На уроке химии ученики с помощью опыта создали изображение флага
+e: To mark 35 years since the State Flag of Uzbekistan was adopted, students recreated the look of the flag through an experiment in a chemistry lesson. | Chemistry is considered one of the hardest natural sciences, and theory alone is not enough to master it. That is why our teachers use visual aids and laboratory equipment in class.
+u: O‘zbekiston Respublikasi Davlat bayrog‘i qabul qilinganining 35 yilligi munosabati bilan o‘quvchilar kimyo darsida tajriba orqali bayroq ko‘rinishini yaratdi. | Kimyo tabiiy fanlar ichida eng murakkablaridan hisoblanadi va uni o‘zlashtirish uchun nazariy bilimning o‘zi yetarli emas. Shu sababli o‘qituvchilarimiz ko‘rgazmali qurollar va asbob-uskunalar yordamida dars o‘tadi.
+r: К 35-летию принятия Государственного флага Узбекистана ученики на уроке химии с помощью опыта создали его изображение. | Химия считается одной из самых сложных естественных наук, и одной теории для неё мало. Поэтому наши учителя ведут уроки с наглядными пособиями и оборудованием.
+
+@@8819 event
+K: Bayraq kúnine arnalǵan «Zakovat» intellektual oyını
+E: A “Zakovat” quiz game for Flag Day
+U: Bayroq kuniga bag‘ishlangan «Zakovat» intellektual o‘yini
+R: Интеллектуальная игра «Заковат» ко Дню флага
+e: Our school held a “Zakovat” quiz game on the day the State Flag of Uzbekistan was adopted. All the questions were about the history of the flag, the state symbols and the great pages of our country’s past. | The teams showed strong knowledge, logic and teamwork. The winners received a cup, diplomas and medals.
+u: Maktabimizda O‘zbekiston Respublikasi Davlat bayrog‘i qabul qilingan kun munosabati bilan «Zakovat» intellektual o‘yini o‘tkazildi. Barcha savollar bayrog‘imiz tarixi, davlat ramzlari va Vatanimiz tarixining buyuk sahifalariga bag‘ishlandi. | Jamoalar yuqori bilim, mantiq va jamoada ishlash mahoratini ko‘rsatdi. G‘oliblarga esdalik kubogi, diplom va medallar topshirildi.
+r: В день принятия Государственного флага Узбекистана в школе прошла интеллектуальная игра «Заковат». Все вопросы были посвящены истории флага, государственным символам и великим страницам истории страны. | Команды показали хорошие знания, логику и умение работать вместе. Победители получили кубок, дипломы и медали.
+
+@@8813 event
+K: Ózbekstan Respublikası Mámleketlik bayraǵına — 35 jıl
+E: The State Flag of Uzbekistan turns 35
+U: O‘zbekiston Respublikasi Davlat bayrog‘iga — 35 yil
+R: Государственному флагу Узбекистана — 35 лет
+e: Our school held a celebration for the 35th anniversary of the State Flag. In an open themed lesson students learned how the flag was created, what each colour means and the role of state symbols. | Afterwards the students organised various challenges.
+u: Maktabimizda Davlat bayrog‘ining 35 yilligiga bag‘ishlangan bayram tadbiri o‘tdi. Ochiq mavzuli darsda bayroqning yaratilish tarixi, har bir rangning ma’nosi va davlat ramzlarining o‘rni haqida to‘liq ma’lumot berildi. | So‘ng o‘quvchilar turli chellenjlar tashkil etdi.
+r: В школе прошёл праздник в честь 35-летия Государственного флага. На открытом тематическом уроке рассказали об истории создания флага, значении каждого цвета и роли государственных символов. | Затем ученики провели различные челленджи.
+
+@@8812 announce
+K: 18-noyabr — Ózbekstan Respublikası Mámleketlik bayraǵı qabıl etilgen kún
+E: 18 November: the day the State Flag of Uzbekistan was adopted
+U: 18-noyabr — O‘zbekiston Respublikasi Davlat bayrog‘i qabul qilingan kun
+R: 18 ноября — день принятия Государственного флага Республики Узбекистан
+k: Ózbekstan Respublikası Mámleketlik bayraǵı 1991-jıl 18-noyabrde rásmiy qabıl etilgen. Bıyıl milliy bayraǵımızdıń qabıl etilgenine 35 jıl toldı. | Bayraǵımız — mámleketimizdiń ǵárezsizligi, suverenligi hám milliy maqtanıshımızdıń timsalı. Konstituciyanıń 5-statyasına muwapıq Mámleketlik bayraq, gerb hám gimn mámleket qorǵawında.
+e: The State Flag of the Republic of Uzbekistan was officially adopted on 18 November 1991. This year marks its 35th anniversary. | The flag is a symbol of our country’s independence, sovereignty and national pride. Under Article 5 of the Constitution, the flag, the coat of arms and the anthem are state symbols protected by the state.
+u: O‘zbekiston Respublikasi Davlat bayrog‘i 1991-yil 18-noyabrda rasman qabul qilingan. Joriy yilda milliy bayrog‘imiz qabul qilinganiga 35 yil to‘ldi. | Davlat bayrog‘imiz — mamlakatimiz mustaqilligi, davlat suvereniteti, milliy g‘urur va iftixorimiz timsoli. Konstitutsiyaning 5-moddasiga ko‘ra Davlat bayrog‘i, gerbi va madhiyasi davlat himoyasida.
+r: Государственный флаг Республики Узбекистан официально принят 18 ноября 1991 года. В этом году исполняется 35 лет. | Флаг — символ независимости, суверенитета и национальной гордости. Согласно статье 5 Конституции, флаг, герб и гимн являются государственными символами и охраняются государством.
+
+@@8809 event
+K: Qısqı qáwipsizlik: qánigeler oqıwshılarǵa iyis gazi hám órt haqqında túsindirdi
+E: Winter safety: specialists talk to students about carbon monoxide and fire
+U: Qishki xavfsizlik: mutaxassislar o‘quvchilarga is gazi va yong‘in haqida tushuntirdi
+R: Безопасность зимой: ученикам рассказали об угарном газе и пожарах
+e: Specialists from the Kegeyli district police and the emergency department visited our school to talk about preparing for winter and preventing accidents. | In winter the danger of carbon monoxide poisoning at home grows, so everyone must stay alert. The specialists gave students advice on gas safety and preventing fires.
+u: Kegeyli tumani IIB va Favqulodda vaziyatlar boshqarmasi mutaxassislari maktabimizda qish mavsumiga tayyorgarlik va noxush holatlarning oldini olish bo‘yicha tushuntirish ishlarini olib bordi. | Qish mavsumida xonadonlarda is gazi xavfi ortadi, bu har kimdan doimiy hushyorlikni talab qiladi. Mutaxassislar is gazidan ehtiyot bo‘lish va yong‘indan saqlanish bo‘yicha maslahatlar berdi.
+r: Специалисты Кегейлийского РОВД и управления по чрезвычайным ситуациям рассказали ученикам о подготовке к зиме и предупреждении несчастных случаев. | Зимой в домах возрастает опасность угарного газа, и каждому нужно быть внимательным. Специалисты дали советы по безопасному обращению с газом и защите от пожаров.
+
+@@8799 event
+K: I sherek juwmaqları boyınsha ata-analar jıynalısı
+E: Parents’ meeting on the results of the first term
+U: I chorak yakunlari bo‘yicha ota-onalar yig‘ilishi
+R: Родительское собрание по итогам I четверти
+e: Our school held a parents’ meeting to present the results of the first term. School director Feruza Nizamatdinova opened and led it. | Our boys’ football team came second in Uzbekistan in the 2026 Director’s Cup of the Agency for Specialized Educational Institutions. The parents of the players received letters of thanks and souvenirs. | The meeting discussed students’ current marks, attendance, arrival and leaving times, and progress in each subject. Parents then talked with class teachers and subject teachers.
+u: Maktabimizda I chorak yakunlarini tanishtirish maqsadida ota-onalar yig‘ilishi o‘tkazildi. Uni maktab direktori F.Nizamatdinova ochib berdi va boshqardi. | Ixtisoslashtirilgan ta’lim muassasalari agentligi tashabbusi bilan o‘tkazilayotgan «Rahbar kubogi — 2026» musobaqalarida maktabimiz o‘g‘il bolalar futbol jamoasi respublika bosqichida 2-o‘rinni egalladi. Sportchilarning ota-onalariga tashakkurnoma va esdalik sovg‘alari topshirildi. | Yig‘ilishda o‘quvchilarning joriy baholari, davomati, kelib-ketishi va fanlarni o‘zlashtirish darajasi muhokama qilindi. So‘ng ota-onalar sinf rahbarlari va fan o‘qituvchilari bilan suhbatlashdi.
+r: В школе прошло родительское собрание по итогам I четверти. Его открыла и провела директор Феруза Низаматдинова. | Футбольная команда юношей заняла 2-е место на республиканском этапе «Кубка руководителя — 2026» Агентства специализированных образовательных учреждений. Родителям спортсменов вручили благодарственные письма и памятные подарки. | На собрании обсудили текущие оценки, посещаемость, время прихода и ухода и успеваемость. Затем родители побеседовали с классными руководителями и учителями-предметниками.
+
+@@8792 event
+K: «Eco school» háreketi mektep átirapın tazaladı
+E: The “Eco school” movement cleans up the school grounds
+U: «Eco school» harakati maktab atrofini tozaladi
+R: Движение «Eco school» убрало территорию школы
+e: The school’s “Eco school” movement held a clean-up of the school grounds, led by its coordinator M. Xudaybergenov. | The aim was not only cleanliness but also to develop an ecological culture among students.
+u: Maktabimizdagi «Eco school» harakati maktab atrofini obodonlashtirish va chiqindilardan tozalash aksiyasini o‘tkazdi. Tadbir harakat koordinatori M.Xudaybergenov rahbarligida o‘tdi. | Uning maqsadi faqat tozalik emas, balki o‘quvchilarda ekologik madaniyatni rivojlantirishdir.
+r: Школьное движение «Eco school» провело акцию по уборке и благоустройству территории под руководством координатора М. Худайбергенова. | Её цель — не только чистота, но и развитие экологической культуры учеников.
+
+@@8790 announce
+K: 9-sanlı hám 25-sanlı mektepler menen birge islesiw memorandumı
+E: Cooperation memorandum with schools No. 9 and No. 25
+U: 9-sonli va 25-sonli maktablar bilan hamkorlik memorandumi
+R: Меморандум о сотрудничестве со школами № 9 и № 25
+e: Our school signed a memorandum of cooperation with general secondary schools No. 9 and No. 25 of Kegeyli district.
+u: Maktabimiz va Kegeyli tumanidagi 9-sonli hamda 25-sonli umumiy o‘rta ta’lim maktablari o‘rtasida o‘zaro hamkorlik memorandumi imzolandi.
+r: Наша школа подписала меморандум о сотрудничестве с общеобразовательными школами № 9 и № 25 Кегейлийского района.
+
+@@8788 announce
+K: 3-sanlı mektep penen birge islesiw memorandumı
+E: Cooperation memorandum with school No. 3
+U: 3-sonli maktab bilan hamkorlik memorandumi
+R: Меморандум о сотрудничестве со школой № 3
+e: Our school signed a memorandum of cooperation with general secondary school No. 3 of Kegeyli district. | It covers preparation for the 2027/2028 school year, outreach, introducing the work of the specialized school, and finding and supporting talented students. | The goal is to create new opportunities for students, develop their knowledge and potential, and build good learning skills.
+u: Maktabimiz va Kegeyli tumanidagi 3-sonli umumiy o‘rta ta’lim maktabi o‘rtasida hamkorlik memorandumi imzolandi. | Unda 2027/2028-o‘quv yiliga tayyorgarlik, targ‘ibot ishlarini samarali tashkil etish, ixtisoslashtirilgan maktab faoliyatini keng tanishtirish, qobiliyatli o‘quvchilarni aniqlash va qo‘llab-quvvatlash masalalari belgilandi. | Maqsad — o‘quvchilarga yangi imkoniyatlar yaratish, ularning bilim va salohiyatini rivojlantirish.
+r: Наша школа подписала меморандум о сотрудничестве с общеобразовательной школой № 3 Кегейлийского района. | Он включает подготовку к 2027/2028 учебному году, информационную работу, знакомство с деятельностью специализированной школы, выявление и поддержку способных учеников. | Цель — создать для учеников новые возможности и развивать их знания и потенциал.
+
+@@8785 result
+K: «Rahbar kubogı»: futbol komandamız Ózbekstan boyınsha 2-orın aldı
+E: “Rahbar kubogi”: our football team comes second in Uzbekistan
+U: «Rahbar kubogi»: futbol jamoamiz O‘zbekiston bo‘yicha 2-o‘rinni egalladi
+R: «Rahbar kubogi»: наша футбольная команда — вторая в Узбекистане
+e: Students of our school took an active part in the “Rahbar kubogi” competition of the Agency for Specialized Educational Institutions and won the silver medal in football, finishing second in the Republic of Uzbekistan. Congratulations to our students!
+u: Maktabimiz o‘quvchilari Ixtisoslashtirilgan ta’lim muassasalari agentligi o‘tkazgan «Rahbar kubogi» musobaqasida faol ishtirok etib, futbol bo‘yicha O‘zbekiston Respublikasida 2-o‘rinni egalladi va kumush medalga sazovor bo‘ldi. O‘quvchilarimizni tabriklaymiz!
+r: Ученики нашей школы активно участвовали в соревнованиях «Rahbar kubogi» Агентства специализированных образовательных учреждений и заняли 2-е место по футболу в Республике Узбекистан, завоевав серебряные медали. Поздравляем!
+
+@@8776 result
+K: Dilnaza Kurbanbaeva «Zulfiya sıylıǵı»nıń respublikalıq basqıshına ótti
+E: Dilnaza Kurbanbaeva reaches the national stage of the Zulfiya Prize
+U: Dilnaza Kurbanbaeva «Zulfiya mukofoti»ning respublika bosqichiga o‘tdi
+R: Дилназа Курбанбаева прошла на республиканский этап премии «Зульфия»
+e: The candidacy of Dilnaza Kurbanbaeva, an 11th-grade student of our school, has successfully passed to the national stage of the Zulfiya Prize. We wish her luck in the next stages!
+u: Maktabimizning 11-sinf o‘quvchisi Dilnaza Kurbanbaeva nomzodi «Zulfiya mukofoti»ning respublika bosqichiga muvaffaqiyatli o‘tdi. Keyingi bosqichlarda omad tilaymiz!
+r: Кандидатура ученицы 11 класса нашей школы Дилназы Курбанбаевой успешно прошла на республиканский этап премии «Зульфия». Желаем удачи на следующих этапах!
+
+@@8774 result
+K: Futbol komandamız «Rahbar kubogı»nıń Ózbekstan basqıshına jol aldı
+E: Our football team sets off for the national stage of “Rahbar kubogi”
+U: Futbol jamoamiz «Rahbar kubogi»ning respublika bosqichiga yo‘l oldi
+R: Наша футбольная команда отправилась на республиканский этап «Rahbar kubogi»
+e: Our students won the Karakalpakstan stage of the “Rahbar kubogi” football competition and, together with their coach, set off for the national stage. We wish them success!
+u: O‘quvchilarimiz futbol bo‘yicha «Rahbar kubogi»ning Qoraqalpog‘iston Respublikasi bosqichida g‘olib bo‘lib, trener bilan birga O‘zbekiston Respublikasi bosqichiga yo‘l oldi. Ularga muvaffaqiyat tilaymiz!
+r: Наши ученики победили на каракалпакстанском этапе соревнований по футболу «Rahbar kubogi» и вместе с тренером отправились на республиканский этап. Желаем успехов!
+
+@@8769 result
+K: «Tábiyat gózzallıǵı oqıwshılar názerinde» súwretler tańlawı
+E: “The beauty of nature through students’ eyes” drawing contest
+U: «Tabiat go‘zalligi o‘quvchilar nigohida» rasmlar tanlovi
+R: Конкурс рисунков «Красота природы глазами учеников»
+e: Our school held a drawing contest in which students freely pictured scenes of nature as they see them. | 1st place: Alfinur Asqarova (6-A) | 2nd place: Aysuliw Abdireymova (5-A) | 3rd place: Dastan Toqtarbaev (5-B)
+u: Maktabimizda rasmlar tanlovi o‘tkazildi. O‘quvchilar o‘z qarashlari asosida tabiat manzaralarini erkin tasvirladi. | 1-o‘rin: Alfinur Asqarova (6-A) | 2-o‘rin: Aysuliv Abdireymova (5-A) | 3-o‘rin: Dastan To‘xtarbaev (5-B)
+r: В школе прошёл конкурс рисунков: ученики свободно изображали природу такой, какой её видят. | 1-е место: Алфинур Аскарова (6-A) | 2-е место: Айсулыу Абдиреймова (5-A) | 3-е место: Дастан Токтарбаев (5-B)
+
+@@8765 result
+K: «Bes baslama olimpiadası»: voleybolda erler 1-orın, qızlar 2-orın
+E: “Five Initiatives Olympiad”: men’s volleyball team first, women’s team second
+U: «Besh tashabbus olimpiadasi»: voleybolda erkaklar 1-o‘rin, qizlar 2-o‘rin
+R: «Олимпиада пяти инициатив»: по волейболу мужчины — первые, девушки — вторые
+e: The 2026 season of the “Five Initiatives Olympiad” mass sports competitions among institutions and enterprises has begun. | In volleyball our school’s men’s team took first place and the women’s team second, and earned a ticket to the Karakalpakstan stage. We congratulate the players and wish them luck.
+u: Muassasa va korxonalar o‘rtasida «Besh tashabbus olimpiadasi»ning 2026-yilgi navbatdagi mavsumi boshlandi. | Voleybol bo‘yicha maktabimiz erkaklar jamoasi 1-o‘rinni, qizlar jamoasi 2-o‘rinni egallab, Qoraqalpog‘iston Respublikasi bosqichiga yo‘llanma oldi. Ishtirokchilarni tabriklaymiz va omad tilaymiz.
+r: Среди учреждений и предприятий стартовал сезон 2026 года «Олимпиады пяти инициатив». | По волейболу мужская команда нашей школы заняла 1-е место, а команда девушек — 2-е, и они получили путёвку на этап Республики Каракалпакстан. Поздравляем и желаем удачи!
+
+@@8764 result
+K: «Tiykarǵı pán olimpiadası»: rayonda komandalıq 1-orın
+E: “Core Subject Olympiad”: first place for our team in the district
+U: «Asosiy fan olimpiadasi»: tumanda jamoaviy 1-o‘rin
+R: «Олимпиада по основным предметам»: 1-е командное место в районе
+e: Our students took part in the Kegeyli district stage of the Core Subject Olympiad for grades 9, 10 and 11. They came first in the team ranking and earned a place at the Karakalpakstan stage.
+u: O‘quvchilarimiz 9, 10, 11-sinflar o‘rtasidagi «Asosiy fan olimpiadasi»ning Kegeyli tuman bosqichida faol qatnashib, jamoaviy hisobda 1-o‘rinni egalladi va Qoraqalpog‘iston Respublikasi bosqichiga yo‘llanmani qo‘lga kiritdi.
+r: Наши ученики участвовали в районном этапе олимпиады по основным предметам среди 9, 10 и 11 классов. В командном зачёте они заняли 1-е место и получили путёвку на этап Республики Каракалпакстан.
+
+@@8758 event
+K: Órt qáwipsizligi: qutqarıwshılar mektebimizde
+E: Fire safety: emergency officers visit our school
+U: Yong‘in xavfsizligi: qutqaruvchilar maktabimizda
+R: Пожарная безопасность: спасатели в нашей школе
+e: Officers of the emergency department visited our school and gave a detailed practical talk on how to prevent fires and what to do if one starts. They also showed students the equipment firefighters use.
+u: Maktabimizga Favqulodda vaziyatlar boshqarmasi vakillari kelib, yong‘inning oldini olish va yong‘in chiqqanda nima qilish kerakligi haqida amaliy tushuncha berdi. Shuningdek, o‘quvchilarni o‘t o‘chiruvchilar foydalanadigan asbob-uskunalar bilan yaqindan tanishtirdi.
+r: В школу приехали представители управления по чрезвычайным ситуациям. Они на практике объяснили, как предупредить пожар и что делать, если он возник, и показали ученикам пожарное оборудование.
+
+@@8752 event
+K: Azanǵı saplanıw: olimpiada jeńimpazları atap ótildi (26-oktyabr)
+E: Morning assembly: olympiad winners honoured (26 October)
+U: Ertalabki saflanish: olimpiada g‘oliblari e’tirof etildi (26-oktabr)
+R: Утренняя линейка: отмечены победители олимпиады (26 октября)
+e: The morning assembly opened with the anthems of Uzbekistan and Karakalpakstan and looked back at the past week’s achievements. | Students who won the district stage of the subject olympiad and earned a place at the republic stage were named individually. Class teachers then held the Future Hour lessons.
+u: Ertalabki saflanish O‘zbekiston va Qoraqalpog‘iston Respublikalarining davlat madhiyalari bilan boshlandi. O‘tgan haftadagi yutuqlarga to‘xtalib o‘tildi. | Fanlar olimpiadasining tuman bosqichida g‘olib bo‘lib, respublika bosqichiga yo‘llanma olgan o‘quvchilar alohida e’tirof etildi. So‘ng sinf rahbarlari Kelajak soatlarini o‘tkazdi.
+r: Утренняя линейка началась с гимнов Узбекистана и Каракалпакстана. Говорили о достижениях прошедшей недели. | Отдельно назвали учеников, победивших на районном этапе предметной олимпиады и получивших путёвку на республиканский этап. Затем прошёл «Час будущего».
+
+@@8746 event
+K: Xalıqaralıq mektep kitapxanaları kúni: 7-C klass kitapların tanıstırdı
+E: International School Library Day: class 7-C present their favourite reads
+U: Xalqaro maktab kutubxonalari kuni: 7-C sinf kitoblarini tanishtirdi
+R: Международный день школьных библиотек: 7-C рассказал о прочитанных книгах
+e: On 26 October, International School Library Day, students of class 7-C presented and discussed books they had read with their classmates.
+u: 26-oktabr — Xalqaro maktab kutubxonalari kuni munosabati bilan 7-C sinf o‘quvchilari o‘qigan kitoblarini ko‘rgazmali tahlil qilib, tengdoshlariga tanishtirdi.
+r: 26 октября, в Международный день школьных библиотек, ученики 7-C класса наглядно разобрали прочитанные книги и рассказали о них сверстникам.
+
+@@8738 project
+K: Ózbek tilinen joybarlar: minaralar maketi hám jasıl tábiyat
+E: Projects in Uzbek lessons: towers and green nature
+U: O‘zbek tilidan loyihalar: minoralar va yashil tabiat
+R: Проекты по узбекскому языку: башни и зелёная природа
+e: In Uzbek lessons, 6-A was given a project on towers, and 7th graders one called “Green nature”. The photos show that students did the work themselves to a very good standard. | For the nature project, 7th graders collected plant leaves and used practical ways to keep them green. For the towers project, 6th graders applied their new knowledge of geometry.
+u: O‘zbek tili fanidan 6-A sinfga minoralar mavzusida, 7-sinflarga «Yashil tabiat» mavzusida loyiha ishlari topshirilgan edi. Fotolardan ko‘rinib turganidek, o‘quvchilar topshiriqni mustaqil va namunali bajargan. | 7-sinf o‘quvchilari o‘simlik barglarini yig‘ib, ularning yashil holatini saqlash uchun amaliy choralar qo‘llagan. 6-sinf o‘quvchilari esa minora qurilishi sxemasida geometriyadan yangi bilimlarini qo‘llagan.
+r: На уроках узбекского языка 6-A получил проект о башнях, а 7-е классы — проект «Зелёная природа». На фото видно, что ученики выполнили работу самостоятельно и на отличном уровне. | Семиклассники собрали листья растений и на практике искали способ сохранить их зелёными. Шестиклассники применили новые знания по геометрии.
+
+@@8731 event
+K: Inglis tili muǵallimlerimiz TESOL xalıqaralıq konferenciyası – 2026 da
+E: Our English teachers at the TESOL International Conference 2026
+U: Ingliz tili o‘qituvchilarimiz TESOL xalqaro konferensiyasi – 2026 da
+R: Наши учителя английского на международной конференции TESOL – 2026
+e: English teachers Ziyada Nazbergenova and Zinaxan Mamutova took part in the TESOL International Conference 2026 with their own presentations. | They exchanged new ideas, modern teaching methods and international experience. It was an important step in improving their professional skills and the quality of English teaching.
+u: Ingliz tili o‘qituvchilarimiz Ziyoda Nazbergenova va Zinaxon Mamutova TESOL xalqaro konferensiyasi – 2026 da o‘z taqdimotlari bilan qatnashdi. | Ular yangi g‘oyalar, zamonaviy o‘qitish metodlari va xalqaro tajriba almashdi. Bu kasbiy mahoratni oshirish va ingliz tili o‘qitish sifatini yaxshilashda muhim qadam bo‘ldi.
+r: Учителя английского языка Зияда Назбергенова и Зинахан Мамутова выступили с презентациями на международной конференции TESOL – 2026. | Они обменялись новыми идеями, современными методами преподавания и международным опытом. Это важный шаг в повышении мастерства и качества обучения английскому.
+
+@@8729 event
+K: Ustazlarǵa arnalǵan videorolikten kórinisler
+E: Scenes from a video made for our teachers
+U: Ustozlarga bag‘ishlangan videorolikdan lavhalar
+R: Кадры из видеоролика для учителей
+e: Scenes from a video made for teachers by our teachers and students together.
+u: O‘qituvchilar va o‘quvchilar birgalikda ustozlar uchun tayyorlagan videorolikdan lavhalar.
+r: Кадры из ролика, который учителя и ученики вместе сделали для наставников.
+
+@@8705 event
+K: Ózbek tili hápteligi: «Hápte sózi» interaktiv oyını
+E: Uzbek Language Week: the “Word of the Week” game
+U: O‘zbek tili haftaligi: «Hafta so‘zi» interaktiv o‘yini
+R: Неделя узбекского языка: игра «Слово недели»
+k: 21-oktyabr — Ózbek tiline mámleketlik til statusı berilgen kún múnásibeti menen mektebimizde 10–21-oktyabr aralıǵında muǵallimler hám oqıwshılar qatnasıwında shet el atamalarınıń ózbekshe balamasın tabıw boyınsha «Hápte sózi» interaktiv oyını ótkerildi. Videokórinisti Telegram kanalımızda tamashalań.
+e: To mark 21 October, the day Uzbek became the state language, our school ran an interactive game called “Word of the Week” from 10 to 21 October. Teachers and students looked for Uzbek equivalents of foreign terms. Watch the video on our Telegram channel.
+u: 21-oktabr — O‘zbek tiliga davlat tili maqomi berilgan kun munosabati bilan maktabimizda 10–21-oktabr kunlari o‘qituvchilar va o‘quvchilar ishtirokida xorijiy atamalarning o‘zbekcha muqobilini topish bo‘yicha «Hafta so‘zi» interaktiv o‘yini o‘tkazildi. Videolavhani Telegram kanalimizda ko‘ring.
+r: К 21 октября, дню присвоения узбекскому языку статуса государственного, в школе с 10 по 21 октября прошла игра «Слово недели»: учителя и ученики подбирали узбекские аналоги иностранных терминов. Видео — в нашем Telegram-канале.
+
+@@8703 event
+K: Ózbek tili hápteligi: «Teńles teńlesine» tańlawı
+E: Uzbek Language Week: the “Peer to peer” contest
+U: O‘zbek tili haftaligi: «Tengdosh tengdoshga» tanlovi
+R: Неделя узбекского языка: конкурс «Сверстник — сверстнику»
+k: Ózbek tiline mámleketlik til statusı berilgen kún múnásibeti menen mektebimizde 10–21-oktyabr kúnleri ótkerilgen «Ózbek tili» hápteligi sheńberinde «Teńles teńlesine» súreni menen tańlaw bolıp ótti. Videokórinis Telegram kanalımızda.
+e: A contest under the motto “Peer to peer” was held during Uzbek Language Week (10–21 October), which marks the day Uzbek became the state language. The video is on our Telegram channel.
+u: O‘zbek tiliga davlat tili maqomi berilgan kun munosabati bilan maktabimizda 10–21-oktabr kunlari o‘tkazilgan «O‘zbek tili» haftaligi doirasida «Tengdosh tengdoshga» shiori ostida tanlov bo‘lib o‘tdi. Videolavha Telegram kanalimizda.
+r: В рамках недели «Узбекский язык» (10–21 октября), посвящённой дню присвоения узбекскому языку статуса государственного, прошёл конкурс под девизом «Сверстник — сверстнику». Видео — в нашем Telegram-канале.
+
+@@8702 event
+K: Ózbek tili hápteligi: «Ózligimizdi ańlayıq» kórkem keshesi
+E: Uzbek Language Week: the “Let us know who we are” evening
+U: O‘zbek tili haftaligi: «O‘zligimizni anglaylik» badiiy kechasi
+R: Неделя узбекского языка: вечер «Познаем себя»
+k: «Ózbek tili» hápteligi (10–21-oktyabr) sheńberinde mektebimizde oqıwshılar qatnasıwında «Ózligimizdi ańlayıq» kórkem keshesi bolıp ótti. Videokórinis Telegram kanalımızda.
+e: As part of Uzbek Language Week (10–21 October), students took part in an arts evening called “Let us know who we are”. The video is on our Telegram channel.
+u: «O‘zbek tili» haftaligi (10–21-oktabr) doirasida maktabimizda o‘quvchilar ishtirokida «O‘zligimizni anglaylik» badiiy kechasi bo‘lib o‘tdi. Videolavha Telegram kanalimizda.
+r: В рамках недели «Узбекский язык» (10–21 октября) ученики провели художественный вечер «Познаем себя». Видео — в нашем Telegram-канале.
+
+@@8695 event
+K: Mektebimizde «Ózbek tili» hápteligi ótti
+E: Uzbek Language Week at our school
+U: Maktabimizda «O‘zbek tili» haftaligi o‘tdi
+R: Неделя узбекского языка в нашей школе
+k: 21-oktyabr — Ózbek tiline mámleketlik til statusı berilgen kún múnásibeti menen mektebimizde 10–21-oktyabr kúnleri «Ózbek tili» hápteligi ótkerildi. | Háptelikte «Kún hikmeti» seminar-treningi, «Hápte sózi» interaktiv oyını, «Ózligimizdi ańlayıq» kórkem keshesi hám «Kimlerdiń áwladımız» tańlawı boldı. | Oqıwshılar ózbek tiline húrmetin kórsetip, onıń tazalıǵın saqlaw hám keleshek áwladqa jetkeriw áhmiyetli ekenin atap ótti.
+e: To mark 21 October, the day Uzbek became the state language, our school held Uzbek Language Week from 10 to 21 October. | It included the seminar “Wisdom of the day”, the interactive game “Word of the Week”, the arts evening “Let us know who we are” and the contest “Whose descendants are we?”. | Students showed their respect for the Uzbek language and spoke about keeping it pure and passing it on to future generations.
+u: 21-oktabr — O‘zbek tiliga davlat tili maqomi berilgan kun munosabati bilan maktabimizda 10–21-oktabr kunlari «O‘zbek tili» haftaligi tashkil etildi. | Unda «Kun hikmati» seminar-treningi, «Hafta so‘zi» interaktiv o‘yini, «O‘zligimizni anglaylik» badiiy kechasi va «Kimlarning avlodimiz» tanlovi o‘tkazildi. | O‘quvchilarimiz o‘zbek tiliga hurmatini namoyon etib, uning sofligini asrash va kelajak avlodga yetkazish muhimligini ta’kidladi.
+r: К 21 октября, дню присвоения узбекскому языку статуса государственного, в школе с 10 по 21 октября прошла неделя «Узбекский язык». | В программе были семинар-тренинг «Мудрость дня», игра «Слово недели», художественный вечер «Познаем себя» и конкурс «Чьи мы потомки». | Ученики выразили уважение к узбекскому языку и говорили о том, как важно беречь его чистоту и передать будущим поколениям.
+
+@@8694 announce
+K: Ózbek tiline mámleketlik til statusı berilgenine 37 jıl: direktor qutlıqlawı
+E: 37 years of Uzbek as the state language: greetings from our director
+U: O‘zbek tiliga davlat tili maqomi berilganining 37 yilligi: direktor tabrigi
+R: 37 лет государственному статусу узбекского языка: поздравление директора
+k: Áziz watanlaslar! Barshańızdı Ózbekstan Respublikasında ózbek tiline mámleketlik til statusı berilgenliginiń 37 jıllıǵı menen shın júrekten qutlıqlayman. Mámleketlik tilimiz xalqımızdıń birligi hám rawajlanıwına xızmet etsin! | Barshańızǵa densawlıq, tınıshlıq, shańaraq baxtı hám úlken tabıslar tileymen. | Mektep direktorı F.Nızamatdinova
+e: Dear compatriots! I sincerely congratulate you all on the 37th anniversary of Uzbek becoming the state language of Uzbekistan. May our state language serve the unity and progress of our people. | I wish you good health, peace, family happiness and great success. | Feruza Nizamatdinova, school director
+u: Aziz yurtdoshlar! Barchangizni O‘zbekiston Respublikasida o‘zbek tiliga davlat tili maqomi berilganining 37 yilligi bilan samimiy muborakbod etaman. Davlat tilimiz xalqimizning birligi, hamjihatligi va taraqqiyotiga xizmat qilsin! | Barchangizga sog‘liq, xotirjamlik, oilaviy baxt va ulkan muvaffaqiyatlar tilayman. | Maktab direktori F.Nizamatdinova
+r: Дорогие соотечественники! Искренне поздравляю вас с 37-летием присвоения узбекскому языку статуса государственного. Пусть он служит единству и развитию нашего народа! | Желаю всем здоровья, спокойствия, семейного счастья и больших успехов. | Директор школы Ф. Низаматдинова
+
+@@8689 event
+K: 5–9-klass oqıwshıları arasında «Zakovat» intellektual oyını
+E: “Zakovat” quiz game for grades 5–9
+U: 5–9-sinf o‘quvchilari o‘rtasida «Zakovat» intellektual o‘yini
+R: Интеллектуальная игра «Заковат» среди 5–9 классов
+e: A “Zakovat” quiz game was held for students of grades 5–9 on the initiative of Aynazar Jarilqasinov, head of the Zakovat club. The aim was to make out-of-class time meaningful and to test and develop students’ knowledge and logical thinking. | 17 teams competed.
+u: «Zakovat klubi» to‘garagi rahbari Aynazar Jarilqasinov tashabbusi bilan 5–9-sinf o‘quvchilari ishtirokida «Zakovat» intellektual o‘yini o‘tkazildi. Maqsad — o‘quvchilarning darsdan tashqari vaqtini mazmunli o‘tkazish, bilimi va mantiqiy fikrlashini sinash hamda rivojlantirish. | O‘yinda jami 17 ta jamoa bellashdi.
+r: По инициативе руководителя кружка «Клуб Заковат» Айназара Жарылкасынова прошла игра «Заковат» для учеников 5–9 классов. Цель — с пользой провести внеурочное время, проверить и развить знания и логику. | В игре участвовали 17 команд.
+
+@@8682 event
+K: Ata-analar komiteti aǵzaları menen ushırasıw
+E: Meeting with the parents’ committee
+U: Ota-onalar qo‘mitasi a’zolari bilan uchrashuv
+R: Встреча с родительским комитетом
+e: Members of the parents’ committee met with the school leadership. Director Feruza Nizamatdinova stressed that parents and the school must work together so that students can learn freely, grow up in a healthy atmosphere and become professionals in the field they choose. | A head of the parents’ committee was elected, members’ views and suggestions were heard, and the problems raised were solved on the spot.
+u: Maktabimizda ota-onalar qo‘mitasi a’zolari va maktab rahbariyati uchrashuvi bo‘lib o‘tdi. Direktor F.Nizamatdinova o‘quvchilar erkin bilim olishi, sog‘lom muhitda tarbiyalanishi va kelajakda o‘z kasbining ustasi bo‘lishi uchun ota-onalar va maktab jamoasi birga ishlashi zarurligini ta’kidladi. | Ota-onalar qo‘mitasi rahbari saylandi, a’zolarning fikr va takliflari tinglandi. Hal etilishi zarur muammolar joyida yechim topdi.
+r: Состоялась встреча родительского комитета и руководства школы. Директор Феруза Низаматдинова подчеркнула: чтобы ученики свободно учились, росли в здоровой атмосфере и стали мастерами своего дела, родители и школа должны работать вместе. | Избрали главу родительского комитета, выслушали мнения и предложения, а проблемы решили на месте.
+
+@@8678 event
+K: Qızlar arasında voleybol bellesiwi
+E: Girls’ volleyball competition
+U: Qizlar o‘rtasida voleybol musobaqasi
+R: Соревнования по волейболу среди девушек
+e: A girls’ volleyball competition was held at our school to fill students’ free time with something worthwhile, promote a healthy lifestyle and raise interest in sport.
+u: O‘quvchilarning bo‘sh vaqtini mazmunli tashkil etish, sog‘lom turmush tarzini targ‘ib qilish va sportga qiziqishni oshirish maqsadida maktabimizda qizlar o‘rtasida voleybol musobaqasi o‘tkazildi.
+r: Чтобы ученики с пользой проводили свободное время, вели здоровый образ жизни и больше интересовались спортом, в школе провели соревнования по волейболу среди девушек.
+
+@@8673 event
+K: Kásiplik rawajlanıw kúni: durıs awqatlanıw hám psixologiya seminarı
+E: Professional Development Day: a seminar on healthy eating and psychology
+U: Kasbiy rivojlanish kuni: to‘g‘ri ovqatlanish va psixologiya seminari
+R: День профессионального развития: семинар о здоровом питании и психологии
+e: On Professional Development Day, geography teacher M. Xudaybergenov and school psychologist B. Perdebaev led a seminar for teachers. | It covered healthy eating, a sensible daily routine and foods that are good for health, followed by interactive exercises. Teachers especially liked the psychology exercises, which were also linked to healthy eating.
+u: Kasbiy rivojlanish kuni doirasida geografiya o‘qituvchisi M.Xudaybergenov va maktab psixologi B.Perdebaev seminar o‘tkazdi. | Unda to‘g‘ri ovqatlanish, ratsional rejim va sog‘liq uchun foydali mahsulotlar haqida ma’lumot berildi, interaktiv mashqlar bajarildi. Sog‘lom ovqatlanishga bog‘langan psixologik mashg‘ulotlar o‘qituvchilarga ayniqsa yoqdi.
+r: В День профессионального развития учитель географии М. Худайбергенов и школьный психолог Б. Пердебаев провели семинар для учителей. | Говорили о правильном питании, рациональном режиме и полезных продуктах, выполняли интерактивные упражнения. Особенно понравились психологические задания, тоже связанные со здоровым питанием.
+
+@@8665 event
+K: 10–11-klass oqıwshıları menen «Ruwxıylıq saatı»
+E: A talk with 10th and 11th graders
+U: 10–11-sinf o‘quvchilari bilan «Ma’naviyat soati»
+R: «Час духовности» для 10–11 классов
+e: A talk was held with students of grades 10 and 11 about behaviour at school, setting an example for younger classes, order and cleanliness, and studying. | Choosing a future profession today and preparing for it with confidence needs constant attention from the student, teachers and parents.
+u: Maktabimizning 10 va 11-sinf o‘quvchilari bilan suhbat o‘tkazildi. Unda maktabda o‘zini tutish qoidalari, kichik sinflarga o‘rnak bo‘lish, tartib va tozalik, ta’lim masalalariga to‘xtaldi. | Kelajak kasbini bugun tanlash va unga puxta tayyorlanish o‘quvchi, pedagog va ota-onadan doimiy e’tibor talab qiladi.
+r: С учениками 10 и 11 классов поговорили о правилах поведения, о том, как быть примером для младших, о порядке, чистоте и учёбе. | Чтобы сегодня выбрать будущую профессию и уверенно к ней готовиться, нужно постоянное внимание самого ученика, педагогов и родителей.
+
+@@8664 result
+K: Gúlshexra Qarlıbaeva — «Ózbekstan Respublikası Xalıq bilimlendiriw aǵlası»
+E: Gulshexra Qarlibaeva awarded the “Excellence in Public Education” badge
+U: Gulshehra Qarlibaeva — «O‘zbekiston Respublikasi xalq ta’limi a’lochisi»
+R: Гулшехра Карлыбаева — «Отличник народного образования Республики Узбекистан»
+e: Gulshexra Qarlibaeva, our top-category teacher of Karakalpak language and literature, has been awarded a badge of honour by the Ministry of Preschool and School Education. | For many years she has worked tirelessly to raise educated young people who are loyal to their country, kind to their parents and useful to society. She is an exemplary teacher who never stops improving herself. | On behalf of our staff and her many students, we congratulate her and wish her great success.
+u: Maktabimizning oliy toifali qoraqalpoq tili va adabiyoti o‘qituvchisi Gulshehra Qarlibaeva Maktabgacha va maktab ta’limi vazirligining ko‘krak nishoni bilan taqdirlandi. | U ko‘p yillardan beri yoshlarning bilimli, Vatanga sodiq, ota-onaga mehribon va jamiyatga foydali inson bo‘lib yetishishi uchun mehnat qilib kelmoqda. U o‘z ustida ishlashdan charchamaydigan, namunali ustoz. | Jamoamiz va ko‘p sonli shogirdlari nomidan tabriklaymiz va muvaffaqiyatlar tilaymiz.
+r: Учитель каракалпакского языка и литературы высшей категории Гулшехра Карлыбаева награждена нагрудным знаком Министерства дошкольного и школьного образования. | Многие годы она неустанно трудится, чтобы молодёжь росла образованной, верной Родине, доброй к родителям и полезной обществу. Это образцовый учитель, который не перестаёт работать над собой. | От имени коллектива и многочисленных учеников поздравляем и желаем успехов!
+
+@@8648 event
+K: Ózbek tili boyınsha muǵallimler ushın seminar-trening
+E: A seminar on the Uzbek language for our teachers
+U: O‘qituvchilar uchun o‘zbek tili bo‘yicha seminar-trening
+R: Семинар-тренинг по узбекскому языку для учителей
+e: A seminar was held at our school for the day Uzbek became the state language. Uzbek language teachers G. Ismailova and S. Qutlimuratov prepared interactive games and new methods for their colleagues. | First, teachers’ writing skills in the state language were tested, and those with good results were named.
+u: Maktabimizda o‘zbek tiliga davlat tili maqomi berilgan kun munosabati bilan seminar-trening o‘tkazildi. O‘zbek tili o‘qituvchilari G.Ismailova va S.Qutlimuratov hamkasblari uchun interaktiv o‘yinlar va yangi metodlar tayyorladi. | Avval o‘qituvchilarning davlat tilidagi yozma savodxonligi sinovdan o‘tkazildi, yaxshi natija ko‘rsatganlarning ismi alohida aytildi.
+r: Ко дню присвоения узбекскому языку статуса государственного в школе прошёл семинар-тренинг. Учителя узбекского языка Г. Исмаилова и С. Кутлымуратов подготовили для коллег интерактивные игры и новые методы. | Сначала проверили грамотность учителей на государственном языке и назвали тех, кто показал хороший результат.
+
+@@8643 result
+K: Agentlik direktorı kubogı: futbol komandamız Qaraqalpaqstanda 1-orın aldı
+E: Agency Director’s Cup: our football team wins in Karakalpakstan
+U: Agentlik direktori kubogi: futbol jamoamiz Qoraqalpog‘istonda 1-o‘rin
+R: Кубок директора Агентства: наша команда — первая в Каракалпакстане
+e: Our school’s football team took first place at the Karakalpakstan stage of the Director’s Cup of the Agency for Specialized Educational Institutions and earned a place at the national stage. The matches were hard fought. We wish the team luck and more wins.
+u: Maktabimiz terma jamoasi Ixtisoslashtirilgan ta’lim muassasalari agentligi direktori futbol kubogining Qoraqalpog‘iston Respublikasi bosqichida 1-o‘rinni egallab, respublika bosqichiga yo‘llanmani qo‘lga kiritdi. Musobaqa qizg‘in kurashlarga boy bo‘ldi. Jamoamizga omad va g‘alabalar tilaymiz.
+r: Сборная нашей школы заняла 1-е место на каракалпакстанском этапе футбольного Кубка директора Агентства специализированных образовательных учреждений и получила путёвку на республиканский этап. Борьба была упорной. Желаем команде удачи и побед!
+
+@@8638 event
+K: Ata-analar jıynalısı: oqıw, smartfon mádeniyatı hám asxana (10-oktyabr)
+E: Parents’ meeting: studies, smartphones and the canteen (10 October)
+U: Ota-onalar yig‘ilishi: o‘qish, smartfon madaniyati va oshxona (10-oktabr)
+R: Родительское собрание: учёба, смартфоны и столовая (10 октября)
+e: A parents’ meeting was held on the plans for the 2026–2027 school year. It discussed students’ current marks, attendance, arrival and leaving times and progress, and parents then talked with class and subject teachers. | The meeting also covered using smartphones responsibly and rules of behaviour, and parents shared their suggestions. There were questions and answers about the canteen, and problems with supplying textbooks were settled.
+u: 2026–2027-o‘quv yiliga qo‘yilgan ta’lim-tarbiya rejalari bo‘yicha ota-onalar yig‘ilishi bo‘lib o‘tdi. Unda o‘quvchilarning joriy baholari, davomati, kelib-ketishi va fanlarni o‘zlashtirishi muhokama qilindi, so‘ng ota-onalar sinf rahbarlari va fan o‘qituvchilari bilan suhbatlashdi. | Smartfondan foydalanish madaniyati va xulq qoidalari ham muhokama qilindi, ota-onalar takliflarini bildirdi. Oshxona bo‘yicha savol-javob bo‘ldi, kitob bilan ta’minlash muammolari ham yechim topdi.
+r: Прошло родительское собрание о планах на 2026–2027 учебный год. Обсудили текущие оценки, посещаемость, время прихода и ухода и успеваемость, затем родители побеседовали с учителями. | Говорили также о культуре пользования смартфонами и правилах поведения, родители высказали предложения. Были вопросы и ответы о столовой, решили и проблемы с обеспечением учебниками.
+
+@@8629 event
+K: U.Xojanazarov haqqındaǵı ashıq sabaqtan kórgizbeli materiallar
+E: Teaching materials from the open lesson on Ulmambet Xojanazarov
+U: U.Xo‘janazarov haqidagi ochiq darsdan ko‘rgazmali materiallar
+R: Наглядные материалы с открытого урока об Улмамбете Хожаназарове
+k: 7-B klassta ádebiyat páni muǵallimi B.Joldasbaev ótken «U.Xojanazarovtıń ómiri hám dóretiwshiligi» temasındaǵı ashıq sabaqta qollanılǵan kórgizbeli materiallardan kórinisler.
+e: Photos of the visual materials used in the open literature lesson “The life and work of U. Xojanazarov”, taught by B. Joldasbaev in class 7-B.
+u: 7-B sinfda adabiyot o‘qituvchisi B.Joldasbaev o‘tgan «U.Xo‘janazarovning hayoti va ijodi» mavzusidagi ochiq darsda qo‘llanilgan ko‘rgazmali materiallardan lavhalar.
+r: Фотографии наглядных материалов с открытого урока литературы «Жизнь и творчество У. Хожаназарова», который Б. Жолдасбаев провёл в 7-B классе.
+
+@@8628 event
+K: U.Xojanazarov haqqındaǵı ashıq sabaqtan videokórinis
+E: Video from the open lesson on Ulmambet Xojanazarov
+U: U.Xo‘janazarov haqidagi ochiq darsdan videolavha
+R: Видео с открытого урока об Улмамбете Хожаназарове
+k: 7-B klassta ádebiyat páni muǵallimi B.Joldasbaev ótken «U.Xojanazarovtıń ómiri hám dóretiwshiligi» temasındaǵı ashıq sabaqtan videokórinis.
+e: A video from the open literature lesson “The life and work of U. Xojanazarov”, taught by B. Joldasbaev in class 7-B.
+u: 7-B sinfda adabiyot o‘qituvchisi B.Joldasbaev o‘tgan «U.Xo‘janazarovning hayoti va ijodi» mavzusidagi ochiq darsdan videolavha.
+r: Видео с открытого урока литературы «Жизнь и творчество У. Хожаназарова», который Б. Жолдасбаев провёл в 7-B классе.
+
+@@8618 event
+K: Ashıq sabaq: Ulmambet Xojanazarovtıń ómiri hám dóretiwshiligi (7-B)
+E: Open lesson: the life and work of poet Ulmambet Xojanazarov (7-B)
+U: Ochiq dars: Ulmambet Xo‘janazarovning hayoti va ijodi (7-B)
+R: Открытый урок: жизнь и творчество Улмамбета Хожаназарова (7-B)
+k: 7-B klassta ádebiyat páninen «U.Xojanazarovtıń ómiri hám dóretiwshiligi» temasında ashıq sabaq bolıp ótti. Qaraqalpaqstan xalıq shayırı Ulmambet Xojanazarov 1938-jılı Kegeyli rayonında tuwılǵan. Ol kóp jıllar jámiyetlik hám siyasiy wazıypalarda islep, shayırlıq penen de shuǵıllanǵan. | Oqıwshılar shayırdıń qatarların yadtan oqıdı, qosıqların atqardı hám interaktiv shınıǵıwlarda bellesti. Sabaqqa shayırdıń tuwısqan qarındasları miyman bolıp, aǵası haqqındaǵı estelikleri menen bólisti.
+e: An open literature lesson on the life and work of Ulmambet Xojanazarov was held in class 7-B. The People’s Poet of Karakalpakstan was born in Kegeyli district in 1938 and combined many years of public and political work with writing poetry. | Students recited his lines, performed songs based on his poems and competed in interactive tasks. The poet’s sisters were guests at the lesson and shared memories of their brother.
+u: 7-B sinfda adabiyotdan «U.Xo‘janazarovning hayoti va ijodi» mavzusida ochiq dars o‘tdi. Qoraqalpog‘iston xalq shoiri Ulmambet Xo‘janazarov 1938-yilda Kegeyli tumanida tug‘ilgan. U ko‘p yillar ijtimoiy va siyosiy vazifalarda ishlab, shoirlik bilan ham shug‘ullangan. | O‘quvchilar shoir satrlarini yoddan o‘qidi, qo‘shiqlarini ijro etdi va interaktiv mashqlarda bellashdi. Darsga shoirning singillari mehmon bo‘lib, akasi haqidagi xotiralari bilan o‘rtoqlashdi.
+r: В 7-B классе прошёл открытый урок о жизни и творчестве Улмамбета Хожаназарова. Народный поэт Каракалпакстана родился в 1938 году в Кегейлийском районе и многие годы совмещал общественную и политическую работу с поэзией. | Ученики читали его строки наизусть, исполняли песни на его стихи и соревновались в интерактивных заданиях. Гостями урока были сёстры поэта, они поделились воспоминаниями о брате.
+
+@@8612 event
+K: Oqıwshılar arasında futbol bellesiwi
+E: Football competition among students
+U: O‘quvchilar o‘rtasida futbol musobaqasi
+R: Соревнования по футболу среди учеников
+e: A football competition was held at our school to make good use of students’ free time, promote a healthy lifestyle and raise interest in sport.
+u: O‘quvchilarning bo‘sh vaqtini mazmunli tashkil etish, sog‘lom turmush tarzini targ‘ib qilish va sportga qiziqishni oshirish maqsadida maktabimizda futbol musobaqasi o‘tkazildi.
+r: Чтобы ученики с пользой проводили свободное время, вели здоровый образ жизни и больше интересовались спортом, в школе провели соревнования по футболу.
+
+@@8608 event
+K: Mektep asxanasında sanitariya qaǵıydaları tekserildi
+E: Hygiene check in the school canteen
+U: Maktab oshxonasida sanitariya qoidalari tekshirildi
+R: В школьной столовой проверили соблюдение санитарных правил
+e: A working group set up by the school leadership checked hygiene in the school canteen again. They looked at whether everything is in place for students to eat healthily and how well cleanliness is kept. | Canteen staff were reminded not to offer foods that can harm students’ health: everything must be healthy, tasty and filling.
+u: Maktab rahbariyati tuzgan ishchi guruh oshxonadagi sanitariya qoidalarini qayta ko‘zdan kechirdi. O‘quvchilarning sog‘lom ovqatlanishi uchun sharoit yetarlimi va tozalikka qanday amal qilinayotgani o‘rganildi. | Oshxonada o‘quvchilar sog‘lig‘iga zararli mahsulotlarni taklif qilmaslik, barchasi foydali, mazali va to‘yimli bo‘lishi zarurligi eslatildi.
+r: Рабочая группа, созданная руководством школы, вновь проверила соблюдение санитарных правил в столовой: созданы ли условия для здорового питания и как поддерживается чистота. | Напомнили, что нельзя предлагать продукты, вредные для здоровья учеников: еда должна быть полезной, вкусной и сытной.
+
+@@8607 event
+K: Biologiya: 7-C klass apelsindegi C vitaminin anıqladı
+E: Biology: class 7-C test oranges for vitamin C
+U: Biologiya: 7-C sinf apelsindagi C vitaminini aniqladi
+R: Биология: 7-C определял витамин C в апельсине
+e: A video from biology teacher Toti Elmuratova’s practical lesson “Finding vitamin C in an orange” with class 7-C.
+u: Biologiya o‘qituvchisi To‘ti Elmuratovaning 7-C sinf o‘quvchilariga o‘tgan «Apelsin tarkibidagi C vitaminini aniqlash» mavzusidagi amaliy darsidan videolavha.
+r: Видео с практического урока учителя биологии Тоты Елмуратовой «Определение витамина C в апельсине» в 7-C классе.
+
+@@8601 event
+K: «El-yurt umidi» stipendiyası haqqında onlayn ushırasıw
+E: Online meeting about the “El-yurt umidi” scholarship
+U: «El-yurt umidi» stipendiyasi haqida onlayn uchrashuv
+R: Онлайн-встреча о стипендии «Эл-юрт умиди»
+e: A Zoom meeting about the “El-yurt umidi” scholarship was held with the schools of the district. Students learned that the foundation fully funds those who want to study at the world’s top 300 universities abroad, and how to win this support.
+u: Tuman maktablari ishtirokida «El-yurt umidi» stipendiyasi haqida Zoom uchrashuv bo‘lib o‘tdi. Unda jamg‘arma xorijdagi top-300 universitetlarda o‘qishni istagan talabalarni to‘liq moliyalashtirishi va bu stipendiyani qanday yutish mumkinligi tushuntirildi.
+r: Со школами района прошла Zoom-встреча о стипендии «Эл-юрт умиди». Рассказали, что фонд полностью финансирует обучение в зарубежных университетах из топ-300, и объяснили, как получить эту поддержку.
+
+@@8595 event
+K: Kásiplik rawajlanıw kúni: kórkem óner hám texnologiya seminarları
+E: Professional Development Day: art and technology seminars
+U: Kasbiy rivojlanish kuni: san’at va texnologiya seminarlari
+R: День профессионального развития: семинары по искусству и технологии
+e: On Professional Development Day, technology teacher N. Janabergenova and art teacher T. Arzibaev led seminars for their colleagues. | The art seminar was about famous paintings by the classics of world art, their beauty and meaning, and how to bring that into other lessons. In the technology seminar teachers tried methods showing that craftsmanship has a place in every subject.
+u: Kasbiy rivojlanish kuni doirasida texnologiya o‘qituvchisi N.Janabergenova va tasviriy san’at o‘qituvchisi T.Arzibaev seminar o‘tkazdi. | San’at seminarida jahon tasviriy san’ati klassiklarining mashhur asarlari, ularning estetik va ma’naviy qadri hamda buni boshqa darslarga tatbiq etish haqida so‘z bordi. Texnologiya seminarida o‘qituvchilar hunarmandchilikning barcha fanlarda o‘rni borligini ko‘rsatuvchi metodlarni sinab ko‘rdi.
+r: В День профессионального развития учитель технологии Н. Жанабергенова и учитель изобразительного искусства Т. Арзыбаев провели семинары для коллег. | На семинаре по искусству говорили о знаменитых картинах классиков, их красоте и смысле и о том, как использовать это на других уроках. На семинаре по технологии учителя пробовали методы, показывающие, что мастерству есть место в каждом предмете.
+
+@@8590 event
+K: 7-C klassta ximiyadan laboratoriya sabaǵı
+E: Chemistry laboratory lesson in class 7-C
+U: 7-C sinfda kimyodan laboratoriya darsi
+R: Лабораторный урок химии в 7-C классе
+e: Photos from chemistry teacher Gulnara Allanazarova’s laboratory lesson with class 7-C.
+u: Kimyo o‘qituvchisi Gulnara Allanazarovaning 7-C sinf o‘quvchilariga o‘tgan laboratoriya darsidan lavhalar.
+r: Фото с лабораторного урока учителя химии Гулнары Алланазаровой в 7-C классе.
+
+@@8585 event
+K: Mektebimizde kitap yarmarkası
+E: Book fair at our school
+U: Maktabimizda kitob yarmarkasi
+R: Книжная ярмарка в нашей школе
+e: A book fair was held at our school to raise young people’s interest in reading. Many students took an active part alongside the teachers.
+u: O‘quvchi yoshlarning kitobga qiziqishini oshirish maqsadida maktabimizda kitob yarmarkasi tashkil etildi. Unda o‘qituvchilar qatorida ko‘plab o‘quvchilar ham faol qatnashdi.
+r: Чтобы пробудить у молодёжи интерес к чтению, в школе провели книжную ярмарку. Вместе с учителями в ней активно участвовали многие ученики.
+
+@@8573 event
+K: Muǵallimler hám ustazlar kúnine arnalǵan bayram keshesi
+E: A celebration for Teachers’ Day
+U: O‘qituvchi va murabbiylar kuniga bag‘ishlangan bayram kechasi
+R: Праздничный вечер ко Дню учителя
+k: Mektebimizde «1-oktyabr — Muǵallimler hám ustazlar kúni» bayram keshesi bolıp ótti. Kesheni direktor F.Nızamatdinova ashıp, bárshe ustazlardı qutlıqladı. Bayramǵa XDP Kegeyli rayonlıq bólimi baslıǵı M.Mırzataev miyman sıpatında qatnastı. | Oqıwshılar saxnalıq kórinisler tayarladı, mektep basshıları hám Kásiplik awqamınıń baslanǵısh shólkemi ustazlarǵa sawǵalar tapsırdı.
+e: Our school held a celebration for Teachers’ Day, 1 October. Director Feruza Nizamatdinova opened it and congratulated all the teachers. M. Mirzataev, head of the Kegeyli district branch of the People’s Democratic Party, was a guest. | Students performed stage scenes for their teachers, and the school leadership and trade union gave them gifts.
+u: Maktabimizda «1-oktabr — O‘qituvchi va murabbiylar kuni» bayram kechasi bo‘lib o‘tdi. Uni direktor F.Nizamatdinova ochib, barcha ustozlarni tabrikladi. Bayramda XDP Kegeyli tuman bo‘limi rahbari M.Mirzataev mehmon sifatida qatnashdi. | O‘quvchilar sahna ko‘rinishlari tayyorladi, maktab rahbariyati va kasaba uyushmasi boshlang‘ich tashkiloti ustozlarga sovg‘alar topshirdi.
+r: В школе прошёл праздничный вечер ко Дню учителя и наставника, 1 октября. Его открыла директор Феруза Низаматдинова и поздравила всех учителей. Гостем был руководитель Кегейлийского районного отделения НДПУ М. Мырзатаев. | Ученики показали сценки, а руководство школы и профсоюз вручили учителям подарки.
+
+@@8571 event
+K: Jasalma intellekt hám robototexnika: 7-C klassta ashıq sabaq
+E: AI and robotics: open lesson in class 7-C
+U: Sun’iy intellekt va robototexnika: 7-C sinfda ochiq dars
+R: Искусственный интеллект и робототехника: открытый урок в 7-C
+e: A video from Nargiza Janabaeva’s open lesson “Switching lamps on and off” in artificial intelligence and robotics with class 7-C.
+u: Sun’iy intellekt va robototexnika o‘qituvchisi Nargiza Janabaevaning 7-C sinf o‘quvchilariga o‘tgan «Lampalarni o‘chirib yoqish» mavzusidagi ochiq darsidan videolavha.
+r: Видео с открытого урока «Включение и выключение ламп» по искусственному интеллекту и робототехнике, который Наргиза Жанабаева провела в 7-C классе.
+
+@@8561 event
+K: Rayon mektepleriniń 10-klass oqıwshıları ushın shet elde oqıw seminarı
+E: Study-abroad seminar for 10th graders from schools across the district
+U: Tuman maktablarining 10-sinf o‘quvchilari uchun chet elda o‘qish seminari
+R: Семинар об учёбе за рубежом для десятиклассников района
+e: Tenth graders from all the schools of Kegeyli district came to our school to learn how to apply to universities abroad and about grants and scholarships. Their questions about study opportunities and programmes were answered. | The seminar was led by our English teachers and H. Ismailova, a 2024–2025 graduate of our school.
+u: Maktabimizda Kegeyli tumanidagi barcha maktablarning 10-sinf o‘quvchilariga chet el oliy ta’lim muassasalariga hujjat topshirish tartibi, grant va stipendiyalar haqida ma’lumot berildi hamda savollariga javob qaytarildi. | Seminarni ingliz tili o‘qituvchilari va maktabimizning 2024–2025-o‘quv yili bitiruvchisi H.Ismailova o‘tkazdi.
+r: В нашей школе десятиклассникам из всех школ Кегейлийского района рассказали, как поступать в зарубежные вузы, о грантах и стипендиях и ответили на вопросы о программах. | Семинар провели учителя английского языка и выпускница нашей школы 2024–2025 учебного года Х. Исмаилова.
+
+@@8556 event
+K: Sırt el joqarı oqıw orınlarına hújjet tapsırıw: másláhátshi seminarı
+E: Applying to universities abroad: a seminar by our school counsellor
+U: Chet el OTMlariga hujjat topshirish: maktab maslahatchisi seminari
+R: Поступление в зарубежные вузы: семинар школьного консультанта
+k: Mektep másláhátshisi A.Jumamuratov oqıwshılarǵa sırt el joqarı oqıw orınlarına hújjet tapsırıw tártibi, grant hám stipendiyalar haqqında maǵlıwmat berdi. | Sonday-aq sırt elde bilim alıw imkániyatları hám bar baǵdarlamalar boyınsha sorawlarǵa juwap berildi.
+e: School counsellor A. Jumamuratov told students how to apply to universities abroad and about grants and scholarships. | He also answered their questions about study opportunities and available programmes.
+u: Maktab maslahatchisi A.Jumamuratov o‘quvchilarga chet el oliy ta’lim muassasalariga hujjat topshirish tartibi, grant va stipendiyalar haqida ma’lumot berdi. | Shuningdek, xorijiy OTMlarda o‘qish imkoniyatlari va mavjud dasturlar bo‘yicha savollarga javob berildi.
+r: Школьный консультант А. Жумамуратов рассказал ученикам, как подавать документы в зарубежные вузы, о грантах и стипендиях. | Он также ответил на вопросы о возможностях учёбы и программах.
+
+@@8549 event
+K: Jaslar kúni sheńberinde «Direktorlıq saatı»
+E: “Director’s Hour” on Youth Day
+U: Yoshlar kuni doirasida «Direktorlik soati»
+R: «Час директора» в рамках Дня молодёжи
+e: As part of Youth Day, director Feruza Nizamatdinova held a “Director’s Hour” with students. They talked about problems students meet, school life and preparation, and students shared their own ideas and suggestions.
+u: Yoshlar kuni doirasida maktab direktori F.Nizamatdinova rahbarligida «Direktorlik soati» o‘tdi. Unda o‘quvchilar duch keladigan muammolar, maktab hayoti va tayyorgarlik masalalari haqida suhbatlashildi. O‘quvchilar ham o‘z fikr va takliflarini bildirdi.
+r: В рамках Дня молодёжи директор Феруза Низаматдинова провела «Час директора». Говорили о трудностях, с которыми сталкиваются ученики, о школьной жизни и подготовке. Ребята высказали свои мнения и предложения.
+
+@@8543 event
+K: «Jádidler miyrası — ruwxıylıǵımız ǵáziynesi» seminarı
+E: Seminar: “The Jadids’ legacy, a treasure of our culture”
+U: «Jadidlar merosi — ma’naviyatimiz xazinasi» seminari
+R: Семинар «Наследие джадидов — сокровищница нашей духовности»
+e: A seminar called “The Jadids’ legacy, a treasure of our culture” was held at our school. Students took part in a lively question-and-answer session about the figures of the national awakening and what they did for education and the future of the people.
+u: Maktabimizda «Jadidlar merosi — ma’naviyatimiz xazinasi» mavzusida seminar bo‘lib o‘tdi. O‘quvchilar bilan milliy uyg‘onish davri vakillari, ularning xalqimiz kelajagi va ta’lim sohasidagi muhim xizmatlari haqida qiziqarli savol-javob tashkil etildi.
+r: В школе прошёл семинар «Наследие джадидов — сокровищница нашей духовности». Ученики участвовали в живой беседе о деятелях национального пробуждения и их заслугах перед образованием и будущим народа.
+
+@@8539 event
+K: Biologiya: omırtqalı hám omırtqasız haywanlar (7-C)
+E: Biology: vertebrates and invertebrates (7-C)
+U: Biologiya: umurtqali va umurtqasiz hayvonlar (7-C)
+R: Биология: позвоночные и беспозвоночные животные (7-C)
+e: Biology teacher Toti Elmuratova held a practical lesson on vertebrates and invertebrates with class 7-C. Students looked closely at how animals are built, identified and analysed them, and strengthened what they had learned in theory.
+u: Biologiya o‘qituvchisi To‘ti Elmuratova 7-C sinf o‘quvchilariga «Umurtqali va umurtqasiz hayvonlar» mavzusida amaliy mashg‘ulot o‘tdi. O‘quvchilar hayvonlar tuzilishi bilan yaqindan tanishib, ularni aniqlab va tahlil qilib, nazariy bilimlarini mustahkamladi.
+r: Учитель биологии Тоты Елмуратова провела в 7-C классе практическое занятие «Позвоночные и беспозвоночные животные». Ученики изучали строение животных, определяли и анализировали их и закрепили теорию.
+
+@@8526 event
+K: Azon qatlamın qorǵaw kúnine arnalǵan integraciyalanǵan ashıq sabaq
+E: An integrated open lesson for Ozone Layer Day
+U: Ozon qatlamini asrash kuniga bag‘ishlangan integratsiyalashgan ochiq dars
+R: Интегрированный открытый урок ко Дню охраны озонового слоя
+e: An integrated open lesson was held at our school for 16 September, the International Day for the Preservation of the Ozone Layer.
+u: 16-sentabr — Xalqaro ozon qatlamini asrash kuni munosabati bilan maktabimizda integratsiyalashgan ochiq dars bo‘lib o‘tdi.
+r: К 16 сентября, Международному дню охраны озонового слоя, в школе прошёл интегрированный открытый урок.
+
+@@8511 result
+K: Agentlik direktorı kubogı: sektor basqıshında 1-orın
+E: Agency Director’s Cup: first place at the sector stage
+U: Agentlik direktori kubogi: sektor bosqichida 1-o‘rin
+R: Кубок директора Агентства: 1-е место на секторном этапе
+e: Our football team took first place at the sector stage of the Director’s Cup of the Agency for Specialized Educational Institutions and earned a place at the Karakalpakstan stage. We wish the players luck in the matches ahead.
+u: Maktabimiz terma jamoasi Ixtisoslashtirilgan ta’lim muassasalari agentligi direktori futbol kubogining sektor bosqichida 1-o‘rinni egallab, Qoraqalpog‘iston Respublikasi bosqichiga yo‘llanma oldi. Jamoamizga keyingi musobaqalarda omad tilaymiz.
+r: Сборная нашей школы заняла 1-е место на секторном этапе футбольного Кубка директора Агентства специализированных образовательных учреждений и вышла на этап Республики Каракалпакстан. Желаем удачи в следующих матчах!
+
+@@8470 event
+K: 9–10-klass oqıwshıları ushın kásipke baǵdarlaw seminarı
+E: Career guidance seminar for grades 9–10
+U: 9–10-sinf o‘quvchilari uchun kasbga yo‘naltirish seminari
+R: Семинар по профориентации для 9–10 классов
+e: Deputy director for academic affairs N. Uteniyazov and school counsellor A. Jumamuratov held a seminar to help 9th and 10th graders think about future professions. | With this information students choose their direction now and are then assigned to preparation in that field.
+u: 9 va 10-sinf o‘quvchilarini kelajak kasblariga yo‘naltirish maqsadida o‘quv ishlari bo‘yicha direktor o‘rinbosari N.Uteniyazov va maktab maslahatchisi A.Jumamuratov seminar o‘tkazdi. | O‘quvchilar olgan ma’lumotlari asosida o‘z yo‘nalishini hozirdan belgilaydi va shu asosda mutaxassislik tayyorgarligiga biriktiriladi.
+r: Заместитель директора по учебной работе Н. Утениязов и школьный консультант А. Жумамуратов провели для 9 и 10 классов семинар о будущих профессиях. | Ученики уже сейчас выбирают направление, и на этой основе их распределяют на профильную подготовку.
+
+@@8461 event
+K: Biologiya: 5-A klass gúldiń dúzilisin úyrendi
+E: Biology: class 5-A study the parts of a flower
+U: Biologiya: 5-A sinf gul tuzilishini o‘rgandi
+R: Биология: 5-A изучал строение цветка
+e: Biology teacher Toti Elmuratova held a practical lesson, “The structure and parts of a flower”, with class 5-A. Students examined, identified and analysed the parts of a flower and strengthened what they had learned in theory.
+u: Biologiya o‘qituvchisi T.Elmuratova 5-A sinf o‘quvchilari bilan «Gulning tuzilishi va qismlari» mavzusida amaliy mashg‘ulot o‘tkazdi. O‘quvchilar gul qismlarini yaqindan ko‘rib, aniqlab va tahlil qilib, nazariy bilimlarini mustahkamladi.
+r: Учитель биологии Т. Елмуратова провела в 5-A классе практическое занятие «Строение и части цветка». Ученики рассмотрели, определили и проанализировали части цветка и закрепили теорию.
+
+@@8460 event
+K: «Jańa mektep — jańa doslar»: 7-C klass ushın psixolog shınıǵıwları
+E: “New school, new friends”: activities for class 7-C with the psychologist
+U: «Yangi maktab — yangi do‘stlar»: 7-C sinf uchun psixolog mashg‘ulotlari
+R: «Новая школа — новые друзья»: занятия психолога для 7-C
+e: School psychologist B. Perdebaev ran interactive activities to help the new students of class 7-C get to know one another and settle in at school.
+u: Maktabimizga yangi kelgan 7-C sinf o‘quvchilari bir-biri bilan tanishishi va maktabga ko‘nikishi uchun maktab psixologi B.Perdebaev interaktiv mashg‘ulotlar o‘tkazdi.
+r: Школьный психолог Б. Пердебаев провёл интерактивные занятия, чтобы новые ученики 7-C класса познакомились друг с другом и привыкли к школе.
+
+@@8459 event
+K: «Jańa mektep — jańa doslar»: jańa oqıwshılar ushın psixologiyalıq trening
+E: “New school, new friends”: a training session for new students
+U: «Yangi maktab — yangi do‘stlar»: yangi o‘quvchilar uchun psixologik trening
+R: «Новая школа — новые друзья»: тренинг для новых учеников
+e: A psychological training session was held to help new students adapt to their new surroundings more quickly and build good relationships with one another.
+u: Yangi kelgan o‘quvchilar yangi muhitga tezroq moslashishi va o‘zaro munosabatlarini mustahkamlashi uchun psixologik trening o‘tkazildi.
+r: Для новых учеников провели психологический тренинг, чтобы они быстрее привыкли к новой обстановке и подружились.
+
+@@8445 event
+K: Oqıw jılı «Keleshek saat»ları menen baslandı
+E: The school year begins with Future Hour lessons
+U: O‘quv yili «Kelajak soati» bilan boshlandi
+R: Учебный год начался с «Часа будущего»
+k: Ózbekstan Respublikası Ǵárezsizliginiń 35 jıllıǵı múnásibeti menen mektebimizde oqıw jılınıń dáslepki sabaqları «Bir Watan, bir xalıq bolıp jańa turmıs hám keleshek quramız» súreni astındaǵı «Keleshek saat»ları menen baslandı. | Jańadan qabıl etilgen oqıwshılar hám olardıń ata-anaları interaktiv metodlar menen tanıstırıldı. Mektep basshıları joqarı klass oqıwshılarına liderlik sırları boyınsha tájiriybesi menen bólisti. | Oqıw jılı dawamında bárshege áwmet yar bolsın!
+e: In the year of the 35th anniversary of Uzbekistan’s independence, the first lessons of the school year were Future Hours under the motto “One homeland, one people: together we build a new life and future”. | New students and their parents were introduced to interactive teaching methods, and school leaders shared their experience of leadership with senior classes. | Good luck to everyone this school year!
+u: O‘zbekiston Respublikasi mustaqilligining 35 yilligi munosabati bilan maktabimizda o‘quv yilining ilk darslari «Bir Vatan, bir xalq bo‘lib yangi hayot va kelajak quramiz» shiori ostida «Kelajak soati» bilan boshlandi. | Yangi qabul qilingan o‘quvchilar va ularning ota-onalari interaktiv metodlar bilan tanishtirildi. Maktab rahbarlari yuqori sinf o‘quvchilari bilan liderlik sirlari bo‘yicha tajribasini o‘rtoqlashdi. | O‘quv yili davomida barchaga omad yor bo‘lsin!
+r: В честь 35-летия независимости Узбекистана первые уроки учебного года прошли как «Час будущего» под девизом «Одна Родина, один народ — вместе строим новую жизнь и будущее». | Новых учеников и их родителей познакомили с интерактивными методами, а руководители школы поделились со старшеклассниками опытом лидерства. | Удачи всем в учебном году!
+
+@@8435 event
+K: «Dáslepki qońıraw» bayramı — 2026
+E: The First Bell ceremony 2026
+U: «Birinchi qo‘ng‘iroq» bayrami — 2026
+R: Праздник «Первый звонок» — 2026
+k: Ózbekstan Respublikası Ǵárezsizliginiń 35 jıllıǵı múnásibeti menen mektebimizde «Dáslepki qońıraw» bayram keshesi bolıp ótti. Bayram mámleketlik gimnler menen baslanıp, miymanlardıń sózi menen dawam etti. | Talantlı oqıwshılar saxnalıq kórinisler kórsetti. Mektepti bıyıl tamamlap, joqarı ball menen joqarı oqıw orınlarına kirgen pitkeriwshilerimiz óz tileklerin bildirdi. | Bayram dáslepki qońıraw menen juwmaqlandı hám miymanlar «Keleshek saat»larına mirát etildi.
+e: Our school held its First Bell ceremony in the year of the 35th anniversary of Uzbekistan’s independence. It opened with the national anthems and speeches by guests. | Talented students performed on stage. Graduates who finished school this year and entered university with high scores shared their wishes. | The ceremony ended with the first bell of the new school year, and guests were invited to the Future Hour lessons.
+u: O‘zbekiston Respublikasi mustaqilligining 35 yilligi munosabati bilan maktabimizda «Birinchi qo‘ng‘iroq» bayrami bo‘lib o‘tdi. Bayram davlat madhiyalari bilan boshlanib, mehmonlar so‘zi bilan davom etdi. | Iste’dodli o‘quvchilar sahna ko‘rinishlarini namoyish qildi. Maktabni bu yil tugatib, yuqori ball bilan OTMga kirgan bitiruvchilarimiz o‘z tilaklarini bildirdi. | Bayram birinchi qo‘ng‘iroq bilan yakunlandi, mehmonlar «Kelajak soati»ga taklif etildi.
+r: В год 35-летия независимости Узбекистана в школе прошёл праздник «Первый звонок». Он открылся государственными гимнами и выступлениями гостей. | Талантливые ученики показали сценки. Выпускники этого года, поступившие в вузы с высокими баллами, поделились пожеланиями. | Праздник завершился первым звонком, и гостей пригласили на «Час будущего».
+
+@@8433 announce
+K: Ǵárezsizlik kúni menen: direktor qutlıqlawı
+E: Independence Day greetings from our director
+U: Mustaqillik kuni bilan: direktor tabrigi
+R: С Днём независимости: поздравление директора
+k: Húrmetli watanlaslar! Ǵárezsizlik bayramı hárbirińizge múbárek bolsın! | Usınday quwanıshlı kúnde elimiz tınısh, xalqımız tatıw, aspanımız ashıq, mámleketimizdiń mártebesi biyik bolsın! | Mektep direktorı Feruza Nızamatdinova
+e: Dear compatriots! Happy Independence Day to each of you! | On this joyful day, may our country be peaceful, our people united, our skies clear and our nation respected. | Feruza Nizamatdinova, school director
+u: Hurmatli vatandoshlar! Mustaqillik bayrami har biringizga muborak bo‘lsin! | Shu quvonchli kunda yurtimiz tinch, xalqimiz ahil, osmonimiz musaffo, mamlakatimiz martabasi baland bo‘lsin! | Maktab direktori Feruza Nizamatdinova
+r: Дорогие соотечественники! Поздравляем каждого с Днём независимости! | Пусть в этот радостный день в стране будет мир, народ будет дружен, небо — ясным, а наша страна — уважаемой! | Директор школы Феруза Низаматдинова
+
+@@8567 announce
+K: Ustazlar hám murabbiyler kúni menen qutlıqlaymız!
+E: Happy Teachers’ Day!
+U: O‘qituvchi va murabbiylar kuni bilan tabriklaymiz!
+R: Поздравляем с Днём учителя и наставника!
+e: The whole school warmly congratulates all teachers on their professional holiday. For the occasion we present a video made by our art teacher T. Arzibaev.
+u: Maktabimiz jamoasi barcha ustozlarni kasb bayrami bilan chin yurakdan tabriklaydi. Shu munosabat bilan tasviriy san’at o‘qituvchisi T.Arzibaev tayyorlagan videorolikni e’tiboringizga havola etamiz.
+r: Коллектив школы от всего сердца поздравляет всех учителей с профессиональным праздником. К этому дню учитель изобразительного искусства Т. Арзыбаев подготовил видеоролик.
+
+@@7999 result
+K: Futbol: mektebimiz komandası rayon jarısında 2-orındı iyeledi
+E: Football: our team comes second in the district
+U: Futbol: maktabimiz jamoasi tuman musobaqasida 2-o‘rinni egalladi
+R: Футбол: наша команда заняла 2-е место в районе
+e: Sports competitions were held among the schools of Kegeyli district. Our boys’ team took second place in football. We congratulate the players and wish them success in the next competitions.
+u: Kegeyli tumanidagi maktablar o‘rtasida sport musobaqalari o‘tkazildi. Maktabimizning o‘g‘il bolalar jamoasi futbol bo‘yicha 2-o‘rinni egalladi. Ishtirokchilarni tabriklaymiz va keyingi musobaqalarda muvaffaqiyat tilaymiz.
+r: Прошли спортивные соревнования между школами Кегейлийского района. Команда юношей нашей школы заняла 2-е место по футболу. Поздравляем и желаем успехов на следующих соревнованиях!
+
+@@7200 result
+K: Aqılbek Dosnazarov inglis tilinen B2 dárejesin aldı
+E: Aqilbek Dosnazarov earns a B2 in English
+U: Oqilbek Dosnazarov ingliz tilidan B2 darajasini oldi
+R: Акылбек Досназаров получил B2 по английскому языку
+e: Aqilbek Dosnazarov, a student of class 11-A, reached level B2 in the Multilevel English exam. We congratulate him and wish him success in his studies.
+u: Maktabimizning 11-A sinf o‘quvchisi Oqilbek Dosnazarov ingliz tilini bilish darajasini baholash (Multilevel) bo‘yicha B2 darajasini oldi. O‘quvchimizni tabriklaymiz va o‘qishlarida muvaffaqiyat tilaymiz.
+r: Ученик 11-A класса Акылбек Досназаров получил уровень B2 на экзамене по английскому языку (Multilevel). Поздравляем и желаем успехов в учёбе!
+
+@@7475 event
+K: Mektebimizde Jańa jıl keshesi (2025-jıl dekabr)
+E: New Year party at our school (December 2025)
+U: Maktabimizda Yangi yil kechasi (2025-yil dekabr)
+R: Новогодний вечер в школе (декабрь 2025 года)
+k: Mektebimizde Jańa jıl keshesi ótkerildi. Onı F.Nızamatdinova ashıp, bársheni Jańa jıl menen qutlıqladı. | Oqıwshılar inglis tilinde qosıqlar ayttı, saxnalıq kórinisler hám ayaq oyınların kórsetti. | Bayram sońında jıl belsendileri hám tańlaw jeńimpazları sıylıqlandı.
+e: Our school held a New Year party, opened by F. Nizamatdinova, who wished everyone a happy new year. | Students sang songs in English, performed short scenes and danced. | At the end, the most active students of the year and contest winners received awards.
+u: Maktabimizda Yangi yil kechasi tashkil etildi. Uni F.Nizamatdinova ochib, barchani Yangi yil bilan tabrikladi. | O‘quvchilar ingliz tilida qo‘shiqlar aytdi, sahna ko‘rinishlari va raqslar ijro etdi. | Bayram so‘ngida yil faollari va tanlov g‘oliblari taqdirlandi.
+r: В школе прошёл новогодний вечер. Его открыла Ф. Низаматдинова и поздравила всех с Новым годом. | Ученики пели песни на английском, показывали сценки и танцевали. | В конце наградили самых активных учеников года и победителей конкурсов.
+
+@@7468 event
+K: «Ashıq esikler» kúni: viktorina hám qızıqlı tájiriybeler (2025-jıl dekabr)
+E: Open Day: quizzes and science experiments (December 2025)
+U: «Ochiq eshiklar» kuni: viktorina va qiziqarli tajribalar (2025-yil dekabr)
+R: День открытых дверей: викторины и опыты (декабрь 2025 года)
+e: At our Open Day, guests toured the school, took part in quizzes prepared by teachers and won prizes. | Our natural science teachers also showed interesting experiments.
+u: Maktabimizda «Ochiq eshiklar» kuni bo‘lib o‘tdi. Mehmonlar maktab bo‘ylab sayohat qildi, o‘qituvchilar tayyorlagan viktorinalarda qatnashib, sovg‘alar yutib oldi. | Tabiiy fanlar o‘qituvchilari qiziqarli tajribalar ko‘rsatdi.
+r: На Дне открытых дверей гости осмотрели школу, участвовали в викторинах, подготовленных учителями, и выиграли подарки. | Учителя естественных наук показали интересные опыты.
+
+@@7443 event
+K: Mektebimizde kitap yarmarkası (2025-jıl dekabr)
+E: Book fair at our school (December 2025)
+U: Maktabimizda kitob yarmarkasi (2025-yil dekabr)
+R: Книжная ярмарка в школе (декабрь 2025 года)
+e: A book fair was held to raise young people’s interest in reading. Many students took an active part alongside the teachers.
+u: O‘quvchi yoshlarning kitobga qiziqishini oshirish maqsadida maktabimizda kitob yarmarkasi tashkil etildi. Unda o‘qituvchilar bilan birga ko‘plab o‘quvchilar ham faol qatnashdi.
+r: Чтобы пробудить у молодёжи интерес к чтению, провели книжную ярмарку. Вместе с учителями в ней активно участвовали многие ученики.
+
+@@5262 event
+K: Mektebimizde Jańa jıl keshesi (2024-jıl dekabr)
+E: New Year party at our school (December 2024)
+U: Maktabimizda Yangi yil kechasi (2024-yil dekabr)
+R: Новогодний вечер в школе (декабрь 2024 года)
+e: Our school held a New Year party. School director G. Begmuratova opened it and wished everyone a happy new year. | Students sang in English, performed short scenes and danced. At the end, the most active students of the year received awards.
+u: Maktabimizda Yangi yil kechasi tashkil etildi. Uni maktab direktori G.Begmuratova ochib, barchani Yangi yil bilan tabrikladi. | O‘quvchilar ingliz tilida qo‘shiqlar aytdi, sahna ko‘rinishlari va raqslar ijro etdi. Bayram so‘ngida yil faollari taqdirlandi.
+r: В школе прошёл новогодний вечер. Его открыла директор Г. Бегмуратова и поздравила всех с Новым годом. | Ученики пели на английском, показывали сценки и танцевали. В конце наградили самых активных учеников года.
+
+@@5243 result
+K: Zuxratdin Muratbaev IELTS B2 dárejesin aldı (7-B)
+E: Zuxratdin Muratbaev (7-B) earns IELTS B2
+U: Zuhratdin Muratbaev (7-B) IELTS B2 darajasini oldi
+R: Зухратдин Муратбаев (7-B) получил IELTS B2
+e: Zuxratdin Muratbaev, a student of class 7-B, reached level B2 in IELTS. We congratulate him and wish him great success in his studies.
+u: Maktabimizning 7-B sinf o‘quvchisi Zuhratdin Muratbaev IELTS imtihonida B2 darajasini oldi. O‘quvchimizni tabriklaymiz va o‘qishlarida muvaffaqiyatlar tilaymiz.
+r: Ученик 7-B класса Зухратдин Муратбаев получил уровень B2 на экзамене IELTS. Поздравляем и желаем больших успехов в учёбе!
+
+@@5240 result
+K: Dawıtbek Arıslanbaev IELTS 7.5 ball topladı (9-B)
+E: Dawitbek Arislanbaev (9-B) scores 7.5 in IELTS
+U: Dovutbek Arislanbaev (9-B) IELTSdan 7.5 ball to‘pladi
+R: Даутбек Арысланбаев (9-B) набрал 7.5 баллов IELTS
+e: Dawitbek Arislanbaev, a student of class 9-B, earned a high IELTS score: 7.5 overall, with Listening 9.0, Reading 9.0, Writing 7.0 and Speaking 5.5. His teacher is Alimbek Jumamuratov. | He reached this result in a short time through constant work and by doing every task on time. We congratulate him, his parents and his teachers.
+u: 9-B sinf o‘quvchisi Dovutbek Arislanbaev xalqaro IELTS sertifikatidan yuqori ball to‘pladi: umumiy 7.5 (Listening 9.0, Reading 9.0, Writing 7.0, Speaking 5.5). Tayyorlagan o‘qituvchisi — Alimbek Jumamuratov. | U bu natijaga qisqa vaqtda tinimsiz izlanish va topshiriqlarni o‘z vaqtida bajarish orqali erishdi. O‘quvchimizni, ota-onasini va ustozlarini tabriklaymiz.
+r: Ученик 9-B класса Даутбек Арысланбаев получил высокий балл IELTS: 7.5 (Listening 9.0, Reading 9.0, Writing 7.0, Speaking 5.5). Его подготовил учитель Алимбек Жумамуратов. | Такого результата он добился за короткое время благодаря постоянному труду и вовремя выполненным заданиям. Поздравляем его, родителей и учителей!
+
+@@5227 event
+K: «Kóz» — 9-A klassta bes muǵallimniń integraciyalanǵan ashıq sabaǵı
+E: “The Eye”: five teachers, one integrated open lesson in 9-A
+U: «Ko‘z» — 9-A sinfda besh o‘qituvchining integratsiyalashgan ochiq darsi
+R: «Глаз»: интегрированный открытый урок пяти учителей в 9-A
+e: Five teachers gave a joint open lesson called “The Eye” in class 9-A: Z. Tajimuratova (chemistry), T. Elmuratova (biology), G. Xojaniyazova (physics), Z. Nazbergenova (English) and B. Joldasbaev (Karakalpak language and literature).
+u: 9-A sinfda besh o‘qituvchi birgalikda «Ko‘z» mavzusida integratsiyalashgan ochiq dars o‘tdi: Z.Tajimuratova (kimyo), T.Elmuratova (biologiya), G.Xo‘janiyazova (fizika), Z.Nazbergenova (ingliz tili) va B.Joldasbaev (qoraqalpoq tili va adabiyoti).
+r: Пять учителей провели в 9-A классе совместный открытый урок «Глаз»: З. Тажимуратова (химия), Т. Елмуратова (биология), Г. Хожаниязова (физика), З. Назбергенова (английский) и Б. Жолдасбаев (каракалпакский язык и литература).
+
+@@5220 event
+K: Ashıq sabaq: Ótesh Alshınbay ulınıń ómiri hám dóretiwshiligi, miymanda jıraw (8-A)
+E: Open lesson on Ótesh Alshinbay uli, with a traditional bard as guest (8-A)
+U: Ochiq dars: O‘tesh Alshinboy o‘g‘li hayoti va ijodi, jirov mehmon bo‘ldi (8-A)
+R: Открытый урок об Отеше Алшынбай улы с участием жырау (8-A)
+e: Teacher G. Qarlibaeva gave an open lesson on the life and work of Ótesh Alshinbay uli in class 8-A. | The guest was Qallibek Boranbaev, a jiraw (traditional bard) who teaches at the music and art school. He performed Jiyen jiraw’s poem “Posqan el” and told students about the qobiz, a traditional instrument. The lesson linked literature with history and art.
+u: Qoraqalpoq tili va adabiyoti o‘qituvchisi G.Qarlibaeva 8-A sinfda «O‘tesh Alshinboy o‘g‘li hayoti va ijodi» mavzusida ochiq dars o‘tdi. | Darsda musiqa va san’at maktabi o‘qituvchisi, jirov Qallibek Boranbaev mehmon bo‘ldi. U Jiyen jirovning «Posqan el» dostonini ijro etdi va qo‘biz haqida ma’lumot berdi. Dars tarix va san’at bilan integratsiyalangan holda o‘tdi.
+r: Учитель Г. Карлыбаева провела в 8-A классе открытый урок о жизни и творчестве Отеша Алшынбай улы. | Гостем был жырау Каллибек Боранбаев, преподаватель школы музыки и искусства. Он исполнил поэму Жиен жырау «Посқан ел» и рассказал ученикам о кобызе. Урок соединил литературу с историей и искусством.
+
+@@5211 event
+K: Mektep átirapında dekorativ terek nálleri otırǵızıldı
+E: Teachers and students plant trees around the school
+U: Maktab atrofiga manzarali daraxt ko‘chatlari ekildi
+R: Вокруг школы посадили декоративные деревья
+e: To make the school grounds greener, teachers and students planted decorative tree saplings around the school.
+u: Maktab atrofini obodonlashtirish maqsadida o‘qituvchi va o‘quvchilar manzarali daraxt ko‘chatlarini ekdi.
+r: Чтобы благоустроить территорию школы, учителя и ученики посадили саженцы декоративных деревьев.
+
+@@5203 event
+K: Ashıq sabaqta T.Qayıpbergenovtıń qoltańbası túsirilgen kitap kórsetildi
+E: A book signed by T. Qayipbergenov shown at an open lesson
+U: Ochiq darsda T.Qayipbergenov dastxati qo‘yilgan kitob namoyish etildi
+R: На открытом уроке показали книгу с автографом Т. Каипбергенова
+e: At an open lesson, students and teachers were shown a book signed by T. Qayipbergenov, Hero of Uzbekistan.
+u: Ochiq darsda O‘zbekiston Qahramoni T.Qayipbergenov dastxati qo‘yilgan kitob ko‘rgazma sifatida o‘quvchilar va o‘qituvchilar e’tiboriga havola etildi.
+r: На открытом уроке ученикам и учителям показали книгу с автографом Героя Узбекистана Т. Каипбергенова.
+
+@@5197 event
+K: Ashıq sabaq: T.Qayıpbergenovtıń ómiri hám dóretiwshiligi (9-A)
+E: Open lesson: the life and work of T. Qayipbergenov (9-A)
+U: Ochiq dars: T.Qayipbergenovning hayoti va ijodi (9-A)
+R: Открытый урок: жизнь и творчество Т. Каипбергенова (9-A)
+e: B. Joldasbaev, teacher of Karakalpak language and literature, gave an open lesson on the life and work of T. Qayipbergenov in class 9-A, using modern methods and additional literature.
+u: Qoraqalpoq tili va adabiyoti o‘qituvchisi B.Joldasbaev 9-A sinfda «T.Qayipbergenovning hayoti va ijodi» mavzusida ochiq dars o‘tdi. Darsda zamonaviy metodlar va qo‘shimcha adabiyotlardan foydalanildi.
+r: Учитель каракалпакского языка и литературы Б. Жолдасбаев провёл в 9-A классе открытый урок о жизни и творчестве Т. Каипбергенова с современными методами и дополнительной литературой.
+
+@@3158 result
+K: «Skills4Girls»: oqıwshılarımız kodlaw hám robototexnika kursın tamamladı
+E: “Skills4Girls”: our students finish a coding and robotics course
+U: «Skills4Girls»: o‘quvchilarimiz kodlash va robototexnika kursini tugatdi
+R: «Skills4Girls»: наши ученики окончили курс кодирования и робототехники
+e: Our students successfully finished a coding and robotics course at the Kegeyli IT centre under the “Skills4Girls” programme of UNICEF and IT Park. | At the “Skills4Girls Cup” robot football match in Shimbay district, Ziyada Turganbaeva (11-B) of the Kegeyli team took first place.
+u: O‘quvchilarimiz UNICEF va IT Park’ning «Skills4Girls» yo‘nalishida Kegeyli IT markazida kodlash va robototexnika kursini muvaffaqiyatli yakunladi. | Shimboy tumanida o‘tgan «Skills4Girls Cup» robot-futbol musobaqasida Kegeyli jamoasidan 11-B sinf o‘quvchisi Ziyoda Turg‘anbaeva 1-o‘rinni egalladi.
+r: Наши ученики успешно окончили курс кодирования и робототехники в IT-центре Кегейли по программе «Skills4Girls» ЮНИСЕФ и IT Park. | На турнире по робофутболу «Skills4Girls Cup» в Чимбайском районе ученица 11-B класса Зияда Турганбаева из команды Кегейли заняла 1-е место.

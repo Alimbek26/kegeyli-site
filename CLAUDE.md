@@ -275,13 +275,14 @@ the database schema or deleting data. Never commit secrets. Keep CHANGELOG.md up
   Session pooler (`SUPABASE_DB_URL` secret) → R2 `kegeyli-private/db-backups/`; keeps 31 days, never fewer than the newest 4.
   Public repo = public logs: never print secrets or data in that workflow.
 - **Telegram news archive** (Dec 2026): `_src/tgnews.py` (news/archive/, months `news/archive/YYYY-MM/`, prefix `tga-`, build alias `TGA`;
-  post pages `news/archive/<id>/` are small stand-alone pages from `light_page()`, Karakalpak only, skipped by slim.py and search.py)
+  post pages `news/archive/<id>/` are small stand-alone pages from `light_page()` in 4 languages, News page styles, skipped by slim.py and search.py)
   fed by `_src/tgimport.py` via `.github/workflows/tg-news.yml` (nightly 23:20 Tashkent, scrapes t.me/s, commits `_src/data/tg/<year>.json`,
   photos → R2 `kegeyli-public/tg/`, secrets `R2_NEWS_*` if set, else the backup's `R2_ACCESS_KEY_ID`/`R2_SECRET_ACCESS_KEY`). Hide posts with `_src/data/tg/hidden.txt`.
   Topics `TOPICS` (news/archive/topic/<slug>/), stats news/archive/stats/, home strip `TGA.home()`, teacher block
   `teacher_section()` (called from tprofile.py), feeds news/archive/feed.xml + /news-sitemap.xml (robots.txt).
   Promoted posts: `_src/tgfeatured.py` (4-language News entries with R2 photos; `IN_NEWS` ids are skipped by the archive).
-  AI versions in `_src/data/tg/ai.json` (shown only with "checked": true; original always kept). Non-kaa archive copies are noindex. Text cleaner `tgnews.clean()` is the only way post HTML reaches a page; keep it strict.
+  Translations: `_src/data/tg/translations.txt` (`TR`, rules at the top of the file); posts without one get a topic title from `KIND_T` and keep
+  their own text (`paras()`), and are noindex outside Karakalpak. AI versions in `_src/data/tg/ai.json` (shown only with "checked": true; original always kept). Non-kaa archive copies are noindex. Text cleaner `tgnews.clean()` is the only way post HTML reaches a page; keep it strict.
 - **AI assistant** (Dec 2026): chat bubble on every website page, `_src/assistant.py` (build alias `KAI`, prefix `kai-`,
   styles in style.css, switch `ON`; `?ai=1` shows it in one browser while off; history in sessionStorage `kai-h`). Answers from
   Edge Function `portal/functions/assistant` (Verify JWT OFF; secrets `GEMINI_API_KEY`, optional `GEMINI_MODEL` (default

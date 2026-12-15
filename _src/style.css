@@ -6087,3 +6087,14 @@ html.es-lock .es-toast{bottom:auto;top:14px}
 @media(max-width:520px){.bpn-stage{padding:18px 12px 14px;border-radius:20px}.bpn-b{flex:1 1 44%;padding:10px 8px}.bpn-form{font-size:19px}.bpn-hill{padding:14px 12px}}
 @media(prefers-reduced-motion:reduce){.bpn-step,.bpn-b,.bpn-play{transition:none}}
 @media print{.bpn-ctl,.bpn-sl,.bpn-vbox{display:none}}
+/* Telegram archive posts in the News design (Dec 2026, _src/tgnews.py) */
+.tga-noph{display:grid;place-items:center;height:100%;font-size:34px;color:var(--mc)}
+.tga-grid .tga-otd{display:flex}.tga-grid .tga-otd>.ncard{flex:1;min-width:0}.tga-otd .tga-ago{z-index:2}
+.tga-asis{font-size:14px;color:var(--soft);margin:0 0 14px;padding:10px 14px;border-left:3px solid var(--mc);background:color-mix(in srgb,var(--mc) 7%,transparent);border-radius:0 10px 10px 0;max-width:none}
+.tga-nav{flex-basis:100%;display:flex;flex-wrap:wrap;gap:2px 18px}.tga-nav a{display:inline-flex;align-items:center;min-height:36px;color:var(--ink);text-decoration:none;font:600 14.5px Inter,sans-serif}.tga-nav a:hover{text-decoration:underline}
+.tga-light .bar .langs{margin-left:auto}.tga-light .tga-main{max-width:none;padding-top:34px;padding-bottom:34px}.tga-light .pagehead h1{font-size:clamp(1.6rem,4.2vw,2.7rem);line-height:1.2;overflow-wrap:anywhere}
+.tga-light .nptext p{overflow-wrap:anywhere}.tga-light .npph img{width:100%;height:auto;max-height:640px;object-fit:contain;background:color-mix(in srgb,var(--mc) 8%,var(--card))}
+.tga-foot{padding:24px 0}.tga-foot .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between}
+@media(max-width:600px){.tga-light .bar .langs{margin-left:0}.tga-nav{gap:0 14px}}
+@media(max-width:700px){.tga-light header.top{position:static}.tga-nav{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.tga-nav a{white-space:nowrap}}
+.tga-sbar .tga-aion input{flex:none;width:18px;padding:0}

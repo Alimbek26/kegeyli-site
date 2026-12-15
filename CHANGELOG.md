@@ -2,6 +2,23 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-15 (30): News archive: same design as the News page, 4 languages, first 86 posts translated
+- **Same look as other news.** Every Telegram archive post (about 1,900) now opens as an article: category, school press
+  office line, large photo, clean paragraphs, gallery, share buttons, related posts. Lists (archive, months, topics, home
+  page, teacher pages) use the News cards. Emoji bullets and "stay with us" lines are left out when the page is shown;
+  the saved posts are not changed.
+- **4 languages.** Each post has a page in all 4 languages and the flags stay on the same post (before: Karakalpak only).
+  86 posts are fully translated, mostly from this school year, plus some December posts of earlier years that the home page
+  shows under "On this day". The original post stays under "Original Telegram post". Posts without a translation keep
+  their original text with a short note; on the other languages their title says what the post is about ("Open lesson · 7-B").
+- **Fixed:** titles broken in the middle of a word ("Mektep te azanǵı…"), names written in small letters in titles made
+  from CAPITALS, and archive pages that ignored the dark mode button.
+- Search engines get the 4 language versions only for translated posts (hreflang + sitemap).
+- Also: four form fields on the Timetable and Study timer pages now have a name for screen readers.
+- **To correct or add a translation:** `_src/data/tg/translations.txt` (plain text, the rules are at the top of the file).
+- How to check: open https://kegeyliqm.uz/en/news/archive/8664/ → press each flag: the same post in that language → open
+  "Original Telegram post". Open https://kegeyliqm.uz/news/archive/2026-11/ → cards like on the News page.
+
 ## 2026-12-15 (29): Telegram notices: nothing is lost for people who connect later
 - Before, every 10 minutes the notify function marked ALL waiting notices as handled, also those of people who had not
   connected Telegram. Somebody who connected an hour later never got that morning's notices on the phone.
