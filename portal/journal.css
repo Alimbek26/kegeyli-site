@@ -65,3 +65,7 @@
 .jr-match > span { flex: 1; min-width: 160px; }
 .jr-match select { max-width: 260px; }
 .jr-note { background: var(--tealbg); padding: 10px 14px; border-radius: 10px; font-size: 14px; }
+/* error card with Retry (errBox in journal.js) */
+.jr-err { text-align: center; }
+.jr-err .jr-err-d { display: block; margin: -6px auto 12px; max-width: 520px; font-size: 12px; word-break: break-word; }
+.jr-err .jr-retry { margin: 0 auto 6px; }

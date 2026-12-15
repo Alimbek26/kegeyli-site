@@ -13,6 +13,7 @@
     // the database fills search_key; here records.js (loaded by now) does the same job
     if (name === 'students') rows = rows.map(r => ({ ...r, search_key: r.search_key || (typeof normName === 'function' ? normName(r.full_name) : r.full_name) }));
     if (!(name in tables)) err = { code: 'PGRST205', message: 'not found' };
+    if (window.__TERR && window.__TERR[name]) err = window.__TERR[name];   // per-test failing table (check_journal.py)
     const b = {
       select() { return b; }, order() { return b; },
       eq(c, v) {

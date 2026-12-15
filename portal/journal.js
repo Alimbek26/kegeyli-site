@@ -23,7 +23,23 @@ function chip(m) {
   if (m.absent) return `<span class="jr-g nb${m.excused ? ' ex' : ''}" title="${esc(m.excused ? t('jr_excused') : t('jr_nb_long'))}">${esc(t('jr_nb'))}</span>`;
   return `<span class="jr-g ${band(scale(m))}">${esc(m.grade || '')}</span>`;
 }
-function errBox(e) { return `<div class="card">${emptyState('book', niceError(e))}</div>`; }
+// Errors: never the raw English database text for a timeout or a lost connection; always a Retry button.
+// Retry runs RETRY (the page start when the first load failed, else route() = the current view again).
+let RETRY = null;
+const isBusy = (e) => e?.code === '57014' || /timeout|failed to fetch|networkerror|load failed|network request failed|\b50[234]\b/i.test(String(e?.message || e || ''));
+function errBox(e, retry) {
+  RETRY = retry || route;
+  const busy = isBusy(e);
+  return `<div class="card jr-err">${emptyState('book', t(busy ? 'jr_err_busy' : 'jr_err_other'))}
+    ${busy ? '' : `<small class="muted jr-err-d">${esc(niceError(e))}</small>`}
+    <button type="button" class="btn sm jr-retry">${esc(t('jr_retry'))}</button></div>`;
+}
+document.addEventListener('click', (ev) => {
+  if (!ev.target.closest('.jr-retry')) return;
+  const fn = RETRY || route; RETRY = null;
+  $('view').innerHTML = `<div class="card skel" style="height:160px"></div>`;
+  fn();
+});
 const byName = (a, b) => String(a).localeCompare(String(b));
 
 (async () => {
@@ -35,6 +51,11 @@ const byName = (a, b) => String(a).localeCompare(String(b));
   ADMIN = ME.profile.role === 'admin';
   STUDENT = ME.profile.role === 'student';
   $('sub').textContent = t(STUDENT ? 'jr_sub_student' : 'jr_sub_staff');
+  start();
+})();
+
+// First load (journal list, own PIIMA rows, sync log). On failure the Retry button runs this again.
+async function start() {
   try {
     if (STUDENT) {
       const s = await sb.from('pj_students').select('*');
@@ -45,11 +66,11 @@ const byName = (a, b) => String(a).localeCompare(String(b));
     if (j.error) throw j.error;
     JOURNALS = j.data || [];
     if (ADMIN) { const r = await sb.from('pj_sync').select('*').order('id', { ascending: false }).limit(10); SYNC = r.data || []; }
-  } catch (e) { $('view').innerHTML = errBox(e); return; }
+  } catch (e) { $('view').innerHTML = errBox(e, start); return; }
   termPicker();
   window.addEventListener('hashchange', route);
   route();
-})();
+}
 
 /* ---------- term picker ---------- */
 function curTerm() {

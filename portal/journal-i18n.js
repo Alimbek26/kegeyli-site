@@ -66,5 +66,14 @@ Object.assign(TR, {
   jr_saved: L('Saqlandı. Keyingi jańalanıwda kúshke kiredi.', 'Saved. Takes effect at the next sync.', 'Saqlandi. Keyingi yangilanishda kuchga kiradi.', 'Сохранено. Вступит в силу при следующем обновлении.'),
   jr_all_ok: L('Hámmesi baylanısqan', 'Everything is matched', 'Hammasi bog‘langan', 'Всё связано'),
   jr_privacy: L('Bahalar jeke maǵlıwmat: hár kim tek ózine ruqsat etilgenin kóredi.', 'Grades are personal data: everyone sees only what they are allowed to.',
-    'Baholar shaxsiy ma’lumot: har kim faqat o‘ziga ruxsat berilganini ko‘radi.', 'Оценки — личные данные: каждый видит только то, что ему разрешено.')
+    'Baholar shaxsiy ma’lumot: har kim faqat o‘ziga ruxsat berilganini ko‘radi.', 'Оценки — личные данные: каждый видит только то, что ему разрешено.'),
+  jr_err_busy: L('Jurnal júklenbedi: baylanıs áste yamasa server bánt. Bir azdan keyin qayta urınıp kóriń.',
+    'The journal did not load: the connection is slow or the server is busy. Please try again in a moment.',
+    'Jurnal yuklanmadi: aloqa sekin yoki server band. Birozdan keyin qayta urinib ko‘ring.',
+    'Журнал не загрузился: медленная связь или сервер занят. Попробуйте ещё раз через минуту.'),
+  jr_err_other: L('Jurnal júklenbedi. Qayta urınıp kóriń; qáte qaytalansa, mektep maslahatshısına aytıń.',
+    'The journal did not load. Please try again; if it keeps happening, tell the school counselor.',
+    'Jurnal yuklanmadi. Qayta urinib ko‘ring; xato takrorlansa, maktab maslahatchisiga ayting.',
+    'Журнал не загрузился. Попробуйте ещё раз; если ошибка повторяется, сообщите школьному консультанту.'),
+  jr_retry: L('Qayta urınıw', 'Try again', 'Qayta urinish', 'Повторить')
 });

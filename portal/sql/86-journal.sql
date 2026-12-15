@@ -302,6 +302,8 @@ language plpgsql security definer set search_path to '' as $$
 declare r jsonb;
 begin
   perform public.pj_check(p_secret);
+  -- refresh planner statistics right after the bulk rewrite (16 Dec 2026: stale statistics made the page time out)
+  analyze public.pj_marks, public.pj_lessons, public.pj_journals, public.pj_students, public.pj_gaps;
   update public.pj_sync set finished_at = now(), ok = p_ok, note = p_note,
     classes = (select count(distinct class_id) from public.pj_journals),
     journals = (select count(*) from public.pj_journals),

@@ -20,6 +20,12 @@ DESC = L("Mektep saytındaǵı eń sońǵı jańalıqlar: jańa betler, jańalı
 
 # (date, link sub ("#search" opens the search), title x4, text x4)
 UPDATES = [
+ ("2026-12-16", "/portal/journal.html",
+  L("Mektep portalında PIIMA jurnalı", "The PIIMA journal in the school portal", "Maktab portalida PIIMA jurnali", "Журнал PIIMA в школьном портале"),
+  L("Portaldaǵı «Jurnal» betinde PIIMA jurnalınıń nusqası: bahalar, NB, sabaq temaları hám úy tapsırmaları. Kúnine 2 ret jańalanadı. Oqıwshı tek óz bahaların, muǵallim óz klası hám jurnalların kóredi. Jurnal júklenbese, betde túsinikli xabar hám «Qayta urınıw» túymesi shıǵadı.",
+    "The portal’s “Journal” page has a copy of the PIIMA journal: grades, absences, lesson topics and homework. It is updated twice a day. Students see only their own grades; teachers see their own classes and journals. If the journal does not load, the page shows a clear message and a “Try again” button.",
+    "Portaldagi «Jurnal» sahifasida PIIMA jurnalining nusxasi: baholar, NB, dars mavzulari va uy vazifalari. Kuniga 2 marta yangilanadi. O‘quvchi faqat o‘z baholarini, o‘qituvchi o‘z sinfi va jurnallarini ko‘radi. Jurnal yuklanmasa, sahifada tushunarli xabar va «Qayta urinish» tugmasi chiqadi.",
+    "На странице «Журнал» в портале — копия журнала PIIMA: оценки, пропуски, темы уроков и домашние задания. Обновляется 2 раза в день. Ученик видит только свои оценки, учитель — свои классы и журналы. Если журнал не загрузился, страница покажет понятное сообщение и кнопку «Повторить».")),
  ("2026-12-15", "absence/",
   L("Kelmew arzasın telefonǵa qosımsha sıpatında ornatıwǵa boladı", "The absence form can be installed on your phone like an app", "Kelmaslik arizasini telefonga ilova sifatida o‘rnatish mumkin", "Форму заявки об отсутствии можно установить на телефон как приложение"),
   L("«Sabaqqa kelmewdi xabarlaw» betinde «Ornatıw» túymesin basıń: bas ekranda óz belgishesi payda boladı hám forma bir basıwda ashıladı. Atıńız, balańız hám aldınǵı arzalarıńız telefonda este qaladı.",

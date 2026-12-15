@@ -2,6 +2,22 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-16 (2): Journal page stays fast after a sync, and says clearly when it cannot load
+- Problem (16 Dec, 00:22): right after the sync that ended at 00:20, opening a journal gave the raw database text
+  "canceling statement due to statement timeout". Each sync deletes and re-inserts all grades (about 65,000 rows); until
+  the database refreshed its statistics, it chose a very slow plan for the grades of one journal.
+- Database (applied in Supabase as migration `pj_ingest_finish_analyze`): `pj_ingest_finish` now runs
+  `analyze` on the `pj_*` tables as the last step of every sync, so there is no slow window afterwards. No change to the bot.
+- Page (`journal.js`, `journal-i18n.js`, `journal.css`): errors show a card in the page language with a **Qayta urınıw /
+  Try again** button. A timeout or a lost connection says "the connection is slow or the server is busy" (no raw text);
+  any other error keeps the database message in small print for the counsellor. Retry starts the page again when the
+  first load failed, otherwise it reloads the same view. Labels `jr_err_busy`, `jr_err_other`, `jr_retry`; styles `jr-err`.
+- New test `portal/tests/ui/check_journal.py` (4 languages, 360/1280 px, a failing table → Retry → page back);
+  `fake-supabase.js` can now make one table fail (`window.__TERR`). "What's new" entry added for the journal page.
+- How to check: Supabase → SQL Editor → `select relname, last_analyze from pg_stat_user_tables where relname like 'pj_%'`
+  right after 14:00 or 20:00: the time matches the sync. Page: with the internet switched off, open Jurnal → the plain
+  message and the Retry button; switch it on and press Retry → the classes appear.
+
 ## 2026-12-16 (1): PIIMA journal in the portal
 - New portal page **Jurnal** (`portal/journal.html`, menu item for every member): a copy of the PIIMA journal with
   grades, absences (NB, excused shown in yellow), lesson topics, homework and journal gaps. Term picker (1–4 or whole year).
