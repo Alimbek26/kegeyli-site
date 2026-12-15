@@ -36,6 +36,26 @@ function waiting(me) {
   </div>`;
 }
 
+// >>> greetName (tested in tests/unit/greet_test.js)
+// The name to greet somebody by. Names are written in both orders in the portal ("Given Surname" and "Surname Given"),
+// so the place of a word says nothing: the surname and the father's name are found by their endings and left out.
+// Exactly one word left = the given name; otherwise the full name (polite in every case).
+function greetName(full) {
+  const words = String(full || '').trim().split(/\s+/).filter(Boolean);
+  if (words.length < 2) return words[0] || '';
+  const SON = /^(uli|ulı|ulu|ogli|o['‘’ʻ`]?g['‘’ʻ`]?li|qizi|qızı|kizi|kyzy|улы|ұлы|углы|угли|ўғли|оглы|кызы|қызы|қизи|кизи)$/i;
+  const FATHER = /(vich|vna|вич|вна)$/i;
+  const SURNAME = /(ov|ova|ev|eva|ов|ова|ев|ева)$/i;
+  const keep = [];
+  words.forEach(w => {
+    if (SON.test(w)) { keep.pop(); return; }          // "Bahadir uli": the word before it is the father's name
+    if (FATHER.test(w) || SURNAME.test(w)) return;
+    keep.push(w);
+  });
+  return keep.length === 1 ? keep[0] : words.join(' ');
+}
+// <<< greetName
+
 /* ---------- First weeks: three quick steps, hidden for good when closed (per account, this browser) ---------- */
 function welcomeCard(p, user) {
   const key = 'kq-welcome-' + user.id;
@@ -46,7 +66,7 @@ function welcomeCard(p, user) {
     : [['profile.html', 'pr_wel_photo'], ['profile.html#notify', 'pr_wel_tg'], ['students.html', 'pr_wel_class']];
   const box = document.createElement('div');
   box.className = 'card pr-wel';
-  box.innerHTML = `<h2 style="font-size:19px;margin:0">${esc(t('pr_wel_h', { n: (p.full_name || '').split(' ').slice(-1)[0] || '' }))}</h2>
+  box.innerHTML = `<h2 style="font-size:19px;margin:0">${esc(t('pr_wel_h', { n: greetName(p.full_name) }))}</h2>
     <p class="muted" style="margin:6px 0 0">${esc(t('pr_wel_p'))}</p>
     <ol>${steps.map(([href, k], i) => `<li><a href="${href}"><b>${i + 1}</b><span>${esc(t(k))}</span>${icon('arrowRight', 16)}</a></li>`).join('')}</ol>
     <button type="button" class="btn sm ghost" id="welClose">${icon('check', 15)} ${esc(t('pr_wel_close'))}</button>`;

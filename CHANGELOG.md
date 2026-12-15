@@ -2,6 +2,18 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-15 (32): Dashboard welcome card greets by the given name
+- The welcome card of new accounts took the LAST word of the name, so everybody written as "Given Surname" was greeted
+  by the surname ("Welcome to the portal, Tolibaev!"), and some by the father's name.
+- Now the surname and the father's name are recognised by their endings (-ov, -ova, -ev, -eva, -vich, -vna, also in
+  Cyrillic; "uli" / "qızı" with the word before it) and left out. One word left = the given name. When the page cannot
+  tell (a surname without such an ending), it shows the full name.
+- On today's 44 accounts: 37 get the given name, 4 the full name, 3 have a one-word name. Nobody gets a bare surname
+  that has one of those endings.
+- Changed: `portal/dashboard.js` (`greetName`), `portal/dashboard.html` (script version), new test
+  `portal/tests/unit/greet_test.js`. No database change. Not on the public website, so no "What's new" entry.
+- How to check: `node portal/tests/unit/greet_test.js` → ALL PASSED. In the portal: a new account (first 30 days) sees
+  "Welcome to the portal, <given name>!" on the dashboard.
 ## 2026-12-15 (31): News archive: all school news translated into 4 languages (1171 posts)
 - After the first 86 posts, 1085 more were translated (Karakalpak title, English, Uzbek, Russian), back to September 2022.
   Every block was checked by script (all languages present, no numbers that are not in the post); about 35 were also read
