@@ -12,8 +12,13 @@ Newest first. Each entry: what changed, and how to check it yourself.
 - **Found by the portal audit, run on the live database (no file changed):** `portal/sql/34-notify-cron.sql` (Telegram
   timer `notify-flush`, pg_net) and `portal/sql/39-blog-instant.sql` (blog "publish at once" switch; blog.js was calling
   `blog_instant()`, which did not exist) had never been run. Both are now in place.
-- **Still for the owner:** Telegram notices need the secrets `TELEGRAM_BOT_TOKEN` and `TG_WEBHOOK_SECRET` on the notify
-  function (Supabase → Edge Functions → Secrets), then the admin "setup" button in Tasks → Telegram.
+- **Telegram notices switched on (15 Dec):** the owner added the secrets `TELEGRAM_BOT_TOKEN` and `TG_WEBHOOK_SECRET` to
+  the notify function and the admin "Set up bot webhook" button in Tasks answered "Webhook OK". Each person still has to
+  press "Connect Telegram" once.
+- **Small hardening:** `cert_subject_name` now has a fixed search path, on the live database and in
+  `portal/sql/33-cert-suite.sql` (so re-running 33 keeps it).
+- **Tidy-up:** the tables `students_backup_20261205` and `enrollments_backup_20261205` (copies made before the Eduerp
+  sync) were deleted from the live database with the owner's agreement; nothing used them.
 - How to check: play a Maths sprint on a phone with weak internet; after "Saving to the leaderboard…" the place appears
   (it can take up to ~8 seconds). In Supabase → Logs, `add_sprint_score` answers 400 much less often.
 ## 2026-12-15 (26): Lesson observation can be installed like an app
