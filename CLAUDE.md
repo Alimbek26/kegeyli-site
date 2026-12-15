@@ -320,6 +320,12 @@ the database schema or deleting data. Never commit secrets. Keep CHANGELOG.md up
   table rights; parents `abs_report()` / `abs_status()` (anon), staff `abs_desk(action, req)` (list | decide | note | setup).
   Class teacher = `teacher_classes.role = 'head'` of the current year (`abs_my_classes()`), all classes for `abs_admin()`
   (= `cert_desk_admin()`). Doctor's notes in `abs_notes` (bytea, logged in `abs_log`). Notices `abs_new` carry the class only.
+  Installable app (15 Dec 2026, no SQL): `portal/absence.webmanifest` (own id `/portal/absence-desk`, scope `/portal/`), icons
+  `portal/app/abs-*.png` (drawn by `_src/tools/abs_icon.py`), install pictures `abs-shot-*.jpg` (made by the test with
+  `MAKE_APP_SHOTS=1`); page part `APP` in absdesk.js (labels `app_*`, styles `aba-`, local saves `abd-app-installed` /
+  `abd-app-hide`): header button `#aba-btn`, one-time card `#aba-promo`, sheet with one Install button when the browser gives
+  `beforeinstallprompt`, steps otherwise; number of new requests on the app icon (`setAppBadge`); registers `portal/sw.js`.
+  The desk needs internet (requests are never kept on the device).
   The old Apps Script (`_src/certs/Absence.gs`, `AbsBot.gs`, Google Sheet "Kegeyli QM – Absences") is no longer used; its bot
   @kegeyliqm_absence_bot was deleted by the owner.
   **In the qatnas bot** (15 Dec 2026, deployment versions 71–72): file `Absence.gs` in the Check-in bot project, copy in

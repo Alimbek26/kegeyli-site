@@ -40,6 +40,42 @@
     document.body.appendChild(d); d.showModal(); return d;
   }
 
+  /* ---------- install as an app (manifest portal/absence.webmanifest; labels app_*, styles aba-) ---------- */
+  var APP = (function () {
+    var ua = navigator.userAgent || "", IOS = /iPad|iPhone|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1), ask = null;
+    function standalone() { return (window.matchMedia && matchMedia("(display-mode: standalone)").matches) || navigator.standalone === true; }
+    function installed() { return standalone() || LS.get("abd-app-installed", "") === "1"; }
+    function refresh() {
+      var b = $("#aba-btn"), p = $("#aba-promo");
+      if (b) { b.hidden = installed(); b.innerHTML = "⬇ <span>" + T("app_btn") + "</span>"; b.onclick = open; }
+      if (!p) return;
+      var show = !installed() && LS.get("abd-app-hide", "") !== "1";
+      p.hidden = !show;
+      p.innerHTML = show ? '<img src="app/abs-icon-192.png" width="44" height="44" alt=""><p><b>' + T("app_name") + "</b><span>" + T("app_promo") + "</span></p>" +
+        '<button type="button" class="btn sm" id="aba-go">' + T("app_go") + '</button><button type="button" class="aba-x" id="aba-hide" aria-label="' + esc(T("app_later")) + '">×</button>' : "";
+      if (show) { $("#aba-go").onclick = open; $("#aba-hide").onclick = function () { LS.set("abd-app-hide", "1"); refresh(); }; }
+    }
+    function open() {
+      var feats = [["📱", "app_f1", "app_f1d"], ["🔔", "app_f2", "app_f2d"], ["🌐", "app_f3", "app_f3d"]].map(function (f) { return "<li><i>" + f[0] + "</i><p><b>" + T(f[1]) + "</b><span>" + T(f[2]) + "</span></p></li>"; }).join("");
+      var steps = ask ? "" : '<h3 class="aba-h">' + T("app_how") + '</h3><ol class="aba-steps">' + (IOS ? ["app_i1", "app_i2", "app_i3"] : ["app_a1", "app_a2"]).map(function (k) { return "<li>" + T(k) + "</li>"; }).join("") + "</ol>" + (IOS ? "" : '<p class="hint">' + T("app_a3") + "</p>");
+      var first = ask ? {label: "⬇ " + T("app_go"), click: function (d, b) {
+        var p = ask; if (!p) return; b.disabled = true;
+        Promise.resolve(p.prompt()).then(function () { return p.userChoice; }).then(function (r) { if (r && r.outcome == "accepted") { ask = null; LS.set("abd-app-installed", "1"); d.close(); refresh(); } b.disabled = false; }).catch(function () { b.disabled = false; });
+      }} : {label: "📋 " + T("app_copy"), cls: "alt", click: function () {
+        var u = location.origin + location.pathname;
+        (navigator.clipboard ? navigator.clipboard.writeText(u) : Promise.reject()).then(function () { toast(T("copied"), "ok"); }).catch(function () { window.prompt("", u); });
+      }};
+      dialog(T("app_btn"), '<div class="aba-hero"><img src="app/abs-icon-192.png" width="84" height="84" alt=""><p>' + T("app_lead") + '</p></div><ul class="aba-feats">' + feats + "</ul>" + steps,
+        [first, {label: T("app_later"), cls: "alt"}]);
+    }
+    // the number of requests waiting for an answer, on the app icon (where the device supports it)
+    function badge(n) { try { if (!navigator.setAppBadge) return; if (n > 0) navigator.setAppBadge(n); else navigator.clearAppBadge(); } catch (e) {} }
+    window.addEventListener("beforeinstallprompt", function (e) { e.preventDefault(); ask = e; LS.set("abd-app-installed", "0"); refresh(); });
+    window.addEventListener("appinstalled", function () { ask = null; LS.set("abd-app-installed", "1"); $$("dialog[open]").forEach(function (d) { d.close(); }); refresh(); toast(T("app_done"), "ok"); });
+    if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol)) window.addEventListener("load", function () { navigator.serviceWorker.register("sw.js", {scope: "./"}).catch(function () {}); });
+    return {refresh: refresh, badge: badge};
+  })();
+
   /* ---------- state ---------- */
   var S = {items: [], loaded: false, tab: "inbox", filter: "New", cls: "", q: "", day: today(), me: "", role: "", tg: false, mine: null};
   function load() {
@@ -53,6 +89,7 @@
   /* ---------- shell ---------- */
   function render() {
     $("#hd-title").textContent = T("title");
+    APP.refresh();
     $("#mode").textContent = S.loaded ? T(S.role == "admin" ? "r_admin" : "r_teacher") : "";
     var tabs = [["inbox", "📥", T("t_inbox")], ["today", "📅", T("t_today")], ["stats", "▥", T("t_stats")], ["settings", "⚙", T("t_settings")]];
     var h = tabs.map(function (t) { return '<button type="button" data-tab="' + t[0] + '" aria-selected="' + (S.tab == t[0]) + '"><span class="ti">' + t[1] + '</span><span class="tl">' + t[2] + "</span>" + (t[0] == "inbox" ? '<span class="ct" hidden></span>' : "") + "</button>"; }).join("");
@@ -65,6 +102,7 @@
     var c = counts();
     $$(".ct").forEach(function (b) { b.textContent = c.New; b.hidden = !c.New; });
     document.title = (c.New ? "(" + c.New + ") " : "") + T("title") + " — Kegeyli QM";
+    APP.badge(c.New);
     $("#mode").textContent = T(S.role == "admin" ? "r_admin" : "r_teacher");
     $$("#tabs button,#btabs button").forEach(function (b) { b.setAttribute("aria-selected", String(b.dataset.tab == S.tab)); });
     ({inbox: inboxUI, today: todayUI, stats: statsUI, settings: settingsUI})[S.tab]();

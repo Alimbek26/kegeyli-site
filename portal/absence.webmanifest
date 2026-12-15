@@ -1,0 +1,25 @@
+{
+ "id": "/portal/absence-desk",
+ "name": "Kelmew arzaları · Kegeyli QM",
+ "short_name": "Kelmew arzaları",
+ "description": "Ata-analardıń kelmew arzaları: klass basshıları juwap beredi, kún boyınsha dizim hám statistika.",
+ "lang": "kaa",
+ "dir": "ltr",
+ "start_url": "absence-desk.html?app=1",
+ "scope": "./",
+ "display": "standalone",
+ "orientation": "any",
+ "background_color": "#0b5f78",
+ "theme_color": "#0b5f78",
+ "categories": ["education", "productivity"],
+ "icons": [
+  { "src": "app/abs-icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+  { "src": "app/abs-icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+  { "src": "app/abs-icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+ ],
+ "screenshots": [
+  { "src": "app/abs-shot-phone-1.jpg", "sizes": "780x1688", "type": "image/jpeg", "form_factor": "narrow", "label": "Arzalar" },
+  { "src": "app/abs-shot-phone-2.jpg", "sizes": "780x1688", "type": "image/jpeg", "form_factor": "narrow", "label": "Kún boyınsha" },
+  { "src": "app/abs-shot-wide.jpg", "sizes": "1280x800", "type": "image/jpeg", "form_factor": "wide", "label": "Arzalar" }
+ ]
+}

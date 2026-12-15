@@ -103,6 +103,27 @@ TX = {
  "acc": L("Portal akkauntı", "Portal account", "Portal hisobi", "Аккаунт в портале"),
  "no_acc": L("joq", "none", "yo‘q", "нет"),
  "cls_note2": L("Klass basshısın biriktiriw: Admin → Adamlar betinde muǵallimge klasstı «klass basshısı» etip beriń.", "To set a class teacher: on Admin → People give the teacher that class as “class teacher”.", "Sinf rahbarini biriktirish: Admin → Odamlar sahifasida o‘qituvchiga sinfni «sinf rahbari» qilib bering.", "Назначить руководителя: в разделе Админ → Люди дайте учителю класс как «классный руководитель»."),
+ "app_btn": L("Qosımshanı ornatıw", "Install app", "Ilovani o‘rnatish", "Установить приложение"),
+ "app_name": L("Kelmew arzaları", "Absence requests", "Kelmaslik arizalari", "Заявки об отсутствии"),
+ "app_lead": L("Kelmew arzaların telefonıńızǵa yamasa kompyuterińizge qosımsha sıpatında ornatıń.", "Put Absence requests on your phone or computer like an app.", "Kelmaslik arizalarini telefoningiz yoki kompyuteringizga ilova sifatida o‘rnating.", "Установите «Заявки об отсутствии» на телефон или компьютер как приложение."),
+ "app_promo": L("Telefonǵa ornatıń: bir basıwda ashıladı, jańa arzalar sanı belgishede kórinedi.", "Install it on your phone: one tap to open, the number of new requests shows on the icon.", "Telefonga o‘rnating: bir bosishda ochiladi, yangi arizalar soni belgida ko‘rinadi.", "Установите на телефон: открывается в одно касание, число новых заявок видно на значке."),
+ "app_f1": L("Bir basıwda ashıladı", "Opens in one tap", "Bir bosishda ochiladi", "Открывается в одно касание"),
+ "app_f1d": L("Bas ekranda óz belgishesi, brauzer qatarısız tolıq ekran.", "Its own icon on the home screen, full screen without the browser bar.", "Bosh ekranda o‘z belgisi, brauzer qatorisiz to‘liq ekran.", "Свой значок на главном экране, на весь экран без строки браузера."),
+ "app_f2": L("Jańa arzalar sanı", "Number of new requests", "Yangi arizalar soni", "Число новых заявок"),
+ "app_f2d": L("Qurılma qollasa, belgishede juwap kútip turǵan arzalar sanı kórinedi.", "Where the device supports it, the icon shows how many requests wait for an answer.", "Qurilma qo‘llasa, belgida javob kutayotgan arizalar soni ko‘rinadi.", "Если устройство поддерживает, на значке видно число заявок, ждущих ответа."),
+ "app_f3": L("Internet kerek", "Needs internet", "Internet kerak", "Нужен интернет"),
+ "app_f3d": L("Arzalar mektep portalında saqlanadı, sonlıqtan olardı kóriw ushın internet kerek.", "Requests are kept in the school portal, so you need internet to see them.", "Arizalar maktab portalida saqlanadi, shuning uchun ularni ko‘rish uchun internet kerak.", "Заявки хранятся в школьном портале, поэтому для просмотра нужен интернет."),
+ "app_go": L("Ornatıw", "Install", "O‘rnatish", "Установить"),
+ "app_later": L("Keyin", "Later", "Keyinroq", "Позже"),
+ "app_done": L("Qosımsha ornatıldı ✓", "The app is installed ✓", "Ilova o‘rnatildi ✓", "Приложение установлено ✓"),
+ "app_how": L("Qalay ornatıladı", "How to install", "Qanday o‘rnatiladi", "Как установить"),
+ "app_i1": L("Brauzerdegi «Bólisiw» (Поделиться) túymesin basıń", "Tap the Share button in the browser", "Brauzerdagi «Ulashish» (Поделиться) tugmasini bosing", "Нажмите кнопку «Поделиться» в браузере"),
+ "app_i2": L("«На экран „Домой“» (Add to Home Screen) qatarın saylań", "Choose “Add to Home Screen”", "«На экран „Домой“» (Add to Home Screen) qatorini tanlang", "Выберите «На экран „Домой“»"),
+ "app_i3": L("«Добавить» (Add) túymesin basıń", "Tap “Add”", "«Добавить» (Add) tugmasini bosing", "Нажмите «Добавить»"),
+ "app_a1": L("Brauzer menyusın ashıń (⋮)", "Open the browser menu (⋮)", "Brauzer menyusini oching (⋮)", "Откройте меню браузера (⋮)"),
+ "app_a2": L("«Qosımshanı ornatıw» yamasa «Bas ekranǵa qosıw» qatarın saylań", "Choose “Install app” or “Add to Home screen”", "«Ilovani o‘rnatish» yoki «Bosh ekranga qo‘shish» qatorini tanlang", "Выберите «Установить приложение» или «Добавить на главный экран»"),
+ "app_a3": L("Bet Telegram ishinde ashılǵan bolsa, aldın onı Chrome brauzerinde ashıń.", "If this page opened inside Telegram, open it in Chrome first.", "Sahifa Telegram ichida ochilgan bo‘lsa, avval uni Chrome brauzerida oching.", "Если страница открылась внутри Telegram, сначала откройте её в Chrome."),
+ "app_copy": L("Siltemeni kóshirip alıw", "Copy the link", "Havolani nusxalash", "Скопировать ссылку"),
  "to_admin": L("Admin betine ótiw", "Open the Admin page", "Admin sahifasiga o‘tish", "Открыть страницу администратора"),
 }
 QUICK = {
@@ -140,13 +161,21 @@ CSS = """.abi{background:var(--card);border:1px solid var(--line);border-left:5p
 @media(max-width:760px){.abs{float:none;display:block}.abi .ia .btn{flex:1}}
 .clst td{vertical-align:middle}.clst td:first-child{white-space:nowrap}@media(max-width:640px){.clst .tgl{display:none}.clst td,.clst th{padding:6px 4px}}.tga{white-space:nowrap;text-align:right}.tga .btn{margin:2px}.tgok{color:#15803d;font-weight:600}.tgno{color:var(--soft)}
 .invurl{width:100%;margin-top:8px;font-size:13px}details.adv{margin-top:14px;border:1px solid var(--line);border-radius:10px;padding:8px 12px}details.adv summary{cursor:pointer;font-weight:600;color:var(--soft)}
+.aba-wrap{padding-top:0;padding-bottom:0;min-height:0}.aba-promo{display:grid;grid-template-columns:44px minmax(0,1fr) auto auto;gap:12px;align-items:center;background:linear-gradient(120deg,light-dark(#e6f4f6,#12303a),light-dark(#fff7e2,#2b2a1a));border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:14px 0 0}
+.aba-promo[hidden]{display:none}.aba-promo img{border-radius:11px;box-shadow:0 4px 12px rgba(11,95,120,.28)}.aba-promo p{margin:0;display:flex;flex-direction:column;min-width:0}.aba-promo p b{font-size:15px}.aba-promo p span{font-size:13.5px;color:var(--soft)}
+.aba-x{display:inline-grid;place-items:center;width:32px;height:32px;border:0;border-radius:50%;background:transparent;color:var(--soft);cursor:pointer;font-size:20px;line-height:1}.aba-x:hover{background:color-mix(in srgb,var(--ink) 9%,transparent);color:var(--ink)}
+@media(max-width:520px){.aba-promo{grid-template-columns:44px minmax(0,1fr) auto}.aba-promo>.btn{grid-column:2;justify-self:start;grid-row:2}.aba-promo .aba-x{grid-column:3;grid-row:1;align-self:start}}
+.aba-btn[hidden]{display:none}@media(max-width:760px){.aba-btn span{display:none}}
+.aba-hero{text-align:center;margin:-4px 0 14px}.aba-hero img{border-radius:20px;box-shadow:0 10px 26px rgba(0,0,0,.25)}.aba-hero p{margin:10px auto 0;max-width:340px;color:var(--soft)}
+.aba-feats{list-style:none;margin:0;padding:0;display:grid;gap:10px}.aba-feats li{display:grid;grid-template-columns:34px minmax(0,1fr);gap:10px;align-items:start}.aba-feats i{display:grid;place-items:center;width:34px;height:34px;border-radius:10px;background:var(--tealbg);font-style:normal}.aba-feats p{margin:0;display:flex;flex-direction:column}.aba-feats p span{font-size:13.5px;color:var(--soft)}
+.aba-steps{margin:8px 0 0;padding-left:20px}.aba-steps li{margin-bottom:6px}.aba-h{margin:16px 0 4px;font-size:15px}
 .wl{list-style:none;padding:0;margin:8px 0}.wl li{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--line)}.abt.t-unknown{background:#f1f5f9;color:#334155}
 """
 
 
 def page(heads):
     """A portal page: the portal's header, menu, language switch, sign-in and look; the desk inside it."""
-    v = "20261215ab1"
+    v = "20261215ab2"
     return f"""<!DOCTYPE html>
 <html lang="kaa">
 <head>
@@ -157,6 +186,12 @@ def page(heads):
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#0b5f78">
 <link rel="icon" href="/favicon.ico">
+<link rel="manifest" href="absence.webmanifest">
+<link rel="apple-touch-icon" href="app/abs-apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Kelmew arzaları">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap&subset=cyrillic,latin-ext" rel="stylesheet">
@@ -180,8 +215,10 @@ def page(heads):
 <div class="dk-top"><div class="in">
   <h1><span id="hd-title">Kelmew arzaları</span><small>Kegeyli rayonı qánigelestirilgen mektebi</small></h1>
   <span class="mode" id="mode"></span>
+  <button type="button" class="btn sm alt aba-btn" id="aba-btn" hidden></button>
   <nav class="dk-tabs" role="tablist" id="tabs"></nav>
 </div></div>
+<div class="wrap aba-wrap"><div class="aba-promo" id="aba-promo" hidden></div></div>
 <main class="wrap" id="main"></main>
 <nav class="btabs" id="btabs" role="tablist"></nav>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0"></script>

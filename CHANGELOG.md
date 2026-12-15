@@ -2,6 +2,19 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-15 (34): Absence requests desk can be installed like an app
+- The page Kelmew arzaları (portal) has an **"Install app"** button at the top (on phones a ⬇ icon) and, the first time,
+  a card under the title. Installed, it is its own app "Kelmew arzaları" with its own icon (a calendar with a cross),
+  opens full screen straight on the requests, and is separate from the Lesson observation app.
+- Android, Windows, Mac with Chrome/Edge: the sheet has one "Install" button. iPhone/iPad and browsers that do not let
+  a page start the install (also Telegram's built-in browser): the sheet shows the steps and a "Copy the link" button.
+- Where the device supports it, the app icon shows the number of requests waiting for an answer.
+- It needs internet: requests are kept only in the school portal, never on the phone.
+- New: `portal/absence.webmanifest`, icons and pictures `portal/app/abs-*`, `_src/tools/abs_icon.py`. No database changes.
+- Not on the public website (staff page), so no "What's new" entry.
+- How to check: on a phone open kegeyliqm.uz/portal/absence-desk.html in Chrome → "Ornatıw" → the icon appears on the
+  home screen and opens the desk without the browser bar.
+
 ## 2026-12-15 (33): Absence bot: the class teacher marks a pupil who did not come
 - In @kegeyliqm_qatnas_bot a class teacher writes **/kelmedi** (or presses "➕ Kelmegendi belgilew" under the morning list)
   → chooses the pupil of the own class → chooses the reason (❓ Sebepsiz, 🤒 Awırıw, 👪 Shańaraq sebebi, ⏰ Keshikti). The

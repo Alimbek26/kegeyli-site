@@ -1,6 +1,7 @@
 """Absence requests desk (portal/absence-desk.html, sql/82) in headless Chrome with fake-supabase.js and invented people.
 Checks: the page is built as a portal page, inbox (filters, search, accept / not accept with a reason, doctor's note),
-by day, statistics, settings (class teachers table for the admin only), 4 languages, 360/1280 px, no JS errors.
+by day, statistics, settings (class teachers table for the admin only), install as an app (manifest, card, sheet),
+4 languages, 360/1280 px, no JS errors. MAKE_APP_SHOTS=1 also renews the manifest pictures portal/app/abs-shot-*.jpg.
 Usage: python3 portal/tests/ui/check_absdesk.py [output folder]"""
 import http.server, json, os, re, socketserver, sys, threading
 from datetime import date, timedelta
@@ -102,6 +103,40 @@ with sync_playwright() as pw:
     p.click('#i-AB-2612-0004 [data-a="note"]'); p.wait_for_timeout(400)
     expect(p.query_selector('dialog img') is not None, 'the doctor''s note should open in a dialog')
     p.screenshot(path=f'{OUT}/admin-note.png'); check(p, errs, 'admin note'); ctx.close()
+    # installable like an app: manifest, icons, promo card, install sheet (with and without the browser's own prompt)
+    man = json.load(open(os.path.join(ROOT, 'portal', 'absence.webmanifest'), encoding='utf-8'))
+    expect(man['id'] == '/portal/absence-desk' and man['start_url'].startswith('absence-desk.html') and man['display'] == 'standalone', 'manifest: id / start page / display')
+    for f in [i['src'] for i in man['icons']] + [x['src'] for x in man['screenshots']] + ['app/abs-apple-touch-icon.png']:
+        expect(os.path.exists(os.path.join(ROOT, 'portal', f)) or (f.startswith('app/abs-shot') and os.environ.get('MAKE_APP_SHOTS')), f'manifest: file missing {f}')
+    ctx, p, errs = open_page(br, 'en', 'teacher', 360)
+    expect(p.get_attribute('link[rel=manifest]', 'href') == 'absence.webmanifest', 'page: manifest link missing')
+    expect(p.is_visible('#aba-promo') and p.is_visible('#aba-btn'), 'install: promo card and header button should show')
+    p.click('#aba-go'); p.wait_for_timeout(300)
+    expect(p.query_selector('dialog .aba-steps') is not None and 'Copy the link' in p.inner_text('dialog'), 'install sheet without a browser prompt: steps + copy link')
+    p.screenshot(path=f'{OUT}/install-steps-en-360.png'); p.keyboard.press('Escape'); p.wait_for_timeout(200)
+    p.evaluate("""() => { const e = new Event('beforeinstallprompt'); e.prompt = () => { window.__asked = 1; return Promise.resolve(); }; e.userChoice = Promise.resolve({outcome: 'accepted'}); window.dispatchEvent(e); }""")
+    p.click('#aba-btn'); p.wait_for_timeout(300)
+    expect(p.query_selector('dialog .aba-steps') is None and 'Install' in p.inner_text('dialog .df'), 'install sheet with a browser prompt: one Install button, no steps')
+    p.screenshot(path=f'{OUT}/install-en-360.png')
+    p.click('dialog .df .btn'); p.wait_for_timeout(400)
+    expect(p.evaluate('window.__asked') == 1, 'install: the browser prompt was not started')
+    expect(not p.is_visible('#aba-promo') and not p.is_visible('#aba-btn'), 'install: card and button should go away after installing')
+    check(p, errs, 'install'); ctx.close()
+    ctx, p, errs = open_page(br, 'kaa', 'teacher', 360)
+    p.click('#aba-hide'); p.wait_for_timeout(200); p.reload(); p.wait_for_timeout(600)
+    expect(not p.is_visible('#aba-promo') and p.is_visible('#aba-btn'), 'install: a closed card stays closed, the header button stays')
+    check(p, errs, 'install hide'); ctx.close()
+    if os.environ.get('MAKE_APP_SHOTS'):   # pictures for the install dialog (manifest "screenshots"), invented names
+        from PIL import Image
+        for name, w, h, dsf, tab in (('abs-shot-phone-1', 390, 844, 2, 'inbox'), ('abs-shot-phone-2', 390, 844, 2, 'today'), ('abs-shot-wide', 1280, 800, 1, 'inbox')):
+            ctx = br.new_context(viewport={'width': w, 'height': h}, device_scale_factor=dsf, is_mobile=w <= 420, has_touch=w <= 420)
+            ctx.add_init_script(f"window.__DATA = {{notifications: []}}; window.__ITEMS = {json.dumps(ITEMS)}; window.__ROLE = 'admin'; localStorage.setItem('portal-lang', 'kaa'); localStorage.setItem('abd-app-hide', '\"1\"');" + RPC)
+            ctx.route(re.compile(r'https://cdn\.jsdelivr\.net/npm/@supabase/.*'), lambda r: r.fulfill(body=FAKE, content_type='application/javascript'))
+            p = ctx.new_page(); p.goto(BASE + 'portal/absence-desk.html'); p.wait_for_timeout(900)
+            if tab != 'inbox': p.locator(f'[data-tab="{tab}"]:visible').first.click(); p.wait_for_timeout(300)
+            else: p.click('[data-f="All"]'); p.wait_for_timeout(200)
+            p.screenshot(path=f'{OUT}/{name}.png'); Image.open(f'{OUT}/{name}.png').convert('RGB').save(os.path.join(ROOT, 'portal', 'app', name + '.jpg'), quality=78, optimize=True)
+            ctx.close()
     # the old address sends people to the portal page
     old = open(os.path.join(ROOT, 'absence-desk', 'index.html'), encoding='utf-8').read()
     expect('/portal/absence-desk.html' in old, 'old address absence-desk/ should redirect to the portal page')
