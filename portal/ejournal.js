@@ -300,6 +300,7 @@ function addSheet(no) {
 }
 
 /* ---------- start ---------- */
+document.title = t('ej_title') + ' · ' + t('portal');   // i18n.js runs before the ej_ labels are loaded
 function route() {
   if (!SID && !DEMO) return viewLogin();
   document.body.classList.remove('ej-haspad', 'ej-hasbar');

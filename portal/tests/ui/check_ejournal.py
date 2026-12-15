@@ -27,7 +27,7 @@ with sync_playwright() as p:
         g.click('.ej-class a'); g.wait_for_selector('.ej-st button:not([disabled])'); b = wide(g)
         g.click('.ej-st li:nth-child(11) button'); c = wide(g)
         small = g.evaluate("[...document.querySelectorAll('button,select')].filter(x=>{const r=x.getBoundingClientRect();return r.width&&(r.height<40||r.width<40)}).length")
-        raw = g.evaluate("/\\bej_\\w+/.test(document.body.innerText)")
+        raw = g.evaluate("/\\bej_\\w+/.test(document.title + ' ' + document.body.innerText)")
         ok(max(a, b, c) <= 0 and not small and not raw and not g.errs, f'{lang}: fits 360 px, big buttons, all labels ({a},{b},{c},{small},{raw},{g.errs})')
         g.context.close()
     print('2) grading')
