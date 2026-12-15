@@ -2,6 +2,23 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-15 (28): Absence requests desk moves into the portal (step 1 of 2: page + database)
+- The staff page **Kelmew arzaları** is now a portal page: `kegeyliqm.uz/portal/absence-desk.html`, opened with the portal
+  account (no separate username/password), portal look, menu item "Absence requests", night mode. The old address
+  `kegeyliqm.uz/absence-desk/` sends people to the new page.
+- Same tabs as before: Requests (accept / do not accept with a reply to the parent, doctor's note), By day, Statistics
+  (with the Excel download), Settings. A class teacher sees the classes where the portal says he or she is the class
+  teacher; the admin and the director see every class. A new request makes a portal notice for the class teacher (and
+  Telegram for those who connected it on the profile page); the notice shows the class only, never a name or a reason.
+- Database: new file `portal/sql/82-absence.sql` (tables `abs_requests`, `abs_notes`, `abs_log`, `abs_tries`; functions
+  `abs_report`, `abs_status`, `abs_desk`). Doctor's notes are kept in the database with no direct access; each opening is logged.
+- **Not finished yet, do not publish alone**: parents' form `absence/` and the Telegram bot still write to the old Google
+  Sheet. Step 2 = the form writes to the portal database, old requests are copied over, and the bot work moves to
+  @kegeyliqm_qatnas_bot, all switched on the same day.
+- Tests: `portal/tests/rls/82-absence.sql` (28 security checks), `python3 portal/tests/ui/check_absdesk.py`.
+- How to check (after step 2 is live): open the portal → menu → "Kelmew arzaları"; send a test request from
+  kegeyliqm.uz/absence/ for your own class and it appears under "Jańa" within a minute.
+
 ## 2026-12-15 (27): Maths sprint: a score is no longer lost on slow internet; two missing database files run
 - **Maths sprint** (games/sprint/): about a third of finished games showed "Couldn't save to the leaderboard" (19 of 62 in
   one day, all refused by the database as "bad_time"). The database counts the 60 seconds from the moment the "start"

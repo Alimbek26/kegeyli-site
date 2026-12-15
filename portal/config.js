@@ -472,6 +472,7 @@ function navHtml(active, profile) {
   if (staff && FEATURES.students) items.push(['students.html', 'users', 'students']);
   if (staff && FEATURES.students) items.push(['certs.html', 'award', 'ct_title']);   // certificate tracker (sql/28)
   if (staff) items.push(['cert-desk.html', 'file', 'cd_title']);   // certificate desk (sql/29): make, print, confirm school certificates
+  if (staff) items.push(['absence-desk.html', 'calendar', 'ab_title']);   // absence requests (sql/82): class teachers answer parents
   if (profile && profile.role === 'student' && FEATURES.students) items.push(['student.html', 'idcard', 'sp_my']);
   if (staff) items.push(['reports.html', 'file', 'rp_title']);
   if (member && FEATURES.universities) items.push(['universities.html', 'globe', 'un_title']);
@@ -503,6 +504,7 @@ function teacherNav() {
   if (FEATURES.universities) items.push(['letters.html', 'send', 'lt_title'], ['universities.html', 'globe', 'un_title']);
   if (FEATURES.students) items.push(['certs.html', 'award', 'ct_title']);
   items.push(['cert-desk.html', 'file', 'cd_title']);
+  items.push(['absence-desk.html', 'calendar', 'ab_title']);
   if (FEATURES.psych) items.push(['psych.html', 'heart', 'py_title']);
   if (FEATURES.observe) items.push(['observe.html', 'eye', 'ob_title']);
   if (FEATURES.tests) items.push(['tests.html', 'quiz', 'tp_title']);

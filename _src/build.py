@@ -1349,7 +1349,7 @@ def page(lang, sub=""):
     foot_results = _fl([(_fh("graduates/"), GT["title"][i]), (_fh(ALU.SUB), ALU.NAME[i]), (_fh("achievements/"), ACH.NAME["achievements/"][i]), (_fh("results/"), RS.NAME[i]), (_fh(CV.SUB), CV.NAME[i])])
     _lock = _I('<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>')
     foot_more = ("".join(f'<li><a href="{h}">{n}</a></li>' for h, n in [(f"{up}school-profile/", SPN), (_fh(CG.SUB), CG.NAME[i]), (_fh(POL.SUB), POL.NAME[i]), (_fh(WN.SUB), WN.NAME[i]), (_fh(LG.SUB), LG.NAME[i]), (_fh(SUP.SUB), SUP.NAME[i])])
-                 + f'<li class="sfstaff">{_lock}<a href="{up}portal/cert-desk.html" rel="nofollow">{CD.NAME[i]}</a> · <a href="{up}absence-desk/" rel="nofollow">{ABS.DESK_NAME[i]}</a></li>')
+                 + f'<li class="sfstaff">{_lock}<a href="{up}portal/cert-desk.html" rel="nofollow">{CD.NAME[i]}</a> · <a href="{up}portal/absence-desk.html" rel="nofollow">{ABS.DESK_NAME[i]}</a></li>')
     foot_students = _fl([(_fh("admission/"), t["nav"][2]), (_fh("parents/"), EX.NAME["parents/"][i]), (_fh("timetable/"), TT_TXT["title"][i]), (_fh(CAL.SUB), CAL.NAME[i]), (_fh(OPP.SUB), OPP.NAME[i]), (_fh(CLB.SUB), CLB.NAME[i]), (_fh("study/"), STD.NAME[i]), (_fh(ART.SUB), ART.NAME[i]), (_fh(FRM.SUB), FRM.NAME[i]), (_fh(LBS.SUB), LBS.NAME[i]), (_fh(LAB.SUB), LAB.NAME[i]), (_fh("canteen/"), CN.NAME[i]), (_fh(GAL.SUB), GAL.NAME[i])])
     foot_abroad = _fl([(href(lang, sub, lang, CSL.SUB), CSL.NAME[i]), (href(lang, sub, lang, CRD.SUB), CRD.NAME[i]), (href(lang, sub, lang, CUA.SUB), CUA.NAME[i]), (href(lang, sub, lang, CRS.SUB), CRS.NAME[i])] + [(href(lang, sub, lang, k), AB.SUBNAME[k][i]) for k in ("abroad/", "abroad/scholarships/", "abroad/calendar/", "abroad/sat/", "ielts/")])
     school = {

@@ -1,8 +1,7 @@
-# Absence requests – staff page (absence-desk/): class teachers and administrators answer parents' requests.
-# Private tool (noindex, not in the sitemap). Same sign-in as the certificate desk; data is in the register's
-# Apps Script (_src/certs/Absence.gs). The page is written by build.py -> build(ROOT).
+# Absence requests – staff page: class teachers and administrators answer parents' requests.
+# Since Dec 2026 it lives in the portal: portal/absence-desk.html (built here, not kept in git), signed in with the
+# portal account, data in Supabase (portal/sql/82-absence.sql). The old address absence-desk/ only redirects there.
 import json, os
-from certdesk import API_URL, SHEET_URL
 
 SUB = "absence-desk/"
 _D = os.path.join(os.path.dirname(__file__), "certs")
@@ -96,6 +95,15 @@ TX = {
  "flag_p": L("Usı ayda 3 hám onnan kóp kún kelmegen oqıwshılar.", "Students away 3 or more days this month.", "Shu oyda 3 va undan ko‘p kun kelmagan o‘quvchilar.", "Ученики, пропустившие 3 и более дней в этом месяце."),
  "csv": L("Excel ushın júklep alıw (CSV)", "Download for Excel (CSV)", "Excel uchun yuklab olish (CSV)", "Скачать для Excel (CSV)"),
  "no_data": L("Maǵlıwmat joq", "No data", "Ma’lumot yo‘q", "Нет данных"),
+ "tg_on_p": L("Jańa arza kelgende portal botı Telegram-ıńızǵa xabar jiberedi.", "The portal bot messages you on Telegram when a new request arrives.", "Yangi ariza kelganda portal boti Telegramingizga xabar yuboradi.", "Когда приходит новая заявка, бот портала пишет вам в Telegram."),
+ "tg_how": L("Profil betindegi «Xabarlar» bóliminde jalǵanadı.", "Connect it in the Notifications tab of your profile page.", "Profil sahifasidagi «Xabarlar» bo‘limida ulanadi.", "Подключается на странице профиля, вкладка «Уведомления»."),
+ "tg_manage": L("Telegram sazlawları", "Telegram settings", "Telegram sozlamalari", "Настройки Telegram"),
+ "parent_form": L("Ata-analar ushın forma", "The parents’ form", "Ota-onalar uchun shakl", "Форма для родителей"),
+ "cls_p2": L("Arza usı klasstıń portalda akkauntı bar klass basshısına baradı. Klass basshısı portalda joq bolsa, arza administratorlarǵa baradı.", "A request goes to the class teacher of that class who has a portal account. If the class teacher is not in the portal, it goes to the administrators.", "Ariza shu sinfning portalda hisobi bor sinf rahbariga boradi. Sinf rahbari portalda bo‘lmasa, ariza administratorlarga boradi.", "Заявка приходит классному руководителю, у которого есть аккаунт в портале. Если его нет в портале, заявка приходит администраторам."),
+ "acc": L("Portal akkauntı", "Portal account", "Portal hisobi", "Аккаунт в портале"),
+ "no_acc": L("joq", "none", "yo‘q", "нет"),
+ "cls_note2": L("Klass basshısın biriktiriw: Admin → Adamlar betinde muǵallimge klasstı «klass basshısı» etip beriń.", "To set a class teacher: on Admin → People give the teacher that class as “class teacher”.", "Sinf rahbarini biriktirish: Admin → Odamlar sahifasida o‘qituvchiga sinfni «sinf rahbari» qilib bering.", "Назначить руководителя: в разделе Админ → Люди дайте учителю класс как «классный руководитель»."),
+ "to_admin": L("Admin betine ótiw", "Open the Admin page", "Admin sahifasiga o‘tish", "Открыть страницу администратора"),
 }
 QUICK = {
  "Approved": [["Tezirek jazılıp ketiwin tileymiz!", "Bilim almastan qalmawı ushın úy tapsırmasın jiberemen."],
@@ -113,58 +121,96 @@ def _r(name):
     return open(os.path.join(_D, name), encoding="utf-8").read()
 
 
+CSS = """.abi{background:var(--card);border:1px solid var(--line);border-left:5px solid #f59e0b;border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:5px}
+.abi.s-Approved{border-left-color:#15803d}.abi.s-Rejected{border-left-color:#b91c1c;opacity:.85}
+.abi.hl{box-shadow:0 0 0 3px #8c95d8}
+.abh{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.abt{font-size:12.5px;font-weight:700;border-radius:20px;padding:3px 10px;background:#eef0fb;color:var(--navy)}
+.abt.t-sick{background:#fee2e2;color:#991b1b}.abt.t-family{background:#ede9fe;color:#5b21b6}.abt.t-late,.abt.t-early{background:#fef3c7;color:#92400e}
+.abn{font-size:16px}.abc{font-weight:700;color:var(--soft)}
+.abh .badge{margin-left:auto}
+.abd{font-weight:600}.abr{color:var(--ink)}.abm{background:#f2fbf5;border-radius:8px;padding:6px 10px;font-size:13.5px}
+.abp{font-size:13px;color:var(--soft)}.abp a{font-weight:600}
+.abs{float:right;font-size:12px}
+.abi .ia{justify-content:flex-start;margin-top:4px}.abi .by{font-size:12.5px;color:var(--soft);align-self:center}
+.lnk{background:none;border:0;color:var(--navy);font-weight:600;cursor:pointer;padding:0;font:inherit;text-decoration:underline}
+.tdl{margin:0;padding-left:0;list-style:none;display:flex;flex-direction:column;gap:6px}
+.tgsteps{padding-left:18px}.tgsteps li{margin-bottom:6px}
+.btn.tg{background:#229ED9}
+@media(max-width:760px){.abs{float:none;display:block}.abi .ia .btn{flex:1}}
+.clst td{vertical-align:middle}.clst td:first-child{white-space:nowrap}@media(max-width:640px){.clst .tgl{display:none}.clst td,.clst th{padding:6px 4px}}.tga{white-space:nowrap;text-align:right}.tga .btn{margin:2px}.tgok{color:#15803d;font-weight:600}.tgno{color:var(--soft)}
+.invurl{width:100%;margin-top:8px;font-size:13px}details.adv{margin-top:14px;border:1px solid var(--line);border-radius:10px;padding:8px 12px}details.adv summary{cursor:pointer;font-weight:600;color:var(--soft)}
+.wl{list-style:none;padding:0;margin:8px 0}.wl li{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--line)}.abt.t-unknown{background:#f1f5f9;color:#334155}
+"""
+
+
 def page(heads):
-    cfg = {"api": API_URL, "sheet": SHEET_URL}
+    """A portal page: the portal's header, menu, language switch, sign-in and look; the desk inside it."""
+    v = "20261215ab1"
     return f"""<!DOCTYPE html>
 <html lang="kaa">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Kelmew arzaları — Kegeyli QM</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kelmew arzaları · School Portal</title>
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
-<meta name="theme-color" content="#353E81">
-<link rel="icon" href="/favicon.ico" sizes="any">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap&subset=cyrillic,latin-ext" rel="stylesheet">
+<meta name="theme-color" content="#0b5f78">
+<link rel="icon" href="/favicon.ico">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap&subset=cyrillic,latin-ext" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v={v}">
 <style>
 {_r("desk.css")}
-.abi{{background:#fff;border:1px solid var(--line);border-left:5px solid #f59e0b;border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:5px}}
-.abi.s-Approved{{border-left-color:#15803d}}.abi.s-Rejected{{border-left-color:#b91c1c;opacity:.85}}
-.abi.hl{{box-shadow:0 0 0 3px #8c95d8}}
-.abh{{display:flex;gap:10px;align-items:center;flex-wrap:wrap}}
-.abt{{font-size:12.5px;font-weight:700;border-radius:20px;padding:3px 10px;background:#eef0fb;color:var(--navy)}}
-.abt.t-sick{{background:#fee2e2;color:#991b1b}}.abt.t-family{{background:#ede9fe;color:#5b21b6}}.abt.t-late,.abt.t-early{{background:#fef3c7;color:#92400e}}
-.abn{{font-size:16px}}.abc{{font-weight:700;color:var(--soft)}}
-.abh .badge{{margin-left:auto}}
-.abd{{font-weight:600}}.abr{{color:#2b3150}}.abm{{background:#f2fbf5;border-radius:8px;padding:6px 10px;font-size:13.5px}}
-.abp{{font-size:13px;color:var(--soft)}}.abp a{{font-weight:600}}
-.abs{{float:right;font-size:12px}}
-.abi .ia{{justify-content:flex-start;margin-top:4px}}.abi .by{{font-size:12.5px;color:var(--soft);align-self:center}}
-.lnk{{background:none;border:0;color:var(--navy);font-weight:600;cursor:pointer;padding:0;font:inherit;text-decoration:underline}}
-.tdl{{margin:0;padding-left:0;list-style:none;display:flex;flex-direction:column;gap:6px}}
-.tgsteps{{padding-left:18px}}.tgsteps li{{margin-bottom:6px}}
-.btn.tg{{background:#229ED9}}
-@media(max-width:760px){{.abs{{float:none;display:block}}.abi .ia .btn{{flex:1}}}}
-.clst td{{vertical-align:middle}}.clst td:first-child{{white-space:nowrap}}@media(max-width:640px){{.clst .tgl{{display:none}}.clst td,.clst th{{padding:6px 4px}}}}.tga{{white-space:nowrap;text-align:right}}.tga .btn{{margin:2px}}.tgok{{color:#15803d;font-weight:600}}.tgno{{color:var(--soft)}}
-.invurl{{width:100%;margin-top:8px;font-size:13px}}details.adv{{margin-top:14px;border:1px solid var(--line);border-radius:10px;padding:8px 12px}}details.adv summary{{cursor:pointer;font-weight:600;color:var(--soft)}}
-.wl{{list-style:none;padding:0;margin:8px 0}}.wl li{{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--line)}}.abt.t-unknown{{background:#f1f5f9;color:#334155}}
+{CSS}
 </style>
 </head>
 <body>
-<header class="top"><div class="in">
-  <img src="/logo.png" alt="">
+<header class="top">
+<div class="bar">
+<a class="brand" href="/"><img src="/logo-80.png" alt=""><span><b>Kegeyli QM</b><small data-i18n="portal">School Portal</small></span></a>
+<nav class="tabs" id="nav"></nav>
+<div class="user">
+<div data-lang-switch></div>
+<span class="avatar" id="avatar"></span>
+</div>
+</div>
+</header>
+<div class="dk-top"><div class="in">
   <h1><span id="hd-title">Kelmew arzaları</span><small>Kegeyli rayonı qánigelestirilgen mektebi</small></h1>
   <span class="mode" id="mode"></span>
-  <select id="ui-lang" class="uil" aria-label="Language"><option value="kaa">Qaraqalpaqsha</option><option value="en">English</option><option value="uz">O‘zbekcha</option><option value="ru">Русский</option></select>
-  <nav class="tabs" id="tabs"></nav>
-</div></header>
+  <nav class="dk-tabs" role="tablist" id="tabs"></nav>
+</div></div>
 <main class="wrap" id="main"></main>
-<nav class="btabs" id="btabs"></nav>
-<script>window.ABD_CFG={json.dumps(cfg)};window.ABD_TX={json.dumps(TX, ensure_ascii=False)};window.ABD_HEADS={json.dumps(heads, ensure_ascii=False)};window.DESK_QUICK={json.dumps(QUICK, ensure_ascii=False)};if(location.hash)try{{sessionStorage.setItem("abd_hash","1")}}catch(e){{}}</script>
+<nav class="btabs" id="btabs" role="tablist"></nav>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0"></script>
+<script src="i18n.js?v={v}"></script>
+<script src="config.js?v={v}"></script>
+<script>
+// Portal sign-in: only teachers and admins may open the desk.
+window.DESK_READY = getMe().then(function (me) {{
+  if (!me) {{ location.replace("index.html?next=" + encodeURIComponent(location.pathname + location.hash)); return null; }}
+  if (!isStaff(me.profile)) {{ location.replace("dashboard.html"); return null; }}
+  fillUser(me.profile, me.user);
+  document.getElementById("nav").innerHTML = navHtml("ab_title", me.profile);
+  hydrateIcons();
+  return me;
+}});
+</script>
+<script>window.ABD_TX={json.dumps(TX, ensure_ascii=False)};window.ABD_HEADS={json.dumps(heads, ensure_ascii=False)};window.DESK_QUICK={json.dumps(QUICK, ensure_ascii=False)};</script>
 <script>{_r("abs/absdesk.js")}</script>
 </body>
 </html>
+"""
+
+
+REDIRECT = """<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>Kelmew arzaları — Kegeyli QM</title>
+<meta name="robots" content="noindex, nofollow">
+<script>location.replace("/portal/absence-desk.html" + location.hash);</script>
+<meta http-equiv="refresh" content="0; url=/portal/absence-desk.html">
+</head><body><p><a href="/portal/absence-desk.html">Kelmew arzaları → Portal</a></p></body></html>
 """
 
 
@@ -174,6 +220,7 @@ def build(root):
         heads = {c: HD.name(c, "kaa") for c, _ in HD.HEADS}
     except Exception:
         heads = {}
-    d = os.path.join(root, SUB)
+    open(os.path.join(root, "portal", "absence-desk.html"), "w", encoding="utf-8").write(page(heads))
+    d = os.path.join(root, SUB)   # old address: bookmarks and links in old Telegram messages keep working
     os.makedirs(d, exist_ok=True)
-    open(os.path.join(d, "index.html"), "w", encoding="utf-8").write(page(heads))
+    open(os.path.join(d, "index.html"), "w", encoding="utf-8").write(REDIRECT)

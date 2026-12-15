@@ -313,8 +313,14 @@ the database schema or deleting data. Never commit secrets. Keep CHANGELOG.md up
   prefix `kqw-`) under every birthday card/strip; database `portal/sql/71-birthday-wishes.sql` (`bday_wishes`, no grants; anon
   `bday_wishes_list`/`bday_wish_add` with `forum_text_problem` + 5/device/hour; admin `bday_wish_hide`, `bday_wish_can_hide` via the
   portal token in localStorage). Targets: teacher slug, or `<class>|<full name>` for students (only birthday .. +3 days).
-- **Absences**: Google Apps Script + Sheet (`_src/certs/Absence.gs`, `AbsBot.gs`), parents' form `absence/`,
-  staff desk `absence-desk/` (own username/password).
+- **Absences**: MOVING to the portal (branch `absence-to-portal`, Dec 2026). Step 1 done: staff desk = portal page
+  `portal/absence-desk.html` (built by `_src/absdesk.py`, not in git; page code `_src/certs/abs/absdesk.js`, labels `TX` in absdesk.py,
+  menu label `ab_title`), database `portal/sql/82-absence.sql`: no table rights; parents `abs_report()` / `abs_status()` (anon),
+  staff `abs_desk(action, req)` (list | decide | note | setup). Class teacher = `teacher_classes.role = 'head'` of the current
+  year (`abs_my_classes()`), all classes for `abs_admin()` (= `cert_desk_admin()`). Doctor's notes in `abs_notes` (bytea, logged
+  in `abs_log`). Notices `abs_new` carry the class only. Step 2 (not done): parents' form `_src/absence.py` still posts to the
+  old Apps Script (`_src/certs/Absence.gs`, `AbsBot.gs`, Google Sheet, bot @kegeyliqm_absence_bot); copy old rows; bot → qatnas bot.
+  Tests `portal/tests/rls/82-absence.sql`, `portal/tests/ui/check_absdesk.py`.
 - **Teacher check-in bot** (@kegeyliqm_qatnas_bot): separate Apps Script, not in this repo; the website reads its
   public `?view=today|month` endpoint and matches teachers by the name list in `_src/attendance.py`.
   The code is ONE file (`Code.gs`, ~6,700 lines) bound to the Google Sheet "Kegeyli QM — Check-in" (tabs Teachers, Hours,
