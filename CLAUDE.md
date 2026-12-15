@@ -331,7 +331,10 @@ the database schema or deleting data. Never commit secrets. Keep CHANGELOG.md up
   Database side `portal/sql/83-absence-bot.sql`: `abs_bot_report/_pull/_ack/_decide/_mine(key, …)`, columns `tg_sent_at`,
   `parent_told_at`; the key is made by the bot (`abqSetup`, script property `ABQ_KEY`), only its sha256 is in `abs_settings`.
   New key: `insert into abs_settings values ('enrol_until', now() + interval '15 min')` then run `abqSetup`. Check: `abqCheck`.
-  Not done yet: 8:00 class lists, weekly report, 5+ days alert of the old bot (AbsBot.gs is the model).
+  Morning list (`abqMorningAuto_`, from `abqAuto_`; `ABQ_MORNING` 08:00, Mon–Sat, once a day by property `ABQ_MORNING_LAST`,
+  not after 11:00): class teachers get the own class, bot admins the whole school; nothing when nobody is away; data from
+  `abs_bot_day(key, day)` (`portal/sql/84-absence-day.sql`). It runs from the time trigger, so saving is enough (no new deployment).
+  Not done yet: weekly report and 5+ days alert of the old bot (AbsBot.gs is the model).
   Tests `portal/tests/rls/82-absence.sql`, `portal/tests/ui/check_absdesk.py`.
 - **Teacher check-in bot** (@kegeyliqm_qatnas_bot): separate Apps Script, not in this repo; the website reads its
   public `?view=today|month` endpoint and matches teachers by the name list in `_src/attendance.py`.

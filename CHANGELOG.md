@@ -2,6 +2,13 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-15 (32): Absence bot: morning list at 08:00
+- Every school day (Monday–Saturday) at about 08:00 @kegeyliqm_qatnas_bot sends each class teacher the pupils of the own
+  class who are away, late or leaving early today (⏳ = the request still waits for an answer), and sends the bot admins
+  one list for the whole school. A class with nobody away gets no message; on a day with no absences nobody gets one.
+- Database: `portal/sql/84-absence-day.sql` (run). Bot: `Absence.gs` saved (no new deployment needed: the timer runs the saved code).
+- How to check: the first list comes on 16 Dec between 08:00 and 08:15, if at least one request covers that day.
+
 ## 2026-12-15 (31): Absence requests work in @kegeyliqm_qatnas_bot
 - **Parents** who are registered in the bot as a parent see two new buttons under their registration card:
   "📝 Kelmew arzası" (child → what happened → day → time or reason → send) and "📋 Meniń arzalarım". In the bot a request is
