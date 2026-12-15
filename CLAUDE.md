@@ -168,6 +168,16 @@ the database schema or deleting data. Never commit secrets. Keep CHANGELOG.md up
   Used by the automatic month plan, the plan dialog (lesson buttons `#plSlots`) and the repair button `#pFix` (`fixDlg`,
   list from `needFix()`). `obs_plan` has no subject column: the subject is looked up (`planSubj`). The 07:30 notice lists
   the visits: `portal/sql/81-observe-remind.sql` (replaces `obs_remind()`; re-run after 54; third copy of the bell times).
+  Installable app (15 Dec 2026, no SQL): `observe.webmanifest` (own id `/portal/observe`, scope `/portal/`, icons + install-dialog
+  pictures in `portal/app/`, made by the test with `MAKE_APP_SHOTS=1`), `observe-app.js` (`OA`, loaded BEFORE observe.js; labels
+  `ob_app_*`, styles `oa-`): header button, one-time card `#obApp` (`ob-app-hide`), sheet with one Install button when the browser
+  gives `beforeinstallprompt`, steps otherwise (iPhone, Telegram's browser). `portal/sw.js` is the portal's service worker
+  (scope /portal/, registered ONLY from observe-app.js, then it serves every portal page: network first, saved copy when offline or
+  after 4 s; keeps this site's files + jsdelivr + Google Fonts, never Supabase). Offline start: `BOOT` in observe.js keeps the
+  user's profile, observer flag, teacher list and own open plan in localStorage `ob-boot` (no observations or scores); `OFFSTART`
+  = started without the database → saved lists, new observations go to the queue, page reloads when the internet is back.
+  A new file the page needs offline is picked up by itself (sw.js reads observe.html at install); bump `CACHE` in sw.js only to
+  throw old copies away.
 - **Student tools** (Dec 2026): dashboard card "Today's lessons" `portal/dash-today.js` (logic `TODAY`, tested in
   `tests/unit/today_test.js`; styles `ttd-` in `dash-today.css`) reads `portal/data/timetable.json` (build: `_src/portal_data.py`
   `build_timetable`: lessons, `TT_SUBJ` names, teacher slugs, `BELLS`, school calendar from `schoolcal.py`) and `/changes.json`.
@@ -368,5 +378,5 @@ the database schema or deleting data. Never commit secrets. Keep CHANGELOG.md up
 - `node portal/tests/unit/chess_test.js`: chess rules (move counts against published numbers), endings, notation, the computer, and that the referee's copy of the rules is current. `node --experimental-strip-types portal/tests/functions/chess_referee_test.mjs`: the referee. `python3 portal/tests/ui/check_chess.py` (needs a build): the page, with an online game between two browser windows.
 - `python3 portal/tests/ui/check_tests.py`: test practice page (student round, results, review, reviewers); security checks in `portal/tests/rls/79-tests.sql`.
 - `node --experimental-strip-types portal/tests/functions/notify_test.mjs`: the notify function with a fake database.
-- `python3 portal/tests/ui/check_pages.py`, `check_tasks.py`, `check_certs.py`, `check_cert_layout.py` (certificate designs: no portal style leaking into `.cert`, nothing touching the security line), `check_students.py`, `check_blog.py`, `check_blog_site.py`, `check_forum_site.py` (both need a build), `check_chat.py`, `check_library.py`, `check_library_site.py` (needs a build), `check_psych.py`, `check_psych_parents_site.py` (needs a build), `check_observe.py`, `check_jet.py`, `check_enginesim.py`, `check_newyear_site.py` (need a build): pages in headless Chrome with
+- `python3 portal/tests/ui/check_pages.py`, `check_tasks.py`, `check_certs.py`, `check_cert_layout.py` (certificate designs: no portal style leaking into `.cert`, nothing touching the security line), `check_students.py`, `check_blog.py`, `check_blog_site.py`, `check_forum_site.py` (both need a build), `check_chat.py`, `check_library.py`, `check_library_site.py` (needs a build), `check_psych.py`, `check_psych_parents_site.py` (needs a build), `check_observe.py` (run with `PW_EXPERIMENTAL_SERVICE_WORKER_NETWORK_EVENTS=1` for its service-worker part), `check_jet.py`, `check_enginesim.py`, `check_newyear_site.py` (need a build): pages in headless Chrome with
   `fake-supabase.js` (set `CHROME=/usr/bin/google-chrome` if Playwright's own browser is missing).

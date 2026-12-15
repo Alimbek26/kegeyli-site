@@ -328,3 +328,42 @@
   #obPaper { position: absolute; left: 0; top: 0; width: 100%; max-width: none; margin: 0; box-shadow: none; padding: 0; }
   @page { size: A4; margin: 18mm 15mm 18mm 25mm; }
 }
+
+/* installable app (observe-app.js): header button, one-time card, install sheet */
+.oa-promo { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto auto; gap: 12px; align-items: center; background: linear-gradient(120deg, light-dark(#e6f4f6, #12303a), light-dark(#fff7e2, #2b2a1a)); border: 1px solid var(--line); border-radius: 16px; padding: 12px 14px; margin: 0 0 14px; }
+.oa-promo[hidden] { display: none; }
+.oa-promo img { border-radius: 11px; box-shadow: 0 4px 12px rgba(11, 95, 120, .28); }
+.oa-promo p { margin: 0; display: flex; flex-direction: column; min-width: 0; }
+.oa-promo p b { font: 600 15px Unbounded, Inter, sans-serif; }
+.oa-promo p span { font-size: 13.5px; color: var(--soft); }
+.oa-x { display: inline-grid; place-items: center; width: 32px; height: 32px; border: 0; border-radius: 50%; background: transparent; color: var(--soft); cursor: pointer; }
+.oa-x:hover { background: color-mix(in srgb, var(--ink) 9%, transparent); color: var(--ink); }
+@media (max-width: 520px) { .oa-promo { grid-template-columns: 44px minmax(0, 1fr) auto; } .oa-promo > .btn { grid-column: 2; justify-self: start; grid-row: 2; } .oa-promo .oa-x { grid-column: 3; grid-row: 1; align-self: start; } .oa-btn span { display: none; } }
+.oa-dlg { width: min(440px, 94vw); overflow: hidden; }
+.oa-hero { position: relative; text-align: center; color: #fff; padding: 30px 24px 22px; background: radial-gradient(120% 90% at 20% 0%, #14899c 0%, #0b5f78 55%, #083f52 100%); }
+.oa-hero img { border-radius: 21px; box-shadow: 0 12px 30px rgba(0, 0, 0, .35), 0 0 0 1px rgba(255, 255, 255, .16); animation: oa-pop .5s cubic-bezier(.2, 1.4, .4, 1) both; }
+.oa-hero h2 { font: 600 21px Unbounded, Inter, sans-serif; margin: 14px 0 6px; color: #fff; }
+.oa-hero p { margin: 0 auto; max-width: 320px; font-size: 14.5px; line-height: 1.45; color: rgba(255, 255, 255, .86); }
+.oa-hero .oa-x { position: absolute; top: 10px; right: 10px; color: rgba(255, 255, 255, .85); }
+.oa-hero .oa-x:hover { background: rgba(255, 255, 255, .16); color: #fff; }
+@keyframes oa-pop { from { transform: scale(.6); opacity: 0; } to { transform: none; opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .oa-hero img { animation: none; } }
+.oa-body { padding: 18px 22px 20px; }
+.oa-feats { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.oa-feats li { display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 12px; align-items: start; }
+.oa-fi { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; background: var(--tealbg); color: var(--teal); }
+.oa-feats p { margin: 0; display: flex; flex-direction: column; gap: 1px; }
+.oa-feats p b { font-size: 15px; }
+.oa-feats p span { font-size: 13.5px; color: var(--soft); line-height: 1.4; }
+.oa-body .ob-h3 { margin: 18px 0 8px; }
+.oa-steps { margin: 0; padding: 0; list-style: none; counter-reset: oa; display: grid; gap: 8px; }
+.oa-steps li { counter-increment: oa; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; background: var(--bg); border-radius: 12px; padding: 10px 12px; font-size: 14.5px; font-weight: 500; }
+.oa-steps li::before { content: counter(oa); flex: none; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--teal); color: #fff; font: 600 12.5px Inter, sans-serif; }
+.oa-ic { width: 22px; height: 22px; fill: none; stroke: #0a84ff; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+.oa-note { margin: 8px 0 0; }
+.oa-acts { display: flex; flex-direction: column; gap: 8px; margin-top: 18px; }
+.oa-acts .btn { justify-content: center; width: 100%; }
+.oa-go { padding-block: 13px; font-size: 16px; }
+/* inside the installed app: room for the phone's status bar and rounded corners */
+html.oa-standalone header.top { padding-top: env(safe-area-inset-top); }
+html.oa-standalone body { overscroll-behavior-y: contain; }
