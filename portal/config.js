@@ -129,6 +129,12 @@ const ICONS = {
   reply: '<path d="m9 17-5-5 5-5"/><path d="M20 18v-2a4 4 0 0 0-4-4H4"/>',
   mute: '<path d="M11 5 6 9H2v6h4l5 4zM23 9l-6 6M17 9l6 6"/>',
   menu: '<path d="M4 6h16M4 12h16M4 18h16"/>',
+  notebook: '<path d="M2 6h4M2 10h4M2 14h4M2 18h4"/><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M16 2v20"/>',
+  calOff: '<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18M10 14l4 4M14 14l-4 4"/>',
+  certDoc: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h1M14 2l6 6v2M14 2v6h6"/><circle cx="15" cy="15" r="3"/><path d="m13 17.5-1 4.5 3-1.5 3 1.5-1-4.5"/>',
+  chats: '<path d="M14 9a2 2 0 0 1-2 2H6l-4 4V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2z"/><path d="M18 9h2a2 2 0 0 1 2 2v11l-4-4h-6a2 2 0 0 1-2-2v-1"/>',
+  compass: '<circle cx="12" cy="12" r="10"/><path d="m16.2 7.8-2.1 6.3-6.3 2.1 2.1-6.3z"/>',
+  article: '<path d="M4 4h16v16H4zM8 8h8M8 12h8M8 16h5"/>',
   bell: '<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>',
   chevDown: '<path d="m6 9 6 6 6-6"/>',
   tool: '<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.8-3.8a6 6 0 0 1-7.9 7.9l-6.9 6.9a2.1 2.1 0 0 1-3-3l6.9-6.9a6 6 0 0 1 7.9-7.9z"/>',
@@ -471,24 +477,24 @@ function navHtml(active, profile) {
   if (staff) items.push(['tasks.html', 'check', 'tk_title']);
   if (staff && FEATURES.students) items.push(['students.html', 'users', 'students']);
   if (staff && FEATURES.students) items.push(['certs.html', 'award', 'ct_title']);   // certificate tracker (sql/28)
-  if (staff) items.push(['cert-desk.html', 'file', 'cd_title']);   // certificate desk (sql/29): make, print, confirm school certificates
-  if (staff) items.push(['absence-desk.html', 'calendar', 'ab_title']);   // absence requests (sql/82): class teachers answer parents
+  if (staff) items.push(['cert-desk.html', 'certDoc', 'cd_title']);   // certificate desk (sql/29): make, print, confirm school certificates
+  if (staff) items.push(['absence-desk.html', 'calOff', 'ab_title']);   // absence requests (sql/82): class teachers answer parents
   if (profile && profile.role === 'student' && FEATURES.students) items.push(['student.html', 'idcard', 'sp_my']);
-  if (member && FEATURES.journal) items.push(['journal.html', 'quiz', 'jr_title']);   // PIIMA journal copy (sql/86)
+  if (member && FEATURES.journal) items.push(['journal.html', 'notebook', 'jr_title']);   // PIIMA journal copy (sql/86)
   if (member && FEATURES.portfolio) items.push(['portfolio.html', 'star', 'po_title']);   // student portfolio (sql/93)
-  if (staff) items.push(['reports.html', 'file', 'rp_title']);
+  if (staff) items.push(['reports.html', 'chart', 'rp_title']);
   if (member && FEATURES.universities) items.push(['universities.html', 'globe', 'un_title']);
   if (member && FEATURES.universities) items.push(['letters.html', 'send', 'lt_title']);   // recommendation letter desk (sql/45)
-  if (member) items.push(['articles.html', 'book', 'ax_title']);   // articles (sql/66)
+  if (member) items.push(['articles.html', 'article', 'ax_title']);   // articles (sql/66)
   if (member) items.push(['blog.html', 'edit', 'bl_title']);   // school blog (sql/37)
   if (member && FEATURES.library) items.push(['library.html', 'book', 'lb_title']);   // school library (sql/42)
   if (member && FEATURES.psych) items.push(['psych.html', 'heart', 'py_title']);   // school psychologist (sql/43)
-  if (profile && ['student', 'admin'].includes(profile.role) && FEATURES.counsel) items.push(['counsel.html', 'calendar', 'cs_title']);   // meetings with the counsellor (sql/64)
+  if (profile && ['student', 'admin'].includes(profile.role) && FEATURES.counsel) items.push(['counsel.html', 'compass', 'cs_title']);   // meetings with the counsellor (sql/64)
   if (member && FEATURES.tests) items.push(['tests.html', 'quiz', 'tp_title']);   // test practice (sql/79)
   if (staff && FEATURES.observe) items.push(['observe.html', 'eye', 'ob_title']);   // lesson observations (sql/53)
   if (staff && FEATURES.pedkenes) items.push(['pedkenes.html', 'megaphone', 'pk_title']);   // pedagogical council (sql/94)
-  if (FEATURES.lessons) items.push(['learn.html', 'book', 'lessons']);
-  if (FEATURES.forum) items.push(['forum.html', 'chat', 'forum']);
+  if (FEATURES.lessons) items.push(['learn.html', 'play', 'lessons']);
+  if (FEATURES.forum) items.push(['forum.html', 'chats', 'forum']);
   if (member && FEATURES.chat) items.push(['chat.html', 'chat', 'ch_title']);   // student chat (sql/40)
   if (member) items.push(['teachers.html', 'grad', 'te_title']);
   if (member) items.push(['workers.html', 'tool', 'wk_menu']);   // technical staff (sql/17)
@@ -502,34 +508,52 @@ function navHtml(active, profile) {
 // it is read-only for teachers and only confused them.
 function teacherNav() {
   const items = [['dashboard.html', 'home', 'dashboard'], ['tasks.html', 'check', 'tk_title']];
-  if (FEATURES.journal) items.push(['journal.html', 'quiz', 'jr_title']);   // PIIMA journal copy (sql/86)
+  if (FEATURES.journal) items.push(['journal.html', 'notebook', 'jr_title']);   // PIIMA journal copy (sql/86)
   if (FEATURES.students) items.push(['students.html', 'users', 'students']);
-  items.push(['reports.html', 'file', 'rp_title']);
+  items.push(['reports.html', 'chart', 'rp_title']);
   if (FEATURES.universities) items.push(['letters.html', 'send', 'lt_title'], ['universities.html', 'globe', 'un_title']);
   if (FEATURES.students) items.push(['certs.html', 'award', 'ct_title']);
   if (FEATURES.portfolio) items.push(['portfolio.html', 'star', 'po_title']);   // student portfolio (sql/93)
-  items.push(['cert-desk.html', 'file', 'cd_title']);
-  items.push(['absence-desk.html', 'calendar', 'ab_title']);
+  items.push(['cert-desk.html', 'certDoc', 'cd_title']);
+  items.push(['absence-desk.html', 'calOff', 'ab_title']);
   if (FEATURES.psych) items.push(['psych.html', 'heart', 'py_title']);
   if (FEATURES.observe) items.push(['observe.html', 'eye', 'ob_title']);
   if (FEATURES.pedkenes) items.push(['pedkenes.html', 'megaphone', 'pk_title']);
   if (FEATURES.tests) items.push(['tests.html', 'quiz', 'tp_title']);
   if (FEATURES.library) items.push(['library.html', 'book', 'lb_title']);
-  items.push(['articles.html', 'book', 'ax_title']);
+  items.push(['articles.html', 'article', 'ax_title']);
   items.push(['blog.html', 'edit', 'bl_title']);
-  if (FEATURES.lessons) items.push(['learn.html', 'book', 'lessons']);
-  if (FEATURES.forum) items.push(['forum.html', 'chat', 'forum']);
+  if (FEATURES.lessons) items.push(['learn.html', 'play', 'lessons']);
+  if (FEATURES.forum) items.push(['forum.html', 'chats', 'forum']);
   if (FEATURES.chat) items.push(['chat.html', 'chat', 'ch_title']);
   items.push(['teachers.html', 'grad', 'te_title'], ['workers.html', 'tool', 'wk_menu'], ['files.html', 'upload', 'fl_title']);
   return items;
+}
+// The long menus ("More" on a computer, "Menu" on a phone) show the pages in groups. A new page: add its address to one group;
+// a page that is in no group is shown first, without a heading, so nothing can get lost.
+const NAV_GROUPS = [
+  ['nav_g_learn', 'book', ['journal.html', 'absence-desk.html', 'tests.html', 'library.html', 'learn.html']],
+  ['nav_g_student', 'users', ['students.html', 'student.html', 'certs.html', 'cert-desk.html', 'portfolio.html', 'psych.html']],
+  ['nav_g_uni', 'globe', ['universities.html', 'letters.html', 'counsel.html']],
+  ['nav_g_talk', 'chats', ['chat.html', 'forum.html', 'blog.html', 'articles.html']],
+  ['nav_g_manage', 'shield', ['tasks.html', 'reports.html', 'pedkenes.html', 'observe.html', 'teachers.html', 'workers.html', 'files.html', 'admin.html']]
+];
+// Menu links -> [{ key, ic, links }], empty groups left out. Students have no management pages: their last group is called "School".
+function navGroups(links) {
+  const at = (a) => a.getAttribute('href').split(/[?#]/)[0];
+  const staff = links.some(a => ['tasks.html', 'reports.html', 'admin.html', 'files.html'].includes(at(a))) || isStaff(CURRENT_PROFILE || CACHED_ME);
+  const groups = NAV_GROUPS.map(([key, ic, pages]) => ({ key: key === 'nav_g_manage' && !staff ? 'nav_g_school' : key, ic,
+    links: pages.flatMap(h => links.filter(a => at(a) === h)) }));
+  const rest = links.filter(a => !groups.some(g => g.links.includes(a)));
+  return [{ key: '', ic: '', links: rest }, ...groups].filter(g => g.links.length);
 }
 function navLinks(items, active) {
   if (active === 'admin' && !items.some(i => i[2] === 'admin')) items.push(['admin.html', 'shield', 'admin']);
   if ((active === 'te_my' || active === 'te_my_profile') && !items.some(i => i[2] === active)) items.push(['teacher.html', 'user', active]);
   return items.map(([href, ic, key]) =>
     `<a href="${href}" class="${key === active ? 'active' : ''}" title="${esc(t(key))}"${TR[key + '_short'] ? ` data-short="${esc(t(key + '_short'))}"` : ''}${key === active ? ' aria-current="page"' : ''}>${icon(ic, 17)} <span>${esc(t(key))}</span></a>`).join('') +
-    `<div class="nav-more" hidden><button type="button" class="nav-more-btn" aria-haspopup="true" aria-expanded="false">${icon('menu', 17)} <span>${esc(t('nav_more'))}</span>${icon('chevDown', 14)}</button>
-      <div class="nav-more-pop" role="menu" hidden></div></div>`;
+    `<div class="nav-more" hidden><button type="button" class="nav-more-btn" aria-expanded="false">${icon('menu', 17)} <span>${esc(t('nav_more'))}</span>${icon('chevDown', 14)}</button>
+      <div class="nav-more-pop" hidden></div></div>`;
 }
 // Menu fit ("priority+" menu): every item keeps its label. Items that do not fit move, from the end, into a
 // "More" dropdown; the current page always stays in the bar. Only if even that is too narrow do labels turn into icons.
@@ -549,18 +573,33 @@ function fitNav() {
     if (over()) n.classList.add('compact');
   }
   const hiddenLinks = links.filter(a => a.hidden);
-  pop.innerHTML = hiddenLinks.map(a => { const c = a.cloneNode(true); c.hidden = false; c.removeAttribute('title'); c.setAttribute('role', 'menuitem'); return c.outerHTML; }).join('');
+  const row = (a) => { const c = a.cloneNode(true); c.hidden = false; c.removeAttribute('title'); return c.outerHTML; };
+  // A few pages: a plain list. Many: a wide panel with groups.
+  const wide = hiddenLinks.length > 6;
+  pop.classList.toggle('wide', wide);
+  pop.innerHTML = !wide ? hiddenLinks.map(row).join('') : navGroups(hiddenLinks).map(g =>
+    `<div class="nm-g" role="group"${g.key ? ` aria-label="${esc(t(g.key))}"` : ''}>${g.key ? `<div class="nm-h" aria-hidden="true">${esc(t(g.key))}</div>` : ''}${g.links.map(row).join('')}</div>`).join('');
   more.hidden = !hiddenLinks.length;
   n.classList.remove('measuring');
+  if (!pop.hidden) placeNavPop(pop);
+}
+// Keeps the open panel under its button but always inside the window (it is wider than the space left of the button on small laptops)
+function placeNavPop(pop) {
+  pop.style.right = '';
+  if (!pop.classList.contains('wide')) return;
+  const box = pop.parentElement.getBoundingClientRect(), vw = document.documentElement.clientWidth;
+  const left = Math.max(14, Math.min(box.right, vw - 14) - pop.offsetWidth);
+  pop.style.right = (box.right - left - pop.offsetWidth) + 'px';
 }
 // "More" dropdown: open/close by click, Escape, or a click anywhere else
 document.addEventListener('click', (e) => {
   const btn = e.target.closest('.nav-more-btn');
+  if (!btn && e.target.closest('.nav-more-pop') && !e.target.closest('a')) return;   // a heading or the space between groups
   document.querySelectorAll('.nav-more-pop').forEach(p => {
     const b = p.parentElement.querySelector('.nav-more-btn');
     const open = btn === b ? p.hidden : false;
     p.hidden = !open; b.setAttribute('aria-expanded', String(open));
-    if (open) { const f = p.querySelector('a'); if (f && e.detail === 0) f.focus(); }
+    if (open) { placeNavPop(p); const f = p.querySelector('a'); if (f && e.detail === 0) f.focus(); }
   });
 });
 document.addEventListener('keydown', (e) => {
@@ -880,7 +919,11 @@ function renderTabbar() {
   if (more) more.onclick = () => {
     const d = document.createElement('dialog');
     d.className = 'sheet';
-    d.innerHTML = `<div class="sheet-grab"></div><div class="sheet-grid">${links.map(a => `<a href="${a.getAttribute('href')}" class="${a.classList.contains('active') ? 'on' : ''}"><span class="sheet-ic">${a.querySelector('svg').outerHTML}</span><span>${esc(a.textContent.trim())}</span></a>`).join('')}</div>`;
+    const tile = (a) => `<a href="${a.getAttribute('href')}" class="${a.classList.contains('active') ? 'on' : ''}"><span class="sheet-ic">${a.querySelector('svg').outerHTML}</span><span>${esc(a.textContent.trim())}</span></a>`;
+    const grid = (ls) => `<div class="sheet-grid">${ls.map(tile).join('')}</div>`;
+    // Groups open with a tap; the group of the page you are on is open already
+    d.innerHTML = `<div class="sheet-grab"></div>` + (links.length <= 9 ? grid(links) : navGroups(links).map(g => !g.key ? grid(g.links) :
+      `<details class="sheet-g" name="sheet-g"${g.links.includes(act) ? ' open' : ''}><summary>${icon(g.ic, 19)}<span>${esc(t(g.key))}</span><small>${g.links.length}</small>${icon('chevDown', 16)}</summary>${grid(g.links)}</details>`).join(''));
     document.body.appendChild(d); d.showModal(); more.setAttribute('aria-expanded', 'true');
     const close = () => { d.close(); d.remove(); more.setAttribute('aria-expanded', 'false'); };
     d.addEventListener('click', (e) => { if (e.target === d || e.target.closest('a')) close(); });

@@ -13,6 +13,8 @@ the database schema or deleting data. Never commit secrets. Keep CHANGELOG.md up
   SQL Editor, each file safe to run twice. Edge Functions: `portal/functions/files` (Cloudflare R2 uploads and
   signed downloads; folder `student-docs` is admin-only, rows in `student_documents`, sql/35) and `portal/functions/notify` (Telegram bot for portal notifications). Since sql/34 a pg_cron job
   `notify-flush` calls notify every 10 min 07:00–21:59 Tashkent, with header X-Notify-Cron = `cron_secrets.notify`.
+- **Portal menu**: pages in `navHtml`/`teacherNav` (config.js), what does not fit goes into "More" (`fitNav`), phones get the "Menu" sheet
+  (`renderTabbar`). Both long menus are grouped by `NAV_GROUPS` (labels `nav_g_*`): add every new portal page to one group.
 - **Login / registration / password recovery**: `index.html`+`login.js`, `register.html`+`register.js`,
   `forgot.html`+`forgot.js` (sends the link), `reset.html`+`reset.js` (link lands here, PASSWORD_RECOVERY), shared helpers
   `auth-tools.js` (prefix `pr`, labels `pr_*` in i18n.js). Email links use `prUrl()`; they only work for addresses in

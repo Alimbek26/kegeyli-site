@@ -323,8 +323,8 @@ with sync_playwright() as pw:
     check(p, errs, 'add one'); ctx.close()
 
     # Header menu: every item keeps its label; what does not fit is in the "More" dropdown; nothing is lost
-    for width in (360, 1024, 1440):
-        ctx, p, errs = open_page(br, 'students.html', 'en', 'admin', width)
+    for width, lang, role in ((360, 'en', 'admin'), (800, 'ru', 'admin'), (1024, 'en', 'admin'), (1190, 'kaa', 'admin'), (1190, 'ru', 'teacher'), (1440, 'en', 'admin'), (1440, 'uz', 'admin')):
+        ctx, p, errs = open_page(br, 'students.html', lang, role, width)
         bar = p.evaluate('[...document.querySelectorAll("#nav > a:not([hidden])")].map(a => a.getAttribute("href"))')
         hid = p.evaluate('[...document.querySelectorAll("#nav > a[hidden]")].map(a => a.getAttribute("href"))')
         if 'students.html' not in bar: problems.append(f'menu {width}px: the current page is not visible in the bar')
@@ -332,8 +332,16 @@ with sync_playwright() as pw:
         if hid:
             p.click('.nav-more-btn'); p.wait_for_timeout(150)
             inpop = p.evaluate('[...document.querySelectorAll(".nav-more-pop:not([hidden]) a")].map(a => a.getAttribute("href"))')
-            if inpop != hid: problems.append(f'menu {width}px: More shows {inpop}, expected {hid}')
-            p.screenshot(path=f'{OUT}/menu-more-{width}.png')
+            if sorted(inpop) != sorted(hid): problems.append(f'menu {width}px: More shows {inpop}, expected {hid}')
+            # grouped panel: inside the window, every page has a group, nothing cut off or scrolled
+            m = p.evaluate('''(() => { const e = document.querySelector(".nav-more-pop"), b = e.getBoundingClientRect();
+              return { in: b.left >= 0 && b.right <= innerWidth, wide: e.classList.contains("wide"), cut: e.scrollWidth > e.clientWidth + 1,
+                heads: e.querySelectorAll(".nm-h").length, groups: e.querySelectorAll(".nm-g").length, tall: e.scrollHeight > e.clientHeight + 1 }; })()''')
+            if not m['in'] or m['cut'] or m['tall'] or m['groups'] - m['heads'] > 1 or (len(hid) > 6) != m['wide']: problems.append(f'menu {width}px {lang} {role}: {m}')
+            if m['wide']:
+                p.click('.nm-h'); p.wait_for_timeout(50)
+                if p.evaluate('document.querySelector(".nav-more-pop").hidden'): problems.append(f'menu {width}px: a click on a heading closed it')
+            p.screenshot(path=f'{OUT}/menu-more-{width}-{lang}-{role}.png')
             p.keyboard.press('Escape')
             if p.evaluate('!document.querySelector(".nav-more-pop").hidden'): problems.append(f'menu {width}px: Escape did not close More')
         check(p, errs, f'menu {width}px'); ctx.close()
@@ -428,6 +436,11 @@ with sync_playwright() as pw:
         p.click('.tb-more'); p.wait_for_timeout(300)
         n = p.evaluate('document.querySelectorAll("dialog.sheet a").length')
         if n < 8: problems.append(f'menu sheet {lang}: only {n} items')
+        if n != p.evaluate('document.querySelectorAll("#nav > a").length'): problems.append(f'menu sheet {lang}: pages are missing')
+        g = p.evaluate('[document.querySelectorAll("dialog.sheet .sheet-g").length, document.querySelectorAll("dialog.sheet .sheet-g[open]").length]')
+        if g != [5, 1]: problems.append(f'menu sheet {lang}: groups {g}')
+        p.click('dialog.sheet .sheet-g:last-of-type summary'); p.wait_for_timeout(100)
+        if not p.is_visible('dialog.sheet a[href="admin.html"]'): problems.append(f'menu sheet {lang}: a group did not open')
         p.screenshot(path=f'{OUT}/sheet-{lang}-360.png')
         p.keyboard.press('Escape'); p.wait_for_timeout(100)
         p.click('.gs-btn'); p.wait_for_timeout(500)

@@ -2,6 +2,14 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-16 (16): Portal menu in groups
+- The long "Taǵı" (More) list is now a wide panel with five groups: Oqıw, Oqıwshı, Universitetke tapsırıw, Baylanıs, Basqarıw (for students the
+  last one is called Mektep). It always stays inside the window. With six or fewer hidden pages it is still a plain list.
+- Phones: "Menyu" shows the same groups; each opens with a tap, and the group of the open page is open already.
+- Pages that shared an icon have their own (journal, absence requests, certificates, reports, articles, forum, counsellor). Addresses and access
+  rights are unchanged. Groups: `NAV_GROUPS` in `portal/config.js`, names `nav_g_*` in `portal/i18n.js`.
+- **How to check:** portal → "Taǵı" on a computer; "Menyu" at the bottom right on a phone. Test: `python3 portal/tests/ui/check_pages.py`.
+
 ## 2026-12-16 (15): Ped keńes (pedagogical council), part 1
 - New portal page **Ped keńes** (`portal/pedkenes.html`) for staff: make a meeting, agenda, attendance with an automatic quorum (2/3, or 1/3
   for an extraordinary meeting), votes, decisions with a responsible person and a deadline, minutes numbered from 1 every August, print and

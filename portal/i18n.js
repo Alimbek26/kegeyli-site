@@ -498,6 +498,13 @@ const TR = {
   tk_due_friday: L('Juma', 'Friday', 'Juma', 'Пятница'),
   tk_due_week: L('1 hápte', '1 week', '1 hafta', '1 неделя'),
   tk_due_2weeks: L('2 hápte', '2 weeks', '2 hafta', '2 недели'),
+  // Groups of the long menus (config.js NAV_GROUPS)
+  nav_g_learn: L('Oqıw', 'Learning', 'O‘qish', 'Учёба'),
+  nav_g_student: L('Oqıwshı', 'Students', 'O‘quvchi', 'Ученики'),
+  nav_g_uni: L('Universitetke tapsırıw', 'University applications', 'Universitetga topshirish', 'Поступление в вуз'),
+  nav_g_talk: L('Baylanıs', 'Communication', 'Muloqot', 'Общение'),
+  nav_g_manage: L('Basqarıw', 'Management', 'Boshqaruv', 'Управление'),
+  nav_g_school: L('Mektep', 'School', 'Maktab', 'Школа'),
   nav_more: L('Taǵı', 'More', 'Yana', 'Ещё'),
   my_staff_page: L('Meniń xızmetker betim', 'My staff page', 'Mening xodim sahifam', 'Моя страница сотрудника'),
   my_profile: L('Meniń profilim', 'My profile', 'Mening profilim', 'Мой профиль'),
