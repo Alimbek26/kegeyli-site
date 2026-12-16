@@ -360,6 +360,10 @@ the database schema or deleting data. Never commit secrets. Keep CHANGELOG.md up
   when exactly one person fits; fixes in `pj_teacher_map` and `pj_set_student_match()` (Sync tab). Grades are out of
   `pj_lessons.max_score` (10 for ordinary lessons, 20–50 for BSB/ChSB): the page shows averages on a 10-point scale.
   Tables have grants for `authenticated` only (RLS decides rows); anon has none. `pj_sync.sample` shows the field names PIIMA sent (for topic/NB detection).
+  Light copy (default, Dec 2026): one PIIMA request per journal; the two "lesson not added" requests per journal (gap kind 1)
+  run only in the FULL copy (`portal_sync.py --full`, or by itself when `natijalar/portal_sync_toliq.txt` is 6.5+ days old);
+  the light copy sends `keep_gap_kinds: [1]` and `pj_ingest_class` keeps those gaps (`portal/sql/89-journal-light-sync.sql`,
+  re-run after 86). ~460 requests instead of ~1,275.
   `pj_ingest_finish` ends with `analyze` of the `pj_*` tables (each sync rewrites all marks; stale statistics made the page time out).
   Page errors go through `errBox(e, retry)` (plain text for timeouts, Retry button `.jr-retry`); test `portal/tests/ui/check_journal.py`.
   `portal/sql/87-journal-fast-rls.sql`: the read rules on `pj_marks`/`pj_lessons` compare with `pj_my_journal_ids()` /

@@ -2,6 +2,13 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-16 (10): Lighter journal copy
+- The journal copy to the portal now asks PIIMA about 460 times instead of about 1,275 (one request per journal).
+  The "lesson not added (+ not pressed)" gaps need two extra requests per journal, so they are re-read only in a full
+  copy once a week; between full copies the last known list stays on the Gaps tab.
+- Database: `portal/sql/89-journal-light-sync.sql` (already run in Supabase).
+- **How to check:** Journal → Sync: copies finish in about half the time; the Gaps tab still lists "+ not pressed" days.
+
 ## 2026-12-16 (9): Phone journal paused, journal copy automatic again
 - The phone journal (kegeyliqm.uz/journal) is switched off for now: its server is stopped, and the page says
   "The phone journal is paused for now" with a link to PIIMA instead of a sign-in form. The bot owner switches it with
