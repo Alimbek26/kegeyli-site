@@ -28,6 +28,13 @@ let SID = store.get('ej-sid'), NAME = store.get('ej-name') || '', LIST = null;
 let J = null, TERM = 0, LES = null, TAB = 'mark', CUR = null, DRAFT = {}, BUSY = false, NOW = null, FIN = null, SEQ = 0;
 
 /* ---------- server ---------- */
+// The journal server did not answer: if this website still answers, the internet is fine and the server is off
+// (paused by the bot owner, or restarting) — say so instead of "check your internet".
+async function siteUp() {
+  const ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), 6000);
+  try { const r = await fetch(location.pathname + '?up=' + Date.now(), { method: 'HEAD', cache: 'no-store', signal: ctl.signal }); return r.ok; }
+  catch { return false; } finally { clearTimeout(tm); }
+}
 async function api(path, body) {
   if (DEMO) return window.EJ_DEMO(path, body || {});
   let r;
@@ -35,7 +42,10 @@ async function api(path, body) {
   try {
     r = await fetch(API + path, { method: 'POST', cache: 'no-store', signal: ctl.signal, body: JSON.stringify(body || {}),
       headers: { 'Content-Type': 'application/json', ...(SID ? { Authorization: 'Bearer ' + SID } : {}) } });
-  } catch { throw { code: ['/save', '/lesson', '/edit'].includes(path) ? 'unsure' : 'net' }; }
+  } catch {
+    if (['/save', '/lesson', '/edit'].includes(path)) throw { code: 'unsure' };
+    throw { code: (await siteUp()) ? 'paused' : 'net' };
+  }
   finally { clearTimeout(tm); }
   if ([502, 503, 504].includes(r.status)) throw { code: 'paused' };   // server switched off (bot owner: /tjurnal off)
   const d = await r.json().catch(() => ({ err: 'other' }));
@@ -430,7 +440,8 @@ addEventListener('beforeunload', (e) => { if (BUSY) e.preventDefault(); });
 async function serverPaused() {
   const ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), 8000);
   try { const r = await fetch(API + '/health', { cache: 'no-store', signal: ctl.signal }); return [502, 503, 504].includes(r.status); }
-  catch { return false; } finally { clearTimeout(tm); }
+  catch { return siteUp(); }   // Caddy's 502 has no CORS header, so the browser reports it as a network error
+  finally { clearTimeout(tm); }
 }
 function viewPaused() {
   $('dock').innerHTML = '';
