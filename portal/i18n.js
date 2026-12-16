@@ -500,6 +500,7 @@ const TR = {
   tk_due_2weeks: L('2 hápte', '2 weeks', '2 hafta', '2 недели'),
   mn_wait: L('{n} kútip tur', '{n} waiting', '{n} ta kutmoqda', 'Ожидает: {n}'),   // number next to a menu item (config.js menuCounts)
   mn_more: L('Menyude kútip turǵan jumıs bar', 'Work is waiting in the menu', 'Menyuda kutayotgan ish bor', 'В меню есть ожидающие дела'),
+  aj_tab: L('Kim qosıldı', 'Who has joined', 'Kim qo‘shildi', 'Кто зарегистрирован'),   // admin.html tab; the rest of aj_* is in admin-join-i18n.js
   // Groups of the long menus (config.js NAV_GROUPS)
   nav_g_learn: L('Oqıw', 'Learning', 'O‘qish', 'Учёба'),
   nav_g_student: L('Oqıwshı', 'Students', 'O‘quvchi', 'Ученики'),

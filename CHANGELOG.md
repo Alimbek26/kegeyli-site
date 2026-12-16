@@ -2,6 +2,16 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-16 (18): Who has joined the portal (admins)
+- Admin panel → new tab **Kim qosıldı** (`admin.html#join`): how many class teachers, staff and students have a linked account; for every class a
+  bar, the class teacher (can be changed there) with "has an account / no account", and the names still missing (copy or print); accounts that are
+  not joined to a record.
+- **Invitation sheets**: one A4 page per class (or for staff) in Karakalpak with a QR code to the registration page, the school join code and three
+  steps. Without a join code the sheets are off and the page says why.
+- No database change: the page reads with the admin's rights and saves a class teacher with the existing `assign_class_head()`.
+- **How to check:** Admin panel → Kim qosıldı → open "Ele qosılmaǵanlar" in a class; with a join code set, "Shaqırıw beti" opens the print window.
+  Test: `python3 portal/tests/ui/check_admin_join.py`.
+
 ## 2026-12-16 (17): Numbers of waiting work in the menu
 - Staff see a number next to a menu item when work is waiting for them: Kelmew arzaları (unanswered requests), Portfolio (entries to confirm),
   Sertifikat beriw (confirmation asked), Testler (questions to check), Esabatlar (reports to review), Admin panel (new accounts). A red dot on

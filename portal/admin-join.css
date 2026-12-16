@@ -1,0 +1,66 @@
+/* Admin panel → "Who has joined" (admin-join.js). Prefix aj-. The second half is the printed invitation sheet. */
+#joinBox { display: grid; gap: 18px; }
+.aj-intro h1 { font-size: clamp(22px, 3vw, 30px); }
+.aj-intro p { margin: 6px 0 0; }
+.aj-warn { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; padding: 14px 18px; border-radius: var(--r); background: var(--goldbg); }
+.aj-warn > svg { color: light-dark(#8a5a00, var(--gold)); }
+.aj-warn > div { flex: 1 1 260px; }
+.aj-warn p { margin: 2px 0 0; font-size: 14px; }
+.aj-tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+.aj-tile { background: var(--card); border: 1px solid var(--line); border-radius: var(--r); padding: 16px 18px; }
+.aj-tile span { color: var(--soft); font-size: 14px; }
+.aj-tile b { display: block; font-size: 21px; margin: 2px 0 10px; }
+.aj-bar { height: 8px; border-radius: 4px; background: var(--tealbg); overflow: hidden; border: 1px solid var(--line); }
+.aj-bar i { display: block; height: 100%; background: var(--teal); }
+.aj-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 14px; align-items: start; }
+.aj-row { border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; display: grid; gap: 12px; justify-items: start; }
+.aj-row > div, .aj-row > details { width: 100%; }
+.aj-top { display: flex; align-items: center; gap: 16px; }
+.aj-top h3 { font-size: 18px; flex: none; min-width: 58px; }
+.aj-prog { flex: 1; display: grid; gap: 5px; font-size: 14px; font-weight: 600; }
+.aj-head { display: grid; grid-template-columns: 1fr; gap: 6px; }
+.aj-head label { font-size: 13px; color: var(--soft); margin: 0; }
+.aj-head select { width: 100%; }
+.aj-chip { justify-self: start; display: inline-flex; align-items: center; gap: 5px; font-size: 12.5px; font-weight: 600; padding: 3px 10px; border-radius: 20px; }
+.aj-chip.ok { background: var(--greenbg); color: var(--green); }
+.aj-chip.no { background: var(--redbg); color: var(--red); }
+.aj-miss summary { display: flex; align-items: center; gap: 8px; min-height: 36px; cursor: pointer; list-style: none; font-size: 14px; font-weight: 600; color: var(--teal); }
+.aj-miss summary::-webkit-details-marker { display: none; }
+.aj-miss[open] summary svg { transform: rotate(180deg); }
+.aj-miss ol { margin: 4px 0 12px; padding-left: 30px; font-size: 14.5px; }
+.aj-miss li { padding: 2px 0; }
+.aj-miss small, .aj-loose small { color: var(--soft); }
+.aj-acts { display: flex; flex-wrap: wrap; gap: 8px; }
+.aj-done { display: flex; align-items: center; gap: 6px; margin: 0; color: var(--green); font-size: 14px; font-weight: 600; }
+.aj-h2 { font-size: 17px; }
+.aj-loose { margin: 10px 0 0; padding-left: 20px; font-size: 14.5px; columns: 260px; }
+@media (max-width: 760px) {
+  .aj-tiles { grid-template-columns: 1fr; gap: 10px; }
+  .aj-grid { grid-template-columns: 1fr; }
+}
+#ajPrint { display: none; }
+@media print {
+  body.aj-printing { background: #fff; padding: 0; }
+  body.aj-printing > *:not(#ajPrint) { display: none !important; }
+  body.aj-printing #ajPrint { display: block; color: #13232b; }
+  @page { size: A4; margin: 14mm; }
+  .aj-page { break-after: page; text-align: center; font-family: Inter, system-ui, sans-serif; }
+  .aj-page:last-child { break-after: auto; }
+  .aj-page header { display: flex; align-items: center; justify-content: center; gap: 12px; font-size: 15pt; font-weight: 600; }
+  .aj-page header img { width: 18mm; height: 18mm; }
+  .aj-page h1 { font-size: 27pt; margin: 9mm 0 3mm; }
+  .aj-page h2 { font-size: 21pt; color: #0b5f78; margin: 0 0 8mm; }
+  .aj-mid { display: flex; align-items: center; justify-content: center; gap: 12mm; }
+  .aj-qr svg { width: 74mm; height: 74mm; display: block; }
+  .aj-qr p { margin: 2mm 0 0; font-size: 11pt; font-weight: 600; }
+  .aj-code { border: 2pt solid #0b5f78; border-radius: 5mm; padding: 7mm 8mm; max-width: 82mm; }
+  .aj-code span { display: block; font-size: 14pt; }
+  .aj-code b { display: block; font-size: 26pt; overflow-wrap: anywhere; margin-top: 2mm; }
+  .aj-page ol { text-align: left; font-size: 16pt; line-height: 1.45; margin: 11mm auto 8mm; padding-left: 9mm; max-width: 165mm; }
+  .aj-page li { margin-bottom: 4mm; break-inside: avoid; }
+  .aj-page footer { font-size: 12pt; }
+  .aj-names h2 { margin: 7mm 0 2mm; }
+  .aj-names h3 { font-size: 13pt; margin: 0 0 5mm; }
+  .aj-names ol { font-size: 12pt; margin-top: 0; columns: 2; column-gap: 12mm; }
+  .aj-names li { margin-bottom: 1.5mm; }
+}

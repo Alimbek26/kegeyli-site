@@ -1,0 +1,31 @@
+// Admin panel → "Who has joined" (admin.html#join). Order: Karakalpak, English, Uzbek, Russian. Prefix aj_.
+// The printed invitation sheets are always in Karakalpak: their words are in admin-join.js (SHEET).
+Object.assign(TR, {
+  aj_h: L('Portalǵa kim qosıldı', 'Who has joined the portal', 'Portalga kim qo‘shildi', 'Кто зарегистрирован в портале'),
+  aj_p: L('Aldın klass basshıların qosıń: kelmew arzaları hám portfolio solarǵa baylanıslı.', 'Start with the class teachers: absence requests and portfolios depend on them.', 'Avval sinf rahbarlarini qo‘shing: kelmaslik arizalari va portfolio ularga bog‘liq.', 'Начните с классных руководителей: от них зависят заявки об отсутствии и портфолио.'),
+  aj_students: L('Oqıwshılar', 'Students', 'O‘quvchilar', 'Ученики'),
+  aj_heads: L('Klass basshıları', 'Class teachers', 'Sinf rahbarlari', 'Классные руководители'),
+  aj_staff: L('Xızmetkerler', 'Staff', 'Xodimlar', 'Сотрудники'),
+  aj_of: L('{b} ishinen {a}', '{a} of {b}', '{b} tadan {a}', '{a} из {b}'),
+  aj_classes: L('Klasslar', 'Classes', 'Sinflar', 'Классы'),
+  aj_head: L('Klass basshısı', 'Class teacher', 'Sinf rahbari', 'Классный руководитель'),
+  aj_nohead: L('Saylanbaǵan', 'Not chosen', 'Tanlanmagan', 'Не выбран'),
+  aj_in: L('Akkauntı bar', 'Has an account', 'Hisobi bor', 'Есть аккаунт'),
+  aj_out: L('Akkauntı joq', 'No account', 'Hisobi yo‘q', 'Нет аккаунта'),
+  aj_missing: L('Ele qosılmaǵanlar: {n}', 'Not joined yet: {n}', 'Hali qo‘shilmaganlar: {n}', 'Ещё не зарегистрированы: {n}'),
+  aj_all_in: L('Hámmesi qosıldı', 'Everyone has joined', 'Hamma qo‘shildi', 'Все зарегистрированы'),
+  aj_sheet: L('Shaqırıw beti', 'Invitation sheet', 'Taklif varaqasi', 'Приглашение'),
+  aj_sheets: L('Barlıq klasslardıń shaqırıw betleri', 'Invitation sheets for all classes', 'Barcha sinflar uchun taklif varaqalari', 'Приглашения для всех классов'),
+  aj_print: L('Dizimdi basıp shıǵarıw', 'Print the list', 'Ro‘yxatni chop etish', 'Распечатать список'),
+  aj_copy: L('Dizimdi kóshiriw', 'Copy the list', 'Ro‘yxatni nusxalash', 'Скопировать список'),
+  aj_copied: L('Kóshirildi. Endi onı xabarǵa qoyıń.', 'Copied. Now paste it into a message.', 'Nusxalandi. Endi xabarga joylang.', 'Скопировано. Вставьте в сообщение.'),
+  aj_copy_bad: L('Kóshiriw bolmadı', 'Could not copy', 'Nusxalab bo‘lmadi', 'Не удалось скопировать'),
+  aj_nocode_h: L('Mektep kodı qoyılmaǵan', 'No school join code is set', 'Maktab kodi qo‘yilmagan', 'Код школы не задан'),
+  aj_nocode_p: L('Shaqırıw betin shıǵarıw ushın aldın kod qoyıń. Kodsız hár kim ele qosılmaǵan oqıwshılardıń atın klass boyınsha kóre aladı.', 'Set a code before you print invitations. Without a code, anyone can see the names of students who have not joined, class by class.', 'Taklif varaqasini chiqarishdan oldin kod qo‘ying. Kodsiz har kim hali qo‘shilmagan o‘quvchilar ismini sinf bo‘yicha ko‘ra oladi.', 'Перед печатью приглашений задайте код. Без кода любой может увидеть имена незарегистрированных учеников по классам.'),
+  aj_setcode: L('Kod qoyıw', 'Set a code', 'Kod qo‘yish', 'Задать код'),
+  aj_ask: L('{c} klass basshısı {n} bolsın ba?', 'Make {n} the class teacher of {c}?', '{c} sinf rahbari {n} bo‘lsinmi?', 'Назначить классным руководителем {c}: {n}?'),
+  aj_ask_none: L('{c} klassında klass basshısı bolmasın ba?', 'Leave {c} without a class teacher?', '{c} sinfi rahbarsiz qolsinmi?', 'Оставить {c} без классного руководителя?'),
+  aj_saved: L('{c}: klass basshısı saqlandı', '{c}: class teacher saved', '{c}: sinf rahbari saqlandi', '{c}: классный руководитель сохранён'),
+  aj_loose_h: L('Jazıwǵa baylanbaǵan akkauntlar: {n}', 'Accounts not joined to a record: {n}', 'Yozuvga bog‘lanmagan hisoblar: {n}', 'Аккаунты без привязки к записи: {n}'),
+  aj_loose_p: L('Bul adamlar dizimnen ótken, biraq akkauntı mektep dizimindegi atına baylanbaǵan, sonlıqtan joqarıda «Akkauntı joq» bolıp kórinedi. Oqıwshılar: Oqıwshılar beti → «Akkauntlar». Muǵallimler: muǵallimniń óz beti.', 'These people have registered, but their account is not joined to their name in the school list, so they count as "No account" above. Students: Students page → "Accounts". Teachers: the teacher\'s own page.', 'Bu odamlar ro‘yxatdan o‘tgan, lekin hisobi maktab ro‘yxatidagi ismiga bog‘lanmagan, shuning uchun yuqorida «Hisobi yo‘q» bo‘lib ko‘rinadi. O‘quvchilar: O‘quvchilar sahifasi → «Akkauntlar». O‘qituvchilar: o‘qituvchining o‘z sahifasi.', 'Эти люди зарегистрировались, но аккаунт не привязан к имени в школьном списке, поэтому выше они значатся как «Нет аккаунта». Ученики: страница «Ученики» → «Аккаунты». Учителя: страница самого учителя.')
+});

@@ -48,6 +48,9 @@ the database schema or deleting data. Never commit secrets. Keep CHANGELOG.md up
   Telegram: custom OIDC provider `custom:telegram` (button `.pr-telegram`, switch `PR_TELEGRAM_ON` 'auto'|true|false), no email;
   `portal/sql/62-registration-telegram.sql` `reg_verified()`: any non-email provider counts as confirmed (badge, linking, cleanup).
   Settings are read once per tab by `prProviders()` (sessionStorage `kq-auth-ext`).
+- **Who has joined** (16 Dec 2026, no SQL): `admin.html#join`, admins only: `portal/admin-join.js` (`AJN`, loaded BEFORE admin.js, opened by
+  `showTab`), labels `admin-join-i18n.js` (prefix `aj_`; `aj_tab` is in i18n.js), styles `admin-join.css` (prefix `aj-`, second half = paper). "Joined" =
+  `students.profile_id` / `teachers.profile_id` set. Printed sheets are always Karakalpak (`SHEET`) and need a join code. Test `portal/tests/ui/check_admin_join.py`.
 - **Profile page** (`profile.html`/`profile.js`, labels `profile-i18n.js` prefix `pf_`, styles `pf-` in community.css; also loads
   uni-i18n.js and auth-tools.js): tabs profile / record (students) / certificates / notify / security. `portal/sql/63-profile-plus.sql`:
   profiles.interests/languages/goal/link_url (via `update_my_about`), `tg_muted` (via `set_my_tg_muted`; trigger
