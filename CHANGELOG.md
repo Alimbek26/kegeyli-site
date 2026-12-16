@@ -2,6 +2,13 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-16 (22): Certificates: red bar and squeezed layout fixed
+- The red number badges added to the menu in the evening used the style name `.mn`, which is also the text area of the certificate. On the
+  certificate desk every design got a red bar at the top and its text was pushed up. The badge style now applies only inside menu links (`a > .mn`).
+  No certificate data was touched.
+- **How to check:** portal → Sertifikat beriw: no red bar, the date, signatures and QR code are at the bottom. The red numbers in the menu are still
+  there. Test: `python3 portal/tests/ui/check_cert_layout.py`.
+
 ## 2026-12-16 (21): University finder
 - New tab **Universitet izlew** in Universities, for students and for staff who counsel: search by name, city or country; filter by country,
   subject, yearly tuition, scholarship, own IELTS and own SAT. The nearest open deadline is on top. A university whose cost or scores we do not

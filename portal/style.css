@@ -72,7 +72,7 @@ header.top {
 .nav-more-pop a:hover, .nav-more-pop a:focus-visible { background: var(--tealbg); color: var(--teal); }
 .nav-more-pop a svg { color: var(--teal); }
 /* Work that is waiting: a number next to the menu item, a dot on "More" / "Menu" (config.js menuCounts) */
-.mn { min-width: 20px; height: 20px; padding: 0 6px; border-radius: 10px; background: var(--red); color: light-dark(#fff, #2a0d10); font-size: 11.5px; font-weight: 700; line-height: 20px; text-align: center; flex: none; }
+a > .mn { min-width: 20px; height: 20px; padding: 0 6px; border-radius: 10px; background: var(--red); color: light-dark(#fff, #2a0d10); font-size: 11.5px; font-weight: 700; line-height: 20px; text-align: center; flex: none; }
 .nav-more-pop .mn { margin-left: auto; }
 .mn-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--red); flex: none; }
 .sheet-grid a, .tabbar a, .tabbar button { position: relative; }

@@ -484,7 +484,7 @@ the database schema or deleting data. Never commit secrets. Keep CHANGELOG.md up
 - Dates: school time zone is Asia/Tashkent (UTC+5). In portal JS use `localDay()`, never `toISOString()` for "today".
 - Every label in 4 languages via `L(kaa, en, uz, ru)`; portal labels in `portal/*-i18n.js`, check names don't
   clash with `portal/i18n.js` (e.g. `sp_*` is the student page).
-- CSS class names have collided before (`cm-bar`): give new styles their own prefix.
+- CSS class names have collided before (`cm-bar`, `.mn` = certificate text area): give new styles their own prefix.
 - Bump the `?v=` version on changed portal scripts in the HTML, or phones keep the old file.
 - The repository is public: tests use invented names only.
 - `cert_plans` / `cert_tracks` have column grants: use plain insert/update, not upsert.

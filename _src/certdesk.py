@@ -56,7 +56,7 @@ def leaders():
 def page():
     """A portal page: the portal's header, menu, language switch, sign-in and look; the desk inside it."""
     cfg = {"portal": True, "logo": "/logo-512.png"}
-    v = "20261207cd2"
+    v = "20261216cd3"
     return f"""<!DOCTYPE html>
 <html lang="kaa">
 <head>
