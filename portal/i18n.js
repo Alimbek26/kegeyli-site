@@ -26,7 +26,7 @@ const TR = {
   portal_admin: L('Portal basqarıwı', 'Portal admin', 'Portal boshqaruvi', 'Управление порталом'),
   dashboard: L('Kabinet', 'Dashboard', 'Kabinet', 'Кабинет'),
   my_dashboard: L('Meniń kabinetim', 'My dashboard', 'Mening kabinetim', 'Мой кабинет'),
-  admin: L('Basqarıw', 'Admin', 'Boshqaruv', 'Управление'),
+  admin: L('Admin panel', 'Admin panel', 'Admin panel', 'Админ-панель'),
   logout: L('Shıǵıw', 'Log out', 'Chiqish', 'Выйти'),
   loading: L('Júklenbekte…', 'Loading…', 'Yuklanmoqda…', 'Загрузка…'),
   cancel: L('Biykar etiw', 'Cancel', 'Bekor qilish', 'Отмена'),
@@ -498,6 +498,8 @@ const TR = {
   tk_due_friday: L('Juma', 'Friday', 'Juma', 'Пятница'),
   tk_due_week: L('1 hápte', '1 week', '1 hafta', '1 неделя'),
   tk_due_2weeks: L('2 hápte', '2 weeks', '2 hafta', '2 недели'),
+  mn_wait: L('{n} kútip tur', '{n} waiting', '{n} ta kutmoqda', 'Ожидает: {n}'),   // number next to a menu item (config.js menuCounts)
+  mn_more: L('Menyude kútip turǵan jumıs bar', 'Work is waiting in the menu', 'Menyuda kutayotgan ish bor', 'В меню есть ожидающие дела'),
   // Groups of the long menus (config.js NAV_GROUPS)
   nav_g_learn: L('Oqıw', 'Learning', 'O‘qish', 'Учёба'),
   nav_g_student: L('Oqıwshı', 'Students', 'O‘quvchi', 'Ученики'),

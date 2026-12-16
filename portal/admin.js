@@ -216,6 +216,7 @@ $('pendingList').addEventListener('click', async (e) => {
   if (role === 'teacher') update.class_name = null;
   const { error } = await sb.from('profiles').update(update).eq('id', id);
   if (error) return toast(niceError(error), 'err');
+  menuCountsSoon();
   toast(t(ap ? 'approved_x' : 'rejected_x', { x: p.full_name }));
   loadProfiles();
 });

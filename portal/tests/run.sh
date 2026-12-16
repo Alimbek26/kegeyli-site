@@ -70,7 +70,7 @@ for i in 1 2; do $P -d kq_test -f "$SQL/80-tests-english-term2.sql" >/dev/null |
 $P -d kq_test -c "create table if not exists public.telegram_links (profile_id uuid primary key, chat_id bigint not null unique, username text, linked_at timestamptz not null default now())" >/dev/null
 for i in 1 2; do $P -d kq_test -f "$SQL/82-absence.sql" >/dev/null || { echo "FAILED in 82-absence.sql (run $i)"; exit 1; }; done
 echo "SQL files: all ran (06+ twice) without errors"
-for f in "$HERE"/rls/*.sql; do case "$(basename "$f")" in 45-letters*|51-letters*|53-*|54-*|56-*|57-*|58-*|62-*|63-*|93-*|94-*) continue;; esac; $P -d kq_test -At -f "$f" 2>&1 | grep -E "PASS|FAIL|ERROR" | sed "s/^.*\(PASS\|FAIL\|ERROR\)/\1/"; done
+for f in "$HERE"/rls/*.sql; do case "$(basename "$f")" in 45-letters*|51-letters*|53-*|54-*|56-*|57-*|58-*|62-*|63-*|93-*|94-*|95-*) continue;; esac; $P -d kq_test -At -f "$f" 2>&1 | grep -E "PASS|FAIL|ERROR" | sed "s/^.*\(PASS\|FAIL\|ERROR\)/\1/"; done
 # 93 (student portfolio) needs 06, 42, 64, the notifications table and hand-made tables (stand-ins below): on its own copy
 $P -d postgres -c "drop database if exists kq_port" -c "create database kq_port template kq_test" >/dev/null
 $P -d kq_port -c "create table if not exists public.files (id uuid primary key default gen_random_uuid(), visibility text not null, key text not null, name text not null, mime text not null, size bigint, purpose text not null, status text not null, owner_id uuid not null, created_at timestamptz not null default now())" \
@@ -80,6 +80,11 @@ $P -d kq_port -c "create table if not exists public.files (id uuid primary key d
   -c "grant select on public.student_exam_certificates to authenticated" >/dev/null
 for i in 1 2; do $P -d kq_port -f "$SQL/93-portfolio.sql" >/dev/null || { echo "FAILED in 93-portfolio.sql (run $i)"; exit 1; }; done
 $P -d kq_port -At -f "$HERE/rls/93-portfolio.sql" 2>&1 | grep -E "PASS|FAIL|ERROR" | sed "s/^.*\(PASS\|FAIL\|ERROR\)/\1/"
+# 95 (numbers in the menu) needs 79, 82, 93 and two tables from 22 and 29/76 (stand-ins): same copy
+$P -d kq_port -c "alter table public.issued_certs add column if not exists stamp_req_at timestamptz" \
+  -c "create table if not exists public.staff_reports (id bigint generated always as identity primary key, author_id uuid, reviewer_id uuid, status text not null)" >/dev/null
+for i in 1 2; do $P -d kq_port -f "$SQL/95-menu-counts.sql" >/dev/null || { echo "FAILED in 95-menu-counts.sql (run $i)"; exit 1; }; done
+$P -d kq_port -At -f "$HERE/rls/95-menu-counts.sql" 2>&1 | grep -E "PASS|FAIL|ERROR" | sed "s/^.*\(PASS\|FAIL\|ERROR\)/\1/"
 # 45 (recommendation letter desk) on a copy that also has 14, 20 and 27. 14 and 20 stop part-way on hand-made pieces
 # (name_words_fit, staff task kinds) after making what 27/45 need (teachers, task_notify); teachers.position is a stand-in.
 $P -d postgres -c "drop database if exists kq_letters" -c "create database kq_letters template kq_test" >/dev/null

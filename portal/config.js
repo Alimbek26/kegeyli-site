@@ -1,5 +1,7 @@
 // chat unread number (top-bar icon and phone bottom bar), set by chatUnread() below
 let CHAT_T = null, CHAT_N = 0;
+// numbers in the menu (menuCounts below); the last known ones are drawn at once so the menu does not jump
+let MENU_N = {}; try { MENU_N = JSON.parse(sessionStorage.getItem('kq-mn') || '{}') || {}; } catch {}
 const drawChatN = () => document.querySelectorAll('.chat-n').forEach(b => { b.hidden = !CHAT_N; b.textContent = CHAT_N > 99 ? '99+' : CHAT_N; });
 // ===== Kegeyli portal: shared settings and helpers =====
 // The publishable key is safe to keep here. NEVER put the secret/service_role key in any file.
@@ -69,6 +71,7 @@ async function getMe() {
 
 async function logout() {
   rememberMe(null);
+  try { sessionStorage.removeItem('kq-mn'); } catch {}
   await sb.auth.signOut();
   location.replace('index.html');
 }
@@ -276,6 +279,7 @@ function fillUser(profile, user) {
   CURRENT_PROFILE = profile;
   headerTools(profile);
   if (isMember(profile)) loadNotes().catch(() => {});
+  if (isStaff(profile)) menuCounts().catch(() => {}); else MENU_N = {};
   const name = profile.full_name || user.email;
   const av = document.getElementById('avatar');
   if (!av) return;
@@ -564,11 +568,12 @@ function fitNav() {
   const links = [...n.querySelectorAll(':scope > a')];
   if (!more) return;
   const pop = more.querySelector('.nav-more-pop');
+  const popOpen = !pop.hidden; pop.hidden = true;   // an open panel would count as width
   n.classList.add('measuring'); n.classList.remove('compact');
-  links.forEach(a => { a.hidden = false; }); more.hidden = true;
+  links.forEach(a => { a.hidden = false; putMenuN(a); }); more.hidden = true;
   const over = () => n.scrollWidth > n.clientWidth + 1;
   if (over()) {
-    more.hidden = false;
+    more.hidden = false; putMenuDot(more.querySelector('.nav-more-btn'), links);   // the dot takes room too
     for (const a of links.filter(x => !x.classList.contains('active')).reverse()) { if (!over()) break; a.hidden = true; }
     if (over()) n.classList.add('compact');
   }
@@ -580,8 +585,9 @@ function fitNav() {
   pop.innerHTML = !wide ? hiddenLinks.map(row).join('') : navGroups(hiddenLinks).map(g =>
     `<div class="nm-g" role="group"${g.key ? ` aria-label="${esc(t(g.key))}"` : ''}>${g.key ? `<div class="nm-h" aria-hidden="true">${esc(t(g.key))}</div>` : ''}${g.links.map(row).join('')}</div>`).join('');
   more.hidden = !hiddenLinks.length;
+  putMenuDot(more.querySelector('.nav-more-btn'), hiddenLinks);
   n.classList.remove('measuring');
-  if (!pop.hidden) placeNavPop(pop);
+  if (popOpen && hiddenLinks.length) { pop.hidden = false; placeNavPop(pop); }
 }
 // Keeps the open panel under its button but always inside the window (it is wider than the space left of the button on small laptops)
 function placeNavPop(pop) {
@@ -756,6 +762,48 @@ async function chatUnread() {
 }
 document.addEventListener('visibilitychange', () => { if (!document.hidden && document.querySelector('.chat-n')) chatUnread().catch(() => {}); });
 
+/* ---------- Numbers in the menu: work that is waiting for this person (sql/95 menu_counts; staff only) ---------- */
+// The number goes down when the work is done, not when a notice is read. MENU_N is declared near the top (the menu is drawn early).
+const MENU_AT = { 'absence-desk.html': 'absence', 'portfolio.html': 'portfolio', 'cert-desk.html': 'certs', 'tests.html': 'tests', 'reports.html': 'reports', 'admin.html': 'accounts' };
+const menuN = (a) => MENU_N[MENU_AT[a.getAttribute('href')]] || 0;
+function putMenuN(a) {
+  const n = menuN(a);
+  a.querySelector(':scope > .mn')?.remove();
+  if (n) a.insertAdjacentHTML('beforeend', `<b class="mn" role="img" aria-label="${esc(t('mn_wait', { n }))}" title="${esc(t('mn_wait', { n }))}">${n > 99 ? '99+' : n}</b>`);
+}
+// The dot means "someone is waiting". Unchecked test questions are a long-term pile: they have a number but do not light the dot.
+function putMenuDot(el, links, before = 'svg:last-of-type') {
+  el.querySelector(':scope > .mn-dot')?.remove();
+  if (!links.some(a => a.getAttribute('href') !== 'tests.html' && menuN(a))) return;
+  const dot = `<i class="mn-dot" role="img" aria-label="${esc(t('mn_more'))}" title="${esc(t('mn_more'))}"></i>`, ref = el.querySelector(':scope > ' + before);
+  if (ref) ref.insertAdjacentHTML('beforebegin', dot); else el.insertAdjacentHTML('beforeend', dot);
+}
+let MENU_T = null, MENU_AT_MS = 0;
+async function menuCounts() {
+  if (!isStaff(CURRENT_PROFILE)) return;
+  MENU_AT_MS = Date.now();
+  clearTimeout(MENU_T); MENU_T = setTimeout(() => { if (!document.hidden) menuCounts().catch(() => {}); }, 120000);
+  const { data, error } = await sb.rpc('menu_counts');
+  if (error) return;
+  const was = JSON.stringify(MENU_N), now = JSON.stringify(data || {});
+  if (was === now) return;
+  MENU_N = data || {};
+  try { sessionStorage.setItem('kq-mn', now); } catch {}
+  fitNav(); renderTabbar();
+}
+let MENU_S = null;
+function menuCountsSoon() { clearTimeout(MENU_S); MENU_S = setTimeout(() => menuCounts().catch(() => {}), 300); }
+document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - MENU_AT_MS > 15000) menuCountsSoon(); });
+// After an action that finishes waiting work, the numbers are read again
+const MENU_WORK = ['abs_desk', 'cert_desk', 'portfolio_review', 'portfolio_save', 'portfolio_delete', 'tp_review_set', 'tp_review_save', 'report_review'];
+(() => {
+  const rpc = sb.rpc.bind(sb);
+  sb.rpc = (name, args, ...rest) => {
+    const q = rpc(name, args, ...rest);
+    return MENU_WORK.includes(name) && args?.p_action !== 'list' ? Promise.resolve(q).then(r => { menuCountsSoon(); return r; }) : q;
+  };
+})();
+
 /* ---------- Notifications (tasks, reports): bell on every page ---------- */
 let NOTES = null;
 async function loadNotes() {
@@ -911,19 +959,23 @@ function renderTabbar() {
   const act = links.find(a => a.classList.contains('active'));
   if (act && act !== chat && !main.includes(act)) main[main.length - 1] = act;
   if (chat) main.push(chat);
-  const item = (a) => `<a href="${a.getAttribute('href')}" class="${a.classList.contains('active') ? 'on' : ''}${a === chat ? ' tb-chat' : ''}"${a.classList.contains('active') ? ' aria-current="page"' : ''}>${a.querySelector('svg').outerHTML}${a === chat ? '<b class="chat-n" hidden></b>' : ''}<span>${esc(a.dataset.short || a.textContent.trim())}</span></a>`;
+  const item = (a) => `<a href="${a.getAttribute('href')}" class="${a.classList.contains('active') ? 'on' : ''}${a === chat ? ' tb-chat' : ''}"${a.classList.contains('active') ? ' aria-current="page"' : ''}>${a.querySelector('svg').outerHTML}${a === chat ? '<b class="chat-n" hidden></b>' : ''}<span>${esc(a.dataset.short || a.querySelector('span').textContent.trim())}</span></a>`;
   bar.innerHTML = main.map(item).join('') + (links.length > 4 ? `<button type="button" class="tb-more" aria-haspopup="true" aria-expanded="false">${icon('menu', 20)}<span>${esc(t('nav_menu'))}</span></button>` : '');
   document.body.classList.add('has-tabbar');
   drawChatN();
   const more = bar.querySelector('.tb-more');
+  bar.querySelectorAll('a').forEach(putMenuN);
+  if (more) putMenuDot(more, links.filter(a => !main.includes(a)));
   if (more) more.onclick = () => {
     const d = document.createElement('dialog');
     d.className = 'sheet';
-    const tile = (a) => `<a href="${a.getAttribute('href')}" class="${a.classList.contains('active') ? 'on' : ''}"><span class="sheet-ic">${a.querySelector('svg').outerHTML}</span><span>${esc(a.textContent.trim())}</span></a>`;
+    const tile = (a) => `<a href="${a.getAttribute('href')}" class="${a.classList.contains('active') ? 'on' : ''}"><span class="sheet-ic">${a.querySelector('svg').outerHTML}</span><span>${esc(a.querySelector('span').textContent.trim())}</span></a>`;
     const grid = (ls) => `<div class="sheet-grid">${ls.map(tile).join('')}</div>`;
     // Groups open with a tap; the group of the page you are on is open already
     d.innerHTML = `<div class="sheet-grab"></div>` + (links.length <= 9 ? grid(links) : navGroups(links).map(g => !g.key ? grid(g.links) :
       `<details class="sheet-g" name="sheet-g"${g.links.includes(act) ? ' open' : ''}><summary>${icon(g.ic, 19)}<span>${esc(t(g.key))}</span><small>${g.links.length}</small>${icon('chevDown', 16)}</summary>${grid(g.links)}</details>`).join(''));
+    d.querySelectorAll('a').forEach(putMenuN);
+    d.querySelectorAll('.sheet-g').forEach(g => putMenuDot(g.querySelector('summary'), [...g.querySelectorAll('a')], 'small'));
     document.body.appendChild(d); d.showModal(); more.setAttribute('aria-expanded', 'true');
     const close = () => { d.close(); d.remove(); more.setAttribute('aria-expanded', 'false'); };
     d.addEventListener('click', (e) => { if (e.target === d || e.target.closest('a')) close(); });

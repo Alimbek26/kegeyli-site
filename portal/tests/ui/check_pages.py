@@ -345,6 +345,29 @@ with sync_playwright() as pw:
             p.keyboard.press('Escape')
             if p.evaluate('!document.querySelector(".nav-more-pop").hidden'): problems.append(f'menu {width}px: Escape did not close More')
         check(p, errs, f'menu {width}px'); ctx.close()
+    # Numbers of waiting work in the menu (sql/95): next to the items, a dot on More / Menu, gone when the work is done
+    N0 = "window.__RPCFN = Object.assign(window.__RPCFN || {}, {menu_counts: () => window.__MN || {absence: 3, portfolio: 0, certs: 1, tests: 184, reports: 2, accounts: 0}});"
+    for width, lang, role in ((1190, 'kaa', 'admin'), (1440, 'ru', 'teacher'), (360, 'kaa', 'admin')):
+        ctx, p, errs = open_page(br, 'students.html', lang, role, width)
+        if p.evaluate('document.querySelectorAll(".mn, .mn-dot").length'): problems.append(f'menu numbers {width}: shown without waiting work')
+        p.evaluate(N0); p.evaluate('menuCounts()'); p.wait_for_timeout(300)
+        small = width < 761
+        if not p.query_selector('.tb-more > .mn-dot' if small else '.nav-more-btn > .mn-dot'): problems.append(f'menu numbers {width}: no dot')
+        p.click('.tb-more' if small else '.nav-more-btn'); p.wait_for_timeout(300)
+        got = p.evaluate('''Object.fromEntries([...document.querySelectorAll(".nav-more-pop:not([hidden]) a, #nav > a:not([hidden]), dialog.sheet a")].filter(a => a.querySelector(".mn")).map(a => [a.getAttribute("href"), a.querySelector(".mn").textContent]))''')
+        if got != {'absence-desk.html': '3', 'cert-desk.html': '1', 'tests.html': '99+', 'reports.html': '2'}: problems.append(f'menu numbers {width} {role}: {got}')
+        p.screenshot(path=f'{OUT}/menu-numbers-{width}.png')
+        if not small:   # reading the numbers again while the panel is open keeps it open and the bar as it was
+            p.evaluate('fitNav()')
+            if p.evaluate('document.querySelector(".nav-more-pop").hidden || document.getElementById("nav").classList.contains("compact")'): problems.append(f'menu numbers {width}: the open panel was disturbed')
+        p.keyboard.press('Escape'); p.wait_for_timeout(100)
+        if not small and p.evaluate('document.getElementById("nav").scrollWidth > document.getElementById("nav").clientWidth + 1 || document.getElementById("nav").classList.contains("compact")'): problems.append(f'menu numbers {width}: the bar is too wide')
+        p.evaluate('window.__MN = {tests: 184}; sb.rpc("abs_desk", {p_action: "decide"})'); p.wait_for_timeout(700)
+        if p.query_selector('.mn-dot') or p.evaluate('[...document.querySelectorAll("#nav a .mn")].some(b => b.textContent !== "99+")'): problems.append(f'menu numbers {width}: did not go down after the work was done')
+        check(p, errs, f'menu numbers {width}'); ctx.close()
+    ctx, p, errs = open_page(br, 'library.html', 'kaa', 'student', 1190)
+    if p.evaluate('(window.__RPC || []).some(x => x.name === "menu_counts")'): problems.append('menu numbers: asked for a student')
+    ctx.close()
     # The avatar menu has the same look on pages that do not load community.css (no square button border)
     ctx, p, errs = open_page(br, 'teachers.html', 'kaa', 'admin', 1280)
     if p.evaluate('getComputedStyle(document.querySelector(".avatar-btn")).borderTopWidth') != '0px': problems.append('avatar button has a border on teachers.html')

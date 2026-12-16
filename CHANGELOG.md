@@ -2,6 +2,16 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-16 (17): Numbers of waiting work in the menu
+- Staff see a number next to a menu item when work is waiting for them: Kelmew arzaları (unanswered requests), Portfolio (entries to confirm),
+  Sertifikat beriw (confirmation asked), Testler (questions to check), Esabatlar (reports to review), Admin panel (new accounts). A red dot on
+  "Taǵı" / "Menyu" means something inside is waiting (test questions alone do not light it: they are a long-term pile).
+- The numbers go down when the work is done; they are read when a page opens, after such an action and every 2 minutes. Students have none.
+- The menu item "Basqarıw" (the admin panel) is now called "Admin panel", because a menu group has the name Basqarıw.
+- Database: `portal/sql/95-menu-counts.sql` (`menu_counts()`, only counts, no names; already run).
+- **How to check:** send a test absence request → portal → "Taǵı" shows a dot and "Kelmew arzaları 1"; answer it → the number goes away.
+  Tests: `portal/tests/rls/95-menu-counts.sql` (in run.sh), `python3 portal/tests/ui/check_pages.py`.
+
 ## 2026-12-16 (16): Portal menu in groups
 - The long "Taǵı" (More) list is now a wide panel with five groups: Oqıw, Oqıwshı, Universitetke tapsırıw, Baylanıs, Basqarıw (for students the
   last one is called Mektep). It always stays inside the window. With six or fewer hidden pages it is still a plain list.
