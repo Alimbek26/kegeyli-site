@@ -5,7 +5,11 @@
 /* the cover: the one loud place on the page */
 .po-hero { display: grid; grid-template-columns: 1fr auto; gap: 22px 28px; align-items: center; padding: 28px 30px 24px; border-radius: 22px; color: #fff; background: #0b4a5f; border-bottom: 5px solid var(--gold); }
 .po-who { display: flex; gap: 20px; align-items: center; }
-.po-ph { flex: none; width: 92px; height: 112px; border-radius: 12px; overflow: hidden; display: grid; place-items: center; background: #0f6b87; border: 3px solid #fff; font: 600 28px Unbounded, Inter, sans-serif; }
+.po-ph { flex: none; width: 102px; height: 136px; border-radius: 12px; overflow: hidden; display: grid; background: #0f5a72; border: 3px solid #fff; }
+.po-ph:has(.po-noph) { border: 2px dashed #8fc0cf; }
+.po-noph { display: grid; place-content: center; justify-items: center; gap: 6px; padding: 6px; text-align: center; color: #b9dbe5; }
+.po-noph small { font: 600 11.5px/1.25 Inter, sans-serif; }
+.avatar.po-av { width: 40px; height: 40px; }
 .po-ph img { width: 100%; height: 100%; object-fit: cover; }
 .po-hero h1 { font-size: clamp(21px, 3.2vw, 32px); overflow-wrap: anywhere; text-wrap: balance; }
 .po-hl { margin: 8px 0 12px; font-size: 16px; color: #d5e9ef; }
@@ -149,7 +153,11 @@ dialog.po-build[open] { display: flex; flex-direction: column; }
 @media (max-width: 760px) {
   .po-hero { padding: 20px 18px; gap: 18px; grid-template-columns: 1fr; border-radius: 18px; }
   .po-who { align-items: flex-start; gap: 14px; }
-  .po-ph { width: 68px; height: 84px; font-size: 21px; }
+  .po-ph { width: 78px; height: 104px; }
+  .po-noph svg { width: 28px; height: 28px; }
+  .po-noph small { font-size: 10.5px; }
+  .po-flt { flex-wrap: wrap; }
+  .po-flt .search { flex: 1 0 100%; max-width: none; }
   .po-ring { position: static; width: auto; height: auto; display: flex; align-items: center; gap: 8px; justify-content: flex-start; }
   .po-ring svg { position: static; width: 34px; height: 34px; }
   .po-ring circle { stroke-width: 11; }

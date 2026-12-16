@@ -32,26 +32,33 @@ const PFC = (() => {
   // a new PDF starts with everything that may be printed (returned entries may not)
   function defaultPick(items, auto, about) {
     return { items: items.filter(x => x.status !== 'returned').map(x => x.id), exams: (auto.exams || []).map(x => x.id),
-      school: (auto.school || []).map(x => x.id), books: (auto.books || []).map(x => x.id), about: !!about?.about, contact: false };
+      school: (auto.school || []).map(x => x.id), books: (auto.books || []).map(x => x.id), about: !!about?.about, contact: false, photo: true };
   }
   // a saved choice: entries deleted or returned since then fall out
   function cleanPick(p, items, auto) {
     const keep = (ids, list) => (ids || []).filter(i => list.some(x => x.id === i));
     return { items: keep(p.items, items.filter(x => x.status !== 'returned')), exams: keep(p.exams, auto.exams || []), school: keep(p.school, auto.school || []),
-      books: keep(p.books, auto.books || []), about: !!p.about, contact: !!p.contact };
+      books: keep(p.books, auto.books || []), about: !!p.about, contact: !!p.contact, photo: p.photo !== false };
   }
   // the same contents as portfolio_issue() in sql/93 makes: used for the live preview
   function snapOf(pick, st, about, items, auto) {
     const has = (k, id) => pick[k].includes(id);
-    return { student: st.full_name, cls: st.cls,
+    return { student: st.full_name, cls: st.cls, photo: !!pick.photo,
       items: sorted(items).filter(x => x.status !== 'returned' && has('items', x.id)).map(x => ({ ...x, ok: x.status === 'confirmed' })),
       exams: (auto.exams || []).filter(x => has('exams', x.id)), school: (auto.school || []).filter(x => has('school', x.id)), books: (auto.books || []).filter(x => has('books', x.id)),
       about: about ? { headline: about.headline, languages: about.languages, skills: about.skills, about: pick.about ? about.about : null, email: pick.contact ? about.email : null } : null };
+  }
+  // Photos come from the website (portal/data/students.json, made by the site build): ph = square, pp = 3:4 portrait.
+  // Names in the portal were corrected from Eduerp, so the name used at the first import (import_key) is tried too.
+  function photoOf(map, s) {
+    const old = (s.import_key || '').startsWith('roster:') ? s.import_key.split(':').slice(2).join(':') : '';
+    const e = map?.[s.full_name] || (old && map?.[old]) || {}, abs = (u) => (!u ? '' : /^https:\/\//.test(u) ? u : '/' + u);
+    return { small: abs(e.ph), big: abs(e.pp || e.ph) };
   }
   const countPick = (p) => p.items.length + p.exams.length + p.school.length + p.books.length;
   const fmtCode = (c) => String(c || '').replace(/(.{4})(?=.)/g, '$1-');
   // a clean file name in Latin letters, digits and dashes
   const fileName = (student, name) => [student, name, 'portfolio'].map(s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/ı/g, 'i').replace(/[^\w]+/g, '-').replace(/^-+|-+$/g, '')).filter(Boolean).join('_') + '.pdf';
-  return { KINDS, ICON, LEVELS, FIELDS, sorted, steps, percent, defaultPick, cleanPick, snapOf, countPick, fmtCode, fileName, dateOf };
+  return { KINDS, ICON, LEVELS, FIELDS, sorted, steps, percent, defaultPick, cleanPick, snapOf, photoOf, countPick, fmtCode, fileName, dateOf };
 })();
 if (typeof module !== 'undefined') module.exports = PFC;

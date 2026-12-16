@@ -22,9 +22,11 @@ def build(root):
             sl = CP._sslug(r)
             cf = CP.PHOTOS.get(sl)
             ph = cf["s"] if cf else ("photos/students/" + sl + ".jpg" if os.path.exists(os.path.join(root, "photos", "students", sl + ".jpg")) else "")
+            # 3:4 portrait (720×960) for the portfolio page and its PDF; "" until the photo is taken
+            pp = cf.get("p", "") if cf else ("photos/students/" + sl + "-p.jpg" if os.path.exists(os.path.join(root, "photos", "students", sl + "-p.jpg")) else "")
             ach = [{"e": a[0], "t": list(a[1]), "d": list(a[2]), "date": a[3], "link": a[5]} for a in CP.STU_ACH.get(r["n"], [])]
             out["students"][r["n"]] = {
-                "sub": r["sub"], "c": c, "ph": ph,
+                "sub": r["sub"], "c": c, "ph": ph, "pp": pp,
                 "test": {"date": r["date"], "g": r["g"], "t": r["t"], "ok": r.get("ok"), "qn": r.get("qn"), "s": r["s"],
                          "rank": k + 1, "n": len(rs), "cavg": st["avg"], "gavg": st["gavg"],
                          "savg": {s: list(v) for s, v in st["subj"].items()}},

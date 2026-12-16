@@ -71,7 +71,8 @@ select public.test_ok((select status = 'confirmed' and reviewed_name = 'Basshı 
 -- the PDF: contents come from the database
 select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-0000000093d1', true);
 select set_config('t.iss', public.portfolio_issue(:d1, 'KAIST', 'en', jsonb_build_object('items', jsonb_build_array(current_setting('t.i1')::bigint, current_setting('t.i2')::bigint, current_setting('t.b1')::bigint),
-  'exams', (select jsonb_agg(id) from public.student_exam_certificates), 'school', '["T93-1","T93-2"]'::jsonb, 'about', true, 'contact', true))::text, true);
+  'exams', (select jsonb_agg(id) from public.student_exam_certificates), 'school', '["T93-1","T93-2"]'::jsonb, 'about', true, 'contact', true, 'photo', true))::text, true);
+select public.test_ok((current_setting('t.iss')::jsonb -> 'snap' ->> 'photo')::boolean, 'portfolio: the choice "with photo" is kept with the PDF');
 select public.test_ok(jsonb_array_length(current_setting('t.iss')::jsonb -> 'snap' -> 'items') = 2 and jsonb_array_length(current_setting('t.iss')::jsonb -> 'snap' -> 'school') = 1, 'portfolio: returned entries and cancelled certificates are not printed');
 select public.portfolio_save(:d1, '{"kind":"club","title":"Jas akademikler PREZIDENTI","role":"Prezident"}', current_setting('t.i2')::bigint);
 select public.test_ok((select status = 'waiting' and reviewed_by is null from public.portfolio_items where id = current_setting('t.i2')::bigint), 'portfolio: a changed entry is checked again');

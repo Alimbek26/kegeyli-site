@@ -396,6 +396,8 @@ the database schema or deleting data. Never commit secrets. Keep CHANGELOG.md up
   student's browser, so `portfolio_issue` keeps its own snapshot and the public `portfolio_verify()` → website `_src/portverify.py`
   (verify/portfolio/, alias `PTV`, prefix `pv-`, reuses `lv-` styles) shows the confirmed entries from it; never trust contents sent by the page.
   School certificates are found by name (`portfolio_name_key`) only when one pupil has that name. `SUBJ` in portfolio-pdf.js is read by portverify.py.
+  Photos: `ph` (square) / `pp` (3:4) in portal/data/students.json, found with `PFC.photoOf()` (also by the name in `import_key`); `PFP.photo()` turns the
+  WebP into a JPEG for the PDF (R2 allows kegeyliqm.uz by CORS); no photo = dashed frame. Not part of the checked snapshot, only the choice `photo` is.
 - **Ped keńes** (pedagogical council, 16 Dec 2026, part 1): portal `pedkenes.html`/`pedkenes.js` (labels `pedkenes-i18n.js`, prefix `pk_`; words of
   the minutes `PKM` kaa/uz; styles `pedkenes.css`, prefix `pk-`; switch `FEATURES.pedkenes`), database `portal/sql/94-pedkenes.sql`: tables `pk_*` have no
   grants, only functions. Writers `pk_can_manage()` = admins, director (`task_level`), secretary (`pk_settings.secretary_slug`). Staff read through

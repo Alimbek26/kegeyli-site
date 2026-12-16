@@ -15,6 +15,10 @@ ok(JSON.stringify([c.items, c.exams, c.school, c.books]) === '[[1],[9],["A-1"],[
 const s = P.snapOf(pick, { full_name: 'X', cls: '11-A' }, { about: 'x', email: 'a@b.c' }, items, auto);
 ok(s.items[0].id === 2 && s.items[0].ok === false && s.items[1].ok === true, 'newest first; only confirmed entries carry the mark');
 ok(s.about.email === null, 'no e-mail in the preview unless chosen');
+const faces = { 'Old Name': { ph: 'https://x/s.webp', pp: 'https://x/p.webp' }, 'Local One': { ph: 'photos/students/a.jpg' } };
+ok(P.photoOf(faces, { full_name: 'NEW NAME', import_key: 'roster:11-A:Old Name' }).big === 'https://x/p.webp', 'the photo is found by the name of the first import');
+ok(P.photoOf(faces, { full_name: 'Local One' }).big === '/photos/students/a.jpg' && P.photoOf(faces, { full_name: 'Nobody' }).big === '', 'square photo when there is no portrait; nothing when there is none');
+ok(P.cleanPick({ items: [] }, [], {}).photo === true && P.cleanPick({ photo: false }, [], {}).photo === false, 'the photo is printed unless switched off');
 ok(P.fmtCode('K7QM2XPA94HT') === 'K7QM-2XPA-94HT', 'code is written in groups of four');
 ok(P.fileName('Testova Aygúl', 'KAIST & co') === 'Testova-Aygul_KAIST-co_portfolio.pdf', 'clean file name');
 const sql = fs.readFileSync(path.join(__dirname, '../../sql/93-portfolio.sql'), 'utf8');
