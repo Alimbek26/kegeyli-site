@@ -2,6 +2,14 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-16 (agent): News archive: a hashtag broken over two lines no longer leaves a stray word
+- The Telegram post of 15 December (№ 8924) has hashtags that continue on the next line (`#Qaraqalpaqstan_Respublikası_` and then
+  `basqıshı`). The second half was taken for text, so the card on the home page and the search-result description began with a
+  lonely "basqıshı", and the post itself with "xızmetkerleri". `tidy()` in `_src/tgnews.py` now joins such a word to its hashtag
+  (only when the hashtag line ends with `_` and the next line is one plain word). The saved post is not changed; no other post is affected.
+- How to check: home page → "Telegram kanalımızdan sońǵı jańalıqlar" → the card of 15 December starts with "Respublikamızdaǵı barlıq…";
+  the same in the 4 languages and on `news/archive/8924/`.
+
 ## 2026-12-16 (9): Short address kegeyliqm.uz/journal, phone journal as an app
 - The phone journal can be installed: own icon, full screen (`portal/ejournal.webmanifest`, card "Telefonǵa ornatıń" on the sign-in page and the
   class list; one tap in Chrome, steps on iPhone). Needs internet; grades and names are never saved for offline use.
