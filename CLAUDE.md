@@ -354,7 +354,7 @@ the database schema or deleting data. Never commit secrets. Keep CHANGELOG.md up
 - **PIIMA journal copy** (Dec 2026): portal `journal.html`/`journal.js` (labels `journal-i18n.js`, prefix `jr_`, `jr_title` in i18n.js;
   styles `journal.css`, prefix `jr-`; switch `FEATURES.journal`), database `portal/sql/86-journal.sql` (tables `pj_*`, read-only RLS:
   student own marks via `pj_my_piima_ids()`, class `pj_can_class()`, journal `pj_can_journal()`). Filled by the PIIMA bot server
-  (private repo Alimbek26/piima-jurnal-bot, `portal_sync.py`; since 16 Dec 2026 only on request = the Refresh button: `portal.json` `portal_avto: false` in the bot repo, set true for 14:00/20:00 again; the bot can be paused with /pauza, resumed with /davom, the Refresh button keeps working while paused) through `pj_ingest_start/_class/_finish` (secret checked
+  (private repo Alimbek26/piima-jurnal-bot, `portal_sync.py`; 14:00/20:00 + the Refresh button; `portal.json` `portal_avto: false` in the bot repo = only on request; the bot can be paused with /pauza, resumed with /davom, the Refresh button keeps working while paused) through `pj_ingest_start/_class/_finish` (secret checked
   against `cron_secrets.pj_sync_sha256`). Name matching (`pj_match_teacher`, `pj_match_student`): `pj_norm()` (Latin letters only, Cyrillic transliterated)
   → `pj_key()` first two words (either order) → `pj_skel()` consonant skeleton (Uzbek -yev = Karakalpak -ev, q=k, x=h), used only
   when exactly one person fits; fixes in `pj_teacher_map` and `pj_set_student_match()` (Sync tab). Grades are out of
@@ -390,6 +390,9 @@ the database schema or deleting data. Never commit secrets. Keep CHANGELOG.md up
   Short address kegeyliqm.uz/journal (redirect page written at the end of build.py). Installable app: `portal/ejournal.webmanifest` (id `/portal/ejournal`),
   icons `portal/app/ej-*.png` (`_src/tools/ej_icon.py`), pictures `ej-shot-*.jpg` (test with `MAKE_APP_SHOTS=1`), card `appCard` in ejournal.js
   (labels `ej_app_*`, local save `ej-app` = on | hide), registers `portal/sw.js` (page files only, never the journal server's answers).
+  Off switch: the bot owner writes `/tjurnal off|on` (bot.py `ejournal_apply`: `systemctl disable|enable --now jurnal-api`; flag
+  `ejurnal.flag` > `portal.json` `telefon_jurnal`; always off while the bot is paused). Caddy then answers 502 and the page shows
+  `ej_e_paused` (`serverPaused()` at start, 502/503/504 in `api()`). Off since 16 Dec 2026 (owner's decision).
   Test `portal/tests/ui/check_ejournal.py`.
 - **Teacher check-in bot** (@kegeyliqm_qatnas_bot): separate Apps Script, not in this repo; the website reads its
   public `?view=today|month` endpoint and matches teachers by the name list in `_src/attendance.py`.

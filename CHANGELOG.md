@@ -2,6 +2,13 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-16 (9): Phone journal paused, journal copy automatic again
+- The phone journal (kegeyliqm.uz/journal) is switched off for now: its server is stopped, and the page says
+  "The phone journal is paused for now" with a link to PIIMA instead of a sign-in form. The bot owner switches it with
+  `/tjurnal on` / `/tjurnal off` (and it is always off while the bot is paused with `/pauza`).
+- The PIIMA journal is again copied to the portal automatically at 14:00 and 20:00 (plus the Refresh button); page texts back.
+- **How to check:** open kegeyliqm.uz/journal: the paused message appears. After 14:00/20:00 a new row appears in Journal → Sync.
+
 ## 2026-12-16 (8): Journal copy only on request
 - The PIIMA journal is no longer copied automatically at 14:00 / 20:00; it is copied only when staff press **Refresh** on
   the Journal page (bot repo: `portal.json` `portal_avto: false`). Page texts now say so (journal-i18n.js).

@@ -37,6 +37,7 @@ async function api(path, body) {
       headers: { 'Content-Type': 'application/json', ...(SID ? { Authorization: 'Bearer ' + SID } : {}) } });
   } catch { throw { code: ['/save', '/lesson', '/edit'].includes(path) ? 'unsure' : 'net' }; }
   finally { clearTimeout(tm); }
+  if ([502, 503, 504].includes(r.status)) throw { code: 'paused' };   // server switched off (bot owner: /tjurnal off)
   const d = await r.json().catch(() => ({ err: 'other' }));
   if (!r.ok) throw { code: d.err || 'other' };
   return d;
@@ -424,5 +425,19 @@ function route() {
 }
 addEventListener('hashchange', () => { if (SID || DEMO) route(); });
 addEventListener('beforeunload', (e) => { if (BUSY) e.preventDefault(); });
-if (DEMO && !window.EJ_DEMO) { const s = document.createElement('script'); s.src = 'ejournal-demo.js?v=20261216h'; s.onload = route; document.head.append(s); } else route();
+/* The journal server can be switched off by the bot owner (/tjurnal off, or /pauza): then Caddy answers 502 and the
+   page says so plainly instead of offering a sign-in that cannot work. No answer at all (offline) = start as usual. */
+async function serverPaused() {
+  const ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), 8000);
+  try { const r = await fetch(API + '/health', { cache: 'no-store', signal: ctl.signal }); return [502, 503, 504].includes(r.status); }
+  catch { return false; } finally { clearTimeout(tm); }
+}
+function viewPaused() {
+  $('dock').innerHTML = '';
+  $('view').innerHTML = `<div class="ej-empty"><p>${esc(t('ej_e_paused'))}</p><button class="btn" id="retry">${esc(t('ej_retry'))}</button></div>`;
+  $('retry').onclick = () => location.reload();
+}
+if (DEMO && !window.EJ_DEMO) { const s = document.createElement('script'); s.src = 'ejournal-demo.js?v=20261216h'; s.onload = route; document.head.append(s); }
+else if (DEMO) route();
+else serverPaused().then(p => p ? viewPaused() : route());
 })();
