@@ -2,6 +2,14 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-16 (8): Journal copy only on request
+- The PIIMA journal is no longer copied automatically at 14:00 / 20:00; it is copied only when staff press **Refresh** on
+  the Journal page (bot repo: `portal.json` `portal_avto: false`). Page texts now say so (journal-i18n.js).
+- The Telegram bot can be paused by its owner with `/pauza` and switched back on with `/davom`. While paused it does not
+  sign in to PIIMA at all; only the Refresh button works.
+- **How to check:** Journal page subtitle says "Press «Refresh» to update it"; nothing new appears in Journal → Sync after
+  14:00 unless someone pressed Refresh.
+
 ## 2026-12-16 (agent): News archive: a hashtag broken over two lines no longer leaves a stray word
 - The Telegram post of 15 December (№ 8924) has hashtags that continue on the next line (`#Qaraqalpaqstan_Respublikası_` and then
   `basqıshı`). The second half was taken for text, so the card on the home page and the search-result description began with a
