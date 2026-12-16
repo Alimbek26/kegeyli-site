@@ -2,6 +2,17 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-16 (15): Ped keńes (pedagogical council), part 1
+- New portal page **Ped keńes** (`portal/pedkenes.html`) for staff: make a meeting, agenda, attendance with an automatic quorum (2/3, or 1/3
+  for an extraordinary meeting), votes, decisions with a responsible person and a deadline, minutes numbered from 1 every August, print and
+  Word (Karakalpak or Uzbek). Follows the Model Regulation No. 2799. Everything typed is saved by itself.
+- Who: admins, the director and the secretary (the HR specialist, changeable under "Keńes aǵzaları") write. Other staff read the agenda, and the
+  decisions after the meeting is finished; they never see attendance by name, speeches or an item marked private. Students see nothing.
+- Database: `portal/sql/94-pedkenes.sql` (already run). Telegram heading `pk_notice` in the notify function (already deployed).
+- Not yet: decisions as tasks, the term report from the journal, yearly work plan and archive.
+- **How to check:** portal → Ped keńes → "Jańa májilis" → add an item → mark attendance until the bar turns green → "Bayanlama".
+  Tests: `portal/tests/rls/94-pedkenes.sql` (in run.sh), `python3 portal/tests/ui/check_pedkenes.py`.
+
 ## 2026-12-16 (14): Photos in the student portfolio
 - The portfolio page, the list for staff and the PDF show the student's photo (the same 3:4 portraits as the website, so new photos appear by
   themselves after the site is rebuilt). Without a photo: a frame "Photo to be added" on the page and an empty 3×4 frame in the PDF. The photo can be

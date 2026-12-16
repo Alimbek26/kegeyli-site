@@ -398,6 +398,13 @@ the database schema or deleting data. Never commit secrets. Keep CHANGELOG.md up
   School certificates are found by name (`portfolio_name_key`) only when one pupil has that name. `SUBJ` in portfolio-pdf.js is read by portverify.py.
   Photos: `ph` (square) / `pp` (3:4) in portal/data/students.json, found with `PFC.photoOf()` (also by the name in `import_key`); `PFP.photo()` turns the
   WebP into a JPEG for the PDF (R2 allows kegeyliqm.uz by CORS); no photo = dashed frame. Not part of the checked snapshot, only the choice `photo` is.
+- **Ped keńes** (pedagogical council, 16 Dec 2026, part 1): portal `pedkenes.html`/`pedkenes.js` (labels `pedkenes-i18n.js`, prefix `pk_`; words of
+  the minutes `PKM` kaa/uz; styles `pedkenes.css`, prefix `pk-`; switch `FEATURES.pedkenes`), database `portal/sql/94-pedkenes.sql`: tables `pk_*` have no
+  grants, only functions. Writers `pk_can_manage()` = admins, director (`task_level`), secretary (`pk_settings.secretary_slug`). Staff read through
+  `pk_get()`, which removes names, speeches and private items. Members: `pk_is_member()` (director, deputies, teachers + exceptions in `pk_roster`);
+  `pk_attendance` is the list of one meeting and freezes at `pk_close()`. Quorum `pk_need()` is copied in pedkenes.js (`need`). Rules come from the
+  Model Regulation No. 2799 (2/3, 1/3, numbering from August, notice a week ahead). Page saving: `SAVE` (changed fields only, kept on a lost connection).
+  Tests `portal/tests/rls/94-pedkenes.sql`, `portal/tests/ui/check_pedkenes.py`. Next: decisions → staff tasks, term report from `pj_*`, work plan, archive.
 - **Phone journal** (Dec 2026): `portal/ejournal.html`/`ejournal.js` (labels `ejournal-i18n.js`, prefix `ej_`; styles `ejournal.css`, prefix
   `ej-`; invented class `ejournal-demo.js` for `?demo=1`). Stands apart from the portal login: teachers sign in with PIIMA through the
   journal server `https://jurnal.kegeyliqm.uz` (`API` in ejournal.js; code `jurnal_api.py`, installer `jurnal_api_ornatish.sh`, test

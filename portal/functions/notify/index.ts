@@ -105,6 +105,7 @@ const HEAD: Record<string, string> = {
   psy_group: "👥 Jańa topar sabaǵı · Yangi guruh mashg‘uloti",
   psy_group_added: "👥 Topar sabaǵına qosıldıńız · Guruh mashg‘ulotiga qo‘shildingiz",
   psy_group_cancelled: "👥 Topar sabaǵı biykarlandı · Guruh mashg‘uloti bekor qilindi",
+  pk_notice: "🏛 Ped keńes májilisi · Pedagogik kengash yig‘ilishi",
   obs_new: "👁 Sabaqıńızǵa baqlaw kirdi · Darsingizga kuzatuv kirdi",
   obs_reply: "💬 Muǵallim baqlawǵa juwap berdi · O‘qituvchi kuzatuvga javob berdi",
   obs_self: "🪞 Muǵallim óz sabaǵın bahaladı · O‘qituvchi o‘z darsini baholadi",

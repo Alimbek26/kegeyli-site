@@ -486,6 +486,7 @@ function navHtml(active, profile) {
   if (profile && ['student', 'admin'].includes(profile.role) && FEATURES.counsel) items.push(['counsel.html', 'calendar', 'cs_title']);   // meetings with the counsellor (sql/64)
   if (member && FEATURES.tests) items.push(['tests.html', 'quiz', 'tp_title']);   // test practice (sql/79)
   if (staff && FEATURES.observe) items.push(['observe.html', 'eye', 'ob_title']);   // lesson observations (sql/53)
+  if (staff && FEATURES.pedkenes) items.push(['pedkenes.html', 'megaphone', 'pk_title']);   // pedagogical council (sql/94)
   if (FEATURES.lessons) items.push(['learn.html', 'book', 'lessons']);
   if (FEATURES.forum) items.push(['forum.html', 'chat', 'forum']);
   if (member && FEATURES.chat) items.push(['chat.html', 'chat', 'ch_title']);   // student chat (sql/40)
@@ -511,6 +512,7 @@ function teacherNav() {
   items.push(['absence-desk.html', 'calendar', 'ab_title']);
   if (FEATURES.psych) items.push(['psych.html', 'heart', 'py_title']);
   if (FEATURES.observe) items.push(['observe.html', 'eye', 'ob_title']);
+  if (FEATURES.pedkenes) items.push(['pedkenes.html', 'megaphone', 'pk_title']);
   if (FEATURES.tests) items.push(['tests.html', 'quiz', 'tp_title']);
   if (FEATURES.library) items.push(['library.html', 'book', 'lb_title']);
   items.push(['articles.html', 'book', 'ax_title']);
@@ -612,6 +614,7 @@ const FEATURES = {
   psych: true,           // school psychologist (sql/43, psych.html)
   counsel: true,         // meetings with the school counsellor (sql/64, counsel.html)
   observe: true,         // lesson observations (sql/53, observe.html)
+  pedkenes: true,        // pedagogical council: meetings, votes, minutes (sql/94, pedkenes.html)
   tests: true,           // test practice for term exams (sql/79, tests.html)
   journal: true,         // copy of the PIIMA journal: grades, NB, topics, gaps (sql/86, journal.html)
   portfolio: true,       // student portfolio with PDF export (sql/93, portfolio.html)
@@ -667,7 +670,7 @@ function pageNavKey(p) {
   const f = (location.pathname.split('/').pop() || 'dashboard.html').replace('.html', '');
   return ({ dashboard: 'dashboard', tasks: 'tk_title', reports: 'rp_title', report: 'rp_title', students: 'students',
     student: isStaff(p) ? 'students' : 'sp_my', forum: 'forum', teachers: 'te_title', teacher: 'te_title', workers: 'wk_menu',
-    worker: 'wk_menu', files: 'fl_title', admin: 'admin', learn: 'lessons', universities: 'un_title', letters: 'lt_title', certs: 'ct_title', library: 'lb_title', psych: 'py_title', observe: 'ob_title', tests: 'tp_title' })[f] || '';
+    worker: 'wk_menu', files: 'fl_title', admin: 'admin', learn: 'lessons', universities: 'un_title', letters: 'lt_title', certs: 'ct_title', library: 'lb_title', psych: 'py_title', observe: 'ob_title', tests: 'tp_title', pedkenes: 'pk_title' })[f] || '';
 }
 (function instantHeader() {
   const nav = document.getElementById('nav');
