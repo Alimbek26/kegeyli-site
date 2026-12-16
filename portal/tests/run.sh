@@ -99,6 +99,9 @@ $P -d kq_letters -At -f "$HERE/rls/96-university-info.sql" 2>&1 | grep -E "PASS|
 # 97 (university finder) needs 96
 for i in 1 2; do $P -d kq_letters -f "$SQL/97-university-finder.sql" >/dev/null || { echo "FAILED in 97-university-finder.sql (run $i)"; exit 1; }; done
 $P -d kq_letters -At -f "$HERE/rls/97-university-finder.sql" 2>&1 | grep -E "PASS|FAIL|ERROR" | sed "s/^.*\(PASS\|FAIL\|ERROR\)/\1/"
+# 98 (more universities) needs 97
+for i in 1 2; do $P -d kq_letters -f "$SQL/98-more-universities.sql" >/dev/null || { echo "FAILED in 98-more-universities.sql (run $i)"; exit 1; }; done
+$P -d kq_letters -At -f "$HERE/rls/98-more-universities.sql" 2>&1 | grep -E "PASS|FAIL|ERROR" | sed "s/^.*\(PASS\|FAIL\|ERROR\)/\1/"
 for i in 1 2; do $P -d kq_letters -f "$SQL/45-letters.sql" >/dev/null || { echo "FAILED in 45-letters.sql (run $i)"; exit 1; }; done
 $P -d kq_letters -At -f "$HERE/rls/45-letters.sql" 2>&1 | grep -E "PASS|FAIL|ERROR" | sed "s/^.*\(PASS\|FAIL\|ERROR\)/\1/"
 for i in 1 2; do $P -d kq_letters -f "$SQL/51-letters-plus.sql" >/dev/null || { echo "FAILED in 51-letters-plus.sql (run $i)"; exit 1; }; done

@@ -2,6 +2,16 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-16 (23): University finder: 20 more universities
+- New in the finder: GIST, POSTECH (South Korea); KFUPM (Saudi Arabia); MBZUAI, Khalifa, NYU Abu Dhabi (UAE); HKUST, HKU, HKBU (Hong Kong); APU (Japan);
+  Duke Kunshan, NYU Shanghai (China); Bilkent (Türkiye); Constructor (Germany); Padua (Italy); AUBG (Bulgaria); AUCA (Kyrgyzstan); New Uzbekistan, Turin
+  and Inha in Tashkent. Each was read on its own official site on this day. Dates that are not announced yet stay empty and the note says so.
+- Al-Farabi KazNU is checked now. Still "not yet checked": Koç, SDU, KazUTB, Karaganda Technical, Sharda.
+- 11 years of school: Padua needs a preparation year first, APU asks for 12 years, for Hong Kong ask the university. The notes say this.
+- Where a university has several rounds the deadline is the one that matters for a scholarship (AUBG, Constructor); later rounds are in the note.
+- New country names in 4 languages; HKD, AED and SAR among the currencies. Database: `portal/sql/98-more-universities.sql` (rows only; already run).
+- **How to check:** Universities → Universitet izlew → Mámleket → Gonkong: three universities. Tests: `portal/tests/rls/98-more-universities.sql` (in run.sh).
+
 ## 2026-12-16 (22): Certificates: red bar and squeezed layout fixed
 - The red number badges added to the menu in the evening used the style name `.mn`, which is also the text area of the certificate. On the
   certificate desk every design got a red bar at the top and its text was pushed up. The badge style now applies only inside menu links (`a > .mn`).

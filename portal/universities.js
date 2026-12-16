@@ -20,7 +20,7 @@ const hasInfo = () => Object.values(UNIS).some(u => 'info_checked_on' in u);   /
 const hasFind = () => Object.values(UNIS).some(u => 'subjects' in u);           // false until sql/97 has been run
 const httpUrl = (v) => (v && !/^https?:\/\//i.test(v) ? 'https://' + v : v);
 const START_GRADE = 11;
-const CURRENCIES = ['USD', 'EUR', 'GBP', 'KRW', 'UZS', 'TRY', 'RUB', 'KZT', 'CNY', 'JPY', 'HUF', 'MYR'];
+const CURRENCIES = ['USD', 'EUR', 'GBP', 'KRW', 'UZS', 'TRY', 'RUB', 'KZT', 'CNY', 'JPY', 'HUF', 'MYR', 'HKD', 'AED', 'SAR'];
 const daysTo = (d) => d ? Math.round((new Date(d + 'T00:00:00') - new Date(new Date().toDateString())) / 86400000) : null;
 const uniName = (id) => UNIS[id]?.name || '—';
 const stuName = (sid) => STUDENTS[sid]?.full_name || '—';
@@ -384,9 +384,9 @@ const UNI_SUBJ = ['it', 'eng', 'sci', 'med', 'biz', 'law', 'hum', 'soc', 'art', 
 const LANG_IDS = ['en', 'ru', 'uz', 'kaa', 'kk', 'tr', 'ko', 'zh', 'hu', 'de'];
 const COSTS = [3000, 5000, 10000, 20000], IELTS_OPT = [5, 5.5, 6, 6.5, 7, 7.5], SAT_OPT = [1000, 1100, 1200, 1300, 1400, 1500];
 // Rough US dollars for ONE unit, only to compare yearly costs in the filter and for the "about … USD" text. Look at them once a year.
-const USD_RATE = { USD: 1, EUR: 1.1, GBP: 1.3, KRW: 0.0007, UZS: 0.00008, TRY: 0.024, RUB: 0.012, KZT: 0.0019, CNY: 0.14, JPY: 0.0065, HUF: 0.0028, MYR: 0.23 };
+const USD_RATE = { USD: 1, EUR: 1.1, GBP: 1.3, KRW: 0.0007, UZS: 0.00008, TRY: 0.024, RUB: 0.012, KZT: 0.0019, CNY: 0.14, JPY: 0.0065, HUF: 0.0028, MYR: 0.23, HKD: 0.128, AED: 0.272, SAR: 0.267 };
 const costUsd = (u) => (u.cost_year == null ? null : USD_RATE[u.cost_currency] ? Number(u.cost_year) * USD_RATE[u.cost_currency] : null);
-const COUNTRY_IDS = { 'south korea': 'kr', korea: 'kr', turkey: 'tr', 'türkiye': 'tr', kazakhstan: 'kz', china: 'cn', hungary: 'hu', india: 'in' };
+const COUNTRY_IDS = { 'south korea': 'kr', korea: 'kr', turkey: 'tr', 'türkiye': 'tr', kazakhstan: 'kz', china: 'cn', hungary: 'hu', india: 'in', japan: 'jp', germany: 'de', italy: 'it', bulgaria: 'bg', kyrgyzstan: 'kg', 'saudi arabia': 'sa', 'united arab emirates': 'ae', uae: 'ae', 'hong kong': 'hk' };
 const countryId = (c) => (isUz(c) ? 'uz' : COUNTRY_IDS[String(c || '').trim().toLowerCase()] || null);
 const countryName = (c) => { const i = countryId(c); return i ? t('un_co_' + i) : c; };
 const countryKey = (c) => countryId(c) || String(c || '').trim().toLowerCase();
