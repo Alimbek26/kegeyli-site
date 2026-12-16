@@ -32,8 +32,8 @@ window.supabase = { createClient() {
     from() { const b = { select: () => b, eq: () => b, maybeSingle: async () => ({ data: window.__PROFILE || null }) }; return b; },
     async rpc(n, a) { call('rpc:' + n, a);
       if (n === 'reg_grad_years') return { data: [{ grad_year: 2026 }, { grad_year: 2025 }], error: null };
-      if (n === 'reg_check_code') return { data: (a.p_code || '').trim().toLowerCase() === 'testcode', error: null };
-      if (n === 'reg_class_students') return { data: a.p_class === '5-A' && a.p_code === 'TestCode' ? [{ id: '00000000-0000-0000-0000-000000000001', name: 'Testova Aygúl' }, { id: '00000000-0000-0000-0000-000000000002', name: 'Mısalov Erjan' }] : [], error: null };
+      if (n === 'reg_check_code') return { data: !!window.__NOCODE || (a.p_code || '').trim().toLowerCase() === 'testcode', error: null };
+      if (n === 'reg_class_students') return { data: a.p_class === '5-A' && (window.__NOCODE || a.p_code === 'TestCode') ? [{ id: '00000000-0000-0000-0000-000000000001', name: 'Testova Aygúl' }, { id: '00000000-0000-0000-0000-000000000002', name: 'Mısalov Erjan' }] : [], error: null };
       return { data: 'student', error: null }; },
   };
 } };
@@ -155,6 +155,26 @@ with sync_playwright() as pw:
         p.select_option('#cls', 'G2026'); p.wait_for_timeout(200)
         gc = [c for c in p.evaluate('__CALLS') if c[0] == 'rpc:reg_class_students' and c[1]['p_class'] == 'G2026']
         need(gc and gc[-1][1]['p_code'] == 'TestCode', f'{lang} register: graduate list asked {gc}')
+        # a code is needed but left empty: one question only, then "write the code"; nothing is sent
+        asks = lambda p, n: [c[1] for c in p.evaluate('window.__CALLS') if c[0] == 'rpc:' + n]
+        p = page(lang); p.goto(BASE + 'register.html'); p.wait_for_timeout(200)
+        need(not asks(p, 'reg_check_code'), f'{lang} register: the code was asked for at page start')
+        p.select_option('#cls', '5-A'); p.wait_for_timeout(150); p.select_option('#cls', '6-A'); p.wait_for_timeout(150); p.click('#regBtn'); p.wait_for_timeout(150)
+        need(len(asks(p, 'reg_check_code')) == 1 and not asks(p, 'reg_class_students'), f'{lang} register without code: too many questions {asks(p, "reg_check_code")}')
+        need(p.is_visible('#code') and p.is_visible('#codeBad') and not any(c[0] == 'signUp' for c in p.evaluate('window.__CALLS')), f'{lang} register without code: not stopped')
+        tidy(p, f'register-code-needed-{lang}')
+        # no code set at the school: the box disappears, the names come, the account is made
+        p = page(lang); p.add_init_script('window.__NOCODE = true;'); p.goto(BASE + 'register.html')
+        p.select_option('#cls', '5-A'); p.wait_for_selector('#namePick option:nth-child(3)', state='attached')
+        need(not p.is_visible('#code') and not p.is_visible('#codeBad'), f'{lang} register, no code set: the box is still there')
+        tidy(p, f'register-no-code-{lang}')
+        p.select_option('#namePick', index=1); p.fill('#email', 'a@example.com'); p.fill('#pw', 'Saxaul#2026x'); p.fill('#pw2', 'Saxaul#2026x'); p.click('#regBtn'); p.wait_for_timeout(250)
+        su = [c for c in p.evaluate('JSON.parse(sessionStorage.getItem("calls") || "[]")') if c[0] == 'signUp']
+        need(len(su) == 1 and su[0][1]['options']['data']['class_name'] == '5-A', f'{lang} register, no code set: not sent {su}')
+        # the same for a teacher, who picks no class: only the button is pressed
+        p = page(lang); p.add_init_script('window.__NOCODE = true;'); p.goto(BASE + 'register.html'); p.click('input[name=role][value=teacher] + .pill')
+        p.fill('#name', 'Muǵallimova Gúlnara'); p.fill('#email', 'm@example.com'); p.fill('#pw', 'Saxaul#2026x'); p.fill('#pw2', 'Saxaul#2026x'); p.click('#regBtn'); p.wait_for_timeout(250)
+        need(any(c[0] == 'signUp' for c in p.evaluate('JSON.parse(sessionStorage.getItem("calls") || "[]")')), f'{lang} register, no code set: teacher not sent')
         # dashboard: a Google account with no role yet finishes registration
         p = page(lang); p.add_init_script("window.__SESSION = true; window.__PROFILE = {id:'u1', role:'pending', full_name:'Aziz Testov', requested_role:null};")
         p.goto(BASE + 'dashboard.html'); p.wait_for_selector('#finForm')
@@ -164,6 +184,13 @@ with sync_playwright() as pw:
         p.click('#fBtn'); p.wait_for_timeout(300)
         rc = [c for c in p.evaluate("JSON.parse(sessionStorage.getItem('calls') || '[]')") if c[0] == 'rpc:reg_complete']
         need(rc and rc[0][1]['p_student'] == '00000000-0000-0000-0000-000000000002' and rc[0][1]['p_role'] == 'student' and rc[0][1]['p_code'] == 'TestCode', f'{lang} finish: {rc}')
+        # the same form when the school has no code
+        p = page(lang); p.add_init_script('window.__NOCODE = true;'); p.add_init_script("window.__SESSION = true; window.__PROFILE = {id:'u1', role:'pending', full_name:'Aziz Testov', requested_role:null};")
+        p.goto(BASE + 'dashboard.html'); p.wait_for_selector('#finForm')
+        p.wait_for_selector('#finForm'); p.select_option('#fCls', '5-A'); p.wait_for_selector('#fPick option:nth-child(3)', state='attached')
+        need(not p.is_visible('#fCode') and p.is_visible('#fCls'), f'{lang} finish, no code set: the box is still there')
+        p.select_option('#fPick', index=1); p.click('#fBtn'); p.wait_for_timeout(250)
+        need(any(c[0] == 'rpc:reg_complete' for c in p.evaluate("JSON.parse(sessionStorage.getItem('calls') || '[]')")), f'{lang} finish, no code set: not sent')
         # temporary password: login lands on reset page with its own heading
         p = page(lang); p.add_init_script("window.__SESSION = true; window.__META = {pw_temp: true};")
         p.goto(BASE + 'reset.html'); p.wait_for_selector('#newPwForm')

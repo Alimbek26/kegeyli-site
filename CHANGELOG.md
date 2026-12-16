@@ -2,6 +2,15 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-16 (20): Registration without a school join code
+- When the admin has left the join code empty, registration (and "finish registration" after Google) no longer stops people with "wrong code":
+  as soon as they choose a class or press the button without a code, the code box disappears and they go on.
+- When a code IS set and the box is empty, the page now says "Enter the school join code" (before: "wrong code").
+- The page asks the database less often: a missing code is asked about once, and the class list only after the code is accepted. Wrong questions
+  count against the whole internet address (10 in 10 minutes), which a classroom shares. No database change.
+- **How to check:** Admin panel → People → join code empty → open register.html in a private window, choose a class: the code box goes away and the names
+  appear. Test: `python3 portal/tests/ui/check_auth.py`.
+
 ## 2026-12-16 (19): University tracker: who has not started, university details, Uzbek checklist
 - New tab **Baslamaǵanlar** (Not started) in Universities: every 11th-grade student without a university on the list, who of them has no linked
   portal account, and a button that adds a university at once. Admins see all classes, a class teacher only the own class.

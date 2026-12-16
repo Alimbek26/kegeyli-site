@@ -165,8 +165,9 @@ function prMountGoogle() {
 
 // Class → list of students without an account (reg_class_students). Elements: class <select>, name <select>,
 // typed-name box (wrapper) and its <input>, hint, code() → the join code (sql/59: no list without it).
+// ready() → the code is right or not needed: without it the list is not asked for (a wrong question counts, see prMountCode).
 // Returns { pick() → {id, name} | {missing:true}, reload }.
-function prNamePicker({ cls, pick, typedBox, typed, hint, isStudent = () => true, code = () => '' }) {
+function prNamePicker({ cls, pick, typedBox, typed, hint, isStudent = () => true, code = () => '', ready = async () => true }) {
   let list = null, reqNo = 0;
   const show = () => {
     const student = isStudent();
@@ -181,6 +182,7 @@ function prNamePicker({ cls, pick, typedBox, typed, hint, isStudent = () => true
     list = null; show();
     const c = cls.value; if (!c || !isStudent()) return;
     const my = ++reqNo;
+    if (!(await ready()) || my !== reqNo) return;
     const { data, error } = await sb.rpc('reg_class_students', { p_class: c, p_code: code() });
     if (my !== reqNo) return;
     list = error ? null : (data || []);          // function not installed yet → typed name, as before
@@ -211,21 +213,32 @@ async function prAddGradYears(sel) {
     data.map(r => `<option value="G${r.grad_year}">${esc(t('pr_grad_y', { y: r.grad_year }))}</option>`).join('') + '</optgroup>');
 }
 
-// Join code box (sql/59): checked when the box is left; returns check() → true/false
+// Join code box (sql/59): checked when the box is left; returns check() → true/false.
+// The school may have no code (Admin → People: left empty). The page cannot know that beforehand, and every wrong question counts
+// against the whole internet address (sql/61: 10 in 10 minutes, a classroom shares one), so it asks with an empty code only once,
+// when the person goes on without one: accepted → no code is needed and the box disappears; refused → "write the code".
 function prMountCode(input, msg) {
-  let last = null, ok = null;
-  async function check() {
-    const v = input.value.trim();
-    if (v === last && ok !== null) return ok;
-    last = v;
+  let last = null, asked = null, needed = false, free = false;
+  const say = (key) => { msg.textContent = t(key); msg.hidden = false; };
+  async function ask(v) {
     const { data, error } = await sb.rpc('reg_check_code', { p_code: v });
-    const many = !!error && /too_many/.test(error.message || '');     // sql/61: 10 wrong codes in 10 minutes
-    ok = many ? false : error ? true : data === true;                  // function not installed yet → don't block
-    if (many) last = null;
-    msg.textContent = t(many ? 'pr_too_many' : 'pr_code_bad');
-    msg.hidden = ok || !v;
-    input.classList.toggle('bad', !ok && !!v);
+    if (error && /too_many/.test(error.message || '')) { last = null; say('pr_too_many'); return false; }   // sql/61
+    if (!v) {
+      if (error) { last = null; say('pr_code_need'); return false; }
+      if (data === true) { free = true; msg.hidden = true; input.closest('div').hidden = true; return true; }
+      needed = true; say('pr_code_need'); return false;
+    }
+    const ok = error ? true : data === true;                            // function not installed yet → don't block
+    if (ok) msg.hidden = true; else say('pr_code_bad');
+    input.classList.toggle('bad', !ok);
     return ok;
+  }
+  function check() {
+    if (free) return Promise.resolve(true);
+    const v = input.value.trim();
+    if (!v && needed) { say('pr_code_need'); return Promise.resolve(false); }
+    if (v !== last) { last = v; asked = ask(v); }                       // the same code is asked once
+    return asked;
   }
   input.addEventListener('blur', () => { if (input.value.trim()) check(); });
   input.addEventListener('input', () => { msg.hidden = true; input.classList.remove('bad'); });

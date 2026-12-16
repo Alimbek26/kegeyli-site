@@ -37,7 +37,7 @@ the database schema or deleting data. Never commit secrets. Keep CHANGELOG.md up
   (dry run first, admin button only). Dashboard `welcomeCard` (localStorage `kq-welcome-<id>`); phone `prMountPhone`.
   `portal/sql/59-registration-code.sql`: school join code in `reg_settings` (value only in the database, never in git);
   `reg_code_ok`/`reg_check_code`, `reg_class_students(class, code)`, `reg_complete(..., p_code)`; metadata `join_code`;
-  page helper `prMountCode`. Re-running 56/58 brings back the old overloads: run 59 again after them.
+  page helper `prMountCode` (an empty code is asked about once, never at page start: wrong questions count per internet address; no code set → the box disappears). Re-running 56/58 brings back the old overloads: run 59 again after them.
   `portal/sql/60-teacher-email-approve.sql`: `staff_emails` (copy of `_src/emails.py`), `reg_after_join` approves a
   pending teacher whose confirmed e-mail is listed and joins the teachers row; re-run when emails.py changes.
   `portal/sql/61-registration-graduates.sql`: graduates register with class value `G<year>` (`reg_class_ok`, `reg_grad_years`,

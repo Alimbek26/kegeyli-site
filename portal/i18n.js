@@ -159,6 +159,7 @@ const TR = {
   pr_code: L('Mektep kodı', 'School join code', 'Maktab kodi', 'Код школы'),
   pr_code_hint: L('Kodtı klass basshıńızdan yamasa mektep administraciyasınan alıń.', 'Get the code from your class teacher or the school office.', 'Kodni sinf rahbaringizdan yoki maktab ma’muriyatidan oling.', 'Код можно получить у классного руководителя или в администрации школы.'),
   pr_code_bad: L('Kod qáte. Tekserip, qaytadan jazıń.', 'Wrong code. Check it and try again.', 'Kod noto‘g‘ri. Tekshirib, qaytadan yozing.', 'Неверный код. Проверьте и введите снова.'),
+  pr_code_need: L('Mektep kodın jazıń.', 'Enter the school join code.', 'Maktab kodini yozing.', 'Введите код школы.'),
   pr_grads: L('Pitkeriwshiler', 'Graduates', 'Bitiruvchilar', 'Выпускники'),
   pr_grad_y: L('{y}-jılı pitkergen', 'Graduated in {y}', '{y}-yil bitiruvchisi', 'Выпуск {y} года'),
   pr_code_admin_h: L('Dizimnen ótiw kodı', 'Registration join code', 'Ro‘yxatdan o‘tish kodi', 'Код для регистрации'),

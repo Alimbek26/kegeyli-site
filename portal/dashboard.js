@@ -102,7 +102,7 @@ function finishReg(me) {
   prAddGradYears($('fCls'));
   const codeBox = prMountCode($('fCode'), $('fCodeBad'));
   const picker = prNamePicker({ cls: $('fCls'), pick: $('fPick'), typedBox: $('fNameBox'), typed: $('fName'),
-    hint: $('fHint'), isStudent: () => role() === 'student', code: () => $('fCode').value.trim() });
+    hint: $('fHint'), isStudent: () => role() === 'student', code: () => $('fCode').value.trim(), ready: () => codeBox.check() });
   $('fCode').addEventListener('change', async () => { if (await codeBox.check()) picker.reload(); });
   box.querySelectorAll('input[name=frole]').forEach(r => r.addEventListener('change', () => {
     $('fClassBox').hidden = role() === 'teacher'; picker.show();
@@ -110,7 +110,7 @@ function finishReg(me) {
   $('finForm').addEventListener('submit', async (e) => {
     e.preventDefault();
     const err = $('fErr'); showError(err, '');
-    if (!$('fCode').value.trim() || !(await codeBox.check())) { $('fCode').focus(); return showError(err, t('pr_code_bad')); }
+    if (!(await codeBox.check())) { $('fCode').focus(); return showError(err, $('fCodeBad').textContent); }
     if (role() === 'student' && !$('fCls').value) return showError(err, t('need_class'));
     const who = picker.pick();
     if (who.missing) return showError(err, t('pr_need_name'));
