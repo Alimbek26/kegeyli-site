@@ -19,6 +19,13 @@ def it(i, kind, title, status='confirmed', **k):
     r = dict(id=i, student_id=S1, kind=kind, title=title, org=None, role=None, subject=None, level=None, result=None, start_on=None, end_on=None, hours_week=None,
              description=None, link_url=None, proof_file=None, confirmer_id=None, status=status, review_note=None, reviewed_name='Muǵallimova Gúlnara' if status != 'waiting' else None, reviewed_at='2026-12-10T08:00:00Z')
     r.update(k); return r
+PHOTO = 'https://pub-9aa19e01d0fe440eb38a5a0065748028.r2.dev/students/testova.webp'
+def picture():   # an invented "portrait": coloured shapes, 720x960 WebP
+    import io
+    from PIL import Image, ImageDraw
+    im = Image.new('RGB', (720, 960), '#9fc6d3'); d = ImageDraw.Draw(im); d.ellipse((130, 620, 590, 1250), fill='#24506a'); d.ellipse((235, 230, 485, 560), fill='#d9a27c')
+    b = io.BytesIO(); im.save(b, 'WEBP'); return b.getvalue()
+PIC = picture()
 ITEMS = [
  it(1, 'olympiad', 'Regional Mathematics Olympiad', result='2nd place', level='region', subject='Mathematics', start_on='2026-02-14', org='Ministry of Preschool and School Education', description='Solved five of six problems; the first medal for our class.'),
  it(2, 'olympiad', 'Infomatrix Asia', 'waiting', result='Finalist', level='international', start_on='2025-04-20', proof_file='00000000-0000-0000-0000-00000000f001'),
@@ -32,7 +39,7 @@ AUTO = {'exams': [{'id': 11, 'subject': 'Ingliz tili', 'type': 'IELTS (Academic)
 ABOUT = {'student_id': S1, 'headline': 'Future engineer who wants to save water', 'about': 'I grew up in Kegeyli, where summer is hot and water is never certain. That is why I like building simple machines that use less of it. I want to study mechanical engineering and bring the ideas back home.',
          'email': 'aygul@example.org', 'languages': 'Karakalpak, Uzbek, Russian, English (IELTS 7.0)', 'skills': 'Arduino, Python, 3D modelling'}
 def data(full, items=None):
-    return {'students': [{'id': S1, 'full_name': 'TESTOVA AYGÚL', 'current_class_id': 1, 'profile_id': D1, 'status': 'studying'}], 'classes': [{'id': 1, 'name': '11-A', 'grade': 11, 'year_id': 'x'}],
+    return {'students': [{'id': S1, 'full_name': 'TESTOVA AYGÚL', 'import_key': 'roster:11-A:Testova Aygul', 'current_class_id': 1, 'profile_id': D1, 'status': 'studying'}], 'classes': [{'id': 1, 'name': '11-A', 'grade': 11, 'year_id': 'x'}],
             'portfolio_items': (items or ITEMS) if full else [], 'portfolio_about': [ABOUT] if full else [], 'portfolio_versions': [{'id': 1, 'student_id': S1, 'name': 'KAIST', 'lang': 'ru', 'pick': {'items': [1, 3, 99], 'exams': [11], 'school': [], 'books': [], 'about': True}}] if full else [],
             'portfolio_issues': [], 'notifications': [], 'universities': [], 'uni_applications': []}
 RPC = """window.__RPCFN = { portfolio_can: () => !window.__DENY, portfolio_auto: () => window.__AUTO, portfolio_save: () => 50, portfolio_delete: () => null, portfolio_review: () => null, portfolio_revoke: () => null,
@@ -51,14 +58,15 @@ class Srv(socketserver.ThreadingTCPServer): daemon_threads = True
 srv = Srv(('127.0.0.1', 0), Quiet); BASE = f'http://127.0.0.1:{srv.server_address[1]}/'
 threading.Thread(target=srv.serve_forever, daemon=True).start()
 
-def open_page(br, path, lang='en', role='student', width=1280, full=True, extra='', items=None, dark=False):
+def open_page(br, path, lang='en', role='student', width=1280, full=True, extra='', items=None, dark=False, photo='ok'):
     ctx = br.new_context(viewport={'width': width, 'height': 900}, is_mobile=width < 500, has_touch=width < 500, accept_downloads=True, color_scheme='dark' if dark else 'light')
     ctx.add_init_script(f"window.__DATA={json.dumps(data(full, items), ensure_ascii=False)};window.__AUTO={json.dumps(AUTO if full else {'exams': [], 'school': [], 'books': []}, ensure_ascii=False)};window.__ROLE='{role}';localStorage.setItem('portal-lang','{lang}');{extra}" + RPC)
     js = lambda b: (lambda r: r.fulfill(body=b, content_type='application/javascript', headers={'Access-Control-Allow-Origin': '*'}))
     ctx.route(re.compile(r'.*npm/@supabase/.*'), js(FAKE)); ctx.route(re.compile(r'.*npm/pdf-lib@.*'), js(PDFLIB)); ctx.route(re.compile(r'.*npm/@pdf-lib/fontkit.*'), js(FONTKIT))
     ctx.route(re.compile(r'.*npm/pdfjs-dist.*'), lambda r: r.fulfill(path=NM + 'pdfjs-dist/build/' + r.request.url.split('/')[-1], content_type='application/javascript', headers={'Access-Control-Allow-Origin': '*'}))
     ctx.route(re.compile(r'https://fonts\.(googleapis|gstatic)\.com/.*'), lambda r: r.abort())
-    ctx.route(re.compile(r'.*/portal/data/students\.json.*'), lambda r: r.fulfill(body='{}', content_type='application/json'))
+    ctx.route(re.compile(r'.*/portal/data/students\.json.*'), lambda r: r.fulfill(body=json.dumps({'students': {'Testova Aygul': {'ph': PHOTO, 'pp': PHOTO}} if photo else {}}), content_type='application/json'))
+    ctx.route(re.compile(r'https://pub-.*r2\.dev/.*'), lambda r: r.abort() if photo == 'broken' else r.fulfill(body=PIC, content_type='image/webp', headers={'Access-Control-Allow-Origin': '*'}))
     p = ctx.new_page(); errs = []
     p.on('pageerror', lambda e: errs.append(str(e)))
     p.on('console', lambda m: m.type in ('error', 'warning') and 'net::ERR' not in m.text and errs.append(m.text))
@@ -122,6 +130,20 @@ with sync_playwright() as pw:
         tx = subprocess.run(['pdftotext', '-layout', f'{OUT}/pdf-{lg}.pdf', '-'], capture_output=True, text=True).stdout
         expect('Testova Aygúl' in tx and 'K7QM-2XPA-94HT' in tx and 'Smart drip irrigation' in tx and 'Class captain' not in tx, f'PDF {lg}: name, code and entries are real text; the returned entry is absent')
         expect(('aygul@example.org' in tx) == (lg == 'en'), f'PDF {lg}: the e-mail only when chosen')
+    # photo: shown, printed, switched off, missing, not loading
+    size = lambda f: subprocess.run(['pdfimages', '-list', f], capture_output=True, text=True).stdout
+    expect(' 600   800 ' in size(f'{OUT}/pdf-en.pdf'), 'the photo is in the PDF (600 x 800)')
+    ctx, p, e = open_page(br, 'portal/portfolio.html'); expect(p.locator('.po-ph img').evaluate('i => i.naturalWidth') == 720, 'the photo is on the page, found by the old name')
+    p.click('#mk'); p.wait_for_selector('#bPaper canvas', timeout=30000); p.screenshot(path=f'{OUT}/builder-photo.png'); p.click('[data-flag=photo]'); p.wait_for_timeout(1500); p.screenshot(path=f'{OUT}/builder-nophoto.png'); p.click('#bGo'); p.wait_for_selector('.po-done')
+    expect(calls(p, 'portfolio_issue')[0]['p_pick']['photo'] is False, 'the photo can be left out'); check(p, e, 'photo off'); ctx.close()
+    for w in (360, 1280):
+        ctx, p, e = open_page(br, 'portal/portfolio.html', width=w, photo=''); expect(p.locator('.po-ph .po-noph').is_visible() and 'Photo to be added' in p.inner_text('.po-ph'), f'a place for the photo is shown ({w})'); p.screenshot(path=f'{OUT}/nophoto-{w}.png')
+        p.click('#mk'); p.wait_for_selector('#bPaper canvas', timeout=30000); check(p, e, 'no photo'); ctx.close()
+    ctx, p, e = open_page(br, 'portal/portfolio.html', photo=''); p.click('#mk'); p.wait_for_selector('#bPaper canvas', timeout=30000)
+    with p.expect_download(timeout=30000) as dl: p.click('#bGo')
+    dl.value.save_as(f'{OUT}/pdf-frame.pdf'); expect('Photo 3×4' in subprocess.run(['pdftotext', f'{OUT}/pdf-frame.pdf', '-'], capture_output=True, text=True).stdout, 'an empty 3x4 frame is printed'); ctx.close()
+    ctx, p, e = open_page(br, 'portal/portfolio.html', photo='broken'); expect(p.locator('.po-ph .po-noph').count() == 1, 'a photo that does not load gives way to the frame')
+    p.click('#mk'); p.wait_for_selector('#bPaper .empty', timeout=30000); expect('photo' in p.inner_text('#bPaper').lower(), 'the builder says that the photo did not load'); ctx.close()
     # long portfolio
     many = ITEMS + [it(100 + i, 'other', f'Course number {i} with a rather long name that has to continue on a second line of the page', description='Words ' * 60) for i in range(12)]
     ctx, p, e = open_page(br, 'portal/portfolio.html', items=many); p.click('#mk'); p.wait_for_selector('#bPaper canvas', timeout=30000); expect(p.locator('#bPages.warn').count() == 1, 'more than two pages gives a hint')
@@ -134,7 +156,7 @@ with sync_playwright() as pw:
     ctx, p, e = open_page(br, 'portal/portfolio.html', role='teacher'); p.click('[data-ret="2"]'); p.click('.po-form [type=submit]'); expect(p.locator('.po-form .err').is_visible(), 'returning needs a reason')
     p.fill('[name=n]', 'Add the diploma'); p.click('.po-form [type=submit]'); p.wait_for_timeout(200); expect(calls(p, 'portfolio_review') == [{'p_id': 2, 'p_ok': False, 'p_note': 'Add the diploma'}], 'returned with the reason')
     p.click('[data-ok="2"]'); p.wait_for_timeout(200); expect(calls(p, 'portfolio_review')[-1]['p_ok'] is True, 'confirmed')
-    p.click('.po-tabs a[href="#students"]'); p.fill('#fq', 'sinaq'); expect(p.locator('.po-stu li').count() == 1, 'search finds a name typed without special letters'); check(p, e, 'teacher'); ctx.close()
+    p.click('.po-tabs a[href="#students"]'); p.fill('#fq', 'sinaq'); expect(p.locator('.po-stu li').count() == 1, 'search finds a name typed without special letters'); p.fill('#fq', ''); expect(p.locator('.po-stu .po-av img').count() == 1, 'the list shows photos'); p.click('#fn'); expect(p.locator('.po-stu li').count() == 1 and 'nAQOV'.lower() in p.inner_text('.po-stu').lower() and p.inner_text('#fn').endswith(': 1'), 'students without a photo can be listed'); check(p, e, 'teacher'); ctx.close()
     ctx, p, e = open_page(br, f'portal/portfolio.html?id={S1}', role='teacher', extra='window.__DENY=1;'); expect(p.locator('.po-hero').count() == 0, 'a teacher without rights sees no portfolio'); ctx.close()
     ctx, p, e = open_page(br, 'portal/portfolio.html', dark=True); p.screenshot(path=f'{OUT}/student-dark.png', full_page=True); p.click('#mk'); p.wait_for_selector('#bPaper canvas'); p.screenshot(path=f'{OUT}/builder-dark.png'); ctx.close()
     # the check page

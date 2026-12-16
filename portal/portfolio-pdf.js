@@ -1,5 +1,5 @@
 // Student portfolio PDF (pdf-lib, the school letterhead of letters-docs.js). Contents = the snapshot of portfolio_issue() (sql/93).
-// PFP.make(snap, {lang, code, issued}) → bytes and pages. Without a code it is a preview: "DRAFT" across the page, no QR code.
+// PFP.make(snap, {lang, code, issued, photo}) → bytes and pages. photo = JPEG bytes (PFP.photo(url)); snap.photo without them = an empty 3×4 frame. Without a code it is a preview: "DRAFT" across the page, no QR code.
 const PFP = (() => {
   const VERIFY = 'https://kegeyliqm.uz/verify/portfolio/?c=';
   const LI = { kaa: 0, en: 1, uz: 2, ru: 3 };
@@ -11,6 +11,7 @@ const PFP = (() => {
     school: ['Mektep sertifikatları', 'School certificates', 'Maktab sertifikatlari', 'Школьные сертификаты'],
     now: ['házirge shekem', 'present', 'hozirgacha', 'наст. время'], hours: ['háptesine {n} saat', '{n} h/week', 'haftasiga {n} soat', '{n} ч/нед.'],
     legend: ['Mektep tastıyıqlaǵan', 'Confirmed by the school', 'Maktab tasdiqlagan', 'Подтверждено школой'],
+    photo: ['Súwret 3×4', 'Photo 3×4', 'Rasm 3×4', 'Фото 3×4'],
     draft: ['ÚLGI', 'DRAFT', 'NAMUNA', 'ЧЕРНОВИК'],
     v1: ['TEKSERILETUǴÍN HÚJJET', 'VERIFIABLE DOCUMENT', 'TEKSHIRILADIGAN HUJJAT', 'ПРОВЕРЯЕМЫЙ ДОКУМЕНТ'],
     v2: ['QR kodtı skanerleń yamasa ashıń:', 'Scan the QR code or open', 'QR kodni skanerlang yoki oching:', 'Отсканируйте QR-код или откройте'],
@@ -47,7 +48,20 @@ const PFP = (() => {
   // second line of an entry; "org" of a book is its author
   const meta = (x, lang) => [x.role, x.kind === 'book' ? null : x.org, x.subject, x.level && lab('po_l_' + x.level, lang), x.hours_week && w(lang, 'hours', { n: +x.hours_week })].filter(Boolean).join('  ·  ');
 
-  async function make(snap, { lang = 'en', code = null, issued = null } = {}) {
+  // The website's photo as a 3:4 JPEG (the PDF cannot hold WebP). "no-store": the copy the <img> left in the cache has no CORS header.
+  const _photos = {};
+  function photo(url) {
+    return _photos[url] ??= (async () => {
+      const r = await fetch(url, { cache: 'no-store' }); if (!r.ok) throw new Error('photo HTTP ' + r.status);
+      const im = await createImageBitmap(await r.blob()), k = Math.min(im.width / 3, im.height / 4), c = document.createElement('canvas');
+      c.width = 600; c.height = 800;
+      c.getContext('2d').drawImage(im, (im.width - k * 3) / 2, (im.height - k * 4) / 2, k * 3, k * 4, 0, 0, 600, 800);
+      const b = await new Promise(ok => c.toBlob(ok, 'image/jpeg', 0.88));
+      return new Uint8Array(await b.arrayBuffer());
+    })().catch(e => { delete _photos[url]; throw e; });
+  }
+
+  async function make(snap, { lang = 'en', code = null, issued = null, photo: pic = null } = {}) {
     const name = nameCase(snap.student);
     const P = await LD.newDoc(`${w(lang, 'title')}: ${name}`, lang);
     const { F, C, M, H } = P, RIGHT = P.W - M, A = snap.about || {};
@@ -58,17 +72,35 @@ const PFP = (() => {
       P.page.drawLine({ start: { x: x - r * 0.1, y: y - r * 0.42 }, end: { x: x + r * 0.52, y: y + r * 0.4 }, thickness: r * 0.28, color: C.rgb(1, 1, 1) });
     };
     // who
-    P.text(w(lang, 'title'), { font: F.b, size: 9, color: C.teal, gap: 1 });
-    P.text(name, { font: F.b, size: 23, lh: 1.15, gap: 3 });
-    if (A.headline) P.text(A.headline, { font: F.i, size: 12.5, color: C.teal, gap: 3 });
-    P.text([snap.cls && w(lang, 'cls', { c: snap.cls }), A.email].filter(Boolean).join('   ·   '), { size: 10.5, color: C.grey, gap: 4 });
-    if (A.about) { P.y -= 3; P.paragraphs(A.about, { size: 11, gap: 5 }); }
+    // photo 30 × 40 mm on the right; the text runs beside it and takes the full width again below it
+    const PW = 85, PH = 113.4, py = P.y - PH, side = RIGHT - PW - 18 - M;
+    if (snap.photo) {
+      if (pic) P.page.drawImage(await P.doc.embedJpg(pic), { x: RIGHT - PW, y: py, width: PW, height: PH });
+      else {
+        const s = w(lang, 'photo');
+        P.page.drawRectangle({ x: RIGHT - PW, y: py, width: PW, height: PH, color: C.rgb(0.975, 0.98, 0.985), borderColor: C.grey, borderWidth: 0.7, borderDashArray: [3, 3] });
+        P.page.drawText(s, { x: RIGHT - PW + (PW - F.r.widthOfTextAtSize(s, 9)) / 2, y: py + PH / 2 - 3, size: 9, font: F.r, color: C.grey });
+      }
+    }
+    const roomAt = (y) => (snap.photo && P.doc.getPageCount() === 1 && y > py - 4 ? side : RIGHT - M);
+    const flow = (text, size, gap) => String(text).replace(/\r/g, '').split(/\n+/).map(s => s.trim()).filter(Boolean).forEach(par => {
+      let rest = par;
+      while (rest) { const l = P.lines(rest, F.r, size, roomAt(P.y))[0]; P.need(size * 1.38); P.y -= size * 1.38; P.page.drawText(l, { x: M, y: P.y, size, font: F.r, color: C.ink }); rest = rest.split(/\s+/).slice(l.split(' ').length).join(' '); }
+      P.y -= gap;
+    });
+    const room = snap.photo ? side : RIGHT - M;
+    P.text(w(lang, 'title'), { font: F.b, size: 9, color: C.teal, gap: 1, width: room });
+    P.text(name, { font: F.b, size: 23, lh: 1.15, gap: 3, width: room });
+    if (A.headline) P.text(A.headline, { font: F.i, size: 12.5, color: C.teal, gap: 3, width: room });
+    P.text([snap.cls && w(lang, 'cls', { c: snap.cls }), A.email].filter(Boolean).join('   ·   '), { size: 10.5, color: C.grey, gap: 4, width: room });
+    if (A.about) { P.y -= 3; flow(A.about, 11, 5); }
     const pair = (k, v) => {
       if (!v) return;
-      const kw = F.b.widthOfTextAtSize(k + ':  ', 10.5), ls = P.lines(v, F.r, 10.5, RIGHT - M - kw);
+      const kw = F.b.widthOfTextAtSize(k + ':  ', 10.5), ls = P.lines(v, F.r, 10.5, roomAt(P.y) - kw);
       ls.forEach((l, i) => { P.need(15); P.y -= 15; if (!i) P.page.drawText(k + ':', { x: M, y: P.y, size: 10.5, font: F.b, color: C.ink }); P.page.drawText(l, { x: M + kw, y: P.y, size: 10.5, font: F.r, color: C.ink }); });
     };
     pair(w(lang, 'languages'), A.languages); pair(w(lang, 'skills'), A.skills);
+    if (snap.photo && P.doc.getPageCount() === 1) P.y = Math.min(P.y, py - 2);
 
     // one entry: dates in the left column, text on the right, the school's mark after the title
     const COL = 104, TX = M + COL, TW = RIGHT - TX;
@@ -137,5 +169,5 @@ const PFP = (() => {
     }
     return { bytes: await P.save(), pages: n };
   }
-  return { make, examTitle, examScore, period, meta, subject, VERIFY };
+  return { make, photo, examTitle, examScore, period, meta, subject, VERIFY };
 })();

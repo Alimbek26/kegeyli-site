@@ -304,7 +304,7 @@ begin
 end $$;
 revoke all on function public.portfolio_new_code() from public, anon, authenticated;
 
--- p_pick: {items:[ids], exams:[ids], school:[ids], books:[ids], about:bool, contact:bool}. The contents are read here, in the
+-- p_pick: {items:[ids], exams:[ids], school:[ids], books:[ids], about:bool, contact:bool, photo:bool}. The contents are read here, in the
 -- database, never taken from the page. Returned entries cannot be printed; waiting ones are printed without the school's mark.
 create or replace function public.portfolio_issue(p_student uuid, p_name text, p_lang text, p_pick jsonb)
 returns jsonb language plpgsql security definer set search_path = '' as $$
@@ -317,7 +317,7 @@ begin
   end if;
   select st.full_name, cl.name cls into s from public.students st left join public.classes cl on cl.id = st.current_class_id where st.id = p_student;
   a := public.portfolio_auto(p_student);
-  snap := jsonb_build_object('student', s.full_name, 'cls', s.cls,
+  snap := jsonb_build_object('student', s.full_name, 'cls', s.cls, 'photo', coalesce((p_pick ->> 'photo')::boolean, false),
     'items', coalesce((select jsonb_agg(jsonb_build_object('id', i.id, 'kind', i.kind, 'title', i.title, 'org', i.org, 'role', i.role, 'subject', i.subject,
         'level', i.level, 'result', i.result, 'start_on', i.start_on, 'end_on', i.end_on, 'hours_week', i.hours_week, 'description', i.description,
         'link_url', i.link_url, 'ok', i.status = 'confirmed') order by coalesce(i.end_on, i.start_on) desc nulls last, i.id)

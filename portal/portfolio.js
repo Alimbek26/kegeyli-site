@@ -3,7 +3,7 @@
 // Other teachers: only the entries where a student named them. Every change to entries and PDFs goes through database functions.
 const $ = (id) => document.getElementById(id);
 let ME = null, STAFF = false, SID = null, ST = null, ABOUT = null, ITEMS = [], AUTO = { exams: [], school: [], books: [] }, VERS = [], ISS = [], CONF = null;
-let QUEUE = [], LIST = [], F_CLS = '', F_Q = '', PHOTO = '';
+let QUEUE = [], LIST = [], F_CLS = '', F_Q = '', F_NP = false, PHOTO = '', FACES = {};
 const rpc = async (name, args) => { const { data, error } = await sb.rpc(name, args); if (error) throw error; return data; };
 const take = (r) => { if (r.error) throw r.error; return r.data; };
 
@@ -45,7 +45,7 @@ function dlg(html, cls = '') {
 /* ================= one portfolio ================= */
 async function loadOne() {
   if (STAFF && !(await rpc('portfolio_can', { sid: SID }))) throw new Error('not allowed');
-  const s = take(await sb.from('students').select('id, full_name, current_class_id').eq('id', SID).maybeSingle());
+  const s = take(await sb.from('students').select('id, full_name, import_key, current_class_id').eq('id', SID).maybeSingle());
   if (!s) throw new Error('not allowed');
   const [c, a, i, au, v, p, ph] = await Promise.all([
     sb.from('classes').select('id, name').eq('id', s.current_class_id).maybeSingle(),
@@ -53,13 +53,19 @@ async function loadOne() {
     sb.from('portfolio_items').select('*').eq('student_id', SID), rpc('portfolio_auto', { p_student: SID }),
     sb.from('portfolio_versions').select('*').eq('student_id', SID).order('updated_at', { ascending: false }),
     sb.from('portfolio_issues').select('*').eq('student_id', SID).order('issued_at', { ascending: false }),
-    fetch('data/students.json').then(r => r.ok ? r.json() : null).catch(() => null)
+    photoMap()
   ]);
   ST = { id: s.id, full_name: nameCase(s.full_name), cls: c.data?.name || '' };
-  const pub = ph?.students?.[s.full_name]?.ph;
-  PHOTO = pub ? (/^https:\/\//.test(pub) ? pub : '/' + pub) : '';
+  PHOTO = PFC.photoOf(ph, s).big;
   ABOUT = take(a); ITEMS = take(i) || []; AUTO = au || AUTO; VERS = take(v) || []; ISS = take(p) || [];
 }
+let _map = null;
+const photoMap = () => _map ??= fetch('data/students.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).then(j => j?.students || {}).catch(() => ({}));
+// a photo that cannot be loaded gives its place back to the frame / the initials
+document.addEventListener('error', (e) => { const i = e.target; if (i.matches?.('img[data-face]')) i.replaceWith(...faceless(i.dataset.face)); }, true);
+const faceless = (kind) => { const x = document.createElement('template'); x.innerHTML = kind === 'big' ? noPhoto() : esc(kind); return x.content.childNodes; };
+const noPhoto = () => `<span class="po-noph">${icon('user', 40)}<small>${esc(t('po_ph_soon'))}</small></span>`;
+const face = (id, name) => `<span class="avatar po-av">${FACES[id] ? `<img src="${esc(FACES[id])}" alt="" loading="lazy" data-face="${esc(initials(name))}">` : esc(initials(name))}</span>`;
 async function refresh() { await loadOne(); drawOne(); }
 
 function statusChip(x) {
@@ -101,7 +107,7 @@ function drawOne() {
   const A = ABOUT || {};
   $('view').innerHTML = `${STAFF ? `<a class="po-backl" href="portfolio.html#students">${icon('arrowLeft', 16)} ${esc(t('po_back'))}</a>` : ''}
   <section class="po-hero">
-    <div class="po-who"><span class="po-ph">${PHOTO ? `<img src="${esc(PHOTO)}" alt="">` : esc(initials(ST.full_name))}</span>
+    <div class="po-who"><span class="po-ph">${PHOTO ? `<img src="${esc(PHOTO)}" alt="${esc(ST.full_name)}" data-face="big">` : noPhoto()}</span>
       <div><h1>${esc(ST.full_name)}</h1><p class="po-hl">${A.headline ? esc(A.headline) : `<button type="button" data-about>${esc(t('po_headline_empty'))} ${icon('edit', 14)}</button>`}</p>
       <p class="po-stats">${ST.cls ? `<span class="po-cls">${esc(ST.cls)}</span>` : ''}${stat(n('confirmed'), 'po_n_confirmed')}${n('waiting') ? stat(n('waiting'), 'po_n_waiting') : ''}${stat(AUTO.exams.length + AUTO.school.length, 'po_n_certs')}${stat(ITEMS.length - own.length + AUTO.books.length, 'po_n_books')}</p></div></div>
     <div class="po-ring" role="img" aria-label="${pc}% ${esc(t('po_full'))}"><svg viewBox="0 0 84 84" aria-hidden="true"><circle cx="42" cy="42" r="${R}"/><circle class="v" cx="42" cy="42" r="${R}" stroke-dasharray="${(C * pc / 100).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 42 42)"/></svg><b>${pc}%</b><small>${esc(t('po_full'))}</small></div>
@@ -243,8 +249,10 @@ function aboutDlg(focus) {
 }
 
 /* ================= the PDF ================= */
+// the photo belongs to the page, not to the copy in the database: a PDF downloaded again gets the newest one
+const withPhoto = async (snap, opt) => (snap.photo && PHOTO ? { ...opt, photo: await PFP.photo(PHOTO) } : opt);
 async function download(snap, opt, name) {
-  const { bytes } = await PFP.make(snap, opt);
+  const { bytes } = await PFP.make(snap, await withPhoto(snap, opt));
   const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([bytes], { type: 'application/pdf' }));
   a.download = PFC.fileName(snap.student && nameCase(snap.student), name); document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(a.href), 60000);
@@ -277,6 +285,7 @@ function builder() {
     <label class="po-o">${esc(t('po_b_for'))}<input id="bName" maxlength="60" placeholder="${esc(t('po_b_for_ph'))}"><small>${esc(t('po_b_for_tip'))}</small></label>
     <div class="po-o"><span class="po-lbl" id="blL">${esc(t('po_b_lang'))}</span><div class="po-seg" role="group" aria-labelledby="blL">${[['en', 'English'], ['uz', 'O‘zbekcha'], ['ru', 'Русский'], ['kaa', 'Qaraqalpaqsha']].map(([k, n]) => `<button type="button" data-l="${k}">${n}</button>`).join('')}</div><small>${esc(t('po_b_lang_tip'))}</small></div>
     <div class="po-o"><div class="po-allr"><span class="po-lbl">${esc(t('po_b_what'))}</span><button type="button" class="po-lnk" data-all="1">${esc(t('po_b_all'))}</button><button type="button" class="po-lnk" data-all="0">${esc(t('po_b_none'))}</button></div>
+      <label class="po-ck"><input type="checkbox" data-flag="photo"> <span>${esc(t(PHOTO ? 'po_b_photo' : 'po_b_photo_no'))}</span></label>
       ${ABOUT?.about ? `<label class="po-ck"><input type="checkbox" data-flag="about"> <span>${esc(t('po_about'))}</span></label>` : ''}${ABOUT?.email ? `<label class="po-ck"><input type="checkbox" data-flag="contact"> <span>${esc(t('po_b_contact'))}</span></label>` : ''}
       ${groups.map(([k, h, rows]) => `<fieldset><legend>${esc(h)}</legend>${rows.map(([id, n, ok]) => `<label class="po-ck"><input type="checkbox" data-k="${k}" value="${esc(id)}"> <span>${esc(n)}${ok ? '' : ` <small class="po-wt">${icon('clock', 12)} ${esc(t(k === 'exams' ? 'po_s_unver' : 'po_s_waiting'))}</small>`}</span></label>`).join('')}</fieldset>`).join('')}</div></div>
    <div class="po-prev"><div class="po-ph-h"><b>${esc(t('po_b_preview'))}</b> <span id="bPages" role="status"></span></div><div class="po-paper" id="bPaper"><div class="skel"></div></div></div></div>
@@ -299,11 +308,11 @@ function builder() {
     tm = setTimeout(async () => {
       try {
         paper.classList.add('busy');
-        const r = await PFP.make(PFC.snapOf(pick, ST, ABOUT, ITEMS, AUTO), { lang });
+        const sn = PFC.snapOf(pick, ST, ABOUT, ITEMS, AUTO), r = await PFP.make(sn, await withPhoto(sn, { lang }));
         if (my !== run || !d.open) return;
         q('#bPages').textContent = t(r.pages > 2 ? 'po_b_long' : 'po_b_pages', { n: r.pages }); q('#bPages').classList.toggle('warn', r.pages > 2);
         await paint(r.bytes, paper, () => my === run && d.open);
-      } catch (e) { console.warn(e); if (my === run) paper.innerHTML = emptyState('alert', t('po_e_pdf')); }
+      } catch (e) { console.warn(e); if (my === run) paper.innerHTML = emptyState('alert', t(/photo|fetch/i.test(e.message) && pick.photo && PHOTO ? 'po_b_photo_err' : 'po_e_pdf')); }
       if (my === run) paper.classList.remove('busy');
     }, 250);
   };
@@ -317,7 +326,7 @@ function builder() {
   d.addEventListener('click', (e) => {
     const b = e.target.closest('[data-l],[data-all],[data-v]'); if (!b) return;
     if (b.dataset.l) lang = b.dataset.l;
-    else if (b.dataset.all) { const f = { about: pick.about, contact: pick.contact }; pick = { ...(b.dataset.all === '1' ? PFC.defaultPick(ITEMS, AUTO, ABOUT) : { items: [], exams: [], school: [], books: [] }), ...f }; }
+    else if (b.dataset.all) { const f = { about: pick.about, contact: pick.contact, photo: pick.photo }; pick = { ...(b.dataset.all === '1' ? PFC.defaultPick(ITEMS, AUTO, ABOUT) : { items: [], exams: [], school: [], books: [] }), ...f }; }
     else { const v = VERS.find(x => x.id === +b.dataset.v); pick = PFC.cleanPick(v.pick, ITEMS, AUTO); lang = v.lang; q('#bName').value = v.name; all('[data-v]').forEach(x => x.classList.toggle('on', x === b)); }
     sync();
   });
@@ -325,7 +334,7 @@ function builder() {
     const go = q('#bGo'), name = q('#bName').value.trim() || 'Portfolio', lg = lang, pk = pick;
     go.disabled = true; go.textContent = t('po_b_work');
     let r;
-    try { await LD.tools(); r = await rpc('portfolio_issue', { p_student: SID, p_name: name, p_lang: lg, p_pick: pk }); }
+    try { await LD.tools(); if (pk.photo && PHOTO) await PFP.photo(PHOTO); r = await rpc('portfolio_issue', { p_student: SID, p_name: name, p_lang: lg, p_pick: pk }); }
     catch (e) { console.warn(e); toast(String(e?.message || '').includes('portfolio') ? errText(e) : t('po_e_pdf'), 'err'); go.disabled = false; go.innerHTML = `${icon('download', 17)} ${esc(t('po_b_go'))}`; return; }
     const opt = { lang: lg, code: r.code, issued: r.issued };
     // keep the choice under its name (the same name is replaced)
@@ -343,7 +352,12 @@ function builder() {
 }
 
 /* ================= teachers, counsellor, admins ================= */
-async function loadStaff() { [QUEUE, LIST] = await Promise.all([rpc('portfolio_queue'), rpc('portfolio_students')]); QUEUE = QUEUE || []; LIST = LIST || []; }
+async function loadStaff() {
+  let map, keys;
+  [QUEUE, LIST, map, keys] = await Promise.all([rpc('portfolio_queue'), rpc('portfolio_students'), photoMap(), fetchAll(() => sb.from('students').select('id, full_name, import_key').eq('status', 'studying').order('id'))]);
+  QUEUE = QUEUE || []; LIST = LIST || [];
+  FACES = Object.fromEntries((keys.data || []).map(s => [s.id, PFC.photoOf(map, s).small]));
+}
 function drawStaff() {
   const tabs = [['check', QUEUE.length]].concat(LIST.length ? [['students', 0]] : []);
   let k = location.hash.slice(1); if (!tabs.some(x => x[0] === k)) k = 'check';
@@ -354,7 +368,7 @@ function drawStaff() {
 function drawQueue() {
   const by = new Map(); QUEUE.forEach(r => { if (!by.has(r.student_id)) by.set(r.student_id, []); by.get(r.student_id).push(r); });
   const mine = new Set(LIST.map(x => x.student_id));
-  $('tab').innerHTML = by.size ? [...by.values()].map(rows => `<section class="card po-sec"><div class="po-sec-h"><h2>${esc(nameCase(rows[0].full_name))} <small>${esc(rows[0].class_name || '')}</small></h2>${mine.has(rows[0].student_id) ? `<a class="po-lnk" href="portfolio.html?id=${rows[0].student_id}">${esc(t('po_open'))} ${icon('arrowRight', 13)}</a>` : ''}</div>
+  $('tab').innerHTML = by.size ? [...by.values()].map(rows => `<section class="card po-sec"><div class="po-sec-h">${face(rows[0].student_id, nameCase(rows[0].full_name))}<h2>${esc(nameCase(rows[0].full_name))} <small>${esc(rows[0].class_name || '')}</small></h2>${mine.has(rows[0].student_id) ? `<a class="po-lnk" href="portfolio.html?id=${rows[0].student_id}">${esc(t('po_open'))} ${icon('arrowRight', 13)}</a>` : ''}</div>
     <ul class="po-list">${rows.map(({ item: x }) => entryHtml({ ...x, status: 'waiting' }, `<button type="button" class="btn sm" data-ok="${x.id}">${icon('check', 14)} ${esc(t('po_c_ok'))}</button><button type="button" class="btn ghost sm" data-ret="${x.id}">${esc(t('po_c_back'))}</button>`)
       .replace(/<span class="po-st po-wait">.*?<\/span>/s, `<span class="po-st po-kind">${icon(PFC.ICON[x.kind], 13)} ${esc(t('po_k_' + x.kind))}</span>${x.proof_file ? '' : `<span class="po-st po-wait">${icon('alert', 13)} ${esc(t('po_c_noproof'))}</span>`}`)).join('')}</ul></section>`).join('')
     : `<div class="card">${emptyState('check', t('po_c_none'))}</div>`;
@@ -378,13 +392,15 @@ function returnDlg(id) {
 function drawList() {
   const cls = [...new Set(LIST.map(x => x.class_name))];
   $('tab').innerHTML = `<div class="po-flt"><div class="search"><span>${icon('search', 16)}</span><input id="fq" type="search" placeholder="${esc(t('po_search'))}" aria-label="${esc(t('po_search'))}" value="${esc(F_Q)}"></div>
-    ${cls.length > 1 ? `<select id="fc" aria-label="${esc(t('po_all_classes'))}"><option value="">${esc(t('po_all_classes'))}</option>${cls.map(c => `<option ${c === F_CLS ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select>` : ''}</div><div class="card po-tblc" id="rows"></div>`;
+    ${cls.length > 1 ? `<select id="fc" aria-label="${esc(t('po_all_classes'))}"><option value="">${esc(t('po_all_classes'))}</option>${cls.map(c => `<option ${c === F_CLS ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select>` : ''}<button type="button" class="chip${F_NP ? ' on' : ''}" id="fn" aria-pressed="${F_NP}"></button></div><div class="card po-tblc" id="rows"></div>`;
   const key = (s) => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/ı/g, 'i');
   const rows = () => {
-    const l = LIST.filter(x => (!F_CLS || x.class_name === F_CLS) && key(x.full_name).includes(key(F_Q)));
-    $('rows').innerHTML = l.length ? `<ul class="po-stu">${l.map(x => `<li><a href="portfolio.html?id=${x.student_id}"><span class="avatar sm">${esc(initials(nameCase(x.full_name)))}</span><span class="n"><b>${esc(nameCase(x.full_name))}</b><small>${esc(x.class_name)}${x.has_account ? '' : ' · ' + esc(t('po_noacc'))}</small></span>
+    const all = LIST.filter(x => (!F_CLS || x.class_name === F_CLS) && key(x.full_name).includes(key(F_Q))), np = all.filter(x => !FACES[x.student_id]), l = F_NP ? np : all;
+    $('fn').textContent = `${t('po_nophoto')}: ${np.length}`; $('fn').classList.toggle('on', F_NP); $('fn').setAttribute('aria-pressed', F_NP);
+    $('rows').innerHTML = l.length ? `<ul class="po-stu">${l.map(x => `<li><a href="portfolio.html?id=${x.student_id}">${face(x.student_id, nameCase(x.full_name))}<span class="n"><b>${esc(nameCase(x.full_name))}</b><small>${esc(x.class_name)}${x.has_account ? '' : ' · ' + esc(t('po_noacc'))}</small></span>
       <span class="c"><b>${x.entries}</b><small>${esc(t('po_th_entries'))}</small></span><span class="c"><b>${x.confirmed}</b><small>${esc(t('po_n_confirmed'))}</small></span><span class="c"><b>${x.exams}</b><small>${esc(t('po_th_exams'))}</small></span><span class="c"><b>${x.pdfs}</b><small>PDF</small></span></a></li>`).join('')}</ul>` : emptyState('search', t('po_s_none'));
   };
+  $('fn').onclick = () => { F_NP = !F_NP; rows(); };
   $('fq').oninput = (e) => { F_Q = e.target.value; rows(); };
   if ($('fc')) $('fc').onchange = (e) => { F_CLS = e.target.value; rows(); };
   rows();

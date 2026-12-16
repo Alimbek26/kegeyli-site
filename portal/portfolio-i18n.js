@@ -18,6 +18,11 @@ Object.assign(TR, {
   po_n_certs: L('sertifikat', 'certificates', 'sertifikat', 'сертификаты'),
   po_n_books: L('kitap', 'books', 'kitob', 'книги'),
   po_headline_empty: L('Ózińdi bir qatar menen tanıstır', 'Introduce yourself in one line', 'O‘zingni bir qator bilan tanishtir', 'Представься одной строкой'),
+  po_ph_soon: L('Súwret ushın orın', 'Photo to be added', 'Rasm uchun joy', 'Место для фото'),
+  po_b_photo: L('Súwret', 'Photo', 'Rasm', 'Фото'),
+  po_b_photo_no: L('Súwret ushın bos orın (3×4)', 'Empty space for a photo (3×4)', 'Rasm uchun bo‘sh joy (3×4)', 'Пустое место для фото (3×4)'),
+  po_nophoto: L('Súwreti joqlar', 'No photo yet', 'Rasmi yo‘qlar', 'Без фото'),
+  po_b_photo_err: L('Súwret júklenbedi. Internetti tekserip, qayta urınıp kór.', 'The photo could not be loaded. Check the internet and try again.', 'Rasm yuklanmadi. Internetni tekshirib, qayta urinib ko‘r.', 'Не удалось загрузить фото. Проверь интернет и попробуй ещё раз.'),
   // next steps
   po_next: L('Keyingi qádem', 'Next step', 'Keyingi qadam', 'Следующий шаг'),
   po_st_headline: L('Ózińdi bir qatar menen tanıstır', 'Introduce yourself in one line', 'O‘zingni bir qator bilan tanishtir', 'Представься одной строкой'),

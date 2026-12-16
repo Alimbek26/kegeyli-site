@@ -2,6 +2,13 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-16 (14): Photos in the student portfolio
+- The portfolio page, the list for staff and the PDF show the student's photo (the same 3:4 portraits as the website, so new photos appear by
+  themselves after the site is rebuilt). Without a photo: a frame "Photo to be added" on the page and an empty 3×4 frame in the PDF. The photo can be
+  switched off for a PDF. The staff list has a button "No photo yet: N".
+- `portal/data/students.json` has the portrait address in `pp`; `portfolio_issue()` in sql/93 keeps the choice `photo`.
+- **How to check:** Portfolio → Students → open a 7-A student: the photo is there; Make a PDF shows it at the top right.
+
 ## 2026-12-16 (13): Student portfolio with PDF export
 - New portal page **Portfolio** (`portal/portfolio.html`, database `portal/sql/93-portfolio.sql`). Students add olympiads, projects, clubs,
   volunteering, leadership, sport/arts/courses and books; exam certificates, school certificates and returned library books come in by

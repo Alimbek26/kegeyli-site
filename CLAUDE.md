@@ -396,6 +396,8 @@ the database schema or deleting data. Never commit secrets. Keep CHANGELOG.md up
   student's browser, so `portfolio_issue` keeps its own snapshot and the public `portfolio_verify()` → website `_src/portverify.py`
   (verify/portfolio/, alias `PTV`, prefix `pv-`, reuses `lv-` styles) shows the confirmed entries from it; never trust contents sent by the page.
   School certificates are found by name (`portfolio_name_key`) only when one pupil has that name. `SUBJ` in portfolio-pdf.js is read by portverify.py.
+  Photos: `ph` (square) / `pp` (3:4) in portal/data/students.json, found with `PFC.photoOf()` (also by the name in `import_key`); `PFP.photo()` turns the
+  WebP into a JPEG for the PDF (R2 allows kegeyliqm.uz by CORS); no photo = dashed frame. Not part of the checked snapshot, only the choice `photo` is.
 - **Phone journal** (Dec 2026): `portal/ejournal.html`/`ejournal.js` (labels `ejournal-i18n.js`, prefix `ej_`; styles `ejournal.css`, prefix
   `ej-`; invented class `ejournal-demo.js` for `?demo=1`). Stands apart from the portal login: teachers sign in with PIIMA through the
   journal server `https://jurnal.kegeyliqm.uz` (`API` in ejournal.js; code `jurnal_api.py`, installer `jurnal_api_ornatish.sh`, test
