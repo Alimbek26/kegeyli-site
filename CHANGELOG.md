@@ -2,6 +2,18 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-16 (21): University finder
+- New tab **Universitet izlew** in Universities, for students and for staff who counsel: search by name, city or country; filter by country,
+  subject, yearly tuition, scholarship, own IELTS and own SAT. The nearest open deadline is on top. A university whose cost or scores we do not
+  know is shown in a separate part, never hidden as "no".
+- "Dizimime qosıw" opens the usual form with the deadline, link and documents filled in. Staff choose the student first.
+- 20 universities abroad (South Korea 2, Kazakhstan 5, Türkiye 3, China 2, Hungary 6, India 2). 14 were checked on official pages on this day and
+  carry that date; 6 say "not yet checked". Notes are in Karakalpak. Uzbek universities got a city and subjects (from the official programme list).
+- Admins edit the new fields in Universitetler → pencil. Dollar amounts are rough (`USD_RATE` in universities.js, look once a year).
+- Database: `portal/sql/97-university-finder.sql` (new columns on `universities`, 20 new rows; nothing deleted; already run).
+- **How to check:** Universities → Universitet izlew → Vengriya + Tolıq grant → "+" → the deadline 15 January 2027 is already in the form.
+  Tests: `portal/tests/rls/97-university-finder.sql` (in run.sh), `python3 portal/tests/ui/check_uni_finder.py`.
+
 ## 2026-12-16 (20): Registration without a school join code
 - When the admin has left the join code empty, registration (and "finish registration" after Google) no longer stops people with "wrong code":
   as soon as they choose a class or press the button without a code, the code box disappears and they go on.

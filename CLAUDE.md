@@ -72,7 +72,9 @@ the database schema or deleting data. Never commit secrets. Keep CHANGELOG.md up
 - **University tracker** (`portal/universities.js`, labels `uni-i18n.js` prefix `un_`, styles `un-`; sql/27): tab `#start` = 11th grade without an
   application (`notStarted()`; staff read all pupils but applications only of the own class, so it is limited to `HEADS`), tab `#unis` = details per
   university (`portal/sql/96-university-info.sql`, admins write, `hasInfo()` = columns exist). Document lists: `universities.docs` → `CHECK_UZ`
-  (`isUz(country)`) → `CHECK_DEFAULT`, chosen in `checkTpl()`. Addresses `#s<uuid>` / `#a<id>` are matched exactly: tab names may start with s or a.
+  (`isUz(country)`) → `CHECK_DEFAULT`, chosen in `checkTpl()`. Tab `#find` (everybody who counsels + students; `viewFind`, `findMatch` = yes | no | unknown,
+  labels `un_f_*`/`un_sj_*`/`un_lg_*`/`un_co_*`) reads the columns of `portal/sql/97-university-finder.sql` (`hasFind()`; subject and language ids are in its checks AND in
+  universities.js; 97 replaces `uni_info_guard()`: re-run 97 after 96). Never fill a deadline or `info_checked_on` without opening the official page. Test `check_uni_finder.py`. Addresses `#s<uuid>` / `#a<id>` are matched exactly: tab names may start with s or a.
 - **Recommendation letters**: portal `letters.html`/`letters.js` (labels `letters-i18n.js`, prefix `lt_`; styles `letters.css`,
   prefix `lt-`), database `uni_letters` from sql/27 extended by `portal/sql/45-letters.sql` (brag sheet, application_ids,
   number `KQM-RL-YYYY-NNNN`, 12-sign `verify_code`, `file_sha256`, withdraw). File, code and withdrawn change only through

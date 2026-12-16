@@ -17,6 +17,7 @@ const CHECK_UZ = ['uzreg', 'passport', 'attestat', 'uzcert', 'uzpermit'];
 const isUz = (country) => /^[ou]zbeki?st/.test(normName(country));
 const checkTpl = (u) => (Array.isArray(u?.docs) && u.docs.length ? u.docs : (isUz(u?.country) ? CHECK_UZ : CHECK_DEFAULT).map(k => ({ k }))).map(x => (x.k ? { k: x.k, done: false } : { t: x.t, done: false }));
 const hasInfo = () => Object.values(UNIS).some(u => 'info_checked_on' in u);   // false until sql/96 has been run
+const hasFind = () => Object.values(UNIS).some(u => 'subjects' in u);           // false until sql/97 has been run
 const httpUrl = (v) => (v && !/^https?:\/\//i.test(v) ? 'https://' + v : v);
 const START_GRADE = 11;
 const CURRENCIES = ['USD', 'EUR', 'GBP', 'KRW', 'UZS', 'TRY', 'RUB', 'KZT', 'CNY', 'JPY', 'HUF', 'MYR'];
@@ -71,7 +72,8 @@ async function load() {
 /* ---------------- routing ---------------- */
 function route() {
   const h = location.hash.slice(1);
-  const tabs = STAFF ? (COUNSEL ? ['overview', ...(startPool().length ? ['start'] : []), 'students', 'unis', 'letters', 'report'] : ['letters']) : ['mine', 'letters'];
+  const find = hasFind() ? ['find'] : [];
+  const tabs = STAFF ? (COUNSEL ? ['overview', ...(startPool().length ? ['start'] : []), 'students', ...find, 'unis', 'letters', 'report'] : ['letters']) : ['mine', ...find, 'letters'];
   const one = /^s[0-9a-f-]{36}$/i.test(h), app1 = /^a\d+$/.test(h);   // one student / one application (not the tabs "start", "students")
   let tab = one && STAFF && COUNSEL ? 'students' : app1 ? (STAFF ? 'students' : 'mine') : (tabs.includes(h) ? h : tabs[0]);
   $('sub').textContent = t(STAFF ? 'un_sub_staff' : 'un_sub_student');
@@ -87,6 +89,7 @@ function route() {
   if (tab === 'overview') return viewOverview();
   if (tab === 'students') return one ? viewStudent(h.slice(1)) : viewStudents();
   if (tab === 'start') return viewStart();
+  if (tab === 'find') return viewFind();
   if (tab === 'unis') return viewUnis();
   if (tab === 'report') return viewReport();
 }
@@ -113,7 +116,7 @@ function viewStudent(sid) {
 }
 function listHtml(sid) {
   const mine = allApps().filter(a => a.student_id === sid);
-  if (!mine.length) return `<div class="card un-empty">${emptyState('globe', t(STAFF ? 'un_empty_staff' : 'un_empty_mine'))}<p class="muted small">${esc(t('un_cat_help'))}</p></div>`;
+  if (!mine.length) return `<div class="card un-empty">${emptyState('globe', t(STAFF ? 'un_empty_staff' : 'un_empty_mine'))}${hasFind() ? `<p><a class="btn ghost" href="#find">${icon('search', 16)} ${esc(t('un_tab_find'))}</a></p>` : ''}<p class="muted small">${esc(t('un_cat_help'))}</p></div>`;
   const cat = { reach: 0, match: 0, safety: 0 };
   mine.filter(a => !['rejected', 'withdrawn'].includes(a.stage)).forEach(a => { if (a.category) cat[a.category]++; });
   const soon = mine.filter(a => GROUPS.plan.includes(a.stage) && a.deadline && daysTo(a.deadline) >= 0).sort((x, y) => x.deadline.localeCompare(y.deadline)).slice(0, 4);
@@ -171,7 +174,7 @@ function icsDeadlines(list, who) {
 
 /* ---------------- add / edit an application ---------------- */
 function ckLabel(x) { return x.k ? t('un_ck_' + x.k) : x.t; }
-async function openApp(sid, app) {
+async function openApp(sid, app, uni) {   // uni = chosen in the finder, only for a new application
   const a = app || { stage: 'considering', round: 'regular', checklist: checkTpl(null), intake_year: new Date().getMonth() >= 8 ? new Date().getFullYear() + 1 : new Date().getFullYear() };
   const d = document.createElement('dialog');
   d.className = 'un-dlg';
@@ -258,6 +261,7 @@ async function openApp(sid, app) {
     d.querySelector('#fCk').insertAdjacentHTML('beforeend', ckRow({ t: v, done: false }, Date.now())); d.querySelector('#fCkNew').value = '';
   };
   if (app) fillUni();
+  else if (uni) { d.querySelector('#fUni').value = uniLabel(uni); d.querySelector('#fUni').dispatchEvent(new Event('change')); }
   d.querySelector('#fCkNew').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); d.querySelector('#fCkAdd').click(); } });
   d.querySelector('#fCk').addEventListener('click', (e) => { const b = e.target.closest('[data-rm]'); if (b) b.closest('.un-ck-row').remove(); });
   if (d.querySelector('#fDel')) d.querySelector('#fDel').onclick = async () => {
@@ -312,7 +316,7 @@ function filters(withYear = true) {
 }
 function viewOverview() {
   $('acts').innerHTML = `<button class="btn ghost" id="icsBtn">${icon('calendar', 16)} ${esc(t('un_ics'))}</button><button class="btn" id="addFor">${icon('plus', 17)} ${esc(t('un_add_for'))}</button>`;
-  $('addFor').onclick = addForStudent;
+  $('addFor').onclick = () => addForStudent();
   const F = filters(); const list = F.apply(APPS);
   $('icsBtn').onclick = () => icsDeadlines(list, '');
   const students = new Set(list.map(a => a.student_id));
@@ -336,17 +340,17 @@ function viewOverview() {
   F.bind(viewOverview);
   $('view').querySelectorAll('[data-app]').forEach(b => b.onclick = () => { const a = APPS.find(x => x.id === +b.dataset.app); openApp(a.student_id, a); });
 }
-async function addForStudent() {
+async function addForStudent(uni) {
   const d = document.createElement('dialog'); d.className = 'un-dlg';
   const opts = Object.values(STUDENTS).filter(s => s.status === 'studying').sort((a, b) => (UCLS[b.current_class_id]?.name || '').localeCompare(UCLS[a.current_class_id]?.name || '', undefined, { numeric: true }) || a.full_name.localeCompare(b.full_name));
   d.innerHTML = `<form><div class="un-dlg-h"><h2>${icon('user', 18)} ${esc(t('un_choose_student'))}</h2><button type="button" class="iconbtn" data-x>${icon('x', 18)}</button></div>
     <input id="sPick" list="sList" autocomplete="off" placeholder="${esc(t('gs_ph'))}"><datalist id="sList">${opts.map(s => `<option value="${esc(s.full_name + ' — ' + (UCLS[s.current_class_id]?.name || ''))}">`).join('')}</datalist>
-    <div class="un-dlg-f"><span></span><div><button type="submit" class="btn">${esc(t('un_open_list'))}</button></div></div></form>`;
+    <div class="un-dlg-f"><span></span><div><button type="submit" class="btn">${esc(t(uni ? 'un_add' : 'un_open_list'))}</button></div></div></form>`;
   document.body.appendChild(d); d.showModal();
   const close = () => { d.close(); d.remove(); };
   d.querySelector('[data-x]').onclick = close; d.addEventListener('cancel', (e) => { e.preventDefault(); close(); });
   d.querySelector('form').onsubmit = (e) => { e.preventDefault(); const v = d.querySelector('#sPick').value; const s = opts.find(x => v === x.full_name + ' — ' + (UCLS[x.current_class_id]?.name || '')) || opts.find(x => normName(x.full_name) === normName(v.split(' — ')[0]));
-    if (!s) return; close(); location.hash = '#s' + s.id; setTimeout(() => openApp(s.id, null), 80); };
+    if (!s) return; close(); if (uni) return openApp(s.id, null, uni); location.hash = '#s' + s.id; setTimeout(() => openApp(s.id, null), 80); };
   d.querySelector('#sPick').focus();
 }
 
@@ -373,6 +377,87 @@ function viewStart() {
   $('goC').onchange = () => { START_F.c = $('goC').value; viewStart(); };
   $('goAcc').onchange = () => { START_F.acc = $('goAcc').checked; viewStart(); };
   $('view').querySelectorAll('[data-go]').forEach(b => b.onclick = () => openApp(b.dataset.go, null));
+}
+
+/* ---------------- everybody: find a university (sql/97) ---------------- */
+const UNI_SUBJ = ['it', 'eng', 'sci', 'med', 'biz', 'law', 'hum', 'soc', 'art', 'agr', 'edu'];
+const LANG_IDS = ['en', 'ru', 'uz', 'kaa', 'kk', 'tr', 'ko', 'zh', 'hu', 'de'];
+const COSTS = [3000, 5000, 10000, 20000], IELTS_OPT = [5, 5.5, 6, 6.5, 7, 7.5], SAT_OPT = [1000, 1100, 1200, 1300, 1400, 1500];
+// Rough US dollars for ONE unit, only to compare yearly costs in the filter and for the "about … USD" text. Look at them once a year.
+const USD_RATE = { USD: 1, EUR: 1.1, GBP: 1.3, KRW: 0.0007, UZS: 0.00008, TRY: 0.024, RUB: 0.012, KZT: 0.0019, CNY: 0.14, JPY: 0.0065, HUF: 0.0028, MYR: 0.23 };
+const costUsd = (u) => (u.cost_year == null ? null : USD_RATE[u.cost_currency] ? Number(u.cost_year) * USD_RATE[u.cost_currency] : null);
+const COUNTRY_IDS = { 'south korea': 'kr', korea: 'kr', turkey: 'tr', 'türkiye': 'tr', kazakhstan: 'kz', china: 'cn', hungary: 'hu', india: 'in' };
+const countryId = (c) => (isUz(c) ? 'uz' : COUNTRY_IDS[String(c || '').trim().toLowerCase()] || null);
+const countryName = (c) => { const i = countryId(c); return i ? t('un_co_' + i) : c; };
+const countryKey = (c) => countryId(c) || String(c || '').trim().toLowerCase();
+const FIND0 = { q: '', c: '', s: '', cost: '', sch: '', ielts: '', sat: '' };
+let FIND = (() => { try { return { ...FIND0, ...JSON.parse(sessionStorage.getItem('un-find') || '{}') }; } catch { return { ...FIND0 }; } })();
+// 'yes' | 'no' | 'unknown': a university whose cost, scholarship or scores the school does not know is shown apart, never hidden as "no"
+function findMatch(u, f) {
+  if (f.q) {
+    const hay = normName([u.name, u.city, u.country, countryName(u.country)].filter(Boolean).join(' '));
+    if (!normName(f.q).split(' ').every(w => hay.includes(w))) return 'no';
+  }
+  if (f.c && countryKey(u.country) !== f.c) return 'no';
+  const res = [];
+  if (f.s) res.push(u.subjects?.length ? u.subjects.includes(f.s) : null);
+  if (f.cost) res.push(costUsd(u) == null ? null : costUsd(u) <= +f.cost);
+  if (f.sch) res.push(u.scholarship ? (f.sch === 'full' ? u.scholarship === 'full' : u.scholarship !== 'none') : null);
+  if (f.ielts) res.push(u.ielts_min == null ? null : Number(u.ielts_min) <= +f.ielts);
+  if (f.sat) res.push(u.sat_min == null ? null : u.sat_min <= +f.sat);
+  return res.includes(false) ? 'no' : res.includes(null) ? 'unknown' : 'yes';
+}
+function findCard(u) {
+  const mine = !STAFF && APPS.some(a => a.student_id === MY_SID && a.university_id === u.id);
+  const open = u.deadline && daysTo(u.deadline) >= 0, usd = costUsd(u);
+  const row = (k, v) => (v ? `<div><dt>${esc(k)}</dt><dd>${v}</dd></div>` : '');
+  const more = [row(t('un_f_sch_about'), esc(u.scholarship_note || '')), row(t('un_i_tests'), esc(u.tests || '')), row(t('un_ck_fee'), esc(u.fee || '')), row(t('un_i_docs_short'), esc(docNames(u))), row(t('un_notes'), esc(u.info_note || ''))].join('');
+  const link = u.website || u.apply_url;
+  return `<article class="card un-fc"><div class="un-card-h"><b>${esc(u.name)}</b></div>
+    <small class="muted">${esc([countryName(u.country), u.city].filter(Boolean).join(', '))}${u.study_langs?.length ? ' · ' + esc(u.study_langs.map(l => t('un_lg_' + l)).join(', ')) : ''}</small>
+    <div class="un-tags">${open ? `<span class="un-dl ${dlClass(u.deadline)}">${icon('clock', 12)} ${esc(fmtDate(u.deadline))} · ${esc(dlText(u.deadline))}</span>` : ''}
+      ${['full', 'partial'].includes(u.scholarship) ? `<span class="un-sch">${icon('award', 12)} ${esc(t('un_f_sch_' + u.scholarship))}</span>` : ''}</div>
+    <dl>${row(t('un_f_cost'), u.cost_year == null ? '' : `${esc(t('un_f_from', { n: money(u.cost_year, u.cost_currency) }))}${u.cost_currency !== 'USD' && usd != null ? ` <span class="muted">≈ ${esc(money(Math.round(usd / 100) * 100, 'USD'))}</span>` : ''}`)}
+      ${row(t('un_f_scores'), esc([u.ielts_min != null ? 'IELTS ' + Number(u.ielts_min).toFixed(1) : '', u.sat_min != null ? 'SAT ' + u.sat_min : ''].filter(Boolean).join(' · ')))}
+      ${row(t('un_f_subj'), esc((u.subjects || []).map(s => t('un_sj_' + s)).join(', ')))}</dl>
+    ${more ? `<details><summary>${esc(t('un_f_more'))}</summary><dl>${more}</dl></details>` : ''}
+    <div class="un-fc-f"><div>${checkedHtml(u)}${link ? `<a href="${esc(link)}" target="_blank" rel="noopener">${esc(t('un_i_site'))}</a>` : ''}</div>
+      ${mine ? `<span class="un-chk">${icon('check', 14)} ${esc(t('un_f_mine'))}</span>` : `<button class="btn sm" data-pick="${u.id}" aria-label="${esc(t(STAFF ? 'un_add_for' : 'un_f_add') + ': ' + u.name)}">${icon('plus', 15)} ${esc(t(STAFF ? 'un_add_for' : 'un_f_add'))}</button>`}</div></article>`;
+}
+function viewFind() {
+  const all = Object.values(UNIS);
+  const cn = {}; all.forEach(u => { cn[countryKey(u.country)] = countryName(u.country); });
+  const sel = (id, label, opts) => `<label>${esc(t(label))}<select data-f="${id}"><option value="">${esc(t('un_f_any'))}</option>${opts.map(([v, n]) => `<option value="${esc(v)}" ${String(v) === FIND[id] ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select></label>`;
+  $('view').innerHTML = `<div class="card un-find"><label class="un-find-q">${esc(t('un_f_q'))}<input type="search" data-f="q" value="${esc(FIND.q)}" placeholder="${esc(t('un_f_q_ph'))}" autocomplete="off"></label>
+      ${sel('c', 'un_country', Object.entries(cn).sort((a, b) => a[1].localeCompare(b[1])))}
+      ${sel('s', 'un_f_subj', UNI_SUBJ.map(s => [s, t('un_sj_' + s)]))}
+      ${sel('cost', 'un_f_cost', COSTS.map(c => [c, t('un_f_upto', { n: money(c, 'USD') })]))}
+      ${sel('sch', 'un_scholarship', [['any', t('un_f_sch_any')], ['full', t('un_f_sch_full')]])}
+      ${sel('ielts', 'un_f_ielts', IELTS_OPT.map(x => [x, x.toFixed(1)]))}
+      ${sel('sat', 'un_f_sat', SAT_OPT.map(x => [x, x]))}</div>
+    <div id="findRes"></div><p class="muted small un-find-tip">${esc(t('un_f_tip'))}</p>`;
+  const draw = () => {
+    const f = FIND, hit = { yes: [], no: [], unknown: [] };
+    all.forEach(u => hit[findMatch(u, f)].push(u));
+    // open deadlines first (the nearest on top), then universities we know more about, then by name
+    const key = (u) => (u.deadline && daysTo(u.deadline) >= 0 ? u.deadline : u.info_checked_on ? '9998' : '9999');
+    const sort = (l) => l.sort((a, b) => key(a).localeCompare(key(b)) || a.name.localeCompare(b.name));
+    const any = Object.values(f).some(Boolean);
+    $('findRes').innerHTML = `<div class="un-find-n"><b role="status">${esc(t('un_f_n', { n: hit.yes.length }))}</b>${any ? `<button class="btn ghost sm" id="findClr">${icon('x', 14)} ${esc(t('un_f_clear'))}</button>` : ''}</div>
+      ${hit.yes.length ? `<div class="un-cards un-fcs">${sort(hit.yes).map(findCard).join('')}</div>` : `<div class="card">${emptyState('search', t('un_f_none'))}</div>`}
+      ${hit.unknown.length ? `<section class="un-group un-unk"><h3>${esc(t('un_f_unknown'))} <span class="muted">${hit.unknown.length}</span></h3><p class="muted small">${esc(t('un_f_unknown_h'))}</p><div class="un-cards un-fcs">${sort(hit.unknown).map(findCard).join('')}</div></section>` : ''}`;
+    if ($('findClr')) $('findClr').onclick = () => { FIND = { ...FIND0 }; sessionStorage.removeItem('un-find'); viewFind(); };
+    $('findRes').querySelectorAll('[data-pick]').forEach(b => b.onclick = () => {
+      const u = UNIS[b.dataset.pick];
+      if (STAFF) return addForStudent(u);
+      if (!MY_SID) return toast(t('un_not_linked'), 'err');
+      openApp(MY_SID, null, u);
+    });
+  };
+  $('view').querySelectorAll('[data-f]').forEach(el => el.addEventListener(el.tagName === 'SELECT' ? 'change' : 'input', () => {
+    FIND[el.dataset.f] = el.value; try { sessionStorage.setItem('un-find', JSON.stringify(FIND)); } catch { /* private window */ } draw();
+  }));
+  draw();
 }
 
 /* ---------------- staff: universities and what we know about them (sql/96) ---------------- */
@@ -412,6 +497,14 @@ function openUni(u) {
       ${f('uTests', 'un_i_tests', x.tests, `maxlength="400" placeholder="${esc(t('un_i_tests_ph'))}"`)}${f('uFee', 'un_ck_fee', x.fee, `maxlength="120" placeholder="${esc(t('un_i_fee_ph'))}"`)}
       <fieldset class="un-wide un-ck un-need"><legend>${esc(t('un_i_docs'))}</legend><div id="uCk">${all.map((c, i) => ckRow(c, i)).join('')}</div>
         <div class="un-ck-add"><input id="uCkNew" maxlength="80" placeholder="${esc(t('un_ck_add'))}"><button type="button" class="btn ghost sm" id="uCkAdd" aria-label="${esc(t('un_ck_add'))}">${icon('plus', 14)}</button></div></fieldset>
+      ${hasFind() ? `<fieldset class="un-wide un-finder"><legend>${esc(t('un_f_legend'))}</legend>
+        <div class="un-sjs">${UNI_SUBJ.map(s => `<label><input type="checkbox" data-sj="${s}" ${x.subjects?.includes(s) ? 'checked' : ''}> ${esc(t('un_sj_' + s))}</label>`).join('')}</div>
+        <div class="un-f">${f('uCost', 'un_f_cost_in', x.cost_year, 'type="number" min="0" step="1"')}
+          <label>${esc(t('un_currency'))}<select id="uCur">${CURRENCIES.map(c => `<option ${c === (x.cost_currency || 'USD') ? 'selected' : ''}>${c}</option>`).join('')}</select></label>
+          <label>${esc(t('un_scholarship'))}<select id="uSch"><option value="">${esc(t('un_f_dk'))}</option>${['full', 'partial', 'none'].map(v => `<option value="${v}" ${v === x.scholarship ? 'selected' : ''}>${esc(t('un_f_sch_' + v))}</option>`).join('')}</select></label>
+          ${f('uSchN', 'un_f_sch_about', x.scholarship_note, 'maxlength="400"')}
+          ${f('uIelts', 'un_f_ielts_min', x.ielts_min, 'type="number" min="1" max="9" step="0.5"')}${f('uSat', 'un_f_sat_min', x.sat_min, 'type="number" min="400" max="1600" step="10"')}</div>
+        <p class="muted small">${esc(t('un_f_langs'))}</p><div class="un-sjs">${LANG_IDS.map(l => `<label><input type="checkbox" data-lg="${l}" ${x.study_langs?.includes(l) ? 'checked' : ''}> ${esc(t('un_lg_' + l))}</label>`).join('')}</div></fieldset>` : ''}
       <label class="un-wide">${esc(t('un_notes'))}<textarea id="uNote" rows="2" maxlength="1000">${esc(x.info_note || '')}</textarea></label>
       <label class="un-wide un-checkbox"><input type="checkbox" id="uChecked"> ${esc(t('un_i_mark'))}</label>
       <p class="un-wide muted small">${checkedHtml(x)}</p>` : `<p class="un-wide un-tip">${esc(t('un_i_nosql'))}</p>`}</div>
@@ -436,6 +529,15 @@ function openUni(u) {
       // the ready-made list is not saved as the university's own one, so a later change of it reaches this university too
       const same = JSON.stringify(docs) === JSON.stringify(checkTpl({ country: row.country }).map(({ k }) => ({ k })));
       Object.assign(row, { deadline: val('uDl'), apply_url: httpUrl(val('uApply')), tests: val('uTests'), fee: val('uFee'), info_note: val('uNote'), docs: same || !docs.length ? null : docs });
+      if (hasFind()) {
+        const pick = (a) => { const l = [...d.querySelectorAll(`[data-${a}]`)].filter(c => c.checked).map(c => c.dataset[a]); return l.length ? l : null; };
+        const num = (id, min, max) => { const v = q(id).value; return v === '' ? null : Number(v) >= min && Number(v) <= max ? Number(v) : NaN; };
+        Object.assign(row, { subjects: pick('sj'), study_langs: pick('lg'), cost_year: num('uCost', 0, 1e11), scholarship: val('uSch'), scholarship_note: val('uSchN'), ielts_min: num('uIelts', 1, 9), sat_min: num('uSat', 400, 1600) });
+        row.cost_currency = row.cost_year == null ? null : q('uCur').value;
+        if (Number.isNaN(row.cost_year)) return err(t('un_f_cost_in') + '?');
+        if (Number.isNaN(row.ielts_min)) return err('IELTS: 1–9');
+        if (Number.isNaN(row.sat_min)) return err('SAT: 400–1600');
+      }
       if (q('uChecked').checked) row.info_checked_on = localDay();
     }
     const btn = d.querySelector('button[type=submit]'); btn.disabled = true;
@@ -458,7 +560,7 @@ function openUni(u) {
 /* ---------------- staff: students table ---------------- */
 function viewStudents() {
   $('acts').innerHTML = `<button class="btn" id="addFor">${icon('plus', 17)} ${esc(t('un_add_for'))}</button>`;
-  $('addFor').onclick = addForStudent;
+  $('addFor').onclick = () => addForStudent();
   const F = filters(); const list = F.apply(APPS);
   const by = {}; list.forEach(a => { (by[a.student_id] = by[a.student_id] || []).push(a); });
   const rows = Object.entries(by).sort((x, y) => stuName(x[0]).localeCompare(stuName(y[0])));
