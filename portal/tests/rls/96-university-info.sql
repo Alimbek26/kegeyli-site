@@ -1,0 +1,20 @@
+-- Tests for 96-university-info.sql (after 27's tests: a1 admin, c1 class teacher, d1 student).
+reset role;
+set role authenticated;
+select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-0000000000d1', false);
+insert into public.universities (name, country, deadline, tests, fee, docs, info_checked_on) values ('Test Info University', 'Japan', current_date + 30, 'IELTS 9', 'free', '[{"k":"form"}]', current_date);
+select public.test_ok((select deadline is null and tests is null and fee is null and docs is null and info_checked_on is null and info_by is null from public.universities where name = 'Test Info University'), 'a student adds a university, but not its details');
+update public.universities set deadline = current_date + 1 where name = 'Test Info University';
+select public.test_ok((select deadline is null from public.universities where name = 'Test Info University'), 'a student cannot change the details');
+select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-0000000000c1', false);
+update public.universities set fee = 'x' where name = 'Test Info University';
+select public.test_ok((select fee is null from public.universities where name = 'Test Info University'), 'a class teacher cannot change the details');
+select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-0000000000a1', false);
+update public.universities set deadline = current_date + 30, tests = 'IELTS 6.0', fee = '50 USD', docs = '[{"k":"form"},{"t":"Essay 2"}]', apply_url = 'https://example.com', info_checked_on = current_date where name = 'Test Info University';
+select public.test_ok((select deadline = current_date + 30 and info_by = '00000000-0000-0000-0000-0000000000a1' from public.universities where name = 'Test Info University'), 'an admin saves the details and is noted as the checker');
+select public.test_fails($$update public.universities set info_checked_on = current_date + 3 where name = 'Test Info University'$$, 'the checked day cannot be in the future');
+select public.test_fails($$update public.universities set apply_url = 'javascript:alert(1)' where name = 'Test Info University'$$, 'only web addresses as a link');
+select public.test_fails($$update public.universities set docs = '{"k":1}' where name = 'Test Info University'$$, 'documents must be a list');
+select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-0000000000d1', false);
+select public.test_ok((select tests = 'IELTS 6.0' from public.universities where name = 'Test Info University'), 'students read the details');
+reset role;

@@ -422,6 +422,58 @@ with sync_playwright() as pw:
     if 'Nazarbayev' not in p.inner_text('#view'): problems.append('universities: report misses the offer')
     p.screenshot(path=f'{OUT}/uni-report.png', full_page=True)
     check(p, errs, 'universities staff'); ctx.close()
+    # 11th grade without an application, the students table, university details (sql/96)
+    g11 = [x for x in json.loads(DATA)['students'] if x['current_class_id'] in (16, 17) and x['status'] == 'studying']
+    INFO = json.dumps([{'id': 1, 'name': 'Inha University in Tashkent', 'country': 'Uzbekistan', 'city': 'Tashkent', 'website': 'https://inha.uz', 'deadline': (date.today() + timedelta(days=40)).isoformat(),
+                        'apply_url': 'https://apply.example.com', 'docs': [{'k': 'form'}, {'k': 'essay'}, {'t': 'Motivaciya xatı'}], 'tests': 'IELTS 5.5', 'fee': '50 USD', 'info_note': None, 'info_checked_on': date.today().isoformat()},
+                       {'id': 2, 'name': 'KAIST', 'country': 'South Korea', 'city': 'Daejeon', 'website': None, 'deadline': '2026-01-10', 'apply_url': None, 'docs': None, 'tests': None, 'fee': None, 'info_note': None, 'info_checked_on': None},
+                       {'id': 5, 'name': 'Test davlat universiteti', 'country': 'O‘zbekiston', 'city': None, 'website': None, 'deadline': None, 'apply_url': None, 'docs': None, 'tests': None, 'fee': None, 'info_note': None, 'info_checked_on': None}], ensure_ascii=False)
+    for lang in LANGS:
+        for width in (360, 1280):
+            for tab in ('start', 'students', 'unis'):
+                ctx, p, errs = open_page(br, 'universities.html', lang, 'admin', width)
+                if tab == 'unis': ctx.add_init_script(f'window.__DATA.universities = {INFO};')
+                p.goto(BASE + 'universities.html?x=1#' + tab); p.wait_for_timeout(500)
+                if tab == 'start' and p.locator('.un-go-list li').count() != len(g11): problems.append(f'universities start {lang} {width}: {p.locator(".un-go-list li").count()} students, expected {len(g11)}')
+                if tab == 'students' and p.locator('.un-table tbody tr').count() != 2: problems.append(f'universities students {lang} {width}: table is empty')
+                if tab == 'unis' and p.locator('.un-uni').count() != 3: problems.append(f'universities details {lang} {width}: wrong number of cards')
+                raw = re.findall(r'\bun_[a-z_]+\b', p.inner_text('main'))
+                if raw: problems.append(f'universities {tab} {lang} {width}: untranslated {raw}')
+                p.screenshot(path=f'{OUT}/uni-{tab}-{lang}-{width}.png')
+                check(p, errs, f'universities {tab} {lang} {width}'); ctx.close()
+    ctx, p, errs = open_page(br, 'universities.html#start', 'en', 'teacher', 1280); p.wait_for_timeout(400)
+    if p.locator('#tabs a[href="#start"]').count(): problems.append('universities: a 9-A class teacher sees the 11th grade list')
+    ctx.close()
+    ctx, p, errs = open_page(br, 'universities.html', 'en', 'admin', 360)
+    ctx.add_init_script(f'window.__DATA.universities = {INFO};'); p.goto(BASE + 'universities.html?x=2#start'); p.wait_for_timeout(500)
+    p.locator('[data-go]').first.click(); p.wait_for_timeout(200)
+    cks = lambda: p.eval_on_selector_all('#fCk .un-ck-row', 'r => r.map(x => x.dataset.k || x.dataset.t)')
+    def pick(v): p.fill('#fUni', v); p.dispatch_event('#fUni', 'change'); p.wait_for_timeout(150)
+    if len(cks()) != 7: problems.append(f'new application: default documents {cks()}')
+    pick('Test davlat universiteti — O‘zbekiston')
+    if cks() != ['uzreg', 'passport', 'attestat', 'uzcert', 'uzpermit']: problems.append(f'Uzbek checklist wrong: {cks()}')
+    p.screenshot(path=f'{OUT}/uni-new-uz.png')
+    pick('Inha University in Tashkent — Uzbekistan')
+    if cks() != ['form', 'essay', 'Motivaciya xatı'] or p.input_value('#fDl') != (date.today() + timedelta(days=40)).isoformat() or 'apply.example' not in p.input_value('#fUrl'): problems.append('university details are not copied into a new application')
+    p.screenshot(path=f'{OUT}/uni-new-info.png')
+    pick('KAIST — South Korea')
+    if len(cks()) != 7 or p.input_value('#fDl'): problems.append('a past deadline was copied, or the old one stayed')
+    p.fill('#fDl', '2027-05-05'); p.locator('#fCk input').first.check(); pick('Inha University in Tashkent — Uzbekistan')
+    if p.input_value('#fDl') != '2027-05-05' or len(cks()) != 7: problems.append('changing the university overwrote what was typed')
+    p.click('[data-tpl=uz]')
+    if cks()[:5] != ['uzreg', 'passport', 'attestat', 'uzcert', 'uzpermit'] or 'form' not in cks(): problems.append(f'ready-made list lost a ticked document: {cks()}')
+    p.click('.un-dlg button[type=submit]'); p.wait_for_timeout(300)
+    w = p.evaluate('(window.__WRITES || []).filter(x => x.name === "uni_applications").pop()')
+    if not w or w['v']['student_id'] not in [x['id'] for x in g11] or w['v']['university_id'] != 1: problems.append(f'new application saved wrongly: {w}')
+    # university details: save, then the question about students' old deadlines
+    p.evaluate('APPS[0].deadline = UNIS[1].deadline; location.hash = "#unis"'); p.wait_for_timeout(300)
+    p.click('[data-uni="1"]'); p.wait_for_timeout(200); p.screenshot(path=f'{OUT}/uni-edit-info.png')
+    p.fill('#uDl', (date.today() + timedelta(days=60)).isoformat()); p.check('#uChecked'); p.click('.un-dlg button[type=submit]'); p.wait_for_timeout(300)
+    p.click('dialog.ask button[value="1"]'); p.wait_for_timeout(300)
+    ws = p.evaluate('window.__WRITES'); uw = [x['v'] for x in ws if x['name'] == 'universities'][-1]
+    if uw.get('info_checked_on') != p.evaluate('localDay()') or [list(c.values())[0] for c in uw['docs']] != ['form', 'essay', 'Motivaciya xatı']: problems.append(f'university details saved wrongly: {uw}')
+    if ws[-1]['v'] != {'deadline': (date.today() + timedelta(days=60)).isoformat()}: problems.append('students did not get the new deadline')
+    check(p, errs, 'universities details'); ctx.close()
     for width in (360, 1280):
         ctx, p, errs = open_page(br, 'universities.html', 'kaa', 'student', width); p.wait_for_timeout(400)
         p.screenshot(path=f'{OUT}/uni-mine-{width}.png', full_page=True)

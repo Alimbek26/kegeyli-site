@@ -69,6 +69,10 @@ the database schema or deleting data. Never commit secrets. Keep CHANGELOG.md up
   `python3 _src/unis.py <pass-scores.csv>` from the official data.egov.uz dataset 4-007-0006 (download csv) and
   `_src/data/fanlar-majmuasi-<year>.json` (from the agency's "Fanlar majmuasi" PDF). Refresh each August after the
   admission results; update `OT_YEAR` in certs-uni.js. Don't take data from oliygoh.uz (terms forbid scripts).
+- **University tracker** (`portal/universities.js`, labels `uni-i18n.js` prefix `un_`, styles `un-`; sql/27): tab `#start` = 11th grade without an
+  application (`notStarted()`; staff read all pupils but applications only of the own class, so it is limited to `HEADS`), tab `#unis` = details per
+  university (`portal/sql/96-university-info.sql`, admins write, `hasInfo()` = columns exist). Document lists: `universities.docs` → `CHECK_UZ`
+  (`isUz(country)`) → `CHECK_DEFAULT`, chosen in `checkTpl()`. Addresses `#s<uuid>` / `#a<id>` are matched exactly: tab names may start with s or a.
 - **Recommendation letters**: portal `letters.html`/`letters.js` (labels `letters-i18n.js`, prefix `lt_`; styles `letters.css`,
   prefix `lt-`), database `uni_letters` from sql/27 extended by `portal/sql/45-letters.sql` (brag sheet, application_ids,
   number `KQM-RL-YYYY-NNNN`, 12-sign `verify_code`, `file_sha256`, withdraw). File, code and withdrawn change only through

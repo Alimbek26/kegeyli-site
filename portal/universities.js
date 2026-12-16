@@ -4,6 +4,7 @@ const $ = (id) => document.getElementById(id);
 const isAdmin = () => ME?.profile?.role === 'admin';
 function nameColor(n) { let h = 0; for (const ch of n || '') h = (h * 31 + ch.charCodeAt(0)) % 360; return `hsl(${h} 45% 40%)`; }
 let ME = null, STAFF = false, COUNSEL = false, MY_SID = null;
+let HEADS = [];   // class ids where I am the class teacher (an admin sees every class)
 let APPS = [], PAST = [], UNIS = {}, LETTERS = [], STUDENTS = {}, UCLS = {}, NAMES = {}, RECS = null;
 const STAGES = ['considering', 'preparing', 'submitted', 'interview', 'offer', 'conditional', 'waitlist', 'rejected', 'withdrawn', 'enrolled'];
 const GROUPS = { plan: ['considering', 'preparing'], sent: ['submitted', 'interview'], result: ['offer', 'conditional', 'waitlist', 'rejected', 'withdrawn', 'enrolled'] };
@@ -11,6 +12,13 @@ const GOOD = ['offer', 'conditional', 'enrolled'];
 // Uzbekistan admission result written in scholarship_note (Notion import, or typed by the counselor)
 const payKind = (a) => { const n = (a.scholarship_note || '').toLowerCase(); return /grant|грант/.test(n) ? 'grant' : /kvota|quota|квот/.test(n) ? 'kvota' : /kontrakt|contract|контракт/.test(n) ? 'kontrakt' : null; };
 const CHECK_DEFAULT = ['form', 'transcript', 'passport', 'tests', 'essay', 'letters', 'fee'];
+// Universities in Uzbekistan: one online registration, no essay or letters. A university's own list (universities.docs, sql/96) comes first.
+const CHECK_UZ = ['uzreg', 'passport', 'attestat', 'uzcert', 'uzpermit'];
+const isUz = (country) => /^[ou]zbeki?st/.test(normName(country));
+const checkTpl = (u) => (Array.isArray(u?.docs) && u.docs.length ? u.docs : (isUz(u?.country) ? CHECK_UZ : CHECK_DEFAULT).map(k => ({ k }))).map(x => (x.k ? { k: x.k, done: false } : { t: x.t, done: false }));
+const hasInfo = () => Object.values(UNIS).some(u => 'info_checked_on' in u);   // false until sql/96 has been run
+const httpUrl = (v) => (v && !/^https?:\/\//i.test(v) ? 'https://' + v : v);
+const START_GRADE = 11;
 const CURRENCIES = ['USD', 'EUR', 'GBP', 'KRW', 'UZS', 'TRY', 'RUB', 'KZT', 'CNY', 'JPY', 'HUF', 'MYR'];
 const daysTo = (d) => d ? Math.round((new Date(d + 'T00:00:00') - new Date(new Date().toDateString())) / 86400000) : null;
 const uniName = (id) => UNIS[id]?.name || '—';
@@ -43,14 +51,16 @@ async function load() {
   APPS = a.data || []; LETTERS = l.data || [];
   UNIS = Object.fromEntries((u.data || []).map(x => [x.id, x]));
   if (STAFF) {
-    const [st, cl] = await Promise.all([sb.from('students').select('id, full_name, current_class_id, status, student_code, left_reason').range(0, 4999), sb.from('classes').select('id, name, year_id')]);
+    const [st, cl] = await Promise.all([sb.from('students').select('id, full_name, current_class_id, status, student_code, left_reason, profile_id').range(0, 4999), sb.from('classes').select('id, name, year_id, grade')]);
     STUDENTS = Object.fromEntries((st.data || []).map(s => [s.id, s]));
     UCLS = Object.fromEntries((cl.data || []).map(c => [c.id, c]));
     // former pupils' results (e.g. graduates imported from Notion) are history: only the Report and the student's own list use them
     PAST = APPS.filter(a => STUDENTS[a.student_id] && STUDENTS[a.student_id].status !== 'studying');
     APPS = APPS.filter(a => !PAST.includes(a));
     // a student list is "mine to counsel" when I am an admin or I can see applications of that class
-    COUNSEL = isAdmin() || APPS.length > 0 || (await sb.from('teacher_classes').select('class_id').eq('profile_id', ME.user.id).eq('role', 'head')).data?.length > 0;
+    // every staff member can read all pupils' names, but applications only of the own class: the "not started" list must use HEADS
+    HEADS = isAdmin() ? [] : ((await sb.from('teacher_classes').select('class_id').eq('profile_id', ME.user.id).eq('role', 'head')).data || []).map(x => x.class_id);
+    COUNSEL = isAdmin() || APPS.length > 0 || HEADS.length > 0;
     const ids = [...new Set(LETTERS.flatMap(x => [x.teacher_id]))].filter(i => !NAMES[i]);
     if (ids.length) { const { data } = await sb.rpc('task_names', { ids }); (data || []).forEach(p => { NAMES[p.id] = p.full_name; }); }
   } else if (MY_SID) {
@@ -61,19 +71,23 @@ async function load() {
 /* ---------------- routing ---------------- */
 function route() {
   const h = location.hash.slice(1);
-  const tabs = STAFF ? (COUNSEL ? ['overview', 'students', 'letters', 'report'] : ['letters']) : ['mine', 'letters'];
-  let tab = h.startsWith('s') && STAFF && COUNSEL ? 'students' : h.startsWith('a') ? (STAFF ? 'students' : 'mine') : (tabs.includes(h) ? h : tabs[0]);
+  const tabs = STAFF ? (COUNSEL ? ['overview', ...(startPool().length ? ['start'] : []), 'students', 'unis', 'letters', 'report'] : ['letters']) : ['mine', 'letters'];
+  const one = /^s[0-9a-f-]{36}$/i.test(h), app1 = /^a\d+$/.test(h);   // one student / one application (not the tabs "start", "students")
+  let tab = one && STAFF && COUNSEL ? 'students' : app1 ? (STAFF ? 'students' : 'mine') : (tabs.includes(h) ? h : tabs[0]);
   $('sub').textContent = t(STAFF ? 'un_sub_staff' : 'un_sub_student');
   if (h === 'letters' || tab === 'letters') return location.replace('letters.html');   // old links, reminders, teachers with no other tab
-  $('tabs').innerHTML = tabs.map(k => `<a href="${k === 'letters' ? 'letters.html' : '#' + k}" class="${k === tab ? 'on' : ''}">${esc(t('un_tab_' + k))}${k === 'letters' && myLetterInbox().filter(x => x.status === 'requested').length ? ` <b class="tk-count">${myLetterInbox().filter(x => x.status === 'requested').length}</b>` : ''}</a>`).join('');
+  $('tabs').innerHTML = tabs.map(k => `<a href="${k === 'letters' ? 'letters.html' : '#' + k}" class="${k === tab ? 'on' : ''}">${esc(t('un_tab_' + k))}${k === 'start' && notStarted().length ? ` <b class="tk-count">${notStarted().length}</b>` : ''}${k === 'letters' && myLetterInbox().filter(x => x.status === 'requested').length ? ` <b class="tk-count">${myLetterInbox().filter(x => x.status === 'requested').length}</b>` : ''}</a>`).join('');
+  { const on = $('tabs').querySelector('.on'); if (on) $('tabs').scrollLeft = on.offsetLeft - $('tabs').offsetLeft - 20; }   // phones: the open tab is in view
   $('acts').innerHTML = '';
-  if (h.startsWith('a')) {   // a reminder link: open that application
+  if (app1) {   // a reminder link: open that application
     const app = allApps().find(x => x.id === +h.slice(1));
     if (app) { STAFF ? viewStudent(app.student_id) : viewMine(); setTimeout(() => openApp(app.student_id, app), 50); return; }
   }
   if (tab === 'mine') return viewMine();
   if (tab === 'overview') return viewOverview();
-  if (tab === 'students') return h.startsWith('s') ? viewStudent(h.slice(1)) : viewStudents();
+  if (tab === 'students') return one ? viewStudent(h.slice(1)) : viewStudents();
+  if (tab === 'start') return viewStart();
+  if (tab === 'unis') return viewUnis();
   if (tab === 'report') return viewReport();
 }
 const myLetterInbox = () => LETTERS.filter(x => x.teacher_id === ME.user.id);
@@ -158,7 +172,7 @@ function icsDeadlines(list, who) {
 /* ---------------- add / edit an application ---------------- */
 function ckLabel(x) { return x.k ? t('un_ck_' + x.k) : x.t; }
 async function openApp(sid, app) {
-  const a = app || { stage: 'considering', round: 'regular', checklist: CHECK_DEFAULT.map(k => ({ k, done: false })), intake_year: new Date().getMonth() >= 8 ? new Date().getFullYear() + 1 : new Date().getFullYear() };
+  const a = app || { stage: 'considering', round: 'regular', checklist: checkTpl(null), intake_year: new Date().getMonth() >= 8 ? new Date().getFullYear() + 1 : new Date().getFullYear() };
   const d = document.createElement('dialog');
   d.className = 'un-dlg';
   const opt = (list, cur, key) => list.map(v => `<option value="${v}" ${v === cur ? 'selected' : ''}>${esc(t(key + v))}</option>`).join('');
@@ -171,6 +185,7 @@ async function openApp(sid, app) {
         <input type="text" id="fUni" list="uniList" autocomplete="off" placeholder="${esc(t('un_uni_search'))}" value="${esc(app ? uniLabel(UNIS[app.university_id]) : '')}">
         <datalist id="uniList">${Object.values(UNIS).map(u => `<option value="${esc(uniLabel(u))}">`).join('')}</datalist></label>
       <div class="un-wide un-hist" id="fHist" hidden></div>
+      <div class="un-wide un-info" id="fInfo" hidden></div>
       <details class="un-wide un-newuni" id="fNew"><summary>${icon('plus', 14)} ${esc(t('un_uni_new'))}</summary>
         <div class="un-f"><label>${esc(t('un_uni_name'))}<input id="nName" maxlength="200"></label><label>${esc(t('un_country'))}<input id="nCountry" maxlength="80" list="countryList"></label>
         <label>${esc(t('un_city'))}<input id="nCity" maxlength="80"></label><label>${esc(t('un_website'))}<input id="nWeb" type="url" placeholder="https://"></label>
@@ -185,6 +200,7 @@ async function openApp(sid, app) {
       <label>${esc(t('un_decision_on'))}<input id="fDec" type="date" value="${esc(a.decision_on || '')}"></label>
       <label class="un-wide">${esc(t('un_portal'))}<input id="fUrl" type="url" placeholder="https://" value="${esc(a.portal_url || '')}"></label>
       <fieldset class="un-wide un-ck"><legend>${esc(t('un_checklist'))}</legend><div id="fCk">${(a.checklist || []).map((x, i) => ckRow(x, i)).join('')}</div>
+        <div class="un-tpl"><span>${esc(t('un_tpl'))}</span><button type="button" class="btn ghost sm" data-tpl="uz">${esc(t('un_tpl_uz'))}</button><button type="button" class="btn ghost sm" data-tpl="abroad">${esc(t('un_tpl_abroad'))}</button></div>
         <div class="un-ck-add"><input id="fCkNew" maxlength="80" placeholder="${esc(t('un_ck_add'))}"><button type="button" class="btn ghost sm" id="fCkAdd">${icon('plus', 14)}</button></div></fieldset>
       <fieldset class="un-wide un-schf"><legend>${esc(t('un_scholarship'))}</legend><div class="un-f">
         <label>${esc(t('un_amount'))}<input id="fAmt" type="number" min="0" step="1" value="${esc(a.scholarship_amount ?? '')}"></label>
@@ -212,12 +228,36 @@ async function openApp(sid, app) {
     box.hidden = false;
   };
   d.querySelector('#fUni').addEventListener('change', hist); if (app) hist();
+  // what the school knows about the chosen university; a NEW application takes the deadline, the link and the documents from it,
+  // but never over something the person has already typed or ticked
+  const auto = { fDl: '', fUrl: '', ck: JSON.stringify(a.checklist || []) };
+  const fillUni = () => {
+    const u = findUni(d.querySelector('#fUni').value), box = d.querySelector('#fInfo');
+    box.innerHTML = u ? infoHtml(u) : ''; box.hidden = !box.innerHTML;
+    if (app) return;
+    const put = (id, v) => { const el = d.querySelector('#' + id); if (el.value === auto[id]) { el.value = v || ''; auto[id] = el.value; } };
+    put('fDl', u?.deadline && daysTo(u.deadline) >= 0 ? u.deadline : ''); put('fUrl', u?.apply_url);
+    setTpl(u || { country: d.querySelector('#nCountry').value });
+  };
+  const setTpl = (u) => {
+    if (JSON.stringify(ck()) !== auto.ck) return;
+    const list = checkTpl(u); d.querySelector('#fCk').innerHTML = list.map((x, i) => ckRow(x, i)).join(''); auto.ck = JSON.stringify(list);
+  };
+  d.querySelector('#fUni').addEventListener('change', fillUni);
+  d.querySelector('#nCountry').addEventListener('change', () => { if (!app && !findUni(d.querySelector('#fUni').value)) fillUni(); });
+  // the two ready-made lists: ticks and own documents stay
+  d.querySelectorAll('[data-tpl]').forEach(b => b.onclick = () => {
+    const now = ck(), done = new Set(now.filter(x => x.done && x.k).map(x => x.k)), keys = b.dataset.tpl === 'uz' ? CHECK_UZ : CHECK_DEFAULT;
+    const list = [...keys.map(k => ({ k, done: done.has(k) })), ...now.filter(x => x.t || (x.done && !keys.includes(x.k)))];
+    d.querySelector('#fCk').innerHTML = list.map((x, i) => ckRow(x, i)).join('');
+  });
   // checklist
   const ck = () => [...d.querySelectorAll('#fCk .un-ck-row')].map(r => ({ ...(r.dataset.k ? { k: r.dataset.k } : { t: r.dataset.t }), done: r.querySelector('input').checked }));
   d.querySelector('#fCkAdd').onclick = () => {
     const v = d.querySelector('#fCkNew').value.trim(); if (!v) return;
     d.querySelector('#fCk').insertAdjacentHTML('beforeend', ckRow({ t: v, done: false }, Date.now())); d.querySelector('#fCkNew').value = '';
   };
+  if (app) fillUni();
   d.querySelector('#fCkNew').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); d.querySelector('#fCkAdd').click(); } });
   d.querySelector('#fCk').addEventListener('click', (e) => { const b = e.target.closest('[data-rm]'); if (b) b.closest('.un-ck-row').remove(); });
   if (d.querySelector('#fDel')) d.querySelector('#fDel').onclick = async () => {
@@ -308,6 +348,111 @@ async function addForStudent() {
   d.querySelector('form').onsubmit = (e) => { e.preventDefault(); const v = d.querySelector('#sPick').value; const s = opts.find(x => v === x.full_name + ' — ' + (UCLS[x.current_class_id]?.name || '')) || opts.find(x => normName(x.full_name) === normName(v.split(' — ')[0]));
     if (!s) return; close(); location.hash = '#s' + s.id; setTimeout(() => openApp(s.id, null), 80); };
   d.querySelector('#sPick').focus();
+}
+
+/* ---------------- staff: final-year students without any application ---------------- */
+// who should have a list: 11th grade, at school now; a class teacher only for the own class
+const startPool = () => Object.values(STUDENTS).filter(s => s.status === 'studying' && UCLS[s.current_class_id]?.grade === START_GRADE && (isAdmin() || HEADS.includes(s.current_class_id)));
+const notStarted = () => { const have = new Set(allApps().map(a => a.student_id)); return startPool().filter(s => !have.has(s.id)); };
+let START_F = { c: '', acc: false };
+function viewStart() {
+  const pool = startPool(), none = notStarted(), done = pool.length - none.length;
+  const noAcc = none.filter(s => !s.profile_id).length;
+  const cls = [...new Set(pool.map(s => s.current_class_id))].map(id => UCLS[id]).sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
+  const list = none.filter(s => (!START_F.c || String(s.current_class_id) === START_F.c) && (!START_F.acc || !s.profile_id))
+    .sort((a, b) => stuClass(a.id).localeCompare(stuClass(b.id), undefined, { numeric: true }) || a.full_name.localeCompare(b.full_name));
+  $('view').innerHTML = `<div class="card un-go"><div class="un-go-h"><b>${esc(t('un_go_done', { a: done, b: pool.length }))}</b><span class="muted">${esc(t('un_go_help'))}</span></div>
+      <div class="un-prog"><i style="width:${pool.length ? Math.round(done / pool.length * 100) : 0}%"></i></div>
+      ${noAcc ? `<p class="un-warn">${icon('user', 14)} ${esc(t('un_go_noacc_n', { n: noAcc }))}</p>` : ''}</div>
+    <div class="un-filters"><select id="goC" aria-label="${esc(t('class'))}"><option value="">${esc(t('un_all_classes'))}</option>${cls.map(c => `<option value="${c.id}" ${String(c.id) === START_F.c ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}</select>
+      <label class="un-go-acc"><input type="checkbox" id="goAcc" ${START_F.acc ? 'checked' : ''}> ${esc(t('un_go_only'))}</label></div>
+    ${list.length ? `<div class="card"><ul class="un-go-list">${list.map(s => `<li><span class="avatar" style="--c:${nameColor(s.full_name)}">${esc(initials(s.full_name))}</span>
+      <div><a href="student.html?id=${esc(s.id)}"><b>${esc(s.full_name)}</b></a><small class="muted">${esc(stuClass(s.id))}${s.profile_id ? '' : ` · <span class="un-go-na">${esc(t('un_go_noacc'))}</span>`}</small></div>
+      <button class="btn ghost sm" data-go="${esc(s.id)}" aria-label="${esc(t('un_add') + ': ' + s.full_name)}">${icon('plus', 15)} <span>${esc(t('un_university'))}</span></button></li>`).join('')}</ul></div>`
+      : `<div class="card">${emptyState('check', t(none.length ? 'gs_none' : 'un_go_all'))}</div>`}`;
+  $('goC').onchange = () => { START_F.c = $('goC').value; viewStart(); };
+  $('goAcc').onchange = () => { START_F.acc = $('goAcc').checked; viewStart(); };
+  $('view').querySelectorAll('[data-go]').forEach(b => b.onclick = () => openApp(b.dataset.go, null));
+}
+
+/* ---------------- staff: universities and what we know about them (sql/96) ---------------- */
+const infoOld = (u) => !u.info_checked_on || daysTo(u.info_checked_on) < -60;
+const docNames = (u) => (Array.isArray(u.docs) ? u.docs : []).map(ckLabel).join(', ');
+function checkedHtml(u) {
+  return u.info_checked_on ? `<span class="un-chk ${infoOld(u) ? 'old' : ''}">${icon('check', 12)} ${esc(t('un_i_checked', { d: fmtDate(u.info_checked_on) }))}</span>`
+    : `<span class="un-chk old">${esc(t('un_i_never'))}</span>`;
+}
+function infoHtml(u) {
+  const rows = [[t('un_deadline'), u.deadline ? fmtDate(u.deadline) + (daysTo(u.deadline) < 0 ? ' — ' + t('un_i_past') : '') : ''], [t('un_i_tests'), u.tests], [t('un_ck_fee'), u.fee], [t('un_checklist'), docNames(u)], [t('un_notes'), u.info_note]].filter(x => x[1]);
+  if (!rows.length) return '';
+  const link = u.apply_url || u.website;
+  return `<dl>${rows.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>
+    <p>${checkedHtml(u)}${link ? ` <a href="${esc(link)}" target="_blank" rel="noopener">${esc(t('un_i_site'))}</a>` : ''}</p>`;
+}
+function viewUnis() {
+  const edit = isAdmin(), ready = hasInfo();
+  if (edit) { $('acts').innerHTML = `<button class="btn" id="uniAdd">${icon('plus', 17)} ${esc(t('un_add'))}</button>`; $('uniAdd').onclick = () => openUni(null); }
+  const n = {}; APPS.filter(a => GROUPS.plan.includes(a.stage)).forEach(a => { n[a.university_id] = (n[a.university_id] || 0) + 1; });
+  // universities that students are planning now come first
+  const list = Object.values(UNIS).sort((a, b) => (n[b.id] || 0) - (n[a.id] || 0) || a.name.localeCompare(b.name));
+  $('view').innerHTML = `${edit && !ready ? `<p class="un-tip">${icon('flag', 15)} ${esc(t('un_i_nosql'))}</p>` : ''}
+    ${list.length ? `<div class="un-cards un-unis">${list.map(u => `<article class="card un-uni"><div class="un-card-h"><b>${esc(u.name)}</b>${edit ? `<button class="iconbtn sm" data-uni="${u.id}" aria-label="${esc(t('edit') + ': ' + u.name)}">${icon('edit', 15)}</button>` : ''}</div>
+      <small class="muted">${esc([u.country, u.city].filter(Boolean).join(', '))}${n[u.id] ? ' · ' + esc(t('un_i_planning', { n: n[u.id] })) : ''}</small>
+      ${ready ? infoHtml(u) || `<p class="muted small">${esc(t('un_i_empty'))}</p>` : ''}</article>`).join('')}</div>` : `<div class="card">${emptyState('globe', t('un_i_empty'))}</div>`}`;
+  $('view').querySelectorAll('[data-uni]').forEach(b => b.onclick = () => openUni(UNIS[b.dataset.uni]));
+}
+function openUni(u) {
+  const ready = hasInfo(), x = u || {};
+  const need = checkTpl(x), all = [...need.map(c => ({ ...c, done: true })), ...[...new Set([...CHECK_UZ, ...CHECK_DEFAULT, 'photo'])].filter(k => !need.some(c => c.k === k)).map(k => ({ k, done: false }))];
+  const d = document.createElement('dialog'); d.className = 'un-dlg';
+  const f = (id, label, v, attr = '') => `<label>${esc(t(label))}<input id="${id}" value="${esc(v || '')}" ${attr}></label>`;
+  d.innerHTML = `<form novalidate><div class="un-dlg-h"><h2>${icon('globe', 18)} ${esc(u ? u.name : t('un_add'))}</h2><button type="button" class="iconbtn" data-x aria-label="${esc(t('cancel'))}">${icon('x', 18)}</button></div>
+    <div class="un-f">${f('uName', 'un_uni_name', x.name, 'maxlength="200"')}${f('uCountry', 'un_country', x.country, 'maxlength="80"')}${f('uCity', 'un_city', x.city, 'maxlength="80"')}${f('uWeb', 'un_website', x.website, 'type="url" placeholder="https://"')}
+    ${ready ? `${f('uDl', 'un_deadline', x.deadline, 'type="date"')}${f('uApply', 'un_portal', x.apply_url, 'type="url" placeholder="https://"')}
+      ${f('uTests', 'un_i_tests', x.tests, `maxlength="400" placeholder="${esc(t('un_i_tests_ph'))}"`)}${f('uFee', 'un_ck_fee', x.fee, `maxlength="120" placeholder="${esc(t('un_i_fee_ph'))}"`)}
+      <fieldset class="un-wide un-ck un-need"><legend>${esc(t('un_i_docs'))}</legend><div id="uCk">${all.map((c, i) => ckRow(c, i)).join('')}</div>
+        <div class="un-ck-add"><input id="uCkNew" maxlength="80" placeholder="${esc(t('un_ck_add'))}"><button type="button" class="btn ghost sm" id="uCkAdd" aria-label="${esc(t('un_ck_add'))}">${icon('plus', 14)}</button></div></fieldset>
+      <label class="un-wide">${esc(t('un_notes'))}<textarea id="uNote" rows="2" maxlength="1000">${esc(x.info_note || '')}</textarea></label>
+      <label class="un-wide un-checkbox"><input type="checkbox" id="uChecked"> ${esc(t('un_i_mark'))}</label>
+      <p class="un-wide muted small">${checkedHtml(x)}</p>` : `<p class="un-wide un-tip">${esc(t('un_i_nosql'))}</p>`}</div>
+    <p class="err" hidden></p><div class="un-dlg-f"><span></span><div><button type="button" class="btn ghost" data-x>${esc(t('cancel'))}</button> <button type="submit" class="btn">${icon('check', 16)} ${esc(t('save'))}</button></div></div></form>`;
+  document.body.appendChild(d); d.showModal();
+  const q = (id) => d.querySelector('#' + id), val = (id) => q(id).value.trim() || null;
+  const close = () => { d.close(); d.remove(); };
+  const err = (m) => { const e = d.querySelector('.err'); e.textContent = m; e.hidden = false; e.scrollIntoView({ block: 'nearest' }); };
+  d.querySelectorAll('[data-x]').forEach(b => b.onclick = close); d.addEventListener('cancel', (e) => { e.preventDefault(); close(); });
+  if (ready) {
+    const add = () => { const v = q('uCkNew').value.trim(); if (!v) return; q('uCk').insertAdjacentHTML('beforeend', ckRow({ t: v, done: true }, 0)); q('uCkNew').value = ''; };
+    q('uCkAdd').onclick = add; q('uCkNew').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); add(); } });
+    q('uCk').addEventListener('click', (e) => { const b = e.target.closest('[data-rm]'); if (b) b.closest('.un-ck-row').remove(); });
+  }
+  d.querySelector('form').onsubmit = async (e) => {
+    e.preventDefault();
+    const row = { name: val('uName'), country: val('uCountry'), city: val('uCity'), website: httpUrl(val('uWeb')) };
+    if (!row.name) return err(t('un_uni_name') + '?');
+    if (!row.country) return err(t('un_country') + '?');
+    if (ready) {
+      const docs = [...q('uCk').querySelectorAll('.un-ck-row')].filter(r => r.querySelector('input').checked).map(r => (r.dataset.k ? { k: r.dataset.k } : { t: r.dataset.t }));
+      // the ready-made list is not saved as the university's own one, so a later change of it reaches this university too
+      const same = JSON.stringify(docs) === JSON.stringify(checkTpl({ country: row.country }).map(({ k }) => ({ k })));
+      Object.assign(row, { deadline: val('uDl'), apply_url: httpUrl(val('uApply')), tests: val('uTests'), fee: val('uFee'), info_note: val('uNote'), docs: same || !docs.length ? null : docs });
+      if (q('uChecked').checked) row.info_checked_on = localDay();
+    }
+    const btn = d.querySelector('button[type=submit]'); btn.disabled = true;
+    const { error } = u ? await sb.from('universities').update(row).eq('id', u.id) : await sb.from('universities').insert(row);
+    btn.disabled = false;
+    if (error) return err(niceError(error));
+    close(); toast(t('un_saved'));
+    // students who had the old deadline (or none) get the new one after a question; a deadline somebody set on purpose stays
+    if (u && row.deadline && row.deadline !== (u.deadline || null) && daysTo(row.deadline) >= 0) {
+      const ids = APPS.filter(a => a.university_id === u.id && GROUPS.plan.includes(a.stage) && (!a.deadline || a.deadline === u.deadline)).map(a => a.id);
+      if (ids.length && await ask(t('un_i_sync', { n: ids.length, d: fmtDate(row.deadline) }), { danger: false })) {
+        const r = await sb.from('uni_applications').update({ deadline: row.deadline }).in('id', ids);
+        if (r.error) toast(niceError(r.error), 'err');
+      }
+    }
+    await load(); route();
+  };
 }
 
 /* ---------------- staff: students table ---------------- */

@@ -70,7 +70,7 @@ for i in 1 2; do $P -d kq_test -f "$SQL/80-tests-english-term2.sql" >/dev/null |
 $P -d kq_test -c "create table if not exists public.telegram_links (profile_id uuid primary key, chat_id bigint not null unique, username text, linked_at timestamptz not null default now())" >/dev/null
 for i in 1 2; do $P -d kq_test -f "$SQL/82-absence.sql" >/dev/null || { echo "FAILED in 82-absence.sql (run $i)"; exit 1; }; done
 echo "SQL files: all ran (06+ twice) without errors"
-for f in "$HERE"/rls/*.sql; do case "$(basename "$f")" in 45-letters*|51-letters*|53-*|54-*|56-*|57-*|58-*|62-*|63-*|93-*|94-*|95-*) continue;; esac; $P -d kq_test -At -f "$f" 2>&1 | grep -E "PASS|FAIL|ERROR" | sed "s/^.*\(PASS\|FAIL\|ERROR\)/\1/"; done
+for f in "$HERE"/rls/*.sql; do case "$(basename "$f")" in 45-letters*|51-letters*|53-*|54-*|56-*|57-*|58-*|62-*|63-*|93-*|94-*|95-*|96-*) continue;; esac; $P -d kq_test -At -f "$f" 2>&1 | grep -E "PASS|FAIL|ERROR" | sed "s/^.*\(PASS\|FAIL\|ERROR\)/\1/"; done
 # 93 (student portfolio) needs 06, 42, 64, the notifications table and hand-made tables (stand-ins below): on its own copy
 $P -d postgres -c "drop database if exists kq_port" -c "create database kq_port template kq_test" >/dev/null
 $P -d kq_port -c "create table if not exists public.files (id uuid primary key default gen_random_uuid(), visibility text not null, key text not null, name text not null, mime text not null, size bigint, purpose text not null, status text not null, owner_id uuid not null, created_at timestamptz not null default now())" \
@@ -93,6 +93,9 @@ $Q -f "$SQL/14-teachers.sql" >/dev/null 2>&1; $Q -c "alter table public.teachers
 $Q -f "$SQL/20-staff-tasks.sql" >/dev/null 2>&1
 $P -d kq_letters -f "$SQL/27-university-applications.sql" >/dev/null || { echo "FAILED in 27-university-applications.sql"; exit 1; }
 $P -d kq_letters -At -f "$HERE/rls/27-university-applications.sql" >/dev/null 2>&1
+# 96 (university details) needs 27
+for i in 1 2; do $P -d kq_letters -f "$SQL/96-university-info.sql" >/dev/null || { echo "FAILED in 96-university-info.sql (run $i)"; exit 1; }; done
+$P -d kq_letters -At -f "$HERE/rls/96-university-info.sql" 2>&1 | grep -E "PASS|FAIL|ERROR" | sed "s/^.*\(PASS\|FAIL\|ERROR\)/\1/"
 for i in 1 2; do $P -d kq_letters -f "$SQL/45-letters.sql" >/dev/null || { echo "FAILED in 45-letters.sql (run $i)"; exit 1; }; done
 $P -d kq_letters -At -f "$HERE/rls/45-letters.sql" 2>&1 | grep -E "PASS|FAIL|ERROR" | sed "s/^.*\(PASS\|FAIL\|ERROR\)/\1/"
 for i in 1 2; do $P -d kq_letters -f "$SQL/51-letters-plus.sql" >/dev/null || { echo "FAILED in 51-letters-plus.sql (run $i)"; exit 1; }; done

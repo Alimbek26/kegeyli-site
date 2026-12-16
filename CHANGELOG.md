@@ -2,6 +2,18 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-16 (19): University tracker: who has not started, university details, Uzbek checklist
+- New tab **Baslamaǵanlar** (Not started) in Universities: every 11th-grade student without a university on the list, who of them has no linked
+  portal account, and a button that adds a university at once. Admins see all classes, a class teacher only the own class.
+- New tab **Universitetler**: deadline, application link, documents, tests, fee, note and the day somebody checked them on the official site.
+  Admins edit. A new application takes the deadline, link and documents from there (a passed deadline is never copied; nothing typed is
+  overwritten). When a deadline changes, the page asks whether students who had the old one should get the new one.
+- Universities in Uzbekistan start with a shorter documents list; two buttons in the window switch between the lists for Uzbekistan and abroad.
+- Fixed: the Students tab always said "Nothing found" (its address was read as one student's address).
+- Database: `portal/sql/96-university-info.sql` (new columns on `universities` only; already run).
+- **How to check:** Universities → Baslamaǵanlar → "+ Universitet" next to a student; Universitetler → pencil → fill in → save → add that
+  university to a student: the deadline is there. Tests: `portal/tests/rls/96-university-info.sql` (in run.sh), `python3 portal/tests/ui/check_pages.py`.
+
 ## 2026-12-16 (18): Who has joined the portal (admins)
 - Admin panel → new tab **Kim qosıldı** (`admin.html#join`): how many class teachers, staff and students have a linked account; for every class a
   bar, the class teacher (can be changed there) with "has an account / no account", and the names still missing (copy or print); accounts that are
