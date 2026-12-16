@@ -49,6 +49,8 @@ const LD = (() => {
       cgpa: 'Общий GPA', rank: 'Место в классе', norank: 'Школа не ранжирует учеников', rigor: 'Сложность программы', rigor_note: ' (по сравнению с другими учениками школы)',
       prof: 'Профиль школы', ratings: 'Оценка по сравнению с другими учениками школы', comments: 'Комментарий' }
   };
+  // Karakalpak: the portfolio PDF (portfolio-pdf.js) needs only the letterhead words; letters themselves are made in en/uz/ru
+  TXT.kaa = { ...TXT.en, head: 'KEGEYLI RAYONÍ QÁNIGELESTIRILGEN MEKTEBI', name: SCHOOL.kaa, address: 'Qaraqalpaqstan Respublikası, Kegeyli qalası, Kegeyli Gúzarı, 9-úy, 230500' };
   const SUBJ = {
     en: ['Mathematics', 'Physics', 'Chemistry', 'Biology', 'English', 'Karakalpak language & literature', 'Uzbek language', 'Russian language', 'History', 'Geography', 'Computer science', 'Physical education'],
     uz: ['Matematika', 'Fizika', 'Kimyo', 'Biologiya', 'Ingliz tili', 'Qoraqalpoq tili va adabiyoti', 'O‘zbek tili', 'Rus tili', 'Tarix', 'Geografiya', 'Informatika', 'Jismoniy tarbiya'],
@@ -114,7 +116,7 @@ const LD = (() => {
     const W = 595.28, H = 841.89, M = 62, BOTTOM = 112;   // A4; bottom kept free for the page line and the QR box
     let page = null, y = 0;
     const P = {
-      doc, F, C, W, H, M, X,
+      doc, F, C, W, H, M, X, lib: L,
       get page() { return page; }, get y() { return y; }, set y(v) { y = v; },
       head() {   // letterhead on page 1, a slim header on the next pages
         page = doc.addPage([W, H]);
@@ -123,7 +125,7 @@ const LD = (() => {
           const tx = M + 72;
           const hs = Math.min(14.5, (W - M - tx) / F.b.widthOfTextAtSize(X.head, 1));   // long Russian name: a little smaller
           page.drawText(X.head, { x: tx, y: H - 62, size: hs, font: F.b, color: C.teal });
-          page.drawText(SCHOOL.kaa, { x: tx, y: H - 77, size: 10.5, font: F.i, color: C.ink });
+          page.drawText(lang === 'kaa' ? SCHOOL.name : SCHOOL.kaa, { x: tx, y: H - 77, size: 10.5, font: F.i, color: C.ink });
           page.drawText(X.address, { x: tx, y: H - 91, size: 8.6, font: F.r, color: C.grey });
           page.drawText(SCHOOL.contacts, { x: tx, y: H - 102, size: 8.6, font: F.r, color: C.grey });
           page.drawRectangle({ x: M, y: H - 116, width: W - 2 * M, height: 1.6, color: C.teal });

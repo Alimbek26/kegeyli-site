@@ -35,6 +35,8 @@ const ADMIN_ONLY = new Set(["student-docs"]);
 const TASK_FILES = new Set(["task", "task-report"]);
 // Lesson observation photos (sql/54): only the uploader, admins, observers (obs_staff) and the observed teacher open them.
 const OBS_FILES = new Set(["observe"]);
+// Portfolio proofs (sql/93): private; only the uploader and the people who may see that entry open them.
+const PORT_FILES = new Set(["portfolio"]);
 
 // Can this person open a task file? Owner, admin, managers (director and deputies), or someone on that task.
 async function canReadTaskFile(fileId: string, me: string, role: string): Promise<boolean> {
@@ -61,6 +63,23 @@ async function canReadObsFile(fileId: string, me: string, role: string): Promise
   if (!rows?.length) return false;
   const { data: t } = await admin.from("teachers").select("slug").eq("profile_id", me).in("slug", rows.map((r) => r.teacher_slug)).limit(1);
   return !!t?.length;
+}
+
+// Can this person open a portfolio proof? Admin, the pupil, the class teacher, the counsellor, or the teacher named on the entry.
+// The same rule as the read policy on portfolio_items.
+async function canReadPortFile(fileId: string, me: string, role: string): Promise<boolean> {
+  if (role === "admin") return true;
+  const { data: it } = await admin.from("portfolio_items").select("confirmer_id, students(profile_id, current_class_id)").eq("proof_file", fileId).limit(1).maybeSingle();
+  if (!it) return false;
+  const st: any = Array.isArray(it.students) ? it.students[0] : it.students;
+  if (st?.profile_id === me) return true;
+  if (role !== "teacher") return false;
+  if (it.confirmer_id === me) return true;
+  const { data: c } = await admin.from("cns_staff").select("profile_id").eq("profile_id", me).maybeSingle();
+  if (c) return true;
+  if (!st?.current_class_id) return false;
+  const { data: h } = await admin.from("teacher_classes").select("class_id").eq("profile_id", me).eq("class_id", st.current_class_id).eq("role", "head").limit(1);
+  return !!h?.length;
 }
 
 const cors = {
@@ -143,6 +162,7 @@ Deno.serve(async (req) => {
         if (STAFF_UPLOAD.has(purpose) && !staff) return json({ error: "only staff can upload here" }, 403);
         if (ADMIN_ONLY.has(purpose) && (role !== "admin" || vis === "public")) return json({ error: "only admins can upload here" }, 403);
         if (OBS_FILES.has(purpose) && (vis === "public" || !/^image\/(jpeg|png|webp)$/.test(mime) || size > 8 * MB)) return json({ error: "observe: private pictures only (JPG, PNG, WebP), max 8 MB" }, 400);
+        if (PORT_FILES.has(purpose) && (vis === "public" || !/^(application\/pdf|image\/(jpeg|png|webp|heic))$/.test(mime) || size > 20 * MB)) return json({ error: "portfolio: private PDF or picture only, max 20 MB" }, 400);
         const limit = staff ? LIMIT.staff : LIMIT.student;
         if (!(size > 0) || size > limit) return json({ error: `file too large (max ${limit / MB} MB)` }, 400);
 
@@ -182,6 +202,8 @@ Deno.serve(async (req) => {
           ? f.owner_id === prof!.id || await canReadTaskFile(f.id, prof!.id, role)
           : OBS_FILES.has(f.purpose)
           ? f.owner_id === prof!.id || await canReadObsFile(f.id, prof!.id, role)
+          : PORT_FILES.has(f.purpose)
+          ? f.owner_id === prof!.id || await canReadPortFile(f.id, prof!.id, role)
           : f.visibility === "public" || f.owner_id === prof!.id || staff || MEMBER_READ.has(f.purpose);
         if (!canRead) return json({ error: "forbidden" }, 403);
         const url = await presign("GET", f.visibility, f.key, 600, {}, {
@@ -239,7 +261,7 @@ Deno.serve(async (req) => {
         let q = admin.from("files").select("id, name, mime, size, visibility, purpose, status, owner_id, created_at, key")
           .eq("status", "ready").order("created_at", { ascending: false }).limit(Math.min(Number(body.limit) || 200, 500));
         if (!staff || body.mine) q = q.eq("owner_id", prof!.id);
-        else if (role !== "admin") q = q.or(`owner_id.eq.${prof!.id},purpose.not.in.(task,task-report,observe)`);
+        else if (role !== "admin") q = q.or(`owner_id.eq.${prof!.id},purpose.not.in.(task,task-report,observe,portfolio)`);
         if (typeof body.purpose === "string" && body.purpose) q = q.eq("purpose", body.purpose);
         if (body.visibility === "public" || body.visibility === "private") q = q.eq("visibility", body.visibility);
         const { data: rows, error } = await q;

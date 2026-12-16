@@ -133,6 +133,7 @@ function render() {
     canEdit ? `<button class="btn sm" type="button" data-act="edit">${icon('edit', 15)} ${esc(t('sp_edit'))}</button>` : '',
     `<button class="btn ghost sm" type="button" data-act="sheet">${icon('file', 15)} ${esc(t('sp_report'))}</button>`,
     PUB ? `<a class="btn ghost sm" href="${esc(pubLink(PUB.sub))}" target="_blank" rel="noopener">${icon('globe', 15)} ${esc(t('sp_public'))}</a>` : '',
+    FEATURES.portfolio && canPriv ? `<a class="btn ghost sm" href="portfolio.html${own ? '' : '?id=' + esc(S.id)}">${icon('star', 15)} ${esc(t('po_title'))}</a>` : '',
     // teachers: tell the psychologist about this pupil (psych.html, sql/51)
     isStaff(ME.profile) && FEATURES.psych && S.status === 'studying' ? `<a class="btn ghost sm" href="psych.html#refer:${esc(S.id)}">${icon('heart', 15)} ${esc(t('sp_refer_psy'))}</a>` : ''
   ].join('');

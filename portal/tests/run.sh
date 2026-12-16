@@ -70,7 +70,16 @@ for i in 1 2; do $P -d kq_test -f "$SQL/80-tests-english-term2.sql" >/dev/null |
 $P -d kq_test -c "create table if not exists public.telegram_links (profile_id uuid primary key, chat_id bigint not null unique, username text, linked_at timestamptz not null default now())" >/dev/null
 for i in 1 2; do $P -d kq_test -f "$SQL/82-absence.sql" >/dev/null || { echo "FAILED in 82-absence.sql (run $i)"; exit 1; }; done
 echo "SQL files: all ran (06+ twice) without errors"
-for f in "$HERE"/rls/*.sql; do case "$(basename "$f")" in 45-letters*|51-letters*|53-*|54-*|56-*|57-*|58-*|62-*|63-*) continue;; esac; $P -d kq_test -At -f "$f" 2>&1 | grep -E "PASS|FAIL|ERROR" | sed "s/^.*\(PASS\|FAIL\|ERROR\)/\1/"; done
+for f in "$HERE"/rls/*.sql; do case "$(basename "$f")" in 45-letters*|51-letters*|53-*|54-*|56-*|57-*|58-*|62-*|63-*|93-*) continue;; esac; $P -d kq_test -At -f "$f" 2>&1 | grep -E "PASS|FAIL|ERROR" | sed "s/^.*\(PASS\|FAIL\|ERROR\)/\1/"; done
+# 93 (student portfolio) needs 06, 42, 64, the notifications table and hand-made tables (stand-ins below): on its own copy
+$P -d postgres -c "drop database if exists kq_port" -c "create database kq_port template kq_test" >/dev/null
+$P -d kq_port -c "create table if not exists public.files (id uuid primary key default gen_random_uuid(), visibility text not null, key text not null, name text not null, mime text not null, size bigint, purpose text not null, status text not null, owner_id uuid not null, created_at timestamptz not null default now())" \
+  -c "create table if not exists public.student_exam_certificates (id bigint generated always as identity primary key, student_id uuid not null, subject text, cert_type text, level text, result text, valid_from date, valid_to date, doc_date date, verified boolean)" \
+  -c "drop table if exists public.issued_certs cascade" -c "create table public.issued_certs (id text primary key, name text not null, cls text not null default '', type text not null, reason text not null, issue_date date not null, status text not null, deleted_at timestamptz)" \
+  -c "create table if not exists public.teachers (slug text primary key, full_name text not null, subject text, profile_id uuid)" \
+  -c "grant select on public.student_exam_certificates to authenticated" >/dev/null
+for i in 1 2; do $P -d kq_port -f "$SQL/93-portfolio.sql" >/dev/null || { echo "FAILED in 93-portfolio.sql (run $i)"; exit 1; }; done
+$P -d kq_port -At -f "$HERE/rls/93-portfolio.sql" 2>&1 | grep -E "PASS|FAIL|ERROR" | sed "s/^.*\(PASS\|FAIL\|ERROR\)/\1/"
 # 45 (recommendation letter desk) on a copy that also has 14, 20 and 27. 14 and 20 stop part-way on hand-made pieces
 # (name_words_fit, staff task kinds) after making what 27/45 need (teachers, task_notify); teachers.position is a stand-in.
 $P -d postgres -c "drop database if exists kq_letters" -c "create database kq_letters template kq_test" >/dev/null

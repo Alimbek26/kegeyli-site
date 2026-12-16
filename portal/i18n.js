@@ -369,6 +369,10 @@ const TR = {
   cs_title: L('Maslahatshı', 'Counselor', 'Maslahatchi', 'Консультант'),
   jr_title: L('Jurnal', 'Journal', 'Jurnal', 'Журнал'),   // PIIMA journal copy (sql/86, journal.html)
   cs_title_short: L('Maslahat', 'Counsel', 'Maslahat', 'Консульт.'),
+  po_title: L('Portfolio', 'Portfolio', 'Portfolio', 'Портфолио'),
+  tk_n_port_new: L('Portfolio: tekseriletuǵın jańa jazıw', 'Portfolio: a new entry to check', 'Portfolio: tekshiriladigan yangi yozuv', 'Портфолио: новая запись на проверку'),
+  tk_n_port_confirmed: L('Portfolio: jazıwıńız tastıyıqlandı', 'Portfolio: your entry is confirmed', 'Portfolio: yozuvingiz tasdiqlandi', 'Портфолио: запись подтверждена'),
+  tk_n_port_returned: L('Portfolio: jazıwdı dúzetiw kerek', 'Portfolio: an entry needs a change', 'Portfolio: yozuvni tuzatish kerak', 'Портфолио: запись нужно исправить'),
   tp_title: L('Testler', 'Tests', 'Testlar', 'Тесты'),
   ob_title: L('Sabaq baqlawı', 'Lesson observation', 'Dars kuzatuvi', 'Посещение уроков'),
   lt_title: L('Usınıs xatları', 'Recommendation letters', 'Tavsiyanomalar', 'Рекомендации'),

@@ -2,6 +2,18 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-16 (13): Student portfolio with PDF export
+- New portal page **Portfolio** (`portal/portfolio.html`, database `portal/sql/93-portfolio.sql`). Students add olympiads, projects, clubs,
+  volunteering, leadership, sport/arts/courses and books; exam certificates, school certificates and returned library books come in by
+  themselves. The class teacher, the counsellor, an admin or a teacher named by the student confirms or returns each entry.
+- **PDF**: the student chooses what to include (a saved choice per university), sees the real page at once and downloads it on the school
+  letterhead in English, Uzbek, Russian or Karakalpak, with a QR code. The code opens the new page `verify/portfolio/`, which shows the entries
+  the school had confirmed when the PDF was made (never the text about the student, the e-mail or unconfirmed entries).
+- Proof files are private: files function purpose `portfolio` (needs a new deployment of `files`; `notify` has the new Telegram headings).
+- Database: `portal/sql/93-portfolio.sql` (already run); functions `files` and `notify` already deployed.
+- **How to check:** as a student: Portfolio → Add → save; as an admin: Portfolio → To check → Confirm; as the student: Make a PDF, scan its QR code.
+  Tests: `node portal/tests/unit/portfolio_test.js`, `python3 portal/tests/ui/check_portfolio.py`, `portal/tests/rls/93-portfolio.sql` (run.sh).
+
 ## 2026-12-16 (12): Absence warning to all subject teachers (Telegram)
 - When parents report an absence, every subject teacher of that class gets a private Telegram message from the account that
   sends the journal reminders: class, pupil, dates, type (never the reason) and "put NB, not a grade". The PIIMA journal bot

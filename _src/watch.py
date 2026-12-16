@@ -35,7 +35,7 @@ KEY = [("/", "</html>"), ("/en/", "</html>"), ("/uz/", "</html>"), ("/ru/", "</h
        ("/manifest.webmanifest", None), ("/sw.js", None), ("/favicon.ico", None)]
 # public database functions the website reads live: (name, request body)
 RPCS = [("art_public_list", {}), ("blog_public_list", {}), ("lib_public_list", {}), ("cert_matrix", {}),
-        ("forum_public_home", {}),
+        ("forum_public_home", {}), ("portfolio_verify", {"p_code": "x"}),
         ("abs_status", {"p_ref": "AB-0000-0000", "p_key": "x"})]   # parents' absence form (answers found: false)
 SKIP_LINK = re.compile(r"^(mailto:|tel:|javascript:|data:|blob:|#|sms:|tg:|viber:|whatsapp:)", re.I)
 

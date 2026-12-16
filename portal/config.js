@@ -475,6 +475,7 @@ function navHtml(active, profile) {
   if (staff) items.push(['absence-desk.html', 'calendar', 'ab_title']);   // absence requests (sql/82): class teachers answer parents
   if (profile && profile.role === 'student' && FEATURES.students) items.push(['student.html', 'idcard', 'sp_my']);
   if (member && FEATURES.journal) items.push(['journal.html', 'quiz', 'jr_title']);   // PIIMA journal copy (sql/86)
+  if (member && FEATURES.portfolio) items.push(['portfolio.html', 'star', 'po_title']);   // student portfolio (sql/93)
   if (staff) items.push(['reports.html', 'file', 'rp_title']);
   if (member && FEATURES.universities) items.push(['universities.html', 'globe', 'un_title']);
   if (member && FEATURES.universities) items.push(['letters.html', 'send', 'lt_title']);   // recommendation letter desk (sql/45)
@@ -505,6 +506,7 @@ function teacherNav() {
   items.push(['reports.html', 'file', 'rp_title']);
   if (FEATURES.universities) items.push(['letters.html', 'send', 'lt_title'], ['universities.html', 'globe', 'un_title']);
   if (FEATURES.students) items.push(['certs.html', 'award', 'ct_title']);
+  if (FEATURES.portfolio) items.push(['portfolio.html', 'star', 'po_title']);   // student portfolio (sql/93)
   items.push(['cert-desk.html', 'file', 'cd_title']);
   items.push(['absence-desk.html', 'calendar', 'ab_title']);
   if (FEATURES.psych) items.push(['psych.html', 'heart', 'py_title']);
@@ -612,6 +614,7 @@ const FEATURES = {
   observe: true,         // lesson observations (sql/53, observe.html)
   tests: true,           // test practice for term exams (sql/79, tests.html)
   journal: true,         // copy of the PIIMA journal: grades, NB, topics, gaps (sql/86, journal.html)
+  portfolio: true,       // student portfolio with PDF export (sql/93, portfolio.html)
   students: true,        // school records: student database (staff only) — needs sql/06
   personal_data: false   // date of birth, phones, address, parents: OFF until the director approves the consent text
 };
