@@ -567,14 +567,20 @@ def tidy(text_html):
     Returns (html, hashtags): hashtag-only lines become tags, "Telegram · Instagram · Facebook" rows,
     "follow us" lines, bare channel links and ____ rules are dropped, all-caps lines become small headings."""
     import re
-    tags, out = [], []
+    tags, out, cut = [], [], False
     for line in (text_html or "").split("<br>"):
         txt = _html.unescape(re.sub(r"<[^>]+>", "", line)).strip()
         low = txt.lower()
         words = re.findall(r"[#\w’'‘ʻ-]+", txt)
         if words and all(w.startswith("#") for w in words):
             tags += [w[1:].replace("_", " ") for w in words if len(w) > 1]
+            cut = txt.endswith("_")
             continue
+        if cut and tags and len(words) == 1 and words[0] == txt and txt.isalpha():
+            tags[-1] = (tags[-1] + txt).strip()  # "#Qaraqalpaqstan_Respublikası_" + next line "basqıshı": one hashtag, broken in two
+            cut = False
+            continue
+        cut = False
         if sum(s in low for s in _SOCIAL) >= 2 and sum(ch.isalpha() for ch in re.sub("|".join(_SOCIAL), "", low)) < 8:
             continue
         if any(f in low for f in _FOLLOW) and len(txt) < 70:
