@@ -379,6 +379,12 @@ the database schema or deleting data. Never commit secrets. Keep CHANGELOG.md up
   `pj_sync_requests` (no grants). The bot server asks `pj_sync_claim` every ~20 s, runs `portal_sync.py --request <id> [--class X]`,
   which reports `pj_sync_progress` per class and `pj_sync_done`; the page polls `pj_sync_status` (journal.js `askSync`/`followSync`,
   request id kept in sessionStorage `jr-req`, labels `jr_refresh*`/`jr_prog_*`, styles `jr-prog`). Requests older than 30 min = timeout.
+- **Journal extras** (16 Dec 2026): dashboard card "Homework" `portal/dash-homework.js` (`HWK`: subject map `MAP` timetable key → PIIMA
+  names; styles `hwk-` in dash-today.css; test `tests/unit/homework_test.js`). Journal tab `#abs` (`viewAbs` in journal.js, labels `jr_abs_*`,
+  styles `jr-abs*`) ← `pj_abs_view(days)` (`portal/sql/90-journal-absences.sql`; names matched with `pj_abs_same`; never parent name/phone/reason)
+  + trigger `abs_requests_notify_subj` → notice `abs_subj` to subject teachers with accounts (class + dates only). Tab `#overview` (admins)
+  `portal/journal-overview.js` (`JOV`, loaded BEFORE journal.js, labels `jo_*`, styles `jo-`) ← `pj_overview(term)` (`portal/sql/91`).
+  Letters: `journalYear()` in letters-batch.js fills this year's template column (`JSUBJ` → `LD.SUBJ` index, `to5` bands). Test `check_journal_more.py`.
 - **Phone journal** (Dec 2026): `portal/ejournal.html`/`ejournal.js` (labels `ejournal-i18n.js`, prefix `ej_`; styles `ejournal.css`, prefix
   `ej-`; invented class `ejournal-demo.js` for `?demo=1`). Stands apart from the portal login: teachers sign in with PIIMA through the
   journal server `https://jurnal.kegeyliqm.uz` (`API` in ejournal.js; code `jurnal_api.py`, installer `jurnal_api_ornatish.sh`, test

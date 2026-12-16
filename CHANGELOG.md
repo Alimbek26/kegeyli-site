@@ -2,6 +2,20 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-16 (11): Homework card, absences check, school overview, transcripts from the journal
+- **Homework** (dashboard, students): `portal/dash-homework.js` (`HWK`, test `tests/unit/homework_test.js`). For the next school
+  day (today before noon) it lists the timetable's subjects with the homework of each subject's latest lesson in the PIIMA copy;
+  other homework of the last 7 days folds out below.
+- **Journal → Absences** (`portal/sql/90-journal-absences.sql`, `pj_abs_view`): parents' reports for the classes a teacher
+  teaches, with a warning when the pupil got a grade instead of NB on those days; class teachers and admins also see NB that no
+  parent reported. A new report sends a portal notice `abs_subj` to the class's subject teachers (no name; names on the tab).
+- **Journal → Overview** (admins, `portal/sql/91-journal-overview.sql`, `pj_overview`, page `portal/journal-overview.js`):
+  average by class × subject, journal filling per teacher for 8 weeks, how each teacher's grades are spread.
+- **Transcripts**: letters page → from Excel → "This year's grades from the journal" downloads the template with this year's
+  column filled (year average, 10 → 5 points: 8.5+ → 5, 7+ → 4, 5+ → 3, else 2). Check it before uploading.
+- **How to check:** a student's dashboard shows "Homework"; Journal → Absences / Overview; Letters → Excel → new button.
+  Tests: `node portal/tests/unit/homework_test.js`, `python3 portal/tests/ui/check_journal_more.py`.
+
 ## 2026-12-16 (10): Lighter journal copy
 - The journal copy to the portal now asks PIIMA about 460 times instead of about 1,275 (one request per journal).
   The "lesson not added (+ not pressed)" gaps need two extra requests per journal, so they are re-read only in a full

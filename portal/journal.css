@@ -83,3 +83,57 @@
 .jr-prog.bad .jr-prog-bar i { background: var(--red); }
 .jr-prog.bad b { color: var(--red); }
 @media (prefers-reduced-motion: reduce) { .jr-prog-bar.wait i { animation: none; } }
+
+/* Absences tab (journal.js viewAbs) */
+.jr-abs { display: grid; gap: 12px; }
+.jr-abs-top { display: flex; justify-content: space-between; gap: 12px; align-items: center; flex-wrap: wrap; }
+.jr-absdays { display: inline-flex; gap: 6px; align-items: center; font-size: 13px; }
+.jr-abs h3 { margin: 0 0 8px; font-size: 16px; }
+.jr-absr { display: flex; gap: 12px; padding: 8px 0; border-top: 1px solid var(--line); }
+.jr-absr:first-of-type { border-top: 0; }
+.jr-absr .badge { margin-left: 6px; font-size: 11px; }
+.jr-absw { margin-top: 4px; font-size: 13px; color: var(--red); }
+
+/* Overview tab, admins (journal-overview.js) */
+.jo { display: grid; gap: 14px; }
+.jo h3 { margin: 0 0 4px; font-size: 16px; }
+.jo-scroll { overflow-x: auto; margin-top: 8px; }
+.jo-tbl { border-collapse: separate; border-spacing: 2px; font-size: 12px; }
+.jo-rh { text-align: left; white-space: nowrap; padding: 2px 8px 2px 0; font-weight: 600; position: sticky; left: 0; background: var(--card, #fff); }
+.jo-ch { vertical-align: bottom; height: 110px; padding: 0 1px; }
+.jo-ch span { display: inline-block; writing-mode: vertical-rl; transform: rotate(180deg); white-space: nowrap; font-weight: 600; max-height: 108px; overflow: hidden; text-overflow: ellipsis; }
+.jo-h { min-width: 34px; height: 26px; text-align: center; border-radius: 4px; font-weight: 600; background: var(--line); color: var(--muted); }
+.jo-h.g5 { background: var(--greenbg); color: var(--green); }
+.jo-h.g4 { background: var(--tealbg); color: var(--teal); }
+.jo-h.g3 { background: var(--goldbg); color: #a06a00; }
+.jo-h.g2 { background: var(--redbg); color: var(--red); }
+.jo-h:empty { background: transparent; }
+.jo-tot { outline: 1px solid currentColor; outline-offset: -1px; }
+.jo-wk { font-weight: 600; padding: 0 4px; white-space: nowrap; }
+.jo-wk.cur { color: var(--muted); font-weight: 400; }
+.jo-f { min-width: 46px; height: 26px; text-align: center; border-radius: 4px; position: relative; overflow: hidden;
+  background: linear-gradient(90deg, var(--tealbg) calc(var(--p) * 1%), transparent 0) , var(--bg, #f6f7f9); }
+.jo-f span { position: relative; font-weight: 600; }
+.jo-f.low { background: linear-gradient(90deg, var(--redbg) calc(var(--p) * 1%), transparent 0), var(--bg, #f6f7f9); color: var(--red); }
+.jo-leg { display: flex; gap: 14px; flex-wrap: wrap; font-size: 12px; margin: 8px 0; }
+.jo-leg span { display: inline-flex; align-items: center; gap: 6px; }
+.jo-sw { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
+.jo-sw.g2, .jo-bar i.g2 { background: var(--red); }
+.jo-sw.g3, .jo-bar i.g3 { background: #d9a21b; }
+.jo-sw.g4, .jo-bar i.g4 { background: var(--teal); }
+.jo-sw.g5, .jo-bar i.g5 { background: var(--green); }
+.jo-sort { display: flex; gap: 6px; margin-bottom: 6px; }
+.jo-sort .on { background: var(--tealbg); }
+.jo-spread { display: grid; gap: 4px; }
+.jo-sr { display: grid; grid-template-columns: minmax(140px, 220px) 1fr 92px; gap: 10px; align-items: center; font-size: 13px; }
+.jo-sn { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.jo-sn .badge { font-size: 10px; margin-left: 4px; }
+.jo-bar { display: flex; gap: 2px; height: 14px; }
+.jo-bar i { display: block; height: 100%; min-width: 2px; }
+.jo-bar i:first-child { border-radius: 4px 0 0 4px; }
+.jo-bar i:last-child { border-radius: 0 4px 4px 0; }
+.jo-sv { text-align: right; white-space: nowrap; }
+@media (max-width: 640px) { .jo-sr { grid-template-columns: 1fr 70px; } .jo-bar { grid-column: 1 / -1; order: 3; } }
+.jo-rh, .jo-ch, .jo-wk { text-transform: none; letter-spacing: normal; }
+.jo-sn { white-space: normal; overflow: visible; }
+.jo-sn .badge { display: inline-block; margin: 2px 0 0 4px; }

@@ -50,7 +50,9 @@ const LB = (() => {
         <label class="lt-lbl">${esc(t('lt_class'))}<select id="bCls">${classes.map(c => `<option value="${c.id}">${esc(c.name)}</option>`).join('')}</select></label>
         <label class="lt-lbl">${esc(t('lt_l_lang'))}<select id="bLang"><option value="en">English</option><option value="uz">O‘zbekcha</option><option value="ru">Русский</option></select></label>
       </div>
-      <div class="lt-btns lt-btns-sm"><button type="button" class="btn ghost sm" id="bTpl">${icon('download', 14)} ${esc(t('lt_b_tpl'))}</button></div>
+      <div class="lt-btns lt-btns-sm"><button type="button" class="btn ghost sm" id="bTpl">${icon('download', 14)} ${esc(t('lt_b_tpl'))}</button>
+        ${typeof FEATURES !== 'undefined' && FEATURES.journal ? `<button type="button" class="btn ghost sm" id="bTplJ">${icon('book', 14)} ${esc(t('lt_b_tplj'))}</button>` : ''}</div>
+      ${typeof FEATURES !== 'undefined' && FEATURES.journal ? `<p class="muted small lt-b-jnote" id="bJNote">${esc(t('lt_b_jnote'))}</p>` : ''}
       <label class="lt-drop" id="bDrop">${icon('upload', 26)}<b>${esc(t('lt_b_drop'))}</b><small>${esc(t('lt_b_drop_tip'))}</small><input type="file" accept=".xlsx,.xls,.csv" hidden id="bFile"></label>
       <div id="bPrev"></div>
       <div id="bOpts" hidden>
@@ -73,6 +75,25 @@ const LB = (() => {
       const subj = LD.SUBJ[q('#bLang').value];
       const head = [t('lt_student'), ...subj.flatMap(s => YEARS.map(y => `${s} ${y}`))];
       downloadXlsx(`transcripts-${cls()?.name || 'class'}.xlsx`, [{ name: cls()?.name || 'Class', rows: [head, ...kids().map(s => [nameCase(s.full_name)])], widths: [32, ...head.slice(1).map(() => 9)] }]);
+    };
+    // the same template, with this school year's column filled from the PIIMA journal copy (journal.html, sql/86)
+    if (q('#bTplJ')) q('#bTplJ').onclick = async () => {
+      const b = q('#bTplJ'), was = b.innerHTML; busyBtn(b, true, t('lt_saving'));
+      try {
+        const c = cls(), lang = q('#bLang').value, subj = LD.SUBJ[lang];
+        const g = await journalYear(c);
+        const y = c.grade, list = kids();
+        const head = [t('lt_student'), ...subj.flatMap(s => YEARS.map(yy => `${s} ${yy}`))];
+        let filled = 0;
+        const rows = list.map(st => {
+          const mine = g[st.id] || {};
+          if (Object.keys(mine).length) filled++;
+          return [nameCase(st.full_name), ...subj.flatMap((_, i) => YEARS.map(yy => (yy === y && mine[i] ? mine[i] : '')))];
+        });
+        downloadXlsx(`transcripts-${c.name}-journal.xlsx`, [{ name: c.name, rows: [head, ...rows], widths: [32, ...head.slice(1).map(() => 9)] }]);
+        toast(t('lt_b_tplj_ok', { n: filled, m: list.length, y }), filled ? 'ok' : 'err');
+      } catch (e) { console.warn(e); toast(errText(e), 'err'); }
+      b.disabled = false; b.innerHTML = was;
     };
     const read = async (f) => {
       err.hidden = true;
@@ -126,6 +147,42 @@ const LB = (() => {
       await reload();
     };
   }
+  // This school year's grades from the journal copy: { student id: { subject index in LD.SUBJ: 2..5 } }.
+  // Average of all grades of the year on the 10-point scale (grade × 10 / lesson max), then the portal's bands:
+  // ≥ 8.5 → 5, ≥ 7 → 4, ≥ 5 → 3, otherwise 2. PIIMA subjects → transcript subjects through JSUBJ (index in LD.SUBJ).
+  const JSUBJ = [['matematika', 'algebra', 'geometriya'], ['fizika'], ['kimyo', 'ximiya'], ['biologiya'], ['ingliz tili'],
+    ['ona tili', 'adabiyot', 'qoraqalpoq tili', 'qoraqalpoq tili va adabiyoti'], ['ozbek tili davlat tili', 'ozbek tili'], ['rus tili'],
+    ['jahon tarixi', 'ozbekiston tarixi', 'qoraqalpogiston tarixi', 'tarix'], ['geografiya'], ['informatika'], ['jismoniy tarbiya']];
+  const jnorm = (x) => String(x || '').toLowerCase().replace(/[ʻʼ'‘’`]/g, '').replace(/[^a-z0-9 ]+/g, ' ').replace(/\s+/g, ' ').trim();
+  const jidx = (subject) => JSUBJ.findIndex(list => list.includes(jnorm(subject)));
+  const to5 = (x) => x >= 8.5 ? 5 : x >= 7 ? 4 : x >= 5 ? 3 : 2;
+  async function journalYear(c) {
+    const [ps, js] = await Promise.all([sb.from('pj_students').select('piima_id, student_id').eq('class_id', c.id),
+                                        sb.from('pj_journals').select('id, subject, assessed').eq('class_id', c.id)]);
+    if (ps.error) throw ps.error; if (js.error) throw js.error;
+    const who = {}; (ps.data || []).forEach(p => { if (p.student_id) who[p.piima_id] = p.student_id; });
+    const jsub = {}; (js.data || []).forEach(j => { const i = jidx(j.subject); if (j.assessed !== false && i >= 0) jsub[j.id] = i; });
+    const jids = Object.keys(jsub).map(Number);
+    if (!jids.length) return {};
+    const ls = await fetchAll(() => sb.from('pj_lessons').select('id, journal_id, max_score').in('journal_id', jids));
+    if (ls.error) throw ls.error;
+    const les = {}; (ls.data || []).forEach(l => { les[l.id] = l; });
+    const ids = Object.keys(les).map(Number), sum = {};
+    for (let i = 0; i < ids.length; i += 150) {
+      const m = await fetchAll(() => sb.from('pj_marks').select('lesson_id, piima_student_id, grade, absent').in('lesson_id', ids.slice(i, i + 150)));
+      if (m.error) throw m.error;
+      (m.data || []).forEach(x => {
+        const sid = who[x.piima_student_id], l = les[x.lesson_id], v = parseFloat(String(x.grade ?? '').replace(',', '.'));
+        if (!sid || !l || x.absent || !Number.isFinite(v)) return;
+        const k = sid + '|' + jsub[l.journal_id], o = (sum[k] ||= { s: 0, n: 0 });
+        o.s += v * 10 / (l.max_score || 10); o.n++;
+      });
+    }
+    const out = {};
+    Object.entries(sum).forEach(([k, o]) => { const [sid, i] = k.split('|'); if (o.n >= 3) (out[sid] ||= {})[i] = to5(o.s / o.n); });
+    return out;
+  }
+
   // one student: find or open their transcript request, save the grades as its draft, then (optional) PDF + QR
   async function oneTranscript(p, o) {
     let x = LETTERS.filter(l => l.student_id === p.st.id && (l.kind || 'teacher') === 'transcript' && l.status !== 'declined' && !l.revoked_at)
@@ -241,5 +298,5 @@ const LB = (() => {
     toast(t('lt_ics_ok', { n: ev.length }));
   }
 
-  return { fromExcel, bundle, ics, issued };
+  return { fromExcel, bundle, ics, issued, _jidx: jidx, _to5: to5 };
 })();

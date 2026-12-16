@@ -168,8 +168,8 @@ function termPicker() {
 /* ---------- routing: #subj/<jid> (student), #class/<cid>, #j/<jid>, #gaps, #sync ---------- */
 function tabsFor() {
   if (STUDENT) return [];
-  const tabs = [['', 'jr_tab_classes'], ['gaps', 'jr_tab_gaps']];
-  if (ADMIN) tabs.push(['sync', 'jr_tab_sync']);
+  const tabs = [['', 'jr_tab_classes'], ['gaps', 'jr_tab_gaps'], ['abs', 'jr_tab_abs']];
+  if (ADMIN) tabs.push(['overview', 'jr_tab_over'], ['sync', 'jr_tab_sync']);
   return tabs;
 }
 function route() {
@@ -181,6 +181,8 @@ function route() {
   syncButton();
   if (STUDENT) return k === 'subj' ? viewStudentSubject(Number(id)) : viewStudent();
   if (k === 'gaps') return viewGaps();
+  if (k === 'abs') return viewAbs();
+  if (k === 'overview' && ADMIN && typeof JOV !== 'undefined') return JOV.view($('view'));
   if (k === 'sync' && ADMIN) return viewSync();
   if (k === 'class') return viewClass(Number(id));
   if (k === 'j') return viewJournal(Number(id));
@@ -303,6 +305,39 @@ async function viewGaps() {
     ${grp[k].map(({ g, j }) => `<div class="jr-gap"><span class="jr-when">${esc(g.date ? fmtDate(new Date(g.date + 'T00:00:00')) : '')}</span>
       <span style="flex:1"><b>${esc(j.class_name || '')} · ${esc(j.subject || '')}</b><br><small>${esc(t('jr_gap' + g.kind))}${g.lesson_type ? ' · ' + esc(g.lesson_type) : ''}</small>${g.kind === 3 ? `<br><small class="muted">${esc(g.note || '')}</small>` : ''}</span></div>`).join('')}</details>`).join('');
 }
+/* ---------- absences: parents' reports vs the journal (pj_abs_view, sql/90) ----------
+   Everyone on staff sees the reports for the classes they teach (no parent name, phone or reason), with a warning when
+   the pupil got a grade on a reported day. Class teachers (own class) and admins also see NB with no parent report. */
+let ABS_DAYS = Number(sessionStorage.getItem('jr-absdays') || 14);
+async function viewAbs() {
+  $('view').innerHTML = `<div class="card skel" style="height:160px"></div>`;
+  let d;
+  try { d = await rpc('pj_abs_view', { p_days: ABS_DAYS }); } catch (e) { $('view').innerHTML = errBox(e, viewAbs); return; }
+  const range = (a, b) => a === b ? fmtDate(new Date(a + 'T00:00:00')) : dShort(a) + '–' + fmtDate(new Date(b + 'T00:00:00'));
+  const today = d.today, rep = d.reported || [], unr = d.unreported || [];
+  const pick = `<label class="jr-absdays">${esc(t('jr_abs_period'))} <select id="absDays">${[7, 14, 30].map(n => `<option value="${n}"${n === ABS_DAYS ? ' selected' : ''}>${esc(t('jr_abs_days', { n }))}</option>`).join('')}</select></label>`;
+  const repRow = (r) => {
+    const now = r.from <= today && r.to >= today, soon = r.from > today;
+    const warn = r.graded > 0 ? `<div class="jr-absw">⚠️ ${esc(t('jr_abs_graded', { n: r.graded }))}: ${esc((r.graded_subj || []).map(x => x.subject + ' ' + dShort(x.date)).join(', '))}</div>` : '';
+    return `<div class="jr-absr${r.graded > 0 ? ' warn' : ''}"><span class="jr-when">${esc(range(r.from, r.to))}${r.time ? `<br><small>${esc(r.time)}</small>` : ''}</span>
+      <span style="flex:1"><b>${esc(r.cls)} · ${esc(nameCase(r.student))}</b>
+        ${now ? `<span class="badge pending">${esc(t('jr_abs_now'))}</span>` : soon ? `<span class="badge">${esc(t('jr_abs_soon'))}</span>` : ''}
+        <br><small class="muted">${esc(t('jr_abs_t_' + r.type))} · ${esc(t(r.status === 'Approved' ? 'jr_abs_ok' : 'jr_abs_new'))}${r.source === 'Teacher' ? ' · ' + esc(t('jr_abs_src_t')) : ''}</small>${warn}</span></div>`;
+  };
+  const unrRow = (u) => `<div class="jr-absr"><span class="jr-when">${esc(fmtDate(new Date(u.date + 'T00:00:00')))}</span>
+      <span style="flex:1"><b>${esc(u.cls)} · ${esc(nameCase(u.student))}</b><br>
+      <small class="muted">${esc(t('jr_abs_nb', { n: u.nb, m: u.lessons || u.nb }))}${u.excused ? ' · ' + esc(t('jr_abs_exc', { n: u.excused })) : ''}</small></span></div>`;
+  const nWarn = rep.filter(r => r.graded > 0).length;
+  $('view').innerHTML = `<div class="jr-abs">
+    <div class="jr-abs-top"><p class="muted small" style="margin:0">${esc(t('jr_abs_intro'))}</p>${pick}</div>
+    <section class="card"><h3>${esc(t('jr_abs_rep'))} <span class="muted small">· ${rep.length}</span>${nWarn ? ` <span class="badge rejected">⚠️ ${nWarn}</span>` : ''}</h3>
+      ${rep.length ? rep.map(repRow).join('') : `<p class="muted">${esc(t('jr_abs_rep_none'))}</p>`}</section>
+    ${(d.heads || []).length ? `<section class="card"><h3>${esc(t('jr_abs_unr'))} <span class="muted small">· ${unr.length}</span></h3>
+      <p class="muted small">${esc(t('jr_abs_unr_hint'))}</p>
+      ${unr.length ? unr.map(unrRow).join('') : `<p class="muted">${esc(t('jr_abs_unr_none'))}</p>`}</section>` : ''}</div>`;
+  $('absDays').onchange = () => { ABS_DAYS = Number($('absDays').value); sessionStorage.setItem('jr-absdays', String(ABS_DAYS)); viewAbs(); };
+}
+
 function curTermOf(day) {
   const d = new Date(day + 'T00:00:00'), m = d.getMonth() + 1, dd = d.getDate();
   if (m >= 8 && (m < 11 || (m === 11 && dd < 4))) return 1;
