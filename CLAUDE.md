@@ -396,7 +396,7 @@ the database schema or deleting data. Never commit secrets. Keep CHANGELOG.md up
   (labels `ej_app_*`, local save `ej-app` = on | hide), registers `portal/sw.js` (page files only, never the journal server's answers).
   Off switch: the bot owner writes `/tjurnal off|on` (bot.py `ejournal_apply`: `systemctl disable|enable --now jurnal-api`; flag
   `ejurnal.flag` > `portal.json` `telefon_jurnal`; always off while the bot is paused). Caddy then answers 502 and the page shows
-  `ej_e_paused` (`serverPaused()` at start, 502/503/504 in `api()`). Off since 16 Dec 2026 (owner's decision).
+  `ej_e_paused` (`serverPaused()` at start, 502/503/504 in `api()`). Off for a few hours on 16 Dec 2026, back on the same day (owner).
   Test `portal/tests/ui/check_ejournal.py`.
 - **Teacher check-in bot** (@kegeyliqm_qatnas_bot): separate Apps Script, not in this repo; the website reads its
   public `?view=today|month` endpoint and matches teachers by the name list in `_src/attendance.py`.
