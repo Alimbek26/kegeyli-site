@@ -384,6 +384,8 @@ the database schema or deleting data. Never commit secrets. Keep CHANGELOG.md up
   styles `jr-abs*`) ← `pj_abs_view(days)` (`portal/sql/90-journal-absences.sql`; names matched with `pj_abs_same`; never parent name/phone/reason)
   + trigger `abs_requests_notify_subj` → notice `abs_subj` to subject teachers with accounts (class + dates only). Tab `#overview` (admins)
   `portal/journal-overview.js` (`JOV`, loaded BEFORE journal.js, labels `jo_*`, styles `jo-`) ← `pj_overview(term)` (`portal/sql/91`).
+  Subject teachers by Telegram: `portal/sql/92` `abs_subj_pull/_ack` (column `abs_requests.subj_sent_at`) ← bot `abs_notify.py` (personal
+  account, contacts sheet by PIIMA name; text must not contain «piima»/«kamchilik», or the reminder cleanup deletes it).
   Letters: `journalYear()` in letters-batch.js fills this year's template column (`JSUBJ` → `LD.SUBJ` index, `to5` bands). Test `check_journal_more.py`.
 - **Phone journal** (Dec 2026): `portal/ejournal.html`/`ejournal.js` (labels `ejournal-i18n.js`, prefix `ej_`; styles `ejournal.css`, prefix
   `ej-`; invented class `ejournal-demo.js` for `?demo=1`). Stands apart from the portal login: teachers sign in with PIIMA through the

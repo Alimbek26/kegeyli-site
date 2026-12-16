@@ -2,6 +2,13 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-16 (12): Absence warning to all subject teachers (Telegram)
+- When parents report an absence, every subject teacher of that class gets a private Telegram message from the account that
+  sends the journal reminders: class, pupil, dates, type (never the reason) and "put NB, not a grade". The PIIMA journal bot
+  checks every 5 minutes (07:00–20:00, not while paused). Database: `portal/sql/92-absence-subject-teachers.sql` (already run).
+  Switch off: `portal.json` `"kelmew_xabar": false` in the bot repo.
+- **How to check:** report an absence for a test pupil on the parents' form; within 5 minutes the class's teachers get the message.
+
 ## 2026-12-16 (11): Homework card, absences check, school overview, transcripts from the journal
 - **Homework** (dashboard, students): `portal/dash-homework.js` (`HWK`, test `tests/unit/homework_test.js`). For the next school
   day (today before noon) it lists the timetable's subjects with the homework of each subject's latest lesson in the PIIMA copy;
