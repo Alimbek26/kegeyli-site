@@ -14,7 +14,7 @@ Newest first. Each entry: what changed, and how to check it yourself.
 - Who they are is read from the Teachers page: level "director", or a position that begins with "Kadrlar". The account must be joined to that teacher. The menu item appears by itself.
 - An order shows who wrote the draft. Orders that may only be read have no buttons for changing.
 - Signed copies go into their own closed folder (`orders`): opened only by people who see that order, never deleted while an order uses them. The teachers' file list no longer shows names of student documents.
-- Database: `portal/sql/107-orders-access.sql`. Files function: deploy `portal/functions/files` BEFORE the pages.
+- Database: `portal/sql/107-orders-access.sql` (already run). Files function: deployed (version 18).
 - **How to check:** sign in as the HR specialist → Buyrıqlar: "Jańa buyrıq" offers only staff orders. Tests: `portal/tests/rls/107-orders-access.sql`, `portal/tests/functions/files_test.mjs`, `portal/tests/ui/check_orders.py`.
 
 ## 2026-12-17 (13): Orders: copy an earlier order
