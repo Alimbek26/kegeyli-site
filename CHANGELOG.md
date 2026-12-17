@@ -2,6 +2,10 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-18 (6): Time of every student in the seating list of the paper tests
+- The seating list now shows how many questions each student has and how many minutes he writes (2 minutes a question; less with certificates), and at the top how many students have which time.
+- **How to check:** portal → Sorawlar banki → Testler → a test → seating list. Test: `portal/tests/ui/check_bank.py`.
+
 ## 2026-12-18 (5): Certificates count in the DTM paper tests
 - New test → "Students with certificates": they skip every subject they have a certificate in (default) | only when it gives full points (a part-points certificate sits the test) | everybody takes the whole test.
 - Booklets and answer sheets hold only the subjects a student really sits; on the sheet the others say "sertifikat bar". Students with nothing to sit stay in the results.
