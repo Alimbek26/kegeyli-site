@@ -2,6 +2,11 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-17 (7): Seminar of 12 December: topic, description and photos
+- "Rus tilin oqıtıwdıń standart emes usılları" (Uzaqbaeva Aysanem): topic and description in 4 languages are in the portal, 5 photos on the website.
+  One photo was left out (the text on the screen is distorted). Attendance is not entered yet: no signed sheet.
+- **How to check:** kegeyliqm.uz/teachers/seminars/2026-12-12/
+
 ## 2026-12-17 (6): Orders in the portal (part 1: moving a student to a parallel class)
 - New portal page "Buyrıqlar", admins only: choose the students and the parallel class, give the order its number and date, print the parent's application
   and the order (PDF or Word, Karakalpak, school letterhead), upload the signed copy. Only then the students move to the new class in the portal.
