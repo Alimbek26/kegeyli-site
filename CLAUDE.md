@@ -428,7 +428,7 @@ the database schema or deleting data. Never commit secrets. Keep CHANGELOG.md up
   All other kinds (17 Dec 2026): `portal/sql/105-orders-kinds.sql` (replaces ord_home/_issue/_reopen/_sign/_cancel/_delete/_verify: re-run after 103 or 104), ready drafts
   `portal/orders-kinds.js` (`ORK.LIST`, plain data), form `viewText` in orders.js, saved by `ord_text_save`, paper `ORD.textOrder`. "__" in the text = empty place, no number is given.
   `staff_*` kinds: `ord_sees()` (writer, director, HR specialist), own number series. Only class_transfer moves pupils. `portal/sql/106-orders-more-kinds.sql`: 20 more kinds, replaces ord_verify (re-run after 105). A new kind = entry in `ORK.LIST` + the check in sql/105 and 106 + `or_k_*` + `k_*` in
-  orderverify.py (`tests/unit/orders_kinds_test.js` checks all four). Letterhead: state emblem `files/gerb/gerb-uz.png` (never redraw it), no school logo beside it; `HEAD`/`ADDR` in orders-doc.js.
+  orderverify.py (`tests/unit/orders_kinds_test.js` checks all four). Copying (no SQL): `#copy<id>` → `ORK.copy()` (dates, school year) + `ORK.staffGone()`, `viewText(null, kind, src)`. Letterhead: state emblem `files/gerb/gerb-uz.png` (never redraw it), no school logo beside it; `HEAD`/`ADDR` in orders-doc.js.
 - **Ped keńes** (pedagogical council, 16 Dec 2026, part 1): portal `pedkenes.html`/`pedkenes.js` (labels `pedkenes-i18n.js`, prefix `pk_`; words of
   the minutes `PKM` kaa/uz; styles `pedkenes.css`, prefix `pk-`; switch `FEATURES.pedkenes`), database `portal/sql/94-pedkenes.sql`: tables `pk_*` have no
   grants, only functions. Writers `pk_can_manage()` = admins, director (`task_level`), secretary (`pk_settings.secretary_slug`). Staff read through

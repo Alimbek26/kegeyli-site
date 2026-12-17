@@ -34,6 +34,9 @@
 .or-note.bad { background: var(--redbg); color: light-dark(#8d1b26, #f3a5ab); }
 .or-note.info { background: var(--tealbg); color: var(--ink); }
 .or-note[hidden] { display: none; }
+.or-copied { border-color: var(--teal); }
+.or-copied ul { margin: 0; padding-left: 20px; display: grid; gap: 6px; }
+.or-prev { margin: 0 0 14px; } .or-prev a { font-weight: 600; white-space: nowrap; }
 .or-acts { display: flex; gap: 10px 12px; flex-wrap: wrap; align-items: center; }
 .or-acts small { flex: 1 1 200px; }
 .or-end { justify-content: flex-end; margin-top: 14px; }

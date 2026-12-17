@@ -2,6 +2,13 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-17 (13): Orders: copy an earlier order
+- A numbered order has the button "Kóshirip, jańasın jasaw": its text, table and people open as a new draft. The old order does not change. A new order also offers the last one of its kind.
+- The starting date becomes today, the school year moves on, every other date near the old order becomes "____" (no number is given until it is filled in). Dates from other years stay, they belong to laws.
+- Names stay. The page lists the people who are not on today's staff list; class names, numbers and pupils must be checked by hand. Not for the class transfer.
+- No database change. Nothing is saved before "Jobanı saqlaw".
+- **How to check:** portal → Buyrıqlar → open a numbered order → "Qayta paydalanıw". Tests: `portal/tests/unit/orders_kinds_test.js`, `portal/tests/ui/check_orders.py`.
+
 ## 2026-12-17 (12): Orders: 20 more kinds, "KEGEYLI TUMANI" in the letterhead
 - Students: home schooling, long leave, awards, disciplinary measure. School work: yearly plan, timetable, replacing lessons, admission commission, attestation,
   meals and canteen, inventory, seal and archive, civil protection. Staff: acting director, bonuses, financial help, combining jobs, maternity, unpaid leave, work on a day off. 47 kinds in all.

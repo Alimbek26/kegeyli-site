@@ -126,6 +126,15 @@ with sync_playwright() as pw:
     ok(len(tp) == 1 and all(v in tt for v in ['№ 15', 'ILM-FAN', 'KEGEYLI TUMANI', 'KEGEYLI RAYONÍ', '29 (jigirma toǵız)', 'F.M.Direktorova']) and qr(tp) == ['https://kegeyliqm.uz/verify/order/?c=' + CODE], f'the numbered text order is one page with its QR code {qr(tp)}')
     z = zipfile.ZipFile(paper(p, 'torder', 'docx')); x = z.read('word/document.xml').decode(); xml.dom.minidom.parseString(x); ok(len([i for i in z.namelist() if 'media/' in i]) == 2 and 'w:left="1701"' in x and '29 (jigirma toǵız)' in x, 'Word text order')
     p.evaluate("() => { r2Upload = async () => ({ id: '00000000-0000-0000-0000-0000000000ab' }); }"); p.set_input_files('#oUp', scan); p.click('dialog.ask button[value="1"]'); p.wait_for_selector('#oScan'); ok(p.locator('.or-signed').count() == 1, 'the signed text order is kept')
+    # a new order from this one
+    p.evaluate("() => { const o = HOME.orders.find(x => x.kind === 'staffing'); window.__OR.o[o.id].data.ack.push(['Muǵallim', 'Ketkenov Adam']); window.__OR.o[o.id].data.points.push('Esabat 2026-jıl 25-dekabrge shekem tapsırılsın.'); }")
+    before = p.evaluate("JSON.stringify(Object.values(window.__OR.o).find(o => o.no === '15'))"); p.evaluate("location.hash = '#new-staffing'"); p.wait_for_selector('.or-prev a'); ok('№ 15' in p.inner_text('.or-prev'), 'a new order offers the last one of its kind'); p.click('.or-prev a'); p.wait_for_selector('.or-copied')
+    ok('№ 15' in p.inner_text('.or-copied') and 'Ketkenov Adam' in p.inner_text('.or-copied') and 'Esapshıeva' not in p.inner_text('.or-copied'), 'the copy says where it comes from and who is not on the staff list')
+    ok('29 (jigirma toǵız)' in p.locator('#xPts textarea').nth(1).input_value() and p.input_value('#xEff') == D(0) and p.evaluate("$('xPts').querySelector('textarea').value.includes(ORD.from(HOME.today))"), 'own words stay, the starting date is today')
+    ok('20__-jıl «__» ________ ge shekem' in p.locator('#xPts textarea').last.input_value() and p.is_visible('#xBlank'), 'another date is an empty place'); p.screenshot(path=f'{OUT}/copy.png', full_page=True)
+    m = p.evaluate('Object.keys(window.__OR.o).length'); p.click('#fSave'); p.wait_for_selector('#iGo'); ok(p.evaluate('Object.keys(window.__OR.o).length') == m + 1 and p.evaluate("JSON.stringify(Object.values(window.__OR.o).find(o => o.no === '15'))") == before and p.input_value('#iNo') != '15', 'saved as a new draft, the old order is unchanged')
+    p.evaluate("id => { location.hash = '#o' + id; }", json.loads(before)['id']); p.wait_for_selector('#oCopy'); p.screenshot(path=f'{OUT}/copy-button.png', full_page=True); p.click('#oCopy'); p.wait_for_selector('.or-copied'); ok(True, 'the button on the order page')
+    p.evaluate("location.hash = '#copy9999'"); p.wait_for_timeout(200); ok(p.locator('#fSave').count() == 0, 'an unknown order cannot be copied')
     al = json.loads(p.evaluate('''async () => { const r = {}; for (const k of Object.keys(ORK.LIST)) { const d = ORK.draft(k, ORK.ctx(HOME, ORD.from(HOME.today), HOME.today)); if (d.head.length && !d.rows.length) d.rows = [d.head.map(() => 'Mısal'), d.head.map(() => 'Mısalov Arslan Mısal ulı')]; const b = await ORD.toPdf([ORD.textOrder({ kind: k, data: d, no: '7', date: HOME.today, code: 'K7QM2XPA94HT' }, { sign: 'F.Direktorova' })], k); let s = ''; b.forEach(c => { s += String.fromCharCode(c); }); r[k] = btoa(s); } return JSON.stringify(r); }''')); ns = {}
     os.makedirs(f'{OUT}/kinds', exist_ok=True)
     for k, v in al.items(): g = f'{OUT}/kinds/{k}.pdf'; open(g, 'wb').write(base64.b64decode(v)); ns[k] = int(re.search(r'Pages:\s+(\d+)', subprocess.run(['pdfinfo', g], capture_output=True, text=True).stdout).group(1))
@@ -135,7 +144,8 @@ with sync_playwright() as pw:
     for lang in ('kaa', 'en', 'uz', 'ru'):
         for w in (360, 1280):
             ctx, p, errs = open_page(br, lang=lang, width=w, seed=True, scheme='dark' if w == 360 and lang == 'en' else 'light'); bad = []
-            for h in ('', '#new', '#new-class_transfer', '#new-duty', '#new-staff_leave', '#o6', '#o4', '#o2'):
+            p.evaluate("() => { const d = ORK.draft('duty', ORK.ctx(HOME, ORD.from(HOME.today), HOME.today)); d.rows[0][1] = 'Ketkenov Adam'; window.__OR.o[90] = { ...window.__OR.o[1], id: 90, kind: 'duty', status: 'signed', to_id: null, to: null, data: d }; }")
+            for h in ('', '#new', '#new-class_transfer', '#new-duty', '#new-staff_leave', '#copy90', '#o90', '#o6', '#o4', '#o2'):
                 p.evaluate('h => { location.hash = h; }', h); p.wait_for_timeout(250)
                 if re.search(r'\bor_\w+', p.inner_text('#view')): bad.append(h + ' key')
                 if p.evaluate('document.documentElement.scrollWidth > innerWidth + 1'): bad.append(h + ' scroll')
