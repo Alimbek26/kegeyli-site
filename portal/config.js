@@ -500,6 +500,7 @@ function navHtml(active, profile) {
   if (staff && FEATURES.seminars) items.push(['seminars.html', 'calendar', 'sem_title']);   // teachers' seminars (sql/101)
   if (staff && FEATURES.pedkenes) items.push(['pedkenes.html', 'megaphone', 'pk_title']);   // pedagogical council (sql/94)
   if (profile && profile.role === 'admin' && FEATURES.orders) items.push(['orders.html', 'certDoc', 'or_title']);   // orders of the director (sql/103)
+  if (profile && profile.role === 'admin' && FEATURES.spravka) items.push(['spravka.html', 'idcard', 'spv_title']);   // proof of study or work (sql/109), admins only
   if (FEATURES.lessons) items.push(['learn.html', 'play', 'lessons']);
   if (FEATURES.forum) items.push(['forum.html', 'chats', 'forum']);
   if (member && FEATURES.chat) items.push(['chat.html', 'chat', 'ch_title']);   // student chat (sql/40)
@@ -557,7 +558,7 @@ const NAV_GROUPS = [
   ['nav_g_student', 'users', ['students.html', 'student.html', 'certs.html', 'cert-desk.html', 'portfolio.html', 'psych.html']],
   ['nav_g_uni', 'globe', ['universities.html', 'letters.html', 'counsel.html']],
   ['nav_g_talk', 'chats', ['chat.html', 'forum.html', 'blog.html', 'articles.html']],
-  ['nav_g_manage', 'shield', ['tasks.html', 'reports.html', 'pedkenes.html', 'orders.html', 'observe.html', 'seminars.html', 'teachers.html', 'workers.html', 'files.html', 'admin.html']]
+  ['nav_g_manage', 'shield', ['tasks.html', 'reports.html', 'pedkenes.html', 'orders.html', 'spravka.html', 'observe.html', 'seminars.html', 'teachers.html', 'workers.html', 'files.html', 'admin.html']]
 ];
 // Menu links -> [{ key, ic, links }], empty groups left out. Students have no management pages: their last group is called "School".
 function navGroups(links) {
@@ -677,6 +678,7 @@ const FEATURES = {
   counsel: true,         // meetings with the school counsellor (sql/64, counsel.html)
   observe: true,         // lesson observations (sql/53, observe.html)
   pedkenes: true,        // pedagogical council: meetings, votes, minutes (sql/94, pedkenes.html)
+  spravka: true,         // maǵlıwmatnama: proof of study or work, register, QR check (sql/109, spravka.html; admins only)
   orders: true,          // orders: class transfer, register, QR check (sql/103, orders.html; admins only)
   seminars: true,        // teachers' seminars: schedule, attendance, totals (sql/101, seminars.html)
   tests: true,           // test practice for term exams (sql/79, tests.html)
@@ -734,7 +736,7 @@ function pageNavKey(p) {
   const f = (location.pathname.split('/').pop() || 'dashboard.html').replace('.html', '');
   return ({ dashboard: 'dashboard', tasks: 'tk_title', reports: 'rp_title', report: 'rp_title', students: 'students',
     student: isStaff(p) ? 'students' : 'sp_my', forum: 'forum', teachers: 'te_title', teacher: 'te_title', workers: 'wk_menu',
-    worker: 'wk_menu', files: 'fl_title', admin: 'admin', learn: 'lessons', universities: 'un_title', letters: 'lt_title', certs: 'ct_title', library: 'lb_title', psych: 'py_title', observe: 'ob_title', tests: 'tp_title', pedkenes: 'pk_title', orders: 'or_title', seminars: 'sem_title' })[f] || '';
+    worker: 'wk_menu', files: 'fl_title', admin: 'admin', learn: 'lessons', universities: 'un_title', letters: 'lt_title', certs: 'ct_title', library: 'lb_title', psych: 'py_title', observe: 'ob_title', tests: 'tp_title', pedkenes: 'pk_title', orders: 'or_title', spravka: 'spv_title', seminars: 'sem_title' })[f] || '';
 }
 (function instantHeader() {
   const nav = document.getElementById('nav');

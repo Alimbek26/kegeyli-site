@@ -1,0 +1,18 @@
+/* Maǵlıwmatnama (spravka.html, sql/109): uses the or- styles of orders.css; only its own parts start with spv- */
+.spv-hits { display: grid; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+.spv-hits button { display: flex; justify-content: space-between; gap: 12px; align-items: center; min-height: 46px; padding: 8px 14px; border: 0; border-bottom: 1px solid var(--line); background: var(--card); color: var(--ink); font: 500 15px Inter, sans-serif; text-align: left; cursor: pointer; }
+.spv-hits button:last-child { border-bottom: 0; }
+.spv-hits button:hover, .spv-hits button:focus-visible { background: var(--tealbg); }
+.spv-hits small, .spv-field small { color: var(--soft); }
+.spv-field small { display: block; margin-top: 5px; font-size: 13px; }
+.spv-cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 420px); gap: 20px; align-items: start; }
+.spv-side { position: sticky; top: 84px; display: grid; gap: 16px; }
+.spv-side h2 { margin-bottom: 12px; }
+.spv-sheet { background: #fff; color: #000; border: 1px solid var(--line); border-radius: 4px; padding: 26px 24px; font: 15px/1.6 "Times New Roman", "Liberation Serif", serif; overflow-wrap: anywhere; }
+.spv-sheet h3 { font: 700 18px/1.3 "Times New Roman", "Liberation Serif", serif; letter-spacing: .12em; text-align: center; margin: 0 0 4px; color: #000; }
+.spv-sheet p { margin: 10px 0 0; text-indent: 1.6em; }
+.spv-sheet .c { text-align: center; text-indent: 0; font-weight: 700; }
+.spv-sheet .r { display: flex; justify-content: space-between; gap: 10px; text-indent: 0; }
+.spv-sheet .s { font-weight: 700; margin-top: 24px; align-items: end; }
+.spv-sheet .s span:last-child { white-space: nowrap; }
+@media (max-width: 900px) { .spv-cols { grid-template-columns: minmax(0, 1fr); } .spv-side { position: static; } }

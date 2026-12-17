@@ -2,6 +2,16 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-17 (16): Maǵlıwmatnama: proof that a student studies here or a person works here
+- New portal page "Maǵlıwmatnama" (admins only): choose a student or a staff member, check the name, choose Karakalpak or Uzbek, see the paper, give it a number. One page, PDF or Word,
+  on the same letterhead as the orders, with a QR code. The director signs and stamps it on paper.
+- Own numbers, apart from orders. The first one is typed by hand, so it continues the paper journal. A wrong paper is cancelled, never changed.
+- Birth date, class and school year come from the database. No salary, passport or ID number.
+- New public page kegeyliqm.uz/verify/spravka/: number, date, "studies" or "works", short name (Surname N.). Never the birth date, class or position.
+- The texts are samples: a Karakalpak teacher and the HR specialist should read them.
+- Database: `portal/sql/109-spravka.sql` (a new table and functions, nothing old changes). Already run.
+- **How to check:** portal → Menyu → Maǵlıwmatnama → Jańa maǵlıwmatnama. Tests: `portal/tests/rls/109-spravka.sql`, `portal/tests/ui/check_spravka.py`.
+
 ## 2026-12-17 (15): Files: teachers can open files of their tasks, observations and class portfolios
 - The files function had no right to read the tables that say who may open a file, so it always answered "no" to teachers. Admins and the person who uploaded the file did not notice it.
 - Now open: files of one's own tasks, photos of one's own lesson observations, portfolio proofs (class teacher, counsellor, named teacher).
