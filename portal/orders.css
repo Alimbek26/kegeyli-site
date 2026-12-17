@@ -54,8 +54,6 @@
 .or-qr b { display: block; font: 600 16px ui-monospace, Menlo, Consolas, monospace; letter-spacing: .04em; }
 .or-law p { margin: 10px 0 0; font-size: 14px; }
 .or-small { font-size: 13px !important; }
-/* style.css has .err { color: red } after .toast.err, so the words on the red message are red too: white here */
-.toast.err, .toast.err span { color: #fff; }
 .or-center { text-align: center; }
 @media (max-width: 900px) { .or-cols { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 560px) { .or-papers b { flex: 1 1 100%; } .or-row { flex-wrap: wrap; } .or-row-t { flex: 1 1 100%; order: 3; } .or-num { flex: 1; } .or-dl { grid-template-columns: 1fr; gap: 2px; } .or-dl dd { margin-bottom: 8px; } }
