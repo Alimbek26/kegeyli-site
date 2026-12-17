@@ -86,5 +86,5 @@ ${[0, 3].map(f => [...ST].map((k, i) => `<xf xfId="0" fontId="${f}" fillId="${3 
     toast(t('ct_xls_done', { n: list.length }));
   }
   window.CT_XLSX = { book };
-  document.getElementById('xlsBtn').onclick = exportXlsx;
+  const xb = document.getElementById('xlsBtn'); if (xb) xb.onclick = exportXlsx;   // bank.html uses only CT_XLSX.book
 })();

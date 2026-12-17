@@ -2,6 +2,15 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-18 (3): Scanning and results of the DTM paper tests (stage 3)
+- Test page → "Tekseriw hám nátiyjeler": photograph the filled answer sheets with a phone (one by one or many photos at once). The sheet is found by its QR code and the result is saved to the right student.
+- Unclear marks (two bubbles, a tick, a dot) are shown as small pictures and a person decides; only then the result is saved. A saved result is never replaced without asking.
+- Results table with points for every part, correcting answers beside the photo, typing a sheet in by hand, deleting a result, Excel (results, all answers, how many students solved each question).
+- Photos stay on the device. The points are worked out in the database from the frozen key.
+- Repaired: if the title font of the answer sheet did not load, the title was printed over the QR code. Its width is now fixed.
+- Database: `portal/sql/112-dtm-results.sql` (one new table).
+- **How to check:** portal → Sorawlar banki → Testler → a test → Tekseriw hám nátiyjeler. Tests: `portal/tests/rls/112-dtm-results.sql`, `portal/tests/ui/check_bank_scan.py`.
+
 ## 2026-12-18 (2): Test builder for the DTM paper tests (stage 2)
 - Question bank, new tab "Testler" (admins only): choose classes, parts, language and the number of versions. The page shows how many students are in, who is left out and why, and what is missing in the bank.
 - "Make the test": booklets (questions and options mixed), an answer sheet for each student with name and QR code, a seating list and secret answer keys. All of them open for printing or PDF.

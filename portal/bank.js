@@ -10,7 +10,7 @@ const text = (s) => esc(s).replace(/\n/g, '<br>');
 const sName = (s) => t('qb_s_' + s), lName = (l) => t('qb_l_' + l);
 function errText(e) {
   const m = String(e?.message || e || ''), map = [['no rights', 'qb_e_rights'], ['only an admin', 'qb_e_rights'], ['permission denied', 'qb_e_rights'], ['4 options', 'qb_e_opts'], ['right option', 'qb_e_opts'], ['are the same', 'qb_e_same'],
-    ['already in the bank', 'qb_e_dup'], ['what to fix', 'qb_e_note'], ['has questions', 'qb_e_has'], ['duplicate key', 'qb_e_pos'], ['choose a topic', 'qb_e_fields'], ['wrong language', 'qb_e_fields'], ['bank is not ready', 'qb_x_e_bank'], ['check constraint', 'qb_e_fields'], ['null value', 'qb_e_fields'], ['does not exist', 'qb_e_setup'], ['Could not find the function', 'qb_e_setup']];
+    ['already in the bank', 'qb_e_dup'], ['what to fix', 'qb_e_note'], ['has questions', 'qb_e_has'], ['duplicate key', 'qb_e_pos'], ['choose a topic', 'qb_e_fields'], ['wrong language', 'qb_e_fields'], ['bank is not ready', 'qb_x_e_bank'], ['another test', 'qb_r_b_other'], ['does not match', 'qb_r_b_other'], ['unknown sheet', 'qb_r_b_other'], ['check constraint', 'qb_e_fields'], ['null value', 'qb_e_fields'], ['does not exist', 'qb_e_setup'], ['Could not find the function', 'qb_e_setup']];
   const hit = map.find(([k]) => m.includes(k)); return hit ? t(hit[1]) : niceError(e);
 }
 function dlg(html, save) {
@@ -41,7 +41,7 @@ const keep = () => { try { sessionStorage.setItem('kq-qb-f', JSON.stringify({ ..
 const subjects = () => ['ma', 'fiz', 'kim', 'bio', 'en', 'tar', 'geo', 'ona', 'uzb', 'rus', 'huq'].filter(s => MINE.some(m => m.subject === s));
 const langs = (s) => s === 'en' ? ['en'] : ['kaa', 'uz', 'ru'].filter(l => MINE.some(m => m.subject === s && (!m.lang || m.lang === l)));
 async function route() {
-  const tab = ADMIN && location.hash === '#people' ? 'people' : ADMIN && /^#tests(\/\d+)?$/.test(location.hash) ? 'tests' : 'questions';
+  const tab = ADMIN && location.hash === '#people' ? 'people' : ADMIN && /^#tests(\/\d+(\/scan)?)?$/.test(location.hash) ? 'tests' : 'questions';
   $('tabs').hidden = !ADMIN; $('tabs').innerHTML = ['questions', 'tests', 'people'].map(k => `<a href="#${k}" class="${k === tab ? 'on' : ''}"${k === tab ? ' aria-current="page"' : ''}>${esc(t('qb_tab_' + k))}</a>`).join('');
   $('acts').innerHTML = '';
   try { await (tab === 'people' ? viewPeople() : tab === 'tests' ? viewTests() : viewBank()); } catch (e) { fail(e); }

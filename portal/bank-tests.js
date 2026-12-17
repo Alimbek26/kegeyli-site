@@ -1,7 +1,7 @@
 // Test builder: tab "Tests" of bank.html, admins only (sql/111). Loaded before bank.js and uses its helpers (rpc, esc, errText, refresh). Papers: bank-paper.js (BP).
 let XF = null, CLS = null;
 async function viewTests() {
-  const id = +(location.hash.split('/')[1] || 0); if (id) return viewTest(id);
+  const id = +(location.hash.split('/')[1] || 0); if (id) return /\/scan$/.test(location.hash) ? viewScan(id) : viewTest(id);
   const R = await rpc('qx_list');
   $('acts').innerHTML = `<button type="button" class="btn" id="xNew">${icon('plus', 16)} ${esc(t('qb_x_new'))}</button>`; $('xNew').onclick = () => newTest().catch(e => toast(errText(e), 'err'));
   $('view').innerHTML = R.length ? `<div class="card">${R.map(x => `<a class="qb-row qb-xrow" href="#tests/${x.id}"><span><b>${esc(x.title)}</b><small class="muted">${esc(fmtDate(x.held_on))} · ${esc(x.classes || '')} · ${esc(x.parts.map(p => t('qb_p_' + p)).join(', '))}</small></span><span class="qb-xn">${esc(t('qb_x_st', { n: x.students }))}</span></a>`).join('')}</div>`
@@ -47,6 +47,7 @@ async function newTest() {
 }
 async function viewTest(id) {
   const D = await rpc('qx_get', { p_id: id }); if (!D || !D.exam) { location.hash = '#tests'; return; }
+  const got = (await rpc('qx_results_list', { p_exam: id })).length;
   const e = D.exam, B = D.booklets || [], S = D.sheets || []; D.sheets = S; D.booklets = B;
   const item = (ic, h, p, k, extra = '') => `<div class="qb-row"><span class="qb-xi">${icon(ic, 20)}</span><span><b>${h}</b><small class="muted">${p}</small></span>${extra}<button type="button" class="btn sm" data-open="${k}">${esc(t('qb_x_open'))}</button></div>`;
   $('view').innerHTML = `<a class="qb-backl" href="#tests">${icon('arrowLeft', 15)} ${esc(t('qb_x_back'))}</a>
@@ -54,8 +55,9 @@ async function viewTest(id) {
     <div class="card mt"><h2>${esc(t('qb_x_print_t'))}</h2>
       ${B.map((b, i) => item('book', esc(t('qb_x_book', { n: b.no })), esc([grpName(b), t('qb_x_copies', { n: b.students })].filter(Boolean).join(' · ')), 'b' + i)).join('')}
       ${item('idcard', esc(t('qb_x_sheets')), esc(t('qb_x_sheets_p', { n: S.length })), 'sheets')}${item('users', esc(t('qb_x_seats')), esc(t('qb_x_seats_p')), 'seats')}${item('shield', esc(t('qb_x_keys')), esc(t('qb_x_secret')), 'keys')}</div>
+    <div class="card mt"><h2>${esc(t('qb_r_title'))}</h2><div class="qb-row"><span class="qb-xi">${icon('camera', 20)}</span><span><b>${esc(t('qb_r_of', { a: got, b: S.length }))}</b><small class="muted">${esc(t('qb_r_title_p'))}</small></span><a class="btn sm" href="#tests/${id}/scan">${esc(t('qb_x_open'))}</a></div></div>
     <p class="qb-center"><button type="button" class="btn ghost danger" id="xDel">${esc(t('qb_x_del'))}</button></p>`;
   $('view').querySelectorAll('[data-open]').forEach(b => { b.onclick = () => { const k = b.dataset.open; (k[0] === 'b' ? BP.open('booklet', { ...D, one: B[+k.slice(1)] }, t) : BP.open(k, D, t)).catch(x => toast(errText(x), 'err')); }; });
-  $('xDel').onclick = async () => { if (!(await ask(t('qb_x_del_q'), { danger: true }))) return; try { await rpc('qx_delete', { p_id: id }); toast(t('saved')); location.hash = '#tests'; } catch (x) { toast(errText(x), 'err'); } };
+  $('xDel').onclick = async () => { if (!(await ask((got ? t('qb_r_del_all', { n: got }) + ' ' : '') + t('qb_x_del_q'), { danger: true }))) return; try { await rpc('qx_delete', { p_id: id }); toast(t('saved')); location.hash = '#tests'; } catch (x) { toast(errText(x), 'err'); } };
   hydrateIcons($('view'));
 }
