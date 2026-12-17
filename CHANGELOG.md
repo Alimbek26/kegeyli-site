@@ -2,6 +2,17 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-17 (1): University finder: 18 more universities
+- New in the finder: Carnegie Mellon, Georgetown and Northwestern in Qatar; CUHK, CityUHK, PolyU, EdUHK (Hong Kong); Vilnius University, VILNIUS TECH,
+  KTU, VMU (Lithuania); TalTech (Estonia); Nagoya (Japan); UCA (Kyrgyzstan); ADA (Azerbaijan); Özyeğin (Türkiye); WIUT and Central Asian University in
+  Tashkent. Each was read on its own official site on this day. 76 universities in the list now.
+- No deadline yet: ADA, Özyeğin, Central Asian University (not announced) and Georgetown Qatar (the date could not be read on the official site).
+- Looked at but left out: Waseda and HBKU (no official word on money for bachelor students found), Riga Technical (autumn 2027 dates not out), Tartu
+  (no fee waivers for non-EU), Politecnico di Torino (11 school years are not enough).
+- Nagoya asks for 12 years of school; Özyeğin does not take IELTS. The notes say this.
+- New country names in 4 languages. Database: `portal/sql/99-more-universities-2.sql` (rows only; already run).
+- **How to check:** Universities → Universitet izlew → Mámleket → Litva: four universities. Tests: `portal/tests/rls/99-more-universities-2.sql` (in run.sh).
+
 ## 2026-12-16 (23): University finder: 20 more universities
 - New in the finder: GIST, POSTECH (South Korea); KFUPM (Saudi Arabia); MBZUAI, Khalifa, NYU Abu Dhabi (UAE); HKUST, HKU, HKBU (Hong Kong); APU (Japan);
   Duke Kunshan, NYU Shanghai (China); Bilkent (Türkiye); Constructor (Germany); Padua (Italy); AUBG (Bulgaria); AUCA (Kyrgyzstan); New Uzbekistan, Turin

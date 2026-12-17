@@ -386,7 +386,7 @@ const COSTS = [3000, 5000, 10000, 20000], IELTS_OPT = [5, 5.5, 6, 6.5, 7, 7.5], 
 // Rough US dollars for ONE unit, only to compare yearly costs in the filter and for the "about … USD" text. Look at them once a year.
 const USD_RATE = { USD: 1, EUR: 1.1, GBP: 1.3, KRW: 0.0007, UZS: 0.00008, TRY: 0.024, RUB: 0.012, KZT: 0.0019, CNY: 0.14, JPY: 0.0065, HUF: 0.0028, MYR: 0.23, HKD: 0.128, AED: 0.272, SAR: 0.267 };
 const costUsd = (u) => (u.cost_year == null ? null : USD_RATE[u.cost_currency] ? Number(u.cost_year) * USD_RATE[u.cost_currency] : null);
-const COUNTRY_IDS = { 'south korea': 'kr', korea: 'kr', turkey: 'tr', 'türkiye': 'tr', kazakhstan: 'kz', china: 'cn', hungary: 'hu', india: 'in', japan: 'jp', germany: 'de', italy: 'it', bulgaria: 'bg', kyrgyzstan: 'kg', 'saudi arabia': 'sa', 'united arab emirates': 'ae', uae: 'ae', 'hong kong': 'hk' };
+const COUNTRY_IDS = { 'south korea': 'kr', korea: 'kr', turkey: 'tr', 'türkiye': 'tr', kazakhstan: 'kz', china: 'cn', hungary: 'hu', india: 'in', japan: 'jp', germany: 'de', italy: 'it', bulgaria: 'bg', kyrgyzstan: 'kg', 'saudi arabia': 'sa', 'united arab emirates': 'ae', uae: 'ae', 'hong kong': 'hk', qatar: 'qa', lithuania: 'lt', estonia: 'ee', azerbaijan: 'az' };
 const countryId = (c) => (isUz(c) ? 'uz' : COUNTRY_IDS[String(c || '').trim().toLowerCase()] || null);
 const countryName = (c) => { const i = countryId(c); return i ? t('un_co_' + i) : c; };
 const countryKey = (c) => countryId(c) || String(c || '').trim().toLowerCase();

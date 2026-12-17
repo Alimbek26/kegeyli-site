@@ -213,6 +213,10 @@ Object.assign(TR, {
   un_co_sa: L('Saud Arabiyası', 'Saudi Arabia', 'Saudiya Arabistoni', 'Саудовская Аравия'),
   un_co_ae: L('Birlesken Arab Ámirlikleri', 'United Arab Emirates', 'Birlashgan Arab Amirliklari', 'ОАЭ'),
   un_co_hk: L('Gonkong', 'Hong Kong', 'Gonkong', 'Гонконг'),
+  un_co_qa: L('Qatar', 'Qatar', 'Qatar', 'Катар'),
+  un_co_lt: L('Litva', 'Lithuania', 'Litva', 'Литва'),
+  un_co_ee: L('Estoniya', 'Estonia', 'Estoniya', 'Эстония'),
+  un_co_az: L('Ázerbayjan', 'Azerbaijan', 'Ozarbayjon', 'Азербайджан'),
   // letters
   un_l_request: L('Usınıs xatın soraw', 'Ask for a letter', 'Tavsiyanoma so‘rash', 'Попросить рекомендацию'),
   un_l_teacher: L('Muǵallim', 'Teacher', 'O‘qituvchi', 'Учитель'),
