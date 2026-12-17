@@ -38,6 +38,7 @@ Object.assign(TR, {
   sem_save: L('Saqlaw', 'Save', 'Saqlash', 'Сохранить'),
   sem_saved: L('Saqlandı', 'Saved', 'Saqlandi', 'Сохранено'),
   sem_leave: L('Saqlanbaǵan ózgerisler bar. Betten shıǵasız ba?', 'There are unsaved changes. Leave this page?', 'Saqlanmagan o‘zgarishlar bor. Sahifadan chiqasizmi?', 'Есть несохранённые изменения. Уйти со страницы?'),
+  sem_public_note: L('Tema hám mazmunı mektep saytında hámmege kórinedi. Fayllar tek portalda.', 'The topic and description are shown to everyone on the school website. Files stay in the portal.', 'Mavzu va mazmuni maktab saytida hammaga ko‘rinadi. Fayllar faqat portalda.', 'Тема и описание видны всем на сайте школы. Файлы остаются в портале.'),
   sem_tr_note: L('Temanı ózgertseńiz, onıń basqa tillerdegi awdarması óshiriledi.', 'If you change the topic, its translations into other languages are removed.', 'Mavzuni o‘zgartirsangiz, uning boshqa tillardagi tarjimasi o‘chiriladi.', 'Если изменить тему, её переводы на другие языки будут удалены.'),
   sem_noacc: L('{x}: portalda akkauntı joq. Temanı hám materiallardı onıń ornına siz jazasız.', '{x} has no portal account yet. Please add the topic and materials for them.', '{x}: portalda akkaunti yo‘q. Mavzu va materiallarni uning o‘rniga siz kiritasiz.', '{x}: нет аккаунта в портале. Тему и материалы за него вносите вы.'),
   sem_att: L('Qatnasıw', 'Attendance', 'Davomat', 'Посещаемость'),

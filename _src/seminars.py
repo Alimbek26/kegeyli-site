@@ -3,7 +3,8 @@ _SITE = lambda rel: _os.path.join(_os.path.dirname(_os.path.dirname(_os.path.abs
 # Usually on Saturdays; during pupils' holidays teachers still work (except Sunday), so seminars can be on any day Mon-Sat then.
 # Source: Google Sheet "Kásiplik rawajlanıw seminar waqıtları 2026-2027".
 #
-# To add or change a seminar, edit SEMINARS below and run: python3 _src/build.py
+# Since 17 Dec 2026 the schedule, trainers, topics and descriptions are written in the PORTAL (Seminarlar) and read from there (see _merge below).
+# Edit SEMINARS here only for photos, the attendance list, downloads and "done"; keep date and who as in the portal.
 #   date    : "YYYY-MM-DD"
 #   who     : list of trainers - a teacher's name exactly as in teachers.TEACHERS (Cyrillic),
 #             or "lead:<Latin name>" for someone in teachers.LEADERS. Empty list = name not published.
@@ -11,7 +12,7 @@ _SITE = lambda rel: _os.path.join(_os.path.dirname(_os.path.dirname(_os.path.abs
 #   done    : True once the seminar has taken place (moves it to "held" on the same day)
 #   topic   : the topic as a 4-tuple ("kaa", "en", "uz", "ru"), or a plain string (leave "" if not decided yet - shown as "topic to be announced")
 # Past/upcoming is worked out from today's date automatically (also in the visitor's browser).
-import datetime as _dt, html as _html, json
+import datetime as _dt, html as _html, json, os as _os
 from teachers import TEACHERS, LEADERS, SUBJECTS, ROLES, latin, shown
 
 TIME = "10:00"
@@ -73,6 +74,75 @@ SEMINARS = [
  dict(date="2027-05-29", who=["Пиримбетов Алписбай"], subj="math", topic=""),
  dict(date="2027-06-05", who=["Осербаева Зулфия"], subj="eng", topic=""),
 ]
+
+# ---------- The portal is the source of the schedule (portal/seminars.html, sql/101 and 102) ----------
+# Read once per build (every push and every night): date, time, trainers, topic and description come from the portal; photos, the signed
+# attendance list, downloads and "done" stay in SEMINARS above and are joined by date. A seminar cancelled or deleted in the portal
+# leaves the website. If the portal cannot be reached, the last saved copy (data/seminars.json) is used, then the list above.
+# Between builds, live() below puts new topics and descriptions on the open page.
+SB_URL = "https://giktgjvhfsijthmogjna.supabase.co"
+SB_KEY = "sb_publishable_55v3uGbSlNkHDqIPPPzdPw_qrMfp_tp"   # public key, same as in build.py
+_CACHE = _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "data", "seminars.json")
+
+def _fetch():
+    import time, urllib.request
+    if _os.environ.get("SEM_JSON"):   # tests: a file instead of the portal
+        with open(_os.environ["SEM_JSON"], encoding="utf-8") as f:
+            return json.load(f)
+    err = None
+    for n in range(3):
+        try:
+            req = urllib.request.Request(SB_URL + "/rest/v1/rpc/sem_public", data=b"{}", method="POST",
+                                         headers={"apikey": SB_KEY, "Authorization": "Bearer " + SB_KEY, "Content-Type": "application/json"})
+            with urllib.request.urlopen(req, timeout=20) as r:
+                d = json.loads(r.read().decode("utf-8"))
+            if isinstance(d, list) and d:
+                try:
+                    with open(_CACHE, "w", encoding="utf-8") as f:
+                        json.dump(d, f, ensure_ascii=False, indent=0)
+                except OSError:
+                    pass
+                return d
+            err = "empty answer"; break
+        except Exception as e:
+            err = e; time.sleep(n)
+    print("seminars: portal not reached, using the saved schedule:", err)
+    with open(_CACHE, encoding="utf-8") as f:
+        return json.load(f)
+
+def _text4(text, tr):
+    """(kaa, en, uz, ru); a text without translations is shown as it was written, in every language."""
+    text = (text or "").strip(); tr = tr or {}
+    return (text, *((tr.get(k) or text) for k in ("en", "uz", "ru"))) if text else ""
+
+def _merge(rows, code):
+    subj = {t[0]: t[1] for t in TEACHERS}; lead = {l[1]: l[0] for l in LEADERS}
+    old = {}
+    for s in code:
+        old.setdefault(s["date"], s)
+    out, seen = [], {}
+    for r in rows:
+        day = r["d"]
+        if _dt.date.fromisoformat(day).weekday() == 6:
+            continue
+        who = [w if w in subj else "lead:" + lead[w] for w in r["who"] if w in subj or w in lead]
+        c = old.get(day, {}) if day not in seen else {}
+        seen[day] = seen.get(day, 0) + 1
+        same = bool(c) and sorted(who) == sorted(c["who"])
+        s = {k: v for k, v in c.items() if k in ("photos", "files", "attended", "done")} if same else {}
+        s.update(date=day, time=r.get("at") or TIME, who=c["who"] if same else who, topic=_text4(r.get("topic"), r.get("topic_tr")),
+                 subj=c["subj"] if same else (subj.get(who[0], "lead") if who else "lead"))
+        if r.get("about"):
+            s["about"] = _text4(r["about"], r.get("about_tr"))
+        if seen[day] > 1:
+            s["n"] = seen[day]   # a second seminar on one day: its own address
+        out.append(s)
+    return out
+
+try:
+    SEMINARS = _merge(_fetch(), SEMINARS) or SEMINARS
+except Exception as _e:   # never stop the whole website because of this list
+    print("seminars: using the list in seminars.py:", repr(_e))
 
 LANGS = ["kaa", "en", "uz", "ru"]
 SUB = "teachers/seminars/"
@@ -146,6 +216,21 @@ def topic(s, i):
     t = s["topic"]
     return (t[i] if isinstance(t, tuple) else t) or ""
 _topic = topic
+def stime(s):
+    return s.get("time") or TIME
+def live(lang):
+    """Topics and descriptions written in the portal after the last build: put on the open page at once.
+    New, moved and cancelled seminars follow with the next build. Text only (textContent), never HTML."""
+    return ("<script>(function(){var G=" + json.dumps(lang) + ",U=" + json.dumps(SB_URL + "/rest/v1/rpc/sem_public") + ",K=" + json.dumps(SB_KEY) + """;
+fetch(U,{method:'POST',headers:{'Content-Type':'application/json',apikey:K,Authorization:'Bearer '+K},body:'{}'}).then(function(r){return r.ok?r.json():[]}).then(function(l){
+var M={};l.forEach(function(s){M[s.d]=M[s.d]?{}:s});
+var tx=function(s,k){return (G!=='kaa'&&s[k+'_tr']&&s[k+'_tr'][G])||s[k]||''};
+var put=function(e,v){if(e&&v&&e.textContent!==v){e.textContent=v;e.classList.remove('tba');var p=e.parentNode;if(p&&p.classList)p.classList.remove('tba')}};
+document.querySelectorAll('.smrow').forEach(function(r){var s=M[r.dataset.d];if(s)put(r.querySelector('.smtopic a'),tx(s,'topic'))});
+document.querySelectorAll('.smnext').forEach(function(r){var s=M[r.dataset.d];if(s)put(r.querySelector('h2'),tx(s,'topic'))});
+var h=document.querySelector('.sphero'),c=h&&h.querySelector('.spcal'),one=h&&/\\/\\d{4}-\\d\\d-\\d\\d\\/(index\\.html)?$/.test(location.pathname),s=one&&M[c.getAttribute('datetime').slice(0,10)];
+if(s){put(h.querySelector('h2'),tx(s,'topic'));var a=document.getElementById('spabout'),v=tx(s,'about');if(a&&v){put(a.querySelector('p'),v);a.hidden=false}}
+}).catch(function(){})})();</script>""")
 def _date(s):
     return _dt.date.fromisoformat(s)
 def fmt_long(s, lang):
@@ -181,7 +266,7 @@ def _row(s, lang, href, tp, lp, cls=""):
     col = SUBJ_COL.get(s["subj"], "#5b6472")
     topic = (f'<p class="smtopic"><a href="{href(psub(s))}">{esc(_topic(s, i))}</a></p>' if _topic(s, i) else f'<p class="smtopic tba"><a href="{href(psub(s))}">{T["tba"][i]}</a></p>')
     return (f'<li class="smrow{cls}" data-d="{s["date"]}"{" data-done=1" if s.get("done") else ""} data-s="{s["subj"]}" style="--sc:{col}">'
-            f'<time class="smdate" datetime="{s["date"]}T{TIME}"><b>{d.day}</b><span>{MON_S[lang][d.month - 1]}</span><small>{d.year}</small></time>'
+            f'<time class="smdate" datetime="{s["date"]}T{stime(s)}"><b>{d.day}</b><span>{MON_S[lang][d.month - 1]}</span><small>{d.year}</small></time>'
             f'<div class="smbody"><div class="smmeta"><span class="smsubj">{esc(subj_name(s["subj"], i))}</span>'
             f'<span class="smtoday" hidden>{T["today"][i]}</span></div>{topic}<p class="smwho">{who}</p>'
             + (f'<details class="smatt"><summary>{T["att"][i].format(n=len(s["attended"]))}</summary><p>{esc(", ".join(s["attended"]))}</p></details>' if s.get("attended") else "")
@@ -193,7 +278,7 @@ def _next_card(s, lang, href, tp, lp, shown):
     topic = esc(_topic(s, i)) if _topic(s, i) else f'<span class="tba">{T["tba"][i]}</span>'
     col = SUBJ_COL.get(s["subj"], "#5b6472")
     return (f'<div class="smnext card" data-d="{s["date"]}"{" data-done=1" if s.get("done") else ""} style="--sc:{col}"{"" if shown else " hidden"}>'
-            f'<p class="smkick">{T["next_h"][i]} · <span class="smtoday" hidden>{T["today"][i]} · </span>{fmt_long(s["date"], lang)}, {TIME}</p>'
+            f'<p class="smkick">{T["next_h"][i]} · <span class="smtoday" hidden>{T["today"][i]} · </span>{fmt_long(s["date"], lang)}, {stime(s)}</p>'
             f'<h2>{topic}</h2><p class="smwho"><span class="smsubj">{esc(subj_name(s["subj"], i))}</span> {names}</p></div>')
 
 def body(lang, href, tp, lp):
@@ -221,7 +306,7 @@ cs.forEach(function(b){b.addEventListener('click',function(){cs.forEach(function
             f'<div class="chips smchips" role="group">{chips}</div><p class="note" id="smnone" hidden>{T["none"][i]}</p>'
             f'<h2 id="smuph"{"" if fut else " hidden"}>{T["up_h"][i]}</h2><ol class="smlist" id="smup">{"".join(_row(s, lang, href, tp, lp) for s in fut)}</ol>'
             f'<h2 id="smpasth"{"" if past else " hidden"}>{T["past_h"][i]}</h2><ol class="smlist past" id="smpast">{"".join(_row(s, lang, href, tp, lp) for s in past)}</ol>'
-            f'{js}')
+            f'{js}{live(lang)}')
 
 def for_person(key, lang, href, tp, lp):
     """Section for a teacher / leader profile. key = Cyrillic teacher name or 'lead:<Latin name>'."""
@@ -241,7 +326,7 @@ def for_person(key, lang, href, tp, lp):
 #   files  : optional downloads (presentations), list of ((kaa, en, uz, ru) label, public URL of the file in Cloudflare R2 (upload it in Portal → Files as public), size in KB)
 import os as _os
 def psub(s):
-    return f"{SUB}{s['date']}/"
+    return f"{SUB}{s['date']}{'-' + str(s['n']) if s.get('n') else ''}/"
 _ORDER = sorted(SEMINARS, key=lambda s: s["date"])
 PSUBS = {psub(s): s for s in _ORDER}
 
@@ -251,7 +336,7 @@ def pname(sub, i):
 
 def pdesc(sub):
     s = PSUBS[sub]
-    return tuple(f'{fmt_long(s["date"], L)}, {TIME} · {subj_name(s["subj"], k)}' + (f' · {topic(s, k)}' if topic(s, k) else "") for k, L in enumerate(LANGS))
+    return tuple(f'{fmt_long(s["date"], L)}, {stime(s)} · {subj_name(s["subj"], k)}' + (f' · {topic(s, k)}' if topic(s, k) else "") for k, L in enumerate(LANGS))
 
 def _avatar(w, tp, lp):
     if w.startswith("lead:"):
@@ -271,11 +356,11 @@ def page(sub, lang, href, tp, lp, up):
         img = f'<img src="{up}{av}" alt="" width="56" height="56" loading="lazy">' if av else '<span class="spav"></span>'
         trainers += f'<a class="sptr" href="{link}">{img}<span><small>{T["p_trainer"][i]}</small><b>{esc(nm)}</b></span></a>'
     topic = esc(_topic(s, i)) if _topic(s, i) else f'<span class="tba">{T["tba"][i]}</span>'
-    hero = (f'<div class="sphero" style="--sc:{col}"><time class="spcal" datetime="{s["date"]}T{TIME}"><b>{d.day}</b><span>{MON_S[lang][d.month - 1]}</span><small>{d.year}</small></time>'
+    hero = (f'<div class="sphero" style="--sc:{col}"><time class="spcal" datetime="{s["date"]}T{stime(s)}"><b>{d.day}</b><span>{MON_S[lang][d.month - 1]}</span><small>{d.year}</small></time>'
             f'<div class="sphx"><p class="spmeta"><span class="smsubj">{esc(subj_name(s["subj"], i))}</span>'
             f'<span class="spst" data-d="{"0000-00-00" if s.get("done") else s["date"]}" data-h="{T["p_held"][i]}" data-u="{T["p_upc"][i]}" data-t="{T["today"][i]}"></span></p>'
-            f'<h2>{topic}</h2><p class="spwhen">{fmt_long(s["date"], lang)} · {TIME}</p><div class="sptrs">{trainers}</div></div></div>')
-    about = f'<h2>{T["p_about"][i]}</h2><p class="lead2">{esc(s["about"][i])}</p>' if s.get("about") else ""
+            f'<h2>{topic}</h2><p class="spwhen">{fmt_long(s["date"], lang)} · {stime(s)}</p><div class="sptrs">{trainers}</div></div></div>')
+    about = f'<div id="spabout"{"" if s.get("about") else " hidden"}><h2>{T["p_about"][i]}</h2><p class="lead2" style="white-space:pre-line">{esc(s["about"][i]) if s.get("about") else ""}</p></div>'
     att = ""
     if s.get("attended"):
         att = (f'<h2>{T["p_att_h"][i]} <span class="spn">{len(s["attended"])}</span></h2><ul class="spatt" style="--sc:{col}">'
@@ -303,6 +388,6 @@ def page(sub, lang, href, tp, lp, up):
             f'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg></a></li>'
             for lb, u, kb in s["files"]) + "</ul>")
     import news as _NW  # same comment system as news posts; key "<date>-seminar" (moderated in Portal → Admin → Comments)
-    cm = f'<div class="spcm">{_NW.comments(None, i, s["date"] + "-seminar")}</div>'
+    cm = "" if s.get("n") else f'<div class="spcm">{_NW.comments(None, i, s["date"] + "-seminar")}</div>'
     return (hero + (f'<p class="btns">{dl}</p>' if dl else "") + about + fl + f'<h2>{T["p_photos"][i]}</h2>{gal}' + att + cm + nav
-            + f'<p class="btns"><a class="btn s" href="{href(SUB)}">← {T["all_link"][i]}</a></p>' + js)
+            + f'<p class="btns"><a class="btn s" href="{href(SUB)}">← {T["all_link"][i]}</a></p>' + js + live(lang))

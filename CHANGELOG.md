@@ -2,6 +2,15 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-17 (5): Seminar pages on the website follow the portal
+- The schedule, trainers, time, topics and descriptions on kegeyliqm.uz/teachers/seminars/ now come from the portal page Seminarlar. A new topic or
+  description shows on the open page at once (in the list and on the seminar's own page); Google titles, the calendar, teacher profiles, the weekly notice,
+  and new, moved or cancelled seminars follow with the next build (every night at 00:05 or any site update).
+- Photos, the signed attendance list and downloads still come from `_src/seminars.py`. Files and attendance from the portal are never shown publicly.
+- The portal form says that the topic and description are public.
+- Database: `portal/sql/102-seminars-public.sql` (one read-only function; already run).
+- **How to check:** portal → Seminarlar → a seminar → write a topic → open the same date on the website. Tests: `portal/tests/ui/check_seminars_site.py`.
+
 ## 2026-12-17 (4): Timetable: the 12 chemistry lessons without a teacher name are filled in
 - Tajimuratova Z: 7-A Monday lesson 7, 7-B Friday lesson 5. Atashov A (group 2): 9-C Tuesday 3, Thursday 1 and 2, Friday 2; 10-C Monday 2, Tuesday 2,
   Wednesday 3, Thursday 3 and 4, Friday 6. Names confirmed by the owner. Days, times, subjects and all other teachers are unchanged.
