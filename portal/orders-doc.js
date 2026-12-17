@@ -30,6 +30,9 @@ const ORD = (() => {
     [['ÓZBEKSTAN RESPUBLIKASÍ', 'BILIMLENDIRIW HÁM ILIM-PÁN', 'MINISTRLIGI JANÍNDAǴÍ', 'QÁNIGELESTIRILGEN BILIMLENDIRIW', 'MÁKEMELERI AGENTLIGINE QARASLÍ'], ['KEGEYLI RAYONÍ', 'QÁNIGELESTIRILGEN MEKTEBI']]];
   const ADDR = ['230500, Qaraqalpaqstan Respublikası, Kegeyli rayonı, Kegeyli gúzarı kóshesi, 9-úy', 'Tel.: +998 90 654 33 98   |   E-mail: ixm013@piima.uz   |   Veb-sayt: www.kegeyliqm.uz'], EMBLEM = '/files/gerb/gerb-uz.png';
   const SIGN = ['Kegeyli rayonı qánigelestirilgen', 'mektebiniń direktorı'];
+  const HAND = '(qolı)';
+  // the words beside the QR code: an order has these, another paper (spravka-doc.js) brings its own: { url, h, p, ref }
+  const qrText = (q) => ({ url: URLV, h: 'Buyrıqtı tekseriw', p: 'QR kodtı skanerleń yamasa kegeyliqm.uz/verify/order betinde kodtı jazıń.', ref: `Buyrıq № ${q.no}, ${q.date}`, ...q });
   const b = (t) => ({ t, b: true });
   const TRACK = { exact: 'anıq pánler', natural: 'tábiyiy pánler' };   // orders made before sql/104 have no track: they said exact
   const track = (o) => TRACK[o.data.track] || TRACK.exact;
@@ -151,13 +154,13 @@ const ORD = (() => {
         else if (k.left) { need(k.rest || 50); y -= 14; put(k.left, X, y, S, B, ink); y -= 6; }
         else if (k.gap) y -= k.gap;
         else if (k.table) table(k.table);
-        else if (k.sign) { need(62); y -= 22; put(SIGN[0], X, y, S, B); y -= 14; put(SIGN[1], X, y, S, B); put(k.sign, XR - wid(k.sign, B, S), y, S, B); box(X + TW * .43, y - 3, TW * .27, 0.8, { color: ink }); center('(qolı)', y - 12, 9, R, grey, X + TW * .43, TW * .27); put('M.O.', X, y - 13, 10, R, grey); y -= 16; }
+        else if (k.sign) { need(62); y -= 22; const [l1, l2] = k.lines || SIGN; put(l1, X, y, S, B); y -= 14; put(l2, X, y, S, B); put(k.sign, XR - wid(k.sign, B, S), y, S, B); box(X + TW * .43, y - 3, TW * .27, 0.8, { color: ink }); center(k.hand || HAND, y - 12, 9, R, grey, X + TW * .43, TW * .27); put('M.O.', X, y - 13, 10, R, grey); y -= 16; }
         else if (k.qr) {
           const h = 46; if (y - h < 26) add();   // the box stands at the foot of the last page
-          const y0 = 23, m = QR.matrix(URLV + k.qr.code, 'M'), n = m.length, c = h / n;
+          const q0 = qrText(k.qr), y0 = 23, m = QR.matrix(q0.url + q0.code, 'M'), n = m.length, c = h / n;
           for (let r = 0; r < n; r++) for (let q = 0; q < n; q++) if (m[r][q]) box(X + q * c, y0 + (n - 1 - r) * c, c + .05, c + .05, { color: ink });
-          put('Buyrıqtı tekseriw', X + h + 10, y0 + 36, 9.5, B, navy); put('QR kodtı skanerleń yamasa kegeyliqm.uz/verify/order betinde kodtı jazıń.', X + h + 10, y0 + 24, 9, R, grey);
-          put(`Kod: ${fmtCode(k.qr.code)}`, X + h + 10, y0 + 12, 9.5, B, ink); put(`Buyrıq № ${k.qr.no}, ${k.qr.date}`, X + h + 10, y0 + 1, 9, R, grey);
+          put(q0.h, X + h + 10, y0 + 36, 9.5, B, navy); put(q0.p, X + h + 10, y0 + 24, 9, R, grey);
+          put(`Kod: ${fmtCode(k.qr.code)}`, X + h + 10, y0 + 12, 9.5, B, ink); put(q0.ref, X + h + 10, y0 + 1, 9, R, grey);
         }
       }
     }
@@ -180,8 +183,8 @@ const ORD = (() => {
   // an empty line of an exact height in points (Word needs a paragraph between two tables)
   const gap = (pt, keep = false) => `<w:p><w:pPr>${keep ? '<w:keepNext/>' : ''}<w:spacing w:before="0" w:after="0" w:line="${Math.round(pt * 20)}" w:lineRule="exact"/><w:rPr><w:sz w:val="2"/></w:rPr></w:pPr></w:p>`;
   const thin = gap(5);
-  function qrPng(code) {
-    const m = QR.matrix(URLV + code, 'M'), k = 10, q = 2, n = (m.length + 2 * q) * k, c = document.createElement('canvas'); c.width = c.height = n;
+  function qrPng(link) {
+    const m = QR.matrix(link, 'M'), k = 10, q = 2, n = (m.length + 2 * q) * k, c = document.createElement('canvas'); c.width = c.height = n;
     const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, n, n); g.fillStyle = '#000';
     m.forEach((r, i) => r.forEach((v, j) => v && g.fillRect((j + q) * k, (i + q) * k, k, k)));
     return Uint8Array.from(atob(c.toDataURL('image/png').split(',')[1]), ch => ch.charCodeAt(0));
@@ -212,11 +215,11 @@ const ORD = (() => {
           const ws = k.table.w.map(p => Math.round(p / 100 * TWX)), ln = { all: { c: LINE } };
           out.push(tbl(ws, [tr(k.table.head.map((t, i) => tc(ws[i], wp(wr(t, { size: 10.5, bold: true, color: 'FFFFFF' }), { j: 'center', after: 10, before: 10, line: 240, keep: !!k.table.keep }), { b: ln, fill: NAVY })), 0, true),
             ...k.table.rows.map(r => tr(r.map((t, i) => tc(ws[i], wp(wr(t, { size: 10.5 }), { j: i ? 'left' : 'center', after: 0, line: 240, keep: !!k.table.keep }), { b: ln })), LHW === 252 ? 320 : 380))]), k.table.keep ? '' : thin);
-        } else if (k.sign) out.push(gap(LHW === 252 ? 5 : 16), tbl([4100, 2555, 2700], [tr([tc(4100, SIGN.map(t => wp(wr(t, { bold: true }), { after: 0, line: 240, keep: true })).join('')), tc(2555, wp('', { after: 0 }), { b: { bottom: { c: '000000', sz: 6 } } }), tc(2700, wp(wr(k.sign, { bold: true }), { j: 'right', after: 0, line: 240 }))]).replace(/<w:vAlign w:val="center"\/>/g, '<w:vAlign w:val="bottom"/>'),
-          tr([tc(4100, wp(wr('M.O.', { size: 10, color: GREY }), { after: 0 })), tc(2555, wp(wr('(qolı)', { size: 9, color: GREY }), { j: 'center', after: 0 })), tc(2700, wp('', { after: 0 }))])], 0), thin);
-        else if (k.qr) { images.rIdQ = qrPng(k.qr.code); const m = { after: 0, line: 240 };
-          foot = (tbl([1300, 8055], [tr([tc(1300, wp(pic('rIdQ', 'QR', 1.65, pid++), { ...m })), tc(8055, wp(wr('Buyrıqtı tekseriw', { size: 9.5, bold: true, color: NAVY }), m) + wp(wr('QR kodtı skanerleń yamasa kegeyliqm.uz/verify/order betinde kodtı jazıń.', { size: 9, color: GREY }), m)
-            + wp(wr(`Kod: ${fmtCode(k.qr.code)}`, { size: 9.5, bold: true }), m) + wp(wr(`Buyrıq № ${k.qr.no}, ${k.qr.date}`, { size: 9, color: GREY }), m))])], 0) + gap(1)); }
+        } else if (k.sign) out.push(gap(LHW === 252 ? 5 : 16), tbl([4100, 2555, 2700], [tr([tc(4100, (k.lines || SIGN).map(t => wp(wr(t, { bold: true }), { after: 0, line: 240, keep: true })).join('')), tc(2555, wp('', { after: 0 }), { b: { bottom: { c: '000000', sz: 6 } } }), tc(2700, wp(wr(k.sign, { bold: true }), { j: 'right', after: 0, line: 240 }))]).replace(/<w:vAlign w:val="center"\/>/g, '<w:vAlign w:val="bottom"/>'),
+          tr([tc(4100, wp(wr('M.O.', { size: 10, color: GREY }), { after: 0 })), tc(2555, wp(wr(k.hand || HAND, { size: 9, color: GREY }), { j: 'center', after: 0 })), tc(2700, wp('', { after: 0 }))])], 0), thin);
+        else if (k.qr) { const q0 = qrText(k.qr); images.rIdQ = qrPng(q0.url + q0.code); const m = { after: 0, line: 240 };
+          foot = (tbl([1300, 8055], [tr([tc(1300, wp(pic('rIdQ', 'QR', 1.65, pid++), { ...m })), tc(8055, wp(wr(q0.h, { size: 9.5, bold: true, color: NAVY }), m) + wp(wr(q0.p, { size: 9, color: GREY }), m)
+            + wp(wr(`Kod: ${fmtCode(k.qr.code)}`, { size: 9.5, bold: true }), m) + wp(wr(q0.ref, { size: 9, color: GREY }), m))])], 0) + gap(1)); }
       }
     }
     return makeDocx({ size: 12, title, images, margins: { top: docs.some(d => d[0].tight) ? 850 : 1134, bottom: 1134, left: 1701, right: 850 }, footer: foot, blocks: out.map(xml => ({ xml })) });

@@ -377,6 +377,7 @@ const TR = {
   tp_title: L('Testler', 'Tests', 'Testlar', 'Тесты'),
   sem_title: L('Seminarlar', 'Seminars', 'Seminarlar', 'Семинары'),   // sql/101, seminars.html
   pk_title: L('Ped keńes', 'Pedagogical council', 'Pedagogik kengash', 'Педсовет'),   // sql/94, pedkenes.html
+  spv_title: L('Maǵlıwmatnama', 'Certificates of study and work', 'Ma’lumotnoma', 'Справки'),   // sql/109, spravka.html
   or_title: L('Buyrıqlar', 'Orders', 'Buyruqlar', 'Приказы'),   // sql/103, orders.html
   tk_n_pk_notice: L('Ped keńes májilisi', 'Pedagogical council meeting', 'Pedagogik kengash yig‘ilishi', 'Заседание педсовета'),
   ob_title: L('Sabaq baqlawı', 'Lesson observation', 'Dars kuzatuvi', 'Посещение уроков'),
