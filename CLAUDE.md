@@ -218,7 +218,10 @@ the database schema or deleting data. Never commit secrets. Keep CHANGELOG.md up
   switch `FEATURES.bank`), database `portal/sql/110-dtm-bank.sql`. REAL QUESTIONS NEVER GO INTO GIT (public repository), not in SQL files, tests or the changelog: load them straight into
   `qb_questions` as drafts with an `import_key`. Pages read no table, only `qb_*` functions; `qb_can(subject, lang)` is the one rule (admin, or a teacher named in `qb_people`). Subject ids = `cert_plans` ids;
   `qb_topics.level` m = compulsory (10 places), b = block I/II (30). `qb_save` always puts a question back to `draft`. Menu item for teachers: `qbAccess()` in config.js (sessionStorage `kq-qb`).
-  Next stages: test builder (booklets, keys, named answer sheets), scanning page, results.
+  **Test builder** (stage 2, admins only): `portal/bank-tests.js` (tab `#tests`, `#tests/<id>`; loaded before bank.js, uses its helpers), papers `portal/bank-paper.js` (`BP`; booklets are paginated in the page, labels of the papers
+  are in `W`/`SJ`/`MS` in the student's language), database `portal/sql/111-dtm-tests.sql`: `qx_check()` → `qx_make()` → `qx_get()`. `qx_booklets.items` is a frozen copy (n = number 1–90 on the answer sheet, a = right option from 0).
+  Numbers are fixed: ona 1–10, mam 11–20, tar 21–30, b1 31–60, b2 61–90. QR = `KQM1-<sheet code>-<booklet no>`. `BP.L` (bubble positions) must stay the same as in the sheet reader. Groups come from `cert_plans`.
+  Next stages: scanning page, results.
 - **STEM lab**: hub `_src/lab.py` (lab/, cards reuse the games `gm*` styles). Equipment catalogue `_src/stemlab.py`
   (lab/equipment/, prefix `sl`, photos in photos/stemlab/, plain list `ITEMS`). **Jet engine simulator**: `_src/jet.py`
   (lab/jet-engine/, old games/jet-engine/ redirects, prefix `je-`, only in the lab, not on the Games page; on phones `.je-thrbox` is reordered under the gauges and sticky, with mirror buttons `jeStart2`/`jeStop2`). Missions + leaderboard:

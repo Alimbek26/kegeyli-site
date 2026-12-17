@@ -10,7 +10,7 @@ const text = (s) => esc(s).replace(/\n/g, '<br>');
 const sName = (s) => t('qb_s_' + s), lName = (l) => t('qb_l_' + l);
 function errText(e) {
   const m = String(e?.message || e || ''), map = [['no rights', 'qb_e_rights'], ['only an admin', 'qb_e_rights'], ['permission denied', 'qb_e_rights'], ['4 options', 'qb_e_opts'], ['right option', 'qb_e_opts'], ['are the same', 'qb_e_same'],
-    ['already in the bank', 'qb_e_dup'], ['what to fix', 'qb_e_note'], ['has questions', 'qb_e_has'], ['duplicate key', 'qb_e_pos'], ['choose a topic', 'qb_e_fields'], ['wrong language', 'qb_e_fields'], ['check constraint', 'qb_e_fields'], ['null value', 'qb_e_fields'], ['does not exist', 'qb_e_setup'], ['Could not find the function', 'qb_e_setup']];
+    ['already in the bank', 'qb_e_dup'], ['what to fix', 'qb_e_note'], ['has questions', 'qb_e_has'], ['duplicate key', 'qb_e_pos'], ['choose a topic', 'qb_e_fields'], ['wrong language', 'qb_e_fields'], ['bank is not ready', 'qb_x_e_bank'], ['check constraint', 'qb_e_fields'], ['null value', 'qb_e_fields'], ['does not exist', 'qb_e_setup'], ['Could not find the function', 'qb_e_setup']];
   const hit = map.find(([k]) => m.includes(k)); return hit ? t(hit[1]) : niceError(e);
 }
 function dlg(html, save) {
@@ -41,10 +41,10 @@ const keep = () => { try { sessionStorage.setItem('kq-qb-f', JSON.stringify({ ..
 const subjects = () => ['ma', 'fiz', 'kim', 'bio', 'en', 'tar', 'geo', 'ona', 'uzb', 'rus', 'huq'].filter(s => MINE.some(m => m.subject === s));
 const langs = (s) => s === 'en' ? ['en'] : ['kaa', 'uz', 'ru'].filter(l => MINE.some(m => m.subject === s && (!m.lang || m.lang === l)));
 async function route() {
-  const tab = ADMIN && location.hash === '#people' ? 'people' : 'questions';
-  $('tabs').hidden = !ADMIN; $('tabs').innerHTML = ['questions', 'people'].map(k => `<a href="#${k}" class="${k === tab ? 'on' : ''}"${k === tab ? ' aria-current="page"' : ''}>${esc(t('qb_tab_' + k))}</a>`).join('');
+  const tab = ADMIN && location.hash === '#people' ? 'people' : ADMIN && /^#tests(\/\d+)?$/.test(location.hash) ? 'tests' : 'questions';
+  $('tabs').hidden = !ADMIN; $('tabs').innerHTML = ['questions', 'tests', 'people'].map(k => `<a href="#${k}" class="${k === tab ? 'on' : ''}"${k === tab ? ' aria-current="page"' : ''}>${esc(t('qb_tab_' + k))}</a>`).join('');
   $('acts').innerHTML = '';
-  try { await (tab === 'people' ? viewPeople() : viewBank()); } catch (e) { fail(e); }
+  try { await (tab === 'people' ? viewPeople() : tab === 'tests' ? viewTests() : viewBank()); } catch (e) { fail(e); }
 }
 const refresh = () => route();
 
@@ -112,7 +112,7 @@ async function list(from) {
 }
 function card(q) {
   const b = (s, cls, ic, key) => `<button type="button" class="btn sm ${cls}" data-set="${s}" data-id="${q.id}">${ic ? icon(ic, 14) + ' ' : ''}${esc(t(key))}</button>`;
-  return `<article class="card qb-q ${q.status}"><p class="qb-meta"><span class="qb-tag">${q.pos}. ${esc(q.topic)}</span><span class="muted small">${esc(lName(q.lang))} · ${esc(q.source === 'ai' ? t('qb_src_ai') : t('qb_src_by', { who: q.author || '—' }))}</span><span class="badge qb-st ${q.status}">${esc(t('qb_' + q.status))}</span></p>
+  return `<article class="card qb-q ${q.status}"><p class="qb-meta"><b class="qb-id">№ ${q.id}</b><span class="qb-tag">${q.pos}. ${esc(q.topic)}</span><span class="muted small">${esc(lName(q.lang))} · ${esc(q.source === 'ai' ? t('qb_src_ai') : t('qb_src_by', { who: q.author || '—' }))}</span><span class="badge qb-st ${q.status}">${esc(t('qb_' + q.status))}</span></p>
     <p class="qb-p">${text(q.prompt)}</p>
     <ol class="qb-o">${q.options.map((o, i) => `<li class="${i === q.answer ? 'ok' : ''}"><b>${LET[i]}</b><span>${esc(o)}</span>${i === q.answer ? `${icon('check', 15)}<span class="qb-sr">(${esc(t('qb_f_right'))})</span>` : ''}</li>`).join('')}</ol>
     ${q.solution ? `<p class="qb-sol"><b>${esc(t('qb_solution'))}:</b> ${text(q.solution)}</p>` : ''}
@@ -123,7 +123,7 @@ function card(q) {
 }
 function editQ(q) {
   const P = places(), ls = langs(F.subject), cur = q?.topic_id || F.topic || P[0].topic_id, lg = q?.lang || F.lang || (ls.includes('uz') ? 'uz' : ls[0]);
-  dlg(`<h2>${esc(t(q ? 'qb_edit' : 'qb_new'))}</h2><div class="qb-f2"><label>${esc(t('qb_f_topic'))}<select name="topic">${P.map(p => `<option value="${p.topic_id}"${p.topic_id === cur ? ' selected' : ''}>${p.pos}. ${esc(p.name)}</option>`).join('')}</select></label>
+  dlg(`<h2>${esc(t(q ? 'qb_edit' : 'qb_new'))}${q ? ` · № ${q.id}` : ''}</h2><div class="qb-f2"><label>${esc(t('qb_f_topic'))}<select name="topic">${P.map(p => `<option value="${p.topic_id}"${p.topic_id === cur ? ' selected' : ''}>${p.pos}. ${esc(p.name)}</option>`).join('')}</select></label>
       <label>${esc(t('qb_lang'))}<select name="lang">${ls.map(l => `<option value="${l}"${l === lg ? ' selected' : ''}>${esc(lName(l))}</option>`).join('')}</select></label></div>
     <label>${esc(t('qb_f_prompt'))}<textarea name="prompt" rows="4" maxlength="2000">${esc(q?.prompt || '')}</textarea></label>
     <fieldset><legend>${esc(t('qb_f_options'))}</legend>${[0, 1, 2, 3].map(i => `<div class="qb-fo"><input type="radio" name="answer" value="${i}" aria-label="${esc(t('qb_f_right'))}: ${LET[i]}"${q && q.answer === i ? ' checked' : ''}><b>${LET[i]}</b><input name="o${i}" maxlength="300" aria-label="${LET[i]}" value="${esc(q?.options[i] ?? '')}"></div>`).join('')}</fieldset>

@@ -82,3 +82,25 @@
   .qb-bar label, .qb-bar select { width: 100%; }
 }
 @media (max-width: 480px) { .qb-o { grid-template-columns: minmax(0, 1fr); } .qb-f2 { grid-template-columns: minmax(0, 1fr); } .qb-tools input { max-width: none; } .qb-st { margin-left: 0; } }
+.qb-id { font-variant-numeric: tabular-nums; color: var(--soft); }
+/* tests (bank-tests.js) and the preview of the papers (bank-paper.js) */
+.qb-xrow { color: inherit; text-decoration: none; }
+.qb-xrow:first-child { border-top: 0; }
+.qb-xrow:hover b { color: var(--teal); }
+.qb-row > .qb-xn { flex: none; font-weight: 600; }
+.qb-row > .qb-xi { flex: none; color: var(--teal); }
+.qb-backl { display: inline-flex; gap: 6px; align-items: center; font-weight: 600; font-size: 14px; text-decoration: none; margin-bottom: 10px; }
+.qb-f2.even { grid-template-columns: 1fr 1fr; }
+.qb-look p { margin: 0 0 8px; }
+.qb-look ul { margin: 0 0 12px; padding-left: 20px; }
+.qb-fixn.col { display: grid; gap: 3px; }
+.qb-out { margin-bottom: 12px; font-size: 14.5px; }
+.qb-out summary { cursor: pointer; font-weight: 600; }
+.qb-paper { border: 0; padding: 0; width: min(1000px, 100vw); height: 100dvh; max-width: 100vw; max-height: 100dvh; margin: auto; background: var(--card); color: var(--ink); }
+.qb-paper[open] { display: grid; grid-template-rows: auto auto minmax(0, 1fr); }
+.qb-paper::backdrop { background: rgba(8, 32, 42, .7); }
+.qb-paper-b { display: flex; gap: 8px; align-items: center; padding: 10px 14px; }
+.qb-paper-b b { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.qb-paper-h { margin: 0; padding: 0 14px 10px; font-size: 14px; }
+.qb-paper iframe { width: 100%; height: 100%; border: 0; background: #8b949c; }
+@media (max-width: 480px) { .qb-f2.even { grid-template-columns: minmax(0, 1fr); } .qb-row { flex-wrap: wrap; } }

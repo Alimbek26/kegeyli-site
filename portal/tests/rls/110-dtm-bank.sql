@@ -56,6 +56,7 @@ select public.test_ok((select ok = 1 and draft = 0 from public.qb_overview('ma',
 select public.qb_save(current_setting('t.q1')::bigint, current_setting('t.ma2')::bigint, 'uz', '2 + 3 = ?', '["3","4","5","6"]', 2);
 select public.test_ok((select count(*) = 1 and min(pos) = 2 and min(checker) is null from public.qb_list('ma', 'm', null, 'draft')), 'bank: a changed question must be approved again');
 select public.test_ok((select count(*) = 1 from public.qb_list('ma', 'm', null, null, null, '+ 3')) and (select count(*) = 0 from public.qb_list('ma', 'm', null, null, null, '%')), 'bank: search takes the words as they are');
+select public.test_ok((select count(*) = 1 from public.qb_list('ma', 'm', null, null, null, '№ ' || current_setting('t.q1'))), 'bank: a question is found by its number');
 
 -- mother tongue, Karakalpak only
 select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-0000001100c3', true);
