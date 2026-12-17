@@ -8,7 +8,7 @@ Newest first. Each entry: what changed, and how to check it yourself.
   director see totals for everybody.
 - Attendance of 28 November is copied from the signed sheet. One name on it (Ótebaeva Gulbahar) is not in the staff list and is kept as a guest.
 - The public pages (teachers/seminars/) do not change: they still read `_src/seminars.py`. Not connected yet.
-- Database: `portal/sql/101-seminars.sql` (must be run once, before the page is published).
+- Database: `portal/sql/101-seminars.sql` (already run).
 - **How to check:** portal → Seminarlar → 28 noyabr: 20 people marked. Tests: `portal/tests/rls/101-seminars.sql` (in run.sh), `portal/tests/ui/check_seminars.py`.
 
 ## 2026-12-17 (2): University finder: 18 more universities, 16 of them in the United States
