@@ -109,7 +109,8 @@ with sync_playwright() as pw:
             for k, n in (('b0', 2), ('sheets', 3), ('seats', 1), ('keys', 2)) if not DEMO else ():
                 p.click(f'[data-open={k}]'); p.wait_for_selector('.qb-paper[data-ready]', timeout=9000); fr = p.frames[-1]
                 expect(p.get_attribute('.qb-paper', 'data-ready') == str(n) and p.is_enabled('.qb-paper [data-p]'), f'{L}: {k} has {p.get_attribute(".qb-paper", "data-ready")} pages')
-                if k == 'b0': expect(fr.evaluate("document.querySelectorAll('.q').length") == 10 and '9 < 10 = ?' in fr.evaluate("document.body.innerText"), f'{L}: booklet questions')
+                if k == 'b0': expect(fr.evaluate("document.querySelectorAll('.q').length") == 10 and '9 < 10 = ?' in fr.evaluate("document.body.innerText") and fr.evaluate("document.querySelectorAll('.end').length === 1 && !!document.querySelector('.own') && [...document.querySelectorAll('.pg')].every((p, i, a) => p.querySelector('.ft').textContent.includes('№ 5 · 25.12.2026') && p.querySelector('.pn').textContent.includes(`${i + 1}`) && p.querySelector('.pn').textContent.includes(`/ ${a.length}`))"), f'{L}: booklet questions')
+                if k == 'keys': expect('№ 9' in fr.evaluate("document.body.innerText"), f'{L}: bank numbers on the key')
                 if k == 'sheets': expect(fr.evaluate("document.querySelectorAll('.pg:first-child circle').length") == 360 + 6, f'{L}: bubbles on the sheet')
                 if k == 'sheets' and lang == 'en': p.screenshot(path=f'{OUT}/xpaper-{width}.png')
                 check(p, errs, f'paper {k} {L}'); p.click('.qb-paper [data-c]'); p.wait_for_timeout(100)
