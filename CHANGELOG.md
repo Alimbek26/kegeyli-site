@@ -9,6 +9,14 @@ Newest first. Each entry: what changed, and how to check it yourself.
 - Database: `portal/sql/108-files-function-grants.sql` (already run). Only reading, only the needed columns. No page changed.
 - **How to check:** give a teacher a task with a file; signed in as that teacher, open Tapsırmalar and press the file.
 
+## 2026-12-17 (14): Orders: the director and the HR specialist without an admin account
+- The director reads, writes, numbers and closes every order. The HR specialist reads every order, and writes, numbers and closes staff orders only. Admins: as before. Other teachers see nothing.
+- Who they are is read from the Teachers page: level "director", or a position that begins with "Kadrlar". The account must be joined to that teacher. The menu item appears by itself.
+- An order shows who wrote the draft. Orders that may only be read have no buttons for changing.
+- Signed copies go into their own closed folder (`orders`): opened only by people who see that order, never deleted while an order uses them. The teachers' file list no longer shows names of student documents.
+- Database: `portal/sql/107-orders-access.sql` (already run). Files function: deployed (version 18).
+- **How to check:** sign in as the HR specialist → Buyrıqlar: "Jańa buyrıq" offers only staff orders. Tests: `portal/tests/rls/107-orders-access.sql`, `portal/tests/functions/files_test.mjs`, `portal/tests/ui/check_orders.py`.
+
 ## 2026-12-17 (13): Orders: copy an earlier order
 - A numbered order has the button "Kóshirip, jańasın jasaw": its text, table and people open as a new draft. The old order does not change. A new order also offers the last one of its kind.
 - The starting date becomes today, the school year moves on, every other date near the old order becomes "____" (no number is given until it is filled in). Dates from other years stay, they belong to laws.

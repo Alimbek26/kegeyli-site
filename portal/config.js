@@ -280,6 +280,7 @@ function fillUser(profile, user) {
   headerTools(profile);
   if (isMember(profile)) loadNotes().catch(() => {});
   if (isStaff(profile)) menuCounts().catch(() => {}); else MENU_N = {};
+  ordAccess(profile).catch(() => {});
   const name = profile.full_name || user.email;
   const av = document.getElementById('avatar');
   if (!av) return;
@@ -498,7 +499,7 @@ function navHtml(active, profile) {
   if (staff && FEATURES.observe) items.push(['observe.html', 'eye', 'ob_title']);   // lesson observations (sql/53)
   if (staff && FEATURES.seminars) items.push(['seminars.html', 'calendar', 'sem_title']);   // teachers' seminars (sql/101)
   if (staff && FEATURES.pedkenes) items.push(['pedkenes.html', 'megaphone', 'pk_title']);   // pedagogical council (sql/94)
-  if (profile && profile.role === 'admin' && FEATURES.orders) items.push(['orders.html', 'certDoc', 'or_title']);   // orders of the director (sql/103), admins only
+  if (profile && profile.role === 'admin' && FEATURES.orders) items.push(['orders.html', 'certDoc', 'or_title']);   // orders of the director (sql/103)
   if (FEATURES.lessons) items.push(['learn.html', 'play', 'lessons']);
   if (FEATURES.forum) items.push(['forum.html', 'chats', 'forum']);
   if (member && FEATURES.chat) items.push(['chat.html', 'chat', 'ch_title']);   // student chat (sql/40)
@@ -512,6 +513,18 @@ function navHtml(active, profile) {
 }
 // Teachers: the everyday pages first (they stay in the bar), the rest falls into "More". No admin panel:
 // it is read-only for teachers and only confused them.
+// Orders for the director and the HR specialist without an admin account (sql/107): asked once per tab, kept as "<profile id>:<role>"
+function ordRole() { try { const [id, r] = (sessionStorage.getItem('kq-or') || '').split(':'); return id && (!CURRENT_PROFILE || id === CURRENT_PROFILE.id) ? r : ''; } catch { return ''; } }
+async function ordAccess(p) {
+  if (p.role !== 'teacher' || !FEATURES.orders) return;
+  let was = null; try { was = sessionStorage.getItem('kq-or'); } catch {}
+  if (was?.startsWith(p.id + ':')) return;
+  const { data, error } = await sb.rpc('ord_access');
+  if (error) return;
+  try { sessionStorage.setItem('kq-or', p.id + ':' + (data || '')); } catch { return; }
+  const nav = document.getElementById('nav');
+  if (data && nav && nav.children.length) { nav.innerHTML = navHtml(pageNavKey(p), p); fitNav(); renderTabbar(); }
+}
 function teacherNav() {
   const items = [['dashboard.html', 'home', 'dashboard'], ['tasks.html', 'check', 'tk_title']];
   if (FEATURES.journal) items.push(['journal.html', 'notebook', 'jr_title']);   // PIIMA journal copy (sql/86)
@@ -526,6 +539,7 @@ function teacherNav() {
   if (FEATURES.observe) items.push(['observe.html', 'eye', 'ob_title']);
   if (FEATURES.seminars) items.push(['seminars.html', 'calendar', 'sem_title']);
   if (FEATURES.pedkenes) items.push(['pedkenes.html', 'megaphone', 'pk_title']);
+  if (FEATURES.orders && ordRole()) items.push(['orders.html', 'certDoc', 'or_title']);   // the director and the HR specialist (sql/107)
   if (FEATURES.tests) items.push(['tests.html', 'quiz', 'tp_title']);
   if (FEATURES.library) items.push(['library.html', 'book', 'lb_title']);
   items.push(['articles.html', 'article', 'ax_title']);

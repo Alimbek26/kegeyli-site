@@ -37,6 +37,8 @@ const TASK_FILES = new Set(["task", "task-report"]);
 const OBS_FILES = new Set(["observe"]);
 // Portfolio proofs (sql/93): private; only the uploader and the people who may see that entry open them.
 const PORT_FILES = new Set(["portfolio"]);
+// Signed copies of orders (sql/107): private; who may upload and open them is decided by the database function ord_file().
+const ORDER_FILES = new Set(["orders"]);
 
 // Can this person open a task file? Owner, admin, managers (director and deputies), or someone on that task.
 async function canReadTaskFile(fileId: string, me: string, role: string): Promise<boolean> {
@@ -80,6 +82,12 @@ async function canReadPortFile(fileId: string, me: string, role: string): Promis
   if (!st?.current_class_id) return false;
   const { data: h } = await admin.from("teacher_classes").select("class_id").eq("profile_id", me).eq("class_id", st.current_class_id).eq("role", "head").limit(1);
   return !!h?.length;
+}
+
+async function orderFile(me: string, fileId: string | null): Promise<{ upload?: boolean; open?: boolean; used?: boolean }> {
+  const { data, error } = await admin.rpc("ord_file", { p_user: me, p_file: fileId });
+  if (error) throw error;
+  return data ?? {};
 }
 
 const cors = {
@@ -163,6 +171,10 @@ Deno.serve(async (req) => {
         if (ADMIN_ONLY.has(purpose) && (role !== "admin" || vis === "public")) return json({ error: "only admins can upload here" }, 403);
         if (OBS_FILES.has(purpose) && (vis === "public" || !/^image\/(jpeg|png|webp)$/.test(mime) || size > 8 * MB)) return json({ error: "observe: private pictures only (JPG, PNG, WebP), max 8 MB" }, 400);
         if (PORT_FILES.has(purpose) && (vis === "public" || !/^(application\/pdf|image\/(jpeg|png|webp|heic))$/.test(mime) || size > 20 * MB)) return json({ error: "portfolio: private PDF or picture only, max 20 MB" }, 400);
+        if (ORDER_FILES.has(purpose)) {
+          if (vis === "public" || !/^(application\/pdf|image\/(jpeg|png|webp))$/.test(mime) || size > 20 * MB) return json({ error: "orders: private PDF or picture only, max 20 MB" }, 400);
+          if (!(await orderFile(prof!.id, null)).upload) return json({ error: "forbidden" }, 403);
+        }
         const limit = staff ? LIMIT.staff : LIMIT.student;
         if (!(size > 0) || size > limit) return json({ error: `file too large (max ${limit / MB} MB)` }, 400);
 
@@ -204,6 +216,8 @@ Deno.serve(async (req) => {
           ? f.owner_id === prof!.id || await canReadObsFile(f.id, prof!.id, role)
           : PORT_FILES.has(f.purpose)
           ? f.owner_id === prof!.id || await canReadPortFile(f.id, prof!.id, role)
+          : ORDER_FILES.has(f.purpose)
+          ? !!(await orderFile(prof!.id, f.id)).open
           : f.visibility === "public" || f.owner_id === prof!.id || staff || MEMBER_READ.has(f.purpose);
         if (!canRead) return json({ error: "forbidden" }, 403);
         const url = await presign("GET", f.visibility, f.key, 600, {}, {
@@ -250,6 +264,8 @@ Deno.serve(async (req) => {
             .in("status", ["submitted", "approved"]).limit(1);
           if (used?.length) return json({ error: "this file is part of a handed-in report" }, 409);
         }
+        // The signed copy of an order is kept, whoever asks.
+        if (ORDER_FILES.has(f.purpose) && (await orderFile(prof!.id, f.id)).used) return json({ error: "this file is the signed copy of an order" }, 409);
         const del = await r2.fetch(objUrl(f.visibility, f.key), { method: "DELETE" });
         if (!del.ok && del.status !== 404) return json({ error: "storage delete failed" }, 502);
         await admin.from("files").delete().eq("id", f.id);
@@ -261,7 +277,8 @@ Deno.serve(async (req) => {
         let q = admin.from("files").select("id, name, mime, size, visibility, purpose, status, owner_id, created_at, key")
           .eq("status", "ready").order("created_at", { ascending: false }).limit(Math.min(Number(body.limit) || 200, 500));
         if (!staff || body.mine) q = q.eq("owner_id", prof!.id);
-        else if (role !== "admin") q = q.or(`owner_id.eq.${prof!.id},purpose.not.in.(task,task-report,observe,portfolio)`);
+        else if (role !== "admin") q = q.or(`owner_id.eq.${prof!.id},purpose.not.in.(task,task-report,observe,portfolio,student-docs,orders)`);
+        else q = q.or(`owner_id.eq.${prof!.id},purpose.neq.orders`);   // staff orders are not for every admin
         if (typeof body.purpose === "string" && body.purpose) q = q.eq("purpose", body.purpose);
         if (body.visibility === "public" || body.visibility === "private") q = q.eq("visibility", body.visibility);
         const { data: rows, error } = await q;
