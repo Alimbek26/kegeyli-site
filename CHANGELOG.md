@@ -2,6 +2,14 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-17 (4): Timetable: the 12 chemistry lessons without a teacher name are filled in
+- Tajimuratova Z: 7-A Monday lesson 7, 7-B Friday lesson 5. Atashov A (group 2): 9-C Tuesday 3, Thursday 1 and 2, Friday 2; 10-C Monday 2, Tuesday 2,
+  Wednesday 3, Thursday 3 and 4, Friday 6. Names confirmed by the owner. Days, times, subjects and all other teachers are unchanged.
+- Atashov now has his own timetable and is counted in "Bos muǵallimler". Date on the page: 17.12.2026.
+- PDFs made again for 7-A, 7-B, 9-C, 10-C and Tajimuratova, new for Atashov (4 languages). The other PDFs did not change and keep the old date.
+- If the timetable is imported again from the Excel file (`_src/import_timetable.py`), put these names in the Excel first: "Vakant (xim)" hides the name.
+- **How to check:** Sabaq keste → Muǵallim → Atashov A: 10 lessons; 7-A → Monday, lesson 7: Tajimuratova.
+
 ## 2026-12-17 (3): Seminars in the portal (part 1)
 - New portal page "Seminarlar" for staff: the schedule of the Professional Development Day (43 seminars of 2026/2027 copied from the website), the trainer
   writes the topic, a description and adds files, admins and the director mark who came, every teacher sees the own seminars, admins and the
