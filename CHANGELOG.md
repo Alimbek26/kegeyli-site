@@ -2,6 +2,14 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-18: Question bank for the DTM paper tests (stage 1)
+- New portal page "Sorawlar banki": the plan of a test (10 places in a compulsory subject, 30 in block I and II), the questions of every place, checking, "needs fixing" with a note, new questions, search.
+- Admins see every subject. A teacher sees only the subjects an admin gave them (tab "Teachers"). Students see nothing, the menu item is not shown to them.
+- Only approved questions will go into a paper test. A question that is changed must be approved again.
+- **The questions are never kept in this repository, because it is public.** They are only in the database.
+- Database: `portal/sql/110-dtm-bank.sql` (three new tables and functions, nothing old changes).
+- **How to check:** portal → Menyu → Sorawlar banki. Tests: `portal/tests/rls/110-dtm-bank.sql`, `portal/tests/ui/check_bank.py`.
+
 ## 2026-12-17 (16): Maǵlıwmatnama: proof that a student studies here or a person works here
 - New portal page "Maǵlıwmatnama" (admins only): choose a student or a staff member, check the name, choose Karakalpak or Uzbek, see the paper, give it a number. One page, PDF or Word,
   on the same letterhead as the orders, with a QR code. The director signs and stamps it on paper.

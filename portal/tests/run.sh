@@ -65,6 +65,8 @@ for i in 1 2; do $P -d kq_test -f "$SQL/72-chess.sql" >/dev/null || { echo "FAIL
 for i in 1 2; do $P -d kq_test -f "$SQL/73-chess-plus.sql" >/dev/null || { echo "FAILED in 73-chess-plus.sql (run $i)"; exit 1; }; done
 # 79 (test practice) needs 01, 03 and 06; 80 (first batch of questions) needs 79
 for i in 1 2; do $P -d kq_test -f "$SQL/79-tests.sql" >/dev/null || { echo "FAILED in 79-tests.sql (run $i)"; exit 1; }; done
+# 110 (question bank for the DTM paper tests) needs only 01
+for i in 1 2; do $P -d kq_test -f "$SQL/110-dtm-bank.sql" >/dev/null || { echo "FAILED in 110-dtm-bank.sql (run $i)"; exit 1; }; done
 for i in 1 2; do $P -d kq_test -f "$SQL/80-tests-english-term2.sql" >/dev/null || { echo "FAILED in 80-tests-english-term2.sql (run $i)"; exit 1; }; done
 # 82 (absence requests in the portal) needs 01, 06, the notifications table and two parts of 29 (stubs-29.sql); telegram_links is from 20
 $P -d kq_test -c "create table if not exists public.telegram_links (profile_id uuid primary key, chat_id bigint not null unique, username text, linked_at timestamptz not null default now())" >/dev/null

@@ -375,6 +375,7 @@ const TR = {
   tk_n_port_confirmed: L('Portfolio: jazıwıńız tastıyıqlandı', 'Portfolio: your entry is confirmed', 'Portfolio: yozuvingiz tasdiqlandi', 'Портфолио: запись подтверждена'),
   tk_n_port_returned: L('Portfolio: jazıwdı dúzetiw kerek', 'Portfolio: an entry needs a change', 'Portfolio: yozuvni tuzatish kerak', 'Портфолио: запись нужно исправить'),
   tp_title: L('Testler', 'Tests', 'Testlar', 'Тесты'),
+  qb_title: L('Sorawlar banki', 'Question bank', 'Savollar banki', 'Банк вопросов'),
   sem_title: L('Seminarlar', 'Seminars', 'Seminarlar', 'Семинары'),   // sql/101, seminars.html
   pk_title: L('Ped keńes', 'Pedagogical council', 'Pedagogik kengash', 'Педсовет'),   // sql/94, pedkenes.html
   spv_title: L('Maǵlıwmatnama', 'Certificates of study and work', 'Ma’lumotnoma', 'Справки'),   // sql/109, spravka.html

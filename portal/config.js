@@ -281,6 +281,7 @@ function fillUser(profile, user) {
   if (isMember(profile)) loadNotes().catch(() => {});
   if (isStaff(profile)) menuCounts().catch(() => {}); else MENU_N = {};
   ordAccess(profile).catch(() => {});
+  qbAccess(profile).catch(() => {});
   const name = profile.full_name || user.email;
   const av = document.getElementById('avatar');
   if (!av) return;
@@ -501,6 +502,7 @@ function navHtml(active, profile) {
   if (staff && FEATURES.pedkenes) items.push(['pedkenes.html', 'megaphone', 'pk_title']);   // pedagogical council (sql/94)
   if (profile && profile.role === 'admin' && FEATURES.orders) items.push(['orders.html', 'certDoc', 'or_title']);   // orders of the director (sql/103)
   if (profile && profile.role === 'admin' && FEATURES.spravka) items.push(['spravka.html', 'idcard', 'spv_title']);   // proof of study or work (sql/109), admins only
+  if (profile && profile.role === 'admin' && FEATURES.bank) items.push(['bank.html', 'article', 'qb_title']);   // question bank for the DTM paper tests (sql/110)
   if (FEATURES.lessons) items.push(['learn.html', 'play', 'lessons']);
   if (FEATURES.forum) items.push(['forum.html', 'chats', 'forum']);
   if (member && FEATURES.chat) items.push(['chat.html', 'chat', 'ch_title']);   // student chat (sql/40)
@@ -526,6 +528,19 @@ async function ordAccess(p) {
   const nav = document.getElementById('nav');
   if (data && nav && nav.children.length) { nav.innerHTML = navHtml(pageNavKey(p), p); fitNav(); renderTabbar(); }
 }
+// The question bank for a teacher who was given a subject (sql/110): asked once per tab, kept as "<profile id>:<1 or empty>"
+function qbRole() { try { const [id, r] = (sessionStorage.getItem('kq-qb') || '').split(':'); return id && (!CURRENT_PROFILE || id === CURRENT_PROFILE.id) ? r : ''; } catch { return ''; } }
+async function qbAccess(p) {
+  if (p.role !== 'teacher' || !FEATURES.bank) return;
+  let was = null; try { was = sessionStorage.getItem('kq-qb'); } catch {}
+  if (was?.startsWith(p.id + ':')) return;
+  const { data, error } = await sb.rpc('qb_access');
+  if (error) return;
+  const yes = Array.isArray(data) && data.length;
+  try { sessionStorage.setItem('kq-qb', p.id + ':' + (yes ? 1 : '')); } catch { return; }
+  const nav = document.getElementById('nav');
+  if (yes && nav && nav.children.length) { nav.innerHTML = navHtml(pageNavKey(p), p); fitNav(); renderTabbar(); }
+}
 function teacherNav() {
   const items = [['dashboard.html', 'home', 'dashboard'], ['tasks.html', 'check', 'tk_title']];
   if (FEATURES.journal) items.push(['journal.html', 'notebook', 'jr_title']);   // PIIMA journal copy (sql/86)
@@ -542,6 +557,7 @@ function teacherNav() {
   if (FEATURES.pedkenes) items.push(['pedkenes.html', 'megaphone', 'pk_title']);
   if (FEATURES.orders && ordRole()) items.push(['orders.html', 'certDoc', 'or_title']);   // the director and the HR specialist (sql/107)
   if (FEATURES.tests) items.push(['tests.html', 'quiz', 'tp_title']);
+  if (FEATURES.bank && qbRole()) items.push(['bank.html', 'article', 'qb_title']);   // teachers with a subject (sql/110)
   if (FEATURES.library) items.push(['library.html', 'book', 'lb_title']);
   items.push(['articles.html', 'article', 'ax_title']);
   items.push(['blog.html', 'edit', 'bl_title']);
@@ -554,7 +570,7 @@ function teacherNav() {
 // The long menus ("More" on a computer, "Menu" on a phone) show the pages in groups. A new page: add its address to one group;
 // a page that is in no group is shown first, without a heading, so nothing can get lost.
 const NAV_GROUPS = [
-  ['nav_g_learn', 'book', ['journal.html', 'absence-desk.html', 'tests.html', 'library.html', 'learn.html']],
+  ['nav_g_learn', 'book', ['journal.html', 'absence-desk.html', 'tests.html', 'bank.html', 'library.html', 'learn.html']],
   ['nav_g_student', 'users', ['students.html', 'student.html', 'certs.html', 'cert-desk.html', 'portfolio.html', 'psych.html']],
   ['nav_g_uni', 'globe', ['universities.html', 'letters.html', 'counsel.html']],
   ['nav_g_talk', 'chats', ['chat.html', 'forum.html', 'blog.html', 'articles.html']],
@@ -682,6 +698,7 @@ const FEATURES = {
   orders: true,          // orders: class transfer, register, QR check (sql/103, orders.html; admins only)
   seminars: true,        // teachers' seminars: schedule, attendance, totals (sql/101, seminars.html)
   tests: true,           // test practice for term exams (sql/79, tests.html)
+  bank: true,            // question bank for the DTM paper tests (sql/110, bank.html)
   journal: true,         // copy of the PIIMA journal: grades, NB, topics, gaps (sql/86, journal.html)
   portfolio: true,       // student portfolio with PDF export (sql/93, portfolio.html)
   students: true,        // school records: student database (staff only) — needs sql/06
@@ -736,7 +753,7 @@ function pageNavKey(p) {
   const f = (location.pathname.split('/').pop() || 'dashboard.html').replace('.html', '');
   return ({ dashboard: 'dashboard', tasks: 'tk_title', reports: 'rp_title', report: 'rp_title', students: 'students',
     student: isStaff(p) ? 'students' : 'sp_my', forum: 'forum', teachers: 'te_title', teacher: 'te_title', workers: 'wk_menu',
-    worker: 'wk_menu', files: 'fl_title', admin: 'admin', learn: 'lessons', universities: 'un_title', letters: 'lt_title', certs: 'ct_title', library: 'lb_title', psych: 'py_title', observe: 'ob_title', tests: 'tp_title', pedkenes: 'pk_title', orders: 'or_title', spravka: 'spv_title', seminars: 'sem_title' })[f] || '';
+    worker: 'wk_menu', files: 'fl_title', admin: 'admin', learn: 'lessons', universities: 'un_title', letters: 'lt_title', certs: 'ct_title', library: 'lb_title', psych: 'py_title', observe: 'ob_title', tests: 'tp_title', bank: 'qb_title', pedkenes: 'pk_title', orders: 'or_title', spravka: 'spv_title', seminars: 'sem_title' })[f] || '';
 }
 (function instantHeader() {
   const nav = document.getElementById('nav');
