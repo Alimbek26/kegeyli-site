@@ -64,7 +64,7 @@ def qr(files): return [(zxingcpp.read_barcodes(cv2.imread(f)) or [type('N', (), 
 with sync_playwright() as pw:
     br = pw.chromium.launch(**({'executable_path': os.environ['CHROME']} if os.environ.get('CHROME') else {}))
     ctx, p, errs = open_page(br)
-    p.click('a[href="#new"]'); p.wait_for_selector('.or-kinds a'); ok(p.locator('.or-kinds a').count() == 27, '27 kinds of orders to choose from'); p.screenshot(path=f'{OUT}/kinds.png', full_page=True)
+    p.click('a[href="#new"]'); p.wait_for_selector('.or-kinds a'); ok(p.locator('.or-kinds a').count() == 47, '47 kinds of orders to choose from'); p.screenshot(path=f'{OUT}/kinds.png', full_page=True)
     p.click('a[href="#new-class_transfer"]'); p.wait_for_selector('#fFrom'); p.click('#fSave'); p.wait_for_timeout(150)
     ok('Klastı tańlań' in p.inner_text('body'), 'an empty order is not saved, said in plain words')
     ok(p.eval_on_selector('.toast.err span', 'e => getComputedStyle(e).color') == 'rgb(255, 255, 255)', 'the red message can be read')
@@ -123,7 +123,7 @@ with sync_playwright() as pw:
     p.locator('#xPts textarea').nth(1).fill('Shtat birlikleri 29 (jigirma toǵız) birlik etip belgilensin.'); p.screenshot(path=f'{OUT}/text-form.png', full_page=True); p.click('#fSave'); p.wait_for_selector('#iGo')
     dr = paper(p, 'draft', 'pdf'); dt = subprocess.run(['pdftotext', '-layout', dr, '-'], capture_output=True, text=True).stdout; ok('JOBA' in dt and 'Kod:' not in dt, 'a draft print says so and has no QR code')
     p.fill('#iNo', '15'); p.click('#iGo'); p.wait_for_selector('#oUp'); tx = paper(p, 'torder', 'pdf'); tt = subprocess.run(['pdftotext', '-layout', tx, '-'], capture_output=True, text=True).stdout; tp = shot(tx)
-    ok(len(tp) == 1 and all(v in tt for v in ['№ 15', 'ILM-FAN', 'KEGEYLI RAYONÍ', '29 (jigirma toǵız)', 'F.M.Direktorova']) and qr(tp) == ['https://kegeyliqm.uz/verify/order/?c=' + CODE], f'the numbered text order is one page with its QR code {qr(tp)}')
+    ok(len(tp) == 1 and all(v in tt for v in ['№ 15', 'ILM-FAN', 'KEGEYLI TUMANI', 'KEGEYLI RAYONÍ', '29 (jigirma toǵız)', 'F.M.Direktorova']) and qr(tp) == ['https://kegeyliqm.uz/verify/order/?c=' + CODE], f'the numbered text order is one page with its QR code {qr(tp)}')
     z = zipfile.ZipFile(paper(p, 'torder', 'docx')); x = z.read('word/document.xml').decode(); xml.dom.minidom.parseString(x); ok(len([i for i in z.namelist() if 'media/' in i]) == 2 and 'w:left="1701"' in x and '29 (jigirma toǵız)' in x, 'Word text order')
     p.evaluate("() => { r2Upload = async () => ({ id: '00000000-0000-0000-0000-0000000000ab' }); }"); p.set_input_files('#oUp', scan); p.click('dialog.ask button[value="1"]'); p.wait_for_selector('#oScan'); ok(p.locator('.or-signed').count() == 1, 'the signed text order is kept')
     al = json.loads(p.evaluate('''async () => { const r = {}; for (const k of Object.keys(ORK.LIST)) { const d = ORK.draft(k, ORK.ctx(HOME, ORD.from(HOME.today), HOME.today)); if (d.head.length && !d.rows.length) d.rows = [d.head.map(() => 'Mısal'), d.head.map(() => 'Mısalov Arslan Mısal ulı')]; const b = await ORD.toPdf([ORD.textOrder({ kind: k, data: d, no: '7', date: HOME.today, code: 'K7QM2XPA94HT' }, { sign: 'F.Direktorova' })], k); let s = ''; b.forEach(c => { s += String.fromCharCode(c); }); r[k] = btoa(s); } return JSON.stringify(r); }''')); ns = {}

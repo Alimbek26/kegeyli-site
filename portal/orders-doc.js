@@ -26,7 +26,7 @@ const ORD = (() => {
   };
   // F.U.Nizamatdinova: for the signature, with the patronymic when the record has it
   const sig = (n) => { const a = init(n), p = String(n || '').trim().split(/\s+/).find(x => /(ovich|evich|ovna|evna)$/i.test(x)); return p && a.includes(NB) ? `${a.split(NB)[0]}${p[0]}.${a.split(NB)[1]}` : a.replace(NB, ''); };
-  const HEAD = [[['O‘ZBEKISTON RESPUBLIKASI', 'TA’LIM VA ILM-FAN VAZIRLIGI', 'HUZURIDAGI IXTISOSLASHTIRILGAN', 'TA’LIM MUASSASALARI AGENTLIGI', 'TIZIMIDAGI'], ['KEGEYLI TUMAN', 'IXTISOSLASHTIRILGAN MAKTABI']],
+  const HEAD = [[['O‘ZBEKISTON RESPUBLIKASI', 'TA’LIM VA ILM-FAN VAZIRLIGI', 'HUZURIDAGI IXTISOSLASHTIRILGAN', 'TA’LIM MUASSASALARI AGENTLIGI', 'TIZIMIDAGI'], ['KEGEYLI TUMANI', 'IXTISOSLASHTIRILGAN MAKTABI']],
     [['ÓZBEKSTAN RESPUBLIKASÍ', 'BILIMLENDIRIW HÁM ILIM-PÁN', 'MINISTRLIGI JANÍNDAǴÍ', 'QÁNIGELESTIRILGEN BILIMLENDIRIW', 'MÁKEMELERI AGENTLIGINE QARASLÍ'], ['KEGEYLI RAYONÍ', 'QÁNIGELESTIRILGEN MEKTEBI']]];
   const ADDR = ['230500, Qaraqalpaqstan Respublikası, Kegeyli rayonı, Kegeyli gúzarı kóshesi, 9-úy', 'Tel.: +998 90 654 33 98   |   E-mail: ixm013@piima.uz   |   Veb-sayt: www.kegeyliqm.uz'], EMBLEM = '/files/gerb/gerb-uz.png';
   const SIGN = ['Kegeyli rayonı qánigelestirilgen', 'mektebiniń direktorı'];

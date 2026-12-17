@@ -2,6 +2,15 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-17 (12): Orders: 20 more kinds, "KEGEYLI TUMANI" in the letterhead
+- Students: home schooling, long leave, awards, disciplinary measure. School work: yearly plan, timetable, replacing lessons, admission commission, attestation,
+  meals and canteen, inventory, seal and archive, civil protection. Staff: acting director, bonuses, financial help, combining jobs, maternity, unpaid leave, work on a day off. 47 kinds in all.
+- The Uzbek school name in the letterhead is now "KEGEYLI TUMANI IXTISOSLASHTIRILGAN MAKTABI" (confirmed by the owner).
+- The public check page does not say that an order is about home schooling or discipline, only "order on students".
+- The texts are samples: the HR specialist and the director should read them. Never write a diagnosis in an order.
+- Database: `portal/sql/106-orders-more-kinds.sql` (already run).
+- **How to check:** portal → Buyrıqlar → Jańa buyrıq. Tests: `portal/tests/rls/106-orders-more-kinds.sql`, `portal/tests/unit/orders_kinds_test.js`, `portal/tests/ui/check_orders.py`.
+
 ## 2026-12-17 (11): Orders: 26 more kinds with ready texts, new letterhead with the state emblem
 - "Jańa buyrıq" now opens a list of 27 kinds in three groups: students, school work, staff. Every kind except the class transfer opens a ready Karakalpak text:
   title, opening, points, table, basis, and who signs that they have read it. Everything can be changed. Class teachers, students and staff can be taken from the portal's lists.
