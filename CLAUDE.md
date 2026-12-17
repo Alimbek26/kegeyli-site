@@ -214,6 +214,11 @@ the database schema or deleting data. Never commit secrets. Keep CHANGELOG.md up
   checks on `tp_questions.subject`/`exam` and `tp_reviewers.subject`, add `tp_subject_<id>` labels. The page mixes the order of
   options itself (`mixOrder`; not for "both/all of the above"). Not on the website. Later stages: mock exams, teacher tools,
   leaderboards, weekly batch (see CHANGELOG 2026-12-14 (22)).
+- **DTM question bank** (Dec 2026, stage 1 of the paper tests): portal `bank.html`/`bank.js` (labels `bank-i18n.js`, prefix `qb_`; styles `bank.css`, prefix `qb-`;
+  switch `FEATURES.bank`), database `portal/sql/110-dtm-bank.sql`. REAL QUESTIONS NEVER GO INTO GIT (public repository), not in SQL files, tests or the changelog: load them straight into
+  `qb_questions` as drafts with an `import_key`. Pages read no table, only `qb_*` functions; `qb_can(subject, lang)` is the one rule (admin, or a teacher named in `qb_people`). Subject ids = `cert_plans` ids;
+  `qb_topics.level` m = compulsory (10 places), b = block I/II (30). `qb_save` always puts a question back to `draft`. Menu item for teachers: `qbAccess()` in config.js (sessionStorage `kq-qb`).
+  Next stages: test builder (booklets, keys, named answer sheets), scanning page, results.
 - **STEM lab**: hub `_src/lab.py` (lab/, cards reuse the games `gm*` styles). Equipment catalogue `_src/stemlab.py`
   (lab/equipment/, prefix `sl`, photos in photos/stemlab/, plain list `ITEMS`). **Jet engine simulator**: `_src/jet.py`
   (lab/jet-engine/, old games/jet-engine/ redirects, prefix `je-`, only in the lab, not on the Games page; on phones `.je-thrbox` is reordered under the gauges and sticky, with mirror buttons `jeStart2`/`jeStop2`). Missions + leaderboard:
