@@ -44,6 +44,11 @@ DATA = {'notifications': [], 'tp_reviewers': [{'profile_id': '00000000-0000-0000
         'student_accounts': [{'id': '00000000-0000-0000-0000-0000000000c2', 'full_name': 'Oqıtıwshıev Bekbol', 'role': 'teacher'},
                              {'id': '00000000-0000-0000-0000-0000000000c3', 'full_name': 'Ustazova Zarina', 'role': 'teacher'}]}
 problems = []
+DATA['students'] = [{'id': '00000000-0000-0000-0000-0000000005%02d' % i, 'full_name': n, 'current_class_id': 2, 'status': 'studying'} for i, n in enumerate(('Testova Aygúl', 'Sınaqov Bekbol', 'Úlgiyeva Zarina', 'Sertov Alisher'))]
+sid = [x['id'] for x in DATA['students']]
+DATA['cert_plans'] = [{'student_id': i, 'block1': 'ma', 'block2': 'en', 'native': 'uz'} for i in sid]
+crt = lambda i, sub, lv, res, scope='national', typ='', to='2030-01-01': {'student_id': sid[i], 'subject': sub, 'scope': scope, 'cert_type': typ, 'level': lv, 'result': res, 'valid_to': to}
+DATA['student_exam_certificates'] = [crt(0, 'Matematika', 'B', '55'), crt(1, 'Ingliz tili', 'B1', '50'), crt(1, 'Matematika', 'A', '66'), crt(2, 'Matematika', 'C', '46', to='2020-01-01'), crt(3, 'Ingliz tili', None, '6.5', 'international', 'IELTS (Academic)', None), crt(3, 'Matematika', 'A+', '790', 'international', 'Digital SAT')]
 DATA['classes'] = [{'id': i + 1, 'name': n, 'grade': int(n[:-2]), 'letter': n[-1], 'year_id': '2026/2027'} for i, n in enumerate(('8-A', '9-A', '10-A', '11-A', '11-B'))]
 class Quiet(http.server.SimpleHTTPRequestHandler):
     def __init__(self, *a, **k): super().__init__(*a, directory=ROOT, **k)
@@ -103,10 +108,15 @@ with sync_playwright() as pw:
             p.goto(BASE + 'bank.html#tests'); p.reload(); p.wait_for_timeout(600); check(p, errs, f'tests {L}'); p.click('#xNew'); p.wait_for_timeout(350); check(p, errs, f'new test {L}')
             expect(p.is_disabled('.qb-xdlg [data-ok]'), f'{L}: a test without a class'); p.locator('.qb-xdlg [data-c]').first.click(); p.wait_for_timeout(250); check(p, errs, f'look {L}')
             expect(p.is_enabled('.qb-xdlg [data-ok]') and p.locator('#xLook .qb-note').count() == 1, f'{L}: check result'); p.screenshot(path=f'{OUT}/xnew-{lang}-{width}.png')
-            p.click('.qb-xdlg [data-p=b1]'); p.wait_for_timeout(250); check(p, errs, f'missing {L}'); expect(p.is_disabled('.qb-xdlg [data-ok]') and p.locator('#xLook .qb-fixn').count() == 1 and p.locator('#xLook .qb-out').count() == 1, f'{L}: missing questions not shown'); p.screenshot(path=f'{OUT}/xmiss-{lang}-{width}.png')
+            p.click('.qb-xdlg [data-p=b1]'); p.wait_for_timeout(250); p.click('.qb-xdlg [data-p=b2]'); p.wait_for_timeout(250)
+            C = lambda: calls(p, 'qx_check')[-1]['p_certs']
+            expect(C() == {sid[0]: {'b1': {'p': 78.69, 's': True, 'l': 'B · 55'}, 'mam': {'p': 11, 's': True, 'l': 'B · 55'}}, sid[1]: {'b1': {'p': 93, 's': True, 'l': 'A · 66'}, 'b2': {'p': 47.25, 's': True, 'l': 'B1 · 50'}, 'mam': {'p': 11, 's': True, 'l': 'A · 66'}}, sid[3]: {'b2': {'p': 63, 's': True, 'l': 'IELTS · 6.5'}}}, f'{L}: certificate points {C()}')
+            p.select_option('.qb-xdlg [name=cm]', 'full'); p.wait_for_timeout(250); expect(C()[sid[0]]['b1']['s'] is False and C()[sid[0]]['mam']['s'] and C()[sid[1]]['b2']['s'] is False and C()[sid[1]]['b1']['s'], f'{L}: switch "part points sit the test" {C()}')
+            p.select_option('.qb-xdlg [name=cm]', 'none'); p.wait_for_timeout(250); expect(C() is None, f'{L}: switch "everybody"'); p.select_option('.qb-xdlg [name=cm]', 'all'); p.wait_for_timeout(250)
+            p.click('.qb-xdlg [data-p=b2]'); p.wait_for_timeout(250); check(p, errs, f'missing {L}'); expect(p.is_disabled('.qb-xdlg [data-ok]') and p.locator('#xLook .qb-fixn').count() == 1 and 'Testova' in p.evaluate("[...document.querySelectorAll('#xLook .qb-out')].pop().textContent"), f'{L}: missing questions not shown'); p.screenshot(path=f'{OUT}/xmiss-{lang}-{width}.png')
             p.click('.qb-xdlg [data-p=b1]'); p.wait_for_timeout(250); p.click('.qb-xdlg [data-ok]'); p.wait_for_timeout(500); check(p, errs, f'test {L}')
-            expect(calls(p, 'qx_make')[-1]['p_parts'] == ['mam'] and calls(p, 'qx_make')[-1]['p_versions'] == 4 and p.locator('[data-open]').count() == (5 if not DEMO else len(DEMO['booklets']) + 3), f'{L}: test page'); p.screenshot(path=f'{OUT}/xtest-{lang}-{width}.png', full_page=True)
-            for k, n in (('b0', 2), ('sheets', 3), ('seats', 1), ('keys', 2)) if not DEMO else ():
+            expect(calls(p, 'qx_make')[-1]['p_parts'] == ['mam'] and calls(p, 'qx_make')[-1]['p_versions'] == 4 and p.locator('[data-open]').count() == (6 if not DEMO else len(DEMO['booklets']) + 4), f'{L}: test page'); p.screenshot(path=f'{OUT}/xtest-{lang}-{width}.png', full_page=True)
+            for k, n in (('b0', 2), ('all', 6), ('sheets', 3), ('seats', 1), ('keys', 2)) if not DEMO else ():
                 p.click(f'[data-open={k}]'); p.wait_for_selector('.qb-paper[data-ready]', timeout=9000); fr = p.frames[-1]
                 expect(p.get_attribute('.qb-paper', 'data-ready') == str(n) and p.is_enabled('.qb-paper [data-p]'), f'{L}: {k} has {p.get_attribute(".qb-paper", "data-ready")} pages')
                 if k == 'b0': expect(fr.evaluate("document.querySelectorAll('.q').length") == 10 and '9 < 10 = ?' in fr.evaluate("document.body.innerText") and fr.evaluate("document.querySelectorAll('.end').length === 1 && !!document.querySelector('.own') && [...document.querySelectorAll('.pg')].every((p, i, a) => p.querySelector('.ft').textContent.includes('№ 5 · 25.12.2026') && p.querySelector('.pn').textContent.includes(`${i + 1}`) && p.querySelector('.pn').textContent.includes(`/ ${a.length}`))"), f'{L}: booklet questions')

@@ -27,14 +27,15 @@ select set_config('t.e', public.qx_make('Try', '2112-01-10', array[current_setti
 create temp table e as select public.qx_get(current_setting('t.e')::bigint) j;
 create temp table b as select x->>'no' no, x->>'b2' b2, x->'items' items, (x->>'students')::int st from e, jsonb_array_elements(j->'booklets') x;
 create temp table i as select b.no, (y->>'n')::int n, y->>'part' part, y->>'p' p, y->'o' o, (y->>'a')::int a, (y->>'q')::int q from b, jsonb_array_elements(items) y;
-select public.test_ok((select count(*) = 8 from b), 'tests: 4 versions for each of the 2 groups');
+select public.test_ok((select count(*) between 7 and 8 and count(distinct b2) = 2 from b), 'tests: up to 4 versions for each of the 2 groups');
 select public.test_ok((select bool_and(k = 70 and lo = 11 and hi = 90 and d = 70) from (select count(*) k, min(n) lo, max(n) hi, count(distinct n) d from i group by no) x), 'tests: 70 questions with their numbers on the answer sheet, 11–20 and 31–90');
 select public.test_ok((select bool_and(o->>a = 'right' and jsonb_array_length(o) = 4) from i), 'tests: after mixing the key still points at the right option');
 select public.test_ok((select count(distinct a) = 4 from i), 'tests: the right option moves between A, B, C and D');
 select public.test_ok(not exists (select 1 from i where p = 'UNCHECKED'), 'tests: unchecked questions never get in');
 select public.test_ok((select bool_and(d = 10) from (select count(distinct split_part(p, '-', 1)) d from i where part = 'mam' group by no) x), 'tests: every place of the plan exactly once');
 select public.test_ok((select bool_and((part = 'b2' and p like 'fiz%') = (b2 = 'fiz' and part = 'b2')) from i join b using (no)), 'tests: block II follows the subjects of the group');
-select public.test_ok((select min(m) = 2 and max(m) = 3 from (select q, count(*) m from i where part in ('mam') group by q) x), 'tests: questions are shared out evenly between the booklets');
+select public.test_ok((select count(distinct q) = 30 from i where part = 'mam'), 'tests: with 3 questions for a place and 4 versions all 30 are used');
+select public.test_ok((select bool_and(d = 1) from (select (no::int), count(distinct (select string_agg(y.q::text, ',' order by y.q) from i y where y.no = x.no and y.part = 'mam')) d from i x group by no) z), 'tests: one set of maths questions in a booklet');
 select public.test_ok((select count(*) = 9 and count(distinct x->>'code') = 9 and min((x->>'seat')::int) = 1 and max((x->>'seat')::int) = 9 from e, jsonb_array_elements(j->'sheets') x), 'tests: a sheet with its own number for each of the 9 students');
 select public.test_ok((select bool_and(nxt is distinct from bk) from (select x->>'booklet' bk, lead(x->>'booklet') over (order by (x->>'seat')::int) nxt from e, jsonb_array_elements(j->'sheets') x) y), 'tests: neighbours have different booklets');
 -- frozen

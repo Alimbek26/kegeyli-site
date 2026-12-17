@@ -2,6 +2,17 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-18 (5): Certificates count in the DTM paper tests
+- New test → "Students with certificates": they skip every subject they have a certificate in (default) | only when it gives full points (a part-points certificate sits the test) | everybody takes the whole test.
+- Booklets and answer sheets hold only the subjects a student really sits; on the sheet the others say "sertifikat bar". Students with nothing to sit stay in the results.
+- Results: points of the test, points of the certificates and the total, also in Excel. `*` = the certificate would have given more than the test did.
+- Points: national certificate 65+ = full, 46–64.9 = score ÷ 65 × full (93 / 63); foreign language B2+ = full, B1 = 75 %; compulsory subjects: any certificate = 11. Checked on 18.12.2026 with the admission
+  regulation (Cabinet of Ministers 578-son, clauses 12 and 45, lex.uz/docs/-7726569) and the agency's posts. The numbers are only in `portal/dtm-core.js`.
+- New: "All booklets, one for each student" = one print job in seating order with the name on the cover; every booklet starts on a new sheet of paper.
+- Questions are now chosen for a subject and version, so a test with many groups does not use up the bank.
+- Database: `portal/sql/113-dtm-certs.sql` (new columns, the functions of 111 replaced: do not run 111 again after it).
+- **How to check:** portal → Sorawlar banki → Testler → Jańa test → a grade 11 class. Tests: `portal/tests/rls/113-dtm-certs.sql`, `check_bank.py`, `check_bank_scan.py`.
+
 ## 2026-12-18 (4): Booklets of the paper tests: test number, dates, end of the test
 - Every page of a booklet now shows the number of the test, its date, the day it was made, and "page / all pages". After the last question: "Test tamam boldı".
 - Cover: students write their name, because the booklet is given back to them for analysis after checking.

@@ -161,3 +161,8 @@
 .qb-ph svg { width: 100%; height: auto; margin-top: 8px; border-radius: 10px; }
 .qb-sd .dlg-actions { position: sticky; bottom: -24px; background: var(--card); padding: 12px 0; margin-bottom: -12px; }
 @media (max-width: 560px) { .qb-ask { grid-template-columns: 30px minmax(0, 1fr); } .qb-ask .qb-abcd { grid-column: 1 / -1; } .qb-t th, .qb-t td { padding: 9px 5px; font-size: 14px; } }
+.qb-t td.crt { color: var(--teal); }
+.qb-t td.crt small { margin-left: 3px; color: var(--teal); }
+.qb-t sup { color: var(--red); font-weight: 700; }
+.qb-out > div { padding: 5px 0; }
+.qb-out.mt { margin-top: 12px; }

@@ -10,6 +10,7 @@ FAKE = open(os.path.join(HERE, 'fake-supabase.js'), encoding='utf-8').read()
 items = lambda s: [{'n': 11 + i, 'part': 'mam', 'q': i, 'p': f'{i} < {i + 1} = ?', 'o': ['1', '2', '3', '4'], 'a': (i + s) % 4} for i in range(10)]
 D = {'exam': {'id': 5, 'title': 'Sample <i>test</i>', 'held_on': '2026-12-25', 'parts': ['mam'], 'lang': 'uz'}, 'booklets': [{'id': n, 'no': n, 'b1': None, 'b2': None, 'lang': 'uz', 'version': n - 100, 'students': 2, 'items': items(n)} for n in (101, 102)],
      'sheets': [{'code': 123456 + i, 'seat': i + 1, 'class': '11-A', 'name': n, 'booklet': 101 + i % 2, 'lang': 'uz', 'b1': None, 'b2': None} for i, n in enumerate(('Testova Aygúl', 'Sınaqov Bekbol', 'Úlgiyeva Zarina'))]}
+CERTS = {'b1': {'p': 78.69, 's': True, 'l': 'B · 55'}, 'b2': {'p': 47.25, 's': False, 'l': 'B1'}}
 key = {b['no']: {i['n']: 'ABCD'[i['a']] for i in b['items']} for b in D['booklets']}
 INIT = """window.__DATA = {notifications: []}; window.__ROLE = 'admin'; window.__D = %s; window.__R = {};
 window.__RPCFN = { qb_access: () => [{ subject: 'ma', lang: '' }], qx_list: () => [], qx_get: () => __D, qx_results_list: () => Object.values(__R), qx_result_delete: (a) => { delete __R[a.p_code]; return null; },
@@ -35,7 +36,7 @@ def check(p, errs, label):
     if errs: problems.append(f'{label}: JS error {errs}')
     sw = p.evaluate('document.documentElement.scrollWidth'); vw = p.evaluate('innerWidth')
     if sw > vw + 1: problems.append(f'{label}: page is {sw}px wide on a {vw}px screen')
-    txt = p.evaluate('document.body.innerText + [...document.querySelectorAll("[placeholder],[title],[aria-label]")].map(e => (e.placeholder || "") + " " + e.title + " " + (e.getAttribute("aria-label") || "")).join(" ")')
+    txt = p.evaluate('document.body.innerText + [...document.querySelectorAll("[placeholder],[title],[aria-label]")].map(e => (e.placeholder || "") + " " + (e.title || "") + " " + (e.getAttribute("aria-label") || "")).join(" ")')
     raw = sorted(set(re.findall(r'\bqb_[a-z_]+\b', txt)))
     if raw: problems.append(f'{label}: untranslated keys {raw}')
     if 'undefined' in txt or 'NaN' in txt: problems.append(f'{label}: "undefined" or "NaN" on the page')
@@ -78,6 +79,13 @@ with sync_playwright() as pw:
             with p.expect_download() as dl: p.click('#scXls')
             expect(dl.value.suggested_filename.endswith('.xlsx') and os.path.getsize(dl.value.path()) > 3000, f'{L}: Excel'); check(p, errs, f'end {L}')
             p.locator('#scRes [data-c="123458"]').click(); p.click('.qb-sd [data-del]'); p.locator('dialog.ask button').last.click(); p.wait_for_timeout(200); expect('123458' not in res(), f'{L}: delete'); check(p, errs, f'deleted {L}')
-            ctx.close()
+            # certificates: student 1 has block I by certificate and sat block II although B1 would give 47.25; a fourth one has nothing to sit
+            p.evaluate("(c) => { __D.exam.parts = ['mam', 'b1', 'b2']; __D.exam.certs = 'full'; const s = __D.sheets; Object.assign(s[0], { parts: ['mam', 'b2'], certs: c, b1: 'ma', b2: 'en' }); s[1].certs = {}; s[2].certs = {}; s.push({ code: 123499, seat: 0, class: '11-A', name: 'Tolıqov Temur', booklet: null, lang: 'uz', b1: 'ma', b2: 'en', parts: [], certs: { b1: { p: 93, s: true, l: 'A+' }, b2: { p: 63, s: true, l: 'C1' }, mam: { p: 11, s: true, l: 'A+' } } }); return route(); }", CERTS); p.wait_for_timeout(300); check(p, errs, f'certificates {L}')
+            tr = [x.split('\t') for x in p.evaluate("[...document.querySelectorAll('#scRes tbody tr')].map(r => [...r.cells].map(c => c.innerText.replace(/\\s+/g, ' ').trim()).join('\t'))")]
+            expect(tr[0][0].startswith('Tolıqov') and tr[0][4:7] == ['—', '167', '167'] and tr[0][7] == '', f'{L}: a student with nothing to sit {tr[0]}')
+            me = next(x for x in tr if x[0].startswith('Testova')); expect(me[1] == '1/10' and me[2].startswith('78,7') and me[3] == "0/30*" and me[4:7] == ['1,1', '78,7', '79,8'], f'{L}: test + certificate {me}')
+            p.screenshot(path=f'{OUT}/cert-{lang}-{width}.png', full_page=True); p.locator('#scRes [data-c="123456"]').click(); p.wait_for_timeout(100); expect(p.inner_text('#sdP') == '79,8' and p.locator('.qb-sd .qb-ar').count() == 40, f'{L}: window with a certificate {p.inner_text("#sdP")}'); check(p, errs, f'cert window {L}'); p.click('.qb-sd [data-close]')
+            with p.expect_download() as dl: p.click('#scXls')
+            expect(os.path.getsize(dl.value.path()) > 3000, f'{L}: Excel with certificates'); ctx.close()
     br.close()
 print('\n'.join('FAIL  ' + x for x in problems) if problems else 'PASS  scanning page: 4 languages, 2 widths, clear, unclear, repeated and bad photos, by hand, Excel'); sys.exit(bool(problems))
