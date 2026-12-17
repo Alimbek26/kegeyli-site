@@ -23,12 +23,12 @@ RPC = r"""
   const P = { 2: Array.from({ length: 6 }, (_, i) => ({ id: '00000000-0000-0000-0000-00000000000' + i, name: ['Mısalov Arslan', 'Úlgiev Timur', 'Sınawov Arman', 'Testova Aygúl', 'Joldasov Islam', 'Orazova Mádina'][i] })) };
   const DB = window.__OR = { sent: [], o: {}, n: 0 }, fail = (m) => ({ __error: { message: m } });
   const mk = (id, p) => ({ id, kind: 'class_transfer', status: 'draft', no: null, date: null, effective: p.effective, to_id: p.to, to: C.find(c => c.id === p.to).name, code: null, scan: null, cancel_note: null,
-    data: { to_head: C.find(c => c.id === p.to).head, pupils: p.pupils.map(q => ({ ...q, from_id: 2, from: '11-B', head: C[1].head })) } });
+    data: { track: p.track || null, to_head: C.find(c => c.id === p.to).head, pupils: p.pupils.map(q => ({ ...q, from_id: 2, from: '11-B', head: C[1].head })) } });
   if (window.__SEED) for (let i = 1; i <= 6; i++) DB.o[++DB.n] = { ...mk(i, { effective: '2026-09-0' + i, to: 1, pupils: [P[2][i - 1]] }), status: ['signed', 'cancelled', 'issued'][i % 3], no: String(40 + i), date: '2026-09-0' + i, code: 'K7QM2XPA94HT' };
   const F = { ord_home: () => (window.__ROLE !== 'admin' ? fail('ord: no rights') : { today: window.__T, limit: 24, next: window.__SEED ? 47 : null, classes: C, director: 'Feruza Direktorova Mısalovna', deputies: [{ name: 'Nurnazar Orınbasarov', job: 'Direktordıń oqıw isleri boyınsha orınbasarı' }], orders: JSON.parse(JSON.stringify(Object.values(DB.o).reverse())) }),
     ord_pupils: (a) => P[a.p_class] || [],
     ord_save: (a) => { const id = a.p_id || ++DB.n; DB.o[id] = { ...mk(id, a.p), no: DB.o[id]?.no || null, code: DB.o[id]?.code || null }; return id; },
-    ord_issue: (a) => { if (!/^\d/.test(a.p_no)) return fail('ord: number'); if (a.p_no === '46') return fail('ord: number taken'); Object.assign(DB.o[a.p_id], { status: 'issued', no: a.p_no, date: a.p_date, code: 'K7QM2XPA94HT' }); return null; },
+    ord_issue: (a) => { if (!/^\d/.test(a.p_no)) return fail('ord: number'); if (a.p_no === '46') return fail('ord: number taken'); if (!DB.o[a.p_id].data.track) return fail('ord: track'); if (DB.o[a.p_id].data.pupils.some(q => q.applied > a.p_date)) return fail('ord: applied later'); Object.assign(DB.o[a.p_id], { status: 'issued', no: a.p_no, date: a.p_date, code: 'K7QM2XPA94HT' }); return null; },
     ord_reopen: (a) => { DB.o[a.p_id].status = 'draft'; return null; }, ord_delete: (a) => { delete DB.o[a.p_id]; return null; },
     ord_sign: (a) => { const o = DB.o[a.p_id]; o.status = 'signed'; o.scan = a.p_file; return o.data.pupils.length; },
     ord_cancel: (a) => { if (a.p_note.trim().length < 3) return fail('ord: reason'); Object.assign(DB.o[a.p_id], { status: 'cancelled', cancel_note: a.p_note }); return null; } };
@@ -71,26 +71,36 @@ with sync_playwright() as pw:
     p.check('.or-who label:nth-child(1) input'); p.check('.or-who label:nth-child(2) input')
     ok('22/24' in p.inner_text('#fRoom'), 'room in the class is counted')
     for i, n in enumerate(['Mısalov Arslan Mısal ulı', 'Úlgiev Timur Úlgi ulı']): p.locator('[data-n]').nth(i).fill(n)
-    p.fill('#fEff', D(-17)); p.screenshot(path=f'{OUT}/form.png', full_page=True); p.click('#fSave'); p.wait_for_selector('#iGo')
+    p.fill('#fEff', D(-17)); p.click('#fSave'); p.wait_for_timeout(150); ok(p.locator('#iGo').count() == 0 and 'Baǵdardı tańlań' in p.inner_text('#toasts'), 'the direction must be chosen')
+    p.select_option('#fTrack', 'natural'); p.screenshot(path=f'{OUT}/form.png', full_page=True); p.click('#fSave'); p.wait_for_selector('#iGo')
+    ok('bos orın' in p.inner_text('#iAppl'), 'a missing application date is pointed out')
+    p.locator('[data-p]').nth(0).fill('Z. Mısalova')
+    with p.expect_download() as dl: p.click('[data-make="appl-docx"]')
+    ok(dl.value.suggested_filename.startswith('Arza-11-A-'), 'the application is printed before the order has a number'); dl.value.save_as(f'{OUT}/draft-appl.docx')
+    x = zipfile.ZipFile(f'{OUT}/draft-appl.docx').read('word/document.xml').decode(); ok('tábiyiy pánler' in x and 'Z. Mısalova' in x and 'anıq' not in x, 'it has the direction and the parent')
+    p.wait_for_timeout(300); ok(p.locator('[data-p]').nth(0).input_value() == 'Z. Mısalova', "the parent's name stays on the page")
+    p.locator('[data-a]').nth(0).fill(D(-9)); p.locator('[data-a]').nth(0).dispatch_event('change'); p.locator('[data-a]').nth(1).fill(D(-8)); p.locator('[data-a]').nth(1).dispatch_event('change')
+    ok('bir jumıs kúni' in p.inner_text('#iAppl'), 'a late order gets a warning')
+    ok(p.evaluate("[due('2026-12-17'), due('2026-12-18'), due('2026-12-19'), due('2026-12-31')].join()") == '2026-12-18,2026-12-19,2026-12-21,2027-01-01', 'one working day: Sunday does not count')
     ok(p.is_visible('#iLate') and not p.is_visible('#iBack'), 'a move before the order is pointed out')
-    p.fill('#iDate', D(-17)); p.dispatch_event('#iDate', 'change'); ok(p.is_visible('#iBack'), 'a past order date gets a warning'); p.screenshot(path=f'{OUT}/number.png', full_page=True)
+    p.fill('#iDate', D(-17)); p.dispatch_event('#iDate', 'change'); ok(p.is_visible('#iBack'), 'a past order date gets a warning'); ok('bad' in p.get_attribute('#iAppl', 'class') and 'keyin' in p.inner_text('#iAppl'), 'an application after the order is an error'); p.screenshot(path=f'{OUT}/number.png', full_page=True)
     p.fill('#iDate', D(0)); p.dispatch_event('#iDate', 'change'); p.fill('#iNo', '46'); p.click('#iGo'); p.wait_for_timeout(200); ok('paydalanılǵan' in p.inner_text('body'), 'a used number is refused in plain words')
     p.fill('#iNo', '48'); p.click('#iGo'); p.wait_for_selector('[data-make]')
-    p.locator('[data-p]').nth(0).fill('Z. Mısalova'); p.screenshot(path=f'{OUT}/page-issued.png', full_page=True)
+    p.screenshot(path=f'{OUT}/page-issued.png', full_page=True)
     ok(p.evaluate("['Sarsenbaev Daniyar','Nurnazar Uteniyazov','Feruza Nizamatdinova Usnatdinovna','Mısalov Arslan Mısal ulı','Tajimuratova Ziyada','Erkin','Amin Aman'].map(x => ORD.init(x).replace('\u00a0', ' ')).join('|')") == 'D. Sarsenbaev|N. Uteniyazov|F. Nizamatdinova|A. Mısalov|Z. Tajimuratova|Erkin|A. Amin', 'initials for both name orders')
     f = paper(p, 'order', 'pdf'); txt = subprocess.run(['pdftotext', '-layout', f, '-'], capture_output=True, text=True).stdout; pics = shot(f)
-    ok(len(pics) == 1, 'the order is one page'); ok(all(x in txt for x in ['№ 48', 'Mısalov Arslan Mısal ulı', '11-B', '11-A', 'ótkerilgen dep esaplansın', 'N.\u00a0Orınbasarovqa'.replace('\u00a0', txt[txt.find('N.') + 2] if 'N.' in txt else ' '), 'Z. Mısalova', 'K7QM-2XPA-94HT', 'Direktorova']), 'the order says what was entered')
+    ok(len(pics) == 1, 'the order is one page'); ok(all(x in txt for x in ['№ 48', 'Mısalov Arslan Mısal ulı', '11-B', '11-A', 'ótkerilgen dep esaplansın', 'tábiyiy pánler', str(int(D(-9)[8:])) + '-', str(int(D(-8)[8:])) + '-', 'N.\u00a0Orınbasarovqa'.replace('\u00a0', txt[txt.find('N.') + 2] if 'N.' in txt else ' '), 'Z. Mısalova', 'K7QM-2XPA-94HT', 'Direktorova']), 'the order says what was entered')
     ok(qr(pics) == ['https://kegeyliqm.uz/verify/order/?c=' + CODE], f'the QR code on the PDF opens the check page {qr(pics)}')
     many = p.evaluate('''async () => { const o = JSON.parse(JSON.stringify(HOME.orders[0])); o.data.pupils = Array.from({ length: 7 }, (_, i) => ({ ...o.data.pupils[0], id: 'x' + i })); const b = await ORD.toPdf([ORD.order(o, {})], 'x'); let s = ''; b.forEach(c => { s += String.fromCharCode(c); }); return btoa(s); }''')
     open(f'{OUT}/seven.pdf', 'wb').write(base64.b64decode(many)); sv = shot(f'{OUT}/seven.pdf'); ok(len(sv) == 2 and qr(sv)[1].endswith(CODE), 'seven pupils: two pages, the QR code with the list')
-    a = paper(p, 'appl', 'pdf'); ok(len(shot(a)) == 2, 'one application per pupil')
+    a = paper(p, 'appl', 'pdf'); ok(len([x for x in shot(a) if re.search(r'appl-\d', x)]) == 2, 'one application per pupil')
     for w, n in (('order', 2), ('appl', 0)):
         z = zipfile.ZipFile(paper(p, w, 'docx')); x = z.read('word/document.xml').decode(); ok(len([i for i in z.namelist() if 'media/' in i]) == n and 'Mısalov Arslan Mısal ulı' in x, f'Word {w}: text and pictures')
         import xml.dom.minidom; xml.dom.minidom.parseString(x)
     with p.expect_download() as dl: p.click('[data-make="order-docx"]')
     ok(dl.value.suggested_filename == f'Buyriq-48-{D(0)}.docx', 'the Word button downloads a file')
     with p.expect_popup() as pop: p.click('[data-make="order-pdf"]')
-    ok('Mısalova' not in json.dumps(p.evaluate('window.__OR.sent'), ensure_ascii=False), "a parent's name is never sent to the database")
+    ok('Mısalova' not in json.dumps(p.evaluate('window.__OR.sent'), ensure_ascii=False) and D(-9) in json.dumps(p.evaluate('window.__OR.sent')), "a parent's name is never sent to the database")
     p.evaluate("() => { window.__UP = null; r2Upload = async (f, o) => { window.__UP = o; return { id: '00000000-0000-0000-0000-0000000000aa' }; }; }")
     scan = {'name': 'scan.pdf', 'mimeType': 'application/pdf', 'buffer': b'%PDF-1.4 x'}
     p.set_input_files('#oUp', scan); p.wait_for_selector('dialog.ask'); p.screenshot(path=f'{OUT}/ask.png'); p.click('dialog.ask button[value="0"]'); p.wait_for_timeout(150)

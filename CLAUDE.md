@@ -423,7 +423,8 @@ the database schema or deleting data. Never commit secrets. Keep CHANGELOG.md up
   Karakalpak), database `portal/sql/103-orders.sql`: `ord_orders` has no grants, only functions. draft → `ord_issue` (number, date, code) → `ord_sign` (scan, purpose
   `student-docs`; calls `move_students` in the same step) | `ord_cancel`. Limit 24 = `ord_limit()`. Parents' names are never sent to the database. Public
   `ord_verify()` → `_src/orderverify.py` (verify/order/, alias `ODV`, reuses `lv-` styles), never a name or class. Legal texts: `order()` in orders-doc.js AND
-  `or_law*` labels (with the date they were checked). A new kind = the check on `ord_orders.kind` + `or_k_*` + a new block list. Test `portal/tests/ui/check_orders.py`.
+  `or_law*` labels (with the date they were checked). `portal/sql/104-orders-application.sql` replaces `ord_save`/`ord_issue` (re-run after 103): `data.track` exact | natural,
+  `pupils[].applied`; `due()` in orders.js = one working day, Sundays only. A new kind = the check on `ord_orders.kind` + `or_k_*` + a new block list. Test `portal/tests/ui/check_orders.py`.
 - **Ped keńes** (pedagogical council, 16 Dec 2026, part 1): portal `pedkenes.html`/`pedkenes.js` (labels `pedkenes-i18n.js`, prefix `pk_`; words of
   the minutes `PKM` kaa/uz; styles `pedkenes.css`, prefix `pk-`; switch `FEATURES.pedkenes`), database `portal/sql/94-pedkenes.sql`: tables `pk_*` have no
   grants, only functions. Writers `pk_can_manage()` = admins, director (`task_level`), secretary (`pk_settings.secretary_slug`). Staff read through
