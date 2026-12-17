@@ -2,6 +2,13 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-18 (4): Booklets of the paper tests: test number, dates, end of the test
+- Every page of a booklet now shows the number of the test, its date, the day it was made, and "page / all pages". After the last question: "Test tamam boldı".
+- Cover: students write their name, because the booklet is given back to them for analysis after checking.
+- Answer keys show the bank number (№) of every question, so a mistake is quickly found with the search of the bank.
+- The answer sheet did not change. No database change.
+- **How to check:** portal → Sorawlar banki → Testler → a test → open a booklet and the answer keys. Test: `portal/tests/ui/check_bank.py`.
+
 ## 2026-12-18 (3): Scanning and results of the DTM paper tests (stage 3)
 - Test page → "Tekseriw hám nátiyjeler": photograph the filled answer sheets with a phone (one by one or many photos at once). The sheet is found by its QR code and the result is saved to the right student.
 - Unclear marks (two bubbles, a tick, a dot) are shown as small pictures and a person decides; only then the result is saved. A saved result is never replaced without asking.
