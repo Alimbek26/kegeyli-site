@@ -2,6 +2,13 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-17 (15): Files: teachers can open files of their tasks, observations and class portfolios
+- The files function had no right to read the tables that say who may open a file, so it always answered "no" to teachers. Admins and the person who uploaded the file did not notice it.
+- Now open: files of one's own tasks, photos of one's own lesson observations, portfolio proofs (class teacher, counsellor, named teacher).
+- Also works now: a file that is part of a handed-in task report cannot be deleted by a teacher.
+- Database: `portal/sql/108-files-function-grants.sql` (already run). Only reading, only the needed columns. No page changed.
+- **How to check:** give a teacher a task with a file; signed in as that teacher, open Tapsırmalar and press the file.
+
 ## 2026-12-17 (14): Orders: the director and the HR specialist without an admin account
 - The director reads, writes, numbers and closes every order. The HR specialist reads every order, and writes, numbers and closes staff orders only. Admins: as before. Other teachers see nothing.
 - Who they are is read from the Teachers page: level "director", or a position that begins with "Kadrlar". The account must be joined to that teacher. The menu item appears by itself.
