@@ -2,6 +2,14 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-18 (2): Test builder for the DTM paper tests (stage 2)
+- Question bank, new tab "Testler" (admins only): choose classes, parts, language and the number of versions. The page shows how many students are in, who is left out and why, and what is missing in the bank.
+- "Make the test": booklets (questions and options mixed), an answer sheet for each student with name and QR code, a seating list and secret answer keys. All of them open for printing or PDF.
+- Only approved questions get in. A made booklet and its key never change, even if a question is edited later.
+- Every question shows its number (№), and the search finds it.
+- Database: `portal/sql/111-dtm-tests.sql` (three new tables, one new column), and `110-dtm-bank.sql` again (search by number).
+- **How to check:** portal → Sorawlar banki → Testler → Jańa test. Tests: `portal/tests/rls/111-dtm-tests.sql`, `portal/tests/ui/check_bank.py`.
+
 ## 2026-12-18: Question bank for the DTM paper tests (stage 1)
 - New portal page "Sorawlar banki": the plan of a test (10 places in a compulsory subject, 30 in block I and II), the questions of every place, checking, "needs fixing" with a note, new questions, search.
 - Admins see every subject. A teacher sees only the subjects an admin gave them (tab "Teachers"). Students see nothing, the menu item is not shown to them.

@@ -1,7 +1,7 @@
 """Question bank page (bank.js, sql/110) in headless Chrome with invented questions and people (the repository is public).
 Admin: subjects, plan, checking, "needs fixing" with a note, a new question, correcting, teachers, plan. Teacher: own subject only, or none. Student: sent away.
 4 languages, 360 px and 1280 px, no JS errors, no sideways scroll, no raw keys.
-Usage: python3 portal/tests/ui/check_bank.py [output folder] [own-questions.json, never in git]"""
+Usage: python3 portal/tests/ui/check_bank.py [output folder] [own-questions.json] [own-test.json] (own files never in git)"""
 import http.server, json, os, re, socketserver, sys, threading
 from playwright.sync_api import sync_playwright
 
@@ -16,7 +16,8 @@ else:
         SET['q'].append({'id': i, 'topic_id': (i - 1) // 5 + 1, 'lang': 'uz', 'prompt': f'{i} + {i} = ?', 'options': [str(2 * i), str(2 * i + 1), str(2 * i + 2), str(2 * i + 3)], 'answer': 0,
             'solution': f'{i} + {i} = {2 * i}', 'status': 'ok' if i <= 5 else 'fix' if i == 6 else 'draft', 'note': 'Typo' if i == 6 else None, 'source': 'ai' if i % 2 else 'teacher', 'author': None if i % 2 else 'Ustazova Zarina',
             'checker': 'Ustazova Zarina' if i <= 6 else None, 'checked_at': '2026-12-18T09:00:00Z' if i <= 6 else None, 'updated_at': '2026-12-18T09:00:00Z'})
-RPC = "window.__S = %s;" % json.dumps(SET, ensure_ascii=False) + """
+DEMO = json.load(open(sys.argv[3], encoding='utf-8'))['small'] if len(sys.argv) > 3 else None
+RPC = "window.__DEMO = %s;" % json.dumps(DEMO, ensure_ascii=False) + "window.__S = %s;" % json.dumps(SET, ensure_ascii=False) + """
 window.__PPL = [];
 const S = window.__S, Q = (a) => S.q.filter(q => (!a.p_lang || q.lang === a.p_lang) && (!a.p_status || q.status === a.p_status) && (!a.p_topic || q.topic_id === a.p_topic) && (!a.p_search || q.prompt.includes(a.p_search)));
 const SJ = ['ma', 'fiz', 'kim', 'bio', 'en', 'tar', 'geo', 'ona', 'uzb', 'rus', 'huq'];
@@ -28,6 +29,12 @@ window.__RPCFN = {
   qb_save: (a) => { const v = { topic_id: a.p_topic, lang: a.p_lang, prompt: a.p_prompt, options: a.p_options, answer: a.p_answer, solution: a.p_solution, status: 'draft', note: null, checker: null };
     if (a.p_id) Object.assign(S.q.find(q => q.id === a.p_id), v); else S.q.push({ id: 900, source: 'teacher', author: 'Admin', ...v }); return a.p_id || 900; },
   qb_topic_save: (a) => { S.plan.push({ topic_id: 50, plan_lang: '', pos: a.p_pos, name: a.p_name }); return 50; }, qb_topic_delete: () => null,
+  qx_list: () => window.__X ? [{ id: 5, title: 'Sample test', held_on: '2026-12-25', parts: ['mam'], lang: 'uz', versions: 4, students: 3, booklets: 2, classes: '11-A' }] : [],
+  qx_check: (a) => ({ students: 3, groups: a.p_parts.includes('b1') ? [{ b1: 'ma', b2: 'fiz', lang: 'uz', n: 3 }] : [{ b1: null, b2: null, lang: 'uz', n: 3 }], out: a.p_parts.includes('b1') ? [{ name: 'Testova Aygúl', class: '11-A', why: 'plan' }] : [],
+    need: a.p_parts.map(p => ({ part: p, subject: 'ma', level: p[0] === 'b' ? 'b' : 'm', lang: 'uz', places: p[0] === 'b' ? 30 : 10, ready: p[0] === 'b' ? 4 : 10, planned: p[0] === 'b' ? 30 : 10 })), ok: !a.p_parts.includes('b1'), least: 2 }),
+  qx_make: () => { window.__X = 1; return 5; }, qx_delete: () => { window.__X = 0; return null; },
+  qx_get: () => window.__DEMO || ({ exam: { id: 5, title: 'Sample <i>test</i>', held_on: '2026-12-25', parts: ['mam'], lang: 'uz' }, booklets: [101, 102].map(no => ({ id: no, no, b1: null, b2: null, lang: 'uz', version: no - 100, students: 2, items: Array.from({ length: 10 }, (_, i) => ({ n: 11 + i, part: 'mam', q: i, p: `${i} < ${i + 1} = ?`, o: ['1', '2', '225 000', '4'], a: i % 4 })) })),
+    sheets: ['Testova Aygúl', 'Sınaqov Bekbol', 'Úlgiyeva Zarina'].map((name, i) => ({ code: 123456 + i, seat: i + 1, class: '11-A', name, booklet: 101 + i % 2, lang: 'uz', b1: null, b2: null })) }),
   qb_people_list: () => window.__PPL, qb_people_set: (a) => { window.__PPL = a.p_on ? [{ profile_id: a.p_profile, full_name: 'Ustazova Zarina', subject: a.p_subject, lang: a.p_lang }] : []; return null; }
 };"""
 
@@ -36,6 +43,7 @@ DATA = {'notifications': [], 'tp_reviewers': [{'profile_id': '00000000-0000-0000
         'student_accounts': [{'id': '00000000-0000-0000-0000-0000000000c2', 'full_name': 'Oqıtıwshıev Bekbol', 'role': 'teacher'},
                              {'id': '00000000-0000-0000-0000-0000000000c3', 'full_name': 'Ustazova Zarina', 'role': 'teacher'}]}
 problems = []
+DATA['classes'] = [{'id': i + 1, 'name': n, 'grade': int(n[:-2]), 'letter': n[-1], 'year_id': '2026/2027'} for i, n in enumerate(('8-A', '9-A', '10-A', '11-A', '11-B'))]
 class Quiet(http.server.SimpleHTTPRequestHandler):
     def __init__(self, *a, **k): super().__init__(*a, directory=ROOT, **k)
     def log_message(self, *a): pass
@@ -74,6 +82,7 @@ with sync_playwright() as pw:
             ctx, p, errs = open_page(br, lang, 'admin', width); check(p, errs, f'bank {L}')
             n = len([q for q in SET['q'] if q['status'] == 'draft'])
             expect(p.locator('.qb-q').count() == min(n, 50), f'{L}: {p.locator(".qb-q").count()} cards, {n} drafts')
+            expect(re.search(r'№ \d+', p.inner_text('.qb-q')) is not None, f'{L}: question numbers are not shown')
             p.screenshot(path=f'{OUT}/bank-{lang}-{width}.png', full_page=width < 400 and len(sys.argv) < 3)
             first = p.locator('.qb-q').first; qid = int(first.locator('[data-edit]').get_attribute('data-edit'))
             first.locator('[data-fix]').click(); p.wait_for_timeout(150); check(p, errs, f'fix {L}'); p.screenshot(path=f'{OUT}/fix-{lang}-{width}.png')
@@ -90,7 +99,20 @@ with sync_playwright() as pw:
             s = calls(p, 'qb_save'); expect(len(s) == 1 and s[0]['p_answer'] == 2 and s[0]['p_options'][2] == '<i>x</i>' and s[0]['p_lang'] == 'uz', f'{L}: save call {s}')
             p.fill('#qbQ', '<b>7'); p.wait_for_timeout(700); expect(p.locator('.qb-q').count() == 1 and '<b>7</b> < 8 ?' in p.inner_text('.qb-q'), f'{L}: search or escaping')
             p.select_option('#qbS', 'en'); p.wait_for_timeout(300); check(p, errs, f'empty subject {L}'); expect(p.locator('[data-tnew]').count() == 1 and not p.locator('#qbNew').count(), f'{L}: empty plan')
-            p.goto(BASE + 'bank.html#people'); p.wait_for_timeout(500); check(p, errs, f'people {L}')
+            p.goto(BASE + 'bank.html#tests'); p.reload(); p.wait_for_timeout(600); check(p, errs, f'tests {L}'); p.click('#xNew'); p.wait_for_timeout(350); check(p, errs, f'new test {L}')
+            expect(p.is_disabled('.qb-xdlg [data-ok]'), f'{L}: a test without a class'); p.locator('.qb-xdlg [data-c]').first.click(); p.wait_for_timeout(250); check(p, errs, f'look {L}')
+            expect(p.is_enabled('.qb-xdlg [data-ok]') and p.locator('#xLook .qb-note').count() == 1, f'{L}: check result'); p.screenshot(path=f'{OUT}/xnew-{lang}-{width}.png')
+            p.click('.qb-xdlg [data-p=b1]'); p.wait_for_timeout(250); check(p, errs, f'missing {L}'); expect(p.is_disabled('.qb-xdlg [data-ok]') and p.locator('#xLook .qb-fixn').count() == 1 and p.locator('#xLook .qb-out').count() == 1, f'{L}: missing questions not shown'); p.screenshot(path=f'{OUT}/xmiss-{lang}-{width}.png')
+            p.click('.qb-xdlg [data-p=b1]'); p.wait_for_timeout(250); p.click('.qb-xdlg [data-ok]'); p.wait_for_timeout(500); check(p, errs, f'test {L}')
+            expect(calls(p, 'qx_make')[-1]['p_parts'] == ['mam'] and calls(p, 'qx_make')[-1]['p_versions'] == 4 and p.locator('[data-open]').count() == (5 if not DEMO else len(DEMO['booklets']) + 3), f'{L}: test page'); p.screenshot(path=f'{OUT}/xtest-{lang}-{width}.png', full_page=True)
+            for k, n in (('b0', 2), ('sheets', 3), ('seats', 1), ('keys', 2)) if not DEMO else ():
+                p.click(f'[data-open={k}]'); p.wait_for_selector('.qb-paper[data-ready]', timeout=9000); fr = p.frames[-1]
+                expect(p.get_attribute('.qb-paper', 'data-ready') == str(n) and p.is_enabled('.qb-paper [data-p]'), f'{L}: {k} has {p.get_attribute(".qb-paper", "data-ready")} pages')
+                if k == 'b0': expect(fr.evaluate("document.querySelectorAll('.q').length") == 10 and '9 < 10 = ?' in fr.evaluate("document.body.innerText"), f'{L}: booklet questions')
+                if k == 'sheets': expect(fr.evaluate("document.querySelectorAll('.pg:first-child circle').length") == 360 + 6, f'{L}: bubbles on the sheet')
+                if k == 'sheets' and lang == 'en': p.screenshot(path=f'{OUT}/xpaper-{width}.png')
+                check(p, errs, f'paper {k} {L}'); p.click('.qb-paper [data-c]'); p.wait_for_timeout(100)
+            p.goto(BASE + 'bank.html#people'); p.reload(); p.wait_for_timeout(500); check(p, errs, f'people {L}')
             p.select_option('#ppF [name=who]', index=1); p.click('#ppF button'); p.wait_for_timeout(300); expect(p.locator('[data-rm]').count() == 1, f'{L}: teacher not added'); p.screenshot(path=f'{OUT}/people-{lang}-{width}.png')
             ctx.close()
     ctx, p, errs = open_page(br, 'uz', 'teacher', 1280, '#people', [{'subject': 'ma', 'lang': ''}]); check(p, errs, 'teacher')

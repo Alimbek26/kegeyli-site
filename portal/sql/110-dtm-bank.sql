@@ -87,7 +87,7 @@ language sql stable security definer set search_path = '' as $$
     left join public.profiles a on a.id = q.created_by left join public.profiles c on c.id = q.checked_by
    where t.subject = p_subject and t.level = p_level and public.qb_can(t.subject, q.lang)
      and (p_lang is null or q.lang = p_lang) and (p_status is null or q.status = p_status) and (p_topic is null or t.id = p_topic)
-     and (coalesce(trim(p_search), '') = '' or strpos(lower(q.prompt || ' ' || q.options::text), lower(trim(p_search))) > 0)
+     and (coalesce(trim(p_search), '') = '' or q.id::text = ltrim(trim(p_search), '№# ') or strpos(lower(q.prompt || ' ' || q.options::text), lower(trim(p_search))) > 0)
    order by t.pos, q.id limit 50 offset greatest(coalesce(p_from, 0), 0);
 $$;
 
