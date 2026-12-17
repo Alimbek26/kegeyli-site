@@ -7,7 +7,7 @@ Newest first. Each entry: what changed, and how to check it yourself.
 - The parent's application is printed from the draft, before the order has a number. Its date is a field and goes into "Tiykar" by itself; an empty
   date leaves a space to write by hand. The page warns when the order is later than one working day after the application (Sundays do not count,
   public holidays are not known to the page), and refuses an application dated after the order.
-- Database: `portal/sql/104-orders-application.sql` (replaces two functions, no table change; **not run yet: run it before merging**). Orders made before stay as they are.
+- Database: `portal/sql/104-orders-application.sql` (replaces two functions, no table change; already run). Orders made before stay as they are.
 - **How to check:** portal → Buyrıqlar → a draft: steps 1 to 3. Tests: `portal/tests/rls/104-orders-application.sql` (in run.sh), `portal/tests/ui/check_orders.py`.
 
 ## 2026-12-17 (9): News post about the seminar of 12 December
