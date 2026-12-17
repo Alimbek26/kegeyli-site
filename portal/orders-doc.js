@@ -23,16 +23,20 @@ const ORD = (() => {
     return g ? `${g[0]}.${NB}${w[k]}` : w[k] || '';
   };
   const b = (t) => ({ t, b: true });
+  const TRACK = { exact: 'anıq pánler', natural: 'tábiyiy pánler' };   // orders made before sql/104 have no track: they said exact
+  const track = (o) => TRACK[o.data.track] || TRACK.exact;
 
   // opt: { director, deputy, parents: { pupilId: 'A. Atası / B. Anası' } } — the parents' names only go on the paper
   function order(o, opt = {}) {
     const ps = o.data.pupils, many = ps.length > 1, to = o.to, done = o.effective < o.date;
     const olds = [...new Map(ps.map(p => [p.from, p.head])).entries()], toHead = o.data.to_head;
     const heads = [...olds.map(([, h]) => h), toHead].filter(Boolean).map(init);
+    const days = [...new Set(ps.map(p => p.applied || ''))].sort();   // one empty date → a place to write it by hand
+    const applied = days[0] ? days.map(day).join(', ') : `20___-jıl «____» ____________`;
     const ack = [['Direktordıń oqıw isleri boyınsha orınbasarı', opt.deputy || ''], ...olds.map(([c, h]) => [`${c} klass basshısı`, init(h)]), [`${to} klass basshısı`, init(toHead)],
       ...ps.map(p => [`${init(p.name)} — ata-anası (nızamlı wákili)`, opt.parents?.[p.id] || ''])];
     const items = [
-      [`Tómende kórsetilgen ${many ? 'oqıwshılar' : 'oqıwshı'} anıq pánler baǵdarı boyınsha `, b(from(o.effective)), ` baslap parallel klasqa ${done ? 'ótkerilgen dep esaplansın' : 'ótkerilsin'}:`],
+      [`Tómende kórsetilgen ${many ? 'oqıwshılar' : 'oqıwshı'} ${track(o)} baǵdarı boyınsha `, b(from(o.effective)), ` baslap parallel klasqa ${done ? 'ótkerilgen dep esaplansın' : 'ótkerilsin'}:`],
       [`Klass basshıları ${heads.length ? [...new Set(heads)].join(', ') + ' ' : ''}úsh kún ishinde klass jurnalına hám oqıwshılar háreketi dápterine tiyisli jazıwlardı kirgizsin.`],
       [`${many ? 'Oqıwshılardıń' : 'Oqıwshınıń'} bahaları hám ózlestiriwi haqqındaǵı maǵlıwmatlar ${to} klass basshısına tapsırılsın.`],
       [`Elektron sistemadaǵı (ERP) ${many ? 'oqıwshılardıń' : 'oqıwshınıń'} klası haqqındaǵı maǵlıwmat jańalansın.`],
@@ -43,7 +47,7 @@ const ORD = (() => {
       { mid: 'BUYÍRAMAN:', bold: 1, navy: 1 }, { item: items[0], n: 1 },
       { table: { w: [5, 41, 16, 16, 22], head: ['№', 'Oqıwshınıń F.A.Á.', done ? 'Burınǵı klası' : 'Házirgi klası', 'Jańa klası', 'Ótkeriw sánesi'], rows: ps.map((p, i) => [i + 1 + '', p.name, p.from, to, dmy(o.effective)]) } },
       ...items.slice(1).map((r, i) => ({ item: r, n: i + 2 })),
-      { p: [b('Tiykar: '), `ata-ananıń (nızamlı wákiliniń) 20___-jıl «____» ____________ sánedegi ${many ? 'arzaları' : 'arzası'}.`] },
+      { p: [b('Tiykar: '), `${many ? 'ata-analardıń (nızamlı wákilleriniń)' : 'ata-ananıń (nızamlı wákiliniń)'} ${applied} sánedegi ${many ? 'arzaları' : 'arzası'}.`] },
       { sign: ['Mektep direktorı', opt.director || ''] }, { left: 'Buyrıq penen tanıstı:', rest: 60 + 21 * ack.length },   // rest: the list and the QR box stay together, also when there are many pupils
       { table: { w: [5, 42, 25, 17, 11], head: ['№', 'Lawazımı', 'Atı, familiyası', 'Qolı', 'Sáne'], rows: ack.map((r, i) => [i + 1 + '', r[0], r[1], '', '']), keep: 1 } },
       { qr: { code: o.code, no: o.no, date: dmy(o.date) } }];
@@ -52,7 +56,7 @@ const ORD = (() => {
     const line = '_'.repeat(80);
     return [{ right: [`Kegeyli rayonı qánigelestirilgen mektebi direktorı${director ? ' ' + to_(director) : 'na'}`] }, { right: [parent ? b(parent) : '______________________________'] },
       { right: ['(ata-anası yamasa nızamlı wákili)'], small: 1 }, { right: ['Mánzili: _______________________'] }, { right: ['Telefon: _______________________'] }, { gap: 34 }, { h1: 'ARZA' },
-      { p: [`Perzentim, ${p.from} klass oqıwshısı `, b(p.name), ` anıq pánler baǵdarı boyınsha parallel `, b(`${o.to} klasqa`), ` ${from(o.effective)} baslap ótkeriliwin sorayman.`], indent: 1, loose: 1 },
+      { p: [`Perzentim, ${p.from} klass oqıwshısı `, b(p.name), ` ${track(o)} baǵdarı boyınsha parallel `, b(`${o.to} klasqa`), ` ${from(o.effective)} baslap ótkeriliwin sorayman.`], indent: 1, loose: 1 },
       { p: [b('Sebebi:')] }, { p: [line], loose: 1 }, { p: [line], loose: 1 }, { p: [line], loose: 1 }, { gap: 30 },
       { bar: ['20___-jıl «____» ____________', '', 'Qolı: ____________________'] }];
   }
