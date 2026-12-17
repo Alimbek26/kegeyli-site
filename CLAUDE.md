@@ -419,7 +419,7 @@ the database schema or deleting data. Never commit secrets. Keep CHANGELOG.md up
   updates topics on the open page. Schedule and topics are edited in the portal only. Test `check_seminars_site.py` (needs a build).
   Tests `portal/tests/rls/101-seminars.sql`, `portal/tests/ui/check_seminars.py`. Next (one at a time): outside seminars, reminders, QR check-in, yearly report.
 - **Orders** (17 Dec 2026, part 1 = class transfer): portal `orders.html`/`orders.js` (labels `orders-i18n.js`, prefix `or_`; styles `orders.css`, prefix `or-`; switch
-  `FEATURES.orders`; admins only), papers `orders-doc.js` (`ORD`: one list of blocks → `toPdf` with pdf-lib and `toWord` with `docx-write.js` `xml`/`images`; always
+  `FEATURES.orders`; admins, director, HR), papers `orders-doc.js` (`ORD`: one list of blocks → `toPdf` with pdf-lib and `toWord` with `docx-write.js` `xml`/`images`; always
   Karakalpak), database `portal/sql/103-orders.sql`: `ord_orders` has no grants, only functions. draft → `ord_issue` (number, date, code) → `ord_sign` (scan, purpose
   `student-docs`; calls `move_students` in the same step) | `ord_cancel`. Limit 24 = `ord_limit()`. Parents' names are never sent to the database. Public
   `ord_verify()` → `_src/orderverify.py` (verify/order/, alias `ODV`, reuses `lv-` styles), never a name or class. Legal texts: `order()` in orders-doc.js AND
@@ -428,7 +428,8 @@ the database schema or deleting data. Never commit secrets. Keep CHANGELOG.md up
   All other kinds (17 Dec 2026): `portal/sql/105-orders-kinds.sql` (replaces ord_home/_issue/_reopen/_sign/_cancel/_delete/_verify: re-run after 103 or 104), ready drafts
   `portal/orders-kinds.js` (`ORK.LIST`, plain data), form `viewText` in orders.js, saved by `ord_text_save`, paper `ORD.textOrder`. "__" in the text = empty place, no number is given.
   `staff_*` kinds: `ord_sees()` (writer, director, HR specialist), own number series. Only class_transfer moves pupils. `portal/sql/106-orders-more-kinds.sql`: 20 more kinds, replaces ord_verify (re-run after 105). A new kind = entry in `ORK.LIST` + the check in sql/105 and 106 + `or_k_*` + `k_*` in
-  orderverify.py (`tests/unit/orders_kinds_test.js` checks all four). Copying (no SQL): `#copy<id>` → `ORK.copy()` (dates, school year) + `ORK.staffGone()`, `viewText(null, kind, src)`. Letterhead: state emblem `files/gerb/gerb-uz.png` (never redraw it), no school logo beside it; `HEAD`/`ADDR` in orders-doc.js.
+  orderverify.py (`tests/unit/orders_kinds_test.js` checks all four). Copying (no SQL): `#copy<id>` → `ORK.copy()` (dates, school year) + `ORK.staffGone()`, `viewText(null, kind, src)`. Access: `portal/sql/107-orders-access.sql` (re-run after 103, 104 or 105): `ord_role_of()` admin | admin_hr | hr | director from `teachers.task_level`/`position`, `ord_reads`/`ord_writes`
+  (HR writes only `staff_*`), page and menu ask `ord_access()` (config.js `ordAccess`, sessionStorage `kq-or`); `ord_move()` = `move_students` without the admin check. Scans: files purpose `orders`, rule in the database `ord_file()` (the files function calls it). Letterhead: state emblem `files/gerb/gerb-uz.png` (never redraw it), no school logo beside it; `HEAD`/`ADDR` in orders-doc.js.
 - **Ped keńes** (pedagogical council, 16 Dec 2026, part 1): portal `pedkenes.html`/`pedkenes.js` (labels `pedkenes-i18n.js`, prefix `pk_`; words of
   the minutes `PKM` kaa/uz; styles `pedkenes.css`, prefix `pk-`; switch `FEATURES.pedkenes`), database `portal/sql/94-pedkenes.sql`: tables `pk_*` have no
   grants, only functions. Writers `pk_can_manage()` = admins, director (`task_level`), secretary (`pk_settings.secretary_slug`). Staff read through

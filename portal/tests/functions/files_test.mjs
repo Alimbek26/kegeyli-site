@@ -10,17 +10,20 @@ const src = readFileSync(process.env.FILES_SRC || join(HERE, '../../functions/fi
   .replace('const r2 = new AwsClient(', 'const r2 = globalThis.__fakeR2(');
 const file = join(mkdtempSync(join(tmpdir(), 'files-')), 'files.ts'); writeFileSync(file, src);
 
-const USERS = { admin: { id: 'u-admin', role: 'admin' }, admin2: { id: 'u-admin2', role: 'admin' }, teacher: { id: 'u-teach', role: 'teacher' }, student: { id: 'u-stud', role: 'student' } };
+const USERS = { admin: { id: 'u-admin', role: 'admin' }, admin2: { id: 'u-admin2', role: 'admin' }, teacher: { id: 'u-teach', role: 'teacher' }, student: { id: 'u-stud', role: 'student' }, hr: { id: 'u-hr', role: 'teacher' } };
 const DB = { files: [{ id: 'f-doc', key: 'student-docs/2026/12/x-mandat.pdf', name: 'mandat.pdf', mime: 'application/pdf', purpose: 'student-docs', visibility: 'private', status: 'ready', owner_id: 'u-admin' },
-                     { id: 'f-other', key: 'documents/2026/12/y.pdf', name: 'y.pdf', mime: 'application/pdf', purpose: 'documents', visibility: 'private', status: 'ready', owner_id: 'u-admin' }], profiles: Object.values(USERS) };
-let me = null;
+                     { id: 'f-other', key: 'documents/2026/12/y.pdf', name: 'y.pdf', mime: 'application/pdf', purpose: 'documents', visibility: 'private', status: 'ready', owner_id: 'u-admin' },
+                     { id: 'f-ord', key: 'orders/2026/12/b.pdf', name: 'Buyriq-1.pdf', mime: 'application/pdf', purpose: 'orders', visibility: 'private', status: 'ready', owner_id: 'u-hr' }], profiles: Object.values(USERS) };
+let me = null; const ORS = [];
 globalThis.__fakeR2 = () => ({ sign: async (r) => ({ url: r.url + '&signed=1' }) });
 globalThis.__fakeClient = () => ({
   auth: { getUser: async () => ({ data: { user: me ? { id: me.id } : null }, error: me ? null : { message: 'no' } }) },
+  // stands for the database function ord_file (sql/107): the HR specialist and one admin may open the order f-ord
+  rpc: async (fn, a) => ({ data: { upload: ['u-hr', 'u-admin', 'u-admin2'].includes(a.p_user), used: a.p_file === 'f-ord', open: a.p_file === 'f-ord' && ['u-hr', 'u-admin'].includes(a.p_user) }, error: null }),
   from(t) {
     const f = []; let patch = null, ins = null;
     const q = {
-      select() { return q; }, order() { return q; }, limit() { return q; },
+      select() { return q; }, order() { return q; }, limit() { return q; }, or(x) { ORS.push(x); return q; }, in() { return q; },
       eq(c, v) { f.push(r => r[c] === v); return q; }, insert(v) { ins = v; return q; }, update(p) { patch = p; return q; }, delete() { return q; },
       single() { return q.maybeSingle(); },
       maybeSingle() {
@@ -53,4 +56,13 @@ ok(await call('student', pic) === 200, 'a student can upload a public picture fo
 ok(await call('student', { ...pic, name: 'notes.pdf', mime: 'application/pdf' }) === 400, 'the blog folder takes pictures only');
 ok(await call('student', { ...pic, size: 9 * 1024 * 1024 }) === 400, 'blog pictures are at most 8 MB');
 ok(await call('student', { ...up, purpose: 'general', name: 'x.jpg', mime: 'image/jpeg', visibility: 'public' }) === 403, 'students still cannot make other files public');
+const scan = { action: 'sign-upload', name: 'Buyriq-2.pdf', mime: 'application/pdf', size: 300000, purpose: 'orders' }, open = { action: 'sign-download', id: 'f-ord' };
+ok(await call('hr', scan) === 200 && await call('admin', scan) === 200, 'orders: the HR specialist and an admin upload a signed copy');
+ok(await call('teacher', scan) === 403 && await call('student', scan) === 403, 'orders: a teacher and a student cannot');
+ok(await call('hr', { ...scan, visibility: 'public' }) === 400 && await call('hr', { ...scan, size: 21 * 1024 * 1024 }) === 400 && await call('hr', { ...scan, name: 'a.docx', mime: 'application/msword' }) === 400, 'orders: private PDF or picture up to 20 MB only');
+ok(await call('hr', open) === 200 && await call('admin', open) === 200, 'orders: people who see the order open its copy');
+ok(await call('teacher', open) === 403 && await call('student', open) === 403 && await call('admin2', open) === 403, 'orders: a teacher, a student, and an admin who does not see that staff order cannot');
+ok(await call('hr', { action: 'delete', id: 'f-ord' }) === 409 && await call('admin', { action: 'delete', id: 'f-ord' }) === 409, 'orders: the copy of a closed order is not deleted');
+await call('teacher', { action: 'list' }); await call('admin', { action: 'list' });
+ok(/not\.in\.\([^)]*student-docs,orders\)/.test(ORS[0]) && /purpose\.neq\.orders/.test(ORS[1]), 'the file list leaves out student documents (teachers) and orders (everyone)');
 console.log(fails ? fails + ' FAILED' : 'ALL PASSED'); process.exit(fails ? 1 : 0);

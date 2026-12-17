@@ -25,7 +25,7 @@ RPC = r"""
   const mk = (id, p) => ({ id, kind: 'class_transfer', status: 'draft', no: null, date: null, effective: p.effective, to_id: p.to, to: C.find(c => c.id === p.to).name, code: null, scan: null, cancel_note: null,
     data: { track: p.track || null, to_head: C.find(c => c.id === p.to).head, pupils: p.pupils.map(q => ({ ...q, from_id: 2, from: '11-B', head: C[1].head })) } });
   if (window.__SEED) for (let i = 1; i <= 6; i++) DB.o[++DB.n] = { ...mk(i, { effective: '2026-09-0' + i, to: 1, pupils: [P[2][i - 1]] }), status: ['signed', 'cancelled', 'issued'][i % 3], no: String(40 + i), date: '2026-09-0' + i, code: 'K7QM2XPA94HT' };
-  const F = { ord_home: () => (window.__ROLE !== 'admin' ? fail('ord: no rights') : { today: window.__T, limit: 24, next: window.__SEED ? 47 : null, classes: C, director: 'Feruza Direktorova Mısalovna', next_staff: null, staff: [{ name: 'Esapshıeva Aygúl', job: 'Buxgalter' }, { name: 'Muǵallimov Berik', job: 'Muǵallim' }, { name: 'Kadrova Dana', job: 'Kadrlar boyınsha qánige' }], deputies: [{ name: 'Nurnazar Orınbasarov', job: 'Direktordıń oqıw isleri boyınsha orınbasarı' }], orders: JSON.parse(JSON.stringify(Object.values(DB.o).reverse())) }),
+  const F = { ord_access: () => window.__ORD || null, ord_home: () => (!window.__ORD ? fail('ord: no rights') : { today: window.__T, limit: 24, next: window.__SEED ? 47 : null, classes: C, director: 'Feruza Direktorova Mısalovna', next_staff: null, staff: [{ name: 'Esapshıeva Aygúl', job: 'Buxgalter' }, { name: 'Muǵallimov Berik', job: 'Muǵallim' }, { name: 'Kadrova Dana', job: 'Kadrlar boyınsha qánige' }], deputies: [{ name: 'Nurnazar Orınbasarov', job: 'Direktordıń oqıw isleri boyınsha orınbasarı' }], orders: JSON.parse(JSON.stringify(Object.values(DB.o).reverse())) }),
     ord_pupils: (a) => P[a.p_class] || [],
     ord_text_save: (a) => { const id = a.p_id || ++DB.n, w = DB.o[id] || {}, { kind, effective, ...data } = a.p; data.points = data.points.filter(x => x.trim()); data.rows = data.rows.filter(x => x.some(Boolean)); DB.o[id] = { id, status: 'draft', no: null, date: null, code: null, scan: null, cancel_note: null, to_id: null, to: null, ...w, kind: w.kind || kind, effective, data }; return id; },
     ord_save: (a) => { const id = a.p_id || ++DB.n; DB.o[id] = { ...mk(id, a.p), no: DB.o[id]?.no || null, code: DB.o[id]?.code || null }; return id; },
@@ -42,11 +42,11 @@ class S(socketserver.ThreadingTCPServer): allow_reuse_address = True; daemon_thr
 srv = S(('127.0.0.1', 0), H); threading.Thread(target=srv.serve_forever, daemon=True).start()
 SITE = f'http://127.0.0.1:{srv.server_address[1]}/'
 
-def open_page(br, hash_='', lang='kaa', role='admin', width=1280, seed=False, scheme='light'):
+def open_page(br, hash_='', lang='kaa', role='admin', width=1280, seed=False, scheme='light', ord_=None):
     ctx = br.new_context(viewport={'width': width, 'height': 900}, color_scheme=scheme, accept_downloads=True)
     ctx.route('**/supabase-js*', lambda r: r.fulfill(body=FAKE, content_type='text/javascript'))
     ctx.route('**/pdf-lib@**', lambda r: r.fulfill(path=PDFLIB, content_type='text/javascript')); ctx.route('**/fontkit@**', lambda r: r.fulfill(body=FONTKIT, content_type='text/javascript'))
-    ctx.add_init_script(f"window.__ROLE={json.dumps(role)};window.__SEED={json.dumps(seed)};window.__DATA={{}};window.__T={json.dumps(D(0))};localStorage.setItem('portal-lang',{json.dumps(lang)});"); ctx.add_init_script(RPC)
+    ctx.add_init_script(f"window.__ROLE={json.dumps(role)};window.__ORD={json.dumps(ord_ or ('admin' if role == 'admin' else None))};window.__SEED={json.dumps(seed)};window.__DATA={{}};window.__T={json.dumps(D(0))};localStorage.setItem('portal-lang',{json.dumps(lang)});"); ctx.add_init_script(RPC)
     p = ctx.new_page(); errs = []
     p.on('pageerror', lambda e: errs.append(str(e)))
     p.on('console', lambda m: m.type == 'error' and 'net::ERR' not in m.text and '404' not in m.text and errs.append(m.text))
@@ -109,7 +109,7 @@ with sync_playwright() as pw:
     ok(p.evaluate('window.__UP') is None, 'nothing is uploaded before the yes')
     p.set_input_files('#oUp', {'name': 'x.txt', 'mimeType': 'text/plain', 'buffer': b'x'}); p.wait_for_timeout(150); ok(p.locator('dialog.ask').count() == 0, 'a wrong file type is refused')
     p.set_input_files('#oUp', scan); p.click('dialog.ask button[value="1"]'); p.wait_for_selector('#oScan')
-    ok(p.evaluate('window.__UP.purpose') == 'student-docs' and p.locator('.or-signed').count() == 1 and 'ERP' in p.inner_text('#view'), 'the signed copy goes to the admins-only folder and the order is signed')
+    ok(p.evaluate('window.__UP.purpose') == 'orders' and p.locator('.or-signed').count() == 1 and 'ERP' in p.inner_text('#view'), 'the signed copy goes to the orders folder and the order is signed')
     p.click('#oCancel'); p.click('dialog [type=submit]'); p.wait_for_timeout(150); ok(p.locator('dialog[open]').count() == 1, 'cancelling asks for a reason')
     p.fill('#cWhy', 'qáte jazılǵan'); p.click('dialog [type=submit]'); p.wait_for_selector('.or-cancelled'); ok(p.locator('[data-make]').count() == 0, 'a cancelled order cannot be printed')
     ok(not errs, f'no script errors {errs}'); ctx.close()
@@ -140,7 +140,23 @@ with sync_playwright() as pw:
     for k, v in al.items(): g = f'{OUT}/kinds/{k}.pdf'; open(g, 'wb').write(base64.b64decode(v)); ns[k] = int(re.search(r'Pages:\s+(\d+)', subprocess.run(['pdfinfo', g], capture_output=True, text=True).stdout).group(1))
     ok(all(n <= 2 for n in ns.values()), f'every kind prints: {ns}')
     ok(not errs, f'no script errors {errs}'); ctx.close()
-    ctx, p, errs = open_page(br, role='teacher'); ok('orders.html' not in p.url, 'a teacher is sent away'); ctx.close()
+    ctx, p, errs = open_page(br, role='teacher'); ok('orders.html' not in p.url and p.locator('#nav a[href="orders.html"]').count() == 0, 'a teacher is sent away and has no menu item'); ctx.close()
+    ctx, p, errs = open_page(br, role='teacher', seed=True, ord_='director'); p.wait_for_selector('#orList')
+    ok(p.locator('a[href="orders.html"]').count() > 0 and p.locator('.or-row').count() == 6, 'the director without an admin account: menu item and register')
+    p.evaluate("location.hash = '#new'"); p.wait_for_timeout(300); ok(p.locator('.or-kg').count() == 3 and p.locator('.or-kinds a').count() == 47, 'the director may write every kind')
+    p.evaluate("location.hash = '#o2'"); p.wait_for_timeout(300); ok(p.locator('#oUp').count() == 1 and p.locator('#oCancel').count() == 1 and not errs, f'the director closes an order {errs}'); ctx.close()
+    for lang in ('kaa', 'ru'):
+        ctx, p, errs = open_page(br, role='teacher', seed=True, ord_='hr', lang=lang, width=360 if lang == 'ru' else 1280); p.wait_for_selector('#orList')
+        p.evaluate('''() => { const T = (kind) => ({ ...window.__OR.o[2], to_id: null, to: null, kind, by: 'Jazıwshı Adam', data: ORK.draft(kind, ORK.ctx(HOME, ORD.from(HOME.today), HOME.today)) }), o = window.__OR.o; Object.values(o).forEach(x => { x.can = false; x.by = 'Jazıwshı Adam'; });
+          o[91] = { ...T('duty'), id: 91, status: 'draft', no: null, can: false }; o[92] = { ...T('duty'), id: 92, can: false }; o[93] = { ...T('staff_leave'), id: 93, can: true }; o[94] = { ...o[2], id: 94, status: 'draft', no: null }; }''')
+        bad = []
+        def at(h): p.evaluate('h => { location.hash = h; }', h); p.wait_for_timeout(300); re.search(r'\bor_\w+', p.inner_text('#view')) and bad.append(h + ' key'); p.evaluate('document.documentElement.scrollWidth > innerWidth + 1') and bad.append(h + ' scroll'); p.screenshot(path=f'{OUT}/hr-{lang}-{h.strip("#")}.png', full_page=True)
+        n = lambda q: p.locator(q).count()
+        at('#new'); ok(n('.or-kg') == 1 and n('.or-kinds a') == 14, f'HR {lang}: only staff orders are offered')
+        at('#new-duty'); ok(n('#fSave') == 0, 'HR: no school order by its address'); at('#copy92'); ok(n('#fSave') == 0, 'HR: and no copy of one')
+        for i in (91, 94, 92, 2): at(f'#o{i}'); ok('Jazıwshı Adam' in p.inner_text('#view') and n('#fSave, #iGo, #oUp, #oRe, #oCancel, #oCopy, [data-a]') == 0 and n('.or-note.info') == 1, f'HR: order {i} can only be read')
+        at('#o93'); ok(n('#oUp') == 1 and n('#oCancel') == 1 and n('#oCopy') == 1, 'HR: closes a staff order'); at('#new-staff_leave'); ok(n('#fSave') == 1, 'HR: writes a staff order')
+        ok(not bad and not errs, f'HR {lang} {bad} {errs}'); ctx.close()
     for lang in ('kaa', 'en', 'uz', 'ru'):
         for w in (360, 1280):
             ctx, p, errs = open_page(br, lang=lang, width=w, seed=True, scheme='dark' if w == 360 and lang == 'en' else 'light'); bad = []

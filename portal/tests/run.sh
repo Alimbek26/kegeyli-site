@@ -144,6 +144,9 @@ $P -d kq_letters -At -f "$HERE/rls/105-orders-kinds.sql" 2>&1 | grep -E "PASS|FA
 # 106 (orders: 20 more kinds) needs 105; their checks must still hold
 for i in 1 2; do $P -d kq_letters -f "$SQL/106-orders-more-kinds.sql" >/dev/null || { echo "FAILED in 106-orders-more-kinds.sql (run $i)"; exit 1; }; done
 $P -d kq_letters -At -f "$HERE/rls/106-orders-more-kinds.sql" 2>&1 | grep -E "PASS|FAIL|ERROR" | sed "s/^.*\(PASS\|FAIL\|ERROR\)/\1/"
+# 107 (orders: the director and HR without an admin account) needs 106; their checks must still hold
+for i in 1 2; do $P -d kq_letters -f "$SQL/107-orders-access.sql" >/dev/null || { echo "FAILED in 107-orders-access.sql (run $i)"; exit 1; }; done
+$P -d kq_letters -At -f "$HERE/rls/107-orders-access.sql" 2>&1 | grep -E "PASS|FAIL|ERROR" | sed "s/^.*\(PASS\|FAIL\|ERROR\)/\1/"
 # 56 (registration: name from the class list, Google finish) needs 10 and 13: on its own copy (made after the rls tests: they add test_ok)
 $P -d postgres -c "drop database if exists kq_reg" -c "create database kq_reg template kq_test" >/dev/null
 $P -d kq_reg -f "$SQL/10-auto-approve-students.sql" >/dev/null && $P -d kq_reg -f "$SQL/13-link-student-accounts.sql" >/dev/null || { echo "FAILED loading 10/13 for 55"; exit 1; }

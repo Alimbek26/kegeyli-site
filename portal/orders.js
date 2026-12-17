@@ -1,9 +1,9 @@
-// Orders of the director (orders.html, sql/103 and 105), admins only. Labels orders-i18n.js (or_), styles orders.css (or-), papers orders-doc.js (ORD), ready drafts orders-kinds.js (ORK).
+// Orders of the director (orders.html, sql/103 to 107): admins, the director, the HR specialist (sees all, writes only staff orders). Labels orders-i18n.js (or_), styles orders.css (or-), papers orders-doc.js (ORD), ready drafts orders-kinds.js (ORK).
 // Views: #  register · #new choose the kind · #new-<kind> · #copy<id> a new draft from an earlier text order · #o<id> one order. Class transfer = viewForm; every other kind = viewText (its words are edited here).
 // Steps of one order: Steps: draft → number and date (QR code) → print → signed copy uploaded (only now the pupils move).
 // All rules live in the database; the page only mirrors them. Parents' names are put on the paper and forgotten: never sent or saved.
 const $ = (id) => document.getElementById(id);
-let ME = null, HOME = null, FIND = '', GROUP = '';
+let ME = null, ROLE = '', HOME = null, FIND = '', GROUP = '';
 const isT = (o) => o.kind === 'class_transfer', KINDS = ['class_transfer', ...Object.keys(ORK.LIST)], kname = (k) => t('or_k_' + k);
 const PARENTS = {};   // only while the page is open
 const fill = (s, v) => Object.entries(v).reduce((a, [k, x]) => a.split('{' + k + '}').join(x), s);
@@ -12,6 +12,8 @@ const ERR = { 'no rights': 'rights', 'not found': 'found', closed: 'closed', dat
 const errText = (e) => { const m = String(e?.message || e || '').match(/ord: ([a-z ]+)/); return m && ERR[m[1].trim()] ? t('or_e_' + ERR[m[1].trim()]) : niceError(e); };
 async function call(fn, args) { const { data, error } = await sb.rpc(fn, args); if (error) throw error; return data; }
 const badge = (s) => `<span class="or-badge or-${s}">${esc(t('or_st_' + s))}</span>`;
+// the database decides (ord_writes); the page only hides what would be refused
+const mayWrite = (k) => ROLE !== 'hr' || ORK.group(k) === 'staff', can = (o) => o.can !== false;
 const cls = (id) => HOME.classes.find(c => c.id === +id);
 // run something from a button once: no double presses, errors in plain words
 const busy = (b, fn) => { if (b) b.onclick = async () => { if (b.disabled) return; b.disabled = true; try { await fn(b); } catch (e) { console.warn(e); toast(errText(e), 'err'); } if (b.isConnected) b.disabled = false; }; };
@@ -19,7 +21,9 @@ const busy = (b, fn) => { if (b) b.onclick = async () => { if (b.disabled) retur
 (async () => {
   ME = await getMe();
   if (!ME) return location.replace('index.html');
-  if (ME.profile.role !== 'admin' || !requireFeature('orders')) return location.replace('dashboard.html');
+  if (!isStaff(ME.profile) || !requireFeature('orders')) return location.replace('dashboard.html');
+  try { ROLE = await call('ord_access'); } catch (e) { ROLE = ME.profile.role === 'admin' ? 'admin' : ''; }
+  if (!ROLE) return location.replace('dashboard.html');
   fillUser(ME.profile, ME.user);
   $('nav').innerHTML = navHtml('or_title', ME.profile);
   window.addEventListener('hashchange', () => { route(); window.scrollTo(0, 0); });
@@ -32,13 +36,14 @@ async function route() {
     const id = (location.hash.match(/^#o(\d+)$/) || [])[1];
     if (location.hash === '#new') return viewKinds();
     const nk = (location.hash.match(/^#new-([a-z_]+)$/) || [])[1];
+    if (nk && KINDS.includes(nk) && !mayWrite(nk)) throw new Error('ord: no rights');
     if (nk && KINDS.includes(nk)) return nk === 'class_transfer' ? viewForm(null) : viewText(null, nk);
     const cid = (location.hash.match(/^#copy(\d+)$/) || [])[1];
-    if (cid) { const s = HOME.orders.find(x => x.id === +cid); if (!s || isT(s)) throw new Error('ord: not found'); return viewText(null, s.kind, s); }
+    if (cid) { const s = HOME.orders.find(x => x.id === +cid); if (!s || isT(s)) throw new Error('ord: not found'); if (!mayWrite(s.kind)) throw new Error('ord: no rights'); return viewText(null, s.kind, s); }
     if (!id) return viewList();
     const o = HOME.orders.find(x => x.id === +id);
     if (!o) throw new Error('ord: not found');
-    o.status !== 'draft' ? viewOrder(o) : isT(o) ? viewForm(o) : viewText(o, o.kind);
+    o.status !== 'draft' ? viewOrder(o) : !can(o) ? viewRead(o) : isT(o) ? viewForm(o) : viewText(o, o.kind);
   } catch (e) {
     $('view').innerHTML = `<div class="card">${emptyState('alert', errText(e))}<p class="or-center"><a class="btn ghost" href="#">${esc(t('or_all'))}</a></p></div>`;
   }
@@ -52,6 +57,7 @@ const route1 = (o) => !isT(o) ? '' : `${[...new Set(o.data.pupils.map(p => p.fro
 function viewList() {
   const groups = ORK.GROUPS.filter(g => HOME.orders.some(o => ORK.group(o.kind) === g)); if (!groups.includes(GROUP)) GROUP = '';
   $('view').innerHTML = `<div class="or-head"><div><h1>${esc(t('or_title'))}</h1><p class="muted">${esc(t('or_sub'))}</p></div><a class="btn" href="#new">${icon('plus', 17)} ${esc(t('or_new'))}</a></div>
+    ${ROLE === 'hr' ? `<p class="or-note info">${esc(t('or_hr_h'))}</p>` : ''}
     ${HOME.orders.length > 5 ? `<input type="search" id="orFind" class="or-find" placeholder="${esc(t('or_find'))}" aria-label="${esc(t('or_find'))}" value="${esc(FIND)}">` : ''}
     ${groups.length > 1 ? `<div class="or-chips" role="group" aria-label="${esc(t('or_kind'))}">${['', ...groups].map(g => `<button type="button" data-g="${g}">${esc(t(g ? 'or_g_' + g : 'or_g_all'))}</button>`).join('')}</div>` : ''}
     <section class="card or-list" id="orList"></section>`;
@@ -72,7 +78,7 @@ const lawCard = () => `<aside class="card or-law"><h2>${esc(t('or_law'))}</h2><p
 
 /* ---------- which kind? ---------- */
 function viewKinds() {
-  $('view').innerHTML = `${back()}<div class="or-head"><div><h1>${esc(t('or_new'))}</h1><p class="muted">${esc(t('or_kind_h'))}</p></div></div>` + ORK.GROUPS.map(g => `<section class="or-kg"><h2>${esc(t('or_g_' + g))}</h2>${g === 'staff' ? `<p class="muted or-small">${esc(t('or_staff_h'))}</p>` : ''}
+  $('view').innerHTML = `${back()}<div class="or-head"><div><h1>${esc(t('or_new'))}</h1><p class="muted">${esc(t('or_kind_h'))}</p></div></div>` + ORK.GROUPS.filter(g => KINDS.some(k => ORK.group(k) === g && mayWrite(k))).map(g => `<section class="or-kg"><h2>${esc(t('or_g_' + g))}</h2>${g === 'staff' ? `<p class="muted or-small">${esc(t('or_staff_h'))}</p>` : ''}
     <div class="or-kinds">${KINDS.filter(k => ORK.group(k) === g).map(k => `<a class="card" href="#new-${k}">${esc(kname(k))}</a>`).join('')}</div></section>`).join('');
 }
 
@@ -222,18 +228,28 @@ function bindPapers(o, fresh = async () => o, after = () => {}) {
   }));
 }
 
+/* ---------- someone else's draft: only to read ---------- */
+const readNote = () => `<p class="or-note info">${esc(t('or_ro'))}</p>`;
+const whoWrote = (o) => o.by ? `<dt>${esc(t('or_by'))}</dt><dd>${esc(o.by)}</dd>` : '';
+function viewRead(o) {
+  const tr = isT(o);
+  $('view').innerHTML = `${back()}<div class="or-head"><div><h1>${esc(kname(o.kind))} ${badge('draft')}</h1>${tr ? `<p class="muted">${esc(route1(o))}</p>` : ''}</div></div>${readNote()}
+    <section class="card or-card"><dl class="or-dl">${tr ? `<dt>${esc(t('or_who'))}</dt><dd>${o.data.pupils.map(p => esc(p.name)).join('<br>')}</dd>` : `<dt>${esc(t('or_xtitle'))}</dt><dd>${esc(o.data.title)}</dd>`}${o.effective ? `<dt>${esc(t(tr ? 'or_eff' : 'or_xeff'))}</dt><dd>${dmy(o.effective)}</dd>` : ''}${whoWrote(o)}</dl>${tr ? '' : paperButtons('draft')}</section>`;
+  bindPapers(o);
+}
+
 /* ---------- an order with a number ---------- */
 function viewOrder(o) {
-  const ps = o.data.pupils || [], live = o.status === 'issued', tr = isT(o);
-  $('view').innerHTML = `${back()}<div class="or-head"><div><h1>${esc(t('or_order'))} № ${esc(o.no)} ${badge(o.status)}</h1><p class="muted">${esc([kname(o.kind), route1(o)].filter(Boolean).join(' · '))}</p></div></div><div class="or-cols"><div>
-    <section class="card or-card"><dl class="or-dl">${tr ? `<dt>${esc(t('or_who'))}</dt><dd>${ps.map(p => `${esc(p.name)} <small>(${esc(p.from)} → ${esc(o.to)})</small>`).join('<br>')}</dd>` : `<dt>${esc(t('or_xtitle'))}</dt><dd>${esc(o.data.title)}</dd>`}<dt>${esc(t('or_date'))}</dt><dd>${dmy(o.date)}</dd>${o.effective ? `<dt>${esc(t(tr ? 'or_eff' : 'or_xeff'))}</dt><dd>${dmy(o.effective)}</dd>` : ''}${o.data.track ? `<dt>${esc(t('or_track'))}</dt><dd>${esc(t('or_t_' + o.data.track))}</dd>` : ''}
+  const ps = o.data.pupils || [], my = can(o), live = o.status === 'issued' && my, tr = isT(o);
+  $('view').innerHTML = `${back()}<div class="or-head"><div><h1>${esc(t('or_order'))} № ${esc(o.no)} ${badge(o.status)}</h1><p class="muted">${esc([kname(o.kind), route1(o)].filter(Boolean).join(' · '))}</p></div></div><div class="or-cols"><div>${my ? '' : readNote()}
+    <section class="card or-card"><dl class="or-dl">${tr ? `<dt>${esc(t('or_who'))}</dt><dd>${ps.map(p => `${esc(p.name)} <small>(${esc(p.from)} → ${esc(o.to)})</small>`).join('<br>')}</dd>` : `<dt>${esc(t('or_xtitle'))}</dt><dd>${esc(o.data.title)}</dd>`}<dt>${esc(t('or_date'))}</dt><dd>${dmy(o.date)}</dd>${o.effective ? `<dt>${esc(t(tr ? 'or_eff' : 'or_xeff'))}</dt><dd>${dmy(o.effective)}</dd>` : ''}${o.data.track ? `<dt>${esc(t('or_track'))}</dt><dd>${esc(t('or_t_' + o.data.track))}</dd>` : ''}${whoWrote(o)}
       ${o.cancel_note ? `<dt>${esc(t('or_cancel_why'))}</dt><dd>${esc(o.cancel_note)}</dd>` : ''}</dl>
       <div class="or-qr">${QR.svg(ORD.URLV + o.code, { ecl: 'M', border: 1 })}<div><b>${esc(ORD.fmtCode(o.code))}</b><a href="/verify/order/?c=${esc(o.code)}" target="_blank" rel="noopener">${esc(t('or_qr'))}</a></div></div></section>
-    ${o.status !== 'cancelled' ? `<section class="card or-card"><h2>${esc(t(tr ? 'or_s3' : 'or_print'))}</h2>${tr ? `<p class="or-note info">${esc(t('or_basis_h'))}</p>${parentFields(o)}${paperButtons('order')}${paperButtons('appl')}` : paperButtons('order')}</section>` : ''}
+    ${o.status !== 'cancelled' ? `<section class="card or-card"><h2>${esc(t(tr ? 'or_s3' : 'or_print'))}</h2>${tr && my ? `<p class="or-note info">${esc(t('or_basis_h'))}</p>${parentFields(o)}${paperButtons('order')}${paperButtons('appl')}` : paperButtons('order')}</section>` : ''}
     ${live ? `<section class="card or-card"><h2>${esc(t(tr ? 'or_s4' : 'or_signed'))}</h2><p>${esc(t(tr ? 'or_up_h' : 'or_up_ht'))}</p><div class="or-acts"><label class="btn or-file">${icon('upload', 17)} ${esc(t('or_up'))}<input type="file" id="oUp" accept="application/pdf,image/jpeg,image/png,image/webp"></label><small id="oPct" class="muted" role="status"></small></div></section>` : ''}
-    ${o.scan ? `<section class="card or-card"><h2>${esc(t(tr ? 'or_s4' : 'or_signed'))}</h2><div class="or-acts"><button type="button" class="btn ghost" id="oScan">${icon('eye', 17)} ${esc(t('or_scan'))}</button></div>${o.status === 'signed' && ORK.group(o.kind) === 'pupil' ? `<p class="or-note info">${esc(t(tr ? 'or_erp' : 'or_rec'))}${tr ? '' : ` <a href="students.html">${esc(t('or_who'))}</a>`}</p>` : ''}</section>` : ''}
-    ${tr ? '' : `<section class="card or-card"><h2>${esc(t('or_cp'))}</h2><p class="muted">${esc(t('or_cp_h'))}</p><div class="or-acts"><a class="btn ghost" id="oCopy" href="#copy${o.id}">${icon('plus', 16)} ${esc(t('or_cp_go'))}</a></div></section>`}
-    ${o.status !== 'cancelled' ? `<div class="or-acts or-end">${live ? `<button type="button" class="btn ghost" id="oRe">${icon('edit', 16)} ${esc(t('or_reopen'))}</button>` : ''}<button type="button" class="btn ghost or-red" id="oCancel">${esc(t('or_cancel'))}</button></div>` : ''}</div>${tr ? lawCard() : ''}</div>`;
+    ${o.scan ? `<section class="card or-card"><h2>${esc(t(tr ? 'or_s4' : 'or_signed'))}</h2><div class="or-acts"><button type="button" class="btn ghost" id="oScan">${icon('eye', 17)} ${esc(t('or_scan'))}</button></div>${o.status === 'signed' && my && ORK.group(o.kind) === 'pupil' ? `<p class="or-note info">${esc(t(tr ? 'or_erp' : 'or_rec'))}${tr ? '' : ` <a href="students.html">${esc(t('or_who'))}</a>`}</p>` : ''}</section>` : ''}
+    ${tr || !my ? '' : `<section class="card or-card"><h2>${esc(t('or_cp'))}</h2><p class="muted">${esc(t('or_cp_h'))}</p><div class="or-acts"><a class="btn ghost" id="oCopy" href="#copy${o.id}">${icon('plus', 16)} ${esc(t('or_cp_go'))}</a></div></section>`}
+    ${o.status !== 'cancelled' && my ? `<div class="or-acts or-end">${live ? `<button type="button" class="btn ghost" id="oRe">${icon('edit', 16)} ${esc(t('or_reopen'))}</button>` : ''}<button type="button" class="btn ghost or-red" id="oCancel">${esc(t('or_cancel'))}</button></div>` : ''}</div>${tr ? lawCard() : ''}</div>`;
   bindPapers(o);
   const name = fileName(o);
   if ($('oScan')) busy($('oScan'), async () => { const w = window.open('', '_blank'); try { const u = await signedUrl(o.scan); if (w) w.location = u; else location.href = u; } catch (e) { w?.close(); throw e; } });
@@ -247,7 +263,7 @@ function viewOrder(o) {
       if (!await ask(fill(t(tr ? 'or_up_ask' : 'or_up_askt'), { f: f.name, n: ps.length, c: o.to }), { danger: false, ok: t(tr ? 'or_up_yes' : 'or_up_yest') })) { el.value = ''; return; }
       el.disabled = true;
       const pic = f.type.startsWith('image/') ? await compressImage(f, 2200, 0.85) : f;
-      const up = await r2Upload(pic, { purpose: 'student-docs', name: `${name}.${(pic.type.split('/')[1] || 'pdf').replace('jpeg', 'jpg')}`, onPct: (p) => { $('oPct').textContent = Math.round(p * 100) + '%'; } });
+      const up = await r2Upload(pic, { purpose: 'orders', name: `${name}.${(pic.type.split('/')[1] || 'pdf').replace('jpeg', 'jpg')}`, onPct: (p) => { $('oPct').textContent = Math.round(p * 100) + '%'; } });
       let n; try { n = await call('ord_sign', { p_id: o.id, p_file: 'r2:' + up.id }); } catch (x) { filesApi({ action: 'delete', id: up.id }).catch(() => {}); throw x; }
       toast(tr ? fill(t('or_moved_n'), { n, c: o.to }) : t('or_kept')); await route();
     } catch (x) { console.warn(x); toast(errText(x), 'err'); el.disabled = false; el.value = ''; if ($('oPct')) $('oPct').textContent = ''; }
