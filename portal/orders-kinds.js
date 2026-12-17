@@ -1,5 +1,5 @@
 // Ready drafts for every kind of order except the class transfer (orders.html, sql/105). Always in Karakalpak; "____" = a place to fill in:
-// the database gives no number while one is left. Plain data + two functions, no page code (tests/unit/orders_kinds_test.js).
+// the database gives no number while one is left. Plain data + a few functions, no page code (tests/unit/orders_kinds_test.js).
 // ORK.LIST[kind] = { g: pupil | main | staff, who: pupil | staff (which list fills the table), head, widths, make(c) → {title, intro, points, basis, rows, ack} }
 // c = { from: '2026-jıl 17-dekabrden', year: '2026/2027', classes: [{name, head}], dep(re) → [job, name] of a deputy, job(re) → [job, name] of an employee }
 // A new kind: an entry here + the check in sql/105 and the newest file after it (106) + or_k_* in orders-i18n.js + k_* in _src/orderverify.py.
@@ -188,6 +188,30 @@ const ORK = (() => {
     return { from, year: `${a}/${a + 1}`, classes: home.classes || [], dep: (re) => find(home.deputies, re, 'Direktordıń orınbasarı'), job: (re, name) => [name, find(home.staff, re, name)[1]] }; };
   const draft = (kind, c) => { const k = LIST[kind], d = k.make(c); return { rows: [], ...d, kind, head: k.head || [], widths: k.widths || [] }; };
   const blanks = (d) => JSON.stringify([d.title, d.intro, d.points, d.basis, d.rows, d.ack]).split(/_{2,}/).length - 1;
-  return { LIST, GROUPS: ['pupil', 'main', 'staff'], ctx, draft, blanks, group: (k) => (k === 'class_transfer' ? 'pupil' : LIST[k]?.g) };
+  // A new draft from an earlier order. o = { from, to, date, data }: from/to = its "in force" date and today's, both written out (ORD.from); date = its own day (ISO); today = ISO.
+  // "In force from" becomes today, school years move on by as many years as have passed, every other date near the old order becomes an empty place
+  // (so no number is given until it is filled in). Dates from other years stay: they belong to laws. Names stay: staffGone() lists those no longer on the staff list.
+  const MON = 'yanvar|fevral|mart|aprel|may|iyun|iyul|avgust|sentyabr|oktyabr|noyabr|dekabr', SP = '[\\s\\u00a0]+', HOLE = '\u0001';
+  const school = (d) => { const [y, m] = String(d).split('-').map(Number); return m >= 7 ? y : y - 1; };
+  const DATE = new RegExp(`(?:(20\\d\\d)-jıl(?:dıń)?${SP})?(?:«\\s*(\\d{1,2})\\s*»[\\s\\u00a0]*|(?<![\\d.-])(\\d{1,2})-)(${MON})(\\p{L}*)(?:${SP}(20\\d\\d)-jıl)?`, 'giu');
+  const DAY_HEAD = /^(sánesi|sáneden|sánege shekem|múddeti|kún|jumıs kúni|sońǵı jumıs kúni|jumıs baslaw sánesi)$/i;
+  const copy = ({ from, to, date, today, data }) => {
+    const step = school(today) - school(date), y0 = +String(date).slice(0, 4), near = (y) => !y || Math.abs(+y - y0) <= 1;
+    const old = from ? new RegExp(from.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/[\s\u00a0]+/g, SP), 'g') : null;
+    const text = (v) => { let s = String(v ?? ''); if (old) s = s.replace(old, HOLE);
+      s = s.replace(/(20\d\d)([\/–-])(20\d\d)/g, (m, a, x, b) => (+b === +a + 1 ? `${+a + step}${x}${+b + step}` : m));
+      s = s.replace(DATE, (m, ya, q, d, mon, end, yb) => (!near(ya || yb) ? m : `${ya ? '20__-jıl ' : ''}«__» ________${end ? ' ' + end : ''}${yb ? ' 20__-jıl' : ''}`));
+      s = s.replace(/(?<!\d)\d{1,2}\.\d{1,2}\.(20\d\d)(?!\d)/g, (m, y) => (near(y) ? '____' : m));
+      s = s.replace(/(«__» ________(?: \p{L}+)? )№\s*\d[\w\/-]*/gu, '$1№____');   // the number of the minutes of that day
+      return s.split(HOLE).join(to); };
+    const head = [...(data.head || [])], isDay = head.map(h => DAY_HEAD.test(h));
+    return { title: text(data.title), intro: text(data.intro), basis: text(data.basis), points: (data.points || []).map(text), head, widths: data.widths ? [...data.widths] : null,
+      rows: (data.rows || []).map(r => r.map((c, i) => (isDay[i] && String(c).trim() && /\d/.test(c) ? '____' : text(c)))), ack: (data.ack || []).map(a => [...a]) };
+  };
+  // names in the tables of a copied order that are not on today's staff list (teachers who left, or a different spelling)
+  const staffGone = (kind, d, staff) => { const key = (n) => String(n || '').toLowerCase().replace(/[^\p{L}]+/gu, ' ').trim().split(' ').slice(0, 2).sort().join(' '), have = new Set((staff || []).map(p => key(p.name)));
+    const i = LIST[kind]?.who === 'staff' ? d.head.findIndex(h => /F\.A\.Á\./.test(h)) : -1, l = [...(i < 0 ? [] : d.rows.map(r => r[i])), ...d.ack.map(a => a[1])];
+    return [...new Set(l.filter(n => /\p{L}/u.test(n || '') && !have.has(key(n))))]; };
+  return { LIST, copy, staffGone, GROUPS: ['pupil', 'main', 'staff'], ctx, draft, blanks, group: (k) => (k === 'class_transfer' ? 'pupil' : LIST[k]?.g) };
 })();
 if (typeof module !== 'undefined') module.exports = ORK;

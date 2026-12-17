@@ -1,5 +1,5 @@
 // Orders of the director (orders.html, sql/103 and 105), admins only. Labels orders-i18n.js (or_), styles orders.css (or-), papers orders-doc.js (ORD), ready drafts orders-kinds.js (ORK).
-// Views: #  register · #new choose the kind · #new-<kind> · #o<id> one order. Class transfer = viewForm; every other kind = viewText (its words are edited here).
+// Views: #  register · #new choose the kind · #new-<kind> · #copy<id> a new draft from an earlier text order · #o<id> one order. Class transfer = viewForm; every other kind = viewText (its words are edited here).
 // Steps of one order: Steps: draft → number and date (QR code) → print → signed copy uploaded (only now the pupils move).
 // All rules live in the database; the page only mirrors them. Parents' names are put on the paper and forgotten: never sent or saved.
 const $ = (id) => document.getElementById(id);
@@ -33,6 +33,8 @@ async function route() {
     if (location.hash === '#new') return viewKinds();
     const nk = (location.hash.match(/^#new-([a-z_]+)$/) || [])[1];
     if (nk && KINDS.includes(nk)) return nk === 'class_transfer' ? viewForm(null) : viewText(null, nk);
+    const cid = (location.hash.match(/^#copy(\d+)$/) || [])[1];
+    if (cid) { const s = HOME.orders.find(x => x.id === +cid); if (!s || isT(s)) throw new Error('ord: not found'); return viewText(null, s.kind, s); }
     if (!id) return viewList();
     const o = HOME.orders.find(x => x.id === +id);
     if (!o) throw new Error('ord: not found');
@@ -75,12 +77,18 @@ function viewKinds() {
 }
 
 /* ---------- draft of a text order: ready words that can be changed ---------- */
-function viewText(o, kind) {
+// src = an earlier order of the same kind: its words are copied into a new draft (nothing is saved until the button)
+function viewText(o, kind, src = null) {
   const K = ORK.LIST[kind], fresh = (d) => ORK.draft(kind, ORK.ctx(HOME, ORD.from(d), d));
-  const S = o ? JSON.parse(JSON.stringify(o.data)) : fresh(HOME.today); let eff = o ? o.effective || '' : HOME.today;
+  const S = o ? JSON.parse(JSON.stringify(o.data)) : src ? ORK.copy({ from: src.effective ? ORD.from(src.effective) : '', to: ORD.from(HOME.today), date: src.effective || src.date || HOME.today, today: HOME.today, data: src.data }) : fresh(HOME.today);
+  let eff = o ? o.effective || '' : src && !src.effective ? '' : HOME.today;
+  const gone = src ? ORK.staffGone(kind, { head: S.head || [], rows: S.rows || [], ack: S.ack || [] }, HOME.staff) : [];
+  const prev = o || src ? null : HOME.orders.find(x => x.kind === kind && x.no && x.status !== 'cancelled' && x.status !== 'draft');   // the newest one
   S.head ||= []; S.rows ||= []; S.ack ||= []; S.points ||= []; S.widths ||= K.widths || [];
   const area = (id, lab, v, n) => `<div><label for="${id}">${esc(t(lab))}</label><textarea id="${id}" rows="${n}">${esc(v)}</textarea></div>`, staff = ORK.group(kind) === 'staff';
   $('view').innerHTML = `${back()}<div class="or-head"><h1>${esc(kname(kind))} ${o ? badge('draft') : ''}</h1></div><div class="or-cols"><div>
+    ${src ? `<section class="card or-card or-copied" role="status"><h2>${esc(fill(t('or_cp_from'), { n: src.no || '—' }))}</h2><ul><li>${esc(t('or_cp_1'))}</li><li>${esc(t('or_cp_2'))}</li></ul>${gone.length ? `<p class="or-note">${esc(t('or_cp_gone'))} <b>${esc(gone.join(', '))}</b></p>` : ''}</section>` : ''}
+    ${prev ? `<p class="or-note info or-prev">${esc(fill(t('or_cp_prev'), { n: prev.no, d: dmy(prev.date) }))} <a href="#copy${prev.id}">${esc(t('or_cp_go'))}</a></p>` : ''}
     <section class="card or-card"><h2>${esc(t('or_x1'))}</h2><p class="or-note info">${esc(t('or_x1_h'))}</p>
       <div class="or-grid"><div><label for="xEff">${esc(t('or_xeff'))}</label><input type="date" id="xEff" value="${esc(eff)}" aria-describedby="xEffH"><small class="muted" id="xEffH">${esc(t('or_xeff_h'))}</small></div></div>
       ${area('xTitle', 'or_xtitle', S.title, 2)}${area('xIntro', 'or_xintro', S.intro, 3)}
@@ -224,6 +232,7 @@ function viewOrder(o) {
     ${o.status !== 'cancelled' ? `<section class="card or-card"><h2>${esc(t(tr ? 'or_s3' : 'or_print'))}</h2>${tr ? `<p class="or-note info">${esc(t('or_basis_h'))}</p>${parentFields(o)}${paperButtons('order')}${paperButtons('appl')}` : paperButtons('order')}</section>` : ''}
     ${live ? `<section class="card or-card"><h2>${esc(t(tr ? 'or_s4' : 'or_signed'))}</h2><p>${esc(t(tr ? 'or_up_h' : 'or_up_ht'))}</p><div class="or-acts"><label class="btn or-file">${icon('upload', 17)} ${esc(t('or_up'))}<input type="file" id="oUp" accept="application/pdf,image/jpeg,image/png,image/webp"></label><small id="oPct" class="muted" role="status"></small></div></section>` : ''}
     ${o.scan ? `<section class="card or-card"><h2>${esc(t(tr ? 'or_s4' : 'or_signed'))}</h2><div class="or-acts"><button type="button" class="btn ghost" id="oScan">${icon('eye', 17)} ${esc(t('or_scan'))}</button></div>${o.status === 'signed' && ORK.group(o.kind) === 'pupil' ? `<p class="or-note info">${esc(t(tr ? 'or_erp' : 'or_rec'))}${tr ? '' : ` <a href="students.html">${esc(t('or_who'))}</a>`}</p>` : ''}</section>` : ''}
+    ${tr ? '' : `<section class="card or-card"><h2>${esc(t('or_cp'))}</h2><p class="muted">${esc(t('or_cp_h'))}</p><div class="or-acts"><a class="btn ghost" id="oCopy" href="#copy${o.id}">${icon('plus', 16)} ${esc(t('or_cp_go'))}</a></div></section>`}
     ${o.status !== 'cancelled' ? `<div class="or-acts or-end">${live ? `<button type="button" class="btn ghost" id="oRe">${icon('edit', 16)} ${esc(t('or_reopen'))}</button>` : ''}<button type="button" class="btn ghost or-red" id="oCancel">${esc(t('or_cancel'))}</button></div>` : ''}</div>${tr ? lawCard() : ''}</div>`;
   bindPapers(o);
   const name = fileName(o);
