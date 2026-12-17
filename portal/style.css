@@ -314,7 +314,7 @@ dialog h2 { font-size: 18px; margin-bottom: 18px; }
   background: #13232b; color: #fff; padding: 11px 18px; border-radius: 12px; font-weight: 600; font-size: 14px;
   box-shadow: 0 8px 24px rgba(0, 0, 0, .25); display: flex; gap: 8px; align-items: center; animation: tin .25s ease;
 }
-.toast.err { background: #a3202c; }
+.toast.err { background: #a3202c; color: #fff; }   /* the colour is needed here: .err below would make the words red on red */
 @keyframes tin { from { opacity: 0; transform: translateY(10px); } }
 
 /* ---------- Login ---------- */
