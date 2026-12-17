@@ -32,7 +32,8 @@ const BP = (() => {
     L.marks.forEach(([x, y]) => { s += `<rect x="${x - L.MS / 2}" y="${y - L.MS / 2}" width="${L.MS}" height="${L.MS}" fill="#000"/>`; });
     mx.forEach((r, i) => r.forEach((on, j) => { if (on) pd += `M${(L.qr.x + j * u).toFixed(3)} ${(L.qr.y + i * u).toFixed(3)}h${u.toFixed(3)}v${u.toFixed(3)}h-${u.toFixed(3)}z`; }));
     s += `<path d="${pd}" fill="#000"/>` + tx(173, 47.6, 3, `${o.code} · ${o.booklet}`, 'text-anchor="middle" font-weight="600"') + `<image href="${logo}" x="25" y="14" width="32" height="32"/>`
-      + fit(61, 20, 3.5, w('school', l), 92, `fill="${N}" font-weight="500"`) + tx(61, 31.5, 10.6, w('sheet', l), `${OS} fill="${N}"`) + `<path d="M61 35.2H153" stroke="${G}" stroke-width=".5"/>` + tx(61, 40.4, 3.4, w('sub', l, { q: total(parts), m: minutes(parts) }), 'fill="#333"');
+      + fit(61, 20, 3.5, w('school', l), 92, `fill="${N}" font-weight="500"`) + tx(61, 31.5, 10.6, w('sheet', l), `${OS} fill="${N}" textLength="${[88.4, 66, 64.2][li(l)]}" lengthAdjust="spacingAndGlyphs"`)   // fixed width: with a spare font the title must not reach the QR code
+       + `<path d="M61 35.2H153" stroke="${G}" stroke-width=".5"/>` + tx(61, 40.4, 3.4, w('sub', l, { q: total(parts), m: minutes(parts) }), 'fill="#333"');
     const f = (x, wd, a, v) => `<rect x="${x}" y="51" width="${wd}" height="12" rx="1.6" fill="none" stroke="${N}" stroke-width=".3"/>` + tx(x + 2.2, 54.6, 2.5, a, `fill="${N}"`) + fit(x + 2.2, 60.4, 4.1, v, wd - 4, 'font-weight="600" fill="#111"');
     s += f(25, 66, w('pupil', l), o.name) + f(93, 18, w('cls', l), o.class) + f(113, 50, w('maj', l), pack(o, l) || '—') + f(165, 20, w('no', l), o.booklet)
       + tx(25, 68.6, 2.9, w('right', l), 'fill="#333"') + '<circle cx="38" cy="67.6" r="1.9" fill="#222"/>' + tx(43, 68.6, 2.9, w('wrong', l), 'fill="#333"')

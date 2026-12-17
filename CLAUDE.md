@@ -221,7 +221,9 @@ the database schema or deleting data. Never commit secrets. Keep CHANGELOG.md up
   **Test builder** (stage 2, admins only): `portal/bank-tests.js` (tab `#tests`, `#tests/<id>`; loaded before bank.js, uses its helpers), papers `portal/bank-paper.js` (`BP`; booklets are paginated in the page, labels of the papers
   are in `W`/`SJ`/`MS` in the student's language), database `portal/sql/111-dtm-tests.sql`: `qx_check()` → `qx_make()` → `qx_get()`. `qx_booklets.items` is a frozen copy (n = number 1–90 on the answer sheet, a = right option from 0).
   Numbers are fixed: ona 1–10, mam 11–20, tar 21–30, b1 31–60, b2 61–90. QR = `KQM1-<sheet code>-<booklet no>`. `BP.L` (bubble positions) must stay the same as in the sheet reader. Groups come from `cert_plans`.
-  Next stages: scanning page, results.
+  **Scanning and results** (stage 3, admins only): `portal/bank-scan.js` (`#tests/<id>/scan`, loaded before bank.js), reader `bank-reader.js` (`BR`, positions from `BP.L`, runs in the worker `bank-scan-worker.js`
+  with jsQR; the worker gets its `?v=` from bank-scan.js: bump all `bank*` versions together), database `portal/sql/112-dtm-results.sql` (`qx_results`; the points are worked out only in `qx_save_result` from the frozen key; photos are never stored).
+  After changing the sheet or the reader run `check_bank_scan.py` (needs jsqr). Excel uses `CT_XLSX.book` from certs-xlsx.js. Next: order in the list of tests (month, class, archive), results for students.
 - **STEM lab**: hub `_src/lab.py` (lab/, cards reuse the games `gm*` styles). Equipment catalogue `_src/stemlab.py`
   (lab/equipment/, prefix `sl`, photos in photos/stemlab/, plain list `ITEMS`). **Jet engine simulator**: `_src/jet.py`
   (lab/jet-engine/, old games/jet-engine/ redirects, prefix `je-`, only in the lab, not on the Games page; on phones `.je-thrbox` is reordered under the gauges and sticky, with mirror buttons `jeStart2`/`jeStop2`). Missions + leaderboard:
