@@ -1,0 +1,96 @@
+/* Seminars (seminars.html, sql/101). Every class starts with sem- */
+.sem-page h2 { font-size: 17px; }
+.sem-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 14px 20px; flex-wrap: wrap; margin-bottom: 18px; }
+.sem-head h1 { font-size: clamp(21px, 3vw, 29px); overflow-wrap: anywhere; }
+.sem-head p { margin: 6px 0 0; }
+.sem-acts { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.sem-acts select { width: auto; }
+.sem-end { justify-content: flex-end; margin-top: 16px; }
+.sem-backl { display: inline-flex; gap: 6px; align-items: center; min-height: 40px; text-decoration: none; color: var(--teal); font-weight: 600; font-size: 14px; }
+.sem-tabs { display: flex; gap: 4px 22px; flex-wrap: wrap; border-bottom: 1px solid var(--line); margin-bottom: 20px; }
+.sem-tabs a { padding: 10px 0; min-height: 44px; color: var(--soft); text-decoration: none; font-weight: 600; border-bottom: 3px solid transparent; margin-bottom: -1px; }
+.sem-tabs a.on { color: var(--teal); border-color: var(--teal); }
+.sem-day { flex: none; width: 54px; text-align: center; border-radius: 10px; background: var(--tealbg); color: var(--teal); padding: 7px 0 6px; line-height: 1.15; }
+.sem-day b { display: block; font: 600 20px Unbounded, Inter, sans-serif; }
+.sem-day span { font-size: 12.5px; font-weight: 600; }
+.sem-next { display: flex; align-items: center; gap: 20px; flex-wrap: wrap; margin-bottom: 20px; }
+.sem-next-t { flex: 1 1 260px; min-width: 0; }
+.sem-next h2 { font-size: clamp(18px, 2.4vw, 22px); margin: 2px 0 6px; overflow-wrap: anywhere; }
+.sem-next p { margin: 0; }
+.sem-next .sem-kick { color: var(--teal); font-weight: 600; font-size: 14px; }
+.sem-next .sem-day { width: 72px; padding: 12px 0 10px; }
+.sem-next .sem-day b { font-size: 28px; }
+.sem-tba { color: var(--soft); font-weight: 500; }
+.sem-h { margin: 24px 0 10px; }
+.sem-h span { color: var(--soft); font-weight: 500; margin-left: 4px; }
+.sem-list { padding: 4px 20px; }
+.sem-row { display: flex; align-items: center; gap: 16px; padding: 12px 0; color: inherit; text-decoration: none; border-bottom: 1px solid var(--line); }
+.sem-row:last-child { border-bottom: 0; }
+.sem-row:hover .sem-row-t b { color: var(--teal); }
+.sem-row.off .sem-row-t b { text-decoration: line-through; color: var(--soft); }
+.sem-row-t { flex: 1; min-width: 0; }
+.sem-row-t b { font-weight: 600; overflow-wrap: anywhere; }
+.sem-row small, .sem-person small, .sem-table small { display: block; color: var(--soft); font-size: 13px; font-weight: 400; }
+.sem-bs { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+p.sem-bs { justify-content: flex-start; margin-top: 10px; }
+.sem-badge { display: inline-block; padding: 3px 11px; border-radius: 99px; font-size: 12.5px; font-weight: 600; line-height: 1.5; background: var(--bg); color: var(--soft); white-space: nowrap; }
+.sem-b-lead { background: var(--tealbg); color: var(--teal); }
+.sem-b-ok { background: var(--greenbg); color: light-dark(#125c2d, #6fd596); }
+.sem-b-warn { background: var(--goldbg); color: light-dark(#7a5000, #f2c45c); }
+.sem-b-off { background: var(--redbg); color: light-dark(#a3202c, #f08f97); }
+.sem-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr)); gap: 14px; margin-bottom: 12px; }
+.sem-stats .card { display: flex; flex-direction: column; gap: 6px; color: inherit; text-decoration: none; }
+.sem-stats b { font: 600 32px/1.2 Unbounded, Inter, sans-serif; }
+.sem-stats b.sem-date { font-size: 20px; line-height: 38px; }
+.sem-stats b small { color: var(--soft); font-size: 20px; }
+.sem-stats span { color: var(--soft); font-size: 14px; }
+a.card .sem-date { color: var(--teal); }
+.sem-small { font-size: 13px; margin: 6px 0; }
+.sem-nil { margin: 0; }
+.sem-center { text-align: center; }
+.sem-tools { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 14px 0; }
+.sem-tools input { flex: 1 1 220px; }
+.sem-tools label { margin: 0; }
+.sem-tools select { width: auto; }
+.sem-tablecard { padding: 6px 20px; }
+.sem-table .num { text-align: right; padding-right: 28px; }
+.sem-table td { font-variant-numeric: tabular-nums; }
+.sem-table td b { font-weight: 600; }
+.sem-rate { display: inline-flex; align-items: center; gap: 10px; white-space: nowrap; }
+.sem-rate i { width: 80px; height: 8px; border-radius: 4px; background: var(--line); overflow: hidden; }
+.sem-rate s { display: block; height: 100%; background: var(--teal); }
+.sem-one { display: flex; gap: 18px; align-items: flex-start; min-width: 0; flex: 1 1 420px; }
+.sem-one > div { min-width: 0; }
+.sem-note { background: var(--goldbg); color: light-dark(#5c4108, #f3d592); border-radius: 10px; padding: 12px 14px; margin: 0 0 16px; }
+.sem-cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(300px, 380px); gap: 20px; align-items: start; }
+.sem-card { display: flex; flex-direction: column; gap: 14px; margin-bottom: 16px; }
+.sem-card form { display: flex; flex-direction: column; gap: 14px; }
+.sem-pre { white-space: pre-line; overflow-wrap: anywhere; margin: 0; max-width: 70ch; }
+.sem-page a.fc-open { text-decoration: none; color: inherit; }
+#semFiles { display: grid; gap: 8px; }
+.sem-big { margin: 0; color: var(--soft); }
+.sem-big b { font: 600 38px/1 Unbounded, Inter, sans-serif; color: var(--ink); }
+#semPeople { max-height: 560px; overflow-y: auto; }
+.sem-person { display: flex; width: 100%; justify-content: space-between; align-items: center; gap: 10px; min-height: 52px; padding: 6px 4px; border: 0; border-bottom: 1px solid var(--line); background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.sem-person > span:first-child { min-width: 0; }
+.sem-person b { font-weight: 600; font-size: 14.5px; }
+.sem-person .sem-badge { flex: none; }
+.sem-foot { display: flex; gap: 10px; flex-wrap: wrap; justify-content: space-between; margin-top: 8px; }
+.sem-dlg { width: min(520px, calc(100vw - 24px)); }
+.sem-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr)); gap: 14px; }
+.sem-err { color: var(--red); font-weight: 600; margin: 10px 0 0; }
+@media (max-width: 900px) { .sem-cols { grid-template-columns: minmax(0, 1fr); } #semPeople { max-height: 420px; } }
+@media (max-width: 620px) {
+  .sem-row { flex-wrap: wrap; gap: 8px 14px; align-items: flex-start; }
+  .sem-row-t { flex: 1 1 calc(100% - 70px); }
+  .sem-row .sem-bs { justify-content: flex-start; padding-left: 68px; }
+  .sem-row .sem-bs:empty { display: none; }
+  .sem-next { gap: 14px; align-items: flex-start; }
+  .sem-next .btn { width: 100%; }
+  .sem-table thead { display: none; }
+  .sem-table tr { display: grid; grid-template-columns: auto 1fr; gap: 2px 14px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+  .sem-table td { display: contents; }
+  .sem-table td:first-child { display: block; grid-column: 1 / -1; padding: 0; border: 0; }
+  .sem-table td.num { text-align: left; }
+  .sem-table td[data-l]::before { content: attr(data-l); color: var(--soft); font-size: 13px; }
+}

@@ -2,6 +2,15 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-17 (3): Seminars in the portal (part 1)
+- New portal page "Seminarlar" for staff: the schedule of the Professional Development Day (43 seminars of 2026/2027 copied from the website), the trainer
+  writes the topic, a description and adds files, admins and the director mark who came, every teacher sees the own seminars, admins and the
+  director see totals for everybody.
+- Attendance of 28 November is copied from the signed sheet. One name on it (Ótebaeva Gulbahar) is not in the staff list and is kept as a guest.
+- The public pages (teachers/seminars/) do not change: they still read `_src/seminars.py`. Not connected yet.
+- Database: `portal/sql/101-seminars.sql` (must be run once, before the page is published).
+- **How to check:** portal → Seminarlar → 28 noyabr: 20 people marked. Tests: `portal/tests/rls/101-seminars.sql` (in run.sh), `portal/tests/ui/check_seminars.py`.
+
 ## 2026-12-17 (2): University finder: 18 more universities, 16 of them in the United States
 - New in the finder: MIT, Harvard, Princeton, Yale, Dartmouth, Brown, Stanford, Notre Dame, Amherst, Bowdoin, Williams, Swarthmore, Washington and Lee,
   Grinnell, Macalester, Minerva (United States); Yonsei UIC and SolBridge (South Korea). 94 universities in the list now.
