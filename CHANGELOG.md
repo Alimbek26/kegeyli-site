@@ -8,7 +8,7 @@ Newest first. Each entry: what changed, and how to check it yourself.
 - The Uzbek school name in the letterhead is now "KEGEYLI TUMANI IXTISOSLASHTIRILGAN MAKTABI" (confirmed by the owner).
 - The public check page does not say that an order is about home schooling or discipline, only "order on students".
 - The texts are samples: the HR specialist and the director should read them. Never write a diagnosis in an order.
-- Database: `portal/sql/106-orders-more-kinds.sql` (run it before the pages go live).
+- Database: `portal/sql/106-orders-more-kinds.sql` (already run).
 - **How to check:** portal → Buyrıqlar → Jańa buyrıq. Tests: `portal/tests/rls/106-orders-more-kinds.sql`, `portal/tests/unit/orders_kinds_test.js`, `portal/tests/ui/check_orders.py`.
 
 ## 2026-12-17 (11): Orders: 26 more kinds with ready texts, new letterhead with the state emblem
