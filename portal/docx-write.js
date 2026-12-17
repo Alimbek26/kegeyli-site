@@ -6,6 +6,7 @@
 //   { letterhead: { png: Uint8Array, lines: [[runs]...] } }   (logo left, text right, double rule under it)
 //   { rule: true }   { pageBreak: true }
 //   { xml: '<w:p>…</w:p>' } ready-made Word XML (orders-doc.js); pictures for it: option images: { rIdX: Uint8Array (png) }
+// option footer: ready Word XML at the foot of every page (its pictures come from images too); option margins: { top, right, bottom, left } in twips
 // Sizes in points; widths in twips (1 cm = 567). Text is escaped here.
 (function () {
   const enc = new TextEncoder();
@@ -74,7 +75,7 @@
       + '<w:p><w:pPr><w:pBdr><w:bottom w:val="double" w:sz="6" w:space="1" w:color="0B5F78"/></w:pBdr><w:spacing w:after="240"/></w:pPr></w:p>';
   }
 
-  window.makeDocx = function ({ font = 'Times New Roman', size = 12, blocks = [], title = '', images = {}, margins = null }) {
+  window.makeDocx = function ({ font = 'Times New Roman', size = 12, blocks = [], title = '', images = {}, margins = null, footer = null }) {
     let png = null;
     const body = blocks.map(b => {
       if (b.letterhead) { png = b.letterhead.png || null; return letterhead(b.letterhead); }
@@ -86,7 +87,7 @@
     }).join('');
     const doc = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
       + '<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing">'
-      + `<w:body>${body}<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="${margins?.top ?? 1134}" w:right="851" w:bottom="${margins?.bottom ?? 1134}" w:left="1418" w:header="567" w:footer="567" w:gutter="0"/></w:sectPr></w:body></w:document>`;
+      + `<w:body>${body}<w:sectPr>${footer ? '<w:footerReference w:type="default" r:id="rIdFooter"/>' : ''}<w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="${margins?.top ?? 1134}" w:right="${margins?.right ?? 851}" w:bottom="${margins?.bottom ?? 1134}" w:left="${margins?.left ?? 1418}" w:header="567" w:footer="${footer ? 340 : 567}" w:gutter="0"/></w:sectPr></w:body></w:document>`;
     const styles = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">'
       + `<w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="${x(font)}" w:hAnsi="${x(font)}" w:cs="${x(font)}" w:eastAsia="${x(font)}"/><w:sz w:val="${hp(size)}"/><w:szCs w:val="${hp(size)}"/><w:lang w:val="uz-Latn-UZ"/></w:rPr></w:rPrDefault>`
       + '<w:pPrDefault><w:pPr><w:spacing w:after="120" w:line="276" w:lineRule="auto"/></w:pPr></w:pPrDefault></w:docDefaults>'
@@ -96,6 +97,7 @@
         + '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Default Extension="png" ContentType="image/png"/>'
         + '<Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/>'
         + '<Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/>'
+        + (footer ? '<Override PartName="/word/footer1.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.footer+xml"/>' : '')
         + '<Override PartName="/docProps/core.xml" ContentType="application/vnd.openxmlformats-package.core-properties+xml"/></Types>'],
       ['_rels/.rels', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
         + '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/>'
@@ -105,10 +107,14 @@
       ['word/_rels/document.xml.rels', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
         + '<Relationship Id="rIdStyles" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>'
         + (png ? '<Relationship Id="rIdLogo" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/logo.png"/>' : '')
+        + (footer ? '<Relationship Id="rIdFooter" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/footer" Target="footer1.xml"/>' : '')
         + Object.keys(images).map(id => `<Relationship Id="${id}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/${id}.png"/>`).join('') + '</Relationships>'],
       ['word/styles.xml', styles],
       ['word/document.xml', doc]
     ];
+    if (footer) files.push(['word/footer1.xml', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:ftr xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing">${footer}</w:ftr>`],
+      ['word/_rels/footer1.xml.rels', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
+        + Object.keys(images).filter(id => footer.includes(`"${id}"`)).map(id => `<Relationship Id="${id}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/${id}.png"/>`).join('') + '</Relationships>']);
     if (png) files.push(['word/media/logo.png', png]);
     Object.entries(images).forEach(([id, b]) => files.push([`word/media/${id}.png`, b]));
     return zip(files);
