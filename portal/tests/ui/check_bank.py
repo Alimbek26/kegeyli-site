@@ -35,7 +35,7 @@ window.__RPCFN = {
     need: a.p_parts.map(p => ({ part: p, subject: 'ma', level: p[0] === 'b' ? 'b' : 'm', lang: 'uz', places: p[0] === 'b' ? 30 : 10, ready: p[0] === 'b' ? 4 : 10, planned: p[0] === 'b' ? 30 : 10 })), ok: !a.p_parts.includes('b1'), least: 2 }),
   qx_make: () => { window.__X = 1; return 5; }, qx_delete: () => { window.__X = 0; return null; },
   qx_get: () => window.__DEMO || ({ exam: { id: 5, title: 'Sample <i>test</i>', held_on: '2026-12-25', parts: ['mam'], lang: 'uz' }, booklets: [101, 102].map(no => ({ id: no, no, b1: null, b2: null, lang: 'uz', version: no - 100, students: 2, items: Array.from({ length: 10 }, (_, i) => ({ n: 11 + i, part: 'mam', q: i, p: `${i} < ${i + 1} = ?`, o: ['1', '2', '225 000', '4'], a: i % 4 })) })),
-    sheets: ['Testova Aygúl', 'Sınaqov Bekbol', 'Úlgiyeva Zarina'].map((name, i) => ({ code: 123456 + i, seat: i + 1, class: '11-A', name, booklet: 101 + i % 2, lang: 'uz', b1: null, b2: null })) }),
+    sheets: ['Testova Aygúl', 'Sınaqov Bekbol', 'Úlgiyeva Zarina'].map((name, i) => ({ code: 123456 + i, seat: i + 1, class: '11-A', name, booklet: 101 + i % 2, lang: 'uz', b1: null, b2: null, ...(i === 2 ? { parts: ['mam', 'b1'] } : {}) })) }),
   qb_people_list: () => window.__PPL, qb_people_set: (a) => { window.__PPL = a.p_on ? [{ profile_id: a.p_profile, full_name: 'Ustazova Zarina', subject: a.p_subject, lang: a.p_lang }] : []; return null; }
 };"""
 
@@ -120,6 +120,7 @@ with sync_playwright() as pw:
                 p.click(f'[data-open={k}]'); p.wait_for_selector('.qb-paper[data-ready]', timeout=9000); fr = p.frames[-1]
                 expect(p.get_attribute('.qb-paper', 'data-ready') == str(n) and p.is_enabled('.qb-paper [data-p]'), f'{L}: {k} has {p.get_attribute(".qb-paper", "data-ready")} pages')
                 if k == 'b0': expect(fr.evaluate("document.querySelectorAll('.q').length") == 10 and '9 < 10 = ?' in fr.evaluate("document.body.innerText") and fr.evaluate("document.querySelectorAll('.end').length === 1 && !!document.querySelector('.own') && [...document.querySelectorAll('.pg')].every((p, i, a) => p.querySelector('.ft').textContent.includes('№ 5 · 25.12.2026') && p.querySelector('.pn').textContent.includes(`${i + 1}`) && p.querySelector('.pn').textContent.includes(`/ ${a.length}`))"), f'{L}: booklet questions')
+                if k == 'seats': expect(fr.evaluate("[...document.querySelectorAll('tbody tr')].map(r => r.cells[5].innerText + '/' + r.cells[6].innerText).join()") == '10/20,10/20,40/80', f'{L}: time in the seating list {fr.inner_text("body")[:200]}')
                 if k == 'keys': expect('№ 9' in fr.evaluate("document.body.innerText"), f'{L}: bank numbers on the key')
                 if k == 'sheets': expect(fr.evaluate("document.querySelectorAll('.pg:first-child circle').length") == 360 + 6, f'{L}: bubbles on the sheet')
                 if k == 'sheets' and lang == 'en': p.screenshot(path=f'{OUT}/xpaper-{width}.png')

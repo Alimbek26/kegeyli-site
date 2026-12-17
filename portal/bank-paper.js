@@ -92,7 +92,11 @@ const BP = (() => {
   function lists(doc, kind, d, tr) {
     const e = d.exam, add = (html) => { const x = doc.createElement('div'); x.className = 'pg ls'; x.innerHTML = html; doc.body.appendChild(x); };
     if (kind === 'keys') d.booklets.forEach(b => add(`<h1>${esc(tr('qb_x_keys'))}: ${b.no}</h1><p>${[e.title, fmtD(e.held_on), pack(b, b.lang), tr('qb_l_' + b.lang)].filter(Boolean).map(esc).join(' · ')}<br><b>${esc(tr('qb_x_secret'))}</b><br>${esc(tr('qb_x_keyno'))}</p><div class="ky">${ORDER.filter(p => (b.parts || e.parts).includes(p)).map(p => `<h3>${esc(secName(p, b, b.lang))}</h3>` + b.items.filter(x => x.part === p).sort((x, y) => x.n - y.n).map(x => `<span>${x.n} <b>${AB[x.a]}</b><small>№ ${x.q}</small></span>`).join('')).join('')}</div>`));
-    else for (let i = 0; i < d.sheets.length; i += 34) add(`<h1>${esc(tr('qb_x_seats'))}</h1><p>${esc(e.title)} · ${fmtD(e.held_on)}</p><table><thead><tr><th>№</th><th>${esc(tr('qb_x_name'))}</th><th>${esc(tr('qb_x_class'))}</th><th>${esc(w('no', 'uz'))}</th><th>${esc(tr('qb_x_sheetno'))}</th><th>${esc(tr('qb_x_sign'))}</th></tr></thead><tbody>${d.sheets.slice(i, i + 34).map(s => `<tr><td>${s.seat}</td><td>${esc(s.name)}</td><td>${esc(s.class)}</td><td><b>${s.booklet}</b></td><td>${s.code}</td><td style="width:34mm"></td></tr>`).join('')}</tbody></table>`);
+    else {   // seating list: how long each student writes (a student with certificates sits fewer parts and gets less time)
+      const own = (s) => s.parts || e.parts, by = new Map(); d.sheets.forEach(s => { const m = minutes(own(s)); by.set(m, (by.get(m) || 0) + 1); });
+      const sum = [...by].sort((a, b) => a[0] - b[0]).map(([m, n]) => tr('qb_x_time1', { m, n })).join(' · ');
+      for (let i = 0; i < d.sheets.length; i += 32) add(`<h1>${esc(tr('qb_x_seats'))}</h1><p>${esc(e.title)} · ${fmtD(e.held_on)}<br><b>${esc(sum)}</b></p><table><thead><tr><th>№</th><th>${esc(tr('qb_x_name'))}</th><th>${esc(tr('qb_x_class'))}</th><th>${esc(w('no', 'uz'))}</th><th>${esc(tr('qb_x_sheetno'))}</th><th>${esc(tr('qb_x_qs'))}</th><th>${esc(tr('qb_x_min'))}</th><th>${esc(tr('qb_x_sign'))}</th></tr></thead><tbody>${d.sheets.slice(i, i + 32).map(s => `<tr><td>${s.seat}</td><td>${esc(s.name)}</td><td>${esc(s.class)}</td><td><b>${s.booklet}</b></td><td>${s.code}</td><td>${total(own(s))}</td><td><b>${minutes(own(s))}</b></td><td style="width:30mm"></td></tr>`).join('')}</tbody></table>`);
+    }
   }
   // preview over the page, with a Print button. kind: booklet (d.one = booklet) | sheets | keys | seats
   async function open(kind, d, tr) {
