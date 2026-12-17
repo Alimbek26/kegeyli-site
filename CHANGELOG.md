@@ -11,7 +11,7 @@ Newest first. Each entry: what changed, and how to check it yourself.
 - Staff orders are seen only by the admin who wrote them, the director and the HR specialist (if they are admins), and have their own numbers. The public check page only says "staff order".
 - Only the class transfer changes student records. Admission, leaving, promotion and graduation orders are papers: the page reminds you to change the Students page yourself.
 - The texts are samples, not official forms: a Karakalpak teacher, the HR specialist and the director should read them. Labour Code articles are left empty on purpose.
-- Database: `portal/sql/105-orders-kinds.sql` (run it before the pages go live).
+- Database: `portal/sql/105-orders-kinds.sql` (already run).
 - **How to check:** portal → Buyrıqlar → Jańa buyrıq → "Klass basshıları". Tests: `portal/tests/rls/105-orders-kinds.sql`, `portal/tests/unit/orders_kinds_test.js`, `portal/tests/ui/check_orders.py`.
 
 ## 2026-12-17 (10): Orders: direction, date of the parent's application, application printed first
