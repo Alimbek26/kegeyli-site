@@ -1,0 +1,5 @@
+-- Tests for 100-more-universities-3.sql (after 99's tests).
+reset role;
+select public.test_ok((select count(*) = 18 from public.universities where info_checked_on = '2026-12-17' and name in ('Massachusetts Institute of Technology (MIT)','Harvard University','Princeton University','Yale University','Dartmouth College','Brown University','Stanford University','University of Notre Dame','Amherst College','Bowdoin College','Williams College','Swarthmore College','Washington and Lee University','Grinnell College','Macalester College','Minerva University','Yonsei University, Underwood International College','SolBridge International School of Business (Woosong University)')), 'another eighteen universities, none twice');
+select public.test_ok(not exists (select 1 from public.universities where deadline is not null and info_checked_on is null and name <> 'Test Info University'), 'every ready-made deadline has the day it was checked');
+select public.test_ok(not exists (select 1 from public.universities where docs is not null and jsonb_typeof(docs) <> 'array'), 'documents are lists');

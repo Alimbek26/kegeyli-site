@@ -217,6 +217,7 @@ Object.assign(TR, {
   un_co_lt: L('Litva', 'Lithuania', 'Litva', 'Литва'),
   un_co_ee: L('Estoniya', 'Estonia', 'Estoniya', 'Эстония'),
   un_co_az: L('Ázerbayjan', 'Azerbaijan', 'Ozarbayjon', 'Азербайджан'),
+  un_co_us: L('AQSH', 'United States', 'AQSH', 'США'),
   // letters
   un_l_request: L('Usınıs xatın soraw', 'Ask for a letter', 'Tavsiyanoma so‘rash', 'Попросить рекомендацию'),
   un_l_teacher: L('Muǵallim', 'Teacher', 'O‘qituvchi', 'Учитель'),

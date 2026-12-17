@@ -2,6 +2,16 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-17 (2): University finder: 18 more universities, 16 of them in the United States
+- New in the finder: MIT, Harvard, Princeton, Yale, Dartmouth, Brown, Stanford, Notre Dame, Amherst, Bowdoin, Williams, Swarthmore, Washington and Lee,
+  Grinnell, Macalester, Minerva (United States); Yonsei UIC and SolBridge (South Korea). 94 universities in the list now.
+- Why these American ones: all but Minerva say they cover the full need of every admitted foreign student. Most have a deadline from 1 to 15 January.
+- The notes say which ones require SAT or ACT (MIT, Harvard, Stanford, Yale, Brown). Where the page was not read the note says "check on the site".
+- Left out: Berea College (fully funded, but the deadline for foreign students was 30 November: good for next year) and Asian University for Women
+  (asks for 12 years of school).
+- New country name (AQSH). Database: `portal/sql/100-more-universities-3.sql` (rows only; already run).
+- **How to check:** Universities → Universitet izlew → Mámleket → AQSH: 16 universities. Tests: `portal/tests/rls/100-more-universities-3.sql` (in run.sh).
+
 ## 2026-12-17 (1): University finder: 18 more universities
 - New in the finder: Carnegie Mellon, Georgetown and Northwestern in Qatar; CUHK, CityUHK, PolyU, EdUHK (Hong Kong); Vilnius University, VILNIUS TECH,
   KTU, VMU (Lithuania); TalTech (Estonia); Nagoya (Japan); UCA (Kyrgyzstan); ADA (Azerbaijan); Özyeğin (Türkiye); WIUT and Central Asian University in
