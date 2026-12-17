@@ -112,7 +112,7 @@ function viewText(o, kind) {
   $('xAckAdd').onclick = () => { S.ack.push(['', '']); drawAck(); $('xAck').lastElementChild.querySelector('input').focus(); };
   // people from the lists: a person goes into the first row that has no name yet, else into a new row
   const iName = S.head.findIndex(h => /F\.A\.Á\./.test(h)), iJob = S.head.findIndex(h => /awazımı$/.test(h)), iCls = S.head.findIndex(h => /^(Házirgi )?klası$/i.test(h));
-  const put = (name, job, cl) => { if (S.rows.some(r => r[iName] === name) && !/^(class_heads|method_groups|duty|clubs|olympiad|exam|labour_safety|fire_safety)$/.test(kind)) return;
+  const put = (name, job, cl) => { if (S.rows.some(r => r[iName] === name) && !/^(class_heads|method_groups|duty|clubs|olympiad|exam|labour_safety|fire_safety|lesson_replace|seal_archive|civil_protection)$/.test(kind)) return;
     let r = S.rows.find(r => !r[iName]); if (!r) S.rows.push(r = S.head.map(() => '')); r[iName] = name; if (iJob >= 0 && job) r[iJob] = job; if (iCls >= 0 && cl) r[iCls] = cl; };
   bindPicker('p', K.who, (l) => { l.forEach(p => put(p.name, p.job, p.cls)); drawRows(); });
   bindPicker('a', 'staff', (l) => { l.forEach(p => { if (S.ack.some(r => r[1] === p.name)) return; let r = S.ack.find(r => !r[0] && !r[1]); if (!r) S.ack.push(r = ['', '']); r[0] = p.job; r[1] = p.name; }); drawAck(); });
