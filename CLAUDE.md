@@ -418,6 +418,12 @@ the database schema or deleting data. Never commit secrets. Keep CHANGELOG.md up
   attendance) at every build (`_fetch` → `_merge`, joined by date with photos/attended/files/done of `SEMINARS`; saved copy `_src/data/seminars.json`), `live()`
   updates topics on the open page. Schedule and topics are edited in the portal only. Test `check_seminars_site.py` (needs a build).
   Tests `portal/tests/rls/101-seminars.sql`, `portal/tests/ui/check_seminars.py`. Next (one at a time): outside seminars, reminders, QR check-in, yearly report.
+- **Orders** (17 Dec 2026, part 1 = class transfer): portal `orders.html`/`orders.js` (labels `orders-i18n.js`, prefix `or_`; styles `orders.css`, prefix `or-`; switch
+  `FEATURES.orders`; admins only), papers `orders-doc.js` (`ORD`: one list of blocks → `toPdf` with pdf-lib and `toWord` with `docx-write.js` `xml`/`images`; always
+  Karakalpak), database `portal/sql/103-orders.sql`: `ord_orders` has no grants, only functions. draft → `ord_issue` (number, date, code) → `ord_sign` (scan, purpose
+  `student-docs`; calls `move_students` in the same step) | `ord_cancel`. Limit 24 = `ord_limit()`. Parents' names are never sent to the database. Public
+  `ord_verify()` → `_src/orderverify.py` (verify/order/, alias `ODV`, reuses `lv-` styles), never a name or class. Legal texts: `order()` in orders-doc.js AND
+  `or_law*` labels (with the date they were checked). A new kind = the check on `ord_orders.kind` + `or_k_*` + a new block list. Test `portal/tests/ui/check_orders.py`.
 - **Ped keńes** (pedagogical council, 16 Dec 2026, part 1): portal `pedkenes.html`/`pedkenes.js` (labels `pedkenes-i18n.js`, prefix `pk_`; words of
   the minutes `PKM` kaa/uz; styles `pedkenes.css`, prefix `pk-`; switch `FEATURES.pedkenes`), database `portal/sql/94-pedkenes.sql`: tables `pk_*` have no
   grants, only functions. Writers `pk_can_manage()` = admins, director (`task_level`), secretary (`pk_settings.secretary_slug`). Staff read through
