@@ -10,7 +10,7 @@ Newest first. Each entry: what changed, and how to check it yourself.
 - The portal checks: same grade, at most 24 students, a number is used once a year, no date in the future; it warns when the order date has passed.
 - Parents' names are only printed, not saved. Cancelled orders stay in the register. ERP is not updated by the portal.
 - Legal basis on the paper: Regulation No. 2684 items 7-10, decision No. 233 item 28 (looked up on 17.12.2026; look again on lex.uz from time to time).
-- Database: `portal/sql/103-orders.sql` (**not run yet: run it before or right after merging**, the page shows an error without it).
+- Database: `portal/sql/103-orders.sql` (already run).
 - **How to check:** portal → Buyrıqlar → Jańa buyrıq. Tests: `portal/tests/rls/103-orders.sql` (in run.sh), `portal/tests/ui/check_orders.py`.
 
 ## 2026-12-17 (5): Seminar pages on the website follow the portal
