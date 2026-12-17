@@ -424,7 +424,11 @@ the database schema or deleting data. Never commit secrets. Keep CHANGELOG.md up
   `student-docs`; calls `move_students` in the same step) | `ord_cancel`. Limit 24 = `ord_limit()`. Parents' names are never sent to the database. Public
   `ord_verify()` → `_src/orderverify.py` (verify/order/, alias `ODV`, reuses `lv-` styles), never a name or class. Legal texts: `order()` in orders-doc.js AND
   `or_law*` labels (with the date they were checked). `portal/sql/104-orders-application.sql` replaces `ord_save`/`ord_issue` (re-run after 103): `data.track` exact | natural,
-  `pupils[].applied`; `due()` in orders.js = one working day, Sundays only. A new kind = the check on `ord_orders.kind` + `or_k_*` + a new block list. Test `portal/tests/ui/check_orders.py`.
+  `pupils[].applied`; `due()` in orders.js = one working day, Sundays only. Test `portal/tests/ui/check_orders.py`.
+  All other kinds (17 Dec 2026): `portal/sql/105-orders-kinds.sql` (replaces ord_home/_issue/_reopen/_sign/_cancel/_delete/_verify: re-run after 103 or 104), ready drafts
+  `portal/orders-kinds.js` (`ORK.LIST`, plain data), form `viewText` in orders.js, saved by `ord_text_save`, paper `ORD.textOrder`. "__" in the text = empty place, no number is given.
+  `staff_*` kinds: `ord_sees()` (writer, director, HR specialist), own number series. Only class_transfer moves pupils. A new kind = entry in `ORK.LIST` + the check in sql/105 + `or_k_*` + `k_*` in
+  orderverify.py (`tests/unit/orders_kinds_test.js` checks all four). Letterhead: state emblem `files/gerb/gerb-uz.png` (never redraw it), no school logo beside it; `HEAD`/`ADDR` in orders-doc.js.
 - **Ped keńes** (pedagogical council, 16 Dec 2026, part 1): portal `pedkenes.html`/`pedkenes.js` (labels `pedkenes-i18n.js`, prefix `pk_`; words of
   the minutes `PKM` kaa/uz; styles `pedkenes.css`, prefix `pk-`; switch `FEATURES.pedkenes`), database `portal/sql/94-pedkenes.sql`: tables `pk_*` have no
   grants, only functions. Writers `pk_can_manage()` = admins, director (`task_level`), secretary (`pk_settings.secretary_slug`). Staff read through

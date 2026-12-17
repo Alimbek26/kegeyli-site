@@ -1,5 +1,5 @@
 # "Check an order" (verify/order/), 4 languages. Reached from the QR code on a director's order (portal/orders.html).
-# The answer comes from ord_verify() (portal/sql/103-orders.sql): number, date, kind, how many pupils it is about, signed or not.
+# The answer comes from ord_verify() (portal/sql/105-orders-kinds.sql): number, date, kind (a staff order only says "staff"), how many pupils, signed or not.
 # Never shown: a pupil's, parent's or teacher's name, or a class. An order without a signed copy in the portal is NOT called valid.
 import json
 from certdesk import supabase
@@ -32,6 +32,26 @@ T = {
  "invalid_h": LV.T["invalid_h"], "invalid_p": LV.T["invalid_p"], "error_h": LV.T["error_h"], "error_p": LV.T["error_p"],
  "no": L("Buyrıq nomeri", "Order number", "Buyruq raqami", "Номер приказа"), "date": L("Sánesi", "Date", "Sanasi", "Дата"), "kind": L("Mazmunı", "Subject", "Mazmuni", "Содержание"),
  "k_class_transfer": L("Parallel klasqa ótkeriw", "Transfer to a parallel class", "Parallel sinfga o‘tkazish", "Перевод в параллельный класс"),
+ "k_pupil_admit": L("Mektepke qabıl etiw", "Admission to the school", "Maktabga qabul qilish", "Приём в школу"),
+ "k_pupil_leave": L("Mektepten shıǵarıw (ketiw)", "Leaving the school", "Maktabdan chiqarish (ketish)", "Выбытие из школы"),
+ "k_pupil_promote": L("Keyingi klasqa ótkeriw", "Moving up to the next class", "Keyingi sinfga o‘tkazish", "Перевод в следующий класс"),
+ "k_pupil_graduate": L("Mektepti pitkeriw", "Graduation", "Maktabni bitirish", "Выпуск"),
+ "k_staffing": L("Shtat kestesi", "Staffing table", "Shtat jadvali", "Штатное расписание"),
+ "k_special_classes": L("Qánigelestirilgen klasslar", "Specialized classes", "Ixtisoslashtirilgan sinflar", "Специализированные классы"),
+ "k_lesson_time": L("Sabaq waqtın ózgertiw", "Change of lesson times", "Dars vaqtini o‘zgartirish", "Изменение времени уроков"),
+ "k_class_heads": L("Klass basshıları", "Class teachers", "Sinf rahbarlari", "Классные руководители"),
+ "k_method_groups": L("Metodbirlespeler", "Subject groups", "Metodbirlashmalar", "Методобъединения"),
+ "k_duty": L("Náwbetshilik", "Duty list", "Navbatchilik", "Дежурство"),
+ "k_workload": L("Oqıw júklemesi (tarifikaciya)", "Teaching load", "O‘quv yuklamasi (tarifikatsiya)", "Учебная нагрузка (тарификация)"),
+ "k_commission": L("Komissiya dúziw", "Commission", "Komissiya tuzish", "Создание комиссии"),
+ "k_clubs": L("Dógerekler", "Clubs", "To‘garaklar", "Кружки"),
+ "k_olympiad": L("Pán olimpiadası", "Subject olympiad", "Fan olimpiadasi", "Предметная олимпиада"),
+ "k_exam": L("Imtixanlar", "Exams", "Imtihonlar", "Экзамены"),
+ "k_event": L("Sayaxat yamasa ilaj", "Trip or event", "Sayohat yoki tadbir", "Поездка или мероприятие"),
+ "k_labour_safety": L("Miynetti qorǵaw", "Labour protection", "Mehnat muhofazasi", "Охрана труда"),
+ "k_fire_safety": L("Órt qáwipsizligi", "Fire safety", "Yong‘in xavfsizligi", "Пожарная безопасность"),
+ "k_general": L("Mektep jumısı boyınsha buyrıq", "Order on school work", "Maktab ishi bo‘yicha buyruq", "Приказ по деятельности школы"),
+ "k_staff": L("Xızmetkerler boyınsha buyrıq", "Staff order", "Xodimlar bo‘yicha buyruq", "Приказ по личному составу"),
  "n": L("Oqıwshılar sanı", "Number of students", "O‘quvchilar soni", "Число учеников"), "c_on": L("Biykarlanǵan sánesi", "Cancelled on", "Bekor qilingan sana", "Дата отмены"),
  "ask": L("Sorawıńız bar ma?", "Questions?", "Savolingiz bormi?", "Есть вопросы?"),
 }
