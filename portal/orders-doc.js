@@ -15,7 +15,13 @@ const ORD = (() => {
   const ABL = ['dan', 'dan', 'tan', 'den', 'dan', 'nan', 'den', 'tan', 'den', 'den', 'den', 'den'];
   const from = (d) => day(d) + ABL[+String(d).slice(5, 7) - 1];
   const to_ = (n) => n + (/[ptkqsfxchv]$/i.test(n) ? (front(n) ? 'ke' : 'qa') : front(n) ? 'ge' : 'ǵa');   // Uteniyazovqa, Nizamatdinovaǵa
-  const init = (n) => { const w = String(n || '').trim().split(/\s+/); return w.length > 1 ? `${w[1][0]}.${NB}${w[0]}` : w[0] || ''; };   // "Sarsenbaev Daniyar" → D. Sarsenbaev
+  // "Sarsenbaev Daniyar", "Nurnazar Uteniyazov", "Feruza Nizamatdinova Usnatdinovna" → D. Sarsenbaev, N. Uteniyazov, F. Nizamatdinova:
+  // the records have both orders, so the surname is found by its ending (else the first word); a patronymic is never the first name
+  const init = (n) => {
+    const w = String(n || '').trim().split(/\s+/).filter(Boolean), k = Math.max(0, w.findIndex(x => /(ov|ev|yov|ova|eva|yova|in|ina|skiy|skaya)$/i.test(x) && x.length > 4));
+    const g = w.find((x, i) => i !== k && !/(ovich|evich|ovna|evna|ulı|uli|qızı|qizi)$/i.test(x));
+    return g ? `${g[0]}.${NB}${w[k]}` : w[k] || '';
+  };
   const b = (t) => ({ t, b: true });
 
   // opt: { director, deputy, parents: { pupilId: 'A. Atası / B. Anası' } } — the parents' names only go on the paper
