@@ -414,7 +414,9 @@ the database schema or deleting data. Never commit secrets. Keep CHANGELOG.md up
 - **Seminars** (Professional Development Day, 17 Dec 2026, part 1): portal `seminars.html`/`seminars.js` (labels `seminars-i18n.js`, prefix `sem_`; styles
   `seminars.css`, prefix `sem-`; switch `FEATURES.seminars`), database `portal/sql/101-seminars.sql`: tables `sem_*` have no grants, only functions. Managers
   `sem_can_manage()` = admins + director; the trainer saves only topic/about/files (`sem_save`). No attendance rows = "not entered", never "absent".
-  Files: purpose `seminars` (private, staff read). The website still uses `_src/seminars.py`: a change must be made in both until they are connected.
+  Files: purpose `seminars` (private, staff read). Website: `_src/seminars.py` reads `sem_public()` (sql/102, no files, guests or
+  attendance) at every build (`_fetch` → `_merge`, joined by date with photos/attended/files/done of `SEMINARS`; saved copy `_src/data/seminars.json`), `live()`
+  updates topics on the open page. Schedule and topics are edited in the portal only. Test `check_seminars_site.py` (needs a build).
   Tests `portal/tests/rls/101-seminars.sql`, `portal/tests/ui/check_seminars.py`. Next (one at a time): outside seminars, reminders, QR check-in, yearly report.
 - **Ped keńes** (pedagogical council, 16 Dec 2026, part 1): portal `pedkenes.html`/`pedkenes.js` (labels `pedkenes-i18n.js`, prefix `pk_`; words of
   the minutes `PKM` kaa/uz; styles `pedkenes.css`, prefix `pk-`; switch `FEATURES.pedkenes`), database `portal/sql/94-pedkenes.sql`: tables `pk_*` have no

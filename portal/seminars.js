@@ -164,6 +164,7 @@ function viewOne() {
       <section class="card sem-card"><h2>${esc(t('sem_about_h'))}</h2>
       ${w ? `<form id="semForm" novalidate><div><label for="semTopic">${esc(t('sem_topic'))}</label><input id="semTopic" maxlength="300" value="${esc(S.topic)}">${S.topic_tr ? `<p class="muted sem-small">${esc(t('sem_tr_note'))}</p>` : ''}</div>
         <div><label for="semAbout">${esc(t('sem_about'))}</label><textarea id="semAbout" rows="6" maxlength="3000" placeholder="${esc(t('sem_about_ph'))}">${esc(S.about)}</textarea></div>
+        <p class="muted sem-small">${icon('globe', 14)} ${esc(t('sem_public_note'))}</p>
         <div><button type="submit" class="btn" id="semSave">${esc(t('sem_save'))}</button></div></form>`
       : `<p class="${S.about ? 'sem-pre' : 'muted'}">${esc(inLang(S, 'about') || t('sem_noabout'))}</p>`}</section>
       <section class="card sem-card"><h2>${esc(t('sem_files'))}</h2><div id="semFiles"></div>

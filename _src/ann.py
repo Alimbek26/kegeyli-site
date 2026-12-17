@@ -49,7 +49,7 @@ def _seminars():
                 else:
                     ns.append(shown(w, lg))
             return ", ".join(ns)
-        tm = SM.TIME
+        tm = SM.stime(sm)
         dd = [f"{_WD[0][5]}, {d.day}-{_MONG[0][d.month-1]}", f"Saturday {d.day} {_MONG[1][d.month-1]}", f"{_WD[2][5]}, {d.day}-{_MONG[2][d.month-1]}", f"Суббота, {d.day} {_MONG[3][d.month-1]}"]
         sj = [SM.subj_name(sm["subj"], k) for k in range(4)]
         tp = [SM.topic(sm, k) for k in range(4)]
@@ -61,7 +61,7 @@ def _seminars():
                 f"Kasbiy rivojlanish kuni: {nm[2]} ({sj[2].lower()}) hamkasblari uchun seminar o‘tkazadi{top[2]}. Barcha o‘qituvchilarni soat {tm} ga taklif qilamiz.",
                 f"День профессионального развития: {nm[3]} ({sj[3].lower()}) проведёт семинар для коллег{top[3]}. Приглашаем всех учителей к {tm}.")
         fri = d - _dt.timedelta(days=1)
-        out.append(dict(id="seminar-" + sm["date"], kind="event", start=f"{fri.isoformat()} {SEM_FROM}", end=f"{d.isoformat()} {SEM_TO}", bar=True,
+        out.append(dict(id="seminar-" + sm["date"] + (f"-{sm['n']}" if sm.get("n") else ""), kind="event", start=f"{fri.isoformat()} {SEM_FROM}", end=f"{d.isoformat()} {SEM_TO}", bar=True,
                         link=SM.psub(sm), title=title, text=text, nosoon=True))
         if len(out) == 2:
             break
