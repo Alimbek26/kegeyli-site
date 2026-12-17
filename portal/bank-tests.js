@@ -9,28 +9,34 @@ async function viewTests() {
   hydrateIcons($('view'));
 }
 const sumLine = (parts) => t('qb_x_sum', { q: BP.total(parts), m: BP.minutes(parts), p: BP.num(BP.maxPts(parts)) });
-const grpName = (g) => [[g.b1, g.b2].filter(Boolean).map(sName).join(' + '), lName(g.lang)].filter(Boolean).join(' · ');
+// "Maths + Physics · maths, history": the blocks by subject, the compulsory ones by name (only when some students have less than the whole test)
+const grpName = (g, all) => [[g.b1 && (all && !g.b2 && all.includes('b2') ? `${t('qb_rs_b1')}: ${sName(g.b1)}` : sName(g.b1)), g.b2 && (all && !g.b1 && all.includes('b1') ? `${t('qb_rs_b2')}: ${sName(g.b2)}` : sName(g.b2))].filter(Boolean).join(' + '),
+  g.parts && all && g.parts.length < all.length ? g.parts.filter(p => p[0] !== 'b').map(p => t('qb_rs_' + p)).join(', ') : '', lName(g.lang)].filter(Boolean).join(' · ');
+const certTxt = (certs) => Object.entries(certs || {}).map(([k, c]) => `${t('qb_rs_' + k)} ${BP.num(c.p)}${c.l ? ` (${c.l})` : ''}${c.s ? '' : ' · ' + t('qb_c_sits')}`).join('; ');
 async function newTest() {
   if (!CLS) { const { data, error } = await sb.from('classes').select('id, name, grade, letter, year_id').order('grade').order('letter'); if (error) throw error;
     const yr = (data || []).map(c => c.year_id).sort().pop(); CLS = (data || []).filter(c => c.year_id === yr && c.grade >= 9); }
   const d0 = new Date(Date.now() + 5 * 36e5).toISOString().slice(0, 10);   // Tashkent day
-  XF = { classes: [], parts: ['mam'], lang: 'uz', ok: false };
+  XF = { classes: [], parts: ['mam'], lang: 'uz', mode: 'all', certs: null };
   const d = document.createElement('dialog'); d.className = 'qb-dlg qb-xdlg';
   d.innerHTML = `<form novalidate><h2>${esc(t('qb_x_new'))}</h2><div class="qb-f2"><label>${esc(t('qb_x_title'))}<input name="nm" maxlength="120" value="${esc(t('qb_x_title_d'))}"></label><label>${esc(t('qb_x_date'))}<input name="dt" type="date" value="${d0}"></label></div>
     <fieldset><legend>${esc(t('qb_x_classes'))}</legend><div class="qb-chips">${CLS.map(c => `<button type="button" class="chip" data-c="${c.id}" aria-pressed="false">${esc(c.name)}</button>`).join('')}</div></fieldset>
     <fieldset><legend>${esc(t('qb_x_parts'))}</legend><div class="qb-chips">${BP.ORDER.map(p => `<button type="button" class="chip${p === 'mam' ? ' on' : ''}" data-p="${p}" aria-pressed="${p === 'mam'}">${esc(t('qb_p_' + p))}</button>`).join('')}</div></fieldset>
     <div class="qb-f2 even"><label>${esc(t('qb_x_lang'))}<select name="lg"><option value="">${esc(t('qb_x_own'))}</option>${['uz', 'kaa', 'ru'].map(l => `<option value="${l}"${l === 'uz' ? ' selected' : ''}>${esc(lName(l))}</option>`).join('')}</select></label>
       <label>${esc(t('qb_x_vers'))}<select name="vr">${[1, 2, 3, 4, 5, 6].map(n => `<option${n === 4 ? ' selected' : ''}>${n}</option>`).join('')}</select><small class="muted">${esc(t('qb_x_vers_p'))}</small></label></div>
+    <label>${esc(t('qb_c_mode'))}<select name="cm">${['all', 'full', 'none'].map(m => `<option value="${m}">${esc(t(m === 'all' ? 'qb_c_mode_all' : 'qb_c_' + m))}</option>`).join('')}</select><small class="muted" id="xCm"></small></label>
     <div id="xLook" aria-live="polite"></div><p class="ask-err" hidden></p><div class="dlg-actions"><button type="button" class="btn ghost" data-close>${esc(t('cancel'))}</button><button class="btn" data-ok disabled>${esc(t('qb_x_make'))}</button></div></form>`;
   document.body.appendChild(d); d.addEventListener('close', () => d.remove()); d.querySelector('[data-close]').onclick = () => d.close();
   const f = d.querySelector('form'), E = f.elements, ok = d.querySelector('[data-ok]'), er = d.querySelector('.ask-err'); let seq = 0;
   const look = async () => {
-    const my = ++seq, box = d.querySelector('#xLook'); ok.disabled = true; er.hidden = true; XF.lang = E.lg.value;
+    const my = ++seq, box = d.querySelector('#xLook'); ok.disabled = true; er.hidden = true; XF.lang = E.lg.value; XF.mode = E.cm.value; d.querySelector('#xCm').textContent = XF.mode === 'none' ? '' : t('qb_c_rule', { d: fmtDate(BC.day()) });
     if (!XF.classes.length || !XF.parts.length) { box.innerHTML = `<p class="qb-note">${esc(t('qb_x_pick'))}</p>`; return; }
     try {
-      const r = await rpc('qx_check', { p_classes: XF.classes, p_parts: XF.parts, p_lang: XF.lang || null }); if (my !== seq) return;
+      if (XF.mode !== 'none') { await BC.load(XF.classes); if (my !== seq) return; }
+      const certs = BC.build(XF.classes, XF.parts, XF.lang, XF.mode), r = await rpc('qx_check', { p_classes: XF.classes, p_parts: XF.parts, p_lang: XF.lang || null, p_certs: certs }); if (my !== seq) return; XF.certs = certs;
       const miss = r.need.filter(n => n.ready < n.places || n.planned !== n.places), few = r.ok && r.least < +E.vr.value;
-      box.innerHTML = `<div class="qb-look"><p><b>${esc(t('qb_x_st', { n: r.students }))}</b> · ${esc(sumLine(XF.parts))}</p>${r.groups.length > 1 || r.groups.some(g => g.b1 || g.b2) ? `<ul>${r.groups.map(g => `<li>${esc(grpName(g))}: ${g.n}</li>`).join('')}</ul>` : ''}</div>
+      box.innerHTML = `<div class="qb-look"><p><b>${esc(t('qb_x_st', { n: r.students }))}</b> · ${esc(sumLine(XF.parts))}</p>${r.groups.length > 1 || r.groups.some(g => g.b1 || g.b2) ? `<details class="qb-out"${r.groups.length < 7 ? ' open' : ''}><summary>${esc(t('qb_x_groups'))} (${r.groups.length})</summary><ul>${r.groups.map(g => `<li>${esc(grpName(g, XF.parts))}: ${g.n}</li>`).join('')}</ul></details>` : ''}</div>
+        ${r.skip?.length ? `<details class="qb-out"><summary>${esc(t('qb_c_n', { n: r.skip.length }))}</summary>${r.skip.map(o => `<div><b>${esc(o.name)}</b> · ${esc(o.class)}${o.free ? ` <span class="qb-tag">${esc(t('qb_c_free'))}</span>` : ''}<br><span class="muted">${esc(certTxt(o.certs))}</span></div>`).join('')}</details>` : ''}
         ${miss.length ? `<div class="qb-fixn col"><b>${esc(t('qb_x_miss'))}</b>${miss.map(n => `<span>${esc(t('qb_p_' + n.part))}${n.level === 'b' ? ': ' + esc(sName(n.subject)) : ''}, ${esc(lName(n.lang))}: ${esc(t('qb_x_miss1', { a: n.ready, b: n.places }))}</span>`).join('')}</div>` : ''}
         ${few ? `<p class="qb-note">${esc(t('qb_x_few', { n: r.least }))}</p>` : ''}
         ${r.out.length ? `<details class="qb-out"><summary>${esc(t('qb_x_out', { n: r.out.length }))}</summary><p class="muted small">${esc(t('qb_x_fixplan'))}</p>${r.out.map(o => `<div>${esc(o.name)} · ${esc(o.class)} <span class="muted">${esc(t('qb_x_w_' + o.why))}</span></div>`).join('')}</details>` : ''}`;
@@ -39,23 +45,26 @@ async function newTest() {
   };
   const tog = (list, v, b) => { const i = list.indexOf(v); i < 0 ? list.push(v) : list.splice(i, 1); b.classList.toggle('on', i < 0); b.setAttribute('aria-pressed', i < 0); look(); };
   d.querySelectorAll('[data-c]').forEach(b => { b.onclick = () => tog(XF.classes, +b.dataset.c, b); }); d.querySelectorAll('[data-p]').forEach(b => { b.onclick = () => tog(XF.parts, b.dataset.p, b); });
-  E.lg.onchange = look; E.vr.onchange = look;
+  E.lg.onchange = look; E.vr.onchange = look; E.cm.onchange = look;
   f.onsubmit = async (e) => { e.preventDefault(); if (ok.disabled) return; if (E.nm.value.trim().length < 3 || !E.dt.value) { er.textContent = t('qb_e_fields'); er.hidden = false; return; } ok.disabled = true;
-    try { const id = await rpc('qx_make', { p_title: E.nm.value.trim(), p_date: E.dt.value, p_classes: XF.classes, p_parts: BP.ORDER.filter(p => XF.parts.includes(p)), p_lang: XF.lang || null, p_versions: +E.vr.value }); d.close(); toast(t('saved')); location.hash = '#tests/' + id; }
+    try { const id = await rpc('qx_make', { p_title: E.nm.value.trim(), p_date: E.dt.value, p_classes: XF.classes, p_parts: BP.ORDER.filter(p => XF.parts.includes(p)), p_lang: XF.lang || null, p_versions: +E.vr.value, p_certs: XF.certs, p_mode: XF.mode }); d.close(); toast(t('saved')); location.hash = '#tests/' + id; }
     catch (x) { er.textContent = errText(x); er.hidden = false; ok.disabled = false; } };
   d.showModal(); look();
 }
 async function viewTest(id) {
   const D = await rpc('qx_get', { p_id: id }); if (!D || !D.exam) { location.hash = '#tests'; return; }
   const got = (await rpc('qx_results_list', { p_exam: id })).length;
-  const e = D.exam, B = D.booklets || [], S = D.sheets || []; D.sheets = S; D.booklets = B;
+  const e = D.exam, B = D.booklets || [], S = D.sheets || []; D.booklets = B; D.sheets = S.filter(s => s.booklet);   // D is what gets printed: without students who have nothing to sit
+  const N = D.sheets.length, own = S.filter(s => Object.keys(s.certs || {}).length), odd = B.some(b => b.parts && b.parts.length < e.parts.length);
   const item = (ic, h, p, k, extra = '') => `<div class="qb-row"><span class="qb-xi">${icon(ic, 20)}</span><span><b>${h}</b><small class="muted">${p}</small></span>${extra}<button type="button" class="btn sm" data-open="${k}">${esc(t('qb_x_open'))}</button></div>`;
   $('view').innerHTML = `<a class="qb-backl" href="#tests">${icon('arrowLeft', 15)} ${esc(t('qb_x_back'))}</a>
-    <div class="card"><h2>${esc(e.title)}</h2><p class="muted">${esc(fmtDate(e.held_on))} · ${esc(t('qb_x_st', { n: S.length }))} · ${esc(sumLine(e.parts))}<br>${esc(e.parts.map(p => t('qb_p_' + p)).join(', '))}</p></div>
+    <div class="card"><h2>${esc(e.title)}</h2><p class="muted">${esc(fmtDate(e.held_on))} · ${esc(t('qb_x_st', { n: S.length }))} · ${esc(sumLine(e.parts))}<br>${esc(e.parts.map(p => t('qb_p_' + p)).join(', '))}</p>
+      ${own.length ? `<details class="qb-out"><summary>${esc(t('qb_c_n', { n: own.length }))}</summary>${own.map(s => `<div><b>${esc(s.name)}</b> · ${esc(s.class)}${s.booklet ? '' : ` <span class="qb-tag">${esc(t('qb_c_free'))}</span>`}<br><span class="muted">${esc(certTxt(s.certs))}</span></div>`).join('')}</details>` : ''}</div>
     <div class="card mt"><h2>${esc(t('qb_x_print_t'))}</h2>
-      ${B.map((b, i) => item('book', esc(t('qb_x_book', { n: b.no })), esc([grpName(b), t('qb_x_copies', { n: b.students })].filter(Boolean).join(' · ')), 'b' + i)).join('')}
-      ${item('idcard', esc(t('qb_x_sheets')), esc(t('qb_x_sheets_p', { n: S.length })), 'sheets')}${item('users', esc(t('qb_x_seats')), esc(t('qb_x_seats_p')), 'seats')}${item('shield', esc(t('qb_x_keys')), esc(t('qb_x_secret')), 'keys')}</div>
-    <div class="card mt"><h2>${esc(t('qb_r_title'))}</h2><div class="qb-row"><span class="qb-xi">${icon('camera', 20)}</span><span><b>${esc(t('qb_r_of', { a: got, b: S.length }))}</b><small class="muted">${esc(t('qb_r_title_p'))}</small></span><a class="btn sm" href="#tests/${id}/scan">${esc(t('qb_x_open'))}</a></div></div>
+      ${item('book', esc(t('qb_x_all')), esc(t('qb_x_all_p', { n: N })), 'all')}
+      ${item('idcard', esc(t('qb_x_sheets')), esc(t('qb_x_sheets_p', { n: N })), 'sheets')}${item('users', esc(t('qb_x_seats')), esc(t('qb_x_seats_p')), 'seats')}${item('shield', esc(t('qb_x_keys')), esc(t('qb_x_secret')), 'keys')}
+      <details class="qb-out mt"${B.length < 7 ? ' open' : ''}><summary>${esc(t('qb_x_single', { n: B.length }))}</summary>${B.map((b, i) => item('book', esc(t('qb_x_book', { n: b.no })), esc([grpName(b, odd ? e.parts : null), t('qb_x_copies', { n: b.students })].filter(Boolean).join(' · ')), 'b' + i)).join('')}</details></div>
+    <div class="card mt"><h2>${esc(t('qb_r_title'))}</h2><div class="qb-row"><span class="qb-xi">${icon('camera', 20)}</span><span><b>${esc(t('qb_r_of', { a: got, b: N }))}</b><small class="muted">${esc(t('qb_r_title_p'))}</small></span><a class="btn sm" href="#tests/${id}/scan">${esc(t('qb_x_open'))}</a></div></div>
     <p class="qb-center"><button type="button" class="btn ghost danger" id="xDel">${esc(t('qb_x_del'))}</button></p>`;
   $('view').querySelectorAll('[data-open]').forEach(b => { b.onclick = () => { const k = b.dataset.open; (k[0] === 'b' ? BP.open('booklet', { ...D, one: B[+k.slice(1)] }, t) : BP.open(k, D, t)).catch(x => toast(errText(x), 'err')); }; });
   $('xDel').onclick = async () => { if (!(await ask((got ? t('qb_r_del_all', { n: got }) + ' ' : '') + t('qb_x_del_q'), { danger: true }))) return; try { await rpc('qx_delete', { p_id: id }); toast(t('saved')); location.hash = '#tests'; } catch (x) { toast(errText(x), 'err'); } };

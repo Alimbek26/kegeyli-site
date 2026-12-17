@@ -224,6 +224,9 @@ the database schema or deleting data. Never commit secrets. Keep CHANGELOG.md up
   **Scanning and results** (stage 3, admins only): `portal/bank-scan.js` (`#tests/<id>/scan`, loaded before bank.js), reader `bank-reader.js` (`BR`, positions from `BP.L`, runs in the worker `bank-scan-worker.js`
   with jsQR; the worker gets its `?v=` from bank-scan.js: bump all `bank*` versions together), database `portal/sql/112-dtm-results.sql` (`qx_results`; the points are worked out only in `qx_save_result` from the frozen key; photos are never stored).
   After changing the sheet or the reader run `check_bank_scan.py` (needs jsqr). Excel uses `CT_XLSX.book` from certs-xlsx.js. Next: order in the list of tests (month, class, archive), results for students.
+  **Certificates in a test** (`portal/sql/113-dtm-certs.sql`, replaces the functions of 111: never re-run 111 after it): `portal/bank-certs.js` (`BC`) works out the points ONLY with `DTM.calc` (dtm-core.js) and sends them to `qx_check`/`qx_make`
+  (`p_certs`, `p_mode` none | full | all); frozen in `qx_sheets.certs` (`p` points, `s` skips, `l` label), `qx_sheets.parts` = what the student sits, `booklet_id` null = nothing to sit. `qx_results.points` is the test only; total = + `BC.of(sheet)`.
+  Questions are picked per subject + version (`sets` in `qx_make`), `qb_questions.used_n` counts tests. `BP.open('all')` = one booklet for each student.
 - **STEM lab**: hub `_src/lab.py` (lab/, cards reuse the games `gm*` styles). Equipment catalogue `_src/stemlab.py`
   (lab/equipment/, prefix `sl`, photos in photos/stemlab/, plain list `ITEMS`). **Jet engine simulator**: `_src/jet.py`
   (lab/jet-engine/, old games/jet-engine/ redirects, prefix `je-`, only in the lab, not on the Games page; on phones `.je-thrbox` is reordered under the gauges and sticky, with mirror buttons `jeStart2`/`jeStop2`). Missions + leaderboard:
