@@ -27,6 +27,18 @@ EMPTY = ("Jańalıqlar tez arada.", "News coming soon.", "Yangiliklar tez orada.
 TG_BTN = ("Telegram kanalımız", "Our Telegram channel", "Telegram kanalimiz", "Наш Telegram-канал")
 ALL = ("Barlıq jańalıqlar", "All news", "Barcha yangiliklar", "Все новости")
 NEWS = [
+ dict(date="2026-12-12", tag="event", photo="news/seminar-2026-12-12.jpg", link="teachers/seminars/2026-12-12/",
+  link_t=("Seminar betine ótiw", "Seminar page and photos", "Seminar sahifasi va suratlari", "Страница и фотографии семинара"),
+  card=("Seminar: rus tilin oqıtıwdıń standart emes usılları", "Seminar: non-standard methods of teaching Russian", "Seminar: rus tilini o‘qitishning nostandart usullari", "Семинар: нестандартные методы обучения русскому языку"),
+  title=("Kásiplik rawajlanıw kúni: «Rus tilin oqıtıwdıń standart emes usılları»", "Professional Development Day: “Non-standard methods of teaching Russian”", "Kasbiy rivojlanish kuni: «Rus tilini o‘qitishning nostandart usullari»", "День профессионального развития: «Нестандартные методы обучения русскому языку»"),
+  text=("12-dekabr kúni Kásiplik rawajlanıw kúni sheńberinde rus tili muǵallimi Aysanem Uzaqbaeva «Rus tilin oqıtıwdıń standart emes usılları» temasında seminar-praktikum ótkerdi. Seminardıń uranı — «Ádettegi sabaqtan — janlı qarım-qatnasqa, oyınǵa hám jańalıqlarǵa».\n\n"
+        "Ol kásipleslerine rus tilin úyreniwdi qızıqlı hám túsinikli etetuǵın ámeliy usıllardı kórsetti. Muǵallimler ámeliy tapsırmalardı orınlap, jumısların taxtaǵa ildi. Seminar súwretlerin onıń betinen kóriwge boladı.",
+        "On 12 December, as part of our Professional Development Day, Russian teacher Aysanem Uzaqbaeva led a hands-on workshop on “Non-standard methods of teaching Russian”. Its motto was “From the usual lesson to live communication, play and discovery”.\n\n"
+        "She showed colleagues practical techniques that make learning Russian engaging and accessible. Teachers did practical tasks and put their work up on the board. Photos are on the seminar page.",
+        "12-dekabr kuni Kasbiy rivojlanish kuni doirasida rus tili o‘qituvchisi Aysanem Uzaqbaeva «Rus tilini o‘qitishning nostandart usullari» mavzusida seminar-praktikum o‘tkazdi. Seminar shiori — «Odatiy darsdan — jonli muloqot, o‘yin va kashfiyotlarga».\n\n"
+        "U hamkasblariga rus tilini o‘rganishni qiziqarli va tushunarli qiladigan amaliy usullarni ko‘rsatdi. O‘qituvchilar amaliy topshiriqlarni bajarib, ishlarini doskaga ilishdi. Seminar suratlarini uning sahifasida ko‘rish mumkin.",
+        "12 декабря в рамках Дня профессионального развития учитель русского языка Айсанем Узакбаева провела семинар-практикум «Нестандартные методы обучения русскому языку». Девиз семинара — «От привычного урока — к живому общению, игре и открытиям».\n\n"
+        "Она показала коллегам практические приёмы, которые делают изучение русского языка увлекательным и доступным. Учителя выполняли практические задания и вывесили свои работы на доске. Фотографии можно посмотреть на странице семинара.")),
  dict(date="2026-12-10", tag="event", photo="news/2026-12-10-vengriya/hero.jpg", focus="75% 55%",
   link="abroad/hungary/", link_t=("Stipendium Hungaricum qollanbası", "Stipendium Hungaricum guide", "Stipendium Hungaricum qo‘llanmasi", "Гид по Stipendium Hungaricum"),
   link2="events/speakers/jozsef-rozsa/", link2_t=("Elshiniń profili", "Ambassador’s profile", "Elchi profili", "Профиль посла"),

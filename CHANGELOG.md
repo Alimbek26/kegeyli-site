@@ -2,6 +2,9 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-17 (9): News post about the seminar of 12 December
+- In 4 languages, with a link to the seminar page. **How to check:** kegeyliqm.uz/news/ → the newest post.
+
 ## 2026-12-17 (8): Red error messages in the portal can be read again
 - The red box at the bottom of the page showed red words on a red background on almost every portal page. The words are white now.
 - Only the style changed (`.toast.err` in `portal/style.css`); no data and no database change.
