@@ -2,6 +2,17 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-17 (6): Orders in the portal (part 1: moving a student to a parallel class)
+- New portal page "Buyrıqlar", admins only: choose the students and the parallel class, give the order its number and date, print the parent's application
+  and the order (PDF or Word, Karakalpak, school letterhead), upload the signed copy. Only then the students move to the new class in the portal.
+- Every order has a QR code and a 12-character code. The public page verify/order/ shows the number, date, subject, number of students and whether the
+  signed copy is kept. It never shows a name or a class. Before the signed copy is uploaded it says "not confirmed yet".
+- The portal checks: same grade, at most 24 students, a number is used once a year, no date in the future; it warns when the order date has passed.
+- Parents' names are only printed, not saved. Cancelled orders stay in the register. ERP is not updated by the portal.
+- Legal basis on the paper: Regulation No. 2684 items 7-10, decision No. 233 item 28 (looked up on 17.12.2026; look again on lex.uz from time to time).
+- Database: `portal/sql/103-orders.sql` (**not run yet: run it before or right after merging**, the page shows an error without it).
+- **How to check:** portal → Buyrıqlar → Jańa buyrıq. Tests: `portal/tests/rls/103-orders.sql` (in run.sh), `portal/tests/ui/check_orders.py`.
+
 ## 2026-12-17 (5): Seminar pages on the website follow the portal
 - The schedule, trainers, time, topics and descriptions on kegeyliqm.uz/teachers/seminars/ now come from the portal page Seminarlar. A new topic or
   description shows on the open page at once (in the list and on the seminar's own page); Google titles, the calendar, teacher profiles, the weekly notice,

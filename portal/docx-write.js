@@ -5,6 +5,7 @@
 //   { table: { widths: [twips...], head: ['..'], rows: [['..']], size, align: ['left', 'right', ...] } }
 //   { letterhead: { png: Uint8Array, lines: [[runs]...] } }   (logo left, text right, double rule under it)
 //   { rule: true }   { pageBreak: true }
+//   { xml: '<w:p>…</w:p>' } ready-made Word XML (orders-doc.js); pictures for it: option images: { rIdX: Uint8Array (png) }
 // Sizes in points; widths in twips (1 cm = 567). Text is escaped here.
 (function () {
   const enc = new TextEncoder();
@@ -73,10 +74,11 @@
       + '<w:p><w:pPr><w:pBdr><w:bottom w:val="double" w:sz="6" w:space="1" w:color="0B5F78"/></w:pBdr><w:spacing w:after="240"/></w:pPr></w:p>';
   }
 
-  window.makeDocx = function ({ font = 'Times New Roman', size = 12, blocks = [], title = '' }) {
+  window.makeDocx = function ({ font = 'Times New Roman', size = 12, blocks = [], title = '', images = {}, margins = null }) {
     let png = null;
     const body = blocks.map(b => {
       if (b.letterhead) { png = b.letterhead.png || null; return letterhead(b.letterhead); }
+      if (b.xml) return b.xml;
       if (b.table) return table(b.table);
       if (b.rule) return '<w:p><w:pPr><w:pBdr><w:bottom w:val="single" w:sz="4" w:space="1" w:color="999999"/></w:pBdr><w:spacing w:after="120"/></w:pPr></w:p>';
       if (b.pageBreak) return '<w:p><w:r><w:br w:type="page"/></w:r></w:p>';
@@ -84,7 +86,7 @@
     }).join('');
     const doc = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
       + '<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing">'
-      + `<w:body>${body}<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1134" w:right="851" w:bottom="1134" w:left="1418" w:header="567" w:footer="567" w:gutter="0"/></w:sectPr></w:body></w:document>`;
+      + `<w:body>${body}<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="${margins?.top ?? 1134}" w:right="851" w:bottom="${margins?.bottom ?? 1134}" w:left="1418" w:header="567" w:footer="567" w:gutter="0"/></w:sectPr></w:body></w:document>`;
     const styles = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">'
       + `<w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="${x(font)}" w:hAnsi="${x(font)}" w:cs="${x(font)}" w:eastAsia="${x(font)}"/><w:sz w:val="${hp(size)}"/><w:szCs w:val="${hp(size)}"/><w:lang w:val="uz-Latn-UZ"/></w:rPr></w:rPrDefault>`
       + '<w:pPrDefault><w:pPr><w:spacing w:after="120" w:line="276" w:lineRule="auto"/></w:pPr></w:pPrDefault></w:docDefaults>'
@@ -102,11 +104,13 @@
         + `<dc:title>${x(title)}</dc:title><dc:creator>Kegeyli QM portal</dc:creator></cp:coreProperties>`],
       ['word/_rels/document.xml.rels', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
         + '<Relationship Id="rIdStyles" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>'
-        + (png ? '<Relationship Id="rIdLogo" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/logo.png"/>' : '') + '</Relationships>'],
+        + (png ? '<Relationship Id="rIdLogo" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/logo.png"/>' : '')
+        + Object.keys(images).map(id => `<Relationship Id="${id}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/${id}.png"/>`).join('') + '</Relationships>'],
       ['word/styles.xml', styles],
       ['word/document.xml', doc]
     ];
     if (png) files.push(['word/media/logo.png', png]);
+    Object.entries(images).forEach(([id, b]) => files.push([`word/media/${id}.png`, b]));
     return zip(files);
   };
   window.downloadBlob = function (blob, name) {

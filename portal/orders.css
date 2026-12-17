@@ -1,0 +1,61 @@
+/* Orders (orders.html, sql/103). Every class starts with or- */
+.or-page h2 { font-size: 17px; margin: 0; }
+.or-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 14px 20px; flex-wrap: wrap; margin-bottom: 18px; }
+.or-head h1 { font-size: clamp(21px, 3vw, 29px); }
+.or-head h1 .or-badge { vertical-align: middle; font-family: Inter, sans-serif; }
+.or-head p { margin: 6px 0 0; }
+.or-backl { display: inline-flex; gap: 6px; align-items: center; min-height: 40px; text-decoration: none; color: var(--teal); font-weight: 600; font-size: 14px; }
+.or-find { margin-bottom: 14px; max-width: 420px; }
+.or-list { padding: 4px 20px; }
+.or-row { display: flex; align-items: center; gap: 8px 16px; padding: 14px 0; color: inherit; text-decoration: none; border-bottom: 1px solid var(--line); }
+.or-row:last-child { border-bottom: 0; }
+.or-row:hover b { color: var(--teal); }
+.or-num { font: 600 16px Unbounded, Inter, sans-serif; min-width: 78px; }
+.or-num small { font: 400 13px Inter, sans-serif; color: var(--soft); }
+.or-row-t { flex: 1; min-width: 0; }
+.or-row-t small { display: block; color: var(--soft); font-size: 13px; margin-top: 2px; }
+.or-badge { display: inline-block; padding: 3px 11px; border-radius: 99px; font-size: 12.5px; font-weight: 600; line-height: 1.5; background: var(--bg); color: var(--soft); }
+.or-draft { background: var(--tealbg); color: var(--teal); }
+.or-issued { background: var(--goldbg); color: light-dark(#7a5000, #f2c45c); }
+.or-signed { background: var(--greenbg); color: light-dark(#125c2d, #6fd596); }
+.or-cancelled { background: var(--redbg); color: light-dark(#a3202c, #f08f97); }
+.or-cols { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 20px; align-items: start; }
+.or-card { margin-bottom: 16px; display: flex; flex-direction: column; gap: 14px; }
+.or-card p { margin: 0; }
+.or-grid, .or-par { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); gap: 14px; }
+.or-grid small { display: block; margin-top: 5px; font-size: 13px; }
+.or-lab { font-size: 13px; font-weight: 600; color: var(--soft); margin-bottom: 6px !important; }
+.or-who { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr)); gap: 0 14px; max-height: 300px; overflow: auto; border: 1px solid var(--line); border-radius: 10px; padding: 6px 12px; }
+.or-who label { display: flex; align-items: center; gap: 9px; min-height: 40px; margin: 0; font-size: 14.5px; font-weight: 500; color: var(--ink); cursor: pointer; }
+.or-page input[type=checkbox] { width: 20px; height: 20px; flex: none; margin: 0; padding: 0; accent-color: var(--teal); }
+#fNames input { margin-bottom: 8px; }
+.or-note { border-radius: 10px; padding: 11px 14px; background: var(--goldbg); color: light-dark(#5c4108, #f3d592); }
+.or-note.ok { background: var(--greenbg); color: light-dark(#125c2d, #9be3b6); }
+.or-note.bad { background: var(--redbg); color: light-dark(#8d1b26, #f3a5ab); }
+.or-note.info { background: var(--tealbg); color: var(--ink); }
+.or-note[hidden] { display: none; }
+.or-acts { display: flex; gap: 10px 12px; flex-wrap: wrap; align-items: center; }
+.or-acts small { flex: 1 1 200px; }
+.or-end { justify-content: flex-end; margin-top: 14px; }
+.or-red { color: var(--red, #b3261e); }
+.or-redb { background: #b3261e; color: #fff; }
+.or-papers { display: grid; gap: 10px; }
+.or-papers > div { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.or-papers b { flex: 1 1 150px; }
+.or-file { position: relative; overflow: hidden; margin: 0; cursor: pointer; }
+.or-file input { position: absolute; inset: 0; opacity: 0; cursor: pointer; font-size: 60px; }
+.or-file:focus-within { outline: 3px solid var(--gold); outline-offset: 2px; }
+.or-dl { display: grid; grid-template-columns: minmax(110px, 170px) 1fr; gap: 9px 16px; margin: 0; }
+.or-dl dt { color: var(--soft); font-size: 14px; }
+.or-dl dd { margin: 0; font-weight: 600; }
+.or-dl small { font-weight: 400; color: var(--soft); white-space: nowrap; }
+.or-qr { display: flex; align-items: center; gap: 14px; border-top: 1px solid var(--line); padding-top: 14px; }
+.or-qr svg { width: 92px; height: 92px; background: #fff; border-radius: 6px; flex: none; }
+.or-qr b { display: block; font: 600 16px ui-monospace, Menlo, Consolas, monospace; letter-spacing: .04em; }
+.or-law p { margin: 10px 0 0; font-size: 14px; }
+.or-small { font-size: 13px !important; }
+/* style.css has .err { color: red } after .toast.err, so the words on the red message are red too: white here */
+.toast.err, .toast.err span { color: #fff; }
+.or-center { text-align: center; }
+@media (max-width: 900px) { .or-cols { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 560px) { .or-papers b { flex: 1 1 100%; } .or-row { flex-wrap: wrap; } .or-row-t { flex: 1 1 100%; order: 3; } .or-num { flex: 1; } .or-dl { grid-template-columns: 1fr; gap: 2px; } .or-dl dd { margin-bottom: 8px; } }
