@@ -102,6 +102,8 @@
 .qb-paper-b { display: flex; gap: 8px; align-items: center; padding: 10px 14px; }
 .qb-paper-b b { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .qb-paper-h { margin: 0; padding: 0 14px 10px; font-size: 14px; }
+.qb-paper-w { display: block; margin-top: 6px; color: #c62828; font-weight: 600; }
+.qb-paper-w[hidden] { display: none; }
 .qb-paper iframe { width: 100%; height: 100%; border: 0; background: #8b949c; }
 @media (max-width: 480px) { .qb-f2.even { grid-template-columns: minmax(0, 1fr); } .qb-row { flex-wrap: wrap; } }
 /* scanning and results (bank-scan.js) */

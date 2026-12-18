@@ -2,6 +2,10 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-19 (8): Paper tests: the booklet preview warns when a question does not fit on the page
+- A question taller than a whole column (a very long text with long options) was cut off at the bottom of the page without a word. The preview of a booklet (one booklet or all of them) now checks every column and shows a red line under the title: "Does not fit on the page and will be cut off (booklet: questions): 103: 47". Shorten or replace the question before printing. The same for booklets of other schools. Page only, no database change.
+- **How to check:** open any booklet: no red line. Test: `portal/tests/ui/check_dtm.py` (it opens a booklet with a huge question and expects the line).
+
 ## 2026-12-19 (7): DTM tests for other schools: a subject is offered only with a complete topic plan
 - The page for other schools offered a subject as soon as every topic that exists had an approved question, even when the plan had fewer (or more) topics than the part needs. Now the plan must be complete: 10 topics for a compulsory subject, 30 for a Block, the same rule as for our own tests. Nothing changes today (all nine plans are complete); it matters when a new subject such as Physics is being filled in.
 - Database: `portal/sql/124-dtm-guest-plan.sql` (replaces `gx_ready` of 116: re-run 124 after 116). No page change.
