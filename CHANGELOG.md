@@ -2,6 +2,13 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-19 (11): Paper tests: new look of the question booklets
+- Cover: four boxes under the title (booklet number in a thick frame, questions, time, maximum points), a total row in the subject table, the rules in a tinted panel with a heading, framed boxes for the name and class instead of underscores, a smaller logo.
+- Question pages: each subject starts with a tinted band that also shows its question numbers and the points for one question; question numbers and the letters A) B) C) D) are navy; options stand in fixed columns (4 in a row up to 6 signs, 2 in a row up to 16, else one per line) and the second line of a long option is indented.
+- The same for booklets of other schools and for the compact print. The answer sheet, the keys and the seating list are not changed. Page only, no database change. A 90-question sample came out with the same number of pages as before (7, compact 6).
+- Test `check_bank.py`: a teacher now sees two tabs (Questions, Answer check) since entry (10); the test expected none.
+- **How to check:** bank.html → Tests → a test → open a booklet: the preview shows the new cover and pages. Print one booklet on the school printer and look at the grey bands before printing a whole class.
+
 ## 2026-12-19 (10): Question bank: spot-check of the answer keys by subject teachers
 - New tab "Juwaplardı tekseriw" (Answer check) on bank.html, for admins and for every teacher who was given a subject (teachers now see two tabs: Questions and Answer check). The teacher gets approved questions of the subject picked at random, **without** the saved answer, and marks the option they think is right. Same as the bank = the key is confirmed and the next question comes. Different = the saved answer is shown and the teacher chooses: "the bank is right, my slip", "the bank is wrong, mine is right" or "the question itself is faulty" (a note is needed). The last two send the question to "Needs fixing" with a note starting "Tekseriw:", so it cannot get into a new test. "Skip" saves nothing.
 - The first page of the tab shows for each subject: approved questions, how many were checked out of 30, and the share of mistakes. 30 is only a target, a teacher may go on. Each question is checked once; a teacher is not given questions they wrote themselves. Tests that were already made are not touched.
