@@ -11,7 +11,7 @@ the database schema or deleting data. Never commit secrets. Keep CHANGELOG.md up
 - **Portal** (`portal/`): plain HTML/JS pages talking straight to Supabase (project giktgjvhfsijthmogjna) with
   the public key; rules live in the database (RLS), in `portal/sql/NN-*.sql`, run by hand in the Supabase
   SQL Editor, each file safe to run twice. Edge Functions: `portal/functions/files` (Cloudflare R2 uploads and
-  signed downloads; folder `student-docs` is admin-only, rows in `student_documents`, sql/35; a new table or column it reads needs a grant to `service_role`, see sql/108) and `portal/functions/notify` (Telegram bot for portal notifications). Since sql/34 a pg_cron job
+  signed downloads; folder `student-docs` is admin-only, rows in `student_documents`, sql/35; a new table or column it reads needs a grant to `service_role`, see sql/108) and `portal/functions/notify` (Telegram bot for portal notifications; the check-in bot owns the bot's webhook and forwards `/start <code>` with header `X-Portal-Forward-Key` = `cron_secrets.tg_forward`, so never set the webhook from here; deploy from this file only). Since sql/34 a pg_cron job
   `notify-flush` calls notify every 10 min 07:00–21:59 Tashkent, with header X-Notify-Cron = `cron_secrets.notify`.
 - **Portal menu**: pages in `navHtml`/`teacherNav` (config.js), what does not fit goes into "More" (`fitNav`), phones get the "Menu" sheet
   (`renderTabbar`). Both long menus are grouped by `NAV_GROUPS` (labels `nav_g_*`): add every new portal page to one group.
