@@ -2,6 +2,12 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-19 (1): Paper tests: a class gets its test even when the bank lacks one student's subject
+- Before, one student with Physics or Law as a Block subject (no such questions in the bank yet) kept the "Make" button off for the whole class. Now the test is made for everybody else, and that student is in the list "Students who will be left out" with the reason "no questions in the bank for the subject". The box "The bank is missing questions" still says which subject is missing. A part the student skips with a certificate does not count.
+- Database: `portal/sql/120-dtm-bank-out.sql` (replaces `qx_students` and `qx_check` of 118: re-run 120 after 118; `qx_make` is unchanged). Tried on live data without saving: class 11, whole test in Uzbek = 21 students sit, 16 left out (Physics, Law), 1 without a subject plan.
+- Bank clean-up the same night (data only, no code): the old number at the start of 153 English questions removed, 21 exact duplicates rejected, 14 Chemistry questions with a broken reaction scheme set to "needs fixing".
+- **How to check:** Sorawlar banki → Testler → Jańa test → 11-klasslar → all five parts → the button "Make" is on, and the left-out list names the students with Physics or Law. Test: `portal/tests/ui/check_bank.py`.
+
 ## 2026-12-18 (17): The notify function in git now matches the live one
 - The copy of `portal/functions/notify/index.ts` in git was older than the deployed function: it still had the old "setup" (take the bot's webhook) and no road for link messages forwarded by the check-in bot. Deploying it would have stopped "Connect Telegram" from working. The file now has the live code: `/start <code>` messages come forwarded by the check-in bot with header `X-Portal-Forward-Key` (= `cron_secrets.tg_forward`), Telegram's own header still works, and `setup` is switched off (the check-in bot owns the webhook). Live version 13 (deployed with #208) is this file.
 - **How to check:** portal → Profile → "Connect Telegram" → the bot answers "Telegram jalǵandı". Test: `node --experimental-strip-types portal/tests/functions/notify_test.mjs`.
