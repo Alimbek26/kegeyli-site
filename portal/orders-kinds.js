@@ -2,7 +2,7 @@
 // the database gives no number while one is left. Plain data + a few functions, no page code (tests/unit/orders_kinds_test.js).
 // ORK.LIST[kind] = { g: pupil | main | staff, who: pupil | staff (which list fills the table), head, widths, make(c) → {title, intro, points, basis, rows, ack} }
 // c = { from: '2026-jıl 17-dekabrden', year: '2026/2027', classes: [{name, head}], dep(re) → [job, name] of a deputy, job(re) → [job, name] of an employee }
-// A new kind: an entry here + the check in sql/105 and the newest file after it (106) + or_k_* in orders-i18n.js + k_* in _src/orderverify.py.
+// A new kind: an entry here + the check in sql/105, 106 and 109 (the same list in all three) + or_k_* in orders-i18n.js + k_* in _src/orderverify.py.
 const ORK = (() => {
   const B = '____', law = 'Ózbekstan Respublikası Miynet kodeksiniń ____-statyasına muwapıq';
   const watch = (c, who) => { const [job, name] = who; return `Buyrıqtıń orınlanıwın qadaǵalaw ${job.charAt(0).toLowerCase() + job.slice(1)} ${name || B} zimmesine júklensin.`; };
@@ -137,6 +137,18 @@ const ORK = (() => {
       intro: 'Oqıwshılardı hám xızmetkerlerdi ayrıqsha jaǵdaylardan qorǵaw hám olardı durıs háreket etiwge úyretiw maqsetinde',
       points: ['Mekteptiń puqara qorǵanısı toparları dúzilsin hám olarǵa tómendegi juwapkerler bekitilsin.', 'Puqara qorǵanısı boyınsha jıllıq joba hám evakuaciya jobası dúzilsin yamasa jańalansın.', 'Oqıwshılar hám xızmetkerler menen shınıǵıw sabaqları jobaǵa muwapıq ótkerilsin.', self],
       basis: '', rows: [['Puqara qorǵanısı shtabı baslıǵı', ''], ['Evakuaciya', ''], ['Baylanıs hám xabar beriw', ''], ['Birinshi medicinalıq járdem', ''], ['Órtke qarsı gúres', '']], ack: [] }) },
+    prof_day: { g: 'main', who: 'staff', head: ['Sánesi', 'Seminar-trener (F.A.Á.)', 'Seminar teması'], widths: [16, 34, 50], make: (c) => {
+      const on = (who) => `${who[0].charAt(0).toLowerCase() + who[0].slice(1)} ${who[1] || B} zimmesine júklensin`;
+      return { title: 'Kásiplik rawajlanıw kúnin shólkemlestiriw haqqında',
+      intro: 'Ózbekstan Respublikası Prezidentiniń «Mektepke shekemgi hám mektep bilimlendiriw shólkemleri xızmetkerlerin úzliksiz kásiplik rawajlandırıw sistemasın jetilistiriw boyınsha qosımsha ilajlar haqqında» 2024-jıl 21-iyundaǵı PQ-231-sanlı qararın, Mektepke shekemgi hám mektep bilimlendiriw ministriniń 2024-jıl 7-avgusttaǵı 246-sanlı buyrıǵın hám Qánigelestirilgen bilimlendiriw mákemeleri agentliginiń 2025-jıl 14-oktyabrdegi 160-AF sanlı buyrıǵın orınlaw maqsetinde',
+      points: [`${c.from} baslap mektep oqıtıwshıları ushın «Kásiplik rawajlanıw kúni» (keyingi orınlarda – KRK) hár hápteniń shembi kúni saat 10:00 de ótkerilsin. Oqıwshılardıń kanikulı waqtında KRK hápteniń basqa jumıs kúnlerinde de ótkeriliwi múmkin.`,
+        'KRK seminarları tómendegi kestege muwapıq ótkerilsin. Seminar-trenerler seminar materialların hám tapsırmaların aldın ala tayarlasın.',
+        'Mekteptiń barlıq oqıtıwshıları KRK ilajların ótkeriw tártibi menen tanıstırılsın hám olardıń KRK ilajlarına qatnasıwı támiyinlensin.',
+        `KRK ushın klass xanaların ajıratıw, olardı kompyuter, elektron doska, proektor hám úzliksiz internet penen támiyinlew ${on(c.dep(HOUSE))}.`,
+        `KRK oqıw jobaların tastıyıqlaw, pedagoglardıń KRK ilajlarına qatnasıwın hám belsendiligin qadaǵalaw, KRK ilajların oqıtıwshılardıń háptelik sabaq júklemesin esapqa alıp rejelestiriw ${on(c.dep(STUDY))}.`,
+        'KRK qatnasıwı hám seminar temaları mektep portalınıń «Kásiplik rawajlanıw kúni» betinde júritilsin.', self],
+      basis: 'Ózbekstan Respublikası Prezidentiniń 2024-jıl 21-iyundaǵı PQ-231-sanlı qararı, Mektepke shekemgi hám mektep bilimlendiriw ministriniń 2024-jıl 7-avgusttaǵı 246-sanlı buyrıǵı, Qánigelestirilgen bilimlendiriw mákemeleri agentliginiń 2025-jıl 14-oktyabrdegi 160-AF sanlı buyrıǵı.',
+      ack: [c.dep(STUDY), c.dep(HOUSE)] }; } },
     general: { g: 'main', make: () => ({ title: '________ haqqında', intro: '________ maqsetinde', points: ['________', '________', self], basis: '', ack: [] }) },
     /* ---------- staff: only the writer, the director and the HR specialist see these ---------- */
     staff_hire: { g: 'staff', head: ['F.A.Á.', 'Lawazımı', 'Stavka', 'Jumıs baslaw sánesi'], widths: [42, 26, 12, 20], make: (c) => ({ title: 'Jumısqa qabıl etiw haqqında', intro: law,
@@ -200,7 +212,9 @@ const ORK = (() => {
     const old = from ? new RegExp(from.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/[\s\u00a0]+/g, SP), 'g') : null;
     const text = (v) => { let s = String(v ?? ''); if (old) s = s.replace(old, HOLE);
       s = s.replace(/(20\d\d)([\/–-])(20\d\d)/g, (m, a, x, b) => (+b === +a + 1 ? `${+a + step}${x}${+b + step}` : m));
-      s = s.replace(DATE, (m, ya, q, d, mon, end, yb) => (!near(ya || yb) ? m : `${ya ? '20__-jıl ' : ''}«__» ________${end ? ' ' + end : ''}${yb ? ' 20__-jıl' : ''}`));
+      // a date followed by a document number ("… 14-oktyabrdegi 160-AF sanlı buyrıǵı") belongs to a law or an order above: it stays
+      const law = (str, at) => /^\s+\d[\w\/-]*[- ]sanlı/u.test(str.slice(at, at + 40));
+      s = s.replace(DATE, (m, ya, q, d, mon, end, yb, at, str) => (!near(ya || yb) || law(str, at + m.length) ? m : `${ya ? '20__-jıl ' : ''}«__» ________${end ? ' ' + end : ''}${yb ? ' 20__-jıl' : ''}`));
       s = s.replace(/(?<!\d)\d{1,2}\.\d{1,2}\.(20\d\d)(?!\d)/g, (m, y) => (near(y) ? '____' : m));
       s = s.replace(/(«__» ________(?: \p{L}+)? )№\s*\d[\w\/-]*/gu, '$1№____');   // the number of the minutes of that day
       return s.split(HOLE).join(to); };

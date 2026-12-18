@@ -62,6 +62,7 @@ T = {
  "k_seal_archive": L("Mór, blanka hám arxiv", "Seal, letterheads and archive", "Muhr, blanka va arxiv", "Печать, бланки и архив"),
  "k_civil_protection": L("Puqara qorǵanısı", "Civil protection", "Fuqaro muhofazasi", "Гражданская защита"),
  "k_pupil": L("Oqıwshılar boyınsha buyrıq", "Order on students", "O‘quvchilar bo‘yicha buyruq", "Приказ по ученикам"),
+ "k_prof_day": L("Kásiplik rawajlanıw kúni", "Professional Development Day", "Kasbiy rivojlanish kuni", "День профессионального развития"),
  "k_general": L("Mektep jumısı boyınsha buyrıq", "Order on school work", "Maktab ishi bo‘yicha buyruq", "Приказ по деятельности школы"),
  "k_staff": L("Xızmetkerler boyınsha buyrıq", "Staff order", "Xodimlar bo‘yicha buyruq", "Приказ по личному составу"),
  "n": L("Oqıwshılar sanı", "Number of students", "O‘quvchilar soni", "Число учеников"), "c_on": L("Biykarlanǵan sánesi", "Cancelled on", "Bekor qilingan sana", "Дата отмены"),

@@ -41,6 +41,7 @@ Object.assign(TR, {
   or_k_inventory: L('Inventarizaciya', 'Inventory of property', 'Inventarizatsiya', 'Инвентаризация'),
   or_k_seal_archive: L('Mór, blanka hám arxiv', 'Seal, letterheads and archive', 'Muhr, blanka va arxiv', 'Печать, бланки и архив'),
   or_k_civil_protection: L('Puqara qorǵanısı', 'Civil protection', 'Fuqaro muhofazasi', 'Гражданская защита'),
+  or_k_prof_day: L('Kásiplik rawajlanıw kúni', 'Professional Development Day', 'Kasbiy rivojlanish kuni', 'День профессионального развития'),
   or_k_general: L('Basqa buyrıq (bos úlgi)', 'Other order (empty form)', 'Boshqa buyruq (bo‘sh shakl)', 'Другой приказ (пустая форма)'),
   or_k_staff_hire: L('Jumısqa qabıl etiw', 'Hiring', 'Ishga qabul qilish', 'Приём на работу'),
   or_k_staff_move: L('Basqa jumısqa ótkeriw', 'Move to another job', 'Boshqa ishga o‘tkazish', 'Перевод на другую работу'),

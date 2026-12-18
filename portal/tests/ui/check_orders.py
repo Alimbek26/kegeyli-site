@@ -64,7 +64,7 @@ def qr(files): return [(zxingcpp.read_barcodes(cv2.imread(f)) or [type('N', (), 
 with sync_playwright() as pw:
     br = pw.chromium.launch(**({'executable_path': os.environ['CHROME']} if os.environ.get('CHROME') else {}))
     ctx, p, errs = open_page(br)
-    p.click('a[href="#new"]'); p.wait_for_selector('.or-kinds a'); ok(p.locator('.or-kinds a').count() == 47, '47 kinds of orders to choose from'); p.screenshot(path=f'{OUT}/kinds.png', full_page=True)
+    p.click('a[href="#new"]'); p.wait_for_selector('.or-kinds a'); ok(p.locator('.or-kinds a').count() == 48, "48 kinds of orders to choose from"); p.screenshot(path=f'{OUT}/kinds.png', full_page=True)
     p.click('a[href="#new-class_transfer"]'); p.wait_for_selector('#fFrom'); p.click('#fSave'); p.wait_for_timeout(150)
     ok('Klastı tańlań' in p.inner_text('body'), 'an empty order is not saved, said in plain words')
     ok(p.eval_on_selector('.toast.err span', 'e => getComputedStyle(e).color') == 'rgb(255, 255, 255)', 'the red message can be read')
@@ -143,7 +143,7 @@ with sync_playwright() as pw:
     ctx, p, errs = open_page(br, role='teacher'); ok('orders.html' not in p.url and p.locator('#nav a[href="orders.html"]').count() == 0, 'a teacher is sent away and has no menu item'); ctx.close()
     ctx, p, errs = open_page(br, role='teacher', seed=True, ord_='director'); p.wait_for_selector('#orList')
     ok(p.locator('a[href="orders.html"]').count() > 0 and p.locator('.or-row').count() == 6, 'the director without an admin account: menu item and register')
-    p.evaluate("location.hash = '#new'"); p.wait_for_timeout(300); ok(p.locator('.or-kg').count() == 3 and p.locator('.or-kinds a').count() == 47, 'the director may write every kind')
+    p.evaluate("location.hash = '#new'"); p.wait_for_timeout(300); ok(p.locator('.or-kg').count() == 3 and p.locator('.or-kinds a').count() == 48, 'the director may write every kind')
     p.evaluate("location.hash = '#o2'"); p.wait_for_timeout(300); ok(p.locator('#oUp').count() == 1 and p.locator('#oCancel').count() == 1 and not errs, f'the director closes an order {errs}'); ctx.close()
     for lang in ('kaa', 'ru'):
         ctx, p, errs = open_page(br, role='teacher', seed=True, ord_='hr', lang=lang, width=360 if lang == 'ru' else 1280); p.wait_for_selector('#orList')

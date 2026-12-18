@@ -158,6 +158,9 @@ $P -d kq_letters -At -f "$HERE/rls/107-orders-access.sql" 2>&1 | grep -E "PASS|F
 $P -d kq_letters -c "create table if not exists public.staff_records (eduerp_person_id bigint primary key, teacher_slug text, full_name text not null, positions jsonb, birth_date date)" -c "alter table public.students add column if not exists father_name text" >/dev/null
 for i in 1 2; do $P -d kq_letters -f "$SQL/109-spravka.sql" >/dev/null || { echo "FAILED in 109-spravka.sql (run $i)"; exit 1; }; done
 $P -d kq_letters -At -f "$HERE/rls/109-spravka.sql" 2>&1 | grep -E "PASS|FAIL|ERROR" | sed "s/^.*\(PASS\|FAIL\|ERROR\)/\1/"
+# 109 (orders: Professional Development Day) needs 107; their checks must still hold
+for i in 1 2; do $P -d kq_letters -f "$SQL/109-orders-prof-day.sql" >/dev/null || { echo "FAILED in 109-orders-prof-day.sql (run $i)"; exit 1; }; done
+$P -d kq_letters -At -f "$HERE/rls/109-orders-prof-day.sql" 2>&1 | grep -E "PASS|FAIL|ERROR" | sed "s/^.*\(PASS\|FAIL\|ERROR\)/\1/"
 # 56 (registration: name from the class list, Google finish) needs 10 and 13: on its own copy (made after the rls tests: they add test_ok)
 $P -d postgres -c "drop database if exists kq_reg" -c "create database kq_reg template kq_test" >/dev/null
 $P -d kq_reg -f "$SQL/10-auto-approve-students.sql" >/dev/null && $P -d kq_reg -f "$SQL/13-link-student-accounts.sql" >/dev/null || { echo "FAILED loading 10/13 for 55"; exit 1; }
