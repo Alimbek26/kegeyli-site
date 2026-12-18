@@ -141,6 +141,7 @@ function upcomingRow(item) {
   if (me.user.user_metadata?.pw_temp) return location.replace('reset.html');   // admin's temporary password
   const p = me.profile;
   fillUser(p, me.user);
+  if (p.role === 'guest') { location.replace('dtm.html'); return; }   // a teacher of another school: DTM tests only (sql/116)
   if (!isMember(p)) return waiting(me);
 
   $('nav').innerHTML = navHtml('dashboard', p);

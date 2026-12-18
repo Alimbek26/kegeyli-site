@@ -25,6 +25,8 @@ const BP = (() => {
   const li = (l) => Math.max(0, ['uz', 'kaa', 'ru'].indexOf(l)), w = (k, l, o = {}) => Object.entries(o).reduce((s, [a, b]) => s.replaceAll(`{${a}}`, b), W[k][li(l)]);
   const sj = (s, l) => SJ[s] ? SJ[s][li(l)] : '', num = (n) => String(Math.round(n * 10) / 10).replace('.', ',');
   const total = (parts) => parts.reduce((s, p) => s + COUNT[p], 0), minutes = (parts) => total(parts) * 2, maxPts = (parts) => parts.reduce((s, p) => s + COUNT[p] * PTS[p], 0);
+  let BR = null;   // d.brand of BP.open: { school } for the tests of other schools (dtm.html, sql/116): their school name, no Kegeyli logo
+  const sch = (l) => (BR && BR.school) || w('school', l);
   const pack = (b, l) => [b.b1, b.b2].filter(Boolean).map(s => sj(s, l)).join(' + ');
 
   function sheet(o, all, logo) {   // o: { code, booklet, name, class, lang, b1, b2, parts, certs }: parts = what this student sits
@@ -35,8 +37,8 @@ const BP = (() => {
     const fit = (x, y, z, v, wd, a) => tx(x, y, Math.min(z, wd / (String(v).length * .53)).toFixed(2), v, a);
     L.marks.forEach(([x, y]) => { s += `<rect x="${x - L.MS / 2}" y="${y - L.MS / 2}" width="${L.MS}" height="${L.MS}" fill="#000"/>`; });
     mx.forEach((r, i) => r.forEach((on, j) => { if (on) pd += `M${(L.qr.x + j * u).toFixed(3)} ${(L.qr.y + i * u).toFixed(3)}h${u.toFixed(3)}v${u.toFixed(3)}h-${u.toFixed(3)}z`; }));
-    s += `<path d="${pd}" fill="#000"/>` + tx(173, 47.6, 3, `${o.code} · ${o.booklet}`, 'text-anchor="middle" font-weight="600"') + `<image href="${logo}" x="25" y="14" width="32" height="32"/>`
-      + fit(61, 20, 3.5, w('school', l), 92, `fill="${N}" font-weight="500"`) + tx(61, 31.5, 10.6, w('sheet', l), `${OS} fill="${N}" textLength="${[88.4, 66, 64.2][li(l)]}" lengthAdjust="spacingAndGlyphs"`)   // fixed width: with a spare font the title must not reach the QR code
+    s += `<path d="${pd}" fill="#000"/>` + tx(173, 47.6, 3, `${o.code} · ${o.booklet}`, 'text-anchor="middle" font-weight="600"') + (logo ? `<image href="${logo}" x="25" y="14" width="32" height="32"/>` : '')
+      + fit(61, 20, 3.5, sch(l), 92, `fill="${N}" font-weight="500"`) + tx(61, 31.5, 10.6, w('sheet', l), `${OS} fill="${N}" textLength="${[88.4, 66, 64.2][li(l)]}" lengthAdjust="spacingAndGlyphs"`)   // fixed width: with a spare font the title must not reach the QR code
        + `<path d="M61 35.2H153" stroke="${G}" stroke-width=".5"/>` + tx(61, 40.4, 3.4, w('sub', l, { q: total(parts), m: minutes(parts) }), 'fill="#333"');
     const f = (x, wd, a, v) => `<rect x="${x}" y="51" width="${wd}" height="12" rx="1.6" fill="none" stroke="${N}" stroke-width=".3"/>` + tx(x + 2.2, 54.6, 2.5, a, `fill="${N}"`) + fit(x + 2.2, 60.4, 4.1, v, wd - 4, 'font-weight="600" fill="#111"');
     s += f(25, 66, w('pupil', l), o.name) + f(93, 18, w('cls', l), o.class) + f(113, 50, w('maj', l), pack(o, l) || '—') + f(165, 20, w('no', l), o.booklet)
@@ -76,11 +78,11 @@ const BP = (() => {
     const l = b.lang, ps = ORDER.filter(p => (b.parts || e.parts).includes(p)), pages = [];
     const made = e.created_at ? fmtD(new Date(Date.parse(e.created_at) + 5 * 36e5).toISOString().slice(0, 10)) : '';   // Tashkent day
     const add = (cls, html) => { const d = doc.createElement('div'); d.className = 'pg ' + cls; d.innerHTML = html + `<div class="ft"><span>${esc(w('foot', l, { i: e.id, d: fmtD(e.held_on), m: made }))}</span><span class="pn"></span></div>`; doc.body.appendChild(d); pages.push(d); return d; };
-    add('cv', `<img src="${logo}" alt=""><h1>${w('book', l)}</h1><div class="sc">${esc(w('school', l))}</div><div class="tt">${esc(e.title)} · ${fmtD(e.held_on)} · ${esc(w('sub', l, { q: total(ps), m: minutes(ps) }))}</div><div class="no">${esc(w('no', l))}<b>${b.no}</b></div>
+    add('cv', `${logo ? `<img src="${logo}" alt="">` : ''}<h1>${w('book', l)}</h1><div class="sc">${esc(sch(l))}</div><div class="tt">${esc(e.title)} · ${fmtD(e.held_on)} · ${esc(w('sub', l, { q: total(ps), m: minutes(ps) }))}</div><div class="no">${esc(w('no', l))}<b>${b.no}</b></div>
       <table>${ps.map(p => `<tr><td><b>${esc(secName(p, b, l))}</b></td><td>${esc(w('qs', l, { a: FIRST[p], b: FIRST[p] + COUNT[p] - 1 }))}</td><td>${esc(w('pt', l, { n: num(PTS[p]) }))}</td></tr>`).join('')}</table>
-      <ol>${W.rules[li(l)].map(x => `<li>${esc(x)}</li>`).join('')}</ol><p class="ln">${esc(w('pupil', l))}: ${who ? `<b>${esc(who.name)}</b>` : '____________________________________________'}</p><p class="ln">${esc(w('cls', l))}: ${who ? `<b>${esc(who.class)}</b>` : '__________'}</p><p class="own">${esc(w(who ? 'ret' : 'own', l))}</p>`);
+      <ol>${W.rules[li(l)].map(x => `<li>${esc(x)}</li>`).join('')}</ol><p class="ln">${esc(w('pupil', l))}: ${who && who.name ? `<b>${esc(who.name)}</b>` : '____________________________________________'}</p><p class="ln">${esc(w('cls', l))}: ${who && who.class ? `<b>${esc(who.class)}</b>` : '__________'}</p><p class="own">${esc(w(who && who.name ? 'ret' : 'own', l))}</p>`);
     let side = 2, cols = null, col = null;
-    const next = () => { if (side > 1) { cols = add('', `<div class="hd"><span>${esc(w('school', l))}</span><b>${esc(w('no', l))}: ${b.no}</b></div><div class="co l"></div><div class="rule"></div><div class="co r"></div>`).querySelectorAll('.co'); side = 0; } col = cols[side++]; };
+    const next = () => { if (side > 1) { cols = add('', `<div class="hd"><span>${esc(sch(l))}</span><b>${esc(w('no', l))}: ${b.no}</b></div><div class="co l"></div><div class="rule"></div><div class="co r"></div>`).querySelectorAll('.co'); side = 0; } col = cols[side++]; };
     const put = (html) => { const d = doc.createElement('div'); d.innerHTML = html; const els = [...d.children]; els.forEach(x => col.appendChild(x));
       if (col.scrollHeight > col.clientHeight + 1 && col.children.length > els.length) { els.forEach(x => x.remove()); next(); els.forEach(x => col.appendChild(x)); } };
     next();
@@ -103,7 +105,7 @@ const BP = (() => {
     const o = document.createElement('dialog'); o.className = 'qb-paper';
     o.innerHTML = `<div class="qb-paper-b"><b></b><button type="button" class="btn" data-p disabled>${esc(tr('qb_x_print'))}</button><button type="button" class="btn ghost" data-c>${esc(tr('qb_x_close'))}</button></div><p class="qb-paper-h">${esc(tr(kind === 'sheets' ? 'qb_x_h_sheets' : kind === 'booklet' ? 'qb_x_h_book' : kind === 'all' ? 'qb_x_h_all' : 'qb_x_h_list'))}</p><iframe title="${esc(tr('qb_x_print'))}"></iframe>`;
     document.body.appendChild(o); o.addEventListener('close', () => o.remove()); o.querySelector('[data-c]').onclick = () => o.close(); o.showModal();
-    const fr = o.querySelector('iframe'), doc = fr.contentDocument, logo = new URL('/files/logo/kegeyli-logo-navy-512.png', location.href).href;
+    BR = d.brand || null; const fr = o.querySelector('iframe'), doc = fr.contentDocument, logo = BR ? '' : new URL('/files/logo/kegeyli-logo-navy-512.png', location.href).href;
     doc.open(); doc.write(`<!DOCTYPE html><html><head><meta charset="utf-8"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@600&family=Fira+Sans:wght@400;500;600&family=Noto+Serif:wght@400;600;700&display=swap&subset=cyrillic,cyrillic-ext,latin-ext"><style>${CSS}</style></head><body></body></html>`); doc.close();
     const name = kind === 'booklet' ? `${d.one.no}` : kind === 'all' ? 'booklets' : kind; doc.title = `${d.exam.title} - ${name}`; o.querySelector('b').textContent = doc.title;
     // fonts first: the pages are measured with them (4 seconds at most, then the spare fonts are used)

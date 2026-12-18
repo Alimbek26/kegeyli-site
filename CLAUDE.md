@@ -232,6 +232,9 @@ the database schema or deleting data. Never commit secrets. Keep CHANGELOG.md up
   `qx_score` (the only place the points of a sheet are counted; `qx_save_result` uses it too). Log `qx_fixes`. Fixing the bank never touches a test that was already made.
   **Tests for chosen students** (`portal/sql/115-dtm-students.sql`, replaces qx_students/qx_check/qx_make of 113: re-run 115 after 113): `p_students` (null = whole classes); the page (`newTest`, chips `data-who`, search `#xStQ` over `ALLST`)
   sends the classes of the chosen students as `p_classes`; `qx_exams.student_ids` remembers them.
+  **Other schools** (`portal/sql/116-dtm-guests.sql`, step 1): page `portal/dtm.html`/`dtm.js` (labels `dtm-i18n.js` prefix `gx_`, styles `dtm.css` prefix `gx-`; stands apart from the portal menu) for teachers of OTHER schools:
+  sign up → profile role `guest` (`gx_register`; `is_member()` false, so no school data) → an admin approves in bank.html `#guests` (`bank-guests.js`, labels `qb_g_*`) → `gx_make` (credits, `per_day`, `max_copies` in `gx_settings`, ledger `gx_ledger`).
+  Papers through the same `BP.open` with `d.brand = {school}` (their name, no logo). Tables `gx_*` have no grants. dashboard.js/login.js send guests to dtm.html. Test `check_dtm.py`. Next: scanning for guests, Click/Payme.
 - **STEM lab**: hub `_src/lab.py` (lab/, cards reuse the games `gm*` styles). Equipment catalogue `_src/stemlab.py`
   (lab/equipment/, prefix `sl`, photos in photos/stemlab/, plain list `ITEMS`). **Jet engine simulator**: `_src/jet.py`
   (lab/jet-engine/, old games/jet-engine/ redirects, prefix `je-`, only in the lab, not on the Games page; on phones `.je-thrbox` is reordered under the gauges and sticky, with mirror buttons `jeStart2`/`jeStop2`). Missions + leaderboard:

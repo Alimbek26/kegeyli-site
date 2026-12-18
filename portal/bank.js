@@ -41,10 +41,10 @@ const keep = () => { try { sessionStorage.setItem('kq-qb-f', JSON.stringify({ ..
 const subjects = () => ['ma', 'fiz', 'kim', 'bio', 'en', 'tar', 'geo', 'ona', 'uzb', 'rus', 'huq'].filter(s => MINE.some(m => m.subject === s));
 const langs = (s) => s === 'en' ? ['en'] : ['kaa', 'uz', 'ru'].filter(l => MINE.some(m => m.subject === s && (!m.lang || m.lang === l)));
 async function route() {
-  const tab = ADMIN && location.hash === '#people' ? 'people' : ADMIN && /^#tests(\/\d+(\/scan)?)?$/.test(location.hash) ? 'tests' : 'questions';
-  $('tabs').hidden = !ADMIN; $('tabs').innerHTML = ['questions', 'tests', 'people'].map(k => `<a href="#${k}" class="${k === tab ? 'on' : ''}"${k === tab ? ' aria-current="page"' : ''}>${esc(t('qb_tab_' + k))}</a>`).join('');
+  const tab = ADMIN && location.hash === '#people' ? 'people' : ADMIN && location.hash === '#guests' ? 'guests' : ADMIN && /^#tests(\/\d+(\/scan)?)?$/.test(location.hash) ? 'tests' : 'questions';
+  $('tabs').hidden = !ADMIN; $('tabs').innerHTML = ['questions', 'tests', 'people', 'guests'].map(k => `<a href="#${k}" class="${k === tab ? 'on' : ''}"${k === tab ? ' aria-current="page"' : ''}>${esc(t('qb_tab_' + k))}</a>`).join('');
   $('acts').innerHTML = '';
-  try { await (tab === 'people' ? viewPeople() : tab === 'tests' ? viewTests() : viewBank()); } catch (e) { fail(e); }
+  try { await (tab === 'people' ? viewPeople() : tab === 'guests' ? viewGuests() : tab === 'tests' ? viewTests() : viewBank()); } catch (e) { fail(e); }
 }
 const refresh = () => route();
 
