@@ -1,5 +1,8 @@
 // Test builder: tab "Tests" of bank.html, admins only (sql/111). Loaded before bank.js and uses its helpers (rpc, esc, errText, refresh). Papers: bank-paper.js (BP).
 let XF = null, CLS = null, ALLST = null;
+// names are matched without the marks of Karakalpak/Uzbek letters (a = á, i = ı, o‘ = o), word by word, in any order; a class name ("9-A", "9a") lists the whole class
+const stNorm = (v) => String(v || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ı/g, 'i').replace(/[‘’'`ʻʼ]/g, '').replace(/\s+/g, ' ').trim();
+const clsKey = (v) => stNorm(v).replace(/[^a-z0-9а-я]/g, '');
 async function viewTests() {
   const id = +(location.hash.split('/')[1] || 0); if (id) return /\/scan$/.test(location.hash) ? viewScan(id) : viewTest(id);
   const R = await rpc('qx_list');
@@ -57,11 +60,14 @@ async function newTest() {
     XF.who = b.dataset.who; d.querySelectorAll('[data-who]').forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', x === b); });
     d.querySelector('#xCls').hidden = XF.who !== 'classes'; d.querySelector('#xSt').hidden = XF.who !== 'students';
     if (XF.who === 'classes') { XF.classes = [...d.querySelectorAll('[data-c].on')].map(x => +x.dataset.c); look(); return; }
-    if (!ALLST) { try { const r = await fetchAll(() => sb.from('students').select('id, full_name, current_class_id').in('current_class_id', CLS.map(c => c.id)).eq('status', 'studying').order('full_name')); if (r.error) throw r.error;
-      ALLST = (r.data || []).map(x => ({ id: x.id, name: x.full_name || '—', cls: x.current_class_id, cn: (CLS.find(c => c.id === x.current_class_id) || {}).name || '' })); } catch (x) { toast(errText(x), 'err'); return; } }
+    if (!ALLST) { try {   // every class of this school year (also grades 5–8), not only the classes offered above
+      const yr = CLS.length ? CLS[0].year_id : null, c = await sb.from('classes').select('id, name, grade, letter').eq('year_id', yr).order('grade').order('letter'); if (c.error) throw c.error;
+      const ALLC = c.data || [], r = await fetchAll(() => sb.from('students').select('id, full_name, current_class_id').in('current_class_id', ALLC.map(x => x.id)).eq('status', 'studying').order('full_name')); if (r.error) throw r.error;
+      ALLST = (r.data || []).map(x => { const k = ALLC.find(c => c.id === x.current_class_id) || {}; return { id: x.id, name: x.full_name || '—', cls: x.current_class_id, cn: k.name || '', g: k.grade || 0, key: stNorm(x.full_name), ck: clsKey(k.name) }; }); } catch (x) { toast(errText(x), 'err'); return; } }
     d.querySelector('#xStQ').focus(); stDraw(); }; });
-  d.querySelector('#xStQ').oninput = (e) => { const q = e.target.value.trim().toLowerCase(), box = d.querySelector('#xStR');
-    const hit = q.length < 2 ? [] : (ALLST || []).filter(x => x.name.toLowerCase().includes(q) && !XF.students.some(y => y.id === x.id)).slice(0, 8);
+  d.querySelector('#xStQ').oninput = (e) => { const q = stNorm(e.target.value), box = d.querySelector('#xStR'), words = q.split(' ').filter(Boolean), ck = clsKey(q), free = (x) => !XF.students.some(y => y.id === x.id);
+    const byCls = ck && /\d/.test(ck) ? (ALLST || []).filter(x => x.ck === ck && free(x)) : [];
+    const hit = byCls.length ? byCls : q.length < 2 ? [] : (ALLST || []).filter(x => free(x) && words.every(w => x.key.includes(w))).slice(0, 30);
     box.innerHTML = hit.map(x => `<button type="button" class="qb-strow" data-add="${esc(x.id)}"><b>${esc(x.name)}</b> <span class="muted">${esc(x.cn)}</span></button>`).join('') || (q.length >= 2 ? `<p class="muted small">${esc(t('qb_x_st_none'))}</p>` : '');
     box.querySelectorAll('[data-add]').forEach(b => { b.onclick = () => { XF.students.push(ALLST.find(x => x.id === b.dataset.add)); e.target.value = ''; box.innerHTML = ''; e.target.focus(); stDraw(); }; }); };
   f.onsubmit = async (e) => { e.preventDefault(); if (ok.disabled) return; if (E.nm.value.trim().length < 3 || !E.dt.value) { er.textContent = t('qb_e_fields'); er.hidden = false; return; } ok.disabled = true;
