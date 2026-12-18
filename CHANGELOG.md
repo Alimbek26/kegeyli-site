@@ -2,6 +2,11 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-19 (4): Paper tests: the "results are ready" notice goes out only once
+- Hiding the results of a test and publishing them again sent every student the notice a second time. Now the test remembers the first notice; publishing again asks "Publish again? No notice is sent this time" and stays silent. A sheet scanned after the first publish gets no notice (the student sees the result on the page).
+- Database: `portal/sql/122-dtm-notice-once.sql` (`qx_exams.told_at`; replaces `qx_set` of 119: re-run 122 after 119).
+- **How to check:** a test with results → Publish (toast with the number of notices) → Hide → Publish: the question says no notice, the toast says "Published again", and the student's bell has one notice, not two.
+
 ## 2026-12-19 (3): Paper tests: a cancelled question shows as right in the student's window and in Excel
 - After a question was cancelled ("A mistake in a question" → cancel), the saved points were right, but the window of one student's sheet counted that question as wrong (fewer points on screen than saved), and the Excel file coloured it as a mistake and left it out of "solved". Now the window shows ✓ for it and the same points as the database; Excel colours it as right and counts it as solved. Page only, no database change. The same for tests of other schools.
 - Other schools: the "how to pay" text now has a price list (30 booklets 60,000 so‘m, 100 for 180,000, 300 for 450,000; the first 30 free). Change it in Sorawlar banki → other schools.

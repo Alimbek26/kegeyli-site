@@ -150,6 +150,8 @@ Object.assign(TR, {
   qb_pub_on: L('Nátiyjeler oqıwshılarǵa kórinedi', 'Students can see the results', 'Natijalar o‘quvchilarga ko‘rinadi', 'Ученики видят результаты'),
   qb_pub_on_p: L('Járiyalanǵan: {d}. Keyin tekserilgen varaqlar da birden kórinedi.', 'Published {d}. Sheets checked later show at once too.', 'E’lon qilingan: {d}. Keyin tekshirilgan varaqlar ham darhol ko‘rinadi.', 'Опубликовано {d}. Листы, проверенные позже, тоже видны сразу.'),
   qb_pub_do: L('Járiyalaw', 'Publish', 'E’lon qilish', 'Опубликовать'), qb_pub_hide: L('Jasırıw', 'Hide', 'Yashirish', 'Скрыть'),
+  qb_pub_q2: L('{n} oqıwshınıń nátiyjesi qaytadan járiyalansın ba? Xabar bul jolı jiberilmeydi.', 'Publish the results of {n} students again? No notice is sent this time.', '{n} o‘quvchining natijasi qaytadan e’lon qilinsinmi? Bu safar xabar yuborilmaydi.', 'Снова опубликовать результаты ({n})? Уведомление в этот раз не отправляется.'),
+  qb_pub_again: L('Qaytadan járiyalandı. Jańa xabar jiberilmedi.', 'Published again. No new notice was sent.', 'Qaytadan e’lon qilindi. Yangi xabar yuborilmadi.', 'Опубликовано снова. Новое уведомление не отправлено.'),
   qb_pub_q: L('{n} oqıwshınıń nátiyjesi járiyalansın ba? Portal akkauntı barlarǵa xabar baradı.', 'Publish the results of {n} students? Those with a portal account get a notice.', '{n} o‘quvchining natijasi e’lon qilinsinmi? Portal hisobi borlarga xabar boradi.', 'Опубликовать результаты {n} учеников? Ученики с аккаунтом получат уведомление.'),
   qb_pub_told: L('Járiyalandı. Xabar: {n} oqıwshı.', 'Published. Notices sent: {n}.', 'E’lon qilindi. Xabar: {n} o‘quvchi.', 'Опубликовано. Уведомлений: {n}.'),
   qb_x_compact: L('Iqsham (az bet)', 'Compact (fewer pages)', 'Ixcham (kam varaq)', 'Компактно (меньше страниц)'),

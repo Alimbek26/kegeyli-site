@@ -122,8 +122,8 @@ async function viewTest(id) {
     <div class="card mt" id="xFix"></div>
     <p class="qb-center"><button type="button" class="btn ghost" id="xArch">${icon('file', 15)} ${esc(t(e.archived ? 'qb_xl_unarch' : 'qb_xl_toarch'))}</button> <button type="button" class="btn ghost danger" id="xDel">${esc(t('qb_x_del'))}</button></p>`;
   $('view').querySelectorAll('[data-open]').forEach(b => { b.onclick = () => { const k = b.dataset.open; (k[0] === 'b' ? BP.open('booklet', { ...D, one: B[+k.slice(1)] }, t) : BP.open(k, D, t)).catch(x => toast(errText(x), 'err')); }; });
-  $('xPub').onclick = async () => { const on = !e.published_at; if (on && !(await ask(t('qb_pub_q', { n: got })))) return;
-    try { const r = await rpc('qx_set', { p_exam: id, p_published: on }); toast(on ? t('qb_pub_told', { n: r.told }) : t('saved')); viewTest(id); } catch (x) { toast(errText(x), 'err'); } };
+  $('xPub').onclick = async () => { const on = !e.published_at; if (on && !(await ask(t(e.told_at ? 'qb_pub_q2' : 'qb_pub_q', { n: got })))) return;
+    try { const r = await rpc('qx_set', { p_exam: id, p_published: on }); toast(on ? (r.again ? t('qb_pub_again') : t('qb_pub_told', { n: r.told })) : t('saved')); viewTest(id); } catch (x) { toast(errText(x), 'err'); } };
   $('xArch').onclick = async () => { try { await rpc('qx_set', { p_exam: id, p_archived: !e.archived }); toast(t('saved')); location.hash = '#tests'; } catch (x) { toast(errText(x), 'err'); } };
   $('xDel').onclick = async () => { if (!(await ask((got ? t('qb_r_del_all', { n: got }) + ' ' : '') + t('qb_x_del_q'), { danger: true }))) return; try { await rpc('qx_delete', { p_id: id }); toast(t('saved')); location.hash = '#tests'; } catch (x) { toast(errText(x), 'err'); } };
   fixCard(id);
