@@ -8,6 +8,8 @@ const ABCD = 'ABCD', scV = (document.currentScript?.src.split('v=')[1]) || '';
 const scSheet = (code) => SC.D.sheets.find(s => s.code === code), scBook = (no) => SC.D.booklets.find(b => b.no === no);
 const scParts = () => BP.ORDER.filter(p => SC.D.exam.parts.includes(p)), scOwn = (s) => BP.ORDER.filter(p => (s.parts || SC.D.exam.parts).includes(p)), scMax = () => BP.maxPts(scParts());
 const scKey = (no) => { const k = {}; (scBook(no)?.items || []).forEach(i => { k[i.n] = ABCD[i.a]; }); return k; };
+// questions cancelled after the test (sql/114, item.v): right for everybody, whatever was marked
+const scVoid = (no) => new Set((scBook(no)?.items || []).filter(i => i.v).map(i => i.n));
 const scName = (s) => !s ? '' : s.name ? `${esc(s.name)} <span class="muted">${esc(s.class)}</span>` : `${esc(t('qb_r_seat', { n: s.seat }))} <span class="muted">${s.code}</span>`;
 const cOf = (s) => typeof BC === 'undefined' ? 0 : BC.of(s);
 
@@ -111,15 +113,15 @@ function scTable() {
 }
 // one student: every answer beside the key. Also the way to type in a sheet that the phone cannot read
 function scEdit(code, o, after) {
-  const s = scSheet(code), r = SC.res.get(code), key = scKey(s.booklet), P = scOwn(s), cp = cOf(s), use = o && o.ans && o.state !== 'ok' ? o.ans.slice() : r ? [...r.answers] : Array(90).fill('-'), start = use.join(''), fx = new Set(o && o.state !== 'ok' ? o.fixed : r?.fixed || []);
+  const s = scSheet(code), r = SC.res.get(code), key = scKey(s.booklet), vd = scVoid(s.booklet), P = scOwn(s), cp = cOf(s), use = o && o.ans && o.state !== 'ok' ? o.ans.slice() : r ? [...r.answers] : Array(90).fill('-'), start = use.join(''), fx = new Set(o && o.state !== 'ok' ? o.fixed : r?.fixed || []);
   const d = document.createElement('dialog'); d.className = 'qb-dlg qb-sd'; d.addEventListener('close', () => d.remove());
-  const pts = () => P.reduce((z, p) => z + Object.keys(key).filter(n => +n >= BP.FIRST[p] && +n < BP.FIRST[p] + BP.COUNT[p] && use[n - 1] === key[n]).length * BP.PTS[p], 0);
-  const row = (n) => `<div class="qb-ar"><b>${n}</b><span class="qb-abcd" role="group" aria-label="${esc(t('qb_r_mark', { n }))}">${[...ABCD].map(a => `<button type="button" data-n="${n}" data-v="${a}" aria-pressed="${use[n - 1] === a}" class="${key[n] === a ? 'key' : ''}">${a}</button>`).join('')}</span><i class="${use[n - 1] === '-' ? '' : use[n - 1] === key[n] ? 'y' : 'n'}">${use[n - 1] === '-' ? '–' : use[n - 1] === key[n] ? '✓' : '✗'}</i></div>`;
+  const pts = () => P.reduce((z, p) => z + Object.keys(key).filter(n => +n >= BP.FIRST[p] && +n < BP.FIRST[p] + BP.COUNT[p] && (vd.has(+n) || use[n - 1] === key[n])).length * BP.PTS[p], 0);
+  const row = (n) => `<div class="qb-ar"><b>${n}</b><span class="qb-abcd" role="group" aria-label="${esc(t('qb_r_mark', { n }))}">${[...ABCD].map(a => `<button type="button" data-n="${n}" data-v="${a}" aria-pressed="${use[n - 1] === a}" class="${key[n] === a ? 'key' : ''}">${a}</button>`).join('')}</span><i class="${vd.has(n) ? 'y' : use[n - 1] === '-' ? '' : use[n - 1] === key[n] ? 'y' : 'n'}"${vd.has(n) ? ` title="${esc(t('qb_fx_k_void'))}"` : ''}>${vd.has(n) ? '✓' : use[n - 1] === '-' ? '–' : use[n - 1] === key[n] ? '✓' : '✗'}</i></div>`;
   d.innerHTML = `<h2>${scName(s)}</h2>${SC.api.name ? `<label class="qb-sdn">${esc(t('qb_r_name'))}<input id="sdN" maxlength="120" autocomplete="off" value="${esc(s.name || '')}"></label>` : ''}<p class="qb-big"><b id="sdP"></b> <span class="muted">/ ${BP.num(scMax())} · ${esc(t('qb_x_book', { n: s.booklet }))}</span></p>${cp ? `<p class="small">${esc(t('qb_c_cert'))}: ${esc(certTxt(s.certs))}</p>` : ''}<p class="muted small">${esc(t('qb_r_edit'))}</p>
     ${o && o.img ? `<details class="qb-ph"><summary>${esc(t('qb_r_photo'))}</summary><svg viewBox="0 0 ${o.size[0]} ${o.size[1]}" role="img" aria-label="${esc(t('qb_r_photo'))}"><image href="${o.img}" width="${o.size[0]}" height="${o.size[1]}"/><g id="sdC" fill="none" stroke-width="${o.R / 4}"></g></svg></details>` : ''}
     ${P.map(p => `<h3>${esc(t('qb_p_' + p))}</h3><div class="qb-ag">${Array.from({ length: BP.COUNT[p] }, (_, i) => row(BP.FIRST[p] + i)).join('')}</div>`).join('')}
     <p class="ask-err" hidden></p><div class="dlg-actions">${r ? `<button type="button" class="btn ghost danger" data-del>${esc(t('qb_r_del'))}</button>` : ''}<button type="button" class="btn ghost" data-close>${esc(t('cancel'))}</button><button type="button" class="btn" data-ok>${esc(t('save'))}</button></div>`;
-  const paint = () => { d.querySelector('#sdP').textContent = BP.num(pts() + cp); const g = d.querySelector('#sdC'); if (g) g.innerHTML = use.map((a, i) => a === '-' ? '' : `<circle cx="${o.px[i][ABCD.indexOf(a)][0]}" cy="${o.px[i][ABCD.indexOf(a)][1]}" r="${o.R}" stroke="${a === key[i + 1] ? '#12a150' : '#e5484d'}"/>`).join(''); };
+  const paint = () => { d.querySelector('#sdP').textContent = BP.num(pts() + cp); const g = d.querySelector('#sdC'); if (g) g.innerHTML = use.map((a, i) => a === '-' ? '' : `<circle cx="${o.px[i][ABCD.indexOf(a)][0]}" cy="${o.px[i][ABCD.indexOf(a)][1]}" r="${o.R}" stroke="${vd.has(i + 1) || a === key[i + 1] ? '#12a150' : '#e5484d'}"/>`).join(''); };
   d.onclick = async (e) => {
     const b = e.target.closest('button'); if (!b) return; const er = d.querySelector('.ask-err');
     if (b.dataset.v) { const n = +b.dataset.n; use[n - 1] = use[n - 1] === b.dataset.v ? '-' : b.dataset.v; fx.add(n); const v = b.dataset.v, w = b.closest('.qb-ar'); w.outerHTML = row(n); d.querySelector(`[data-n="${n}"][data-v="${v}"]`).focus(); paint(); return; }
@@ -144,8 +146,8 @@ function scXls() {
   rows.forEach(({ s, r, c, test, ready, all }, i) => A.push([{ n: i + 1 }, { v: s.name }, { v: s.class }, s.booklet ? { n: s.booklet } : { v: '' }, ...P.map(p => s.certs?.[p]?.s ? { v: `${BP.num(s.certs[p].p)} ${t('qb_c_tag')}`, s: 4 } : r ? { n: r.rights[p] ?? 0 } : { v: '' }),
     ...(C ? [r ? two(test) : { v: '' }, c ? two(c) : { v: '' }] : []), ready ? two(all) : { v: t('qb_r_nores') }, ready ? { n: Math.round(all / scMax() * 100) } : { v: '' }, ...(C ? [{ v: certTxt(s.certs) }] : [])]));
   const N = P.flatMap(p => Array.from({ length: BP.COUNT[p] }, (_, i) => BP.FIRST[p] + i)), B = [[ti], [], ['№', t('qb_x_name'), t('qb_r_bk'), ...N.map(String)].map(h)];
-  rows.filter(x => x.r).forEach(({ s, r }, i) => { B.push([{ n: i + 1 }, { v: s.name }, { n: s.booklet }, ...N.map(n => { const a = r.answers[n - 1]; return { v: a === '-' ? '' : a, s: a === '-' ? 8 : a === scKey(s.booklet)[n] ? 3 : 6 }; })]);
-    scBook(s.booklet).items.forEach(q => { const z = per.get(q.q) || { q: q.q, p: q.p, part: q.part, n: 0, y: 0 }; z.n++; if (r.answers[q.n - 1] === ABCD[q.a]) z.y++; per.set(q.q, z); }); });
+  rows.filter(x => x.r).forEach(({ s, r }, i) => { const K = scKey(s.booklet), V = scVoid(s.booklet); B.push([{ n: i + 1 }, { v: s.name }, { n: s.booklet }, ...N.map(n => { const a = r.answers[n - 1]; return { v: a === '-' ? '' : a, s: V.has(n) ? 3 : a === '-' ? 8 : a === K[n] ? 3 : 6 }; })]);
+    scBook(s.booklet).items.forEach(q => { const z = per.get(q.q) || { q: q.q, p: q.p, part: q.part, n: 0, y: 0 }; z.n++; if (q.v || r.answers[q.n - 1] === ABCD[q.a]) z.y++; per.set(q.q, z); }); });
   const Z = [[ti], [], ['№', t('qb_x_parts'), t('qb_f_prompt'), t('qb_r_x_n'), t('qb_r_x_y'), '%'].map(h)];
   [...per.values()].sort((a, b) => a.y / a.n - b.y / b.n).forEach(z => Z.push([{ n: z.q }, { v: t('qb_p_' + z.part) }, { v: z.p }, { n: z.n }, { n: z.y }, { n: Math.round(z.y / z.n * 100) }]));
   const blob = CT_XLSX.book([{ name: t('qb_r_res'), rows: A, widths: [5, 32, 8, 10, ...P.map(() => 16), ...(C ? [10, 12] : []), 14, 7, ...(C ? [60] : [])], freeze: [2, 3], filterRow: 3, fEnd: A.length }, { name: t('qb_r_x_ans'), rows: B, widths: [5, 32, 10, ...N.map(() => 4)], freeze: [2, 3], filterRow: 3, fEnd: B.length }, { name: t('qb_tab_questions'), rows: Z, widths: [7, 24, 80, 12, 12, 7], freeze: [1, 3], filterRow: 3, fEnd: Z.length }]);

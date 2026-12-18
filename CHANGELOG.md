@@ -2,6 +2,11 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-19 (3): Paper tests: a cancelled question shows as right in the student's window and in Excel
+- After a question was cancelled ("A mistake in a question" → cancel), the saved points were right, but the window of one student's sheet counted that question as wrong (fewer points on screen than saved), and the Excel file coloured it as a mistake and left it out of "solved". Now the window shows ✓ for it and the same points as the database; Excel colours it as right and counts it as solved. Page only, no database change. The same for tests of other schools.
+- Other schools: the "how to pay" text now has a price list (30 booklets 60,000 so‘m, 100 for 180,000, 300 for 450,000; the first 30 free). Change it in Sorawlar banki → other schools.
+- **How to check:** a test with results → cancel a question → Scan and results → open a student who answered it wrong: ✓ at that number and the points equal the table. Test: `portal/tests/ui/check_bank_scan.py`.
+
 ## 2026-12-19 (2): DTM tests for other schools: at least 10 copies for every version
 - One copy costs one booklet, but a test with 1 copy and 3 versions still gave 270 questions with keys for 1 booklet, so the 30 free booklets were enough to copy a large part of the bank. Now a test needs at least 10 copies for every version (3 versions = at least 30 copies). dtm.html says so under the form and keeps the button off; the database refuses it too. A class test (30 copies, 3 versions) costs the same as before.
 - Admin setting "Copies for each version (at least)" in Sorawlar banki → other schools (1–100, starts at 10).
