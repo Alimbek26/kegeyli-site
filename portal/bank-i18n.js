@@ -155,5 +155,7 @@ Object.assign(TR, {
   qb_x_compact: L('Iqsham (az bet)', 'Compact (fewer pages)', 'Ixcham (kam varaq)', 'Компактно (меньше страниц)'),
   qb_x_pages: L('{n} bet', '{n} pages', '{n} bet', 'страниц: {n}'),
   qb_g_maxv: L('Bir testte variantlar (eń kóp)', 'Versions in one test (at most)', 'Bitta testda variantlar (ko‘pi bilan)', 'Вариантов в одном тесте (не больше)'),
+  qb_g_minv: L('Hár variantqa nusqalar (keminde)', 'Copies for each version (at least)', 'Har variantga nusxalar (kamida)', 'Копий на вариант (не меньше)'),
+  qb_g_minv_p: L('1 nusqa menen kóp variant alıp, bankti kóshirip almawı ushın.', 'So nobody takes many versions with 1 copy to copy the bank.', '1 ta nusxa bilan ko‘p variant olib, bankni ko‘chirib olmasligi uchun.', 'Чтобы не брали много вариантов при 1 копии и не копировали банк.'),
   qb_g_maxv_p: L('Az variant — bankten az soraw shıǵadı.', 'Fewer versions = fewer questions leave the bank.', 'Kam variant — bankdan kam savol chiqadi.', 'Меньше вариантов — меньше вопросов уходит из банка.'),
 });

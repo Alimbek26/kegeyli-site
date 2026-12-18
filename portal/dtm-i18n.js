@@ -37,6 +37,8 @@ Object.assign(TR, {
     'Har bir variant kitobchasini bir marta chop etib, kerakli sonda ko‘paytiring; javob varaqalari har bir o‘quvchiga alohida (QR kodi bor).', 'Напечатайте книжку каждого варианта один раз и размножьте; листы ответов — по одному на ученика (у каждого свой QR-код).'),
   gx_e_appr: L('Akkaunt ele tastıyıqlanbaǵan.', 'The account is not approved yet.', 'Hisob hali tasdiqlanmagan.', 'Аккаунт ещё не подтверждён.'),
   gx_e_day: L('Búgingi test limiti tawsıldı. Erteń qayta urınıń.', 'Today’s limit of tests is reached. Try again tomorrow.', 'Bugungi test limiti tugadi. Ertaga qayta urinib ko‘ring.', 'Лимит тестов на сегодня исчерпан. Попробуйте завтра.'),
+  gx_min: L('{v} variant ushın keminde {n} nusqa kerek (hár variantqa {k}).', '{v} versions need at least {n} copies ({k} for each version).', '{v} ta variant uchun kamida {n} ta nusxa kerak (har variantga {k} ta).', 'Для {v} вариантов нужно не меньше {n} копий (по {k} на вариант).'),
+  gx_e_min: L('Nusqa sanı variantlar ushın az.', 'Too few copies for this many versions.', 'Nusxalar soni variantlar uchun kam.', 'Слишком мало копий для такого числа вариантов.'),
   gx_e_copies: L('Nusqa sanı tım kóp.', 'Too many copies.', 'Nusxalar soni juda ko‘p.', 'Слишком много копий.'),
   gx_e_block: L('Blok pánlerin tańlań (eki blok hár qıylı bolsın).', 'Choose the Block subjects (the two blocks must differ).', 'Blok fanlarini tanlang (ikki blok har xil bo‘lsin).', 'Выберите предметы блоков (два блока должны различаться).'),
   gx_e_fields: L('Atıńız hám mektebińizdi jazıń.', 'Write your name and school.', 'Ismingiz va maktabingizni yozing.', 'Укажите имя и школу.'),

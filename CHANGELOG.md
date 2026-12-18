@@ -2,6 +2,12 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-19 (2): DTM tests for other schools: at least 10 copies for every version
+- One copy costs one booklet, but a test with 1 copy and 3 versions still gave 270 questions with keys for 1 booklet, so the 30 free booklets were enough to copy a large part of the bank. Now a test needs at least 10 copies for every version (3 versions = at least 30 copies). dtm.html says so under the form and keeps the button off; the database refuses it too. A class test (30 copies, 3 versions) costs the same as before.
+- Admin setting "Copies for each version (at least)" in Sorawlar banki → other schools (1–100, starts at 10).
+- Database: `portal/sql/121-dtm-guest-min.sql` (`gx_settings.min_per_version`; replaces `gx_me`, `gx_make`, `gx_admin_settings` of 119: re-run 121 after 116, 117 or 119).
+- **How to check:** dtm.html as a teacher of another school → 3 versions, 20 copies → the note "3 versions need at least 30 copies" and the button is off; 30 copies → it works. Test: `portal/tests/ui/check_dtm.py`.
+
 ## 2026-12-19 (1): Paper tests: a class gets its test even when the bank lacks one student's subject
 - Before, one student with Physics or Law as a Block subject (no such questions in the bank yet) kept the "Make" button off for the whole class. Now the test is made for everybody else, and that student is in the list "Students who will be left out" with the reason "no questions in the bank for the subject". The box "The bank is missing questions" still says which subject is missing. A part the student skips with a certificate does not count.
 - Database: `portal/sql/120-dtm-bank-out.sql` (replaces `qx_students` and `qx_check` of 118: re-run 120 after 118; `qx_make` is unchanged). Tried on live data without saving: class 11, whole test in Uzbek = 21 students sit, 16 left out (Physics, Law), 1 without a subject plan.
