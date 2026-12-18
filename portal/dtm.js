@@ -20,11 +20,13 @@ function viewOut(note) {
       <ol class="gx-steps">${['gx_s1', 'gx_s2', 'gx_s3', 'gx_s4'].map((k, i) => `<li><b>${i + 1}</b><span>${esc(t(k))}</span></li>`).join('')}</ol></section>
     <section class="card gx-auth"><div class="qb-chips gx-mode" role="group">${['in', 'up'].map(k => `<button type="button" class="chip${MODE === k ? ' on' : ''}" data-m="${k}" aria-pressed="${MODE === k}">${esc(t('gx_' + k))}</button>`).join('')}</div>
       ${note ? `<p class="gx-note">${esc(note)}</p>` : ''}
+      <div data-pr-google="dtm.html"></div>
       <form id="gxF" novalidate>${MODE === 'up' ? fld('fN', 'gx_name', 'text', 'autocomplete="name" maxlength="120" required') + fld('fS', 'gx_school', 'text', 'maxlength="160" required')
         + `<div class="gx-2">${fld('fR', 'gx_region', 'text', 'maxlength="120"')}${fld('fP', 'gx_phone', 'tel', 'autocomplete="tel" maxlength="30" placeholder="+998"')}</div>` : ''}
         ${fld('fE', 'gx_email', 'email', 'autocomplete="email" required')}${fld('fW', 'gx_pw', 'password', `autocomplete="${MODE === 'up' ? 'new-password' : 'current-password'}" minlength="8" required`)}
         <p class="ask-err" hidden></p><button class="btn gx-go">${esc(t('gx_' + MODE))}</button>
         ${MODE === 'in' ? `<a class="gx-small" href="forgot.html">${esc(t('gx_forgot'))}</a>` : ''}</form></section>`;
+  prMountGoogle();   // Google / Apple / Telegram: the first visit then asks for the name and school (viewDetails)
   document.querySelectorAll('[data-m]').forEach(b => { b.onclick = () => { MODE = b.dataset.m; viewOut(); }; });
   $('gxF').onsubmit = async (e) => {
     e.preventDefault(); const er = e.target.querySelector('.ask-err'), go = e.target.querySelector('.gx-go'), v = (id) => ($(id)?.value || '').trim();

@@ -123,6 +123,10 @@ with sync_playwright() as pw:
             expect(calls(p, 'qx_check')[-1]['p_students'] is None, f'{L}: classes mode sends students')
             expect(p.is_enabled('.qb-xdlg [data-ok]') and p.locator('#xLook .qb-note').count() == 1, f'{L}: check result'); p.screenshot(path=f'{OUT}/xnew-{lang}-{width}.png')
             p.click('.qb-xdlg [data-p=b1]'); p.wait_for_timeout(250); p.click('.qb-xdlg [data-p=b2]'); p.wait_for_timeout(250)
+            # a Block subject chosen by name for everybody (sql/118), then back to each student's own subject
+            expect(p.locator('#xBlk select').count() == 2, f'{L}: Block subject boxes'); p.select_option('#xBlk [data-bs=b1]', 'kim'); p.wait_for_timeout(250)
+            expect(calls(p, 'qx_check')[-1]['p_b1'] == 'kim' and calls(p, 'qx_check')[-1]['p_b2'] is None, f'{L}: chosen Block subject {calls(p, "qx_check")[-1]}')
+            p.screenshot(path=f'{OUT}/xblk-{lang}-{width}.png'); p.select_option('#xBlk [data-bs=b1]', ''); p.wait_for_timeout(250)
             C = lambda: calls(p, 'qx_check')[-1]['p_certs']
             expect(C() == {sid[0]: {'b1': {'p': 78.69, 's': True, 'l': 'B · 55'}, 'mam': {'p': 11, 's': True, 'l': 'B · 55'}}, sid[1]: {'b1': {'p': 93, 's': True, 'l': 'A · 66'}, 'b2': {'p': 47.25, 's': True, 'l': 'B1 · 50'}, 'mam': {'p': 11, 's': True, 'l': 'A · 66'}}, sid[3]: {'b2': {'p': 63, 's': True, 'l': 'IELTS · 6.5'}}}, f'{L}: certificate points {C()}')
             p.select_option('.qb-xdlg [name=cm]', 'full'); p.wait_for_timeout(250); expect(C()[sid[0]]['b1']['s'] is False and C()[sid[0]]['mam']['s'] and C()[sid[1]]['b2']['s'] is False and C()[sid[1]]['b1']['s'], f'{L}: switch "part points sit the test" {C()}')

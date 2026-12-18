@@ -31,3 +31,4 @@
 .gx-acts { display: flex; flex-wrap: wrap; gap: 6px; }
 .gx-page fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
 .gx-page legend { font-size: 14px; font-weight: 500; padding: 0; margin-bottom: 6px; }
+.gx-auth .pr-google-box { margin-top: 14px; }
