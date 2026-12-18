@@ -2,6 +2,11 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-19 (7): DTM tests for other schools: a subject is offered only with a complete topic plan
+- The page for other schools offered a subject as soon as every topic that exists had an approved question, even when the plan had fewer (or more) topics than the part needs. Now the plan must be complete: 10 topics for a compulsory subject, 30 for a Block, the same rule as for our own tests. Nothing changes today (all nine plans are complete); it matters when a new subject such as Physics is being filled in.
+- Database: `portal/sql/124-dtm-guest-plan.sql` (replaces `gx_ready` of 116: re-run 124 after 116). No page change.
+- **How to check:** dtm.html shows the same parts and Block subjects as before.
+
 ## 2026-12-19 (6): Telegram headings for the paper-test notices
 - The Telegram messages "results are ready" (students), "account approved" and "booklets added" (other schools) started with the spare heading "🔔 Portal". They now have their own headings in Karakalpak and Uzbek. Edge Function `notify` (redeploy from `portal/functions/notify/index.ts`).
 - **How to check:** approve or top up a teacher of another school who connected Telegram: the message starts with "DTM testleri: …". Test: `node --experimental-strip-types portal/tests/functions/notify_test.mjs`.
