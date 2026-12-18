@@ -35,13 +35,17 @@ var CERT = (function () {
     var t = (c.type || '').toLowerCase();
     return /ielts/.test(t) ? 'ielts' : /sat/.test(t) ? 'sat' : c.col === 'en' ? 'ielts' : c.col === 'ma' ? 'sat' : 'other';
   }
+  // A SAT record copied from EduERP is filed under Maths and holds only the Math section score (200–800), not the total (400–1600).
+  function satMath(c) { return kind(c) === 'sat' && /matem|math|математ/i.test(c.subject || ''); }
   function label(c) {
     var k = kind(c);
-    return k === 'ielts' ? 'IELTS ' + c.result : k === 'sat' ? 'SAT ' + c.result : (c.level || c.result || '✓');
+    return k === 'ielts' ? 'IELTS ' + c.result : k === 'sat' ? (satMath(c) ? 'SAT Math ' : 'SAT ') + c.result : (c.level || c.result || '✓');
   }
   function valid(c, now) { return !c.valid_to || c.valid_to >= now; }
   function best(list, now) {
     return list.slice().sort(function (a, b) {
+      var sa = kind(a) === 'sat', sb = kind(b) === 'sat';   // SAT: a total beats a Math-only record, then the higher score; the EduERP "level" means nothing there
+      if (sa && sb) return (valid(a, now) - valid(b, now)) || (satMath(b) - satMath(a)) || (parseFloat(a.result) || 0) - (parseFloat(b.result) || 0);
       return (valid(a, now) - valid(b, now)) || ((RANK[a.level] || 0) - (RANK[b.level] || 0)) || (parseFloat(a.result) || 0) - (parseFloat(b.result) || 0);
     }).pop();
   }
@@ -121,7 +125,7 @@ var CERT = (function () {
     var t = g.start ? String(g.start).slice(0, 5) + (g.end ? '–' + String(g.end).slice(0, 5) : '') : '';
     return [d, t].filter(Boolean).join(' · ');
   }
-  return { schedule: schedule, COLS: COLS, EXTRA: EXTRA, LANGS: LANGS, BLOCKS: BLOCKS, BLOCK_COL: BLOCK_COL, colOf: colOf, label: label, kind: kind, valid: valid,
+  return { schedule: schedule, COLS: COLS, EXTRA: EXTRA, LANGS: LANGS, BLOCKS: BLOCKS, BLOCK_COL: BLOCK_COL, colOf: colOf, label: label, kind: kind, satMath: satMath, valid: valid,
            best: best, required: required, cell: cell, build: build, today: today, RANK: RANK };
 })();
 if (typeof module !== 'undefined') module.exports = CERT;
