@@ -201,3 +201,28 @@
 .qb-gh { display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between; align-items: center; padding: 6px 0; border-top: 1px solid var(--line); font-size: 14px; }
 .qb-grow .qb-tag { justify-self: start; }
 .qb-sdn { display: grid; gap: 4px; font-size: 14px; margin: 4px 0 8px; max-width: 360px; }
+
+/* list of tests (bank-tests.js viewTests) */
+.qb-xbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 14px; }
+.qb-xbar input[type=search] { flex: 1 1 220px; min-width: 0; }
+.qb-xbar select { flex: 0 1 180px; }
+.qb-xm { margin-bottom: 18px; }
+.qb-xm h3 { font-size: 15px; margin: 0 0 8px 2px; text-transform: capitalize; }
+.qb-xcards { padding: 4px 16px; }
+.qb-xc { display: grid; grid-template-columns: 48px minmax(0, 1fr) 120px 72px; gap: 14px; align-items: center; padding: 12px 0; border-top: 1px solid var(--line); color: inherit; text-decoration: none; }
+.qb-xc:first-child { border-top: 0; }
+.qb-xc:hover .qb-xt b, .qb-xc:focus-visible .qb-xt b { color: var(--teal); }
+.qb-xd { display: grid; place-items: center; width: 48px; height: 52px; border-radius: 12px; background: var(--tealbg); color: var(--teal); line-height: 1.05; }
+.qb-xd b { font-size: 20px; } .qb-xd small { font-size: 11px; text-transform: uppercase; }
+.qb-xt { display: grid; gap: 3px; min-width: 0; }
+.qb-xt b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.qb-xbadges { display: flex; gap: 6px; }
+.qb-xbadges:empty { display: none; }
+.qb-tag.ok { background: var(--tealbg); color: var(--teal); display: inline-flex; gap: 4px; align-items: center; }
+.qb-xs { display: grid; gap: 4px; font-size: 12px; text-align: right; }
+.qb-xp { height: 6px; border-radius: 3px; background: var(--line); overflow: hidden; }
+.qb-xp i { display: block; height: 100%; background: var(--teal); border-radius: 3px; }
+.qb-xa { display: grid; text-align: right; line-height: 1.15; } .qb-xa b { font-size: 18px; } .qb-xa small { font-size: 11px; }
+@media (max-width: 560px) { .qb-xc { grid-template-columns: 44px minmax(0, 1fr) 64px; } .qb-xs { display: none; } }
+.qb-cp { display: inline-flex; gap: 6px; align-items: center; font-size: 14px; white-space: nowrap; }
+.qb-pgs { color: var(--muted); white-space: nowrap; }

@@ -29,8 +29,10 @@ window.__RPCFN = {
   qb_save: (a) => { const v = { topic_id: a.p_topic, lang: a.p_lang, prompt: a.p_prompt, options: a.p_options, answer: a.p_answer, solution: a.p_solution, status: 'draft', note: null, checker: null };
     if (a.p_id) Object.assign(S.q.find(q => q.id === a.p_id), v); else S.q.push({ id: 900, source: 'teacher', author: 'Admin', ...v }); return a.p_id || 900; },
   qb_topic_save: (a) => { S.plan.push({ topic_id: 50, plan_lang: '', pos: a.p_pos, name: a.p_name }); return 50; }, qb_topic_delete: () => null,
-  qx_results_list: () => [],
-  qx_list: () => window.__X ? [{ id: 5, title: 'Sample test', held_on: '2026-12-25', parts: ['mam'], lang: 'uz', versions: 4, students: 3, booklets: 2, classes: '11-A' }] : [],
+  qx_results_list: () => window.__X ? [{ code: 123456, answers: 'A'.repeat(90), fixed: [], rights: { mam: 3 }, points: 3.3, saved_at: '2026-12-18T10:00:00Z' }] : [],
+  qx_list: () => window.__X ? [{ id: 5, title: 'Sample test', held_on: '2026-12-25', parts: ['mam'], lang: 'uz', versions: 4, students: 3, booklets: 2, classes: '11-A', results: 2, avg_pct: 61.5, published_at: window.__PUB || null, archived: !!window.__ARCH, one: false },
+    { id: 4, title: 'Old <i>test</i>', held_on: '2026-11-10', parts: ['mam', 'b1'], lang: 'uz', versions: 2, students: 20, booklets: 4, classes: '9-A', results: 0, avg_pct: null, published_at: null, archived: true, one: false }] : [],
+  qx_set: (a) => { if (a.p_published !== null && a.p_published !== undefined) window.__PUB = a.p_published ? '2026-12-18T10:00:00Z' : null; if (a.p_archived !== null && a.p_archived !== undefined) window.__ARCH = a.p_archived; return { told: 2 }; },
   qx_check: (a) => ({ students: 3, groups: a.p_parts.includes('b1') ? [{ b1: 'ma', b2: 'fiz', lang: 'uz', n: 3 }] : [{ b1: null, b2: null, lang: 'uz', n: 3 }], out: a.p_parts.includes('b1') ? [{ name: 'Testova Aygúl', class: '11-A', why: 'plan' }] : [],
     need: a.p_parts.map(p => ({ part: p, subject: 'ma', level: p[0] === 'b' ? 'b' : 'm', lang: 'uz', places: p[0] === 'b' ? 30 : 10, ready: p[0] === 'b' ? 4 : 10, planned: p[0] === 'b' ? 30 : 10 })), ok: !a.p_parts.includes('b1'), least: 2 }),
   qx_make: () => { window.__X = 1; return 5; }, qx_delete: () => { window.__X = 0; return null; },
@@ -143,6 +145,14 @@ with sync_playwright() as pw:
                 if k == 'sheets': expect(fr.evaluate("document.querySelectorAll('.pg:first-child circle').length") == 360 + 6, f'{L}: bubbles on the sheet')
                 if k == 'sheets' and lang == 'en': p.screenshot(path=f'{OUT}/xpaper-{width}.png')
                 check(p, errs, f'paper {k} {L}'); p.click('.qb-paper [data-c]'); p.wait_for_timeout(100)
+            # results to the students (sql/119), then the list of tests: month, search, archive
+            p.click('#xPub'); p.wait_for_timeout(150); p.click('dialog.ask button[value="1"]'); p.wait_for_timeout(400); check(p, errs, f'publish {L}')
+            expect(calls(p, 'qx_set')[-1] == {'p_exam': 5, 'p_published': True}, f'{L}: publish call {calls(p, "qx_set")}')
+            p.goto(BASE + 'bank.html#tests'); p.wait_for_timeout(500); check(p, errs, f'list {L}')
+            expect(p.locator('.qb-xc').count() == 1 and p.locator('.qb-xm h3').count() == 1 and p.locator('.qb-tag.ok').count() == 1 and '62%' in p.inner_text('#xlL'), f'{L}: list of tests')
+            p.screenshot(path=f'{OUT}/xlist-{lang}-{width}.png'); p.click('[data-arch=true]'); p.wait_for_timeout(150)
+            expect(p.locator('.qb-xc').count() == 1 and '<i>test</i>' in p.inner_text('#xlL'), f'{L}: archive'); p.click('[data-arch=false]'); p.fill('#xlQ', 'zzz'); p.wait_for_timeout(300)
+            expect(p.locator('.qb-xc').count() == 0, f'{L}: search'); p.goto(BASE + 'bank.html#tests/5'); p.wait_for_timeout(600)
             # a mistake in a question of the test (sql/114): find → change the key → cancel → open in the bank
             p.fill('#fxF [name=bk]', '101'); p.fill('#fxF [name=n]', '12'); p.click('#fxF button'); p.wait_for_timeout(300); check(p, errs, f'fix {L}')
             expect(p.locator('.qb-fxo li').count() == 4 and '<i>3</i>' in p.inner_text('.qb-fxo') and p.locator('.qb-fxo li.ok').count() == 1 and not p.locator('[data-fx=undo]').count(), f'{L}: found question')

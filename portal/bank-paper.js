@@ -29,6 +29,7 @@ const BP = (() => {
   const sch = (l) => (BR && BR.school) || w('school', l);
   const pack = (b, l) => [b.b1, b.b2].filter(Boolean).map(s => sj(s, l)).join(' + ');
 
+  const cpOn = () => { try { return localStorage.getItem('kq-bp-cp') === '1'; } catch { return false; } };
   function sheet(o, all, logo) {   // o: { code, booklet, name, class, lang, b1, b2, parts, certs }: parts = what this student sits
     const parts = o.parts || all, off = (p) => w(o.certs?.[p]?.s ? 'crt' : 'off', l);   // a part not in the sheet: certificate, or not in this test
     const N = '#353E81', G = '#B8963E', l = o.lang, mx = QR.matrix(`KQM1-${o.code}-${o.booklet}`, 'Q'), n = mx.length, u = L.qr.s / n; let s = '', pd = '';
@@ -67,7 +68,9 @@ const BP = (() => {
     .co{position:absolute;top:18mm;bottom:16mm;width:88mm;overflow:hidden}.co.l{left:14mm}.co.r{right:14mm}.rule{position:absolute;top:18mm;bottom:16mm;left:105mm;border-left:.2mm solid #999}
     .sec{font:600 13pt/1.2 Oswald,"Arial Narrow",sans-serif;color:#353E81;margin:0 0 3mm;padding-top:1mm}.q{display:grid;grid-template-columns:8mm minmax(0,1fr);padding-bottom:5.5mm;overflow-wrap:anywhere}.q>b{text-align:left}.q p{margin:0 0 1.5mm;white-space:pre-line}.op{display:grid;gap:.8mm 4mm}.op.c4{grid-template-columns:repeat(4,auto);justify-content:space-between;white-space:nowrap}.op.c2{grid-template-columns:1fr 1fr}.op i{font-style:normal;font-weight:600}
     .ls{padding:16mm 16mm}.ls h1{font:600 18pt Oswald,"Arial Narrow",sans-serif;color:#353E81;margin:0 0 1mm}.ls p{margin:0 0 5mm}.ls table{width:100%;border-collapse:collapse;font:10pt "Fira Sans",Arial,sans-serif}.ls th,.ls td{border:.2mm solid #888;padding:1.3mm 2mm;text-align:left}.ls th{background:#e9ebf5}
-    .ky{display:grid;grid-template-columns:repeat(6,1fr);gap:1.2mm 5mm;font:11pt "Fira Sans",Arial,sans-serif}.ky span{border-bottom:.2mm solid #bbb;display:flex;justify-content:space-between}.ky small{color:#555}.ky h3{grid-column:1/-1;font-size:11.5pt;margin:3mm 0 0}`;
+    .ky{display:grid;grid-template-columns:repeat(6,1fr);gap:1.2mm 5mm;font:11pt "Fira Sans",Arial,sans-serif}.ky span{border-bottom:.2mm solid #bbb;display:flex;justify-content:space-between}.ky small{color:#555}.ky h3{grid-column:1/-1;font-size:11.5pt;margin:3mm 0 0}
+    body.cp{font-size:9.6pt;line-height:1.3}body.cp .q{padding-bottom:3.4mm}body.cp .co{top:16mm;bottom:14mm}body.cp .rule{top:16mm;bottom:14mm}body.cp .sec{font-size:12pt;margin-bottom:2mm}
+    .mk{position:absolute;right:14mm;bottom:3.5mm;font:7pt "Fira Sans",Arial,sans-serif;color:#777}`;
   // numbers stay on one line: 225 000, 15 %
   const nb = (x) => esc(String(x).replace(/(\d) (?=\d{3}(?!\d)|%)/g, '$1\u00a0'));
   const opts = (o) => { const m = Math.max(...o.map(x => x.length)); return `<div class="op ${m <= 6 ? 'c4' : m <= 21 ? 'c2' : ''}">${o.map((x, i) => `<span><i>${AB[i]})</i> ${nb(x)}</span>`).join('')}</div>`; };
@@ -77,7 +80,7 @@ const BP = (() => {
   function booklet(doc, b, e, logo, who) {
     const l = b.lang, ps = ORDER.filter(p => (b.parts || e.parts).includes(p)), pages = [];
     const made = e.created_at ? fmtD(new Date(Date.parse(e.created_at) + 5 * 36e5).toISOString().slice(0, 10)) : '';   // Tashkent day
-    const add = (cls, html) => { const d = doc.createElement('div'); d.className = 'pg ' + cls; d.innerHTML = html + `<div class="ft"><span>${esc(w('foot', l, { i: e.id, d: fmtD(e.held_on), m: made }))}</span><span class="pn"></span></div>`; doc.body.appendChild(d); pages.push(d); return d; };
+    const add = (cls, html) => { const d = doc.createElement('div'); d.className = 'pg ' + cls; d.innerHTML = html + `<div class="ft"><span>${esc(w('foot', l, { i: e.id, d: fmtD(e.held_on), m: made }))}</span><span class="pn"></span></div>` + (BR && BR.mark ? `<div class="mk">${esc(BR.mark)} · ${esc(e.id)}</div>` : ''); doc.body.appendChild(d); pages.push(d); return d; };
     add('cv', `${logo ? `<img src="${logo}" alt="">` : ''}<h1>${w('book', l)}</h1><div class="sc">${esc(sch(l))}</div><div class="tt">${esc(e.title)} · ${fmtD(e.held_on)} · ${esc(w('sub', l, { q: total(ps), m: minutes(ps) }))}</div><div class="no">${esc(w('no', l))}<b>${b.no}</b></div>
       <table>${ps.map(p => `<tr><td><b>${esc(secName(p, b, l))}</b></td><td>${esc(w('qs', l, { a: FIRST[p], b: FIRST[p] + COUNT[p] - 1 }))}</td><td>${esc(w('pt', l, { n: num(PTS[p]) }))}</td></tr>`).join('')}</table>
       <ol>${W.rules[li(l)].map(x => `<li>${esc(x)}</li>`).join('')}</ol><p class="ln">${esc(w('pupil', l))}: ${who && who.name ? `<b>${esc(who.name)}</b>` : '____________________________________________'}</p><p class="ln">${esc(w('cls', l))}: ${who && who.class ? `<b>${esc(who.class)}</b>` : '__________'}</p><p class="own">${esc(w(who && who.name ? 'ret' : 'own', l))}</p>`);
@@ -93,7 +96,7 @@ const BP = (() => {
   const fmtD = (d) => String(d).split('-').reverse().join('.');
   function lists(doc, kind, d, tr) {
     const e = d.exam, add = (html) => { const x = doc.createElement('div'); x.className = 'pg ls'; x.innerHTML = html; doc.body.appendChild(x); };
-    if (kind === 'keys') d.booklets.forEach(b => add(`<h1>${esc(tr('qb_x_keys'))}: ${b.no}</h1><p>${[e.title, fmtD(e.held_on), pack(b, b.lang), tr('qb_l_' + b.lang)].filter(Boolean).map(esc).join(' · ')}<br><b>${esc(tr('qb_x_secret'))}</b><br>${esc(tr('qb_x_keyno'))}</p><div class="ky">${ORDER.filter(p => (b.parts || e.parts).includes(p)).map(p => `<h3>${esc(secName(p, b, b.lang))}</h3>` + b.items.filter(x => x.part === p).sort((x, y) => x.n - y.n).map(x => `<span>${x.n} <b>${x.v ? esc(tr('qb_fx_k_void')) : AB[x.a]}</b><small>№ ${x.q}</small></span>`).join('')).join('')}</div>`));
+    if (kind === 'keys') d.booklets.forEach(b => add(`<h1>${esc(tr('qb_x_keys'))}: ${b.no}</h1><p>${[e.title, fmtD(e.held_on), pack(b, b.lang), tr('qb_l_' + b.lang), BR && BR.mark ? `${BR.mark} · ${e.id}` : ''].filter(Boolean).map(esc).join(' · ')}<br><b>${esc(tr('qb_x_secret'))}</b><br>${esc(tr('qb_x_keyno'))}</p><div class="ky">${ORDER.filter(p => (b.parts || e.parts).includes(p)).map(p => `<h3>${esc(secName(p, b, b.lang))}</h3>` + b.items.filter(x => x.part === p).sort((x, y) => x.n - y.n).map(x => `<span>${x.n} <b>${x.v ? esc(tr('qb_fx_k_void')) : AB[x.a]}</b><small>№ ${x.q}</small></span>`).join('')).join('')}</div>`));
     else {   // seating list: how long each student writes (a student with certificates sits fewer parts and gets less time)
       const own = (s) => s.parts || e.parts, by = new Map(); d.sheets.forEach(s => { const m = minutes(own(s)); by.set(m, (by.get(m) || 0) + 1); });
       const sum = [...by].sort((a, b) => a[0] - b[0]).map(([m, n]) => tr('qb_x_time1', { m, n })).join(' · ');
@@ -103,10 +106,11 @@ const BP = (() => {
   // preview over the page, with a Print button. kind: booklet (d.one = booklet) | sheets | keys | seats
   async function open(kind, d, tr) {
     const o = document.createElement('dialog'); o.className = 'qb-paper';
-    o.innerHTML = `<div class="qb-paper-b"><b></b><button type="button" class="btn" data-p disabled>${esc(tr('qb_x_print'))}</button><button type="button" class="btn ghost" data-c>${esc(tr('qb_x_close'))}</button></div><p class="qb-paper-h">${esc(tr(kind === 'sheets' ? 'qb_x_h_sheets' : kind === 'booklet' ? 'qb_x_h_book' : kind === 'all' ? 'qb_x_h_all' : 'qb_x_h_list'))}</p><iframe title="${esc(tr('qb_x_print'))}"></iframe>`;
+    o.innerHTML = `<div class="qb-paper-b"><b></b>${kind === 'booklet' || kind === 'all' ? `<label class="qb-cp"><input type="checkbox" data-cp${cpOn() ? ' checked' : ''}> ${esc(tr('qb_x_compact'))}</label>` : ''}<small class="qb-pgs" data-n></small><button type="button" class="btn" data-p disabled>${esc(tr('qb_x_print'))}</button><button type="button" class="btn ghost" data-c>${esc(tr('qb_x_close'))}</button></div><p class="qb-paper-h">${esc(tr(kind === 'sheets' ? 'qb_x_h_sheets' : kind === 'booklet' ? 'qb_x_h_book' : kind === 'all' ? 'qb_x_h_all' : 'qb_x_h_list'))}</p><iframe title="${esc(tr('qb_x_print'))}"></iframe>`;
     document.body.appendChild(o); o.addEventListener('close', () => o.remove()); o.querySelector('[data-c]').onclick = () => o.close(); o.showModal();
-    BR = d.brand || null; const fr = o.querySelector('iframe'), doc = fr.contentDocument, logo = BR ? '' : new URL('/files/logo/kegeyli-logo-navy-512.png', location.href).href;
-    doc.open(); doc.write(`<!DOCTYPE html><html><head><meta charset="utf-8"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@600&family=Fira+Sans:wght@400;500;600&family=Noto+Serif:wght@400;600;700&display=swap&subset=cyrillic,cyrillic-ext,latin-ext"><style>${CSS}</style></head><body></body></html>`); doc.close();
+    BR = d.brand || null; const fr = o.querySelector('iframe'), doc = fr.contentDocument, logo = BR ? (BR.logo || '') : new URL('/files/logo/kegeyli-logo-navy-512.png', location.href).href;
+    const cp = o.querySelector('[data-cp]'); if (cp) cp.onchange = () => { try { localStorage.setItem('kq-bp-cp', cp.checked ? '1' : ''); } catch {} o.close(); open(kind, d, tr); };
+    doc.open(); doc.write(`<!DOCTYPE html><html><head><meta charset="utf-8"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@600&family=Fira+Sans:wght@400;500;600&family=Noto+Serif:wght@400;600;700&display=swap&subset=cyrillic,cyrillic-ext,latin-ext"><style>${CSS}</style></head><body${cp && cp.checked ? ' class="cp"' : ''}></body></html>`); doc.close();
     const name = kind === 'booklet' ? `${d.one.no}` : kind === 'all' ? 'booklets' : kind; doc.title = `${d.exam.title} - ${name}`; o.querySelector('b').textContent = doc.title;
     // fonts first: the pages are measured with them (4 seconds at most, then the spare fonts are used)
     await Promise.race([new Promise(r => setTimeout(r, 4000)), (async () => { await new Promise(r => { const k = doc.querySelector('link'); if (k.sheet) return r(); k.onload = k.onerror = r; }); await Promise.all(['600 20px Oswald', '400 14px "Fira Sans"', '600 14px "Fira Sans"', '400 14px "Noto Serif"', '700 14px "Noto Serif"'].map(f => doc.fonts.load(f, 'Aoáǵıʻя'))); })()]).catch(() => {});
@@ -120,6 +124,7 @@ const BP = (() => {
     else lists(doc, kind, d, tr);
     await Promise.all([...doc.images].map(i => i.complete || new Promise(r => { i.onload = i.onerror = r; })));
     const p = o.querySelector('[data-p]'); p.disabled = false; p.onclick = () => { fr.contentWindow.focus(); fr.contentWindow.print(); }; o.dataset.ready = doc.querySelectorAll('.pg').length;
+    const pn = o.querySelector('[data-n]'); if (pn) pn.textContent = tr('qb_x_pages', { n: doc.querySelectorAll('.pg').length });
   }
   return { L, PTS, FIRST, COUNT, ORDER, total, minutes, maxPts, sheet, open, pack, num };
 })();

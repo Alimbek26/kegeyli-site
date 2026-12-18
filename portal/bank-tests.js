@@ -3,13 +3,36 @@ let XF = null, CLS = null, ALLST = null;
 // names are matched without the marks of Karakalpak/Uzbek letters (a = á, i = ı, o‘ = o), word by word, in any order; a class name ("9-A", "9a") lists the whole class
 const stNorm = (v) => String(v || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ı/g, 'i').replace(/[‘’'`ʻʼ]/g, '').replace(/\s+/g, ' ').trim();
 const clsKey = (v) => stNorm(v).replace(/[^a-z0-9а-я]/g, '');
+// list of tests: search, class, archive; grouped by month; every row shows how far scanning got, the average and whether students see the results
+const XL = { q: '', cls: '', arch: false };
 async function viewTests() {
   const id = +(location.hash.split('/')[1] || 0); if (id) return /\/scan$/.test(location.hash) ? viewScan(id) : viewTest(id);
   const R = await rpc('qx_list');
   $('acts').innerHTML = `<button type="button" class="btn" id="xNew">${icon('plus', 16)} ${esc(t('qb_x_new'))}</button>`; $('xNew').onclick = () => newTest().catch(e => toast(errText(e), 'err'));
-  $('view').innerHTML = R.length ? `<div class="card">${R.map(x => `<a class="qb-row qb-xrow" href="#tests/${x.id}"><span><b>${esc(x.title)}</b><small class="muted">${esc(fmtDate(x.held_on))} · ${esc(x.classes || '')} · ${esc(x.parts.map(p => t('qb_p_' + p)).join(', '))}</small></span><span class="qb-xn">${esc(t('qb_x_st', { n: x.students }))}</span></a>`).join('')}</div>`
-    : `<div class="card">${emptyState('quiz', t('qb_x_none'))}<p class="qb-center muted">${esc(t('qb_x_none_p'))}</p></div>`;
-  hydrateIcons($('view'));
+  if (!R.length) { $('view').innerHTML = `<div class="card">${emptyState('quiz', t('qb_x_none'))}<p class="qb-center muted">${esc(t('qb_x_none_p'))}</p></div>`; hydrateIcons($('view')); return; }
+  const cls = [...new Set(R.flatMap(x => (x.classes || '').split(', ').filter(Boolean)))].sort((a, b) => parseInt(a) - parseInt(b) || a.localeCompare(b)), nArch = R.filter(x => x.archived).length;
+  if (XL.cls && !cls.includes(XL.cls)) XL.cls = '';
+  $('view').innerHTML = `<div class="qb-xbar"><input type="search" id="xlQ" placeholder="${esc(t('qb_xl_q'))}" aria-label="${esc(t('qb_xl_q'))}" value="${esc(XL.q)}" autocomplete="off">
+      <select id="xlC" aria-label="${esc(t('qb_x_class'))}"><option value="">${esc(t('qb_xl_allc'))}</option>${cls.map(c => `<option${c === XL.cls ? ' selected' : ''}>${esc(c)}</option>`).join('')}</select>
+      <div class="qb-chips" role="group">${[[false, t('qb_xl_now', { n: R.length - nArch })], [true, t('qb_xl_arch', { n: nArch })]].map(([v, l]) => `<button type="button" class="chip${XL.arch === v ? ' on' : ''}" data-arch="${v}" aria-pressed="${XL.arch === v}">${esc(l)}</button>`).join('')}</div></div>
+    <div id="xlL"></div>`;
+  const draw = () => {
+    const q = stNorm(XL.q), L = R.filter(x => !!x.archived === XL.arch && (!XL.cls || (x.classes || '').split(', ').includes(XL.cls)) && (!q || q.split(' ').every(w => stNorm(`${x.title} ${x.classes || ''} ${x.id}`).includes(w))));
+    const by = new Map(); L.forEach(x => { const k = String(x.held_on).slice(0, 7); by.set(k, [...(by.get(k) || []), x]); });
+    $('xlL').innerHTML = L.length ? [...by].map(([k, xs]) => `<section class="qb-xm"><h3>${esc(MONTHS[LANG][+k.slice(5) - 1])} ${k.slice(0, 4)} <span class="muted">· ${xs.length}</span></h3><div class="card qb-xcards">${xs.map(row).join('')}</div></section>`).join('')
+      : `<div class="card">${emptyState('search', t(XL.arch ? 'qb_xl_arch0' : 'qb_xl_none'))}</div>`;
+    hydrateIcons($('xlL'));
+  };
+  const row = (x) => { const pc = x.students ? Math.round(x.results * 100 / x.students) : 0, day = new Date(x.held_on + 'T00:00');
+    return `<a class="qb-xc" href="#tests/${x.id}"><span class="qb-xd"><b>${day.getDate()}</b><small>${esc(monShort(day.getMonth()))}</small></span>
+      <span class="qb-xt"><b>${esc(x.title)}</b><small class="muted">${esc(x.one ? t('qb_xl_one') : (x.classes || ''))} · ${esc(x.parts.map(p => t('qb_rs_' + p)).join(', '))}</small>
+        <span class="qb-xbadges">${x.published_at ? `<span class="qb-tag ok">${icon('eye', 12)} ${esc(t('qb_xl_pub'))}</span>` : x.results ? `<span class="qb-tag">${esc(t('qb_xl_unpub'))}</span>` : ''}</span></span>
+      <span class="qb-xs"><span class="qb-xp" title="${esc(t('qb_r_of', { a: x.results, b: x.students }))}"><i style="width:${pc}%"></i></span><small>${x.results}/${x.students}</small></span>
+      <span class="qb-xa">${x.avg_pct == null ? '—' : `<b>${Math.round(x.avg_pct)}%</b>`}<small class="muted">${esc(t('qb_xl_avg'))}</small></span></a>`; };
+  let tm; $('xlQ').oninput = (e) => { clearTimeout(tm); tm = setTimeout(() => { XL.q = e.target.value; draw(); }, 150); };
+  $('xlC').onchange = (e) => { XL.cls = e.target.value; draw(); };
+  $('view').querySelectorAll('[data-arch]').forEach(b => { b.onclick = () => { XL.arch = b.dataset.arch === 'true'; $('view').querySelectorAll('[data-arch]').forEach(y => { const on = y === b; y.classList.toggle('on', on); y.setAttribute('aria-pressed', on); }); draw(); }; });
+  draw();
 }
 const sumLine = (parts) => t('qb_x_sum', { q: BP.total(parts), m: BP.minutes(parts), p: BP.num(BP.maxPts(parts)) });
 // "Maths + Physics · maths, history": the blocks by subject, the compulsory ones by name (only when some students have less than the whole test)
@@ -94,9 +117,14 @@ async function viewTest(id) {
       ${item('idcard', esc(t('qb_x_sheets')), esc(t('qb_x_sheets_p', { n: N })), 'sheets')}${item('users', esc(t('qb_x_seats')), esc(t('qb_x_seats_p')), 'seats')}${item('shield', esc(t('qb_x_keys')), esc(t('qb_x_secret')), 'keys')}
       <details class="qb-out mt"${B.length < 7 ? ' open' : ''}><summary>${esc(t('qb_x_single', { n: B.length }))}</summary>${B.map((b, i) => item('book', esc(t('qb_x_book', { n: b.no })), esc([grpName(b, odd ? e.parts : null), t('qb_x_copies', { n: b.students })].filter(Boolean).join(' · ')), 'b' + i)).join('')}</details></div>
     <div class="card mt"><h2>${esc(t('qb_r_title'))}</h2><div class="qb-row"><span class="qb-xi">${icon('camera', 20)}</span><span><b>${esc(t('qb_r_of', { a: got, b: N }))}</b><small class="muted">${esc(t('qb_r_title_p'))}</small></span><a class="btn sm" href="#tests/${id}/scan">${esc(t('qb_x_open'))}</a></div></div>
+    <div class="card mt qb-pub"><div class="qb-row"><span class="qb-xi">${icon('eye', 20)}</span><span><b>${esc(t(e.published_at ? 'qb_pub_on' : 'qb_pub_off'))}</b><small class="muted">${esc(e.published_at ? t('qb_pub_on_p', { d: fmtDateTime(e.published_at) }) : t('qb_pub_off_p'))}</small></span>
+      <button type="button" class="btn sm${e.published_at ? ' ghost' : ''}" id="xPub"${!got && !e.published_at ? ' disabled' : ''}>${esc(t(e.published_at ? 'qb_pub_hide' : 'qb_pub_do'))}</button></div></div>
     <div class="card mt" id="xFix"></div>
-    <p class="qb-center"><button type="button" class="btn ghost danger" id="xDel">${esc(t('qb_x_del'))}</button></p>`;
+    <p class="qb-center"><button type="button" class="btn ghost" id="xArch">${icon('file', 15)} ${esc(t(e.archived ? 'qb_xl_unarch' : 'qb_xl_toarch'))}</button> <button type="button" class="btn ghost danger" id="xDel">${esc(t('qb_x_del'))}</button></p>`;
   $('view').querySelectorAll('[data-open]').forEach(b => { b.onclick = () => { const k = b.dataset.open; (k[0] === 'b' ? BP.open('booklet', { ...D, one: B[+k.slice(1)] }, t) : BP.open(k, D, t)).catch(x => toast(errText(x), 'err')); }; });
+  $('xPub').onclick = async () => { const on = !e.published_at; if (on && !(await ask(t('qb_pub_q', { n: got })))) return;
+    try { const r = await rpc('qx_set', { p_exam: id, p_published: on }); toast(on ? t('qb_pub_told', { n: r.told }) : t('saved')); viewTest(id); } catch (x) { toast(errText(x), 'err'); } };
+  $('xArch').onclick = async () => { try { await rpc('qx_set', { p_exam: id, p_archived: !e.archived }); toast(t('saved')); location.hash = '#tests'; } catch (x) { toast(errText(x), 'err'); } };
   $('xDel').onclick = async () => { if (!(await ask((got ? t('qb_r_del_all', { n: got }) + ' ' : '') + t('qb_x_del_q'), { danger: true }))) return; try { await rpc('qx_delete', { p_id: id }); toast(t('saved')); location.hash = '#tests'; } catch (x) { toast(errText(x), 'err'); } };
   fixCard(id);
   hydrateIcons($('view'));

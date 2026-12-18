@@ -7,7 +7,7 @@ const PARTS = ['ona', 'mam', 'tar', 'b1', 'b2'];
 let ME = null, OPT = {}, LIST = [], MODE = 'in';
 function errText(e) {
   const m = String(e?.message || e || ''), map = [['account not approved', 'gx_e_appr'], ['not enough booklets', 'gx_short'], ['daily limit', 'gx_e_day'], ['too many copies', 'gx_e_copies'],
-    ['not ready', 'gx_notready'], ['block subjects', 'gx_e_block'], ['school accounts', 'gx_member'], ['name and school', 'gx_e_fields'], ['Invalid login', 'gx_e_login'],
+    ['not ready', 'gx_notready'], ['too many versions', 'gx_e_vers'], ['block subjects', 'gx_e_block'], ['school accounts', 'gx_member'], ['name and school', 'gx_e_fields'], ['Invalid login', 'gx_e_login'],
     ['not confirmed', 'gx_e_confirm'], ['already registered', 'gx_e_exists'], ['Password should', 'gx_e_pw'], ['choose a part', 'qb_x_pick']];
   const hit = map.find(([k]) => m.includes(k)); return hit ? t(hit[1]) : niceError(e);
 }
@@ -71,8 +71,51 @@ function viewMain() {
         ${ME.ledger?.length ? `<details class="qb-out"><summary>${esc(t('gx_hist'))}</summary>${ME.ledger.map(l => `<div><b>${l.delta > 0 ? '+' : ''}${l.delta}</b> · ${esc(kindTxt(l.kind))}${l.test ? ` № G${l.test}` : ''} · <span class="muted">${esc(fmtDateTime(l.at))}</span></div>`).join('')}</details>` : ''}</div>
     </section>
     <section class="card" id="gxNew"></section>
-    <section class="card"><h2>${esc(t('gx_mine'))}</h2><div id="gxList"><div class="card skel" style="height:90px"></div></div></section>`;
-  newForm(); loadList();
+    <section class="card"><h2>${esc(t('gx_mine'))}</h2><div id="gxList"><div class="card skel" style="height:90px"></div></div></section>
+    <section class="card gx-set" id="gxSet"></section>`;
+  welcome(); newForm(); loadList(); setCard();
+}
+// once, after the admin approved the account: what they got and where to start
+function welcome() {
+  const a = ME.account, k = 'kq-gx-hi-' + (a.decided_at || '');
+  try { if (!a.decided_at || localStorage.getItem(k)) return; } catch { return; }
+  $('view').insertAdjacentHTML('afterbegin', `<section class="card gx-hi" role="status"><span class="gx-hi-i">${icon('check', 26)}</span><div><h2>${esc(t('gx_hi_h'))}</h2>
+    <p>${esc(t('gx_hi_p', { n: a.credits }))}</p></div><button type="button" class="btn sm ghost" id="gxHi">${esc(t('gx_hi_ok'))}</button></section>`);
+  hydrateIcons($('view'));
+  $('gxHi').onclick = () => { try { localStorage.setItem(k, '1'); } catch {} $('gxHi').closest('.gx-hi').remove(); };
+}
+// the guest's own logo on the papers and Telegram notices (sql/119)
+function setCard() {
+  const a = ME.account, box = $('gxSet');
+  box.innerHTML = `<h2>${esc(t('gx_set_h'))}</h2><div class="gx-setg">
+    <div class="gx-logo"><span class="gx-lp">${a.logo ? `<img src="${esc(a.logo)}" alt="">` : icon('image', 28)}</span><div><b>${esc(t('gx_logo'))}</b><small class="muted">${esc(t('gx_logo_p'))}</small>
+      <div class="gx-acts"><label class="btn sm ghost qb-file">${esc(t(a.logo ? 'gx_logo_ch' : 'gx_logo_add'))}<input type="file" id="gxLogo" accept="image/png,image/jpeg,image/webp"></label>${a.logo ? `<button type="button" class="btn sm ghost danger" id="gxLogoX">${esc(t('gx_logo_rm'))}</button>` : ''}</div></div></div>
+    <div class="gx-logo"><span class="gx-lp tg">${icon('send', 26)}</span><div><b>${esc(t(a.tg ? 'gx_tg_on' : 'gx_tg'))}</b><small class="muted">${esc(t('gx_tg_p'))}</small>
+      <div class="gx-acts">${a.tg ? `<button type="button" class="btn sm ghost" id="gxTgX">${esc(t('gx_tg_off'))}</button>` : `<button type="button" class="btn sm" id="gxTg">${esc(t('gx_tg_go'))}</button><button type="button" class="btn sm ghost" id="gxTgR" hidden>${esc(t('gx_tg_chk'))}</button>`}</div></div></div></div>`;
+  hydrateIcons(box);
+  const again = async () => { ME = await rpc('gx_me'); setCard(); };
+  $('gxLogo').onchange = async (e) => { const f = e.target.files[0]; if (!f) return;
+    try { await rpc('gx_set_logo', { p_logo: await shrink(f) }); toast(t('saved')); await again(); } catch (x) { toast(errText(x), 'err'); } };
+  if ($('gxLogoX')) $('gxLogoX').onclick = async () => { try { await rpc('gx_set_logo', { p_logo: null }); await again(); } catch (x) { toast(errText(x), 'err'); } };
+  if ($('gxTgX')) $('gxTgX').onclick = async () => { try { await rpc('gx_tg_off'); await again(); } catch (x) { toast(errText(x), 'err'); } };
+  if ($('gxTgR')) $('gxTgR').onclick = again;
+  if ($('gxTg')) $('gxTg').onclick = async () => {
+    const w = window.open('', '_blank');
+    try {
+      const { data: { session } } = await sb.auth.getSession();
+      const [bot, code] = await Promise.all([fetch(SUPABASE_URL + '/functions/v1/notify', { method: 'POST', body: JSON.stringify({ action: 'bot' }),
+        headers: { Authorization: 'Bearer ' + session.access_token, apikey: SUPABASE_KEY, 'Content-Type': 'application/json' } }).then(r => r.json()), rpc('gx_tg_code')]);
+      if (!bot.username) throw new Error(t('gx_tg_no'));
+      w.location = `https://t.me/${bot.username}?start=${code}`; $('gxTgR').hidden = false;
+    } catch (x) { w?.close(); toast(errText(x), 'err'); }
+  };
+}
+// a logo becomes a small picture (at most 240 px) kept as text in the database
+async function shrink(file) {
+  const im = await createImageBitmap(file), z = Math.min(1, 240 / Math.max(im.width, im.height)), c = document.createElement('canvas');
+  c.width = Math.max(1, Math.round(im.width * z)); c.height = Math.max(1, Math.round(im.height * z)); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
+  let u = c.toDataURL('image/png'); if (u.length > 80000) u = c.toDataURL('image/jpeg', .85); if (u.length > 88000) throw new Error(t('gx_logo_big'));
+  return u;
 }
 function newForm() {
   const box = $('gxNew'), d0 = new Date(Date.now() + 5 * 36e5).toISOString().slice(0, 10);   // Tashkent day
@@ -82,7 +125,7 @@ function newForm() {
       <label class="gx-f">${esc(t('qb_x_lang'))}<select name="lg">${['uz', 'kaa', 'ru'].map(l => `<option value="${l}"${l === S.lang ? ' selected' : ''}>${esc(t('qb_l_' + l))}</option>`).join('')}</select></label>
       <fieldset><legend>${esc(t('qb_x_parts'))}</legend><div class="qb-chips" id="gxP"></div></fieldset>
       <div class="gx-2" id="gxB"></div>
-      <div class="gx-2"><label class="gx-f">${esc(t('qb_x_vers'))}<select name="vr">${[1, 2, 3, 4, 5, 6].map(n => `<option${n === 4 ? ' selected' : ''}>${n}</option>`).join('')}</select><small class="muted">${esc(t('qb_x_vers_p'))}</small></label>
+      <div class="gx-2"><label class="gx-f">${esc(t('qb_x_vers'))}<select name="vr">${Array.from({ length: Math.min(6, ME.max_versions || 6) }, (_, i) => i + 1).map(n => `<option${n === Math.min(4, ME.max_versions || 4) ? ' selected' : ''}>${n}</option>`).join('')}</select><small class="muted">${esc(t('qb_x_vers_p'))}</small></label>
         <label class="gx-f">${esc(t('gx_copies'))}<input name="cp" type="number" min="1" max="${ME.max_copies}" value="30" inputmode="numeric"></label></div>
       <p class="gx-sum" id="gxSum"></p><p class="ask-err" hidden></p><button class="btn" id="gxGo">${esc(t('gx_make'))}</button></form>`;
   const f = $('gxM'), E = f.elements, er = f.querySelector('.ask-err');
