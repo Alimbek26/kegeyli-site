@@ -2,6 +2,12 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-19 (10): Question bank: spot-check of the answer keys by subject teachers
+- New tab "Juwaplardı tekseriw" (Answer check) on bank.html, for admins and for every teacher who was given a subject (teachers now see two tabs: Questions and Answer check). The teacher gets approved questions of the subject picked at random, **without** the saved answer, and marks the option they think is right. Same as the bank = the key is confirmed and the next question comes. Different = the saved answer is shown and the teacher chooses: "the bank is right, my slip", "the bank is wrong, mine is right" or "the question itself is faulty" (a note is needed). The last two send the question to "Needs fixing" with a note starting "Tekseriw:", so it cannot get into a new test. "Skip" saves nothing.
+- The first page of the tab shows for each subject: approved questions, how many were checked out of 30, and the share of mistakes. 30 is only a target, a teacher may go on. Each question is checked once; a teacher is not given questions they wrote themselves. Tests that were already made are not touched.
+- Database: `portal/sql/126-dtm-key-check.sql` (new table `qb_spot`, no grants; functions `qb_spot_next`, `qb_spot_answer`, `qb_spot_stats`). Tried on live data without saving: 30 Maths questions in 27 ms, a wrong key on one Chemistry question (status and note as expected, a second check refused), nothing left behind.
+- **How to check:** bank.html → "Juwaplardı tekseriw" → Start at a subject → mark answers. Mark a wrong option on purpose and press "the bank is right, my slip": nothing changes in the bank. Test: `python3 portal/tests/ui/check_bank_spot.py`.
+
 ## 2026-12-19 (9): DTM tests for other schools: fixing a mistake in a question of a test already made
 - On dtm.html → a test → "Tekshirish · natijalar" there is a new card "A mistake in a question", the same tool as for our own tests: enter the version (booklet number) and the question number, see the question as printed, then either mark another option as right or cancel the question (everybody gets the point), or put the original key back. The other versions of that test are fixed by themselves and the saved results are worked out again. The bank itself is never changed from there.
 - Every such fix sends our admins a notice with the bank question number and the school ("DTM bank: № 123 · school"), so a wrong key found by another school gets checked in the bank too.
