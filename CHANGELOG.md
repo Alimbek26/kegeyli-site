@@ -2,6 +2,14 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-18 (11): Counsellor course — Lesson 1.4 "SOP case study: UK G5 Computer Science"
+- New page course/sop-case/ (4 languages) from the 1.4 seminar presentation by Ye Wenbing: student profile card, G5 offer rates, application plan, subjects, TMUA/ESAT plan, prep cadence, two-year timeline, project story, five signed cards, discussion and the homework task.
+- Requirements were checked on the official pages (Cambridge, Oxford, Imperial, UCL, UAT-UK) for 2027 entry. The slide's plan listed both Oxford and Cambridge; UCAS allows only one a year, so the page puts them in one row with "or" and says why.
+- New part "For our pupils": what changes for a pupil from Uzbekistan (11 years, A-Levels, Further Maths as a private candidate, test centres, money, a project with free resources).
+- 5-question check at the end (`coursequiz_data.py` `LESSON["1.4"]`); the course page shows the lesson and counts it in the progress. Lesson 1.2 now leads to 1.4. The Module 1 test is unchanged (its text now says it covers 1.1 and 1.2).
+- Comments: the 1.2 page used the key `course-admissions`, which the database refuses (it needs `YYYY-MM-DD-…`); now `2026-12-10-course-admissions`. Lesson 1.4 uses `2026-12-18-course-sop-case`.
+- Code: `_src/coursesop.py` (page, texts, data), styles prefix `k4-` in style.css.
+- **How to check:** kegeyliqm.uz/en/course/ after the build → lesson 1.4 card → open it, answer the 5 questions; the course page then shows "✓ Check". Try a comment on lesson 1.2.
 ## 2026-12-18 (10): Choosing students for a paper test finds everybody
 - The student search now covers every class of the school year (grades 5–11, before only 9–11), matches names without the marks of the letters (a = á, i = ı, o = ó, g = ǵ) and word by word in any order, and shows up to 30 names.
 - Typing a class ("9-A", "9a") lists the whole class.

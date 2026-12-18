@@ -5866,6 +5866,32 @@ html.es-lock .es-toast{bottom:auto;top:14px}
 .ks-chip{display:inline-flex;align-items:center;gap:5px}.ks-chip .ks-fl{box-shadow:none}
 .ks-lfl{display:flex;gap:6px;margin:4px 0 8px!important}
 @media(max-width:760px){.ks-hgrid,.ks-pgrid{grid-template-columns:1fr}.ks-mosaic{grid-auto-rows:54px}.ks-photo{position:static}}
+/* course/sop-case/ lesson 1.4 (coursesop.py, prefix k4-; reuses ks-/cu- styles) */
+.k4-hero{background:linear-gradient(135deg,color-mix(in srgb,#0f766e 14%,var(--card)),var(--card))}.k4-hero .ks-photo{position:static}
+.k4-case{display:grid;grid-template-columns:minmax(260px,1fr) minmax(0,1.6fr);gap:20px;align-items:start}.k4-case h3{margin:0 0 10px}
+.k4-prof{border-radius:18px;padding:18px;color:#fff;background:linear-gradient(150deg,#0f766e,#134e4a)}.k4-prof h3{color:#fff}
+.k4-prof dl{margin:0;display:grid;gap:10px}.k4-prof dt{font:700 11.5px Inter,sans-serif;letter-spacing:.1em;text-transform:uppercase;opacity:.75}.k4-prof dd{margin:2px 0 0;font-weight:600}
+.k4-anch li:before{background:#0f766e}
+.k4-bars{margin:0;padding:18px;border:1px solid var(--line);border-radius:18px;background:var(--card)}.k4-bars figcaption{font-weight:700;margin-bottom:12px}
+.k4-bar{display:grid;grid-template-columns:96px 1fr 70px;align-items:center;gap:10px;margin:8px 0}.k4-bar span{font-weight:600}.k4-bar b{text-align:right;font:800 15px Inter,sans-serif;color:light-dark(#c2364a,#f0a0ab)}
+.k4-bar div{height:16px;border-radius:999px;background:color-mix(in srgb,#c2364a 10%,transparent);overflow:hidden}.k4-bar i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#c2364a,#e0697a)}
+.k4-bars small{color:var(--soft);font-size:13px}
+.k4-ex{font-style:italic;color:light-dark(#0f766e,#7dd3c0)}
+.k4-form{list-style:none;margin:0 0 14px;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.k4-form li{border:2px dashed color-mix(in srgb,#0f766e 45%,var(--line));border-radius:14px;padding:14px;background:var(--card)}
+.k4-form span{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:#0f766e;color:#fff;font:800 13px Inter,sans-serif;margin-right:6px}
+.k4-form b{font-family:Inter,sans-serif}.k4-form small{display:block;color:var(--soft);margin:6px 0}.k4-form em{font-style:normal;font-weight:700;color:light-dark(#0f766e,#7dd3c0)}
+.k4-warn{padding:12px 16px;border-radius:14px;border:1px solid color-mix(in srgb,#d97706 45%,var(--line));background:color-mix(in srgb,#d97706 10%,var(--card));font-size:15px}
+.k4-need{font:700 13px Inter,sans-serif;color:var(--c);margin:0 0 6px}.k4-four .ks-box p{font-size:15px;margin:0 0 6px}
+@media(min-width:900px){.k4-four{grid-template-columns:repeat(2,1fr)}}
+.k4-strat{border-left-color:#0f766e}.k4-strat p{color:light-dark(#0f766e,#7dd3c0)}
+.k4-tl:before{background:linear-gradient(#0f766e,color-mix(in srgb,#0f766e 25%,transparent))}.k4-dot{background:#0f766e}.k4-tl .ks-tlc b{color:light-dark(#0f766e,#7dd3c0)}
+.k4-lab{display:block;font:800 11.5px Inter,sans-serif;letter-spacing:.1em;color:var(--soft);text-transform:uppercase}
+.k4-cards{list-style:none;margin:0 0 10px;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
+.k4-cards li{position:relative;display:flex;flex-direction:column;border:1px solid var(--line);border-top:6px solid #0f766e;border-radius:16px;padding:14px;background:var(--card)}
+.k4-cards span{font:800 26px Inter,sans-serif;color:light-dark(#0f766e,#7dd3c0)}.k4-cards p{flex:1;margin:6px 0 10px;font-size:15px}
+.k4-cards b{align-self:flex-start;padding:3px 10px;border-radius:999px;border:2px solid #0f766e;color:light-dark(#0f766e,#7dd3c0);font:800 12px Inter,sans-serif;transform:rotate(-4deg)}
+@media(max-width:760px){.k4-case{grid-template-columns:1fr}.k4-bar{grid-template-columns:92px 1fr 56px;gap:8px}}
 /* counsellor course: lesson checks, progress, final test, certificate request (coursequiz.py, prefix cq-) */
 .cq-list{display:grid;gap:14px}
 .cq-q{border:1px solid var(--line);border-radius:16px;padding:16px 18px;margin:0;background:var(--card)}

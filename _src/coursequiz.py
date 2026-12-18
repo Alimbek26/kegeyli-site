@@ -12,7 +12,7 @@ import coursequiz_data as QD
 
 SUB_TEST = "course/test/"
 PASS = 12          # of len(QD.FINAL) == 15 → 80 %
-LESSON_KEYS = ("1.1", "1.2")
+LESSON_KEYS = ("1.1", "1.2", "1.4")
 L = lambda a, b, c, d: (a, b, c, d)
 LANGS = ("kaa", "en", "uz", "ru")
 
@@ -53,10 +53,10 @@ T = dict(
  final_b=L("Testti baslaw", "Start the test", "Testni boshlash", "Начать тест"),
  # test page
  t_eb=L("Kurs · 1-modul", "Course · Module 1", "Kurs · 1-modul", "Курс · модуль 1"),
- t_lead=L("Eki sabaqtıń tiykarǵı ideyaları boyınsha 15 soraw. Barlıq sorawlarǵa juwap beriń, keyin «Tekseriw» túymesin basıń. Sorawlar hám juwaplar tártibi hár saparı ózgeredi.",
-          "15 questions on the key ideas of both lessons. Answer them all, then press “Check my answers”. The order of questions and answers changes every time.",
-          "Ikki darsning asosiy g‘oyalari bo‘yicha 15 savol. Barcha savollarga javob bering, keyin «Tekshirish» tugmasini bosing. Savollar va javoblar tartibi har safar o‘zgaradi.",
-          "15 вопросов по главным идеям двух уроков. Ответьте на все и нажмите «Проверить». Порядок вопросов и ответов каждый раз меняется."),
+ t_lead=L("1.1 hám 1.2-sabaqlardıń tiykarǵı ideyaları boyınsha 15 soraw. Barlıq sorawlarǵa juwap beriń, keyin «Tekseriw» túymesin basıń. Sorawlar hám juwaplar tártibi hár saparı ózgeredi.",
+          "15 questions on the key ideas of Lessons 1.1 and 1.2. Answer them all, then press “Check my answers”. The order of questions and answers changes every time.",
+          "1.1 va 1.2-darslarning asosiy g‘oyalari bo‘yicha 15 savol. Barcha savollarga javob bering, keyin «Tekshirish» tugmasini bosing. Savollar va javoblar tartibi har safar o‘zgaradi.",
+          "15 вопросов по главным идеям уроков 1.1 и 1.2. Ответьте на все и нажмите «Проверить». Порядок вопросов и ответов каждый раз меняется."),
  r1=L("15 soraw", "15 questions", "15 savol", "15 вопросов"),
  r2=L("12 durıs = tapsırıldı", "12 correct = pass", "12 to‘g‘ri = topshirildi", "12 верных = сдан"),
  r3=L("Qayta tapsırıw sheklenbegen", "Unlimited retries", "Qayta topshirish cheklanmagan", "Пересдача без ограничений"),

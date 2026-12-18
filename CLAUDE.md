@@ -116,7 +116,7 @@ the database schema or deleting data. Never commit secrets. Keep CHANGELOG.md up
   `published_at` + category; the list shows one of them (`oneLang`). Topics + audiences
   in `portal/articles-core.js` (`ART`, shared, also inlined into the website); category ids must match the check in sql/66.
 - **Counsellor course**: `_src/course.py` (build alias `CRS`, prefix `ks-`, also reuses curricula `cu*` styles): hub `course/`
-  (`LESSONS` list; lesson 1.1 is `curricula/`, which shows `course_badge()`), lesson 1.2 `course/admissions/` (`lesson()`).
+  (`LESSONS` list; lesson 1.1 is `curricula/`, which shows `course_badge()`), lesson 1.2 `course/admissions/` (`lesson()`). Lesson 1.4 `course/sop-case/` is its own file `_src/coursesop.py` (`SOP.page`, prefix `k4-`; requirements checked Dec 2026 — check each spring). Lesson comments need keys like `YYYY-MM-DD-name` (check on `news_comments.post`).
   Course style (Dec 2026): `_src/coursequiz.py` (prefix `cq-`, questions in `coursequiz_data.py`): 5-question check at the end of each
   lesson (`CQ.block`), progress on the hub (localStorage `kqm_course_v1`, a lesson counts with 4/5), Module 1 test `course/test/`
   (15 questions, pass 12). A pass is saved with anon `course_result_save()` (`portal/sql/67-course-certs.sql`, table `course_results`,

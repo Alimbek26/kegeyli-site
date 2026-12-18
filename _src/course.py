@@ -1,24 +1,26 @@
 # course/ — the counsellor training course page (4 languages) that keeps its lessons together:
 #   Lesson 1.1  International curricula (IB, A-Level, AP)      -> existing page curricula/ (curricula.py)
 #   Lesson 1.2  Overseas admissions logic & counselling-office SOP -> course/admissions/ (this file)
+#   Lesson 1.4  SOP case study: Student C -> UK G5 Computer Science -> course/sop-case/ (coursesop.py)
 # Content of 1.2: the school counsellor's notes from the seminar by Ye Wenbing (Dec 2026),
 # plus extra notes for Uzbekistan and dates for the 2026-27 cycle. Prefix for styles: ks-
 # (plus the shared curricula styles cu*). Add a new lesson = one entry in LESSONS (+ its own page).
 import html as _html
 import curricula as CUA
 import coursequiz as CQ
+import coursesop as SOP
 
 SUB = "course/"
 LSUB = "course/admissions/"
-SUBS = (SUB, LSUB, CQ.SUB_TEST)
+SUBS = (SUB, LSUB, SOP.SUB, CQ.SUB_TEST)
 L = lambda a, b, c, d: (a, b, c, d)
 _svg = CUA._svg
 
 NAME = L("Másláhátshiler ushın kurs", "Counsellor training course", "Maslahatchilar uchun kurs", "Курс для консультантов")
-DESC = L("«Xalıqaralıq bilim ekosisteması hám kolledj másláhátshiligi» kursı: barlıq sabaqlar bir jerde — xalıqaralıq baǵdarlamalar, shet el universitetlerine qabıllaw logikası hám másláhát bóliminiń SOP.",
-         "The “International Education Ecosystem & College Counselling” course: all lessons in one place — international curricula, overseas admissions logic and the counselling-office SOP.",
-         "«Xalqaro ta’lim ekotizimi va kollej maslahatchiligi» kursi: barcha darslar bir joyda — xalqaro dasturlar, xorijiy universitetlarga qabul mantig‘i va maslahat bo‘limi SOP.",
-         "Курс «Международная образовательная экосистема и школьное консультирование»: все уроки в одном месте — международные программы, логика приёма в зарубежные вузы и SOP консультационного отдела.")
+DESC = L("«Xalıqaralıq bilim ekosisteması hám kolledj másláhátshiligi» kursı: barlıq sabaqlar bir jerde — xalıqaralıq baǵdarlamalar, shet el universitetlerine qabıllaw logikası, másláhát bóliminiń SOP hám haqıyqıy SOP keysi.",
+         "The “International Education Ecosystem & College Counselling” course: all lessons in one place — international curricula, overseas admissions logic, the counselling-office SOP and a real SOP case study.",
+         "«Xalqaro ta’lim ekotizimi va kollej maslahatchiligi» kursi: barcha darslar bir joyda — xalqaro dasturlar, xorijiy universitetlarga qabul mantig‘i, maslahat bo‘limi SOP va haqiqiy SOP keysi.",
+         "Курс «Международная образовательная экосистема и школьное консультирование»: все уроки в одном месте — международные программы, логика приёма в зарубежные вузы, SOP консультационного отдела и реальный кейс SOP.")
 LNAME = L("Qabıllaw logikası hám másláhát bóliminiń SOP", "Admissions logic & counselling-office SOP", "Qabul mantig‘i va maslahat bo‘limi SOP", "Логика приёма и SOP консультационного отдела")
 LDESC = L("AQSh/Kanada, Ullı Britaniya, Singapur, Malayziya hám Qıtay universitetleri arzanı qalay oqıydı hám mektep másláhát bólimi qalay islewi kerek — grafikalar menen túsinikli qollanba.",
           "How universities in the US/Canada, UK, Singapore, Malaysia and China read an application, and how a school counselling office should work — a visual guide.",
@@ -71,7 +73,9 @@ LESSONS = [  # (number, page, title, one-line summary, [what you learn], colour)
    L("Ózbekstan oqıwshıları ushın eskertpeler", "Notes for students from Uzbekistan", "O‘zbekiston o‘quvchilari uchun eslatmalar", "Заметки для учеников из Узбекистана"),
    L("2026–27 jılǵı tiykarǵı múddetler", "Key dates for 2026–27", "2026–27 yilgi asosiy muddatlar", "Ключевые даты 2026–27"),
    L("Másláhát bóliminiń SOP + 90 kúnlik reje", "Office SOP + 90-day plan", "Maslahat bo‘limi SOP + 90 kunlik reja", "SOP отдела + план на 90 дней")], BLUE),
+ (SOP.NUM, SOP.SUB, SOP.NAME, SOP.SUMMARY, SOP.LEARN, SOP.COL),
 ]
+LFLAGS = {LSUB: ("us", "ca", "gb", "sg", "my", "cn"), SOP.SUB: ("gb", "uz")}
 
 
 def _share(i, sub, title):
@@ -128,7 +132,7 @@ def hub(i, up, href):
     for n, p, t, s, w, c in LESSONS:
         ul = "".join(f'<li>{x[i]}</li>' for x in w)
         cards += (f'<article class="ks-les" style="--c:{c}"><div class="ks-lnum"><small>{H["les"][i]}</small><b>{n}</b></div>'
-                  f'<div class="ks-lbody"><h3><a href="{href(p)}">{t[i]}</a></h3>' + ('<p class="ks-lfl">' + "".join(_flag(c, 26) for c in ("us", "ca", "gb", "sg", "my", "cn")) + '</p>' if p == LSUB else "") + f'<p>{s[i]}</p><h4>{H["learn"][i]}</h4><ul>{ul}</ul>'
+                  f'<div class="ks-lbody"><h3><a href="{href(p)}">{t[i]}</a></h3>' + ('<p class="ks-lfl">' + "".join(_flag(c, 26) for c in LFLAGS[p]) + '</p>' if p in LFLAGS else "") + f'<p>{s[i]}</p><h4>{H["learn"][i]}</h4><ul>{ul}</ul>'
                   f'{CQ.status(n)}<a class="btn p" href="{href(p)}">{H["open_"][i]} →</a></div></article>')
     stats = (f'<div class="ks-stats"><div><b>{len(LESSONS)}</b><span>{H["n_les"][i]}</span></div><div><b>4</b><span>{H["n_lang"][i]}</span></div>'
              f'<div><b>8</b><span>{H["n_sys"][i]}</span></div></div>')
@@ -626,9 +630,9 @@ def lesson(i, up, href, tg="mr_successor"):
            f'<a class="btn p" href="https://t.me/{tg}" rel="noopener" target="_blank">{_svg(CUA.I_TG)} Telegram</a>'
            f'<a class="btn s" href="{href(SUB)}">{NAME[i]} →</a></p></div>'
            + _share(i, LSUB, T["h"][i]) + f'<p class="note cusrc">{T["src"][i]} {PH_SRC[i]}</p>'
-           + f'<div class="cucm">{__import__("news").comments(None, i, "course-admissions")}</div>')
+           + f'<div class="cucm">{__import__("news").comments(None, i, "2026-12-10-course-admissions")}</div>')
 
     js = ("<script>(function(){var b=document.querySelectorAll('.ks-tab'),p=document.querySelectorAll('.ks-panel');"
           "b.forEach(function(x){x.addEventListener('click',function(){b.forEach(function(y){y.setAttribute('aria-selected',y===x)});"
           "p.forEach(function(q){q.hidden=q.dataset.t!==x.dataset.t})})})})();</script>")
-    return hero + toc + s1 + s2 + s3 + s4 + s5 + s6 + s7 + s8 + s9a + s9 + s10 + s11 + CQ.block(i, "1.2", href, (CQ.SUB_TEST, "to_test")) + cta + js
+    return hero + toc + s1 + s2 + s3 + s4 + s5 + s6 + s7 + s8 + s9a + s9 + s10 + s11 + CQ.block(i, "1.2", href, (SOP.SUB, "next_")) + cta + js
