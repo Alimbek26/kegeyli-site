@@ -117,6 +117,9 @@ const HEAD: Record<string, string> = {
   reg_conflict: "⚠️ Oqıwshınıń atı band · O‘quvchining ismi band",
   reg_unlinked: "🔗 Oqıwshı bazaǵa baylanbadı · O‘quvchi bazaga bog‘lanmadi",
   chess_challenge: "♟ Sizdi shaxmat oynawǵa shaqırdı · Sizni shaxmat o‘ynashga chaqirdi",
+  qx_result: "📝 DTM sınaq nátiyjesi tayar · DTM sinov natijasi tayyor",
+  gx_ok: "✅ DTM testleri: akkaunt tastıyıqlandı · DTM testlari: hisob tasdiqlandi",
+  gx_topup: "📚 DTM testleri: kitapshalar qosıldı · DTM testlari: kitobchalar qo‘shildi",
 };
 
 // Sends waiting notices to people who have connected Telegram. A notice is marked as handled (tg_sent_at) only when it

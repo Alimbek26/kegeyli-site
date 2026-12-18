@@ -2,6 +2,10 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-19 (6): Telegram headings for the paper-test notices
+- The Telegram messages "results are ready" (students), "account approved" and "booklets added" (other schools) started with the spare heading "🔔 Portal". They now have their own headings in Karakalpak and Uzbek. Edge Function `notify` (redeploy from `portal/functions/notify/index.ts`).
+- **How to check:** approve or top up a teacher of another school who connected Telegram: the message starts with "DTM testleri: …". Test: `node --experimental-strip-types portal/tests/functions/notify_test.mjs`.
+
 ## 2026-12-19 (5): Paper tests: the average on the student's page counts certificates too
 - On the student's "Paper tests" tab the student's own points and place counted the certificate points for skipped parts, but the average of the test did not, so a student with a certificate looked further above the average than they were. The average now uses the same total.
 - Database: `portal/sql/123-dtm-avg-total.sql` (replaces `qx_student_results` of 119: re-run 123 after 119). No page change.
