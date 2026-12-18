@@ -178,3 +178,11 @@
 .qb-fxo li.ok { border-color: var(--teal); background: var(--tealbg); }
 .qb-fxa { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
 .qb-fxr { display: flex; gap: 8px; align-items: baseline; padding: 6px 0; }
+
+/* a test for chosen students (bank-tests.js newTest, sql/115) */
+.qb-chips.mt { margin-top: 10px; }
+#xSt { margin-top: 10px; display: grid; gap: 8px; }
+#xSt[hidden] { display: none; }
+.qb-str { display: grid; gap: 4px; }
+.qb-strow { text-align: left; font: inherit; padding: 8px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--card, #fff); cursor: pointer; }
+.qb-strow:hover, .qb-strow:focus-visible { border-color: var(--teal); }

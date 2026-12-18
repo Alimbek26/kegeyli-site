@@ -230,6 +230,8 @@ the database schema or deleting data. Never commit secrets. Keep CHANGELOG.md up
   **Mistakes after a test was made** (`portal/sql/114-dtm-fixes.sql`, re-run after 112): card `fixCard` in bank-tests.js (labels `qb_fx_*`) → `qx_find(exam, booklet, n)` → `qx_fix(exam, booklet, n, key | void | undo, letter, note)`. It changes the frozen
   items of every booklet of that test with the question (`a` = new key found by the option TEXT, `a0` = key of the day the test was made, `v` = cancelled: right for everybody) and works the saved results out again with
   `qx_score` (the only place the points of a sheet are counted; `qx_save_result` uses it too). Log `qx_fixes`. Fixing the bank never touches a test that was already made.
+  **Tests for chosen students** (`portal/sql/115-dtm-students.sql`, replaces qx_students/qx_check/qx_make of 113: re-run 115 after 113): `p_students` (null = whole classes); the page (`newTest`, chips `data-who`, search `#xStQ` over `ALLST`)
+  sends the classes of the chosen students as `p_classes`; `qx_exams.student_ids` remembers them.
 - **STEM lab**: hub `_src/lab.py` (lab/, cards reuse the games `gm*` styles). Equipment catalogue `_src/stemlab.py`
   (lab/equipment/, prefix `sl`, photos in photos/stemlab/, plain list `ITEMS`). **Jet engine simulator**: `_src/jet.py`
   (lab/jet-engine/, old games/jet-engine/ redirects, prefix `je-`, only in the lab, not on the Games page; on phones `.je-thrbox` is reordered under the gauges and sticky, with mirror buttons `jeStart2`/`jeStop2`). Missions + leaderboard:
