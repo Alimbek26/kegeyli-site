@@ -76,6 +76,9 @@ with sync_playwright() as pw:
             p.click('[data-a=hand]'); p.wait_for_timeout(100); check(p, errs, f'hand {L}')
             p.click(f'.qb-sd button[data-n="11"][data-v="{k0[11]}"]'); p.click(f'.qb-sd button[data-n="12"][data-v="{k0[12]}"]'); expect(p.inner_text('#sdP') == '2,2', f'{L}: points in the window {p.inner_text("#sdP")}'); p.screenshot(path=f'{OUT}/hand-{lang}-{width}.png')
             p.click('.qb-sd [data-ok]'); p.wait_for_timeout(150); expect(res().get('123458', {}).get('points') == 2.2 and p.locator('#scRes tr.no').count() == 0, f'{L}: by hand {res()}')
+            # a question cancelled after the test (sql/114) counts as right in the window, whatever was marked
+            p.evaluate("scBook(scSheet(123458).booklet).items.find(i => i.n === 13).v = true"); p.locator('#scRes [data-c="123458"]').click(); p.wait_for_timeout(100)
+            expect(p.inner_text('#sdP') == '3,3', f'{L}: cancelled question in the window {p.inner_text("#sdP")}'); p.click('.qb-sd [data-close]'); p.evaluate("delete scBook(scSheet(123458).booklet).items.find(i => i.n === 13).v")
             with p.expect_download() as dl: p.click('#scXls')
             expect(dl.value.suggested_filename.endswith('.xlsx') and os.path.getsize(dl.value.path()) > 3000, f'{L}: Excel'); check(p, errs, f'end {L}')
             p.locator('#scRes [data-c="123458"]').click(); p.click('.qb-sd [data-del]'); p.locator('dialog.ask button').last.click(); p.wait_for_timeout(200); expect('123458' not in res(), f'{L}: delete'); check(p, errs, f'deleted {L}')
