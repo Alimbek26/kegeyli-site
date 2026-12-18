@@ -359,7 +359,8 @@ const SO_KEYS = ['name', 'most', 'least', 'miss', 'done', 'field', 'nofield', 'p
 const CELL_RANK = { g: 100, b: 40, y: 30, o: 20, r: 10, x: 5, n: 2, e: 1 };
 function cellScore(s, k) {
   const st = s.st[k]; let v = CELL_RANK[st] || 0;
-  if (st === 'g') { const b = CERT.best(s.certs[k] || [], CERT.today()); v += (CERT.RANK[b.level] || 0) * 2 + Math.min(parseFloat(b.result) || 0, 1600) / 1000; }
+  if (st === 'g') { const b = CERT.best(s.certs[k] || [], CERT.today()); v += k === 'sat' ? (CERT.satMath(b) ? 0 : 2) + Math.min(parseFloat(b.result) || 0, 1600) / 1000   // SAT: totals first, Math-only records after them
+      : (CERT.RANK[b.level] || 0) * 2 + Math.min(parseFloat(b.result) || 0, 1600) / 1000; }
   return v;
 }
 function sortList(list) {
