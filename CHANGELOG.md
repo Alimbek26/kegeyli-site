@@ -2,6 +2,11 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-19 (5): Paper tests: the average on the student's page counts certificates too
+- On the student's "Paper tests" tab the student's own points and place counted the certificate points for skipped parts, but the average of the test did not, so a student with a certificate looked further above the average than they were. The average now uses the same total.
+- Database: `portal/sql/123-dtm-avg-total.sql` (replaces `qx_student_results` of 119: re-run 123 after 119). No page change.
+- **How to check:** a published test where somebody skips a part with a certificate → that student's page → the average is higher than before and equals the average of the "Total" column of the results table.
+
 ## 2026-12-19 (4): Paper tests: the "results are ready" notice goes out only once
 - Hiding the results of a test and publishing them again sent every student the notice a second time. Now the test remembers the first notice; publishing again asks "Publish again? No notice is sent this time" and stays silent. A sheet scanned after the first publish gets no notice (the student sees the result on the page).
 - Database: `portal/sql/122-dtm-notice-once.sql` (`qx_exams.told_at`; replaces `qx_set` of 119: re-run 122 after 119).
