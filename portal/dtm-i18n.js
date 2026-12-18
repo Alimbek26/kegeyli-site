@@ -44,4 +44,5 @@ Object.assign(TR, {
   gx_e_confirm: L('E-mail ele tastıyıqlanbaǵan: xatıńızdaǵı siltemeni basıń.', 'The e-mail is not confirmed yet: open the link in our message.', 'E-mail hali tasdiqlanmagan: xatdagi havolani bosing.', 'E-mail ещё не подтверждён: откройте ссылку из письма.'),
   gx_e_exists: L('Bul e-mail menen akkaunt bar. Kiriń.', 'There is already an account with this e-mail. Sign in.', 'Bu e-mail bilan hisob bor. Kiring.', 'Аккаунт с этим e-mail уже есть. Войдите.'),
   gx_e_pw: L('Parol keminde 8 belgi bolsın.', 'The password must have 8 characters or more.', 'Parol kamida 8 belgidan iborat bo‘lsin.', 'Пароль должен быть не короче 8 символов.'),
+  gx_scan: L('Tekseriw · nátiyjeler ({n})', 'Check sheets · results ({n})', 'Tekshirish · natijalar ({n})', 'Проверка · результаты ({n})'),
 });

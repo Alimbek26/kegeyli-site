@@ -130,4 +130,6 @@ Object.assign(TR, {
   qb_g_sum: L('Tólengen summa, sum (tólem bolmasa bos)', 'Amount paid, so‘m (empty if no payment)', 'To‘langan summa, so‘m (to‘lov bo‘lmasa bo‘sh)', 'Оплачено, сум (пусто, если без оплаты)'),
   qb_g_note: L('Túsindirme', 'Note', 'Izoh', 'Примечание'), qb_g_note_ph: L('Mısalı: Click, 18.12', 'E.g. Click, 18.12', 'Masalan: Click, 18.12', 'Напр.: Click, 18.12'),
   qb_g_tests: L('Testleri', 'Tests', 'Testlari', 'Тесты'), qb_g_moves: L('Kitapsha qozǵalısı', 'Booklet history', 'Kitobcha harakati', 'Движение книжек'),
+  qb_r_seat: L('{n}-orın', 'Seat {n}', '{n}-o‘rin', 'Место {n}'),
+  qb_r_name: L('Oqıwshınıń atı (qálese)', 'Student\'s name (optional)', 'O‘quvchining ismi (ixtiyoriy)', 'Имя ученика (по желанию)'),
 });
