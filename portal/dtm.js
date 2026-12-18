@@ -8,7 +8,7 @@ let ME = null, OPT = {}, LIST = [], MODE = 'in';
 function errText(e) {
   const m = String(e?.message || e || ''), map = [['account not approved', 'gx_e_appr'], ['not enough booklets', 'gx_short'], ['daily limit', 'gx_e_day'], ['too few copies', 'gx_e_min'], ['too many copies', 'gx_e_copies'],
     ['not ready', 'gx_notready'], ['too many versions', 'gx_e_vers'], ['block subjects', 'gx_e_block'], ['school accounts', 'gx_member'], ['name and school', 'gx_e_fields'], ['Invalid login', 'gx_e_login'],
-    ['not confirmed', 'gx_e_confirm'], ['already registered', 'gx_e_exists'], ['Password should', 'gx_e_pw'], ['choose a part', 'qb_x_pick']];
+    ['not confirmed', 'gx_e_confirm'], ['no such booklet', 'qb_fx_e_book'], ['no such question', 'qb_fx_e_book'], ['option not found', 'qb_fx_e_opt'], ['already registered', 'gx_e_exists'], ['Password should', 'gx_e_pw'], ['choose a part', 'qb_x_pick']];
   const hit = map.find(([k]) => m.includes(k)); return hit ? t(hit[1]) : niceError(e);
 }
 const fld = (id, label, type = 'text', extra = '') => `<label class="gx-f">${esc(t(label))}<input id="${id}" type="${type}" ${extra}></label>`;
@@ -175,6 +175,51 @@ async function loadList() {
   }; });
 }
 
+/* ---------- a mistake in a question of my test (sql/125): the same tool as the school's fixCard in bank-tests.js, with gx_find / gx_fix ---------- */
+function gxFixCard(id) {
+  if (!$('view') || $('gxFix')) return;
+  $('view').insertAdjacentHTML('beforeend', `<div class="card mt" id="gxFix"><h2>${esc(t('qb_fx_title'))}</h2><p class="muted">${esc(t('qb_fx_p'))}</p>
+    <form class="qb-fxf" id="gxFxF"><label>${esc(t('qb_r_bk'))}<input name="bk" type="number" min="1" max="6" inputmode="numeric" required></label><label>${esc(t('qb_fx_n'))}<input name="n" type="number" min="1" max="90" inputmode="numeric" required></label><button class="btn">${icon('search', 15)} ${esc(t('qb_fx_find'))}</button></form><div id="gxFxOut"></div></div>`);
+  hydrateIcons($('gxFix'));
+  $('gxFxF').onsubmit = (e) => { e.preventDefault(); const f = e.target.elements; gxFixShow(id, +f.bk.value, +f.n.value); };
+}
+async function gxFixShow(id, bk, n) {
+  const out = $('gxFxOut'); if (!out) return; out.innerHTML = `<div class="card skel" style="height:120px"></div>`;
+  let R; try { R = await rpc('gx_find', { p_test: id, p_booklet: bk, p_n: n }); } catch (x) { out.innerHTML = `<p class="qb-note">${esc(errText(x))}</p>`; return; }
+  const it = R.item, LT = 'ABCD', fixed = 'a0' in it || it.v;
+  out.innerHTML = `<div class="qb-fx">
+      <p class="muted small">${esc(t('qb_x_book', { n: R.booklet }))} · ${esc(t('qb_fx_no', { n: it.n }))} · ${esc(t('qb_p_' + it.part))}</p>
+      <p class="qb-fxq">${esc(it.p).replace(/\n/g, '<br>')}</p>
+      <ol class="qb-fxo">${it.o.map((o, i) => `<li class="${!it.v && i === it.a ? 'ok' : ''}${'a0' in it && i === it.a0 ? ' was' : ''}"><b>${LT[i]})</b> ${esc(o)}${!it.v && i === it.a ? ` <span class="qb-tag">${esc(t('qb_fx_right'))}</span>` : ''}${'a0' in it && i === it.a0 && i !== it.a ? ` <small class="muted">${esc(t('qb_fx_was'))}</small>` : ''}</li>`).join('')}</ol>
+      ${it.v ? `<p class="qb-note">${icon('alert', 16)} ${esc(t('qb_fx_voided'))}</p>` : ''}
+      <p class="muted small">${esc(t('qb_fx_count', { b: R.booklets, r: R.results }))}</p>
+      <div class="qb-fxa"><button type="button" class="btn sm" data-fx="key">${esc(t('qb_fx_key'))}</button>
+        ${it.v ? '' : `<button type="button" class="btn sm ghost danger" data-fx="void">${esc(t('qb_fx_void'))}</button>`}
+        ${fixed ? `<button type="button" class="btn sm ghost" data-fx="undo">${esc(t('qb_fx_undo'))}</button>` : ''}</div>
+      ${R.fixes.length ? `<details class="qb-out"><summary>${esc(t('qb_fx_hist', { n: R.fixes.length }))}</summary>${R.fixes.map(f => `<div><b>${esc(t('qb_fx_a_' + f.action))}</b>${f.answer ? ': ' + esc(f.answer) : ''} · ${esc(fmtDateTime(f.at))}<br><span class="muted">${esc(t('qb_fx_done', { r: f.results, c: f.changed }))}${f.note ? ' · ' + esc(f.note) : ''}</span></div>`).join('')}</details>` : ''}
+    </div>`;
+  // after a fix the keys and the points changed: read the test again, then show the question once more
+  const run = async (action, letter, note) => {
+    try { const r = await rpc('gx_fix', { p_test: id, p_booklet: bk, p_n: n, p_action: action, p_letter: letter ?? null, p_note: note || null });
+      toast(t('qb_fx_done', { r: r.results, c: r.changed })); await viewScan(id); gxFixCard(id); gxFixShow(id, bk, n); } catch (x) { toast(errText(x), 'err'); }
+  };
+  out.querySelectorAll('[data-fx]').forEach(b => { b.onclick = async () => {
+    const k = b.dataset.fx;
+    if (k === 'undo') { if (await ask(t('qb_fx_undo_q'))) run('undo'); return; }
+    if (k === 'void') { if (await ask(t('qb_fx_void_q', { r: R.results }), { danger: true })) run('void'); return; }
+    const d = document.createElement('dialog'); d.className = 'qb-dlg';
+    d.innerHTML = `<form method="dialog"><h2>${esc(t('qb_fx_key'))}</h2><p class="muted">${esc(t('qb_fx_key_p', { n: R.booklet }))}</p>
+      ${it.o.map((o, i) => `<label class="qb-fxr"><input type="radio" name="k" value="${i}"${!it.v && i === it.a ? ' checked' : ''}> <b>${LT[i]})</b> ${esc(o)}</label>`).join('')}
+      <label>${esc(t('qb_fx_note'))}<input name="nt" maxlength="300"></label>
+      <div class="dlg-actions"><button type="button" class="btn ghost" data-close>${esc(t('cancel'))}</button><button class="btn" value="ok">${esc(t('save'))}</button></div></form>`;
+    document.body.appendChild(d); d.addEventListener('close', () => d.remove());
+    d.querySelector('[data-close]').onclick = () => d.close();
+    d.querySelector('form').onsubmit = (e) => { e.preventDefault(); const f = e.target.elements; if (!f.k.value) return; d.close(); run('key', +f.k.value, f.nt.value); };
+    d.showModal();
+  }; });
+  hydrateIcons(out);
+}
+
 /* ---------- start: who is this? ---------- */
 async function start() {
   const { data: { session } } = await sb.auth.getSession();
@@ -196,7 +241,7 @@ const SC_GX = { get: 'gx_get', list: 'gx_results_list', save: 'gx_save_result', 
 function route() {
   const m = location.hash.match(/^#t(\d+)\/scan$/);
   if (!m) return viewMain();
-  SC.api = SC_GX; viewScan(+m[1]).catch(x => msg('alert', errText(x)));
+  SC.api = SC_GX; viewScan(+m[1]).then(() => gxFixCard(+m[1])).catch(x => msg('alert', errText(x)));
 }
 window.addEventListener('hashchange', () => { if (ME?.account?.status === 'approved') route(); });
 applyI18n();   // the header labels are in dtm-i18n.js, loaded after i18n.js
