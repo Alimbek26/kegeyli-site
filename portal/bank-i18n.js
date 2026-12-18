@@ -134,6 +134,7 @@ Object.assign(TR, {
   qb_r_name: L('Oqıwshınıń atı (qálese)', 'Student\'s name (optional)', 'O‘quvchining ismi (ixtiyoriy)', 'Имя ученика (по желанию)'),
   qb_x_bsubj_b1: L('I blok páni', 'Block I subject', 'I blok fani', 'Предмет I блока'), qb_x_bsubj_b2: L('II blok páni', 'Block II subject', 'II blok fani', 'Предмет II блока'),
   qb_x_bown: L('Hár oqıwshınıń óz páni', 'Each student\'s own subject', 'Har bir o‘quvchining o‘z fani', 'Свой предмет каждого ученика'),
+  qb_x_w_bank: L('páni boyınsha bankte soraw joq', 'no questions in the bank for the subject', 'fani bo‘yicha bankda savol yo‘q', 'в банке нет вопросов по предмету'),
   qb_x_w_same: L('I hám II blok páni birdey bolıp qaldı', 'Block I and II would be the same subject', 'I va II blok fani bir xil bo‘lib qoldi', 'I и II блок — один и тот же предмет'),
   // list of tests, publishing, archive (bank-tests.js, sql/119)
   qb_xl_q: L('Test atı, klass yamasa nomeri', 'Test name, class or number', 'Test nomi, sinf yoki raqami', 'Название, класс или номер'),
