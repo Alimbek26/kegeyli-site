@@ -1,11 +1,13 @@
 // Supabase Edge Function "notify": sends portal notifications (sql/20) to Telegram and links Telegram chats.
 // Deployed with verify_jwt = false because Telegram calls it too; every request is checked below.
 // Callers:
-//   · Telegram (webhook, header X-Telegram-Bot-Api-Secret-Token = TG_WEBHOOK_SECRET): "/start <code>" links a chat.
+//   · The teachers' check-in bot (Google Apps Script) owns the bot's webhook. It forwards only "/start <code>"
+//     link messages here, with header X-Portal-Forward-Key = public.cron_secrets 'tg_forward'.
+//   · Telegram directly (header X-Telegram-Bot-Api-Secret-Token = TG_WEBHOOK_SECRET), kept for compatibility.
 //   · The portal (Authorization: Bearer <user token>), POST JSON:
 //       {action:"flush"}  → send notifications not yet sent (anyone signed in may ask; it is idempotent)
 //       {action:"bot"}    → {username} of the bot, for the "Connect Telegram" link
-//       {action:"setup"}  → admin only: point the bot's webhook at this function
+//       {action:"setup"}  → disabled: the check-in bot owns the webhook (two webhooks on one bot are impossible)
 //   · The database timer (sql/34, every 10 minutes 07:00–22:00), header X-Notify-Cron = the key in
 //     public.cron_secrets: {action:"flush"} only.
 // Secrets needed: TELEGRAM_BOT_TOKEN (from @BotFather), TG_WEBHOOK_SECRET (any long random text).
@@ -166,10 +168,14 @@ Deno.serve(async (req) => {
   if (req.method !== "POST") return json({ error: "method" }, 405);
   if (!TOKEN) return json({ error: "Telegram is not configured yet" }, 503);
 
-  // ---- Telegram webhook ----
+  // ---- Telegram link messages (forwarded by the check-in bot, or straight from Telegram) ----
   const hook = req.headers.get("X-Telegram-Bot-Api-Secret-Token");
-  if (hook !== null) {
-    if (!HOOK_SECRET || hook !== HOOK_SECRET) return json({ error: "forbidden" }, 403);
+  const fwd = req.headers.get("X-Portal-Forward-Key");
+  if (hook !== null || fwd !== null) {
+    if (fwd !== null) {
+      const { data: fk } = await admin.from("cron_secrets").select("value").eq("name", "tg_forward").maybeSingle();
+      if (!fk?.value || !same(fwd, fk.value)) return json({ error: "forbidden" }, 403);
+    } else if (!HOOK_SECRET || hook !== HOOK_SECRET) return json({ error: "forbidden" }, 403);
     const upd = await req.json().catch(() => ({}));
     const msg = upd.message;
     if (!msg?.chat?.id || msg.chat.type !== "private") return json({ ok: true });
@@ -218,11 +224,8 @@ Deno.serve(async (req) => {
       }
       case "setup": {
         if (prof.role !== "admin") return json({ error: "admin only" }, 403);
-        if (!HOOK_SECRET) return json({ error: "set the TG_WEBHOOK_SECRET secret first" }, 400);
-        const res = await tg("setWebhook", {
-          url: env("SUPABASE_URL") + "/functions/v1/notify", secret_token: HOOK_SECRET, allowed_updates: ["message"],
-        });
-        return json(res);
+        // Never take the webhook: it belongs to the check-in bot, which forwards link messages here.
+        return json({ ok: false, error: "Not needed: the check-in bot forwards Telegram link messages to the portal." }, 400);
       }
       default: return json({ error: "unknown action" }, 400);
     }
