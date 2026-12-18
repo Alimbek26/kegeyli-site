@@ -283,7 +283,7 @@ select.ci-in { max-width: 240px; }
 .ci-in:focus { outline: 2px solid var(--teal); outline-offset: 0; }
 .ci-st { display: inline-block; white-space: nowrap; font-size: 12px; font-weight: 700; border-radius: 99px; padding: 3px 9px; }
 .ci-st.k-b { background: var(--cm-bb); color: var(--cm-b); } .ci-st.k-g { background: var(--cm-gb); color: var(--cm-g); } .ci-st.k-r, .ci-st.k-x { background: var(--cm-rb); color: var(--cm-r); }
-.ci-st.k-o { background: var(--cm-ob); color: var(--cm-o); } .ci-st.k-y { background: var(--cm-yb); color: var(--cm-y); } .ci-st.k-n { background: var(--cm-nb); color: var(--cm-n); }
+.ci-st.k-o { background: var(--cm-ob); color: var(--cm-o); } .ci-st.k-a, .ci-k.k-a { background: var(--cm-gb); color: var(--cm-g); } .ci-st.k-y { background: var(--cm-yb); color: var(--cm-y); } .ci-st.k-n { background: var(--cm-nb); color: var(--cm-n); }
 .ci-go { position: sticky; bottom: 12px; z-index: 15; display: flex; align-items: center; gap: 10px; margin-top: 14px; padding: 12px 16px; border-radius: 16px; background: var(--card); border: 1px solid var(--line); box-shadow: 0 10px 28px rgba(0,0,0,.14); }
 .ci-go .grow { flex: 1; font-size: 13px; color: var(--soft); }
 
