@@ -2,6 +2,11 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-18 (10): Choosing students for a paper test finds everybody
+- The student search now covers every class of the school year (grades 5–11, before only 9–11), matches names without the marks of the letters (a = á, i = ı, o = ó, g = ǵ) and word by word in any order, and shows up to 30 names.
+- Typing a class ("9-A", "9a") lists the whole class.
+- **How to check:** portal → Sorawlar banki → Testler → Jańa test → Tańlanǵan oqıwshılar → type "9-a" or a name without the special letters. Test: `portal/tests/ui/check_bank.py`.
+
 ## 2026-12-18 (9): Teacher categories after the December attestation
 - Begdullaev Dastanbek (Russian) now shows Joqarı kategoriya (attestation certificate TIFV-PA-O 0015922, 15.12.2026, 86 points); the result is also on his profile.
 - Updated from the 15.12.2026 attestation certificates: Atashov Aziz → Joqarı, Uzaqbaeva Aysanem → Joqarı, Zaripbaev Ajinyaz → Birinshi, Berdibaev Salamat → Ekinshi, Dilmuratov Damir → Ekinshi.

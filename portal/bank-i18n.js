@@ -103,6 +103,6 @@ Object.assign(TR, {
   qb_fx_k_void: L('biykar', 'cancelled', 'bekor', 'отменён'),
   // a test for chosen students (bank-tests.js newTest, sql/115)
   qb_x_who: L('Kimler ushın', 'Who sits it', 'Kimlar uchun', 'Для кого'), qb_x_who_classes: L('Klasslar', 'Classes', 'Sinflar', 'Классы'), qb_x_who_students: L('Tańlanǵan oqıwshılar', 'Chosen students', 'Tanlangan o‘quvchilar', 'Выбранные ученики'),
-  qb_x_st_q: L('Oqıwshınıń atın jazıń', 'Type a student’s name', 'O‘quvchining ismini yozing', 'Введите имя ученика'), qb_x_st_none: L('Hesh kim tabılmadı.', 'Nobody found.', 'Hech kim topilmadi.', 'Никого не найдено.'),
+  qb_x_st_q: L('Oqıwshınıń atı yamasa klass (mısalı 9-A)', 'Student’s name or a class (e.g. 9-A)', 'O‘quvchi ismi yoki sinf (masalan 9-A)', 'Имя ученика или класс (например 9-A)'), qb_x_st_none: L('Hesh kim tabılmadı.', 'Nobody found.', 'Hech kim topilmadi.', 'Никого не найдено.'),
   qb_x_pick_s: L('Keminde bir oqıwshını hám bólimdi tańlań.', 'Choose at least one student and a part.', 'Kamida bitta o‘quvchi va qismni tanlang.', 'Выберите хотя бы одного ученика и часть.'),
 });
