@@ -206,7 +206,8 @@ Deno.serve(async (req) => {
   const { data: u } = await admin.auth.getUser(token);
   if (!u?.user) return json({ error: "not signed in" }, 401);
   const { data: prof } = await admin.from("profiles").select("id, role").eq("id", u.user.id).maybeSingle();
-  if (!prof || !["student", "teacher", "admin"].includes(prof.role)) return json({ error: "account not approved" }, 403);
+  // guests = teachers of other schools on dtm.html (sql/116, 119): only "bot" and "flush", for their Telegram notices
+  if (!prof || !["student", "teacher", "admin", "guest"].includes(prof.role)) return json({ error: "account not approved" }, 403);
   const body = await req.json().catch(() => ({}));
   try {
     switch (body.action) {

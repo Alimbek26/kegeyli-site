@@ -32,3 +32,16 @@
 .gx-page fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
 .gx-page legend { font-size: 14px; font-weight: 500; padding: 0; margin-bottom: 6px; }
 .gx-auth .pr-google-box { margin-top: 14px; }
+.gx-hi { display: flex; gap: 14px; align-items: center; background: linear-gradient(120deg, var(--tealbg), var(--card)); border-color: var(--teal); }
+.gx-hi h2 { margin: 0 0 4px; font-size: 18px; } .gx-hi p { margin: 0; }
+.gx-hi > div { flex: 1; }
+.gx-hi-i { flex: none; width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center; background: var(--teal); color: #fff; }
+@media (max-width: 560px) { .gx-hi { flex-wrap: wrap; } }
+.gx-set h2 { margin-top: 0; }
+.gx-setg { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 18px; }
+.gx-logo { display: flex; gap: 14px; align-items: flex-start; }
+.gx-logo > div { display: grid; gap: 4px; }
+.gx-lp { flex: none; width: 64px; height: 64px; border-radius: 14px; border: 1px dashed var(--line); display: grid; place-items: center; color: var(--muted); background: var(--card); overflow: hidden; }
+.gx-lp img { max-width: 100%; max-height: 100%; object-fit: contain; }
+.gx-lp.tg { border-style: solid; color: #229ED9; }
+.gx-logo .gx-acts { margin-top: 4px; }

@@ -22,8 +22,8 @@ Object.defineProperty(window, 'supabase', { configurable: true, get() { return t
     return c; } }; } });
 const book = (no) => ({ no, version: no, lang: 'uz', b1: 'ma', b2: null, parts: ['mam', 'b1'], items: Array.from({ length: 40 }, (_, i) => ({ n: i < 10 ? 11 + i : 21 + i, part: i < 10 ? 'mam' : 'b1', q: i + 1, p: (i + 1) + ' + 1 = ?', o: ['1', '2', '3', '4'], a: i % 4 })) });
 window.__RPCFN = {
-  gx_me: () => { const G = window.__G; return { role: G.role, per_day: 5, max_copies: 200, trial: 30, pay_text: G.acc?.status === 'approved' ? '20 booklets — 20,000 so‘m.\nSend the receipt on Telegram.' : '',
-    account: G.acc && { ...G.acc, credits: G.credits, today: G.tests.length }, ledger: G.acc?.status === 'approved' ? [{ delta: 30, kind: 'trial', at: '2026-12-18T09:00:00Z', test: null }] : [] }; },
+  gx_me: () => { const G = window.__G; return { role: G.role, per_day: 5, max_copies: 200, max_versions: 3, trial: 30, pay_text: G.acc?.status === 'approved' ? '20 booklets — 20,000 so‘m.\nSend the receipt on Telegram.' : '',
+    account: G.acc && { ...G.acc, credits: G.credits, today: G.tests.length, logo: G.logo || null, tg: false, decided_at: G.acc.status === 'approved' ? '2026-12-18T08:00:00Z' : null }, ledger: G.acc?.status === 'approved' ? [{ delta: 30, kind: 'trial', at: '2026-12-18T09:00:00Z', test: null }] : [] }; },
   gx_register: (a) => { window.__G.acc = { full_name: a.p_name, school: a.p_school, region: a.p_region, phone: a.p_phone, status: 'waiting' }; window.__G.role = 'guest'; return null; },
   gx_options: (a) => a.p_lang === 'uz' ? { m: ['ona', 'mam', 'tar'], b: ['ma', 'bio', 'kim'] } : { m: ['mam'], b: [] },
   gx_make: (a) => { const G = window.__G; G.credits -= a.p_copies; G.tests.unshift({ id: 7, title: a.p_title, held_on: a.p_date, parts: a.p_parts, lang: a.p_lang, b1: a.p_b1, b2: a.p_b2, versions: a.p_versions, copies: a.p_copies }); return 7; },
@@ -32,12 +32,13 @@ window.__RPCFN = {
   gx_save_result: (a) => { const r = { code: a.p_code, answers: a.p_answers, fixed: a.p_fixed, rights: { mam: 4, b1: 3 }, points: 13.7 }; window.__GR = [r]; return { state: 'saved', points: 13.7, rights: r.rights }; },
   gx_sheet_name: (a) => { window.__GN = a.p_name; return null; },
   gx_result_delete: () => { window.__GR = []; return null; },
-  gx_get: () => ({ brand: { school: 'Sınaq mektebi <b>№1</b>' }, exam: { id: 'G7', title: 'Sınaq', held_on: '2026-12-25', parts: ['mam', 'b1'], lang: 'uz', versions: 2, copies: 3, b1: 'ma', b2: null },
+  gx_get: () => ({ brand: { school: 'Sınaq mektebi <b>№1</b>', logo: window.__G.logo || null, mark: 'kegeyliqm.uz' }, exam: { id: 'G7', title: 'Sınaq', held_on: '2026-12-25', parts: ['mam', 'b1'], lang: 'uz', versions: 2, copies: 3, b1: 'ma', b2: null },
     booklets: [book(1), book(2)], sheets: [1, 2, 3].map(i => ({ code: 1234560 + i, seat: i, booklet: 1 + i % 2, name: i === 1 ? (window.__GN || '') : '', class: '', lang: 'uz', b1: 'ma', b2: null, parts: ['mam', 'b1'] })) }),
   gx_admin: () => ({ settings: { trial: '30', per_day: '5', max_copies: '200', pay_text: '' }, accounts: window.__GA }),
   gx_admin_set: (a) => { window.__GA.find(x => x.id === a.p_profile).status = a.p_status; return null; },
   gx_admin_topup: (a) => { window.__GA.find(x => x.id === a.p_profile).credits += a.p_booklets; return null; },
   gx_admin_settings: () => null,
+  gx_set_logo: (a) => { window.__G.logo = a.p_logo; return null; }, gx_tg_code: () => 'c0de', gx_tg_off: () => null,
   gx_admin_history: () => ({ tests: [{ id: 7, title: 'Sınaq', held_on: '2026-12-25', parts: ['mam', 'b1'], b1: 'ma', b2: null, lang: 'uz', copies: 3 }],
     ledger: [{ delta: 20, kind: 'topup', amount: 20000, note: 'Click', at: '2026-12-18T10:00:00Z', by: 'Admin' }, { delta: 30, kind: 'trial', amount: null, at: '2026-12-18T09:00:00Z', by: 'Admin' }] }),
   qb_access: () => [{ subject: 'ma', lang: '' }], qb_overview: () => [], qb_list: () => [], qx_list: () => [],
@@ -52,6 +53,12 @@ srv = socketserver.TCPServer(('127.0.0.1', 0), Quiet); port = srv.server_address
 threading.Thread(target=srv.serve_forever, daemon=True).start()
 BASE = f'http://127.0.0.1:{port}/portal/'
 problems = []
+import base64, struct, zlib
+def _png(w=40, h=20):
+    raw = b''.join(b'\x00' + b'\x22\x66\xaa\xff' * w for _ in range(h))
+    ch = lambda t, d: struct.pack('>I', len(d)) + t + d + struct.pack('>I', zlib.crc32(t + d) & 0xffffffff)
+    return b'\x89PNG\r\n\x1a\n' + ch(b'IHDR', struct.pack('>IIBBBBB', w, h, 8, 6, 0, 0, 0)) + ch(b'IDAT', zlib.compress(raw)) + ch(b'IEND', b'')
+LOGO = _png()
 def expect(c, m):
     if not c: problems.append(m)
 calls = lambda p, name: [c['a'] for c in (p.evaluate('window.__RPC') or []) if c['name'] == name]
@@ -100,7 +107,11 @@ with sync_playwright() as pw:
             # 3. approved: balance, payment text, a new test, the papers
             acc = {'full_name': 'Sınaqova Gúlnara', 'school': 'Sınaq mektebi №1', 'region': 'Nókis', 'phone': None, 'status': 'approved'}
             ctx, p, errs = open_page(br, lang, width, 'dtm.html', 'guest', {'out': False, 'acc': acc, 'role': 'guest', 'credits': 30, 'tests': []})
-            check(p, errs, f'main {L}'); expect(p.inner_text('#gxCr') == '30' and 'Telegram' in p.inner_text('.gx-pay'), f'{L}: balance or payment text')
+            check(p, errs, f'main {L}'); expect(p.locator('.gx-hi').count() == 1 and p.locator('#gxM [name=vr] option').count() == 3 and p.locator('#gxSet .gx-logo').count() == 2, f'{L}: welcome, versions, settings card')
+            p.set_input_files('#gxLogo', files=[{'name': 'logo.png', 'mimeType': 'image/png', 'buffer': LOGO}]); p.wait_for_timeout(700)
+            lg = calls(p, 'gx_set_logo'); expect(len(lg) == 1 and lg[0]['p_logo'].startswith('data:image/png;base64,') and p.locator('#gxSet .gx-lp img').count() == 1, f'{L}: logo')
+            p.click('#gxHi'); p.wait_for_timeout(100); expect(p.locator('.gx-hi').count() == 0, f'{L}: welcome card stays')
+            expect(p.inner_text('#gxCr') == '30' and 'Telegram' in p.inner_text('.gx-pay'), f'{L}: balance or payment text')
             ch = p.locator('#gxP [data-p]'); expect(ch.count() == 5 and p.locator('#gxP [data-p]:disabled').count() == 0 and p.is_disabled('#gxGo') is False, f'{L}: part chips (uz)')
             p.select_option('#gxM [name=lg]', 'ru'); p.wait_for_timeout(300); check(p, errs, f'ru parts {L}')
             expect(p.locator('#gxP [data-p]:disabled').count() == 4, f'{L}: parts that are not ready are not switched off')
@@ -109,10 +120,12 @@ with sync_playwright() as pw:
             expect(p.is_disabled('#gxGo') and p.locator('.gx-warn').count() == 1, f'{L}: 31 copies with 30 booklets')
             p.fill('#gxM [name=cp]', '20'); p.wait_for_timeout(100); expect(p.is_enabled('#gxGo'), f'{L}: make button'); p.screenshot(path=f'{OUT}/main-{lang}-{width}.png', full_page=True)
             p.click('#gxGo'); p.wait_for_timeout(700); check(p, errs, f'made {L}')
-            m = calls(p, 'gx_make'); expect(len(m) == 1 and m[0]['p_parts'] == ['mam', 'b1'] and m[0]['p_b1'] == 'ma' and m[0]['p_copies'] == 20 and m[0]['p_lang'] == 'uz' and m[0]['p_versions'] == 4, f'{L}: make {m}')
-            expect(p.inner_text('#gxCr') == '10' and p.locator('.gx-test').count() == 1 and p.locator('.gx-test [data-o=booklet]').count() == 4, f'{L}: after making')
+            m = calls(p, 'gx_make'); expect(len(m) == 1 and m[0]['p_parts'] == ['mam', 'b1'] and m[0]['p_b1'] == 'ma' and m[0]['p_copies'] == 20 and m[0]['p_lang'] == 'uz' and m[0]['p_versions'] == 3, f'{L}: make {m}')
+            expect(p.inner_text('#gxCr') == '10' and p.locator('.gx-test').count() == 1 and p.locator('.gx-test [data-o=booklet]').count() == 3, f'{L}: after making')
             for k, sel in (('booklet', '.gx-test [data-o=booklet]'), ('sheets', '.gx-test [data-o=sheets]'), ('keys', '.gx-test [data-o=keys]')):
                 p.locator(sel).first.click(); p.wait_for_selector('.qb-paper[data-ready]', timeout=9000); fr = p.frames[-1]; tx = fr.evaluate('document.body.innerText')
+                expect(fr.evaluate("document.querySelectorAll('img[src^=\"data:image\"], image[href^=\"data:image\"]').length") > 0 or k == 'keys', f'{L}: {k} without the logo')
+                expect(('kegeyliqm.uz · G7' in tx) or k == 'sheets', f'{L}: {k} without the trace line')
                 expect(('Sınaq mektebi <b>№1</b>' in tx or k == 'keys') and 'Kegeyli' not in tx, f'{L}: {k} does not carry the guest school')
                 if k == 'booklet': expect(fr.evaluate("document.querySelectorAll('.q').length") == 40, f'{L}: booklet questions')
                 if k == 'sheets' and lang == 'en': p.screenshot(path=f'{OUT}/sheet-{width}.png')
@@ -140,7 +153,7 @@ with sync_playwright() as pw:
             p.locator('.qb-grow').nth(1).locator('[data-a=hist]').click(); p.wait_for_timeout(300); check(p, errs, f'history {L}')
             expect(p.locator('.qb-dlg .qb-gh').count() == 3, f'{L}: history rows'); p.screenshot(path=f'{OUT}/hist-{lang}-{width}.png'); p.click('.qb-dlg [data-close]')
             p.fill('#gSet [name=pt]', 'Pay by Click'); p.click('#gSet button'); p.wait_for_timeout(300)
-            expect(calls(p, 'gx_admin_settings') == [{'p_trial': 30, 'p_per_day': 5, 'p_max_copies': 200, 'p_pay_text': 'Pay by Click'}], f'{L}: settings')
+            expect(calls(p, 'gx_admin_settings') == [{'p_trial': 30, 'p_per_day': 5, 'p_max_copies': 200, 'p_pay_text': 'Pay by Click', 'p_max_versions': 3}], f'{L}: settings')
             ctx.close()
     # a school teacher who opens dtm.html is sent to the bank
     ctx, p, errs = open_page(br, 'uz', 1280, 'dtm.html', 'teacher', {'role': 'teacher', 'acc': None, 'credits': 0, 'tests': []})

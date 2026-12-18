@@ -173,6 +173,22 @@ Object.assign(TR, {
   sdm_wi_same: L('Ballıń ózgermeydi: bul pán baǵdarıńda joq yamasa sertifikatıń onnan joqarı.', 'No change: this subject is not in your field, or your certificate is already better.', 'Balling o‘zgarmaydi: bu fan yo‘nalishingda yo‘q yoki sertifikating undan yuqori.', 'Без изменений: предмета нет в направлении или сертификат уже лучше.'),
   sdm_rules: L('Ballar qalay esaplanadı ({y}-jılǵı qaǵıydalar)', 'How points are counted ({y} rules)', 'Ballar qanday hisoblanadi ({y}-yil qoidalari)', 'Как считаются баллы (правила {y})'),
   sdm_rules_note: L('Bul esap járdem ushın. Rásmiy qaǵıydalar hár jılı ózgeriwi múmkin: soraw bolsa mektep maslahatshısına jaz.', 'This is a guide. The official rules can change each year: ask the school counselor if unsure.', 'Bu hisob yordam uchun. Rasmiy qoidalar har yili o‘zgarishi mumkin: savol bo‘lsa maktab maslahatchisiga yoz.', 'Это подсказка. Официальные правила могут меняться каждый год: если сомневаешься, спроси школьного консультанта.'),
-  sp_lt_s_withdrawn: L('Biykarlandı', 'Withdrawn', 'Bekor qilindi', 'Отозвано')
+  sp_lt_s_withdrawn: L('Biykarlandı', 'Withdrawn', 'Bekor qilindi', 'Отозвано'),
+  // tab "Paper tests" (student-qx.js, sql/119)
+  sp_tab_paper: L('Qaǵaz testler', 'Paper tests', 'Qog‘oz testlar', 'Бумажные тесты'),
+  sqx_rank: L('{b} oqıwshı ishinde {a}-orın', 'Place {a} of {b}', '{b} o‘quvchi ichida {a}-o‘rin', '{a}-е место из {b}'),
+  sqx_avg: L('Test boyınsha ortasha: {n} ball', 'Test average: {n} points', 'Test bo‘yicha o‘rtacha: {n} ball', 'Средний по тесту: {n} балла'),
+  sqx_cert: L('sertifikattan {n} ball', '{n} points from certificates', 'sertifikatdan {n} ball', '{n} баллов за сертификаты'),
+  sqx_crt: L('sertifikat {n}', 'certificate {n}', 'sertifikat {n}', 'сертификат {n}'),
+  sqx_hidden: L('Oqıwshıǵa ele kórinbeydi', 'Not shown to the student yet', 'O‘quvchiga hali ko‘rinmaydi', 'Ученик пока не видит'),
+  sqx_weak: L('Qaytalaw kerek temalar', 'Topics to revise', 'Takrorlash kerak mavzular', 'Темы, которые стоит повторить'),
+  sqx_wrong: L('Qáte hám bos qalǵan sorawlar ({n})', 'Wrong and blank questions ({n})', 'Xato va bo‘sh qolgan savollar ({n})', 'Ошибки и пропуски ({n})'),
+  sqx_right: L('durıs', 'right', 'to‘g‘ri', 'верно'), sqx_mine: L('siziń juwabıńız', 'your answer', 'sizning javobingiz', 'ваш ответ'),
+  sqx_blank: L('Bul sorawǵa juwap belgilenbegen.', 'No answer was marked.', 'Bu savolga javob belgilanmagan.', 'Ответ не отмечен.'),
+  sqx_allok: L('Barlıq sorawlarǵa durıs juwap berilgen — ájayıp!', 'Every question right — excellent!', 'Barcha savollarga to‘g‘ri javob berilgan — ajoyib!', 'Все ответы верны — отлично!'),
+  sqx_trend: L('Nátiyjeler dinamikası', 'Progress over time', 'Natijalar dinamikasi', 'Динамика результатов'),
+  sqx_none: L('Ele qaǵaz test nátiyjeleri joq', 'No paper test results yet', 'Hali qog‘oz test natijalari yo‘q', 'Результатов бумажных тестов пока нет'),
+  sqx_none_p: L('Mektepte ótkerilgen DTM sınaq testiniń nátiyjeleri tekserilip, járiyalanǵannan keyin usı jerde kórinedi.', 'Results of the DTM practice tests held at school appear here once they are checked and published.', 'Maktabda o‘tkazilgan DTM sinov testi natijalari tekshirilib, e’lon qilingandan keyin shu yerda ko‘rinadi.', 'Результаты пробных тестов DTM появятся здесь после проверки и публикации.'),
+  sqx_bk: L('kitapsha {n}', 'booklet {n}', 'kitobcha {n}', 'книжка {n}'), sqx_pts: L('ball', 'points', 'ball', 'балл.'),
 });
 applyI18n();

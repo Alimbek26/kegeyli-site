@@ -7,6 +7,7 @@ async function viewGuests() {
       <p class="qb-glink"><a href="${esc(link)}" target="_blank" rel="noopener">${esc(link)}</a> <button type="button" class="btn sm ghost" id="gCopy">${esc(t('qb_g_copy'))}</button></p>
       <form id="gSet" class="qb-gset" novalidate><label>${esc(t('qb_g_trial'))}<input name="tr" type="number" min="0" max="1000" value="${esc(S.trial || '0')}"></label>
         <label>${esc(t('qb_g_day'))}<input name="pd" type="number" min="1" max="100" value="${esc(S.per_day || '5')}"></label><label>${esc(t('qb_g_max'))}<input name="mx" type="number" min="1" max="300" value="${esc(S.max_copies || '200')}"></label>
+        <label>${esc(t('qb_g_maxv'))}<input name="mv" type="number" min="1" max="6" value="${esc(S.max_versions || '3')}"><small class="muted">${esc(t('qb_g_maxv_p'))}</small></label>
         <label class="wide">${esc(t('qb_g_pay'))}<textarea name="pt" rows="3" maxlength="1000" placeholder="${esc(t('qb_g_pay_ph'))}">${esc(S.pay_text || '')}</textarea><small class="muted">${esc(t('qb_g_pay_p'))}</small></label>
         <button class="btn">${esc(t('save'))}</button></form></div>
     <div class="card"><h2>${esc(t('qb_g_list', { n: A.length }))}${wait ? ` <span class="qb-tag">${esc(t('qb_g_wait_n', { n: wait }))}</span>` : ''}</h2>
@@ -18,7 +19,7 @@ async function viewGuests() {
       : `<p class="muted">${esc(t('qb_g_none'))}</p>`}</div>`;
   $('gCopy').onclick = () => navigator.clipboard?.writeText(link).then(() => toast(t('qb_g_copied')));
   $('gSet').onsubmit = async (e) => { e.preventDefault(); const f = e.target.elements;
-    try { await rpc('gx_admin_settings', { p_trial: +f.tr.value, p_per_day: +f.pd.value, p_max_copies: +f.mx.value, p_pay_text: f.pt.value }); toast(t('saved')); } catch (x) { toast(errText(x), 'err'); } };
+    try { await rpc('gx_admin_settings', { p_trial: +f.tr.value, p_per_day: +f.pd.value, p_max_copies: +f.mx.value, p_pay_text: f.pt.value, p_max_versions: +f.mv.value }); toast(t('saved')); } catch (x) { toast(errText(x), 'err'); } };
   $('view').querySelectorAll('[data-a]').forEach(b => { b.onclick = async () => {
     const a = A.find(x => x.id === b.closest('[data-g]').dataset.g), k = b.dataset.a;
     if (k === 'approved') { if (await ask(t('qb_g_ok_q', { n: a.full_name, s: a.school, b: S.trial || 0 }))) { try { await rpc('gx_admin_set', { p_profile: a.id, p_status: 'approved' }); toast(t('saved')); refresh(); } catch (x) { toast(errText(x), 'err'); } } return; }
