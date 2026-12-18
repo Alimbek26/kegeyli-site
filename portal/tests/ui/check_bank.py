@@ -36,6 +36,10 @@ window.__RPCFN = {
   qx_make: () => { window.__X = 1; return 5; }, qx_delete: () => { window.__X = 0; return null; },
   qx_get: () => window.__DEMO || ({ exam: { id: 5, title: 'Sample <i>test</i>', held_on: '2026-12-25', parts: ['mam'], lang: 'uz' }, booklets: [101, 102].map(no => ({ id: no, no, b1: null, b2: null, lang: 'uz', version: no - 100, students: 2, items: Array.from({ length: 10 }, (_, i) => ({ n: 11 + i, part: 'mam', q: i, p: `${i} < ${i + 1} = ?`, o: ['1', '2', '225 000', '4'], a: i % 4 })) })),
     sheets: ['Testova Aygúl', 'Sınaqov Bekbol', 'Úlgiyeva Zarina'].map((name, i) => ({ code: 123456 + i, seat: i + 1, class: '11-A', name, booklet: 101 + i % 2, lang: 'uz', b1: null, b2: null, ...(i === 2 ? { parts: ['mam', 'b1'] } : {}) })) }),
+  qx_find: (a) => ({ booklet: a.p_booklet, lang: 'uz', item: { n: a.p_n, part: 'mam', q: 3, p: '3 < 4 = ?', o: ['1', '2', '<i>3</i>', '4'], a: 1, ...(window.__FX || {}) },
+    bank: { id: 3, subject: 'ma', level: 'm', lang: 'uz', topic: '1. Sample topic 1', status: 'ok', changed: false }, booklets: 2, results: 1, fixes: window.__FXH || [] }),
+  qx_fix: (a) => { window.__FX = a.p_action === 'void' ? { v: true, a0: 1 } : a.p_action === 'key' ? { a: a.p_letter, a0: 1 } : {};
+    window.__FXH = [{ action: a.p_action, answer: a.p_action === 'key' ? '4' : null, note: a.p_note, results: 1, changed: 1, by: 'Admin', at: '2026-12-18T10:00:00Z' }]; return { booklets: 2, results: 1, changed: 1 }; },
   qb_people_list: () => window.__PPL, qb_people_set: (a) => { window.__PPL = a.p_on ? [{ profile_id: a.p_profile, full_name: 'Ustazova Zarina', subject: a.p_subject, lang: a.p_lang }] : []; return null; }
 };"""
 
@@ -125,6 +129,16 @@ with sync_playwright() as pw:
                 if k == 'sheets': expect(fr.evaluate("document.querySelectorAll('.pg:first-child circle').length") == 360 + 6, f'{L}: bubbles on the sheet')
                 if k == 'sheets' and lang == 'en': p.screenshot(path=f'{OUT}/xpaper-{width}.png')
                 check(p, errs, f'paper {k} {L}'); p.click('.qb-paper [data-c]'); p.wait_for_timeout(100)
+            # a mistake in a question of the test (sql/114): find → change the key → cancel → open in the bank
+            p.fill('#fxF [name=bk]', '101'); p.fill('#fxF [name=n]', '12'); p.click('#fxF button'); p.wait_for_timeout(300); check(p, errs, f'fix {L}')
+            expect(p.locator('.qb-fxo li').count() == 4 and '<i>3</i>' in p.inner_text('.qb-fxo') and p.locator('.qb-fxo li.ok').count() == 1 and not p.locator('[data-fx=undo]').count(), f'{L}: found question')
+            p.click('[data-fx=key]'); p.wait_for_timeout(150); check(p, errs, f'fix key {L}'); p.locator('.qb-dlg [name=k]').nth(3).check(); p.fill('.qb-dlg [name=nt]', 'Teacher checked'); p.click('.qb-dlg button[value=ok]'); p.wait_for_timeout(400)
+            f = calls(p, 'qx_fix'); expect(len(f) == 1 and f[0]['p_action'] == 'key' and f[0]['p_letter'] == 3 and f[0]['p_booklet'] == 101 and f[0]['p_n'] == 12 and f[0]['p_note'] == 'Teacher checked', f'{L}: key call {f}')
+            expect(p.locator('[data-fx=undo]').count() == 1 and p.locator('.qb-fxo li').nth(3).get_attribute('class').startswith('ok') and p.locator('.qb-fx details').count() == 1, f'{L}: after the key change')
+            p.screenshot(path=f'{OUT}/xfix-{lang}-{width}.png', full_page=True)
+            p.click('[data-fx=void]'); p.wait_for_timeout(150); p.click('dialog.ask button[value="1"]'); p.wait_for_timeout(400)
+            expect(calls(p, 'qx_fix')[-1]['p_action'] == 'void' and not p.locator('.qb-fxo li.ok').count() and not p.locator('[data-fx=void]').count(), f'{L}: cancel')
+            p.click('[data-fx=bank]'); p.wait_for_timeout(500); expect(p.evaluate('location.hash') == '#questions' and calls(p, 'qb_list')[-1]['p_search'] == '№3', f'{L}: open in the bank {calls(p, "qb_list")[-1]}')
             p.goto(BASE + 'bank.html#people'); p.reload(); p.wait_for_timeout(500); check(p, errs, f'people {L}')
             p.select_option('#ppF [name=who]', index=1); p.click('#ppF button'); p.wait_for_timeout(300); expect(p.locator('[data-rm]').count() == 1, f'{L}: teacher not added'); p.screenshot(path=f'{OUT}/people-{lang}-{width}.png')
             ctx.close()

@@ -166,3 +166,15 @@
 .qb-t sup { color: var(--red); font-weight: 700; }
 .qb-out > div { padding: 5px 0; }
 .qb-out.mt { margin-top: 12px; }
+
+/* a mistake in a question of a test (bank-tests.js fixCard, sql/114) */
+.qb-fxf { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end; margin: 10px 0; }
+.qb-fxf label { display: grid; gap: 4px; font-size: 14px; }
+.qb-fxf input { width: 8em; }
+.qb-fx { border-top: 1px solid var(--line); padding-top: 12px; margin-top: 6px; }
+.qb-fxq { font-weight: 600; margin: 6px 0; }
+.qb-fxo { list-style: none; padding: 0; margin: 0 0 8px; display: grid; gap: 4px; }
+.qb-fxo li { padding: 6px 10px; border-radius: 10px; border: 1px solid var(--line); }
+.qb-fxo li.ok { border-color: var(--teal); background: var(--tealbg); }
+.qb-fxa { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
+.qb-fxr { display: flex; gap: 8px; align-items: baseline; padding: 6px 0; }

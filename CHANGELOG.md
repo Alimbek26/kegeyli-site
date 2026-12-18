@@ -2,6 +2,13 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-18 (7): A mistake in a question of a paper test that was already made
+- Test page → new card "Sorawda qáte": write the booklet number and the question number a student or teacher reports → the question as printed, its right answer, the bank number and topic, how many booklets and checked results have it, and earlier fixes.
+- Buttons: "Bankta dúzetiw" (opens the question in the bank: corrected there, it goes back to draft and future tests get the new version); "Durıs juwaptı ózgertiw" (this test only: choose the right option as printed in that booklet, it is found in every other booklet whatever the order); "Sorawdı biykar etiw" (everybody gets the point); "Basındaǵı juwapqa qaytarıw" (back to the key of the day the test was made).
+- After every fix the saved results with this question are worked out again; sheets scanned later count the same way. Answer keys print "biykar" for a cancelled question. Every fix is kept with who, when and a note.
+- Database: `portal/sql/114-dtm-fixes.sql` (table `qx_fixes`, `qx_find`, `qx_fix`; replaces `qx_save_result` of 112: re-run 114 after 112).
+- **How to check:** portal → Sorawlar banki → Testler → a test → "Sorawda qáte" → booklet + number → Tabıw. Test: `portal/tests/ui/check_bank.py`.
+
 ## 2026-12-18 (6): Time of every student in the seating list of the paper tests
 - The seating list now shows how many questions each student has and how many minutes he writes (2 minutes a question; less with certificates), and at the top how many students have which time.
 - **How to check:** portal → Sorawlar banki → Testler → a test → seating list. Test: `portal/tests/ui/check_bank.py`.

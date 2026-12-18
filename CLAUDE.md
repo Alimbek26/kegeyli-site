@@ -227,6 +227,9 @@ the database schema or deleting data. Never commit secrets. Keep CHANGELOG.md up
   **Certificates in a test** (`portal/sql/113-dtm-certs.sql`, replaces the functions of 111: never re-run 111 after it): `portal/bank-certs.js` (`BC`) works out the points ONLY with `DTM.calc` (dtm-core.js) and sends them to `qx_check`/`qx_make`
   (`p_certs`, `p_mode` none | full | all); frozen in `qx_sheets.certs` (`p` points, `s` skips, `l` label), `qx_sheets.parts` = what the student sits, `booklet_id` null = nothing to sit. `qx_results.points` is the test only; total = + `BC.of(sheet)`.
   Questions are picked per subject + version (`sets` in `qx_make`), `qb_questions.used_n` counts tests. `BP.open('all')` = one booklet for each student.
+  **Mistakes after a test was made** (`portal/sql/114-dtm-fixes.sql`, re-run after 112): card `fixCard` in bank-tests.js (labels `qb_fx_*`) → `qx_find(exam, booklet, n)` → `qx_fix(exam, booklet, n, key | void | undo, letter, note)`. It changes the frozen
+  items of every booklet of that test with the question (`a` = new key found by the option TEXT, `a0` = key of the day the test was made, `v` = cancelled: right for everybody) and works the saved results out again with
+  `qx_score` (the only place the points of a sheet are counted; `qx_save_result` uses it too). Log `qx_fixes`. Fixing the bank never touches a test that was already made.
 - **STEM lab**: hub `_src/lab.py` (lab/, cards reuse the games `gm*` styles). Equipment catalogue `_src/stemlab.py`
   (lab/equipment/, prefix `sl`, photos in photos/stemlab/, plain list `ITEMS`). **Jet engine simulator**: `_src/jet.py`
   (lab/jet-engine/, old games/jet-engine/ redirects, prefix `je-`, only in the lab, not on the Games page; on phones `.je-thrbox` is reordered under the gauges and sticky, with mirror buttons `jeStart2`/`jeStop2`). Missions + leaderboard:
