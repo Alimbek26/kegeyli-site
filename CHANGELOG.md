@@ -2,6 +2,11 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-18 (8): A paper test for one student (or a few chosen students)
+- New test → "Kimler ushın": Klasslar (as before) | Tańlanǵan oqıwshılar. Type a name, pick one or more students; the test is made only for them, with their own Block subjects and certificates (e.g. a student who missed the test day).
+- Database: `portal/sql/115-dtm-students.sql` (column `qx_exams.student_ids`; `qx_students`, `qx_check`, `qx_make` get `p_students`; re-run 115 after 113).
+- **How to check:** portal → Sorawlar banki → Testler → Jańa test → Tańlanǵan oqıwshılar → type a name. Test: `portal/tests/ui/check_bank.py`.
+
 ## 2026-12-18 (7): A mistake in a question of a paper test that was already made
 - Test page → new card "Sorawda qáte": write the booklet number and the question number a student or teacher reports → the question as printed, its right answer, the bank number and topic, how many booklets and checked results have it, and earlier fixes.
 - Buttons: "Bankta dúzetiw" (opens the question in the bank: corrected there, it goes back to draft and future tests get the new version); "Durıs juwaptı ózgertiw" (this test only: choose the right option as printed in that booklet, it is found in every other booklet whatever the order); "Sorawdı biykar etiw" (everybody gets the point); "Basındaǵı juwapqa qaytarıw" (back to the key of the day the test was made).

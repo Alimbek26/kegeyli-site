@@ -101,4 +101,8 @@ Object.assign(TR, {
   qb_fx_e_book: L('Bul testte bunday kitap yamasa soraw joq.', 'There is no such booklet or question in this test.', 'Bu testda bunday kitob yoki savol yo‘q.', 'В этом тесте нет такой книги или вопроса.'),
   qb_fx_e_opt: L('Bul juwap basqa kitapta tabılmadı.', 'This option was not found in another booklet.', 'Bu javob boshqa kitobda topilmadi.', 'Этот вариант не найден в другой книге.'),
   qb_fx_k_void: L('biykar', 'cancelled', 'bekor', 'отменён'),
+  // a test for chosen students (bank-tests.js newTest, sql/115)
+  qb_x_who: L('Kimler ushın', 'Who sits it', 'Kimlar uchun', 'Для кого'), qb_x_who_classes: L('Klasslar', 'Classes', 'Sinflar', 'Классы'), qb_x_who_students: L('Tańlanǵan oqıwshılar', 'Chosen students', 'Tanlangan o‘quvchilar', 'Выбранные ученики'),
+  qb_x_st_q: L('Oqıwshınıń atın jazıń', 'Type a student’s name', 'O‘quvchining ismini yozing', 'Введите имя ученика'), qb_x_st_none: L('Hesh kim tabılmadı.', 'Nobody found.', 'Hech kim topilmadi.', 'Никого не найдено.'),
+  qb_x_pick_s: L('Keminde bir oqıwshını hám bólimdi tańlań.', 'Choose at least one student and a part.', 'Kamida bitta o‘quvchi va qismni tanlang.', 'Выберите хотя бы одного ученика и часть.'),
 });
