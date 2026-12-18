@@ -2,6 +2,13 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-18 (13): DTM tests for teachers of other schools (step 1)
+- New page `portal/dtm.html`: a teacher of another school opens an account (name, school, region, phone, e-mail, password), confirms the e-mail, and waits. After an admin approves, they get the free trial booklets, choose the compulsory parts and the Block I/II subjects, the language, the number of versions and copies, and print booklets, answer sheets and keys with THEIR school's name (no Kegeyli logo). One copy = one booklet credit; more booklets are added by hand after a payment. They never see the bank, our students or any school data.
+- Bank → new tab "Basqa mektepler" (admins only): the link to give out, settings (free booklets, tests a day, copies per test, payment text), the list of teachers (approve, block, add booklets with the amount paid, history and the keys of their tests).
+- School teachers and students who open dtm.html are sent to the bank; a guest who opens the portal is sent to dtm.html.
+- Database: `portal/sql/116-dtm-guests.sql` (role `guest`; tables `gx_*` with no grants; `gx_me`, `gx_register`, `gx_options`, `gx_make`, `gx_list`, `gx_get`, admin `gx_admin*`). Guest tests do not count in `used_n`. Scanning their sheets comes later (step 2); paying online (Click/Payme) after that.
+- **How to check:** open kegeyliqm.uz/portal/dtm.html in a private window → create an account with a second e-mail → confirm → portal → Sorawlar banki → Basqa mektepler → Tastıyıqlaw → back on dtm.html make a test with 5 copies → the balance goes down by 5 and the booklets show the other school's name. Test: `portal/tests/ui/check_dtm.py`.
+
 ## 2026-12-18 (12): Counsellor course — practice tests on the course page
 - New section "Practice tests" on course/ (4 languages): one tab per lesson (1.1, 1.2, 1.4) + "Mixed: all lessons".
 - Each lesson's bank = its 5-question check + 8–9 new questions (25 new in all, only facts the lesson pages teach). A lesson tab shows 8 random questions, the mixed tab 12 out of 40; "New questions" draws a new set. The explanation appears right after each answer.
