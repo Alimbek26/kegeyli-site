@@ -150,7 +150,7 @@ function prMountGoogle() {
     tidy();
     box.querySelectorAll('button[data-provider]').forEach(btn => btn.addEventListener('click', async (e) => {
       const b = e.currentTarget, provider = b.dataset.provider; b.disabled = true;
-      const options = { redirectTo: prUrl('dashboard.html') };
+      const options = { redirectTo: prUrl(box.dataset.prGoogle || 'dashboard.html') };   // dtm.html returns to itself
       if (provider === 'google') options.queryParams = { prompt: 'select_account' };
       const { error } = await sb.auth.signInWithOAuth({ provider, options });
       if (error) { b.disabled = false; toast(niceError(error), 'err'); }

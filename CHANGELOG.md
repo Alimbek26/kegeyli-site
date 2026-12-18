@@ -2,6 +2,12 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-18 (15): Paper tests: Block subject chosen by name; Google sign-in on the DTM page
+- New test → after clicking "I blok" or "II blok" a box appears: "Each student's own subject" (as before, from the certificates page) or one subject by name for everybody (for example Biology). Students without a subject plan (8th-graders) can now sit a Block. A Block certificate counts only when the chosen subject is the student's own; a student whose own Block II equals the chosen Block I is left out with the reason shown.
+- dtm.html (other schools) now has "Continue with Google" (and Apple/Telegram when switched on); after the first sign-in it asks for the name and school once and comes back to dtm.html.
+- Database: `portal/sql/118-dtm-block-choice.sql` (`qx_students`, `qx_check`, `qx_make` get `p_b1`, `p_b2`; re-run 118 after 115).
+- **How to check:** Sorawlar banki → Testler → Jańa test → Tańlanǵan oqıwshılar → an 8th-grader → I blok → choose "Biologiya" → the test can be made. kegeyliqm.uz/portal/dtm.html shows the Google button. Tests: `check_bank.py`, `check_dtm.py`.
+
 ## 2026-12-18 (14): DTM tests for other schools, step 2: checking sheets and results
 - On dtm.html every test now has "Tekshirish · natijalar": the teacher of the other school photographs the answer sheets with the phone (or picks many photos at once). The photos are read on the phone and never sent anywhere; only the letters go to the database, which works out the points from the frozen key. Unclear marks are shown for a person to decide; a sheet can also be typed in by hand.
 - Results table (best first) and the same Excel file as ours (results, all answers, how many solved each question). Sheets have no names; the teacher can write a student's name on any sheet (it then also prints on the answer sheet).
