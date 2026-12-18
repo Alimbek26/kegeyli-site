@@ -2,6 +2,17 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-18 (1): Orders: Professional Development Day (Kásiplik rawajlanıw kúni)
+- New kind in "School work": "Kásiplik rawajlanıw kúni". Ready text: every Saturday at 10:00, weekdays during pupils' holidays; a table of seminars
+  (date, trainer, topic; trainers from the staff list); rooms and equipment → deputy for economic affairs; plans and attendance → deputy for academic work;
+  attendance and topics kept on the portal's seminar page. Names of the deputies are filled in from the portal.
+- Legal basis: PQ-231 (21.06.2024) and Ministry order No. 246 (07.08.2024) checked on the internet on 18.12.2026. Agency order No. 160-AF (14.10.2025)
+  is copied from another school's order; check it against the paper copy at school.
+- Copying an order now keeps a date followed by a document number ("… 14-oktyabrdegi 160-AF sanlı buyrıǵı"): it belongs to a law, not to the old order.
+- HR cannot write this kind (it is a school order, not a staff order).
+- Database: `portal/sql/109-orders-prof-day.sql` (only the list of allowed kinds).
+- **How to check:** portal → Buyrıqlar → Jańa buyrıq → "Kásiplik rawajlanıw kúni". Tests: `portal/tests/unit/orders_kinds_test.js`, `portal/tests/rls/109-orders-prof-day.sql`, `portal/tests/ui/check_orders.py`.
+
 ## 2026-12-18 (6): Time of every student in the seating list of the paper tests
 - The seating list now shows how many questions each student has and how many minutes he writes (2 minutes a question; less with certificates), and at the top how many students have which time.
 - **How to check:** portal → Sorawlar banki → Testler → a test → seating list. Test: `portal/tests/ui/check_bank.py`.
