@@ -119,7 +119,8 @@ async function loadList() {
   const sub = (x) => [fmtDate(x.held_on), x.parts.map(p => p[0] === 'b' ? t('qb_s_' + x[p]) : t('qb_rs_' + p)).join(', '), t('qb_l_' + x.lang), t('gx_vers_n', { n: x.versions }), t('gx_copies_n', { n: x.copies })].join(' · ');
   $('gxList').innerHTML = LIST.length ? `<p class="muted small">${esc(t('gx_print_how'))}</p>` + LIST.map(x => `<div class="gx-test" data-t="${x.id}"><div><b>№ G${x.id} · ${esc(x.title)}</b><small class="muted">${esc(sub(x))}</small></div>
       <div class="gx-acts">${Array.from({ length: x.versions }, (_, i) => `<button type="button" class="btn sm ghost" data-o="booklet" data-i="${i}">${esc(t('qb_x_book', { n: i + 1 }))}</button>`).join('')}
-        <button type="button" class="btn sm" data-o="sheets">${esc(t('qb_x_sheets'))}</button><button type="button" class="btn sm ghost" data-o="keys">${esc(t('qb_x_keys'))}</button></div></div>`).join('')
+        <a class="btn sm" href="#t${x.id}/scan">${esc(t('gx_scan', { n: x.results || 0 }))}</a>
+        <button type="button" class="btn sm ghost" data-o="sheets">${esc(t('qb_x_sheets'))}</button><button type="button" class="btn sm ghost" data-o="keys">${esc(t('qb_x_keys'))}</button></div></div>`).join('')
     : `<p class="muted">${esc(t('gx_none'))}</p>`;
   $('gxList').querySelectorAll('[data-o]').forEach(b => { b.onclick = async () => {
     const id = +b.closest('[data-t]').dataset.t; b.disabled = true;
@@ -143,8 +144,16 @@ async function start() {
     return viewDetails(m);
   }
   if (ME.account.status === 'waiting') return msg('clock', t('gx_wait_h'), esc(t('gx_wait_p', { n: ME.trial })) + `<br><b>${esc(ME.account.school)}</b>`);
-  viewMain();
+  route();
 }
+// #t<id>/scan = photos of the answer sheets and the results (bank-scan.js with the gx_* functions of sql/117)
+const SC_GX = { get: 'gx_get', list: 'gx_results_list', save: 'gx_save_result', del: 'gx_result_delete', arg: 'p_test', back: () => '#', name: 'gx_sheet_name' };
+function route() {
+  const m = location.hash.match(/^#t(\d+)\/scan$/);
+  if (!m) return viewMain();
+  SC.api = SC_GX; viewScan(+m[1]).catch(x => msg('alert', errText(x)));
+}
+window.addEventListener('hashchange', () => { if (ME?.account?.status === 'approved') route(); });
 applyI18n();   // the header labels are in dtm-i18n.js, loaded after i18n.js
 $('gxOut').onclick = async () => { await sb.auth.signOut(); ME = null; MODE = 'in'; viewOut(); };
 start();

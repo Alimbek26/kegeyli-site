@@ -2,6 +2,14 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-18 (14): DTM tests for other schools, step 2: checking sheets and results
+- On dtm.html every test now has "Tekshirish · natijalar": the teacher of the other school photographs the answer sheets with the phone (or picks many photos at once). The photos are read on the phone and never sent anywhere; only the letters go to the database, which works out the points from the frozen key. Unclear marks are shown for a person to decide; a sheet can also be typed in by hand.
+- Results table (best first) and the same Excel file as ours (results, all answers, how many solved each question). Sheets have no names; the teacher can write a student's name on any sheet (it then also prints on the answer sheet).
+- The school's own scanner (bank.html) is the same code (`bank-scan.js` now takes a set of database functions, `SC.api`); nothing changes for it.
+- Database: `portal/sql/117-dtm-guest-results.sql` (table `gx_results`, column `gx_sheets.name`; `gx_save_result`, `gx_results_list`, `gx_result_delete`, `gx_sheet_name`; replaces `gx_list`/`gx_get` of 116: re-run 117 after 116). Only the owner of the test and our admins see the results.
+- Fix: a teacher of another school who signs in on the main login page (for example with Google) got the school's "finish registration" form (code, student/teacher). That form now has a link "A teacher from another school? Go to the DTM tests page", and anyone who signed up on dtm.html is sent there by itself.
+- **How to check:** dtm.html → a test → "Tekshirish · natijalar" → "Qo‘lda" on seat 1 → mark a few answers, write a name → Saqlash: the points and the name appear in the table. Test: `portal/tests/ui/check_dtm.py`.
+
 ## 2026-12-18 (13): DTM tests for teachers of other schools (step 1)
 - New page `portal/dtm.html`: a teacher of another school opens an account (name, school, region, phone, e-mail, password), confirms the e-mail, and waits. After an admin approves, they get the free trial booklets, choose the compulsory parts and the Block I/II subjects, the language, the number of versions and copies, and print booklets, answer sheets and keys with THEIR school's name (no Kegeyli logo). One copy = one booklet credit; more booklets are added by hand after a payment. They never see the bank, our students or any school data.
 - Bank → new tab "Basqa mektepler" (admins only): the link to give out, settings (free booklets, tests a day, copies per test, payment text), the list of teachers (approve, block, add booklets with the amount paid, history and the keys of their tests).

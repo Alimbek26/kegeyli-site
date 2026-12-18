@@ -81,6 +81,7 @@ function finishReg(me) {
   box.hidden = false;
   box.innerHTML = `<div class="card pr-fin"><h1 style="font-size:22px">${esc(t('pr_fin_h'))}</h1>
     <p class="muted">${esc(t('pr_fin_p'))}</p>
+    <p class="pr-other"><a href="dtm.html">${esc(t('pr_fin_other'))}</a></p>
     <form id="finForm" novalidate>
       <div><label for="fCode">${esc(t('pr_code'))}</label>
         <input id="fCode" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="40">
@@ -141,7 +142,7 @@ function upcomingRow(item) {
   if (me.user.user_metadata?.pw_temp) return location.replace('reset.html');   // admin's temporary password
   const p = me.profile;
   fillUser(p, me.user);
-  if (p.role === 'guest') { location.replace('dtm.html'); return; }   // a teacher of another school: DTM tests only (sql/116)
+  if (p.role === 'guest' || (p.role === 'pending' && me.user.user_metadata?.gx_school)) { location.replace('dtm.html'); return; }   // a teacher of another school: DTM tests only (sql/116)
   if (!isMember(p)) return waiting(me);
 
   $('nav').innerHTML = navHtml('dashboard', p);

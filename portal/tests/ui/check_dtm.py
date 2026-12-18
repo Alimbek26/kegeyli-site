@@ -27,9 +27,13 @@ window.__RPCFN = {
   gx_register: (a) => { window.__G.acc = { full_name: a.p_name, school: a.p_school, region: a.p_region, phone: a.p_phone, status: 'waiting' }; window.__G.role = 'guest'; return null; },
   gx_options: (a) => a.p_lang === 'uz' ? { m: ['ona', 'mam', 'tar'], b: ['ma', 'bio', 'kim'] } : { m: ['mam'], b: [] },
   gx_make: (a) => { const G = window.__G; G.credits -= a.p_copies; G.tests.unshift({ id: 7, title: a.p_title, held_on: a.p_date, parts: a.p_parts, lang: a.p_lang, b1: a.p_b1, b2: a.p_b2, versions: a.p_versions, copies: a.p_copies }); return 7; },
-  gx_list: () => window.__G.tests,
+  gx_list: () => window.__G.tests.map(x => ({ ...x, results: (window.__GR || []).length })),
+  gx_results_list: () => window.__GR || [],
+  gx_save_result: (a) => { const r = { code: a.p_code, answers: a.p_answers, fixed: a.p_fixed, rights: { mam: 4, b1: 3 }, points: 13.7 }; window.__GR = [r]; return { state: 'saved', points: 13.7, rights: r.rights }; },
+  gx_sheet_name: (a) => { window.__GN = a.p_name; return null; },
+  gx_result_delete: () => { window.__GR = []; return null; },
   gx_get: () => ({ brand: { school: 'Sınaq mektebi <b>№1</b>' }, exam: { id: 'G7', title: 'Sınaq', held_on: '2026-12-25', parts: ['mam', 'b1'], lang: 'uz', versions: 2, copies: 3, b1: 'ma', b2: null },
-    booklets: [book(1), book(2)], sheets: [1, 2, 3].map(i => ({ code: 1234560 + i, seat: i, booklet: 1 + i % 2, name: '', class: '', lang: 'uz', b1: 'ma', b2: null, parts: ['mam', 'b1'] })) }),
+    booklets: [book(1), book(2)], sheets: [1, 2, 3].map(i => ({ code: 1234560 + i, seat: i, booklet: 1 + i % 2, name: i === 1 ? (window.__GN || '') : '', class: '', lang: 'uz', b1: 'ma', b2: null, parts: ['mam', 'b1'] })) }),
   gx_admin: () => ({ settings: { trial: '30', per_day: '5', max_copies: '200', pay_text: '' }, accounts: window.__GA }),
   gx_admin_set: (a) => { window.__GA.find(x => x.id === a.p_profile).status = a.p_status; return null; },
   gx_admin_topup: (a) => { window.__GA.find(x => x.id === a.p_profile).credits += a.p_booklets; return null; },
@@ -113,6 +117,16 @@ with sync_playwright() as pw:
                 if k == 'booklet': expect(fr.evaluate("document.querySelectorAll('.q').length") == 40, f'{L}: booklet questions')
                 if k == 'sheets' and lang == 'en': p.screenshot(path=f'{OUT}/sheet-{width}.png')
                 check(p, errs, f'paper {k} {L}'); p.click('.qb-paper [data-c]'); p.wait_for_timeout(100)
+            # step 2: the results page of the test; a sheet typed in by hand, with a name
+            p.click('.gx-test a[href="#t7/scan"]'); p.wait_for_timeout(600); check(p, errs, f'scan {L}')
+            expect(p.locator('#scDrop input[type=file]').count() == 2 and p.locator('#scRes tbody tr').count() == 3, f'{L}: scan page')
+            p.screenshot(path=f'{OUT}/scan-{lang}-{width}.png', full_page=True)
+            p.locator('#scRes [data-c]').first.click(); p.wait_for_timeout(250); check(p, errs, f'edit {L}')
+            for n, v in ((11, 'A'), (12, 'B'), (31, 'C')): p.click(f'.qb-sd [data-n="{n}"][data-v="{v}"]')
+            p.fill('#sdN', 'Sınaqov Bekbol'); p.click('.qb-sd [data-ok]'); p.wait_for_timeout(500); check(p, errs, f'saved {L}')
+            sv = calls(p, 'gx_save_result'); expect(len(sv) == 1 and sv[0]['p_test'] == 7 and sv[0]['p_answers'][10:12] == 'AB' and sv[0]['p_answers'][30] == 'C' and len(sv[0]['p_answers']) == 90, f'{L}: save {sv}')
+            expect(calls(p, 'gx_sheet_name') == [{'p_code': 1234561, 'p_name': 'Sınaqov Bekbol'}] and 'Sınaqov Bekbol' in p.inner_text('#scRes'), f'{L}: name')
+            p.click('.qb-backl'); p.wait_for_timeout(500); expect(p.locator('#gxNew').count() == 1, f'{L}: back to the main page')
             p.click('#gxOut'); p.wait_for_timeout(300); expect(p.locator('.gx-steps').count() == 1, f'{L}: log out'); ctx.close()
             # 4. admin tab
             ctx, p, errs = open_page(br, lang, width, 'bank.html#guests', 'admin', {})
