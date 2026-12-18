@@ -2,6 +2,12 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-18 (9): Teacher categories after the December attestation
+- Begdullaev Dastanbek (Russian) now shows Joqarı kategoriya (attestation certificate TIFV-PA-O 0015922, 15.12.2026, 86 points); the result is also on his profile.
+- Updated from the 15.12.2026 attestation certificates: Atashov Aziz → Joqarı, Uzaqbaeva Aysanem → Joqarı, Zaripbaev Ajinyaz → Birinshi, Berdibaev Salamat → Ekinshi, Dilmuratov Damir → Ekinshi.
+- Now 44 teachers: Joqarı 18, Birinshi 16, Ekinshi 6, Qánige 4. Data only in `_src/teachers.py` (and the achievement line in `_src/profiles.py`).
+- **How to check:** kegeyliqm.uz/teachers/ after the build → the category buttons show 18 / 16 / 6 / 4; open teachers/begdullaev-dastanbek/.
+
 ## 2026-12-18 (8): A paper test for one student (or a few chosen students)
 - New test → "Kimler ushın": Klasslar (as before) | Tańlanǵan oqıwshılar. Type a name, pick one or more students; the test is made only for them, with their own Block subjects and certificates (e.g. a student who missed the test day).
 - Database: `portal/sql/115-dtm-students.sql` (column `qx_exams.student_ids`; `qx_students`, `qx_check`, `qx_make` get `p_students`; re-run 115 after 113).

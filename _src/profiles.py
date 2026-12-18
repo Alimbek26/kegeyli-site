@@ -223,6 +223,7 @@ PROFILES = [
  # 43 Qutlimuratov Sarmanbek
  dict(edu=[(2021, "ksu", "ba"), (2023, "ksu", "ma")], spec="ling_uzb", train=2023, ach=[nc("B+", "uzb"),
    ("Bir neshe xalıqaralıq ilimiy-ámeliy konferenciyalardıń qatnasıwshısı", "Participant of several international research conferences", "Bir nechta xalqaro ilmiy-amaliy anjumanlar ishtirokchisi", "Участник нескольких международных научно-практических конференций")]),
- # 44 Begdullaev Dastanbek (Russian teacher; details to be added)
- dict(edu=[], spec=None, train=None, ach=[]),
+ # 44 Begdullaev Dastanbek (Russian teacher; education to be added)
+ dict(edu=[], spec=None, train=None, ach=[
+   ("Attestaciyadan 86 ball toplap, joqarı kategoriyaǵa ótti (15-dekabr, 2026)", "Passed the attestation with 86 points and received the highest category (15 December 2026)", "Attestatsiyadan 86 ball to‘plab, oliy toifaga o‘tdi (15-dekabr, 2026)", "Прошёл аттестацию с 86 баллами и получил высшую категорию (15 декабря 2026)")]),
 ]
