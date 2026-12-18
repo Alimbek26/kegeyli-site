@@ -6,7 +6,7 @@ const rpc = async (name, args) => { const { data, error } = await sb.rpc(name, a
 const PARTS = ['ona', 'mam', 'tar', 'b1', 'b2'];
 let ME = null, OPT = {}, LIST = [], MODE = 'in';
 function errText(e) {
-  const m = String(e?.message || e || ''), map = [['account not approved', 'gx_e_appr'], ['not enough booklets', 'gx_short'], ['daily limit', 'gx_e_day'], ['too many copies', 'gx_e_copies'],
+  const m = String(e?.message || e || ''), map = [['account not approved', 'gx_e_appr'], ['not enough booklets', 'gx_short'], ['daily limit', 'gx_e_day'], ['too few copies', 'gx_e_min'], ['too many copies', 'gx_e_copies'],
     ['not ready', 'gx_notready'], ['too many versions', 'gx_e_vers'], ['block subjects', 'gx_e_block'], ['school accounts', 'gx_member'], ['name and school', 'gx_e_fields'], ['Invalid login', 'gx_e_login'],
     ['not confirmed', 'gx_e_confirm'], ['already registered', 'gx_e_exists'], ['Password should', 'gx_e_pw'], ['choose a part', 'qb_x_pick']];
   const hit = map.find(([k]) => m.includes(k)); return hit ? t(hit[1]) : niceError(e);
@@ -140,13 +140,13 @@ function newForm() {
     sum();
   };
   const sum = () => {
-    const ps = PARTS.filter(p => S.parts.includes(p)), n = Math.max(0, Math.floor(+E.cp.value || 0)), cr = ME.account.credits;
-    $('gxSum').innerHTML = ps.length ? `${esc(t('qb_x_sum', { q: BP.total(ps), m: BP.minutes(ps), p: BP.num(BP.maxPts(ps)) }))}<br><b>${esc(t('gx_cost', { n, m: cr }))}</b>${n > cr ? `<br><span class="gx-warn">${esc(t('gx_short'))}</span>` : ''}` : esc(t('qb_x_pick'));
-    $('gxGo').disabled = !ps.length || n < 1 || n > cr || n > ME.max_copies || ME.account.today >= ME.per_day;
+    const ps = PARTS.filter(p => S.parts.includes(p)), n = Math.max(0, Math.floor(+E.cp.value || 0)), cr = ME.account.credits, mn = (ME.min_per_version || 1) * (+E.vr.value || 1);   // sql/121: at least N copies for every version
+    $('gxSum').innerHTML = ps.length ? `${esc(t('qb_x_sum', { q: BP.total(ps), m: BP.minutes(ps), p: BP.num(BP.maxPts(ps)) }))}<br><b>${esc(t('gx_cost', { n, m: cr }))}</b>${n < mn ? `<br><span class="gx-warn">${esc(t('gx_min', { n: mn, v: +E.vr.value, k: ME.min_per_version || 1 }))}</span>` : ''}${n > cr ? `<br><span class="gx-warn">${esc(t('gx_short'))}</span>` : ''}` : esc(t('qb_x_pick'));
+    $('gxGo').disabled = !ps.length || n < 1 || n < mn || n > cr || n > ME.max_copies || ME.account.today >= ME.per_day;
     $('gxGo').textContent = `${t('gx_make')}${n > 0 ? ` (${n})` : ''}`;
   };
   const load = async () => { if (!OPT[S.lang]) { try { OPT[S.lang] = await rpc('gx_options', { p_lang: S.lang }); } catch (x) { er.textContent = errText(x); er.hidden = false; OPT[S.lang] = { m: [], b: [] }; } } draw(); };
-  E.lg.onchange = () => { S.lang = E.lg.value; load(); }; E.cp.oninput = sum;
+  E.lg.onchange = () => { S.lang = E.lg.value; load(); }; E.cp.oninput = sum; E.vr.onchange = sum;
   f.onsubmit = async (e) => {
     e.preventDefault(); er.hidden = true; const go = $('gxGo'); if (go.disabled) return; go.disabled = true;
     const ps = PARTS.filter(p => S.parts.includes(p));

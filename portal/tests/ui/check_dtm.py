@@ -22,7 +22,7 @@ Object.defineProperty(window, 'supabase', { configurable: true, get() { return t
     return c; } }; } });
 const book = (no) => ({ no, version: no, lang: 'uz', b1: 'ma', b2: null, parts: ['mam', 'b1'], items: Array.from({ length: 40 }, (_, i) => ({ n: i < 10 ? 11 + i : 21 + i, part: i < 10 ? 'mam' : 'b1', q: i + 1, p: (i + 1) + ' + 1 = ?', o: ['1', '2', '3', '4'], a: i % 4 })) });
 window.__RPCFN = {
-  gx_me: () => { const G = window.__G; return { role: G.role, per_day: 5, max_copies: 200, max_versions: 3, trial: 30, pay_text: G.acc?.status === 'approved' ? '20 booklets — 20,000 so‘m.\nSend the receipt on Telegram.' : '',
+  gx_me: () => { const G = window.__G; return { role: G.role, per_day: 5, max_copies: 200, max_versions: 3, min_per_version: 10, trial: 30, pay_text: G.acc?.status === 'approved' ? '20 booklets — 20,000 so‘m.\nSend the receipt on Telegram.' : '',
     account: G.acc && { ...G.acc, credits: G.credits, today: G.tests.length, logo: G.logo || null, tg: false, decided_at: G.acc.status === 'approved' ? '2026-12-18T08:00:00Z' : null }, ledger: G.acc?.status === 'approved' ? [{ delta: 30, kind: 'trial', at: '2026-12-18T09:00:00Z', test: null }] : [] }; },
   gx_register: (a) => { window.__G.acc = { full_name: a.p_name, school: a.p_school, region: a.p_region, phone: a.p_phone, status: 'waiting' }; window.__G.role = 'guest'; return null; },
   gx_options: (a) => a.p_lang === 'uz' ? { m: ['ona', 'mam', 'tar'], b: ['ma', 'bio', 'kim'] } : { m: ['mam'], b: [] },
@@ -118,10 +118,11 @@ with sync_playwright() as pw:
             p.select_option('#gxM [name=lg]', 'uz'); p.wait_for_timeout(300); p.click('#gxP [data-p=b1]'); p.wait_for_timeout(100)
             p.select_option('#gxM [name=b1]', 'ma'); p.fill('#gxM [name=cp]', '31'); p.wait_for_timeout(100)
             expect(p.is_disabled('#gxGo') and p.locator('.gx-warn').count() == 1, f'{L}: 31 copies with 30 booklets')
-            p.fill('#gxM [name=cp]', '20'); p.wait_for_timeout(100); expect(p.is_enabled('#gxGo'), f'{L}: make button'); p.screenshot(path=f'{OUT}/main-{lang}-{width}.png', full_page=True)
+            p.fill('#gxM [name=cp]', '20'); p.wait_for_timeout(100); expect(p.is_disabled('#gxGo') and p.locator('.gx-warn').count() == 1, f'{L}: 20 copies are too few for 3 versions')
+            p.select_option('#gxM [name=vr]', '2'); p.wait_for_timeout(100); expect(p.is_enabled('#gxGo') and p.locator('.gx-warn').count() == 0, f'{L}: make button'); p.screenshot(path=f'{OUT}/main-{lang}-{width}.png', full_page=True)
             p.click('#gxGo'); p.wait_for_timeout(700); check(p, errs, f'made {L}')
-            m = calls(p, 'gx_make'); expect(len(m) == 1 and m[0]['p_parts'] == ['mam', 'b1'] and m[0]['p_b1'] == 'ma' and m[0]['p_copies'] == 20 and m[0]['p_lang'] == 'uz' and m[0]['p_versions'] == 3, f'{L}: make {m}')
-            expect(p.inner_text('#gxCr') == '10' and p.locator('.gx-test').count() == 1 and p.locator('.gx-test [data-o=booklet]').count() == 3, f'{L}: after making')
+            m = calls(p, 'gx_make'); expect(len(m) == 1 and m[0]['p_parts'] == ['mam', 'b1'] and m[0]['p_b1'] == 'ma' and m[0]['p_copies'] == 20 and m[0]['p_lang'] == 'uz' and m[0]['p_versions'] == 2, f'{L}: make {m}')
+            expect(p.inner_text('#gxCr') == '10' and p.locator('.gx-test').count() == 1 and p.locator('.gx-test [data-o=booklet]').count() == 2, f'{L}: after making')
             for k, sel in (('booklet', '.gx-test [data-o=booklet]'), ('sheets', '.gx-test [data-o=sheets]'), ('keys', '.gx-test [data-o=keys]')):
                 p.locator(sel).first.click(); p.wait_for_selector('.qb-paper[data-ready]', timeout=9000); fr = p.frames[-1]; tx = fr.evaluate('document.body.innerText')
                 expect(fr.evaluate("document.querySelectorAll('img[src^=\"data:image\"], image[href^=\"data:image\"]').length") > 0 or k == 'keys', f'{L}: {k} without the logo')
@@ -153,7 +154,7 @@ with sync_playwright() as pw:
             p.locator('.qb-grow').nth(1).locator('[data-a=hist]').click(); p.wait_for_timeout(300); check(p, errs, f'history {L}')
             expect(p.locator('.qb-dlg .qb-gh').count() == 3, f'{L}: history rows'); p.screenshot(path=f'{OUT}/hist-{lang}-{width}.png'); p.click('.qb-dlg [data-close]')
             p.fill('#gSet [name=pt]', 'Pay by Click'); p.click('#gSet button'); p.wait_for_timeout(300)
-            expect(calls(p, 'gx_admin_settings') == [{'p_trial': 30, 'p_per_day': 5, 'p_max_copies': 200, 'p_pay_text': 'Pay by Click', 'p_max_versions': 3}], f'{L}: settings')
+            expect(calls(p, 'gx_admin_settings') == [{'p_trial': 30, 'p_per_day': 5, 'p_max_copies': 200, 'p_pay_text': 'Pay by Click', 'p_max_versions': 3, 'p_min_per_version': 10}], f'{L}: settings')
             ctx.close()
     # a school teacher who opens dtm.html is sent to the bank
     ctx, p, errs = open_page(br, 'uz', 1280, 'dtm.html', 'teacher', {'role': 'teacher', 'acc': None, 'credits': 0, 'tests': []})
