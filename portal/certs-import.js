@@ -1,7 +1,8 @@
 /* ===== Certificate tracker · Import (certs.html, tab "Import") =====
    Drop many certificate PDFs (national certificates, foreign-language certificates, IELTS, SAT score reports) or one Excel file.
    PDFs: the text is read in the browser (pdf.js), the student is found by name, the big background picture is
-   re-saved as JPEG (pdf-lib) so each file is ~70% smaller, and duplicates are flagged. Everything is shown for
+   re-saved as JPEG (pdf-lib) so each file is ~70% smaller, and duplicates are flagged. A PDF of a certificate that is
+   already in the portal without a file is attached to that record ("Attach file") instead of being skipped. Everything is shown for
    review first; nothing is saved until "Import" is pressed. Files go to R2 (private, purpose exam-certs). */
 
 const IM = { rows: [], stu: null, busy: false };
@@ -100,7 +101,7 @@ async function loadStudents() {
   if (IM.stu) return;
   const [st, ce] = await Promise.all([
     fetchAll(() => sb.from('students').select('id, full_name, current_class_id').eq('status', 'studying').order('id')),
-    fetchAll(() => sb.from('student_exam_certificates').select('student_id, subject, valid_from, cert_number').order('id'))
+    fetchAll(() => sb.from('student_exam_certificates').select('id, student_id, subject, valid_from, valid_to, cert_number, result, level, note, file_id, file_key, eduerp_id').order('id'))
   ]);
   IM.stu = (st.data || []).map(s => ({ id: s.id, name: s.full_name, cls: (CLSBY[s.current_class_id] || {}).name || '', classId: s.current_class_id, key: nameKey(s.full_name) }));
   IM.have = ce.data || [];
@@ -108,14 +109,19 @@ async function loadStudents() {
 function dupOf(r) {
   if (!r.sid) return null;
   return IM.have.find(c => c.student_id === r.sid && ((r.number && c.cert_number && c.cert_number.replace(/\s/g, '') === r.number.replace(/\s/g, '')) ||
-    (c.valid_from === r.from && nameKey(c.subject).slice(0, 4) === nameKey(r.subject).slice(0, 4)))) || null;
+    (nameKey(c.subject).slice(0, 4) === nameKey(r.subject).slice(0, 4) && (c.valid_from ? c.valid_from === r.from : sameScore(c.result, r.result))))) || null;
 }
+// a record without a date (Eduerp / Notion rows) is the same certificate when the subject and the score agree
+function sameScore(a, b) { const x = parseFloat(String(a ?? '').replace(',', '.')), y = parseFloat(String(b ?? '').replace(',', '.')); return isFinite(x) && isFinite(y) && Math.abs(x - y) < 0.006; }
+// the certificate is already in the portal but has no file: this PDF can be attached to it (Eduerp rows: administrator only)
+function attachTo(r) { const c = (r.blob || r.file) ? dupOf(r) : null; return c && c.id && !c.file_id && !c.file_key && (ADMIN || !c.eduerp_id) ? c : null; }
 const canImport = (r) => { const s = IM.stu.find(x => x.id === r.sid); return !!s && (ADMIN || MYHEAD.includes(s.classId)); };
 function rowState(r) {
   if (r.err) return ['x', t('ci_st_err')];
   if (r.done) return ['g', t('ci_st_done')];
   if (!r.sid) return ['r', t('ci_st_who')];
   if (!canImport(r)) return ['n', t('ci_st_rights')];
+  if (attachTo(r)) return ['a', t('ci_st_attach')];
   if (dupOf(r)) return ['o', t('ci_st_dup')];
   if (!r.subject || !r.from) return ['y', t('ci_st_data')];
   return ['b', t('ci_st_ready')];
@@ -209,7 +215,7 @@ function drawRows() {
   const st = rows.map(rowState);
   const cnt = (k) => st.filter(x => x[0] === k).length;
   const s0 = rows.reduce((a, r) => a + (r.size0 || 0), 0), s1 = rows.reduce((a, r) => a + (r.size1 || r.size0 || 0), 0);
-  $('ciSum').innerHTML = rows.length ? [['b', 'ci_st_ready'], ['o', 'ci_st_dup'], ['r', 'ci_st_who'], ['y', 'ci_st_data'], ['n', 'ci_st_rights'], ['g', 'ci_st_done'], ['x', 'ci_st_err']]
+  $('ciSum').innerHTML = rows.length ? [['b', 'ci_st_ready'], ['a', 'ci_st_attach'], ['o', 'ci_st_dup'], ['r', 'ci_st_who'], ['y', 'ci_st_data'], ['n', 'ci_st_rights'], ['g', 'ci_st_done'], ['x', 'ci_st_err']]
     .filter(([k]) => cnt(k)).map(([k, l]) => `<span class="ct-chip ci-k k-${k}">${esc(t(l))}: <b>${cnt(k)}</b></span>`).join('') +
     (s0 && s1 < s0 ? `<span class="ct-chip">${icon('download', 15)} ${esc(t('ci_saved', { a: kb(s0), b: kb(s1), p: Math.round((1 - s1 / s0) * 100) }))}</span>` : '') : '';
   const stuOpt = (r) => `<option value="">${esc(t('ci_pick_stu'))}</option>` + (r.cands || []).map(c => `<option value="${c.s.id}"${c.s.id === r.sid ? ' selected' : ''}>${esc(c.s.name)} · ${esc(c.s.cls)} (${Math.round(c.sc * 100)}%)</option>`).join('') +
@@ -225,10 +231,10 @@ function drawRows() {
       <td><input type="date" class="ci-in" data-r="${r.id}" data-k="from" value="${esc(r.from || '')}"${r.done ? ' disabled' : ''}></td>
       <td><input type="date" class="ci-in" data-r="${r.id}" data-k="to" value="${esc(r.to || '')}"${r.done ? ' disabled' : ''}></td>
       <td>${inp(r, 'number', 110)}</td>
-      <td><span class="ci-st k-${k}" title="${esc(r.err || (dup ? t('ci_dup_tip', { d: fmtD(dup.valid_from) }) : ''))}">${esc(lab)}</span></td></tr>`;
+      <td><span class="ci-st k-${k}" title="${esc(r.err || (k === 'a' ? t('ci_attach_tip') : dup ? (dup.valid_from ? t('ci_dup_tip', { d: fmtD(dup.valid_from) }) : t('ci_st_dup')) : ''))}">${esc(lab)}</span></td></tr>`;
   }).join('');
   if (!$('ciStu') && IM.stu) { const dl = document.createElement('datalist'); dl.id = 'ciStu'; dl.innerHTML = IM.stu.map(s => `<option value="${esc(s.name + ' · ' + s.cls)}">`).join(''); $('viewI').appendChild(dl); }
-  const go = rows.filter(r => r.on && !r.done && rowState(r)[0] === 'b').length;
+  const go = rows.filter(r => r.on && !r.done && 'ba'.includes(rowState(r)[0])).length;
   $('ciRunT').textContent = t('ci_run', { n: go }); $('ciRun').disabled = !go || IM.busy;
   $('ciGoT').textContent = t('ci_go_note');
 }
@@ -253,7 +259,7 @@ function onEdit(e) {
   drawRows();
 }
 async function runImport() {
-  const list = IM.rows.filter(r => r.on && !r.done && rowState(r)[0] === 'b');
+  const list = IM.rows.filter(r => r.on && !r.done && 'ba'.includes(rowState(r)[0]));
   if (!list.length || IM.busy) return;
   IM.busy = true; drawRows();
   let ok = 0;
@@ -261,14 +267,24 @@ async function runImport() {
     const r = list[i]; progress(i, list.length, t('ci_saving', { a: i + 1, b: list.length }));
     let up = null;
     try {
+      const old = attachTo(r);
+      if (old) {   // already in the portal without a file: attach the PDF and fill only what is empty
+        up = await r2Upload(r.blob || r.file, { purpose: 'exam-certs', name: r.fname });
+        const patch = { file_id: up.id };
+        [['valid_from', r.from], ['valid_to', r.to], ['cert_number', r.number], ['result', r.result], ['level', r.level], ['note', r.note]].forEach(([k, v]) => { if (v && !old[k]) patch[k] = v; });
+        const { data, error } = await sb.from('student_exam_certificates').update(patch).eq('id', old.id).select('id');
+        if (error) throw error;
+        if (!data || !data.length) throw new Error(t('ci_st_rights'));
+        Object.assign(old, patch); r.done = true; ok++; continue;
+      }
       const ty = r.kind === 'ielts' ? 'IELTS (Academic)' : r.kind === 'sat' ? 'Digital Scholastic Assessment Test (Digital SAT)' : r.kind === 'lang' ? LANG_TYPE : NAT_TYPE;
       const row = { student_id: r.sid, cert_type: ty, scope: r.kind === 'ielts' || r.kind === 'sat' ? 'international' : 'national', subject: r.subject, level: r.level || null,
         result: r.result || null, cert_number: r.number || null, valid_from: r.from, valid_to: r.to || null,
         issued_by: r.kind === 'ielts' ? 'British Council' : r.kind === 'sat' ? 'College Board (USA)' : AGENCY, note: r.note || null };
       if (r.blob || r.file) { up = await r2Upload(r.blob || r.file, { purpose: 'exam-certs', name: r.fname }); row.file_id = up.id; }
-      const { error } = await sb.from('student_exam_certificates').insert(row);
+      const { data, error } = await sb.from('student_exam_certificates').insert(row).select('id').single();
       if (error) throw error;
-      r.done = true; ok++; IM.have.push({ student_id: r.sid, subject: r.subject, valid_from: r.from, cert_number: r.number });
+      r.done = true; ok++; IM.have.push({ id: data.id, student_id: r.sid, subject: r.subject, valid_from: r.from, cert_number: r.number, result: r.result, file_id: row.file_id || null });
     } catch (e) { r.err = niceError(e); if (up) filesApi({ action: 'delete', id: up.id }).catch(() => {}); }
   }
   progress(1, 1); IM.busy = false; drawRows();
