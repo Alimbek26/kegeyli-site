@@ -2,6 +2,10 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-18 (17): The notify function in git now matches the live one
+- The copy of `portal/functions/notify/index.ts` in git was older than the deployed function: it still had the old "setup" (take the bot's webhook) and no road for link messages forwarded by the check-in bot. Deploying it would have stopped "Connect Telegram" from working. The file now has the live code: `/start <code>` messages come forwarded by the check-in bot with header `X-Portal-Forward-Key` (= `cron_secrets.tg_forward`), Telegram's own header still works, and `setup` is switched off (the check-in bot owns the webhook). Live version 13 (deployed with #208) is this file.
+- **How to check:** portal → Profile → "Connect Telegram" → the bot answers "Telegram jalǵandı". Test: `node --experimental-strip-types portal/tests/functions/notify_test.mjs`.
+
 ## 2026-12-18 (16): Paper tests: results for students, a tidy list, compact booklets; other schools: protection, logo, Telegram
 - **Results for our students.** Test page → new card "Students cannot see the results yet" → "Publish": every student sees on their own page (new tab "Paper tests") the ring with points out of the maximum, place in the test, the average, a bar for each part (certificates in gold), "Topics to revise" and every wrong or blank question with their answer and the right one; a line of their % over time. Class teachers see it too; admins see unpublished tests (marked). Students with a portal account get a notice when results are published. "Hide" takes them away again.
 - **List of tests.** Search (name, class, number), class filter, month groups with a date tile, how many sheets are checked (bar), the average %, "Students see it" badge, and an archive (button "Move to the archive" on the test page).
