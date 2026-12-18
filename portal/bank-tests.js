@@ -65,8 +65,58 @@ async function viewTest(id) {
       ${item('idcard', esc(t('qb_x_sheets')), esc(t('qb_x_sheets_p', { n: N })), 'sheets')}${item('users', esc(t('qb_x_seats')), esc(t('qb_x_seats_p')), 'seats')}${item('shield', esc(t('qb_x_keys')), esc(t('qb_x_secret')), 'keys')}
       <details class="qb-out mt"${B.length < 7 ? ' open' : ''}><summary>${esc(t('qb_x_single', { n: B.length }))}</summary>${B.map((b, i) => item('book', esc(t('qb_x_book', { n: b.no })), esc([grpName(b, odd ? e.parts : null), t('qb_x_copies', { n: b.students })].filter(Boolean).join(' · ')), 'b' + i)).join('')}</details></div>
     <div class="card mt"><h2>${esc(t('qb_r_title'))}</h2><div class="qb-row"><span class="qb-xi">${icon('camera', 20)}</span><span><b>${esc(t('qb_r_of', { a: got, b: N }))}</b><small class="muted">${esc(t('qb_r_title_p'))}</small></span><a class="btn sm" href="#tests/${id}/scan">${esc(t('qb_x_open'))}</a></div></div>
+    <div class="card mt" id="xFix"></div>
     <p class="qb-center"><button type="button" class="btn ghost danger" id="xDel">${esc(t('qb_x_del'))}</button></p>`;
   $('view').querySelectorAll('[data-open]').forEach(b => { b.onclick = () => { const k = b.dataset.open; (k[0] === 'b' ? BP.open('booklet', { ...D, one: B[+k.slice(1)] }, t) : BP.open(k, D, t)).catch(x => toast(errText(x), 'err')); }; });
   $('xDel').onclick = async () => { if (!(await ask((got ? t('qb_r_del_all', { n: got }) + ' ' : '') + t('qb_x_del_q'), { danger: true }))) return; try { await rpc('qx_delete', { p_id: id }); toast(t('saved')); location.hash = '#tests'; } catch (x) { toast(errText(x), 'err'); } };
+  fixCard(id);
   hydrateIcons($('view'));
+}
+
+/* ===== A mistake in a question of this test (sql/114): find it by booklet + number, then fix the bank and/or this test ===== */
+function fixCard(id) {
+  const box = $('xFix'); if (!box) return;
+  box.innerHTML = `<h2>${esc(t('qb_fx_title'))}</h2><p class="muted">${esc(t('qb_fx_p'))}</p>
+    <form class="qb-fxf" id="fxF"><label>${esc(t('qb_r_bk'))}<input name="bk" type="number" min="1" inputmode="numeric" required></label><label>${esc(t('qb_fx_n'))}<input name="n" type="number" min="1" max="90" inputmode="numeric" required></label><button class="btn">${icon('search', 15)} ${esc(t('qb_fx_find'))}</button></form><div id="fxOut"></div>`;
+  $('fxF').onsubmit = (e) => { e.preventDefault(); const f = e.target.elements; fixShow(id, +f.bk.value, +f.n.value); };
+}
+async function fixShow(id, bk, n) {
+  const out = $('fxOut'); out.innerHTML = `<div class="card skel" style="height:120px"></div>`;
+  let R; try { R = await rpc('qx_find', { p_exam: id, p_booklet: bk, p_n: n }); } catch (x) { out.innerHTML = `<p class="qb-note">${esc(errText(x))}</p>`; return; }
+  const it = R.item, q = R.bank, LT = 'ABCD', fixed = 'a0' in it || it.v, act = (it.v ? 'void' : 'a0' in it ? 'key' : '');
+  out.innerHTML = `<div class="qb-fx">
+      <p class="muted small">${esc(t('qb_x_book', { n: R.booklet }))} · ${esc(t('qb_fx_no', { n: it.n }))} · ${esc(t('qb_p_' + it.part))}${q ? ` · № ${q.id} · ${esc(q.topic)}` : ''}</p>
+      <p class="qb-fxq">${esc(it.p).replace(/\n/g, '<br>')}</p>
+      <ol class="qb-fxo">${it.o.map((o, i) => `<li class="${!it.v && i === it.a ? 'ok' : ''}${'a0' in it && i === it.a0 ? ' was' : ''}"><b>${LT[i]})</b> ${esc(o)}${!it.v && i === it.a ? ` <span class="qb-tag">${esc(t('qb_fx_right'))}</span>` : ''}${'a0' in it && i === it.a0 && i !== it.a ? ` <small class="muted">${esc(t('qb_fx_was'))}</small>` : ''}</li>`).join('')}</ol>
+      ${it.v ? `<p class="qb-note">${icon('alert', 16)} ${esc(t('qb_fx_voided'))}</p>` : ''}
+      <p class="muted small">${esc(t('qb_fx_count', { b: R.booklets, r: R.results }))}</p>
+      <div class="qb-fxa">
+        ${q ? `<button type="button" class="btn sm ghost" data-fx="bank">${icon('edit', 15)} ${esc(t('qb_fx_bank'))}</button>` : ''}
+        <button type="button" class="btn sm" data-fx="key">${esc(t('qb_fx_key'))}</button>
+        ${it.v ? '' : `<button type="button" class="btn sm ghost danger" data-fx="void">${esc(t('qb_fx_void'))}</button>`}
+        ${fixed ? `<button type="button" class="btn sm ghost" data-fx="undo">${esc(t('qb_fx_undo'))}</button>` : ''}
+      </div>
+      ${q && q.changed ? `<p class="muted small">${esc(t('qb_fx_bank_new'))}</p>` : ''}
+      ${R.fixes.length ? `<details class="qb-out"><summary>${esc(t('qb_fx_hist', { n: R.fixes.length }))}</summary>${R.fixes.map(f => `<div><b>${esc(t('qb_fx_a_' + f.action))}</b>${f.answer ? ': ' + esc(f.answer) : ''} · ${esc(fmtDateTime(f.at))}${f.by ? ' · ' + esc(f.by) : ''}<br><span class="muted">${esc(t('qb_fx_done', { r: f.results, c: f.changed }))}${f.note ? ' · ' + esc(f.note) : ''}</span></div>`).join('')}</details>` : ''}
+    </div>`;
+  const run = async (action, letter, note) => {
+    try { const r = await rpc('qx_fix', { p_exam: id, p_booklet: bk, p_n: n, p_action: action, p_letter: letter ?? null, p_note: note || null });
+      toast(t('qb_fx_done', { r: r.results, c: r.changed })); fixShow(id, bk, n); } catch (x) { toast(errText(x), 'err'); }
+  };
+  out.querySelectorAll('[data-fx]').forEach(b => { b.onclick = async () => {
+    const k = b.dataset.fx;
+    if (k === 'bank') { F = { ...F, subject: q.subject, level: q.level, lang: '', status: '', topic: 0, q: '№' + q.id }; location.hash = '#questions'; return; }
+    if (k === 'undo') { if (await ask(t('qb_fx_undo_q'))) run('undo'); return; }
+    if (k === 'void') { if (await ask(t('qb_fx_void_q', { r: R.results }), { danger: true })) run('void'); return; }
+    const d = document.createElement('dialog'); d.className = 'qb-dlg';
+    d.innerHTML = `<form method="dialog"><h2>${esc(t('qb_fx_key'))}</h2><p class="muted">${esc(t('qb_fx_key_p', { n: R.booklet }))}</p>
+      ${it.o.map((o, i) => `<label class="qb-fxr"><input type="radio" name="k" value="${i}"${!it.v && i === it.a ? ' checked' : ''}> <b>${LT[i]})</b> ${esc(o)}</label>`).join('')}
+      <label>${esc(t('qb_fx_note'))}<input name="nt" maxlength="300"></label>
+      <div class="dlg-actions"><button type="button" class="btn ghost" data-close>${esc(t('cancel'))}</button><button class="btn" value="ok">${esc(t('save'))}</button></div></form>`;
+    document.body.appendChild(d); d.addEventListener('close', () => d.remove());
+    d.querySelector('[data-close]').onclick = () => d.close();
+    d.querySelector('form').onsubmit = (e) => { e.preventDefault(); const f = e.target.elements; if (!f.k.value) return; d.close(); run('key', +f.k.value, f.nt.value); };
+    d.showModal();
+  }; });
+  hydrateIcons(out);
 }
