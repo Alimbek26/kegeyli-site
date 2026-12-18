@@ -2,6 +2,13 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-18 (12): Counsellor course — practice tests on the course page
+- New section "Practice tests" on course/ (4 languages): one tab per lesson (1.1, 1.2, 1.4) + "Mixed: all lessons".
+- Each lesson's bank = its 5-question check + 8–9 new questions (25 new in all, only facts the lesson pages teach). A lesson tab shows 8 random questions, the mixed tab 12 out of 40; "New questions" draws a new set. The explanation appears right after each answer.
+- The best score shows on each tab (this browser only, keys `p1.1`, `p1.2`, `p1.4`, `pmix` in `kqm_course_v1`). Practice never counts for progress, the Module 1 test or the certificate.
+- Code: questions `PRACTICE` in `_src/coursequiz_data.py`; `practice()` + mode `practice` (option `n` = random subset) in `_src/coursequiz.py`; styles `cq-p*` in style.css.
+- **How to check:** kegeyliqm.uz/en/course/#practice → pick a tab, answer all → score + "New questions"; the tab shows "Best: x/y"; the progress bar above stays the same.
+
 ## 2026-12-18 (11): Counsellor course — Lesson 1.4 "SOP case study: UK G5 Computer Science"
 - New page course/sop-case/ (4 languages) from the 1.4 seminar presentation by Ye Wenbing: student profile card, G5 offer rates, application plan, subjects, TMUA/ESAT plan, prep cadence, two-year timeline, project story, five signed cards, discussion and the homework task.
 - Requirements were checked on the official pages (Cambridge, Oxford, Imperial, UCL, UAT-UK) for 2027 entry. The slide's plan listed both Oxford and Cambridge; UCAS allows only one a year, so the page puts them in one row with "or" and says why.

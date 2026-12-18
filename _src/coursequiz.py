@@ -37,6 +37,16 @@ T = dict(
  to_test=L("Juwmaqlawshı testke →", "Go to the final test →", "Yakuniy testga →", "К итоговому тесту →"),
  good=L("Jaqsı! Sabaq ózlestirildi.", "Well done — lesson complete.", "Yaxshi! Dars o‘zlashtirildi.", "Отлично — урок пройден."),
  weak=L("Túsindirmelerdi oqıp, sabaqtıń tiyisli bólimine qaytıń.", "Read the explanations and revisit those parts of the lesson.", "Izohlarni o‘qing va darsning tegishli qismiga qayting.", "Прочитайте объяснения и вернитесь к этим частям урока."),
+ # practice tests on the course page
+ p_h=L("Ámeliy testler", "Practice tests", "Amaliy testlar", "Тренировочные тесты"),
+ p_p=L("Sabaqlardı bekkemlew ushın. Hár saparı sorawlar bankinen tosınnan jańa toplam shıǵadı — juwap bergennen keyin túsindirme birden kórinedi. Nátiyjeler progresske hám sertifikatqa tásir etpeydi.",
+       "To lock in what you learned. Each time a new random set comes from the question bank, and the explanation appears right after you answer. Practice scores don't count for progress or the certificate.",
+       "Darslarni mustahkamlash uchun. Har safar savollar bankidan tasodifiy yangi to‘plam chiqadi — javob bergandan keyin izoh darhol ko‘rinadi. Natijalar progress va sertifikatga ta’sir qilmaydi.",
+       "Чтобы закрепить уроки. Каждый раз из банка вопросов выпадает новый случайный набор, объяснение появляется сразу после ответа. Тренировочные результаты не влияют на прогресс и сертификат."),
+ p_mix=L("Aralas: barlıq sabaqlar", "Mixed: all lessons", "Aralash: barcha darslar", "Микс: все уроки"),
+ p_n=L("{n} soraw · bankte {t}", "{n} questions · {t} in the bank", "{n} savol · bankda {t}", "{n} вопросов · в банке {t}"),
+ p_best=L("Eń jaqsı: {s}/{t}", "Best: {s}/{t}", "Eng yaxshi: {s}/{t}", "Лучший: {s}/{t}"),
+ p_new=L("Jańa sorawlar", "New questions", "Yangi savollar", "Новые вопросы"),
  # hub
  prog=L("Sizdiń progresińiz", "Your progress", "Sizning progressingiz", "Ваш прогресс"),
  prog_n=L("{d} / {t} qádem", "{d} of {t} steps", "{d} / {t} qadam", "{d} из {t} шагов"),
@@ -140,7 +150,7 @@ function keep(k,s,t,pass){var o=load(),old=o[k];if(!old||s>=old.s)o[k]={s:s,t:t,
 function quiz(box){
  var D=JSON.parse(box.querySelector('script[type="application/json"]').textContent),L=D.L,fin=D.mode==='final',list=box.querySelector('.cq-list'),res=box.querySelector('.cq-res'),bar=box.querySelector('.cq-bar');
  function draw(){
-  var order=fin?shuf(D.qs.map(function(_,n){return n})):D.qs.map(function(_,n){return n}),picked={};
+  var all=D.qs.map(function(_,n){return n}),order=D.n?shuf(all).slice(0,D.n):(fin?shuf(all):all),picked={};
   res.hidden=true;res.innerHTML='';
   list.innerHTML=order.map(function(qi,n){var q=D.qs[qi],oo=shuf(q.o.map(function(_,j){return j}));
    return '<fieldset class="cq-q" data-q="'+qi+'"><legend><span>'+(n+1)+'</span>'+esc(q.q)+'</legend><div class="cq-os">'+
@@ -149,21 +159,21 @@ function quiz(box){
    fs.classList.add(ok?'is-ok':'is-no');
    fs.querySelectorAll('.cq-o').forEach(function(b){var j=+b.dataset.o;b.disabled=true;if(j===q.a)b.classList.add('ok');else if(j===p)b.classList.add('no')});
    var w=fs.querySelector('.cq-why');w.innerHTML='<b>'+esc(ok?L.ok:L.no)+'</b> '+esc(q.w);w.hidden=false;return ok}
-  function count(){var n=Object.keys(picked).length;if(bar){bar.querySelector('span').textContent=fmt(L.answered,{n:n,t:D.qs.length});bar.querySelector('button').disabled=n<D.qs.length}return n}
+  function count(){var n=Object.keys(picked).length;if(bar){bar.querySelector('span').textContent=fmt(L.answered,{n:n,t:order.length});bar.querySelector('button').disabled=n<order.length}return n}
   function finish(){
    var s=0;D.qs.forEach(function(q,qi){if(picked[qi]===q.a)s++});
-   var pass=fin?s>=D.pass:s>=D.qs.length-1,r=keep(D.k,s,D.qs.length,pass);
+   var t=order.length,pass=fin?s>=D.pass:(D.n?s>=Math.ceil(t*.8):s>=t-1),r=keep(D.k,s,t,pass);
    var msg=fin?(pass?L.passed:fmt(L.failed,{p:D.pass})):(pass?L.good:L.weak);
-   res.innerHTML='<p class="cq-score '+(pass?'ok':'no')+'"><b>'+fmt(L.score,{s:s,t:D.qs.length})+'</b> '+esc(msg)+'</p><p class="cq-acts"><button type="button" class="btn s cq-again">'+esc(L.again)+'</button>'+(D.next&&(!fin)?' <a class="btn p" href="'+D.next[0]+'">'+esc(D.next[1])+'</a>':'')+'</p>';
+   res.innerHTML='<p class="cq-score '+(pass?'ok':'no')+'"><b>'+fmt(L.score,{s:s,t:t})+'</b> '+esc(msg)+'</p><p class="cq-acts"><button type="button" class="btn s cq-again">'+esc(L.again)+'</button>'+(D.next&&(!fin)?' <a class="btn p" href="'+D.next[0]+'">'+esc(D.next[1])+'</a>':'')+'</p>';
    res.hidden=false;res.querySelector('.cq-again').onclick=function(){draw();box.scrollIntoView({behavior:'smooth'})};
    if(bar)bar.hidden=true;
-   document.dispatchEvent(new CustomEvent('cq-done',{detail:{k:D.k,s:s,t:D.qs.length,pass:pass,best:r}}));
+   document.dispatchEvent(new CustomEvent('cq-done',{detail:{k:D.k,s:s,t:t,pass:pass,best:r}}));
   }
   list.querySelectorAll('.cq-q').forEach(function(fs){var qi=+fs.dataset.q;
    fs.querySelectorAll('.cq-o').forEach(function(b){b.onclick=function(){
     picked[qi]=+b.dataset.o;
     if(fin){fs.querySelectorAll('.cq-o').forEach(function(x){x.setAttribute('aria-pressed',String(x===b))});count()}
-    else{b.setAttribute('aria-pressed','true');reveal(fs);if(count()===D.qs.length)finish()}
+    else{b.setAttribute('aria-pressed','true');reveal(fs);if(count()===order.length)finish()}
    }})});
   if(bar){bar.hidden=false;count();bar.querySelector('button').onclick=function(){list.querySelectorAll('.cq-q').forEach(reveal);finish();res.scrollIntoView({behavior:'smooth',block:'center'})}}
  }
@@ -177,6 +187,12 @@ if(hub){var D=JSON.parse(hub.querySelector('script[type="application/json"]').te
   document.querySelectorAll('[data-cq-k="'+k+'"]').forEach(function(el){
    el.textContent=!r?D.L.st_no:fmt(ok?(k==='final'?D.L.st_pass:D.L.st_done):D.L.st_fail,{s:r.s,t:r.t});el.classList.toggle('done',ok)})});
  hub.querySelector('.cq-pn').textContent=fmt(D.L.prog_n,{d:done,t:D.keys.length});hub.querySelector('.cq-pb i').style.width=Math.round(done/D.keys.length*100)+'%'}
+// course page: practice tests (tabs, best score per test; never part of the progress)
+var pr=document.querySelector('.cq-prac');
+if(pr){var PB=JSON.parse(pr.querySelector('script[type="application/json"]').textContent),tabs=pr.querySelectorAll('.cq-ptab'),pans=pr.querySelectorAll('.cq-ppan');
+ function best(){var o=load();tabs.forEach(function(b){var r=o[b.dataset.k],e=b.querySelector('small');e.textContent=r?fmt(PB.best,{s:r.s,t:r.t}):'';e.classList.toggle('done',!!(r&&r.pass))})}
+ tabs.forEach(function(b){b.onclick=function(){tabs.forEach(function(x){x.setAttribute('aria-selected',String(x===b))});pans.forEach(function(p){p.hidden=p.dataset.k!==b.dataset.k})}});
+ document.addEventListener('cq-done',best);best()}
 // module test: save the result; when the whole course is finished, ask for the certificate
 var cf=document.querySelector('.cq-cert');
 if(cf){var C=JSON.parse(cf.querySelector('script[type="application/json"]').textContent),form=cf.querySelector('form'),msg=cf.querySelector('.cq-msg'),sentP=cf.querySelector('.cq-sent'),kc=cf.querySelector('.cq-kc');
@@ -230,6 +246,30 @@ def hub_progress(i, href):
             f'<div class="ks-lbody"><h3><a href="{href(SUB_TEST)}">{T["final_h"][i]}</a></h3><p>{T["final_p"][i]}</p>'
             f'<p class="cq-st" data-cq-k="final"></p><a class="btn p" href="{href(SUB_TEST)}">{T["final_b"][i]} →</a></div></article>')
     return prog, card
+
+
+PRAC_N = 8      # questions per lesson practice
+MIX_N = 12      # questions in the mixed practice
+
+
+def practice(i, lessons):
+    """Course page: practice tests — one tab per lesson + a mixed one, random sets from LESSON + PRACTICE."""
+    pools = [(n, t[i], QD.LESSON.get(n, []) + QD.PRACTICE.get(n, [])) for n, p, t, *_ in lessons if n in QD.LESSON]
+    sets = [("p" + n, f'{T["les"][i]} {n}', title, pool, PRAC_N) for n, title, pool in pools]
+    sets.append(("pmix", "✦", T["p_mix"][i], [q for _, _, pool in pools for q in pool], MIX_N))
+    lab = _lab(i, ("ok", "no", "score", "good", "weak", "answered"))
+    lab["again"] = T["p_new"][i]
+    tabs, pans = "", ""
+    for n, (k, tag, title, pool, cnt) in enumerate(sets):
+        d = {"k": k, "mode": "practice", "n": min(cnt, len(pool)), "qs": _qs(pool, i), "L": lab}
+        tabs += (f'<button type="button" role="tab" class="cq-ptab" data-k="{k}" aria-selected="{"true" if n == 0 else "false"}">'
+                 f'<b>{tag}</b><span>{title}</span><small></small></button>')
+        pans += (f'<div class="cq-ppan" role="tabpanel" data-k="{k}"{"" if n == 0 else " hidden"}><p class="cq-pinfo">{T["p_n"][i].format(n=d["n"], t=len(pool))}</p>'
+                 f'<div class="cq-quiz"><script type="application/json">{_data(d)}</script><div class="cq-list"></div>'
+                 f'<div class="cq-res" hidden aria-live="polite"></div></div></div>')
+    return (f'<section class="cusec cq-prac" id="practice"><script type="application/json">{_data({"best": T["p_best"][i]})}</script>'
+            f'<h2><span class="cutag" style="--c:#0f766e">✎</span> {T["p_h"][i]}</h2><p class="culead">{T["p_p"][i]}</p>'
+            f'<div class="cq-ptabs" role="tablist">{tabs}</div>{pans}</section>')
 
 
 def status(key):
