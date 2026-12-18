@@ -78,7 +78,7 @@ const BP = (() => {
   // a booklet: cover, then two columns; every question is measured, so none is split between columns or pages
   // who = the student whose name is printed on the cover (one print job for the whole class), or nothing
   function booklet(doc, b, e, logo, who) {
-    const l = b.lang, ps = ORDER.filter(p => (b.parts || e.parts).includes(p)), pages = [];
+    const l = b.lang, ps = ORDER.filter(p => (b.parts || e.parts).includes(p)), pages = [], over = [];   // over = questions taller than a whole column: they would be cut off
     const made = e.created_at ? fmtD(new Date(Date.parse(e.created_at) + 5 * 36e5).toISOString().slice(0, 10)) : '';   // Tashkent day
     const add = (cls, html) => { const d = doc.createElement('div'); d.className = 'pg ' + cls; d.innerHTML = html + `<div class="ft"><span>${esc(w('foot', l, { i: e.id, d: fmtD(e.held_on), m: made }))}</span><span class="pn"></span></div>` + (BR && BR.mark ? `<div class="mk">${esc(BR.mark)} · ${esc(e.id)}</div>` : ''); doc.body.appendChild(d); pages.push(d); return d; };
     add('cv', `${logo ? `<img src="${logo}" alt="">` : ''}<h1>${w('book', l)}</h1><div class="sc">${esc(sch(l))}</div><div class="tt">${esc(e.title)} · ${fmtD(e.held_on)} · ${esc(w('sub', l, { q: total(ps), m: minutes(ps) }))}</div><div class="no">${esc(w('no', l))}<b>${b.no}</b></div>
@@ -86,12 +86,14 @@ const BP = (() => {
       <ol>${W.rules[li(l)].map(x => `<li>${esc(x)}</li>`).join('')}</ol><p class="ln">${esc(w('pupil', l))}: ${who && who.name ? `<b>${esc(who.name)}</b>` : '____________________________________________'}</p><p class="ln">${esc(w('cls', l))}: ${who && who.class ? `<b>${esc(who.class)}</b>` : '__________'}</p><p class="own">${esc(w(who && who.name ? 'ret' : 'own', l))}</p>`);
     let side = 2, cols = null, col = null;
     const next = () => { if (side > 1) { cols = add('', `<div class="hd"><span>${esc(sch(l))}</span><b>${esc(w('no', l))}: ${b.no}</b></div><div class="co l"></div><div class="rule"></div><div class="co r"></div>`).querySelectorAll('.co'); side = 0; } col = cols[side++]; };
-    const put = (html) => { const d = doc.createElement('div'); d.innerHTML = html; const els = [...d.children]; els.forEach(x => col.appendChild(x));
-      if (col.scrollHeight > col.clientHeight + 1 && col.children.length > els.length) { els.forEach(x => x.remove()); next(); els.forEach(x => col.appendChild(x)); } };
+    const put = (html, n) => { const d = doc.createElement('div'); d.innerHTML = html; const els = [...d.children]; els.forEach(x => col.appendChild(x));
+      if (col.scrollHeight > col.clientHeight + 1 && col.children.length > els.length) { els.forEach(x => x.remove()); next(); els.forEach(x => col.appendChild(x)); }
+      if (n && col.scrollHeight > col.clientHeight + 1) over.push(n); };
     next();
-    ps.forEach(p => b.items.filter(x => x.part === p).sort((x, y) => x.n - y.n).forEach((x, i) => put((i ? '' : `<div class="sec">${esc(secName(p, b, l))}</div>`) + `<div class="q"><b>${x.n}.</b><div><p>${nb(x.p)}</p>${opts(x.o)}</div></div>`)));
+    ps.forEach(p => b.items.filter(x => x.part === p).sort((x, y) => x.n - y.n).forEach((x, i) => put((i ? '' : `<div class="sec">${esc(secName(p, b, l))}</div>`) + `<div class="q"><b>${x.n}.</b><div><p>${nb(x.p)}</p>${opts(x.o)}</div></div>`, x.n)));
     put(`<div class="end">${esc(w('end', l))}</div>`);
     pages.forEach((d, i) => { d.querySelector('.pn').textContent = w('page', l, { a: i + 1, b: pages.length }); });
+    return over;
   }
   const fmtD = (d) => String(d).split('-').reverse().join('.');
   function lists(doc, kind, d, tr) {
@@ -106,7 +108,7 @@ const BP = (() => {
   // preview over the page, with a Print button. kind: booklet (d.one = booklet) | sheets | keys | seats
   async function open(kind, d, tr) {
     const o = document.createElement('dialog'); o.className = 'qb-paper';
-    o.innerHTML = `<div class="qb-paper-b"><b></b>${kind === 'booklet' || kind === 'all' ? `<label class="qb-cp"><input type="checkbox" data-cp${cpOn() ? ' checked' : ''}> ${esc(tr('qb_x_compact'))}</label>` : ''}<small class="qb-pgs" data-n></small><button type="button" class="btn" data-p disabled>${esc(tr('qb_x_print'))}</button><button type="button" class="btn ghost" data-c>${esc(tr('qb_x_close'))}</button></div><p class="qb-paper-h">${esc(tr(kind === 'sheets' ? 'qb_x_h_sheets' : kind === 'booklet' ? 'qb_x_h_book' : kind === 'all' ? 'qb_x_h_all' : 'qb_x_h_list'))}</p><iframe title="${esc(tr('qb_x_print'))}"></iframe>`;
+    o.innerHTML = `<div class="qb-paper-b"><b></b>${kind === 'booklet' || kind === 'all' ? `<label class="qb-cp"><input type="checkbox" data-cp${cpOn() ? ' checked' : ''}> ${esc(tr('qb_x_compact'))}</label>` : ''}<small class="qb-pgs" data-n></small><button type="button" class="btn" data-p disabled>${esc(tr('qb_x_print'))}</button><button type="button" class="btn ghost" data-c>${esc(tr('qb_x_close'))}</button></div><p class="qb-paper-h">${esc(tr(kind === 'sheets' ? 'qb_x_h_sheets' : kind === 'booklet' ? 'qb_x_h_book' : kind === 'all' ? 'qb_x_h_all' : 'qb_x_h_list'))}<span class="qb-paper-w" role="alert" hidden></span></p><iframe title="${esc(tr('qb_x_print'))}"></iframe>`;
     document.body.appendChild(o); o.addEventListener('close', () => o.remove()); o.querySelector('[data-c]').onclick = () => o.close(); o.showModal();
     BR = d.brand || null; const fr = o.querySelector('iframe'), doc = fr.contentDocument, logo = BR ? (BR.logo || '') : new URL('/files/logo/kegeyli-logo-navy-512.png', location.href).href;
     const cp = o.querySelector('[data-cp]'); if (cp) cp.onchange = () => { try { localStorage.setItem('kq-bp-cp', cp.checked ? '1' : ''); } catch {} o.close(); open(kind, d, tr); };
@@ -114,9 +116,10 @@ const BP = (() => {
     const name = kind === 'booklet' ? `${d.one.no}` : kind === 'all' ? 'booklets' : kind; doc.title = `${d.exam.title} - ${name}`; o.querySelector('b').textContent = doc.title;
     // fonts first: the pages are measured with them (4 seconds at most, then the spare fonts are used)
     await Promise.race([new Promise(r => setTimeout(r, 4000)), (async () => { await new Promise(r => { const k = doc.querySelector('link'); if (k.sheet) return r(); k.onload = k.onerror = r; }); await Promise.all(['600 20px Oswald', '400 14px "Fira Sans"', '600 14px "Fira Sans"', '400 14px "Noto Serif"', '700 14px "Noto Serif"'].map(f => doc.fonts.load(f, 'Aoáǵıʻя'))); })()]).catch(() => {});
-    if (kind === 'booklet') booklet(doc, d.one, d.exam, logo);
+    const cut = new Map(), note = (no, ns) => { if (ns.length) cut.set(no, ns); };   // booklet number → questions that do not fit
+    if (kind === 'booklet') note(d.one.no, booklet(doc, d.one, d.exam, logo));
     else if (kind === 'all') for (const s of d.sheets) {   // one booklet for each student in seat order; every cover starts on a new sheet of paper
-      const n0 = doc.querySelectorAll('.pg').length; booklet(doc, d.booklets.find(b => b.no === s.booklet), d.exam, logo, s);
+      const n0 = doc.querySelectorAll('.pg').length; note(s.booklet, booklet(doc, d.booklets.find(b => b.no === s.booklet), d.exam, logo, s));
       if ((doc.querySelectorAll('.pg').length - n0) % 2) { const x = doc.createElement('div'); x.className = 'pg blank'; doc.body.appendChild(x); }
       await new Promise(r => setTimeout(r)); if (!o.isConnected) return;
     }
@@ -124,6 +127,7 @@ const BP = (() => {
     else lists(doc, kind, d, tr);
     await Promise.all([...doc.images].map(i => i.complete || new Promise(r => { i.onload = i.onerror = r; })));
     const p = o.querySelector('[data-p]'); p.disabled = false; p.onclick = () => { fr.contentWindow.focus(); fr.contentWindow.print(); }; o.dataset.ready = doc.querySelectorAll('.pg').length;
+    const wn = o.querySelector('.qb-paper-w'); if (wn && cut.size) { wn.textContent = tr('qb_x_cut', { l: [...cut].map(([no, ns]) => `${no}: ${ns.join(', ')}`).join('; ') }); wn.hidden = false; } o.dataset.cut = cut.size;
     const pn = o.querySelector('[data-n]'); if (pn) pn.textContent = tr('qb_x_pages', { n: doc.querySelectorAll('.pg').length });
   }
   return { L, PTS, FIRST, COUNT, ORDER, total, minutes, maxPts, sheet, open, pack, num };

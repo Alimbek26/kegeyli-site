@@ -130,7 +130,11 @@ with sync_playwright() as pw:
                 expect(('Sınaq mektebi <b>№1</b>' in tx or k == 'keys') and 'Kegeyli' not in tx, f'{L}: {k} does not carry the guest school')
                 if k == 'booklet': expect(fr.evaluate("document.querySelectorAll('.q').length") == 40, f'{L}: booklet questions')
                 if k == 'sheets' and lang == 'en': p.screenshot(path=f'{OUT}/sheet-{width}.png')
+                expect(p.locator('.qb-paper-w:visible').count() == 0, f'{L}: cut-off warning on a normal paper {k}')
                 check(p, errs, f'paper {k} {L}'); p.click('.qb-paper [data-c]'); p.wait_for_timeout(100)
+            # a question taller than a whole column would be cut off: the preview says which one
+            p.evaluate("(async () => { const D = await rpc('gx_get', { p_id: 7 }), b = JSON.parse(JSON.stringify(D.booklets[0])); b.items[0].p = 'uzun savol '.repeat(900); await BP.open('booklet', { ...D, one: b }, t); })()"); p.wait_for_selector('.qb-paper[data-ready]', timeout=9000)
+            expect(p.locator('.qb-paper-w:visible').count() == 1 and p.get_attribute('.qb-paper', 'data-cut') == '1', f'{L}: cut-off warning {p.get_attribute(".qb-paper", "data-cut")}'); p.click('.qb-paper [data-c]'); p.wait_for_timeout(100)
             # step 2: the results page of the test; a sheet typed in by hand, with a name
             p.click('.gx-test a[href="#t7/scan"]'); p.wait_for_timeout(600); check(p, errs, f'scan {L}')
             expect(p.locator('#scDrop input[type=file]').count() == 2 and p.locator('#scRes tbody tr').count() == 3, f'{L}: scan page')
