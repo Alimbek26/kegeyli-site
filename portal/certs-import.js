@@ -76,20 +76,20 @@ function parseCert(txt) {
       from: r.from || dmy(g(/Date\s*:?\s*([\d\/.-]{10})/i)) });
     const b = parseFloat(r.result); r.level = b >= 8.5 ? 'C2' : b >= 7 ? 'C1' : b >= 5.5 ? 'B2' : b >= 4 ? 'B1' : '';
   } else if (/College\s*Board|SAT\s+Scores|Record\s+Locator/i.test(txt)) {
-    // SAT score report (College Board): "Name: Given Surname", Math score as the result, total and R&W in the note
+    // SAT score report (College Board): "Name: Given Surname"; saved like the portal's own SAT form: subject SAT, total as the result, sections in the note
     const M = { jan: 1, feb: 2, mar: 3, apr: 4, may: 5, jun: 6, jul: 7, aug: 8, sep: 9, oct: 10, nov: 11, dec: 12 };
     const dm = /Tested\s+on:?\s*([A-Za-z]{3})[a-z]*\.?\s+(\d{1,2}),?\s+(\d{4})/i.exec(txt);
     const nm = g(/\bName:?\s*([^\n]+?)\s*(?:Grade:|\n|$)/i).split(/\s+/);
     const total = g(/TOTAL\s+SCORE\s*(\d{3,4})/i), math = g(/\bMath\s*\n\s*(\d{3})\b/), rw = g(/Reading and Writing\s*\n\s*(\d{3})\b/i), pct = g(/TOTAL\s+SCORE[\s\S]{0,40}?(\d{1,2})(?:st|nd|rd|th)\*/i);
-    Object.assign(r, { kind: 'sat', subject: 'Matematika', level: '', result: math, number: g(/Record\s+Locator:?\s*(\d+)/i),
+    Object.assign(r, { kind: 'sat', subject: 'SAT', level: '', result: total, number: g(/Record\s+Locator:?\s*(\d+)/i),
       fam: nm.slice(-1).join(' '), giv: nm.slice(0, -1).join(' '),
       from: dm && M[dm[1].toLowerCase()] ? `${dm[3]}-${String(M[dm[1].toLowerCase()]).padStart(2, '0')}-${dm[2].padStart(2, '0')}` : '',
-      note: total ? `SAT total ${total}${pct ? ` (${pct}th percentile)` : ''}: Math ${math || '?'}, Reading and Writing ${rw || '?'}` : '' });
+      note: math || rw ? `Math ${math || '?'}, Reading and Writing ${rw || '?'}${pct ? ` (total ${pct}th percentile)` : ''}` : '' });
   } else {
     Object.assign(r, { kind: 'nat', subject: subjectOf(g(/Umumta\S{0,2}lim fani:\s*([^\n]+?)(?:\s{2,}|\n|$)/)),
       level: g(/Sertifikat darajasi:?\s*(A\+|A|B\+|B|C\+|C)(?:\s|$)/i), result: g(/to[‘'ʻ’]?plagan bali:?\s*([\d.]+)/i) });
   }
-  if (!r.to) r.to = addYears(r.from, r.kind === 'nat' || r.kind === 'sat' ? 3 : 2);
+  if (!r.to) r.to = addYears(r.from, r.kind === 'nat' ? 3 : r.kind === 'sat' ? 0 : 2);   // SAT: no end date, as in the SAT form
   return r;
 }
 
