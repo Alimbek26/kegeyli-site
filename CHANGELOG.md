@@ -2,6 +2,12 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-19 (9): DTM tests for other schools: fixing a mistake in a question of a test already made
+- On dtm.html → a test → "Tekshirish · natijalar" there is a new card "A mistake in a question", the same tool as for our own tests: enter the version (booklet number) and the question number, see the question as printed, then either mark another option as right or cancel the question (everybody gets the point), or put the original key back. The other versions of that test are fixed by themselves and the saved results are worked out again. The bank itself is never changed from there.
+- Every such fix sends our admins a notice with the bank question number and the school ("DTM bank: № 123 · school"), so a wrong key found by another school gets checked in the bank too.
+- Database: `portal/sql/125-dtm-guest-fixes.sql` (new table `gx_fixes`, functions `gx_find`, `gx_fix`; uses `qx_fix_item` and `qx_score` of 114). Tried on live data without saving: cancel + undo of one question of a guest test, 7 admin notices, nothing left behind.
+- **How to check:** dtm.html as the teacher of another school → a test → scan page → the card at the bottom → version 1, question 11 → "Cancel the question" → the keys sheet shows "cancelled" at that number; "Back to the original key" puts it back. Test: `portal/tests/ui/check_dtm.py`.
+
 ## 2026-12-19 (8): Paper tests: the booklet preview warns when a question does not fit on the page
 - A question taller than a whole column (a very long text with long options) was cut off at the bottom of the page without a word. The preview of a booklet (one booklet or all of them) now checks every column and shows a red line under the title: "Does not fit on the page and will be cut off (booklet: questions): 103: 47". Shorten or replace the question before printing. The same for booklets of other schools. Page only, no database change.
 - **How to check:** open any booklet: no red line. Test: `portal/tests/ui/check_dtm.py` (it opens a booklet with a huge question and expects the line).

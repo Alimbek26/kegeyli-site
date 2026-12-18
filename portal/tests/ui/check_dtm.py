@@ -29,6 +29,8 @@ window.__RPCFN = {
   gx_make: (a) => { const G = window.__G; G.credits -= a.p_copies; G.tests.unshift({ id: 7, title: a.p_title, held_on: a.p_date, parts: a.p_parts, lang: a.p_lang, b1: a.p_b1, b2: a.p_b2, versions: a.p_versions, copies: a.p_copies }); return 7; },
   gx_list: () => window.__G.tests.map(x => ({ ...x, results: (window.__GR || []).length })),
   gx_results_list: () => window.__GR || [],
+  gx_find: (a) => ({ booklet: a.p_booklet, item: { n: a.p_n, part: 'mam', q: 5, p: '2 + 2 = ?', o: ['3', '4', '5', '6'], a: 1, ...(window.__GV ? { v: true, a0: 1 } : {}) }, booklets: 2, results: 1, fixes: window.__GV ? [{ action: 'void', answer: null, note: null, results: 1, changed: 1, at: '2026-12-25T10:00:00Z' }] : [] }),
+  gx_fix: (a) => { window.__GV = a.p_action === 'void'; return { booklets: 2, results: 1, changed: 1 }; },
   gx_save_result: (a) => { const r = { code: a.p_code, answers: a.p_answers, fixed: a.p_fixed, rights: { mam: 4, b1: 3 }, points: 13.7 }; window.__GR = [r]; return { state: 'saved', points: 13.7, rights: r.rights }; },
   gx_sheet_name: (a) => { window.__GN = a.p_name; return null; },
   gx_result_delete: () => { window.__GR = []; return null; },
@@ -144,6 +146,13 @@ with sync_playwright() as pw:
             p.fill('#sdN', 'Sınaqov Bekbol'); p.click('.qb-sd [data-ok]'); p.wait_for_timeout(500); check(p, errs, f'saved {L}')
             sv = calls(p, 'gx_save_result'); expect(len(sv) == 1 and sv[0]['p_test'] == 7 and sv[0]['p_answers'][10:12] == 'AB' and sv[0]['p_answers'][30] == 'C' and len(sv[0]['p_answers']) == 90, f'{L}: save {sv}')
             expect(calls(p, 'gx_sheet_name') == [{'p_code': 1234561, 'p_name': 'Sınaqov Bekbol'}] and 'Sınaqov Bekbol' in p.inner_text('#scRes'), f'{L}: name')
+            # a mistake in a question (sql/125): find it, cancel it, the page reads the test again and keeps the card
+            expect(p.locator('#gxFix').count() == 1, f'{L}: mistake card'); p.fill('#gxFxF [name=bk]', '1'); p.fill('#gxFxF [name=n]', '11'); p.click('#gxFxF button'); p.wait_for_timeout(300)
+            expect(p.locator('#gxFxOut .qb-fxo li').count() == 4 and p.locator('#gxFxOut .qb-fxo li.ok').count() == 1 and p.locator('#gxFxOut [data-fx=undo]').count() == 0, f'{L}: question found')
+            p.click('#gxFxOut [data-fx=void]'); p.click('dialog.ask button[value="1"]'); p.wait_for_timeout(700); check(p, errs, f'fix {L}')
+            fx = calls(p, 'gx_fix'); expect(fx == [{'p_test': 7, 'p_booklet': 1, 'p_n': 11, 'p_action': 'void', 'p_letter': None, 'p_note': None}], f'{L}: fix {fx}')
+            expect(p.locator('#gxFix').count() == 1 and p.locator('#gxFxOut [data-fx=undo]').count() == 1 and p.locator('#gxFxOut [data-fx=void]').count() == 0 and p.locator('#scRes tbody tr').count() == 3, f'{L}: after the fix')
+            p.evaluate('window.__GV = false')
             p.click('.qb-backl'); p.wait_for_timeout(500); expect(p.locator('#gxNew').count() == 1, f'{L}: back to the main page')
             p.click('#gxOut'); p.wait_for_timeout(300); expect(p.locator('.gx-steps').count() == 1, f'{L}: log out'); ctx.close()
             # 4. admin tab
