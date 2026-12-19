@@ -144,6 +144,7 @@ U = {
  "f_all": L("Barlıq OTMlar", "All universities", "Barcha OTMlar", "Все вузы"),
  "f_nukus": L("Tek Nókis", "Nukus only", "Faqat Nukus", "Только Нукус"),
  "f_reach": L("Tek jetetuǵınlar", "Reachable only", "Faqat yetadiganlar", "Только доступные"),
+ "so_l": L("Tártip", "Sort by", "Tartib", "Порядок"),
  "so_gap": L("Jaqınlıq boyınsha", "Closest first", "Yaqinlik bo‘yicha", "Сначала ближайшие"),
  "so_hi": L("Joqarı ball boyınsha", "Highest mark first", "Yuqori ball bo‘yicha", "Сначала высокие"),
  "so_lo": L("Tómen ball boyınsha", "Lowest mark first", "Past ball bo‘yicha", "Сначала низкие"),
@@ -226,7 +227,7 @@ def body(i, href):
             f'<p class="dt-gcap" id="dt-gcap"></p><div class="dt-bar" id="dt-bar"></div><ul class="dt-leg" id="dt-leg"></ul><p class="dt-bonus" id="dt-bonus" hidden></p>'
             f'<div class="dt-sum" id="dt-sum"></div></div></aside></div>'
             f'<section class="dt-listw" id="dt-list"><div class="dt-lh"><div><h2>{T("list_h")}</h2><p class="note">{T("list_sub")}</p></div>'
-            f'<div class="dt-flt"><select id="dt-uni" aria-label="{T("f_all")}"></select><select id="dt-sort" aria-label="sort"><option value="gap">{T("so_gap")}</option><option value="hi">{T("so_hi")}</option><option value="lo">{T("so_lo")}</option></select>'
+            f'<div class="dt-flt"><select id="dt-uni" aria-label="{T("f_all")}"></select><select id="dt-sort" aria-label="{T("so_l")}"><option value="gap">{T("so_gap")}</option><option value="hi">{T("so_hi")}</option><option value="lo">{T("so_lo")}</option></select>'
             f'<label class="dt-chk"><input type="checkbox" id="dt-reach"> <span>{T("f_reach")}</span></label></div></div>'
             f'<div id="dt-rows" class="dt-rows"></div><p class="card dt-keg"><span class="dt-kb">★ {T("keg")}</span> {T("keg_p")}</p></section>'
             f'<div class="dt-info"><div class="card"><h2>{T("rules_h")}</h2><table class="dt-tab"><thead><tr><th>{T("t_block")}</th><th>{T("t_q")}</th><th>{T("t_pt")}</th><th>{T("t_max")}</th></tr></thead><tbody>'

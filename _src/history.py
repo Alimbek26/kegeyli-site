@@ -177,7 +177,7 @@ def body(i, up, href):
             f'<p class="hlead">{T["lead"][i]}</p><div class="hstats">'
             + "".join(f'<div><b>{a}</b><span>{b}</span></div>' for a, b in stats) + '</div></div>')
     years = sorted({e["date"][:4] for e in EVENTS})
-    ynav = '<nav class="hyn" aria-label="years">' + "".join(f'<a href="#y{y}">{y}</a>' for y in years) + '</nav>'
+    ynav = f'<nav class="hyn" aria-label="{("Jıllar", "Years", "Yillar", "Годы")[i]}">' + "".join(f'<a href="#y{y}">{y}</a>' for y in years) + '</nav>'
     tl, cur, side = "", None, 0
     for e in sorted(EVENTS, key=lambda e: e["date"]):
         y = e["date"][:4]

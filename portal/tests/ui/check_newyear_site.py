@@ -4,7 +4,7 @@ song, choices kept for the next visit; snow settling on the card, sparkles from 
 the wish tree with a pretend database (invented names); fireworks when the countdown reaches zero and on 1 January;
 the light snow + round switch on another page; nothing at all in February; no snow with 'reduce motion'.
 Usage: python3 portal/tests/ui/check_newyear_site.py [output folder]"""
-import functools, http.server, json, os, socketserver, sys, threading
+import functools, http.server, json, os, sys, threading
 from playwright.sync_api import sync_playwright
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..'))
@@ -16,7 +16,7 @@ class Q(http.server.SimpleHTTPRequestHandler):
     def log_message(self, *a): pass
 
 
-srv = socketserver.TCPServer(('127.0.0.1', 0), functools.partial(Q, directory=ROOT))
+srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Q, directory=ROOT))
 threading.Thread(target=srv.serve_forever, daemon=True).start()
 B = f'http://127.0.0.1:{srv.server_address[1]}/'
 bad = []
