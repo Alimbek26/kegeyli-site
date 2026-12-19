@@ -183,4 +183,18 @@ Object.assign(TR, {
   qb_sp_tofix: L('Soraw «Dúzetiw kerek» ke jiberildi.', 'The question went to "Needs fixing".', 'Savol «Tuzatish kerak»ka yuborildi.', 'Вопрос отправлен в «Нужно исправить».'),
   qb_sp_done: L('Bul pánde tekserilmegen soraw qalmadı.', 'No unchecked questions are left in this subject.', 'Bu fanda tekshirilmagan savol qolmadi.', 'В этом предмете непроверенных вопросов не осталось.'),
   qb_f_math: L('Formula eki $ belgisi arasında jazıladı (LaTeX), mısalı:', 'A formula is written between two $ signs (LaTeX), for example:', 'Formula ikki $ belgisi orasida yoziladi (LaTeX), masalan:', 'Формула пишется между двумя знаками $ (LaTeX), например:'),
+  // pictures and reading texts (sql/127)
+  qb_f_pic: L('Súwret qosıw', 'Add a picture', 'Rasm qo‘shish', 'Добавить рисунок'), qb_f_pic_rm: L('Súwretti alıp taslaw', 'Remove the picture', 'Rasmni olib tashlash', 'Убрать рисунок'),
+  qb_f_pic_p: L('Bir sorawǵa bir súwret, soraw tekstiniń astında basıladı.', 'One picture for a question; it is printed under the question text.', 'Bir savolga bitta rasm, savol matni ostida chop etiladi.', 'Один рисунок на вопрос, печатается под текстом вопроса.'),
+  qb_e_pic: L('Súwret júdá úlken yamasa oqılmadı. Kishirek súwret tańlań.', 'The picture is too big or could not be read. Choose a smaller one.', 'Rasm juda katta yoki o‘qilmadi. Kichikroq rasm tanlang.', 'Рисунок слишком большой или не читается. Выберите поменьше.'),
+  qb_f_px: L('Oqıw teksti (bir neshe sorawǵa ortaq)', 'Reading text (shared by several questions)', 'O‘qish matni (bir nechta savolga umumiy)', 'Текст для чтения (общий для нескольких вопросов)'),
+  qb_px_none: L('— tekstsiz —', '— no text —', '— matnsiz —', '— без текста —'), qb_px_btn: L('Tekstler', 'Texts', 'Matnlar', 'Тексты'),
+  qb_px_new: L('Jańa tekst', 'New text', 'Yangi matn', 'Новый текст'), qb_px_edit: L('Tekstti dúzetiw', 'Edit the text', 'Matnni tuzatish', 'Изменить текст'),
+  qb_px_title: L('Atı (tek dizim ushın, basılmaydı)', 'Name (for the list only, not printed)', 'Nomi (faqat ro‘yxat uchun, chop etilmaydi)', 'Название (только для списка, не печатается)'), qb_px_body: L('Tekst', 'Text', 'Matn', 'Текст'),
+  qb_px_n: L('{n} soraw', '{n} questions', '{n} ta savol', 'вопросов: {n}'), qb_px_empty: L('Ele tekst joq.', 'No texts yet.', 'Hali matn yo‘q.', 'Текстов пока нет.'),
+  qb_px_p: L('Tekst bir ret saqlanadı, sorawlar oǵan baylanadı. Testte tekst aldın basıladı, sorawları onıń astında birge turadı.', 'A text is saved once and questions are tied to it. In a test the text is printed first and its questions stay together under it.',
+    'Matn bir marta saqlanadi, savollar unga bog‘lanadi. Testda avval matn chop etiladi, savollari uning ostida birga turadi.', 'Текст сохраняется один раз, вопросы привязываются к нему. В тесте сначала печатается текст, а его вопросы идут под ним вместе.'),
+  qb_px_recheck: L('Tekst ózgerse, onıń tastıyıqlanǵan sorawları qaytadan tekseriwge ótedi.', 'If the text changes, its approved questions go back to be checked.', 'Matn o‘zgarsa, uning tasdiqlangan savollari qayta tekshiruvga o‘tadi.', 'Если текст изменится, его одобренные вопросы вернутся на проверку.'),
+  qb_e_px: L('Bul tekst basqa pánge yamasa tilge tiyisli.', 'This text belongs to another subject or language.', 'Bu matn boshqa fanga yoki tilga tegishli.', 'Этот текст относится к другому предмету или языку.'),
+  qb_e_pxhas: L('Bul tekstke baylanǵan sorawlar bar.', 'There are questions tied to this text.', 'Bu matnga bog‘langan savollar bor.', 'К этому тексту привязаны вопросы.'),
 });

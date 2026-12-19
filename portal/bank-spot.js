@@ -24,7 +24,7 @@ async function spotQ() {
   else {
     const d = SP.diff;
     $('view').innerHTML = `<article class="card qb-q qb-sp"><p class="qb-meta"><b class="qb-one">${esc(sName(SP.subject))}</b><b class="qb-id">№ ${q.id}</b><span class="qb-tag">${q.pos}. ${esc(q.topic)}</span><span class="muted small">${esc(lName(q.lang))} · ${esc(t('qb_sp_mine', { n: SP.done }))}</span></p>
-      <p class="qb-p">${text(q.prompt)}</p>
+      ${q.passage_body ? `<div class="qb-px open">${text(q.passage_body)}</div>` : ''}<p class="qb-p">${text(q.prompt)}</p>${q.image ? `<img class="qb-img" src="${esc(q.image)}" alt="">` : ''}
       ${d ? `<ol class="qb-o">${q.options.map((o, i) => `<li class="${i === d.answer ? 'ok' : i === d.pick ? 'qb-sp-me' : ''}"><b>${LET[i]}</b><span>${QM.html(o)}</span></li>`).join('')}</ol>
         <p class="qb-fixn">${icon('alert', 15)} ${esc(t('qb_sp_diff', { a: LET[d.pick], b: LET[d.answer] }))}</p>${d.solution ? `<p class="qb-sol"><b>${esc(t('qb_solution'))}:</b> ${text(d.solution)}</p>` : ''}
         <textarea id="spNote" rows="2" maxlength="400" aria-label="${esc(t('qb_sp_note_ph'))}" placeholder="${esc(t('qb_sp_note_ph'))}"></textarea>

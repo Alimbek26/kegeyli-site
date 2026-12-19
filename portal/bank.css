@@ -246,3 +246,9 @@
 .qb-prev { border: 1.5px dashed var(--line); border-radius: 11px; padding: 10px 14px; margin: 8px 0 0; }
 .qb-prev p { margin: 0 0 6px; } .qb-prev ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
 .qb-dlg code { background: var(--line); border-radius: 5px; padding: 1px 5px; font-size: 12px; }
+/* pictures and reading texts (sql/127) */
+.qb-img { display: block; max-width: min(100%, 420px); max-height: 300px; border: 1px solid var(--line); border-radius: 8px; background: #fff; margin: 0 0 12px; }
+.qb-px { border-left: 3px solid var(--teal); background: color-mix(in srgb, var(--teal) 6%, transparent); border-radius: 0 9px 9px 0; padding: 8px 12px; margin: 0 0 10px; font-size: 14px; }
+.qb-px summary { cursor: pointer; font-weight: 600; color: var(--teal); } .qb-px summary svg { vertical-align: -2px; } .qb-px > div { margin-top: 6px; } .qb-px.open { max-height: 260px; overflow: auto; }
+.qb-pic { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 2px 0 10px; } .qb-pic img { flex-basis: 100%; max-width: 260px; max-height: 180px; border: 1px solid var(--line); border-radius: 8px; background: #fff; }
+.qb-pic img[hidden] { display: none; }

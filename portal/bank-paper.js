@@ -13,6 +13,7 @@ const BP = (() => {
     pen: ['Ko‘k yoki qora ruchka ishlating. Varaqni bukmang, qora kvadratlar va QR-kodga yozmang.', 'Kók yamasa qara ruchka isletiń. Betti búklemeń, qara kvadratlar hám QR-kodqa jazbań.', 'Пишите синей или чёрной ручкой. Не сгибайте лист, не пишите на чёрных квадратах и QR-коде.'],
     s1: ['O‘quvchi imzosi', 'Oqıwshı qolı', 'Подпись ученика'], s2: ['Nazoratchi imzosi', 'Baqlawshı qolı', 'Подпись наблюдателя'], page: ['{a}-bet / {b}', '{a}-bet / {b}', 'Стр. {a} / {b}'], qs: ['{a}–{b}-savollar', '{a}–{b}-sorawlar', 'Вопросы {a}–{b}'],
     tot: ['Jami', 'Jámi', 'Всего'], qn: ['Savollar', 'Sorawlar', 'Вопросов'], tm: ['Vaqt', 'Waqıt', 'Время'], mx: ['Eng yuqori ball', 'Eń joqarı ball', 'Макс. балл'], mn: ['{m} daqiqa', '{m} minut', '{m} минут'], rl: ['Qoidalar', 'Qaǵıydalar', 'Правила'], qc: ['{q} savol', '{q} soraw', 'Вопросов: {q}'],
+    txt: ['{a}–{b}-savollar uchun matn', '{a}–{b}-sorawlar ushın tekst', 'Текст к вопросам {a}–{b}'], txt1: ['{a}-savol uchun matn', '{a}-soraw ushın tekst', 'Текст к вопросу {a}'],
     foot: ['Test № {i} · {d} · tayyorlandi: {m}', 'Test № {i} · {d} · tayarlandı: {m}', 'Тест № {i} · {d} · подготовлен: {m}'], end: ['Test tugadi', 'Test tamam boldı', 'Конец теста'],
     own: ['Ismingizni yozing: tekshiruvdan keyin kitob tahlil uchun o‘zingizga qaytariladi.', 'Atıńızdı jazıń: tekseriwden keyin kitap analizlew ushın ózińizge qaytarıladı.', 'Напишите своё имя: после проверки книгу вернут вам для разбора.'],
     ret: ['Tekshiruvdan keyin kitob tahlil uchun o‘zingizga qaytariladi.', 'Tekseriwden keyin kitap analizlew ushın ózińizge qaytarıladı.', 'После проверки книгу вернут вам для разбора.'],
@@ -72,7 +73,7 @@ const BP = (() => {
     .co{position:absolute;top:18mm;bottom:16mm;width:88mm;overflow:hidden}.co.l{left:14mm}.co.r{right:14mm}.rule{position:absolute;top:18mm;bottom:16mm;left:105mm;border-left:.2mm solid #999}
     .sec{font:600 12.5pt/1.2 Oswald,"Arial Narrow",sans-serif;color:#353E81;background:#eceef7;border-left:1.2mm solid #353E81;border-radius:.8mm;margin:0 0 3.6mm;padding:1.5mm 2.5mm;display:flex;justify-content:space-between;align-items:baseline;gap:3mm}.sec small{font:500 8.5pt "Fira Sans",Arial,sans-serif;color:#333;white-space:nowrap}
     .q{display:grid;grid-template-columns:7.5mm minmax(0,1fr);padding-bottom:4.8mm;overflow-wrap:anywhere}.q>b{text-align:left;font-family:"Fira Sans",Arial,sans-serif;font-weight:600;color:#353E81}.q p{margin:0 0 1.6mm;white-space:pre-line}
-    .op{display:grid;gap:.7mm 3mm}.op>span{padding-left:5.6mm;text-indent:-5.6mm}.op.c4{grid-template-columns:repeat(4,minmax(0,1fr))}.op.c2{grid-template-columns:repeat(2,minmax(0,1fr))}.katex{text-indent:0}.op:has(.katex){row-gap:2mm}.katex{font-size:1.08em}.op i{font-style:normal;font-weight:600;font-family:"Fira Sans",Arial,sans-serif;color:#353E81}
+    .op{display:grid;gap:.7mm 3mm}.op>span{padding-left:5.6mm;text-indent:-5.6mm}.op.c4{grid-template-columns:repeat(4,minmax(0,1fr))}.op.c2{grid-template-columns:repeat(2,minmax(0,1fr))}.qi{display:block;margin:1mm 0 2mm}.px{margin:0 0 1.6mm}.pxh{font:600 9.5pt "Fira Sans",Arial,sans-serif;color:#353E81;border-top:.3mm solid #353E81;padding-top:1.2mm;margin:0 0 1.5mm}.pxe{border-bottom:.2mm solid #999;margin:0 0 3mm}.katex{text-indent:0}.op:has(.katex){row-gap:2mm}.katex{font-size:1.08em}.op i{font-style:normal;font-weight:600;font-family:"Fira Sans",Arial,sans-serif;color:#353E81}
     .ls{padding:16mm 16mm}.ls h1{font:600 18pt Oswald,"Arial Narrow",sans-serif;color:#353E81;margin:0 0 1mm}.ls p{margin:0 0 5mm}.ls table{width:100%;border-collapse:collapse;font:10pt "Fira Sans",Arial,sans-serif}.ls th,.ls td{border:.2mm solid #888;padding:1.3mm 2mm;text-align:left}.ls th{background:#e9ebf5}
     .ky{display:grid;grid-template-columns:repeat(6,1fr);gap:1.2mm 5mm;font:11pt "Fira Sans",Arial,sans-serif}.ky span{border-bottom:.2mm solid #bbb;display:flex;justify-content:space-between}.ky small{color:#555}.ky h3{grid-column:1/-1;font-size:11.5pt;margin:3mm 0 0}
     body.cp{font-size:9.6pt;line-height:1.3}body.cp .q{padding-bottom:3.4mm}body.cp .co{top:16mm;bottom:14mm}body.cp .rule{top:16mm;bottom:14mm}body.cp .sec{font-size:11.5pt;margin-bottom:2.4mm;padding:1mm 2.5mm}
@@ -98,11 +99,22 @@ const BP = (() => {
       if (col.scrollHeight > col.clientHeight + 1 && col.children.length > els.length) { els.forEach(x => x.remove()); next(); els.forEach(x => col.appendChild(x)); }
       if (n && col.scrollHeight > col.clientHeight + 1) over.push(n); };
     next();
-    ps.forEach(p => b.items.filter(x => x.part === p).sort((x, y) => x.n - y.n).forEach((x, i) => put((i ? '' : `<div class="sec">${esc(secName(p, b, l))}<small>${FIRST[p]}–${FIRST[p] + COUNT[p] - 1} · ${esc(w('pt', l, { n: num(PTS[p]) }))}</small></div>`) + `<div class="q"><b>${x.n}.</b><div><p>${nb(x.p)}</p>${opts(x.o)}</div></div>`, x.n)));
+    ps.forEach(p => { const I = b.items.filter(x => x.part === p).sort((x, y) => x.n - y.n); I.forEach((x, i) => {
+      let pre = i ? '' : `<div class="sec">${esc(secName(p, b, l))}<small>${FIRST[p]}–${FIRST[p] + COUNT[p] - 1} · ${esc(w('pt', l, { n: num(PTS[p]) }))}</small></div>`;   // the heading never stands alone at the foot of a column
+      if (x.xt) {   // a reading text: a heading with the numbers of its questions, then the text paragraph by paragraph (so it may run on into the next column)
+        let last = x.n; while (I[last - I[0].n + 1] && I[last - I[0].n + 1].x === x.x && !I[last - I[0].n + 1].xt) last++;
+        const P = String(x.xt).split(/\n\s*\n|\n/).filter(s => s.trim());
+        P.forEach((s, k) => put((k ? '' : pre + `<div class="pxh">${esc(last > x.n ? w('txt', l, { a: x.n, b: last }) : w('txt1', l, { a: x.n }))}</div>`) + `<p class="px">${nb(s.trim())}</p>` + (k === P.length - 1 ? '<div class="pxe"></div>' : ''), x.n)); pre = '';
+      }
+      put(pre + `<div class="q"><b>${x.n}.</b><div><p>${nb(x.p)}</p>${x.g ? pic(x.g) : ''}${opts(x.o)}</div></div>`, x.n); }); });
     put(`<div class="end">${esc(w('end', l))}</div>`);
     pages.forEach((d, i) => { d.querySelector('.pn').textContent = w('page', l, { a: i + 1, b: pages.length }); });
     return over;
   }
+  // a picture is printed at a size worked out from its own pixels (5 px = 1 mm, at most the column and 55 mm high), known before the page is measured
+  const SZ = new Map();
+  const pic = (u) => { const [pw, ph] = SZ.get(u) || [400, 240], k = Math.min(80 / (pw / 5), 55 / (ph / 5), 1); return `<img class="qi" src="${esc(u)}" alt="" style="width:${(pw / 5 * k).toFixed(1)}mm;height:${(ph / 5 * k).toFixed(1)}mm">`; };
+  const sizes = (bs) => Promise.all([...new Set(bs.flatMap(b => b.items.map(x => x.g).filter(Boolean)))].filter(u => !SZ.has(u)).map(u => new Promise(r => { const i = new Image(); i.onload = () => { SZ.set(u, [i.naturalWidth, i.naturalHeight]); r(); }; i.onerror = r; i.src = u; })));
   const fmtD = (d) => String(d).split('-').reverse().join('.');
   function lists(doc, kind, d, tr) {
     const e = d.exam, add = (html) => { const x = doc.createElement('div'); x.className = 'pg ls'; x.innerHTML = html; doc.body.appendChild(x); };
@@ -125,6 +137,7 @@ const BP = (() => {
     const name = kind === 'booklet' ? `${d.one.no}` : kind === 'all' ? 'booklets' : kind; doc.title = `${d.exam.title} - ${name}`; o.querySelector('b').textContent = doc.title;
     // fonts first: the pages are measured with them (4 seconds at most, then the spare fonts are used)
     await Promise.race([new Promise(r => setTimeout(r, 4000)), (async () => { await new Promise(r => { const k = doc.querySelector('link'); if (k.sheet) return r(); k.onload = k.onerror = r; }); await Promise.all(['600 20px Oswald', '400 14px "Fira Sans"', '600 14px "Fira Sans"', '400 14px "Noto Serif"', '700 14px "Noto Serif"'].map(f => doc.fonts.load(f, 'Aoáǵıʻя'))); if (math) { await QM.ready(3500); await Promise.all([...doc.querySelectorAll('link')].map(k => k.sheet || new Promise(r => { k.onload = k.onerror = r; }))); await QM.fonts(doc); } })()]).catch(() => {});
+    if (kind === 'booklet') await sizes([d.one]); else if (kind === 'all') await sizes(d.booklets);
     const cut = new Map(), note = (no, ns) => { if (ns.length) cut.set(no, ns); };   // booklet number → questions that do not fit
     if (kind === 'booklet') note(d.one.no, booklet(doc, d.one, d.exam, logo));
     else if (kind === 'all') for (const s of d.sheets) {   // one booklet for each student in seat order; every cover starts on a new sheet of paper
