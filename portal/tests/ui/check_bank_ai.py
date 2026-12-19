@@ -28,7 +28,7 @@ window.__RPCFN = {
               { name: 'school-pc', active: true, online: false, paused: true, enrol: true, last_seen: null, taken: 0, done_24h: 0, tok_s: null, settings: {}, info: null, commands: [] },
               { name: 'old-box', active: false, online: false, paused: false, enrol: false, last_seen: null, taken: 0, done_24h: 0, tok_s: null, settings: {}, info: null, commands: [] }],
     queue: [{ model: 'sample-model:9b', waiting: 240, taken: 3, done: 120, failed: 1 }],
-    auto: { model: null, tokens: 12000, day: 0, digest: false, digest_at: null },
+    auto: { model: null, tokens: 12000, day: 0, digest: false, digest_at: null, retry: true, retry_day: 2 },
     subjects: [{ subject: 'ma', agree: 110, differ: 4, none: 6, open: 9, fixed: 1, secs: 61 }, { subject: 'fiz', agree: 0, differ: 0, none: 0, open: 0, fixed: 0, secs: null }] }),
   qb_ai_stats: (a) => { const day = (k) => { const d = new Date(Date.now() + 5 * 36e5 - k * 864e5); return d.toISOString().slice(0, 10); };
     const sl = (k) => '0'.repeat(48) + (k % 2 ? '1'.repeat(30) : '2'.repeat(20) + '1'.repeat(10)) + '0'.repeat(66);
@@ -47,7 +47,7 @@ window.__RPCFN = {
   qb_ai_review: (a) => ({ review: a.p_action === 'undo' ? null : a.p_action }),
   qb_ai_worker_add: (a) => ({ name: a.p_name, code: 'ABCDE23456', until: '2026-12-19T12:40:00Z' }),
   qb_ai_worker_set: () => null, qb_ai_worker_off: () => null, qb_ai_command: () => 9,
-  qb_ai_queue: () => 250, qb_ai_auto_set: (a) => ({ model: a.p_model, tokens: a.p_tokens }), qb_ai_digest_set: (a) => a.p_on, qb_ai_retry: () => 6, qb_ai_cancel: () => 240
+  qb_ai_queue: () => 250, qb_ai_auto_set: (a) => ({ model: a.p_model, tokens: a.p_tokens }), qb_ai_digest_set: (a) => a.p_on, qb_ai_retry_set: (a) => a.p_on, qb_ai_retry: () => 6, qb_ai_cancel: () => 240
 };"""
 FAKE = open(os.path.join(HERE, 'fake-supabase.js'), encoding='utf-8').read()
 DATA = {'notifications': []}
@@ -159,7 +159,10 @@ with sync_playwright() as pw:
             expect(calls(p, 'qb_ai_cancel')[-1:] == [{'p_model': 'sample-model:9b'}], f'{L}: empty the queue')
             # automatic check: switched on with the model of the computers
             expect(p.locator('.qb-ai-auto:not(.on)').count() == 1, f'{L}: automatic check box')
-            js_click(p, '#aiAuto'); p.wait_for_timeout(200); check(p, errs, f'auto dialog {L}'); p.check('dialog.qb-dlg input[name=on]'); p.check('dialog.qb-dlg input[name=dg]'); dlg_ok(p)
+            expect(' 2' in p.inner_text('.qb-ai-auto'), f'{L}: retries in 24 h not shown')
+            js_click(p, '#aiAuto'); p.wait_for_timeout(200); check(p, errs, f'auto dialog {L}'); p.check('dialog.qb-dlg input[name=on]'); p.check('dialog.qb-dlg input[name=dg]')
+            expect(p.is_checked('dialog.qb-dlg input[name=rt]'), f'{L}: retry box should start ticked'); p.uncheck('dialog.qb-dlg input[name=rt]'); dlg_ok(p)
+            expect(calls(p, 'qb_ai_retry_set')[-1:] == [{'p_on': False}], f'{L}: retry switch {calls(p, "qb_ai_retry_set")[-1:]}')
             expect(calls(p, 'qb_ai_digest_set')[-1:] == [{'p_on': True}], f'{L}: daily notice {calls(p, "qb_ai_digest_set")[-1:]}')
             expect(calls(p, 'qb_ai_auto_set')[-1:] == [{'p_model': 'sample-model:9b', 'p_tokens': 12000}], f'{L}: switch on {calls(p, "qb_ai_auto_set")[-1:]}')
             # reviewed list: undo

@@ -1,6 +1,7 @@
 // AI check of the bank (bank.html#ai, sql/128 + 129). Loaded BEFORE bank.js and uses its helpers. Labels qb_ai_*, styles qb-ai-.
 // Computers running Ollama answer bank questions through the bridge (_src/tools/ai-bridge/qb_bridge.py); the database compares with the key.
 // Admins: computers (add with a one-time code, pause, settings, models, restart, switch off), queue (add work, retry, empty), results.
+// Automatic retry at the thinking limit (sql/133): switch in the automatic check dialog.
 // Statistics (admins): bank-ai-stats.js (AIS, sql/132), a closed box under the results card.
 // Subject teachers: only the review of their subjects ("fine" / "needs fixing"). Questions are read through qb_ai_list() only.
 let AI = { kind: 'open', subject: '', off: 0, rows: [], timer: 0, o: null, more: false };
@@ -65,7 +66,8 @@ function aiAdmin(o) {
   const au = o.auto || null;
   const auto = au ? `<div class="qb-ai-auto${au.model ? ' on' : ''}"><span><b>${icon(au.model ? 'check' : 'clock', 15)} ${esc(t(au.model ? 'qb_ai_auto_on' : 'qb_ai_auto_off'))}</b>
       ${au.model ? `<small class="muted">${esc(au.model)} · ${esc(t('qb_ai_auto_day', { n: au.day || 0 }))}</small>` : `<small class="muted">${esc(t('qb_ai_auto_hint'))}</small>`}
-      ${'digest' in au ? `<small class="muted">${icon('bell', 13)} ${esc(t(au.digest ? 'qb_ai_dg_is' : 'qb_ai_dg_no'))}</small>` : ''}</span>
+      ${'digest' in au ? `<small class="muted">${icon('bell', 13)} ${esc(t(au.digest ? 'qb_ai_dg_is' : 'qb_ai_dg_no'))}</small>` : ''}
+      ${'retry' in au ? `<small class="muted">${icon('clock', 13)} ${esc(au.retry ? t('qb_ai_rt_is', { n: au.retry_day || 0 }) : t('qb_ai_rt_no'))}</small>` : ''}</span>
       <button type="button" class="btn sm ghost" id="aiAuto">${esc(t('qb_ai_settings'))}</button></div>` : '';
   const eta = left && perH ? `<p class="muted small qb-ai-eta">${esc(t('qb_ai_eta', { n: perH, h: Math.max(1, Math.round(left / perH)) }))}</p>` : '';
   const subj = S.length ? `<div class="qb-ai-scroll"><table class="qb-ai-t"><thead><tr><th>${esc(t('qb_subject'))}</th><th>${esc(t('qb_ai_k_agree'))}</th><th>${esc(t('qb_ai_k_differ'))}</th><th>${esc(t('qb_ai_k_none'))}</th><th>${esc(t('qb_ai_k_open'))}</th><th>${esc(t('qb_ai_fixed'))}</th><th>${esc(t('qb_ai_secs'))}</th></tr></thead><tbody>
@@ -134,11 +136,14 @@ function aiAutoDlg() {
     <div class="qb-f2 even"><label>${esc(t('qb_ai_model'))}<input name="model" list="aiML2" value="${esc(au.model || models[0] || '')}" placeholder="qwen3.5:9b"><datalist id="aiML2">${models.map(m => `<option value="${esc(m)}">`).join('')}</datalist></label>
       <label>${esc(t('qb_ai_tokens'))}<input name="tok" type="number" min="1000" max="32000" step="1000" value="${au.tokens || 12000}"></label></div>
     ${'digest' in au ? `<h3 class="qb-ai-h3">${esc(t('qb_ai_dg'))}</h3><p class="muted small">${esc(t('qb_ai_dg_p'))}</p>
-      <label class="qb-ai-cb"><input type="checkbox" name="dg"${au.digest ? ' checked' : ''}> ${esc(t('qb_ai_dg_on'))}</label>` : ''}`, async (f) => {
+      <label class="qb-ai-cb"><input type="checkbox" name="dg"${au.digest ? ' checked' : ''}> ${esc(t('qb_ai_dg_on'))}</label>` : ''}
+    ${'retry' in au ? `<h3 class="qb-ai-h3">${esc(t('qb_ai_rt'))}</h3><p class="muted small">${esc(t('qb_ai_rt_p'))}</p>
+      <label class="qb-ai-cb"><input type="checkbox" name="rt"${au.retry ? ' checked' : ''}> ${esc(t('qb_ai_rt_on'))}</label>` : ''}`, async (f) => {
     const on = f.on.checked, m = f.model.value.trim();
     if (on && !/^[A-Za-z0-9._:/-]{1,80}$/.test(m)) throw t('qb_e_fields');
     await rpc('qb_ai_auto_set', { p_model: on ? m : null, p_tokens: +f.tok.value || 12000 });
     if (f.dg && f.dg.checked !== !!au.digest) await rpc('qb_ai_digest_set', { p_on: f.dg.checked });
+    if (f.rt && f.rt.checked !== !!au.retry) await rpc('qb_ai_retry_set', { p_on: f.rt.checked });
   });
 }
 function aiQueueDlg() {

@@ -2,6 +2,15 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-19 (21): Question bank, AI check: automatic retry at the thinking limit
+- When the model reaches its thinking limit without giving an answer, the question now goes back into the queue by itself ONCE, with a 1.5× higher limit (12,000 → 18,000; never more than 32,000). If it runs out again, it stays under "No answer" for a person, so nothing loops. A question that gave up far below its limit is not retried.
+- Any other new start of a question (automatic check after an edit, "Again without answer", "Retry failed") clears the mark, so a changed question gets its own retry again.
+- On by default; switch in "JI tekseriwi" → Queue → Automatic check → Settings ("Retry at the thinking limit"). The Automatic check box shows how many were sent back in the last 24 hours.
+- The bridge does not change: the database does it when the bridge reports the job done.
+- Database: `portal/sql/133-ai-retry.sql` (column `qb_ai_jobs.retried_at`, `qb_ai_settings.retry`, trigger `qb_ai_auto_retry` before update on `qb_ai_jobs`, `qb_ai_retry_set(on)`; replaces `qb_ai_overview` of 131: re-run 133 after 131). Security test `portal/tests/rls/133-ai-retry.sql` (15 checks).
+- Versions of the bank scripts raised together (`?v=20261219s`).
+- **How to check:** after a question stops at the limit, the queue's "waiting" goes up by one at once and the Automatic check box says "Retry: on, 1 in 24 h"; the question comes back with a bigger limit. Tests: `sh portal/tests/run.sh`, `python3 portal/tests/ui/check_bank_ai.py`.
+
 ## 2026-12-19 (20): Question bank, AI check: statistics
 - New box "Statistika" at the bottom of the computers/queue/results cards on bank.html → "JI tekseriwi" (admins). Closed at first; it reads its numbers only when opened, keeps them 5 minutes and remembers whether it was open. A choice of 7, 14 or 30 days.
 - **Daily progress**: checked today, bank questions checked out of all the AI can read, still to check, days left at the pace of the last 7 days, and a bar for each day (agrees / different / no answer).

@@ -353,4 +353,13 @@ Object.assign(TR, {
   qb_ais_tl_on: L('qosılǵan, bos', 'on, idle', 'yoqilgan, bo‘sh', 'включён, простаивает'),
   qb_ais_tl_w: L('soraw sheshken', 'solving questions', 'savol yechgan', 'решает вопросы'),
   qb_ais_tl_n: L('Hár 10 minut bir bólek, Tashkent waqtı. Bul jazıw 19-dekabr 2026-dan baslandı; onnan aldınǵı kúnlerde tek soraw tekserilgen waqıtlar kórinedi.', 'One block = 10 minutes, Tashkent time. This record began on 19 Dec 2026; earlier days only show the times when questions were checked.', 'Har 10 daqiqa bir bo‘lak, Toshkent vaqti. Bu yozuv 19-dekabr 2026 dan boshlandi; undan oldingi kunlarda faqat savol tekshirilgan vaqtlar ko‘rinadi.', 'Один блок = 10 минут, время Ташкента. Запись ведётся с 19 декабря 2026; за более ранние дни видно только время проверок.'),
+  // automatic retry at the thinking limit (bank-ai.js, sql/133)
+  qb_ai_rt: L('Shekke jetkenlerdi qaytadan', 'Retry at the thinking limit', 'Chegaraga yetganlarni qaytadan', 'Повтор при пределе рассуждения'),
+  qb_ai_rt_p: L('Model pikirlew shegine jetip, juwapsız toqtasa, soraw bir ret 1,5 ese úlken shek penen (eń kóbi 32 000) gezekke óz-ózinen qaytadı. Ekinshi ret te jetpese, «Juwap bermedi» bóliminde qaladı.',
+    'When the model reaches its thinking limit without an answer, the question goes back into the queue by itself once, with a 1.5× higher limit (at most 32,000). If it runs out again, it stays under "No answer".',
+    'Model fikrlash chegarasiga yetib, javobsiz to‘xtasa, savol bir marta 1,5 baravar katta chegara bilan (ko‘pi bilan 32 000) navbatga o‘zi qaytadi. Ikkinchi marta ham yetmasa, «Javob bermadi» bo‘limida qoladi.',
+    'Если модель упёрлась в предел рассуждения без ответа, вопрос сам один раз возвращается в очередь с пределом в 1,5 раза больше (не более 32 000). Если снова не хватит, он остаётся в «Без ответа».'),
+  qb_ai_rt_on: L('Óz-ózinen qaytadan beriw', 'Retry by itself', 'O‘zi qaytadan berish', 'Повторять автоматически'),
+  qb_ai_rt_is: L('Qaytadan: qosılǵan, 24 saatta {n}', 'Retry: on, {n} in 24 h', 'Qaytadan: yoqilgan, 24 soatda {n}', 'Повтор: вкл., за 24 ч {n}'),
+  qb_ai_rt_no: L('Qaytadan: óshik', 'Retry: off', 'Qaytadan: o‘chiq', 'Повтор: выкл.'),
 });
