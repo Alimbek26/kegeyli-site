@@ -44,6 +44,7 @@ window.__RPCFN = {
       daily: Array.from({ length: a.p_days }, (_, k) => ({ day: day(a.p_days - 1 - k), n: k * 3, agree: k * 2, differ: k, none: 0 })),
       progress: { usable: 420, checked: 200, answered: 180 },
       cost: { n: 200, out_tokens: 680000, in_chars: 120000, n_days: 120, out_days: 400000, in_days: 70000 } }; },
+  qb_ai_upcoming_stats: () => ({ tests: 2, questions: 150, checked: 120, open: 3, waiting: { 1: 30, 2: 200, 5: 40 } }),
   qb_ai_mine: () => [{ subject: 'ma', open: 9, cleared: 5, checked: 120, agree: 110, fixed: 1 }],
   qb_ai_list: (a) => { const k = a.p_kind === 'open' || a.p_kind === 'all' ? 'differ' : a.p_kind;
     if (a.p_offset >= 40) return []; return Array.from({ length: a.p_offset ? 10 : 30 }, (_, i) => row(i + 1 + a.p_offset, k)); },
@@ -111,6 +112,9 @@ with sync_playwright() as pw:
                    and p.locator('.qb-ai-c[data-id="73"] .qb-ai-wait').count() == 1 and p.locator('.qb-ai-oth b b').count() == 0, f'{L}: second opinion on the cards')
             expect(p.locator('[data-k=cleared]').count() == 1 and '5' in p.inner_text('[data-k=cleared]'), f'{L}: cleared filter')
             p.screenshot(path=f'{OUT}/ai-{lang}-{width}.png', full_page=width > 400)
+            # queue order line (sql/137)
+            up = p.inner_text('#aiUp') if p.locator('#aiUp').count() else ''
+            expect('120' in up and '150' in up and p.locator('#aiUp .qb-aip-chip').count() == 3 and p.locator('#aiUp .qb-aip-t.todo').count() == 1, f'{L}: coming tests line / order chips: {up!r}')
             # statistics: closed at first, loaded when opened
             expect(p.locator('#aiStatsD:not([open])').count() == 1 and not calls(p, 'qb_ai_stats'), f'{L}: statistics should start closed and unread')
             js_click(p, '#aiStatsD > summary'); p.wait_for_timeout(400); check(p, errs, f'stats {L}')

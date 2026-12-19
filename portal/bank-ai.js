@@ -2,6 +2,7 @@
 // Computers running Ollama answer bank questions through the bridge (_src/tools/ai-bridge/qb_bridge.py); the database compares with the key.
 // Admins: computers (add with a one-time code, pause, settings, models, restart, switch off), queue (add work, retry, empty), results.
 // Automatic retry at the thinking limit (sql/134): switch in the automatic check dialog.
+// Order of the queue (admins, sql/137): bank-ai-prio.js (AIP) fills #aiUp in the Queue card.
 // Statistics (admins): bank-ai-stats.js (AIS, sql/133), a closed box under the results card.
 // Subject teachers: only the review of their subjects ("fine" / "needs fixing"). Questions are read through qb_ai_list() only.
 let AI = { kind: 'open', subject: '', off: 0, rows: [], timer: 0, o: null, more: false };
@@ -25,6 +26,7 @@ async function viewAi() {
   $('aiSj').onchange = (e) => { AI.subject = e.target.value; viewAi().catch(fail); };
   if (ADMIN) aiAdminWire(v);
   if (ADMIN && typeof AIS !== 'undefined') AIS.wire();
+  if (ADMIN && typeof AIP !== 'undefined') AIP.mount($('aiUp'));
   hydrateIcons(v);
   // fresh numbers every 30 s while the tab is open, unless something is being read or typed
   AI.timer = setTimeout(() => { if (location.hash === '#ai' && !document.hidden && !v.querySelector('details[open]:not(.qb-ais-d)') && !v.querySelector('.qb-ais-d :focus') && !aiTyping() && !document.querySelector('dialog[open]')) viewAi().catch(() => {}); }, 30000);
@@ -78,7 +80,7 @@ function aiAdmin(o) {
   const subj = S.length ? `<div class="qb-ai-scroll"><table class="qb-ai-t"><thead><tr><th>${esc(t('qb_subject'))}</th><th>${esc(t('qb_ai_k_agree'))}</th><th>${esc(t('qb_ai_k_differ'))}</th><th>${esc(t('qb_ai_k_none'))}</th><th>${esc(t('qb_ai_k_open'))}</th><th>${esc(t('qb_ai_k_cleared'))}</th><th>${esc(t('qb_ai_fixed'))}</th><th>${esc(t('qb_ai_secs'))}</th></tr></thead><tbody>
       ${S.map(s => `<tr><td>${esc(sName(s.subject))}</td><td>${s.agree}</td><td class="${s.differ ? 'bad' : ''}">${s.differ}</td><td>${s.none}</td><td>${s.open}</td><td>${s.cleared ?? '—'}</td><td>${s.fixed}</td><td>${s.secs ?? '—'}</td></tr>`).join('')}</tbody></table></div>` : `<p class="muted">${esc(t('qb_ai_nor'))}</p>`;
   return `<div class="qb-ai-grid"><section class="card"><div class="qb-ai-h"><h2>${esc(t('qb_ai_machines'))}</h2><button type="button" class="btn sm ghost" id="aiAddW">${icon('plus', 15)} ${esc(t('qb_ai_addw'))}</button></div>${machines}</section>
-    <section class="card"><div class="qb-ai-h"><h2>${esc(t('qb_ai_queue'))}</h2><button type="button" class="btn sm" id="aiAddQ">${icon('plus', 15)} ${esc(t('qb_ai_addq'))}</button></div>${auto}${queue}${eta}</section></div>
+    <section class="card"><div class="qb-ai-h"><h2>${esc(t('qb_ai_queue'))}</h2><button type="button" class="btn sm" id="aiAddQ">${icon('plus', 15)} ${esc(t('qb_ai_addq'))}</button></div>${auto}${queue}${eta}<div id="aiUp"></div></section></div>
     <section class="card"><h2>${esc(t('qb_ai_results'))}</h2>${subj}</section>${typeof AIS !== 'undefined' ? AIS.html() : ''}`;
 }
 const aiModels = () => [...new Set((AI.o?.workers || []).flatMap(w => (w.info?.models || []).map(m => m.name)).concat((AI.o?.queue || []).map(q => q.model)))];

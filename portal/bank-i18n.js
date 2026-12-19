@@ -419,4 +419,14 @@ Object.assign(TR, {
   qb_ai_ws_stopped: L('toqtatıldı', 'stopped', 'to‘xtatildi', 'остановлен'),
   qb_ai_ws_crashed: L('model úlken bolıp, bet jabıldı', 'model too big, the page closed', 'model katta bo‘lib, sahifa yopildi', 'модель слишком большая, страница закрылась'),
   qb_ai_toobig: L('telefon ushın úlken: {m}', 'too big for the phone: {m}', 'telefon uchun katta: {m}', 'слишком большая для телефона: {m}'),
+  // order of the AI queue (bank-ai-prio.js, sql/137)
+  qb_aip_tests: L('Aldaǵı testler ({t}): {q} sorawdan {c} tekserildi', 'Coming tests ({t}): {c} of {q} questions checked', 'Kelgusi testlar ({t}): {q} ta savoldan {c} tasi tekshirildi', 'Предстоящие тесты ({t}): проверено {c} из {q} вопросов'),
+  qb_aip_open: L('{n} soraw adamdı kútip tur', '{n} waiting for a person', '{n} ta savol odamni kutmoqda', '{n} ждут человека'),
+  qb_aip_none: L('Aldaǵı test joq: kompyuter dáslep tastıyıqlanǵan, keyin májbúriy pán sorawların tekseredi.', 'No coming tests: the computer checks approved questions first, then the compulsory part.', 'Kelgusi test yo‘q: kompyuter avval tasdiqlangan, keyin majburiy fan savollarini tekshiradi.', 'Предстоящих тестов нет: компьютер сначала проверяет одобренные вопросы, потом обязательную часть.'),
+  qb_aip_order: L('Gezek tártibi:', 'Queue order:', 'Navbat tartibi:', 'Порядок очереди:'),
+  qb_aip_p1: L('aldaǵı test', 'coming test', 'kelgusi test', 'ближайший тест'),
+  qb_aip_p2: L('tastıyıqlanǵan, májbúriy', 'approved, compulsory', 'tasdiqlangan, majburiy', 'одобр., обязательные'),
+  qb_aip_p3: L('tastıyıqlanǵan, blok', 'approved, block', 'tasdiqlangan, blok', 'одобр., блок'),
+  qb_aip_p4: L('jobada, májbúriy', 'draft, compulsory', 'qoralama, majburiy', 'черновик, обязательные'),
+  qb_aip_p5: L('basqalar', 'other', 'boshqalar', 'остальные'),
 });

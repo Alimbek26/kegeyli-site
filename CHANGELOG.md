@@ -2,6 +2,16 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-19 (27): Question bank, AI check: the important questions first
+- The computers now take questions in order of how soon they matter, inside the model they are working on (the second-opinion work still comes first, as before): 1) questions in a paper test that is still to be sat (this school's tests not archived and held today or later, and tests of other schools), 2) approved compulsory-part questions, 3) other approved questions, 4) draft compulsory-part questions, 5) everything else; the oldest first inside each.
+- Questions of a coming test that no computer model has answered yet join the queue by themselves (batch "test"; with the automatic-check model, else the computer model used most recently; pictures and reading texts left out).
+- When a test is made, its questions move to the front at once. Approvals and tests that were sat are taken into account every 15 minutes.
+- New line at the bottom of the Queue card: "Coming tests (N): X of Y questions checked", and how many of them wait for a person; under it the waiting work per group. Green when every question of the coming tests is checked.
+- No change to the bridge program or to which model a computer runs. Phones (web: models) keep their own order.
+- Database: `portal/sql/137-ai-priority.sql` (column `qb_ai_jobs.prio`, trigger `qb_ai_prio_set`, statement triggers on `qx_booklets` / `gx_booklets`, pg_cron `qb-ai-prio`, functions `qb_ai_upcoming`, `qb_ai_prio_of`, `qb_ai_in_test`, `qb_ai_prio_refresh`, `qb_ai_upcoming_stats`; replaces `qb_ai_claim` of 135: re-run 137 after 135). Security test `portal/tests/rls/137-ai-priority.sql` (10 checks); `portal/tests/run.sh` now also runs 136 and 137.
+- Page: `portal/bank-ai-prio.js` (`AIP`, labels `qb_aip_*`, styles `qb-aip-`). Versions of the bank scripts raised together (`?v=20261219w`).
+- **How to check:** "JI tekseriwi" → Queue card: the coming-tests line and "Queue order". Make a test with questions not yet checked: within a minute the computer starts on them. Tests: `sh portal/tests/run.sh`, `python3 portal/tests/ui/check_bank_ai.py`.
+
 ## 2026-12-19 (26): AI check: the phone's "yes" no longer clears a question; phone answers read better
 - The iPhone's small model (`web:qwen2.5-1.5b`) is right only about half the time, so when it agrees with a key that is not proof: on a 4-option question it can land on a wrong key by luck. Now only a computer model agreeing clears a question; every question the phone checks (agree or not) goes to the second-opinion model too. A check of 39 phone results on 19 Dec 2026 found its 10 "the key is wrong" flags were all wrong (the keys were right).
 - The phone page now also understands replies that forget the "ANSWER: B" line and end with "the correct answer is B) 7". An "ANSWER:" line saying "none of the above" is still no answer. On the 67 saved phone replies this found 6 more answers and changed none of the others; those 6 saved results were corrected.
