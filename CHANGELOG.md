@@ -2,6 +2,13 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-20 (19): Admission strip at the top of every page, only in the admission season
+- A thin, calm (light amber) line above the header of every website page: "Admission 2027: applications 15 May – 4 June 2027" and a link to the admission page. It shows only in the admission season, from `ADM_STRIP_FROM` (15 April 2027) to the last day of applications; from the opening day it says "applications are open until 4 June". After the closing day it disappears by itself. Nothing was removed: the New Year and birthday banners stay as they are.
+- When `ADM_CONFIRMED` is False it adds "(expected)". Visitors can close it with ×; it stays closed for that visit only.
+- On phones it is one short line (dates + arrow).
+- Files: `_src/upcoming.py` (`ADM_STRIP_FROM`, `ST`, `adm_strip`; season dates next to `ADM_OPEN`/`ADM_CLOSE`), `_src/build.py` (page template), `_src/style.css` (`ast-` styles at the end).
+- **How to check:** before 15 April 2027 nothing shows. Add `?ast=1` to any page address (for example kegeyliqm.uz/en/?ast=1) to see the strip any day. Press × and open another page: it stays hidden until the tab is closed.
+
 ## 2026-12-20 (18): Portal menu becomes a left sidebar on wide screens
 - From 1100 px wide (most laptops and desktops) the portal menu is a column on the left instead of a row at the top with "More". The light look of redesign A: ivory column, navy for the open page, amber marker. Narrower screens keep the top bar with "More"; phones keep the bottom tab bar with its "Menu" sheet.
 - Each role's everyday pages come first, without a heading: admins Dashboard, Tasks, Students, Journal, Admin panel (the admin panel used to be last, so always under "More"); teachers Dashboard, Tasks, Journal, Students, Reports; students Dashboard, My school record, Journal, Tests, Chat. The same order is used in the top bar and the phone tab bar.

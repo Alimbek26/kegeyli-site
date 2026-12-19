@@ -1710,6 +1710,7 @@ screen.colorDepth:screen.pixelDepth))+";u"+escape(document.URL)+
 ";h"+escape(document.title.substring(0,150))+
 ";"+Math.random();</script><!--/LiveInternet-->
 <a class="skip" href="#main">{SKIPTXT[lang]}</a>
+{UPC.adm_strip(lang, LI[lang], href(lang, sub, lang, 'admission/'))}
 <header class="top">
   <div class="bar">
     <a class="brand" href="{home}" aria-label="{t['brand']}">
