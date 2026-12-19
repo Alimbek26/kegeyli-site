@@ -1,6 +1,7 @@
-"""AI check tab (bank.html#ai, bank-ai.js, sql/128) in headless Chrome with invented questions (the repository is public).
-Admin: machines (online / offline), queue with progress and time left, results by subject, the four filters, subject filter,
-cards with the key and the AI's pick, "key changed since", reasoning, "show more". A teacher has no AI tab and #ai shows the bank.
+"""AI check tab (bank.html#ai, bank-ai.js, sql/128 + 129) in headless Chrome with invented questions (the repository is public).
+Admin: computers (state, models, memory, last commands), add a computer (one-time code shown), settings (sent cleaned), pause, install a model,
+restart, switch off (asks first); queue: add work (subjects, status, model), retry without answer (bigger limit), empty (asks first);
+results; review list (open by default): "fine" and "needs fixing" with a note, undo. Subject teacher: own numbers + review only.
 4 languages, 360 px and 1280 px, no JS errors, no raw keys, question HTML escaped.
 Usage: python3 portal/tests/ui/check_bank_ai.py [output folder]"""
 import http.server, json, os, re, socketserver, sys, threading
@@ -14,18 +15,27 @@ RPC = """
 const SJ = ['ma', 'fiz', 'kim', 'bio', 'en', 'tar', 'geo', 'ona', 'uzb', 'rus', 'huq'];
 const row = (i, kind) => ({ id: 70 + i, model: 'sample-model:9b', worker: 'laptop-a', model_answer: kind === 'none' ? null : kind === 'agree' ? 1 : 2, bank_answer: 1,
   answer_now: i === 1 ? 3 : 1, agrees: kind === 'none' ? null : kind === 'agree', seconds: 50 + i, tokens: 1000 + i, checked_at: '2026-12-19T12:00:00Z',
-  status: 'ok', lang: 'uz', prompt: i + ' + ' + i + ' = ? <b>x</b>', options: ['1', '2', '<i>3</i>', '4'], image: null, subject: 'ma', pos: i, topic: 'Sample <u>topic</u>',
+  review: kind === 'reviewed' ? (i % 2 ? 'fix' : 'ok') : null, status: kind === 'reviewed' && i % 2 ? 'fix' : 'ok', note: 'JI: sample <b>note</b>',
+  lang: 'uz', prompt: i + ' + ' + i + ' = ? <b>x</b>', options: ['1', '2', '<i>3</i>', '4'], image: null, subject: 'ma', pos: i, topic: 'Sample <u>topic</u>',
   reply: 'thinking <script>x</script>... ANSWER: C' });
 window.__RPCFN = {
   qb_access: () => window.__ROLE === 'admin' ? SJ.map(s => ({ subject: s, lang: '' })) : [{ subject: 'ma', lang: '' }],
   qb_overview: () => [], qb_list: () => [],
-  qb_ai_overview: () => ({ now: '2026-12-19T12:10:00Z', bank: 500, last_hour: 60,
-    workers: [{ name: 'laptop-a', active: true, online: true, last_seen: '2026-12-19T12:09:50Z', taken: 3, done_24h: 120, tok_s: 57.2 },
-              { name: 'school-pc', active: true, online: false, last_seen: null, taken: 0, done_24h: 0, tok_s: null }],
+  qb_ai_overview: () => ({ now: '2026-12-19T12:10:00Z', last_hour: 60, bank: { ma: 300, fiz: 120 },
+    workers: [{ name: 'laptop-a', active: true, online: true, paused: false, enrol: false, last_seen: '2026-12-19T12:09:50Z', taken: 3, done_24h: 120, tok_s: 57.2,
+                settings: { workers: 3, hours: '18-07' }, info: { version: '2.0', ram_gb: 16, disk_free_gb: 80.5, ollama: true, models: [{ name: 'sample-model:9b', gb: 6.6 }, { name: 'other<b>:1</b>', gb: 9 }] },
+                commands: [{ id: 3, cmd: 'pull', arg: 'sample-model:14b', status: 'failed', result: 'no <b>space</b>', at: new Date().toISOString() }] },
+              { name: 'school-pc', active: true, online: false, paused: true, enrol: true, last_seen: null, taken: 0, done_24h: 0, tok_s: null, settings: {}, info: null, commands: [] },
+              { name: 'old-box', active: false, online: false, paused: false, enrol: false, last_seen: null, taken: 0, done_24h: 0, tok_s: null, settings: {}, info: null, commands: [] }],
     queue: [{ model: 'sample-model:9b', waiting: 240, taken: 3, done: 120, failed: 1 }],
-    subjects: [{ subject: 'ma', agree: 110, differ: 4, none: 6, secs: 61 }, { subject: 'fiz', agree: 0, differ: 0, none: 0, secs: null }] }),
-  qb_ai_list: (a) => { const k = a.p_kind === 'all' ? 'differ' : a.p_kind;
-    if (a.p_offset >= 40) return []; return Array.from({ length: a.p_offset ? 10 : 30 }, (_, i) => row(i + 1 + a.p_offset, k)); }
+    subjects: [{ subject: 'ma', agree: 110, differ: 4, none: 6, open: 9, fixed: 1, secs: 61 }, { subject: 'fiz', agree: 0, differ: 0, none: 0, open: 0, fixed: 0, secs: null }] }),
+  qb_ai_mine: () => [{ subject: 'ma', open: 9, checked: 120, agree: 110, fixed: 1 }],
+  qb_ai_list: (a) => { const k = a.p_kind === 'open' || a.p_kind === 'all' ? 'differ' : a.p_kind;
+    if (a.p_offset >= 40) return []; return Array.from({ length: a.p_offset ? 10 : 30 }, (_, i) => row(i + 1 + a.p_offset, k)); },
+  qb_ai_review: (a) => ({ review: a.p_action === 'undo' ? null : a.p_action }),
+  qb_ai_worker_add: (a) => ({ name: a.p_name, code: 'ABCDE23456', until: '2026-12-19T12:40:00Z' }),
+  qb_ai_worker_set: () => null, qb_ai_worker_off: () => null, qb_ai_command: () => 9,
+  qb_ai_queue: () => 250, qb_ai_retry: () => 6, qb_ai_cancel: () => 240
 };"""
 FAKE = open(os.path.join(HERE, 'fake-supabase.js'), encoding='utf-8').read()
 DATA = {'notifications': []}
@@ -53,13 +63,15 @@ def check(p, errs, label):
     sw = p.evaluate('document.documentElement.scrollWidth'); vw = p.evaluate('innerWidth')
     if sw > vw + 1: problems.append(f'{label}: page is {sw}px wide on a {vw}px screen')
     txt = p.evaluate('document.body.innerText + [...document.querySelectorAll("[placeholder],[title],[aria-label]")].map(e => (e.placeholder || "") + " " + e.title + " " + (e.getAttribute("aria-label") || "")).join(" ")')
-    raw = sorted(set(re.findall(r'\bqb_[a-z_]+\b', txt)))
+    raw = sorted(set(re.findall(r'\bqb_[a-z_]+\b', txt)) - {'qb_bridge'})   # qb_bridge.py = file name in the setup steps
     if raw: problems.append(f'{label}: untranslated keys {raw}')
-    if 'undefined' in txt or 'NaN' in txt: problems.append(f'{label}: "undefined" or "NaN" on the page')
-    if p.locator('#view .qb-q i:not([class]), #view .qb-q u, #view .qb-p b, #view script').count(): problems.append(f'{label}: HTML from a question was not escaped')
+    if 'undefined' in txt or 'NaN' in txt or '[object' in txt: problems.append(f'{label}: "undefined", "NaN" or an object on the page')
+    if p.locator('#view .qb-q i:not([class]), #view .qb-q u, #view .qb-p b, #view script, .qb-ai-facts b, .qb-ai-cmds b, .qb-ai-c p.muted b').count(): problems.append(f'{label}: HTML from the data was not escaped')
 def expect(c, m):
     if not c: problems.append(m)
 calls = lambda p, name: [c['a'] for c in (p.evaluate('window.__RPC') or []) if c['name'] == name]
+js_click = lambda p, sel: p.eval_on_selector(sel, 'e => e.click()')
+def dlg_ok(p): js_click(p, 'dialog.qb-dlg [data-ok]'); p.wait_for_timeout(300)
 
 with sync_playwright() as pw:
     br = pw.chromium.launch(**({'executable_path': os.environ['CHROME']} if os.environ.get('CHROME') else {}))
@@ -68,26 +80,63 @@ with sync_playwright() as pw:
             L = f'{lang} {width}'
             ctx, p, errs = open_page(br, lang, 'admin', width); check(p, errs, f'overview {L}')
             expect(p.locator('#tabs a').count() == 6 and p.locator('#tabs a.on').get_attribute('href') == '#ai', f'{L}: tabs for an admin')
-            expect(p.locator('.qb-ai-m').count() == 2 and p.locator('.qb-ai-dot.on').count() == 1, f'{L}: machines / online dots')
-            expect('57.2' in p.inner_text('#view') and '33%' in p.inner_text('#view'), f'{L}: speed or progress missing')
-            expect(p.locator('.qb-ai-grid p.muted.small').count() == 1 and '4' in p.inner_text('.qb-ai-grid p.muted.small'), f'{L}: time left (243 left at 60 an hour = 4 h)')
-            expect(p.locator('.qb-ai-t tbody tr').count() == 2 and p.locator('.qb-ai-t td.bad').count() == 1, f'{L}: subject table')
-            expect(p.locator('.qb-ai-c').count() == 30 and p.locator('.qb-ai-c >> nth=0').locator('li.ok').count() == 1 and p.locator('.qb-ai-c >> nth=0').locator('li.qb-sp-me').count() == 1, f'{L}: cards with key and pick')
-            expect(p.locator('.qb-ai-c >> nth=0').locator('.qb-fixn').count() == 1 and p.locator('.qb-ai-c >> nth=1').locator('.qb-fixn').count() == 0, f'{L}: "key changed" only on the first card')
-            expect(calls(p, 'qb_ai_list')[-1] == {'p_kind': 'differ', 'p_subject': None, 'p_limit': 30, 'p_offset': 0}, f'{L}: first list call {calls(p, "qb_ai_list")}')
+            expect(p.locator('.qb-ai-m').count() == 2 and p.locator('.qb-ai-dot.online').count() == 1 and p.locator('.qb-ai-dot.enrol').count() == 1, f'{L}: computers / states (switched-off one hidden)')
+            expect('57.2' in p.inner_text('#view') and '33%' in p.inner_text('#view') and '80.5' in p.inner_text('#view') and 'sample-model:14b' in p.inner_text('.qb-ai-cmds'), f'{L}: speed, progress, disk or commands missing')
+            expect(p.locator('.qb-ai-eta').count() == 1 and '4' in p.inner_text('.qb-ai-eta'), f'{L}: time left (243 left at 60 an hour = 4 h)')
+            expect(p.locator('.qb-ai-t tbody tr').count() == 2, f'{L}: subject table')
+            expect(calls(p, 'qb_ai_list')[-1] == {'p_kind': 'open', 'p_subject': None, 'p_limit': 30, 'p_offset': 0}, f'{L}: first list call {calls(p, "qb_ai_list")}')
+            expect(p.locator('.qb-ai-c').count() == 30 and p.locator('.qb-ai-c >> nth=0').locator('[data-rv]').count() == 2 and p.locator('.qb-ai-c >> nth=0').locator('.qb-fixn').count() == 1, f'{L}: review cards')
             p.screenshot(path=f'{OUT}/ai-{lang}-{width}.png', full_page=width > 400)
-            p.eval_on_selector('.qb-ai-r summary', 'e => e.click()'); p.wait_for_timeout(100)
-            expect('ANSWER: C' in p.inner_text('.qb-ai-r >> nth=0'), f'{L}: reasoning not shown')
-            p.eval_on_selector('#aiMore', 'e => e.click()'); p.wait_for_timeout(300); check(p, errs, f'more {L}')
-            expect(p.locator('.qb-ai-c').count() == 40 and calls(p, 'qb_ai_list')[-1]['p_offset'] == 30 and not p.locator('#aiMore').count(), f'{L}: show more')
-            p.eval_on_selector('[data-k=none]', 'e => e.click()'); p.wait_for_timeout(300); check(p, errs, f'no answer {L}')
-            expect(calls(p, 'qb_ai_list')[-1]['p_kind'] == 'none' and p.locator('.qb-ai-c li.qb-sp-me').count() == 0 and p.locator('[data-k=none].on').count() == 1, f'{L}: no-answer filter')
-            p.select_option('#aiSj', 'ma'); p.wait_for_timeout(300); check(p, errs, f'subject {L}')
-            expect(calls(p, 'qb_ai_list')[-1]['p_subject'] == 'ma', f'{L}: subject filter')
-            ctx.close()
+            # review: fine removes the card from the open list; needs fixing sends the note
+            js_click(p, '.qb-ai-c[data-id="71"] [data-rv=ok]'); p.wait_for_timeout(250)
+            expect(calls(p, 'qb_ai_review')[-1] == {'p_id': 71, 'p_model': 'sample-model:9b', 'p_action': 'ok', 'p_note': None} and not p.locator('.qb-ai-c[data-id="71"]').count(), f'{L}: fine {calls(p, "qb_ai_review")[-1:]}')
+            p.fill('.qb-ai-c[data-id="72"] .qb-ai-note', 'two right'); js_click(p, '.qb-ai-c[data-id="72"] [data-rv=fix]'); p.wait_for_timeout(250)
+            expect(calls(p, 'qb_ai_review')[-1]['p_note'] == 'two right' and calls(p, 'qb_ai_review')[-1]['p_action'] == 'fix', f'{L}: needs fixing {calls(p, "qb_ai_review")[-1:]}')
+            js_click(p, '.qb-ai-r summary'); p.wait_for_timeout(100); expect('ANSWER: C' in p.inner_text('.qb-ai-r >> nth=0'), f'{L}: reasoning')
+            js_click(p, '#aiMore'); p.wait_for_timeout(300); check(p, errs, f'more {L}')
+            expect(calls(p, 'qb_ai_list')[-1]['p_offset'] == 28, f'{L}: show more after two reviews asks from 28: {calls(p, "qb_ai_list")[-1]}')
+            # computers
+            js_click(p, '#aiAddW'); p.wait_for_timeout(200); p.fill('dialog.qb-dlg input[name=n]', 'Bad Name!'); dlg_ok(p)
+            expect(not calls(p, 'qb_ai_worker_add') and p.is_visible('dialog.qb-dlg .ask-err'), f'{L}: a bad computer name was sent')
+            p.fill('dialog.qb-dlg input[name=n]', 'school-pc2'); dlg_ok(p); p.wait_for_timeout(200); check(p, errs, f'code {L}')
+            expect(calls(p, 'qb_ai_worker_add')[-1] == {'p_name': 'school-pc2'} and 'ABCDE23456' in p.inner_text('#aiCode') and 'qb_bridge.py --setup ABCDE23456' in p.inner_text('dialog[open]'), f'{L}: one-time code not shown')
+            p.screenshot(path=f'{OUT}/code-{lang}-{width}.png'); js_click(p, 'dialog[open] [data-close]'); p.wait_for_timeout(200)
+            js_click(p, '[data-w="laptop-a"] [data-wa=set]'); p.wait_for_timeout(200)
+            p.fill('dialog.qb-dlg input[name=hours]', '25-99'); dlg_ok(p); expect(not calls(p, 'qb_ai_worker_set'), f'{L}: wrong hours were sent')
+            p.fill('dialog.qb-dlg input[name=hours]', '19-06'); p.fill('dialog.qb-dlg input[name=workers]', '2'); dlg_ok(p)
+            expect(calls(p, 'qb_ai_worker_set')[-1:] == [{'p_name': 'laptop-a', 'p_paused': None, 'p_settings': {'workers': '2', 'hours': '19-06', 'claim_batch': None, 'lease_hours': None}}], f'{L}: settings {calls(p, "qb_ai_worker_set")[-1:]}')
+            js_click(p, '[data-w="laptop-a"] [data-wa=pause]'); p.wait_for_timeout(250)
+            expect(calls(p, 'qb_ai_worker_set')[-1]['p_paused'] is True, f'{L}: pause')
+            js_click(p, '[data-w="laptop-a"] [data-wa=model]'); p.wait_for_timeout(200); p.fill('dialog.qb-dlg input[name=pull]', 'qwen3.5:14b'); dlg_ok(p)
+            expect(calls(p, 'qb_ai_command')[-1:] == [{'p_worker': 'laptop-a', 'p_cmd': 'pull', 'p_arg': 'qwen3.5:14b'}], f'{L}: install a model {calls(p, "qb_ai_command")[-1:]}')
+            js_click(p, '[data-w="laptop-a"] [data-wa=restart]'); p.wait_for_timeout(250)
+            expect(calls(p, 'qb_ai_command')[-1]['p_cmd'] == 'restart', f'{L}: restart')
+            js_click(p, '[data-w="school-pc"] [data-wa=off]'); p.wait_for_timeout(200); js_click(p, 'dialog.ask button[value="0"]'); p.wait_for_timeout(200)
+            expect(not calls(p, 'qb_ai_worker_off'), f'{L}: switched off without asking')
+            js_click(p, '[data-w="school-pc"] [data-wa=off]'); p.wait_for_timeout(200); js_click(p, 'dialog.ask button[value="1"]'); p.wait_for_timeout(250)
+            expect(calls(p, 'qb_ai_worker_off')[-1:] == [{'p_name': 'school-pc'}], f'{L}: switch off')
+            # queue
+            js_click(p, '#aiAddQ'); p.wait_for_timeout(200); check(p, errs, f'queue dialog {L}')
+            expect(p.locator('dialog.qb-dlg input[name=sj]').count() == 2, f'{L}: subjects in the queue dialog')
+            p.check('dialog.qb-dlg input[name=sj][value=fiz]'); p.select_option('dialog.qb-dlg select[name=st]', 'both'); p.fill('dialog.qb-dlg input[name=n]', '500'); dlg_ok(p)
+            expect(calls(p, 'qb_ai_queue')[-1:] == [{'p_model': 'sample-model:9b', 'p_subjects': ['ma', 'fiz'], 'p_status': ['ok', 'draft'], 'p_lang': None, 'p_limit': 500, 'p_max_tokens': 12000, 'p_redo': False}], f'{L}: queue {calls(p, "qb_ai_queue")[-1:]}')
+            js_click(p, '[data-qa=none]'); p.wait_for_timeout(200); dlg_ok(p)
+            expect(calls(p, 'qb_ai_retry')[-1:] == [{'p_kind': 'none', 'p_model': 'sample-model:9b', 'p_max_tokens': 20000}], f'{L}: retry {calls(p, "qb_ai_retry")[-1:]}')
+            js_click(p, '[data-qa=cancel]'); p.wait_for_timeout(200); js_click(p, 'dialog.ask button[value="1"]'); p.wait_for_timeout(250)
+            expect(calls(p, 'qb_ai_cancel')[-1:] == [{'p_model': 'sample-model:9b'}], f'{L}: empty the queue')
+            # reviewed list: undo
+            js_click(p, '[data-k=reviewed]'); p.wait_for_timeout(300); check(p, errs, f'reviewed {L}')
+            expect(p.locator('[data-rv=undo]').count() == 30 and p.locator('[data-rv=fix]').count() == 0, f'{L}: reviewed cards')
+            js_click(p, '.qb-ai-c [data-rv=undo]'); p.wait_for_timeout(250)
+            expect(calls(p, 'qb_ai_review')[-1]['p_action'] == 'undo', f'{L}: undo')
+            p.select_option('#aiSj', 'ma'); p.wait_for_timeout(300); expect(calls(p, 'qb_ai_list')[-1]['p_subject'] == 'ma', f'{L}: subject filter')
+            check(p, errs, f'end {L}'); ctx.close()
         ctx, p, errs = open_page(br, lang, 'teacher', 360); check(p, errs, f'teacher {lang}')
-        expect(p.locator('#tabs a').count() == 2 and not calls(p, 'qb_ai_overview'), f'{lang}: a teacher reached the AI tab')
-        ctx.close()
+        expect(p.locator('#tabs a').count() == 3 and not calls(p, 'qb_ai_overview') and calls(p, 'qb_ai_mine'), f'{lang}: teacher tabs / calls')
+        expect(not p.locator('#aiAddW, #aiAddQ, [data-wa], [data-k=agree]').count() and p.locator('.qb-ai-t tbody tr').count() == 1, f'{lang}: a teacher sees admin controls')
+        js_click(p, '.qb-ai-c [data-rv=ok]'); p.wait_for_timeout(250)
+        expect(len(calls(p, 'qb_ai_review')) == 1, f'{lang}: a teacher cannot review')
+        p.screenshot(path=f'{OUT}/teacher-{lang}.png'); ctx.close()
     br.close()
 srv.shutdown()
 print('\n'.join(problems) if problems else 'PASS'); sys.exit(1 if problems else 0)

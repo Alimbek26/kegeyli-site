@@ -1,0 +1,7 @@
+bridge_config.json
+bridge_config.json.tmp
+bridge.log*
+bridge-errors.log
+bridge_alive.txt
+inbox/
+outbox/
