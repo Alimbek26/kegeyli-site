@@ -2,7 +2,8 @@
 # Starts qb_bridge.py by itself at every login on a Mac and restarts it if it stops. Run once, from the folder that holds qb_bridge.py:
 #   sh install-mac.sh            (install or update)
 #   sh install-mac.sh remove     (stop and remove)
-# It also asks Ollama to solve 3 questions at once (OLLAMA_NUM_PARALLEL=3) after every login: quit and reopen Ollama once after installing.
+# It also asks Ollama to work on 1 question at a time (OLLAMA_NUM_PARALLEL=1) after every login: quit and reopen Ollama once after installing.
+# (3 at once on a 16 GB Mac filled the memory: each answer took 3-15 minutes and many ran out of tokens; see CHANGELOG 2026-12-19 (33).)
 set -e
 DIR=$(cd "$(dirname "$0")" && pwd)
 LA="$HOME/Library/LaunchAgents"; B="$LA/uz.kegeyliqm.aibridge.plist"; E="$LA/uz.kegeyliqm.ollamaenv.plist"
@@ -30,11 +31,12 @@ cat > "$E" <<EOF
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0"><dict>
   <key>Label</key><string>uz.kegeyliqm.ollamaenv</string>
-  <key>ProgramArguments</key><array><string>/bin/launchctl</string><string>setenv</string><string>OLLAMA_NUM_PARALLEL</string><string>3</string></array>
+  <key>ProgramArguments</key><array><string>/bin/launchctl</string><string>setenv</string><string>OLLAMA_NUM_PARALLEL</string><string>1</string></array>
   <key>RunAtLoad</key><true/>
 </dict></plist>
 EOF
 launchctl load "$E"; launchctl load "$B"
 echo "Installed. The bridge runs now and after every login. Log: $DIR/bridge.log"
-echo "Quit Ollama (menu bar) and open it again once, so it solves 3 questions at once."
+launchctl setenv OLLAMA_NUM_PARALLEL 1
+echo "Quit Ollama (menu bar) and open it again once, so it works on 1 question at a time."
 echo "Stop for good:  sh install-mac.sh remove      Pause: in the portal (Question bank -> AI check)."

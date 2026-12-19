@@ -2,6 +2,12 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-19 (33): AI check computers work on 1 question at a time
+- On the 16 GB MacBook, Ollama was set to keep 3 answers going at once (`OLLAMA_NUM_PARALLEL=3`). Together with the model this filled the memory (yellow/red pressure, swap): answers took 3-15 minutes and several ran out of their thinking limit with no answer.
+- The installers now set Ollama to 1 at a time: `install-mac.sh` (`OLLAMA_NUM_PARALLEL=1`, also set at once with `launchctl setenv`) and `install-windows.bat` (`PAR=1`, was 2). The bridge's own default is now 1 job at a time too (the portal setting still wins); the MacBook's portal setting was changed to 1 the same evening.
+- Do not run phi4-reasoning by hand while the AI check is working: the two models do not fit in 16 GB together. Pause first.
+- **How to check:** on the Mac, run `sh install-mac.sh` again in the bridge folder, quit and reopen Ollama, unpause: `ollama ps` shows qwen3.5:9b at about 7-8 GB, 100% GPU, and Activity Monitor shows no swap growing. Test: `python3 _src/tools/ai-bridge/test_bridge.py`.
+
 ## 2026-12-19 (32): AI check: Pause and "Empty the queue" really stop a computer
 - Before, a computer kept the jobs it had already taken (up to 30) and went on solving them while paused; emptying the queue removed only jobs nobody had taken, so the computer kept working for hours and its answers were then rejected.
 - Now Pause stops the answer being worked out at once and gives the computer's taken jobs back to the queue (not counted as a try). "Empty the queue" removes taken jobs too, and the computer drops them at its next check-in (within ~20 s). The empty-queue button also shows when jobs are only taken.

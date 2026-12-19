@@ -27,7 +27,7 @@ DEFAULTS = {  # public values (the portal's own address and public key), safe to
     "supabase_url": "https://giktgjvhfsijthmogjna.supabase.co",
     "publishable_key": "sb_publishable_55v3uGbSlNkHDqIPPPzdPw_qrMfp_tp",
     "ollama_url": "http://localhost:11434",
-    "workers": 3, "claim_batch": 30, "lease_hours": 6, "hours": "",
+    "workers": 1, "claim_batch": 30, "lease_hours": 6, "hours": "",
 }
 INBOX, OUTBOX = os.path.join(HERE, "inbox"), os.path.join(HERE, "outbox")
 LETTERS = "ABCDEFGH"

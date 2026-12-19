@@ -2,10 +2,10 @@
 rem Starts qb_bridge.py by itself at every logon on Windows (no window). Run once, from the folder that holds qb_bridge.py:
 rem   install-windows.bat           (install or update)
 rem   install-windows.bat remove    (stop and remove)
-rem It also tells Ollama to solve OLLAMA_NUM_PARALLEL questions at once (2 by default: change below for a strong computer).
+rem It also tells Ollama to solve OLLAMA_NUM_PARALLEL questions at once (1 by default: more fills the memory of a 16 GB computer).
 setlocal
 set DIR=%~dp0
-set PAR=2
+set PAR=1
 if /I "%1"=="remove" (
   schtasks /delete /tn "Kegeyli AI bridge" /f
   taskkill /f /fi "WINDOWTITLE eq qb_bridge*" >nul 2>&1
