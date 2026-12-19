@@ -138,6 +138,7 @@ TL = {
 }
 TOP = ("director", "dep_edu", "dep_spirit", "dep_econ")
 import extra as EX
+import admwhy as AWY
 import ielts as IE
 import abroad as AB
 import hungary as HU
@@ -952,6 +953,12 @@ def seal(k):
             f'<circle cx="24" cy="24" r="17.5" class="s2"/><text x="24" y="{24 + fs * .36:.1f}" text-anchor="middle" font-size="{fs}">{ab}</text></svg></span>')
 GCLS = ("Hár bir klasstıń pitkeriwshileri, olardıń profilleri hám sertifikatları.", "See each class’s graduates, their profiles and certificates.", "Har bir sinf bitiruvchilari, ularning profillari va sertifikatlari.", "Выпускники каждого года, их профили и сертификаты.")
 
+def _grad_n():
+    """Graduates, those at universities and the number of universities: the same counting as on the graduates page."""
+    allp = [k for v in G.PLACED.values() for k, _ in v]; uni = [k for k in allp if G.INST[k][5] != "college"]
+    return {"n": sum(n for _, n in G.YEARS), "u": len(uni), "ins": len(set(uni))}
+
+
 def grad_body(lang, i):
     tot = sum(n for _, n in G.YEARS); allp = [x for v in G.PLACED.values() for x in v]; pl = len(allp)
     dec = lambda v: f"{v:.1f}".replace(".", "," if lang != "en" else ".")
@@ -1433,7 +1440,7 @@ def page(lang, sub=""):
         elif sub == "ielts/":
             inner = AB.tabs(sub, lang, i, lambda k: href(lang, sub, lang, k)) + ACH.ielts_banner(i, href(lang, sub, lang, "achievements/ielts/")) + IE.body(lang, i)
         elif sub in ("admission/", "parents/", "documents/"):
-            inner = (UPC.adm_page_block(lang) if sub == "admission/" else "") + (PPS.banner(i, href(lang, sub, lang, PPS.SUB)) if sub == "parents/" else "") + EX.body(sub, lang, i, t, ROOT, {"BELLS": BELLS, "href_tt": href(lang, sub, lang, "timetable/"), "href_pol": href(lang, sub, lang, POL.SUB) + "#privacy", "href_cn": href(lang, sub, lang, "canteen/not-allowed/"), "cn": CN.NAMES["canteen/not-allowed/"][i], "cnd": CN.X["hero_h"][i], "tt": TT_TXT["title"][i], "href_gr": href(lang, sub, lang, "graduates/"), "gr": GT["title"][i],
+            inner = (UPC.adm_page_block(lang, AWY.why(i, {**_grad_n(), "th": sum(1 for x in TEACHERS if x[2] == "high"), "tn": len(TEACHERS), "grad": href(lang, sub, lang, "graduates/")})) if sub == "admission/" else "") + (PPS.banner(i, href(lang, sub, lang, PPS.SUB)) if sub == "parents/" else "") + EX.body(sub, lang, i, t, ROOT, {"VIDEO": VIDEO_ID, "SB": (SB_URL, SB_KEY), "tour": href(lang, sub, lang, "about/") + "#tour", "BELLS": BELLS, "href_tt": href(lang, sub, lang, "timetable/"), "href_pol": href(lang, sub, lang, POL.SUB) + "#privacy", "href_cn": href(lang, sub, lang, "canteen/not-allowed/"), "cn": CN.NAMES["canteen/not-allowed/"][i], "cnd": CN.X["hero_h"][i], "tt": TT_TXT["title"][i], "href_gr": href(lang, sub, lang, "graduates/"), "gr": GT["title"][i],
                                                     "TG": TG, "PHONE": PHONE, "PHONE_TXT": PHONE_TXT, "EMAIL": EMAIL, "MAP": MAP, "KEY": WEB3FORMS_KEY, "FX": FORM_X[lang]})
         elif sub == "about/":
             inner = AU.body(i, up, t, {**{k: href(lang, sub, lang, k) for k, _ in AU.GO}, "history/": href(lang, sub, lang, "history/"), "gallery/": href(lang, sub, lang, "gallery/")})
@@ -1705,6 +1712,7 @@ screen.colorDepth:screen.pixelDepth))+";u"+escape(document.URL)+
     <script>(function(){{var bs=document.querySelectorAll('.ngb');function close(x){{bs.forEach(function(b){{if(b!==x){{b.setAttribute('aria-expanded','false');b.nextElementSibling.hidden=true}}}})}}
     bs.forEach(function(b){{b.addEventListener('click',function(e){{e.stopPropagation();var o=b.getAttribute('aria-expanded')==='true';close(b);b.setAttribute('aria-expanded',!o);b.nextElementSibling.hidden=o}})}});
     document.addEventListener('click',function(e){{if(!e.target.closest('.ng'))close()}});document.addEventListener('keydown',function(e){{if(e.key==='Escape')close()}})}})();</script>
+    <script>{HDCUT}</script>
   </div>
   {BL.strip(LI[lang], BELLS, href(lang, sub, lang, 'timetable/') + '#bellh', ANN.bar_items(LI[lang], lambda k: href(lang, sub, lang, k)))}
 </header>
@@ -1803,6 +1811,16 @@ VIDEO_TXT = {
     "h": ("Mektebimiz haqqında pikirler", "What people say about our school", "Maktabimiz haqida fikrlar", "Что говорят о нашей школе"),
     "p": ("Videonı kóriw ushın túymeni basıń.", "Press play to watch the video.", "Videoni ko‘rish uchun tugmani bosing.", "Нажмите на кнопку, чтобы посмотреть видео."),
 }
+
+# Phones: scrolling down slides the school name and language row out of sight, only the menu row stays; scrolling up brings them back.
+# The header moves with its sticky "top" (style.css, .hdcut), so the page itself never jumps.
+HDCUT = ("(function(){var h=document.querySelector('header.top'),m=h&&h.querySelector('.menu');if(!m||!window.matchMedia)return;"
+         "var q=matchMedia('(max-width:600px)'),y0=scrollY,on=false,w=false;"
+         "function set(v){if(v===on)return;on=v;if(v)document.documentElement.style.setProperty('--hdcut',Math.max(0,m.offsetTop-6)+'px');h.classList.toggle('hdcut',v)}"
+         "function f(){w=false;var y=Math.max(0,scrollY),d=y-y0;if(!q.matches||y<120||h.querySelector('.acpop:not([hidden])')){set(false);y0=y;return}"
+         "if(Math.abs(d)<(d>0?12:24))return;set(d>0);y0=y}"
+         "addEventListener('scroll',function(){if(!w){w=true;requestAnimationFrame(f)}},{passive:true});"
+         "h.addEventListener('focusin',function(e){if(!m.contains(e.target))set(false)})})();")
 
 THEMETXT = {"kaa": "Jaqtı yamasa qarańǵı tema", "en": "Light or dark theme", "uz": "Yorug‘ yoki qorong‘i mavzu", "ru": "Светлая или тёмная тема"}
 SKIPTXT = {"kaa": "Tiykarǵı mazmunǵa ótiw", "en": "Skip to main content", "uz": "Asosiy mazmunga o‘tish", "ru": "Перейти к основному содержанию"}

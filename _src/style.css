@@ -1248,6 +1248,9 @@ section.plsec:not(.card){padding:0!important}
 /* phones: each menu button as wide as its own name needs (with five equal ones the longest name did not fit) */
 @media(max-width:480px){.menu ul{grid-template-columns:repeat(5,auto);gap:2px}.ngb{padding:6px 1px}}
 @media(max-width:345px){.ngb{font-size:10.5px}}
+/* phones: only the menu row stays while scrolling down (HDCUT in build.py) */
+@media(max-width:600px){header.top{transition:top .22s ease}header.top.hdcut{top:calc(-1*var(--hdcut,0px))}.hu-nav{transition:top .22s ease}body:has(header.top.hdcut) .hu-nav{top:calc(var(--hu-top,64px) - var(--hdcut,0px))}}
+@media(prefers-reduced-motion:reduce){header.top{transition:none}}
 /* while a menu is open, the snow (newyear.py) and fireworks (birthdays.py) go behind the header (its z-index is 5) */
 body:has(.ngb[aria-expanded=true]) :is(.ny-cv,.hbd-cv),body:has(.acpop:not([hidden])) :is(.ny-cv,.hbd-cv){z-index:4}
 /* menu with small headings (NAVSEC in build.py) */
@@ -2226,7 +2229,18 @@ a.tpchip{color:#fff!important;background:rgba(255,255,255,.16)!important;border:
 .admclosed{margin:0 0 12px}
 .admcd .btns{display:flex;flex-wrap:wrap;gap:8px}
 .admcd .btn.p{background:#fbbf24;color:#422006;border-color:#fbbf24}.admcd .btn.s{background:transparent;color:#fff;border-color:rgba(255,255,255,.55)}
-.admpage{max-width:640px;margin:0 0 26px}
+.admpage{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));gap:20px;align-items:stretch;margin:0 0 26px}
+/* admission page: why our school, opinions, come and see (admwhy.py) */
+.awy{padding:clamp(18px,2.4vw,28px)!important;display:flex;flex-direction:column;gap:14px}.awy h2,.awy-2 h2{margin:0;font-size:clamp(20px,2.2vw,26px)}
+.awy ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:16px 18px}.awy li{display:flex;flex-direction:column;gap:4px;min-width:0;padding-top:10px;border-top:2px solid var(--line)}
+.awy li b{font:700 clamp(21px,2.3vw,30px)/1.1 Unbounded,Inter,sans-serif;color:var(--teal);overflow-wrap:anywhere}.awy li span{font-size:14.5px;line-height:1.4;color:var(--soft)}
+.awy-l{margin-top:auto;font-weight:600;color:var(--teal)}
+.awy-2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:20px;margin-top:34px}.awy-2>section{padding:clamp(18px,2.4vw,26px)!important;display:flex;flex-direction:column;gap:14px;min-width:0}
+.awy-b{display:flex;gap:clamp(16px,3vw,34px);align-items:center;margin-top:34px;padding:clamp(18px,2.4vw,26px)!important}.awy-b img{width:clamp(96px,16vw,170px);height:auto;flex:none;border-radius:8px;box-shadow:0 10px 26px rgba(5,40,55,.22)}.awy-b div{min-width:0}.awy-b h2{margin:0;font-size:clamp(20px,2.2vw,26px)}.awy-b p{margin:10px 0 16px;max-width:62ch}.awy-b .btn{display:inline-flex;max-width:100%;white-space:normal;text-align:center}
+.awy-s p{margin:0}.awy-s .btns{margin-top:auto}
+.awy-v button,.awy-v iframe{width:100%;aspect-ratio:16/9;border:0;border-radius:16px}.awy-v button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:#0b4d63;color:#fff;font:600 16px Inter,sans-serif;cursor:pointer}
+.awy-v button svg{padding:14px;box-sizing:content-box;border-radius:50%;background:#a3202e}.awy-v button:hover{background:#0b5f78}
+.afdone{display:grid;gap:6px;padding:16px 18px;border-radius:14px;border:2px solid #2f8f5b;background:color-mix(in srgb,#2f8f5b 10%,var(--card));color:var(--ink)}.afdone strong{font:700 26px/1.2 ui-monospace,Menlo,monospace;letter-spacing:.08em}
 @media(max-width:860px){.upgrid{grid-template-columns:1fr}}
 @media(max-width:420px){.admunits{gap:6px}.admunits div{padding:10px 2px 8px}}
 .upcard .uplist{padding:0;margin:0}.upcard .uplist li{margin:0}

@@ -158,6 +158,6 @@ u.m.textContent=p(Math.floor(s%3600/60));u.s.textContent=p(s%60)}
 tick();setInterval(tick,1000)})})();</script>"""
 
 
-def adm_page_block(lang):
+def adm_page_block(lang, side=""):
     i = CAL.LANGS.index(lang)
-    return f'<div class="admpage">{adm_card(lang, i)}</div>' + ADM_JS
+    return f'<div class="admpage">{adm_card(lang, i)}{side}</div>' + ADM_JS

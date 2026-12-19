@@ -502,6 +502,7 @@ function navHtml(active, profile) {
   if (staff && FEATURES.pedkenes) items.push(['pedkenes.html', 'megaphone', 'pk_title']);   // pedagogical council (sql/94)
   if (profile && profile.role === 'admin' && FEATURES.orders) items.push(['orders.html', 'certDoc', 'or_title']);   // orders of the director (sql/103)
   if (profile && profile.role === 'admin' && FEATURES.spravka) items.push(['spravka.html', 'idcard', 'spv_title']);   // proof of study or work (sql/109), admins only
+  if (profile && profile.role === 'admin' && FEATURES.admission) items.push(['admission.html', 'send', 'ik_title']);   // admission requests from the website form (sql/146), admins only
   if (profile && profile.role === 'admin' && FEATURES.bank) items.push(['bank.html', 'article', 'qb_title']);   // question bank for the DTM paper tests (sql/110)
   if (profile && profile.role === 'admin' && FEATURES.storage) items.push(['storage.html', 'chart', 'sm_title']);   // storage dashboard: GitHub, Supabase, R2, Oracle (sql/145), admins only
   if (FEATURES.lessons) items.push(['learn.html', 'play', 'lessons']);
@@ -575,7 +576,7 @@ const NAV_GROUPS = [
   ['nav_g_student', 'users', ['students.html', 'student.html', 'certs.html', 'cert-desk.html', 'portfolio.html', 'psych.html']],
   ['nav_g_uni', 'globe', ['universities.html', 'letters.html', 'counsel.html']],
   ['nav_g_talk', 'chats', ['chat.html', 'forum.html', 'blog.html', 'articles.html']],
-  ['nav_g_manage', 'shield', ['tasks.html', 'reports.html', 'pedkenes.html', 'orders.html', 'spravka.html', 'observe.html', 'seminars.html', 'teachers.html', 'workers.html', 'files.html', 'storage.html', 'admin.html']]
+  ['nav_g_manage', 'shield', ['tasks.html', 'reports.html', 'pedkenes.html', 'orders.html', 'spravka.html', 'admission.html', 'observe.html', 'seminars.html', 'teachers.html', 'workers.html', 'files.html', 'storage.html', 'admin.html']]
 ];
 // Menu links -> [{ key, ic, links }], empty groups left out. Students have no management pages: their last group is called "School".
 function navGroups(links) {
@@ -695,6 +696,7 @@ const FEATURES = {
   counsel: true,         // meetings with the school counsellor (sql/64, counsel.html)
   observe: true,         // lesson observations (sql/53, observe.html)
   pedkenes: true,        // pedagogical council: meetings, votes, minutes (sql/94, pedkenes.html)
+  admission: true,       // admission requests from the website form (sql/146, admission.html; admins only)
   spravka: true,         // maǵlıwmatnama: proof of study or work, register, QR check (sql/109, spravka.html; admins only)
   orders: true,          // orders: class transfer, register, QR check (sql/103, orders.html; admins only)
   seminars: true,        // teachers' seminars: schedule, attendance, totals (sql/101, seminars.html)
@@ -755,7 +757,7 @@ function pageNavKey(p) {
   const f = (location.pathname.split('/').pop() || 'dashboard.html').replace('.html', '');
   return ({ dashboard: 'dashboard', tasks: 'tk_title', reports: 'rp_title', report: 'rp_title', students: 'students',
     student: isStaff(p) ? 'students' : 'sp_my', forum: 'forum', teachers: 'te_title', teacher: 'te_title', workers: 'wk_menu',
-    worker: 'wk_menu', files: 'fl_title', admin: 'admin', learn: 'lessons', universities: 'un_title', letters: 'lt_title', certs: 'ct_title', library: 'lb_title', psych: 'py_title', observe: 'ob_title', tests: 'tp_title', bank: 'qb_title', pedkenes: 'pk_title', orders: 'or_title', spravka: 'spv_title', seminars: 'sem_title' })[f] || '';
+    worker: 'wk_menu', files: 'fl_title', admin: 'admin', learn: 'lessons', universities: 'un_title', letters: 'lt_title', certs: 'ct_title', library: 'lb_title', psych: 'py_title', observe: 'ob_title', tests: 'tp_title', bank: 'qb_title', pedkenes: 'pk_title', orders: 'or_title', spravka: 'spv_title', admission: 'ik_title', seminars: 'sem_title' })[f] || '';
 }
 (function instantHeader() {
   const nav = document.getElementById('nav');
@@ -804,7 +806,7 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden && do
 
 /* ---------- Numbers in the menu: work that is waiting for this person (sql/95 menu_counts; staff only) ---------- */
 // The number goes down when the work is done, not when a notice is read. MENU_N is declared near the top (the menu is drawn early).
-const MENU_AT = { 'absence-desk.html': 'absence', 'portfolio.html': 'portfolio', 'cert-desk.html': 'certs', 'tests.html': 'tests', 'reports.html': 'reports', 'admin.html': 'accounts' };
+const MENU_AT = { 'absence-desk.html': 'absence', 'portfolio.html': 'portfolio', 'cert-desk.html': 'certs', 'tests.html': 'tests', 'reports.html': 'reports', 'admin.html': 'accounts', 'admission.html': 'admission' };
 const menuN = (a) => MENU_N[MENU_AT[a.getAttribute('href')]] || 0;
 function putMenuN(a) {
   const n = menuN(a);
@@ -835,7 +837,7 @@ let MENU_S = null;
 function menuCountsSoon() { clearTimeout(MENU_S); MENU_S = setTimeout(() => menuCounts().catch(() => {}), 300); }
 document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - MENU_AT_MS > 15000) menuCountsSoon(); });
 // After an action that finishes waiting work, the numbers are read again
-const MENU_WORK = ['abs_desk', 'cert_desk', 'portfolio_review', 'portfolio_save', 'portfolio_delete', 'tp_review_set', 'tp_review_save', 'report_review'];
+const MENU_WORK = ['abs_desk', 'ik_desk', 'cert_desk', 'portfolio_review', 'portfolio_save', 'portfolio_delete', 'tp_review_set', 'tp_review_save', 'report_review'];
 (() => {
   const rpc = sb.rpc.bind(sb);
   sb.rpc = (name, args, ...rest) => {

@@ -91,25 +91,46 @@ AF = {
  "msg": ("Qosımsha xabar (ixtiyariy)", "Additional message (optional)", "Qo‘shimcha xabar (ixtiyoriy)", "Дополнительное сообщение (необязательно)"),
  "send": ("Arzanı jiberiw", "Send request", "Arizani yuborish", "Отправить заявку"),
  "need": ("Atı-jóni hám telefon nomerin hám klassın kiritiń.", "Please enter the name, phone number and grade.", "Ism, telefon raqami va sinfni kiriting.", "Укажите ФИО, телефон и класс."),
+ "e_phone": ("Telefon nomerin tolıq jazıń, mısalı +998 90 123 45 67.", "Please write the full phone number, for example +998 90 123 45 67.", "Telefon raqamini to‘liq yozing, masalan +998 90 123 45 67.", "Укажите номер телефона полностью, например +998 90 123 45 67."),
+ "e_limit": ("Búgin bul nomerden kóp arza jiberildi. Iltimas, mektepke qońıraw qılıń.", "Too many requests were sent today. Please call the school.", "Bugun juda ko‘p ariza yuborildi. Iltimos, maktabga qo‘ng‘iroq qiling.", "Сегодня отправлено слишком много заявок. Пожалуйста, позвоните в школу."),
+ "done": ("Raxmet! Arzańız mektepke jetti.", "Thank you! The school has received your request.", "Rahmat! Arizangiz maktabga yetib keldi.", "Спасибо! Школа получила вашу заявку."),
+ "code": ("Bul — arzańızdıń kodı. Onı jazıp alıń hám mektepke qońıraw qılǵanda aytıń.", "This is the code of your request. Write it down and say it when you call the school.", "Bu — arizangiz kodi. Uni yozib oling va maktabga qo‘ng‘iroq qilganda ayting.", "Это код вашей заявки. Запишите его и назовите, когда будете звонить в школу."),
 }
 def apply_form(i, ctx):
+    """The request goes into the list in the portal (ik_send, portal/sql/146) and, as before, to the school's e-mail. One of the two is enough for "sent"."""
     opts = "".join(f'<option value="{g}">{g}</option>' for g in range(5, 12))
     note = AF["note"][i].format(a='<a href="https://ariza.piima.uz" rel="noopener">ariza.piima.uz</a>')
     import json
-    fx = json.dumps(ctx["FX"], ensure_ascii=False); need = json.dumps(AF["need"][i], ensure_ascii=False)
+    cfg = json.dumps({"fx": ctx["FX"], "need": AF["need"][i], "phone": AF["e_phone"][i], "limit": AF["e_limit"][i], "done": AF["done"][i], "code": AF["code"][i],
+                      "key": ctx["KEY"], "sb": ctx["SB"], "mail": ctx["EMAIL"], "lang": ["kaa", "en", "uz", "ru"][i]}, ensure_ascii=False).replace("</", "<\\/")
     return (f'<form id="af" class="card aform" novalidate><h2>{AF["h"][i]}</h2><p>{AF["p"][i]}</p><p class="anote">{note}</p>'
-            f'<label for="an">{AF["name"][i]}</label><input id="an" autocomplete="name" required>'
-            f'<label for="ap">{AF["phone"][i]}</label><input id="ap" type="tel" autocomplete="tel" placeholder="+998 90 123 45 67" required>'
+            f'<label for="an">{AF["name"][i]}</label><input id="an" autocomplete="off" maxlength="100" required>'
+            f'<label for="ap">{AF["phone"][i]}</label><input id="ap" type="tel" autocomplete="tel" maxlength="24" placeholder="+998 90 123 45 67" required>'
             f'<label for="ag">{AF["grade"][i]}</label><select id="ag" required><option value="">{AF["pick"][i]}</option>{opts}</select>'
-            f'<label for="am">{AF["msg"][i]}</label><textarea id="am" rows="4"></textarea>'
+            f'<label for="am">{AF["msg"][i]}</label><textarea id="am" rows="4" maxlength="1000"></textarea>'
             f'<input type="checkbox" id="abot" tabindex="-1" autocomplete="off" style="display:none" aria-hidden="true">'
-            f'<button type="submit" class="btn p">{AF["send"][i]}</button><p id="aok" role="status"></p>{__import__("privacy_note").note(["kaa","en","uz","ru"][i], ctx.get("href_pol", "#"))}</form>'
-            f'<script>(function(){{var f=document.getElementById("af");if(!f)return;var FX={fx},KEY={json.dumps(ctx["KEY"])},ok=document.getElementById("aok");'
-            f'f.addEventListener("submit",async function(e){{e.preventDefault();if(document.getElementById("abot").checked)return;'
-            f'var n=f.an.value.trim(),p=f.ap.value.trim(),g=f.ag.value,m=f.am.value.trim();if(!n||!p||!g){{ok.textContent={need};return}}'
-            f'var msg="Grade: "+g+(m?"\\n\\n"+m:"");var b=f.querySelector("button");'
-            f'if(!KEY){{ok.textContent=FX[3];location.href="mailto:{ctx["EMAIL"]}?subject="+encodeURIComponent("Admission — "+n)+"&body="+encodeURIComponent(msg+"\\n\\n"+n+"\\n"+p);return}}'
-            f'b.disabled=true;ok.textContent=FX[0];try{{var r=await fetch("https://api.web3forms.com/submit",{{method:"POST",headers:{{"Content-Type":"application/json",Accept:"application/json"}},body:JSON.stringify({{access_key:KEY,subject:"Admission request — "+n+" (grade "+g+")",from_name:"kegeyliqm.uz admission",name:n,phone:p,grade:g,message:msg,botcheck:""}})}});var j=await r.json();if(j.success){{ok.textContent=FX[1];f.reset()}}else{{ok.textContent=FX[2]}}}}catch(x){{ok.textContent=FX[2]}}b.disabled=false}})}})();</script>')
+            f'<button type="submit" class="btn p">{AF["send"][i]}</button><p id="aok" role="status"></p>{__import__("privacy_note").note(["kaa","en","uz","ru"][i], ctx.get("href_pol", "#"), "adm")}</form>'
+            f'<script id="afcfg" type="application/json">{cfg}</script>' + APPLY_JS)
+
+
+APPLY_JS = r"""<script>(function(){var f=document.getElementById('af');if(!f)return;var C=JSON.parse(document.getElementById('afcfg').textContent),ok=document.getElementById('aok'),$=function(i){return document.getElementById(i)};
+function post(u,h,b){var a=window.AbortController?new AbortController():null,t=a&&setTimeout(function(){a.abort()},20000);
+return fetch(u,{method:'POST',headers:Object.assign({'Content-Type':'application/json',Accept:'application/json'},h),body:JSON.stringify(b),signal:a?a.signal:undefined}).then(function(r){return r.ok?r.json():null}).catch(function(){return null}).then(function(j){clearTimeout(t);return j})}
+f.addEventListener('submit',async function(e){e.preventDefault();if($('abot').checked)return;
+var n=$('an').value.trim(),p=$('ap').value.trim(),g=$('ag').value,m=$('am').value.trim();
+if(n.length<3||!p||!g){ok.textContent=C.need;(n.length<3?$('an'):!p?$('ap'):$('ag')).focus();return}
+if(p.replace(/\D/g,'').length<9){ok.textContent=C.phone;$('ap').focus();return}
+var b=f.querySelector('button');b.disabled=true;ok.textContent=C.fx[0];
+var r=await post(C.sb[0]+'/rest/v1/rpc/ik_send',{apikey:C.sb[1],Authorization:'Bearer '+C.sb[1]},{p_form:{student:n,phone:p,grade:g,message:m,lang:C.lang}});
+if(r&&!r.ok){b.disabled=false;ok.textContent=r.error==='limit'?C.limit:r.error==='phone'?C.phone:C.need;return}
+var msg='Grade: '+g+(r?'\nCode: '+r.code:'')+(m?'\n\n'+m:''),j=C.key?await post('https://api.web3forms.com/submit',{},{access_key:C.key,subject:'Admission request — '+n+' (grade '+g+')',from_name:'kegeyliqm.uz admission',name:n,phone:p,grade:g,message:msg,botcheck:''}):null;
+b.disabled=false;
+if(r){f.reset();ok.textContent='';var d=document.createElement('div'),h=document.createElement('b'),c=document.createElement('strong'),s=document.createElement('span');d.className='afdone';
+h.textContent=C.done;c.textContent=r.code.slice(0,4)+'-'+r.code.slice(4);s.textContent=C.code;d.append(h,c,s);ok.append(d);return}
+if(j&&j.success){ok.textContent=C.fx[1];f.reset();return}
+if(!C.key){ok.textContent=C.fx[3];location.href='mailto:'+C.mail+'?subject='+encodeURIComponent('Admission — '+n)+'&body='+encodeURIComponent(msg+'\n\n'+n+'\n'+p);return}
+ok.textContent=C.fx[2]})})();</script>"""
+
 
 def docs_html(t):
     n = len(t["docs"])
@@ -152,7 +173,7 @@ def body(sub, lang, i, t, root, ctx):
                 f'<div class="btns"><a class="btn p" href="https://ariza.piima.uz" rel="noopener">{X["a_apply"][i]} →</a>'
                 f'<a class="btn s" href="https://my.gov.uz/oz/service/854" rel="noopener">my.gov.uz</a></div></div>'
                 f'{docs_html(t)}</div>'
-                f'<h2 style="margin-top:34px">{X["a_faq"][i]}</h2>{faq_html(t, 2)}<div style="margin-top:34px">{apply_form(i, ctx)}</div>{cta}')
+                f'<h2 style="margin-top:34px">{X["a_faq"][i]}</h2>{faq_html(t, 2)}{__import__("admwhy").visit(i, ctx)}<div style="margin-top:34px">{apply_form(i, ctx)}</div>{cta}')
     if sub == "parents/":
         cards = "".join(f'<div class="card"><h3>{h}</h3><p>{p}</p></div>' for h, p in X["p_cards"][i])
         bells = "".join(f'<tr><td>{X["lesson"][i].format(n=n)}</td><td><b>{a}</b> – {b}</td></tr>' for n, (a, b) in enumerate(ctx["BELLS"], 1))
