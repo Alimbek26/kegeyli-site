@@ -2,6 +2,11 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-20 (3): Menu on tablets
+- On tablets held upright (601 to 900 pixels wide) the five menu names ran over each other and off the edge. The icon now stands above the name, as on phones. Phones and computers are unchanged.
+- File: `_src/style.css` (next to `.ngp3`).
+- **How to check:** open the site on a tablet held upright, or make the browser window narrow: the five names stand apart, and each menu opens.
+
 ## 2026-12-20 (2): Student menu in three groups
 - The "Oqıwshılarǵa" menu had 18 links in one long list. They now stand under three small headings: Study, School life, Fun. No link was removed; events, clubs and others only changed places.
 - Files: `_src/build.py` (`NAVSEC`: heading + page keys; another menu can get headings the same way), `_src/style.css` (`ngp3`, `ngs`, `ngh`).
