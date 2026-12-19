@@ -2,6 +2,18 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-19 (19): Question bank, AI check: statistics
+- New box "Statistika" at the bottom of the computers/queue/results cards on bank.html → "JI tekseriwi" (admins). Closed at first; it reads its numbers only when opened, keeps them 5 minutes and remembers whether it was open. A choice of 7, 14 or 30 days.
+- **Daily progress**: checked today, bank questions checked out of all the AI can read, still to check, days left at the pace of the last 7 days, and a bar for each day (agrees / different / no answer).
+- **Money saved compared with the API**: what the same checks would have cost on a paid model (Claude Sonnet 5.5, Haiku 5.5 or Opus 5.5, with or without the Batch API discount; the choice is kept in the browser). An estimate: input tokens from the length of each question, output = what the local model wrote. Prices from Anthropic's price page, checked 19 Dec 2026 (`AI_PRICES` in bank-ai-stats.js).
+- **Thinking limit** per model: how many checks stopped at the limit without an answer, how many tokens the answers really used (half / 9 in 10 / most), and advice: raise the limit when 1 in 10 or more stop at it, lower it when 95 % of answers use under 60 % of it. Advice only, nothing changes by itself.
+- **Speed of each computer**: checks, average seconds and tokens, tokens per second, questions per working hour, hours on / working, how often it agrees with the bank.
+- **When each computer was on**: a line per day in 10-minute blocks (on and idle / solving questions), Tashkent time. Recorded from now on; the earlier days are filled from the times of saved checks.
+- The bridge does not change and needs no reinstall: the history is written by the database whenever a computer calls in.
+- Database: `portal/sql/131-ai-stats.sql` (table `qb_ai_seen`, trigger `qb_ai_seen_log` on `qb_ai_workers`, function `qb_ai_stats(days)`, admins only; safe to run twice, needs 128 + 129). Security test `portal/tests/rls/131-ai-stats.sql` (14 checks), run by `portal/tests/run.sh`.
+- Page: `portal/bank-ai-stats.js` (`AIS`, labels `qb_ais_*` in bank-i18n.js, styles `qb-ais-` in bank.css). Versions of the bank scripts raised together (`?v=20261219q`).
+- **How to check:** bank.html → "JI tekseriwi" → open "Statistika" at the bottom: the MacBook shows in the speed table and today's line of the timeline fills in as it works. Tests: `python3 portal/tests/ui/check_bank_ai.py`, `sh portal/tests/run.sh`.
+
 ## 2026-12-19 (18): Question bank, AI check step 3: automatic check of new and changed questions
 - New box "Automatic check" in the Queue card of bank.html → "JI tekseriwi" (admins): switch it on with a model and a thinking limit. From then on every question added to the bank (imports, a teacher's new question) and every question whose text, options or key change goes into the AI queue by itself. Nobody has to press "Add work" after an import.
 - The fix loop closes by itself: when a teacher corrects a question that was sent to "Needs fixing", it is checked again and its old decision is opened again; if the AI now agrees, it leaves the "Open" list without anybody touching it. A change of status alone (approve, reject) does not queue anything.

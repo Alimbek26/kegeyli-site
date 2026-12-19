@@ -295,3 +295,68 @@
 .qb-ai-auto > span { display: grid; gap: 2px; }
 .qb-ai-auto.on { background: var(--greenbg); }
 .qb-ai-auto.on svg { color: var(--green); }
+/* AI check statistics (bank-ai-stats.js, prefix qb-ais-) */
+.qb-ais-d > summary { cursor: pointer; list-style: none; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; }
+.qb-ais-d > summary::-webkit-details-marker { display: none; }
+.qb-ais-d > summary h2 { margin: 0; }
+.qb-ais-d > summary h2::before { content: '▸ '; color: var(--teal); }
+.qb-ais-d[open] > summary h2::before { content: '▾ '; }
+.qb-ais-d[open] > summary { margin-bottom: 10px; }
+.qb-ais-upd { margin: 0; }
+.qb-ais-days { display: flex; align-items: center; gap: 6px; font-size: 14px; }
+.qb-ais-days select { width: auto; }
+.qb-ais-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin: 10px 0; }
+.qb-ais-tiles > div { background: var(--bg); border-radius: 12px; padding: 10px 12px; display: grid; gap: 4px; align-content: start; }
+.qb-ais-tiles b { font-size: 20px; font-variant-numeric: tabular-nums; }
+.qb-ais-tiles small { color: var(--soft); }
+.qb-ais-chart { display: flex; align-items: flex-end; gap: 3px; height: 130px; margin: 6px 0 2px; }
+.qb-ais-bar { flex: 1; min-width: 0; height: 100%; display: flex; flex-direction: column; }
+.qb-ais-col { flex: 1; display: flex; flex-direction: column; justify-content: flex-end; background: var(--bg); border-radius: 4px 4px 0 0; overflow: hidden; }
+.qb-ais-col i { display: block; }
+.qb-ais-bar small { height: 16px; font-size: 11px; color: var(--soft); white-space: nowrap; overflow: visible; text-align: center; }
+.qb-ais-col .a, .qb-ais-key .a { background: var(--green); }
+.qb-ais-col .d, .qb-ais-key .d { background: var(--red); }
+.qb-ais-col .x, .qb-ais-key .x { background: var(--gold); }
+.qb-ais-key { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 6px 0 0; }
+.qb-ais-key span { display: inline-flex; align-items: center; gap: 6px; }
+.qb-ais-key i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; }
+.qb-ais-key .o { background: var(--tealbg); border: 1px solid var(--teal); }
+.qb-ais-key .w { background: var(--teal); }
+.qb-ais-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px; margin: 16px 0 4px; }
+.qb-ais-box { border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; }
+.qb-ais-box h3, .qb-ais-h3 { margin: 0 0 8px; font-size: 16px; }
+.qb-ais-h3 { margin-top: 18px; }
+.qb-ais-box p { margin: 4px 0; }
+.qb-ais-big { font-size: 30px; font-weight: 700; color: var(--green); font-variant-numeric: tabular-nums; }
+.qb-ais-pr { display: grid; gap: 6px; margin: 8px 0; }
+.qb-ais-pr label { display: grid; gap: 4px; font-size: 14px; }
+.qb-ais-pr label.qb-ai-cb { display: flex; }
+.qb-ais-pr label.qb-ai-cb input { width: auto; }
+.qb-ais-lim { border-top: 1px solid var(--line); padding: 8px 0; }
+.qb-ais-lim:first-of-type { border-top: 0; padding-top: 0; }
+.qb-ais-adv { border-radius: 8px; padding: 6px 10px; font-size: 14px; background: var(--bg); }
+.qb-ais-adv.ok { background: var(--greenbg); }
+.qb-ais-adv.up { background: var(--redbg); }
+.qb-ais-adv.down { background: var(--goldbg); }
+.qb-ais-t { width: 100%; border-collapse: collapse; font-size: 14px; }
+.qb-ais-t th, .qb-ais-t td { text-align: left; padding: 7px 8px; border-top: 1px solid var(--line); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.qb-ais-t th { font-weight: 600; color: var(--soft); border-top: 0; }
+.qb-ais-tl { margin: 0 0 12px; }
+.qb-ais-tl > p { margin: 0 0 4px; }
+.qb-ais-row { display: grid; grid-template-columns: 54px 1fr 150px; gap: 8px; align-items: center; min-height: 20px; }
+.qb-ais-row > small:first-child { color: var(--soft); }
+.qb-ais-row > div { position: relative; height: 14px; }
+.qb-ais-row svg { display: block; width: 100%; height: 14px; }
+.qb-ais-row svg .z { fill: var(--line); }
+.qb-ais-row svg .o { fill: var(--tealbg); stroke: none; }
+.qb-ais-row svg .w { fill: var(--teal); }
+.qb-ais-axis > div small { position: absolute; top: 0; transform: translateX(-50%); font-size: 11px; color: var(--soft); }
+.qb-ais-axis > div small:first-child { transform: none; }
+.qb-ais-axis > div small:last-child { transform: translateX(-100%); }
+@media (max-width: 560px) {
+  .qb-ais-row { grid-template-columns: 44px 1fr; }
+  .qb-ais-row > small:last-child { grid-column: 2; margin-top: -2px; }
+  .qb-ais-axis > span:last-child { display: none; }
+  .qb-ais-tiles { grid-template-columns: 1fr 1fr; }
+  .qb-ais-tiles b { font-size: 18px; }
+}

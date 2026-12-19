@@ -1,6 +1,7 @@
 // AI check of the bank (bank.html#ai, sql/128 + 129). Loaded BEFORE bank.js and uses its helpers. Labels qb_ai_*, styles qb-ai-.
 // Computers running Ollama answer bank questions through the bridge (_src/tools/ai-bridge/qb_bridge.py); the database compares with the key.
 // Admins: computers (add with a one-time code, pause, settings, models, restart, switch off), queue (add work, retry, empty), results.
+// Statistics (admins): bank-ai-stats.js (AIS, sql/131), a closed box under the results card.
 // Subject teachers: only the review of their subjects ("fine" / "needs fixing"). Questions are read through qb_ai_list() only.
 let AI = { kind: 'open', subject: '', off: 0, rows: [], timer: 0, o: null, more: false };
 const AI_SRC = 'https://github.com/Alimbek26/kegeyli-site/tree/main/_src/tools/ai-bridge';
@@ -21,9 +22,10 @@ async function viewAi() {
   v.querySelectorAll('[data-k]').forEach(b => { b.onclick = () => { AI.kind = b.dataset.k; viewAi().catch(fail); }; });
   $('aiSj').onchange = (e) => { AI.subject = e.target.value; viewAi().catch(fail); };
   if (ADMIN) aiAdminWire(v);
+  if (ADMIN && typeof AIS !== 'undefined') AIS.wire();
   hydrateIcons(v);
   // fresh numbers every 30 s while the tab is open, unless something is being read or typed
-  AI.timer = setTimeout(() => { if (location.hash === '#ai' && !document.hidden && !v.querySelector('details[open]') && !aiTyping() && !document.querySelector('dialog[open]')) viewAi().catch(() => {}); }, 30000);
+  AI.timer = setTimeout(() => { if (location.hash === '#ai' && !document.hidden && !v.querySelector('details[open]:not(.qb-ais-d)') && !v.querySelector('.qb-ais-d :focus') && !aiTyping() && !document.querySelector('dialog[open]')) viewAi().catch(() => {}); }, 30000);
 }
 const aiTyping = () => [...document.querySelectorAll('.qb-ai-note')].some(x => x.value.trim() || x === document.activeElement);
 function aiMine(S) {
@@ -69,7 +71,7 @@ function aiAdmin(o) {
       ${S.map(s => `<tr><td>${esc(sName(s.subject))}</td><td>${s.agree}</td><td class="${s.differ ? 'bad' : ''}">${s.differ}</td><td>${s.none}</td><td>${s.open}</td><td>${s.fixed}</td><td>${s.secs ?? '—'}</td></tr>`).join('')}</tbody></table></div>` : `<p class="muted">${esc(t('qb_ai_nor'))}</p>`;
   return `<div class="qb-ai-grid"><section class="card"><div class="qb-ai-h"><h2>${esc(t('qb_ai_machines'))}</h2><button type="button" class="btn sm ghost" id="aiAddW">${icon('plus', 15)} ${esc(t('qb_ai_addw'))}</button></div>${machines}</section>
     <section class="card"><div class="qb-ai-h"><h2>${esc(t('qb_ai_queue'))}</h2><button type="button" class="btn sm" id="aiAddQ">${icon('plus', 15)} ${esc(t('qb_ai_addq'))}</button></div>${auto}${queue}${eta}</section></div>
-    <section class="card"><h2>${esc(t('qb_ai_results'))}</h2>${subj}</section>`;
+    <section class="card"><h2>${esc(t('qb_ai_results'))}</h2>${subj}</section>${typeof AIS !== 'undefined' ? AIS.html() : ''}`;
 }
 const aiModels = () => [...new Set((AI.o?.workers || []).flatMap(w => (w.info?.models || []).map(m => m.name)).concat((AI.o?.queue || []).map(q => q.model)))];
 const aiDo = async (fn, args, msg) => { try { const r = await rpc(fn, args); toast(msg ? t(msg, { n: r }) : t('saved')); await viewAi(); return r; } catch (e) { toast(errText(e), 'err'); } };
