@@ -2,7 +2,7 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
-## 2026-12-20 (20): Tidier footer in the light and amber look, partner logos once
+## 2026-12-20 (21): Tidier footer in the light and amber look, partner logos once
 - Phone and e-mail are shown once (in the Contact column); the round phone and mail buttons next to Telegram are gone, Telegram is now a clear amber button.
 - The visitor numbers at the bottom show only when a real number arrives (the line "Sayt boyınsha jámi: …" with dots no longer stays on the page; a slow counter gives up after 8 seconds).
 - Partner logos: each logo once, in a calm row, instead of a moving band where every logo came back several times.
@@ -10,6 +10,13 @@ Newest first. Each entry: what changed, and how to check it yourself.
 - "Useful links" (School policies, What's new, Support our students, Issue certificates, Absence requests) have their own labelled row of buttons. Nothing was removed.
 - Files: `_src/build.py` (footer, partners `pgrid`, counter script), `_src/style.css` (block "Footer + partners" at the end).
 - **How to check:** open any page and scroll to the bottom: navy footer with an amber line on top, phone and e-mail once, "Useful links" row, "© 2022–2026 … ." On the home page the partner logos stand still and each appears once.
+
+## 2026-12-20 (20): Admission strip at the top of every page, only in the admission season
+- A thin, calm (light amber) line above the header of every website page: "Admission 2027: applications 15 May – 4 June 2027" and a link to the admission page. It shows only in the admission season, from `ADM_STRIP_FROM` (15 April 2027) to the last day of applications; from the opening day it says "applications are open until 4 June". After the closing day it disappears by itself. Nothing was removed: the New Year and birthday banners stay as they are.
+- When `ADM_CONFIRMED` is False it adds "(expected)". Visitors can close it with ×; it stays closed for that visit only.
+- On phones it is one short line (dates + arrow).
+- Files: `_src/upcoming.py` (`ADM_STRIP_FROM`, `ST`, `adm_strip`; season dates next to `ADM_OPEN`/`ADM_CLOSE`), `_src/build.py` (page template), `_src/style.css` (`ast-` styles at the end).
+- **How to check:** before 15 April 2027 nothing shows. Add `?ast=1` to any page address (for example kegeyliqm.uz/en/?ast=1) to see the strip any day. Press × and open another page: it stays hidden until the tab is closed.
 
 ## 2026-12-20 (19): Portal in the new light and amber look
 - The portal now uses the website's new palette. The ground is ivory, text and buttons are deep navy, amber is the one accent, and headings use Inter Tight instead of Unbounded (Inter Tight has every Karakalpak letter). The welcome band on the dashboard is calm ivory instead of the sky gradient, and the login picture has a navy tint.

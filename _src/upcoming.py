@@ -161,3 +161,39 @@ tick();setInterval(tick,1000)})})();</script>"""
 def adm_page_block(lang, side=""):
     i = CAL.LANGS.index(lang)
     return f'<div class="admpage">{adm_card(lang, i)}{side}</div>' + ADM_JS
+
+
+# Thin admission strip above the header of every website page (Dec 2026, owner's choice). Prefix `ast-`, styles in style.css.
+# Shown only in the admission season: from ADM_STRIP_FROM to ADM_CLOSE (change both each year here; `?ast=1` shows it any day
+# for checking). The browser picks the text: before opening / open now. "Expected" follows ADM_CONFIRMED.
+# Closing it hides it for this visit only (sessionStorage `kq-ast-x`).
+ADM_STRIP_FROM = "2027-04-15"
+ST = {
+ "lbl": L(f"Qabıllaw {ADM_YEAR}", f"Admission {ADM_YEAR}", f"Qabul {ADM_YEAR}", f"Приём {ADM_YEAR}"),
+ "before": L("arzalar {d} qabıl etiledi", "applications {d}", "arizalar {d} qabul qilinadi", "заявки принимаются {d}"),
+ "open": L("arza beriw ashıq, {c} shekem", "applications are open until {c}", "ariza berish ochiq, {c} gacha", "приём заявок открыт до {c}"),
+ "exp": L("kútilip atır", "expected", "kutilmoqda", "ожидается"),
+ "more": L("Tolıq maǵlıwmat", "How to apply", "Batafsil", "Подробнее"),
+ "x": L("Jabıw", "Close", "Yopish", "Закрыть"),
+}
+
+
+def adm_strip(lang, i, adm_href):
+    if D(ADM_CLOSE) < _dt.date.today():
+        return ""
+    e = _html.escape
+    dates = _adm_dates(lang, i)
+    close = CAL.fdate(D(ADM_CLOSE), lang)
+    exp = "" if ADM_CONFIRMED else f' <span class="ast-exp">({e(ST["exp"][i])})</span>'
+    before = e(ST["before"][i]).format(d=f"<b>{e(dates)}</b>")
+    opn = e(ST["open"][i]).format(c=f"<b>{e(close)}</b>")
+    return (f'<div class="ast" id="ast" hidden data-from="{ADM_STRIP_FROM}T00:00:00+05:00" data-open="{ADM_OPEN}T00:00:00+05:00" data-close="{ADM_CLOSE}T23:59:59+05:00">'
+            f'<div class="ast-in"><span class="ast-dot" aria-hidden="true"></span>'
+            f'<p class="ast-t"><b class="ast-l">{e(ST["lbl"][i])}:</b> <span class="ast-b"><span class="ast-f">{before}</span><span class="ast-s">{e(dates)}</span>{exp}</span>'
+            f'<span class="ast-o" hidden>{opn}</span></p>'
+            f'<a class="ast-a" href="{adm_href}" aria-label="{e(ST["more"][i])}"><span class="ast-m">{e(ST["more"][i])} </span>→</a>'
+            f'<button type="button" class="ast-x" aria-label="{e(ST["x"][i])}">×</button></div>'
+            '<script>(function(){var s=document.getElementById("ast");if(!s)return;try{if(sessionStorage.getItem("kq-ast-x")){s.remove();return}}catch(e){}'
+            'var n=Date.now(),o=Date.parse(s.dataset.open),c=Date.parse(s.dataset.close),f=/[?&]ast=1/.test(location.search);if(!f&&(n<Date.parse(s.dataset.from)||n>c)){s.remove();return}s.hidden=false;'
+            'if(n>=o){s.querySelector(".ast-b").hidden=true;s.querySelector(".ast-o").hidden=false;s.classList.add("ast-on")}'
+            's.querySelector(".ast-x").addEventListener("click",function(){try{sessionStorage.setItem("kq-ast-x","1")}catch(e){}s.remove()})})();</script></div>')

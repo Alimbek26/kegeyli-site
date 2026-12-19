@@ -6204,6 +6204,19 @@ footer.sf{background:#0e1b24;color:#c9d5d9}.sfbrand p{color:#a9bcc3}
 @media(min-width:1001px){.ngp.ngp3.ngp2{grid-template-columns:1fr 1fr}.ngp2 .ngs:last-child{grid-template-columns:1fr 1fr}}
 @media(max-width:900px){.menu ul{grid-template-columns:repeat(6,minmax(0,1fr))!important}}
 @media(max-width:480px){.menu ul{gap:2px}.ngb{padding:6px 0;font-size:10.5px}}
+/* Admission strip above the header (upcoming.adm_strip), prefix ast- */
+.ast{background:light-dark(#fbf1d9,#1b2a30);color:var(--ink);border-bottom:1px solid light-dark(#efdcaa,#2a3c43);font-size:13.5px;line-height:1.35}
+.ast-in{max-width:1180px;margin:0 auto;padding:7px 16px;display:flex;align-items:center;gap:10px}
+.ast-dot{width:8px;height:8px;border-radius:50%;background:#e09b12;flex:none}
+.ast-on .ast-dot{box-shadow:0 0 0 0 rgba(242,178,48,.7);animation:astp 2s infinite}
+@keyframes astp{70%{box-shadow:0 0 0 7px rgba(242,178,48,0)}100%{box-shadow:0 0 0 0 rgba(242,178,48,0)}}
+@media(prefers-reduced-motion:reduce){.ast-on .ast-dot{animation:none}}
+.ast-t{margin:0;flex:1;min-width:0}.ast-l{color:light-dark(#8a5a00,#f2b230)}.ast-t b{font-weight:700}.ast-exp{opacity:.75}
+.ast-a{color:light-dark(#0f5c6e,#f2b230);font-weight:700;text-decoration:none;white-space:nowrap}.ast-a:hover{text-decoration:underline}
+.ast-x{background:none;border:0;color:inherit;opacity:.7;font-size:20px;line-height:1;padding:0 4px;cursor:pointer}.ast-x:hover{opacity:1}
+@media(max-width:600px){.ast{font-size:12.5px}.ast-in{padding:6px 12px;gap:8px}.ast-t{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ast-f,.ast-m{display:none}.ast-a{font-size:16px}}
+.ast[hidden]{display:none}
+@media(min-width:601px){.ast-s{display:none}}
 /* Footer + partners in the light and amber look (Dec 2026) */
 .pgrid{display:flex;flex-wrap:wrap;justify-content:center;gap:12px 8px}
 .pgrid .pitem{width:170px;min-width:0!important}
