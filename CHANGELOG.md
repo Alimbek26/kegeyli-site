@@ -2,6 +2,15 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-19 (34): AI check: live view of each computer while it solves
+- Under each computer in AI check (admins): while it solves, a panel shows the question number and subject, the model, whether it is still thinking or already writing the answer, the time so far, a bar of tokens used out of the thinking limit (red from 85%, with a warning that it may stop without an answer), speed, roughly when it would reach the limit, and the last lines the model wrote (follows the writing; scroll up to stop following).
+- Below that, the computer's memory: RAM used / total (red from 90%), swap (red when it grew in the last 30 s = memory full), each model Ollama holds with how much of it is on the GPU (gold when part runs on the CPU), and the CPU load. A Mac does not give the GPU busy % without an administrator password, so it is not shown.
+- Updates every second while an admin has the tab open (the page marks the computers as watched for 15 s), every 5 s otherwise, nothing while idle. Phones do not send a live view.
+- Database: `portal/sql/142-ai-live.sql` (columns `qb_ai_workers.live`, `live_at`, `watch_until`; `qb_ai_live` for the bridge, `qb_ai_live_get` for admins). Live data never touches `last_seen`, so the statistics (`qb_ai_seen`) are not filled by it. Applied on 19 Dec 2026.
+- Bridge 2.2 (`_src/tools/ai-bridge/qb_bridge.py`): `sys_now()` (macOS `vm_stat` = Activity Monitor "Memory Used", `vm.swapusage`; Linux `/proc/meminfo`; Windows RAM only; Ollama `/api/ps`), `live_loop()`; a pause read from the live answer stops at once. Update a computer: copy the new file, then Restart in the portal.
+- Files: `portal/bank-ai-live.js` (new, `AIL`), `bank-ai.js` (box in each computer card), `bank-i18n.js` (`qb_ail_*`), `bank.css` (`qb-ail-`); versions `?v=20261219lv`.
+- **How to check:** unpause a computer with work waiting and open AI check: within a few seconds a green dot and "Now solving" appear under it and the bar grows every second. Tests: `python3 _src/tools/ai-bridge/test_bridge.py`, `python3 portal/tests/ui/check_bank_ai.py`.
+
 ## 2026-12-19 (33): AI check computers work on 1 question at a time
 - On the 16 GB MacBook, Ollama was set to keep 3 answers going at once (`OLLAMA_NUM_PARALLEL=3`). Together with the model this filled the memory (yellow/red pressure, swap): answers took 3-15 minutes and several ran out of their thinking limit with no answer.
 - The installers now set Ollama to 1 at a time: `install-mac.sh` (`OLLAMA_NUM_PARALLEL=1`, also set at once with `launchctl setenv`) and `install-windows.bat` (`PAR=1`, was 2). The bridge's own default is now 1 job at a time too (the portal setting still wins); the MacBook's portal setting was changed to 1 the same evening.

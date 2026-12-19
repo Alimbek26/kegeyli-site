@@ -44,6 +44,11 @@ window.__RPCFN = {
       daily: Array.from({ length: a.p_days }, (_, k) => ({ day: day(a.p_days - 1 - k), n: k * 3, agree: k * 2, differ: k, none: 0 })),
       progress: { usable: 420, checked: 200, answered: 180 },
       cost: { n: 200, out_tokens: 680000, in_chars: 120000, n_days: 120, out_days: 400000, in_days: 70000 } }; },
+  qb_ai_live_get: () => ({ now: new Date().toISOString(), subjects: { '4021': 'ma' },
+    workers: [{ name: 'laptop-a', paused: false, at: new Date(Date.now() - 1000).toISOString(),
+      live: { v: '2.2', jobs: [{ q: 4021, j: 9, m: 'sample-model:9b', max: 12000, tok: 10800, secs: 240, phase: 'think', tail: 'let me <script>z</script> check option B again' }],
+              sys: { ram: 16, used: 15.4, swap: 1.9, load: 3.2, cpus: 10, models: [{ name: 'sample-model:9b', gb: 8, vram: 8 }, { name: 'big<b>:14b</b>', gb: 13, vram: 10.7 }] } } },
+      { name: 'school-pc', paused: true, at: null, live: null }] }),
   qb_ai_upcoming_stats: () => ({ tests: 2, questions: 150, checked: 120, open: 3, waiting: { 1: 30, 2: 200, 5: 40 } }),
   qb_ai_mine: () => [{ subject: 'ma', open: 9, cleared: 5, checked: 120, agree: 110, fixed: 1 }],
   qb_ai_list: (a) => { const k = a.p_kind === 'open' || a.p_kind === 'all' ? 'differ' : a.p_kind;
@@ -116,7 +121,18 @@ with sync_playwright() as pw:
             expect(p.locator('.qb-ai-c[data-id="72"] .qb-ai-oth li.bad').count() == 1 and p.locator('.qb-ai-c[data-id="74"] .qb-ai-oth li.ok').count() == 1
                    and p.locator('.qb-ai-c[data-id="73"] .qb-ai-wait').count() == 1 and p.locator('.qb-ai-oth b b').count() == 0, f'{L}: second opinion on the cards')
             expect(p.locator('[data-k=cleared]').count() == 1 and '5' in p.inner_text('[data-k=cleared]'), f'{L}: cleared filter')
+            # live view while solving (sql/142, bank-ai-live.js): every second, only for the computer that sends something
+            p.wait_for_timeout(2300)
+            lv = p.locator('[data-ail="laptop-a"]')
+            expect(not lv.is_hidden() and p.locator('[data-ail="school-pc"]').is_hidden() and not p.locator('[data-ail="iphone"]').count(), f'{L}: live box only on the solving computer')
+            expect(len(calls(p, 'qb_ai_live_get')) >= 2, f'{L}: live view should ask every second ({len(calls(p, "qb_ai_live_get"))} calls)')
+            lt = lv.inner_text() if not lv.is_hidden() else ''
+            expect('4021' in lt and '90%' in lt and '10,800' in lt.replace('\u202f', ',').replace('\xa0', ',').replace(' ', ',') or '10800' in lt, f'{L}: question number / bar numbers: {lt!r}')
+            expect(lv.locator('.qb-ail-bar.near').count() == 1 and lv.locator('.qb-ail-warn').count() == 1 and lv.locator('.qb-ail-tail').count() == 1
+                   and lv.locator('.qb-ail-tail script').count() == 0 and lv.locator('.qb-ail-tail').inner_text().startswith('let me <script>'), f'{L}: near-limit warning / escaped thinking text')
+            expect('15.4' in lt and '1.9' in lt and '82%' in lt and lv.locator('.qb-ail-ram.full').count() == 1 and lv.locator('.qb-ail-sys b').count() == 0, f'{L}: memory line: {lt!r}')
             p.screenshot(path=f'{OUT}/ai-{lang}-{width}.png', full_page=width > 400)
+            lv.screenshot(path=f'{OUT}/live-{lang}-{width}.png')
             # queue order line (sql/137)
             up = p.inner_text('#aiUp') if p.locator('#aiUp').count() else ''
             expect('120' in up and '150' in up and p.locator('#aiUp .qb-aip-chip').count() == 3 and p.locator('#aiUp .qb-aip-t.todo').count() == 1, f'{L}: coming tests line / order chips: {up!r}')

@@ -1,13 +1,14 @@
 """Test of qb_bridge.py with a pretend portal and a pretend Ollama (no network, invented questions).
 Checks: setup with a code (only the sha256 leaves the computer), heartbeat with models, a 'pull' command, taking jobs,
 answers sent back with the right letter, pause from the portal (no new jobs), working hours outside = no jobs,
-pause stops an answer being worked out at once, jobs the portal took back ('held') are dropped and never sent.
+pause stops an answer being worked out at once, jobs the portal took back ('held') are dropped and never sent,
+live view while solving (tokens, last lines, memory; every second when watched) and cleared after.
 Usage: python3 _src/tools/ai-bridge/test_bridge.py"""
 import hashlib, http.server, json, os, shutil, socketserver, subprocess, sys, tempfile, threading, time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 S = {"hash": None, "claims": 0, "finished": [], "done_cmds": [], "pulled": [], "paused": False, "hours": "", "hello": [], "sent_cmd": False,
-     "slow": False, "stopped": 0, "held": None, "jobs2": None}
+     "slow": False, "stopped": 0, "held": None, "jobs2": None, "live": []}
 problems = []
 
 
@@ -24,6 +25,7 @@ class Fake(http.server.BaseHTTPRequestHandler):
 
     def do_GET(self):
         if self.path == "/api/tags": return self.reply({"models": [{"name": "m:1", "size": 6 * 2**30}]})
+        if self.path == "/api/ps": return self.reply({"models": [{"name": "m:1", "size": 6 * 2**30, "size_vram": 6 * 2**30}]})
         self.reply({}, 404)
 
     def do_POST(self):
@@ -33,7 +35,7 @@ class Fake(http.server.BaseHTTPRequestHandler):
             self.send_response(200); self.send_header("Content-Type", "application/x-ndjson"); self.end_headers()
             try:
                 for i in range(200):
-                    self.wfile.write(json.dumps({"message": {"content": "w "}, "done": False}).encode() + b"\n"); self.wfile.flush(); time.sleep(0.1)
+                    self.wfile.write(json.dumps({"message": {"content": "", "thinking": "hmm "}, "done": False}).encode() + b"\n"); self.wfile.flush(); time.sleep(0.1)
                 self.wfile.write(json.dumps({"message": {"content": "ANSWER: B"}, "done": True, "eval_count": 201}).encode() + b"\n")
             except (BrokenPipeError, ConnectionResetError):
                 S["stopped"] += 1
@@ -58,6 +60,7 @@ class Fake(http.server.BaseHTTPRequestHandler):
             if S["claims"] > 1: return self.reply([])
             return self.reply([{"job_id": i, "question_id": 100 + i, "model": "m:1", "max_tokens": 1000, "lang": "uz",
                                 "prompt": f"{i}+{i}=?", "options": ["1", str(2 * i), "3", "4"]} for i in (1, 2, 3)])
+        if name == "qb_ai_live": S["live"].append((time.time(), body["p_live"])); return self.reply({"watched": True, "paused": S["paused"]})
         if name == "qb_ai_finish": S["finished"].append(body); return self.reply(None)
         if name == "qb_ai_cmd_done": S["done_cmds"].append(body); return self.reply(None)
         self.reply({"message": "unknown"}, 404)
@@ -93,7 +96,13 @@ S["slow"] = True; n0 = len(S["finished"]); S["held"] = [10, 11]
 S["jobs2"] = [{"job_id": i, "question_id": 200 + i, "model": "m:1", "max_tokens": 1000, "lang": "uz",
                "prompt": "slow?", "options": ["1", "2", "3", "4"]} for i in (10, 11)]
 time.sleep(4)
+L = [x for x in S["live"] if x[1]]
+expect(L and L[-1][1]["jobs"][0]["q"] in (210, 211) and L[-1][1]["jobs"][0]["tok"] > 5 and "hmm" in L[-1][1]["jobs"][0]["tail"]
+       and L[-1][1]["jobs"][0]["phase"] == "think" and L[-1][1]["sys"].get("models", [{}])[0].get("vram") == 6.0, f"live view {L[-1:]}")
+expect(len(L) >= 2 and L[-1][0] - L[-2][0] < 2.5, "live view not sent every second while watched")
+expect(not any("p_token" in json.dumps(x[1]) for x in S["live"]), "the password went into the live view")
 S["paused"] = True; S["held"] = []; time.sleep(4)
+expect(S["live"] and S["live"][-1][1] is None, "the live view was not cleared after stopping")
 expect(S["stopped"] >= 1, "pause did not stop the answer being worked out")
 expect(not any(f["p_job_id"] in (10, 11) for f in S["finished"][n0:]), "a stopped job was sent back")
 expect(not any(n.startswith("job_00000001") and n.endswith(".json") for n in os.listdir(os.path.join(tmp, "inbox"))), "taken-back jobs stayed in the inbox")
@@ -102,4 +111,4 @@ expect(not any(f["p_job_id"] in (10, 11) for f in S["finished"][n0:]), "a taken-
 p.terminate(); out = p.communicate(timeout=10)[0]
 expect("Traceback" not in out, "error in the bridge:\n" + out[-1500:])
 srv.shutdown(); shutil.rmtree(tmp, ignore_errors=True)
-print("\n".join(problems) if problems else "PASS  bridge: setup, heartbeat, command, jobs, pause, hours, stop at once, taken back"); sys.exit(1 if problems else 0)
+print("\n".join(problems) if problems else "PASS  bridge: setup, heartbeat, command, jobs, pause, hours, stop at once, taken back, live view"); sys.exit(1 if problems else 0)

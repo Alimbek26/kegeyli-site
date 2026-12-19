@@ -15,11 +15,13 @@ Stop with Ctrl+C. Standard library only, Python 3.8+, macOS / Windows / Linux.
 Works with internet only some of the time: taken jobs wait in inbox/, answers wait in outbox/ until Supabase answers.
 Pause or "empty the queue" in the portal stop it at once (2.1): the answer being worked out is stopped and the jobs the
 portal took back are thrown away.
+Live view (2.2): while solving it tells the portal what it is doing (tokens so far, speed, the last lines written, memory):
+every second while an admin has the AI tab open, every 5 s otherwise, nothing while idle.
 bridge_config.json (next to this file) holds this computer's password: keep it private, never put it on GitHub.
 """
 import hashlib, json, os, platform, re, secrets, shutil, sys, threading, time, urllib.error, urllib.request
 
-VERSION = "2.1"
+VERSION = "2.2"
 TICK = float(os.environ.get("BRIDGE_TICK", "20"))   # seconds between talks with the portal (tests use less)
 HERE = os.path.dirname(os.path.abspath(__file__))
 CFG_PATH = os.path.join(HERE, "bridge_config.json")
@@ -35,6 +37,7 @@ lock = threading.Lock()
 busy = set()
 drop = set()          # inbox files the portal took back (paused / queue emptied): stop them, never send them
 STATE = {"paused": False, "settings": {}, "name": "?", "cmd_running": None}
+LIVE = {}            # worker number -> what it is solving right now (sent by live_loop)
 
 
 LOG = os.path.join(HERE, "bridge.log")
@@ -153,12 +156,81 @@ def info():
             "cmd": STATE["cmd_running"]}
 
 
+def sys_now():
+    """Memory right now, in GB: used / total RAM, swap used (macOS, Linux; Windows: RAM only), load, models Ollama holds."""
+    out = {"ram": memory_gb()}
+    try:
+        s = platform.system()
+        if s == "Darwin":
+            import subprocess
+            vm = subprocess.check_output(["vm_stat"], text=True)
+            page = int(re.search(r"page size of (\d+)", vm).group(1))
+            pg = {k.strip().lower(): int(v.strip().rstrip(".")) for k, v in re.findall(r"^([^:\n]+):\s+(\d+)\.?$", vm, re.M)}
+            app = pg.get("anonymous pages", pg.get("pages active", 0)) - pg.get("pages purgeable", 0)
+            used = app + pg.get("pages wired down", 0) + pg.get("pages occupied by compressor", 0)   # = Activity Monitor "Memory Used"
+            out["used"] = round(used * page / 2**30, 1)
+            sw = re.search(r"used = ([\d.]+)M", subprocess.check_output(["sysctl", "-n", "vm.swapusage"], text=True))
+            out["swap"] = round(float(sw.group(1)) / 1024, 1) if sw else None
+        elif s == "Linux":
+            m = {l.split(":")[0]: int(l.split()[1]) for l in open("/proc/meminfo") if len(l.split()) >= 2}
+            out["used"] = round((m["MemTotal"] - m.get("MemAvailable", m.get("MemFree", 0))) / 2**20, 1)
+            out["swap"] = round((m.get("SwapTotal", 0) - m.get("SwapFree", 0)) / 2**20, 1)
+        elif s == "Windows":
+            import ctypes
+
+            class M(ctypes.Structure):
+                _fields_ = [("l", ctypes.c_ulong), ("m", ctypes.c_ulong), ("t", ctypes.c_ulonglong), ("a", ctypes.c_ulonglong),
+                            ("tp", ctypes.c_ulonglong), ("ap", ctypes.c_ulonglong), ("tv", ctypes.c_ulonglong), ("av", ctypes.c_ulonglong), ("e", ctypes.c_ulonglong)]
+            x = M(); x.l = ctypes.sizeof(M)
+            ctypes.windll.kernel32.GlobalMemoryStatusEx(ctypes.byref(x))
+            out["used"] = round((x.t - x.a) / 2**30, 1)
+        if hasattr(os, "getloadavg"):
+            out["load"] = round(os.getloadavg()[0], 1)
+            out["cpus"] = os.cpu_count()
+    except Exception:
+        pass
+    try:   # the models Ollama holds right now and how much of each is in graphics memory
+        out["models"] = [{"name": m.get("name"), "gb": round(m.get("size", 0) / 2**30, 1), "vram": round(m.get("size_vram", 0) / 2**30, 1)}
+                         for m in (ollama("/api/ps", timeout=3) or {}).get("models", [])]
+    except Exception:
+        pass
+    return out
+
+
+def live_loop():
+    """While solving, tells the portal what is happening; the answer says if an admin is watching (then every second) or if it was paused."""
+    watched, sent_empty = False, True
+    while True:
+        jobs = [dict(v) for v in list(LIVE.values())]
+        if not jobs:
+            if not sent_empty:                          # finished: clear the panel once
+                try:
+                    rpc("qb_ai_live", {"p_token": CFG["token"], "p_live": None}, timeout=10); sent_empty = True
+                except Exception:
+                    pass
+            time.sleep(1); continue
+        for j in jobs:
+            j["secs"] = round(time.time() - j.pop("t0"), 1)
+        try:
+            r = rpc("qb_ai_live", {"p_token": CFG["token"], "p_live": {"jobs": jobs, "sys": sys_now(), "v": VERSION}}, timeout=10) or {}
+            sent_empty, watched = False, bool(r.get("watched"))
+            if r.get("paused") and not STATE["paused"]:
+                STATE["paused"] = True                  # stops the answer at once, without waiting for the next hello
+                log("paused from the portal")
+        except urllib.error.HTTPError as e:
+            if e.code == 404:                           # portal without sql/142: live view not there, try again later
+                time.sleep(60)
+        except Exception:
+            pass
+        time.sleep(1 if watched else 5)
+
+
 # ---------- solving ----------
 class Stopped(Exception):
     pass
 
 
-def solve(job, name):
+def solve(job, name, k=0):
     opts = "\n".join(f"{LETTERS[i]}) {o}" for i, o in enumerate(job["options"]))
     prompt = (f"{job['prompt']}\n\n{opts}\n\nSolve carefully. Exactly one option is correct. "
               "End your reply with a final line in the form: ANSWER: <letter>")
@@ -167,17 +239,31 @@ def solve(job, name):
             "options": {"temperature": 0.2, "num_predict": job.get("max_tokens") or 12000}}
     req = urllib.request.Request(CFG["ollama_url"].rstrip("/") + "/api/chat", data=json.dumps(body).encode(),
                                  headers={"Content-Type": "application/json"})
-    parts, res = [], {}
-    with urllib.request.urlopen(req, timeout=3600) as r:   # streamed, so a pause can stop it between two words
-        for line in r:
-            if STATE["paused"] or name in drop:
-                raise Stopped()                             # closing the connection makes Ollama stop working on it
-            if not line.strip():
-                continue
-            res = json.loads(line)
-            parts.append((res.get("message") or {}).get("content") or "")
-            if res.get("done"):
-                break
+    parts, res, n, tail = [], {}, 0, ""
+    live = {"q": job["question_id"], "j": job["job_id"], "m": job["model"], "max": job.get("max_tokens") or 12000,
+            "tok": 0, "t0": t0, "phase": "think", "tail": ""}
+    LIVE[k] = live
+    try:
+        with urllib.request.urlopen(req, timeout=3600) as r:   # streamed, so a pause can stop it between two words
+            for line in r:
+                if STATE["paused"] or name in drop:
+                    raise Stopped()                             # closing the connection makes Ollama stop working on it
+                if not line.strip():
+                    continue
+                res = json.loads(line)
+                msg = res.get("message") or {}
+                c, th = msg.get("content") or "", msg.get("thinking") or ""
+                parts.append(c)
+                if c or th:
+                    n += 1
+                    tail = (tail + th + c)[-700:]
+                    if c.strip() and not th:                   # thinking comes first; then the written answer
+                        live["phase"] = "think" if "<think>" in "".join(parts) and "</think>" not in "".join(parts[-60:]) else "write"
+                    live.update(tok=n, tail=tail)
+                if res.get("done"):
+                    break
+    finally:
+        LIVE.pop(k, None)
     text = "".join(parts)
     m = re.findall(r"ANSWER:\s*\**\s*([A-H])", text.upper())
     pick = LETTERS.index(m[-1]) if m and LETTERS.index(m[-1]) < len(job["options"]) else None
@@ -207,7 +293,7 @@ def worker(k):
             time.sleep(15)
         try:
             log(f"[w{k}] -> question {job['question_id']} on {job['model']}")
-            out = solve(job, n)
+            out = solve(job, n, k)
             log(f"[w{k}]    done in {out['p_seconds']} s, {out['p_tokens']} tokens")
         except Stopped:
             log(f"[w{k}]    stopped: " + ("paused from the portal" if STATE["paused"] else "the portal took this job back"))
@@ -351,6 +437,7 @@ def main():
                     pass
     log(f"qb_bridge {VERSION} started. Ctrl+C to stop.")
     threading.Thread(target=sync, daemon=True).start()
+    threading.Thread(target=live_loop, daemon=True).start()
     for k in range(1, 9):
         threading.Thread(target=worker, args=(k,), daemon=True).start()
     while True:

@@ -431,3 +431,30 @@ html.qb-aa-standalone header.top { padding-top: env(safe-area-inset-top); }
 .qb-nkn { display: flex; gap: 6px; align-items: flex-start; margin: 6px 0 0; padding: 8px 10px; border-radius: 10px; background: var(--goldbg); font-size: .9rem; }
 .qb-nkc { display: flex; gap: 8px; align-items: center; margin-top: 6px; font-weight: 600; }
 .qb-nkc input { width: 20px; height: 20px; margin: 0; }
+
+/* live view of a computer while it solves (bank-ai-live.js, sql/142, prefix qb-ail-) */
+.qb-ail { background: var(--bg); border-radius: 12px; padding: 10px 12px; margin: 2px 0 10px; }
+.qb-ail-j + .qb-ail-j { border-top: 1px solid var(--line); margin-top: 8px; padding-top: 8px; }
+.qb-ail-h { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin: 0 0 6px; font-size: 14px; }
+.qb-ail-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--green); flex: none; animation: qb-ail-pulse 1.2s ease-in-out infinite; }
+@keyframes qb-ail-pulse { 50% { opacity: .3; } }
+@media (prefers-reduced-motion: reduce) { .qb-ail-dot { animation: none; } }
+.qb-ail-ph { border-radius: 999px; padding: 1px 8px; font-size: 12.5px; }
+.qb-ail-ph.think { background: var(--tealbg); color: var(--teal-dark); }
+.qb-ail-ph.write { background: var(--greenbg); color: var(--green); }
+.qb-ail-tm { margin-left: auto; font-variant-numeric: tabular-nums; font-weight: 600; }
+.qb-ail-bar { height: 10px; border-radius: 999px; background: var(--line); overflow: hidden; }
+.qb-ail-bar > i { display: block; height: 100%; background: var(--teal); border-radius: inherit; transition: width .8s linear; }
+.qb-ail-bar.near > i { background: var(--red); }
+.qb-ail-n { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 10px; margin: 4px 0 0; font-variant-numeric: tabular-nums; }
+.qb-ail-warn { color: var(--red); margin: 4px 0 0; }
+.qb-ail-tail { margin: 6px 0 0; max-height: 7.5em; overflow-y: auto; white-space: pre-wrap; word-break: break-word; font: 12.5px/1.45 ui-monospace, SFMono-Regular, Menlo, monospace;
+  background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 6px 8px; color: var(--soft); }
+.qb-ail-sys { display: flex; flex-wrap: wrap; gap: 4px 14px; align-items: center; margin: 8px 0 0; font-variant-numeric: tabular-nums; }
+.qb-ail-ram { display: inline-flex; align-items: center; gap: 6px; }
+.qb-ail-mini { display: inline-block; width: 70px; height: 6px; border-radius: 999px; background: var(--line); overflow: hidden; }
+.qb-ail-mini > i { display: block; height: 100%; background: var(--teal); }
+.qb-ail-ram.full .qb-ail-mini > i { background: var(--red); }
+.qb-ail-so { color: light-dark(#8a5a00, var(--gold)); font-weight: 600; }
+.qb-ail-bad, .qb-ail-ram.full { color: var(--red); font-weight: 600; }
+.qb-ail-old { margin: 6px 0 0; }

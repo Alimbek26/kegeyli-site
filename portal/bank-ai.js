@@ -5,6 +5,7 @@
 // Text problems (everyone with the tab): bank-ai-text.js (AIT, sql/137), filter "text".
 // Order of the queue (admins, sql/138): bank-ai-prio.js (AIP) fills #aiUp in the Queue card.
 // Statistics (admins): bank-ai-stats.js (AIS, sql/133), a closed box under the results card.
+// Live view while a computer solves (admins, sql/142): bank-ai-live.js (AIL) fills the .qb-ail box of each computer card every second.
 // Subject teachers: only the review of their subjects ("fine" / "needs fixing"). Questions are read through qb_ai_list() only.
 let AI = { kind: 'open', subject: '', off: 0, rows: [], timer: 0, o: null, more: false };
 const AI_SRC = 'https://github.com/Alimbek26/kegeyli-site/tree/main/_src/tools/ai-bridge';
@@ -31,6 +32,7 @@ async function viewAi() {
   if (ADMIN) aiAdminWire(v);
   if (ADMIN && typeof AIS !== 'undefined') AIS.wire();
   if (ADMIN && typeof AIP !== 'undefined') AIP.mount($('aiUp'));
+  if (ADMIN && typeof AIL !== 'undefined') AIL.mount();
   hydrateIcons(v);
   // fresh numbers every 30 s while the tab is open, unless something is being read or typed
   AI.timer = setTimeout(() => { if (location.hash === '#ai' && !document.hidden && !v.querySelector('details[open]:not(.qb-ais-d)') && !v.querySelector('.qb-ais-d :focus') && !aiTyping() && !document.querySelector('dialog[open]')) viewAi().catch(() => {}); }, 30000);
@@ -55,6 +57,7 @@ function aiMachine(w) {
     <span class="qb-ai-num"><b>${w.done_24h}</b><small class="muted">${esc(t('qb_ai_24h'))}</small></span>
     <span class="qb-ai-num"><b>${w.tok_s ?? '—'}</b><small class="muted">${esc(t('qb_ai_toks'))}</small></span></div>
     ${facts || models ? `<p class="small muted qb-ai-facts">${esc(facts)}${models ? `<br>${models}` : ''}</p>` : ''}${cmds ? `<ul class="qb-ai-cmds small">${cmds}</ul>` : ''}
+    ${w.web ? '' : `<div class="qb-ail" data-ail="${esc(w.name)}" hidden></div>`}
     <div class="qb-a qb-ai-acts" data-w="${esc(w.name)}">
       <button type="button" class="btn sm${w.paused ? '' : ' ghost'}" data-wa="pause">${esc(t(w.paused ? 'qb_ai_resume' : 'qb_ai_pause'))}</button>
       <button type="button" class="btn sm ghost" data-wa="set">${esc(t('qb_ai_settings'))}</button>
