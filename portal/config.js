@@ -137,6 +137,9 @@ const ICONS = {
   certDoc: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h1M14 2l6 6v2M14 2v6h6"/><circle cx="15" cy="15" r="3"/><path d="m13 17.5-1 4.5 3-1.5 3 1.5-1-4.5"/>',
   chats: '<path d="M14 9a2 2 0 0 1-2 2H6l-4 4V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2z"/><path d="M18 9h2a2 2 0 0 1 2 2v11l-4-4h-6a2 2 0 0 1-2-2v-1"/>',
   compass: '<circle cx="12" cy="12" r="10"/><path d="m16.2 7.8-2.1 6.3-6.3 2.1 2.1-6.3z"/>',
+  stamp: '<path d="M5 22h14"/><path d="M19.27 13.73A2.5 2.5 0 0 0 17.5 13h-11A2.5 2.5 0 0 0 4 15.5V17a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-1.5c0-.66-.26-1.3-.73-1.77Z"/><path d="M14 13V8.5C14 7 15 7 15 5a3 3 0 0 0-6 0c0 2 1 2 1 3.5V13"/>',
+  database: '<ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14a9 3 0 0 0 18 0V5"/><path d="M3 12a9 3 0 0 0 18 0"/>',
+  layers: '<path d="m12 2 10 5-10 5L2 7z"/><path d="m2 17 10 5 10-5M2 12l10 5 10-5"/>',
   article: '<path d="M4 4h16v16H4zM8 8h8M8 12h8M8 16h5"/>',
   bell: '<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>',
   chevDown: '<path d="m6 9 6 6 6-6"/>',
@@ -500,11 +503,11 @@ function navHtml(active, profile) {
   if (staff && FEATURES.observe) items.push(['observe.html', 'eye', 'ob_title']);   // lesson observations (sql/53)
   if (staff && FEATURES.seminars) items.push(['seminars.html', 'calendar', 'sem_title']);   // teachers' seminars (sql/101)
   if (staff && FEATURES.pedkenes) items.push(['pedkenes.html', 'megaphone', 'pk_title']);   // pedagogical council (sql/94)
-  if (profile && profile.role === 'admin' && FEATURES.orders) items.push(['orders.html', 'certDoc', 'or_title']);   // orders of the director (sql/103)
+  if (profile && profile.role === 'admin' && FEATURES.orders) items.push(['orders.html', 'stamp', 'or_title']);   // orders of the director (sql/103)
   if (profile && profile.role === 'admin' && FEATURES.spravka) items.push(['spravka.html', 'idcard', 'spv_title']);   // proof of study or work (sql/109), admins only
-  if (profile && profile.role === 'admin' && FEATURES.admission) items.push(['admission.html', 'send', 'ik_title']);   // admission requests from the website form (sql/146), admins only
-  if (profile && profile.role === 'admin' && FEATURES.bank) items.push(['bank.html', 'article', 'qb_title']);   // question bank for the DTM paper tests (sql/110)
-  if (profile && profile.role === 'admin' && FEATURES.storage) items.push(['storage.html', 'chart', 'sm_title']);   // storage dashboard: GitHub, Supabase, R2, Oracle (sql/145), admins only
+  if (profile && profile.role === 'admin' && FEATURES.admission) items.push(['admission.html', 'flag', 'ik_title']);   // admission requests from the website form (sql/146), admins only
+  if (profile && profile.role === 'admin' && FEATURES.bank) items.push(['bank.html', 'layers', 'qb_title']);   // question bank for the DTM paper tests (sql/110)
+  if (profile && profile.role === 'admin' && FEATURES.storage) items.push(['storage.html', 'database', 'sm_title']);   // storage dashboard: GitHub, Supabase, R2, Oracle (sql/145), admins only
   if (FEATURES.lessons) items.push(['learn.html', 'play', 'lessons']);
   if (FEATURES.forum) items.push(['forum.html', 'chats', 'forum']);
   if (member && FEATURES.chat) items.push(['chat.html', 'chat', 'ch_title']);   // student chat (sql/40)
@@ -514,7 +517,19 @@ function navHtml(active, profile) {
   if (staff) items.push(['admin.html', 'shield', 'admin']);
   // A personal page that is open right now stays visible in the bar, so you can see where you are
   if (active === 'te_my' || active === 'te_my_profile') items.push(['teacher.html', 'user', active]);
-  return navLinks(items, active);
+  return navLinks(pinFirst(items, profile), active);
+}
+// The everyday pages of each role come first: they stay in the bar on a laptop, at the top of the sidebar on a wide
+// screen and in the phone's tab bar. Admins get their panel here (it used to be last, so always under "More").
+const NAV_PIN = {
+  admin: ['dashboard.html', 'tasks.html', 'students.html', 'journal.html', 'admin.html'],
+  teacher: ['dashboard.html', 'tasks.html', 'journal.html', 'students.html', 'reports.html'],
+  student: ['dashboard.html', 'student.html', 'journal.html', 'tests.html', 'chat.html']
+};
+const navPins = (profile) => NAV_PIN[profile?.role] || ['dashboard.html'];
+function pinFirst(items, profile) {
+  const pins = navPins(profile), at = (h) => pins.indexOf(h);
+  return [...items.filter(i => at(i[0]) >= 0).sort((a, b) => at(a[0]) - at(b[0])), ...items.filter(i => at(i[0]) < 0)];
 }
 // Teachers: the everyday pages first (they stay in the bar), the rest falls into "More". No admin panel:
 // it is read-only for teachers and only confused them.
@@ -550,16 +565,16 @@ function teacherNav() {
   items.push(['reports.html', 'chart', 'rp_title']);
   if (FEATURES.universities) items.push(['letters.html', 'send', 'lt_title'], ['universities.html', 'globe', 'un_title']);
   if (FEATURES.students) items.push(['certs.html', 'award', 'ct_title']);
-  if (FEATURES.portfolio) items.push(['portfolio.html', 'star', 'po_title']);   // student portfolio (sql/93)
   items.push(['cert-desk.html', 'certDoc', 'cd_title']);
+  if (FEATURES.portfolio) items.push(['portfolio.html', 'star', 'po_title']);   // student portfolio (sql/93)
   items.push(['absence-desk.html', 'calOff', 'ab_title']);
   if (FEATURES.psych) items.push(['psych.html', 'heart', 'py_title']);
   if (FEATURES.observe) items.push(['observe.html', 'eye', 'ob_title']);
   if (FEATURES.seminars) items.push(['seminars.html', 'calendar', 'sem_title']);
   if (FEATURES.pedkenes) items.push(['pedkenes.html', 'megaphone', 'pk_title']);
-  if (FEATURES.orders && ordRole()) items.push(['orders.html', 'certDoc', 'or_title']);   // the director and the HR specialist (sql/107)
+  if (FEATURES.orders && ordRole()) items.push(['orders.html', 'stamp', 'or_title']);   // the director and the HR specialist (sql/107)
   if (FEATURES.tests) items.push(['tests.html', 'quiz', 'tp_title']);
-  if (FEATURES.bank && qbRole()) items.push(['bank.html', 'article', 'qb_title']);   // teachers with a subject (sql/110)
+  if (FEATURES.bank && qbRole()) items.push(['bank.html', 'layers', 'qb_title']);   // teachers with a subject (sql/110)
   if (FEATURES.library) items.push(['library.html', 'book', 'lb_title']);
   items.push(['articles.html', 'article', 'ax_title']);
   items.push(['blog.html', 'edit', 'bl_title']);
@@ -567,22 +582,28 @@ function teacherNav() {
   if (FEATURES.forum) items.push(['forum.html', 'chats', 'forum']);
   if (FEATURES.chat) items.push(['chat.html', 'chat', 'ch_title']);
   items.push(['teachers.html', 'grad', 'te_title'], ['workers.html', 'tool', 'wk_menu'], ['files.html', 'upload', 'fl_title']);
-  return items;
+  return pinFirst(items, { role: 'teacher' });
 }
 // The long menus ("More" on a computer, "Menu" on a phone) show the pages in groups. A new page: add its address to one group;
 // a page that is in no group is shown first, without a heading, so nothing can get lost.
 const NAV_GROUPS = [
-  ['nav_g_learn', 'book', ['journal.html', 'absence-desk.html', 'tests.html', 'bank.html', 'library.html', 'learn.html']],
-  ['nav_g_student', 'users', ['students.html', 'student.html', 'certs.html', 'cert-desk.html', 'portfolio.html', 'psych.html']],
-  ['nav_g_uni', 'globe', ['universities.html', 'letters.html', 'counsel.html']],
+  ['nav_g_learn', 'book', ['journal.html', 'tests.html', 'bank.html', 'library.html', 'learn.html']],
+  ['nav_g_student', 'users', ['students.html', 'student.html', 'absence-desk.html', 'certs.html', 'cert-desk.html', 'portfolio.html']],
+  ['nav_g_uni', 'globe', ['universities.html', 'letters.html']],
+  ['nav_g_care', 'heart', ['psych.html', 'counsel.html']],
   ['nav_g_talk', 'chats', ['chat.html', 'forum.html', 'blog.html', 'articles.html']],
-  ['nav_g_manage', 'shield', ['tasks.html', 'reports.html', 'pedkenes.html', 'orders.html', 'spravka.html', 'admission.html', 'observe.html', 'seminars.html', 'teachers.html', 'workers.html', 'files.html', 'storage.html', 'admin.html']]
+  ['nav_g_school', 'grad', ['teachers.html', 'workers.html']],
+  ['nav_g_manage', 'shield', ['tasks.html', 'reports.html', 'pedkenes.html', 'orders.html', 'spravka.html', 'admission.html', 'observe.html', 'seminars.html', 'files.html', 'storage.html', 'admin.html']]
 ];
-// Menu links -> [{ key, ic, links }], empty groups left out. Students have no management pages: their last group is called "School".
+// Two pages of one job share one line in the sidebar ("Certificates" opens to tracker + desk; teachers + technical staff = "Staff").
+const NAV_PAIRS = [
+  ['nav_certs', 'award', [['certs.html', 'nav_ct_sub'], ['cert-desk.html', 'nav_cd_sub']]],
+  ['nav_people', 'users', [['teachers.html', 'te_title'], ['workers.html', 'wk_menu']]]
+];
+// Menu links -> [{ key, ic, links }], empty groups left out.
 function navGroups(links) {
   const at = (a) => a.getAttribute('href').split(/[?#]/)[0];
-  const staff = links.some(a => ['tasks.html', 'reports.html', 'admin.html', 'files.html'].includes(at(a))) || isStaff(CURRENT_PROFILE || CACHED_ME);
-  const groups = NAV_GROUPS.map(([key, ic, pages]) => ({ key: key === 'nav_g_manage' && !staff ? 'nav_g_school' : key, ic,
+  const groups = NAV_GROUPS.map(([key, ic, pages]) => ({ key, ic,
     links: pages.flatMap(h => links.filter(a => at(a) === h)) }));
   const rest = links.filter(a => !groups.some(g => g.links.includes(a)));
   return [{ key: '', ic: '', links: rest }, ...groups].filter(g => g.links.length);
@@ -599,7 +620,7 @@ function navLinks(items, active) {
 // "More" dropdown; the current page always stays in the bar. Only if even that is too narrow do labels turn into icons.
 function fitNav() {
   const n = document.getElementById('nav');
-  if (!n || n.hidden) return;
+  if (!n || n.hidden || document.body.classList.contains('has-side')) return;
   const more = n.querySelector('.nav-more');
   const links = [...n.querySelectorAll(':scope > a')];
   if (!more) return;
@@ -831,7 +852,7 @@ async function menuCounts() {
   if (was === now) return;
   MENU_N = data || {};
   try { sessionStorage.setItem('kq-mn', now); } catch {}
-  fitNav(); renderTabbar();
+  renderSide(); fitNav(); renderTabbar();
 }
 let MENU_S = null;
 function menuCountsSoon() { clearTimeout(MENU_S); MENU_S = setTimeout(() => menuCounts().catch(() => {}), 300); }
@@ -1024,6 +1045,67 @@ function renderTabbar() {
     d.addEventListener('cancel', (e) => { e.preventDefault(); close(); });
   };
 }
+/* ---------- Wide screens: left sidebar (from 1100 px; narrower screens keep the top bar + "More", phones the tab bar) ----------
+   Built from the same #nav links as the bar, so roles and switches stay in one place (navHtml / teacherNav).
+   Order: the role's everyday pages (NAV_PIN) without a heading, then the groups of NAV_GROUPS; NAV_PAIRS share one line.
+   A group opens with a click and remembers it (localStorage kq-side); the group of the open page is always open. */
+const SIDE_MQ = window.matchMedia ? window.matchMedia('(min-width: 1100px)') : { matches: false };
+function sideOpen() { try { return JSON.parse(localStorage.getItem('kq-side') || '{}') || {}; } catch { return {}; } }
+function renderSide() {
+  const nav = document.getElementById('nav');
+  const links = nav && !nav.hidden && SIDE_MQ.matches ? [...nav.querySelectorAll(':scope > a')] : [];
+  let side = document.querySelector('aside.side');
+  if (!links.length) {
+    side?.remove();
+    if (document.body.classList.contains('has-side')) { document.body.classList.remove('has-side'); requestAnimationFrame(fitNav); }
+    return;
+  }
+  if (!side) {
+    side = document.createElement('aside'); side.className = 'side'; side.setAttribute('aria-label', t('nav_menu'));
+    document.body.appendChild(side);
+    side.addEventListener('toggle', (e) => {
+      const g = e.target.closest('details[data-g]'); if (!g || g.dataset.busy) return;
+      const o = sideOpen(); o[g.dataset.g] = g.open; try { localStorage.setItem('kq-side', JSON.stringify(o)); } catch {}
+    }, true);
+  }
+  document.body.classList.add('has-side');
+  const who = (typeof CURRENT_PROFILE !== 'undefined' && CURRENT_PROFILE) || (typeof CACHED_ME !== 'undefined' && CACHED_ME) || {};
+  const at = (a) => a.getAttribute('href').split(/[?#]/)[0];
+  const pins = navPins(who);
+  const pinned = pins.flatMap(h => links.filter(a => at(a) === h));
+  const rest = links.filter(a => !pinned.includes(a));
+  const saved = sideOpen();
+  const row = (a, label) => `<a href="${a.getAttribute('href')}" class="sd-a${a.classList.contains('active') ? ' on' : ''}"${a.classList.contains('active') ? ' aria-current="page"' : ''}>${a.querySelector('svg').outerHTML}<span>${esc(label || a.querySelector('span').textContent.trim())}</span></a>`;
+  const list = (ls) => {
+    let out = '', done = new Set();
+    for (const a of ls) {
+      if (done.has(a)) continue;
+      const pair = NAV_PAIRS.find(([, , pages]) => pages.some(([h]) => h === at(a)));
+      const mates = pair ? pair[2].map(([h, k]) => [ls.find(x => at(x) === h), k]).filter(([x]) => x) : [];
+      if (mates.length < 2) { out += row(a); continue; }
+      mates.forEach(([x]) => done.add(x));
+      const on = mates.some(([x]) => x.classList.contains('active'));
+      out += `<details class="sd-sub" data-g="${pair[0]}"${on || saved[pair[0]] ? ' open' : ''}><summary class="sd-a${on ? ' on-in' : ''}">${icon(pair[1], 17)}<span>${esc(t(pair[0]))}</span>${icon('chevDown', 14)}</summary>${mates.map(([x, k]) => row(x, t(k))).join('')}</details>`;
+    }
+    return out;
+  };
+  side.innerHTML = `<a class="sd-brand" href="/"><img src="/logo-80.png" alt=""><span><b>Kegeyli QM</b><small>${esc(t('portal'))}</small></span></a>
+    <nav class="sd-pin">${list(pinned)}</nav>` +
+    navGroups(rest).map(g => !g.key ? `<nav class="sd-pin">${list(g.links)}</nav>` : (() => {
+      const on = g.links.some(a => a.classList.contains('active'));
+      const open = on || saved[g.key] === true;
+      return `<details class="sd-g" data-g="${g.key}"${open ? ' open' : ''}><summary><span>${esc(t(g.key))}</span><small>${g.links.length}</small>${icon('chevDown', 14)}</summary>${list(g.links)}</details>`;
+    })()).join('');
+  side.querySelectorAll('a.sd-a').forEach(putMenuN);
+  side.querySelectorAll('details').forEach(d => putMenuDot(d.querySelector('summary'), [...d.querySelectorAll('a')], d.classList.contains('sd-g') ? 'small' : 'svg:last-of-type'));
+}
+(function watchSide() {
+  const n = document.getElementById('nav');
+  if (!n) return document.addEventListener('DOMContentLoaded', watchSide, { once: true });
+  new MutationObserver((m) => { if (m.some(r => r.target === n)) renderSide(); }).observe(n, { childList: true, attributes: true, attributeFilter: ['hidden'] });
+  SIDE_MQ.addEventListener?.('change', () => { renderSide(); fitNav(); });
+  renderSide();
+})();
 (function watchTabbar() {
   const n = document.getElementById('nav');
   if (!n) return;
