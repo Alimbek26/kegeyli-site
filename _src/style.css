@@ -6186,3 +6186,7 @@ html:root[data-theme=light] .hero2{background:var(--bg)!important;color:var(--in
 @media(min-width:900px){:root[data-theme=light] .hero2 .hpic{padding:40px max(5vw,24px) 40px 0;display:flex}:root[data-theme=light] .hero2 .hpic img{min-height:480px;border-radius:28px}}
 .results .btn.s{color:#fff;border-color:rgba(255,255,255,.7)}.results .btn.s:hover{background:rgba(255,255,255,.08)}
 footer.sf{background:#0e1b24;color:#c9d5d9}.sfbrand p{color:#a9bcc3}
+/* six menus with two sections each (Dec 2026 redesign) */
+@media(min-width:1001px){.ngp.ngp3.ngp2{grid-template-columns:1fr 1fr}.ngp2 .ngs:last-child{grid-template-columns:1fr 1fr}}
+@media(max-width:900px){.menu ul{grid-template-columns:repeat(6,minmax(0,1fr))!important}}
+@media(max-width:480px){.menu ul{gap:2px}.ngb{padding:6px 0;font-size:10.5px}}
