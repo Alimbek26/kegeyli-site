@@ -2,6 +2,13 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-19 (13): Question bank: pictures and reading texts
+- **Picture:** a question can carry one picture (a drawing, a graph, a circuit). In the form of a question press "Súwret qosıw"; the browser makes it small first. It is shown under the question text in the bank, in the answer check, in the fix cards and in the printed booklet. Options that are pictures themselves (four drawings as A–D) are not covered yet. The student's list of mistakes does not show the picture yet.
+- **Reading text:** button "Tekstler" over the list of questions: a text is saved once (name, language, text up to 3,000 signs) and a question is tied to it in its form. In a test the text is printed first, under a heading like "13–16-sorawlar ushın tekst", and its questions stay together under it; the other questions are still mixed by chance. When a text is changed, its approved questions go back to be checked.
+- When a test is made, the picture and the text are frozen into the booklet like the question itself, so later changes in the bank do not touch a test already made. The same for tests of other schools.
+- Database: `portal/sql/127-dtm-pictures-texts.sql` (new table `qb_passages`, columns `qb_questions.image` / `passage_id`; replaces `qb_list`, `qb_save`, `qb_spot_next`, `qx_make`, `gx_make`). Until it is run the page hides the new buttons and works as before.
+- **How to check:** bank.html → "Tekstler" → new text; then New question → choose the text, add a picture → the card shows both. Tests: `python3 portal/tests/ui/check_bank_pics.py`.
+
 ## 2026-12-19 (12): Question bank: formulas in questions
 - A formula can now be written in a question, an option or the solution between two `$` signs, in LaTeX: `$\frac{3}{4}$` is a fraction, `$\sqrt{x+9}$` a root, `$x^2$` a power, `$a_1$` an index, `$\begin{cases} x+y=7 \\ x-y=3 \end{cases}$` a system. It is drawn like in a textbook in the bank, in the answer check, in the fix cards, in the printed booklets (also of other schools) and in the student's list of mistakes.
 - The form of a question shows a short hint and, as soon as a formula is typed, a preview. Money stays money: "$5 and $10" is not a formula. None of the questions already in the bank changes (checked on the live bank: no question has such a pair of `$`).

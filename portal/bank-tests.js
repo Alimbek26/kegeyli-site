@@ -143,7 +143,7 @@ async function fixShow(id, bk, n) {
   const it = R.item, q = R.bank, LT = 'ABCD', fixed = 'a0' in it || it.v, act = (it.v ? 'void' : 'a0' in it ? 'key' : '');
   out.innerHTML = `<div class="qb-fx">
       <p class="muted small">${esc(t('qb_x_book', { n: R.booklet }))} · ${esc(t('qb_fx_no', { n: it.n }))} · ${esc(t('qb_p_' + it.part))}${q ? ` · № ${q.id} · ${esc(q.topic)}` : ''}</p>
-      <p class="qb-fxq">${QM.html(it.p, { br: 1 })}</p>
+      ${it.xt ? `<div class="qb-px open">${QM.html(it.xt, { br: 1 })}</div>` : ''}<p class="qb-fxq">${QM.html(it.p, { br: 1 })}</p>${it.g ? `<img class="qb-img" src="${esc(it.g)}" alt="">` : ''}
       <ol class="qb-fxo">${it.o.map((o, i) => `<li class="${!it.v && i === it.a ? 'ok' : ''}${'a0' in it && i === it.a0 ? ' was' : ''}"><b>${LT[i]})</b> ${QM.html(o)}${!it.v && i === it.a ? ` <span class="qb-tag">${esc(t('qb_fx_right'))}</span>` : ''}${'a0' in it && i === it.a0 && i !== it.a ? ` <small class="muted">${esc(t('qb_fx_was'))}</small>` : ''}</li>`).join('')}</ol>
       ${it.v ? `<p class="qb-note">${icon('alert', 16)} ${esc(t('qb_fx_voided'))}</p>` : ''}
       <p class="muted small">${esc(t('qb_fx_count', { b: R.booklets, r: R.results }))}</p>
