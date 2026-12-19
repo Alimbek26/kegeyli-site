@@ -1,5 +1,5 @@
 // Portal service worker (scope /portal/). It makes the Lesson observation page installable as an app and lets it open
-// without internet. Registered only by observe-app.js; once registered it serves every portal page the same way the
+// without internet. Registered by observe-app.js and the other installable pages (bank-ai-app.js: AI check); once registered it serves every portal page the same way the
 // website's /sw.js does: the network first, the last saved copy when the network fails or is very slow.
 // Only page files are kept: this site's own files and the three library/font hosts below. Nothing from the database
 // (Supabase is another host) is ever saved here.

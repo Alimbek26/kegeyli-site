@@ -26,9 +26,11 @@ window.__RPCFN = {
                 settings: { workers: 3, hours: '18-07' }, info: { version: '2.0', ram_gb: 16, disk_free_gb: 80.5, ollama: true, models: [{ name: 'sample-model:9b', gb: 6.6 }, { name: 'other<b>:1</b>', gb: 9 }] },
                 commands: [{ id: 3, cmd: 'pull', arg: 'sample-model:14b', status: 'failed', result: 'no <b>space</b>', at: new Date().toISOString() }] },
               { name: 'school-pc', active: true, online: false, paused: true, enrol: true, last_seen: null, taken: 0, done_24h: 0, tok_s: null, settings: {}, info: null, commands: [] },
+              { name: 'iphone', active: true, online: false, web: true, paused: false, enrol: false, last_seen: '2026-12-19T11:00:00Z', taken: 0, done_24h: 14, tok_s: 12.5, settings: {},
+                info: { kind: 'web', version: 'web-1.0', models: [{ name: 'web:qwen2.5-3b', gb: 2.5 }] }, commands: [] },
               { name: 'old-box', active: false, online: false, paused: false, enrol: false, last_seen: null, taken: 0, done_24h: 0, tok_s: null, settings: {}, info: null, commands: [] }],
     queue: [{ model: 'sample-model:9b', waiting: 240, taken: 3, done: 120, failed: 1 }],
-    auto: { model: null, tokens: 12000, day: 0, digest: false, digest_at: null },
+    auto: { model: null, tokens: 12000, day: 0, digest: false, digest_at: null, watch: false },
     subjects: [{ subject: 'ma', agree: 110, differ: 4, none: 6, open: 9, fixed: 1, secs: 61 }, { subject: 'fiz', agree: 0, differ: 0, none: 0, open: 0, fixed: 0, secs: null }] }),
   qb_ai_mine: () => [{ subject: 'ma', open: 9, checked: 120, agree: 110, fixed: 1 }],
   qb_ai_list: (a) => { const k = a.p_kind === 'open' || a.p_kind === 'all' ? 'differ' : a.p_kind;
@@ -36,7 +38,7 @@ window.__RPCFN = {
   qb_ai_review: (a) => ({ review: a.p_action === 'undo' ? null : a.p_action }),
   qb_ai_worker_add: (a) => ({ name: a.p_name, code: 'ABCDE23456', until: '2026-12-19T12:40:00Z' }),
   qb_ai_worker_set: () => null, qb_ai_worker_off: () => null, qb_ai_command: () => 9,
-  qb_ai_queue: () => 250, qb_ai_auto_set: (a) => ({ model: a.p_model, tokens: a.p_tokens }), qb_ai_digest_set: (a) => a.p_on, qb_ai_retry: () => 6, qb_ai_cancel: () => 240
+  qb_ai_queue: () => 250, qb_ai_auto_set: (a) => ({ model: a.p_model, tokens: a.p_tokens }), qb_ai_digest_set: (a) => a.p_on, qb_ai_watch_set: (a) => a.p_on, qb_ai_retry: () => 6, qb_ai_cancel: () => 240
 };"""
 FAKE = open(os.path.join(HERE, 'fake-supabase.js'), encoding='utf-8').read()
 DATA = {'notifications': []}
@@ -50,7 +52,7 @@ BASE = f'http://127.0.0.1:{port}/portal/'
 
 def open_page(br, lang, role, width):
     ctx = br.new_context(viewport={'width': width, 'height': 860}, device_scale_factor=1, is_mobile=width <= 420, has_touch=width <= 420)
-    ctx.add_init_script(f"window.__DATA = {json.dumps(DATA)}; window.__ROLE = '{role}'; localStorage.setItem('portal-lang', '{lang}');" + RPC)
+    ctx.add_init_script(f"window.__DATA = {json.dumps(DATA)}; window.__ROLE = '{role}'; localStorage.setItem('portal-lang', '{lang}'); window.__BADGE = []; navigator.setAppBadge = (n) => {{ window.__BADGE.push(n); return Promise.resolve(); }}; navigator.clearAppBadge = () => {{ window.__BADGE.push(0); return Promise.resolve(); }};" + RPC)
     ctx.route(re.compile(r'https://cdn\.jsdelivr\.net/npm/@supabase/.*'), lambda r: r.fulfill(body=FAKE, content_type='application/javascript'))
     ctx.route(re.compile(r'https://fonts\.(googleapis|gstatic)\.com/.*'), lambda r: r.abort())
     ctx.route(re.compile(r'.*/portal/data/.*\.json.*'), lambda r: r.fulfill(body='{}', content_type='application/json'))
@@ -81,7 +83,11 @@ with sync_playwright() as pw:
             L = f'{lang} {width}'
             ctx, p, errs = open_page(br, lang, 'admin', width); check(p, errs, f'overview {L}')
             expect(p.locator('#tabs a').count() == 6 and p.locator('#tabs a.on').get_attribute('href') == '#ai', f'{L}: tabs for an admin')
-            expect(p.locator('.qb-ai-m').count() == 2 and p.locator('.qb-ai-dot.online').count() == 1 and p.locator('.qb-ai-dot.enrol').count() == 1, f'{L}: computers / states (switched-off one hidden)')
+            expect(p.locator('.qb-ai-m').count() == 3 and p.locator('.qb-ai-dot.online').count() == 1 and p.locator('.qb-ai-dot.enrol').count() == 1, f'{L}: computers / states (switched-off one hidden)')
+            expect(p.locator('.qb-ai-dot.sleep').count() == 1 and not p.locator('[data-w="iphone"] [data-wa=model]').count() and p.locator('[data-w="laptop-a"] [data-wa=model]').count() == 1, f'{L}: the phone is "asleep", not offline, and has no model button')
+            expect(p.locator('#qbAa [data-aa-open]').count() == 1 and p.locator('#qbAa a[href="ai-worker.html"]').count() == 1, f'{L}: Home Screen card with the phone-worker link')
+            expect(p.evaluate('window.__BADGE')[-1:] == [9], f'{L}: number on the app icon {p.evaluate("window.__BADGE")}')
+            expect(p.locator('link[rel=manifest][href="ai.webmanifest"]').count() == 1, f'{L}: manifest')
             expect('57.2' in p.inner_text('#view') and '33%' in p.inner_text('#view') and '80.5' in p.inner_text('#view') and 'sample-model:14b' in p.inner_text('.qb-ai-cmds'), f'{L}: speed, progress, disk or commands missing')
             expect(p.locator('.qb-ai-eta').count() == 1 and '4' in p.inner_text('.qb-ai-eta'), f'{L}: time left (243 left at 60 an hour = 4 h)')
             expect(p.locator('.qb-ai-t tbody tr').count() == 2, f'{L}: subject table')
@@ -101,7 +107,12 @@ with sync_playwright() as pw:
             expect(not calls(p, 'qb_ai_worker_add') and p.is_visible('dialog.qb-dlg .ask-err'), f'{L}: a bad computer name was sent')
             p.fill('dialog.qb-dlg input[name=n]', 'school-pc2'); dlg_ok(p); p.wait_for_timeout(200); check(p, errs, f'code {L}')
             expect(calls(p, 'qb_ai_worker_add')[-1] == {'p_name': 'school-pc2'} and 'ABCDE23456' in p.inner_text('#aiCode') and 'qb_bridge.py --setup ABCDE23456' in p.inner_text('dialog[open]'), f'{L}: one-time code not shown')
+            expect(p.locator('dialog[open] .qb-ai-phone').count() == 1 and 'ai-worker.html' in p.inner_text('dialog[open] .qb-ai-phone'), f'{L}: phone step in the code dialog')
             p.screenshot(path=f'{OUT}/code-{lang}-{width}.png'); js_click(p, 'dialog[open] [data-close]'); p.wait_for_timeout(200)
+            # Home Screen sheet: steps (no install prompt in a test browser), closing it with "later" hides the card
+            js_click(p, '#qbAa [data-aa-open]'); p.wait_for_timeout(200); check(p, errs, f'app sheet {L}')
+            expect(p.locator('dialog.qb-aa-dlg .qb-aa-steps li').count() == 2 and p.locator('dialog.qb-aa-dlg a[href="profile.html#notify"]').count() == 1, f'{L}: Home Screen sheet')
+            p.screenshot(path=f'{OUT}/app-{lang}-{width}.png'); js_click(p, 'dialog.qb-aa-dlg [data-close]'); p.wait_for_timeout(150)
             js_click(p, '[data-w="laptop-a"] [data-wa=set]'); p.wait_for_timeout(200)
             p.fill('dialog.qb-dlg input[name=hours]', '25-99'); dlg_ok(p); expect(not calls(p, 'qb_ai_worker_set'), f'{L}: wrong hours were sent')
             p.fill('dialog.qb-dlg input[name=hours]', '19-06'); p.fill('dialog.qb-dlg input[name=workers]', '2'); dlg_ok(p)
@@ -127,7 +138,8 @@ with sync_playwright() as pw:
             expect(calls(p, 'qb_ai_cancel')[-1:] == [{'p_model': 'sample-model:9b'}], f'{L}: empty the queue')
             # automatic check: switched on with the model of the computers
             expect(p.locator('.qb-ai-auto:not(.on)').count() == 1, f'{L}: automatic check box')
-            js_click(p, '#aiAuto'); p.wait_for_timeout(200); check(p, errs, f'auto dialog {L}'); p.check('dialog.qb-dlg input[name=on]'); p.check('dialog.qb-dlg input[name=dg]'); dlg_ok(p)
+            js_click(p, '#aiAuto'); p.wait_for_timeout(200); check(p, errs, f'auto dialog {L}'); p.check('dialog.qb-dlg input[name=on]'); p.check('dialog.qb-dlg input[name=dg]'); p.check('dialog.qb-dlg input[name=wt]'); dlg_ok(p)
+            expect(calls(p, 'qb_ai_watch_set')[-1:] == [{'p_on': True}], f'{L}: stop/finished notice {calls(p, "qb_ai_watch_set")[-1:]}')
             expect(calls(p, 'qb_ai_digest_set')[-1:] == [{'p_on': True}], f'{L}: daily notice {calls(p, "qb_ai_digest_set")[-1:]}')
             expect(calls(p, 'qb_ai_auto_set')[-1:] == [{'p_model': 'sample-model:9b', 'p_tokens': 12000}], f'{L}: switch on {calls(p, "qb_ai_auto_set")[-1:]}')
             # reviewed list: undo
@@ -139,6 +151,9 @@ with sync_playwright() as pw:
             check(p, errs, f'end {L}'); ctx.close()
         ctx, p, errs = open_page(br, lang, 'teacher', 360); check(p, errs, f'teacher {lang}')
         expect(p.locator('#tabs a').count() == 3 and not calls(p, 'qb_ai_overview') and calls(p, 'qb_ai_mine'), f'{lang}: teacher tabs / calls')
+        expect(p.locator('#qbAa [data-aa-open]').count() == 1 and not p.locator('#qbAa a[href="ai-worker.html"]').count(), f'{lang}: a teacher gets the Home Screen card, not the phone-worker link')
+        js_click(p, '#qbAa [data-aa-hide]'); p.wait_for_timeout(100)
+        expect(not p.locator('#qbAa').count() and p.evaluate("localStorage.getItem('qb-aa-hide')") == '1', f'{lang}: closing the card hides it')
         expect(not p.locator('#aiAddW, #aiAddQ, [data-wa], [data-k=agree]').count() and p.locator('.qb-ai-t tbody tr').count() == 1, f'{lang}: a teacher sees admin controls')
         js_click(p, '.qb-ai-c [data-rv=ok]'); p.wait_for_timeout(250)
         expect(len(calls(p, 'qb_ai_review')) == 1, f'{lang}: a teacher cannot review')

@@ -121,6 +121,8 @@ const HEAD: Record<string, string> = {
   gx_ok: "✅ DTM testleri: akkaunt tastıyıqlandı · DTM testlari: hisob tasdiqlandi",
   gx_topup: "📚 DTM testleri: kitapshalar qosıldı · DTM testlari: kitobchalar qo‘shildi",
   qb_ai_open: "🤖 JI tekseriwi: qaraw kerek · SI tekshiruvi: ko‘rib chiqish kerak",
+  qb_ai_offline: "🔌 JI tekseriwi: kompyuter toqtadı · SI tekshiruvi: kompyuter to‘xtadi",
+  qb_ai_done: "✅ JI tekseriwi: jumıs tawsıldı · SI tekshiruvi: ish tugadi",
 };
 
 // Sends waiting notices to people who have connected Telegram. A notice is marked as handled (tg_sent_at) only when it

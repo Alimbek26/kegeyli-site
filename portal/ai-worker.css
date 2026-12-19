@@ -1,0 +1,44 @@
+/* Phone worker of the AI check (ai-worker.html, ai-worker.js). Prefix aw-. Stands alone: no portal styles. */
+:root { color-scheme: light dark; --ink: light-dark(#14213a, #e8edf7); --soft: light-dark(#5b6782, #9aa6bf); --bg: light-dark(#eef2f9, #0d1424); --card: light-dark(#fff, #16203a);
+  --line: light-dark(#dbe2ef, #27324d); --blue: #1f4e9c; --green: #1f9d55; --red: #c0392b; }
+* { box-sizing: border-box; }
+body { margin: 0; font: 15px/1.45 -apple-system, BlinkMacSystemFont, Inter, "Segoe UI", sans-serif; background: var(--bg); color: var(--ink); }
+.aw { max-width: 520px; margin: 0 auto; padding: calc(14px + env(safe-area-inset-top)) 14px calc(24px + env(safe-area-inset-bottom)); }
+.aw-top { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+.aw-top img { border-radius: 10px; flex: none; }
+.aw-top div { flex: 1; min-width: 0; }
+.aw-top h1 { margin: 0; font-size: 18px; }
+.aw-top p { margin: 0; font-size: 13px; color: var(--soft); }
+.aw-top select { flex: none; font: inherit; padding: 6px; border-radius: 8px; border: 1px solid var(--line); background: var(--card); color: var(--ink); }
+.aw-card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 16px; margin-bottom: 12px; }
+.aw-card h2 { margin: 0 0 8px; font-size: 16px; }
+.aw-muted { color: var(--soft); }
+.aw-small { font-size: 13px; }
+.aw-join { display: flex; gap: 8px; align-items: end; flex-wrap: wrap; }
+.aw-join label, .aw-model { display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: var(--soft); flex: 1; min-width: 160px; }
+.aw-join input, .aw-model select { font: 600 17px ui-monospace, Menlo, monospace; letter-spacing: .06em; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); }
+.aw-model select { font: 15px -apple-system, Inter, sans-serif; letter-spacing: 0; }
+.aw-err { color: var(--red); margin: 8px 0 0; min-height: 1em; }
+.aw-btn { font: 600 16px -apple-system, Inter, sans-serif; padding: 12px 18px; border-radius: 12px; border: 0; background: var(--blue); color: #fff; cursor: pointer; }
+.aw-btn.ghost { background: transparent; color: var(--ink); border: 1px solid var(--line); }
+.aw-btn:disabled { opacity: .5; }
+.aw-link { border: 0; background: none; color: var(--soft); text-decoration: underline; font: inherit; font-size: 13px; cursor: pointer; padding: 8px 0; }
+.aw-acts { display: flex; flex-direction: column; gap: 6px; margin-top: 12px; }
+.aw-acts .aw-btn { width: 100%; }
+.aw-name { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 0 0 12px; }
+.aw-name b { font-size: 17px; }
+.aw-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--line); }
+.aw-dot.on { background: var(--green); box-shadow: 0 0 0 3px color-mix(in srgb, var(--green) 25%, transparent); animation: aw-p 1.6s ease-in-out infinite; }
+@keyframes aw-p { 50% { box-shadow: 0 0 0 6px color-mix(in srgb, var(--green) 10%, transparent); } }
+@media (prefers-reduced-motion: reduce) { .aw-dot.on { animation: none; } }
+#awSt { flex-basis: 100%; font-size: 14px; }
+.aw-nums { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+.aw-nums span { display: flex; flex-direction: column; background: var(--bg); border-radius: 12px; padding: 10px 12px; }
+.aw-nums b { font-size: 24px; }
+.aw-nums small { color: var(--soft); }
+.aw-tip { background: color-mix(in srgb, var(--blue) 10%, transparent); border-radius: 12px; padding: 10px 12px; font-size: 14px; margin: 10px 0 0; }
+.aw-log ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.aw-log li { display: flex; gap: 10px; align-items: baseline; font-size: 14px; }
+.aw-log li small { color: var(--soft); margin-left: auto; }
+.aw-foot { text-align: center; font-size: 14px; }
+.aw-foot a { color: var(--soft); }
