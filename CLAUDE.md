@@ -4,6 +4,14 @@
 A school counsellor, not a full-time developer. Explain in plain words, work in small steps, ask before changing
 the database schema or deleting data. Never commit secrets. Keep CHANGELOG.md up to date (with "how to check").
 
+## Find your way with the code map (graphify)
+This repository is big (650+ files), so read the map before searching files. It saves tokens in every Claude account.
+- If `graphify-out/GRAPH_REPORT.md` is missing, or its "Built from commit" is not `git rev-parse HEAD`, run
+  `graphify update .` first (code only, no AI, no tokens, about 30 s). Not installed: `pip install "graphifyy[sql]"`.
+- Read `graphify-out/GRAPH_REPORT.md` first; ask the graph with `graphify explain "name"` or `graphify path "A" "B"`,
+  then open only the files it points to. The sections below remain the source of truth for rules and traps.
+- `graphify-out/` is never committed: `.gitignore` already leaves it out, and the build would publish it on the website.
+
 ## How the project fits together
 - **Website**: static pages in 4 languages (kaa default, en, uz, ru), built by `_src/build.py` on GitHub
   Actions (`.github/workflows/build.yml`) and published on GitHub Pages. Built pages are not in git (`.gitignore`).

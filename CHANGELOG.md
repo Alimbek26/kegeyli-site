@@ -2,6 +2,11 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-19 (16): Code map for Claude (graphify)
+- CLAUDE.md has a new short section: every Claude account first builds or reads a map of the code (graphify, free, about 30 seconds) instead of searching through all files. This saves tokens. Notes only, nothing on the website or in the portal changes.
+- The map (`graphify-out/`) stays on each computer and is never committed (it would be published by the build).
+- **How to check:** on a computer with the repository run `pip install "graphifyy[sql]"` and `graphify update .`, then open `graphify-out/GRAPH_REPORT.md` (or `graph.html` in a browser).
+
 ## 2026-12-19 (15): Question bank: "AI check" tab (step 1, read-only)
 - New tab "JI tekseriwi" (AI check) on bank.html, admins only. School computers running a local AI model (Ollama) solve bank questions on their own, through a small bridge program on each computer (not in this repository). The database compares each answer with the saved key; the bank itself is never changed.
 - The tab shows: the computers (working / offline, last contact, questions in hand, done in 24 h, speed), the queue per model with a progress bar and the time left (from the questions solved in the last hour), results per subject, and the checked questions with filters "Different answer" (default), "No answer", "Agrees", "All" and a subject. Each card shows the question, the key in the bank (green), the AI's pick (dashed), a warning when the key was changed after the check, and the AI's reasoning behind a button. Numbers refresh every 30 seconds. Read-only: queueing, pausing and retrying come in later steps.
