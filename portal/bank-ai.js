@@ -60,11 +60,15 @@ function aiAdmin(o) {
       <div class="qb-a" data-m="${esc(q.model)}"><button type="button" class="btn sm ghost" data-qa="none">${esc(t('qb_ai_retry_none'))}</button>
         ${q.failed ? `<button type="button" class="btn sm ghost" data-qa="failed">${esc(t('qb_ai_retry_failed'))}</button>` : ''}
         ${q.waiting ? `<button type="button" class="btn sm ghost danger" data-qa="cancel">${esc(t('qb_ai_cancel'))}</button>` : ''}</div></div>`; }).join('') || `<p class="muted">${esc(t('qb_ai_noq'))}</p>`;
+  const au = o.auto || null;
+  const auto = au ? `<div class="qb-ai-auto${au.model ? ' on' : ''}"><span><b>${icon(au.model ? 'check' : 'clock', 15)} ${esc(t(au.model ? 'qb_ai_auto_on' : 'qb_ai_auto_off'))}</b>
+      ${au.model ? `<small class="muted">${esc(au.model)} · ${esc(t('qb_ai_auto_day', { n: au.day || 0 }))}</small>` : `<small class="muted">${esc(t('qb_ai_auto_hint'))}</small>`}</span>
+      <button type="button" class="btn sm ghost" id="aiAuto">${esc(t('qb_ai_settings'))}</button></div>` : '';
   const eta = left && perH ? `<p class="muted small qb-ai-eta">${esc(t('qb_ai_eta', { n: perH, h: Math.max(1, Math.round(left / perH)) }))}</p>` : '';
   const subj = S.length ? `<div class="qb-ai-scroll"><table class="qb-ai-t"><thead><tr><th>${esc(t('qb_subject'))}</th><th>${esc(t('qb_ai_k_agree'))}</th><th>${esc(t('qb_ai_k_differ'))}</th><th>${esc(t('qb_ai_k_none'))}</th><th>${esc(t('qb_ai_k_open'))}</th><th>${esc(t('qb_ai_fixed'))}</th><th>${esc(t('qb_ai_secs'))}</th></tr></thead><tbody>
       ${S.map(s => `<tr><td>${esc(sName(s.subject))}</td><td>${s.agree}</td><td class="${s.differ ? 'bad' : ''}">${s.differ}</td><td>${s.none}</td><td>${s.open}</td><td>${s.fixed}</td><td>${s.secs ?? '—'}</td></tr>`).join('')}</tbody></table></div>` : `<p class="muted">${esc(t('qb_ai_nor'))}</p>`;
   return `<div class="qb-ai-grid"><section class="card"><div class="qb-ai-h"><h2>${esc(t('qb_ai_machines'))}</h2><button type="button" class="btn sm ghost" id="aiAddW">${icon('plus', 15)} ${esc(t('qb_ai_addw'))}</button></div>${machines}</section>
-    <section class="card"><div class="qb-ai-h"><h2>${esc(t('qb_ai_queue'))}</h2><button type="button" class="btn sm" id="aiAddQ">${icon('plus', 15)} ${esc(t('qb_ai_addq'))}</button></div>${queue}${eta}</section></div>
+    <section class="card"><div class="qb-ai-h"><h2>${esc(t('qb_ai_queue'))}</h2><button type="button" class="btn sm" id="aiAddQ">${icon('plus', 15)} ${esc(t('qb_ai_addq'))}</button></div>${auto}${queue}${eta}</section></div>
     <section class="card"><h2>${esc(t('qb_ai_results'))}</h2>${subj}</section>`;
 }
 const aiModels = () => [...new Set((AI.o?.workers || []).flatMap(w => (w.info?.models || []).map(m => m.name)).concat((AI.o?.queue || []).map(q => q.model)))];
@@ -72,6 +76,7 @@ const aiDo = async (fn, args, msg) => { try { const r = await rpc(fn, args); toa
 function aiAdminWire(v) {
   $('aiAddW').onclick = () => aiAddWorker('');
   $('aiAddQ').onclick = aiQueueDlg;
+  if ($('aiAuto')) $('aiAuto').onclick = aiAutoDlg;
   v.querySelectorAll('[data-wa]').forEach(b => { b.onclick = async () => {
     const name = b.closest('[data-w]').dataset.w, w = AI.o.workers.find(x => x.name === name), a = b.dataset.wa;
     if (a === 'pause') return aiDo('qb_ai_worker_set', { p_name: name, p_paused: !w.paused, p_settings: null });
@@ -117,6 +122,17 @@ function aiAddWorker(name) {
       <p class="muted small">${esc(t('qb_ai_code_until', { d: fmtDateTime(r.until) }))}</p>
       <div class="dlg-actions"><button type="button" class="btn" data-close>${esc(t('qb_ai_done'))}</button></div>`;
     document.body.appendChild(d); d.addEventListener('close', () => d.remove()); d.querySelector('[data-close]').onclick = () => d.close(); setTimeout(() => d.showModal(), 0);
+  });
+}
+function aiAutoDlg() {
+  const au = AI.o?.auto || {}, models = aiModels();
+  dlg(`<h2>${esc(t('qb_ai_auto'))}</h2><p class="muted small">${esc(t('qb_ai_auto_p'))}</p>
+    <label class="qb-ai-cb"><input type="checkbox" name="on"${au.model ? ' checked' : ''}> ${esc(t('qb_ai_auto_onb'))}</label>
+    <div class="qb-f2 even"><label>${esc(t('qb_ai_model'))}<input name="model" list="aiML2" value="${esc(au.model || models[0] || '')}" placeholder="qwen3.5:9b"><datalist id="aiML2">${models.map(m => `<option value="${esc(m)}">`).join('')}</datalist></label>
+      <label>${esc(t('qb_ai_tokens'))}<input name="tok" type="number" min="1000" max="32000" step="1000" value="${au.tokens || 12000}"></label></div>`, async (f) => {
+    const on = f.on.checked, m = f.model.value.trim();
+    if (on && !/^[A-Za-z0-9._:/-]{1,80}$/.test(m)) throw t('qb_e_fields');
+    await rpc('qb_ai_auto_set', { p_model: on ? m : null, p_tokens: +f.tok.value || 12000 });
   });
 }
 function aiQueueDlg() {

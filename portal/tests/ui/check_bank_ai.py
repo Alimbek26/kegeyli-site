@@ -28,6 +28,7 @@ window.__RPCFN = {
               { name: 'school-pc', active: true, online: false, paused: true, enrol: true, last_seen: null, taken: 0, done_24h: 0, tok_s: null, settings: {}, info: null, commands: [] },
               { name: 'old-box', active: false, online: false, paused: false, enrol: false, last_seen: null, taken: 0, done_24h: 0, tok_s: null, settings: {}, info: null, commands: [] }],
     queue: [{ model: 'sample-model:9b', waiting: 240, taken: 3, done: 120, failed: 1 }],
+    auto: { model: null, tokens: 12000, day: 0 },
     subjects: [{ subject: 'ma', agree: 110, differ: 4, none: 6, open: 9, fixed: 1, secs: 61 }, { subject: 'fiz', agree: 0, differ: 0, none: 0, open: 0, fixed: 0, secs: null }] }),
   qb_ai_mine: () => [{ subject: 'ma', open: 9, checked: 120, agree: 110, fixed: 1 }],
   qb_ai_list: (a) => { const k = a.p_kind === 'open' || a.p_kind === 'all' ? 'differ' : a.p_kind;
@@ -35,7 +36,7 @@ window.__RPCFN = {
   qb_ai_review: (a) => ({ review: a.p_action === 'undo' ? null : a.p_action }),
   qb_ai_worker_add: (a) => ({ name: a.p_name, code: 'ABCDE23456', until: '2026-12-19T12:40:00Z' }),
   qb_ai_worker_set: () => null, qb_ai_worker_off: () => null, qb_ai_command: () => 9,
-  qb_ai_queue: () => 250, qb_ai_retry: () => 6, qb_ai_cancel: () => 240
+  qb_ai_queue: () => 250, qb_ai_auto_set: (a) => ({ model: a.p_model, tokens: a.p_tokens }), qb_ai_retry: () => 6, qb_ai_cancel: () => 240
 };"""
 FAKE = open(os.path.join(HERE, 'fake-supabase.js'), encoding='utf-8').read()
 DATA = {'notifications': []}
@@ -124,6 +125,10 @@ with sync_playwright() as pw:
             expect(calls(p, 'qb_ai_retry')[-1:] == [{'p_kind': 'none', 'p_model': 'sample-model:9b', 'p_max_tokens': 20000}], f'{L}: retry {calls(p, "qb_ai_retry")[-1:]}')
             js_click(p, '[data-qa=cancel]'); p.wait_for_timeout(200); js_click(p, 'dialog.ask button[value="1"]'); p.wait_for_timeout(250)
             expect(calls(p, 'qb_ai_cancel')[-1:] == [{'p_model': 'sample-model:9b'}], f'{L}: empty the queue')
+            # automatic check: switched on with the model of the computers
+            expect(p.locator('.qb-ai-auto:not(.on)').count() == 1, f'{L}: automatic check box')
+            js_click(p, '#aiAuto'); p.wait_for_timeout(200); check(p, errs, f'auto dialog {L}'); p.check('dialog.qb-dlg input[name=on]'); dlg_ok(p)
+            expect(calls(p, 'qb_ai_auto_set')[-1:] == [{'p_model': 'sample-model:9b', 'p_tokens': 12000}], f'{L}: switch on {calls(p, "qb_ai_auto_set")[-1:]}')
             # reviewed list: undo
             js_click(p, '[data-k=reviewed]'); p.wait_for_timeout(300); check(p, errs, f'reviewed {L}')
             expect(p.locator('[data-rv=undo]').count() == 30 and p.locator('[data-rv=fix]').count() == 0, f'{L}: reviewed cards')

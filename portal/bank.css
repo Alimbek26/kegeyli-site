@@ -291,3 +291,7 @@
 .qb-dlg label.qb-ai-cb input { width: auto; }
 .qb-ai-note { width: 100%; margin: 8px 0 0; }
 @media (max-width: 480px) { .qb-ai-facts, .qb-ai-cmds, .qb-ai-acts, .qb-ai-qm .qb-a { margin-left: 0; } }
+.qb-ai-auto { display: flex; gap: 10px; align-items: center; justify-content: space-between; flex-wrap: wrap; background: var(--bg); border-radius: 12px; padding: 10px 12px; margin: 8px 0; }
+.qb-ai-auto > span { display: grid; gap: 2px; }
+.qb-ai-auto.on { background: var(--greenbg); }
+.qb-ai-auto.on svg { color: var(--green); }

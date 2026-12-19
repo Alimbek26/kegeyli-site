@@ -2,6 +2,14 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-19 (18): Question bank, AI check step 3: automatic check of new and changed questions
+- New box "Automatic check" in the Queue card of bank.html → "JI tekseriwi" (admins): switch it on with a model and a thinking limit. From then on every question added to the bank (imports, a teacher's new question) and every question whose text, options or key change goes into the AI queue by itself. Nobody has to press "Add work" after an import.
+- The fix loop closes by itself: when a teacher corrects a question that was sent to "Needs fixing", it is checked again and its old decision is opened again; if the AI now agrees, it leaves the "Open" list without anybody touching it. A change of status alone (approve, reject) does not queue anything.
+- Left out as before: questions with a picture or a reading text, and rejected questions. Off by default; switching it off stops new jobs (jobs already in the queue stay).
+- Database: `portal/sql/130-ai-auto.sql` (table `qb_ai_settings`, trigger `qb_ai_auto` on `qb_questions`, functions `qb_ai_auto_queue`, `qb_ai_auto_set`; replaces `qb_ai_overview` of 129: re-run 130 after 129). Security test `portal/tests/rls/130-ai-auto.sql` (11 checks).
+- Versions of the bank scripts raised together (`?v=20261219p`).
+- **How to check:** "JI tekseriwi" → Automatic check → Settings → Switch on → save. Edit any question's text in the bank: within a minute it shows as waiting in the queue. Test: `python3 portal/tests/ui/check_bank_ai.py`.
+
 ## 2026-12-19 (17): Question bank, AI check step 2: everything controlled from the portal, review by subject teachers
 - **Computers** (admins): "Add a computer" gives a one-time code (30 minutes); on the computer `python3 qb_bridge.py --setup CODE`. The computer makes its own password and sends only its sha256, so no password passes through the portal or a chat. Each computer shows its state (working / paused / offline / waiting for its code), memory, free disk, installed models, speed and its last commands, with buttons: pause / resume, settings (questions at once, working hours such as 18-07, jobs per fetch, give-back time), install or remove a model, restart, new code, switch off (asks first; its password stops working and its jobs go back to the queue). There is no command that runs anything else on a computer.
 - **Queue** (admins): "Add work" (model, subjects with the number of usable questions, approved / waiting / both, language, how many, thinking limit, "again for already solved"); questions with a picture or a reading text are left out because the model cannot see them. Per model: "again without answer" with a bigger limit, "retry failed", "empty the queue" (asks first; results stay).
