@@ -1240,6 +1240,11 @@ section.plsec:not(.card){padding:0!important}
  .ngb{flex-direction:column;gap:4px;padding:6px 2px;min-height:58px;width:100%;font-size:11px;text-align:center;white-space:normal;line-height:1.15;border-radius:12px}
  .ngb .ngc{display:none}.ng.on>.ngb{box-shadow:inset 0 -2px 0 var(--teal)}
  .ngp{grid-template-columns:1fr 1fr;padding:8px;margin-top:4px}.ngp a{padding:10px 8px;font-size:14px;white-space:normal}}
+/* menu with small headings (NAVSEC in build.py) */
+.ngp.ngp3{grid-template-columns:2fr 2fr 1fr;gap:6px 22px}.ngs{display:grid;grid-template-columns:1fr 1fr;gap:2px 6px;align-content:start;min-width:0}.ngs:last-child{grid-template-columns:1fr}
+.ngh{grid-column:1/-1;margin:0;padding:4px 12px;font:700 13px/1.3 Inter,sans-serif;color:var(--teal);border-bottom:1px solid var(--line);max-width:none}
+@media(max-width:1000px){.ngp.ngp3{grid-template-columns:1fr;gap:6px}.ngs,.ngs:last-child{grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}}
+@media(max-width:600px){.ngs,.ngs:last-child{grid-template-columns:1fr 1fr;gap:0 4px}.ngh{padding:2px 8px}.ngp3 a{padding:6px;gap:8px;min-height:44px}.ngp3 a>span:last-child{min-width:0;overflow-wrap:anywhere;hyphens:auto}}
 /* ---- telegram feed */
 .tgfeed{margin:0 0 26px;padding:18px;border-radius:22px;background:linear-gradient(135deg,color-mix(in srgb,#229ed9 12%,var(--card)),var(--card));border:1px solid color-mix(in srgb,#229ed9 25%,var(--line))}
 .tghead{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-bottom:14px}.tghead>div{flex:1;min-width:180px}

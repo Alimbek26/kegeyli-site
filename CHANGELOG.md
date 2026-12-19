@@ -2,6 +2,11 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-20 (2): Student menu in three groups
+- The "Oqıwshılarǵa" menu had 18 links in one long list. They now stand under three small headings: Study, School life, Fun. No link was removed; events, clubs and others only changed places.
+- Files: `_src/build.py` (`NAVSEC`: heading + page keys; another menu can get headings the same way), `_src/style.css` (`ngp3`, `ngs`, `ngh`).
+- **How to check:** open "Oqıwshılarǵa" on a computer (three columns) and on a phone (three short blocks), in all 4 languages.
+
 ## 2026-12-20 (1): Home page: one news section instead of three
 - The Telegram news, school news and blog sections are now one section, "Jańalıqlar", where the Telegram news was: the newest post of each, with a link to its full list above the card. The blog card is read live; if the blog is empty or cannot be read, the second newest Telegram post stays in its place.
 - "On this day in earlier years" is now a short list of links under the cards. The button to the Telegram channel is gone from this section (the channel is still under Contact and in the footer).

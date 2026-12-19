@@ -1189,6 +1189,14 @@ NAVG = {
  "abroad": ("Qabıllaw", "Admission", "Qabul", "Приём"),
  "parents": ("Ata-analar", "Parents", "Ota-onalar", "Родителям"),
 }
+# small headings inside a long menu: menu id -> [(heading in 4 languages, page keys)]
+NAVSEC = {
+ "students": [
+  (("Oqıw", "Study", "O‘qish", "Учёба"), ["timetable", "classes", "calendar", "library", "articles", "study", "opportunities", "projects"]),
+  (("Mektep turmısı", "School life", "Maktab hayoti", "Школьная жизнь"), ["events", "clubs", "blog", "forum", "chat", "canteen"]),
+  (("Qızıqlı", "Fun", "Qiziqarli", "Интересное"), ["lab", "ai", "space", "games"]),
+ ],
+}
 CHAT_NAME = ("Oqıwshılar chatı", "Student chat", "O‘quvchilar chati", "Чат учеников")
 FORUM_NAME = ("Oqıwshılar forumı", "Student forum", "O‘quvchilar forumi", "Форум учеников")
 
@@ -1332,7 +1340,7 @@ def page(lang, sub=""):
         return bool(s_ and (s_ == sub or (s_ == SPC.SUB and sub in SPC.SUBS) or (s_ == AIH.SUB and sub in AIH.SUBS) or (s_ == ALU.SUB and (sub in ALU.PSUBS or sub in ALU.CSUBS or sub in ALU.SSUBS)) or (s_ == CLB.SUB and (sub == CLB.JSUB or sub in CLB.CSUBS)) or (s_ == CSL.SUB and sub == CRD.SUB) or (s_ == CRS.SUB and sub in CRS.SUBS) or (s_ == SEM.SUB and sub in SEM.PSUBS) or (s_ == "news/" and (sub in NW.PSUBS or sub in TGA.SUBS or sub in TGA.PSUBS)) or (s_ == "abroad/" and sub in AB.GROUP) or (s_ == "achievements/" and sub in ACH.SUBS) or (s_ == "canteen/" and sub in CN.SUBS) or (s_ == "results/" and sub in RS.SUBS) or (s_ == "teachers/" and (sub in TP.SUB or sub in ("teachers/class-teachers/", "teachers/by-class/", SEM.SUB, TEAM.SUB, MON.SUB, HRS.SUB))) or (s_ == KG.SUB and sub in KG.SUBS) or (s_ == "leadership/" and sub in LP.SUB) or (s_ == "documents/" and sub.startswith("documents/"))))
     NI = {x[3]: x for x in navitems}
     groups = [("school", NAVG["school"][i], "about", ["about", "history", "leadership", "teachers", "subjects", "news", "partners", "jobs"]),
-              ("students", NAVG["students"][i], "timetable", ["timetable", "classes", "calendar", "events", "opportunities", "articles", "blog", "forum", "chat", "library", "clubs", "projects", "games", "space", "lab", "ai", "study", "canteen"]),
+              ("students", NAVG["students"][i], "timetable", [k for _, ks in NAVSEC["students"] for k in ks]),
               ("results", NAVG["results"][i], "results", ["results", "certmatrix", "prepgroups", "tests", "graduates", "alumni", "verify", "lverify", "certdesk"]),
               ("abroad", NAVG["abroad"][i], "abroad", ["admission", "dtm", "abroad", "counseling", "course", "curricula"]),
               ("parents", NAVG["parents"][i], "parents", ["parents", "announcements", "events", "absence", "documents", "policies", "donate", "contact"])]
@@ -1340,10 +1348,15 @@ def page(lang, sub=""):
     for gk, gl, gi, keys in groups:
         its = [NI[k] for k in keys if k in NI]
         on = any(_cur(s_) for h, n, s_, k in its)
-        links = "".join(f'<a href="{h}"' + (' aria-current="page"' if _cur(s_) else "") + f'><span class="mi" style="--mc:{NAV_ICON[k][1]}">{NAV_ICON[k][0]}</span><span>{n}</span></a>' for h, n, s_, k in its)
+        link = lambda h, n, s_, k: (f'<a href="{h}"' + (' aria-current="page"' if _cur(s_) else "") + f'><span class="mi" style="--mc:{NAV_ICON[k][1]}">{NAV_ICON[k][0]}</span><span>{n}</span></a>')
+        if gk in NAVSEC:
+            links = "".join(f'<div class="ngs" role="group" aria-labelledby="ng-{gk}-{j}"><p class="ngh" id="ng-{gk}-{j}">{nm[i]}</p>' + "".join(link(*NI[k]) for k in ks if k in NI) + '</div>'
+                            for j, (nm, ks) in enumerate(NAVSEC[gk]))
+        else:
+            links = "".join(link(*x) for x in its)
         nav += (f'<li class="ng{" on" if on else ""}"><button type="button" class="ngb" aria-expanded="false" aria-controls="ng-{gk}"><span class="mi" style="--mc:{NAV_ICON[gi][1]}">{NAV_ICON[gi][0]}</span><span>{gl}</span>'
                 f'<svg class="ngc" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.500" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>'
-                f'<div class="ngp" id="ng-{gk}" hidden>{links}</div></li>')
+                f'<div class="ngp{" ngp3" if gk in NAVSEC else ""}" id="ng-{gk}" hidden>{links}</div></li>')
     def _pi(p):
         nm = PT.shown(p, i)
         inner = (f'<img{" class=pl-l" if p.get("logo_dark") else ""} src="{up}photos/partners/{p["logo"]}" alt="{nm}" height="52" loading="lazy" decoding="async">'
