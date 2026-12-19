@@ -225,7 +225,7 @@ SUBJ_VIS = {  # icon path, colour
 }
 HKICK = {"kaa": "Anıq hám tábiyiy pánlerge qánigelestirilgen mektep", "en": "School for exact and natural sciences", "uz": "Aniq va tabiiy fanlar maktabi", "ru": "Школа точных и естественных наук"}
 TSTAT = {"kaa": ("muǵallim", "pán"), "en": ("teachers", "subjects"), "uz": ("o‘qituvchi", "fan"), "ru": ("учителей", "предметов")}
-FOOT2 = {"kaa": ("Oqıwshılar hám ata-analar", "Nátiyjeler"), "en": ("Students & parents", "Results"), "uz": ("O‘quvchilar va ota-onalar", "Natijalar"), "ru": ("Ученикам и родителям", "Результаты")}
+FOOT2 = {"kaa": "Oqıwshılar hám ata-analar", "en": "Students & parents", "uz": "O‘quvchilar va ota-onalar", "ru": "Ученикам и родителям"}
 FOOT = {  # tagline, school, abroad, contact, top, since
  "kaa": ("2022-jıldan beri aniq hám tábiyiy pánlerge qánigelestirilgen mektep. Matematika, inglis tili hám STEM.", "Mektep", "Shet elde oqıw", "Baylanıs", "Joqarıǵa", "2022-jıldan beri", "Sayt administratorı"),
  "en": ("A specialized school for exact and natural sciences since 2022: Maths, English and STEM.", "School", "Study abroad", "Contact", "Back to top", "Since 2022", "Website administrator"),
@@ -1189,6 +1189,14 @@ NAVG = {
  "abroad": ("Qabıllaw", "Admission", "Qabul", "Приём"),
  "parents": ("Ata-analar", "Parents", "Ota-onalar", "Родителям"),
 }
+# small headings inside a long menu: menu id -> [(heading in 4 languages, page keys)]
+NAVSEC = {
+ "students": [
+  (("Oqıw", "Study", "O‘qish", "Учёба"), ["timetable", "classes", "calendar", "library", "articles", "study", "opportunities", "projects"]),
+  (("Mektep turmısı", "School life", "Maktab hayoti", "Школьная жизнь"), ["events", "clubs", "blog", "forum", "chat", "canteen"]),
+  (("Qızıqlı", "Fun", "Qiziqarli", "Интересное"), ["lab", "ai", "space", "games"]),
+ ],
+}
 CHAT_NAME = ("Oqıwshılar chatı", "Student chat", "O‘quvchilar chati", "Чат учеников")
 FORUM_NAME = ("Oqıwshılar forumı", "Student forum", "O‘quvchilar forumi", "Форум учеников")
 
@@ -1331,19 +1339,24 @@ def page(lang, sub=""):
     def _cur(s_):
         return bool(s_ and (s_ == sub or (s_ == SPC.SUB and sub in SPC.SUBS) or (s_ == AIH.SUB and sub in AIH.SUBS) or (s_ == ALU.SUB and (sub in ALU.PSUBS or sub in ALU.CSUBS or sub in ALU.SSUBS)) or (s_ == CLB.SUB and (sub == CLB.JSUB or sub in CLB.CSUBS)) or (s_ == CSL.SUB and sub == CRD.SUB) or (s_ == CRS.SUB and sub in CRS.SUBS) or (s_ == SEM.SUB and sub in SEM.PSUBS) or (s_ == "news/" and (sub in NW.PSUBS or sub in TGA.SUBS or sub in TGA.PSUBS)) or (s_ == "abroad/" and sub in AB.GROUP) or (s_ == "achievements/" and sub in ACH.SUBS) or (s_ == "canteen/" and sub in CN.SUBS) or (s_ == "results/" and sub in RS.SUBS) or (s_ == "teachers/" and (sub in TP.SUB or sub in ("teachers/class-teachers/", "teachers/by-class/", SEM.SUB, TEAM.SUB, MON.SUB, HRS.SUB))) or (s_ == KG.SUB and sub in KG.SUBS) or (s_ == "leadership/" and sub in LP.SUB) or (s_ == "documents/" and sub.startswith("documents/"))))
     NI = {x[3]: x for x in navitems}
-    groups = [("school", NAVG["school"][i], "about", ["about", "history", "leadership", "teachers", "subjects", "news", "partners", "jobs"]),
-              ("students", NAVG["students"][i], "timetable", ["timetable", "classes", "calendar", "events", "opportunities", "articles", "blog", "forum", "chat", "library", "clubs", "projects", "games", "space", "lab", "ai", "study", "canteen"]),
+    groups = [("school", NAVG["school"][i], "about", ["about", "history", "leadership", "teachers", "subjects", "news", "partners", "jobs", "donate"]),
+              ("students", NAVG["students"][i], "timetable", [k for _, ks in NAVSEC["students"] for k in ks]),
               ("results", NAVG["results"][i], "results", ["results", "certmatrix", "prepgroups", "tests", "graduates", "alumni", "verify", "lverify", "certdesk"]),
               ("abroad", NAVG["abroad"][i], "abroad", ["admission", "dtm", "abroad", "counseling", "course", "curricula"]),
-              ("parents", NAVG["parents"][i], "parents", ["parents", "announcements", "events", "absence", "documents", "policies", "donate", "contact"])]
+              ("parents", NAVG["parents"][i], "parents", ["parents", "announcements", "events", "absence", "documents", "policies", "contact"])]
     nav = ""
     for gk, gl, gi, keys in groups:
         its = [NI[k] for k in keys if k in NI]
         on = any(_cur(s_) for h, n, s_, k in its)
-        links = "".join(f'<a href="{h}"' + (' aria-current="page"' if _cur(s_) else "") + f'><span class="mi" style="--mc:{NAV_ICON[k][1]}">{NAV_ICON[k][0]}</span><span>{n}</span></a>' for h, n, s_, k in its)
+        link = lambda h, n, s_, k: (f'<a href="{h}"' + (' aria-current="page"' if _cur(s_) else "") + f'><span class="mi" style="--mc:{NAV_ICON[k][1]}">{NAV_ICON[k][0]}</span><span>{n}</span></a>')
+        if gk in NAVSEC:
+            links = "".join(f'<div class="ngs" role="group" aria-labelledby="ng-{gk}-{j}"><p class="ngh" id="ng-{gk}-{j}">{nm[i]}</p>' + "".join(link(*NI[k]) for k in ks if k in NI) + '</div>'
+                            for j, (nm, ks) in enumerate(NAVSEC[gk]))
+        else:
+            links = "".join(link(*x) for x in its)
         nav += (f'<li class="ng{" on" if on else ""}"><button type="button" class="ngb" aria-expanded="false" aria-controls="ng-{gk}"><span class="mi" style="--mc:{NAV_ICON[gi][1]}">{NAV_ICON[gi][0]}</span><span>{gl}</span>'
                 f'<svg class="ngc" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.500" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>'
-                f'<div class="ngp" id="ng-{gk}" hidden>{links}</div></li>')
+                f'<div class="ngp{" ngp3" if gk in NAVSEC else ""}" id="ng-{gk}" hidden>{links}</div></li>')
     def _pi(p):
         nm = PT.shown(p, i)
         inner = (f'<img{" class=pl-l" if p.get("logo_dark") else ""} src="{up}photos/partners/{p["logo"]}" alt="{nm}" height="52" loading="lazy" decoding="async">'
@@ -1357,14 +1370,13 @@ def page(lang, sub=""):
     _fl = lambda L: "".join(f'<li><a href="{h}">{n}</a></li>' for h, n in L)
     SPN = {"kaa": "Mektep profili (EN, PDF)", "en": "School Profile (PDF)", "uz": "Maktab profili (EN, PDF)", "ru": "Профиль школы (EN, PDF)"}[lang]
     _fh = lambda k: href(lang, sub, lang, k)
-    # Footer: the main columns keep what visitors look for; reference pages and staff tools sit in one quiet row below
-    foot_school = _fl([(_fh("about/"), t["nav"][0]), (_fh(HIS.SUB), HIS.NAME[i]), (_fh("leadership/"), t["lead_h"]), (_fh("teachers/"), t["teach_h"]), (_fh(INTL.SUB), INTL.NAME[i]), (_fh(CIS.SUB), CIS.NAME[i]), (_fh(JOBS.SUB), JOBS.NAME[i]), (_fh(DON.SUB), DON.NAME[i])])
-    foot_results = _fl([(_fh("graduates/"), GT["title"][i]), (_fh(ALU.SUB), ALU.NAME[i]), (_fh("achievements/"), ACH.NAME["achievements/"][i]), (_fh("results/"), RS.NAME[i]), (_fh(CV.SUB), CV.NAME[i])])
+    # Footer: short on purpose (Dec 2026, about 15 links instead of 50): the top menu already has every page.
+    # Only here: "What's new" and the staff's absence desk, so keep those two.
+    foot_school = _fl([(_fh("about/"), t["nav"][0]), (_fh("teachers/"), t["teach_h"]), (f"{up}school-profile/", SPN), (_fh(INTL.SUB), INTL.NAME[i]), (_fh(GAL.SUB), GAL.NAME[i])])
     _lock = _I('<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>')
-    foot_more = ("".join(f'<li><a href="{h}">{n}</a></li>' for h, n in [(f"{up}school-profile/", SPN), (_fh(CG.SUB), CG.NAME[i]), (_fh(POL.SUB), POL.NAME[i]), (_fh(WN.SUB), WN.NAME[i]), (_fh(LG.SUB), LG.NAME[i]), (_fh(SUP.SUB), SUP.NAME[i])])
+    foot_more = ("".join(f'<li><a href="{h}">{n}</a></li>' for h, n in [(_fh(POL.SUB), POL.NAME[i]), (_fh(WN.SUB), WN.NAME[i]), (_fh(SUP.SUB), SUP.NAME[i])])
                  + f'<li class="sfstaff">{_lock}<a href="{up}portal/cert-desk.html" rel="nofollow">{CD.NAME[i]}</a> · <a href="{up}portal/absence-desk.html" rel="nofollow">{ABS.DESK_NAME[i]}</a></li>')
-    foot_students = _fl([(_fh("admission/"), t["nav"][2]), (_fh("parents/"), EX.NAME["parents/"][i]), (_fh("timetable/"), TT_TXT["title"][i]), (_fh(CAL.SUB), CAL.NAME[i]), (_fh(OPP.SUB), OPP.NAME[i]), (_fh(CLB.SUB), CLB.NAME[i]), (_fh("study/"), STD.NAME[i]), (_fh(ART.SUB), ART.NAME[i]), (_fh(FRM.SUB), FRM.NAME[i]), (_fh(LBS.SUB), LBS.NAME[i]), (_fh(LAB.SUB), LAB.NAME[i]), (_fh("canteen/"), CN.NAME[i]), (_fh(GAL.SUB), GAL.NAME[i])])
-    foot_abroad = _fl([(href(lang, sub, lang, CSL.SUB), CSL.NAME[i]), (href(lang, sub, lang, CRD.SUB), CRD.NAME[i]), (href(lang, sub, lang, CUA.SUB), CUA.NAME[i]), (href(lang, sub, lang, CRS.SUB), CRS.NAME[i])] + [(href(lang, sub, lang, k), AB.SUBNAME[k][i]) for k in ("abroad/", "abroad/scholarships/", "abroad/calendar/", "abroad/sat/", "ielts/")])
+    foot_students = _fl([(_fh("admission/"), t["nav"][2]), (_fh("parents/"), EX.NAME["parents/"][i]), (_fh("timetable/"), TT_TXT["title"][i]), (_fh("documents/"), EX.NAME["documents/"][i]), (_fh("abroad/"), FOOT[lang][2])])
     school = {
       "@context": "https://schema.org", "@type": "School", "name": t["brand"],
       "alternateName": [T[l]["brand"] for l in ORDER if l != lang] + ["Kegeyli QM", "Kegeyli IM"],
@@ -1710,9 +1722,8 @@ screen.colorDepth:screen.pixelDepth))+";u"+escape(document.URL)+
       <p>{FOOT[lang][0]}</p>
       <div class="sfsoc"><a href="{TG}" rel="noopener" aria-label="Telegram">{SOC['tg']}</a><a href="tel:{PHONE}" aria-label="{PHONE_TXT}">{SOC['ph']}</a><a href="mailto:{EMAIL}" aria-label="{EMAIL}">{SOC['ml']}</a></div>
     </div>
-    <nav class="sfcol" aria-label="{FOOT[lang][1]}"><h4>{FOOT[lang][1]}</h4><ul>{foot_school}</ul><h4 class="sfh2">{FOOT2[lang][1]}</h4><ul>{foot_results}</ul></nav>
-    <nav class="sfcol" aria-label="{FOOT2[lang][0]}"><h4>{FOOT2[lang][0]}</h4><ul>{foot_students}</ul></nav>
-    <nav class="sfcol" aria-label="{FOOT[lang][2]}"><h4>{FOOT[lang][2]}</h4><ul>{foot_abroad}</ul></nav>
+    <nav class="sfcol" aria-label="{FOOT[lang][1]}"><h4>{FOOT[lang][1]}</h4><ul>{foot_school}</ul></nav>
+    <nav class="sfcol" aria-label="{FOOT2[lang]}"><h4>{FOOT2[lang]}</h4><ul>{foot_students}</ul></nav>
     <div class="sfcol sfcontact"><h4>{FOOT[lang][3]}</h4><ul>
       <li>{SOC['pin']}<span>{t['addr_full']}</span></li>
       <li>{SOC['ph']}<a href="tel:{PHONE}">{PHONE_TXT}</a></li>
@@ -2126,6 +2137,11 @@ for _k, _l in enumerate(WN.LANGS):
     _fp = os.path.join(ROOT, WN.LP[_k] + WN.SUB, "feed.xml")
     os.makedirs(os.path.dirname(_fp), exist_ok=True)
     open(_fp, "w", encoding="utf-8").write(WN.feed(_k))
+import notfound as _NF   # "page not found" screen; written after slim.py, because its addresses must start with "/"
+open(os.path.join(ROOT, "404.html"), "w", encoding="utf-8").write(_NF.page(
+    [(k, tuple(n(i) for i in range(4))) for k, n in (("timetable/", lambda i: TT_TXT["title"][i]), ("news/", lambda i: T[ORDER[i]]["nav"][3]),
+                                                     ("admission/", lambda i: T[ORDER[i]]["nav"][2]), ("contact/", lambda i: T[ORDER[i]]["nav"][5]))],
+    PHONE, PHONE_TXT, EMAIL, TG))
 print("share cards: removed", OGC.cleanup(), "unused,", len(OGC.USED), "in use")
 _si = SRCH.build_index(ROOT)
 print("search index:", ", ".join(f"{k} {v[0]} pages {v[1]} KB" for k, v in _si.items()))
