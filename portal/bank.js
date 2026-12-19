@@ -123,20 +123,25 @@ async function suggest(qs) {
   let r; try { r = await rpc('qb_ai_suggest', { p_ids: qs.map(q => q.id) }); } catch { return; }   // 143 not run: nothing to show
   (r || []).forEach(x => {
     const box = document.querySelector(`[data-sg="${x.id}"]`); if (!box) return;
-    const ms = (x.models || []).filter(m => m.a !== null && m.a !== undefined), none = (x.models || []).filter(m => m.a === null || m.a === undefined);
-    const letters = [...new Set(ms.map(m => m.a))], agree = ms.length >= 2 && letters.length === 1;
+    // sql/146: each model solves the question `need` times; a key is "agreed" only when every run chose the same letter
+    const need = x.need || 1, mods = (x.models || []).map(m => ({ ...m, rs: Array.isArray(m.runs) && m.runs.length ? m.runs : [m.a] }));
+    const runs = mods.flatMap(m => m.rs), got = runs.filter(a => a !== null && a !== undefined);
+    const letters = [...new Set(got)], gaps = runs.length - got.length;
+    const full = mods.length > 0 && mods.every(m => m.rs.length >= need);
+    const agree = full && !gaps && letters.length === 1 && (need > 1 || mods.length >= 2);
+    const tally = letters.map(a => `${LET[a]} ×${got.filter(g => g === a).length}`).concat(gaps ? [`${t('qb_sg_noans')} ×${gaps}`] : []).join(', ');
     const use = (a, strong) => `<button type="button" class="btn sm${strong ? '' : ' ghost'}" data-usekey="${x.id}" data-a="${a}">${icon('check', 14)} ${esc(t('qb_sg_use', { l: LET[a] }))}</button>`;
     let head, cls;
-    if (agree) { head = t('qb_sg_agree', { n: ms.length, l: LET[letters[0]] }); cls = 'ok'; }
-    else if (ms.length >= 2) { head = t('qb_sg_differ'); cls = 'bad'; }
-    else if (ms.length === 1) { head = t('qb_sg_one', { l: LET[ms[0].a] }); cls = 'mid'; }
-    else if (x.waiting) { head = t('qb_sg_wait'); cls = 'wait'; }
-    else if (none.length) { head = t('qb_sg_none'); cls = 'bad'; }
+    if (agree) { head = need > 1 ? t('qb_sg_runs_ok', { l: LET[letters[0]], n: runs.length }) : t('qb_sg_agree', { n: mods.length, l: LET[letters[0]] }); cls = 'ok'; }
+    else if (letters.length > 1 || (gaps && got.length)) { head = t('qb_sg_runs_bad', { v: tally }); cls = 'bad'; }
+    else if (x.waiting) { head = runs.length ? t('qb_sg_runs_wait', { k: runs.length + 1, n: need * Math.max(mods.length, 1), v: tally }) : t('qb_sg_wait'); cls = 'wait'; }
+    else if (gaps) { head = t('qb_sg_none'); cls = 'bad'; }
+    else if (letters.length === 1) { head = t('qb_sg_one', { l: LET[letters[0]] }); cls = 'mid'; }
     else if (!x.can) { head = t('qb_sg_cannot'); cls = 'off'; }
     else { head = t('qb_sg_off'); cls = 'off'; }
     box.className = 'qb-sg ' + cls;
-    box.innerHTML = `<p class="qb-sg-h">${icon(cls === 'ok' ? 'check' : cls === 'wait' ? 'clock' : 'alert', 15)} <b>${esc(head)}</b>${x.waiting && ms.length ? ` <small class="muted">${esc(t('qb_sg_more'))}</small>` : ''}</p>
-      ${(x.models || []).map(m => `<details class="qb-sg-m"><summary><code>${esc(m.model)}</code> → <b>${m.a === null || m.a === undefined ? esc(t('qb_sg_noans')) : LET[m.a]}</b></summary><pre>${esc(m.reply || '')}</pre></details>`).join('')}
+    box.innerHTML = `<p class="qb-sg-h">${icon(cls === 'ok' ? 'check' : cls === 'wait' ? 'clock' : 'alert', 15)} <b>${esc(head)}</b>${x.waiting && cls !== 'wait' && got.length ? ` <small class="muted">${esc(t('qb_sg_more'))}</small>` : ''}</p>
+      ${mods.map(m => `<details class="qb-sg-m"><summary><code>${esc(m.model)}</code> → <b>${m.rs.map(a => a === null || a === undefined ? esc(t('qb_sg_noans')) : LET[a]).join(' · ')}</b>${need > 1 ? ` <small class="muted">${m.rs.length}/${need}</small>` : ''}</summary><pre>${esc(m.reply || '')}</pre></details>`).join('')}
       ${letters.length ? `<div class="qb-sg-a">${letters.map(a => use(a, agree)).join('')}<small class="muted">${esc(t('qb_sg_then'))}</small></div>` : ''}`;
     box.querySelectorAll('[data-usekey]').forEach(b => { b.onclick = async () => {
       b.disabled = true;
@@ -152,17 +157,19 @@ async function solveBox() {
   const ms = x.models || [], on = ms.length > 0, used = [...new Set([...(x.used || []), ...ms])];
   el.className = 'card qb-sv';
   el.innerHTML = `<p class="qb-sv-h">${icon('tool', 16)} <b>${esc(t(on ? 'qb_sv_on' : 'qb_sv_offh', { m: ms.join(' + ') }))}</b></p>
-    <p class="qb-sv-n"><span>${esc(t('qb_sv_nokey', { n: x.nokey }))}</span><span>${esc(t('qb_sv_ans', { n: x.answered }))}</span><span>${esc(t('qb_sv_wait', { n: x.waiting }))}</span>${x.cannot ? `<span>${esc(t('qb_sv_cannot', { n: x.cannot }))}</span>` : ''}</p>
+    <p class="qb-sv-n"><span>${esc(t('qb_sv_nokey', { n: x.nokey }))}</span><span>${esc(t('qb_sv_ans', { n: x.answered }))}</span>${x.agreed != null ? `<span>${esc(t('qb_sv_agreed', { n: x.agreed }))}</span>` : ''}<span>${esc(t('qb_sv_wait', { n: x.waiting }))}</span>${x.cannot ? `<span>${esc(t('qb_sv_cannot', { n: x.cannot }))}</span>` : ''}</p>
     ${ADMIN ? `<details class="qb-sv-set"><summary>${esc(t('qb_sv_set'))}</summary><form class="qb-sv-f"><p class="muted small">${esc(t('qb_sv_p'))}</p>
       <datalist id="qbSvL">${used.map(m => `<option value="${esc(m)}">`).join('')}</datalist>
       <label>${esc(t('qb_sv_m1'))}<input name="m1" list="qbSvL" maxlength="80" value="${esc(ms[0] || '')}" placeholder="qwen3.5:9b"></label>
       <label>${esc(t('qb_sv_m2'))}<input name="m2" list="qbSvL" maxlength="80" value="${esc(ms[1] || '')}"></label>
       <label>${esc(t('qb_sv_tok'))}<input name="tok" type="number" min="1000" max="32000" step="1000" value="${x.tokens || 12000}"></label>
+      ${x.runs != null ? `<label>${esc(t('qb_sv_runs'))}<input name="runs" type="number" min="1" max="5" step="1" value="${x.runs}"><small class="muted">${esc(t('qb_sv_runs_p'))}</small></label>` : ''}
       <div class="qb-sv-b"><button class="btn sm">${esc(t('save'))}</button>${on ? `<button type="button" class="btn sm ghost" data-svoff>${esc(t('qb_sv_stop'))}</button>` : ''}</div></form></details>` : ''}`;
   const f = el.querySelector('form');
   if (f) {
     const send = async (models) => {
-      try { const r = await rpc('qb_ai_solve_set', { p_models: models, p_tokens: +f.tok.value || 12000, p_backlog: true });
+      try { if (f.runs && +f.runs.value !== x.runs) await rpc('qb_ai_solve_runs_set', { p_runs: +f.runs.value || 3 });
+        const r = await rpc('qb_ai_solve_set', { p_models: models, p_tokens: +f.tok.value || 12000, p_backlog: true });
         toast(models.length ? t('qb_sv_saved', { n: r?.queued || 0 }) : t('saved')); await solveBox(); }
       catch (e) { toast(errText(e), 'err'); } };
     f.onsubmit = (e) => { e.preventDefault(); send([f.m1.value.trim(), f.m2.value.trim()].filter(Boolean)); };

@@ -2,6 +2,14 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-19 (40): AI key proposals: every model solves a question 3 times, a key is "reliable" only when all runs agree
+- Questions without a key are now solved several times by each solving model (default 3, admin setting 1–5 in the "No key" box → Settings → "Runs per question"). The job goes back to the queue after each run while all runs so far chose the same letter; it stops at once when two runs differ or a run finds no answer, so no time is wasted.
+- The card says "All 3 runs chose B: a reliable proposal" (green) only when every run of every model agrees; otherwise "The runs disagree (B ×2, C ×1): solve it yourself" (red), or "The AI is solving it again: run 2 of 3 (so far B ×1)". Each model's line shows its runs, e.g. `qwen3.5:9b → B · B · B 3/3`. The top box counts "Agreed proposals". A teacher still confirms every key; nothing changes without a person.
+- The bridge is unchanged (no update needed on the computers). Note: the bridge solves with temperature 0.2, so runs vary only a little; agreement shows the answer is stable, not proven.
+- Database: `portal/sql/146-ai-solve-vote.sql` (column `qb_ai_settings.solve_runs`, table `qb_ai_solve_runs` (no grants), BEFORE trigger `qb_ai_solve_vote` on `qb_ai_jobs` (taken → done of a `solve` job), trigger `qb_ai_solve_runs_gone` on `qb_ai_checks`, `qb_ai_solve_answers`, admin `qb_ai_solve_runs_set`; replaces `qb_ai_suggest` and `qb_ai_solve_info` of 143: re-run 146 after 143).
+- Files: `portal/bank.js` (`suggest`, `solveBox`), `bank-i18n.js` (`qb_sg_runs_*`, `qb_sv_agreed`, `qb_sv_runs*`); versions `?v=20261219v1`.
+- **How to check:** run sql/146. Sorawlar banki → "Giltsiz": a question the MacBook solved shows each run's letter; the AI check queue shows the same question coming back until 3 runs are done. Tests: `sh portal/tests/run.sh` (`tests/rls/146-ai-solve-vote.sql`), `python3 portal/tests/ui/check_bank.py`.
+
 ## 2026-12-19 (39): Storage dashboard (admins): how full GitHub, Supabase, Cloudflare R2 and the Oracle server are
 - New portal page `storage.html` (menu "Saqlaw orınları" / Storage, group Management, admins only, switch `FEATURES.storage`). One card per service with a ring gauge (green < 70 %, amber, red ≥ 90 % of the free limit), bars for each limit, a history chart (7 / 30 / 90 days, 1 year), a "full in ~N days" forecast from the growth (straight line through the points) and details (latest GitHub Actions runs, biggest tables, biggest R2 folders and files, the server's services and busiest programs). A strip on top shows the fullest service.
 - Free limits used (checked 19 Dec 2026 on the official pages, kept in `sd_settings.limits`, changed with `sd_limits_set()`): GitHub repository 1 GB recommended, Pages site 1 GB; Supabase Free database 500 MB, file storage 1 GB, 50,000 monthly users; R2 10 GB, 1 million Class A and 10 million Class B operations a month.

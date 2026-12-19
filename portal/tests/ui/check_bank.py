@@ -29,8 +29,10 @@ window.__RPCFN = {
   qb_save: (a) => { const v = { topic_id: a.p_topic, lang: a.p_lang, prompt: a.p_prompt, options: a.p_options, answer: a.p_answer, solution: a.p_solution, status: 'draft', note: null, checker: null };
     if (a.p_id) Object.assign(S.q.find(q => q.id === a.p_id), v); else S.q.push({ id: 900, source: 'teacher', author: 'Admin', ...v }); return a.p_id || 900; },
   qb_nokey_count: () => S.q.filter(q => q.answer == null && q.status !== 'out').length,
-  qb_ai_suggest: (a) => a.p_ids.map(id => ({ id, can: true, waiting: 1, models: [{ model: 'sample-a:1', a: 1, reply: 'Sample <b>reasoning</b>. ANSWER: B' }, { model: 'sample-b:1', a: 1, reply: 'ANSWER: B' }] })),
-  qb_ai_solve_info: () => ({ models: ['sample-a:1', 'sample-b:1'], tokens: 12000, used: ['sample-a:1'], nokey: 1, cannot: 0, waiting: 1, answered: 1 }),
+  qb_ai_suggest: (a) => a.p_ids.map(id => ({ id, can: true, need: 3, waiting: window.__VOTE === 'differ' ? 1 : 0, models: [{ model: 'sample-a:1', a: 1, runs: [1, 1, 1], reply: 'Sample <b>reasoning</b>. ANSWER: B' },
+    { model: 'sample-b:1', a: 1, runs: window.__VOTE === 'differ' ? [1, 2] : [1, 1, 1], reply: 'ANSWER: B' }] })),
+  qb_ai_solve_info: () => ({ models: ['sample-a:1', 'sample-b:1'], tokens: 12000, runs: 3, used: ['sample-a:1'], nokey: 1, cannot: 0, waiting: 1, answered: 1, agreed: 1 }),
+  qb_ai_solve_runs_set: (a) => a.p_runs,
   qb_ai_solve_set: (a) => ({ models: a.p_models, tokens: a.p_tokens, queued: 3 }),
   qb_key_from_ai: (a) => { const q = S.q.find(x => x.id === a.p_id); q.answer = a.p_answer; q.status = 'draft'; return 1; },
   qb_topic_save: (a) => { S.plan.push({ topic_id: 50, plan_lang: '', pos: a.p_pos, name: a.p_name }); return 50; }, qb_topic_delete: () => null,
@@ -126,8 +128,15 @@ with sync_playwright() as pw:
             p.wait_for_timeout(300); expect(c.locator('.qb-sg.ok').count() == 1 and '<b>reasoning</b>' in (c.locator('.qb-sg pre').first.text_content() or ''), f'{L}: AI proposal box')
             expect(p.locator('#qbSolve.qb-sv').count() == 1 and p.locator('#qbSolve form').count() == 1, f'{L}: solve settings for the admin')
             p.screenshot(path=f'{OUT}/solve-{lang}-{width}.png'); check(p, errs, f'solve {L}')
-            p.locator('#qbSolve summary').click(); p.fill('#qbSolve [name=m2]', ''); p.click('#qbSolve form .btn:not(.ghost)'); p.wait_for_timeout(300)
+            expect('×' not in (c.locator('.qb-sg-h').text_content() or '') and c.locator('.qb-sg-m summary').first.text_content().count('B') == 3, f'{L}: three agreeing runs')
+            p.locator('#qbSolve summary').click(); p.fill('#qbSolve [name=m2]', ''); p.fill('#qbSolve [name=runs]', '4'); p.click('#qbSolve form .btn:not(.ghost)'); p.wait_for_timeout(300)
+            expect(calls(p, 'qb_ai_solve_runs_set')[-1:] == [{'p_runs': 4}], f'{L}: runs setting call {calls(p, "qb_ai_solve_runs_set")[-1:]}')
             expect(calls(p, 'qb_ai_solve_set')[-1]['p_models'] == ['sample-a:1'], f'{L}: solve settings call {calls(p, "qb_ai_solve_set")[-1:]}')
+            # runs that differ (sql/146): no "reliable" box, both letters offered, the tally shown
+            p.evaluate("window.__VOTE = 'differ'"); p.click('[data-st=nokey]'); p.wait_for_timeout(600); c = p.locator('.qb-q')
+            expect(c.locator('.qb-sg.bad').count() == 1 and c.locator('[data-usekey]').count() == 2 and 'B ×4' in (c.locator('.qb-sg-h').text_content() or ''), f'{L}: differing runs')
+            p.screenshot(path=f'{OUT}/solve-differ-{lang}-{width}.png'); check(p, errs, f'solve differ {L}'); p.evaluate("window.__VOTE = null")
+            p.click('[data-st=nokey]'); p.wait_for_timeout(600); c = p.locator('.qb-q')
             c.locator('[data-usekey]').click(); p.wait_for_timeout(400)
             expect(calls(p, 'qb_key_from_ai')[-1] == {'p_id': 900, 'p_answer': 1}, f'{L}: use-key call {calls(p, "qb_key_from_ai")[-1:]}')
             p.click('[data-st=""]'); p.wait_for_timeout(300)
