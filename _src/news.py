@@ -709,7 +709,7 @@ def page(sub, i, up, href):
     if n.get("gallery"):
         gal = ('<div class="ngal">' + "".join(
             f'<button type="button" class="ngi" data-lb="{_p(g, up)}{n.get("gext", ".jpg")}" data-cap="{n["title"][i]} · {k + 1}/{len(n["gallery"])}" aria-label="{n["title"][i]} — {k + 1}">'
-            f'<img src="{_p(g, up)}{n.get("gext_t", "-t.jpg")}" alt="" loading="lazy" decoding="async"></button>' for k, g in enumerate(n["gallery"])) + '</div>')
+            f'<img src="{_p(g, up)}{n.get("gext_t", "-t.jpg")}" alt="{n["title"][i]} — {k + 1}" loading="lazy" decoding="async"></button>' for k, g in enumerate(n["gallery"])) + '</div>')
     extra = (f'<a class="btn p" href="{href(n["link"])}">{n["link_t"][i]} →</a>' if n.get("link") else "") + \
             (f'<a class="btn s" href="{href(n["link2"])}">{n["link2_t"][i]} →</a>' if n.get("link2") else "") + \
             (f'<a class="btn s" href="{n["url"]}" rel="noopener" target="_blank">{ORIG[i]} →</a>' if n.get("url") else "")

@@ -47,13 +47,22 @@ def make_webp(root):
             with Image.open(jp) as im:
                 im.convert("RGB").save(wp, "WEBP", quality=78, method=6)
             n += 1
+    # the hero photo once more, 900 px wide, for phones (half the size to download)
+    jp = os.path.join(root, "photos", "school.jpg"); ph = os.path.join(root, "photos", "school-phone.webp")
+    if os.path.exists(jp) and not (os.path.exists(ph) and os.path.getmtime(ph) >= os.path.getmtime(jp)):
+        with Image.open(jp) as im:
+            im = im.convert("RGB"); im.resize((900, round(900 * im.height / im.width)), Image.LANCZOS).save(ph, "WEBP", quality=74, method=6)
+        n += 1
     return n
 
 def _picture(m, _d):
     jpg = m.group(1); fp = os.path.normpath(os.path.join(_d, jpg))
     if not os.path.isfile(fp[:-4] + ".webp"):
         return m.group(0)
-    return f'<picture class="pwebp"><source srcset="{jpg[:-4]}.webp" type="image/webp">{m.group(0)}</picture>'
+    small = ""
+    if jpg.endswith("photos/school.jpg") and os.path.isfile(fp[:-4] + "-phone.webp"):
+        small = f'<source media="(max-width:600px)" srcset="{jpg[:-4]}-phone.webp" type="image/webp">'
+    return f'<picture class="pwebp">{small}<source srcset="{jpg[:-4]}.webp" type="image/webp">{m.group(0)}</picture>'
 
 import re as _re_mod
 _re_tgpost = _re_mod.compile(r"/news/archive/\d+$")

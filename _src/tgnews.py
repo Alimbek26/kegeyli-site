@@ -654,8 +654,8 @@ def post_body(p, i, up, fmt, url):
     gal = ""
     if len(pics) > 1:
         gal = '<div class="ngal">' + "".join(
-            f'<button type="button" class="ngi" data-lb="{FILES}{m["k"]}.webp" data-cap="{cap} · {k + 1}/{len(pics)}" aria-label="{k + 1}/{len(pics)}">'
-            f'<img src="{FILES}{m["k"]}-t.webp" alt="" loading="lazy" decoding="async"></button>' for k, m in enumerate(pics)) + '</div>'
+            f'<button type="button" class="ngi" data-lb="{FILES}{m["k"]}.webp" data-cap="{cap} · {k + 1}/{len(pics)}" aria-label="{cap} — {k + 1}/{len(pics)}">'
+            f'<img src="{FILES}{m["k"]}-t.webp" alt="{cap} — {k + 1}" loading="lazy" decoding="async"></button>' for k, m in enumerate(pics)) + '</div>'
     extra = "".join(f'<a class="tga-vbox" href="{tgurl}" target="_blank" rel="noopener"><span class="tga-play" aria-hidden="true">▶{(" " + E(m["d"])) if m.get("d") else ""}</span>{T["video"][i]}</a>' for m in media if m["t"] == "v")
     extra += "".join(f'<p class="tga-file">📎 {T["file"][i]}: {E(m.get("n", ""))}</p>' for m in media if m["t"] == "f")
     orig = ""

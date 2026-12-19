@@ -2,6 +2,41 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-20 (9): "Page not found" screen, descriptions for news photos
+- A wrong or old address showed GitHub's own English page. Now it shows our screen in 4 languages (the one of the address first) with links to the home page, timetable, news, admission and contact, and the phone, email and Telegram.
+- The small photos in school news and in the Telegram archive now have a description (title of the post + number), for screen readers, Google and slow connections.
+- Checked, already fine: link previews (title, text and picture for Telegram) and the school's details for Google.
+- Files: `_src/notfound.py` (new), `_src/build.py` (writes `/404.html` at the very end), `_src/news.py`, `_src/tgnews.py`.
+- **How to check:** open kegeyliqm.uz/en/abc123/ and kegeyliqm.uz/abc123/.
+
+## 2026-12-20 (8): Smaller main photo for phones
+- Phones downloaded the school photo of the home page (also on the About page) at computer size, 117 KB. They now get their own version, 900 pixels wide, about half the size. Computers and tablets get the same photo as before.
+- All other photos were checked: they were already small and load only when you scroll to them.
+- Files: `_src/slim.py` (makes `photos/school-phone.webp` from `photos/school.jpg` by itself when the photo is replaced).
+- **How to check:** open the home page on a phone: the school photo looks the same and the page opens a little faster on mobile data.
+
+## 2026-12-20 (7): Menu names on phones, donation link
+- On phones the longest menu name ("Oqıwshılarǵa") was wider than its button. Each button is now as wide as its own name needs; the text size is the same.
+- The link "Support our website" moved from the "Ata-analar" menu to "Mektep", because anybody can donate, not only parents.
+- Files: `_src/style.css`, `_src/build.py` (`groups`).
+- **How to check:** on a phone the five menu names stand apart in all 4 languages; the donation link is the last one under "Mektep".
+
+## 2026-12-20 (6): Russian home page no longer slides sideways on small phones
+- The long word "специализированная" in the big heading was wider than the screen on phones. The heading is now a little smaller on narrow screens, only in Russian.
+- File: `_src/style.css`.
+- **How to check:** open kegeyliqm.uz/ru/ on a small phone and try to move the page left and right: it stays still.
+
+## 2026-12-20 (5): Shorter bottom of the page
+- The bottom of every page had about 50 links, most of them the same as in the top menu. Now 15 stay: five about the school, five for students and parents, and one row with policies, what's new, support and the two staff pages. Address, phone and email are unchanged.
+- No page was deleted. Every page that left the bottom is still in the top menu or linked from a related page (for example scholarships, SAT and IELTS from "Study abroad").
+- Files: `_src/build.py` (`foot_school`, `foot_students`, `foot_more`), `_src/style.css`.
+- **How to check:** scroll to the bottom of any page in all 4 languages, on a computer and on a phone.
+
+## 2026-12-20 (4): Open menu in front of the snow
+- Snow and fireworks used to fall over the open menu and made the links hard to read. While a menu (or the account box) is open they now pass behind it; when it closes they are in front of the page again as before.
+- File: `_src/style.css` (above `.ngp3`).
+- **How to check:** open the home page while it snows, press "Oqıwshılarǵa": no snow over the links. Close it: snow falls as before.
+
 ## 2026-12-20 (3): Menu on tablets
 - On tablets held upright (601 to 900 pixels wide) the five menu names ran over each other and off the edge. The icon now stands above the name, as on phones. Phones and computers are unchanged.
 - File: `_src/style.css` (next to `.ngp3`).
