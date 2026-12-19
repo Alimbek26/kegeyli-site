@@ -113,7 +113,7 @@ This repository is big (650+ files), so read the map before searching files. It 
   PDF shrinking shared in `pdf-compress.js`.
 - **Blog**: portal `blog.html`/`blog.js` (labels `blog-i18n.js`, prefix `bl_`/`bl-`), database `portal/sql/37-blog.sql`
   (approve with `blog_review()`, website reads `blog_public_list()`/`blog_public_post()`, likes `blog_like()`, comments
-  `blog_comment()`), website page `_src/blog.py` (blog/, home strip). Markdown → HTML only through `portal/blog-core.js`
+  `blog_comment()`), website page `_src/blog.py` (blog/, third card of the home page news section `#blHome`). Markdown → HTML only through `portal/blog-core.js`
   (shared, escapes everything; keep it that way). Pictures: files function purpose `blog` (public, pictures only, 8 MB).
   `portal/sql/39-blog-instant.sql`: `blog_settings.instant` (admin switch, default on) publishes sent posts at once
   (trigger `blog_publish_now`, runs after `blog_guard`); `blog_new` notices. rls/37 switches it off for its checks.
@@ -344,7 +344,7 @@ This repository is big (650+ files), so read the map before searching files. It 
   post pages `news/archive/<id>/` are small stand-alone pages from `light_page()` in 4 languages, News page styles, skipped by slim.py and search.py)
   fed by `_src/tgimport.py` via `.github/workflows/tg-news.yml` (nightly 23:20 Tashkent, scrapes t.me/s, commits `_src/data/tg/<year>.json`,
   photos → R2 `kegeyli-public/tg/`, secrets `R2_NEWS_*` if set, else the backup's `R2_ACCESS_KEY_ID`/`R2_SECRET_ACCESS_KEY`). Hide posts with `_src/data/tg/hidden.txt`.
-  Topics `TOPICS` (news/archive/topic/<slug>/), stats news/archive/stats/, home strip `TGA.home()`, teacher block
+  Topics `TOPICS` (news/archive/topic/<slug>/), stats news/archive/stats/, home page cards `TGA.home_cards()` + `TGA.home_otd()` (put together with school news and the blog by `home_news()` in build.py, styles `hn-`), teacher block
   `teacher_section()` (called from tprofile.py), feeds news/archive/feed.xml + /news-sitemap.xml (robots.txt).
   Promoted posts: `_src/tgfeatured.py` (4-language News entries with R2 photos; `IN_NEWS` ids are skipped by the archive).
   Translations: `_src/data/tg/translations.txt` (`TR`, rules at the top of the file); posts without one get a topic title from `KIND_T` and keep

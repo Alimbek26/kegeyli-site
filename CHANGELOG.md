@@ -2,6 +2,12 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-20 (1): Home page: one news section instead of three
+- The Telegram news, school news and blog sections are now one section, "Jańalıqlar", where the Telegram news was: the newest post of each, with a link to its full list above the card. The blog card is read live; if the blog is empty or cannot be read, the second newest Telegram post stays in its place.
+- "On this day in earlier years" is now a short list of links under the cards. The button to the Telegram channel is gone from this section (the channel is still under Contact and in the footer).
+- Files: `_src/build.py` (`home_news`), `_src/tgnews.py` (`home_cards`, `home_otd`), `_src/blog.py` (`home_widget`), `_src/style.css` (`hn-`). Test `portal/tests/ui/check_blog_site.py` changed to match.
+- **How to check:** open the home page: under the school photo there is one "Jańalıqlar" section with three cards; the links above the cards open the Telegram archive, the news page and the blog. Look at it on a phone and in all 4 languages.
+
 ## 2026-12-19 (39): Storage dashboard (admins): how full GitHub, Supabase, Cloudflare R2 and the Oracle server are
 - New portal page `storage.html` (menu "Saqlaw orınları" / Storage, group Management, admins only, switch `FEATURES.storage`). One card per service with a ring gauge (green < 70 %, amber, red ≥ 90 % of the free limit), bars for each limit, a history chart (7 / 30 / 90 days, 1 year), a "full in ~N days" forecast from the growth (straight line through the points) and details (latest GitHub Actions runs, biggest tables, biggest R2 folders and files, the server's services and busiest programs). A strip on top shows the fullest service.
 - Free limits used (checked 19 Dec 2026 on the official pages, kept in `sd_settings.limits`, changed with `sd_limits_set()`): GitHub repository 1 GB recommended, Pages site 1 GB; Supabase Free database 500 MB, file storage 1 GB, 50,000 monthly users; R2 10 GB, 1 million Class A and 10 million Class B operations a month.

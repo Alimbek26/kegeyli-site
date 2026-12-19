@@ -1796,6 +1796,25 @@ HPROOF = {"kaa": ("pitkeriwshi joqarı oqıw orınlarında", "ChSB sapa kórsetk
           "en": ("of graduates go on to university", "ChSB quality rate", CCT.SHORT[1]),
           "uz": ("bitiruvchilar oliygohlarda", "ChSB sifat ko‘rsatkichi", CCT.SHORT[2]),
           "ru": ("выпускников учатся в вузах", "качество знаний по ЧСБ", CCT.SHORT[3])}
+HN_SRC = {"tg": ("Telegram kanal", "Telegram channel", "Telegram kanal", "Telegram-канал"),
+          "school": ("Mektep jańalıqları", "School news", "Maktab yangiliklari", "Новости школы")}
+
+
+def home_news(i, lang, up, heading):
+    """The one news section of the home page: newest Telegram post, newest school news, newest blog post.
+    The blog is read live; until then (or if it is empty) the second newest Telegram post stands in its place."""
+    src = lambda name, url: f'<p class="hn-src"><a href="{url}">{name} →</a></p>'
+    col = lambda inner: f'<div class="hn-col">{inner}</div>'
+    tg_label = src(HN_SRC["tg"][i], TGA.SUB)
+    tg = [tg_label + c for c in TGA.home_cards(i, up, NW.fmt)]
+    blog = BLG.home_widget(i, lang, SB_URL, SB_KEY, up, "blog/", src(BLG.NAME[i], "blog/"), tg[1] if len(tg) > 1 else "")
+    return (f'<section id="news" class="band news"><div class="wrap"><h2>{heading}</h2><div class="hn-grid">'
+            + (col(tg[0]) if tg else "") + col(src(HN_SRC["school"][i], "news/") + NW.cards(i, 1, up)) + blog + '</div>'
+            + TGA.home_otd(i, up, NW.fmt)
+            + f'<p class="btns"><a class="btn p" href="news/">{NW.ALL[i]} →</a><a class="btn s" href="{TGA.SEARCH}">🔍 {TGA.T["search"][i]}</a></p>'
+            + f'</div></section>{NW.VIEWS_JS}')
+
+
 def home_body(lang, t, i, up):
     _mx = max(sum(1 for x in TEACHERS if x[1] == k) for k in SUBJECTS)
     subj_tags = "".join(
@@ -1859,7 +1878,7 @@ def home_body(lang, t, i, up):
 </section>
 
 {ANN.home(LI[lang], lambda k: k)}
-{TGA.home(i, up, NW.fmt)}
+{home_news(i, lang, up, t['nav'][3])}
 
 <section id="results" class="band results">
   <div class="wrap">
@@ -1896,14 +1915,6 @@ def home_body(lang, t, i, up):
   </div>
 </section>
 
-<section id="news" class="band news">
-  <div class="wrap">
-    <h2>{t['nav'][3]}</h2>
-    <div class="ngrid">{NW.cards(i, 3, up)}</div>{NW.VIEWS_JS}
-    <p class="btns" style="margin-top:20px"><a class="btn p" href="news/">{NW.ALL[i]} →</a><a class="btn s" href="{TG}" rel="noopener">{t['news_btn']}</a></p>
-  </div>
-</section>
-{BLG.home_widget(i, lang, SB_URL, SB_KEY, up, "blog/")}
 {STD.home_widget(i, (SB_URL, SB_KEY), "study/")}
 
 <section id="teachers" class="band alt tband">

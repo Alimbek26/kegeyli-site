@@ -137,11 +137,11 @@ with sync_playwright() as pw:
     for pre, width in (('', 1280), ('ru/', 360)):
         ctx, p, errs = open_page(br, pre, width)
         p.wait_for_timeout(500)
-        expect(p.is_visible('#blHome') and len(p.query_selector_all('#blHomeG .bl-card')) == 3, f'home {pre or "kaa"}: blog strip missing')
-        hrefs = p.eval_on_selector_all('#blHomeG .bl-card h3 a', 'a => a.map(x => x.getAttribute("href"))')
+        expect(len(p.query_selector_all('#news .hn-col > article')) == 3 and len(p.query_selector_all('#blHome .bl-card')) == 1, f'home {pre or "kaa"}: news section should have 3 cards, one from the blog')
+        hrefs = p.eval_on_selector_all('#blHome .bl-card h3 a', 'a => a.map(x => x.getAttribute("href"))')
         expect(all(h.startswith('blog/?p=') for h in hrefs), f'home: card links wrong {hrefs}')
         check(p, errs, f'home {pre} {width}')
-        p.locator('#blHome').screenshot(path=f'{OUT}/home-strip-{pre.strip("/") or "kaa"}-{width}.png')
+        p.locator('#news').screenshot(path=f'{OUT}/home-strip-{pre.strip("/") or "kaa"}-{width}.png')
         ctx.close()
     br.close()
 
