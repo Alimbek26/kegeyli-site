@@ -2,7 +2,7 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
-## 2026-12-20 (21): Tidier footer in the light and amber look, partner logos once
+## 2026-12-20 (22): Tidier footer in the light and amber look, partner logos once
 - Phone and e-mail are shown once (in the Contact column); the round phone and mail buttons next to Telegram are gone, Telegram is now a clear amber button.
 - The visitor numbers at the bottom show only when a real number arrives (the line "Sayt boyınsha jámi: …" with dots no longer stays on the page; a slow counter gives up after 8 seconds).
 - Partner logos: each logo once, in a calm row, instead of a moving band where every logo came back several times.
@@ -11,6 +11,11 @@ Newest first. Each entry: what changed, and how to check it yourself.
 - Files: `_src/build.py` (footer, partners `pgrid`, counter script), `_src/style.css` (block "Footer + partners" at the end).
 - **How to check:** open any page and scroll to the bottom: navy footer with an amber line on top, phone and e-mail once, "Useful links" row, "© 2022–2026 … ." On the home page the partner logos stand still and each appears once.
 
+## 2026-12-20 (21): "Website" group in the admin menu
+- Admins get a new menu group "Sayt / Website" with the pages that change what visitors of kegeyliqm.uz see or send: Blog, Articles, Forum, Admission requests, Files and Storage. It sits just before Management in the sidebar, the "More" panel and the phone "Menu" sheet.
+- Teachers and students keep the old groups (they see no Website group). Nothing was removed.
+- Files: `portal/config.js` (`NAV_SITE`, `navGroupList`), `portal/i18n.js` (`nav_g_site`), versions in every portal page, `_src/certdesk.py`, `_src/absdesk.py`, test `portal/tests/ui/check_pages.py`. No database change.
+- **How to check:** log in as an admin: the sidebar shows WEBSITE with six pages. A teacher account does not.
 ## 2026-12-20 (20): Admission strip at the top of every page, only in the admission season
 - A thin, calm (light amber) line above the header of every website page: "Admission 2027: applications 15 May – 4 June 2027" and a link to the admission page. It shows only in the admission season, from `ADM_STRIP_FROM` (15 April 2027) to the last day of applications; from the opening day it says "applications are open until 4 June". After the closing day it disappears by itself. Nothing was removed: the New Year and birthday banners stay as they are.
 - When `ADM_CONFIRMED` is False it adds "(expected)". Visitors can close it with ×; it stays closed for that visit only.
