@@ -2,6 +2,12 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-19 (36): AI check: iPhone retired, its results removed
+- The owner stopped using the iPhone (the 1.5B phone model was too weak: it disagreed with the key on 34% of its questions). The computer `iphone16pro` was switched off (same as "Switch off" in the portal).
+- On the owner's request its 82 results (model `web:qwen2.5-1.5b`, none reviewed by a teacher) and its 82 finished jobs were deleted, after a copy was kept in `qb_ai_checks_web_backup` / `qb_ai_jobs_web_backup` (no grants, RLS on, not shown anywhere; copy rows back to undo). "Needs a person" went from 50 to 10.
+- The 78 questions that only the phone had looked at (2 were already checked or queued) were queued for qwen3.5:9b on the MacBook as batch `iphone-recheck`, so real key problems still come back to the list.
+- No code change. **How to check:** AI check → the iPhone is gone from the computers, the open count is about 10, and the queue of qwen3.5:9b shows the extra waiting work.
+
 ## 2026-12-19 (35): AI check: the model no longer forgets the question while thinking
 - Ollama gives a model a working memory (context) of only 4096 tokens unless told otherwise (`ollama ps` showed CONTEXT 4096). A typical MacBook answer was ~6,500 tokens, so Ollama dropped the start of the text, the question itself, and the model went on thinking without it. On 19 Dec, 9 of the MacBook's 62 checks gave no answer and all 9 ran to the full thinking limit.
 - Bridge 2.3 asks every question with the same working memory of 20,480 tokens (`num_ctx`; always the same number, because a different one makes Ollama load the model again). If a thinking limit would not fit next to the question, it is cut to what fits (written in bridge.log). A computer short of memory can set a smaller `num_ctx` in its `bridge_config.json`. Costs roughly 2-3 GB more memory with qwen3.5:9b.
