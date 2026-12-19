@@ -1,4 +1,4 @@
-// AI check of the bank (bank.html#ai, sql/128 + 129). Loaded BEFORE bank.js and uses its helpers. Labels qb_ai_*, styles qb-ai-.
+// AI check of the bank (bank.html#ai, sql/128–132; 132 = second opinion: `others`, `pending`, kind 'cleared'). Loaded BEFORE bank.js and uses its helpers. Labels qb_ai_*, styles qb-ai-.
 // Computers running Ollama answer bank questions through the bridge (_src/tools/ai-bridge/qb_bridge.py); the database compares with the key.
 // Admins: computers (add with a one-time code, pause, settings, models, restart, switch off), queue (add work, retry, empty), results.
 // Subject teachers: only the review of their subjects ("fine" / "needs fixing"). Questions are read through qb_ai_list() only.
@@ -10,7 +10,7 @@ async function viewAi() {
     rpc('qb_ai_list', { p_kind: AI.kind, p_subject: AI.subject || null, p_limit: 30, p_offset: 0 })]);
   AI.o = o; AI.rows = rows; AI.off = rows.length; AI.more = rows.length >= 30;
   const S = ADMIN ? (o.subjects || []) : o;
-  const kinds = ['open', 'differ', 'none', ...(ADMIN ? ['agree'] : []), 'reviewed'].map(k => `<button type="button" class="chip${AI.kind === k ? ' on' : ''}" data-k="${k}">${esc(t('qb_ai_k_' + k))}${k === 'open' ? ` <small>${S.reduce((a, s) => a + (s.open || 0), 0)}</small>` : ''}</button>`).join('');
+  const kinds = ['open', 'cleared', 'differ', 'none', ...(ADMIN ? ['agree'] : []), 'reviewed'].map(k => `<button type="button" class="chip${AI.kind === k ? ' on' : ''}" data-k="${k}">${esc(t('qb_ai_k_' + k))}${k === 'open' || k === 'cleared' ? ` <small>${S.reduce((a, s) => a + (s[k] || 0), 0)}</small>` : ''}</button>`).join('');
   $('view').innerHTML = `<p class="muted qb-ai-p">${esc(t(ADMIN ? 'qb_ai_p' : 'qb_ai_pt'))}</p>
     ${ADMIN ? aiAdmin(o) : aiMine(S)}
     <div class="qb-ai-f"><div class="qb-ai-k" role="group">${kinds}</div>
@@ -27,8 +27,8 @@ async function viewAi() {
 }
 const aiTyping = () => [...document.querySelectorAll('.qb-ai-note')].some(x => x.value.trim() || x === document.activeElement);
 function aiMine(S) {
-  return `<section class="card"><h2>${esc(t('qb_ai_results'))}</h2>${S.length ? `<div class="qb-ai-scroll"><table class="qb-ai-t"><thead><tr><th>${esc(t('qb_subject'))}</th><th>${esc(t('qb_ai_k_open'))}</th><th>${esc(t('qb_ai_checked'))}</th><th>${esc(t('qb_ai_k_agree'))}</th><th>${esc(t('qb_ai_fixed'))}</th></tr></thead><tbody>
-    ${S.map(s => `<tr><td>${esc(sName(s.subject))}</td><td class="${s.open ? 'bad' : ''}">${s.open}</td><td>${s.checked}</td><td>${s.agree}</td><td>${s.fixed}</td></tr>`).join('')}</tbody></table></div>` : `<p class="muted">${esc(t('qb_ai_nor'))}</p>`}</section>`;
+  return `<section class="card"><h2>${esc(t('qb_ai_results'))}</h2>${S.length ? `<div class="qb-ai-scroll"><table class="qb-ai-t"><thead><tr><th>${esc(t('qb_subject'))}</th><th>${esc(t('qb_ai_k_open'))}</th><th>${esc(t('qb_ai_k_cleared'))}</th><th>${esc(t('qb_ai_checked'))}</th><th>${esc(t('qb_ai_k_agree'))}</th><th>${esc(t('qb_ai_fixed'))}</th></tr></thead><tbody>
+    ${S.map(s => `<tr><td>${esc(sName(s.subject))}</td><td class="${s.open ? 'bad' : ''}">${s.open}</td><td>${s.cleared ?? '—'}</td><td>${s.checked}</td><td>${s.agree}</td><td>${s.fixed}</td></tr>`).join('')}</tbody></table></div>` : `<p class="muted">${esc(t('qb_ai_nor'))}</p>`}</section>`;
 }
 function aiMachine(w) {
   const i = w.info || {}, st = w.enrol && !w.last_seen ? 'enrol' : !w.online ? 'offline' : w.paused ? 'paused' : 'online';
@@ -63,11 +63,12 @@ function aiAdmin(o) {
   const au = o.auto || null;
   const auto = au ? `<div class="qb-ai-auto${au.model ? ' on' : ''}"><span><b>${icon(au.model ? 'check' : 'clock', 15)} ${esc(t(au.model ? 'qb_ai_auto_on' : 'qb_ai_auto_off'))}</b>
       ${au.model ? `<small class="muted">${esc(au.model)} · ${esc(t('qb_ai_auto_day', { n: au.day || 0 }))}</small>` : `<small class="muted">${esc(t('qb_ai_auto_hint'))}</small>`}
-      ${'digest' in au ? `<small class="muted">${icon('bell', 13)} ${esc(t(au.digest ? 'qb_ai_dg_is' : 'qb_ai_dg_no'))}</small>` : ''}</span>
+      ${'digest' in au ? `<small class="muted">${icon('bell', 13)} ${esc(t(au.digest ? 'qb_ai_dg_is' : 'qb_ai_dg_no'))}</small>` : ''}
+      ${'judge' in au ? `<small class="muted">${esc(au.judge ? t('qb_ai_jd_is', { m: au.judge, n: au.judge_wait || 0 }) : t('qb_ai_jd_no'))}</small>` : ''}</span>
       <button type="button" class="btn sm ghost" id="aiAuto">${esc(t('qb_ai_settings'))}</button></div>` : '';
   const eta = left && perH ? `<p class="muted small qb-ai-eta">${esc(t('qb_ai_eta', { n: perH, h: Math.max(1, Math.round(left / perH)) }))}</p>` : '';
-  const subj = S.length ? `<div class="qb-ai-scroll"><table class="qb-ai-t"><thead><tr><th>${esc(t('qb_subject'))}</th><th>${esc(t('qb_ai_k_agree'))}</th><th>${esc(t('qb_ai_k_differ'))}</th><th>${esc(t('qb_ai_k_none'))}</th><th>${esc(t('qb_ai_k_open'))}</th><th>${esc(t('qb_ai_fixed'))}</th><th>${esc(t('qb_ai_secs'))}</th></tr></thead><tbody>
-      ${S.map(s => `<tr><td>${esc(sName(s.subject))}</td><td>${s.agree}</td><td class="${s.differ ? 'bad' : ''}">${s.differ}</td><td>${s.none}</td><td>${s.open}</td><td>${s.fixed}</td><td>${s.secs ?? '—'}</td></tr>`).join('')}</tbody></table></div>` : `<p class="muted">${esc(t('qb_ai_nor'))}</p>`;
+  const subj = S.length ? `<div class="qb-ai-scroll"><table class="qb-ai-t"><thead><tr><th>${esc(t('qb_subject'))}</th><th>${esc(t('qb_ai_k_agree'))}</th><th>${esc(t('qb_ai_k_differ'))}</th><th>${esc(t('qb_ai_k_none'))}</th><th>${esc(t('qb_ai_k_open'))}</th><th>${esc(t('qb_ai_k_cleared'))}</th><th>${esc(t('qb_ai_fixed'))}</th><th>${esc(t('qb_ai_secs'))}</th></tr></thead><tbody>
+      ${S.map(s => `<tr><td>${esc(sName(s.subject))}</td><td>${s.agree}</td><td class="${s.differ ? 'bad' : ''}">${s.differ}</td><td>${s.none}</td><td>${s.open}</td><td>${s.cleared ?? '—'}</td><td>${s.fixed}</td><td>${s.secs ?? '—'}</td></tr>`).join('')}</tbody></table></div>` : `<p class="muted">${esc(t('qb_ai_nor'))}</p>`;
   return `<div class="qb-ai-grid"><section class="card"><div class="qb-ai-h"><h2>${esc(t('qb_ai_machines'))}</h2><button type="button" class="btn sm ghost" id="aiAddW">${icon('plus', 15)} ${esc(t('qb_ai_addw'))}</button></div>${machines}</section>
     <section class="card"><div class="qb-ai-h"><h2>${esc(t('qb_ai_queue'))}</h2><button type="button" class="btn sm" id="aiAddQ">${icon('plus', 15)} ${esc(t('qb_ai_addq'))}</button></div>${auto}${queue}${eta}</section></div>
     <section class="card"><h2>${esc(t('qb_ai_results'))}</h2>${subj}</section>`;
@@ -132,11 +133,26 @@ function aiAutoDlg() {
     <div class="qb-f2 even"><label>${esc(t('qb_ai_model'))}<input name="model" list="aiML2" value="${esc(au.model || models[0] || '')}" placeholder="qwen3.5:9b"><datalist id="aiML2">${models.map(m => `<option value="${esc(m)}">`).join('')}</datalist></label>
       <label>${esc(t('qb_ai_tokens'))}<input name="tok" type="number" min="1000" max="32000" step="1000" value="${au.tokens || 12000}"></label></div>
     ${'digest' in au ? `<h3 class="qb-ai-h3">${esc(t('qb_ai_dg'))}</h3><p class="muted small">${esc(t('qb_ai_dg_p'))}</p>
-      <label class="qb-ai-cb"><input type="checkbox" name="dg"${au.digest ? ' checked' : ''}> ${esc(t('qb_ai_dg_on'))}</label>` : ''}`, async (f) => {
+      <label class="qb-ai-cb"><input type="checkbox" name="dg"${au.digest ? ' checked' : ''}> ${esc(t('qb_ai_dg_on'))}</label>` : ''}
+    ${'judge' in au ? `<h3 class="qb-ai-h3">${esc(t('qb_ai_jd'))}</h3><p class="muted small">${esc(t('qb_ai_jd_p'))}</p>
+      <label class="qb-ai-cb"><input type="checkbox" name="jd"${au.judge ? ' checked' : ''}> ${esc(t('qb_ai_jd_on'))}</label>
+      <div class="qb-f2 even"><label>${esc(t('qb_ai_model'))}<input name="jm" list="aiML3" value="${esc(au.judge || models.find(x => x !== au.model) || '')}" placeholder="phi4-reasoning:latest"><datalist id="aiML3">${models.map(m => `<option value="${esc(m)}">`).join('')}</datalist></label>
+        <label>${esc(t('qb_ai_tokens'))}<input name="jt" type="number" min="1000" max="32000" step="1000" value="${au.judge_tokens || 16000}"></label></div>
+      <label class="qb-ai-cb"><input type="checkbox" name="jb"${au.judge ? '' : ' checked'}> ${esc(t('qb_ai_jd_back'))}</label>` : ''}`, async (f) => {
     const on = f.on.checked, m = f.model.value.trim();
     if (on && !/^[A-Za-z0-9._:/-]{1,80}$/.test(m)) throw t('qb_e_fields');
     await rpc('qb_ai_auto_set', { p_model: on ? m : null, p_tokens: +f.tok.value || 12000 });
     if (f.dg && f.dg.checked !== !!au.digest) await rpc('qb_ai_digest_set', { p_on: f.dg.checked });
+    if (f.jd) {
+      const jm = f.jm.value.trim();
+      if (f.jd.checked && !/^[A-Za-z0-9._:/-]{1,80}$/.test(jm)) throw t('qb_e_fields');
+      if (f.jd.checked && on && jm === m) throw t('qb_ai_e_same');
+      const want = f.jd.checked ? jm : null, tk = +f.jt.value || 16000;
+      if (want !== (au.judge || null) || tk !== (au.judge_tokens || 16000) || (want && f.jb.checked)) {
+        const r = await rpc('qb_ai_judge_set', { p_model: want, p_tokens: tk, p_backlog: !!(want && f.jb.checked) });
+        if (r?.queued) setTimeout(() => toast(t('qb_ai_jd_n', { n: r.queued })), 50);
+      }
+    }
   });
 }
 function aiQueueDlg() {
@@ -157,6 +173,13 @@ function aiQueueDlg() {
     setTimeout(() => toast(t('qb_ai_n_added', { n })), 50);
   });
 }
+function aiOthers(r) {
+  const o = (r.others || []).map(x => {
+    const v = x.old ? 'qb_ai_jd_old' : x.ok ? 'qb_ai_jd_agree' : x.a == null ? 'qb_ai_jd_none' : 'qb_ai_jd_differ';
+    return `<li class="${x.ok ? 'ok' : x.old ? '' : 'bad'}"><b>${esc(t('qb_ai_jd_says', { m: x.model, a: x.a == null ? '—' : (LET[x.a] || '?') }))}</b> · ${esc(t(v))}
+      ${x.reply ? `<details class="qb-ai-r"><summary>${esc(t('qb_ai_reason'))}</summary><pre>${esc(x.reply)}</pre></details>` : ''}</li>`; }).join('');
+  return (r.pending ? `<p class="small qb-ai-wait">${icon('clock', 14)} ${esc(t('qb_ai_jd_wait'))}</p>` : '') + (o ? `<ul class="qb-ai-oth small">${o}</ul>` : '');
+}
 function aiCard(r) {
   const changed = r.answer_now !== r.bank_answer, mine = r.model_answer == null ? t('qb_ai_noans', { n: r.tokens || 0 }) : t('qb_ai_pick', { a: LET[r.model_answer] || '?' });
   const act = r.review ? `<div class="qb-a"><span class="badge qb-st ${r.review === 'fix' ? 'fix' : 'ok'}">${esc(t('qb_ai_rv_' + r.review))}</span><button type="button" class="btn sm ghost" data-rv="undo">${esc(t('qb_ai_undo'))}</button></div>`
@@ -167,6 +190,7 @@ function aiCard(r) {
     <p class="qb-p">${text(r.prompt)}</p>${r.image ? `<img class="qb-img" src="${esc(r.image)}" alt="">` : ''}
     <ol class="qb-o">${(r.options || []).map((o, i) => `<li class="${i === r.bank_answer ? 'ok' : i === r.model_answer ? 'qb-sp-me' : ''}"><b>${LET[i] || i + 1}</b><span>${QM.html(o)}</span></li>`).join('')}</ol>
     <p class="small">${esc(t('qb_ai_key', { a: LET[r.bank_answer] || '—' }))} · ${esc(mine)}</p>
+    ${aiOthers(r)}
     ${changed ? `<p class="qb-fixn">${icon('alert', 15)} ${esc(t('qb_ai_changed', { a: LET[r.answer_now] || '—' }))}</p>` : ''}
     ${r.note && r.status === 'fix' ? `<p class="small muted">${esc(r.note)}</p>` : ''}
     ${r.reply ? `<details class="qb-ai-r"><summary>${esc(t('qb_ai_reason'))}</summary><pre>${esc(r.reply)}</pre></details>` : ''}${act}</article>`;
@@ -183,9 +207,9 @@ function aiList() {
     const c = b.closest('.qb-ai-c'), id = +c.dataset.id, model = c.dataset.model, a = b.dataset.rv, note = c.querySelector('.qb-ai-note')?.value.trim() || null;
     c.querySelectorAll('button').forEach(x => { x.disabled = true; });
     try { const r = await rpc('qb_ai_review', { p_id: id, p_model: model, p_action: a, p_note: note });
-      const row = AI.rows.find(x => x.id === id && x.model === model); if (row) { row.review = r.review; if (a === 'fix') row.status = 'fix'; }
+      AI.rows.filter(x => x.id === id && (x.model === model || a === 'undo' || x.agrees !== true)).forEach(x => { x.review = r.review; if (a === 'fix') x.status = 'fix'; });
       toast(t(a === 'fix' ? 'qb_sp_tofix' : 'saved'));
-      if (AI.kind === 'open' && a !== 'undo') { AI.rows = AI.rows.filter(x => !(x.id === id && x.model === model)); if (AI.off > 0) AI.off--; }
+      if ((AI.kind === 'open' || AI.kind === 'cleared') && a !== 'undo') { const n = AI.rows.length; AI.rows = AI.rows.filter(x => x.id !== id); AI.off = Math.max(0, AI.off - (n - AI.rows.length)); }
       aiList();
     } catch (e) { toast(errText(e), 'err'); c.querySelectorAll('button').forEach(x => { x.disabled = false; }); } }; });
   hydrateIcons(el);

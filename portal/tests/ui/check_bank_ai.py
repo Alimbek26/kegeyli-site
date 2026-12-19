@@ -17,7 +17,8 @@ const row = (i, kind) => ({ id: 70 + i, model: 'sample-model:9b', worker: 'lapto
   answer_now: i === 1 ? 3 : 1, agrees: kind === 'none' ? null : kind === 'agree', seconds: 50 + i, tokens: 1000 + i, checked_at: '2026-12-19T12:00:00Z',
   review: kind === 'reviewed' ? (i % 2 ? 'fix' : 'ok') : null, status: kind === 'reviewed' && i % 2 ? 'fix' : 'ok', note: 'JI: sample <b>note</b>',
   lang: 'uz', prompt: i + ' + ' + i + ' = ? <b>x</b>', options: ['1', '2', '<i>3</i>', '4'], image: null, subject: 'ma', pos: i, topic: 'Sample <u>topic</u>',
-  reply: 'thinking <script>x</script>... ANSWER: C' });
+  reply: 'thinking <script>x</script>... ANSWER: C', pending: i === 3,
+  others: i === 2 ? [{ model: 'judge<b>:1</b>', a: 3, ok: false, old: false, reply: 'judge <script>y</script> ANSWER: D' }] : i === 4 ? [{ model: 'judge:1', a: 1, ok: true, old: false, reply: null }] : [] });
 window.__RPCFN = {
   qb_access: () => window.__ROLE === 'admin' ? SJ.map(s => ({ subject: s, lang: '' })) : [{ subject: 'ma', lang: '' }],
   qb_overview: () => [], qb_list: () => [],
@@ -28,15 +29,15 @@ window.__RPCFN = {
               { name: 'school-pc', active: true, online: false, paused: true, enrol: true, last_seen: null, taken: 0, done_24h: 0, tok_s: null, settings: {}, info: null, commands: [] },
               { name: 'old-box', active: false, online: false, paused: false, enrol: false, last_seen: null, taken: 0, done_24h: 0, tok_s: null, settings: {}, info: null, commands: [] }],
     queue: [{ model: 'sample-model:9b', waiting: 240, taken: 3, done: 120, failed: 1 }],
-    auto: { model: null, tokens: 12000, day: 0, digest: false, digest_at: null },
-    subjects: [{ subject: 'ma', agree: 110, differ: 4, none: 6, open: 9, fixed: 1, secs: 61 }, { subject: 'fiz', agree: 0, differ: 0, none: 0, open: 0, fixed: 0, secs: null }] }),
-  qb_ai_mine: () => [{ subject: 'ma', open: 9, checked: 120, agree: 110, fixed: 1 }],
+    auto: { model: null, tokens: 12000, day: 0, digest: false, digest_at: null, judge: null, judge_tokens: 16000, judge_wait: 0 },
+    subjects: [{ subject: 'ma', agree: 110, differ: 4, none: 6, open: 9, cleared: 5, fixed: 1, secs: 61 }, { subject: 'fiz', agree: 0, differ: 0, none: 0, open: 0, cleared: 0, fixed: 0, secs: null }] }),
+  qb_ai_mine: () => [{ subject: 'ma', open: 9, cleared: 5, checked: 120, agree: 110, fixed: 1 }],
   qb_ai_list: (a) => { const k = a.p_kind === 'open' || a.p_kind === 'all' ? 'differ' : a.p_kind;
     if (a.p_offset >= 40) return []; return Array.from({ length: a.p_offset ? 10 : 30 }, (_, i) => row(i + 1 + a.p_offset, k)); },
   qb_ai_review: (a) => ({ review: a.p_action === 'undo' ? null : a.p_action }),
   qb_ai_worker_add: (a) => ({ name: a.p_name, code: 'ABCDE23456', until: '2026-12-19T12:40:00Z' }),
   qb_ai_worker_set: () => null, qb_ai_worker_off: () => null, qb_ai_command: () => 9,
-  qb_ai_queue: () => 250, qb_ai_auto_set: (a) => ({ model: a.p_model, tokens: a.p_tokens }), qb_ai_digest_set: (a) => a.p_on, qb_ai_retry: () => 6, qb_ai_cancel: () => 240
+  qb_ai_queue: () => 250, qb_ai_auto_set: (a) => ({ model: a.p_model, tokens: a.p_tokens }), qb_ai_digest_set: (a) => a.p_on, qb_ai_judge_set: (a) => ({ model: a.p_model, tokens: a.p_tokens, queued: a.p_backlog ? 7 : 0 }), qb_ai_retry: () => 6, qb_ai_cancel: () => 240
 };"""
 FAKE = open(os.path.join(HERE, 'fake-supabase.js'), encoding='utf-8').read()
 DATA = {'notifications': []}
@@ -87,6 +88,9 @@ with sync_playwright() as pw:
             expect(p.locator('.qb-ai-t tbody tr').count() == 2, f'{L}: subject table')
             expect(calls(p, 'qb_ai_list')[-1] == {'p_kind': 'open', 'p_subject': None, 'p_limit': 30, 'p_offset': 0}, f'{L}: first list call {calls(p, "qb_ai_list")}')
             expect(p.locator('.qb-ai-c').count() == 30 and p.locator('.qb-ai-c >> nth=0').locator('[data-rv]').count() == 2 and p.locator('.qb-ai-c >> nth=0').locator('.qb-fixn').count() == 1, f'{L}: review cards')
+            expect(p.locator('.qb-ai-c[data-id="72"] .qb-ai-oth li.bad').count() == 1 and p.locator('.qb-ai-c[data-id="74"] .qb-ai-oth li.ok').count() == 1
+                   and p.locator('.qb-ai-c[data-id="73"] .qb-ai-wait').count() == 1 and p.locator('.qb-ai-oth b b').count() == 0, f'{L}: second opinion on the cards')
+            expect(p.locator('[data-k=cleared]').count() == 1 and '5' in p.inner_text('[data-k=cleared]'), f'{L}: cleared filter')
             p.screenshot(path=f'{OUT}/ai-{lang}-{width}.png', full_page=width > 400)
             # review: fine removes the card from the open list; needs fixing sends the note
             js_click(p, '.qb-ai-c[data-id="71"] [data-rv=ok]'); p.wait_for_timeout(250)
@@ -130,6 +134,13 @@ with sync_playwright() as pw:
             js_click(p, '#aiAuto'); p.wait_for_timeout(200); check(p, errs, f'auto dialog {L}'); p.check('dialog.qb-dlg input[name=on]'); p.check('dialog.qb-dlg input[name=dg]'); dlg_ok(p)
             expect(calls(p, 'qb_ai_digest_set')[-1:] == [{'p_on': True}], f'{L}: daily notice {calls(p, "qb_ai_digest_set")[-1:]}')
             expect(calls(p, 'qb_ai_auto_set')[-1:] == [{'p_model': 'sample-model:9b', 'p_tokens': 12000}], f'{L}: switch on {calls(p, "qb_ai_auto_set")[-1:]}')
+            expect(not calls(p, 'qb_ai_judge_set'), f'{L}: judge set without being asked')
+            # second opinion: the same model as the automatic check is refused in the page, another one is sent with the open questions
+            js_click(p, '#aiAuto'); p.wait_for_timeout(200); p.check('dialog.qb-dlg input[name=on]'); p.check('dialog.qb-dlg input[name=jd]')
+            p.fill('dialog.qb-dlg input[name=jm]', 'sample-model:9b'); dlg_ok(p)
+            expect(not calls(p, 'qb_ai_judge_set') and p.is_visible('dialog.qb-dlg .ask-err'), f'{L}: the same model was sent as the judge')
+            p.fill('dialog.qb-dlg input[name=jm]', 'judge-model:14b'); dlg_ok(p); p.wait_for_timeout(250); check(p, errs, f'judge {L}')
+            expect(calls(p, 'qb_ai_judge_set')[-1:] == [{'p_model': 'judge-model:14b', 'p_tokens': 16000, 'p_backlog': True}], f'{L}: judge {calls(p, "qb_ai_judge_set")[-1:]}')
             # reviewed list: undo
             js_click(p, '[data-k=reviewed]'); p.wait_for_timeout(300); check(p, errs, f'reviewed {L}')
             expect(p.locator('[data-rv=undo]').count() == 30 and p.locator('[data-rv=fix]').count() == 0, f'{L}: reviewed cards')
