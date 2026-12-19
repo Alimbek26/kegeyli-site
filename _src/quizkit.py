@@ -166,15 +166,15 @@ def body(i, G, classes, sb, gen_js, data, hero, how, back_href):
 
 CSS = """
 .qzq{text-align:center;margin:18px 0 14px;min-height:120px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px}
-.qzq .qzw{font:800 38px/1.15 Unbounded,Inter,sans-serif;word-break:break-word}.qzq .qzh{color:var(--soft);font-weight:600;font-size:14px}
+.qzq .qzw{font:800 38px/1.15 Inter Tight,Inter,sans-serif;word-break:break-word}.qzq .qzh{color:var(--soft);font-weight:600;font-size:14px}
 .qzq .qzflag{width:200px;max-width:70%;aspect-ratio:3/2;object-fit:cover;border-radius:10px;box-shadow:0 6px 22px -8px rgba(0,0,0,.35);border:1px solid var(--line);background:var(--line)}
 .qzq .qzel{width:120px;height:120px;border-radius:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;box-shadow:0 8px 24px -10px rgba(0,0,0,.4)}
-.qzel small{font:700 14px/1 Inter,sans-serif;opacity:.9;align-self:flex-start;margin:-4px 0 0 12px}.qzel b{font:800 46px/1 Unbounded,Inter,sans-serif}.qzel i{font-style:normal;font-size:12px;opacity:.9;margin-top:4px}
+.qzel small{font:700 14px/1 Inter,sans-serif;opacity:.9;align-self:flex-start;margin:-4px 0 0 12px}.qzel b{font:800 46px/1 Inter Tight,Inter,sans-serif}.qzel i{font-style:normal;font-size:12px;opacity:.9;margin-top:4px}
 .qzopts{display:grid;grid-template-columns:1fr 1fr;gap:10px}.qzopts.one{grid-template-columns:1fr}
 .qzo{display:flex;width:100%;align-items:center;gap:10px;text-align:left;font:600 16px/1.3 Inter,sans-serif;min-height:60px;padding:10px 14px;border:2px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);cursor:pointer;touch-action:manipulation;transition:border-color .12s,background .12s,transform .08s}
 .qzo:hover{border-color:#4338ca}.qzo:active{transform:scale(.98)}.qzo kbd{flex:none;font:700 12px/1 Inter,sans-serif;width:22px;height:22px;display:grid;place-items:center;border-radius:6px;background:var(--line);color:var(--soft)}
 .qzo.ok{border-color:#16a34a;background:color-mix(in srgb,#16a34a 14%,var(--card))}.qzo.bad{border-color:#dc2626;background:color-mix(in srgb,#dc2626 12%,var(--card));animation:msshake .26s}
-.qzopts.big .qzo{font:800 22px/1 Unbounded,Inter,sans-serif;justify-content:center}.qzopts.big .qzo kbd{display:none}
+.qzopts.big .qzo{font:800 22px/1 Inter Tight,Inter,sans-serif;justify-content:center}.qzopts.big .qzo kbd{display:none}
 .qzkeys{text-align:center;color:var(--soft);font-size:12.5px;margin:10px 0 0}
 .gmback{margin:14px 0 0}.gmback a{font-weight:600}
 .el-nm{background:#16a34a}.el-ng{background:#7c3aed}.el-am{background:#dc2626}.el-ae{background:#ea580c}.el-tm{background:#2563eb}.el-pm{background:#0891b2}.el-ml{background:#65a30d}.el-ha{background:#db2777}.el-ac{background:#4b5563}

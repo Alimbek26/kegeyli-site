@@ -2,6 +2,15 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-20 (14): New look, step 1: light and amber (branch redesign/a-light, not live yet)
+- Light ivory background, deep navy text, one accent colour (amber). Headings use Inter Tight instead of Unbounded (it has every Karakalpak letter).
+- The site opens in the light theme unless the visitor picked dark with the moon button.
+- Home page: the school's name, photo, results and buttons come first; the New Year card and birthday cards now come right after them.
+- Results band and footer are navy; main buttons are amber with dark text.
+- The old look is kept on the branch `archive/design-v1-before-redesign`.
+- Files: `_src/style.css` (new block at the end, font name), `_src/build.py` (home order, default theme, theme colour), font name in 10 other `_src` pages.
+- **How to check:** open the home page on a computer and a phone: the first screen is light with the school name and photo; the moon button still switches to dark.
+
 ## 2026-12-20 (13): Admission page says that the school is free
 - One line near the top in 4 languages, with the same words as on the policies page: "Admission and study are free; the school takes no payments." The chat can now answer questions about fees from it.
 - Files: `_src/extra.py`.
