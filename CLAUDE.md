@@ -487,6 +487,11 @@ This repository is big (650+ files), so read the map before searching files. It 
   `FEATURES.spravka`; admins only), words of the paper `spravka-doc.js` (`SPD.blocks`, kaa/uz, no case endings on names or typed text), drawn by `ORD.toPdf/toWord` (`sign.lines/hand` and `qr.url/h/p/ref`
   are the parts another paper may change). Database `portal/sql/109-spravka.sql`: `spv_papers` has no grants; `spv_issue` reads birth date, class and year itself; issued → cancelled only, own numbers per
   year. `students.father_name` is the patronymic (added only when `SPD.isPatr`). Public `spv_verify()` → `_src/spravkaverify.py` (verify/spravka/, alias `SVF`): short name only. Test `check_spravka.py`.
+- **Admission requests** (20 Dec 2026, admins only): portal `admission.html`/`admission.js` (labels `admission-i18n.js` prefix `ik_`; styles `orders.css` + `admission.css` prefix `ik-`; switch `FEATURES.admission`),
+  database `portal/sql/146-admission-list.sql`: tables `ik_*` have no grants; parents `ik_send(form)` (anon, returns a code; 5 a day per phone, 300 in all), admins `ik_desk(action, req)`. It replaces `menu_counts()` of 95 (re-run 146 after 95).
+  Deleting leaves only code, grade, dates and who in `ik_deleted`. Notice `reg_adm_new` carries the grade only. Website form: `apply_form`/`APPLY_JS` in `_src/extra.py` sends to `ik_send` AND by e-mail (one is enough); what the form stores is
+  described in `_src/privacy_note.py` (`adm`) and `_src/policies.py`: change them together. "Why our school" and the visit invitation: `_src/admwhy.py` (prefix `awy-`). School booklet PDFs `files/booklet/` (made by `_src/make_booklet.py`; run it again when the admission dates or numbers change). Test `check_admission.py`. Next: status check for parents by code.
+- **Phone header**: `HDCUT` in build.py + `.hdcut` in style.css: on phones the header shrinks to the menu row when scrolling down.
 - **Ped keńes** (pedagogical council, 16 Dec 2026, part 1): portal `pedkenes.html`/`pedkenes.js` (labels `pedkenes-i18n.js`, prefix `pk_`; words of
   the minutes `PKM` kaa/uz; styles `pedkenes.css`, prefix `pk-`; switch `FEATURES.pedkenes`), database `portal/sql/94-pedkenes.sql`: tables `pk_*` have no
   grants, only functions. Writers `pk_can_manage()` = admins, director (`task_level`), secretary (`pk_settings.secretary_slug`). Staff read through

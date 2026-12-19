@@ -2,6 +2,22 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-20 (15): School booklet for parents (PDF, 4 languages)
+- 8 pages, A5: about the school, hours a week, results, where graduates study, clubs, admission steps and documents, contacts with QR codes. Button "Download the school booklet" on the admission page.
+- The numbers are counted from the website's own data on the day the booklet is made. Once a year, or when numbers or dates change: `python3 _src/make_booklet.py <folder>`, then copy the PDFs to `files/booklet/`.
+- Files: `_src/make_booklet.py`, `files/booklet/`, `_src/admwhy.py`, `_src/style.css`.
+- **How to check:** kegeyliqm.uz/admission/ → the booklet button; scan the codes on the last page. On paper: "Booklet" in the print window, two A4 sheets on both sides.
+
+## 2026-12-20 (14): Admission requests in the portal, stronger admission page, smaller phone menu
+- **Portal → Admission requests** (administrators only): everybody who fills in the form on the admission page is in one list. Search by name, phone or code, filters by status and grade, Excel, "add by hand" for parents who call. Each request has its own page: call button, status (new, contacted, under review, accepted, not accepted), notes and a history of who changed what. The menu shows how many are new; administrators get a notice with the grade only, never a name.
+- The form gives the parent a short code to say when they call. The e-mail to the school is still sent. Requests sent before this change are only in the e-mail.
+- The privacy note under the form and the privacy part of School policies now say that these details are kept in the portal.
+- **Admission page**: "Why choose our school?" with numbers counted from our own lists (graduates at universities, universities, teachers of the highest category, free), the video with opinions, and an invitation to come and see the school.
+- **Phones**: the top of the website shrinks to the menu row when you scroll down and comes back when you scroll up.
+- Database: `portal/sql/146-admission-list.sql` (new tables `ik_*`; replaces `menu_counts()` of 95, so run 146 again after 95). **Run it before publishing**; without it the form still sends the e-mail.
+- Files: `portal/admission.*`, `portal/admission-i18n.js`, `portal/config.js`, `portal/i18n.js`, `_src/admwhy.py`, `_src/extra.py`, `_src/upcoming.py`, `_src/policies.py`, `_src/privacy_note.py`, `_src/build.py`, `_src/style.css`. Test: `portal/tests/ui/check_admission.py`.
+- **How to check:** send the form on kegeyliqm.uz/admission/ with an invented name, then open Portal → Admission requests, change the status, write a note, delete the test.
+
 ## 2026-12-20 (13): Admission page says that the school is free
 - One line near the top in 4 languages, with the same words as on the policies page: "Admission and study are free; the school takes no payments." The chat can now answer questions about fees from it.
 - Files: `_src/extra.py`.
