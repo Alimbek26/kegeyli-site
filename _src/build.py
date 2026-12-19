@@ -1382,9 +1382,8 @@ def page(lang, sub=""):
                  + (f'<img class="pl-d" src="{up}photos/partners/{p["logo_dark"]}" alt="" height="52" loading="lazy" decoding="async">' if p.get("logo_dark") else "") if p["logo"] else f'<span class="pbadge">{nm[:2].upper()}</span><span class="pname">{nm}</span>')
         return f'<a class="pitem{" pinv" if p.get("dark") else ""}" href="{p["url"]}" target="_blank" rel="noopener" aria-label="{nm}" title="{nm}">{inner}</a>'
     _pl = [_pi(p) for p in PT.PARTNERS]
-    _rep = max(2, -(-8 // max(1, len(_pl))))
     partners_html = (f'<section id="partners" class="band pstrip"><div class="wrap"><h2>{PT.H[i]}</h2><p>{PT.P[i]} <a href="{href(lang, sub, lang, "partners/")}" class="pall">{PT.X["all"][i]} →</a></p></div>'
-                     f'<div class="pmar"><div class="ptrack">{"".join(_pl)}{"".join(x.replace("<a ", "<a tabindex=-1 aria-hidden=true ") for x in _pl * (_rep - 1))}</div><div class="ptrack" aria-hidden="true">{"".join(x.replace("<a ", "<a tabindex=-1 ") for x in _pl * _rep)}</div></div></section>') if (_pl and sub != "partners/") else ""
+                     f'<div class="wrap"><div class="pgrid">{"".join(_pl)}</div></div></section>') if (_pl and sub != "partners/") else ""
     SOC = {"tg": _I('<path d="M21 4L3 11l6 2 2 6 3-4 5 4z"/><path d="M9 13l8-6"/>'), "ph": _I('<path d="M6 3h3l2 5-2 1.500a11 11 0 0 0 6 6L16.500 14l5 2v3a2 2 0 0 1-2 2A16 16 0 0 1 4 5a2 2 0 0 1 2-2z"/>'), "ml": _I('<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>'), "pin": _I('<path d="M12 21s-6-5.600-6-10.500a6 6 0 0 1 12 0C18 15.400 12 21 12 21z"/><circle cx="12" cy="10.500" r="2.200"/>'), "clk": _I('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>')}
     _fl = lambda L: "".join(f'<li><a href="{h}">{n}</a></li>' for h, n in L)
     SPN = {"kaa": "Mektep profili (EN, PDF)", "en": "School Profile (PDF)", "uz": "Maktab profili (EN, PDF)", "ru": "Профиль школы (EN, PDF)"}[lang]
@@ -1741,7 +1740,7 @@ screen.colorDepth:screen.pixelDepth))+";u"+escape(document.URL)+
     <div class="sfbrand">
       <a class="sflogo" href="{home}"><img src="{up}logo.png" width="48" height="48" alt=""><span><strong>{t['brand']}</strong><em>{FOOT[lang][5]}</em></span></a>
       <p>{FOOT[lang][0]}</p>
-      <div class="sfsoc"><a href="{TG}" rel="noopener" aria-label="Telegram">{SOC['tg']}</a><a href="tel:{PHONE}" aria-label="{PHONE_TXT}">{SOC['ph']}</a><a href="mailto:{EMAIL}" aria-label="{EMAIL}">{SOC['ml']}</a></div>
+      <div class="sfsoc"><a href="{TG}" rel="noopener" aria-label="Telegram">{SOC['tg']}<span>Telegram</span></a></div>
     </div>
     <nav class="sfcol" aria-label="{FOOT[lang][1]}"><h4>{FOOT[lang][1]}</h4><ul>{foot_school}</ul></nav>
     <nav class="sfcol" aria-label="{FOOT2[lang]}"><h4>{FOOT2[lang]}</h4><ul>{foot_students}</ul></nav>
@@ -1752,8 +1751,8 @@ screen.colorDepth:screen.pixelDepth))+";u"+escape(document.URL)+
       <li>{SOC['clk']}<span>{t['hours']}</span></li>
     </ul></div>
   </div>
-  <div class="wrap"><ul class="sflinks">{foot_more}</ul></div>
-  <div class="sfbar"><div class="wrap"><span>© 2022–2026 {t['brand']}. {t['rights'].replace('© 2026 ','')}</span><span>{t['footer_dir']}</span><span>{FOOT[lang][6]}: <a href="{href(lang, sub, lang, 'leadership/alimbek-jumamuratov/')}">Alimbek Jumamuratov</a></span><span class="gcv" id="gcv" hidden><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.500-7 10-7 10 7 10 7-3.500 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><span id="gcpw">{VIEWS_TXT[lang][0]}: <b id="gcp">…</b></span><span id="gctw">{VIEWS_TXT[lang][1]}: <b id="gct">…</b></span></span><span class="onl" id="onl" hidden><i aria-hidden="true"></i>{ONLINE_TXT[lang]}: <b id="onc">1</b></span><span class="lvi"><!--LiveInternet logo--><a href="https://www.liveinternet.ru/click"
+  <div class="wrap"><ul class="sflinks"><li class="sfhl">{ {"kaa": "Paydalı siltewler", "en": "Useful links", "uz": "Foydali havolalar", "ru": "Полезные ссылки"}[lang] }</li>{foot_more}</ul></div>
+  <div class="sfbar"><div class="wrap"><span>© 2022–{_dt.date.today().year} {t['brand']}. {_re.sub(r'^© \d+ ', '', t['rights']).rstrip('.')}.</span><span class="sfwho">{t['footer_dir']}</span><span class="sfwho">{FOOT[lang][6]}: <a href="{href(lang, sub, lang, 'leadership/alimbek-jumamuratov/')}">Alimbek Jumamuratov</a></span><span class="gcv" id="gcv" hidden><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.500-7 10-7 10 7 10 7-3.500 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><span id="gcpw" hidden>{VIEWS_TXT[lang][0]}: <b id="gcp">…</b></span><span id="gctw" hidden>{VIEWS_TXT[lang][1]}: <b id="gct">…</b></span></span><span class="onl" id="onl" hidden><i aria-hidden="true"></i>{ONLINE_TXT[lang]}: <b id="onc">1</b></span><span class="lvi"><!--LiveInternet logo--><a href="https://www.liveinternet.ru/click"
 target="_blank" rel="noopener"><img src="https://counter.yadro.ru/logo?24.6"
 title="{LVI_TXT[lang]}"
 alt="{LVI_TXT[lang]}" style="border:0" width="88" height="15"/></a><!--/LiveInternet--></span><a href="#top" class="sftop">{FOOT[lang][4]} ↑</a></div></div>
@@ -1799,8 +1798,8 @@ alt="{LVI_TXT[lang]}" style="border:0" width="88" height="15"/></a><!--/LiveInte
 <script>(function(){{var b=document.getElementById("themebtn");if(!b)return;var r=document.documentElement;function cur(){{return r.dataset.theme||(matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light")}}function sync(){{b.setAttribute("aria-pressed",cur()==="dark")}}sync();b.addEventListener("click",function(){{var n=cur()==="dark"?"light":"dark";r.dataset.theme=n;try{{localStorage.setItem("theme",n)}}catch(e){{}}sync()}})}})();</script>
 <script>window.goatcounter={{path:function(p){{return p.replace(/^\\/(en|uz|ru)(\\/|$)/,"/")||"/"}}}};
 (function(){{var C="{GOATCOUNTER}";if(!C)return;var p=location.pathname.replace(/index\\.html$/,"").replace(/^\\/(en|uz|ru)(\\/|$)/,"/")||"/";
-function get(x,id){{return fetch("https://"+C+".goatcounter.com/counter/"+encodeURIComponent(x)+".json").then(function(r){{if(!r.ok)throw 0;return r.json()}}).then(function(j){{document.getElementById(id).textContent=j.count;return 1}})}}
-if(!/^(localhost|127\\.)/.test(location.hostname))Promise.all([get(p,"gcp").catch(function(){{document.getElementById("gcpw").hidden=true;return 0}}),get("TOTAL","gct").catch(function(){{document.getElementById("gctw").hidden=true;return 0}})]).then(function(r){{if(r[0]||r[1])document.getElementById("gcv").hidden=false}})}})();</script>
+function get(x,id){{var c=new AbortController();setTimeout(function(){{c.abort()}},8000);return fetch("https://"+C+".goatcounter.com/counter/"+encodeURIComponent(x)+".json",{{signal:c.signal}}).then(function(r){{if(!r.ok)throw 0;return r.json()}}).then(function(j){{var n=String(j&&j.count!=null?j.count:"").trim();if(!/\\d/.test(n))throw 0;document.getElementById(id).textContent=n;document.getElementById(id+"w").hidden=false;document.getElementById("gcv").hidden=false}}).catch(function(){{}})}}
+if(!/^(localhost|127\\.)/.test(location.hostname)){{get(p,"gcp");get("TOTAL","gct")}}}})();</script>
 <script>(function(){{if(/^(localhost|127\\.)/.test(location.hostname)||!window.WebSocket)return;
 function go(){{var s=document.createElement("script");s.src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0";s.async=true;s.onload=function(){{try{{
 var id;try{{id=localStorage.getItem("kq-vid");if(!id){{id=Math.random().toString(36).slice(2)+Date.now().toString(36);localStorage.setItem("kq-vid",id)}}}}catch(e){{id=Math.random().toString(36).slice(2)}}

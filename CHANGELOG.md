@@ -2,6 +2,15 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-20 (22): Tidier footer in the light and amber look, partner logos once
+- Phone and e-mail are shown once (in the Contact column); the round phone and mail buttons next to Telegram are gone, Telegram is now a clear amber button.
+- The visitor numbers at the bottom show only when a real number arrives (the line "Sayt boyınsha jámi: …" with dots no longer stays on the page; a slow counter gives up after 8 seconds).
+- Partner logos: each logo once, in a calm row, instead of a moving band where every logo came back several times.
+- The copyright years end with the current year by themselves (the site is rebuilt every night) and the sentence ends with a full stop. Director and site administrator stay, smaller and quieter.
+- "Useful links" (School policies, What's new, Support our students, Issue certificates, Absence requests) have their own labelled row of buttons. Nothing was removed.
+- Files: `_src/build.py` (footer, partners `pgrid`, counter script), `_src/style.css` (block "Footer + partners" at the end).
+- **How to check:** open any page and scroll to the bottom: navy footer with an amber line on top, phone and e-mail once, "Useful links" row, "© 2022–2026 … ." On the home page the partner logos stand still and each appears once.
+
 ## 2026-12-20 (21): "Website" group in the admin menu
 - Admins get a new menu group "Sayt / Website" with the pages that change what visitors of kegeyliqm.uz see or send: Blog, Articles, Forum, Admission requests, Files and Storage. It sits just before Management in the sidebar, the "More" panel and the phone "Menu" sheet.
 - Teachers and students keep the old groups (they see no Website group). Nothing was removed.
