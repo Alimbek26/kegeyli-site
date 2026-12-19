@@ -2,6 +2,12 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-20 (11): Small translation gaps; statistics count the site language and the chat
+- The two newest Telegram posts (winter holidays, Month of Patriotism contest) have titles and texts in 4 languages. The "Oliy toifa" label on the leadership and teacher profiles is translated. Labels read aloud to blind visitors ("close", "sort", "city", "years", the page path) are in the language of the page.
+- GoatCounter gets two new counts: the site language people read (one visit in ten is counted, so compare the four numbers with each other) and use of the chat (opened / question asked, at most once per page, never the words).
+- Files: `_src/data/tg/translations.txt`, `_src/lfeat.py`, `_src/build.py`, `_src/assistant.py`, `_src/tgnews.py`, `_src/dtm.py`, `_src/history.py`, `_src/hungary.py`, `_src/seminars.py`.
+- **How to check:** kegeyliqm.uz/en/ → News: "Winter holidays start on 21 December". A few hours after publishing, alimbek26.goatcounter.com lists `chat-open` and `lang-ru`, `lang-kaa` … among the pages.
+
 ## 2026-12-20 (10): School assistant (chat) moves from Gemini to Claude Haiku
 - The chat on the website answers with Claude Haiku 5.5 instead of Google's free Gemini. On 20 December the old one needed 45 seconds for one test question and gave no answer within 60 seconds to another.
 - An answer now has a time limit: after 45 seconds at most the visitor sees "busy, try again in a minute" instead of waiting without end.

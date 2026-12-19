@@ -6,6 +6,24 @@
 # Rules: no new facts; names, numbers, dates and places exactly as in the post; leave out poems, hashtags, emoji and
 # "follow us" lines. The original post always stays on the page under "Original Telegram post".
 
+@@8928 event
+K: Watan súyiwshilik aylıǵı sheńberinde jarıs ótkerildi
+E: Contest held for the Month of Patriotism
+U: Vatanparvarlik oyligi doirasida musobaqa o‘tkazildi
+R: В рамках месячника патриотизма прошло соревнование
+e: Kegeyli District Specialized School and School No. 14 together held a five-round contest as part of the Month of Patriotism. Students tested their knowledge, love of their homeland, intellectual abilities and teamwork. | The main aim of the event is to bring up the younger generation to love their homeland, value our national traditions, take pride in our country’s history and present achievements, defend the homeland and contribute to its development.
+u: Kegeyli tumani ixtisoslashtirilgan maktabi va 14-maktab hamkorlikda «Vatanparvarlik oyligi» doirasida 5 shartdan iborat musobaqa o‘tkazdi. Unda o‘quvchilar o‘z bilimlarini, vatanparvarlik tuyg‘ularini, intellektual qobiliyatlarini va jamoada ishlash ko‘nikmalarini sinab ko‘rdi. | Tadbirning asosiy maqsadi — yosh avlodda vatanni sevish, milliy qadriyatlarimizni qadrlash, yurtimiz tarixi va bugungi yutuqlari bilan faxrlanish, vatanni himoya qilish va uning rivojiga hissa qo‘shish tuyg‘ularini shakllantirish.
+r: Кегейлийская районная специализированная школа и школа № 14 совместно провели соревнование из пяти этапов в рамках «Месячника патриотизма». Ученики проверили свои знания, любовь к Родине, интеллектуальные способности и умение работать в команде. | Главная цель мероприятия — воспитать у молодого поколения любовь к Родине, уважение к национальным ценностям, гордость за историю и сегодняшние достижения страны, стремление защищать Родину и вносить вклад в её развитие.
+
+@@8925 announce
+K: Qısqı kanikul 21-dekabrden baslanadı
+E: Winter holidays start on 21 December
+U: Qishki ta’til 21-dekabrdan boshlanadi
+R: Зимние каникулы начинаются 21 декабря
+k: Tálim hám ilim-pán ministriniń 2026-jıl 16-dekabrdegi 128-sanlı buyrıǵına muwapıq, barlıq mámleketlik, mámleketlik emes hám shet el joqarı, orta arnawlı, kásiplik hám ulıwma orta bilim beriw shólkemleriniń studentleri hám oqıwshıları ushın qısqı kanikul 2026-jıl 21-dekabrden 2027-jıl 17-yanvarǵa shekem (usı kún de kiredi) etip belgilendi. | 2026-jıl 18-dekabrden 2027-jıl 20-yanvarǵa shekem student hám oqıwshılarǵa mámleket ishindegi temir jol hám aviareyslerge biletlerdi 50 procent jeńillik penen satıwdı shólkemlestiriw ilajları kóriledi. | Joqarı oqıw orınlarına gúzgi semestr boyınsha juwmaqlawshı qadaǵalawlardı 2027-jıl 20-yanvardan keyin ótkeriw usınıs etildi. | Bul buyrıq penen ministrdiń 2026-jıl 12-dekabrdegi 113-sanlı buyrıǵı óz kúshin joǵalttı dep esaplandı. | Derek: Tálim hám ilim-pán ministrligi Málimleme xızmeti.
+e: Under order No. 128 of the Minister of Education and Science of 16 December 2026, the winter holidays for students of all state, private and foreign higher, secondary specialised, vocational and general secondary institutions run from 21 December 2026 to 17 January 2027 inclusive. | From 18 December 2026 to 20 January 2027, measures will be taken to sell students train and air tickets for travel within the country at a 50 percent discount. | Higher education institutions are advised to hold the final assessments of the autumn semester after 20 January 2027. | The order cancels the minister’s order No. 113 of 12 December 2026. | Source: Information Service of the Ministry of Education and Science.
+r: Согласно приказу министра образования и науки № 128 от 16 декабря 2026 года, зимние каникулы для студентов и учащихся всех государственных, негосударственных и зарубежных высших, средних специальных, профессиональных и общеобразовательных учреждений установлены с 21 декабря 2026 года по 17 января 2027 года включительно. | С 18 декабря 2026 года по 20 января 2027 года будут приняты меры по продаже студентам и учащимся железнодорожных и авиабилетов на поездки внутри страны со скидкой 50 процентов. | Вузам рекомендовано проводить итоговый контроль за осенний семестр после 20 января 2027 года. | Этим приказом отменён приказ министра № 113 от 12 декабря 2026 года. | Источник: Информационная служба Министерства образования и науки.
+
 @@8902 event
 K: Ózbekstan Respublikası Mámleketlik gimni qabıl etilgen kún mektebimizde belgilendi
 E: Our school marks the day the National Anthem of Uzbekistan was adopted

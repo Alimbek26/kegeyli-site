@@ -200,6 +200,7 @@ U = {
  "u_h": L("Qatnasıwshı universitetler", "Participating universities", "Ishtirokchi universitetlar", "Университеты-участники"),
  "u_p": L("Arza portalında {n} oqıw orını bar. Qala yamasa baǵdar boyınsha súzgiń, kartadaǵı noqatqa basıń.", "The application portal lists {n} institutions. Filter by city or field, or tap a dot on the map.", "Ariza portalida {n} ta o‘quv muassasasi bor. Shahar yoki yo‘nalish bo‘yicha saralang, xaritadagi nuqtaga bosing.", "На портале заявок {n} учебных заведений. Фильтруйте по городу или направлению, или нажмите точку на карте."),
  "u_all": L("Hámmesi", "All", "Hammasi", "Все"),
+ "u_city": L("Qala", "City", "Shahar", "Город"),
  "u_search": L("Universitet atı…", "University name…", "Universitet nomi…", "Название университета…"),
  "u_cnt": L("{n} universitet", "{n} universities", "{n} ta universitet", "Университетов: {n}"),
  "u_site": L("Sayt", "Website", "Sayt", "Сайт"),
@@ -475,7 +476,7 @@ def body(i, href, tg=""):
     fl_chips = f'<button type="button" class="chip on" data-f="">{T("u_all")}</button>' + "".join(f'<button type="button" class="chip" data-f="{k}">{ic} {n[i]}</button>' for k, (ic, n, p) in FIELDS.items())
     unis = (f'<section class="hu-sec" id="hu-unis"><h2>{T("u_h")}</h2><p>{T("u_p").format(n=len(UNIS))}</p>'
             f'<div class="hu-uw"><div>{_map(i)}</div><div><div class="hu-flt"><input type="search" id="hu-q" placeholder="{T("u_search")}" aria-label="{T("u_search")}">'
-            f'<select id="hu-city" aria-label="city"><option value="">{T("u_all")}</option>{city_opts}</select></div>'
+            f'<select id="hu-city" aria-label="{T("u_city")}"><option value="">{T("u_all")}</option>{city_opts}</select></div>'
             f'<div class="chips hu-fch" id="hu-fch">{fl_chips}</div><p class="hu-cnt" id="hu-cnt"></p><div class="hu-ul" id="hu-ul"></div></div></div>'
             f'<p class="note">{T("u_note")}</p></section>')
 

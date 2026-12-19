@@ -370,7 +370,7 @@ def page(sub, lang, href, tp, lp, up):
     if ph:
         gal = (f'<div class="spgal">' + "".join(
             f'<button type="button" class="spimg" data-full="{up}photos/seminars/{f}"><img src="{up}photos/seminars/{f[:-4]}-t.jpg" alt="{esc(pname(sub, i))}" loading="lazy"></button>' for f in ph)
-            + '</div><dialog class="splb" id="splb"><img alt=""><form method="dialog"><button class="splbx" aria-label="close">×</button></form></dialog>'
+            + f'</div><dialog class="splb" id="splb"><img alt=""><form method="dialog"><button class="splbx" aria-label="{("Jabıw", "Close", "Yopish", "Закрыть")[i]}">×</button></form></dialog>'
             '<script>(function(){var d=document.getElementById("splb"),im=d.querySelector("img");document.querySelectorAll(".spimg").forEach(function(b){b.onclick=function(){im.src=b.dataset.full;d.showModal()}});d.onclick=function(e){if(e.target===d)d.close()}})();</script>')
     else:
         gal = f'<p class="spempty">{T["p_nophotos"][i]}</p>'

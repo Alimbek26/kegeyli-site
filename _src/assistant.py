@@ -59,6 +59,7 @@ def config(lang):
             + "<script>window.KQAI_ICON=" + json.dumps(ICON) .replace("</", "<\\/") + ";</script>" + JS)
 
 
+# count() = statistics (GoatCounter, window.kqCount in build.py): only that the chat was used, never the words.
 JS = r"""<script>(function(){var C=window.KQAI;if(!C||!window.fetch)return;var T=C.t;
 try{var qs=location.search;if(/[?&]ai=1\b/.test(qs))localStorage.setItem('kai-test','1');if(/[?&]ai=0\b/.test(qs))localStorage.removeItem('kai-test')}catch(e){}
 var test=false;try{test=localStorage.getItem('kai-test')==='1'}catch(e){}
@@ -83,7 +84,8 @@ function links(ls){if(!ls||!ls.length)return '';return '<div class="kai-src"><sp
 function render(){log.innerHTML='';add('a','<p>'+esc(T.hello)+'</p>');
 H.forEach(function(m){add(m.r,m.r==='a'?md(m.t)+links(m.l):'<p>'+esc(m.t)+'</p>')});
 if(!H.length){var s=document.createElement('div');s.className='kai-sug';C.s.forEach(function(q){var b=document.createElement('button');b.type='button';b.textContent=q;b.onclick=function(){ask(q)};s.appendChild(b)});log.appendChild(s)}}
-function open(o){p.hidden=!o;btn.setAttribute('aria-expanded',o);document.documentElement.classList.toggle('kai-open',o);if(o){if(!log.childNodes.length)render();setTimeout(function(){ta.focus()},50)}else btn.focus()}
+var cnt={};function count(k,t){if(cnt[k]||!window.kqCount)return;cnt[k]=1;window.kqCount(k,t)}
+function open(o){p.hidden=!o;if(o)count('chat-open','School assistant: chat opened');btn.setAttribute('aria-expanded',o);document.documentElement.classList.toggle('kai-open',o);if(o){if(!log.childNodes.length)render();setTimeout(function(){ta.focus()},50)}else btn.focus()}
 btn.onclick=function(){open(p.hidden)};p.querySelector('.kai-x').onclick=function(){open(false)};
 p.querySelector('.kai-new').onclick=function(){if(busy)return;H=[];save();render();ta.focus()};
 p.addEventListener('keydown',function(e){if(e.key==='Escape'){e.stopPropagation();open(false)}});
@@ -91,7 +93,7 @@ function grow(){ta.style.height='auto';ta.style.height=Math.min(ta.scrollHeight,
 ta.addEventListener('input',grow);ta.addEventListener('keydown',function(e){if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();f.requestSubmit?f.requestSubmit():f.onsubmit(e)}});
 f.onsubmit=function(e){e&&e.preventDefault&&e.preventDefault();var q=ta.value.trim();if(q)ask(q)};
 function ask(q){if(busy)return;busy=true;sb.disabled=true;ta.value='';grow();var s=log.querySelector('.kai-sug');if(s)s.remove();
-add('u','<p>'+esc(q)+'</p>');var w=add('a','<p class="kai-dots"><i></i><i></i><i></i> '+esc(T.think)+'</p>','kai-wait');
+count('chat-question','School assistant: question asked');add('u','<p>'+esc(q)+'</p>');var w=add('a','<p class="kai-dots"><i></i><i></i><i></i> '+esc(T.think)+'</p>','kai-wait');
 var hist=H.map(function(m){return{r:m.r,t:m.t}}).slice(-8);
 fetch(C.fn,{method:'POST',headers:{'Content-Type':'application/json',apikey:C.k},body:JSON.stringify({q:q,lang:C.lang,page:location.pathname,history:hist})})
 .then(function(r){return r.json().catch(function(){return{ok:false,reason:'error'}})})

@@ -779,6 +779,9 @@ _SUNMOON = ('<svg class="ti-moon" viewBox="0 0 24 24" width="18" height="18" fil
             '<svg class="ti-sun" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>')
 
 
+CRUMBS = ("Bet jolı", "Breadcrumb", "Sahifa yo‘li", "Путь к странице")   # read aloud to blind visitors, also used by build.py
+
+
 def light_page(sub, css, fmt, lbjs, i, href, ui):
     """One post as a page that looks like an article on the News page, but with a small header and footer (about 15 KB
     instead of ~120 KB), because there are ~2,000 posts × 4 languages. `href(k, l)` = address of page k in language l.
@@ -808,7 +811,7 @@ def light_page(sub, css, fmt, lbjs, i, href, ui):
             f'<nav class="langs" aria-label="{ui["llabel"][i]}">{langs}<button type="button" id="themebtn" class="tbtn" aria-label="{ui["theme"][i]}">{_SUNMOON}</button></nav>'
             f'<nav class="tga-nav" aria-label="{T["menu"][i]}"><a href="{h("")}">{ui["home"][i]}</a><a href="{h("news/")}">{ui["news"][i]}</a><a href="{h(SUB)}">{T["name"][i]}</a>'
             f'<a href="{h(SEARCH)}">{T["search"][i]}</a><a href="{h("contact/")}">{ui["contact"][i]}</a></nav></div></header>'
-            f'<main id="main" tabindex="-1"><section class="pagehead"><div class="wrap"><nav class="crumbs" aria-label="breadcrumb"><a href="{h("")}">{ui["home"][i]}</a> <span aria-hidden="true">›</span> '
+            f'<main id="main" tabindex="-1"><section class="pagehead"><div class="wrap"><nav class="crumbs" aria-label="{CRUMBS[i]}"><a href="{h("")}">{ui["home"][i]}</a> <span aria-hidden="true">›</span> '
             f'{crumbs(sub, i, h, ui["news"][i])}<span>{fmt(p["date"], i)}</span></nav><h1>{ttl}</h1></div></section><div class="orn"></div>'
             f'<section class="wrap tga-main">{post_page(sub, i, up, h, fmt, lbjs)}</section></main><div class="orn"></div>'
             f'<footer class="tga-foot"><div class="wrap"><b>{NW.SCHOOL[i]}</b><span><a href="{h("")}">kegeyliqm.uz</a> · <a href="https://t.me/{CHANNEL}" rel="noopener">Telegram</a> · <a href="{h("contact/")}">{ui["contact"][i]}</a></span></div></footer>{_TOGGLE}</body></html>')

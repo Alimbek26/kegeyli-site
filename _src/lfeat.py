@@ -35,7 +35,7 @@ T = {
 _S = lambda s: (s, s, s, s)
 CREDS = {
  "Alimbek Jumamuratov": dict(
-  chips=[("star", "#d4a017", _S("Oliy toifa")), ("lang", "#d6452f", _S("IELTS 7.0 · C1")), ("lang", "#0e7490", _S("Multilevel C1")),
+  chips=[("star", "#d4a017", ("Joqarı kategoriya", "Highest category", "Oliy toifa", "Высшая категория")), ("lang", "#d6452f", _S("IELTS 7.0 · C1")), ("lang", "#0e7490", _S("Multilevel C1")),
          ("globe", "#1f5fbf", ("UK másláhátshi", "UK counsellor", "UK maslahatchi", "Консультант UK")), ("award", "#7c3aed", _S("THE Accredited")),
          ("shield", "#23085a", ("IELTS dizimge alıw agenti", "IELTS registration agent", "IELTS ro‘yxatga olish agenti", "Агент регистрации IELTS"))],
   items=[
@@ -87,7 +87,7 @@ CREDS = {
 # Teacher profiles (keyed by the teacher's page slug): same credential tiles + certificate wall, no IELTS agent block.
 TCREDS = {
  "jarilqasinov-aynazar": dict(
-  chips=[("star", "#d4a017", _S("Oliy toifa")), ("award", "#15803d", ("70% ústeme", "70% bonus", "70% ustama", "Надбавка 70%")), ("award", "#d6452f", ("Milliy sertifikat A+", "National certificate A+", "Milliy sertifikat A+", "Нац. сертификат A+")),
+  chips=[("star", "#d4a017", ("Joqarı kategoriya", "Highest category", "Oliy toifa", "Высшая категория")), ("award", "#15803d", ("70% ústeme", "70% bonus", "70% ustama", "Надбавка 70%")), ("award", "#d6452f", ("Milliy sertifikat A+", "National certificate A+", "Milliy sertifikat A+", "Нац. сертификат A+")),
          ("cap", "#0b7a8f", ("Magistr · tariyx", "Master’s · History", "Magistr · tarix", "Магистр · история")),
          ("lang", "#0e7490", ("Inglis hám túrk tilleri", "English and Turkish", "Ingliz va turk tillari", "Английский и турецкий"))],
   items=[
