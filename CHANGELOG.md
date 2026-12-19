@@ -2,6 +2,14 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-20 (18): Portal menu becomes a left sidebar on wide screens
+- From 1100 px wide (most laptops and desktops) the portal menu is a column on the left instead of a row at the top with "More". The light look of redesign A: ivory column, navy for the open page, amber marker. Narrower screens keep the top bar with "More"; phones keep the bottom tab bar with its "Menu" sheet.
+- Each role's everyday pages come first, without a heading: admins Dashboard, Tasks, Students, Journal, Admin panel (the admin panel used to be last, so always under "More"); teachers Dashboard, Tasks, Journal, Students, Reports; students Dashboard, My school record, Journal, Tests, Chat. The same order is used in the top bar and the phone tab bar.
+- The rest is in groups that open with a click and stay as you left them (saved in the browser); the group of the open page is always open. A closed group with waiting work shows a red dot; the numbers stay next to the pages.
+- Groups tidied: Absence requests moved to Students, Psychologist and Counselor have their own group "Support", Teachers and Technical staff are in "School" for everybody, Management keeps the office pages. The two certificate pages share one line "Certificates" (Tracker / Issue), Teachers and Technical staff share "Staff".
+- Orders, Question bank, Storage and Admission requests got their own icons (they used to repeat other pages' icons).
+- Files: `portal/config.js` (`NAV_PIN`, `pinFirst`, `NAV_GROUPS`, `NAV_PAIRS`, `renderSide`), `portal/style.css` (`sd-` styles at the end), `portal/i18n.js` (`nav_g_care`, `nav_certs`, `nav_ct_sub`, `nav_cd_sub`, `nav_people`), versions in every portal page, `_src/certdesk.py`, `_src/absdesk.py`, test `portal/tests/ui/check_pages.py`. No database change.
+- **How to check:** open the portal on a computer: the menu is on the left, Admin panel is in the top five. Make the window narrower than 1100 px: the top bar with "More" comes back. On a phone nothing changed except the order and groups in the "Menu" sheet.
 ## 2026-12-20 (17): New look, step 2: six menus
 - The top menu is now six menus: About, Admissions, Learning, Student life, News, Contact (4 languages). Every page of the old five menus is still in one of them, and the Photo gallery is in the menu now too (About).
 - About and Learning have two small headings inside (School / Results, Study / Fun). Parents' pages (absence, documents, rules) are under Contact.

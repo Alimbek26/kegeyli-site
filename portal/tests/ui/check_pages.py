@@ -323,7 +323,7 @@ with sync_playwright() as pw:
     check(p, errs, 'add one'); ctx.close()
 
     # Header menu: every item keeps its label; what does not fit is in the "More" dropdown; nothing is lost
-    for width, lang, role in ((360, 'en', 'admin'), (800, 'ru', 'admin'), (1024, 'en', 'admin'), (1190, 'kaa', 'admin'), (1190, 'ru', 'teacher'), (1440, 'en', 'admin'), (1440, 'uz', 'admin')):
+    for width, lang, role in ((360, 'en', 'admin'), (800, 'ru', 'admin'), (1024, 'en', 'admin'), (1024, 'ru', 'teacher')):
         ctx, p, errs = open_page(br, 'students.html', lang, role, width)
         bar = p.evaluate('[...document.querySelectorAll("#nav > a:not([hidden])")].map(a => a.getAttribute("href"))')
         hid = p.evaluate('[...document.querySelectorAll("#nav > a[hidden]")].map(a => a.getAttribute("href"))')
@@ -345,12 +345,55 @@ with sync_playwright() as pw:
             p.keyboard.press('Escape')
             if p.evaluate('!document.querySelector(".nav-more-pop").hidden'): problems.append(f'menu {width}px: Escape did not close More')
         check(p, errs, f'menu {width}px'); ctx.close()
+    # Wide screens (1100 px and up): left sidebar instead of the top bar. Every page of the bar is in it; the role's
+    # everyday pages come first (admins: the admin panel too); the group of the open page is open; certificates share one line.
+    PINS = {'admin': ['dashboard.html', 'tasks.html', 'students.html', 'journal.html', 'admin.html'],
+            'teacher': ['dashboard.html', 'tasks.html', 'journal.html', 'students.html', 'reports.html'],
+            'student': ['dashboard.html', 'student.html', 'journal.html', 'tests.html', 'chat.html']}
+    for width, lang, role, page in ((1190, 'kaa', 'admin', 'students.html'), (1190, 'ru', 'teacher', 'students.html'), (1440, 'en', 'admin', 'certs.html'),
+                                    (1440, 'uz', 'admin', 'students.html'), (1280, 'kaa', 'student', 'library.html')):
+        ctx, p, errs = open_page(br, page, lang, role, width)
+        m = p.evaluate("""(() => { const s = document.querySelector('aside.side'), at = (a) => a.getAttribute('href').split(/[?#]/)[0];
+          if (!s) return null; const b = s.getBoundingClientRect();
+          return { vis: b.width > 200 && b.left === 0, navHidden: getComputedStyle(document.getElementById('nav')).display === 'none',
+            nav: [...document.querySelectorAll('#nav > a')].map(at).sort(), side: [...new Set([...s.querySelectorAll('a.sd-a')].map(at))].sort(),
+            pins: [...s.querySelectorAll('.sd-pin')[0].querySelectorAll('a.sd-a')].map(at),
+            on: [...s.querySelectorAll('a.sd-a.on')].map(a => [at(a), !!a.closest('details:not([open])')]),
+            groups: s.querySelectorAll('.sd-g').length, mainLeft: document.querySelector('main:not([hidden])')?.getBoundingClientRect().left }; })()""")
+        lb = f'sidebar {width}px {lang} {role}'
+        if not m: problems.append(f'{lb}: no sidebar'); ctx.close(); continue
+        if not m['vis'] or not m['navHidden']: problems.append(f'{lb}: sidebar not shown or top bar still there {m}')
+        if m['nav'] != m['side']: problems.append(f'{lb}: pages missing: bar {m["nav"]} / sidebar {m["side"]}')
+        if m['pins'] != [h for h in PINS[role] if h in m['nav']]: problems.append(f'{lb}: everyday pages {m["pins"]}')
+        if m['on'] != [[page, False]]: problems.append(f'{lb}: open page not marked or hidden {m["on"]}')
+        if m['mainLeft'] is not None and m['mainLeft'] < 250: problems.append(f'{lb}: page under the sidebar ({m["mainLeft"]})')
+        if role == 'admin' and p.evaluate("document.querySelectorAll('aside.side .sd-sub[data-g=nav_certs] a.sd-a').length") != 2: problems.append(f'{lb}: certificates not on one line')
+        p.screenshot(path=f'{OUT}/sidebar-{width}-{lang}-{role}.png')
+        check(p, errs, lb); ctx.close()
+    # A group opened by hand stays open on the next page; resizing to a laptop brings the top bar back
+    ctx, p, errs = open_page(br, 'students.html', 'en', 'admin', 1280)
+    p.click('aside.side .sd-g[data-g=nav_g_manage] > summary'); p.wait_for_timeout(100)
+    p.goto(BASE + 'tasks.html'); p.wait_for_timeout(500)
+    if not p.evaluate("document.querySelector('aside.side .sd-g[data-g=nav_g_manage]')?.open"): problems.append('sidebar: opened group did not stay open')
+    p.set_viewport_size({'width': 1000, 'height': 780}); p.wait_for_timeout(300)
+    if p.query_selector('aside.side') or not p.is_visible('#nav'): problems.append('sidebar: still there at 1000 px')
+    p.set_viewport_size({'width': 1300, 'height': 780}); p.wait_for_timeout(300)
+    if not p.is_visible('aside.side'): problems.append('sidebar: did not come back at 1300 px')
+    check(p, errs, 'sidebar resize'); ctx.close()
     # Numbers of waiting work in the menu (sql/95): next to the items, a dot on More / Menu, gone when the work is done
     N0 = "window.__RPCFN = Object.assign(window.__RPCFN || {}, {menu_counts: () => window.__MN || {absence: 3, portfolio: 0, certs: 1, tests: 184, reports: 2, accounts: 0}});"
-    for width, lang, role in ((1190, 'kaa', 'admin'), (1440, 'ru', 'teacher'), (360, 'kaa', 'admin')):
+    for width, lang, role in ((1190, 'kaa', 'admin'), (1440, 'ru', 'teacher'), (1024, 'en', 'admin'), (360, 'kaa', 'admin')):
         ctx, p, errs = open_page(br, 'students.html', lang, role, width)
         if p.evaluate('document.querySelectorAll(".mn, .mn-dot").length'): problems.append(f'menu numbers {width}: shown without waiting work')
         p.evaluate(N0); p.evaluate('menuCounts()'); p.wait_for_timeout(300)
+        if width >= 1100:   # sidebar: numbers on the lines, a dot on a closed group with waiting work
+            got = p.evaluate('''Object.fromEntries([...document.querySelectorAll("aside.side a.sd-a")].filter(a => a.querySelector(".mn")).map(a => [a.getAttribute("href"), a.querySelector(".mn").textContent]))''')
+            if got != {'absence-desk.html': '3', 'cert-desk.html': '1', 'tests.html': '99+', 'reports.html': '2'}: problems.append(f'menu numbers {width} {role}: {got}')
+            if role == 'admin' and not p.query_selector('aside.side .sd-g[data-g=nav_g_manage]:not([open]) > summary > .mn-dot'): problems.append(f'menu numbers {width}: no dot on a closed group')
+            p.screenshot(path=f'{OUT}/menu-numbers-{width}.png')
+            p.evaluate('window.__MN = {tests: 184}; sb.rpc("abs_desk", {p_action: "decide"})'); p.wait_for_timeout(700)
+            if p.query_selector('.mn-dot') or p.evaluate('[...document.querySelectorAll("aside.side a .mn")].some(b => b.textContent !== "99+")'): problems.append(f'menu numbers {width}: did not go down after the work was done')
+            check(p, errs, f'menu numbers {width}'); ctx.close(); continue
         small = width < 761
         if not p.query_selector('.tb-more > .mn-dot' if small else '.nav-more-btn > .mn-dot'): problems.append(f'menu numbers {width}: no dot')
         p.click('.tb-more' if small else '.nav-more-btn'); p.wait_for_timeout(300)
@@ -513,7 +556,7 @@ with sync_playwright() as pw:
         if n < 8: problems.append(f'menu sheet {lang}: only {n} items')
         if n != p.evaluate('document.querySelectorAll("#nav > a").length'): problems.append(f'menu sheet {lang}: pages are missing')
         g = p.evaluate('[document.querySelectorAll("dialog.sheet .sheet-g").length, document.querySelectorAll("dialog.sheet .sheet-g[open]").length]')
-        if g != [5, 1]: problems.append(f'menu sheet {lang}: groups {g}')
+        if g != [7, 1]: problems.append(f'menu sheet {lang}: groups {g}')
         p.click('dialog.sheet .sheet-g:last-of-type summary'); p.wait_for_timeout(100)
         if not p.is_visible('dialog.sheet a[href="admin.html"]'): problems.append(f'menu sheet {lang}: a group did not open')
         p.screenshot(path=f'{OUT}/sheet-{lang}-360.png')

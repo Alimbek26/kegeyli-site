@@ -23,6 +23,8 @@ This repository is big (650+ files), so read the map before searching files. It 
   `notify-flush` calls notify every 10 min 07:00–21:59 Tashkent, with header X-Notify-Cron = `cron_secrets.notify`.
 - **Portal menu**: pages in `navHtml`/`teacherNav` (config.js), what does not fit goes into "More" (`fitNav`), phones get the "Menu" sheet
   (`renderTabbar`). Both long menus are grouped by `NAV_GROUPS` (labels `nav_g_*`): add every new portal page to one group.
+  From 1100 px the bar is replaced by the left sidebar `renderSide()` (built from the same #nav links; styles `sd-`; open groups in localStorage `kq-side`).
+  Each role's everyday pages = `NAV_PIN` (put first by `pinFirst`, also in the bar and tab bar); two pages of one job share a line via `NAV_PAIRS`.
   Numbers of waiting work: `menu_counts()` (`portal/sql/95-menu-counts.sql`, staff only, each count copies the rule of its page: change both) →
   `menuCounts()` in config.js (`MENU_AT` page → key; `MENU_WORK` = functions after which the numbers are read again; sessionStorage `kq-mn`).
 - **Login / registration / password recovery**: `index.html`+`login.js`, `register.html`+`register.js`,
