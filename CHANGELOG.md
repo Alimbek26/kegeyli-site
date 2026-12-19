@@ -2,6 +2,11 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-19 (31): Broken-question finder skips questions without a key
+- A question saved with "No answer key yet" no longer shows in AI check → "Text problems" with the reason "key". It already has its own "No key" list in the bank, and loading key-less booklets would otherwise bury the really broken questions. A key outside A–D is still a problem, and other problems of a key-less question (same options, strange signs…) are still found.
+- Database: `portal/sql/140-text-check-no-key.sql` (changes one rule inside `qb_text_problems` of 137 in place, then works out the flags of key-less questions again). Re-run 140 after 137. No page change.
+- **How to check:** save a question with "No answer key yet": the "Text problems" number in AI check does not grow. Tests: `sh portal/tests/run.sh` (`tests/rls/140-text-check-no-key.sql`).
+
 ## 2026-12-19 (30): Question bank: questions without an answer key
 - A question can now be saved with its 4 options but no right answer: tick "No answer key yet" under the options. It is saved as a draft with a yellow "No answer key" badge and a note, and it has no Approve button, so it can never reach a test. Once someone marks the right option and saves, it goes through the normal check.
 - New chip "No key" (with the number) next to the status chips lists these questions; after saving one, the page opens that list.
