@@ -50,6 +50,7 @@ function aiMachine(w) {
     <span class="qb-ai-num"><b>${w.tok_s ?? '—'}</b><small class="muted">${esc(t('qb_ai_toks'))}</small></span></div>
     ${facts || models ? `<p class="small muted qb-ai-facts">${esc(facts)}${models ? `<br>${models}` : ''}</p>` : ''}${cmds ? `<ul class="qb-ai-cmds small">${cmds}</ul>` : ''}
     <div class="qb-a qb-ai-acts" data-w="${esc(w.name)}">
+      ${w.web ? `<button type="button" class="btn sm" data-wa="work">${icon('plus', 15)} ${esc(t('qb_ai_pw'))}</button>` : ''}
       <button type="button" class="btn sm${w.paused ? '' : ' ghost'}" data-wa="pause">${esc(t(w.paused ? 'qb_ai_resume' : 'qb_ai_pause'))}</button>
       <button type="button" class="btn sm ghost" data-wa="set">${esc(t('qb_ai_settings'))}</button>
       ${w.web ? '' : `<button type="button" class="btn sm ghost" data-wa="model">${esc(t('qb_ai_models'))}</button>`}
@@ -90,6 +91,7 @@ function aiAdminWire(v) {
   v.querySelectorAll('[data-wa]').forEach(b => { b.onclick = async () => {
     const name = b.closest('[data-w]').dataset.w, w = AI.o.workers.find(x => x.name === name), a = b.dataset.wa;
     if (a === 'pause') return aiDo('qb_ai_worker_set', { p_name: name, p_paused: !w.paused, p_settings: null });
+    if (a === 'work') return aiPhoneWork(w);
     if (a === 'restart') return aiDo('qb_ai_command', { p_worker: name, p_cmd: 'restart', p_arg: null }, 'qb_ai_sent');
     if (a === 'code') return aiAddWorker(name);
     if (a === 'off') { if (await ask(t('qb_ai_off_q', { w: name }), { danger: true })) aiDo('qb_ai_worker_off', { p_name: name }); return; }
@@ -167,6 +169,25 @@ function aiAutoDlg() {
         if (r?.queued) setTimeout(() => toast(t('qb_ai_jd_n', { n: r.queued })), 50);
       }
     }
+  });
+}
+// "Give it work" on a phone's card: its own model (as the phone reported it), only the compulsory-part subjects a phone may take
+// (sql/133 hands a phone nothing else), a small thinking limit. Same qb_ai_queue as "Add work"; nothing to type.
+const AI_PHONE_SJ = ['ma', 'tar', 'ona'];
+function aiPhoneWork(w) {
+  const m = (w.info?.models || [])[0]?.name || '';
+  if (!/^web:[a-z0-9._-]{1,40}$/.test(m)) { toast(t('qb_ai_pw_nomodel'), 'err'); return; }
+  const bank = AI.o?.bank || {}, sj = AI_PHONE_SJ.filter(s => bank[s]);
+  dlg(`<h2>${esc(t('qb_ai_pw'))} · ${esc(w.name)}</h2><p class="muted small">${esc(t('qb_ai_pw_p'))}</p>
+    <p class="qb-ai-pwm">${esc(t('qb_ai_model'))}: <b>${esc(m)}</b></p>
+    <fieldset class="qb-ai-sj"><legend>${esc(t('qb_subject'))}</legend>${sj.map(s => `<label class="qb-ai-cb"><input type="checkbox" name="sj" value="${s}"${s === 'ma' ? ' checked' : ''}> ${esc(sName(s))}</label>`).join('') || `<p class="muted">${esc(t('qb_ai_nor'))}</p>`}</fieldset>
+    <div class="qb-f2 even"><label>${esc(t('qb_ai_which'))}<select name="st"><option value="ok">${esc(t('qb_ai_w_ok'))}</option><option value="both">${esc(t('qb_ai_w_both'))}</option></select></label>
+      <label>${esc(t('qb_ai_howmany'))}<input name="n" type="number" min="1" max="500" value="20"></label></div>`, async (f, d) => {
+    const pick = [...d.querySelectorAll('input[name=sj]:checked')].map(x => x.value);
+    if (!pick.length) throw t('qb_e_fields');
+    const n = await rpc('qb_ai_queue', { p_model: m, p_subjects: pick, p_status: f.st.value === 'both' ? ['ok', 'draft'] : ['ok'], p_lang: null,
+      p_limit: Math.min(+f.n.value || 20, 500), p_max_tokens: 3000, p_redo: false });
+    setTimeout(() => toast(n ? t('qb_ai_n_added', { n }) : t('qb_ai_pw_none')), 50);
   });
 }
 function aiQueueDlg() {

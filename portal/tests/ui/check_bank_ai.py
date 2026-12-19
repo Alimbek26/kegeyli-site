@@ -165,6 +165,12 @@ with sync_playwright() as pw:
             expect(not calls(p, 'qb_ai_worker_off'), f'{L}: switched off without asking')
             js_click(p, '[data-w="school-pc"] [data-wa=off]'); p.wait_for_timeout(200); js_click(p, 'dialog.ask button[value="1"]'); p.wait_for_timeout(250)
             expect(calls(p, 'qb_ai_worker_off')[-1:] == [{'p_name': 'school-pc'}], f'{L}: switch off')
+            # phone: "Give it work" = its own model, compulsory-part subjects only, small limit
+            js_click(p, '[data-w="iphone"] [data-wa=work]'); p.wait_for_timeout(200); check(p, errs, f'phone work dialog {L}')
+            expect('web:qwen2.5-1.5b' in p.inner_text('dialog.qb-dlg .qb-ai-pwm') and p.locator('dialog.qb-dlg input[name=sj]').count() == 1, f'{L}: phone work dialog')
+            dlg_ok(p)
+            expect(calls(p, 'qb_ai_queue')[-1:] == [{'p_model': 'web:qwen2.5-1.5b', 'p_subjects': ['ma'], 'p_status': ['ok'], 'p_lang': None, 'p_limit': 20, 'p_max_tokens': 3000, 'p_redo': False}], f'{L}: phone work {calls(p, "qb_ai_queue")[-1:]}')
+            expect(not p.locator('[data-w="laptop-a"] [data-wa=work]').count(), f'{L}: a computer has no "Give it work" button')
             # queue
             js_click(p, '#aiAddQ'); p.wait_for_timeout(200); check(p, errs, f'queue dialog {L}')
             expect(p.locator('dialog.qb-dlg input[name=sj]').count() == 2, f'{L}: subjects in the queue dialog')

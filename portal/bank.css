@@ -409,3 +409,5 @@ html.qb-aa-standalone header.top { padding-top: env(safe-area-inset-top); }
 .qb-ai-ws.solving, .qb-ai-ws.waiting { color: var(--green); }
 .qb-ai-ws.loading { color: var(--teal); }
 .qb-ai-ws.crashed, .qb-ai-ws.stopped { color: var(--red, #c0392b); }
+
+.qb-ai-pwm { margin: 6px 0 10px; }

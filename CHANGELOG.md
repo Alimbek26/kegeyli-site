@@ -2,6 +2,12 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-19 (26): Phone worker: "Give it work" button
+- A phone's card in bank.html → "JI tekseriwi" now has a "Give it work" button. It opens a short form with the phone's own model already set (as the phone reported it, nothing to type), only the compulsory-part subjects a phone may take (Maths, History, Mother tongue; Maths ticked), approved or approved + waiting questions, and 20 questions. Thinking limit 3,000. Questions the phone already checked are not added again; if none are left the page says so.
+- If the phone has not reported its model yet, the button says to open ai-worker.html on the phone first.
+- Only `portal/bank-ai.js` (`aiPhoneWork`, `AI_PHONE_SJ`), labels `qb_ai_pw*`, style `qb-ai-pwm`; bank scripts `?v=20261219w`. Uses the existing `qb_ai_queue`; no database change.
+- **How to check:** AI check → the iphone card → "Give it work" → Save → the queue shows the phone's model with 20 waiting. Test `check_bank_ai.py`.
+
 ## 2026-12-19 (25): Phone worker shows up in the portal as soon as its page is open
 - The phone page now tells the portal about itself at once: right after joining, every time the page is opened and when a different model is chosen, not only after the model has loaded. So "Add work" offers the phone's model name and the computers card knows the phone even if the model load crashes.
 - The phone's card shows what it is doing: page open / loading the model / waiting for work / solving a question / paused / outside working hours / stopped / model too big, the page closed. The last state stays visible after the phone goes quiet, and models that were too big are listed ("too big for the phone: …").
