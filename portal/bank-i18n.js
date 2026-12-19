@@ -444,4 +444,14 @@ Object.assign(TR, {
   qb_at_h_chars: L('kóshiriwden qalǵan belgiler (�, Ã©, &amp;, <br>)', 'characters left from a bad copy (�, Ã©, &amp;, <br>)', 'nusxadan qolgan belgilar (�, Ã©, &amp;, <br>)', 'символы от плохого копирования (�, Ã©, &amp;, <br>)'),
   qb_at_c_short: L('Soraw teksti joq derlik', 'Almost no question text', 'Savol matni deyarli yo‘q', 'Почти нет текста вопроса'),
   qb_at_h_short: L('sorawda 8 belgiden az', 'fewer than 8 signs in the question', 'savolda 8 belgidan kam', 'в вопросе меньше 8 знаков'),
+  // order of the AI queue (bank-ai-prio.js, sql/138)
+  qb_aip_tests: L('Aldaǵı testler ({t}): {q} sorawdan {c} tekserildi', 'Coming tests ({t}): {c} of {q} questions checked', 'Kelgusi testlar ({t}): {q} ta savoldan {c} tasi tekshirildi', 'Предстоящие тесты ({t}): проверено {c} из {q} вопросов'),
+  qb_aip_open: L('{n} soraw adamdı kútip tur', '{n} waiting for a person', '{n} ta savol odamni kutmoqda', '{n} ждут человека'),
+  qb_aip_none: L('Aldaǵı test joq: kompyuter dáslep tastıyıqlanǵan, keyin májbúriy pán sorawların tekseredi.', 'No coming tests: the computer checks approved questions first, then the compulsory part.', 'Kelgusi test yo‘q: kompyuter avval tasdiqlangan, keyin majburiy fan savollarini tekshiradi.', 'Предстоящих тестов нет: компьютер сначала проверяет одобренные вопросы, потом обязательную часть.'),
+  qb_aip_order: L('Gezek tártibi:', 'Queue order:', 'Navbat tartibi:', 'Порядок очереди:'),
+  qb_aip_p1: L('aldaǵı test', 'coming test', 'kelgusi test', 'ближайший тест'),
+  qb_aip_p2: L('tastıyıqlanǵan, májbúriy', 'approved, compulsory', 'tasdiqlangan, majburiy', 'одобр., обязательные'),
+  qb_aip_p3: L('tastıyıqlanǵan, blok', 'approved, block', 'tasdiqlangan, blok', 'одобр., блок'),
+  qb_aip_p4: L('jobada, májbúriy', 'draft, compulsory', 'qoralama, majburiy', 'черновик, обязательные'),
+  qb_aip_p5: L('basqalar', 'other', 'boshqalar', 'остальные'),
 });

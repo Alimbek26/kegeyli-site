@@ -416,3 +416,12 @@ html.qb-aa-standalone header.top { padding-top: env(safe-area-inset-top); }
 .qb-at-ai { display: flex; gap: 6px; align-items: center; margin: 0 0 8px; font-size: 14px; color: var(--red); }
 .qb-at-ai.soft { color: var(--soft); }
 .qb-at-chip { border-style: dashed; }
+/* AI queue order (bank-ai-prio.js, prefix qb-aip-) */
+.qb-aip-t { display: flex; gap: 8px; align-items: flex-start; border-radius: 10px; padding: 8px 10px; margin: 8px 0 4px; font-size: 14px; }
+.qb-aip-t.ok { background: var(--greenbg); } .qb-aip-t.ok svg { color: var(--green); }
+.qb-aip-t.todo { background: var(--goldbg); }
+.qb-aip-t svg { flex: none; margin-top: 2px; }
+.qb-aip-none { margin: 8px 0 4px; }
+.qb-aip-o { display: flex; flex-wrap: wrap; gap: 4px 6px; align-items: center; margin: 6px 0 0; }
+.qb-aip-chip { background: var(--bg); border-radius: 999px; padding: 2px 8px; white-space: nowrap; }
+.qb-aip-chip.p1 { background: var(--redbg); color: var(--ink); }

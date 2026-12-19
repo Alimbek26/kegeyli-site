@@ -2,6 +2,15 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-19 (28): Question bank, AI check: the important questions first
+- The computers now take questions in order of how soon they matter, inside the model they are working on (the second-opinion work still comes first, as before): 1) questions in a paper test that is still to be sat (this school's tests not archived and held today or later, and tests of other schools), 2) approved compulsory-part questions, 3) other approved questions, 4) draft compulsory-part questions, 5) everything else; the oldest first inside each.
+- Questions of a coming test that no computer model has answered yet join the queue by themselves (batch "test"; with the automatic-check model, else the computer model used most recently; pictures and reading texts left out).
+- When a test is made, its questions move to the front at once. Approvals and tests that were sat are taken into account every 15 minutes.
+- New line at the bottom of the Queue card: "Coming tests (N): X of Y questions checked", and how many of them wait for a person; under it the waiting work per group. Green when every question of the coming tests is checked.
+- No change to the bridge program or to which model a computer runs. Phones (web: models) keep their own order.
+- Database: `portal/sql/138-ai-priority.sql` (column `qb_ai_jobs.prio`, trigger `qb_ai_prio_set`, statement triggers on `qx_booklets` / `gx_booklets`, pg_cron `qb-ai-prio`, functions `qb_ai_upcoming`, `qb_ai_prio_of`, `qb_ai_in_test`, `qb_ai_prio_refresh`, `qb_ai_upcoming_stats`; replaces `qb_ai_claim` of 135: re-run 138 after 135). Security test `portal/tests/rls/138-ai-priority.sql` (10 checks); `portal/tests/run.sh` now also runs 138.
+- Page: `portal/bank-ai-prio.js` (`AIP`, labels `qb_aip_*`, styles `qb-aip-`). Versions of the bank scripts raised together (`?v=20261219x`).
+- **How to check:** "JI tekseriwi" → Queue card: the coming-tests line and "Queue order". Make a test with questions not yet checked: within a minute the computer starts on them. Tests: `sh portal/tests/run.sh`, `python3 portal/tests/ui/check_bank_ai.py`.
 ## 2026-12-19 (27): Question bank: broken-question finder
 - New filter "Text problems" in the AI check tab (bank.html → "JI tekseriwi"), for admins and subject teachers (their subjects only). Plain rules, no AI, find questions whose text is broken: a page number from the source stuck in the text, two equal options, an empty option, a key outside the options, a formula with an odd number of "$", a superscript where a fraction was lost ("1¹/x₁"), characters from a bad copy (�, Ã©, &amp;, <br>), almost no question text.
 - Each card says what is wrong, and when a computer model found no answer to the same question it says that this is the likely reason. "Open in the bank" opens the question in the bank's own list (search by its number); "The text is fine" hides it until the text, options or key change again (a tick shows the hidden ones).
