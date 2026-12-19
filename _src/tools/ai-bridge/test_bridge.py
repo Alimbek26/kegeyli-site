@@ -1,0 +1,81 @@
+"""Test of qb_bridge.py with a pretend portal and a pretend Ollama (no network, invented questions).
+Checks: setup with a code (only the sha256 leaves the computer), heartbeat with models, a 'pull' command, taking jobs,
+answers sent back with the right letter, pause from the portal (no new jobs), working hours outside = no jobs.
+Usage: python3 _src/tools/ai-bridge/test_bridge.py"""
+import hashlib, http.server, json, os, shutil, socketserver, subprocess, sys, tempfile, threading, time
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+S = {"hash": None, "claims": 0, "finished": [], "done_cmds": [], "pulled": [], "paused": False, "hours": "", "hello": [], "sent_cmd": False}
+problems = []
+
+
+def expect(c, m):
+    if not c: problems.append(m)
+
+
+class Fake(http.server.BaseHTTPRequestHandler):
+    def log_message(self, *a): pass
+
+    def reply(self, obj, code=200):
+        b = json.dumps(obj).encode(); self.send_response(code); self.send_header("Content-Type", "application/json")
+        self.send_header("Content-Length", str(len(b))); self.end_headers(); self.wfile.write(b)
+
+    def do_GET(self):
+        if self.path == "/api/tags": return self.reply({"models": [{"name": "m:1", "size": 6 * 2**30}]})
+        self.reply({}, 404)
+
+    def do_POST(self):
+        body = json.loads(self.rfile.read(int(self.headers.get("Content-Length") or 0)) or b"{}")
+        p = self.path
+        if p == "/api/chat":
+            time.sleep(0.3); return self.reply({"message": {"content": "thinking...\nANSWER: B"}, "eval_count": 42})
+        if p == "/api/pull": S["pulled"].append(body["model"]); return self.reply({"status": "success"})
+        name = p.rsplit("/", 1)[-1]
+        tok_ok = S["hash"] and hashlib.sha256(str(body.get("p_token", "")).encode()).hexdigest() == S["hash"]
+        if name == "qb_ai_enrol":
+            if body["p_code"] != "GOODCODE12": return self.reply({"message": "code not valid"}, 400)
+            S["hash"] = body["p_hash"]; return self.reply("box-a")
+        if not tok_ok: return self.reply({"message": "bad token"}, 400)
+        if name == "qb_ai_hello":
+            S["hello"].append(body["p_info"])
+            cmds = [] if S["sent_cmd"] else [{"id": 7, "cmd": "pull", "arg": "m:2"}]; S["sent_cmd"] = True
+            return self.reply({"name": "box-a", "paused": S["paused"], "settings": {"workers": 2, "hours": S["hours"]}, "commands": cmds})
+        if name == "qb_ai_claim":
+            S["claims"] += 1
+            if S["claims"] > 1: return self.reply([])
+            return self.reply([{"job_id": i, "question_id": 100 + i, "model": "m:1", "max_tokens": 1000, "lang": "uz",
+                                "prompt": f"{i}+{i}=?", "options": ["1", str(2 * i), "3", "4"]} for i in (1, 2, 3)])
+        if name == "qb_ai_finish": S["finished"].append(body); return self.reply(None)
+        if name == "qb_ai_cmd_done": S["done_cmds"].append(body); return self.reply(None)
+        self.reply({"message": "unknown"}, 404)
+
+
+socketserver.ThreadingTCPServer.allow_reuse_address = True
+srv = socketserver.ThreadingTCPServer(("127.0.0.1", 0), Fake); port = srv.server_address[1]
+threading.Thread(target=srv.serve_forever, daemon=True).start()
+tmp = tempfile.mkdtemp(); shutil.copy(os.path.join(HERE, "qb_bridge.py"), tmp)
+json.dump({"supabase_url": f"http://127.0.0.1:{port}", "ollama_url": f"http://127.0.0.1:{port}", "publishable_key": "x"}, open(os.path.join(tmp, "bridge_config.json"), "w"))
+env = dict(os.environ, BRIDGE_TICK="1", NO_PROXY="127.0.0.1", no_proxy="127.0.0.1")
+run = lambda *a: subprocess.run([sys.executable, os.path.join(tmp, "qb_bridge.py"), *a], capture_output=True, text=True, env=env, timeout=30)
+
+r = run("--setup", "WRONG"); expect(r.returncode != 0 and S["hash"] is None, "a wrong code was accepted")
+r = run(); expect(r.returncode != 0 and "Not set up" in (r.stdout + r.stderr), "started without setup")
+r = run("--setup", "GOODCODE12"); cfg = json.load(open(os.path.join(tmp, "bridge_config.json")))
+expect(r.returncode == 0 and cfg.get("token") and hashlib.sha256(cfg["token"].encode()).hexdigest() == S["hash"], "setup did not save the password")
+
+p = subprocess.Popen([sys.executable, os.path.join(tmp, "qb_bridge.py")], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, env=env)
+time.sleep(6)
+expect(len(S["finished"]) == 3 and all(f["p_answer"] == 1 and f["p_tokens"] == 42 for f in S["finished"]), f"answers {S['finished']}")
+expect(S["pulled"] == ["m:2"] and S["done_cmds"] and S["done_cmds"][0]["p_ok"] is True and S["done_cmds"][0]["p_id"] == 7, f"pull command {S['pulled']} {S['done_cmds']}")
+expect(S["hello"] and S["hello"][-1]["models"][0]["name"] == "m:1" and S["hello"][-1]["ollama"] is True and S["hello"][-1]["workers"] == 2, f"heartbeat info {S['hello'][-1:]}")
+expect(not any("p_token" in json.dumps(h) for h in S["hello"]), "the password went into the info")
+S["paused"] = True; S["claims"] = 0; time.sleep(3)
+expect(S["claims"] == 0, "a paused bridge still asked for work")
+S["paused"] = False; S["hours"] = "%02d-%02d" % ((time.localtime().tm_hour + 2) % 24, (time.localtime().tm_hour + 3) % 24); time.sleep(3)
+expect(S["claims"] == 0, "the bridge asked for work outside its hours")
+S["hours"] = ""; time.sleep(3)
+expect(S["claims"] >= 1, "the bridge did not ask for work again after the pause")
+p.terminate(); out = p.communicate(timeout=10)[0]
+expect("Traceback" not in out, "error in the bridge:\n" + out[-1500:])
+srv.shutdown(); shutil.rmtree(tmp, ignore_errors=True)
+print("\n".join(problems) if problems else "PASS  bridge: setup, heartbeat, command, jobs, pause, hours"); sys.exit(1 if problems else 0)

@@ -1,0 +1,321 @@
+#!/usr/bin/env python3
+"""
+qb_bridge.py - local-AI worker for the Kegeyli question-bank check (portal: bank.html#ai, database: portal/sql/128-129).
+
+Takes jobs from the Supabase queue, solves them with Ollama on THIS computer and sends the answers back. The answer keys
+never come to this computer: the database compares. Everything is controlled from the portal (pause, settings, working
+hours, install / remove a model, restart). There is no way to make it run anything else.
+
+First time (the portal shows a one-time code under "Add a computer"):
+    python3 qb_bridge.py --setup CODE
+Then (or let install-mac.sh / install-windows.bat start it by itself):
+    python3 qb_bridge.py
+Stop with Ctrl+C. Standard library only, Python 3.8+, macOS / Windows / Linux.
+
+Works with internet only some of the time: taken jobs wait in inbox/, answers wait in outbox/ until Supabase answers.
+bridge_config.json (next to this file) holds this computer's password: keep it private, never put it on GitHub.
+"""
+import hashlib, json, os, platform, re, secrets, shutil, sys, threading, time, urllib.error, urllib.request
+
+VERSION = "2.0"
+TICK = float(os.environ.get("BRIDGE_TICK", "20"))   # seconds between talks with the portal (tests use less)
+HERE = os.path.dirname(os.path.abspath(__file__))
+CFG_PATH = os.path.join(HERE, "bridge_config.json")
+DEFAULTS = {  # public values (the portal's own address and public key), safe to keep in the repository
+    "supabase_url": "https://giktgjvhfsijthmogjna.supabase.co",
+    "publishable_key": "sb_publishable_55v3uGbSlNkHDqIPPPzdPw_qrMfp_tp",
+    "ollama_url": "http://localhost:11434",
+    "workers": 3, "claim_batch": 30, "lease_hours": 6, "hours": "",
+}
+INBOX, OUTBOX = os.path.join(HERE, "inbox"), os.path.join(HERE, "outbox")
+LETTERS = "ABCDEFGH"
+lock = threading.Lock()
+busy = set()
+STATE = {"paused": False, "settings": {}, "name": "?", "cmd_running": None}
+
+
+LOG = os.path.join(HERE, "bridge.log")
+
+
+def log(*a):
+    line = time.strftime("%Y-%m-%d %H:%M:%S") + " " + " ".join(str(x) for x in a)
+    if sys.stdout:                                       # pythonw (Windows background start) has no window to print to
+        try:
+            print(line, flush=True)
+        except Exception:
+            pass
+    try:
+        if os.path.exists(LOG) and os.path.getsize(LOG) > 2_000_000:
+            os.replace(LOG, LOG + ".old")
+        with open(LOG, "a", encoding="utf-8") as f:
+            f.write(line + "\n")
+    except OSError:
+        pass
+
+
+def load_cfg():
+    cfg = dict(DEFAULTS)
+    if os.path.exists(CFG_PATH):
+        cfg.update(json.load(open(CFG_PATH, encoding="utf-8")))
+    return cfg
+
+
+def save_cfg(cfg):
+    tmp = CFG_PATH + ".tmp"
+    json.dump(cfg, open(tmp, "w", encoding="utf-8"), indent=2)
+    os.replace(tmp, CFG_PATH)
+    try:
+        os.chmod(CFG_PATH, 0o600)
+    except OSError:
+        pass
+
+
+CFG = load_cfg()
+
+
+def setting(k):
+    v = STATE["settings"].get(k)
+    return CFG.get(k) if v is None else v
+
+
+def rpc(name, body, timeout=60):
+    req = urllib.request.Request(CFG["supabase_url"].rstrip("/") + "/rest/v1/rpc/" + name, data=json.dumps(body).encode(),
+                                 headers={"apikey": CFG["publishable_key"], "Content-Type": "application/json"})
+    with urllib.request.urlopen(req, timeout=timeout) as r:
+        t = r.read()
+        return json.loads(t) if t else None
+
+
+def ollama(path, body=None, method=None, timeout=10):
+    url = CFG["ollama_url"].rstrip("/") + path
+    data = json.dumps(body).encode() if body is not None else None
+    req = urllib.request.Request(url, data=data, method=method, headers={"Content-Type": "application/json"})
+    with urllib.request.urlopen(req, timeout=timeout) as r:
+        t = r.read()
+        return json.loads(t) if t else None
+
+
+def ollama_up():
+    try:
+        ollama("/api/tags", timeout=5)
+        return True
+    except Exception:
+        return False
+
+
+def in_hours():
+    """'18-07' = work from 18:00 to 06:59 (local time of this computer). Empty = always."""
+    h = setting("hours") or ""
+    m = re.match(r"^(\d\d)-(\d\d)$", h)
+    if not m:
+        return True
+    a, b, now = int(m.group(1)), int(m.group(2)), time.localtime().tm_hour
+    return a <= now < b if a < b else (now >= a or now < b)
+
+
+def memory_gb():
+    try:
+        s = platform.system()
+        if s == "Darwin":
+            import subprocess
+            return round(int(subprocess.check_output(["sysctl", "-n", "hw.memsize"])) / 2**30, 1)
+        if s == "Linux":
+            for line in open("/proc/meminfo"):
+                if line.startswith("MemTotal"):
+                    return round(int(line.split()[1]) / 2**20, 1)
+        if s == "Windows":
+            import ctypes
+
+            class M(ctypes.Structure):
+                _fields_ = [("l", ctypes.c_ulong), ("m", ctypes.c_ulong), ("t", ctypes.c_ulonglong), ("a", ctypes.c_ulonglong),
+                            ("tp", ctypes.c_ulonglong), ("ap", ctypes.c_ulonglong), ("tv", ctypes.c_ulonglong), ("av", ctypes.c_ulonglong), ("e", ctypes.c_ulonglong)]
+            x = M(); x.l = ctypes.sizeof(M)
+            ctypes.windll.kernel32.GlobalMemoryStatusEx(ctypes.byref(x))
+            return round(x.t / 2**30, 1)
+    except Exception:
+        return None
+
+
+def info():
+    models = []
+    try:
+        models = [{"name": m["name"], "gb": round(m.get("size", 0) / 2**30, 1)} for m in (ollama("/api/tags") or {}).get("models", [])]
+        up = True
+    except Exception:
+        up = False
+    waiting = len([n for n in os.listdir(INBOX) if n.endswith(".json") and not os.path.exists(os.path.join(OUTBOX, n))])
+    return {"version": VERSION, "os": platform.system() + " " + platform.release(), "ram_gb": memory_gb(),
+            "disk_free_gb": round(shutil.disk_usage(HERE).free / 2**30, 1), "ollama": up, "models": models,
+            "workers": setting("workers"), "hours": setting("hours") or "", "in_hours": in_hours(), "inbox": waiting,
+            "cmd": STATE["cmd_running"]}
+
+
+# ---------- solving ----------
+def solve(job):
+    opts = "\n".join(f"{LETTERS[i]}) {o}" for i, o in enumerate(job["options"]))
+    prompt = (f"{job['prompt']}\n\n{opts}\n\nSolve carefully. Exactly one option is correct. "
+              "End your reply with a final line in the form: ANSWER: <letter>")
+    t0 = time.time()
+    res = ollama("/api/chat", {"model": job["model"], "stream": False, "messages": [{"role": "user", "content": prompt}],
+                               "options": {"temperature": 0.2, "num_predict": job.get("max_tokens") or 12000}}, timeout=3600)
+    text = res.get("message", {}).get("content", "") or ""
+    m = re.findall(r"ANSWER:\s*\**\s*([A-H])", text.upper())
+    pick = LETTERS.index(m[-1]) if m and LETTERS.index(m[-1]) < len(job["options"]) else None
+    return {"p_job_id": job["job_id"], "p_answer": pick, "p_reply": text,
+            "p_seconds": round(time.time() - t0, 1), "p_tokens": res.get("eval_count", 0)}
+
+
+def next_job():
+    with lock:
+        for n in sorted(os.listdir(INBOX)):
+            if n.endswith(".json") and n not in busy and not os.path.exists(os.path.join(OUTBOX, n)):
+                busy.add(n)
+                return n
+    return None
+
+
+def worker(k):
+    while True:
+        if k > int(setting("workers") or 1):          # fewer workers asked for in the portal: this one rests
+            time.sleep(10); continue
+        n = next_job()
+        if not n:
+            time.sleep(3); continue
+        job = json.load(open(os.path.join(INBOX, n), encoding="utf-8"))
+        while not ollama_up():                          # never fail jobs because Ollama is closed
+            log(f"[w{k}] Ollama is not running, waiting...")
+            time.sleep(15)
+        try:
+            log(f"[w{k}] -> question {job['question_id']} on {job['model']}")
+            out = solve(job)
+            log(f"[w{k}]    done in {out['p_seconds']} s, {out['p_tokens']} tokens")
+        except Exception as e:
+            if not ollama_up():
+                with lock:
+                    busy.discard(n)
+                continue
+            out = {"p_job_id": job["job_id"], "p_answer": None, "p_reply": "", "p_seconds": 0, "p_tokens": 0, "p_error": str(e)[:500]}
+            log(f"[w{k}]    error: {e}")
+        tmp = os.path.join(OUTBOX, n + ".tmp")
+        json.dump(out, open(tmp, "w", encoding="utf-8"), ensure_ascii=False)
+        os.replace(tmp, os.path.join(OUTBOX, n))
+        with lock:
+            busy.discard(n)
+
+
+# ---------- commands from the portal (fixed list) ----------
+def run_command(c):
+    cid, cmd, arg = c["id"], c["cmd"], c.get("arg") or ""
+    STATE["cmd_running"] = f"{cmd} {arg}".strip()
+    ok, result = True, ""
+    try:
+        if cmd == "pull":
+            log(f"installing model {arg} (this can take a long time)...")
+            r = ollama("/api/pull", {"model": arg, "stream": False}, timeout=4 * 3600)
+            result = (r or {}).get("status", "ok")
+        elif cmd == "remove":
+            ollama("/api/delete", {"model": arg}, method="DELETE", timeout=120)
+            result = "removed"
+        elif cmd == "restart":
+            rpc("qb_ai_cmd_done", {"p_token": CFG["token"], "p_id": cid, "p_ok": True, "p_result": "restarting"})
+            log("restart asked from the portal")
+            os.execv(sys.executable, [sys.executable] + sys.argv)
+        else:
+            ok, result = False, "unknown command"
+    except urllib.error.HTTPError as e:
+        ok, result = False, f"{e.code} {e.read()[:300].decode(errors='replace')}"
+    except Exception as e:
+        ok, result = False, str(e)[:300]
+    STATE["cmd_running"] = None
+    log(f"command {cmd} {arg}: {'ok' if ok else 'failed'} {result}")
+    for _ in range(30):                                 # report back, also after the internet comes back
+        try:
+            rpc("qb_ai_cmd_done", {"p_token": CFG["token"], "p_id": cid, "p_ok": ok, "p_result": result})
+            return
+        except Exception:
+            time.sleep(60)
+
+
+# ---------- talking to the portal ----------
+def sync():
+    while True:
+        try:
+            h = rpc("qb_ai_hello", {"p_token": CFG["token"], "p_info": info()})
+            if h.get("paused") != STATE["paused"]:
+                log("paused from the portal" if h.get("paused") else "resumed from the portal")
+            STATE.update(paused=bool(h.get("paused")), settings=h.get("settings") or {}, name=h.get("name", "?"))
+            for c in h.get("commands") or []:
+                threading.Thread(target=run_command, args=(c,), daemon=True).start()
+            for n in sorted(os.listdir(OUTBOX)):
+                if not n.endswith(".json"):
+                    continue
+                out = json.load(open(os.path.join(OUTBOX, n), encoding="utf-8"))
+                try:
+                    rpc("qb_ai_finish", dict(out, p_token=CFG["token"]))
+                except urllib.error.HTTPError as e:
+                    if b"not taken by this worker" not in e.read():
+                        raise
+                    log(f"job {out['p_job_id']} was given to another computer; answer dropped")
+                os.replace(os.path.join(OUTBOX, n), os.path.join(OUTBOX, n + ".sent"))
+                if os.path.exists(os.path.join(INBOX, n)):
+                    os.replace(os.path.join(INBOX, n), os.path.join(INBOX, n + ".sent"))
+            waiting = [n for n in os.listdir(INBOX) if n.endswith(".json") and not os.path.exists(os.path.join(OUTBOX, n))]
+            workers = int(setting("workers") or 1)
+            if not STATE["paused"] and in_hours() and len(waiting) < workers * 2:
+                jobs = rpc("qb_ai_claim", {"p_token": CFG["token"], "p_n": int(setting("claim_batch") or 30),
+                                           "p_lease_hours": int(setting("lease_hours") or 6)}) or []
+                for j in jobs:
+                    json.dump(j, open(os.path.join(INBOX, f"job_{j['job_id']:09d}.json"), "w", encoding="utf-8"), ensure_ascii=False)
+                if jobs:
+                    log(f"took {len(jobs)} new jobs")
+            open(os.path.join(HERE, "bridge_alive.txt"), "w").write(time.strftime("%Y-%m-%d %H:%M:%S") +
+                f" online {STATE['name']} paused={STATE['paused']} workers={workers} waiting={len(waiting)}")
+        except urllib.error.HTTPError as e:
+            body = e.read()[:200]
+            if b"bad token" in body:
+                log("this computer's password was not accepted: it was switched off in the portal. Add it again and run --setup.")
+                time.sleep(300)
+            else:
+                log("Supabase answered", e.code, body)
+        except Exception as e:
+            log("portal not reachable, will retry:", str(e)[:120])
+        time.sleep(TICK)
+
+
+def setup(code):
+    token = secrets.token_urlsafe(32)
+    name = rpc("qb_ai_enrol", {"p_code": code, "p_hash": hashlib.sha256(token.encode()).hexdigest()})
+    saved = json.load(open(CFG_PATH, encoding="utf-8")) if os.path.exists(CFG_PATH) else {}
+    saved.update(token=token, worker_name=name)
+    save_cfg(saved)
+    print(f"This computer is now '{name}' in the portal. Start the bridge with:  python3 {os.path.basename(__file__)}")
+
+
+def main():
+    if len(sys.argv) >= 3 and sys.argv[1] == "--setup":
+        try:
+            setup(sys.argv[2])
+        except urllib.error.HTTPError as e:
+            sys.exit("The code was not accepted (wrong or older than 30 minutes): " + e.read()[:200].decode(errors="replace"))
+        return
+    if not CFG.get("token"):
+        sys.exit("Not set up yet. In the portal: Question bank → AI check → Add a computer, then run:  python3 qb_bridge.py --setup CODE")
+    os.makedirs(INBOX, exist_ok=True)
+    os.makedirs(OUTBOX, exist_ok=True)
+    for n in os.listdir(INBOX):                       # forget files of jobs already sent
+        if n.endswith(".sent"):
+            for d in (INBOX, OUTBOX):
+                try:
+                    os.remove(os.path.join(d, n))
+                except OSError:
+                    pass
+    log(f"qb_bridge {VERSION} started. Ctrl+C to stop.")
+    threading.Thread(target=sync, daemon=True).start()
+    for k in range(1, 9):
+        threading.Thread(target=worker, args=(k,), daemon=True).start()
+    while True:
+        time.sleep(3600)
+
+
+if __name__ == "__main__":
+    main()

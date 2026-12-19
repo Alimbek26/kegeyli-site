@@ -1,30 +1,18 @@
-// AI check of the bank (bank.html#ai, sql/128), admins only, read-only for now. Loaded BEFORE bank.js and uses its helpers.
-// Labels qb_ai_*, styles qb-ai-. Computers running Ollama answer bank questions through the bridge program (not in this repository);
-// the database compares the answer with the saved key. This tab shows the machines, the queue and the questions where they differ.
-// Never shows or stores anything outside the database: questions are read through qb_ai_list() only.
-let AI = { kind: 'differ', subject: '', off: 0, rows: [], timer: 0 };
+// AI check of the bank (bank.html#ai, sql/128 + 129). Loaded BEFORE bank.js and uses its helpers. Labels qb_ai_*, styles qb-ai-.
+// Computers running Ollama answer bank questions through the bridge (_src/tools/ai-bridge/qb_bridge.py); the database compares with the key.
+// Admins: computers (add with a one-time code, pause, settings, models, restart, switch off), queue (add work, retry, empty), results.
+// Subject teachers: only the review of their subjects ("fine" / "needs fixing"). Questions are read through qb_ai_list() only.
+let AI = { kind: 'open', subject: '', off: 0, rows: [], timer: 0, o: null, more: false };
+const AI_SRC = 'https://github.com/Alimbek26/kegeyli-site/tree/main/_src/tools/ai-bridge';
 async function viewAi() {
   clearTimeout(AI.timer);
-  const [o, rows] = await Promise.all([rpc('qb_ai_overview'), rpc('qb_ai_list', { p_kind: AI.kind, p_subject: AI.subject || null, p_limit: 30, p_offset: 0 })]);
-  AI.rows = rows; AI.off = rows.length;
-  const Q = o.queue || [], left = Q.reduce((a, q) => a + q.waiting + q.taken, 0), perH = o.last_hour || 0;
-  const S = o.subjects || [], tot = S.reduce((a, s) => ({ agree: a.agree + s.agree, differ: a.differ + s.differ, none: a.none + s.none }), { agree: 0, differ: 0, none: 0 });
-  const machines = (o.workers || []).map(w => `<div class="qb-row qb-ai-m"><i class="qb-ai-dot${w.online ? ' on' : ''}" aria-hidden="true"></i>
-      <span><b>${esc(w.name)}</b><small class="muted">${esc(t(w.online ? 'qb_ai_online' : 'qb_ai_offline'))} · ${esc(t('qb_ai_seen', { d: fmtDateTime(w.last_seen) }))}</small></span>
-      <span class="qb-ai-num"><b>${w.taken}</b><small class="muted">${esc(t('qb_ai_taken'))}</small></span>
-      <span class="qb-ai-num"><b>${w.done_24h}</b><small class="muted">${esc(t('qb_ai_24h'))}</small></span>
-      <span class="qb-ai-num"><b>${w.tok_s ?? '—'}</b><small class="muted">${esc(t('qb_ai_toks'))}</small></span></div>`).join('') || `<p class="muted">${esc(t('qb_ai_nom'))}</p>`;
-  const queue = Q.map(q => { const all = q.waiting + q.taken + q.done + q.failed, p = all ? Math.round(100 * q.done / all) : 0;
-    return `<div class="qb-row"><span><b>${esc(q.model)}</b><small class="muted">${esc(t('qb_ai_q', { w: q.waiting, t: q.taken, d: q.done, f: q.failed }))}</small>
-      <i class="qb-sp-bar" aria-hidden="true"><i style="width:${p}%"></i></i></span><b class="qb-ai-pct">${p}%</b></div>`; }).join('') || `<p class="muted">${esc(t('qb_ai_noq'))}</p>`;
-  const eta = left && perH ? `<p class="muted small">${esc(t('qb_ai_eta', { n: perH, h: Math.max(1, Math.round(left / perH)) }))}</p>` : '';
-  const subj = S.length ? `<table class="qb-ai-t"><thead><tr><th>${esc(t('qb_subject'))}</th><th>${esc(t('qb_ai_k_agree'))}</th><th>${esc(t('qb_ai_k_differ'))}</th><th>${esc(t('qb_ai_k_none'))}</th><th>${esc(t('qb_ai_secs'))}</th></tr></thead><tbody>
-      ${S.map(s => `<tr><td>${esc(sName(s.subject))}</td><td>${s.agree}</td><td class="${s.differ ? 'bad' : ''}">${s.differ}</td><td>${s.none}</td><td>${s.secs ?? '—'}</td></tr>`).join('')}</tbody></table>` : `<p class="muted">${esc(t('qb_ai_nor'))}</p>`;
-  const kinds = ['differ', 'none', 'agree', 'all'].map(k => `<button type="button" class="chip${AI.kind === k ? ' on' : ''}" data-k="${k}">${esc(t('qb_ai_k_' + k))}${k === 'all' ? '' : ` <small>${tot[k]}</small>`}</button>`).join('');
-  $('view').innerHTML = `<p class="muted qb-ai-p">${esc(t('qb_ai_p'))}</p>
-    <div class="qb-ai-grid"><section class="card"><h2>${esc(t('qb_ai_machines'))}</h2>${machines}</section>
-    <section class="card"><h2>${esc(t('qb_ai_queue'))}</h2>${queue}${eta}</section></div>
-    <section class="card"><h2>${esc(t('qb_ai_results'))}</h2>${subj}</section>
+  const [o, rows] = await Promise.all([ADMIN ? rpc('qb_ai_overview') : rpc('qb_ai_mine'),
+    rpc('qb_ai_list', { p_kind: AI.kind, p_subject: AI.subject || null, p_limit: 30, p_offset: 0 })]);
+  AI.o = o; AI.rows = rows; AI.off = rows.length; AI.more = rows.length >= 30;
+  const S = ADMIN ? (o.subjects || []) : o;
+  const kinds = ['open', 'differ', 'none', ...(ADMIN ? ['agree'] : []), 'reviewed'].map(k => `<button type="button" class="chip${AI.kind === k ? ' on' : ''}" data-k="${k}">${esc(t('qb_ai_k_' + k))}${k === 'open' ? ` <small>${S.reduce((a, s) => a + (s.open || 0), 0)}</small>` : ''}</button>`).join('');
+  $('view').innerHTML = `<p class="muted qb-ai-p">${esc(t(ADMIN ? 'qb_ai_p' : 'qb_ai_pt'))}</p>
+    ${ADMIN ? aiAdmin(o) : aiMine(S)}
     <div class="qb-ai-f"><div class="qb-ai-k" role="group">${kinds}</div>
       <select id="aiSj" aria-label="${esc(t('qb_subject'))}"><option value="">${esc(t('qb_ai_allsj'))}</option>${S.map(s => `<option value="${s.subject}"${AI.subject === s.subject ? ' selected' : ''}>${esc(sName(s.subject))}</option>`).join('')}</select></div>
     <div id="aiList"></div>`;
@@ -32,27 +20,153 @@ async function viewAi() {
   const v = $('view');
   v.querySelectorAll('[data-k]').forEach(b => { b.onclick = () => { AI.kind = b.dataset.k; viewAi().catch(fail); }; });
   $('aiSj').onchange = (e) => { AI.subject = e.target.value; viewAi().catch(fail); };
+  if (ADMIN) aiAdminWire(v);
   hydrateIcons(v);
-  // fresh numbers every 30 s while the tab is open, unless a reasoning is being read
-  AI.timer = setTimeout(() => { if (location.hash === '#ai' && !document.hidden && !v.querySelector('details[open]')) viewAi().catch(() => {}); }, 30000);
+  // fresh numbers every 30 s while the tab is open, unless something is being read or typed
+  AI.timer = setTimeout(() => { if (location.hash === '#ai' && !document.hidden && !v.querySelector('details[open]') && !aiTyping() && !document.querySelector('dialog[open]')) viewAi().catch(() => {}); }, 30000);
+}
+const aiTyping = () => [...document.querySelectorAll('.qb-ai-note')].some(x => x.value.trim() || x === document.activeElement);
+function aiMine(S) {
+  return `<section class="card"><h2>${esc(t('qb_ai_results'))}</h2>${S.length ? `<div class="qb-ai-scroll"><table class="qb-ai-t"><thead><tr><th>${esc(t('qb_subject'))}</th><th>${esc(t('qb_ai_k_open'))}</th><th>${esc(t('qb_ai_checked'))}</th><th>${esc(t('qb_ai_k_agree'))}</th><th>${esc(t('qb_ai_fixed'))}</th></tr></thead><tbody>
+    ${S.map(s => `<tr><td>${esc(sName(s.subject))}</td><td class="${s.open ? 'bad' : ''}">${s.open}</td><td>${s.checked}</td><td>${s.agree}</td><td>${s.fixed}</td></tr>`).join('')}</tbody></table></div>` : `<p class="muted">${esc(t('qb_ai_nor'))}</p>`}</section>`;
+}
+function aiMachine(w) {
+  const i = w.info || {}, st = w.enrol && !w.last_seen ? 'enrol' : !w.online ? 'offline' : w.paused ? 'paused' : 'online';
+  const models = (i.models || []).map(m => `<span class="qb-tag">${esc(m.name)}${m.gb ? ` · ${m.gb} GB` : ''}</span>`).join(' ');
+  const facts = [i.ram_gb ? t('qb_ai_ram', { n: i.ram_gb }) : '', i.disk_free_gb != null ? t('qb_ai_disk', { n: i.disk_free_gb }) : '', w.settings?.hours ? t('qb_ai_hours_is', { h: w.settings.hours }) : '',
+    w.settings?.workers ? t('qb_ai_par_is', { n: w.settings.workers }) : '', i.ollama === false ? t('qb_ai_noollama') : '', i.version ? 'v' + i.version : ''].filter(Boolean).join(' · ');
+  const cmds = (w.commands || []).filter(c => c.status !== 'done' || Date.now() - new Date(c.at) < 864e5).slice(0, 3)
+    .map(c => `<li class="${c.status}">${esc(t('qb_ai_c_' + c.cmd))} ${esc(c.arg || '')} · ${esc(t('qb_ai_cs_' + c.status))}${c.result && c.status === 'failed' ? ` · ${esc(c.result.slice(0, 120))}` : ''}</li>`).join('');
+  return `<div class="qb-ai-m"><div class="qb-row"><i class="qb-ai-dot ${st}" aria-hidden="true"></i>
+    <span><b>${esc(w.name)}</b><small class="muted">${esc(t('qb_ai_st_' + st))} · ${esc(t('qb_ai_seen', { d: fmtDateTime(w.last_seen) }))}</small></span>
+    <span class="qb-ai-num"><b>${w.taken}</b><small class="muted">${esc(t('qb_ai_taken'))}</small></span>
+    <span class="qb-ai-num"><b>${w.done_24h}</b><small class="muted">${esc(t('qb_ai_24h'))}</small></span>
+    <span class="qb-ai-num"><b>${w.tok_s ?? '—'}</b><small class="muted">${esc(t('qb_ai_toks'))}</small></span></div>
+    ${facts || models ? `<p class="small muted qb-ai-facts">${esc(facts)}${models ? `<br>${models}` : ''}</p>` : ''}${cmds ? `<ul class="qb-ai-cmds small">${cmds}</ul>` : ''}
+    <div class="qb-a qb-ai-acts" data-w="${esc(w.name)}">
+      <button type="button" class="btn sm${w.paused ? '' : ' ghost'}" data-wa="pause">${esc(t(w.paused ? 'qb_ai_resume' : 'qb_ai_pause'))}</button>
+      <button type="button" class="btn sm ghost" data-wa="set">${esc(t('qb_ai_settings'))}</button>
+      <button type="button" class="btn sm ghost" data-wa="model">${esc(t('qb_ai_models'))}</button>
+      <button type="button" class="btn sm ghost" data-wa="restart">${esc(t('qb_ai_restart'))}</button>
+      <button type="button" class="btn sm ghost" data-wa="code">${esc(t('qb_ai_newcode'))}</button>
+      <button type="button" class="btn sm ghost danger" data-wa="off">${esc(t('qb_ai_off'))}</button></div></div>`;
+}
+function aiAdmin(o) {
+  const Q = o.queue || [], left = Q.reduce((a, q) => a + q.waiting + q.taken, 0), perH = o.last_hour || 0, S = o.subjects || [];
+  const machines = (o.workers || []).filter(w => w.active).map(aiMachine).join('') || `<p class="muted">${esc(t('qb_ai_nom'))}</p>`;
+  const queue = Q.map(q => { const all = q.waiting + q.taken + q.done + q.failed, p = all ? Math.round(100 * q.done / all) : 0;
+    return `<div class="qb-ai-qm"><div class="qb-row"><span><b>${esc(q.model)}</b><small class="muted">${esc(t('qb_ai_q', { w: q.waiting, t: q.taken, d: q.done, f: q.failed }))}</small>
+      <i class="qb-sp-bar" aria-hidden="true"><i style="width:${p}%"></i></i></span><b class="qb-ai-pct">${p}%</b></div>
+      <div class="qb-a" data-m="${esc(q.model)}"><button type="button" class="btn sm ghost" data-qa="none">${esc(t('qb_ai_retry_none'))}</button>
+        ${q.failed ? `<button type="button" class="btn sm ghost" data-qa="failed">${esc(t('qb_ai_retry_failed'))}</button>` : ''}
+        ${q.waiting ? `<button type="button" class="btn sm ghost danger" data-qa="cancel">${esc(t('qb_ai_cancel'))}</button>` : ''}</div></div>`; }).join('') || `<p class="muted">${esc(t('qb_ai_noq'))}</p>`;
+  const eta = left && perH ? `<p class="muted small qb-ai-eta">${esc(t('qb_ai_eta', { n: perH, h: Math.max(1, Math.round(left / perH)) }))}</p>` : '';
+  const subj = S.length ? `<div class="qb-ai-scroll"><table class="qb-ai-t"><thead><tr><th>${esc(t('qb_subject'))}</th><th>${esc(t('qb_ai_k_agree'))}</th><th>${esc(t('qb_ai_k_differ'))}</th><th>${esc(t('qb_ai_k_none'))}</th><th>${esc(t('qb_ai_k_open'))}</th><th>${esc(t('qb_ai_fixed'))}</th><th>${esc(t('qb_ai_secs'))}</th></tr></thead><tbody>
+      ${S.map(s => `<tr><td>${esc(sName(s.subject))}</td><td>${s.agree}</td><td class="${s.differ ? 'bad' : ''}">${s.differ}</td><td>${s.none}</td><td>${s.open}</td><td>${s.fixed}</td><td>${s.secs ?? '—'}</td></tr>`).join('')}</tbody></table></div>` : `<p class="muted">${esc(t('qb_ai_nor'))}</p>`;
+  return `<div class="qb-ai-grid"><section class="card"><div class="qb-ai-h"><h2>${esc(t('qb_ai_machines'))}</h2><button type="button" class="btn sm ghost" id="aiAddW">${icon('plus', 15)} ${esc(t('qb_ai_addw'))}</button></div>${machines}</section>
+    <section class="card"><div class="qb-ai-h"><h2>${esc(t('qb_ai_queue'))}</h2><button type="button" class="btn sm" id="aiAddQ">${icon('plus', 15)} ${esc(t('qb_ai_addq'))}</button></div>${queue}${eta}</section></div>
+    <section class="card"><h2>${esc(t('qb_ai_results'))}</h2>${subj}</section>`;
+}
+const aiModels = () => [...new Set((AI.o?.workers || []).flatMap(w => (w.info?.models || []).map(m => m.name)).concat((AI.o?.queue || []).map(q => q.model)))];
+const aiDo = async (fn, args, msg) => { try { const r = await rpc(fn, args); toast(msg ? t(msg, { n: r }) : t('saved')); await viewAi(); return r; } catch (e) { toast(errText(e), 'err'); } };
+function aiAdminWire(v) {
+  $('aiAddW').onclick = () => aiAddWorker('');
+  $('aiAddQ').onclick = aiQueueDlg;
+  v.querySelectorAll('[data-wa]').forEach(b => { b.onclick = async () => {
+    const name = b.closest('[data-w]').dataset.w, w = AI.o.workers.find(x => x.name === name), a = b.dataset.wa;
+    if (a === 'pause') return aiDo('qb_ai_worker_set', { p_name: name, p_paused: !w.paused, p_settings: null });
+    if (a === 'restart') return aiDo('qb_ai_command', { p_worker: name, p_cmd: 'restart', p_arg: null }, 'qb_ai_sent');
+    if (a === 'code') return aiAddWorker(name);
+    if (a === 'off') { if (await ask(t('qb_ai_off_q', { w: name }), { danger: true })) aiDo('qb_ai_worker_off', { p_name: name }); return; }
+    if (a === 'set') { const s = w.settings || {};
+      return dlg(`<h2>${esc(t('qb_ai_settings'))} · ${esc(name)}</h2><div class="qb-f2 even">
+        <label>${esc(t('qb_ai_s_par'))}<input name="workers" type="number" min="1" max="8" value="${s.workers || ''}" placeholder="3"></label>
+        <label>${esc(t('qb_ai_s_hours'))}<input name="hours" value="${esc(s.hours || '')}" placeholder="18-07"></label>
+        <label>${esc(t('qb_ai_s_batch'))}<input name="claim_batch" type="number" min="1" max="2000" value="${s.claim_batch || ''}" placeholder="30"></label>
+        <label>${esc(t('qb_ai_s_lease'))}<input name="lease_hours" type="number" min="1" max="72" value="${s.lease_hours || ''}" placeholder="6"></label></div>
+        <p class="muted small">${esc(t('qb_ai_s_note'))}</p>`, async (f) => {
+        const h = f.hours.value.trim(); if (h && !/^([01]\d|2[0-3])-([01]\d|2[0-3])$/.test(h)) throw t('qb_ai_e_hours');
+        await rpc('qb_ai_worker_set', { p_name: name, p_paused: null, p_settings: { workers: f.workers.value || null, hours: h || null, claim_batch: f.claim_batch.value || null, lease_hours: f.lease_hours.value || null } }); }); }
+    if (a === 'model') { const have = (w.info?.models || []).map(m => m.name);
+      return dlg(`<h2>${esc(t('qb_ai_models'))} · ${esc(name)}</h2><p class="muted small">${esc(t('qb_ai_m_note'))}</p>
+        <label>${esc(t('qb_ai_m_pull'))}<input name="pull" placeholder="qwen3.5:9b"></label>
+        ${have.length ? `<label>${esc(t('qb_ai_m_remove'))}<select name="rm"><option value="">—</option>${have.map(m => `<option>${esc(m)}</option>`).join('')}</select></label>` : ''}`, async (f) => {
+        const p = f.pull.value.trim(), r = f.rm?.value || '';
+        if ((!p && !r) || (p && !/^[A-Za-z0-9._:/-]{1,80}$/.test(p))) throw t('qb_e_fields');
+        if (p) await rpc('qb_ai_command', { p_worker: name, p_cmd: 'pull', p_arg: p });
+        if (r) await rpc('qb_ai_command', { p_worker: name, p_cmd: 'remove', p_arg: r }); }); }
+  }; });
+  v.querySelectorAll('[data-qa]').forEach(b => { b.onclick = async () => {
+    const m = b.closest('[data-m]').dataset.m, a = b.dataset.qa;
+    if (a === 'failed') return aiDo('qb_ai_retry', { p_kind: 'failed', p_model: m, p_max_tokens: null }, 'qb_ai_n_back');
+    if (a === 'cancel') { if (await ask(t('qb_ai_cancel_q', { m }), { danger: true })) aiDo('qb_ai_cancel', { p_model: m }, 'qb_ai_n_gone'); return; }
+    dlg(`<h2>${esc(t('qb_ai_retry_none'))} · ${esc(m)}</h2><p class="muted small">${esc(t('qb_ai_retry_p'))}</p>
+      <label>${esc(t('qb_ai_tokens'))}<input name="tok" type="number" min="1000" max="32000" step="1000" value="20000"></label>`,
+      async (f) => { const n = await rpc('qb_ai_retry', { p_kind: 'none', p_model: m, p_max_tokens: +f.tok.value || 20000 }); setTimeout(() => toast(t('qb_ai_n_back', { n })), 50); });
+  }; });
+}
+function aiAddWorker(name) {
+  dlg(`<h2>${esc(t(name ? 'qb_ai_newcode' : 'qb_ai_addw'))}</h2><p class="muted small">${esc(t('qb_ai_addw_p'))}</p>
+    <label>${esc(t('qb_ai_wname'))}<input name="n" required value="${esc(name)}" placeholder="school-pc"${name ? ' readonly' : ''}></label>`, async (f) => {
+    const n = f.n.value.trim().toLowerCase(); if (!/^[a-z0-9-]{2,30}$/.test(n)) throw t('qb_ai_e_name');
+    const r = await rpc('qb_ai_worker_add', { p_name: n });
+    const d = document.createElement('dialog'); d.className = 'qb-dlg';
+    d.innerHTML = `<h2>${esc(t('qb_ai_code_h', { w: r.name }))}</h2><p class="qb-ai-code" id="aiCode">${esc(r.code)}</p>
+      <ol class="qb-ai-steps small"><li>${esc(t('qb_ai_step1'))} <a href="${AI_SRC}" target="_blank" rel="noopener">GitHub</a></li>
+        <li>${esc(t('qb_ai_step2'))}<pre>python3 qb_bridge.py --setup ${esc(r.code)}</pre></li><li>${esc(t('qb_ai_step3'))}</li></ol>
+      <p class="muted small">${esc(t('qb_ai_code_until', { d: fmtDateTime(r.until) }))}</p>
+      <div class="dlg-actions"><button type="button" class="btn" data-close>${esc(t('qb_ai_done'))}</button></div>`;
+    document.body.appendChild(d); d.addEventListener('close', () => d.remove()); d.querySelector('[data-close]').onclick = () => d.close(); setTimeout(() => d.showModal(), 0);
+  });
+}
+function aiQueueDlg() {
+  const bank = AI.o?.bank || {}, models = aiModels(), all = ['ma', 'fiz', 'kim', 'bio', 'en', 'tar', 'geo', 'ona', 'uzb', 'rus', 'huq'].filter(s => bank[s]);
+  dlg(`<h2>${esc(t('qb_ai_addq'))}</h2><p class="muted small">${esc(t('qb_ai_addq_p'))}</p>
+    <label>${esc(t('qb_ai_model'))}<input name="model" list="aiML" required value="${esc(models[0] || '')}" placeholder="qwen3.5:9b"><datalist id="aiML">${models.map(m => `<option value="${esc(m)}">`).join('')}</datalist></label>
+    <fieldset class="qb-ai-sj"><legend>${esc(t('qb_subject'))}</legend>${all.map(s => `<label class="qb-ai-cb"><input type="checkbox" name="sj" value="${s}"${s === 'ma' ? ' checked' : ''}> ${esc(sName(s))} <small class="muted">${bank[s]}</small></label>`).join('') || `<p class="muted">${esc(t('qb_ai_nor'))}</p>`}</fieldset>
+    <div class="qb-f2 even"><label>${esc(t('qb_ai_which'))}<select name="st"><option value="ok">${esc(t('qb_ai_w_ok'))}</option><option value="draft">${esc(t('qb_ai_w_draft'))}</option><option value="both">${esc(t('qb_ai_w_both'))}</option></select></label>
+      <label>${esc(t('qb_lang'))}<select name="lang"><option value="">${esc(t('qb_l_all'))}</option>${['kaa', 'uz', 'ru', 'en'].map(l => `<option value="${l}">${esc(lName(l))}</option>`).join('')}</select></label>
+      <label>${esc(t('qb_ai_howmany'))}<input name="n" type="number" min="1" max="25000" value="300"></label>
+      <label>${esc(t('qb_ai_tokens'))}<input name="tok" type="number" min="1000" max="32000" step="1000" value="12000"></label></div>
+    <label class="qb-ai-cb"><input type="checkbox" name="redo"> ${esc(t('qb_ai_redo'))}</label>
+    <p class="muted small">${esc(t('qb_ai_addq_note'))}</p>`, async (f, d) => {
+    const sj = [...d.querySelectorAll('input[name=sj]:checked')].map(x => x.value), m = f.model.value.trim();
+    if (!sj.length || !/^[A-Za-z0-9._:/-]{1,80}$/.test(m)) throw t('qb_e_fields');
+    const st = f.st.value === 'both' ? ['ok', 'draft'] : [f.st.value];
+    const n = await rpc('qb_ai_queue', { p_model: m, p_subjects: sj, p_status: st, p_lang: f.lang.value || null, p_limit: +f.n.value || 300, p_max_tokens: +f.tok.value || 12000, p_redo: f.redo.checked });
+    setTimeout(() => toast(t('qb_ai_n_added', { n })), 50);
+  });
 }
 function aiCard(r) {
-  const changed = r.answer_now !== r.bank_answer;
-  return `<article class="card qb-q qb-ai-c"><p class="qb-meta"><b class="qb-one">${esc(sName(r.subject))}</b><b class="qb-id">№ ${r.id}</b><span class="qb-tag">${r.pos}. ${esc(r.topic)}</span>
-      <span class="muted small">${esc(lName(r.lang))} · ${esc(r.model)} · ${esc(r.worker || '')} · ${r.seconds ?? '—'} s · ${esc(fmtDateTime(r.checked_at))}</span></p>
+  const changed = r.answer_now !== r.bank_answer, mine = r.model_answer == null ? t('qb_ai_noans', { n: r.tokens || 0 }) : t('qb_ai_pick', { a: LET[r.model_answer] || '?' });
+  const act = r.review ? `<div class="qb-a"><span class="badge qb-st ${r.review === 'fix' ? 'fix' : 'ok'}">${esc(t('qb_ai_rv_' + r.review))}</span><button type="button" class="btn sm ghost" data-rv="undo">${esc(t('qb_ai_undo'))}</button></div>`
+    : r.agrees === true ? '' : `<textarea class="qb-ai-note" rows="2" maxlength="400" aria-label="${esc(t('qb_sp_note_ph'))}" placeholder="${esc(t('qb_sp_note_ph'))}"></textarea>
+       <div class="qb-a"><button type="button" class="btn sm ghost" data-rv="ok">${esc(t('qb_ai_rv_okb'))}</button><button type="button" class="btn sm danger" data-rv="fix">${esc(t('qb_ai_rv_fixb'))}</button></div>`;
+  return `<article class="card qb-q qb-ai-c" data-id="${r.id}" data-model="${esc(r.model)}"><p class="qb-meta"><b class="qb-one">${esc(sName(r.subject))}</b><b class="qb-id">№ ${r.id}</b><span class="qb-tag">${r.pos}. ${esc(r.topic)}</span>
+      <span class="muted small">${esc(lName(r.lang))} · ${esc(r.model)}${ADMIN ? ` · ${esc(r.worker || '')}` : ''} · ${r.seconds ?? '—'} s · ${esc(fmtDateTime(r.checked_at))}</span>${r.status !== 'ok' ? `<span class="badge qb-st ${r.status}">${esc(t('qb_' + r.status))}</span>` : ''}</p>
     <p class="qb-p">${text(r.prompt)}</p>${r.image ? `<img class="qb-img" src="${esc(r.image)}" alt="">` : ''}
     <ol class="qb-o">${(r.options || []).map((o, i) => `<li class="${i === r.bank_answer ? 'ok' : i === r.model_answer ? 'qb-sp-me' : ''}"><b>${LET[i] || i + 1}</b><span>${QM.html(o)}</span></li>`).join('')}</ol>
-    <p class="small">${esc(t('qb_ai_key', { a: LET[r.bank_answer] || '—' }))} · ${esc(r.model_answer == null ? t('qb_ai_noans', { n: r.tokens || 0 }) : t('qb_ai_pick', { a: LET[r.model_answer] || '?' }))}</p>
+    <p class="small">${esc(t('qb_ai_key', { a: LET[r.bank_answer] || '—' }))} · ${esc(mine)}</p>
     ${changed ? `<p class="qb-fixn">${icon('alert', 15)} ${esc(t('qb_ai_changed', { a: LET[r.answer_now] || '—' }))}</p>` : ''}
-    ${r.reply ? `<details class="qb-ai-r"><summary>${esc(t('qb_ai_reason'))}</summary><pre>${esc(r.reply)}</pre></details>` : ''}</article>`;
+    ${r.note && r.status === 'fix' ? `<p class="small muted">${esc(r.note)}</p>` : ''}
+    ${r.reply ? `<details class="qb-ai-r"><summary>${esc(t('qb_ai_reason'))}</summary><pre>${esc(r.reply)}</pre></details>` : ''}${act}</article>`;
 }
 function aiList() {
   const el = $('aiList'); if (!el) return;
-  el.innerHTML = AI.rows.length ? AI.rows.map(aiCard).join('') + (AI.rows.length >= 30 && AI.rows.length === AI.off ? `<p class="qb-center"><button type="button" class="btn sm ghost" id="aiMore">${esc(t('qb_ai_more'))}</button></p>` : '')
-    : `<div class="card">${emptyState('check', t('qb_ai_empty'))}</div>`;
+  el.innerHTML = AI.rows.length ? AI.rows.map(aiCard).join('') + (AI.more ? `<p class="qb-center"><button type="button" class="btn sm ghost" id="aiMore">${esc(t('qb_ai_more'))}</button></p>` : '')
+    : `<div class="card">${emptyState('check', t(AI.kind === 'open' ? 'qb_ai_empty_open' : 'qb_ai_empty'))}</div>`;
   const m = $('aiMore');
   if (m) m.onclick = async () => { m.disabled = true;
     try { const more = await rpc('qb_ai_list', { p_kind: AI.kind, p_subject: AI.subject || null, p_limit: 30, p_offset: AI.off });
-      AI.rows = AI.rows.concat(more); AI.off += more.length; if (more.length < 30) AI.off = -1; aiList(); } catch (e) { toast(errText(e), 'err'); m.disabled = false; } };
+      AI.rows = AI.rows.concat(more); AI.off += more.length; AI.more = more.length >= 30; aiList(); } catch (e) { toast(errText(e), 'err'); m.disabled = false; } };
+  el.querySelectorAll('[data-rv]').forEach(b => { b.onclick = async () => {
+    const c = b.closest('.qb-ai-c'), id = +c.dataset.id, model = c.dataset.model, a = b.dataset.rv, note = c.querySelector('.qb-ai-note')?.value.trim() || null;
+    c.querySelectorAll('button').forEach(x => { x.disabled = true; });
+    try { const r = await rpc('qb_ai_review', { p_id: id, p_model: model, p_action: a, p_note: note });
+      const row = AI.rows.find(x => x.id === id && x.model === model); if (row) { row.review = r.review; if (a === 'fix') row.status = 'fix'; }
+      toast(t(a === 'fix' ? 'qb_sp_tofix' : 'saved'));
+      if (AI.kind === 'open' && a !== 'undo') { AI.rows = AI.rows.filter(x => !(x.id === id && x.model === model)); if (AI.off > 0) AI.off--; }
+      aiList();
+    } catch (e) { toast(errText(e), 'err'); c.querySelectorAll('button').forEach(x => { x.disabled = false; }); } }; });
   hydrateIcons(el);
 }

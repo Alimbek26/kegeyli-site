@@ -167,7 +167,7 @@ with sync_playwright() as pw:
             p.select_option('#ppF [name=who]', index=1); p.click('#ppF button'); p.wait_for_timeout(300); expect(p.locator('[data-rm]').count() == 1, f'{L}: teacher not added'); p.screenshot(path=f'{OUT}/people-{lang}-{width}.png')
             ctx.close()
     ctx, p, errs = open_page(br, 'uz', 'teacher', 1280, '#people', [{'subject': 'ma', 'lang': ''}]); check(p, errs, 'teacher')
-    expect(p.locator('#tabs a').count() == 2 and not p.locator('#qbS, [data-tedit], [data-tnew], #ppF').count() and p.locator('.qb-q').count() > 0, 'teacher: sees admin controls or no questions')
+    expect(p.locator('#tabs a').count() == 3 and not p.locator('#qbS, [data-tedit], [data-tnew], #ppF').count() and p.locator('.qb-q').count() > 0, 'teacher: sees admin controls or no questions')
     expect(p.locator('a[href="bank.html"]').count() >= 1, 'teacher with a subject: no menu item'); p.screenshot(path=f'{OUT}/teacher.png'); ctx.close()
     ctx, p, errs = open_page(br, 'uz', 'teacher', 1280); expect(not p.locator('.qb-q').count() and p.locator('a[href="bank.html"]:not(.active)').count() == 0 and not calls(p, 'qb_list'), 'teacher without a subject sees something'); ctx.close()
     ctx, p, errs = open_page(br, 'uz', 'student', 1280); expect('bank.html' not in p.url and not calls(p, 'qb_list'), f'student stays on the page {p.url}'); ctx.close()

@@ -91,7 +91,7 @@ with sync_playwright() as pw:
             expect(p.locator('.qb-sp-row').count() == 11 and '7 / 30' in p.inner_text('.qb-sp-row >> nth=0'), f'{L}: numbers after the round: {p.inner_text(".qb-sp-row >> nth=0")!r}')
             ctx.close()
         ctx, p, errs = open_page(br, lang, 'teacher', 360, [{'subject': 'ma', 'lang': ''}]); check(p, errs, f'teacher {lang}')
-        expect(p.locator('#tabs a').count() == 2 and p.locator('.qb-sp-row').count() == 1, f'{lang}: a teacher sees {p.locator("#tabs a").count()} tabs, {p.locator(".qb-sp-row").count()} subjects')
+        expect(p.locator('#tabs a').count() == 3 and p.locator('.qb-sp-row').count() == 1, f'{lang}: a teacher sees {p.locator("#tabs a").count()} tabs, {p.locator(".qb-sp-row").count()} subjects')
         p.click('[data-sp=ma]'); p.wait_for_timeout(250); p.click('#tabs a[href="#questions"]'); p.wait_for_timeout(300); check(p, errs, f'teacher leaves {lang}')
         p.click('#tabs a[href="#check"]'); p.wait_for_timeout(300); expect(p.locator('.qb-sp-row').count() == 1, f'{lang}: coming back does not show the list')
         ctx.close()

@@ -9,7 +9,7 @@ const rpc = async (name, args) => { const { data, error } = await sb.rpc(name, a
 const text = (s) => QM.html(s, { br: 1 });   // escapes, keeps line breaks, draws $formulas$
 const sName = (s) => t('qb_s_' + s), lName = (l) => t('qb_l_' + l);
 function errText(e) {
-  const m = String(e?.message || e || ''), map = [['no such booklet', 'qb_fx_e_book'], ['booklet of another test', 'qb_fx_e_book'], ['no such question', 'qb_fx_e_book'], ['option not found', 'qb_fx_e_opt'], ['choose the right option', 'qb_e_opts'], ['no rights', 'qb_e_rights'], ['only an admin', 'qb_e_rights'], ['permission denied', 'qb_e_rights'], ['4 options', 'qb_e_opts'], ['right option', 'qb_e_opts'], ['are the same', 'qb_e_same'],
+  const m = String(e?.message || e || ''), map = [['no such booklet', 'qb_fx_e_book'], ['booklet of another test', 'qb_fx_e_book'], ['no such question', 'qb_fx_e_book'], ['option not found', 'qb_fx_e_opt'], ['choose the right option', 'qb_e_opts'], ['no rights', 'qb_e_rights'], ['not allowed', 'qb_e_rights'], ['bad model name', 'qb_e_fields'], ['bad name', 'qb_ai_e_name'], ['only an admin', 'qb_e_rights'], ['permission denied', 'qb_e_rights'], ['4 options', 'qb_e_opts'], ['right option', 'qb_e_opts'], ['are the same', 'qb_e_same'],
     ['already in the bank', 'qb_e_dup'], ['picture is too big', 'qb_e_pic'], ['text belongs', 'qb_e_px'], ['text has questions', 'qb_e_pxhas'], ['what to fix', 'qb_e_note'], ['has questions', 'qb_e_has'], ['duplicate key', 'qb_e_pos'], ['choose a topic', 'qb_e_fields'], ['wrong language', 'qb_e_fields'], ['bank is not ready', 'qb_x_e_bank'], ['another test', 'qb_r_b_other'], ['does not match', 'qb_r_b_other'], ['unknown sheet', 'qb_r_b_other'], ['check constraint', 'qb_e_fields'], ['null value', 'qb_e_fields'], ['does not exist', 'qb_e_setup'], ['Could not find the function', 'qb_e_setup']];
   const hit = map.find(([k]) => m.includes(k)); return hit ? t(hit[1]) : niceError(e);
 }
@@ -41,9 +41,9 @@ const keep = () => { try { sessionStorage.setItem('kq-qb-f', JSON.stringify({ ..
 const subjects = () => ['ma', 'fiz', 'kim', 'bio', 'en', 'tar', 'geo', 'ona', 'uzb', 'rus', 'huq'].filter(s => MINE.some(m => m.subject === s));
 const langs = (s) => s === 'en' ? ['en'] : ['kaa', 'uz', 'ru'].filter(l => MINE.some(m => m.subject === s && (!m.lang || m.lang === l)));
 async function route() {
-  const tab = location.hash === '#check' ? 'check' : ADMIN && location.hash === '#ai' ? 'ai' : ADMIN && location.hash === '#people' ? 'people' : ADMIN && location.hash === '#guests' ? 'guests' : ADMIN && /^#tests(\/\d+(\/scan)?)?$/.test(location.hash) ? 'tests' : 'questions';
+  const tab = location.hash === '#check' ? 'check' : location.hash === '#ai' ? 'ai' : ADMIN && location.hash === '#people' ? 'people' : ADMIN && location.hash === '#guests' ? 'guests' : ADMIN && /^#tests(\/\d+(\/scan)?)?$/.test(location.hash) ? 'tests' : 'questions';
   if (tab !== 'check') SP = null;
-  $('tabs').hidden = false; $('tabs').innerHTML = (ADMIN ? ['questions', 'check', 'tests', 'ai', 'people', 'guests'] : ['questions', 'check']).map(k => `<a href="#${k}" class="${k === tab ? 'on' : ''}"${k === tab ? ' aria-current="page"' : ''}>${esc(t('qb_tab_' + k))}</a>`).join('');
+  $('tabs').hidden = false; $('tabs').innerHTML = (ADMIN ? ['questions', 'check', 'tests', 'ai', 'people', 'guests'] : ['questions', 'check', 'ai']).map(k => `<a href="#${k}" class="${k === tab ? 'on' : ''}"${k === tab ? ' aria-current="page"' : ''}>${esc(t('qb_tab_' + k))}</a>`).join('');
   $('acts').innerHTML = '';
   try { await (tab === 'check' ? viewSpot() : tab === 'ai' ? viewAi() : tab === 'people' ? viewPeople() : tab === 'guests' ? viewGuests() : tab === 'tests' ? viewTests() : viewBank()); } catch (e) { fail(e); }
 }

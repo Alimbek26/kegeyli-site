@@ -58,7 +58,7 @@ revoke all on public.qb_ai_workers, public.qb_ai_jobs, public.qb_ai_checks from 
 create or replace function public.qb_ai_worker_name(p_token text)
 returns text language sql security definer set search_path = public, extensions stable as $$
   select name from public.qb_ai_workers
-  where active and token_hash = encode(extensions.digest(p_token, 'sha256'), 'hex');
+  where active and token_hash = encode(digest(p_token, 'sha256'), 'hex');
 $$;
 revoke all on function public.qb_ai_worker_name(text) from public, anon, authenticated;
 
