@@ -2,22 +2,26 @@
 // Computers running Ollama answer bank questions through the bridge (_src/tools/ai-bridge/qb_bridge.py); the database compares with the key.
 // Admins: computers (add with a one-time code, pause, settings, models, restart, switch off), queue (add work, retry, empty), results.
 // Automatic retry at the thinking limit (sql/134): switch in the automatic check dialog.
+// Text problems (everyone with the tab): bank-ai-text.js (AIT, sql/137), filter "text".
 // Statistics (admins): bank-ai-stats.js (AIS, sql/133), a closed box under the results card.
 // Subject teachers: only the review of their subjects ("fine" / "needs fixing"). Questions are read through qb_ai_list() only.
 let AI = { kind: 'open', subject: '', off: 0, rows: [], timer: 0, o: null, more: false };
 const AI_SRC = 'https://github.com/Alimbek26/kegeyli-site/tree/main/_src/tools/ai-bridge';
 async function viewAi() {
   clearTimeout(AI.timer);
+  const TX = typeof AIT !== 'undefined';   // text problems (bank-ai-text.js, sql/137)
+  if (!TX && AI.kind === 'text') AI.kind = 'open';
   const [o, rows] = await Promise.all([ADMIN ? rpc('qb_ai_overview') : rpc('qb_ai_mine'),
-    rpc('qb_ai_list', { p_kind: AI.kind, p_subject: AI.subject || null, p_limit: 30, p_offset: 0 })]);
+    AI.kind === 'text' ? AIT.load(AI.subject) : rpc('qb_ai_list', { p_kind: AI.kind, p_subject: AI.subject || null, p_limit: 30, p_offset: 0 }), TX ? AIT.counts() : null]);
   AI.o = o; AI.rows = rows; AI.off = rows.length; AI.more = rows.length >= 30;
   const S = ADMIN ? (o.subjects || []) : o;
-  const kinds = ['open', 'cleared', 'differ', 'none', ...(ADMIN ? ['agree'] : []), 'reviewed'].map(k => `<button type="button" class="chip${AI.kind === k ? ' on' : ''}" data-k="${k}">${esc(t('qb_ai_k_' + k))}${k === 'open' || k === 'cleared' ? ` <small>${S.reduce((a, s) => a + (s[k] || 0), 0)}</small>` : ''}</button>`).join('');
+  const SJ = [...new Set(S.map(s => s.subject).concat(TX ? Object.keys(AIT.n) : []))].sort();
+  const kinds = ['open', 'cleared', 'differ', 'none', ...(ADMIN ? ['agree'] : []), 'reviewed', ...(TX ? ['text'] : [])].map(k => `<button type="button" class="chip${AI.kind === k ? ' on' : ''}${k === 'text' ? ' qb-at-chip' : ''}" data-k="${k}">${esc(t(k === 'text' ? 'qb_at_k' : 'qb_ai_k_' + k))}${k === 'open' || k === 'cleared' ? ` <small>${S.reduce((a, s) => a + (s[k] || 0), 0)}</small>` : k === 'text' ? ` <small>${AIT.total()}</small>` : ''}</button>`).join('');
   if (typeof QAA !== 'undefined') QAA.badge(S.reduce((a, s) => a + (s.open || 0), 0));
   $('view').innerHTML = `<p class="muted qb-ai-p">${esc(t(ADMIN ? 'qb_ai_p' : 'qb_ai_pt'))}</p>${typeof QAA !== 'undefined' ? QAA.card(ADMIN) : ''}
     ${ADMIN ? aiAdmin(o) : aiMine(S)}
     <div class="qb-ai-f"><div class="qb-ai-k" role="group">${kinds}</div>
-      <select id="aiSj" aria-label="${esc(t('qb_subject'))}"><option value="">${esc(t('qb_ai_allsj'))}</option>${S.map(s => `<option value="${s.subject}"${AI.subject === s.subject ? ' selected' : ''}>${esc(sName(s.subject))}</option>`).join('')}</select></div>
+      <select id="aiSj" aria-label="${esc(t('qb_subject'))}"><option value="">${esc(t('qb_ai_allsj'))}</option>${SJ.map(s => `<option value="${s}"${AI.subject === s ? ' selected' : ''}>${esc(sName(s))}</option>`).join('')}</select></div>
     <div id="aiList"></div>`;
   aiList();
   const v = $('view');
@@ -211,6 +215,7 @@ function aiCard(r) {
 }
 function aiList() {
   const el = $('aiList'); if (!el) return;
+  if (AI.kind === 'text') return AIT.render(el, AI.rows, AI.subject);
   el.innerHTML = AI.rows.length ? AI.rows.map(aiCard).join('') + (AI.more ? `<p class="qb-center"><button type="button" class="btn sm ghost" id="aiMore">${esc(t('qb_ai_more'))}</button></p>` : '')
     : `<div class="card">${emptyState('check', t(AI.kind === 'open' ? 'qb_ai_empty_open' : 'qb_ai_empty'))}</div>`;
   const m = $('aiMore');

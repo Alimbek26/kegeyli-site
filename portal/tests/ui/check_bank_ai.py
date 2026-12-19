@@ -50,7 +50,12 @@ window.__RPCFN = {
   qb_ai_review: (a) => ({ review: a.p_action === 'undo' ? null : a.p_action }),
   qb_ai_worker_add: (a) => ({ name: a.p_name, code: 'ABCDE23456', until: '2026-12-19T12:40:00Z' }),
   qb_ai_worker_set: () => null, qb_ai_worker_off: () => null, qb_ai_command: () => 9,
-  qb_ai_queue: () => 250, qb_ai_auto_set: (a) => ({ model: a.p_model, tokens: a.p_tokens }), qb_ai_digest_set: (a) => a.p_on, qb_ai_watch_set: (a) => a.p_on, qb_ai_retry_set: (a) => a.p_on, qb_ai_judge_set: (a) => ({ model: a.p_model, tokens: a.p_tokens, queued: a.p_backlog ? 7 : 0 }), qb_ai_retry: () => 6, qb_ai_cancel: () => 240
+  qb_ai_queue: () => 250, qb_ai_auto_set: (a) => ({ model: a.p_model, tokens: a.p_tokens }), qb_ai_digest_set: (a) => a.p_on, qb_ai_watch_set: (a) => a.p_on, qb_ai_retry_set: (a) => a.p_on, qb_ai_judge_set: (a) => ({ model: a.p_model, tokens: a.p_tokens, queued: a.p_backlog ? 7 : 0 }), qb_ai_retry: () => 6, qb_ai_cancel: () => 240,
+  qb_text_counts: () => ({ ma: 3, kim: 1 }),
+  qb_text_list: (a) => a.p_kind === 'fine' ? [] : [{ id: 501, lang: 'en', status: 'ok', prompt: 'Sample <b>text</b> 114. with a page number', options: ['a', 'b', 'b', 'd'], answer: 0, image: null, note: null,
+      subject: 'ma', level: 'b', pos: 3, topic: 'Sample topic', codes: ['page_no', 'dup_opt', 'made_up'], found_at: '2026-12-19T12:00:00Z', ok_at: null, ai_none: true, ai_differ: false },
+    { id: 502, lang: 'uz', status: 'fix', prompt: 'Sample $x', options: ['1', '2', '3', '4'], answer: 1, image: null, note: null, subject: 'kim', level: 'b', pos: 1, topic: 'T', codes: ['dollar'], found_at: null, ok_at: null, ai_none: false, ai_differ: true }],
+  qb_text_ok: () => true
 };"""
 FAKE = open(os.path.join(HERE, 'fake-supabase.js'), encoding='utf-8').read()
 DATA = {'notifications': []}
@@ -190,6 +195,20 @@ with sync_playwright() as pw:
             expect(not calls(p, 'qb_ai_judge_set') and p.is_visible('dialog.qb-dlg .ask-err'), f'{L}: the same model was sent as the judge')
             p.fill('dialog.qb-dlg input[name=jm]', 'judge-model:14b'); dlg_ok(p); p.wait_for_timeout(250); check(p, errs, f'judge {L}')
             expect(calls(p, 'qb_ai_judge_set')[-1:] == [{'p_model': 'judge-model:14b', 'p_tokens': 16000, 'p_backlog': True}], f'{L}: judge {calls(p, "qb_ai_judge_set")[-1:]}')
+            # text problems (sql/137): chip with the number, cards with reasons, "fine", "open in the bank"
+            expect(p.locator('[data-k=text]').count() == 1 and '4' in p.inner_text('[data-k=text]'), f'{L}: text problems chip')
+            js_click(p, '[data-k=text]'); p.wait_for_timeout(300); check(p, errs, f'text {L}')
+            expect(calls(p, 'qb_text_list')[-1] == {'p_kind': 'open', 'p_subject': None, 'p_limit': 30, 'p_offset': 0}, f'{L}: text list call {calls(p, "qb_text_list")[-1:]}')
+            expect(p.locator('.qb-at-c').count() == 2 and p.locator('.qb-at-c[data-id="501"] .qb-at-why li').count() == 2 and p.locator('.qb-at-c[data-id="501"] .qb-at-ai').count() == 1
+                   and p.locator('.qb-at-c b b').count() == 0, f'{L}: text cards (unknown codes hidden, text escaped)')
+            p.screenshot(path=f'{OUT}/text-{lang}-{width}.png', full_page=width > 400)
+            js_click(p, '.qb-at-c[data-id="502"] [data-at=ok]'); p.wait_for_timeout(250)
+            expect(calls(p, 'qb_text_ok')[-1:] == [{'p_id': 502, 'p_undo': False}] and not p.locator('.qb-at-c[data-id="502"]').count() and '3' in p.inner_text('[data-k=text]'), f'{L}: text is fine')
+            js_click(p, '#atFine'); p.wait_for_timeout(300); expect(calls(p, 'qb_text_list')[-1]['p_kind'] == 'fine', f'{L}: fine list')
+            js_click(p, '#atFine'); p.wait_for_timeout(300)
+            js_click(p, '.qb-at-c[data-id="501"] [data-at=edit]'); p.wait_for_timeout(500)
+            expect(p.evaluate('location.hash') in ('', '#') and p.evaluate('F.q') == '501' and p.evaluate('F.subject') == 'ma' and p.evaluate('F.level') == 'b', f'{L}: open in the bank')
+            p.evaluate("location.hash = '#ai'"); p.wait_for_timeout(400); js_click(p, '[data-k=open]'); p.wait_for_timeout(300)
             # reviewed list: undo
             js_click(p, '[data-k=reviewed]'); p.wait_for_timeout(300); check(p, errs, f'reviewed {L}')
             expect(p.locator('[data-rv=undo]').count() == 30 and p.locator('[data-rv=fix]').count() == 0, f'{L}: reviewed cards')

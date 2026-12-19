@@ -2,6 +2,15 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-19 (27): Question bank: broken-question finder
+- New filter "Text problems" in the AI check tab (bank.html → "JI tekseriwi"), for admins and subject teachers (their subjects only). Plain rules, no AI, find questions whose text is broken: a page number from the source stuck in the text, two equal options, an empty option, a key outside the options, a formula with an odd number of "$", a superscript where a fraction was lost ("1¹/x₁"), characters from a bad copy (�, Ã©, &amp;, <br>), almost no question text.
+- Each card says what is wrong, and when a computer model found no answer to the same question it says that this is the likely reason. "Open in the bank" opens the question in the bank's own list (search by its number); "The text is fine" hides it until the text, options or key change again (a tick shows the hidden ones).
+- On the first run: 142 questions (English 132 with page numbers, English 2 with an open "$", Maths 8 with a lost fraction, Physics 1 with two equal options).
+- Every question is checked again when it is saved, so the list stays current.
+- Database: `portal/sql/137-qb-text-check.sql` (table `qb_text_flags`, no grants; rules only in `qb_text_problems()`; trigger `qb_text_check` on `qb_questions`; functions `qb_text_counts`, `qb_text_list`, `qb_text_ok`). It adds nothing to `qb_questions` and replaces no earlier function. Security test `portal/tests/rls/137-qb-text-check.sql` (23 checks).
+- Page: `portal/bank-ai-text.js` (`AIT`, loaded before bank-ai.js; labels `qb_at_*`, styles `qb-at-`); bank-ai.js only adds the chip and hands the list to it. Versions of the bank scripts raised (`?v=20261219w`).
+- **How to check:** "JI tekseriwi" → chip "Text problems" (number = questions waiting) → cards with the reasons; "The text is fine" removes a card; "Open in the bank" shows the question in the Questions tab. Tests: `sh portal/tests/run.sh`, `python3 portal/tests/ui/check_bank_ai.py`.
+
 ## 2026-12-19 (26): AI check: the phone's "yes" no longer clears a question; phone answers read better
 - The iPhone's small model (`web:qwen2.5-1.5b`) is right only about half the time, so when it agrees with a key that is not proof: on a 4-option question it can land on a wrong key by luck. Now only a computer model agreeing clears a question; every question the phone checks (agree or not) goes to the second-opinion model too. A check of 39 phone results on 19 Dec 2026 found its 10 "the key is wrong" flags were all wrong (the keys were right).
 - The phone page now also understands replies that forget the "ANSWER: B" line and end with "the correct answer is B) 7". An "ANSWER:" line saying "none of the above" is still no answer. On the 67 saved phone replies this found 6 more answers and changed none of the others; those 6 saved results were corrected.

@@ -409,3 +409,10 @@ html.qb-aa-standalone header.top { padding-top: env(safe-area-inset-top); }
 .qb-ai-ws.solving, .qb-ai-ws.waiting { color: var(--green); }
 .qb-ai-ws.loading { color: var(--teal); }
 .qb-ai-ws.crashed, .qb-ai-ws.stopped { color: var(--red, #c0392b); }
+/* broken-question finder (bank-ai-text.js, prefix qb-at-) */
+.qb-at-h { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px 14px; margin: 0 0 8px; }
+.qb-at-h p { margin: 0; flex: 1 1 320px; }
+.qb-at-why { list-style: none; margin: 4px 0 8px; padding: 8px 12px; border-radius: 10px; background: var(--goldbg); display: grid; gap: 3px; font-size: 14px; }
+.qb-at-ai { display: flex; gap: 6px; align-items: center; margin: 0 0 8px; font-size: 14px; color: var(--red); }
+.qb-at-ai.soft { color: var(--soft); }
+.qb-at-chip { border-style: dashed; }
