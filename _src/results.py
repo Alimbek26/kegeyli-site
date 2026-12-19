@@ -146,10 +146,10 @@ def hero_art():
     return ('<svg class="rsart" viewBox="0 0 240 200" aria-hidden="true">'
             '<circle cx="120" cy="104" r="86" fill="currentColor" opacity=".08"/>'
             '<g transform="rotate(-8 80 100)"><rect x="34" y="52" width="88" height="112" rx="10" fill="#0b7a8f"/><rect x="42" y="62" width="72" height="26" rx="5" fill="#e6f4f7"/>'
-            '<text x="78" y="81" text-anchor="middle" font-family="Unbounded,Inter,sans-serif" font-weight="700" font-size="15" fill="#0b7a8f">+ − × ÷</text>'
+            '<text x="78" y="81" text-anchor="middle" font-family="Inter Tight,Inter,sans-serif" font-weight="700" font-size="15" fill="#0b7a8f">+ − × ÷</text>'
             + "".join(f'<rect x="{42 + c * 19}" y="{96 + r * 17}" width="15" height="12" rx="3" fill="#fff" opacity=".85"/>' for r in range(4) for c in range(4)) +
             '</g><g transform="rotate(7 160 100)"><rect x="118" y="44" width="92" height="120" rx="8" fill="#7c3aed"/><rect x="118" y="44" width="14" height="120" rx="4" fill="#5b21b6"/>'
-            '<text x="171" y="104" text-anchor="middle" font-family="Unbounded,Inter,sans-serif" font-weight="700" font-size="30" fill="#fff">ABC</text>'
+            '<text x="171" y="104" text-anchor="middle" font-family="Inter Tight,Inter,sans-serif" font-weight="700" font-size="30" fill="#fff">ABC</text>'
             '<rect x="142" y="118" width="58" height="5" rx="2.500" fill="#fff" opacity=".6"/><rect x="142" y="129" width="42" height="5" rx="2.500" fill="#fff" opacity=".6"/></g>'
             '<g transform="rotate(35 196 40)"><rect x="188" y="8" width="14" height="62" rx="3" fill="#f2b134"/><path d="M188 70h14l-7 14z" fill="#f6d7a8"/><path d="M193 80h4l-2 4z" fill="#13232b"/><rect x="188" y="8" width="14" height="9" rx="3" fill="#d6452f"/></g>'
             '<path d="M30 30l3 7 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z" fill="#f2b134"/><circle cx="214" cy="170" r="6" fill="#2f8f5b"/><circle cx="22" cy="150" r="4" fill="#d6452f"/>'

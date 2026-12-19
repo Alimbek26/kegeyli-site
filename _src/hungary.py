@@ -598,7 +598,7 @@ CSS = """
 .hu-kick{display:inline-block;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.3);backdrop-filter:blur(6px);padding:6px 14px;border-radius:999px;font-weight:600;font-size:14px}
 .hu-cards{display:flex;flex-wrap:wrap;gap:12px;margin-top:16px}
 .hu-meet{display:grid;gap:2px;padding:14px 18px;border-radius:16px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);backdrop-filter:blur(8px);min-width:min(100%,260px);flex:1}
-.hu-meet small{color:#cfe6ec;font-size:13px}.hu-meet b{font:700 18px/1.25 Unbounded,Inter,sans-serif;color:#fff}.hu-meet span{font-size:13px;color:#e8f1f3}
+.hu-meet small{color:#cfe6ec;font-size:13px}.hu-meet b{font:700 18px/1.25 Inter Tight,Inter,sans-serif;color:#fff}.hu-meet span{font-size:13px;color:#e8f1f3}
 .hu-meet.hu-dl b span{color:#f2b134;font-size:26px}
 .huhero .hu-credit{position:relative;margin:0;padding:0 16px 10px;text-align:right;max-width:none;font-size:11px;color:rgba(255,255,255,.7)}
 .hu-nav{position:sticky;top:var(--hu-top,64px);z-index:3;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:10px 4px;margin:14px 0 4px;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px)}
@@ -612,7 +612,7 @@ CSS = """
 .hu-recap:hover b{text-decoration:underline}
 .hu-stats{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));margin-top:10px}
 .hu-stat{padding:18px;border-radius:16px;background:var(--tealbg);border-left:5px solid #ce2939}
-.hu-stat b{display:block;font:700 clamp(28px,3.4vw,38px)/1 Unbounded,Inter,sans-serif;color:var(--teal);margin-bottom:6px}
+.hu-stat b{display:block;font:700 clamp(28px,3.4vw,38px)/1 Inter Tight,Inter,sans-serif;color:var(--teal);margin-bottom:6px}
 .hu-stat span{font-size:14.5px;color:var(--ink)}
 .hu-sec{margin-top:clamp(36px,5vw,64px);scroll-margin-top:calc(var(--hu-top,64px) + 70px)}
 .hu-sec>h2{display:flex;align-items:center;gap:12px}.hu-sec>h2::before{content:"";width:8px;height:1em;border-radius:4px;background:linear-gradient(#ce2939 33%,#fff 33% 66%,#477050 66%);box-shadow:0 0 0 1px var(--line);flex:none}
@@ -628,7 +628,7 @@ CSS = """
 .hu-tl{list-style:none;margin:0;padding:0;display:grid;gap:0;counter-reset:t}
 .hu-tl li{counter-increment:t;position:relative;padding:4px 0 22px 64px;border-left:3px solid var(--line);margin-left:22px}
 .hu-tl li:last-child{border-left-color:transparent}
-.hu-tl li::before{content:counter(t);position:absolute;left:-24px;top:0;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--teal);color:#fff;font:700 18px Unbounded,Inter,sans-serif;box-shadow:0 0 0 5px var(--bg)}
+.hu-tl li::before{content:counter(t);position:absolute;left:-24px;top:0;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--teal);color:#fff;font:700 18px Inter Tight,Inter,sans-serif;box-shadow:0 0 0 5px var(--bg)}
 .hu-tl li:nth-child(3)::before{background:#ce2939}
 .hu-when{display:inline-block;font-size:13px;font-weight:700;color:var(--red);text-transform:uppercase;letter-spacing:.03em}
 .hu-tl h3{margin:2px 0 4px;font-size:18px}.hu-tl p{margin:0;color:var(--soft)}
@@ -658,7 +658,7 @@ button.hu-fld{cursor:pointer}button.hu-fld:hover{border-color:var(--teal)}
 .hu-flt{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,190px);gap:10px}
 .hu-flt select{font:16px Inter,sans-serif;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);min-height:48px}
 .hu-fch{margin-top:10px;flex-wrap:wrap}
-.hu-cnt{font:700 16px Unbounded,Inter,sans-serif;color:var(--teal);margin:12px 0 8px}
+.hu-cnt{font:700 16px Inter Tight,Inter,sans-serif;color:var(--teal);margin:12px 0 8px}
 .hu-ul{display:grid;gap:8px;max-height:620px;overflow:auto;padding-right:4px}
 .hu-uni{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;align-items:center;padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:var(--card);border-left:5px solid var(--line)}
 .hu-uni.pri{border-left-color:#2f8f5b}
@@ -764,7 +764,7 @@ NEWS_CSS = """
 .hn-f small{color:var(--soft);font-size:12.5px;text-transform:uppercase;letter-spacing:.04em}.hn-f b{font-size:15.5px;line-height:1.3}
 .hn-steps{list-style:none;margin:0;padding:0;display:grid;gap:8px;counter-reset:h}
 .hn-steps li{counter-increment:h;display:flex;gap:12px;align-items:center;padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:var(--card);font-weight:600}
-.hn-steps li::before{content:counter(h);flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#ce2939,#a3202c);color:#fff;font:700 15px Unbounded,Inter,sans-serif}
+.hn-steps li::before{content:counter(h);flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#ce2939,#a3202c);color:#fff;font:700 15px Inter Tight,Inter,sans-serif}
 .hn-steps li:nth-child(even)::before{background:linear-gradient(135deg,#477050,#2f8f5b)}
 .hn-ph{display:grid;gap:10px;grid-template-columns:repeat(3,minmax(0,1fr))}
 .hn-ph figure{margin:0;position:relative;border-radius:14px;overflow:hidden;aspect-ratio:4/3;background:var(--tealbg)}
@@ -772,7 +772,7 @@ NEWS_CSS = """
 .hn-ph figcaption{position:absolute;inset:auto 0 0;padding:22px 10px 8px;background:linear-gradient(transparent,rgba(0,0,0,.78));color:#fff;font-size:12.5px;font-weight:600;line-height:1.25}
 .hn-ph figcaption small{display:block;font-weight:400;font-size:9.5px;opacity:.75}
 .hn-cta{margin-top:24px;padding:22px;border-radius:20px;background:linear-gradient(135deg,#0b5f78,#0b2f3c);color:#fff;display:grid;gap:14px}
-.hn-cta b{font:700 20px Unbounded,Inter,sans-serif}.hn-cta p{color:#d6eaef;margin:6px 0 0}
+.hn-cta b{font:700 20px Inter Tight,Inter,sans-serif}.hn-cta p{color:#d6eaef;margin:6px 0 0}
 .hn-btns{display:flex;flex-wrap:wrap;gap:8px}.hn-cta .btn.s{background:rgba(255,255,255,.12);color:#fff;border:1.5px solid rgba(255,255,255,.5)}
 @media(max-width:600px){.hn-facts{grid-template-columns:minmax(0,1fr)}.hn-ph{grid-template-columns:1fr 1fr}.hn-ph figure:last-child{grid-column:span 2;aspect-ratio:16/9}}
 """

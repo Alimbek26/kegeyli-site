@@ -762,13 +762,13 @@ ${hd?`<div class="hd">${hp?`<img src="${abs(hp)}" alt="">`:''}<div><small>${esc(
 <div class="ft"><span>🌐 kegeyliqm.uz</span><span>✈ t.me/Kegeyliqanigelestirilgenmektebi</span><span>☎ +998 90 654 33 98</span></div><div class="orn"></div></section>`};
       const printP=cs=>{const w=window.open('','_blank');if(!w)return;
         w.document.write(`<!doctype html><html lang="${document.documentElement.lang}"><meta charset="utf-8"><title>${esc(cs.length>1?X.pt_all:cs[0])}</title>
-<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700;800&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
 <style>@page{size:A4;margin:0}*{box-sizing:border-box}body{margin:0;font-family:Inter,Arial,sans-serif;color:#0f2530;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .pg{width:210mm;height:297mm;padding:0 14mm;display:flex;flex-direction:column;page-break-after:always;overflow:hidden;position:relative}
-.top{display:flex;align-items:center;gap:4mm;padding:6mm 0 3mm}.top .lg{width:17mm;height:17mm}.top b{display:block;font:700 14pt/1.2 Unbounded,Inter,sans-serif;color:#0b5f78}.top span{font-size:10pt;color:#55707c}
+.top{display:flex;align-items:center;gap:4mm;padding:6mm 0 3mm}.top .lg{width:17mm;height:17mm}.top b{display:block;font:700 14pt/1.2 Inter Tight,Inter,sans-serif;color:#0b5f78}.top span{font-size:10pt;color:#55707c}
 .orn{height:5mm;margin:0 -14mm;background:url("${D.orn}") repeat-x;background-size:auto 100%}
 .hero{display:grid;grid-template-columns:1fr auto;grid-template-areas:"c q" "h q";gap:2mm 8mm;align-items:center;margin:4mm 0 2mm}
-.cls{grid-area:c}.cls .g{display:block;font:700 66pt/1 Unbounded,Inter,sans-serif;color:#0b5f78;letter-spacing:-1pt}
+.cls{grid-area:c}.cls .g{display:block;font:700 66pt/1 Inter Tight,Inter,sans-serif;color:#0b5f78;letter-spacing:-1pt}
 .g5{color:#0e7490!important}.g6{color:#2563eb!important}.g7{color:#7c3aed!important}.g8{color:#be185d!important}.g9{color:#d97706!important}.g10{color:#15803d!important}.g11{color:#a3202c!important}
 .cls small{display:block;font:600 14pt Inter,sans-serif;color:#55707c;text-transform:uppercase;letter-spacing:3pt;margin-top:1mm}
 .hd{grid-area:h;display:flex;align-items:center;gap:3mm;justify-self:start;padding:2mm 6mm 2mm 2mm;border-radius:20mm;background:#eef6f8;border:1px solid #cfe3e9}
@@ -1677,7 +1677,7 @@ def page(lang, sub=""):
 <meta property="og:url" content="{url}">
 {og_meta(og_card, sub, title)}
 {f'<link rel="alternate" type="application/rss+xml" title="{NW.NAME[i]}" href="{up}{NW.LP[i]}news/feed.xml">' if (sub == "news/" or sub in NW.PSUBS) else f'<link rel="alternate" type="application/atom+xml" title="{TGA.T["name"][0]}" href="{up}{TGA.SUB}feed.xml">' if sub in TGA.SUBS else ""}
-<meta name="theme-color" content="#0b5f78">
+<meta name="theme-color" content="#0e1b24">
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="48x48" href="{up}favicon-48.png">
 <link rel="icon" type="image/png" sizes="96x96" href="{up}favicon-96.png">
@@ -1685,10 +1685,10 @@ def page(lang, sub=""):
 {_app_head(up, lang, sub)}
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Inter:wght@400;600&display=swap&subset=cyrillic,latin-ext" rel="stylesheet" media="print" onload="this.media='all'">
-<noscript><link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Inter:wght@400;600&display=swap&subset=cyrillic,latin-ext" rel="stylesheet"></noscript>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700;800&family=Inter:wght@400;600&display=swap&subset=cyrillic,latin-ext" rel="stylesheet" media="print" onload="this.media='all'">
+<noscript><link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700;800&family=Inter:wght@400;600&display=swap&subset=cyrillic,latin-ext" rel="stylesheet"></noscript>
 {ldjs}
-<script>try{{var m=localStorage.getItem("theme");if(m)document.documentElement.dataset.theme=m}}catch(e){{}}</script>
+<script>try{{var m=localStorage.getItem("theme");document.documentElement.dataset.theme=m||"light"}}catch(e){{document.documentElement.dataset.theme="light"}}</script>
 <link rel="stylesheet" href="{up}{CSS_FILE}">
 </head>
 <body>
@@ -1894,7 +1894,7 @@ def home_body(lang, t, i, up):
         gallery = f'<section id="gallery" class="band"><div class="wrap"><h2>{t["gallery_h"]}</h2><div class="gal">{figs}</div></div></section>'
     faqs = EX.faq_html(t)
     c = t["contact_labels"]
-    return f"""{NYR.band(lang, i)}{HBD.band(lang, i, up)}{SBD.today_band(lang, i, up, "")}{SBD.js(lang, i, SB_URL, SB_KEY)}<section class="hero hero2" aria-labelledby="t">
+    return f"""{SBD.js(lang, i, SB_URL, SB_KEY)}<section class="hero hero2" aria-labelledby="t">
   <div class="hpic"><img src="{up}photos/school.jpg" alt="{t['brand']}" width="1440" height="810" fetchpriority="high"></div>
   <div class="htxt">
     <p class="hkick">{HKICK[lang]}</p>
@@ -1909,7 +1909,7 @@ def home_body(lang, t, i, up):
     </div>
   </div>
 </section>
-
+{NYR.band(lang, i)}{HBD.band(lang, i, up)}{SBD.today_band(lang, i, up, "")}
 {ANN.home(LI[lang], lambda k: k)}
 {home_news(i, lang, up, t['nav'][3])}
 

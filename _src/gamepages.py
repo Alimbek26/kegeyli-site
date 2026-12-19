@@ -260,7 +260,7 @@ CSS = """
 .szmode{justify-content:center;margin-bottom:14px}
 .szgrid{display:grid;grid-template-rows:repeat(6,1fr);gap:6px;width:min(330px,100%);margin:0 auto}
 .szrow{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}.szrow.shake{animation:msshake .3s}
-.sztile{aspect-ratio:1;border:2px solid var(--line);border-radius:10px;display:grid;place-items:center;font:800 28px/1 Unbounded,Inter,sans-serif;text-transform:uppercase;color:var(--ink);user-select:none}
+.sztile{aspect-ratio:1;border:2px solid var(--line);border-radius:10px;display:grid;place-items:center;font:800 28px/1 Inter Tight,Inter,sans-serif;text-transform:uppercase;color:var(--ink);user-select:none}
 .sztile.fill{border-color:color-mix(in srgb,var(--ink) 45%,var(--line));animation:szpop .1s}
 .sztile.g,.sztile.y,.sztile.b{color:#fff;border-color:transparent;animation:szflip .5s both}.sztile.g{background:#16a34a}.sztile.y{background:#d97706}.sztile.b{background:#6b7280}
 @keyframes szpop{50%{transform:scale(1.08)}}@keyframes szflip{0%{transform:rotateX(0)}50%{transform:rotateX(90deg)}100%{transform:rotateX(0)}}
@@ -272,7 +272,7 @@ CSS = """
 .szend{text-align:center;margin-top:16px;padding-top:14px;border-top:1px dashed var(--line)}.szres{font-size:19px;font-weight:700;margin:0 0 6px}.szmean{color:var(--soft);margin:0 0 10px}
 .szend .btns{justify-content:center}.sznext{color:var(--soft);font-weight:600;font-variant-numeric:tabular-nums}.szend h3{font-size:15px;margin:14px 0 8px}
 .szstats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.szstats div{background:color-mix(in srgb,#15803d 8%,transparent);border-radius:12px;padding:8px 4px}
-.szstats b{display:block;font:800 22px/1.2 Unbounded,Inter,sans-serif}.szstats span{font-size:11.5px;color:var(--soft);font-weight:600}
+.szstats b{display:block;font:800 22px/1.2 Inter Tight,Inter,sans-serif}.szstats span{font-size:11.5px;color:var(--soft);font-weight:600}
 .szdist{display:flex;flex-direction:column;gap:4px;max-width:320px;margin:0 auto}.szd{display:flex;gap:6px;align-items:center;font-weight:700;font-size:13px}
 .szd i{font-style:normal;background:#6b7280;color:#fff;padding:3px 7px;border-radius:5px;text-align:right;min-width:22px}.szd i.me{background:#16a34a}
 .szhow ol{line-height:1.8}
