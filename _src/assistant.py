@@ -1,5 +1,5 @@
 # AI assistant: a chat bubble on every website page (4 languages).
-# The answers come from the Supabase Edge Function portal/functions/assistant (Google Gemini), which uses ONLY the
+# The answers come from the Supabase Edge Function portal/functions/assistant (Claude Haiku), which uses ONLY the
 # public website: its search index and pages. Limits and the on/off switch: portal/sql/68-assistant.sql.
 # ON = False hides the bubble for everyone; you can still try it on your own phone/computer by opening any page
 # with ?ai=1 at the end of the address (remembered in that browser; ?ai=0 forgets it).
