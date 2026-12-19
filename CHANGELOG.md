@@ -2,6 +2,14 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-19 (27): Question bank: questions without an answer key
+- A question can now be saved with its 4 options but no right answer: tick "No answer key yet" under the options. It is saved as a draft with a yellow "No answer key" badge and a note, and it has no Approve button, so it can never reach a test. Once someone marks the right option and saves, it goes through the normal check.
+- New chip "No key" (with the number) next to the status chips lists these questions; after saving one, the page opens that list.
+- The AI check leaves them alone for now (it only compares with a key). A later step will let the local AI propose the key for a teacher to confirm.
+- Database: `portal/sql/137-dtm-no-key.sql` (`qb_questions.answer` may be null; check `qb_questions_ok_needs_key`; replaces `qb_set` of 110 and `qb_save`/`qb_list` of 127, new `qb_nokey_count`, triggers `qb_ai_jobs_need_key` on `qb_ai_jobs` and `qb_key_gone` on `qb_questions`). Re-run 137 after 110 or 127.
+- Files: `portal/bank.js`, `bank-i18n.js` (labels `qb_nokey*`, `qb_f_nokey*`, `qb_e_nokey`), `bank.css` (`qb-nk`, `qb-nkn`, `qb-nkc`); bank versions raised together (`?v=20261219w`).
+- **How to check:** Sorawlar banki → Jańa soraw → fill the options, tick "Juwap gilti ele joq" → Save: the "Giltsiz" chip shows 1 and the card has no "Tastıyıqlaw" button. Tests: `sh portal/tests/run.sh` (`tests/rls/137-dtm-no-key.sql`), `python3 portal/tests/ui/check_bank.py`.
+
 ## 2026-12-19 (26): AI check: the phone's "yes" no longer clears a question; phone answers read better
 - The iPhone's small model (`web:qwen2.5-1.5b`) is right only about half the time, so when it agrees with a key that is not proof: on a 4-option question it can land on a wrong key by luck. Now only a computer model agreeing clears a question; every question the phone checks (agree or not) goes to the second-opinion model too. A check of 39 phone results on 19 Dec 2026 found its 10 "the key is wrong" flags were all wrong (the keys were right).
 - The phone page now also understands replies that forget the "ANSWER: B" line and end with "the correct answer is B) 7". An "ANSWER:" line saying "none of the above" is still no answer. On the 67 saved phone replies this found 6 more answers and changed none of the others; those 6 saved results were corrected.

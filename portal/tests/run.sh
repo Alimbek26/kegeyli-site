@@ -75,6 +75,9 @@ for i in 1 2; do $P -d kq_test -f "$SQL/113-dtm-certs.sql" >/dev/null || { echo 
 # 128-132 (AI check of the bank) need 110 and the picture/text columns of 127 (stand-ins: 127 needs files that do not run here)
 $P -d kq_test -c "alter table public.qb_questions add column if not exists image text, add column if not exists passage_id bigint" >/dev/null
 for f in 128-ai-check 129-ai-check-controls 130-ai-auto 131-ai-digest 132-ai-stats 133-ai-phone 134-ai-retry 135-ai-second-opinion; do for i in 1 2; do $P -d kq_test -f "$SQL/$f.sql" >/dev/null || { echo "FAILED in $f.sql (run $i)"; exit 1; }; done; done
+# 137 (questions without an answer key) needs 110, 128-135 and the texts table of 127 (stand-in)
+$P -d kq_test -c "create table if not exists public.qb_passages (id bigint generated always as identity primary key, subject text, lang text, title text, body text)" >/dev/null
+for i in 1 2; do $P -d kq_test -f "$SQL/137-dtm-no-key.sql" >/dev/null || { echo "FAILED in 137-dtm-no-key.sql (run $i)"; exit 1; }; done
 for i in 1 2; do $P -d kq_test -f "$SQL/80-tests-english-term2.sql" >/dev/null || { echo "FAILED in 80-tests-english-term2.sql (run $i)"; exit 1; }; done
 # 82 (absence requests in the portal) needs 01, 06, the notifications table and two parts of 29 (stubs-29.sql); telegram_links is from 20
 $P -d kq_test -c "create table if not exists public.telegram_links (profile_id uuid primary key, chat_id bigint not null unique, username text, linked_at timestamptz not null default now())" >/dev/null

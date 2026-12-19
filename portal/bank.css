@@ -409,3 +409,9 @@ html.qb-aa-standalone header.top { padding-top: env(safe-area-inset-top); }
 .qb-ai-ws.solving, .qb-ai-ws.waiting { color: var(--green); }
 .qb-ai-ws.loading { color: var(--teal); }
 .qb-ai-ws.crashed, .qb-ai-ws.stopped { color: var(--red, #c0392b); }
+
+/* no answer key (sql/137) */
+.qb-nk { background: var(--goldbg); color: var(--ink); border: 1px dashed var(--gold, #b8860b); }
+.qb-nkn { display: flex; gap: 6px; align-items: flex-start; margin: 6px 0 0; padding: 8px 10px; border-radius: 10px; background: var(--goldbg); font-size: .9rem; }
+.qb-nkc { display: flex; gap: 8px; align-items: center; margin-top: 6px; font-weight: 600; }
+.qb-nkc input { width: 20px; height: 20px; margin: 0; }
