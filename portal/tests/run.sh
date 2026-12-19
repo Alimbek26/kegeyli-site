@@ -80,6 +80,9 @@ $P -d kq_test -c "alter table public.qx_exams add column if not exists archived 
   -c "create table if not exists public.gx_tests (id bigint generated always as identity primary key, held_on date not null)" \
   -c "create table if not exists public.gx_booklets (id bigint generated always as identity primary key, test_id bigint not null references public.gx_tests(id) on delete cascade, no int not null, items jsonb not null)" >/dev/null
 for i in 1 2; do $P -d kq_test -f "$SQL/138-ai-priority.sql" >/dev/null || { echo "FAILED in 138-ai-priority.sql (run $i)"; exit 1; }; done
+# 139 (questions without an answer key) needs 110, 128-135 and the texts table of 127 (stand-in)
+$P -d kq_test -c "create table if not exists public.qb_passages (id bigint generated always as identity primary key, subject text, lang text, title text, body text)" >/dev/null
+for i in 1 2; do $P -d kq_test -f "$SQL/139-dtm-no-key.sql" >/dev/null || { echo "FAILED in 139-dtm-no-key.sql (run $i)"; exit 1; }; done
 for i in 1 2; do $P -d kq_test -f "$SQL/80-tests-english-term2.sql" >/dev/null || { echo "FAILED in 80-tests-english-term2.sql (run $i)"; exit 1; }; done
 # 82 (absence requests in the portal) needs 01, 06, the notifications table and two parts of 29 (stubs-29.sql); telegram_links is from 20
 $P -d kq_test -c "create table if not exists public.telegram_links (profile_id uuid primary key, chat_id bigint not null unique, username text, linked_at timestamptz not null default now())" >/dev/null

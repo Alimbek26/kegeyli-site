@@ -4,12 +4,12 @@
 const $ = (id) => document.getElementById(id);
 const LET = 'ABCD', NEED = 5, HAS_M = ['ma', 'tar', 'ona'], ST = ['draft', 'fix', 'ok', 'out'];
 let ME = null, ADMIN = false, MINE = [], PLAN = [], ROWS = [], PEOPLE = [], PASS = null;   // PASS = reading texts of the subject (null: sql/127 not run yet)
-let F = { subject: '', level: 'm', lang: '', status: 'draft', topic: 0, q: '' }, SEQ = 0;
+let F = { subject: '', level: 'm', lang: '', status: 'draft', topic: 0, q: '' }, SEQ = 0, NOKEY = null;   // NOKEY: questions without an answer key (null = sql/139 not run)
 const rpc = async (name, args) => { const { data, error } = await sb.rpc(name, args); if (error) throw error; return data || []; };
 const text = (s) => QM.html(s, { br: 1 });   // escapes, keeps line breaks, draws $formulas$
 const sName = (s) => t('qb_s_' + s), lName = (l) => t('qb_l_' + l);
 function errText(e) {
-  const m = String(e?.message || e || ''), map = [['no such booklet', 'qb_fx_e_book'], ['booklet of another test', 'qb_fx_e_book'], ['no such question', 'qb_fx_e_book'], ['option not found', 'qb_fx_e_opt'], ['choose the right option', 'qb_e_opts'], ['no rights', 'qb_e_rights'], ['not allowed', 'qb_e_rights'], ['same model', 'qb_ai_e_same'], ['bad model name', 'qb_e_fields'], ['bad name', 'qb_ai_e_name'], ['only an admin', 'qb_e_rights'], ['permission denied', 'qb_e_rights'], ['4 options', 'qb_e_opts'], ['right option', 'qb_e_opts'], ['are the same', 'qb_e_same'],
+  const m = String(e?.message || e || ''), map = [['no such booklet', 'qb_fx_e_book'], ['booklet of another test', 'qb_fx_e_book'], ['no such question', 'qb_fx_e_book'], ['option not found', 'qb_fx_e_opt'], ['choose the right option', 'qb_e_opts'], ['no rights', 'qb_e_rights'], ['not allowed', 'qb_e_rights'], ['same model', 'qb_ai_e_same'], ['bad model name', 'qb_e_fields'], ['bad name', 'qb_ai_e_name'], ['only an admin', 'qb_e_rights'], ['permission denied', 'qb_e_rights'], ['4 options', 'qb_e_opts'], ['right option', 'qb_e_opts'], ['no answer key', 'qb_e_nokey'], ['needs_key', 'qb_e_nokey'], ['are the same', 'qb_e_same'],
     ['already in the bank', 'qb_e_dup'], ['picture is too big', 'qb_e_pic'], ['text belongs', 'qb_e_px'], ['text has questions', 'qb_e_pxhas'], ['what to fix', 'qb_e_note'], ['has questions', 'qb_e_has'], ['duplicate key', 'qb_e_pos'], ['choose a topic', 'qb_e_fields'], ['wrong language', 'qb_e_fields'], ['bank is not ready', 'qb_x_e_bank'], ['another test', 'qb_r_b_other'], ['does not match', 'qb_r_b_other'], ['unknown sheet', 'qb_r_b_other'], ['check constraint', 'qb_e_fields'], ['null value', 'qb_e_fields'], ['does not exist', 'qb_e_setup'], ['Could not find the function', 'qb_e_setup']];
   const hit = map.find(([k]) => m.includes(k)); return hit ? t(hit[1]) : niceError(e);
 }
@@ -62,6 +62,8 @@ async function viewBank() {
   if (F.lang && !langs(F.subject).includes(F.lang)) F.lang = '';
   PLAN = await rpc('qb_overview', { p_subject: F.subject, p_level: F.level });
   try { PASS = await rpc('qb_passages_list', { p_subject: F.subject }); } catch { PASS = null; }
+  try { NOKEY = await rpc('qb_nokey_count', { p_subject: F.subject, p_level: F.level, p_lang: F.lang || null }); } catch { NOKEY = null; }
+  if (F.status === 'nokey' && NOKEY === null) F.status = 'draft';
   const P = places(); if (!P.some(p => p.topic_id === F.topic)) F.topic = 0;
   keep();
   const sum = (k) => P.filter(p => !F.topic || p.topic_id === F.topic).reduce((s, p) => s + p[k], 0), ready = P.filter(p => p.ok >= NEED).length;
@@ -82,7 +84,7 @@ async function viewBank() {
           <small class="muted">${esc(t('qb_ok_n', { n: p.ok }))}${p.draft + p.fix ? ' · ' + esc(t('qb_wait_n', { n: p.draft + p.fix })) : ''}</small></span></button>
           ${ADMIN ? `<button type="button" class="qb-pe" data-tedit="${p.topic_id}" aria-label="${esc(t('qb_t_edit'))}: ${esc(p.name)}">${icon('edit', 15)}</button>` : ''}</div>`).join('')}
         ${ADMIN ? `<button type="button" class="btn sm ghost" data-tnew>${icon('plus', 15)} ${esc(t('qb_t_new'))}</button>` : ''}</details>
-      <div><div class="qb-tools"><div class="qb-chips" role="group">${ST.map(s => chip(F.status === s, `data-st="${s}"`, `${esc(t('qb_' + s))} <b>${sum(s)}</b>`)).join('')}${chip(!F.status, 'data-st=""', esc(t('qb_all')))}</div>
+      <div><div class="qb-tools"><div class="qb-chips" role="group">${ST.map(s => chip(F.status === s, `data-st="${s}"`, `${esc(t('qb_' + s))} <b>${sum(s)}</b>`)).join('')}${NOKEY || F.status === 'nokey' ? chip(F.status === 'nokey', 'data-st="nokey"', `${icon('alert', 14)} ${esc(t('qb_nokey_chip'))} <b>${NOKEY || 0}</b>`) : ''}${chip(!F.status, 'data-st=""', esc(t('qb_all')))}</div>
          ${PASS ? `<button type="button" class="btn sm ghost" id="qbPx">${icon('book', 15)} ${esc(t('qb_px_btn'))} <b>${PASS.length}</b></button>` : ''}<input type="search" id="qbQ" value="${esc(F.q)}" placeholder="${esc(t('qb_search'))}" aria-label="${esc(t('qb_search'))}"></div><div id="qbList"><div class="card skel" style="height:180px"></div></div></div>
     </div>`}`;
   const v = $('view'), set = (o) => { Object.assign(F, o); viewBank().catch(fail); };
@@ -115,13 +117,14 @@ async function list(from) {
 }
 function card(q) {
   const b = (s, cls, ic, key) => `<button type="button" class="btn sm ${cls}" data-set="${s}" data-id="${q.id}">${ic ? icon(ic, 14) + ' ' : ''}${esc(t(key))}</button>`;
-  return `<article class="card qb-q ${q.status}"><p class="qb-meta"><b class="qb-id">№ ${q.id}</b><span class="qb-tag">${q.pos}. ${esc(q.topic)}</span><span class="muted small">${esc(lName(q.lang))} · ${esc(q.source === 'ai' ? t('qb_src_ai') : t('qb_src_by', { who: q.author || '—' }))}</span><span class="badge qb-st ${q.status}">${esc(t('qb_' + q.status))}</span></p>
+  return `<article class="card qb-q ${q.status}"><p class="qb-meta"><b class="qb-id">№ ${q.id}</b><span class="qb-tag">${q.pos}. ${esc(q.topic)}</span><span class="muted small">${esc(lName(q.lang))} · ${esc(q.source === 'ai' ? t('qb_src_ai') : t('qb_src_by', { who: q.author || '—' }))}</span><span class="badge qb-st ${q.status}">${esc(t('qb_' + q.status))}</span>${q.answer == null ? `<span class="badge qb-nk">${esc(t('qb_nokey'))}</span>` : ''}</p>
     ${q.passage_id ? `<details class="qb-px"><summary>${icon('book', 14)} ${esc(q.passage || '')}</summary><div>${text(q.passage_body)}</div></details>` : ''}
     <p class="qb-p">${text(q.prompt)}</p>${q.image ? `<img class="qb-img" src="${esc(q.image)}" alt="">` : ''}
     <ol class="qb-o">${q.options.map((o, i) => `<li class="${i === q.answer ? 'ok' : ''}"><b>${LET[i]}</b><span>${QM.html(o)}</span>${i === q.answer ? `${icon('check', 15)}<span class="qb-sr">(${esc(t('qb_f_right'))})</span>` : ''}</li>`).join('')}</ol>
     ${q.solution ? `<p class="qb-sol"><b>${esc(t('qb_solution'))}:</b> ${text(q.solution)}</p>` : ''}
+    ${q.answer == null && q.status !== 'out' ? `<p class="qb-nkn">${icon('alert', 15)} ${esc(t('qb_nokey_p'))}</p>` : ''}
     ${q.note ? `<p class="qb-fixn">${icon('alert', 15)} ${text(q.note)}</p>` : ''}
-    <div class="qb-a">${q.status !== 'ok' ? b('ok', '', 'check', 'qb_approve') : ''}${q.status === 'draft' || q.status === 'ok' ? `<button type="button" class="btn sm ghost" data-fix="${q.id}">${esc(t('qb_tofix'))}</button>` : ''}
+    <div class="qb-a">${q.status !== 'ok' && q.answer != null ? b('ok', '', 'check', 'qb_approve') : ''}${q.status === 'draft' || q.status === 'ok' ? `<button type="button" class="btn sm ghost" data-fix="${q.id}">${esc(t('qb_tofix'))}</button>` : ''}
       <button type="button" class="btn sm ghost" data-edit="${q.id}">${icon('edit', 14)} ${esc(t('qb_edit'))}</button>${q.status === 'out' ? b('draft', 'ghost', '', 'qb_back') : b('out', 'danger', '', 'qb_reject')}
       ${q.checker ? `<small class="muted">${esc(t('qb_checked', { who: q.checker, d: fmtDate(q.checked_at) }))}</small>` : ''}</div></article>`;
 }
@@ -133,21 +136,25 @@ function editQ(q) {
     ${PASS ? `<label>${esc(t('qb_f_px'))}<select name="px"><option value="0">${esc(t('qb_px_none'))}</option>${PASS.map(p => `<option value="${p.id}" data-l="${p.lang}"${q?.passage_id === p.id ? ' selected' : ''}>${esc(p.title)} · ${esc(lName(p.lang))}</option>`).join('')}</select></label>` : ''}
     <label>${esc(t('qb_f_prompt'))}<textarea name="prompt" rows="4" maxlength="2000">${esc(q?.prompt || '')}</textarea></label>
     ${PASS ? `<div class="qb-pic"><label class="btn sm ghost">${icon('plus', 14)} ${esc(t('qb_f_pic'))}<input type="file" name="pic" accept="image/png,image/jpeg,image/webp" hidden></label><button type="button" class="btn sm ghost" data-picrm hidden>${esc(t('qb_f_pic_rm'))}</button><small class="muted">${esc(t('qb_f_pic_p'))}</small><img id="qbPic" alt="" hidden></div>` : ''}
-    <fieldset><legend>${esc(t('qb_f_options'))}</legend>${[0, 1, 2, 3].map(i => `<div class="qb-fo"><input type="radio" name="answer" value="${i}" aria-label="${esc(t('qb_f_right'))}: ${LET[i]}"${q && q.answer === i ? ' checked' : ''}><b>${LET[i]}</b><input name="o${i}" maxlength="300" aria-label="${LET[i]}" value="${esc(q?.options[i] ?? '')}"></div>`).join('')}</fieldset>
+    <fieldset><legend>${esc(t('qb_f_options'))}</legend>${[0, 1, 2, 3].map(i => `<div class="qb-fo"><input type="radio" name="answer" value="${i}" aria-label="${esc(t('qb_f_right'))}: ${LET[i]}"${q && q.answer === i ? ' checked' : ''}><b>${LET[i]}</b><input name="o${i}" maxlength="300" aria-label="${LET[i]}" value="${esc(q?.options[i] ?? '')}"></div>`).join('')}
+      <label class="qb-nkc"><input type="checkbox" name="nokey"${q && q.answer == null ? ' checked' : ''}> ${esc(t('qb_f_nokey'))}</label><small class="muted">${esc(t('qb_f_nokey_p'))}</small></fieldset>
     <label>${esc(t('qb_f_solution'))}<textarea name="sol" rows="2" maxlength="2000">${esc(q?.solution || '')}</textarea></label><p class="muted small">${esc(t('qb_f_math'))} <code>$\\frac{1}{2}$</code> <code>$\\sqrt{x}$</code> <code>$x^2$</code> <code>$a_1$</code></p><div class="qb-prev" id="qbPrev" hidden></div>${q ? `<p class="muted small">${esc(t('qb_f_recheck'))}</p>` : ''}`,
   async (f) => {
     const opts = [0, 1, 2, 3].map(i => f['o' + i].value.trim());
     if (f.prompt.value.trim().length < 3) throw t('qb_e_fields');
-    if (opts.some(o => !o) || !f.answer.value) throw t('qb_e_opts');
-    await rpc('qb_save', { p_id: q ? q.id : null, p_topic: +f.topic.value, p_lang: f.lang.value, p_prompt: f.prompt.value, p_options: opts, p_answer: +f.answer.value, p_solution: f.sol.value,
+    const nk = f.nokey.checked;
+    if (opts.some(o => !o) || (!nk && !f.answer.value)) throw t('qb_e_opts');
+    await rpc('qb_save', { p_id: q ? q.id : null, p_topic: +f.topic.value, p_lang: f.lang.value, p_prompt: f.prompt.value, p_options: opts, p_answer: nk ? null : +f.answer.value, p_solution: f.sol.value,
       ...(PASS ? { p_image: pic, p_passage: +f.px.value } : {}) });
-    F.status = 'draft';
+    F.status = nk && NOKEY !== null ? 'nokey' : 'draft';
   });
   // preview: only when a formula is written
   const f = d.querySelector('form').elements, pv = d.querySelector('#qbPrev'), show = () => {
     const all = [f.prompt.value, ...[0, 1, 2, 3].map(i => f['o' + i].value), f.sol.value]; pv.hidden = !all.some(QM.has);
     if (!pv.hidden) pv.innerHTML = `<p>${text(all[0])}</p><ol>${all.slice(1, 5).map((o, i) => `<li><b>${LET[i]})</b> ${QM.html(o)}</li>`).join('')}</ol>${all[5].trim() ? `<p class="muted">${text(all[5])}</p>` : ''}`; };
   d.querySelector('form').addEventListener('input', show); show();
+  f.nokey.onchange = () => { if (f.nokey.checked) [...d.querySelectorAll('input[name=answer]')].forEach(r => { r.checked = false; }); };
+  d.querySelectorAll('input[name=answer]').forEach(r => { r.addEventListener('change', () => { f.nokey.checked = false; }); });
   if (PASS) {   // picture: '' = none; it is made small in the browser before it is sent
     const im = d.querySelector('#qbPic'), rm = d.querySelector('[data-picrm]'), view = (v) => { im.hidden = rm.hidden = !v; if (v) im.src = v; }, set = (v) => { pic = v; view(v); };
     view(q?.image || ''); rm.onclick = () => set('');

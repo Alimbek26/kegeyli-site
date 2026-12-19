@@ -19,7 +19,7 @@ else:
 DEMO = json.load(open(sys.argv[3], encoding='utf-8'))['small'] if len(sys.argv) > 3 else None
 RPC = "window.__DEMO = %s;" % json.dumps(DEMO, ensure_ascii=False) + "window.__S = %s;" % json.dumps(SET, ensure_ascii=False) + """
 window.__PPL = [];
-const S = window.__S, Q = (a) => S.q.filter(q => (!a.p_lang || q.lang === a.p_lang) && (!a.p_status || q.status === a.p_status) && (!a.p_topic || q.topic_id === a.p_topic) && (!a.p_search || q.prompt.includes(a.p_search)));
+const S = window.__S, Q = (a) => S.q.filter(q => (!a.p_lang || q.lang === a.p_lang) && (!a.p_status || (a.p_status === 'nokey' ? q.answer == null && q.status !== 'out' : q.status === a.p_status)) && (!a.p_topic || q.topic_id === a.p_topic) && (!a.p_search || q.prompt.includes(a.p_search)));
 const SJ = ['ma', 'fiz', 'kim', 'bio', 'en', 'tar', 'geo', 'ona', 'uzb', 'rus', 'huq'];
 window.__RPCFN = {
   qb_access: () => window.__ROLE === 'admin' ? SJ.map(s => ({ subject: s, lang: '' })) : window.__SUBJ || [],
@@ -28,6 +28,7 @@ window.__RPCFN = {
   qb_set: (a) => { S.q.forEach(q => { if (a.p_ids.includes(q.id)) { q.status = a.p_status; q.note = a.p_status === 'fix' ? a.p_note : null; q.checker = 'Ustazova Zarina'; q.checked_at = '2026-12-18T09:00:00Z'; } }); return a.p_ids.length; },
   qb_save: (a) => { const v = { topic_id: a.p_topic, lang: a.p_lang, prompt: a.p_prompt, options: a.p_options, answer: a.p_answer, solution: a.p_solution, status: 'draft', note: null, checker: null };
     if (a.p_id) Object.assign(S.q.find(q => q.id === a.p_id), v); else S.q.push({ id: 900, source: 'teacher', author: 'Admin', ...v }); return a.p_id || 900; },
+  qb_nokey_count: () => S.q.filter(q => q.answer == null && q.status !== 'out').length,
   qb_topic_save: (a) => { S.plan.push({ topic_id: 50, plan_lang: '', pos: a.p_pos, name: a.p_name }); return 50; }, qb_topic_delete: () => null,
   qx_results_list: () => window.__X ? [{ code: 123456, answers: 'A'.repeat(90), fixed: [], rights: { mam: 3 }, points: 3.3, saved_at: '2026-12-18T10:00:00Z' }] : [],
   qx_list: () => window.__X ? [{ id: 5, title: 'Sample test', held_on: '2026-12-25', parts: ['mam'], lang: 'uz', versions: 4, students: 3, booklets: 2, classes: '11-A', results: 2, avg_pct: 61.5, published_at: window.__PUB || null, archived: !!window.__ARCH, one: false },
@@ -109,6 +110,15 @@ with sync_playwright() as pw:
             for i, v in enumerate(('yes', 'no', '<i>x</i>', 'z')): p.fill(f'.qb-dlg [name=o{i}]', v)
             p.locator('.qb-dlg [name=answer]').nth(2).check(); p.screenshot(path=f'{OUT}/new-{lang}-{width}.png'); p.click('.qb-dlg [data-ok]'); p.wait_for_timeout(300)
             s = calls(p, 'qb_save'); expect(len(s) == 1 and s[0]['p_answer'] == 2 and s[0]['p_options'][2] == '<i>x</i>' and s[0]['p_lang'] == 'uz', f'{L}: save call {s}')
+            # no answer key yet (sql/139): saved with p_answer null, shown with a badge, cannot be approved
+            p.click('#qbNew'); p.wait_for_timeout(150); p.fill('.qb-dlg [name=prompt]', 'Keyless question')
+            for i, v in enumerate(('k1', 'k2', 'k3', 'k4')): p.fill(f'.qb-dlg [name=o{i}]', v)
+            p.click('.qb-dlg [data-ok]'); p.wait_for_timeout(100); expect(p.is_visible('.qb-dlg .ask-err'), f'{L}: saved with neither a key nor "no key"')
+            p.check('.qb-dlg [name=nokey]'); p.click('.qb-dlg [data-ok]'); p.wait_for_timeout(300)
+            s = calls(p, 'qb_save'); expect(len(s) == 2 and s[-1]['p_answer'] is None, f'{L}: no-key save call {s[-1:]}')
+            p.click('[data-st=nokey]'); p.wait_for_timeout(300); check(p, errs, f'nokey {L}'); p.screenshot(path=f'{OUT}/nokey-{lang}-{width}.png')
+            c = p.locator('.qb-q'); expect(c.count() == 1 and c.locator('.qb-nk').count() == 1 and c.locator('[data-set=ok]').count() == 0, f'{L}: no-key card')
+            p.click('[data-st=""]'); p.wait_for_timeout(300)
             p.fill('#qbQ', '<b>7'); p.wait_for_timeout(700); expect(p.locator('.qb-q').count() == 1 and '<b>7</b> < 8 ?' in p.inner_text('.qb-q'), f'{L}: search or escaping')
             p.select_option('#qbS', 'en'); p.wait_for_timeout(300); check(p, errs, f'empty subject {L}'); expect(p.locator('[data-tnew]').count() == 1 and not p.locator('#qbNew').count(), f'{L}: empty plan')
             p.goto(BASE + 'bank.html#tests'); p.reload(); p.wait_for_timeout(600); check(p, errs, f'tests {L}'); p.click('#xNew'); p.wait_for_timeout(350); check(p, errs, f'new test {L}')

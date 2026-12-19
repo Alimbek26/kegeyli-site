@@ -43,7 +43,7 @@ select public.test_fails($$insert into public.qb_people (profile_id, subject) va
 -- bad questions
 select public.test_fails($$select public.qb_save(null, current_setting('t.ma')::bigint, 'uz', 'Three', '["a","b","c",""]', 0)$$, 'bank: four options are needed');
 select public.test_fails($$select public.qb_save(null, current_setting('t.ma')::bigint, 'uz', 'Same', '["a","a","c","d"]', 0)$$, 'bank: two equal options are refused');
-select public.test_fails($$select public.qb_save(null, current_setting('t.ma')::bigint, 'uz', 'No key', '["a","b","c","d"]', null)$$, 'bank: the right option must be marked');
+select public.test_fails($$select public.qb_save(null, current_setting('t.ma')::bigint, 'uz', 'Bad key', '["a","b","c","d"]', 5)$$, 'bank: a key outside A-D is refused (no key = null is allowed since 139)');
 select public.test_fails($$select public.qb_save(null, current_setting('t.ma')::bigint, 'en', 'Wrong language', '["a","b","c","d"]', 0)$$, 'bank: maths is not written in English');
 select public.test_fails($$select public.qb_save(null, current_setting('t.ma')::bigint, 'uz', '2 + 2 = ?', '["3","4","5","6"]', 1)$$, 'bank: the same question twice is refused');
 -- checking
