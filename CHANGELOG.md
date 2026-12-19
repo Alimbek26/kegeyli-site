@@ -2,6 +2,14 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-19 (32): AI check: Pause and "Empty the queue" really stop a computer
+- Before, a computer kept the jobs it had already taken (up to 30) and went on solving them while paused; emptying the queue removed only jobs nobody had taken, so the computer kept working for hours and its answers were then rejected.
+- Now Pause stops the answer being worked out at once and gives the computer's taken jobs back to the queue (not counted as a try). "Empty the queue" removes taken jobs too, and the computer drops them at its next check-in (within ~20 s). The empty-queue button also shows when jobs are only taken.
+- Database: `portal/sql/141-ai-stop.sql` (replaces `qb_ai_hello`, `qb_ai_worker_set`, `qb_ai_cancel` of 129; `qb_ai_hello` now also answers `held` = ids of the jobs still this computer's). Re-run 141 after 129. Applied on 19 Dec 2026.
+- Bridge 2.1 (`_src/tools/ai-bridge/qb_bridge.py`): asks Ollama in streamed mode so it can stop between two words; rests while paused; throws away inbox jobs not in `held`. Older bridges keep working with 141 but do not stop at once: copy the new `qb_bridge.py` into the bridge folder on each computer, then press Restart in the portal.
+- Files: `portal/bank-ai.js`, `bank-i18n.js` (`qb_ai_cancel_q` reworded), versions `?v=20261219st`.
+- **How to check:** with a computer solving, press Pause: within ~20 s its log says "stopped: paused from the portal" and `ollama ps` shows nothing working; the queue shows its jobs as waiting again. Tests: `python3 _src/tools/ai-bridge/test_bridge.py`, `python3 portal/tests/ui/check_bank_ai.py`.
+
 ## 2026-12-19 (31): Broken-question finder skips questions without a key
 - A question saved with "No answer key yet" no longer shows in AI check → "Text problems" with the reason "key". It already has its own "No key" list in the bank, and loading key-less booklets would otherwise bury the really broken questions. A key outside A–D is still a problem, and other problems of a key-less question (same options, strange signs…) are still found.
 - Database: `portal/sql/140-text-check-no-key.sql` (changes one rule inside `qb_text_problems` of 137 in place, then works out the flags of key-less questions again). Re-run 140 after 137. No page change.

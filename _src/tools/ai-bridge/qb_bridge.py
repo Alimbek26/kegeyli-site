@@ -13,11 +13,13 @@ Then (or let install-mac.sh / install-windows.bat start it by itself):
 Stop with Ctrl+C. Standard library only, Python 3.8+, macOS / Windows / Linux.
 
 Works with internet only some of the time: taken jobs wait in inbox/, answers wait in outbox/ until Supabase answers.
+Pause or "empty the queue" in the portal stop it at once (2.1): the answer being worked out is stopped and the jobs the
+portal took back are thrown away.
 bridge_config.json (next to this file) holds this computer's password: keep it private, never put it on GitHub.
 """
 import hashlib, json, os, platform, re, secrets, shutil, sys, threading, time, urllib.error, urllib.request
 
-VERSION = "2.0"
+VERSION = "2.1"
 TICK = float(os.environ.get("BRIDGE_TICK", "20"))   # seconds between talks with the portal (tests use less)
 HERE = os.path.dirname(os.path.abspath(__file__))
 CFG_PATH = os.path.join(HERE, "bridge_config.json")
@@ -31,6 +33,7 @@ INBOX, OUTBOX = os.path.join(HERE, "inbox"), os.path.join(HERE, "outbox")
 LETTERS = "ABCDEFGH"
 lock = threading.Lock()
 busy = set()
+drop = set()          # inbox files the portal took back (paused / queue emptied): stop them, never send them
 STATE = {"paused": False, "settings": {}, "name": "?", "cmd_running": None}
 
 
@@ -151,14 +154,31 @@ def info():
 
 
 # ---------- solving ----------
-def solve(job):
+class Stopped(Exception):
+    pass
+
+
+def solve(job, name):
     opts = "\n".join(f"{LETTERS[i]}) {o}" for i, o in enumerate(job["options"]))
     prompt = (f"{job['prompt']}\n\n{opts}\n\nSolve carefully. Exactly one option is correct. "
               "End your reply with a final line in the form: ANSWER: <letter>")
     t0 = time.time()
-    res = ollama("/api/chat", {"model": job["model"], "stream": False, "messages": [{"role": "user", "content": prompt}],
-                               "options": {"temperature": 0.2, "num_predict": job.get("max_tokens") or 12000}}, timeout=3600)
-    text = res.get("message", {}).get("content", "") or ""
+    body = {"model": job["model"], "stream": True, "messages": [{"role": "user", "content": prompt}],
+            "options": {"temperature": 0.2, "num_predict": job.get("max_tokens") or 12000}}
+    req = urllib.request.Request(CFG["ollama_url"].rstrip("/") + "/api/chat", data=json.dumps(body).encode(),
+                                 headers={"Content-Type": "application/json"})
+    parts, res = [], {}
+    with urllib.request.urlopen(req, timeout=3600) as r:   # streamed, so a pause can stop it between two words
+        for line in r:
+            if STATE["paused"] or name in drop:
+                raise Stopped()                             # closing the connection makes Ollama stop working on it
+            if not line.strip():
+                continue
+            res = json.loads(line)
+            parts.append((res.get("message") or {}).get("content") or "")
+            if res.get("done"):
+                break
+    text = "".join(parts)
     m = re.findall(r"ANSWER:\s*\**\s*([A-H])", text.upper())
     pick = LETTERS.index(m[-1]) if m and LETTERS.index(m[-1]) < len(job["options"]) else None
     return {"p_job_id": job["job_id"], "p_answer": pick, "p_reply": text,
@@ -176,8 +196,8 @@ def next_job():
 
 def worker(k):
     while True:
-        if k > int(setting("workers") or 1):          # fewer workers asked for in the portal: this one rests
-            time.sleep(10); continue
+        if k > int(setting("workers") or 1) or STATE["paused"]:   # fewer workers asked for, or paused: this one rests
+            time.sleep(3 if STATE["paused"] else 10); continue
         n = next_job()
         if not n:
             time.sleep(3); continue
@@ -187,8 +207,13 @@ def worker(k):
             time.sleep(15)
         try:
             log(f"[w{k}] -> question {job['question_id']} on {job['model']}")
-            out = solve(job)
+            out = solve(job, n)
             log(f"[w{k}]    done in {out['p_seconds']} s, {out['p_tokens']} tokens")
+        except Stopped:
+            log(f"[w{k}]    stopped: " + ("paused from the portal" if STATE["paused"] else "the portal took this job back"))
+            with lock:
+                busy.discard(n)
+            continue
         except Exception as e:
             if not ollama_up():
                 with lock:
@@ -196,6 +221,10 @@ def worker(k):
                 continue
             out = {"p_job_id": job["job_id"], "p_answer": None, "p_reply": "", "p_seconds": 0, "p_tokens": 0, "p_error": str(e)[:500]}
             log(f"[w{k}]    error: {e}")
+        if n in drop:                                   # taken back while it was finishing: do not send it
+            with lock:
+                busy.discard(n)
+            continue
         tmp = os.path.join(OUTBOX, n + ".tmp")
         json.dump(out, open(tmp, "w", encoding="utf-8"), ensure_ascii=False)
         os.replace(tmp, os.path.join(OUTBOX, n))
@@ -244,6 +273,17 @@ def sync():
             if h.get("paused") != STATE["paused"]:
                 log("paused from the portal" if h.get("paused") else "resumed from the portal")
             STATE.update(paused=bool(h.get("paused")), settings=h.get("settings") or {}, name=h.get("name", "?"))
+            if isinstance(h.get("held"), list):         # portal 141+: which taken jobs are still this computer's
+                held = set(int(x) for x in h["held"])
+                for n in sorted(os.listdir(INBOX)):
+                    if not n.endswith(".json") or os.path.exists(os.path.join(OUTBOX, n)):
+                        continue
+                    m = re.match(r"job_(\d+)\.json$", n)
+                    if m and int(m.group(1)) not in held:
+                        with lock:
+                            drop.add(n)
+                        os.replace(os.path.join(INBOX, n), os.path.join(INBOX, n + ".sent"))
+                        log(f"job {int(m.group(1))} was taken back by the portal; dropped")
             for c in h.get("commands") or []:
                 threading.Thread(target=run_command, args=(c,), daemon=True).start()
             for n in sorted(os.listdir(OUTBOX)):

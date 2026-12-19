@@ -280,7 +280,7 @@ Object.assign(TR, {
   qb_ai_retry_failed: L('Qátelerdi qaytadan', 'Retry failed', 'Xatolarni qaytadan', 'Повторить ошибки'),
   qb_ai_n_back: L('Gezekke {n} soraw qaytarıldı.', '{n} questions back in the queue.', 'Navbatga {n} ta savol qaytarildi.', 'В очередь возвращено: {n}.'),
   qb_ai_cancel: L('Gezekti bosatıw', 'Empty the queue', 'Navbatni bo‘shatish', 'Очистить очередь'),
-  qb_ai_cancel_q: L('«{m}» gezeginde kútip turǵan jumıslar óshiriledi. Nátiyjeler qaladı. Dawam etemiz be?', 'The jobs of “{m}” that are still waiting are removed. Results stay. Go on?', '«{m}» navbatida kutayotgan ishlar o‘chiriladi. Natijalar qoladi. Davom etamizmi?', 'Ожидающие задания «{m}» будут удалены. Результаты останутся. Продолжить?'),
+  qb_ai_cancel_q: L('«{m}» gezeginiń barlıq jumısları óshiriledi, kompyuterler islep atırǵanları da toqtaydı. Nátiyjeler qaladı. Dawam etemiz be?', 'All jobs of “{m}” are removed, and computers stop the ones they are working on. Results stay. Go on?', '«{m}» navbatidagi barcha ishlar o‘chiriladi, kompyuterlar ishlayotganlarini ham to‘xtatadi. Natijalar qoladi. Davom etamizmi?', 'Все задания «{m}» будут удалены, компьютеры остановят и те, что выполняют сейчас. Результаты останутся. Продолжить?'),
   qb_ai_n_gone: L('{n} jumıs óshirildi.', '{n} jobs removed.', '{n} ta ish o‘chirildi.', 'Удалено заданий: {n}.'),
   qb_ai_results: L('Nátiyjeler pán boyınsha', 'Results by subject', 'Natijalar fan bo‘yicha', 'Результаты по предметам'),
   qb_ai_nor: L('Ele nátiyje joq.', 'No results yet.', 'Hali natija yo‘q.', 'Результатов пока нет.'),

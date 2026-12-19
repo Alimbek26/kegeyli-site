@@ -71,7 +71,7 @@ function aiAdmin(o) {
       <i class="qb-sp-bar" aria-hidden="true"><i style="width:${p}%"></i></i></span><b class="qb-ai-pct">${p}%</b></div>
       <div class="qb-a" data-m="${esc(q.model)}"><button type="button" class="btn sm ghost" data-qa="none">${esc(t('qb_ai_retry_none'))}</button>
         ${q.failed ? `<button type="button" class="btn sm ghost" data-qa="failed">${esc(t('qb_ai_retry_failed'))}</button>` : ''}
-        ${q.waiting ? `<button type="button" class="btn sm ghost danger" data-qa="cancel">${esc(t('qb_ai_cancel'))}</button>` : ''}</div></div>`; }).join('') || `<p class="muted">${esc(t('qb_ai_noq'))}</p>`;
+        ${q.waiting || q.taken ? `<button type="button" class="btn sm ghost danger" data-qa="cancel">${esc(t('qb_ai_cancel'))}</button>` : ''}</div></div>`; }).join('') || `<p class="muted">${esc(t('qb_ai_noq'))}</p>`;
   const au = o.auto || null;
   const auto = au ? `<div class="qb-ai-auto${au.model ? ' on' : ''}"><span><b>${icon(au.model ? 'check' : 'clock', 15)} ${esc(t(au.model ? 'qb_ai_auto_on' : 'qb_ai_auto_off'))}</b>
       ${au.model ? `<small class="muted">${esc(au.model)} · ${esc(t('qb_ai_auto_day', { n: au.day || 0 }))}</small>` : `<small class="muted">${esc(t('qb_ai_auto_hint'))}</small>`}
