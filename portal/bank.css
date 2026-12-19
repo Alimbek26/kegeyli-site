@@ -396,3 +396,10 @@
 .qb-aa-ic { width: 22px; height: 22px; fill: none; stroke: #0a84ff; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
 .qb-ai-phone { margin: 8px 0 0; padding: 8px 10px; border-radius: 10px; background: var(--bg); }
 html.qb-aa-standalone header.top { padding-top: env(safe-area-inset-top); }
+/* 132: second opinion on an AI card */
+.qb-ai-oth { list-style: none; margin: 6px 0; padding: 0; display: grid; gap: 4px; }
+.qb-ai-oth > li { padding: 6px 10px; border-radius: 10px; background: var(--bg); }
+.qb-ai-oth > li.ok { background: var(--greenbg); }
+.qb-ai-oth > li.bad { background: var(--redbg); }
+.qb-ai-oth .qb-ai-r { margin-top: 4px; }
+.qb-ai-wait { color: var(--muted); display: flex; gap: 6px; align-items: center; }

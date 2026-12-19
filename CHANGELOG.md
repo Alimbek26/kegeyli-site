@@ -2,6 +2,16 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-19 (24): Question bank, AI check: second opinion
+- In the "Automatic check" settings, a third part: "Second opinion". An admin names a second model (for example phi4-reasoning). When any other model disagrees with the key or finds no answer, the question goes to the second model by itself.
+- If the second model agrees with the key, the question leaves the open list and the daily notice; it can still be seen under the new filter "Cleared by 2nd opinion". If it also disagrees, the card shows both answers (with both reasonings). While it is still working, the card says "Second opinion coming" and the daily notice waits for it.
+- A question now shows ONCE in the open list, however many models looked at it, and one "Fine" / "Needs fixing" closes it for every model ("Undo" opens it for every model). Teachers' numbers count questions, not model answers, and have a "Cleared" column.
+- Computers now only get work for models they have installed, and one model per batch, so a computer does not keep swapping two big models in and out of memory. The second model's work comes first when 10+ questions wait for it or the oldest has waited 2 hours; otherwise a computer keeps the model it used last.
+- "Also send the questions open right now" (ticked the first time) sends today's open questions to the second model too.
+- Database: `portal/sql/135-ai-second-opinion.sql` (columns `qb_ai_settings.judge_model/judge_tokens`, trigger `qb_ai_judge` on `qb_ai_checks`, functions `qb_ai_open`, `qb_ai_judge_set`; replaces `qb_ai_claim`, `qb_ai_list`, `qb_ai_mine`, `qb_ai_review`, `qb_ai_digest`, `qb_ai_overview`: re-run 135 after 129, 130, 131, 133 or 134; keeps the retry numbers of 134; the phone rules of 133: computers never take "web:" work, "web:" flags do not start the daily notice, the second model cannot be a "web:" model). Security test `portal/tests/rls/135-ai-second-opinion.sql` (24 checks). No change to the bridge program.
+- Versions of the bank scripts raised together (`?v=20261219u`).
+- **How to check:** "JI tekseriwi" → Automatic check → Settings → tick "Ask a second model", choose the model → the box shows "Second opinion: <model> · waiting N". Cards in "Open" show what the second model said. Tests: `sh portal/tests/run.sh`, `python3 portal/tests/ui/check_bank_ai.py`.
+
 ## 2026-12-19 (23): Question bank, AI check: automatic retry at the thinking limit
 - When the model reaches its thinking limit without giving an answer, the question now goes back into the queue by itself ONCE, with a 1.5× higher limit (12,000 → 18,000; never more than 32,000). If it runs out again, it stays under "No answer" for a person, so nothing loops. A question that gave up far below its limit is not retried.
 - Any other new start of a question (automatic check after an edit, "Again without answer", "Retry failed") clears the mark, so a changed question gets its own retry again.
