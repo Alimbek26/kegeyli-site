@@ -1,4 +1,4 @@
-/* Kegeyli School Portal: matches the main kegeyliqm.uz design (Inter + Unbounded, teal & gold) */
+/* Kegeyli School Portal: matches the main kegeyliqm.uz design (Inter + "Inter Tight", teal & gold) */
 :root {
   color-scheme: light dark;
   --bg: light-dark(#f3f7f8, #0a171c);
@@ -20,7 +20,7 @@
 }
 * { box-sizing: border-box; min-width: 0; }
 body { margin: 0; background: var(--bg); color: var(--ink); font: 15.5px/1.55 Inter, system-ui, sans-serif; }
-h1, h2, h3 { font-family: Unbounded, Inter, sans-serif; line-height: 1.15; margin: 0; font-weight: 600; }
+h1, h2, h3 { font-family: "Inter Tight", Inter, sans-serif; line-height: 1.15; margin: 0; font-weight: 600; }
 a { color: var(--teal); }
 :focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
 svg { flex: none; }
@@ -36,7 +36,7 @@ header.top {
 .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--ink); flex: none; margin-right: auto; }
 .brand b, .brand small { white-space: nowrap; }
 .brand img { width: 38px; height: 38px; border-radius: 10px; object-fit: cover; }
-.brand b { display: block; font-family: Unbounded, Inter, sans-serif; font-size: 14px; font-weight: 600; }
+.brand b { display: block; font-family: "Inter Tight", Inter, sans-serif; font-size: 14px; font-weight: 600; }
 .brand small { display: block; color: var(--soft); font-size: 12px; margin-top: -2px; }
 /* The menu never overlaps: items that do not fit move into the "More" dropdown (config.js fitNav). Only if even that
    is too wide, labels turn into icons (.compact; the current page keeps its label) and the menu scrolls sideways. */
@@ -140,7 +140,7 @@ a > .mn { min-width: 20px; height: 20px; padding: 0 6px; border-radius: 10px; ba
   box-shadow: var(--shadow); color: #13232b;
 }
 .next-dl .k { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: #5a6c74; font-weight: 600; }
-.next-dl .n { font-family: Unbounded, Inter, sans-serif; font-size: 34px; font-weight: 700; color: #0b5f78; line-height: 1.1; }
+.next-dl .n { font-family: "Inter Tight", Inter, sans-serif; font-size: 34px; font-weight: 700; color: #0b5f78; line-height: 1.1; }
 .next-dl .n small { font-size: 15px; font-weight: 500; }
 .next-dl .u { font-weight: 600; }
 .next-dl.urgent .n { color: #a3202c; }
@@ -186,7 +186,7 @@ a.card.stat:hover { transform: translateY(-2px); border-color: color-mix(in srgb
 .stat .ic.green { background: var(--greenbg); color: var(--green); }
 .stat .ic.red { background: var(--redbg); color: var(--red); }
 .stat .k { font-size: 12.5px; color: var(--soft); font-weight: 600; text-transform: uppercase; letter-spacing: .05em; }
-.stat .v { font-family: Unbounded, Inter, sans-serif; font-size: 24px; font-weight: 700; line-height: 1.2; }
+.stat .v { font-family: "Inter Tight", Inter, sans-serif; font-size: 24px; font-weight: 700; line-height: 1.2; }
 .stat .v small { font-size: 13px; color: var(--soft); font-weight: 500; font-family: Inter, sans-serif; }
 .meter { height: 6px; border-radius: 6px; background: var(--tealbg); margin-top: 7px; overflow: hidden; }
 .meter i { display: block; height: 100%; border-radius: 6px; background: linear-gradient(90deg, var(--teal), var(--gold)); }
@@ -295,7 +295,7 @@ td select { padding: 6px 8px; width: auto; }
 .dl-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
 .dl-list li { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; }
 .dl-date { text-align: center; min-width: 48px; background: var(--tealbg); border-radius: 10px; padding: 4px 6px; color: var(--teal); }
-.dl-date b { display: block; font-family: Unbounded, Inter, sans-serif; font-size: 18px; line-height: 1.1; }
+.dl-date b { display: block; font-family: "Inter Tight", Inter, sans-serif; font-size: 18px; line-height: 1.1; }
 .dl-date small { font-size: 11px; text-transform: uppercase; font-weight: 700; }
 
 /* ---------- Dialog ---------- */
@@ -472,7 +472,7 @@ a.card.stat:hover { box-shadow: 0 10px 28px rgba(10, 40, 50, .12); }
 .oc-row.exp { opacity: .6; }
 .oc-main b { display: block; }
 .oc-main small { display: block; }
-.oc-score { display: flex; align-items: center; gap: 8px; font-family: Unbounded, Inter, sans-serif; }
+.oc-score { display: flex; align-items: center; gap: 8px; font-family: "Inter Tight", Inter, sans-serif; }
 .oc-lvl { background: var(--tealbg); color: var(--teal); border-radius: 999px; padding: 2px 9px; font: 700 12px Inter, sans-serif; }
 @media (max-width: 560px) {
   .oc-row { grid-template-columns: 1fr auto; }
@@ -670,7 +670,7 @@ dialog.ask-form { text-align: left; width: min(460px, calc(100vw - 32px)); }
 /* Dashboard: universities card (staff) */
 .db-uni-k { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 12px; }
 .db-uni-k a { display: grid; gap: 2px; padding: 12px 14px; border-radius: 14px; background: var(--tealbg); color: var(--teal); text-decoration: none; }
-.db-uni-k a b { font: 700 22px/1.1 Unbounded, Inter, sans-serif; }
+.db-uni-k a b { font: 700 22px/1.1 "Inter Tight", Inter, sans-serif; }
 .db-uni-k a small { font-size: 12.5px; font-weight: 600; }
 .db-uni-k a.warn { background: var(--goldbg); color: #b97a00; }
 .db-uni-k a.ok { background: var(--greenbg); color: var(--green); }
@@ -793,7 +793,7 @@ aside.side { display: none; }
   }
   .sd-brand { display: flex; align-items: center; gap: 10px; padding: 2px 8px 16px; text-decoration: none; color: var(--sd-ink); }
   .sd-brand img { width: 36px; height: 36px; border-radius: 10px; object-fit: cover; }
-  .sd-brand b { display: block; font-family: Unbounded, Inter, sans-serif; font-size: 14px; font-weight: 600; }
+  .sd-brand b { display: block; font-family: "Inter Tight", Inter, sans-serif; font-size: 14px; font-weight: 600; }
   .sd-brand small { display: block; color: var(--sd-soft); font-size: 12px; margin-top: -2px; }
   .sd-pin { display: grid; gap: 2px; padding-bottom: 10px; margin-bottom: 6px; border-bottom: 1px solid var(--sd-line); }
   .sd-a {
@@ -826,3 +826,73 @@ aside.side { display: none; }
   .sd-sub > a.sd-a svg { display: none; }
   .sd-sub > a.sd-a.on::before { left: -38px; }
 }
+
+/* ===== Direction A "light & amber" for the portal (Dec 2026, same palette as the website's redesign) =====
+   Ivory ground, deep navy ink, ONE accent (amber); headings in Inter Tight (covers every Karakalpak letter).
+   Dark mode keeps following the device. The old portal look is on branch archive/design-v1-before-redesign. */
+:root {
+  --bg: light-dark(#f6f5f1, #0c1a20);
+  --card: light-dark(#ffffff, #10232a);
+  --ink: light-dark(#0e1b24, #e9f1f3);
+  --soft: light-dark(#4a5760, #a9bcc3);
+  --line: light-dark(#e2e0d8, #22373f);
+  --teal: light-dark(#0f5c6e, #5ec3d6);
+  --teal-dark: light-dark(#0b4655, #8bd6e4);
+  --tealbg: light-dark(#ecebe4, #11262e);
+  --navy: light-dark(#0e1b24, #f2b230);       /* filled things (buttons, the open page): navy in light, amber in dark */
+  --navy-ink: light-dark(#ffffff, #0e1b24);
+  --navy-hover: light-dark(#23333d, #f5c04f);
+  --gold: #f2b230; --amber: #f2b230;
+  --goldbg: light-dark(#fbf0d4, #33290f);
+  --shadow: 0 1px 2px rgba(14, 27, 36, .04), 0 10px 28px -20px rgba(14, 27, 36, .38);
+  --r: 18px;
+}
+h1, h2, h3, .stat .v { font-family: "Inter Tight", Inter, sans-serif; letter-spacing: -.02em; }
+h1, h2 { font-weight: 800; }
+h3 { font-weight: 700; }
+/* header */
+header.top { background: color-mix(in srgb, var(--bg) 92%, transparent); }
+.brand b { font-family: "Inter Tight", Inter, sans-serif; font-weight: 800; letter-spacing: -.01em; }
+.tabs a { color: var(--ink); opacity: .78; }
+.tabs a:hover { background: var(--tealbg); color: var(--ink); opacity: 1; }
+.tabs a.active { background: var(--navy); color: var(--navy-ink); opacity: 1; }
+.tabs a.active svg { color: var(--amber); }
+@supports (color: light-dark(#000, #fff)) { .tabs a.active svg { color: light-dark(#f2b230, #0e1b24); } }
+.nav-more-btn { color: var(--ink); }
+.nav-more-btn:hover, .nav-more-btn[aria-expanded="true"] { background: var(--tealbg); color: var(--ink); }
+.nav-more-pop a:hover, .nav-more-pop a:focus-visible { background: var(--tealbg); color: var(--ink); }
+.nav-more-pop a svg { color: var(--soft); }
+.avatar { background: #0e1b24; color: #f2b230; }
+/* buttons, chips, fields */
+.btn { background: var(--navy); color: var(--navy-ink); border-radius: 12px; }
+.btn:hover { background: var(--navy-hover); }
+.btn.ghost { background: transparent; color: var(--ink); border: 1.5px solid var(--line); }
+.btn.ghost:hover { background: var(--card); border-color: var(--ink); }
+.btn.gold { background: var(--amber); color: #0e1b24; }
+.btn.gold:hover { background: #f5c04f; }
+.btn.danger { background: transparent; color: var(--red); }
+.chip.on { background: var(--navy); border-color: var(--navy); color: var(--navy-ink); }
+input, select, textarea { border-radius: 12px; }
+input:focus, select:focus, textarea:focus { border-color: var(--ink); box-shadow: 0 0 0 3px color-mix(in srgb, var(--amber) 35%, transparent); }
+/* cards and tables */
+.card { border-radius: var(--r); }
+.card-h h2 .ic { color: var(--soft); }
+th { color: var(--soft); border-bottom-color: var(--line); }
+/* dashboard welcome band: calm ivory instead of the sky gradient */
+.hero { background: var(--bg); color: var(--ink); border-bottom: 1px solid var(--line); }
+@media (prefers-color-scheme: dark) { .hero { background: var(--bg); color: var(--ink); } }
+.next-dl { background: var(--card); color: var(--ink); border: 1px solid var(--line); border-left: 4px solid var(--amber); }
+.meter i { background: linear-gradient(90deg, var(--teal), var(--amber)); }
+/* login picture: navy instead of teal over the school photo */
+.login-art { background: linear-gradient(180deg, rgba(14, 27, 36, .30), rgba(14, 27, 36, .92)), url(/photos/school.webp) center / cover; }
+.login-art li span { background: rgba(242, 178, 48, .22); color: #f2b230; }
+/* phone: bottom bar and menu sheet */
+@media (max-width: 760px) {
+  .tabbar { background: color-mix(in srgb, var(--card) 96%, transparent); }
+  .tabbar .on { color: var(--ink); }
+  .tabbar .on svg { background: var(--navy); color: var(--navy-ink); }
+}
+.sheet-ic { background: var(--tealbg); color: var(--ink); }
+.sheet-grid a:hover, .sheet-grid a.on { background: var(--tealbg); color: var(--ink); }
+.sheet-grid a.on .sheet-ic { background: var(--navy); color: var(--navy-ink); }
+.sheet-g summary svg { color: var(--soft); }

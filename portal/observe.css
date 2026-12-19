@@ -36,7 +36,7 @@
 
 .ob-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(9.5em, 1fr)); border-top: 2px solid var(--ink); border-bottom: 1px solid var(--line); margin: 16px 0 20px; }
 .ob-stats div { padding: 12px 14px 12px 0; }
-.ob-stats b { display: block; font: 600 clamp(26px, 3.4vw, 36px)/1.05 Unbounded, Inter, sans-serif; font-variant-numeric: tabular-nums; }
+.ob-stats b { display: block; font: 600 clamp(26px, 3.4vw, 36px)/1.05 "Inter Tight", Inter, sans-serif; font-variant-numeric: tabular-nums; }
 .ob-stats span { font-size: 13px; color: var(--soft); }
 
 .ob-scroll { overflow-x: auto; }
@@ -88,7 +88,7 @@
 .ob-tot { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr)); gap: 14px; margin-top: 8px; }
 .ob-tot > div { display: grid; gap: 2px; }
 .ob-tot label { margin: 0; }
-.ob-tot output { font: 600 22px Unbounded, Inter, sans-serif; font-variant-numeric: tabular-nums; }
+.ob-tot output { font: 600 22px "Inter Tight", Inter, sans-serif; font-variant-numeric: tabular-nums; }
 .ob-tot .off output { color: var(--soft); font: 500 14px Inter, sans-serif; padding: 6px 0; }
 .ob-tot input[type=range] { padding: 0; border: 0; height: 32px; accent-color: var(--teal); box-shadow: none; }
 .ob-link { background: none; border: 0; color: var(--teal); font: 600 13px Inter, sans-serif; cursor: pointer; justify-self: start; padding: 4px 0; }
@@ -99,7 +99,7 @@
   background: color-mix(in srgb, var(--card) 94%, transparent); backdrop-filter: blur(6px); border: 1px solid var(--line); border-top: 2px solid var(--ink);
   border-radius: 12px 12px 0 0; padding: 10px 16px calc(10px + env(safe-area-inset-bottom, 0px)); box-shadow: var(--shadow); }
 .ob-sum-v { display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: baseline; }
-.ob-sum-v strong { font: 600 24px Unbounded, Inter, sans-serif; font-variant-numeric: tabular-nums; }
+.ob-sum-v strong { font: 600 24px "Inter Tight", Inter, sans-serif; font-variant-numeric: tabular-nums; }
 .ob-sum-v small { flex-basis: 100%; }
 .ob-acts { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 10px; }
 .ob-sum .ob-acts { margin: 0; }
@@ -114,7 +114,7 @@
 .ob-hd { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; align-items: flex-end; }
 .ob-hd p { margin: 4px 0; }
 .ob-big-w { text-align: right; }
-.ob-big { font: 600 clamp(40px, 6vw, 60px)/1 Unbounded, Inter, sans-serif; letter-spacing: -.02em; font-variant-numeric: tabular-nums; margin-bottom: 6px; }
+.ob-big { font: 600 clamp(40px, 6vw, 60px)/1 "Inter Tight", Inter, sans-serif; letter-spacing: -.02em; font-variant-numeric: tabular-nums; margin-bottom: 6px; }
 .ob-fig { position: relative; height: 210px; margin-top: 6px; }
 .ob-fig svg { position: absolute; inset: 0; width: 100%; height: 100%; }
 .ob-fig text { font: 12.5px Inter, sans-serif; fill: var(--soft); paint-order: stroke; stroke: var(--card); stroke-width: 4px; }
@@ -168,7 +168,7 @@
 .ob-tt-h select { padding: 7px 10px; font-size: 14px; }
 .ob-tt-list { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; scroll-snap-type: x proximity; scrollbar-width: thin; }
 .ob-tt-c { flex: none; scroll-snap-align: start; display: flex; flex-direction: column; align-items: flex-start; gap: 1px; min-width: 132px; max-width: 170px; text-align: left; background: var(--card); border: 1.5px solid var(--line); border-radius: 12px; padding: 8px 11px; cursor: pointer; color: var(--ink); font: inherit; }
-.ob-tt-c b { font: 600 15px Unbounded, Inter, sans-serif; color: var(--teal); }
+.ob-tt-c b { font: 600 15px "Inter Tight", Inter, sans-serif; color: var(--teal); }
 .ob-tt-c span { font-size: 13px; font-weight: 600; }
 .ob-tt-c small { font-size: 12px; color: var(--soft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
 .ob-tt-c:hover, .ob-tt-c.on { border-color: var(--teal); box-shadow: 0 0 0 3px var(--tealbg); }
@@ -221,7 +221,7 @@
 .ob-goal-partly .ob-goal-dot { background: var(--gold); }
 .ob-goal-not_yet .ob-goal-dot { background: #c8452f; }
 .ob-mygoal { border-left: 5px solid var(--gold); }
-.ob-goal-big { font: 600 clamp(17px, 2.2vw, 21px)/1.35 Unbounded, Inter, sans-serif; margin: 6px 0; }
+.ob-goal-big { font: 600 clamp(17px, 2.2vw, 21px)/1.35 "Inter Tight", Inter, sans-serif; margin: 6px 0; }
 
 /* self-rating + comparisons */
 .ob-ind-s { padding: 8px 0; }
@@ -235,7 +235,7 @@
 .ob-diff2 { background: var(--redbg); color: var(--red); }
 .ob-diffn { color: var(--soft); }
 .ob-agree { font-size: 15px; margin: 2px 0 10px; }
-.ob-agree b { font: 600 20px Unbounded, Inter, sans-serif; color: var(--teal); }
+.ob-agree b { font: 600 20px "Inter Tight", Inter, sans-serif; color: var(--teal); }
 .ob-stats-s { margin: 10px 0 12px; }
 .ob-stats-s b { font-size: clamp(22px, 3vw, 28px); }
 
@@ -248,7 +248,7 @@
 
 /* plan */
 .ob-cov { display: flex; align-items: baseline; gap: 6px; flex-wrap: wrap; margin-top: 4px; }
-.ob-cov b { font: 600 clamp(34px, 5vw, 46px)/1 Unbounded, Inter, sans-serif; color: var(--teal); }
+.ob-cov b { font: 600 clamp(34px, 5vw, 46px)/1 "Inter Tight", Inter, sans-serif; color: var(--teal); }
 .ob-cov span { font-size: 20px; color: var(--soft); font-weight: 600; }
 .ob-cov small { flex-basis: 100%; }
 .ob-bar-big { height: 14px; margin-top: 8px; display: block; }
@@ -269,7 +269,7 @@
 .ob-pit.done { border-left-color: var(--green); opacity: .8; }
 .ob-pit.missed { border-left-color: #c8452f; }
 .ob-pit-t { display: flex; flex-direction: column; align-items: center; line-height: 1.1; }
-.ob-pit-t b { font: 600 18px Unbounded, Inter, sans-serif; }
+.ob-pit-t b { font: 600 18px "Inter Tight", Inter, sans-serif; }
 .ob-pit-t small { font-size: 11px; color: var(--soft); }
 .ob-pit-m { display: flex; flex-direction: column; }
 .ob-pit .ob-acts { margin: 0; flex-wrap: nowrap; }
@@ -334,7 +334,7 @@
 .oa-promo[hidden] { display: none; }
 .oa-promo img { border-radius: 11px; box-shadow: 0 4px 12px rgba(11, 95, 120, .28); }
 .oa-promo p { margin: 0; display: flex; flex-direction: column; min-width: 0; }
-.oa-promo p b { font: 600 15px Unbounded, Inter, sans-serif; }
+.oa-promo p b { font: 600 15px "Inter Tight", Inter, sans-serif; }
 .oa-promo p span { font-size: 13.5px; color: var(--soft); }
 .oa-x { display: inline-grid; place-items: center; width: 32px; height: 32px; border: 0; border-radius: 50%; background: transparent; color: var(--soft); cursor: pointer; }
 .oa-x:hover { background: color-mix(in srgb, var(--ink) 9%, transparent); color: var(--ink); }
@@ -342,7 +342,7 @@
 .oa-dlg { width: min(440px, 94vw); overflow: hidden; }
 .oa-hero { position: relative; text-align: center; color: #fff; padding: 30px 24px 22px; background: radial-gradient(120% 90% at 20% 0%, #14899c 0%, #0b5f78 55%, #083f52 100%); }
 .oa-hero img { border-radius: 21px; box-shadow: 0 12px 30px rgba(0, 0, 0, .35), 0 0 0 1px rgba(255, 255, 255, .16); animation: oa-pop .5s cubic-bezier(.2, 1.4, .4, 1) both; }
-.oa-hero h2 { font: 600 21px Unbounded, Inter, sans-serif; margin: 14px 0 6px; color: #fff; }
+.oa-hero h2 { font: 600 21px "Inter Tight", Inter, sans-serif; margin: 14px 0 6px; color: #fff; }
 .oa-hero p { margin: 0 auto; max-width: 320px; font-size: 14.5px; line-height: 1.45; color: rgba(255, 255, 255, .86); }
 .oa-hero .oa-x { position: absolute; top: 10px; right: 10px; color: rgba(255, 255, 255, .85); }
 .oa-hero .oa-x:hover { background: rgba(255, 255, 255, .16); color: #fff; }

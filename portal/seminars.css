@@ -11,7 +11,7 @@
 .sem-tabs a { padding: 10px 0; min-height: 44px; color: var(--soft); text-decoration: none; font-weight: 600; border-bottom: 3px solid transparent; margin-bottom: -1px; }
 .sem-tabs a.on { color: var(--teal); border-color: var(--teal); }
 .sem-day { flex: none; width: 54px; text-align: center; border-radius: 10px; background: var(--tealbg); color: var(--teal); padding: 7px 0 6px; line-height: 1.15; }
-.sem-day b { display: block; font: 600 20px Unbounded, Inter, sans-serif; }
+.sem-day b { display: block; font: 600 20px "Inter Tight", Inter, sans-serif; }
 .sem-day span { font-size: 12.5px; font-weight: 600; }
 .sem-next { display: flex; align-items: center; gap: 20px; flex-wrap: wrap; margin-bottom: 20px; }
 .sem-next-t { flex: 1 1 260px; min-width: 0; }
@@ -40,7 +40,7 @@ p.sem-bs { justify-content: flex-start; margin-top: 10px; }
 .sem-b-off { background: var(--redbg); color: light-dark(#a3202c, #f08f97); }
 .sem-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr)); gap: 14px; margin-bottom: 12px; }
 .sem-stats .card { display: flex; flex-direction: column; gap: 6px; color: inherit; text-decoration: none; }
-.sem-stats b { font: 600 32px/1.2 Unbounded, Inter, sans-serif; }
+.sem-stats b { font: 600 32px/1.2 "Inter Tight", Inter, sans-serif; }
 .sem-stats b.sem-date { font-size: 20px; line-height: 38px; }
 .sem-stats b small { color: var(--soft); font-size: 20px; }
 .sem-stats span { color: var(--soft); font-size: 14px; }
@@ -69,7 +69,7 @@ a.card .sem-date { color: var(--teal); }
 .sem-page a.fc-open { text-decoration: none; color: inherit; }
 #semFiles { display: grid; gap: 8px; }
 .sem-big { margin: 0; color: var(--soft); }
-.sem-big b { font: 600 38px/1 Unbounded, Inter, sans-serif; color: var(--ink); }
+.sem-big b { font: 600 38px/1 "Inter Tight", Inter, sans-serif; color: var(--ink); }
 #semPeople { max-height: 560px; overflow-y: auto; }
 .sem-person { display: flex; width: 100%; justify-content: space-between; align-items: center; gap: 10px; min-height: 52px; padding: 6px 4px; border: 0; border-bottom: 1px solid var(--line); background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
 .sem-person > span:first-child { min-width: 0; }

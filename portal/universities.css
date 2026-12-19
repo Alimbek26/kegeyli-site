@@ -11,7 +11,7 @@
 .un-top h3 { display: flex; align-items: center; gap: 8px; margin: 0 0 12px; font-size: 15px; color: var(--soft); }
 .un-bal { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
 .un-bal div { display: grid; justify-items: center; padding: 10px 6px; border-radius: 12px; }
-.un-bal b { font-size: 24px; font-family: Unbounded, Inter, sans-serif; }
+.un-bal b { font-size: 24px; font-family: "Inter Tight", Inter, sans-serif; }
 .un-bal span { font-size: 12.5px; font-weight: 600; }
 .un-bal-reach { background: var(--redbg); color: var(--red); }
 .un-bal-match { background: var(--tealbg); color: var(--teal); }

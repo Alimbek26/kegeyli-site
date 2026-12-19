@@ -41,7 +41,7 @@
 .tp-bar.low i { background: var(--gold); }
 
 .tp-ring { position: relative; display: grid; place-items: center; flex: none; }
-.tp-ring b { position: absolute; font-family: Unbounded, Inter, sans-serif; font-size: 13px; font-weight: 600; }
+.tp-ring b { position: absolute; font-family: "Inter Tight", Inter, sans-serif; font-size: 13px; font-weight: 600; }
 .tp-ring.big b { font-size: 24px; }
 .tp-ring svg { display: block; }
 
@@ -113,14 +113,14 @@ body.tp-playing main.tp-page { max-width: 760px; }
 /* ---------- my results ---------- */
 .tp-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
 .tp-tile { padding: 16px; text-align: center; }
-.tp-tile b { display: block; font-family: Unbounded, Inter, sans-serif; font-size: 24px; }
+.tp-tile b { display: block; font-family: "Inter Tight", Inter, sans-serif; font-size: 24px; }
 .tp-tile small { color: var(--soft); font-size: 12.5px; }
 .tp-row { display: flex; gap: 12px; align-items: center; padding: 11px 0; border-bottom: 1px solid var(--line); color: inherit; text-decoration: none; }
 .tp-row:last-child { border-bottom: 0; }
 .tp-row > span:first-child { flex: 1; display: flex; flex-direction: column; gap: 3px; min-width: 0; }
 .tp-row .tp-bar { max-width: 260px; margin-top: 3px; }
 a.tp-hist:hover b { color: var(--teal); }
-.tp-sc { font-family: Unbounded, Inter, sans-serif; font-size: 14px; font-weight: 600; padding: 4px 11px; border-radius: 999px; white-space: nowrap; }
+.tp-sc { font-family: "Inter Tight", Inter, sans-serif; font-size: 14px; font-weight: 600; padding: 4px 11px; border-radius: 999px; white-space: nowrap; }
 .tp-sc.ok { background: var(--greenbg); color: var(--green); }
 .tp-sc.mid { background: var(--goldbg); color: #a06a00; }
 .tp-sc.low { background: var(--redbg); color: var(--red); }

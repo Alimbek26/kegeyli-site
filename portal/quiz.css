@@ -11,7 +11,7 @@
 .qc-meta { display: flex; flex-wrap: wrap; gap: 6px 14px; color: var(--soft); font-size: 13.5px; }
 .qc-meta span { display: inline-flex; align-items: center; gap: 5px; }
 .qc-stats { display: flex; gap: 22px; padding: 10px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
-.qc-stats b { display: block; font-family: Unbounded, Inter, sans-serif; font-size: 19px; }
+.qc-stats b { display: block; font-family: "Inter Tight", Inter, sans-serif; font-size: 19px; }
 .qc-stats small { color: var(--soft); font-size: 12px; }
 .qc-act { margin-top: auto; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; padding-top: 4px; }
 .state { font-size: 12px; font-weight: 700; padding: 3px 10px; border-radius: 999px; background: var(--line); color: var(--soft); }
@@ -55,7 +55,7 @@
 .check { display: flex; gap: 10px; align-items: center; font-size: 14px; color: var(--ink); font-weight: 500; cursor: pointer; }
 .check input { width: 18px; height: 18px; accent-color: var(--teal); }
 .summary { display: flex; gap: 24px; margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--line); }
-.summary b { display: block; font-family: Unbounded, Inter, sans-serif; font-size: 20px; }
+.summary b { display: block; font-family: "Inter Tight", Inter, sans-serif; font-size: 20px; }
 .summary small { color: var(--soft); font-size: 12px; }
 .notice-bar { display: flex; gap: 10px; align-items: flex-start; background: var(--goldbg); border-radius: 12px; padding: 12px 14px; margin-bottom: 16px; font-size: 14px; }
 
@@ -70,7 +70,7 @@
 .take-bar h1 { font-size: 16px; font-family: Inter, sans-serif; font-weight: 700; margin-right: auto; }
 .take-bar .prog { height: 4px; background: var(--line); }
 .take-bar .prog i { display: block; height: 100%; background: var(--teal); transition: width .3s; }
-.timer { font-family: Unbounded, Inter, sans-serif; font-weight: 700; font-size: 17px; padding: 6px 12px; border-radius: 10px; background: var(--tealbg); color: var(--teal); display: flex; align-items: center; gap: 6px; font-variant-numeric: tabular-nums; }
+.timer { font-family: "Inter Tight", Inter, sans-serif; font-weight: 700; font-size: 17px; padding: 6px 12px; border-radius: 10px; background: var(--tealbg); color: var(--teal); display: flex; align-items: center; gap: 6px; font-variant-numeric: tabular-nums; }
 .timer.warn { background: var(--goldbg); color: #a06a00; }
 .timer.danger { background: var(--redbg); color: var(--red); animation: pulse 1s infinite; }
 @keyframes pulse { 50% { opacity: .6; } }
@@ -94,7 +94,7 @@
 .result { text-align: center; padding: 40px 24px; }
 .ring { width: 150px; height: 150px; margin: 0 auto 18px; border-radius: 50%; display: grid; place-items: center; }
 .ring div { width: 118px; height: 118px; border-radius: 50%; background: var(--card); display: grid; place-items: center; }
-.ring b { font-family: Unbounded, Inter, sans-serif; font-size: 32px; }
+.ring b { font-family: "Inter Tight", Inter, sans-serif; font-size: 32px; }
 .intro { text-align: center; padding: 36px 24px; }
 .intro .big { width: 64px; height: 64px; border-radius: 18px; background: var(--tealbg); color: var(--teal); display: grid; place-items: center; margin: 0 auto 14px; }
 .intro ul { list-style: none; padding: 0; margin: 18px auto; display: grid; gap: 8px; max-width: 360px; text-align: left; }
