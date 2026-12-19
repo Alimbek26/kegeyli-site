@@ -2,18 +2,25 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-19 (37): Question bank: the local AI proposes keys for questions without one
+- In the bank's "No key" view, every question without a key now shows what the AI computers chose: "2 models both chose B" (green), "One model chose B: check it yourself", "The models disagree", "The AI is solving it…", or why it was not sent (a picture or reading text; AI solving switched off). Each model's reasoning opens under its line.
+- A teacher of the subject presses "Use B as the key": the key is written and the question stays waiting for a check; it is approved as usual, so a key from the AI never reaches a test without a person.
+- An admin chooses 1 or 2 computer models in the box at the top of the "No key" view (Settings). Saving also sends the questions without a key that are already in the bank; new ones are sent when they are saved, and again when their text or options change. Phone models cannot solve. Questions with a picture or a reading text are not sent (the computer only gets the question and its 4 options).
+- These proposals never appear in the AI check "Open" list, the daily notice or the "No answer" filter.
+- Database: `portal/sql/143-ai-solve-no-key.sql` (columns `qb_ai_settings.solve_models/solve_tokens`; functions `qb_ai_solve_set`, `qb_ai_solve_info`, `qb_ai_suggest`, `qb_key_from_ai`, `qb_ai_solve_queue`; trigger `qb_ai_solve_auto`; changes `qb_ai_jobs_need_key`/`qb_key_gone` of 139 and, in place, `qb_ai_open`/`qb_ai_list`). Re-run 143 after 135, 136 or 139. The bridge program on the computers is unchanged.
+- Files: `portal/bank.js` (`suggest`, `solveBox`), `bank-i18n.js` (labels `qb_sg_*`, `qb_sv_*`, `qb_e_haskey`), `bank.css` (`qb-sg-`, `qb-sv-`); bank versions raised together (`?v=20261219sz`).
+- **How to check:** Sorawlar banki → "Giltsiz" → Settings: write `qwen3.5:9b` → Save ("N jobs sent"). When the MacBook has answered, the card shows the model's letter and the "… gilt bolsın" button. Tests: `sh portal/tests/run.sh` (`tests/rls/143-ai-solve-no-key.sql`), `python3 portal/tests/ui/check_bank.py`.
+
 ## 2026-12-19 (36): AI check: iPhone retired, its results removed
 - The owner stopped using the iPhone (the 1.5B phone model was too weak: it disagreed with the key on 34% of its questions). The computer `iphone16pro` was switched off (same as "Switch off" in the portal).
 - On the owner's request its 82 results (model `web:qwen2.5-1.5b`, none reviewed by a teacher) and its 82 finished jobs were deleted, after a copy was kept in `qb_ai_checks_web_backup` / `qb_ai_jobs_web_backup` (no grants, RLS on, not shown anywhere; copy rows back to undo). "Needs a person" went from 50 to 10.
 - The 78 questions that only the phone had looked at (2 were already checked or queued) were queued for qwen3.5:9b on the MacBook as batch `iphone-recheck`, so real key problems still come back to the list.
 - No code change. **How to check:** AI check → the iPhone is gone from the computers, the open count is about 10, and the queue of qwen3.5:9b shows the extra waiting work.
-
 ## 2026-12-19 (35): AI check: the model no longer forgets the question while thinking
 - Ollama gives a model a working memory (context) of only 4096 tokens unless told otherwise (`ollama ps` showed CONTEXT 4096). A typical MacBook answer was ~6,500 tokens, so Ollama dropped the start of the text, the question itself, and the model went on thinking without it. On 19 Dec, 9 of the MacBook's 62 checks gave no answer and all 9 ran to the full thinking limit.
 - Bridge 2.3 asks every question with the same working memory of 20,480 tokens (`num_ctx`; always the same number, because a different one makes Ollama load the model again). If a thinking limit would not fit next to the question, it is cut to what fits (written in bridge.log). A computer short of memory can set a smaller `num_ctx` in its `bridge_config.json`. Costs roughly 2-3 GB more memory with qwen3.5:9b.
 - Live view: the model line now also shows its working memory ("working memory 20,480 tokens"; red below 8,192 = an old bridge). Label `qb_ail_ctx`, `bank-ai-live.js`/`bank-i18n.js` versions `?v=20261219cx`.
 - **How to check:** after updating the bridge, `ollama ps` shows CONTEXT 20480 while it solves, and in the AI check results fewer questions end with "no answer". Tests: `python3 _src/tools/ai-bridge/test_bridge.py`, `python3 portal/tests/ui/check_bank_ai.py`.
-
 ## 2026-12-19 (34): AI check: live view of each computer while it solves
 - Under each computer in AI check (admins): while it solves, a panel shows the question number and subject, the model, whether it is still thinking or already writing the answer, the time so far, a bar of tokens used out of the thinking limit (red from 85%, with a warning that it may stop without an answer), speed, roughly when it would reach the limit, and the last lines the model wrote (follows the writing; scroll up to stop following).
 - Below that, the computer's memory: RAM used / total (red from 90%), swap (red when it grew in the last 30 s = memory full), each model Ollama holds with how much of it is on the GPU (gold when part runs on the CPU), and the CPU load. A Mac does not give the GPU busy % without an administrator password, so it is not shown.
@@ -22,7 +29,6 @@ Newest first. Each entry: what changed, and how to check it yourself.
 - Bridge 2.2 (`_src/tools/ai-bridge/qb_bridge.py`): `sys_now()` (macOS `vm_stat` = Activity Monitor "Memory Used", `vm.swapusage`; Linux `/proc/meminfo`; Windows RAM only; Ollama `/api/ps`), `live_loop()`; a pause read from the live answer stops at once. Update a computer: copy the new file, then Restart in the portal.
 - Files: `portal/bank-ai-live.js` (new, `AIL`), `bank-ai.js` (box in each computer card), `bank-i18n.js` (`qb_ail_*`), `bank.css` (`qb-ail-`); versions `?v=20261219lv`.
 - **How to check:** unpause a computer with work waiting and open AI check: within a few seconds a green dot and "Now solving" appear under it and the bar grows every second. Tests: `python3 _src/tools/ai-bridge/test_bridge.py`, `python3 portal/tests/ui/check_bank_ai.py`.
-
 ## 2026-12-19 (33): AI check computers work on 1 question at a time
 - On the 16 GB MacBook, Ollama was set to keep 3 answers going at once (`OLLAMA_NUM_PARALLEL=3`). Together with the model this filled the memory (yellow/red pressure, swap): answers took 3-15 minutes and several ran out of their thinking limit with no answer.
 - The installers now set Ollama to 1 at a time: `install-mac.sh` (`OLLAMA_NUM_PARALLEL=1`, also set at once with `launchctl setenv`) and `install-windows.bat` (`PAR=1`, was 2). The bridge's own default is now 1 job at a time too (the portal setting still wins); the MacBook's portal setting was changed to 1 the same evening.
@@ -36,7 +42,6 @@ Newest first. Each entry: what changed, and how to check it yourself.
 - Bridge 2.1 (`_src/tools/ai-bridge/qb_bridge.py`): asks Ollama in streamed mode so it can stop between two words; rests while paused; throws away inbox jobs not in `held`. Older bridges keep working with 141 but do not stop at once: copy the new `qb_bridge.py` into the bridge folder on each computer, then press Restart in the portal.
 - Files: `portal/bank-ai.js`, `bank-i18n.js` (`qb_ai_cancel_q` reworded), versions `?v=20261219st`.
 - **How to check:** with a computer solving, press Pause: within ~20 s its log says "stopped: paused from the portal" and `ollama ps` shows nothing working; the queue shows its jobs as waiting again. Tests: `python3 _src/tools/ai-bridge/test_bridge.py`, `python3 portal/tests/ui/check_bank_ai.py`.
-
 ## 2026-12-19 (31): Broken-question finder skips questions without a key
 - A question saved with "No answer key yet" no longer shows in AI check → "Text problems" with the reason "key". It already has its own "No key" list in the bank, and loading key-less booklets would otherwise bury the really broken questions. A key outside A–D is still a problem, and other problems of a key-less question (same options, strange signs…) are still found.
 - Database: `portal/sql/140-text-check-no-key.sql` (changes one rule inside `qb_text_problems` of 137 in place, then works out the flags of key-less questions again). Re-run 140 after 137. No page change.
