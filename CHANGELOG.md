@@ -2,6 +2,14 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-19 (14): Paper tests: four additions to the cover of a booklet
+- A small QR code beside the booklet number (it holds the test number and the booklet number, `KQMB-…`; the sheet reader does not take it for an answer sheet).
+- A short type code under the number when the booklet has block subjects, e.g. "Tur: FM" = Physics + Maths (M, F, K, B, E, T, G, O, U, R, H), so booklets can be sorted at a glance.
+- Four boxes instead of two: surname, name, class, signature. On a booklet printed for a named student the surname and name are filled in.
+- A line at the foot: copying the booklet and handing it to others is forbidden.
+- Also for booklets of other schools. Page only, no database change; the answer sheet is not touched.
+- **How to check:** bank.html → Tests → a test → open a booklet: the cover shows the QR code, the type code and the four boxes.
+
 ## 2026-12-19 (13): Question bank: pictures and reading texts
 - **Picture:** a question can carry one picture (a drawing, a graph, a circuit). In the form of a question press "Súwret qosıw"; the browser makes it small first. It is shown under the question text in the bank, in the answer check, in the fix cards and in the printed booklet. Options that are pictures themselves (four drawings as A–D) are not covered yet. The student's list of mistakes does not show the picture yet.
 - **Reading text:** button "Tekstler" over the list of questions: a text is saved once (name, language, text up to 3,000 signs) and a question is tied to it in its form. In a test the text is printed first, under a heading like "13–16-sorawlar ushın tekst", and its questions stay together under it; the other questions are still mixed by chance. When a text is changed, its approved questions go back to be checked.
