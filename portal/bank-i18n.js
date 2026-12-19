@@ -383,4 +383,13 @@ Object.assign(TR, {
   qb_ai_w_on: L('Xabardı qosıw', 'Send these notices', 'Xabarni yoqish', 'Отправлять уведомления'),
   qb_ai_w_is: L('Toqtaw / tawsılıw xabarı: qosılǵan', 'Stop / finished notice: on', 'To‘xtash / tugash xabari: yoqilgan', 'Уведомление об остановке / окончании: вкл.'),
   qb_ai_w_no: L('Toqtaw / tawsılıw xabarı: óshik', 'Stop / finished notice: off', 'To‘xtash / tugash xabari: o‘chiq', 'Уведомление об остановке / окончании: выкл.'),
+  // automatic retry at the thinking limit (bank-ai.js, sql/134)
+  qb_ai_rt: L('Shekke jetkenlerdi qaytadan', 'Retry at the thinking limit', 'Chegaraga yetganlarni qaytadan', 'Повтор при пределе рассуждения'),
+  qb_ai_rt_p: L('Model pikirlew shegine jetip, juwapsız toqtasa, soraw bir ret 1,5 ese úlken shek penen (eń kóbi 32 000) gezekke óz-ózinen qaytadı. Ekinshi ret te jetpese, «Juwap bermedi» bóliminde qaladı.',
+    'When the model reaches its thinking limit without an answer, the question goes back into the queue by itself once, with a 1.5× higher limit (at most 32,000). If it runs out again, it stays under "No answer".',
+    'Model fikrlash chegarasiga yetib, javobsiz to‘xtasa, savol bir marta 1,5 baravar katta chegara bilan (ko‘pi bilan 32 000) navbatga o‘zi qaytadi. Ikkinchi marta ham yetmasa, «Javob bermadi» bo‘limida qoladi.',
+    'Если модель упёрлась в предел рассуждения без ответа, вопрос сам один раз возвращается в очередь с пределом в 1,5 раза больше (не более 32 000). Если снова не хватит, он остаётся в «Без ответа».'),
+  qb_ai_rt_on: L('Óz-ózinen qaytadan beriw', 'Retry by itself', 'O‘zi qaytadan berish', 'Повторять автоматически'),
+  qb_ai_rt_is: L('Qaytadan: qosılǵan, 24 saatta {n}', 'Retry: on, {n} in 24 h', 'Qaytadan: yoqilgan, 24 soatda {n}', 'Повтор: вкл., за 24 ч {n}'),
+  qb_ai_rt_no: L('Qaytadan: óshik', 'Retry: off', 'Qaytadan: o‘chiq', 'Повтор: выкл.'),
 });

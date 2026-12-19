@@ -2,6 +2,14 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-19 (23): Question bank, AI check: automatic retry at the thinking limit
+- When the model reaches its thinking limit without giving an answer, the question now goes back into the queue by itself ONCE, with a 1.5× higher limit (12,000 → 18,000; never more than 32,000). If it runs out again, it stays under "No answer" for a person, so nothing loops. A question that gave up far below its limit is not retried.
+- Any other new start of a question (automatic check after an edit, "Again without answer", "Retry failed") clears the mark, so a changed question gets its own retry again.
+- On by default; switch in "JI tekseriwi" → Queue → Automatic check → Settings ("Retry at the thinking limit"). The Automatic check box shows how many were sent back in the last 24 hours.
+- Phones (the iPhone light worker) are retried the same way. The bridge does not change: the database does it when the bridge reports the job done.
+- Database: `portal/sql/134-ai-retry.sql` (column `qb_ai_jobs.retried_at`, `qb_ai_settings.retry`, trigger `qb_ai_auto_retry` before update on `qb_ai_jobs`, `qb_ai_retry_set(on)`; replaces `qb_ai_overview` of 133: re-run 134 after 133). Security test `portal/tests/rls/134-ai-retry.sql` (15 checks).
+- Versions of the bank scripts raised together (`?v=20261219t`).
+- **How to check:** after a question stops at the limit, the queue's "waiting" goes up by one at once and the Automatic check box says "Retry: on, 1 in 24 h"; the question comes back with a bigger limit. Tests: `sh portal/tests/run.sh`, `python3 portal/tests/ui/check_bank_ai.py`.
 ## 2026-12-19 (22): Phone worker: a model too big for the phone is noticed
 - On iPhone a model too big for Safari closes the page while loading (white screen), and no message can be shown then. The phone page now writes a mark before the model loads and removes it when the load ends or the page is left normally. If the mark is still there when the page opens again, the page says which model was too big, chooses the smallest model by itself and marks the big one "too big for this phone" in the list. If even the smallest model crashed, it says the phone cannot run the worker. A model that later loads fine loses its mark.
 - Only `portal/ai-worker.js` / `ai-worker.css` (`?v=20261219b`); local saves `aw-loading`, `aw-toobig`. No database change.
