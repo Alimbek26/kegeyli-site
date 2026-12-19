@@ -2,6 +2,15 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-19 (32): Question bank: the local AI proposes keys for questions without one
+- In the bank's "No key" view, every question without a key now shows what the AI computers chose: "2 models both chose B" (green), "One model chose B: check it yourself", "The models disagree", "The AI is solving it…", or why it was not sent (a picture or reading text; AI solving switched off). Each model's reasoning opens under its line.
+- A teacher of the subject presses "Use B as the key": the key is written and the question stays waiting for a check; it is approved as usual, so a key from the AI never reaches a test without a person.
+- An admin chooses 1 or 2 computer models in the box at the top of the "No key" view (Settings). Saving also sends the questions without a key that are already in the bank; new ones are sent when they are saved, and again when their text or options change. Phone models cannot solve. Questions with a picture or a reading text are not sent (the computer only gets the question and its 4 options).
+- These proposals never appear in the AI check "Open" list, the daily notice or the "No answer" filter.
+- Database: `portal/sql/141-ai-solve-no-key.sql` (columns `qb_ai_settings.solve_models/solve_tokens`; functions `qb_ai_solve_set`, `qb_ai_solve_info`, `qb_ai_suggest`, `qb_key_from_ai`, `qb_ai_solve_queue`; trigger `qb_ai_solve_auto`; changes `qb_ai_jobs_need_key`/`qb_key_gone` of 139 and, in place, `qb_ai_open`/`qb_ai_list`). Re-run 141 after 135, 136 or 139. The bridge program on the computers is unchanged.
+- Files: `portal/bank.js` (`suggest`, `solveBox`), `bank-i18n.js` (labels `qb_sg_*`, `qb_sv_*`, `qb_e_haskey`), `bank.css` (`qb-sg-`, `qb-sv-`); bank versions raised together (`?v=20261219sv`).
+- **How to check:** Sorawlar banki → "Giltsiz" → Settings: write `qwen3.5:9b` → Save ("N jobs sent"). When the MacBook has answered, the card shows the model's letter and the "… gilt bolsın" button. Tests: `sh portal/tests/run.sh` (`tests/rls/141-ai-solve-no-key.sql`), `python3 portal/tests/ui/check_bank.py`.
+
 ## 2026-12-19 (31): Broken-question finder skips questions without a key
 - A question saved with "No answer key yet" no longer shows in AI check → "Text problems" with the reason "key". It already has its own "No key" list in the bank, and loading key-less booklets would otherwise bury the really broken questions. A key outside A–D is still a problem, and other problems of a key-less question (same options, strange signs…) are still found.
 - Database: `portal/sql/140-text-check-no-key.sql` (changes one rule inside `qb_text_problems` of 137 in place, then works out the flags of key-less questions again). Re-run 140 after 137. No page change.

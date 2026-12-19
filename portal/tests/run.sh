@@ -84,6 +84,7 @@ for i in 1 2; do $P -d kq_test -f "$SQL/138-ai-priority.sql" >/dev/null || { ech
 $P -d kq_test -c "create table if not exists public.qb_passages (id bigint generated always as identity primary key, subject text, lang text, title text, body text)" >/dev/null
 for i in 1 2; do $P -d kq_test -f "$SQL/139-dtm-no-key.sql" >/dev/null || { echo "FAILED in 139-dtm-no-key.sql (run $i)"; exit 1; }; done
 for i in 1 2; do $P -d kq_test -f "$SQL/140-text-check-no-key.sql" >/dev/null || { echo "FAILED in 140-text-check-no-key.sql (run $i)"; exit 1; }; done
+for i in 1 2; do $P -d kq_test -f "$SQL/141-ai-solve-no-key.sql" >/dev/null || { echo "FAILED in 141-ai-solve-no-key.sql (run $i)"; exit 1; }; done
 for i in 1 2; do $P -d kq_test -f "$SQL/80-tests-english-term2.sql" >/dev/null || { echo "FAILED in 80-tests-english-term2.sql (run $i)"; exit 1; }; done
 # 82 (absence requests in the portal) needs 01, 06, the notifications table and two parts of 29 (stubs-29.sql); telegram_links is from 20
 $P -d kq_test -c "create table if not exists public.telegram_links (profile_id uuid primary key, chat_id bigint not null unique, username text, linked_at timestamptz not null default now())" >/dev/null

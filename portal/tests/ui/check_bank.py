@@ -29,6 +29,10 @@ window.__RPCFN = {
   qb_save: (a) => { const v = { topic_id: a.p_topic, lang: a.p_lang, prompt: a.p_prompt, options: a.p_options, answer: a.p_answer, solution: a.p_solution, status: 'draft', note: null, checker: null };
     if (a.p_id) Object.assign(S.q.find(q => q.id === a.p_id), v); else S.q.push({ id: 900, source: 'teacher', author: 'Admin', ...v }); return a.p_id || 900; },
   qb_nokey_count: () => S.q.filter(q => q.answer == null && q.status !== 'out').length,
+  qb_ai_suggest: (a) => a.p_ids.map(id => ({ id, can: true, waiting: 1, models: [{ model: 'sample-a:1', a: 1, reply: 'Sample <b>reasoning</b>. ANSWER: B' }, { model: 'sample-b:1', a: 1, reply: 'ANSWER: B' }] })),
+  qb_ai_solve_info: () => ({ models: ['sample-a:1', 'sample-b:1'], tokens: 12000, used: ['sample-a:1'], nokey: 1, cannot: 0, waiting: 1, answered: 1 }),
+  qb_ai_solve_set: (a) => ({ models: a.p_models, tokens: a.p_tokens, queued: 3 }),
+  qb_key_from_ai: (a) => { const q = S.q.find(x => x.id === a.p_id); q.answer = a.p_answer; q.status = 'draft'; return 1; },
   qb_topic_save: (a) => { S.plan.push({ topic_id: 50, plan_lang: '', pos: a.p_pos, name: a.p_name }); return 50; }, qb_topic_delete: () => null,
   qx_results_list: () => window.__X ? [{ code: 123456, answers: 'A'.repeat(90), fixed: [], rights: { mam: 3 }, points: 3.3, saved_at: '2026-12-18T10:00:00Z' }] : [],
   qx_list: () => window.__X ? [{ id: 5, title: 'Sample test', held_on: '2026-12-25', parts: ['mam'], lang: 'uz', versions: 4, students: 3, booklets: 2, classes: '11-A', results: 2, avg_pct: 61.5, published_at: window.__PUB || null, archived: !!window.__ARCH, one: false },
@@ -118,6 +122,14 @@ with sync_playwright() as pw:
             s = calls(p, 'qb_save'); expect(len(s) == 2 and s[-1]['p_answer'] is None, f'{L}: no-key save call {s[-1:]}')
             p.click('[data-st=nokey]'); p.wait_for_timeout(300); check(p, errs, f'nokey {L}'); p.screenshot(path=f'{OUT}/nokey-{lang}-{width}.png')
             c = p.locator('.qb-q'); expect(c.count() == 1 and c.locator('.qb-nk').count() == 1 and c.locator('[data-set=ok]').count() == 0, f'{L}: no-key card')
+            # AI proposals (sql/141): two models agree on B, one click makes B the key
+            p.wait_for_timeout(300); expect(c.locator('.qb-sg.ok').count() == 1 and '<b>reasoning</b>' in (c.locator('.qb-sg pre').first.text_content() or ''), f'{L}: AI proposal box')
+            expect(p.locator('#qbSolve.qb-sv').count() == 1 and p.locator('#qbSolve form').count() == 1, f'{L}: solve settings for the admin')
+            p.screenshot(path=f'{OUT}/solve-{lang}-{width}.png'); check(p, errs, f'solve {L}')
+            p.locator('#qbSolve summary').click(); p.fill('#qbSolve [name=m2]', ''); p.click('#qbSolve form .btn:not(.ghost)'); p.wait_for_timeout(300)
+            expect(calls(p, 'qb_ai_solve_set')[-1]['p_models'] == ['sample-a:1'], f'{L}: solve settings call {calls(p, "qb_ai_solve_set")[-1:]}')
+            c.locator('[data-usekey]').click(); p.wait_for_timeout(400)
+            expect(calls(p, 'qb_key_from_ai')[-1] == {'p_id': 900, 'p_answer': 1}, f'{L}: use-key call {calls(p, "qb_key_from_ai")[-1:]}')
             p.click('[data-st=""]'); p.wait_for_timeout(300)
             p.fill('#qbQ', '<b>7'); p.wait_for_timeout(700); expect(p.locator('.qb-q').count() == 1 and '<b>7</b> < 8 ?' in p.inner_text('.qb-q'), f'{L}: search or escaping')
             p.select_option('#qbS', 'en'); p.wait_for_timeout(300); check(p, errs, f'empty subject {L}'); expect(p.locator('[data-tnew]').count() == 1 and not p.locator('#qbNew').count(), f'{L}: empty plan')

@@ -431,3 +431,24 @@ html.qb-aa-standalone header.top { padding-top: env(safe-area-inset-top); }
 .qb-nkn { display: flex; gap: 6px; align-items: flex-start; margin: 6px 0 0; padding: 8px 10px; border-radius: 10px; background: var(--goldbg); font-size: .9rem; }
 .qb-nkc { display: flex; gap: 8px; align-items: center; margin-top: 6px; font-weight: 600; }
 .qb-nkc input { width: 20px; height: 20px; margin: 0; }
+
+/* AI proposals for questions without a key (sql/141, prefix qb-sg- / qb-sv-) */
+.qb-sg:empty { display: none; }
+.qb-sg { margin: 8px 0 0; padding: 8px 10px; border-radius: 10px; border: 1px solid var(--line); font-size: .92rem; }
+.qb-sg.ok { background: var(--greenbg); border-color: transparent; }
+.qb-sg.mid, .qb-sg.wait { background: var(--bg); }
+.qb-sg.bad { background: var(--redbg); border-color: transparent; }
+.qb-sg.off { background: var(--bg); color: var(--soft); }
+.qb-sg-h { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; margin: 0; }
+.qb-sg-m { margin: 6px 0 0; }
+.qb-sg-m summary { cursor: pointer; }
+.qb-sg-m pre { white-space: pre-wrap; word-break: break-word; max-height: 260px; overflow: auto; font-size: .85rem; background: var(--card, #fff); padding: 8px; border-radius: 8px; margin: 6px 0 0; }
+.qb-sg-a { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 8px 0 0; }
+.qb-sv { margin: 0 0 12px; }
+.qb-sv-h { display: flex; gap: 6px; align-items: center; margin: 0 0 6px; }
+.qb-sv-n { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 0; font-size: .92rem; }
+.qb-sv-set { margin-top: 8px; }
+.qb-sv-set summary { cursor: pointer; font-weight: 600; }
+.qb-sv-f { display: grid; gap: 8px; margin-top: 8px; max-width: 520px; }
+.qb-sv-f label { display: grid; gap: 4px; }
+.qb-sv-b { display: flex; gap: 8px; }

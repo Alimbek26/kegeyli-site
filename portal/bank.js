@@ -9,7 +9,7 @@ const rpc = async (name, args) => { const { data, error } = await sb.rpc(name, a
 const text = (s) => QM.html(s, { br: 1 });   // escapes, keeps line breaks, draws $formulas$
 const sName = (s) => t('qb_s_' + s), lName = (l) => t('qb_l_' + l);
 function errText(e) {
-  const m = String(e?.message || e || ''), map = [['no such booklet', 'qb_fx_e_book'], ['booklet of another test', 'qb_fx_e_book'], ['no such question', 'qb_fx_e_book'], ['option not found', 'qb_fx_e_opt'], ['choose the right option', 'qb_e_opts'], ['no rights', 'qb_e_rights'], ['not allowed', 'qb_e_rights'], ['same model', 'qb_ai_e_same'], ['bad model name', 'qb_e_fields'], ['bad name', 'qb_ai_e_name'], ['only an admin', 'qb_e_rights'], ['permission denied', 'qb_e_rights'], ['4 options', 'qb_e_opts'], ['right option', 'qb_e_opts'], ['no answer key', 'qb_e_nokey'], ['needs_key', 'qb_e_nokey'], ['are the same', 'qb_e_same'],
+  const m = String(e?.message || e || ''), map = [['no such booklet', 'qb_fx_e_book'], ['booklet of another test', 'qb_fx_e_book'], ['no such question', 'qb_fx_e_book'], ['option not found', 'qb_fx_e_opt'], ['choose the right option', 'qb_e_opts'], ['no rights', 'qb_e_rights'], ['not allowed', 'qb_e_rights'], ['same model', 'qb_ai_e_same'], ['bad model name', 'qb_e_fields'], ['bad name', 'qb_ai_e_name'], ['only an admin', 'qb_e_rights'], ['permission denied', 'qb_e_rights'], ['4 options', 'qb_e_opts'], ['right option', 'qb_e_opts'], ['no answer key', 'qb_e_nokey'], ['already has a key', 'qb_e_haskey'], ['1 or 2 models', 'qb_sv_e2'], ['bad model name', 'qb_e_fields'], ['needs_key', 'qb_e_nokey'], ['are the same', 'qb_e_same'],
     ['already in the bank', 'qb_e_dup'], ['picture is too big', 'qb_e_pic'], ['text belongs', 'qb_e_px'], ['text has questions', 'qb_e_pxhas'], ['what to fix', 'qb_e_note'], ['has questions', 'qb_e_has'], ['duplicate key', 'qb_e_pos'], ['choose a topic', 'qb_e_fields'], ['wrong language', 'qb_e_fields'], ['bank is not ready', 'qb_x_e_bank'], ['another test', 'qb_r_b_other'], ['does not match', 'qb_r_b_other'], ['unknown sheet', 'qb_r_b_other'], ['check constraint', 'qb_e_fields'], ['null value', 'qb_e_fields'], ['does not exist', 'qb_e_setup'], ['Could not find the function', 'qb_e_setup']];
   const hit = map.find(([k]) => m.includes(k)); return hit ? t(hit[1]) : niceError(e);
 }
@@ -106,6 +106,8 @@ async function list(from) {
   $('qbList').innerHTML = (ROWS.some(q => q.source === 'ai' && q.status === 'draft') ? `<p class="qb-note">${icon('alert', 16)} ${esc(t('qb_ai_note'))}</p>` : '') + (ROWS.map(card).join('') || `<div class="card">${emptyState('quiz', t('qb_none'))}</div>`) +
     (ROWS.length < total ? `<p class="qb-center"><button type="button" class="btn ghost" id="qbMore">${esc(t('qb_more'))} (${total - ROWS.length})</button></p>` : '');
   const L = $('qbList'), one = (b, k) => ROWS.find(q => q.id === +b.dataset[k]);
+  if (F.status === 'nokey' && !from) { L.insertAdjacentHTML('afterbegin', '<div id="qbSolve"></div>'); solveBox().catch(() => {}); }
+  suggest(ROWS.filter(q => q.answer == null && q.status !== 'out').slice(from, from + 60)).catch(() => {});
   L.querySelectorAll('[data-set]').forEach(b => { b.onclick = async () => {
     b.disabled = true; try { await rpc('qb_set', { p_ids: [+b.dataset.id], p_status: b.dataset.set }); toast(t('saved')); await refresh(); } catch (e) { toast(errText(e), 'err'); b.disabled = false; } }; });
   L.querySelectorAll('[data-fix]').forEach(b => { b.onclick = () => { const q = one(b, 'fix');
@@ -115,6 +117,59 @@ async function list(from) {
   if ($('qbMore')) $('qbMore').onclick = (e) => { e.target.disabled = true; list(ROWS.length).catch(x => toast(errText(x), 'err')); };
   hydrateIcons(L);
 }
+// ===== the local AI's proposals for questions without a key (sql/141) =====
+async function suggest(qs) {
+  if (!qs.length) return;
+  let r; try { r = await rpc('qb_ai_suggest', { p_ids: qs.map(q => q.id) }); } catch { return; }   // 141 not run: nothing to show
+  (r || []).forEach(x => {
+    const box = document.querySelector(`[data-sg="${x.id}"]`); if (!box) return;
+    const ms = (x.models || []).filter(m => m.a !== null && m.a !== undefined), none = (x.models || []).filter(m => m.a === null || m.a === undefined);
+    const letters = [...new Set(ms.map(m => m.a))], agree = ms.length >= 2 && letters.length === 1;
+    const use = (a, strong) => `<button type="button" class="btn sm${strong ? '' : ' ghost'}" data-usekey="${x.id}" data-a="${a}">${icon('check', 14)} ${esc(t('qb_sg_use', { l: LET[a] }))}</button>`;
+    let head, cls;
+    if (agree) { head = t('qb_sg_agree', { n: ms.length, l: LET[letters[0]] }); cls = 'ok'; }
+    else if (ms.length >= 2) { head = t('qb_sg_differ'); cls = 'bad'; }
+    else if (ms.length === 1) { head = t('qb_sg_one', { l: LET[ms[0].a] }); cls = 'mid'; }
+    else if (x.waiting) { head = t('qb_sg_wait'); cls = 'wait'; }
+    else if (none.length) { head = t('qb_sg_none'); cls = 'bad'; }
+    else if (!x.can) { head = t('qb_sg_cannot'); cls = 'off'; }
+    else { head = t('qb_sg_off'); cls = 'off'; }
+    box.className = 'qb-sg ' + cls;
+    box.innerHTML = `<p class="qb-sg-h">${icon(cls === 'ok' ? 'check' : cls === 'wait' ? 'clock' : 'alert', 15)} <b>${esc(head)}</b>${x.waiting && ms.length ? ` <small class="muted">${esc(t('qb_sg_more'))}</small>` : ''}</p>
+      ${(x.models || []).map(m => `<details class="qb-sg-m"><summary><code>${esc(m.model)}</code> → <b>${m.a === null || m.a === undefined ? esc(t('qb_sg_noans')) : LET[m.a]}</b></summary><pre>${esc(m.reply || '')}</pre></details>`).join('')}
+      ${letters.length ? `<div class="qb-sg-a">${letters.map(a => use(a, agree)).join('')}<small class="muted">${esc(t('qb_sg_then'))}</small></div>` : ''}`;
+    box.querySelectorAll('[data-usekey]').forEach(b => { b.onclick = async () => {
+      b.disabled = true;
+      try { await rpc('qb_key_from_ai', { p_id: +b.dataset.usekey, p_answer: +b.dataset.a }); toast(t('saved')); await refresh(); }
+      catch (e) { toast(errText(e), 'err'); b.disabled = false; } }; });
+    hydrateIcons(box);
+  });
+}
+async function solveBox() {
+  const el = $('qbSolve'); if (!el) return;
+  let x; try { x = await rpc('qb_ai_solve_info', { p_subject: F.subject }); } catch { el.remove(); return; }
+  if (!x) { el.remove(); return; }
+  const ms = x.models || [], on = ms.length > 0, used = [...new Set([...(x.used || []), ...ms])];
+  el.className = 'card qb-sv';
+  el.innerHTML = `<p class="qb-sv-h">${icon('tool', 16)} <b>${esc(t(on ? 'qb_sv_on' : 'qb_sv_offh', { m: ms.join(' + ') }))}</b></p>
+    <p class="qb-sv-n"><span>${esc(t('qb_sv_nokey', { n: x.nokey }))}</span><span>${esc(t('qb_sv_ans', { n: x.answered }))}</span><span>${esc(t('qb_sv_wait', { n: x.waiting }))}</span>${x.cannot ? `<span>${esc(t('qb_sv_cannot', { n: x.cannot }))}</span>` : ''}</p>
+    ${ADMIN ? `<details class="qb-sv-set"><summary>${esc(t('qb_sv_set'))}</summary><form class="qb-sv-f"><p class="muted small">${esc(t('qb_sv_p'))}</p>
+      <datalist id="qbSvL">${used.map(m => `<option value="${esc(m)}">`).join('')}</datalist>
+      <label>${esc(t('qb_sv_m1'))}<input name="m1" list="qbSvL" maxlength="80" value="${esc(ms[0] || '')}" placeholder="qwen3.5:9b"></label>
+      <label>${esc(t('qb_sv_m2'))}<input name="m2" list="qbSvL" maxlength="80" value="${esc(ms[1] || '')}"></label>
+      <label>${esc(t('qb_sv_tok'))}<input name="tok" type="number" min="1000" max="32000" step="1000" value="${x.tokens || 12000}"></label>
+      <div class="qb-sv-b"><button class="btn sm">${esc(t('save'))}</button>${on ? `<button type="button" class="btn sm ghost" data-svoff>${esc(t('qb_sv_stop'))}</button>` : ''}</div></form></details>` : ''}`;
+  const f = el.querySelector('form');
+  if (f) {
+    const send = async (models) => {
+      try { const r = await rpc('qb_ai_solve_set', { p_models: models, p_tokens: +f.tok.value || 12000, p_backlog: true });
+        toast(models.length ? t('qb_sv_saved', { n: r?.queued || 0 }) : t('saved')); await solveBox(); }
+      catch (e) { toast(errText(e), 'err'); } };
+    f.onsubmit = (e) => { e.preventDefault(); send([f.m1.value.trim(), f.m2.value.trim()].filter(Boolean)); };
+    const off = el.querySelector('[data-svoff]'); if (off) off.onclick = () => send([]);
+  }
+  hydrateIcons(el);
+}
 function card(q) {
   const b = (s, cls, ic, key) => `<button type="button" class="btn sm ${cls}" data-set="${s}" data-id="${q.id}">${ic ? icon(ic, 14) + ' ' : ''}${esc(t(key))}</button>`;
   return `<article class="card qb-q ${q.status}"><p class="qb-meta"><b class="qb-id">№ ${q.id}</b><span class="qb-tag">${q.pos}. ${esc(q.topic)}</span><span class="muted small">${esc(lName(q.lang))} · ${esc(q.source === 'ai' ? t('qb_src_ai') : t('qb_src_by', { who: q.author || '—' }))}</span><span class="badge qb-st ${q.status}">${esc(t('qb_' + q.status))}</span>${q.answer == null ? `<span class="badge qb-nk">${esc(t('qb_nokey'))}</span>` : ''}</p>
@@ -122,7 +177,7 @@ function card(q) {
     <p class="qb-p">${text(q.prompt)}</p>${q.image ? `<img class="qb-img" src="${esc(q.image)}" alt="">` : ''}
     <ol class="qb-o">${q.options.map((o, i) => `<li class="${i === q.answer ? 'ok' : ''}"><b>${LET[i]}</b><span>${QM.html(o)}</span>${i === q.answer ? `${icon('check', 15)}<span class="qb-sr">(${esc(t('qb_f_right'))})</span>` : ''}</li>`).join('')}</ol>
     ${q.solution ? `<p class="qb-sol"><b>${esc(t('qb_solution'))}:</b> ${text(q.solution)}</p>` : ''}
-    ${q.answer == null && q.status !== 'out' ? `<p class="qb-nkn">${icon('alert', 15)} ${esc(t('qb_nokey_p'))}</p>` : ''}
+    ${q.answer == null && q.status !== 'out' ? `<p class="qb-nkn">${icon('alert', 15)} ${esc(t('qb_nokey_p'))}</p><div class="qb-sg" data-sg="${q.id}"></div>` : ''}
     ${q.note ? `<p class="qb-fixn">${icon('alert', 15)} ${text(q.note)}</p>` : ''}
     <div class="qb-a">${q.status !== 'ok' && q.answer != null ? b('ok', '', 'check', 'qb_approve') : ''}${q.status === 'draft' || q.status === 'ok' ? `<button type="button" class="btn sm ghost" data-fix="${q.id}">${esc(t('qb_tofix'))}</button>` : ''}
       <button type="button" class="btn sm ghost" data-edit="${q.id}">${icon('edit', 14)} ${esc(t('qb_edit'))}</button>${q.status === 'out' ? b('draft', 'ghost', '', 'qb_back') : b('out', 'danger', '', 'qb_reject')}
