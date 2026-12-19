@@ -368,7 +368,7 @@
 .qb-aa-row { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto auto; gap: 12px; align-items: center; }
 .qb-aa-row img { border-radius: 11px; box-shadow: 0 4px 12px rgba(11, 42, 92, .3); }
 .qb-aa-row p { margin: 0; display: flex; flex-direction: column; min-width: 0; }
-.qb-aa-row p b { font: 600 15px Unbounded, Inter, sans-serif; }
+.qb-aa-row p b { font: 600 15px "Inter Tight", Inter, sans-serif; }
 .qb-aa-row p span { font-size: 13.5px; color: var(--soft); }
 .qb-aa-w { margin: 0; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; color: var(--soft); }
 .qb-aa-row + .qb-aa-w { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line); }
@@ -380,7 +380,7 @@
 .qb-aa-dlg { width: min(440px, 94vw); padding: 0; overflow: hidden; }
 .qb-aa-hero { position: relative; text-align: center; color: #fff; padding: 28px 24px 20px; background: radial-gradient(120% 90% at 20% 0%, #2a63b8 0%, #1f4e9c 50%, #0b2a5c 100%); }
 .qb-aa-hero img { border-radius: 20px; box-shadow: 0 12px 30px rgba(0, 0, 0, .35), 0 0 0 1px rgba(255, 255, 255, .16); }
-.qb-aa-hero h2 { font: 600 21px Unbounded, Inter, sans-serif; margin: 14px 0 6px; color: #fff; }
+.qb-aa-hero h2 { font: 600 21px "Inter Tight", Inter, sans-serif; margin: 14px 0 6px; color: #fff; }
 .qb-aa-hero p { margin: 0 auto; max-width: 320px; font-size: 14.5px; line-height: 1.45; color: rgba(255, 255, 255, .86); }
 .qb-aa-hero .qb-aa-x { position: absolute; top: 10px; right: 10px; color: rgba(255, 255, 255, .85); }
 .qb-aa-body { padding: 16px 22px 18px; }

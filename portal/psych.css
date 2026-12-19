@@ -294,7 +294,7 @@ dialog.py-dlg.wide { width: min(760px, calc(100% - 20px)); }
 .py-w-sum { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-bottom: 14px; }
 .py-w-tile { display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto auto; column-gap: 10px; align-items: center; padding: 12px 14px; border-radius: 14px; background: var(--card); border: 1px solid var(--line); }
 .py-w-tile > span { grid-row: span 2; font-size: 22px; }
-.py-w-tile b { font: 700 22px/1.1 Unbounded, Inter, sans-serif; }
+.py-w-tile b { font: 700 22px/1.1 "Inter Tight", Inter, sans-serif; }
 .py-w-tile small { color: var(--soft); font-size: 12.5px; }
 .py-w-t-priority { border-color: color-mix(in srgb, var(--red) 40%, var(--line)); }
 .py-w-t-due { background: var(--goldbg); border-color: transparent; }
@@ -331,7 +331,7 @@ dialog.py-dlg.wide { width: min(760px, calc(100% - 20px)); }
 .py-g-card { display: flex; gap: 16px; padding: 16px 18px; align-items: flex-start; }
 .py-g-card.cancelled { opacity: .7; }
 .py-g-date { flex: none; width: 64px; border-radius: 14px; background: var(--teal); color: #fff; display: flex; flex-direction: column; align-items: center; padding: 8px 0; line-height: 1.1; }
-.py-g-date b { font: 700 24px Unbounded, Inter, sans-serif; }
+.py-g-date b { font: 700 24px "Inter Tight", Inter, sans-serif; }
 .py-g-date span { font-size: 12px; text-transform: uppercase; letter-spacing: .04em; opacity: .9; }
 .py-g-date small { font-size: 12px; margin-top: 3px; padding-top: 3px; border-top: 1px solid rgba(255, 255, 255, .35); width: 70%; text-align: center; }
 .py-g-date.sm { width: 54px; }

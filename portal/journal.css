@@ -16,7 +16,7 @@
 .jr-subj:hover { border-color: var(--teal); }
 .jr-subj-h { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
 .jr-subj-h b { font-size: 15px; }
-.jr-avg { font-family: Unbounded, Inter, sans-serif; font-size: 20px; font-weight: 700; color: var(--teal); flex: none; }
+.jr-avg { font-family: "Inter Tight", Inter, sans-serif; font-size: 20px; font-weight: 700; color: var(--teal); flex: none; }
 .jr-avg.lo { color: var(--red); }
 .jr-avg.mid { color: #a06a00; }
 .jr-meta { display: flex; gap: 10px; flex-wrap: wrap; font-size: 13px; color: var(--soft); }

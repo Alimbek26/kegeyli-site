@@ -175,7 +175,7 @@ CSS = """.abi{background:var(--card);border:1px solid var(--line);border-left:5p
 
 def page(heads):
     """A portal page: the portal's header, menu, language switch, sign-in and look; the desk inside it."""
-    v = "20261220sd"
+    v = "20261220pa"
     return f"""<!DOCTYPE html>
 <html lang="kaa">
 <head>
@@ -184,7 +184,7 @@ def page(heads):
 <title>Kelmew arzaları · School Portal</title>
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
-<meta name="theme-color" content="#0b5f78">
+<meta name="theme-color" content="#0e1b24">
 <link rel="icon" href="/favicon.ico">
 <link rel="manifest" href="absence.webmanifest">
 <link rel="apple-touch-icon" href="app/abs-apple-touch-icon.png">

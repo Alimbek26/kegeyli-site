@@ -2,7 +2,7 @@
 .gx-page { max-width: 920px; margin: 0 auto; padding: 18px 16px 60px; display: grid; gap: 16px; }
 .gx-user { display: flex; align-items: center; gap: 10px; }
 .gx-hero { padding: 8px 2px 0; }
-.gx-hero h1 { font-family: Unbounded, Inter, sans-serif; font-size: clamp(24px, 4.5vw, 34px); margin: 0 0 8px; color: var(--navy, #1d2b5a); }
+.gx-hero h1 { font-family: "Inter Tight", Inter, sans-serif; font-size: clamp(24px, 4.5vw, 34px); margin: 0 0 8px; color: var(--navy, #1d2b5a); }
 .gx-hero p { font-size: 16px; line-height: 1.55; margin: 0 0 14px; max-width: 62ch; }
 .gx-steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; }
 .gx-steps li { display: flex; gap: 10px; align-items: center; background: var(--card, #fff); border: 1px solid var(--line); border-radius: 14px; padding: 10px 12px; font-size: 14px; }
@@ -21,7 +21,7 @@
 .gx-top { display: grid; grid-template-columns: minmax(200px, 1fr) 2fr; gap: 16px; }
 @media (max-width: 680px) { .gx-top { grid-template-columns: 1fr; } }
 .gx-bal { display: grid; gap: 4px; align-content: start; }
-.gx-bal b { font-family: Unbounded, Inter, sans-serif; font-size: 40px; line-height: 1.1; color: var(--teal); }
+.gx-bal b { font-family: "Inter Tight", Inter, sans-serif; font-size: 40px; line-height: 1.1; color: var(--teal); }
 .gx-buy h2 { margin-top: 0; }
 .gx-pay { white-space: normal; line-height: 1.55; margin: 0 0 8px; }
 .gx-sum { margin: 0; font-size: 14px; line-height: 1.6; }

@@ -13,7 +13,7 @@
 .pk-row { display: flex; align-items: center; gap: 16px; padding: 14px 0; color: inherit; text-decoration: none; border-bottom: 1px solid var(--line); }
 .pk-row:last-child { border-bottom: 0; }
 .pk-row:hover b { color: var(--teal); }
-.pk-num { font: 600 17px Unbounded, Inter, sans-serif; min-width: 58px; }
+.pk-num { font: 600 17px "Inter Tight", Inter, sans-serif; min-width: 58px; }
 .pk-row-t { flex: 1; min-width: 0; }
 .pk-row small, .pk-person small, .pk-mem small, .pk-ol small { display: block; color: var(--soft); font-size: 13px; font-weight: 400; }
 .pk-badge { display: inline-block; padding: 3px 11px; border-radius: 99px; font-size: 12.5px; font-weight: 600; line-height: 1.5; background: var(--bg); color: var(--soft); }
@@ -34,7 +34,7 @@
 .pk-cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(300px, 360px); gap: 20px; align-items: start; }
 .pk-main > h2 { margin-bottom: 12px; }
 .pk-item-h { display: flex; align-items: center; gap: 12px; }
-.pk-item-h > b { font: 600 20px Unbounded, Inter, sans-serif; }
+.pk-item-h > b { font: 600 20px "Inter Tight", Inter, sans-serif; }
 .pk-tools { margin-left: auto; display: flex; gap: 6px; }
 .pk-tools .iconbtn:disabled { opacity: .35; cursor: default; }
 .pk-item textarea { min-height: 64px; }
@@ -49,7 +49,7 @@
 .pk-checks label { display: flex; align-items: center; gap: 8px; margin: 0; min-height: 32px; cursor: pointer; }
 .pk-page input[type=checkbox] { width: 20px; height: 20px; flex: none; margin: 0; padding: 0; accent-color: var(--teal); }
 .pk-big { margin: 0; color: var(--soft); }
-.pk-big b { font: 600 42px/1 Unbounded, Inter, sans-serif; color: var(--ink); }
+.pk-big b { font: 600 42px/1 "Inter Tight", Inter, sans-serif; color: var(--ink); }
 .pk-bar { position: relative; height: 12px; border-radius: 6px; background: var(--line); margin: 12px 0; }
 .pk-bar i { display: block; height: 100%; border-radius: 6px; background: var(--red); }
 .pk-bar i.ok { background: var(--green); }

@@ -109,7 +109,7 @@
 .tk-row-acts { white-space: nowrap; }
 .tk-kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 16px; }
 .tk-kpi { padding: 16px; display: grid; }
-.tk-kpi b { font: 600 28px Unbounded, sans-serif; color: var(--teal); }
+.tk-kpi b { font: 600 28px "Inter Tight", sans-serif; color: var(--teal); }
 .tk-kpi span { color: var(--soft); font-size: 13px; }
 .tk-kpi.rev b { color: #6c5ce7; } .tk-kpi.over b { color: var(--red); } .tk-kpi.ok b { color: var(--green); }
 .tk-tg { padding: 16px 18px; }

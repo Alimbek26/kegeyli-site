@@ -2,6 +2,13 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-20 (19): Portal in the new light and amber look
+- The portal now uses the website's new palette. The ground is ivory, text and buttons are deep navy, amber is the one accent, and headings use Inter Tight instead of Unbounded (Inter Tight has every Karakalpak letter). The welcome band on the dashboard is calm ivory instead of the sky gradient, and the login picture has a navy tint.
+- The top bar for smaller laptops, the "More" panel, the phone bottom bar and its "Menu" sheet match the sidebar: navy for the open page and amber icons.
+- Dark mode still follows the device. Nothing was removed: same pages, menus and buttons. The old look is on branch archive/design-v1-before-redesign.
+- Files: `portal/style.css` (the "Direction A" block at the end), "Unbounded" → "Inter Tight" in the portal CSS files, the font link, theme colour and `?v=` in every portal page, `_src/certdesk.py`, `_src/absdesk.py`. No database change.
+- **How to check:** open the portal: ivory background, navy buttons, amber marker on the open page. On a phone, the bottom bar shows the open page in a navy pill.
+
 ## 2026-12-20 (18): Portal menu becomes a left sidebar on wide screens
 - From 1100 px wide (most laptops and desktops) the portal menu is a column on the left instead of a row at the top with "More". The light look of redesign A: ivory column, navy for the open page, amber marker. Narrower screens keep the top bar with "More"; phones keep the bottom tab bar with its "Menu" sheet.
 - Each role's everyday pages come first, without a heading: admins Dashboard, Tasks, Students, Journal, Admin panel (the admin panel used to be last, so always under "More"); teachers Dashboard, Tasks, Journal, Students, Reports; students Dashboard, My school record, Journal, Tests, Chat. The same order is used in the top bar and the phone tab bar.
