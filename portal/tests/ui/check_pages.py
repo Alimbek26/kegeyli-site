@@ -368,6 +368,9 @@ with sync_playwright() as pw:
         if m['on'] != [[page, False]]: problems.append(f'{lb}: open page not marked or hidden {m["on"]}')
         if m['mainLeft'] is not None and m['mainLeft'] < 250: problems.append(f'{lb}: page under the sidebar ({m["mainLeft"]})')
         if role == 'admin' and p.evaluate("document.querySelectorAll('aside.side .sd-sub[data-g=nav_certs] a.sd-a').length") != 2: problems.append(f'{lb}: certificates not on one line')
+        site = p.evaluate("[...document.querySelectorAll('aside.side .sd-g[data-g=nav_g_site] a.sd-a')].map(a => a.getAttribute('href'))")
+        if role == 'admin' and site != ['blog.html', 'articles.html', 'forum.html', 'admission.html', 'files.html', 'storage.html']: problems.append(f'{lb}: website group {site}')
+        if role != 'admin' and site: problems.append(f'{lb}: website group shown to {role}')
         p.screenshot(path=f'{OUT}/sidebar-{width}-{lang}-{role}.png')
         check(p, errs, lb); ctx.close()
     # A group opened by hand stays open on the next page; resizing to a laptop brings the top bar back
@@ -556,7 +559,7 @@ with sync_playwright() as pw:
         if n < 8: problems.append(f'menu sheet {lang}: only {n} items')
         if n != p.evaluate('document.querySelectorAll("#nav > a").length'): problems.append(f'menu sheet {lang}: pages are missing')
         g = p.evaluate('[document.querySelectorAll("dialog.sheet .sheet-g").length, document.querySelectorAll("dialog.sheet .sheet-g[open]").length]')
-        if g != [7, 1]: problems.append(f'menu sheet {lang}: groups {g}')
+        if g != [8, 1]: problems.append(f'menu sheet {lang}: groups {g}')
         p.click('dialog.sheet .sheet-g:last-of-type summary'); p.wait_for_timeout(100)
         if not p.is_visible('dialog.sheet a[href="admin.html"]'): problems.append(f'menu sheet {lang}: a group did not open')
         p.screenshot(path=f'{OUT}/sheet-{lang}-360.png')
