@@ -2,6 +2,17 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-19 (20): Question bank, AI check: statistics
+- New box "Statistika" at the bottom of the computers/queue/results cards on bank.html → "JI tekseriwi" (admins). Closed at first; it reads its numbers only when opened, keeps them 5 minutes and remembers whether it was open. A choice of 7, 14 or 30 days.
+- **Daily progress**: checked today, bank questions checked out of all the AI can read, still to check, days left at the pace of the last 7 days, and a bar for each day (agrees / different / no answer).
+- **Money saved compared with the API**: what the same checks would have cost on a paid model (Claude Sonnet 5.5, Haiku 5.5 or Opus 5.5, with or without the Batch API discount; the choice is kept in the browser). An estimate: input tokens from the length of each question, output = what the local model wrote. Prices from Anthropic's price page, checked 19 Dec 2026 (`AI_PRICES` in bank-ai-stats.js).
+- **Thinking limit** per model: how many checks stopped at the limit without an answer, how many tokens the answers really used (half / 9 in 10 / most), and advice: raise the limit when 1 in 10 or more stop at it, lower it when 95 % of answers use under 60 % of it. Advice only, nothing changes by itself.
+- **Speed of each computer**: checks, average seconds and tokens, tokens per second, questions per working hour, hours on / working, how often it agrees with the bank.
+- **When each computer was on**: a line per day in 10-minute blocks (on and idle / solving questions), Tashkent time. Recorded from now on; the earlier days are filled from the times of saved checks.
+- The bridge does not change and needs no reinstall: the history is written by the database whenever a computer calls in.
+- Database: `portal/sql/132-ai-stats.sql` (table `qb_ai_seen`, trigger `qb_ai_seen_log` on `qb_ai_workers`, function `qb_ai_stats(days)`, admins only; safe to run twice, needs 128 + 129). Security test `portal/tests/rls/132-ai-stats.sql` (14 checks), run by `portal/tests/run.sh`.
+- Page: `portal/bank-ai-stats.js` (`AIS`, labels `qb_ais_*` in bank-i18n.js, styles `qb-ais-` in bank.css). Versions of the bank scripts raised together (`?v=20261219r`). Already run on the live database on 19 Dec 2026 (as migration `131_ai_stats`, before the file got its number 132).
+- **How to check:** bank.html → "JI tekseriwi" → open "Statistika" at the bottom: the MacBook shows in the speed table and today's line of the timeline fills in as it works. Tests: `python3 portal/tests/ui/check_bank_ai.py`, `sh portal/tests/run.sh`.
 ## 2026-12-19 (19): Question bank, AI check step 4: daily notice to subject teachers
 - In the "Automatic check" settings (bank.html → "JI tekseriwi"), a second switch: "Send the daily notice". Monday to Saturday at 15:00 (Tashkent), every subject teacher with questions to look at gets ONE notice in the portal and on Telegram: "AI check: N new questions" with the number waiting per subject, and a button that opens the AI check tab. Admins get one for all subjects.
 - Only new flags start a notice (found since the last notice); nobody is reminded every day of the same questions. Switching it on starts counting from that moment. No question text and no answers in the notice. Off by default.

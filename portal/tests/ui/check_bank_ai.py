@@ -30,6 +30,17 @@ window.__RPCFN = {
     queue: [{ model: 'sample-model:9b', waiting: 240, taken: 3, done: 120, failed: 1 }],
     auto: { model: null, tokens: 12000, day: 0, digest: false, digest_at: null },
     subjects: [{ subject: 'ma', agree: 110, differ: 4, none: 6, open: 9, fixed: 1, secs: 61 }, { subject: 'fiz', agree: 0, differ: 0, none: 0, open: 0, fixed: 0, secs: null }] }),
+  qb_ai_stats: (a) => { const day = (k) => { const d = new Date(Date.now() + 5 * 36e5 - k * 864e5); return d.toISOString().slice(0, 10); };
+    const sl = (k) => '0'.repeat(48) + (k % 2 ? '1'.repeat(30) : '2'.repeat(20) + '1'.repeat(10)) + '0'.repeat(66);
+    return { now: '2026-12-19T12:10:00Z', days: a.p_days, today: day(0),
+      workers: [{ name: 'laptop-a', active: true, n: 140, n_days: 120, secs: 61, tok: 3400, tok_p90: 7100, tok_s: 57.2, agree_pct: 92, on_h: 40.5, busy_h: 30 },
+                { name: 'old-<b>box</b>', active: false, n: 5, n_days: 0, secs: null, tok: null, tok_p90: null, tok_s: null, agree_pct: null, on_h: 0, busy_h: 0 }],
+      models: [{ model: 'sample-model:9b', n: 140, answered: 120, none: 20, hit: 18, limit: 12000, p50: 3000, p90: 7000, p95: 9000, max: 11800, secs: 61 },
+               { model: 'small:<i>3b</i>', n: 60, answered: 60, none: 0, hit: 0, limit: 20000, p50: 1500, p90: 3000, p95: 4000, max: 5000, secs: 20 }],
+      timeline: [{ name: 'laptop-a', days: Array.from({ length: Math.min(a.p_days, 14) }, (_, k) => ({ day: day(k), s: sl(k) })) }],
+      daily: Array.from({ length: a.p_days }, (_, k) => ({ day: day(a.p_days - 1 - k), n: k * 3, agree: k * 2, differ: k, none: 0 })),
+      progress: { usable: 420, checked: 200, answered: 180 },
+      cost: { n: 200, out_tokens: 680000, in_chars: 120000, n_days: 120, out_days: 400000, in_days: 70000 } }; },
   qb_ai_mine: () => [{ subject: 'ma', open: 9, checked: 120, agree: 110, fixed: 1 }],
   qb_ai_list: (a) => { const k = a.p_kind === 'open' || a.p_kind === 'all' ? 'differ' : a.p_kind;
     if (a.p_offset >= 40) return []; return Array.from({ length: a.p_offset ? 10 : 30 }, (_, i) => row(i + 1 + a.p_offset, k)); },
@@ -88,6 +99,27 @@ with sync_playwright() as pw:
             expect(calls(p, 'qb_ai_list')[-1] == {'p_kind': 'open', 'p_subject': None, 'p_limit': 30, 'p_offset': 0}, f'{L}: first list call {calls(p, "qb_ai_list")}')
             expect(p.locator('.qb-ai-c').count() == 30 and p.locator('.qb-ai-c >> nth=0').locator('[data-rv]').count() == 2 and p.locator('.qb-ai-c >> nth=0').locator('.qb-fixn').count() == 1, f'{L}: review cards')
             p.screenshot(path=f'{OUT}/ai-{lang}-{width}.png', full_page=width > 400)
+            # statistics: closed at first, loaded when opened
+            expect(p.locator('#aiStatsD:not([open])').count() == 1 and not calls(p, 'qb_ai_stats'), f'{L}: statistics should start closed and unread')
+            js_click(p, '#aiStatsD > summary'); p.wait_for_timeout(400); check(p, errs, f'stats {L}')
+            expect(calls(p, 'qb_ai_stats')[-1:] == [{'p_days': 14}], f'{L}: stats call {calls(p, "qb_ai_stats")}')
+            expect(p.locator('.qb-ais-bar').count() == 14 and p.locator('.qb-ais-row svg').count() == 14 and p.locator('.qb-ais-t tbody tr').count() == 2, f'{L}: chart, timeline or speed table')
+            st = p.inner_text('#aiStats')
+            # 200 checks: in = 120000/3 + 200*300 = 100000 tokens x $2 = $0.20, out = 680000 x $10 = $6.80 -> $7.00
+            expect('$7.00' in st and '$0.035' in st, f'{L}: money saved (Sonnet) wrong')
+            expect(p.locator('.qb-ais-adv.up').count() == 1 and '18,000' in re.sub(r'[\u00a0\u202f ]', ',', st), f'{L}: limit advice to raise (12000 -> 18000)')
+            expect(p.locator('.qb-ais-adv.down').count() == 1 and '5,000' in re.sub(r'[\u00a0\u202f ]', ',', st), f'{L}: limit advice to lower (p95 4000 -> 5000)')
+            expect('220' in st and '≈ 8' in st and '39' in st, f'{L}: today 39, left 220 at ~30 a day = 8 days')
+            p.select_option('#aisPm', 'haiku'); p.check('#aisPb'); p.wait_for_timeout(150)
+            # Haiku 5.5 batch: (100000 x 0.10 + 680000 x 0.50) / 2 / 1e6 = $0.175
+            expect('$0.175' in p.inner_text('#aiStats') and '"haiku"' in p.evaluate("localStorage.getItem('kq-ai-price')"), f'{L}: price choice not used or not kept')
+            p.select_option('#aisPm', 'sonnet'); p.uncheck('#aisPb'); p.wait_for_timeout(100)
+            p.select_option('#aisDays', '7'); p.wait_for_timeout(300)
+            expect(calls(p, 'qb_ai_stats')[-1] == {'p_days': 7} and p.locator('.qb-ais-bar').count() == 7, f'{L}: days choice')
+            p.select_option('#aisDays', '14'); p.wait_for_timeout(300)
+            if 'old-<b>box</b>' not in p.inner_text('#aiStats') or 'small:<i>3b</i>' not in p.inner_text('#aiStats'): problems.append(f'{L}: HTML from the data was not escaped in the statistics')
+            p.locator('#aiStatsD').screenshot(path=f'{OUT}/stats-{lang}-{width}.png')
+            js_click(p, '#aiStatsD > summary'); p.wait_for_timeout(150)
             # review: fine removes the card from the open list; needs fixing sends the note
             js_click(p, '.qb-ai-c[data-id="71"] [data-rv=ok]'); p.wait_for_timeout(250)
             expect(calls(p, 'qb_ai_review')[-1] == {'p_id': 71, 'p_model': 'sample-model:9b', 'p_action': 'ok', 'p_note': None} and not p.locator('.qb-ai-c[data-id="71"]').count(), f'{L}: fine {calls(p, "qb_ai_review")[-1:]}')
