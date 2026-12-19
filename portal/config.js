@@ -601,9 +601,19 @@ const NAV_PAIRS = [
   ['nav_people', 'users', [['teachers.html', 'te_title'], ['workers.html', 'wk_menu']]]
 ];
 // Menu links -> [{ key, ic, links }], empty groups left out.
+// Admins get one more group, "Website": the pages that change what visitors of kegeyliqm.uz see or send. It sits just before
+// Management; its pages leave their usual groups for admins only (teachers and students keep the old groups).
+const NAV_SITE = ['nav_g_site', 'article', ['blog.html', 'articles.html', 'forum.html', 'admission.html', 'files.html', 'storage.html']];
+function navGroupList() {
+  let role = ''; try { role = (CURRENT_PROFILE || CACHED_ME || {}).role; } catch {}
+  if (role !== 'admin') return NAV_GROUPS;
+  const site = NAV_SITE[2], plain = NAV_GROUPS.map(([k, ic, pages]) => [k, ic, pages.filter(h => !site.includes(h))]);
+  plain.splice(plain.findIndex(g => g[0] === 'nav_g_manage'), 0, NAV_SITE);
+  return plain;
+}
 function navGroups(links) {
   const at = (a) => a.getAttribute('href').split(/[?#]/)[0];
-  const groups = NAV_GROUPS.map(([key, ic, pages]) => ({ key, ic,
+  const groups = navGroupList().map(([key, ic, pages]) => ({ key, ic,
     links: pages.flatMap(h => links.filter(a => at(a) === h)) }));
   const rest = links.filter(a => !groups.some(g => g.links.includes(a)));
   return [{ key: '', ic: '', links: rest }, ...groups].filter(g => g.links.length);

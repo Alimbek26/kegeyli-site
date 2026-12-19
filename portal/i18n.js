@@ -516,6 +516,7 @@ const TR = {
   nav_g_talk: L('Baylanıs', 'Communication', 'Muloqot', 'Общение'),
   nav_g_manage: L('Basqarıw', 'Management', 'Boshqaruv', 'Управление'),
   nav_g_school: L('Mektep', 'School', 'Maktab', 'Школа'),
+  nav_g_site: L('Sayt', 'Website', 'Sayt', 'Сайт'),
   nav_g_care: L('Qollap-quwatlaw', 'Support', 'Qo‘llab-quvvatlash', 'Поддержка'),
   // Two pages on one line of the sidebar (config.js NAV_PAIRS)
   nav_certs: L('Sertifikatlar', 'Certificates', 'Sertifikatlar', 'Сертификаты'),
