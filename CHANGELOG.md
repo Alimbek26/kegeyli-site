@@ -2,6 +2,12 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-19 (26): AI check: the phone's "yes" no longer clears a question; phone answers read better
+- The iPhone's small model (`web:qwen2.5-1.5b`) is right only about half the time, so when it agrees with a key that is not proof: on a 4-option question it can land on a wrong key by luck. Now only a computer model agreeing clears a question; every question the phone checks (agree or not) goes to the second-opinion model too. A check of 39 phone results on 19 Dec 2026 found its 10 "the key is wrong" flags were all wrong (the keys were right).
+- The phone page now also understands replies that forget the "ANSWER: B" line and end with "the correct answer is B) 7". An "ANSWER:" line saying "none of the above" is still no answer. On the 67 saved phone replies this found 6 more answers and changed none of the others; those 6 saved results were corrected.
+- Database: `portal/sql/136-ai-phone-not-verified.sql` (changes `qb_ai_open`, `qb_ai_list`, `qb_ai_mine`, `qb_ai_overview` and the judge trigger function; re-run 136 after 135). Second opinion switched on: `qwen3.5:9b`, 16,000 tokens.
+- Files: `portal/ai-worker.js` (`pickAnswer`, `?v=20261219d`), test `portal/tests/unit/ai_pick_test.js`. The bridge program on the computers is unchanged.
+- **How to check:** `node portal/tests/unit/ai_pick_test.js`. In "JI tekseriwi", a question the phone agreed on stays "waiting for a second opinion" until the MacBook answers.
 ## 2026-12-19 (25): Phone worker shows up in the portal as soon as its page is open
 - The phone page now tells the portal about itself at once: right after joining, every time the page is opened and when a different model is chosen, not only after the model has loaded. So "Add work" offers the phone's model name and the computers card knows the phone even if the model load crashes.
 - The phone's card shows what it is doing: page open / loading the model / waiting for work / solving a question / paused / outside working hours / stopped / model too big, the page closed. The last state stays visible after the phone goes quiet, and models that were too big are listed ("too big for the phone: …").

@@ -190,14 +190,26 @@
     hello().catch((e) => { if (/bad token/.test(e.message) && !S.run) status(t('st_badpw')); });
   }
 
+  // >>> pickAnswer (tested in portal/tests/unit/ai_pick_test.js)
+  // The chosen option (0 = A) or -1. First the asked-for line "ANSWER: B" (the last one counts). Small models often forget that line and
+  // end with "the correct answer is B) 7" instead, so then (only when there is no "ANSWER:" line at all) the end of the reply is read for "answer/option/choice … B)"; the ")" is needed,
+  // so "the answer is a number" or "none of the above" never count. A letter beyond the options counts as no answer.
+  function pickAnswer(text, n) {
+    const L = 'ABCDEFGH', up = String(text || '').toUpperCase();
+    let m = [...up.matchAll(/ANSWER:\s*\**\s*\(?([A-H])(?![A-Z])/g)];
+    if (!m.length && !/ANSWER:/.test(up)) m = [...up.slice(-400).matchAll(/\b(?:ANSWER|OPTION|CHOICE)\b[^A-Z\n]{0,12}(?:IS\b[^A-Z\n]{0,6})?(?:OPTION\s*)?\**\(?([A-H])\)/g)];
+    const k = m.length ? L.indexOf(m[m.length - 1][1]) : -1;
+    return k >= 0 && k < (n || L.length) ? k : -1;
+  }
+  // <<< pickAnswer
+
   async function solve(job) {
     const opts = (job.options || []).map((o, i) => `${LETTERS[i]}) ${o}`).join('\n');
     const prompt = `${job.prompt}\n\n${opts}\n\nSolve carefully. Exactly one option is correct. End your reply with a final line in the form: ANSWER: <letter>`;
     const t0 = performance.now();
     const res = await S.engine.chat.completions.create({ messages: [{ role: 'user', content: prompt }], temperature: 0.2, max_tokens: Math.min(job.max_tokens || 3000, 3000) });
     const text = (res.choices && res.choices[0] && res.choices[0].message && res.choices[0].message.content) || '';
-    const m = [...text.toUpperCase().matchAll(/ANSWER:\s*\**\s*([A-H])/g)];
-    const k = m.length ? LETTERS.indexOf(m[m.length - 1][1]) : -1;
+    const k = pickAnswer(text, (job.options || []).length);
     const secs = Math.round((performance.now() - t0) / 100) / 10, tokens = (res.usage && res.usage.completion_tokens) || 0;
     return { p_job_id: job.job_id, p_answer: k >= 0 && k < (job.options || []).length ? k : null, p_reply: text, p_seconds: secs, p_tokens: tokens };
   }
