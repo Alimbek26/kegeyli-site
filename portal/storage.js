@@ -1,6 +1,7 @@
 // Storage dashboard (storage.html, sql/145), admins only: how full GitHub, Supabase, Cloudflare R2 and the Oracle server are.
 // Labels storage-i18n.js (sm_), styles storage.css (smd-). Data only from sd_home(days); "Refresh now" calls the Edge Function
 // storage-monitor with the admin's token (it saves new snapshots, then the page reads sd_home again).
+// Below the cards: "Where the space goes" (featCard, sql/151) = sizes per portal feature from sd_home().features.
 // The Oracle card is fed by _src/tools/oracle-agent (every 5 min); the page re-reads every 60 s while it is open.
 const $ = (id) => document.getElementById(id);
 const FN = SUPABASE_URL + '/functions/v1/storage-monitor';
@@ -131,6 +132,7 @@ const LOGO = {
   github: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-3.2 19.5c.5.1.7-.2.7-.5v-1.7c-2.8.6-3.4-1.2-3.4-1.2-.4-1.2-1.1-1.5-1.1-1.5-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.6 2.4 1.1 3 .9.1-.7.4-1.1.6-1.4-2.2-.3-4.6-1.1-4.6-5a3.9 3.9 0 0 1 1-2.7 3.6 3.6 0 0 1 .1-2.7s.8-.3 2.8 1a9.6 9.6 0 0 1 5 0c1.9-1.3 2.8-1 2.8-1 .5 1.4.2 2.4.1 2.7a3.9 3.9 0 0 1 1 2.7c0 3.9-2.4 4.7-4.6 5 .4.3.7.9.7 1.9v2.8c0 .3.2.6.7.5A10 10 0 0 0 12 2z"/></svg>',
   supabase: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M13.3 21.6c-.5.6-1.6.3-1.6-.5V14H4.4c-1.3 0-2-1.5-1.2-2.5l7.5-9.1c.5-.6 1.6-.3 1.6.5V10h7.3c1.3 0 2 1.5 1.2 2.5z"/></svg>',
   r2: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M6.5 18a4.5 4.5 0 0 1-.4-9A6 6 0 0 1 17.7 8a5 5 0 0 1-.2 10z"/></svg>',
+  fx: '<svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="m12 3 9 5-9 5-9-5z"/><path d="m3 13 9 5 9-5"/></g></svg>',
   oracle: '<svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="13" width="18" height="7" rx="2"/><path d="M7 7.5h.01M7 16.5h.01"/></g></svg>',
 };
 
@@ -198,6 +200,44 @@ function orCard() {
     ${details('oracle', disks + list(t('sm_or_top'), top) + `<button type="button" class="btn ghost smd-small" id="smMakeKey">${icon('key', 15)} ${esc(t('sm_or_key_new'))}</button><div id="smKey"></div>`)}</article>` };
 }
 
+/* ---------- where the space goes (sql/151): every table and R2 folder under a portal feature ---------- */
+function featCard() {
+  const F = H.features;
+  if (!F || !F.now || (!F.now.db && !F.now.r2)) return '';
+  const L = H.limits || {}, n = F.now, th = F.then || {};
+  const db = { ...(n.db || {}) }, r2 = n.r2 || {};
+  // the database also holds Postgres' own files (catalog, logs): put what the tables do not explain under "system"
+  const dbAll = H.latest.supabase?.data?.db_bytes, tabs = Object.values(db).reduce((a, b) => a + +b, 0);
+  if (n.db && dbAll > tabs) db.system = (+db.system || 0) + (dbAll - tabs);
+  const keys = [...new Set([...Object.keys(db), ...Object.keys(r2)])];
+  const rows = keys.map(k => {
+    const d = +db[k] || 0, f = +r2[k] || 0;
+    const gd = n.db && th.db && th.db_at !== n.db_at ? d - (k === 'system' ? +(th.db[k] || 0) + Math.max(0, dbAll - tabs) : +(th.db[k] || 0)) : null;
+    const gf = n.r2 && th.r2 && th.r2_at !== n.r2_at ? f - (+th.r2[k] || 0) : null;
+    return { k, d, f, all: d + f, g: gd == null && gf == null ? null : (gd || 0) + (gf || 0) };
+  }).filter(r => r.all > 0).sort((a, b) => (a.k === 'other') - (b.k === 'other') || b.all - a.all);
+  if (!rows.length) return '';
+  const top = Math.max(...rows.map(r => r.all));
+  const since = [th.db_at, th.r2_at].filter(Boolean).sort()[0];
+  const lim = (v, l) => l && v ? ` <small class="muted">(${esc(fill(t('sm_fx_of'), { p: (100 * v / l) < 1 ? '<1' : Math.round(100 * v / l) }))})</small>` : '';
+  const other = [...(n.unmatched || []).map(x => ({ ...x, name: x.name.replace(/^public\./, '') })), ...(n.r2_other || []).map(x => ({ ...x, name: x.name.replace(/^kegeyli-/, '') }))]
+    .sort((a, b) => b.bytes - a.bytes).slice(0, 10).map(x => `<li><span class="smd-key">${esc(x.name)}</span><b>${esc(bytes(x.bytes))}</b></li>`);
+  const body = rows.map(r => {
+    const g = r.g == null ? '' : r.g > 1024 ? `<span class="smd-chip smd-warn">+${esc(bytes(r.g))}</span>` : r.g < -1024 ? `<span class="smd-chip smd-ok">−${esc(bytes(-r.g))}</span>` : `<span class="smd-chip smd-none">${esc(t('sm_fx_same'))}</span>`;
+    const parts = [r.d ? `<span><i class="smd-fx-sw smd-fx-db"></i>${esc(t('sm_fx_db'))} ${esc(bytes(r.d))}${lim(r.d, L.sb_db)}</span>` : '',
+                   r.f ? `<span><i class="smd-fx-sw smd-fx-r2"></i>${esc(t('sm_fx_r2'))} ${esc(bytes(r.f))}${lim(r.f, L.r2_storage)}</span>` : ''].join('');
+    return `<li class="smd-fx-row" data-f="${esc(r.k)}"><div class="smd-fx-t"><b>${esc(TR['sm_f_' + r.k] ? t('sm_f_' + r.k) : r.k)}</b><span class="smd-fx-n">${g}<b>${esc(bytes(r.all))}</b></span></div>
+      <div class="smd-fx-track" aria-hidden="true"><i class="smd-fx-db" style="width:${(100 * r.d / top).toFixed(2)}%"></i><i class="smd-fx-r2" style="width:${(100 * r.f / top).toFixed(2)}%"></i></div>
+      <div class="smd-fx-sub muted">${parts}</div></li>`;
+  }).join('');
+  return `<section class="smd-card smd-fx"><header class="smd-card-h"><span class="smd-logo smd-logo-fx">${LOGO.fx}</span><div><h2>${esc(t('sm_fx_title'))}</h2>
+      <small class="muted">${esc(t('sm_fx_sub'))}</small></div></header>
+    <div class="smd-fx-legend muted"><span><i class="smd-fx-sw smd-fx-db"></i>${esc(t('sm_fx_db_l'))}</span><span><i class="smd-fx-sw smd-fx-r2"></i>${esc(t('sm_fx_r2_l'))}</span>
+      <span>${esc(since ? fill(t('sm_fx_since'), { d: fmtDate(new Date(since)) }) : t('sm_fx_nogrowth'))}</span></div>
+    <ul class="smd-fx-list">${body}</ul>
+    ${other.length ? details('fx-other', list(t('sm_fx_other_t'), other)) : ''}</section>`;
+}
+
 /* ---------- the whole page ---------- */
 function draw() {
   const cards = [ghCard(), sbCard(), r2Card(), orCard()];
@@ -209,7 +249,7 @@ function draw() {
     <section class="smd-hero smd-${lv}">${ring(worst?.p ?? null, 92)}<div><small class="muted">${esc(t('sm_overall'))}</small>
       <h2>${esc(t(sum))}</h2><p class="muted">${worst ? esc(fill(t('sm_fullest'), { n: worst.name })) + ' · ' : ''}${esc(lastAt ? fill(t('sm_updated'), { t: ago(lastAt) }) : t('sm_never'))} · ${esc(t('sm_auto'))}</p></div>
       <div class="smd-range" role="group" aria-label="${esc(t('sm_history'))}">${RANGES.map(r => `<button type="button" data-r="${r}" aria-pressed="${r === DAYS}">${esc(t('sm_r' + r))}</button>`).join('')}</div></section>
-    <div class="smd-grid">${cards.map(c => c.html).join('')}</div>`;
+    <div class="smd-grid">${cards.map(c => c.html).join('')}</div>${featCard()}`;
   $('smRefresh').onclick = (e) => refresh(e.currentTarget);
   $('view').querySelectorAll('[data-r]').forEach(b => { b.onclick = () => { DAYS = +b.dataset.r; KEYSHOWN = false; try { localStorage.setItem('kq-sm-days', DAYS); } catch { /* private mode */ } load(); }; });
   $('view').querySelectorAll('details[data-d]').forEach(d => { d.ontoggle = () => d.open ? OPEN.add(d.dataset.d) : OPEN.delete(d.dataset.d); });

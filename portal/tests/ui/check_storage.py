@@ -37,10 +37,16 @@ RPC = r"""
   if (S.oracle) latest.oracle = { at: iso(now - (S.oracle === 'silent' ? 45 : 2) * 60e3), ok: true, data: { host: 'kq-oracle', os: 'Ubuntu 22.04', uptime_s: 9 * 86400,
     load: [0.3, 0.2, 0.1], cpus: 2, cpu_pct: 14, mem_total: 12 * GB, mem_used: 3.2 * GB, disks: [{ mount: '/', total: 45 * GB, used: 23 * GB }, { mount: '/data', total: 100 * GB, used: 5 * GB }],
     services: [{ name: 'jurnal-api', active: true }, { name: 'caddy', active: true }, { name: 'piima-bot', active: false }], top: [{ name: 'python3', cpu: 9.5, mem: 4.1 }] } };
+  const features = window.__NOFX ? undefined : {
+    now: { db_at: iso(now - 20 * 60e3), r2_at: iso(now - 20 * 60e3),
+      db: { tests: 15 * MB, journal: 14 * MB, audit: 3 * MB, chess: 0.3 * MB, other: 0.2 * MB, system: 2 * MB },
+      r2: { tg: 6 * GB, students: 8 * MB, other: 3 * MB, library: 1 * GB },
+      unmatched: [{ name: 'public.mystery_table', bytes: 0.2 * MB }], r2_other: [{ name: 'kegeyli-public/general', bytes: 3 * MB }] },
+    then: { db_at: iso(now - 29 * D), r2_at: iso(now - 29 * D), db: { tests: 10 * MB, journal: 14 * MB, audit: 3 * MB, system: 2 * MB }, r2: { tg: 5 * GB, students: 8 * MB, library: 1 * GB } } };
   const F = {
     sd_home: (a) => S.noSql ? { __error: { message: 'Could not find the function public.sd_home(p_days) in the schema cache', code: 'PGRST202' } }
       : ({ now: iso(now), oracle_ready: S.ready, limits: { gh_repo: GB, gh_pages: GB, sb_db: 500 * MB, sb_storage: GB, sb_mau: 50000, r2_storage: 10 * GB, r2_class_a: 1e6, r2_class_b: 1e7 },
-          latest, failed: { github: { at: iso(now - 10 * 60e3), error: 'GitHub 403 on /repos/x' } }, history: a.p_days <= 7 ? hist.slice(-28) : hist }),
+          latest, features, failed: { github: { at: iso(now - 10 * 60e3), error: 'GitHub 403 on /repos/x' } }, history: a.p_days <= 7 ? hist.slice(-28) : hist }),
     sd_oracle_new_key: () => { S.ready = true; return 'kqo_invented0000000000000000000000000000000000'; },
   };
   window.__RPCFN = Object.fromEntries(Object.entries(F).map(([k, f]) => [k, (a) => { S.sent.push([k, a]); return f(a || {}); }]));
@@ -54,7 +60,7 @@ srv = Sv(('127.0.0.1', 0), Hd); threading.Thread(target=srv.serve_forever, daemo
 SITE = f'http://127.0.0.1:{srv.server_address[1]}/'
 CALLS = []
 
-def open_page(br, lang='en', role='admin', width=1280, scheme='light', oracle='live', nosql=False):
+def open_page(br, lang='en', role='admin', width=1280, scheme='light', oracle='live', nosql=False, nofx=False):
     ctx = br.new_context(viewport={'width': width, 'height': 900}, color_scheme=scheme)
     ctx.route('**/supabase-js*', lambda r: r.fulfill(body=FAKE, content_type='text/javascript'))
     def fn(r):
@@ -64,7 +70,7 @@ def open_page(br, lang='en', role='admin', width=1280, scheme='light', oracle='l
         r.fulfill(status=200, content_type='application/json', body='{"ok":true}', headers={'access-control-allow-origin': '*'})
     ctx.route('**/functions/v1/storage-monitor', fn)
     ctx.route('https://fonts.googleapis.com/**', lambda r: r.fulfill(body='', content_type='text/css'))
-    ctx.add_init_script(f"window.__ROLE={json.dumps(role)};window.__DATA={{}};window.__ORACLE={json.dumps(oracle)};window.__NOSQL={json.dumps(nosql)};localStorage.setItem('portal-lang',{json.dumps(lang)});")
+    ctx.add_init_script(f"window.__ROLE={json.dumps(role)};window.__DATA={{}};window.__ORACLE={json.dumps(oracle)};window.__NOSQL={json.dumps(nosql)};window.__NOFX={json.dumps(nofx)};localStorage.setItem('portal-lang',{json.dumps(lang)});")
     ctx.add_init_script(RPC)
     p = ctx.new_page(); errs = []
     p.on('pageerror', lambda e: errs.append(str(e)))
@@ -77,7 +83,7 @@ with sync_playwright() as pw:
 
     ctx, p, errs = open_page(br)
     txt = p.inner_text('#view')
-    ok(p.locator('.smd-card').count() == 4, 'four cards')
+    ok(p.locator('.smd-grid > .smd-card').count() == 4, 'four cards')
     ok('Fullest: Cloudflare R2' in p.inner_text('.smd-hero') and 'Close to a limit!' in txt, 'overall strip names R2 (90.5 %) as the fullest')
     ok(p.locator('.smd-hero.smd-bad').count() == 1, 'above 90 % makes the strip red')
     ok('358 MB of 1.00 GB' in txt, 'GitHub repository bar in bytes')
@@ -86,6 +92,15 @@ with sync_playwright() as pw:
     ok('Full in ~' in txt, 'forecast for a growing service')
     ok('Last check failed: GitHub 403' in p.inner_text('.smd-card:nth-child(1)') and txt.count('Last check failed') == 1, 'a newer failed check shows on its card only')
     ok('Live' in txt and 'stopped' in txt, 'Oracle: live badge and a stopped service')
+    fx = p.inner_text('.smd-fx') if p.locator('.smd-fx').count() else ''
+    rows = p.eval_on_selector_all('.smd-fx-row', 'els => els.map(e => e.dataset.f)')
+    ok('Where the space goes' in fx and rows[0] == 'tg' and rows[-1] == 'other', 'space by feature: biggest first, Other last')
+    ok('Telegram news archive' in fx and 'Files 6.00 GB' in fx and '60% of the limit' in fx, 'feature row shows files and share of the R2 limit')
+    ok('+1.00 GB' in p.inner_text('[data-f="tg"]') and '+5.00 MB' in p.inner_text('[data-f="tests"]'), 'growth inside the chosen range')
+    ok('no change' in p.inner_text('[data-f="journal"]'), 'a feature that did not grow says so')
+    ok('Database 2.00 MB' not in p.inner_text('[data-f="system"]') and 'Database 71.5 MB' in p.inner_text('[data-f="system"]'), 'Postgres files outside the tables are counted under System (104 MB total)')
+    p.click('.smd-fx summary'); p.wait_for_timeout(150)
+    ok('mystery_table' in fx + p.inner_text('.smd-fx') and 'public/general' in p.inner_text('.smd-fx'), 'Other lists the unmatched tables and folders')
     p.click('.smd-card:nth-child(1) summary'); p.wait_for_timeout(150)
     ok('Build site' in p.inner_text('.smd-card:nth-child(1)'), 'GitHub details list the latest runs')
     p.screenshot(path=f'{OUT}/en-1280-light.png', full_page=True)
@@ -110,6 +125,9 @@ with sync_playwright() as pw:
 
     ctx, p, errs = open_page(br, nosql=True)
     ok('not in the database yet' in p.inner_text('#view'), 'missing sql/145 explained in plain words'); ctx.close()
+
+    ctx, p, errs = open_page(br, nofx=True)
+    ok(p.locator('.smd-fx').count() == 0 and p.locator('.smd-card').count() == 4 and not errs, 'without sql/151 the page works as before'); ctx.close()
 
     ctx, p, errs = open_page(br, role='teacher')
     ok('dashboard.html' in p.url, 'teachers are sent to the dashboard'); ctx.close()
