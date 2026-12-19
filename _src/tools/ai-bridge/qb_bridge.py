@@ -15,13 +15,15 @@ Stop with Ctrl+C. Standard library only, Python 3.8+, macOS / Windows / Linux.
 Works with internet only some of the time: taken jobs wait in inbox/, answers wait in outbox/ until Supabase answers.
 Pause or "empty the queue" in the portal stop it at once (2.1): the answer being worked out is stopped and the jobs the
 portal took back are thrown away.
+Working memory (2.3): every question is asked with the same, large context (num_ctx, default 20480) so the question is never
+pushed out while the model thinks (Ollama's default of 4096 did that to every answer longer than ~4000 tokens).
 Live view (2.2): while solving it tells the portal what it is doing (tokens so far, speed, the last lines written, memory):
 every second while an admin has the AI tab open, every 5 s otherwise, nothing while idle.
 bridge_config.json (next to this file) holds this computer's password: keep it private, never put it on GitHub.
 """
 import hashlib, json, os, platform, re, secrets, shutil, sys, threading, time, urllib.error, urllib.request
 
-VERSION = "2.2"
+VERSION = "2.3"
 TICK = float(os.environ.get("BRIDGE_TICK", "20"))   # seconds between talks with the portal (tests use less)
 HERE = os.path.dirname(os.path.abspath(__file__))
 CFG_PATH = os.path.join(HERE, "bridge_config.json")
@@ -30,6 +32,10 @@ DEFAULTS = {  # public values (the portal's own address and public key), safe to
     "publishable_key": "sb_publishable_55v3uGbSlNkHDqIPPPzdPw_qrMfp_tp",
     "ollama_url": "http://localhost:11434",
     "workers": 1, "claim_batch": 30, "lease_hours": 6, "hours": "",
+    # working memory (context) of the model, in tokens: the question AND all its thinking must fit, or Ollama drops the start
+    # of the text (the question!) and the model thinks on without it. Ollama's default is only 4096. Always the same number,
+    # because a different one per question makes Ollama load the model again. Change in bridge_config.json if memory is short.
+    "num_ctx": 20480,
 }
 INBOX, OUTBOX = os.path.join(HERE, "inbox"), os.path.join(HERE, "outbox")
 LETTERS = "ABCDEFGH"
@@ -190,7 +196,8 @@ def sys_now():
     except Exception:
         pass
     try:   # the models Ollama holds right now and how much of each is in graphics memory
-        out["models"] = [{"name": m.get("name"), "gb": round(m.get("size", 0) / 2**30, 1), "vram": round(m.get("size_vram", 0) / 2**30, 1)}
+        out["models"] = [{"name": m.get("name"), "gb": round(m.get("size", 0) / 2**30, 1), "vram": round(m.get("size_vram", 0) / 2**30, 1),
+                          "ctx": m.get("context_length")}
                          for m in (ollama("/api/ps", timeout=3) or {}).get("models", [])]
     except Exception:
         pass
@@ -235,12 +242,17 @@ def solve(job, name, k=0):
     prompt = (f"{job['prompt']}\n\n{opts}\n\nSolve carefully. Exactly one option is correct. "
               "End your reply with a final line in the form: ANSWER: <letter>")
     t0 = time.time()
+    ctx = int(CFG.get("num_ctx") or 20480)
+    room = ctx - (len(prompt) // 2 + 256)                 # rough size of the question in tokens (2 signs a token is on the safe side)
+    want = min(job.get("max_tokens") or 12000, max(room, 1024))
+    if want < (job.get("max_tokens") or 12000):
+        log(f"[w{k}]    thinking limit cut to {want} tokens so the question stays in the model's working memory ({ctx})")
     body = {"model": job["model"], "stream": True, "messages": [{"role": "user", "content": prompt}],
-            "options": {"temperature": 0.2, "num_predict": job.get("max_tokens") or 12000}}
+            "options": {"temperature": 0.2, "num_ctx": ctx, "num_predict": want}}
     req = urllib.request.Request(CFG["ollama_url"].rstrip("/") + "/api/chat", data=json.dumps(body).encode(),
                                  headers={"Content-Type": "application/json"})
     parts, res, n, tail = [], {}, 0, ""
-    live = {"q": job["question_id"], "j": job["job_id"], "m": job["model"], "max": job.get("max_tokens") or 12000,
+    live = {"q": job["question_id"], "j": job["job_id"], "m": job["model"], "max": want, "ctx": ctx,
             "tok": 0, "t0": t0, "phase": "think", "tail": ""}
     LIVE[k] = live
     try:

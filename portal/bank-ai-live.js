@@ -50,7 +50,8 @@ const AIL = {
       <i class="qb-ail-mini" aria-hidden="true"><i style="width:${rp}%"></i></i></span>`);
     if (s.swap != null) parts.push(`<span class="${up ? 'qb-ail-bad' : s.swap >= 1 ? 'qb-ail-so' : ''}">${esc(t(up ? 'qb_ail_swapup' : 'qb_ail_swap', { n: s.swap }))}</span>`);
     (s.models || []).forEach(m => { const g = m.gb ? Math.round(100 * (m.vram || 0) / m.gb) : 0;
-      parts.push(`<span class="${g < 100 ? 'qb-ail-so' : ''}">${esc(t('qb_ail_gpu', { m: m.name, g: m.gb, p: g }))}</span>`); });
+      parts.push(`<span class="${g < 100 ? 'qb-ail-so' : ''}">${esc(t('qb_ail_gpu', { m: m.name, g: m.gb, p: g }))}</span>`);
+      if (m.ctx) parts.push(`<span class="${m.ctx < 8192 ? 'qb-ail-bad' : ''}">${esc(t('qb_ail_ctx', { n: (+m.ctx).toLocaleString() }))}</span>`); });   // 4096 = the question gets pushed out (bridge < 2.3)
     if (s.load != null) parts.push(`<span>${esc(t('qb_ail_load', { n: s.load, c: s.cpus || '?' }))}</span>`);
     return parts.length ? `<p class="small qb-ail-sys">${parts.join('')}</p>` : '';
   },

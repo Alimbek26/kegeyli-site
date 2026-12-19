@@ -474,5 +474,6 @@ Object.assign(TR, {
   qb_ail_swapup: L('swap ósip atır ({n} GB): yad tolı', 'swap growing ({n} GB): memory is full', 'swap o‘smoqda ({n} GB): xotira to‘la', 'swap растёт ({n} ГБ): память заполнена'),
   qb_ail_gpu: L('{m}: {g} GB, {p}% GPU-da', '{m}: {g} GB, {p}% on GPU', '{m}: {g} GB, {p}% GPU’da', '{m}: {g} ГБ, {p}% на GPU'),
   qb_ail_load: L('CPU júki {n} ({c} yadro)', 'CPU load {n} ({c} cores)', 'CPU yuklamasi {n} ({c} yadro)', 'нагрузка CPU {n} ({c} ядер)'),
+  qb_ail_ctx: L('jumıs yadı {n} token', 'working memory {n} tokens', 'ish xotirasi {n} token', 'рабочая память {n} токенов'),
   qb_ail_old: L('{n} sekund xabar joq', 'no news for {n} s', '{n} soniya xabar yo‘q', 'нет данных {n} с'),
 });

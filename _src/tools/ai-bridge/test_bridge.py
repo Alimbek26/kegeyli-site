@@ -8,7 +8,7 @@ import hashlib, http.server, json, os, shutil, socketserver, subprocess, sys, te
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 S = {"hash": None, "claims": 0, "finished": [], "done_cmds": [], "pulled": [], "paused": False, "hours": "", "hello": [], "sent_cmd": False,
-     "slow": False, "stopped": 0, "held": None, "jobs2": None, "live": []}
+     "slow": False, "stopped": 0, "held": None, "jobs2": None, "live": [], "chat": []}
 problems = []
 
 
@@ -31,6 +31,7 @@ class Fake(http.server.BaseHTTPRequestHandler):
     def do_POST(self):
         body = json.loads(self.rfile.read(int(self.headers.get("Content-Length") or 0)) or b"{}")
         p = self.path
+        if p == "/api/chat": S["chat"].append(body.get("options") or {})
         if p == "/api/chat" and S["slow"]:              # streams one word every 0.1 s for 20 s
             self.send_response(200); self.send_header("Content-Type", "application/x-ndjson"); self.end_headers()
             try:
@@ -85,6 +86,7 @@ expect(len(S["finished"]) == 3 and all(f["p_answer"] == 1 and f["p_tokens"] == 4
 expect(S["pulled"] == ["m:2"] and S["done_cmds"] and S["done_cmds"][0]["p_ok"] is True and S["done_cmds"][0]["p_id"] == 7, f"pull command {S['pulled']} {S['done_cmds']}")
 expect(S["hello"] and S["hello"][-1]["models"][0]["name"] == "m:1" and S["hello"][-1]["ollama"] is True and S["hello"][-1]["workers"] == 2, f"heartbeat info {S['hello'][-1:]}")
 expect(not any("p_token" in json.dumps(h) for h in S["hello"]), "the password went into the info")
+expect(S["chat"] and all(o.get("num_ctx") == 20480 and o.get("num_predict") == 1000 for o in S["chat"]), f"working memory / limit sent to Ollama {S['chat'][:2]}")
 S["paused"] = True; S["claims"] = 0; time.sleep(3)
 expect(S["claims"] == 0, "a paused bridge still asked for work")
 S["paused"] = False; S["hours"] = "%02d-%02d" % ((time.localtime().tm_hour + 2) % 24, (time.localtime().tm_hour + 3) % 24); time.sleep(3)
@@ -111,4 +113,4 @@ expect(not any(f["p_job_id"] in (10, 11) for f in S["finished"][n0:]), "a taken-
 p.terminate(); out = p.communicate(timeout=10)[0]
 expect("Traceback" not in out, "error in the bridge:\n" + out[-1500:])
 srv.shutdown(); shutil.rmtree(tmp, ignore_errors=True)
-print("\n".join(problems) if problems else "PASS  bridge: setup, heartbeat, command, jobs, pause, hours, stop at once, taken back, live view"); sys.exit(1 if problems else 0)
+print("\n".join(problems) if problems else "PASS  bridge: setup, heartbeat, command, jobs, pause, hours, stop at once, taken back, live view, working memory"); sys.exit(1 if problems else 0)
