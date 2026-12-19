@@ -4,7 +4,7 @@ restart, switch off (asks first); queue: add work (subjects, status, model), ret
 results; review list (open by default): "fine" and "needs fixing" with a note, undo. Subject teacher: own numbers + review only.
 4 languages, 360 px and 1280 px, no JS errors, no raw keys, question HTML escaped.
 Usage: python3 portal/tests/ui/check_bank_ai.py [output folder]"""
-import http.server, json, os, re, socketserver, sys, threading
+import hashlib, http.server, json, os, re, socketserver, sys, threading
 from playwright.sync_api import sync_playwright
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -24,7 +24,7 @@ window.__RPCFN = {
   qb_overview: () => [], qb_list: () => [],
   qb_ai_overview: () => ({ now: '2026-12-19T12:10:00Z', last_hour: 60, bank: { ma: 300, fiz: 120 },
     workers: [{ name: 'laptop-a', active: true, online: true, paused: false, enrol: false, last_seen: '2026-12-19T12:09:50Z', taken: 3, done_24h: 120, tok_s: 57.2,
-                settings: { workers: 3, hours: '18-07' }, info: { version: '2.0', ram_gb: 16, disk_free_gb: 80.5, ollama: true, models: [{ name: 'sample-model:9b', gb: 6.6 }, { name: 'other<b>:1</b>', gb: 9 }] },
+                settings: { workers: 3, hours: '18-07' }, info: { version: '2.3', loaded: [{ name: 'sample-model:9b', gb: 8.2, vram: 8.2, ctx: 20480 }], ram_gb: 16, disk_free_gb: 80.5, ollama: true, models: [{ name: 'sample-model:9b', gb: 6.6 }, { name: 'other<b>:1</b>', gb: 9 }] },
                 commands: [{ id: 3, cmd: 'pull', arg: 'sample-model:14b', status: 'failed', result: 'no <b>space</b>', at: new Date().toISOString() }] },
               { name: 'school-pc', active: true, online: false, paused: true, enrol: true, last_seen: null, taken: 0, done_24h: 0, tok_s: null, settings: {}, info: null, commands: [] },
               { name: 'iphone', active: true, online: false, web: true, paused: false, enrol: false, last_seen: '2026-12-19T11:00:00Z', taken: 0, done_24h: 14, tok_s: 12.5, settings: {},
@@ -49,6 +49,11 @@ window.__RPCFN = {
       live: { v: '2.2', jobs: [{ q: 4021, j: 9, m: 'sample-model:9b', max: 12000, tok: 10800, secs: 240, phase: 'think', tail: 'let me <script>z</script> check option B again' }],
               sys: { ram: 16, used: 15.4, swap: 1.9, load: 3.2, cpus: 10, models: [{ name: 'sample-model:9b', gb: 8, vram: 8, ctx: 4096 }, { name: 'big<b>:14b</b>', gb: 13, vram: 10.7 }] } } },
       { name: 'school-pc', paused: true, at: null, live: null }] }),
+  qb_ai_result_sources: () => [{ worker: 'laptop-a', model: 'sample-model:9b', n: 80, agree: 70, differ: 0, none: 10, reviewed: 2, last: '2026-12-19T12:00:00Z', active: true },
+    { worker: 'old-<b>phone</b>', model: 'web:tiny', n: 82, agree: 40, differ: 28, none: 14, reviewed: 0, last: '2026-12-19T11:00:00Z', active: false }],
+  qb_ai_removals_list: () => [{ id: 1, worker: 'old-phone', model: 'web:tiny', removed: 82, kept: 0, requeue_model: 'sample-model:9b', requeued: 78, at: '2026-12-19T12:00:00Z', restored_at: null, restored: null }],
+  qb_ai_results_remove: (a) => ({ id: 2, removed: 82, kept: 0, requeued: a.p_requeue_model ? 78 : 0 }),
+  qb_ai_results_restore: () => 82,
   qb_ai_upcoming_stats: () => ({ tests: 2, questions: 150, checked: 120, open: 3, waiting: { 1: 30, 2: 200, 5: 40 } }),
   qb_ai_mine: () => [{ subject: 'ma', open: 9, cleared: 5, checked: 120, agree: 110, fixed: 1 }],
   qb_ai_list: (a) => { const k = a.p_kind === 'open' || a.p_kind === 'all' ? 'differ' : a.p_kind;
@@ -65,6 +70,8 @@ window.__RPCFN = {
 };"""
 FAKE = open(os.path.join(HERE, 'fake-supabase.js'), encoding='utf-8').read()
 DATA = {'notifications': []}
+BRIDGE = b'#!/usr/bin/env python3\nVERSION = "2.4"\nWHATS_NEW = "Sample <b>news</b>."\n'
+BRIDGE_SHA = hashlib.sha256(BRIDGE).hexdigest()
 problems = []
 class Quiet(http.server.SimpleHTTPRequestHandler):
     def __init__(self, *a, **k): super().__init__(*a, directory=ROOT, **k)
@@ -79,6 +86,7 @@ def open_page(br, lang, role, width):
     ctx.route(re.compile(r'https://cdn\.jsdelivr\.net/npm/@supabase/.*'), lambda r: r.fulfill(body=FAKE, content_type='application/javascript'))
     ctx.route(re.compile(r'https://fonts\.(googleapis|gstatic)\.com/.*'), lambda r: r.abort())
     ctx.route(re.compile(r'.*/portal/data/.*\.json.*'), lambda r: r.fulfill(body='{}', content_type='application/json'))
+    ctx.route(re.compile(r'https://raw\.githubusercontent\.com/.*qb_bridge\.py.*'), lambda r: r.fulfill(body=BRIDGE, content_type='text/plain', headers={'Access-Control-Allow-Origin': '*'}))
     p = ctx.new_page(); errs = []
     p.on('pageerror', lambda e: errs.append(str(e)))
     p.on('console', lambda m: m.type == 'error' and 'net::ERR' not in m.text and '404' not in m.text and errs.append(m.text))
@@ -178,14 +186,38 @@ with sync_playwright() as pw:
             p.screenshot(path=f'{OUT}/app-{lang}-{width}.png'); js_click(p, 'dialog.qb-aa-dlg [data-close]'); p.wait_for_timeout(150)
             js_click(p, '[data-w="laptop-a"] [data-wa=set]'); p.wait_for_timeout(200)
             p.fill('dialog.qb-dlg input[name=hours]', '25-99'); dlg_ok(p); expect(not calls(p, 'qb_ai_worker_set'), f'{L}: wrong hours were sent')
-            p.fill('dialog.qb-dlg input[name=hours]', '19-06'); p.fill('dialog.qb-dlg input[name=workers]', '2'); dlg_ok(p)
-            expect(calls(p, 'qb_ai_worker_set')[-1:] == [{'p_name': 'laptop-a', 'p_paused': None, 'p_settings': {'workers': '2', 'hours': '19-06', 'claim_batch': None, 'lease_hours': None}}], f'{L}: settings {calls(p, "qb_ai_worker_set")[-1:]}')
+            p.fill('dialog.qb-dlg input[name=hours]', '19-06'); p.fill('dialog.qb-dlg input[name=workers]', '2'); p.select_option('dialog.qb-dlg select[name=num_ctx]', '16384'); dlg_ok(p)
+            expect(calls(p, 'qb_ai_worker_set')[-1:] == [{'p_name': 'laptop-a', 'p_paused': None, 'p_settings': {'workers': '2', 'hours': '19-06', 'claim_batch': None, 'lease_hours': None, 'num_ctx': '16384'}}], f'{L}: settings {calls(p, "qb_ai_worker_set")[-1:]}')
             js_click(p, '[data-w="laptop-a"] [data-wa=pause]'); p.wait_for_timeout(250)
             expect(calls(p, 'qb_ai_worker_set')[-1]['p_paused'] is True, f'{L}: pause')
             js_click(p, '[data-w="laptop-a"] [data-wa=model]'); p.wait_for_timeout(200); p.fill('dialog.qb-dlg input[name=pull]', 'qwen3.5:14b'); dlg_ok(p)
             expect(calls(p, 'qb_ai_command')[-1:] == [{'p_worker': 'laptop-a', 'p_cmd': 'pull', 'p_arg': 'qwen3.5:14b'}], f'{L}: install a model {calls(p, "qb_ai_command")[-1:]}')
             js_click(p, '[data-w="laptop-a"] [data-wa=restart]'); p.wait_for_timeout(250)
             expect(calls(p, 'qb_ai_command')[-1]['p_cmd'] == 'restart', f'{L}: restart')
+            # update from the portal (sql/144, bridge 2.4): the card offers 2.4, the dialog sends the fingerprint of the file it read
+            up = p.locator('[data-aix-up="laptop-a"]')
+            expect(not up.is_hidden() and '2.4' in up.inner_text() and up.locator('[data-aix=update]').count() == 1, f'{L}: update offer on the card')
+            js_click(p, '[data-aix-up="laptop-a"] [data-aix=update]'); p.wait_for_timeout(400); check(p, errs, f'update dialog {L}')
+            dt = p.inner_text('dialog.qb-dlg')
+            expect('2.3' in dt and '2.4' in dt and BRIDGE_SHA[:16] in dt and 'Sample <b>news</b>.' in dt and p.locator('dialog.qb-dlg .qb-ax-news b').count() == 0, f'{L}: update dialog: {dt[:200]!r}')
+            p.locator('dialog.qb-dlg').screenshot(path=f'{OUT}/update-{lang}-{width}.png'); dlg_ok(p)
+            expect(calls(p, 'qb_ai_command')[-1:] == [{'p_worker': 'laptop-a', 'p_cmd': 'update', 'p_arg': BRIDGE_SHA}], f'{L}: update command {calls(p, "qb_ai_command")[-1:]}')
+            # free memory: it is solving, so it asks; "no" sends nothing, "yes" pauses and then frees
+            n0 = len(calls(p, 'qb_ai_command'))
+            js_click(p, '[data-aix-w="laptop-a"] [data-aix=free]'); p.wait_for_timeout(200); js_click(p, 'dialog.ask button[value="0"]'); p.wait_for_timeout(200)
+            expect(len(calls(p, 'qb_ai_command')) == n0, f'{L}: freed memory without asking')
+            js_click(p, '[data-aix-w="laptop-a"] [data-aix=free]'); p.wait_for_timeout(200); js_click(p, 'dialog.ask button[value="1"]'); p.wait_for_timeout(300)
+            expect(calls(p, 'qb_ai_worker_set')[-1]['p_paused'] is True and calls(p, 'qb_ai_command')[-1:] == [{'p_worker': 'laptop-a', 'p_cmd': 'unload', 'p_arg': 'sample-model:9b'}], f'{L}: free memory {calls(p, "qb_ai_command")[-1:]}')
+            # remove results: two sources, the summary follows the choices, it asks before removing, earlier removals can be undone
+            js_click(p, '#aiRm'); p.wait_for_timeout(400); check(p, errs, f'remove dialog {L}')
+            expect(p.locator('dialog.qb-dlg .qb-ax-src').count() == 2 and p.locator('dialog.qb-dlg .qb-ax-src b b').count() == 0 and p.evaluate("[...document.querySelectorAll('dialog.qb-dlg .qb-ax-src input')].every(i => i.getBoundingClientRect().width <= 24)") and p.locator('dialog.qb-dlg [data-undo]').count() == 1, f'{L}: remove dialog lists')
+            expect('78' in p.inner_text('dialog.qb-dlg .qb-ax-sum') or 'sample-model' in p.inner_text('dialog.qb-dlg .qb-ax-sum'), f'{L}: summary')
+            p.check('dialog.qb-dlg input[name=src][value="1"]'); p.wait_for_timeout(100)
+            p.locator('dialog.qb-dlg').screenshot(path=f'{OUT}/remove-{lang}-{width}.png')
+            js_click(p, 'dialog.qb-dlg [data-ok]'); p.wait_for_timeout(250); js_click(p, 'dialog.ask button[value="1"]'); p.wait_for_timeout(500)
+            expect(calls(p, 'qb_ai_results_remove')[-1:] == [{'p_worker': 'old-<b>phone</b>', 'p_model': 'web:tiny', 'p_requeue_model': 'sample-model:9b', 'p_max_tokens': 12000}], f'{L}: remove call {calls(p, "qb_ai_results_remove")[-1:]}')
+            js_click(p, '#aiRm'); p.wait_for_timeout(400); js_click(p, 'dialog.qb-dlg [data-undo]'); p.wait_for_timeout(200); js_click(p, 'dialog.ask button[value="1"]'); p.wait_for_timeout(500)
+            expect(calls(p, 'qb_ai_results_restore')[-1:] == [{'p_id': 1}], f'{L}: undo {calls(p, "qb_ai_results_restore")[-1:]}')
             js_click(p, '[data-w="school-pc"] [data-wa=off]'); p.wait_for_timeout(200); js_click(p, 'dialog.ask button[value="0"]'); p.wait_for_timeout(200)
             expect(not calls(p, 'qb_ai_worker_off'), f'{L}: switched off without asking')
             js_click(p, '[data-w="school-pc"] [data-wa=off]'); p.wait_for_timeout(200); js_click(p, 'dialog.ask button[value="1"]'); p.wait_for_timeout(250)

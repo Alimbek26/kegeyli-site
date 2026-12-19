@@ -6,6 +6,7 @@
 // Order of the queue (admins, sql/138): bank-ai-prio.js (AIP) fills #aiUp in the Queue card.
 // Statistics (admins): bank-ai-stats.js (AIS, sql/133), a closed box under the results card.
 // Live view while a computer solves (admins, sql/142): bank-ai-live.js (AIL) fills the .qb-ail box of each computer card every second.
+// Update / free memory / remove results (admins, sql/144, bridge 2.4): bank-ai-tools.js (AIX): AIX.card(w) in each card, #aiRm on the results card.
 // Subject teachers: only the review of their subjects ("fine" / "needs fixing"). Questions are read through qb_ai_list() only.
 let AI = { kind: 'open', subject: '', off: 0, rows: [], timer: 0, o: null, more: false };
 const AI_SRC = 'https://github.com/Alimbek26/kegeyli-site/tree/main/_src/tools/ai-bridge';
@@ -33,6 +34,7 @@ async function viewAi() {
   if (ADMIN && typeof AIS !== 'undefined') AIS.wire();
   if (ADMIN && typeof AIP !== 'undefined') AIP.mount($('aiUp'));
   if (ADMIN && typeof AIL !== 'undefined') AIL.mount();
+  if (ADMIN && typeof AIX !== 'undefined') AIX.wire(v);
   hydrateIcons(v);
   // fresh numbers every 30 s while the tab is open, unless something is being read or typed
   AI.timer = setTimeout(() => { if (location.hash === '#ai' && !document.hidden && !v.querySelector('details[open]:not(.qb-ais-d)') && !v.querySelector('.qb-ais-d :focus') && !aiTyping() && !document.querySelector('dialog[open]')) viewAi().catch(() => {}); }, 30000);
@@ -50,13 +52,14 @@ function aiMachine(w) {
   const facts = [i.ram_gb ? t('qb_ai_ram', { n: i.ram_gb }) : '', i.disk_free_gb != null ? t('qb_ai_disk', { n: i.disk_free_gb }) : '', w.settings?.hours ? t('qb_ai_hours_is', { h: w.settings.hours }) : '',
     w.settings?.workers ? t('qb_ai_par_is', { n: w.settings.workers }) : '', i.ollama === false ? t('qb_ai_noollama') : '', i.version ? (/^\d/.test(i.version) ? 'v' : '') + i.version : '', (i.toobig || []).length ? t('qb_ai_toobig', { m: i.toobig.join(', ') }) : ''].filter(Boolean).join(' · ');
   const cmds = (w.commands || []).filter(c => c.status !== 'done' || Date.now() - new Date(c.at) < 864e5).slice(0, 3)
-    .map(c => `<li class="${c.status}">${esc(t('qb_ai_c_' + c.cmd))} ${esc(c.arg || '')} · ${esc(t('qb_ai_cs_' + c.status))}${c.result && c.status === 'failed' ? ` · ${esc(c.result.slice(0, 120))}` : ''}</li>`).join('');
+    .map(c => `<li class="${c.status}">${esc(t('qb_ai_c_' + c.cmd))} ${esc(/^[0-9a-f]{64}$/.test(c.arg || '') ? c.arg.slice(0, 10) + '…' : c.arg || '')} · ${c.status === 'done' && c.result && c.cmd === 'update' ? esc(c.result) + ' · ' : ''}${esc(t('qb_ai_cs_' + c.status))}${c.result && c.status === 'failed' ? ` · ${esc(c.result.slice(0, 120))}` : ''}</li>`).join('');
   return `<div class="qb-ai-m"><div class="qb-row"><i class="qb-ai-dot ${st}" aria-hidden="true"></i>
     <span><b>${esc(w.name)}</b><small class="muted">${esc(t('qb_ai_st_' + st))}${ws ? ` · <b class="qb-ai-ws ${esc(i.state)}">${esc(ws)}</b>` : ''} · ${esc(t('qb_ai_seen', { d: fmtDateTime(w.last_seen) }))}</small></span>
     <span class="qb-ai-num"><b>${w.taken}</b><small class="muted">${esc(t('qb_ai_taken'))}</small></span>
     <span class="qb-ai-num"><b>${w.done_24h}</b><small class="muted">${esc(t('qb_ai_24h'))}</small></span>
     <span class="qb-ai-num"><b>${w.tok_s ?? '—'}</b><small class="muted">${esc(t('qb_ai_toks'))}</small></span></div>
     ${facts || models ? `<p class="small muted qb-ai-facts">${esc(facts)}${models ? `<br>${models}` : ''}</p>` : ''}${cmds ? `<ul class="qb-ai-cmds small">${cmds}</ul>` : ''}
+    ${!w.web && typeof AIX !== 'undefined' ? AIX.card(w) : ''}
     ${w.web ? '' : `<div class="qb-ail" data-ail="${esc(w.name)}" hidden></div>`}
     <div class="qb-a qb-ai-acts" data-w="${esc(w.name)}">
       <button type="button" class="btn sm${w.paused ? '' : ' ghost'}" data-wa="pause">${esc(t(w.paused ? 'qb_ai_resume' : 'qb_ai_pause'))}</button>
@@ -88,7 +91,7 @@ function aiAdmin(o) {
       ${S.map(s => `<tr><td>${esc(sName(s.subject))}</td><td>${s.agree}</td><td class="${s.differ ? 'bad' : ''}">${s.differ}</td><td>${s.none}</td><td>${s.open}</td><td>${s.cleared ?? '—'}</td><td>${s.fixed}</td><td>${s.secs ?? '—'}</td></tr>`).join('')}</tbody></table></div>` : `<p class="muted">${esc(t('qb_ai_nor'))}</p>`;
   return `<div class="qb-ai-grid"><section class="card"><div class="qb-ai-h"><h2>${esc(t('qb_ai_machines'))}</h2><button type="button" class="btn sm ghost" id="aiAddW">${icon('plus', 15)} ${esc(t('qb_ai_addw'))}</button></div>${machines}</section>
     <section class="card"><div class="qb-ai-h"><h2>${esc(t('qb_ai_queue'))}</h2><button type="button" class="btn sm" id="aiAddQ">${icon('plus', 15)} ${esc(t('qb_ai_addq'))}</button></div>${auto}${queue}${eta}<div id="aiUp"></div></section></div>
-    <section class="card"><h2>${esc(t('qb_ai_results'))}</h2>${subj}</section>${typeof AIS !== 'undefined' ? AIS.html() : ''}`;
+    <section class="card"><div class="qb-ai-h"><h2>${esc(t('qb_ai_results'))}</h2>${typeof AIX !== 'undefined' ? `<button type="button" class="btn sm ghost" id="aiRm">${icon('trash', 15)} ${esc(t('qb_ax_rm_open'))}</button>` : ''}</div>${subj}</section>${typeof AIS !== 'undefined' ? AIS.html() : ''}`;
 }
 const aiModels = () => [...new Set((AI.o?.workers || []).flatMap(w => (w.info?.models || []).map(m => m.name)).concat((AI.o?.queue || []).map(q => q.model)))];
 const aiDo = async (fn, args, msg) => { try { const r = await rpc(fn, args); toast(msg ? t(msg, { n: r }) : t('saved')); await viewAi(); return r; } catch (e) { toast(errText(e), 'err'); } };
@@ -108,9 +111,11 @@ function aiAdminWire(v) {
         <label>${esc(t('qb_ai_s_hours'))}<input name="hours" value="${esc(s.hours || '')}" placeholder="18-07"></label>
         <label>${esc(t('qb_ai_s_batch'))}<input name="claim_batch" type="number" min="1" max="2000" value="${s.claim_batch || ''}" placeholder="30"></label>
         <label>${esc(t('qb_ai_s_lease'))}<input name="lease_hours" type="number" min="1" max="72" value="${s.lease_hours || ''}" placeholder="6"></label></div>
+        <label>${esc(t('qb_ax_ctx'))}<select name="num_ctx">${[['', t('qb_ax_ctx_def')], ...[8192, 12288, 16384, 20480, 24576, 32768].map(n => [n, n.toLocaleString() + (n === 20480 ? ' · ' + t('qb_ax_ctx_rec') : '')])].map(([v, l]) => `<option value="${v}"${String(s.num_ctx || '') === String(v) ? ' selected' : ''}>${esc(l)}</option>`).join('')}</select></label>
+        <p class="muted small">${esc(t('qb_ax_ctx_p'))}</p>
         <p class="muted small">${esc(t('qb_ai_s_note'))}</p>`, async (f) => {
         const h = f.hours.value.trim(); if (h && !/^([01]\d|2[0-3])-([01]\d|2[0-3])$/.test(h)) throw t('qb_ai_e_hours');
-        await rpc('qb_ai_worker_set', { p_name: name, p_paused: null, p_settings: { workers: f.workers.value || null, hours: h || null, claim_batch: f.claim_batch.value || null, lease_hours: f.lease_hours.value || null } }); }); }
+        await rpc('qb_ai_worker_set', { p_name: name, p_paused: null, p_settings: { workers: f.workers.value || null, hours: h || null, claim_batch: f.claim_batch.value || null, lease_hours: f.lease_hours.value || null, num_ctx: f.num_ctx.value || null } }); }); }
     if (a === 'model') { const have = (w.info?.models || []).map(m => m.name);
       return dlg(`<h2>${esc(t('qb_ai_models'))} · ${esc(name)}</h2><p class="muted small">${esc(t('qb_ai_m_note'))}</p>
         <label>${esc(t('qb_ai_m_pull'))}<input name="pull" placeholder="qwen3.5:9b"></label>

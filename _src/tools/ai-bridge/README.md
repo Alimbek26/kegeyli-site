@@ -14,6 +14,11 @@ install or remove a model, restart. No questions, keys or passwords are in this 
 6. Start by itself at every login: Mac `sh install-mac.sh`, Windows `install-windows.bat`. Then quit and reopen Ollama once.
 7. The computer shows as "working" in the portal within a minute.
 
+## Updating
+- From version 2.4: portal → AI check → the computer's card shows "New bridge … available" → Update. The computer checks the
+  file's fingerprint before installing it, keeps the old file as `qb_bridge.py.bak` and restarts by itself.
+- Older versions: download the new `qb_bridge.py` into the folder once (or on a Mac run `sh install-mac.sh` again after downloading).
+
 ## Working at night
 - Set working hours in the portal (e.g. `18-07`); outside them it takes no new work.
 - Windows: Settings → System → Power: sleep "Never" when plugged in. Most PCs can also switch themselves on at a set

@@ -2,13 +2,14 @@
 Checks: setup with a code (only the sha256 leaves the computer), heartbeat with models, a 'pull' command, taking jobs,
 answers sent back with the right letter, pause from the portal (no new jobs), working hours outside = no jobs,
 pause stops an answer being worked out at once, jobs the portal took back ('held') are dropped and never sent,
-live view while solving (tokens, last lines, memory; every second when watched) and cleared after.
+live view while solving (tokens, last lines, memory; every second when watched) and cleared after,
+working memory from the portal's setting, "free memory", update only with the approved fingerprint (wrong one changes nothing).
 Usage: python3 _src/tools/ai-bridge/test_bridge.py"""
 import hashlib, http.server, json, os, shutil, socketserver, subprocess, sys, tempfile, threading, time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 S = {"hash": None, "claims": 0, "finished": [], "done_cmds": [], "pulled": [], "paused": False, "hours": "", "hello": [], "sent_cmd": False,
-     "slow": False, "stopped": 0, "held": None, "jobs2": None, "live": [], "chat": []}
+     "slow": False, "stopped": 0, "held": None, "jobs2": None, "live": [], "chat": [], "cmds": [], "unloaded": [], "upd": b"", "num_ctx": None}
 problems = []
 
 
@@ -25,12 +26,15 @@ class Fake(http.server.BaseHTTPRequestHandler):
 
     def do_GET(self):
         if self.path == "/api/tags": return self.reply({"models": [{"name": "m:1", "size": 6 * 2**30}]})
+        if self.path == "/update.py":
+            self.send_response(200); self.send_header("Content-Length", str(len(S["upd"]))); self.end_headers(); self.wfile.write(S["upd"]); return
         if self.path == "/api/ps": return self.reply({"models": [{"name": "m:1", "size": 6 * 2**30, "size_vram": 6 * 2**30}]})
         self.reply({}, 404)
 
     def do_POST(self):
         body = json.loads(self.rfile.read(int(self.headers.get("Content-Length") or 0)) or b"{}")
         p = self.path
+        if p == "/api/generate" and body.get("keep_alive") == 0: S["unloaded"].append(body.get("model")); return self.reply({"done": True})
         if p == "/api/chat": S["chat"].append(body.get("options") or {})
         if p == "/api/chat" and S["slow"]:              # streams one word every 0.1 s for 20 s
             self.send_response(200); self.send_header("Content-Type", "application/x-ndjson"); self.end_headers()
@@ -53,7 +57,8 @@ class Fake(http.server.BaseHTTPRequestHandler):
         if name == "qb_ai_hello":
             S["hello"].append(body["p_info"])
             cmds = [] if S["sent_cmd"] else [{"id": 7, "cmd": "pull", "arg": "m:2"}]; S["sent_cmd"] = True
-            return self.reply({"name": "box-a", "paused": S["paused"], "settings": {"workers": 2, "hours": S["hours"]}, "commands": cmds,
+            cmds, S["cmds"] = cmds + S["cmds"], []
+            return self.reply({"name": "box-a", "paused": S["paused"], "settings": {"workers": 2, "hours": S["hours"], **({"num_ctx": S["num_ctx"]} if S["num_ctx"] else {})}, "commands": cmds,
                                **({"held": S["held"]} if S["held"] is not None else {})})
         if name == "qb_ai_claim":
             S["claims"] += 1
@@ -72,7 +77,7 @@ srv = socketserver.ThreadingTCPServer(("127.0.0.1", 0), Fake); port = srv.server
 threading.Thread(target=srv.serve_forever, daemon=True).start()
 tmp = tempfile.mkdtemp(); shutil.copy(os.path.join(HERE, "qb_bridge.py"), tmp)
 json.dump({"supabase_url": f"http://127.0.0.1:{port}", "ollama_url": f"http://127.0.0.1:{port}", "publishable_key": "x"}, open(os.path.join(tmp, "bridge_config.json"), "w"))
-env = dict(os.environ, BRIDGE_TICK="1", NO_PROXY="127.0.0.1", no_proxy="127.0.0.1")
+env = dict(os.environ, BRIDGE_TICK="1", NO_PROXY="127.0.0.1", no_proxy="127.0.0.1", BRIDGE_UPDATE_URL_FOR_TESTS=f"http://127.0.0.1:{port}/update.py")
 run = lambda *a: subprocess.run([sys.executable, os.path.join(tmp, "qb_bridge.py"), *a], capture_output=True, text=True, env=env, timeout=30)
 
 r = run("--setup", "WRONG"); expect(r.returncode != 0 and S["hash"] is None, "a wrong code was accepted")
@@ -110,7 +115,23 @@ expect(not any(f["p_job_id"] in (10, 11) for f in S["finished"][n0:]), "a stoppe
 expect(not any(n.startswith("job_00000001") and n.endswith(".json") for n in os.listdir(os.path.join(tmp, "inbox"))), "taken-back jobs stayed in the inbox")
 S["paused"] = False; time.sleep(4)
 expect(not any(f["p_job_id"] in (10, 11) for f in S["finished"][n0:]), "a taken-back job was solved after resuming")
+# free memory, working memory from the portal, update with a wrong and a right fingerprint
+S["slow"] = False; S["num_ctx"] = 8192; S["held"] = None
+S["cmds"] = [{"id": 21, "cmd": "unload", "arg": "m:1"}]; time.sleep(3)
+expect(S["unloaded"] == ["m:1"] and any(d["p_id"] == 21 and d["p_ok"] and d["p_result"] == "freed" for d in S["done_cmds"]), f"free memory {S['unloaded']} {S['done_cmds'][-1:]}")
+expect(S["hello"][-1].get("loaded") and S["hello"][-1]["loaded"][0]["name"] == "m:1", f"models in memory not reported {S['hello'][-1].get('loaded')}")
+src = open(os.path.join(tmp, "qb_bridge.py"), encoding="utf-8").read()
+S["upd"] = src.replace('VERSION = "', 'VERSION = "9.9-test-', 1).encode()
+good = hashlib.sha256(S["upd"]).hexdigest()
+S["cmds"] = [{"id": 22, "cmd": "update", "arg": "0" * 64}]; time.sleep(4)
+expect(open(os.path.join(tmp, "qb_bridge.py"), encoding="utf-8").read() == src, "a file with the wrong fingerprint was installed")
+S["cmds"] = [{"id": 23, "cmd": "update", "arg": good}]; time.sleep(5)
+expect(any(d["p_id"] == 23 and d["p_ok"] and d["p_result"].startswith("updated to 9.9-test") for d in S["done_cmds"]), f"update not reported {S['done_cmds'][-2:]}")
+expect(S["hello"][-1].get("version", "").startswith("9.9-test") and os.path.exists(os.path.join(tmp, "qb_bridge.py.bak")), f"new version not running {S['hello'][-1].get('version')}")
+S["paused"] = False; S["claims"] = 0; S["jobs2"] = [{"job_id": 31, "question_id": 331, "model": "m:1", "max_tokens": 1000, "lang": "uz", "prompt": "1+1?", "options": ["1", "2", "3", "4"]}]
+time.sleep(4)
+expect(S["chat"] and S["chat"][-1].get("num_ctx") == 8192, f"working memory from the portal not used {S['chat'][-1:]}")
 p.terminate(); out = p.communicate(timeout=10)[0]
 expect("Traceback" not in out, "error in the bridge:\n" + out[-1500:])
 srv.shutdown(); shutil.rmtree(tmp, ignore_errors=True)
-print("\n".join(problems) if problems else "PASS  bridge: setup, heartbeat, command, jobs, pause, hours, stop at once, taken back, live view, working memory"); sys.exit(1 if problems else 0)
+print("\n".join(problems) if problems else "PASS  bridge: setup, heartbeat, command, jobs, pause, hours, stop at once, taken back, live view, working memory, free memory, update"); sys.exit(1 if problems else 0)

@@ -15,6 +15,9 @@ Stop with Ctrl+C. Standard library only, Python 3.8+, macOS / Windows / Linux.
 Works with internet only some of the time: taken jobs wait in inbox/, answers wait in outbox/ until Supabase answers.
 Pause or "empty the queue" in the portal stop it at once (2.1): the answer being worked out is stopped and the jobs the
 portal took back are thrown away.
+Updates (2.4): the portal's Update button sends the sha256 of the file the admin approved; the bridge downloads UPDATE_URL and
+installs it only if the fingerprint is exactly that one (else nothing changes), keeps the old file as qb_bridge.py.bak and restarts.
+"Free memory" (unload) asks Ollama to drop a model from memory. Both are fixed commands: nothing else can be run from the portal.
 Working memory (2.3): every question is asked with the same, large context (num_ctx, default 20480) so the question is never
 pushed out while the model thinks (Ollama's default of 4096 did that to every answer longer than ~4000 tokens).
 Live view (2.2): while solving it tells the portal what it is doing (tokens so far, speed, the last lines written, memory):
@@ -23,7 +26,9 @@ bridge_config.json (next to this file) holds this computer's password: keep it p
 """
 import hashlib, json, os, platform, re, secrets, shutil, sys, threading, time, urllib.error, urllib.request
 
-VERSION = "2.3"
+VERSION = "2.4"
+WHATS_NEW = "Update and free memory from the portal; working memory can be set in the portal."   # shown in the portal's Update dialog
+UPDATE_URL = os.environ.get("BRIDGE_UPDATE_URL_FOR_TESTS") or "https://raw.githubusercontent.com/Alimbek26/kegeyli-site/main/_src/tools/ai-bridge/qb_bridge.py"   # the ONLY place updates come from
 TICK = float(os.environ.get("BRIDGE_TICK", "20"))   # seconds between talks with the portal (tests use less)
 HERE = os.path.dirname(os.path.abspath(__file__))
 CFG_PATH = os.path.join(HERE, "bridge_config.json")
@@ -159,7 +164,7 @@ def info():
     return {"version": VERSION, "os": platform.system() + " " + platform.release(), "ram_gb": memory_gb(),
             "disk_free_gb": round(shutil.disk_usage(HERE).free / 2**30, 1), "ollama": up, "models": models,
             "workers": setting("workers"), "hours": setting("hours") or "", "in_hours": in_hours(), "inbox": waiting,
-            "cmd": STATE["cmd_running"]}
+            "cmd": STATE["cmd_running"], "loaded": loaded_models()}
 
 
 def sys_now():
@@ -204,6 +209,40 @@ def sys_now():
     return out
 
 
+def loaded_models():
+    """Models Ollama holds in memory right now (for the portal's "Free memory" button)."""
+    try:
+        return [{"name": m.get("name"), "gb": round(m.get("size", 0) / 2**30, 1), "vram": round(m.get("size_vram", 0) / 2**30, 1),
+                 "ctx": m.get("context_length")} for m in (ollama("/api/ps", timeout=3) or {}).get("models", [])]
+    except Exception:
+        return None
+
+
+def self_update(sha):
+    """Download UPDATE_URL; install only if its sha256 is the one the admin approved. Returns the new version."""
+    last = ""
+    for attempt in range(3):                            # GitHub's copy can lag a few minutes behind a change
+        with urllib.request.urlopen(urllib.request.Request(UPDATE_URL, headers={"Cache-Control": "no-cache"}), timeout=60) as r:
+            data = r.read()
+        last = hashlib.sha256(data).hexdigest()
+        if last == sha:
+            break
+        time.sleep(60)
+    else:
+        raise RuntimeError(f"fingerprint does not match (got {last[:12]}…): nothing was changed")
+    src = data.decode("utf-8")
+    compile(src, "qb_bridge.py", "exec")               # a broken file is never installed
+    m = re.search(r'^VERSION = "([^"]+)"', src, re.M)
+    if not m:
+        raise RuntimeError("not a bridge file: nothing was changed")
+    me = os.path.abspath(__file__)
+    shutil.copyfile(me, me + ".bak")
+    with open(me + ".new", "w", encoding="utf-8", newline="\n") as f:
+        f.write(src)
+    os.replace(me + ".new", me)
+    return m.group(1)
+
+
 def live_loop():
     """While solving, tells the portal what is happening; the answer says if an admin is watching (then every second) or if it was paused."""
     watched, sent_empty = False, True
@@ -242,7 +281,7 @@ def solve(job, name, k=0):
     prompt = (f"{job['prompt']}\n\n{opts}\n\nSolve carefully. Exactly one option is correct. "
               "End your reply with a final line in the form: ANSWER: <letter>")
     t0 = time.time()
-    ctx = int(CFG.get("num_ctx") or 20480)
+    ctx = int(setting("num_ctx") or 20480)                 # the portal's setting wins over bridge_config.json
     room = ctx - (len(prompt) // 2 + 256)                 # rough size of the question in tokens (2 signs a token is on the safe side)
     want = min(job.get("max_tokens") or 12000, max(room, 1024))
     if want < (job.get("max_tokens") or 12000):
@@ -343,6 +382,20 @@ def run_command(c):
         elif cmd == "remove":
             ollama("/api/delete", {"model": arg}, method="DELETE", timeout=120)
             result = "removed"
+        elif cmd == "unload":
+            if not STATE["paused"] and any(v.get("m") == arg for v in list(LIVE.values())):
+                ok, result = False, "busy: pause first"
+            else:
+                ollama("/api/generate", {"model": arg, "keep_alive": 0}, timeout=60)
+                result = "freed"
+        elif cmd == "update":
+            if not re.match(r"^[0-9a-f]{64}$", arg):
+                raise RuntimeError("bad fingerprint")
+            log("update asked from the portal: downloading the approved version...")
+            v = self_update(arg)
+            rpc("qb_ai_cmd_done", {"p_token": CFG["token"], "p_id": cid, "p_ok": True, "p_result": f"updated to {v}"})
+            log(f"updated to {v}; restarting")
+            os.execv(sys.executable, [sys.executable] + sys.argv)
         elif cmd == "restart":
             rpc("qb_ai_cmd_done", {"p_token": CFG["token"], "p_id": cid, "p_ok": True, "p_result": "restarting"})
             log("restart asked from the portal")
