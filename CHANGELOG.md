@@ -2,6 +2,11 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-20 (13): Admission page says that the school is free
+- One line near the top in 4 languages, with the same words as on the policies page: "Admission and study are free; the school takes no payments." The chat can now answer questions about fees from it.
+- Files: `_src/extra.py`.
+- **How to check:** open kegeyliqm.uz/admission/; ask the chat "Is the school free?".
+
 ## 2026-12-20 (12): Winter holiday is 21 December – 17 January
 - The minister's order No. 128 of 16 December 2026 moved the winter holiday from 28 December – 10 January to 21 December – 17 January (17 January included). Term II now ends on 20 December, Term III starts on 18 January. The calendar, home page, curriculum page, timetable and portal all read these dates, and so does the chat.
 - Files: `_src/schoolcal.py`. No database change.
