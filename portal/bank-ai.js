@@ -35,13 +35,15 @@ function aiMine(S) {
 }
 function aiMachine(w) {
   const i = w.info || {}, st = w.enrol && !w.last_seen ? 'enrol' : !w.online ? (w.web ? 'sleep' : 'offline') : w.paused ? 'paused' : 'online';
+  // a phone tells what it is doing (ai-worker.js report()); the last thing it said stays visible after it goes quiet
+  const ws = w.web && ['idle', 'loading', 'waiting', 'solving', 'paused', 'hours', 'stopped', 'crashed'].includes(i.state) ? t('qb_ai_ws_' + i.state) : '';
   const models = (i.models || []).map(m => `<span class="qb-tag">${esc(m.name)}${m.gb ? ` · ${m.gb} GB` : ''}</span>`).join(' ');
   const facts = [i.ram_gb ? t('qb_ai_ram', { n: i.ram_gb }) : '', i.disk_free_gb != null ? t('qb_ai_disk', { n: i.disk_free_gb }) : '', w.settings?.hours ? t('qb_ai_hours_is', { h: w.settings.hours }) : '',
-    w.settings?.workers ? t('qb_ai_par_is', { n: w.settings.workers }) : '', i.ollama === false ? t('qb_ai_noollama') : '', i.version ? 'v' + i.version : ''].filter(Boolean).join(' · ');
+    w.settings?.workers ? t('qb_ai_par_is', { n: w.settings.workers }) : '', i.ollama === false ? t('qb_ai_noollama') : '', i.version ? (/^\d/.test(i.version) ? 'v' : '') + i.version : '', (i.toobig || []).length ? t('qb_ai_toobig', { m: i.toobig.join(', ') }) : ''].filter(Boolean).join(' · ');
   const cmds = (w.commands || []).filter(c => c.status !== 'done' || Date.now() - new Date(c.at) < 864e5).slice(0, 3)
     .map(c => `<li class="${c.status}">${esc(t('qb_ai_c_' + c.cmd))} ${esc(c.arg || '')} · ${esc(t('qb_ai_cs_' + c.status))}${c.result && c.status === 'failed' ? ` · ${esc(c.result.slice(0, 120))}` : ''}</li>`).join('');
   return `<div class="qb-ai-m"><div class="qb-row"><i class="qb-ai-dot ${st}" aria-hidden="true"></i>
-    <span><b>${esc(w.name)}</b><small class="muted">${esc(t('qb_ai_st_' + st))} · ${esc(t('qb_ai_seen', { d: fmtDateTime(w.last_seen) }))}</small></span>
+    <span><b>${esc(w.name)}</b><small class="muted">${esc(t('qb_ai_st_' + st))}${ws ? ` · <b class="qb-ai-ws ${esc(i.state)}">${esc(ws)}</b>` : ''} · ${esc(t('qb_ai_seen', { d: fmtDateTime(w.last_seen) }))}</small></span>
     <span class="qb-ai-num"><b>${w.taken}</b><small class="muted">${esc(t('qb_ai_taken'))}</small></span>
     <span class="qb-ai-num"><b>${w.done_24h}</b><small class="muted">${esc(t('qb_ai_24h'))}</small></span>
     <span class="qb-ai-num"><b>${w.tok_s ?? '—'}</b><small class="muted">${esc(t('qb_ai_toks'))}</small></span></div>

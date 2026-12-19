@@ -2,6 +2,13 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-19 (23): Phone worker shows up in the portal as soon as its page is open
+- The phone page now tells the portal about itself at once: right after joining, every time the page is opened and when a different model is chosen, not only after the model has loaded. So "Add work" offers the phone's model name and the computers card knows the phone even if the model load crashes.
+- The phone's card shows what it is doing: page open / loading the model / waiting for work / solving a question / paused / outside working hours / stopped / model too big, the page closed. The last state stays visible after the phone goes quiet, and models that were too big are listed ("too big for the phone: …").
+- A newly joined phone starts with the smallest model `web:qwen2.5-1.5b` (the 3.4 GB model closed Safari on an iPhone 16 Pro).
+- Files: `portal/ai-worker.js` (`report()`, `info.state`, `info.toobig`; `?v=20261219c`), `portal/bank-ai.js`, labels `qb_ai_ws_*` / `qb_ai_toobig`, styles `qb-ai-ws` (bank scripts `?v=20261219t`). No database change.
+- **How to check:** open kegeyliqm.uz/portal/ai-worker.html on the phone (no need to press Start): within a few seconds the phone's card in AI check says "page open, not working" and "Add work" offers its model. Tests `check_ai_worker.py`, `check_bank_ai.py`.
+
 ## 2026-12-19 (22): Phone worker: a model too big for the phone is noticed
 - On iPhone a model too big for Safari closes the page while loading (white screen), and no message can be shown then. The phone page now writes a mark before the model loads and removes it when the load ends or the page is left normally. If the mark is still there when the page opens again, the page says which model was too big, chooses the smallest model by itself and marks the big one "too big for this phone" in the list. If even the smallest model crashed, it says the phone cannot run the worker. A model that later loads fine loses its mark.
 - Only `portal/ai-worker.js` / `ai-worker.css` (`?v=20261219b`); local saves `aw-loading`, `aw-toobig`. No database change.

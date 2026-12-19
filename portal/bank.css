@@ -396,3 +396,9 @@
 .qb-aa-ic { width: 22px; height: 22px; fill: none; stroke: #0a84ff; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
 .qb-ai-phone { margin: 8px 0 0; padding: 8px 10px; border-radius: 10px; background: var(--bg); }
 html.qb-aa-standalone header.top { padding-top: env(safe-area-inset-top); }
+
+/* phone state in the computers card (bank-ai.js, ai-worker.js report()) */
+.qb-ai-ws { font-weight: 600; color: var(--ink); }
+.qb-ai-ws.solving, .qb-ai-ws.waiting { color: var(--green); }
+.qb-ai-ws.loading { color: var(--teal); }
+.qb-ai-ws.crashed, .qb-ai-ws.stopped { color: var(--red, #c0392b); }

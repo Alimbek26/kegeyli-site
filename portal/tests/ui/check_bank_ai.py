@@ -27,7 +27,7 @@ window.__RPCFN = {
                 commands: [{ id: 3, cmd: 'pull', arg: 'sample-model:14b', status: 'failed', result: 'no <b>space</b>', at: new Date().toISOString() }] },
               { name: 'school-pc', active: true, online: false, paused: true, enrol: true, last_seen: null, taken: 0, done_24h: 0, tok_s: null, settings: {}, info: null, commands: [] },
               { name: 'iphone', active: true, online: false, web: true, paused: false, enrol: false, last_seen: '2026-12-19T11:00:00Z', taken: 0, done_24h: 14, tok_s: 12.5, settings: {},
-                info: { kind: 'web', version: 'web-1.0', models: [{ name: 'web:qwen2.5-3b', gb: 2.5 }] }, commands: [] },
+                info: { kind: 'web', version: 'web-1.0', state: 'crashed', toobig: ['web:qwen3-4b'], models: [{ name: 'web:qwen2.5-1.5b', gb: 1.6 }] }, commands: [] },
               { name: 'old-box', active: false, online: false, paused: false, enrol: false, last_seen: null, taken: 0, done_24h: 0, tok_s: null, settings: {}, info: null, commands: [] }],
     queue: [{ model: 'sample-model:9b', waiting: 240, taken: 3, done: 120, failed: 1 }],
     auto: { model: null, tokens: 12000, day: 0, digest: false, digest_at: null, watch: false },
@@ -96,6 +96,8 @@ with sync_playwright() as pw:
             expect(p.locator('#tabs a').count() == 6 and p.locator('#tabs a.on').get_attribute('href') == '#ai', f'{L}: tabs for an admin')
             expect(p.locator('.qb-ai-m').count() == 3 and p.locator('.qb-ai-dot.online').count() == 1 and p.locator('.qb-ai-dot.enrol').count() == 1, f'{L}: computers / states (switched-off one hidden)')
             expect(p.locator('.qb-ai-dot.sleep').count() == 1 and not p.locator('[data-w="iphone"] [data-wa=model]').count() and p.locator('[data-w="laptop-a"] [data-wa=model]').count() == 1, f'{L}: the phone is "asleep", not offline, and has no model button')
+            ph = p.locator('.qb-ai-m:has([data-w="iphone"])')
+            expect(ph.locator('.qb-ai-ws.crashed').count() == 1 and 'web:qwen3-4b' in ph.inner_text(), f'{L}: phone state and too-big model shown')
             expect(p.locator('#qbAa [data-aa-open]').count() == 1 and p.locator('#qbAa a[href="ai-worker.html"]').count() == 1, f'{L}: Home Screen card with the phone-worker link')
             expect(p.evaluate('window.__BADGE')[-1:] == [9], f'{L}: number on the app icon {p.evaluate("window.__BADGE")}')
             expect(p.locator('link[rel=manifest][href="ai.webmanifest"]').count() == 1, f'{L}: manifest')

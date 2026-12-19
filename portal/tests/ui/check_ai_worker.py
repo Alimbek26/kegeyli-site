@@ -30,9 +30,9 @@ def t_big(p, k): return '·' in p.eval_on_selector(f'#awModel option[value="{k}"
 
 def run(br, lang):
     db = {'calls': [], 'hash': None, 'jobs': [
-        {'job_id': 1, 'question_id': 501, 'model': 'web:qwen2.5-3b', 'max_tokens': 3000, 'lang': 'uz', 'prompt': 'SECRET-TEXT 2+2 <b>x</b>', 'options': ['1', '4', '5', '6']},
-        {'job_id': 2, 'question_id': 502, 'model': 'web:qwen2.5-3b', 'max_tokens': 3000, 'lang': 'uz', 'prompt': 'HARD one', 'options': ['1', '2']},
-        {'job_id': 3, 'question_id': 503, 'model': 'web:qwen2.5-3b', 'max_tokens': 3000, 'lang': 'uz', 'prompt': 'BROKEN one', 'options': ['1', '2']}],
+        {'job_id': 1, 'question_id': 501, 'model': 'web:qwen2.5-1.5b', 'max_tokens': 3000, 'lang': 'uz', 'prompt': 'SECRET-TEXT 2+2 <b>x</b>', 'options': ['1', '4', '5', '6']},
+        {'job_id': 2, 'question_id': 502, 'model': 'web:qwen2.5-1.5b', 'max_tokens': 3000, 'lang': 'uz', 'prompt': 'HARD one', 'options': ['1', '2']},
+        {'job_id': 3, 'question_id': 503, 'model': 'web:qwen2.5-1.5b', 'max_tokens': 3000, 'lang': 'uz', 'prompt': 'BROKEN one', 'options': ['1', '2']}],
         'paused': False, 'commands': [], 'badpw': False}
     def rpc(route):
         name = route.request.url.rsplit('/', 1)[1]; body = json.loads(route.request.post_data or '{}'); db['calls'].append((name, body))
@@ -72,17 +72,26 @@ def run(br, lang):
     expect(cfg and cfg['name'] == 'iphone' and len(cfg['pw']) == 64 and hashlib.sha256(cfg['pw'].encode()).hexdigest() == db['hash'], f'{lang}: enrol stores the password and sends only its sha256')
     expect(not any(cfg and cfg['pw'] in json.dumps(b) for n, b in db['calls'] if n == 'qb_ai_enrol'), f'{lang}: the password itself was sent')
     p.screenshot(path=f'{OUT}/ready-{lang}.png')
+    hl = lambda: [b['p_info'] for n, b in db['calls'] if n == 'qb_ai_hello']
+    expect(hl() and hl()[-1]['state'] == 'idle' and hl()[-1]['models'][0]['name'] == 'web:qwen2.5-1.5b', f'{lang}: the phone reports itself right after joining {hl()[-1:]}')
+    p.select_option('#awModel', 'web:qwen2.5-3b'); p.wait_for_timeout(200)
+    expect(hl()[-1]['models'][0]['name'] == 'web:qwen2.5-3b', f'{lang}: a new model choice is reported at once')
+    p.select_option('#awModel', 'web:qwen2.5-1.5b'); p.wait_for_timeout(200)
+    n0 = len(hl()); p.goto(url); p.wait_for_timeout(300)
+    expect(len(hl()) == n0 + 1 and hl()[-1]['state'] == 'idle', f'{lang}: opening the page reports the phone')
     # 3. start: model loads, jobs are solved and sent (the crash mark is set during the load and gone after it)
     p.click('#awStart'); p.wait_for_timeout(2500)
     expect(p.evaluate("localStorage.getItem('aw-loading')") is None, f'{lang}: crash mark left after a good load')
     fin = [b for n, b in db['calls'] if n == 'qb_ai_finish']
-    expect(p.evaluate('window.__LOADED') == 'Qwen2.5-3B-Instruct-q4f16_1-MLC' and (p.evaluate('window.__WAKE') or 0) >= 1, f'{lang}: model / wake lock')
-    expect(all(b['p_model'] == 'web:qwen2.5-3b' and b['p_n'] == 1 for n, b in db['calls'] if n == 'qb_ai_claim_web') and not any(n == 'qb_ai_claim' for n, b in db['calls']), f'{lang}: claims')
+    expect(p.evaluate('window.__LOADED') == 'Qwen2.5-1.5B-Instruct-q4f16_1-MLC' and (p.evaluate('window.__WAKE') or 0) >= 1, f'{lang}: model / wake lock')
+    expect(all(b['p_model'] == 'web:qwen2.5-1.5b' and b['p_n'] == 1 for n, b in db['calls'] if n == 'qb_ai_claim_web') and not any(n == 'qb_ai_claim' for n, b in db['calls']), f'{lang}: claims')
     expect(len(fin) == 3 and fin[0]['p_job_id'] == 1 and fin[0]['p_answer'] == 1 and fin[0]['p_tokens'] == 120 and fin[1]['p_answer'] is None and fin[2].get('p_error') == 'out of memory', f'{lang}: answers {fin}')
     expect(all(r['max_tokens'] <= 3000 and r['temperature'] == 0.2 for r in p.evaluate('window.__ASKED')), f'{lang}: limits')
     hello = [b for n, b in db['calls'] if n == 'qb_ai_hello']
-    expect(hello and hello[0]['p_info']['kind'] == 'web' and hello[0]['p_info']['models'][0]['name'] == 'web:qwen2.5-3b', f'{lang}: hello info {hello[:1]}')
+    expect(hello and hello[0]['p_info']['kind'] == 'web' and hello[0]['p_info']['models'][0]['name'] == 'web:qwen2.5-1.5b', f'{lang}: hello info {hello[:1]}')
     st = p.evaluate('AWX.state()')
+    states = [i['state'] for i in hl()]
+    expect('loading' in states and 'solving' in states and states[-1] in ('waiting', 'solving'), f'{lang}: states while working {states}')
     expect(st['run'] and st['done'] == 2 and len(st['log']) == 2 and p.locator('#awLog li').count() == 2, f'{lang}: counter / log {st}')
     expect('SECRET-TEXT' not in p.inner_text('body') and not p.locator('#awLog b b, body > b').count(), f'{lang}: question text on the page')
     p.screenshot(path=f'{OUT}/working-{lang}.png', full_page=True)
@@ -94,7 +103,7 @@ def run(br, lang):
     n_claim = len([1 for n, b in db['calls'] if n == 'qb_ai_claim_web']); p.wait_for_timeout(900)
     expect(len([1 for n, b in db['calls'] if n == 'qb_ai_claim_web']) == n_claim, f'{lang}: a paused phone still asks for work')
     # 5. stop, a password the portal no longer knows
-    p.click('#awStop'); p.wait_for_timeout(200); expect(not p.evaluate('AWX.state().run') and p.locator('#awStart').count() == 1, f'{lang}: stop')
+    p.click('#awStop'); p.wait_for_timeout(300); expect(not p.evaluate('AWX.state().run') and p.locator('#awStart').count() == 1 and hl()[-1]['state'] == 'stopped', f'{lang}: stop')
     db['paused'] = False; db['badpw'] = True; p.click('#awStart'); p.wait_for_timeout(1200)
     expect(not p.evaluate('AWX.state().run') and p.locator('#awForget').count() == 1, f'{lang}: bad password stops the work')
     p.once('dialog', lambda d: d.accept()); p.click('#awForget'); p.wait_for_timeout(200)
@@ -113,6 +122,7 @@ def run(br, lang):
     expect(p.locator('#awCrash').count() == 1 and 'web:qwen3-4b' in p.inner_text('#awCrash') and p.input_value('#awModel') == 'web:qwen2.5-1.5b'
            and p.evaluate("JSON.parse(localStorage.getItem('aw-toobig'))") == ['web:qwen3-4b'] and not p.evaluate("localStorage.getItem('aw-loading')"), f'{lang}: crash while loading')
     expect(t_big(p, 'web:qwen3-4b') and not t_big(p, 'web:qwen2.5-1.5b'), f'{lang}: too-big label on the model list')
+    expect(hl()[-1]['state'] == 'crashed' and hl()[-1]['toobig'] == ['web:qwen3-4b'], f'{lang}: the crash is reported to the portal {hl()[-1:]}')
     p.screenshot(path=f'{OUT}/crash-{lang}.png')
     p.goto(url); p.wait_for_timeout(150)
     expect(not p.locator('#awCrash').count(), f'{lang}: crash note shown again after a normal reload')

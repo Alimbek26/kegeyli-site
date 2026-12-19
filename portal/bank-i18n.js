@@ -383,4 +383,13 @@ Object.assign(TR, {
   qb_ai_w_on: L('Xabardı qosıw', 'Send these notices', 'Xabarni yoqish', 'Отправлять уведомления'),
   qb_ai_w_is: L('Toqtaw / tawsılıw xabarı: qosılǵan', 'Stop / finished notice: on', 'To‘xtash / tugash xabari: yoqilgan', 'Уведомление об остановке / окончании: вкл.'),
   qb_ai_w_no: L('Toqtaw / tawsılıw xabarı: óshik', 'Stop / finished notice: off', 'To‘xtash / tugash xabari: o‘chiq', 'Уведомление об остановке / окончании: выкл.'),
+  qb_ai_ws_idle: L('bet ashıq, islemey tur', 'page open, not working', 'sahifa ochiq, ishlamayapti', 'страница открыта, не работает'),
+  qb_ai_ws_loading: L('model júklenip atır', 'loading the model', 'model yuklanmoqda', 'загружает модель'),
+  qb_ai_ws_waiting: L('jumıs kútip tur', 'waiting for work', 'ish kutmoqda', 'ждёт работу'),
+  qb_ai_ws_solving: L('soraw sheship atır', 'solving a question', 'savol yechmoqda', 'решает вопрос'),
+  qb_ai_ws_paused: L('toqtatılǵan', 'paused', 'to‘xtatilgan', 'на паузе'),
+  qb_ai_ws_hours: L('jumıs waqtı emes', 'outside working hours', 'ish vaqti emas', 'вне рабочего времени'),
+  qb_ai_ws_stopped: L('toqtatıldı', 'stopped', 'to‘xtatildi', 'остановлен'),
+  qb_ai_ws_crashed: L('model úlken bolıp, bet jabıldı', 'model too big, the page closed', 'model katta bo‘lib, sahifa yopildi', 'модель слишком большая, страница закрылась'),
+  qb_ai_toobig: L('telefon ushın úlken: {m}', 'too big for the phone: {m}', 'telefon uchun katta: {m}', 'слишком большая для телефона: {m}'),
 });
