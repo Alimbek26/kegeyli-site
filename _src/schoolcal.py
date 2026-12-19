@@ -1,5 +1,6 @@
 # School-year calendar (Oqıw jılı kalendarı): terms, holidays, days off, teachers' seminars.
 # Source: the school's official calendar for 2026-2027 (screenshots of the "Kalendar" page).
+# Winter holiday 21.12.2026 - 17.01.2027: order No. 128 of the Minister of Education and Science of 16.12.2026 (the calendar had 28.12 - 10.01).
 # Each new school year: change YEAR, TERMS, BREAKS and DAYS_OFF below and run  python3 _src/build.py
 import datetime as _dt, html as _html, json
 import seminars as SEM
@@ -9,10 +10,10 @@ YEAR = "2026/2027"
 SUB = "calendar/"
 ICS = "kegeyli-oqiw-jili-2026-2027.ics"
 # (key, first day, last day) - lessons
-TERMS = [("1", "2026-09-02", "2026-11-03"), ("2", "2026-11-10", "2026-12-27"),
-         ("3", "2027-01-11", "2027-03-19"), ("4", "2027-03-29", "2027-05-25")]
+TERMS = [("1", "2026-09-02", "2026-11-03"), ("2", "2026-11-10", "2026-12-20"),
+         ("3", "2027-01-18", "2027-03-19"), ("4", "2027-03-29", "2027-05-25")]
 # (key, first day, last day) - pupils' holidays (kanikul)
-BREAKS = [("autumn", "2026-11-04", "2026-11-09"), ("winter", "2026-12-28", "2027-01-10"),
+BREAKS = [("autumn", "2026-11-04", "2026-11-09"), ("winter", "2026-12-21", "2027-01-17"),
           ("spring", "2027-03-20", "2027-03-28"), ("summer", "2027-05-26", "2027-08-31")]
 # Non-working days for everyone (pupils and teachers): public holidays on weekdays and decreed extra days off.
 # 31.12.2026 - 02.01.2027: New Year days off under the presidential decree of 24.12.2025 on 2026 holidays.

@@ -2,6 +2,11 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-20 (12): Winter holiday is 21 December – 17 January
+- The minister's order No. 128 of 16 December 2026 moved the winter holiday from 28 December – 10 January to 21 December – 17 January (17 January included). Term II now ends on 20 December, Term III starts on 18 January. The calendar, home page, curriculum page, timetable and portal all read these dates, and so does the chat.
+- Files: `_src/schoolcal.py`. No database change.
+- **How to check:** kegeyliqm.uz/calendar/ shows the winter holiday 21.12.2026 – 17.01.2027. Phones that saved the calendar file (.ics) need to add it again.
+
 ## 2026-12-20 (11): Small translation gaps; statistics count the site language and the chat
 - The two newest Telegram posts (winter holidays, Month of Patriotism contest) have titles and texts in 4 languages. The "Oliy toifa" label on the leadership and teacher profiles is translated. Labels read aloud to blind visitors ("close", "sort", "city", "years", the page path) are in the language of the page.
 - GoatCounter gets two new counts: the site language people read (one visit in ten is counted, so compare the four numbers with each other) and use of the chat (opened / question asked, at most once per page, never the words).
