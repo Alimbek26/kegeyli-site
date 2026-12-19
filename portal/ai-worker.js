@@ -53,6 +53,9 @@
     log: L('Sońǵı sorawlar', 'Last questions', 'Oxirgi savollar', 'Последние вопросы'),
     noans: L('juwapsız', 'no answer', 'javobsiz', 'без ответа'),
     back: L('JI tekseriwine qaytıw', 'Back to the AI check', 'SI tekshiruviga qaytish', 'Назад к проверке ИИ'),
+    crashed: L('Aldınǵı ret model júklengende bet jabılıp qaldı: {m} bul telefon ushın úlken. Kishi model tańlandı: {n}. «Islewdi baslaw» basıń.', 'Last time the page closed while the model was loading: {m} is too big for this phone. A smaller model was chosen: {n}. Press “Start working”.', 'Oldingi safar model yuklanayotganda sahifa yopilib qoldi: {m} bu telefon uchun katta. Kichikroq model tanlandi: {n}. «Ishni boshlash» ni bosing.', 'В прошлый раз страница закрылась при загрузке модели: {m} слишком большая для этого телефона. Выбрана модель меньше: {n}. Нажмите «Начать работу».'),
+    crashed_all: L('Eń kishi model de bul telefonda júklenbedi. Telefon jumısshısı bul telefonda islemeydi; tekseriwdi kompyuterler orınlaydı.', 'Even the smallest model did not load on this phone. The phone worker cannot run here; the computers will do the checking.', 'Eng kichik model ham bu telefonda yuklanmadi. Telefon ishchisi bu telefonda ishlamaydi; tekshiruvni kompyuterlar bajaradi.', 'Даже самая маленькая модель не загрузилась на этом телефоне. Телефон-исполнитель здесь не работает; проверку сделают компьютеры.'),
+    toobig: L('bul telefon ushın úlken', 'too big for this phone', 'bu telefon uchun katta', 'слишком большая для этого телефона'),
     nophone: L('telefonda joq', 'not on a phone', 'telefonda yo‘q', 'не на телефоне'),
   };
   const $ = (id) => document.getElementById(id);
@@ -62,6 +65,22 @@
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const cfg = () => { try { return JSON.parse(store('aw-cfg') || 'null'); } catch { return null; } };
   const save = (c) => store('aw-cfg', c ? JSON.stringify(c) : null);
+  // Crash while loading: iPhone closes a page that takes too much memory (white screen) and no code runs then. So a mark is
+  // written before the load (aw-loading = model name) and taken away when the load ends or the page is left normally (pagehide).
+  // A mark found at the next start = that model crashed: it goes on the list aw-toobig and the smallest model is chosen.
+  const tooBig = () => { try { return JSON.parse(store('aw-toobig') || '[]'); } catch { return []; } };
+  let crashNote = '';
+  (() => {
+    const was = store('aw-loading'); if (!was) return;
+    store('aw-loading', null);
+    const big = [...new Set([...tooBig(), was])]; store('aw-toobig', JSON.stringify(big));
+    const left = Object.keys(MODELS).filter((k) => !big.includes(k) && MODELS[k].gb < ((MODELS[was] || {}).gb || 99)).sort((a, b) => MODELS[a].gb - MODELS[b].gb);
+    const c = cfg();
+    if (!left.length) { crashNote = 'crashed_all'; return; }
+    if (c) save({ ...c, model: left[0] });
+    crashNote = ['crashed', { m: was, n: left[0] }];
+  })();
+  window.addEventListener('pagehide', () => store('aw-loading', null));
 
   async function rpc(name, body) {
     const r = await fetch(SB + '/rest/v1/rpc/' + name, { method: 'POST', headers: { apikey: KEY, 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
@@ -95,8 +114,9 @@
     const m = MODELS[c.model] ? c.model : 'web:qwen2.5-3b';
     box.innerHTML = `<p class="aw-name"><b>${esc(c.name)}</b><span class="aw-dot${S.run ? ' on' : ''}"></span><span id="awSt" class="aw-muted">${esc(S.status || t('st_off'))}</span></p>
       <div class="aw-nums"><span><b id="awDone">${S.done}</b><small>${esc(t('done'))}</small></span><span><b id="awSpeed">${S.tokS ?? '—'}</b><small>${esc(t('speed'))}</small></span></div>
-      <label class="aw-model">${esc(t('model'))}<select id="awModel"${S.run ? ' disabled' : ''}>${Object.entries(MODELS).map(([k, v]) => `<option value="${k}"${k === m ? ' selected' : ''}>${k} · ${v.gb} GB</option>`).join('')}</select></label>
+      <label class="aw-model">${esc(t('model'))}<select id="awModel"${S.run ? ' disabled' : ''}>${Object.entries(MODELS).map(([k, v]) => `<option value="${k}"${k === m ? ' selected' : ''}>${k} · ${v.gb} GB${tooBig().includes(k) ? ' · ' + esc(t('toobig')) : ''}</option>`).join('')}</select></label>
       <p class="aw-muted aw-small">${esc(t('model_p', { m, gb: MODELS[m].gb }))}</p>
+      ${crashNote ? `<p class="aw-warn" id="awCrash" role="alert">${esc(Array.isArray(crashNote) ? t(crashNote[0], crashNote[1]) : t(crashNote))}</p>` : ''}
       <p class="aw-tip">${esc(S.run ? t('keepon') : t('tip'))}</p>
       <div class="aw-acts">${S.run ? `<button class="aw-btn ghost" id="awStop" type="button">${esc(t('stop'))}</button>` : `<button class="aw-btn" id="awStart" type="button">${esc(t('start'))}</button>`}
         ${S.run ? '' : `<button class="aw-link" id="awForget" type="button">${esc(t('forget'))}</button>`}</div>`;
@@ -131,14 +151,17 @@
 
   async function start() {
     const c = cfg(); if (!c) return;
-    S.run = true; S.badpw = false; draw(); wake();
+    S.run = true; S.badpw = false; crashNote = ''; draw(); wake();
     const m = MODELS[c.model] || MODELS['web:qwen2.5-3b'];
     try {
       if (!S.engine || S.engineId !== m.id) {
         status(t('st_load', { p: '' }));
         const webllm = await import(LIB);
-        S.engine = await webllm.CreateMLCEngine(m.id, { initProgressCallback: (p) => status(t('st_load', { p: Math.round((p.progress || 0) * 100) + '%' })) });
+        store('aw-loading', c.model);
+        try { S.engine = await webllm.CreateMLCEngine(m.id, { initProgressCallback: (p) => status(t('st_load', { p: Math.round((p.progress || 0) * 100) + '%' })) }); }
+        finally { store('aw-loading', null); }
         S.engineId = m.id;
+        if (tooBig().includes(c.model)) store('aw-toobig', JSON.stringify(tooBig().filter((k) => k !== c.model)));   // it loaded after all
       }
     } catch (err) { stop(t('st_err', { e: String(err.message || err).slice(0, 160) })); return; }
     loop();

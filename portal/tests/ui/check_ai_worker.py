@@ -26,6 +26,8 @@ class Quiet(http.server.SimpleHTTPRequestHandler):
 srv = socketserver.TCPServer(('127.0.0.1', 0), Quiet); port = srv.server_address[1]
 threading.Thread(target=srv.serve_forever, daemon=True).start()
 
+def t_big(p, k): return '·' in p.eval_on_selector(f'#awModel option[value="{k}"]', 'o => o.textContent.split(" GB")[1] || ""')
+
 def run(br, lang):
     db = {'calls': [], 'hash': None, 'jobs': [
         {'job_id': 1, 'question_id': 501, 'model': 'web:qwen2.5-3b', 'max_tokens': 3000, 'lang': 'uz', 'prompt': 'SECRET-TEXT 2+2 <b>x</b>', 'options': ['1', '4', '5', '6']},
@@ -70,8 +72,9 @@ def run(br, lang):
     expect(cfg and cfg['name'] == 'iphone' and len(cfg['pw']) == 64 and hashlib.sha256(cfg['pw'].encode()).hexdigest() == db['hash'], f'{lang}: enrol stores the password and sends only its sha256')
     expect(not any(cfg and cfg['pw'] in json.dumps(b) for n, b in db['calls'] if n == 'qb_ai_enrol'), f'{lang}: the password itself was sent')
     p.screenshot(path=f'{OUT}/ready-{lang}.png')
-    # 3. start: model loads, jobs are solved and sent
+    # 3. start: model loads, jobs are solved and sent (the crash mark is set during the load and gone after it)
     p.click('#awStart'); p.wait_for_timeout(2500)
+    expect(p.evaluate("localStorage.getItem('aw-loading')") is None, f'{lang}: crash mark left after a good load')
     fin = [b for n, b in db['calls'] if n == 'qb_ai_finish']
     expect(p.evaluate('window.__LOADED') == 'Qwen2.5-3B-Instruct-q4f16_1-MLC' and (p.evaluate('window.__WAKE') or 0) >= 1, f'{lang}: model / wake lock')
     expect(all(b['p_model'] == 'web:qwen2.5-3b' and b['p_n'] == 1 for n, b in db['calls'] if n == 'qb_ai_claim_web') and not any(n == 'qb_ai_claim' for n, b in db['calls']), f'{lang}: claims')
@@ -96,6 +99,26 @@ def run(br, lang):
     expect(not p.evaluate('AWX.state().run') and p.locator('#awForget').count() == 1, f'{lang}: bad password stops the work')
     p.once('dialog', lambda d: d.accept()); p.click('#awForget'); p.wait_for_timeout(200)
     expect(not p.evaluate("localStorage.getItem('aw-cfg')") and p.locator('#awJoin').count() == 1, f'{lang}: forget this phone')
+    # 6. a crash while loading (white screen on iPhone): next time a smaller model is chosen and the big one is marked
+    # a killed page gets no pagehide, so the mark is written from another page while this one is closed
+    def crash(model, cfg_model=None):
+        nonlocal p
+        p.close(); h = ctx.new_page(); h.goto(f'http://127.0.0.1:{port}/portal/ai-worker.css')
+        h.evaluate(f"(cm) => {{ if (cm) localStorage.setItem('aw-cfg', JSON.stringify({{name: 'iphone', pw: 'x', model: cm}})); localStorage.setItem('aw-loading', '{model}'); }}", cfg_model)
+        h.close(); p = ctx.new_page()
+        p.on('pageerror', lambda e: errs.append(str(e)))
+        p.add_init_script(f"localStorage.setItem('aw-lang', '{lang}'); window.AW_TICK = 400; if (!navigator.gpu) Object.defineProperty(navigator, 'gpu', {{ value: {{}} }});")
+        p.goto(url); p.wait_for_timeout(200)
+    crash('web:qwen3-4b', 'web:qwen3-4b')
+    expect(p.locator('#awCrash').count() == 1 and 'web:qwen3-4b' in p.inner_text('#awCrash') and p.input_value('#awModel') == 'web:qwen2.5-1.5b'
+           and p.evaluate("JSON.parse(localStorage.getItem('aw-toobig'))") == ['web:qwen3-4b'] and not p.evaluate("localStorage.getItem('aw-loading')"), f'{lang}: crash while loading')
+    expect(t_big(p, 'web:qwen3-4b') and not t_big(p, 'web:qwen2.5-1.5b'), f'{lang}: too-big label on the model list')
+    p.screenshot(path=f'{OUT}/crash-{lang}.png')
+    p.goto(url); p.wait_for_timeout(150)
+    expect(not p.locator('#awCrash').count(), f'{lang}: crash note shown again after a normal reload')
+    crash('web:qwen2.5-1.5b')
+    expect(p.locator('#awCrash').count() == 1 and p.input_value('#awModel') == 'web:qwen2.5-1.5b' and 'WebGPU' not in p.inner_text('#awCrash'), f'{lang}: smallest model crashed too')
+    p.evaluate("localStorage.removeItem('aw-toobig'); localStorage.removeItem('aw-cfg')")
     txt = p.inner_text('body')
     if 'undefined' in txt or 'NaN' in txt or re.search(r'\{[a-z]+\}', txt): problems.append(f'{lang}: raw text on the page')
     sw = p.evaluate('document.documentElement.scrollWidth')

@@ -2,6 +2,11 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-19 (22): Phone worker: a model too big for the phone is noticed
+- On iPhone a model too big for Safari closes the page while loading (white screen), and no message can be shown then. The phone page now writes a mark before the model loads and removes it when the load ends or the page is left normally. If the mark is still there when the page opens again, the page says which model was too big, chooses the smallest model by itself and marks the big one "too big for this phone" in the list. If even the smallest model crashed, it says the phone cannot run the worker. A model that later loads fine loses its mark.
+- Only `portal/ai-worker.js` / `ai-worker.css` (`?v=20261219b`); local saves `aw-loading`, `aw-toobig`. No database change.
+- **How to check:** test `python3 portal/tests/ui/check_ai_worker.py` (step 6 makes a crash). On the iPhone: start the 3.4 GB model, let the page go white, open the page again: the red note and `web:qwen2.5-1.5b` are there.
+
 ## 2026-12-19 (21): AI check as a Home Screen app, notices to the phone, and an iPhone as a light worker
 - **Home Screen app**: bank.html now has its own app manifest (`portal/ai.webmanifest`, name "JI tekseriwi", icon `portal/app/ai-*.png` drawn by `_src/tools/ai_icon.py`). A card at the top of the "JI tekseriwi" tab offers "Add to Home Screen" (one tap where the browser allows it; on iPhone the Share → Add to Home Screen steps). The installed app opens straight on the AI check and shows on its icon how many questions wait for review. The card can be closed (remembered on that phone).
 - **Notices to the phone** (admins, through the portal's Telegram bot): in Automatic check → Settings, a new switch "Notice when a computer stops or work is finished". Every 10 minutes the database checks: a working computer silent for 15 minutes (told once per silence; phones never count) and a batch from "Add work" that is completely done (with the numbers: different / no answer / failed). No question text. Off by default; switching it on does not announce old things.
