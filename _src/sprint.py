@@ -268,17 +268,17 @@ CSS = """
 .msgo{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:18px 0 0}.msgo .btn{font-size:18px;padding:14px 30px}.msbest{font-weight:700;color:#b45309}.msmsg{color:#b91c1c;font-weight:600;margin:8px 0 0;min-height:1em}
 .mshud{display:flex;align-items:center;gap:12px}.msring{position:relative;width:64px;height:64px;flex:none}.msring svg{width:100%;height:100%;transform:rotate(-90deg)}
 .msring circle{fill:none;stroke-width:4;stroke:var(--line)}.msring circle+circle{stroke:#4338ca;stroke-linecap:round;stroke-dasharray:119.4;transition:stroke-dashoffset .1s linear}
-.msring b{position:absolute;inset:0;display:grid;place-items:center;font:800 20px/1 Unbounded,Inter,sans-serif}.msp.hurry .msring circle+circle{stroke:#dc2626}.msp.hurry .msring b{color:#dc2626}
-.msst{flex:1;background:color-mix(in srgb,#4338ca 7%,transparent);border-radius:14px;padding:8px 12px}.msst span{display:block;font-size:12px;color:var(--soft);font-weight:600}.msst b{font:800 22px/1.2 Unbounded,Inter,sans-serif}
-.msq{text-align:center;margin:18px 0 12px}#msQ{font:800 40px/1.2 Unbounded,Inter,sans-serif;min-height:52px;word-spacing:2px}#msQ sup{font-size:.55em}
-.msa{margin:10px auto 0;max-width:240px;min-height:56px;border-bottom:3px solid #4338ca;font:800 38px/1.4 Unbounded,Inter,sans-serif;color:#4338ca}
+.msring b{position:absolute;inset:0;display:grid;place-items:center;font:800 20px/1 Inter Tight,Inter,sans-serif}.msp.hurry .msring circle+circle{stroke:#dc2626}.msp.hurry .msring b{color:#dc2626}
+.msst{flex:1;background:color-mix(in srgb,#4338ca 7%,transparent);border-radius:14px;padding:8px 12px}.msst span{display:block;font-size:12px;color:var(--soft);font-weight:600}.msst b{font:800 22px/1.2 Inter Tight,Inter,sans-serif}
+.msq{text-align:center;margin:18px 0 12px}#msQ{font:800 40px/1.2 Inter Tight,Inter,sans-serif;min-height:52px;word-spacing:2px}#msQ sup{font-size:.55em}
+.msa{margin:10px auto 0;max-width:240px;min-height:56px;border-bottom:3px solid #4338ca;font:800 38px/1.4 Inter Tight,Inter,sans-serif;color:#4338ca}
 .msa.ok{color:#16a34a;border-color:#16a34a}.msa.bad{color:#dc2626;border-color:#dc2626;animation:msshake .26s}@keyframes msshake{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
 .mskeys{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:340px;margin:0 auto}
 .mskeys button{font:700 24px/1 Inter,sans-serif;height:58px;border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);cursor:pointer;touch-action:manipulation;user-select:none}
 .mskeys button:active{background:color-mix(in srgb,#4338ca 15%,var(--card));transform:scale(.97)}
 .msskip{display:block;margin:12px auto 0}
 .msr{text-align:center;padding:10px 0}.msend{font-weight:700;color:var(--soft);text-transform:uppercase;letter-spacing:.08em;font-size:13px}
-.msbig b{display:block;font:800 76px/1 Unbounded,Inter,sans-serif;color:#4338ca}.msbig span{color:var(--soft);font-weight:600}
+.msbig b{display:block;font:800 76px/1 Inter Tight,Inter,sans-serif;color:#4338ca}.msbig span{color:var(--soft);font-weight:600}
 .msnb{font-weight:800;color:#b45309;font-size:18px}.msplace{font-weight:600;min-height:1.4em}.msr .btns{justify-content:center}
 .msboard,.msbattle,.mshow{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:20px 22px}.msbattle,.mshow{margin-top:20px}
 .mshead h2,.msbattle h2,.mshow h2{margin:0 0 10px;font-size:22px}
@@ -288,14 +288,14 @@ CSS = """
 .mslist li{display:grid;grid-template-columns:34px 1fr auto auto;gap:10px;align-items:center;padding:8px 10px;border-radius:12px}
 .mslist li:nth-child(odd){background:color-mix(in srgb,var(--ink) 3%,transparent)}.mslist li.me{outline:2px solid #4338ca}
 .mslist .msn{font-weight:800;text-align:center;color:var(--soft)}.mslist b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mslist small{color:var(--soft);font-weight:600}
-.mslist em{font:800 18px/1 Unbounded,Inter,sans-serif;font-style:normal;color:#4338ca;min-width:34px;text-align:right}
+.mslist em{font:800 18px/1 Inter Tight,Inter,sans-serif;font-style:normal;color:#4338ca;min-width:34px;text-align:right}
 .mslist li.m1{background:color-mix(in srgb,#facc15 22%,transparent)}.mslist li.m2{background:color-mix(in srgb,#94a3b8 20%,transparent)}.mslist li.m3{background:color-mix(in srgb,#d97706 16%,transparent)}
 .msempty,.msload{color:var(--soft);display:block!important;text-align:center;padding:18px!important}
 .mssub{color:var(--soft);margin:0 0 12px;font-size:14.5px}
 .mscl{display:flex;flex-direction:column;gap:6px}.msc{display:grid;grid-template-columns:30px 56px 1fr 52px;gap:10px;align-items:center;padding:8px 10px;border-radius:12px}
 .msc.me{background:color-mix(in srgb,#4338ca 8%,transparent)}.msc .msn{font-weight:800;color:var(--soft);text-align:center}.msc b{font-size:16px}
 .msbar{height:12px;border-radius:99px;background:var(--line);overflow:hidden}.msbar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#4338ca,#0b5f78)}
-.msc em{font:800 17px/1 Unbounded,Inter,sans-serif;font-style:normal;text-align:right}.msc small{grid-column:3/5;color:var(--soft);font-size:12.5px;margin-top:-4px}
+.msc em{font:800 17px/1 Inter Tight,Inter,sans-serif;font-style:normal;text-align:right}.msc small{grid-column:3/5;color:var(--soft);font-size:12.5px;margin-top:-4px}
 .mshow ol{margin:0;padding-left:1.3em;line-height:1.7}
 .msgoi{display:flex;flex-direction:column;gap:3px;font-size:14px}.mswho{color:var(--soft)}.mswho b{color:var(--ink)}.msgames{color:var(--soft);font-size:13px}
 .mssnd{margin-top:10px;font:600 13px/1 Inter,sans-serif;background:none;border:1px solid var(--line);border-radius:99px;padding:7px 12px;color:var(--soft);cursor:pointer}
@@ -305,7 +305,7 @@ CSS = """
 .mscd{display:inline-block;color:#4338ca;font-size:64px;animation:mscd .7s ease-out}@keyframes mscd{from{transform:scale(1.8);opacity:0}to{transform:scale(1);opacity:1}}
 .mswho2{color:var(--soft);font-weight:600;margin:-4px 0 8px}
 .msstats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0 6px}.msstats div{background:color-mix(in srgb,#4338ca 7%,transparent);border-radius:14px;padding:10px 6px}
-.msstats span{display:block;font-size:12px;color:var(--soft);font-weight:600}.msstats b{font:800 20px/1.3 Unbounded,Inter,sans-serif}
+.msstats span{display:block;font-size:12px;color:var(--soft);font-weight:600}.msstats b{font:800 20px/1.3 Inter Tight,Inter,sans-serif}
 .msrev{text-align:left;margin-top:14px}.msrev h3{font-size:16px;margin:0 0 8px}.msrev ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
 .msrev li{display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:9px 12px;border-radius:12px;background:color-mix(in srgb,#dc2626 7%,transparent)}
 .msrev li span{font-weight:700}.msrev li b{color:#16a34a;white-space:nowrap}.msrev li small{grid-column:1/3;color:var(--soft)}.msrev sup{font-size:.7em}.msok{font-weight:700;color:#16a34a;text-align:center}

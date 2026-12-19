@@ -248,13 +248,13 @@ CSS = """<style>
 .ax-search:focus-within{border-color:var(--teal)}
 .ax-search input{flex:1;border:0;background:transparent;font:inherit;color:var(--ink);min-height:44px;outline:none}
 .ax-sbtn{width:44px;height:44px;border-radius:50%;border:0;background:var(--teal);color:#fff;font-size:20px;cursor:pointer}
-.ax-stats{display:flex;justify-content:center;flex-wrap:wrap;gap:8px 26px;margin:16px 0 0;color:var(--soft);font-size:15px}.ax-stats b{color:var(--ink);font:700 20px Unbounded,Inter,sans-serif;margin-right:4px}
+.ax-stats{display:flex;justify-content:center;flex-wrap:wrap;gap:8px 26px;margin:16px 0 0;color:var(--soft);font-size:15px}.ax-stats b{color:var(--ink);font:700 20px Inter Tight,Inter,sans-serif;margin-right:4px}
 .ax-h2{font-size:clamp(20px,2.4vw,26px);margin:38px 0 16px;color:var(--ink)}
 .ax-cats{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}
 .ax-cat{position:relative;display:flex;flex-direction:column;gap:6px;padding:20px 18px 16px;border-radius:var(--r);text-decoration:none;color:var(--ink);background:linear-gradient(160deg,color-mix(in srgb,var(--c) 13%,var(--card)),var(--card) 70%);border:1px solid color-mix(in srgb,var(--c) 26%,var(--line));overflow:hidden;transition:transform .2s,box-shadow .2s}
 .ax-cat:hover{transform:translateY(-3px);box-shadow:0 16px 34px -20px color-mix(in srgb,var(--c) 70%,transparent)}
 .ax-cic{display:grid;place-items:center;width:50px;height:50px;border-radius:15px;font-size:26px;background:color-mix(in srgb,var(--c) 18%,transparent);margin-bottom:4px}
-.ax-cat b{font:600 16.5px/1.25 Unbounded,Inter,sans-serif}.ax-cat small{color:var(--soft);font-size:14px;line-height:1.45;flex:1}
+.ax-cat b{font:600 16.5px/1.25 Inter Tight,Inter,sans-serif}.ax-cat small{color:var(--soft);font-size:14px;line-height:1.45;flex:1}
 .ax-cn{font-size:13.5px;font-weight:700;color:var(--c);margin-top:6px}
 :root[data-theme=dark] .ax-cn,:root[data-theme=dark] .ax-chip{color:color-mix(in srgb,var(--c) 55%,#fff)}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]) .ax-cn,:root:not([data-theme=light]) .ax-chip{color:color-mix(in srgb,var(--c) 55%,#fff)}}
@@ -267,7 +267,7 @@ CSS = """<style>
 .ax-fimg img{width:100%;height:100%;object-fit:cover;display:block}.ax-fimg .ax-ph{font-size:96px}
 .ax-fb{display:flex;flex-direction:column;align-items:flex-start;gap:12px;justify-content:center;padding:clamp(22px,3vw,40px)}
 .ax-badge{font-size:12.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#8a5a00;background:#fdf1d6;padding:5px 12px;border-radius:999px}
-.ax-ft{font:700 clamp(22px,2.6vw,32px)/1.18 Unbounded,Inter,sans-serif}.ax-fs{color:var(--soft)}
+.ax-ft{font:700 clamp(22px,2.6vw,32px)/1.18 Inter Tight,Inter,sans-serif}.ax-fs{color:var(--soft)}
 .ax-fm{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--soft)}
 .ax-ph{display:grid;place-items:center;width:100%;height:100%;font-size:56px}
 .ax-cols{display:grid;grid-template-columns:1fr 300px;gap:30px;align-items:start}
@@ -289,7 +289,7 @@ CSS = """<style>
 .ax-pop .ax-h2{margin-top:18px}.ax-pop ol{list-style:none;margin:0;padding:0;display:grid;gap:14px}
 .ax-pop li{display:flex;gap:12px}.ax-pop a{display:flex;flex-direction:column;text-decoration:none;color:var(--ink)}.ax-pop a:hover b{color:var(--teal)}
 .ax-pop b{font-size:15px;line-height:1.35}.ax-pop small{color:var(--soft);font-size:12.5px}
-.ax-pn{flex:none;font:700 24px/1 Unbounded,Inter,sans-serif;color:color-mix(in srgb,var(--teal) 45%,transparent);width:28px}
+.ax-pn{flex:none;font:700 24px/1 Inter Tight,Inter,sans-serif;color:color-mix(in srgb,var(--teal) 45%,transparent);width:28px}
 .ax-ctas{display:grid;grid-template-columns:1.4fr 1fr;gap:14px;margin-top:40px}
 .ax-cta{display:flex;align-items:center;gap:16px;padding:20px 22px;border-radius:var(--r);text-decoration:none;color:#fff;background:linear-gradient(120deg,#0b5f78,#0e7490 60%,#15803d)}
 .ax-cta>span:first-child{font-size:34px}.ax-cta b{display:block;font-size:17px}.ax-cta small{display:block;opacity:.9;font-size:14px;line-height:1.45}

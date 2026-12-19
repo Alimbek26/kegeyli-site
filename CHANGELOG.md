@@ -2,6 +2,21 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-20 (17): New look, step 2: six menus
+- The top menu is now six menus: About, Admissions, Learning, Student life, News, Contact (4 languages). Every page of the old five menus is still in one of them, and the Photo gallery is in the menu now too (About).
+- About and Learning have two small headings inside (School / Results, Study / Fun). Parents' pages (absence, documents, rules) are under Contact.
+- Phones show all six menus in one row.
+- Files: `_src/build.py` (`NAVG`, `NAVKEYS`, `NAVSEC`), `_src/style.css` (end of the file).
+- **How to check:** open each of the six menus on a computer and on a phone; every page you used to find is still there.
+
+## 2026-12-20 (16): New look, step 1: light and amber
+- Light ivory background, deep navy text, one accent colour (amber). Headings use Inter Tight instead of Unbounded (it has every Karakalpak letter).
+- The site opens in the light theme unless the visitor picked dark with the moon button.
+- Home page: the school's name, photo, results and buttons come first; the New Year card and birthday cards now come right after them.
+- Results band and footer are navy; main buttons are amber with dark text.
+- The old look is kept on the branch `archive/design-v1-before-redesign`.
+- Files: `_src/style.css` (new block at the end, font name), `_src/build.py` (home order, default theme, theme colour), font name in 10 other `_src` pages.
+- **How to check:** open the home page on a computer and a phone: the first screen is light with the school name and photo; the moon button still switches to dark.
 ## 2026-12-20 (15): School booklet for parents (PDF, 4 languages)
 - 8 pages, A5: about the school, hours a week, results, where graduates study, clubs, admission steps and documents, contacts with QR codes. Button "Download the school booklet" on the admission page.
 - The numbers are counted from the website's own data on the day the booklet is made. Once a year, or when numbers or dates change: `python3 _src/make_booklet.py <folder>`, then copy the PDFs to `files/booklet/`.

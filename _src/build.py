@@ -762,13 +762,13 @@ ${hd?`<div class="hd">${hp?`<img src="${abs(hp)}" alt="">`:''}<div><small>${esc(
 <div class="ft"><span>🌐 kegeyliqm.uz</span><span>✈ t.me/Kegeyliqanigelestirilgenmektebi</span><span>☎ +998 90 654 33 98</span></div><div class="orn"></div></section>`};
       const printP=cs=>{const w=window.open('','_blank');if(!w)return;
         w.document.write(`<!doctype html><html lang="${document.documentElement.lang}"><meta charset="utf-8"><title>${esc(cs.length>1?X.pt_all:cs[0])}</title>
-<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700;800&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
 <style>@page{size:A4;margin:0}*{box-sizing:border-box}body{margin:0;font-family:Inter,Arial,sans-serif;color:#0f2530;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .pg{width:210mm;height:297mm;padding:0 14mm;display:flex;flex-direction:column;page-break-after:always;overflow:hidden;position:relative}
-.top{display:flex;align-items:center;gap:4mm;padding:6mm 0 3mm}.top .lg{width:17mm;height:17mm}.top b{display:block;font:700 14pt/1.2 Unbounded,Inter,sans-serif;color:#0b5f78}.top span{font-size:10pt;color:#55707c}
+.top{display:flex;align-items:center;gap:4mm;padding:6mm 0 3mm}.top .lg{width:17mm;height:17mm}.top b{display:block;font:700 14pt/1.2 Inter Tight,Inter,sans-serif;color:#0b5f78}.top span{font-size:10pt;color:#55707c}
 .orn{height:5mm;margin:0 -14mm;background:url("${D.orn}") repeat-x;background-size:auto 100%}
 .hero{display:grid;grid-template-columns:1fr auto;grid-template-areas:"c q" "h q";gap:2mm 8mm;align-items:center;margin:4mm 0 2mm}
-.cls{grid-area:c}.cls .g{display:block;font:700 66pt/1 Unbounded,Inter,sans-serif;color:#0b5f78;letter-spacing:-1pt}
+.cls{grid-area:c}.cls .g{display:block;font:700 66pt/1 Inter Tight,Inter,sans-serif;color:#0b5f78;letter-spacing:-1pt}
 .g5{color:#0e7490!important}.g6{color:#2563eb!important}.g7{color:#7c3aed!important}.g8{color:#be185d!important}.g9{color:#d97706!important}.g10{color:#15803d!important}.g11{color:#a3202c!important}
 .cls small{display:block;font:600 14pt Inter,sans-serif;color:#55707c;text-transform:uppercase;letter-spacing:3pt;margin-top:1mm}
 .hd{grid-area:h;display:flex;align-items:center;gap:3mm;justify-self:start;padding:2mm 6mm 2mm 2mm;border-radius:20mm;background:#eef6f8;border:1px solid #cfe3e9}
@@ -1192,17 +1192,31 @@ def by_class(lang, up=""):
     return f'<p>{BYC["p"][i]}</p><div class="cnchips bcchips">{chips}</div>{panels}{js}'
 
 NAVG = {
- "school": ("Mektep", "School", "Maktab", "Школа"),
- "students": ("Oqıwshılarǵa", "Students", "O‘quvchilarga", "Ученикам"),
- "results": ("Nátiyjeler", "Results", "Natijalar", "Результаты"),
- "abroad": ("Qabıllaw", "Admission", "Qabul", "Приём"),
- "parents": ("Ata-analar", "Parents", "Ota-onalar", "Родителям"),
+ "about": ("Mektep haqqında", "About", "Maktab haqida", "О школе"),
+ "admission": ("Qabıllaw", "Admissions", "Qabul", "Поступление"),
+ "learning": ("Oqıw", "Learning", "Ta’lim", "Обучение"),
+ "life": ("Mektep turmısı", "Student life", "Maktab hayoti", "Школьная жизнь"),
+ "news": ("Jańalıqlar", "News", "Yangiliklar", "Новости"),
+ "contact": ("Baylanıs", "Contact", "Aloqa", "Контакты"),
+}
+# the six menus (Dec 2026 redesign): menu id -> (icon key, page keys). Every page of the old five menus is in one of them.
+NAVKEYS = {
+ "about": ("about", ["about", "history", "leadership", "teachers", "gallery", "partners", "jobs", "donate",
+                     "results", "graduates", "alumni", "tests", "certmatrix", "prepgroups", "verify", "lverify", "certdesk"]),
+ "admission": ("admission", ["admission", "dtm", "abroad", "counseling", "course", "curricula"]),
+ "learning": ("timetable", ["subjects", "timetable", "classes", "calendar", "library", "study", "articles", "opportunities", "projects", "lab", "ai", "space", "games"]),
+ "life": ("clubs", ["clubs", "events", "forum", "chat", "canteen"]),
+ "news": ("news", ["news", "announcements", "blog"]),
+ "contact": ("contact", ["contact", "parents", "absence", "documents", "policies"]),
 }
 # small headings inside a long menu: menu id -> [(heading in 4 languages, page keys)]
 NAVSEC = {
- "students": [
-  (("Oqıw", "Study", "O‘qish", "Учёба"), ["timetable", "classes", "calendar", "library", "articles", "study", "opportunities", "projects"]),
-  (("Mektep turmısı", "School life", "Maktab hayoti", "Школьная жизнь"), ["events", "clubs", "blog", "forum", "chat", "canteen"]),
+ "about": [
+  (("Mektep", "School", "Maktab", "Школа"), ["about", "history", "leadership", "teachers", "gallery", "partners", "jobs", "donate"]),
+  (("Nátiyjeler", "Results", "Natijalar", "Результаты"), ["results", "graduates", "alumni", "tests", "certmatrix", "prepgroups", "verify", "lverify", "certdesk"]),
+ ],
+ "learning": [
+  (("Oqıw", "Study", "O‘qish", "Учёба"), ["subjects", "timetable", "classes", "calendar", "library", "study", "articles", "opportunities", "projects"]),
   (("Qızıqlı", "Fun", "Qiziqarli", "Интересное"), ["lab", "ai", "space", "games"]),
  ],
 }
@@ -1348,11 +1362,7 @@ def page(lang, sub=""):
     def _cur(s_):
         return bool(s_ and (s_ == sub or (s_ == SPC.SUB and sub in SPC.SUBS) or (s_ == AIH.SUB and sub in AIH.SUBS) or (s_ == ALU.SUB and (sub in ALU.PSUBS or sub in ALU.CSUBS or sub in ALU.SSUBS)) or (s_ == CLB.SUB and (sub == CLB.JSUB or sub in CLB.CSUBS)) or (s_ == CSL.SUB and sub == CRD.SUB) or (s_ == CRS.SUB and sub in CRS.SUBS) or (s_ == SEM.SUB and sub in SEM.PSUBS) or (s_ == "news/" and (sub in NW.PSUBS or sub in TGA.SUBS or sub in TGA.PSUBS)) or (s_ == "abroad/" and sub in AB.GROUP) or (s_ == "achievements/" and sub in ACH.SUBS) or (s_ == "canteen/" and sub in CN.SUBS) or (s_ == "results/" and sub in RS.SUBS) or (s_ == "teachers/" and (sub in TP.SUB or sub in ("teachers/class-teachers/", "teachers/by-class/", SEM.SUB, TEAM.SUB, MON.SUB, HRS.SUB))) or (s_ == KG.SUB and sub in KG.SUBS) or (s_ == "leadership/" and sub in LP.SUB) or (s_ == "documents/" and sub.startswith("documents/"))))
     NI = {x[3]: x for x in navitems}
-    groups = [("school", NAVG["school"][i], "about", ["about", "history", "leadership", "teachers", "subjects", "news", "partners", "jobs", "donate"]),
-              ("students", NAVG["students"][i], "timetable", [k for _, ks in NAVSEC["students"] for k in ks]),
-              ("results", NAVG["results"][i], "results", ["results", "certmatrix", "prepgroups", "tests", "graduates", "alumni", "verify", "lverify", "certdesk"]),
-              ("abroad", NAVG["abroad"][i], "abroad", ["admission", "dtm", "abroad", "counseling", "course", "curricula"]),
-              ("parents", NAVG["parents"][i], "parents", ["parents", "announcements", "events", "absence", "documents", "policies", "contact"])]
+    groups = [(gk, NAVG[gk][i], NAVKEYS[gk][0], NAVKEYS[gk][1]) for gk in NAVG]
     nav = ""
     for gk, gl, gi, keys in groups:
         its = [NI[k] for k in keys if k in NI]
@@ -1365,7 +1375,7 @@ def page(lang, sub=""):
             links = "".join(link(*x) for x in its)
         nav += (f'<li class="ng{" on" if on else ""}"><button type="button" class="ngb" aria-expanded="false" aria-controls="ng-{gk}"><span class="mi" style="--mc:{NAV_ICON[gi][1]}">{NAV_ICON[gi][0]}</span><span>{gl}</span>'
                 f'<svg class="ngc" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.500" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>'
-                f'<div class="ngp{" ngp3" if gk in NAVSEC else ""}" id="ng-{gk}" hidden>{links}</div></li>')
+                f'<div class="ngp{" ngp3 ngp2" if gk in NAVSEC else ""}" id="ng-{gk}" hidden>{links}</div></li>')
     def _pi(p):
         nm = PT.shown(p, i)
         inner = (f'<img{" class=pl-l" if p.get("logo_dark") else ""} src="{up}photos/partners/{p["logo"]}" alt="{nm}" height="52" loading="lazy" decoding="async">'
@@ -1677,7 +1687,7 @@ def page(lang, sub=""):
 <meta property="og:url" content="{url}">
 {og_meta(og_card, sub, title)}
 {f'<link rel="alternate" type="application/rss+xml" title="{NW.NAME[i]}" href="{up}{NW.LP[i]}news/feed.xml">' if (sub == "news/" or sub in NW.PSUBS) else f'<link rel="alternate" type="application/atom+xml" title="{TGA.T["name"][0]}" href="{up}{TGA.SUB}feed.xml">' if sub in TGA.SUBS else ""}
-<meta name="theme-color" content="#0b5f78">
+<meta name="theme-color" content="#0e1b24">
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="48x48" href="{up}favicon-48.png">
 <link rel="icon" type="image/png" sizes="96x96" href="{up}favicon-96.png">
@@ -1685,10 +1695,10 @@ def page(lang, sub=""):
 {_app_head(up, lang, sub)}
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Inter:wght@400;600&display=swap&subset=cyrillic,latin-ext" rel="stylesheet" media="print" onload="this.media='all'">
-<noscript><link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Inter:wght@400;600&display=swap&subset=cyrillic,latin-ext" rel="stylesheet"></noscript>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700;800&family=Inter:wght@400;600&display=swap&subset=cyrillic,latin-ext" rel="stylesheet" media="print" onload="this.media='all'">
+<noscript><link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700;800&family=Inter:wght@400;600&display=swap&subset=cyrillic,latin-ext" rel="stylesheet"></noscript>
 {ldjs}
-<script>try{{var m=localStorage.getItem("theme");if(m)document.documentElement.dataset.theme=m}}catch(e){{}}</script>
+<script>try{{var m=localStorage.getItem("theme");document.documentElement.dataset.theme=m||"light"}}catch(e){{document.documentElement.dataset.theme="light"}}</script>
 <link rel="stylesheet" href="{up}{CSS_FILE}">
 </head>
 <body>
@@ -1894,7 +1904,7 @@ def home_body(lang, t, i, up):
         gallery = f'<section id="gallery" class="band"><div class="wrap"><h2>{t["gallery_h"]}</h2><div class="gal">{figs}</div></div></section>'
     faqs = EX.faq_html(t)
     c = t["contact_labels"]
-    return f"""{NYR.band(lang, i)}{HBD.band(lang, i, up)}{SBD.today_band(lang, i, up, "")}{SBD.js(lang, i, SB_URL, SB_KEY)}<section class="hero hero2" aria-labelledby="t">
+    return f"""{SBD.js(lang, i, SB_URL, SB_KEY)}<section class="hero hero2" aria-labelledby="t">
   <div class="hpic"><img src="{up}photos/school.jpg" alt="{t['brand']}" width="1440" height="810" fetchpriority="high"></div>
   <div class="htxt">
     <p class="hkick">{HKICK[lang]}</p>
@@ -1909,7 +1919,7 @@ def home_body(lang, t, i, up):
     </div>
   </div>
 </section>
-
+{NYR.band(lang, i)}{HBD.band(lang, i, up)}{SBD.today_band(lang, i, up, "")}
 {ANN.home(LI[lang], lambda k: k)}
 {home_news(i, lang, up, t['nav'][3])}
 

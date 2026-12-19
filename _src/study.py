@@ -289,10 +289,10 @@ SCHOOL = ("Kegeyli rayonı qánigelestirilgen mektebi", "Kegeyli District Specia
 # poster and report are also printed from a new window, so their styles live in <style> blocks the page copies
 POSTER_CSS = (".stposter{font-family:Inter,Arial,sans-serif;text-align:center;color:#0f172a;background:linear-gradient(160deg,#fff7ed,#fff 40%,#ecfeff);border:3px solid #0b5f78;border-radius:22px;padding:22px;max-width:360px;margin:10px auto;box-sizing:border-box}"
   ".stposter.big{max-width:none;width:210mm;height:297mm;border:0;border-radius:0;padding:24mm 18mm;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9mm}"
-  ".stpoh{font:800 22px Unbounded,Inter,Arial,sans-serif;color:#0b5f78;line-height:1.2}.big .stpoh{font-size:46px}"
+  ".stpoh{font:800 22px Inter Tight,Inter,Arial,sans-serif;color:#0b5f78;line-height:1.2}.big .stpoh{font-size:46px}"
   ".stpoq{width:62%;margin:14px auto}.big .stpoq{width:120mm;margin:0}.stpoq svg{width:100%;height:auto;display:block}"
   ".stpos{font-weight:800;font-size:16px;color:#b91c1c}.big .stpos{font-size:30px}"
-  ".stpocode{display:inline-flex;flex-direction:column;background:#0b5f78;color:#fff;border-radius:14px;padding:6px 16px;margin:8px 0}.stpocode small{font-size:10px;letter-spacing:.1em;text-transform:uppercase}.stpocode b{font:800 24px Unbounded,Inter,Arial,sans-serif;letter-spacing:.15em}.big .stpocode b{font-size:44px}"
+  ".stpocode{display:inline-flex;flex-direction:column;background:#0b5f78;color:#fff;border-radius:14px;padding:6px 16px;margin:8px 0}.stpocode small{font-size:10px;letter-spacing:.1em;text-transform:uppercase}.stpocode b{font:800 24px Inter Tight,Inter,Arial,sans-serif;letter-spacing:.15em}.big .stpocode b{font-size:44px}"
   ".stpost{font-size:12px;color:#475569;margin-top:8px}.big .stpost{font-size:22px}.stpou{font-size:11px;color:#64748b;margin-top:4px}.big .stpou{font-size:18px}")
 REPORT_CSS = (".strph{text-align:center;border-bottom:2px solid #0b5f78;padding-bottom:8px;margin-bottom:14px}.strph h1{margin:6px 0;font-size:22px;color:#0b5f78}.strph p{margin:0;color:#475569}"
   ".strpt{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0}.strpt div{border:1px solid #cbd5e1;border-radius:10px;padding:8px;display:flex;flex-direction:column}.strpt b{font-size:18px;color:#0b5f78}.strpt span{font-size:11px;color:#475569}"
