@@ -2,6 +2,13 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-19 (29): Question bank: the broken questions repaired
+- On the owner's request the questions found by the broken-question finder were repaired straight in the database (no question text in git): 132 English questions lost their stray page numbers; 3 Maths questions got their lost fractions and powers back (keys worked out again by hand, all right); 1 Physics question got a fourth option instead of a second "35" (key 32 checked).
+- 5 Maths questions whose formulas lost several signs could not be repaired safely: they are now "Needs fixing" with a note starting `Tekseriw:` for the Maths teacher, so they stay off the papers until fixed.
+- Rule change in `portal/sql/137-qb-text-check.sql`: a lone "$" next to a number is money ("$55", "10$"), as in QM (bank-math.js), and is no longer flagged; only an odd "$" around formula signs (\, ^, _, {) is. 2 false alarms went away.
+- Every repair is kept in the new table `qb_text_fixes` (text before and after, reason; no grants), so any one can be undone.
+- **How to check:** "JI tekseriwi" → "Text problems" shows only the 5 Maths questions; in the Questions tab, search one of the repaired numbers. Tests: `sh portal/tests/run.sh` (24 checks for 137).
+
 ## 2026-12-19 (28): Question bank, AI check: the important questions first
 - The computers now take questions in order of how soon they matter, inside the model they are working on (the second-opinion work still comes first, as before): 1) questions in a paper test that is still to be sat (this school's tests not archived and held today or later, and tests of other schools), 2) approved compulsory-part questions, 3) other approved questions, 4) draft compulsory-part questions, 5) everything else; the oldest first inside each.
 - Questions of a coming test that no computer model has answered yet join the queue by themselves (batch "test"; with the automatic-check model, else the computer model used most recently; pictures and reading texts left out).
@@ -16,7 +23,7 @@ Newest first. Each entry: what changed, and how to check it yourself.
 - Each card says what is wrong, and when a computer model found no answer to the same question it says that this is the likely reason. "Open in the bank" opens the question in the bank's own list (search by its number); "The text is fine" hides it until the text, options or key change again (a tick shows the hidden ones).
 - On the first run: 142 questions (English 132 with page numbers, English 2 with an open "$", Maths 8 with a lost fraction, Physics 1 with two equal options).
 - Every question is checked again when it is saved, so the list stays current.
-- Database: `portal/sql/137-qb-text-check.sql` (table `qb_text_flags`, no grants; rules only in `qb_text_problems()`; trigger `qb_text_check` on `qb_questions`; functions `qb_text_counts`, `qb_text_list`, `qb_text_ok`). It adds nothing to `qb_questions` and replaces no earlier function. Security test `portal/tests/rls/137-qb-text-check.sql` (23 checks).
+- Database: `portal/sql/137-qb-text-check.sql` (table `qb_text_flags`, no grants; rules only in `qb_text_problems()`; trigger `qb_text_check` on `qb_questions`; functions `qb_text_counts`, `qb_text_list`, `qb_text_ok`). It adds nothing to `qb_questions` and replaces no earlier function. Security test `portal/tests/rls/137-qb-text-check.sql` (24 checks).
 - Page: `portal/bank-ai-text.js` (`AIT`, loaded before bank-ai.js; labels `qb_at_*`, styles `qb-at-`); bank-ai.js only adds the chip and hands the list to it. Versions of the bank scripts raised (`?v=20261219w`).
 - **How to check:** "JI tekseriwi" → chip "Text problems" (number = questions waiting) → cards with the reasons; "The text is fine" removes a card; "Open in the bank" shows the question in the Questions tab. Tests: `sh portal/tests/run.sh`, `python3 portal/tests/ui/check_bank_ai.py`.
 

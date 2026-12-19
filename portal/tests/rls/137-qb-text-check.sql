@@ -21,6 +21,7 @@ select public.test_ok('empty_opt'::text = any(public.qb_text_problems('Pick the 
 select public.test_ok('key'::text = any(public.qb_text_problems('Pick the right number please', '["1","2","3","4"]', 4)), 'rules: a key outside the options');
 select public.test_ok('dollar'::text = any(public.qb_text_problems('Find $x^2 when x = 3 in this', '["1","2","3","9"]', 3)), 'rules: an open formula');
 select public.test_ok(not 'dollar'::text = any(public.qb_text_problems('Find $x^2$ when x = 3 in this', '["1","2","3","9"]', 3)), 'rules: a closed formula is fine');
+select public.test_ok(not 'dollar'::text = any(public.qb_text_problems('It cost $55 a night, about 10$ more', '["1","2","3","9"]', 3)), 'rules: money with a lone "$" is fine');
 select public.test_ok('sup'::text = any(public.qb_text_problems('Express 1¹/x₁ + 1²/x₂ through p', '["p","2p","3p","4p"]', 0)), 'rules: a lost fraction');
 select public.test_ok(not 'sup'::text = any(public.qb_text_problems('Electrons in 6,02·10²³ atoms of 9x²/(x+1)', '["1","2","3","4"]', 0)), 'rules: ordinary powers are fine');
 select public.test_ok('chars'::text = any(public.qb_text_problems('It costs 5 &amp; more in this shop', '["1","2","3","4"]', 0)), 'rules: characters from a broken copy');

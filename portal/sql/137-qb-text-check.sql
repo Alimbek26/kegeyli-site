@@ -5,7 +5,7 @@
 --   dup_opt    two options with the same text
 --   empty_opt  an empty option
 --   key        the key points to an option that does not exist
---   dollar     an odd number of "$": the formula drawing (QM in bank-math.js) breaks
+--   dollar     an odd number of "$" around formula signs (\, ^, _, {): the formula drawing (QM in bank-math.js) breaks; money stays fine
 --   sup        a superscript in a place where a fraction was lost ("1¹/x₁", "2a/¹²")
 --   chars      characters from a broken copy (�, Ã©, â€™, &amp;, <br>, control characters)
 --   short      almost no question text
@@ -22,6 +22,16 @@ create table if not exists public.qb_text_flags (
 alter table public.qb_text_flags enable row level security;
 revoke all on public.qb_text_flags from anon, authenticated;
 
+-- repairs made by hand or by a helper (owner's request, 19 Dec 2026): the text before and after, so every repair can be undone
+create table if not exists public.qb_text_fixes (
+  id bigint generated always as identity primary key,
+  question_id bigint not null references public.qb_questions(id) on delete cascade,
+  old_prompt text, old_options jsonb, new_prompt text, new_options jsonb,
+  why text, fixed_at timestamptz not null default now()
+);
+alter table public.qb_text_fixes enable row level security;
+revoke all on public.qb_text_fixes from anon, authenticated;
+
 -- the rules (one place); returns the codes found, empty when the text looks fine
 create or replace function public.qb_text_problems(p_prompt text, p_options jsonb, p_answer int)
 returns text[] language plpgsql immutable set search_path = public as $$
@@ -34,7 +44,8 @@ begin
   if (select count(distinct regexp_replace(btrim(x), '\s+', ' ', 'g')) from unnest(o) x where btrim(x) <> '') < (select count(*) from unnest(o) x where btrim(x) <> '') then r := array_append(r, 'dup_opt'); end if;
   if exists (select 1 from unnest(o) x where btrim(x) = '') then r := array_append(r, 'empty_opt'); end if;
   if p_answer is null or p_answer < 0 or p_answer >= cardinality(o) then r := array_append(r, 'key'); end if;
-  if (length(t) - length(replace(t, '$', ''))) % 2 = 1 then r := array_append(r, 'dollar'); end if;
+  -- a lone "$" next to a number is money ("$55", "10$"); QM draws a formula only between two signs, so only a formula-looking one counts
+  if (length(t) - length(replace(t, '$', ''))) % 2 = 1 and t ~ '\$[^$\s]*[\\^_{]' then r := array_append(r, 'dollar'); end if;
   if t ~ '/[⁰¹²³⁴⁵⁶⁷⁸⁹]' or t ~ '(^|[^0-9,.])1[¹²³]/' then r := array_append(r, 'sup'); end if;
   if t ~ '[�]|Ã[\u0080-\u00bf]|â€|&(amp|lt|gt|quot|nbsp|#[0-9]+);|<(br|p|span|div|sup|sub)[ />]|[\u0001-\u0008\u000b\u000c\u000e-\u001f]' then r := array_append(r, 'chars'); end if;
   if length(btrim(coalesce(p_prompt, ''))) < 8 then r := array_append(r, 'short'); end if;
