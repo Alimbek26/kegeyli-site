@@ -143,8 +143,8 @@ async function fixShow(id, bk, n) {
   const it = R.item, q = R.bank, LT = 'ABCD', fixed = 'a0' in it || it.v, act = (it.v ? 'void' : 'a0' in it ? 'key' : '');
   out.innerHTML = `<div class="qb-fx">
       <p class="muted small">${esc(t('qb_x_book', { n: R.booklet }))} · ${esc(t('qb_fx_no', { n: it.n }))} · ${esc(t('qb_p_' + it.part))}${q ? ` · № ${q.id} · ${esc(q.topic)}` : ''}</p>
-      <p class="qb-fxq">${esc(it.p).replace(/\n/g, '<br>')}</p>
-      <ol class="qb-fxo">${it.o.map((o, i) => `<li class="${!it.v && i === it.a ? 'ok' : ''}${'a0' in it && i === it.a0 ? ' was' : ''}"><b>${LT[i]})</b> ${esc(o)}${!it.v && i === it.a ? ` <span class="qb-tag">${esc(t('qb_fx_right'))}</span>` : ''}${'a0' in it && i === it.a0 && i !== it.a ? ` <small class="muted">${esc(t('qb_fx_was'))}</small>` : ''}</li>`).join('')}</ol>
+      <p class="qb-fxq">${QM.html(it.p, { br: 1 })}</p>
+      <ol class="qb-fxo">${it.o.map((o, i) => `<li class="${!it.v && i === it.a ? 'ok' : ''}${'a0' in it && i === it.a0 ? ' was' : ''}"><b>${LT[i]})</b> ${QM.html(o)}${!it.v && i === it.a ? ` <span class="qb-tag">${esc(t('qb_fx_right'))}</span>` : ''}${'a0' in it && i === it.a0 && i !== it.a ? ` <small class="muted">${esc(t('qb_fx_was'))}</small>` : ''}</li>`).join('')}</ol>
       ${it.v ? `<p class="qb-note">${icon('alert', 16)} ${esc(t('qb_fx_voided'))}</p>` : ''}
       <p class="muted small">${esc(t('qb_fx_count', { b: R.booklets, r: R.results }))}</p>
       <div class="qb-fxa">
@@ -167,7 +167,7 @@ async function fixShow(id, bk, n) {
     if (k === 'void') { if (await ask(t('qb_fx_void_q', { r: R.results }), { danger: true })) run('void'); return; }
     const d = document.createElement('dialog'); d.className = 'qb-dlg';
     d.innerHTML = `<form method="dialog"><h2>${esc(t('qb_fx_key'))}</h2><p class="muted">${esc(t('qb_fx_key_p', { n: R.booklet }))}</p>
-      ${it.o.map((o, i) => `<label class="qb-fxr"><input type="radio" name="k" value="${i}"${!it.v && i === it.a ? ' checked' : ''}> <b>${LT[i]})</b> ${esc(o)}</label>`).join('')}
+      ${it.o.map((o, i) => `<label class="qb-fxr"><input type="radio" name="k" value="${i}"${!it.v && i === it.a ? ' checked' : ''}> <b>${LT[i]})</b> ${QM.html(o)}</label>`).join('')}
       <label>${esc(t('qb_fx_note'))}<input name="nt" maxlength="300"></label>
       <div class="dlg-actions"><button type="button" class="btn ghost" data-close>${esc(t('cancel'))}</button><button class="btn" value="ok">${esc(t('save'))}</button></div></form>`;
     document.body.appendChild(d); d.addEventListener('close', () => d.remove());
