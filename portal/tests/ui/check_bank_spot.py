@@ -62,7 +62,7 @@ with sync_playwright() as pw:
         for width in (360, 1280):
             L = f'{lang} {width}'
             ctx, p, errs = open_page(br, lang, 'admin', width); check(p, errs, f'list {L}')
-            expect(p.locator('#tabs a').count() == 5 and p.locator('#tabs a.on').get_attribute('href') == '#check', f'{L}: tabs for an admin')
+            expect(p.locator('#tabs a').count() == 6 and p.locator('#tabs a.on').get_attribute('href') == '#check', f'{L}: tabs for an admin')
             expect(p.locator('.qb-sp-row').count() == 11 and p.locator('[data-sp]').count() == 1, f'{L}: subjects {p.locator(".qb-sp-row").count()}, buttons {p.locator("[data-sp]").count()}')
             expect('33' in p.inner_text('.qb-sp-row >> nth=0'), f'{L}: share of mistakes is not shown')
             p.screenshot(path=f'{OUT}/list-{lang}-{width}.png')

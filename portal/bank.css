@@ -252,3 +252,22 @@
 .qb-px summary { cursor: pointer; font-weight: 600; color: var(--teal); } .qb-px summary svg { vertical-align: -2px; } .qb-px > div { margin-top: 6px; } .qb-px.open { max-height: 260px; overflow: auto; }
 .qb-pic { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 2px 0 10px; } .qb-pic img { flex-basis: 100%; max-width: 260px; max-height: 180px; border: 1px solid var(--line); border-radius: 8px; background: #fff; }
 .qb-pic img[hidden] { display: none; }
+/* AI check (bank-ai.js, sql/128) */
+.qb-ai-p { margin: 0 0 12px; }
+.qb-ai-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; margin-bottom: 14px; }
+.qb-ai-grid .card { margin: 0; }
+.qb-ai-dot { flex: none; width: 10px; height: 10px; border-radius: 50%; background: var(--line); }
+.qb-ai-dot.on { background: var(--green); box-shadow: 0 0 0 3px var(--greenbg); }
+.qb-row > .qb-ai-num { flex: none; display: grid; text-align: center; min-width: 58px; }
+.qb-ai-num b { font-size: 17px; }
+.qb-ai-pct { flex: none; color: var(--teal); }
+.qb-ai-t { width: 100%; border-collapse: collapse; font-size: 14.5px; }
+.qb-ai-t th, .qb-ai-t td { text-align: left; padding: 7px 8px; border-top: 1px solid var(--line); }
+.qb-ai-t th { font-weight: 600; color: var(--soft); border-top: 0; }
+.qb-ai-t td.bad { color: var(--red); font-weight: 700; }
+.qb-ai-f { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; margin: 16px 0 10px; }
+.qb-ai-k { display: flex; flex-wrap: wrap; gap: 6px; }
+.qb-ai-k .chip { cursor: pointer; font: inherit; font-size: 13.5px; }
+.qb-ai-r summary { cursor: pointer; color: var(--teal); font-weight: 600; }
+.qb-ai-r pre { white-space: pre-wrap; word-break: break-word; max-height: 360px; overflow: auto; background: var(--bg); border-radius: 10px; padding: 10px 12px; font-size: 13px; margin: 8px 0 0; }
+@media (max-width: 480px) { .qb-row > .qb-ai-num { min-width: 44px; } }

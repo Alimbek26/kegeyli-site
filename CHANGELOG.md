@@ -2,6 +2,13 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-19 (15): Question bank: "AI check" tab (step 1, read-only)
+- New tab "JI tekseriwi" (AI check) on bank.html, admins only. School computers running a local AI model (Ollama) solve bank questions on their own, through a small bridge program on each computer (not in this repository). The database compares each answer with the saved key; the bank itself is never changed.
+- The tab shows: the computers (working / offline, last contact, questions in hand, done in 24 h, speed), the queue per model with a progress bar and the time left (from the questions solved in the last hour), results per subject, and the checked questions with filters "Different answer" (default), "No answer", "Agrees", "All" and a subject. Each card shows the question, the key in the bank (green), the AI's pick (dashed), a warning when the key was changed after the check, and the AI's reasoning behind a button. Numbers refresh every 30 seconds. Read-only: queueing, pausing and retrying come in later steps.
+- Database: `portal/sql/128-ai-check.sql` (tables `qb_ai_workers`, `qb_ai_jobs`, `qb_ai_checks`, no grants; bridge functions `qb_ai_claim` / `qb_ai_finish` with a machine password, only its sha256 is stored, the key never leaves the database; page functions `qb_ai_overview`, `qb_ai_list`, admins only). The tables and bridge functions were already created on 19 Dec 2026; the file is safe to run again.
+- Versions of the bank scripts raised together (`?v=20261219n`). Test `check_bank_spot.py` now expects 6 admin tabs.
+- **How to check:** bank.html → "JI tekseriwi": the MacBook shows as working while its bridge runs; "Different answer" lists the questions to give to the subject teacher. Test: `python3 portal/tests/ui/check_bank_ai.py`.
+
 ## 2026-12-19 (14): Paper tests: four additions to the cover of a booklet
 - A small QR code beside the booklet number (it holds the test number and the booklet number, `KQMB-…`; the sheet reader does not take it for an answer sheet).
 - A short type code under the number when the booklet has block subjects, e.g. "Tur: FM" = Physics + Maths (M, F, K, B, E, T, G, O, U, R, H), so booklets can be sorted at a glance.
