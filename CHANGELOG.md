@@ -2,6 +2,12 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-19 (12): Question bank: formulas in questions
+- A formula can now be written in a question, an option or the solution between two `$` signs, in LaTeX: `$\frac{3}{4}$` is a fraction, `$\sqrt{x+9}$` a root, `$x^2$` a power, `$a_1$` an index, `$\begin{cases} x+y=7 \\ x-y=3 \end{cases}$` a system. It is drawn like in a textbook in the bank, in the answer check, in the fix cards, in the printed booklets (also of other schools) and in the student's list of mistakes.
+- The form of a question shows a short hint and, as soon as a formula is typed, a preview. Money stays money: "$5 and $10" is not a formula. None of the questions already in the bank changes (checked on the live bank: no question has such a pair of `$`).
+- New file `portal/bank-math.js` (`QM`): the only place where question text becomes HTML. The drawing library (KaTeX) is fetched from jsdelivr only when a formula turns up; without it the text is shown as typed. Page only, no database change.
+- **How to check:** bank.html → New question → type `$\frac{1}{2}$` in the question: the preview under the form shows a fraction. Tests: `node portal/tests/unit/bank_math_test.js`.
+
 ## 2026-12-19 (11): Paper tests: new look of the question booklets
 - Cover: four boxes under the title (booklet number in a thick frame, questions, time, maximum points), a total row in the subject table, the rules in a tinted panel with a heading, framed boxes for the name and class instead of underscores, a smaller logo.
 - Question pages: each subject starts with a tinted band that also shows its question numbers and the points for one question; question numbers and the letters A) B) C) D) are navy; options stand in fixed columns (4 in a row up to 6 signs, 2 in a row up to 16, else one per line) and the second line of a long option is indented.

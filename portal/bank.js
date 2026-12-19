@@ -6,7 +6,7 @@ const LET = 'ABCD', NEED = 5, HAS_M = ['ma', 'tar', 'ona'], ST = ['draft', 'fix'
 let ME = null, ADMIN = false, MINE = [], PLAN = [], ROWS = [], PEOPLE = [];
 let F = { subject: '', level: 'm', lang: '', status: 'draft', topic: 0, q: '' }, SEQ = 0;
 const rpc = async (name, args) => { const { data, error } = await sb.rpc(name, args); if (error) throw error; return data || []; };
-const text = (s) => esc(s).replace(/\n/g, '<br>');
+const text = (s) => QM.html(s, { br: 1 });   // escapes, keeps line breaks, draws $formulas$
 const sName = (s) => t('qb_s_' + s), lName = (l) => t('qb_l_' + l);
 function errText(e) {
   const m = String(e?.message || e || ''), map = [['no such booklet', 'qb_fx_e_book'], ['booklet of another test', 'qb_fx_e_book'], ['no such question', 'qb_fx_e_book'], ['option not found', 'qb_fx_e_opt'], ['choose the right option', 'qb_e_opts'], ['no rights', 'qb_e_rights'], ['only an admin', 'qb_e_rights'], ['permission denied', 'qb_e_rights'], ['4 options', 'qb_e_opts'], ['right option', 'qb_e_opts'], ['are the same', 'qb_e_same'],
@@ -115,7 +115,7 @@ function card(q) {
   const b = (s, cls, ic, key) => `<button type="button" class="btn sm ${cls}" data-set="${s}" data-id="${q.id}">${ic ? icon(ic, 14) + ' ' : ''}${esc(t(key))}</button>`;
   return `<article class="card qb-q ${q.status}"><p class="qb-meta"><b class="qb-id">№ ${q.id}</b><span class="qb-tag">${q.pos}. ${esc(q.topic)}</span><span class="muted small">${esc(lName(q.lang))} · ${esc(q.source === 'ai' ? t('qb_src_ai') : t('qb_src_by', { who: q.author || '—' }))}</span><span class="badge qb-st ${q.status}">${esc(t('qb_' + q.status))}</span></p>
     <p class="qb-p">${text(q.prompt)}</p>
-    <ol class="qb-o">${q.options.map((o, i) => `<li class="${i === q.answer ? 'ok' : ''}"><b>${LET[i]}</b><span>${esc(o)}</span>${i === q.answer ? `${icon('check', 15)}<span class="qb-sr">(${esc(t('qb_f_right'))})</span>` : ''}</li>`).join('')}</ol>
+    <ol class="qb-o">${q.options.map((o, i) => `<li class="${i === q.answer ? 'ok' : ''}"><b>${LET[i]}</b><span>${QM.html(o)}</span>${i === q.answer ? `${icon('check', 15)}<span class="qb-sr">(${esc(t('qb_f_right'))})</span>` : ''}</li>`).join('')}</ol>
     ${q.solution ? `<p class="qb-sol"><b>${esc(t('qb_solution'))}:</b> ${text(q.solution)}</p>` : ''}
     ${q.note ? `<p class="qb-fixn">${icon('alert', 15)} ${text(q.note)}</p>` : ''}
     <div class="qb-a">${q.status !== 'ok' ? b('ok', '', 'check', 'qb_approve') : ''}${q.status === 'draft' || q.status === 'ok' ? `<button type="button" class="btn sm ghost" data-fix="${q.id}">${esc(t('qb_tofix'))}</button>` : ''}
@@ -124,11 +124,11 @@ function card(q) {
 }
 function editQ(q) {
   const P = places(), ls = langs(F.subject), cur = q?.topic_id || F.topic || P[0].topic_id, lg = q?.lang || F.lang || (ls.includes('uz') ? 'uz' : ls[0]);
-  dlg(`<h2>${esc(t(q ? 'qb_edit' : 'qb_new'))}${q ? ` · № ${q.id}` : ''}</h2><div class="qb-f2"><label>${esc(t('qb_f_topic'))}<select name="topic">${P.map(p => `<option value="${p.topic_id}"${p.topic_id === cur ? ' selected' : ''}>${p.pos}. ${esc(p.name)}</option>`).join('')}</select></label>
+  const d = dlg(`<h2>${esc(t(q ? 'qb_edit' : 'qb_new'))}${q ? ` · № ${q.id}` : ''}</h2><div class="qb-f2"><label>${esc(t('qb_f_topic'))}<select name="topic">${P.map(p => `<option value="${p.topic_id}"${p.topic_id === cur ? ' selected' : ''}>${p.pos}. ${esc(p.name)}</option>`).join('')}</select></label>
       <label>${esc(t('qb_lang'))}<select name="lang">${ls.map(l => `<option value="${l}"${l === lg ? ' selected' : ''}>${esc(lName(l))}</option>`).join('')}</select></label></div>
     <label>${esc(t('qb_f_prompt'))}<textarea name="prompt" rows="4" maxlength="2000">${esc(q?.prompt || '')}</textarea></label>
     <fieldset><legend>${esc(t('qb_f_options'))}</legend>${[0, 1, 2, 3].map(i => `<div class="qb-fo"><input type="radio" name="answer" value="${i}" aria-label="${esc(t('qb_f_right'))}: ${LET[i]}"${q && q.answer === i ? ' checked' : ''}><b>${LET[i]}</b><input name="o${i}" maxlength="300" aria-label="${LET[i]}" value="${esc(q?.options[i] ?? '')}"></div>`).join('')}</fieldset>
-    <label>${esc(t('qb_f_solution'))}<textarea name="sol" rows="2" maxlength="2000">${esc(q?.solution || '')}</textarea></label>${q ? `<p class="muted small">${esc(t('qb_f_recheck'))}</p>` : ''}`,
+    <label>${esc(t('qb_f_solution'))}<textarea name="sol" rows="2" maxlength="2000">${esc(q?.solution || '')}</textarea></label><p class="muted small">${esc(t('qb_f_math'))} <code>$\\frac{1}{2}$</code> <code>$\\sqrt{x}$</code> <code>$x^2$</code> <code>$a_1$</code></p><div class="qb-prev" id="qbPrev" hidden></div>${q ? `<p class="muted small">${esc(t('qb_f_recheck'))}</p>` : ''}`,
   async (f) => {
     const opts = [0, 1, 2, 3].map(i => f['o' + i].value.trim());
     if (f.prompt.value.trim().length < 3) throw t('qb_e_fields');
@@ -136,6 +136,11 @@ function editQ(q) {
     await rpc('qb_save', { p_id: q ? q.id : null, p_topic: +f.topic.value, p_lang: f.lang.value, p_prompt: f.prompt.value, p_options: opts, p_answer: +f.answer.value, p_solution: f.sol.value });
     F.status = 'draft';
   });
+  // preview: only when a formula is written
+  const f = d.querySelector('form').elements, pv = d.querySelector('#qbPrev'), show = () => {
+    const all = [f.prompt.value, ...[0, 1, 2, 3].map(i => f['o' + i].value), f.sol.value]; pv.hidden = !all.some(QM.has);
+    if (!pv.hidden) pv.innerHTML = `<p>${text(all[0])}</p><ol>${all.slice(1, 5).map((o, i) => `<li><b>${LET[i]})</b> ${QM.html(o)}</li>`).join('')}</ol>${all[5].trim() ? `<p class="muted">${text(all[5])}</p>` : ''}`; };
+  d.querySelector('form').addEventListener('input', show); show();
 }
 function editT(p) {
   const d = dlg(`<h2>${esc(t(p ? 'qb_t_edit' : 'qb_t_new'))}</h2><div class="qb-f2"><label>${esc(t('qb_t_name'))}<input name="nm" maxlength="120" value="${esc(p?.name || '')}"></label><label>${esc(t('qb_t_pos'))}<input name="pos" type="number" min="1" max="60" value="${p?.pos || Math.max(0, ...places().map(x => x.pos)) + 1}"></label></div>

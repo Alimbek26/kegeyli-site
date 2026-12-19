@@ -37,8 +37,8 @@ const SQX = (function () {
       <div class="sqx-parts">${all.map(p => { if (!(r.parts || []).includes(p)) { const c = r.certs[p]; return `<div class="sqx-part"><span>${esc(partName(r, p))}</span><span class="sqx-bar crt"><i style="width:100%"></i></span><b>${esc(t('sqx_crt', { n: num(c.p) }))}</b></div>`; }
         const x = per(p); return `<div class="sqx-part"><span>${esc(partName(r, p))}</span><span class="sqx-bar ${band(x.pc)}"><i style="width:${x.pc}%"></i></span><b>${x.k}/${x.n}</b></div>`; }).join('')}</div></div>
       ${weak.length ? `<h4>${esc(t('sqx_weak'))}</h4><div class="sqx-weak">${weak.map(z => `<span class="sqx-chip"><b>${z.n - z.ok}</b> ${esc(z.name)} <small class="muted">${esc(t('qb_rs_' + z.part))}</small></span>`).join('')}</div>` : ''}
-      ${wrong.length ? `<details class="sqx-wrong"><summary>${esc(t('sqx_wrong', { n: wrong.length }))}</summary>${wrong.map(q => `<div class="sqx-q"><b>${q.n}.</b><div><p>${esc(q.p)}</p><small class="muted">${esc(q.topic || '')}</small>
-          <ol class="sqx-o">${(q.o || []).map((o, i) => `<li class="${i === q.a ? 'ok' : AB[i] === q.my ? 'no' : ''}"><i>${AB[i]})</i> ${esc(o)}${i === q.a ? ` <span>${esc(t('sqx_right'))}</span>` : AB[i] === q.my ? ` <span>${esc(t('sqx_mine'))}</span>` : ''}</li>`).join('')}</ol>
+      ${wrong.length ? `<details class="sqx-wrong"><summary>${esc(t('sqx_wrong', { n: wrong.length }))}</summary>${wrong.map(q => `<div class="sqx-q"><b>${q.n}.</b><div><p>${QM.html(q.p, { br: 1 })}</p><small class="muted">${esc(q.topic || '')}</small>
+          <ol class="sqx-o">${(q.o || []).map((o, i) => `<li class="${i === q.a ? 'ok' : AB[i] === q.my ? 'no' : ''}"><i>${AB[i]})</i> ${QM.html(o)}${i === q.a ? ` <span>${esc(t('sqx_right'))}</span>` : AB[i] === q.my ? ` <span>${esc(t('sqx_mine'))}</span>` : ''}</li>`).join('')}</ol>
           ${q.my ? '' : `<small class="sqx-blank">${esc(t('sqx_blank'))}</small>`}</div></div>`).join('')}</details>`
         : `<p class="sqx-all">${esc(t('sqx_allok'))}</p>`}`;
   }

@@ -182,4 +182,5 @@ Object.assign(TR, {
   qb_sp_note_ph: L('Túsindirme (sorawdıń ózi qáte bolsa, mindetli): mısalı, eki durıs juwap bar', 'Note (needed when the question is faulty): e.g. two right answers', 'Izoh (savolning o‘zi xato bo‘lsa, majburiy): masalan, ikkita to‘g‘ri javob bor', 'Пояснение (обязательно, если ошибка в вопросе): например, два верных ответа'),
   qb_sp_tofix: L('Soraw «Dúzetiw kerek» ke jiberildi.', 'The question went to "Needs fixing".', 'Savol «Tuzatish kerak»ka yuborildi.', 'Вопрос отправлен в «Нужно исправить».'),
   qb_sp_done: L('Bul pánde tekserilmegen soraw qalmadı.', 'No unchecked questions are left in this subject.', 'Bu fanda tekshirilmagan savol qolmadi.', 'В этом предмете непроверенных вопросов не осталось.'),
+  qb_f_math: L('Formula eki $ belgisi arasında jazıladı (LaTeX), mısalı:', 'A formula is written between two $ signs (LaTeX), for example:', 'Formula ikki $ belgisi orasida yoziladi (LaTeX), masalan:', 'Формула пишется между двумя знаками $ (LaTeX), например:'),
 });

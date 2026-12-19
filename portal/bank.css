@@ -243,3 +243,6 @@
 .qb-sp-foot { margin-top: 12px; border-top: 1px solid var(--line); padding-top: 10px; }
 @media (max-width: 480px) { .qb-sp-o { grid-template-columns: minmax(0, 1fr); } }
 .qb-tabs { overflow-x: auto; scrollbar-width: none; } .qb-tabs a { white-space: nowrap; flex: none; }
+.qb-prev { border: 1.5px dashed var(--line); border-radius: 11px; padding: 10px 14px; margin: 8px 0 0; }
+.qb-prev p { margin: 0 0 6px; } .qb-prev ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.qb-dlg code { background: var(--line); border-radius: 5px; padding: 1px 5px; font-size: 12px; }
