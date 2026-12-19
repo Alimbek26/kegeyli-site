@@ -18,7 +18,7 @@
 .cert h3 { font-family: Inter, sans-serif; font-size: 15.5px; font-weight: 700; }
 .cert .acts { display: flex; gap: 6px; margin-top: 4px; }
 .stat-row { display: flex; gap: 26px; flex-wrap: wrap; }
-.stat-row b { display: block; font-family: Unbounded, Inter, sans-serif; font-size: 22px; }
+.stat-row b { display: block; font-family: "Inter Tight", Inter, sans-serif; font-size: 22px; }
 .stat-row small { color: var(--soft); font-size: 12.5px; }
 .badge.role-teacher, .badge.role-admin { white-space: nowrap; }
 

@@ -56,7 +56,7 @@ def leaders():
 def page():
     """A portal page: the portal's header, menu, language switch, sign-in and look; the desk inside it."""
     cfg = {"portal": True, "logo": "/logo-512.png"}
-    v = "20261220sd"
+    v = "20261220pa"
     return f"""<!DOCTYPE html>
 <html lang="kaa">
 <head>
@@ -65,7 +65,7 @@ def page():
 <title>Sertifikat beriw · School Portal</title>
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
-<meta name="theme-color" content="#0b5f78">
+<meta name="theme-color" content="#0e1b24">
 <link rel="icon" href="/favicon.ico">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
