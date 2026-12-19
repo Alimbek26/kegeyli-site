@@ -927,10 +927,8 @@ T.update({
  "s_photos": L("Fotolar", "Photos", "Fotolar", "Фото"), "s_busy": L("Eń kóp jańalıq bolǵan ay", "Busiest month", "Eng ko‘p yangilik bo‘lgan oy", "Самый насыщенный месяц"),
  "s_total": L("Barlıǵı", "Total", "Jami", "Всего"), "s_bytopic": L("Temalar boyınsha", "By topic", "Mavzular bo‘yicha", "По темам"),
  "s_bymonth": L("Aylar boyınsha", "By month", "Oylar bo‘yicha", "По месяцам"),
- "h_latest": L("Telegram kanalımızdan sońǵı jańalıqlar", "Latest from our Telegram channel", "Telegram kanalimizdan so‘nggi yangiliklar", "Последнее из нашего Telegram-канала"),
  "h_otd": L("Usı kúni bıltır hám aldın", "On this day in earlier years", "Shu kuni avvalgi yillarda", "В этот день в прошлые годы"),
  "h_ago": L("{n} jıl aldın", "{n} year(s) ago", "{n} yil oldin", "{n} г. назад"),
- "h_all": L("Barlıq jańalıqlar", "All news", "Barcha yangiliklar", "Все новости"),
  "t_news": L("Jańalıqlarda", "In the news", "Yangiliklarda", "В новостях"),
  "t_news_p": L("Mektep Telegram kanalınıń usı muǵallim tilge alınǵan jańalıqları.", "Posts of the school's Telegram channel that mention this teacher.",
                "Maktab Telegram kanalining shu o‘qituvchi tilga olingan yangiliklari.", "Публикации Telegram-канала школы, где упоминается этот учитель."),
@@ -1016,19 +1014,21 @@ def on_this_day(n=3):
     return []
 
 
-def home(i, up, fmt):
-    """Home page strip: newest posts + 'on this day'. Links go to the Karakalpak post pages."""
-    if not POSTS:
-        return ""
+def home_cards(i, up, fmt, n=2):
+    """Newest posts of the school as cards, for the one news section of the home page (build.home_news)."""
     h = lambda k: f'{up}{("", "en/", "uz/", "ru/")[i]}{k}'
-    latest = [p for p in POSTS if (AI.get(p["id"]) or {}).get("kind") not in ("agency", "general")][:3]
-    d = _today()
-    otd = on_this_day()
-    otd_html = "".join(f'<div class="tga-otd"><span class="tga-ago">{T["h_ago"][i].format(n=d.year - int(p["date"][:4]))}</span>{post(p, i, fmt, up, h)}</div>' for p in otd)
-    return (f'<section class="band tga-home"><div class="wrap"><h2>{T["h_latest"][i]}</h2><div class="ngrid tga-grid">'
-            + "".join(post(p, i, fmt, up, h) for p in latest) + '</div>'
-            + (f'<h3 class="tga-h">📅 {T["h_otd"][i]}</h3><div class="ngrid tga-grid">{otd_html}</div>' if otd else "")
-            + f'<p class="btns"><a class="btn p" href="{h(SUB)}">{T["h_all"][i]} →</a><a class="btn s" href="{h(SEARCH)}">🔍 {T["search"][i]}</a></p></div></section>')
+    latest = [p for p in POSTS if (AI.get(p["id"]) or {}).get("kind") not in ("agency", "general")][:n]
+    return [post(p, i, fmt, up, h) for p in latest]
+
+
+def home_otd(i, up, fmt):
+    """'On this day in earlier years' for the home page: one line per post, links only."""
+    root, d, rows = f'{up}{("", "en/", "uz/", "ru/")[i]}', _today(), ""
+    for p in on_this_day():
+        ttl = title(p, i) or f'{T["post"][i]} · {fmt(p["date"], i)}'
+        rows += (f'<li><span>{T["h_ago"][i].format(n=d.year - int(p["date"][:4]))}</span>'
+                 f'<a href="{root}{SUB}{p["id"]}/">{_html.escape(ttl)}</a></li>')
+    return f'<div class="hn-otd"><h3>📅 {T["h_otd"][i]}</h3><ul>{rows}</ul></div>' if rows else ""
 
 
 def _name_keys(latin_name):

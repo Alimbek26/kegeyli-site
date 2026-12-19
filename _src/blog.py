@@ -68,8 +68,6 @@ T = {
  "tag": L("Teg", "Tag", "Teg", "Тег"),
  "clear": L("Tazalaw", "Clear", "Tozalash", "Сбросить"),
  "edited": L("ózgertildi", "edited", "tahrirlandi", "изменено"),
- "home_h": L("Mektep blogınan", "From the school blog", "Maktab blogidan", "Из школьного блога"),
- "home_all": L("Barlıq jazbalar", "All posts", "Barcha maqolalar", "Все записи"),
  "why_sum": L("Blog degen ne hám nege jazıw kerek?", "What is a blog and why write one?", "Blog nima va nega yozish kerak?", "Что такое блог и зачем писать?"),
  "what_h": L("Blog degen ne?", "What is a blog?", "Blog nima?", "Что такое блог?"),
  "what_p": L("Blog — bul óz oylarıńız, tájiriybeńiz hám bilimińiz benen bólisetuǵın onlayn jazbalar. Mektep blogında oqıwshılar hám muǵallimler mektep turmısı, olimpiadalar, kitaplar, ilim, shet elde oqıw hám bolajaq maqsetleri haqqında jazadı. Hár bir jazbanı mektep oqıwshıları, ata-analar hám pútkil dúnya oqıy aladı.",
@@ -187,12 +185,12 @@ def body(i, lang, sb_url, sb_key, up):
             f'<script>{_core()}</script><script>var BLD={json.dumps(data, ensure_ascii=False, separators=(",", ":"))};</script><script>{JS}</script>')
 
 
-def home_widget(i, lang, sb_url, sb_key, up, href_blog):
-    """Latest 3 posts on the home page; hidden until there is at least one."""
+def home_widget(i, lang, sb_url, sb_key, up, href_blog, label, fallback=""):
+    """Third place of the home page news section: the featured or newest blog post, read live.
+    `fallback` (a Telegram card) stays there when the blog is empty or cannot be read."""
     data = _data(i, lang, sb_url, sb_key, up)
-    data["href"] = href_blog
-    return (f'<section class="band bl-home" id="blHome" hidden aria-labelledby="blHomeH"><div class="wrap"><div class="bl-home-h"><h2 id="blHomeH">✍️ {T["home_h"][i]}</h2>'
-            f'<a href="{href_blog}">{T["home_all"][i]} →</a></div><div class="bl-grid" id="blHomeG"></div></div></section>'
+    data["href"], data["label"] = href_blog, label
+    return (f'<div class="hn-col" id="blHome">{fallback}</div>'
             f'<script>var BLH={json.dumps(data, ensure_ascii=False, separators=(",", ":"))};</script><script>{_core()}</script><script>{HOME_JS}</script>')
 
 
@@ -218,7 +216,7 @@ HOME_JS = r"""(function(){var D=BLH,box=document.getElementById('blHome');if(!bo
 fetch(D.sb[0]+'/rest/v1/rpc/blog_public_list',{method:'POST',headers:{'Content-Type':'application/json',apikey:D.sb[1],Authorization:'Bearer '+D.sb[1]},body:'{}'})
 .then(function(r){return r.ok?r.json():[]}).then(function(L){if(!L||!L.length)return;
  L.sort(function(a,b){return(b.featured?1:0)-(a.featured?1:0)||new Date(b.at)-new Date(a.at)});
- document.getElementById('blHomeG').innerHTML=L.slice(0,3).map(function(p){return bCard(D,p).replace(/href="\?/g,'href="'+D.href+'?')}).join('');box.hidden=false})
+ box.innerHTML=D.label+bCard(D,L[0]).replace(/href="\?/g,'href="'+D.href+'?');box.className+=' hn-blog'})
 .catch(function(){})})();"""
 
 JS = r"""(function(){
