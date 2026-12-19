@@ -1,0 +1,169 @@
+// Supabase Edge Function "storage-monitor": how full the free services are (portal storage.html, sql/145).
+// Deployed with verify_jwt = false: it checks the caller itself.
+//   POST {action: "collect"} with header X-Storage-Cron = cron_secrets 'storage'   → hourly timer (pg_cron storage-collect)
+//   POST {action: "collect"} with an admin's portal token (Authorization: Bearer …) → "Refresh now" button
+// Saves one snapshot per service with sd_save(): github, supabase, r2. The Oracle server sends its own (sd_oracle_push).
+// Secrets: R2_ACCOUNT_ID, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY (already set for the files function).
+// Optional: GITHUB_TOKEN (read-only, for private repos + higher rate limit), GITHUB_REPOS (default Alimbek26/kegeyli-site),
+//           CF_API_TOKEN (Account Analytics: Read) for R2 operations this month, R2_BUCKETS (default kegeyli-public,kegeyli-private).
+// Never returns or logs a secret.
+import "jsr:@supabase/functions-js/edge-runtime.d.ts";
+import { createClient } from "npm:@supabase/supabase-js@2";
+import { AwsClient } from "npm:aws4fetch@1.0.20";
+
+const env = (k: string, d?: string) => Deno.env.get(k) ?? d ?? "";
+const cors = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+  "Access-Control-Allow-Methods": "POST, OPTIONS",
+};
+const json = (body: unknown, status = 200) =>
+  new Response(JSON.stringify(body), { status, headers: { ...cors, "Content-Type": "application/json" } });
+
+function serverKey(): string {
+  try {
+    const keys = JSON.parse(env("SUPABASE_SECRET_KEYS", "{}"));
+    const v = keys.default ?? Object.values(keys)[0];
+    if (typeof v === "string" && v) return v;
+  } catch { /* ignore */ }
+  return env("SUPABASE_SERVICE_ROLE_KEY");
+}
+const db = createClient(env("SUPABASE_URL"), serverKey(), { auth: { persistSession: false, autoRefreshToken: false } });
+
+const errText = (e: unknown) => String((e as Error)?.message || e).slice(0, 300);
+
+/* ---------- GitHub ---------- */
+async function gh(path: string) {
+  const h: Record<string, string> = { "Accept": "application/vnd.github+json", "User-Agent": "kegeyli-storage-monitor" };
+  if (env("GITHUB_TOKEN")) h["Authorization"] = "Bearer " + env("GITHUB_TOKEN");
+  const r = await fetch("https://api.github.com" + path, { headers: h });
+  if (!r.ok) throw new Error(`GitHub ${r.status} on ${path.split("?")[0]}`);
+  return await r.json();
+}
+export async function github() {
+  const repos = env("GITHUB_REPOS", "Alimbek26/kegeyli-site").split(",").map(s => s.trim()).filter(Boolean);
+  const out: Record<string, unknown>[] = [];
+  for (const full of repos) {
+    const r = await gh(`/repos/${full}`);   // size is in KB
+    const row: Record<string, unknown> = { name: full, private: !!r.private, bytes: (r.size || 0) * 1024, pushed_at: r.pushed_at };
+    try {   // the newest published website (artifact "github-pages")
+      const a = await gh(`/repos/${full}/actions/artifacts?name=github-pages&per_page=1`);
+      const x = a.artifacts?.[0];
+      if (x) row.pages = { bytes: x.size_in_bytes, at: x.created_at };
+    } catch { /* not a Pages repo */ }
+    try {   // last runs of every workflow
+      const w = await gh(`/repos/${full}/actions/runs?per_page=20`);
+      const seen = new Set<string>();
+      row.runs = (w.workflow_runs || []).filter((x: { name: string }) => !seen.has(x.name) && seen.add(x.name)).slice(0, 8)
+        .map((x: Record<string, string>) => ({ name: x.name, status: x.status, result: x.conclusion, at: x.updated_at, url: x.html_url }));
+    } catch { /* ignore */ }
+    out.push(row);
+  }
+  const main = out[0] || {};
+  return { repos: out, repo_bytes: main.bytes ?? 0, pages_bytes: (main.pages as { bytes?: number })?.bytes ?? null };
+}
+
+/* ---------- Supabase ---------- */
+export async function supabase() {
+  const { data, error } = await db.rpc("sd_db_stats");
+  if (error) throw new Error(error.message);
+  return data;
+}
+
+/* ---------- Cloudflare R2: list every object (S3 API) ---------- */
+export async function r2() {
+  const account = env("R2_ACCOUNT_ID");
+  if (!account) throw new Error("R2_ACCOUNT_ID is not set");
+  const s3 = new AwsClient({ accessKeyId: env("R2_ACCESS_KEY_ID"), secretAccessKey: env("R2_SECRET_ACCESS_KEY"), service: "s3", region: "auto" });
+  const buckets = env("R2_BUCKETS", "kegeyli-public,kegeyli-private").split(",").map(s => s.trim()).filter(Boolean);
+  const list: Record<string, unknown>[] = [];
+  let bytes = 0, objects = 0;
+  for (const b of buckets) {
+    let token = "", n = 0, size = 0, pages = 0;
+    const folders: Record<string, { bytes: number; n: number }> = {};
+    const big: { key: string; bytes: number }[] = [];
+    do {
+      const u = new URL(`https://${account}.r2.cloudflarestorage.com/${b}`);
+      u.searchParams.set("list-type", "2"); u.searchParams.set("max-keys", "1000");
+      if (token) u.searchParams.set("continuation-token", token);
+      const r = await s3.fetch(u.toString());
+      if (!r.ok) throw new Error(`R2 ${r.status} listing ${b}`);
+      const xml = await r.text();
+      for (const m of xml.matchAll(/<Contents>([\s\S]*?)<\/Contents>/g)) {
+        const key = (m[1].match(/<Key>([\s\S]*?)<\/Key>/) || [])[1] || "";
+        const sz = +((m[1].match(/<Size>(\d+)<\/Size>/) || [])[1] || 0);
+        n++; size += sz;
+        const top = key.includes("/") ? key.split("/")[0] : "(root)";
+        (folders[top] ||= { bytes: 0, n: 0 }).bytes += sz; folders[top].n++;
+        if (big.length < 8 || sz > big[big.length - 1].bytes) {
+          big.push({ key: key.replace(/&amp;/g, "&"), bytes: sz }); big.sort((a, c) => c.bytes - a.bytes); big.length = Math.min(big.length, 8);
+        }
+      }
+      token = /<IsTruncated>true<\/IsTruncated>/.test(xml) ? ((xml.match(/<NextContinuationToken>([\s\S]*?)<\/NextContinuationToken>/) || [])[1] || "") : "";
+      pages++;
+    } while (token && pages < 200);
+    bytes += size; objects += n;
+    list.push({ name: b, bytes: size, objects: n, folders: Object.entries(folders).sort((a, c) => c[1].bytes - a[1].bytes).slice(0, 12).map(([k, v]) => ({ name: k, ...v })), biggest: big });
+  }
+  const out: Record<string, unknown> = { bytes, objects, buckets: list };
+  if (env("CF_API_TOKEN")) {   // operations this month (optional)
+    try {
+      const start = new Date(); start.setUTCDate(1); start.setUTCHours(0, 0, 0, 0);
+      const q = `query($a:String!,$s:Time!,$e:Time!){viewer{accounts(filter:{accountTag:$a}){r2OperationsAdaptiveGroups(limit:1000,filter:{datetime_geq:$s,datetime_leq:$e}){sum{requests}dimensions{actionType}}}}}`;
+      const r = await fetch("https://api.cloudflare.com/client/v4/graphql", {
+        method: "POST", headers: { "Authorization": "Bearer " + env("CF_API_TOKEN"), "Content-Type": "application/json" },
+        body: JSON.stringify({ query: q, variables: { a: account, s: start.toISOString(), e: new Date().toISOString() } }),
+      });
+      const j = await r.json();
+      const rows = j?.data?.viewer?.accounts?.[0]?.r2OperationsAdaptiveGroups || [];
+      // Class A = writes and lists, Class B = reads (Cloudflare's pricing page); deletes are free
+      const A = new Set(["ListBuckets", "PutBucket", "ListObjects", "PutObject", "CopyObject", "CompleteMultipartUpload", "CreateMultipartUpload", "ListMultipartUploads", "UploadPart", "UploadPartCopy", "ListParts", "PutBucketEncryption", "PutBucketCors", "PutBucketLifecycleConfiguration", "LifecycleStorageTierTransition"]);
+      const B = new Set(["HeadBucket", "HeadObject", "GetObject", "UsageSummary", "GetBucketEncryption", "GetBucketLocation", "GetBucketCors", "GetBucketLifecycleConfiguration"]);
+      let a = 0, bb = 0;
+      for (const x of rows) { const t = x.dimensions.actionType, n = x.sum.requests || 0; if (A.has(t)) a += n; else if (B.has(t)) bb += n; }
+      out.class_a = a; out.class_b = bb; out.ops_since = start.toISOString();
+    } catch (e) { out.ops_error = errText(e); }
+  }
+  return out;
+}
+
+const COLLECT: Record<string, () => Promise<unknown>> = { github, supabase, r2 };
+
+export async function collectAll() {
+  const res: Record<string, string> = {};
+  await Promise.all(Object.entries(COLLECT).map(async ([name, fn]) => {
+    try {
+      const data = await fn();
+      await db.rpc("sd_save", { p_source: name, p_ok: true, p_data: data, p_error: null });
+      res[name] = "ok";
+    } catch (e) {
+      await db.rpc("sd_save", { p_source: name, p_ok: false, p_data: {}, p_error: errText(e) });
+      res[name] = "error";
+    }
+  }));
+  return res;
+}
+
+async function allowed(req: Request): Promise<boolean> {
+  const cron = req.headers.get("X-Storage-Cron");
+  if (cron) {
+    const { data } = await db.from("cron_secrets").select("value").eq("name", "storage").maybeSingle();
+    return !!data?.value && data.value === cron;
+  }
+  const token = (req.headers.get("Authorization") || "").replace(/^Bearer\s+/i, "");
+  if (!token) return false;
+  const { data: who } = await db.auth.getUser(token);
+  if (!who?.user) return false;
+  const { data: p } = await db.from("profiles").select("role").eq("id", who.user.id).maybeSingle();
+  return p?.role === "admin";
+}
+
+Deno.serve(async (req) => {
+  if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
+  if (req.method !== "POST") return json({ error: "POST only" }, 405);
+  if (!(await allowed(req))) return json({ error: "Not allowed" }, 403);
+  let body: { action?: string } = {};
+  try { body = await req.json(); } catch { /* empty */ }
+  if (body.action !== "collect") return json({ error: "Unknown action" }, 400);
+  return json({ ok: true, result: await collectAll() });
+});

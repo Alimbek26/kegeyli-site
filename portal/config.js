@@ -503,6 +503,7 @@ function navHtml(active, profile) {
   if (profile && profile.role === 'admin' && FEATURES.orders) items.push(['orders.html', 'certDoc', 'or_title']);   // orders of the director (sql/103)
   if (profile && profile.role === 'admin' && FEATURES.spravka) items.push(['spravka.html', 'idcard', 'spv_title']);   // proof of study or work (sql/109), admins only
   if (profile && profile.role === 'admin' && FEATURES.bank) items.push(['bank.html', 'article', 'qb_title']);   // question bank for the DTM paper tests (sql/110)
+  if (profile && profile.role === 'admin' && FEATURES.storage) items.push(['storage.html', 'chart', 'sm_title']);   // storage dashboard: GitHub, Supabase, R2, Oracle (sql/145), admins only
   if (FEATURES.lessons) items.push(['learn.html', 'play', 'lessons']);
   if (FEATURES.forum) items.push(['forum.html', 'chats', 'forum']);
   if (member && FEATURES.chat) items.push(['chat.html', 'chat', 'ch_title']);   // student chat (sql/40)
@@ -574,7 +575,7 @@ const NAV_GROUPS = [
   ['nav_g_student', 'users', ['students.html', 'student.html', 'certs.html', 'cert-desk.html', 'portfolio.html', 'psych.html']],
   ['nav_g_uni', 'globe', ['universities.html', 'letters.html', 'counsel.html']],
   ['nav_g_talk', 'chats', ['chat.html', 'forum.html', 'blog.html', 'articles.html']],
-  ['nav_g_manage', 'shield', ['tasks.html', 'reports.html', 'pedkenes.html', 'orders.html', 'spravka.html', 'observe.html', 'seminars.html', 'teachers.html', 'workers.html', 'files.html', 'admin.html']]
+  ['nav_g_manage', 'shield', ['tasks.html', 'reports.html', 'pedkenes.html', 'orders.html', 'spravka.html', 'observe.html', 'seminars.html', 'teachers.html', 'workers.html', 'files.html', 'storage.html', 'admin.html']]
 ];
 // Menu links -> [{ key, ic, links }], empty groups left out. Students have no management pages: their last group is called "School".
 function navGroups(links) {
@@ -701,6 +702,7 @@ const FEATURES = {
   bank: true,            // question bank for the DTM paper tests (sql/110, bank.html)
   journal: true,         // copy of the PIIMA journal: grades, NB, topics, gaps (sql/86, journal.html)
   portfolio: true,       // student portfolio with PDF export (sql/93, portfolio.html)
+  storage: true,         // storage dashboard: how full GitHub, Supabase, R2 and the Oracle server are (sql/145, storage.html; admins only)
   students: true,        // school records: student database (staff only) — needs sql/06
   personal_data: false   // date of birth, phones, address, parents: OFF until the director approves the consent text
 };
