@@ -2,6 +2,14 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-19 (19): Question bank, AI check step 4: daily notice to subject teachers
+- In the "Automatic check" settings (bank.html → "JI tekseriwi"), a second switch: "Send the daily notice". Monday to Saturday at 15:00 (Tashkent), every subject teacher with questions to look at gets ONE notice in the portal and on Telegram: "AI check: N new questions" with the number waiting per subject, and a button that opens the AI check tab. Admins get one for all subjects.
+- Only new flags start a notice (found since the last notice); nobody is reminded every day of the same questions. Switching it on starts counting from that moment. No question text and no answers in the notice. Off by default.
+- Database: `portal/sql/131-ai-digest.sql` (columns `qb_ai_settings.digest/digest_at`, functions `qb_ai_digest`, `qb_ai_digest_set`, `qb_ai_sname`, pg_cron job `qb-ai-digest` at 10:00 UTC Mon–Sat; replaces `qb_ai_overview` of 130: re-run 131 after 130). Security test `portal/tests/rls/131-ai-digest.sql` (11 checks).
+- Edge Function `notify`: heading "🤖 JI tekseriwi: qaraw kerek" for the new notice kind `qb_ai_open` (redeploy from `portal/functions/notify/index.ts`).
+- Versions of the bank scripts raised together (`?v=20261219q`).
+- **How to check:** "JI tekseriwi" → Automatic check → Settings → tick "Send the daily notice" → the box shows "Notice to teachers: on, 15:00". Tests: `sh portal/tests/run.sh`, `python3 portal/tests/ui/check_bank_ai.py`, `node --experimental-strip-types portal/tests/functions/notify_test.mjs`.
+
 ## 2026-12-19 (18): Question bank, AI check step 3: automatic check of new and changed questions
 - New box "Automatic check" in the Queue card of bank.html → "JI tekseriwi" (admins): switch it on with a model and a thinking limit. From then on every question added to the bank (imports, a teacher's new question) and every question whose text, options or key change goes into the AI queue by itself. Nobody has to press "Add work" after an import.
 - The fix loop closes by itself: when a teacher corrects a question that was sent to "Needs fixing", it is checked again and its old decision is opened again; if the AI now agrees, it leaves the "Open" list without anybody touching it. A change of status alone (approve, reject) does not queue anything.

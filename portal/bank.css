@@ -295,3 +295,4 @@
 .qb-ai-auto > span { display: grid; gap: 2px; }
 .qb-ai-auto.on { background: var(--greenbg); }
 .qb-ai-auto.on svg { color: var(--green); }
+.qb-ai-h3 { font-size: 16px; margin: 16px 0 4px; }
