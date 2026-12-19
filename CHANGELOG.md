@@ -2,6 +2,12 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-19 (25): Phone worker shows up in the portal as soon as its page is open
+- The phone page now tells the portal about itself at once: right after joining, every time the page is opened and when a different model is chosen, not only after the model has loaded. So "Add work" offers the phone's model name and the computers card knows the phone even if the model load crashes.
+- The phone's card shows what it is doing: page open / loading the model / waiting for work / solving a question / paused / outside working hours / stopped / model too big, the page closed. The last state stays visible after the phone goes quiet, and models that were too big are listed ("too big for the phone: …").
+- A newly joined phone starts with the smallest model `web:qwen2.5-1.5b` (the 3.4 GB model closed Safari on an iPhone 16 Pro).
+- Files: `portal/ai-worker.js` (`report()`, `info.state`, `info.toobig`; `?v=20261219c`), `portal/bank-ai.js`, labels `qb_ai_ws_*` / `qb_ai_toobig`, styles `qb-ai-ws` (bank scripts `?v=20261219v`). No database change.
+- **How to check:** open kegeyliqm.uz/portal/ai-worker.html on the phone (no need to press Start): within a few seconds the phone's card in AI check says "page open, not working" and "Add work" offers its model. Tests `check_ai_worker.py`, `check_bank_ai.py`.
 ## 2026-12-19 (24): Question bank, AI check: second opinion
 - In the "Automatic check" settings, a third part: "Second opinion". An admin names a second model (for example phi4-reasoning). When any other model disagrees with the key or finds no answer, the question goes to the second model by itself.
 - If the second model agrees with the key, the question leaves the open list and the daily notice; it can still be seen under the new filter "Cleared by 2nd opinion". If it also disagrees, the card shows both answers (with both reasonings). While it is still working, the card says "Second opinion coming" and the daily notice waits for it.
