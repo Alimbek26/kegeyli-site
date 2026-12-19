@@ -1,6 +1,6 @@
--- 68: Limits for the AI assistant on the website (Edge Function portal/functions/assistant, Google Gemini).
--- The assistant answers visitors' questions from the public website only. This file keeps it inside the free
--- Gemini limits: a daily number of questions per visitor and for the whole site, and an on/off switch.
+-- 68: Limits for the AI assistant on the website (Edge Function portal/functions/assistant, Claude Haiku; Google Gemini until Dec 2026).
+-- The assistant answers visitors' questions from the public website only. This file keeps the cost
+-- small: a daily number of questions per visitor and for the whole site, and an on/off switch.
 -- Visitors are counted by a hash of their internet address made in the function (the address itself is never stored).
 -- No question text is stored. Rows older than 7 days are deleted automatically.
 -- In the Supabase SQL Editor:

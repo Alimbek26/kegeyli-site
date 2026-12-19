@@ -351,8 +351,8 @@ This repository is big (650+ files), so read the map before searching files. It 
   their own text (`paras()`), and are noindex outside Karakalpak. AI versions in `_src/data/tg/ai.json` (shown only with "checked": true; original always kept). Non-kaa archive copies are noindex. Text cleaner `tgnews.clean()` is the only way post HTML reaches a page; keep it strict.
 - **AI assistant** (Dec 2026): chat bubble on every website page, `_src/assistant.py` (build alias `KAI`, prefix `kai-`,
   styles in style.css, switch `ON`; `?ai=1` shows it in one browser while off; history in sessionStorage `kai-h`). Answers from
-  Edge Function `portal/functions/assistant` (Verify JWT OFF; secrets `GEMINI_API_KEY`, optional `GEMINI_MODEL` (default
-  `gemini-flash-latest`), `ASSISTANT_SALT`): Gemini with two tools, `search_site` (reads `/search-<lang>.json` from search.py)
+  Edge Function `portal/functions/assistant` (Verify JWT OFF; secrets `ANTHROPIC_API_KEY`, optional `ASSISTANT_MODEL` (default
+  `claude-haiku-5-5`, owner's choice), `ASSISTANT_SALT`): Claude through the official SDK (version pinned in the import), at most 45 s per answer, with two tools, `search_site` (reads `/search-<lang>.json` from search.py)
   and `read_page` (public pages only, never /portal/). No database data reaches it, on purpose (owner chose "public info
   only"). Limits/switch `portal/sql/68-assistant.sql` (`assistant_hit` service_role only, `assistant_settings`). The widget renders
   Markdown itself after escaping everything (`md()` in assistant.py); keep it that way. Test `portal/tests/functions/assistant_test.mjs`.

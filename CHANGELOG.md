@@ -2,6 +2,15 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-20 (10): School assistant (chat) moves from Gemini to Claude Haiku
+- The chat on the website answers with Claude Haiku 5.5 instead of Google's free Gemini. On 20 December the old one needed 45 seconds for one test question and gave no answer within 60 seconds to another.
+- An answer now has a time limit: after 45 seconds at most the visitor sees "busy, try again in a minute" instead of waiting without end.
+- It no longer reads the hidden messages of the admission page ("applications have closed") as if they were true today.
+- It reads twice as much of a long page, so long lists are less likely to be cut. It still sees only the public website, and the daily limits (20 questions per visitor, 400 for everybody) stay.
+- Files: `portal/functions/assistant/index.ts`, `portal/tests/functions/assistant_test.mjs`. No database change.
+- Live since 20 December: the key is the secret `ANTHROPIC_API_KEY` in Supabase (Edge Functions → Secrets), the function `assistant` is deployed with "Verify JWT" OFF. Publishing the website does not deploy it.
+- **How to check:** open the chat on kegeyliqm.uz and ask "Qońıraw kestesi qanday?": the full bell schedule comes with a link to the timetable.
+
 ## 2026-12-20 (9): "Page not found" screen, descriptions for news photos
 - A wrong or old address showed GitHub's own English page. Now it shows our screen in 4 languages (the one of the address first) with links to the home page, timetable, news, admission and contact, and the phone, email and Telegram.
 - The small photos in school news and in the Telegram archive now have a description (title of the post + number), for screen readers, Google and slow connections.
