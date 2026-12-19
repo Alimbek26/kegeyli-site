@@ -132,6 +132,11 @@ def faq_html(t, n=None):
         f'<details class="faqi"><summary><span class="mi" style="--mc:{FAQ_ICONS[min(k,5)][1]}">{FAQ_ICONS[min(k,5)][0]}</span><span class="fq">{q}</span><span class="fchev">{_CHEV}</span></summary><p>{a}</p></details>'
         for k, (q, a) in enumerate(L)) + "</div>"
 
+# the same words as on the policies page (policies.py)
+FREE = ("Qabıl hám oqıw biypul; mektep heshqanday tólem almaydı.", "Admission and study are free; the school takes no payments.",
+        "Qabul va o‘qish bepul; maktab hech qanday to‘lov olmaydi.", "Приём и обучение бесплатны; школа не берёт никаких платежей.")
+
+
 def body(sub, lang, i, t, root, ctx):
     UP = "{UP}"
     if sub == "admission/":
@@ -142,7 +147,7 @@ def body(sub, lang, i, t, root, ctx):
         strip = "".join(f'<div class="astat"><b>{a}</b><span>{b}</span></div>' for a, b in AX["strip"][i])
         cta = (f'<div class="card acta"><h3>{AX["cta_h"][i]}</h3><p>{AX["cta_p"][i]}</p><div class="btns"><a class="btn p" href="https://ariza.piima.uz" rel="noopener">{X["a_apply"][i]} →</a>'
                f'<a class="btn s" href="tel:{ctx["PHONE"]}">{ctx["PHONE_TXT"]}</a><a class="btn s" href="{ctx["TG"]}" rel="noopener">Telegram</a></div></div>')
-        return (f'<p class="lead2">{t["adm_p"]}</p><div class="astrip">{strip}</div>'
+        return (f'<p class="lead2">{t["adm_p"]}</p><p class="lead2"><b>{FREE[i]}</b></p><div class="astrip">{strip}</div>'
                 f'<div class="two" style="margin-top:28px"><div><h2>{X["a_steps"][i]}</h2><ol class="steps">{steps}</ol>'
                 f'<div class="btns"><a class="btn p" href="https://ariza.piima.uz" rel="noopener">{X["a_apply"][i]} →</a>'
                 f'<a class="btn s" href="https://my.gov.uz/oz/service/854" rel="noopener">my.gov.uz</a></div></div>'
