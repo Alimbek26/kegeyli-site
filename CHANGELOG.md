@@ -2,6 +2,7 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+<<<<<<< HEAD
 ## 2026-12-20 (23): Home page grouped and shorter; admission in 3 steps; moving partner band back
 - New under the big photo: "Admission 2027 in 3 steps" (apply 15 May – 4 June, entrance test late June, result within 20 days), all marked * expected until the Agency confirms (switch `STEPS_CONFIRMED` in `_src/homeplus.py`), with "Apply online" and "How admission works" buttons.
 - New: "Who are you?" buttons (Parent → parents, Student → timetable, Future student → admission, Teacher → portal).
@@ -13,6 +14,12 @@ Newest first. Each entry: what changed, and how to check it yourself.
 - Nothing was removed: every old section and link is still on the page (ids anhome, news, upcoming, subjects, testimonial, gallery, contact kept).
 - Files: `_src/homeplus.py` (new, prefix `hp-`), `_src/build.py` (`home_body`, partners), `_src/certwall.py` (6 cards), `_src/style.css`.
 - **How to check:** open the home page: 3 numbered admission steps and four "Who are you?" buttons under the photo; tabs in "What's happening"; partner logos slide. On a phone the steps stack one under another.
+=======
+## 2026-12-20 (23): Fix: leftover merge marks on the student page and the guest test page
+- `portal/student.html` and `portal/dtm.html` still had the marks of an unfinished merge (`<<<<<<< HEAD` … `>>>>>>>`) from 20 Dec. Both copies of the formula script `bank-math.js` were loaded, so the browser showed the error "Identifier 'QM' has already been declared" and the marks appeared as text at the bottom of the page. On dtm.html the paper script `bank-paper.js` was loaded twice too.
+- Now each script is loaded once (new `?v=20261220pd`). No database change.
+- **How to check:** open a student page (portal/student.html?…) and the guest page portal/dtm.html, open the browser console (F12): no "QM has already been declared" error, and no "=======" text at the bottom of the page.
+>>>>>>> origin/main
 
 ## 2026-12-20 (22): Tidier footer in the light and amber look, partner logos once
 - Phone and e-mail are shown once (in the Contact column); the round phone and mail buttons next to Telegram are gone, Telegram is now a clear amber button.
