@@ -1,6 +1,7 @@
 // Report builder (sql/22-report-builder.sql): write a report (title, date, text, photos), sign it with a drawn
 // signature and send it; the director or a deputy signs and accepts it; the A4 document then carries a QR code.
 // The document is drawn here from the database record and printed / saved as PDF by the browser.
+let RDX_ON = false;   // may draft with Claude (report-draft.js, sql/178)
 let ME = null, LEVEL = null, REPORTS = [], NAMES = {}, REVIEWERS = [], MYSIG = null, TASKS = {}, PHOTO_URL = {};
 const $ = (id) => document.getElementById(id);
 const VERIFY_URL = 'https://kegeyliqm.uz/portal/report.html';
@@ -19,6 +20,7 @@ const state = { q: '' };
   $('nav').innerHTML = navHtml('rp_title', ME.profile);
   const [{ data: lvl }, { data: rv }] = await Promise.all([sb.rpc('task_level'), sb.rpc('report_reviewers')]);
   LEVEL = lvl || null; REVIEWERS = rv || [];
+  if (typeof RDX !== 'undefined') RDX_ON = await RDX.check().catch(() => false);
   REVIEWERS.forEach(p => { NAMES[p.id] = p; });
   window.addEventListener('hashchange', route);
   await load();
@@ -211,6 +213,7 @@ async function viewEditor(id, asgId) {
         <button type="button" class="btn ghost sm" data-add="p">${icon('plus', 14)} ${esc(t('rp_add_p'))}</button>
         <button type="button" class="btn ghost sm" data-add="list">${icon('plus', 14)} ${esc(t('rp_add_list'))}</button>
         <label class="btn ghost sm">${icon('image', 14)} ${esc(t('rp_add_photo'))}<input type="file" id="ePhotos" accept="image/*" multiple hidden></label>
+        ${RDX_ON ? `<button type="button" class="btn sm rdx-open" id="eDraft">${icon('star', 14)} ${esc(t('rd_btn'))}</button>` : ''}
         <span class="muted small" id="eMsg"></span>
       </div>
     </div>
@@ -282,6 +285,14 @@ async function viewEditor(id, asgId) {
     if (rid) { r = repOf(rid); store.clear(); clearTimeout(stm); }
     return rid;
   };
+  if ($('eDraft')) $('eDraft').onclick = () => RDX.open(async (res) => {
+    const has = blocks.some(b => b.t === 'photo' || (b.text || '').trim());
+    const add = res.blocks.map(b => ({ t: b.t, text: b.text }));
+    if (has && (await ask(t('rd_replace_q'), { ok: t('rd_replace_ok'), danger: false }))) blocks.splice(0, blocks.length, ...add);
+    else blocks.push(...add);
+    if (res.title && !$('eTitle').value.trim()) $('eTitle').value = res.title;
+    await draw(); keep(); toast(t('rd_done'));
+  });
   if ($('eDel')) $('eDel').onclick = () => deleteDraft(r);
   $('eSave').onclick = async () => { const rid = await save(); if (rid) { toast(t('rp_saved')); location.hash = '#edit/' + rid; } };
   $('eSend').onclick = async () => {

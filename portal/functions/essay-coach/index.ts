@@ -8,6 +8,9 @@
 // Since sql/175 also the university match (student page tab "Match", portal/student-match.js):
 //   POST {action: "match", student, lang, model?} → um_begin() as the user gives the facts (no name) → Claude → um_finish()
 //   → {ok: true, id, result} | {ok: false, reason: …, "no applications"}
+// Since sql/178 also report drafts (reports.html, portal/report-draft.js):
+//   POST {action: "report", kind: counsel|career|indicators|qx, from?, to?, exam?, lang: kaa|uz|ru|en, model?}
+//   → rd_begin() as the user gives the NUMBERS (no names) → Claude → rd_finish() → {ok, id, result: {title, blocks}, facts}
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "npm:@supabase/supabase-js@2";
 
@@ -133,9 +136,46 @@ export function cleanMatch(raw: string, ids: number[]): Record<string, unknown> 
   return { summary: str(j.summary, 1200), profile: str(j.profile, 500), apps, gaps: arr(j.gaps).map((g) => str(g, 300)).filter(Boolean).slice(0, 4) };
 }
 
+// ---------- report drafts (sql/178) ----------
+export const RD_KINDS: Record<string, string> = {
+  counsel: "a counselling work report (hisobot) of the school counsellor for the period: meetings with pupils, university applications, recommendation letters, certificates, grade 11 readiness",
+  career: "an information note (ma'lumotnoma) on career guidance (kasbga yo'naltirish) of grades 10 and 11 for the period: per class, chosen exam subjects (directions), certificates, applications, meetings with the counsellor, where last year's graduates went",
+  indicators: "the school's key indicators (asosiy ko'rsatkichlar): pupils by grade, graduates by year and what they do now, university admissions by year (grant / contract / quota), valid certificates of pupils by subject and level",
+  qx: "an analysis (tahlil) of the results of one DTM-style paper test held at the school: average points, bands, results by class, by part and by block subject, conclusions and measures",
+};
+export function reportSystem(kind: string, lang: string): string {
+  return `You are the school counsellor of a specialised state school in Karakalpakstan, Uzbekistan, writing an official school document for the director: ${RD_KINDS[kind] ?? RD_KINDS.counsel}.
+You get the school's real numbers as JSON. Rules:
+- Use ONLY the numbers in the JSON. Never invent a number, a name, an event or a date. Where the document usually needs something that is not in the JSON (for example an event held, a teacher's name or a plan date), write "__" as a blank for the counsellor to fill.
+- Numbers of zero or empty lists mean "none recorded in the portal": say that plainly, do not hide it, and suggest what to record.
+- Official, plain, short sentences in the style of Uzbek school paperwork. Give percentages where they help (work them out correctly from the counts and round to whole numbers).
+- Structure: a short opening paragraph (what, which period), then sections with headings, a list or paragraph per section, then "Conclusions" (xulosa) and "Measures planned" (rejalashtirilgan chora-tadbirlar) as lists of 3 to 5 concrete points.
+- Translate field names and subject names into the document's language; keep class names such as "10-A" as they are. Codes such as "oqıwda" mean studying, "jumısta" working, "tayarlıqta" preparing, "bandsız" not employed; "Grant" state grant, "Kontrakt" paid contract, "Kvota" quota.
+- Do not mention the portal's internal field names, JSON or AI.
+Write the WHOLE document in ${LANG_NAME[lang] ?? LANG_NAME.kaa}.
+Reply with ONE JSON object and nothing else (no markdown fences): {"title": "document title", "blocks": [{"t": "h" | "p" | "list", "text": "..."}]}
+"h" = a heading, "p" = a paragraph, "list" = list items separated by a newline (no bullet signs). 8 to 30 blocks.`;
+}
+export function reportText(facts: unknown): string {
+  return `<numbers>\n${JSON.stringify(facts)}\n</numbers>`;
+}
+export function cleanReport(raw: string): { title: string; blocks: { t: string; text: string }[] } | null {
+  const t = String(raw || ""), a = t.indexOf("{"), z = t.lastIndexOf("}");
+  if (a < 0 || z <= a) return null;
+  let j: Record<string, unknown>;
+  try { j = JSON.parse(t.slice(a, z + 1)); } catch { return null; }
+  const blocks = (Array.isArray(j.blocks) ? j.blocks : []).slice(0, 40).map((b) => {
+    const kind = ["h", "p", "list"].includes(b?.t) ? b.t : "p";
+    const text = typeof b?.text === "string" ? b.text.replace(/\r/g, "").replace(/[ \t]+/g, " ").replace(/\n{2,}/g, "\n").trim().slice(0, kind === "h" ? 200 : 3000) : "";
+    return { t: kind, text: kind === "list" ? text.split("\n").map((x) => x.replace(/^\s*(?:[-•*–]|\d+[.)])\s*/, "").trim()).filter(Boolean).join("\n") : text };
+  }).filter((b) => b.text);
+  if (!blocks.length) return null;
+  return { title: str(j.title, 200), blocks };
+}
+
 const out = (req: Request, body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { ...cors(req), "Content-Type": "application/json" } });
-const REASONS = ["no applications", "not allowed", "no student", "essay too short", "essay too long", "day limit", "month limit", "busy", "no application"];
+const REASONS = ["no test", "bad period", "bad kind", "no applications", "not allowed", "no student", "essay too short", "essay too long", "day limit", "month limit", "busy", "no application"];
 
 async function ask(model: string, lang: string, text: string, sys?: string) {
   const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), CALL_MS);
@@ -167,6 +207,19 @@ Deno.serve(async (req) => {
     const reason = REASONS.find((r) => String(error.message).includes(r)) ?? (/JWT|token/i.test(error.message) ? "login" : "error");
     return out(req, { ok: false, reason }, reason === "error" ? 500 : 400);
   };
+  if (b.action === "report") {
+    const lang = ["kaa", "uz", "ru", "en"].includes(b.lang) ? b.lang : "kaa", kind = String(b.kind ?? "");
+    const d = (x: unknown) => (typeof x === "string" && /^\d{4}-\d{2}-\d{2}$/.test(x) ? x : null);
+    const { data: st, error } = await user.rpc("rd_begin", { p_kind: kind, p_from: d(b.from), p_to: d(b.to),
+      p_exam: Number.isFinite(+b.exam) && b.exam ? +b.exam : null, p_lang: lang, p_model: b.model ?? null });
+    if (error) return fail(error);
+    const a = await ask(st.model, lang, reportText(st.facts), reportSystem(kind, lang));
+    const res = a.txt ? cleanReport(a.txt) : null;
+    const err = a.err ?? (res ? null : `unreadable answer (${a.stop}): ${String(a.txt).slice(0, 200)}`);
+    await db.rpc("rd_finish", { p_id: st.id, p_result: res, p_in: a.inTok ?? 0, p_out: a.outTok ?? 0, p_err: err });
+    if (!res) return out(req, { ok: false, reason: "ai", id: st.id }, 502);
+    return out(req, { ok: true, id: st.id, result: res, facts: st.facts });
+  }
   if (b.action === "match") {
     const lang = ["en", "kaa", "uz", "ru"].includes(b.lang) ? b.lang : "en";
     const { data: st, error } = await user.rpc("um_begin", { p_student: b.student ?? null, p_lang: lang, p_model: b.model ?? null });
