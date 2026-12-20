@@ -2,6 +2,15 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-20 (41): Question bank: "Needs checking" chip
+**Live since 20 Dec 2026** (sql/157 run; 27 questions marked: 25 Law keys of medium confidence, 2 History).
+- Some imported questions are live (or drafts) with a key that is very likely right but rests on one point a subject teacher should confirm (an article of a code, a date, an unconfirmed quote). Such a question now carries a short **"What to check"** line, apart from its source note.
+- Question bank page: a new chip **"Needs checking N"** next to "No key"; each question in that list shows the reason and a **"Checked"** button. The line also goes away by itself when someone approves, rejects or sends the question to "fix", edits it, or changes its key.
+- The line is written only by whoever loads questions (SQL Editor); pages can only read it and clear it, limited by `qb_can` like the rest of the bank.
+- Files: `portal/sql/157-qb-needs-check.sql` (column `qb_questions.check_why`, trigger `qb_check_clear`, `qb_check_count()`, `qb_check_list()`, `qb_check_done()`; replaces nothing), `bank.js` (`CHECK`, chip `data-st="check"`, box `.qb-ckw`), `bank-i18n.js` (`qb_ck_*`), `bank.css`, versions in bank.html/dtm.html/student.html, test in `portal/tests/ui/check_bank.py`.
+- **How to check:** Question bank → Law (Huquq) → "Needs checking": the questions with a reason are listed; press "Checked" on one: it leaves the list and the number goes down by one.
+  Tests: `python3 portal/tests/ui/check_bank.py`.
+
 ## 2026-12-20 (40): Portal menu: Exams group and Counselling & universities group
 **Live since 20 Dec 2026** (no SQL; the owner approved merging).
 - **Exams** (new group): Tests, Question bank. They left Learning, which keeps Journal, Library, Lessons.
