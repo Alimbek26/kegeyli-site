@@ -2,6 +2,11 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-20 (23): Fix: leftover merge marks on the student page and the guest test page
+- `portal/student.html` and `portal/dtm.html` still had the marks of an unfinished merge (`<<<<<<< HEAD` … `>>>>>>>`) from 20 Dec. Both copies of the formula script `bank-math.js` were loaded, so the browser showed the error "Identifier 'QM' has already been declared" and the marks appeared as text at the bottom of the page. On dtm.html the paper script `bank-paper.js` was loaded twice too.
+- Now each script is loaded once (new `?v=20261220pd`). No database change.
+- **How to check:** open a student page (portal/student.html?…) and the guest page portal/dtm.html, open the browser console (F12): no "QM has already been declared" error, and no "=======" text at the bottom of the page.
+
 ## 2026-12-20 (22): Tidier footer in the light and amber look, partner logos once
 - Phone and e-mail are shown once (in the Contact column); the round phone and mail buttons next to Telegram are gone, Telegram is now a clear amber button.
 - The visitor numbers at the bottom show only when a real number arrives (the line "Sayt boyınsha jámi: …" with dots no longer stays on the page; a slow counter gives up after 8 seconds).
