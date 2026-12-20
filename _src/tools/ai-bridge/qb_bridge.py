@@ -24,12 +24,14 @@ Live view (2.2): while solving it tells the portal what it is doing (tokens so f
 every second while an admin has the AI tab open, every 5 s otherwise, nothing while idle.
 Topic tagging (2.5): while the portal's tag queue is on (sql/160), jobs from qb_tag_claim are done (2.7: setting "mix" = both | tag | check decides the share): the model gets the question and the
 numbered topics of its place and answers one number, without thinking (fast); qb_tag_finish turns the number into the topic.
+Chat (2.8): an admin writes on the AI tab; chat_loop asks qb_ai_chat_claim every ~1.5 s while the chat is open (else ~15 s),
+streams the answer from Ollama and writes it back with qb_ai_chat_put; Stop in the portal ends it at once. Works also while paused.
 bridge_config.json (next to this file) holds this computer's password: keep it private, never put it on GitHub.
 """
 import hashlib, json, os, platform, re, secrets, shutil, sys, threading, time, urllib.error, urllib.request
 
-VERSION = "2.7"
-WHATS_NEW = "Choose in the portal what this computer does: topic tagging, answer checks, or both in turn."   # shown in the portal's Update dialog
+VERSION = "2.8"
+WHATS_NEW = "Chat: admins can talk to this computer's model from the AI tab."   # shown in the portal's Update dialog
 UPDATE_URL = os.environ.get("BRIDGE_UPDATE_URL_FOR_TESTS") or "https://raw.githubusercontent.com/Alimbek26/kegeyli-site/main/_src/tools/ai-bridge/qb_bridge.py"   # the ONLY place updates come from
 TICK = float(os.environ.get("BRIDGE_TICK", "20"))   # seconds between talks with the portal (tests use less)
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -561,6 +563,73 @@ def claim_work():
     return claim_checks(batch)
 
 
+CHAT_SYSTEM = ("You are a helpful assistant for the staff of a specialised school in Kegeyli, Karakalpakstan (Uzbekistan). "
+               "Answer in the language the user writes in (Karakalpak, Uzbek, Russian or English). Be clear and short. "
+               "If you are not sure about a fact, say so.")
+
+
+def chat_answer(job):
+    """One chat answer: streamed from Ollama, written back every ~0.7 s; stops when the portal says so."""
+    t0, text, n, last = time.time(), "", 0, 0.0
+    msgs = [{"role": "system", "content": CHAT_SYSTEM}] + [m for m in (job.get("messages") or []) if m.get("role") in ("user", "assistant")]
+    body = {"model": job["model"], "stream": True, "messages": msgs, "think": bool(job.get("think")),
+            "options": {"num_ctx": int(setting("num_ctx") or 20480), "num_predict": 6000 if job.get("think") else 2000}}
+    put = lambda done, err=None: rpc("qb_ai_chat_put", {"p_token": CFG["token"], "p_id": job["id"], "p_content": text, "p_done": done,
+                                                       "p_tokens": n, "p_seconds": round(time.time() - t0, 1), "p_error": err}, timeout=20)
+    def ask(b):
+        req = urllib.request.Request(CFG["ollama_url"].rstrip("/") + "/api/chat", data=json.dumps(b).encode(), headers={"Content-Type": "application/json"})
+        return urllib.request.urlopen(req, timeout=900)
+    try:
+        try:
+            r = ask(body)
+        except urllib.error.HTTPError as e:              # a model that cannot switch thinking on/off
+            if e.code != 400:
+                raise
+            body.pop("think"); r = ask(body)
+        with r:
+            for line in r:
+                if not line.strip():
+                    continue
+                d = json.loads(line)
+                text += (d.get("message") or {}).get("content") or ""
+                n += 1
+                if time.time() - last > 0.7:
+                    last = time.time()
+                    if put(False) is False:                 # Stop pressed in the portal
+                        log("chat: stopped from the portal"); return
+                if d.get("done"):
+                    n = d.get("eval_count", n)
+                    break
+        text = re.sub(r"<think>.*?</think>", "", text, flags=re.S).strip()
+        put(True)
+        log(f"chat: answered in {round(time.time() - t0, 1)} s")
+    except Exception as e:
+        log("chat: error", str(e)[:200])
+        try:
+            put(True, str(e)[:300] or "error")
+        except Exception:
+            pass
+
+
+def chat_loop():
+    """Asks for chat messages often while an admin has the chat open, rarely otherwise. Portal before sql/164: asks once an hour."""
+    while True:
+        wait = min(15, TICK)
+        try:
+            r = rpc("qb_ai_chat_claim", {"p_token": CFG["token"]}, timeout=20) or {}
+            if r.get("job"):
+                log(f"chat: question for {r['job']['model']}")
+                chat_answer(r["job"])
+                wait = 0.5
+            elif r.get("watch"):
+                wait = 1.5
+        except urllib.error.HTTPError as e:
+            wait = 3600 if e.code == 404 else 30
+        except Exception:
+            wait = 30
+        time.sleep(wait)
+
+
 def setup(code):
     token = secrets.token_urlsafe(32)
     name = rpc("qb_ai_enrol", {"p_code": code, "p_hash": hashlib.sha256(token.encode()).hexdigest()})
@@ -591,6 +660,7 @@ def main():
     log(f"qb_bridge {VERSION} started. Ctrl+C to stop.")
     threading.Thread(target=sync, daemon=True).start()
     threading.Thread(target=live_loop, daemon=True).start()
+    threading.Thread(target=chat_loop, daemon=True).start()
     for k in range(1, 9):
         threading.Thread(target=worker, args=(k,), daemon=True).start()
     while True:
