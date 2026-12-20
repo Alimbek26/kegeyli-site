@@ -1,0 +1,144 @@
+// Supabase Edge Function "essay-coach": Claude gives a counsellor feedback on a student's application essay (sql/174).
+// Called by the student page tab "Essay" (portal/student-essay.js) with the signed-in user's own token. Rights and limits are
+// decided ONLY in the database: ec_begin() runs as that user (counsellors + admins), ec_finish() saves the answer (service role).
+// Claude gets the essay, the essay question, the word limit and the university/programme. Never the student's name.
+// Deploy with "Verify JWT" OFF (own check, like admin-users). Secret: ANTHROPIC_API_KEY (the one the assistant uses).
+//   POST {student, app?, prompt?, essay, limit?, lang: "en"|"kaa"|"uz"|"ru", model?}
+//   → {ok: true, id, feedback} | {ok: false, reason: "login"|"not allowed"|"day limit"|"month limit"|"busy"|"essay too short"|"ai"|…}
+import "jsr:@supabase/functions-js/edge-runtime.d.ts";
+import { createClient } from "npm:@supabase/supabase-js@2";
+
+const env = (k: string, d?: string) => Deno.env.get(k) ?? d ?? "";
+function serverKey(): string {
+  try {
+    const keys = JSON.parse(env("SUPABASE_SECRET_KEYS", "{}"));
+    const v = keys.default ?? Object.values(keys)[0];
+    if (typeof v === "string" && v) return v;
+  } catch { /* ignore */ }
+  return env("SUPABASE_SERVICE_ROLE_KEY");
+}
+const db = createClient(env("SUPABASE_URL"), serverKey(), { auth: { persistSession: false, autoRefreshToken: false } });
+const API = "https://api.anthropic.com/v1/messages";
+const CALL_MS = 100_000;
+
+const ORIGINS = [/^https:\/\/(www\.)?kegeyliqm\.uz$/, /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/];
+function cors(req: Request) {
+  const o = req.headers.get("origin") ?? "";
+  return {
+    "Access-Control-Allow-Origin": ORIGINS.some((r) => r.test(o)) ? o : "https://kegeyliqm.uz",
+    "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+    "Access-Control-Allow-Methods": "POST, OPTIONS",
+    "Vary": "Origin",
+  };
+}
+
+export const LANG_NAME: Record<string, string> = { en: "simple, clear English", kaa: "Karakalpak (Latin script)", uz: "Uzbek (Latin script)", ru: "Russian" };
+export const KEYS = ["prompt", "story", "structure", "voice", "language"] as const;
+
+export function system(lang: string): string {
+  return `You are an experienced university admissions counsellor. You review a DRAFT application essay (personal statement, motivation letter or supplemental essay) by a grade 10-11 student of a specialised school in Karakalpakstan, Uzbekistan, who is applying to universities abroad or in Uzbekistan. English is usually the student's second or third language.
+
+Coach, do not ghost-write. Never rewrite the essay and never write new sentences, paragraphs or an example version for the student. You may point to a phrase and say what to change and why, and ask questions that help the student find better material from their own life.
+
+Judge five things, each 1-5 (3 = a typical first draft, 5 = ready for a selective university):
+- prompt: does it answer the essay question that was asked (and keep to the word limit, if one is given)?
+- story: specific personal moments, details and evidence instead of general claims; one clear thread
+- structure: a strong opening, logical flow, an ending that lands
+- voice: sounds like a real teenager; reflection on what they learned and how they changed; not a list of achievements or cliches
+- language: grammar, clarity, word choice (judge fairly for a non-native writer; content matters more than polish)
+Be honest, specific and kind. Praise only what is really good. If the text is not an essay, is far too short, or reads like a copied template, say so plainly in "overall".
+
+Reply with ONE JSON object and nothing else (no markdown fences), in exactly this shape:
+{"overall": "2-4 sentences: the big picture", "fit": "yes" | "partly" | "no", "fit_note": "one sentence on how well it answers the question",
+ "scores": {"prompt": 1-5, "story": 1-5, "structure": 1-5, "voice": 1-5, "language": 1-5},
+ "strengths": ["up to 3 short points"],
+ "priorities": [{"title": "short name", "why": "why it matters", "how": "one concrete next step for the student"}],
+ "notes": [{"quote": "a phrase copied EXACTLY from the essay, at most 12 words", "comment": "what to change and why"}],
+ "questions": ["up to 4 questions the student should answer for the next draft"]}
+Give at most 3 priorities, most important first, and at most 8 notes in the order they appear in the essay.
+Write every text value in ${LANG_NAME[lang] ?? LANG_NAME.en}, except "quote", which stays exactly as written in the essay.`;
+}
+
+export function userText(b: { uni?: string | null; prompt?: string | null; limit?: number | null; essay: string }): string {
+  const words = b.essay.trim().split(/\s+/).filter(Boolean).length;
+  return [
+    b.uni ? `University / programme: ${b.uni}` : "University: not given",
+    `Essay question: ${b.prompt?.trim() || "not given (judge it as a general personal statement)"}`,
+    b.limit ? `Word limit: ${b.limit} (the draft has ${words} words)` : `Word count: ${words}`,
+    "", "<essay>", b.essay.trim(), "</essay>",
+  ].join("\n");
+}
+
+const str = (x: unknown, n: number) => (typeof x === "string" ? x.replace(/\s+/g, " ").trim().slice(0, n) : "");
+// the model's answer → the only shape the page ever draws (everything else is dropped)
+export function clean(raw: string): Record<string, unknown> | null {
+  const t = String(raw || "");
+  const a = t.indexOf("{"), z = t.lastIndexOf("}");
+  if (a < 0 || z <= a) return null;
+  let j: Record<string, unknown>;
+  try { j = JSON.parse(t.slice(a, z + 1)); } catch { return null; }
+  const sc = (j.scores ?? {}) as Record<string, unknown>, scores: Record<string, number> = {};
+  for (const k of KEYS) { const v = Math.round(Number(sc[k])); if (!(v >= 1 && v <= 5)) return null; scores[k] = v; }
+  const arr = (x: unknown) => (Array.isArray(x) ? x : []);
+  const out = {
+    overall: str(j.overall, 1200),
+    fit: ["yes", "partly", "no"].includes(j.fit as string) ? j.fit : "partly",
+    fit_note: str(j.fit_note, 400),
+    scores,
+    strengths: arr(j.strengths).map((s) => str(s, 300)).filter(Boolean).slice(0, 3),
+    priorities: arr(j.priorities).map((p) => ({ title: str(p?.title, 120), why: str(p?.why, 500), how: str(p?.how, 500) }))
+      .filter((p) => p.title || p.how).slice(0, 3),
+    notes: arr(j.notes).map((n) => ({ quote: str(n?.quote, 160), comment: str(n?.comment, 500) })).filter((n) => n.comment).slice(0, 8),
+    questions: arr(j.questions).map((s) => str(s, 300)).filter(Boolean).slice(0, 4),
+  };
+  return out.overall ? out : null;
+}
+
+const out = (req: Request, body: unknown, status = 200) =>
+  new Response(JSON.stringify(body), { status, headers: { ...cors(req), "Content-Type": "application/json" } });
+const REASONS = ["not allowed", "no student", "essay too short", "essay too long", "day limit", "month limit", "busy", "no application"];
+
+async function ask(model: string, lang: string, text: string) {
+  const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), CALL_MS);
+  try {
+    const r = await fetch(API, {
+      method: "POST", signal: ctl.signal,
+      headers: { "x-api-key": env("ANTHROPIC_API_KEY"), "anthropic-version": "2023-06-01", "content-type": "application/json" },
+      body: JSON.stringify({ model, max_tokens: 8000, system: system(lang), messages: [{ role: "user", content: text }] }),
+    });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) return { err: `api ${r.status}: ${j?.error?.message ?? ""}`.slice(0, 400) };
+    const txt = (j.content || []).map((c: { text?: string }) => c.text ?? "").join("");
+    return { txt, stop: j.stop_reason, inTok: j.usage?.input_tokens ?? 0, outTok: j.usage?.output_tokens ?? 0 };
+  } catch (e) {
+    return { err: (e as Error)?.name === "AbortError" ? "timeout" : String((e as Error)?.message ?? e).slice(0, 300) };
+  } finally { clearTimeout(timer); }
+}
+
+Deno.serve(async (req) => {
+  if (req.method === "OPTIONS") return new Response("ok", { headers: cors(req) });
+  if (req.method !== "POST") return out(req, { ok: false }, 405);
+  const token = (req.headers.get("Authorization") || "").replace(/^Bearer\s+/i, "");
+  const pub = env("SUPABASE_ANON_KEY") || req.headers.get("apikey") || "";
+  if (!token || !pub) return out(req, { ok: false, reason: "login" }, 401);
+  if (!env("ANTHROPIC_API_KEY")) return out(req, { ok: false, reason: "no key" }, 500);
+  const b = await req.json().catch(() => ({}));
+  const essay = typeof b.essay === "string" ? b.essay : "";
+  // rights and limits: as the signed-in user
+  const user = createClient(env("SUPABASE_URL"), pub, { global: { headers: { Authorization: `Bearer ${token}` } }, auth: { persistSession: false, autoRefreshToken: false } });
+  const { data: st, error } = await user.rpc("ec_begin", {
+    p_student: b.student ?? null, p_app: Number.isFinite(+b.app) && b.app ? +b.app : null, p_prompt: typeof b.prompt === "string" ? b.prompt : null,
+    p_essay: essay, p_limit: Number.isFinite(+b.limit) && b.limit ? Math.round(+b.limit) : null, p_lang: b.lang ?? "en", p_model: b.model ?? null,
+  });
+  if (error) {
+    const reason = REASONS.find((r) => String(error.message).includes(r)) ?? (/JWT|token/i.test(error.message) ? "login" : "error");
+    return out(req, { ok: false, reason }, reason === "error" ? 500 : 400);
+  }
+  const id = st.id as number, lang = ["en", "kaa", "uz", "ru"].includes(b.lang) ? b.lang : "en";
+  const a = await ask(st.model, lang, userText({ uni: st.uni, prompt: b.prompt, limit: +b.limit || null, essay }));
+  const fb = a.txt ? clean(a.txt) : null;
+  const err = a.err ?? (fb ? null : `unreadable answer (${a.stop}): ${String(a.txt).slice(0, 200)}`);
+  await db.rpc("ec_finish", { p_id: id, p_feedback: fb, p_in: a.inTok ?? 0, p_out: a.outTok ?? 0, p_err: err });
+  if (!fb) return out(req, { ok: false, reason: "ai", id }, 502);
+  return out(req, { ok: true, id, feedback: fb });
+});

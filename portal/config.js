@@ -860,6 +860,7 @@ const FEATURES = {
   bank: true,            // question bank for the DTM paper tests (sql/110, bank.html)
   journal: true,         // copy of the PIIMA journal: grades, NB, topics, gaps (sql/86, journal.html)
   portfolio: true,       // student portfolio with PDF export (sql/93, portfolio.html)
+  essay: true,           // essay coach: Claude's feedback on application essays, counsellors + admins (sql/174, student page tab "Essay"). ON since 21 Dec 2026
   control: true,         // control panel: lights for website, backup, storage, server, jobs, Telegram, journal (sql/150, control.html; admins only)
   students: true,        // school records: student database (staff only) — needs sql/06
   parents: true,         // parent accounts: own children's grades + homework (sql/147, parent.html; preview with ?preview=1). Also parent_settings.on in the database
