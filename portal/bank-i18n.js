@@ -726,4 +726,14 @@ Object.assign(TR, {
   qb_k_essay_p: L('Bul tapsırmanı muǵallim qolda bahalaydı, durıs juwap kerek emes.', 'A teacher marks this task by hand; no answer key is needed.', 'Bu topshiriqni o‘qituvchi qo‘lda baholaydi, to‘g‘ri javob kerak emas.', 'Это задание оценивает учитель вручную, ключ не нужен.'),
   qb_k_e_key: L('a) bólimniń durıs juwabın jazıń yamasa «Juwap gilti ele joq» dep belgileń.', 'Write the answer of part a, or tick "No answer key yet".', 'a) qismning to‘g‘ri javobini yozing yoki «Javob kaliti hali yo‘q» deb belgilang.', 'Запишите ответ части a) или отметьте «Ключа пока нет».'),
   qb_k_e_pts: L('Ball 0,1 den 30 ǵa shekem bolıwı kerek.', 'Points must be between 0.1 and 30.', 'Ball 0,1 dan 30 gacha bo‘lishi kerak.', 'Баллы должны быть от 0,1 до 30.'),
+  // solutions paper (sql/176)
+  qb_xs_title: L('Sheshimler', 'Solutions', 'Yechimlar', 'Решения'),
+  qb_xs_wait: L('Júklenip atır…', 'Loading…', 'Yuklanmoqda…', 'Загрузка…'),
+  qb_xs_none: L('Sheshimler ele qosılmaǵan (sql/176).', 'Solutions are not switched on yet (sql/176).', 'Yechimlar hali yoqilmagan (sql/176).', 'Решения ещё не включены (sql/176).'),
+  qb_xs_n: L('{a} / {b} soraw ushın tekserilgen sheshim bar', 'checked explanations for {a} of {b} questions', '{b} savoldan {a} tasi uchun tekshirilgan yechim bor', 'проверенные решения: {a} из {b}'),
+  qb_xs_wait_n: L('{n} kútip tur (1 saat ishinde)', '{n} on the way (within an hour)', '{n} ta kutilmoqda (1 soat ichida)', 'ещё {n} в пути (в течение часа)'),
+  qb_xs_flag_n: L('{n} soraw tekseriwdi talap etedi', '{n} questions need checking', '{n} ta savolni tekshirish kerak', 'проверить вопросов: {n}'),
+  qb_xs_flags: L('Claude giltke qosılmadı:', 'Claude disagrees with the key:', 'Claude kalitga qo‘shilmadi:', 'Claude не согласен с ключом:'),
+  qb_xs_go: L('Qalǵan {n} sheshimdi soraw', 'Ask for the other {n}', 'Qolgan {n} ta yechimni so‘rash', 'Запросить остальные {n}'),
+  qb_xs_queued: L('Navbetke qoyıldı', 'Queued', 'Navbatga qo‘yildi', 'Поставлено в очередь'),
 });

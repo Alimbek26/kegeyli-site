@@ -3,7 +3,7 @@
 // published, admins every test. Points come from the database (worked out from the frozen key); this page only draws them.
 // Labels sqx_* (students-i18n.js) + qb_rs_* / qb_s_* (bank-i18n.js). Styles sqx- (records.css).
 const SQX = (function () {
-  let D = null, forId = null, err = null, busy = false, open = null;
+  let D = null, forId = null, err = null, busy = false, open = null, EX = {};   // EX: test id -> {n: explanation} (sql/176, qx_student_explain)
   const COUNT = { ona: 10, mam: 10, tar: 10, b1: 30, b2: 30 }, PTS = { ona: 1.1, mam: 1.1, tar: 1.1, b1: 3.1, b2: 2.1 }, ORDER = ['ona', 'mam', 'tar', 'b1', 'b2'], AB = 'ABCD';
   const num = (x) => (Math.round(x * 10) / 10).toLocaleString('ru-RU').replace(/\s/g, ' ');
   const maxOf = (parts) => parts.reduce((s, p) => s + COUNT[p] * PTS[p], 0);
@@ -13,7 +13,7 @@ const SQX = (function () {
   const partName = (r, p) => p === 'b1' || p === 'b2' ? `${t('qb_rs_' + p)} · ${t('qb_s_' + (r[p] || ''))}` : t('qb_rs_' + p);
 
   function show() { return typeof FEATURES !== 'undefined' && FEATURES.bank !== false && S && S.status === 'studying'; }
-  function reset() { D = null; forId = null; err = null; open = null; }
+  function reset() { D = null; forId = null; err = null; open = null; EX = {}; }
   function pane() {
     if (D && forId === S.id) setTimeout(draw, 0);
     else if (!busy) {
@@ -39,7 +39,7 @@ const SQX = (function () {
       ${weak.length ? `<h4>${esc(t('sqx_weak'))}</h4><div class="sqx-weak">${weak.map(z => `<span class="sqx-chip"><b>${z.n - z.ok}</b> ${esc(z.name)} <small class="muted">${esc(t('qb_rs_' + z.part))}</small></span>`).join('')}</div>` : ''}
       ${wrong.length ? `<details class="sqx-wrong"><summary>${esc(t('sqx_wrong', { n: wrong.length }))}</summary>${wrong.map(q => `<div class="sqx-q"><b>${q.n}.</b><div><p>${QM.html(q.p, { br: 1 })}</p><small class="muted">${esc(q.topic || '')}</small>
           <ol class="sqx-o">${(q.o || []).map((o, i) => `<li class="${i === q.a ? 'ok' : AB[i] === q.my ? 'no' : ''}"><i>${AB[i]})</i> ${QM.html(o)}${i === q.a ? ` <span>${esc(t('sqx_right'))}</span>` : AB[i] === q.my ? ` <span>${esc(t('sqx_mine'))}</span>` : ''}</li>`).join('')}</ol>
-          ${q.my ? '' : `<small class="sqx-blank">${esc(t('sqx_blank'))}</small>`}</div></div>`).join('')}</details>`
+          ${q.my ? '' : `<small class="sqx-blank">${esc(t('sqx_blank'))}</small>`}${EX[r.id] && EX[r.id][q.n] ? `<div class="sqx-ex"><b>${esc(t('sqx_why'))}</b> ${QM.html(EX[r.id][q.n], { br: 1 })}</div>` : ''}</div></div>`).join('')}</details>`
         : `<p class="sqx-all">${esc(t('sqx_allok'))}</p>`}`;
   }
   // a small line of the student's % over time (oldest left)
@@ -61,6 +61,9 @@ const SQX = (function () {
         <span><b>${esc(r.title)}</b><small class="muted">${esc(fmtDate(r.held_on))} · ${esc(t('sqx_bk', { n: r.booklet }))}</small></span><span class="sqx-pts"><b>${num(r.total)}</b> ${esc(t('sqx_pts'))}</span>${icon(r.id === open ? 'up' : 'down', 18)}</button>
         ${r.id === open ? `<div class="sqx-b">${view(r)}</div>` : ''}</div>`).join('');
     hydrateIcons(box);
+    // explanations of the open test, once (sql/176; nothing happens when the function is not there yet)
+    if (open && !(open in EX)) { const id = open; EX[id] = null;
+      sb.rpc('qx_student_explain', { p_student: S.id, p_exam: id }).then(({ data, error }) => { EX[id] = error ? {} : (data || {}); if (Object.keys(EX[id]).length && open === id) draw(); }); }
   }
   document.addEventListener('click', (e) => {
     const b = e.target.closest('[data-sqx]'); if (!b || !b.closest('#sqx')) return;

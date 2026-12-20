@@ -23,6 +23,9 @@ const BP = (() => {
       ['Kitap nomeri juwaplar betińizdegi kitap nomeri menen birdey ekenin tekseriń.', 'Sorawlar sanı hám betlerdiń tolıqlıǵın tekseriń. Kemshilik bolsa, baqlawshıǵa aytıń.', 'Juwaptı tek juwaplar betine belgileń: soraw nomerindegi dóńgelekti boyań.', 'Esap-sanaq ushın usı kitaptaǵı bos orınlardan paydalanıwıńız múmkin.', 'Telefon, kalkulyator hám jazıwlardan paydalanıwǵa bolmaydı.', 'Waqıt tamam bolǵanda, kitap hám juwaplar betin baqlawshıǵa tapsırıń.'],
       ['Проверьте, что номер книги совпадает с номером на вашем листе ответов.', 'Проверьте число вопросов и страниц. Если есть брак, скажите наблюдателю.', 'Отмечайте ответы только на листе ответов: закрасьте кружок у номера вопроса.', 'Для вычислений можно использовать свободное место в этой книге.', 'Пользоваться телефоном, калькулятором и записями нельзя.', 'Когда время закончится, сдайте книгу и лист ответов наблюдателю.']]
   };
+  Object.assign(W, {   // solutions paper (sql/176)
+  sol: ['YECHIMLAR', 'SHESHIMLER', 'РЕШЕНИЯ'], ans: ['Javob', 'Juwap', 'Ответ'], solp: ['Har bir savolning to‘g‘ri javobi va qisqa yechimi.', 'Hár bir sorawdıń durıs juwabı hám qısqa sheshimi.', 'Правильный ответ и краткое решение каждого вопроса.'], nosol: ['yechim hali tayyor emas', 'sheshim ele tayar emes', 'решение ещё не готово'], void: ['bekor qilingan: hamma uchun to‘g‘ri', 'biykar etilgen: hámme ushın durıs', 'отменён: засчитан всем']
+  });
   const SJ = { ma: ['Matematika', 'Matematika', 'Математика'], fiz: ['Fizika', 'Fizika', 'Физика'], kim: ['Kimyo', 'Ximiya', 'Химия'], bio: ['Biologiya', 'Biologiya', 'Биология'], en: ['Ingliz tili', 'Inglis tili', 'Английский язык'], tar: ['Tarix', 'Tariyx', 'История'], geo: ['Geografiya', 'Geografiya', 'География'],
     ona: ['Ona tili va adabiyot', 'Ana tili hám ádebiyat', 'Родной язык и лит.'], uzb: ['O‘zbek tili', 'Ózbek tili', 'Узбекский язык'], rus: ['Rus tili', 'Rus tili', 'Русский язык'], huq: ['Huquqshunoslik', 'Huqıqtanıw', 'Право'] };
   const MS = { ona: ['Ona tili', 'Ana tili', 'Родной язык'], mam: ['Matematika', 'Matematika', 'Математика'], tar: ['O‘zbekiston tarixi', 'Ózbekstan tariyxı', 'История Узбекистана'] };
@@ -81,7 +84,7 @@ const BP = (() => {
     .q{display:grid;grid-template-columns:7.5mm minmax(0,1fr);padding-bottom:4.8mm;overflow-wrap:anywhere}.q>b{text-align:left;font-family:"Fira Sans",Arial,sans-serif;font-weight:600;color:#353E81}.q p{margin:0 0 1.6mm;white-space:pre-line}
     .op{display:grid;gap:.7mm 3mm}.op>span{padding-left:5.6mm;text-indent:-5.6mm}.op.c4{grid-template-columns:repeat(4,minmax(0,1fr))}.op.c2{grid-template-columns:repeat(2,minmax(0,1fr))}.qi{display:block;margin:1mm 0 2mm}.px{margin:0 0 1.6mm}.pxh{font:600 9.5pt "Fira Sans",Arial,sans-serif;color:#353E81;border-top:.3mm solid #353E81;padding-top:1.2mm;margin:0 0 1.5mm}.pxe{border-bottom:.2mm solid #999;margin:0 0 3mm}.katex{text-indent:0}.op:has(.katex){row-gap:2mm}.katex{font-size:1.08em}.op i{font-style:normal;font-weight:600;font-family:"Fira Sans",Arial,sans-serif;color:#353E81}
     .ls{padding:16mm 16mm}.ls h1{font:600 18pt Oswald,"Arial Narrow",sans-serif;color:#353E81;margin:0 0 1mm}.ls p{margin:0 0 5mm}.ls table{width:100%;border-collapse:collapse;font:10pt "Fira Sans",Arial,sans-serif}.ls th,.ls td{border:.2mm solid #888;padding:1.3mm 2mm;text-align:left}.ls th{background:#e9ebf5}
-    .ky{display:grid;grid-template-columns:repeat(6,1fr);gap:1.2mm 5mm;font:11pt "Fira Sans",Arial,sans-serif}.ky span{border-bottom:.2mm solid #bbb;display:flex;justify-content:space-between}.ky small{color:#555}.ky h3{grid-column:1/-1;font-size:11.5pt;margin:3mm 0 0}
+    .sl{display:flex;flex-direction:column}.slb{flex:1;min-height:0;overflow:hidden;font:10.5pt/1.4 "Noto Serif","Times New Roman",serif}.slh{font:600 10pt "Fira Sans",Arial,sans-serif;color:#353E81;border-bottom:.3mm solid #353E81;margin-bottom:3mm;padding-bottom:1mm}.slb h3{font:600 11.5pt "Fira Sans",Arial,sans-serif;color:#353E81;margin:3mm 0 1.5mm}.sv{display:flex;gap:2mm;padding:1.4mm 0;border-bottom:.2mm solid #ddd}.sv p{margin:.6mm 0 0}.svn{min-width:7mm}.sva{font-family:"Fira Sans",Arial,sans-serif}.svm{color:#777;font-style:italic}.ky{display:grid;grid-template-columns:repeat(6,1fr);gap:1.2mm 5mm;font:11pt "Fira Sans",Arial,sans-serif}.ky span{border-bottom:.2mm solid #bbb;display:flex;justify-content:space-between}.ky small{color:#555}.ky h3{grid-column:1/-1;font-size:11.5pt;margin:3mm 0 0}
     body.cp{font-size:9.6pt;line-height:1.3}body.cp .q{padding-bottom:3.4mm}body.cp .co{top:16mm;bottom:14mm}body.cp .rule{top:16mm;bottom:14mm}body.cp .sec{font-size:11.5pt;margin-bottom:2.4mm;padding:1mm 2.5mm}
     .mk{position:absolute;right:14mm;bottom:3.5mm;font:7pt "Fira Sans",Arial,sans-serif;color:#777}`;
   // numbers stay on one line: 225 000, 15 %
@@ -122,6 +125,23 @@ const BP = (() => {
   const pic = (u) => { const [pw, ph] = SZ.get(u) || [400, 240], k = Math.min(80 / (pw / 5), 55 / (ph / 5), 1); return `<img class="qi" src="${esc(u)}" alt="" style="width:${(pw / 5 * k).toFixed(1)}mm;height:${(ph / 5 * k).toFixed(1)}mm">`; };
   const sizes = (bs) => Promise.all([...new Set(bs.flatMap(b => b.items.map(x => x.g).filter(Boolean)))].filter(u => !SZ.has(u)).map(u => new Promise(r => { const i = new Image(); i.onload = () => { SZ.set(u, [i.naturalWidth, i.naturalHeight]); r(); }; i.onerror = r; i.src = u; })));
   const fmtD = (d) => String(d).split('-').reverse().join('.');
+  // solutions paper (sql/176): per booklet, every question's right letter (this booklet's order) and Claude's checked explanation
+  // (only status ok with the current key: d.xpl.items[q].t). Flagged or missing ones print the letter only. Words in the booklet's language.
+  function solutions(doc, d) {
+    const e = d.exam, X = (d.xpl && d.xpl.items) || {};
+    d.booklets.forEach(b => {
+      const l = b.lang; let body = null;
+      const page = (first) => { const x = doc.createElement('div'); x.className = 'pg ls sl'; x.innerHTML = (first ? `<h1>${esc(w('sol', l))}: ${esc(w('no', l))} ${b.no}</h1><p>${[e.title, fmtD(e.held_on), pack(b, l)].filter(Boolean).map(esc).join(' · ')}<br>${esc(w('solp', l))}</p>` : `<div class="slh">${esc(w('sol', l))} · ${esc(w('no', l))} ${b.no}</div>`) + '<div class="slb"></div>'; doc.body.appendChild(x); body = x.querySelector('.slb'); };
+      const put = (html) => { const t = doc.createElement('div'); t.innerHTML = html; const el = t.firstElementChild; body.appendChild(el);
+        if (body.scrollHeight > body.clientHeight + 1 && body.children.length > 1) { el.remove(); page(false); body.appendChild(el); } };
+      page(true);
+      ORDER.filter(p => (b.parts || e.parts).includes(p)).forEach(p => {
+        put(`<h3>${esc(secName(p, b, l))}</h3>`);
+        b.items.filter(x => x.part === p).sort((x, y) => x.n - y.n).forEach(x => { const s = X[x.q] || {};
+          put(`<div class="sv"><b class="svn">${x.n}.</b><div><span class="sva">${esc(w('ans', l))}: <b>${x.v ? esc(w('void', l)) : AB[x.a]}</b>${x.v ? '' : ' — ' + nb(String(x.o[x.a] ?? ''))}</span>${s.t ? `<p>${nb(s.t)}</p>` : s.w ? `<p class="svm">${esc(w('nosol', l))}</p>` : ''}</div></div>`); });
+      });
+    });
+  }
   function lists(doc, kind, d, tr) {
     const e = d.exam, add = (html) => { const x = doc.createElement('div'); x.className = 'pg ls'; x.innerHTML = html; doc.body.appendChild(x); };
     if (kind === 'keys') d.booklets.forEach(b => add(`<h1>${esc(tr('qb_x_keys'))}: ${b.no}</h1><p>${[e.title, fmtD(e.held_on), pack(b, b.lang), tr('qb_l_' + b.lang), BR && BR.mark ? `${BR.mark} · ${e.id}` : ''].filter(Boolean).map(esc).join(' · ')}<br><b>${esc(tr('qb_x_secret'))}</b><br>${esc(tr('qb_x_keyno'))}</p><div class="ky">${ORDER.filter(p => (b.parts || e.parts).includes(p)).map(p => `<h3>${esc(secName(p, b, b.lang))}</h3>` + b.items.filter(x => x.part === p).sort((x, y) => x.n - y.n).map(x => `<span>${x.n} <b>${x.v ? esc(tr('qb_fx_k_void')) : AB[x.a]}</b><small>№ ${x.q}</small></span>`).join('')).join('')}</div>`));
@@ -138,7 +158,7 @@ const BP = (() => {
     document.body.appendChild(o); o.addEventListener('close', () => o.remove()); o.querySelector('[data-c]').onclick = () => o.close(); o.showModal();
     BR = d.brand || null; const fr = o.querySelector('iframe'), doc = fr.contentDocument, logo = BR ? (BR.logo || '') : new URL('/files/logo/kegeyli-logo-navy-512.png', location.href).href;
     const cp = o.querySelector('[data-cp]'); if (cp) cp.onchange = () => { try { localStorage.setItem('kq-bp-cp', cp.checked ? '1' : ''); } catch {} o.close(); open(kind, d, tr); };
-    const math = QM.has(JSON.stringify(kind === 'booklet' ? d.one.items : kind === 'all' ? d.booklets.map(b => b.items) : []).replace(/\\\\/g, '\\'));   // formulas in this print job
+    const math = QM.has(JSON.stringify(kind === 'booklet' ? d.one.items : kind === 'all' || kind === 'solutions' ? [d.booklets.map(b => b.items), kind === 'solutions' ? d.xpl : null] : []).replace(/\\\\/g, '\\'));   // formulas in this print job
     doc.open(); doc.write(`<!DOCTYPE html><html><head><meta charset="utf-8"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@600&family=Fira+Sans:wght@400;500;600&family=Noto+Serif:wght@400;600;700&display=swap&subset=cyrillic,cyrillic-ext,latin-ext">${math ? `<link rel="stylesheet" href="${QM.CSS}">` : ''}<style>${CSS}</style></head><body${cp && cp.checked ? ' class="cp"' : ''}></body></html>`); doc.close();
     const name = kind === 'booklet' ? `${d.one.no}` : kind === 'all' ? 'booklets' : kind; doc.title = `${d.exam.title} - ${name}`; o.querySelector('b').textContent = doc.title;
     // fonts first: the pages are measured with them (4 seconds at most, then the spare fonts are used)
@@ -152,6 +172,7 @@ const BP = (() => {
       await new Promise(r => setTimeout(r)); if (!o.isConnected) return;
     }
     else if (kind === 'sheets') d.sheets.forEach(s => { const x = doc.createElement('div'); x.className = 'pg'; x.innerHTML = sheet(s, d.exam.parts, logo); doc.body.appendChild(x); });
+    else if (kind === 'solutions') solutions(doc, d);
     else lists(doc, kind, d, tr);
     await Promise.all([...doc.images].map(i => i.complete || new Promise(r => { i.onload = i.onerror = r; })));
     const p = o.querySelector('[data-p]'); p.disabled = false; p.onclick = () => { fr.contentWindow.focus(); fr.contentWindow.print(); }; o.dataset.ready = doc.querySelectorAll('.pg').length;

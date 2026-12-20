@@ -23,6 +23,7 @@ window.__PPL = [];
 const S = window.__S, Q = (a) => S.q.filter(q => (!a.p_lang || q.lang === a.p_lang) && (!a.p_status || (a.p_status === 'nokey' ? q.answer == null && q.status !== 'out' : q.status === a.p_status)) && (!a.p_topic || q.topic_id === a.p_topic) && (!a.p_search || q.prompt.includes(a.p_search)));
 const SJ = ['ma', 'fiz', 'kim', 'bio', 'en', 'tar', 'geo', 'ona', 'uzb', 'rus', 'huq'];
 window.__RPCFN = {
+  qb_xpl_exam: () => ({ total: 10, ok: 9, flag: 1, waiting: 0, none: 0, flags: [9], items: new Proxy({}, { get: (t, k) => (+k === 9 ? { s: 'flag', ai: 2 } : { s: 'ok', t: 'Short solution with $x^2 = 4$ <b>bold</b> for ' + k }) }) }),
   qb_access: () => window.__ROLE === 'admin' ? SJ.map(s => ({ subject: s, lang: '' })) : window.__SUBJ || [],
   qb_overview: (a) => a.p_subject !== 'ma' || a.p_level !== 'm' ? [] : S.plan.map(p => { const q = S.q.filter(x => x.topic_id === p.topic_id), n = (s) => q.filter(x => x.status === s).length; return { ...p, lang: q.length ? 'uz' : null, draft: n('draft'), fix: n('fix'), ok: n('ok'), gone: n('out') }; }),
   qb_list: (a) => a.p_subject !== 'ma' ? [] : Q(a).map((q, i, all) => { const p = S.plan.find(x => x.topic_id === q.topic_id); return { ...q, pos: p.pos, topic: p.name, total: all.length }; }).slice(a.p_from, a.p_from + 50),
@@ -173,13 +174,17 @@ with sync_playwright() as pw:
             p.select_option('.qb-xdlg [name=cm]', 'none'); p.wait_for_timeout(250); expect(C() is None, f'{L}: switch "everybody"'); p.select_option('.qb-xdlg [name=cm]', 'all'); p.wait_for_timeout(250)
             p.click('.qb-xdlg [data-p=b2]'); p.wait_for_timeout(250); check(p, errs, f'missing {L}'); expect(p.is_disabled('.qb-xdlg [data-ok]') and p.locator('#xLook .qb-fixn').count() == 1 and 'Testova' in p.evaluate("[...document.querySelectorAll('#xLook .qb-out')].pop().textContent"), f'{L}: missing questions not shown'); p.screenshot(path=f'{OUT}/xmiss-{lang}-{width}.png')
             p.click('.qb-xdlg [data-p=b1]'); p.wait_for_timeout(250); p.click('.qb-xdlg [data-ok]'); p.wait_for_timeout(500); check(p, errs, f'test {L}')
-            expect(calls(p, 'qx_make')[-1]['p_parts'] == ['mam'] and calls(p, 'qx_make')[-1]['p_versions'] == 4 and p.locator('[data-open]').count() == (6 if not DEMO else len(DEMO['booklets']) + 4), f'{L}: test page'); p.screenshot(path=f'{OUT}/xtest-{lang}-{width}.png', full_page=True)
-            for k, n in (('b0', 2), ('all', 6), ('sheets', 3), ('seats', 1), ('keys', 2)) if not DEMO else ():
+            expect(calls(p, 'qx_make')[-1]['p_parts'] == ['mam'] and calls(p, 'qx_make')[-1]['p_versions'] == 4 and p.locator('[data-open]').count() == (7 if not DEMO else len(DEMO['booklets']) + 5), f'{L}: test page'); p.screenshot(path=f'{OUT}/xtest-{lang}-{width}.png', full_page=True)
+            for k, n in (('b0', 2), ('all', 6), ('sheets', 3), ('seats', 1), ('keys', 2), ('solutions', 2)) if not DEMO else ():
                 p.click(f'[data-open={k}]'); p.wait_for_selector('.qb-paper[data-ready]', timeout=9000); fr = p.frames[-1]
                 expect(p.get_attribute('.qb-paper', 'data-ready') == str(n) and p.is_enabled('.qb-paper [data-p]'), f'{L}: {k} has {p.get_attribute(".qb-paper", "data-ready")} pages')
                 if k == 'b0': expect(fr.evaluate("document.querySelectorAll('.q').length") == 10 and '9 < 10 = ?' in fr.evaluate("document.body.innerText") and fr.evaluate("document.querySelectorAll('.end').length === 1 && !!document.querySelector('.own') && [...document.querySelectorAll('.pg')].every((p, i, a) => p.querySelector('.ft').textContent.includes('№ 5 · 25.12.2026') && p.querySelector('.pn').textContent.includes(`${i + 1}`) && p.querySelector('.pn').textContent.includes(`/ ${a.length}`))"), f'{L}: booklet questions')
                 if k == 'seats': expect(fr.evaluate("[...document.querySelectorAll('tbody tr')].map(r => r.cells[5].innerText + '/' + r.cells[6].innerText).join()") == '10/20,10/20,40/80', f'{L}: time in the seating list {fr.inner_text("body")[:200]}')
                 if k == 'keys': expect('№ 9' in fr.evaluate("document.body.innerText"), f'{L}: bank numbers on the key')
+                if k == 'solutions':   # sql/176: every question with this booklet's letter; flagged (№ 9) without explanation; text escaped
+                    expect(fr.evaluate("document.querySelectorAll('.sv').length") == 20 and fr.evaluate("document.querySelectorAll('.sv p').length") == 18
+                           and '<b>bold</b>' in fr.evaluate("document.body.innerText") and fr.evaluate("document.querySelectorAll('.slb b b').length") == 0, f'{L}: solutions paper')
+                    if lang == 'kaa': fr.locator('.pg').first.screenshot(path=f'{OUT}/xsol-{width}.png')
                 if k == 'sheets': expect(fr.evaluate("document.querySelectorAll('.pg:first-child circle').length") == 360 + 6, f'{L}: bubbles on the sheet')
                 if k == 'sheets' and lang == 'en': p.screenshot(path=f'{OUT}/xpaper-{width}.png')
                 check(p, errs, f'paper {k} {L}'); p.click('.qb-paper [data-c]'); p.wait_for_timeout(100)
