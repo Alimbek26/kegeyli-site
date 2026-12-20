@@ -1,0 +1,48 @@
+/* Control panel (control.html), prefix cpn-. Colours from style.css: follows the device's light/dark setting. */
+.cpn-page { max-width: 1180px; }
+.cpn-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin: 6px 0 18px; }
+.cpn-head h1 { font-size: clamp(1.5rem, 3vw, 2rem); }
+.cpn-head p { margin: 6px 0 0; }
+
+.cpn-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* a light: the colour always comes with words (cp_l_*) */
+.cpn-dot { display: inline-block; flex: none; width: 11px; height: 11px; border-radius: 50%; background: var(--soft); }
+.cpn-dot.cpn-ok { background: var(--green); }
+.cpn-dot.cpn-warn { background: var(--gold); }
+.cpn-dot.cpn-bad { background: var(--red); }
+.cpn-dot.cpn-none { background: none; border: 2px solid var(--soft); }
+
+.cpn-sum { display: flex; align-items: center; gap: 18px; padding: 18px 22px; border-radius: var(--r); border: 1px solid var(--line); background: var(--card); margin-bottom: 18px; }
+.cpn-sum > .cpn-dot { width: 26px; height: 26px; }
+.cpn-sum.cpn-ok { background: var(--greenbg); }
+.cpn-sum.cpn-warn { background: var(--goldbg); }
+.cpn-sum.cpn-bad { background: var(--redbg); }
+.cpn-sum h2 { font-size: 1.3rem; margin: 0; }
+.cpn-sum p { margin: 4px 0 0; }
+
+.cpn-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: 16px; align-items: start; }
+.cpn-tile { display: flex; flex-direction: column; gap: 10px; padding: 16px 18px; background: var(--card); border: 1px solid var(--line); border-radius: var(--r); scroll-margin-top: 90px; }
+.cpn-tile header { display: flex; align-items: center; gap: 10px; }
+.cpn-tile h2 { flex: 1; font-size: 1.02rem; margin: 0; }
+.cpn-tile p { margin: 0; overflow-wrap: anywhere; }
+.cpn-ic { display: grid; place-items: center; flex: none; width: 36px; height: 36px; border-radius: 10px; background: var(--tealbg); color: var(--teal-dark); }
+.cpn-light { display: inline-flex; align-items: center; gap: 7px; font-size: .85rem; font-weight: 600; white-space: nowrap; }
+.cpn-tile summary { cursor: pointer; list-style: none; display: inline-flex; align-items: center; gap: 5px; min-height: 32px; color: var(--teal); font-weight: 600; font-size: .9rem; }
+.cpn-tile summary::-webkit-details-marker { display: none; }
+.cpn-tile details[open] summary svg { transform: rotate(180deg); }
+.cpn-go { align-self: flex-start; display: inline-flex; align-items: center; gap: 5px; min-height: 32px; font-weight: 600; font-size: .9rem; }
+.cpn-list { list-style: none; margin: 0; padding: 0; }
+.cpn-list li { display: flex; align-items: baseline; gap: 9px; padding: 7px 0; border-bottom: 1px solid var(--line); font-size: .9rem; }
+.cpn-list li:last-child { border-bottom: 0; }
+.cpn-list span { flex: 1; overflow-wrap: anywhere; }
+.cpn-list small { color: var(--soft); text-align: right; max-width: 50%; }
+
+.cpn-waits { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+.cpn-wait { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 6px 14px; border: 1px solid var(--line); border-radius: 12px; }
+.cpn-ch { list-style: none; margin: 10px 0 0; padding: 0; }
+.cpn-ch li { display: flex; gap: 16px; padding: 10px 0; border-bottom: 1px solid var(--line); font-size: .92rem; }
+.cpn-ch li:last-child { border-bottom: 0; }
+.cpn-ch time { flex: none; width: 150px; color: var(--soft); }
+.cpn-ch small { display: block; overflow-wrap: anywhere; }
+@media (max-width: 560px) { .cpn-ch li { flex-direction: column; gap: 2px; } .cpn-ch time { width: auto; } .cpn-head .btn { width: 100%; } }

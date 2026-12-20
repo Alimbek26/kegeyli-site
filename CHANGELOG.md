@@ -2,7 +2,7 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
-## 2026-12-20 (31): Portal design round 3: dark mode switch, welcome strip, new Timetable / School calendar / Help pages, guest way in
+## 2026-12-20 (33): Portal design round 3: dark mode switch, welcome strip, new Timetable / School calendar / Help pages, guest way in
 - **Dark mode switch**: moon/sun button in the top bar (screens wider than 900 px) and a line in the profile menu on phones and tablets. The choice is kept per device (localStorage `kq-theme`, `html[data-theme]`); "Colours: follow my device" in the profile menu brings back the automatic mode. A tiny script in the `<head>` of every portal page sets the theme before the page is drawn (no white flash). Dark styles that used `prefers-color-scheme` now also follow the switch.
 - **Welcome strip** on the dashboard (`portal/dash-welcome.js`, `WST`, test `tests/unit/welcome_test.js`): term and week (or holiday), weather in Kegeyli (Open-Meteo, no key, kept 30 min in sessionStorage `kq-wx`) and the next bell / next school day. Brighter top of the dashboard.
 - **Look**: one card style (heading icon tile), friendly empty states (`emptyState(icon, text, {hint, href, label})`), loading shimmer (`skel()`), a thin loading bar at the top while the database answers, and wide tables on phones turn into cards (`tableCards`; add class `no-cards` to keep a table as it is).
@@ -10,6 +10,24 @@ Newest first. Each entry: what changed, and how to check it yourself.
 - **Guest way in**: login page line and registration choice "Guest: teacher of another school" open `dtm.html` (the DTM tests for other schools; `#signup` opens the sign-up form). Shown while `FEATURES.bank` is on (`[data-guests]`).
 - Versions: config.js, i18n.js, style.css and the changed css at `?v=20261220ds`.
 - **How to check:** open the portal on a computer, press the moon next to the bell: everything turns dark, open another page: it stays dark; press the sun to go back. On the dashboard the strip under your name shows term, weather and the next bell. Open School → Timetable, School calendar and Help from the menu. On a phone open the student list: rows become cards. Log out: under the login form there is "Teacher of another school?", and the registration page has "Guest" next to "Parent".
+## 2026-12-20 (32): Control panel: one page that shows whether everything works
+
+For administrators only (portal menu → Management → Control panel). Seven lights, each with a word and a plain sentence: website, backup, storage,
+Oracle server, automatic jobs, Telegram notices, journal copy. Below them: waiting work (the menu numbers) and the 25 most recent changes
+(who changed which list; the values are never shown). The page reads only; it changes nothing. Storage is now opened from its tile.
+
+`portal/sql/150-control-panel.sql` (no tables) and the new Edge Function `storage-monitor` (Verify JWT stays off) were installed on 20 Dec 2026.
+
+**How to check:** open the portal as an administrator → Control panel → "Check now". The time must become "just now". Open a tile's "Details".
+Sign in as a teacher and open `portal/control.html`: you land on the dashboard.
+Tests: `python3 portal/tests/ui/check_control.py`, `node portal/tests/functions/storage_monitor_test.mjs`, `portal/tests/rls/150-control-panel.sql`.
+
+## 2026-12-20 (31): Website page for parents: account, absence, coming up, parents' questions
+
+- parents/ (all 4 languages, `_src/parentsplus.py`, prefix `pgx-`): two cards at the top: "Your child's grades and homework" (3 steps + button to portal/parent.html) and "Is your child staying at home?" (button to absence/); "Coming up" = the next 3 dates of the school calendar plus live events (same list and script as the home page).
+- Quick links got: Report an absence, School year calendar, Class teachers, School policies, Documents, School canteen, parents' section. The old 4 links stay.
+- New "Questions from parents" (grades and homework, ill child, holidays, reaching a teacher). The old general questions are all kept under "Other questions" (opens on a tap). Nothing removed.
+- How to check: open kegeyliqm.uz/en/parents/: the two cards and "Coming up" are under the psychologist banner; press "Open the parents' section" (portal parent page opens) and "Report an absence" (form opens); at the bottom open "Other questions" and see the five old questions.
 
 ## 2026-12-20 (30): Parents page: switching class works again
 - On portal/parents.html a press on another class did nothing: class ids are numbers in the database, but the button keeps them as text, so the class was not found (JS error). Fixed in `parents.js` (`?v=20261220pf`); `check_pages.py` now presses a second class.

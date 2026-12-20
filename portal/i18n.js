@@ -385,6 +385,7 @@ const TR = {
   pk_title: L('Ped keńes', 'Pedagogical council', 'Pedagogik kengash', 'Педсовет'),   // sql/94, pedkenes.html
   spv_title: L('Maǵlıwmatnama', 'Certificates of study and work', 'Ma’lumotnoma', 'Справки'),   // sql/10
   sm_title: L('Saqlaw orınları', 'Storage', 'Saqlash joylari', 'Хранилища'),   // storage dashboard (sql/145)9, spravka.html
+  cp_title: L('Basqarıw paneli', 'Control panel', 'Boshqaruv paneli', 'Панель управления'),   // sql/150, control.html
   ik_title: L('Qabıllaw arzaları', 'Admission requests', 'Qabul arizalari', 'Заявки на приём'),   // sql/146, admission.html
   or_title: L('Buyrıqlar', 'Orders', 'Buyruqlar', 'Приказы'),   // sql/103, orders.html
   tk_n_pk_notice: L('Ped keńes májilisi', 'Pedagogical council meeting', 'Pedagogik kengash yig‘ilishi', 'Заседание педсовета'),
