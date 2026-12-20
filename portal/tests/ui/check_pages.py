@@ -396,6 +396,11 @@ with sync_playwright() as pw:
     ctx, p, errs = open_page(br, 'parents.html', 'en', 'admin', 1280)
     p.evaluate("window.__RPCFN = Object.assign(window.__RPCFN || {}, {parent_links_list: (a) => a && a.p_student ? (window.__k = (window.__k || 0) + 1) % 3 === 0 ? [{parent_name: 'Sınaq Ata'}] : [] : []}); load()"); p.wait_for_timeout(800)
     if not p.query_selector('.par-pg-cls .chip.on') or not p.query_selector('.par-pg-tab tr'): problems.append('parents page: no classes or pupils')
+    # switching class must work with number ids (classes.id is bigint): the 2nd chip becomes the chosen one and the hash follows
+    p.evaluate("document.querySelectorAll('.par-pg-cls .chip')[1].click()"); p.wait_for_timeout(600)
+    if p.evaluate("document.querySelectorAll('.par-pg-cls .chip')[1].classList.contains('on') && decodeURIComponent(location.hash.slice(1)) === document.querySelectorAll('.par-pg-cls .chip')[1].textContent") is not True:
+        problems.append('parents page: switching class does not work')
+    p.evaluate("document.querySelectorAll('.par-pg-cls .chip')[0].click()"); p.wait_for_timeout(600)
     p.screenshot(path=f'{OUT}/parents-page.png', full_page=True)
     check(p, errs, 'parents page'); ctx.close()
     ctx, p, errs = open_page(br, 'admin.html#use', 'en', 'admin', 1280)
