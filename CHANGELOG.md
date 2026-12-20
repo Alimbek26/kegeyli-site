@@ -3,7 +3,7 @@
 Newest first. Each entry: what changed, and how to check it yourself.
 
 ## 2026-12-20 (45): Question bank: test places linked to topics (Topics step 2)
-**Not live yet** (waiting for the owner: run sql/159, then load the proposals for Maths).
+**Live since 20 Dec 2026** (sql/159 run; 140 Maths proposals loaded for 38 places, waiting for the Maths teacher).
 - Each place of a test (compulsory M1–M10, block B1–B30) is now linked to the curriculum topics its questions may come from. A link loaded by Claude is a **proposal** (dashed, "proposal") until the subject teacher or an admin confirms it; people can also add and remove links themselves.
 - "Topics" tab: a switch **Topics / Test places**. Topics: each topic shows the places it belongs to (B12, M3; dashed = proposal), so topics no place uses stand out. Test places: every place with its topics, **Confirm (n)**, × to remove a link, **Add topic** (search in the tree). Teachers see and change only their own subjects.
 - First proposals: Maths only (40 places), made by Claude from the place names; other subjects one at a time after the owner's yes. Two compulsory places (statistics/probability, units) have no matching topic in the list and stay empty.
