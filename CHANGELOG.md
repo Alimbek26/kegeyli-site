@@ -2,6 +2,18 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-20 (39): Control panel: 30-day history strip under every light
+**Not live yet: waiting for the owner's approval.**
+- Overview: under each light a strip of 30 bars, one per day (green = fine, amber / red = the worst of that day, grey = no data). Pointing at or tapping a bar says, for example, "18 Dec: red for 3 h 20 min · amber for 40 min"; under the strip: "20 days · 99% without red". Phones show the last 14 days.
+- Head of the page: "Red since 14:10 (1 h 5 min): Oracle server" while something is red (the oldest red light first), otherwise "No red light in the last N days".
+- The journal light counts as fine on school-holiday days, as on the tile.
+- History starts on the day sql/156 is run; earlier days stay grey.
+- How: the alert check (every 10 minutes) already writes each light into `cp_alert_state`; a trigger counts it into `cp_light_days` (one row per light and Tashkent day; older than 90 days deleted). Nothing older is replaced.
+- Files: `portal/sql/156-control-history.sql` (table `cp_light_days`, no grants; trigger `cp_light_log`; admin function `cp_history(days)`), `control.js` (`hist`, `hLine`, `wireHist`), `control-i18n.js` (`cp_h_*`), `control.css` (`.cpn-hist`, `.cpn-hb`, `.cpn-hline`).
+- **To make it live:** run sql/156, merge. No server function changes.
+- **How to check:** after 10 minutes the Control panel shows today's bar coloured under every light; point at it to read the day.
+  Tests: `portal/tests/rls/156-control-history.sql` (in run.sh), `python3 portal/tests/ui/check_control.py`.
+
 ## 2026-12-20 (38): Control panel: "Remind them" for admins without a second step
 **Live since 20 Dec 2026** (sql/155 run, notify v22 deployed).
 - Security tab: under the list of admins with neither a code app nor Telegram there is a **"Remind them"** button. It asks first (and names the people), then sends each of them a portal notice in Karakalpak and Uzbek: who asked, what two-factor login is, and how to connect Telegram or set up the code app; the notice opens their profile page (Notifications).

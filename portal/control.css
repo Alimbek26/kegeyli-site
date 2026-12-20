@@ -267,3 +267,22 @@
 .cpn-tgline small { display: block; }
 .cpn-tgline.cpn-ok > .cpn-i { color: var(--green); } .cpn-tgline.cpn-warn > .cpn-i { color: light-dark(#8a5d00, var(--gold)); }
 @media (max-width: 560px) { .cpn-tgline { flex-wrap: wrap; } }
+
+/* ---------- history strip under each light (sql/156) ---------- */
+.cpn-hist { display: flex; flex-direction: column; gap: 6px; margin-top: 2px; }
+.cpn-hb { display: grid; grid-template-columns: repeat(30, minmax(0, 1fr)); gap: 3px; height: 28px; align-items: stretch; }
+.cpn-hb i { border-radius: 3px; background: var(--line); cursor: pointer; transform-origin: bottom; transition: transform .15s ease, filter .15s ease; }
+.cpn-hb i:hover, .cpn-hb i.on { transform: scaleY(1.15); filter: brightness(1.08); }
+.cpn-hb i.on { outline: 2px solid var(--ink, currentColor); outline-offset: 1px; }
+.cpn-hb .cpn-hb-ok { background: color-mix(in srgb, var(--green) 82%, transparent); }
+.cpn-hb .cpn-hb-warn { background: var(--gold); }
+.cpn-hb .cpn-hb-bad { background: var(--red); }
+.cpn-hb .cpn-hb-none { background: var(--line); }
+.cpn-hnote { font-size: .8rem; min-height: 1.25em; }
+.cpn-hline { display: flex; align-items: center; gap: 6px; margin: 2px 0 0; font-weight: 600; font-size: .92rem; }
+.cpn-hline.cpn-bad { color: var(--red); } .cpn-hline.cpn-ok { color: var(--green); }
+@media (max-width: 600px) {
+  .cpn-hb { grid-template-columns: repeat(14, minmax(0, 1fr)); gap: 4px; }
+  .cpn-hb i:nth-child(-n+16) { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { .cpn-hb i { transition: none; } }

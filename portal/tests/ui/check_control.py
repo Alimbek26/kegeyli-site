@@ -36,6 +36,23 @@ RPC = r"""
           { at: iso(2 * HR), who: 'SQL Editor', tbl: 'brand_new_list', act: 'insert', n: 12, fields: null },
           { at: iso(3 * HR), who: '<b>x</b>', tbl: 'articles', act: 'delete', n: 1, fields: null }] },
     menu_counts: () => ({ accounts: 2, admission: 5, absence: 0 }),
+    cp_history: (a) => {
+      if (window.__NOHIST) return { __error: { message: 'Could not find the function public.cp_history', code: 'PGRST202' } };
+      const today = new Date(Date.now() + 5 * HR).toISOString().slice(0, 10), day = (i) => new Date(Date.parse(today) - i * D).toISOString().slice(0, 10);
+      const days = {};
+      ['site', 'backup', 'storage', 'oracle', 'jobs', 'telegram', 'journal'].forEach(id => {
+        days[id] = [];
+        for (let i = 19; i >= 0; i--) {   // history began 20 days ago
+          const r = { d: day(i), ok: 144, warn: 0, bad: 0, none: 0 };
+          if (id === 'oracle' && i === 0) { r.ok = 60; r.bad = 7; }
+          if (id === 'oracle' && i === 6) { r.ok = 124; r.bad = 20; }
+          if (id === 'site' && i % 5 === 1) { r.ok = 100; r.warn = 44; }
+          days[id].push(r);
+        }
+      });
+      C.hdays = a.p_days;
+      return { today, days, state: { oracle: { light: 'bad', since: iso(65 * M) }, jobs: { light: 'bad', since: iso(3 * HR) }, site: { light: 'warn', since: iso(HR) } } };
+    },
     cp_jobs: () => ({ jobs: [
         { name: 'notify-flush', schedule: '*/10 2-16 * * *', active: true, runs7: 600, fails7: 0, last: [{ at: iso(5 * M), status: 'succeeded' }, { at: iso(15 * M), status: 'succeeded' }] },
         { name: 'library-late', schedule: '10 4 * * *', active: true, runs7: 6, fails7: 2, last: [{ at: iso(30 * HR), status: 'failed', msg: 'ERROR: relation "x" <b>does not exist</b>' }] },
@@ -114,6 +131,12 @@ with sync_playwright() as pw:
     ok('4 things need attention' in p.inner_text('.cpn-sum') and p.locator('.cpn-sum.cpn-bad').count() == 1 and p.locator('.cpn-sum a').count() == 4, 'summary: four things, red, with links to the tiles')
     ok('/en/x/: HTTP 404 <img' in p.inner_text('#cp-site') and not p.evaluate('window.__HACK') and p.locator('#view img').count() == 0, 'the broken link is readable at once; text from outside is never HTML')
     ok('No reports are coming' in p.inner_text('#cp-oracle') and 'may still be working' in p.inner_text('#cp-oracle'), 'silent server explained')
+    ok(p.locator('.cpn-tile .cpn-hb').count() == 7 and p.locator('#cp-oracle .cpn-hb i').count() == 30 and p.evaluate('window.__CP.hdays') == 30, 'every light has a 30-day strip')
+    ok(p.locator('#cp-oracle .cpn-hb-none').count() == 10 and p.locator('#cp-oracle .cpn-hb-bad').count() == 2 and p.locator('#cp-site .cpn-hb-warn').count() == 4, 'grey before the history began, red and amber on the right days')
+    ok('20 days · 99% without red' in p.inner_text('#cp-oracle .cpn-hnote') and '20 days · 100% without red' in p.inner_text('#cp-backup .cpn-hnote'), 'days and share without red under the strip')
+    p.hover('#cp-oracle .cpn-hb i:last-child'); p.wait_for_timeout(150)
+    ok('red for 1 h 10 min' in p.inner_text('#cp-oracle .cpn-hnote'), 'pointing at a bar says how long it was red')
+    ok('Red since' in p.inner_text('.cpn-hline') and '(3 h)' in p.inner_text('.cpn-hline') and 'Oracle server' in p.inner_text('.cpn-hline') and 'Automatic jobs' in p.inner_text('.cpn-hline'), 'the head says since when it is red (the oldest red light first) and what')
     p.click('#cp-jobs summary')
     li = p.locator('#cp-jobs li').all_inner_texts()
     ok('late books' in li[0] and 'did not start on time' in li[0], 'jobs: the late one comes first, in plain words')
