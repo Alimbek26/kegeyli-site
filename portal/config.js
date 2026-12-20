@@ -737,7 +737,7 @@ const FEATURES = {
   portfolio: true,       // student portfolio with PDF export (sql/93, portfolio.html)
   storage: true,         // storage dashboard: how full GitHub, Supabase, R2 and the Oracle server are (sql/145, storage.html; admins only)
   students: true,        // school records: student database (staff only) — needs sql/06
-  parents: false,        // parent accounts: own children's grades + homework (sql/147, parent.html; preview with ?preview=1). Also parent_settings.on in the database
+  parents: true,         // parent accounts: own children's grades + homework (sql/147, parent.html; preview with ?preview=1). Also parent_settings.on in the database
   personal_data: false   // date of birth, phones, address, parents: OFF until the director approves the consent text
 };
 const LEARNING_ON = () => FEATURES.lessons;
