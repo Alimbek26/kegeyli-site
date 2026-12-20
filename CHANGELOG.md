@@ -2,6 +2,13 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-20 (46): Question bank: every test place linked to its topics (data only)
+**Live since 20 Dec 2026** (no code, no new SQL file; rows loaded from the SQL Editor).
+- The owner asked Claude to do the matching himself because teachers cannot: all 323 places of 9 subjects (Maths, Physics, Chemistry, Biology, English, History, Mother tongue, Russian, Law) are linked to their topics (1,205 links) and marked confirmed. The 140 Maths proposals were confirmed too.
+- Gaps filled with new topics written for this school (source `kegeyliqm` in `qb_curriculum`): Maths section "Statistics, probability and units" (6 topics, for M3 and M4) and a Law tree (13 sections, 49 topics; the source list had no Law).
+- Teachers can still change any link on Topics → Test places (× / Add topic).
+- **How to check:** Question bank → Topics → any subject → "Test places": no place says "No topic linked yet" and no dashed proposals are left.
+
 ## 2026-12-20 (45): Question bank: test places linked to topics (Topics step 2)
 **Live since 20 Dec 2026** (sql/159 run; 140 Maths proposals loaded for 38 places, waiting for the Maths teacher).
 - Each place of a test (compulsory M1–M10, block B1–B30) is now linked to the curriculum topics its questions may come from. A link loaded by Claude is a **proposal** (dashed, "proposal") until the subject teacher or an admin confirms it; people can also add and remove links themselves.
