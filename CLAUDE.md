@@ -336,7 +336,7 @@ This repository is big (650+ files), so read the map before searching files. It 
   The daily Claude scheduled task "Kegeyli site fixer" reads that issue and merges its own small fixes (commits start
   `Agent:`, CHANGELOG entries "(agent)"); its rules are `_src/agents/site-fixer.md` (owner chose full hands off; keep
   the limits there). Things it must not do alone go to an issue labelled `needs-owner`.
-- **Storage dashboard** (19 Dec 2026, admins only): portal `storage.html`/`storage.js` (labels `storage-i18n.js` prefix `sm_`, `sm_title` in i18n.js; styles `storage.css` prefix `smd-`;
+- **Storage dashboard** (19 Dec 2026, admins only; since sql/153 the Storage tab of control.html, storage.html only redirects): portal `storage.html`/`storage.js` (labels `storage-i18n.js` prefix `sm_`, `sm_title` in i18n.js; styles `storage.css` prefix `smd-`;
   switch `FEATURES.storage`), database `portal/sql/145-storage-dashboard.sql` (`sd_snapshots`/`sd_settings` no grants; page reads only `sd_home(days)`). Edge Function
   `portal/functions/storage-monitor` (verify_jwt OFF, own check: header X-Storage-Cron = `cron_secrets.storage` or an admin token) collects github / supabase / r2 hourly
   (pg_cron `storage-collect`); the Oracle server pushes itself through `sd_oracle_push(key, data)` from `_src/tools/oracle-agent/kq_agent.py` (key made by `sd_oracle_new_key`,
@@ -351,7 +351,15 @@ This repository is big (650+ files), so read the map before searching files. It 
   database `portal/sql/150-control-panel.sql` (no tables, reads only): lights ok | warn | bad | none are decided ONLY in `cp_state()` (no grants), the page reads `cp_home()`. One exception: in a school holiday the page turns the
   journal light green (`cal.breaks` of data/timetable.json). A new state code needs a label `cp_<tile>_<code>` (the test checks it), a new pg_cron job a label `cp_n_<name with _>`, a new audited table `cp_b_<table>`.
   Website + backup data come from the Edge Function `storage-monitor` (`github.watch` = the `site-watch` issue, `r2.backup` = newest `.dump`). storage.html is in the menu only while it is open. `cp_cron_due()` knows plain
-  minute/hour/weekday schedules only. Tests `check_control.py`, `tests/functions/storage_monitor_test.mjs`, `tests/rls/150-control-panel.sql`. Next: Telegram alert to admins when a light turns red.
+  minute/hour/weekday schedules only. Tests `check_control.py`, `tests/functions/storage_monitor_test.mjs`, `tests/rls/150-control-panel.sql`.
+  **Part 2** (`portal/sql/153-control-panel-tools.sql`, REPLACES `is_admin()` of 01 and `cp_home()` of 150: re-run 153 after them): tabs in control.js (`TABS` = id, icon, tool; own icon set `CI`/`ci()`; panes `#cpPane`, Storage = `#cpStorage`
+  drawn by storage.js when `window.SM_EMBED` (storage.js is one closed block: `SM.mount/stop/load`); storage.html only redirects). Tools per admin: `cp_team` (no row = all; `cp_tools()` list; `cp_can(tool)` / `cp_can_uid(uid, tool, aal)` for
+  functions; a new tool = `cp_tools()` + `TOOLS` in control.js + label `cp_tool_<id>`). Alerts `cp_alert_run()` (pg_cron `cp-alerts`, switches `cp_settings.alerts`, state `cp_alert_state`, kinds `reg_cp_alert`/`reg_cp_ok`).
+  Jobs `cp_jobs`/`cp_job_run`/`cp_job_pause` (never return `cron.job.command`). Errors `cp_errors(days)` + `cp_page_errors` (from `errWatch` in config.js via `cp_err_report`). Notice log `cp_notices` ← `notifications.tg_status`/`tg_note`
+  (written by `mark()` in functions/notify; a new status needs `NT`/`NT_L` in control.js + `cp_nt_s_*`). Backups through storage-monitor actions `backups`/`backup_url`/`backup_now` (secret `GH_ACTIONS_TOKEN`), log `cp_backup_log`.
+  **Two-factor login**: Supabase TOTP MFA; `cp_settings.mfa_required` (switch `cp_mfa_set`, needs aal2); `cp_aal_ok()` inside `is_admin()`; pages: `mfaGate()` in config.js (`getMe`, sessionStorage `kq-mfa-n`) → `mfa.html`/`mfa.js`
+  (labels `mfa-i18n.js` `mf_`, styles `mf-` in control.css; `?next=` only a plain portal page). Admin with a lost phone: Team → Reset code (`cp_team_mfa_reset` deletes `auth.mfa_factors`). Emergency: `update public.cp_settings set mfa_required = false;`.
+  Tests `check_control.py`, `check_mfa.py`, `tests/rls/153-control-panel-tools.sql`.
 - **Backups**: `.github/workflows/db-backup.yml` (weekly, Sun 03:17 Tashkent): pg_dump 17 of schemas public + auth over the
   Session pooler (`SUPABASE_DB_URL` secret) → R2 `kegeyli-private/db-backups/`; keeps 31 days, never fewer than the newest 4.
   Public repo = public logs: never print secrets or data in that workflow.
