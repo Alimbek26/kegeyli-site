@@ -5,6 +5,9 @@
 // Deploy with "Verify JWT" OFF (own check, like admin-users). Secret: ANTHROPIC_API_KEY (the one the assistant uses).
 //   POST {student, app?, prompt?, essay, limit?, lang: "en"|"kaa"|"uz"|"ru", model?}
 //   → {ok: true, id, feedback} | {ok: false, reason: "login"|"not allowed"|"day limit"|"month limit"|"busy"|"essay too short"|"ai"|…}
+// Since sql/175 also the university match (student page tab "Match", portal/student-match.js):
+//   POST {action: "match", student, lang, model?} → um_begin() as the user gives the facts (no name) → Claude → um_finish()
+//   → {ok: true, id, result} | {ok: false, reason: …, "no applications"}
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "npm:@supabase/supabase-js@2";
 
@@ -94,17 +97,53 @@ export function clean(raw: string): Record<string, unknown> | null {
   return out.overall ? out : null;
 }
 
+// ---------- university match (sql/175) ----------
+export const FITS = ["safety", "match", "reach", "unknown"] as const;
+export function matchSystem(lang: string): string {
+  return `You are an experienced university admissions counsellor at a specialised school in Karakalpakstan, Uzbekistan. You get ONE student's record (grade, valid certificates, average marks per school subject on a 10-point scale) and the list of universities the student plans to apply to, each with the requirements the school's counsellors recorded.
+
+For every application decide one fit:
+- "safety": the student clearly meets every recorded requirement with room to spare, and admission is likely
+- "match": the student meets the requirements, but admission is uncertain (selective, competitive scholarship, or only just at the minimum)
+- "reach": the student is below a recorded requirement now, or the university is highly selective for this profile
+- "unknown": the recorded requirements are too thin to judge. Never guess a missing cutoff: say what information is missing.
+Base the decision on the recorded requirements first; use your general knowledge of how selective a university is only as a second signal, and say so when you do. A student can still sit a test before the deadline: when a required test is missing, it is "reach" (or "unknown" if no minimum is recorded) and the next step is to take it in time.
+National certificates: level A+ / A / B+ / B / C+ / C (A+ best); national foreign-language certificates use CEFR levels (C1, B2, B1). IELTS and SAT results are scores.
+
+Reply with ONE JSON object and nothing else (no markdown fences), in exactly this shape:
+{"summary": "2-4 sentences: is the list balanced (safety / match / reach) and what is the main risk",
+ "profile": "one sentence: the student's strongest and weakest points for admissions",
+ "apps": [{"id": <application id>, "fit": "safety" | "match" | "reach" | "unknown", "why": "1-2 sentences", "missing": ["requirements the student does not meet yet or that are not recorded"], "next": "one concrete next step with a date if there is a deadline"}],
+ "gaps": ["up to 4 things for the whole list, e.g. a test to book or a kind of university to add"]}
+Give one item in "apps" for every application, using its id. Write every text value in ${LANG_NAME[lang] ?? LANG_NAME.en}; keep university names and test names as they are.`;
+}
+export function matchText(facts: unknown, today: string): string {
+  return `Today: ${today}\n\n<student>\n${JSON.stringify(facts)}\n</student>`;
+}
+export function cleanMatch(raw: string, ids: number[]): Record<string, unknown> | null {
+  const t = String(raw || ""), a = t.indexOf("{"), z = t.lastIndexOf("}");
+  if (a < 0 || z <= a) return null;
+  let j: Record<string, unknown>;
+  try { j = JSON.parse(t.slice(a, z + 1)); } catch { return null; }
+  const arr = (x: unknown) => (Array.isArray(x) ? x : []), seen = new Set<number>();
+  const apps = arr(j.apps).map((x) => ({ id: Math.round(Number(x?.id)), fit: FITS.includes(x?.fit) ? x.fit : "unknown", why: str(x?.why, 500),
+      missing: arr(x?.missing).map((m) => str(m, 200)).filter(Boolean).slice(0, 6), next: str(x?.next, 400) }))
+    .filter((x) => ids.includes(x.id) && !seen.has(x.id) && seen.add(x.id));
+  if (!apps.length) return null;
+  return { summary: str(j.summary, 1200), profile: str(j.profile, 500), apps, gaps: arr(j.gaps).map((g) => str(g, 300)).filter(Boolean).slice(0, 4) };
+}
+
 const out = (req: Request, body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { ...cors(req), "Content-Type": "application/json" } });
-const REASONS = ["not allowed", "no student", "essay too short", "essay too long", "day limit", "month limit", "busy", "no application"];
+const REASONS = ["no applications", "not allowed", "no student", "essay too short", "essay too long", "day limit", "month limit", "busy", "no application"];
 
-async function ask(model: string, lang: string, text: string) {
+async function ask(model: string, lang: string, text: string, sys?: string) {
   const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), CALL_MS);
   try {
     const r = await fetch(API, {
       method: "POST", signal: ctl.signal,
       headers: { "x-api-key": env("ANTHROPIC_API_KEY"), "anthropic-version": "2023-06-01", "content-type": "application/json" },
-      body: JSON.stringify({ model, max_tokens: 8000, system: system(lang), messages: [{ role: "user", content: text }] }),
+      body: JSON.stringify({ model, max_tokens: 8000, system: sys ?? system(lang), messages: [{ role: "user", content: text }] }),
     });
     const j = await r.json().catch(() => ({}));
     if (!r.ok) return { err: `api ${r.status}: ${j?.error?.message ?? ""}`.slice(0, 400) };
@@ -123,17 +162,31 @@ Deno.serve(async (req) => {
   if (!token || !pub) return out(req, { ok: false, reason: "login" }, 401);
   if (!env("ANTHROPIC_API_KEY")) return out(req, { ok: false, reason: "no key" }, 500);
   const b = await req.json().catch(() => ({}));
+  const user = createClient(env("SUPABASE_URL"), pub, { global: { headers: { Authorization: `Bearer ${token}` } }, auth: { persistSession: false, autoRefreshToken: false } });
+  const fail = (error: { message: string }) => {
+    const reason = REASONS.find((r) => String(error.message).includes(r)) ?? (/JWT|token/i.test(error.message) ? "login" : "error");
+    return out(req, { ok: false, reason }, reason === "error" ? 500 : 400);
+  };
+  if (b.action === "match") {
+    const lang = ["en", "kaa", "uz", "ru"].includes(b.lang) ? b.lang : "en";
+    const { data: st, error } = await user.rpc("um_begin", { p_student: b.student ?? null, p_lang: lang, p_model: b.model ?? null });
+    if (error) return fail(error);
+    const ids = (st.facts?.applications ?? []).map((x: { id: number }) => x.id);
+    const today = new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Tashkent" });
+    const a = await ask(st.model, lang, matchText(st.facts, today), matchSystem(lang));
+    const res = a.txt ? cleanMatch(a.txt, ids) : null;
+    const err = a.err ?? (res ? null : `unreadable answer (${a.stop}): ${String(a.txt).slice(0, 200)}`);
+    await db.rpc("um_finish", { p_id: st.id, p_result: res, p_in: a.inTok ?? 0, p_out: a.outTok ?? 0, p_err: err });
+    if (!res) return out(req, { ok: false, reason: "ai", id: st.id }, 502);
+    return out(req, { ok: true, id: st.id, result: res });
+  }
   const essay = typeof b.essay === "string" ? b.essay : "";
   // rights and limits: as the signed-in user
-  const user = createClient(env("SUPABASE_URL"), pub, { global: { headers: { Authorization: `Bearer ${token}` } }, auth: { persistSession: false, autoRefreshToken: false } });
   const { data: st, error } = await user.rpc("ec_begin", {
     p_student: b.student ?? null, p_app: Number.isFinite(+b.app) && b.app ? +b.app : null, p_prompt: typeof b.prompt === "string" ? b.prompt : null,
     p_essay: essay, p_limit: Number.isFinite(+b.limit) && b.limit ? Math.round(+b.limit) : null, p_lang: b.lang ?? "en", p_model: b.model ?? null,
   });
-  if (error) {
-    const reason = REASONS.find((r) => String(error.message).includes(r)) ?? (/JWT|token/i.test(error.message) ? "login" : "error");
-    return out(req, { ok: false, reason }, reason === "error" ? 500 : 400);
-  }
+  if (error) return fail(error);
   const id = st.id as number, lang = ["en", "kaa", "uz", "ru"].includes(b.lang) ? b.lang : "en";
   const a = await ask(st.model, lang, userText({ uni: st.uni, prompt: b.prompt, limit: +b.limit || null, essay }));
   const fb = a.txt ? clean(a.txt) : null;

@@ -10,11 +10,14 @@ const src = readFileSync(join(HERE, '../../functions/essay-coach/index.ts'), 'ut
 const dir = mkdtempSync(join(tmpdir(), 'essay-')), file = join(dir, 'fn.ts');
 writeFileSync(file, src);
 
+let umBegin = { data: { id: 4, model: 'claude-haiku-5-5', facts: { grade: 11, certificates: [{ type: 'IELTS (Academic)', result: '6.5' }], averages: [], applications: [{ id: 21, university: 'Test Uni' }, { id: 22, university: 'Other Uni' }] } }, error: null };
 let handler, begin = { data: { id: 9, model: 'claude-haiku-5-5', uni: 'Test University · CS' }, error: null }, finished = [], calls = [], reply = null;
 const ENV = { SUPABASE_URL: 'https://x.supabase.co', SUPABASE_SERVICE_ROLE_KEY: 'srv', SUPABASE_ANON_KEY: 'anon', ANTHROPIC_API_KEY: 'k' };
 globalThis.Deno = { env: { get: (k) => ENV[k] }, serve: (f) => { handler = f; } };
 globalThis.__client = (url, key, opt) => ({ rpc: async (fn, a) => {
   if (fn === 'ec_begin') { calls.push({ fn, key, auth: opt?.global?.headers?.Authorization, a }); return begin; }
+  if (fn === 'um_begin') { calls.push({ fn, key, a }); return umBegin; }
+  if (fn === 'um_finish') { finished.push(a); return { data: { ok: true }, error: null }; }
   if (fn === 'ec_finish') { finished.push(a); return { data: { ok: true }, error: null }; }
   throw new Error('unexpected ' + fn);
 } });
@@ -69,4 +72,21 @@ r = await handler(req({ student: 's1', essay: ESSAY }, {})); ok(r.status === 401
 r = await handler(new Request('https://f/', { method: 'OPTIONS', headers: { origin: 'http://localhost:8000' } }));
 ok(r.status === 200 && r.headers.get('access-control-allow-origin') === 'http://localhost:8000', 'preflight');
 
-console.log(bad ? `${bad} FAILED` : 'PASS  essay-coach function: shape, rights, limits, errors'); process.exit(bad ? 1 : 0);
+// ---- university match ----
+const MATCH = { summary: 'Balanced.', profile: 'Strong maths.', apps: [{ id: 21, fit: 'match', why: 'IELTS fits.', missing: ['SAT'], next: 'Book SAT' }, { id: 22, fit: 'weird', why: 'x' }, { id: 99, fit: 'reach' }, { id: 21, fit: 'safety' }], gaps: ['Add a safety'] };
+const m = M.cleanMatch(JSON.stringify(MATCH), [21, 22]);
+ok(m && m.apps.length === 2 && m.apps[0].fit === 'match' && m.apps[1].fit === 'unknown' && m.apps[0].missing[0] === 'SAT', 'cleanMatch: only known ids, once, fit checked');
+ok(M.cleanMatch('{"apps": [{"id": 5}]}', [21]) === null && M.cleanMatch('nope', [21]) === null, 'cleanMatch refuses');
+ok(/"safety"/.test(M.matchSystem('kaa')) && /Karakalpak/.test(M.matchSystem('kaa')) && /Never guess/.test(M.matchSystem('en')), 'match system prompt');
+calls = []; finished = []; sent.length = 0;
+reply = () => new Response(JSON.stringify({ content: [{ type: 'text', text: JSON.stringify(MATCH) }], usage: { input_tokens: 900, output_tokens: 400 } }), { status: 200 });
+r = await handler(req({ action: 'match', student: 's1', lang: 'uz' })); j = await r.json();
+ok(r.status === 200 && j.ok && j.id === 4 && j.result.apps.length === 2, 'match answers');
+ok(calls[0].fn === 'um_begin' && calls[0].key === 'anon' && calls[0].a.p_lang === 'uz', 'um_begin as the user');
+ok(/Test Uni/.test(sent[0].body.messages[0].content) && /Uzbek/.test(sent[0].body.system) && /Today: \d{4}-\d{2}-\d{2}/.test(sent[0].body.messages[0].content), 'facts + date sent');
+ok(finished[0].p_id === 4 && finished[0].p_result.apps.length === 2, 'match saved');
+umBegin = { data: null, error: { message: 'no applications' } }; sent.length = 0;
+r = await handler(req({ action: 'match', student: 's1' })); j = await r.json();
+ok(r.status === 400 && j.reason === 'no applications' && sent.length === 0, 'no applications → no Claude call');
+
+console.log(bad ? `${bad} FAILED` : 'PASS  essay-coach function: essays + university match, rights, limits, errors'); process.exit(bad ? 1 : 0);
