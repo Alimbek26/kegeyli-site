@@ -3,7 +3,7 @@
 Newest first. Each entry: what changed, and how to check it yourself.
 
 ## 2026-12-20 (37): Two-factor login: the 6-digit code can also come by Telegram
-**Not live yet: waiting for the owner's approval.**
+**Live since 20 Dec 2026** (sql/154 run, notify v21 and storage-monitor v7 deployed).
 - SMS codes need a paid Supabase plan (the school's organization is on the Free plan), so the free way is the portal's own Telegram bot.
 - `mfa.html`: an admin who connected Telegram (profile page → Notifications) gets a **"Send the code to Telegram"** button. The portal bot sends a 6-digit code at once; it works 5 minutes, 5 tries, one new code a minute (at most 5 in 10 minutes). Admins with a phone app can switch between the two ways; admins with neither are shown how to connect Telegram.
 - The code is checked in the database and marks only **this sign-in** as checked (until sign-out); only a hash of the code is kept, and the code notice is removed from the bell after use. Kind `mfa_code` can never be muted.
