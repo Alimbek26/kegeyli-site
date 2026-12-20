@@ -28,8 +28,8 @@ bridge_config.json (next to this file) holds this computer's password: keep it p
 """
 import hashlib, json, os, platform, re, secrets, shutil, sys, threading, time, urllib.error, urllib.request
 
-VERSION = "2.5"
-WHATS_NEW = "Topic tagging: puts a curriculum topic on bank questions (fast, no thinking) when the portal switches it on."   # shown in the portal's Update dialog
+VERSION = "2.6"
+WHATS_NEW = "Topic tagging reads more answer forms (TOPIC 5, topic number 5) and works with models that cannot switch thinking off."   # shown in the portal's Update dialog
 UPDATE_URL = os.environ.get("BRIDGE_UPDATE_URL_FOR_TESTS") or "https://raw.githubusercontent.com/Alimbek26/kegeyli-site/main/_src/tools/ai-bridge/qb_bridge.py"   # the ONLY place updates come from
 TICK = float(os.environ.get("BRIDGE_TICK", "20"))   # seconds between talks with the portal (tests use less)
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -337,18 +337,30 @@ def tag(job, name, k=0):
     try:
         if STATE["paused"] or name in drop:
             raise Stopped()
-        req = urllib.request.Request(CFG["ollama_url"].rstrip("/") + "/api/chat", data=json.dumps(body).encode(),
-                                     headers={"Content-Type": "application/json"})
-        with urllib.request.urlopen(req, timeout=600) as r:
-            res = json.loads(r.read())
+        try:
+            res = chat(body)
+        except urllib.error.HTTPError as e:              # 2.6: a model (or an older Ollama) that cannot switch thinking off
+            if e.code != 400 or "think" not in body:
+                raise
+            body.pop("think")
+            res = chat(body)
     finally:
         LIVE.pop(k, None)
     text = ((res.get("message") or {}).get("content") or "")
     text = re.sub(r"<think>.*?</think>", "", text, flags=re.S)
-    m = re.findall(r"TOPIC:\s*\**\s*(\d+)", text.upper()) or re.findall(r"^\s*(\d+)\s*\.?\s*$", text, re.M)
+    m = (re.findall(r"TOPIC\W{0,6}(?:NUMBER\W{0,3}|NO\W{0,3})?(\d+)", text.upper())    # TOPIC: 5, **TOPIC** 5, TOPIC 5, topic number 5
+         or re.findall(r"^\W*(\d+)\W*$", text, re.M))                                     # a line with only the number
     pick = int(m[-1]) if m and 1 <= int(m[-1]) <= len(job["topics"]) else None
     return {"p_job_id": job["job_id"], "p_pick": pick, "p_reply": text[-2000:],
             "p_seconds": round(time.time() - t0, 1), "p_tokens": res.get("eval_count", 0)}
+
+
+def chat(body):
+    """One answer from Ollama (no streaming), for the short topic jobs."""
+    req = urllib.request.Request(CFG["ollama_url"].rstrip("/") + "/api/chat", data=json.dumps(body).encode(),
+                                 headers={"Content-Type": "application/json"})
+    with urllib.request.urlopen(req, timeout=600) as r:
+        return json.loads(r.read())
 
 
 def next_job():
