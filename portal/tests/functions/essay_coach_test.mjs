@@ -11,11 +11,14 @@ const dir = mkdtempSync(join(tmpdir(), 'essay-')), file = join(dir, 'fn.ts');
 writeFileSync(file, src);
 
 let umBegin = { data: { id: 4, model: 'claude-haiku-5-5', facts: { grade: 11, certificates: [{ type: 'IELTS (Academic)', result: '6.5' }], averages: [], applications: [{ id: 21, university: 'Test Uni' }, { id: 22, university: 'Other Uni' }] } }, error: null };
+let rdBegin = { data: { id: 7, model: 'claude-sonnet-5-5', facts: { period_from: '2026-09-01', grade11: { pupils: 30 }, classes: [{ class: '10-A', pupils: 20 }] } }, error: null };
 let handler, begin = { data: { id: 9, model: 'claude-haiku-5-5', uni: 'Test University · CS' }, error: null }, finished = [], calls = [], reply = null;
 const ENV = { SUPABASE_URL: 'https://x.supabase.co', SUPABASE_SERVICE_ROLE_KEY: 'srv', SUPABASE_ANON_KEY: 'anon', ANTHROPIC_API_KEY: 'k' };
 globalThis.Deno = { env: { get: (k) => ENV[k] }, serve: (f) => { handler = f; } };
 globalThis.__client = (url, key, opt) => ({ rpc: async (fn, a) => {
   if (fn === 'ec_begin') { calls.push({ fn, key, auth: opt?.global?.headers?.Authorization, a }); return begin; }
+  if (fn === 'rd_begin') { calls.push({ fn, key, a }); return rdBegin; }
+  if (fn === 'rd_finish') { finished.push(a); return { data: { ok: true }, error: null }; }
   if (fn === 'um_begin') { calls.push({ fn, key, a }); return umBegin; }
   if (fn === 'um_finish') { finished.push(a); return { data: { ok: true }, error: null }; }
   if (fn === 'ec_finish') { finished.push(a); return { data: { ok: true }, error: null }; }
@@ -89,4 +92,21 @@ umBegin = { data: null, error: { message: 'no applications' } }; sent.length = 0
 r = await handler(req({ action: 'match', student: 's1' })); j = await r.json();
 ok(r.status === 400 && j.reason === 'no applications' && sent.length === 0, 'no applications → no Claude call');
 
-console.log(bad ? `${bad} FAILED` : 'PASS  essay-coach function: essays + university match, rights, limits, errors'); process.exit(bad ? 1 : 0);
+// ---- report drafts (sql/178) ----
+const REP = { title: 'Esabat', blocks: [{ t: 'h', text: 'Kirisiw' }, { t: 'p', text: '  Bir   gáp.  ' }, { t: 'list', text: '- birinshi\n2) ekinshi\n\n• úshinshi' }, { t: 'x', text: 'odd kind' }, { t: 'p', text: '' }] };
+const cr = M.cleanReport('Here: ' + JSON.stringify(REP) + ' ok');
+ok(cr && cr.title === 'Esabat' && cr.blocks.length === 4 && cr.blocks[1].text === 'Bir gáp.' && cr.blocks[2].text === 'birinshi\nekinshi\núshinshi' && cr.blocks[3].t === 'p', 'cleanReport: kinds, spaces, list signs, empty blocks');
+ok(M.cleanReport('{"blocks": []}') === null && M.cleanReport('nope') === null, 'cleanReport refuses');
+ok(/ONLY the numbers/.test(M.reportSystem('career', 'uz')) && /Uzbek/.test(M.reportSystem('career', 'uz')) && /career guidance/.test(M.reportSystem('career', 'uz')) && /"__"/.test(M.reportSystem('qx', 'kaa')), 'report system prompt');
+calls = []; finished = []; sent.length = 0;
+reply = () => new Response(JSON.stringify({ content: [{ type: 'text', text: JSON.stringify(REP) }], usage: { input_tokens: 1200, output_tokens: 900 } }), { status: 200 });
+r = await handler(req({ action: 'report', kind: 'career', from: '2026-09-01', to: 'bad', lang: 'kaa', model: 'claude-sonnet-5-5' })); j = await r.json();
+ok(r.status === 200 && j.ok && j.id === 7 && j.result.blocks.length === 4 && j.facts.classes, 'report answers');
+ok(calls[0].fn === 'rd_begin' && calls[0].key === 'anon' && calls[0].a.p_kind === 'career' && calls[0].a.p_from === '2026-09-01' && calls[0].a.p_to === null && calls[0].a.p_exam === null, 'rd_begin as the user, bad date dropped');
+ok(/10-A/.test(sent[0].body.messages[0].content) && /Karakalpak/.test(sent[0].body.system), 'numbers + language sent');
+ok(finished[0].p_id === 7 && finished[0].p_result.blocks.length === 4 && finished[0].p_in === 1200, 'report saved');
+rdBegin = { data: null, error: { message: 'no test' } }; sent.length = 0;
+r = await handler(req({ action: 'report', kind: 'qx' })); j = await r.json();
+ok(r.status === 400 && j.reason === 'no test' && sent.length === 0, 'no test → no Claude call');
+
+console.log(bad ? `${bad} FAILED` : 'PASS  essay-coach function: essays + university match + report drafts, rights, limits, errors'); process.exit(bad ? 1 : 0);

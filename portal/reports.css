@@ -71,3 +71,46 @@
 @media print {
   body.print-slip .tk-print .doc { width: auto; min-height: 0; box-shadow: none; padding: 0; }
 }
+
+/* ---- Report drafts with Claude (report-draft.js, prefix rdx-) ---- */
+.rdx-open { margin-left: auto; }
+dialog.rdx { border: 0; border-radius: 18px; padding: 0; width: min(720px, calc(100vw - 24px)); max-height: calc(100vh - 32px);
+  background: var(--card); color: inherit; box-shadow: 0 24px 60px rgba(5, 20, 25, .35); }
+dialog.rdx::backdrop { background: rgba(5, 20, 25, .55); }
+.rdx-in { padding: 20px 22px 16px; display: grid; gap: 16px; }
+.rdx-head { display: flex; gap: 12px; align-items: flex-start; }
+.rdx-head h2 { font-size: 19px; margin: 0 0 2px; }
+.rdx-head p { margin: 0; }
+.rdx-head .iconbtn { margin-left: auto; }
+.rdx-ic { flex: none; width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; color: #fff;
+  background: linear-gradient(135deg, var(--teal), var(--teal-dark)); }
+.rdx-lab { font-size: 12px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--soft); margin-bottom: 7px; }
+.rdx-kinds { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+.rdx-kind { text-align: left; border: 1.5px solid var(--line); background: transparent; border-radius: 12px; padding: 10px 12px;
+  display: grid; gap: 3px; cursor: pointer; color: inherit; font: inherit; transition: border-color .15s, background .15s; }
+.rdx-kind b { font-size: 14px; }
+.rdx-kind span { font-size: 12.5px; color: var(--soft); line-height: 1.35; }
+.rdx-kind:hover { border-color: var(--teal); }
+.rdx-kind.on { border-color: var(--teal); background: var(--tealbg); box-shadow: inset 0 0 0 1px var(--teal); }
+.rdx-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.rdx-chip { border: 1.5px solid var(--line); background: transparent; color: inherit; font: inherit; font-size: 13px;
+  border-radius: 999px; padding: 6px 12px; cursor: pointer; }
+.rdx-chip.on { border-color: var(--teal); background: var(--teal); color: #fff; }
+.rdx-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.rdx-dates { display: flex; gap: 8px; align-items: center; margin-top: 8px; }
+.rdx-dates input { flex: 1; }
+.rdx-when { margin: 6px 0 0; }
+.rdx-sec select { width: 100%; }
+.rdx-see { border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; }
+.rdx-see summary { cursor: pointer; font-weight: 600; font-size: 14px; display: flex; align-items: center; gap: 6px; }
+.rdx-see p { margin: 8px 0; }
+.rdx-facts { max-height: 240px; overflow: auto; font-size: 13px; }
+.rdx-f { margin: 2px 0 2px 14px; padding: 0; list-style: disc; }
+.rdx-f.top { margin-left: 16px; }
+.rdx-f li { margin: 1px 0; }
+.rdx-f b { font-weight: 600; }
+.rdx-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; border-top: 1px solid var(--line); padding-top: 12px; }
+.rdx-spin { display: inline-block; width: 14px; height: 14px; border: 2px solid rgba(255, 255, 255, .45); border-top-color: #fff;
+  border-radius: 50%; animation: rdx-spin .8s linear infinite; vertical-align: -2px; }
+@keyframes rdx-spin { to { transform: rotate(360deg); } }
+@media (max-width: 560px) { .rdx-kinds, .rdx-row { grid-template-columns: 1fr; } .rdx-in { padding: 16px; } }
