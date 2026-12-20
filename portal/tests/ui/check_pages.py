@@ -658,7 +658,7 @@ with sync_playwright() as pw:
         if n < 8: problems.append(f'menu sheet {lang}: only {n} items')
         if n != p.evaluate('document.querySelectorAll("#nav > a").length'): problems.append(f'menu sheet {lang}: pages are missing')
         g = p.evaluate('[document.querySelectorAll("dialog.sheet .sheet-g").length, document.querySelectorAll("dialog.sheet .sheet-g[open]").length]')
-        if g != [11, 1]: problems.append(f'menu sheet {lang}: groups {g}')
+        if g != [12, 1]: problems.append(f'menu sheet {lang}: groups {g}')
         p.click('dialog.sheet .sheet-g:last-of-type summary'); p.wait_for_timeout(100)
         if not p.is_visible('dialog.sheet a[href="ejournal.html"]'): problems.append(f'menu sheet {lang}: a group did not open')
         p.screenshot(path=f'{OUT}/sheet-{lang}-360.png')

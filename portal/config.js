@@ -708,10 +708,11 @@ const APP_LINKS = (profile) => {
 // The long menus ("More" on a computer, "Menu" on a phone) show the pages in groups. A new page: add its address to one group;
 // a page that is in no group is shown first, without a heading, so nothing can get lost.
 const NAV_GROUPS = [
-  ['nav_g_learn', 'book', ['journal.html', 'tests.html', 'bank.html', 'library.html', 'learn.html']],
-  ['nav_g_student', 'users', ['students.html', 'student.html', 'absence-desk.html', 'parents.html', 'certs.html', 'cert-desk.html', 'portfolio.html']],
-  ['nav_g_uni', 'globe', ['universities.html', 'letters.html']],
-  ['nav_g_care', 'heart', ['psych.html', 'counsel.html']],
+  ['nav_g_learn', 'book', ['journal.html', 'library.html', 'learn.html']],
+  ['nav_g_exam', 'quiz', ['tests.html', 'bank.html']],   // Dec 2026 round 3: term-exam practice + DTM question bank in one place
+  ['nav_g_student', 'users', ['students.html', 'student.html', 'absence-desk.html', 'parents.html']],
+  ['nav_g_uni', 'globe', ['universities.html', 'letters.html', 'certs.html', 'cert-desk.html', 'portfolio.html', 'counsel.html']],   // counselling: all the counsellor's pages together
+  ['nav_g_care', 'heart', ['psych.html']],
   ['nav_g_talk', 'chats', ['chat.html', 'forum.html', 'blog.html', 'articles.html']],
   ['nav_g_school', 'grad', ['timetable.html', 'calendar.html', 'teachers.html', 'workers.html', 'help.html']],
   ['nav_g_work', 'check', ['tasks.html', 'reports.html', 'observe.html', 'seminars.html', 'pedkenes.html']],
@@ -724,8 +725,8 @@ const NAV_PAIRS = [
   ['nav_certs', 'award', [['certs.html', 'nav_ct_sub'], ['cert-desk.html', 'nav_cd_sub']]],
   ['nav_people', 'users', [['teachers.html', 'te_title'], ['workers.html', 'wk_menu']]],
   ['nav_day', 'clock', [['timetable.html', 'tw_title'], ['calendar.html', 'kc_title']]],
-  ['nav_writing', 'edit', [['blog.html', 'bl_title'], ['articles.html', 'ax_title']]],
-  ['nav_support', 'heart', [['psych.html', 'py_title'], ['counsel.html', 'cs_title']]]
+  ['nav_writing', 'edit', [['blog.html', 'bl_title'], ['articles.html', 'ax_title']]]
+  // nav_support (psychologist + counselor) ended in round 3: the counselor page moved to the counselling group
 ];
 // Menu links -> [{ key, ic, links }], empty groups left out.
 // Admins get one more group, "Website": the pages that change what visitors of kegeyliqm.uz see or send. It sits just before
