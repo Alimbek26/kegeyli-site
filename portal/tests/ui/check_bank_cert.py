@@ -1,6 +1,6 @@
-"""National certificate part of the question bank (bank.js editC/card, sql/170) in headless Chrome with invented questions (the repository is public).
+"""National certificate part of the question bank (bank.js editC/card, sql/171) in headless Chrome with invented questions (the repository is public).
 Exam switch DTM | National certificate, the four kinds on cards (A–D, matching A–F, written a/b, essay), points, the editor for every kind,
-"no key" for a written task, approving only with a key. Also: without sql/170 the switch is not shown.
+"no key" for a written task, approving only with a key. Also: without sql/171 the switch is not shown.
 4 languages, 360 px and 1280 px, no JS errors, no sideways scroll, no raw keys.
 Usage: python3 portal/tests/ui/check_bank_cert.py [output folder]"""
 import http.server, json, os, re, socketserver, sys, threading
@@ -27,7 +27,7 @@ const hk = (q) => q.kind === 'essay' || (q.kind === 'write' ? !!q.key_text : q.a
 const Q = (a) => S.q.filter(q => lv(q.topic_id) === a.p_level && (!a.p_status || (a.p_status === 'nokey' ? !hk(q) && q.status !== 'out' : q.status === a.p_status)) && (!a.p_topic || q.topic_id === a.p_topic));
 window.__RPCFN = {
   qb_access: () => [{ subject: 'fiz', lang: '' }],
-  qb_kinds: () => window.__NO170 ? { __error: { message: 'Could not find the function public.qb_kinds' } } : [],
+  qb_kinds: () => window.__NO171 ? { __error: { message: 'Could not find the function public.qb_kinds' } } : [],
   qb_overview: (a) => (S.plan[a.p_level] || []).map(p => { const q = S.q.filter(x => x.topic_id === p.topic_id), n = (s) => q.filter(x => x.status === s).length; return { ...p, lang: q.length ? 'uz' : null, draft: n('draft'), fix: n('fix'), ok: n('ok'), gone: n('out') }; }),
   qb_list: (a) => Q(a).map((q, i, all) => { const p = S.plan[lv(q.topic_id)].find(x => x.topic_id === q.topic_id); return { ...q, pos: p.pos, topic: p.name, total: all.length }; }),
   qb_nokey_count: (a) => Q({ ...a, p_status: 'nokey' }).length, qb_check_count: () => 0, qb_twins: () => [], qb_ai_suggest: () => [], qb_passages_list: () => [],
@@ -70,9 +70,9 @@ calls = lambda p, name: [c['a'] for c in (p.evaluate('window.__RPC') or []) if c
 
 with sync_playwright() as pw:
     br = pw.chromium.launch(**({'executable_path': os.environ['CHROME']} if os.environ.get('CHROME') else {}))
-    # without sql/170: DTM only, no switch
-    ctx, p, errs = open_page(br, 'en', 1280, 'window.__NO170 = 1;'); check(p, errs, 'no 170')
-    expect(p.locator('[data-ex]').count() == 0, 'no 170: the exam switch is shown'); ctx.close()
+    # without sql/171: DTM only, no switch
+    ctx, p, errs = open_page(br, 'en', 1280, 'window.__NO171 = 1;'); check(p, errs, 'no 171')
+    expect(p.locator('[data-ex]').count() == 0, 'no 171: the exam switch is shown'); ctx.close()
     for lang in ('kaa', 'en', 'uz', 'ru'):
         for width in (360, 1280):
             L = f'{lang} {width}'

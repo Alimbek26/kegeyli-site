@@ -5,7 +5,7 @@ const $ = (id) => document.getElementById(id);
 const LET = 'ABCDEF', NEED = 5, HAS_M = ['ma', 'tar', 'ona'], ST = ['draft', 'fix', 'ok', 'out'];
 let ME = null, ADMIN = false, MINE = [], PLAN = [], ROWS = [], PEOPLE = [], PASS = null;   // PASS = reading texts of the subject (null: sql/127 not run yet)
 let F = { subject: '', level: 'm', lang: '', status: 'draft', topic: 0, q: '' }, SEQ = 0, NOKEY = null, CHECK = null;   // NOKEY: questions without an answer key (null = sql/139 not run)
-// National certificate (sql/170): level 'c' places, kinds abcd | match (A–F) | write (key_text {a, b}) | essay. QB_NC = false while 170 has not run.
+// National certificate (sql/171): level 'c' places, kinds abcd | match (A–F) | write (key_text {a, b}) | essay. QB_NC = false while 171 has not run.
 let QB_NC = false;
 const kindOf = (q) => q.kind || 'abcd', hasKey = (q) => kindOf(q) === 'essay' || (kindOf(q) === 'write' ? !!q.key_text : q.answer != null);
 const defKind = (pos, sj) => pos <= 32 ? 'abcd' : pos <= 35 ? 'match' : pos === 45 && ['ona', 'rus', 'uzb'].includes(sj) ? 'essay' : 'write';
@@ -38,7 +38,7 @@ const keep = () => { try { sessionStorage.setItem('kq-qb-f', JSON.stringify({ ..
   fillUser(ME.profile, ME.user); $('nav').innerHTML = navHtml('qb_title', ME.profile); ADMIN = ME.profile.role === 'admin'; $('sub').textContent = t('qb_sub');
   try { MINE = await rpc('qb_access'); } catch (e) { return fail(e); }
   if (!MINE.length) return fail(t('qb_e_access'));
-  try { await rpc('qb_kinds', { p_ids: [] }); QB_NC = true; } catch { QB_NC = false; }   // sql/170 run?
+  try { await rpc('qb_kinds', { p_ids: [] }); QB_NC = true; } catch { QB_NC = false; }   // sql/171 run?
   try { Object.assign(F, JSON.parse(sessionStorage.getItem('kq-qb-f') || '{}')); } catch {}
   if (!subjects().includes(F.subject)) F = { ...F, subject: subjects()[0], topic: 0 };
   window.addEventListener('hashchange', route); route();
@@ -248,7 +248,7 @@ function editQ(q) {
     f.pic.onchange = async () => { const er = d.querySelector('.ask-err'); er.hidden = true; try { if (f.pic.files[0]) set(await qbShrink(f.pic.files[0])); } catch { er.textContent = t('qb_e_pic'); er.hidden = false; } f.pic.value = ''; };
   }
 }
-// ===== editor for national certificate places (sql/170): the kind decides the answer part =====
+// ===== editor for national certificate places (sql/171): the kind decides the answer part =====
 function editC(q) {
   let pic = null;   // null = leave the picture as it is
   const P = places(), ls = langs(F.subject), cur = q?.topic_id || F.topic || P[0].topic_id, lg = q?.lang || F.lang || (ls.includes('uz') ? 'uz' : ls[0]);

@@ -1,4 +1,4 @@
--- 170: national certificate question kinds. Invented people and questions only. Everything is rolled back at the end.
+-- 171: national certificate question kinds. Invented people and questions only. Everything is rolled back at the end.
 begin;
 reset role;
 create or replace function public.test_ok(cond boolean, label text) returns void language plpgsql as $$

@@ -1,4 +1,4 @@
--- 170: question bank — National certificate (Milliy sertifikat) questions, step 1 (20 Dec 2026, owner's decision).
+-- 171: question bank — National certificate (Milliy sertifikat) questions, step 1 (20 Dec 2026, owner's decision).
 -- Why: the national certificate tests have 45 tasks of four kinds, the DTM tests only A–D. The owner wants both in the
 -- portal, with the DTM part left exactly as it is.
 -- Rules:
@@ -12,7 +12,7 @@
 --   * New questions of level c are saved only through qb_save_kind; qb_save (DTM) stays as it was.
 --   * The AI check, the key spot-check and the AI key proposals take only 'abcd' questions.
 -- Replaces qb_set, qb_list, qb_nokey_count, qb_ai_jobs_need_key of 139 and qb_spot_next of 127:
--- re-run 170 after 127 or 139. Safe to run twice. Real questions never go into this file (public repository).
+-- re-run 171 after 127 or 139. Safe to run twice. Real questions never go into this file (public repository).
 
 -- ===== columns =====
 alter table public.qb_questions add column if not exists kind text not null default 'abcd';
