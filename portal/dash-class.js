@@ -19,7 +19,13 @@
     tgH: L('Tapsırmalardı Telegramda alıń', 'Get your tasks on Telegram', 'Topshiriqlarni Telegramda oling', 'Получайте поручения в Telegram'),
     tgP: L('Jańa tapsırma yamasa xat sorawı kelgende telefonıńızǵa xabar keledi.', 'A message comes to your phone when a new task or letter request arrives.', 'Yangi topshiriq yoki xat so‘rovi kelganda telefoningizga xabar keladi.', 'Когда приходит новое поручение или запрос письма, на телефон придёт сообщение.'),
     tgGo: L('Jalǵaw', 'Connect', 'Ulash', 'Подключить'),
-    later: L('Keyin', 'Later', 'Keyinroq', 'Позже')
+    later: L('Keyin', 'Later', 'Keyinroq', 'Позже'),
+    todayH: L('Búgin', 'Today', 'Bugun', 'Сегодня'),
+    away: L('Búgin joq: {n}', 'Away today: {n}', 'Bugun yo‘q: {n}', 'Сегодня нет: {n}'),
+    noAway: L('Búginge sebep arzası joq.', 'No absence requests for today.', 'Bugunga sabab arizasi yo‘q.', 'На сегодня заявлений об отсутствии нет.'),
+    wait: L('kútilmekte', 'waiting', 'kutilmoqda', 'ожидает'),
+    parents: L('Ata-anası portalda', 'Parents on the portal', 'Ota-onasi portalda', 'Родители на портале'),
+    desk: L('Arzalar', 'Requests', 'Arizalar', 'Заявления')
   };
   if (typeof sb === 'undefined') return;
   const pad = (n) => String(n).padStart(2, '0');
@@ -62,12 +68,41 @@
           <a class="btn ghost sm" href="${base}">${esc(T.open)} →</a></div>
         <div class="dc-stats">${stat(T.full, full, base + '&miss=any', full < ss.length)}${stat(T.certs, withC, base)}${stat(T.acc, acc, base)}</div>
         ${full < ss.length ? `<p class="dc-hint small">${icon('alert', 14)} ${esc(T.fillHint)} <a href="${base}&miss=any">${esc(T.fill)} →</a></p>` : ''}
+        <div class="dc-today" data-dc-today="${esc(c.id)}"></div>
         <h3 class="dc-sub">${icon('star', 15)} ${esc(T.bday)}</h3>
         ${bd.length ? `<ul class="dc-bd">${bd.map(x => `<li><a href="student.html?id=${encodeURIComponent(x.s.id)}"><b>${esc(x.s.full_name)}</b><small>${esc(x.d)} · ${esc(x.k === 0 ? T.today : x.k === 1 ? T.tomorrow : T.inN.replace('{n}', x.k))}</small></a></li>`).join('')}</ul>`
           : `<p class="muted small">${esc(T.noBday)}</p>`}</div>`;
     }).join('');
     box.innerHTML = `<div class="card-h"><h2><span class="ic">${icon('users', 18)}</span> ${esc(T.h)}</h2></div>${blocks}`;
     box.hidden = false;
+    todayLine(cls, list).catch(e => console.warn('class card today', e));
+  }
+
+  // "Today" line: who is away today (absence requests of the class, not rejected) and how many pupils have a parent linked
+  // (sql/147; one parent_links_list call per pupil, kept 10 minutes in sessionStorage kq-dc-par)
+  async function todayLine(cls, list) {
+    const day = localDay();
+    const r = await sb.rpc('abs_desk', { p_action: 'list', p_req: {} });
+    const items = (r.data && r.data.ok && Array.isArray(r.data.items)) ? r.data.items : [];
+    let par = null;
+    if (typeof FEATURES !== 'undefined' && FEATURES.parents && list.length) {
+      try { const c = JSON.parse(sessionStorage.getItem('kq-dc-par') || 'null'); if (c && Date.now() - c.at < 6e5) par = c.v; } catch {}
+      if (!par) {
+        par = {};
+        for (let i = 0; i < list.length; i += 6) await Promise.all(list.slice(i, i + 6).map(async s => { const q = await sb.rpc('parent_links_list', { p_student: s.id }); par[s.id] = Array.isArray(q.data) && q.data.length > 0; }));
+        try { sessionStorage.setItem('kq-dc-par', JSON.stringify({ at: Date.now(), v: par })); } catch {}
+      }
+    }
+    cls.forEach(c => {
+      const el = document.querySelector(`[data-dc-today="${c.id}"]`); if (!el) return;
+      const ss = list.filter(s => s.current_class_id === c.id);
+      const away = items.filter(a => a.cls === c.name && a.status !== 'Rejected' && a.from <= day && (a.to || a.from) >= day);
+      const pn = par ? ss.filter(s => par[s.id]).length : null;
+      el.innerHTML = `<h3 class="dc-sub">${icon('calendar', 15)} ${esc(T.todayH)}</h3>
+        ${away.length ? `<p class="dc-away"><b>${esc(T.away.replace('{n}', away.length))}</b> ${away.map(a => `<span>${esc(a.student)}${a.status === 'Approved' ? '' : ` <small class="muted">(${esc(T.wait)})</small>`}</span>`).join(', ')} <a class="small" href="absence-desk.html">${esc(T.desk)} →</a></p>`
+          : `<p class="muted small">${esc(T.noAway)}</p>`}
+        ${pn != null ? `<a class="dc-st" href="parents.html#${encodeURIComponent(c.name)}"><b>${pn}<small> / ${ss.length}</small></b><span>${esc(T.parents)}</span><i class="dc-bar"><i style="width:${ss.length ? Math.round(pn / ss.length * 100) : 0}%"></i></i></a>` : ''}`;
+    });
   }
 
   async function tgNudge(me) {

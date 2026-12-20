@@ -22,11 +22,12 @@ const pending = () => PROFILES.filter(p => p.role === 'pending');
 const DEFAULT_TAB = FEATURES.overview ? 'overview' : 'students';
 function showTab() {
   let tab = (location.hash || '#' + DEFAULT_TAB).slice(1);
-  if ((tab === 'overview' && !FEATURES.overview) || (tab === 'applications' && !FEATURES.applications) || (tab === 'reports' && !FEATURES.forum) || (tab === 'join' && ME && !canEdit())) tab = 'students';
+  if ((tab === 'overview' && !FEATURES.overview) || (tab === 'applications' && !FEATURES.applications) || (tab === 'reports' && !FEATURES.forum) || ((tab === 'join' || tab === 'use') && ME && !canEdit())) tab = 'students';
   document.querySelectorAll('[data-panel]').forEach(p => p.hidden = p.dataset.panel !== tab);
   document.querySelectorAll('[data-tab]').forEach(a => a.classList.toggle('active', a.dataset.tab === tab));
   window.scrollTo({ top: 0 });
   if (tab === 'join' && ME) AJN.open();   // who has joined (admin-join.js)
+  if (tab === 'use' && ME) AUS.open();   // page use (admin-use.js, sql/148)
   document.querySelector('#tabs a.active')?.scrollIntoView({ block: 'nearest', inline: 'center' });
 }
 window.addEventListener('hashchange', showTab);
@@ -39,6 +40,7 @@ window.addEventListener('hashchange', showTab);
   fillUser(ME.profile, ME.user);
   if (!canEdit()) $('teacherNote').hidden = false;
   document.querySelector('[data-tab=join]').hidden = !canEdit();
+  document.querySelector('[data-tab=use]').hidden = !canEdit();
   $('greet').textContent = greeting() + ', ' + (ME.profile.full_name || ME.user.email);
   $('appStatus').innerHTML = statusOptions('planning');
   $('pRole').innerHTML = ['student', 'teacher', 'admin', 'pending', 'blocked']

@@ -55,3 +55,26 @@ dialog.par-cl h2 { margin: 0 0 6px; font-size: 18px; }
 .par-cl-list label { display: flex; align-items: center; gap: 8px; padding: 8px 12px; margin: 0; font-weight: 500; cursor: pointer; }
 .par-cl-list input { width: 18px; height: 18px; flex: none; }
 .par-cl-go { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; flex-wrap: wrap; }
+
+/* Parents page for staff (parents.js) */
+.par-pg-cls { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.par-pg-cls .chip { cursor: pointer; font: inherit; font-size: 13px; }
+.par-pg-tab td { vertical-align: middle; }
+.par-pg-ok { display: inline-flex; align-items: center; gap: 4px; color: var(--teal); font-weight: 600; }
+.par-pg-act { text-align: right; white-space: nowrap; }
+.par-pg-act code { font: 700 14px ui-monospace, Menlo, monospace; letter-spacing: .08em; }
+
+/* phone app card + steps (parent.js appCard) */
+.par-app { display: flex; align-items: center; gap: 12px; margin-top: 14px; }
+.par-app img { border-radius: 10px; flex: none; }
+.par-app p { flex: 1; margin: 0; display: grid; gap: 2px; font-size: 14px; }
+.par-app p span { color: var(--soft); }
+dialog.par-dlg { width: min(420px, 92vw); border: 0; border-radius: 16px; padding: 20px; }
+dialog.par-dlg h2 { margin: 0 0 8px; font-size: 18px; }
+dialog.par-dlg ol { padding-left: 20px; line-height: 1.6; }
+
+/* Telegram card (parent.js tgLoad) */
+.par-tg { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 14px; }
+.par-tg p { flex: 1; min-width: 220px; margin: 0; display: flex; align-items: center; gap: 10px; }
+.par-tg p span { display: grid; gap: 2px; }
+.par-tg svg { color: #229ed9; flex: none; }

@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap&subset=cyrillic,latin-ext" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=20261220pl">
+<link rel="stylesheet" href="style.css?v=20261220mn">
 <link rel="stylesheet" href="learn.css?v=20261220pa">
 <link rel="stylesheet" href="community.css?v=20261220pa">
 <link rel="stylesheet" href="events.css?v=20261220pa">
@@ -34,6 +34,7 @@
 <a href="#announcements" data-tab="announcements"><span data-icon="megaphone" data-size="17"></span> <span data-i18n="announcements">Announcements</span></a>
 <a href="#students" data-tab="students"><span data-icon="users" data-size="17"></span> <span data-i18n="people">People</span> <b class="count-dot" id="pendingDot" hidden></b></a>
 <a href="#join" data-tab="join" hidden><span data-icon="check" data-size="17"></span> <span data-i18n="aj_tab">Who has joined</span></a>
+<a href="#use" data-tab="use"><span data-icon="chart" data-size="17"></span> <span data-i18n="au_tab">Page use</span></a>
 <a href="#comments" data-tab="comments"><span data-icon="chat" data-size="17"></span> <span data-i18n="site_comments">Comments</span> <b class="count-dot" id="commentDot" hidden></b></a>
 <a href="#reports" data-tab="reports"><span data-icon="flag" data-size="17"></span> <span data-i18n="reports">Reports</span> <b class="count-dot" id="reportDot" hidden></b></a>
 <a href="#applications" data-tab="applications"><span data-icon="grad" data-size="17"></span> <span data-i18n="applications">Applications</span></a>
@@ -118,6 +119,8 @@
 </section>
 <!-- ===== Who has joined (admin-join.js) ===== -->
 <section data-panel="join" hidden><div id="joinBox"></div></section>
+<!-- ===== Page use (admin-use.js, sql/148) ===== -->
+<section data-panel="use" hidden><div id="useBox"></div></section>
 <!-- ===== Comments under news posts (kegeyliqm.uz/news) ===== -->
 <section data-panel="comments" hidden>
 <div class="card">
@@ -197,12 +200,13 @@
 </form>
 </dialog>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0"></script>
-<script src="i18n.js?v=20261220pl"></script>
+<script src="i18n.js?v=20261220mn"></script>
 <script src="admin-join-i18n.js?v=20261216aj"></script>
-<script src="config.js?v=20261220pl"></script>
+<script src="config.js?v=20261220mn"></script>
 <script src="qr.js?v=20261216aj"></script>
 <script src="admin-join.js?v=20261216aj"></script>
-<script src="admin.js?v=20261216aj"></script>
+<script src="admin-use.js?v=20261220mn"></script>
+<script src="admin.js?v=20261220mn"></script>
 <script src="events-admin.js?v=20261209d"></script>
 </body>
 </html>
