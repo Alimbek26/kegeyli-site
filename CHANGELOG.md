@@ -2,6 +2,13 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-20 (64): Question bank — Claude rates the difficulty through the API
+**Live since 20 Dec 2026** (`portal/sql/172-qb-difficulty-claude.sql` was run; Edge Function `qb-rate-claude` deployed with Verify JWT OFF). Test of 100 questions done; the full run waits for the owner's go-ahead.
+- Edge Function `portal/functions/qb-rate-claude`: sends questions to Claude Haiku 5.5 with the Message Batches API (half price), using the `ANTHROPIC_API_KEY` secret the website assistant already has (the key never leaves Supabase). Claude sees the subject, reading text, question, options and the right answer, and answers LEVEL 1–5 with the same DTM checklist as the local AI. 1–2 easy, 3 medium, 4–5 hard, `diff_by = 'claude'` (above `ai`, below real answers and teachers).
+- Called only through `qb_rcl_call('submit', '{"n": 100}')` / `qb_rcl_call('collect')` in the SQL Editor (secret `cron_secrets` 'qb_rate', never shown); pg_cron `qb-rcl-collect` collects finished batches every 10 minutes. A rated question's waiting local-AI rating job is removed. A question with no readable level is sent again next time.
+- The local-AI rating queue (170) was paused so the two don't do the same work.
+- Test (100 questions): 98 rated; 37 % easy, 40 % medium, 23 % hard; about 50,000 input and 20,000 output tokens, under 1 US cent. Haiku 5.5 does not accept `temperature` and thinks before answering, so `max_tokens` is 1024.
+- **How to check:** in the SQL Editor `select * from qb_rcl_batches order by created_at;` (tokens, saved, failed, note) and `select difficulty, count(*) from qb_questions where diff_by = 'claude' group by 1;`.
 ## 2026-12-20 (63): Question bank: National certificate questions (step 1)
 **Live since 20 Dec 2026** (owner said go ahead; ran `portal/sql/171-qb-national-cert.sql` (replaces `qb_set`, `qb_list`, `qb_nokey_count`, `qb_ai_jobs_need_key` of 139 and `qb_spot_next` of 127: re-run 171 after any of them).
 - The Questions tab gets a switch **DTM | National certificate** next to the subject. DTM stays exactly as it is.
