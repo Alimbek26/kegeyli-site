@@ -520,7 +520,8 @@ const TR = {
   // Groups of the long menus (config.js NAV_GROUPS)
   nav_g_learn: L('Oqıw', 'Learning', 'O‘qish', 'Учёба'),
   nav_g_student: L('Oqıwshı', 'Students', 'O‘quvchi', 'Ученики'),
-  nav_g_uni: L('Universitetke tapsırıw', 'University applications', 'Universitetga topshirish', 'Поступление в вуз'),
+  nav_g_uni: L('Másláhát hám universitetler', 'Counselling & universities', 'Maslahat va universitetlar', 'Профориентация и вузы'),
+  nav_g_exam: L('Imtixanlar', 'Exams', 'Imtihonlar', 'Экзамены'),
   nav_g_talk: L('Baylanıs', 'Communication', 'Muloqot', 'Общение'),
   nav_g_manage: L('Basqarıw', 'Management', 'Boshqaruv', 'Управление'),
   nav_g_apps: L('Telefon qosımshaları', 'Phone apps', 'Telefon ilovalari', 'Приложения для телефона'),

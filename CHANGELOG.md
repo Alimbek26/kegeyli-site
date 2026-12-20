@@ -2,6 +2,15 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-20 (40): Portal menu: Exams group and Counselling & universities group
+**Live since 20 Dec 2026** (no SQL; the owner approved merging).
+- **Exams** (new group): Tests, Question bank. They left Learning, which keeps Journal, Library, Lessons.
+- **Counselling & universities** (was "University applications"): Universities, Recommendation letters, Certificate tracker, Certificate desk, Portfolio, Counselor, so all of the counsellor's pages are in one group. Students keeps Student records, My school record, Absence requests, Parents; Support keeps the Psychologist.
+- Only the menu changes: pages, data and who can see what stay the same. The sidebar pair "Support" (psychologist + counselor) is gone because the two pages are now in different groups.
+- Files: `portal/config.js` (`NAV_GROUPS`, `NAV_PAIRS`), `portal/i18n.js` (`nav_g_exam`, new words for `nav_g_uni`), `portal/style.css` (colour of `nav_g_exam`), `?v=` bumped on every portal page, `portal/tests/ui/check_pages.py` (12 groups).
+- **How to check:** open the portal on a computer (sidebar) or a phone (Menu): the groups "Exams" and "Counselling & universities" are there with the pages above.
+  Test: `python3 portal/tests/ui/check_pages.py`.
+
 ## 2026-12-20 (39): Control panel: 30-day history strip under every light
 **Live since 20 Dec 2026** (sql/156 run).
 - Overview: under each light a strip of 30 bars, one per day (green = fine, amber / red = the worst of that day, grey = no data). Pointing at or tapping a bar says, for example, "18 Dec: red for 3 h 20 min · amber for 40 min"; under the strip: "20 days · 99% without red". Phones show the last 14 days.
@@ -13,6 +22,7 @@ Newest first. Each entry: what changed, and how to check it yourself.
 - **To make it live:** run sql/156, merge. No server function changes.
 - **How to check:** after 10 minutes the Control panel shows today's bar coloured under every light; point at it to read the day.
   Tests: `portal/tests/rls/156-control-history.sql` (in run.sh), `python3 portal/tests/ui/check_control.py`.
+
 
 ## 2026-12-20 (38): Control panel: "Remind them" for admins without a second step
 **Live since 20 Dec 2026** (sql/155 run, notify v22 deployed).
