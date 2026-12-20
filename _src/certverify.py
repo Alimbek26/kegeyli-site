@@ -7,6 +7,7 @@
 # the QR code can compare it with the paper in their hands.
 import json, os
 from certdesk import supabase, teachers, leaders
+import verifyhub as VH
 
 _C = os.path.join(os.path.dirname(os.path.abspath(__file__)), "certs")
 _r = lambda n: open(os.path.join(_C, n), encoding="utf-8").read()
@@ -194,6 +195,8 @@ def body(i, lang, phone, phone_txt, email, tg):
     return (CSS +
             f'<div class="vf-hero"><div><h2>{tx["hero_h"]}</h2><p class="lead2">{tx["hero_p"]}</p><p class="note">{tx["privacy"]}</p></div>{form}</div>'
             f'<div class="vf-res" id="vf-res" aria-live="polite"></div>'
+            + VH.block(i) +
+            
             f'<h2>{tx["how_h"]}</h2><ol class="vf-steps"><li>{tx["s1"]}</li><li>{tx["s2"]}</li><li>{tx["s3"]}</li></ol>'
             f'<div class="card" style="margin-top:22px"><h3>{tx["uni_h"]}</h3><p>{tx["uni_p"]}</p>'
             f'<p class="btns"><a class="btn s" href="mailto:{email}">✉ {email}</a> <a class="btn s" href="tel:{phone}">☎ {phone_txt}</a> <a class="btn s" href="{tg}" rel="noopener">Telegram</a></p></div>'
