@@ -2,6 +2,13 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-20 (57): Chat with the school's own AI (admins, AI tab)
+- Question bank → AI tab → card **"Chat with the AI"**: an admin writes a message, the model on the school computer (qwen3.5 / phi4) answers; the answer appears while it is written. Model choice, "Think first (slower)", Stop, Clear (asks first). Free, nothing leaves our own computers; it can be wrong.
+- Admins only (owner's choice); each admin sees only their own chat. Works also while the computer is paused for bank work. A question nobody picks up in 3 minutes is closed with "the computer did not answer".
+- The computer asks for new messages every ~1.5 s only while the chat is open, otherwise every ~15 s.
+- Files: `portal/sql/164-ai-chat.sql` (tables `qb_ai_chat`, `qb_ai_chat_state`, no grants; page `qb_ai_chat_list/_send/_stop/_clear`, bridge `qb_ai_chat_claim/_put`; replaces nothing), `_src/tools/ai-bridge/qb_bridge.py` 2.8 (`chat_loop`, `chat_answer`), `portal/bank-ai-chat.js` (`ACH`, labels `qb_ach_*`, styles `qb-ach-`).
+- **How to check:** update the computer to 2.8 (Update button), open the AI tab, write "Salem" and press Enter: the answer comes in a few seconds. Tests `test_bridge.py` (chat), `check_bank_ai.py`.
+
 ## 2026-12-20 (56): AI bridge 2.7: a computer can do topic tagging and answer checks together
 - AI tab → computer card → **Settings** → "What this computer does": **Both, in turn** (default: N topic jobs, then one answer check, and so on; "Topics per one check", default 20), **Only topic tagging**, **Only answer checks**. When one kind has no work, the other is taken in full.
 - Before 2.7 the bridge did topic jobs only, as long as there were any.

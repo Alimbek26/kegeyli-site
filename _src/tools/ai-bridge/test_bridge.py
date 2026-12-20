@@ -10,7 +10,7 @@ import hashlib, http.server, json, os, shutil, socketserver, subprocess, sys, te
 HERE = os.path.dirname(os.path.abspath(__file__))
 HERE_T = os.path.dirname(os.path.abspath(__file__))
 S = {"hash": None, "claims": 0, "finished": [], "done_cmds": [], "pulled": [], "paused": False, "hours": "", "hello": [], "sent_cmd": False,
-     "slow": False, "stopped": 0, "held": None, "jobs2": None, "live": [], "chat": [], "cmds": [], "unloaded": [], "upd": b"", "num_ctx": None, "tags": None, "tag_done": [], "tag_chat": []}
+     "slow": False, "stopped": 0, "held": None, "jobs2": None, "live": [], "chat": [], "cmds": [], "unloaded": [], "upd": b"", "num_ctx": None, "tags": None, "tag_done": [], "tag_chat": [], "chatjob": None, "chat_put": [], "chat_body": None}
 problems = []
 
 
@@ -37,6 +37,12 @@ class Fake(http.server.BaseHTTPRequestHandler):
         p = self.path
         if p == "/api/generate" and body.get("keep_alive") == 0: S["unloaded"].append(body.get("model")); return self.reply({"done": True})
         if p == "/api/chat": S["chat"].append(body.get("options") or {})
+        if p == "/api/chat" and (body.get("messages") or [{}])[0].get("role") == "system":   # chat (2.8): streamed in 3 pieces
+            S["chat_body"] = body
+            self.send_response(200); self.send_header("Content-Type", "application/x-ndjson"); self.end_headers()
+            for part in ("Sa", "lem", "!"):
+                self.wfile.write(json.dumps({"message": {"content": part}, "done": False}).encode() + b"\n"); self.wfile.flush(); time.sleep(0.5)
+            self.wfile.write(json.dumps({"message": {"content": ""}, "done": True, "eval_count": 3}).encode() + b"\n"); return
         if p == "/api/chat" and S["slow"]:              # streams one word every 0.1 s for 20 s
             self.send_response(200); self.send_header("Content-Type", "application/x-ndjson"); self.end_headers()
             try:
@@ -72,6 +78,9 @@ class Fake(http.server.BaseHTTPRequestHandler):
         if name == "qb_tag_claim":
             if S["tags"] is None: return self.reply({"message": "unknown"}, 404)   # portal before sql/160
             j, S["tags"] = S["tags"], []; return self.reply(j)
+        if name == "qb_ai_chat_claim":
+            j, S["chatjob"] = S["chatjob"], None; return self.reply({"watch": True, "job": j})
+        if name == "qb_ai_chat_put": S["chat_put"].append(body); return self.reply(True)
         if name == "qb_tag_finish": S["tag_done"].append(body); return self.reply(True)
         if name == "qb_ai_live": S["live"].append((time.time(), body["p_live"])); return self.reply({"watched": True, "paused": S["paused"]})
         if name == "qb_ai_finish": S["finished"].append(body); return self.reply(None)
@@ -145,6 +154,13 @@ time.sleep(4)
 expect([d["p_pick"] for d in S["tag_done"]] == [2] and S["tag_done"][0]["p_job_id"] == 41, f"tag answer {S['tag_done']}")
 expect(S["tag_chat"] and S["tag_chat"][0]["think"] is False and "2. Eq / Quadratic" in S["tag_chat"][0]["messages"][0]["content"], "tag prompt / no thinking")
 expect(not any(f.get("p_job_id") == 41 for f in S["finished"]), "a tag answer went to qb_ai_finish")
+# chat (2.8): streamed answer written back in pieces, history passed on, done at the end
+S["chatjob"] = {"id": 77, "model": "m:1", "think": False, "messages": [{"role": "user", "content": "Salem"}]}
+time.sleep(5)
+cp = [c for c in S["chat_put"] if c["p_id"] == 77]
+expect(cp and cp[-1]["p_done"] is True and cp[-1]["p_content"] == "Salem!" and not cp[-1]["p_error"], f"chat answer {cp[-1:] if cp else None}")
+expect(any(not c["p_done"] for c in cp), "chat answer not written back while it was being written")
+expect(S["chat_body"] and S["chat_body"]["messages"][-1] == {"role": "user", "content": "Salem"} and S["chat_body"]["stream"] is True, "chat history / streaming")
 p.terminate(); out = p.communicate(timeout=10)[0]
 expect("Traceback" not in out, "error in the bridge:\n" + out[-1500:])
 srv.shutdown(); shutil.rmtree(tmp, ignore_errors=True)
@@ -162,4 +178,4 @@ expect(run("both", 5, True, False, 2) == [("tag", 5), ("check", 1), ("tag", 5)],
 expect(run("both", 5, False, True, 1) == [("tag", 5), ("check", 30)], "both, no topics waiting = a full batch of checks")
 expect(run("tag", None, True, True, 2) == [("tag", 50), ("tag", 50)], "only topics")
 expect(run("check", None, True, True, 2) == [("check", 30), ("check", 30)], "only checks")
-print("\n".join(problems) if problems else "PASS  bridge: setup, heartbeat, command, jobs, pause, hours, stop at once, taken back, live view, working memory, free memory, update, topic tagging, mix"); sys.exit(1 if problems else 0)
+print("\n".join(problems) if problems else "PASS  bridge: setup, heartbeat, command, jobs, pause, hours, stop at once, taken back, live view, working memory, free memory, update, topic tagging, mix, chat"); sys.exit(1 if problems else 0)

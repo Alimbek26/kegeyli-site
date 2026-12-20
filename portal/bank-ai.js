@@ -35,6 +35,7 @@ async function viewAi() {
   if (ADMIN && typeof AIS !== 'undefined') AIS.wire();
   if (ADMIN && typeof AIP !== 'undefined') AIP.mount($('aiUp'));
   if (ADMIN && typeof AIL !== 'undefined') AIL.mount();
+  if (ADMIN && typeof ACH !== 'undefined') ACH.mount();
   if (ADMIN && typeof AIX !== 'undefined') AIX.wire(v);
   hydrateIcons(v);
   // fresh numbers every 30 s while the tab is open, unless something is being read or typed
@@ -100,6 +101,7 @@ function aiAdmin(o) {
       ${S.map(s => `<tr><td>${esc(sName(s.subject))}</td><td>${s.agree}</td><td class="${s.differ ? 'bad' : ''}">${s.differ}</td><td>${s.none}</td><td>${s.open}</td><td>${s.cleared ?? '—'}</td><td>${s.fixed}</td><td>${s.secs ?? '—'}</td></tr>`).join('')}</tbody></table></div>` : `<p class="muted">${esc(t('qb_ai_nor'))}</p>`;
   return `<div class="qb-ai-grid"><section class="card"><div class="qb-ai-h"><h2>${esc(t('qb_ai_machines'))}</h2><button type="button" class="btn sm ghost" id="aiAddW">${icon('plus', 15)} ${esc(t('qb_ai_addw'))}</button></div>${machines}</section>
     <section class="card"><div class="qb-ai-h"><h2>${esc(t('qb_ai_queue'))}</h2><button type="button" class="btn sm" id="aiAddQ">${icon('plus', 15)} ${esc(t('qb_ai_addq'))}</button></div>${auto}${tagRow}${queue}${eta}<div id="aiUp"></div></section></div>
+    ${typeof ACH !== 'undefined' ? ACH.slot() : ''}
     <section class="card"><div class="qb-ai-h"><h2>${esc(t('qb_ai_results'))}</h2>${typeof AIX !== 'undefined' ? `<button type="button" class="btn sm ghost" id="aiRm">${icon('trash', 15)} ${esc(t('qb_ax_rm_open'))}</button>` : ''}</div>${subj}</section>${typeof AIS !== 'undefined' ? AIS.html() : ''}`;
 }
 const aiModels = () => [...new Set((AI.o?.workers || []).flatMap(w => (w.info?.models || []).map(m => m.name)).concat((AI.o?.queue || []).map(q => q.model)))];
