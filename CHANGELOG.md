@@ -2,6 +2,13 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-20 (54): Topic tagging moved to the AI tab (one place for all AI work)
+- Owner: the AI work should be in ONE place. The "A topic on every question" card left the Topics tab (which now only shows the topics and how many questions each has).
+- AI tab → **Queue** card: a row "A topic on every question" (model, waiting, tagged / all, failed, running or stopped) with a Start / Stop button.
+- AI tab → **Add work**: first choose the kind of work, "Check the answer" (as before) or "Tag the topic" (subjects + how many; only questions without a topic, never twice; the tag queue is switched on by itself).
+- Files: `bank-ai.js` (`aiAdmin` tag row `.qb-ai-tagq`, `#aiTagOn`; `aiQueueDlg` radio `kind`, `qb_tag_add` per subject), `bank-topics.js` (card removed), labels `qb_ai_kind*`, `qb_ai_tag_added`, `qb_ai_tagline`. No SQL.
+- **How to check:** Question bank → AI → Queue shows the topic row; Add work → Tag the topic → Maths, 200 → Save: the topic row's waiting number grows. Tests `check_bank_ai.py`, `check_bank_topics.py`.
+
 ## 2026-12-20 (53): DTM tests — easy, medium and hard in every version (step 3)
 **Live since 20 Dec 2026** (`portal/sql/167-dtm-level-mix.sql` was run; it REPLACES `qx_make` and `gx_make` of 127: re-run 167 after 127).
 - Every part of a test now aims at 30 % easy, 50 % medium, 20 % hard questions (30 places = 9/15/6, 10 places = 3/5/2), for school tests AND other schools' tests. `qx_level_plan` shares the places out by chance; `qx_pick` picks one question per place: a reading text already begun, then a question not yet in this test (the versions still differ), then a level whose share is not used up, then the planned level, then the least used.
