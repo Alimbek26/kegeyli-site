@@ -2,6 +2,17 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-20 (62): Question bank: National certificate questions (step 1)
+**Not live yet:** waiting for the owner's go-ahead. To switch it on, run `portal/sql/170-qb-national-cert.sql` in the Supabase SQL Editor (replaces `qb_set`, `qb_list`, `qb_nokey_count`, `qb_ai_jobs_need_key` of 139 and `qb_spot_next` of 127: re-run 170 after any of them). Until then the page looks exactly as before.
+- The Questions tab gets a switch **DTM | National certificate** next to the subject. DTM stays exactly as it is.
+- National certificate places are `qb_topics` with level `c` (1–45). Tests (`qx_`/`gx_`) only take places of level m/b, so a certificate question can never reach a DTM booklet; a trigger (`qb_kind_guard`) also refuses a non-A–D question on a DTM place.
+- Four kinds of task (`qb_questions.kind`): **A–D**, **matching (A–F, six options)**, **written answer** (no options; key in `key_text` = parts a and b, b may be empty) and **essay** (a teacher marks it; no key needed). `qb_questions.points` = points of the task (comma or point both accepted on the page).
+- Saving on certificate places goes through the new `qb_save_kind`; the DTM editor (`qb_save`) is unchanged. `qb_has_key(kind, answer, key_text)` is the one rule for "has a key" (approving, the no-key list and count, the table check).
+- The AI answer check, the AI key proposals and the key spot-check only take A–D questions.
+- Editor: a new question takes the usual kind of its place (1–32 A–D, 33–35 matching, 36–45 written; place 45 of a language subject = essay); switching the kind keeps what was typed.
+- Files: `portal/sql/170-qb-national-cert.sql`, `portal/bank.js` (`QB_NC`, `kindOf`, `hasKey`, `defKind`, `editC`, card), `bank-i18n.js` (`qb_ex_*`, `qb_k_*`, `qb_c_plan_p`), `bank.css` (`.qb-o.six`, `.qb-kd`, `.qb-pts`, `.qb-wk`), tests `tests/rls/170-qb-national-cert.sql`, `tests/ui/check_bank_cert.py`, `tests/run.sh`.
+- Next steps (one at a time, each after the owner says yes): the 45-place plans per subject, loading the 11 official sample tests (with their Russian versions linked), then certificate booklets, answer sheets with number boxes, typing in written answers and essay scores, results.
+- **How to check:** after running 170: Question bank → Questions → **National certificate**; as an admin add a place (e.g. 33 "Sample"), then **New question** → the kind is Matching with six options A–F. A written-answer question without part a is refused unless "No answer key yet" is ticked. Switch back to **DTM**: everything as before.
 ## 2026-12-20 (62): Question bank — the local AI rates how hard each question is
 **Live since 20 Dec 2026** (`portal/sql/170-qb-difficulty-ai.sql` was run; replaces nothing). Computers start rating after the update to bridge 2.9 from the AI tab.
 - Why: 84 % of approved questions only had the "rule" level of 165 (a guess from the look: length, numbers, lists), so the 30/50/20 mix of a DTM test (167) rested on weak labels. No test has been scanned yet, so real answers (166) cannot help.

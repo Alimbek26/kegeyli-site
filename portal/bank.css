@@ -620,3 +620,13 @@ html.qb-aa-standalone header.top { padding-top: env(safe-area-inset-top); }
 .qb-twb:empty { display: none; }
 .qb-twb { margin-left: auto; }
 .qb-tw { padding: 2px 10px; }
+
+/* national certificate (sql/170): kinds of task, points, written keys */
+.qb-ex .chip { font-weight: 600; }
+.qb-o.six { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.qb-kd { background: var(--tealbg, #e6f4f3); color: var(--ink); border: 1px solid var(--teal, #2a9d8f); }
+.qb-pts { background: var(--bg2, #f3f4f6); color: var(--soft); border: 1px solid var(--line); }
+.qb-wk { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; margin: 0 0 12px; padding: 8px 12px; border: 1.5px solid var(--line); border-radius: 11px; }
+.qb-wk svg { color: var(--green); }
+.qb-wk span { font-weight: 600; }
+@media (max-width: 480px) { .qb-o.six { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

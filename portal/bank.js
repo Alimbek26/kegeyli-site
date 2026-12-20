@@ -2,15 +2,19 @@
 // Admins: every subject, the plan of a test and who may see a subject. Teachers: only their subjects. Students: no access.
 // Never put real questions into this repository (it is public): they live only in the database.
 const $ = (id) => document.getElementById(id);
-const LET = 'ABCD', NEED = 5, HAS_M = ['ma', 'tar', 'ona'], ST = ['draft', 'fix', 'ok', 'out'];
+const LET = 'ABCDEF', NEED = 5, HAS_M = ['ma', 'tar', 'ona'], ST = ['draft', 'fix', 'ok', 'out'];
 let ME = null, ADMIN = false, MINE = [], PLAN = [], ROWS = [], PEOPLE = [], PASS = null;   // PASS = reading texts of the subject (null: sql/127 not run yet)
 let F = { subject: '', level: 'm', lang: '', status: 'draft', topic: 0, q: '' }, SEQ = 0, NOKEY = null, CHECK = null;   // NOKEY: questions without an answer key (null = sql/139 not run)
+// National certificate (sql/170): level 'c' places, kinds abcd | match (A–F) | write (key_text {a, b}) | essay. QB_NC = false while 170 has not run.
+let QB_NC = false;
+const kindOf = (q) => q.kind || 'abcd', hasKey = (q) => kindOf(q) === 'essay' || (kindOf(q) === 'write' ? !!q.key_text : q.answer != null);
+const defKind = (pos, sj) => pos <= 32 ? 'abcd' : pos <= 35 ? 'match' : pos === 45 && ['ona', 'rus', 'uzb'].includes(sj) ? 'essay' : 'write';
 const rpc = async (name, args) => { const { data, error } = await sb.rpc(name, args); if (error) throw error; return data || []; };
 const text = (s) => QM.html(s, { br: 1 });   // escapes, keeps line breaks, draws $formulas$
 const sName = (s) => t('qb_s_' + s), lName = (l) => t('qb_l_' + l);
 function errText(e) {
   const m = String(e?.message || e || ''), map = [['no such booklet', 'qb_fx_e_book'], ['booklet of another test', 'qb_fx_e_book'], ['no such question', 'qb_fx_e_book'], ['option not found', 'qb_fx_e_opt'], ['choose the right option', 'qb_e_opts'], ['no rights', 'qb_e_rights'], ['not allowed', 'qb_e_rights'], ['same model', 'qb_ai_e_same'], ['bad model name', 'qb_e_fields'], ['bad name', 'qb_ai_e_name'], ['only an admin', 'qb_e_rights'], ['permission denied', 'qb_e_rights'], ['4 options', 'qb_e_opts'], ['right option', 'qb_e_opts'], ['no answer key', 'qb_e_nokey'], ['already has a key', 'qb_e_haskey'], ['1 or 2 models', 'qb_sv_e2'], ['bad model name', 'qb_e_fields'], ['needs_key', 'qb_e_nokey'], ['are the same', 'qb_e_same'],
-    ['already in the bank', 'qb_e_dup'], ['picture is too big', 'qb_e_pic'], ['text belongs', 'qb_e_px'], ['text has questions', 'qb_e_pxhas'], ['what to fix', 'qb_e_note'], ['has questions', 'qb_e_has'], ['duplicate key', 'qb_e_pos'], ['choose a topic', 'qb_e_fields'], ['wrong language', 'qb_e_fields'], ['bank is not ready', 'qb_x_e_bank'], ['another test', 'qb_r_b_other'], ['does not match', 'qb_r_b_other'], ['unknown sheet', 'qb_r_b_other'], ['check constraint', 'qb_e_fields'], ['null value', 'qb_e_fields'], ['does not exist', 'qb_e_setup'], ['Could not find the function', 'qb_e_setup']];
+    ['all options', 'qb_e_opts'], ['part a', 'qb_k_e_key'], ['points must', 'qb_k_e_pts'], ['national certificate', 'qb_e_fields'], ['unknown kind', 'qb_e_fields'], ['already in the bank', 'qb_e_dup'], ['picture is too big', 'qb_e_pic'], ['text belongs', 'qb_e_px'], ['text has questions', 'qb_e_pxhas'], ['what to fix', 'qb_e_note'], ['has questions', 'qb_e_has'], ['duplicate key', 'qb_e_pos'], ['choose a topic', 'qb_e_fields'], ['wrong language', 'qb_e_fields'], ['bank is not ready', 'qb_x_e_bank'], ['another test', 'qb_r_b_other'], ['does not match', 'qb_r_b_other'], ['unknown sheet', 'qb_r_b_other'], ['check constraint', 'qb_e_fields'], ['null value', 'qb_e_fields'], ['does not exist', 'qb_e_setup'], ['Could not find the function', 'qb_e_setup']];
   const hit = map.find(([k]) => m.includes(k)); return hit ? t(hit[1]) : niceError(e);
 }
 function dlg(html, save) {
@@ -34,6 +38,7 @@ const keep = () => { try { sessionStorage.setItem('kq-qb-f', JSON.stringify({ ..
   fillUser(ME.profile, ME.user); $('nav').innerHTML = navHtml('qb_title', ME.profile); ADMIN = ME.profile.role === 'admin'; $('sub').textContent = t('qb_sub');
   try { MINE = await rpc('qb_access'); } catch (e) { return fail(e); }
   if (!MINE.length) return fail(t('qb_e_access'));
+  try { await rpc('qb_kinds', { p_ids: [] }); QB_NC = true; } catch { QB_NC = false; }   // sql/170 run?
   try { Object.assign(F, JSON.parse(sessionStorage.getItem('kq-qb-f') || '{}')); } catch {}
   if (!subjects().includes(F.subject)) F = { ...F, subject: subjects()[0], topic: 0 };
   window.addEventListener('hashchange', route); route();
@@ -58,7 +63,8 @@ function places() {
   return [...by.values()];
 }
 async function viewBank() {
-  if (!HAS_M.includes(F.subject)) F.level = 'b';
+  if (F.level === 'c' && !QB_NC) F.level = 'm';
+  if (F.level !== 'c' && !HAS_M.includes(F.subject)) F.level = 'b';
   if (F.lang && !langs(F.subject).includes(F.lang)) F.lang = '';
   PLAN = await rpc('qb_overview', { p_subject: F.subject, p_level: F.level });
   try { PASS = await rpc('qb_passages_list', { p_subject: F.subject }); } catch { PASS = null; }
@@ -74,12 +80,13 @@ async function viewBank() {
   if (P.length) { $('acts').innerHTML = `<button type="button" class="btn" id="qbNew">${icon('plus', 16)} ${esc(t('qb_new'))}</button>`; $('qbNew').onclick = () => editQ(null); }
   $('view').innerHTML = `<div class="qb-bar">
       ${subjects().length > 1 ? `<label><span>${esc(t('qb_subject'))}</span><select id="qbS">${subjects().map(s => `<option value="${s}"${s === F.subject ? ' selected' : ''}>${esc(sName(s))}</option>`).join('')}</select></label>` : `<b class="qb-one">${icon('book', 17)} ${esc(sName(F.subject))}</b>`}
-      ${HAS_M.includes(F.subject) ? `<div class="qb-chips" role="group" aria-label="${esc(t('qb_level'))}">${['m', 'b'].map(l => chip(F.level === l, `data-lv="${l}"`, esc(t('qb_lv_' + l)))).join('')}</div>` : ''}
+      ${QB_NC ? `<div class="qb-chips qb-ex" role="group" aria-label="${esc(t('qb_exam'))}">${chip(F.level !== 'c', 'data-ex="dtm"', esc(t('qb_ex_dtm')))}${chip(F.level === 'c', 'data-ex="c"', esc(t('qb_ex_c')))}</div>` : ''}
+      ${F.level !== 'c' && HAS_M.includes(F.subject) ? `<div class="qb-chips" role="group" aria-label="${esc(t('qb_level'))}">${['m', 'b'].map(l => chip(F.level === l, `data-lv="${l}"`, esc(t('qb_lv_' + l)))).join('')}</div>` : ''}
       ${langs(F.subject).length > 1 ? `<label><span>${esc(t('qb_lang'))}</span><select id="qbL"><option value="">${esc(t('qb_l_all'))}</option>${langs(F.subject).map(l => `<option value="${l}"${l === F.lang ? ' selected' : ''}>${esc(lName(l))}</option>`).join('')}</select></label>` : ''}
     </div>
     ${!P.length ? `<div class="card">${emptyState('quiz', t('qb_plan_none'))}<p class="qb-center muted">${esc(t('qb_plan_none_p'))}</p>${ADMIN ? `<p class="qb-center"><button type="button" class="btn" data-tnew>${icon('plus', 16)} ${esc(t('qb_t_new'))}</button></p>` : ''}</div>` : `
     <div class="qb-two">
-      <details class="card qb-plan"${matchMedia('(min-width: 861px)').matches ? ' open' : ''}><summary><b>${esc(t('qb_plan'))}</b><span class="qb-ready">${esc(t('qb_ready', { a: ready, b: P.length }))}</span>${F.topic ? `<span class="qb-cur">${esc(P.find(p => p.topic_id === F.topic).name)}</span>` : ''}</summary><p class="muted small">${esc(t('qb_plan_p', { n: NEED }))}</p>
+      <details class="card qb-plan"${matchMedia('(min-width: 861px)').matches ? ' open' : ''}><summary><b>${esc(t('qb_plan'))}</b><span class="qb-ready">${esc(t('qb_ready', { a: ready, b: P.length }))}</span>${F.topic ? `<span class="qb-cur">${esc(P.find(p => p.topic_id === F.topic).name)}</span>` : ''}</summary><p class="muted small">${esc(t('qb_plan_p', { n: NEED }))}</p>${F.level === 'c' ? `<p class="qb-note small">${esc(t('qb_c_plan_p'))}</p>` : ''}
         <button type="button" class="qb-pl${F.topic ? '' : ' on'}" data-t="0" aria-pressed="${!F.topic}"><b></b><span>${esc(t('qb_all_topics'))}</span></button>
         ${P.map(p => `<div class="qb-plw"><button type="button" class="qb-pl${F.topic === p.topic_id ? ' on' : ''}${p.ok >= NEED ? ' full' : ''}" data-t="${p.topic_id}" aria-pressed="${F.topic === p.topic_id}"><b>${p.pos}</b>
           <span>${esc(p.name)}${p.plan_lang && !F.lang ? ` <small class="muted">· ${esc(lName(p.plan_lang))}</small>` : ''}<i class="qb-dots" aria-hidden="true">${Array.from({ length: NEED }, (_, i) => `<i class="${i < p.ok ? 'ok' : i < p.ok + p.draft + p.fix ? 'half' : ''}"></i>`).join('')}</i>
@@ -90,7 +97,8 @@ async function viewBank() {
          ${PASS ? `<button type="button" class="btn sm ghost" id="qbPx">${icon('book', 15)} ${esc(t('qb_px_btn'))} <b>${PASS.length}</b></button>` : ''}<input type="search" id="qbQ" value="${esc(F.q)}" placeholder="${esc(t('qb_search'))}" aria-label="${esc(t('qb_search'))}"></div><div id="qbList"><div class="card skel" style="height:180px"></div></div></div>
     </div>`}`;
   const v = $('view'), set = (o) => { Object.assign(F, o); viewBank().catch(fail); };
-  if ($('qbS')) $('qbS').onchange = (e) => set({ subject: e.target.value, topic: 0, level: 'm', lang: '', q: '' });
+  if ($('qbS')) $('qbS').onchange = (e) => set({ subject: e.target.value, topic: 0, level: F.level === 'c' ? 'c' : 'm', lang: '', q: '' });
+  v.querySelectorAll('[data-ex]').forEach(b => { b.onclick = () => set({ level: b.dataset.ex === 'c' ? 'c' : 'm', topic: 0, status: 'draft' }); });
   if ($('qbL')) $('qbL').onchange = (e) => set({ lang: e.target.value });
   v.querySelectorAll('[data-lv]').forEach(b => { b.onclick = () => set({ level: b.dataset.lv, topic: 0 }); });
   v.querySelectorAll('[data-st]').forEach(b => { b.onclick = () => set({ status: b.dataset.st }); });
@@ -110,7 +118,7 @@ async function list(from) {
     (ROWS.length < total ? `<p class="qb-center"><button type="button" class="btn ghost" id="qbMore">${esc(t('qb_more'))} (${total - ROWS.length})</button></p>` : '');
   const L = $('qbList'), one = (b, k) => ROWS.find(q => q.id === +b.dataset[k]);
   if (F.status === 'nokey' && !from) { L.insertAdjacentHTML('afterbegin', '<div id="qbSolve"></div>'); solveBox().catch(() => {}); }
-  suggest(ROWS.filter(q => q.answer == null && q.status !== 'out').slice(from, from + 60)).catch(() => {});
+  suggest(ROWS.filter(q => kindOf(q) === 'abcd' && q.answer == null && q.status !== 'out').slice(from, from + 60)).catch(() => {});
   twins(ROWS.slice(from)).catch(() => {});
   L.querySelectorAll('[data-set]').forEach(b => { b.onclick = async () => {
     b.disabled = true; try { await rpc('qb_set', { p_ids: [+b.dataset.id], p_status: b.dataset.set }); toast(t('saved')); await refresh(); } catch (e) { toast(errText(e), 'err'); b.disabled = false; } }; });
@@ -192,19 +200,22 @@ async function solveBox() {
 }
 function card(q) {
   const b = (s, cls, ic, key) => `<button type="button" class="btn sm ${cls}" data-set="${s}" data-id="${q.id}">${ic ? icon(ic, 14) + ' ' : ''}${esc(t(key))}</button>`;
-  return `<article class="card qb-q ${q.status}"><p class="qb-meta"><b class="qb-id">№ ${q.id}</b><span class="qb-tag">${q.pos}. ${esc(q.topic)}</span><span class="muted small">${esc(lName(q.lang))} · ${esc(q.source === 'ai' ? t('qb_src_ai') : t('qb_src_by', { who: q.author || '—' }))}</span><span class="badge qb-st ${q.status}">${esc(t('qb_' + q.status))}</span>${q.answer == null ? `<span class="badge qb-nk">${esc(t('qb_nokey'))}</span>` : ''}<span class="qb-twb" data-tw="${q.id}"></span></p>
+  return `<article class="card qb-q ${q.status}"><p class="qb-meta"><b class="qb-id">№ ${q.id}</b><span class="qb-tag">${q.pos}. ${esc(q.topic)}</span><span class="muted small">${esc(lName(q.lang))} · ${esc(q.source === 'ai' ? t('qb_src_ai') : t('qb_src_by', { who: q.author || '—' }))}</span><span class="badge qb-st ${q.status}">${esc(t('qb_' + q.status))}</span>${!hasKey(q) ? `<span class="badge qb-nk">${esc(t('qb_nokey'))}</span>` : ''}${kindOf(q) !== 'abcd' ? `<span class="badge qb-kd">${esc(t('qb_k_' + kindOf(q)))}</span>` : ''}${q.points != null ? `<span class="badge qb-pts">${esc(t('qb_k_pts', { n: String(q.points).replace('.', ',') }))}</span>` : ''}<span class="qb-twb" data-tw="${q.id}"></span></p>
     ${q.passage_id ? `<details class="qb-px"><summary>${icon('book', 14)} ${esc(q.passage || '')}</summary><div>${text(q.passage_body)}</div></details>` : ''}
     <p class="qb-p">${text(q.prompt)}</p>${q.image ? `<img class="qb-img" src="${esc(q.image)}" alt="">` : ''}
-    <ol class="qb-o">${q.options.map((o, i) => `<li class="${i === q.answer ? 'ok' : ''}"><b>${LET[i]}</b><span>${QM.html(o)}</span>${i === q.answer ? `${icon('check', 15)}<span class="qb-sr">(${esc(t('qb_f_right'))})</span>` : ''}</li>`).join('')}</ol>
+    ${kindOf(q) === 'write' ? `<p class="qb-wk">${icon(q.key_text ? 'check' : 'alert', 15)} <b>${esc(t('qb_k_key'))}:</b> ${q.key_text ? `<span>a) ${QM.html(q.key_text.a)}</span>${q.key_text.b ? `<span>b) ${QM.html(q.key_text.b)}</span>` : ''}` : esc(t('qb_nokey'))}</p>` : ''}
+    ${kindOf(q) === 'essay' ? `<p class="qb-wk">${icon('edit', 15)} ${esc(t('qb_k_essay_p'))}</p>` : ''}
+    <ol class="qb-o${q.options.length > 4 ? ' six' : ''}"${q.options.length ? '' : ' hidden'}>${q.options.map((o, i) => `<li class="${i === q.answer ? 'ok' : ''}"><b>${LET[i]}</b><span>${QM.html(o)}</span>${i === q.answer ? `${icon('check', 15)}<span class="qb-sr">(${esc(t('qb_f_right'))})</span>` : ''}</li>`).join('')}</ol>
     ${q.solution ? `<p class="qb-sol"><b>${esc(t('qb_solution'))}:</b> ${text(q.solution)}</p>` : ''}
-    ${q.answer == null && q.status !== 'out' ? `<p class="qb-nkn">${icon('alert', 15)} ${esc(t('qb_nokey_p'))}</p><div class="qb-sg" data-sg="${q.id}"></div>` : ''}
+    ${kindOf(q) === 'abcd' && q.answer == null && q.status !== 'out' ? `<p class="qb-nkn">${icon('alert', 15)} ${esc(t('qb_nokey_p'))}</p><div class="qb-sg" data-sg="${q.id}"></div>` : ''}
     ${q.check_why ? `<div class="qb-ckw">${icon('eye', 15)}<p><b>${esc(t('qb_ck_why'))}</b> ${esc(q.check_why)}</p><button type="button" class="btn sm" data-ckd="${q.id}">${icon('check', 14)} ${esc(t('qb_ck_done'))}</button></div>` : ''}
     ${q.note ? `<p class="qb-fixn">${icon('alert', 15)} ${text(q.note)}</p>` : ''}
-    <div class="qb-a">${q.status !== 'ok' && q.answer != null ? b('ok', '', 'check', 'qb_approve') : ''}${q.status === 'draft' || q.status === 'ok' ? `<button type="button" class="btn sm ghost" data-fix="${q.id}">${esc(t('qb_tofix'))}</button>` : ''}
+    <div class="qb-a">${q.status !== 'ok' && hasKey(q) ? b('ok', '', 'check', 'qb_approve') : ''}${q.status === 'draft' || q.status === 'ok' ? `<button type="button" class="btn sm ghost" data-fix="${q.id}">${esc(t('qb_tofix'))}</button>` : ''}
       <button type="button" class="btn sm ghost" data-edit="${q.id}">${icon('edit', 14)} ${esc(t('qb_edit'))}</button>${q.status === 'out' ? b('draft', 'ghost', '', 'qb_back') : b('out', 'danger', '', 'qb_reject')}
       ${q.checker ? `<small class="muted">${esc(t('qb_checked', { who: q.checker, d: fmtDate(q.checked_at) }))}</small>` : ''}</div></article>`;
 }
 function editQ(q) {
+  if (F.level === 'c') return editC(q);
   let pic = null;   // null = leave the picture as it is
   const P = places(), ls = langs(F.subject), cur = q?.topic_id || F.topic || P[0].topic_id, lg = q?.lang || F.lang || (ls.includes('uz') ? 'uz' : ls[0]);
   const d = dlg(`<h2>${esc(t(q ? 'qb_edit' : 'qb_new'))}${q ? ` · № ${q.id}` : ''}</h2><div class="qb-f2"><label>${esc(t('qb_f_topic'))}<select name="topic">${P.map(p => `<option value="${p.topic_id}"${p.topic_id === cur ? ' selected' : ''}>${p.pos}. ${esc(p.name)}</option>`).join('')}</select></label>
@@ -232,6 +243,68 @@ function editQ(q) {
   f.nokey.onchange = () => { if (f.nokey.checked) [...d.querySelectorAll('input[name=answer]')].forEach(r => { r.checked = false; }); };
   d.querySelectorAll('input[name=answer]').forEach(r => { r.addEventListener('change', () => { f.nokey.checked = false; }); });
   if (PASS) {   // picture: '' = none; it is made small in the browser before it is sent
+    const im = d.querySelector('#qbPic'), rm = d.querySelector('[data-picrm]'), view = (v) => { im.hidden = rm.hidden = !v; if (v) im.src = v; }, set = (v) => { pic = v; view(v); };
+    view(q?.image || ''); rm.onclick = () => set('');
+    f.pic.onchange = async () => { const er = d.querySelector('.ask-err'); er.hidden = true; try { if (f.pic.files[0]) set(await qbShrink(f.pic.files[0])); } catch { er.textContent = t('qb_e_pic'); er.hidden = false; } f.pic.value = ''; };
+  }
+}
+// ===== editor for national certificate places (sql/170): the kind decides the answer part =====
+function editC(q) {
+  let pic = null;   // null = leave the picture as it is
+  const P = places(), ls = langs(F.subject), cur = q?.topic_id || F.topic || P[0].topic_id, lg = q?.lang || F.lang || (ls.includes('uz') ? 'uz' : ls[0]);
+  const posOf = (id) => (P.find(p => p.topic_id === id) || {}).pos || 1;
+  let kind = q ? kindOf(q) : defKind(posOf(cur), F.subject), keep = { o: q?.options || [], a: q?.answer, k: q?.key_text || null, nk: q ? !hasKey(q) : false };
+  const d = dlg(`<h2>${esc(t(q ? 'qb_edit' : 'qb_new'))}${q ? ` · № ${q.id}` : ''} <small class="muted">· ${esc(t('qb_ex_c'))}</small></h2><div class="qb-f2"><label>${esc(t('qb_f_topic'))}<select name="topic">${P.map(p => `<option value="${p.topic_id}"${p.topic_id === cur ? ' selected' : ''}>${p.pos}. ${esc(p.name)}</option>`).join('')}</select></label>
+      <label>${esc(t('qb_lang'))}<select name="lang">${ls.map(l => `<option value="${l}"${l === lg ? ' selected' : ''}>${esc(lName(l))}</option>`).join('')}</select></label></div>
+    <div class="qb-f2"><label>${esc(t('qb_k_kind'))}<select name="kind">${['abcd', 'match', 'write', 'essay'].map(k => `<option value="${k}"${k === kind ? ' selected' : ''}>${esc(t('qb_k_' + k))}</option>`).join('')}</select></label>
+      <label>${esc(t('qb_k_points'))}<input name="pts" inputmode="decimal" maxlength="5" placeholder="1,3" value="${q?.points == null ? '' : String(q.points).replace('.', ',')}"></label></div>
+    ${PASS ? `<label>${esc(t('qb_f_px'))}<select name="px"><option value="0">${esc(t('qb_px_none'))}</option>${PASS.map(p => `<option value="${p.id}" data-l="${p.lang}"${q?.passage_id === p.id ? ' selected' : ''}>${esc(p.title)} · ${esc(lName(p.lang))}</option>`).join('')}</select></label>` : ''}
+    <label>${esc(t('qb_f_prompt'))}<textarea name="prompt" rows="4" maxlength="2000">${esc(q?.prompt || '')}</textarea></label>
+    ${PASS ? `<div class="qb-pic"><label class="btn sm ghost">${icon('plus', 14)} ${esc(t('qb_f_pic'))}<input type="file" name="pic" accept="image/png,image/jpeg,image/webp" hidden></label><button type="button" class="btn sm ghost" data-picrm hidden>${esc(t('qb_f_pic_rm'))}</button><small class="muted">${esc(t('qb_f_pic_p'))}</small><img id="qbPic" alt="" hidden></div>` : ''}
+    <div id="qbKind"></div>
+    <label>${esc(t('qb_f_solution'))}<textarea name="sol" rows="2" maxlength="2000">${esc(q?.solution || '')}</textarea></label><p class="muted small">${esc(t('qb_f_math'))} <code>$\\frac{1}{2}$</code> <code>$\\sqrt{x}$</code> <code>$x^2$</code> <code>$a_1$</code></p><div class="qb-prev" id="qbPrev" hidden></div>${q ? `<p class="muted small">${esc(t('qb_f_recheck'))}</p>` : ''}`,
+  async (f) => {
+    if (f.prompt.value.trim().length < 3) throw t('qb_e_fields');
+    const k = f.kind.value, n = k === 'abcd' ? 4 : k === 'match' ? 6 : 0, nk = !!(f.nokey && f.nokey.checked);
+    const opts = Array.from({ length: n }, (_, i) => f['o' + i].value.trim());
+    if (n && (opts.some(o => !o) || (!nk && !f.answer.value))) throw t('qb_e_opts');
+    let key = null;
+    if (k === 'write' && !nk) { key = { a: f.ka.value.trim(), b: f.kb.value.trim() }; if (!key.a) throw t('qb_k_e_key'); if (!key.b) delete key.b; }
+    const pts = f.pts.value.trim() === '' ? null : Number(f.pts.value.replace(',', '.'));
+    if (pts !== null && !(pts >= 0.1 && pts <= 30)) throw t('qb_k_e_pts');
+    await rpc('qb_save_kind', { p_id: q ? q.id : null, p_topic: +f.topic.value, p_lang: f.lang.value, p_prompt: f.prompt.value, p_kind: k, p_options: opts,
+      p_answer: n && !nk ? +f.answer.value : null, p_key: key, p_points: pts, p_solution: f.sol.value, ...(PASS ? { p_image: pic, p_passage: +f.px.value } : {}) });
+    F.status = nk && NOKEY !== null ? 'nokey' : 'draft';
+  });
+  const f = d.querySelector('form').elements, box = d.querySelector('#qbKind');
+  // the answer part of the chosen kind; typed options and keys are kept when the kind changes
+  const save = () => {
+    const n = box.querySelectorAll('[name^=o]').length;
+    if (n) { keep.o = Array.from({ length: n }, (_, i) => f['o' + i].value); const r = box.querySelector('input[name=answer]:checked'); keep.a = r ? +r.value : null; }
+    if (f.ka) keep.k = { a: f.ka.value, b: f.kb.value };
+    if (f.nokey) keep.nk = f.nokey.checked;
+  };
+  const draw = () => {
+    const n = kind === 'abcd' ? 4 : kind === 'match' ? 6 : 0;
+    const nkBox = `<label class="qb-nkc"><input type="checkbox" name="nokey"${keep.nk ? ' checked' : ''}> ${esc(t('qb_f_nokey'))}</label><small class="muted">${esc(t('qb_f_nokey_p'))}</small>`;
+    box.innerHTML = n ? `<fieldset><legend>${esc(t('qb_f_options'))}</legend>${Array.from({ length: n }, (_, i) => `<div class="qb-fo"><input type="radio" name="answer" value="${i}" aria-label="${esc(t('qb_f_right'))}: ${LET[i]}"${keep.a === i && !keep.nk ? ' checked' : ''}><b>${LET[i]}</b><input name="o${i}" maxlength="300" aria-label="${LET[i]}" value="${esc(keep.o[i] ?? '')}"></div>`).join('')}${nkBox}</fieldset>`
+      : kind === 'write' ? `<fieldset><legend>${esc(t('qb_k_key'))}</legend><p class="muted small">${esc(t('qb_k_write_p'))}</p><div class="qb-f2"><label>${esc(t('qb_k_a'))}<input name="ka" maxlength="80" value="${esc(keep.k?.a || '')}"></label><label>${esc(t('qb_k_b'))}<input name="kb" maxlength="80" value="${esc(keep.k?.b || '')}"></label></div>${nkBox}</fieldset>`
+      : `<p class="qb-note">${icon('edit', 15)} ${esc(t('qb_k_essay_p'))}</p>`;
+    hydrateIcons(box);
+    if (f.nokey) f.nokey.onchange = () => { if (f.nokey.checked) { box.querySelectorAll('input[name=answer]').forEach(r => { r.checked = false; }); if (f.ka) { f.ka.value = ''; f.kb.value = ''; } } };
+    box.querySelectorAll('input[name=answer]').forEach(r => { r.addEventListener('change', () => { f.nokey.checked = false; }); });
+    if (f.ka) f.ka.addEventListener('input', () => { if (f.ka.value.trim()) f.nokey.checked = false; });
+  };
+  draw();
+  f.kind.onchange = () => { save(); kind = f.kind.value; draw(); show(); };
+  // a new question takes the usual kind of its place (1–32 A–D, 33–35 matching, 36–45 written)
+  f.topic.addEventListener('change', () => { if (!q && !f.prompt.value.trim()) { save(); kind = defKind(posOf(+f.topic.value), F.subject); f.kind.value = kind; draw(); show(); } });
+  const pv = d.querySelector('#qbPrev'), show = () => {
+    const os = [...box.querySelectorAll('[name^=o]')].map(x => x.value), ks = f.ka ? [f.ka.value, f.kb.value] : [], all = [f.prompt.value, ...os, ...ks, f.sol.value];
+    pv.hidden = !all.some(QM.has);
+    if (!pv.hidden) pv.innerHTML = `<p>${text(all[0])}</p>${os.length ? `<ol>${os.map((o, i) => `<li><b>${LET[i]})</b> ${QM.html(o)}</li>`).join('')}</ol>` : ''}${ks.filter(Boolean).map((k, i) => `<p>${'ab'[i]}) ${QM.html(k)}</p>`).join('')}${f.sol.value.trim() ? `<p class="muted">${text(f.sol.value)}</p>` : ''}`; };
+  d.querySelector('form').addEventListener('input', show); show();
+  if (PASS) {
     const im = d.querySelector('#qbPic'), rm = d.querySelector('[data-picrm]'), view = (v) => { im.hidden = rm.hidden = !v; if (v) im.src = v; }, set = (v) => { pic = v; view(v); };
     view(q?.image || ''); rm.onclick = () => set('');
     f.pic.onchange = async () => { const er = d.querySelector('.ask-err'); er.hidden = true; try { if (f.pic.files[0]) set(await qbShrink(f.pic.files[0])); } catch { er.textContent = t('qb_e_pic'); er.hidden = false; } f.pic.value = ''; };
@@ -271,7 +344,7 @@ function pxEdit(p) {
   }
 }
 function editT(p) {
-  const d = dlg(`<h2>${esc(t(p ? 'qb_t_edit' : 'qb_t_new'))}</h2><div class="qb-f2"><label>${esc(t('qb_t_name'))}<input name="nm" maxlength="120" value="${esc(p?.name || '')}"></label><label>${esc(t('qb_t_pos'))}<input name="pos" type="number" min="1" max="60" value="${p?.pos || Math.max(0, ...places().map(x => x.pos)) + 1}"></label></div>
+  const d = dlg(`<h2>${esc(t(p ? 'qb_t_edit' : 'qb_t_new'))}</h2><div class="qb-f2"><label>${esc(t('qb_t_name'))}<input name="nm" maxlength="120" value="${esc(p?.name || '')}"></label><label>${esc(t('qb_t_pos'))}<input name="pos" type="number" min="1" max="${F.level === 'c' ? 45 : 60}" value="${p?.pos || Math.max(0, ...places().map(x => x.pos)) + 1}"></label></div>
     ${F.subject === 'ona' && !p ? `<label>${esc(t('qb_lang'))}<select name="lg">${langs('ona').map(l => `<option value="${l}"${l === F.lang ? ' selected' : ''}>${esc(lName(l))}</option>`).join('')}</select></label>` : ''}`,
   (f) => rpc('qb_topic_save', { p_id: p ? p.topic_id : null, p_subject: F.subject, p_level: F.level, p_lang: f.lg ? f.lg.value : '', p_pos: +f.pos.value, p_name: f.nm.value }));
   if (p && !(p.draft + p.fix + p.ok + p.out)) {
