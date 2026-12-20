@@ -61,6 +61,9 @@ window.__RPCFN = {
   qb_ai_review: (a) => ({ review: a.p_action === 'undo' ? null : a.p_action }),
   qb_ai_worker_add: (a) => ({ name: a.p_name, code: 'ABCDE23456', until: '2026-12-19T12:40:00Z' }),
   qb_ai_worker_set: () => null, qb_ai_worker_off: () => null, qb_ai_command: () => 9,
+  qb_tag_stats: () => window.__ROLE === 'admin' ? [{ subject: 'ma', total: 300, auto: 20, ai: 40, ok: 0, waiting: 200, failed: 1, on_: !!window.__TAGON, model: 'qwen3.5:9b' }] : null,
+  qb_tag_add: (a) => ({ auto: 2, queued: a.p_n || 99, left: 0, model: 'qwen3.5:9b' }),
+  qb_tag_pause: (a) => { window.__TAGON = a.p_on; return a.p_on; },
   qb_ai_queue: () => 250, qb_ai_auto_set: (a) => ({ model: a.p_model, tokens: a.p_tokens }), qb_ai_digest_set: (a) => a.p_on, qb_ai_watch_set: (a) => a.p_on, qb_ai_retry_set: (a) => a.p_on, qb_ai_judge_set: (a) => ({ model: a.p_model, tokens: a.p_tokens, queued: a.p_backlog ? 7 : 0 }), qb_ai_retry: () => 6, qb_ai_cancel: () => 240,
   qb_text_counts: () => ({ ma: 3, kim: 1 }),
   qb_text_list: (a) => a.p_kind === 'fine' ? [] : [{ id: 501, lang: 'en', status: 'ok', prompt: 'Sample <b>text</b> 114. with a page number', options: ['a', 'b', 'b', 'd'], answer: 0, image: null, note: null,
@@ -227,6 +230,16 @@ with sync_playwright() as pw:
             expect(p.locator('dialog.qb-dlg input[name=sj]').count() == 2, f'{L}: subjects in the queue dialog')
             p.check('dialog.qb-dlg input[name=sj][value=fiz]'); p.select_option('dialog.qb-dlg select[name=st]', 'both'); p.fill('dialog.qb-dlg input[name=n]', '500'); dlg_ok(p)
             expect(calls(p, 'qb_ai_queue')[-1:] == [{'p_model': 'sample-model:9b', 'p_subjects': ['ma', 'fiz'], 'p_status': ['ok', 'draft'], 'p_lang': None, 'p_limit': 500, 'p_max_tokens': 12000, 'p_redo': False}], f'{L}: queue {calls(p, "qb_ai_queue")[-1:]}')
+            # topic tagging lives in the same queue card and the same "Add work" dialog
+            expect(p.locator('.qb-ai-tagq').count() == 1 and '60 / 300' in p.inner_text('.qb-ai-tagq'), f'{L}: tagging row in the queue')
+            js_click(p, '#aiTagOn'); p.wait_for_timeout(250)
+            expect(calls(p, 'qb_tag_pause')[-1:] == [{'p_on': True}], f'{L}: tagging on from the AI tab')
+            n0 = len(calls(p, 'qb_ai_queue'))
+            js_click(p, '#aiAddQ'); p.wait_for_timeout(200)
+            p.check('dialog.qb-dlg input[name=kind][value=tag]'); p.wait_for_timeout(100)
+            expect(p.locator('dialog.qb-dlg .qb-ai-only-check').first.is_hidden() and p.locator('dialog.qb-dlg .qb-ai-only-tag').is_visible(), f'{L}: tag fields shown, check fields hidden')
+            p.check('dialog.qb-dlg input[name=sj][value=fiz]'); p.select_option('dialog.qb-dlg select[name=tn]', '1000'); dlg_ok(p)
+            expect(calls(p, 'qb_tag_add')[-2:] == [{'p_subject': 'ma', 'p_n': 500}, {'p_subject': 'fiz', 'p_n': 500}] and len(calls(p, 'qb_ai_queue')) == n0, f'{L}: tag work added {calls(p, "qb_tag_add")[-2:]}')
             js_click(p, '[data-qa=none]'); p.wait_for_timeout(200); dlg_ok(p)
             expect(calls(p, 'qb_ai_retry')[-1:] == [{'p_kind': 'none', 'p_model': 'sample-model:9b', 'p_max_tokens': 20000}], f'{L}: retry {calls(p, "qb_ai_retry")[-1:]}')
             js_click(p, '[data-qa=cancel]'); p.wait_for_timeout(200); js_click(p, 'dialog.ask button[value="1"]'); p.wait_for_timeout(250)
@@ -273,7 +286,7 @@ with sync_playwright() as pw:
         expect(p.locator('#qbAa [data-aa-open]').count() == 1 and not p.locator('#qbAa a[href="ai-worker.html"]').count(), f'{lang}: a teacher gets the Home Screen card, not the phone-worker link')
         js_click(p, '#qbAa [data-aa-hide]'); p.wait_for_timeout(100)
         expect(not p.locator('#qbAa').count() and p.evaluate("localStorage.getItem('qb-aa-hide')") == '1', f'{lang}: closing the card hides it')
-        expect(not p.locator('#aiAddW, #aiAddQ, [data-wa], [data-k=agree]').count() and p.locator('.qb-ai-t tbody tr').count() == 1, f'{lang}: a teacher sees admin controls')
+        expect(not p.locator('#aiAddW, #aiAddQ, [data-wa], [data-k=agree], .qb-ai-tagq').count() and p.locator('.qb-ai-t tbody tr').count() == 1, f'{lang}: a teacher sees admin controls')
         js_click(p, '.qb-ai-c [data-rv=ok]'); p.wait_for_timeout(250)
         expect(len(calls(p, 'qb_ai_review')) == 1, f'{lang}: a teacher cannot review')
         p.screenshot(path=f'{OUT}/teacher-{lang}.png'); ctx.close()
