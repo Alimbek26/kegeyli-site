@@ -22,14 +22,14 @@ Working memory (2.3): every question is asked with the same, large context (num_
 pushed out while the model thinks (Ollama's default of 4096 did that to every answer longer than ~4000 tokens).
 Live view (2.2): while solving it tells the portal what it is doing (tokens so far, speed, the last lines written, memory):
 every second while an admin has the AI tab open, every 5 s otherwise, nothing while idle.
-Topic tagging (2.5): while the portal's tag queue is on (sql/160), jobs from qb_tag_claim are done FIRST: the model gets the question and the
+Topic tagging (2.5): while the portal's tag queue is on (sql/160), jobs from qb_tag_claim are done (2.7: setting "mix" = both | tag | check decides the share): the model gets the question and the
 numbered topics of its place and answers one number, without thinking (fast); qb_tag_finish turns the number into the topic.
 bridge_config.json (next to this file) holds this computer's password: keep it private, never put it on GitHub.
 """
 import hashlib, json, os, platform, re, secrets, shutil, sys, threading, time, urllib.error, urllib.request
 
-VERSION = "2.6"
-WHATS_NEW = "Topic tagging reads more answer forms (TOPIC 5, topic number 5) and works with models that cannot switch thinking off."   # shown in the portal's Update dialog
+VERSION = "2.7"
+WHATS_NEW = "Choose in the portal what this computer does: topic tagging, answer checks, or both in turn."   # shown in the portal's Update dialog
 UPDATE_URL = os.environ.get("BRIDGE_UPDATE_URL_FOR_TESTS") or "https://raw.githubusercontent.com/Alimbek26/kegeyli-site/main/_src/tools/ai-bridge/qb_bridge.py"   # the ONLY place updates come from
 TICK = float(os.environ.get("BRIDGE_TICK", "20"))   # seconds between talks with the portal (tests use less)
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -501,23 +501,8 @@ def sync():
                     os.replace(os.path.join(INBOX, n), os.path.join(INBOX, n + ".sent"))
             waiting = [n for n in os.listdir(INBOX) if n.endswith(".json") and not os.path.exists(os.path.join(OUTBOX, n))]
             workers = int(setting("workers") or 1)
-            tags = []
             if not STATE["paused"] and in_hours() and len(waiting) < workers * 2:
-                try:                                    # portal 160+: topic tagging first while it is switched on
-                    tags = rpc("qb_tag_claim", {"p_token": CFG["token"], "p_n": 50, "p_lease_hours": int(setting("lease_hours") or 6)}) or []
-                except urllib.error.HTTPError:          # older portal without sql/160, or a passing error: the answer check goes on
-                    tags = []
-                for j in tags:
-                    json.dump(j, open(os.path.join(INBOX, f"tag_{j['job_id']:09d}.json"), "w", encoding="utf-8"), ensure_ascii=False)
-                if tags:
-                    log(f"took {len(tags)} topic-tagging jobs")
-            if not tags and not STATE["paused"] and in_hours() and len(waiting) < workers * 2:
-                jobs = rpc("qb_ai_claim", {"p_token": CFG["token"], "p_n": int(setting("claim_batch") or 30),
-                                           "p_lease_hours": int(setting("lease_hours") or 6)}) or []
-                for j in jobs:
-                    json.dump(j, open(os.path.join(INBOX, f"job_{j['job_id']:09d}.json"), "w", encoding="utf-8"), ensure_ascii=False)
-                if jobs:
-                    log(f"took {len(jobs)} new jobs")
+                claim_work()
             open(os.path.join(HERE, "bridge_alive.txt"), "w").write(time.strftime("%Y-%m-%d %H:%M:%S") +
                 f" online {STATE['name']} paused={STATE['paused']} workers={workers} waiting={len(waiting)}")
         except urllib.error.HTTPError as e:
@@ -530,6 +515,50 @@ def sync():
         except Exception as e:
             log("portal not reachable, will retry:", str(e)[:120])
         time.sleep(TICK)
+
+
+def claim_tags(n):
+    """Topic-tagging jobs (portal sql/160+). An older portal or a passing error gives none."""
+    try:
+        tags = rpc("qb_tag_claim", {"p_token": CFG["token"], "p_n": n, "p_lease_hours": int(setting("lease_hours") or 6)}) or []
+    except urllib.error.HTTPError:
+        return []
+    for j in tags:
+        json.dump(j, open(os.path.join(INBOX, f"tag_{j['job_id']:09d}.json"), "w", encoding="utf-8"), ensure_ascii=False)
+    if tags:
+        log(f"took {len(tags)} topic-tagging jobs")
+    return tags
+
+
+def claim_checks(n):
+    jobs = rpc("qb_ai_claim", {"p_token": CFG["token"], "p_n": n, "p_lease_hours": int(setting("lease_hours") or 6)}) or []
+    for j in jobs:
+        json.dump(j, open(os.path.join(INBOX, f"job_{j['job_id']:09d}.json"), "w", encoding="utf-8"), ensure_ascii=False)
+    if jobs:
+        log(f"took {len(jobs)} new jobs")
+    return jobs
+
+
+def claim_work():
+    """2.7: the portal's setting "mix" says what this computer does.
+    tag = only topic tagging; check = only answer checks; both (default) = in turn: mix_n topic jobs, then ONE answer check, and so on.
+    When one kind has nothing waiting, the other kind is taken in full."""
+    mix = setting("mix") or "both"
+    n = int(setting("mix_n") or 20)
+    batch = int(setting("claim_batch") or 30)
+    if mix == "tag":
+        return claim_tags(50)
+    if mix == "check":
+        return claim_checks(batch)
+    if STATE.get("turn") == "check":                    # both: one answer check, then topics again
+        if claim_checks(1):
+            STATE["turn"] = "tag"
+            return True
+        return claim_tags(n) or False
+    if claim_tags(n):
+        STATE["turn"] = "check"
+        return True
+    return claim_checks(batch)
 
 
 def setup(code):
