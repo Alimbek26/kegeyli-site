@@ -530,3 +530,25 @@ html.qb-aa-standalone header.top { padding-top: env(safe-area-inset-top); }
 .qb-mz-leaf { display: flex; gap: 10px; align-items: baseline; padding: 4px 4px; line-height: 1.4; }
 .qb-mz-no { flex: none; min-width: 22px; text-align: right; color: var(--soft); font-size: 13px; font-variant-numeric: tabular-nums; }
 @media (max-width: 520px) { .qb-mz-q input { min-width: 0; width: 100%; } .qb-mz ul ul { padding-left: 10px; margin-left: 2px; } }
+/* topics: links to test places (sql/159) */
+.qb-mz-nm { flex: 1; }
+.qb-mz-tag { flex: none; font-size: 12px; font-weight: 700; padding: 1px 7px; border-radius: 999px; background: var(--brand-soft, rgba(0,120,140,.12)); color: var(--brand, #0b6e7d); font-variant-numeric: tabular-nums; }
+.qb-mz-tag.ai { background: transparent; border: 1px dashed currentColor; }
+.qb-mz-pl { list-style: none; margin: 0; padding: 0; }
+.qb-mz-p { padding: 10px 0; border-bottom: 1px solid var(--line); }
+.qb-mz-p:last-child { border-bottom: 0; }
+.qb-mz-ph { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; }
+.qb-mz-ph > span:nth-child(2) { flex: 1 1 200px; font-weight: 600; }
+.qb-mz-pn { flex: none; min-width: 40px; text-align: center; font-size: 13px; padding: 2px 8px; border-radius: 8px; background: var(--line); font-variant-numeric: tabular-nums; }
+.qb-mz-pa { display: flex; gap: 6px; flex-wrap: wrap; }
+.qb-mz-cs { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; padding-left: 50px; }
+.qb-mz-c { display: inline-flex; align-items: center; gap: 6px; padding: 3px 4px 3px 10px; border-radius: 999px; border: 1px solid var(--line); font-size: 14px; line-height: 1.3; }
+.qb-mz-c.ai { border-style: dashed; border-color: var(--amber, #c98a00); }
+.qb-mz-c small { color: var(--amber, #c98a00); font-weight: 700; text-transform: lowercase; }
+.qb-mz-c button { border: 0; background: none; cursor: pointer; font-size: 17px; line-height: 1; padding: 2px 6px; border-radius: 999px; color: var(--soft); }
+.qb-mz-c button:hover { background: var(--line); color: inherit; }
+.qb-mz-pick { list-style: none; margin: 10px 0 0; padding: 0; max-height: 52vh; overflow: auto; }
+.qb-mz-pick button { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; width: 100%; text-align: left; border: 0; background: none; padding: 8px 6px; border-radius: 8px; cursor: pointer; font: inherit; color: inherit; }
+.qb-mz-pick button:hover { background: var(--line); }
+#mzAq { width: 100%; }
+@media (max-width: 520px) { .qb-mz-cs { padding-left: 0; } }

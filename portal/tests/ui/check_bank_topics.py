@@ -21,8 +21,13 @@ window.__RPCFN = {
   qb_access: () => window.__ROLE === 'admin' ? SJ.map(s => ({ subject: s, lang: '' })) : window.__SUBJ || [],
   qb_overview: () => [], qb_list: () => [],
   qb_mz_counts: () => [{ subject: 'ma', sections: 5, topics: 11 }],
-  qb_mz_list: (a) => a.p_subject === 'ma' ? window.__TREE : []
-};"""
+  qb_mz_list: (a) => a.p_subject === 'ma' ? window.__TREE : [],
+  qb_mz_places: (a) => a.p_subject === 'ma' ? [{ topic_id: 7, level: 'm', pos: 1, place: 'Place <i>one</i>', lang: '' }, { topic_id: 8, level: 'b', pos: 12, place: 'Place two', lang: '' }] : [],
+  qb_mz_links: (a) => a.p_subject === 'ma' ? window.__LINKS : [],
+  qb_mz_link_confirm: (a) => { window.__LINKS.forEach(l => { if (l.topic_id === a.p_topic) l.status = 'ok'; }); return 2; },
+  qb_mz_link_set: (a) => { if (a.p_on) window.__LINKS.push({ topic_id: a.p_topic, level: 'b', pos: 12, place: 'Place two', mz_id: a.p_mz, status: 'ok' }); else window.__LINKS = window.__LINKS.filter(l => !(l.topic_id === a.p_topic && l.mz_id === a.p_mz)); return true; }
+};
+window.__LINKS = [{ topic_id: 7, level: 'm', pos: 1, place: 'Place one', mz_id: 3, status: 'ai' }, { topic_id: 7, level: 'm', pos: 1, place: 'Place one', mz_id: 4, status: 'ai' }];"""
 FAKE = open(os.path.join(HERE, 'fake-supabase.js'), encoding='utf-8').read()
 DATA = {'notifications': [], 'student_accounts': [{'id': '00000000-0000-0000-0000-0000000000c3', 'full_name': 'Ustazova Zarina', 'role': 'teacher'}]}
 problems = []
@@ -81,6 +86,22 @@ with sync_playwright() as pw:
             p.screenshot(path=f'{OUT}/none-{lang}-{width}.png')
             p.fill('#mzQ', ''); p.wait_for_timeout(150); expect(p.locator('.qb-mz-node:not([hidden])').count() == 6, f'{L}: clearing the search')
             check(p, errs, f'search {L}')
+            p.click('[data-all="1"]'); p.wait_for_timeout(100)
+            expect(p.locator('.qb-mz-tag.ai').count() == 2, f'{L}: place tags in the tree ({p.locator(".qb-mz-tag").count()})')
+            p.click('[data-mode=places]'); p.wait_for_timeout(300); check(p, errs, f'places {L}')
+            expect(p.locator('.qb-mz-p').count() == 2 and p.locator('.qb-mz-c.ai').count() == 2 and p.locator('[data-ok]').count() == 1, f'{L}: places view {p.locator(".qb-mz-p").count()} / {p.locator(".qb-mz-c").count()}')
+            expect('<i>one</i>' in p.inner_text('.qb-mz-pl'), f'{L}: place name not escaped')
+            p.screenshot(path=f'{OUT}/places-{lang}-{width}.png', full_page=True)
+            p.click('[data-ok="7"]'); p.wait_for_timeout(300)
+            expect(calls(p, 'qb_mz_link_confirm')[-1:] == [{'p_topic': 7}] and p.locator('.qb-mz-c.ai').count() == 0 and p.locator('.qb-mz-c').count() == 2, f'{L}: confirm')
+            p.click('[data-rm="7:4"]'); p.wait_for_timeout(300)
+            expect(calls(p, 'qb_mz_link_set')[-1:] == [{'p_topic': 7, 'p_mz': 4, 'p_on': False}] and p.locator('.qb-mz-c').count() == 1, f'{L}: remove')
+            p.click('[data-add="8"]'); p.wait_for_timeout(200); p.fill('#mzAq', 'zebra'); p.wait_for_timeout(150)
+            expect(p.locator('[data-pick]').count() == 1, f'{L}: add dialog search ({p.locator("[data-pick]").count()})')
+            p.screenshot(path=f'{OUT}/add-{lang}-{width}.png')
+            p.click('[data-pick]'); p.wait_for_timeout(300); check(p, errs, f'added {L}')
+            expect(calls(p, 'qb_mz_link_set')[-1:] == [{'p_topic': 8, 'p_mz': 4, 'p_on': True}] and p.locator('.qb-mz-c').count() == 2 and not p.locator('dialog[open]').count(), f'{L}: add')
+            p.click('[data-mode=tree]'); p.wait_for_timeout(300)
             p.select_option('#mzS', 'fiz'); p.wait_for_timeout(300); check(p, errs, f'empty {L}')
             expect(p.locator('.qb-mz-leaf').count() == 0 and p.locator('.empty, [class*=empty]').count() >= 1, f'{L}: subject without topics')
             expect(calls(p, 'qb_mz_list')[-1] == {'p_subject': 'fiz'}, f'{L}: list call {calls(p, "qb_mz_list")[-1:]}')
