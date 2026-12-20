@@ -56,7 +56,11 @@ async function load() {
   }
 }
 document.addEventListener('click', async (e) => {
-  const c = e.target.closest('[data-c]'); if (c) { AT = c.dataset.c; history.replaceState(null, '', '#' + encodeURIComponent(CLS.find(x => x.id === AT).name)); return load(); }
+  const c = e.target.closest('[data-c]');
+  if (c) {   // class ids are numbers (bigint), the button keeps them as text
+    const k = CLS.find(x => String(x.id) === c.dataset.c); if (!k) return;
+    AT = k.id; history.replaceState(null, '', '#' + encodeURIComponent(k.name)); return load();
+  }
   const cls = () => CLS.find(x => x.id === AT)?.name || '';
   if (e.target.closest('[data-all]')) return window.PARCL?.open(ROWS, cls(), load);
   const one = e.target.closest('[data-one]');
