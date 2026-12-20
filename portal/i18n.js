@@ -522,6 +522,7 @@ const TR = {
   nav_g_student: L('Oqıwshı', 'Students', 'O‘quvchi', 'Ученики'),
   nav_g_uni: L('Másláhát hám universitetler', 'Counselling & universities', 'Maslahat va universitetlar', 'Профориентация и вузы'),
   nav_g_exam: L('Imtixanlar', 'Exams', 'Imtihonlar', 'Экзамены'),
+  dhb_title: L('Meniń bólimlerim', 'My sections', 'Bo‘limlarim', 'Мои разделы'),   // dashboard card dash-hubs.js
   nav_g_talk: L('Baylanıs', 'Communication', 'Muloqot', 'Общение'),
   nav_g_manage: L('Basqarıw', 'Management', 'Boshqaruv', 'Управление'),
   nav_g_apps: L('Telefon qosımshaları', 'Phone apps', 'Telefon ilovalari', 'Приложения для телефона'),

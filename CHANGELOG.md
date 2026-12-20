@@ -2,6 +2,14 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-20 (42): Dashboard card "My sections"
+**Not live yet: waiting for the owner's approval.** No SQL.
+- Step 2 of the portal plan: under today's lessons and homework, every account now sees its menu groups as coloured tiles (Learning, Exams, Counselling & universities, …), each with its pages one tap away. Numbers of waiting work show on the pages and on the tile.
+- Built only from the links already in the menu, so each role sees exactly what its menu has (orders and question bank appear for the teachers who have them).
+- Files: `portal/dash-hubs.js` (new, `DHB`, prefix `dhb-`), `portal/dashboard.html` (`#hubCard`), `portal/dash-today.css` (styles), `portal/i18n.js` (`dhb_title`), `?v=` of i18n.js bumped on every portal page.
+- **How to check:** open the dashboard as a teacher, a student and an admin: the "My sections" card shows the same groups as that person's menu.
+  Test: `python3 portal/tests/ui/check_pages.py` (dashboard screenshots).
+
 ## 2026-12-20 (41): Question bank: "Needs checking" chip
 **Live since 20 Dec 2026** (sql/157 run; 27 questions marked: 25 Law keys of medium confidence, 2 History).
 - Some imported questions are live (or drafts) with a key that is very likely right but rests on one point a subject teacher should confirm (an article of a code, a date, an unconfirmed quote). Such a question now carries a short **"What to check"** line, apart from its source note.
@@ -10,6 +18,7 @@ Newest first. Each entry: what changed, and how to check it yourself.
 - Files: `portal/sql/157-qb-needs-check.sql` (column `qb_questions.check_why`, trigger `qb_check_clear`, `qb_check_count()`, `qb_check_list()`, `qb_check_done()`; replaces nothing), `bank.js` (`CHECK`, chip `data-st="check"`, box `.qb-ckw`), `bank-i18n.js` (`qb_ck_*`), `bank.css`, versions in bank.html/dtm.html/student.html, test in `portal/tests/ui/check_bank.py`.
 - **How to check:** Question bank → Law (Huquq) → "Needs checking": the questions with a reason are listed; press "Checked" on one: it leaves the list and the number goes down by one.
   Tests: `python3 portal/tests/ui/check_bank.py`.
+
 
 ## 2026-12-20 (40): Portal menu: Exams group and Counselling & universities group
 **Live since 20 Dec 2026** (no SQL; the owner approved merging).

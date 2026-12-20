@@ -52,3 +52,19 @@
 .ngr-lo { background: light-dark(#fde6e4, #3a1916); color: light-dark(#a32c22, #f3a39b); }
 .ngr-s { flex: 1; min-width: 0; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ngr-src { margin: 10px 0 0; }
+
+/* Dashboard "My sections" (dash-hubs.js, prefix dhb-): one tile per menu group, colour from [data-g] in style.css */
+.dhb-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px; }
+.dhb-tile { border: 1px solid var(--line); border-radius: 14px; padding: 12px 12px 8px;
+  background: color-mix(in srgb, var(--g-ink, #888) 5%, var(--card)); border-top: 3px solid var(--g-ink, var(--line)); }
+.dhb-tile h3 { display: flex; align-items: center; gap: 9px; margin: 0 0 6px; font-size: 15px; }
+.dhb-tile h3 > span { flex: 1; }
+.dhb-gi { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 9px; flex: none;
+  color: var(--g-ink, var(--teal)); background: color-mix(in srgb, var(--g-ink, #888) 15%, transparent); }
+.dhb-tile ul { list-style: none; margin: 0; padding: 0; }
+.dhb-tile li a { display: flex; align-items: center; gap: 9px; padding: 7px 6px; border-radius: 9px; text-decoration: none; color: var(--ink); font-size: 14px; }
+.dhb-tile li a:hover, .dhb-tile li a:focus-visible { background: color-mix(in srgb, var(--g-ink, #888) 12%, transparent); }
+.dhb-tile li a > svg { width: 17px; height: 17px; flex: none; color: var(--g-ink, var(--muted)); }
+.dhb-tile li a > span { flex: 1; min-width: 0; }
+.dhb-n, .dhb-k { min-width: 22px; padding: 1px 7px; border-radius: 999px; font-size: 12px; text-align: center; color: #fff; background: var(--red, #d33); }
+@media (max-width: 560px) { .dhb-grid { grid-template-columns: 1fr 1fr; gap: 8px; } .dhb-tile { padding: 10px 8px 6px; } .dhb-tile li a { padding: 8px 4px; font-size: 13px; } }
