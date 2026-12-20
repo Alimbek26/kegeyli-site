@@ -8,6 +8,24 @@ const drawChatN = () => document.querySelectorAll('.chat-n').forEach(b => { b.hi
 const SUPABASE_URL = 'https://giktgjvhfsijthmogjna.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_55v3uGbSlNkHDqIPPPzdPw_qrMfp_tp';
 
+/* ---------- Thin loading bar at the top while the database answers (design round 3) ----------
+   Installed before createClient, because supabase-js keeps the fetch it finds at that moment. */
+(function () {
+  if (typeof window === 'undefined' || !window.fetch || window.__kqLoadBar) return;
+  window.__kqLoadBar = true;
+  let busy = 0, tm = null, bar = null;
+  const show = () => { bar = bar || document.body.appendChild(Object.assign(document.createElement('div'), { className: 'kq-load', role: 'progressbar' })); bar.classList.add('on'); };
+  const hide = () => { clearTimeout(tm); tm = null; if (bar) bar.classList.remove('on'); };
+  const f0 = window.fetch;
+  window.fetch = function (input, init) {
+    const url = String(input && input.url || input || '');
+    if (!/supabase\.co|\/rest\/v1\/|\/functions\/v1\//.test(url) || /realtime/.test(url)) return f0.apply(this, arguments);
+    busy++; if (!tm && !(bar && bar.classList.contains('on'))) tm = setTimeout(show, 250);
+    const done = () => { busy = Math.max(0, busy - 1); if (!busy) hide(); };
+    return f0.apply(this, arguments).then((r) => { done(); return r; }, (e) => { done(); throw e; });
+  };
+})();
+
 const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
 const STATUS_LABELS = {
@@ -158,8 +176,20 @@ const ICONS = {
   article: '<path d="M4 4h16v16H4zM8 8h8M8 12h8M8 16h5"/>',
   bell: '<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>',
   chevDown: '<path d="m6 9 6 6 6-6"/>',
+  chevLeft: '<path d="m15 18-6-6 6-6"/>',
+  chevRight: '<path d="m9 18 6-6-6-6"/>',
   tool: '<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.8-3.8a6 6 0 0 1-7.9 7.9l-6.9 6.9a2.1 2.1 0 0 1-3-3l6.9-6.9a6 6 0 0 1 7.9-7.9z"/>',
-  idcard: '<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2"/><path d="M6 16c.6-1.4 1.7-2 3-2s2.4.6 3 2M14 10h4M14 13h3"/>'
+  idcard: '<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2"/><path d="M6 16c.6-1.4 1.7-2 3-2s2.4.6 3 2M14 10h4M14 13h3"/>',
+  sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+  moon: '<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>',
+  cloud: '<path d="M17.5 19H8a5 5 0 1 1 1-9.9A6 6 0 0 1 20.6 12 3.5 3.5 0 0 1 17.5 19z"/>',
+  cloudSun: '<path d="M12 2v2M4.9 4.9l1.4 1.4M2 12h2M19.1 4.9l-1.4 1.4"/><path d="M15.9 8.6A4 4 0 0 0 8.2 10"/><path d="M17 20H9a4 4 0 1 1 .9-7.9A5 5 0 0 1 19.7 15 2.5 2.5 0 0 1 17 20z"/>',
+  rain: '<path d="M17.5 15H8a5 5 0 1 1 1-9.9A6 6 0 0 1 20.6 8 3.5 3.5 0 0 1 17.5 15z"/><path d="M8 18l-1 3M12 18l-1 3M16 18l-1 3"/>',
+  snow: '<path d="M17.5 15H8a5 5 0 1 1 1-9.9A6 6 0 0 1 20.6 8 3.5 3.5 0 0 1 17.5 15z"/><path d="M8 19h.01M12 19h.01M16 19h.01M10 22h.01M14 22h.01"/>',
+  fog: '<path d="M4 10h16M4 14h16M6 18h12M7 6h10"/>',
+  storm: '<path d="M17.5 15H8a5 5 0 1 1 1-9.9A6 6 0 0 1 20.6 8 3.5 3.5 0 0 1 17.5 15z"/><path d="m13 14-3 4h4l-3 4"/>',
+  help: '<circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h.01"/>',
+  table: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 10v10M15 10v10"/>'
 };
 function icon(name, size = 20) {
   return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[name] || ''}</svg>`;
@@ -180,8 +210,16 @@ function greeting() {
   const h = new Date().getHours();
   return t(h < 12 ? 'good_morning' : h < 18 ? 'good_afternoon' : 'good_evening');
 }
-function emptyState(iconName, text) {
-  return `<div class="empty"><div class="ic">${icon(iconName, 24)}</div>${esc(text)}</div>`;
+// Friendly empty box: a soft picture, the text, and (optional) a hint line and one button {hint, href, label}
+function emptyState(iconName, text, o = {}) {
+  return `<div class="empty"><div class="ic">${icon(iconName, 26)}</div><p class="empty-t">${esc(text)}</p>` +
+    (o.hint ? `<p class="empty-h">${esc(o.hint)}</p>` : '') +
+    (o.href && o.label ? `<a class="btn ghost sm" href="${esc(o.href)}">${esc(o.label)}</a>` : '') + '</div>';
+}
+// Grey placeholder lines while something loads: skel(3) = three rows of different lengths
+function skel(n = 3, h = 18) {
+  return '<div class="skel-list" aria-busy="true" aria-label="' + esc(t('loading')) + '">' +
+    Array.from({ length: n }, (_, i) => `<div class="skel" style="height:${h}px;width:${[92, 76, 84, 64, 88][i % 5]}%"></div>`).join('') + '</div>';
 }
 function toast(msg, type = 'ok') {
   let box = document.getElementById('toasts');
@@ -313,6 +351,9 @@ function fillUser(profile, user) {
       ${profile.role === 'admin' ? `<a href="teacher.html">${icon('idcard', 17)} ${esc(t('my_staff_page'))}</a>` : ''}
       <a href="profile.html#certificates">${icon('award', 17)} ${esc(t('my_certificates'))}</a>
       <a href="profile.html#security">${icon('key', 17)} ${esc(t('password'))}</a>` : ''}
+      <a href="help.html">${icon('help', 17)} ${esc(t('hlp_title'))}</a>
+      <button type="button" class="thm-mi"></button>
+      <button type="button" class="thm-auto" data-theme-auto${themeSaved() ? '' : ' hidden'}>${icon('sun', 17)} ${esc(t('thm_auto'))}</button>
       <button type="button" onclick="logout()">${icon('logout', 17)} ${esc(t('logout'))}</button>
     </div>`;
   av.replaceWith(wrap);
@@ -527,8 +568,10 @@ function navHtml(active, profile) {
   if (FEATURES.lessons) items.push(['learn.html', 'play', 'lessons']);
   if (FEATURES.forum) items.push(['forum.html', 'chats', 'forum']);
   if (member && FEATURES.chat) items.push(['chat.html', 'chat', 'ch_title']);   // student chat (sql/40)
+  if (member) items.push(['timetable.html', 'clock', 'tw_title'], ['calendar.html', 'calendar', 'kc_title']);   // design round 3: week timetable + school calendar (no SQL)
   if (member) items.push(['teachers.html', 'grad', 'te_title']);
   if (member) items.push(['workers.html', 'tool', 'wk_menu']);   // technical staff (sql/17)
+  if (member) items.push(['help.html', 'help', 'hlp_title']);
   if (staff) items.push(['files.html', 'upload', 'fl_title']);
   if (staff) items.push(['admin.html', 'shield', 'admin']);
   if (staff) items.push(...APP_LINKS(profile));
@@ -606,7 +649,8 @@ function teacherNav() {
   if (FEATURES.lessons) items.push(['learn.html', 'play', 'lessons']);
   if (FEATURES.forum) items.push(['forum.html', 'chats', 'forum']);
   if (FEATURES.chat) items.push(['chat.html', 'chat', 'ch_title']);
-  items.push(['teachers.html', 'grad', 'te_title'], ['workers.html', 'tool', 'wk_menu'], ['files.html', 'upload', 'fl_title']);
+  items.push(['timetable.html', 'clock', 'tw_title'], ['calendar.html', 'calendar', 'kc_title']);
+  items.push(['teachers.html', 'grad', 'te_title'], ['workers.html', 'tool', 'wk_menu'], ['help.html', 'help', 'hlp_title'], ['files.html', 'upload', 'fl_title']);
   items.push(...APP_LINKS({ role: 'teacher' }));
   return pinFirst(items, { role: 'teacher' });
 }
@@ -626,7 +670,7 @@ const NAV_GROUPS = [
   ['nav_g_uni', 'globe', ['universities.html', 'letters.html']],
   ['nav_g_care', 'heart', ['psych.html', 'counsel.html']],
   ['nav_g_talk', 'chats', ['chat.html', 'forum.html', 'blog.html', 'articles.html']],
-  ['nav_g_school', 'grad', ['teachers.html', 'workers.html']],
+  ['nav_g_school', 'grad', ['timetable.html', 'calendar.html', 'teachers.html', 'workers.html', 'help.html']],
   ['nav_g_work', 'check', ['tasks.html', 'reports.html', 'observe.html', 'seminars.html', 'pedkenes.html']],
   ['nav_g_office', 'stamp', ['orders.html', 'spravka.html', 'admission.html']],
   ['nav_g_manage', 'shield', ['files.html', 'storage.html', 'admin.html']],
@@ -636,6 +680,7 @@ const NAV_GROUPS = [
 const NAV_PAIRS = [
   ['nav_certs', 'award', [['certs.html', 'nav_ct_sub'], ['cert-desk.html', 'nav_cd_sub']]],
   ['nav_people', 'users', [['teachers.html', 'te_title'], ['workers.html', 'wk_menu']]],
+  ['nav_day', 'clock', [['timetable.html', 'tw_title'], ['calendar.html', 'kc_title']]],
   ['nav_writing', 'edit', [['blog.html', 'bl_title'], ['articles.html', 'ax_title']]],
   ['nav_support', 'heart', [['psych.html', 'py_title'], ['counsel.html', 'cs_title']]]
 ];
@@ -828,7 +873,7 @@ function pageNavKey(p) {
   const f = (location.pathname.split('/').pop() || 'dashboard.html').replace('.html', '');
   return ({ dashboard: 'dashboard', tasks: 'tk_title', reports: 'rp_title', report: 'rp_title', students: 'students',
     student: isStaff(p) ? 'students' : 'sp_my', forum: 'forum', teachers: 'te_title', teacher: 'te_title', workers: 'wk_menu',
-    worker: 'wk_menu', files: 'fl_title', admin: 'admin', learn: 'lessons', universities: 'un_title', letters: 'lt_title', certs: 'ct_title', library: 'lb_title', psych: 'py_title', observe: 'ob_title', tests: 'tp_title', bank: 'qb_title', pedkenes: 'pk_title', orders: 'or_title', spravka: 'spv_title', admission: 'ik_title', seminars: 'sem_title', parents: 'par_menu' })[f] || '';
+    worker: 'wk_menu', files: 'fl_title', admin: 'admin', learn: 'lessons', universities: 'un_title', letters: 'lt_title', certs: 'ct_title', library: 'lb_title', psych: 'py_title', observe: 'ob_title', tests: 'tp_title', bank: 'qb_title', pedkenes: 'pk_title', orders: 'or_title', spravka: 'spv_title', admission: 'ik_title', seminars: 'sem_title', parents: 'par_menu', timetable: 'tw_title', calendar: 'kc_title', help: 'hlp_title' })[f] || '';
 }
 (function instantHeader() {
   const nav = document.getElementById('nav');
@@ -858,6 +903,7 @@ function headerTools(p) {
     box.insertAdjacentHTML('beforeend', `<a class="iconbtn chat-btn${on ? ' on' : ''}" href="chat.html" aria-label="${esc(t('ch_title'))}" title="${esc(t('ch_title'))}"${on ? ' aria-current="page"' : ''}>${icon('chat', 19)}<b class="chat-n" hidden></b></a>`);
     chatUnread();
   }
+  if (!box.querySelector('.thm-btn')) box.insertAdjacentHTML('beforeend', `<button type="button" class="iconbtn thm-btn"></button>`), drawThemeBtn();
   if (!box.querySelector('.bell')) {
     box.insertAdjacentHTML('beforeend', `<div class="bell-wrap"><button type="button" class="iconbtn bell" aria-haspopup="true" aria-expanded="false" aria-label="${esc(t('tk_notifs'))}" title="${esc(t('tk_notifs'))}">${icon('bell', 19)}<b class="bell-n" hidden></b></button>
       <div class="menu-pop bell-pop" hidden></div></div>`);
@@ -1250,3 +1296,61 @@ function keepDraft(key, ids, anchor) {
 
 // Parent links on the login and registration pages: shown only while parent accounts are on (sql/147)
 if (FEATURES.parents) document.querySelectorAll('[data-parents]').forEach(el => { el.hidden = false; });
+// Guest way in (teachers of other schools, dtm.html, sql/116): shown while the question bank is on
+if (FEATURES.bank) document.querySelectorAll('[data-guests]').forEach(el => { el.hidden = false; });
+
+/* ---------- Light / dark mode (design round 3) ----------
+   The look follows the device until somebody presses the moon/sun button in the header; the choice is kept in
+   localStorage 'kq-theme' (light | dark) and set on <html data-theme> by a one-line script in the <head> of every page,
+   so the page never flashes the wrong colours. All colours use light-dark(), which follows color-scheme. */
+function themeSaved() { try { const v = localStorage.getItem('kq-theme'); return v === 'light' || v === 'dark' ? v : ''; } catch (e) { return ''; } }
+function themeNow() {
+  const v = document.documentElement.dataset.theme;
+  return v === 'light' || v === 'dark' ? v : (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+}
+function setTheme(v) {
+  try { v ? localStorage.setItem('kq-theme', v) : localStorage.removeItem('kq-theme'); } catch (e) { /* private mode */ }
+  document.documentElement.dataset.theme = v || '';
+  drawThemeBtn();
+}
+function drawThemeBtn() {
+  const dark = themeNow() === 'dark', lab = t(dark ? 'thm_light' : 'thm_dark');
+  document.querySelectorAll('.thm-btn').forEach(b => { b.innerHTML = icon(dark ? 'sun' : 'moon', 19); b.title = lab; b.setAttribute('aria-label', lab); });
+  document.querySelectorAll('.thm-mi').forEach(b => { b.innerHTML = `${icon(dark ? 'sun' : 'moon', 17)} ${esc(lab)}`; });   // phones: in the avatar menu
+  document.querySelectorAll('[data-theme-auto]').forEach(b => { b.hidden = !themeSaved(); });
+}
+document.addEventListener('click', (e) => {
+  if (e.target.closest('.thm-btn, .thm-mi')) { document.documentElement.classList.add('thm-swap'); setTheme(themeNow() === 'dark' ? 'light' : 'dark'); setTimeout(() => document.documentElement.classList.remove('thm-swap'), 400); }
+  else if (e.target.closest('[data-theme-auto]')) setTheme('');
+});
+try { matchMedia('(prefers-color-scheme: dark)').addEventListener('change', drawThemeBtn); } catch (e) { /* old browser */ }
+
+/* ---------- Wide tables become cards on phones (design round 3) ----------
+   A table with a header row that does not fit the screen (≤ 640 px) gets class kq-tc: every row is drawn as a card and
+   each cell shows its column name (data-label, taken from the header). Tables with class no-cards are left alone. */
+function tableCards(root = document) {
+  const narrow = innerWidth <= 640;
+  root.querySelectorAll('table').forEach(tb => {
+    if (tb.classList.contains('no-cards') || tb.closest('.no-cards')) return;
+    const heads = [...tb.querySelectorAll(':scope > thead > tr:last-child > th')].map(th => th.textContent.trim());
+    if (heads.length < 3) return;
+    if (!narrow) { tb.classList.remove('kq-tc'); return; }
+    if (tb.classList.contains('kq-tc')) { label(tb, heads); return; }
+    const box = tb.parentElement; if (!box) return;
+    if (tb.scrollWidth > box.clientWidth + 4 || tb.offsetWidth > innerWidth) { label(tb, heads); tb.classList.add('kq-tc'); }
+  });
+  function label(tb, heads) {
+    tb.querySelectorAll(':scope > tbody > tr').forEach(tr => {
+      let i = 0;
+      [...tr.children].forEach(td => { if (!td.hasAttribute('data-label') && heads[i]) td.setAttribute('data-label', heads[i]); i += +td.colSpan || 1; });
+    });
+  }
+}
+(function () {
+  if (typeof document === 'undefined' || typeof MutationObserver === 'undefined') return;
+  let tm = null;
+  const run = () => { clearTimeout(tm); tm = setTimeout(() => tableCards(), 180); };
+  addEventListener('resize', run);
+  const start = () => { new MutationObserver((m) => { if (innerWidth <= 640 || document.querySelector('table.kq-tc')) { if (m.some(x => x.target.closest && !x.target.closest('.kq-load'))) run(); } }).observe(document.body, { childList: true, subtree: true }); run(); };
+  if (document.body) start(); else addEventListener('DOMContentLoaded', start);
+})();

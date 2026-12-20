@@ -2,6 +2,15 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-20 (31): Portal design round 3: dark mode switch, welcome strip, new Timetable / School calendar / Help pages, guest way in
+- **Dark mode switch**: moon/sun button in the top bar (screens wider than 900 px) and a line in the profile menu on phones and tablets. The choice is kept per device (localStorage `kq-theme`, `html[data-theme]`); "Colours: follow my device" in the profile menu brings back the automatic mode. A tiny script in the `<head>` of every portal page sets the theme before the page is drawn (no white flash). Dark styles that used `prefers-color-scheme` now also follow the switch.
+- **Welcome strip** on the dashboard (`portal/dash-welcome.js`, `WST`, test `tests/unit/welcome_test.js`): term and week (or holiday), weather in Kegeyli (Open-Meteo, no key, kept 30 min in sessionStorage `kq-wx`) and the next bell / next school day. Brighter top of the dashboard.
+- **Look**: one card style (heading icon tile), friendly empty states (`emptyState(icon, text, {hint, href, label})`), loading shimmer (`skel()`), a thin loading bar at the top while the database answers, and wide tables on phones turn into cards (`tableCards`; add class `no-cards` to keep a table as it is).
+- **New pages** (no SQL, group "School" → "School day"): `timetable.html` (week grid per class or teacher, day chips on phones, change days, weeks ahead/back), `calendar.html` (school year ribbon, month grid with terms, holidays, days off and school events from `events_public()`, "Coming up" list), `help.html` (short answers per role with search; answers live in `QA` in help.js: keep them true when a page changes).
+- **Guest way in**: login page line and registration choice "Guest: teacher of another school" open `dtm.html` (the DTM tests for other schools; `#signup` opens the sign-up form). Shown while `FEATURES.bank` is on (`[data-guests]`).
+- Versions: config.js, i18n.js, style.css and the changed css at `?v=20261220ds`.
+- **How to check:** open the portal on a computer, press the moon next to the bell: everything turns dark, open another page: it stays dark; press the sun to go back. On the dashboard the strip under your name shows term, weather and the next bell. Open School → Timetable, School calendar and Help from the menu. On a phone open the student list: rows become cards. Log out: under the login form there is "Teacher of another school?", and the registration page has "Guest" next to "Parent".
+
 ## 2026-12-20 (30): Parents page: switching class works again
 - On portal/parents.html a press on another class did nothing: class ids are numbers in the database, but the button keeps them as text, so the class was not found (JS error). Fixed in `parents.js` (`?v=20261220pf`); `check_pages.py` now presses a second class.
 - **How to check:** open Students → Parents, press another class: it turns dark, the list below shows that class and the address ends with its name.
