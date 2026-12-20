@@ -55,7 +55,7 @@ RPC = r"""
     cp_team_list: () => [
       { id: 'a1', name: 'Mısal Admin', email: 'a@x', me: true, tools: null, mfa: true, last_in: iso(HR) },
       { id: 'a2', name: 'Orınbasar Mısal', email: 'b@x', me: false, tools: ['storage', 'errors'], mfa: false, last_in: iso(D) },
-      { id: 'a3', name: 'Ekinshi Admin', email: 'c@x', me: false, tools: null, mfa: true, last_in: null }],
+      { id: 'a3', name: 'Ekinshi Admin', email: 'c@x', me: false, tools: null, mfa: true, tg: true, last_in: null }],
     cp_team_set: (a) => (C.team = (C.team || []).concat([[a.p_id, a.p_tools]]), null),
     cp_team_mfa_reset: (a) => (C.reset = a.p_id, 1),
     cp_mfa_set: (a) => (C.mfa = a.p_on, []),
@@ -64,7 +64,7 @@ RPC = r"""
     sd_home: () => ({ now: iso(0), limits: {}, latest: {}, history: [] }),
     sd_cleanup_info: () => [],
   };
-  C.me = window.__ME === null ? null : Object.assign({ tools: ['storage', 'jobs', 'backups', 'errors', 'notices', 'changes', 'alerts', 'team'], mfa_required: false, aal: 'aal2',
+  C.me = window.__ME === null ? null : Object.assign({ tools: ['storage', 'jobs', 'backups', 'errors', 'notices', 'changes', 'alerts', 'team'], mfa_required: false, aal: 'aal2', tg: true, tg_step: false,
     alerts: { site: true, backup: true, storage: true, oracle: true, jobs: true, telegram: true, journal: false } }, window.__ME || {});
   const home = F.cp_home; F.cp_home = (a) => { const r = home(a); if (r && !r.__error && C.me) r.me = C.me; return r; };
   window.__RPCFN = Object.fromEntries(Object.entries(F).map(([k, f]) => [k, (a) => { C.sent.push(k); return f(a || {}); }]));
@@ -203,13 +203,14 @@ with sync_playwright() as pw:
     p.click('[data-id="a3"] .cpn-all'); p.wait_for_timeout(250)
     ok(p.evaluate('window.__CP.team')[-1][0] == 'a3' and len(p.evaluate('window.__CP.team')[-1][1]) == 8 and p.is_visible('[data-id="a3"] .cpn-tools'), '"Every tool" off shows the list and saves it')
     ok(p.locator('[data-id="a2"] [data-reset]').count() == 0, 'no Reset code for someone without a code')
+    ok('No second step' in p.inner_text('[data-id="a2"]') and 'Telegram' in p.inner_text('[data-id="a3"]'), 'team cards show code app / Telegram / neither')
     p.click('[data-id="a3"] [data-reset]'); p.wait_for_timeout(150); p.click('dialog.ask button[value="1"]'); p.wait_for_timeout(250)
     ok(p.evaluate('window.__CP.reset') == 'a3', 'Reset code asks, then resets that admin')
     p.screenshot(path=f'{OUT}/en-1280-team.png', full_page=True)
 
     p.click('[data-tab="security"]'); p.wait_for_timeout(400)
     sc = p.inner_text('#cpPane')
-    ok('You have no code yet' in sc and p.get_attribute('#cpPane a.btn', 'href').startswith('mfa.html?setup=1') and 'Without a code: 1' in sc, 'Security tab: my code, set-up link, who has none')
+    ok('You have no code yet' in sc and p.get_attribute('#cpPane a.btn', 'href').startswith('mfa.html?setup=1') and 'Without a second step (no code app, no Telegram): 1' in sc and 'Telegram connected' in sc and 'mfa.html?tg=1' in p.inner_html('#cpPane'), 'Security tab: my code, set-up link, Telegram way, who has neither')
     p.click('.cpn-rule'); p.wait_for_timeout(150)
     ok('(1)' in p.inner_text('dialog.ask'), 'switching the rule on says how many admins still need a code'); p.click('dialog.ask button[value="1"]'); p.wait_for_timeout(400)
     ok(p.evaluate('window.__CP.mfa') is True, 'the rule is switched on')

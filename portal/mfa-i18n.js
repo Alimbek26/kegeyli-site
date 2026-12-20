@@ -19,4 +19,15 @@ Object.assign(TR, {
   mf_new_phone: L('Jańa telefon qosıw', 'Add a new phone', 'Yangi telefon qo‘shish', 'Добавить новый телефон'),
   mf_have: L('Sizde kod ornatılǵan. Jańa telefonǵa ótiw ushın tómendegi QR kodtı skanerleń: tastıyıqlaǵannan soń eskisi óshiriledi.', 'Your code is set up. To move to a new phone, scan the QR code below: after you confirm, the old one is removed.', 'Sizda kod sozlangan. Yangi telefonga o‘tish uchun quyidagi QR kodni skanerlang: tasdiqlagandan so‘ng eskisi o‘chiriladi.', 'Код уже настроен. Чтобы перейти на новый телефон, отсканируйте QR-код ниже: после подтверждения старый будет удалён.'),
   mf_e_lib: L('Bul brauzerde eki basqıshlı kiriw islemeydi. Betti jańalap kóriń.', 'Two-factor login does not work in this browser. Try reloading the page.', 'Bu brauzerda ikki bosqichli kirish ishlamaydi. Sahifani yangilab ko‘ring.', 'Двухфакторный вход не работает в этом браузере. Обновите страницу.'),
+  // Telegram code (sql/154)
+  mf_tg_btn: L('Kodtı Telegramǵa jiberiw', 'Send the code to Telegram', 'Kodni Telegramga yuborish', 'Отправить код в Telegram'),
+  mf_tg_h: L('Telegramdaǵı kodtı jazıń', 'Enter the code from Telegram', 'Telegramdagi kodni kiriting', 'Введите код из Telegram'),
+  mf_tg_p: L('Portal botı sizge 6 sanlı kod jiberdi. Ol 5 minut isleydi.', 'The portal bot sent you a 6-digit code. It works for 5 minutes.', 'Portal boti sizga 6 xonali kod yubordi. U 5 daqiqa amal qiladi.', 'Бот портала прислал вам 6-значный код. Он действует 5 минут.'),
+  mf_tg_ask: L('Kodtı Telegram arqalı alıń: portal botı 6 sanlı kod jiberedi.', 'Get the code by Telegram: the portal bot sends you a 6-digit code.', 'Kodni Telegram orqali oling: portal boti 6 xonali kod yuboradi.', 'Получите код в Telegram: бот портала пришлёт 6-значный код.'),
+  mf_tg_again: L('Jańa kod jiberiw', 'Send a new code', 'Yangi kod yuborish', 'Отправить новый код'),
+  mf_tg_wait: L('Bir minuttan soń qaytadan sorań', 'Ask again in a minute', 'Bir daqiqadan so‘ng qayta so‘rang', 'Запросите снова через минуту'),
+  mf_tg_fail: L('Kod jiberilmedi. Telegram baylanısın profil betinen tekseriń.', 'The code was not sent. Check your Telegram connection on the profile page.', 'Kod yuborilmadi. Telegram ulanishini profil sahifasida tekshiring.', 'Код не отправлен. Проверьте подключение Telegram на странице профиля.'),
+  mf_or_app: L('Yamasa telefon qosımshasınan kod', 'Or a code from a phone app', 'Yoki telefon ilovasidan kod', 'Или код из приложения на телефоне'),
+  mf_or_tg: L('Yamasa kodtı Telegramǵa jiberiw', 'Or send the code to Telegram', 'Yoki kodni Telegramga yuborish', 'Или отправить код в Telegram'),
+  mf_no_tg: L('Kodtı Telegramda alıwdı qáleseńiz, aldın profil betinde Telegramdı jalǵań.', 'To get codes in Telegram instead, first connect Telegram on your profile page.', 'Kodlarni Telegramda olish uchun avval profil sahifasida Telegramni ulang.', 'Чтобы получать коды в Telegram, сначала подключите Telegram на странице профиля.'),
 });
