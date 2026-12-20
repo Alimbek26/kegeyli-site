@@ -43,10 +43,16 @@ RPC = r"""
       r2: { tg: 6 * GB, students: 8 * MB, other: 3 * MB, library: 1 * GB },
       unmatched: [{ name: 'public.mystery_table', bytes: 0.2 * MB }], r2_other: [{ name: 'kegeyli-public/general', bytes: 3 * MB }] },
     then: { db_at: iso(now - 29 * D), r2_at: iso(now - 29 * D), db: { tests: 10 * MB, journal: 14 * MB, audit: 3 * MB, system: 2 * MB }, r2: { tg: 5 * GB, students: 8 * MB, library: 1 * GB } } };
+  S.cl = [
+    { key: 'audit', choices: [180, 365, 730], enabled: false, keep_days: 365, rows: 3698, old: 0, bytes: 3.2 * MB, oldest: iso(now - 18 * D), last_run_at: null, last_deleted: null, total_deleted: 0 },
+    { key: 'cron_log', choices: [7, 30, 90], enabled: false, keep_days: 30, rows: 4031, old: 1200, bytes: 0.7 * MB, oldest: iso(now - 40 * D), last_run_at: null, last_deleted: null, total_deleted: 0 }];
   const F = {
     sd_home: (a) => S.noSql ? { __error: { message: 'Could not find the function public.sd_home(p_days) in the schema cache', code: 'PGRST202' } }
       : ({ now: iso(now), oracle_ready: S.ready, limits: { gh_repo: GB, gh_pages: GB, sb_db: 500 * MB, sb_storage: GB, sb_mau: 50000, r2_storage: 10 * GB, r2_class_a: 1e6, r2_class_b: 1e7 },
           latest, features, failed: { github: { at: iso(now - 10 * 60e3), error: 'GitHub 403 on /repos/x' } }, history: a.p_days <= 7 ? hist.slice(-28) : hist }),
+    sd_cleanup_info: () => window.__NOCL ? { __error: { message: 'Could not find the function public.sd_cleanup_info', code: 'PGRST202' } } : S.cl,
+    sd_cleanup_set: (a) => { const c = S.cl.find(x => x.key === a.p_key); c.enabled = a.p_enabled; c.keep_days = a.p_keep; return null; },
+    sd_cleanup_now: (a) => { const c = S.cl.find(x => x.key === a.p_key); const n = c.old; c.rows -= n; c.old = 0; c.last_run_at = iso(now); c.last_deleted = n; return n; },
     sd_oracle_new_key: () => { S.ready = true; return 'kqo_invented0000000000000000000000000000000000'; },
   };
   window.__RPCFN = Object.fromEntries(Object.entries(F).map(([k, f]) => [k, (a) => { S.sent.push([k, a]); return f(a || {}); }]));
@@ -60,7 +66,7 @@ srv = Sv(('127.0.0.1', 0), Hd); threading.Thread(target=srv.serve_forever, daemo
 SITE = f'http://127.0.0.1:{srv.server_address[1]}/'
 CALLS = []
 
-def open_page(br, lang='en', role='admin', width=1280, scheme='light', oracle='live', nosql=False, nofx=False):
+def open_page(br, lang='en', role='admin', width=1280, scheme='light', oracle='live', nosql=False, nofx=False, nocl=False):
     ctx = br.new_context(viewport={'width': width, 'height': 900}, color_scheme=scheme)
     ctx.route('**/supabase-js*', lambda r: r.fulfill(body=FAKE, content_type='text/javascript'))
     def fn(r):
@@ -70,7 +76,7 @@ def open_page(br, lang='en', role='admin', width=1280, scheme='light', oracle='l
         r.fulfill(status=200, content_type='application/json', body='{"ok":true}', headers={'access-control-allow-origin': '*'})
     ctx.route('**/functions/v1/storage-monitor', fn)
     ctx.route('https://fonts.googleapis.com/**', lambda r: r.fulfill(body='', content_type='text/css'))
-    ctx.add_init_script(f"window.__ROLE={json.dumps(role)};window.__DATA={{}};window.__ORACLE={json.dumps(oracle)};window.__NOSQL={json.dumps(nosql)};window.__NOFX={json.dumps(nofx)};localStorage.setItem('portal-lang',{json.dumps(lang)});")
+    ctx.add_init_script(f"window.__ROLE={json.dumps(role)};window.__DATA={{}};window.__ORACLE={json.dumps(oracle)};window.__NOSQL={json.dumps(nosql)};window.__NOFX={json.dumps(nofx)};window.__NOCL={json.dumps(nocl)};localStorage.setItem('portal-lang',{json.dumps(lang)});")
     ctx.add_init_script(RPC)
     p = ctx.new_page(); errs = []
     p.on('pageerror', lambda e: errs.append(str(e)))
@@ -101,6 +107,19 @@ with sync_playwright() as pw:
     ok('Database 2.00 MB' not in p.inner_text('[data-f="system"]') and 'Database 71.5 MB' in p.inner_text('[data-f="system"]'), 'Postgres files outside the tables are counted under System (104 MB total)')
     p.click('.smd-fx summary'); p.wait_for_timeout(150)
     ok('mystery_table' in fx + p.inner_text('.smd-fx') and 'public/general' in p.inner_text('.smd-fx'), 'Other lists the unmatched tables and folders')
+    cl = p.inner_text('.smd-cl') if p.locator('.smd-cl').count() else ''
+    ok('Clean-up tips' in cl and 'Timer log' in cl and 'Change log (audit)' in cl and 'Keep tidy: off' in cl, 'clean-up card lists the two logs, both off')
+    ok('1,200 old lines' in p.inner_text('[data-cl="cron_log"]') and 'No old lines' in p.inner_text('[data-cl="audit"]'), 'clean-up shows what would be freed')
+    ok(p.locator('[data-cl-now]').count() == 0, 'no Tidy now while a tip is off')
+    p.once('dialog', lambda d: d.dismiss()); p.click('[data-cl="cron_log"] [data-cl-on]'); p.wait_for_timeout(300)
+    ok(not [x for x in p.evaluate("window.__SM.sent") if x[0] == 'sd_cleanup_set'] and not p.is_checked('[data-cl="cron_log"] [data-cl-on]'), 'saying no to the question changes nothing')
+    p.once('dialog', lambda d: d.accept()); p.click('[data-cl="cron_log"] [data-cl-on]'); p.wait_for_timeout(500)
+    sent = [x[1] for x in p.evaluate("window.__SM.sent") if x[0] == 'sd_cleanup_set']
+    ok(sent == [{'p_key': 'cron_log', 'p_enabled': True, 'p_keep': 30}] and 'Keep tidy: on' in p.inner_text('[data-cl="cron_log"]'), 'switching on asks first, then saves key + keep days')
+    p.select_option('[data-cl="cron_log"] [data-cl-keep]', '7'); p.wait_for_timeout(500)
+    ok(p.evaluate("window.__SM.sent.filter(x => x[0] === 'sd_cleanup_set').at(-1)[1].p_keep") == 7, 'changing keep days saves them')
+    p.once('dialog', lambda d: d.accept()); p.click('[data-cl="cron_log"] [data-cl-now]'); p.wait_for_timeout(500)
+    ok([x for x in p.evaluate("window.__SM.sent") if x[0] == 'sd_cleanup_now'] and '1,200 lines deleted' in p.inner_text('[data-cl="cron_log"]'), 'Tidy now asks, deletes and shows the result')
     p.click('.smd-card:nth-child(1) summary'); p.wait_for_timeout(150)
     ok('Build site' in p.inner_text('.smd-card:nth-child(1)'), 'GitHub details list the latest runs')
     p.screenshot(path=f'{OUT}/en-1280-light.png', full_page=True)
@@ -108,7 +127,7 @@ with sync_playwright() as pw:
     ok(len(CALLS) == 1 and CALLS[0]['auth'].startswith('Bearer ') and '"collect"' in (CALLS[0]['body'] or ''), 'Refresh calls storage-monitor with the token')
     ok(p.evaluate("window.__SM.sent.filter(x => x[0] === 'sd_home').length") >= 2, 'page reads sd_home again after Refresh')
     p.click('[data-r="7"]'); p.wait_for_timeout(300)
-    ok(p.evaluate("window.__SM.sent.at(-1)[1].p_days") == 7 and p.get_attribute('[data-r="7"]', 'aria-pressed') == 'true', '7-day range asks for 7 days')
+    ok(p.evaluate("window.__SM.sent.filter(x => x[0] === 'sd_home').at(-1)[1].p_days") == 7 and p.get_attribute('[data-r="7"]', 'aria-pressed') == 'true', '7-day range asks for 7 days')
     ok(not errs, f'no page errors {errs}'); ctx.close()
 
     ctx, p, errs = open_page(br, oracle=None)
@@ -127,7 +146,9 @@ with sync_playwright() as pw:
     ok('not in the database yet' in p.inner_text('#view'), 'missing sql/145 explained in plain words'); ctx.close()
 
     ctx, p, errs = open_page(br, nofx=True)
-    ok(p.locator('.smd-fx').count() == 0 and p.locator('.smd-card').count() == 4 and not errs, 'without sql/151 the page works as before'); ctx.close()
+    ok(p.locator('.smd-fx').count() == 0 and p.locator('.smd-grid > .smd-card').count() == 4 and not errs, 'without sql/151 the page works as before'); ctx.close()
+    ctx, p, errs = open_page(br, nocl=True)
+    ok(p.locator('.smd-cl').count() == 0 and p.locator('.smd-fx').count() == 1 and not errs, 'without sql/152 there is no clean-up card and no error'); ctx.close()
 
     ctx, p, errs = open_page(br, role='teacher')
     ok('dashboard.html' in p.url, 'teachers are sent to the dashboard'); ctx.close()

@@ -2,6 +2,12 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-20 (35): Storage dashboard: "Clean-up tips" (logs that grow forever, with a "keep tidy" switch)
+- New card at the bottom of `storage.html`: the timer log (`cron.job_run_details`, a line every time a pg_cron timer runs) and the change log (`audit_log`, read by the student page "History" and the certificates) with lines, size, oldest line and how many lines are older than the chosen number of days (and about how much space that frees).
+- Each has a **Keep tidy** switch, OFF until an admin turns it on (the page asks first, because deleted lines cannot be brought back). When on, pg_cron `storage-cleanup` (Sundays 04:10 Tashkent) deletes only the old lines of that log. "Tidy now" does it at once (asks first). Keep choices: timer log 7 / 30 / 90 days, change log 180 / 365 / 730 days.
+- `portal/sql/152-storage-cleanup.sql` (already run): table `sd_cleanup` (no grants), the FIXED list `sd_cleanup_tips()` (a page can never name a table), `sd_cleanup_info()` / `sd_cleanup_set()` / `sd_cleanup_now()` for admins, `sd_cleanup_run()` for the timer. Control panel label `cp_n_storage_cleanup`.
+- **How to check:** Portal → Storage, scroll to "Clean-up tips": both logs show "Keep tidy: off". Today nothing is old enough to delete (the oldest lines are from 2 and 7 Dec). Test: `python3 portal/tests/ui/check_storage.py`.
+
 ## 2026-12-20 (34): Storage dashboard: "Where the space goes" (space per portal feature)
 - New section under the four cards on `storage.html`: one row per part of the portal (Telegram archive, tests and question bank, PIIMA journal, students and photos, certificates, library, chess, …) with its database size (Supabase) and file size (Cloudflare R2), the share of each free limit, and how much it grew inside the chosen range (7 / 30 / 90 days, 1 year). Biggest first, "Other" last; "Details" lists the tables and folders that matched no part.
 - One rule decides the part: `sd_feature(kind, name)` in `portal/sql/151-storage-features.sql` (tables by name prefix, R2 by top folder). A new feature = a line there + a label `sm_f_<feature>` in `storage-i18n.js`.

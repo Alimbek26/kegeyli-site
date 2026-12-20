@@ -60,6 +60,7 @@ Object.assign(TR, {
   // automatic jobs (pg_cron names)
   cp_n_notify_flush: L('Telegram xabarların jiberiw', 'Sending Telegram notices', 'Telegram xabarlarini yuborish', 'Отправка уведомлений в Telegram'),
   cp_n_storage_collect: L('Saqlaw orınların tekseriw', 'Checking the storage', 'Saqlash joylarini tekshirish', 'Проверка хранилищ'),
+  cp_n_storage_cleanup: L('Jurnallardı tazalaw', 'Tidying the logs', 'Jurnallarni tozalash', 'Очистка журналов'),
   cp_n_cert_reminders: L('Sertifikat eskertiwleri', 'Certificate reminders', 'Sertifikat eslatmalari', 'Напоминания о сертификатах'),
   cp_n_letter_reminders: L('Usınıs xat eskertiwleri', 'Recommendation letter reminders', 'Tavsiyanoma eslatmalari', 'Напоминания о рекомендациях'),
   cp_n_library_late: L('Kitapxana: keshikken kitaplar', 'Library: late books', 'Kutubxona: kechikkan kitoblar', 'Библиотека: просроченные книги'),

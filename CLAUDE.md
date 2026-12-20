@@ -343,6 +343,9 @@ This repository is big (650+ files), so read the map before searching files. It 
   only sha256 stored; allowed fields listed in the function). Free limits live in `sd_settings.limits`: check them yearly. The `sd_` label prefix is taken (student documents): labels use `sm_`.
   "Where the space goes" (`portal/sql/151-storage-features.sql`, replaces `sd_db_stats`/`sd_home` of 145: re-run 151 after 145): ONE rule `sd_feature(kind, name)` puts every table / R2 top folder
   under a feature; page `featCard()` in storage.js, labels `sm_f_<feature>` (a new feature needs both). Unmatched ones show under "Other" → fix the rule.
+  "Clean-up tips" (`portal/sql/152-storage-cleanup.sql`): logs that grow forever, each with an admin switch (OFF by default) in `sd_cleanup`; the tips are a FIXED list in
+  `sd_cleanup_tips()` (table, date column, allowed keep days; never let a page name a table); pg_cron `storage-cleanup` (Sun 04:10 Tashkent) → `sd_cleanup_run()` deletes only lines older
+  than the chosen days. Page `cleanCard()`/`cleanWire()` in storage.js ← `sd_cleanup_info()`, labels `sm_cl_*` (a new tip = a row in sd_cleanup_tips + `sm_cl_<key>_t`/`_d`).
   Test `portal/tests/ui/check_storage.py`.
 - **Control panel** (20 Dec 2026, admins only): portal `control.html`/`control.js` (labels `control-i18n.js` prefix `cp_`, `cp_title` in i18n.js; styles `control.css` prefix `cpn-`; switch `FEATURES.control`),
   database `portal/sql/150-control-panel.sql` (no tables, reads only): lights ok | warn | bad | none are decided ONLY in `cp_state()` (no grants), the page reads `cp_home()`. One exception: in a school holiday the page turns the
