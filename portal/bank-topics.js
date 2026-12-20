@@ -39,7 +39,11 @@ async function viewTopics() {
   const act = async (b, fn) => { b.disabled = true; try { await fn(); toast(t('saved')); await viewTopics(); } catch (e) { b.disabled = false; toast(errText(e)); } };
   v.querySelectorAll('[data-ok]').forEach(b => { b.onclick = () => act(b, () => rpc('qb_mz_link_confirm', { p_topic: +b.dataset.ok })); });
   v.querySelectorAll('[data-rm]').forEach(b => { b.onclick = () => { const [tp, mz] = b.dataset.rm.split(':').map(Number); act(b, () => rpc('qb_mz_link_set', { p_topic: tp, p_mz: mz, p_on: false })); }; });
-  if ($('tgGo')) $('tgGo').onclick = () => act($('tgGo'), async () => { const r = await rpc('qb_tag_start', {}); toast(t('qb_tg_started', { a: r.auto, b: r.queued })); });
+  if ($('tgGo')) $('tgGo').onclick = () => act($('tgGo'), () => rpc('qb_tag_pause', { p_on: true }));   // only switches on: work is added with tgAdd (sql/161)
+  if ($('tgAdd')) $('tgAdd').onclick = () => { const b = $('tgAdd'), n = $('tgAn').value; b.disabled = true;
+    rpc('qb_tag_add', { p_subject: $('tgAs').value || null, p_n: n ? +n : null })
+      .then(async r => { await viewTopics(); toast(t('qb_tg_added', { a: r.auto, b: r.queued, l: r.left })); })
+      .catch(e => { b.disabled = false; toast(errText(e)); }); };
   if ($('tgStop')) $('tgStop').onclick = () => act($('tgStop'), () => rpc('qb_tag_pause', { p_on: false }));
   v.querySelectorAll('[data-add]').forEach(b => { b.onclick = () => addDlg(+b.dataset.add, rows, byPlace.get(+b.dataset.add) || []); });
   hydrateIcons(v);
@@ -79,7 +83,11 @@ function tagCard(T) {
       ${ADMIN ? (on ? `<button type="button" class="btn sm ghost" id="tgStop">${esc(t('qb_tg_stop'))}</button>` : `<button type="button" class="btn sm" id="tgGo">${esc(t('qb_tg_go'))}</button>`) : ''}</div>
     <i class="qb-tg-bar" aria-hidden="true"><i style="width:${pct}%"></i></i>
     <p class="small">${esc(t('qb_tg_all', { a: done, b: all, p: pct, w: sum('waiting') }))}${me ? ' · ' + esc(t('qb_tg_me', { s: sName(F.subject), a: mine, b: me.total })) : ''}${sum('failed') ? ' · ' + esc(t('qb_tg_fail', { n: sum('failed') })) : ''}</p>
-    ${on && T[0] ? `<p class="muted small">${esc(t('qb_tg_model', { m: T[0].model }))}</p>` : ''}</div>`;
+    ${on && T[0] ? `<p class="muted small">${esc(t('qb_tg_model', { m: T[0].model }))}</p>` : ''}
+    ${ADMIN ? `<div class="qb-tg-add"><label><span>${esc(t('qb_subject'))}</span><select id="tgAs"><option value="">${esc(t('qb_tg_alls'))}</option>${T.map(r => `<option value="${esc(r.subject)}">${esc(sName(r.subject))}</option>`).join('')}</select></label>
+      <label><span>${esc(t('qb_tg_n'))}</span><select id="tgAn">${[200, 1000, 5000].map(n => `<option value="${n}">${n.toLocaleString()}</option>`).join('')}<option value="">${esc(t('qb_tg_nall'))}</option></select></label>
+      <button type="button" class="btn sm" id="tgAdd">${esc(t('qb_tg_add'))}</button></div>
+      ${!on && sum('waiting') ? `<p class="small qb-tg-hint">${esc(t('qb_tg_hint'))}</p>` : ''}` : ''}</div>`;
 }
 // pick a topic of the tree for a place (search by name)
 function addDlg(topic, rows, have) {
