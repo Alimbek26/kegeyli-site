@@ -516,3 +516,17 @@ html.qb-aa-standalone header.top { padding-top: env(safe-area-inset-top); }
 .qb-ckw { display: flex; gap: 8px; align-items: flex-start; flex-wrap: wrap; margin: 6px 0 12px; padding: 8px 12px; border-radius: 10px; background: var(--goldbg); font-size: 14.5px; }
 .qb-ckw p { flex: 1 1 240px; margin: 0; }
 .qb-ckw .btn { margin-left: auto; }
+
+/* list of topics (bank-topics.js, sql/158) */
+.qb-mz-q input { min-width: 220px; }
+.qb-mz-sum { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; justify-content: space-between; font-weight: 600; margin: 6px 0 10px; }
+.qb-mz-tools { display: flex; gap: 6px; }
+.qb-mz ul { list-style: none; margin: 0; padding: 0; }
+.qb-mz ul ul { padding-left: 16px; border-left: 2px solid var(--line); margin: 4px 0 6px 6px; }
+.qb-mz-node > details > summary { cursor: pointer; padding: 7px 4px; display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; border-radius: 8px; }
+.qb-mz-node > details > summary:hover { background: var(--soft-bg, rgba(127,127,127,.08)); }
+.qb-mz-l1 > .qb-mz-node { border-bottom: 1px solid var(--line); }
+.qb-mz-l1 > .qb-mz-node:last-child { border-bottom: 0; }
+.qb-mz-leaf { display: flex; gap: 10px; align-items: baseline; padding: 4px 4px; line-height: 1.4; }
+.qb-mz-no { flex: none; min-width: 22px; text-align: right; color: var(--soft); font-size: 13px; font-variant-numeric: tabular-nums; }
+@media (max-width: 520px) { .qb-mz-q input { min-width: 0; width: 100%; } .qb-mz ul ul { padding-left: 10px; margin-left: 2px; } }
