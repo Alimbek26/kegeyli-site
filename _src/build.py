@@ -86,6 +86,7 @@ import stemlab as SL
 import certmatrix as CMX
 import clubprep as CPG
 import certwall as CWL
+import homeplus as HPL
 import speakers as SPK
 import tgnews as TGA
 import certverify as CV
@@ -1382,8 +1383,9 @@ def page(lang, sub=""):
                  + (f'<img class="pl-d" src="{up}photos/partners/{p["logo_dark"]}" alt="" height="52" loading="lazy" decoding="async">' if p.get("logo_dark") else "") if p["logo"] else f'<span class="pbadge">{nm[:2].upper()}</span><span class="pname">{nm}</span>')
         return f'<a class="pitem{" pinv" if p.get("dark") else ""}" href="{p["url"]}" target="_blank" rel="noopener" aria-label="{nm}" title="{nm}">{inner}</a>'
     _pl = [_pi(p) for p in PT.PARTNERS]
+    _rep = max(2, -(-8 // max(1, len(_pl))))
     partners_html = (f'<section id="partners" class="band pstrip"><div class="wrap"><h2>{PT.H[i]}</h2><p>{PT.P[i]} <a href="{href(lang, sub, lang, "partners/")}" class="pall">{PT.X["all"][i]} →</a></p></div>'
-                     f'<div class="wrap"><div class="pgrid">{"".join(_pl)}</div></div></section>') if (_pl and sub != "partners/") else ""
+                     f'<div class="pmar"><div class="ptrack">{"".join(_pl)}{"".join(x.replace("<a ", "<a tabindex=-1 aria-hidden=true ") for x in _pl * (_rep - 1))}</div><div class="ptrack" aria-hidden="true">{"".join(x.replace("<a ", "<a tabindex=-1 ") for x in _pl * _rep)}</div></div></section>') if (_pl and sub != "partners/") else ""
     SOC = {"tg": _I('<path d="M21 4L3 11l6 2 2 6 3-4 5 4z"/><path d="M9 13l8-6"/>'), "ph": _I('<path d="M6 3h3l2 5-2 1.500a11 11 0 0 0 6 6L16.500 14l5 2v3a2 2 0 0 1-2 2A16 16 0 0 1 4 5a2 2 0 0 1 2-2z"/>'), "ml": _I('<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>'), "pin": _I('<path d="M12 21s-6-5.600-6-10.500a6 6 0 0 1 12 0C18 15.400 12 21 12 21z"/><circle cx="12" cy="10.500" r="2.200"/>'), "clk": _I('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>')}
     _fl = lambda L: "".join(f'<li><a href="{h}">{n}</a></li>' for h, n in L)
     SPN = {"kaa": "Mektep profili (EN, PDF)", "en": "School Profile (PDF)", "uz": "Maktab profili (EN, PDF)", "ru": "Профиль школы (EN, PDF)"}[lang]
@@ -1919,22 +1921,22 @@ def home_body(lang, t, i, up):
     </div>
   </div>
 </section>
+{HPL.CSS}{HPL.adm_steps(lang, i, "admission/")}
+{HPL.who(lang, i, lambda k: k)}
 {NYR.band(lang, i)}{HBD.band(lang, i, up)}{SBD.today_band(lang, i, up, "")}
-{ANN.home(LI[lang], lambda k: k)}
-{home_news(i, lang, up, t['nav'][3])}
+{HPL.happen(i, [ANN.home(LI[lang], lambda k: k), home_news(i, lang, up, t['nav'][3]), UPC.home_band(lang, CAL.SUB, "admission/")])}
 
 <section id="results" class="band results">
   <div class="wrap">
     <h2>{t['results_h']}</h2>
     <div class="stats">{stats}</div>
     <p class="note">{t['results_note']}</p>
+    {HPL.asof(i)}
     <p class="btns" style="margin-top:18px"><a class="btn p" href="achievements/">{ACH.NAME['achievements/'][i]} →</a><a class="btn s" href="graduates/">{GT['more'][i]} →</a></p>
   </div>
 </section>
 
 {CWL.section(i, up, (SB_URL, SB_KEY))}
-
-{UPC.home_band(lang, CAL.SUB, "admission/")}
 
 <section id="about" class="band hab">
   <div class="wrap two">
@@ -1947,10 +1949,7 @@ def home_body(lang, t, i, up):
     </div>
     <ul class="facts tiles">{facts}</ul>
   </div>
-</section>
-
-<section id="subjects" class="band alt">
-  <div class="wrap">
+  <div class="wrap hp-ab-sub" id="subjects">
     <h2>{t['nav'][1]}</h2>
     <p>{t['subj_p']}</p>
     <div class="grid">{cards}</div>
@@ -1971,17 +1970,7 @@ def home_body(lang, t, i, up):
   </div>
 </section>
 
-<section id="testimonial" class="band">
-  <div class="wrap two">
-    <div>
-      <h2>{VIDEO_TXT['h'][i]}</h2>
-      <p>{VIDEO_TXT['p'][i]}</p>
-    </div>
-    <div class="tvideo"><iframe src="https://www.youtube-nocookie.com/embed/{VIDEO_ID}" title="{VIDEO_TXT['h'][i]}" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div>
-  </div>
-</section>
-
-{gallery}
+{HPL.life(i, gallery, f'<div class="tvideo"><iframe src="https://www.youtube-nocookie.com/embed/{VIDEO_ID}" title="{VIDEO_TXT['h'][i]}" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div><h3>{VIDEO_TXT['h'][i]}</h3><p>{VIDEO_TXT['p'][i]}</p>')}
 <section id="faq" class="band alt">
   <div class="wrap" style="max-width:820px">
     <h2>{t['faq_h']}</h2>
@@ -1989,18 +1978,7 @@ def home_body(lang, t, i, up):
   </div>
 </section>
 
-<section id="contact" class="band">
-  <div class="wrap">
-    <h2>{t['nav'][5]}</h2>
-    <ul class="facts ctmini">
-      <li>{fi('pin')}<b>{c[0]}</b><span>{t['addr_full']}</span></li>
-      <li>{fi('phone')}<b>{c[1]}</b><span><a href="tel:{PHONE}">{PHONE_TXT}</a></span></li>
-      <li>{fi('tg')}<b>{c[3]}</b><span><a href="{TG}" rel="noopener">@Kegeyliqanigelestirilgenmektebi</a></span></li>
-      <li>{fi('clock')}<b>{c[4]}</b><span>{t['hours']}</span></li>
-    </ul>
-    <p><a class="btn p" href="contact/">{CT_TX['more'][LI[lang]]} →</a></p>
-  </div>
-</section>"""
+{HPL.contact(i, t, PHONE, PHONE_TXT, TG, LAT, LNG, "contact/", CT_TX['more'][LI[lang]], {'kaa':'uz'}.get(t['html_lang'],t['html_lang']))}"""
 
 CT_DESC = ("Kegeyli rayonı qánigelestirilgen mektebi menen baylanıs: telefon, Telegram, e-mail, mánzil, karta hám xabar jiberiw forması.", "Contact Kegeyli District Specialized School: phone, Telegram, email, address, map and a message form.", "Kegeyli tumani ixtisoslashtirilgan maktabi bilan aloqa: telefon, Telegram, e-mail, manzil, xarita va xabar yuborish shakli.", "Связь с Кегейлийской районной специализированной школой: телефон, Telegram, e-mail, адрес, карта и форма сообщения.")
 CT_TX = {

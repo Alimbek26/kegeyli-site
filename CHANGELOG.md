@@ -2,6 +2,18 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-20 (23): Home page grouped and shorter; admission in 3 steps; moving partner band back
+- New under the big photo: "Admission 2027 in 3 steps" (apply 15 May – 4 June, entrance test late June, result within 20 days), all marked * expected until the Agency confirms (switch `STEPS_CONFIRMED` in `_src/homeplus.py`), with "Apply online" and "How admission works" buttons.
+- New: "Who are you?" buttons (Parent → parents, Student → timetable, Future student → admission, Teacher → portal).
+- Announcements, News and Coming up are one block "What's happening" with tabs (without JavaScript all three show as before).
+- New certificates: the latest 6 instead of 12, with "See all".
+- About and Subjects are one block; the video sits next to the photo gallery as "School life"; Contact is a short "Still have a question?" line with phone, Telegram, all contacts and a small map.
+- Achievements show "Figures checked: December 2026" (`FIG_ASOF` in homeplus.py: change it when you update the numbers).
+- Partner logos move again like before (the still row from the footer change is undone, owner's wish).
+- Nothing was removed: every old section and link is still on the page (ids anhome, news, upcoming, subjects, testimonial, gallery, contact kept).
+- Files: `_src/homeplus.py` (new, prefix `hp-`), `_src/build.py` (`home_body`, partners), `_src/certwall.py` (6 cards), `_src/style.css`.
+- **How to check:** open the home page: 3 numbered admission steps and four "Who are you?" buttons under the photo; tabs in "What's happening"; partner logos slide. On a phone the steps stack one under another.
+
 ## 2026-12-20 (22): Tidier footer in the light and amber look, partner logos once
 - Phone and e-mail are shown once (in the Contact column); the round phone and mail buttons next to Telegram are gone, Telegram is now a clear amber button.
 - The visitor numbers at the bottom show only when a real number arrives (the line "Sayt boyınsha jámi: …" with dots no longer stays on the page; a slow counter gives up after 8 seconds).
