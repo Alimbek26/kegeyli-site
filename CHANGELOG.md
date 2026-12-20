@@ -2,6 +2,16 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-20 (62): Question bank — the local AI rates how hard each question is
+**Not live yet** (pull request; run `portal/sql/170-qb-difficulty-ai.sql`, replaces nothing, then update the computers to bridge 2.9 from the AI tab).
+- Why: 84 % of approved questions only had the "rule" level of 165 (a guess from the look: length, numbers, lists), so the 30/50/20 mix of a DTM test (167) rested on weak labels. No test has been scanned yet, so real answers (166) cannot help.
+- New queue `qb_rate_jobs` (no grants) worked by the local-AI computers in the same short-jobs lane as topic tagging (topics first, then ratings). The model (default qwen3.5:9b, `qb_rate_settings`) reads the subject, the reading text if any, the question and options — **never the key** — and answers LEVEL 1–5 against a fixed DTM checklist (steps, grade of the knowledge, format, how close the wrong options are), without thinking. 1–2 = easy, 3 = medium, 4–5 = hard → `qb_questions.difficulty`, `diff_by = 'ai'`.
+- Order of trust: teacher > data (real answers, 166) > claude > ai > rule. The AI only changes levels that are `rule` or `ai`; 166 still overwrites `ai` once 20+ students answered; the weekly rule refresh touches only `rule`. Questions with a picture are left out (the model cannot see it).
+- AI tab: new row "How hard each question is (AI rating)" in the Queue card (progress, failed, the easy/medium/hard share of the AI levels, Start/Stop, empty) and a third kind "Rate the difficulty" in "Add work" (per subject, 200 / 1,000 / 5,000 / all; approved questions first). Setting "Only topic tagging" is now "Only short jobs (topics, difficulty)".
+- Bridge 2.9: `rate()`, `claim_rates()`, `claim_short()`; answers go to `qb_rate_finish`.
+- Files: `portal/sql/170-qb-difficulty-ai.sql`, `_src/tools/ai-bridge/qb_bridge.py` (+ `test_bridge.py`), `portal/bank-ai.js`, `bank-i18n.js` (`qb_rt_*`), `bank.css`, `bank.html`, test `portal/tests/ui/check_bank_ai.py`.
+- **How to check:** after running 170, AI tab → Add work → "Rate the difficulty" → Mathematics, 200 → the new row shows 200 waiting; update the MacBook to 2.9; a few minutes later the row counts rated questions and shows the easy/medium/hard share. In the SQL Editor: `select difficulty, count(*) from qb_questions where diff_by = 'ai' group by 1;`.
+
 ## 2026-12-20 (61): Question bank: "other language" button on every card, maths twins
 **Live since 20 Dec 2026** (`portal/sql/169-qb-twins-links.sql` was run; needs 168, replaces nothing).
 - A bank card whose question has a twin shows **"Qaraqalpaqsha nusqası: № …"** / **"O‘zbekcha nusxasi: № …"**; tapping it opens the twin in a window (text, options, key) with Approve / To fix. Only twins you may see (`qb_can`).

@@ -24,14 +24,17 @@ Live view (2.2): while solving it tells the portal what it is doing (tokens so f
 every second while an admin has the AI tab open, every 5 s otherwise, nothing while idle.
 Topic tagging (2.5): while the portal's tag queue is on (sql/160), jobs from qb_tag_claim are done (2.7: setting "mix" = both | tag | check decides the share): the model gets the question and the
 numbered topics of its place and answers one number, without thinking (fast); qb_tag_finish turns the number into the topic.
+Difficulty (2.9): jobs from qb_rate_claim (sql/170) go in the same short-jobs lane as topic tagging (topics first, then ratings):
+the model reads the question and options (never the key) and answers LEVEL 1-5 against a fixed DTM checklist, without thinking;
+qb_rate_finish turns it into easy / medium / hard.
 Chat (2.8): an admin writes on the AI tab; chat_loop asks qb_ai_chat_claim every ~1.5 s while the chat is open (else ~15 s),
 streams the answer from Ollama and writes it back with qb_ai_chat_put; Stop in the portal ends it at once. Works also while paused.
 bridge_config.json (next to this file) holds this computer's password: keep it private, never put it on GitHub.
 """
 import hashlib, json, os, platform, re, secrets, shutil, sys, threading, time, urllib.error, urllib.request
 
-VERSION = "2.8"
-WHATS_NEW = "Chat: admins can talk to this computer's model from the AI tab."   # shown in the portal's Update dialog
+VERSION = "2.9"
+WHATS_NEW = "Difficulty: this computer can rate how hard each question is (easy / medium / hard) for the DTM test builder."   # shown in the portal's Update dialog
 UPDATE_URL = os.environ.get("BRIDGE_UPDATE_URL_FOR_TESTS") or "https://raw.githubusercontent.com/Alimbek26/kegeyli-site/main/_src/tools/ai-bridge/qb_bridge.py"   # the ONLY place updates come from
 TICK = float(os.environ.get("BRIDGE_TICK", "20"))   # seconds between talks with the portal (tests use less)
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -357,6 +360,56 @@ def tag(job, name, k=0):
             "p_seconds": round(time.time() - t0, 1), "p_tokens": res.get("eval_count", 0)}
 
 
+RATE_SUBJ = {"ma": "Mathematics", "fiz": "Physics", "kim": "Chemistry", "bio": "Biology", "en": "English", "tar": "History",
+             "geo": "Geography", "ona": "Native language and literature", "uzb": "Uzbek language and literature",
+             "rus": "Russian language and literature", "huq": "Law"}
+RATE_ASK = ("Rate how hard this question is for a school leaver (grade 11) taking Uzbekistan's DTM university entrance test.\n"
+            "Do NOT solve it. Judge it with this checklist:\n"
+            "- steps: one fact to recall or one step (easier) / several steps, calculations or rules combined (harder)\n"
+            "- knowledge: taught early, grades 5-8 (easier) / taught late, grades 10-11, or a fine detail (harder)\n"
+            "- format: a single plain fact (easier) / a list of statements to judge, matching, 'which is NOT', a situation (harder)\n"
+            "- options: one clearly right answer (easier) / wrong options that look very close to the right one (harder)\n"
+            "Scale: 1 = very easy, 2 = easy, 3 = medium, 4 = hard, 5 = very hard. Most DTM questions are 3.\n"
+            "Reply with one line only: LEVEL: <1-5> /no_think")
+
+
+def rate_prompt(job):
+    opts = "\n".join(f"{LETTERS[i]}) {o}" for i, o in enumerate(job["options"]))
+    text = f"Reading text:\n{job['passage']}\n\n" if job.get("passage") else ""
+    return f"Subject: {RATE_SUBJ.get(job.get('subject'), job.get('subject') or '?')}\n\n{text}Question:\n{job['prompt']}\n\n{opts}\n\n{RATE_ASK}"
+
+
+def rate_pick(text):
+    """The 1-5 level in the model's reply, or None."""
+    text = re.sub(r"<think>.*?</think>", "", text or "", flags=re.S)
+    m = (re.findall(r"LEVEL\W{0,6}([1-5])\b", text.upper())
+         or re.findall(r"^\W*([1-5])\W*$", text, re.M))
+    return int(m[-1]) if m else None
+
+
+def rate(job, name, k=0):
+    """How hard a question is: one level 1-5, no thinking. Same num_ctx as solve(), so Ollama keeps the model loaded."""
+    t0 = time.time()
+    body = {"model": job["model"], "stream": False, "think": False, "messages": [{"role": "user", "content": rate_prompt(job)}],
+            "options": {"temperature": 0, "num_ctx": int(setting("num_ctx") or 20480), "num_predict": 200}}
+    LIVE[k] = {"q": job["question_id"], "j": job["job_id"], "m": job["model"], "max": 200, "ctx": 0, "tok": 0, "t0": t0, "phase": "rate", "tail": ""}
+    try:
+        if STATE["paused"] or name in drop:
+            raise Stopped()
+        try:
+            res = chat(body)
+        except urllib.error.HTTPError as e:              # a model that cannot switch thinking off
+            if e.code != 400 or "think" not in body:
+                raise
+            body.pop("think")
+            res = chat(body)
+    finally:
+        LIVE.pop(k, None)
+    text = ((res.get("message") or {}).get("content") or "")
+    return {"p_job_id": job["job_id"], "p_score": rate_pick(text), "p_reply": text[-2000:],
+            "p_seconds": round(time.time() - t0, 1), "p_tokens": res.get("eval_count", 0)}
+
+
 def chat(body):
     """One answer from Ollama (no streaming), for the short topic jobs."""
     req = urllib.request.Request(CFG["ollama_url"].rstrip("/") + "/api/chat", data=json.dumps(body).encode(),
@@ -390,6 +443,10 @@ def worker(k):
                 out = tag(job, n, k)
                 log(f"[w{k}] topic of question {job['question_id']}: {out['p_pick'] or '?'} ({out['p_seconds']} s)")
                 k_done = True
+            elif n.startswith("rate_"):
+                out = rate(job, n, k)
+                log(f"[w{k}] level of question {job['question_id']}: {out['p_score'] or '?'} ({out['p_seconds']} s)")
+                k_done = True
             else:
                 log(f"[w{k}] -> question {job['question_id']} on {job['model']}")
                 out = solve(job, n, k)
@@ -406,7 +463,7 @@ def worker(k):
                 with lock:
                     busy.discard(n)
                 continue
-            out = {"p_job_id": job["job_id"], ("p_pick" if n.startswith("tag_") else "p_answer"): None, "p_reply": "", "p_seconds": 0,
+            out = {"p_job_id": job["job_id"], ("p_pick" if n.startswith("tag_") else "p_score" if n.startswith("rate_") else "p_answer"): None, "p_reply": "", "p_seconds": 0,
                    "p_tokens": 0, "p_error": str(e)[:500]}
             log(f"[w{k}]    error: {e}")
         if n in drop:                                   # taken back while it was finishing: do not send it
@@ -493,7 +550,7 @@ def sync():
                     continue
                 out = json.load(open(os.path.join(OUTBOX, n), encoding="utf-8"))
                 try:
-                    rpc("qb_tag_finish" if n.startswith("tag_") else "qb_ai_finish", dict(out, p_token=CFG["token"]))
+                    rpc(FINISH.get(n.split("_")[0], "qb_ai_finish"), dict(out, p_token=CFG["token"]))
                 except urllib.error.HTTPError as e:
                     if b"not taken by this worker" not in e.read():
                         raise
@@ -532,6 +589,27 @@ def claim_tags(n):
     return tags
 
 
+def claim_rates(n):
+    """Difficulty-rating jobs (portal sql/170+). An older portal or a passing error gives none."""
+    try:
+        rates = rpc("qb_rate_claim", {"p_token": CFG["token"], "p_n": n, "p_lease_hours": int(setting("lease_hours") or 6)}) or []
+    except urllib.error.HTTPError:
+        return []
+    for j in rates:
+        json.dump(j, open(os.path.join(INBOX, f"rate_{j['job_id']:09d}.json"), "w", encoding="utf-8"), ensure_ascii=False)
+    if rates:
+        log(f"took {len(rates)} difficulty-rating jobs")
+    return rates
+
+
+def claim_short(n):
+    """2.9: the short-jobs lane: topic tagging first, then difficulty ratings."""
+    return claim_tags(n) or claim_rates(n)
+
+
+FINISH = {"tag": "qb_tag_finish", "rate": "qb_rate_finish"}   # inbox file prefix -> where its answer goes (job_ = answer check)
+
+
 def claim_checks(n):
     jobs = rpc("qb_ai_claim", {"p_token": CFG["token"], "p_n": n, "p_lease_hours": int(setting("lease_hours") or 6)}) or []
     for j in jobs:
@@ -543,21 +621,21 @@ def claim_checks(n):
 
 def claim_work():
     """2.7: the portal's setting "mix" says what this computer does.
-    tag = only topic tagging; check = only answer checks; both (default) = in turn: mix_n topic jobs, then ONE answer check, and so on.
+    tag = only short jobs (topic tagging, then difficulty ratings, 2.9); check = only answer checks; both (default) = in turn: mix_n short jobs, then ONE answer check, and so on.
     When one kind has nothing waiting, the other kind is taken in full."""
     mix = setting("mix") or "both"
     n = int(setting("mix_n") or 20)
     batch = int(setting("claim_batch") or 30)
     if mix == "tag":
-        return claim_tags(50)
+        return claim_short(50)
     if mix == "check":
         return claim_checks(batch)
     if STATE.get("turn") == "check":                    # both: one answer check, then topics again
         if claim_checks(1):
             STATE["turn"] = "tag"
             return True
-        return claim_tags(n) or False
-    if claim_tags(n):
+        return claim_short(n) or False
+    if claim_short(n):
         STATE["turn"] = "check"
         return True
     return claim_checks(batch)

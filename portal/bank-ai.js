@@ -18,6 +18,7 @@ async function viewAi() {
     AI.kind === 'text' ? AIT.load(AI.subject) : rpc('qb_ai_list', { p_kind: AI.kind, p_subject: AI.subject || null, p_limit: 30, p_offset: 0 }), TX ? AIT.counts() : null]);
   AI.o = o; AI.rows = rows; AI.off = rows.length; AI.more = rows.length >= 30;
   AI.tags = ADMIN ? await rpc('qb_tag_stats').catch(() => null) : null;   // topic tagging (sql/160), shown in the same queue
+  AI.rates = ADMIN ? await rpc('qb_rate_stats').catch(() => null) : null;  // difficulty by the local AI (sql/170), null = 170 not run
   const S = ADMIN ? (o.subjects || []) : o;
   const SJ = [...new Set(S.map(s => s.subject).concat(TX ? Object.keys(AIT.n) : []))].sort();
   const kinds = ['open', 'cleared', 'differ', 'none', ...(ADMIN ? ['agree'] : []), 'reviewed', ...(TX ? ['text'] : [])].map(k => `<button type="button" class="chip${AI.kind === k ? ' on' : ''}${k === 'text' ? ' qb-at-chip' : ''}" data-k="${k}">${esc(t(k === 'text' ? 'qb_at_k' : 'qb_ai_k_' + k))}${k === 'open' || k === 'cleared' ? ` <small>${S.reduce((a, s) => a + (s[k] || 0), 0)}</small>` : k === 'text' ? ` <small>${AIT.total()}</small>` : ''}</button>`).join('');
@@ -88,6 +89,16 @@ function aiAdmin(o) {
       ${!on && w ? `<p class="small qb-tg-hint">${esc(t('qb_tg_hint'))}</p>` : ''}
       <div class="qb-a"><button type="button" class="btn sm${on ? ' ghost' : ''}" id="aiTagOn">${esc(t(on ? 'qb_tg_stop' : 'qb_tg_go'))}</button>
         ${w ? `<button type="button" class="btn sm ghost danger" id="aiTagClr" data-n="${w}">${esc(t('qb_ai_cancel'))}</button>` : ''}</div></div>`; })() : '';
+  const R = AI.rates, rateRow = R && R.length ? (() => {
+    const sum = (k) => R.reduce((a, r) => a + r[k], 0), on = R[0].on_, w = sum('waiting'), done = sum('ai') + sum('better'), all = sum('total'), p = all ? Math.round(100 * done / all) : 0;
+    const e = sum('easy'), m = sum('medium'), h = sum('hard'), n = e + m + h, pc = (x) => n ? Math.round(100 * x / n) : 0;
+    return `<div class="qb-ai-qm qb-ai-rateq"><div class="qb-row"><span><b>${icon('chart', 15)} ${esc(t('qb_rt_title'))}</b>
+        <small class="muted">${esc(t('qb_rt_line', { m: R[0].model, w, d: done, a: all, f: sum('failed') }))} · <span class="qb-tg-st ${on ? 'on' : ''}">${esc(t(on ? 'qb_tg_on' : 'qb_tg_off'))}</span></small>
+        ${n ? `<small class="muted">${esc(t('qb_rt_mix', { e: pc(e), m: pc(m), h: pc(h) }))}</small>` : ''}
+        <i class="qb-sp-bar" aria-hidden="true"><i style="width:${p}%"></i></i></span><b class="qb-ai-pct">${p}%</b></div>
+      ${!on && w ? `<p class="small qb-tg-hint">${esc(t('qb_tg_hint'))}</p>` : ''}
+      <div class="qb-a"><button type="button" class="btn sm${on ? ' ghost' : ''}" id="aiRateOn">${esc(t(on ? 'qb_tg_stop' : 'qb_tg_go'))}</button>
+        ${w ? `<button type="button" class="btn sm ghost danger" id="aiRateClr" data-n="${w}">${esc(t('qb_ai_cancel'))}</button>` : ''}</div></div>`; })() : '';
   const au = o.auto || null;
   const auto = au ? `<div class="qb-ai-auto${au.model ? ' on' : ''}"><span><b>${icon(au.model ? 'check' : 'clock', 15)} ${esc(t(au.model ? 'qb_ai_auto_on' : 'qb_ai_auto_off'))}</b>
       ${au.model ? `<small class="muted">${esc(au.model)} · ${esc(t('qb_ai_auto_day', { n: au.day || 0 }))}</small>` : `<small class="muted">${esc(t('qb_ai_auto_hint'))}</small>`}
@@ -100,7 +111,7 @@ function aiAdmin(o) {
   const subj = S.length ? `<div class="qb-ai-scroll"><table class="qb-ai-t"><thead><tr><th>${esc(t('qb_subject'))}</th><th>${esc(t('qb_ai_k_agree'))}</th><th>${esc(t('qb_ai_k_differ'))}</th><th>${esc(t('qb_ai_k_none'))}</th><th>${esc(t('qb_ai_k_open'))}</th><th>${esc(t('qb_ai_k_cleared'))}</th><th>${esc(t('qb_ai_fixed'))}</th><th>${esc(t('qb_ai_secs'))}</th></tr></thead><tbody>
       ${S.map(s => `<tr><td>${esc(sName(s.subject))}</td><td>${s.agree}</td><td class="${s.differ ? 'bad' : ''}">${s.differ}</td><td>${s.none}</td><td>${s.open}</td><td>${s.cleared ?? '—'}</td><td>${s.fixed}</td><td>${s.secs ?? '—'}</td></tr>`).join('')}</tbody></table></div>` : `<p class="muted">${esc(t('qb_ai_nor'))}</p>`;
   return `<div class="qb-ai-grid"><section class="card"><div class="qb-ai-h"><h2>${esc(t('qb_ai_machines'))}</h2><button type="button" class="btn sm ghost" id="aiAddW">${icon('plus', 15)} ${esc(t('qb_ai_addw'))}</button></div>${machines}</section>
-    <section class="card"><div class="qb-ai-h"><h2>${esc(t('qb_ai_queue'))}</h2><button type="button" class="btn sm" id="aiAddQ">${icon('plus', 15)} ${esc(t('qb_ai_addq'))}</button></div>${auto}${tagRow}${queue}${eta}<div id="aiUp"></div></section></div>
+    <section class="card"><div class="qb-ai-h"><h2>${esc(t('qb_ai_queue'))}</h2><button type="button" class="btn sm" id="aiAddQ">${icon('plus', 15)} ${esc(t('qb_ai_addq'))}</button></div>${auto}${tagRow}${rateRow}${queue}${eta}<div id="aiUp"></div></section></div>
     ${typeof ACH !== 'undefined' ? ACH.slot() : ''}
     <section class="card"><div class="qb-ai-h"><h2>${esc(t('qb_ai_results'))}</h2>${typeof AIX !== 'undefined' ? `<button type="button" class="btn sm ghost" id="aiRm">${icon('trash', 15)} ${esc(t('qb_ax_rm_open'))}</button>` : ''}</div>${subj}</section>${typeof AIS !== 'undefined' ? AIS.html() : ''}`;
 }
@@ -111,6 +122,8 @@ function aiAdminWire(v) {
   $('aiAddQ').onclick = aiQueueDlg;
   if ($('aiTagOn')) $('aiTagOn').onclick = () => aiDo('qb_tag_pause', { p_on: !AI.tags[0].on_ });
   if ($('aiTagClr')) $('aiTagClr').onclick = async () => { if (await ask(t('qb_ai_tag_clr_q', { n: (+$('aiTagClr').dataset.n).toLocaleString() }), { danger: true })) aiDo('qb_tag_clear', {}, 'qb_ai_tag_cleared'); };
+  if ($('aiRateOn')) $('aiRateOn').onclick = () => aiDo('qb_rate_pause', { p_on: !AI.rates[0].on_ });
+  if ($('aiRateClr')) $('aiRateClr').onclick = async () => { if (await ask(t('qb_rt_clr_q', { n: (+$('aiRateClr').dataset.n).toLocaleString() }), { danger: true })) aiDo('qb_rate_clear', {}, 'qb_ai_tag_cleared'); };
   if ($('aiAuto')) $('aiAuto').onclick = aiAutoDlg;
   v.querySelectorAll('[data-wa]').forEach(b => { b.onclick = async () => {
     const name = b.closest('[data-w]').dataset.w, w = AI.o.workers.find(x => x.name === name), a = b.dataset.wa;
@@ -201,16 +214,17 @@ function aiAutoDlg() {
 }
 function aiQueueDlg() {
   const bank = AI.o?.bank || {}, models = aiModels(), all = ['ma', 'fiz', 'kim', 'bio', 'en', 'tar', 'geo', 'ona', 'uzb', 'rus', 'huq'].filter(s => bank[s]);
-  const TG = !!AI.tags;
+  const TG = !!AI.tags, RT = !!AI.rates;
   const d0 = dlg(`<h2>${esc(t('qb_ai_addq'))}</h2>
     ${TG ? `<fieldset class="qb-ai-kind"><legend>${esc(t('qb_ai_kind'))}</legend>
       <label class="qb-ai-cb"><input type="radio" name="kind" value="check" checked> <span><b>${esc(t('qb_ai_kind_check'))}</b><small class="muted">${esc(t('qb_ai_kind_check_p'))}</small></span></label>
-      <label class="qb-ai-cb"><input type="radio" name="kind" value="tag"> <span><b>${esc(t('qb_ai_kind_tag'))}</b><small class="muted">${esc(t('qb_ai_kind_tag_p'))}</small></span></label></fieldset>` : ''}
+      <label class="qb-ai-cb"><input type="radio" name="kind" value="tag"> <span><b>${esc(t('qb_ai_kind_tag'))}</b><small class="muted">${esc(t('qb_ai_kind_tag_p'))}</small></span></label>
+      ${RT ? `<label class="qb-ai-cb"><input type="radio" name="kind" value="rate"> <span><b>${esc(t('qb_rt_kind'))}</b><small class="muted">${esc(t('qb_rt_kind_p'))}</small></span></label>` : ''}</fieldset>` : ''}
     <div class="qb-ai-only-check"><p class="muted small">${esc(t('qb_ai_addq_p'))}</p>
     <label>${esc(t('qb_ai_model'))}<input name="model" list="aiML" required value="${esc(models[0] || '')}" placeholder="qwen3.5:9b"><datalist id="aiML">${models.map(m => `<option value="${esc(m)}">`).join('')}</datalist></label>
     </div><fieldset class="qb-ai-sj"><legend>${esc(t('qb_subject'))}</legend>${all.map(s => `<label class="qb-ai-cb"><input type="checkbox" name="sj" value="${s}"${s === 'ma' ? ' checked' : ''}> ${esc(sName(s))} <small class="muted">${bank[s]}</small></label>`).join('') || `<p class="muted">${esc(t('qb_ai_nor'))}</p>`}</fieldset>
     <div class="qb-ai-only-tag" hidden><label>${esc(t('qb_ai_howmany'))}<select name="tn">${[200, 1000, 5000].map(n => `<option value="${n}">${n.toLocaleString()}</option>`).join('')}<option value="">${esc(t('qb_tg_nall'))}</option></select></label>
-      <p class="muted small">${esc(t('qb_ai_kind_tag_note'))}</p></div>
+      <p class="muted small qb-ai-only-tagn">${esc(t('qb_ai_kind_tag_note'))}</p><p class="muted small qb-ai-only-raten" hidden>${esc(t('qb_rt_note'))}</p></div>
     <div class="qb-ai-only-check"><div class="qb-f2 even"><label>${esc(t('qb_ai_which'))}<select name="st"><option value="ok">${esc(t('qb_ai_w_ok'))}</option><option value="draft">${esc(t('qb_ai_w_draft'))}</option><option value="both">${esc(t('qb_ai_w_both'))}</option></select></label>
       <label>${esc(t('qb_lang'))}<select name="lang"><option value="">${esc(t('qb_l_all'))}</option>${['kaa', 'uz', 'ru', 'en'].map(l => `<option value="${l}">${esc(lName(l))}</option>`).join('')}</select></label>
       <label>${esc(t('qb_ai_howmany'))}<input name="n" type="number" min="1" max="25000" value="300"></label>
@@ -218,6 +232,15 @@ function aiQueueDlg() {
     <label class="qb-ai-cb"><input type="checkbox" name="redo"> ${esc(t('qb_ai_redo'))}</label>
     <p class="muted small">${esc(t('qb_ai_addq_note'))} ${esc(t('qb_ai_web_note'))}</p></div>`, async (f, d) => {
     const sj = [...d.querySelectorAll('input[name=sj]:checked')].map(x => x.value), m = f.model.value.trim();
+    if (RT && f.kind.value === 'rate') {                     // difficulty: qb_rate_add per subject, then switch the rating queue on
+      if (!sj.length) throw t('qb_e_fields');
+      const n = f.tn.value ? +f.tn.value : null, each = n ? Math.max(1, Math.ceil(n / sj.length)) : null;
+      let q = 0, l = 0;
+      for (const s of sj) { const r = await rpc('qb_rate_add', { p_subject: s, p_n: each }); q += r.queued; l += r.left; }
+      await rpc('qb_rate_pause', { p_on: true });
+      setTimeout(() => toast(t('qb_rt_added', { n: q, l })), 50);
+      return;
+    }
     if (TG && f.kind.value === 'tag') {                      // topic tagging: qb_tag_add per subject, then switch the tag queue on
       if (!sj.length) throw t('qb_e_fields');
       const n = f.tn.value ? +f.tn.value : null, each = n ? Math.max(1, Math.ceil(n / sj.length)) : null;
@@ -232,7 +255,8 @@ function aiQueueDlg() {
     const n = await rpc('qb_ai_queue', { p_model: m, p_subjects: sj, p_status: st, p_lang: f.lang.value || null, p_limit: +f.n.value || 300, p_max_tokens: +f.tok.value || 12000, p_redo: f.redo.checked });
     setTimeout(() => toast(t('qb_ai_n_added', { n })), 50);
   });
-  const flip = () => { const tag = TG && d0.querySelector('input[name=kind]:checked').value === 'tag';
+  const flip = () => { const kd = TG ? d0.querySelector('input[name=kind]:checked').value : 'check', tag = kd === 'tag' || kd === 'rate';
+    d0.querySelector('.qb-ai-only-tagn').hidden = kd === 'rate'; d0.querySelector('.qb-ai-only-raten').hidden = kd !== 'rate';
     d0.querySelectorAll('.qb-ai-only-check').forEach(x => { x.hidden = tag; x.querySelectorAll('input,select').forEach(i => { i.disabled = tag; }); });
     d0.querySelectorAll('.qb-ai-only-tag').forEach(x => { x.hidden = !tag; }); };
   d0.querySelectorAll('input[name=kind]').forEach(r => { r.onchange = flip; });
