@@ -565,4 +565,13 @@ Object.assign(TR, {
   qb_mz_rm: L('Baylanıstı óshiriw', 'Remove link', 'Bog‘lanishni o‘chirish', 'Убрать связь'),
   qb_mz_ai: L('usınıs', 'proposal', 'taklif', 'предложение'),
   qb_mz_empty: L('Ele tema baylanbaǵan', 'No topic linked yet', 'Hali mavzu bog‘lanmagan', 'Темы ещё не связаны'),
+  qb_tg_title: L('Sorawlarǵa tema belgilew', 'A topic on every question', 'Savollarga mavzu belgilash', 'Тема каждого вопроса'),
+  qb_tg_on: L('islep tur', 'running', 'ishlayapti', 'идёт'), qb_tg_off: L('toqtatılǵan', 'stopped', 'to‘xtatilgan', 'остановлено'),
+  qb_tg_go: L('Baslaw', 'Start', 'Boshlash', 'Запустить'), qb_tg_stop: L('Toqtatıw', 'Stop', 'To‘xtatish', 'Остановить'),
+  qb_tg_all: L('Pútkil bank: {a} / {b} ({p}%) · gezekte {w}', 'Whole bank: {a} / {b} ({p}%) · {w} in the queue', 'Butun bank: {a} / {b} ({p}%) · navbatda {w}', 'Весь банк: {a} / {b} ({p}%) · в очереди {w}'),
+  qb_tg_me: L('{s}: {a} / {b}', '{s}: {a} / {b}', '{s}: {a} / {b}', '{s}: {a} / {b}'),
+  qb_tg_fail: L('{n} soraw ushın JI tema tańlay almadı', 'AI could not choose for {n}', '{n} ta savolga SI mavzu tanlay olmadi', 'ИИ не смог выбрать: {n}'),
+  qb_tg_model: L('Kompyuterdegi model: {m} (oylamay, tez)', 'Model on the computers: {m} (no thinking, fast)', 'Kompyuterdagi model: {m} (o‘ylamasdan, tez)', 'Модель на компьютерах: {m} (без рассуждений, быстро)'),
+  qb_tg_started: L('{a} soraw birden belgilendi, {b} soraw gezekke qoyıldı', '{a} questions tagged at once, {b} queued', '{a} ta savol darhol belgilandi, {b} tasi navbatga qo‘yildi', 'Сразу отмечено: {a}, в очередь: {b}'),
+  qb_tg_qn: L('Usı temadaǵı sorawlar sanı', 'Questions on this topic', 'Shu mavzudagi savollar soni', 'Вопросов по этой теме'),
 });
