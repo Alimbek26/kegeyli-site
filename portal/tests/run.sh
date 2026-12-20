@@ -234,5 +234,8 @@ $P -d kq_par -At -f "$HERE/rls/153-control-panel-tools.sql" 2>&1 | grep -E "PASS
 # 154 (Telegram code for two-factor login) needs 153
 for i in 1 2; do $P -d kq_par -f "$SQL/154-mfa-telegram-code.sql" >/dev/null || { echo "FAILED in 154-mfa-telegram-code.sql (run $i)"; exit 1; }; done
 $P -d kq_par -At -f "$HERE/rls/154-mfa-telegram-code.sql" 2>&1 | grep -E "PASS|FAIL|ERROR" | sed "s/^.*\(PASS\|FAIL\|ERROR\)/\1/"
+# 155 ("Remind them" on the Security tab) needs 154
+for i in 1 2; do $P -d kq_par -f "$SQL/155-mfa-remind.sql" >/dev/null || { echo "FAILED in 155-mfa-remind.sql (run $i)"; exit 1; }; done
+$P -d kq_par -At -f "$HERE/rls/155-mfa-remind.sql" 2>&1 | grep -E "PASS|FAIL|ERROR" | sed "s/^.*\(PASS\|FAIL\|ERROR\)/\1/"
 # Pages: 4 languages, phone and desktop width, admin and teacher (needs Playwright + Chrome)
 python3 "$HERE/ui/check_pages.py" /tmp/kq-shots

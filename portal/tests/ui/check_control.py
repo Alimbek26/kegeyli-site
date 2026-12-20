@@ -54,11 +54,12 @@ RPC = r"""
              { id: 3, at: iso(30 * M), kind: 'par_day', title: 'Bahalar', who: 'Ata Mısal', role: 'parent', st: 'notg', note: null, seen: false }].filter(r => (!a.p_status || r.st === a.p_status) && (!a.p_q || r.who.includes(a.p_q))) }),
     cp_team_list: () => [
       { id: 'a1', name: 'Mısal Admin', email: 'a@x', me: true, tools: null, mfa: true, last_in: iso(HR) },
-      { id: 'a2', name: 'Orınbasar Mısal', email: 'b@x', me: false, tools: ['storage', 'errors'], mfa: false, last_in: iso(D) },
+      { id: 'a2', name: 'Orınbasar Mısal', email: 'b@x', me: false, tools: ['storage', 'errors'], mfa: false, last_in: iso(D), reminded: C.reminded ? iso(M) : null },
       { id: 'a3', name: 'Ekinshi Admin', email: 'c@x', me: false, tools: null, mfa: true, tg: true, last_in: null }],
     cp_team_set: (a) => (C.team = (C.team || []).concat([[a.p_id, a.p_tools]]), null),
     cp_team_mfa_reset: (a) => (C.reset = a.p_id, 1),
     cp_mfa_set: (a) => (C.mfa = a.p_on, []),
+    cp_mfa_remind: () => { const n = C.reminded ? 0 : 1; C.reminded = (C.reminded || 0) + 1; return { sent: n, waiting: 1 - n }; },
     cp_alerts_set: (a) => (C.alerts = [a.p_tile, a.p_on], Object.assign({}, C.me.alerts, { [a.p_tile]: a.p_on })),
     cp_backup_log_list: () => [{ at: iso(HR), by_name: 'Mısal Admin', action: 'download', file: 'db-backups/kegeyli-portal-2026-12-20.dump' }],
     sd_home: () => ({ now: iso(0), limits: {}, latest: {}, history: [] }),
@@ -211,6 +212,16 @@ with sync_playwright() as pw:
     p.click('[data-tab="security"]'); p.wait_for_timeout(400)
     sc = p.inner_text('#cpPane')
     ok('You have no code yet' in sc and p.get_attribute('#cpPane a.btn', 'href').startswith('mfa.html?setup=1') and 'Without a second step (no code app, no Telegram): 1' in sc and 'Telegram connected' in sc and 'mfa.html?tg=1' in p.inner_html('#cpPane'), 'Security tab: my code, set-up link, Telegram way, who has neither')
+    ok(p.is_visible('#cpScRemind'), 'a "Remind them" button for admins without a second step')
+    p.locator('.cpn-sec').screenshot(path=f'{OUT}/en-1280-remind.png')
+    p.click('#cpScRemind'); p.wait_for_timeout(150)
+    ok('Orınbasar Mısal' in p.inner_text('dialog.ask'), 'it asks first and names who gets the reminder'); p.click('dialog.ask button[value="1"]'); p.wait_for_timeout(500)
+    ok(p.evaluate('window.__CP.reminded') == 1 and 'Reminders sent: 1' in p.inner_text('body'), 'the reminder is sent and the page says how many')
+    p.click('#cpScRemind'); p.wait_for_timeout(150); p.click('dialog.ask button[value="1"]'); p.wait_for_timeout(500)
+    ok('already reminded today' in p.inner_text('body'), 'pressing again the same day says everyone was already reminded')
+    p.click('[data-tab="team"]'); p.wait_for_timeout(300)
+    ok('Reminded' in p.inner_text('[data-id="a2"]'), 'the team card shows when the admin was reminded')
+    p.click('[data-tab="security"]'); p.wait_for_timeout(400)
     p.click('.cpn-rule'); p.wait_for_timeout(150)
     ok('(1)' in p.inner_text('dialog.ask'), 'switching the rule on says how many admins still need a code'); p.click('dialog.ask button[value="1"]'); p.wait_for_timeout(400)
     ok(p.evaluate('window.__CP.mfa') is True, 'the rule is switched on')
