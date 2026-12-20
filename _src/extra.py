@@ -182,9 +182,12 @@ def body(sub, lang, i, t, root, ctx):
                 f'<div class="two" style="margin-top:28px"><div><h2>{X["bells_h"][i]}</h2><div class="card bells"><table><tbody>{bells}</tbody></table></div></div>'
                 f'<div><h2>{X["links_h"][i]}</h2><div class="linklist">'
                 f'<a href="{ctx["href_cn"]}">{ctx["cn"]} →</a><a href="{ctx["href_tt"]}">{ctx["tt"]} →</a><a href="{ctx["href_gr"]}">{ctx["gr"]} →</a>'
-                f'<a href="{ctx["TG"]}" rel="noopener">{X["tg"][i]} →</a></div></div></div>'
-                f'<h2 style="margin-top:34px">{t["faq_h"]}</h2>{faq_html(t)}'
-                f'<h2 style="margin-top:34px">{X["touch_h"][i]}</h2><div class="btns"><a class="btn p" href="tel:{ctx["PHONE"]}">{X["call"][i]} {ctx["PHONE_TXT"]}</a>'
+                f'<a href="{ctx["TG"]}" rel="noopener">{X["tg"][i]} →</a>'
+                + "".join(f'<a href="{h}">{n} →</a>' for h, n in ctx.get("pgx_links", []))
+                + '</div></div></div>'
+                + (f'<h2 style="margin-top:34px">{ctx["pgx_h"][0]}</h2>{faq_html({"faq": [(q[i], a[i]) for q, a in ctx["pgx_faq"]]})}'
+                   f'<details class="pgx-more"><summary>{ctx["pgx_h"][1]}</summary>{faq_html(t)}</details>' if ctx.get("pgx_faq") else f'<h2 style="margin-top:34px">{t["faq_h"]}</h2>{faq_html(t)}')
+                + f'<h2 style="margin-top:34px">{X["touch_h"][i]}</h2><div class="btns"><a class="btn p" href="tel:{ctx["PHONE"]}">{X["call"][i]} {ctx["PHONE_TXT"]}</a>'
                 f'<a class="btn s" href="{ctx["TG"]}" rel="noopener">Telegram</a><a class="btn s" href="mailto:{ctx["EMAIL"]}">{ctx["EMAIL"]}</a>'
                 f'<a class="btn s" href="{ctx["MAP"]}" rel="noopener">{t["map"]}</a></div>')
     # documents
