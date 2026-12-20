@@ -64,6 +64,7 @@ window.__RPCFN = {
   qb_tag_stats: () => window.__ROLE === 'admin' ? [{ subject: 'ma', total: 300, auto: 20, ai: 40, ok: 0, waiting: 200, failed: 1, on_: !!window.__TAGON, model: 'qwen3.5:9b' }] : null,
   qb_tag_add: (a) => ({ auto: 2, queued: a.p_n || 99, left: 0, model: 'qwen3.5:9b' }),
   qb_tag_pause: (a) => { window.__TAGON = a.p_on; return a.p_on; },
+  qb_tag_clear: () => 200,
   qb_ai_queue: () => 250, qb_ai_auto_set: (a) => ({ model: a.p_model, tokens: a.p_tokens }), qb_ai_digest_set: (a) => a.p_on, qb_ai_watch_set: (a) => a.p_on, qb_ai_retry_set: (a) => a.p_on, qb_ai_judge_set: (a) => ({ model: a.p_model, tokens: a.p_tokens, queued: a.p_backlog ? 7 : 0 }), qb_ai_retry: () => 6, qb_ai_cancel: () => 240,
   qb_text_counts: () => ({ ma: 3, kim: 1 }),
   qb_text_list: (a) => a.p_kind === 'fine' ? [] : [{ id: 501, lang: 'en', status: 'ok', prompt: 'Sample <b>text</b> 114. with a page number', options: ['a', 'b', 'b', 'd'], answer: 0, image: null, note: null,
@@ -234,6 +235,10 @@ with sync_playwright() as pw:
             expect(p.locator('.qb-ai-tagq').count() == 1 and '60 / 300' in p.inner_text('.qb-ai-tagq'), f'{L}: tagging row in the queue')
             js_click(p, '#aiTagOn'); p.wait_for_timeout(250)
             expect(calls(p, 'qb_tag_pause')[-1:] == [{'p_on': True}], f'{L}: tagging on from the AI tab')
+            js_click(p, '#aiTagClr'); p.wait_for_timeout(200)
+            expect(not calls(p, 'qb_tag_clear'), f'{L}: queue cleared without asking')
+            js_click(p, 'dialog.ask button[value="1"]'); p.wait_for_timeout(250)
+            expect(calls(p, 'qb_tag_clear') == [{}], f'{L}: clear the tag queue {calls(p, "qb_tag_clear")}')
             n0 = len(calls(p, 'qb_ai_queue'))
             js_click(p, '#aiAddQ'); p.wait_for_timeout(200)
             p.check('dialog.qb-dlg input[name=kind][value=tag]'); p.wait_for_timeout(100)
