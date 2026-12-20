@@ -133,17 +133,17 @@ select 'Admin Mısal', 'student_private', k::text, 'update', '{"phone":["SECRET-
 -- rights
 grant usage on schema public to authenticated, anon;
 set local role authenticated;
-select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000150a01","role":"authenticated"}', true);
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000150a01","role":"authenticated"}', true); select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-000000150a01', true);
 select public.test_ok((select count(*) = 7 from jsonb_each(public.cp_home() -> 'tiles')), 'admin reads the panel');
 select public.test_ok(public.cp_home() #>> '{changes,0,n}' = '3' and public.cp_home() #>> '{changes,0,fields,0}' = 'phone', 'changes: one line for three records, with the field');
 select public.test_ok(public.cp_home()::text not like '%SECRET%', 'changes: old and new values never leave the database');
 select public.test_fails('select public.cp_state()', 'cp_state is closed for everybody');
-select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000150b01","role":"authenticated"}', true);
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000150b01","role":"authenticated"}', true); select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-000000150b01', true);
 select public.test_fails('select public.cp_home()', 'a teacher cannot read the panel');
-select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000150c01","role":"authenticated"}', true);
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000150c01","role":"authenticated"}', true); select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-000000150c01', true);
 select public.test_fails('select public.cp_home()', 'a student cannot read the panel');
 reset role; set local role anon;
-select set_config('request.jwt.claims', '{"role":"anon"}', true);
+select set_config('request.jwt.claims', '{"role":"anon"}', true); select set_config('request.jwt.claim.sub', '', true);
 select public.test_fails('select public.cp_home()', 'a visitor cannot read the panel');
 reset role;
 rollback;

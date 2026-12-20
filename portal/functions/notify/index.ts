@@ -124,7 +124,15 @@ const HEAD: Record<string, string> = {
   qb_ai_open: "🤖 JI tekseriwi: qaraw kerek · SI tekshiruvi: ko‘rib chiqish kerak",
   qb_ai_offline: "🔌 JI tekseriwi: kompyuter toqtadı · SI tekshiruvi: kompyuter to‘xtadi",
   qb_ai_done: "✅ JI tekseriwi: jumıs tawsıldı · SI tekshiruvi: ish tugadi",
+  reg_cp_alert: "🚨 Basqarıw paneli: qızıl shıra · Boshqaruv paneli: qizil chiroq",
+  reg_cp_ok: "✅ Basqarıw paneli: qaytadan isleydi · Boshqaruv paneli: yana ishlayapti",
+  reg_cp_mfa_reset: "🔐 Eki basqıshlı kiriw · Ikki bosqichli kirish",
 };
+// What happened on Telegram, for the control panel's notice log (sql/153: notifications.tg_status / tg_note).
+// Written apart from tg_sent_at, so a database without those columns (153 not run) still sends and retries as before.
+async function mark(id: number, status: string, note: string | null = null) {
+  try { await admin.from("notifications").update({ tg_status: status, tg_note: note }).eq("id", id); } catch { /* 153 not run */ }
+}
 
 // Sends waiting notices to people who have connected Telegram. A notice is marked as handled (tg_sent_at) only when it
 // was really sent, or when sending again cannot help (the person blocked the bot, Telegram refused the message).
@@ -152,20 +160,21 @@ async function flush() {
     const c = chat[n.user_id];
     const text = `<b>${HEAD[n.kind] ?? "🔔 Portal"}</b>\n${escHtml(n.title)}` +
       (n.body ? `\n\n${escHtml(String(n.body).slice(0, 600))}` : "");
-    let res: { ok?: boolean; error_code?: number } = {};
+    let res: { ok?: boolean; error_code?: number; description?: string } = {};
     try {
       res = await tg("sendMessage", {
         chat_id: c, text, parse_mode: "HTML", disable_web_page_preview: true,
         reply_markup: n.link ? { inline_keyboard: [[{ text: "Portalda ashıw · Portalda ochish", url: SITE + n.link }]] } : undefined,
       });
     } catch { res = {}; }   // no answer from Telegram at all
-    if (res.ok) { sent++; continue; }
-    if (res.error_code === 403) { await admin.from("telegram_links").delete().eq("chat_id", c); continue; }   // blocked the bot
+    if (res.ok) { sent++; await mark(n.id, "sent"); continue; }
+    if (res.error_code === 403) { await admin.from("telegram_links").delete().eq("chat_id", c); await mark(n.id, "blocked"); continue; }   // blocked the bot
     // Telegram was unreachable, busy (429) or broken (5xx): give the notice back, the next run tries again.
     // Any other refusal (a 400) would fail the same way every time, so that notice stays handled.
     if (!res.error_code || res.error_code === 429 || res.error_code >= 500) {
       await admin.from("notifications").update({ tg_sent_at: null }).eq("id", n.id);
-    }
+      await mark(n.id, "retry", res.error_code ? `Telegram ${res.error_code}` : "no answer");
+    } else await mark(n.id, "refused", `${res.error_code}: ${String(res.description ?? "").slice(0, 180)}`);
   }
   return sent;
 }

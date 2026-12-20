@@ -4,7 +4,11 @@
 // Then "Clean-up tips" (cleanCard, sql/152) ← sd_cleanup_info(); switch → sd_cleanup_set, "Tidy now" → sd_cleanup_now.
 // Below the cards: "Where the space goes" (featCard, sql/151) = sizes per portal feature from sd_home().features.
 // The Oracle card is fed by _src/tools/oracle-agent (every 5 min); the page re-reads every 60 s while it is open.
+// Since sql/153 this page lives inside the control panel (control.html#storage): control.js sets window.SM_EMBED and calls SM.mount();
+// storage.html only sends people there.
+(() => {   // one closed block: the control panel loads this file next to control.js, whose names are the same
 const $ = (id) => document.getElementById(id);
+const ROOT = () => document.getElementById(window.SM_EMBED ? 'cpStorage' : 'view');
 const FN = SUPABASE_URL + '/functions/v1/storage-monitor';
 const INSTALL = 'curl -fsSL https://raw.githubusercontent.com/Alimbek26/kegeyli-site/main/_src/tools/oracle-agent/install.sh -o /tmp/kq-install.sh && sudo sh /tmp/kq-install.sh';
 const RANGES = [7, 30, 90, 365];
@@ -31,7 +35,12 @@ function span(sec) {
 const ago = (at) => at ? fill(t('sm_ago'), { x: span((Date.now() - new Date(at)) / 1000) }) : t('sm_never');
 
 /* ---------- start ---------- */
-(async () => {
+window.SM = {   // control.js: the Storage tab
+  mount() { if (!ROOT()) return; if (!H) ROOT().innerHTML = '<div class="card skel" style="height:160px"></div>'; else draw(); load(); clearInterval(TIMER); TIMER = setInterval(() => { if (!document.hidden && ROOT()?.isConnected && !ROOT().hidden) load(true); }, 60000); },
+  stop() { clearInterval(TIMER); },
+  load: (quiet) => load(quiet),   // tests and the control panel
+};
+if (!window.SM_EMBED) (async () => {
   ME = await getMe();
   if (!ME) return location.replace('index.html');
   if (ME.profile.role !== 'admin' || !requireFeature('storage')) return location.replace('dashboard.html');
@@ -53,7 +62,7 @@ async function load(quiet) {
     if (quiet && H) return;
     const m = String(e?.message || e);
     const txt = /sd: no rights/.test(m) ? t('sm_e_rights') : /sd_home|does not exist|PGRST202/.test(m) ? t('sm_e_sql') : niceError(e);
-    $('view').innerHTML = `<div class="card">${emptyState('alert', txt)}</div>`;
+    ROOT().innerHTML = `<div class="card">${emptyState('alert', txt)}</div>`;
   }
 }
 
@@ -263,7 +272,7 @@ function cleanCard() {
 }
 
 function cleanWire() {
-  $('view').querySelectorAll('[data-cl]').forEach(li => {
+  ROOT().querySelectorAll('[data-cl]').forEach(li => {
     const key = li.dataset.cl, on = li.querySelector('[data-cl-on]'), keep = li.querySelector('[data-cl-keep]'), now = li.querySelector('[data-cl-now]');
     const save = async (enabled) => {
       try {
@@ -296,15 +305,15 @@ function draw() {
   const known = cards.filter(c => c.p != null), worst = known.sort((a, b) => b.p - a.p)[0];
   const lv = level(worst?.p), lastAt = ['github', 'supabase', 'r2'].map(s => H.latest[s]?.at).filter(Boolean).sort().pop();
   const sum = lv === 'bad' ? 'sm_bad_some' : lv === 'warn' ? 'sm_warn_some' : 'sm_ok_all';
-  $('view').innerHTML = `<div class="smd-head"><div><h1>${esc(t('sm_title'))}</h1><p class="muted">${esc(t('sm_sub'))}</p></div>
+  ROOT().innerHTML = `<div class="smd-head"><div><h1>${esc(t('sm_title'))}</h1><p class="muted">${esc(t('sm_sub'))}</p></div>
       <button type="button" class="btn" id="smRefresh">${icon('up', 17)} <span>${esc(t('sm_refresh'))}</span></button></div>
     <section class="smd-hero smd-${lv}">${ring(worst?.p ?? null, 92)}<div><small class="muted">${esc(t('sm_overall'))}</small>
       <h2>${esc(t(sum))}</h2><p class="muted">${worst ? esc(fill(t('sm_fullest'), { n: worst.name })) + ' · ' : ''}${esc(lastAt ? fill(t('sm_updated'), { t: ago(lastAt) }) : t('sm_never'))} · ${esc(t('sm_auto'))}</p></div>
       <div class="smd-range" role="group" aria-label="${esc(t('sm_history'))}">${RANGES.map(r => `<button type="button" data-r="${r}" aria-pressed="${r === DAYS}">${esc(t('sm_r' + r))}</button>`).join('')}</div></section>
     <div class="smd-grid">${cards.map(c => c.html).join('')}</div>${featCard()}${cleanCard()}`;
   $('smRefresh').onclick = (e) => refresh(e.currentTarget);
-  $('view').querySelectorAll('[data-r]').forEach(b => { b.onclick = () => { DAYS = +b.dataset.r; KEYSHOWN = false; try { localStorage.setItem('kq-sm-days', DAYS); } catch { /* private mode */ } load(); }; });
-  $('view').querySelectorAll('details[data-d]').forEach(d => { d.ontoggle = () => d.open ? OPEN.add(d.dataset.d) : OPEN.delete(d.dataset.d); });
+  ROOT().querySelectorAll('[data-r]').forEach(b => { b.onclick = () => { DAYS = +b.dataset.r; KEYSHOWN = false; try { localStorage.setItem('kq-sm-days', DAYS); } catch { /* private mode */ } load(); }; });
+  ROOT().querySelectorAll('details[data-d]').forEach(d => { d.ontoggle = () => d.open ? OPEN.add(d.dataset.d) : OPEN.delete(d.dataset.d); });
   const mk = $('smMakeKey'); if (mk) mk.onclick = makeKey;
   cleanWire();
 }
@@ -322,3 +331,4 @@ async function makeKey() {
     $('smKey').querySelectorAll('[data-copy]').forEach(b => { b.onclick = async () => { try { await navigator.clipboard.writeText($(b.dataset.copy).textContent); toast(t('sm_copied')); } catch { /* old browser: select by hand */ } }; });
   } catch (e) { toast(niceError(e), 'err'); }
 }
+})();

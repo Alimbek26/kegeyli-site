@@ -18,6 +18,10 @@ create table if not exists auth.sessions (id uuid primary key default gen_random
 -- Supabase reads the logged-in user from the request; here we read a setting the tests change.
 create or replace function auth.uid() returns uuid language sql stable as $$
   select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $$;
+-- the whole token (sql/153 reads its "aal": aal2 = signed in with the 6-digit code too); tests set request.jwt.claims
+create or replace function auth.jwt() returns jsonb language sql stable as $$
+  select coalesce(nullif(current_setting('request.jwt.claims', true), ''), '{}')::jsonb $$;
+grant execute on function auth.jwt() to anon, authenticated;
 create table if not exists storage.buckets (id text primary key, name text, public boolean,
   file_size_limit bigint, allowed_mime_types text[]);
 create table if not exists storage.objects (id uuid primary key default gen_random_uuid(),

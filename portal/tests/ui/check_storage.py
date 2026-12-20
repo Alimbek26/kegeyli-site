@@ -1,4 +1,4 @@
-"""Storage dashboard (portal/storage.html, sql/145) in headless Chrome with fake-supabase.js and invented numbers.
+"""Storage dashboard (since sql/153 the Storage tab of portal/control.html; storage.html sends people there; sql/145) in headless Chrome with fake-supabase.js and invented numbers.
 Checks: four cards with gauges, the overall strip picks the fullest service, forecasts, Refresh calls storage-monitor with the admin's
 token, range chips, the Oracle setup (key shown once, kept on screen during auto refresh), a silent server, a missing sql/145,
 teachers sent away, 4 languages at 390 and 1280 px in light and dark. Screenshots go to the output folder.
@@ -47,6 +47,7 @@ RPC = r"""
     { key: 'audit', choices: [180, 365, 730], enabled: false, keep_days: 365, rows: 3698, old: 0, bytes: 3.2 * MB, oldest: iso(now - 18 * D), last_run_at: null, last_deleted: null, total_deleted: 0 },
     { key: 'cron_log', choices: [7, 30, 90], enabled: false, keep_days: 30, rows: 4031, old: 1200, bytes: 0.7 * MB, oldest: iso(now - 40 * D), last_run_at: null, last_deleted: null, total_deleted: 0 }];
   const F = {
+    cp_home: () => ({ now: iso(now), tiles: {}, changes: [], me: { tools: ['storage'], mfa_required: false, aal: 'aal1', alerts: {} } }),
     sd_home: (a) => S.noSql ? { __error: { message: 'Could not find the function public.sd_home(p_days) in the schema cache', code: 'PGRST202' } }
       : ({ now: iso(now), oracle_ready: S.ready, limits: { gh_repo: GB, gh_pages: GB, sb_db: 500 * MB, sb_storage: GB, sb_mau: 50000, r2_storage: 10 * GB, r2_class_a: 1e6, r2_class_b: 1e7 },
           latest, features, failed: { github: { at: iso(now - 10 * 60e3), error: 'GitHub 403 on /repos/x' } }, history: a.p_days <= 7 ? hist.slice(-28) : hist }),
@@ -81,7 +82,7 @@ def open_page(br, lang='en', role='admin', width=1280, scheme='light', oracle='l
     p = ctx.new_page(); errs = []
     p.on('pageerror', lambda e: errs.append(str(e)))
     p.on('console', lambda m: m.type == 'error' and 'net::ERR' not in m.text and '404' not in m.text and errs.append(m.text))
-    p.goto(SITE + 'portal/storage.html'); p.wait_for_timeout(700)
+    p.goto(SITE + 'portal/storage.html'); p.wait_for_timeout(900)   # old address: lands on control.html#storage
     return ctx, p, errs
 
 with sync_playwright() as pw:
@@ -89,6 +90,7 @@ with sync_playwright() as pw:
 
     ctx, p, errs = open_page(br)
     txt = p.inner_text('#view')
+    ok(p.url.endswith('control.html#storage') and p.get_attribute('[data-tab="storage"]', 'aria-selected') == 'true' and p.is_hidden('#cpPane'), 'the old address opens the Storage tab of the control panel')
     ok(p.locator('.smd-grid > .smd-card').count() == 4, 'four cards')
     ok('Fullest: Cloudflare R2' in p.inner_text('.smd-hero') and 'Close to a limit!' in txt, 'overall strip names R2 (90.5 %) as the fullest')
     ok(p.locator('.smd-hero.smd-bad').count() == 1, 'above 90 % makes the strip red')
@@ -134,7 +136,7 @@ with sync_playwright() as pw:
     ok(p.locator('.smd-setup').count() == 1, 'Oracle setup card when the server never reported')
     p.click('#smMakeKey'); p.wait_for_timeout(300)
     ok('kqo_invented' in p.inner_text('#smKey') and 'install.sh' in p.inner_text('#smKey'), 'key and install command are shown')
-    p.evaluate("load(true)"); p.wait_for_timeout(300)
+    p.evaluate("SM.load(true)"); p.wait_for_timeout(300)
     ok('kqo_invented' in p.inner_text('#view'), 'auto refresh keeps the one-time key on screen')
     p.screenshot(path=f'{OUT}/en-1280-setup.png', full_page=True)
     ok(not errs, f'no page errors (setup) {errs}'); ctx.close()

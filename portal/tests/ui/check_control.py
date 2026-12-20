@@ -1,4 +1,7 @@
-"""Control panel (portal/control.html, sql/150) in headless Chrome with fake-supabase.js and invented numbers.
+"""Control panel (portal/control.html, sql/150 + sql/153) in headless Chrome with fake-supabase.js and invented numbers.
+Part 2 (sql/153): tabs (keyboard too), the Storage tab, jobs (run now / pause), backups (list, download through storage-monitor, make one now),
+errors, notice log (filters, search), recent changes, team (tools per admin, reset code), security (two-factor rule), Telegram alert switches,
+a restricted admin sees only the tabs of his tools, without sql/153 the old panel still works and the new tabs say what to run.
 Checks: seven tiles with a light and words, the summary line, every sentence a tile can say (all codes of cp_state in 4 languages), what is wrong is
 readable without opening anything, a school holiday switches the journal light off, text from outside is never HTML, "Check now" calls
 storage-monitor with the admin's token, a missing sql/150, a lost connection, teachers and students sent away, the menu line,
@@ -33,7 +36,37 @@ RPC = r"""
           { at: iso(2 * HR), who: 'SQL Editor', tbl: 'brand_new_list', act: 'insert', n: 12, fields: null },
           { at: iso(3 * HR), who: '<b>x</b>', tbl: 'articles', act: 'delete', n: 1, fields: null }] },
     menu_counts: () => ({ accounts: 2, admission: 5, absence: 0 }),
+    cp_jobs: () => ({ jobs: [
+        { name: 'notify-flush', schedule: '*/10 2-16 * * *', active: true, runs7: 600, fails7: 0, last: [{ at: iso(5 * M), status: 'succeeded' }, { at: iso(15 * M), status: 'succeeded' }] },
+        { name: 'library-late', schedule: '10 4 * * *', active: true, runs7: 6, fails7: 2, last: [{ at: iso(30 * HR), status: 'failed', msg: 'ERROR: relation "x" <b>does not exist</b>' }] },
+        { name: 'cp-alerts', schedule: '*/10 * * * *', active: true, runs7: 900, fails7: 0, last: [] }],
+      runs: [{ jobname: 'library-late', by_name: 'Mısal Admin', at: iso(2 * HR), ms: 40, ok: false, error: 'boom' }, { jobname: 'notify-flush', by_name: 'Mısal Admin', at: iso(3 * HR), ok: true, error: 'paused' }] }),
+    cp_job_run: (a) => (C.ran = (C.ran || []).concat([a.p_name]), { ok: true, ms: 12 }),
+    cp_job_pause: (a) => (C.paused = (C.paused || []).concat([[a.p_name, a.p_active]]), null),
+    cp_errors: (a) => ({ days: a.p_days, items: [
+        { src: 'page', key: 'k1', at: iso(10 * M), first: iso(2 * D), n: 7, where: '/portal/orders.html', what: 'TypeError: <img src=x onerror="window.__HACK=1">', more: 'orders.js:12', role: 'admin' },
+        { src: 'job', at: iso(30 * HR), n: 2, where: 'library-late', what: 'ERROR: relation x' },
+        { src: 'telegram', at: iso(5 * HR), n: 1, where: 'task_new', what: '400: Bad Request: message is too long' }] }),
+    cp_err_clear: (a) => (C.cleared = (C.cleared || []).concat([a.p_key]), null),
+    cp_notices: (a) => ({ days: a.p_days, people: 12, sums: { sent: 40, notg: 7, refused: 1 },
+      rows: [{ id: 1, at: iso(10 * M), kind: 'task_new', title: 'Jańa tapsırma <script>', who: 'Muǵallim Mısal', role: 'teacher', st: 'refused', note: '400: message is too long', seen: false },
+             { id: 2, at: iso(20 * M), kind: 'reg_cp_alert', title: '🔴 Sayt · Sayt', who: 'Mısal Admin', role: 'admin', st: 'sent', note: null, seen: true },
+             { id: 3, at: iso(30 * M), kind: 'par_day', title: 'Bahalar', who: 'Ata Mısal', role: 'parent', st: 'notg', note: null, seen: false }].filter(r => (!a.p_status || r.st === a.p_status) && (!a.p_q || r.who.includes(a.p_q))) }),
+    cp_team_list: () => [
+      { id: 'a1', name: 'Mısal Admin', email: 'a@x', me: true, tools: null, mfa: true, last_in: iso(HR) },
+      { id: 'a2', name: 'Orınbasar Mısal', email: 'b@x', me: false, tools: ['storage', 'errors'], mfa: false, last_in: iso(D) },
+      { id: 'a3', name: 'Ekinshi Admin', email: 'c@x', me: false, tools: null, mfa: true, last_in: null }],
+    cp_team_set: (a) => (C.team = (C.team || []).concat([[a.p_id, a.p_tools]]), null),
+    cp_team_mfa_reset: (a) => (C.reset = a.p_id, 1),
+    cp_mfa_set: (a) => (C.mfa = a.p_on, []),
+    cp_alerts_set: (a) => (C.alerts = [a.p_tile, a.p_on], Object.assign({}, C.me.alerts, { [a.p_tile]: a.p_on })),
+    cp_backup_log_list: () => [{ at: iso(HR), by_name: 'Mısal Admin', action: 'download', file: 'db-backups/kegeyli-portal-2026-12-20.dump' }],
+    sd_home: () => ({ now: iso(0), limits: {}, latest: {}, history: [] }),
+    sd_cleanup_info: () => [],
   };
+  C.me = window.__ME === null ? null : Object.assign({ tools: ['storage', 'jobs', 'backups', 'errors', 'notices', 'changes', 'alerts', 'team'], mfa_required: false, aal: 'aal2',
+    alerts: { site: true, backup: true, storage: true, oracle: true, jobs: true, telegram: true, journal: false } }, window.__ME || {});
+  const home = F.cp_home; F.cp_home = (a) => { const r = home(a); if (r && !r.__error && C.me) r.me = C.me; return r; };
   window.__RPCFN = Object.fromEntries(Object.entries(F).map(([k, f]) => [k, (a) => { C.sent.push(k); return f(a || {}); }]));
 })();"""
 
@@ -43,20 +76,27 @@ class Hd(http.server.SimpleHTTPRequestHandler):
 class Sv(socketserver.ThreadingTCPServer): allow_reuse_address = True; daemon_threads = True
 srv = Sv(('127.0.0.1', 0), Hd); threading.Thread(target=srv.serve_forever, daemon=True).start()
 SITE = f'http://127.0.0.1:{srv.server_address[1]}/'
-CALLS, FNSTATUS = [], [200]
+CALLS, FNSTATUS, DL = [], [200], []
 CAL = json.dumps({'cal': {'breaks': [['winter', '2026-12-21', '2027-01-17', ['Q', 'W', 'Q', 'З']]]}})
 
-def open_page(br, lang='en', role='admin', width=1280, scheme='light', mode='', due='2026-12-19', page='control.html'):
+def open_page(br, lang='en', role='admin', width=1280, scheme='light', mode='', due='2026-12-19', page='control.html', me='{}'):
     ctx = br.new_context(viewport={'width': width, 'height': 900}, color_scheme=scheme, service_workers='block')
     ctx.route('**/supabase-js*', lambda r: r.fulfill(body=FAKE, content_type='text/javascript'))
     ctx.route('**/data/timetable.json*', lambda r: r.fulfill(body=CAL, content_type='application/json'))
     def fn(r):
         if r.request.method == 'OPTIONS': return r.fulfill(status=200, headers={'access-control-allow-origin': '*', 'access-control-allow-headers': '*'})
         CALLS.append({'auth': r.request.headers.get('authorization', ''), 'body': r.request.post_data})
-        r.fulfill(status=FNSTATUS[0], content_type='application/json', body='{"ok":true}', headers={'access-control-allow-origin': '*'})
+        act = json.loads(r.request.post_data or '{}').get('action')
+        body = {'ok': True}
+        if act == 'backups': body = {'ok': True, 'can_start': False, 'files': [{'key': 'db-backups/kegeyli-portal-2026-12-20.dump', 'bytes': 9400000, 'at': '2026-12-20T00:57:00Z'},
+            {'key': 'db-backups/kegeyli-portal-2026-12-13.dump', 'bytes': 9100000, 'at': '2026-12-13T00:57:00Z'}],
+            'runs': [{'at': '2026-12-20T00:50:00Z', 'status': 'completed', 'result': 'success', 'url': 'https://github.com/x/actions/runs/1'}]}
+        if act == 'backup_url': body = {'ok': True, 'url': 'https://acc.r2.cloudflarestorage.com/kegeyli-private/db-backups/kegeyli-portal-2026-12-20.dump?X-Amz-Signature=fake'}
+        r.fulfill(status=FNSTATUS[0], content_type='application/json', body=json.dumps(body), headers={'access-control-allow-origin': '*'})
     ctx.route('**/functions/v1/storage-monitor', fn)
+    ctx.route('https://acc.r2.cloudflarestorage.com/**', lambda r: (DL.append(r.request.url), r.fulfill(status=200, body='dump', content_type='application/octet-stream', headers={'content-disposition': 'attachment; filename="x.dump"'})))
     ctx.route('https://fonts.googleapis.com/**', lambda r: r.fulfill(body='', content_type='text/css'))
-    ctx.add_init_script(f"window.__ROLE={json.dumps(role)};window.__DATA={{}};window.__MODE={json.dumps(mode)};window.__DUE={json.dumps(due)};localStorage.setItem('portal-lang',{json.dumps(lang)});")
+    ctx.add_init_script(f"window.__ROLE={json.dumps(role)};window.__DATA={{}};window.__MODE={json.dumps(mode)};window.__DUE={json.dumps(due)};window.__ME={me};localStorage.setItem('portal-lang',{json.dumps(lang)});")
     ctx.add_init_script(RPC)
     p = ctx.new_page(); errs = []
     p.on('pageerror', lambda e: errs.append(str(e)))
@@ -79,22 +119,118 @@ with sync_playwright() as pw:
     ok(any('brand-new-job' in x and 'has not had its turn' in x for x in li), 'jobs: an unknown job shows its own name')
     p.evaluate('load(true)'); p.wait_for_timeout(200)
     ok(p.evaluate("document.querySelector('#cp-jobs details').open"), 'auto refresh keeps the opened details open')
-    ok('<1%' in p.evaluate("document.querySelector('#cp-storage').textContent") and p.get_attribute('#cp-storage .cpn-go', 'href') == 'storage.html', 'storage: list and link')
-    ch = p.inner_text('.cpn-ch')
-    ok('changed: 3' in ch and 'phone, address' in ch and 'System' in ch and 'brand_new_list' in ch and '<b>x</b>' in ch, 'recent changes: person, list, number, fields')
+    ok('<1%' in p.evaluate("document.querySelector('#cp-storage').textContent") and p.get_attribute('#cp-storage .cpn-go', 'href') == '#storage', 'storage: list and link to the Storage tab')
     ok([x.split() [-1] for x in p.locator('.cpn-wait').all_inner_texts()] == ['5', '2'], 'waiting work: menu numbers, biggest first')
     nav = p.evaluate("[...document.querySelectorAll('#nav > a')].map(a => a.getAttribute('href'))")
-    ok('control.html' in nav and 'storage.html' not in nav, 'menu: Control panel is there, Storage is opened from it')
+    ok('control.html' in nav and 'storage.html' not in nav, 'menu: Control panel is there, Storage is a tab of it')
+    tabs = p.eval_on_selector_all('[data-tab]', 'els => els.map(e => e.dataset.tab)')
+    ok(tabs == ['overview', 'storage', 'jobs', 'backups', 'errors', 'notices', 'changes', 'team', 'security'], f'nine tabs for a full admin {tabs}')
+    ok(p.inner_text('[data-tab="overview"] .cpn-badge') == '4' and p.inner_text('[data-tab="jobs"] .cpn-badge') == '1', 'tab badges: problems on the overview, late jobs')
+    ok(p.locator('.cpn-alerts [data-al]').count() == 7 and not p.is_checked('[data-al="journal"]') and p.is_checked('[data-al="site"]'), 'Telegram alerts: seven switches, journal off')
+    p.click('.cpn-alerts [data-al="journal"]'); p.wait_for_timeout(200)
+    ok(p.evaluate('window.__CP.alerts') == ['journal', True], 'alert switch saves the light and the choice')
     p.screenshot(path=f'{OUT}/en-1280-light.png', full_page=True)
     p.click('#cpCheck'); p.wait_for_timeout(400)
-    ok(len(CALLS) == 1 and CALLS[0]['auth'].startswith('Bearer ') and '"collect"' in (CALLS[0]['body'] or ''), 'Check now calls storage-monitor with the token')
+    ok(len(CALLS) == 1 and CALLS[0]['auth'].startswith('Bearer') and '"collect"' in (CALLS[0]['body'] or ''), 'Check now calls storage-monitor with the token')
     ok(p.is_enabled('#cpCheck') and 'Check now' in p.inner_text('#cpCheck'), 'the button comes back')
     FNSTATUS[0] = 500; p.click('#cpCheck'); p.wait_for_timeout(400); FNSTATUS[0] = 200
     ok('did not answer (500)' in p.inner_text('body') and p.is_enabled('#cpCheck'), 'a failed check is said in words')
     p.evaluate("window.__CP.mode = 'down'; load(true)"); p.wait_for_timeout(200)
     ok(p.locator('.cpn-tile').count() == 7, 'a lost connection keeps the last state on screen')
     ok(not errs, f'no page errors {errs}')
+    p.evaluate("window.__CP.mode = ''"); CALLS.clear()
 
+    # ---- tabs ----
+    p.click('[data-tab="changes"]'); p.wait_for_timeout(200)
+    ch = p.inner_text('.cpn-ch')
+    ok(p.url.endswith('#changes') and 'changed: 3' in ch and 'phone, address' in ch and 'System' in ch and 'brand_new_list' in ch and '<b>x</b>' in ch, 'Changes tab: person, list, number, fields; address remembers the tab')
+    p.focus('[data-tab="changes"]'); p.keyboard.press('ArrowRight'); p.wait_for_timeout(150)
+    ok(p.get_attribute('[data-tab="team"]', 'aria-selected') == 'true', 'arrow keys move between tabs')
+    p.click('[data-tab="storage"]'); p.wait_for_timeout(300)
+    ok(p.is_visible('#cpStorage') and p.is_hidden('#cpPane') and p.locator('#cpStorage .smd-head').count() == 1, 'Storage tab draws the storage dashboard inside the panel')
+
+    p.click('[data-tab="jobs"]'); p.wait_for_timeout(300)
+    jt = p.inner_text('#cpPane')
+    ok(p.locator('.cpn-job').count() == 3 and 'Library: late books' in jt and 'Errors in 7 days: 2' in jt, 'Jobs tab: one card per job, friendly names, errors counted')
+    ok('<b>does not exist</b>' in p.inner_text('[data-job="library-late"] .cpn-err-msg') and not p.evaluate('window.__HACK'), 'job error text is shown as text')
+    ok(p.locator('[data-job="cp-alerts"] [data-pause]').count() == 0, 'the alert job has no Pause button')
+    p.click('[data-job="notify-flush"] [data-run]'); p.wait_for_timeout(150); p.click('dialog.ask button[value="1"]'); p.wait_for_timeout(300)
+    ok(p.evaluate('window.__CP.ran') == ['notify-flush'], 'Run now asks first, then runs that job')
+    p.click('[data-job="library-late"] [data-pause]'); p.wait_for_timeout(150); p.click('dialog.ask button[value="0"]'); p.wait_for_timeout(200)
+    ok(not p.evaluate('window.__CP.paused'), 'saying no to Pause changes nothing')
+    p.click('[data-job="library-late"] [data-pause]'); p.wait_for_timeout(150); p.click('dialog.ask button[value="1"]'); p.wait_for_timeout(300)
+    ok(p.evaluate('window.__CP.paused') == [['library-late', False]], 'Pause asks, then pauses that job')
+    ok('Done from this page' in p.inner_text('#cpPane') and 'boom' in p.inner_text('#cpPane'), 'history of Run now / Pause is shown')
+    p.screenshot(path=f'{OUT}/en-1280-jobs.png', full_page=True)
+
+    p.click('[data-tab="backups"]'); p.wait_for_timeout(400)
+    bt = p.inner_text('#cpPane')
+    ok(p.locator('[data-dl]').count() == 2 and 'Newest' in bt and 'GH_ACTIONS_TOKEN' in bt and p.is_disabled('#cpBkNow'), 'Backups tab: two files, newest marked, no token = button off with the reason')
+    ok(any('"backups"' in (c['body'] or '') and c['auth'].startswith('Bearer') for c in CALLS), 'the list comes from storage-monitor with the token')
+    ok('downloaded' in bt and 'succeeded' in bt, 'who downloaded, and the GitHub runs')
+    p.click('[data-dl]'); p.wait_for_timeout(150)
+    ok('whole database' in p.inner_text('dialog.ask'), 'download warns what the file holds'); p.click('dialog.ask button[value="1"]'); p.wait_for_timeout(600)
+    ok(DL and 'X-Amz-Signature' in DL[0] and any('"backup_url"' in (c['body'] or '') and 'kegeyli-portal-2026-12-20.dump' in (c['body'] or '') for c in CALLS), 'download goes to the link storage-monitor made')
+    p.goto(SITE + 'portal/control.html#backups'); p.wait_for_timeout(600)
+    p.screenshot(path=f'{OUT}/en-1280-backups.png', full_page=True)
+
+    p.click('[data-tab="errors"]'); p.wait_for_timeout(300)
+    et = p.inner_text('#cpPane')
+    ok(p.locator('.cpn-er').count() == 3 and '7 times' in et and 'Portal page' in et and 'Telegram refused' in et, 'Errors tab: three sources, repeats counted')
+    ok('<img src=x' in et and not p.evaluate('window.__HACK') and p.locator('#cpPane img').count() == 0, 'error text from pages is never HTML')
+    p.click('[data-fix="k1"]'); p.wait_for_timeout(200)
+    ok(p.evaluate('window.__CP.cleared') == ['k1'], 'Fixed clears that page error')
+    p.click('[data-chip="days"][data-v="30"]'); p.wait_for_timeout(200)
+    ok(p.evaluate("window.__RPC.filter(x => x.name === 'cp_errors').at(-1).a.p_days") == 30, '30 days asks for 30 days')
+    p.screenshot(path=f'{OUT}/en-1280-errors.png', full_page=True)
+
+    p.click('[data-tab="notices"]'); p.wait_for_timeout(300)
+    nt = p.inner_text('#cpPane')
+    ok(p.locator('.cpn-nts li').count() == 3 and 'Telegram refused' in nt and 'No Telegram' in nt and 'Seen in the portal' in nt and '<script>' in nt, 'Notices tab: status per notice, seen, titles as text')
+    ok('48' in p.inner_text('[data-st=""]'), 'the All chip counts everything')
+    p.click('[data-st="refused"]'); p.wait_for_timeout(250)
+    ok(p.locator('.cpn-nts li').count() == 1 and p.get_attribute('[data-st="refused"]', 'aria-pressed') == 'true', 'a status chip filters')
+    p.click('[data-st=""]'); p.wait_for_timeout(250)
+    p.fill('#cpNtQ', 'Ata'); p.wait_for_timeout(700)
+    ok(p.locator('.cpn-nts li').count() == 1 and p.evaluate("document.activeElement.id") == 'cpNtQ', 'search filters by person and keeps the cursor in the box')
+    p.screenshot(path=f'{OUT}/en-1280-notices.png', full_page=True)
+
+    p.click('[data-tab="team"]'); p.wait_for_timeout(300)
+    ok(p.locator('.cpn-mate').count() == 3 and p.locator('.cpn-me input:not([disabled])').count() == 0, 'Team tab: three admins, your own line cannot be changed')
+    ok(p.is_visible('[data-id="a2"] .cpn-tools') and p.is_checked('[data-id="a2"] [data-tool="errors"]') and not p.is_checked('[data-id="a2"] [data-tool="jobs"]'), 'a restricted admin shows the chosen tools')
+    p.click('[data-id="a2"] label:has([data-tool="jobs"])'); p.wait_for_timeout(250)
+    ok(p.evaluate('window.__CP.team')[-1] == ['a2', ['storage', 'jobs', 'errors']], 'ticking a tool saves the new list')
+    p.click('[data-id="a3"] .cpn-all'); p.wait_for_timeout(250)
+    ok(p.evaluate('window.__CP.team')[-1][0] == 'a3' and len(p.evaluate('window.__CP.team')[-1][1]) == 8 and p.is_visible('[data-id="a3"] .cpn-tools'), '"Every tool" off shows the list and saves it')
+    ok(p.locator('[data-id="a2"] [data-reset]').count() == 0, 'no Reset code for someone without a code')
+    p.click('[data-id="a3"] [data-reset]'); p.wait_for_timeout(150); p.click('dialog.ask button[value="1"]'); p.wait_for_timeout(250)
+    ok(p.evaluate('window.__CP.reset') == 'a3', 'Reset code asks, then resets that admin')
+    p.screenshot(path=f'{OUT}/en-1280-team.png', full_page=True)
+
+    p.click('[data-tab="security"]'); p.wait_for_timeout(400)
+    sc = p.inner_text('#cpPane')
+    ok('You have no code yet' in sc and p.get_attribute('#cpPane a.btn', 'href').startswith('mfa.html?setup=1') and 'Without a code: 1' in sc, 'Security tab: my code, set-up link, who has none')
+    p.click('.cpn-rule'); p.wait_for_timeout(150)
+    ok('(1)' in p.inner_text('dialog.ask'), 'switching the rule on says how many admins still need a code'); p.click('dialog.ask button[value="1"]'); p.wait_for_timeout(400)
+    ok(p.evaluate('window.__CP.mfa') is True, 'the rule is switched on')
+    p.screenshot(path=f'{OUT}/en-1280-security.png', full_page=True)
+    ok(not errs, f'no page errors in the tools {errs}'); ctx.close()
+
+    # a restricted admin: only his tools; an alert link opens the tile
+    ctx, p, errs = open_page(br, me='{tools: ["storage", "errors"]}', page='control.html#cp-oracle')
+    tabs = p.eval_on_selector_all('[data-tab]', 'els => els.map(e => e.dataset.tab)')
+    ok(tabs == ['overview', 'storage', 'errors', 'security'], f'restricted admin: only his tabs {tabs}')
+    ok(p.locator('.cpn-alerts [data-al]:disabled').count() == 7, 'restricted admin: alert switches read-only')
+    ok(p.evaluate("document.querySelector('#cp-oracle').getBoundingClientRect().top < innerHeight"), 'a link to a tile (Telegram alert) shows that tile')
+    ok(not errs, f'no page errors (restricted) {errs}'); ctx.close()
+    # sql/153 not run yet: the old panel works, new tabs explain
+    ctx, p, errs = open_page(br, me='null')
+    ok(p.locator('.cpn-tile').count() == 7 and p.locator('.cpn-alerts').count() == 0, 'without sql/153: the panel still works')
+    p.click('[data-tab="jobs"]'); p.wait_for_timeout(200)
+    ok('153-control-panel-tools.sql' in p.inner_text('#cpPane'), 'without sql/153: a new tab says which file to run')
+    ok(not errs, f'no page errors (no 153) {errs}'); ctx.close()
+
+    ctx, p, errs = open_page(br)
     # everything green; nothing collected
     p.evaluate("""window.__CP.mode = ''; Object.values(window.__CP.tiles).forEach(x => { x.light = 'ok'; x.code = 'ok'; }); load()"""); p.wait_for_timeout(200)
     ok('Everything works' in p.inner_text('.cpn-sum') and p.locator('.cpn-sum.cpn-ok').count() == 1, 'all green: Everything works')
@@ -108,8 +244,8 @@ with sync_playwright() as pw:
     for role in ['teacher', 'student']:
         ctx, p, errs = open_page(br, role=role)
         ok('dashboard.html' in p.url and 'cp_home' not in p.evaluate('window.__CP.sent'), f'{role}: sent to the dashboard, nothing asked'); ctx.close()
-    ctx, p, errs = open_page(br, page='storage.html')
-    ok(p.locator('#nav a.active[href="storage.html"]').count() == 1, 'Storage has its own menu line while it is open'); ctx.close()
+    ctx, p, errs = open_page(br, page='storage.html'); p.wait_for_timeout(400)
+    ok(p.url.endswith('control.html#storage') and p.get_attribute('[data-tab="storage"]', 'aria-selected') == 'true', 'storage.html opens the Storage tab'); ctx.close()
 
     # every code that cp_state can give has a sentence in 4 languages
     sql = open(os.path.join(ROOT, 'portal/sql/150-control-panel.sql'), encoding='utf-8').read()
@@ -130,7 +266,16 @@ with sync_playwright() as pw:
             wide = p.evaluate("document.documentElement.scrollWidth > innerWidth + 1")
             raw = [k for k in ['cp_', 'undefined', 'NaN', '{'] if k in p.inner_text('#view')]
             ok(not wide and not raw and not errs, f'{lang} {w}px {scheme}: fits, no raw keys {raw} {errs}')
-            p.screenshot(path=f'{OUT}/{lang}-{w}-{scheme}.png', full_page=True); ctx.close()
+            p.screenshot(path=f'{OUT}/{lang}-{w}-{scheme}.png', full_page=True)
+            for tb in ['jobs', 'backups', 'errors', 'notices', 'changes', 'team', 'security']:
+                p.click(f'[data-tab="{tb}"]'); p.wait_for_timeout(350)
+                p.evaluate("document.querySelectorAll('#cpPane details').forEach(d => d.open = true)")
+                wide = p.evaluate("document.documentElement.scrollWidth > innerWidth + 1")
+                pt = p.inner_text('#cpPane')
+                raw = [k for k in ['undefined', 'NaN', '{'] if k in pt] + re.findall(r'(?<![a-z_.])cp_[a-z]\w*', pt)   # reg_cp_alert (a notice kind) and public.cp_settings (SQL) are real names
+                if wide or raw or errs: ok(False, f'{lang} {w}px {scheme} {tb}: fits, no raw keys {raw} {errs}')
+                if w == 390 and lang == 'kaa': p.screenshot(path=f'{OUT}/{lang}-{w}-{tb}.png', full_page=True)
+            ok(True, f'{lang} {w}px {scheme}: every tab fits, no raw keys'); ctx.close()
     br.close()
 print('\n' + ('ALL PASSED' if not problems else f'{len(problems)} FAILED'))
 sys.exit(1 if problems else 0)

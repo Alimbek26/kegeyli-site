@@ -28,6 +28,33 @@ const SUPABASE_KEY = 'sb_publishable_55v3uGbSlNkHDqIPPPzdPw_qrMfp_tp';
 
 const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
+/* Errors on portal pages go to the control panel's error list (sql/153, cp_err_report): signed-in people only, at most 5 per page,
+   only this site's own scripts (not browser add-ons or other sites), never failed downloads or a lost internet connection. */
+(function errWatch() {
+  let n = 0; const seen = new Set();
+  const send = (msg, src, line) => {
+    msg = String(msg || '').trim();
+    if (n >= 5 || !msg || msg === 'Script error.') return;
+    const k = msg + '|' + src + '|' + line; if (seen.has(k)) return; seen.add(k); n++;
+    setTimeout(async () => {
+      try {
+        const { data } = await sb.auth.getSession(); if (!data?.session) return;
+        await sb.rpc('cp_err_report', { p_page: location.pathname, p_msg: msg.slice(0, 300), p_src: src ? String(src).slice(0, 200) : null, p_line: line || null });
+      } catch { /* the error list is never worth a second error */ }
+    }, 0);
+  };
+  window.addEventListener('error', (e) => {
+    if (e.target && e.target !== window) return;   // an image or script that did not load: not a code error
+    if (e.filename && !e.filename.startsWith(location.origin)) return;
+    send(e.message, e.filename, e.lineno);
+  });
+  window.addEventListener('unhandledrejection', (e) => {
+    const r = e.reason, m = r?.message || String(r);
+    if (/Failed to fetch|NetworkError|Load failed|AbortError|network/i.test(m)) return;
+    send('Unhandled: ' + m, (r?.stack || '').split('\n').find(l => l.includes(location.origin))?.trim() || null, null);
+  });
+})();
+
 const STATUS_LABELS = {
   planning: t('st_planning'),
   in_progress: t('st_in_progress'),
@@ -96,14 +123,28 @@ async function getMe() {
   const { data: { session } } = await sb.auth.getSession();
   if (!session) return null;
   const { data: profile } = await sb.from('profiles').select('*').eq('id', session.user.id).maybeSingle();
+  if (profile && profile.role === 'admin' && await mfaGate()) return new Promise(() => {});   // on the way to mfa.html
   rememberMe(profile);
   pageUse(profile);
   return { user: session.user, profile: profile || {} };
 }
 
+// Two-factor login for administrators (sql/153): while the rule is on, an admin signed in with the password only is sent to mfa.html
+// for the 6-digit code. The database is the real lock (is_admin() needs the code); this only saves a page full of errors.
+// A "not needed" answer is kept for 5 minutes per tab (sessionStorage kq-mfa-n); without sql/153 the answer is always "not needed".
+async function mfaGate() {
+  if (/\/mfa\.html$/.test(location.pathname)) return false;
+  try { const a = await sb.auth.mfa?.getAuthenticatorAssuranceLevel?.(); if (a?.data?.currentLevel === 'aal2') return false; } catch { /* old library */ }
+  try { const c = +sessionStorage.getItem('kq-mfa-n'); if (c && Date.now() - c < 300000) return false; } catch { /* private mode */ }
+  const { data, error } = await sb.rpc('cp_mfa_needed');
+  if (error || !data) { try { sessionStorage.setItem('kq-mfa-n', String(Date.now())); } catch { /* private mode */ } return false; }
+  location.replace('mfa.html?next=' + encodeURIComponent((location.pathname.split('/').pop() || 'dashboard.html') + location.search + location.hash));
+  return true;
+}
+
 async function logout() {
   rememberMe(null);
-  try { sessionStorage.removeItem('kq-mn'); } catch {}
+  try { sessionStorage.removeItem('kq-mn'); sessionStorage.removeItem('kq-mfa-n'); } catch {}
   await sb.auth.signOut();
   location.replace('index.html');
 }
@@ -566,8 +607,7 @@ function navHtml(active, profile) {
   if (profile && profile.role === 'admin' && FEATURES.admission) items.push(['admission.html', 'flag', 'ik_title']);   // admission requests from the website form (sql/146), admins only
   if (profile && profile.role === 'admin' && FEATURES.bank) items.push(['bank.html', 'layers', 'qb_title']);   // question bank for the DTM paper tests (sql/110)
   if (profile && profile.role === 'admin' && FEATURES.control) items.push(['control.html', 'sliders', 'cp_title']);   // control panel: does everything work? (sql/150), admins only
-  // Storage dashboard (sql/145), admins only: opened from the control panel, so it has its own menu line only while it is open
-  if (profile && profile.role === 'admin' && FEATURES.storage && (!FEATURES.control || active === 'sm_title')) items.push(['storage.html', 'database', 'sm_title']);
+  // Storage dashboard (sql/145): since sql/153 a tab of the control panel (control.html#storage); storage.html only sends people there
   if (FEATURES.lessons) items.push(['learn.html', 'play', 'lessons']);
   if (FEATURES.forum) items.push(['forum.html', 'chats', 'forum']);
   if (member && FEATURES.chat) items.push(['chat.html', 'chat', 'ch_title']);   // student chat (sql/40)
@@ -676,7 +716,7 @@ const NAV_GROUPS = [
   ['nav_g_school', 'grad', ['timetable.html', 'calendar.html', 'teachers.html', 'workers.html', 'help.html']],
   ['nav_g_work', 'check', ['tasks.html', 'reports.html', 'observe.html', 'seminars.html', 'pedkenes.html']],
   ['nav_g_office', 'stamp', ['orders.html', 'spravka.html', 'admission.html']],
-  ['nav_g_manage', 'shield', ['control.html', 'storage.html', 'files.html', 'admin.html']],
+  ['nav_g_manage', 'shield', ['control.html', 'files.html', 'admin.html']],
   ['nav_g_apps', 'download', ['ejournal.html', 'checkin.html', 'ai-worker.html']]
 ];
 // Two pages of one job share one line in the sidebar ("Certificates" opens to tracker + desk; teachers + technical staff = "Staff").

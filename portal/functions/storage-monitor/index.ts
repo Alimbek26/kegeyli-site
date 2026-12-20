@@ -2,6 +2,10 @@
 // Deployed with verify_jwt = false: it checks the caller itself.
 //   POST {action: "collect"} with header X-Storage-Cron = cron_secrets 'storage'   → hourly timer (pg_cron storage-collect)
 //   POST {action: "collect"} with an admin's portal token (Authorization: Bearer …) → "Refresh now" button
+//   Control panel "Backups" tab (control.html, sql/153), admin token + the "backups" tool (cp_can_uid; with the 6-digit code when that rule is on):
+//     {action: "backups"}            → the .dump files in kegeyli-private/db-backups/ + the last runs of db-backup.yml
+//     {action: "backup_url", key}    → a download link that works for 5 minutes (written into cp_backup_log)
+//     {action: "backup_now"}         → starts db-backup.yml on GitHub (needs secret GH_ACTIONS_TOKEN: fine-grained, this repo, Actions: write)
 // Saves one snapshot per service with sd_save(): github, supabase, r2. The Oracle server sends its own (sd_oracle_push).
 // Secrets: R2_ACCOUNT_ID, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY (already set for the files function).
 // Optional: GITHUB_TOKEN (read-only, for private repos + higher rate limit), GITHUB_REPOS (default Alimbek26/kegeyli-site),
@@ -164,26 +168,114 @@ export async function collectAll() {
   return res;
 }
 
-async function allowed(req: Request): Promise<boolean> {
+/* ---------- backups (control panel, sql/153) ---------- */
+const BACKUP_BUCKET = "kegeyli-private", BACKUP_RE = /^db-backups\/[\w.\-]+\.dump$/;
+function r2s3() {
+  return new AwsClient({ accessKeyId: env("R2_ACCESS_KEY_ID"), secretAccessKey: env("R2_SECRET_ACCESS_KEY"), service: "s3", region: "auto" });
+}
+export async function backupList() {
+  const account = env("R2_ACCOUNT_ID");
+  if (!account) throw new Error("R2_ACCOUNT_ID is not set");
+  const u = new URL(`https://${account}.r2.cloudflarestorage.com/${BACKUP_BUCKET}`);
+  u.searchParams.set("list-type", "2"); u.searchParams.set("prefix", "db-backups/"); u.searchParams.set("max-keys", "200");
+  const r = await r2s3().fetch(u.toString());
+  if (!r.ok) throw new Error(`R2 ${r.status} listing backups`);
+  const xml = await r.text(), files: { key: string; bytes: number; at: string }[] = [];
+  for (const m of xml.matchAll(/<Contents>([\s\S]*?)<\/Contents>/g)) {
+    const key = ((m[1].match(/<Key>([\s\S]*?)<\/Key>/) || [])[1] || "").replace(/&amp;/g, "&");
+    if (!BACKUP_RE.test(key)) continue;
+    files.push({ key, bytes: +((m[1].match(/<Size>(\d+)<\/Size>/) || [])[1] || 0), at: (m[1].match(/<LastModified>([\s\S]*?)<\/LastModified>/) || [])[1] || "" });
+  }
+  files.sort((a, b) => b.at.localeCompare(a.at));
+  let runs: unknown[] = [];
+  try {
+    const repo = env("GITHUB_REPOS", "Alimbek26/kegeyli-site").split(",")[0].trim();
+    const j = await gh(`/repos/${repo}/actions/workflows/db-backup.yml/runs?per_page=5`);
+    runs = (j.workflow_runs || []).map((w: Record<string, unknown>) => ({ at: w.created_at, status: w.status, result: w.conclusion, event: w.event, url: w.html_url }));
+  } catch { /* GitHub did not answer: the list of files is enough */ }
+  return { files, runs, can_start: !!env("GH_ACTIONS_TOKEN") };
+}
+export async function backupUrl(key: string) {
+  if (!BACKUP_RE.test(key)) throw new Error("bad key");
+  const u = new URL(`https://${env("R2_ACCOUNT_ID")}.r2.cloudflarestorage.com/${BACKUP_BUCKET}/${key.split("/").map(encodeURIComponent).join("/")}`);
+  u.searchParams.set("X-Amz-Expires", "300");
+  u.searchParams.set("response-content-disposition", `attachment; filename="${key.split("/").pop()}"`);
+  const signed = await r2s3().sign(u.toString(), { method: "GET", aws: { signQuery: true } });
+  return signed.url;
+}
+export async function backupNow() {
+  const tok = env("GH_ACTIONS_TOKEN");
+  if (!tok) return { ok: false, code: "no_token" };
+  const repo = env("GITHUB_REPOS", "Alimbek26/kegeyli-site").split(",")[0].trim();
+  const r = await fetch(`https://api.github.com/repos/${repo}/actions/workflows/db-backup.yml/dispatches`, {
+    method: "POST", headers: { "Accept": "application/vnd.github+json", "Authorization": "Bearer " + tok, "User-Agent": "kegeyli-storage-monitor", "Content-Type": "application/json" },
+    body: JSON.stringify({ ref: "main" }),
+  });
+  if (r.status !== 204) return { ok: false, code: "github", status: r.status };
+  return { ok: true };
+}
+
+// the "aal" of a portal token (aal2 = signed in with the 6-digit code); the token itself is checked by getUser first
+export function tokenAal(token: string): string {
+  try {
+    const p = token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/");
+    return String(JSON.parse(atob(p + "=".repeat((4 - p.length % 4) % 4))).aal || "aal1");
+  } catch { return "aal1"; }
+}
+
+type Who = { cron: boolean; id?: string; name?: string; aal?: string };
+async function caller(req: Request): Promise<Who | null> {
   const cron = req.headers.get("X-Storage-Cron");
   if (cron) {
     const { data } = await db.from("cron_secrets").select("value").eq("name", "storage").maybeSingle();
-    return !!data?.value && data.value === cron;
+    return !!data?.value && data.value === cron ? { cron: true } : null;
   }
   const token = (req.headers.get("Authorization") || "").replace(/^Bearer\s+/i, "");
-  if (!token) return false;
+  if (!token) return null;
   const { data: who } = await db.auth.getUser(token);
-  if (!who?.user) return false;
-  const { data: p } = await db.from("profiles").select("role").eq("id", who.user.id).maybeSingle();
-  return p?.role === "admin";
+  if (!who?.user) return null;
+  const { data: p } = await db.from("profiles").select("role, full_name").eq("id", who.user.id).maybeSingle();
+  return p?.role === "admin" ? { cron: false, id: who.user.id, name: p.full_name, aal: tokenAal(token) } : null;
+}
+// the database decides (sql/153): admin, the tool, and the 6-digit code when that rule is on
+async function may(w: Who, tool: string): Promise<boolean> {
+  if (w.cron || !w.id) return false;
+  const { data, error } = await db.rpc("cp_can_uid", { p_uid: w.id, p_tool: tool, p_aal: w.aal });
+  return !error && data === true;
+}
+async function log(w: Who, action: string, file: string | null) {
+  try { await db.from("cp_backup_log").insert({ by_id: w.id, by_name: w.name, action, file }); } catch { /* never blocks the answer */ }
 }
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
   if (req.method !== "POST") return json({ error: "POST only" }, 405);
-  if (!(await allowed(req))) return json({ error: "Not allowed" }, 403);
-  let body: { action?: string } = {};
+  const w = await caller(req);
+  if (!w) return json({ error: "Not allowed" }, 403);
+  let body: { action?: string; key?: string } = {};
   try { body = await req.json(); } catch { /* empty */ }
-  if (body.action !== "collect") return json({ error: "Unknown action" }, 400);
-  return json({ ok: true, result: await collectAll() });
+  try {
+    switch (body.action) {
+      case "collect": return json({ ok: true, result: await collectAll() });
+      case "backups":
+        if (!(await may(w, "backups"))) return json({ error: "Not allowed" }, 403);
+        return json({ ok: true, ...(await backupList()) });
+      case "backup_url": {
+        if (!(await may(w, "backups"))) return json({ error: "Not allowed" }, 403);
+        const key = String(body.key || "");
+        if (!BACKUP_RE.test(key) || !(await backupList()).files.some((f) => f.key === key)) return json({ error: "No such backup" }, 404);
+        await log(w, "download", key);
+        return json({ ok: true, url: await backupUrl(key) });
+      }
+      case "backup_now": {
+        if (!(await may(w, "backups"))) return json({ error: "Not allowed" }, 403);
+        const r = await backupNow();
+        if (r.ok) await log(w, "start", null);
+        return json(r, r.ok ? 200 : r.code === "no_token" ? 503 : 502);
+      }
+      default: return json({ error: "Unknown action" }, 400);
+    }
+  } catch (e) {
+    return json({ error: errText(e) }, 500);
+  }
 });

@@ -7,7 +7,7 @@ import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
 const HERE = dirname(fileURLToPath(import.meta.url));
 const src = readFileSync(join(HERE, '../../functions/storage-monitor/index.ts'), 'utf8')
-  .replace(/^import .*$/gm, '').replace('const db = createClient(', 'const db = globalThis.__fakeClient(').replace('new AwsClient(', 'new globalThis.__Aws(');
+  .replace(/^import .*$/gm, '').replace('const db = createClient(', 'const db = globalThis.__fakeClient(').replaceAll('new AwsClient(', 'new globalThis.__Aws(');
 const file = join(mkdtempSync(join(tmpdir(), 'stmon-')), 'f.ts'); writeFileSync(file, src);
 
 const saved = []; let ISSUES = [], ISSUE_OK = true;
@@ -15,11 +15,14 @@ const obj = (k, at, n) => `<Contents><Key>${k}</Key><LastModified>${at}</LastMod
 let PRIV = [obj('db-backups/kegeyli-portal-2026-12-13.dump', '2026-12-13T09:39:00.000Z', 800), obj('db-backups/kegeyli-portal-2026-12-20.dump', '2026-12-20T00:57:00.000Z', 900),
   obj('db-backups/kegeyli-portal-2026-12-09.dump', '2026-12-09T05:30:00.000Z', 700), obj('student-docs/new.pdf', '2026-12-20T05:00:00.000Z', 50)];
 const PUB = [obj('db-backups/not-a-real-one.dump', '2026-12-25T00:00:00.000Z', 1)];
-globalThis.__Aws = class { async fetch(u) { return new Response('<R><IsTruncated>false</IsTruncated>' + (u.includes('kegeyli-private') ? PRIV : PUB).join('') + '</R>'); } };
+globalThis.__Aws = class { async sign(u) { return { url: u + '&X-Amz-Signature=fake' }; } async fetch(u) { return new Response('<R><IsTruncated>false</IsTruncated>' + (u.includes('kegeyli-private') ? PRIV : PUB).join('') + '</R>'); } };
+let USER = null, CAN = false; const logged = [], canAsked = [];
 globalThis.__fakeClient = () => ({
-  rpc: async (n, a) => { if (n === 'sd_save') saved.push(a); return { data: {}, error: null }; },
-  auth: { getUser: async () => ({ data: { user: null } }) },
-  from: () => { const q = { select: () => q, eq: () => q, maybeSingle: async () => ({ data: { value: 'secret' } }) }; return q; } });
+  rpc: async (n, a) => { if (n === 'sd_save') saved.push(a); if (n === 'cp_can_uid') { canAsked.push(a); return { data: CAN, error: null }; } return { data: {}, error: null }; },
+  auth: { getUser: async () => ({ data: { user: USER } }) },
+  from: (t) => {
+    if (t === 'cp_backup_log') return { insert: async (v) => { logged.push(v); return { error: null }; } };
+    const q = { select: () => q, eq: () => q, maybeSingle: async () => ({ data: t === 'profiles' ? (USER ? { role: 'admin', full_name: 'Mısal Admin' } : null) : { value: 'secret' } }) }; return q; } });
 globalThis.fetch = async (u) => {
   if (u.includes('/issues?')) return ISSUE_OK ? Response.json(ISSUES) : new Response('', { status: 403 });
   if (u.includes('/artifacts')) return Response.json({ artifacts: [] });
@@ -46,4 +49,27 @@ PRIV = []; r = await f.r2(); ok(r.backup.at === null && r.backup.n === 0, 'no ba
 const call = (h) => handler(new Request('http://x', { method: 'POST', headers: h, body: '{"action":"collect"}' }));
 ok((await call({})).status === 403 && (await call({ 'X-Storage-Cron': 'wrong' })).status === 403 && !saved.length, 'strangers are refused, nothing is saved');
 ok((await call({ 'X-Storage-Cron': 'secret' })).status === 200 && saved.length === 3, 'the timer saves three snapshots');
+
+// backups (control panel, sql/153)
+PRIV = [obj('db-backups/kegeyli-portal-2026-12-13.dump', '2026-12-13T09:39:00.000Z', 800), obj('db-backups/kegeyli-portal-2026-12-20.dump', '2026-12-20T00:57:00.000Z', 900),
+  obj('db-backups/notes.txt', '2026-12-20T05:00:00.000Z', 5)];
+const bl = await f.backupList();
+ok(bl.files.length === 2 && bl.files[0].key.endsWith('12-20.dump') && bl.can_start === false, 'backups: only .dump files, newest first; no token = cannot start');
+ok(/X-Amz-Expires=300/.test(await f.backupUrl('db-backups/kegeyli-portal-2026-12-20.dump')), 'backups: download link lives 5 minutes');
+let threw = false; try { await f.backupUrl('../student-docs/x.pdf'); } catch { threw = true; } ok(threw, 'backups: a link is only made for a backup file');
+ok((await f.backupNow()).code === 'no_token', 'backups: "make one now" without the GitHub token says so');
+const tok = (aal) => 'h.' + btoa(JSON.stringify({ sub: 'u1', aal })).replace(/=+$/, '') + '.s';
+ok(f.tokenAal(tok('aal2')) === 'aal2' && f.tokenAal('broken') === 'aal1', 'the 6-digit-code level is read from the token');
+const act = (h, body) => handler(new Request('http://x', { method: 'POST', headers: h, body: JSON.stringify(body) }));
+ok((await act({ 'X-Storage-Cron': 'secret' }, { action: 'backups' })).status === 403, 'backups: the timer cannot list them');
+USER = { id: 'u1' }; CAN = false;
+ok((await act({ Authorization: 'Bearer ' + tok('aal1') }, { action: 'backups' })).status === 403 && canAsked.at(-1).p_tool === 'backups' && canAsked.at(-1).p_aal === 'aal1',
+  'backups: an admin without the tool (or without the code) is refused by the database rule');
+CAN = true;
+let res = await act({ Authorization: 'Bearer ' + tok('aal2') }, { action: 'backups' });
+ok(res.status === 200 && (await res.json()).files.length === 2, 'backups: an admin with the tool gets the list');
+res = await act({ Authorization: 'Bearer ' + tok('aal2') }, { action: 'backup_url', key: 'db-backups/kegeyli-portal-2026-12-20.dump' });
+ok(res.status === 200 && (await res.json()).url.includes('Signature') && logged.at(-1).action === 'download' && logged.at(-1).by_name === 'Mısal Admin', 'backups: a download is written into the log');
+ok((await act({ Authorization: 'Bearer ' + tok('aal2') }, { action: 'backup_url', key: 'db-backups/nope.dump' })).status === 404, 'backups: an unknown file is refused');
+console.log(fails ? `${fails} FAILED` : 'ALL PASSED');
 process.exit(fails ? 1 : 0);

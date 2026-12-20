@@ -175,7 +175,7 @@ CSS = """.abi{background:var(--card);border:1px solid var(--line);border-left:5p
 
 def page(heads):
     """A portal page: the portal's header, menu, language switch, sign-in and look; the desk inside it."""
-    v = "20261220cp"
+    v = "20261220mf"
     return f"""<!DOCTYPE html>
 <html lang="kaa">
 <head>
