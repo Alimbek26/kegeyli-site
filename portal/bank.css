@@ -740,3 +740,4 @@ small.qb-acl-warn { padding: 4px 8px; margin: 6px 0 0; }
   .qb-acl-ht { flex: 1 1 calc(100% - 56px); }
   .qb-acl-pill { order: 3; margin-left: 52px; }
 }
+.qb-xs-fl{display:inline-flex;flex-wrap:wrap;gap:4px;align-items:center;margin-top:4px}.qb-xs-q{cursor:pointer;border:0;font:inherit}.qb-xs-q:hover{filter:brightness(.95)}

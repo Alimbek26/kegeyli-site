@@ -190,5 +190,6 @@ Object.assign(TR, {
   sqx_none: L('Ele qaǵaz test nátiyjeleri joq', 'No paper test results yet', 'Hali qog‘oz test natijalari yo‘q', 'Результатов бумажных тестов пока нет'),
   sqx_none_p: L('Mektepte ótkerilgen DTM sınaq testiniń nátiyjeleri tekserilip, járiyalanǵannan keyin usı jerde kórinedi.', 'Results of the DTM practice tests held at school appear here once they are checked and published.', 'Maktabda o‘tkazilgan DTM sinov testi natijalari tekshirilib, e’lon qilingandan keyin shu yerda ko‘rinadi.', 'Результаты пробных тестов DTM появятся здесь после проверки и публикации.'),
   sqx_bk: L('kitapsha {n}', 'booklet {n}', 'kitobcha {n}', 'книжка {n}'), sqx_pts: L('ball', 'points', 'ball', 'балл.'),
+  sqx_why: L('Sheshimi:', 'Why:', 'Yechimi:', 'Решение:'),
 });
 applyI18n();

@@ -103,6 +103,17 @@ async function newTest() {
     catch (x) { er.textContent = errText(x); er.hidden = false; ok.disabled = false; } };
   d.showModal(); look();
 }
+// solutions (sql/176): how many questions of this test have a checked explanation; flagged = Claude disagrees with the key or is unsure
+async function solLine(id) {
+  const box = $('xSol'); if (!box) return;
+  let x; try { x = await rpc('qb_xpl_exam', { p_exam: id }); } catch (e) { box.querySelector('small').textContent = t('qb_xs_none'); return; }   // sql/176 not run
+  const sm = box.querySelector('small');
+  sm.textContent = t('qb_xs_n', { a: x.ok, b: x.total }) + (x.waiting ? ' · ' + t('qb_xs_wait_n', { n: x.waiting }) : '') + (x.flag ? ' · ' + t('qb_xs_flag_n', { n: x.flag }) : '');
+  if (x.flag) sm.insertAdjacentHTML('beforeend', `<br><span class="qb-xs-fl">${esc(t('qb_xs_flags'))} ${x.flags.map(q => `<button type="button" class="qb-tag qb-xs-q" data-xq="${q}">№ ${q}</button>`).join(' ')}</span>`);
+  if (x.none) sm.insertAdjacentHTML('beforeend', ` <button type="button" class="btn ghost sm" id="xSolGo">${esc(t('qb_xs_go', { n: x.none }))}</button>`);
+  sm.querySelectorAll('[data-xq]').forEach(b => { b.onclick = () => (typeof ACH !== 'undefined' && ACH.showQ ? ACH.showQ(+b.dataset.xq) : null); });
+  const go = $('xSolGo'); if (go) go.onclick = async () => { go.disabled = true; try { await rpc('qb_xpl_exam_queue', { p_exam: id }); toast(t('qb_xs_queued')); solLine(id); } catch (e) { toast(errText(e), 'err'); } };
+}
 async function viewTest(id) {
   const D = await rpc('qx_get', { p_id: id }); if (!D || !D.exam) { location.hash = '#tests'; return; }
   const got = (await rpc('qx_results_list', { p_exam: id })).length;
@@ -115,13 +126,17 @@ async function viewTest(id) {
     <div class="card mt"><h2>${esc(t('qb_x_print_t'))}</h2>
       ${item('book', esc(t('qb_x_all')), esc(t('qb_x_all_p', { n: N })), 'all')}
       ${item('idcard', esc(t('qb_x_sheets')), esc(t('qb_x_sheets_p', { n: N })), 'sheets')}${item('users', esc(t('qb_x_seats')), esc(t('qb_x_seats_p')), 'seats')}${item('shield', esc(t('qb_x_keys')), esc(t('qb_x_secret')), 'keys')}
+      <div id="xSol">${item('quiz', esc(t('qb_xs_title')), esc(t('qb_xs_wait')), 'solutions')}</div>
       <details class="qb-out mt"${B.length < 7 ? ' open' : ''}><summary>${esc(t('qb_x_single', { n: B.length }))}</summary>${B.map((b, i) => item('book', esc(t('qb_x_book', { n: b.no })), esc([grpName(b, odd ? e.parts : null), t('qb_x_copies', { n: b.students })].filter(Boolean).join(' · ')), 'b' + i)).join('')}</details></div>
     <div class="card mt"><h2>${esc(t('qb_r_title'))}</h2><div class="qb-row"><span class="qb-xi">${icon('camera', 20)}</span><span><b>${esc(t('qb_r_of', { a: got, b: N }))}</b><small class="muted">${esc(t('qb_r_title_p'))}</small></span><a class="btn sm" href="#tests/${id}/scan">${esc(t('qb_x_open'))}</a></div></div>
     <div class="card mt qb-pub"><div class="qb-row"><span class="qb-xi">${icon('eye', 20)}</span><span><b>${esc(t(e.published_at ? 'qb_pub_on' : 'qb_pub_off'))}</b><small class="muted">${esc(e.published_at ? t('qb_pub_on_p', { d: fmtDateTime(e.published_at) }) : t('qb_pub_off_p'))}</small></span>
       <button type="button" class="btn sm${e.published_at ? ' ghost' : ''}" id="xPub"${!got && !e.published_at ? ' disabled' : ''}>${esc(t(e.published_at ? 'qb_pub_hide' : 'qb_pub_do'))}</button></div></div>
     <div class="card mt" id="xFix"></div>
     <p class="qb-center"><button type="button" class="btn ghost" id="xArch">${icon('file', 15)} ${esc(t(e.archived ? 'qb_xl_unarch' : 'qb_xl_toarch'))}</button> <button type="button" class="btn ghost danger" id="xDel">${esc(t('qb_x_del'))}</button></p>`;
-  $('view').querySelectorAll('[data-open]').forEach(b => { b.onclick = () => { const k = b.dataset.open; (k[0] === 'b' ? BP.open('booklet', { ...D, one: B[+k.slice(1)] }, t) : BP.open(k, D, t)).catch(x => toast(errText(x), 'err')); }; });
+  $('view').querySelectorAll('[data-open]').forEach(b => { b.onclick = async () => { const k = b.dataset.open;
+    if (k === 'solutions') { try { D.xpl = await rpc('qb_xpl_exam', { p_exam: id }); } catch (x) { return toast(errText(x), 'err'); } }
+    (k[0] === 'b' ? BP.open('booklet', { ...D, one: B[+k.slice(1)] }, t) : BP.open(k, D, t)).catch(x => toast(errText(x), 'err')); }; });
+  solLine(id);
   $('xPub').onclick = async () => { const on = !e.published_at; if (on && !(await ask(t(e.told_at ? 'qb_pub_q2' : 'qb_pub_q', { n: got })))) return;
     try { const r = await rpc('qx_set', { p_exam: id, p_published: on }); toast(on ? (r.again ? t('qb_pub_again') : t('qb_pub_told', { n: r.told })) : t('saved')); viewTest(id); } catch (x) { toast(errText(x), 'err'); } };
   $('xArch').onclick = async () => { try { await rpc('qx_set', { p_exam: id, p_archived: !e.archived }); toast(t('saved')); location.hash = '#tests'; } catch (x) { toast(errText(x), 'err'); } };

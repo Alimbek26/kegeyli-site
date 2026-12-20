@@ -563,3 +563,4 @@ button.sx-tile:not([disabled]):hover { border-color: var(--teal); transform: tra
 .sqx-all { margin: 18px 0 0; color: #12a150; font-weight: 600; }
 .sqx-tr h3 { margin: 0 0 6px; font-size: 15px; } .sqx-tr svg { width: 100%; max-width: 520px; height: auto; color: var(--teal); }
 .sqx-tr circle { fill: var(--card, #fff); stroke: currentColor; stroke-width: 2; }
+.sqx-ex{margin-top:8px;padding:8px 10px;border-radius:10px;background:var(--tealbg);font-size:14px;line-height:1.5}.sqx-ex b{color:var(--teal);margin-right:4px}
