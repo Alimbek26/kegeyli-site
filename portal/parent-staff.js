@@ -46,10 +46,10 @@
 
   // codes for the whole class: choose pupils (those without a linked parent are ticked), make the codes one by one,
   // print them on one sheet (two slips a row, cut along the dashed lines). A new code stops an earlier unused one.
-  async function classDlg() {
-    const list = mates(); if (!list.length) return;
+  async function classDlg(list = mates(), cls = className(), done) {
+    if (!list.length) return;
     const d = document.createElement('dialog'); d.className = 'par-cl';
-    d.innerHTML = `<form method="dialog" novalidate><h2>${esc(t('par_cl_h', { c: className() }))}</h2><p class="muted small">${esc(t('par_cl_p'))}</p>
+    d.innerHTML = `<form method="dialog" novalidate><h2>${esc(t('par_cl_h', { c: cls }))}</h2><p class="muted small">${esc(t('par_cl_p'))}</p>
       <div class="par-cl-tools"><button type="button" class="chip" data-all="1">${esc(t('par_cl_all'))}</button><button type="button" class="chip" data-all="0">${esc(t('par_cl_none'))}</button></div>
       <ul class="par-cl-list">${list.map(m => `<li><label><input type="checkbox" value="${esc(m.id)}" checked> <span>${esc(m.full_name)}</span> <small class="muted" data-has="${esc(m.id)}"></small></label></li>`).join('')}</ul>
       <p class="ask-err" hidden></p><div class="par-cl-go"><button type="button" class="btn ghost" value="x">${esc(t('cancel'))}</button>
@@ -81,14 +81,15 @@
         go.querySelector('span').textContent = `${i + 1} / ${pick.length}`;
         try { made.push({ name: m.full_name, code: await rpc('parent_code_make', { p_student: m.id }) }); } catch (x) { failed.push(m.full_name + ': ' + niceError(x)); }
       }
-      if (made.length) printSheet(w, made); else w?.close();
+      if (made.length) printSheet(w, made, cls); else w?.close();
+      if (made.length && done) done();
       if (failed.length) { er.textContent = t('par_cl_fail', { n: failed.length }) + ' ' + failed.slice(0, 3).join('; '); er.hidden = false; count(); }
       else { d.close(); toast(t('par_cl_done', { n: made.length })); }
     };
   }
-  function printSheet(w, made) {
+  function printSheet(w, made, cls) {
     w = w || window.open('', '_blank', 'width=820,height=640'); if (!w) return toast(t('par_cl_popup'), 'err');
-    const until = new Date(Date.now() + 14 * 864e5), cls = className();
+    const until = new Date(Date.now() + 14 * 864e5);
     w.document.open();
     w.document.write(`<!DOCTYPE html><html><head><meta charset="utf-8"><title>${esc(t('par_slip_h'))} · ${esc(cls)}</title><style>${SLIP_CSS}</style></head>
       <body><div class="g">${made.map(m => slipHtml(m.name, cls, m.code, until)).join('')}</div><script>window.print()<\/script></body></html>`);
@@ -118,6 +119,10 @@
       catch (x) { toast(niceError(x), 'err'); }
     }
   });
+  // the Parents page (parents.html) uses the same class dialog and slips
+  window.PARCL = { open: classDlg, slip: (name, cls, code) => { const w = window.open('', '_blank', 'width=640,height=520'); if (!w) return toast(t('par_cl_popup'), 'err');
+    w.document.write(`<!DOCTYPE html><html><head><meta charset="utf-8"><title>${esc(t('par_slip_h'))}</title><style>${SLIP_CSS}</style></head><body><div class="one">${slipHtml(name, cls, code, new Date(Date.now() + 14 * 864e5))}</div><script>window.print()<\/script></body></html>`); w.document.close(); } };
+  if (!/student\.html$/.test(location.pathname)) return;   // the card belongs to the student page only
   // student.js redraws #pane on every tab change: add the card again after it
   const watch = () => { const p = document.getElementById('pane'); if (!p) return setTimeout(watch, 300); new MutationObserver(() => { if (!p.querySelector('.par-st')) draw(); }).observe(p, { childList: true }); draw(); };
   watch();

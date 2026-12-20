@@ -118,6 +118,7 @@ const HEAD: Record<string, string> = {
   reg_unlinked: "🔗 Oqıwshı bazaǵa baylanbadı · O‘quvchi bazaga bog‘lanmadi",
   chess_challenge: "♟ Sizdi shaxmat oynawǵa shaqırdı · Sizni shaxmat o‘ynashga chaqirdi",
   qx_result: "📝 DTM sınaq nátiyjesi tayar · DTM sinov natijasi tayyor",
+  par_day: "📒 Bahalar · Baholar",
   gx_ok: "✅ DTM testleri: akkaunt tastıyıqlandı · DTM testlari: hisob tasdiqlandi",
   gx_topup: "📚 DTM testleri: kitapshalar qosıldı · DTM testlari: kitobchalar qo‘shildi",
   qb_ai_open: "🤖 JI tekseriwi: qaraw kerek · SI tekshiruvi: ko‘rib chiqish kerak",
@@ -219,7 +220,8 @@ Deno.serve(async (req) => {
   if (!u?.user) return json({ error: "not signed in" }, 401);
   const { data: prof } = await admin.from("profiles").select("id, role").eq("id", u.user.id).maybeSingle();
   // guests = teachers of other schools on dtm.html (sql/116, 119): only "bot" and "flush", for their Telegram notices
-  if (!prof || !["student", "teacher", "admin", "guest"].includes(prof.role)) return json({ error: "account not approved" }, 403);
+  // parents (sql/147, 149): only "bot", for the daily grades message
+  if (!prof || !["student", "teacher", "admin", "guest", "parent"].includes(prof.role)) return json({ error: "account not approved" }, 403);
   const body = await req.json().catch(() => ({}));
   try {
     switch (body.action) {

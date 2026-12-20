@@ -76,9 +76,9 @@ async function viewKid(kid) {
   $('view').innerHTML = banner() + tabs + `<section class="par-head"><h1>${esc(kid.full_name)}</h1>${kid.class_name ? `<span class="par-cls">${icon('users', 15)} ${esc(kid.class_name)}</span>` : ''}
       <a class="btn ghost sm" href="/absence/">${icon('calendar', 15)} ${esc(t('par_absence'))}</a></section>
     <div class="par-grid"><section class="card" id="parG"><div class="skel"></div></section><section class="card" id="parH"><div class="skel"></div></section></div>
-    <p class="muted small par-src">${esc(t('par_src'))}</p>` + codeForm(false);
+    <p class="muted small par-src">${esc(t('par_src'))}</p>` + tgCard() + appCard() + codeForm(false);
   document.querySelectorAll('[data-kid]').forEach(b => { b.onclick = () => viewKid(KIDS.find(k => k.student_id === b.dataset.kid)); });
-  mountCode(); hydrateIcons();
+  mountCode(); hydrateIcons(); tgLoad();
   const [g, h] = await Promise.all([rpc('parent_grades', { p_student: AT, p_days: 30 }).catch(e => e), rpc('parent_homework', { p_student: AT }).catch(e => e)]);
   $('parG').innerHTML = `<div class="card-h"><h2><span class="ic">${icon('star', 18)}</span> ${esc(t('par_grades'))}</h2><small class="muted">${esc(t('par_last30'))}</small></div>` + gradesHtml(g);
   $('parH').innerHTML = `<div class="card-h"><h2><span class="ic">${icon('book', 18)}</span> ${esc(t('par_hw'))}</h2><small class="muted">${esc(t('par_last14'))}</small></div>` + hwHtml(h);
@@ -112,6 +112,62 @@ async function viewLinks() {
     ${rows.length ? `<table class="par-tab"><tbody>${rows.map(r => `<tr><td>${esc(r.class_name || '')}</td><td><a href="student.html?id=${esc(r.student_id)}">${esc(r.student_name)}</a></td><td>${esc(r.parent_name || '')}</td><td class="muted small">${esc(fmtDate(r.created_at))}</td></tr>`).join('')}</tbody></table>`
       : `<p class="muted">${esc(t('par_links_none'))}</p>`}</section>`;
 }
+
+/* ---------- Telegram (sql/149): the portal bot sends one message a day with new grades and NB ---------- */
+let TGS = null;
+const tgCard = () => '<section class="card par-tg" id="parTg" hidden></section>';
+async function tgLoad() {
+  const box = $('parTg'); if (!box) return;
+  try { TGS = await rpc('parent_tg_state'); } catch (e) { return; }   // 149 not run yet
+  if (!TGS?.on) return;
+  box.hidden = false;
+  box.innerHTML = TGS.linked
+    ? `<p>${icon('check', 18)} <b>${esc(t('par_tg_on'))}</b></p><button type="button" class="btn ghost sm" data-tg="off">${esc(t('par_tg_stop'))}</button>`
+    : `<p>${icon('send', 18)} <span><b>${esc(t('par_tg_h'))}</b><small class="muted">${esc(t('par_tg_p'))}</small></span></p>
+       <button type="button" class="btn sm" data-tg="on">${esc(t('par_tg_go'))}</button><button type="button" class="btn ghost sm" data-tg="check" hidden>${esc(t('par_tg_check'))}</button>`;
+  hydrateIcons(box);
+}
+document.addEventListener('click', async (e) => {
+  const k = e.target.closest('[data-tg]')?.dataset.tg; if (!k) return;
+  if (k === 'check') return tgLoad();
+  if (k === 'off') { try { await rpc('parent_tg_off'); } catch (x) { return toast(errText(x), 'err'); } return tgLoad(); }
+  const w = window.open('', '_blank');
+  try {
+    const { data: { session } } = await sb.auth.getSession();
+    const r = await fetch(SUPABASE_URL + '/functions/v1/notify', { method: 'POST', body: JSON.stringify({ action: 'bot' }),
+      headers: { 'Authorization': 'Bearer ' + session.access_token, 'apikey': SUPABASE_KEY, 'Content-Type': 'application/json' } });
+    const j = await r.json().catch(() => ({})), code = await rpc('parent_tg_code');
+    if (!j.username || !code) throw new Error(t('par_tg_notready'));
+    w.location = `https://t.me/${j.username}?start=${code}`;
+    document.querySelector('[data-tg=check]')?.removeAttribute('hidden');
+  } catch (x) { w?.close(); toast(x.message || errText(x), 'err'); }
+});
+
+/* ---------- phone app (parent.webmanifest + the portal's sw.js): one tap where the browser allows it, steps elsewhere ---------- */
+const UA = navigator.userAgent || '', IOS = /iPad|iPhone|iPod/.test(UA) || (/Macintosh/.test(UA) && navigator.maxTouchPoints > 1);
+const inApp = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+const appSt = { get: () => { try { return localStorage.getItem('par-app'); } catch { return null; } }, set: (v) => { try { v ? localStorage.setItem('par-app', v) : localStorage.removeItem('par-app'); } catch {} } };
+let ASK = null;
+function appCard() {
+  if (inApp() || appSt.get()) return '';
+  return `<section class="card par-app"><img src="app/par-icon-192.png" width="44" height="44" alt=""><p><b>${esc(t('par_app_t'))}</b><span>${esc(t('par_app_p'))}</span></p>
+    <button type="button" class="btn sm" data-app="go">${esc(t('par_app_go'))}</button><button type="button" class="btn ghost sm" data-app="hide" aria-label="${esc(t('sp_close'))}">${icon('x', 16)}</button></section>`;
+}
+const appDraw = () => { const c = document.querySelector('.par-app'); if (c && !appCard()) c.remove(); };
+function appSteps() {
+  const d = document.createElement('dialog'); d.className = 'par-dlg';
+  d.innerHTML = `<form method="dialog"><h2>${esc(t('par_app_how'))}</h2><ol>${(IOS ? ['par_app_i1', 'par_app_i2'] : ['par_app_a1', 'par_app_a2']).map(k => `<li>${esc(t(k))}</li>`).join('')}</ol><button class="btn">${esc(t('sp_close'))}</button></form>`;
+  d.onclose = () => d.remove(); document.body.append(d); d.showModal();
+}
+if ('serviceWorker' in navigator && location.protocol === 'https:') addEventListener('load', () => { navigator.serviceWorker.register('sw.js', { scope: './' }).catch(() => {}); });
+addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); ASK = e; });
+addEventListener('appinstalled', () => { ASK = null; appSt.set('on'); appDraw(); toast(t('par_app_done')); });
+document.addEventListener('click', async (e) => {
+  const k = e.target.closest('[data-app]')?.dataset.app; if (!k) return;
+  if (k === 'hide') { appSt.set('hide'); return appDraw(); }
+  if (!ASK) return appSteps();
+  const p = ASK; ASK = null; try { p.prompt(); const r = await p.userChoice; if (r?.outcome === 'accepted') appSt.set('on'); } catch {} appDraw();
+});
 
 /* ---------- start ---------- */
 async function start() {
