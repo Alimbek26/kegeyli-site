@@ -2,6 +2,14 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-20 (50): DTM tests — easy, medium and hard in every version (step 3)
+**Live since 20 Dec 2026** (`portal/sql/162-dtm-level-mix.sql` was run; it REPLACES `qx_make` and `gx_make` of 127: re-run 162 after 127).
+- Every part of a test now aims at 30 % easy, 50 % medium, 20 % hard questions (30 places = 9/15/6, 10 places = 3/5/2), for school tests AND other schools' tests. `qx_level_plan` shares the places out by chance; `qx_pick` picks one question per place: a reading text already begun, then a question not yet in this test (the versions still differ), then a level whose share is not used up, then the planned level, then the least used.
+- The topic plan always comes first, so with a small bank the mix is the best the bank allows. Checked on the live bank: Biology / Maths / History give exactly 9/15/6 and 3/5/2 in all 4 versions; Law (about 7 approved questions per place) gives 6–9 easy, 5–6 hard.
+- Levels come from 160 (first guess) and 161 (real answers). `qx_level_mix(items)` counts the levels of a frozen booklet.
+- Nothing changes on the pages; tests made before today keep their questions.
+- **How to check:** run `portal/tests/rls/162-dtm-level-mix.sql` in the SQL Editor (it only reads) and look at the easy/medium/hard numbers per version.
+
 ## 2026-12-20 (49): Question bank — difficulty from real answers (step 2)
 **Live since 20 Dec 2026** (`portal/sql/161-qb-difficulty-data.sql` was run; the owner approved it).
 - Every night at 02:30 Tashkent (pg_cron `qb-stats-refresh`) `qb_stats_refresh()` reads all scanned answer sheets (school tests and other schools' tests) and keeps, per bank question, in `qb_stats` (no grants, no names): how many students had it, how many got it right, how many left it blank, `p` (share right) and `d` (strong 27 % minus weak 27 %).
