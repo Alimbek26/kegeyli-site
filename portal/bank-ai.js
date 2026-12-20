@@ -85,7 +85,8 @@ function aiAdmin(o) {
         <small class="muted">${esc(t('qb_ai_tagline', { m: T[0].model, w, d: done, a: all, f: sum('failed') }))} · <span class="qb-tg-st ${on ? 'on' : ''}">${esc(t(on ? 'qb_tg_on' : 'qb_tg_off'))}</span></small>
         <i class="qb-sp-bar" aria-hidden="true"><i style="width:${p}%"></i></i></span><b class="qb-ai-pct">${p}%</b></div>
       ${!on && w ? `<p class="small qb-tg-hint">${esc(t('qb_tg_hint'))}</p>` : ''}
-      <div class="qb-a"><button type="button" class="btn sm${on ? ' ghost' : ''}" id="aiTagOn">${esc(t(on ? 'qb_tg_stop' : 'qb_tg_go'))}</button></div></div>`; })() : '';
+      <div class="qb-a"><button type="button" class="btn sm${on ? ' ghost' : ''}" id="aiTagOn">${esc(t(on ? 'qb_tg_stop' : 'qb_tg_go'))}</button>
+        ${w ? `<button type="button" class="btn sm ghost danger" id="aiTagClr" data-n="${w}">${esc(t('qb_ai_cancel'))}</button>` : ''}</div></div>`; })() : '';
   const au = o.auto || null;
   const auto = au ? `<div class="qb-ai-auto${au.model ? ' on' : ''}"><span><b>${icon(au.model ? 'check' : 'clock', 15)} ${esc(t(au.model ? 'qb_ai_auto_on' : 'qb_ai_auto_off'))}</b>
       ${au.model ? `<small class="muted">${esc(au.model)} · ${esc(t('qb_ai_auto_day', { n: au.day || 0 }))}</small>` : `<small class="muted">${esc(t('qb_ai_auto_hint'))}</small>`}
@@ -107,6 +108,7 @@ function aiAdminWire(v) {
   $('aiAddW').onclick = () => aiAddWorker('');
   $('aiAddQ').onclick = aiQueueDlg;
   if ($('aiTagOn')) $('aiTagOn').onclick = () => aiDo('qb_tag_pause', { p_on: !AI.tags[0].on_ });
+  if ($('aiTagClr')) $('aiTagClr').onclick = async () => { if (await ask(t('qb_ai_tag_clr_q', { n: (+$('aiTagClr').dataset.n).toLocaleString() }), { danger: true })) aiDo('qb_tag_clear', {}, 'qb_ai_tag_cleared'); };
   if ($('aiAuto')) $('aiAuto').onclick = aiAutoDlg;
   v.querySelectorAll('[data-wa]').forEach(b => { b.onclick = async () => {
     const name = b.closest('[data-w]').dataset.w, w = AI.o.workers.find(x => x.name === name), a = b.dataset.wa;

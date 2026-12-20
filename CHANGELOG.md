@@ -2,6 +2,12 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-20 (55): Topic tagging: empty the queue
+- AI tab → Queue → row "A topic on every question" → **Empty the queue** (asks first): removes every waiting/taken topic job. Topics already chosen stay; questions can be added again with "Add work".
+- Why: the old Start button (an earlier copy of the page) put all ~21,000 questions in at once, and there was no way to take them out.
+- Files: `portal/sql/162-qb-tag-clear.sql` (`qb_tag_clear()`, admins; replaces nothing), `bank-ai.js` (`#aiTagClr`), labels `qb_ai_tag_clr_q`/`qb_ai_tag_cleared`.
+- **How to check:** press it, say yes: "waiting" in the row goes to 0; the MacBook drops the jobs it held. Test `check_bank_ai.py`.
+
 ## 2026-12-20 (54): Topic tagging moved to the AI tab (one place for all AI work)
 - Owner: the AI work should be in ONE place. The "A topic on every question" card left the Topics tab (which now only shows the topics and how many questions each has).
 - AI tab → **Queue** card: a row "A topic on every question" (model, waiting, tagged / all, failed, running or stopped) with a Start / Stop button.
