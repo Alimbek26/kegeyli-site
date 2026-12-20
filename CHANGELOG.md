@@ -2,6 +2,13 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-20 (31): Website page for parents: account, absence, coming up, parents' questions
+
+- parents/ (all 4 languages, `_src/parentsplus.py`, prefix `pgx-`): two cards at the top: "Your child's grades and homework" (3 steps + button to portal/parent.html) and "Is your child staying at home?" (button to absence/); "Coming up" = the next 3 dates of the school calendar plus live events (same list and script as the home page).
+- Quick links got: Report an absence, School year calendar, Class teachers, School policies, Documents, School canteen, parents' section. The old 4 links stay.
+- New "Questions from parents" (grades and homework, ill child, holidays, reaching a teacher). The old general questions are all kept under "Other questions" (opens on a tap). Nothing removed.
+- How to check: open kegeyliqm.uz/en/parents/: the two cards and "Coming up" are under the psychologist banner; press "Open the parents' section" (portal parent page opens) and "Report an absence" (form opens); at the bottom open "Other questions" and see the five old questions.
+
 ## 2026-12-20 (30): Parents page: switching class works again
 - On portal/parents.html a press on another class did nothing: class ids are numbers in the database, but the button keeps them as text, so the class was not found (JS error). Fixed in `parents.js` (`?v=20261220pf`); `check_pages.py` now presses a second class.
 - **How to check:** open Students → Parents, press another class: it turns dark, the list below shows that class and the address ends with its name.

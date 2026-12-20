@@ -87,6 +87,7 @@ import certmatrix as CMX
 import clubprep as CPG
 import certwall as CWL
 import homeplus as HPL
+import parentsplus as PGX
 import speakers as SPK
 import tgnews as TGA
 import certverify as CV
@@ -1451,7 +1452,7 @@ def page(lang, sub=""):
         elif sub == "ielts/":
             inner = AB.tabs(sub, lang, i, lambda k: href(lang, sub, lang, k)) + ACH.ielts_banner(i, href(lang, sub, lang, "achievements/ielts/")) + IE.body(lang, i)
         elif sub in ("admission/", "parents/", "documents/"):
-            inner = (UPC.adm_page_block(lang, AWY.why(i, {**_grad_n(), "th": sum(1 for x in TEACHERS if x[2] == "high"), "tn": len(TEACHERS), "grad": href(lang, sub, lang, "graduates/")})) if sub == "admission/" else "") + (PPS.banner(i, href(lang, sub, lang, PPS.SUB)) if sub == "parents/" else "") + EX.body(sub, lang, i, t, ROOT, {"VIDEO": VIDEO_ID, "SB": (SB_URL, SB_KEY), "tour": href(lang, sub, lang, "about/") + "#tour", "BELLS": BELLS, "href_tt": href(lang, sub, lang, "timetable/"), "href_pol": href(lang, sub, lang, POL.SUB) + "#privacy", "href_cn": href(lang, sub, lang, "canteen/not-allowed/"), "cn": CN.NAMES["canteen/not-allowed/"][i], "cnd": CN.X["hero_h"][i], "tt": TT_TXT["title"][i], "href_gr": href(lang, sub, lang, "graduates/"), "gr": GT["title"][i],
+            inner = (UPC.adm_page_block(lang, AWY.why(i, {**_grad_n(), "th": sum(1 for x in TEACHERS if x[2] == "high"), "tn": len(TEACHERS), "grad": href(lang, sub, lang, "graduates/")})) if sub == "admission/" else "") + (PPS.banner(i, href(lang, sub, lang, PPS.SUB)) if sub == "parents/" else "") + (PGX.top(lang, i, up + "portal/parent.html", href(lang, sub, lang, ABS.SUB), ABS.NAME[i], href(lang, sub, lang, CAL.SUB), href(lang, sub, lang, EVT.SUB)) if sub == "parents/" else "") + EX.body(sub, lang, i, t, ROOT, {"VIDEO": VIDEO_ID, "SB": (SB_URL, SB_KEY), "tour": href(lang, sub, lang, "about/") + "#tour", "BELLS": BELLS, "href_tt": href(lang, sub, lang, "timetable/"), "href_pol": href(lang, sub, lang, POL.SUB) + "#privacy", "pgx_links": [(href(lang, sub, lang, ABS.SUB), ABS.NAME[i]), (href(lang, sub, lang, CAL.SUB), CAL.NAME[i]), (href(lang, sub, lang, "teachers/class-teachers/"), HD.T["h"][i]), (href(lang, sub, lang, POL.SUB), POL.NAME[i]), (href(lang, sub, lang, "documents/"), EX.NAME["documents/"][i]), (href(lang, sub, lang, "canteen/"), CN.NAME[i]), (up + "portal/parent.html", PGX.T["acc_b"][i])], "pgx_faq": PGX.faq(i, {"acc": up + "portal/parent.html", "abs": href(lang, sub, lang, ABS.SUB), "abs_n": ABS.NAME, "cal": href(lang, sub, lang, CAL.SUB), "heads": href(lang, sub, lang, "teachers/class-teachers/")}), "pgx_h": (PGX.T["faq_h"][i], PGX.T["faq_more"][i]), "href_cn": href(lang, sub, lang, "canteen/not-allowed/"), "cn": CN.NAMES["canteen/not-allowed/"][i], "cnd": CN.X["hero_h"][i], "tt": TT_TXT["title"][i], "href_gr": href(lang, sub, lang, "graduates/"), "gr": GT["title"][i],
                                                     "TG": TG, "PHONE": PHONE, "PHONE_TXT": PHONE_TXT, "EMAIL": EMAIL, "MAP": MAP, "KEY": WEB3FORMS_KEY, "FX": FORM_X[lang]})
         elif sub == "about/":
             inner = AU.body(i, up, t, {**{k: href(lang, sub, lang, k) for k, _ in AU.GO}, "history/": href(lang, sub, lang, "history/"), "gallery/": href(lang, sub, lang, "gallery/")})
