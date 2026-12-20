@@ -615,3 +615,7 @@ html.qb-aa-standalone header.top { padding-top: env(safe-area-inset-top); }
 .qb-ach-f textarea { border-radius: 14px; }
 .qb-ach-qd .qb-ach-qp { font-size: 16px; line-height: 1.5; margin: 8px 0; }
 .qb-ach-qi { max-width: 100%; border-radius: 8px; }
+/* twin question in the other language (sql/168) */
+.qb-twb:empty { display: none; }
+.qb-twb { margin-left: auto; }
+.qb-tw { padding: 2px 10px; }

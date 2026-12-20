@@ -2,6 +2,13 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-20 (61): Question bank: "other language" button on every card, maths twins
+**Live since 20 Dec 2026** (`portal/sql/169-qb-twins-links.sql` was run; needs 168, replaces nothing).
+- A bank card whose question has a twin shows **"Qaraqalpaqsha nusqası: № …"** / **"O‘zbekcha nusxasi: № …"**; tapping it opens the twin in a window (text, options, key) with Approve / To fix. Only twins you may see (`qb_can`).
+- Translations (`tr-kaa:<id>`, `tr-uz:<id>`) now take the `twin_key` of the question they were translated from: trigger `qb_twin_tr` for new ones, `qb_link_twins()` (SQL Editor, no grants) for old ones. It also pairs maths questions from different booklets that have the same numbers/formulas and options (the Uzbek row takes the Karakalpak key, as in 168). Now 3,916 maths pairs and 752 Law pairs.
+- Files: `portal/sql/169-qb-twins-links.sql` (`qb_twin_tr`, `qb_link_twins`, page `qb_twins(ids)`), `portal/bank.js` (`twins`, slot `.qb-twb` in `card`), `bank-i18n.js` (`qb_tw_btn`, `qb_tw_t`), `bank.css`, test `check_bank.py`.
+- **How to check:** Question bank → Mathematics → Approved: a card shows the other-language button at the top right; tap it and the twin opens.
+
 ## 2026-12-20 (60): DTM question bank — Karakalpak and Uzbek twins
 **Live since 20 Dec 2026** (`portal/sql/168-qb-twins.sql` was run; replaces nothing).
 - New column `qb_questions.twin_key`: the Karakalpak and Uzbek versions of one question share it. Booklet numbers stay as they are (they match the printed papers). New questions get it by themselves from `import_key` without `-kaa`/`-uz` (trigger `qb_twin_fill`); old questions from different printed booklets were matched by hand in the SQL Editor (59 Law pairs; the pairs are not kept in git).

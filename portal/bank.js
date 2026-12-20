@@ -111,6 +111,7 @@ async function list(from) {
   const L = $('qbList'), one = (b, k) => ROWS.find(q => q.id === +b.dataset[k]);
   if (F.status === 'nokey' && !from) { L.insertAdjacentHTML('afterbegin', '<div id="qbSolve"></div>'); solveBox().catch(() => {}); }
   suggest(ROWS.filter(q => q.answer == null && q.status !== 'out').slice(from, from + 60)).catch(() => {});
+  twins(ROWS.slice(from)).catch(() => {});
   L.querySelectorAll('[data-set]').forEach(b => { b.onclick = async () => {
     b.disabled = true; try { await rpc('qb_set', { p_ids: [+b.dataset.id], p_status: b.dataset.set }); toast(t('saved')); await refresh(); } catch (e) { toast(errText(e), 'err'); b.disabled = false; } }; });
   L.querySelectorAll('[data-fix]').forEach(b => { b.onclick = () => { const q = one(b, 'fix');
@@ -121,6 +122,20 @@ async function list(from) {
     b.disabled = true; try { await rpc('qb_check_done', { p_id: +b.dataset.ckd }); toast(t('saved')); await refresh(); } catch (e) { toast(errText(e), 'err'); b.disabled = false; } }; });
   if ($('qbMore')) $('qbMore').onclick = (e) => { e.target.disabled = true; list(ROWS.length).catch(x => toast(errText(x), 'err')); };
   hydrateIcons(L);
+}
+// ===== the same question in the other language (sql/168: qb_questions.twin_id) =====
+async function twins(qs) {
+  if (!qs.length) return;
+  let r; try { r = await rpc('qb_twins', { p_ids: qs.map(q => q.id).slice(0, 200) }); } catch { return; }   // 168 not run: no buttons
+  (r || []).forEach(x => {
+    const box = document.querySelector(`[data-tw="${x.id}"]`); if (!box) return;
+    box.innerHTML = `<button type="button" class="btn sm ghost qb-tw" data-twin="${x.twin}" title="${esc(t('qb_tw_t'))}">${icon('globe', 14)} ${esc(t('qb_tw_btn', { l: lName(x.lang), n: x.twin }))}</button>`;
+    box.querySelector('button').onclick = () => {
+      if (typeof ACH !== 'undefined' && ACH.showQ) return ACH.showQ(x.twin);
+      Object.assign(F, { q: String(x.twin), lang: '', status: '' }); viewBank().catch(fail);
+    };
+    hydrateIcons(box);
+  });
 }
 // ===== the local AI's proposals for questions without a key (sql/143) =====
 async function suggest(qs) {
@@ -177,7 +192,7 @@ async function solveBox() {
 }
 function card(q) {
   const b = (s, cls, ic, key) => `<button type="button" class="btn sm ${cls}" data-set="${s}" data-id="${q.id}">${ic ? icon(ic, 14) + ' ' : ''}${esc(t(key))}</button>`;
-  return `<article class="card qb-q ${q.status}"><p class="qb-meta"><b class="qb-id">№ ${q.id}</b><span class="qb-tag">${q.pos}. ${esc(q.topic)}</span><span class="muted small">${esc(lName(q.lang))} · ${esc(q.source === 'ai' ? t('qb_src_ai') : t('qb_src_by', { who: q.author || '—' }))}</span><span class="badge qb-st ${q.status}">${esc(t('qb_' + q.status))}</span>${q.answer == null ? `<span class="badge qb-nk">${esc(t('qb_nokey'))}</span>` : ''}</p>
+  return `<article class="card qb-q ${q.status}"><p class="qb-meta"><b class="qb-id">№ ${q.id}</b><span class="qb-tag">${q.pos}. ${esc(q.topic)}</span><span class="muted small">${esc(lName(q.lang))} · ${esc(q.source === 'ai' ? t('qb_src_ai') : t('qb_src_by', { who: q.author || '—' }))}</span><span class="badge qb-st ${q.status}">${esc(t('qb_' + q.status))}</span>${q.answer == null ? `<span class="badge qb-nk">${esc(t('qb_nokey'))}</span>` : ''}<span class="qb-twb" data-tw="${q.id}"></span></p>
     ${q.passage_id ? `<details class="qb-px"><summary>${icon('book', 14)} ${esc(q.passage || '')}</summary><div>${text(q.passage_body)}</div></details>` : ''}
     <p class="qb-p">${text(q.prompt)}</p>${q.image ? `<img class="qb-img" src="${esc(q.image)}" alt="">` : ''}
     <ol class="qb-o">${q.options.map((o, i) => `<li class="${i === q.answer ? 'ok' : ''}"><b>${LET[i]}</b><span>${QM.html(o)}</span>${i === q.answer ? `${icon('check', 15)}<span class="qb-sr">(${esc(t('qb_f_right'))})</span>` : ''}</li>`).join('')}</ol>

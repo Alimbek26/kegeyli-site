@@ -32,6 +32,8 @@ window.__RPCFN = {
   qb_nokey_count: () => S.q.filter(q => q.answer == null && q.status !== 'out').length,
   qb_check_count: () => S.q.filter(q => q.check_why && q.status !== 'out').length,
   qb_check_list: (a) => a.p_subject !== 'ma' ? [] : S.q.filter(q => q.check_why && q.status !== 'out').map((q, i, all) => { const p = S.plan.find(x => x.topic_id === q.topic_id); return { ...q, pos: p.pos, topic: p.name, total: all.length }; }),
+  qb_twins: (a) => a.p_ids.slice(0, 1).map(id => ({ id, twin: 7777, lang: 'kaa', status: 'ok' })),
+  qb_one: (a) => [{ id: a.p_id, subject: 'ma', lang: 'kaa', place: 'Sanlar', pos: 1, level: 'm', prompt: 'Egiz soraw', options: ['1', '2', '3', '4'], answer: 0, status: 'ok', note: null, topic: null, image: null }],
   qb_check_done: (a) => { const q = S.q.find(x => x.id === a.p_id); q.check_why = null; return true; },
   qb_ai_suggest: (a) => a.p_ids.map(id => ({ id, can: true, waiting: 1, models: [{ model: 'sample-a:1', a: 1, reply: 'Sample <b>reasoning</b>. ANSWER: B' }, { model: 'sample-b:1', a: 1, reply: 'ANSWER: B' }] })),
   qb_ai_solve_info: () => ({ models: ['sample-a:1', 'sample-b:1'], tokens: 12000, used: ['sample-a:1'], nokey: 1, cannot: 0, waiting: 1, answered: 1 }),
@@ -104,6 +106,10 @@ with sync_playwright() as pw:
             n = len([q for q in SET['q'] if q['status'] == 'draft'])
             expect(p.locator('.qb-q').count() == min(n, 50), f'{L}: {p.locator(".qb-q").count()} cards, {n} drafts')
             expect(re.search(r'№ \d+', p.inner_text('.qb-q')) is not None, f'{L}: question numbers are not shown')
+            # twin in the other language (sql/168): one button on the first card, it opens the twin
+            expect(p.locator('.qb-tw').count() == 1 and '7777' in p.inner_text('.qb-tw'), f'{L}: twin button')
+            p.click('.qb-tw'); p.wait_for_timeout(300); expect(p.is_visible('.qb-ach-qd') and '7777' in p.inner_text('.qb-ach-qd') and calls(p, 'qb_one')[-1] == {'p_id': 7777}, f'{L}: twin window')
+            p.keyboard.press('Escape'); p.wait_for_timeout(150)
             p.screenshot(path=f'{OUT}/bank-{lang}-{width}.png', full_page=width < 400 and len(sys.argv) < 3)
             first = p.locator('.qb-q').first; qid = int(first.locator('[data-edit]').get_attribute('data-edit'))
             first.locator('[data-fix]').click(); p.wait_for_timeout(150); check(p, errs, f'fix {L}'); p.screenshot(path=f'{OUT}/fix-{lang}-{width}.png')

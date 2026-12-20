@@ -36,6 +36,8 @@ Object.assign(TR, {
   qb_nokey: L('Juwap gilti joq', 'No answer key', 'Javob kaliti yo‘q', 'Нет ключа'), qb_nokey_chip: L('Giltsiz', 'No key', 'Kalitsiz', 'Без ключа'),
   qb_ck_chip: L('Tekseriw kerek', 'Needs checking', 'Tekshirish kerak', 'Нужна проверка'), qb_ck_why: L('Neni tekseriw kerek:', 'What to check:', 'Nimani tekshirish kerak:', 'Что проверить:'),
   qb_ck_done: L('Tekserildi', 'Checked', 'Tekshirildi', 'Проверено'),
+  qb_tw_btn: L('{l} nusqası: № {n}', '{l} version: № {n}', '{l} nusxasi: № {n}', 'Версия ({l}): № {n}'),
+  qb_tw_t: L('Usı sorawdıń basqa tildegi nusqasın ashıw', 'Open this question in the other language', 'Shu savolning boshqa tildagi nusxasini ochish', 'Открыть этот вопрос на другом языке'),
   qb_nokey_p: L('Bul sorawdıń durıs juwabı ele belgisiz. Durıs juwaptı belgilemegenshe tastıyıqlawǵa hám testke túspeydi.', 'The right answer of this question is not known yet. It cannot be approved or go into a test until the right option is marked.', 'Bu savolning to‘g‘ri javobi hali noma’lum. To‘g‘ri javob belgilanmaguncha tasdiqlanmaydi va testga tushmaydi.', 'Верный ответ этого вопроса пока неизвестен. Пока он не отмечен, вопрос нельзя одобрить и он не попадёт в тест.'),
   qb_f_nokey: L('Juwap gilti ele joq', 'No answer key yet', 'Javob kaliti hali yo‘q', 'Ключа пока нет'),
   qb_f_nokey_p: L('Gilti joq soraw saqlanadı, biraq durıs juwap belgilengenshe testke túspeydi.', 'A question without a key is saved, but it stays out of tests until the right option is marked.', 'Kalitsiz savol saqlanadi, lekin to‘g‘ri javob belgilanmaguncha testga tushmaydi.', 'Вопрос без ключа сохранится, но не попадёт в тесты, пока не отмечен верный ответ.'),
