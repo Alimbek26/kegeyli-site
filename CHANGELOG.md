@@ -2,6 +2,15 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-20 (45): Question bank: test places linked to topics (Topics step 2)
+**Not live yet** (waiting for the owner: run sql/159, then load the proposals for Maths).
+- Each place of a test (compulsory M1–M10, block B1–B30) is now linked to the curriculum topics its questions may come from. A link loaded by Claude is a **proposal** (dashed, "proposal") until the subject teacher or an admin confirms it; people can also add and remove links themselves.
+- "Topics" tab: a switch **Topics / Test places**. Topics: each topic shows the places it belongs to (B12, M3; dashed = proposal), so topics no place uses stand out. Test places: every place with its topics, **Confirm (n)**, × to remove a link, **Add topic** (search in the tree). Teachers see and change only their own subjects.
+- First proposals: Maths only (40 places), made by Claude from the place names; other subjects one at a time after the owner's yes. Two compulsory places (statistics/probability, units) have no matching topic in the list and stay empty.
+- Files: `portal/sql/159-qb-topic-links.sql` (table `qb_topic_mz`, no grants, trigger `qb_topic_mz_guard` = same subject; `qb_mz_links`, `qb_mz_places`, `qb_mz_link_set`, `qb_mz_link_confirm`; replaces nothing), `bank-topics.js` (`placesView`, `addDlg`, tags in `tree`), `bank-i18n.js` (`qb_mz_*`), `bank.css` (`.qb-mz-tag`, `.qb-mz-p*`, `.qb-mz-c`, `.qb-mz-pick`), versions in bank.html.
+- **How to check:** Question bank → Topics → Maths → "Test places": B12 shows "Kvadrat tenglamalar" and "Viyet teoremasi" as proposals; press Confirm: they turn solid. Back on "Topics" the two topics carry the tag B12.
+  Test: `python3 portal/tests/ui/check_bank_topics.py`.
+
 ## 2026-12-20 (44): Question bank: "Topics" tab (list of curriculum topics, step 1)
 **Live since 20 Dec 2026** (sql/158 run; 1,265 topic names loaded for 9 subjects and checked against the source list).
 - The 1–30 "topics" of the bank are really the PLACES of a DTM part. This adds a second, finer layer: the curriculum as a tree (section → sub-section → topic), so that later every question can get its own topic, results can be shown per topic and practice can be done by topic.
