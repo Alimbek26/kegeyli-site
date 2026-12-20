@@ -342,6 +342,11 @@ This repository is big (650+ files), so read the map before searching files. It 
   (pg_cron `storage-collect`); the Oracle server pushes itself through `sd_oracle_push(key, data)` from `_src/tools/oracle-agent/kq_agent.py` (key made by `sd_oracle_new_key`,
   only sha256 stored; allowed fields listed in the function). Free limits live in `sd_settings.limits`: check them yearly. The `sd_` label prefix is taken (student documents): labels use `sm_`.
   Test `portal/tests/ui/check_storage.py`.
+- **Control panel** (20 Dec 2026, admins only): portal `control.html`/`control.js` (labels `control-i18n.js` prefix `cp_`, `cp_title` in i18n.js; styles `control.css` prefix `cpn-`; switch `FEATURES.control`),
+  database `portal/sql/150-control-panel.sql` (no tables, reads only): lights ok | warn | bad | none are decided ONLY in `cp_state()` (no grants), the page reads `cp_home()`. One exception: in a school holiday the page turns the
+  journal light green (`cal.breaks` of data/timetable.json). A new state code needs a label `cp_<tile>_<code>` (the test checks it), a new pg_cron job a label `cp_n_<name with _>`, a new audited table `cp_b_<table>`.
+  Website + backup data come from the Edge Function `storage-monitor` (`github.watch` = the `site-watch` issue, `r2.backup` = newest `.dump`). storage.html is in the menu only while it is open. `cp_cron_due()` knows plain
+  minute/hour/weekday schedules only. Tests `check_control.py`, `tests/functions/storage_monitor_test.mjs`, `tests/rls/150-control-panel.sql`. Next: Telegram alert to admins when a light turns red.
 - **Backups**: `.github/workflows/db-backup.yml` (weekly, Sun 03:17 Tashkent): pg_dump 17 of schemas public + auth over the
   Session pooler (`SUPABASE_DB_URL` secret) → R2 `kegeyli-private/db-backups/`; keeps 31 days, never fewer than the newest 4.
   Public repo = public logs: never print secrets or data in that workflow.

@@ -1,4 +1,4 @@
-// Supabase Edge Function "storage-monitor": how full the free services are (portal storage.html, sql/145).
+// Supabase Edge Function "storage-monitor": how full the free services are (portal storage.html, sql/145; control.html, sql/150).
 // Deployed with verify_jwt = false: it checks the caller itself.
 //   POST {action: "collect"} with header X-Storage-Cron = cron_secrets 'storage'   → hourly timer (pg_cron storage-collect)
 //   POST {action: "collect"} with an admin's portal token (Authorization: Bearer …) → "Refresh now" button
@@ -60,7 +60,21 @@ export async function github() {
     out.push(row);
   }
   const main = out[0] || {};
-  return { repos: out, repo_bytes: main.bytes ?? 0, pages_bytes: (main.pages as { bytes?: number })?.bytes ?? null };
+  const res: Record<string, unknown> = { repos: out, repo_bytes: main.bytes ?? 0, pages_bytes: (main.pages as { bytes?: number })?.bytes ?? null };
+  try { if (repos[0]) res.watch = watchIssue(await gh(`/repos/${repos[0]}/issues?labels=site-watch&state=open&per_page=1`)); }
+  catch { /* no answer: the control panel shows no light for the website */ }
+  return res;
+}
+// What the site watchdog found (_src/watch.py keeps one open issue with the list in <!-- keep:[[kind, where, what], …] -->); for control.html, sql/150.
+// main = a main page, a public database function or the whole site is down (kinds site | key | data), not just a link.
+export function watchIssue(issues: { body?: string; html_url?: string }[]) {
+  const i = issues?.[0];
+  if (!i) return { n: 0, main: false, items: [], url: null };
+  let keep: unknown[][] = [];
+  try { keep = JSON.parse((String(i.body || "").match(/<!-- keep:([\s\S]*?) -->/) || [])[1] || "[]"); } catch { /* the list could not be read */ }
+  if (!Array.isArray(keep)) keep = [];
+  return { n: Math.max(1, keep.length), main: keep.some((k) => ["site", "key", "data"].includes(String(k?.[0]))),
+    items: keep.slice(0, 10).map((k) => `${k?.[1] ?? ""}: ${k?.[2] ?? ""}`.slice(0, 200)), url: i.html_url ?? null };
 }
 
 /* ---------- Supabase ---------- */
@@ -78,6 +92,7 @@ export async function r2() {
   const buckets = env("R2_BUCKETS", "kegeyli-public,kegeyli-private").split(",").map(s => s.trim()).filter(Boolean);
   const list: Record<string, unknown>[] = [];
   let bytes = 0, objects = 0;
+  const backup = { at: null as string | null, bytes: 0, n: 0 };   // newest file of the weekly database backup (db-backup.yml)
   for (const b of buckets) {
     let token = "", n = 0, size = 0, pages = 0;
     const folders: Record<string, { bytes: number; n: number }> = {};
@@ -93,6 +108,10 @@ export async function r2() {
         const key = (m[1].match(/<Key>([\s\S]*?)<\/Key>/) || [])[1] || "";
         const sz = +((m[1].match(/<Size>(\d+)<\/Size>/) || [])[1] || 0);
         n++; size += sz;
+        if (b === "kegeyli-private" && /^db-backups\/.+\.dump$/.test(key)) {
+          const at = (m[1].match(/<LastModified>([\s\S]*?)<\/LastModified>/) || [])[1] || "";
+          backup.n++; if (at > (backup.at || "")) { backup.at = at; backup.bytes = sz; }
+        }
         const top = key.includes("/") ? key.split("/")[0] : "(root)";
         (folders[top] ||= { bytes: 0, n: 0 }).bytes += sz; folders[top].n++;
         if (big.length < 8 || sz > big[big.length - 1].bytes) {
@@ -103,9 +122,10 @@ export async function r2() {
       pages++;
     } while (token && pages < 200);
     bytes += size; objects += n;
-    list.push({ name: b, bytes: size, objects: n, folders: Object.entries(folders).sort((a, c) => c[1].bytes - a[1].bytes).slice(0, 12).map(([k, v]) => ({ name: k, ...v })), biggest: big });
+    list.push({ name: b, bytes: size, objects: n, folders: Object.entries(folders).sort((a, c) => c[1].bytes - a[1].bytes).slice(0, 40).map(([k, v]) => ({ name: k, ...v })), biggest: big });
   }
   const out: Record<string, unknown> = { bytes, objects, buckets: list };
+  if (buckets.includes("kegeyli-private")) out.backup = backup;
   if (env("CF_API_TOKEN")) {   // operations this month (optional)
     try {
       const start = new Date(); start.setUTCDate(1); start.setUTCHours(0, 0, 0, 0);

@@ -158,6 +158,7 @@ const ICONS = {
   article: '<path d="M4 4h16v16H4zM8 8h8M8 12h8M8 16h5"/>',
   bell: '<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>',
   chevDown: '<path d="m6 9 6 6 6-6"/>',
+  sliders: '<path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/>',
   tool: '<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.8-3.8a6 6 0 0 1-7.9 7.9l-6.9 6.9a2.1 2.1 0 0 1-3-3l6.9-6.9a6 6 0 0 1 7.9-7.9z"/>',
   idcard: '<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2"/><path d="M6 16c.6-1.4 1.7-2 3-2s2.4.6 3 2M14 10h4M14 13h3"/>'
 };
@@ -523,7 +524,9 @@ function navHtml(active, profile) {
   if (profile && profile.role === 'admin' && FEATURES.spravka) items.push(['spravka.html', 'idcard', 'spv_title']);   // proof of study or work (sql/109), admins only
   if (profile && profile.role === 'admin' && FEATURES.admission) items.push(['admission.html', 'flag', 'ik_title']);   // admission requests from the website form (sql/146), admins only
   if (profile && profile.role === 'admin' && FEATURES.bank) items.push(['bank.html', 'layers', 'qb_title']);   // question bank for the DTM paper tests (sql/110)
-  if (profile && profile.role === 'admin' && FEATURES.storage) items.push(['storage.html', 'database', 'sm_title']);   // storage dashboard: GitHub, Supabase, R2, Oracle (sql/145), admins only
+  if (profile && profile.role === 'admin' && FEATURES.control) items.push(['control.html', 'sliders', 'cp_title']);   // control panel: does everything work? (sql/150), admins only
+  // Storage dashboard (sql/145), admins only: opened from the control panel, so it has its own menu line only while it is open
+  if (profile && profile.role === 'admin' && FEATURES.storage && (!FEATURES.control || active === 'sm_title')) items.push(['storage.html', 'database', 'sm_title']);
   if (FEATURES.lessons) items.push(['learn.html', 'play', 'lessons']);
   if (FEATURES.forum) items.push(['forum.html', 'chats', 'forum']);
   if (member && FEATURES.chat) items.push(['chat.html', 'chat', 'ch_title']);   // student chat (sql/40)
@@ -629,7 +632,7 @@ const NAV_GROUPS = [
   ['nav_g_school', 'grad', ['teachers.html', 'workers.html']],
   ['nav_g_work', 'check', ['tasks.html', 'reports.html', 'observe.html', 'seminars.html', 'pedkenes.html']],
   ['nav_g_office', 'stamp', ['orders.html', 'spravka.html', 'admission.html']],
-  ['nav_g_manage', 'shield', ['files.html', 'storage.html', 'admin.html']],
+  ['nav_g_manage', 'shield', ['control.html', 'storage.html', 'files.html', 'admin.html']],
   ['nav_g_apps', 'download', ['ejournal.html', 'checkin.html', 'ai-worker.html']]
 ];
 // Two pages of one job share one line in the sidebar ("Certificates" opens to tracker + desk; teachers + technical staff = "Staff").
@@ -642,7 +645,7 @@ const NAV_PAIRS = [
 // Menu links -> [{ key, ic, links }], empty groups left out.
 // Admins get one more group, "Website": the pages that change what visitors of kegeyliqm.uz see or send. It sits just before
 // Management; its pages leave their usual groups for admins only (teachers and students keep the old groups).
-const NAV_SITE = ['nav_g_site', 'article', ['blog.html', 'articles.html', 'forum.html', 'admission.html', 'files.html', 'storage.html']];
+const NAV_SITE = ['nav_g_site', 'article', ['blog.html', 'articles.html', 'forum.html', 'admission.html', 'files.html']];
 function navGroupList() {
   let role = ''; try { role = (CURRENT_PROFILE || CACHED_ME || {}).role; } catch {}
   if (role !== 'admin') return NAV_GROUPS;
@@ -774,6 +777,7 @@ const FEATURES = {
   bank: true,            // question bank for the DTM paper tests (sql/110, bank.html)
   journal: true,         // copy of the PIIMA journal: grades, NB, topics, gaps (sql/86, journal.html)
   portfolio: true,       // student portfolio with PDF export (sql/93, portfolio.html)
+  control: true,         // control panel: lights for website, backup, storage, server, jobs, Telegram, journal (sql/150, control.html; admins only)
   storage: true,         // storage dashboard: how full GitHub, Supabase, R2 and the Oracle server are (sql/145, storage.html; admins only)
   students: true,        // school records: student database (staff only) — needs sql/06
   parents: true,         // parent accounts: own children's grades + homework (sql/147, parent.html; preview with ?preview=1). Also parent_settings.on in the database

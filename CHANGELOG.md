@@ -2,6 +2,20 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-20 (30) Control panel: one page that shows whether everything works
+
+For administrators only (portal menu → Management → Control panel). Seven lights, each with a word and a plain sentence: website, backup, storage,
+Oracle server, automatic jobs, Telegram notices, journal copy. Below them: waiting work (the menu numbers) and the 25 most recent changes
+(who changed which list; the values are never shown). The page reads only; it changes nothing. Storage is now opened from its tile.
+
+**To switch it on:** 1. run `portal/sql/150-control-panel.sql` in the Supabase SQL Editor (safe to run twice, makes no tables);
+2. deploy the Edge Function `storage-monitor` again with Verify JWT **off** (it now also reads the watchdog's list and the newest backup file).
+Until step 1 the page says that the SQL file is missing; until step 2 the website and backup lights say "No data has arrived yet".
+
+**How to check:** open the portal as an administrator → Control panel → "Check now". The time must become "just now". Open a tile's "Details".
+Sign in as a teacher and open `portal/control.html`: you land on the dashboard.
+Tests: `python3 portal/tests/ui/check_control.py`, `node portal/tests/functions/storage_monitor_test.mjs`, `portal/tests/rls/150-control-panel.sql`.
+
 ## 2026-12-20 (29): Portal menu round 2: clearer groups, favourites, Parents page, page use, parent Telegram and app, offline pages
 - **Menu groups** (`NAV_GROUPS` in `portal/config.js`): "Management" is split into "Staff work" (tasks, reports, observations, seminars, ped keńes) and "Office papers" (orders, maǵlıwmatnama, admission); files, storage and the admin panel stay in "Management". New group "Phone apps" (phone journal, check-in, AI checker for admins: `APP_LINKS`). Blog + Articles share one line "Writing", Psychologist + Counsellor one line "Support" (`NAV_PAIRS`). Nothing was removed: every page is still in the menu.
 - **Group icons and colours**: every group has its own icon tile and colour (`[data-g="nav_g_*"]` in style.css) in the sidebar, the "More" list and the phone "Menu" sheet; page icons inside a sidebar group sit on a small tinted tile.
