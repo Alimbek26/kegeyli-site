@@ -1,13 +1,14 @@
 // Storage dashboard (storage.html, sql/145), admins only: how full GitHub, Supabase, Cloudflare R2 and the Oracle server are.
 // Labels storage-i18n.js (sm_), styles storage.css (smd-). Data only from sd_home(days); "Refresh now" calls the Edge Function
 // storage-monitor with the admin's token (it saves new snapshots, then the page reads sd_home again).
+// Then "Clean-up tips" (cleanCard, sql/152) ← sd_cleanup_info(); switch → sd_cleanup_set, "Tidy now" → sd_cleanup_now.
 // Below the cards: "Where the space goes" (featCard, sql/151) = sizes per portal feature from sd_home().features.
 // The Oracle card is fed by _src/tools/oracle-agent (every 5 min); the page re-reads every 60 s while it is open.
 const $ = (id) => document.getElementById(id);
 const FN = SUPABASE_URL + '/functions/v1/storage-monitor';
 const INSTALL = 'curl -fsSL https://raw.githubusercontent.com/Alimbek26/kegeyli-site/main/_src/tools/oracle-agent/install.sh -o /tmp/kq-install.sh && sudo sh /tmp/kq-install.sh';
 const RANGES = [7, 30, 90, 365];
-let ME = null, H = null, KEYSHOWN = false, DAYS = (() => { try { return +(localStorage.getItem('kq-sm-days') || 30); } catch { return 30; } })(), OPEN = new Set(), TIMER = 0;
+let ME = null, H = null, KEYSHOWN = false, DAYS = (() => { try { return +(localStorage.getItem('kq-sm-days') || 30); } catch { return 30; } })(), OPEN = new Set(), TIMER = 0, CL = null;
 if (!RANGES.includes(DAYS)) DAYS = 30;
 const fill = (s, v) => Object.entries(v).reduce((a, [k, x]) => a.split('{' + k + '}').join(x), s);
 
@@ -44,9 +45,10 @@ const ago = (at) => at ? fill(t('sm_ago'), { x: span((Date.now() - new Date(at))
 async function load(quiet) {
   if (quiet && KEYSHOWN) return;   // never wipe a key that is shown only once
   try {
-    const { data, error } = await sb.rpc('sd_home', { p_days: DAYS });
-    if (error) throw error;
-    H = data; draw();
+    const [home, cl] = await Promise.all([sb.rpc('sd_home', { p_days: DAYS }), sb.rpc('sd_cleanup_info')]);
+    if (home.error) throw home.error;
+    CL = cl.error ? null : cl.data;   // null = sql/152 not run: no card
+    H = home.data; draw();
   } catch (e) {
     if (quiet && H) return;
     const m = String(e?.message || e);
@@ -132,6 +134,7 @@ const LOGO = {
   github: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-3.2 19.5c.5.1.7-.2.7-.5v-1.7c-2.8.6-3.4-1.2-3.4-1.2-.4-1.2-1.1-1.5-1.1-1.5-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.6 2.4 1.1 3 .9.1-.7.4-1.1.6-1.4-2.2-.3-4.6-1.1-4.6-5a3.9 3.9 0 0 1 1-2.7 3.6 3.6 0 0 1 .1-2.7s.8-.3 2.8 1a9.6 9.6 0 0 1 5 0c1.9-1.3 2.8-1 2.8-1 .5 1.4.2 2.4.1 2.7a3.9 3.9 0 0 1 1 2.7c0 3.9-2.4 4.7-4.6 5 .4.3.7.9.7 1.9v2.8c0 .3.2.6.7.5A10 10 0 0 0 12 2z"/></svg>',
   supabase: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M13.3 21.6c-.5.6-1.6.3-1.6-.5V14H4.4c-1.3 0-2-1.5-1.2-2.5l7.5-9.1c.5-.6 1.6-.3 1.6.5V10h7.3c1.3 0 2 1.5 1.2 2.5z"/></svg>',
   r2: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M6.5 18a4.5 4.5 0 0 1-.4-9A6 6 0 0 1 17.7 8a5 5 0 0 1-.2 10z"/></svg>',
+  cl: '<svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="m6 6 1 14h10l1-14"/><path d="M10 11v5M14 11v5"/></g></svg>',
   fx: '<svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="m12 3 9 5-9 5-9-5z"/><path d="m3 13 9 5 9-5"/></g></svg>',
   oracle: '<svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="13" width="18" height="7" rx="2"/><path d="M7 7.5h.01M7 16.5h.01"/></g></svg>',
 };
@@ -238,6 +241,55 @@ function featCard() {
     ${other.length ? details('fx-other', list(t('sm_fx_other_t'), other)) : ''}</section>`;
 }
 
+/* ---------- clean-up tips (sql/152): logs that grow forever, each with a "keep tidy" switch ---------- */
+function cleanCard() {
+  if (!Array.isArray(CL) || !CL.length) return '';
+  const rows = CL.map(c => {
+    const est = c.rows > 0 && c.bytes ? Math.round(c.bytes * (c.old || 0) / c.rows) : 0;
+    const opts = (c.choices || []).map(d => `<option value="${d}"${d === c.keep_days ? ' selected' : ''}>${esc(fill(t('sm_cl_keep_n'), { d }))}</option>`).join('');
+    const can = c.enabled && c.old > 0;
+    return `<li class="smd-cl-row" data-cl="${esc(c.key)}">
+      <div class="smd-cl-t"><div><b>${esc(t('sm_cl_' + c.key + '_t'))}</b><p class="muted">${esc(t('sm_cl_' + c.key + '_d'))}</p></div>
+        <label class="smd-cl-sw"><input type="checkbox" data-cl-on${c.enabled ? ' checked' : ''}><span>${esc(t(c.enabled ? 'sm_cl_on' : 'sm_cl_off'))}</span></label></div>
+      <div class="smd-cl-facts muted"><span>${esc(fill(t('sm_cl_rows'), { n: num(c.rows) }))}</span><span>${esc(bytes(c.bytes))}</span>
+        ${c.oldest ? `<span>${esc(fill(t('sm_cl_oldest'), { d: fmtDate(new Date(c.oldest)) }))}</span>` : ''}</div>
+      <div class="smd-cl-act"><label>${esc(t('sm_cl_keep'))} <select data-cl-keep>${opts}</select></label>
+        <span class="smd-chip ${c.old > 0 ? 'smd-warn' : 'smd-ok'}">${esc(c.old > 0 ? fill(t('sm_cl_would'), { n: num(c.old), b: bytes(est) }) : t('sm_cl_nothing'))}</span>
+        ${can ? `<button type="button" class="btn ghost smd-small" data-cl-now>${esc(t('sm_cl_now'))}</button>` : ''}</div>
+      <small class="muted">${esc(c.last_run_at ? fill(t('sm_cl_last'), { t: ago(c.last_run_at), n: num(c.last_deleted || 0) }) : c.enabled ? t('sm_cl_next') : t('sm_cl_never'))}</small></li>`;
+  }).join('');
+  return `<section class="smd-card smd-cl"><header class="smd-card-h"><span class="smd-logo smd-logo-cl">${LOGO.cl}</span><div><h2>${esc(t('sm_cl_title'))}</h2>
+      <small class="muted">${esc(t('sm_cl_sub'))}</small></div></header><ul class="smd-cl-list">${rows}</ul></section>`;
+}
+
+function cleanWire() {
+  $('view').querySelectorAll('[data-cl]').forEach(li => {
+    const key = li.dataset.cl, on = li.querySelector('[data-cl-on]'), keep = li.querySelector('[data-cl-keep]'), now = li.querySelector('[data-cl-now]');
+    const save = async (enabled) => {
+      try {
+        const { error } = await sb.rpc('sd_cleanup_set', { p_key: key, p_enabled: enabled, p_keep: +keep.value });
+        if (error) throw error;
+        toast(t('sm_cl_saved')); await load();
+      } catch (e) { toast(niceError(e), 'err'); await load(); }
+    };
+    on.onchange = () => {
+      if (on.checked && !confirm(fill(t('sm_cl_q_on'), { x: t('sm_cl_' + key + '_t'), d: keep.value }))) { on.checked = false; return; }
+      save(on.checked);
+    };
+    keep.onchange = () => save(on.checked);
+    if (now) now.onclick = async () => {
+      const c = CL.find(x => x.key === key);
+      if (!confirm(fill(t('sm_cl_q_now'), { n: num(c.old), x: t('sm_cl_' + key + '_t') }))) return;
+      now.disabled = true;
+      try {
+        const { data, error } = await sb.rpc('sd_cleanup_now', { p_key: key });
+        if (error) throw error;
+        toast(fill(t('sm_cl_done'), { n: num(data || 0) })); await load();
+      } catch (e) { toast(niceError(e), 'err'); now.disabled = false; }
+    };
+  });
+}
+
 /* ---------- the whole page ---------- */
 function draw() {
   const cards = [ghCard(), sbCard(), r2Card(), orCard()];
@@ -249,11 +301,12 @@ function draw() {
     <section class="smd-hero smd-${lv}">${ring(worst?.p ?? null, 92)}<div><small class="muted">${esc(t('sm_overall'))}</small>
       <h2>${esc(t(sum))}</h2><p class="muted">${worst ? esc(fill(t('sm_fullest'), { n: worst.name })) + ' · ' : ''}${esc(lastAt ? fill(t('sm_updated'), { t: ago(lastAt) }) : t('sm_never'))} · ${esc(t('sm_auto'))}</p></div>
       <div class="smd-range" role="group" aria-label="${esc(t('sm_history'))}">${RANGES.map(r => `<button type="button" data-r="${r}" aria-pressed="${r === DAYS}">${esc(t('sm_r' + r))}</button>`).join('')}</div></section>
-    <div class="smd-grid">${cards.map(c => c.html).join('')}</div>${featCard()}`;
+    <div class="smd-grid">${cards.map(c => c.html).join('')}</div>${featCard()}${cleanCard()}`;
   $('smRefresh').onclick = (e) => refresh(e.currentTarget);
   $('view').querySelectorAll('[data-r]').forEach(b => { b.onclick = () => { DAYS = +b.dataset.r; KEYSHOWN = false; try { localStorage.setItem('kq-sm-days', DAYS); } catch { /* private mode */ } load(); }; });
   $('view').querySelectorAll('details[data-d]').forEach(d => { d.ontoggle = () => d.open ? OPEN.add(d.dataset.d) : OPEN.delete(d.dataset.d); });
   const mk = $('smMakeKey'); if (mk) mk.onclick = makeKey;
+  cleanWire();
 }
 
 async function makeKey() {

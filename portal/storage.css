@@ -132,4 +132,21 @@
 .smd-fx-track i:first-child { border-radius: 99px 0 0 99px; }
 .smd-fx-sub { display: flex; flex-wrap: wrap; gap: 2px 16px; font-size: .78rem; }
 
+/* clean-up tips (cleanCard, sql/152) */
+.smd-cl { margin-top: 18px; }
+.smd-cl .smd-card-h small { white-space: normal; }
+.smd-cl-act label { display: inline-flex; align-items: center; gap: 6px; margin: 0; font-weight: 500; }
+.smd-logo-cl { background: var(--gold, #b7791f); }
+.smd-cl-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.smd-cl-row { padding: 12px 0; border-bottom: 1px dashed var(--line); display: flex; flex-direction: column; gap: 8px; }
+.smd-cl-row:last-child { border-bottom: 0; }
+.smd-cl-t { display: flex; justify-content: space-between; gap: 14px; align-items: flex-start; }
+.smd-cl-t p { margin: 2px 0 0; font-size: .85rem; max-width: 70ch; }
+.smd-cl-sw { display: inline-flex; align-items: center; gap: 8px; font-size: .85rem; white-space: nowrap; cursor: pointer; }
+.smd-cl-sw input { width: 18px; height: 18px; accent-color: var(--teal); }
+.smd-cl-facts { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: .82rem; }
+.smd-cl-act { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; font-size: .85rem; }
+.smd-cl-act select { font: inherit; padding: 4px 8px; border-radius: 8px; border: 1px solid var(--line); background: var(--card, transparent); color: inherit; }
+@media (max-width: 560px) { .smd-cl-t { flex-direction: column; } .smd-cl-sw { white-space: normal; } }
+
 @media (prefers-reduced-motion: reduce) { .smd-ring-fg, .smd-track i, .smd-fx-track i { transition: none; } .smd-live::before, #smRefresh.spin svg { animation: none; } }
