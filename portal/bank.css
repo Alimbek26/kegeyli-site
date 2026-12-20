@@ -511,3 +511,8 @@ html.qb-aa-standalone header.top { padding-top: env(safe-area-inset-top); }
 .qb-ax-past { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
 .qb-ax-past li { display: flex; align-items: center; justify-content: space-between; gap: 10px; border-top: 1px solid var(--line); padding-top: 6px; }
 .qb-ax-past li > span { display: flex; flex-direction: column; }
+
+/* Needs checking (sql/157) */
+.qb-ckw { display: flex; gap: 8px; align-items: flex-start; flex-wrap: wrap; margin: 6px 0 12px; padding: 8px 12px; border-radius: 10px; background: var(--goldbg); font-size: 14.5px; }
+.qb-ckw p { flex: 1 1 240px; margin: 0; }
+.qb-ckw .btn { margin-left: auto; }

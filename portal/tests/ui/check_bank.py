@@ -15,6 +15,7 @@ else:
     for i in range(1, 13):
         SET['q'].append({'id': i, 'topic_id': (i - 1) // 5 + 1, 'lang': 'uz', 'prompt': f'{i} + {i} = ?', 'options': [str(2 * i), str(2 * i + 1), str(2 * i + 2), str(2 * i + 3)], 'answer': 0,
             'solution': f'{i} + {i} = {2 * i}', 'status': 'ok' if i <= 5 else 'fix' if i == 6 else 'draft', 'note': 'Typo' if i == 6 else None, 'source': 'ai' if i % 2 else 'teacher', 'author': None if i % 2 else 'Ustazova Zarina',
+            'check_why': 'Is <b>B</b> right? Article 17' if i in (2, 7) else None,
             'checker': 'Ustazova Zarina' if i <= 6 else None, 'checked_at': '2026-12-18T09:00:00Z' if i <= 6 else None, 'updated_at': '2026-12-18T09:00:00Z'})
 DEMO = json.load(open(sys.argv[3], encoding='utf-8'))['small'] if len(sys.argv) > 3 else None
 RPC = "window.__DEMO = %s;" % json.dumps(DEMO, ensure_ascii=False) + "window.__S = %s;" % json.dumps(SET, ensure_ascii=False) + """
@@ -29,6 +30,9 @@ window.__RPCFN = {
   qb_save: (a) => { const v = { topic_id: a.p_topic, lang: a.p_lang, prompt: a.p_prompt, options: a.p_options, answer: a.p_answer, solution: a.p_solution, status: 'draft', note: null, checker: null };
     if (a.p_id) Object.assign(S.q.find(q => q.id === a.p_id), v); else S.q.push({ id: 900, source: 'teacher', author: 'Admin', ...v }); return a.p_id || 900; },
   qb_nokey_count: () => S.q.filter(q => q.answer == null && q.status !== 'out').length,
+  qb_check_count: () => S.q.filter(q => q.check_why && q.status !== 'out').length,
+  qb_check_list: (a) => a.p_subject !== 'ma' ? [] : S.q.filter(q => q.check_why && q.status !== 'out').map((q, i, all) => { const p = S.plan.find(x => x.topic_id === q.topic_id); return { ...q, pos: p.pos, topic: p.name, total: all.length }; }),
+  qb_check_done: (a) => { const q = S.q.find(x => x.id === a.p_id); q.check_why = null; return true; },
   qb_ai_suggest: (a) => a.p_ids.map(id => ({ id, can: true, waiting: 1, models: [{ model: 'sample-a:1', a: 1, reply: 'Sample <b>reasoning</b>. ANSWER: B' }, { model: 'sample-b:1', a: 1, reply: 'ANSWER: B' }] })),
   qb_ai_solve_info: () => ({ models: ['sample-a:1', 'sample-b:1'], tokens: 12000, used: ['sample-a:1'], nokey: 1, cannot: 0, waiting: 1, answered: 1 }),
   qb_ai_solve_set: (a) => ({ models: a.p_models, tokens: a.p_tokens, queued: 3 }),
@@ -114,6 +118,12 @@ with sync_playwright() as pw:
             for i, v in enumerate(('yes', 'no', '<i>x</i>', 'z')): p.fill(f'.qb-dlg [name=o{i}]', v)
             p.locator('.qb-dlg [name=answer]').nth(2).check(); p.screenshot(path=f'{OUT}/new-{lang}-{width}.png'); p.click('.qb-dlg [data-ok]'); p.wait_for_timeout(300)
             s = calls(p, 'qb_save'); expect(len(s) == 1 and s[0]['p_answer'] == 2 and s[0]['p_options'][2] == '<i>x</i>' and s[0]['p_lang'] == 'uz', f'{L}: save call {s}')
+            # needs checking (sql/157): own chip, the reason is escaped, "Checked" clears it
+            p.click('[data-st=check]'); p.wait_for_timeout(300); check(p, errs, f'check {L}'); p.screenshot(path=f'{OUT}/check-{lang}-{width}.png')
+            c = p.locator('.qb-q'); expect(c.count() == 2 and c.locator('.qb-ckw').count() == 2 and '<b>B</b>' in c.first.locator('.qb-ckw').inner_text() and calls(p, 'qb_check_list'), f'{L}: needs-checking list')
+            c.first.locator('[data-ckd]').click(); p.wait_for_timeout(300)
+            expect(calls(p, 'qb_check_done')[-1]['p_id'] == 2 and p.locator('.qb-q').count() == 1 and '1' in p.inner_text('[data-st=check] b'), f'{L}: checked {calls(p, "qb_check_done")[-1:]}')
+            p.evaluate("window.__S.q.find(q => q.id === 2).check_why = 'Is <b>B</b> right? Article 17'")
             # no answer key yet (sql/139): saved with p_answer null, shown with a badge, cannot be approved
             p.click('#qbNew'); p.wait_for_timeout(150); p.fill('.qb-dlg [name=prompt]', 'Keyless question')
             for i, v in enumerate(('k1', 'k2', 'k3', 'k4')): p.fill(f'.qb-dlg [name=o{i}]', v)
