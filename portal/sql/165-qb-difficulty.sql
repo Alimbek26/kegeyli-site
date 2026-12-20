@@ -1,4 +1,4 @@
--- 161: DTM question bank — difficulty (20 Dec 2026). Needs 110 and 127. Safe to run twice. Replaces nothing.
+-- 165: DTM question bank — difficulty (20 Dec 2026). Needs 110 and 127. Safe to run twice. Replaces nothing.
 --
 -- Every question gets a level: 1 easy, 2 medium, 3 hard (qb_questions.difficulty) and where it came from (diff_by):
 --   rule    = a first guess from the look of the question (qb_diff_score below), until students have answered it;

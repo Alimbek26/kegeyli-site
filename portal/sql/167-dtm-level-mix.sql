@@ -1,12 +1,12 @@
--- 163: DTM tests — easy, medium and hard in every version (20 Dec 2026). Needs 127 and 161.
--- REPLACES qx_make and gx_make of 127 (only the picking of one question per place changed): re-run 163 after 127.
+-- 167: DTM tests — easy, medium and hard in every version (20 Dec 2026). Needs 127 and 165.
+-- REPLACES qx_make and gx_make of 127 (only the picking of one question per place changed): re-run 167 after 127.
 --
 -- Step 3 of the difficulty work. Before a part is picked, qx_level_plan(places) shares the places out by chance as
 -- 30 % easy, 50 % medium, 20 % hard (10 places = 3/5/2, 30 places = 9/15/6). At each place qx_pick() then prefers, in this order:
 --   1. a question of a reading text already begun (the questions of one text stay together),
 --   2. a question not yet used in this test (so the versions differ),
 --   3. a level whose share is not used up yet (a place without its level passes the share on), then the level planned for the place
---      (qb_questions.difficulty from 161/162; a question without a level counts as medium),
+--      (qb_questions.difficulty from 165/166; a question without a level counts as medium),
 --   4. (school tests) the question used in the fewest tests, then chance.
 -- So the topic plan always comes first; the level mix is the best the bank allows. qx_level_mix(items) counts the levels
 -- of a frozen booklet (for checking).
