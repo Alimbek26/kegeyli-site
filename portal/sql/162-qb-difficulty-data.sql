@@ -1,4 +1,4 @@
--- 161: DTM question bank — difficulty from real answers (20 Dec 2026). Needs 112, 114, 116, 117 and 160. Safe to run twice. Replaces nothing.
+-- 162: DTM question bank — difficulty from real answers (20 Dec 2026). Needs 112, 114, 116, 117 and 161. Safe to run twice. Replaces nothing.
 --
 -- Step 2 of the difficulty work. Every scanned answer sheet (school tests qx_results and other schools' tests gx_results) says
 -- for every question whether the student got it right. qb_stats_refresh() counts that per bank question:
@@ -85,7 +85,7 @@ begin
 end $$;
 revoke all on function public.qb_stats_refresh() from public, anon, authenticated;
 
--- the weekly rule refresh (160) leaves 'data' rows alone already (it only touches diff_by = 'rule')
+-- the weekly rule refresh (161) leaves 'data' rows alone already (it only touches diff_by = 'rule')
 
 do $$ begin
   if exists (select 1 from pg_extension where extname = 'pg_cron') then

@@ -1,4 +1,4 @@
--- 162: level mix of the test builder. Run in the Supabase SQL Editor; it only reads (it raises its report as an error, nothing is saved).
+-- 163: level mix of the test builder. Run in the Supabase SQL Editor; it only reads (it raises its report as an error, nothing is saved).
 -- It picks 4 versions the way qx_make / gx_make do and prints easy/medium/hard per version.
 -- Expect 30-place parts close to 9/15/6 and 10-place parts close to 3/5/2; a small bank (few questions per place) can come out less even.
 do $$

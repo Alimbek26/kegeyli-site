@@ -1,4 +1,4 @@
--- 161: difficulty from real answers. Run in the Supabase SQL Editor; it raises an exception at the end, so nothing stays.
+-- 162: difficulty from real answers. Run in the Supabase SQL Editor; it raises an exception at the end, so nothing stays.
 -- Expect: stats 3, levels 3, flagged 1; first question easy (p 1.0), second medium with d -1.0 and a "Kilti durıs pa?" line,
 -- third hard (p 0.25, d about +0.9). Uses 3 approved questions and 40 existing student ids only inside the rolled-back block.
 do $$

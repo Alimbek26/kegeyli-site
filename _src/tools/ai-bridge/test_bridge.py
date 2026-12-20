@@ -9,7 +9,7 @@ import hashlib, http.server, json, os, shutil, socketserver, subprocess, sys, te
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 S = {"hash": None, "claims": 0, "finished": [], "done_cmds": [], "pulled": [], "paused": False, "hours": "", "hello": [], "sent_cmd": False,
-     "slow": False, "stopped": 0, "held": None, "jobs2": None, "live": [], "chat": [], "cmds": [], "unloaded": [], "upd": b"", "num_ctx": None}
+     "slow": False, "stopped": 0, "held": None, "jobs2": None, "live": [], "chat": [], "cmds": [], "unloaded": [], "upd": b"", "num_ctx": None, "tags": None, "tag_done": [], "tag_chat": []}
 problems = []
 
 
@@ -45,6 +45,8 @@ class Fake(http.server.BaseHTTPRequestHandler):
             except (BrokenPipeError, ConnectionResetError):
                 S["stopped"] += 1
             return
+        if p == "/api/chat" and body.get("think") is False:
+            S["tag_chat"].append(body); return self.reply({"message": {"content": "TOPIC: 2"}, "eval_count": 3})
         if p == "/api/chat":
             time.sleep(0.3); return self.reply({"message": {"content": "thinking...\nANSWER: B"}, "eval_count": 42})
         if p == "/api/pull": S["pulled"].append(body["model"]); return self.reply({"status": "success"})
@@ -66,6 +68,10 @@ class Fake(http.server.BaseHTTPRequestHandler):
             if S["claims"] > 1: return self.reply([])
             return self.reply([{"job_id": i, "question_id": 100 + i, "model": "m:1", "max_tokens": 1000, "lang": "uz",
                                 "prompt": f"{i}+{i}=?", "options": ["1", str(2 * i), "3", "4"]} for i in (1, 2, 3)])
+        if name == "qb_tag_claim":
+            if S["tags"] is None: return self.reply({"message": "unknown"}, 404)   # portal before sql/160
+            j, S["tags"] = S["tags"], []; return self.reply(j)
+        if name == "qb_tag_finish": S["tag_done"].append(body); return self.reply(True)
         if name == "qb_ai_live": S["live"].append((time.time(), body["p_live"])); return self.reply({"watched": True, "paused": S["paused"]})
         if name == "qb_ai_finish": S["finished"].append(body); return self.reply(None)
         if name == "qb_ai_cmd_done": S["done_cmds"].append(body); return self.reply(None)
@@ -131,7 +137,14 @@ expect(S["hello"][-1].get("version", "").startswith("9.9-test") and os.path.exis
 S["paused"] = False; S["claims"] = 0; S["jobs2"] = [{"job_id": 31, "question_id": 331, "model": "m:1", "max_tokens": 1000, "lang": "uz", "prompt": "1+1?", "options": ["1", "2", "3", "4"]}]
 time.sleep(4)
 expect(S["chat"] and S["chat"][-1].get("num_ctx") == 8192, f"working memory from the portal not used {S['chat'][-1:]}")
+# topic tagging (2.5): tag jobs first, no thinking, a number back
+n0 = S["claims"]; S["tags"] = [{"job_id": 41, "question_id": 441, "model": "m:1", "lang": "uz", "prompt": "x^2=4?", "options": ["1", "2", "3", "4"],
+                                "topics": [{"id": 9001, "name": "Linear", "sec": "Eq"}, {"id": 9002, "name": "Quadratic", "sec": "Eq"}]}]
+time.sleep(4)
+expect([d["p_pick"] for d in S["tag_done"]] == [2] and S["tag_done"][0]["p_job_id"] == 41, f"tag answer {S['tag_done']}")
+expect(S["tag_chat"] and S["tag_chat"][0]["think"] is False and "2. Eq / Quadratic" in S["tag_chat"][0]["messages"][0]["content"], "tag prompt / no thinking")
+expect(not any(f.get("p_job_id") == 41 for f in S["finished"]), "a tag answer went to qb_ai_finish")
 p.terminate(); out = p.communicate(timeout=10)[0]
 expect("Traceback" not in out, "error in the bridge:\n" + out[-1500:])
 srv.shutdown(); shutil.rmtree(tmp, ignore_errors=True)
-print("\n".join(problems) if problems else "PASS  bridge: setup, heartbeat, command, jobs, pause, hours, stop at once, taken back, live view, working memory, free memory, update"); sys.exit(1 if problems else 0)
+print("\n".join(problems) if problems else "PASS  bridge: setup, heartbeat, command, jobs, pause, hours, stop at once, taken back, live view, working memory, free memory, update, topic tagging"); sys.exit(1 if problems else 0)
