@@ -3,7 +3,7 @@
 Newest first. Each entry: what changed, and how to check it yourself.
 
 ## 2026-12-20 (42): Dashboard card "My sections"
-**Not live yet: waiting for the owner's approval.** No SQL.
+**Live since 20 Dec 2026** (no SQL; the owner approved merging).
 - Step 2 of the portal plan: under today's lessons and homework, every account now sees its menu groups as coloured tiles (Learning, Exams, Counselling & universities, …), each with its pages one tap away. Numbers of waiting work show on the pages and on the tile.
 - Built only from the links already in the menu, so each role sees exactly what its menu has (orders and question bank appear for the teachers who have them).
 - Files: `portal/dash-hubs.js` (new, `DHB`, prefix `dhb-`), `portal/dashboard.html` (`#hubCard`), `portal/dash-today.css` (styles), `portal/i18n.js` (`dhb_title`), `?v=` of i18n.js bumped on every portal page.
