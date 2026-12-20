@@ -64,15 +64,23 @@ function welcomeCard(p, user) {
   const steps = p.role === 'student'
     ? [['profile.html', 'pr_wel_photo'], ['student.html', 'pr_wel_record'], FEATURES.counsel ? ['counsel.html', 'pr_wel_counsel'] : ['library.html', 'pr_wel_library']]
     : [['profile.html', 'pr_wel_photo'], ['profile.html#notify', 'pr_wel_tg'], ['students.html', 'pr_wel_class']];
+  // each step that was opened gets a tick; when all are done the card folds away by itself
+  const seenKey = key + '-steps';
+  let seen = []; try { seen = JSON.parse(localStorage.getItem(seenKey) || '[]') || []; } catch {}
+  if (steps.every(([, k]) => seen.includes(k))) { try { localStorage.setItem(key, '1'); } catch {} return; }
   const box = document.createElement('div');
   box.className = 'card pr-wel';
   box.innerHTML = `<h2 style="font-size:19px;margin:0">${esc(t('pr_wel_h', { n: greetName(p.full_name) }))}</h2>
     <p class="muted" style="margin:6px 0 0">${esc(t('pr_wel_p'))}</p>
-    <ol>${steps.map(([href, k], i) => `<li><a href="${href}"><b>${i + 1}</b><span>${esc(t(k))}</span>${icon('arrowRight', 16)}</a></li>`).join('')}</ol>
+    <ol>${steps.map(([href, k], i) => `<li${seen.includes(k) ? ' class="done"' : ''}><a href="${href}" data-k="${k}"><b>${seen.includes(k) ? icon('check', 14) : i + 1}</b><span>${esc(t(k))}</span>${icon('arrowRight', 16)}</a></li>`).join('')}</ol>
     <button type="button" class="btn sm ghost" id="welClose">${icon('check', 15)} ${esc(t('pr_wel_close'))}</button>`;
-  // inside the lifted column (not between hero and column), or the column's negative margin covers it
-  const lift = document.querySelector('#mainView main.lift');
-  (lift ? lift.prepend(box) : $('mainView').prepend(box));
+  box.querySelectorAll('a[data-k]').forEach(a => a.addEventListener('click', () => {
+    if (!seen.includes(a.dataset.k)) seen.push(a.dataset.k);
+    try { localStorage.setItem(seenKey, JSON.stringify(seen)); } catch {}
+  }));
+  // inside the lifted column, after the "today" cards (waiting work, new grades, lessons, homework come first)
+  const stats = $('stats');
+  if (stats) { box.classList.add('mt'); stats.before(box); } else $('mainView').prepend(box);
   $('welClose').onclick = () => { try { localStorage.setItem(key, '1'); } catch {} box.remove(); };
 }
 
@@ -143,6 +151,7 @@ function upcomingRow(item) {
   const p = me.profile;
   fillUser(p, me.user);
   if (p.role === 'guest' || (p.role === 'pending' && me.user.user_metadata?.gx_school)) { location.replace('dtm.html'); return; }   // a teacher of another school: DTM tests only (sql/116)
+  if (p.role === 'parent' || (p.role === 'pending' && me.user.user_metadata?.kq_parent)) { location.replace('parent.html'); return; }   // parents: own children only (sql/147)
   if (!isMember(p)) return waiting(me);
 
   $('nav').innerHTML = navHtml('dashboard', p);
@@ -161,6 +170,7 @@ function upcomingRow(item) {
   if (isStaff(p)) tasksCard(p).catch(e => console.warn('tasks card', e));
   if (isStaff(p) && FEATURES.universities) uniCard().catch(e => console.warn('universities card', e));
   if (isStaff(p)) quickActions(p).catch(e => console.warn('quick actions', e));
+  try { waitCard(p); } catch (e) { console.warn('waiting card', e); }
   if (!LEARNING_ON()) return simpleDashboard(p);
   const [annRes, lessonRes, appRes, pendRes] = await Promise.all([
     sb.from('announcements').select('*').order('created_at', { ascending: false }).limit(10),
@@ -220,6 +230,28 @@ function upcomingRow(item) {
     }).join('') : emptyState('grad', t('no_apps_student'));
   }
 })();
+
+/* ---------- "Waiting for you": the menu numbers (sql/95 menu_counts) as one list at the top (staff only) ---------- */
+// Reads MENU_N from config.js; drawn again whenever menuCounts() has read the numbers (event kq-menu-n).
+function waitCard(p) {
+  const box = $('waitCard');
+  if (!box || !isStaff(p)) return;
+  const draw = () => {
+    const rows = Object.entries(MENU_AT).map(([href, key]) => {
+      const n = +(MENU_N[key] || 0);
+      const a = document.querySelector(`#nav a[href="${href}"]`);
+      return n > 0 && a ? { href, n, key, label: a.querySelector('span')?.textContent.trim() || href, svg: a.querySelector('svg')?.outerHTML || '' } : null;
+    }).filter(Boolean).sort((a, b) => (a.key === 'tests') - (b.key === 'tests') || b.n - a.n);   // the long pile of test questions last
+    const total = rows.reduce((s, r) => s + r.n, 0);
+    box.classList.toggle('dwt-none', !rows.length);
+    box.innerHTML = `<div class="card-h"><h2><span class="ic">${icon(rows.length ? 'bell' : 'check', 18)}</span> ${esc(t('dwt_h'))}</h2>${rows.length ? `<span class="badge">${total > 999 ? '999+' : total}</span>` : ''}</div>` +
+      (rows.length ? `<ul class="dwt-list">${rows.map(r => `<li><a href="${r.href}"><span class="dwt-ic">${r.svg}</span><span class="dwt-t">${esc(r.label)}</span><b class="dwt-n">${r.n > 99 ? '99+' : r.n}</b>${icon('arrowRight', 15)}</a></li>`).join('')}</ul>`
+        : `<p class="muted dwt-ok">${esc(t('dwt_none'))}</p>`);
+    box.hidden = false;
+  };
+  draw();
+  document.addEventListener('kq-menu-n', draw);
+}
 
 /* ---------- Only announcements (learning features switched off) ---------- */
 async function simpleDashboard(p) {

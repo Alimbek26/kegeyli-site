@@ -737,6 +737,7 @@ const FEATURES = {
   portfolio: true,       // student portfolio with PDF export (sql/93, portfolio.html)
   storage: true,         // storage dashboard: how full GitHub, Supabase, R2 and the Oracle server are (sql/145, storage.html; admins only)
   students: true,        // school records: student database (staff only) — needs sql/06
+  parents: false,        // parent accounts: own children's grades + homework (sql/147, parent.html; preview with ?preview=1). Also parent_settings.on in the database
   personal_data: false   // date of birth, phones, address, parents: OFF until the director approves the consent text
 };
 const LEARNING_ON = () => FEATURES.lessons;
@@ -859,10 +860,12 @@ async function menuCounts() {
   const { data, error } = await sb.rpc('menu_counts');
   if (error) return;
   const was = JSON.stringify(MENU_N), now = JSON.stringify(data || {});
-  if (was === now) return;
-  MENU_N = data || {};
-  try { sessionStorage.setItem('kq-mn', now); } catch {}
-  renderSide(); fitNav(); renderTabbar();
+  if (was !== now) {
+    MENU_N = data || {};
+    try { sessionStorage.setItem('kq-mn', now); } catch {}
+    renderSide(); fitNav(); renderTabbar();
+  }
+  document.dispatchEvent(new Event('kq-menu-n'));   // the dashboard's "Waiting for you" card listens
 }
 let MENU_S = null;
 function menuCountsSoon() { clearTimeout(MENU_S); MENU_S = setTimeout(() => menuCounts().catch(() => {}), 300); }
@@ -1099,13 +1102,17 @@ function renderSide() {
     }
     return out;
   };
+  const key = /Mac|iPhone|iPad/.test(navigator.platform) ? '⌘K' : 'Ctrl K';
+  // search box = a visible door to the same search as Ctrl K (gsOpen); it is a button, nothing is typed here
   side.innerHTML = `<a class="sd-brand" href="/"><img src="/logo-80.png" alt=""><span><b>Kegeyli QM</b><small>${esc(t('portal'))}</small></span></a>
+    ${isMember(who) ? `<button type="button" class="sd-search" aria-label="${esc(t('gs_open'))}">${icon('search', 16)}<span>${esc(t('gs_side'))}</span><kbd>${key}</kbd></button>` : ''}
     <nav class="sd-pin">${list(pinned)}</nav>` +
     navGroups(rest).map(g => !g.key ? `<nav class="sd-pin">${list(g.links)}</nav>` : (() => {
       const on = g.links.some(a => a.classList.contains('active'));
       const open = on || saved[g.key] === true;
       return `<details class="sd-g" data-g="${g.key}"${open ? ' open' : ''}><summary><span>${esc(t(g.key))}</span><small>${g.links.length}</small>${icon('chevDown', 14)}</summary>${list(g.links)}</details>`;
     })()).join('');
+  side.querySelector('.sd-search')?.addEventListener('click', () => gsOpen());
   side.querySelectorAll('a.sd-a').forEach(putMenuN);
   side.querySelectorAll('details').forEach(d => putMenuDot(d.querySelector('summary'), [...d.querySelectorAll('a')], d.classList.contains('sd-g') ? 'small' : 'svg:last-of-type'));
 }
