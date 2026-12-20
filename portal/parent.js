@@ -6,7 +6,7 @@
 const $ = (id) => document.getElementById(id);
 const rpc = async (name, args) => { const { data, error } = await sb.rpc(name, args); if (error) throw error; return data; };
 const PREVIEW = /[?&]preview=1\b/.test(location.search);
-let MODE = 'in', KIDS = [], AT = null;
+let MODE = location.hash === '#signup' ? 'up' : 'in', KIDS = [], AT = null;
 
 function errText(e) {
   const m = String(e?.message || e || '');

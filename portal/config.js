@@ -1196,3 +1196,6 @@ function keepDraft(key, ids, anchor) {
   els.forEach(e => e.addEventListener('input', () => { clearTimeout(tm); tm = setTimeout(() => store.put(Object.fromEntries(els.map(x => [x.id, x.value]))), 400); }));
   return { clear() { clearTimeout(tm); store.clear(); } };
 }
+
+// Parent links on the login and registration pages: shown only while parent accounts are on (sql/147)
+if (FEATURES.parents) document.querySelectorAll('[data-parents]').forEach(el => { el.hidden = false; });

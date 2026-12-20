@@ -45,3 +45,13 @@
 .par-st code.par-big { font: 700 22px ui-monospace, Menlo, monospace; letter-spacing: .12em; padding: 8px 14px; border-radius: 10px; background: light-dark(#fff8e6, #2a2410); border: 1px dashed #f2b230; }
 .par-st ul { list-style: none; padding: 0; margin: 8px 0 0; display: grid; gap: 6px; }
 .par-st li { display: flex; align-items: center; gap: 8px; justify-content: space-between; }
+
+/* student page: codes for the whole class (parent-staff.js classDlg) */
+dialog.par-cl { width: min(520px, 94vw); border: 0; border-radius: 16px; padding: 20px; }
+dialog.par-cl h2 { margin: 0 0 6px; font-size: 18px; }
+.par-cl-tools { display: flex; gap: 6px; margin: 10px 0 6px; }
+.par-cl-list { list-style: none; margin: 0; padding: 0; max-height: 50vh; overflow: auto; border: 1px solid var(--line); border-radius: 12px; }
+.par-cl-list li + li { border-top: 1px solid var(--line); }
+.par-cl-list label { display: flex; align-items: center; gap: 8px; padding: 8px 12px; margin: 0; font-weight: 500; cursor: pointer; }
+.par-cl-list input { width: 18px; height: 18px; flex: none; }
+.par-cl-go { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; flex-wrap: wrap; }

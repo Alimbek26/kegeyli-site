@@ -2,6 +2,13 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-20 (28): Way in for parents from the login page; parent codes for a whole class
+- **Login page** (`portal/index.html`): new line under "No account yet?": "Are you a parent? Parents sign in here" → parent.html.
+- **Registration page** (`portal/register.html`): a third choice "Parent" under Student / Teacher (full row, `.seg-go`); it opens `parent.html#signup`, where the sign-up form is already open (`MODE` in parent.js). A short hint says parents sign up there with the class teacher's code. Both are shown only while `FEATURES.parents` is on (`[data-parents]`, end of config.js); labels `par_door_*` in i18n.js.
+- **Codes for the whole class** (student page → Overview → "Parent account" → "Codes for the whole class", `classDlg` in `portal/parent-staff.js`, labels `par_cl_*`, styles `par-cl-` in parent.css): lists the classmates still studying; pupils who already have a parent linked are not ticked. "Make N codes and print" calls the same `parent_code_make` for each ticked pupil (no new SQL; the database still allows only the class teacher or an admin) and opens one printable sheet with two slips a row. A new code stops an earlier unused code of that pupil (said in the dialog).
+- Versions `?v=20261220pl`: config.js, i18n.js, style.css on every portal page, parent.js / parent-i18n.js / parent-staff.js / parent.css; `_src/certdesk.py`, `_src/absdesk.py`. Tests: `check_auth.py` (parent link + choice in 4 languages), `check_pages.py` (class dialog and printed sheet).
+- **How to check:** open kegeyliqm.uz/portal/ while signed out: under the login form is "Are you a parent?". Open "Create an account": the third choice "Parent" opens the parent page with the sign-up form. As a class teacher or admin open a pupil's page: the "Parent account" card has "Codes for the whole class"; pupils with a linked parent are unticked; the sheet that opens has one slip per ticked pupil.
+
 ## 2026-12-20 (27): Parent accounts switched on
 - The owner confirmed the five privacy rules at the top of `portal/sql/147-parents.sql` (director's approval given). sql/147 was run in Supabase and `parent_settings.on` set to true; `FEATURES.parents` is now true in config.js (`?v=20261220po`).
 - Parents use portal/parent.html: they create an account, type the one-time code from the class teacher (student page → "Parent account" → "Make a code" → print the slip) and then see only their own child's grades, NB and homework. Admins see every link at parent.html#links and remove one on the student page.
