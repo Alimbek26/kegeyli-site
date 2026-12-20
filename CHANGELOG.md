@@ -3,7 +3,7 @@
 Newest first. Each entry: what changed, and how to check it yourself.
 
 ## 2026-12-20 (44): Question bank: "Topics" tab (list of curriculum topics, step 1)
-**Not live yet** (waiting for the owner: run sql/158, then load the topic names from the SQL Editor).
+**Live since 20 Dec 2026** (sql/158 run; 1,265 topic names loaded for 9 subjects and checked against the source list).
 - The 1–30 "topics" of the bank are really the PLACES of a DTM part. This adds a second, finer layer: the curriculum as a tree (section → sub-section → topic), so that later every question can get its own topic, results can be shown per topic and practice can be done by topic.
 - Step 1 (this entry) = the tree and a read-only tab **Topics** on the question bank page: subject list with the number of topics, the tree (sections fold open), "Open all" / "Close all", search (a hit inside a closed section opens it). Admins see every subject, teachers only their own.
 - The topic names are NOT in this repository: they are loaded straight into `qb_curriculum` from the SQL Editor (first list: 9 subjects, 1,265 rows, from the topic lists of a public test-practice site; only the names, no questions).
