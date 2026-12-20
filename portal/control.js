@@ -5,6 +5,7 @@
 // and a note in the new tabs. The lights are decided in the database (cp_state); one exception: the journal light goes off in a school
 // holiday (calendar in data/timetable.json). "Check now" calls the Edge Function storage-monitor, then the page reads cp_home again.
 // Backups go through storage-monitor too (actions backups / backup_url / backup_now), which checks the "backups" tool itself.
+// sql/156: 30-day history strip under every light (cp_history: counts of 10-minute checks per day) and the red-since / calm line in the head.
 // sql/155: "Remind them" (cp_mfa_remind) on the Security tab; cp_team_list()[].reminded = last reminder.
 // sql/154: the second step can also be a Telegram code: cp_me().tg / tg_step, cp_team_list()[].tg; the Security tab links to mfa.html?tg=1.
 const $ = (id) => document.getElementById(id);
@@ -18,6 +19,7 @@ const TILE_IC = { site: 'globe', backup: 'archive', storage: 'database', oracle:
 const TILE_TAB = { storage: 'storage', backup: 'backups', jobs: 'jobs', telegram: 'notices' };
 const TILE_LINK = { journal: 'journal.html' };
 const TOOLS = ['storage', 'jobs', 'backups', 'errors', 'notices', 'changes', 'alerts', 'team'];
+let HI = null;   // cp_history (sql/156); null = not run yet: no strips
 let H = null, ME = null, TAB = 'overview', BREAKS = [], OPEN = new Set(), BUSY = false;
 const C = {};   // what each tab loaded: jobs, backups, errors, notices, team, security
 const ST = { errDays: 7, ntDays: 7, ntStatus: null, ntQ: '' };
@@ -105,8 +107,8 @@ function fromHash() {
 async function load(quiet) {
   if (quiet && BUSY) return;
   try {
-    const data = await rpc('cp_home');
-    H = data; ME = data?.me || null;
+    const [data, hi] = await Promise.all([rpc('cp_home'), rpc('cp_history', { p_days: HDAYS }).catch(() => null)]);
+    H = data; ME = data?.me || null; if (hi || !quiet) HI = hi;
     if (!$('cpTabs')) frame(); else drawHead();
     if (!TABS.find(x => x[0] === TAB && can(x[2]) || x[0] === TAB && needs153(x[2]))) TAB = 'overview';
     drawTabs();
@@ -170,12 +172,74 @@ function more(x) {
   if (x.id === 'telegram') return `<p class="muted small">${esc(t('cp_telegram_people', { n: x.people ?? 0 }))}</p>`;
   return '';
 }
+/* ---------- history (sql/156): one bar per day, from the 10-minute checks of cp_alert_run ---------- */
+const HDAYS = 30;
+function hDays() {
+  const out = [], base = new Date(HI.today + 'T00:00:00Z');
+  for (let i = HDAYS - 1; i >= 0; i--) { const x = new Date(base); x.setUTCDate(base.getUTCDate() - i); out.push(x.toISOString().slice(0, 10)); }   // calendar dates, not "today"
+  return out;
+}
+const inBreak = (d) => BREAKS.some(b => b[1] <= d && d <= b[2]);
+function hRow(id, d) {
+  const r = (HI?.days?.[id] || []).find(x => x.d === d);
+  if (!r) return null;
+  if (id === 'journal' && inBreak(d)) return { ...r, ok: r.ok + r.warn + r.bad, warn: 0, bad: 0 };   // no lessons in a holiday, as on the tile
+  return r;
+}
+const hLight = (r) => !r ? 'none' : r.bad ? 'bad' : r.warn ? 'warn' : r.ok ? 'ok' : 'none';
+function dur(min) { return min < 60 ? t('cp_h_m', { m: min }) : min % 60 ? t('cp_h_hm', { h: Math.floor(min / 60), m: min % 60 }) : t('cp_h_h', { h: min / 60 }); }
+function shortDay(d) { const x = new Date(d + 'T00:00:00'); return `${x.getDate()} ${MONTHS[LANG][x.getMonth()]}`; }
+function hTip(d, r) {
+  const day = shortDay(d);
+  if (!r || !(r.ok + r.warn + r.bad)) return t('cp_h_day_none', { d: day });
+  if (!r.bad && !r.warn) return t('cp_h_day_ok', { d: day });
+  return day + ': ' + [r.bad ? t('cp_h_red', { t: dur(r.bad * 10) }) : '', r.warn ? t('cp_h_amber', { t: dur(r.warn * 10) }) : ''].filter(Boolean).join(' · ');
+}
+function hist(id) {
+  if (!HI) return '';
+  const days = hDays(), rows = days.map(d => hRow(id, d));
+  let seen = 0, bad = 0, all = 0;
+  rows.forEach(r => { if (r && r.ok + r.warn + r.bad) { seen++; bad += r.bad; all += r.ok + r.warn + r.bad; } });
+  const pct = all ? (bad ? Math.min(99.9, Math.floor(1000 * (all - bad) / all) / 10) : 100) : null;
+  const note = pct == null ? t('cp_h_start') : t('cp_h_note', { n: seen, p: String(pct).replace('.', LANG === 'en' ? '.' : ',') });
+  return `<div class="cpn-hist"><div class="cpn-hb" role="img" aria-label="${esc(t('cp_h_aria', { n: HDAYS }) + ': ' + note)}">${days.map((d, i) =>
+    `<i class="cpn-hb-${hLight(rows[i])}" title="${esc(hTip(d, rows[i]))}" data-tip="${esc(hTip(d, rows[i]))}"></i>`).join('')}</div>
+    <small class="cpn-hnote muted" data-def="${esc(note)}">${esc(note)}</small></div>`;
+}
+function hLine(all) {
+  if (!HI) return '';
+  const red = all.filter(x => x.light === 'bad' && HI.state?.[x.id]?.since).sort((a, b) => HI.state[a.id].since.localeCompare(HI.state[b.id].since));
+  if (red.length) {
+    const s = HI.state[red[0].id].since, min = Math.max(1, Math.round((Date.now() - new Date(s)) / 60000));
+    const same = new Date(s).toDateString() === new Date().toDateString();
+    const at = same ? fmtDateTime(s).split(', ').pop() : fmtDateTime(s);
+    return `<p class="cpn-hline cpn-bad">${ci('alert', 15)} ${esc(t('cp_h_red_since', { t: at, d: dur(min), n: red.map(x => t('cp_t_' + x.id)).join(', ') }))}</p>`;
+  }
+  let calm = 0;
+  for (const d of hDays().reverse()) {
+    const rows = ORDER.map(id => hRow(id, d)).filter(r => r && r.ok + r.warn + r.bad);
+    if (!rows.length) break;
+    if (rows.some(r => r.bad)) break;
+    calm++;
+  }
+  return calm ? `<p class="cpn-hline cpn-ok">${ci('shield', 15)} ${esc(t(calm === 1 ? 'cp_h_calm_1' : 'cp_h_calm', { n: calm }))}</p>` : '';
+}
+function wireHist(root) {
+  root.querySelectorAll('.cpn-hist').forEach(h => {
+    const note = h.querySelector('.cpn-hnote'), bars = h.querySelectorAll('.cpn-hb i');
+    const show = (i) => { bars.forEach(b => b.classList.toggle('on', b === i)); note.textContent = i ? i.dataset.tip : note.dataset.def; };
+    bars.forEach(i => { i.onpointerenter = () => show(i); i.onclick = () => show(i.classList.contains('on') ? null : i); });
+    h.querySelector('.cpn-hb').onpointerleave = (e) => { if (e.pointerType === 'mouse') show(null); };
+  });
+}
+
 function tile(x) {
   const m = more(x), wide = ['warn', 'bad'].includes(x.light) && ['site', 'oracle'].includes(x.id);   // what is wrong is readable at once
   const tab = TILE_TAB[x.id], go = tab && can(TABS.find(z => z[0] === tab)[2]) ? `#${tab}` : TILE_LINK[x.id];
   return `<article class="cpn-tile cpn-${x.light}" id="cp-${x.id}" data-t="${x.id}">
     <header><span class="cpn-ic cpn-ic-${x.id}">${ci(TILE_IC[x.id], 21)}</span><h2>${esc(t('cp_t_' + x.id))}</h2><span class="cpn-light"><i class="cpn-dot cpn-${x.light}" aria-hidden="true"></i>${esc(t('cp_l_' + x.light))}</span></header>
     <p class="cpn-say">${esc(sentence(x))}</p>
+    ${hist(x.id)}
     ${!m ? '' : wide ? m : `<details data-d="${x.id}"${OPEN.has(x.id) ? ' open' : ''}><summary>${esc(t('cp_details'))}${ci('chev', 15)}</summary>${m}</details>`}
     ${go ? `<a class="cpn-go" href="${go}">${esc(t('cp_open'))}<span class="cpn-sr"> ${esc(t('cp_t_' + x.id))}</span> ${ci('arrow', 15)}</a>` : ''}</article>`;
 }
@@ -209,12 +273,13 @@ function summary() {
   return { all, look, dark, lv };
 }
 function drawHead() {
-  const { look, dark, lv } = summary(), focus = document.activeElement?.id === 'cpCheck';
+  const { all, look, dark, lv } = summary(), focus = document.activeElement?.id === 'cpCheck';
   $('cpHead').innerHTML = `<div class="cpn-head"><div class="cpn-title"><span class="cpn-logo">${ci('shield', 26)}</span><div><h1>${esc(t('cp_title'))}</h1><p class="muted">${esc(t('cp_sub'))}</p></div></div>
       <button type="button" class="btn" id="cpCheck">${ci('refresh', 17)} <span></span></button></div>
     <section class="cpn-sum cpn-${lv}"><span class="cpn-orb cpn-${lv}" aria-hidden="true"><i></i></span><div>
       <h2>${esc(look.length ? t('cp_attention', { n: look.length }) : lv === 'none' ? t('cp_nodata') : t('cp_all_ok'))}</h2>
       ${look.length ? `<p class="cpn-chips">${look.map(x => `<a class="cpn-chip cpn-${x.light}" href="#cp-${x.id}">${ci(TILE_IC[x.id], 14)}${esc(t('cp_t_' + x.id))}</a>`).join('')}</p>` : ''}
+      ${hLine(all)}
       <p class="muted small">${dark.length && lv !== 'none' ? esc(t('cp_unknown', { n: dark.map(x => t('cp_t_' + x.id)).join(', ') })) + ' · ' : ''}${esc(t('cp_checked', { t: ago(H.now) }))}</p></div>
       <div class="cpn-count" aria-hidden="true">${['ok', 'warn', 'bad'].map(l => `<span class="cpn-${l}"><b>${tiles().filter(x => x.light === l).length}</b></span>`).join('')}</div></section>`;
   $('cpCheck').onclick = checkNow; button(); if (focus) $('cpCheck').focus();
@@ -266,6 +331,7 @@ function overview(P) {
       ${ME ? alertsCard() : ''}
     </div>`;
   P.querySelectorAll('.cpn-go[href^="#"]').forEach(a => { a.onclick = (e) => { e.preventDefault(); go(a.getAttribute('href').slice(1)); }; });
+  wireHist(P);
   P.querySelectorAll('[data-al]').forEach(i => { i.onchange = async () => {
     try { ME.alerts = await rpc('cp_alerts_set', { p_tile: i.dataset.al, p_on: i.checked }); toast(t('cp_al_saved')); }
     catch (e) { i.checked = !i.checked; toast(niceError(e), 'err'); }
