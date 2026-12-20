@@ -225,5 +225,8 @@ $P -d kq_par -At -f "$HERE/rls/147-parents.sql" 2>&1 | grep -E "PASS|FAIL|ERROR"
 $P -d kq_par -c "create table if not exists public.telegram_link_codes (code text primary key, profile_id uuid, created_at timestamptz default now())" >/dev/null
 for f in 148-page-use 149-parent-telegram; do for i in 1 2; do $P -d kq_par -f "$SQL/$f.sql" >/dev/null || { echo "FAILED in $f.sql (run $i)"; exit 1; }; done; done
 $P -d kq_par -At -f "$HERE/rls/149-parent-telegram.sql" 2>&1 | grep -E "PASS|FAIL|ERROR" | sed "s/^.*\(PASS\|FAIL\|ERROR\)/\1/"
+# 150 (control panel) on the same copy; storage snapshots and pg_cron are stand-ins inside the test
+for i in 1 2; do $P -d kq_par -f "$SQL/150-control-panel.sql" >/dev/null || { echo "FAILED in 150-control-panel.sql (run $i)"; exit 1; }; done
+$P -d kq_par -At -f "$HERE/rls/150-control-panel.sql" 2>&1 | grep -E "PASS|FAIL|ERROR" | sed "s/^.*\(PASS\|FAIL\|ERROR\)/\1/"
 # Pages: 4 languages, phone and desktop width, admin and teacher (needs Playwright + Chrome)
 python3 "$HERE/ui/check_pages.py" /tmp/kq-shots

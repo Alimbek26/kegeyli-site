@@ -2,6 +2,18 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-20 (32): Control panel: one page that shows whether everything works
+
+For administrators only (portal menu → Management → Control panel). Seven lights, each with a word and a plain sentence: website, backup, storage,
+Oracle server, automatic jobs, Telegram notices, journal copy. Below them: waiting work (the menu numbers) and the 25 most recent changes
+(who changed which list; the values are never shown). The page reads only; it changes nothing. Storage is now opened from its tile.
+
+`portal/sql/150-control-panel.sql` (no tables) and the new Edge Function `storage-monitor` (Verify JWT stays off) were installed on 20 Dec 2026.
+
+**How to check:** open the portal as an administrator → Control panel → "Check now". The time must become "just now". Open a tile's "Details".
+Sign in as a teacher and open `portal/control.html`: you land on the dashboard.
+Tests: `python3 portal/tests/ui/check_control.py`, `node portal/tests/functions/storage_monitor_test.mjs`, `portal/tests/rls/150-control-panel.sql`.
+
 ## 2026-12-20 (31): Website page for parents: account, absence, coming up, parents' questions
 
 - parents/ (all 4 languages, `_src/parentsplus.py`, prefix `pgx-`): two cards at the top: "Your child's grades and homework" (3 steps + button to portal/parent.html) and "Is your child staying at home?" (button to absence/); "Coming up" = the next 3 dates of the school calendar plus live events (same list and script as the home page).
