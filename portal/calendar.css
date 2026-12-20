@@ -1,0 +1,65 @@
+/* School calendar page (calendar.js), prefix kc- */
+.kc-year { padding-bottom: 18px; }
+.kc-rib { position: relative; height: 44px; border-radius: 12px; background: color-mix(in srgb, var(--line) 50%, var(--bg)); margin: 6px 0 4px; }
+.kc-seg { position: absolute; top: 4px; bottom: 4px; border-radius: 9px; display: grid; place-items: center; overflow: hidden; font-size: 12px; white-space: nowrap; }
+.kc-seg b { padding: 0 6px; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.kc-seg.term { background: light-dark(#d8efe0, #143323); color: light-dark(#17803d, #8fe0ae); }
+.kc-seg.brk { background: repeating-linear-gradient(135deg, var(--amber) 0 6px, #f5c04f 6px 12px); color: #0e1b24; }
+.kc-seg.brk.summer { background: repeating-linear-gradient(135deg, #f59e0b 0 6px, #fbbf24 6px 12px); }
+.kc-now { position: absolute; top: -6px; bottom: -6px; width: 3px; margin-left: -1.5px; background: var(--navy); border-radius: 2px; }
+.kc-now em { position: absolute; top: -20px; left: 50%; transform: translateX(-50%); font-style: normal; font-size: 11px; font-weight: 700; background: var(--navy); color: var(--navy-ink); padding: 1px 7px; border-radius: 999px; white-space: nowrap; }
+.kc-year .kc-rib { margin-top: 26px; }
+.kc-mon { position: relative; height: 18px; font-size: 11px; color: var(--soft); }
+.kc-mon span { position: absolute; transform: translateX(2px); }
+.kc-line { margin: 12px 0 0; font-size: 14px; }
+
+.kc-two { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 0 18px; align-items: start; }
+.kc-mh { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+.kc-mh h2 { font-size: 19px; min-width: 170px; text-align: center; text-transform: capitalize; }
+.kc-mh .btn { margin-left: auto; }
+.kc-mh .iconbtn:hover { color: var(--ink); border-color: var(--ink); }
+.kc-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 5px; }
+.kc-w { text-align: center; font-size: 12px; font-weight: 700; color: var(--soft); padding: 2px 0 4px; }
+.kc-w.wkd { opacity: .6; }
+.kc-d { position: relative; min-height: 84px; padding: 6px 6px 18px; border-radius: 12px; border: 1px solid var(--line); background: var(--card); color: var(--ink);
+  font: inherit; text-align: left; cursor: pointer; display: grid; align-content: start; gap: 3px; transition: border-color .12s, transform .12s; }
+.kc-d:hover { border-color: var(--ink); }
+.kc-d.out { opacity: .4; }
+.kc-d.wkd { background: color-mix(in srgb, var(--line) 35%, var(--card)); }
+.kc-d.brk { background: repeating-linear-gradient(135deg, color-mix(in srgb, var(--amber) 16%, var(--card)) 0 8px, var(--card) 8px 16px); border-color: color-mix(in srgb, var(--amber) 45%, var(--line)); }
+.kc-d.off .kc-n { color: var(--red); }
+.kc-d.today .kc-n { background: var(--navy); color: var(--navy-ink); }
+.kc-d.pick { box-shadow: 0 0 0 2px var(--amber); border-color: var(--amber); }
+.kc-n { display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; font-weight: 700; font-size: 13.5px; }
+.kc-tag { font-size: 11px; line-height: 1.25; padding: 2px 6px; border-radius: 6px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.kc-tag.ev { background: color-mix(in srgb, var(--ec, var(--teal)) 16%, var(--card)); color: var(--ink); border-left: 3px solid var(--ec, var(--teal)); }
+.kc-tag.off { background: var(--redbg); color: var(--red); }
+.kc-tag.term { background: light-dark(#d8efe0, #143323); color: light-dark(#17803d, #8fe0ae); }
+.kc-more { font-size: 11px; color: var(--soft); }
+.kc-dots { display: none; position: absolute; left: 0; right: 0; bottom: 5px; justify-content: center; gap: 3px; }
+.kc-dots i, .kc-legend i, .kc-detail li i { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--ec, var(--teal)); }
+i.off { background: var(--red) !important; } i.term { background: #22a05a !important; } i.brk { background: var(--amber) !important; }
+.kc-legend { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 12px 0 0; font-size: 12.5px; color: var(--soft); }
+.kc-legend span { display: inline-flex; align-items: center; gap: 6px; }
+.kc-detail { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--line); }
+.kc-detail h3 { font-size: 16px; margin: 0 0 8px; text-transform: capitalize; } .kc-detail h3 span { color: light-dark(#8a5a00, var(--gold)); }
+.kc-detail ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.kc-detail li { display: flex; align-items: center; gap: 8px; font-size: 14px; }
+.kc-detail li.break i { background: var(--amber); } .kc-detail li.off i { background: var(--red); } .kc-detail li.term i { background: #22a05a; }
+.kc-cnt { display: inline-flex; gap: 5px; align-items: center; background: var(--goldbg); color: light-dark(#8a5a00, var(--gold)); }
+.kc-list { list-style: none; margin: 0 0 10px; padding: 0; display: grid; gap: 8px; }
+.kc-list li { display: grid; grid-template-columns: 48px 1fr; gap: 10px; align-items: center; padding: 8px; border-radius: 12px; border: 1px solid var(--line); }
+.kc-date { display: grid; justify-items: center; line-height: 1.05; padding: 6px 0; border-radius: 10px; background: color-mix(in srgb, var(--ec, var(--teal)) 14%, var(--card)); }
+.kc-list li.break .kc-date { background: var(--goldbg); } .kc-list li.off .kc-date { background: var(--redbg); color: var(--red); } .kc-list li.term .kc-date { background: light-dark(#d8efe0, #143323); }
+.kc-date b { font-size: 18px; font-family: "Inter Tight", Inter, sans-serif; } .kc-date small { font-size: 11px; color: var(--soft); }
+.kc-what { display: grid; font-weight: 600; font-size: 14px; } .kc-what small { font-weight: 500; color: var(--soft); font-size: 12.5px; }
+.kc-what a { color: var(--ink); }
+@media (max-width: 980px) { .kc-two { grid-template-columns: 1fr; } }
+@media (max-width: 640px) {
+  .kc-d { min-height: 46px; padding: 4px 2px 14px; justify-items: center; }
+  .kc-tag, .kc-more { display: none; }
+  .kc-dots { display: flex; }
+  .kc-n { width: 24px; height: 24px; font-size: 13px; }
+  .kc-seg b { display: none; }
+  .kc-mh h2 { min-width: 0; font-size: 17px; }
+}

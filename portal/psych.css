@@ -288,7 +288,8 @@ dialog.py-dlg.wide { width: min(760px, calc(100% - 20px)); }
 .py-pr-box { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; padding: 10px 12px; border-radius: 12px; background: #f6f2fd; border: 1px solid #e3d9f7; }
 .py-pr-box > svg { color: #5b3fa6; flex: none; }
 .py-pr-box > span { flex: 1; min-width: 160px; display: flex; flex-direction: column; }
-@media (prefers-color-scheme: dark) { .py-pr-box { background: #241c38; border-color: #3b2f5c; } .badge.py-pr-badge { background: #2d2347; color: #c9b8f5; } }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .py-pr-box { background: #241c38; border-color: #3b2f5c; } :root:not([data-theme="light"]) .badge.py-pr-badge { background: #2d2347; color: #c9b8f5; } }
+:root[data-theme="dark"] .py-pr-box { background: #241c38; border-color: #3b2f5c; } :root[data-theme="dark"] .badge.py-pr-badge { background: #2d2347; color: #c9b8f5; }
 
 /* watch list */
 .py-w-sum { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-bottom: 14px; }

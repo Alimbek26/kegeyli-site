@@ -4,7 +4,7 @@
 const $ = (id) => document.getElementById(id);
 const rpc = async (name, args) => { const { data, error } = await sb.rpc(name, args); if (error) throw error; return data; };
 const PARTS = ['ona', 'mam', 'tar', 'b1', 'b2'];
-let ME = null, OPT = {}, LIST = [], MODE = 'in';
+let ME = null, OPT = {}, LIST = [], MODE = location.hash === '#signup' ? 'up' : 'in';   // #signup: from the portal's registration page (Guest)
 function errText(e) {
   const m = String(e?.message || e || ''), map = [['account not approved', 'gx_e_appr'], ['not enough booklets', 'gx_short'], ['daily limit', 'gx_e_day'], ['too few copies', 'gx_e_min'], ['too many copies', 'gx_e_copies'],
     ['not ready', 'gx_notready'], ['too many versions', 'gx_e_vers'], ['block subjects', 'gx_e_block'], ['school accounts', 'gx_member'], ['name and school', 'gx_e_fields'], ['Invalid login', 'gx_e_login'],

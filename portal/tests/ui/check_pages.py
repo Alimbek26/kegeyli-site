@@ -90,6 +90,8 @@ srv = socketserver.TCPServer(('127.0.0.1', 0), Quiet); port = srv.server_address
 threading.Thread(target=srv.serve_forever, daemon=True).start()
 BASE = f'http://127.0.0.1:{port}/portal/'
 
+WX = json.dumps({'current': {'temperature_2m': -3.4, 'weather_code': 71, 'is_day': 1}, 'daily': {'temperature_2m_max': [1.2], 'temperature_2m_min': [-7.8]}})
+
 def open_page(browser, page_name, lang, role, width):
     # phone widths behave like a real phone (touch screen), so touch-only styles are tested too
     ctx = browser.new_context(viewport={'width': width, 'height': 780}, device_scale_factor=1, is_mobile=width <= 420, has_touch=width <= 420)
@@ -97,6 +99,7 @@ def open_page(browser, page_name, lang, role, width):
     ctx.route(re.compile(r'https://cdn\.jsdelivr\.net/npm/@supabase/.*'), lambda r: r.fulfill(body=FAKE, content_type='application/javascript'))
     ctx.route(re.compile(r'https://fonts\.(googleapis|gstatic)\.com/.*'), lambda r: r.abort())
     ctx.route(re.compile(r'.*/portal/data/students\.json.*'), lambda r: r.fulfill(body=PUBJSON, content_type='application/json'))
+    ctx.route(re.compile(r'https://api\.open-meteo\.com/.*'), lambda r: r.fulfill(body=WX, content_type='application/json'))
     p = ctx.new_page()
     errs = []
     p.on('pageerror', lambda e: errs.append(str(e)))
@@ -738,6 +741,38 @@ with sync_playwright() as pw:
             if p.eval_on_selector('#fClass', 'e => e.options[e.selectedIndex].text').split(' ')[0] != '6-A': problems.append(f'students ?class= {lang} {width}: class from the link not picked')
             if p.eval_on_selector('#fMiss', 'e => e.value') != 'any': problems.append(f'students ?miss= {lang} {width}: filter from the link not picked')
             ctx.close()
+
+    # Round 3 (20 Dec 2026): welcome strip, dark mode switch, new pages, phone tables as cards, guest door
+    ctx, p, errs = open_page(br, 'dashboard.html', 'en', 'student', 1280); p.wait_for_timeout(700)
+    if p.evaluate("document.querySelectorAll('#wstStrip .wst-c').length") < 2: problems.append('welcome strip: chips missing')
+    if '-3' not in (p.inner_text('#wstStrip') if p.query_selector('#wstStrip') else ''): problems.append('welcome strip: no weather')
+    p.screenshot(path=f'{OUT}/r3-dashboard-light.png')
+    p.click('.thm-btn'); p.wait_for_timeout(400)
+    if p.evaluate("document.documentElement.dataset.theme") != 'dark' or p.evaluate("localStorage.getItem('kq-theme')") != 'dark': problems.append('dark mode: switch did nothing')
+    p.screenshot(path=f'{OUT}/r3-dashboard-dark.png')
+    p.goto(BASE + 'students.html'); p.wait_for_timeout(500)
+    if p.evaluate("document.documentElement.dataset.theme") != 'dark': problems.append('dark mode: not kept on the next page')
+    p.click('.thm-btn'); p.wait_for_timeout(300)
+    check(p, errs, 'round 3 dashboard'); ctx.close()
+    for page_name, role in (('timetable.html', 'student'), ('timetable.html', 'teacher'), ('calendar.html', 'student'), ('help.html', 'teacher'), ('help.html', 'student')):
+        for width in (360, 1280):
+            for lang in (('kaa', 'en') if width == 360 else ('ru',)):
+                ctx, p, errs = open_page(br, page_name, lang, role, width); p.wait_for_timeout(700)
+                lb = f'{page_name} {role} {lang} {width}'
+                if p.query_selector('#view .skel'): problems.append(f'{lb}: still loading')
+                if page_name == 'timetable.html' and not p.query_selector('.tw-grid, .tw-one'): problems.append(f'{lb}: no timetable')
+                if page_name == 'calendar.html' and not p.query_selector('.kc-month'): problems.append(f'{lb}: no month')
+                if page_name == 'help.html':
+                    n = p.evaluate("document.querySelectorAll('.hlp-i').length")
+                    if n < 8: problems.append(f'{lb}: {n} questions')
+                    p.fill('#hlpQ', 'zzzqqq'); p.wait_for_timeout(150)
+                    if not p.query_selector('.empty'): problems.append(f'{lb}: no empty state for a search with no answer')
+                    p.fill('#hlpQ', ''); p.wait_for_timeout(150)
+                p.screenshot(path=f"{OUT}/r3-{page_name.split('.')[0]}-{role}-{lang}-{width}.png", full_page=True)
+                check(p, errs, lb); ctx.close()
+    ctx, p, errs = open_page(br, 'students.html', 'en', 'admin', 360); p.wait_for_timeout(500)
+    p.screenshot(path=f'{OUT}/r3-students-phone.png', full_page=True)
+    check(p, errs, 'phone tables'); ctx.close()
 
     # Pages that changed (D6): must still open without errors
     for page_name in ('admin.html', 'dashboard.html'):

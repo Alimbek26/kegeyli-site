@@ -556,7 +556,8 @@ button.sx-tile:not([disabled]):hover { border-color: var(--teal); transform: tra
 .sqx-o { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 4px; }
 .sqx-o li { padding: 5px 10px; border-radius: 8px; font-size: 14px; } .sqx-o li i { font-style: normal; font-weight: 600; margin-right: 4px; }
 .sqx-o li.ok { background: #e3f6ea; color: #0d6b35; } .sqx-o li.no { background: #fdecec; color: #8a1c1c; text-decoration: line-through; }
-@media (prefers-color-scheme: dark) { .sqx-chip, .sqx-o li.no { background: #3a1d1f; color: #ffb4b4; } .sqx-o li.ok { background: #143323; color: #8fe0ae; } }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .sqx-chip, :root:not([data-theme="light"]) .sqx-o li.no { background: #3a1d1f; color: #ffb4b4; } :root:not([data-theme="light"]) .sqx-o li.ok { background: #143323; color: #8fe0ae; } }
+:root[data-theme="dark"] .sqx-chip, :root[data-theme="dark"] .sqx-o li.no { background: #3a1d1f; color: #ffb4b4; } :root[data-theme="dark"] .sqx-o li.ok { background: #143323; color: #8fe0ae; }
 .sqx-o li span { font-size: 12px; font-weight: 600; text-decoration: none; margin-left: 6px; }
 .sqx-blank { color: #b26b00; }
 .sqx-all { margin: 18px 0 0; color: #12a150; font-weight: 600; }
