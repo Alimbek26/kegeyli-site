@@ -574,4 +574,10 @@ Object.assign(TR, {
   qb_tg_model: L('Kompyuterdegi model: {m} (oylamay, tez)', 'Model on the computers: {m} (no thinking, fast)', 'Kompyuterdagi model: {m} (o‘ylamasdan, tez)', 'Модель на компьютерах: {m} (без рассуждений, быстро)'),
   qb_tg_started: L('{a} soraw birden belgilendi, {b} soraw gezekke qoyıldı', '{a} questions tagged at once, {b} queued', '{a} ta savol darhol belgilandi, {b} tasi navbatga qo‘yildi', 'Сразу отмечено: {a}, в очередь: {b}'),
   qb_tg_qn: L('Usı temadaǵı sorawlar sanı', 'Questions on this topic', 'Shu mavzudagi savollar soni', 'Вопросов по этой теме'),
+  qb_tg_add: L('Gezekke qosıw', 'Add to the queue', 'Navbatga qo‘shish', 'Добавить в очередь'),
+  qb_tg_alls: L('Barlıq pánler', 'All subjects', 'Barcha fanlar', 'Все предметы'),
+  qb_tg_n: L('Neshe soraw', 'How many questions', 'Nechta savol', 'Сколько вопросов'),
+  qb_tg_nall: L('Hámmesi', 'All', 'Hammasi', 'Все'),
+  qb_tg_added: L('{b} soraw gezekke qosıldı ({a} birden belgilendi) · jáne {l} soraw qaldı', '{b} questions added to the queue ({a} tagged at once) · {l} still left', '{b} ta savol navbatga qo‘shildi ({a} tasi darhol belgilandi) · yana {l} ta savol qoldi', 'В очередь добавлено: {b} (сразу отмечено: {a}) · осталось: {l}'),
+  qb_tg_hint: L('Gezekte jumıs bar, biraq ol toqtatılǵan: kompyuter islewi ushın «Baslaw» túymesin basıń.', 'There is work in the queue, but it is stopped: press Start for the computers to work.', 'Navbatda ish bor, lekin u to‘xtatilgan: kompyuter ishlashi uchun «Boshlash» tugmasini bosing.', 'В очереди есть работа, но она остановлена: нажмите «Запустить».'),
 });

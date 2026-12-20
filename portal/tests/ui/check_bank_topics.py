@@ -27,7 +27,8 @@ window.__RPCFN = {
   qb_tag_stats: () => [{ subject: 'ma', total: 100, auto: 10, ai: 30, ok: 0, waiting: 60, failed: 2, on_: window.__TAGON, model: 'qwen3.5:9b' }, { subject: 'fiz', total: 50, auto: 0, ai: 0, ok: 0, waiting: 0, failed: 0, on_: window.__TAGON, model: 'qwen3.5:9b' }],
   qb_mz_qcounts: (a) => a.p_subject === 'ma' ? [{ mz_id: 3, n: 17, ok: 9 }] : [],
   qb_tag_start: () => { window.__TAGON = true; return { auto: 10, queued: 60, model: 'qwen3.5:9b' }; },
-  qb_tag_pause: () => { window.__TAGON = false; return false; },
+  qb_tag_pause: (a) => { window.__TAGON = a.p_on; return a.p_on; },
+  qb_tag_add: (a) => ({ auto: 3, queued: a.p_n || 900, left: 5, model: 'qwen3.5:9b' }),
   qb_mz_link_confirm: (a) => { window.__LINKS.forEach(l => { if (l.topic_id === a.p_topic) l.status = 'ok'; }); return 2; },
   qb_mz_link_set: (a) => { if (a.p_on) window.__LINKS.push({ topic_id: a.p_topic, level: 'b', pos: 12, place: 'Place two', mz_id: a.p_mz, status: 'ok' }); else window.__LINKS = window.__LINKS.filter(l => !(l.topic_id === a.p_topic && l.mz_id === a.p_mz)); return true; }
 };
@@ -82,9 +83,13 @@ with sync_playwright() as pw:
             expect(p.locator('.qb-tg').count() == 1 and '40 / 150' in p.inner_text('.qb-tg') and '40 / 100' in p.inner_text('.qb-tg'), f'{L}: tagging card {p.inner_text(".qb-tg") if p.locator(".qb-tg").count() else None!r}')
             expect(p.locator('.qb-mz-qn').count() == 1 and p.text_content('.qb-mz-qn') == '17', f'{L}: question count on a topic')
             p.click('#tgGo'); p.wait_for_timeout(300)
-            expect(calls(p, 'qb_tag_start') and p.locator('#tgStop').count() == 1 and p.locator('.qb-tg-st.on').count() == 1, f'{L}: start tagging')
+            expect(calls(p, 'qb_tag_pause')[-1:] == [{'p_on': True}] and p.locator('#tgStop').count() == 1 and p.locator('.qb-tg-st.on').count() == 1, f'{L}: start tagging')
             p.click('#tgStop'); p.wait_for_timeout(300)
             expect(calls(p, 'qb_tag_pause')[-1:] == [{'p_on': False}] and p.locator('#tgGo').count() == 1, f'{L}: stop tagging')
+            p.select_option('#tgAs', 'fiz'); p.select_option('#tgAn', '1000'); p.click('#tgAdd'); p.wait_for_timeout(300)
+            expect(calls(p, 'qb_tag_add')[-1:] == [{'p_subject': 'fiz', 'p_n': 1000}], f'{L}: add a portion {calls(p, "qb_tag_add")}')
+            p.select_option('#tgAn', ''); p.click('#tgAdd'); p.wait_for_timeout(300)
+            expect(calls(p, 'qb_tag_add')[-1:] == [{'p_subject': None, 'p_n': None}] and not calls(p, 'qb_tag_start'), f'{L}: add all, never start-all')
             expect(vis(p, '.qb-mz-leaf') == 0, f'{L}: sections should start closed when there are more than 3')
             p.click('[data-all="1"]'); p.wait_for_timeout(100); expect(vis(p, '.qb-mz-leaf') == 11, f'{L}: open all')
             p.screenshot(path=f'{OUT}/open-{lang}-{width}.png', full_page=True)
@@ -119,7 +124,7 @@ with sync_playwright() as pw:
             ctx.close()
         ctx, p, errs = open_page(br, lang, 'teacher', 360, [{'subject': 'ma', 'lang': ''}]); check(p, errs, f'teacher {lang}')
         expect(p.locator('#tabs a').count() == 4 and p.locator('.qb-mz-leaf').count() == 11 and p.locator('#mzS').count() == 0, f'{lang}: a teacher sees {p.locator("#tabs a").count()} tabs')
-        expect(p.locator('.qb-tg').count() == 1 and p.locator('#tgGo, #tgStop').count() == 0, f'{lang}: a teacher sees the tagging switch')
+        expect(p.locator('.qb-tg').count() == 1 and p.locator('#tgGo, #tgStop, #tgAdd').count() == 0, f'{lang}: a teacher sees the tagging switch')
         p.click('#tabs a[href="#questions"]'); p.wait_for_timeout(300); p.click('#tabs a[href="#topics"]'); p.wait_for_timeout(300); check(p, errs, f'teacher back {lang}')
         expect(p.locator('.qb-mz-leaf').count() == 11, f'{lang}: coming back does not show the tree')
         ctx.close()

@@ -2,6 +2,12 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-20 (50): Topic tagging: add work in portions
+- Topics tab → card "A topic on every question" → admins choose a subject (or all) and how many questions (200 / 1,000 / 5,000 / all) and press **Add to the queue**. Works while the queue is running; questions already waiting or done are never added twice, failed ones are added again; a portion of "all subjects" is mixed over the subjects.
+- **Start** now only switches the queue on (it no longer puts every question in at once); a line reminds when there is work but the queue is stopped.
+- Files: `portal/sql/161-qb-tag-add.sql` (`qb_tag_add(subject, n)`, admins; replaces nothing), `bank-topics.js` (`#tgAs`, `#tgAn`, `#tgAdd`), labels `qb_tg_add`/`_alls`/`_n`/`_nall`/`_added`/`_hint`.
+- **How to check:** choose Maths and 200 → Add: the queue number grows by 200 and the message says how many are left. Test `check_bank_topics.py`.
+
 ## 2026-12-20 (49): AI bridge 2.6: topic answers read more reliably
 - Bridge 2.5 lost the topic when the model wrote "TOPIC 5", "Topic 5 — …" or "topic number 5" (only "TOPIC: 5" was read); 2.6 reads these too (still only a number from the list).
 - A model (or an older Ollama) that cannot switch thinking off answered every topic job with an error; 2.6 asks once more without that setting.
