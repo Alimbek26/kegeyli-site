@@ -40,6 +40,7 @@ async function load(id) {
   if (typeof SJR !== 'undefined') SJR.reset();
   if (typeof SQX !== 'undefined') SQX.reset();
   if (typeof ECO !== 'undefined') ECO.reset();
+  if (typeof UMX !== 'undefined') UMX.reset();
   // essay coach tab (student-essay.js, sql/174): counsellors + admins only; asked once per browser tab
   if (typeof ECO !== 'undefined' && isStaff(ME.profile)) await ECO.check();
   const [s, c, y, e, pub] = await Promise.all([
@@ -143,7 +144,7 @@ function render() {
   ].join('');
   const tabs = [['overview', 'home'], ['future', 'star'], ['personal', 'lock'], ['results', 'chart']]
     .concat(sjrOn() ? [['journal', 'quiz']] : [])
-    .concat(dtmOn() ? [['dtm', 'flag']] : []).concat(sqxOn() ? [['paper', 'quiz']] : []).concat(ecoOn() ? [['essay', 'edit']] : []).concat([['ach', 'award']])
+    .concat(dtmOn() ? [['dtm', 'flag']] : []).concat(sqxOn() ? [['paper', 'quiz']] : []).concat(ecoOn() ? [['essay', 'edit'], ['match', 'compass']] : []).concat([['ach', 'award']])
     .concat(canEdit ? [['notes', 'chat']] : []).concat([['history', 'clock']]);
   $('box').innerHTML = `
   <section class="card sp-hero">
@@ -184,10 +185,10 @@ const sqxOn = () => typeof SQX !== 'undefined' && SQX.show();
 // Essay coach tab (student-essay.js): Claude's feedback on application essays (sql/174)
 const ecoOn = () => typeof ECO !== 'undefined' && ECO.show() && S.status === 'studying';
 function showTab(k) {
-  if (!['overview', 'future', 'personal', 'results', 'ach', 'history'].concat(canEdit ? ['notes'] : []).concat(dtmOn() ? ['dtm'] : []).concat(sjrOn() ? ['journal'] : []).concat(sqxOn() ? ['paper'] : []).concat(ecoOn() ? ['essay'] : []).includes(k)) k = 'overview';
+  if (!['overview', 'future', 'personal', 'results', 'ach', 'history'].concat(canEdit ? ['notes'] : []).concat(dtmOn() ? ['dtm'] : []).concat(sjrOn() ? ['journal'] : []).concat(sqxOn() ? ['paper'] : []).concat(ecoOn() ? ['essay', 'match'] : []).includes(k)) k = 'overview';
   document.querySelectorAll('.sp-tabs [data-tab]').forEach(b => { const on = b.dataset.tab === k; b.classList.toggle('on', on); b.setAttribute('aria-selected', on); });
   history.replaceState(null, '', '#' + k);
-  $('pane').innerHTML = ({ overview: paneOverview, future: paneFuture, personal: panePersonal, results: paneResults, ach: paneAch, notes: paneNotes, history: paneHistory, dtm: () => SDM.pane(), journal: () => SJR.pane(), paper: () => SQX.pane(), essay: () => ECO.pane() }[k])();
+  $('pane').innerHTML = ({ overview: paneOverview, future: paneFuture, personal: panePersonal, results: paneResults, ach: paneAch, notes: paneNotes, history: paneHistory, dtm: () => SDM.pane(), journal: () => SJR.pane(), paper: () => SQX.pane(), essay: () => ECO.pane(), match: () => UMX.pane() }[k])();
   if (k === 'personal' && canEdit && typeof sdCard === 'function') $('pane').insertAdjacentHTML('beforeend', sdCard());
   if (k === 'notes' && $('spnBody')) NOTE_DRAFT = keepDraft('student-note-' + S.id, ['spnBody'], $('spnBody').closest('.spn-new'));
   hydrateIcons();

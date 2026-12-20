@@ -2,6 +2,15 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-21 (67): University match — Claude sorts a student's applications into safety / match / reach (student page tab "Match")
+**Not live yet** (pull request). To switch on, in this order: run `portal/sql/175-uni-match.sql` (needs 174; replaces `ec_month_spent()` of 174, so the $ limit counts essays and matches together: re-run 175 after 174), redeploy the Edge Function `essay-coach` (now also does `action: "match"`), then merge. Do not merge first: the tab appears with the essay tab and needs sql/175.
+- Same people as the essay coach: counsellors and admins only, same daily and monthly limits (each kind has its own daily count, the money limit is shared).
+- New tab "Match" next to "Essay" on a student's page. "What Claude sees" lists exactly what is sent: grade, valid certificates (IELTS, SAT, national certificates with level), journal averages per subject (out of 10, subjects with 3+ marks) and every open application with the requirements from your university list (IELTS/SAT minimum, tests text, languages, scholarship, cost, note, deadline). Never the student's name.
+- "Sort the list" (feedback language + model like the essay coach): a mix of Safety / Match / Reach / Not enough info, a summary of the whole list, and one card per application with the reason, what is missing, the next step (with a date when there is a deadline) and the value in the tracker now. Claude is told never to guess a cutoff that is not in your list: those become "Not enough info".
+- Claude only proposes. "Save to tracker" (one) or "Save all" writes the category into the application (`uni_applications.category`, the same column the Universities page uses; its guard and audit log run as usual).
+- Files: `portal/sql/175-uni-match.sql` (`um_runs` no grants; `um_facts`, `um_begin`, `um_finish`, `um_home`, `um_apply`, `um_day_left`), `portal/functions/essay-coach/index.ts` (`matchSystem`, `matchText`, `cleanMatch`), `portal/student-match.js` (new, `UMX`), `essay-i18n.js` (`um_*`, `sp_tab_match`), `essay.css` (`um-`), `student.js`, `student.html`. Tests `portal/tests/functions/essay_coach_test.mjs`, `portal/tests/ui/check_student_match.py`.
+- How to check: open a student who has applications on the Universities page → tab "Match" → open "What Claude sees" → "Sort the list" → the cards appear in 10–40 s → "Save all" → the Universities page shows the same categories.
+
 ## 2026-12-21 (66): Essay coach — Claude's feedback on application essays (student page tab "Essay")
 **Live since 21 Dec 2026** (owner said publish: `portal/sql/174-essay-coach.sql` was run, the Edge Function `essay-coach` deployed with "Verify JWT" OFF, `FEATURES.essay` = true, `config.js?v=` bumped on all portal pages). For a new copy: run `portal/sql/174-essay-coach.sql` (replaces nothing) and deploy `portal/functions/essay-coach` (it uses the `ANTHROPIC_API_KEY` secret the assistant already has).
 - Owner's decision (21 Dec 2026): only counsellors (`cns_staff`) and admins use it; students do not see the tab yet. Opening it to students later = a small change in `ec_can()` + a daily limit per student.

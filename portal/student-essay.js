@@ -242,5 +242,5 @@ const ECO = (function () {
   });
   document.addEventListener('change', (e) => { if (e.target.id === 'ecApp') { F.app = e.target.value; saveDraft(); } });
 
-  return { check, show, reset, pane, _test: { marked, plain, words } };
+  return { check, show, reset, pane, _me: () => ME_EC, _test: { marked, plain, words } };
 })();

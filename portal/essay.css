@@ -100,3 +100,30 @@
   .ec-sum { grid-template-columns: 1fr; justify-items: start; }
   .ec-hero { flex-direction: column; }
 }
+
+/* University match (student-match.js, sql/175). Prefix um-. */
+.um-facts summary { cursor: pointer; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-weight: 600; }
+.um-facts h4 { margin: 14px 0 6px; font-size: 14px; }
+.um-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.um-tags { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.um-tags li { font-size: 13px; padding: 4px 10px; border-radius: 999px; background: var(--tealbg); }
+.um-avg { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.um-avg li { display: grid; grid-template-columns: minmax(0, 1fr) 90px 34px; gap: 8px; align-items: center; font-size: 13px; }
+.um-avg b { text-align: right; }
+.um-reqs { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.um-reqs li { display: grid; gap: 2px; padding: 8px 10px; border-radius: 10px; background: var(--bg); overflow-wrap: anywhere; }
+.um-mix { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-bottom: 10px; }
+.um-m { border-radius: 12px; padding: 10px; text-align: center; background: var(--tealbg); color: var(--teal); }
+.um-m b { display: block; font-size: 22px; } .um-m span { font-size: 12px; font-weight: 600; }
+.um-m.g5, .um-fit.g5 { background: #12a15022; color: #12a150; } .um-m.g3, .um-fit.g3 { background: #d4a01722; color: #a77c0a; }
+.um-m.off, .um-fit.off { background: var(--line); color: var(--soft); }
+.um-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.um-app p { margin: 8px 0 0; }
+.um-h { display: flex; justify-content: space-between; gap: 10px; align-items: flex-start; }
+.um-h > div { display: grid; gap: 2px; min-width: 0; }
+.um-fit { flex: none; font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 999px; background: var(--tealbg); color: var(--teal); white-space: nowrap; }
+.um-miss { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 4px; font-size: 13px; color: #a77c0a; }
+.um-miss li { display: flex; gap: 6px; align-items: flex-start; } .um-miss svg { flex: none; margin-top: 2px; }
+.um-act { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line); }
+.um-act .um-fit { margin-left: 4px; }
+@media (max-width: 560px) { .um-grid { grid-template-columns: 1fr; } .um-mix { grid-template-columns: repeat(2, 1fr); } }
