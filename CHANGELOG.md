@@ -2,6 +2,18 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-20 (24): Home page grouped and shorter; admission in 3 steps; moving partner band back
+- New under the big photo: "Admission 2027 in 3 steps" (apply 15 May – 4 June, entrance test late June, result within 20 days), all marked * expected until the Agency confirms (switch `STEPS_CONFIRMED` in `_src/homeplus.py`), with "Apply online" and "How admission works" buttons.
+- New: "Who are you?" buttons (Parent → parents, Student → timetable, Future student → admission, Teacher → portal).
+- Announcements, News and Coming up are one block "What's happening" with tabs (without JavaScript all three show as before).
+- New certificates: the latest 6 instead of 12, with "See all".
+- About and Subjects are one block; the video sits next to the photo gallery as "School life"; Contact is a short "Still have a question?" line with phone, Telegram, all contacts and a small map.
+- Achievements show "Figures checked: December 2026" (`FIG_ASOF` in homeplus.py: change it when you update the numbers).
+- Partner logos move again like before (the still row from the footer change is undone, owner's wish).
+- Nothing was removed: every old section and link is still on the page (ids anhome, news, upcoming, subjects, testimonial, gallery, contact kept).
+- Files: `_src/homeplus.py` (new, prefix `hp-`), `_src/build.py` (`home_body`, partners), `_src/certwall.py` (6 cards), `_src/style.css`.
+- **How to check:** open the home page: 3 numbered admission steps and four "Who are you?" buttons under the photo; tabs in "What's happening"; partner logos slide. On a phone the steps stack one under another.
+
 ## 2026-12-20 (23): Fix: leftover merge marks on the student page and the guest test page
 - `portal/student.html` and `portal/dtm.html` still had the marks of an unfinished merge (`<<<<<<< HEAD` … `>>>>>>>`) from 20 Dec. Both copies of the formula script `bank-math.js` were loaded, so the browser showed the error "Identifier 'QM' has already been declared" and the marks appeared as text at the bottom of the page. On dtm.html the paper script `bank-paper.js` was loaded twice too.
 - Now each script is loaded once (new `?v=20261220pd`). No database change.
