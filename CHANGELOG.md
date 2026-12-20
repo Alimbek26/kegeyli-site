@@ -2,6 +2,11 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-20 (25): "Support our website" link in the footer's useful links
+
+- The footer row "Useful links" now also links to donate/ ("Saytımızdı qollap-quwatlaw" / "Support our website"), next to policies, what's new and "Support our students". Before, it was only in the top menu.
+- How to check: open any page, scroll to the footer, find "Useful links": the last link before the staff links is "Support our website" and opens donate/ in the same language.
+
 ## 2026-12-20 (24): Home page grouped and shorter; admission in 3 steps; moving partner band back
 - New under the big photo: "Admission 2027 in 3 steps" (apply 15 May – 4 June, entrance test late June, result within 20 days), all marked * expected until the Agency confirms (switch `STEPS_CONFIRMED` in `_src/homeplus.py`), with "Apply online" and "How admission works" buttons.
 - New: "Who are you?" buttons (Parent → parents, Student → timetable, Future student → admission, Teacher → portal).

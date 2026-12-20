@@ -1394,7 +1394,7 @@ def page(lang, sub=""):
     # Only here: "What's new" and the staff's absence desk, so keep those two.
     foot_school = _fl([(_fh("about/"), t["nav"][0]), (_fh("teachers/"), t["teach_h"]), (f"{up}school-profile/", SPN), (_fh(INTL.SUB), INTL.NAME[i]), (_fh(GAL.SUB), GAL.NAME[i])])
     _lock = _I('<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>')
-    foot_more = ("".join(f'<li><a href="{h}">{n}</a></li>' for h, n in [(_fh(POL.SUB), POL.NAME[i]), (_fh(WN.SUB), WN.NAME[i]), (_fh(SUP.SUB), SUP.NAME[i])])
+    foot_more = ("".join(f'<li><a href="{h}">{n}</a></li>' for h, n in [(_fh(POL.SUB), POL.NAME[i]), (_fh(WN.SUB), WN.NAME[i]), (_fh(SUP.SUB), SUP.NAME[i]), (_fh(DON.SUB), DON.NAME[i])])
                  + f'<li class="sfstaff">{_lock}<a href="{up}portal/cert-desk.html" rel="nofollow">{CD.NAME[i]}</a> · <a href="{up}portal/absence-desk.html" rel="nofollow">{ABS.DESK_NAME[i]}</a></li>')
     foot_students = _fl([(_fh("admission/"), t["nav"][2]), (_fh("parents/"), EX.NAME["parents/"][i]), (_fh("timetable/"), TT_TXT["title"][i]), (_fh("documents/"), EX.NAME["documents/"][i]), (_fh("abroad/"), FOOT[lang][2])])
     school = {
