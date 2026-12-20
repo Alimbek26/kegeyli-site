@@ -2,8 +2,14 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-20 (49): AI bridge 2.6: topic answers read more reliably
+- Bridge 2.5 lost the topic when the model wrote "TOPIC 5", "Topic 5 — …" or "topic number 5" (only "TOPIC: 5" was read); 2.6 reads these too (still only a number from the list).
+- A model (or an older Ollama) that cannot switch thinking off answered every topic job with an error; 2.6 asks once more without that setting.
+- sql/160 is live (20 Dec 2026): 1,368 one-topic questions filled, 200 questions queued as a trial.
+- **How to check:** Question bank → AI → the MacBook card offers "Update" to 2.6; after it, the MacBook log shows "topic of question …: N".
+
 ## 2026-12-20 (48): Question bank: a topic on every question, by the local AI (Topics step 3)
-**Not live yet** (waiting for the owner: run sql/160, merge, update the bridge from the portal, press Start).
+Live since 20 Dec 2026 (trial of 200 first).
 - Every bank question gets ONE curriculum topic, chosen among the topics of its place. Questions whose place has one topic get it at once (about 1,360); the other ~21,200 go to a new **tag queue** that the local-AI computers work through (qwen3.5:9b, without thinking: a few seconds a question, ~18 h of MacBook time in all, no API money).
 - Topics tab: a card **"A topic on every question"** with progress (whole bank and the chosen subject, queue, failures), **Start / Stop** for admins; every topic in the tree shows how many questions it has.
 - The existing answer-check queue is not touched (own table and functions). While tagging is on, the bridge takes tag jobs first; Stop gives the computers back to the answer check.
