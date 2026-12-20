@@ -2,6 +2,12 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-21 (69): Question bank — reading texts up to 6,000 characters
+**Live since 21 Dec 2026** (owner said go ahead: `portal/sql/177-qb-passage-length.sql` was run). For a new copy: run 177 (replaces nothing).
+- A reading text may now be 6,000 characters long (was 3,000). The national certificate language samples have story and novel extracts of 5,000–6,000 characters; they had been split into parts, and a question linked to one part showed the student only that part. The split texts were joined back into one text each, and their questions point to it again.
+- Paper booklets need no change: a text is printed paragraph by paragraph and runs on into the next column.
+- Files: `portal/sql/177-qb-passage-length.sql`, `portal/bank.js` (text editor `maxlength` 6000), `portal/bank.html` (`bank.js?v=`).
+- How to check: Question bank → a subject with reading texts → edit a text: it takes up to 6,000 characters; a question of the Russian sample (Turgenev, "Бирюк") shows the whole story.
 ## 2026-12-21 (68): Solutions for the paper tests — Claude solves and explains every question; a Solutions paper next to the keys
 **Live since 21 Dec 2026** (owner's yes): `portal/sql/176-qb-explain.sql` was run (pg_cron `qb-xpl-tick` every 5 minutes), the Edge Function `qb-rate-claude` was redeployed (version 7, actions `xsubmit` / `xcollect`). Solutions start with the next test that is made; tests made before can be filled with the button on the test page.
 - Owner's wish: when a test is made, a separate Solutions paper comes with it (printing it is the owner's choice), and students see the same explanations on their page.

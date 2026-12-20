@@ -335,7 +335,7 @@ function pxEdit(p) {
   const ls = langs(F.subject);
   const d = dlg(`<h2>${esc(t(p ? 'qb_px_edit' : 'qb_px_new'))}</h2><div class="qb-f2"><label>${esc(t('qb_px_title'))}<input name="ttl" maxlength="120" value="${esc(p?.title || '')}"></label>
       <label>${esc(t('qb_lang'))}<select name="lg"${p ? ' disabled' : ''}>${ls.map(l => `<option value="${l}"${l === (p?.lang || F.lang || (ls.includes('uz') ? 'uz' : ls[0])) ? ' selected' : ''}>${esc(lName(l))}</option>`).join('')}</select></label></div>
-    <label>${esc(t('qb_px_body'))}<textarea name="body" rows="10" maxlength="3000">${esc(p?.body || '')}</textarea></label>${p && p.questions ? `<p class="muted small">${esc(t('qb_px_recheck'))}</p>` : ''}`,
+    <label>${esc(t('qb_px_body'))}<textarea name="body" rows="10" maxlength="6000">${esc(p?.body || '')}</textarea></label>${p && p.questions ? `<p class="muted small">${esc(t('qb_px_recheck'))}</p>` : ''}`,
   async (f) => { if (f.ttl.value.trim().length < 2 || f.body.value.trim().length < 20) throw t('qb_e_fields');
     await rpc('qb_passage_save', { p_id: p ? p.id : null, p_subject: F.subject, p_lang: p ? p.lang : f.lg.value, p_title: f.ttl.value, p_body: f.body.value }); });
   if (p && !p.questions) {
