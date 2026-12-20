@@ -3,7 +3,7 @@
 Newest first. Each entry: what changed, and how to check it yourself.
 
 ## 2026-12-20 (39): Control panel: 30-day history strip under every light
-**Not live yet: waiting for the owner's approval.**
+**Live since 20 Dec 2026** (sql/156 run).
 - Overview: under each light a strip of 30 bars, one per day (green = fine, amber / red = the worst of that day, grey = no data). Pointing at or tapping a bar says, for example, "18 Dec: red for 3 h 20 min · amber for 40 min"; under the strip: "20 days · 99% without red". Phones show the last 14 days.
 - Head of the page: "Red since 14:10 (1 h 5 min): Oracle server" while something is red (the oldest red light first), otherwise "No red light in the last N days".
 - The journal light counts as fine on school-holiday days, as on the tile.
