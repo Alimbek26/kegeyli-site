@@ -198,6 +198,15 @@ with sync_playwright() as pw:
         p.fill('#pw', 'Aziz#Kegeyli26'); p.fill('#pw2', 'Aziz#Kegeyli26'); p.click('#saveBtn'); p.wait_for_selector('a[href="dashboard.html"]')
         up = [c for c in p.evaluate('__CALLS') if c[0] == 'update'][0][1]
         need(up.get('data', {}).get('pw_temp', 1) is None, f'{lang} temp: flag not cleared {up}')
+        # parents: a link under the login form and a third choice on the registration page (FEATURES.parents on)
+        p = page(lang); p.goto(BASE + 'index.html'); p.wait_for_timeout(150)
+        need(p.is_visible('.par-door a[href="parent.html"]'), f'{lang} login: no parent link')
+        tidy(p, f'login-parent-{lang}')
+        p = page(lang); p.goto(BASE + 'register.html'); p.wait_for_timeout(150)
+        go = p.query_selector('.seg .seg-go')
+        need(go and go.is_visible() and go.get_attribute('href') == 'parent.html#signup', f'{lang} register: no Parent choice')
+        need(p.evaluate("[...document.querySelectorAll('.seg .pill')].every(x => x.scrollWidth <= x.clientWidth)"), f'{lang} register: a choice does not fit')
+        tidy(p, f'register-parent-{lang}')
     br.close()
 
 srv.shutdown()

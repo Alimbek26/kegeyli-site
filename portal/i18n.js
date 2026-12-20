@@ -82,6 +82,10 @@ const TR = {
   wrong_login: L('Pochta yamasa parol qáte. Qaytadan urınıp kóriń.', 'Wrong email or password. Please try again.', 'Pochta yoki parol noto‘g‘ri. Qaytadan urinib ko‘ring.', 'Неверная почта или пароль. Попробуйте ещё раз.'),
   no_account: L('Akkauntıńız joq pa?', 'No account yet?', 'Hisobingiz yo‘qmi?', 'Ещё нет аккаунта?'),
   register_link: L('Dizimnen ótiw', 'Create an account', 'Ro‘yxatdan o‘tish', 'Зарегистрироваться'),
+  par_door_q: L('Ata-anasız ba?', 'Are you a parent?', 'Ota-onamisiz?', 'Вы родитель?'),
+  par_door_a: L('Ata-analar usı jerden kiredi', 'Parents sign in here', 'Ota-onalar shu yerdan kiradi', 'Вход для родителей'),
+  par_door_role: L('Ata-ana', 'Parent', 'Ota-ona', 'Родитель'),
+  par_door_hint: L('Ata-analar óz betinde klass basshısınan alınǵan kod penen dizimnen ótedi.', 'Parents sign up on their own page with the code from the class teacher.', 'Ota-onalar o‘z sahifasida sinf rahbaridan olingan kod bilan ro‘yxatdan o‘tadi.', 'Родители регистрируются на своей странице с кодом от классного руководителя.'),
   back_site: L('kegeyliqm.uz saytına qaytıw', 'Back to kegeyliqm.uz', 'kegeyliqm.uz saytiga qaytish', 'Вернуться на kegeyliqm.uz'),
 
   // ---------- register ----------
