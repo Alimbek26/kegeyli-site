@@ -2,6 +2,13 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-20 (60): DTM question bank — Karakalpak and Uzbek twins
+**Live since 20 Dec 2026** (`portal/sql/168-qb-twins.sql` was run; replaces nothing).
+- New column `qb_questions.twin_key`: the Karakalpak and Uzbek versions of one question share it. Booklet numbers stay as they are (they match the printed papers). New questions get it by themselves from `import_key` without `-kaa`/`-uz` (trigger `qb_twin_fill`); old questions from different printed booklets were matched by hand in the SQL Editor (59 Law pairs; the pairs are not kept in git).
+- `qb_twin_gaps(subject)`: approved questions whose twin in the other language is missing or not approved.
+- Law: the one Uzbek question with no Karakalpak version was translated; now 746 approved in each language, every one with its twin.
+- **How to check:** signed in as an admin, `select * from qb_twin_gaps('huq');` gives no rows. In the SQL Editor (no login) count directly: approved `huq` questions with no approved twin in the other language = 0 for both languages.
+
 ## 2026-12-20 (59): AI chat: new look, quick questions, it can do things, tappable question numbers
 - **Look:** Telegram-like: a big chat window, your messages on the right (teal), answers on the left, times on every message.
 - **Quick questions** above the box: questions without a topic, questions waiting for a teacher, queues, by subject, "what next?" (one tap sends it).
