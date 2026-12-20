@@ -3,7 +3,7 @@
 Newest first. Each entry: what changed, and how to check it yourself.
 
 ## 2026-12-20 (38): Control panel: "Remind them" for admins without a second step
-**Not live yet: waiting for the owner's approval.**
+**Live since 20 Dec 2026** (sql/155 run, notify v22 deployed).
 - Security tab: under the list of admins with neither a code app nor Telegram there is a **"Remind them"** button. It asks first (and names the people), then sends each of them a portal notice in Karakalpak and Uzbek: who asked, what two-factor login is, and how to connect Telegram or set up the code app; the notice opens their profile page (Notifications).
 - At most one reminder per admin in 20 hours; the person pressing the button is never reminded; an admin who has set up either way is never reminded.
 - Team tab: a "Reminded …" pill on the card of an admin who was reminded and still has no second step.
