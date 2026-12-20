@@ -572,7 +572,8 @@ html.qb-aa-standalone header.top { padding-top: env(safe-area-inset-top); }
 .qb-ai-kind label.qb-ai-cb input { margin-top: 4px; }
 .qb-ai-kind label span { display: grid; gap: 2px; }
 .qb-ai-kind label small { font-weight: 400; }
-.qb-ai-tagq .qb-tg-st { font-size: 12px; padding: 1px 8px; }
+.qb-ai-tagq .qb-tg-st, .qb-ai-rateq .qb-tg-st { font-size: 12px; padding: 1px 8px; }
+.qb-ai-rateq small + small { display: block; }
 /* chat with the local AI (bank-ai-chat.js) */
 .qb-ach > summary { display: flex; align-items: baseline; gap: 10px; cursor: pointer; list-style: none; }
 .qb-ach > summary::-webkit-details-marker { display: none; }

@@ -10,7 +10,7 @@ import hashlib, http.server, json, os, shutil, socketserver, subprocess, sys, te
 HERE = os.path.dirname(os.path.abspath(__file__))
 HERE_T = os.path.dirname(os.path.abspath(__file__))
 S = {"hash": None, "claims": 0, "finished": [], "done_cmds": [], "pulled": [], "paused": False, "hours": "", "hello": [], "sent_cmd": False,
-     "slow": False, "stopped": 0, "held": None, "jobs2": None, "live": [], "chat": [], "cmds": [], "unloaded": [], "upd": b"", "num_ctx": None, "tags": None, "tag_done": [], "tag_chat": [], "chatjob": None, "chat_put": [], "chat_body": None}
+     "slow": False, "stopped": 0, "held": None, "jobs2": None, "live": [], "chat": [], "cmds": [], "unloaded": [], "upd": b"", "num_ctx": None, "tags": None, "rates": None, "rate_done": [], "tag_done": [], "tag_chat": [], "chatjob": None, "chat_put": [], "chat_body": None}
 problems = []
 
 
@@ -53,7 +53,9 @@ class Fake(http.server.BaseHTTPRequestHandler):
                 S["stopped"] += 1
             return
         if p == "/api/chat" and body.get("think") is False:
-            S["tag_chat"].append(body); return self.reply({"message": {"content": "TOPIC: 2"}, "eval_count": 3})
+            S["tag_chat"].append(body)
+            if "LEVEL: <1-5>" in body["messages"][0]["content"]: return self.reply({"message": {"content": "**LEVEL:** 4"}, "eval_count": 3})
+            return self.reply({"message": {"content": "TOPIC: 2"}, "eval_count": 3})
         if p == "/api/chat":
             time.sleep(0.3); return self.reply({"message": {"content": "thinking...\nANSWER: B"}, "eval_count": 42})
         if p == "/api/pull": S["pulled"].append(body["model"]); return self.reply({"status": "success"})
@@ -78,6 +80,10 @@ class Fake(http.server.BaseHTTPRequestHandler):
         if name == "qb_tag_claim":
             if S["tags"] is None: return self.reply({"message": "unknown"}, 404)   # portal before sql/160
             j, S["tags"] = S["tags"], []; return self.reply(j)
+        if name == "qb_rate_claim":
+            if S["rates"] is None: return self.reply({"message": "unknown"}, 404)   # portal before sql/170
+            j, S["rates"] = S["rates"], []; return self.reply(j)
+        if name == "qb_rate_finish": S["rate_done"].append(body); return self.reply(True)
         if name == "qb_ai_chat_claim":
             j, S["chatjob"] = S["chatjob"], None; return self.reply({"watch": True, "job": j})
         if name == "qb_ai_chat_put": S["chat_put"].append(body); return self.reply(True)
@@ -154,6 +160,13 @@ time.sleep(4)
 expect([d["p_pick"] for d in S["tag_done"]] == [2] and S["tag_done"][0]["p_job_id"] == 41, f"tag answer {S['tag_done']}")
 expect(S["tag_chat"] and S["tag_chat"][0]["think"] is False and "2. Eq / Quadratic" in S["tag_chat"][0]["messages"][0]["content"], "tag prompt / no thinking")
 expect(not any(f.get("p_job_id") == 41 for f in S["finished"]), "a tag answer went to qb_ai_finish")
+# difficulty (2.9): rating jobs in the short lane, no thinking, the key never asked for, a level 1-5 back
+S["rates"] = [{"job_id": 51, "question_id": 551, "model": "m:1", "subject": "huq", "lang": "kaa", "prompt": "Q?", "options": ["a", "b", "c", "d"], "passage": "Some text."}]
+time.sleep(4)
+expect([d["p_score"] for d in S["rate_done"]] == [4] and S["rate_done"][0]["p_job_id"] == 51, f"rate answer {S['rate_done']}")
+rc = [c for c in S["tag_chat"] if "LEVEL: <1-5>" in c["messages"][0]["content"]]
+expect(rc and rc[0]["think"] is False and "Subject: Law" in rc[0]["messages"][0]["content"] and "Reading text:\nSome text." in rc[0]["messages"][0]["content"], "rate prompt")
+expect(not any(f.get("p_job_id") == 51 for f in S["finished"]) and not any(f.get("p_job_id") == 51 for f in S["tag_done"]), "a rate answer went to the wrong place")
 # chat (2.8): streamed answer written back in pieces, history passed on, done at the end
 S["chatjob"] = {"id": 77, "model": "m:1", "think": False, "messages": [{"role": "user", "content": "Salem"}]}
 time.sleep(5)
@@ -167,15 +180,19 @@ srv.shutdown(); shutil.rmtree(tmp, ignore_errors=True)
 
 # 2.7: what the computer does (setting "mix"), checked on claim_work() alone with pretend claims
 sys.path.insert(0, HERE_T); import importlib; B = importlib.import_module("qb_bridge")
-def run(mix, n, have_tags, have_checks, rounds):
+def run(mix, n, have_tags, have_checks, rounds, have_rates=False):
     seq = []; B.STATE.update(settings={k: v for k, v in (("mix", mix), ("mix_n", n)) if v is not None}, turn=None)
     B.claim_tags = lambda k: (seq.append(("tag", k)) or ([1] * k if have_tags else []))
+    B.claim_rates = lambda k: (seq.append(("rate", k)) or ([1] * k if have_rates else []))
     B.claim_checks = lambda k: (seq.append(("check", k)) or ([1] if have_checks else []))
     for _ in range(rounds): B.claim_work()
     return seq
 expect(run(None, None, True, True, 3) == [("tag", 20), ("check", 1), ("tag", 20)], "both = 20 topics, 1 check, in turn")
 expect(run("both", 5, True, False, 2) == [("tag", 5), ("check", 1), ("tag", 5)], "both, no checks waiting = topics again")
-expect(run("both", 5, False, True, 1) == [("tag", 5), ("check", 30)], "both, no topics waiting = a full batch of checks")
+expect(run("both", 5, False, True, 1) == [("tag", 5), ("rate", 5), ("check", 30)], "both, no short jobs waiting = a full batch of checks")
+expect(run("both", 5, False, True, 2, True) == [("tag", 5), ("rate", 5), ("check", 1)], "both, no topics = ratings in the short lane")
+expect(run("tag", None, False, True, 1, True) == [("tag", 50), ("rate", 50)], "short jobs only: ratings after topics")
+expect(B.rate_pick("LEVEL: 3") == 3 and B.rate_pick("<think>LEVEL: 5</think>\nLEVEL: 2") == 2 and B.rate_pick("level 7") is None and B.rate_pick("4") == 4, "rate_pick")
 expect(run("tag", None, True, True, 2) == [("tag", 50), ("tag", 50)], "only topics")
 expect(run("check", None, True, True, 2) == [("check", 30), ("check", 30)], "only checks")
-print("\n".join(problems) if problems else "PASS  bridge: setup, heartbeat, command, jobs, pause, hours, stop at once, taken back, live view, working memory, free memory, update, topic tagging, mix, chat"); sys.exit(1 if problems else 0)
+print("\n".join(problems) if problems else "PASS  bridge: setup, heartbeat, command, jobs, pause, hours, stop at once, taken back, live view, working memory, free memory, update, topic tagging, difficulty, mix, chat"); sys.exit(1 if problems else 0)

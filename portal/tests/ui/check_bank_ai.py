@@ -64,6 +64,10 @@ window.__RPCFN = {
   qb_tag_stats: () => window.__ROLE === 'admin' ? [{ subject: 'ma', total: 300, auto: 20, ai: 40, ok: 0, waiting: 200, failed: 1, on_: !!window.__TAGON, model: 'qwen3.5:9b' }] : null,
   qb_tag_add: (a) => ({ auto: 2, queued: a.p_n || 99, left: 0, model: 'qwen3.5:9b' }),
   qb_tag_pause: (a) => { window.__TAGON = a.p_on; return a.p_on; },
+  qb_rate_stats: () => window.__ROLE === 'admin' ? [{ subject: 'ma', total: 300, rule: 250, ai: 40, better: 10, waiting: 120, failed: 2, easy: 12, medium: 20, hard: 8, on_: !!window.__RATEON, model: 'qwen3.5:9b' }] : null,
+  qb_rate_add: (a) => ({ queued: a.p_n || 99, left: 7, model: 'qwen3.5:9b' }),
+  qb_rate_pause: (a) => { window.__RATEON = a.p_on; return a.p_on; },
+  qb_rate_clear: () => 120,
   qb_tag_clear: () => 200,
   qb_ai_chat_list: () => (window.__CHAT = window.__CHAT || []),
   qb_ai_chat_send: (a) => { const c = window.__CHAT = window.__CHAT || []; c.push({ id: c.length + 1, role: 'user', content: a.p_text, status: 'done' });
@@ -273,6 +277,17 @@ with sync_playwright() as pw:
             expect(p.locator('dialog.qb-dlg .qb-ai-only-check').first.is_hidden() and p.locator('dialog.qb-dlg .qb-ai-only-tag').is_visible(), f'{L}: tag fields shown, check fields hidden')
             p.check('dialog.qb-dlg input[name=sj][value=fiz]'); p.select_option('dialog.qb-dlg select[name=tn]', '1000'); dlg_ok(p)
             expect(calls(p, 'qb_tag_add')[-2:] == [{'p_subject': 'ma', 'p_n': 500}, {'p_subject': 'fiz', 'p_n': 500}] and len(calls(p, 'qb_ai_queue')) == n0, f'{L}: tag work added {calls(p, "qb_tag_add")[-2:]}')
+            # difficulty rating (sql/170): its own row in the queue card and a third kind in "Add work"
+            expect(p.locator('.qb-ai-rateq').count() == 1 and '50 / 300' in p.inner_text('.qb-ai-rateq') and '30%' in p.inner_text('.qb-ai-rateq'), f'{L}: difficulty row in the queue')
+            js_click(p, '#aiRateOn'); p.wait_for_timeout(250)
+            expect(calls(p, 'qb_rate_pause')[-1:] == [{'p_on': True}], f'{L}: rating on from the AI tab')
+            js_click(p, '#aiRateClr'); p.wait_for_timeout(200); js_click(p, 'dialog.ask button[value="1"]'); p.wait_for_timeout(250)
+            expect(calls(p, 'qb_rate_clear') == [{}], f'{L}: clear the rating queue')
+            js_click(p, '#aiAddQ'); p.wait_for_timeout(200)
+            p.check('dialog.qb-dlg input[name=kind][value=rate]'); p.wait_for_timeout(100)
+            expect(p.locator('dialog.qb-dlg .qb-ai-only-raten').is_visible() and p.locator('dialog.qb-dlg .qb-ai-only-tagn').is_hidden() and p.locator('dialog.qb-dlg .qb-ai-only-check').first.is_hidden(), f'{L}: rate fields shown')
+            p.select_option('dialog.qb-dlg select[name=tn]', '200'); dlg_ok(p)
+            expect(calls(p, 'qb_rate_add')[-1:] == [{'p_subject': 'ma', 'p_n': 200}] and calls(p, 'qb_rate_pause')[-1:] == [{'p_on': True}] and len(calls(p, 'qb_ai_queue')) == n0, f'{L}: rating work added {calls(p, "qb_rate_add")[-1:]}')
             js_click(p, '[data-qa=none]'); p.wait_for_timeout(200); dlg_ok(p)
             expect(calls(p, 'qb_ai_retry')[-1:] == [{'p_kind': 'none', 'p_model': 'sample-model:9b', 'p_max_tokens': 20000}], f'{L}: retry {calls(p, "qb_ai_retry")[-1:]}')
             js_click(p, '[data-qa=cancel]'); p.wait_for_timeout(200); js_click(p, 'dialog.ask button[value="1"]'); p.wait_for_timeout(250)
