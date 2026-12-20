@@ -90,7 +90,7 @@ for i in 1 2; do $P -d kq_test -f "$SQL/80-tests-english-term2.sql" >/dev/null |
 $P -d kq_test -c "create table if not exists public.telegram_links (profile_id uuid primary key, chat_id bigint not null unique, username text, linked_at timestamptz not null default now())" >/dev/null
 for i in 1 2; do $P -d kq_test -f "$SQL/82-absence.sql" >/dev/null || { echo "FAILED in 82-absence.sql (run $i)"; exit 1; }; done
 echo "SQL files: all ran (06+ twice) without errors"
-for f in "$HERE"/rls/*.sql; do case "$(basename "$f")" in 45-letters*|51-letters*|53-*|54-*|56-*|57-*|58-*|62-*|63-*|93-*|94-*|95-*|96-*|100-*|101-*|102-*|103-*|104-*|105-*|106-*|109-*) continue;; esac; $P -d kq_test -At -f "$f" 2>&1 | grep -E "PASS|FAIL|ERROR" | sed "s/^.*\(PASS\|FAIL\|ERROR\)/\1/"; done
+for f in "$HERE"/rls/*.sql; do case "$(basename "$f")" in 45-letters*|51-letters*|53-*|54-*|56-*|57-*|58-*|62-*|63-*|93-*|94-*|95-*|96-*|100-*|101-*|102-*|103-*|104-*|105-*|106-*|109-*|147-*) continue;; esac; $P -d kq_test -At -f "$f" 2>&1 | grep -E "PASS|FAIL|ERROR" | sed "s/^.*\(PASS\|FAIL\|ERROR\)/\1/"; done
 # 93 (student portfolio) needs 06, 42, 64, the notifications table and hand-made tables (stand-ins below): on its own copy
 $P -d postgres -c "drop database if exists kq_port" -c "create database kq_port template kq_test" >/dev/null
 $P -d kq_port -c "create table if not exists public.files (id uuid primary key default gen_random_uuid(), visibility text not null, key text not null, name text not null, mime text not null, size bigint, purpose text not null, status text not null, owner_id uuid not null, created_at timestamptz not null default now())" \
@@ -211,5 +211,15 @@ print('select x || chr(9) || public.norm_name(x) from unnest(array[' + ','.join(
 PY
 $P -d kq_imp -At -f /tmp/kq-names.sql > /tmp/kq-names.txt
 node "$HERE/norm_check.js" /tmp/kq-names.txt
+# 147 (parent accounts) needs 06, 82, 86 and pgcrypto under "extensions" (as in Supabase): on its own copy of kq_port
+$P -d postgres -c "drop database if exists kq_par" -c "create database kq_par template kq_port" >/dev/null
+$P -d kq_par -c "alter table public.teachers add column if not exists head_classes text[], add column if not exists task_level text" \
+  -c "create schema if not exists extensions" -c "create extension if not exists pgcrypto" \
+  -c "create or replace function extensions.gen_random_bytes(int) returns bytea language sql as 'select public.gen_random_bytes(\$1)'" \
+  -c "create or replace function extensions.digest(bytea, text) returns bytea language sql as 'select public.digest(\$1, \$2)'" \
+  -c "create or replace function public.reg_notify_admins(p_kind text, p_title text, p_body text, p_link text) returns void language sql as 'select null'" >/dev/null
+$P -d kq_par -f "$SQL/86-journal.sql" >/dev/null
+for i in 1 2; do $P -d kq_par -f "$SQL/147-parents.sql" >/dev/null || { echo "FAILED in 147-parents.sql (run $i)"; exit 1; }; done
+$P -d kq_par -At -f "$HERE/rls/147-parents.sql" 2>&1 | grep -E "PASS|FAIL|ERROR" | sed "s/^.*\(PASS\|FAIL\|ERROR\)/\1/"
 # Pages: 4 languages, phone and desktop width, admin and teacher (needs Playwright + Chrome)
 python3 "$HERE/ui/check_pages.py" /tmp/kq-shots

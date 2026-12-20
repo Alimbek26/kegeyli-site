@@ -414,6 +414,61 @@ with sync_playwright() as pw:
     ctx, p, errs = open_page(br, 'library.html', 'kaa', 'student', 1190)
     if p.evaluate('(window.__RPC || []).some(x => x.name === "menu_counts")'): problems.append('menu numbers: asked for a student')
     ctx.close()
+    # Dashboard: "Waiting for you" = the menu numbers as one list at the top; nothing waiting = one quiet line
+    for width, role in ((1280, 'admin'), (360, 'teacher')):
+        ctx, p, errs = open_page(br, 'dashboard.html', 'en', role, width)
+        if p.is_visible('#waitCard') and p.evaluate('document.querySelectorAll("#waitCard .dwt-list li").length'): problems.append(f'waiting card {width}: rows without waiting work')
+        p.evaluate(N0); p.evaluate('menuCounts()'); p.wait_for_timeout(400)
+        rows = p.evaluate('[...document.querySelectorAll("#waitCard .dwt-list a")].map(a => [a.getAttribute("href"), a.querySelector(".dwt-n").textContent])')
+        if rows != [['absence-desk.html', '3'], ['reports.html', '2'], ['cert-desk.html', '1'], ['tests.html', '99+']]: problems.append(f'waiting card {width} {role}: {rows}')
+        top = p.evaluate('[...document.querySelectorAll("main.lift > :not([hidden])")].map(e => e.id || e.className)[0]')
+        if top != 'waitCard': problems.append(f'waiting card {width}: not first on the dashboard ({top})')
+        p.screenshot(path=f'{OUT}/dashboard-waiting-{width}.png')
+        p.evaluate('window.__MN = {}; menuCounts()'); p.wait_for_timeout(400)
+        if not p.query_selector('#waitCard.dwt-none') or p.query_selector('#waitCard .dwt-list'): problems.append(f'waiting card {width}: did not empty when the work was done')
+        check(p, errs, f'waiting card {width}'); ctx.close()
+    ctx, p, errs = open_page(br, 'dashboard.html', 'kaa', 'student', 1280)
+    if p.is_visible('#waitCard'): problems.append('waiting card: shown to a student')
+    check(p, errs, 'dashboard student'); ctx.close()
+    # Sidebar search box opens the same search as Ctrl K
+    ctx, p, errs = open_page(br, 'students.html', 'uz', 'teacher', 1280)
+    if not p.is_visible('aside.side .sd-search'): problems.append('sidebar search: no box')
+    else:
+        p.click('aside.side .sd-search'); p.wait_for_timeout(200)
+        if not p.query_selector('dialog.gs[open]'): problems.append('sidebar search: the search did not open')
+        p.screenshot(path=f'{OUT}/sidebar-search.png')
+    check(p, errs, 'sidebar search'); ctx.close()
+    # Parent page (sql/147): switched off = a short note; ?preview=1 = the page with a pretend child
+    ctx, p, errs = open_page(br, 'parent.html', 'kaa', 'parent', 1280)
+    if 'par_off' in p.evaluate('document.body.innerText') or not p.query_selector('.par-msg'): problems.append('parent page: no "not open yet" note while off')
+    check(p, errs, 'parent page off'); ctx.close()
+    PAR = """window.__RPCFN = Object.assign(window.__RPCFN || {}, {
+      parent_children: () => [{student_id: 's1', full_name: 'Sınaqov Bir', class_name: '7-A'}, {student_id: 's2', full_name: 'Sınaqova Eki', class_name: '9-B'}],
+      parent_grades: () => [{date: '2026-12-18', subject: 'Matematika', grade: '9', max_score: 10, absent: false, excused: false}, {date: '2026-12-17', subject: 'Matematika', grade: '7', max_score: 10},
+        {date: '2026-12-16', subject: 'Fizika', grade: '40', max_score: 50, type_name: 'BSB'}, {date: '2026-12-15', subject: 'Fizika', grade: null, max_score: 10, absent: true, excused: true}],
+      parent_homework: () => [{date: '2026-12-18', subject: 'Matematika', homework: '§12, 3-shınıǵıw'}]});"""
+    for width, lang in ((1280, 'kaa'), (360, 'ru')):
+        ctx, p, errs = open_page(br, 'parent.html?preview=1', lang, 'parent', width)
+        p.evaluate(PAR); p.evaluate('start()'); p.wait_for_timeout(400)
+        if p.evaluate('document.querySelectorAll(".par-kids [data-kid]").length') != 2: problems.append(f'parent page {width}: children tabs missing')
+        if p.evaluate('document.querySelectorAll(".par-subj > li").length') != 2: problems.append(f'parent page {width}: subjects missing')
+        if p.evaluate('document.querySelector(".par-subj .par-avg")?.textContent') != '8': problems.append(f'parent page {width}: wrong average')
+        if not p.query_selector('.par-pv'): problems.append(f'parent page {width}: no preview banner')
+        p.screenshot(path=f'{OUT}/parent-{width}.png', full_page=True)
+        check(p, errs, f'parent page {width}'); ctx.close()
+    ctx, p, errs = open_page(br, 'parent.html?preview=1', 'en', 'teacher', 1280)
+    if not p.query_selector('.par-msg') or p.query_selector('#parC'): problems.append('parent page: a staff account was offered the code box')
+    check(p, errs, 'parent page staff'); ctx.close()
+    # Student page card "Parent account" (preview): code, print button
+    ctx, p, errs = open_page(br, 'student.html?id=00000000-0000-0000-0000-000000000001&preview=1', 'en', 'admin', 1280)
+    p.evaluate("window.__RPCFN = Object.assign(window.__RPCFN || {}, {parent_links_list: () => [{parent_id: 'p1', parent_name: 'Sınaq Ata', created_at: '2026-12-19T10:00:00Z'}], parent_code_make: () => 'ABCDE-FGHJK'}); document.querySelector('[data-tab=future]').click(); document.querySelector('[data-tab=overview]').click()")
+    p.wait_for_timeout(400)
+    if not p.query_selector('.par-st'): problems.append('student page: no parent card in preview')
+    else:
+        p.click('.par-st [data-par=make]'); p.wait_for_timeout(400)
+        if p.evaluate('document.querySelector(".par-st .par-big")?.textContent') != 'ABCDE-FGHJK': problems.append('student page: the code is not shown')
+        p.query_selector('.par-st').screenshot(path=f'{OUT}/student-parent-card.png')
+    check(p, errs, 'student parent card'); ctx.close()
     # The avatar menu has the same look on pages that do not load community.css (no square button border)
     ctx, p, errs = open_page(br, 'teachers.html', 'kaa', 'admin', 1280)
     if p.evaluate('getComputedStyle(document.querySelector(".avatar-btn")).borderTopWidth') != '0px': problems.append('avatar button has a border on teachers.html')

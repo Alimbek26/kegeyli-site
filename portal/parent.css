@@ -1,0 +1,47 @@
+/* Parent accounts (parent.html, parent.js; student page card parent-staff.js). Prefix par-. */
+.par-page { max-width: 980px; margin: 0 auto; padding: 22px 16px 60px; display: grid; gap: 16px; }
+.par-hero h1 { font-family: "Inter Tight", Inter, sans-serif; font-size: clamp(26px, 4vw, 36px); margin: 4px 0 6px; }
+.par-hero p { color: var(--soft); max-width: 60ch; margin: 0; }
+.par-steps { list-style: none; padding: 0; margin: 14px 0 0; display: grid; gap: 8px; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+.par-steps li { display: flex; gap: 10px; align-items: center; padding: 10px 12px; border-radius: 12px; background: var(--card); border: 1px solid var(--line); font-weight: 600; }
+.par-steps b { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; background: #f2b230; color: #0e1b24; flex: none; }
+.par-auth, .par-code { max-width: 460px; }
+.par-auth form, .par-code form { display: grid; gap: 10px; margin-top: 10px; }
+.par-code form.par-row { grid-template-columns: 1fr auto; align-items: end; }
+.par-f { display: grid; gap: 4px; font-weight: 600; font-size: 14px; }
+.par-f input { font: inherit; }
+#fC { font-family: ui-monospace, Menlo, monospace; letter-spacing: .08em; text-transform: uppercase; }
+.par-mode { display: flex; gap: 6px; margin-bottom: 4px; }
+.par-note { background: light-dark(#fff8e6, #2a2410); border-radius: 10px; padding: 10px 12px; }
+.par-small { font-size: 13px; }
+.par-pv { margin: 0; padding: 8px 12px; border-radius: 10px; background: light-dark(#fff3d6, #33290f); color: light-dark(#8a5a00, #f2c766); font-weight: 600; font-size: 13.5px; display: flex; gap: 6px; align-items: center; }
+.par-msg { text-align: center; padding: 34px 20px; display: grid; justify-items: center; gap: 10px; }
+.par-msg svg { color: var(--soft); }
+.par-kids { display: flex; flex-wrap: wrap; gap: 6px; }
+.par-head { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; }
+.par-head h1 { font-family: "Inter Tight", Inter, sans-serif; font-size: 26px; margin: 0; }
+.par-head .btn { margin-left: auto; }
+.par-cls { display: inline-flex; gap: 6px; align-items: center; color: var(--soft); font-weight: 600; }
+.par-grid { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); align-items: start; }
+.par-subj, .par-hw { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.par-subj li { padding-bottom: 10px; border-bottom: 1px solid var(--line); display: grid; gap: 6px; }
+.par-subj li:last-child { border-bottom: 0; padding-bottom: 0; }
+.par-s1 { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.par-marks { display: flex; flex-wrap: wrap; gap: 4px; }
+.par-m, .par-avg { min-width: 30px; height: 28px; padding: 0 6px; border-radius: 8px; display: inline-grid; grid-auto-flow: column; place-items: center; font-weight: 700; font-size: 14px; }
+.par-avg { font-size: 13px; border: 1px solid currentColor; }
+.par-m small { font-size: 10px; opacity: .7; }
+.par-hi { background: light-dark(#e3f4e6, #163323); color: light-dark(#1b6b2c, #8ee0a3); }
+.par-mid { background: light-dark(#fff3d6, #33290f); color: light-dark(#8a5a00, #f2c766); }
+.par-lo { background: light-dark(#fde6e4, #3a1916); color: light-dark(#a32c22, #f3a39b); }
+.par-avg.par-hi, .par-avg.par-mid, .par-avg.par-lo { background: transparent; }
+.par-hw li { display: grid; gap: 2px; padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+.par-hw li:last-child { border-bottom: 0; }
+.par-src { margin: 0; }
+.par-tab { width: 100%; border-collapse: collapse; }
+.par-tab td { padding: 8px 6px; border-bottom: 1px solid var(--line); }
+/* student page card */
+.par-st .par-codebox { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 10px 0; }
+.par-st code.par-big { font: 700 22px ui-monospace, Menlo, monospace; letter-spacing: .12em; padding: 8px 14px; border-radius: 10px; background: light-dark(#fff8e6, #2a2410); border: 1px dashed #f2b230; }
+.par-st ul { list-style: none; padding: 0; margin: 8px 0 0; display: grid; gap: 6px; }
+.par-st li { display: flex; align-items: center; gap: 8px; justify-content: space-between; }
