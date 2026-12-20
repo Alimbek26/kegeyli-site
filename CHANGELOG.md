@@ -2,6 +2,14 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-20 (48): Question bank — difficulty levels (step 1)
+**Live since 20 Dec 2026** (`portal/sql/160-qb-difficulty.sql` was run; the owner approved the new columns).
+- Every bank question now has a level: `difficulty` 1 easy / 2 medium / 3 hard, and `diff_by` = where it came from (`rule` now; later `claude`, `data` from scanned answers, `teacher`).
+- First guess (`qb_diff_score`): lists of statements, matching options, long text, "which is NOT", long options, many numbers, a picture or reading text. Inside each subject the lowest 30 % are easy and the highest 20 % hard (`qb_diff_refresh`, pg_cron `qb-diff-refresh` Sun 03:40 Tashkent; it never touches levels from claude/data/teacher). New questions get a rough level at once (trigger `qb_diff_new`).
+- The guess works well for Law and History (statement lists, matching); for Maths and Physics it is weak, because a short problem can be hard. Step 2 (real answers from scanned sheets) will correct it.
+- Nothing on the pages yet; the test builder does not use the level yet (step 3).
+- **How to check:** SQL Editor: `select t.subject, q.difficulty, count(*) from qb_questions q join qb_topics t on t.id = q.topic_id where q.status <> 'out' group by 1, 2 order by 1, 2;` shows about 30 / 50 / 20 % per subject.
+
 ## 2026-12-20 (47): Leftovers removed from the portal
 **Live since 20 Dec 2026** (no SQL, nothing deleted from the database; the owner approved merging).
 - Step 4 of the portal plan. Page code of features that had been switched off for good is gone: the old university applications tracker (admin tab "Applications", its dialog, the student dashboard card, the "Apps" column), the SAT / IELTS tiles and fields (dashboard, People table, edit dialog), the admin "Overview" tab, and the login-page line about applications. Switches `applications`, `scores`, `overview` and `storage` left `FEATURES`.
