@@ -2,12 +2,22 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-20 (47): Leftovers removed from the portal
+**Live since 20 Dec 2026** (no SQL, nothing deleted from the database; the owner approved merging).
+- Step 4 of the portal plan. Page code of features that had been switched off for good is gone: the old university applications tracker (admin tab "Applications", its dialog, the student dashboard card, the "Apps" column), the SAT / IELTS tiles and fields (dashboard, People table, edit dialog), the admin "Overview" tab, and the login-page line about applications. Switches `applications`, `scores`, `overview` and `storage` left `FEATURES`.
+- The admin page now opens on People; the People tab still shows the number of accounts waiting for approval (`renderPendingDot` in admin.js).
+- Kept on purpose: the Lessons library (`FEATURES.lessons`, off), `storage.html` (12 lines that send old links and bookmarks to Control panel → Storage), and the database tables (`applications`, `profiles.sat_score`/`ielts_score`): the data is still there. The university tracker (Universities) replaced the old applications tracker; certificates replaced the score fields.
+- Files: `portal/admin.html`, `admin.js`, `dashboard.html`, `dashboard.js`, `index.html`, `login.js`, `config.js`, `style.css`; `?v=` bumped on every portal page.
+- **How to check:** Admin panel opens on People with no Overview or Applications tab; editing a person shows name, class and role only; the dashboard and login page look as before.
+  Test: `python3 portal/tests/ui/check_pages.py`.
+
 ## 2026-12-20 (46): Question bank: every test place linked to its topics (data only)
 **Live since 20 Dec 2026** (no code, no new SQL file; rows loaded from the SQL Editor).
 - The owner asked Claude to do the matching himself because teachers cannot: all 323 places of 9 subjects (Maths, Physics, Chemistry, Biology, English, History, Mother tongue, Russian, Law) are linked to their topics (1,205 links) and marked confirmed. The 140 Maths proposals were confirmed too.
 - Gaps filled with new topics written for this school (source `kegeyliqm` in `qb_curriculum`): Maths section "Statistics, probability and units" (6 topics, for M3 and M4) and a Law tree (13 sections, 49 topics; the source list had no Law).
 - Teachers can still change any link on Topics → Test places (× / Add topic).
 - **How to check:** Question bank → Topics → any subject → "Test places": no place says "No topic linked yet" and no dashed proposals are left.
+
 
 ## 2026-12-20 (45): Question bank: test places linked to topics (Topics step 2)
 **Live since 20 Dec 2026** (sql/159 run; 140 Maths proposals loaded for 38 places, waiting for the Maths teacher).
@@ -17,6 +27,7 @@ Newest first. Each entry: what changed, and how to check it yourself.
 - Files: `portal/sql/159-qb-topic-links.sql` (table `qb_topic_mz`, no grants, trigger `qb_topic_mz_guard` = same subject; `qb_mz_links`, `qb_mz_places`, `qb_mz_link_set`, `qb_mz_link_confirm`; replaces nothing), `bank-topics.js` (`placesView`, `addDlg`, tags in `tree`), `bank-i18n.js` (`qb_mz_*`), `bank.css` (`.qb-mz-tag`, `.qb-mz-p*`, `.qb-mz-c`, `.qb-mz-pick`), versions in bank.html.
 - **How to check:** Question bank → Topics → Maths → "Test places": B12 shows "Kvadrat tenglamalar" and "Viyet teoremasi" as proposals; press Confirm: they turn solid. Back on "Topics" the two topics carry the tag B12.
   Test: `python3 portal/tests/ui/check_bank_topics.py`.
+
 
 ## 2026-12-20 (44): Question bank: "Topics" tab (list of curriculum topics, step 1)
 **Live since 20 Dec 2026** (sql/158 run; 1,265 topic names loaded for 9 subjects and checked against the source list).

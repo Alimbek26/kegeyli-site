@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap&subset=cyrillic,latin-ext" rel="stylesheet">
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('kq-theme')||''}catch(e){}</script>
-<link rel="stylesheet" href="style.css?v=20261220ng">
+<link rel="stylesheet" href="style.css?v=20261220lc">
 <link rel="stylesheet" href="learn.css?v=20261220pa">
 <link rel="stylesheet" href="community.css?v=20261220ds">
 <link rel="stylesheet" href="events.css?v=20261220pa">
@@ -31,39 +31,13 @@
 </header>
 <main class="plain">
 <nav class="subtabs" id="tabs" aria-label="Admin">
-<a href="#overview" data-tab="overview"><span data-icon="chart" data-size="17"></span> <span data-i18n="overview">Overview</span></a>
 <a href="#announcements" data-tab="announcements"><span data-icon="megaphone" data-size="17"></span> <span data-i18n="announcements">Announcements</span></a>
 <a href="#students" data-tab="students"><span data-icon="users" data-size="17"></span> <span data-i18n="people">People</span> <b class="count-dot" id="pendingDot" hidden></b></a>
 <a href="#join" data-tab="join" hidden><span data-icon="check" data-size="17"></span> <span data-i18n="aj_tab">Who has joined</span></a>
 <a href="#use" data-tab="use"><span data-icon="chart" data-size="17"></span> <span data-i18n="au_tab">Page use</span></a>
 <a href="#comments" data-tab="comments"><span data-icon="chat" data-size="17"></span> <span data-i18n="site_comments">Comments</span> <b class="count-dot" id="commentDot" hidden></b></a>
 <a href="#reports" data-tab="reports"><span data-icon="flag" data-size="17"></span> <span data-i18n="reports">Reports</span> <b class="count-dot" id="reportDot" hidden></b></a>
-<a href="#applications" data-tab="applications"><span data-icon="grad" data-size="17"></span> <span data-i18n="applications">Applications</span></a>
 </nav>
-<!-- ===== Overview ===== -->
-<section data-panel="overview">
-<div style="margin-bottom:20px">
-<div class="muted small" id="greet" style="font-weight:600"></div>
-<h1 style="font-size:clamp(22px,3vw,30px)" data-i18n="overview">Overview</h1>
-</div>
-<a class="card quiz-banner" id="pendingBanner" href="#students" hidden></a>
-<div class="grid cols-4 mt" id="ovStats">
-<div class="card skel"></div><div class="card skel"></div><div class="card skel"></div><div class="card skel"></div>
-</div>
-<div class="grid cols-main mt">
-<div class="card">
-<div class="card-h"><h2><span class="ic" data-icon="clock"></span> <span data-i18n="upcoming_dl">Upcoming deadlines</span></h2>
-<span class="muted small" data-i18n="next_30_note"></span></div>
-<ul class="dl-list" id="ovDeadlines"></ul>
-</div>
-<div class="card">
-<div class="card-h"><h2><span class="ic" data-icon="chart"></span> <span data-i18n="app_status">Application status</span></h2></div>
-<div id="ovBars"></div>
-<div class="card-h mt" style="margin-bottom:10px"><h2><span class="ic" data-icon="megaphone"></span> <span data-i18n="latest_ann">Latest announcement</span></h2></div>
-<div id="ovAnn"></div>
-</div>
-</div>
-</section>
 <!-- ===== Announcements ===== -->
 <section data-panel="announcements" hidden>
 <div class="grid cols-main">
@@ -112,7 +86,7 @@
 <p class="muted small" style="margin-top:-6px"><span data-i18n="people_note"></span> <b id="teacherNote" data-i18n="only_admin_edit" hidden></b></p>
 <div class="table-wrap">
 <table>
-<thead><tr><th data-i18n="th_name">Name</th><th data-i18n="class">Class</th><th class="col-score">SAT</th><th class="col-score">IELTS</th><th class="col-apps" data-i18n="th_apps">Apps</th><th data-i18n="th_role">Role</th><th></th></tr></thead>
+<thead><tr><th data-i18n="th_name">Name</th><th data-i18n="class">Class</th><th data-i18n="th_role">Role</th><th></th></tr></thead>
 <tbody id="studentRows"></tbody>
 </table>
 </div>
@@ -144,22 +118,6 @@
 <div class="grid" id="reportList"></div>
 </div>
 </section>
-<!-- ===== Applications ===== -->
-<section data-panel="applications" hidden>
-<div class="card">
-<div class="card-h">
-<h2><span class="ic" data-icon="grad"></span> <span data-i18n="uni_apps">University applications</span></h2>
-<button class="btn" id="newAppBtn"><span data-icon="plus" data-size="17"></span> <span data-i18n="add_app">Add application</span></button>
-</div>
-<div class="filters" id="statusChips" style="margin-bottom:14px"></div>
-<div class="table-wrap">
-<table>
-<thead><tr><th data-i18n="student">Student</th><th data-i18n="university">University</th><th data-i18n="deadline">Deadline</th><th data-i18n="status">Status</th><th></th></tr></thead>
-<tbody id="appRows"></tbody>
-</table>
-</div>
-</div>
-</section>
 </main>
 <!-- Edit person dialog -->
 <dialog id="personDlg">
@@ -169,8 +127,6 @@
 <div class="full"><label for="pName" data-i18n="full_name">Full name</label><input id="pName"></div>
 <div><label for="pClass" data-i18n="class">Class</label><input id="pClass" placeholder="11-A"></div>
 <div><label for="pRole" data-i18n="role">Role</label><select id="pRole"></select></div>
-<div class="col-score"><label for="pSat" data-i18n="sat_score">SAT score</label><input id="pSat" type="number" min="400" max="1600" step="10"></div>
-<div class="col-score"><label for="pIelts" data-i18n="ielts_band">IELTS band</label><input id="pIelts" type="number" min="0" max="9" step="0.5"></div>
 </div>
 <div class="pr-acc" id="pAcc" hidden></div>
 <div id="pReset"><button type="button" class="btn sm ghost" id="pResetBtn"><span data-icon="lock" data-size="15"></span> <span data-i18n="pr_ad_reset">Reset password</span></button>
@@ -181,33 +137,14 @@
 </div>
 </form>
 </dialog>
-<!-- Add / edit application dialog -->
-<dialog id="appDlg">
-<form method="dialog" id="appForm">
-<h2 id="appDlgTitle"></h2>
-<div class="fgrid">
-<div class="full"><label for="appStudent" data-i18n="student">Student</label><select id="appStudent" required></select></div>
-<div class="full"><label for="appUni" data-i18n="university">University</label><input id="appUni" required data-i18n-ph="uni_ph"></div>
-<div><label for="appCountry" data-i18n="country">Country</label><input id="appCountry"></div>
-<div><label for="appProgram" data-i18n="program">Program</label><input id="appProgram"></div>
-<div><label for="appDeadline" data-i18n="deadline">Deadline</label><input id="appDeadline" type="date"></div>
-<div><label for="appStatus" data-i18n="status">Status</label><select id="appStatus"></select></div>
-<div class="full"><label for="appNotes" data-i18n="notes_student">Notes for the student</label><input id="appNotes" data-i18n-ph="notes_ph"></div>
-</div>
-<div class="dlg-actions">
-<button class="btn ghost" value="cancel" formnovalidate data-i18n="cancel">Cancel</button>
-<button class="btn" value="save" data-i18n="save">Save</button>
-</div>
-</form>
-</dialog>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0"></script>
 <script src="i18n.js?v=20261220hb"></script>
 <script src="admin-join-i18n.js?v=20261216aj"></script>
-<script src="config.js?v=20261220ng"></script>
+<script src="config.js?v=20261220lc"></script>
 <script src="qr.js?v=20261216aj"></script>
 <script src="admin-join.js?v=20261216aj"></script>
 <script src="admin-use.js?v=20261220mn"></script>
-<script src="admin.js?v=20261220mn"></script>
+<script src="admin.js?v=20261220lc"></script>
 <script src="events-admin.js?v=20261209d"></script>
 </body>
 </html>

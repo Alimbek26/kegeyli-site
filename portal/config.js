@@ -844,10 +844,7 @@ const localDay = (addDays = 0) => { const d = new Date(); d.setDate(d.getDate() 
 /* ---------- Features switched on/off (hidden, not deleted: set to true to bring back) ---------- */
 const FEATURES = {
   universities: true,    // university applications tracker (sql/27, universities.html)
-  applications: false,   // university application tracker (dashboard + admin tab)
-  scores: false,         // SAT / IELTS tiles on the student dashboard
-  overview: false,       // admin "Overview" statistics page
-  lessons: false,        // lesson library
+  lessons: false,        // lesson library (kept on purpose; 20 Dec 2026 removed the old applications tracker, SAT/IELTS tiles, admin Overview and the storage switch)
   forum: true,           // school discussion forum
   chat: true,            // student chat (sql/40, chat.html)
   library: true,         // school library (sql/42, library.html)
@@ -864,7 +861,6 @@ const FEATURES = {
   journal: true,         // copy of the PIIMA journal: grades, NB, topics, gaps (sql/86, journal.html)
   portfolio: true,       // student portfolio with PDF export (sql/93, portfolio.html)
   control: true,         // control panel: lights for website, backup, storage, server, jobs, Telegram, journal (sql/150, control.html; admins only)
-  storage: true,         // storage dashboard: how full GitHub, Supabase, R2 and the Oracle server are (sql/145, storage.html; admins only)
   students: true,        // school records: student database (staff only) — needs sql/06
   parents: true,         // parent accounts: own children's grades + homework (sql/147, parent.html; preview with ?preview=1). Also parent_settings.on in the database
   personal_data: false   // date of birth, phones, address, parents: OFF until the director approves the consent text

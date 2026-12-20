@@ -342,7 +342,7 @@ This repository is big (650+ files), so read the map before searching files. It 
   `Agent:`, CHANGELOG entries "(agent)"); its rules are `_src/agents/site-fixer.md` (owner chose full hands off; keep
   the limits there). Things it must not do alone go to an issue labelled `needs-owner`.
 - **Storage dashboard** (19 Dec 2026, admins only; since sql/153 the Storage tab of control.html, storage.html only redirects): portal `storage.html`/`storage.js` (labels `storage-i18n.js` prefix `sm_`, `sm_title` in i18n.js; styles `storage.css` prefix `smd-`;
-  switch `FEATURES.storage`), database `portal/sql/145-storage-dashboard.sql` (`sd_snapshots`/`sd_settings` no grants; page reads only `sd_home(days)`). Edge Function
+  no switch since 20 Dec 2026), database `portal/sql/145-storage-dashboard.sql` (`sd_snapshots`/`sd_settings` no grants; page reads only `sd_home(days)`). Edge Function
   `portal/functions/storage-monitor` (verify_jwt OFF, own check: header X-Storage-Cron = `cron_secrets.storage` or an admin token) collects github / supabase / r2 hourly
   (pg_cron `storage-collect`); the Oracle server pushes itself through `sd_oracle_push(key, data)` from `_src/tools/oracle-agent/kq_agent.py` (key made by `sd_oracle_new_key`,
   only sha256 stored; allowed fields listed in the function). Free limits live in `sd_settings.limits`: check them yearly. The `sd_` label prefix is taken (student documents): labels use `sm_`.
