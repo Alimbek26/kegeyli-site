@@ -67,7 +67,9 @@ window.__RPCFN = {
   qb_tag_clear: () => 200,
   qb_ai_chat_list: () => (window.__CHAT = window.__CHAT || []),
   qb_ai_chat_send: (a) => { const c = window.__CHAT = window.__CHAT || []; c.push({ id: c.length + 1, role: 'user', content: a.p_text, status: 'done' });
-    c.push({ id: c.length + 1, role: 'assistant', content: 'Salem! <b>hi</b>', model: a.p_model, think: a.p_think, status: 'done', seconds: 4 }); return c.length; },
+    c.push({ id: c.length + 1, role: 'assistant', content: 'Salem! <b>hi</b> see #4021\\n[[do tag_add fiz 500]]\\n[[do rm_rf all]]', model: a.p_model, think: a.p_think, status: 'done', seconds: 4 }); return c.length; },
+  qb_one: (a) => [{ id: a.p_id, subject: 'ma', lang: 'uz', place: 'Sample place', pos: 3, level: 'b', prompt: 'Invented question <i>x</i>?', options: ['1', '2', '3', '4'], answer: 1, status: 'fix', note: null, topic: 'Sample topic', image: null }],
+  qb_set: () => null,
   qb_ai_chat_stop: () => 0, qb_ai_chat_clear: () => { window.__CHAT = []; return 2; },
   qb_ai_queue: () => 250, qb_ai_auto_set: (a) => ({ model: a.p_model, tokens: a.p_tokens }), qb_ai_digest_set: (a) => a.p_on, qb_ai_watch_set: (a) => a.p_on, qb_ai_retry_set: (a) => a.p_on, qb_ai_judge_set: (a) => ({ model: a.p_model, tokens: a.p_tokens, queued: a.p_backlog ? 7 : 0 }), qb_ai_retry: () => 6, qb_ai_cancel: () => 240,
   qb_text_counts: () => ({ ma: 3, kim: 1 }),
@@ -241,11 +243,22 @@ with sync_playwright() as pw:
             sent = calls(p, 'qb_ai_chat_send')
             expect(sent[-1:] and sent[-1]['p_text'] == 'Salem, qalaysań?' and sent[-1]['p_think'] is True and sent[-1]['p_model'], f'{L}: chat send {sent[-1:]}')
             expect(p.locator('.qb-ach-m.me').count() == 1 and '<b>hi</b>' in p.inner_text('.qb-ach-m.ai') and p.locator('.qb-ach-m.ai b').count() == 0, f'{L}: chat answer shown as text')
+            # tappable question number, action card for a known action only, question window
+            expect(p.locator('.qb-ach-qn[data-q="4021"]').count() == 1 and p.locator('.qb-ach-act [data-act]').count() == 1 and '[[do rm_rf all]]' in p.inner_text('.qb-ach-m.ai'), f'{L}: answer formatting')
+            p.locator('#achCard').screenshot(path=f'{OUT}/chat-{lang}-{width}.png')
+            js_click(p, '.qb-ach-act [data-act]'); p.wait_for_timeout(400)
+            expect(calls(p, 'qb_tag_add')[-1:] == [{'p_subject': 'fiz', 'p_n': 500}] and calls(p, 'qb_tag_pause')[-1:] == [{'p_on': True}] and p.locator('.qb-ach-act.did').count() == 1, f'{L}: action ran {calls(p, "qb_tag_add")[-1:]}')
+            js_click(p, '.qb-ach-qn[data-q="4021"]'); p.wait_for_timeout(400)
+            expect(p.locator('dialog.qb-ach-qd').count() == 1 and 'Sample topic' in p.inner_text('dialog.qb-ach-qd') and p.locator('dialog.qb-ach-qd i').count() == 0, f'{L}: question window')
+            js_click(p, 'dialog.qb-ach-qd [data-st="ok"]'); p.wait_for_timeout(300)
+            expect(calls(p, 'qb_set')[-1:] == [{'p_ids': [4021], 'p_status': 'ok'}] and p.locator('dialog.qb-ach-qd').count() == 0, f'{L}: approve from the window {calls(p, "qb_set")[-1:]}')
+            n0 = len(calls(p, 'qb_ai_chat_send')); js_click(p, '[data-quick="0"]'); p.wait_for_timeout(400)
+            expect(len(calls(p, 'qb_ai_chat_send')) == n0 + 1, f'{L}: quick question sent')
             p.fill('#achT', 'half-written'); p.evaluate('viewAi()'); p.wait_for_timeout(500)
             expect(p.input_value('#achT') == 'half-written' and p.locator('#achCard').count() == 1, f'{L}: chat kept over a redraw')
             js_click(p, '#achClr'); p.wait_for_timeout(200); js_click(p, 'dialog.ask button[value="1"]'); p.wait_for_timeout(300)
             expect(calls(p, 'qb_ai_chat_clear') and p.locator('.qb-ach-m').count() == 0, f'{L}: chat cleared')
-            p.fill('#achT', '')
+            p.fill('#achT', ''); p.evaluate('window.__TAGON = false; viewAi()'); p.wait_for_timeout(400)
             # topic tagging lives in the same queue card and the same "Add work" dialog
             expect(p.locator('.qb-ai-tagq').count() == 1 and '60 / 300' in p.inner_text('.qb-ai-tagq'), f'{L}: tagging row in the queue')
             js_click(p, '#aiTagOn'); p.wait_for_timeout(250)

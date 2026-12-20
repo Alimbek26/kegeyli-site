@@ -2,6 +2,15 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-20 (59): AI chat: new look, quick questions, it can do things, tappable question numbers
+- **Look:** Telegram-like: a big chat window, your messages on the right (teal), answers on the left, times on every message.
+- **Quick questions** above the box: questions without a topic, questions waiting for a teacher, queues, by subject, "what next?" (one tap sends it).
+- **It can do things:** the model may answer with an action (a fixed list: add to / start / stop / empty the topic queue, add answer checks, empty the check queue, re-check the unanswered, pause / resume a computer, open a list). It shows as a card with a **Run** button; nothing happens until the admin presses it (emptying a queue asks once more), and it runs with the admin's own rights. Anything not on the list stays plain text.
+- **Tappable numbers:** #12345 in an answer opens that question in a window (text, options, key, place, topic) with Approve / To fix.
+- The chat already remembers the conversation (the last 20 messages go to the model with each new one).
+- Files: `portal/sql/166-ai-chat-actions.sql` (replaces `qb_ai_chat_facts` of 165: question numbers of the work lists + the action list; new `qb_one(id)` with `qb_can`), `portal/bank-ai-chat.js` (`fmt`, `parse`, `card`, `runAct`, `showQ`, `QUICK`; done actions in localStorage `kq-ai-chat-done`), labels `qb_ach_*`, styles `qb-ach-`.
+- **How to check:** AI tab → chat → tap "Questions without a topic"; ask "add 200 Physics questions to the topic queue": a card with Run appears; tap a #number in an answer. Test `check_bank_ai.py`.
+
 ## 2026-12-20 (58): The AI chat knows the question bank (live numbers)
 - Every chat message now reaches the model together with a short text of LIVE NUMBERS about the bank: per subject (questions, approved / draft / to fix, no answer key, languages, with a topic and %, curriculum topics with no question), the AI answer check, the topic queue, the computers and the paper tests. So "how many Physics questions still have no topic?" gets a real answer.
 - Numbers only: never question text, answers, names of people or anything about students. The saved chat keeps the admin's own words; the numbers are added only in what goes to the model. No bridge update needed (works with 2.8).
