@@ -3,7 +3,7 @@
 Newest first. Each entry: what changed, and how to check it yourself.
 
 ## 2026-12-20 (43): One box to check any school document
-**Not live yet: waiting for the owner's approval.** No SQL.
+**Live since 20 Dec 2026** (no SQL; the owner approved merging).
 - Step 3 of the portal plan. The certificate check page verify/ now has a second box, "Check another document": anyone types (or pastes the QR link of) the 12-sign code of a recommendation letter, an order, a maǵlıwmatnama or a portfolio, and the page finds which one it is and opens that document's own check page (verify/letter/, verify/order/, verify/spravka/, verify/portfolio/).
 - It asks the four existing public check functions; nothing new leaves the database. Printed QR codes keep working as before. A certificate number typed there gets a note to use the form above. `verify/?doc=CODE` also works.
 - Files: `_src/verifyhub.py` (new, `VH`, prefix `vh-`; a new kind = a row in `KINDS`), `_src/certverify.py` (adds `VH.block(i)` under the result box).
