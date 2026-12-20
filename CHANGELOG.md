@@ -2,6 +2,12 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-20 (27): Parent accounts switched on
+- The owner confirmed the five privacy rules at the top of `portal/sql/147-parents.sql` (director's approval given). sql/147 was run in Supabase and `parent_settings.on` set to true; `FEATURES.parents` is now true in config.js (`?v=20261220po`).
+- Parents use portal/parent.html: they create an account, type the one-time code from the class teacher (student page → "Parent account" → "Make a code" → print the slip) and then see only their own child's grades, NB and homework. Admins see every link at parent.html#links and remove one on the student page.
+- To switch off again: `select parent_set_on(false)` as an admin (parents see nothing at once) and `FEATURES.parents: false`.
+- **How to check:** open a pupil's page as the class teacher or an admin: the Overview tab has the "Parent account" card; make a code, open parent.html in a private window, create a parent account and type the code.
+
 ## 2026-12-20 (26): Dashboard "today first", "Waiting for you", sidebar search, new grades for students, parent accounts (preview, switched off)
 - **Dashboard order:** the top of the dashboard is now what matters today: "Waiting for you" (staff), "New grades" (students), today's lessons and homework. The number tiles, quick buttons, Telegram card and the rest follow below; nothing was removed.
 - **"Waiting for you"** (staff): the menu numbers (sql/95 `menu_counts`, no new SQL) as one list with links, biggest first, the long pile of test questions last; "Nothing is waiting for you right now" when all is done. Updates together with the menu numbers. Code `waitCard` in `portal/dashboard.js`, labels `dwt_h`/`dwt_none`, styles `dwt-` in style.css; config.js `menuCounts()` now sends the event `kq-menu-n`.
