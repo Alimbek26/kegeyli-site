@@ -113,7 +113,7 @@ with sync_playwright() as pw:
         for width in (360, 1280):
             L = f'{lang} {width}'
             ctx, p, errs = open_page(br, lang, 'admin', width); check(p, errs, f'overview {L}')
-            expect(p.locator('#tabs a').count() == 6 and p.locator('#tabs a.on').get_attribute('href') == '#ai', f'{L}: tabs for an admin')
+            expect(p.locator('#tabs a').count() == 7 and p.locator('#tabs a.on').get_attribute('href') == '#ai', f'{L}: tabs for an admin')
             expect(p.locator('.qb-ai-m').count() == 3 and p.locator('.qb-ai-dot.online').count() == 1 and p.locator('.qb-ai-dot.enrol').count() == 1, f'{L}: computers / states (switched-off one hidden)')
             expect(p.locator('.qb-ai-dot.sleep').count() == 1 and not p.locator('[data-w="iphone"] [data-wa=model]').count() and p.locator('[data-w="laptop-a"] [data-wa=model]').count() == 1, f'{L}: the phone is "asleep", not offline, and has no model button')
             ph = p.locator('.qb-ai-m:has([data-w="iphone"])')
@@ -269,7 +269,7 @@ with sync_playwright() as pw:
             p.select_option('#aiSj', 'ma'); p.wait_for_timeout(300); expect(calls(p, 'qb_ai_list')[-1]['p_subject'] == 'ma', f'{L}: subject filter')
             check(p, errs, f'end {L}'); ctx.close()
         ctx, p, errs = open_page(br, lang, 'teacher', 360); check(p, errs, f'teacher {lang}')
-        expect(p.locator('#tabs a').count() == 3 and not calls(p, 'qb_ai_overview') and calls(p, 'qb_ai_mine'), f'{lang}: teacher tabs / calls')
+        expect(p.locator('#tabs a').count() == 4 and not calls(p, 'qb_ai_overview') and calls(p, 'qb_ai_mine'), f'{lang}: teacher tabs / calls')
         expect(p.locator('#qbAa [data-aa-open]').count() == 1 and not p.locator('#qbAa a[href="ai-worker.html"]').count(), f'{lang}: a teacher gets the Home Screen card, not the phone-worker link')
         js_click(p, '#qbAa [data-aa-hide]'); p.wait_for_timeout(100)
         expect(not p.locator('#qbAa').count() and p.evaluate("localStorage.getItem('qb-aa-hide')") == '1', f'{lang}: closing the card hides it')

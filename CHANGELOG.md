@@ -2,6 +2,16 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-20 (44): Question bank: "Topics" tab (list of curriculum topics, step 1)
+**Not live yet** (waiting for the owner: run sql/158, then load the topic names from the SQL Editor).
+- The 1–30 "topics" of the bank are really the PLACES of a DTM part. This adds a second, finer layer: the curriculum as a tree (section → sub-section → topic), so that later every question can get its own topic, results can be shown per topic and practice can be done by topic.
+- Step 1 (this entry) = the tree and a read-only tab **Topics** on the question bank page: subject list with the number of topics, the tree (sections fold open), "Open all" / "Close all", search (a hit inside a closed section opens it). Admins see every subject, teachers only their own.
+- The topic names are NOT in this repository: they are loaded straight into `qb_curriculum` from the SQL Editor (first list: 9 subjects, 1,265 rows, from the topic lists of a public test-practice site; only the names, no questions).
+- Next steps, each asked for first: links place ↔ topics, a topic on every question (local AI proposes, a teacher confirms), editing the tree in the page, Karakalpak names.
+- Files: `portal/sql/158-qb-curriculum.sql` (table `qb_curriculum`, no grants; `qb_mz_list(subject)`, `qb_mz_counts()`; replaces nothing), `portal/bank-topics.js` (`viewTopics`, loaded before bank.js), `bank.js` (tab `topics`), `bank-i18n.js` (`qb_tab_topics`, `qb_mz_*`), `bank.css` (`.qb-mz-*`), versions in bank.html.
+- **How to check:** Question bank → "Topics" → choose Biology: sections such as "Plant structure" open to their topics; type a word in "Search": only matching topics stay.
+  Tests: `python3 portal/tests/ui/check_bank_topics.py` (also `check_bank.py`, `check_bank_spot.py`, `check_bank_ai.py`, which now count one more tab).
+
 ## 2026-12-20 (43): One box to check any school document
 **Live since 20 Dec 2026** (no SQL; the owner approved merging).
 - Step 3 of the portal plan. The certificate check page verify/ now has a second box, "Check another document": anyone types (or pastes the QR link of) the 12-sign code of a recommendation letter, an order, a maǵlıwmatnama or a portfolio, and the page finds which one it is and opens that document's own check page (verify/letter/, verify/order/, verify/spravka/, verify/portfolio/).

@@ -41,11 +41,11 @@ const keep = () => { try { sessionStorage.setItem('kq-qb-f', JSON.stringify({ ..
 const subjects = () => ['ma', 'fiz', 'kim', 'bio', 'en', 'tar', 'geo', 'ona', 'uzb', 'rus', 'huq'].filter(s => MINE.some(m => m.subject === s));
 const langs = (s) => s === 'en' ? ['en'] : ['kaa', 'uz', 'ru'].filter(l => MINE.some(m => m.subject === s && (!m.lang || m.lang === l)));
 async function route() {
-  const tab = location.hash === '#check' ? 'check' : location.hash === '#ai' ? 'ai' : ADMIN && location.hash === '#people' ? 'people' : ADMIN && location.hash === '#guests' ? 'guests' : ADMIN && /^#tests(\/\d+(\/scan)?)?$/.test(location.hash) ? 'tests' : 'questions';
+  const tab = location.hash === '#topics' ? 'topics' : location.hash === '#check' ? 'check' : location.hash === '#ai' ? 'ai' : ADMIN && location.hash === '#people' ? 'people' : ADMIN && location.hash === '#guests' ? 'guests' : ADMIN && /^#tests(\/\d+(\/scan)?)?$/.test(location.hash) ? 'tests' : 'questions';
   if (tab !== 'check') SP = null;
-  $('tabs').hidden = false; $('tabs').innerHTML = (ADMIN ? ['questions', 'check', 'tests', 'ai', 'people', 'guests'] : ['questions', 'check', 'ai']).map(k => `<a href="#${k}" class="${k === tab ? 'on' : ''}"${k === tab ? ' aria-current="page"' : ''}>${esc(t('qb_tab_' + k))}</a>`).join('');
+  $('tabs').hidden = false; $('tabs').innerHTML = (ADMIN ? ['questions', 'topics', 'check', 'tests', 'ai', 'people', 'guests'] : ['questions', 'topics', 'check', 'ai']).map(k => `<a href="#${k}" class="${k === tab ? 'on' : ''}"${k === tab ? ' aria-current="page"' : ''}>${esc(t('qb_tab_' + k))}</a>`).join('');
   $('acts').innerHTML = '';
-  try { await (tab === 'check' ? viewSpot() : tab === 'ai' ? viewAi() : tab === 'people' ? viewPeople() : tab === 'guests' ? viewGuests() : tab === 'tests' ? viewTests() : viewBank()); } catch (e) { fail(e); }
+  try { await (tab === 'topics' ? viewTopics() : tab === 'check' ? viewSpot() : tab === 'ai' ? viewAi() : tab === 'people' ? viewPeople() : tab === 'guests' ? viewGuests() : tab === 'tests' ? viewTests() : viewBank()); } catch (e) { fail(e); }
 }
 const refresh = () => route();
 
