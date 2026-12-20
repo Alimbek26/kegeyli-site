@@ -1,17 +1,4 @@
-const STEP_KEYS = ['st_planning', 'st_in_progress', 'st_submitted', 'step_decision'];
-const STEP_INDEX = { planning: 0, in_progress: 1, submitted: 2, accepted: 3, rejected: 3, waitlisted: 3 };
-const OPEN = (s) => !['submitted', 'accepted', 'rejected', 'waitlisted'].includes(s);
 const $ = (id) => document.getElementById(id);
-
-function stepper(status) {
-  const at = STEP_INDEX[status] ?? 0;
-  return '<div class="steps">' + STEP_KEYS.map((key, i) => {
-    let cls = i <= at ? 'done' : '';
-    if (i === 3 && at === 3) cls += ' ' + status;
-    const text = i === 3 && at === 3 ? STATUS_LABELS[status] : t(key);
-    return `<div class="${cls}">${esc(text)}</div>`;
-  }).join('') + '</div>';
-}
 
 function statTile(iconName, color, label, value, extra = '', href = '') {
   const tag = href ? 'a' : 'div';
@@ -172,20 +159,15 @@ function upcomingRow(item) {
   if (isStaff(p)) quickActions(p).catch(e => console.warn('quick actions', e));
   try { waitCard(p); } catch (e) { console.warn('waiting card', e); }
   if (!LEARNING_ON()) return simpleDashboard(p);
-  const [annRes, lessonRes, appRes, pendRes] = await Promise.all([
+  const [annRes, lessonRes, pendRes] = await Promise.all([
     sb.from('announcements').select('*').order('created_at', { ascending: false }).limit(10),
     sb.from('lessons').select('id', { count: 'exact', head: true }).eq('published', true),
-    FEATURES.applications ? sb.from('applications').select('*').eq('student_id', me.user.id).order('deadline', { ascending: true, nullsFirst: false }) : Promise.resolve({ data: [] }),
     p.role === 'admin' ? sb.from('profiles').select('id', { count: 'exact', head: true }).eq('role', 'pending') : Promise.resolve({ count: 0 })
   ]);
   const ann = annRes.data || [];
   const upcoming = [];
 
   let tiles = statTile('book', '', t('lessons'), lessonRes.count ?? 0, '', 'learn.html');
-  if (student && FEATURES.scores) {
-    tiles = statTile('award', 'gold', 'SAT', p.sat_score ? `${p.sat_score}<small> / 1600</small>` : '—', p.sat_score ? meter(p.sat_score / 16) : '') +
-      statTile('globe', 'green', 'IELTS', p.ielts_score ? `${Number(p.ielts_score).toFixed(1)}<small> / 9.0</small>` : '—', p.ielts_score ? meter(p.ielts_score / 9 * 100) : '') + tiles;
-  }
   if (p.role === 'admin') tiles += statTile('users', pendRes.count ? 'red' : '', t('pending_tile'), pendRes.count ?? 0, '', 'admin.html#students');
   $('stats').innerHTML = tiles;
 
@@ -214,21 +196,6 @@ function upcomingRow(item) {
       }).join('')
     : '<li style="border:0;padding:0;margin:0">' + emptyState('megaphone', t('no_announcements')) + '</li>';
 
-  // University applications (hidden while FEATURES.applications is false)
-  if (FEATURES.applications && student) {
-    const apps = appRes.data || [];
-    $('appsCard').hidden = false;
-    $('appCount').textContent = t('n_unis', { n: apps.length });
-    $('apps').innerHTML = apps.length ? apps.map(a => {
-      const d = daysLeft(a.deadline);
-      const soon = d !== null && d >= 0 && d <= 14 && OPEN(a.status);
-      return `<article class="app"><div class="app-top"><div><h3>${esc(a.university)}</h3>
-        <div class="meta">${a.country ? `<span>${icon('pin', 14)} ${esc(a.country)}</span>` : ''}${a.program ? `<span>${icon('book', 14)} ${esc(a.program)}</span>` : ''}
-        <span>${icon('calendar', 14)} ${fmtDate(a.deadline)}${soon ? ` <b class="due">· ${esc(daysText(d))}</b>` : ''}</span></div></div>
-        <span class="badge ${esc(a.status)}">${esc(STATUS_LABELS[a.status] || a.status)}</span></div>
-        ${stepper(a.status)}${a.notes ? `<div class="note">${esc(a.notes)}</div>` : ''}</article>`;
-    }).join('') : emptyState('grad', t('no_apps_student'));
-  }
 })();
 
 /* ---------- "Waiting for you": the menu numbers (sql/95 menu_counts) as one list at the top (staff only) ---------- */

@@ -1,28 +1,16 @@
-let ME = null, PROFILES = [], APPS = [], ANN = [];
-let editPersonId = null, editAppId = null, statusFilter = 'all';
+let ME = null, PROFILES = [], ANN = [];
+let editPersonId = null;
 
 const $ = (id) => document.getElementById(id);
-const OPEN = (s) => !['submitted', 'accepted', 'rejected', 'waitlisted'].includes(s);
-const STATUS_COLORS = {
-  planning: 'var(--line)', in_progress: 'var(--gold)', submitted: 'var(--teal)',
-  accepted: 'var(--green)', rejected: 'var(--red)', waitlisted: '#d49a2a'
-};
-const statusOptions = (sel) => Object.entries(STATUS_LABELS)
-  .map(([v, l]) => `<option value="${v}" ${v === sel ? 'selected' : ''}>${esc(l)}</option>`).join('');
-const numOrNull = (v, isInt) => {
-  if (v === '' || v == null) return null;
-  const n = isInt ? parseInt(v, 10) : parseFloat(v);
-  return Number.isNaN(n) ? null : n;
-};
 const canEdit = () => ME.profile.role === 'admin';
 const members = () => PROFILES.filter(p => isMember(p));
 const pending = () => PROFILES.filter(p => p.role === 'pending');
 
 /* ---------- Tabs ---------- */
-const DEFAULT_TAB = FEATURES.overview ? 'overview' : 'students';
+const DEFAULT_TAB = 'students';
 function showTab() {
   let tab = (location.hash || '#' + DEFAULT_TAB).slice(1);
-  if ((tab === 'overview' && !FEATURES.overview) || (tab === 'applications' && !FEATURES.applications) || (tab === 'reports' && !FEATURES.forum) || ((tab === 'join' || tab === 'use') && ME && !canEdit())) tab = 'students';
+  if ((tab === 'reports' && !FEATURES.forum) || ((tab === 'join' || tab === 'use') && ME && !canEdit())) tab = 'students';
   document.querySelectorAll('[data-panel]').forEach(p => p.hidden = p.dataset.panel !== tab);
   document.querySelectorAll('[data-tab]').forEach(a => a.classList.toggle('active', a.dataset.tab === tab));
   window.scrollTo({ top: 0 });
@@ -41,68 +29,23 @@ window.addEventListener('hashchange', showTab);
   if (!canEdit()) $('teacherNote').hidden = false;
   document.querySelector('[data-tab=join]').hidden = !canEdit();
   document.querySelector('[data-tab=use]').hidden = !canEdit();
-  $('greet').textContent = greeting() + ', ' + (ME.profile.full_name || ME.user.email);
-  $('appStatus').innerHTML = statusOptions('planning');
   $('pRole').innerHTML = ['student', 'teacher', 'admin', 'pending', 'blocked']
     .map(r => `<option value="${r}">${esc(ROLE_LABEL(r))}</option>`).join('');
   $('nav').innerHTML = navHtml('admin', ME.profile);
   $('nav').hidden = false;
   document.querySelector('[data-tab=reports]').hidden = !FEATURES.forum;
-  document.body.classList.toggle('no-scores', !FEATURES.scores);
-  document.body.classList.toggle('no-apps', !FEATURES.applications);
-  if (!FEATURES.overview) document.querySelector('[data-tab=overview]').hidden = true;
-  if (!FEATURES.applications) document.querySelector('[data-tab=applications]').hidden = true;
   showTab();
-  await Promise.all([loadAnnouncements(), loadProfiles(), loadApplications()]);
+  await Promise.all([loadAnnouncements(), loadProfiles()]);
   if (FEATURES.forum) loadReports();
   loadComments();
   loadSprint();
 })();
 
-/* ---------- Overview ---------- */
-function renderOverview() {
-  const students = PROFILES.filter(p => p.role === 'student');
-  const accepted = APPS.filter(a => a.status === 'accepted').length;
-  const soon = APPS.filter(a => a.deadline && OPEN(a.status) && daysLeft(a.deadline) >= 0 && daysLeft(a.deadline) <= 30)
-    .sort((a, b) => a.deadline.localeCompare(b.deadline));
-  const tile = (ic, color, k, v) => `<div class="card stat"><div class="ic ${color}">${icon(ic, 22)}</div>
-    <div><div class="k">${esc(k)}</div><div class="v">${v}</div></div></div>`;
-  $('ovStats').innerHTML =
-    tile('users', '', t('students'), students.length) +
-    tile('grad', 'gold', t('applications'), APPS.length) +
-    tile('award', 'green', t('accepted'), accepted) +
-    tile('clock', soon.length ? 'red' : '', t('due_30'), soon.length);
-
-  const pend = pending();
-  $('pendingBanner').hidden = !(pend.length && canEdit());
-  $('pendingBanner').innerHTML = `<div class="ic">${icon('users', 24)}</div>
-    <div style="flex:1"><b>${esc(t('pending_banner', { n: pend.length }))}</b>
-    <div class="muted small">${pend.slice(0, 4).map(p => esc(p.full_name)).join(' · ')}</div></div>
-    <span class="btn sm">${esc(t('review_now'))}</span>`;
-  $('pendingDot').hidden = !pend.length;
-  $('pendingDot').textContent = pend.length;
-
-  $('ovDeadlines').innerHTML = soon.length
-    ? soon.slice(0, 8).map(a => {
-        const dt = new Date(a.deadline + 'T00:00:00'), d = daysLeft(a.deadline);
-        return `<li><div class="dl-date"><b>${dt.getDate()}</b><small>${esc(monShort(dt.getMonth()))}</small></div>
-          <div style="flex:1"><b>${esc(a.university)}</b><div class="muted small">${esc(a.profiles?.full_name || '')}</div></div>
-          <span class="${d <= 7 ? 'due' : 'muted'} small">${d === 0 ? esc(t('today')) : esc(t('n_days', { n: d }))}</span></li>`;
-      }).join('')
-    : '<li style="border:0;padding:0">' + emptyState('check', t('no_deadlines')) + '</li>';
-
-  const counts = {};
-  APPS.forEach(a => counts[a.status] = (counts[a.status] || 0) + 1);
-  const used = Object.keys(STATUS_LABELS).filter(s => counts[s]);
-  $('ovBars').innerHTML = APPS.length
-    ? `<div class="bars">${used.map(s => `<i style="width:${counts[s] / APPS.length * 100}%;background:${STATUS_COLORS[s]}" title="${esc(STATUS_LABELS[s])}"></i>`).join('')}</div>
-       <div class="legend">${used.map(s => `<span><i style="background:${STATUS_COLORS[s]}"></i>${esc(STATUS_LABELS[s])} <b>${counts[s]}</b></span>`).join('')}</div>`
-    : emptyState('chart', t('no_apps'));
-
-  $('ovAnn').innerHTML = ANN.length
-    ? `<div><b>${esc(ANN[0].title)}</b><div class="muted small">${fmtDate(ANN[0].created_at)}</div>
-       <a href="#announcements" class="small">${esc(t('see_all_ann'))}</a></div>`
-    : emptyState('megaphone', t('nothing_published'));
+/* ---------- Number of accounts waiting for approval on the People tab ---------- */
+function renderPendingDot() {
+  const n = pending().length;
+  $('pendingDot').hidden = !n;
+  $('pendingDot').textContent = n;
 }
 
 /* ---------- Announcements ---------- */
@@ -115,7 +58,6 @@ async function loadAnnouncements() {
         ${a.body ? `<p>${esc(a.body)}</p>` : ''}
         <div class="acts"><button class="btn sm danger" data-del-ann="${a.id}">${icon('trash', 15)} ${esc(t('delete'))}</button></div></li>`).join('')
     : '<li style="border:0;padding:0;margin:0">' + emptyState('megaphone', t('no_ann_first')) + '</li>';
-  renderOverview();
 }
 
 $('annForm').addEventListener('submit', async (e) => {
@@ -151,12 +93,9 @@ async function loadProfiles() {
   const keep = $('classFilter').value;
   $('classFilter').innerHTML = `<option value="">${esc(t('all_classes'))}</option>` + classes.map(c => `<option>${esc(c)}</option>`).join('');
   $('classFilter').value = keep;
-  $('appStudent').innerHTML = `<option value="">${esc(t('choose_student'))}</option>` + PROFILES
-    .filter(p => p.role === 'student')
-    .map(p => `<option value="${p.id}">${esc(p.full_name)}${p.class_name ? ' · ' + esc(p.class_name) : ''}</option>`).join('');
   renderPending();
   renderProfiles();
-  renderOverview();
+  renderPendingDot();
 }
 
 /* ---------- Registration join code (sql/59, 61): admin reads and changes it ---------- */
@@ -231,22 +170,17 @@ function renderProfiles() {
   const rows = PROFILES.filter(p => p.role !== 'pending' &&
     (!q || (p.full_name || '').toLowerCase().includes(q)) && (!cls || p.class_name === cls));
   $('peopleCount').textContent = rows.length;
-  const appCount = {};
-  APPS.forEach(a => appCount[a.student_id] = (appCount[a.student_id] || 0) + 1);
   $('studentRows').innerHTML = rows.length
     ? rows.map(p => `<tr>
         <td><div class="person"><span class="avatar sm">${esc(initials(p.full_name))}</span>
           <div><b>${esc(p.full_name || '—')}</b>${unconfBadge(p.id)}${p.id === ME.user.id ? `<small>${esc(t('you'))}</small>` : ''}</div></div></td>
         <td>${esc(p.class_name || '—')}</td>
-        <td class="col-score">${p.sat_score ?? '<span class="muted">—</span>'}</td>
-        <td class="col-score">${p.ielts_score ?? '<span class="muted">—</span>'}</td>
-        <td class="col-apps">${appCount[p.id] || '<span class="muted">0</span>'}</td>
         <td><span class="badge role-${esc(p.role)}">${esc(ROLE_LABEL(p.role))}</span>
           ${p.muted_until && new Date(p.muted_until) > Date.now() ? `<span class="badge rejected" title="${esc(fmtDate(p.muted_until))}">${icon('mute', 12)} ${esc(t('muted'))}</span>
             ${canEdit() ? `<button class="act" data-unmute="${p.id}">${esc(t('unmute'))}</button>` : ''}` : ''}</td>
         <td style="text-align:right">${canEdit() ? `<button class="btn sm ghost" data-edit-person="${p.id}">${icon('edit', 15)} ${esc(t('edit'))}</button>` : ''}</td>
       </tr>`).join('')
-    : `<tr><td colspan="7">${emptyState('users', t('no_match'))}</td></tr>`;
+    : `<tr><td colspan="4">${emptyState('users', t('no_match'))}</td></tr>`;
 }
 $('studentSearch').addEventListener('input', renderProfiles);
 $('classFilter').addEventListener('change', renderProfiles);
@@ -265,8 +199,6 @@ $('studentRows').addEventListener('click', async (e) => {
   $('pName').value = p.full_name || '';
   $('pClass').value = p.class_name || '';
   $('pRole').value = p.role;
-  $('pSat').value = p.sat_score ?? '';
-  $('pIelts').value = p.ielts_score ?? '';
   $('pReset').hidden = id === ME.user.id;
   const a = ACCT[id];
   $('pAcc').hidden = !a;
@@ -291,9 +223,7 @@ $('personForm').addEventListener('submit', async (e) => {
   const update = {
     full_name: $('pName').value.trim() || null,
     class_name: $('pClass').value.trim() || null,
-    role: $('pRole').value,
-    sat_score: numOrNull($('pSat').value, true),
-    ielts_score: numOrNull($('pIelts').value, false)
+    role: $('pRole').value
   };
   const { error } = await sb.from('profiles').update(update).eq('id', editPersonId);
   if (error) return toast(niceError(error), 'err');
@@ -301,108 +231,6 @@ $('personForm').addEventListener('submit', async (e) => {
   toast(t('saved_x', { x: update.full_name || '' }));
   if (editPersonId === ME.user.id) { ME.profile = { ...ME.profile, ...update }; fillUser(ME.profile, ME.user); }
   await loadProfiles();
-  loadApplications();
-});
-
-/* ---------- Applications ---------- */
-async function loadApplications() {
-  const { data, error } = await sb.from('applications')
-    .select('*, profiles(full_name, class_name)')
-    .order('deadline', { ascending: true, nullsFirst: false });
-  if (error) return toast(niceError(error), 'err');
-  APPS = data;
-  renderChips();
-  renderApps();
-  renderProfiles();
-  renderOverview();
-}
-
-function renderChips() {
-  const counts = { all: APPS.length };
-  APPS.forEach(a => counts[a.status] = (counts[a.status] || 0) + 1);
-  $('statusChips').innerHTML = [['all', t('all')], ...Object.entries(STATUS_LABELS)]
-    .map(([v, l]) => `<button class="chip ${statusFilter === v ? 'on' : ''}" data-chip="${v}">${esc(l)} ${counts[v] || 0}</button>`).join('');
-}
-$('statusChips').addEventListener('click', (e) => {
-  const v = e.target.closest('[data-chip]')?.dataset.chip;
-  if (!v) return;
-  statusFilter = v;
-  renderChips(); renderApps();
-});
-
-function renderApps() {
-  const rows = APPS.filter(a => statusFilter === 'all' || a.status === statusFilter);
-  $('appRows').innerHTML = rows.length
-    ? rows.map(a => {
-        const d = daysLeft(a.deadline);
-        const soon = d !== null && d >= 0 && d <= 14 && OPEN(a.status);
-        return `<tr>
-          <td><div class="person"><span class="avatar sm">${esc(initials(a.profiles?.full_name))}</span>
-            <div><b>${esc(a.profiles?.full_name || '—')}</b><small>${esc(a.profiles?.class_name || '')}</small></div></div></td>
-          <td><b>${esc(a.university)}</b><div class="muted small">${esc([a.country, a.program].filter(Boolean).join(' · '))}</div></td>
-          <td>${fmtDate(a.deadline)}${soon ? `<div class="due small">${esc(daysText(d))}</div>` : ''}</td>
-          <td><select data-status="${a.id}">${statusOptions(a.status)}</select></td>
-          <td style="text-align:right;white-space:nowrap">
-            <button class="btn sm ghost" data-edit-app="${a.id}" title="${esc(t('edit'))}">${icon('edit', 15)}</button>
-            <button class="btn sm danger" data-del-app="${a.id}" title="${esc(t('delete'))}">${icon('trash', 15)}</button></td>
-        </tr>`;
-      }).join('')
-    : `<tr><td colspan="5">${emptyState('grad', statusFilter === 'all' ? t('no_apps_add') : t('nothing_status'))}</td></tr>`;
-}
-
-function openAppDialog(app) {
-  editAppId = app ? app.id : null;
-  $('appDlgTitle').textContent = t(app ? 'edit_app' : 'add_app');
-  $('appStudent').value = app ? app.student_id : '';
-  $('appUni').value = app?.university || '';
-  $('appCountry').value = app?.country || '';
-  $('appProgram').value = app?.program || '';
-  $('appDeadline').value = app?.deadline || '';
-  $('appStatus').value = app?.status || 'planning';
-  $('appNotes').value = app?.notes || '';
-  $('appDlg').showModal();
-}
-$('newAppBtn').addEventListener('click', () => openAppDialog(null));
-
-$('appForm').addEventListener('submit', async (e) => {
-  if (e.submitter?.value !== 'save') return;
-  e.preventDefault();
-  const row = {
-    student_id: $('appStudent').value,
-    university: $('appUni').value.trim(),
-    country: $('appCountry').value.trim() || null,
-    program: $('appProgram').value.trim() || null,
-    deadline: $('appDeadline').value || null,
-    status: $('appStatus').value,
-    notes: $('appNotes').value.trim() || null
-  };
-  const { error } = editAppId
-    ? await sb.from('applications').update(row).eq('id', editAppId)
-    : await sb.from('applications').insert(row);
-  if (error) return toast(niceError(error), 'err');
-  $('appDlg').close();
-  toast(t(editAppId ? 'app_updated' : 'app_added'));
-  loadApplications();
-});
-
-$('appRows').addEventListener('change', async (e) => {
-  const id = e.target.dataset.status;
-  if (!id) return;
-  const { error } = await sb.from('applications').update({ status: e.target.value }).eq('id', id);
-  if (error) return toast(niceError(error), 'err');
-  toast(t('status_x', { x: STATUS_LABELS[e.target.value] }));
-  loadApplications();
-});
-
-$('appRows').addEventListener('click', async (e) => {
-  const editId = e.target.closest('[data-edit-app]')?.dataset.editApp;
-  if (editId) return openAppDialog(APPS.find(a => String(a.id) === editId));
-  const id = e.target.closest('[data-del-app]')?.dataset.delApp;
-  if (!id || !(await ask(t('confirm_del_app'), { key: 'confirm_del_app' }))) return;
-  const { error } = await sb.from('applications').delete().eq('id', id);
-  if (error) return toast(niceError(error), 'err');
-  toast(t('app_deleted'));
-  loadApplications();
 });
 
 /* ---------- Forum reports ---------- */
