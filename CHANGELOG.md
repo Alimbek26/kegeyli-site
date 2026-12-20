@@ -2,6 +2,12 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-20 (58): The AI chat knows the question bank (live numbers)
+- Every chat message now reaches the model together with a short text of LIVE NUMBERS about the bank: per subject (questions, approved / draft / to fix, no answer key, languages, with a topic and %, curriculum topics with no question), the AI answer check, the topic queue, the computers and the paper tests. So "how many Physics questions still have no topic?" gets a real answer.
+- Numbers only: never question text, answers, names of people or anything about students. The saved chat keeps the admin's own words; the numbers are added only in what goes to the model. No bridge update needed (works with 2.8).
+- Files: `portal/sql/165-ai-chat-facts.sql` (`qb_ai_chat_facts()`, no grants; replaces `qb_ai_chat_claim` of 164: re-run 165 after 164).
+- **How to check:** AI tab → chat → ask "Fizikada nechta savolga mavzu qo'yilgan?": the answer gives the same number as the Topics tab.
+
 ## 2026-12-20 (57): Chat with the school's own AI (admins, AI tab)
 - Question bank → AI tab → card **"Chat with the AI"**: an admin writes a message, the model on the school computer (qwen3.5 / phi4) answers; the answer appears while it is written. Model choice, "Think first (slower)", Stop, Clear (asks first). Free, nothing leaves our own computers; it can be wrong.
 - Admins only (owner's choice); each admin sees only their own chat. Works also while the computer is paused for bank work. A question nobody picks up in 3 minutes is closed with "the computer did not answer".
