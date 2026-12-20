@@ -2,6 +2,29 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-20 (53): DTM tests — easy, medium and hard in every version (step 3)
+**Live since 20 Dec 2026** (`portal/sql/167-dtm-level-mix.sql` was run; it REPLACES `qx_make` and `gx_make` of 127: re-run 167 after 127).
+- Every part of a test now aims at 30 % easy, 50 % medium, 20 % hard questions (30 places = 9/15/6, 10 places = 3/5/2), for school tests AND other schools' tests. `qx_level_plan` shares the places out by chance; `qx_pick` picks one question per place: a reading text already begun, then a question not yet in this test (the versions still differ), then a level whose share is not used up, then the planned level, then the least used.
+- The topic plan always comes first, so with a small bank the mix is the best the bank allows. Checked on the live bank: Biology / Maths / History give exactly 9/15/6 and 3/5/2 in all 4 versions; Law (about 7 approved questions per place) gives 6–9 easy, 5–6 hard.
+- Levels come from 165 (first guess) and 166 (real answers). `qx_level_mix(items)` counts the levels of a frozen booklet.
+- Nothing changes on the pages; tests made before today keep their questions.
+- **How to check:** run `portal/tests/rls/167-dtm-level-mix.sql` in the SQL Editor (it only reads) and look at the easy/medium/hard numbers per version.
+
+## 2026-12-20 (52): Question bank — difficulty from real answers (step 2)
+**Live since 20 Dec 2026** (`portal/sql/166-qb-difficulty-data.sql` was run; the owner approved it).
+- Every night at 02:30 Tashkent (pg_cron `qb-stats-refresh`) `qb_stats_refresh()` reads all scanned answer sheets (school tests and other schools' tests) and keeps, per bank question, in `qb_stats` (no grants, no names): how many students had it, how many got it right, how many left it blank, `p` (share right) and `d` (strong 27 % minus weak 27 %).
+- From 20 students on, the level comes from the answers (`diff_by = 'data'`): more than 70 % right = easy, less than 30 % = hard, else medium. A level set by a teacher is never changed.
+- From 30 students on, a question that strong students get wrong more often than weak ones (`d` below 0) gets a "needs checking" line ("Kilti durıs pa?") in the bank: that is usually a wrong key or two right options.
+- Cancelled questions and parts a student did not sit are not counted; blank answers count as wrong (as in the DTM). No results are scanned yet, so nothing has changed so far.
+- **How to check:** run `portal/tests/rls/166-qb-difficulty-data.sql` in the SQL Editor: it builds a pretend test with 40 sheets, shows easy / medium (flagged) / hard, and rolls everything back. After real tests: `select * from qb_stats order by seen desc limit 20;`.
+
+## 2026-12-20 (51): Question bank — difficulty levels (step 1)
+**Live since 20 Dec 2026** (`portal/sql/165-qb-difficulty.sql` was run; the owner approved the new columns).
+- Every bank question now has a level: `difficulty` 1 easy / 2 medium / 3 hard, and `diff_by` = where it came from (`rule` now; later `claude`, `data` from scanned answers, `teacher`).
+- First guess (`qb_diff_score`): lists of statements, matching options, long text, "which is NOT", long options, many numbers, a picture or reading text. Inside each subject the lowest 30 % are easy and the highest 20 % hard (`qb_diff_refresh`, pg_cron `qb-diff-refresh` Sun 03:40 Tashkent; it never touches levels from claude/data/teacher). New questions get a rough level at once (trigger `qb_diff_new`).
+- The guess works well for Law and History (statement lists, matching); for Maths and Physics it is weak, because a short problem can be hard. Step 2 (real answers from scanned sheets) will correct it.
+- Nothing on the pages yet; the test builder does not use the level yet (step 3).
+- **How to check:** SQL Editor: `select t.subject, q.difficulty, count(*) from qb_questions q join qb_topics t on t.id = q.topic_id where q.status <> 'out' group by 1, 2 order by 1, 2;` shows about 30 / 50 / 20 % per subject.
 ## 2026-12-20 (50): Topic tagging: add work in portions
 - Topics tab → card "A topic on every question" → admins choose a subject (or all) and how many questions (200 / 1,000 / 5,000 / all) and press **Add to the queue**. Works while the queue is running; questions already waiting or done are never added twice, failed ones are added again; a portion of "all subjects" is mixed over the subjects.
 - **Start** now only switches the queue on (it no longer puts every question in at once); a line reminds when there is work but the queue is stopped.
