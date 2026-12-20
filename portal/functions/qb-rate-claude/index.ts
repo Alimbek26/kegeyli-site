@@ -2,8 +2,10 @@
 // Uses the Message Batches API (half price; results usually within an hour) with the ANTHROPIC_API_KEY secret the website
 // assistant already has, so the key never leaves Supabase. Called only through public.qb_rcl_call() (SQL Editor / pg_cron),
 // which sends the secret cron_secrets 'qb_rate' in the X-Rate-Key header. Deploy with "Verify JWT" OFF (own check).
-//   POST {action: "submit", n?: 100 (≤ 5000), ids?: [..], model?: "claude-haiku-5-5"}  → one new batch
+//   POST {action: "submit", n?: 100 (≤ 5000), ids?: [..], subjects?: ["ma", ..], model?: "claude-haiku-5-5"}  → one new batch
 //   POST {action: "collect"}                                                          → saves every finished batch
+//   POST {action: "cancel"}                                                           → cancels every running batch (collect saves what was done)
+// Since sql/173 the AI tab card controls it: qb_rcl_start / qb_rcl_stop / qb_rcl_tick call this function, never the page.
 // Question texts go only to the Anthropic API; nothing is logged.
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "npm:@supabase/supabase-js@2";
@@ -51,9 +53,10 @@ export function levelOf(text: string): number | null {
 
 const out = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } });
 
-async function submit(b: { n?: number; ids?: number[]; model?: string }) {
+async function submit(b: { n?: number; ids?: number[]; subjects?: string[]; model?: string }) {
   const n = Math.min(Math.max(+(b.n ?? 100) || 100, 1), 5000), model = /^[a-z0-9.-]{3,60}$/.test(b.model ?? "") ? b.model! : DEFAULT_MODEL;
-  const { data: qs, error } = await db.rpc("qb_rcl_pick", { p_n: n, p_ids: b.ids ?? null });
+  const subjects = Array.isArray(b.subjects) && b.subjects.length ? b.subjects.filter((x) => /^[a-z]{2,4}$/.test(x)) : null;
+  const { data: qs, error } = await db.rpc("qb_rcl_pick", { p_n: n, p_ids: b.ids ?? null, p_subjects: subjects });
   if (error) throw error;
   if (!qs?.length) return { ok: true, sent: 0 };
   const requests = (qs as Q[]).map((q) => ({ custom_id: `q${q.id}`, params: { model, max_tokens: 1024, system: SYSTEM,
@@ -96,6 +99,17 @@ async function collect() {
   return { ok: true, batches: done };
 }
 
+async function cancel() {
+  const { data: open, error } = await db.rpc("qb_rcl_open_batches");
+  if (error) throw error;
+  const done: unknown[] = [];
+  for (const id of (open as string[]) ?? []) {
+    const r = await fetch(`${API}/${id}/cancel`, { method: "POST", headers: HDR() });
+    done.push({ id, status: r.ok ? (await r.json()).processing_status : r.status });
+  }
+  return { ok: true, batches: done };
+}
+
 Deno.serve(async (req) => {
   if (req.method !== "POST") return out({ ok: false }, 405);
   const k = req.headers.get("X-Rate-Key");
@@ -106,6 +120,7 @@ Deno.serve(async (req) => {
     const b = await req.json().catch(() => ({}));
     if (b.action === "submit") return out(await submit(b));
     if (b.action === "collect") return out(await collect());
+    if (b.action === "cancel") return out(await cancel());
     return out({ ok: false, reason: "action" }, 400);
   } catch (e) {
     return out({ ok: false, error: String((e as Error)?.message ?? e).slice(0, 300) }, 500);
