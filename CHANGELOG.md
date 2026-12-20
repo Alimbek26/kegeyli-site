@@ -2,6 +2,10 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-20 (30): Parents page: switching class works again
+- On portal/parents.html a press on another class did nothing: class ids are numbers in the database, but the button keeps them as text, so the class was not found (JS error). Fixed in `parents.js` (`?v=20261220pf`); `check_pages.py` now presses a second class.
+- **How to check:** open Students → Parents, press another class: it turns dark, the list below shows that class and the address ends with its name.
+
 ## 2026-12-20 (29): Portal menu round 2: clearer groups, favourites, Parents page, page use, parent Telegram and app, offline pages
 - **Menu groups** (`NAV_GROUPS` in `portal/config.js`): "Management" is split into "Staff work" (tasks, reports, observations, seminars, ped keńes) and "Office papers" (orders, maǵlıwmatnama, admission); files, storage and the admin panel stay in "Management". New group "Phone apps" (phone journal, check-in, AI checker for admins: `APP_LINKS`). Blog + Articles share one line "Writing", Psychologist + Counsellor one line "Support" (`NAV_PAIRS`). Nothing was removed: every page is still in the menu.
 - **Group icons and colours**: every group has its own icon tile and colour (`[data-g="nav_g_*"]` in style.css) in the sidebar, the "More" list and the phone "Menu" sheet; page icons inside a sidebar group sit on a small tinted tile.
