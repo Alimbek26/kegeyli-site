@@ -2,6 +2,12 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-20 (56): AI bridge 2.7: a computer can do topic tagging and answer checks together
+- AI tab → computer card → **Settings** → "What this computer does": **Both, in turn** (default: N topic jobs, then one answer check, and so on; "Topics per one check", default 20), **Only topic tagging**, **Only answer checks**. When one kind has no work, the other is taken in full.
+- Before 2.7 the bridge did topic jobs only, as long as there were any.
+- Files: `portal/sql/163-ai-mix.sql` (replaces `qb_ai_clean_settings` of 145: keys `mix`, `mix_n`; re-run 163 after 145), `_src/tools/ai-bridge/qb_bridge.py` 2.7 (`claim_work`, `claim_tags`, `claim_checks`), `bank-ai.js` settings dialog, labels `qb_ai_mix*`.
+- **How to check:** update the computer to 2.7 (Update button); with both queues filled the log shows "took 20 topic-tagging jobs", then "took 1 new jobs", in turn. Tests `test_bridge.py` (mix), `check_bank_ai.py`.
+
 ## 2026-12-20 (55): Topic tagging: empty the queue
 - AI tab → Queue → row "A topic on every question" → **Empty the queue** (asks first): removes every waiting/taken topic job. Topics already chosen stay; questions can be added again with "Add work".
 - Why: the old Start button (an earlier copy of the page) put all ~21,000 questions in at once, and there was no way to take them out.

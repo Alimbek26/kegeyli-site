@@ -124,9 +124,12 @@ function aiAdminWire(v) {
         <label>${esc(t('qb_ai_s_lease'))}<input name="lease_hours" type="number" min="1" max="72" value="${s.lease_hours || ''}" placeholder="6"></label></div>
         <label>${esc(t('qb_ax_ctx'))}<select name="num_ctx">${[['', t('qb_ax_ctx_def')], ...[8192, 12288, 16384, 20480, 24576, 32768].map(n => [n, n.toLocaleString() + (n === 20480 ? ' · ' + t('qb_ax_ctx_rec') : '')])].map(([v, l]) => `<option value="${v}"${String(s.num_ctx || '') === String(v) ? ' selected' : ''}>${esc(l)}</option>`).join('')}</select></label>
         <p class="muted small">${esc(t('qb_ax_ctx_p'))}</p>
+        <div class="qb-f2 even"><label>${esc(t('qb_ai_mix'))}<select name="mix">${['both', 'tag', 'check'].map(k => `<option value="${k}"${(s.mix || 'both') === k ? ' selected' : ''}>${esc(t('qb_ai_mix_' + k))}</option>`).join('')}</select></label>
+          <label>${esc(t('qb_ai_mix_n'))}<input name="mix_n" type="number" min="1" max="200" value="${s.mix_n || ''}" placeholder="20"></label></div>
+        <p class="muted small">${esc(t('qb_ai_mix_p'))}</p>
         <p class="muted small">${esc(t('qb_ai_s_note'))}</p>`, async (f) => {
         const h = f.hours.value.trim(); if (h && !/^([01]\d|2[0-3])-([01]\d|2[0-3])$/.test(h)) throw t('qb_ai_e_hours');
-        await rpc('qb_ai_worker_set', { p_name: name, p_paused: null, p_settings: { workers: f.workers.value || null, hours: h || null, claim_batch: f.claim_batch.value || null, lease_hours: f.lease_hours.value || null, num_ctx: f.num_ctx.value || null } }); }); }
+        await rpc('qb_ai_worker_set', { p_name: name, p_paused: null, p_settings: { workers: f.workers.value || null, hours: h || null, claim_batch: f.claim_batch.value || null, lease_hours: f.lease_hours.value || null, num_ctx: f.num_ctx.value || null, mix: f.mix.value === 'both' ? null : f.mix.value, mix_n: f.mix_n.value || null } }); }); }
     if (a === 'model') { const have = (w.info?.models || []).map(m => m.name);
       return dlg(`<h2>${esc(t('qb_ai_models'))} · ${esc(name)}</h2><p class="muted small">${esc(t('qb_ai_m_note'))}</p>
         <label>${esc(t('qb_ai_m_pull'))}<input name="pull" placeholder="qwen3.5:9b"></label>

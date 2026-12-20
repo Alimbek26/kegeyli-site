@@ -8,6 +8,7 @@ Usage: python3 _src/tools/ai-bridge/test_bridge.py"""
 import hashlib, http.server, json, os, shutil, socketserver, subprocess, sys, tempfile, threading, time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+HERE_T = os.path.dirname(os.path.abspath(__file__))
 S = {"hash": None, "claims": 0, "finished": [], "done_cmds": [], "pulled": [], "paused": False, "hours": "", "hello": [], "sent_cmd": False,
      "slow": False, "stopped": 0, "held": None, "jobs2": None, "live": [], "chat": [], "cmds": [], "unloaded": [], "upd": b"", "num_ctx": None, "tags": None, "tag_done": [], "tag_chat": []}
 problems = []
@@ -147,4 +148,18 @@ expect(not any(f.get("p_job_id") == 41 for f in S["finished"]), "a tag answer we
 p.terminate(); out = p.communicate(timeout=10)[0]
 expect("Traceback" not in out, "error in the bridge:\n" + out[-1500:])
 srv.shutdown(); shutil.rmtree(tmp, ignore_errors=True)
-print("\n".join(problems) if problems else "PASS  bridge: setup, heartbeat, command, jobs, pause, hours, stop at once, taken back, live view, working memory, free memory, update, topic tagging"); sys.exit(1 if problems else 0)
+
+# 2.7: what the computer does (setting "mix"), checked on claim_work() alone with pretend claims
+sys.path.insert(0, HERE_T); import importlib; B = importlib.import_module("qb_bridge")
+def run(mix, n, have_tags, have_checks, rounds):
+    seq = []; B.STATE.update(settings={k: v for k, v in (("mix", mix), ("mix_n", n)) if v is not None}, turn=None)
+    B.claim_tags = lambda k: (seq.append(("tag", k)) or ([1] * k if have_tags else []))
+    B.claim_checks = lambda k: (seq.append(("check", k)) or ([1] if have_checks else []))
+    for _ in range(rounds): B.claim_work()
+    return seq
+expect(run(None, None, True, True, 3) == [("tag", 20), ("check", 1), ("tag", 20)], "both = 20 topics, 1 check, in turn")
+expect(run("both", 5, True, False, 2) == [("tag", 5), ("check", 1), ("tag", 5)], "both, no checks waiting = topics again")
+expect(run("both", 5, False, True, 1) == [("tag", 5), ("check", 30)], "both, no topics waiting = a full batch of checks")
+expect(run("tag", None, True, True, 2) == [("tag", 50), ("tag", 50)], "only topics")
+expect(run("check", None, True, True, 2) == [("check", 30), ("check", 30)], "only checks")
+print("\n".join(problems) if problems else "PASS  bridge: setup, heartbeat, command, jobs, pause, hours, stop at once, taken back, live view, working memory, free memory, update, topic tagging, mix"); sys.exit(1 if problems else 0)
