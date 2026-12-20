@@ -22,12 +22,14 @@ Working memory (2.3): every question is asked with the same, large context (num_
 pushed out while the model thinks (Ollama's default of 4096 did that to every answer longer than ~4000 tokens).
 Live view (2.2): while solving it tells the portal what it is doing (tokens so far, speed, the last lines written, memory):
 every second while an admin has the AI tab open, every 5 s otherwise, nothing while idle.
+Topic tagging (2.5): while the portal's tag queue is on (sql/160), jobs from qb_tag_claim are done FIRST: the model gets the question and the
+numbered topics of its place and answers one number, without thinking (fast); qb_tag_finish turns the number into the topic.
 bridge_config.json (next to this file) holds this computer's password: keep it private, never put it on GitHub.
 """
 import hashlib, json, os, platform, re, secrets, shutil, sys, threading, time, urllib.error, urllib.request
 
-VERSION = "2.4"
-WHATS_NEW = "Update and free memory from the portal; working memory can be set in the portal."   # shown in the portal's Update dialog
+VERSION = "2.5"
+WHATS_NEW = "Topic tagging: puts a curriculum topic on bank questions (fast, no thinking) when the portal switches it on."   # shown in the portal's Update dialog
 UPDATE_URL = os.environ.get("BRIDGE_UPDATE_URL_FOR_TESTS") or "https://raw.githubusercontent.com/Alimbek26/kegeyli-site/main/_src/tools/ai-bridge/qb_bridge.py"   # the ONLY place updates come from
 TICK = float(os.environ.get("BRIDGE_TICK", "20"))   # seconds between talks with the portal (tests use less)
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -322,6 +324,33 @@ def solve(job, name, k=0):
             "p_seconds": round(time.time() - t0, 1), "p_tokens": res.get("eval_count", 0)}
 
 
+def tag(job, name, k=0):
+    """Topic of a question: one number from the list, no thinking. Same num_ctx as solve(), so Ollama keeps the model loaded."""
+    opts = "\n".join(f"{LETTERS[i]}) {o}" for i, o in enumerate(job["options"]))
+    topics = "\n".join(f"{i + 1}. {(t.get('sec') + ' / ') if t.get('sec') else ''}{t['name']}" for i, t in enumerate(job["topics"]))
+    prompt = (f"Question:\n{job['prompt']}\n\n{opts}\n\nWhich ONE of these school topics does this question test?\n{topics}\n\n"
+              "Do not solve the question. Reply with one line only: TOPIC: <number> /no_think")
+    t0 = time.time()
+    body = {"model": job["model"], "stream": False, "think": False, "messages": [{"role": "user", "content": prompt}],
+            "options": {"temperature": 0, "num_ctx": int(setting("num_ctx") or 20480), "num_predict": 400}}
+    LIVE[k] = {"q": job["question_id"], "j": job["job_id"], "m": job["model"], "max": 400, "ctx": 0, "tok": 0, "t0": t0, "phase": "tag", "tail": ""}
+    try:
+        if STATE["paused"] or name in drop:
+            raise Stopped()
+        req = urllib.request.Request(CFG["ollama_url"].rstrip("/") + "/api/chat", data=json.dumps(body).encode(),
+                                     headers={"Content-Type": "application/json"})
+        with urllib.request.urlopen(req, timeout=600) as r:
+            res = json.loads(r.read())
+    finally:
+        LIVE.pop(k, None)
+    text = ((res.get("message") or {}).get("content") or "")
+    text = re.sub(r"<think>.*?</think>", "", text, flags=re.S)
+    m = re.findall(r"TOPIC:\s*\**\s*(\d+)", text.upper()) or re.findall(r"^\s*(\d+)\s*\.?\s*$", text, re.M)
+    pick = int(m[-1]) if m and 1 <= int(m[-1]) <= len(job["topics"]) else None
+    return {"p_job_id": job["job_id"], "p_pick": pick, "p_reply": text[-2000:],
+            "p_seconds": round(time.time() - t0, 1), "p_tokens": res.get("eval_count", 0)}
+
+
 def next_job():
     with lock:
         for n in sorted(os.listdir(INBOX)):
@@ -343,9 +372,16 @@ def worker(k):
             log(f"[w{k}] Ollama is not running, waiting...")
             time.sleep(15)
         try:
-            log(f"[w{k}] -> question {job['question_id']} on {job['model']}")
-            out = solve(job, n, k)
-            log(f"[w{k}]    done in {out['p_seconds']} s, {out['p_tokens']} tokens")
+            if n.startswith("tag_"):
+                out = tag(job, n, k)
+                log(f"[w{k}] topic of question {job['question_id']}: {out['p_pick'] or '?'} ({out['p_seconds']} s)")
+                k_done = True
+            else:
+                log(f"[w{k}] -> question {job['question_id']} on {job['model']}")
+                out = solve(job, n, k)
+                k_done = False
+            if not k_done:
+                log(f"[w{k}]    done in {out['p_seconds']} s, {out['p_tokens']} tokens")
         except Stopped:
             log(f"[w{k}]    stopped: " + ("paused from the portal" if STATE["paused"] else "the portal took this job back"))
             with lock:
@@ -356,7 +392,8 @@ def worker(k):
                 with lock:
                     busy.discard(n)
                 continue
-            out = {"p_job_id": job["job_id"], "p_answer": None, "p_reply": "", "p_seconds": 0, "p_tokens": 0, "p_error": str(e)[:500]}
+            out = {"p_job_id": job["job_id"], ("p_pick" if n.startswith("tag_") else "p_answer"): None, "p_reply": "", "p_seconds": 0,
+                   "p_tokens": 0, "p_error": str(e)[:500]}
             log(f"[w{k}]    error: {e}")
         if n in drop:                                   # taken back while it was finishing: do not send it
             with lock:
@@ -442,7 +479,7 @@ def sync():
                     continue
                 out = json.load(open(os.path.join(OUTBOX, n), encoding="utf-8"))
                 try:
-                    rpc("qb_ai_finish", dict(out, p_token=CFG["token"]))
+                    rpc("qb_tag_finish" if n.startswith("tag_") else "qb_ai_finish", dict(out, p_token=CFG["token"]))
                 except urllib.error.HTTPError as e:
                     if b"not taken by this worker" not in e.read():
                         raise
@@ -452,7 +489,17 @@ def sync():
                     os.replace(os.path.join(INBOX, n), os.path.join(INBOX, n + ".sent"))
             waiting = [n for n in os.listdir(INBOX) if n.endswith(".json") and not os.path.exists(os.path.join(OUTBOX, n))]
             workers = int(setting("workers") or 1)
+            tags = []
             if not STATE["paused"] and in_hours() and len(waiting) < workers * 2:
+                try:                                    # portal 160+: topic tagging first while it is switched on
+                    tags = rpc("qb_tag_claim", {"p_token": CFG["token"], "p_n": 50, "p_lease_hours": int(setting("lease_hours") or 6)}) or []
+                except urllib.error.HTTPError:          # older portal without sql/160, or a passing error: the answer check goes on
+                    tags = []
+                for j in tags:
+                    json.dump(j, open(os.path.join(INBOX, f"tag_{j['job_id']:09d}.json"), "w", encoding="utf-8"), ensure_ascii=False)
+                if tags:
+                    log(f"took {len(tags)} topic-tagging jobs")
+            if not tags and not STATE["paused"] and in_hours() and len(waiting) < workers * 2:
                 jobs = rpc("qb_ai_claim", {"p_token": CFG["token"], "p_n": int(setting("claim_batch") or 30),
                                            "p_lease_hours": int(setting("lease_hours") or 6)}) or []
                 for j in jobs:

@@ -24,9 +24,14 @@ window.__RPCFN = {
   qb_mz_list: (a) => a.p_subject === 'ma' ? window.__TREE : [],
   qb_mz_places: (a) => a.p_subject === 'ma' ? [{ topic_id: 7, level: 'm', pos: 1, place: 'Place <i>one</i>', lang: '' }, { topic_id: 8, level: 'b', pos: 12, place: 'Place two', lang: '' }] : [],
   qb_mz_links: (a) => a.p_subject === 'ma' ? window.__LINKS : [],
+  qb_tag_stats: () => [{ subject: 'ma', total: 100, auto: 10, ai: 30, ok: 0, waiting: 60, failed: 2, on_: window.__TAGON, model: 'qwen3.5:9b' }, { subject: 'fiz', total: 50, auto: 0, ai: 0, ok: 0, waiting: 0, failed: 0, on_: window.__TAGON, model: 'qwen3.5:9b' }],
+  qb_mz_qcounts: (a) => a.p_subject === 'ma' ? [{ mz_id: 3, n: 17, ok: 9 }] : [],
+  qb_tag_start: () => { window.__TAGON = true; return { auto: 10, queued: 60, model: 'qwen3.5:9b' }; },
+  qb_tag_pause: () => { window.__TAGON = false; return false; },
   qb_mz_link_confirm: (a) => { window.__LINKS.forEach(l => { if (l.topic_id === a.p_topic) l.status = 'ok'; }); return 2; },
   qb_mz_link_set: (a) => { if (a.p_on) window.__LINKS.push({ topic_id: a.p_topic, level: 'b', pos: 12, place: 'Place two', mz_id: a.p_mz, status: 'ok' }); else window.__LINKS = window.__LINKS.filter(l => !(l.topic_id === a.p_topic && l.mz_id === a.p_mz)); return true; }
 };
+window.__TAGON = false;
 window.__LINKS = [{ topic_id: 7, level: 'm', pos: 1, place: 'Place one', mz_id: 3, status: 'ai' }, { topic_id: 7, level: 'm', pos: 1, place: 'Place one', mz_id: 4, status: 'ai' }];"""
 FAKE = open(os.path.join(HERE, 'fake-supabase.js'), encoding='utf-8').read()
 DATA = {'notifications': [], 'student_accounts': [{'id': '00000000-0000-0000-0000-0000000000c3', 'full_name': 'Ustazova Zarina', 'role': 'teacher'}]}
@@ -74,6 +79,12 @@ with sync_playwright() as pw:
             expect(p.locator('.qb-mz-leaf').count() == 11 and p.locator('.qb-mz-node').count() == 6, f'{L}: tree has {p.locator(".qb-mz-leaf").count()} topics')
             expect('11' in p.inner_text('.qb-mz-sum') and '5' in p.inner_text('.qb-mz-sum'), f'{L}: summary {p.inner_text(".qb-mz-sum")!r}')
             expect('<b>section</b>' in p.inner_text('#mzTree'), f'{L}: escaped name not shown as text')
+            expect(p.locator('.qb-tg').count() == 1 and '40 / 150' in p.inner_text('.qb-tg') and '40 / 100' in p.inner_text('.qb-tg'), f'{L}: tagging card {p.inner_text(".qb-tg") if p.locator(".qb-tg").count() else None!r}')
+            expect(p.locator('.qb-mz-qn').count() == 1 and p.text_content('.qb-mz-qn') == '17', f'{L}: question count on a topic')
+            p.click('#tgGo'); p.wait_for_timeout(300)
+            expect(calls(p, 'qb_tag_start') and p.locator('#tgStop').count() == 1 and p.locator('.qb-tg-st.on').count() == 1, f'{L}: start tagging')
+            p.click('#tgStop'); p.wait_for_timeout(300)
+            expect(calls(p, 'qb_tag_pause')[-1:] == [{'p_on': False}] and p.locator('#tgGo').count() == 1, f'{L}: stop tagging')
             expect(vis(p, '.qb-mz-leaf') == 0, f'{L}: sections should start closed when there are more than 3')
             p.click('[data-all="1"]'); p.wait_for_timeout(100); expect(vis(p, '.qb-mz-leaf') == 11, f'{L}: open all')
             p.screenshot(path=f'{OUT}/open-{lang}-{width}.png', full_page=True)
@@ -108,6 +119,7 @@ with sync_playwright() as pw:
             ctx.close()
         ctx, p, errs = open_page(br, lang, 'teacher', 360, [{'subject': 'ma', 'lang': ''}]); check(p, errs, f'teacher {lang}')
         expect(p.locator('#tabs a').count() == 4 and p.locator('.qb-mz-leaf').count() == 11 and p.locator('#mzS').count() == 0, f'{lang}: a teacher sees {p.locator("#tabs a").count()} tabs')
+        expect(p.locator('.qb-tg').count() == 1 and p.locator('#tgGo, #tgStop').count() == 0, f'{lang}: a teacher sees the tagging switch')
         p.click('#tabs a[href="#questions"]'); p.wait_for_timeout(300); p.click('#tabs a[href="#topics"]'); p.wait_for_timeout(300); check(p, errs, f'teacher back {lang}')
         expect(p.locator('.qb-mz-leaf').count() == 11, f'{lang}: coming back does not show the tree')
         ctx.close()

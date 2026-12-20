@@ -15,6 +15,8 @@ async function viewTopics() {
   const c = MZ.counts[F.subject], byMz = new Map(), byPlace = new Map();
   (links || []).forEach(l => { (byMz.get(l.mz_id) || byMz.set(l.mz_id, []).get(l.mz_id)).push(l); (byPlace.get(l.topic_id) || byPlace.set(l.topic_id, []).get(l.topic_id)).push(l); });
   const ai = (links || []).filter(l => l.status === 'ai').length;
+  let tags = null, qn = new Map();   // null = sql/160 not run yet
+  try { tags = await rpc('qb_tag_stats'); (await rpc('qb_mz_qcounts', { p_subject: F.subject })).forEach(r => qn.set(r.mz_id, r.n)); } catch { tags = null; }
   const chip = (on, k) => `<button type="button" class="chip${on ? ' on' : ''}" data-mode="${k}" aria-pressed="${on}">${esc(t('qb_mz_m_' + k))}</button>`;
   $('view').innerHTML = `<div class="qb-bar">
       ${subjects().length > 1 ? `<label><span>${esc(t('qb_subject'))}</span><select id="mzS">${subjects().map(s => { const n = MZ.counts[s]; return `<option value="${s}"${s === F.subject ? ' selected' : ''}>${esc(sName(s))}${n ? ' · ' + n.topics : ''}</option>`; }).join('')}</select></label>` : `<b class="qb-one">${icon('book', 17)} ${esc(sName(F.subject))}</b>`}
@@ -23,9 +25,10 @@ async function viewTopics() {
     </div>
     <div class="card qb-mz">
       <p class="muted small">${esc(t(MZ.mode === 'places' ? 'qb_mz_pp' : 'qb_mz_p'))}</p>
+      ${tags ? tagCard(tags) : ''}
       ${!rows.length ? emptyState('book', t('qb_mz_none')) : MZ.mode === 'places' ? placesView(rows, places, byPlace, ai) : `<p class="qb-mz-sum">${esc(t('qb_mz_sum', { a: c ? c.sections : 0, b: c ? c.topics : 0 }))}
         <span class="qb-mz-tools"><button type="button" class="btn sm ghost" data-all="1">${esc(t('qb_mz_open'))}</button><button type="button" class="btn sm ghost" data-all="0">${esc(t('qb_mz_close'))}</button></span></p>
-        <div id="mzTree">${tree(rows, byMz)}</div><p class="muted small" id="mzNone" hidden>${esc(t('qb_mz_nohit'))}</p>`}
+        <div id="mzTree">${tree(rows, byMz, qn)}</div><p class="muted small" id="mzNone" hidden>${esc(t('qb_mz_nohit'))}</p>`}
     </div>`;
   const v = $('view');
   if ($('mzS')) $('mzS').onchange = (e) => { F.subject = e.target.value; F.topic = 0; MZ.q = ''; viewTopics().catch(fail); };
@@ -36,18 +39,20 @@ async function viewTopics() {
   const act = async (b, fn) => { b.disabled = true; try { await fn(); toast(t('saved')); await viewTopics(); } catch (e) { b.disabled = false; toast(errText(e)); } };
   v.querySelectorAll('[data-ok]').forEach(b => { b.onclick = () => act(b, () => rpc('qb_mz_link_confirm', { p_topic: +b.dataset.ok })); });
   v.querySelectorAll('[data-rm]').forEach(b => { b.onclick = () => { const [tp, mz] = b.dataset.rm.split(':').map(Number); act(b, () => rpc('qb_mz_link_set', { p_topic: tp, p_mz: mz, p_on: false })); }; });
+  if ($('tgGo')) $('tgGo').onclick = () => act($('tgGo'), async () => { const r = await rpc('qb_tag_start', {}); toast(t('qb_tg_started', { a: r.auto, b: r.queued })); });
+  if ($('tgStop')) $('tgStop').onclick = () => act($('tgStop'), () => rpc('qb_tag_pause', { p_on: false }));
   v.querySelectorAll('[data-add]').forEach(b => { b.onclick = () => addDlg(+b.dataset.add, rows, byPlace.get(+b.dataset.add) || []); });
   hydrateIcons(v);
 }
 // rows come ordered from the database (path), each with its depth: build nested <details> for parents, <li> for leaves
-function tree(rows, byMz) {
+function tree(rows, byMz, qn = new Map()) {
   const kids = new Map(); rows.forEach(r => { const k = r.parent_id || 0; if (!kids.has(k)) kids.set(k, []); kids.get(k).push(r); });
   const leaves = (id) => { const k = kids.get(id) || []; return k.reduce((s, r) => s + (r.leaf ? 1 : leaves(r.id)), 0); };
   const tags = (id) => (byMz.get(id) || []).map(l => `<span class="qb-mz-tag${l.status === 'ai' ? ' ai' : ''}" title="${esc(l.place)}">${esc(mzPlace(l))}</span>`).join('');
   const draw = (pid, depth) => {
     const list = kids.get(pid) || [], open = depth === 1 && list.length <= 3;
     const parts = list.map((r, i) => r.leaf
-      ? `<li class="qb-mz-leaf" data-n="${esc(r.name.toLowerCase())}"><span class="qb-mz-no">${i + 1}</span><span class="qb-mz-nm">${esc(r.name)}</span>${tags(r.id)}</li>`
+      ? `<li class="qb-mz-leaf" data-n="${esc(r.name.toLowerCase())}"><span class="qb-mz-no">${i + 1}</span><span class="qb-mz-nm">${esc(r.name)}</span>${tags(r.id)}${qn.has(r.id) ? `<span class="qb-mz-qn" title="${esc(t('qb_tg_qn'))}">${qn.get(r.id)}</span>` : ''}</li>`
       : `<li class="qb-mz-node" data-n="${esc(r.name.toLowerCase())}"><details${open ? ' open' : ''}><summary><b>${esc(r.name)}</b><small class="muted">${esc(t('qb_mz_n', { n: leaves(r.id) }))}</small></summary>${draw(r.id, depth + 1)}</details></li>`);
     return `<ul class="qb-mz-l${depth}">${parts.join('')}</ul>`;
   };
@@ -64,6 +69,17 @@ function placesView(rows, places, byPlace, ai) {
           <span class="qb-mz-pa">${n ? `<button type="button" class="btn sm" data-ok="${p.topic_id}">${icon('check', 15)} ${esc(t('qb_mz_ok', { n }))}</button>` : ''}<button type="button" class="btn sm ghost" data-add="${p.topic_id}">${icon('plus', 15)} ${esc(t('qb_mz_add'))}</button></span></div>
         <div class="qb-mz-cs">${L.length ? L.map(l => `<span class="qb-mz-c${l.status === 'ai' ? ' ai' : ''}">${l.status === 'ai' ? `<small>${esc(t('qb_mz_ai'))}</small>` : ''}${esc(name.get(l.mz_id) || '?')}<button type="button" data-rm="${p.topic_id}:${l.mz_id}" aria-label="${esc(t('qb_mz_rm'))}" title="${esc(t('qb_mz_rm'))}">×</button></span>`).join('') : `<span class="muted small">${esc(t('qb_mz_empty'))}</span>`}</div></li>`;
     }).join('')}</ul>`;
+}
+// progress of "a topic on every question" (sql/160): this subject, the whole bank, and the admin switch
+function tagCard(T) {
+  const sum = (k) => T.reduce((a, r) => a + r[k], 0), me = T.find(r => r.subject === F.subject), on = T[0] ? T[0].on_ : false;
+  const all = sum('total'), done = sum('auto') + sum('ai') + sum('ok'), pct = all ? Math.round(100 * done / all) : 0;
+  const mine = me ? me.auto + me.ai + me.ok : 0;
+  return `<div class="qb-tg"><div class="qb-tg-h"><b>${esc(t('qb_tg_title'))}</b><span class="qb-tg-st ${on ? 'on' : ''}">${esc(t(on ? 'qb_tg_on' : 'qb_tg_off'))}</span>
+      ${ADMIN ? (on ? `<button type="button" class="btn sm ghost" id="tgStop">${esc(t('qb_tg_stop'))}</button>` : `<button type="button" class="btn sm" id="tgGo">${esc(t('qb_tg_go'))}</button>`) : ''}</div>
+    <i class="qb-tg-bar" aria-hidden="true"><i style="width:${pct}%"></i></i>
+    <p class="small">${esc(t('qb_tg_all', { a: done, b: all, p: pct, w: sum('waiting') }))}${me ? ' · ' + esc(t('qb_tg_me', { s: sName(F.subject), a: mine, b: me.total })) : ''}${sum('failed') ? ' · ' + esc(t('qb_tg_fail', { n: sum('failed') })) : ''}</p>
+    ${on && T[0] ? `<p class="muted small">${esc(t('qb_tg_model', { m: T[0].model }))}</p>` : ''}</div>`;
 }
 // pick a topic of the tree for a place (search by name)
 function addDlg(topic, rows, have) {

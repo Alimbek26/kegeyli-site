@@ -552,3 +552,13 @@ html.qb-aa-standalone header.top { padding-top: env(safe-area-inset-top); }
 .qb-mz-pick button:hover { background: var(--line); }
 #mzAq { width: 100%; }
 @media (max-width: 520px) { .qb-mz-cs { padding-left: 0; } }
+/* a topic on every question (sql/160) */
+.qb-tg { border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; margin: 8px 0 12px; }
+.qb-tg-h { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; }
+.qb-tg-h b { flex: 1 1 auto; }
+.qb-tg-st { font-size: 12.5px; padding: 2px 9px; border-radius: 999px; background: var(--line); }
+.qb-tg-st.on { background: var(--green, #1f8a4c); color: #fff; }
+.qb-tg-bar { display: block; height: 7px; border-radius: 4px; background: var(--line); overflow: hidden; margin: 8px 0 6px; }
+.qb-tg-bar > i { display: block; height: 100%; background: var(--green, #1f8a4c); }
+.qb-tg p { margin: 2px 0; }
+.qb-mz-qn { flex: none; font-size: 12px; color: var(--soft); font-variant-numeric: tabular-nums; min-width: 28px; text-align: right; }

@@ -2,6 +2,16 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-20 (48): Question bank: a topic on every question, by the local AI (Topics step 3)
+**Not live yet** (waiting for the owner: run sql/160, merge, update the bridge from the portal, press Start).
+- Every bank question gets ONE curriculum topic, chosen among the topics of its place. Questions whose place has one topic get it at once (about 1,360); the other ~21,200 go to a new **tag queue** that the local-AI computers work through (qwen3.5:9b, without thinking: a few seconds a question, ~18 h of MacBook time in all, no API money).
+- Topics tab: a card **"A topic on every question"** with progress (whole bank and the chosen subject, queue, failures), **Start / Stop** for admins; every topic in the tree shows how many questions it has.
+- The existing answer-check queue is not touched (own table and functions). While tagging is on, the bridge takes tag jobs first; Stop gives the computers back to the answer check.
+- A question moved to another place, or a topic removed from its place, loses a topic that no longer fits.
+- Files: `portal/sql/160-qb-topic-tags.sql` (columns `qb_questions.mz_id`/`mz_by`, triggers `qb_mz_fit`/`qb_mz_unlinked`, tables `qb_tag_jobs`/`qb_tag_settings` (no grants), `qb_tag_start`, `qb_tag_pause`, `qb_tag_claim`, `qb_tag_finish`, `qb_tag_stats`, `qb_mz_qcounts`; replaces nothing), `_src/tools/ai-bridge/qb_bridge.py` 2.5 (`tag()`, files `tag_*.json`), `bank-topics.js` (`tagCard`), `bank-i18n.js` (`qb_tg_*`), `bank.css` (`.qb-tg*`, `.qb-mz-qn`).
+- **How to check:** Question bank → Topics → the card shows 0 %; press Start: questions of one-topic places are filled at once, the rest are queued; the MacBook log shows "topic of question …" lines; the percentage grows.
+  Tests: `python3 _src/tools/ai-bridge/test_bridge.py`, `python3 portal/tests/ui/check_bank_topics.py`.
+
 ## 2026-12-20 (47): Leftovers removed from the portal
 **Live since 20 Dec 2026** (no SQL, nothing deleted from the database; the owner approved merging).
 - Step 4 of the portal plan. Page code of features that had been switched off for good is gone: the old university applications tracker (admin tab "Applications", its dialog, the student dashboard card, the "Apps" column), the SAT / IELTS tiles and fields (dashboard, People table, edit dialog), the admin "Overview" tab, and the login-page line about applications. Switches `applications`, `scores`, `overview` and `storage` left `FEATURES`.
