@@ -359,7 +359,10 @@ This repository is big (650+ files), so read the map before searching files. It 
   (written by `mark()` in functions/notify; a new status needs `NT`/`NT_L` in control.js + `cp_nt_s_*`). Backups through storage-monitor actions `backups`/`backup_url`/`backup_now` (secret `GH_ACTIONS_TOKEN`), log `cp_backup_log`.
   **Two-factor login**: Supabase TOTP MFA; `cp_settings.mfa_required` (switch `cp_mfa_set`, needs aal2); `cp_aal_ok()` inside `is_admin()`; pages: `mfaGate()` in config.js (`getMe`, sessionStorage `kq-mfa-n`) → `mfa.html`/`mfa.js`
   (labels `mfa-i18n.js` `mf_`, styles `mf-` in control.css; `?next=` only a plain portal page). Admin with a lost phone: Team → Reset code (`cp_team_mfa_reset` deletes `auth.mfa_factors`). Emergency: `update public.cp_settings set mfa_required = false;`.
-  Tests `check_control.py`, `check_mfa.py`, `tests/rls/153-control-panel-tools.sql`.
+  Telegram code (`portal/sql/154-mfa-telegram-code.sql`, replaces cp_aal_ok/cp_mfa_needed/cp_me/cp_team_list/cp_mfa_set of 153: re-run 154 after 153): `cp_tg_send()` (admin with `telegram_links`; code hash bound to the token's
+  `session_id` in `cp_tg_codes`; notice kind `mfa_code`, never muted; mfa.js then calls notify `flush` at once) → `cp_tg_verify(code)` → `cp_tg_sessions` (valid while that row of auth.sessions exists). `cp_strong()` = aal2 OR such a session:
+  use it (not the token's aal alone) for every "second step" check; storage-monitor asks `cp_tg_ok(uid, session)`. SMS codes would need a paid Supabase plan (owner checked, Free plan).
+  Tests `check_control.py`, `check_mfa.py`, `tests/rls/153-control-panel-tools.sql`, `tests/rls/154-mfa-telegram-code.sql`.
 - **Backups**: `.github/workflows/db-backup.yml` (weekly, Sun 03:17 Tashkent): pg_dump 17 of schemas public + auth over the
   Session pooler (`SUPABASE_DB_URL` secret) → R2 `kegeyli-private/db-backups/`; keeps 31 days, never fewer than the newest 4.
   Public repo = public logs: never print secrets or data in that workflow.

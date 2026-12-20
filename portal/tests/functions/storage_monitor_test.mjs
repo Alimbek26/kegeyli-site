@@ -16,9 +16,9 @@ let PRIV = [obj('db-backups/kegeyli-portal-2026-12-13.dump', '2026-12-13T09:39:0
   obj('db-backups/kegeyli-portal-2026-12-09.dump', '2026-12-09T05:30:00.000Z', 700), obj('student-docs/new.pdf', '2026-12-20T05:00:00.000Z', 50)];
 const PUB = [obj('db-backups/not-a-real-one.dump', '2026-12-25T00:00:00.000Z', 1)];
 globalThis.__Aws = class { async sign(u) { return { url: u + '&X-Amz-Signature=fake' }; } async fetch(u) { return new Response('<R><IsTruncated>false</IsTruncated>' + (u.includes('kegeyli-private') ? PRIV : PUB).join('') + '</R>'); } };
-let USER = null, CAN = false; const logged = [], canAsked = [];
+let USER = null, CAN = false, TGOK = false; const logged = [], canAsked = [];
 globalThis.__fakeClient = () => ({
-  rpc: async (n, a) => { if (n === 'sd_save') saved.push(a); if (n === 'cp_can_uid') { canAsked.push(a); return { data: CAN, error: null }; } return { data: {}, error: null }; },
+  rpc: async (n, a) => { if (n === 'sd_save') saved.push(a); if (n === 'cp_can_uid') { canAsked.push(a); return { data: CAN, error: null }; } if (n === 'cp_tg_ok') return { data: TGOK && a.p_session === 's1', error: null }; return { data: {}, error: null }; },
   auth: { getUser: async () => ({ data: { user: USER } }) },
   from: (t) => {
     if (t === 'cp_backup_log') return { insert: async (v) => { logged.push(v); return { error: null }; } };
@@ -71,5 +71,11 @@ ok(res.status === 200 && (await res.json()).files.length === 2, 'backups: an adm
 res = await act({ Authorization: 'Bearer ' + tok('aal2') }, { action: 'backup_url', key: 'db-backups/kegeyli-portal-2026-12-20.dump' });
 ok(res.status === 200 && (await res.json()).url.includes('Signature') && logged.at(-1).action === 'download' && logged.at(-1).by_name === 'Mısal Admin', 'backups: a download is written into the log');
 ok((await act({ Authorization: 'Bearer ' + tok('aal2') }, { action: 'backup_url', key: 'db-backups/nope.dump' })).status === 404, 'backups: an unknown file is refused');
+// a sign-in checked with a Telegram code (sql/154) counts as the second step
+const tokS = 'h.' + btoa(JSON.stringify({ sub: 'u1', aal: 'aal1', session_id: 's1' })).replace(/=+$/, '') + '.s';
+TGOK = true; await act({ Authorization: 'Bearer ' + tokS }, { action: 'backups' });
+ok(canAsked.at(-1).p_aal === 'aal2', 'a Telegram-checked sign-in is passed on as the second step');
+TGOK = false; await act({ Authorization: 'Bearer ' + tokS }, { action: 'backups' });
+ok(canAsked.at(-1).p_aal === 'aal1', 'without the Telegram check it stays password-only');
 console.log(fails ? `${fails} FAILED` : 'ALL PASSED');
 process.exit(fails ? 1 : 0);

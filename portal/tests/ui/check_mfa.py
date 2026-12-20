@@ -31,13 +31,21 @@ class Hd(http.server.SimpleHTTPRequestHandler):
 class Sv(socketserver.ThreadingTCPServer): allow_reuse_address = True; daemon_threads = True
 srv = Sv(('127.0.0.1', 0), Hd); threading.Thread(target=srv.serve_forever, daemon=True).start()
 SITE = f'http://127.0.0.1:{srv.server_address[1]}/'
+FLUSH = []
 
-def open_page(br, page, role='admin', needed=True, mfa='{}', lang='en', width=1280, scheme='light'):
+def open_page(br, page, role='admin', needed=True, mfa='{}', lang='en', width=1280, scheme='light', tg=False):
     ctx = br.new_context(viewport={'width': width, 'height': 900}, color_scheme=scheme, service_workers='block')
     ctx.route('**/supabase-js*', lambda r: r.fulfill(body=FAKE, content_type='text/javascript'))
     ctx.route('https://fonts.googleapis.com/**', lambda r: r.fulfill(body='', content_type='text/css'))
+    def notify(r):
+        if r.request.method == 'OPTIONS': return r.fulfill(status=200, headers={'access-control-allow-origin': '*', 'access-control-allow-headers': '*'})
+        FLUSH.append(r.request.post_data); r.fulfill(status=200, content_type='application/json', body='{"sent":1}', headers={'access-control-allow-origin': '*'})
+    ctx.route('**/functions/v1/notify', notify)
     ctx.add_init_script(f"window.__ROLE={json.dumps(role)};window.__DATA={{}};window.__MFA0={mfa};localStorage.setItem('portal-lang',{json.dumps(lang)});"
-                        f"window.__RPCFN={{ cp_mfa_needed: () => {json.dumps(needed)} && (window.__MFA || {{}}).aal !== 'aal2', cp_home: () => ({{ now: new Date().toISOString(), tiles: {{}}, changes: [] }}) }};")
+                        f"window.__TG={{ linked: {json.dumps(tg)}, sent: 0, flush: 0 }};"
+                        f"window.__RPCFN={{ cp_mfa_needed: () => {json.dumps(needed)} && (window.__MFA || {{}}).aal !== 'aal2' && !sessionStorage.getItem('__tgok'), cp_home: () => ({{ now: new Date().toISOString(), tiles: {{}}, changes: [] }}),"
+                        f" cp_tg_state: () => ({{ admin: true, linked: window.__TG.linked, done: false }}), cp_tg_send: () => (window.__TG.sent++, window.__TG.sent > 1 && window.__TG.fastAgain ? {{ __error: {{ message: 'cp: wait' }} }} : 300),"
+                        f" cp_tg_verify: (a) => {{ const ok = a.p_code === '654321'; if (ok) sessionStorage.setItem('__tgok', '1'); return ok; }} }};")
     p = ctx.new_page(); errs = []
     p.on('pageerror', lambda e: errs.append(str(e)))
     p.goto(SITE + 'portal/' + page); p.wait_for_timeout(700)
@@ -75,7 +83,26 @@ with sync_playwright() as pw:
     p.fill('#mfCode', '123456'); p.wait_for_timeout(900)
     ok('unenroll:old' in p.evaluate('window.__MFA.log') and 'control.html#security' in p.url, 'after the new phone is confirmed, the old one is removed'); ctx.close()
 
-    # 5. the rule is off / teachers: never asked
+    # 5. Telegram code (sql/154): connected, no phone app → Telegram first
+    ctx, p, errs = open_page(br, 'control.html#team', tg=True)
+    ok('mfa.html' in p.url and p.locator('#mfTgSend').count() == 1 and p.locator('.mf-qr').count() == 0, 'Telegram connected and no app: Telegram is offered first')
+    p.click('#mfTgSend'); p.wait_for_timeout(500)
+    ok(p.evaluate('window.__TG.sent') == 1 and FLUSH and '"flush"' in FLUSH[-1], 'the code is made and sent at once (notify flush)')
+    ok('Enter the code from Telegram' in p.inner_text('body'), 'then the code box')
+    p.screenshot(path=f'{OUT}/en-1280-telegram.png', full_page=True)
+    p.fill('#mfCode', '111111'); p.wait_for_timeout(300)
+    ok('wrong or too old' in p.inner_text('#mfErr'), 'a wrong Telegram code is said in words')
+    p.fill('#mfCode', '654321'); p.wait_for_timeout(900)
+    ok(p.url.endswith('control.html#team'), 'the right Telegram code goes back to the page')
+    ok(not errs, f'no page errors (telegram) {errs}'); ctx.close()
+    ctx, p, errs = open_page(br, 'dashboard.html', tg=True, mfa="{factors: [{id: 'old', factor_type: 'totp', status: 'verified'}]}")
+    ok(p.locator('#mfCode').count() == 1 and p.locator('#mfToTg').count() == 1, 'with a phone app: the app code first, Telegram as the other way')
+    p.click('#mfToTg'); p.wait_for_timeout(200)
+    ok(p.locator('#mfTgSend').count() == 1 and p.locator('#mfToApp').count() == 1, 'switching to Telegram, and back is possible'); ctx.close()
+    ctx, p, errs = open_page(br, 'mfa.html')
+    ok('profile.html' in p.inner_text('.mf-hint') and p.locator('#mfToTg').count() == 0, 'without Telegram: the profile page is suggested, no Telegram button'); ctx.close()
+
+    # 6. the rule is off / teachers: never asked
     ctx, p, errs = open_page(br, 'dashboard.html', needed=False)
     ok('mfa.html' not in p.url, 'rule off: no code asked'); ctx.close()
     ctx, p, errs = open_page(br, 'dashboard.html', role='teacher')
@@ -85,6 +112,9 @@ with sync_playwright() as pw:
         for w, scheme in [(390, 'light'), (1280, 'dark')]:
             ctx, p, errs = open_page(br, 'mfa.html', lang=lang, width=w, scheme=scheme)
             wide = p.evaluate("document.documentElement.scrollWidth > innerWidth + 1")
+            if lang == 'kaa' and w == 390:   # the Telegram way in every language too
+                c2, p2, e2 = open_page(br, 'mfa.html', lang=lang, width=w, scheme=scheme, tg=True); p2.click('#mfTgSend'); p2.wait_for_timeout(400)
+                ok('mf_' not in p2.inner_text('body') and not e2, 'kaa 390px: Telegram code page has its words'); p2.screenshot(path=f'{OUT}/kaa-390-telegram.png', full_page=True); c2.close()
             raw = [k for k in ['mf_', 'undefined', 'NaN'] if k in p.inner_text('body')]
             ok(not wide and not raw and not errs, f'{lang} {w}px {scheme}: fits, no raw keys {raw} {errs}')
             p.screenshot(path=f'{OUT}/{lang}-{w}-{scheme}.png', full_page=True); ctx.close()

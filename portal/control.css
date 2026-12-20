@@ -257,3 +257,11 @@
 .mf-key code { padding: 6px 10px; border-radius: 8px; background: var(--tealbg); font-size: .9rem; letter-spacing: .05em; overflow-wrap: anywhere; }
 .mf-steps .mf-form { margin-top: 10px; }
 .cpn-search input[type="search"] { border: 0; box-shadow: none; padding: 0; background: none; }
+.mf-alt { width: 100%; margin-top: 10px; }
+.mf-hint { margin: 0 0 14px; }
+.cpn-pills { display: inline-flex; flex-wrap: wrap; gap: 6px; }
+.cpn-tgline { display: flex; align-items: center; gap: 12px; width: 100%; margin-top: 12px; padding: 12px 14px; border-radius: 14px; text-align: left; background: var(--tealbg); }
+.cpn-tgline > div { flex: 1; min-width: 0; }
+.cpn-tgline small { display: block; }
+.cpn-tgline.cpn-ok > .cpn-i { color: var(--green); } .cpn-tgline.cpn-warn > .cpn-i { color: light-dark(#8a5d00, var(--gold)); }
+@media (max-width: 560px) { .cpn-tgline { flex-wrap: wrap; } }

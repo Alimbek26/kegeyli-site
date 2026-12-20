@@ -215,13 +215,15 @@ export async function backupNow() {
   return { ok: true };
 }
 
-// the "aal" of a portal token (aal2 = signed in with the 6-digit code); the token itself is checked by getUser first
-export function tokenAal(token: string): string {
+// what a portal token says about itself; the token itself is checked by getUser first
+function claims(token: string): Record<string, unknown> {
   try {
     const p = token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/");
-    return String(JSON.parse(atob(p + "=".repeat((4 - p.length % 4) % 4))).aal || "aal1");
-  } catch { return "aal1"; }
+    return JSON.parse(atob(p + "=".repeat((4 - p.length % 4) % 4)));
+  } catch { return {}; }
 }
+// the "aal" of a portal token (aal2 = signed in with the 6-digit code from a phone app)
+export function tokenAal(token: string): string { return String(claims(token).aal || "aal1"); }
 
 type Who = { cron: boolean; id?: string; name?: string; aal?: string };
 async function caller(req: Request): Promise<Who | null> {
@@ -235,7 +237,13 @@ async function caller(req: Request): Promise<Who | null> {
   const { data: who } = await db.auth.getUser(token);
   if (!who?.user) return null;
   const { data: p } = await db.from("profiles").select("role, full_name").eq("id", who.user.id).maybeSingle();
-  return p?.role === "admin" ? { cron: false, id: who.user.id, name: p.full_name, aal: tokenAal(token) } : null;
+  if (p?.role !== "admin") return null;
+  let aal = tokenAal(token);
+  if (aal !== "aal2" && claims(token).session_id) {   // a sign-in checked with a Telegram code counts too (sql/154)
+    const { data: ok } = await db.rpc("cp_tg_ok", { p_uid: who.user.id, p_session: String(claims(token).session_id) });
+    if (ok === true) aal = "aal2";
+  }
+  return { cron: false, id: who.user.id, name: p.full_name, aal };
 }
 // the database decides (sql/153): admin, the tool, and the 6-digit code when that rule is on
 async function may(w: Who, tool: string): Promise<boolean> {

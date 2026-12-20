@@ -2,6 +2,17 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-20 (37): Two-factor login: the 6-digit code can also come by Telegram
+**Not live yet: waiting for the owner's approval.**
+- SMS codes need a paid Supabase plan (the school's organization is on the Free plan), so the free way is the portal's own Telegram bot.
+- `mfa.html`: an admin who connected Telegram (profile page → Notifications) gets a **"Send the code to Telegram"** button. The portal bot sends a 6-digit code at once; it works 5 minutes, 5 tries, one new code a minute (at most 5 in 10 minutes). Admins with a phone app can switch between the two ways; admins with neither are shown how to connect Telegram.
+- The code is checked in the database and marks only **this sign-in** as checked (until sign-out); only a hash of the code is kept, and the code notice is removed from the bell after use. Kind `mfa_code` can never be muted.
+- Control panel: Security tab shows whether Telegram is connected, with **"Try the Telegram code"**; Team cards show "Code set up" / "Telegram" / "No second step"; the count of admins without a second step counts either way.
+- Files: `portal/sql/154-mfa-telegram-code.sql` (replaces `cp_aal_ok`, `cp_mfa_needed`, `cp_me`, `cp_team_list`, `cp_mfa_set` of 153: re-run 154 after 153; new `cp_strong()`, `cp_tg_send()`, `cp_tg_verify()`, `cp_tg_state()`, `cp_tg_ok()`; tables `cp_tg_codes`, `cp_tg_sessions`), `mfa.js`, `mfa-i18n.js`, `control.js`, `control-i18n.js`, `control.css`, `functions/storage-monitor` (a Telegram-checked sign-in counts for backups), `functions/notify` (heading for `mfa_code`).
+- **To make it live:** run sql/154, deploy `notify` and `storage-monitor`, merge.
+- **How to check:** Control panel → Security → "Try the Telegram code" → "Send the code to Telegram": the bot sends a code within seconds; type it: you are back on the Security tab and it says "This sign-in was checked with a Telegram code".
+  Tests: `portal/tests/rls/154-mfa-telegram-code.sql` (in run.sh), `python3 portal/tests/ui/check_mfa.py`, `python3 portal/tests/ui/check_control.py`, `node --experimental-strip-types portal/tests/functions/storage_monitor_test.mjs`.
+
 ## 2026-12-20 (36): Control panel, part 2: every tool inside, Storage moved in, two-factor login for admins, new design
 **Not live yet: waiting for the owner's approval.** Nothing below works until the steps at the end are done.
 - **Tabs** on `control.html` (icons, numbers of problems, arrow keys, the address remembers the tab, e.g. `control.html#jobs`): Overview · Storage · Jobs · Backups · Errors · Notices · Changes · Team · Security.
