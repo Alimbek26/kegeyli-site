@@ -341,6 +341,8 @@ This repository is big (650+ files), so read the map before searching files. It 
   `portal/functions/storage-monitor` (verify_jwt OFF, own check: header X-Storage-Cron = `cron_secrets.storage` or an admin token) collects github / supabase / r2 hourly
   (pg_cron `storage-collect`); the Oracle server pushes itself through `sd_oracle_push(key, data)` from `_src/tools/oracle-agent/kq_agent.py` (key made by `sd_oracle_new_key`,
   only sha256 stored; allowed fields listed in the function). Free limits live in `sd_settings.limits`: check them yearly. The `sd_` label prefix is taken (student documents): labels use `sm_`.
+  "Where the space goes" (`portal/sql/151-storage-features.sql`, replaces `sd_db_stats`/`sd_home` of 145: re-run 151 after 145): ONE rule `sd_feature(kind, name)` puts every table / R2 top folder
+  under a feature; page `featCard()` in storage.js, labels `sm_f_<feature>` (a new feature needs both). Unmatched ones show under "Other" → fix the rule.
   Test `portal/tests/ui/check_storage.py`.
 - **Control panel** (20 Dec 2026, admins only): portal `control.html`/`control.js` (labels `control-i18n.js` prefix `cp_`, `cp_title` in i18n.js; styles `control.css` prefix `cpn-`; switch `FEATURES.control`),
   database `portal/sql/150-control-panel.sql` (no tables, reads only): lights ok | warn | bad | none are decided ONLY in `cp_state()` (no grants), the page reads `cp_home()`. One exception: in a school holiday the page turns the

@@ -2,6 +2,12 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-20 (34): Storage dashboard: "Where the space goes" (space per portal feature)
+- New section under the four cards on `storage.html`: one row per part of the portal (Telegram archive, tests and question bank, PIIMA journal, students and photos, certificates, library, chess, …) with its database size (Supabase) and file size (Cloudflare R2), the share of each free limit, and how much it grew inside the chosen range (7 / 30 / 90 days, 1 year). Biggest first, "Other" last; "Details" lists the tables and folders that matched no part.
+- One rule decides the part: `sd_feature(kind, name)` in `portal/sql/151-storage-features.sql` (tables by name prefix, R2 by top folder). A new feature = a line there + a label `sm_f_<feature>` in `storage-i18n.js`.
+- `sd_db_stats()` now also saves `features` (all tables, ~25 numbers a snapshot) and `unmatched`; `sd_home()` returns `features.now` / `features.then` (first snapshot in the range). Postgres' own files (database size minus the tables) are shown under "System".
+- `storage-monitor` keeps up to 40 R2 top folders (was 12) so every folder is counted.
+- **How to check:** run sql/151 (after 145), deploy `storage-monitor`, open Portal → Storage → "Refresh now": the "Where the space goes" card appears; growth shows after the next hourly checks. Test: `python3 portal/tests/ui/check_storage.py`.
 ## 2026-12-20 (33): Portal design round 3: dark mode switch, welcome strip, new Timetable / School calendar / Help pages, guest way in
 - **Dark mode switch**: moon/sun button in the top bar (screens wider than 900 px) and a line in the profile menu on phones and tablets. The choice is kept per device (localStorage `kq-theme`, `html[data-theme]`); "Colours: follow my device" in the profile menu brings back the automatic mode. A tiny script in the `<head>` of every portal page sets the theme before the page is drawn (no white flash). Dark styles that used `prefers-color-scheme` now also follow the switch.
 - **Welcome strip** on the dashboard (`portal/dash-welcome.js`, `WST`, test `tests/unit/welcome_test.js`): term and week (or holiday), weather in Kegeyli (Open-Meteo, no key, kept 30 min in sessionStorage `kq-wx`) and the next bell / next school day. Brighter top of the dashboard.

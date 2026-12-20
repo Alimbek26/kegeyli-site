@@ -112,4 +112,24 @@
 .smd-copy { display: flex; gap: 8px; align-items: flex-start; }
 .smd-copy code { flex: 1; font-size: .78rem; padding: 8px 10px; border-radius: 8px; background: var(--card); border: 1px solid var(--line); word-break: break-all; }
 
-@media (prefers-reduced-motion: reduce) { .smd-ring-fg, .smd-track i { transition: none; } .smd-live::before, #smRefresh.spin svg { animation: none; } }
+/* where the space goes (featCard, sql/151) */
+.smd-fx { margin-top: 18px; }
+.smd-logo-fx { background: var(--teal); }
+.smd-fx .smd-card-h small { white-space: normal; }
+.smd-fx-legend { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: .82rem; }
+.smd-fx-legend span, .smd-fx-sub span { display: inline-flex; align-items: center; gap: 6px; }
+.smd-fx-sw { width: 10px; height: 10px; border-radius: 3px; display: inline-block; flex: none; }
+.smd-fx-db { background: #1f9d6b; }
+.smd-fx-r2 { background: #f38020; }
+.smd-fx-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 440px), 1fr)); gap: 4px 28px; }
+.smd-fx-row { padding: 9px 0; border-bottom: 1px dashed var(--line); display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.smd-fx-t { display: flex; justify-content: space-between; align-items: center; gap: 10px; font-size: .9rem; }
+.smd-fx-t > b { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.smd-fx-n { display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; }
+.smd-fx-n .smd-chip { font-size: .72rem; padding: 2px 8px; }
+.smd-fx-track { height: 8px; border-radius: 99px; background: var(--line); overflow: hidden; display: flex; }
+.smd-fx-track i { display: block; height: 100%; transition: width .9s cubic-bezier(.2, .8, .2, 1); }
+.smd-fx-track i:first-child { border-radius: 99px 0 0 99px; }
+.smd-fx-sub { display: flex; flex-wrap: wrap; gap: 2px 16px; font-size: .78rem; }
+
+@media (prefers-reduced-motion: reduce) { .smd-ring-fg, .smd-track i, .smd-fx-track i { transition: none; } .smd-live::before, #smRefresh.spin svg { animation: none; } }
