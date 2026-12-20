@@ -5,6 +5,7 @@
 // and a note in the new tabs. The lights are decided in the database (cp_state); one exception: the journal light goes off in a school
 // holiday (calendar in data/timetable.json). "Check now" calls the Edge Function storage-monitor, then the page reads cp_home again.
 // Backups go through storage-monitor too (actions backups / backup_url / backup_now), which checks the "backups" tool itself.
+// sql/155: "Remind them" (cp_mfa_remind) on the Security tab; cp_team_list()[].reminded = last reminder.
 // sql/154: the second step can also be a Telegram code: cp_me().tg / tg_step, cp_team_list()[].tg; the Security tab links to mfa.html?tg=1.
 const $ = (id) => document.getElementById(id);
 const FN = SUPABASE_URL + '/functions/v1/storage-monitor';
@@ -432,7 +433,7 @@ async function team(P, quiet) {
       return `<article class="cpn-mate${a.me ? ' cpn-me' : ''}" data-id="${esc(a.id)}">
         <header><span class="cpn-av">${esc(initials(a.name || a.email || '?'))}</span><div><h3>${esc(a.name || '—')}${a.me ? ` <span class="cpn-pill">${esc(t('cp_tm_me'))}</span>` : ''}</h3>
           <small class="muted">${esc(a.email || '')}${a.last_in ? ' · ' + esc(t('cp_tm_last', { t: ago(a.last_in) })) : ''}</small></div>
-          <span class="cpn-pills">${a.mfa ? `<span class="cpn-pill cpn-ok">${ci('shield', 13)} ${esc(t('cp_tm_mfa_on'))}</span>` : ''}${a.tg ? `<span class="cpn-pill cpn-ok">${ci('send', 13)} ${esc(t('cp_tm_tg'))}</span>` : ''}${!a.mfa && !a.tg ? `<span class="cpn-pill cpn-warn">${ci('alert', 13)} ${esc(t('cp_tm_none'))}</span>` : ''}</span></header>
+          <span class="cpn-pills">${a.mfa ? `<span class="cpn-pill cpn-ok">${ci('shield', 13)} ${esc(t('cp_tm_mfa_on'))}</span>` : ''}${a.tg ? `<span class="cpn-pill cpn-ok">${ci('send', 13)} ${esc(t('cp_tm_tg'))}</span>` : ''}${!a.mfa && !a.tg ? `<span class="cpn-pill cpn-warn">${ci('alert', 13)} ${esc(t('cp_tm_none'))}</span>` : ''}${!a.mfa && !a.tg && a.reminded ? `<span class="cpn-pill">${ci('bell', 13)} ${esc(t('cp_tm_reminded', { t: ago(a.reminded) }))}</span>` : ''}</span></header>
         <label class="cpn-all"><span class="cpn-sw"><input type="checkbox" data-all${all ? ' checked' : ''}${a.me ? ' disabled' : ''}><i></i></span>${esc(t('cp_tm_all'))}</label>
         <div class="cpn-tools"${all ? ' hidden' : ''}>${TOOLS.map(x => `<label class="cpn-tool"><input type="checkbox" data-tool="${x}"${tools.includes(x) ? ' checked' : ''}${a.me ? ' disabled' : ''}><span>${esc(t('cp_tool_' + x))}</span></label>`).join('')}</div>
         ${!a.me && a.mfa ? `<div class="cpn-acts"><button type="button" class="btn ghost cpn-sm" data-reset>${ci('phone', 15)} ${esc(t('cp_tm_reset'))}</button></div>` : ''}</article>`;
@@ -464,6 +465,7 @@ async function security(P) {
   try { const r = await sb.auth.mfa.getAuthenticatorAssuranceLevel(); if (aal !== 'aal2') aal = r.data?.currentLevel || aal; } catch { /* keep what the database said */ }   // the database also counts a Telegram code (sql/154)
   if (ME && can('team')) { try { list = await rpc('cp_team_list'); } catch { list = null; } }
   const req = !!ME?.mfa_required, mine = factors.length > 0, without = (list || []).filter(a => !a.mfa && !a.tg), tgOn = ME && 'tg' in ME;
+  const remindable = without.filter(a => !a.me && 'reminded' in a);   // 'reminded' = sql/155 was run
   const nextUrl = 'mfa.html?setup=1&next=' + encodeURIComponent('control.html#security');
   box.innerHTML = `${paneHead('lock', 'cp_sc_h', 'cp_sc_p')}
     <div class="cpn-two">
@@ -481,6 +483,8 @@ async function security(P) {
           <span>${esc(t(req ? 'cp_sc_rule_on' : 'cp_sc_rule_off'))}</span></label>
         ${!req && aal !== 'aal2' ? `<p class="cpn-note">${ci('key', 16)} <span>${esc(t('cp_sc_need_aal2'))}</span></p>` : ''}
         ${list ? `<p class="small">${esc(t('cp_sc_ready', { n: list.length - without.length }))} · <b>${esc(t('cp_sc_without', { n: without.length }))}</b>${without.length ? ': ' + esc(without.map(a => a.name || a.email).join(', ')) : ''}</p>` : ''}
+        ${remindable.length ? `<div class="cpn-acts cpn-remind"><button type="button" class="btn ghost cpn-sm" id="cpScRemind">${ci('bell', 15)} ${esc(t('cp_sc_remind'))}</button>
+          <small class="muted">${esc(t('cp_sc_remind_p'))}</small></div>` : ''}
         <details class="cpn-restore"><summary>${ci('alert', 16)} SQL${ci('chev', 15)}</summary><p class="small">${esc(t('cp_sc_emergency'))}</p></details></section>` : ''}
     </div>`;
   const rm = $('cpScRemove');
@@ -488,6 +492,16 @@ async function security(P) {
     if (!await ask(t('cp_sc_q_remove'), { danger: true, ok: t('cp_sc_remove') })) return;
     try { for (const f of factors) { const { error } = await sb.auth.mfa.unenroll({ factorId: f.id }); if (error) throw error; } toast(t('cp_tm_done')); security(P); }
     catch (e) { toast(niceError(e), 'err'); }
+  };
+  const rmd = $('cpScRemind');
+  if (rmd) rmd.onclick = async () => {
+    if (!await ask(t('cp_sc_remind_q', { n: remindable.length, names: remindable.map(a => a.name || a.email).join(', ') }), { ok: t('cp_sc_remind') })) return;
+    rmd.disabled = true;
+    try {
+      const r = await rpc('cp_mfa_remind');
+      toast(r.sent ? t('cp_sc_remind_sent', { n: r.sent }) : t('cp_sc_remind_none'));
+      security(P);
+    } catch (e) { rmd.disabled = false; toast(niceError(e), 'err'); }
   };
   const rule = $('cpScRule');
   if (rule) rule.onchange = async () => {

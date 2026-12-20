@@ -127,6 +127,7 @@ const HEAD: Record<string, string> = {
   reg_cp_alert: "🚨 Basqarıw paneli: qızıl shıra · Boshqaruv paneli: qizil chiroq",
   reg_cp_ok: "✅ Basqarıw paneli: qaytadan isleydi · Boshqaruv paneli: yana ishlayapti",
   reg_cp_mfa_reset: "🔐 Eki basqıshlı kiriw · Ikki bosqichli kirish",
+  reg_cp_mfa_remind: "🔐 Eki basqıshlı kiriw · Ikki bosqichli kirish",
   mfa_code: "🔐 Portalǵa kiriw kodı · Portalga kirish kodi",
 };
 // What happened on Telegram, for the control panel's notice log (sql/153: notifications.tg_status / tg_note).

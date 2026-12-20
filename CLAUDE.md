@@ -362,7 +362,8 @@ This repository is big (650+ files), so read the map before searching files. It 
   Telegram code (`portal/sql/154-mfa-telegram-code.sql`, replaces cp_aal_ok/cp_mfa_needed/cp_me/cp_team_list/cp_mfa_set of 153: re-run 154 after 153): `cp_tg_send()` (admin with `telegram_links`; code hash bound to the token's
   `session_id` in `cp_tg_codes`; notice kind `mfa_code`, never muted; mfa.js then calls notify `flush` at once) → `cp_tg_verify(code)` → `cp_tg_sessions` (valid while that row of auth.sessions exists). `cp_strong()` = aal2 OR such a session:
   use it (not the token's aal alone) for every "second step" check; storage-monitor asks `cp_tg_ok(uid, session)`. SMS codes would need a paid Supabase plan (owner checked, Free plan).
-  Tests `check_control.py`, `check_mfa.py`, `tests/rls/153-control-panel-tools.sql`, `tests/rls/154-mfa-telegram-code.sql`.
+  Reminders (`portal/sql/155-mfa-remind.sql`, replaces cp_team_list of 154: re-run 155 after 153/154): `cp_mfa_remind()` (Team tool) → notice `reg_cp_mfa_remind` to admins with neither a verified factor nor `telegram_links`, once per 20 h (`cp_mfa_reminders`, no grants), never to the caller; `cp_team_list()[].reminded`.
+  Tests `check_control.py`, `check_mfa.py`, `tests/rls/153-control-panel-tools.sql`, `tests/rls/154-mfa-telegram-code.sql`, `tests/rls/155-mfa-remind.sql`.
 - **Backups**: `.github/workflows/db-backup.yml` (weekly, Sun 03:17 Tashkent): pg_dump 17 of schemas public + auth over the
   Session pooler (`SUPABASE_DB_URL` secret) → R2 `kegeyli-private/db-backups/`; keeps 31 days, never fewer than the newest 4.
   Public repo = public logs: never print secrets or data in that workflow.

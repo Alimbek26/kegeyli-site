@@ -2,6 +2,16 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-20 (38): Control panel: "Remind them" for admins without a second step
+**Live since 20 Dec 2026** (sql/155 run, notify v22 deployed).
+- Security tab: under the list of admins with neither a code app nor Telegram there is a **"Remind them"** button. It asks first (and names the people), then sends each of them a portal notice in Karakalpak and Uzbek: who asked, what two-factor login is, and how to connect Telegram or set up the code app; the notice opens their profile page (Notifications).
+- At most one reminder per admin in 20 hours; the person pressing the button is never reminded; an admin who has set up either way is never reminded.
+- Team tab: a "Reminded …" pill on the card of an admin who was reminded and still has no second step.
+- Files: `portal/sql/155-mfa-remind.sql` (table `cp_mfa_reminders`, no grants; `cp_mfa_remind()` needs the Team tool; replaces `cp_team_list()` of 154, adds `reminded`: re-run 155 after 153 or 154), `control.js`, `control-i18n.js` (`cp_sc_remind*`, `cp_tm_reminded`), `control.css`, `functions/notify` (heading for `reg_cp_mfa_remind`).
+- **To make it live:** run sql/155, deploy `notify`, merge.
+- **How to check:** Control panel → Security → "Remind them" → yes: a message says how many were reminded; pressing again says everyone was already reminded today; the Team tab shows "Reminded just now" on their cards.
+  Tests: `portal/tests/rls/155-mfa-remind.sql` (in run.sh), `python3 portal/tests/ui/check_control.py`.
+
 ## 2026-12-20 (37): Two-factor login: the 6-digit code can also come by Telegram
 **Live since 20 Dec 2026** (sql/154 run, notify v21 and storage-monitor v7 deployed).
 - SMS codes need a paid Supabase plan (the school's organization is on the Free plan), so the free way is the portal's own Telegram bot.

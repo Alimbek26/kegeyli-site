@@ -201,6 +201,12 @@ Object.assign(TR, {
   cp_sc_tg_try: L('Telegram kodın sınap kóriw', 'Try the Telegram code', 'Telegram kodini sinab ko‘rish', 'Проверить код в Telegram'),
   cp_sc_tg_done: L('Usı kiriw Telegram kodı menen tastıyıqlanǵan', 'This sign-in was checked with a Telegram code', 'Ushbu kirish Telegram kodi bilan tasdiqlangan', 'Этот вход подтверждён кодом из Telegram'),
   cp_sc_profile: L('Profil beti', 'Profile page', 'Profil sahifasi', 'Страница профиля'),
+  cp_sc_remind: L('Eske salıw', 'Remind them', 'Eslatish', 'Напомнить'),
+  cp_sc_remind_p: L('Hár birine portalda xabar keledi (bir kúnde bir ret).', 'Each gets a notice in the portal (once a day at most).', 'Har biriga portalda xabar boradi (kuniga bir martadan ko‘p emas).', 'Каждый получит уведомление в портале (не чаще раза в день).'),
+  cp_sc_remind_q: L('{n} administratorǵa eske salıw jiberilsin be? {names}', 'Send a reminder to {n} administrators? {names}', '{n} administratorga eslatma yuborilsinmi? {names}', 'Отправить напоминание администраторам ({n})? {names}'),
+  cp_sc_remind_sent: L('Eske salıw jiberildi: {n}', 'Reminders sent: {n}', 'Eslatma yuborildi: {n}', 'Напоминаний отправлено: {n}'),
+  cp_sc_remind_none: L('Búgin hámmesine eske salınǵan, erteń qaytadan jiberiwge boladı.', 'Everyone was already reminded today; you can send again tomorrow.', 'Hammaga bugun eslatilgan, ertaga yana yuborish mumkin.', 'Сегодня уже всем напомнили, завтра можно снова.'),
+  cp_tm_reminded: L('Eske salındı: {t}', 'Reminded {t}', 'Eslatildi: {t}', 'Напомнили {t}'),
   cp_tm_tg: L('Telegram', 'Telegram', 'Telegram', 'Telegram'), cp_tm_none: L('Ekinshi qádem joq', 'No second step', 'Ikkinchi qadam yo‘q', 'Нет второго шага'),
   cp_sc_ready: L('Ekinshi qádem bar: {n}', 'Have a second step: {n}', 'Ikkinchi qadami bor: {n}', 'Со вторым шагом: {n}'),
 });

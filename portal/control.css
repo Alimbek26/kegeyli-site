@@ -121,6 +121,8 @@
 .cpn-err-msg { margin: 6px 0 0; padding: 8px 10px; border-radius: 10px; background: color-mix(in srgb, var(--red) 8%, transparent); font: .84rem/1.45 ui-monospace, SFMono-Regular, Menlo, monospace; overflow-wrap: anywhere; white-space: pre-wrap; }
 .cpn-bad-t { color: var(--red); }
 .cpn-acts { display: flex; flex-wrap: wrap; gap: 8px; }
+.cpn-remind { align-items: center; margin-top: 4px; }
+.cpn-remind small { flex: 1 1 200px; }
 .btn.cpn-sm { min-height: 36px; padding: 6px 12px; font-size: .88rem; display: inline-flex; align-items: center; gap: 6px; }
 .cpn-fic { display: grid; place-items: center; flex: none; width: 38px; height: 38px; border-radius: 11px; background: var(--tealbg); color: var(--teal); }
 .cpn-empty-ok { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 34px 16px; color: var(--green); font-weight: 600; }
