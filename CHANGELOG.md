@@ -2,6 +2,14 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-20 (49): Question bank — difficulty from real answers (step 2)
+**Live since 20 Dec 2026** (`portal/sql/161-qb-difficulty-data.sql` was run; the owner approved it).
+- Every night at 02:30 Tashkent (pg_cron `qb-stats-refresh`) `qb_stats_refresh()` reads all scanned answer sheets (school tests and other schools' tests) and keeps, per bank question, in `qb_stats` (no grants, no names): how many students had it, how many got it right, how many left it blank, `p` (share right) and `d` (strong 27 % minus weak 27 %).
+- From 20 students on, the level comes from the answers (`diff_by = 'data'`): more than 70 % right = easy, less than 30 % = hard, else medium. A level set by a teacher is never changed.
+- From 30 students on, a question that strong students get wrong more often than weak ones (`d` below 0) gets a "needs checking" line ("Kilti durıs pa?") in the bank: that is usually a wrong key or two right options.
+- Cancelled questions and parts a student did not sit are not counted; blank answers count as wrong (as in the DTM). No results are scanned yet, so nothing has changed so far.
+- **How to check:** run `portal/tests/rls/161-qb-difficulty-data.sql` in the SQL Editor: it builds a pretend test with 40 sheets, shows easy / medium (flagged) / hard, and rolls everything back. After real tests: `select * from qb_stats order by seen desc limit 20;`.
+
 ## 2026-12-20 (48): Question bank — difficulty levels (step 1)
 **Live since 20 Dec 2026** (`portal/sql/160-qb-difficulty.sql` was run; the owner approved the new columns).
 - Every bank question now has a level: `difficulty` 1 easy / 2 medium / 3 hard, and `diff_by` = where it came from (`rule` now; later `claude`, `data` from scanned answers, `teacher`).
