@@ -8,8 +8,24 @@
 // Live view while a computer solves (admins, sql/142): bank-ai-live.js (AIL) fills the .qb-ail box of each computer card every second.
 // Update / free memory / remove results (admins, sql/144, bridge 2.4): bank-ai-tools.js (AIX): AIX.card(w) in each card, #aiRm on the results card.
 // Subject teachers: only the review of their subjects ("fine" / "needs fixing"). Questions are read through qb_ai_list() only.
+// Own tabs since 21 Dec 2026 (owner: the AI tab had too much): #chat = chat with the local model (ACH), #claude = work done through the Claude API (ACL).
 let AI = { kind: 'open', subject: '', off: 0, rows: [], timer: 0, o: null, more: false };
 const AI_SRC = 'https://github.com/Alimbek26/kegeyli-site/tree/main/_src/tools/ai-bridge';
+async function viewAiChat() {      // #chat: the chat card alone; the computers' models are read again every 30 s for its model list
+  clearTimeout(AI.timer);
+  if (typeof ACH === 'undefined') return;
+  AI.o = await rpc('qb_ai_overview');
+  $('view').innerHTML = `<p class="muted qb-ai-p">${esc(t('qb_tab_chat_p'))}</p>${ACH.slot()}`;
+  ACH.mount(); if (ACH.el && !ACH.el.open) ACH.el.open = true;
+  const again = () => { AI.timer = setTimeout(() => { if (location.hash !== '#chat') return;
+    rpc('qb_ai_overview').then(o => { AI.o = o; ACH.head(); }).catch(() => {}).finally(again); }, 30000); };
+  again();
+}
+async function viewAiClaude() {    // #claude: everything paid through the Claude API (today: difficulty by Claude)
+  clearTimeout(AI.timer);
+  $('view').innerHTML = `<p class="muted qb-ai-p">${esc(t('qb_tab_claude_p'))}</p>${typeof ACL !== 'undefined' ? ACL.slot() : ''}`;
+  if (typeof ACL !== 'undefined') ACL.mount();
+}
 async function viewAi() {
   clearTimeout(AI.timer);
   const TX = typeof AIT !== 'undefined';   // text problems (bank-ai-text.js, sql/137)
@@ -36,8 +52,6 @@ async function viewAi() {
   if (ADMIN && typeof AIS !== 'undefined') AIS.wire();
   if (ADMIN && typeof AIP !== 'undefined') AIP.mount($('aiUp'));
   if (ADMIN && typeof AIL !== 'undefined') AIL.mount();
-  if (ADMIN && typeof ACH !== 'undefined') ACH.mount();
-  if (ADMIN && typeof ACL !== 'undefined') ACL.mount();
   if (ADMIN && typeof AIX !== 'undefined') AIX.wire(v);
   hydrateIcons(v);
   // fresh numbers every 30 s while the tab is open, unless something is being read or typed
@@ -113,8 +127,6 @@ function aiAdmin(o) {
       ${S.map(s => `<tr><td>${esc(sName(s.subject))}</td><td>${s.agree}</td><td class="${s.differ ? 'bad' : ''}">${s.differ}</td><td>${s.none}</td><td>${s.open}</td><td>${s.cleared ?? '—'}</td><td>${s.fixed}</td><td>${s.secs ?? '—'}</td></tr>`).join('')}</tbody></table></div>` : `<p class="muted">${esc(t('qb_ai_nor'))}</p>`;
   return `<div class="qb-ai-grid"><section class="card"><div class="qb-ai-h"><h2>${esc(t('qb_ai_machines'))}</h2><button type="button" class="btn sm ghost" id="aiAddW">${icon('plus', 15)} ${esc(t('qb_ai_addw'))}</button></div>${machines}</section>
     <section class="card"><div class="qb-ai-h"><h2>${esc(t('qb_ai_queue'))}</h2><button type="button" class="btn sm" id="aiAddQ">${icon('plus', 15)} ${esc(t('qb_ai_addq'))}</button></div>${auto}${tagRow}${rateRow}${queue}${eta}<div id="aiUp"></div></section></div>
-    ${typeof ACL !== 'undefined' ? ACL.slot() : ''}
-    ${typeof ACH !== 'undefined' ? ACH.slot() : ''}
     <section class="card"><div class="qb-ai-h"><h2>${esc(t('qb_ai_results'))}</h2>${typeof AIX !== 'undefined' ? `<button type="button" class="btn sm ghost" id="aiRm">${icon('trash', 15)} ${esc(t('qb_ax_rm_open'))}</button>` : ''}</div>${subj}</section>${typeof AIS !== 'undefined' ? AIS.html() : ''}`;
 }
 const aiModels = () => [...new Set((AI.o?.workers || []).filter(w => w.active).flatMap(w => (w.info?.models || []).map(m => m.name)).concat((AI.o?.queue || []).map(q => q.model)))];
@@ -255,6 +267,7 @@ function aiQueueDlg() {
     if (!sj.length || !/^[A-Za-z0-9._:/-]{1,80}$/.test(m)) throw t('qb_e_fields');
     const st = f.st.value === 'both' ? ['ok', 'draft'] : [f.st.value];
     const n = await rpc('qb_ai_queue', { p_model: m, p_subjects: sj, p_status: st, p_lang: f.lang.value || null, p_limit: +f.n.value || 300, p_max_tokens: +f.tok.value || 12000, p_redo: f.redo.checked });
+    if (typeof AQX !== 'undefined') AQX.remember(f, d);   // bank-ai-addq.js: the same choices next time
     setTimeout(() => toast(t('qb_ai_n_added', { n })), 50);
   });
   const flip = () => { const kd = TG ? d0.querySelector('input[name=kind]:checked').value : 'check', tag = kd === 'tag' || kd === 'rate';
@@ -262,6 +275,7 @@ function aiQueueDlg() {
     d0.querySelectorAll('.qb-ai-only-check').forEach(x => { x.hidden = tag; x.querySelectorAll('input,select').forEach(i => { i.disabled = tag; }); });
     d0.querySelectorAll('.qb-ai-only-tag').forEach(x => { x.hidden = !tag; }); };
   d0.querySelectorAll('input[name=kind]').forEach(r => { r.onchange = flip; });
+  if (typeof AQX !== 'undefined') AQX.wire(d0);            // bank-ai-addq.js: who has the model, install, time, last choices
 }
 function aiOthers(r) {
   const o = (r.others || []).map(x => {

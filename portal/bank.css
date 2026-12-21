@@ -741,3 +741,13 @@ small.qb-acl-warn { padding: 4px 8px; margin: 6px 0 0; }
   .qb-acl-pill { order: 3; margin-left: 52px; }
 }
 .qb-xs-fl{display:inline-flex;flex-wrap:wrap;gap:4px;align-items:center;margin-top:4px}.qb-xs-q{cursor:pointer;border:0;font:inherit}.qb-xs-q:hover{filter:brightness(.95)}
+/* "Add work" helper (bank-ai-addq.js) */
+.qb-aq { display: grid; gap: 6px; margin: -2px 0 10px; }
+.qb-aq:empty { display: none; }
+.qb-aq-l { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.qb-aq-r { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 8px; padding: 6px 10px; border: 1px solid var(--line); border-radius: 10px; font-size: .9rem; }
+.qb-aq-r.ready { border-color: color-mix(in srgb, var(--green) 45%, var(--line)); }
+.qb-aq-r .btn { margin-left: auto; }
+.qb-aq-warn { margin: 0; padding: 8px 10px; border-radius: 10px; background: var(--goldbg); color: var(--ink, inherit); font-size: .9rem; display: flex; gap: 6px; align-items: flex-start; }
+.qb-aq-t { margin: 0; display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+

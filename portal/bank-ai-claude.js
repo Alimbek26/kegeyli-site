@@ -1,4 +1,4 @@
-// "Difficulty by Claude" card on bank.html#ai (admins only; sql/172 + 173, Edge Function qb-rate-claude). Loaded AFTER bank-ai.js,
+// "Difficulty by Claude" card on bank.html#claude (own tab since 21 Dec 2026) (admins only; sql/172 + 173, Edge Function qb-rate-claude). Loaded AFTER bank-ai.js,
 // BEFORE bank.js; uses their helpers ($, rpc, esc, t, ask, toast, errText, icon, dlg, sName). Like the chat card it is ONE element made
 // once and moved into #aclSlot after every redraw of the tab, and it reloads itself: every 15 s while work is running, every 60 s
 // otherwise, only while it is on the page. The page never talks to the Anthropic API or sees the key: it only calls

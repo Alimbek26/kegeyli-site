@@ -2,6 +2,12 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-21 (75): AI check: smarter "Add work", and own tabs for the chat and the Claude API (no SQL)
+- Owner asked for all five "Add work" ideas, and for the chat and the Claude API work to leave the crowded AI tab.
+- **Add work** (`portal/bank-ai-addq.js`, `AQX`, loaded after bank-ai.js; labels `qb_aq_*`, styles `qb-aq-`): under the model box each switched-on computer shows whether it has the model and can work (ready / off / paused / Ollama off / no model / downloading); an "Install" button sends the fixed `pull` command (sql/129) for the typed model; a warning when no working computer has the model (the job would only wait); an empty model list explains what each computer is missing; "about … h" from the measured seconds per question (`qb_ai_stats`, 14 days) of the computers with the model, counting jobs already waiting; the last choices (model, subjects, which, language, how many, thinking) come back (localStorage `qb-aq-last`).
+- **New tabs** (admins): `#chat` = the chat with the local model (`viewAiChat` in bank-ai.js, ACH card always open, model list refreshed every 30 s), `#claude` = Claude API work (`viewAiClaude`, the "Difficulty by Claude" card ACL). Both cards are gone from `#ai`. Labels `qb_tab_chat`, `qb_tab_claude`, `qb_tab_chat_p`, `qb_tab_claude_p`.
+- How to check: Question bank → AI check → "Add work": the model box lists the Lenovo and the MacBook with their state, "Install" on a computer without the model, the time line under it. The tabs "AI chat" and "Claude API" sit next to "AI check". Tests `check_bank_ai.py`, `check_bank_claude.py`.
+
 ## 2026-12-21 (74): AI check "Add job" lists only models of switched-on computers (no SQL)
 - Owner: the Model list showed only `web:qwen2.5-1.5b`, a model of the iPhone that was switched off on 19 Dec.
 - `portal/bank-ai.js`: `aiModels()` now takes models only from computers that are switched on (`active`); a paused computer still counts (its jobs wait until it is resumed).
