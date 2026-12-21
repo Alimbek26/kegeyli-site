@@ -208,7 +208,7 @@ Rules:
 - Turn every date into YYYY-MM-DD (e.g. "2026-yil 19-dekabr" = 2026-12-19). A period "from 21 December to 17 January" is one item with "d" and "to".
 - "tasks": only what THIS school must do (one item per bullet / dash point of the instructions), in the order of the letter. Leave out what other organisations must do. A letter for information only has no tasks.
 - "dates": the dates a school needs to know (holidays, start of term, deadlines, events). Not the letter's own date.
-- Write "what" of dates and refs, and "text" and "who" of tasks, in ${LANG_NAME[lang] ?? LANG_NAME.kaa}.`;
+- Write "what" of dates and refs, and "text" and "who" of tasks, in the LETTER'S OWN language, close to its own wording: an Uzbek letter → Uzbek (Latin script, also when the letter is printed in Cyrillic); a Karakalpak letter → Karakalpak (Latin script); a letter in any other language → ${LANG_NAME[lang] ?? LANG_NAME.kaa}. Never translate an Uzbek letter into Karakalpak.`;
 }
 const isoD = (x: unknown) => (typeof x === "string" && /^\d{4}-\d{2}-\d{2}$/.test(x) && !isNaN(Date.parse(x)) ? x : null);
 export function cleanInbox(raw: string): Record<string, unknown> | null {
