@@ -27,6 +27,16 @@ EMPTY = ("Jańalıqlar tez arada.", "News coming soon.", "Yangiliklar tez orada.
 TG_BTN = ("Telegram kanalımız", "Our Telegram channel", "Telegram kanalimiz", "Наш Telegram-канал")
 ALL = ("Barlıq jańalıqlar", "All news", "Barcha yangiliklar", "Все новости")
 NEWS = [
+ dict(date="2026-12-21", tag="result",
+  title=("Paraxatova Xurliman — SAT 1320 ball", "Xurliman Paraxatova scores 1320 on the SAT", "Xurliman Paraxatova — SAT 1320 ball", "Хурлиман Парахатова — 1320 баллов на SAT"),
+  text=("Mektebimizdiń 10-«A» klass oqıwshısı Paraxatova Xurliman 5-dekabr kúni xalıqaralıq Digital SAT imtixanın tapsırıp, 1600 balldan 1320 ball topladı. Matematika bóliminen 800 balldan 770 ball aldı: imtixan tapsırǵanlardıń 97 procenti usınday yamasa onnan tómen nátiyje kórsetti. Oqıw hám jazıw bóliminen 550 ball aldı. Ulıwma ball boyınsha bul kórsetkish 87 procent.\n\n"
+        "Bul nátiyje tınımsız miynettiń, ustazlarınıń bergen bilimi menen qollap-quwatlawınıń hám ata-ana iseniminiń jemisi. Xurlimandı shın kewilden qutlıqlaymız hám aldaǵı oqıwlarında tabıslar tileymiz!",
+        "Xurliman Paraxatova, a Grade 10-A student at our school, took the international Digital SAT on 5 December and scored 1320 out of 1600. She scored 770 out of 800 in Math (97th percentile) and 550 in Reading and Writing. Her total score is in the 87th percentile: as high as or higher than 87% of test takers.\n\n"
+        "This result reflects her hard work, her teachers’ knowledge and support, and her parents’ trust. Congratulations, Xurliman, and every success in your studies!",
+        "Maktabimizning 10-«A» sinf o‘quvchisi Xurliman Paraxatova 5-dekabr kuni xalqaro Digital SAT imtihonini topshirib, 1600 balldan 1320 ball to‘pladi. Matematika bo‘limidan 800 balldan 770 ball oldi: imtihon topshirganlarning 97 foizi shunday yoki undan past natija ko‘rsatdi. O‘qish va yozish bo‘limidan 550 ball oldi. Umumiy ball bo‘yicha bu ko‘rsatkich 87 foiz.\n\n"
+        "Bu natija tinimsiz mehnat, ustozlarning bergan bilimi va qo‘llab-quvvatlashi hamda ota-ona ishonchining samarasidir. Xurlimanni chin qalbdan tabriklaymiz va o‘qishlarida omad tilaymiz!",
+        "Ученица 10 «А» класса нашей школы Хурлиман Парахатова 5 декабря сдала международный экзамен Digital SAT и набрала 1320 баллов из 1600. По математике она получила 770 баллов из 800: у 97% сдававших такой же или более низкий результат. По разделу «Чтение и письмо» — 550 баллов. По общему баллу это 87-й процентиль.\n\n"
+        "Этот результат — плод упорного труда, знаний и поддержки учителей и доверия родителей. Поздравляем Хурлиман и желаем успехов в учёбе!")),
  dict(date="2026-12-12", tag="event", photo="news/seminar-2026-12-12.jpg", link="teachers/seminars/2026-12-12/",
   link_t=("Seminar betine ótiw", "Seminar page and photos", "Seminar sahifasi va suratlari", "Страница и фотографии семинара"),
   card=("Seminar: rus tilin oqıtıwdıń standart emes usılları", "Seminar: non-standard methods of teaching Russian", "Seminar: rus tilini o‘qitishning nostandart usullari", "Семинар: нестандартные методы обучения русскому языку"),

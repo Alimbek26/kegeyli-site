@@ -2,6 +2,11 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-21 (76): News — Xurliman Paraxatova's SAT 1320 (no SQL)
+- Owner asked for a congratulation post and said publish directly. New entry at the top of `NEWS` in `_src/news.py` (4 languages, tag `result`, no photo): SAT of 5 Dec 2026, total 1320 (87th percentile), Math 770 (97th percentile), Reading and Writing 550. Class written as 10-«A» from the portal (the College Board report says Grade 11). The record locator is not in the post.
+- Same day, in the portal: her SAT certificate record got the score report PDF (private file), the end date 4 Dec 2029 and "checked".
+- How to check: kegeyliqm.uz/news/ (newest card) and /en/news/2026-12-21-xurliman-paraxatova-scores-1320-on-the/.
+
 ## 2026-12-21 (75): «Jıldırım» magazine archive page jildirim/ (no SQL)
 - Owner asked for a web page for the school magazine "with great design and functionality"; issue №5 is left out until he says it is published.
 - New `_src/magazine.py` (build alias `MAG`, prefix `jl-`, styles in style.css): hero with the latest cover, counters, all issues with covers (`photos/jildirim/jildirim-N.webp`) and a year filter, a PDF reader in a dialog (‹ › and arrow keys switch issues, links `#nN`), editorial team, "Send your work" (Telegram), Periodical JSON-LD. Menu: Student life, next to Events (key `magazine`).
