@@ -2,6 +2,11 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-21 (74): AI check "Add job" lists only models of switched-on computers (no SQL)
+- Owner: the Model list showed only `web:qwen2.5-1.5b`, a model of the iPhone that was switched off on 19 Dec.
+- `portal/bank-ai.js`: `aiModels()` now takes models only from computers that are switched on (`active`); a paused computer still counts (its jobs wait until it is resumed).
+- How to check: AI check → "Add job": `web:qwen2.5-1.5b` is gone; once the Lenovo or the MacBook reports qwen3.5:9b, it appears in the list.
+
 ## 2026-12-21 (73): Incoming letters keep the letter's own language (no SQL)
 - Owner: Claude's Karakalpak translation of Uzbek letters is weak, so an Uzbek letter stays Uzbek.
 - Edge Function `essay-coach` (action `inbox`): tasks, dates and references are now written in the letter's own language (Uzbek letter → Uzbek Latin, also from Cyrillic; Karakalpak letter → Karakalpak; other languages → the page language). The three summaries (QQ / UZ / EN) are still made.
