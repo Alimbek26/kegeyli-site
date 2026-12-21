@@ -297,6 +297,7 @@ This repository is big (650+ files), so read the map before searching files. It 
   restarts a silent worker after 4 s; starter times are simulated seconds (`simT`). Test `check_enginesim.py`.
   **Electric circuits**: `_src/circuit.py` (lab/circuit/, prefix `ck-`, styles in style.css): physics in `MODEL` (nodal
   analysis, tested in `portal/tests/unit/circuit_test.js`), page code in `APP`; missions kept in localStorage (`ck_missions_v1`).
+- **«Jıldırım» magazine** (Dec 2026): `_src/magazine.py` (build alias `MAG`, prefix `jl-`, page jildirim/, menu key `magazine` in Student life). A new issue = a row at the TOP of `ISSUES` + `photos/jildirim/jildirim-N.webp`; PDF = `files/jildirim/jildirim-N.pdf` or `PDF_URL[N]`. Issue №5 stays off until the owner says it is published.
 - **AI for students** (Dec 2026): `_src/aihub.py` (build alias `AIH`, prefix `bpn-`, styles in style.css, menu key `ai` next to lab):
   hub `ai/` (`LESSONS`, cards reuse `gm*` styles) and lesson `ai/backpropagation/` (`bp_body`): a real 3-4-4-2 network trained in
   the browser, maths in `MODEL` (tested in `portal/tests/unit/backprop_test.js`), page code in `APP`. The YouTube short (`VIDEO`)

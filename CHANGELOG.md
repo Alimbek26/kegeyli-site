@@ -2,6 +2,12 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-21 (75): «Jıldırım» magazine archive page jildirim/ (no SQL)
+- Owner asked for a web page for the school magazine "with great design and functionality"; issue №5 is left out until he says it is published.
+- New `_src/magazine.py` (build alias `MAG`, prefix `jl-`, styles in style.css): hero with the latest cover, counters, all issues with covers (`photos/jildirim/jildirim-N.webp`) and a year filter, a PDF reader in a dialog (‹ › and arrow keys switch issues, links `#nN`), editorial team, "Send your work" (Telegram), Periodical JSON-LD. Menu: Student life, next to Events (key `magazine`).
+- PDFs are not uploaded yet: every issue shows "PDF coming soon". Put `files/jildirim/jildirim-N.pdf` in the repo or fill `PDF_URL[N]` (e.g. an R2 link) and the Read/Download buttons switch on.
+- How to check: open kegeyliqm.uz/jildirim/ (and /en/jildirim/): 4 covers (№1–4), the year chips filter them, the page is in the "Student life" menu.
+
 ## 2026-12-21 (74): AI check "Add job" lists only models of switched-on computers (no SQL)
 - Owner: the Model list showed only `web:qwen2.5-1.5b`, a model of the iPhone that was switched off on 19 Dec.
 - `portal/bank-ai.js`: `aiModels()` now takes models only from computers that are switched on (`active`); a paused computer still counts (its jobs wait until it is resumed).
