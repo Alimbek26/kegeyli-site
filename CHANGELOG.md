@@ -2,6 +2,17 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-21 (75): DTM paper tests for staff and typed-in guests
+**Live since 21 Dec 2026** (owner said yes; `portal/sql/181-dtm-staff-guests.sql` was run in Supabase, after 120, 166, 167; it replaces qx_check, qx_make, qx_get, qx_list and qb_answer_rows: re-run 181 after any of those files).
+- Owner: "Tańlanǵan oqıwshılar" found only students; he wants to pick other staff and to type any name.
+- Test builder: the "Chosen people" box now finds students, staff (every teacher on the website, also without an account, and every teacher/admin account) and, for any name typed, offers "Add «name» as a guest" (a pupil of another school, a new pupil not in the portal yet, a trial person). Students, staff and guests can be mixed; a test of only staff and guests works too.
+- Staff and guests have no certificates or subject plans: they sit every chosen part in the test language of the form, with the Block I/II subjects chosen by name. Without those they are left out with a clear reason.
+- Their answer sheets have no student: `qx_sheets.who` = staff | guest, `person` = the name (staff names always come from the database), `person_ref` = the staff id; `qx_exams.others` keeps the list. Where a class is printed they show "Xızmetker / Xodim / Сотрудник" or "Mehman / Mehmon / Гость" in the test language. They sit after the students.
+- They are scanned and appear in the results table and Excel like everybody else, but are kept out of the results average (page and test list), out of the question statistics (`qb_answer_rows`), and never reach a student page or a notice. Report drafts still list them as their own "class".
+- Files: `portal/sql/181-dtm-staff-guests.sql` (new `qx_staff`, `qx_others_clean`, `qx_people`, `qx_who_word`), `portal/bank-tests.js`, `portal/bank-scan.js`, `portal/bank-i18n.js` (`qb_x_staff`, `qb_x_guest*`, `qb_x_oth_*`, `qb_x_w_oblk/olang`, "Chosen people"), `portal/bank.css` (`.qb-strow-g`). Tests `portal/tests/rls/181-dtm-staff-guests.sql` (18 checks), `check_bank.py`.
+- Before 181 is run the page works as before (no guest button, staff list empty).
+- How to check: Question bank → Tests → New test → "Chosen people" → type your own name → pick it (tag "Xızmetker"); type "Test Mehman" → "Add as a guest"; choose Uzbek as the test language and, for Block I/II, the subjects by name → Check → Make. The seating list shows both after the students, with "Xodim" / "Mehmon" in the class column.
+
 ## 2026-12-21 (77): News: «Mektep chempionları» seminar in Tashkent (16–17 Dec)
 - Owner: put the Telegram post about Ziyada Nazbergenova and Quralay Amanbaeva at the British Council «Mektep chempionları» (stage 6) workshop on the website, in 4 languages, with a good design.
 - `_src/news.py`: new post dated 2026-12-17 (longer text in kaa/en/uz/ru), hero + 3 photos in `photos/news/2026-12-17-mektep-chempionlari/`, and `_champions_block()` (styles prefix `mch-`): facts cards (dates, place, project, length), the two teachers with face photo + profile link + their certificate (tap to enlarge); the certificate photos were straightened and cleaned like a scan (frame found from its lines, perspective corrected, paper made white), and the list of organisers/partners as read from the certificate.

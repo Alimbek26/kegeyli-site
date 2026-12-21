@@ -47,6 +47,7 @@ window.__RPCFN = {
   qx_set: (a) => { if (a.p_published !== null && a.p_published !== undefined) window.__PUB = a.p_published ? '2026-12-18T10:00:00Z' : null; if (a.p_archived !== null && a.p_archived !== undefined) window.__ARCH = a.p_archived; return { told: 2 }; },
   qx_check: (a) => ({ students: 3, groups: a.p_parts.includes('b1') ? [{ b1: 'ma', b2: 'fiz', lang: 'uz', n: 3 }] : [{ b1: null, b2: null, lang: 'uz', n: 3 }], out: a.p_parts.includes('b1') ? [{ name: 'Testova Aygúl', class: '11-A', why: 'plan' }, { name: 'Sınaqov Bekbol', class: '11-A', why: 'bank' }] : [],
     need: a.p_parts.map(p => ({ part: p, subject: 'ma', level: p[0] === 'b' ? 'b' : 'm', lang: 'uz', places: p[0] === 'b' ? 30 : 10, ready: p[0] === 'b' ? 4 : 10, planned: p[0] === 'b' ? 30 : 10 })), ok: !a.p_parts.includes('b1'), least: 2 }),
+  qx_staff: () => [{ id: 't:ustazova-zarina', full_name: 'Ustazova Zarina', job: 'Matematika' }, { id: 'p:00000000-0000-0000-0000-0000000000a9', full_name: 'Adminov <b>Erlan</b>', job: 'admin' }],
   qx_make: () => { window.__X = 1; return 5; }, qx_delete: () => { window.__X = 0; return null; },
   qx_get: () => window.__DEMO || ({ exam: { id: 5, title: 'Sample <i>test</i>', held_on: '2026-12-25', parts: ['mam'], lang: 'uz' }, booklets: [101, 102].map(no => ({ id: no, no, b1: null, b2: null, lang: 'uz', version: no - 100, students: 2, items: Array.from({ length: 10 }, (_, i) => ({ n: 11 + i, part: 'mam', q: i, p: `${i} < ${i + 1} = ?`, o: ['1', '2', '225 000', '4'], a: i % 4 })) })),
     sheets: ['Testova Aygúl', 'Sınaqov Bekbol', 'Úlgiyeva Zarina'].map((name, i) => ({ code: 123456 + i, seat: i + 1, class: '11-A', name, booklet: 101 + i % 2, lang: 'uz', b1: null, b2: null, ...(i === 2 ? { parts: ['mam', 'b1'] } : {}) })) }),
@@ -158,10 +159,20 @@ with sync_playwright() as pw:
             p.fill('#xStQ', 'bekbol sinaq'); p.wait_for_timeout(150)
             expect(p.locator('#xStR [data-add]').count() == 1, f'{L}: search without the letter marks, words in any order'); p.click('#xStR [data-add]'); p.wait_for_timeout(400)
             c = calls(p, 'qx_check'); expect(c and c[-1]['p_students'] == [sid[1]] and c[-1]['p_classes'] == [2] and p.locator('#xStC [data-rm]').count() == 1, f'{L}: check with one student {c[-1] if c else None}')
-            p.screenshot(path=f'{OUT}/xone-{lang}-{width}.png'); p.click('.qb-xdlg [data-who=classes]'); p.wait_for_timeout(300)
+            # staff and typed-in guests next to students (sql/181)
+            p.fill('#xStQ', 'zarina'); p.wait_for_timeout(150)
+            expect(p.locator('#xStR [data-sf]').count() == 1 and p.locator('#xStR [data-add]').count() == 1 and p.locator('#xStR [data-guest]').count() == 1, f'{L}: a name finds students and staff, and offers a guest')
+            p.click('#xStR [data-sf]'); p.wait_for_timeout(400)
+            p.fill('#xStQ', 'erlan'); p.wait_for_timeout(150); expect('<b>' in p.inner_text('#xStR [data-sf]'), f'{L}: staff names are escaped')
+            p.fill('#xStQ', '  Mehman  <Testov> '); p.wait_for_timeout(150); expect(p.locator('#xStR [data-sf]').count() == 0, f'{L}: unknown name, no staff')
+            p.click('#xStR [data-guest]'); p.wait_for_timeout(400)
+            c = calls(p, 'qx_check')[-1]; expect(c['p_students'] == [sid[1]] and c.get('p_others') == [{'k': 'staff', 'id': 't:ustazova-zarina'}, {'k': 'guest', 'name': 'Mehman Testov'}] and p.locator('#xStC [data-rmo]').count() == 2 and p.is_visible('#xStH'), f'{L}: staff and guest are sent {c}')
+            p.click('#xStC [data-rm]'); p.wait_for_timeout(400); c = calls(p, 'qx_check')[-1]
+            expect(c['p_students'] == [] and c['p_classes'] == [] and len(c.get('p_others') or []) == 2, f'{L}: only staff and guests {c}')
+            p.screenshot(path=f'{OUT}/xstaff-{lang}-{width}.png'); p.click('.qb-xdlg [data-who=classes]'); p.wait_for_timeout(300)
             expect(p.is_disabled('.qb-xdlg [data-ok]') and p.is_hidden('#xSt'), f'{L}: back to classes')
             p.locator('.qb-xdlg [data-c]').first.click(); p.wait_for_timeout(250); check(p, errs, f'look {L}')
-            expect(calls(p, 'qx_check')[-1]['p_students'] is None, f'{L}: classes mode sends students')
+            expect(calls(p, 'qx_check')[-1]['p_students'] is None and 'p_others' not in calls(p, 'qx_check')[-1], f'{L}: classes mode sends no students and no staff')
             expect(p.is_enabled('.qb-xdlg [data-ok]') and p.locator('#xLook .qb-note').count() == 1, f'{L}: check result'); p.screenshot(path=f'{OUT}/xnew-{lang}-{width}.png')
             p.click('.qb-xdlg [data-p=b1]'); p.wait_for_timeout(250); p.click('.qb-xdlg [data-p=b2]'); p.wait_for_timeout(250)
             # a Block subject chosen by name for everybody (sql/118), then back to each student's own subject

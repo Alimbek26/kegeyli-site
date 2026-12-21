@@ -1,5 +1,5 @@
 // Test builder: tab "Tests" of bank.html, admins only (sql/111). Loaded before bank.js and uses its helpers (rpc, esc, errText, refresh). Papers: bank-paper.js (BP).
-let XF = null, CLS = null, ALLST = null;
+let XF = null, CLS = null, ALLST = null, ALLSF = null;   // ALLSF = staff from qx_staff (sql/181); null = not loaded, [] with ALLSF.off = 181 not run
 // names are matched without the marks of Karakalpak/Uzbek letters (a = á, i = ı, o‘ = o), word by word, in any order; a class name ("9-A", "9a") lists the whole class
 const stNorm = (v) => String(v || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ı/g, 'i').replace(/[‘’'`ʻʼ]/g, '').replace(/\s+/g, ' ').trim();
 const clsKey = (v) => stNorm(v).replace(/[^a-z0-9а-я]/g, '');
@@ -44,12 +44,12 @@ async function newTest() {
   if (!CLS) { const { data, error } = await sb.from('classes').select('id, name, grade, letter, year_id').order('grade').order('letter'); if (error) throw error;
     const yr = (data || []).map(c => c.year_id).sort().pop(); CLS = (data || []).filter(c => c.year_id === yr && c.grade >= 9); }
   const d0 = new Date(Date.now() + 5 * 36e5).toISOString().slice(0, 10);   // Tashkent day
-  XF = { classes: [], parts: ['mam'], lang: 'uz', mode: 'all', certs: null, who: 'classes', students: [], b1: '', b2: '' };
+  XF = { classes: [], parts: ['mam'], lang: 'uz', mode: 'all', certs: null, who: 'classes', students: [], others: [], b1: '', b2: '' };
   const d = document.createElement('dialog'); d.className = 'qb-dlg qb-xdlg';
   d.innerHTML = `<form novalidate><h2>${esc(t('qb_x_new'))}</h2><div class="qb-f2"><label>${esc(t('qb_x_title'))}<input name="nm" maxlength="120" value="${esc(t('qb_x_title_d'))}"></label><label>${esc(t('qb_x_date'))}<input name="dt" type="date" value="${d0}"></label></div>
     <fieldset><legend>${esc(t('qb_x_who'))}</legend><div class="qb-chips qb-who" role="group">${['classes', 'students'].map(k => `<button type="button" class="chip${k === 'classes' ? ' on' : ''}" data-who="${k}" aria-pressed="${k === 'classes'}">${esc(t('qb_x_who_' + k))}</button>`).join('')}</div>
       <div class="qb-chips mt" id="xCls">${CLS.map(c => `<button type="button" class="chip" data-c="${c.id}" aria-pressed="false">${esc(c.name)}</button>`).join('')}</div>
-      <div id="xSt" hidden><input type="search" id="xStQ" placeholder="${esc(t('qb_x_st_q'))}" aria-label="${esc(t('qb_x_st_q'))}" autocomplete="off"><div id="xStR" class="qb-str"></div><div id="xStC" class="qb-chips"></div></div></fieldset>
+      <div id="xSt" hidden><input type="search" id="xStQ" placeholder="${esc(t('qb_x_st_q'))}" aria-label="${esc(t('qb_x_st_q'))}" autocomplete="off"><div id="xStR" class="qb-str"></div><div id="xStC" class="qb-chips"></div><p class="muted small" id="xStH" hidden>${esc(t('qb_x_oth_p'))}</p></div></fieldset>
     <fieldset><legend>${esc(t('qb_x_parts'))}</legend><div class="qb-chips">${BP.ORDER.map(p => `<button type="button" class="chip${p === 'mam' ? ' on' : ''}" data-p="${p}" aria-pressed="${p === 'mam'}">${esc(t('qb_p_' + p))}</button>`).join('')}</div><div class="qb-f2 even mt" id="xBlk"></div></fieldset>
     <div class="qb-f2 even"><label>${esc(t('qb_x_lang'))}<select name="lg"><option value="">${esc(t('qb_x_own'))}</option>${['uz', 'kaa', 'ru'].map(l => `<option value="${l}"${l === 'uz' ? ' selected' : ''}>${esc(lName(l))}</option>`).join('')}</select></label>
       <label>${esc(t('qb_x_vers'))}<select name="vr">${[1, 2, 3, 4, 5, 6].map(n => `<option${n === 4 ? ' selected' : ''}>${n}</option>`).join('')}</select><small class="muted">${esc(t('qb_x_vers_p'))}</small></label></div>
@@ -59,12 +59,12 @@ async function newTest() {
   const f = d.querySelector('form'), E = f.elements, ok = d.querySelector('[data-ok]'), er = d.querySelector('.ask-err'); let seq = 0;
   const look = async () => {
     const my = ++seq, box = d.querySelector('#xLook'); ok.disabled = true; er.hidden = true; XF.lang = E.lg.value; XF.mode = E.cm.value; d.querySelector('#xCm').textContent = XF.mode === 'none' ? '' : t('qb_c_rule', { d: fmtDate(BC.day()) });
-    if (!XF.classes.length || !XF.parts.length) { box.innerHTML = `<p class="qb-note">${esc(t(XF.who === 'students' ? 'qb_x_pick_s' : 'qb_x_pick'))}</p>`; return; }
+    if ((XF.who === 'students' ? !XF.students.length && !XF.others.length : !XF.classes.length) || !XF.parts.length) { box.innerHTML = `<p class="qb-note">${esc(t(XF.who === 'students' ? 'qb_x_pick_s' : 'qb_x_pick'))}</p>`; return; }
     try {
       if (XF.mode !== 'none') { await BC.load(XF.classes); if (my !== seq) return; }
-      const certs = BC.build(XF.classes, XF.parts, XF.lang, XF.mode), r = await rpc('qx_check', { p_classes: XF.classes, p_parts: XF.parts, p_lang: XF.lang || null, p_certs: certs, p_students: stIds(), p_b1: XF.b1 || null, p_b2: XF.b2 || null }); if (my !== seq) return; XF.certs = certs;
+      const certs = BC.build(XF.classes, XF.parts, XF.lang, XF.mode), r = await rpc('qx_check', { p_classes: XF.classes, p_parts: XF.parts, p_lang: XF.lang || null, p_certs: certs, p_students: stIds(), p_b1: XF.b1 || null, p_b2: XF.b2 || null, ...othArg() }); if (my !== seq) return; XF.certs = certs;
       const miss = r.need.filter(n => n.ready < n.places || n.planned !== n.places), few = r.ok && r.least < +E.vr.value;
-      box.innerHTML = `<div class="qb-look"><p><b>${esc(t('qb_x_st', { n: r.students }))}</b> · ${esc(sumLine(XF.parts))}</p>${r.groups.length > 1 || r.groups.some(g => g.b1 || g.b2) ? `<details class="qb-out"${r.groups.length < 7 ? ' open' : ''}><summary>${esc(t('qb_x_groups'))} (${r.groups.length})</summary><ul>${r.groups.map(g => `<li>${esc(grpName(g, XF.parts))}: ${g.n}</li>`).join('')}</ul></details>` : ''}</div>
+      box.innerHTML = `<div class="qb-look"><p><b>${esc(t('qb_x_st', { n: r.students }))}</b>${r.others ? ` <span class="muted">(${esc(t('qb_x_oth_n', { n: r.others }))})</span>` : ''} · ${esc(sumLine(XF.parts))}</p>${r.groups.length > 1 || r.groups.some(g => g.b1 || g.b2) ? `<details class="qb-out"${r.groups.length < 7 ? ' open' : ''}><summary>${esc(t('qb_x_groups'))} (${r.groups.length})</summary><ul>${r.groups.map(g => `<li>${esc(grpName(g, XF.parts))}: ${g.n}</li>`).join('')}</ul></details>` : ''}</div>
         ${r.skip?.length ? `<details class="qb-out"><summary>${esc(t('qb_c_n', { n: r.skip.length }))}</summary>${r.skip.map(o => `<div><b>${esc(o.name)}</b> · ${esc(o.class)}${o.free ? ` <span class="qb-tag">${esc(t('qb_c_free'))}</span>` : ''}<br><span class="muted">${esc(certTxt(o.certs))}</span></div>`).join('')}</details>` : ''}
         ${miss.length ? `<div class="qb-fixn col"><b>${esc(t('qb_x_miss'))}</b>${miss.map(n => `<span>${esc(t('qb_p_' + n.part))}${n.level === 'b' ? ': ' + esc(sName(n.subject)) : ''}, ${esc(lName(n.lang))}: ${esc(t('qb_x_miss1', { a: n.ready, b: n.places }))}</span>`).join('')}</div>` : ''}
         ${few ? `<p class="qb-note">${esc(t('qb_x_few', { n: r.least }))}</p>` : ''}
@@ -81,9 +81,14 @@ async function newTest() {
   E.lg.onchange = look; E.vr.onchange = look; E.cm.onchange = look;
   // one student (or a few) instead of whole classes: the classes of the chosen students go to the database too
   const stIds = () => XF.who === 'students' ? XF.students.map(x => x.id) : null;
+  // staff and typed-in guests (sql/181): sent only when somebody is chosen, so the page keeps working before 181 is run
+  const othArg = () => XF.who === 'students' && XF.others.length ? { p_others: XF.others.map(o => o.k === 'staff' ? { k: 'staff', id: o.id } : { k: 'guest', name: o.name }) } : {};
   const stDraw = () => { XF.classes = [...new Set(XF.students.map(x => x.cls))];
-    d.querySelector('#xStC').innerHTML = XF.students.map((x, i) => `<button type="button" class="chip on" data-rm="${i}" aria-label="${esc(t('qb_pp_rm'))}: ${esc(x.name)}">${esc(x.name)} · ${esc(x.cn)} ✕</button>`).join('');
-    d.querySelectorAll('#xStC [data-rm]').forEach(b => { b.onclick = () => { XF.students.splice(+b.dataset.rm, 1); stDraw(); }; }); look(); };
+    d.querySelector('#xStC').innerHTML = XF.students.map((x, i) => `<button type="button" class="chip on" data-rm="${i}" aria-label="${esc(t('qb_pp_rm'))}: ${esc(x.name)}">${esc(x.name)} · ${esc(x.cn)} ✕</button>`).join('')
+      + XF.others.map((x, i) => `<button type="button" class="chip on qb-och" data-rmo="${i}" aria-label="${esc(t('qb_pp_rm'))}: ${esc(x.name)}">${esc(x.name)} · ${esc(t(x.k === 'staff' ? 'qb_x_staff' : 'qb_x_guest'))} ✕</button>`).join('');
+    d.querySelectorAll('#xStC [data-rm]').forEach(b => { b.onclick = () => { XF.students.splice(+b.dataset.rm, 1); stDraw(); }; });
+    d.querySelectorAll('#xStC [data-rmo]').forEach(b => { b.onclick = () => { XF.others.splice(+b.dataset.rmo, 1); stDraw(); }; });
+    const hint = d.querySelector('#xStH'); if (hint) hint.hidden = !XF.others.length; look(); };
   d.querySelectorAll('[data-who]').forEach(b => { b.onclick = async () => {
     XF.who = b.dataset.who; d.querySelectorAll('[data-who]').forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', x === b); });
     d.querySelector('#xCls').hidden = XF.who !== 'classes'; d.querySelector('#xSt').hidden = XF.who !== 'students';
@@ -92,14 +97,26 @@ async function newTest() {
       const yr = CLS.length ? CLS[0].year_id : null, c = await sb.from('classes').select('id, name, grade, letter').eq('year_id', yr).order('grade').order('letter'); if (c.error) throw c.error;
       const ALLC = c.data || [], r = await fetchAll(() => sb.from('students').select('id, full_name, current_class_id').in('current_class_id', ALLC.map(x => x.id)).eq('status', 'studying').order('full_name')); if (r.error) throw r.error;
       ALLST = (r.data || []).map(x => { const k = ALLC.find(c => c.id === x.current_class_id) || {}; return { id: x.id, name: x.full_name || '—', cls: x.current_class_id, cn: k.name || '', g: k.grade || 0, key: stNorm(x.full_name), ck: clsKey(k.name) }; }); } catch (x) { toast(errText(x), 'err'); return; } }
+    if (!ALLSF) { const r = await sb.rpc('qx_staff'); ALLSF = r.error ? Object.assign([], { off: true }) : (r.data || []).map(x => ({ k: 'staff', id: x.id, name: x.full_name, job: x.job || '', key: stNorm(x.full_name) })); }
+    d.querySelector('#xStQ').placeholder = t(ALLSF.off ? 'qb_x_st_q' : 'qb_x_st_q2');
     d.querySelector('#xStQ').focus(); stDraw(); }; });
   d.querySelector('#xStQ').oninput = (e) => { const q = stNorm(e.target.value), box = d.querySelector('#xStR'), words = q.split(' ').filter(Boolean), ck = clsKey(q), free = (x) => !XF.students.some(y => y.id === x.id);
     const byCls = ck && /\d/.test(ck) ? (ALLST || []).filter(x => x.ck === ck && free(x)) : [];
     const hit = byCls.length ? byCls : q.length < 2 ? [] : (ALLST || []).filter(x => free(x) && words.every(w => x.key.includes(w))).slice(0, 30);
-    box.innerHTML = hit.map(x => `<button type="button" class="qb-strow" data-add="${esc(x.id)}"><b>${esc(x.name)}</b> <span class="muted">${esc(x.cn)}</span></button>`).join('') || (q.length >= 2 ? `<p class="muted small">${esc(t('qb_x_st_none'))}</p>` : '');
-    box.querySelectorAll('[data-add]').forEach(b => { b.onclick = () => { XF.students.push(ALLST.find(x => x.id === b.dataset.add)); e.target.value = ''; box.innerHTML = ''; e.target.focus(); stDraw(); }; }); };
+    // staff (whole name words) and, for any name typed, "add as a guest"
+    const sf = byCls.length || q.length < 2 || !ALLSF ? [] : ALLSF.filter(x => !XF.others.some(y => y.k === 'staff' && y.id === x.id) && words.every(w => x.key.includes(w))).slice(0, 15);
+    const typed = e.target.value.replace(/[<>]/g, '').replace(/\s+/g, ' ').trim(), same = [...hit, ...sf].some(x => x.key === q);
+    const gst = ALLSF && !ALLSF.off && !byCls.length && typed.length >= 3 && typed.length <= 80 && !same && !XF.others.some(y => y.k === 'guest' && stNorm(y.name) === q);
+    box.innerHTML = hit.map(x => `<button type="button" class="qb-strow" data-add="${esc(x.id)}"><b>${esc(x.name)}</b> <span class="muted">${esc(x.cn)}</span></button>`).join('')
+      + sf.map(x => `<button type="button" class="qb-strow" data-sf="${esc(x.id)}"><b>${esc(x.name)}</b> <span class="qb-tag">${esc(t('qb_x_staff'))}</span>${x.job ? ` <span class="muted">${esc(x.job === 'admin' ? t('qb_x_admin') : x.job)}</span>` : ''}</button>`).join('')
+      + (gst ? `<button type="button" class="qb-strow qb-strow-g" data-guest>${icon('plus', 15)} ${esc(t('qb_x_guest_add', { n: typed }))}</button>` : '')
+      || (q.length >= 2 ? `<p class="muted small">${esc(t('qb_x_st_none'))}</p>` : '');
+    const done = () => { e.target.value = ''; box.innerHTML = ''; e.target.focus(); stDraw(); };
+    box.querySelectorAll('[data-add]').forEach(b => { b.onclick = () => { XF.students.push(ALLST.find(x => x.id === b.dataset.add)); done(); }; });
+    box.querySelectorAll('[data-sf]').forEach(b => { b.onclick = () => { if (XF.others.length >= 50) { toast(t('qb_x_oth_max'), 'err'); return; } XF.others.push(ALLSF.find(x => x.id === b.dataset.sf)); done(); }; });
+    const gb = box.querySelector('[data-guest]'); if (gb) gb.onclick = () => { if (XF.others.length >= 50) { toast(t('qb_x_oth_max'), 'err'); return; } XF.others.push({ k: 'guest', name: typed }); done(); }; };
   f.onsubmit = async (e) => { e.preventDefault(); if (ok.disabled) return; if (E.nm.value.trim().length < 3 || !E.dt.value) { er.textContent = t('qb_e_fields'); er.hidden = false; return; } ok.disabled = true;
-    try { const id = await rpc('qx_make', { p_title: E.nm.value.trim(), p_date: E.dt.value, p_classes: XF.classes, p_parts: BP.ORDER.filter(p => XF.parts.includes(p)), p_lang: XF.lang || null, p_versions: +E.vr.value, p_certs: XF.certs, p_mode: XF.mode, p_students: stIds(), p_b1: XF.b1 || null, p_b2: XF.b2 || null }); d.close(); toast(t('saved')); location.hash = '#tests/' + id; }
+    try { const id = await rpc('qx_make', { p_title: E.nm.value.trim(), p_date: E.dt.value, p_classes: XF.classes, p_parts: BP.ORDER.filter(p => XF.parts.includes(p)), p_lang: XF.lang || null, p_versions: +E.vr.value, p_certs: XF.certs, p_mode: XF.mode, p_students: stIds(), p_b1: XF.b1 || null, p_b2: XF.b2 || null, ...othArg() }); d.close(); toast(t('saved')); location.hash = '#tests/' + id; }
     catch (x) { er.textContent = errText(x); er.hidden = false; ok.disabled = false; } };
   d.showModal(); look();
 }

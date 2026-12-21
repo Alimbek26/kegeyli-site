@@ -138,9 +138,18 @@ Object.assign(TR, {
   qb_fx_e_opt: L('Bul juwap basqa kitapta tabılmadı.', 'This option was not found in another booklet.', 'Bu javob boshqa kitobda topilmadi.', 'Этот вариант не найден в другой книге.'),
   qb_fx_k_void: L('biykar', 'cancelled', 'bekor', 'отменён'),
   // a test for chosen students (bank-tests.js newTest, sql/115)
-  qb_x_who: L('Kimler ushın', 'Who sits it', 'Kimlar uchun', 'Для кого'), qb_x_who_classes: L('Klasslar', 'Classes', 'Sinflar', 'Классы'), qb_x_who_students: L('Tańlanǵan oqıwshılar', 'Chosen students', 'Tanlangan o‘quvchilar', 'Выбранные ученики'),
+  qb_x_who: L('Kimler ushın', 'Who sits it', 'Kimlar uchun', 'Для кого'), qb_x_who_classes: L('Klasslar', 'Classes', 'Sinflar', 'Классы'), qb_x_who_students: L('Tańlanǵan adamlar', 'Chosen people', 'Tanlangan kishilar', 'Выбранные люди'),
   qb_x_st_q: L('Oqıwshınıń atı yamasa klass (mısalı 9-A)', 'Student’s name or a class (e.g. 9-A)', 'O‘quvchi ismi yoki sinf (masalan 9-A)', 'Имя ученика или класс (например 9-A)'), qb_x_st_none: L('Hesh kim tabılmadı.', 'Nobody found.', 'Hech kim topilmadi.', 'Никого не найдено.'),
-  qb_x_pick_s: L('Keminde bir oqıwshını hám bólimdi tańlań.', 'Choose at least one student and a part.', 'Kamida bitta o‘quvchi va qismni tanlang.', 'Выберите хотя бы одного ученика и часть.'),
+  qb_x_pick_s: L('Keminde bir adamdı hám bólimdi tańlań.', 'Choose at least one person and a part.', 'Kamida bitta kishi va qismni tanlang.', 'Выберите хотя бы одного человека и часть.'),
+  // staff and guests in a paper test (sql/181)
+  qb_x_st_q2: L('Oqıwshı, xızmetker atı yamasa klass (mısalı 9-A)', 'A student’s or staff member’s name, or a class (e.g. 9-A)', 'O‘quvchi, xodim ismi yoki sinf (masalan 9-A)', 'Имя ученика или сотрудника, или класс (например 9-A)'),
+  qb_x_staff: L('Xızmetker', 'Staff', 'Xodim', 'Сотрудник'), qb_x_guest: L('Mehman', 'Guest', 'Mehmon', 'Гость'), qb_x_admin: L('Administrator', 'Admin', 'Administrator', 'Администратор'),
+  qb_x_guest_add: L('«{n}» mehman retinde qosıw', 'Add “{n}” as a guest', '«{n}»ni mehmon sifatida qo‘shish', 'Добавить «{n}» как гостя'),
+  qb_x_oth_n: L('olardan {n} xızmetker/mehman', '{n} of them staff/guests', 'ulardan {n} tasi xodim/mehmon', 'из них сотрудники/гости: {n}'),
+  qb_x_oth_max: L('Bir testke eń kóbi 50 xızmetker yamasa mehman.', 'At most 50 staff or guests in one test.', 'Bitta testga ko‘pi bilan 50 xodim yoki mehmon.', 'Не больше 50 сотрудников или гостей в одном тесте.'),
+  qb_x_oth_p: L('Xızmetker hám mehmanlarda sertifikat joq: olar barlıq bólimlerdi test tilinde tapsıradı, I/II blok páni joqarıdan atı menen tańlanadı. Nátiyjeleri tek administratorlarǵa kórinedi hám ortasha balǵa qosılmaydı.', 'Staff and guests have no certificates: they sit every part in the test language, with the Block I/II subjects chosen by name above. Only admins see their results, and they are not in the average.', 'Xodim va mehmonlarda sertifikat yo‘q: ular barcha qismlarni test tilida topshiradi, I/II blok fani yuqorida nomi bilan tanlanadi. Natijalari faqat administratorlarga ko‘rinadi va o‘rtacha ballga qo‘shilmaydi.', 'У сотрудников и гостей нет сертификатов: они сдают все части на языке теста, предметы I/II блока выбираются выше по названию. Их результаты видят только администраторы, и они не входят в средний балл.'),
+  qb_x_w_oblk: L('xızmetker/mehman: I/II blok páni atı menen tańlanbaǵan', 'staff/guest: choose the Block subject by name', 'xodim/mehmon: I/II blok fani nomi bilan tanlanmagan', 'сотрудник/гость: выберите предмет блока по названию'),
+  qb_x_w_olang: L('xızmetker/mehman: test tilin tańlań', 'staff/guest: choose the test language', 'xodim/mehmon: test tilini tanlang', 'сотрудник/гость: выберите язык теста'),
   // tab "Other schools" (bank-guests.js, sql/116; the teachers' own page is dtm.html, labels gx_ in dtm-i18n.js)
   qb_tab_guests: L('Basqa mektepler', 'Other schools', 'Boshqa maktablar', 'Другие школы'),
   qb_g_h: L('Basqa mektepler ushın DTM testleri', 'DTM tests for other schools', 'Boshqa maktablar uchun DTM testlari', 'Тесты DTM для других школ'),

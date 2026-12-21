@@ -188,6 +188,8 @@
 .qb-str { display: grid; gap: 4px; }
 .qb-strow { text-align: left; font: inherit; padding: 8px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--card, #fff); cursor: pointer; }
 .qb-strow:hover, .qb-strow:focus-visible { border-color: var(--teal); }
+.qb-strow-g { border-style: dashed; color: var(--teal); display: inline-flex; align-items: center; gap: 6px; }
+.qb-strow .qb-tag { margin-left: 4px; }
 
 /* tab "Other schools" (bank-guests.js) */
 .qb-glink { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; word-break: break-all; }
