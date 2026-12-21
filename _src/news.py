@@ -27,6 +27,40 @@ EMPTY = ("Jańalıqlar tez arada.", "News coming soon.", "Yangiliklar tez orada.
 TG_BTN = ("Telegram kanalımız", "Our Telegram channel", "Telegram kanalimiz", "Наш Telegram-канал")
 ALL = ("Barlıq jańalıqlar", "All news", "Barcha yangiliklar", "Все новости")
 NEWS = [
+ dict(date="2026-12-17", tag="event", photo="news/2026-12-17-mektep-chempionlari/hero.jpg",
+  gallery=[f"news/2026-12-17-mektep-chempionlari/{k}" for k in (1, 2, 3)],
+  html=lambda i, href, up: _champions_block(i, href, up),
+  link="teachers/nazbergenova-ziyada/", link_t=("Ziyada Nazbergenovanıń profili", "Ziyada Nazbergenova’s profile", "Ziyada Nazbergenova profili", "Профиль Зияды Назбергеновой"),
+  link2="teachers/amanbaeva-quralay/", link2_t=("Quralay Amanbaevanıń profili", "Kuralay Amanbaeva’s profile", "Quralay Amanbaeva profili", "Профиль Куралай Аманбаевой"),
+  card=("«Mektep chempionları»: muǵallimlerimiz Tashkentte seminarda", "“School Champions”: our teachers at a workshop in Tashkent", "«Maktab chempionlari»: o‘qituvchilarimiz Toshkentda seminarda", "«Школьные чемпионы»: наши учителя на семинаре в Ташкенте"),
+  title=("«Mektep chempionları» joybarınıń 6-basqıshı: muǵallimlerimiz Tashkenttegi eki kúnlik seminarda qatnastı",
+         "“School Champions” project, stage 6: our teachers take part in a two-day workshop in Tashkent",
+         "«Maktab chempionlari» loyihasining 6-bosqichi: o‘qituvchilarimiz Toshkentdagi ikki kunlik seminarda ishtirok etdi",
+         "6-й этап проекта «Школьные чемпионы»: наши учителя приняли участие в двухдневном семинаре в Ташкенте"),
+  text=("🌟 16–17-dekabr kúnleri mektebimizdiń inglis tili muǵallimleri Ziyada Nazbergenova hám Quralay Amanbaeva A. Avloniy atındaǵı Pedagogikalıq sheberlik milliy institutı Britaniya Keńesi menen birgelikte shólkemlestirgen «Mektep chempionları» joybarınıń 6-basqıshı sheńberindegi eki kúnlik seminarda qatnastı. Seminar Tashkent qalasında ótti.\n\n"
+        "Seminar Britaniya Keńesiniń «Oraylıq Aziyada inglis tilin úyreniwdi tezletiw» (Accelerating English Language Learning in Central Asia) joybarınıń bir bólimi. Onıń rásmiy atı — «Ózbekstannıń mámleketlik mekteplerindegi muǵallimlerdiń úzliksiz kásiplik rawajlanıwı: pútkil mektep ushın kirispe seminar».\n\n"
+        "Seminar dawamında muǵallimlerimiz ustazlardıń kásiplik rawajlanıwı, tájiriybe almasıw, oqıtıwshılardıń kásiplik sheberligin jetilistiriw hám mektep dárejesinde rawajlanıw rejelerin dúziw boyınsha bilim hám tájiriybelerin arttırdı. Olar basqa mekteplerden kelgen kásiplesleri menen toparlarda islesip, pikir almastı. Seminar sońında ekewine de qatnasıw sertifikatları tapsırıldı.\n\n"
+        "<b>«Pútkil mektep» jantasıwı neni ańlatadı?</b> Bunda kásiplik rawajlanıw tek bir muǵallimniń jeke isi emes, al pútkil mektep jámááti ushın ulıwma maqset boladı: muǵallimler bir-birinen úyrenedi, tájiriybe almasadı hám mekteptiń rawajlanıw rejesin birgelikte dúzedi.\n\n"
+        "Mektebimizde muǵallimler ushın turaqlı túrde «Kásiplik rawajlanıw kúni» seminarları ótkeriledi. Ziyada Nazbergenova hám Quralay Amanbaeva seminarda alǵan bilimlerin kásiplesleri menen bólisedi dep isenemiz.\n\n"
+        "👏 Qatnasıwshılarǵa keleshektegi jumıslarında tabıslar tileymiz!",
+        "🌟 On 16–17 December, our English teachers Ziyada Nazbergenova and Kuralay Amanbaeva took part in a two-day workshop of stage 6 of the “School Champions” project, organised by the A. Avloniy National Institute of Pedagogical Excellence together with the British Council. The workshop was held in Tashkent.\n\n"
+        "The workshop is part of the British Council’s Accelerating English Language Learning in Central Asia project. Its full title is “Continuing Professional Development for Teachers in Public Schools in Uzbekistan: Whole School Introduction Workshop”.\n\n"
+        "During the two days our teachers deepened their knowledge and skills in teachers’ professional development, sharing experience, improving teaching skills and drawing up development plans at school level. They worked in groups with colleagues from other schools and exchanged ideas. At the end, both received certificates of participation.\n\n"
+        "<b>What does a “whole school” approach mean?</b> Professional development is not one teacher’s private matter but a shared goal for the whole staff: teachers learn from each other, share experience and draw up the school’s development plan together.\n\n"
+        "Our school holds regular Professional Development Day seminars for teachers. We are sure Ziyada Nazbergenova and Kuralay Amanbaeva will share what they learned with their colleagues.\n\n"
+        "👏 We wish them every success in their future work!",
+        "🌟 16–17-dekabr kunlari maktabimizning ingliz tili o‘qituvchilari Ziyada Nazbergenova va Quralay Amanbaeva A. Avloniy nomidagi Pedagogik mahorat milliy instituti Britaniya Kengashi bilan hamkorlikda tashkil etgan «Maktab chempionlari» loyihasining 6-bosqichi doirasidagi ikki kunlik seminarda ishtirok etdi. Seminar Toshkent shahrida bo‘lib o‘tdi.\n\n"
+        "Seminar Britaniya Kengashining «Markaziy Osiyoda ingliz tilini o‘rganishni jadallashtirish» (Accelerating English Language Learning in Central Asia) loyihasining bir qismi. Uning rasmiy nomi — «O‘zbekiston davlat maktablarida o‘qituvchilarning uzluksiz kasbiy rivojlanishi: butun maktab uchun kirish seminari».\n\n"
+        "Seminar davomida o‘qituvchilarimiz ustozlarning kasbiy rivojlanishi, tajriba almashish, o‘qituvchilarning kasbiy mahoratini oshirish va maktab darajasida rivojlanish rejalarini tuzish bo‘yicha bilim va tajribalarini oshirdi. Ular boshqa maktablardan kelgan hamkasblari bilan guruhlarda ishlab, fikr almashdi. Seminar so‘ngida ikkalasiga ham ishtirok sertifikatlari topshirildi.\n\n"
+        "<b>«Butun maktab» yondashuvi nimani anglatadi?</b> Bunda kasbiy rivojlanish faqat bitta o‘qituvchining shaxsiy ishi emas, balki butun maktab jamoasi uchun umumiy maqsad bo‘ladi: o‘qituvchilar bir-biridan o‘rganadi, tajriba almashadi va maktabning rivojlanish rejasini birgalikda tuzadi.\n\n"
+        "Maktabimizda o‘qituvchilar uchun muntazam ravishda «Kasbiy rivojlanish kuni» seminarlari o‘tkaziladi. Ziyada Nazbergenova va Quralay Amanbaeva seminarda olgan bilimlarini hamkasblari bilan baham ko‘rishiga ishonamiz.\n\n"
+        "👏 Ishtirokchilarga kelgusi ishlarida muvaffaqiyatlar tilaymiz!",
+        "🌟 16–17 декабря учителя английского языка нашей школы Зияда Назбергенова и Куралай Аманбаева приняли участие в двухдневном семинаре 6-го этапа проекта «Школьные чемпионы», организованном Национальным институтом педагогического мастерства имени А. Авлони совместно с Британским Советом. Семинар прошёл в Ташкенте.\n\n"
+        "Семинар — часть проекта Британского Совета «Ускорение изучения английского языка в Центральной Азии» (Accelerating English Language Learning in Central Asia). Его официальное название — «Непрерывное профессиональное развитие учителей государственных школ Узбекистана: вводный семинар для всей школы».\n\n"
+        "За два дня наши учителя расширили знания и опыт в области профессионального развития педагогов, обмена опытом, повышения педагогического мастерства и составления планов развития на уровне школы. Они работали в группах с коллегами из других школ и обменивались идеями. В конце семинара обе получили сертификаты участника.\n\n"
+        "<b>Что означает подход «вся школа»?</b> Профессиональное развитие — не личное дело одного учителя, а общая цель всего коллектива: учителя учатся друг у друга, делятся опытом и вместе составляют план развития школы.\n\n"
+        "В нашей школе регулярно проходят семинары «День профессионального развития» для учителей. Мы уверены, что Зияда Назбергенова и Куралай Аманбаева поделятся полученными знаниями с коллегами.\n\n"
+        "👏 Желаем участницам успехов в дальнейшей работе!")),
  dict(date="2026-12-21", tag="result",
   title=("Paraxatova Xurliman — SAT 1320 ball", "Xurliman Paraxatova scores 1320 on the SAT", "Xurliman Paraxatova — SAT 1320 ball", "Хурлиман Парахатова — 1320 баллов на SAT"),
   text=("Mektebimizdiń 10-«A» klass oqıwshısı Paraxatova Xurliman 5-dekabr kúni xalıqaralıq Digital SAT imtixanın tapsırıp, 1600 balldan 1320 ball topladı. Matematika bóliminen 800 balldan 770 ball aldı: imtixan tapsırǵanlardıń 97 procenti usınday yamasa onnan tómen nátiyje kórsetti. Oqıw hám jazıw bóliminen 550 ball aldı. Ulıwma ball boyınsha bul kórsetkish 87 procent.\n\n"
@@ -612,6 +646,59 @@ def _natcert_block(i, href, up, img="news/nietbaeva-natcert-2026", level="B+", t
             f'<img src="{up}photos/{img}-t.jpg" alt="{H["cap"][i]}" width="700" height="990" loading="lazy" decoding="async"></button>'
             f'<figcaption>{H["cap"][i]}</figcaption></figure><div class="ncfacts">{facts}</div>'
             f'<p class="btns"><a class="btn s" href="{href("achievements/national/")}">{H["all"][i]} →</a></p>' + _LBJS)
+
+def _champions_block(i, href, up):
+    """«Mektep chempionları» (16–17 Dec 2026): key facts, the two teachers with their certificates (tap to enlarge), partners."""
+    D = "news/2026-12-17-mektep-chempionlari/"
+    H = {"facts": ("Seminar haqqında qısqasha", "The workshop at a glance", "Seminar haqida qisqacha", "Коротко о семинаре"),
+         "date": ("Sáne", "Dates", "Sana", "Даты"), "date_v": ("16–17-dekabr 2026", "16–17 December 2026", "2026-yil 16–17-dekabr", "16–17 декабря 2026"),
+         "place": ("Orın", "Place", "Joy", "Место"), "place_v": ("Tashkent", "Tashkent", "Toshkent", "Ташкент"),
+         "proj": ("Joybar", "Project", "Loyiha", "Проект"), "proj_v": ("«Mektep chempionları», 6-basqısh", "“School Champions”, stage 6", "«Maktab chempionlari», 6-bosqich", "«Школьные чемпионы», 6-й этап"),
+         "len": ("Dawamlılıǵı", "Length", "Davomiyligi", "Продолжительность"), "len_v": ("2 kún", "2 days", "2 kun", "2 дня"),
+         "who": ("Qatnasıwshılar hám sertifikatlar", "Our participants and their certificates", "Ishtirokchilar va sertifikatlar", "Участницы и их сертификаты"),
+         "eng": ("Inglis tili muǵallimi", "English teacher", "Ingliz tili o‘qituvchisi", "Учитель английского языка"),
+         "prof": ("Profil", "Profile", "Profil", "Профиль"),
+         "cert": ("Sertifikat — úlkeytiw ushın basıń", "Certificate — tap to enlarge", "Sertifikat — kattalashtirish uchun bosing", "Сертификат — нажмите, чтобы увеличить"),
+         "org": ("Shólkemlestiriwshiler hám hámkarlar", "Organisers and partners", "Tashkilotchilar va hamkorlar", "Организаторы и партнёры")}
+    people = [("nazbergenova-ziyada", ("Ziyada Nazbergenova", "Ziyada Nazbergenova", "Ziyada Nazbergenova", "Зияда Назбергенова"), "cert-nazbergenova"),
+              ("amanbaeva-quralay", ("Quralay Amanbaeva", "Kuralay Amanbaeva", "Quralay Amanbaeva", "Куралай Аманбаева"), "cert-amanbaeva")]
+    partners = [("Britaniya Keńesi", "British Council", "Britaniya Kengashi", "Британский Совет"),
+                ("A. Avloniy atındaǵı Pedagogikalıq sheberlik milliy institutı", "A. Avloniy National Institute of Pedagogical Excellence", "A. Avloniy nomidagi Pedagogik mahorat milliy instituti", "Национальный институт педагогического мастерства имени А. Авлони"),
+                ("UK International Development", "UK International Development", "UK International Development", "UK International Development"),
+                ("Ózbekstan Respublikası Bilimlendiriw hám ilim-pán ministrligi", "Ministry of Education and Science of Uzbekistan", "O‘zbekiston Respublikasi Ta’lim va ilm-fan vazirligi", "Министерство образования и науки Республики Узбекистан"),
+                ("Norvich til bilimlendiriw institutı (NILE)", "Norwich Institute for Language Education (NILE)", "Norvich til ta’limi instituti (NILE)", "Норвичский институт языкового образования (NILE)")]
+    ic = {"date": '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+          "place": '<path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.500C19 14.800 12 21 12 21z"/><circle cx="12" cy="9.500" r="2.500"/>',
+          "proj": '<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/>',
+          "len": '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'}
+    svg = lambda k: f'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{ic[k]}</svg>'
+    facts = "".join(f'<div class="mch-f">{svg(k)}<small>{H[k][i]}</small><b>{H[k + "_v"][i]}</b></div>' for k in ("date", "place", "proj", "len"))
+    cards = ""
+    for s, nm, c in people:
+        cap = f'{nm[i]} — {H["cert"][i]}'
+        cards += (f'<div class="mch-p"><a class="mch-who" href="{href(f"teachers/{s}/")}"><img src="{up}photos/teachers/{s}-s.jpg" alt="" width="56" height="56" loading="lazy">'
+                  f'<span><b>{nm[i]}</b><small>{H["eng"][i]}</small></span><em>{H["prof"][i]} →</em></a>'
+                  f'<button type="button" class="mch-c" data-lb="{up}photos/{D}{c}.jpg" data-cap="{cap}" aria-label="{cap}">'
+                  f'<img src="{up}photos/{D}{c}-t.jpg" alt="{cap}" width="700" height="496" loading="lazy" decoding="async"><span>{H["cert"][i]}</span></button></div>')
+    css = ('<style>.mch{margin:26px 0 8px}.mch h2{font-size:19px;margin:26px 0 12px}'
+           '.mch-fs{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}'
+           '.mch-f{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--mc,#2a7fd1);border-radius:14px;padding:12px 14px;display:grid;grid-template-columns:auto 1fr;column-gap:10px;align-items:center}'
+           '.mch-f svg{grid-row:span 2;color:var(--mc,#2a7fd1)}.mch-f small{color:var(--soft);font-size:12.5px}.mch-f b{font-size:15.5px;line-height:1.3}'
+           '.mch-ps{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}'
+           '.mch-p{background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden;box-shadow:0 6px 22px rgba(0,0,0,.06)}'
+           '.mch-who{display:flex;align-items:center;gap:12px;padding:14px 16px;text-decoration:none;color:var(--ink)}'
+           '.mch-who img{width:56px;height:56px;border-radius:50%;object-fit:cover;border:3px solid color-mix(in srgb,var(--mc,#2a7fd1) 35%,transparent)}'
+           '.mch-who span{display:flex;flex-direction:column;flex:1;min-width:0}.mch-who small{color:var(--soft)}'
+           '.mch-who em{font-style:normal;font-size:14px;color:var(--mc,#2a7fd1);white-space:nowrap}.mch-who:hover b{text-decoration:underline}'
+           '.mch-c{display:block;width:100%;border:0;border-top:1px solid var(--line);border-radius:0;padding:0;margin:0;min-height:0;background:none;box-shadow:none;cursor:zoom-in;position:relative;overflow:hidden}'
+           '.mch-c img{display:block;width:100%;height:auto;transition:transform .3s}.mch-c:hover img{transform:scale(1.02)}'
+           '.mch-c span{position:absolute;left:10px;bottom:10px;background:rgba(0,0,0,.62);color:#fff;font-size:12.5px;padding:4px 10px;border-radius:99px}'
+           '.mch-org{display:flex;flex-wrap:wrap;gap:8px;padding:0;margin:0;list-style:none}'
+           '.mch-org li{border:1px solid var(--line);background:var(--card);border-radius:99px;padding:6px 14px;font-size:14px}</style>')
+    return (f'{css}<section class="mch"><h2>{H["facts"][i]}</h2><div class="mch-fs">{facts}</div>'
+            f'<h2>{H["who"][i]}</h2><div class="mch-ps">{cards}</div>'
+            f'<h2>{H["org"][i]}</h2><ul class="mch-org">' + "".join(f"<li>{x[i]}</li>" for x in partners) + '</ul></section>')
+
 MORE = ("Basqa jańalıqlar", "More news", "Boshqa yangiliklar", "Другие новости")
 PUB = ("Járiyalandı", "Published", "E’lon qilindi", "Опубликовано")
 

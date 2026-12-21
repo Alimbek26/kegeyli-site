@@ -2,6 +2,11 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-21 (77): News: «Mektep chempionları» seminar in Tashkent (16–17 Dec)
+- Owner: put the Telegram post about Ziyada Nazbergenova and Quralay Amanbaeva at the British Council «Mektep chempionları» (stage 6) workshop on the website, in 4 languages, with a good design.
+- `_src/news.py`: new post dated 2026-12-17 (longer text in kaa/en/uz/ru), hero + 3 photos in `photos/news/2026-12-17-mektep-chempionlari/`, and `_champions_block()` (styles prefix `mch-`): facts cards (dates, place, project, length), the two teachers with face photo + profile link + their certificate (tap to enlarge); the certificate photos were straightened and cleaned like a scan (frame found from its lines, perspective corrected, paper made white), and the list of organisers/partners as read from the certificate.
+- `_src/profiles.py`: the seminar added to both teachers' achievements.
+- How to check: kegeyliqm.uz/news/ → first card; open it, tap a certificate (opens large), switch the language flags; open teachers/nazbergenova-ziyada/ and teachers/amanbaeva-quralay/ → the new achievement line.
 ## 2026-12-21 (76): News — Xurliman Paraxatova's SAT 1320 (no SQL)
 - Owner asked for a congratulation post and said publish directly. New entry at the top of `NEWS` in `_src/news.py` (4 languages, tag `result`, no photo): SAT of 5 Dec 2026, total 1320 (87th percentile), Math 770 (97th percentile), Reading and Writing 550. Class written as 10-«A» from the portal (the College Board report says Grade 11). The record locator is not in the post.
 - Same day, in the portal: her SAT certificate record got the score report PDF (private file), the end date 4 Dec 2029 and "checked".
