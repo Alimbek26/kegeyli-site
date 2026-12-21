@@ -1,5 +1,7 @@
 // Orders texts (orders.html, prefix or_). Order: Karakalpak, English, Uzbek, Russian. The papers themselves are always Karakalpak (orders-doc.js).
 Object.assign(TR, {
+  or_from_ix: L('Kelgen xat {n} boyınsha tayarlandı: tekstti tekserip, «____» orınların toltırıń.', 'Made from incoming letter {n}: check the text and fill the “____” places.', 'Kiruvchi xat {n} asosida tayyorlandi: matnni tekshirib, «____» joylarini to‘ldiring.', 'Подготовлено по входящему письму {n}: проверьте текст и заполните места «____».'),
+  or_from_ix_go: L('Xattı ashıw', 'Open the letter', 'Xatni ochish', 'Открыть письмо'),
   or_sub: L('Nomer, sáne, QR kod hám qol qoyılǵan nusqa bir jerde', 'Number, date, QR code and the signed copy in one place', 'Raqam, sana, QR kod va imzolangan nusxa bir joyda', 'Номер, дата, QR-код и подписанная копия в одном месте'),
   or_new: L('Jańa buyrıq', 'New order', 'Yangi buyruq', 'Новый приказ'),
   or_empty: L('Ele buyrıq joq. «Jańa buyrıq» túymesin basıń.', 'No orders yet. Press “New order”.', 'Hali buyruq yo‘q. «Yangi buyruq» tugmasini bosing.', 'Приказов пока нет. Нажмите «Новый приказ».'),

@@ -1,4 +1,5 @@
 // School calendar page (calendar.html, design round 3, no SQL).
+// Incoming letters (sql/180): ix_calendar() adds the dates and open deadlines of letters this person may see (kind 'ix', link to inbox.html).
 // What it shows: the school year as one ribbon (terms and holidays), a month grid (holidays, days off, weekends, school
 // events) and a "Coming up" list. Data: the school calendar in data/timetable.json (cal: terms, breaks, off — made by the
 // site build from _src/schoolcal.py) and the public events list events_public() (sql/09, the same as the website's events/).
@@ -23,6 +24,7 @@ const T = {
   noevents: Lx('Jaqın kúnlerde ilaj joq.', 'Nothing planned for the next weeks.', 'Yaqin kunlarda tadbir yo‘q.', 'В ближайшие недели ничего не запланировано.'),
   nodata: Lx('Kalendar júklenbedi. Keyinirek qaytadan kóriń.', 'The calendar could not be loaded. Please try again later.', 'Taqvim yuklanmadi. Keyinroq qayta urinib ko‘ring.', 'Календарь не загрузился. Попробуйте позже.'),
   prev: Lx('Aldıńǵı ay', 'Previous month', 'Oldingi oy', 'Прошлый месяц'), next: Lx('Keyingi ay', 'Next month', 'Keyingi oy', 'Следующий месяц'),
+  ix: Lx('Kelgen xat', 'Incoming letter', 'Kiruvchi xat', 'Входящее письмо'), ixt: Lx('Xat boyınsha múddet', 'Letter deadline', 'Xat bo‘yicha muddat', 'Срок по письму'),
   more: Lx('Ilajlar saytta', 'All events on the website', 'Tadbirlar saytda', 'Все мероприятия на сайте'),
   wd: [Lx('Dú', 'Mo', 'Du', 'Пн'), Lx('Si', 'Tu', 'Se', 'Вт'), Lx('Sá', 'We', 'Ch', 'Ср'), Lx('Pi', 'Th', 'Pa', 'Чт'), Lx('Ju', 'Fr', 'Ju', 'Пт'), Lx('Sh', 'Sa', 'Sh', 'Сб'), Lx('Ek', 'Su', 'Ya', 'Вс')]
 };
@@ -34,7 +36,7 @@ const diff = (a, b) => Math.round((day0(b) - day0(a)) / 864e5);
 const tr = (j) => (j && typeof j === 'object' ? j[LANG] || j.kaa || j.en || Object.values(j)[0] : j) || '';
 const dLong = (s) => day0(s).toLocaleDateString(LOC, { weekday: 'long', day: 'numeric', month: 'long' });
 const dShort = (s) => day0(s).toLocaleDateString(LOC, { day: 'numeric', month: 'short' });
-let D = null, EV = [], MONTH = null, PICK = null;
+let D = null, EV = [], IX = [], MONTH = null, PICK = null;   // IX: dates and open deadlines of incoming letters this person may see (sql/180)
 
 (async () => {
   const ME = await getMe();
@@ -44,8 +46,9 @@ let D = null, EV = [], MONTH = null, PICK = null;
   $('nav').innerHTML = navHtml('kc_title', ME.profile);
   const [d, ev] = await Promise.all([
     fetch('data/timetable.json', { cache: 'no-cache' }).then(x => (x.ok ? x.json() : null)).catch(() => null),
-    sb.rpc('events_public').then(r => r.data || []).catch(() => [])
-  ]);
+    sb.rpc('events_public').then(r => r.data || []).catch(() => []),
+    isStaff(ME.profile) && FEATURES.inbox ? sb.rpc('ix_calendar', { p_from: TODAY.iso(new Date(Date.now() - 60 * 864e5)), p_to: TODAY.iso(new Date(Date.now() + 330 * 864e5)) }).then(r => r.data || []).catch(() => []) : []
+  ]).then(([d, ev, ix]) => { IX = Array.isArray(ix) ? ix : []; return [d, ev]; });
   if (!d || !d.cal) { $('view').innerHTML = `<section class="card">${emptyState('calendar', T.nodata)}</section>`; return; }
   D = d; EV = (ev || []).filter(e => e.starts_at && e.status !== 'cancelled');
   const h = (location.hash || '').slice(1);
@@ -67,6 +70,7 @@ function dayItems(day) {
     if (day >= a && day <= b) out.push({ k: 'ev', label: tr(e.title), color: e.color || '', href: `${LANG === 'kaa' ? '' : '/' + LANG}/events/#e/${encodeURIComponent(e.slug)}`,
       time: day === a ? new Date(e.starts_at).toLocaleTimeString(LOC, { hour: '2-digit', minute: '2-digit' }) : '' });
   });
+  IX.forEach(x => { if (day >= x.d && day <= (x.to || x.d)) out.push({ k: 'ix', label: x.what, sub: (x.k === 'task' ? T.ixt : T.ix) + ' № ' + x.no, href: 'inbox.html#l' + x.id }); });
   return out;
 }
 
@@ -100,7 +104,7 @@ function month() {
     const it = dayItems(s), info = TODAY.dayInfo(D, s);
     const cls = ['kc-d', d.getMonth() !== m - 1 ? 'out' : '', s === today ? 'today' : '', s === PICK ? 'pick' : '',
       info.why === 'break' || info.why === 'summer' ? 'brk' : '', info.why === 'off' ? 'off' : '', info.why === 'weekend' ? 'wkd' : ''].filter(Boolean).join(' ');
-    const evs = it.filter(x => x.k === 'ev' || x.k === 'off' || x.k === 'term');
+    const evs = it.filter(x => x.k === 'ev' || x.k === 'off' || x.k === 'term' || x.k === 'ix');
     cells += `<button type="button" class="${cls}" data-day="${s}" aria-label="${esc(dLong(s))}"><span class="kc-n">${d.getDate()}</span>
       ${evs.slice(0, 2).map(x => `<span class="kc-tag ${x.k}"${x.color ? ` style="--ec:${esc(x.color)}"` : ''}>${esc(x.label)}</span>`).join('')}
       ${evs.length > 2 ? `<span class="kc-more">+${evs.length - 2}</span>` : ''}
@@ -108,7 +112,7 @@ function month() {
   }
   const it = dayItems(PICK), info = TODAY.dayInfo(D, PICK);
   const detail = `<div class="kc-detail"><h3>${esc(dLong(PICK))}${PICK === today ? ` · <span>${esc(T.today)}</span>` : ''}</h3>
-    ${it.length ? `<ul>${it.map(x => `<li class="${x.k}"${x.color ? ` style="--ec:${esc(x.color)}"` : ''}><i></i>${x.href ? `<a href="${x.href}">${esc(x.label)}</a>` : esc(x.label)}${x.time ? ` <small>${esc(x.time)}</small>` : ''}</li>`).join('')}</ul>`
+    ${it.length ? `<ul>${it.map(x => `<li class="${x.k}"${x.color ? ` style="--ec:${esc(x.color)}"` : ''}><i></i>${x.href ? `<a href="${x.href}">${esc(x.label)}</a>` : esc(x.label)}${x.time ? ` <small>${esc(x.time)}</small>` : ''}${x.sub ? ` <small class="muted">${esc(x.sub)}</small>` : ''}</li>`).join('')}</ul>`
       : `<p class="muted">${esc(info.why === 'weekend' ? T.off : T.nothing)}</p>`}</div>`;
   return `<section class="card mt kc-month"><div class="kc-mh">
       <button type="button" class="iconbtn" data-m="-1" aria-label="${esc(T.prev)}" title="${esc(T.prev)}">${icon('chevLeft', 18)}</button>
@@ -116,7 +120,7 @@ function month() {
       <button type="button" class="iconbtn" data-m="1" aria-label="${esc(T.next)}" title="${esc(T.next)}">${icon('chevRight', 18)}</button>
       ${MONTH !== today.slice(0, 7) ? `<button type="button" class="btn ghost sm" data-m="0">${esc(T.today)}</button>` : ''}</div>
     <div class="kc-grid">${T.wd.map((w, i) => `<span class="kc-w${i > 4 ? ' wkd' : ''}">${esc(w)}</span>`).join('')}${cells}</div>
-    <div class="kc-legend"><span><i class="term"></i>${esc(T.terms)}</span><span><i class="brk"></i>${esc(T.hol)}</span><span><i class="off"></i>${esc(T.off)}</span><span><i class="ev"></i>${esc(T.ev)}</span></div>
+    <div class="kc-legend"><span><i class="term"></i>${esc(T.terms)}</span><span><i class="brk"></i>${esc(T.hol)}</span><span><i class="off"></i>${esc(T.off)}</span><span><i class="ev"></i>${esc(T.ev)}</span>${IX.length ? `<span><i class="ix"></i>${esc(T.ix)}</span>` : ''}</div>
     ${detail}</section>`;
 }
 
@@ -126,6 +130,7 @@ function soon() {
   D.cal.off.forEach(o => { if (o[0] >= today && o[0] <= end) out.push({ d: o[0], k: 'off', label: o[1][LI] }); });
   D.cal.terms.forEach(t => { if (t[2] >= today && t[2] <= end) out.push({ d: t[2], k: 'term', label: f(T.ends, { x: f(T.term, { n: t[0] }) }) }); });
   EV.forEach(e => { const a = iso(new Date(e.starts_at)); if (a >= today && a <= end) out.push({ d: a, k: 'ev', label: tr(e.title), color: e.color, href: `${LANG === 'kaa' ? '' : '/' + LANG}/events/#e/${encodeURIComponent(e.slug)}` }); });
+  IX.forEach(x => { if (x.d >= today && x.d <= end) out.push({ d: x.d, k: 'ix', label: x.what, href: 'inbox.html#l' + x.id, sub: (x.k === 'task' ? T.ixt : T.ix) + ' № ' + x.no }); });
   out.sort((a, b) => a.d.localeCompare(b.d));
   const nb = D.cal.breaks.find(b => b[1] > today);
   const cnt = nb && !D.cal.breaks.some(b => today >= b[1] && today <= b[2]) ? diff(today, nb[1]) : null;
@@ -133,7 +138,7 @@ function soon() {
       ${cnt != null ? `<span class="badge kc-cnt">${icon('star', 14)} ${esc(f(T.left, { n: cnt }))}</span>` : ''}</div>
     ${out.length ? `<ol class="kc-list">${out.slice(0, 10).map(x => { const n = diff(today, x.d); return `<li class="${x.k}"${x.color ? ` style="--ec:${esc(x.color)}"` : ''}>
       <span class="kc-date"><b>${day0(x.d).getDate()}</b><small>${esc(day0(x.d).toLocaleDateString(LOC, { month: 'short' }))}</small></span>
-      <span class="kc-what">${x.href ? `<a href="${x.href}">${esc(x.label)}</a>` : esc(x.label)}<small>${esc(n === 0 ? T.today : n === 1 ? T.tomorrow : f(T.in_n, { n }))}</small></span></li>`; }).join('')}</ol>`
+      <span class="kc-what">${x.href ? `<a href="${x.href}">${esc(x.label)}</a>` : esc(x.label)}<small>${esc(n === 0 ? T.today : n === 1 ? T.tomorrow : f(T.in_n, { n }))}${x.sub ? ' · ' + esc(x.sub) : ''}</small></span></li>`; }).join('')}</ol>`
       : emptyState('calendar', T.noevents)}
     <p class="small"><a href="${LANG === 'kaa' ? '' : '/' + LANG}/events/">${esc(T.more)} →</a></p></section>`;
 }

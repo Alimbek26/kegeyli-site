@@ -1,7 +1,9 @@
 // Incoming letters (inbox.html, sql/179). Labels inbox-i18n.js (ix_), styles inbox.css (ix-).
 // "office" (the Orders people: admins, director, HR specialist) sees and writes everything; "doer" (a staff member responsible for a task)
 // sees only letters with own tasks and marks them done. All rules live in the database; the page only mirrors them.
-// Views: #  register · #new add a letter (pages → Claude reads → form) · #l<id> one letter · #e<id> edit.
+// Views: #  register (#late = overdue only) · #new add a letter (pages → Claude reads → form) · #l<id> one letter · #e<id> edit · #report[-YYYY-MM] monthly report.
+// Part 2 (sql/180): reply record (ix_reply), full text (body), announcement for Telegram (no AI, made here), "Make an order" (sessionStorage kq-ix-order → orders.js),
+// deadline reminders (database timer ix_remind; switch in the settings card), letter dates in the school calendar (calendar.js ← ix_calendar).
 // Claude reads through the Edge Function essay-coach (action "inbox"); NOTHING is kept until a person presses Save.
 // Pages are R2 files, purpose "orders" (private; ord_file() of sql/179 decides who opens them).
 const $ = (id) => document.getElementById(id);
@@ -60,6 +62,9 @@ async function route() {
     await load();
     const h = location.hash;
     if (h === '#new') { if (!office()) throw new Error('ix: no rights'); return viewNew(); }
+    if (h === '#late') { F.st = 'late'; return viewList(); }
+    const rm = h.match(/^#report(?:-(\d{4}-\d{2}))?$/);
+    if (rm) { if (!office()) throw new Error('ix: no rights'); return viewReport(rm[1] || today().slice(0, 7)); }
     const e = (h.match(/^#e(\d+)$/) || [])[1];
     if (e) { if (!office()) throw new Error('ix: no rights'); const l = H.letters.find(x => x.id === +e); if (!l) throw new Error('ix: not found'); return viewEdit(l); }
     const id = (h.match(/^#l(\d+)$/) || [])[1];
@@ -87,10 +92,10 @@ function viewList() {
   };
   const tile = (k, ic, n, f) => `<button type="button" class="ix-tile ix-t-${k}" data-f="${f}" aria-pressed="${F.st === f}"><span class="ix-tile-ic">${icon(ic, 20)}</span><b>${n}</b><small>${esc(t('ix_s_' + k))}</small></button>`;
   $('view').innerHTML = `<div class="ix-head"><div><h1>${icon('inbox', 26)} ${esc(t('ix_title'))}</h1><p class="muted">${esc(t(office() ? 'ix_sub' : 'ix_doer_h'))}</p></div>
-      ${office() ? `<div class="ix-acts"><button type="button" class="btn ghost" id="ixCsv">${icon('download', 17)} ${esc(t('ix_csv'))}</button><a class="btn ix-cta" href="#new">${icon('camera', 18)} ${esc(t('ix_new'))}</a></div>` : ''}</div>
+      ${office() ? `<div class="ix-acts"><a class="btn ghost" href="#report">${icon('chart', 17)} ${esc(t('ix_report'))}</a><button type="button" class="btn ghost" id="ixCsv">${icon('download', 17)} ${esc(t('ix_csv'))}</button><a class="btn ix-cta" href="#new">${icon('camera', 18)} ${esc(t('ix_new'))}</a></div>` : ''}</div>
     ${H.letters.length ? `<div class="ix-tiles">${tile('open', 'inbox', st.open, 'open')}${tile('tasks', 'check', st.tasks, 'open')}${tile('late', 'alert', st.late, 'late')}${tile('week', 'clock', st.week, 'week')}</div>` : ''}
     ${H.letters.length ? `<div class="ix-tools">
-      <div class="ix-chips" role="group">${['open', 'late', 'done', 'all'].map(f => `<button type="button" data-f="${f}" aria-pressed="${F.st === f}">${esc(t('ix_f_' + f))}</button>`).join('')}</div>
+      <div class="ix-chips" role="group">${['open', 'late', ...(office() && H.letters.some(l => l.reply_needed) ? ['reply'] : []), 'done', 'all'].map(f => `<button type="button" data-f="${f}" aria-pressed="${F.st === f}">${esc(t('ix_f_' + f))}</button>`).join('')}</div>
       <input type="search" id="ixFind" class="ix-find" placeholder="${esc(t('ix_find'))}" aria-label="${esc(t('ix_find'))}" value="${esc(F.q)}">
       ${years.length > 1 ? `<select id="ixYear" aria-label="${esc(t('ix_year'))}"><option value="">${esc(t('ix_years_all'))}</option>${years.map(y => `<option ${+F.year === y ? 'selected' : ''}>${y}</option>`).join('')}</select>` : ''}
     </div>` : ''}
@@ -99,8 +104,8 @@ function viewList() {
   const draw = () => {
     const q = F.q.trim().toLowerCase();
     const l = L0.filter(({ l, f }) => (!F.year || l.year === +F.year)
-      && (F.st === 'all' || (F.st === 'open' && l.status !== 'done') || (F.st === 'done' && l.status === 'done') || (F.st === 'late' && l.status !== 'done' && f.late) || (F.st === 'week' && l.status !== 'done' && f.soon))
-      && (!q || [l.sender, l.sender_no, l.title, l.doc_code, String(l.reg_no), ...Object.values(l.summary || {}), ...l.tasks.flatMap(k => [k.text, k.who_name, k.who_text])].some(x => String(x || '').toLowerCase().includes(q))))
+      && (F.st === 'all' || (F.st === 'open' && l.status !== 'done') || (F.st === 'done' && l.status === 'done') || (F.st === 'late' && l.status !== 'done' && f.late) || (F.st === 'week' && l.status !== 'done' && f.soon) || (F.st === 'reply' && l.reply_needed && !l.reply_on))
+      && (!q || [l.sender, l.sender_no, l.title, l.doc_code, String(l.reg_no), ...Object.values(l.summary || {}), ...l.tasks.flatMap(k => [k.text, k.who_name, k.who_text]), l.reply_no, l.body].some(x => String(x || '').toLowerCase().includes(q))))
       .sort((a, b) => F.st === 'done' || F.st === 'all' ? 0 : (a.f.due || '9999').localeCompare(b.f.due || '9999'));
     $('view').querySelectorAll('[data-f]').forEach(b => b.setAttribute('aria-pressed', b.dataset.f === F.st));
     $('ixList').innerHTML = l.map(({ l, f }) => `<a class="ix-row card${f.late ? ' is-late' : ''}${f.cancelled ? ' is-cancelled' : ''}" href="#l${l.id}">
@@ -109,7 +114,7 @@ function viewList() {
           <span class="ix-row-top"><span class="ix-from">${esc(l.sender)}</span>${l.sender_no ? `<span class="ix-num">№ ${esc(l.sender_no)}</span>` : ''}${l.sent_on ? `<span class="muted">${esc(dmy(l.sent_on))}</span>` : ''}</span>
           <b class="ix-row-t">${esc(l.title)}</b>
           ${l.summary?.[SUMLANG()] ? `<span class="ix-row-s">${esc(l.summary[SUMLANG()])}</span>` : ''}
-          <span class="ix-row-chips">${stBadge(l.status)}${kindChip(l.kind)}${l.urgent && l.status !== 'done' ? `<span class="ix-urgent">${icon('alert', 13)} ${esc(t('ix_urgent'))}</span>` : ''}${f.cancelled ? `<span class="ix-cxl">${esc(t('ix_cancelled_by', { n: f.cancelled.sender_no || regNo(f.cancelled) }))}</span>` : ''}${dueChip(f.due, l.status === 'done')}${!office() && l.tasks.some(k => !k.done_at) ? `<span class="ix-mine">${icon('user', 13)} ${esc(t('ix_mine'))}</span>` : ''}</span>
+          <span class="ix-row-chips">${stBadge(l.status)}${kindChip(l.kind)}${l.urgent && l.status !== 'done' ? `<span class="ix-urgent">${icon('alert', 13)} ${esc(t('ix_urgent'))}</span>` : ''}${f.cancelled ? `<span class="ix-cxl">${esc(t('ix_cancelled_by', { n: f.cancelled.sender_no || regNo(f.cancelled) }))}</span>` : ''}${dueChip(f.due, l.status === 'done')}${replyChip(l)}${q && String(l.body || '').toLowerCase().includes(q) && ![l.sender, l.sender_no, l.title].some(x => String(x || '').toLowerCase().includes(q)) ? `<span class="ix-hit">${icon('search', 13)} ${esc(t('ix_found_in'))}</span>` : ''}${!office() && l.tasks.some(k => !k.done_at) ? `<span class="ix-mine">${icon('user', 13)} ${esc(t('ix_mine'))}</span>` : ''}</span>
         </span>
         <span class="ix-row-p">${bar(f.done, l.tasks.length)}</span></a>`).join('')
       || `<div class="card">${emptyState('inbox', t(H.letters.length ? 'ix_none' : 'ix_empty'), office() && !H.letters.length ? { href: '#new', label: t('ix_new') } : {})}</div>`;
@@ -124,8 +129,8 @@ function viewList() {
 function csv() {
   const q = (x) => { const s = String(x ?? ''); return /[;"\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
   const rows = H.letters.filter(l => !F.year || l.year === +F.year).sort((a, b) => a.year - b.year || a.reg_no - b.reg_no)
-    .map(l => [regNo(l), dmy(l.received_on), l.sender, l.sender_no, dmy(l.sent_on), l.title, t('ix_k_' + l.kind), dmy(facts(l).due || l.due_on), t('ix_st_' + l.status), t('ix_tasks_n', { a: facts(l).done, b: l.tasks.length })].map(q).join(';'));
-  const blob = new Blob(['\ufeff' + [t('ix_csv_h'), ...rows].join('\r\n')], { type: 'text/csv;charset=utf-8' });
+    .map(l => [regNo(l), dmy(l.received_on), l.sender, l.sender_no, dmy(l.sent_on), l.title, t('ix_k_' + l.kind), dmy(facts(l).due || l.due_on), t('ix_st_' + l.status), t('ix_tasks_n', { a: facts(l).done, b: l.tasks.length }), l.reply_on ? [l.reply_no ? '№ ' + l.reply_no : '', dmy(l.reply_on)].filter(Boolean).join(' · ') : l.reply_needed ? t('ix_reply_need') : ''].map(q).join(';'));
+  const blob = new Blob(['\ufeff' + [t('ix_csv_h2'), ...rows].join('\r\n')], { type: 'text/csv;charset=utf-8' });
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `kelgen-xatlar-${F.year || today().slice(0, 4)}.csv`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
 }
 function setCard() {
@@ -134,11 +139,12 @@ function setCard() {
     <form id="ixSet" class="ix-grid3"><label>${esc(t('ix_set_model'))}<select name="m"><option value="claude-sonnet-5-5" ${a.model === 'claude-sonnet-5-5' ? 'selected' : ''}>${esc(t('ix_m_sonnet'))}</option><option value="claude-haiku-5-5" ${a.model === 'claude-haiku-5-5' ? 'selected' : ''}>${esc(t('ix_m_haiku'))}</option></select></label>
     <label>${esc(t('ix_set_day'))}<input name="d" type="number" min="1" max="300" value="${a.day_n}"></label>
     <label>${esc(t('ix_set_month'))}<input name="u" type="number" min="0.5" max="50" step="0.5" value="${a.month_usd}"></label>
+    <label class="ix-check ix-check-ok ix-wide"><input type="checkbox" name="r" ${a.remind !== false ? 'checked' : ''}> ${icon('bell', 15)} <span>${esc(t('ix_remind'))}<small class="muted">${esc(t('ix_remind_h'))}</small></span></label>
     <div><button class="btn" type="submit">${esc(t('ix_save'))}</button></div></form></details>`;
 }
 function wireSet() {
   const f = $('ixSet'); if (!f) return;
-  f.onsubmit = async (e) => { e.preventDefault(); try { await call('ix_settings_set', { p_model: f.m.value, p_day_n: +f.d.value, p_month_usd: +f.u.value }); toast(t('ix_saved')); await load(); } catch (x) { toast(errText(x), 'err'); } };
+  f.onsubmit = async (e) => { e.preventDefault(); try { await call('ix_settings_set', { p_model: f.m.value, p_day_n: +f.d.value, p_month_usd: +f.u.value, p_remind: f.r.checked }); toast(t('ix_saved')); await load(); } catch (x) { toast(errText(x), 'err'); } };
 }
 
 /* ---------- one letter ---------- */
@@ -166,12 +172,15 @@ function viewLetter(l) {
         <section class="card ix-card"><div class="ix-card-h"><h2>${esc(t('ix_tasks'))}</h2><span class="ix-prog">${bar(f.done, l.tasks.length)}</span></div>
           ${l.tasks.length ? `<ol class="ix-tasks">${l.tasks.map(k => taskRow(k, l)).join('')}</ol>` : `<p class="muted">${esc(t('ix_no_tasks'))}</p>`}
         </section>
+        ${replyCard(l)}
         ${dates.length ? `<section class="card ix-card"><div class="ix-card-h"><h2>${esc(t('ix_dates'))}</h2><button type="button" class="btn ghost sm" id="ixIcs">${icon('calendar', 16)} ${esc(t('ix_ics'))}</button></div>
           <ul class="ix-dates">${dates.map(d => `<li class="${d.k === 't' ? 'is-task' : ''} ${daysTo(d.to || d.d) < 0 ? 'is-past' : ''}"><span class="ix-cal"><b>${esc(d.d.slice(8))}</b><small>${esc(dmy(d.d).slice(3))}</small></span><span><b>${esc(d.what)}</b>${d.to ? `<small>${esc(dmy(d.d))} – ${esc(dmy(d.to))}</small>` : ''}${d.k === 't' ? `<small>${esc(t('ix_tasks'))}</small>` : ''}</span>${dueChip(d.to || d.d, false)}</li>`).join('')}</ul></section>` : ''}
         ${off || l.links.length ? `<section class="card ix-card"><div class="ix-card-h"><h2>${esc(t('ix_links'))}</h2>${off && H.letters.length > 1 ? `<button type="button" class="btn ghost sm" id="ixLink">${icon('plus', 16)} ${esc(t('ix_link_add'))}</button>` : ''}</div>
           ${l.links.length ? `<ul class="ix-links">${l.links.map(linkRow).join('')}</ul>` : `<p class="muted">${esc(t('ix_no_links'))}</p>`}
           ${missing.length ? `<ul class="ix-links ix-missing">${missing.map(r => `<li><span class="ix-lk ix-lk-${r.action === 'cancel' ? 'cancels' : 'refers'}-out">${esc(t(r.action === 'cancel' ? 'ix_l_cancels' : 'ix_l_refers'))}</span><span><b>№ ${esc(r.no)}</b>${r.date ? ' · ' + esc(dmy(r.date)) : ''} ${esc(r.what || '')} <small class="muted">(${esc(t('ix_ref_missing'))})</small></span></li>`).join('')}</ul>` : ''}
         </section>` : ''}
+        ${l.body ? `<details class="card ix-card ix-bodyc"><summary><h2>${icon('file', 18)} ${esc(t('ix_body'))}</h2><small class="muted">${esc(t('ix_body_h'))}</small></summary>
+          <div class="ix-acts"><button type="button" class="btn ghost sm" id="ixCopyBody">${icon('paste', 15)} ${esc(t('ix_copy'))}</button></div><div class="ix-body" id="ixBody"></div></details>` : ''}
       </div>
       <aside class="ix-side">
         <section class="card ix-card"><dl class="ix-dl">
@@ -187,8 +196,12 @@ function viewLetter(l) {
         </dl></section>
         ${l.files.length ? `<section class="card ix-card"><h2>${esc(t('ix_pages'))}</h2><div class="ix-thumbs" id="ixThumbs">${l.files.map((p, i) => `<button type="button" class="ix-th" data-file="${esc(p)}" aria-label="${esc(t('ix_page_n', { n: i + 1 }))}"><span class="ix-th-ph">${icon('file', 22)}</span><small>${esc(t('ix_page_n', { n: i + 1 }))}</small></button>`).join('')}</div></section>` : ''}
         ${off && l.note ? `<section class="card ix-card ix-notec"><h2>${esc(t('ix_note'))}</h2><p>${esc(l.note)}</p></section>` : ''}
-        ${off ? `<div class="ix-acts ix-end"><a class="btn ghost" href="#e${l.id}">${icon('edit', 16)} ${esc(t('ix_edit'))}</a><button type="button" class="btn ghost ix-red" id="ixDel">${icon('trash', 16)} ${esc(t('ix_delete'))}</button></div>
-          <p class="muted ix-small">${esc(t('ix_by', { w: l.by || '—', d: dmy(l.created_at) }))}</p>` : ''}
+        ${off ? `<section class="card ix-card ix-actcard"><h2>${esc(t('ix_more_acts'))}</h2><div class="ix-actgrid">
+            <button type="button" class="ix-act" id="ixAnn"><span class="ix-act-ic">${icon('megaphone', 18)}</span>${esc(t('ix_ann'))}</button>
+            ${canOrder() ? `<button type="button" class="ix-act" id="ixOrd"><span class="ix-act-ic">${icon('stamp', 18)}</span>${esc(t('ix_order'))}</button>` : ''}
+            <a class="ix-act" href="#e${l.id}"><span class="ix-act-ic">${icon('edit', 18)}</span>${esc(t('ix_edit'))}</a>
+            <button type="button" class="ix-act ix-act-red" id="ixDel"><span class="ix-act-ic">${icon('trash', 18)}</span>${esc(t('ix_delete'))}</button></div>
+          <p class="muted ix-small">${esc(t('ix_by', { w: l.by || '—', d: dmy(l.created_at) }))}</p></section>` : ''}
       </aside>
     </div>`;
   // summary language
@@ -208,6 +221,10 @@ function viewLetter(l) {
     for (const p of files || []) if (isR2(p)) filesApi({ action: 'delete', id: p.slice(3) }).catch(() => {});
     toast(t('ix_deleted')); location.hash = '#';
   });
+  if ($('ixBody')) { highlightBody(l.body); $('ixCopyBody').onclick = () => copyText(l.body); if (F.q.trim() && String(l.body).toLowerCase().includes(F.q.trim().toLowerCase())) $('ixBody').closest('details').open = true; }
+  if ($('ixAnn')) $('ixAnn').onclick = () => annDlg(l);
+  if ($('ixOrd')) $('ixOrd').onclick = () => makeOrder(l);
+  wireReply(l);
   thumbs();
 }
 async function refresh(id) { await load(); const l = H.letters.find(x => x.id === id); if (l) viewLetter(l); else location.hash = '#'; }
@@ -278,7 +295,7 @@ async function thumbs() {
 
 /* ---------- add / edit ---------- */
 const blank = () => ({ received_on: today(), sender: '', sender_no: '', sent_on: '', doc_code: '', to_whom: '', title: '', kind: 'instruction', urgent: false, status: 'new', due_on: '', signed_by: '', contact: '',
-  summary: { kaa: '', uz: '', en: '' }, dates: [], refs: [], tasks: [], note: '', files: [] });
+  summary: { kaa: '', uz: '', en: '' }, dates: [], refs: [], tasks: [], note: '', files: [], body: '', reply_needed: false });
 function viewNew() {
   DRAFT = { id: null, back: '#', here: '#new', pages: [], d: blank(), ai: null, read: false, removed: [] };
   DIRTY = false;
@@ -378,7 +395,7 @@ async function readAI() {
     const a = res.result;
     D.ai = a; D.read = true; DIRTY = true;
     Object.assign(D.d, { sender: a.sender || '', sender_no: a.sender_no || '', sent_on: a.sent_on || '', doc_code: a.doc_code || '', to_whom: a.to_whom || '', title: a.title || '',
-      kind: KINDS.includes(a.kind) ? a.kind : 'other', urgent: !!a.urgent, due_on: a.due_on || '', signed_by: a.signed_by || '', contact: a.contact || '',
+      kind: KINDS.includes(a.kind) ? a.kind : 'other', urgent: !!a.urgent, reply_needed: !!a.reply_needed || ['request', 'report'].includes(a.kind), body: a.text || '', due_on: a.due_on || '', signed_by: a.signed_by || '', contact: a.contact || '',
       summary: { kaa: a.summary?.kaa || '', uz: a.summary?.uz || '', en: a.summary?.en || '' },
       dates: (a.dates || []).map(x => ({ d: x.d, to: x.to || '', what: x.what })), refs: (a.refs || []).map(x => ({ no: x.no, date: x.date || '', action: x.action, what: x.what || '' })),
       tasks: (a.tasks || []).map(x => ({ text: x.text, who_slug: guessWho(x.who), who_text: guessWho(x.who) ? '' : x.who || '', due_on: x.due_on || '' })) });
@@ -419,6 +436,7 @@ function formHtml() {
         <label class="ix-f${aiM(d.kind)}" for="fKind">${esc(t('ix_kind'))}<select id="fKind" data-k="kind">${KINDS.map(k => `<option value="${k}" ${d.kind === k ? 'selected' : ''}>${esc(t('ix_k_' + k))}</option>`).join('')}</select></label>
         ${inp('fDue', 'due_on', 'ix_due_on', { type: 'date' })}
         <label class="ix-check"><input type="checkbox" id="fUrg" data-k="urgent" ${d.urgent ? 'checked' : ''}> ${icon('alert', 15)} ${esc(t('ix_urgent'))}</label>
+        <label class="ix-check ix-check-ok${A && d.reply_needed ? ' ix-ai' : ''}"><input type="checkbox" id="fRep" data-k="reply_needed" ${d.reply_needed ? 'checked' : ''}> ${icon('send', 15)} ${esc(t('ix_reply_toggle'))}</label>
       </div>
       <details class="ix-more" ${d.to_whom || d.signed_by || d.contact || d.doc_code ? 'open' : ''}><summary>${esc(t('ix_more'))}</summary><div class="ix-grid">
         ${inp('fTo', 'to_whom', 'ix_to_whom', { wide: true })}${inp('fSig', 'signed_by', 'ix_signed', { max: 200 })}${inp('fCon', 'contact', 'ix_contact', { max: 200 })}${inp('fCode', 'doc_code', 'ix_doc_code', { max: 80 })}
@@ -446,6 +464,8 @@ function formHtml() {
         <select data-rf="${i}:action" aria-label="${esc(t('ix_link_how'))}"><option value="cancel" ${x.action === 'cancel' ? 'selected' : ''}>${esc(t('ix_ref_cancel'))}</option><option value="refer" ${x.action !== 'cancel' ? 'selected' : ''}>${esc(t('ix_ref_refer'))}</option></select>
         <input data-rf="${i}:what" maxlength="300" value="${esc(x.what || '')}" class="ix-grow" aria-label="${esc(t('ix_date_what'))}"><button type="button" class="ix-x" data-del="refs:${i}" aria-label="${esc(t('ix_remove'))}">${icon('trash', 15)}</button></li>`).join('')}</ul>
     </section>
+    <details class="card ix-card ix-bodyc" ${d.body ? '' : ''}><summary><h2>${icon('file', 18)} ${esc(t('ix_body'))}</h2><small class="muted">${esc(t('ix_body_h'))}</small></summary>
+      <textarea id="fBody" data-k="body" rows="14" maxlength="30000" class="ix-body-ed${A && d.body ? ' ix-aiarea' : ''}" aria-label="${esc(t('ix_body'))}">${esc(d.body || '')}</textarea></details>
     <section class="card ix-card">${inp('fNote', 'note', 'ix_note', { area: true, rows: 3, max: 2000, wide: true })}</section>
     <div class="ix-savebar"><small class="muted" id="ixPct" role="status"></small><a class="btn ghost" href="${DRAFT.back}" id="ixCancel">${esc(t('cancel'))}</a><button type="submit" class="btn ix-cta" id="ixSave">${icon('check', 17)} ${esc(t('ix_save'))}</button></div>
   </form>`;
@@ -468,6 +488,7 @@ function wireForm() {
     DIRTY = true;
     if (e.target.matches('[data-t$=":who_slug"]')) redrawForm();
     if (e.target.id === 'fNo' || e.target.id === 'fSent') redrawForm();
+    if (e.target.id === 'fKind' && ['request', 'report'].includes(e.target.value) && $('fRep')) $('fRep').checked = true;
   });
   f.querySelectorAll('[data-add]').forEach(b => { b.onclick = () => { collect(); const k = b.dataset.add; DRAFT.d[k].push(k === 'tasks' ? { text: '', who_slug: '', who_text: '', due_on: '' } : k === 'dates' ? { d: '', to: '', what: '' } : { no: '', action: 'refer', what: '' }); DIRTY = true; redrawForm(); const all = $('ixForm').querySelectorAll(k === 'tasks' ? '[data-t$=":text"]' : k === 'dates' ? '[data-dt$=":d"]' : '[data-rf$=":no"]'); all[all.length - 1]?.focus(); }; });
   f.querySelectorAll('[data-del]').forEach(b => { b.onclick = () => { collect(); const [k, i] = b.dataset.del.split(':'); DRAFT.d[k].splice(+i, 1); DIRTY = true; redrawForm(); }; });
@@ -494,7 +515,7 @@ async function save() {
     const payload = { ...d, id: D.id, files: D.pages.map(p => p.saved).filter(Boolean),
       tasks: d.tasks.filter(k => (k.text || '').trim()).map(k => ({ id: k.id || null, text: k.text, who_slug: k.who_slug || null, who_text: k.who_slug ? '' : k.who_text, due_on: k.due_on || null })),
       dates: d.dates.filter(x => x.d), refs: d.refs.filter(x => (x.no || '').trim()) };
-    delete payload.links; delete payload.by;
+    delete payload.links; delete payload.by; ['reply_no', 'reply_on', 'reply_note', 'reply_file'].forEach(k => delete payload[k]);
     const told = payload.tasks.some(k => k.who_slug && !d.tasks.find(x => x.id && x.id === k.id && x.told));
     const r = await call('ix_save', { p: payload });
     for (const p of D.removed) if (isR2(p)) filesApi({ action: 'delete', id: p.slice(3) }).catch(() => {});
@@ -508,3 +529,170 @@ async function save() {
     toast(errText(x), 'err'); btn.disabled = false; btn.innerHTML = `${icon('check', 17)} ${esc(t('ix_save'))}`; $('ixPct').textContent = '';
   }
 }
+
+/* ---------- part 2 (sql/180) ---------- */
+const replyChip = (l) => !l.reply_needed ? '' : l.reply_on ? `<span class="ix-rep ok">${icon('send', 13)} ${esc(t('ix_replied', { d: dmy(l.reply_on) }))}</span>`
+  : `<span class="ix-rep">${icon('send', 13)} ${esc(t('ix_reply_need'))}</span>`;
+// orders: admins, and the director / HR specialist (ordRole of config.js, sql/107)
+const canOrder = () => FEATURES.orders && (ME?.profile?.role === 'admin' || !!ordRole());
+async function copyText(s) {
+  try { await navigator.clipboard.writeText(s); toast(t('ix_copied')); }
+  catch { const a = document.createElement('textarea'); a.value = s; document.body.appendChild(a); a.select(); document.execCommand('copy'); a.remove(); toast(t('ix_copied')); }
+}
+// the full text, with the words searched for in the register marked
+function highlightBody(body) {
+  const box = $('ixBody'), q = F.q.trim(); box.textContent = '';
+  if (!q) { box.textContent = body; return; }
+  const low = body.toLowerCase(), ql = q.toLowerCase(); let i = 0, j;
+  while ((j = low.indexOf(ql, i)) >= 0) { box.append(body.slice(i, j)); const m = document.createElement('mark'); m.textContent = body.slice(j, j + q.length); box.append(m); i = j + q.length; }
+  box.append(body.slice(i));
+  box.querySelector('mark')?.scrollIntoView?.({ block: 'center' });
+}
+
+/* the school's answer */
+function replyCard(l) {
+  const off = office();
+  if (!off) return l.reply_needed ? `<section class="card ix-card ix-replyc"><div class="ix-card-h"><h2>${icon('send', 18)} ${esc(t('ix_reply_t'))}</h2>${replyChip(l)}</div></section>` : '';
+  const R = l.reply_on;
+  return `<section class="card ix-card ix-replyc${l.reply_needed && !R ? ' is-wait' : ''}${R ? ' is-done' : ''}" id="ixReply">
+    <div class="ix-card-h"><h2>${icon('send', 18)} ${esc(t('ix_reply_t'))}</h2>
+      <label class="ix-switch"><input type="checkbox" id="rpNeed" ${l.reply_needed ? 'checked' : ''}><span>${esc(t('ix_reply_toggle'))}</span></label></div>
+    ${!l.reply_needed && !R ? '' : R ? `<div class="ix-replied"><span class="ix-replied-ic">${icon('check', 20)}</span><div>
+        <b>${esc(t('ix_replied', { d: dmy(l.reply_on) }))}${l.reply_no ? ' · № ' + esc(l.reply_no) : ''}</b>${l.reply_note ? `<p>${esc(l.reply_note)}</p>` : ''}
+        <div class="ix-acts">${l.reply_file ? `<button type="button" class="btn ghost sm" id="rpOpen">${icon('file', 15)} ${esc(t('ix_reply_open'))}</button>` : ''}
+          <button type="button" class="btn ghost sm" id="rpEdit">${icon('edit', 15)} ${esc(t('ix_reply_edit'))}</button>
+          <button type="button" class="btn ghost sm ix-red" id="rpClear">${icon('trash', 15)} ${esc(t('ix_reply_clear'))}</button></div></div></div>` : ''}
+    <form id="rpForm" class="ix-grid ix-rpform" ${R || !l.reply_needed ? 'hidden' : ''} novalidate>
+      <p class="muted ix-wide">${esc(t('ix_reply_h'))}</p>
+      <label class="ix-f" for="rpNo"><span>${esc(t('ix_reply_no'))}</span><input id="rpNo" maxlength="80" value="${esc(l.reply_no || '')}"></label>
+      <label class="ix-f" for="rpOn"><span>${esc(t('ix_reply_on'))} <span class="ix-req">*</span></span><input id="rpOn" type="date" max="${today()}" value="${esc(l.reply_on || today())}"></label>
+      <label class="ix-f ix-wide" for="rpNote"><span>${esc(t('ix_reply_note'))}</span><textarea id="rpNote" rows="2" maxlength="1000">${esc(l.reply_note || '')}</textarea></label>
+      <div class="ix-wide ix-acts"><label class="btn ghost ix-file">${icon('upload', 16)} <span id="rpFileL">${esc(t('ix_reply_file'))}</span><input type="file" id="rpFile" accept="application/pdf,image/jpeg,image/png,image/webp"></label>
+        <button type="submit" class="btn ix-cta">${icon('check', 16)} ${esc(t('ix_reply_save'))}</button><small class="muted" id="rpPct" role="status"></small></div>
+    </form></section>`;
+}
+function wireReply(l) {
+  if (!$('ixReply')) return;
+  const send = async (p, old) => { await call('ix_reply', { p_id: l.id, p }); if (old && old !== p.file) filesApi({ action: 'delete', id: old.slice(3) }).catch(() => {}); await refresh(l.id); };
+  $('rpNeed').onchange = async (e) => { try { await send({ needed: e.target.checked, on: l.reply_on, no: l.reply_no, note: l.reply_note, file: l.reply_file }, null); } catch (x) { toast(errText(x), 'err'); e.target.checked = !e.target.checked; } };
+  if ($('rpOpen')) $('rpOpen').onclick = async () => { const w = window.open('', '_blank'); try { const u = await signedUrl(l.reply_file); if (w) w.location = u; else location.href = u; } catch (e) { w?.close(); } };
+  if ($('rpEdit')) $('rpEdit').onclick = () => { $('rpForm').hidden = false; $('rpEdit').closest('.ix-replied').hidden = true; $('rpNo').focus(); };
+  if ($('rpClear')) busy($('rpClear'), async () => { if (!await ask(t('ix_reply_q'), { danger: true, ok: t('ix_reply_clear') })) return; await send({ needed: true, on: null }, l.reply_file); });
+  if ($('rpFile')) $('rpFile').onchange = (e) => { const f = e.target.files[0]; $('rpFileL').textContent = f ? f.name : t('ix_reply_file'); };
+  $('rpForm').onsubmit = async (e) => {
+    e.preventDefault(); const b = $('rpForm').querySelector('[type=submit]'); if (b.disabled) return;
+    if (!$('rpOn').value) return toast(t('ix_reply_e_on'), 'err');
+    b.disabled = true; let up = null;
+    try {
+      let file = l.reply_file;
+      const f0 = $('rpFile').files[0];
+      if (f0) {
+        const f = f0.type.startsWith('image/') ? await compressImage(f0, 2200, 0.85) : f0;
+        if (!/^(application\/pdf|image\/(jpeg|png|webp))$/.test(f.type) || f.size > 20 * 1048576) throw new Error(t('ix_e_type'));
+        up = await r2Upload(f, { purpose: 'orders', name: `juwap-${l.reg_no}-${l.year}.${f.type === 'application/pdf' ? 'pdf' : 'jpg'}`, onPct: (x) => { $('rpPct').textContent = Math.round(x * 100) + '%'; } });
+        file = 'r2:' + up.id;
+      }
+      await send({ needed: true, on: $('rpOn').value, no: $('rpNo').value, note: $('rpNote').value, file }, f0 ? l.reply_file : null);
+      toast(t('ix_saved'));
+    } catch (x) { if (up) filesApi({ action: 'delete', id: up.id }).catch(() => {}); toast(errText(x), 'err'); b.disabled = false; }
+  };
+}
+
+/* announcement for Telegram: made here from the letter (no AI, nothing saved) */
+const ANN = {
+  kaa: { hi: { t: 'Húrmetli muǵallimler!', p: 'Húrmetli ata-analar!', b: 'Húrmetli muǵallimler hám ata-analar!' }, dates: 'Áhmiyetli sáneler:', tasks: 'Orınlaw ushın:', src: 'Tiykar', sign: 'Kegeyli rayonı qánigelestirilgen mektebi administraciyası' },
+  uz: { hi: { t: 'Hurmatli ustozlar!', p: 'Hurmatli ota-onalar!', b: 'Hurmatli ustozlar va ota-onalar!' }, dates: 'Muhim sanalar:', tasks: 'Bajarish uchun:', src: 'Asos', sign: 'Kegeyli tumani ixtisoslashtirilgan maktabi ma’muriyati' },
+};
+function annText(l, who, lang) {
+  const A = ANN[lang], sum = l.summary?.[lang] || l.summary?.uz || l.summary?.kaa || l.summary?.en || l.title;
+  const dates = (l.dates || []).filter(d => daysTo(d.to || d.d) >= 0).map(d => `• ${dmy(d.d)}${d.to ? ' – ' + dmy(d.to) : ''}: ${d.what}`);
+  const tasks = who === 't' ? l.tasks.filter(k => !k.done_at).map(k => `• ${k.text}${k.due_on ? ' (' + dmy(k.due_on) + ')' : ''}`) : [];
+  return [`📢 ${A.hi[who]}`, '', sum, ...(dates.length ? ['', `📅 ${A.dates}`, ...dates] : []), ...(tasks.length ? ['', `✅ ${A.tasks}`, ...tasks] : []),
+    '', `📄 ${A.src}: ${l.sender}${l.sent_on ? ', ' + dmy(l.sent_on) : ''}${l.sender_no ? ', № ' + l.sender_no : ''}`, '', A.sign].join('\n');
+}
+function annDlg(l) {
+  let who = 'b', lang = LANG === 'uz' ? 'uz' : 'kaa';
+  const d = document.createElement('dialog'); d.className = 'ix-dlg ix-dlg-wide';
+  d.innerHTML = `<form novalidate><h2 class="ix-dlg-h">${icon('megaphone', 20)} ${esc(t('ix_ann_t'))}</h2>
+    <div class="ix-dlg-row"><div class="ix-chips" role="group" aria-label="${esc(t('ix_ann_who'))}">${[['t', 'ix_ann_teach'], ['p', 'ix_ann_par'], ['b', 'ix_ann_both']].map(([k, lab]) => `<button type="button" data-who="${k}" aria-pressed="${k === who}">${esc(t(lab))}</button>`).join('')}</div>
+      <div class="ix-chips" role="group" aria-label="${esc(t('ix_ann_lang'))}">${[['kaa', 'QQ'], ['uz', 'UZ']].map(([k, lab]) => `<button type="button" data-lg="${k}" aria-pressed="${k === lang}">${lab}</button>`).join('')}</div></div>
+    <p class="muted ix-small-l">${esc(t('ix_ann_h'))}</p>
+    <textarea id="annT" rows="14" class="ix-ann-t"></textarea>
+    <div class="ix-acts ix-end"><button type="button" class="btn ghost" data-x>${esc(t('cancel'))}</button><button type="button" class="btn ghost" id="annCopy">${icon('paste', 16)} ${esc(t('ix_copy'))}</button>
+      <a class="btn ix-cta" id="annTg" target="_blank" rel="noopener">${icon('send', 16)} ${esc(t('ix_ann_share'))}</a></div></form>`;
+  document.body.appendChild(d); d.showModal();
+  const ta = d.querySelector('#annT'), tg = d.querySelector('#annTg');
+  const draw = () => { ta.value = annText(l, who, lang); link(); d.querySelectorAll('[data-who]').forEach(b => b.setAttribute('aria-pressed', b.dataset.who === who)); d.querySelectorAll('[data-lg]').forEach(b => b.setAttribute('aria-pressed', b.dataset.lg === lang)); };
+  const link = () => { tg.href = 'https://t.me/share/url?url=' + encodeURIComponent('https://kegeyliqm.uz') + '&text=' + encodeURIComponent(ta.value); };
+  d.querySelectorAll('[data-who]').forEach(b => { b.onclick = () => { who = b.dataset.who; draw(); }; });
+  d.querySelectorAll('[data-lg]').forEach(b => { b.onclick = () => { lang = b.dataset.lg; draw(); }; });
+  ta.oninput = link;
+  d.querySelector('#annCopy').onclick = () => copyText(ta.value);
+  const end = () => { d.close(); d.remove(); };
+  d.querySelector('[data-x]').onclick = end; d.addEventListener('cancel', end);
+  draw();
+}
+
+/* "Make an order": the letter's words go to a new draft on the Orders page (always Karakalpak there) */
+function makeOrder(l) {
+  const no = l.sender_no ? '№ ' + l.sender_no : t('ix_reg', { n: regNo(l) });
+  const pts = l.tasks.filter(k => !k.done_at).map(k => [k.text.replace(/[.\s]+$/, '') + '.', k.who_name || k.who_text ? `Juwapker: ${k.who_name || k.who_text}.` : '', k.due_on ? `Múddeti: ${dmy(k.due_on)}.` : ''].filter(Boolean).join(' '));
+  const seed = { kind: 'general', id: l.id, no,
+    title: `«${l.title}» xatın orınlaw haqqında`,
+    intro: `${l.sender} tárepinen jiberilgen${l.sent_on ? ' ' + dmy(l.sent_on) + ' kúngi' : ''}${l.sender_no ? ' № ' + l.sender_no : ''} xat tiykarında`,
+    points: pts, basis: `${l.sender}${l.sent_on ? ', ' + dmy(l.sent_on) : ''}${l.sender_no ? ', № ' + l.sender_no : ''} xat.` };
+  try { sessionStorage.setItem('kq-ix-order', JSON.stringify(seed)); } catch { /* the page opens with the empty draft */ }
+  location.href = 'orders.html#new-general';
+}
+
+/* monthly report (office), made from the register the page already has */
+function viewReport(m) {
+  const months = [...new Set([today().slice(0, 7), ...H.letters.map(l => l.received_on.slice(0, 7)), ...H.letters.flatMap(l => l.tasks.map(k => (k.due_on || '').slice(0, 7)))].filter(Boolean))].sort().reverse();
+  const MON = { kaa: 'Yanvar Fevral Mart Aprel May Iyun Iyul Avgust Sentyabr Oktyabr Noyabr Dekabr', uz: 'Yanvar Fevral Mart Aprel May Iyun Iyul Avgust Sentabr Oktabr Noyabr Dekabr',
+    en: 'January February March April May June July August September October November December', ru: 'Январь Февраль Март Апрель Май Июнь Июль Август Сентябрь Октябрь Ноябрь Декабрь' }[LANG] || '';
+  const mName = (x) => `${(MON.split(' ')[+x.slice(5, 7) - 1]) || x.slice(5, 7)} ${x.slice(0, 4)}`;
+  const inM = H.letters.filter(l => l.received_on.startsWith(m));
+  const closed = inM.filter(l => l.status === 'done').length;
+  const tasks = H.letters.flatMap(l => l.tasks.map(k => ({ ...k, l }))).filter(k => (k.due_on || '').startsWith(m));
+  const dday = (x) => (x ? TODAY_TZ(x) : null);
+  const state = (k) => k.done_at ? (dday(k.done_at) <= k.due_on ? 'ontime' : 'late') : k.due_on < today() ? 'overdue' : 'waiting';
+  const cnt = { ontime: 0, late: 0, overdue: 0, waiting: 0 }; tasks.forEach(k => cnt[state(k)]++);
+  const finished = cnt.ontime + cnt.late + cnt.overdue, rate = finished ? Math.round(cnt.ontime / finished * 100) : null;
+  const group = (arr, f) => Object.entries(arr.reduce((a, x) => { const k = f(x); a[k] = (a[k] || 0) + 1; return a; }, {})).sort((a, b) => b[1] - a[1]);
+  const bars = (rows) => { const max = Math.max(1, ...rows.map(r => r[1])); return `<ul class="ix-bars">${rows.map(([k, n]) => `<li><span>${esc(k)}</span><i style="--w:${Math.round(n / max * 100)}%"></i><b>${n}</b></li>`).join('')}</ul>`; };
+  const people = Object.values(tasks.reduce((a, k) => { const w = k.who_name || k.who_text || t('ix_nobody'); (a[w] ||= { w, ontime: 0, late: 0, overdue: 0, waiting: 0 })[state(k)]++; return a; }, {})).sort((a, b) => (b.overdue + b.late) - (a.overdue + a.late) || a.w.localeCompare(b.w));
+  const bad = tasks.filter(k => ['late', 'overdue'].includes(state(k))).sort((a, b) => a.due_on.localeCompare(b.due_on));
+  const rep = inM.filter(l => l.reply_needed), repd = rep.filter(l => l.reply_on).length;
+  const ring = rate == null ? '' : `<div class="ix-ring" style="--p:${rate}"><b>${rate}%</b><small>${esc(t('ix_rep_rate'))}</small></div>`;
+  $('view').innerHTML = `${back()}<div class="ix-head ix-rephead"><div><h1>${icon('chart', 26)} ${esc(t('ix_report'))}</h1><p class="muted ix-print-only">${esc(t('ix_rep_title', { m: mName(m) }))}</p></div>
+      <div class="ix-acts ix-noprint"><select id="repM" aria-label="${esc(t('ix_rep_month'))}">${months.map(x => `<option value="${x}" ${x === m ? 'selected' : ''}>${esc(mName(x))}</option>`).join('')}</select>
+        <button type="button" class="btn ghost" id="repCsv">${icon('download', 16)} CSV</button><button type="button" class="btn ix-cta" id="repPrint">${icon('file', 16)} ${esc(t('ix_print'))}</button></div></div>
+    ${!inM.length && !tasks.length ? `<div class="card">${emptyState('chart', t('ix_rep_none'))}</div>` : `
+    <div class="ix-tiles ix-reptiles">
+      <div class="ix-tile"><span class="ix-tile-ic">${icon('inbox', 20)}</span><b>${inM.length}</b><small>${esc(t('ix_rep_in'))}</small></div>
+      <div class="ix-tile ix-t-tasks"><span class="ix-tile-ic">${icon('check', 20)}</span><b>${closed}</b><small>${esc(t('ix_rep_closed'))}</small></div>
+      <div class="ix-tile ix-t-week"><span class="ix-tile-ic">${icon('clock', 20)}</span><b>${inM.length - closed}</b><small>${esc(t('ix_rep_open'))}</small></div>
+      <div class="ix-tile"><span class="ix-tile-ic">${icon('send', 20)}</span><b>${repd}/${rep.length}</b><small>${esc(t('ix_rep_reply'))}</small></div></div>
+    <div class="ix-cols ix-repcols"><div class="ix-main">
+      <section class="card ix-card"><div class="ix-card-h"><h2>${esc(t('ix_rep_tasks'))}</h2><small class="muted">${tasks.length}</small></div>
+        <div class="ix-repsum">${ring}<ul class="ix-legend">${['ontime', 'late', 'overdue', 'waiting'].map(k => `<li class="ix-lg-${k}"><i></i>${esc(t('ix_rep_' + k))}<b>${cnt[k]}</b></li>`).join('')}</ul></div>
+        ${tasks.length ? `<div class="ix-stack" role="img" aria-label="${esc(t('ix_rep_tasks'))}">${['ontime', 'late', 'overdue', 'waiting'].map(k => cnt[k] ? `<i class="ix-lg-${k}" style="flex:${cnt[k]}"></i>` : '').join('')}</div>` : ''}</section>
+      ${people.length ? `<section class="card ix-card"><h2>${esc(t('ix_rep_people'))}</h2><div class="ix-tablewrap"><table class="ix-table no-cards"><thead><tr><th></th>${['ontime', 'late', 'overdue', 'waiting'].map(k => `<th><i class="ix-dot ix-lg-${k}"></i>${esc(t('ix_rep_' + k))}</th>`).join('')}</tr></thead>
+        <tbody>${people.map(p => `<tr><th>${esc(p.w)}</th>${['ontime', 'late', 'overdue', 'waiting'].map(k => `<td class="${p[k] && (k === 'late' || k === 'overdue') ? 'ix-bad' : ''}">${p[k] || '·'}</td>`).join('')}</tr>`).join('')}</tbody></table></div></section>` : ''}
+      ${bad.length ? `<section class="card ix-card"><h2>${esc(t('ix_rep_late_list'))}</h2><ol class="ix-badlist">${bad.map(k => `<li><a href="#l${k.l.id}"><b>${esc(k.text)}</b><small>${esc(k.who_name || k.who_text || t('ix_nobody'))} · ${esc(nameNo(k.l))}</small></a><span class="ix-due late">${icon('clock', 14)} ${esc(dmy(k.due_on))}</span>${k.done_at ? `<small class="muted">${esc(t('ix_done_by', { w: k.done_by || '—', d: dmy(k.done_at) }))}</small>` : ''}</li>`).join('')}</ol></section>` : ''}
+    </div><aside class="ix-side">
+      ${inM.length ? `<section class="card ix-card"><h2>${esc(t('ix_rep_from'))}</h2>${bars(group(inM, l => l.sender))}</section>
+      <section class="card ix-card"><h2>${esc(t('ix_rep_kind'))}</h2>${bars(group(inM, l => t('ix_k_' + l.kind)))}</section>` : ''}
+      ${rep.length ? `<section class="card ix-card"><h2>${esc(t('ix_rep_reply'))}</h2><p>${esc(t('ix_rep_reply_n', { a: repd, b: rep.length }))}</p><ul class="ix-mini">${rep.map(l => `<li><a href="#l${l.id}">${esc(nameNo(l))}</a> ${replyChip(l)}</li>`).join('')}</ul></section>` : ''}
+    </aside></div>`}`;
+  $('repM').onchange = (e) => { location.hash = '#report-' + e.target.value; };
+  $('repPrint').onclick = () => window.print();
+  $('repCsv').onclick = () => {
+    const q = (x) => { const s = String(x ?? ''); return /[;"\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
+    const rows = [[t('ix_task_text'), t('ix_task_who'), t('ix_due_on'), t('ix_status'), t('ix_sender_no')].join(';'),
+      ...tasks.map(k => [k.text, k.who_name || k.who_text || '', dmy(k.due_on), t('ix_rep_' + state(k)), nameNo(k.l)].map(q).join(';'))];
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\ufeff' + rows.join('\r\n')], { type: 'text/csv;charset=utf-8' })); a.download = `kelgen-xatlar-esabat-${m}.csv`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  };
+}
+// a timestamp → its Tashkent calendar day (YYYY-MM-DD)
+function TODAY_TZ(ts) { return new Date(new Date(ts).getTime() + 5 * 3600e3).toISOString().slice(0, 10); }

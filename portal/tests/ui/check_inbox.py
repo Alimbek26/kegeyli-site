@@ -23,13 +23,14 @@ RPC = r"""
     { slug: 't-xoj', name: 'Xojalıqov Berik', job: 'Xojalıq bólimi baslıǵı', account: false }];
   const L = (id, o) => ({ id, year: 2026, reg_no: id, received_on: D(-id), sender: 'Ixtisoslashtirilgan ta’lim muassasalari agentligi', sender_no: '03-15-' + (4300 + id), sent_on: D(-id - 1), doc_code: null,
     to_whom: 'Direktorlarga', title: 'Sınaq xatı ' + id, kind: 'instruction', urgent: false, status: 'new', due_on: null, signed_by: 'Direktor o‘rinbosari X. Mısalov', contact: 'O. Mısalov 71-000-00-00',
-    summary: { kaa: 'Qısqa mazmunı ' + id, uz: 'Qisqa mazmuni ' + id, en: 'Short summary ' + id }, dates: [], refs: [], note: null, files: [], created_at: D(-id) + 'T09:00:00Z', updated_at: D(-id) + 'T09:00:00Z', by: 'Alimbek Jumamuratov', tasks: [], links: [], ...o });
+    summary: { kaa: 'Qısqa mazmunı ' + id, uz: 'Qisqa mazmuni ' + id, en: 'Short summary ' + id }, dates: [], refs: [], note: null, files: [], body: null, reply_needed: false, reply_no: null, reply_on: null, reply_note: null, reply_file: null, created_at: D(-id) + 'T09:00:00Z', updated_at: D(-id) + 'T09:00:00Z', by: 'Alimbek Jumamuratov', tasks: [], links: [], ...o });
   const DB = window.__IX = { sent: [], n: 3, letters: [
-    L(1, { status: 'working', urgent: true, due_on: D(-2), tasks: [{ id: 11, pos: 1, text: 'Esabat tayarlaw', who_slug: 't-orin', who_name: 'Orınbasarov Nurnazar', due_on: D(-2), done_at: null, mine: window.__ROLE !== 'admin', told: true }] }),
+    L(1, { status: 'working', urgent: true, due_on: D(-2), kind: 'request', reply_needed: true, tasks: [{ id: 11, pos: 1, text: 'Esabat tayarlaw', who_slug: 't-orin', who_name: 'Orınbasarov Nurnazar', due_on: D(-2), done_at: null, mine: window.__ROLE !== 'admin', told: true }] }),
     L(2, { title: 'Qısqı dem alıs haqqında', dates: [{ d: D(0), to: D(27), what: 'Qısqı dem alıs' }, { d: D(28), what: 'III sherek baslanadı' }],
       tasks: [{ id: 21, pos: 1, text: 'Muǵallimlerge xabar beriw', who_slug: 't-orin', who_name: 'Orınbasarov Nurnazar', due_on: D(3), done_at: null, mine: window.__ROLE !== 'admin', told: true },
               { id: 22, pos: 2, text: 'Isitiw sistemasın tejew rejimine ótkeriw', who_slug: null, who_name: null, who_text: 'Xojalıq bólimi', due_on: D(5), done_at: null, mine: false, told: false }],
-      links: [{ id: 3, dir: 'out', kind: 'cancels', reg_no: 3, year: 2026, sender_no: '03-15/1-4321', title: 'Sherek sınaqları' }], files: ['r2:00000000-0000-0000-0000-0000000000f1'] }),
+      links: [{ id: 3, dir: 'out', kind: 'cancels', reg_no: 3, year: 2026, sender_no: '03-15/1-4321', title: 'Sherek sınaqları' }], files: ['r2:00000000-0000-0000-0000-0000000000f1'],
+      body: 'Birinshi bet.\n\nIsitiw sistemaların tejew rejimine ótkeriw kerek.\n\nEkinshi bet.' }),
     L(3, { title: 'Sherek sınaqları', sender_no: '03-15/1-4321', status: 'done', links: [{ id: 2, dir: 'in', kind: 'cancels', reg_no: 2, year: 2026, sender_no: '03-15-4302', title: 'Qısqı dem alıs haqqında' }] })] };
   const fail = (m) => ({ __error: { message: m } });
   const home = () => {
@@ -49,7 +50,12 @@ RPC = r"""
     ix_link: (a) => { const l = DB.letters.find(x => x.id === a.p_a), o = DB.letters.find(x => x.id === a.p_b);
       if (a.p_on) l.links.push({ id: o.id, dir: 'out', kind: a.p_kind, reg_no: o.reg_no, year: 2026, sender_no: o.sender_no, title: o.title }); else l.links = l.links.filter(x => x.id !== a.p_b); return null; },
     ix_delete: (a) => { const l = DB.letters.find(x => x.id === a.p_id); DB.letters = DB.letters.filter(x => x.id !== a.p_id); return l.files; },
-    ix_settings_set: () => null };
+    ix_settings_set: () => null,
+    ix_reply: (a) => { const l = DB.letters.find(x => x.id === a.p_id); const p = a.p; Object.assign(l, { reply_needed: p.needed ?? l.reply_needed, reply_on: p.on || null, reply_no: p.on ? p.no || null : null, reply_note: p.on ? p.note || null : null, reply_file: p.on ? p.file || null : null }); return l; },
+    ix_calendar: () => [{ id: 2, d: D(0), to: D(27), what: 'Qısqı dem alıs (xat)', k: 'date', no: '03-15-4302' }, { id: 2, d: D(3), to: null, what: 'Muǵallimlerge xabar beriw', k: 'task', no: '03-15-4302' }],
+    events_public: () => [],
+    ord_access: () => 'admin',
+    ord_home: () => ({ today: T, limit: 24, next: 1, next_staff: 1, classes: [], director: 'Direktorova Feruza Mısalovna', staff: staff.map(x => ({ name: x.name, job: x.job })), deputies: [{ name: 'Orınbasarov Nurnazar', job: 'Direktordıń oqıw isleri boyınsha orınbasarı' }], orders: [] }) };
   window.__RPCFN = Object.fromEntries(Object.entries(F).map(([k, f]) => [k, (a) => { DB.sent.push([k, a]); return f(a); }]));
 })();"""
 CLAUDE = {'sender': 'Ixtisoslashtirilgan ta’lim muassasalari agentligi', 'sender_no': '03-15-4354', 'sent_on': '2026-12-19', 'doc_code': 'TB14242114', 'to_whom': 'Prezident, ijod, sport … direktorlariga',
@@ -58,7 +64,8 @@ CLAUDE = {'sender': 'Ixtisoslashtirilgan ta’lim muassasalari agentligi', 'send
   'dates': [{'d': '2026-12-21', 'to': '2027-01-17', 'what': 'Qısqı dem alıs'}, {'d': '2027-01-18', 'to': None, 'what': 'III sherek baslanadı'}],
   'refs': [{'no': '03-15/1-4321', 'date': '2026-12-16', 'action': 'cancel', 'what': 'Sherek sınaqları'}],
   'tasks': [{'text': 'Muǵallimlerge hám ata-analarǵa xabar beriw', 'who': 'direktor', 'due_on': None}, {'text': 'Taqvim-tematik rejelerdi online.piima.uz ǵa kirgiziw', 'who': 'direktor orınbasarı', 'due_on': None}],
-  'unclear': ['2-bettiń tómengi bólimi anıq emes']}
+  'unclear': ['2-bettiń tómengi bólimi anıq emes'], 'reply_needed': False,
+  'text': 'O‘ZBEKISTON RESPUBLIKASI TA’LIM VA ILM-FAN VAZIRLIGI\n\nQishki ta’til muddati 2026-yil 21-dekabrdan 2027-yil 17-yanvarga qadar.'}
 class Hd(http.server.SimpleHTTPRequestHandler):
     def __init__(self, *a, **k): super().__init__(*a, directory=ROOT, **k)
     def log_message(self, *a): pass
@@ -146,6 +153,7 @@ with sync_playwright() as pw:
     ok(save['title'] == 'Qısqı dem alıs hám ChSB' and save['sender_no'] == '03-15-4354' and len(save['files']) == 2 and all(f.startswith('r2:') for f in save['files']), 'save: checked data and both pages')
     ok([k['who_slug'] for k in save['tasks']] == ['t-dir', 't-orin', 't-xoj'] and save['tasks'][1]['who_text'] == '' and len(save['dates']) == 2 and save['refs'][0]['action'] == 'cancel', 'save: tasks, people, dates and the cancelled letter')
     ok(st['put'] == 2 and all(f.get('purpose') == 'orders' for f in st['files'] if f.get('action') == 'sign-upload'), 'save: pages uploaded as private "orders" files')
+    ok(save['body'].startswith('O‘ZBEKISTON') and save['reply_needed'] is False and 'reply_on' not in save, 'save: the full text goes with the letter; the answer fields are not sent')
     ok(p.locator('h1').inner_text() == 'Qısqı dem alıs hám ChSB' and p.locator('.ix-task').count() == 3, 'save: the new letter opens')
     ok(not errs, 'new: no page errors ' + '; '.join(errs[:2])); ctx.close()
 
@@ -175,6 +183,48 @@ with sync_playwright() as pw:
     p.click('#ixDel'); p.click('dialog.ask button[value="1"]'); p.wait_for_function("!location.hash.startsWith('#l')", timeout=5000); p.wait_for_timeout(300)
     ok(any(f.get('action') == 'delete' for f in st['files']) and p.locator('.ix-row[href="#l2"]').count() == 0, 'letter: delete also removes its pages')
     ok(not errs, 'letter: no page errors ' + '; '.join(errs[:2])); ctx.close()
+
+    # ---- part 2: answer, full text, announcement, order, report, calendar ----
+    ctx, p, errs, st = open_page(br)
+    p.click('.ix-chips [data-f="reply"]'); p.wait_for_timeout(100)
+    ok(p.locator('.ix-row').count() == 1 and p.locator('.ix-row .ix-rep').count() == 1, 'answer: "Awaiting reply" lists the letter that asks for an answer')
+    p.click('.ix-chips [data-f="all"]'); p.fill('#ixFind', 'isitiw'); p.wait_for_timeout(100)
+    ok(p.locator('.ix-row').count() == 1 and p.locator('.ix-hit').count() == 1, 'full text: the register finds a word inside the letter and says so')
+    p.click('.ix-row'); p.wait_for_timeout(400)
+    ok(p.locator('details.ix-bodyc[open] mark').count() == 1, 'full text: the letter opens with the word marked')
+    p.click('#ixAnn'); p.wait_for_selector('#annT')
+    txt = p.input_value('#annT'); ok('Húrmetli muǵallimler hám ata-analar!' in txt and 'Qisqa' in txt or 'Qısqa' in txt, 'announcement: greeting + summary')
+    p.click('[data-who="t"]'); p.click('[data-lg="uz"]'); txt = p.input_value('#annT')
+    ok(txt.startswith('📢 Hurmatli ustozlar!') and 'Bajarish uchun' in txt and 'Muǵallimlerge xabar beriw' in txt, 'announcement: teachers in Uzbek get the open tasks')
+    ok('t.me/share/url' in p.get_attribute('#annTg', 'href') and 'Hurmatli' in __import__('urllib.parse').parse.unquote(p.get_attribute('#annTg', 'href')), 'announcement: Telegram share link carries the text')
+    p.screenshot(path=f'{OUT}/announce.png'); p.click('.ix-dlg [data-x]')
+    p.goto(SITE + 'portal/inbox.html#l1'); p.wait_for_timeout(500)
+    ok(p.locator('#ixReply.is-wait #rpForm').is_visible(), 'answer: a letter waiting for an answer shows the form')
+    p.fill('#rpNo', '01-15/77'); p.set_input_files('#rpFile', [{'name': 'juwap.jpg', 'mimeType': 'image/jpeg', 'buffer': img}]); p.click('#rpForm [type=submit]'); p.wait_for_timeout(500)
+    rp = [a for k, a in p.evaluate('window.__IX.sent') if k == 'ix_reply'][-1]['p']
+    ok(rp['no'] == '01-15/77' and rp['on'] == D(0) and rp['file'].startswith('r2:') and p.locator('#ixReply.is-done .ix-replied').count() == 1, 'answer: number, date and copy saved; the card turns green')
+    p.screenshot(path=f'{OUT}/answer.png', full_page=True)
+    p.click('#rpClear'); p.click('dialog.ask button[value="1"]'); p.wait_for_timeout(400)
+    ok([a for k, a in p.evaluate('window.__IX.sent') if k == 'ix_reply'][-1]['p']['on'] is None and any(f.get('action') == 'delete' for f in st['files']), 'answer: removing it also removes the copy')
+    p.goto(SITE + 'portal/inbox.html#l2'); p.wait_for_timeout(500)
+    p.click('#ixOrd'); p.wait_for_url('**/orders.html#new-general', timeout=5000); p.wait_for_timeout(800)
+    ok(p.input_value('#xTitle').startswith('«Qısqı dem alıs haqqında» xatın') and '03-15-4302' in p.input_value('#xIntro') and p.locator('#xPts textarea').count() == 3, 'order: the Orders page opens a draft with the letter, its tasks and the control point')
+    ok('Juwapker: Orınbasarov Nurnazar' in p.locator('#xPts textarea').first.input_value() and p.locator('.or-prev a[href="inbox.html#l2"]').count() == 1, 'order: tasks name the responsible person; a link goes back to the letter')
+    p.screenshot(path=f'{OUT}/order.png', full_page=True)
+    p.goto(SITE + 'portal/inbox.html#report'); p.wait_for_timeout(500)
+    ok(p.locator('.ix-ring').count() == 1 and p.locator('.ix-table tbody tr').count() >= 1 and p.locator('.ix-badlist li').count() >= 1, 'report: on-time ring, table by person, late tasks')
+    with p.expect_download() as dl: p.click('#repCsv')
+    ok('Esabat tayarlaw' in open(dl.value.path(), encoding='utf-8-sig').read(), 'report: CSV of the tasks')
+    p.screenshot(path=f'{OUT}/report.png', full_page=True)
+    p.emulate_media(media='print'); p.screenshot(path=f'{OUT}/report-print.png', full_page=True); p.emulate_media(media='screen')
+    p.goto(SITE + 'portal/inbox.html'); p.wait_for_timeout(500); p.click('.ix-set summary'); p.uncheck('#ixSet [name=r]'); p.click('#ixSet [type=submit]'); p.wait_for_timeout(300)
+    ok([a for k, a in p.evaluate('window.__IX.sent') if k == 'ix_settings_set'][-1]['p_remind'] is False, 'reminders: the admin switch is sent')
+    p.goto(SITE + 'portal/calendar.html'); p.wait_for_timeout(900)
+    ok(p.locator('.kc-tag.ix').count() >= 1 and p.locator('.kc-list li.ix').count() >= 1 and p.locator('.kc-list li.ix a[href^="inbox.html#l"]').count() >= 1, 'calendar: letter dates and deadlines appear, linked to the letter')
+    p.screenshot(path=f'{OUT}/calendar.png', full_page=True)
+    ok(not errs, 'part 2: no page errors ' + '; '.join(errs[:3])); ctx.close()
+    ctx, p, errs, st = open_page(br, '#l1', role='teacher', ixrole='doer')
+    ok(p.locator('.ix-actcard').count() == 0 and p.locator('#rpForm').count() == 0 and p.locator('.ix-replyc .ix-rep').count() == 1, 'doer: sees that an answer is needed, no office actions'); ctx.close()
 
     # ---- edit keeps task ids ----
     ctx, p, errs, st = open_page(br, '#e2')

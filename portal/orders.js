@@ -91,8 +91,14 @@ function viewText(o, kind, src = null) {
   const gone = src ? ORK.staffGone(kind, { head: S.head || [], rows: S.rows || [], ack: S.ack || [] }, HOME.staff) : [];
   const prev = o || src ? null : HOME.orders.find(x => x.kind === kind && x.no && x.status !== 'cancelled' && x.status !== 'draft');   // the newest one
   S.head ||= []; S.rows ||= []; S.ack ||= []; S.points ||= []; S.widths ||= K.widths || [];
+  // "Make an order" on an incoming letter (inbox.js, sql/180) leaves the letter's words here for one new draft
+  let seed = null;
+  if (!o && !src) { try { seed = JSON.parse(sessionStorage.getItem('kq-ix-order') || 'null'); } catch { seed = null; }
+    if (seed && seed.kind === kind) { sessionStorage.removeItem('kq-ix-order'); Object.assign(S, { title: seed.title || S.title, intro: seed.intro || S.intro, basis: seed.basis || S.basis,
+      points: seed.points?.length ? [...seed.points, ...S.points.slice(-1)] : S.points }); } else seed = null; }
   const area = (id, lab, v, n) => `<div><label for="${id}">${esc(t(lab))}</label><textarea id="${id}" rows="${n}">${esc(v)}</textarea></div>`, staff = ORK.group(kind) === 'staff';
   $('view').innerHTML = `${back()}<div class="or-head"><h1>${esc(kname(kind))} ${o ? badge('draft') : ''}</h1></div><div class="or-cols"><div>
+    ${seed ? `<p class="or-note info or-prev" role="status">${icon('inbox', 16)} ${esc(fill(t('or_from_ix'), { n: seed.no || '—' }))} <a href="inbox.html#l${+seed.id}">${esc(t('or_from_ix_go'))}</a></p>` : ''}
     ${src ? `<section class="card or-card or-copied" role="status"><h2>${esc(fill(t('or_cp_from'), { n: src.no || '—' }))}</h2><ul><li>${esc(t('or_cp_1'))}</li><li>${esc(t('or_cp_2'))}</li></ul>${gone.length ? `<p class="or-note">${esc(t('or_cp_gone'))} <b>${esc(gone.join(', '))}</b></p>` : ''}</section>` : ''}
     ${prev ? `<p class="or-note info or-prev">${esc(fill(t('or_cp_prev'), { n: prev.no, d: dmy(prev.date) }))} <a href="#copy${prev.id}">${esc(t('or_cp_go'))}</a></p>` : ''}
     <section class="card or-card"><h2>${esc(t('or_x1'))}</h2><p class="or-note info">${esc(t('or_x1_h'))}</p>

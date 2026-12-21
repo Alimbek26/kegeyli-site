@@ -117,11 +117,11 @@ const IXR = { sender: 'Agentlik', sender_no: '№ 03-15-4354-son', sent_on: '202
   due_on: '2026-13-40', summary: { kaa: 'Qısqa', uz: 'Qisqa', en: 'Short', xx: 'drop' },
   dates: [{ d: '2026-12-21', to: '2027-01-17', what: 'Qısqı dem alıs' }, { d: 'soon', what: 'x' }],
   refs: [{ no: '03-15/1-4321-son', action: 'cancel', what: 'choraklik' }, { no: '', action: 'cancel' }, { no: '128', action: 'odd' }],
-  tasks: [{ text: 'Muǵallimlerge xabar beriw', who: 'direktor orınbasarı', due_on: null }, { text: '' }], unclear: ['bet 2 jarım'] };
+  tasks: [{ text: 'Muǵallimlerge xabar beriw', who: 'direktor orınbasarı', due_on: null }, { text: '' }], unclear: ['bet 2 jarım'], reply_needed: true, text: 'Birinshi   qatar\r\n\n\n\nEkinshi' };
 const ci = M.cleanInbox('ok ' + JSON.stringify(IXR));
 ok(ci && ci.sender_no === '03-15-4354' && ci.kind === 'other' && ci.urgent === false && ci.due_on === null && !('xx' in ci.summary)
   && ci.dates.length === 1 && ci.dates[0].to === '2027-01-17' && ci.refs.length === 2 && ci.refs[0].no === '03-15/1-4321' && ci.refs[0].action === 'cancel'
-  && ci.refs[1].action === 'refer' && ci.tasks.length === 1 && ci.unclear.length === 1, 'cleanInbox: numbers, kinds, dates, refs, tasks cleaned');
+  && ci.refs[1].action === 'refer' && ci.tasks.length === 1 && ci.unclear.length === 1 && ci.reply_needed === true && ci.text === 'Birinshi qatar\n\nEkinshi', 'cleanInbox: numbers, kinds, dates, refs, tasks cleaned');
 ok(M.cleanInbox('{}') === null && M.cleanInbox('nope') === null, 'cleanInbox refuses');
 ok(/e'tiborsiz/.test(M.inboxSystem('kaa', '2026-12-21')) && /2026-12-21/.test(M.inboxSystem('kaa', '2026-12-21')) && /Uzbek/.test(M.inboxSystem('uz', '2026-12-21')), 'inbox system prompt');
 calls = []; finished = []; sent.length = 0;
@@ -130,7 +130,7 @@ r = await handler(req({ action: 'inbox', lang: 'kaa', pages: [{ type: 'image/jpe
 ok(r.status === 200 && j.ok && j.result.sender === 'Agentlik', 'inbox answers');
 ok(calls[0].fn === 'ix_read_begin' && calls[0].key === 'anon' && calls[0].a.p_pages === 2, 'ix_read_begin as the user, only allowed page types count');
 const cont = sent[0].body.messages[0].content;
-ok(cont[0].type === 'image' && cont[0].source.media_type === 'image/jpeg' && cont[1].type === 'document' && cont[2].type === 'text' && /2026-12-21/.test(sent[0].body.system), 'pages sent as image + PDF');
+ok(cont[0].type === 'image' && cont[0].source.media_type === 'image/jpeg' && cont[1].type === 'document' && cont[2].type === 'text' && /2026-12-21/.test(sent[0].body.system) && sent[0].body.max_tokens === 16000, 'pages sent as image + PDF, room for the full text');
 ok(finished[0].p_id === 11 && finished[0].p_ok === true && finished[0].p_in === 3000 && !('p_result' in finished[0]), 'only the cost is kept');
 sent.length = 0;
 r = await handler(req({ action: 'inbox', pages: [] })); j = await r.json();
