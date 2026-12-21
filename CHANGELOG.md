@@ -3,7 +3,7 @@
 Newest first. Each entry: what changed, and how to check it yourself.
 
 ## 2026-12-21 (75): DTM paper tests for staff and typed-in guests
-**Not live yet**: run `portal/sql/181-dtm-staff-guests.sql` in the Supabase SQL Editor (after 120, 166, 167; it replaces qx_check, qx_make, qx_get, qx_list and qb_answer_rows: re-run 181 after any of those files), then merge.
+**Live since 21 Dec 2026** (owner said yes; `portal/sql/181-dtm-staff-guests.sql` was run in Supabase, after 120, 166, 167; it replaces qx_check, qx_make, qx_get, qx_list and qb_answer_rows: re-run 181 after any of those files).
 - Owner: "Tańlanǵan oqıwshılar" found only students; he wants to pick other staff and to type any name.
 - Test builder: the "Chosen people" box now finds students, staff (every teacher on the website, also without an account, and every teacher/admin account) and, for any name typed, offers "Add «name» as a guest" (a pupil of another school, a new pupil not in the portal yet, a trial person). Students, staff and guests can be mixed; a test of only staff and guests works too.
 - Staff and guests have no certificates or subject plans: they sit every chosen part in the test language of the form, with the Block I/II subjects chosen by name. Without those they are left out with a clear reason.
