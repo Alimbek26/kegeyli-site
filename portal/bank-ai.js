@@ -117,7 +117,7 @@ function aiAdmin(o) {
     ${typeof ACH !== 'undefined' ? ACH.slot() : ''}
     <section class="card"><div class="qb-ai-h"><h2>${esc(t('qb_ai_results'))}</h2>${typeof AIX !== 'undefined' ? `<button type="button" class="btn sm ghost" id="aiRm">${icon('trash', 15)} ${esc(t('qb_ax_rm_open'))}</button>` : ''}</div>${subj}</section>${typeof AIS !== 'undefined' ? AIS.html() : ''}`;
 }
-const aiModels = () => [...new Set((AI.o?.workers || []).flatMap(w => (w.info?.models || []).map(m => m.name)).concat((AI.o?.queue || []).map(q => q.model)))];
+const aiModels = () => [...new Set((AI.o?.workers || []).filter(w => w.active).flatMap(w => (w.info?.models || []).map(m => m.name)).concat((AI.o?.queue || []).map(q => q.model)))];
 const aiDo = async (fn, args, msg) => { try { const r = await rpc(fn, args); toast(msg ? t(msg, { n: r }) : t('saved')); await viewAi(); return r; } catch (e) { toast(errText(e), 'err'); } };
 function aiAdminWire(v) {
   $('aiAddW').onclick = () => aiAddWorker('');
