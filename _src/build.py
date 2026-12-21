@@ -46,6 +46,7 @@ import monitor as MON
 import hours as HRS
 import classpg as KG
 import whatsnew as WN
+import greview as GRV
 import curriculum as CUR
 import projects as PRJ
 import ogcards as OGC
@@ -1927,7 +1928,7 @@ def home_body(lang, t, i, up):
     </div>
   </div>
 </section>
-{HPL.CSS}{HPL.adm_steps(lang, i, "admission/")}
+{HPL.CSS}{GRV.CSS}{HPL.adm_steps(lang, i, "admission/")}
 {HPL.who(lang, i, lambda k: k)}
 {NYR.band(lang, i)}{HBD.band(lang, i, up)}{SBD.today_band(lang, i, up, "")}
 {HPL.happen(i, [ANN.home(LI[lang], lambda k: k), home_news(i, lang, up, t['nav'][3]), UPC.home_band(lang, CAL.SUB, "admission/")])}
@@ -1984,7 +1985,7 @@ def home_body(lang, t, i, up):
   </div>
 </section>
 
-{HPL.contact(i, t, PHONE, PHONE_TXT, TG, LAT, LNG, "contact/", CT_TX['more'][LI[lang]], {'kaa':'uz'}.get(t['html_lang'],t['html_lang']))}"""
+{HPL.contact(i, t, PHONE, PHONE_TXT, TG, LAT, LNG, "contact/", CT_TX['more'][LI[lang]], {'kaa':'uz'}.get(t['html_lang'],t['html_lang']), GRV.card(i))}"""
 
 CT_DESC = ("Kegeyli rayonı qánigelestirilgen mektebi menen baylanıs: telefon, Telegram, e-mail, mánzil, karta hám xabar jiberiw forması.", "Contact Kegeyli District Specialized School: phone, Telegram, email, address, map and a message form.", "Kegeyli tumani ixtisoslashtirilgan maktabi bilan aloqa: telefon, Telegram, e-mail, manzil, xarita va xabar yuborish shakli.", "Связь с Кегейлийской районной специализированной школой: телефон, Telegram, e-mail, адрес, карта и форма сообщения.")
 CT_TX = {

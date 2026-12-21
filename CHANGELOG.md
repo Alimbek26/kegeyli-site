@@ -7,6 +7,11 @@ Newest first. Each entry: what changed, and how to check it yourself.
 - New `_src/homecss.py`, run by build.py after slim.py: makes `home.<hash>.css` (about 104 KB, 21 KB compressed) with only the rules the 4 home pages use. They load it first and the full stylesheet in the background. Other pages are unchanged and nothing was removed from the design.
 - Compared with the old page: 1,240 elements, 4 languages, phone and computer, light and dark: no difference, also with only the small file. Simulated slow phone: 2.2 s -> 1.5 s.
 - How to check: open kegeyliqm.uz and /en/, /uz/, /ru/ on a phone, switch the theme, open the menus: all looks as before. PageSpeed Insights: "Render-blocking requests" is much smaller. The real-visitor figures cover 28 days, so they change slowly.
+## 2026-12-22 (79): "Rate our school on Google" card on the home page (no SQL)
+- Owner asked for a button on the home page that opens the school's Google review window.
+- New `_src/greview.py` (build alias `GRV`, prefix `grv-`): card under the map in the contact block, 4 languages, light and dark: five stars that fill once, "Write a review" (Google's own review window for our listing), "Share the link" (share sheet on phones, copies on computers) and a QR code on wide screens. `HPL.contact()` got `after`. No rating is shown, because the site has no live figure from Google.
+- "What's new" entry added.
+- How to check: home page → bottom, under the map → "Pikir jazıw" opens Google with "Kegeyli Qánigelestirilgen mektebi"; scan the QR code with a phone: the same window. Same in /en/, /uz/, /ru/.
 
 ## 2026-12-21 (75): DTM paper tests for staff and typed-in guests
 **Live since 21 Dec 2026** (owner said yes; `portal/sql/181-dtm-staff-guests.sql` was run in Supabase, after 120, 166, 167; it replaces qx_check, qx_make, qx_get, qx_list and qb_answer_rows: re-run 181 after any of those files).
