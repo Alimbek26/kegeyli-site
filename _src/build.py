@@ -1976,7 +1976,7 @@ def home_body(lang, t, i, up):
   </div>
 </section>
 
-{HPL.life(i, gallery, f'<div class="tvideo"><iframe src="https://www.youtube-nocookie.com/embed/{VIDEO_ID}" title="{VIDEO_TXT['h'][i]}" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div><h3>{VIDEO_TXT['h'][i]}</h3><p>{VIDEO_TXT['p'][i]}</p>')}
+{HPL.life(i, gallery, f'<div class="tvideo"><iframe src="https://www.youtube-nocookie.com/embed/{VIDEO_ID}" title="{VIDEO_TXT['h'][i]}" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div><h3>{VIDEO_TXT['h'][i]}</h3><p>{VIDEO_TXT['p'][i]}</p>', HPL.mag(i, href(lang, "", lang, MAG.SUB), [f"{up}photos/jildirim/jildirim-{x[0]}.webp" for x in MAG.ISSUES]))}
 <section id="faq" class="band alt">
   <div class="wrap" style="max-width:820px">
     <h2>{t['faq_h']}</h2>

@@ -7,6 +7,11 @@ Newest first. Each entry: what changed, and how to check it yourself.
 - Same day, in the portal: her SAT certificate record got the score report PDF (private file), the end date 4 Dec 2029 and "checked".
 - How to check: kegeyliqm.uz/news/ (newest card) and /en/news/2026-12-21-xurliman-paraxatova-scores-1320-on-the/.
 
+## 2026-12-21 (76): «Jıldırım» card on the home page (no SQL)
+- Owner chose to link the magazine page from the home page.
+- `_src/homeplus.py`: `HPL.mag()` = dark blue card with three fanned covers under "School life" (`life()` got `mag_html`; styles `hp-mag`); build.py passes the jildirim/ address and the covers of `MAG.ISSUES`.
+- How to check: home page → "Mektep turmısı": the «Jıldırım» card under the photos and video opens kegeyliqm.uz/jildirim/ (same in en/uz/ru).
+
 ## 2026-12-21 (75): «Jıldırım» magazine archive page jildirim/ (no SQL)
 - Owner asked for a web page for the school magazine "with great design and functionality"; issue №5 is left out until he says it is published.
 - New `_src/magazine.py` (build alias `MAG`, prefix `jl-`, styles in style.css): hero with the latest cover, counters, all issues with covers (`photos/jildirim/jildirim-N.webp`) and a year filter, a PDF reader in a dialog (‹ › and arrow keys switch issues, links `#nN`), editorial team, "Send your work" (Telegram), Periodical JSON-LD. Menu: Student life, next to Events (key `magazine`).

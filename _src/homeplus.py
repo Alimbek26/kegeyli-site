@@ -37,6 +37,12 @@ T = {
  "w_tea_p": L("Portalǵa kiriw", "Sign in to the portal", "Portalga kirish", "Вход в портал"),
  "hap_h": L("Mektepte ne bolıp atır", "What's happening", "Maktabda nima bo‘lyapti", "Что происходит в школе"),
  "life_h": L("Mektep turmısı", "School life", "Maktab hayoti", "Школьная жизнь"),
+ "mag_k": L("Mektep jurnalı", "School magazine", "Maktab jurnali", "Школьный журнал"),
+ "mag_p": L("Oqıwshılar menen ustazlardıń maqalaları, qosıqları hám gúrrińleri. Barlıq sanlardı onlayn oqıń.",
+            "Articles, poems and stories by our students and teachers. Read every issue online.",
+            "O‘quvchilar va ustozlarning maqolalari, she’rlari va hikoyalari. Barcha sonlarni onlayn o‘qing.",
+            "Статьи, стихи и рассказы наших учеников и учителей. Читайте все выпуски онлайн."),
+ "mag_b": L("Jurnaldı ashıw", "Open the magazine", "Jurnalni ochish", "Открыть журнал"),
  "q_h": L("Sorawıńız qaldı ma?", "Still have a question?", "Savolingiz qoldimi?", "Остались вопросы?"),
  "q_p": L("Qońıraw etiń yamasa Telegramda jazıń.", "Call us or write on Telegram.", "Qo‘ng‘iroq qiling yoki Telegramda yozing.", "Позвоните или напишите в Telegram."),
  "asof": L("Sanlar tekserilgen waqıt: {m}", "Figures checked: {m}", "Raqamlar tekshirilgan sana: {m}", "Цифры проверены: {m}"),
@@ -82,7 +88,15 @@ def happen(i, parts):
             f'<div class="hp-tabs" role="tablist"></div></div></section>{body}</div>{js}')
 
 
-def life(i, gallery_html, video_html):
+def mag(i, href, covers):
+    """Card for the «Jıldırım» magazine page (magazine.py): covers = up to 3 cover addresses, newest first."""
+    imgs = "".join(f'<img src="{e(c)}" alt="" width="376" height="532" loading="lazy">' for c in covers[:3])
+    return (f'<a class="hp-mag" href="{e(href)}"><span class="hp-mag-cv" aria-hidden="true">{imgs}</span>'
+            f'<span class="hp-mag-tx"><small>⚡ {e(T["mag_k"][i])}</small><b>«Jıldırım»</b><span>{e(T["mag_p"][i])}</span>'
+            f'<em>{e(T["mag_b"][i])} →</em></span></a>')
+
+
+def life(i, gallery_html, video_html, mag_html=""):
     """gallery_html = GAL.teaser() output, video_html = the testimonial section's inner columns."""
     g = gallery_html or ""
     pre, post = '<section id="gallery" class="band"><div class="wrap">', '</div></section>'
@@ -91,7 +105,7 @@ def life(i, gallery_html, video_html):
     else:
         return f'{video_html}{g}'
     return (f'<section id="life" class="band hp-life"><div class="wrap"><h2>{e(T["life_h"][i])}</h2>'
-            f'<div class="hp-life-g">{g}<div id="testimonial" class="hp-vid">{video_html}</div></div></div></section>')
+            f'<div class="hp-life-g">{g}<div id="testimonial" class="hp-vid">{video_html}</div></div>{mag_html}</div></section>')
 
 
 def contact(i, t, phone, phone_txt, tg, lat, lng, more_href, more_txt, lang_q):
@@ -130,6 +144,13 @@ CSS = """<style>
 .hp-life-g{display:grid;grid-template-columns:1.4fr 1fr;gap:24px;align-items:start}.hp-gal h2{display:none}
 .hp-vid .tvideo{border-radius:18px;overflow:hidden}.hp-vid h3{margin:0 0 6px}
 @media(max-width:860px){.hp-life-g{grid-template-columns:1fr}}
+.hp-mag{display:grid;grid-template-columns:auto 1fr;gap:28px;align-items:center;margin-top:28px;padding:22px 28px;border-radius:22px;text-decoration:none;color:#fff;background:linear-gradient(135deg,#0b2a6b,#06163a);transition:transform .2s}
+.hp-mag:hover{transform:translateY(-2px)}
+.hp-mag-cv{display:flex;padding-left:24px}.hp-mag-cv img{width:86px;height:auto;border-radius:3px 8px 8px 3px;box-shadow:0 8px 20px rgba(0,0,0,.45);margin-left:-24px;transform:rotate(-6deg)}
+.hp-mag-cv img:nth-child(2){transform:rotate(0);z-index:1}.hp-mag-cv img:nth-child(3){transform:rotate(6deg)}
+.hp-mag-tx{display:grid;gap:4px}.hp-mag-tx small{color:#f2b134;font-weight:700;letter-spacing:.06em;text-transform:uppercase;font-size:12.5px}
+.hp-mag-tx b{font:800 28px/1.1 Inter Tight,Inter,sans-serif}.hp-mag-tx span{color:#dbe5ff;font-size:15px}.hp-mag-tx em{font-style:normal;font-weight:700;color:#f2b134;margin-top:4px}
+@media(max-width:600px){.hp-mag{grid-template-columns:1fr;padding:20px}.hp-mag-cv img{width:70px}}
 .hp-ct-g{display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:center}.hp-ct h2{margin-bottom:6px}.hp-addr{font-size:14px;color:var(--soft);margin:12px 0 0}
 .hp-map{border-radius:18px;overflow:hidden;border:1px solid var(--line);height:220px}.hp-map iframe{width:100%;height:100%;border:0}
 @media(max-width:760px){.hp-ct-g{grid-template-columns:1fr}.hp-map{height:180px}}
