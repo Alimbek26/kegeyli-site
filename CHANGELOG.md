@@ -2,6 +2,12 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-21 (73): Incoming letters keep the letter's own language (no SQL)
+- Owner: Claude's Karakalpak translation of Uzbek letters is weak, so an Uzbek letter stays Uzbek.
+- Edge Function `essay-coach` (action `inbox`): tasks, dates and references are now written in the letter's own language (Uzbek letter → Uzbek Latin, also from Cyrillic; Karakalpak letter → Karakalpak; other languages → the page language). The three summaries (QQ / UZ / EN) are still made.
+- `portal/inbox.js`: `LETLANG(l)` guesses the letter's language from its title and full text (ı ń á ó ú ǵ = Karakalpak, else Latin or ў қ ғ ҳ = Uzbek); `SUMOF(l)` shows that summary first in the list and on the letter page.
+- How to check: read an Uzbek letter with "Read with Claude" while the portal is in Karakalpak: the tasks come out in Uzbek, and the saved letter opens on the UZ summary.
+
 ## 2026-12-21 (72): Incoming letters, part 2 — reminders, answers, full text, announcements, orders, calendar, deputies, monthly report
 **Live since 21 Dec 2026** (owner said publish): `portal/sql/180-inbox-plus.sql` run in Supabase (after 179; it replaces ix_office/ix_json/ix_home/ix_save/ix_settings_set of 179 and ord_file; pg_cron `ix-remind` 03:10 UTC Mon–Sat), Edge Function `essay-coach` redeployed (version 5).
 - Owner asked for all eight ideas at once, "with great design and functionality".

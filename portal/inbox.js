@@ -11,6 +11,11 @@ let ME = null, H = null, DRAFT = null, DIRTY = false;
 const F = { q: '', st: 'open', year: '' };
 const KINDS = ['instruction', 'request', 'report', 'invitation', 'info', 'other'];
 const SUMLANG = () => (LANG === 'uz' ? 'uz' : LANG === 'kaa' ? 'kaa' : 'en');
+// language of the letter itself (no column): Karakalpak letters have ı ń á ó ú ǵ, Uzbek ones o‘ g‘; Cyrillic ones with ў қ ғ ҳ too
+const LETLANG = (l) => { const s = String((l.title || '') + ' ' + String(l.body || '').slice(0, 3000));
+  return /[ıńáóúǵ]/i.test(s) ? 'kaa' : /[a-z]/i.test(s) || /[ўқғҳ]/i.test(s) ? 'uz' : ''; };
+// the summary to show first: the letter's own language (owner: Claude's Karakalpak is weaker than the original Uzbek), else the page language
+const SUMOF = (l) => { const k = LETLANG(l); return k && l.summary?.[k] ? k : SUMLANG(); };
 const TYPES = /^(image\/(jpeg|png|webp|heic|heif)|application\/pdf)$/;
 const fill = (s, v) => Object.entries(v).reduce((a, [k, x]) => a.split('{' + k + '}').join(x), s);
 const dmy = (d) => (d ? String(d).slice(0, 10).split('-').reverse().join('.') : '');
@@ -113,7 +118,7 @@ function viewList() {
         <span class="ix-row-m">
           <span class="ix-row-top"><span class="ix-from">${esc(l.sender)}</span>${l.sender_no ? `<span class="ix-num">№ ${esc(l.sender_no)}</span>` : ''}${l.sent_on ? `<span class="muted">${esc(dmy(l.sent_on))}</span>` : ''}</span>
           <b class="ix-row-t">${esc(l.title)}</b>
-          ${l.summary?.[SUMLANG()] ? `<span class="ix-row-s">${esc(l.summary[SUMLANG()])}</span>` : ''}
+          ${l.summary?.[SUMOF(l)] ? `<span class="ix-row-s">${esc(l.summary[SUMOF(l)])}</span>` : ''}
           <span class="ix-row-chips">${stBadge(l.status)}${kindChip(l.kind)}${l.urgent && l.status !== 'done' ? `<span class="ix-urgent">${icon('alert', 13)} ${esc(t('ix_urgent'))}</span>` : ''}${f.cancelled ? `<span class="ix-cxl">${esc(t('ix_cancelled_by', { n: f.cancelled.sender_no || regNo(f.cancelled) }))}</span>` : ''}${dueChip(f.due, l.status === 'done')}${replyChip(l)}${q && String(l.body || '').toLowerCase().includes(q) && ![l.sender, l.sender_no, l.title].some(x => String(x || '').toLowerCase().includes(q)) ? `<span class="ix-hit">${icon('search', 13)} ${esc(t('ix_found_in'))}</span>` : ''}${!office() && l.tasks.some(k => !k.done_at) ? `<span class="ix-mine">${icon('user', 13)} ${esc(t('ix_mine'))}</span>` : ''}</span>
         </span>
         <span class="ix-row-p">${bar(f.done, l.tasks.length)}</span></a>`).join('')
@@ -150,7 +155,7 @@ function wireSet() {
 /* ---------- one letter ---------- */
 function viewLetter(l) {
   const f = facts(l), off = office();
-  const sl = SUMLANG(), langs = ['kaa', 'uz', 'en'].filter(k => l.summary?.[k]);
+  const sl = SUMOF(l), langs = ['kaa', 'uz', 'en'].filter(k => l.summary?.[k]);
   const cur = langs.includes(sl) ? sl : langs[0];
   const linkRow = (x) => `<li><span class="ix-lk ix-lk-${x.kind}-${x.dir}">${esc(t(x.dir === 'out' ? (x.kind === 'cancels' ? 'ix_l_cancels' : 'ix_l_refers') : (x.kind === 'cancels' ? 'ix_l_cancelled' : 'ix_l_referred')))}</span>
       <a href="#l${x.id}"><b>${esc(x.sender_no ? '№ ' + x.sender_no : t('ix_reg', { n: regNo(x) }))}</b> ${esc(x.title)}</a>
