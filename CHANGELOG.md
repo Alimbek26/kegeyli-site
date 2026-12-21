@@ -3,7 +3,7 @@
 Newest first. Each entry: what changed, and how to check it yourself.
 
 ## 2026-12-21 (71): Incoming letters — a register of the letters the school receives; Claude reads the photographed pages
-**NOT live yet** (built on a branch, waiting for the owner's yes). To go live: run `portal/sql/179-inbox-letters.sql` (it replaces `ord_file()` of 107: re-run 179 after 107), redeploy the Edge Function `essay-coach` (action `inbox`), merge.
+**Live since 21 Dec 2026** (owner said publish): `portal/sql/179-inbox-letters.sql` was run and the Edge Function `essay-coach` redeployed (version 4, action `inbox`). For a new copy: run 179 after 107 (it replaces `ord_file()`), deploy `portal/functions/essay-coach`.
 - Owner's wish: keep letters like the Agency's letter No. 03-15-4354 (winter holiday) in the portal, with useful extras. New page **Incoming letters** (`portal/inbox.html`) in the "Office papers" group, next to Orders.
 - Add a letter: take a photo of each page (or choose a PDF, up to 8 pages), press "Read with Claude". Claude reads the letterhead, number, date, addressee, signer and executor, writes a summary in Karakalpak, Uzbek and English, picks out the key dates (holidays, start of term, deadlines), the earlier letters it names ("disregard letter No. …"), and every task for the school with a suggested person. Fields Claude filled are marked yellow until a person checks them; what Claude could not read is listed. NOTHING is saved before Save.
 - Register: incoming number per year (Kiris № 1, 2 … each year from 1), tiles (open letters, open tasks, overdue, due in 7 days), filters, search, CSV download for Excel. Overdue letters are marked red; the most urgent deadline comes first.
