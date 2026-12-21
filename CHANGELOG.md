@@ -2,6 +2,12 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-22 (78): Home page opens faster (small stylesheet first; no SQL)
+- Google's Core Web Vitals for the home page: main content after 2.6 s, the limit is 2.5 s. The whole website's stylesheet (about 837 KB, 159 KB compressed) had to arrive before anything was shown.
+- New `_src/homecss.py`, run by build.py after slim.py: makes `home.<hash>.css` (about 104 KB, 21 KB compressed) with only the rules the 4 home pages use. They load it first and the full stylesheet in the background. Other pages are unchanged and nothing was removed from the design.
+- Compared with the old page: 1,240 elements, 4 languages, phone and computer, light and dark: no difference, also with only the small file. Simulated slow phone: 2.2 s -> 1.5 s.
+- How to check: open kegeyliqm.uz and /en/, /uz/, /ru/ on a phone, switch the theme, open the menus: all looks as before. PageSpeed Insights: "Render-blocking requests" is much smaller. The real-visitor figures cover 28 days, so they change slowly.
+
 ## 2026-12-21 (75): DTM paper tests for staff and typed-in guests
 **Live since 21 Dec 2026** (owner said yes; `portal/sql/181-dtm-staff-guests.sql` was run in Supabase, after 120, 166, 167; it replaces qx_check, qx_make, qx_get, qx_list and qb_answer_rows: re-run 181 after any of those files).
 - Owner: "Tańlanǵan oqıwshılar" found only students; he wants to pick other staff and to type any name.
