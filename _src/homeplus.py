@@ -108,11 +108,11 @@ def life(i, gallery_html, video_html, mag_html=""):
             f'<div class="hp-life-g">{g}<div id="testimonial" class="hp-vid">{video_html}</div></div>{mag_html}</div></section>')
 
 
-def contact(i, t, phone, phone_txt, tg, lat, lng, more_href, more_txt, lang_q):
+def contact(i, t, phone, phone_txt, tg, lat, lng, more_href, more_txt, lang_q, after=""):
     return (f'<section id="contact" class="band hp-ct"><div class="wrap hp-ct-g"><div><h2>{e(T["q_h"][i])}</h2><p>{e(T["q_p"][i])}</p>'
             f'<p class="hp-btns"><a class="btn p" href="tel:{phone}">{phone_txt}</a><a class="btn s" href="{tg}" rel="noopener">Telegram</a>'
             f'<a class="btn s" href="{more_href}">{more_txt} →</a></p><p class="hp-addr">{t["addr_full"]}</p></div>'
-            f'<div class="hp-map"><iframe title="{t["map_title"]}" src="https://maps.google.com/maps?q={lat},{lng}&amp;z=15&amp;hl={lang_q}&amp;output=embed" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe></div></div></section>')
+            f'<div class="hp-map"><iframe title="{t["map_title"]}" src="https://maps.google.com/maps?q={lat},{lng}&amp;z=15&amp;hl={lang_q}&amp;output=embed" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe></div></div>{after}</section>')
 
 
 def asof(i):

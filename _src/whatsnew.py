@@ -20,6 +20,12 @@ DESC = L("Mektep saytındaǵı eń sońǵı jańalıqlar: jańa betler, jańalı
 
 # (date, link sub ("#search" opens the search), title x4, text x4)
 UPDATES = [
+ ("2026-12-22", "#google-review",
+  L("Bas bette: mektebimizdi Google’da bahalań", "Home page: rate our school on Google", "Bosh sahifada: maktabimizni Google’da baholang", "На главной: оцените нашу школу в Google"),
+  L("Bas bettiń aqırında, kartanıń astında jańa bólim bar: «Pikir jazıw» túymesi Google’daǵı mektep betin ashadı. Kompyuterde QR kodtı telefon menen skanerlewge boladı.",
+    "There is a new card at the end of the home page, under the map: “Write a review” opens the school’s page on Google. On a computer you can scan the QR code with your phone.",
+    "Bosh sahifaning oxirida, xarita ostida yangi bo‘lim bor: «Fikr yozish» tugmasi maktabning Google’dagi sahifasini ochadi. Kompyuterda QR kodni telefon bilan skanerlash mumkin.",
+    "В конце главной страницы, под картой, появилась новая карточка: кнопка «Написать отзыв» открывает страницу школы в Google. На компьютере можно отсканировать QR-код телефоном.")),
  ("2026-12-16", "/portal/journal.html",
   L("Mektep portalında PIIMA jurnalı", "The PIIMA journal in the school portal", "Maktab portalida PIIMA jurnali", "Журнал PIIMA в школьном портале"),
   L("Portaldaǵı «Jurnal» betinde PIIMA jurnalınıń nusqası: bahalar, NB, sabaq temaları hám úy tapsırmaları. Kúnine 2 ret jańalanadı. Oqıwshı tek óz bahaların, muǵallim óz klası hám jurnalların kóredi. Jurnal júklenbese, betde túsinikli xabar hám «Qayta urınıw» túymesi shıǵadı.",
@@ -548,6 +554,7 @@ UPDATES = [
 #   img = picture in photos/whatsnew/ (main updates only)
 # New entries: add the title here too (otherwise it is a small update for everyone).
 META = {
+ "Home page: rate our school on Google": dict(a="ps"),
  "New Year: wish tree, Santa’s sleigh, fireworks and two more songs": dict(a="pst"),
  "New Year on the home page: snow, lights and “Jingle Bells”": dict(a="pst"),
  "Recommendation letters: written text is no longer lost": dict(a="t"),
