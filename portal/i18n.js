@@ -357,6 +357,7 @@ const TR = {
   tk_notifs_none: L('Jańa xabar joq', 'No new notifications', 'Yangi xabar yo‘q', 'Новых уведомлений нет'),
   tk_mark_read: L('Barlıǵın oqıldı dep belgilew', 'Mark all as read', 'Barchasini o‘qildi deb belgilash', 'Отметить все прочитанными'),
   tk_n_task_new: L('Jańa tapsırma', 'New task', 'Yangi topshiriq', 'Новое поручение'),
+  tk_n_task_ix: L('Kelgen xat boyınsha tapsırma', 'Task from an incoming letter', 'Kiruvchi xat bo‘yicha topshiriq', 'Поручение по входящему письму'),
   tk_n_blog_review: L('Blogqa jańa jazba', 'New blog post to check', 'Blogga yangi maqola', 'Новая запись в блоге'),
   tk_n_blog_publish: L('Jazbańız jarıyalandı', 'Your post is published', 'Maqolangiz chop etildi', 'Ваша запись опубликована'),
   tk_n_blog_return: L('Jazba qaytarıldı', 'Post returned', 'Maqola qaytarildi', 'Запись возвращена'),
@@ -388,6 +389,7 @@ const TR = {
   cp_title: L('Basqarıw paneli', 'Control panel', 'Boshqaruv paneli', 'Панель управления'),   // sql/150, control.html
   ik_title: L('Qabıllaw arzaları', 'Admission requests', 'Qabul arizalari', 'Заявки на приём'),   // sql/146, admission.html
   or_title: L('Buyrıqlar', 'Orders', 'Buyruqlar', 'Приказы'),   // sql/103, orders.html
+  ix_title: L('Kelgen xatlar', 'Incoming letters', 'Kiruvchi xatlar', 'Входящие письма'),   // sql/179, inbox.html
   tk_n_pk_notice: L('Ped keńes májilisi', 'Pedagogical council meeting', 'Pedagogik kengash yig‘ilishi', 'Заседание педсовета'),
   ob_title: L('Sabaq baqlawı', 'Lesson observation', 'Dars kuzatuvi', 'Посещение уроков'),
   lt_title: L('Usınıs xatları', 'Recommendation letters', 'Tavsiyanomalar', 'Рекомендации'),

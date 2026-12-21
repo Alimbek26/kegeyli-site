@@ -211,6 +211,7 @@ const ICONS = {
   certDoc: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h1M14 2l6 6v2M14 2v6h6"/><circle cx="15" cy="15" r="3"/><path d="m13 17.5-1 4.5 3-1.5 3 1.5-1-4.5"/>',
   chats: '<path d="M14 9a2 2 0 0 1-2 2H6l-4 4V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2z"/><path d="M18 9h2a2 2 0 0 1 2 2v11l-4-4h-6a2 2 0 0 1-2-2v-1"/>',
   compass: '<circle cx="12" cy="12" r="10"/><path d="m16.2 7.8-2.1 6.3-6.3 2.1 2.1-6.3z"/>',
+  inbox: '<path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/>',
   stamp: '<path d="M5 22h14"/><path d="M19.27 13.73A2.5 2.5 0 0 0 17.5 13h-11A2.5 2.5 0 0 0 4 15.5V17a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-1.5c0-.66-.26-1.3-.73-1.77Z"/><path d="M14 13V8.5C14 7 15 7 15 5a3 3 0 0 0-6 0c0 2 1 2 1 3.5V13"/>',
   database: '<ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14a9 3 0 0 0 18 0V5"/><path d="M3 12a9 3 0 0 0 18 0"/>',
   layers: '<path d="m12 2 10 5-10 5L2 7z"/><path d="m2 17 10 5 10-5M2 12l10 5 10-5"/>',
@@ -380,6 +381,7 @@ function fillUser(profile, user) {
   if (isStaff(profile)) menuCounts().catch(() => {}); else MENU_N = {};
   ordAccess(profile).catch(() => {});
   qbAccess(profile).catch(() => {});
+  ixAccess(profile).catch(() => {});
   const name = profile.full_name || user.email;
   const av = document.getElementById('avatar');
   if (!av) return;
@@ -603,6 +605,7 @@ function navHtml(active, profile) {
   if (staff && FEATURES.seminars) items.push(['seminars.html', 'calendar', 'sem_title']);   // teachers' seminars (sql/101)
   if (staff && FEATURES.pedkenes) items.push(['pedkenes.html', 'megaphone', 'pk_title']);   // pedagogical council (sql/94)
   if (profile && profile.role === 'admin' && FEATURES.orders) items.push(['orders.html', 'stamp', 'or_title']);   // orders of the director (sql/103)
+  if (profile && profile.role === 'admin' && FEATURES.inbox) items.push(['inbox.html', 'inbox', 'ix_title']);   // incoming letters (sql/179)
   if (profile && profile.role === 'admin' && FEATURES.spravka) items.push(['spravka.html', 'idcard', 'spv_title']);   // proof of study or work (sql/109), admins only
   if (profile && profile.role === 'admin' && FEATURES.admission) items.push(['admission.html', 'flag', 'ik_title']);   // admission requests from the website form (sql/146), admins only
   if (profile && profile.role === 'admin' && FEATURES.bank) items.push(['bank.html', 'layers', 'qb_title']);   // question bank for the DTM paper tests (sql/110)
@@ -655,6 +658,18 @@ async function ordAccess(p) {
   const nav = document.getElementById('nav');
   if (data && nav && nav.children.length) { nav.innerHTML = navHtml(pageNavKey(p), p); fitNav(); renderTabbar(); }
 }
+// Incoming letters for a teacher who is responsible for a task of a letter (sql/179): asked once per tab, kept as "<profile id>:<role>"
+function ixRole() { try { const [id, r] = (sessionStorage.getItem('kq-ix') || '').split(':'); return id && (!CURRENT_PROFILE || id === CURRENT_PROFILE.id) ? r : ''; } catch { return ''; } }
+async function ixAccess(p) {
+  if (p.role !== 'teacher' || !FEATURES.inbox) return;
+  let was = null; try { was = sessionStorage.getItem('kq-ix'); } catch {}
+  if (was?.startsWith(p.id + ':')) return;
+  const { data, error } = await sb.rpc('ix_role');
+  if (error) return;
+  try { sessionStorage.setItem('kq-ix', p.id + ':' + (data || '')); } catch { return; }
+  const nav = document.getElementById('nav');
+  if (data && nav && nav.children.length) { nav.innerHTML = navHtml(pageNavKey(p), p); fitNav(); renderTabbar(); }
+}
 // The question bank for a teacher who was given a subject (sql/110): asked once per tab, kept as "<profile id>:<1 or empty>"
 function qbRole() { try { const [id, r] = (sessionStorage.getItem('kq-qb') || '').split(':'); return id && (!CURRENT_PROFILE || id === CURRENT_PROFILE.id) ? r : ''; } catch { return ''; } }
 async function qbAccess(p) {
@@ -684,6 +699,7 @@ function teacherNav() {
   if (FEATURES.seminars) items.push(['seminars.html', 'calendar', 'sem_title']);
   if (FEATURES.pedkenes) items.push(['pedkenes.html', 'megaphone', 'pk_title']);
   if (FEATURES.orders && ordRole()) items.push(['orders.html', 'stamp', 'or_title']);   // the director and the HR specialist (sql/107)
+  if (FEATURES.inbox && (ordRole() || ixRole())) items.push(['inbox.html', 'inbox', 'ix_title']);   // incoming letters: office + staff with a task (sql/179)
   if (FEATURES.tests) items.push(['tests.html', 'quiz', 'tp_title']);
   if (FEATURES.bank && qbRole()) items.push(['bank.html', 'layers', 'qb_title']);   // teachers with a subject (sql/110)
   if (FEATURES.library) items.push(['library.html', 'book', 'lb_title']);
@@ -716,7 +732,7 @@ const NAV_GROUPS = [
   ['nav_g_talk', 'chats', ['chat.html', 'forum.html', 'blog.html', 'articles.html']],
   ['nav_g_school', 'grad', ['timetable.html', 'calendar.html', 'teachers.html', 'workers.html', 'help.html']],
   ['nav_g_work', 'check', ['tasks.html', 'reports.html', 'observe.html', 'seminars.html', 'pedkenes.html']],
-  ['nav_g_office', 'stamp', ['orders.html', 'spravka.html', 'admission.html']],
+  ['nav_g_office', 'stamp', ['inbox.html', 'orders.html', 'spravka.html', 'admission.html']],
   ['nav_g_manage', 'shield', ['control.html', 'files.html', 'admin.html']],
   ['nav_g_apps', 'download', ['ejournal.html', 'checkin.html', 'ai-worker.html']]
 ];
@@ -855,6 +871,7 @@ const FEATURES = {
   admission: true,       // admission requests from the website form (sql/146, admission.html; admins only)
   spravka: true,         // maǵlıwmatnama: proof of study or work, register, QR check (sql/109, spravka.html; admins only)
   orders: true,          // orders: class transfer, register, QR check (sql/103, orders.html; admins only)
+  inbox: true,           // incoming letters: register, Claude reads the pages, tasks with deadlines, links (sql/179, inbox.html; office = Orders people, doers = responsible staff)
   seminars: true,        // teachers' seminars: schedule, attendance, totals (sql/101, seminars.html)
   tests: true,           // test practice for term exams (sql/79, tests.html)
   bank: true,            // question bank for the DTM paper tests (sql/110, bank.html)
@@ -915,7 +932,7 @@ function pageNavKey(p) {
   const f = (location.pathname.split('/').pop() || 'dashboard.html').replace('.html', '');
   return ({ dashboard: 'dashboard', tasks: 'tk_title', reports: 'rp_title', report: 'rp_title', students: 'students',
     student: isStaff(p) ? 'students' : 'sp_my', forum: 'forum', teachers: 'te_title', teacher: 'te_title', workers: 'wk_menu',
-    worker: 'wk_menu', files: 'fl_title', admin: 'admin', learn: 'lessons', universities: 'un_title', letters: 'lt_title', certs: 'ct_title', library: 'lb_title', psych: 'py_title', observe: 'ob_title', tests: 'tp_title', bank: 'qb_title', pedkenes: 'pk_title', orders: 'or_title', spravka: 'spv_title', admission: 'ik_title', seminars: 'sem_title', parents: 'par_menu', timetable: 'tw_title', calendar: 'kc_title', help: 'hlp_title' })[f] || '';
+    worker: 'wk_menu', files: 'fl_title', admin: 'admin', learn: 'lessons', universities: 'un_title', letters: 'lt_title', certs: 'ct_title', library: 'lb_title', psych: 'py_title', observe: 'ob_title', tests: 'tp_title', bank: 'qb_title', pedkenes: 'pk_title', orders: 'or_title', inbox: 'ix_title', spravka: 'spv_title', admission: 'ik_title', seminars: 'sem_title', parents: 'par_menu', timetable: 'tw_title', calendar: 'kc_title', help: 'hlp_title' })[f] || '';
 }
 (function instantHeader() {
   const nav = document.getElementById('nav');

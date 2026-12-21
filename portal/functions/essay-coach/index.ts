@@ -11,6 +11,10 @@
 // Since sql/178 also report drafts (reports.html, portal/report-draft.js):
 //   POST {action: "report", kind: counsel|career|indicators|qx, from?, to?, exam?, lang: kaa|uz|ru|en, model?}
 //   → rd_begin() as the user gives the NUMBERS (no names) → Claude → rd_finish() → {ok, id, result: {title, blocks}, facts}
+// Since sql/179 also incoming letters (inbox.html, portal/inbox.js): Claude READS the photographed or scanned pages of a letter.
+//   POST {action: "inbox", lang: kaa|uz|ru|en, pages: [{type: "image/jpeg"|"image/png"|"image/webp"|"application/pdf", data: base64}]}
+//   → ix_read_begin() as the user (office only, day + money limits) → Claude → ix_read_finish() (cost only; the letter is NOT kept)
+//   → {ok: true, result} | {ok: false, reason}. The page shows the result for a person to check; only ix_save stores anything.
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "npm:@supabase/supabase-js@2";
 
@@ -173,11 +177,65 @@ export function cleanReport(raw: string): { title: string; blocks: { t: string; 
   return { title: str(j.title, 200), blocks };
 }
 
+
+// ---------- incoming letters (sql/179) ----------
+export const IX_KINDS = ["instruction", "info", "request", "invitation", "report", "other"] as const;
+export function inboxSystem(lang: string, today: string): string {
+  return `You read an official letter that a state school in Karakalpakstan, Uzbekistan (Kegeyli district specialized school) RECEIVED, usually from the Agency for Specialized Educational Institutions, the Ministry of Preschool and School Education, the regional or district education department or a khokimiyat. The pages are photos or scans; the text is usually Uzbek (Latin or Cyrillic), sometimes Karakalpak or Russian. Today is ${today}.
+Read every page carefully, including the letterhead, the date and number line, the addressee block, the signature, the executor (ijrochi) line and any document code printed at the very top (e.g. "IJRO.GOV.UZ ... Hujjat kodi: ...").
+
+Reply with ONE JSON object and nothing else (no markdown fences), in exactly this shape:
+{"sender": "the organisation that sent it, short official name in the letter's language",
+ "sender_no": "the letter's own outgoing number exactly as printed, without the word son/№ (e.g. 03-15-4354)" or null,
+ "sent_on": "YYYY-MM-DD" or null,
+ "doc_code": "the electronic document code if printed" or null,
+ "to_whom": "the addressee block in one line",
+ "title": "a short subject line (max 12 words) in the letter's own language",
+ "kind": "instruction" (the school must do something) | "info" (for information only) | "request" (asks for data, a report or documents) | "invitation" (an event, seminar, contest) | "report" (a report the school must send) | "other",
+ "urgent": true when the letter says urgent / zudlik bilan / immediately or a deadline is within 3 days of today, else false,
+ "due_on": "YYYY-MM-DD" the earliest deadline for the school, or null,
+ "signed_by": "position and name of the signer",
+ "contact": "executor name and phone",
+ "summary": {"kaa": "3-5 sentences in Karakalpak (Latin script)", "uz": "3-5 sentences in Uzbek (Latin script)", "en": "3-5 sentences in simple English"},
+ "dates": [{"d": "YYYY-MM-DD", "to": "YYYY-MM-DD or null for one day", "what": "what happens, short"}],
+ "refs": [{"no": "number of an earlier letter, order or decree named in the text", "date": "YYYY-MM-DD or null", "action": "cancel" (the text says to disregard / cancel / e'tiborsiz qoldirish it) | "refer", "what": "short"}],
+ "tasks": [{"text": "one thing the receiving school must do, as a short instruction", "who": "who at a school would normally do it (e.g. director, deputy director for teaching, class teachers, all teachers, facilities manager, HR specialist, school counsellor)", "due_on": "YYYY-MM-DD or null"}],
+ "unclear": ["anything you could not read with confidence"]}
+Rules:
+- Copy numbers, dates and names exactly; never invent one. When something is missing or unreadable, use null and add it to "unclear".
+- Turn every date into YYYY-MM-DD (e.g. "2026-yil 19-dekabr" = 2026-12-19). A period "from 21 December to 17 January" is one item with "d" and "to".
+- "tasks": only what THIS school must do (one item per bullet / dash point of the instructions), in the order of the letter. Leave out what other organisations must do. A letter for information only has no tasks.
+- "dates": the dates a school needs to know (holidays, start of term, deadlines, events). Not the letter's own date.
+- Write "what" of dates and refs, and "text" and "who" of tasks, in ${LANG_NAME[lang] ?? LANG_NAME.kaa}.`;
+}
+const isoD = (x: unknown) => (typeof x === "string" && /^\d{4}-\d{2}-\d{2}$/.test(x) && !isNaN(Date.parse(x)) ? x : null);
+export function cleanInbox(raw: string): Record<string, unknown> | null {
+  const t = String(raw || ""), a = t.indexOf("{"), z = t.lastIndexOf("}");
+  if (a < 0 || z <= a) return null;
+  let j: Record<string, unknown>;
+  try { j = JSON.parse(t.slice(a, z + 1)); } catch { return null; }
+  const arr = (x: unknown) => (Array.isArray(x) ? x : []), sm = (j.summary ?? {}) as Record<string, unknown>;
+  const o = {
+    sender: str(j.sender, 300), sender_no: str(j.sender_no, 80).replace(/^(№|N°)\s*/i, "").replace(/[-\s]*(son|сон)$/i, "") || null,
+    sent_on: isoD(j.sent_on), doc_code: str(j.doc_code, 80) || null, to_whom: str(j.to_whom, 300) || null, title: str(j.title, 400),
+    kind: IX_KINDS.includes(j.kind as typeof IX_KINDS[number]) ? j.kind : "other", urgent: j.urgent === true, due_on: isoD(j.due_on),
+    signed_by: str(j.signed_by, 200) || null, contact: str(j.contact, 200) || null,
+    summary: { kaa: str(sm.kaa, 2000), uz: str(sm.uz, 2000), en: str(sm.en, 2000) },
+    dates: arr(j.dates).map((d) => ({ d: isoD(d?.d), to: isoD(d?.to), what: str(d?.what, 300) })).filter((d) => d.d && d.what).slice(0, 15),
+    refs: arr(j.refs).map((r) => ({ no: str(r?.no, 80).replace(/^(№|N°)\s*/i, "").replace(/[-\s]*(son|сон)$/i, ""), date: isoD(r?.date),
+      action: r?.action === "cancel" ? "cancel" : "refer", what: str(r?.what, 300) })).filter((r) => r.no).slice(0, 10),
+    tasks: arr(j.tasks).map((k) => ({ text: str(k?.text, 600), who: str(k?.who, 120), due_on: isoD(k?.due_on) })).filter((k) => k.text).slice(0, 30),
+    unclear: arr(j.unclear).map((u) => str(u, 200)).filter(Boolean).slice(0, 8),
+  };
+  return o.sender || o.title ? o : null;
+}
+const IX_TYPES = ["image/jpeg", "image/png", "image/webp", "application/pdf"];
+
 const out = (req: Request, body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { ...cors(req), "Content-Type": "application/json" } });
-const REASONS = ["no test", "bad period", "bad kind", "no applications", "not allowed", "no student", "essay too short", "essay too long", "day limit", "month limit", "busy", "no application"];
+const REASONS = ["bad pages", "too big", "no test", "bad period", "bad kind", "no applications", "not allowed", "no student", "essay too short", "essay too long", "day limit", "month limit", "busy", "no application"];
 
-async function ask(model: string, lang: string, text: string, sys?: string) {
+async function ask(model: string, lang: string, text: string | unknown[], sys?: string) {
   const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), CALL_MS);
   try {
     const r = await fetch(API, {
@@ -207,6 +265,26 @@ Deno.serve(async (req) => {
     const reason = REASONS.find((r) => String(error.message).includes(r)) ?? (/JWT|token/i.test(error.message) ? "login" : "error");
     return out(req, { ok: false, reason }, reason === "error" ? 500 : 400);
   };
+  if (b.action === "inbox") {
+    const lang = ["kaa", "uz", "ru", "en"].includes(b.lang) ? b.lang : "kaa";
+    const pages = (Array.isArray(b.pages) ? b.pages : []).filter((p: { type?: string; data?: string }) => IX_TYPES.includes(p?.type ?? "") && typeof p?.data === "string" && /^[A-Za-z0-9+/=]+$/.test(p.data.slice(0, 200)));
+    if (!pages.length || pages.length > 8) return out(req, { ok: false, reason: "bad pages" }, 400);
+    if (pages.reduce((n: number, p: { data: string }) => n + p.data.length, 0) > 14_000_000) return out(req, { ok: false, reason: "too big" }, 400);
+    const { data: st, error } = await user.rpc("ix_read_begin", { p_pages: pages.length });
+    if (error) return fail(error);
+    const content = [
+      ...pages.map((p: { type: string; data: string }) => p.type === "application/pdf"
+        ? { type: "document", source: { type: "base64", media_type: "application/pdf", data: p.data } }
+        : { type: "image", source: { type: "base64", media_type: p.type, data: p.data } }),
+      { type: "text", text: `These are the ${pages.length} page(s) of one letter, in order. Read them and reply with the JSON.` },
+    ];
+    const a = await ask(st.model, lang, content, inboxSystem(lang, st.today));
+    const res = a.txt ? cleanInbox(a.txt) : null;
+    const err = a.err ?? (res ? null : `unreadable answer (${a.stop}): ${String(a.txt).slice(0, 200)}`);
+    await db.rpc("ix_read_finish", { p_id: st.id, p_ok: !!res, p_in: a.inTok ?? 0, p_out: a.outTok ?? 0, p_err: err });
+    if (!res) return out(req, { ok: false, reason: "ai" }, 502);
+    return out(req, { ok: true, result: res });
+  }
   if (b.action === "report") {
     const lang = ["kaa", "uz", "ru", "en"].includes(b.lang) ? b.lang : "kaa", kind = String(b.kind ?? "");
     const d = (x: unknown) => (typeof x === "string" && /^\d{4}-\d{2}-\d{2}$/.test(x) ? x : null);
