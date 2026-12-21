@@ -29,7 +29,7 @@ function serverKey(): string {
 }
 const db = createClient(env("SUPABASE_URL"), serverKey(), { auth: { persistSession: false, autoRefreshToken: false } });
 const API = "https://api.anthropic.com/v1/messages";
-const CALL_MS = 100_000;
+const CALL_MS = 140_000;
 
 const ORIGINS = [/^https:\/\/(www\.)?kegeyliqm\.uz$/, /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/];
 function cors(req: Request) {
@@ -200,7 +200,9 @@ Reply with ONE JSON object and nothing else (no markdown fences), in exactly thi
  "dates": [{"d": "YYYY-MM-DD", "to": "YYYY-MM-DD or null for one day", "what": "what happens, short"}],
  "refs": [{"no": "number of an earlier letter, order or decree named in the text", "date": "YYYY-MM-DD or null", "action": "cancel" (the text says to disregard / cancel / e'tiborsiz qoldirish it) | "refer", "what": "short"}],
  "tasks": [{"text": "one thing the receiving school must do, as a short instruction", "who": "who at a school would normally do it (e.g. director, deputy director for teaching, class teachers, all teachers, facilities manager, HR specialist, school counsellor)", "due_on": "YYYY-MM-DD or null"}],
- "unclear": ["anything you could not read with confidence"]}
+ "reply_needed": true when the school must send an answer, a report, data or documents back to the sender, else false,
+ "unclear": ["anything you could not read with confidence"],
+ "text": "the WHOLE letter written out exactly as printed, in its own language and script, page after page; keep paragraph breaks as \\n; leave out stamps, watermarks and QR codes"}
 Rules:
 - Copy numbers, dates and names exactly; never invent one. When something is missing or unreadable, use null and add it to "unclear".
 - Turn every date into YYYY-MM-DD (e.g. "2026-yil 19-dekabr" = 2026-12-19). A period "from 21 December to 17 January" is one item with "d" and "to".
@@ -226,6 +228,8 @@ export function cleanInbox(raw: string): Record<string, unknown> | null {
       action: r?.action === "cancel" ? "cancel" : "refer", what: str(r?.what, 300) })).filter((r) => r.no).slice(0, 10),
     tasks: arr(j.tasks).map((k) => ({ text: str(k?.text, 600), who: str(k?.who, 120), due_on: isoD(k?.due_on) })).filter((k) => k.text).slice(0, 30),
     unclear: arr(j.unclear).map((u) => str(u, 200)).filter(Boolean).slice(0, 8),
+    reply_needed: j.reply_needed === true,
+    text: typeof j.text === "string" ? j.text.replace(/\r/g, "").replace(/[ \t]+/g, " ").replace(/\n{3,}/g, "\n\n").trim().slice(0, 30000) : "",
   };
   return o.sender || o.title ? o : null;
 }
@@ -235,13 +239,13 @@ const out = (req: Request, body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { ...cors(req), "Content-Type": "application/json" } });
 const REASONS = ["bad pages", "too big", "no test", "bad period", "bad kind", "no applications", "not allowed", "no student", "essay too short", "essay too long", "day limit", "month limit", "busy", "no application"];
 
-async function ask(model: string, lang: string, text: string | unknown[], sys?: string) {
+async function ask(model: string, lang: string, text: string | unknown[], sys?: string, maxTok = 8000) {
   const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), CALL_MS);
   try {
     const r = await fetch(API, {
       method: "POST", signal: ctl.signal,
       headers: { "x-api-key": env("ANTHROPIC_API_KEY"), "anthropic-version": "2023-06-01", "content-type": "application/json" },
-      body: JSON.stringify({ model, max_tokens: 8000, system: sys ?? system(lang), messages: [{ role: "user", content: text }] }),
+      body: JSON.stringify({ model, max_tokens: maxTok, system: sys ?? system(lang), messages: [{ role: "user", content: text }] }),
     });
     const j = await r.json().catch(() => ({}));
     if (!r.ok) return { err: `api ${r.status}: ${j?.error?.message ?? ""}`.slice(0, 400) };
@@ -278,7 +282,7 @@ Deno.serve(async (req) => {
         : { type: "image", source: { type: "base64", media_type: p.type, data: p.data } }),
       { type: "text", text: `These are the ${pages.length} page(s) of one letter, in order. Read them and reply with the JSON.` },
     ];
-    const a = await ask(st.model, lang, content, inboxSystem(lang, st.today));
+    const a = await ask(st.model, lang, content, inboxSystem(lang, st.today), 16000);
     const res = a.txt ? cleanInbox(a.txt) : null;
     const err = a.err ?? (res ? null : `unreadable answer (${a.stop}): ${String(a.txt).slice(0, 200)}`);
     await db.rpc("ix_read_finish", { p_id: st.id, p_ok: !!res, p_in: a.inTok ?? 0, p_out: a.outTok ?? 0, p_err: err });

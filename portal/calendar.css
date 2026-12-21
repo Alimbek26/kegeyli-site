@@ -63,3 +63,7 @@ i.off { background: var(--red) !important; } i.term { background: #22a05a !impor
   .kc-seg b { display: none; }
   .kc-mh h2 { min-width: 0; font-size: 17px; }
 }
+/* incoming letters (sql/180) */
+.kc-tag.ix { background: light-dark(#f0ebfb, #241b3a); color: light-dark(#5b3fa0, #c9b8f5); border-left: 3px solid #7c5cc4; }
+i.ix { background: #7c5cc4 !important; }
+.kc-list li.ix .kc-date { background: light-dark(#f0ebfb, #241b3a); color: light-dark(#5b3fa0, #c9b8f5); }

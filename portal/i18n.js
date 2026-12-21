@@ -358,6 +358,8 @@ const TR = {
   tk_mark_read: L('Barlıǵın oqıldı dep belgilew', 'Mark all as read', 'Barchasini o‘qildi deb belgilash', 'Отметить все прочитанными'),
   tk_n_task_new: L('Jańa tapsırma', 'New task', 'Yangi topshiriq', 'Новое поручение'),
   tk_n_task_ix: L('Kelgen xat boyınsha tapsırma', 'Task from an incoming letter', 'Kiruvchi xat bo‘yicha topshiriq', 'Поручение по входящему письму'),
+  tk_n_task_ix_due: L('Xat boyınsha múddet', 'Letter task deadline', 'Xat bo‘yicha muddat', 'Срок поручения по письму'),
+  tk_n_task_ix_digest: L('Kelgen xatlar: kúnlik dizim', 'Incoming letters: daily list', 'Kiruvchi xatlar: kunlik ro‘yxat', 'Входящие письма: список дня'),
   tk_n_blog_review: L('Blogqa jańa jazba', 'New blog post to check', 'Blogga yangi maqola', 'Новая запись в блоге'),
   tk_n_blog_publish: L('Jazbańız jarıyalandı', 'Your post is published', 'Maqolangiz chop etildi', 'Ваша запись опубликована'),
   tk_n_blog_return: L('Jazba qaytarıldı', 'Post returned', 'Maqola qaytarildi', 'Запись возвращена'),
