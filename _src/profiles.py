@@ -71,6 +71,7 @@ PROFILES = [
    ("Multilevel B2 sertifikatı", "Multilevel B2 certificate", "Multilevel B2 sertifikati", "Сертификат Multilevel B2")]),
  # 4 Amanbaeva Quralay
  dict(edu=[(2025, "nspi", "ba")], spec="foreign_eng", train=None, ach=[
+   ("Britaniya Keńesiniń «Mektep chempionları» joybarı (6-basqısh) seminarınıń qatnasıwshısı, Tashkent (2026)", "Participant of the British Council “School Champions” project workshop (stage 6), Tashkent (2026)", "Britaniya Kengashining «Maktab chempionlari» loyihasi (6-bosqich) seminari ishtirokchisi, Toshkent (2026)", "Участница семинара проекта Британского Совета «Школьные чемпионы» (6-й этап), Ташкент (2026)"), 
    ("«Classroom management structures» maqalası «Лучшие интеллектуальные исследования» jurnalında jarıq kórdi (2025)", "Article “Classroom management structures” published in the journal «Лучшие интеллектуальные исследования» (2025)", "«Classroom management structures» maqolasi «Лучшие интеллектуальные исследования» jurnalida chop etilgan (2025)", "Статья «Classroom management structures» опубликована в журнале «Лучшие интеллектуальные исследования» (2025)"),
    ("Milliy B2 hám xalıqaralıq EF SET B2 sertifikatları", "National B2 and international EF SET B2 certificates", "Milliy B2 va xalqaro EF SET B2 sertifikatlari", "Национальный B2 и международный EF SET B2")]),
  # 5 Arzibaev Tolisbay
@@ -154,7 +155,8 @@ PROFILES = [
    ("«English Speaking Nation: Silk Road» konferenciyasınıń bayanatshısı (2023)", "Speaker at the “English Speaking Nation: Silk Road” conference (2023)", "«English Speaking Nation: Silk Road» konferensiyasi ma’ruzachisi (2023)", "Докладчик конференции «English Speaking Nation: Silk Road» (2023)"),
    ("Is tájiriybesi Qaraqalpaqstan kóleminde keń tarqatılǵan", "Teaching practice shared across Karakalpakstan as best practice", "Ish tajribasi Qoraqalpog‘iston miqyosida ommalashtirilgan", "Опыт работы распространён в масштабах Каракалпакстана")]),
  # 23 Nazbergenova Ziyada
- dict(edu=[(2010, "nspi", "ba")], spec="eng_lit", train=2022, ach=[EXCEL_RK,
+ dict(edu=[(2010, "nspi", "ba")], spec="eng_lit", train=2022, ach=[
+   ("Britaniya Keńesiniń «Mektep chempionları» joybarı (6-basqısh) seminarınıń qatnasıwshısı, Tashkent (2026)", "Participant of the British Council “School Champions” project workshop (stage 6), Tashkent (2026)", "Britaniya Kengashining «Maktab chempionlari» loyihasi (6-bosqich) seminari ishtirokchisi, Toshkent (2026)", "Участница семинара проекта Британского Совета «Школьные чемпионы» (6-й этап), Ташкент (2026)"), EXCEL_RK,
    ("2022-jılı American Councils ESN joybarında inglis tili muǵallimleriniń treneri", "Trainer of English teachers in the American Councils ESN project (2022)", "2022-yil American Councils ESN loyihasida ingliz tili o‘qituvchilari treneri", "Тренер учителей английского языка в проекте American Councils ESN (2022)"),
    ("TQUK Level 5 TEFL sertifikatı", "TQUK Level 5 TEFL certificate", "TQUK Level 5 TEFL sertifikati", "Сертификат TQUK Level 5 TEFL"),
    ("TESOL xalıqaralıq konferenciyasınıń qatnasıwshısı", "Participant of the international TESOL conference", "TESOL xalqaro konferensiyasi ishtirokchisi", "Участник международной конференции TESOL")]),
