@@ -93,7 +93,7 @@ for i in 1 2; do $P -d kq_test -f "$SQL/80-tests-english-term2.sql" >/dev/null |
 $P -d kq_test -c "create table if not exists public.telegram_links (profile_id uuid primary key, chat_id bigint not null unique, username text, linked_at timestamptz not null default now())" >/dev/null
 for i in 1 2; do $P -d kq_test -f "$SQL/82-absence.sql" >/dev/null || { echo "FAILED in 82-absence.sql (run $i)"; exit 1; }; done
 echo "SQL files: all ran (06+ twice) without errors"
-for f in "$HERE"/rls/*.sql; do case "$(basename "$f")" in 45-letters*|51-letters*|53-*|54-*|56-*|57-*|58-*|62-*|63-*|93-*|94-*|95-*|96-*|100-*|101-*|102-*|103-*|104-*|105-*|106-*|109-*|147-*|149-*) continue;; esac; $P -d kq_test -At -f "$f" 2>&1 | grep -E "PASS|FAIL|ERROR" | sed "s/^.*\(PASS\|FAIL\|ERROR\)/\1/"; done
+for f in "$HERE"/rls/*.sql; do case "$(basename "$f")" in 45-letters*|51-letters*|53-*|54-*|56-*|57-*|58-*|62-*|63-*|93-*|94-*|95-*|96-*|100-*|101-*|102-*|103-*|104-*|105-*|106-*|109-*|147-*|149-*|179-*) continue;; esac; $P -d kq_test -At -f "$f" 2>&1 | grep -E "PASS|FAIL|ERROR" | sed "s/^.*\(PASS\|FAIL\|ERROR\)/\1/"; done
 # 93 (student portfolio) needs 06, 42, 64, the notifications table and hand-made tables (stand-ins below): on its own copy
 $P -d postgres -c "drop database if exists kq_port" -c "create database kq_port template kq_test" >/dev/null
 $P -d kq_port -c "create table if not exists public.files (id uuid primary key default gen_random_uuid(), visibility text not null, key text not null, name text not null, mime text not null, size bigint, purpose text not null, status text not null, owner_id uuid not null, created_at timestamptz not null default now())" \
@@ -174,6 +174,11 @@ $P -d kq_letters -At -f "$HERE/rls/107-orders-access.sql" 2>&1 | grep -E "PASS|F
 $P -d kq_letters -c "create table if not exists public.staff_records (eduerp_person_id bigint primary key, teacher_slug text, full_name text not null, positions jsonb, birth_date date)" -c "alter table public.students add column if not exists father_name text" >/dev/null
 for i in 1 2; do $P -d kq_letters -f "$SQL/109-spravka.sql" >/dev/null || { echo "FAILED in 109-spravka.sql (run $i)"; exit 1; }; done
 $P -d kq_letters -At -f "$HERE/rls/109-spravka.sql" 2>&1 | grep -E "PASS|FAIL|ERROR" | sed "s/^.*\(PASS\|FAIL\|ERROR\)/\1/"
+# 179 (incoming letters) needs 107 (who may), 14 (teachers) and 20 (notifications); ec_price of 174 is a stand-in when missing
+$P -d kq_letters -c "do \$\$ begin if to_regprocedure('public.ec_price(text)') is null then execute 'create function public.ec_price(p text) returns jsonb language sql immutable as \$f\$ select ''{\"in\": 2, \"out\": 10}''::jsonb \$f\$'; end if; end \$\$" >/dev/null
+for i in 1 2; do $P -d kq_letters -f "$SQL/179-inbox-letters.sql" >/dev/null || { echo "FAILED in 179-inbox-letters.sql (run $i)"; exit 1; }; done
+$P -d kq_letters -At -f "$HERE/rls/107-orders-access.sql" 2>&1 | grep -E "FAIL|ERROR" | sed "s/^/after 179: /"
+$P -d kq_letters -At -f "$HERE/rls/179-inbox-letters.sql" 2>&1 | grep -E "PASS|FAIL|ERROR" | sed "s/^.*\(PASS\|FAIL\|ERROR\)/\1/"
 # 56 (registration: name from the class list, Google finish) needs 10 and 13: on its own copy (made after the rls tests: they add test_ok)
 $P -d postgres -c "drop database if exists kq_reg" -c "create database kq_reg template kq_test" >/dev/null
 $P -d kq_reg -f "$SQL/10-auto-approve-students.sql" >/dev/null && $P -d kq_reg -f "$SQL/13-link-student-accounts.sql" >/dev/null || { echo "FAILED loading 10/13 for 55"; exit 1; }

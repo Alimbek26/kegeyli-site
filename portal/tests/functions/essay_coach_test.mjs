@@ -11,12 +11,15 @@ const dir = mkdtempSync(join(tmpdir(), 'essay-')), file = join(dir, 'fn.ts');
 writeFileSync(file, src);
 
 let umBegin = { data: { id: 4, model: 'claude-haiku-5-5', facts: { grade: 11, certificates: [{ type: 'IELTS (Academic)', result: '6.5' }], averages: [], applications: [{ id: 21, university: 'Test Uni' }, { id: 22, university: 'Other Uni' }] } }, error: null };
+let ixBegin = { data: { id: 11, model: 'claude-sonnet-5-5', today: '2026-12-21' }, error: null };
 let rdBegin = { data: { id: 7, model: 'claude-sonnet-5-5', facts: { period_from: '2026-09-01', grade11: { pupils: 30 }, classes: [{ class: '10-A', pupils: 20 }] } }, error: null };
 let handler, begin = { data: { id: 9, model: 'claude-haiku-5-5', uni: 'Test University · CS' }, error: null }, finished = [], calls = [], reply = null;
 const ENV = { SUPABASE_URL: 'https://x.supabase.co', SUPABASE_SERVICE_ROLE_KEY: 'srv', SUPABASE_ANON_KEY: 'anon', ANTHROPIC_API_KEY: 'k' };
 globalThis.Deno = { env: { get: (k) => ENV[k] }, serve: (f) => { handler = f; } };
 globalThis.__client = (url, key, opt) => ({ rpc: async (fn, a) => {
   if (fn === 'ec_begin') { calls.push({ fn, key, auth: opt?.global?.headers?.Authorization, a }); return begin; }
+  if (fn === 'ix_read_begin') { calls.push({ fn, key, a }); return ixBegin; }
+  if (fn === 'ix_read_finish') { finished.push(a); return { data: { ok: true }, error: null }; }
   if (fn === 'rd_begin') { calls.push({ fn, key, a }); return rdBegin; }
   if (fn === 'rd_finish') { finished.push(a); return { data: { ok: true }, error: null }; }
   if (fn === 'um_begin') { calls.push({ fn, key, a }); return umBegin; }
@@ -109,4 +112,31 @@ rdBegin = { data: null, error: { message: 'no test' } }; sent.length = 0;
 r = await handler(req({ action: 'report', kind: 'qx' })); j = await r.json();
 ok(r.status === 400 && j.reason === 'no test' && sent.length === 0, 'no test → no Claude call');
 
-console.log(bad ? `${bad} FAILED` : 'PASS  essay-coach function: essays + university match + report drafts, rights, limits, errors'); process.exit(bad ? 1 : 0);
+// ---- incoming letters (sql/179) ----
+const IXR = { sender: 'Agentlik', sender_no: '№ 03-15-4354-son', sent_on: '2026-12-19', doc_code: 'TB0000', title: 'Qishki ta\'til', kind: 'odd', urgent: 'yes',
+  due_on: '2026-13-40', summary: { kaa: 'Qısqa', uz: 'Qisqa', en: 'Short', xx: 'drop' },
+  dates: [{ d: '2026-12-21', to: '2027-01-17', what: 'Qısqı dem alıs' }, { d: 'soon', what: 'x' }],
+  refs: [{ no: '03-15/1-4321-son', action: 'cancel', what: 'choraklik' }, { no: '', action: 'cancel' }, { no: '128', action: 'odd' }],
+  tasks: [{ text: 'Muǵallimlerge xabar beriw', who: 'direktor orınbasarı', due_on: null }, { text: '' }], unclear: ['bet 2 jarım'] };
+const ci = M.cleanInbox('ok ' + JSON.stringify(IXR));
+ok(ci && ci.sender_no === '03-15-4354' && ci.kind === 'other' && ci.urgent === false && ci.due_on === null && !('xx' in ci.summary)
+  && ci.dates.length === 1 && ci.dates[0].to === '2027-01-17' && ci.refs.length === 2 && ci.refs[0].no === '03-15/1-4321' && ci.refs[0].action === 'cancel'
+  && ci.refs[1].action === 'refer' && ci.tasks.length === 1 && ci.unclear.length === 1, 'cleanInbox: numbers, kinds, dates, refs, tasks cleaned');
+ok(M.cleanInbox('{}') === null && M.cleanInbox('nope') === null, 'cleanInbox refuses');
+ok(/e'tiborsiz/.test(M.inboxSystem('kaa', '2026-12-21')) && /2026-12-21/.test(M.inboxSystem('kaa', '2026-12-21')) && /Uzbek/.test(M.inboxSystem('uz', '2026-12-21')), 'inbox system prompt');
+calls = []; finished = []; sent.length = 0;
+reply = () => new Response(JSON.stringify({ content: [{ type: 'text', text: JSON.stringify(IXR) }], usage: { input_tokens: 3000, output_tokens: 800 } }), { status: 200 });
+r = await handler(req({ action: 'inbox', lang: 'kaa', pages: [{ type: 'image/jpeg', data: 'AAAA' }, { type: 'application/pdf', data: 'BBBB' }, { type: 'text/html', data: 'CCCC' }] })); j = await r.json();
+ok(r.status === 200 && j.ok && j.result.sender === 'Agentlik', 'inbox answers');
+ok(calls[0].fn === 'ix_read_begin' && calls[0].key === 'anon' && calls[0].a.p_pages === 2, 'ix_read_begin as the user, only allowed page types count');
+const cont = sent[0].body.messages[0].content;
+ok(cont[0].type === 'image' && cont[0].source.media_type === 'image/jpeg' && cont[1].type === 'document' && cont[2].type === 'text' && /2026-12-21/.test(sent[0].body.system), 'pages sent as image + PDF');
+ok(finished[0].p_id === 11 && finished[0].p_ok === true && finished[0].p_in === 3000 && !('p_result' in finished[0]), 'only the cost is kept');
+sent.length = 0;
+r = await handler(req({ action: 'inbox', pages: [] })); j = await r.json();
+ok(r.status === 400 && j.reason === 'bad pages' && sent.length === 0, 'no pages → no Claude call');
+ixBegin = { data: null, error: { message: 'day limit' } };
+r = await handler(req({ action: 'inbox', pages: [{ type: 'image/png', data: 'AAAA' }] })); j = await r.json();
+ok(r.status === 400 && j.reason === 'day limit' && sent.length === 0, 'day limit → no Claude call');
+
+console.log(bad ? `${bad} FAILED` : 'PASS  essay-coach function: essays + university match + report drafts + incoming letters, rights, limits, errors'); process.exit(bad ? 1 : 0);
