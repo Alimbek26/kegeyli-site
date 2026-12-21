@@ -737,3 +737,40 @@ Object.assign(TR, {
   qb_xs_go: L('Qalǵan {n} sheshimdi soraw', 'Ask for the other {n}', 'Qolgan {n} ta yechimni so‘rash', 'Запросить остальные {n}'),
   qb_xs_queued: L('Navbetke qoyıldı', 'Queued', 'Navbatga qo‘yildi', 'Поставлено в очередь'),
 });
+
+// "Add work" helper (bank-ai-addq.js, AQX)
+Object.assign(TR, {
+  qb_aq_s_ready: L('modeli bar, islewge tayar', 'has the model, ready', 'modeli bor, ishlashga tayyor', 'модель есть, готов'),
+  qb_aq_s_off: L('modeli bar, biraq kompyuter óshik', 'has the model, but the computer is off', 'modeli bor, lekin kompyuter o‘chiq', 'модель есть, но компьютер выключен'),
+  qb_aq_s_paused: L('modeli bar, biraq toqtatılǵan', 'has the model, but it is paused', 'modeli bor, lekin to‘xtatilgan', 'модель есть, но на паузе'),
+  qb_aq_s_noollama: L('Ollama óshik', 'Ollama is off', 'Ollama o‘chiq', 'Ollama выключена'),
+  qb_aq_s_missing: L('bul model joq', 'does not have this model', 'bu model yo‘q', 'этой модели нет'),
+  qb_aq_s_pulling: L('model júklenip atır…', 'downloading the model…', 'model yuklanmoqda…', 'модель загружается…'),
+  qb_aq_w_off: L('kompyuter qosılǵanda júklenedi', 'it downloads when the computer is on', 'kompyuter yoqilganda yuklanadi', 'загрузится, когда компьютер включат'),
+  qb_aq_w_paused: L('toqtatılǵan', 'paused', 'to‘xtatilgan', 'на паузе'),
+  qb_aq_w_noollama: L('Ollama óshik', 'Ollama is off', 'Ollama o‘chiq', 'Ollama выключена'),
+  qb_aq_install: L('Ornatıw', 'Install', 'O‘rnatish', 'Установить'),
+  qb_aq_pull_ok: L('{w} kompyuterine {m} júklew buyrıǵı jiberildi. Bir neshe minuttan soń dizimde shıǵadı.', 'Told {w} to download {m}. It appears in the list in a few minutes.', '{w} kompyuteriga {m} ni yuklash buyrug‘i yuborildi. Bir necha daqiqadan so‘ng ro‘yxatda chiqadi.', '{w}: отправлена команда загрузить {m}. Через несколько минут модель появится в списке.'),
+  qb_aq_none: L('Házir hesh bir kompyuterde model joq.', 'No computer has a model right now.', 'Hozir hech bir kompyuterda model yo‘q.', 'Сейчас ни на одном компьютере нет модели.'),
+  qb_aq_none_how: L('Model atın jazıń (mısalı qwen3.5:9b): kompyuter qasında «Ornatıw» túymesi shıǵadı.', 'Type a model name (for example qwen3.5:9b): an "Install" button appears next to each computer.', 'Model nomini yozing (masalan qwen3.5:9b): har bir kompyuter yonida «O‘rnatish» tugmasi chiqadi.', 'Введите имя модели (например qwen3.5:9b): у каждого компьютера появится кнопка «Установить».'),
+  qb_aq_e_off: L('kompyuter óshik yamasa baylanıs joq', 'the computer is off or not connected', 'kompyuter o‘chiq yoki aloqa yo‘q', 'компьютер выключен или без связи'),
+  qb_aq_e_noollama: L('Ollama óshik: onı iske túsiriń', 'Ollama is off: start it', 'Ollama o‘chiq: uni ishga tushiring', 'Ollama выключена: запустите её'),
+  qb_aq_e_nomodels: L('Ollama isleydi, biraq model ornatılmaǵan', 'Ollama runs, but no model is installed', 'Ollama ishlaydi, lekin model o‘rnatilmagan', 'Ollama работает, но модель не установлена'),
+  qb_aq_e_paused: L('toqtatılǵan: dawam ettiriń', 'paused: resume it', 'to‘xtatilgan: davom ettiring', 'на паузе: возобновите'),
+  qb_aq_nobody: L('Bul model hesh bir kompyuterde joq: jumıs gezekte kútip turadı. Joqarıdaǵı «Ornatıw» túymesin basıń.', 'No computer has this model: the job would only wait. Press "Install" above.', 'Bu model hech bir kompyuterda yo‘q: ish navbatda kutib turadi. Yuqoridagi «O‘rnatish» tugmasini bosing.', 'Ни у одного компьютера нет этой модели: задание будет только ждать. Нажмите «Установить» выше.'),
+  qb_aq_wait: L('Bul modeli bar kompyuterler házir islemeydi: olar qosılǵansha jumıs kútedi.', 'The computers with this model are not working now: the job waits until one is on.', 'Bu modeli bor kompyuterlar hozir ishlamayapti: ulardan biri yoqilguncha ish kutadi.', 'Компьютеры с этой моделью сейчас не работают: задание подождёт, пока один не включится.'),
+  qb_aq_t: L('{n} soraw: shama menen {d} ({w})', '{n} questions: about {d} ({w})', '{n} ta savol: taxminan {d} ({w})', '{n} вопросов: примерно {d} ({w})'),
+  qb_aq_t_off: L('{n} soraw: {w} qosılǵannan soń shama menen {d}', '{n} questions: about {d} once {w} is on', '{n} ta savol: {w} yoqilgach taxminan {d}', '{n} вопросов: примерно {d}, когда {w} включат'),
+  qb_aq_t_unknown: L('{n} soraw. Tezlik ele ólshenbegen: birinshi sorawlardan soń belgili boladı.', '{n} questions. Speed not measured yet: it will be known after the first questions.', '{n} ta savol. Tezlik hali o‘lchanmagan: birinchi savollardan so‘ng ma’lum bo‘ladi.', '{n} вопросов. Скорость ещё не измерена: станет ясно после первых вопросов.'),
+  qb_aq_ahead: L('(gezekte aldınnan {n} jumıs bar)', '({n} jobs already ahead in the queue)', '(navbatda oldindan {n} ta ish bor)', '(в очереди впереди уже {n} заданий)'),
+  qb_aq_hm: L('{h} saat {m} minut', '{h} h {m} min', '{h} soat {m} daqiqa', '{h} ч {m} мин'),
+  qb_aq_m: L('{m} minut', '{m} min', '{m} daqiqa', '{m} мин'),
+});
+// own tabs for the chat and the Claude API work (bank-ai.js viewAiChat / viewAiClaude)
+Object.assign(TR, {
+  qb_tab_chat: L('JI menen sóylesiw', 'AI chat', 'SI bilan suhbat', 'Чат с ИИ'),
+  qb_tab_claude: L('Claude API', 'Claude API', 'Claude API', 'Claude API'),
+  qb_tab_chat_p: L('Mekteptiń óz kompyuterlerindegi model menen sóylesiw. Bul tegin: Claude API isletilmeydi.', 'Talk to the model on the school\'s own computers. It is free: the Claude API is not used.', 'Maktabning o‘z kompyuterlaridagi model bilan suhbat. Bu bepul: Claude API ishlatilmaydi.', 'Разговор с моделью на компьютерах школы. Это бесплатно: Claude API не используется.'),
+  qb_tab_claude_p: L('Claude API arqalı islenetuǵın jumıslar. Bul jumıslar tólewli: hár biri belgilengen shekke jetkende toqtaydı.', 'Work done through the Claude API. It costs money: each job stops at its spending limit.', 'Claude API orqali bajariladigan ishlar. Bu ishlar pullik: har biri belgilangan chegaraga yetganda to‘xtaydi.', 'Работа через Claude API. Она платная: каждая работа останавливается на своём лимите расходов.'),
+});
+

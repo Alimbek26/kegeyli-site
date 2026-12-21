@@ -1,4 +1,4 @@
-"""'Difficulty by Claude' card on bank.html#ai (bank-ai-claude.js, sql/172 + 173) in headless Chrome with invented numbers.
+"""'Difficulty by Claude' card on bank.html#claude (bank-ai-claude.js, sql/172 + 173) in headless Chrome with invented numbers.
 Admin: tiles, progress, level mix, subjects, recent batches, the start dialog (subjects, how many, model, limit, live estimate,
 limit checks) → qb_rcl_start; stop; cancel running (asks first); refresh; the card keeps its element over a redraw of the tab;
 a failed last send and a reached limit are shown. A subject teacher never sees the card. 4 languages, 360 px and 1280 px,
@@ -49,7 +49,7 @@ def open_page(br, lang, role, width, state='idle'):
     p = ctx.new_page(); errs = []
     p.on('pageerror', lambda e: errs.append(str(e)))
     p.on('console', lambda m: m.type == 'error' and 'net::ERR' not in m.text and '404' not in m.text and errs.append(m.text))
-    p.goto(BASE + 'bank.html#ai'); p.wait_for_timeout(900)
+    p.goto(BASE + 'bank.html#claude'); p.wait_for_timeout(900)
     return ctx, p, errs
 def check(p, errs, label):
     if errs: problems.append(f'{label}: JS error {errs}')
@@ -103,7 +103,7 @@ with sync_playwright() as pw:
             expect(p.locator('#aclCard .qb-acl-pill.run').count() == 1, f'{L}: running pill')
             expect('boom' in card.inner_text() and p.locator('#aclCard .qb-acl-warn b').count() == 0, f'{L}: failed send not shown / not escaped')
             el = p.evaluate_handle("document.getElementById('aclCard')")
-            p.evaluate('viewAi()'); p.wait_for_timeout(500)
+            p.evaluate('viewAiClaude()'); p.wait_for_timeout(500)
             expect(p.evaluate('e => e === document.getElementById("aclCard") && e.isConnected', el), f'{L}: card element not kept over a redraw')
             js_click(p, '#aclCard [data-acl=stop]'); p.wait_for_timeout(250)
             expect(calls(p, 'qb_rcl_stop')[-1:] == [{'p_cancel': False}], f'{L}: stop')

@@ -1,4 +1,4 @@
-// Chat with the school's own model (bank.html#ai, admins only; sql/164, bridge 2.8+). Loaded AFTER bank-ai.js, BEFORE bank.js; uses their helpers
+// Chat with the school's own model (bank.html#chat, own tab since 21 Dec 2026, admins only; sql/164, bridge 2.8+). Loaded AFTER bank-ai.js, BEFORE bank.js; uses their helpers
 // ($, rpc, esc, t, ask, toast, errText, icon, AI). The card is ONE element made once and moved into #achSlot after every redraw of the tab,
 // so the 30-second refresh never wipes what is being typed. Open/closed in localStorage kq-ai-chat, model + thinking in kq-ai-chat-m.
 // The page asks qb_ai_chat_list every 1.2 s while an answer is being written, every 5 s otherwise, and only while the card is open
@@ -145,9 +145,9 @@ const ACH = {
       else if (a.k === 'check_cancel') { for (const q of Q) await rpc('qb_ai_cancel', { p_model: q.model }); }
       else if (a.k === 'retry_none') { for (const mm of (Q.length ? Q.map(q => q.model) : [m]).filter(Boolean)) await rpc('qb_ai_retry', { p_kind: 'none', p_model: mm, p_max_tokens: 20000 }); }
       else if (a.k === 'pause' || a.k === 'resume') await rpc('qb_ai_worker_set', { p_name: a.w, p_paused: a.k === 'pause', p_settings: null });
-      else if (a.k === 'open') { AI.kind = a.l; await viewAi(); const L = $('aiList'); if (L) L.scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
+      else if (a.k === 'open') { AI.kind = a.l; if (location.hash !== '#ai') { location.hash = '#ai'; return; } await viewAi(); const L = $('aiList'); if (L) L.scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
       const d = ACH.done(); d.add(a.key); try { localStorage.setItem('kq-ai-chat-done', JSON.stringify([...d].slice(-300))); } catch (e) {}
-      toast(msg); ACH.draw(); viewAi().catch(() => {});
+      toast(msg); ACH.draw(); rpc('qb_ai_overview').then(o => { AI.o = o; ACH.head(); }).catch(() => {});   // the chat has its own tab #chat since 21 Dec 2026
     } catch (e) { b.disabled = false; toast(typeof e === 'string' ? e : errText(e), 'err'); }
   },
   async showQ(id) {

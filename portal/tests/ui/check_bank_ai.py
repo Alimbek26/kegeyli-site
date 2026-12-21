@@ -127,7 +127,7 @@ with sync_playwright() as pw:
         for width in (360, 1280):
             L = f'{lang} {width}'
             ctx, p, errs = open_page(br, lang, 'admin', width); check(p, errs, f'overview {L}')
-            expect(p.locator('#tabs a').count() == 7 and p.locator('#tabs a.on').get_attribute('href') == '#ai', f'{L}: tabs for an admin')
+            expect(p.locator('#tabs a').count() == 9 and p.locator('#tabs a.on').get_attribute('href') == '#ai', f'{L}: tabs for an admin')
             expect(p.locator('.qb-ai-m').count() == 3 and p.locator('.qb-ai-dot.online').count() == 1 and p.locator('.qb-ai-dot.enrol').count() == 1, f'{L}: computers / states (switched-off one hidden)')
             expect(p.locator('.qb-ai-dot.sleep').count() == 1 and not p.locator('[data-w="iphone"] [data-wa=model]').count() and p.locator('[data-w="laptop-a"] [data-wa=model]').count() == 1, f'{L}: the phone is "asleep", not offline, and has no model button')
             ph = p.locator('.qb-ai-m:has([data-w="iphone"])')
@@ -239,10 +239,22 @@ with sync_playwright() as pw:
             # queue
             js_click(p, '#aiAddQ'); p.wait_for_timeout(200); check(p, errs, f'queue dialog {L}')
             expect(p.locator('dialog.qb-dlg input[name=sj]').count() == 2, f'{L}: subjects in the queue dialog')
+            # Add-work helper (bank-ai-addq.js): who has the model, install, time estimate; a model nobody has gets a warning
+            p.wait_for_timeout(300)
+            box = p.inner_text('dialog.qb-dlg .qb-aq')
+            expect(p.locator('dialog.qb-dlg .qb-aq-r.ready').count() == 1 and 'laptop-a' in box and 'iphone' not in box and p.locator('dialog.qb-dlg .qb-aq-t').count() == 1, f'{L}: model helper {box!r}')
+            js_click(p, 'dialog.qb-dlg [data-aq-pull="school-pc"]'); p.wait_for_timeout(250)
+            expect(calls(p, 'qb_ai_command')[-1:] == [{'p_worker': 'school-pc', 'p_cmd': 'pull', 'p_arg': 'sample-model:9b'}] and p.locator('dialog.qb-dlg .qb-aq-r.pulling').count() == 1, f'{L}: install from the dialog {calls(p, "qb_ai_command")[-1:]}')
+            p.fill('dialog.qb-dlg input[name=model]', 'new-model:1b'); p.wait_for_timeout(300)
+            expect(p.locator('dialog.qb-dlg .qb-aq-warn').count() == 1 and p.locator('dialog.qb-dlg [data-aq-pull]').count() == 2, f'{L}: nobody has the model')
+            p.fill('dialog.qb-dlg input[name=model]', 'sample-model:9b'); p.wait_for_timeout(300)
+            p.locator('dialog.qb-dlg').screenshot(path=f'{OUT}/addq-{lang}-{width}.png')
             p.check('dialog.qb-dlg input[name=sj][value=fiz]'); p.select_option('dialog.qb-dlg select[name=st]', 'both'); p.fill('dialog.qb-dlg input[name=n]', '500'); dlg_ok(p)
             expect(calls(p, 'qb_ai_queue')[-1:] == [{'p_model': 'sample-model:9b', 'p_subjects': ['ma', 'fiz'], 'p_status': ['ok', 'draft'], 'p_lang': None, 'p_limit': 500, 'p_max_tokens': 12000, 'p_redo': False}], f'{L}: queue {calls(p, "qb_ai_queue")[-1:]}')
-            # chat with the local AI: survives the tab redraw, sends model + thinking, escapes the answer, clears after asking
-            expect(p.locator('#achCard').count() == 1, f'{L}: chat card')
+            # chat with the local AI has its own tab #chat (21 Dec 2026): not on the AI tab any more
+            expect(p.locator('#achCard, #aclCard').count() == 0, f'{L}: chat or Claude card still on the AI tab')
+            p.evaluate("location.hash = '#chat'"); p.wait_for_timeout(700)
+            expect(p.locator('#achCard').count() == 1 and p.locator('#achCard').evaluate('e => e.open') and p.locator('#tabs a[href="#chat"].on').count() == 1, f'{L}: chat tab')
             p.fill('#achT', 'Salem, qalaysań?'); p.check('#achTh'); p.press('#achT', 'Enter'); p.wait_for_timeout(600)
             sent = calls(p, 'qb_ai_chat_send')
             expect(sent[-1:] and sent[-1]['p_text'] == 'Salem, qalaysań?' and sent[-1]['p_think'] is True and sent[-1]['p_model'], f'{L}: chat send {sent[-1:]}')
@@ -258,11 +270,11 @@ with sync_playwright() as pw:
             expect(calls(p, 'qb_set')[-1:] == [{'p_ids': [4021], 'p_status': 'ok'}] and p.locator('dialog.qb-ach-qd').count() == 0, f'{L}: approve from the window {calls(p, "qb_set")[-1:]}')
             n0 = len(calls(p, 'qb_ai_chat_send')); js_click(p, '[data-quick="0"]'); p.wait_for_timeout(400)
             expect(len(calls(p, 'qb_ai_chat_send')) == n0 + 1, f'{L}: quick question sent')
-            p.fill('#achT', 'half-written'); p.evaluate('viewAi()'); p.wait_for_timeout(500)
+            p.fill('#achT', 'half-written'); p.evaluate('viewAiChat()'); p.wait_for_timeout(500)
             expect(p.input_value('#achT') == 'half-written' and p.locator('#achCard').count() == 1, f'{L}: chat kept over a redraw')
             js_click(p, '#achClr'); p.wait_for_timeout(200); js_click(p, 'dialog.ask button[value="1"]'); p.wait_for_timeout(300)
             expect(calls(p, 'qb_ai_chat_clear') and p.locator('.qb-ach-m').count() == 0, f'{L}: chat cleared')
-            p.fill('#achT', ''); p.evaluate('window.__TAGON = false; viewAi()'); p.wait_for_timeout(400)
+            p.fill('#achT', ''); p.evaluate("window.__TAGON = false; location.hash = '#ai'"); p.wait_for_timeout(700)
             # topic tagging lives in the same queue card and the same "Add work" dialog
             expect(p.locator('.qb-ai-tagq').count() == 1 and '60 / 300' in p.inner_text('.qb-ai-tagq'), f'{L}: tagging row in the queue')
             js_click(p, '#aiTagOn'); p.wait_for_timeout(250)
@@ -283,6 +295,7 @@ with sync_playwright() as pw:
             expect(calls(p, 'qb_rate_pause')[-1:] == [{'p_on': True}], f'{L}: rating on from the AI tab')
             js_click(p, '#aiRateClr'); p.wait_for_timeout(200); js_click(p, 'dialog.ask button[value="1"]'); p.wait_for_timeout(250)
             expect(calls(p, 'qb_rate_clear') == [{}], f'{L}: clear the rating queue')
+            p.evaluate("localStorage.removeItem('qb-aq-last')")   # the last choices come back (bank-ai-addq.js); start clean here
             js_click(p, '#aiAddQ'); p.wait_for_timeout(200)
             p.check('dialog.qb-dlg input[name=kind][value=rate]'); p.wait_for_timeout(100)
             expect(p.locator('dialog.qb-dlg .qb-ai-only-raten').is_visible() and p.locator('dialog.qb-dlg .qb-ai-only-tagn').is_hidden() and p.locator('dialog.qb-dlg .qb-ai-only-check').first.is_hidden(), f'{L}: rate fields shown')
