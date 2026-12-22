@@ -1929,7 +1929,7 @@ def home_body(lang, t, i, up):
   </div>
 </section>
 {HPL.CSS}{GRV.CSS}{HPL.adm_steps(lang, i, "admission/")}
-{HPL.who(lang, i, lambda k: k)}
+{HPL.who(lang, i, lambda k: up + k if k == "portal/" else k)}
 {NYR.band(lang, i)}{HBD.band(lang, i, up)}{SBD.today_band(lang, i, up, "")}
 {HPL.happen(i, [ANN.home(LI[lang], lambda k: k), home_news(i, lang, up, t['nav'][3]), UPC.home_band(lang, CAL.SUB, "admission/")])}
 
