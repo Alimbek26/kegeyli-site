@@ -2149,6 +2149,9 @@ with open(os.path.join(ROOT, "absence", "roster.json"), "w", encoding="utf-8") a
     json.dump({c: [r["n"] for r in KG.roster(c)] for c in KG.CLASSES}, _f, ensure_ascii=False, separators=(",", ":"))
 import slim as _slim
 _n, _b, _a, _js, _ic = _slim.run(ROOT)
+import homecss as _HC   # after slim.py: it reads the finished home pages and their shared scripts
+_hcf, _hcn = _HC.run(ROOT, STYLE_MIN, CSS_FILE, [os.path.join(ROOT, path(l), "index.html") for l in ORDER])
+print(f"home page stylesheet: {_hcf} {_hcn // 1024} KB instead of {len(STYLE_MIN.encode()) // 1024} KB")
 for _k, _l in enumerate(WN.LANGS):
     _fp = os.path.join(ROOT, WN.LP[_k] + WN.SUB, "feed.xml")
     os.makedirs(os.path.dirname(_fp), exist_ok=True)
