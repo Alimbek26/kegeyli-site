@@ -2,6 +2,12 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-22 (81): The lesson bar and the bell timer know the school holidays (no SQL)
+- On 22 December, in the winter holiday, the bar at the top of every page still counted down to lesson 1. It only knew the bells and the weekday.
+- `CAL.closed()` in `_src/schoolcal.py` gives the holidays (`BREAKS`) and days off (`DAYS_OFF`) to `_src/bell.py`. The bar now says "Winter holiday · lessons from 18 January" in 4 languages and opens the school calendar. An announcement with bar=True still goes first. The bell timer on the timetable page counts to the real next lesson, also on the Friday before a holiday. For the summer no return date is shown (the next school year is not in the calendar).
+- New test `portal/tests/ui/check_bell_site.py` (needs a build): 15 dates.
+- How to check: until 17 January open any page: the bar shows the holiday; kegeyliqm.uz/timetable/ shows the days left until 18 January. On 18 January from 8:30 the bar counts down to lesson 1 again.
+
 ## 2026-12-22 (80): Teacher card on the en/uz/ru home pages opens the portal (no SQL)
 - The "Teacher: sign in to the portal" card pointed to /en/portal/, /uz/portal/ and /ru/portal/, which do not exist (page not found). The portal is one page for all languages: the card now opens /portal/. Karakalpak was right already.
 - `_src/build.py`: the address given to `HPL.who()`.

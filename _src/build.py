@@ -537,7 +537,7 @@ def tt_body(lang, i):
     picker = "".join(f'<div class="grade"><span>{g}</span>' + "".join(
         f'<button type="button" class="cl" data-c="{c}">{c}</button>' for c in cs) + "</div>" for g, cs in grades.items())
     return f"""<div class="printhead"><img src="{{UP}}logo.png" alt=""><div><b>{T[lang]['brand']}</b><span>{TT_TXT['title'][i]} · {TT_TXT['upd'][i].format(d=TT['date'])}</span></div></div>
-{BL.html(i, BELLS, {k: [v[i], v[4]] for k, v in TT_SUBJ.items()}, "#pickh")}
+{BL.html(i, BELLS, {k: [v[i], v[4]] for k, v in TT_SUBJ.items()}, "#pickh", CAL.closed(i))}
 <section class="ttchg card" id="ttchg" hidden aria-live="polite"></section>
 <div class="ttwrap" data-pdf="{{UP}}pdf/{lang}/">
   <div class="ttside"><div class="ttclock card" hidden><span class="ckic"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><div><small>{TT_TXT['clock'][i]}</small><b id="clk">--:--</b></div><p id="status"></p><div class="pbar"><i id="barfill"></i></div></div>
@@ -1733,7 +1733,7 @@ screen.colorDepth:screen.pixelDepth))+";u"+escape(document.URL)+
     document.addEventListener('click',function(e){{if(!e.target.closest('.ng'))close()}});document.addEventListener('keydown',function(e){{if(e.key==='Escape')close()}})}})();</script>
     <script>{HDCUT}</script>
   </div>
-  {BL.strip(LI[lang], BELLS, href(lang, sub, lang, 'timetable/') + '#bellh', ANN.bar_items(LI[lang], lambda k: href(lang, sub, lang, k)))}
+  {BL.strip(LI[lang], BELLS, href(lang, sub, lang, 'timetable/') + '#bellh', ANN.bar_items(LI[lang], lambda k: href(lang, sub, lang, k)), CAL.closed(LI[lang]), href(lang, sub, lang, CAL.SUB))}
 </header>
 {SRCH.config(lang)}
 {KAI.config(lang)}
