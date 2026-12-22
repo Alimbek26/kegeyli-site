@@ -2,6 +2,11 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-22 (83): Photos of two maths teachers (no SQL)
+- Owner sent photos of Alpisbay Pirimbetov and Jenisbay Daurxanov; their pages only had initials.
+- `photos/teachers/pirimbetov-alpisbay*.jpg` and `davirxanov-jenisbay*.jpg` (portrait, square, small), cut like the other teachers' photos. "What's new" entry added.
+- How to check: kegeyliqm.uz/teachers/pirimbetov-alpisbay/ and kegeyliqm.uz/teachers/davirxanov-jenisbay/, and both cards on kegeyliqm.uz/teachers/.
+
 ## 2026-12-22 (82): Photo on the accountant's profile (no SQL)
 - Owner sent a photo of the accountant, Qabil Orazbaev; his page only had initials.
 - `photos/leaders/qabil-orazbaev-p.jpg` (3:4 portrait), `.jpg` (square) and `-s.jpg` (small), cut like the other leadership photos and made slightly brighter. The build picks them up by name, so there is no page code to change. "What's new" entry added.
