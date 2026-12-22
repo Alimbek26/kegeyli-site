@@ -2,6 +2,12 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-23 (86): One accent colour on the home page (no SQL)
+- Owner: the subject cards (blue, purple, teal, orange) and the achievement numbers (green, blue, purple, orange) had too many colours. The home page now uses amber only; everything else is navy, white and grey.
+- `_src/homeplus.py`, end of `CSS` (block "One accent on the home page"): quick-link icons, subject cards, achievements, teacher numbers, news cards and tags, "About" icons, questions, coming events, admission countdown, new certificates, blog card. On the light theme amber text is a darker amber (`--hpa`), because bright amber on white is hard to read.
+- Not changed: the header menu and footer (shared by all pages), other pages, the New Year block, photos, magazine covers, partner logos. An urgent announcement stays red on purpose.
+- How to check: kegeyliqm.uz (also /en/, /uz/, /ru/), light and dark with the sun/moon button: "Pánler" and "Jetiskenliklerimiz" show only amber.
+
 ## 2026-12-22 (85): Karakalpak partners heading is now "Birge islesiw" (no SQL)
 - Owner asked to change "Hámkarlarımız" to "Birge islesiw" in Karakalpak. English, Uzbek and Russian stay the same.
 - `_src/partners.py`: the first value of `H` (heading on the home page and title of the partners page).

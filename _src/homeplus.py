@@ -156,4 +156,27 @@ CSS = """<style>
 @media(max-width:760px){.hp-ct-g{grid-template-columns:1fr}.hp-map{height:180px}}
 .hp-asof{margin:10px 0 0;font-size:13px;opacity:.8}
 .hp-ab-sub{margin-top:28px}
+/* One accent on the home page (owner, 23 Dec 2026): amber only, the rest navy, white and grey. --hpa = amber as text
+   (dark amber on the light theme, where bright amber is hard to read), --hpt = pale amber behind icons.
+   The New Year block, photos, magazine covers and partner logos keep their own colours. */
+#main{--hpa:light-dark(#8a5a00,#f2b230);--hpt:light-dark(#fbf1d9,#2a2a1c);--teal:var(--hpa)}
+:root #main .hkick{color:var(--soft)}
+:root[data-theme=light] #main .hpf b{color:var(--ink)}
+#main .hbtns a{--tc:#0e1b24}
+#main .rsc{--rc:#f2b230!important}
+#main .sjc,#main .ncard{border-top:1px solid var(--line)!important}
+#main .sjc,#main .ncard,#main .mi,#main [style*="--mc"]{--mc:#f2b230!important}
+#main .sji{background:var(--hpt);color:var(--hpa)}#main .sjgo{background:var(--hpt);color:var(--hpa)}
+#main .mi,#main .ntag,#main .fchev{background:var(--hpt);color:var(--hpa)}
+#main .faqi[open] .fchev{background:#f2b230;color:#0e1b24}
+#main .nlink{color:var(--hpa)}#main .ncard time{color:var(--soft)}#main .nnew{background:#f2b230;color:#0e1b24}
+#main .tstats>div{background:#0e1b24;border:1px solid light-dark(#0e1b24,#22373f)}#main .tstats b{color:#f2b230}
+#main .cw-b{background:var(--hpt);color:var(--hpa)}#main .cw-t em{color:var(--soft)}
+#main .upev{--c:var(--hpa)!important}:root #main .upd{background:var(--hpt);color:var(--hpa)}:root #main .upk{color:var(--hpa)}#main .upgo{background:#f2b230;color:#0e1b24!important}
+#main .admcd{background:#0e1b24;border:1px solid light-dark(#0e1b24,#22373f)}#main .admcd .admbadge,#main .admcd .btn.p{background:#f2b230;color:#0e1b24;border-color:#f2b230}
+:root #main .hn-src a,:root #main .uphead a,:root #main .anhd a,:root #main .anmore,:root #main .hab .kick,:root #main .cw-all{color:var(--hpa)}:root #partners .pall{color:light-dark(#8a5a00,#f2b230)}
+#main .rsi{color:#f2b230}
+/* an urgent announcement stays red: there the colour is the message */
+#main .anitem:not([style*="#c62828"]){--ac:var(--hpa)!important}#main .anitem:not([style*="#c62828"]) .anic{background:var(--hpt);color:var(--hpa)}#main .anhd h2{color:var(--ink)}
+#main .bl-cat{background:var(--hpt);color:var(--hpa)}#main .bl-av{background:#0e1b24}
 </style>"""
