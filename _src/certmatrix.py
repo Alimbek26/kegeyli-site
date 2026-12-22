@@ -378,7 +378,7 @@ function progress(){
   var thisM=all.filter(function(c){return c.from.slice(0,7)===ym}).length,prevM=all.filter(function(c){return c.from.slice(0,7)===pm}).length;
   var first=all.reduce(function(a,c){return c.from<a?c.from:a},today).slice(0,4);
   var syl=sy+'/'+String(sy+1).slice(2);
-  $('cm-pk').innerHTML=[[thisY,fill(T.p_year,{y:syl}),fill(T.p_vs,{n:lastY})],[thisM,T.p_month,fill(T.p_prev,{n:prevM})],[all.length,T.p_all,fill(T.p_since,{y:first})]]
+  $('cm-pk').innerHTML=[[thisY,fill(T.p_year,{y:syl}),fill(T.p_vs,{n:lastY})],[thisM,T.p_month,fill(T.p_prev,{n:prevM})],[S.total||all.length,T.p_all,fill(T.p_since,{y:first})]]
     .map(function(x){return '<div class="cm-pkk"><b>'+x[0]+'</b><span>'+esc(x[1])+'</span><small>'+esc(x[2])+'</small></div>'}).join('');
   // monthly, last 24 months
   var ms=[];for(var i=23;i>=0;i--){var d=new Date(Y,Mo-1-i,1);ms.push(d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2))}
@@ -416,6 +416,8 @@ function load(){
   cmGet(D.sb[0]+'/rest/v1/rpc/cert_matrix',D.sb[1])
   .then(function(raw){
     S=C.build(raw);AT=raw.at;
+    // every certificate in the portal, also without an issue date or a column (Turkish): same as cert_count() on the home page
+    S.total=(raw.c||[]).length+(raw.h||[]).length;
     var seen={};D.classes.forEach(function(c){var d=D.dflt[c]||{};for(var k in d)d[k].forEach(function(s){seen[s]=1})});
     S.forEach(function(s){for(var k in s.tracks){if(s.tracks[k].teacher)seen[s.tracks[k].teacher]=1;if(s.tracks[k].helped)seen[s.tracks[k].helped]=1}});
     G=S.groups||[];G.forEach(function(g){if(g.teacher)seen[g.teacher]=1});TEACH=Object.keys(seen).sort(function(a,b){return tname(a).localeCompare(tname(b))});

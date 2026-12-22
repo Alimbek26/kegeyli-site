@@ -2,6 +2,11 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-22 (84): Certificates page shows the same total as the home page (no SQL)
+- The home page said 338 certificates, the certificates page said 250 "in total". Both read the portal, which holds 338. The certificates page left out 84 graduate certificates without an issue date and 4 Turkish-language ones (no column in the table).
+- `_src/certmatrix.py`: the "in total" card now counts every certificate from `cert_matrix()`. The monthly chart and the school-year numbers still use only certificates with an issue date.
+- How to check: kegeyliqm.uz/certificates/ -> "Nátiyjeler dinamikası": the third card shows the same number as the home page.
+
 ## 2026-12-22 (83): Photos of two maths teachers (no SQL)
 - Owner sent photos of Alpisbay Pirimbetov and Jenisbay Daurxanov; their pages only had initials.
 - `photos/teachers/pirimbetov-alpisbay*.jpg` and `davirxanov-jenisbay*.jpg` (portrait, square, small), cut like the other teachers' photos. "What's new" entry added.
