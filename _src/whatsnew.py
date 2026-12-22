@@ -20,6 +20,12 @@ DESC = L("Mektep saytındaǵı eń sońǵı jańalıqlar: jańa betler, jańalı
 
 # (date, link sub ("#search" opens the search), title x4, text x4)
 UPDATES = [
+ ("2026-12-22", "leadership/qabil-orazbaev/",
+  L("Buxgalterimiz Qabil Orazbaevtıń profilinde súwret", "Our accountant Qabil Orazbaev’s profile now has a photo", "Buxgalterimiz Qabil Orazbaevning profilida surat", "В профиле нашего бухгалтера Кабыла Оразбаева появилось фото"),
+  L("Mektep buxgalteriniń profilinde endi onıń portreti bar. Sol bette wazıypaları hám baylanıs maǵlıwmatları da kórsetilgen.",
+    "The school accountant’s profile now shows his portrait, next to his responsibilities and contact details.",
+    "Maktab buxgalterining profilida endi uning portreti bor. Shu sahifada vazifalari va aloqa ma’lumotlari ham ko‘rsatilgan.",
+    "В профиле школьного бухгалтера теперь есть его портрет, а также обязанности и контакты.")),
  ("2026-12-22", "#google-review",
   L("Bas bette: mektebimizdi Google’da bahalań", "Home page: rate our school on Google", "Bosh sahifada: maktabimizni Google’da baholang", "На главной: оцените нашу школу в Google"),
   L("Bas bettiń aqırında, kartanıń astında jańa bólim bar: «Pikir jazıw» túymesi Google’daǵı mektep betin ashadı. Kompyuterde QR kodtı telefon menen skanerlewge boladı.",
