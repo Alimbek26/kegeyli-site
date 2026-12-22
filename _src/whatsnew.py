@@ -20,6 +20,12 @@ DESC = L("Mektep saytındaǵı eń sońǵı jańalıqlar: jańa betler, jańalı
 
 # (date, link sub ("#search" opens the search), title x4, text x4)
 UPDATES = [
+ ("2026-12-22", "teachers/",
+  L("Eki matematika muǵalliminiń profilinde súwret", "Two maths teachers’ profiles now have photos", "Ikki matematika o‘qituvchisining profilida surat", "В профилях двух учителей математики появились фото"),
+  L("Alpisbay Pirimbetov hám Jenisbay Daurxanovtıń profillerinde endi olardıń portretleri bar.",
+    "The profiles of Alpisbay Pirimbetov and Jenisbay Daurxanov now show their portraits.",
+    "Alpisbay Pirimbetov va Jenisbay Daurxanovning profillarida endi ularning portretlari bor.",
+    "В профилях Алписбая Пиримбетова и Женисбая Даурханова теперь есть их портреты.")),
  ("2026-12-22", "leadership/qabil-orazbaev/",
   L("Buxgalterimiz Qabil Orazbaevtıń profilinde súwret", "Our accountant Qabil Orazbaev’s profile now has a photo", "Buxgalterimiz Qabil Orazbaevning profilida surat", "В профиле нашего бухгалтера Кабыла Оразбаева появилось фото"),
   L("Mektep buxgalteriniń profilinde endi onıń portreti bar. Sol bette wazıypaları hám baylanıs maǵlıwmatları da kórsetilgen.",
