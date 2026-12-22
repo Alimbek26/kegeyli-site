@@ -140,7 +140,7 @@ def hub(i, up, href):
             f'<h2>{COURSE[i]}</h2><p>{H["lead"][i]}</p>{stats}<p class="ks-who"><b>{H["who"][i]}:</b> {H["who_t"][i]}</p></div>')
     mod = (f'<section class="cusec"><h2><span class="cutag" style="--c:{BLUE}">{H["mod"][i]}</span> {H["modh"][i]}</h2>'
            f'{prog}<ol class="ks-path" aria-label="{H["path"][i]}">{path}</ol><div class="ks-lessons">{cards}{fcard}</div><p class="cunote">{H["soon"][i]}</p></section>')
-    return hero + mod + CQ.practice(i, LESSONS) + _share(i, SUB, COURSE[i]) + f'<p class="note cusrc">{H["src"][i]}</p>' + CQ.JS
+    return hero + mod + CQ.practice(i, LESSONS) + __import__("counseling").match_card(i, up) + _share(i, SUB, COURSE[i]) + f'<p class="note cusrc">{H["src"][i]}</p>' + CQ.JS
 
 
 # ---- Lesson 1.2 -------------------------------------------------------------

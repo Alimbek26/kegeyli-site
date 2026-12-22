@@ -287,7 +287,7 @@ This repository is big (650+ files), so read the map before searching files. It 
   styles `match.css` prefix `gm-`; stands apart like dtm.html, reuses essay.css and dtm.css) for a counsellor of ANOTHER school: the same guest account as the DTM tests (`gx_register`, role `guest`) + the per-person switch
   `gx_accounts.match_on` (admin: `gx_match_set`, button in bank-guests.js). `gm_can()` is the one rule. `gm_students.label` = the student's FULL NAME (owner's choice): only its owner reads it, and `gm_facts()` (all that Claude gets) must never contain it.
   `gm_apps` = universities from the school's list (`gm_unis()`); no table grants. Runs go into `um_runs.gm_student` (same `um_finish`, same monthly money limit; day limit `gx_settings.match_per_day`); the Edge Function takes
-  `{action: "match", guest: true, student: <gm id>}` → `gm_begin`. Tests `tests/rls/182-uni-match-guests.sql`, `check_match_guests.py`.
+  `{action: "match", guest: true, student: <gm id>}` → `gm_begin`. Website door: `match_card()` in `_src/counseling.py` (counseling/ and course/). Tests `tests/rls/182-uni-match-guests.sql`, `check_match_guests.py`.
 - **STEM lab**: hub `_src/lab.py` (lab/, cards reuse the games `gm*` styles). Equipment catalogue `_src/stemlab.py`
   (lab/equipment/, prefix `sl`, photos in photos/stemlab/, plain list `ITEMS`). **Jet engine simulator**: `_src/jet.py`
   (lab/jet-engine/, old games/jet-engine/ redirects, prefix `je-`, only in the lab, not on the Games page; on phones `.je-thrbox` is reordered under the gauges and sticky, with mirror buttons `jeStart2`/`jeStop2`). Missions + leaderboard:

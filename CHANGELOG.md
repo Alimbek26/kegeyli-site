@@ -2,6 +2,11 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-23 (88): Link to the university match for other schools' counsellors (no SQL)
+- Owner's choice: link `portal/match.html` from the public website, because he approves every account himself.
+- `_src/counseling.py`: `match_card()` ("Are you a counsellor at another school?") on counseling/ and at the end of the counsellor course hub course/ (`_src/course.py`). Buttons: Create an account (`#signup`) and Sign in. "What's new" entry added.
+- How to check: kegeyliqm.uz/counseling/ (near the bottom) and kegeyliqm.uz/course/ (also /en/, /uz/, /ru/): the card opens the sign-up form. A new account waits for approval in bank.html -> Other schools, and the match stays off until it is switched on.
+
 ## 2026-12-23 (87): University match for counsellors of other schools (sql/182)
 - A counsellor from another region asked whether she can use the university match. Owner's choice: a guest login, one person at a time, switched on and off by an admin; her students stay apart from the school's.
 - `portal/match.html` + `match.js` (labels `match-i18n.js`, prefix `gm_`; styles `match.css`, prefix `gm-`): a page apart from the portal, like dtm.html. The counsellor signs up with the same guest account as the DTM tests (`gx_register`, role `guest`, no school data). When approved AND switched on, she keeps her own small records: a student = full name (owner's choice; only she sees it, it is never sent to Claude), grade, certificates (IELTS / SAT / TOEFL / national certificates / other), average marks out of 10, a note; universities picked from the school's list (`gm_unis`: name, country, whether requirements are recorded). "Sort the list" runs the same Claude match as the school's counsellors (Edge Function `essay-coach`, action `match` with `guest: true` → `gm_begin`, the same prompt with a note that the record was typed in by a counsellor of another school → `um_finish`). Claude only proposes; she saves a category to her own list (`gm_apply`).

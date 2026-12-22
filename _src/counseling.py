@@ -151,6 +151,24 @@ def _svg(p, s=22):
     return f'<svg viewBox="0 0 24 24" width="{s}" height="{s}" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{p}</svg>'
 
 
+# Door for counsellors of OTHER schools to the university match (portal/match.html, sql/182): they sign up there, an admin approves each one.
+# Shown on this page and on the counsellor course hub (course.py).
+MATCH = dict(
+ h=L("Basqa mekteptiń másláhátshisisiz be?", "Are you a counsellor at another school?", "Boshqa maktab maslahatchisimisiz?", "Вы консультант в другой школе?"),
+ p=L("Oqıwshıńızdıń universitetler dizimin jasalma intellekt járdeminde saralań: hár bir universitet isenimli, sáykes yamasa qıyın dep belgilenedi hám ne jetispeytuǵını kórsetiledi. Akkaunt ashıń, biz onı tekserip tastıyıqlaymız.",
+     "Sort your student’s university list with the help of AI: each university is marked safety, match or reach, with what is still missing. Create an account; we check and approve each one.",
+     "O‘quvchingizning universitetlar ro‘yxatini sun’iy intellekt yordamida saralang: har bir universitet ishonchli, mos yoki qiyin deb belgilanadi va nima yetishmasligi ko‘rsatiladi. Hisob oching, biz uni tekshirib tasdiqlaymiz.",
+     "Разберите список университетов ученика с помощью ИИ: каждый отмечается как надёжный, подходящий или амбициозный, и видно, чего не хватает. Создайте аккаунт, мы проверим и подтвердим его."),
+ b=L("Akkaunt ashıw", "Create an account", "Hisob ochish", "Создать аккаунт"),
+ b2=L("Kiriw", "Sign in", "Kirish", "Войти"))
+
+
+def match_card(i, up):
+    u = f'{up}portal/match.html?lang={("kaa", "en", "uz", "ru")[i]}'
+    return (f'<div class="cscta" id="match"><div><h2>{MATCH["h"][i]}</h2><p>{MATCH["p"][i]}</p></div>'
+            f'<p class="btns"><a class="btn p" href="{u}#signup">{MATCH["b"][i]} →</a><a class="btn s" href="{u}">{MATCH["b2"][i]}</a></p></div>')
+
+
 def body(i, up, href, ctx, tools):
     s = stats()
     tg = ctx["TG"]
@@ -188,4 +206,5 @@ def body(i, up, href, ctx, tools):
             + f'<h2>{T["prin_h"][i]}</h2><div class="csprs">{prin}</div><p class="btns" style="margin:-20px 0 36px"><a class="btn s" href="{href("policies/")}">{__import__("policies").NAME[i]} →</a></p>'
             + f'<h2>{T["tool_h"][i]}</h2><p>{T["tool_p"][i]}</p><div class="cstls">{tool}</div>'
             + f'<div class="cscta"><div><h2>{T["cta_h"][i]}</h2><p>{T["cta_p"][i]}</p></div><p class="btns">{btns}</p></div>'
+            + match_card(i, up)
             + f'<p class="btns"><a class="btn s" href="{href("achievements/offers/")}">{T["offers"][i]} →</a><a class="btn s" href="{href("graduates/")}">{T["grads"][i]} →</a></p>')
