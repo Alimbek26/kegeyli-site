@@ -8,6 +8,8 @@
 // Since sql/175 also the university match (student page tab "Match", portal/student-match.js):
 //   POST {action: "match", student, lang, model?} → um_begin() as the user gives the facts (no name) → Claude → um_finish()
 //   → {ok: true, id, result} | {ok: false, reason: …, "no applications"}
+//   Since sql/182 also for counsellors of OTHER schools (portal/match.html): {action: "match", guest: true, student: <gm_students.id>, lang, model?}
+//   → gm_begin() as the user (approved guest with the match switched on; her own typed-in record, no name) → the same prompt → um_finish().
 // Since sql/178 also report drafts (reports.html, portal/report-draft.js):
 //   POST {action: "report", kind: counsel|career|indicators|qx, from?, to?, exam?, lang: kaa|uz|ru|en, model?}
 //   → rd_begin() as the user gives the NUMBERS (no names) → Claude → rd_finish() → {ok, id, result: {title, blocks}, facts}
@@ -106,8 +108,11 @@ export function clean(raw: string): Record<string, unknown> | null {
 
 // ---------- university match (sql/175) ----------
 export const FITS = ["safety", "match", "reach", "unknown"] as const;
-export function matchSystem(lang: string): string {
-  return `You are an experienced university admissions counsellor at a specialised school in Karakalpakstan, Uzbekistan. You get ONE student's record (grade, valid certificates, average marks per school subject on a 10-point scale) and the list of universities the student plans to apply to, each with the requirements the school's counsellors recorded.
+export function matchSystem(lang: string, guest = false): string {
+  const who = guest
+    ? "You are an experienced university admissions counsellor helping a school counsellor in Uzbekistan. You get ONE student's record as the counsellor typed it in (grade, certificates, average marks per school subject on a 10-point scale; it may be incomplete) and the list of universities the student plans to apply to, each with the requirements recorded by the counsellors of Kegeyli specialised school, who keep the list."
+    : "You are an experienced university admissions counsellor at a specialised school in Karakalpakstan, Uzbekistan. You get ONE student's record (grade, valid certificates, average marks per school subject on a 10-point scale) and the list of universities the student plans to apply to, each with the requirements the school's counsellors recorded.";
+  return `${who}
 
 For every application decide one fit:
 - "safety": the student clearly meets every recorded requirement with room to spare, and admission is likely
@@ -303,12 +308,14 @@ Deno.serve(async (req) => {
     return out(req, { ok: true, id: st.id, result: res, facts: st.facts });
   }
   if (b.action === "match") {
-    const lang = ["en", "kaa", "uz", "ru"].includes(b.lang) ? b.lang : "en";
-    const { data: st, error } = await user.rpc("um_begin", { p_student: b.student ?? null, p_lang: lang, p_model: b.model ?? null });
+    const lang = ["en", "kaa", "uz", "ru"].includes(b.lang) ? b.lang : "en", guest = b.guest === true;
+    const { data: st, error } = guest
+      ? await user.rpc("gm_begin", { p_student: Number.isFinite(+b.student) && b.student ? Math.round(+b.student) : null, p_lang: lang, p_model: b.model ?? null })
+      : await user.rpc("um_begin", { p_student: b.student ?? null, p_lang: lang, p_model: b.model ?? null });
     if (error) return fail(error);
     const ids = (st.facts?.applications ?? []).map((x: { id: number }) => x.id);
     const today = new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Tashkent" });
-    const a = await ask(st.model, lang, matchText(st.facts, today), matchSystem(lang));
+    const a = await ask(st.model, lang, matchText(st.facts, today), matchSystem(lang, guest));
     const res = a.txt ? cleanMatch(a.txt, ids) : null;
     const err = a.err ?? (res ? null : `unreadable answer (${a.stop}): ${String(a.txt).slice(0, 200)}`);
     await db.rpc("um_finish", { p_id: st.id, p_result: res, p_in: a.inTok ?? 0, p_out: a.outTok ?? 0, p_err: err });

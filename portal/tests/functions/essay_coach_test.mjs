@@ -84,6 +84,7 @@ const m = M.cleanMatch(JSON.stringify(MATCH), [21, 22]);
 ok(m && m.apps.length === 2 && m.apps[0].fit === 'match' && m.apps[1].fit === 'unknown' && m.apps[0].missing[0] === 'SAT', 'cleanMatch: only known ids, once, fit checked');
 ok(M.cleanMatch('{"apps": [{"id": 5}]}', [21]) === null && M.cleanMatch('nope', [21]) === null, 'cleanMatch refuses');
 ok(/"safety"/.test(M.matchSystem('kaa')) && /Karakalpak/.test(M.matchSystem('kaa')) && /Never guess/.test(M.matchSystem('en')), 'match system prompt');
+ok(/typed it in/.test(M.matchSystem('en', true)) && /Kegeyli/.test(M.matchSystem('en', true)) && /"safety"/.test(M.matchSystem('uz', true)) && !/typed it in/.test(M.matchSystem('en')), 'match system prompt for a guest counsellor (sql/182)');
 calls = []; finished = []; sent.length = 0;
 reply = () => new Response(JSON.stringify({ content: [{ type: 'text', text: JSON.stringify(MATCH) }], usage: { input_tokens: 900, output_tokens: 400 } }), { status: 200 });
 r = await handler(req({ action: 'match', student: 's1', lang: 'uz' })); j = await r.json();

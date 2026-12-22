@@ -1,0 +1,40 @@
+/* University match for counsellors of other schools (match.html, match.js, sql/182). Prefix gm-. Results reuse essay.css (um-, ec-), forms dtm.css (gx-). */
+.gm-page { max-width: 980px; }
+.gm-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; }
+.gm-head h2 { margin: 0; display: flex; align-items: baseline; gap: 8px; }
+.gm-st > summary { list-style: none; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; cursor: pointer; }
+.gm-st > summary::-webkit-details-marker { display: none; }
+.gm-st-h { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-width: 0; }
+.gm-st-h b { font-size: 17px; }
+.gm-st-acts { display: flex; gap: 6px; }
+.gm-facts { margin-top: 14px; }
+.gm-note { margin: 8px 0 0; }
+.gm-sub { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; margin-top: 14px; }
+.gm-sub h4 { margin: 0; font-size: 14px; }
+.gm-app { display: flex !important; justify-content: space-between; align-items: center; gap: 10px; }
+.gm-app > div { display: grid; gap: 2px; min-width: 0; }
+.gm-app-r { display: flex; align-items: center; gap: 6px; flex: none; }
+.gm-run { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--line); }
+.gm-sum, .gm-gaps { margin-top: 14px; padding: 14px; border-radius: 12px; background: var(--bg); }
+.gm-gaps h3 { margin-top: 0; }
+.gm-res { background: var(--bg); border-radius: 12px; padding: 12px 14px; }
+.um-list { margin-top: 10px; }
+.gm-dlg { width: min(680px, calc(100vw - 24px)); }
+.gm-dlg h3 { font-size: 15px; margin: 16px 0 8px; display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px; }
+.gm-dlg h3 small { font-weight: 400; }
+.gm-row { display: grid; grid-template-columns: minmax(140px, 1.4fr) repeat(4, minmax(0, 1fr)) auto; gap: 6px; margin-bottom: 6px; align-items: center; }
+.gm-row [hidden] { display: none; }
+.gm-row [data-rm] { justify-self: start; width: auto; }
+.gm-row-a { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) auto; }
+.gm-row input, .gm-row select { font: inherit; min-width: 0; width: 100%; box-sizing: border-box; }
+.gm-find { width: 100%; box-sizing: border-box; font: inherit; padding: 10px 12px; margin-bottom: 8px; }
+.gm-ulist { display: grid; gap: 4px; max-height: 260px; overflow: auto; border: 1px solid var(--line); border-radius: 12px; padding: 6px; margin-bottom: 12px; }
+.gm-u { display: grid; gap: 2px; text-align: left; font: inherit; border: 1px solid transparent; background: var(--card); color: var(--ink); border-radius: 10px; padding: 8px 10px; cursor: pointer; }
+.gm-u:hover { border-color: var(--teal); }
+.gm-u.on { background: var(--tealbg); border-color: var(--teal); }
+.gm-u small { color: var(--soft); }
+@media (max-width: 640px) {
+  .gm-row { grid-template-columns: 1fr 1fr; }
+  .gm-row select { grid-column: 1 / -1; }
+  .gm-app { flex-direction: column; align-items: flex-start; }
+}
