@@ -2,6 +2,11 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-22 (80): Teacher card on the en/uz/ru home pages opens the portal (no SQL)
+- The "Teacher: sign in to the portal" card pointed to /en/portal/, /uz/portal/ and /ru/portal/, which do not exist (page not found). The portal is one page for all languages: the card now opens /portal/. Karakalpak was right already.
+- `_src/build.py`: the address given to `HPL.who()`.
+- How to check: kegeyliqm.uz/en/ (also /uz/, /ru/) -> "Who are you?" -> Teacher: the portal login opens.
+
 ## 2026-12-22 (78): Home page opens faster (small stylesheet first; no SQL)
 - Google's Core Web Vitals for the home page: main content after 2.6 s, the limit is 2.5 s. The whole website's stylesheet (about 837 KB, 159 KB compressed) had to arrive before anything was shown.
 - New `_src/homecss.py`, run by build.py after slim.py: makes `home.<hash>.css` (about 104 KB, 21 KB compressed) with only the rules the 4 home pages use. They load it first and the full stylesheet in the background. Other pages are unchanged and nothing was removed from the design.
