@@ -56,7 +56,7 @@ SHOWN = {
 }
 def shown(p, i):
     return SHOWN.get(p["name"], (p["name"],) * 4)[i]
-H = ("Hámkarlarımız", "Our partners", "Hamkorlarimiz", "Наши партнёры")
+H = ("Birge islesiw", "Our partners", "Hamkorlarimiz", "Наши партнёры")
 P = ("Biz menen birge islesetuǵın shólkemler. Logotipti basıp, olardıń saytına ótiń.",
      "Organizations we work with. Tap a logo to visit their website.",
      "Biz bilan hamkorlik qiluvchi tashkilotlar. Logotipni bosib, ularning saytiga o‘ting.",

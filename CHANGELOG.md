@@ -2,6 +2,11 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-22 (85): Karakalpak partners heading is now "Birge islesiw" (no SQL)
+- Owner asked to change "Hámkarlarımız" to "Birge islesiw" in Karakalpak. English, Uzbek and Russian stay the same.
+- `_src/partners.py`: the first value of `H` (heading on the home page and title of the partners page).
+- How to check: kegeyliqm.uz -> the row of partner logos, and kegeyliqm.uz/partners/: both say "Birge islesiw".
+
 ## 2026-12-22 (84): Certificates page shows the same total as the home page (no SQL)
 - The home page said 338 certificates, the certificates page said 250 "in total". Both read the portal, which holds 338. The certificates page left out 84 graduate certificates without an issue date and 4 Turkish-language ones (no column in the table).
 - `_src/certmatrix.py`: the "in total" card now counts every certificate from `cert_matrix()`. The monthly chart and the school-year numbers still use only certificates with an issue date.
