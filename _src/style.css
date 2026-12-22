@@ -3584,6 +3584,7 @@ tr[data-st=nobot]{opacity:.6}
 .anh{font-size:20px;margin:18px 0 10px}.annone[hidden]{display:none}
 .anpast summary{cursor:pointer;font-weight:600;padding:10px 0}.anpast .anitem{opacity:.7}
 .anband{padding-bottom:0}.anhd{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:12px}.anhd h2{display:flex;align-items:center;gap:10px;margin:0;color:#c62828}
+.lsn[data-m=hol] .lsn-dot{background:#0284c7;animation:none}.lsn[data-m=hol] b#lsnn{flex:none}
 .lsn[data-m=ann]{background:color-mix(in srgb,var(--anc,#c62828) 13%,var(--bg))}
 .lsn[data-m=ann] .lsn-dot{background:var(--anc,#c62828);animation:none}
 .lsn[data-m=ann] b#lsnn{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}

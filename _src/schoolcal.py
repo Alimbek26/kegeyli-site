@@ -122,6 +122,28 @@ def classify(d):
         if D(a) <= d <= D(b):
             return "break", k
     return None, None
+# "from <date>" in Karakalpak: the ending follows the last sound of the month
+_KAA_FROM = {1: "dan", 2: "dan", 3: "tan", 4: "den", 5: "dan", 9: "den", 10: "den", 11: "den", 12: "den"}
+FROM = ("sabaqlar {d}", "lessons from {d}", "darslar {d}dan", "уроки с {d}")
+def closed(i):
+    """Days without lessons for the lesson bar and the bell timer (bell.py):
+    [first day, last day, name, "lessons from ...", next lesson day]. The last two are empty for the summer holiday,
+    because the first day of the next school year is not in this calendar."""
+    lang = LANGS[i]; out = []
+    rows = [(a, b, BREAK[k][i], k) for k, a, b in BREAKS]
+    rows += [(d, d, OFF[k][i], k) for d, k in DAYS_OFF if classify(D(d))[0] != "break"]
+    old = _dt.date.today() - _dt.timedelta(1)   # past ones are left out (the site is rebuilt every night)
+    for a, b, name, k in sorted(rows):
+        if D(b) < old:
+            continue
+        nd = D(b) + _dt.timedelta(1)
+        while nd.weekday() > 4 or nd in OFFSET or classify(nd)[0] == "break":
+            nd += _dt.timedelta(1)
+        if k == "summer":
+            out.append([a, b, name, "", ""]); continue
+        d = fdate(nd, lang) + (_KAA_FROM.get(nd.month, "") if lang == "kaa" else "")
+        out.append([a, b, name, FROM[i].format(d=d), nd.isoformat()])
+    return out
 def fdate(d, lang, wd=False, year=False):
     from seminars import MON as GEN
     i = LANGS.index(lang); m = GEN[lang][d.month - 1]
