@@ -2,21 +2,19 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
-<<<<<<< HEAD
-## 2026-12-23 (86): One accent colour on the home page (no SQL)
-- Owner: the subject cards (blue, purple, teal, orange) and the achievement numbers (green, blue, purple, orange) had too many colours. The home page now uses amber only; everything else is navy, white and grey.
-- `_src/homeplus.py`, end of `CSS` (block "One accent on the home page"): quick-link icons, subject cards, achievements, teacher numbers, news cards and tags, "About" icons, questions, coming events, admission countdown, new certificates, blog card. On the light theme amber text is a darker amber (`--hpa`), because bright amber on white is hard to read.
-- Not changed: the header menu and footer (shared by all pages), other pages, the New Year block, photos, magazine covers, partner logos. An urgent announcement stays red on purpose.
-- How to check: kegeyliqm.uz (also /en/, /uz/, /ru/), light and dark with the sun/moon button: "Pánler" and "Jetiskenliklerimiz" show only amber.
-=======
-## 2026-12-23 (86): University match for counsellors of other schools (sql/182)
+## 2026-12-23 (87): University match for counsellors of other schools (sql/182)
 - A counsellor from another region asked whether she can use the university match. Owner's choice: a guest login, one person at a time, switched on and off by an admin; her students stay apart from the school's.
 - `portal/match.html` + `match.js` (labels `match-i18n.js`, prefix `gm_`; styles `match.css`, prefix `gm-`): a page apart from the portal, like dtm.html. The counsellor signs up with the same guest account as the DTM tests (`gx_register`, role `guest`, no school data). When approved AND switched on, she keeps her own small records: a student = full name (owner's choice; only she sees it, it is never sent to Claude), grade, certificates (IELTS / SAT / TOEFL / national certificates / other), average marks out of 10, a note; universities picked from the school's list (`gm_unis`: name, country, whether requirements are recorded). "Sort the list" runs the same Claude match as the school's counsellors (Edge Function `essay-coach`, action `match` with `guest: true` → `gm_begin`, the same prompt with a note that the record was typed in by a counsellor of another school → `um_finish`). Claude only proposes; she saves a category to her own list (`gm_apply`).
 - `portal/sql/182-uni-match-guests.sql`: `gx_accounts.match_on` (the per-person switch), `gm_students`, `gm_apps` (no grants, only functions, `gm_can()` = approved guest with the switch on), `um_runs.gm_student` (her runs live in the same table, so the school's monthly money limit `ec_month_spent()` counts them too; her day limit is `gx_settings.match_per_day` = 5). Replaces `gx_admin()` of 116 (+ `match_on`, students, runs and cost this month): re-run 182 after 116.
 - Admin: bank.html → Other schools: a "Switch the match on / off" button on every approved account (asks once when switching on), the match line (students · runs this month · $) and the link to match.html to copy. Labels `qb_g_match*` in bank-i18n.js.
 - Tests: `portal/tests/rls/182-uni-match-guests.sql` (rights: off / waiting / member / another guest; cleaning of certificates and averages; run + cost; cascade) on its own copy in run.sh; `portal/tests/ui/check_match_guests.py` (4 languages, 2 widths, sign-up → off → students → universities → run → save → admin switch); the guest prompt in `essay_coach_test.mjs`.
 - How to check: run 182 in the SQL Editor, deploy `essay-coach`. Open bank.html → Other schools: the counsellor's account (after she signed up on kegeyliqm.uz/portal/match.html) → Approve → "Switch the match on". She opens match.html, adds a student (full name, grade, IELTS 6.0, averages), adds two universities from the list and presses "Sort the list": a summary, safety / match / reach per university and the missing requirements appear; "Save to the list" keeps the category. In bank.html the account's line shows "Match on · 1 students · 1 runs this month · $0.00x". "Switch the match off" → her page says the match is not switched on for her.
->>>>>>> 5da54e5 (University match for counsellors of other schools (sql/182))
+
+## 2026-12-23 (86): One accent colour on the home page (no SQL)
+- Owner: the subject cards (blue, purple, teal, orange) and the achievement numbers (green, blue, purple, orange) had too many colours. The home page now uses amber only; everything else is navy, white and grey.
+- `_src/homeplus.py`, end of `CSS` (block "One accent on the home page"): quick-link icons, subject cards, achievements, teacher numbers, news cards and tags, "About" icons, questions, coming events, admission countdown, new certificates, blog card. On the light theme amber text is a darker amber (`--hpa`), because bright amber on white is hard to read.
+- Not changed: the header menu and footer (shared by all pages), other pages, the New Year block, photos, magazine covers, partner logos. An urgent announcement stays red on purpose.
+- How to check: kegeyliqm.uz (also /en/, /uz/, /ru/), light and dark with the sun/moon button: "Pánler" and "Jetiskenliklerimiz" show only amber.
 
 ## 2026-12-22 (85): Karakalpak partners heading is now "Birge islesiw" (no SQL)
 - Owner asked to change "Hámkarlarımız" to "Birge islesiw" in Karakalpak. English, Uzbek and Russian stay the same.
