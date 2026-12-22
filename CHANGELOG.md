@@ -2,6 +2,11 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-22 (82): Photo on the accountant's profile (no SQL)
+- Owner sent a photo of the accountant, Qabil Orazbaev; his page only had initials.
+- `photos/leaders/qabil-orazbaev-p.jpg` (3:4 portrait), `.jpg` (square) and `-s.jpg` (small), cut like the other leadership photos and made slightly brighter. The build picks them up by name, so there is no page code to change. "What's new" entry added.
+- How to check: kegeyliqm.uz/leadership/qabil-orazbaev/ and kegeyliqm.uz/leadership/ show his photo (also in /en/, /uz/, /ru/).
+
 ## 2026-12-22 (81): The lesson bar and the bell timer know the school holidays (no SQL)
 - On 22 December, in the winter holiday, the bar at the top of every page still counted down to lesson 1. It only knew the bells and the weekday.
 - `CAL.closed()` in `_src/schoolcal.py` gives the holidays (`BREAKS`) and days off (`DAYS_OFF`) to `_src/bell.py`. The bar now says "Winter holiday · lessons from 18 January" in 4 languages and opens the school calendar. An announcement with bar=True still goes first. The bell timer on the timetable page counts to the real next lesson, also on the Friday before a holiday. For the summer no return date is shown (the next school year is not in the calendar).
