@@ -151,6 +151,12 @@ with sync_playwright() as pw:
     # student: no names, no buttons, own copy; the QR address shows nothing private
     ctx, p, errs = page(br, 'j5-5', role='student'); tx = p.inner_text('main')
     expect(len(p.query_selector_all('.lm-card')) == 4 and 'J4-03' in tx and 'Testova' not in tx and p.query_selector('#mGive') is None and p.query_selector('dialog[open]') is None, 'student view wrong'); ctx.close()
+    # the librarian's guide: one A4 page, every picture there, nothing cut off
+    ctx, p, errs = page(br, 'jildirim'); expect(p.get_attribute('#mGuide', 'href') == 'mag-guide.html', 'guide button missing'); p.click('#mGuide'); p.wait_for_timeout(500)
+    expect(p.evaluate("[...document.images].every(i => i.naturalWidth > 0)"), 'guide: a picture is missing'); p.pdf(path=f'{OUT}/guide.pdf', prefer_css_page_size=True, print_background=True)
+    expect(len(re.findall(rb'/Type\s*/Page\b', open(f'{OUT}/guide.pdf', 'rb').read())) == 1, 'guide: must print on one page'); p.emulate_media(media='print')
+    expect(p.evaluate("(() => { const g = document.querySelector('.gd-page'); return g.scrollHeight - g.clientHeight; })()") <= 0, 'guide: text is cut off on paper'); check(p, errs, 'guide'); ctx.close()
+    ctx, p, errs = page(br, 'jildirim', width=360); p.goto(BASE.replace('library.html', 'mag-guide.html')); p.wait_for_timeout(300); check(p, errs, 'guide phone'); p.screenshot(path=f'{OUT}/guide-360.png', full_page=True); ctx.close()
     # sql/183 not run yet: the library works, no tab
     ctx, p, errs = page(br, 'books', extra='window.__NOSQL = 1;')
     expect(p.query_selector('#tabs a[href="#jildirim"]') is None and p.query_selector('#fQ') is not None, 'without sql/183 the tab must be hidden and the catalogue must work'); ctx.close()

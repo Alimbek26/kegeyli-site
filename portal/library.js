@@ -31,7 +31,7 @@ function errText(e) {
 
 (async () => {
   ME = await getMe();
-  if (!ME) return location.replace('index.html' + (/^#j\d+-\d+$/.test(location.hash) ? '?next=' + encodeURIComponent('/portal/library.html' + location.hash) : ''));   // QR code on a magazine: come back after the login
+  if (!ME) return location.replace('index.html' + (/^#(j\d+-\d+|jildirim(-\d+)?)$/.test(location.hash) ? '?next=' + encodeURIComponent('/portal/library.html' + location.hash) : ''));   // QR code on a magazine: come back after the login
   if (!isMember(ME.profile)) return location.replace('dashboard.html');
   fillUser(ME.profile, ME.user);
   $('nav').innerHTML = navHtml('lb_title', ME.profile);
