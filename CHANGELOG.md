@@ -2,6 +2,13 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-23 (91): Shelf check for the magazine by scanning (sql/185)
+- Library -> Jıldırım, card "Shelf check": the librarian scans the QR stickers one after another (or taps a copy without a sticker), sees "14 of 16", and at the end the missing copies with the person who had each one last. Missing copies can be marked as lost; copies found on the shelf although they were recorded as lent, in a classroom or lost go back to the shelf. Every check is saved with its date, numbers and who did it. After 30 days the card says it is time for a new one.
+- `portal/library-mag-check.js` (`LMK`): Android Chrome reads the codes itself, iPhones and computers use jsQR (the same library as the DTM scanner). No picture leaves the phone. An unfinished check stays on the device until the end of the day.
+- `portal/sql/185-library-mag-check.sql`: table `library_mag_checks` (no grants), functions `lib_mag_last`, `lib_mag_checks`, `lib_mag_check_save` (the database works out what should be there). Without it the card does not appear.
+- Tests: `portal/tests/rls/185-library-mag-check.sql`, `portal/tests/ui/check_library_mag_check.py` (with a pretend camera that shows a real sticker).
+- How to check: add copies, print stickers, open the Jıldırım tab on a phone -> Start check -> allow the camera -> scan.
+
 ## 2026-12-23 (90): Reminders for late magazines (sql/184)
 - Every day 09:15 Tashkent (pg_cron `library-mag-late` -> `lib_mag_remind()`): the reader is told the day before the return date and then every 3 days while the copy is late; the librarians get one list of late copy numbers (Mon-Sat, only when there are any). Portal bell, and Telegram for people who connected it. No names in the notices.
 - Kinds `library_mag_soon` / `library_mag_late` / `library_mag_list` belong to the "library" group, so the mute switch in the profile works. In Telegram they come under the general heading; the notify function was not changed.
