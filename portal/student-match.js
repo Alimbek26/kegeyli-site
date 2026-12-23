@@ -36,6 +36,7 @@ const UMX = (function () {
     box.innerHTML = `<section class="card ec-hero"><span class="ec-hi">${icon('compass', 22)}</span><div><h3>${esc(t('um_title'))}</h3><p class="muted">${esc(t('um_sub'))}</p>
         <p class="ec-priv small">${icon('lock', 14)} ${esc(t('um_private'))}</p></div></section>
       ${facts(f)}
+      ${USG.slot({ student: S.id })}
       <section class="card ec-form"><div class="ec-row ec-opts">
           <div><span class="ec-lab">${esc(t('ec_lang'))}</span><div class="ec-chips">${LANGS.map(l => chip('lang', l, t('ec_l_' + l), lang)).join('')}</div></div>
           <div><span class="ec-lab">${esc(t('ec_model'))}</span><div class="ec-chips">${MODELS.map(([v, k]) => chip('model', v, t(k), cur)).join('')}</div></div></div>
@@ -43,7 +44,7 @@ const UMX = (function () {
           : apps.length ? `<button type="button" class="btn" data-um="go">${icon('compass', 16)} ${esc(t(res ? 'um_again' : 'um_go'))}</button>` : ''}
           ${apps.length ? `<p class="ec-left small muted">${esc(t('um_left', { n: H.day_left }))}</p>` : `<p class="muted">${esc(t('um_noapps'))}</p>`}</div></section>
       ${res ? result(res, last, apps) : ''}`;
-    hydrateIcons(box);
+    hydrateIcons(box); USG.mount(async () => { forId = null; await load(); });
   }
   // exactly what Claude gets
   function facts(f) {

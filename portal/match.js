@@ -90,7 +90,7 @@ function draw() {
       <p class="muted">${esc(t('gm_hello', { s: H.account.school, n: H.day_left, m: H.per_day }))}</p></div></section>
     <section class="gm-head"><h2>${esc(t('gm_students'))} <small class="muted">${esc(t('gm_by', { n: S.length }))}</small></h2><button type="button" class="btn" data-gm="add">${icon('plus', 16)} ${esc(t('gm_add'))}</button></section>
     ${S.length ? S.map(student).join('') : `<section class="card">${emptyState('users', t('gm_none'))}</section>`}`;
-  hydrateIcons($('view'));
+  hydrateIcons($('view')); USG.mount(async (s) => { location.hash = '#s' + s.gm; await load(); });
 }
 function student(s) {
   const f = s.facts || {}, apps = f.applications || [], res = s.last && s.last.result, open = location.hash === '#s' + s.id;
@@ -106,6 +106,7 @@ function student(s) {
       return `<li class="gm-app"><div><b>${esc(a.university)}</b> <small class="muted">${esc([a.country, a.program, a.intake_year, a.deadline ? t('um_deadline', { d: day(a.deadline) }) : ''].filter(Boolean).join(' · '))}</small>
         <small>${esc([r.ielts_min ? 'IELTS ' + r.ielts_min : '', r.sat_min ? 'SAT ' + r.sat_min : '', r.tests || ''].filter(Boolean).join(' · ') || t('um_noreq'))}</small></div>
         <span class="gm-app-r">${a.now_category ? fitChip(a.now_category) : ''}<button type="button" class="btn sm ghost danger" data-gm="unidel" data-id="${a.id}" aria-label="${esc(t('gm_x'))}">${icon('x', 14)}</button></span></li>`; }).join('')}</ul>` : `<p class="muted small">${esc(t('gm_noapps'))}</p>`}
+    ${USG.slot({ gm: s.id })}
     <div class="ec-form gm-run"><div class="ec-row ec-opts">
         <div><span class="ec-lab">${esc(t('ec_lang'))}</span><div class="ec-chips">${LANGS.map(l => `<button type="button" class="ec-chip${l === lang ? ' on' : ''}" data-gm-lang="${l}">${esc(t('ec_l_' + l))}</button>`).join('')}</div></div>
         <div><span class="ec-lab">${esc(t('ec_model'))}</span><div class="ec-chips">${MODELS.map(([v, k]) => `<button type="button" class="ec-chip${v === (model || MODELS[0][0]) ? ' on' : ''}" data-gm-model="${v}">${esc(t(k))}</button>`).join('')}</div></div></div>

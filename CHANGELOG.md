@@ -2,6 +2,14 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-24 (95): Suggest universities (sql/187, new function uni-suggest)
+- A card "Suggest universities" on the student page (tab "University match") and on `portal/match.html` for counsellors of other schools: field of study, countries, scholarship, with a live number of fitting universities; then about 8 universities from the school's own list, sorted safety / match / reach, each with a reason. Tick and "Add to the list": they go into the tracker (or the guest's list) with the category, deadline and document list.
+- "Suggest others" leaves out what was suggested before. A university whose requirements are not fully recorded says "based on general knowledge".
+- The database chooses the candidates (`us_pool`), the function drops every university that was not a candidate, and the student's name is never sent. Suggestions count in the same day limits and the same monthly money limit as the match.
+- `portal/uni-suggest.js|css`, `uni-suggest-i18n.js`, `portal/sql/187-uni-suggest.sql`, `portal/functions/uni-suggest` (Verify JWT OFF). A block of labels that stood twice in `essay-i18n.js` was removed.
+- Tests: `tests/rls/187-uni-suggest.sql`, `tests/functions/uni_suggest_test.mjs`, `tests/ui/check_uni_suggest.py`.
+- How to check: portal -> a student -> University match -> Suggest universities -> choose -> Get suggestions -> tick two -> Add. They appear in Universities for that student.
+
 ## 2026-12-23 (94): Website menu item for the university match (no SQL)
 - Owner's wish: the menu "Admissions" of every website page has "University match (for counsellors)" after the counsellor course; it opens `portal/match.html` in the visitor's language. Name `MATCH_NAME` in `_src/counseling.py`, key `unimatch` in `NAVKEYS`/`NAV_ICON`/`navitems` (build.py).
 - Phones: a long Russian word in this menu made the page slide sideways; the two columns now stay inside the screen; the school name in Russian fits too.

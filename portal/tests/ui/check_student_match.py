@@ -30,6 +30,9 @@ HOME = {'facts': FACTS, 'last': {'id': 3, 'created_at': '2026-12-21T05:00:00Z', 
 RPC += """window.__RPCFN.ec_me = () => ({can: true, admin: true, model: 'claude-haiku-5-5', day_n: 40, day_left: 37, month_usd: 5, month_spent: 0.42});
 window.__RPCFN.ec_list = () => []; window.__RPCFN.ec_apps = () => [];
 window.__RPCFN.um_home = () => window.__UM;
+window.__RPCFN.us_home = (a) => { window.__USH = a; return ({grade: 11, day_left: 3, today: '2026-12-24', have: window.__USD || [], unis: [{id: 1, name: 'Test <b>One</b>', country: 'Hungary', subjects: ['it'], scholarship: 'full'}, {id: 2, name: 'Two', country: 'Turkey', subjects: ['med']}],
+  last: {id: 8, result: {summary: 'Two picks.', picks: [{id: 1, fit: 'match', why: 'w', check: '', basis: 'general'}, {id: 2, fit: 'reach', why: 'w', check: 'c', basis: 'recorded'}], missing: []}, prefs: {subjects: ['it'], countries: [], scholarship: 'any'}}}); };
+window.__RPCFN.us_add = (a) => { window.__USA = a; window.__USD = a.p_ids; return a.p_ids.length; };
 window.__RPCFN.um_apply = (a) => { (window.__UMA = window.__UMA || []).push([a.p_app, a.p_category]); return true; };"""
 
 def setup(ctx, home, fn=None):
@@ -77,5 +80,10 @@ with sync_playwright() as pw:
     ctx, p, errs = open_page(br, 'student.html', 'en', 'admin', 1280)
     setup(ctx, {'facts': {**FACTS, 'applications': []}, 'last': None, 'day_left': 40, 'runs': 0}); p.goto(BASE + PAGE); p.wait_for_timeout(900)
     expect(p.locator('[data-um=go]').count() == 0 and 'no open applications' in p.inner_text('#umx'), 'no applications state')
-    check(p, errs, 'empty'); ctx.close(); br.close()
+    # suggested universities (uni-suggest.js, sql/187; the whole flow is in check_uni_suggest.py)
+    p.click('[data-us-a=toggle]'); p.wait_for_timeout(400)
+    expect(p.evaluate('window.__USH') == {'p_student': U(1), 'p_gm': None} and p.locator('.us-card').count() == 2 and '<b>One</b>' in p.inner_text('.us-grid'), 'saved suggestion of a school student')
+    p.click('[data-us-a=all]'); p.screenshot(path=f'{OUT}/suggest-school.png', full_page=True); p.click('[data-us-a=add]'); p.wait_for_timeout(600)
+    expect(p.evaluate('window.__USA') == {'p_run': 8, 'p_ids': [1, 2]} and p.locator('.us-card.have').count() == 2, 'added to the tracker')
+    keys(p, 'suggest'); check(p, errs, 'empty'); ctx.close(); br.close()
 print('\n'.join('FAIL  ' + x for x in problems) if problems else 'PASS  student page, university match: 4 languages, 2 widths, run, save, empty'); sys.exit(bool(problems))

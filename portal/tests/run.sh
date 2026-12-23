@@ -99,7 +99,7 @@ for i in 1 2; do $P -d kq_test -f "$SQL/80-tests-english-term2.sql" >/dev/null |
 $P -d kq_test -c "create table if not exists public.telegram_links (profile_id uuid primary key, chat_id bigint not null unique, username text, linked_at timestamptz not null default now())" >/dev/null
 for i in 1 2; do $P -d kq_test -f "$SQL/82-absence.sql" >/dev/null || { echo "FAILED in 82-absence.sql (run $i)"; exit 1; }; done
 echo "SQL files: all ran (06+ twice) without errors"
-for f in "$HERE"/rls/*.sql; do case "$(basename "$f")" in 45-letters*|51-letters*|53-*|54-*|56-*|57-*|58-*|62-*|63-*|93-*|94-*|95-*|96-*|100-*|101-*|102-*|103-*|104-*|105-*|106-*|109-*|147-*|149-*|179-*|180-*|181-*|182-*|186-*) continue;; esac; $P -d kq_test -At -f "$f" 2>&1 | grep -E "PASS|FAIL|ERROR" | sed "s/^.*\(PASS\|FAIL\|ERROR\)/\1/"; done
+for f in "$HERE"/rls/*.sql; do case "$(basename "$f")" in 45-letters*|51-letters*|53-*|54-*|56-*|57-*|58-*|62-*|63-*|93-*|94-*|95-*|96-*|100-*|101-*|102-*|103-*|104-*|105-*|106-*|109-*|147-*|149-*|179-*|180-*|181-*|182-*|186-*|187-*) continue;; esac; $P -d kq_test -At -f "$f" 2>&1 | grep -E "PASS|FAIL|ERROR" | sed "s/^.*\(PASS\|FAIL\|ERROR\)/\1/"; done
 # 93 (student portfolio) needs 06, 42, 64, the notifications table and hand-made tables (stand-ins below): on its own copy
 $P -d postgres -c "drop database if exists kq_port" -c "create database kq_port template kq_test" >/dev/null
 $P -d kq_port -c "create table if not exists public.files (id uuid primary key default gen_random_uuid(), visibility text not null, key text not null, name text not null, mime text not null, size bigint, purpose text not null, status text not null, owner_id uuid not null, created_at timestamptz not null default now())" \
@@ -212,6 +212,16 @@ $P -d kq_gm -c "alter table public.profiles add column if not exists requested_r
   -c "create or replace function public.reg_notify_admins(p_kind text, p_title text, p_body text, p_link text) returns void language sql security definer set search_path = '' as \$\$ insert into public.notifications (user_id, kind, title, body, link) select id, p_kind, p_title, p_body, p_link from public.profiles where role = 'admin' \$\$" >/dev/null
 for i in 1 2; do $P -d kq_gm -f "$SQL/186-guests-menu.sql" >/dev/null || { echo "FAILED in 186-guests-menu.sql (run $i)"; exit 1; }; done
 $P -d kq_gm -At -f "$HERE/rls/186-guests-menu.sql" 2>&1 | grep -E "PASS|FAIL|ERROR" | sed "s/^.*\(PASS\|FAIL\|ERROR\)/\1/"
+# 187 (suggested universities) on the same copy: the school's side needs 175's helpers, uni_applications and the columns of 96/97
+$P -d kq_gm -c "alter table public.universities add column if not exists subjects text[], add column if not exists docs jsonb, add column if not exists website text" \
+  -c "create table if not exists public.uni_applications (id bigint generated always as identity primary key, student_id uuid not null references public.students(id) on delete cascade, university_id bigint not null references public.universities(id), program text, intake_year int, category text, stage text not null default 'considering', deadline date, checklist jsonb not null default '[]')" \
+  -c "create or replace function public.ec_can() returns boolean language sql stable security definer set search_path = '' as \$\$ select coalesce(public.is_admin(), false) \$\$" \
+  -c "create or replace function public.um_day_left() returns int language sql security definer set search_path = '' as \$\$ select 40 \$\$" \
+  -c "create or replace function public.um_facts(p_student uuid) returns jsonb language sql stable security definer set search_path = '' as \$\$ select jsonb_build_object('grade', 11, 'certificates', '[]'::jsonb, 'averages', '[]'::jsonb, 'applications', '[]'::jsonb) \$\$" \
+  -c "revoke all on function public.um_finish(bigint, jsonb, int, int, text), public.um_facts(uuid) from public, anon, authenticated" >/dev/null
+for i in 1 2; do $P -d kq_gm -f "$SQL/187-uni-suggest.sql" >/dev/null || { echo "FAILED in 187-uni-suggest.sql (run $i)"; exit 1; }; done
+$P -d kq_gm -At -f "$HERE/rls/182-uni-match-guests.sql" 2>&1 | grep -E "FAIL|ERROR" | sed "s/^/after 187: /"
+$P -d kq_gm -At -f "$HERE/rls/187-uni-suggest.sql" 2>&1 | grep -E "PASS|FAIL|ERROR" | sed "s/^.*\(PASS\|FAIL\|ERROR\)/\1/"
 # 56 (registration: name from the class list, Google finish) needs 10 and 13: on its own copy (made after the rls tests: they add test_ok)
 $P -d postgres -c "drop database if exists kq_reg" -c "create database kq_reg template kq_test" >/dev/null
 $P -d kq_reg -f "$SQL/10-auto-approve-students.sql" >/dev/null && $P -d kq_reg -f "$SQL/13-link-student-accounts.sql" >/dev/null || { echo "FAILED loading 10/13 for 55"; exit 1; }
