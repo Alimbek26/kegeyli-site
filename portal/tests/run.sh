@@ -44,6 +44,8 @@ for i in 1 2; do $P -d kq_test -f "$SQL/42-library.sql" >/dev/null || { echo "FA
 # 43 (school psychologist) needs 03, 06 and the notifications table
 for i in 1 2; do $P -d kq_test -f "$SQL/43-psych.sql" >/dev/null || { echo "FAILED in 43-psych.sql (run $i)"; exit 1; }; done
 for i in 1 2; do $P -d kq_test -f "$SQL/44-library-import.sql" >/dev/null || { echo "FAILED in 44-library-import.sql (run $i)"; exit 1; }; done
+# 183 (the magazine in the library) needs 42
+for i in 1 2; do $P -d kq_test -f "$SQL/183-library-magazine.sql" >/dev/null || { echo "FAILED in 183-library-magazine.sql (run $i)"; exit 1; }; done
 # 49 (psychologist: admins read everything, an admin may be the psychologist) needs 43
 for i in 1 2; do $P -d kq_test -f "$SQL/49-psych-admins.sql" >/dev/null || { echo "FAILED in 49-psych-admins.sql (run $i)"; exit 1; }; done
 # 52 (teacher referrals to the psychologist) needs 43 and 49

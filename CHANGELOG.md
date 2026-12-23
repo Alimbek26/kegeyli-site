@@ -2,6 +2,15 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-23 (89): The magazine «Jıldırım» in the library: every printed copy tracked (sql/183)
+- Owner: only 1-2 copies of the old issues are left, copies must not get lost. New tab "Jıldırım" in the library (`library.html#jildirim`), made for magazines: every printed copy has its own number (J5-07 = issue 5, copy 7) and a history.
+- `portal/library-mag.js` (`LMG`, labels `library-mag-i18n.js` prefix `lm_`, styles `library-mag.css` prefix `lm-`): shelf of issues, wall of copies (choose several, one bar of actions), hand out (lend with a date / classroom / give away, several people at once), print run (numbers made by themselves, cost per copy, a note from 100 copies), history of a copy, QR stickers (24 on A4) for the inside of the cover. The QR code opens that copy after login (`#j5-7`).
+- Rules in the database: only the librarian and admins see names; archive copies are locked; the last copy of an issue cannot leave the school; a new issue is hidden from students until "Show to students and teachers" is ticked.
+- `portal/sql/183-library-magazine.sql` adds four tables (`library_mag_*`), changes nothing old. Until it is run the tab does not appear and the library works as before.
+- Tests: `portal/tests/rls/183-library-magazine.sql`, `portal/tests/ui/check_library_mag.py`.
+- How to check: run 183 in the SQL Editor. Library -> Jıldırım -> №4 "Add copies" -> 1 copy, 1 to the archive. "Add a print run" -> New issue 5, 25 copies, 2 to the archive -> 25 numbered tiles. Tap 3 tiles -> Hand out -> add three names. "QR stickers" -> Print. Open the library with a student account: only covers and numbers of free copies, no names.
+- Next (one at a time): monthly check of the shelf, printed report, waiting list.
+
 ## 2026-12-23 (88): Link to the university match for other schools' counsellors (no SQL)
 - Owner's choice: link `portal/match.html` from the public website, because he approves every account himself.
 - `_src/counseling.py`: `match_card()` ("Are you a counsellor at another school?") on counseling/ and at the end of the counsellor course hub course/ (`_src/course.py`). Buttons: Create an account (`#signup`) and Sign in. "What's new" entry added.
