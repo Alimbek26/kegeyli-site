@@ -389,6 +389,7 @@ const TR = {
   spv_title: L('Maǵlıwmatnama', 'Certificates of study and work', 'Ma’lumotnoma', 'Справки'),   // sql/10
   sm_title: L('Saqlaw orınları', 'Storage', 'Saqlash joylari', 'Хранилища'),   // storage dashboard (sql/145)9, spravka.html
   cp_title: L('Basqarıw paneli', 'Control panel', 'Boshqaruv paneli', 'Панель управления'),   // sql/150, control.html
+  gst_title: L('Basqa mektepler', 'Other schools', 'Boshqa maktablar', 'Другие школы'),   // sql/186, guests.html
   ik_title: L('Qabıllaw arzaları', 'Admission requests', 'Qabul arizalari', 'Заявки на приём'),   // sql/146, admission.html
   or_title: L('Buyrıqlar', 'Orders', 'Buyruqlar', 'Приказы'),   // sql/103, orders.html
   ix_title: L('Kelgen xatlar', 'Incoming letters', 'Kiruvchi xatlar', 'Входящие письма'),   // sql/179, inbox.html

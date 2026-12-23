@@ -81,9 +81,11 @@ a > .mn { min-width: 20px; height: 20px; padding: 0 6px; border-radius: 10px; ba
 .tabbar .mn-dot { position: absolute; top: 6px; left: calc(50% + 10px); }
 /* Many pages: a wide panel with groups (config.js NAV_GROUPS) */
 .nav-more-pop.wide { display: block; columns: 3; column-gap: 10px; width: min(760px, calc(100vw - 28px)); padding: 14px; max-height: calc(100vh - 90px); overflow: auto; }
-.nm-g { break-inside: avoid; padding-bottom: 12px; }
+.nm-g { break-inside: avoid; padding-bottom: 8px; }
 .nm-h { padding: 4px 12px 6px; color: var(--soft); font-size: 12.5px; font-weight: 600; }
-.nav-more-pop.wide a { padding: 9px 12px; white-space: normal; line-height: 1.3; }
+.nav-more-pop.wide a { padding: 6px 12px; white-space: normal; line-height: 1.3; }
+/* the admin's long menu: with a fixed height the columns that do not fit would be cut off on the right, so wider screens get four */
+@media (min-width: 960px) { .nav-more-pop.wide { columns: 4; width: min(1000px, calc(100vw - 28px)); } }
 .user { display: flex; align-items: center; gap: 8px; flex: none; }
 .avatar {
   width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center;

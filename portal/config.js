@@ -609,6 +609,7 @@ function navHtml(active, profile) {
   if (profile && profile.role === 'admin' && FEATURES.spravka) items.push(['spravka.html', 'idcard', 'spv_title']);   // proof of study or work (sql/109), admins only
   if (profile && profile.role === 'admin' && FEATURES.admission) items.push(['admission.html', 'flag', 'ik_title']);   // admission requests from the website form (sql/146), admins only
   if (profile && profile.role === 'admin' && FEATURES.bank) items.push(['bank.html', 'layers', 'qb_title']);   // question bank for the DTM paper tests (sql/110)
+  if (profile && profile.role === 'admin' && FEATURES.bank) items.push(['guests.html', 'users', 'gst_title']);   // guests from other schools: approve, university match, DTM booklets (sql/186)
   if (profile && profile.role === 'admin' && FEATURES.control) items.push(['control.html', 'sliders', 'cp_title']);   // control panel: does everything work? (sql/150), admins only
   // Storage dashboard (sql/145): since sql/153 a tab of the control panel (control.html#storage); storage.html only sends people there
   if (FEATURES.lessons) items.push(['learn.html', 'play', 'lessons']);
@@ -733,7 +734,7 @@ const NAV_GROUPS = [
   ['nav_g_school', 'grad', ['timetable.html', 'calendar.html', 'teachers.html', 'workers.html', 'help.html']],
   ['nav_g_work', 'check', ['tasks.html', 'reports.html', 'observe.html', 'seminars.html', 'pedkenes.html']],
   ['nav_g_office', 'stamp', ['inbox.html', 'orders.html', 'spravka.html', 'admission.html']],
-  ['nav_g_manage', 'shield', ['control.html', 'files.html', 'admin.html']],
+  ['nav_g_manage', 'shield', ['control.html', 'guests.html', 'files.html', 'admin.html']],
   ['nav_g_apps', 'download', ['ejournal.html', 'checkin.html', 'ai-worker.html']]
 ];
 // Two pages of one job share one line in the sidebar ("Certificates" opens to tracker + desk; teachers + technical staff = "Staff").
@@ -982,7 +983,7 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden && do
 
 /* ---------- Numbers in the menu: work that is waiting for this person (sql/95 menu_counts; staff only) ---------- */
 // The number goes down when the work is done, not when a notice is read. MENU_N is declared near the top (the menu is drawn early).
-const MENU_AT = { 'absence-desk.html': 'absence', 'portfolio.html': 'portfolio', 'cert-desk.html': 'certs', 'tests.html': 'tests', 'reports.html': 'reports', 'admin.html': 'accounts', 'admission.html': 'admission' };
+const MENU_AT = { 'absence-desk.html': 'absence', 'portfolio.html': 'portfolio', 'cert-desk.html': 'certs', 'tests.html': 'tests', 'reports.html': 'reports', 'admin.html': 'accounts', 'admission.html': 'admission', 'guests.html': 'guests' };
 const menuN = (a) => MENU_N[MENU_AT[a.getAttribute('href')]] || 0;
 function putMenuN(a) {
   const n = menuN(a);
@@ -1015,7 +1016,7 @@ let MENU_S = null;
 function menuCountsSoon() { clearTimeout(MENU_S); MENU_S = setTimeout(() => menuCounts().catch(() => {}), 300); }
 document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - MENU_AT_MS > 15000) menuCountsSoon(); });
 // After an action that finishes waiting work, the numbers are read again
-const MENU_WORK = ['abs_desk', 'ik_desk', 'cert_desk', 'portfolio_review', 'portfolio_save', 'portfolio_delete', 'tp_review_set', 'tp_review_save', 'report_review'];
+const MENU_WORK = ['abs_desk', 'ik_desk', 'cert_desk', 'portfolio_review', 'portfolio_save', 'portfolio_delete', 'tp_review_set', 'tp_review_save', 'report_review', 'gx_admin_set'];
 (() => {
   const rpc = sb.rpc.bind(sb);
   sb.rpc = (name, args, ...rest) => {

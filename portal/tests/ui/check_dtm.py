@@ -156,7 +156,7 @@ with sync_playwright() as pw:
             p.click('.qb-backl'); p.wait_for_timeout(500); expect(p.locator('#gxNew').count() == 1, f'{L}: back to the main page')
             p.click('#gxOut'); p.wait_for_timeout(300); expect(p.locator('.gx-steps').count() == 1, f'{L}: log out'); ctx.close()
             # 4. admin tab
-            ctx, p, errs = open_page(br, lang, width, 'bank.html#guests', 'admin', {})
+            ctx, p, errs = open_page(br, lang, width, 'guests.html', 'admin', {})
             check(p, errs, f'admin {L}'); expect(p.locator('.qb-grow').count() == 2 and '<i>Gúlnara</i>' in p.inner_text('#view'), f'{L}: list or escaping')
             p.screenshot(path=f'{OUT}/admin-{lang}-{width}.png', full_page=True)
             p.locator('.qb-grow').first.locator('[data-a=approved]').click(); p.wait_for_timeout(150); p.click('dialog.ask button[value="1"]'); p.wait_for_timeout(400)
@@ -166,7 +166,7 @@ with sync_playwright() as pw:
             t = calls(p, 'gx_admin_topup'); expect(t == [{'p_profile': 'g2', 'p_booklets': 20, 'p_amount': 20000, 'p_note': 'Click'}], f'{L}: top-up {t}')
             p.locator('.qb-grow').nth(1).locator('[data-a=hist]').click(); p.wait_for_timeout(300); check(p, errs, f'history {L}')
             expect(p.locator('.qb-dlg .qb-gh').count() == 3, f'{L}: history rows'); p.screenshot(path=f'{OUT}/hist-{lang}-{width}.png'); p.click('.qb-dlg [data-close]')
-            p.fill('#gSet [name=pt]', 'Pay by Click'); p.click('#gSet button'); p.wait_for_timeout(300)
+            p.click('.qb-gs summary'); p.fill('#gSet [name=pt]', 'Pay by Click'); p.click('#gSet button'); p.wait_for_timeout(300)
             expect(calls(p, 'gx_admin_settings') == [{'p_trial': 30, 'p_per_day': 5, 'p_max_copies': 200, 'p_pay_text': 'Pay by Click', 'p_max_versions': 3, 'p_min_per_version': 10}], f'{L}: settings')
             ctx.close()
     # a school teacher who opens dtm.html is sent to the bank

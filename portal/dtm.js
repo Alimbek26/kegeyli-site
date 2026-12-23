@@ -1,5 +1,5 @@
 // DTM tests for teachers of OTHER schools (dtm.html, sql/116). Labels dtm-i18n.js (gx_) + bank-i18n.js (qb_), styles dtm.css (gx-).
-// Sign up (e-mail + password, school) → an admin approves (bank.html#guests) → choose parts → booklets, answer sheets, keys (bank-paper.js BP).
+// Sign up (e-mail + password, school) → an admin approves (guests.html) → choose parts → booklets, answer sheets, keys (bank-paper.js BP).
 // The page reads no table: only gx_* functions. One copy = one booklet credit; credits are added by an admin after a payment.
 const $ = (id) => document.getElementById(id);
 const rpc = async (name, args) => { const { data, error } = await sb.rpc(name, args); if (error) throw error; return data; };
@@ -230,7 +230,7 @@ async function start() {
   if (ME.role === 'blocked' || ME.account?.status === 'blocked') return msg('lock', t('gx_blocked'));
   if (!ME.account) {
     const m = session.user.user_metadata || {};
-    if (m.gx_school) { try { await rpc('gx_register', { p_name: m.full_name || '', p_school: m.gx_school, p_region: m.gx_region || null, p_phone: m.phone || null }); return start(); } catch (x) { if (!/name and school/.test(x.message)) return msg('alert', errText(x)); } }
+    if (m.gx_school) { try { await rpc('gx_register', { p_name: m.full_name || '', p_school: m.gx_school, p_region: m.gx_region || null, p_phone: m.phone || null, p_match: !!m.gm_match }); return start(); } catch (x) { if (!/name and school/.test(x.message)) return msg('alert', errText(x)); } }
     return viewDetails(m);
   }
   if (ME.account.status === 'waiting') return msg('clock', t('gx_wait_h'), esc(t('gx_wait_p', { n: ME.trial })) + `<br><b>${esc(ME.account.school)}</b>`);

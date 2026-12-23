@@ -1,6 +1,6 @@
 // University match for counsellors of OTHER schools (match.html, sql/182). Labels match-i18n.js (gm_) + essay-i18n.js (um_, ec_) + dtm-i18n.js (gx_),
 // styles match.css (gm-) + essay.css (um-, ec-) + dtm.css (gx-). Stands apart from the portal like dtm.html.
-// Sign up (same guest account as the DTM tests: gx_register) → an admin approves AND switches the match on (bank.html#guests) → the counsellor
+// Sign up (same guest account as the DTM tests: gx_register) → an admin approves in guests.html, which switches the match on (sql/186) → the counsellor
 // keeps her own small student records (full name (never sent to Claude), grade, certificates, averages, universities from the school's list) and runs the same Claude
 // match as the school (Edge Function essay-coach, action "match", guest: true). The page reads no table: only gm_* functions. Text only through esc().
 const $ = (id) => document.getElementById(id);
@@ -63,7 +63,7 @@ function viewDetails(meta) {
       <p class="ask-err" hidden></p><button class="btn">${esc(t('save'))}</button></form></section>`;
   $('fN').value = meta.full_name || ''; $('fP').value = meta.phone || '';
   $('gmD').onsubmit = async (e) => { e.preventDefault(); const er = e.target.querySelector('.ask-err');
-    try { await rpc('gx_register', { p_name: $('fN').value, p_school: $('fS').value, p_region: $('fR').value || null, p_phone: $('fP').value || null }); start(); }
+    try { await rpc('gx_register', { p_name: $('fN').value, p_school: $('fS').value, p_region: $('fR').value || null, p_phone: $('fP').value || null, p_match: true }); start(); }
     catch (x) { er.textContent = errText(x); er.hidden = false; } };
 }
 
@@ -226,7 +226,7 @@ async function start() {
   if (H.state === 'blocked') return msg('lock', t('gx_blocked'));
   if (H.state === 'none') {
     const m = session.user.user_metadata || {};
-    if (m.gx_school) { try { await rpc('gx_register', { p_name: m.full_name || '', p_school: m.gx_school, p_region: m.gx_region || null, p_phone: m.phone || null }); return start(); } catch (x) { if (!/name and school/.test(x.message)) return msg('alert', errText(x)); } }
+    if (m.gx_school) { try { await rpc('gx_register', { p_name: m.full_name || '', p_school: m.gx_school, p_region: m.gx_region || null, p_phone: m.phone || null, p_match: true }); return start(); } catch (x) { if (!/name and school/.test(x.message)) return msg('alert', errText(x)); } }
     return viewDetails(m);
   }
   if (H.state === 'waiting') return msg('clock', t('gx_wait_h'), esc(t('gm_wait_p')) + `<br><b>${esc(H.account.school)}</b>`);

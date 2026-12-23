@@ -35,10 +35,10 @@ window.__RPCFN = {
   gm_apply: (a) => { window.__G.students.forEach(s => s.apps.forEach(x => { if (x.id === a.p_app) x.category = a.p_category; })); return true; },
   gx_admin: () => ({ settings: { trial: '30', per_day: '5', max_copies: '200', pay_text: '', match_per_day: '5' }, accounts: window.__GA }),
   gx_match_set: (a) => { window.__GA.find(x => x.id === a.p_profile).match_on = a.p_on; return null; },
-  gx_admin_set: () => null, gx_admin_settings: () => null, qb_access: () => [{ subject: 'ma', lang: '' }], qb_overview: () => [], qb_list: () => [], qx_list: () => [],
+  gx_admin_set: (a) => { const x = window.__GA.find(x => x.id === a.p_profile); x.status = a.p_status; if (x.match_asked) x.match_on = true; return null; }, menu_counts: () => ({ guests: window.__GA.filter(x => x.status === 'waiting').length }), gx_admin_settings: () => null, qb_access: () => [{ subject: 'ma', lang: '' }], qb_overview: () => [], qb_list: () => [], qx_list: () => [],
 };
 window.__GA = [{ id: 'g1', full_name: 'Sınaqova <i>Gúlnara</i>', school: 'Sınaq mektebi №1', region: 'Nókis', phone: null, email: 'g@example.com', status: 'approved', credits: 0, note: null, created_at: '2026-12-18T08:00:00Z', tests: 0, used: 0, paid: 0, match_on: false, match_students: 0, match_runs: 0, match_cost: 0 },
-  { id: 'g2', full_name: 'Úlgiyev Bekbol', school: 'Úlgi mektebi', region: null, phone: null, email: 'b@example.com', status: 'waiting', credits: 0, note: null, created_at: '2026-12-17T08:00:00Z', tests: 0, used: 0, paid: 0, match_on: false, match_students: 0, match_runs: 0, match_cost: 0 }];
+  { id: 'g2', full_name: 'Úlgiyev Bekbol', school: 'Úlgi mektebi', region: null, phone: null, email: 'b@example.com', status: 'waiting', credits: 0, note: null, created_at: '2026-12-17T08:00:00Z', tests: 0, used: 0, paid: 0, match_on: false, match_asked: true, match_students: 0, match_runs: 0, match_cost: 0 }];
 // the Edge Function: the page's fetch to /functions/v1/essay-coach is answered here
 const _fetch = window.fetch;
 window.fetch = async (url, o) => {
@@ -99,7 +99,7 @@ with sync_playwright() as pw:
             # back from the e-mail link: the details are registered, then "waiting"
             p.evaluate("window.__USER_EXTRA = { user_metadata: { full_name: 'Sınaqova Gúlnara', gx_school: 'Sınaq mektebi №1', gx_region: 'Nókis', phone: '' } }")
             p.fill('#fE', 'g@example.com'); p.fill('#fW', 'test-password'); p.click('.gx-go'); p.wait_for_timeout(500); check(p, errs, f'waiting {L}')
-            expect(len(calls(p, 'gx_register')) == 1 and p.locator('.gx-msg').count() == 1 and 'Sınaq mektebi' in p.inner_text('#view'), f'{L}: waiting card'); ctx.close()
+            expect(len(calls(p, 'gx_register')) == 1 and calls(p, 'gx_register')[0]['p_match'] is True and p.locator('.gx-msg').count() == 1 and 'Sınaq mektebi' in p.inner_text('#view'), f'{L}: waiting card'); ctx.close()
             # 2. approved but the match is off
             ctx, p, errs = open_page(br, lang, width, 'match.html', 'guest', {'out': False, 'state': 'off', 'students': [], 'left': 5})
             check(p, errs, f'off {L}'); expect(p.locator('.gx-msg').count() == 1 and p.locator('[data-gm=add]').count() == 0, f'{L}: off card'); p.screenshot(path=f'{OUT}/off-{lang}-{width}.png'); ctx.close()
@@ -148,12 +148,17 @@ with sync_playwright() as pw:
             expect(calls(p, 'gm_student_delete') == [{'p_id': 11}] and p.locator('.gm-st').count() == 0, f'{L}: student deleted')
             p.click('#gmOut'); p.wait_for_timeout(300); expect(p.locator('.gx-steps').count() == 1, f'{L}: log out'); ctx.close()
             # 7. admin: the switch on bank.html#guests
-            ctx, p, errs = open_page(br, lang, width, 'bank.html#guests', 'admin', {})
+            ctx, p, errs = open_page(br, lang, width, 'guests.html', 'admin', {})
             check(p, errs, f'admin {L}'); expect(p.locator('.qb-grow').count() == 2 and p.locator('[data-a=match]').count() == 1 and 'match.html' in p.inner_text('#view'), f'{L}: admin list, one switch (approved only), link')
             p.click('[data-a=match]'); p.wait_for_timeout(150); p.click('dialog.ask button[value="1"]'); p.wait_for_timeout(400); check(p, errs, f'switch {L}')
             expect(calls(p, 'gx_match_set') == [{'p_profile': 'g1', 'p_on': True}], f'{L}: switch on {calls(p, "gx_match_set")}')
             p.screenshot(path=f'{OUT}/admin-{lang}-{width}.png', full_page=True)
-            p.click('[data-a=match]'); p.wait_for_timeout(400); expect(calls(p, 'gx_match_set')[-1] == {'p_profile': 'g1', 'p_on': False}, f'{L}: switch off without a question'); ctx.close()
+            p.click('[data-a=match]'); p.wait_for_timeout(400); expect(calls(p, 'gx_match_set')[-1] == {'p_profile': 'g1', 'p_on': False}, f'{L}: switch off without a question')
+            expect(p.locator('#nav a[href="guests.html"]').count() == 1, f'{L}: menu item')
+            p.click('[data-g=g2] [data-a=approved]'); p.wait_for_timeout(150); expect('Claude API' in p.inner_text('dialog.ask'), f'{L}: approval says the match is switched on')
+            p.click('dialog.ask button[value="1"]'); p.wait_for_timeout(400); check(p, errs, f'approve {L}')
+            expect(calls(p, 'gx_admin_set') == [{'p_profile': 'g2', 'p_status': 'approved'}] and p.locator('[data-g=g2] [data-a=match]').count() == 1, f'{L}: approved in one step')
+            p.goto(BASE + 'bank.html#guests'); p.wait_for_timeout(900); expect(p.url.endswith('guests.html'), f'{L}: old address {p.url}'); ctx.close()
     # a school teacher who opens match.html is sent to the portal
     ctx, p, errs = open_page(br, 'uz', 1280, 'match.html', 'teacher', {'out': False, 'state': 'member', 'students': [], 'left': 0})
     check(p, errs, 'member'); expect(p.locator('.gx-msg a[href="dashboard.html"]').count() == 1, 'school teacher on match.html'); ctx.close()

@@ -2,6 +2,12 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-23 (93): Portal menu "Other schools", approval in one step (sql/186)
+- New admin page `portal/guests.html` (`guests.js` + the list in `bank-guests.js`), menu group Management: all accounts of other schools (DTM tests and university match), links to send, DTM settings. It replaces the tab bank.html#guests, which now opens the new page. The menu and the dashboard card show how many accounts wait.
+- `portal/sql/186-guests-menu.sql`: `gx_accounts.match_asked` = signed up on match.html; approving such an account the first time switches the university match on at once (before: two buttons). DTM accounts stay as they were. Notices to admins open guests.html.
+- The long "More" menu of admins on tablets was cut off on the right: four columns from 960 px and tighter rows.
+- How to check: portal -> Management -> Other schools. Sign up a test account on portal/match.html: a 1 appears in the menu, "Approve" is enough, and the match page opens for it.
+
 ## 2026-12-23 (92): One-page guide for the librarian (no SQL)
 - `portal/mag-guide.html`: an A4 page in Karakalpak with pictures (hand out, take back, stickers, monthly check), opened with the button "Guide" in the Jıldırım section. Prints on one page; on a phone it is one column. Pictures `portal/app/mag-guide/` show invented names.
 - How to check: Library -> Jıldırım -> Guide -> Print: one page.
