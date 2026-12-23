@@ -163,6 +163,10 @@ MATCH = dict(
  b2=L("Kiriw", "Sign in", "Kirish", "Войти"))
 
 
+# menu item (build.py, menu Admissions, key "unimatch")
+MATCH_NAME = L("Universitetlerdi saralaw (másláhátshiler ushın)", "University match (for counsellors)", "Universitetlarni saralash (maslahatchilar uchun)", "Подбор вузов (для консультантов)")
+
+
 def match_card(i, up):
     u = f'{up}portal/match.html?lang={("kaa", "en", "uz", "ru")[i]}'
     return (f'<div class="cscta" id="match"><div><h2>{MATCH["h"][i]}</h2><p>{MATCH["p"][i]}</p></div>'

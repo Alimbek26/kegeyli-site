@@ -2,6 +2,12 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-23 (94): Website menu item for the university match (no SQL)
+- Owner's wish: the menu "Admissions" of every website page has "University match (for counsellors)" after the counsellor course; it opens `portal/match.html` in the visitor's language. Name `MATCH_NAME` in `_src/counseling.py`, key `unimatch` in `NAVKEYS`/`NAV_ICON`/`navitems` (build.py).
+- Phones: a long Russian word in this menu made the page slide sideways; the two columns now stay inside the screen; the school name in Russian fits too.
+- `portal/match.html`: the line about what Claude sees is removed (owner's wish); the note box says "no names", because the note is sent.
+- How to check: kegeyliqm.uz -> menu Admissions, on a computer and a phone, in 4 languages.
+
 ## 2026-12-23 (93): Portal menu "Other schools", approval in one step (sql/186)
 - New admin page `portal/guests.html` (`guests.js` + the list in `bank-guests.js`), menu group Management: all accounts of other schools (DTM tests and university match), links to send, DTM settings. It replaces the tab bank.html#guests, which now opens the new page. The menu and the dashboard card show how many accounts wait.
 - `portal/sql/186-guests-menu.sql`: `gx_accounts.match_asked` = signed up on match.html; approving such an account the first time switches the university match on at once (before: two buttons). DTM accounts stay as they were. Notices to admins open guests.html.

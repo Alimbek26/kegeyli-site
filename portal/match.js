@@ -87,7 +87,7 @@ function draw() {
   const S = H.students || [];
   if (!lang) lang = (LANG === 'kaa' || LANG === 'uz' || LANG === 'ru') ? LANG : 'en';
   $('view').innerHTML = `<section class="card ec-hero"><span class="ec-hi">${icon('compass', 22)}</span><div><h3>${esc(t('gm_title'))}</h3>
-      <p class="muted">${esc(t('gm_hello', { s: H.account.school, n: H.day_left, m: H.per_day }))}</p><p class="ec-priv small">${icon('lock', 14)} ${esc(t('gm_priv'))}</p></div></section>
+      <p class="muted">${esc(t('gm_hello', { s: H.account.school, n: H.day_left, m: H.per_day }))}</p></div></section>
     <section class="gm-head"><h2>${esc(t('gm_students'))} <small class="muted">${esc(t('gm_by', { n: S.length }))}</small></h2><button type="button" class="btn" data-gm="add">${icon('plus', 16)} ${esc(t('gm_add'))}</button></section>
     ${S.length ? S.map(student).join('') : `<section class="card">${emptyState('users', t('gm_none'))}</section>`}`;
   hydrateIcons($('view'));
@@ -144,7 +144,7 @@ function certRow(c = {}) {
 const avgRow = (a = {}) => `<div class="gm-row gm-row-a" data-avg><input name="as" placeholder="${esc(t('gm_a_subject'))}" maxlength="60" value="${esc(a.subject || '')}">
   <input name="aa" type="number" min="0" max="10" step="0.1" inputmode="decimal" placeholder="${esc(t('gm_a_avg'))}" value="${a.avg10 ?? ''}"><button type="button" class="btn sm ghost danger" data-rm aria-label="${esc(t('gm_x'))}">×</button></div>`;
 function studentDlg(s) {
-  const d = dlg(`<h2>${esc(t(s ? 'gm_edit' : 'gm_add'))}</h2><p class="small muted">${esc(t('gm_priv'))}</p>
+  const d = dlg(`<h2>${esc(t(s ? 'gm_edit' : 'gm_add'))}</h2>
     <div class="gx-2"><label class="gx-f">${esc(t('gm_label'))}<input name="lb" maxlength="120" required value="${esc(s?.label || '')}"></label>
       <label class="gx-f">${esc(t('gm_grade'))}<select name="gr">${[9, 10, 11, 12].map(g => `<option${g === (s?.grade || 11) ? ' selected' : ''}>${g}</option>`).join('')}</select></label></div>
     <h3>${esc(t('gm_certs'))}</h3><div id="gmC">${(s?.certs || []).map(certRow).join('')}</div><button type="button" class="btn sm ghost" data-addc>${esc(t('gm_cert_add'))}</button>

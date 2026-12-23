@@ -317,6 +317,7 @@ NAV_ICON = {
  "counseling": (_I(CSL.ICON[0]), CSL.ICON[1]),
  "curricula": (_I(CUA.ICON[0]), CUA.ICON[1]),
  "course": (_I(CRS.ICON[0]), CRS.ICON[1]),
+ "unimatch": (_I('<circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/>'), "#0e7490"),
  "policies": (_I(POL.ICON[0]), POL.ICON[1]),
  "clubs": (_I(CLB.ICON[0]), CLB.ICON[1]),
  "history": (_I(HIS.ICON[0]), HIS.ICON[1]),
@@ -1208,7 +1209,7 @@ NAVG = {
 NAVKEYS = {
  "about": ("about", ["about", "history", "leadership", "teachers", "gallery", "partners", "jobs", "donate",
                      "results", "graduates", "alumni", "tests", "certmatrix", "prepgroups", "verify", "lverify", "certdesk"]),
- "admission": ("admission", ["admission", "dtm", "abroad", "counseling", "course", "curricula"]),
+ "admission": ("admission", ["admission", "dtm", "abroad", "counseling", "course", "unimatch", "curricula"]),
  "learning": ("timetable", ["subjects", "timetable", "classes", "calendar", "library", "study", "articles", "opportunities", "projects", "lab", "ai", "space", "games"]),
  "life": ("clubs", ["clubs", "events", "magazine", "forum", "chat", "canteen"]),
  "news": ("news", ["news", "announcements", "blog"]),
@@ -1332,6 +1333,7 @@ def page(lang, sub=""):
         (href(lang, sub, lang, CSL.SUB), CSL.NAME[i], CSL.SUB, "counseling"),
         (href(lang, sub, lang, CUA.SUB), CUA.NAME[i], CUA.SUB, "curricula"),
         (href(lang, sub, lang, CRS.SUB), CRS.NAME[i], CRS.SUB, "course"),
+        (f"{up}portal/match.html?lang={lang}", CSL.MATCH_NAME[i], "", "unimatch"),   # counsellors of other schools (sql/182)
         (href(lang, sub, lang, POL.SUB), POL.NAME[i], POL.SUB, "policies"),
         (href(lang, sub, lang, CLB.SUB), CLB.NAME[i], CLB.SUB, "clubs"),
         (href(lang, sub, lang, HIS.SUB), HIS.NAME[i], HIS.SUB, "history"),
