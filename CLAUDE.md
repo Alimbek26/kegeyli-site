@@ -163,6 +163,7 @@ This repository is big (650+ files), so read the map before searching files. It 
   One row per printed copy (`library_mag_copies`, status shelf | archive | loan | class | gift | lost, history `library_mag_log`); tables `library_mag_*` have no grants, only `lib_mag_*` functions; names only for `lib_is_librarian()`. `lib_mag_give` refuses archive copies and the last copy of an issue.
   Addresses `#jildirim-5` (issue), `#j5-7` (copy, printed in the QR stickers: never change it). New issues start with `shown = false`. Tests `tests/rls/183-library-magazine.sql`, `check_library_mag.py`.
   Reminders (`portal/sql/184-library-mag-remind.sql`, needs 183): pg_cron `library-mag-late` 09:15 Tashkent → `lib_mag_remind()` (columns `soon_for`, `reminded_on`; kinds `library_mag_soon/_late/_list`, copy numbers only, never names).
+  Shelf check (`portal/sql/185-library-mag-check.sql`, needs 183): `portal/library-mag-check.js` (`LMK`, loaded after library-mag.js, uses `LMG.kit`; labels `lm_c_*`, styles `lmc-`) → `lib_mag_check_save` (what should be there is worked out in the database), saved checks `library_mag_checks`; unfinished check in localStorage `lm-check`. Test `check_library_mag_check.py`.
 - **Psychologist**: portal `psych.html`/`psych.js` (labels `psych-i18n.js`, prefix `py_`; styles `psych.css`, prefix `py-`),
   database `portal/sql/43-psych.sql` + `49-psych-admins.sql`. Psychologist = `psy_staff` row for a teacher or admin account
   (`psy_is_psy()`). Since 49 every admin READS the whole section (`psy_can_see()`; owner's decision), writing stays with the

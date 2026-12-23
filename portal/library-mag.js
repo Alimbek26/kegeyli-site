@@ -27,6 +27,7 @@ const LMG = (() => {
   async function load() {
     const { data, error } = await sb.rpc('lib_mag_home');
     D = error || !data?.issues ? null : { copies: [], batches: [], classes: [], mine: [], ...data };
+    if (D?.lib) await LMK.load();   // saved shelf checks (library-mag-check.js, sql/185)
     return !!D;
   }
   async function run(btn, fn, ok) {
@@ -79,9 +80,9 @@ const LMG = (() => {
       ${D.mine.length ? `<div class="card lb-card lm-gap"><div class="card-h"><h2>${icon('book', 18)} ${esc(t('lm_mine_t'))}</h2></div>${D.mine.map(m => { const l = m.due < localDay();
         return `<div class="lm-out${l ? ' late' : ''}"><span class="lm-tag lm-loan">${code(m.no, m.copy)}</span><span class="lm-out-w"><b>Jıldırım №${m.no}</b></span><span class="lm-out-d">${esc(l ? t('lm_late', { n: -daysLeft(m.due) }) : t('lm_due', { d: mdate(m.due) }))}</span></div>`; }).join('')}</div>` : ''}
       <div class="lm-grid">${D.issues.map(card).join('') || `<div class="card lb-wide">${emptyState('book', t('lm_empty'))}</div>`}</div>
-      ${D.lib ? outCard(D.copies) : ''}`;
+      ${D.lib ? outCard(D.copies) + LMK.card() : ''}`;
     $('view').querySelectorAll('[data-add]').forEach(b => { b.onclick = () => printDlg(+b.dataset.add, true); });
-    wireOut();
+    wireOut(); LMK.wire();
   }
   function outCard(list) {
     const out = list.filter(c => c.st === 'loan' || c.st === 'class').sort((a, b) => (a.due || '9999').localeCompare(b.due || '9999') || a.no - b.no || a.copy - b.copy);
@@ -368,5 +369,5 @@ const LMG = (() => {
     if (one && D.lib && issue(+one[1])) viewIssue(+one[1]); else viewShelf();
     wireActs();
   }
-  return { load, view, mine, on: () => !!D, lateN: () => (D ? (D.lib ? D.copies.filter(late).length : 0) : 0) };
+  return { kit: { get D() { return D; }, code, cc, of, err }, load, view, mine, on: () => !!D, lateN: () => (D ? (D.lib ? D.copies.filter(late).length : 0) : 0) };
 })();
