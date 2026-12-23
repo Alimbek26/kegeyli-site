@@ -159,6 +159,9 @@ This repository is big (650+ files), so read the map before searching files. It 
   `library_imports` batches with a snapshot of updated books, `library_books.import_batch`). New books dedupe on `import_key`
   (`imp:` + hash of title|author|isbn); matching in the page: import_key → ISBN → title+author, "similar" by title letters.
   Own covers live in R2 (public address `https://pub-9aa19e01d0fe440eb38a5a0065748028.r2.dev/library/…` since sql/65; files.kegeyliqm.uz does not exist yet, files function purpose `library`); Open Library covers are copied there.
+  **Magazine «Jıldırım»** (23 Dec 2026, `portal/sql/183-library-magazine.sql`, needs 42): tab `#jildirim` = `portal/library-mag.js` (`LMG`, loaded BEFORE library.js; labels `library-mag-i18n.js` prefix `lm_`, styles `library-mag.css` prefix `lm-`; no tab while 183 is not run).
+  One row per printed copy (`library_mag_copies`, status shelf | archive | loan | class | gift | lost, history `library_mag_log`); tables `library_mag_*` have no grants, only `lib_mag_*` functions; names only for `lib_is_librarian()`. `lib_mag_give` refuses archive copies and the last copy of an issue.
+  Addresses `#jildirim-5` (issue), `#j5-7` (copy, printed in the QR stickers: never change it). New issues start with `shown = false`. Tests `tests/rls/183-library-magazine.sql`, `check_library_mag.py`.
 - **Psychologist**: portal `psych.html`/`psych.js` (labels `psych-i18n.js`, prefix `py_`; styles `psych.css`, prefix `py-`),
   database `portal/sql/43-psych.sql` + `49-psych-admins.sql`. Psychologist = `psy_staff` row for a teacher or admin account
   (`psy_is_psy()`). Since 49 every admin READS the whole section (`psy_can_see()`; owner's decision), writing stays with the

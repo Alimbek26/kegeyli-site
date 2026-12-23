@@ -31,7 +31,7 @@ function errText(e) {
 
 (async () => {
   ME = await getMe();
-  if (!ME) return location.replace('index.html');
+  if (!ME) return location.replace('index.html' + (/^#j\d+-\d+$/.test(location.hash) ? '?next=' + encodeURIComponent('/portal/library.html' + location.hash) : ''));   // QR code on a magazine: come back after the login
   if (!isMember(ME.profile)) return location.replace('dashboard.html');
   fillUser(ME.profile, ME.user);
   $('nav').innerHTML = navHtml('lb_title', ME.profile);
@@ -39,7 +39,7 @@ function errText(e) {
   const [lib, sid] = await Promise.all([sb.rpc('lib_is_librarian'), sb.rpc('lib_my_student')]);
   if (lib.error) { $('view').innerHTML = `<div class="card">${emptyState('book', errText(lib.error))}</div>`; return; }
   LIB = !!lib.data; MY_SID = sid.data || null;
-  await load();
+  await Promise.all([load(), LMG.load()]);   // LMG = the magazine (library-mag.js, sql/183)
   window.addEventListener('hashchange', route);
   route();
 })();
@@ -67,17 +67,18 @@ async function load() {
 async function reload() { await load(); route(); }
 
 /* ---------------- routing ---------------- */
-function tabsFor() { return LIB ? ['books', 'loans', 'requests', 'stats', 'mine'].concat(ADMIN ? ['staff'] : []) : ['books', 'mine']; }
+function tabsFor() { const m = LMG.on() ? ['jildirim'] : []; return LIB ? ['books', 'loans', 'requests', ...m, 'stats', 'mine'].concat(ADMIN ? ['staff'] : []) : ['books', ...m, 'mine']; }
 function route() {
   const h = location.hash.slice(1);
   const tabs = tabsFor();
-  const tab = h.startsWith('b') && /^b\d+$/.test(h) ? 'books' : (tabs.includes(h) ? h : (h === 'requests' ? 'mine' : 'books'));
+  const tab = LMG.on() && LMG.mine(h) ? 'jildirim' : h.startsWith('b') && /^b\d+$/.test(h) ? 'books' : (tabs.includes(h) ? h : (h === 'requests' ? 'mine' : 'books'));
   const late = LOANS.filter(isLate).length, waiting = REQS.filter(openReq).length;
   const mineN = LOANS.filter(l => l.status === 'out' && myLoan(l)).length;
   const badge = (k) => k === 'loans' && late ? ` <b class="lb-count red">${late}</b>` : k === 'requests' && waiting ? ` <b class="lb-count">${waiting}</b>`
-    : k === 'mine' && mineN ? ` <b class="lb-count">${mineN}</b>` : '';
+    : k === 'jildirim' && LMG.lateN() ? ` <b class="lb-count red">${LMG.lateN()}</b>` : k === 'mine' && mineN ? ` <b class="lb-count">${mineN}</b>` : '';
   $('tabs').innerHTML = tabs.map(k => `<a href="#${k}" class="${k === tab ? 'on' : ''}"${k === tab ? ' aria-current="page"' : ''}>${esc(t('lb_tab_' + k))}${badge(k)}</a>`).join('');
   $('sub').textContent = t(LIB ? 'lb_sub_lib' : 'lb_sub');
+  if (tab === 'jildirim') return LMG.view(h);
   $('acts').innerHTML = LIB ? `
     <button type="button" class="btn sm" id="aIssue">${icon('arrowRight', 16)} ${esc(t('lb_issue'))}</button>
     <button type="button" class="btn sm ghost" id="aAdd">${icon('plus', 16)} ${esc(t('lb_add'))}</button>
