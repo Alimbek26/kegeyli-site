@@ -49,7 +49,8 @@ const LMG = (() => {
     if (!D.lib) return '';
     return `<button type="button" class="btn sm" id="mGive">${icon('arrowRight', 16)} ${esc(t('lm_give'))}</button>
       <button type="button" class="btn sm ghost" id="mPrint">${icon('plus', 16)} ${esc(t('lm_print'))}</button>
-      <button type="button" class="btn sm ghost" id="mStick">${icon('table', 16)} ${esc(t('lm_stickers'))}</button>`;
+      <button type="button" class="btn sm ghost" id="mStick">${icon('table', 16)} ${esc(t('lm_stickers'))}</button>
+      <a class="btn sm ghost" id="mGuide" href="mag-guide.html" title="${esc(t('lm_guide_t'))}">${icon('help', 16)} ${esc(t('lm_guide'))}</a>`;
   }
   function wireActs() {
     if (!D.lib) return;

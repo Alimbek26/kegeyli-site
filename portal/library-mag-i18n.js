@@ -32,6 +32,8 @@ Object.assign(TR, {
   lm_print: L('Basıp shıǵarıwdı kirgiziw', 'Add a print run', 'Chop etishni kiritish', 'Добавить тираж'),
   lm_add_copies: L('Nusqa qosıw', 'Add copies', 'Nusxa qo‘shish', 'Добавить экземпляры'),
   lm_stickers: L('QR jabıstırmalar', 'QR stickers', 'QR stikerlar', 'QR-наклейки'),
+  lm_guide: L('Qollanba', 'Guide', 'Qo‘llanma', 'Инструкция'),
+  lm_guide_t: L('Kitapxanashı ushın bir betlik qollanba', 'One-page guide for the librarian (in Karakalpak)', 'Kutubxonachi uchun bir betlik qo‘llanma (qoraqalpoqcha)', 'Инструкция для библиотекаря на одной странице (на каракалпакском)'),
   lm_edit: L('Sandı ózgertiw', 'Edit issue', 'Sonni tahrirlash', 'Изменить выпуск'),
   lm_return: L('Qaytarıp alıw', 'Take back', 'Qaytarib olish', 'Принять'),
   lm_to_archive: L('Arxivke qulıplaw', 'Lock in archive', 'Arxivga qulflash', 'В архив под замок'),

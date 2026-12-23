@@ -2,6 +2,10 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-23 (92): One-page guide for the librarian (no SQL)
+- `portal/mag-guide.html`: an A4 page in Karakalpak with pictures (hand out, take back, stickers, monthly check), opened with the button "Guide" in the Jıldırım section. Prints on one page; on a phone it is one column. Pictures `portal/app/mag-guide/` show invented names.
+- How to check: Library -> Jıldırım -> Guide -> Print: one page.
+
 ## 2026-12-23 (91): Shelf check for the magazine by scanning (sql/185)
 - Library -> Jıldırım, card "Shelf check": the librarian scans the QR stickers one after another (or taps a copy without a sticker), sees "14 of 16", and at the end the missing copies with the person who had each one last. Missing copies can be marked as lost; copies found on the shelf although they were recorded as lent, in a classroom or lost go back to the shelf. Every check is saved with its date, numbers and who did it. After 30 days the card says it is time for a new one.
 - `portal/library-mag-check.js` (`LMK`): Android Chrome reads the codes itself, iPhones and computers use jsQR (the same library as the DTM scanner). No picture leaves the phone. An unfinished check stays on the device until the end of the day.
