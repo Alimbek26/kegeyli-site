@@ -2,6 +2,13 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-23 (90): Reminders for late magazines (sql/184)
+- Every day 09:15 Tashkent (pg_cron `library-mag-late` -> `lib_mag_remind()`): the reader is told the day before the return date and then every 3 days while the copy is late; the librarians get one list of late copy numbers (Mon-Sat, only when there are any). Portal bell, and Telegram for people who connected it. No names in the notices.
+- Kinds `library_mag_soon` / `library_mag_late` / `library_mag_list` belong to the "library" group, so the mute switch in the profile works. In Telegram they come under the general heading; the notify function was not changed.
+- A person typed by hand or a pupil without a portal account gets no notice: the librarian's list still has the copy.
+- Tests: `portal/tests/rls/184-library-mag-remind.sql`.
+- How to check: lend a copy with tomorrow as the return date to somebody with an account; the next morning after 09:15 the bell shows "Return the magazine tomorrow". Control panel -> Jobs lists "Library: late magazines".
+
 ## 2026-12-23 (89): The magazine «Jıldırım» in the library: every printed copy tracked (sql/183)
 - Owner: only 1-2 copies of the old issues are left, copies must not get lost. New tab "Jıldırım" in the library (`library.html#jildirim`), made for magazines: every printed copy has its own number (J5-07 = issue 5, copy 7) and a history.
 - `portal/library-mag.js` (`LMG`, labels `library-mag-i18n.js` prefix `lm_`, styles `library-mag.css` prefix `lm-`): shelf of issues, wall of copies (choose several, one bar of actions), hand out (lend with a date / classroom / give away, several people at once), print run (numbers made by themselves, cost per copy, a note from 100 copies), history of a copy, QR stickers (24 on A4) for the inside of the cover. The QR code opens that copy after login (`#j5-7`).
