@@ -225,7 +225,7 @@ def body(i, lang, sb_url, sb_key, teachers_href, up):
     return (f'<p class="lead2">{tx["lead"]}</p>'
             f'<div class="cm-kpis" id="cm-kpis" aria-live="polite"><div class="cm-kpi skel"></div><div class="cm-kpi skel"></div><div class="cm-kpi skel"></div><div class="cm-kpi skel"></div></div>'
             f'<p class="cm-rule">{tx["rule"]} <a href="#progress">{tx["prog_go"]}</a> · <a href="{teachers_href.replace("teachers/", "")}certificates/groups/">{_CPN[i]} →</a></p>'
-            f'<p class="cm-pdf" id="cm-pdf" hidden><a class="btn" href="/{PDF}" download>{tx["pdf"]}</a> <span></span></p>'
+            f'<p class="cm-pdf" id="cm-pdf" hidden><a class="btn p" href="/{PDF}" download>{tx["pdf"]}</a> <span></span></p>'
             f'<div class="cm-classes" id="cm-classes" role="group" aria-label="{tx["byclass"]}"></div>'
             f'<div class="cm-bar" id="cm-bar">'
             f'<input id="cm-q" type="search" placeholder="{tx["q"]}" aria-label="{tx["q"]}" autocomplete="off">'
