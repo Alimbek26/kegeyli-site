@@ -1,0 +1,74 @@
+/* Illustrated certificates report (cert-mag.html). First part: the bar on the screen. Second part: the A4 pages (mm and pt, always light on paper). */
+@page{size:210mm 297mm;margin:0}*{box-sizing:border-box;margin:0;padding:0}
+body{font:400 10.5pt/1.42 "Fira Sans";color:#161B40;-webkit-print-color-adjust:exact}
+.pg{width:210mm;height:297mm;position:relative;overflow:hidden;padding:17mm 18mm;break-after:page;background:#fff}
+.pg:last-child{break-after:auto}
+.night{background:#161B40;color:#fff}
+h1{font:400 33pt/1.13 Anton;letter-spacing:.2px;color:#343D7F;text-wrap:balance}.night h1{color:#fff}
+h2{font:700 12.5pt/1.25 "Fira Sans"}.lead{font-size:13.5pt;line-height:1.38;margin:3.5mm 0 7mm;max-width:160mm;text-wrap:pretty}
+.night .lead{color:#D5DAF6}.note{font-size:9pt;color:#5A6190;margin-top:5mm;max-width:165mm}.night .note{color:#A5AEE4}
+.ft{position:absolute;left:18mm;right:18mm;bottom:9mm;display:flex;justify-content:space-between;font-size:8.5pt;color:#5A6190}.ft b{font:400 12pt/1 Anton;color:#343D7F}.night .ft{color:#A5AEE4}.night .ft b{color:#F0B429}
+svg{display:block}.ch{width:174mm}.full{position:absolute;inset:0;width:210mm;height:297mm}
+svg text{font-family:"Fira Sans"}
+.cmark{position:absolute;width:44mm;left:83mm;top:110.6mm}
+.ctop{position:absolute;left:18mm;top:15mm;display:flex;gap:5mm;align-items:center}.ctop img{width:21mm}.ctop b{font:400 14pt/1.25 Anton;display:block;letter-spacing:.3px}.ctop span{font-size:9.5pt;color:#C9CFF3}
+.ct{position:absolute;left:18mm;right:18mm;bottom:13mm}.ct h1{font-size:62pt;line-height:1.08}.ct p{font-size:11pt;margin-top:3mm;color:#D5DAF6;max-width:150mm}.ct p b{color:#F0B429;font-weight:500}
+.ct{z-index:2}
+.lh{display:flex;gap:6mm;align-items:center;border-bottom:.5mm solid #B8922A;padding-bottom:5mm}.lh img{width:25mm}.lh b{font:400 17pt/1.3 Anton;color:#343D7F;display:block}.lh span{display:block;font-size:9.5pt;color:#40487E}
+.g2{display:grid;grid-template-columns:82mm 1fr;gap:7mm;align-items:center;margin:7mm 0 8mm}.big b{font:400 138pt/1 Anton;color:#343D7F;display:block;letter-spacing:-1px}.big span{font:400 24pt/1 Anton;color:#B8860B}.gt .lead{margin:0 0 3mm;font-weight:500}
+.ph{margin:0 -18mm;height:76mm;overflow:hidden}.ph img{width:210mm;display:block;margin-top:-20mm}
+.st{display:grid;grid-template-columns:repeat(4,1fr);gap:6mm;margin-top:9mm}.st b{font:400 28pt/1.2 Anton;color:#343D7F;display:block;white-space:nowrap}.st span{font-size:10pt;line-height:1.3;display:block}
+.cl{font:400 5px Anton!important;fill:#fff}.cn{font-size:4.2px}.cp{font:400 5px Anton!important}
+.tri{display:grid;grid-template-columns:repeat(4,1fr);gap:5mm;margin-top:5mm;font-size:10pt;color:#D5DAF6}.tri b{display:block;font:400 21pt/1.25 Anton;color:#fff}
+.leg{display:flex;align-items:center;gap:2mm;margin-bottom:3.5mm}.leg b{margin-right:3mm}
+.bd{font:700 9pt/4.2mm "Fira Sans Condensed";display:inline-block;width:7.6mm;height:4.2mm;text-align:center;border-radius:1mm;font-style:normal}.nb{color:#5A6190}
+.sl{font-size:4.3px;font-weight:500}.bn{font-size:4.2px;font-weight:500}.bt{font:400 7px Anton!important;fill:#343D7F}
+.t{width:100%;border-collapse:collapse;margin-top:9mm;font-size:10pt}.t th{text-align:left;font-weight:500;font-size:9pt;color:#5A6190;padding:0 2mm 1.5mm 0}.t td{border-top:.2mm solid #D9DDF0;padding:1.05mm 2mm 1.05mm 0}.t .n{text-align:right;font-weight:700}
+.dk{margin-top:3mm}.dk td{border-color:#343D7F;padding:1.75mm 2mm 1.75mm 0}.dk td:first-child{color:#A5AEE4;width:9mm}
+.pl{font:400 13px Anton!important}.pn{font:400 11px Anton!important;fill:#fff}
+.sc{display:grid;grid-template-columns:repeat(6,1fr);gap:4mm;margin-top:5mm}.sc b{font:400 15pt/1.3 Anton;display:block}.sc span{font-size:9.5pt;color:#D5DAF6}
+.mv{font:400 5.4px Anton!important;fill:#343D7F}.ml{font-size:3.6px;fill:#40487E}.my{font-size:3.6px;font-weight:700;fill:#343D7F}
+.ses{display:grid;grid-template-columns:repeat(4,1fr);gap:4mm 6mm;margin-top:8mm}.ses h2{grid-column:1/-1}.ses b{font:400 25pt/1.15 Anton;color:#343D7F;display:block}.ses span{font-size:9.5pt;line-height:1.35;display:block}
+.wallp .lead{margin-bottom:5mm}.wall{display:grid;grid-template-columns:repeat(6,1fr);gap:3.6mm 3mm}.wall img{width:100%;height:37.6mm;object-fit:cover;object-position:top;display:block;border:.2mm solid #CDD2EE}.wall p{font:400 7.6pt/1.25 "Fira Sans Condensed";margin-top:1.2mm;position:relative}.wall p b{display:block;font-weight:700;font-size:8.4pt;white-space:nowrap}.wall p .bd{position:absolute;right:1mm;top:-6.6mm}
+.gold{display:grid;grid-template-columns:repeat(4,1fr);gap:9mm 5mm;margin:3mm 0 11mm}.gold svg{width:15mm}.gold svg text{font:400 9px Anton;fill:#161B40}.gold b{display:block;font-size:11.5pt;line-height:1.25;margin-top:2.5mm;min-height:10.2mm}.gold span{font-size:9.5pt;color:#C9CFF3;display:block}.gold em{font:400 27pt/1.25 Anton;color:#F0B429;font-style:normal}
+.h3{font:700 11pt/1 "Fira Sans";margin-bottom:3mm}.bl{font-size:4px;font-weight:700;fill:#5A6190}.nm{font-size:3.9px;font-weight:700;fill:#161B40}.nv{font-size:3.7px;fill:#40487E}
+.two{display:grid;grid-template-columns:104mm 1fr;gap:10mm;margin-top:8mm}.ul{list-style:none;margin-top:2.5mm}.ul li{display:grid;grid-template-columns:1fr 14mm 22mm;border-top:.2mm solid #D9DDF0;padding:1.15mm 0;font-size:10pt}.ul b{font-weight:500}.ul em{font-style:normal;font-weight:700;text-align:right}
+.sat b{font:400 58pt/1.2 Anton;color:#C8860D;display:block}
+.in{margin:7mm 0 3.5mm;color:#F0B429;font-size:13.5pt}.hn{font-size:4.1px;font-weight:700;fill:#fff}.hc{font-size:3.5px;fill:#C9CFF3}.hv{font:400 7px Anton!important;fill:#fff}
+.en{display:grid;grid-template-columns:repeat(5,1fr);gap:4mm}.en b{font:400 26pt/1.2 Anton;display:block}.en span{font-size:9pt;line-height:1.35;color:#D5DAF6;display:block}
+.ch1{font-size:3.8px;font-weight:500;fill:#40487E}.stt{font:700 3.5px "Fira Sans Condensed"!important}
+.gen{display:grid;grid-template-columns:1fr 38mm 38mm;gap:5mm;align-items:center;background:#EEF0F9;padding:5mm 7mm;margin-top:5mm}.gen h2{font:400 17pt/1.25 Anton;color:#343D7F}.gen b{font:400 30pt/1.15 Anton;color:#343D7F;display:block}.gen span{font-size:9.5pt;line-height:1.3;display:block}
+.nx>div{display:grid;grid-template-columns:31mm 1fr;border-top:.3mm solid #B9BFE3;padding:4.6mm 0 4.4mm}.nx>div>b{font:400 42pt/1.05 Anton;color:#343D7F}.nx h2{font-size:13.5pt}.nx p{margin-top:1mm}.us i{font-style:normal;font-weight:700;background:#F0B429;padding:.3mm 2mm;margin-right:2.5mm;font-size:9pt;border-radius:1mm}
+.rh{font:400 15pt/1 Anton;color:#343D7F;padding-bottom:4mm}
+.list{padding-top:14mm}.list .lead{margin:2mm 0 4mm}.list h1{font-size:30pt}
+.ls{width:100%;border-collapse:collapse;font:400 9.3pt/1 "Fira Sans Condensed"}.ls tr{height:5.05mm}.ls td,.ls th{padding:0 2mm 0 0;vertical-align:middle;text-align:left}.ls .hd th{font-weight:500;color:#5A6190;font-size:8.5pt;height:6mm}.ls .f td{border-top:.2mm solid #C5CAE8}.ls td{border-top:.1mm solid #EEF0F9}.ls .i{color:#5A6190;width:8mm;vertical-align:top;padding-top:1.2mm}.ls .nmc{font-weight:700;font-size:10pt;width:52mm;vertical-align:top;padding-top:1.1mm}.ls .n{text-align:right;font-weight:700;padding-right:7mm;width:20mm}.ls .d{width:22mm;text-align:right;font-variant-numeric:tabular-nums}.ls .ch{width:auto}.ls .ch td{height:11.5mm;vertical-align:bottom;padding-bottom:1.6mm;border:0;font-size:10pt;color:#40487E}.ls .ch b{font:400 15pt/1 Anton;color:#343D7F;margin-right:2mm}.ls .bd,.sr .bd{height:3.9mm;line-height:3.9mm;font-size:8.4pt}
+.cc{display:grid;grid-template-columns:1fr 1fr;gap:10mm}.sh{height:12mm;display:flex;align-items:flex-end;gap:2.5mm;padding-bottom:1.6mm;font:400 9.5pt/1 "Fira Sans Condensed";color:#40487E}.sh b{font:400 14.5pt/1 Anton;color:#343D7F}.sr{height:5.05mm;display:grid;grid-template-columns:6.5mm 1fr 11mm 8mm 13mm;align-items:center;border-top:.2mm solid #D9DDF0;font:400 9.4pt/1 "Fira Sans Condensed"}.sr>i:first-child{font-style:normal;color:#5A6190}.sr em{font-style:normal;font-weight:700;text-align:right}
+.back{padding:0}.bimg{position:absolute;top:0;left:-80mm;height:150mm;opacity:.9}.back:before{content:"";position:absolute;z-index:1;top:0;left:0;right:0;height:151mm;background:linear-gradient(rgba(22,27,64,.15) 30%,#161B40)}.bk{position:absolute;z-index:2;left:18mm;right:18mm;bottom:22mm}.bk img{width:40mm;margin-bottom:9mm}.bk h1{font-size:43pt;margin-bottom:8mm}.bk p{color:#D5DAF6;font-size:11.5pt;margin-top:2.5mm}
+
+.al{margin-bottom:8mm}.ab{display:flex;gap:.5mm;height:11mm;margin:2.5mm 0 2.5mm}.ab div{display:flex;align-items:center;padding-left:3mm}.ab b{font:400 15pt/1 Anton}.ak{display:flex;flex-wrap:wrap;gap:1mm 6mm;font-size:9pt}.ak i{display:inline-block;width:3mm;height:3mm;margin-right:1.6mm}
+.g2{margin:5mm 0 6mm}.big b{font-size:118pt}.ph{height:70mm}.ph img{margin-top:-24mm}.st{margin-top:7mm}
+.wall{grid-template-columns:repeat(6,minmax(0,1fr));gap:5mm 3mm}.wall img{height:40mm}.wall p b{font-size:7.9pt;letter-spacing:-.1px}
+.gold{gap:12mm 5mm;margin:6mm 0 14mm}.gold svg{width:18mm}.gold b{font-size:12.5pt;min-height:11.2mm}.gold em{font-size:31pt}.dk td{padding:2.1mm 2mm 2.1mm 0}
+.nx>div{padding:7mm 0 6.6mm}.nx h2{font-size:14.5pt}.nx p{font-size:11.5pt;margin-top:1.6mm}.nx>div>b{font-size:46pt}
+.nm,.nv{paint-order:stroke}.list .note{margin-top:2.5mm}
+.bimg{left:-28mm;height:150mm}.back:before{height:152mm}
+
+/* ---------- newest certificates without pictures ---------- */
+.nw{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5.5mm 5mm}.nw>div{border-top:.6mm solid #343D7F;padding-top:2.2mm;display:grid;grid-template-columns:13mm 1fr;gap:2.5mm;min-height:27mm}.nw svg{width:13mm;height:13mm}.nw svg text{font:700 8px "Fira Sans Condensed"}.nw b{display:block;font-size:10pt;line-height:1.2}.nw span{display:block;font:400 9pt/1.3 "Fira Sans Condensed";white-space:nowrap;color:#40487E;margin-top:.8mm}.nw em{font:400 15pt/1.25 Anton;font-style:normal;color:#343D7F}
+.in{margin:0}.fit{width:100%}h2.in{margin:7mm 0 3.5mm}
+[contenteditable]:focus{outline:.5mm dashed #F0B429;outline-offset:1mm}
+
+/* ---------- screen only ---------- */
+body{background:#D9DCEC}
+body>:not(.mg-bar):not(.mg-check):not(#sheets):not(.toast):not(.toasts){display:none!important}
+.mg-bar{position:sticky;top:0;z-index:20;display:flex;gap:14px;align-items:center;justify-content:space-between;padding:10px 18px;background:#fff;border-bottom:1px solid #C5CAE8;font-size:15px}
+.mg-bar p{flex:1;text-align:center;color:#40487E;line-height:1.35}
+.mg-b{min-height:44px;display:inline-flex;align-items:center;justify-content:center;padding:0 18px;border-radius:10px;border:1.5px solid #B9BFE3;background:#fff;color:#343D7F;font:600 15px/1.2 "Fira Sans",sans-serif;text-decoration:none;cursor:pointer;white-space:nowrap}
+.mg-b.main{background:#343D7F;border-color:#343D7F;color:#fff}.mg-b:disabled{opacity:.5;cursor:default}
+.mg-b:focus-visible{outline:3px solid #F0B429;outline-offset:2px}
+.mg-check{max-width:210mm;margin:16px auto 0;padding:14px 18px;background:#FDF3D9;border:1px solid #F0B429;border-radius:12px;font-size:15px;line-height:1.45}
+.mg-check b{display:block;margin-bottom:4px}.mg-check ul{margin:0;padding-left:20px}
+.mg-wait{padding:80px 20px;text-align:center;font-size:17px;color:#40487E}
+#sheets{padding:16px 0 40px}#sheets .pg{margin:0 auto 14px;box-shadow:0 2px 14px rgba(22,27,64,.18)}
+@media(max-width:860px){.mg-bar{flex-wrap:wrap;padding:10px 12px}.mg-bar p{order:3;flex:1 1 100%;font-size:14px}.mg-check{margin:12px 12px 0}}
+@media print{body{background:#fff}.mg-bar,.mg-check{display:none!important}#sheets{padding:0;zoom:1!important}#sheets .pg{margin:0;box-shadow:none}}

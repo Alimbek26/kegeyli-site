@@ -539,5 +539,18 @@ Object.assign(TR, {
   cr_by_year: L('Oqıw jılları boyınsha', 'By school year', 'O‘quv yillari bo‘yicha', 'По учебным годам'),
   cr_nodate: L('Sánesi kórsetilmegen', 'No date given', 'Sanasi ko‘rsatilmagan', 'Дата не указана'),
   cr_c_nat: L('Milliy / xalıqaralıq', 'National / international', 'Milliy / xalqaro', 'Нац. / междунар.'),
+  // illustrated report (cert-mag.html)
+  mg_open: L('Bezelgen esabat', 'Illustrated report', 'Bezakli hisobot', 'Красочный отчёт'),
+  mg_open_t: L('Házirgi oqıwshılardıń sertifikatları boyınsha tolıq esabat, PDF ushın tayın', 'Full report on the certificates of current students, ready for PDF', 'Hozirgi o‘quvchilar sertifikatlari bo‘yicha to‘liq hisobot, PDF uchun tayyor', 'Полный отчёт о сертификатах нынешних учеников, готов для PDF'),
+  mg_back: L('Sertifikat baqlawı', 'Certificate tracker', 'Sertifikat nazorati', 'Контроль сертификатов'),
+  mg_save: L('PDF etip saqlaw', 'Save as PDF', 'PDF qilib saqlash', 'Сохранить в PDF'),
+  mg_hint: L('Tekstti ózgertiw ushın ústine basıń. Ózgerisler tek usı PDF ushın.', 'Click a text to change it. Changes are only for this PDF.', 'Matnni o‘zgartirish uchun ustiga bosing. O‘zgarishlar faqat shu PDF uchun.', 'Нажмите на текст, чтобы изменить его. Изменения только для этого PDF.'),
+  mg_wait: L('Esabat tayarlanıp atır…', 'Preparing the report…', 'Hisobot tayyorlanmoqda…', 'Отчёт готовится…'),
+  mg_none: L('Házirgi oqıwshılarda sertifikat joq.', 'Current students have no certificates yet.', 'Hozirgi o‘quvchilarda sertifikat yo‘q.', 'У нынешних учеников пока нет сертификатов.'),
+  mg_check: L('Saqlawdan aldın portaldaǵı maǵlıwmattı tekseriń', 'Check these records in the portal before saving', 'Saqlashdan oldin portaldagi ma’lumotni tekshiring', 'Проверьте эти записи в портале перед сохранением'),
+  mg_c_sat: L('SAT tıń tek matematika balı kirgizilgen, ulıwma ball kerek: {n}', 'Only the Maths part of the SAT is recorded, the total is needed: {n}', 'SATning faqat matematika bali kiritilgan, umumiy ball kerak: {n}', 'Записан только балл по математике SAT, нужен общий: {n}'),
+  mg_c_date: L('Berilgen sánesi joq: {n}', 'No issue date: {n}', 'Berilgan sanasi yo‘q: {n}', 'Нет даты выдачи: {n}'),
+  mg_c_res: L('Balı joq: {n}', 'No score: {n}', 'Bali yo‘q: {n}', 'Нет балла: {n}'),
+  mg_c_gen: L('Jınısı kórsetilmegen oqıwshılar: {n}', 'Students without gender recorded: {n}', 'Jinsi ko‘rsatilmagan o‘quvchilar: {n}', 'Учеников без указанного пола: {n}'),
 });
 applyI18n();

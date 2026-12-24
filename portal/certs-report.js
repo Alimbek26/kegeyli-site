@@ -82,6 +82,7 @@ async function reportView() {
       <input type="month" id="crMonth" value="${RP.month}" max="${localDay().slice(0, 7)}" aria-label="${esc(t('cr_month'))}">
       <span class="cr-range" id="crRange" hidden><label>${esc(t('cr_from'))} <input type="date" id="crFrom" value="${RP.from}" max="${localDay()}"></label><label>${esc(t('cr_to'))} <input type="date" id="crTo" value="${RP.to}" max="${localDay()}"></label></span>
       <span class="grow"></span>
+      <a class="btn ghost" href="cert-mag.html" id="crMag" title="${esc(t('mg_open_t'))}">${icon('award', 16)} ${esc(t('mg_open'))}</a>
       <button type="button" class="btn ghost" id="crXls">${icon('download', 16)} Excel</button>
       <button type="button" class="btn" id="crPrn">${icon('file', 16)} ${esc(t('cr_print'))}</button></div>
       <article class="cr-doc card" id="crDoc"><div class="skel" style="height:300px"></div></article>`;

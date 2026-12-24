@@ -74,6 +74,8 @@ This repository is big (650+ files), so read the map before searching files. It 
   student and teacher profiles, SAT club, home wall). Colour rules are shared in `portal/cert-core.js`
   (also inlined into the website build). DTM point rules (93/63/11, 65 rule for 1st/2nd subject, any certificate = full 11 for compulsory, B1 = 75 %) are only in
   `portal/dtm-core.js` (`RULES`); check them each spring when the new admission rules come out. Browser keeps cert_matrix for 2 minutes (`cmGet` in `_src/certmatrix.py`).
+- **Illustrated certificates report** (24 Dec 2026, no SQL): `portal/cert-mag.html` (staff; opened from certs.html#report) = `cert-mag.js` (reads, prints) + `cert-mag-core.js` (`CMAG.build` → A4 pages, plain JS) + `cert-mag.css`;
+  labels `mg_*` in certs-i18n.js, the pages are always Karakalpak. Every sentence is a template chosen by the numbers: a headline must stay true for any data. Never add certificate pictures (code, number, QR). Row heights of the lists in the CSS and `HR`/`LIM` in the core belong together. Test `tests/unit/cert_mag_test.js`.
 - **Certificate desk PDF**: `_src/certs/pdftext.js` (`CERTPDF`) writes real text over a picture of the frame; `desk.js` `pdfBytes()` falls back to
   `picturePdf()` (jsPDF) when it throws. Deleting cancelled certificates: `portal/sql/74-cert-delete.sql` (`cert_desk` wraps `cert_desk_core`;
   re-run 74 after 29). `portal/sql/76-cert-stamp-request.sql`: action `request` (teacher: "stamped, please confirm" → notice `cert_stamp_request`,

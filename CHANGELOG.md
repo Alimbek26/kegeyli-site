@@ -2,6 +2,14 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-24 (97): Illustrated certificates report from the portal (no SQL)
+- Certificate tracker -> tab "Report" has a button "Illustrated report". It opens `portal/cert-mag.html`: the 21-page Karakalpak report about the certificates of current students (cover with one star per certificate, main numbers, classes, subjects, levels, months, newest certificates, best results, retakes, IELTS/SAT, next steps, full lists by class and by subject), worked out from the database at that moment. "Save as PDF" uses the browser's own print window. Headings and sentences can be changed by clicking on them before saving; nothing is written to the database.
+- Only signed-in staff: the page reads `students`, `student_exam_certificates` and `classes` with the same row rules as the tab "Report". No student data is in the files.
+- Current student = `students.status = 'studying'` with a class of this school year; others count only in the total since the school opened, without names.
+- SAT records that hold only the Maths part (`CERT.satMath`) are marked "M" and listed above the report, together with records without a date or a score. Certificate pictures are not shown, because the personal code, number and QR code would be visible.
+- `portal/cert-mag-core.js` (`CMAG`, plain JS), `cert-mag.js`, `cert-mag.css`; labels `mg_*` in `certs-i18n.js`. Test: `node portal/tests/unit/cert_mag_test.js`.
+- How to check: portal -> Certificates -> Report -> Illustrated report -> Save as PDF.
+
 ## 2026-12-24 (96): News post: 24 national certificates of 23 December (no SQL)
 - New post (kaa/en/uz/ru): text, numbers by subject and level, and a wall of all 24 certificates (tap to enlarge, name opens the student page). New file `_src/newscerts.py` (prefix `nc24-`), pictures `photos/news/2026-12-23-milliy-sertifikatlar/`.
 - On every picture the personal code, the certificate number and the QR code are covered. The QR code opens the original certificate, so it must stay covered too.
