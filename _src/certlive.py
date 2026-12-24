@@ -13,7 +13,7 @@ RANK = {l: k for k, l in enumerate(["A1", "A2", "B1", "B2", "C1", "C2"] + NAT)}
 SUBJ = {"Matematika": ("M", "math"), "Fizika": ("P", "phys"), "Kimyo": ("C", "chem"), "Biologiya": ("B", "bio"), "Tarix": ("H", "hist"),
         "Geografiya": ("G", "geo"), "Ingliz tili": ("E", "eng"), "Turk tili": ("T", "tur"), "Qoraqalpoq tili va adabiyoti": ("Q", "kaa"),
         "Ona tili va adabiyot (O‘zb)": ("U", "uzb"), "Rus tili va adabiyoti (rus)": ("R", "rus")}
-Row = collections.namedtuple("Row", "name grp cls subject type level result issued valid kind")
+Row = collections.namedtuple("Row", "name grp cls subject type level result issued valid kind teacher")
 
 
 def _kind(t):
@@ -29,7 +29,7 @@ def _num(v):
 
 
 def _rows(raw):
-    return [Row(r[0], r[1], r[2], r[3], r[4], (r[5] or "").strip(), _num(r[6]), r[7], r[8], _kind(r[4])) for r in raw]
+    return [Row(r[0], r[1], r[2], r[3], r[4], (r[5] or "").strip(), _num(r[6]), r[7], r[8], _kind(r[4]), r[9] if len(r) > 9 else None) for r in raw]
 
 
 def _load():
@@ -175,11 +175,32 @@ def ielts(hand):
 
 
 def item(r):
-    """(name, subject, kind, level, issued, result) as in certs_data.py, for the cards on personal pages."""
+    """(name, subject, kind, level, issued, result, teacher) as in certs_data.py, for the cards on personal pages."""
     show = lambda v: "" if v is None else f"{v:g}"
     if r.kind == "sat":
-        return (r.name, r.subject, "Digital SAT", show(r.result), r.issued or "", "")
-    return (r.name, r.subject, {"nat": "nat", "cefr": "lang", "ielts": "IELTS (Academic)"}[r.kind], r.level, r.issued or "", show(r.result))
+        return (r.name, r.subject, "Digital SAT", show(r.result), r.issued or "", "", r.teacher)
+    return (r.name, r.subject, {"nat": "nat", "cefr": "lang", "ielts": "IELTS (Academic)"}[r.kind], r.level, r.issued or "", show(r.result), r.teacher)
+
+
+# ---------- the teacher who prepared the student (portal/sql/189) ----------
+# Only names a person chose or confirmed in the portal arrive here; a suggestion never leaves the portal.
+TEACHER_L = ("Tayarlaǵan muǵallim", "Prepared by", "Tayyorlagan o‘qituvchi", "Подготовил(а)")
+# Numbers on teachers' own pages. Off: the school decides first, because numbers next to names can be read as a ranking.
+TEACHER_COUNTS = os.environ.get("KQ_TEACHER_COUNTS") == "1"
+
+
+def teacher(slug, i):
+    """Name of a teacher in language i, or None when the slug is not one of our teachers."""
+    import teachers as TE, tprofile as TP
+    if not slug:
+        return None
+    j = next((j for j in range(len(TE.TEACHERS)) if TP.sub_of(j) == f"teachers/{slug}/"), None)
+    return None if j is None else TP.name(j, ("kaa", "en", "uz", "ru")[i])
+
+
+def of_teacher(slug):
+    """Certificates on which this teacher is named, newest first."""
+    return sorted((r for r in ROWS if slug and r.teacher == slug), key=lambda r: r.issued or "", reverse=True)
 
 
 def students():

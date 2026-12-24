@@ -144,6 +144,7 @@ async function loadStudents() {
   if (st.error || ce.error) throw st.error || ce.error;
   IM.stu = (st.data || []).map(s => ({ id: s.id, name: s.full_name, cls: s.status && s.status !== 'studying' ? t('ci_left') : (CLSBY[s.current_class_id] || {}).name || '', classId: s.current_class_id, key: nameKey(s.full_name) }));
   IM.have = ce.data || []; IM.near.clear();
+  if (typeof CTT !== 'undefined') await CTT.load(true);   // suggestions of teachers (certs-teacher.js); without sql/189 the column stays empty
 }
 function dupOf(r) {
   if (!r.sid) return null;
@@ -227,7 +228,7 @@ function importView() {
     </div>
     <div id="ciProg" class="ci-prog" hidden><span><i id="ciBar"></i></span><small id="ciProgT"></small></div>
     <div id="ciSum" class="ct-sum"></div>
-    <div class="card ct-tw" id="ciTW" hidden><table class="ct-t ci-t"><thead><tr><th><input type="checkbox" id="ciAll" class="ct-sel" checked aria-label="all"></th><th>${esc(t('ci_file'))}</th><th class="ct-nm">${esc(t('ct_student'))}</th><th>${esc(t('ct_subject'))}</th><th>${esc(t('sp_cert_level'))}</th><th>${esc(t('sp_cert_result'))}</th><th>${esc(t('sc_valid_from'))}</th><th>${esc(t('sc_valid_to'))}</th><th>${esc(t('sp_cert_no'))}</th><th>${esc(t('ct_state'))}</th></tr></thead><tbody id="ciRows"></tbody></table></div>
+    <div class="card ct-tw" id="ciTW" hidden><table class="ct-t ci-t"><thead><tr><th><input type="checkbox" id="ciAll" class="ct-sel" checked aria-label="all"></th><th>${esc(t('ci_file'))}</th><th class="ct-nm">${esc(t('ct_student'))}</th><th>${esc(t('cx_col'))}</th><th>${esc(t('ct_subject'))}</th><th>${esc(t('sp_cert_level'))}</th><th>${esc(t('sp_cert_result'))}</th><th>${esc(t('sc_valid_from'))}</th><th>${esc(t('sc_valid_to'))}</th><th>${esc(t('sp_cert_no'))}</th><th>${esc(t('ct_state'))}</th></tr></thead><tbody id="ciRows"></tbody></table></div>
     <div class="ci-go" id="ciGo" hidden><span class="grow" id="ciGoT"></span><button type="button" class="btn ghost" id="ciClear">${esc(t('ci_clear'))}</button><button type="button" class="btn" id="ciRun">${icon('upload', 16)} <span id="ciRunT"></span></button></div>`;
   const drop = $('ciDrop');
   ['dragenter', 'dragover'].forEach(ev => drop.addEventListener(ev, (e) => { e.preventDefault(); drop.classList.add('on'); }));
@@ -241,6 +242,7 @@ function importView() {
   $('ciRows').addEventListener('change', onEdit);
   $('ciRows').addEventListener('input', onEdit);
   $('ciRows').addEventListener('click', (e) => {
+    if (CTT.click(e, IM.rows)) return drawRows();
     const b = e.target.closest('[data-ok]'), r = b && IM.rows.find(x => x.id === b.dataset.ok); if (!r || IM.busy) return;
     const l = asks(r); r.okd = r.okd === sigOf(l, r) ? null : sigOf(l, r); drawRows();
   });
@@ -316,22 +318,24 @@ function drawRows() {
       <td class="ci-f"><b title="${esc(r.fname)}">${esc(r.fname)}</b><small>${r.size0 ? esc(kb(r.size0)) + (r.size1 && r.size1 < r.size0 ? ' → ' + esc(kb(r.size1)) : '') : esc(t('ci_no_file'))}</small>${r.fam ? `<small class="muted">${esc(r.fam + ' ' + (r.giv || ''))}</small>` : ''}</td>
       <td class="ct-nm">${r.searching ? `<input class="ci-in ci-q" data-r="${r.id}" data-k="q" list="ciStu" placeholder="${esc(t('ci_search_stu'))}" autocomplete="off">`
         : `<select class="ci-in" data-r="${r.id}" data-k="sid"${r.done ? ' disabled' : ''}>${stuOpt(r)}</select>`}</td>
+      <td class="cx-td">${CTT.cell(r)}</td>
       <td>${inp(r, 'subject', 150)}</td><td>${inp(r, 'level', 50)}</td><td>${inp(r, 'result', 60)}</td>
       <td><input type="date" class="ci-in" data-r="${r.id}" data-k="from" value="${esc(r.from || '')}"${r.done ? ' disabled' : ''}></td>
       <td><input type="date" class="ci-in" data-r="${r.id}" data-k="to" value="${esc(r.to || '')}"${r.done ? ' disabled' : ''}></td>
       <td>${inp(r, 'number', 110)}</td>
-      <td><span class="ci-st k-${k}" title="${esc(r.err || (k === 'a' ? t('ci_attach_tip') : ''))}">${esc(lab)}</span></td></tr>${ws.length ? `<tr class="ci-wr${need && !ok ? ' ask' : ''}${r.on ? '' : ' off'}"><td colspan="10"><div class="ci-w"><ul>${ws.map(w => `<li>${icon(w.ask ? 'flag' : 'clock', 15)} <span>${esc(t('ci_w_' + w.k, w.v))}</span></li>`).join('')}</ul>${
+      <td><span class="ci-st k-${k}" title="${esc(r.err || (k === 'a' ? t('ci_attach_tip') : ''))}">${esc(lab)}</span></td></tr>${ws.length ? `<tr class="ci-wr${need && !ok ? ' ask' : ''}${r.on ? '' : ' off'}"><td colspan="11"><div class="ci-w"><ul>${ws.map(w => `<li>${icon(w.ask ? 'flag' : 'clock', 15)} <span>${esc(t('ci_w_' + w.k, w.v))}</span></li>`).join('')}</ul>${
         need && k !== 'n' ? `<button type="button" class="btn ghost sm" data-ok="${r.id}" aria-pressed="${ok}">${ok ? icon('check', 15) + ' ' : ''}${esc(t(ok ? 'ci_w_okd' : 'ci_w_ok'))}</button>` : ''}</div></td></tr>` : ''}`;
   }).join('');
   if (!$('ciStu') && IM.stu) { const dl = document.createElement('datalist'); dl.id = 'ciStu'; dl.innerHTML = IM.stu.map(s => `<option value="${esc(s.name + ' · ' + s.cls)}">`).join(''); $('viewI').appendChild(dl); }
   const go = rows.filter(r => r.on && !r.done && 'ba'.includes(rowState(r)[0])).length;
   $('ciRunT').textContent = t('ci_run', { n: go }); $('ciRun').disabled = !go || IM.busy;
-  $('ciGoT').textContent = t('ci_go_note');
+  $('ciGoT').textContent = t('ci_go_note'); CTT.bar(rows);
 }
 function onEdit(e) {
   const el = e.target.closest('[data-r]'); if (!el) return;
   const r = IM.rows.find(x => x.id === el.dataset.r); if (!r) return;
   const k = el.dataset.k;
+  if (k === 'teacher') { if (e.type === 'change') { CTT.pick(r, el.value); drawRows(); } return; }
   if (k === 'on') r.on = el.checked;
   else if (k === 'sid') {
     if (el.value === '?') { r.searching = true; drawRows(); const q = $('ciRows').querySelector(`[data-k="q"][data-r="${r.id}"]`); if (q) q.focus(); return; }
@@ -366,6 +370,7 @@ async function runImport() {
         up = await r2Upload(r.blob || r.file, { purpose: 'exam-certs', name: r.fname });
         const patch = { file_id: up.id };
         [['valid_from', r.from], ['valid_to', r.to], ['cert_number', r.number], ['result', r.result], ['level', r.level], ['note', r.note]].forEach(([k, v]) => { if (v && !old[k]) patch[k] = v; });
+        Object.assign(patch, CTT.patch(r));
         const { data, error } = await sb.from('student_exam_certificates').update(patch).eq('id', old.id).select('id');
         if (error) throw error;
         if (!data || !data.length) throw new Error(t('ci_st_rights'));
@@ -374,7 +379,7 @@ async function runImport() {
       const ty = r.kind === 'ielts' ? 'IELTS (Academic)' : r.kind === 'sat' ? 'Digital Scholastic Assessment Test (Digital SAT)' : r.kind === 'lang' ? LANG_TYPE : NAT_TYPE;
       const row = { student_id: r.sid, cert_type: ty, scope: r.kind === 'ielts' || r.kind === 'sat' ? 'international' : 'national', subject: r.subject, level: r.level || null,
         result: r.result || null, cert_number: r.number || null, valid_from: r.from, valid_to: r.to || null,
-        issued_by: r.kind === 'ielts' ? 'British Council' : r.kind === 'sat' ? 'College Board (USA)' : AGENCY, note: r.note || null };
+        issued_by: r.kind === 'ielts' ? 'British Council' : r.kind === 'sat' ? 'College Board (USA)' : AGENCY, note: r.note || null, ...CTT.patch(r) };
       if (r.blob || r.file) { up = await r2Upload(r.blob || r.file, { purpose: 'exam-certs', name: r.fname }); row.file_id = up.id; }
       const { data, error } = await sb.from('student_exam_certificates').insert(row).select('id').single();
       if (error) throw error;

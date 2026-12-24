@@ -288,6 +288,26 @@ def share_js(i):
           "(navigator.clipboard?navigator.clipboard.writeText(v):Promise.reject()).then(function(){b.classList.add('ok');b.setAttribute('aria-label',K);b.title=K;"
           "setTimeout(function(){b.classList.remove('ok')},1800)}).catch(function(){})})})})();</script>")
 
+# Certificates of the students this teacher prepared (portal/sql/189). Only on the teacher's own page, with no place,
+# average or comparison with colleagues. Off until the school decides (certlive.TEACHER_COUNTS).
+CT = {"h": ("Oqıwshılarınıń sertifikatları", "Students' certificates", "O‘quvchilarining sertifikatlari", "Сертификаты учеников"),
+      "p": ("Bul muǵallim tayarlaǵan oqıwshılar. Mektep portalında tastıyıqlanǵan sertifikatlar ǵana kórsetiledi.",
+            "Students this teacher prepared. Only certificates confirmed in the school portal are shown.",
+            "Bu o‘qituvchi tayyorlagan o‘quvchilar. Faqat maktab portalida tasdiqlangan sertifikatlar ko‘rsatiladi.",
+            "Ученики, которых подготовил этот учитель. Показаны только сертификаты, подтверждённые на школьном портале."),
+      "c": ("Sertifikat", "Certificates", "Sertifikat", "Сертификатов"), "s": ("Oqıwshı", "Students", "O‘quvchi", "Учеников")}
+def cert_part(sl, i):
+    import certlive as CL, certs_data as CE
+    rows = CL.of_teacher(sl) if CL.TEACHER_COUNTS else []
+    if not rows:
+        return ""
+    esc = _html.escape
+    li = "".join(f'<li class="card"><span class="scert-lv">{esc(r.level if r.kind in ("nat", "cefr") else f"{r.result or 0:g}")}</span><div><b>{esc(" ".join(r.name.split()[:2]))}</b>'
+                 f'<small>{esc(r.cls or "")} · {esc(CE.SUBJ.get(r.subject, (r.subject,) * 4)[i])}{" · IELTS" if r.kind == "ielts" else ""}</small></div></li>' for r in rows)
+    n = len(rows); st = len({(r.grp, r.name) for r in rows})
+    return (f'<section class="tpsec" id="tp-certs"><h2>{_svg(I_CERT, 26)} {CT["h"][i]}</h2><p class="note">{CT["p"][i]}</p>'
+            f'<p><b>{CT["c"][i]}: {n}</b> · {CT["s"][i]}: {st}</p><ul class="scert">{li}</ul></section>')
+
 def body(sub, lang, up, href, ctx):
     i = LANGS.index(lang); esc = _html.escape; j = SUB[sub]
     cy, sk, ck = TEACHERS[j]; pr = PROFILES[j]; nm = name(j, lang); subj = SUBJECTS[sk][lang]
@@ -463,11 +483,14 @@ def body(sub, lang, up, href, ctx):
     import clubprep as _CPG
     prep = _CPG.teacher(i, up, href, sl, *_CLB.SB, _svg(I_TEAM, 26))
     nav = nav.replace('</nav>', f'<a href="#tp-prep" id="tpnprep" hidden>{_svg(I_TEAM, 16)} {_CPG.T["h"][i]}</a></nav>', 1)
+    certs = cert_part(sl, i)
+    if certs:
+        nav = nav.replace('</nav>', f'<a href="#tp-certs">{_svg(I_CERT, 16)} {CT["h"][i]}</a></nav>', 1)
     import tgnews as _TGA, news as _NWS  # posts of the school's Telegram channel that mention this teacher
     tnews = _TGA.teacher_section(latin(cy), i, up, _NWS.fmt)
     if tnews:
         nav = nav.replace('</nav>', f'<a href="#tp-news">{_svg(I_BOOK, 16)} {_TGA.T["t_news"][i]}</a></nav>', 1)
-    return f'{hero}{att}{tiles}{nav}{two}{creds}{qa}{ach}{prep}{sem}{tnews}{cls}{sched}{coll}{js}' + (LB_JS if port else '')
+    return f'{hero}{att}{tiles}{nav}{two}{creds}{qa}{ach}{certs}{prep}{sem}{tnews}{cls}{sched}{coll}{js}' + (LB_JS if port else '')
 
 def upcoming_birthdays(lang, up, href):
     import birthdays as _BD
