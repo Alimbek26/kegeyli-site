@@ -89,8 +89,8 @@ def badge(size=88):
 
 def stats():
     xs = A.SAT
-    n = len(xs)
-    return dict(n=n, m=round(sum(x["m"] for x in xs) / n), rw=round(sum(x["rw"] for x in xs) / n), best=max(x["total"] for x in xs),
+    n = len(xs); ds = [x for x in xs if "m" in x]   # a result newer than our own list has only the total
+    return dict(n=n, m=round(sum(x["m"] for x in ds) / len(ds)), rw=round(sum(x["rw"] for x in ds) / len(ds)), best=max(x["total"] for x in xs),
                 n1300=sum(1 for x in xs if x["total"] >= 1300))
 
 
@@ -109,6 +109,10 @@ def sections(i, href, months, days, mtime, mend):
     kph = '<div class="sbk">' + "".join(f'<div style="--a:{c}"><b>{v}</b><span>{l}</span></div>' for v, l, c in kp) + '</div>'
     rows = ""
     for r, x in enumerate(xs):
+        if "m" not in x:
+            rows += (f'<li class="sbr"><div class="sbone"><span class="sbn"><em>{r + 1}</em><b>{esc(x["name"])}</b><small>{months[int(x["date"][5:7]) - 1]} {x["date"][:4]}</small></span>'
+                     f'<span class="sbbar"><i style="--w:{x["total"] / 16:.2f}%;background:#5b6472">{x["total"]}</i></span><b class="sbt">{x["total"]}</b></div></li>')
+            continue
         dl = [f'<li><span>{A.DOMS[k][i]}</span><i>' + "".join(f'<u class="{"on" if s < x["dom"][k] else ""}"></u>' for s in range(7)) + '</i></li>' for k in range(8)]
         y, mo = x["date"][:4], int(x["date"][5:7])
         rows += (f'<li class="sbr"><button type="button" aria-expanded="false"><span class="sbn"><em>{r + 1}</em><b>{esc(x["name"])}</b><small>{months[mo - 1]} {y}</small></span>'
@@ -120,7 +124,7 @@ def sections(i, href, months, days, mtime, mend):
     board = (f'<section class="clsec" id="board" style="--c:{MC}"><h2>{X["board_h"][i]}</h2><p>{X["board_p"][i]}</p>{kph}{leg}<ol class="sbl">{rows}</ol>'
              f'<p class="btns"><a class="btn s" href="{href("achievements/sat/")}">{("Barlıq SAT nátiyjeleri", "All SAT results", "Barcha SAT natijalari", "Все результаты SAT")[i]} →</a></p></section>')
     # 3. focus areas
-    avg = [sum(x["dom"][k] for x in xs) / len(xs) for k in range(8)]
+    ds = [x for x in xs if "dom" in x]; avg = [sum(x["dom"][k] for x in ds) / len(ds) for k in range(8)]
     low = sorted(range(8), key=lambda k: avg[k])[:2]
     bl = [f'<li class="{"lo" if k in low else ""}" style="--a:{RWC if k < 4 else MC};--w:{avg[k] / 7 * 100:.1f}%"><span>{A.DOMS[k][i]}</span><i><u></u></i><b>{avg[k]:.1f}</b>'
           + (f'<em>{X["prio"][i]}</em>' if k in low else '') + '</li>' for k in range(8)]
@@ -185,7 +189,7 @@ CSS = """
 .sbleg{display:flex;gap:14px;align-items:center;flex-wrap:wrap;font-size:13px;margin:6px 0}.sbleg span[style]::before{content:"";display:inline-block;width:12px;height:12px;border-radius:3px;background:var(--a);margin-right:6px;vertical-align:-1px}
 .sbsc{margin-left:auto;color:var(--soft);font-size:12px}
 .sbl{list-style:none;margin:0;padding:0;display:grid;gap:8px}
-.sbr>button{width:100%;display:grid;grid-template-columns:minmax(150px,28%) 1fr 56px;gap:12px;align-items:center;padding:10px 12px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+.sbr>button,.sbone{width:100%;display:grid;grid-template-columns:minmax(150px,28%) 1fr 56px;gap:12px;align-items:center;padding:10px 12px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;text-align:left;cursor:pointer}
 .sbr>button:hover,.sbr>button[aria-expanded=true]{border-color:var(--c)}
 .sbn{display:grid;grid-template-columns:26px 1fr;column-gap:8px;align-items:center}.sbn em{grid-row:1/3;font-style:normal;font-weight:800;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--c) 12%,transparent);color:var(--c);font-size:13px}
 .sbl li:first-child .sbn em{background:#d4a017;color:#fff}.sbn b{font-size:14.5px}.sbn small{color:var(--soft);font-size:12px}
@@ -221,6 +225,6 @@ CSS = """
 .srs:hover{border-color:var(--c);transform:translateY(-2px)}.srsi{flex:none;width:44px;height:44px;border-radius:12px;display:grid;place-items:center;background:color-mix(in srgb,var(--c) 12%,transparent);color:var(--c)}
 .srs span:nth-child(2){display:flex;flex-direction:column;gap:2px;flex:1}.srs small{font-size:12px;font-weight:700;color:var(--c);text-transform:uppercase;letter-spacing:.4px}.srs b{font-size:15.5px}.srs em{font-style:normal;font-size:13px;color:var(--soft)}.srs i{font-style:normal;color:var(--soft)}
 @media (max-width:760px){.sgts,.sbk{grid-template-columns:repeat(2,1fr)}.sgflow{grid-template-columns:1fr}.sgbrk{justify-self:center}
-.sbr>button{grid-template-columns:1fr 48px;row-gap:8px}.sbbar{grid-column:1/-1;grid-row:2}.sbd,.sfg,.splin{grid-template-columns:1fr}.sghero{align-items:flex-start}
+.sbr>button,.sbone{grid-template-columns:1fr 48px;row-gap:8px}.sbbar{grid-column:1/-1;grid-row:2}.sbd,.sfg,.splin{grid-template-columns:1fr}.sghero{align-items:flex-start}
 .sfl li{grid-template-columns:1fr 80px 28px}}
 """

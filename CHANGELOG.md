@@ -2,6 +2,13 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-24 (103): Every certificate number and list comes from the portal (SQL 188)
+- `_src/certlive.py` reads `cert_public()` (`portal/sql/188-cert-public.sql`) at every build. From these rows come: the graduates' numbers (achievements/, achievements/certificates/, graduates/, school profile), achievements/national/ (now every student's best certificate in each of 11 subjects, before 124 typed by hand), SAT and IELTS lists, the SAT and IELTS club pages, subject teachers' pages, and the certificates on students' and graduates' pages. The lists in the source stay for the parts of a result (test, written work, sections), which the portal does not have, and as a spare when the portal can't be reached.
+- A record without a PDF is left out when the same student has the same subject with a PDF.
+- Graduates' pages (alumni/) show all certificates with score and date; after sign-in the graduate and staff can download the PDFs, as on students' pages.
+- achievements/certificates/ has "Find a certificate": search by name or subject (`_src/certsearch.py`).
+- How to check: import a certificate in the portal; the next morning it is in the search on kegeyliqm.uz/achievements/certificates/ and on the person's page.
+
 ## 2026-12-24 (102): Graduates' certificate numbers corrected (no SQL)
 - Compared with the portal after today's import: graduates hold 180 certificates (was 171): 2025/26 126 (was 118), 2024/25 48 (was 47); 11 graduates took IELTS (was 10). One certificate per subject is counted for each graduate, the best one.
 - Three graduates of 2026 who are not in the list of university places now have their certificates too (`CERT_UNPLACED` and `cert_lists()` in `_src/graduates.py`), also on their own pages. Russian is a subject there now (code `R`).

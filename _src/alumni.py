@@ -74,6 +74,11 @@ def _lvl_col(lv):
     return {"A+": "#047857", "A": "#047857", "C1": "#047857", "B+": "#1d4ed8", "B": "#1d4ed8", "B2": "#1d4ed8", "B1": "#7c3aed", "C+": "#b45309", "C": "#b45309"}.get(lv, "#475569")
 
 def certs_html(p, i):
+    import certlive as CL
+    name_, rows = CL.of_graduate(p["cy"])
+    if rows:
+        import classpg as KG
+        return KG.cert_section(name_, rows, i)
     if not p["certs"]:
         return ""
     items = "".join(f'<li style="--c:{_lvl_col(lv)}"><span>{SUBJ[k][i]}{" · CEFR" if k in CEFR else ""}</span><b>{lv}</b></li>' for k, lv in p["certs"] if k in SUBJ)
