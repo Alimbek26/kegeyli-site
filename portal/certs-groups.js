@@ -10,8 +10,8 @@ const canEditGroup = (g) => ADMIN || (g && ME && g.created_by === ME.user.id);
 const clsName = (id) => (CLS.find(c => c.id === id) || {}).name || '';
 
 /* ---------- tabs: students · groups · import · data check · report ---------- */
-const TABS = { s: 'viewS', g: 'viewG', o: 'viewO', d: 'viewD', u: 'viewU', i: 'viewI', c: 'viewC', r: 'viewR' };
-const TAB_HASH = { g: '#groups', o: '#opps', d: '#dtm', u: '#uni', i: '#import', c: '#check', r: '#report' };
+const TABS = { s: 'viewS', g: 'viewG', o: 'viewO', d: 'viewD', u: 'viewU', i: 'viewI', c: 'viewC', t: 'viewT', r: 'viewR' };
+const TAB_HASH = { g: '#groups', o: '#opps', d: '#dtm', u: '#uni', i: '#import', c: '#check', t: '#teachers', r: '#report' };
 function showTab(which) {
   Object.entries(TABS).forEach(([k, v]) => {
     const on = k === which, b = $('tab' + k.toUpperCase());
@@ -24,6 +24,7 @@ function showTab(which) {
   if (which === 'u' && typeof univView === 'function') univView();
   if (which === 'i' && typeof importView === 'function') importView();
   if (which === 'c' && typeof checkView === 'function') checkView();
+  if (which === 't' && typeof certTeachView === 'function') certTeachView();
   if (which === 'r' && typeof reportView === 'function') reportView();
 }
 Object.keys(TABS).forEach(k => { $('tab' + k.toUpperCase()).onclick = () => showTab(k); });

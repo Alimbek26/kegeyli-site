@@ -2,12 +2,19 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
-## 2026-12-24 (107): Students send in their own certificates; page "Approvals" (SQL 190, function `files`)
+## 2026-12-24 (108): Students send in their own certificates; page "Approvals" (SQL 190, function `files`)
 - My profile, "My certificates": a student adds a certificate as a PDF or a photo (up to 10 MB). A PDF fills the form by itself. It waits until an administrator answers; the student sees "Waiting", "Approved" or "Returned" with the reason, can take a waiting one back and can send a returned one again.
 - New page Approvals (`approvals.html`, administrators): the file beside the details, the checks of the Import tab (duplicates, names, similar names), what differs from the PDF, a warning for new accounts. Approve, correct and approve, or return with a reason. Only an approved certificate gets into the records and, after the next build, on the website. Links to work that waits on other pages. More kinds can be added (`AP.kinds` in `approvals.js`).
 - Rules on the server (`portal/sql/190-cert-uploads.sql`): a student sends only for the own record, sees only the own uploads, changes nothing after the answer. At most 10 waiting and 20 files a day. The function `files` checks the real kind of the file and keeps it in the private bucket.
 - To switch on: run SQL 190, deploy the function `files`, then publish the pages.
 - How to check: sign in as a student, My profile, My certificates, "Add a certificate"; then as an administrator open Approvals. Tests: `portal/tests/ui/check_approvals.py`, `portal/tests/rls/190-cert-uploads.sql`, `portal/tests/functions/files_test.mjs`.
+
+## 2026-12-24 (107): The teacher who prepared the student, on each certificate (SQL 189)
+- **Portal**: every certificate can name one of our teachers, or another person (typed, seen only in the portal). Certificates → Import has a "Prepared by" column with a suggestion; the new tab **Teachers** lists the older certificates.
+- **Suggestions are never saved by themselves.** They come from the PIIMA journal (the teacher whose journal has the student's own marks this school year) and from the preparation groups, and only for certificates issued from 45 days after the school year began. Older certificates and graduates stay empty until a person chooses.
+- **Website**: a confirmed name shows as "Prepared by" on student and graduate pages, in the certificates table and in the certificate search. A list with a number on each teacher's own page is ready but switched off (`TEACHER_COUNTS` in `_src/certlive.py`).
+- `portal/sql/189-cert-teachers.sql` was run on 24 Dec (after 188). It fills in no names. The owner chose names only: no public count per teacher.
+- **How to check**: Certificates → Teachers → "Suggested", confirm one name, rebuild the website, open that student's page.
 
 ## 2026-12-24 (106): QR codes in the certificates report, a report for each student (no SQL)
 - certificates/sertifikatlar-esabati.pdf: every student in the list by class has a QR code that opens the student's page on the website (only students who have a page). The list is 7-8 pages now, because smaller codes do not scan well from paper.

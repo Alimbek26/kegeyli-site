@@ -6,6 +6,7 @@
 # and no files. After sign-in, the student and staff get a download button on each certificate with a file.
 import hashlib, json, os
 import certmatrix as CMX
+import certlive as CL
 
 L = lambda a, b, c, d: (a, b, c, d)
 T = dict(
@@ -53,7 +54,7 @@ function card(c,isNew){
   return '<li class="lc'+(ok?'':' ex')+'" data-sj="'+esc(c.subject)+'" data-dt="'+esc(c.from||'')+'" data-lv="'+esc(c.level||'')+'">'+
    '<span class="lc-b k-'+esc(k)+'"><b>'+esc(big)+'</b>'+(sm?'<small>'+sm+'</small>':'')+'</span>'+
    '<div class="lc-t">'+(isNew?'<em class="lc-new">'+esc(T.new)+'</em>':'')+'<b>'+esc(k==='ielts'||k==='sat'?(k==='sat'?'SAT':'IELTS Academic'):cname(c.col))+'</b>'+
-   '<small>'+esc(kindLab(c))+(c.from?' · '+esc(T.issued)+' '+esc(fmtD(c.from)):'')+'</small>'+st+'</div></li>';
+   '<small>'+esc(kindLab(c))+(c.from?' · '+esc(T.issued)+' '+esc(fmtD(c.from)):'')+'</small>'+(c.teacher&&D.tn[c.teacher]?'<small>'+esc(T.teacher)+': <b>'+esc(D.tn[c.teacher])+'</b></small>':'')+st+'</div></li>';
 }
 function stat(n,l,x){return'<div class="lc-k"><b>'+n+'</b><span>'+esc(l)+'</span>'+(x||'')+'</div>'}
 function report(list,b,btn){
@@ -140,7 +141,7 @@ def script(i, sb):
     """Same for every student page of one language, so the build stores it once as a shared file."""
     if i not in _SHARED:
         _, _, names = CMX._teacher_index()
-        t = {k: v[i] for k, v in T.items()}
+        t = dict({k: v[i] for k, v in T.items()}, teacher=CL.TEACHER_L[i])
         t.update({k: CMX.T[k][i] for k in ("s_g", "s_b", "s_y", "s_r", "s_o", "s_n", "s_e", "nat", "ielts", "sat", "other", "valid", "exp",
                                            "exam", "room", "school", "outside", "days")})
         d = {"t": t, "lang": ("kaa", "en", "uz", "ru")[i], "js": "/portal/cert-one.js?v=" + _ver("portal/cert-one.js"), "mon": MON[i], "sb": list(sb), "cols": {k: v[0][i] for k, v in CMX.COLS.items()},

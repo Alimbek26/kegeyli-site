@@ -695,3 +695,14 @@ i.ga-c { width: 24px; height: 22px; font-size: 12px; cursor: default; }
 .cr-range input { min-height: 42px; border: 1px solid var(--line); border-radius: 10px; padding: 0 10px; font: 500 15px Inter, sans-serif; background: var(--card); color: var(--ink); }
 .cr-mode { grid-template-columns: repeat(4, auto); }
 @media (max-width: 620px) { .cr-mode { grid-template-columns: 1fr 1fr; width: 100% !important; } .cr-range { width: 100%; } .cr-range label { flex: 1 1 100%; justify-content: space-between; } }
+
+/* the teacher who prepared the student (certs-teacher.js) */
+.cx-td { min-width: 220px; } .cx-td select, .cx-td .cx-o { width: 100%; max-width: 260px; } .cx-td .cx-o { margin-top: 5px; }
+.cx-sug { display: grid; grid-template-columns: auto 1fr; column-gap: 6px; align-items: center; width: 100%; max-width: 260px; margin: 5px 0; padding: 6px 9px; text-align: left; border: 1px dashed var(--cm-b); border-radius: 9px; background: var(--cm-bb); color: var(--ink); font: 600 13px Inter, sans-serif; cursor: pointer; }
+.cx-sug small { grid-column: 2; font-weight: 500; font-size: 11.5px; color: var(--soft); } .cx-sug svg { color: var(--cm-b); }
+.cx-head p { margin: 0 0 12px; max-width: 78ch; } .cx-tools { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; } .cx-tools .ci-in { min-height: 40px; }
+.cx-chips { display: flex; flex-wrap: wrap; gap: 6px; } .cx-chips .ct-chip { cursor: pointer; border: 1px solid var(--line); min-height: 40px; } .cx-chips [aria-pressed="true"] { border-color: var(--teal); box-shadow: inset 0 0 0 1px var(--teal); }
+#viewT td.ct-nm small { display: block; color: var(--soft); }
+/* wider than the page with the teacher column: the import table scrolls inside its card */
+#ciTW { overflow-x: auto; }
+#ciTW .ct-t thead th { top: 0; }   /* inside a scroll box the header must not leave room for the page's top bar */
