@@ -481,7 +481,7 @@ with sync_playwright() as pw:
     p.click('#tabI')
     drop([('a.pdf', nat('TESTOV', 'AZIZ', 'Matematika', 'A+', d(-3), 300001)), ('b.pdf', nat('MISALOV', 'ERJAN', 'Tarix', 'A', d(-3), 300002)), ('c.pdf', nat('ORINBAEV', 'ISLAM', 'Fizika', 'B', d(-3), 300003))])
     need(p.evaluate('IM.rows.map(r => r.tch || null)') == [None, None, None] and 'Accept suggested teachers (2)' in p.text_content('#ciGo'), 'import: a suggestion is offered, not chosen by itself')
-    p.screenshot(path=f'{OUT}/import-teachers.png', full_page=True)
+    p.screenshot(path=f'{OUT}/import-teachers.png', full_page=True, style='.toast, #toast, .toasts { display: none !important } #ciGo, .ci-go { position: static !important }')
     for r in p.locator('#ciRows [data-ok]').all(): r.click()
     p.locator('#ciRows select[data-k="teacher"]').nth(0).select_option('test-eki')
     p.locator('[data-tr][data-sug="test-eki"]').click()

@@ -705,3 +705,4 @@ i.ga-c { width: 24px; height: 22px; font-size: 12px; cursor: default; }
 #viewT td.ct-nm small { display: block; color: var(--soft); }
 /* wider than the page with the teacher column: the import table scrolls inside its card */
 #ciTW { overflow-x: auto; }
+#ciTW .ct-t thead th { top: 0; }   /* inside a scroll box the header must not leave room for the page's top bar */
