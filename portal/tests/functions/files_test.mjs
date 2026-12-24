@@ -10,27 +10,34 @@ const src = readFileSync(process.env.FILES_SRC || join(HERE, '../../functions/fi
   .replace('const r2 = new AwsClient(', 'const r2 = globalThis.__fakeR2(');
 const file = join(mkdtempSync(join(tmpdir(), 'files-')), 'files.ts'); writeFileSync(file, src);
 
-const USERS = { admin: { id: 'u-admin', role: 'admin' }, admin2: { id: 'u-admin2', role: 'admin' }, teacher: { id: 'u-teach', role: 'teacher' }, student: { id: 'u-stud', role: 'student' }, hr: { id: 'u-hr', role: 'teacher' } };
+const USERS = { admin: { id: 'u-admin', role: 'admin' }, admin2: { id: 'u-admin2', role: 'admin' }, teacher: { id: 'u-teach', role: 'teacher' }, student: { id: 'u-stud', role: 'student' }, hr: { id: 'u-hr', role: 'teacher' }, other: { id: 'u-oth', role: 'student' } };
 const DB = { files: [{ id: 'f-doc', key: 'student-docs/2026/12/x-mandat.pdf', name: 'mandat.pdf', mime: 'application/pdf', purpose: 'student-docs', visibility: 'private', status: 'ready', owner_id: 'u-admin' },
                      { id: 'f-other', key: 'documents/2026/12/y.pdf', name: 'y.pdf', mime: 'application/pdf', purpose: 'documents', visibility: 'private', status: 'ready', owner_id: 'u-admin' },
                      { id: 'f-ord', key: 'orders/2026/12/b.pdf', name: 'Buyriq-1.pdf', mime: 'application/pdf', purpose: 'orders', visibility: 'private', status: 'ready', owner_id: 'u-hr' }], profiles: Object.values(USERS) };
 let me = null; const ORS = [];
-globalThis.__fakeR2 = () => ({ sign: async (r) => ({ url: r.url + '&signed=1' }) });
+const R2 = {}; globalThis.__R2 = R2;   // the bucket: address → bytes
+globalThis.__fakeR2 = () => ({ sign: async (r) => ({ url: r.url + '&signed=1' }), fetch: async (url, o = {}) => {
+  const k = String(url).split('/').slice(3).join('/'), m = o.method || 'GET';
+  if (m === 'PUT') { R2[k] = o.body; return new Response(null, { status: 200 }); }
+  if (m === 'DELETE') { delete R2[k]; return new Response(null, { status: 204 }); }
+  return R2[k] ? new Response(m === 'HEAD' ? null : R2[k], { status: 200, headers: { 'content-length': String(R2[k].length) } }) : new Response(null, { status: 404 });
+} });
 globalThis.__fakeClient = () => ({
   auth: { getUser: async () => ({ data: { user: me ? { id: me.id } : null }, error: me ? null : { message: 'no' } }) },
   // stands for the database function ord_file (sql/107): the HR specialist and one admin may open the order f-ord
-  rpc: async (fn, a) => ({ data: { upload: ['u-hr', 'u-admin', 'u-admin2'].includes(a.p_user), used: a.p_file === 'f-ord', open: a.p_file === 'f-ord' && ['u-hr', 'u-admin'].includes(a.p_user) }, error: null }),
+  // and cu_file (sql/190): the student u-stud may upload and open own files, admins open all, f-cu is waiting
+  rpc: async (fn, a) => fn === 'cu_file' ? { data: { upload: a.p_user === 'u-stud', used: a.p_file === 'f-cu', open: ['u-admin', 'u-admin2'].includes(a.p_user) || DB.files.find(f => f.id === a.p_file)?.owner_id === a.p_user }, error: null } : ({ data: { upload: ['u-hr', 'u-admin', 'u-admin2'].includes(a.p_user), used: a.p_file === 'f-ord', open: a.p_file === 'f-ord' && ['u-hr', 'u-admin'].includes(a.p_user) }, error: null }),
   from(t) {
-    const f = []; let patch = null, ins = null;
+    const f = []; let patch = null, ins = null, del = false;
     const q = {
       select() { return q; }, order() { return q; }, limit() { return q; }, or(x) { ORS.push(x); return q; }, in() { return q; },
-      eq(c, v) { f.push(r => r[c] === v); return q; }, insert(v) { ins = v; return q; }, update(p) { patch = p; return q; }, delete() { return q; },
+      eq(c, v) { f.push(r => r[c] === v); return q; }, insert(v) { ins = v; return q; }, update(p) { patch = p; return q; }, delete() { del = true; return q; },
       single() { return q.maybeSingle(); },
       maybeSingle() {
         if (ins) { const row = { id: 'f-new', status: 'pending', ...ins }; DB[t].push(row); return Promise.resolve({ data: row, error: null }); }
         const r = DB[t].find(x => f.every(g => g(x))) || null; return Promise.resolve({ data: r, error: null });
       },
-      then(ok) { const rows = DB[t].filter(x => f.every(g => g(x))); if (patch) rows.forEach(r => Object.assign(r, patch)); return Promise.resolve({ data: rows, error: null }).then(ok); }
+      then(ok) { const rows = DB[t].filter(x => f.every(g => g(x))); if (patch) rows.forEach(r => Object.assign(r, patch)); if (del) DB[t] = DB[t].filter(x => !rows.includes(x)); return Promise.resolve({ data: rows, error: null }).then(ok); }
     };
     return q;
   } });
@@ -64,5 +71,32 @@ ok(await call('hr', open) === 200 && await call('admin', open) === 200, 'orders:
 ok(await call('teacher', open) === 403 && await call('student', open) === 403 && await call('admin2', open) === 403, 'orders: a teacher, a student, and an admin who does not see that staff order cannot');
 ok(await call('hr', { action: 'delete', id: 'f-ord' }) === 409 && await call('admin', { action: 'delete', id: 'f-ord' }) === 409, 'orders: the copy of a closed order is not deleted');
 await call('teacher', { action: 'list' }); await call('admin', { action: 'list' });
-ok(/not\.in\.\([^)]*student-docs,orders\)/.test(ORS[0]) && /purpose\.neq\.orders/.test(ORS[1]), 'the file list leaves out student documents (teachers) and orders (everyone)');
+ok(/not\.in\.\([^)]*student-docs,orders,cert-upload\)/.test(ORS[0]) && /purpose\.neq\.orders/.test(ORS[1]), 'the file list leaves out student documents (teachers) and orders (everyone)');
+// certificates sent in by students (sql/190)
+const cu = { action: 'sign-upload', name: 'sertifikat.pdf', mime: 'application/pdf', size: 300000, purpose: 'cert-upload' };
+const body = async (who, b) => { me = USERS[who]; const r = await handler(new Request('http://x/files', { method: 'POST', headers: { Authorization: 'Bearer t' }, body: JSON.stringify(b) })); return { ...(await r.json()), status: r.status }; };
+ok(await call('teacher', cu) === 403 && await call('other', cu) === 403, 'cert-upload: only an account that cu_file allows');
+ok(await call('student', { ...cu, visibility: 'public' }) === 403 && await call('student', { ...cu, size: 11 * 1024 * 1024 }) === 400 && await call('student', { ...cu, name: 'a.zip', mime: 'application/zip' }) === 400
+  && await call('student', { ...cu, name: 'a.zip' }) === 400, 'cert-upload: private PDF, JPG or PNG up to 10 MB only');
+ok(await call('student', { ...cu, purpose: 'exam-certs' }) === 403, 'cert-upload: a student still cannot write among the approved certificates');
+const put = async (bytes) => { DB.files = DB.files.filter(f => f.id !== 'f-new'); await call('student', cu); const f = DB.files.find(f => f.id === 'f-new'); const at = 'kegeyli-private/' + f.key; R2[at] = bytes; return { f, at }; };
+const enc = (s) => new TextEncoder().encode(s);
+let u1 = await put(enc('<html><script>1</script>'));
+ok((await body('student', { action: 'confirm', id: 'f-new' })).status === 400 && !DB.files.some(f => f.id === 'f-new') && !R2[u1.at], 'cert-upload: a web page named .pdf is refused and removed');
+u1 = await put(enc('%PDF-1.7 real'));
+ok((await body('other', { action: 'confirm', id: 'f-new' })).status === 404, 'cert-upload: another student cannot confirm it');
+ok((await body('student', { action: 'confirm', id: 'f-new' })).status === 200 && u1.f.status === 'ready' && 'kegeyli-private/' + u1.f.key !== u1.at && !R2[u1.at], 'cert-upload: the checked file moves to a new address');
+R2[u1.at] = enc('%PDF-1.7 swapped');
+await call('student', { action: 'confirm', id: 'f-new' });
+ok(new TextDecoder().decode(R2['kegeyli-private/' + u1.f.key]) === '%PDF-1.7 real', 'cert-upload: a file sent later through the old link does not replace it');
+u1 = await put(new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 1]));
+await call('student', { action: 'confirm', id: 'f-new' });
+ok(u1.f.mime === 'image/jpeg' && /\.jpg$/.test(u1.f.key) && /\.jpg$/.test(u1.f.name), 'cert-upload: the type comes from the file itself');
+u1 = await put(new Uint8Array(11 * 1024 * 1024));
+ok((await body('student', { action: 'confirm', id: 'f-new' })).status === 400, 'cert-upload: a file bigger than it said is refused');
+DB.files.push({ id: 'f-cu', key: 'cert-upload/2026/12/z.pdf', name: 'z.pdf', mime: 'application/pdf', purpose: 'cert-upload', visibility: 'private', status: 'ready', owner_id: 'u-stud' });
+const see = { action: 'sign-download', id: 'f-cu' };
+ok(await call('student', see) === 200 && await call('admin', see) === 200, 'cert-upload: the sender and an admin open it');
+ok(await call('other', see) === 403 && await call('teacher', see) === 403, 'cert-upload: another student and a teacher cannot, even with its id');
+ok(await call('student', { action: 'delete', id: 'f-cu' }) === 409, 'cert-upload: a waiting file is not deleted behind the list');
 console.log(fails ? fails + ' FAILED' : 'ALL PASSED'); process.exit(fails ? 1 : 0);
