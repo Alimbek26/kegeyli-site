@@ -2,6 +2,13 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-24 (104): Hall of Fame on the home page (no SQL)
+- New section under the achievements: the three best SAT and IELTS results, and the best national certificate (A or A+) in each subject, in 4 languages. Equal results share a place.
+- `_src/hall.py` (prefix `hof-`) works it out at every build (every push and nightly 00:05) from the portal certificates (`certlive.ROWS`), the same rows as achievements/certificates/.
+- Records without a score or a date (they have no PDF) and national certificates whose score does not fit the level are left out. Only name, class or graduation year, and result are shown.
+- The SAT page has the details of the 1320 result (5 December 2026) in place of the same student's older 970.
+- How to check: kegeyliqm.uz -> below "Achievements", in each language; the top three agree with kegeyliqm.uz/achievements/certificates/.
+
 ## 2026-12-24 (103): Every certificate number and list comes from the portal (SQL 188)
 - `_src/certlive.py` reads `cert_public()` (`portal/sql/188-cert-public.sql`) at every build. From these rows come: the graduates' numbers (achievements/, achievements/certificates/, graduates/, school profile), achievements/national/ (now every student's best certificate in each of 11 subjects, before 124 typed by hand), SAT and IELTS lists, the SAT and IELTS club pages, subject teachers' pages, and the certificates on students' and graduates' pages. The lists in the source stay for the parts of a result (test, written work, sections), which the portal does not have, and as a spare when the portal can't be reached.
 - A record without a PDF is left out when the same student has the same subject with a PDF.
