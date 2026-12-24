@@ -1,4 +1,4 @@
-# News post of 24 December 2026: the 24 national certificates issued on 23 December (maths, physics, chemistry).
+# News post of 24 December 2026: the 25 national certificates issued on 23 December (maths, physics, chemistry).
 # block() draws the numbers and a wall of the certificates, best result first (tap to enlarge; prefix nc24-, own styles).
 # Pictures: photos/news/2026-12-23-milliy-sertifikatlar/<student>.jpg and -t.jpg. On every picture the personal code, the
 # certificate number and the QR code are covered (the QR code opens the original with the personal code): never put an uncovered one here.
@@ -28,6 +28,7 @@ ROWS = [
  (M, "C", "72.85", "Esemuratov Javohir", "10-B", "classes/10-b/yesemuratov-javoxir/"),
  (M, "C", "72.85", "Asamatdinov Aymuxammed", "9-A", "classes/9-a/asamatdinov-aymuxammed/"),
  (M, "C", "72.23", "Quatbaev Karamatdin", "9-B", "classes/9-b/quatbaev-karamatdin/"),
+ (M, "C", "72.18", "Xabibullaev Ulasbek", "10-A", "classes/10-a/xabibullaev-ulasbek/"),
  (P, "C", "71.98", "Erkebaev Jasurbek", "11-A", "classes/11-a/erkebaev-jasurbek/"),
  (M, "C", "71.91", "Atabaev Aydar", "10-B", "classes/10-b/atabaev-aydar/"),
  (M, "C", "71.48", "Jumabaeva Jarqınay", "11-B", "classes/11-b/jumabaeva-jarqinay/"),
@@ -37,7 +38,7 @@ ROWS = [
 ]
 LEVELS = [("B+", "#0b7a8f"), ("B", "#2a7fd1"), ("C+", "#7c3aed"), ("C", "#b45309")]
 H = {"glance": ("Nátiyjeler sanlarda", "The results in numbers", "Natijalar raqamlarda", "Результаты в цифрах"),
-     "certs": ("sertifikat", "certificates", "ta sertifikat", "сертификата"),
+     "certs": ("sertifikat", "certificates", "ta sertifikat", "сертификатов"),
      "lv": ("Dárejeler boyınsha", "By level", "Darajalar bo‘yicha", "По уровням"),
      "wall": ("Oqıwshılarımız hám olardıń sertifikatları", "Our students and their certificates", "O‘quvchilarimiz va ularning sertifikatlari", "Наши ученики и их сертификаты"),
      "tap": ("Sertifikattı úlkeytiw ushın ústine basıń. Jeke kod, sertifikat nomeri hám QR-kod jasırılǵan.",
@@ -82,30 +83,31 @@ def block(i, href, up):
             f'<h2>{H["wall"][i]}</h2><p class="nc24-t">{H["tap"][i]}</p><div class="nc24-w">{cards}</div></section>{_TP.LB_JS}')
 
 
-POST = dict(date="2026-12-24", tag="result", photo=DIR + "hero.jpg", html=block,
+# slug: the address was already shared when the 25th certificate was added; it stays as it is (comments are kept under it too)
+POST = dict(date="2026-12-24", slug="2026-12-24-24-national-certificates-in-one-day", tag="result", photo=DIR + "hero.jpg", html=block,
   link="certificates/", link_t=("Barlıq oqıwshılar sertifikatları", "All students’ certificates", "Barcha o‘quvchilar sertifikatlari", "Сертификаты всех учеников"),
-  card=("24 oqıwshımız milliy sertifikat aldı", "24 of our students earn national certificates", "24 nafar o‘quvchimiz milliy sertifikat oldi", "24 наших ученика получили национальные сертификаты"),
-  title=("Bir kúnde 24 milliy sertifikat: oqıwshılarımız matematika, fizika hám ximiyadan bilimin dálilledi",
-         "24 national certificates in one day: our students prove their knowledge in maths, physics and chemistry",
-         "Bir kunda 24 ta milliy sertifikat: o‘quvchilarimiz matematika, fizika va kimyodan bilimini isbotladi",
-         "24 национальных сертификата за один день: наши ученики подтвердили знания по математике, физике и химии"),
-  text=("23-dekabr kúni mektebimizdiń 24 oqıwshısına milliy sertifikat berildi: 20 oqıwshıǵa matematikadan, 3 oqıwshıǵa fizikadan, 1 oqıwshıǵa ximiyadan. Sertifikatlardı Bilim hám malakalardı bahalaw agentligi beredi, olar 2029-jıl 22-dekabrge shekem jaramlı.\n\n"
+  card=("25 oqıwshımız milliy sertifikat aldı", "25 of our students earn national certificates", "25 nafar o‘quvchimiz milliy sertifikat oldi", "25 наших учеников получили национальные сертификаты"),
+  title=("Bir kúnde 25 milliy sertifikat: oqıwshılarımız matematika, fizika hám ximiyadan bilimin dálilledi",
+         "25 national certificates in one day: our students prove their knowledge in maths, physics and chemistry",
+         "Bir kunda 25 ta milliy sertifikat: o‘quvchilarimiz matematika, fizika va kimyodan bilimini isbotladi",
+         "25 национальных сертификатов за один день: наши ученики подтвердили знания по математике, физике и химии"),
+  text=("23-dekabr kúni mektebimizdiń 25 oqıwshısına milliy sertifikat berildi: 21 oqıwshıǵa matematikadan, 3 oqıwshıǵa fizikadan, 1 oqıwshıǵa ximiyadan. Sertifikatlardı Bilim hám malakalardı bahalaw agentligi beredi, olar 2029-jıl 22-dekabrge shekem jaramlı.\n\n"
         "<b>Eń joqarı nátiyje — B+.</b> 11-«A» klass oqıwshısı Asadbek Menlimuratov matematikadan 60,61 ball (93,25%) topladı. Matematikadan B dárejesin bes oqıwshı aldı: Muxitdin Moyatdinov hám Ramazan Ospanov (10-«B»), Mansurbek Sadıkov hám Gulaysha Atabaeva (9-«A»), Jasurbek Matbaev (9-«B»).\n\n"
-        "<b>24 sertifikattıń toǵızı — 9-klass oqıwshılarınıki.</b> Olar mektepti pitkeriwge ele eki jıl qalǵanda matematikadan milliy sertifikatqa iye boldı, úshewi B dárejesine jetti.\n\n"
+        "<b>25 sertifikattıń toǵızı — 9-klass oqıwshılarınıki.</b> Olar mektepti pitkeriwge ele eki jıl qalǵanda matematikadan milliy sertifikatqa iye boldı, úshewi B dárejesine jetti.\n\n"
         "<b>Qaytadan tapsırıp, dárejesin kótergenler de bar.</b> Nilufar Jalgasbaeva (10-«B») matematikadan, Berdax Ómirzakov (11-«A») fizikadan aldın C dárejesin alǵan edi, endi ekewi de C+ aldı.\n\n"
-        "Barlıq 24 oqıwshını shın júrekten qutlıqlaymız! Olardı tayarlaǵan muǵallimlerge hám qollap-quwatlaǵan ata-analarǵa raxmet aytamız.",
-        "On 23 December, 24 students of our school were awarded national certificates: 20 in mathematics, 3 in physics and 1 in chemistry. The certificates are issued by the Knowledge and Skills Assessment Agency and are valid until 22 December 2029.\n\n"
+        "Barlıq 25 oqıwshını shın júrekten qutlıqlaymız! Olardı tayarlaǵan muǵallimlerge hám qollap-quwatlaǵan ata-analarǵa raxmet aytamız.",
+        "On 23 December, 25 students of our school were awarded national certificates: 21 in mathematics, 3 in physics and 1 in chemistry. The certificates are issued by the Knowledge and Skills Assessment Agency and are valid until 22 December 2029.\n\n"
         "<b>The top result is B+.</b> Asadbek Menlimuratov (Grade 11-A) scored 60.61 points (93.25%) in mathematics. Five students reached level B in mathematics: Muxitdin Moyatdinov and Ramazan Ospanov (10-B), Mansurbek Sadikov and Gulaysha Atabaeva (9-A), and Jasurbek Matbaev (9-B).\n\n"
-        "<b>Nine of the 24 certificates belong to Grade 9 students.</b> They earned a national certificate in mathematics with two more years of school ahead of them, and three of them reached level B.\n\n"
+        "<b>Nine of the 25 certificates belong to Grade 9 students.</b> They earned a national certificate in mathematics with two more years of school ahead of them, and three of them reached level B.\n\n"
         "<b>Some students came back and moved up a level.</b> Nilufar Jalgasbaeva (10-B) in mathematics and Berdax Omirzakov (11-A) in physics each held a C before. Now both have a C+.\n\n"
-        "Congratulations to all 24 students! Thank you to the teachers who prepared them and to the parents who supported them.",
-        "23-dekabr kuni maktabimizning 24 nafar o‘quvchisiga milliy sertifikat berildi: 20 nafariga matematikadan, 3 nafariga fizikadan, 1 nafariga kimyodan. Sertifikatlarni Bilim va malakalarni baholash agentligi beradi, ular 2029-yil 22-dekabrgacha amal qiladi.\n\n"
+        "Congratulations to all 25 students! Thank you to the teachers who prepared them and to the parents who supported them.",
+        "23-dekabr kuni maktabimizning 25 nafar o‘quvchisiga milliy sertifikat berildi: 21 nafariga matematikadan, 3 nafariga fizikadan, 1 nafariga kimyodan. Sertifikatlarni Bilim va malakalarni baholash agentligi beradi, ular 2029-yil 22-dekabrgacha amal qiladi.\n\n"
         "<b>Eng yuqori natija — B+.</b> 11-«A» sinf o‘quvchisi Asadbek Menlimuratov matematikadan 60,61 ball (93,25%) to‘pladi. Matematikadan B darajasini besh o‘quvchi oldi: Muxitdin Moyatdinov va Ramazan Ospanov (10-«B»), Mansurbek Sadikov va Gulaysha Atabayeva (9-«A»), Jasurbek Matbayev (9-«B»).\n\n"
-        "<b>24 sertifikatning to‘qqiztasi 9-sinf o‘quvchilariniki.</b> Ular maktabni bitirishiga hali ikki yil borida matematikadan milliy sertifikatga ega bo‘ldi, uch nafari B darajasiga yetdi.\n\n"
+        "<b>25 sertifikatning to‘qqiztasi 9-sinf o‘quvchilariniki.</b> Ular maktabni bitirishiga hali ikki yil borida matematikadan milliy sertifikatga ega bo‘ldi, uch nafari B darajasiga yetdi.\n\n"
         "<b>Qayta topshirib, darajasini oshirganlar ham bor.</b> Nilufar Jalgasbayeva (10-«B») matematikadan, Berdax Omirzakov (11-«A») fizikadan avval C darajasini olgan edi, endi ikkalasi ham C+ oldi.\n\n"
-        "Barcha 24 nafar o‘quvchini chin yurakdan tabriklaymiz! Ularni tayyorlagan o‘qituvchilarga va qo‘llab-quvvatlagan ota-onalarga rahmat aytamiz.",
-        "23 декабря 24 ученика нашей школы получили национальные сертификаты: 20 по математике, 3 по физике и 1 по химии. Сертификаты выдаёт Агентство по оценке знаний и навыков, они действуют до 22 декабря 2029 года.\n\n"
+        "Barcha 25 nafar o‘quvchini chin yurakdan tabriklaymiz! Ularni tayyorlagan o‘qituvchilarga va qo‘llab-quvvatlagan ota-onalarga rahmat aytamiz.",
+        "23 декабря 25 учеников нашей школы получили национальные сертификаты: 21 по математике, 3 по физике и 1 по химии. Сертификаты выдаёт Агентство по оценке знаний и навыков, они действуют до 22 декабря 2029 года.\n\n"
         "<b>Лучший результат — B+.</b> Асадбек Менлимуратов (11 «А») набрал по математике 60,61 балла (93,25%). Уровень B по математике получили пять учеников: Мухитдин Моятдинов и Рамазан Оспанов (10 «Б»), Мансурбек Садыков и Гулайша Атабаева (9 «А»), Жасурбек Матбаев (9 «Б»).\n\n"
-        "<b>Девять из 24 сертификатов — у девятиклассников.</b> Они получили национальный сертификат по математике, когда до окончания школы остаётся ещё два года, а трое из них достигли уровня B.\n\n"
+        "<b>Девять из 25 сертификатов — у девятиклассников.</b> Они получили национальный сертификат по математике, когда до окончания школы остаётся ещё два года, а трое из них достигли уровня B.\n\n"
         "<b>Есть и те, кто пересдал экзамен и поднялся на уровень выше.</b> У Нилуфар Жалгасбаевой (10 «Б») по математике и у Бердаха Омирзакова (11 «А») по физике раньше был уровень C, теперь у обоих C+.\n\n"
-        "Поздравляем всех 24 учеников! Спасибо учителям, которые их подготовили, и родителям, которые их поддержали."))
+        "Поздравляем всех 25 учеников! Спасибо учителям, которые их подготовили, и родителям, которые их поддержали."))

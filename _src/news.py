@@ -375,6 +375,8 @@ NEXT = ("Keyingi jańalıq", "Next", "Keyingi yangilik", "Следующая")
 
 
 def slug(n):
+    if n.get("slug"):   # a fixed address, for a post whose title changed after it was published
+        return n["slug"]
     w = _re.sub(r"[^a-z0-9]+", "-", n["title"][1].lower().replace("’", "")).strip("-").split("-")
     return f'{n["date"]}-' + "-".join(w[:6])
 

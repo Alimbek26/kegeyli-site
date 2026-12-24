@@ -2,6 +2,11 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-24 (101): The certificate post now has 25 certificates (no SQL)
+- Xabibullaev Ulasbek (10-A, mathematics, C) added to the post of 23 December; title, text, numbers and cover picture say 25 (21 in mathematics).
+- The address of the post stays the same (`slug` in `_src/newscerts.py`, read by `slug()` in `_src/news.py`), so shared links and comments keep working.
+- How to check: kegeyliqm.uz/news/ -> first card: 25 certificates, Ulasbek is on the wall.
+
 ## 2026-12-24 (100): Import tab reads language certificates better (no SQL)
 - CEFR certificates (English, Turkish) whose labels are only a picture are now read in full: number, name, level, overall score, dates (`parseLang` in `portal/certs-import.js`). Before, these had to be typed by hand.
 - National certificates of 2024 ("to'plangan bali") give their score too, and graduates stored with their father's name are found.
