@@ -2,6 +2,13 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-24 (107): Students send in their own certificates; page "Approvals" (SQL 190, function `files`)
+- My profile, "My certificates": a student adds a certificate as a PDF or a photo (up to 10 MB). A PDF fills the form by itself. It waits until an administrator answers; the student sees "Waiting", "Approved" or "Returned" with the reason, can take a waiting one back and can send a returned one again.
+- New page Approvals (`approvals.html`, administrators): the file beside the details, the checks of the Import tab (duplicates, names, similar names), what differs from the PDF, a warning for new accounts. Approve, correct and approve, or return with a reason. Only an approved certificate gets into the records and, after the next build, on the website. Links to work that waits on other pages. More kinds can be added (`AP.kinds` in `approvals.js`).
+- Rules on the server (`portal/sql/190-cert-uploads.sql`): a student sends only for the own record, sees only the own uploads, changes nothing after the answer. At most 10 waiting and 20 files a day. The function `files` checks the real kind of the file and keeps it in the private bucket.
+- To switch on: run SQL 190, deploy the function `files`, then publish the pages.
+- How to check: sign in as a student, My profile, My certificates, "Add a certificate"; then as an administrator open Approvals. Tests: `portal/tests/ui/check_approvals.py`, `portal/tests/rls/190-cert-uploads.sql`, `portal/tests/functions/files_test.mjs`.
+
 ## 2026-12-24 (106): QR codes in the certificates report, a report for each student (no SQL)
 - certificates/sertifikatlar-esabati.pdf: every student in the list by class has a QR code that opens the student's page on the website (only students who have a page). The list is 7-8 pages now, because smaller codes do not scan well from paper.
 - Student pages (classes/<class>/<student>/) with certificates have a button "Certificate report (PDF)": one page with the letterhead, photo, certificates and a QR code back to the page, in the language of the page. It is drawn in the visitor's browser from the portal's current data (`portal/cert-one.js`). Same facts as the page: no personal code, no certificate number, no file; no signature or stamp.

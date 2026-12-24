@@ -34,14 +34,14 @@
 .cu-prev-p img, .cu-prev-p canvas { display: block; max-width: 100%; max-height: 52dvh; width: auto; height: auto; border-radius: 6px; } .cu-prev-a { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
 .cu-say, .cu-err, .cu-warn { display: flex; gap: 9px; align-items: flex-start; margin: 0 0 12px; padding: 10px 12px; border-radius: 12px; font-size: 14px; background: var(--tealbg); } .cu-say svg, .cu-err svg, .cu-warn svg { margin-top: 2px; }
 .cu-say.ok { background: var(--greenbg); } .cu-say.ok svg { color: var(--green); } .cu-err { background: var(--redbg); } .cu-err svg { color: var(--red); } .cu-warn { background: var(--goldbg); }
-.cu-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 12px; }
+.cu-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 12px; align-items: end; }
 .cu-fields fieldset { grid-column: 1 / -1; border: 0; margin: 0; padding: 0; } .cu-fields legend, .cu-f > span { display: block; padding: 0; font-size: 13px; font-weight: 600; color: var(--soft); margin-bottom: 6px; } .cu-f { margin: 0; } .cu-f.wide, .cu-scale { grid-column: 1 / -1; } .cu-f small { font-weight: 400; }
 .cu-fields input:not([type=radio]), .cu-fields select { width: 100%; min-height: 46px; font-size: 16px; }
 .cu-kinds { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } .cu-kinds legend { float: left; grid-column: 1 / -1; margin-bottom: -2px; }
 .cu-lv { display: flex; flex-wrap: wrap; gap: 8px; } .cu-lv legend { float: left; width: 100%; margin-bottom: -2px; }
 .cu-kinds label, .cu-lv label { position: relative; margin: 0; cursor: pointer; } .cu-kinds input, .cu-lv input { position: absolute; opacity: 0; inset: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; }
 .cu-kinds span, .cu-lv span { display: grid; place-items: center; text-align: center; min-height: 46px; height: 100%; padding: 6px 12px; border: 1.5px solid var(--line); border-radius: 12px; font-size: 14px; font-weight: 600; line-height: 1.25; color: var(--ink); } .cu-lv span { min-width: 50px; font-size: 15px; }
-.cu-kinds input:checked + span, .cu-lv input:checked + span { border-color: var(--teal); background: var(--teal); color: #fff; } .cu-kinds input:focus-visible + span, .cu-lv input:focus-visible + span { outline: 3px solid var(--gold); outline-offset: 2px; }
+.cu-kinds input:checked + span, .cu-lv input:checked + span { border-color: var(--teal); background: var(--teal); color: light-dark(#fff, #0b1a20); } .cu-kinds input:focus-visible + span, .cu-lv input:focus-visible + span { outline: 3px solid var(--gold); outline-offset: 2px; }
 .cu-fields .bad input:not([type=radio]), .cu-fields .bad select, .cu-fields .bad span:not(.cu-f > span) { border-color: var(--red); }
 .cu-fields .diff input:not([type=radio]), .cu-fields .diff select { border-color: var(--gold); background: var(--goldbg); }
 .cu-scale { margin: 0; font-size: 13.5px; padding: 9px 12px; border-radius: 10px; background: var(--goldbg); }
