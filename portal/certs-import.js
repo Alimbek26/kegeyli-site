@@ -94,22 +94,41 @@ function parseCert(txt) {
   return r;
 }
 
+// scanned certificates have no text: then the file name is read, "2025-05-20 - National certificate Maths B+ - Surname Name.pdf" (also "CEFR English B2", "IELTS 6.5")
+const FN_SUBJ = { maths: 'Matematika', physics: 'Fizika', chemistry: 'Kimyo', biology: 'Biologiya', history: 'Tarix', geography: 'Geografiya', english: 'Ingliz tili', uzbek: 'Ona tili va adabiyot (O‘zb)', karakalpak: 'Qoraqalpoq tili va adabiyoti', russian: 'Rus tili va adabiyoti (rus)' };
+function parseName(fname) {
+  const m = /^(?:(\d{4}-\d{2}-\d{2}) - )?(National certificate|CEFR|IELTS)(?: ([A-Z][a-z]+))?(?: (A\+|B\+|C\+|[ABC][12]?|\d(?:\.\d)?))? - (.+?)(?: \(\d+\))?\.pdf$/.exec(String(fname || '').normalize('NFC'));
+  if (!m) return null;
+  const kind = m[2] === 'IELTS' ? 'ielts' : m[2] === 'CEFR' ? 'lang' : 'nat', nm = m[5].trim().split(/\s+/), v = m[4] || '', b = parseFloat(v);
+  const r = { kind, subject: kind === 'ielts' ? 'Ingliz tili' : FN_SUBJ[(m[3] || '').toLowerCase()] || '', from: m[1] || '', fam: nm[0], giv: nm.slice(1).join(' '), number: '',
+    level: kind === 'ielts' ? (b >= 8.5 ? 'C2' : b >= 7 ? 'C1' : b >= 5.5 ? 'B2' : b >= 4 ? 'B1' : '') : v, result: kind === 'ielts' && isFinite(b) ? v : '' };
+  r.to = addYears(r.from, kind === 'nat' ? 3 : 2);
+  return r;
+}
+
 /* making a PDF smaller: compressPdf() lives in pdf-compress.js (shared with the student page) */
 
 /* ---------- students and their certificates (for matching and duplicates) ---------- */
 async function loadStudents() {
   if (IM.stu) return;
   const [st, ce] = await Promise.all([
-    fetchAll(() => sb.from('students').select('id, full_name, current_class_id').eq('status', 'studying').order('id')),
-    fetchAll(() => sb.from('student_exam_certificates').select('id, student_id, subject, valid_from, valid_to, cert_number, result, level, note, file_id, file_key, eduerp_id').order('id'))
+    fetchAll(() => sb.from('students').select('id, full_name, current_class_id, status').in('status', ADMIN ? ['studying', 'graduated', 'transferred'] : ['studying']).order('id')),
+    fetchAll(() => sb.from('student_exam_certificates').select('id, student_id, cert_type, subject, valid_from, valid_to, cert_number, result, level, note, file_id, file_key, eduerp_id').order('id'))
   ]);
-  IM.stu = (st.data || []).map(s => ({ id: s.id, name: s.full_name, cls: (CLSBY[s.current_class_id] || {}).name || '', classId: s.current_class_id, key: nameKey(s.full_name) }));
+  IM.stu = (st.data || []).map(s => ({ id: s.id, name: s.full_name, cls: s.status && s.status !== 'studying' ? t('ci_left') : (CLSBY[s.current_class_id] || {}).name || '', classId: s.current_class_id, key: nameKey(s.full_name) }));
   IM.have = ce.data || [];
 }
 function dupOf(r) {
   if (!r.sid) return null;
-  return IM.have.find(c => c.student_id === r.sid && ((r.number && c.cert_number && c.cert_number.replace(/\s/g, '') === r.number.replace(/\s/g, '')) ||
-    (nameKey(c.subject).slice(0, 4) === nameKey(r.subject).slice(0, 4) && (c.valid_from ? c.valid_from === r.from : sameScore(c.result, r.result))))) || null;
+  const mine = IM.have.filter(c => c.student_id === r.sid), num = (v) => String(v || '').replace(/\s/g, '');
+  const subj = (c) => nameKey(c.subject).slice(0, 4) === nameKey(r.subject).slice(0, 4);
+  return mine.find(c => r.number && c.cert_number && num(c.cert_number) === num(r.number)) ||
+    mine.find(c => subj(c) && (c.valid_from ? c.valid_from === r.from : sameScore(c.result, r.result))) || mine.find(c => subj(c) && bare(c, r)) || null;
+}
+// graduates' old rows often have only a subject and a level: the same certificate when the level and the kind (IELTS or not) agree
+function bare(c, r) {
+  return !c.valid_from && !c.cert_number && !String(c.result ?? '').trim() && !!r.level && String(c.level || '').trim().toUpperCase() === r.level.toUpperCase() &&
+    /ielts/i.test(c.cert_type || '') === (r.kind === 'ielts');
 }
 // a record without a date (Eduerp / Notion rows) is the same certificate when the subject and the score agree
 function sameScore(a, b) { const x = parseFloat(String(a ?? '').replace(',', '.')), y = parseFloat(String(b ?? '').replace(',', '.')); return isFinite(x) && isFinite(y) && Math.abs(x - y) < 0.006; }
@@ -173,7 +192,8 @@ async function addFiles(files) {
       const row = { id: Math.random().toString(36).slice(2), file: f, fname: f.name, size0: f.size, on: true };
       try {
         const bytes = new Uint8Array(await f.arrayBuffer());
-        Object.assign(row, parseCert(await pdfText(bytes)));
+        const got = parseCert(await pdfText(bytes));
+        Object.assign(row, got.fam ? got : parseName(f.name) || got);
         const small = await compressPdf(bytes);
         row.blob = new File([small], f.name, { type: 'application/pdf' }); row.size1 = small.length;
         const m = matchStudent(row.fam, row.giv); row.cands = m; if (m[0] && m[0].sc >= .78) row.sid = m[0].s.id;

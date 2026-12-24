@@ -396,6 +396,17 @@ with sync_playwright() as pw:
     ctx, p, errs = page(br, 1280)
     src = open(os.path.join(ROOT, 'portal', 'certs-import.js'), encoding='utf-8').read()
     need('prompt(' not in src, 'import: student search uses a search box, not prompt()')
+    # graduates: old rows with only a subject and a level take the PDF instead of becoming doubles
+    got = p.evaluate('''() => {
+      IM.stu = [{ id: 'g1', name: 'Testov Pitkergen', cls: '', key: nameKey('Testov Pitkergen') }];
+      IM.have = [{ id: 1, student_id: 'g1', cert_type: 'CEFR', subject: 'Ingliz tili', level: 'B2' }, { id: 2, student_id: 'g1', cert_type: 'IELTS (Academic)', subject: 'Ingliz tili', level: 'B2' },
+        { id: 3, student_id: 'g1', cert_type: NAT_TYPE, subject: 'Tarix', level: 'A' }];
+      const id = (f) => { const r = { ...parseName(f), sid: 'g1', blob: {} }, c = attachTo(r); return c ? c.id : null; };
+      return [id('2025-05-20 - CEFR English B2 - Testov Pitkergen.pdf'), id('2025-05-20 - IELTS 6.0 - Testov Pitkergen.pdf'), id('2025-05-20 - National certificate History A - Testov Pitkergen.pdf'),
+        id('2025-05-20 - National certificate History A+ - Testov Pitkergen.pdf'), id('2025-05-20 - National certificate Maths A - Testov Pitkergen.pdf'),
+        (matchStudent('TESTOV', 'PITKERGEN')[0] || {}).sc, parseName('scan001.pdf')]; }''')
+    need(got == [1, 2, 3, None, None, 1, None], f'import: a graduate\'s PDF goes to the right old row, others stay new {got}')
+    need(not errs, f'import: no JavaScript errors {errs[:2]}')
     ctx.close()
     br.close()
 srv.shutdown()

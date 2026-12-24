@@ -2,6 +2,12 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-24 (99): Import tab takes graduates' certificates (no SQL)
+- Certificate tracker, tab "Import" (`portal/certs-import.js`): administrators can now add certificates of graduates and students who left; class teachers still see their own class only.
+- An old record with only a subject and a level takes the PDF when both agree (IELTS and CEFR are kept apart), so no doubles are made.
+- Scanned certificates have no text: then the file name is read, for example "2025-05-20 - National certificate Maths B+ - Surname Name.pdf".
+- How to check: sign in as administrator, Certificate tracker, Import, drop a graduate's certificate: the row says "Attach file" or "Ready". Nothing is saved before "Import". Test `portal/tests/ui/check_certs.py`.
+
 ## 2026-12-24 (98): Certificates report to download on the website (no SQL)
 - certificates/ (4 languages) has a button "Download the report (PDF)" with the date and size. The PDF is made on GitHub's servers after every build (every push and every night 00:05) by `_src/certpdf.py` from `cert_matrix()`, the public data of that page. The file is never committed.
 - Public version of the illustrated report: without "next steps" and without the list that ranks everybody by score; former students only as a number. `robots.txt` keeps the PDF out of search engines.

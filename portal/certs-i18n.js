@@ -205,6 +205,7 @@ Object.assign(TR, {
   ci_st_ready: L('Tayın', 'Ready', 'Tayyor', 'Готово'),
   ci_st_dup: L('Bar (qaytalanadı)', 'Already added', 'Bor (takror)', 'Уже есть'),
   ci_st_attach: L('Fayl biriktiriledi', 'Attach file', 'Fayl biriktiriladi', 'Прикрепить файл'),
+  ci_left: L('mektepti pitkergen / ketken', 'left school', 'maktabni tugatgan / ketgan', 'выпускник / выбыл'),
   ci_attach_tip: L('Bul sertifikat portalda bar, biraq faylı joq. PDF sol jazıwǵa biriktiriledi, bos maydanlar toltırıladı.', 'This certificate is already in the portal without a file. The PDF will be attached to it and empty fields filled in.', 'Bu sertifikat portalda bor, lekin fayli yo‘q. PDF shu yozuvga biriktiriladi, bo‘sh maydonlar to‘ldiriladi.', 'Этот сертификат уже есть в портале, но без файла. PDF будет прикреплён к нему, пустые поля заполнятся.'),
   ci_st_who: L('Oqıwshı tabılmadı', 'Student not found', 'O‘quvchi topilmadi', 'Ученик не найден'),
   ci_st_data: L('Maǵlıwmat jetispeydi', 'Data missing', 'Ma’lumot yetishmaydi', 'Не хватает данных'),
