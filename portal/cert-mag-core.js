@@ -1,5 +1,5 @@
 /* ===== Illustrated certificates report: the pages (used by cert-mag.html) =====
-   CMAG.build({ students, certs, classes, today, pub }) -> { pages: [html], stats, checks }.
+   CMAG.build({ students, certs, classes, today, pub, pages, qr }) -> { pages: [html], stats, checks }.
    pub = the public version for the website (_src/certpdf.py): only what the page certificates/ already shows about a student, so without
    "next steps" and without the ranking of everybody by score. CMAG.fromMatrix() makes the input from cert_matrix(). Plain JS: no page, no database, tested in Node.
    Every number, name, list, headline and suggestion is worked out from the data here; the sentences are templates in Karakalpak.
@@ -328,22 +328,23 @@ ${note(`Maǵlıwmatlar mektep portalınan ${today.slice(0, 4)}-jıl ${+today.sli
     }
 
     /* full list by class (row heights are fixed in the CSS, so the pages can be filled by counting) */
-    const LIM = 243, HR = 5.05;
+    const LIM = 243, HR = 5.05, QH = 14.6;   // QH = least height of a student with a QR code: smaller codes do not scan well from paper
+    const QRL = pub && data.pages && data.qr, urlOf = s => (QRL && data.pages[s.name + '|' + s.cls]) || '', cols = QRL ? 8 : 7;
     {
       const pgs = []; let cur = '', h = 0, k = 0; const flush = () => { pgs.push(cur); cur = ''; h = 0; };
       cls.slice().sort((a, b) => b.grade - a.grade).forEach(c => {
         const ss = c.list.filter(s => s.certs.length); let first = true;
         ss.forEach(s => {
-          const v = s.certs.slice().sort((a, b) => a.sub.localeCompare(b.sub) || a.a.localeCompare(b.a)), need = v.length * HR + (first ? 11.5 + (ss.length > 1 ? 2 * HR : 0) : 0);
+          const v = s.certs.slice().sort((a, b) => a.sub.localeCompare(b.sub) || a.a.localeCompare(b.a)), rh = Math.max(HR, urlOf(s) ? QH / v.length : 0), need = v.length * rh + (first ? 11.5 + (ss.length > 1 ? 2 * HR : 0) : 0);
           if (h && h + need > LIM - (pgs.length ? 0 : 14)) flush();
-          if (first || !h) { cur += `<tr class="ch"><td colspan="7"><b>${esc(c.name)}</b> ${first ? `${ss.length} oqıwshı, ${ss.reduce((a, x) => a + x.certs.length, 0)} sertifikat` : '(dawamı)'}</td></tr>`; h += 11.5; }
+          if (first || !h) { cur += `<tr class="ch"><td colspan="${cols}"><b>${esc(c.name)}</b> ${first ? `${ss.length} oqıwshı, ${ss.reduce((a, x) => a + x.certs.length, 0)} sertifikat` : '(dawamı)'}</td></tr>`; h += 11.5; }
           first = false; k++;
-          v.forEach((r, j) => { cur += `<tr class="${j ? '' : 'f'}">${j ? '' : `<td rowspan="${v.length}" class="i">${k}</td><td rowspan="${v.length}" class="nmc">${esc(s.name)}</td>`}<td>${esc(r.sub)}</td><td>${badge(r.lv)}</td><td class="n">${val(r)}</td><td class="d">${dm(r.a)}</td><td class="d">${dm(r.b)}${r.exp ? ' *' : ''}</td></tr>`; h += HR; });
+          v.forEach((r, j) => { cur += `<tr class="${j ? '' : 'f'}"${rh > HR ? ` style="height:${rh.toFixed(2)}mm"` : ''}>${j ? '' : `<td rowspan="${v.length}" class="i">${k}</td><td rowspan="${v.length}" class="nmc">${esc(s.name)}</td>`}<td>${esc(r.sub)}</td><td>${badge(r.lv)}</td><td class="n">${val(r)}</td><td class="d">${dm(r.a)}</td><td class="d">${dm(r.b)}${r.exp ? ' *' : ''}</td>${QRL && !j ? `<td rowspan="${v.length}" class="qr">${urlOf(s) ? `<a href="${esc(urlOf(s))}">${data.qr.svg(urlOf(s), { ecl: 'M', border: 2, dark: '#161B40' })}</a>` : ''}</td>` : ''}</tr>`; h += rh; });
         });
       });
       flush();
-      const hd = '<tr class="hd"><th></th><th>Oqıwshı</th><th>Pán / sertifikat</th><th>Dáreje</th><th class="n">Ball</th><th class="d">Berilgen</th><th class="d">Múddeti</th></tr>';
-      pgs.forEach((b, i) => page((i ? '<div class="rh">Tolıq dizim: klasslar boyınsha</div>' : head('Tolıq dizim: klasslar boyınsha', `${NS} oqıwshı hám olardıń ${N} sertifikatı.`)) + `<table class="ls">${hd}${b}</table>`
+      const hd = '<tr class="hd"><th></th><th>Oqıwshı</th><th>Pán / sertifikat</th><th>Dáreje</th><th class="n">Ball</th><th class="d">Berilgen</th><th class="d">Múddeti</th>' + (QRL ? '<th class="qr">Tekseriw</th>' : '') + '</tr>';
+      pgs.forEach((b, i) => page((i ? '<div class="rh">Tolıq dizim: klasslar boyınsha</div>' : head('Tolıq dizim: klasslar boyınsha', `${NS} oqıwshı hám olardıń ${N} sertifikatı.${QRL ? ' QR kod oqıwshınıń mektep saytındaǵı betin ashadı: sertifikatların sol jerde tekseriw múmkin.' : ''}`)) + `<table class="ls${QRL ? ' wq' : ''}">${hd}${b}</table>`
         + (/ \*<|\d M</.test(b) ? note([/ \*</.test(b) ? '* Sertifikattıń múddeti ótken.' : '', /\d M</.test(b) ? PART : ''].filter(Boolean).join(' ')) : ''), 'list'));
     }
     /* full list by subject, two columns (staff only: it ranks everybody) */

@@ -4,7 +4,7 @@
 # the portal shows here at once. Also shows the student's field and required certificates, exam registrations
 # and preparation groups. Only what the public certificates page already shows is used: no certificate numbers
 # and no files. After sign-in, the student and staff get a download button on each certificate with a file.
-import json, os
+import hashlib, json, os
 import certmatrix as CMX
 import certlive as CL
 
@@ -26,6 +26,9 @@ T = dict(
  issued=L("Berilgen", "Issued", "Berilgan", "Выдан"),
  lang=L("Milliy sertifikat (shet tili)", "National certificate (foreign language)", "Milliy sertifikat (chet tili)", "Национальный сертификат (иностранный язык)"),
  all=L("Barlıq oqıwshılar sertifikatları", "All students’ certificates", "Barcha o‘quvchilar sertifikatlari", "Сертификаты всех учеников"),
+ pdf=L("Sertifikatlar esabatı (PDF)", "Certificate report (PDF)", "Sertifikatlar hisoboti (PDF)", "Отчёт о сертификатах (PDF)"),
+ pdf_w=L("Tayarlanbaqta…", "Preparing…", "Tayyorlanmoqda…", "Готовим…"),
+ pdf_e=L("Esabat ashılmadı. Internetti tekserip, qayta basıń.", "The report could not be made. Check the internet and press again.", "Hisobot ochilmadi. Internetni tekshirib, qayta bosing.", "Не удалось создать отчёт. Проверьте интернет и нажмите ещё раз."),
 )
 MON = [["yan", "fev", "mar", "apr", "may", "iyun", "iyul", "avg", "sen", "okt", "noy", "dek"],
        ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"],
@@ -54,6 +57,16 @@ function card(c,isNew){
    '<small>'+esc(kindLab(c))+(c.from?' · '+esc(T.issued)+' '+esc(fmtD(c.from)):'')+'</small>'+(c.teacher&&D.tn[c.teacher]?'<small>'+esc(T.teacher)+': <b>'+esc(D.tn[c.teacher])+'</b></small>':'')+st+'</div></li>';
 }
 function stat(n,l,x){return'<div class="lc-k"><b>'+n+'</b><span>'+esc(l)+'</span>'+(x||'')+'</div>'}
+function report(list,b,btn){
+  var msg=btn.nextSibling;if(btn.disabled)return;btn.disabled=true;btn.textContent=T.pdf_w;msg.textContent='';
+  var num=function(x){x=x==null?'':String(x);return D.lang==='en'?x.replace(',','.'):x.replace('.',',')};
+  var ttl=function(c){var k=C.kind(c);return k==='ielts'?'IELTS Academic':k==='sat'?(C.satMath(c)?'SAT Math':'SAT'):cname(c.col)};
+  var d={lang:D.lang,name:D.n,cls:D.c,url:D.u,photo:D.p,today:now,best:b?num(C.label(b)):'',bestOf:b&&C.kind(b)==='nat'?cname(b.col):'',
+    certs:list.map(function(c){var k=C.kind(c),r=c.result;if(k==='ielts'&&r&&!/[.,]/.test(r))r+='.0';
+      return{title:ttl(c),type:k==='ielts'||k==='sat'?T[k]:kindLab(c),level:k==='sat'?'':c.level||'',score:num(r),from:c.from,to:c.valid_to,ok:C.valid(c,now)}})};
+  (window.CONE?Promise.resolve():new Promise(function(ok,no){var s=document.createElement('script');s.charset='utf-8';s.src=D.js;s.onload=ok;s.onerror=no;document.head.appendChild(s)}))
+   .then(function(){return CONE.download(d,D.f+'.pdf')}).catch(function(){msg.textContent=T.pdf_e}).then(function(){btn.disabled=false;btn.textContent=T.pdf});
+}
 function draw(s,G){
   var all=s.all.slice().sort(function(a,b){return String(b.from||b.valid_to||'').localeCompare(String(a.from||a.valid_to||''))});
   var val=all.filter(function(c){return C.valid(c,now)}),old=all.filter(function(c){return !C.valid(c,now)});
@@ -88,7 +101,10 @@ function draw(s,G){
     var sc=C.schedule(g,T.days);
     return'<li><span class="lc-gs">'+esc(cname(g.subject))+'</span><b>'+esc(g.title)+'</b><small>'+[sc,pl,g.teacher&&D.tn[g.teacher]?D.tn[g.teacher]:g.tutor].filter(Boolean).map(esc).join(' · ')+'</small>'+
      (g.exam?'<small>'+esc(T.exam)+': '+esc(fmtD(g.exam))+'</small>':'')+'</li>'}).join('')+'</ul><a href="'+D.gh+'">'+esc(T.groups_h)+' →</a></div>';
+  // report of this student as a PDF (portal/cert-one.js, drawn here from the data just read)
+  if(all.length)h+='<p class="lc-pdf"><button type="button" class="btn s">'+esc(T.pdf)+'</button><span role="status"></span></p>';
   var box=R.querySelector('.lc-live');box.innerHTML=h;
+  var pb=box.querySelector('.lc-pdf button');if(pb)pb.addEventListener('click',function(){report(val.concat(old),b,pb)});
   var n=R.querySelector('.kgn');if(n)n.textContent=val.length;var cc=document.getElementById('tpcc');if(cc)cc.textContent=val.length;
   R.hidden=!(all.length||s.req||gs.length);
   var nv=document.getElementById('tpncert');if(nv)nv.hidden=R.hidden;
@@ -110,9 +126,14 @@ def _core():
     return _CORE
 
 
-def cfg(r, href):
-    """Per-page part: who the student is."""
-    return json.dumps({"n": r["n"], "c": r["c"], "gh": href("certificates/groups/")}, ensure_ascii=False, separators=(",", ":"))
+def cfg(r, href, lang="kaa", photo=""):
+    """Per-page part: who the student is; u, p, f = page address (QR code), photo and file name for the PDF report."""
+    return json.dumps({"n": r["n"], "c": r["c"], "gh": href("certificates/groups/"), "u": "https://kegeyliqm.uz/" + ("" if lang == "kaa" else lang + "/") + r["sub"], "p": photo,
+                       "f": "kegeyliqm-" + r["sub"].rstrip("/").split("/")[-1]}, ensure_ascii=False, separators=(",", ":"))
+
+
+def _ver(p):
+    return hashlib.sha256(open(os.path.join(CMX.ROOT, p), "rb").read()).hexdigest()[:8]
 
 
 _SHARED = {}
@@ -123,7 +144,7 @@ def script(i, sb):
         t = dict({k: v[i] for k, v in T.items()}, teacher=CL.TEACHER_L[i])
         t.update({k: CMX.T[k][i] for k in ("s_g", "s_b", "s_y", "s_r", "s_o", "s_n", "s_e", "nat", "ielts", "sat", "other", "valid", "exp",
                                            "exam", "room", "school", "outside", "days")})
-        d = {"t": t, "mon": MON[i], "sb": list(sb), "cols": {k: v[0][i] for k, v in CMX.COLS.items()},
+        d = {"t": t, "lang": ("kaa", "en", "uz", "ru")[i], "js": "/portal/cert-one.js?v=" + _ver("portal/cert-one.js"), "mon": MON[i], "sb": list(sb), "cols": {k: v[0][i] for k, v in CMX.COLS.items()},
              "blocks": {k: v[i] for k, v in CMX.BLOCKS.items()}, "tn": {k: v[0][i] for k, v in names.items()}}
         _SHARED[i] = ("<script>var LCD=" + json.dumps(d, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/") + ";</script>"
                       "<script>" + _core() + CMX.CMGET + JS + "</script>")

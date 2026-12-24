@@ -442,7 +442,7 @@ def student_body(sub, lang, h, up, ctx, email):
     lst = sorted(STU_CERTS.get(r["n"], []), key=lambda x: x[3], reverse=True)
     its = _cert_items(lst, i)
     _ui = json.dumps({k: v[i] for k, v in CERT_UI.items()}, ensure_ascii=False).replace("</", "<\\/")
-    cert = (f'<section class="tpsec" id="tp-cert" data-stu="{esc(r["n"])}" data-ui=\'{esc(_ui)}\' data-cfg=\'{esc(_SC.cfg(r, h))}\'{"" if lst else " hidden"}>'
+    cert = (f'<section class="tpsec" id="tp-cert" data-stu="{esc(r["n"])}" data-ui=\'{esc(_ui)}\' data-cfg=\'{esc(_SC.cfg(r, h, lang, (PHOTOS.get(_sslug(r)) or {}).get("p", "")))}\'{"" if lst else " hidden"}>'
             f'<h2>{sv(TP.I_CAP, 26)} {CERT_H[i]} <em class="kgn">{len(lst)}</em></h2><div class="lc-live">' + (f'<ul class="scert">{its}</ul>' if lst else '') + '</div>'
             f'<p class="scert-lock">🔒 <span>{CERT_LOCK[i]}</span></p><p class="kgsub lc-src">{CERT_SRC[i]}</p></section>{_SC.script(i, _CLBX.SB)}{CERT_JS}')
     nav = nav.replace('</nav>', f'<a href="#tp-cert" id="tpncert"{"" if lst else " hidden"}>{sv(TP.I_CAP, 16)} {CERT_H[i]}</a></nav>', 1)
