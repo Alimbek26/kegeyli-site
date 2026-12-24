@@ -94,7 +94,7 @@ def _who(r, i):
     return f'<span class="hof-w">{name}{f"<small>{e(sub)}</small>" if sub else ""}</span>'
 
 
-def section(i):
+def section(i, stats):
     D = lists()
 
     def exam(k, sub, title, of, fmt):
@@ -111,12 +111,13 @@ def section(i):
     nat = f'<div class="hof-n"><div class="hof-xh"><h3>{T["nat"][i]}</h3></div><ul>{cards}</ul><a class="hof-a" href="achievements/national/">{CWL.T["all"][i]} →</a></div>' if cards else ""
     if not exams and not nat:
         return ""
-    return (f'<section id="hall" class="band hof"><div class="wrap"><h2>{T["h"][i]}</h2><p class="hof-i">{T["p"][i]}</p>'
+    return (f'<section id="hall" class="band hof"><div class="wrap"><h2>{T["h"][i]}</h2><p class="hof-i">{T["p"][i]} <a class="hof-st" href="{stats[0]}">{stats[1]} →</a></p>'
             f'<div class="hof-g">{exams}</div>{nat}</div></section>{CSS}')
 
 
 CSS = """<style>
 .hof .hof-i{margin:0 0 20px;color:var(--soft)}
+.hof-st{color:var(--hpa);font-weight:700;white-space:nowrap}
 .hof-g{display:grid;grid-template-columns:1fr 1fr;gap:16px}
 .hof-x,.hof-n{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px 22px}
 .hof-n{margin-top:16px}

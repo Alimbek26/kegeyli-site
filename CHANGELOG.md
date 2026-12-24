@@ -2,6 +2,11 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-24 (105): Certificate statistics page (no SQL)
+- New page certificates/statistics/ in 4 languages: certificates per school year, each year by type (national, IELTS, SAT), and by subject. Totals only, no names. Links from the Hall of Fame on the home page and from the certificates page.
+- `_src/certstats.py` (prefix `cst-`) counts every portal certificate (`certlive.ROWS`) at every build. The page says what is counted, how many certificates have no date, and why the first years may be incomplete.
+- How to check: kegeyliqm.uz/certificates/statistics/ -> this school year and "same point last year" agree with kegeyliqm.uz/certificates/#progress.
+
 ## 2026-12-24 (104): Hall of Fame on the home page (no SQL)
 - New section under the achievements: the three best SAT and IELTS results, and the best national certificate (A or A+) in each subject, in 4 languages. Equal results share a place.
 - `_src/hall.py` (prefix `hof-`) works it out at every build (every push and nightly 00:05) from the portal certificates (`certlive.ROWS`), the same rows as achievements/certificates/.
