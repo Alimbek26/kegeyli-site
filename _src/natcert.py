@@ -13,6 +13,7 @@
 #   cls      : optional - class for current students, e.g. "11-A"
 import datetime as _dt, html as _html, json
 import graduates as G
+import certlive as CL
 
 SUB = "achievements/national/"
 CERTS = [
@@ -155,8 +156,18 @@ SUBJ = {"kaa": ("Qaraqalpaq tili hám ádebiyatı", "Karakalpak language and lit
         "chem": ("Ximiya", "Chemistry", "Kimyo", "Химия", "#b45309"),
         "bio": ("Biologiya", "Biology", "Biologiya", "Биология", "#15803d"),
         "phys": ("Fizika", "Physics", "Fizika", "Физика", "#0e7490"),
+        "math": ("Matematika", "Mathematics", "Matematika", "Математика", "#2a7fd1"),
+        "hist": ("Tariyx", "History", "Tarix", "История", "#92400e"),
+        "geo": ("Geografiya", "Geography", "Geografiya", "География", "#4d7c0f"),
+        "eng": ("Inglis tili", "English", "Ingliz tili", "Английский язык", "#7c3aed"),
         "tur": ("Túrk tili", "Turkish", "Turk tili", "Турецкий язык", "#c2410c")}
-CEFR = {"tur"}  # foreign-language certificates (CEFR levels)
+LEAD_LIVE = ("Bilim hám malakalardı bahalaw agentligi bergen milliy sertifikatlar. Hár bir oqıwshınıń hár pánnen eń joqarı sertifikatı kórsetiledi; dizim mektep portalınan alınadı.",
+             "National certificates issued by the Knowledge and Skills Assessment Agency. Each student’s best certificate in each subject is shown; the list comes from the school portal.",
+             "Bilim va malakalarni baholash agentligi bergan milliy sertifikatlar. Har bir o‘quvchining har fandan eng yuqori sertifikati ko‘rsatiladi; ro‘yxat maktab portalidan olinadi.",
+             "Национальные сертификаты, выданные Агентством по оценке знаний и навыков. Показан лучший сертификат каждого ученика по каждому предмету; список берётся из портала школы.")
+if CL.ROWS:   # every student's best certificate in each subject, from the portal; the lines above add the parts of the result
+    CERTS = CL.national(CERTS, SUBJ)
+CEFR = {"tur", "eng"}  # foreign-language certificates (CEFR levels)
 CSCALE = [("C1", 65), ("B2", 51), ("B1", 38)]
 SKILL = [("Tıńlap túsiniw", "Listening", "Tinglab tushunish", "Аудирование"), ("Oqıp túsiniw", "Reading", "O‘qib tushunish", "Чтение"),
          ("Jazıw", "Writing", "Yozish", "Письмо"), ("Sóylew", "Speaking", "Gapirish", "Говорение")]
@@ -200,7 +211,7 @@ X = {
  "chart_h": ("Ballar shkalada", "Scores on the scale", "Ballar shkalada", "Баллы на шкале"),
  "chart_p": ("Hár bir noqat — bir sertifikat. Noqattı basıń.", "Each dot is one certificate. Tap a dot.", "Har bir nuqta — bitta sertifikat. Nuqtani bosing.", "Каждая точка — один сертификат. Нажмите на точку."),
  "list_h": ("Barlıq sertifikatlar", "All certificates", "Barcha sertifikatlar", "Все сертификаты"),
- "search": ("Atı boyınsha izlew", "Search by name", "Ism bo‘yicha qidirish", "Поиск по имени"),
+ "search": ("Atı yamasa pán boyınsha izlew", "Search by name or subject", "Ism yoki fan bo‘yicha qidirish", "Поиск по имени или предмету"),
  "all": ("Barlıǵı", "All", "Barchasi", "Все"),
  "g_grad": ("Pitkeriwshiler", "Graduates", "Bitiruvchilar", "Выпускники"),
  "g_cur": ("Házirgi oqıwshılar", "Current students", "Hozirgi o‘quvchilar", "Нынешние ученики"),
@@ -268,7 +279,7 @@ def stats(subj=None):
         return None
     L = [c for c in A if c["subj"] not in CEFR] or A  # A+…C scale (CEFR certificates are counted but not averaged with it)
     return dict(n=len(A), top=sum(c["level"] in ("A+", "A") for c in L), bplus=sum(c["level"] in ("A+", "A", "B+") for c in L),
-                avg=sum(c["total"] for c in L) / len(L), best=max(L, key=lambda c: c["total"]))
+                avg=sum(c["total"] or 0 for c in L) / max(sum(1 for c in L if c["total"]), 1), best=max(L, key=lambda c: c["total"] or 0))
 
 def _card(c, k, i, lang, href):
     esc = _html.escape; col = LVCOL[c["level"]]; sc = SUBJ[c["subj"]]
@@ -278,12 +289,15 @@ def _card(c, k, i, lang, href):
     bar = lambda lab, v: (f'<div class="ncbar"><span>{lab}</span><div><i style="width:{min(v, 75) / 75 * 100:.1f}%"></i></div><b>{_num(v, i)}</b></div>')
     secs = ""
     cefr = c["subj"] in CEFR
-    if cefr:
+    if "skills" not in c and "test" not in c:   # the portal knows only the total
+        bars = bar(X["overall" if cefr else "total"][i], c["total"]) if c["total"] else ""
+        sc_small = X["overall" if cefr else "total"][i]
+    elif cefr:
         bars = "".join(bar(SKILL[j][i], v) for j, v in enumerate(c["skills"]))
         sc_small = X["overall"][i]
     else:
         bars = bar(X["test"][i], c["test"]) + (bar(X["written"][i], c["written"]) if "written" in c else "")
-        sc_small = f'{X["total"][i]} · {_num(c["pct"], i)}%'
+        sc_small = X["total"][i] + (f' · {_num(c["pct"], i)}%' if "pct" in c else "")
     if c.get("sec"):
         tot = sum(c["sec"])
         SN = {"phys": SECF, "bio": SECB, "chem": SECC}.get(c["subj"], SEC)
@@ -291,17 +305,17 @@ def _card(c, k, i, lang, href):
         stack = "".join(f'<i style="width:{v / tot * 100:.1f}%" class="s{j}"></i>' for j, v in enumerate(c["sec"]))
         secs = f'<details class="ncsec"><summary>{X["secs"][i]}</summary><div class="ncstack">{stack}</div><ul>{rows}</ul></details>'
     return (f'<article class="nccard card" id="nc{k}" data-k="{k}" data-l="{c["level"]}" data-s="{c["subj"]}" data-g="{"g" if c.get("grad") else "f" if c.get("left") else "c"}" '
-            f'data-t="{c["total"]}" data-d="{c["issued"]}" data-n="{esc(c["name"].lower())}" data-v="{c["valid"]}" style="--lc:{col}">'
+            f'data-t="{c["total"] or 0}" data-d="{c["issued"] or ""}" data-n="{esc((c["name"] + " " + sc[i]).lower())}" data-v="{c["valid"] or "9999"}" style="--lc:{col}">'
             f'<div class="nchead"><span class="nclv">{c["level"]}</span><div class="nchd"><h3>{esc(c["name"])}</h3><p>{who}</p></div>'
-            f'<div class="ncsc"><b>{_num(c["total"], i)}</b><small>{sc_small}</small></div></div>'
+            f'<div class="ncsc"><b>{_num(c["total"], i) if c["total"] else "—"}</b><small>{sc_small}</small></div></div>'
             f'<p class="ncsubj" style="--sc:{sc[4]}">{sc[i]}</p>{where}'
             f'<div class="ncbars">{bars}</div>{secs}'
-            f'<div class="ncfoot"><span>{X["issued"][i]}: <b>{_date(c["issued"], lang)}</b></span><span>{X["valid"][i]}: <b>{_date(c["valid"], lang)}</b> '
+            f'<div class="ncfoot"><span>{X["issued"][i]}: <b>{_date(c["issued"], lang) if c["issued"] else "—"}</b></span><span>{X["valid"][i]}: <b>{_date(c["valid"], lang) if c["valid"] else "—"}</b> '
             f'<em class="ncst" hidden></em></span></div></article>')
 
 def page(i, href, tabs):
     lang = LANGS[i]; esc = _html.escape; st = stats()
-    order = sorted(range(len(CERTS)), key=lambda k: (-CERTS[k]["total"], CERTS[k]["name"]))
+    order = sorted(range(len(CERTS)), key=lambda k: (-(CERTS[k]["total"] or 0), CERTS[k]["name"]))
     tiles = "".join(f'<div class="stat"><b>{v}</b><span>{l}</span></div>' for v, l in [
         (st["n"], X["t_all"][i]), (st["top"], X["t_top"][i]), (f'{round(st["bplus"] / st["n"] * 100)}%', X["t_bplus"][i]),
         (_num(st["avg"], i, 1), X["t_avg"][i]), (_num(st["best"]["total"], i), X["t_best"][i] + f' — {esc(st["best"]["name"])}')])
@@ -324,7 +338,7 @@ def page(i, href, tabs):
     for l, lo in SCALE:
         bands += f'<i class="ncband" style="left:{pos(lo):.2f}%;width:{pos(prev) - pos(lo):.2f}%;--lc:{LVCOL[l]}"><span>{l}</span></i>'; prev = lo
     lanes = []; dots = ""
-    for k in sorted((k for k in range(len(CERTS)) if CERTS[k]["subj"] not in CEFR), key=lambda k: CERTS[k]["total"]):
+    for k in sorted((k for k in range(len(CERTS)) if CERTS[k]["subj"] not in CEFR and CERTS[k]["total"]), key=lambda k: CERTS[k]["total"]):
         c = CERTS[k]; x = pos(c["total"]); lane = 0
         while lane < len(lanes) and x - lanes[lane] < 2.2:
             lane += 1
@@ -367,7 +381,7 @@ document.querySelectorAll('.ncdot').forEach(function(d){d.addEventListener('clic
 document.getElementById('ncsort').addEventListener('change',function(e){var k=e.target.value;cards.sort(function(a,b){return k==='t'?b.dataset.t-a.dataset.t:k==='d'?(a.dataset.d<b.dataset.d?1:a.dataset.d>b.dataset.d?-1:b.dataset.t-a.dataset.t):a.dataset.n.localeCompare(b.dataset.n)});cards.forEach(function(c){grid.appendChild(c)})});
 document.getElementById('ncr').addEventListener('click',function(){F.l='all';F.g='all';q.value='';document.querySelectorAll('.ncg .chip').forEach(function(x){x.classList.toggle('on',x.dataset.g==='all')});run()});
 q.addEventListener('input',run);run()})();</script>""")
-    return (f'{tabs(SUB, i, href)}<p class="lead2">{X["lead"][i]}</p><div class="chips ncsubjs" role="group">{schips}</div>'
+    return (f'{tabs(SUB, i, href)}<p class="lead2">{(LEAD_LIVE if CL.ROWS else X["lead"])[i]}</p><div class="chips ncsubjs" role="group">{schips}</div>'
             f'<div class="stats gstats ncstats">{tiles}</div>'
             f'<div class="nctwo"><div class="card ncladder"><h2>{X["ladder_h"][i]}</h2><p class="note">{X["ladder_p"][i]}</p>{ladder}</div>'
             f'<div><h2>{X["chart_h"][i]}</h2><p class="note">{X["chart_p"][i]}</p>{chart}{how}</div></div>'

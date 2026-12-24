@@ -6,6 +6,7 @@ import html as _html, json, re
 import results_data as RD
 import roster_data as RO
 import certs_data as CE
+import certlive as CL
 import results as RS
 import heads as HD
 import tprofile as TP
@@ -93,7 +94,7 @@ _TROW = {(r["c"], r["n"]): r for r in ROWS}
 CUR = [_TROW.get((c, n)) or dict(n=n, c=c, g=int(c.split("-")[0]), date=None, t=None, ok=None, qn=None, s={}) for c, n in RO.ROSTER]
 CLASSES = sorted({r["c"] for r in CUR}, key=lambda c: (int(c.split("-")[0]), c))
 STU_CERTS = {}
-for _n, _sj, _k, _lv, _dt, _sc in CE.CERTS:
+for _n, _sj, _k, _lv, _dt, _sc in (CL.students() or CE.CERTS):
     STU_CERTS.setdefault(_n, []).append((_sj, _k, _lv, _dt, _sc))
 csub = lambda c: f"classes/{c.lower()}/"
 # Achievements shown on student profiles: exact name as in results_data -> list of
@@ -115,6 +116,22 @@ STU_ACH = {
    "2026-12-03", 16, "news/2026-12-03-sultanbek-razatdinov-wins-3rd-place-at/"),
  ],
 }
+CERT_LOCK_G = L("Sertifikat faylları jabıq. Júklep alıw ushın <a class=\"scert-in\" href=\"/portal/index.html\">kiriń</a>: pitkeriwshiniń ózi hám muǵallimler ǵana júklep aladı.",
+                "Certificate files are private. <a class=\"scert-in\" href=\"/portal/index.html\">Sign in</a> to download them: only the graduate and teachers can.",
+                "Sertifikat fayllari yopiq. Yuklab olish uchun <a class=\"scert-in\" href=\"/portal/index.html\">tizimga kiring</a>: faqat bitiruvchining o‘zi va o‘qituvchilar yuklab oladi.",
+                "Файлы сертификатов закрыты. <a class=\"scert-in\" href=\"/portal/index.html\">Войдите</a>, чтобы скачать: это могут только сам выпускник и учителя.")
+CERT_DENY_G = L("Bul sertifikatlardı tek pitkeriwshiniń ózi hám muǵallimler júklep aladı.", "Only the graduate and teachers can download these certificates.",
+                "Bu sertifikatlarni faqat bitiruvchining o‘zi va o‘qituvchilar yuklab oladi.", "Эти сертификаты могут скачать только сам выпускник и учителя.")
+def _cert_items(lst, i):
+    return "".join(f'<li class="card" data-sj="{esc(sj)}" data-dt="{esc(dt)}" data-lv="{esc(lv)}"><span class="scert-lv">{esc(lv)}</span><div><b>{esc(CE.SUBJ.get(sj, (sj,) * 4)[i])}</b>'
+                   f'<small>{CERT_KIND.get(kd, (kd,) * 4)[i]}{" · " + _date(dt, i) if dt else ""}</small>'
+                   + (f'<span class="scert-sc">{CERT_RES[i]}: {esc(sc)}</span>' if sc else '') + '</div></li>' for sj, kd, lv, dt, sc in lst)
+def cert_section(name, rows, i):
+    """Certificates on a graduate's page (alumni.py): the same cards and the same download after sign-in as a student's page."""
+    ui = json.dumps(dict({k: v[i] for k, v in CERT_UI.items()}, deny=CERT_DENY_G[i]), ensure_ascii=False).replace("</", "<\\/")
+    return (f'<section class="tpsec" id="tp-cert" data-stu="{esc(name)}" data-ui=\'{esc(ui)}\'><h2>{CERT_H[i]} <em class="kgn">{len(rows)}</em></h2>'
+            f'<ul class="scert">{_cert_items([CL.item(r)[1:] for r in rows], i)}</ul><p class="scert-lock">🔒 <span>{CERT_LOCK_G[i]}</span></p></section>'
+            + CERT_JS.replace("setTimeout(go,9000)", "go()"))
 NO_TEST = L("Házirshe CHSB nátiyjesi joq", "No CHSB result yet", "Hozircha CHSB natijasi yo‘q", "Результата CHSB пока нет")
 CERT_H = L("Sertifikatları", "Certificates", "Sertifikatlari", "Сертификаты")
 CERT_SRC = L("Dáreje, nátiyje hám berilgen sánesi (Eduerp maǵlıwmatları).", "Level, score and date issued (from Eduerp).", "Daraja, natija va berilgan sana (Eduerp ma’lumotlari).", "Уровень, результат и дата выдачи (данные Eduerp).")
@@ -420,9 +437,7 @@ def student_body(sub, lang, h, up, ctx, email):
     import stucerts as _SC
     import clubs as _CLBX
     lst = sorted(STU_CERTS.get(r["n"], []), key=lambda x: x[3], reverse=True)
-    its = "".join(f'<li class="card" data-sj="{esc(sj)}" data-dt="{esc(dt)}" data-lv="{esc(lv)}"><span class="scert-lv">{esc(lv)}</span><div><b>{esc(CE.SUBJ.get(sj, (sj,) * 4)[i])}</b>'
-                  f'<small>{CERT_KIND.get(kd, (kd,) * 4)[i]} · {_date(dt, i)}</small>'
-                  + (f'<span class="scert-sc">{CERT_RES[i]}: {esc(sc)}</span>' if sc else '') + '</div></li>' for sj, kd, lv, dt, sc in lst)
+    its = _cert_items(lst, i)
     _ui = json.dumps({k: v[i] for k, v in CERT_UI.items()}, ensure_ascii=False).replace("</", "<\\/")
     cert = (f'<section class="tpsec" id="tp-cert" data-stu="{esc(r["n"])}" data-ui=\'{esc(_ui)}\' data-cfg=\'{esc(_SC.cfg(r, h))}\'{"" if lst else " hidden"}>'
             f'<h2>{sv(TP.I_CAP, 26)} {CERT_H[i]} <em class="kgn">{len(lst)}</em></h2><div class="lc-live">' + (f'<ul class="scert">{its}</ul>' if lst else '') + '</div>'

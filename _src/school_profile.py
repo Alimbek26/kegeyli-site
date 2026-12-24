@@ -211,7 +211,7 @@ which runs Uzbekistan’s Presidential, creative and specialized schools. The sc
 <div class="cols"><div>
 <h2>International tests</h2>
 <p><b>IELTS Academic</b> — {len(ielts)} students tested: overall band {ielts[0]}–{ielts[-1]}, median {statistics.median(ielts)}; {sum(1 for x in ielts if x >= 7)} scored 7.0 or higher.</p>
-<p><b>SAT</b> — {len(sat)} students tested: total {sat[0]}–{sat[-1]}, median {int(statistics.median(sat))}. Highest: {bs["total"]} ({bs["pct"]}th percentile; Math {bs["m"]}).</p>
+<p><b>SAT</b> — {len(sat)} students tested: total {sat[0]}–{sat[-1]}, median {int(statistics.median(sat))}. Highest: {bs["total"]} {"(%sth percentile; Math %s)" % (bs["pct"], bs["m"]) if "m" in bs else ""}.</p>
 </div><div>
 <h2>Olympiads and awards</h2>
 <p>{olymp}.</p>
