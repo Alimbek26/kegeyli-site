@@ -88,6 +88,7 @@ import stemlab as SL
 import certmatrix as CMX
 import clubprep as CPG
 import certwall as CWL
+import hall as HOF
 import homeplus as HPL
 import parentsplus as PGX
 import speakers as SPK
@@ -1946,6 +1947,7 @@ def home_body(lang, t, i, up):
   </div>
 </section>
 
+{HOF.section(i)}
 {CWL.section(i, up, (SB_URL, SB_KEY))}
 
 <section id="about" class="band hab">

@@ -8,6 +8,7 @@
 #   name:  olympiad name in 4 languages; who: optional student/class text in 4 languages (only with permission)
 import collections
 import certcount as CC
+import certlive as CL
 import graduates as G
 import natcert as NC
 import offers as OF
@@ -171,14 +172,16 @@ X = {
 SHOW_NAMES = True
 SAT = [
  dict(name="Dawitbek Arislanbaev", date="2026-11-07", total=1440, pct="95", rw=670, rwp="88", m=770, mp="97", dom=(5, 7, 7, 7, 7, 7, 7, 7)),
+ dict(name="Xurliman Paraxatova", date="2026-12-05", total=1320, pct="87", rw=550, rwp="59", m=770, mp="97", dom=(6, 3, 4, 5, 7, 7, 7, 6)),
  dict(name="Gulbanu Ubaydullaeva", date="2025-09-13", total=1310, pct="87", rw=550, rwp="61", m=760, mp="96", dom=(4, 3, 5, 5, 7, 7, 7, 7)),
  dict(name="Sag‘inbay To‘rebaev", date="2025-03-08", total=1270, pct="84", rw=470, rwp="35", m=800, mp=">99", dom=(3, 2, 4, 2, 7, 7, 7, 7)),
  dict(name="Ayjamal Abdullaeva", date="2024-12-07", total=1100, pct="63", rw=410, rwp="17", m=690, mp="90", dom=(3, 2, 4, 1, 7, 7, 4, 5)),
  dict(name="Gulnura Jalgasbaeva", date="2025-10-04", total=1040, pct="54", rw=370, rwp="9", m=670, mp="88", dom=(3, 1, 3, 1, 5, 7, 7, 7)),
  dict(name="Ulasbek Xabibullaev", date="2026-03-14", total=990, pct="47", rw=380, rwp="11", m=610, mp="79", dom=(3, 1, 2, 1, 7, 5, 5, 4)),
- dict(name="Xurliman Paraxatova", date="2025-06-07", total=970, pct="43", rw=360, rwp="6", m=610, mp="79", dom=(1, 1, 3, 2, 6, 6, 4, 5)),
 ]
 SAT_AVG = 1037   # 3-year average of all testers (College Board)
+if CL.ROWS:   # results come from the portal; the lines above add the sections of each result
+    SAT = CL.sat(SAT)
 BEST = max([G.BEST_SAT] + [x["total"] for x in SAT])
 BANDS = ["200–360", "370–410", "420–480", "490–540", "550–600", "610–670", "680–800"]
 DOMS = [("Maǵlıwmat hám ideyalar", "Information and Ideas", "Ma’lumot va g‘oyalar", "Информация и идеи"),
@@ -241,6 +244,8 @@ IELTS = [
  ("Tursinay Tlepbaeva", "2024-10-26", 5.0, 5.0, 5.5, 5.5, 5.5, "B2"),
  ("Gulnur Abdullaeva", "2026-01-31", 4.5, 5.5, 6.0, 5.5, 5.5, "B2"),
 ]
+if CL.ROWS:
+    IELTS = CL.ielts(IELTS)
 SKILLS = [("Tıńlaw", "Listening", "Tinglash", "Аудирование", "#2a7fd1"), ("Oqıw", "Reading", "O‘qish", "Чтение", "#0b7a8f"),
           ("Jazıw", "Writing", "Yozish", "Письмо", "#7c3aed"), ("Sóylew", "Speaking", "Gapirish", "Говорение", "#d6452f")]
 IX = {
@@ -366,11 +371,11 @@ def _nm(n):
 
 def sat_block(i):
     import news as NW
-    L = sorted(SAT, key=lambda x: (-x["total"], -x["m"]))
+    L = sorted(SAT, key=lambda x: (-x["total"], -x.get("m", 0)))
     if not L:
         return ""
     tier = lambda t: "#d4a017" if t >= 1400 else "#2a7fd1" if t >= 1200 else "#0b7a8f" if t >= 1000 else "#7c3aed"
-    bm = max(x["m"] for x in L); o1k = sum(1 for x in L if x["total"] >= 1000)
+    bm = max(x.get("m", 0) for x in L); o1k = sum(1 for x in L if x["total"] >= 1000)
     head = _tiles([(len(L), SX["n"][i], P_SAT, "#7c3aed"), (L[0]["total"], SX["best"][i], P_STAR, "#d4a017"),
                    (bm, SX["bm"][i], '<path d="M5 12h14M12 5v14"/>', "#2a7fd1"), (o1k, SX["o1k"][i], P_USR, "#0b7a8f")])
     # distribution strip
@@ -390,9 +395,11 @@ def sat_block(i):
         col = tier(x["total"]); frac = (x["total"] - 400) / 1200; C = 2 * 3.14159 * 40
         ring = (f'<svg class="sring" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="40" class="r0"/>'
                 f'<circle cx="50" cy="50" r="40" class="r1" style="stroke:{col}" stroke-dasharray="{C * frac:.1f} {C:.1f}" transform="rotate(-90 50 50)"/></svg>')
-        pv = x["pct"].lstrip(">"); topv = 1 if x["pct"].startswith(">") else 100 - int(pv)
-        badges = f'<span class="sbadge" style="--ac:{col}">{SX["top"][i].format(t=topv)}</span>'
-        if x["m"] == 800:
+        badges = ""
+        if "pct" in x:
+            topv = 1 if x["pct"].startswith(">") else 100 - int(x["pct"])
+            badges = f'<span class="sbadge" style="--ac:{col}">{SX["top"][i].format(t=topv)}</span>'
+        if x.get("m") == 800:
             badges += f'<span class="sbadge gold">★ {SX["perfect"][i]}</span>'
         sec = lambda lab, v, pc, c: (f'<div class="ssec"><div class="ssl"><span>{lab}</span><b>{v}<small>/800</small></b></div>'
                                       f'<div class="ssb"><i style="width:{(v - 200) / 600 * 100:.1f}%;background:{c}"></i></div><small class="ssp">{SX["pct"][i].format(p=pc)}</small></div>')
@@ -401,6 +408,11 @@ def sat_block(i):
             seg = "".join(f'<i class="{"on" if j < v else ""}"></i>' for j in range(7))
             return f'<li><span>{DOMS[k][i]}</span><div class="smeter" style="--ac:{c}">{seg}</div><small>{BANDS[v - 1]}</small></li>'
         rwc, mc = "#7c3aed", "#2a7fd1"
+        if "m" not in x:   # the portal knows only the total
+            cards += (f'<div class="satcard card" style="--ac:{col}"><span class="srank">{r}</span><div class="ilt">'
+                      f'<div class="sgauge">{ring}<div><b>{x["total"]}</b><small>/1600</small></div></div>'
+                      f'<div class="sinfo"><h3>{_nm(x["name"])}</h3><p class="sdate">{SX["date"][i]}: {NW.fmt(x["date"], i)}</p></div></div></div>')
+            continue
         det = (f'<div class="sdet"><h4>{SX["skills"][i]}</h4><div class="sdom"><div><h5 class="icol" style="--ic:{rwc}">{SX["rw"][i]}</h5><ul>{"".join(dom(k, rwc) for k in range(4))}</ul></div>'
                f'<div><h5 class="icol" style="--ic:{mc}">{SX["math"][i]}</h5><ul>{"".join(dom(k, mc) for k in range(4, 8))}</ul></div></div></div>')
         cards += (f'<details class="satcard card" style="--ac:{col}"><summary><span class="srank">{r}</span>'
@@ -411,7 +423,7 @@ def sat_block(i):
             f'<p class="note">{SX["note"][i]}</p></section>')
 
 def sat_preview(i, href):
-    L = sorted(SAT, key=lambda x: (-x["total"], -x["m"]))[:3]
+    L = sorted(SAT, key=lambda x: (-x["total"], -x.get("m", 0)))[:3]
     tier = lambda t: "#d4a017" if t >= 1400 else "#2a7fd1" if t >= 1200 else "#0b7a8f" if t >= 1000 else "#7c3aed"
     rows = "".join(f'<li style="--ac:{tier(x["total"])}"><span class="srank">{r}</span><b>{_nm(x["name"])}</b><em>{x["total"]}</em></li>' for r, x in enumerate(L, 1))
     return (f'<a class="card satprev" href="{href("achievements/sat/")}"><div class="sph"><span class="acbi" style="--ac:#7c3aed">{_svg(P_SAT, 28)}</span>'
@@ -431,7 +443,7 @@ def _itier(b):
     return "#d4a017" if b >= 7.5 else "#d6452f" if b >= 7 else "#2a7fd1" if b >= 6.5 else "#0b7a8f" if b >= 6 else "#7c3aed"
 
 def _isorted():
-    return sorted(IELTS, key=lambda x: (-x[6], -sum(x[2:6]), x[1]))
+    return sorted(IELTS, key=lambda x: (-x[6], -sum(v or 0 for v in x[2:6]), x[1]))
 
 def ielts_block(i):
     import news as NW
@@ -444,7 +456,7 @@ def ielts_block(i):
     cnt = collections.Counter(x[6] for x in L); mx = max(cnt.values())
     hist = "".join(f'<div class="ihb"><span class="ihv">{cnt[b] or ""}</span><i style="height:{max(cnt[b] / mx * 100, 3):.0f}%;background:{_itier(b)}"></i><b>{_f(b, i)}</b></div>' for b in bands)
     # averages per skill
-    av = [sum(x[2 + k] for x in L) / len(L) for k in range(4)]; top = max(range(4), key=lambda k: av[k])
+    S4 = [x for x in L if x[2]]; av = [sum(x[2 + k] for x in S4) / len(S4) for k in range(4)]; top = max(range(4), key=lambda k: av[k])
     avg = "".join(f'<div class="iav"><span>{SKILLS[k][i]}</span><div class="iab"><i style="width:{av[k] / 9 * 100:.1f}%;background:{SKILLS[k][4]}"></i></div><b>{_f(round(av[k], 1), i)}</b></div>' for k in range(4))
     charts = (f'<div class="actwo"><div class="card"><h3>{IX["dist"][i]}</h3><div class="ihist">{hist}</div></div>'
               f'<div class="card"><h3>{IX["avg_h"][i]}</h3>{avg}<p class="iavp">{IX["avg_p"][i].format(s=SKILLS[top][i])}</p></div></div>')
@@ -458,7 +470,7 @@ def ielts_block(i):
             if x[2 + k] == 9.0:
                 badges += f'<span class="sbadge gold">★ {IX["perfect"][i].format(s=SKILLS[k][i])}</span>'
         rows = "".join(f'<div class="isk"><span>{SKILLS[k][i]}</span><div class="iskb" style="--ac:{SKILLS[k][4]}">' + "".join(f'<i class="{"on" if j < x[2 + k] * 2 else ""}"></i>' for j in range(18)) +
-                       f'</div><b class="icol" style="--ic:{SKILLS[k][4]}">{_f(x[2 + k], i)}</b></div>' for k in range(4))
+                       f'</div><b class="icol" style="--ic:{SKILLS[k][4]}">{_f(x[2 + k], i)}</b></div>' for k in range(4) if x[2])
         cards += (f'<article class="ilcard card" style="--ac:{col}"><span class="srank">{r}</span><div class="ilt">'
                   f'<div class="sgauge">{ring}<div><b>{_f(x[6], i)}</b><small>/9</small></div></div>'
                   f'<div class="sinfo"><h3>{_nm(x[0])}</h3><p class="sdate">{SX["date"][i]}: {NW.fmt(x[1], i)}</p><div class="sbadges">{badges}</div></div></div>'
@@ -502,7 +514,8 @@ def certificates(i, href):
     nst = NC.stats()
     ncb = (f'<a class="card satprev satban ncban" href="{href(NC.SUB)}"><div class="sph"><span class="acbi" style="--ac:#a3202c">{_svg(ICON[NC.SUB][0], 26)}</span>'
            f'<div><h3>{NC.NAME[i]}: {X["c_nsub"][i].format(n=len({c["subj"] for c in NC.CERTS}))}</h3><p>{NC.X["prof_p"][i].format(s=", ".join(NC.SUBJ[k][i] for k in NC.SUBJ if any(c["subj"] == k for c in NC.CERTS)), n=nst["n"], t=nst["top"])}</p></div><span class="acgo2">→</span></div></a>') if nst else ""
-    return (f'{tabs("achievements/certificates/", i, href)}{tiles}{ncb}<div class="prevs">{sat_preview(i, href)}{ielts_preview(i, href)}</div>'
+    import certsearch as CSR
+    return (f'{tabs("achievements/certificates/", i, href)}{tiles}{CSR.block(i, href)}{ncb}<div class="prevs">{sat_preview(i, href)}{ielts_preview(i, href)}</div>'
             f'<div class="card acgrow"><h2>{X["c_grow"][i]}</h2><p>{X["c_grow_p"][i]}</p><div class="acgbars">{grow}</div>'
             f'<p class="acex"><b>{EXAMS[0]}</b> {X["hl_ex"][i].format(p=EXAMS[1])}</p></div>'
             f'<h2>{X["c_subj"][i]}</h2><p>{X["c_subj_p"][i]}</p><ul class="acsubj">{srows}</ul>'

@@ -286,3 +286,8 @@ CERT_UNPLACED = {
 def cert_lists(y):
     """Certificates of every graduate of the year, one list per graduate, also those not listed at a university."""
     return CERT_SUBJ.get(y, []) + list(CERT_UNPLACED.get(y, {}).values())
+
+# The certificate numbers above are only used when the portal can't be reached during a build (see certlive.py)
+import certlive as _CL
+if _CL.ROWS:
+    CERTS, CERT_SUBJ, CERT_UNPLACED, BEST_SAT = _CL.graduates(globals())
