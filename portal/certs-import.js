@@ -3,9 +3,9 @@
    PDFs: the text is read in the browser (pdf.js), the student is found by name, the big background picture is
    re-saved as JPEG (pdf-lib) so each file is ~70% smaller, and duplicates are flagged. A PDF of a certificate that is
    already in the portal without a file is attached to that record ("Attach file") instead of being skipped. Everything is shown for
-   review first; nothing is saved until "Import" is pressed. Files go to R2 (private, purpose exam-certs). */
+   review first (warnsOf: twice in the list, already in the portal, similar or other name; such a row waits for "It is right"); nothing is saved until "Import" is pressed. Files go to R2 (private, purpose exam-certs). */
 
-const IM = { rows: [], stu: null, busy: false };
+const IM = { rows: [], stu: null, busy: false, mine: new Set(), near: new Map() };   // mine: records saved by the rows on the screen (not a warning for the next row)
 const PDFJS = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/';
 const XLSXJS = 'https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js';
 const NAT_TYPE = 'Umumtaʼlim fanini bilish darajasi toʻgʻrisidagi milliy sertifikat';
@@ -33,6 +33,19 @@ function matchStudent(fam, giv) {
   return IM.stu.map(s => { const k = s.key; return { s, sc: Math.max(sim(k, want), sim(k, alt), sim(two(k), two(want)), sim(two(k), two(alt)), (k.startsWith(nameKey(fam)) && k.includes(nameKey(giv).slice(0, 4))) ? .9 : 0) }; })
     .sort((a, b) => b.sc - a.sc).slice(0, 5);
 }
+
+// the same person? surname with surname and given name with given name (either order): the weaker of the two counts, so one shared surname is not enough
+const two = (k) => k.split(' ').slice(0, 2);
+function namePair(a, b) {
+  const x = two(nameKey(a)), y = two(nameKey(b)), w = (p, q) => Math.min(sim(p[0] || '', q[0] || ''), sim(p[1] || '', q[1] || ''));
+  return Math.max(w(x, y), w(x, [y[1], y[0]]));
+}
+const NAME_OK = .66;     // other spellings of one name reach .70 and more (checked on the school's list)
+const NAME_NEAR = .77;   // two students this alike are asked about (Kurbanbaeva D. and Kurbanbaeva I.)
+const alike = (s) => {
+  if (!IM.near.has(s.id)) { const k = two(s.key).join(' '); IM.near.set(s.id, IM.stu.filter(o => o.id !== s.id && sim(two(o.key).join(' '), k) >= NAME_NEAR)); }
+  return IM.near.get(s.id);
+};
 
 /* ---------- subjects as written on certificates → as stored in the portal (same as Eduerp rows) ---------- */
 function subjectOf(raw) {
@@ -122,14 +135,15 @@ function parseName(fname) {
 /* making a PDF smaller: compressPdf() lives in pdf-compress.js (shared with the student page) */
 
 /* ---------- students and their certificates (for matching and duplicates) ---------- */
+// read again before every batch and before saving: with a page left open since the morning, a certificate added or corrected meanwhile became a second record
 async function loadStudents() {
-  if (IM.stu) return;
   const [st, ce] = await Promise.all([
     fetchAll(() => sb.from('students').select('id, full_name, current_class_id, status').in('status', ADMIN ? ['studying', 'graduated', 'transferred'] : ['studying']).order('id')),
     fetchAll(() => sb.from('student_exam_certificates').select('id, student_id, cert_type, subject, valid_from, valid_to, cert_number, result, level, note, file_id, file_key, eduerp_id').order('id'))
   ]);
+  if (st.error || ce.error) throw st.error || ce.error;
   IM.stu = (st.data || []).map(s => ({ id: s.id, name: s.full_name, cls: s.status && s.status !== 'studying' ? t('ci_left') : (CLSBY[s.current_class_id] || {}).name || '', classId: s.current_class_id, key: nameKey(s.full_name) }));
-  IM.have = ce.data || [];
+  IM.have = ce.data || []; IM.near.clear();
 }
 function dupOf(r) {
   if (!r.sid) return null;
@@ -148,13 +162,49 @@ function sameScore(a, b) { const x = parseFloat(String(a ?? '').replace(',', '.'
 // the certificate is already in the portal but has no file: this PDF can be attached to it (Eduerp rows: administrator only)
 function attachTo(r) { const c = (r.blob || r.file) ? dupOf(r) : null; return c && c.id && !c.file_id && !c.file_key && (ADMIN || !c.eduerp_id) ? c : null; }
 const canImport = (r) => { const s = IM.stu.find(x => x.id === r.sid); return !!s && (ADMIN || MYHEAD.includes(s.classId)); };
+/* ---------- warnings: never a block, the row waits until a person says "it is right" ----------
+   ask = needs that answer; without it only a note. A student can really take one test twice, so another date is only a note. */
+const sameSubj = (a, b) => nameKey(a).slice(0, 4) === nameKey(b).slice(0, 4);
+const isIelts = (c) => /ielts/i.test(c.cert_type || '');
+const certName = (c) => [isIelts(c) ? 'IELTS' : c.subject, isIelts(c) ? c.result : c.level || c.result, c.valid_from ? fmtD(c.valid_from) : ''].filter(Boolean).join(' · ');
+function warnsOf(r) {
+  if (r.err || r.done || !r.sid) return [];
+  const out = [], s = IM.stu.find(x => x.id === r.sid), num = (v) => String(v || '').replace(/\s/g, ''), add = (k, ask, v) => out.push({ k, ask, v });
+  if (!s) return out;
+  // 1. twice in this batch
+  const twin = IM.rows.slice(0, Math.max(IM.rows.indexOf(r), 0)).find(o => !o.err && (o.on || o.done) && ((r.hash && o.hash === r.hash) || (r.number && num(o.number) === num(r.number)) ||
+    (o.sid === r.sid && o.kind === r.kind && r.from && o.from === r.from && sameSubj(o.subject, r.subject))));
+  if (twin) add('twice', true, { f: twin.fname });
+  // 2. in the portal already
+  const dup = dupOf(r), to = attachTo(r), known = (c) => IM.mine.has(c.id);
+  if (dup && !to && !known(dup)) add('dup', true, { c: certName(dup) });
+  const other = r.number && IM.have.find(c => c.student_id !== r.sid && c.cert_number && num(c.cert_number) === num(r.number));
+  if (other) add('number', true, { s: (IM.stu.find(x => x.id === other.student_id) || {}).name || '?' });
+  if (!dup) {
+    const same = IM.have.filter(c => c.student_id === r.sid && !known(c) && sameSubj(c.subject, r.subject) && isIelts(c) === (r.kind === 'ielts'));
+    const days = (c) => Math.abs(new Date(c.valid_from) - new Date(r.from)) / 864e5;
+    const empty = same.find(c => !c.file_id && !c.file_key), near = same.find(c => c.valid_from && r.from && days(c) < 30);
+    if (empty) add('empty', true, { c: certName(empty) });
+    else if (near) add('near', true, { c: certName(near) });
+    else if (same.length && !twin) add('again', false, { c: same.map(certName).join('; ') });
+  }
+  // 3. whose certificate is it
+  const inPdf = `${r.fam || ''} ${r.giv || ''}`.trim();
+  if (inPdf && namePair(inPdf, s.name) < NAME_OK) add('name', true, { p: inPdf, s: s.name });
+  else if (!r.picked) { const l = alike(s); if (l.length) add('alike', true, { s: s.name, o: l.slice(0, 3).map(o => o.name + (o.cls ? ` (${o.cls})` : '')).join(', ') }); }
+  if (r.fileFor && inPdf && namePair(r.fileFor, inPdf) < NAME_OK) add('fname', true, { p: inPdf, f: r.fileFor });
+  return out;
+}
+const asks = (r) => warnsOf(r).filter(w => w.ask);
+const sigOf = (l, r) => r.sid + '|' + l.map(w => w.k + JSON.stringify(w.v)).join('|');   // another student or another warning: ask again
 function rowState(r) {
   if (r.err) return ['x', t('ci_st_err')];
   if (r.done) return ['g', t('ci_st_done')];
   if (!r.sid) return ['r', t('ci_st_who')];
   if (!canImport(r)) return ['n', t('ci_st_rights')];
+  const l = asks(r);
+  if (l.length && r.okd !== sigOf(l, r)) return l.some(w => w.k === 'dup') ? ['o', t('ci_st_dup')] : ['w', t('ci_st_check')];
   if (attachTo(r)) return ['a', t('ci_st_attach')];
-  if (dupOf(r)) return ['o', t('ci_st_dup')];
   if (!r.subject || !r.from) return ['y', t('ci_st_data')];
   return ['b', t('ci_st_ready')];
 }
@@ -185,11 +235,15 @@ function importView() {
   drop.addEventListener('drop', (e) => { e.preventDefault(); addFiles([...e.dataTransfer.files]); });
   $('ciFiles').onchange = () => { addFiles([...$('ciFiles').files]); $('ciFiles').value = ''; };
   $('ciTpl').onclick = template;
-  $('ciClear').onclick = () => { IM.rows = []; drawRows(); };
+  $('ciClear').onclick = () => { IM.rows = []; IM.mine.clear(); drawRows(); };
   $('ciRun').onclick = runImport;
   $('ciAll').onchange = () => { IM.rows.forEach(r => { if (!r.done) r.on = $('ciAll').checked; }); drawRows(); };
   $('ciRows').addEventListener('change', onEdit);
   $('ciRows').addEventListener('input', onEdit);
+  $('ciRows').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-ok]'), r = b && IM.rows.find(x => x.id === b.dataset.ok); if (!r || IM.busy) return;
+    const l = asks(r); r.okd = r.okd === sigOf(l, r) ? null : sigOf(l, r); drawRows();
+  });
 }
 function progress(i, n, txt) {
   $('ciProg').hidden = i >= n; $('ciBar').style.width = (n ? Math.round(i / n * 100) : 0) + '%'; $('ciProgT').textContent = txt || '';
@@ -205,8 +259,10 @@ async function addFiles(files) {
       const row = { id: Math.random().toString(36).slice(2), file: f, fname: f.name, size0: f.size, on: true };
       try {
         const bytes = new Uint8Array(await f.arrayBuffer());
-        const got = parseCert(await pdfText(bytes));
-        Object.assign(row, got.fam ? got : parseName(f.name) || got);
+        row.hash = [...new Uint8Array(await crypto.subtle.digest('SHA-256', bytes))].map(x => x.toString(16).padStart(2, '0')).join('');
+        const got = parseCert(await pdfText(bytes)), byName = parseName(f.name);
+        Object.assign(row, got.fam ? got : byName || got);
+        if (got.fam && byName) row.fileFor = `${byName.fam} ${byName.giv}`.trim();   // the file name may say another student than the PDF
         const small = await compressPdf(bytes);
         row.blob = new File([small], f.name, { type: 'application/pdf' }); row.size1 = small.length;
         const m = matchStudent(row.fam, row.giv); row.cands = m; if (m[0] && m[0].sc >= .78) row.sid = m[0].s.id;
@@ -248,14 +304,14 @@ function drawRows() {
   const st = rows.map(rowState);
   const cnt = (k) => st.filter(x => x[0] === k).length;
   const s0 = rows.reduce((a, r) => a + (r.size0 || 0), 0), s1 = rows.reduce((a, r) => a + (r.size1 || r.size0 || 0), 0);
-  $('ciSum').innerHTML = rows.length ? [['b', 'ci_st_ready'], ['a', 'ci_st_attach'], ['o', 'ci_st_dup'], ['r', 'ci_st_who'], ['y', 'ci_st_data'], ['n', 'ci_st_rights'], ['g', 'ci_st_done'], ['x', 'ci_st_err']]
+  $('ciSum').innerHTML = rows.length ? [['w', 'ci_st_check'], ['b', 'ci_st_ready'], ['a', 'ci_st_attach'], ['o', 'ci_st_dup'], ['r', 'ci_st_who'], ['y', 'ci_st_data'], ['n', 'ci_st_rights'], ['g', 'ci_st_done'], ['x', 'ci_st_err']]
     .filter(([k]) => cnt(k)).map(([k, l]) => `<span class="ct-chip ci-k k-${k}">${esc(t(l))}: <b>${cnt(k)}</b></span>`).join('') +
     (s0 && s1 < s0 ? `<span class="ct-chip">${icon('download', 15)} ${esc(t('ci_saved', { a: kb(s0), b: kb(s1), p: Math.round((1 - s1 / s0) * 100) }))}</span>` : '') : '';
   const stuOpt = (r) => `<option value="">${esc(t('ci_pick_stu'))}</option>` + (r.cands || []).map(c => `<option value="${c.s.id}"${c.s.id === r.sid ? ' selected' : ''}>${esc(c.s.name)} · ${esc(c.s.cls)} (${Math.round(c.sc * 100)}%)</option>`).join('') +
     (r.sid && !(r.cands || []).some(c => c.s.id === r.sid) ? (() => { const s = IM.stu.find(x => x.id === r.sid); return s ? `<option value="${s.id}" selected>${esc(s.name)} · ${esc(s.cls)}</option>` : ''; })() : '') + `<option value="?">${esc(t('ci_search_stu'))}</option>`;
   const inp = (r, k, w, ph) => `<input class="ci-in" data-r="${r.id}" data-k="${k}" value="${esc(r[k] || '')}" style="width:${w}px"${ph ? ` placeholder="${esc(ph)}"` : ''}${r.done ? ' disabled' : ''}>`;
   $('ciRows').innerHTML = rows.map((r, i) => {
-    const [k, lab] = st[i], dup = dupOf(r);
+    const [k, lab] = st[i], ws = warnsOf(r), need = ws.some(w => w.ask), ok = need && !'wo'.includes(k);
     return `<tr class="${r.on && !r.done ? '' : 'off'}"><td><input type="checkbox" class="ct-sel" data-r="${r.id}" data-k="on"${r.on ? ' checked' : ''}${r.done ? ' disabled' : ''}></td>
       <td class="ci-f"><b title="${esc(r.fname)}">${esc(r.fname)}</b><small>${r.size0 ? esc(kb(r.size0)) + (r.size1 && r.size1 < r.size0 ? ' → ' + esc(kb(r.size1)) : '') : esc(t('ci_no_file'))}</small>${r.fam ? `<small class="muted">${esc(r.fam + ' ' + (r.giv || ''))}</small>` : ''}</td>
       <td class="ct-nm">${r.searching ? `<input class="ci-in ci-q" data-r="${r.id}" data-k="q" list="ciStu" placeholder="${esc(t('ci_search_stu'))}" autocomplete="off">`
@@ -264,7 +320,8 @@ function drawRows() {
       <td><input type="date" class="ci-in" data-r="${r.id}" data-k="from" value="${esc(r.from || '')}"${r.done ? ' disabled' : ''}></td>
       <td><input type="date" class="ci-in" data-r="${r.id}" data-k="to" value="${esc(r.to || '')}"${r.done ? ' disabled' : ''}></td>
       <td>${inp(r, 'number', 110)}</td>
-      <td><span class="ci-st k-${k}" title="${esc(r.err || (k === 'a' ? t('ci_attach_tip') : dup ? (dup.valid_from ? t('ci_dup_tip', { d: fmtD(dup.valid_from) }) : t('ci_st_dup')) : ''))}">${esc(lab)}</span></td></tr>`;
+      <td><span class="ci-st k-${k}" title="${esc(r.err || (k === 'a' ? t('ci_attach_tip') : ''))}">${esc(lab)}</span></td></tr>${ws.length ? `<tr class="ci-wr${need && !ok ? ' ask' : ''}${r.on ? '' : ' off'}"><td colspan="10"><div class="ci-w"><ul>${ws.map(w => `<li>${icon(w.ask ? 'flag' : 'clock', 15)} <span>${esc(t('ci_w_' + w.k, w.v))}</span></li>`).join('')}</ul>${
+        need && k !== 'n' ? `<button type="button" class="btn ghost sm" data-ok="${r.id}" aria-pressed="${ok}">${ok ? icon('check', 15) + ' ' : ''}${esc(t(ok ? 'ci_w_okd' : 'ci_w_ok'))}</button>` : ''}</div></td></tr>` : ''}`;
   }).join('');
   if (!$('ciStu') && IM.stu) { const dl = document.createElement('datalist'); dl.id = 'ciStu'; dl.innerHTML = IM.stu.map(s => `<option value="${esc(s.name + ' · ' + s.cls)}">`).join(''); $('viewI').appendChild(dl); }
   const go = rows.filter(r => r.on && !r.done && 'ba'.includes(rowState(r)[0])).length;
@@ -278,11 +335,11 @@ function onEdit(e) {
   if (k === 'on') r.on = el.checked;
   else if (k === 'sid') {
     if (el.value === '?') { r.searching = true; drawRows(); const q = $('ciRows').querySelector(`[data-k="q"][data-r="${r.id}"]`); if (q) q.focus(); return; }
-    r.sid = el.value || null;
+    r.sid = el.value || null; r.picked = !!r.sid;
   } else if (k === 'q') {   // typed or picked from the list of all students ("Name · Class")
     if (e.type === 'input' && !IM.stu.some(s => s.name + ' · ' + s.cls === el.value)) return;
     const hit = IM.stu.find(s => s.name + ' · ' + s.cls === el.value);
-    if (hit) { r.sid = hit.id; r.cands = [{ s: hit, sc: 1 }].concat((r.cands || []).filter(c => c.s.id !== hit.id)); }
+    if (hit) { r.sid = hit.id; r.picked = true; r.cands = [{ s: hit, sc: 1 }].concat((r.cands || []).filter(c => c.s.id !== hit.id)); }
     else if (el.value.trim()) {
       const v = nameKey(el.value), m = IM.stu.map(s => ({ s, sc: sim(s.key, v) + (s.key.includes(v) ? .3 : 0) })).sort((a, b) => b.sc - a.sc).slice(0, 8);
       r.cands = m; if (m[0] && m[0].sc > .5) r.sid = m[0].s.id;
@@ -295,6 +352,10 @@ async function runImport() {
   const list = IM.rows.filter(r => r.on && !r.done && 'ba'.includes(rowState(r)[0]));
   if (!list.length || IM.busy) return;
   IM.busy = true; drawRows();
+  // the portal may have changed since the files were read: look again, and stop when a row now means something else
+  const plan = (r) => rowState(r)[0] + ((attachTo(r) || {}).id || ''), was = list.map(plan);
+  try { await loadStudents(); } catch (e) { IM.busy = false; drawRows(); toast(niceError(e), 'err'); return; }
+  if (list.some((r, i) => plan(r) !== was[i])) { IM.busy = false; drawRows(); toast(t('ci_changed'), 'err'); return; }
   let ok = 0;
   for (let i = 0; i < list.length; i++) {
     const r = list[i]; progress(i, list.length, t('ci_saving', { a: i + 1, b: list.length }));
@@ -308,7 +369,7 @@ async function runImport() {
         const { data, error } = await sb.from('student_exam_certificates').update(patch).eq('id', old.id).select('id');
         if (error) throw error;
         if (!data || !data.length) throw new Error(t('ci_st_rights'));
-        Object.assign(old, patch); r.done = true; ok++; continue;
+        Object.assign(old, patch); IM.mine.add(old.id); r.done = true; ok++; continue;
       }
       const ty = r.kind === 'ielts' ? 'IELTS (Academic)' : r.kind === 'sat' ? 'Digital Scholastic Assessment Test (Digital SAT)' : r.kind === 'lang' ? LANG_TYPE : NAT_TYPE;
       const row = { student_id: r.sid, cert_type: ty, scope: r.kind === 'ielts' || r.kind === 'sat' ? 'international' : 'national', subject: r.subject, level: r.level || null,
@@ -317,7 +378,7 @@ async function runImport() {
       if (r.blob || r.file) { up = await r2Upload(r.blob || r.file, { purpose: 'exam-certs', name: r.fname }); row.file_id = up.id; }
       const { data, error } = await sb.from('student_exam_certificates').insert(row).select('id').single();
       if (error) throw error;
-      r.done = true; ok++; IM.have.push({ id: data.id, student_id: r.sid, subject: r.subject, valid_from: r.from, cert_number: r.number, result: r.result, file_id: row.file_id || null });
+      r.done = true; ok++; IM.mine.add(data.id); IM.have.push({ id: data.id, student_id: r.sid, cert_type: ty, level: r.level, subject: r.subject, valid_from: r.from, cert_number: r.number, result: r.result, file_id: row.file_id || null });
     } catch (e) { r.err = niceError(e); if (up) filesApi({ action: 'delete', id: up.id }).catch(() => {}); }
   }
   progress(1, 1); IM.busy = false; drawRows();

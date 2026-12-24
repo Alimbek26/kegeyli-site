@@ -2,6 +2,13 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-24 (103): Warnings before a certificate is imported (no SQL)
+- Certificate tracker, tab "Import" (`warnsOf` in `portal/certs-import.js`): a row waits, with the reason under it, when the same certificate is twice in the list, is already in the portal, has a number that belongs to another student, or may be an old record without a PDF; when another student has a very similar name; and when the name in the PDF is not the chosen student or not the name in the file name. "It is right, import it" lets the row through: a warning, never a block.
+- A repeat test on another date is only a note and is imported as before.
+- The portal is read again for every batch and once more before saving. Before, a page left open used old data and made a second record.
+- Tab "Data check": new lines "Graduates and former students: no PDF" (administrators) and "IELTS expiring within 90 days" (other certificates stay at 30 days).
+- How to check: Certificate tracker, Import, drop one PDF twice: the second row says "This certificate is twice in this list". Test `portal/tests/ui/check_certs.py`.
+
 ## 2026-12-24 (102): Graduates' certificate numbers corrected (no SQL)
 - Compared with the portal after today's import: graduates hold 180 certificates (was 171): 2025/26 126 (was 118), 2024/25 48 (was 47); 11 graduates took IELTS (was 10). One certificate per subject is counted for each graduate, the best one.
 - Three graduates of 2026 who are not in the list of university places now have their certificates too (`CERT_UNPLACED` and `cert_lists()` in `_src/graduates.py`), also on their own pages. Russian is a subject there now (code `R`).

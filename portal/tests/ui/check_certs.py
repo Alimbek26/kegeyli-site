@@ -411,6 +411,48 @@ with sync_playwright() as pw:
     need(lang == ['lang', 'TESTOVA', 'AZIZA', 'Ingliz tili', 'B2', '52', '2026-04-16', '2028-04-15', '51.18'], f'import: a language certificate without labels is read {lang}')
     need(not errs, f'import: no JavaScript errors {errs[:2]}')
     ctx.close()
+    # 6. import: warnings before saving (invented names; the "PDF" is plain text, reading and shrinking are replaced)
+    base = json.loads(DATA)
+    base['students'] += [{'id': 'x1', 'full_name': 'Testnazarova Dilnaz', 'current_class_id': 2, 'status': 'studying', 'profile_id': None},
+      {'id': 'x2', 'full_name': 'Testnazarova Ilnora', 'current_class_id': None, 'status': 'transferred', 'profile_id': None}]
+    base['student_exam_certificates'] += [{**cert(40, 'x2', 'Tarix', 'B', None), 'valid_from': None, 'valid_to': None},
+      {**cert(41, 's1', 'Ingliz tili', 'B2', '6.0'), 'cert_type': 'IELTS (Academic)', 'valid_from': d(-670), 'valid_to': None}]
+    ctx, p, errs = page(br, 1280, data=json.dumps(base, ensure_ascii=False))
+    p.evaluate("""() => { window.pdfText = async (b) => new TextDecoder().decode(b); window.compressPdf = async (b) => b; window.__UP = 0; window.r2Upload = async () => ({ id: 'up' + (++window.__UP) }); }""")
+    nat = lambda fam, giv, subj, lv, day, no: f"Familiyasi: {fam}\nIsmi: {giv}\nSertifikat raqami: UZ26 {no}\nUmumta'lim fani: {subj}\nSertifikat darajasi: {lv}\nBerilgan sanasi: {'.'.join(reversed(day.split('-')))}\n"
+    def drop(files):
+        n = p.evaluate('IM.rows.length')
+        p.set_input_files('#ciFiles', [{'name': f, 'mimeType': 'application/pdf', 'buffer': b.encode()} for f, b in files])
+        p.wait_for_function(f'IM.rows.length === {n + len(files)} && !IM.busy', timeout=8000)
+    state = lambda: p.evaluate('IM.rows.map(r => rowState(r)[0] + ":" + warnsOf(r).map(w => w.k).join("+"))')
+    p.click('#tabI')
+    maths = nat('TESTOV', 'AZIZ', 'Matematika', 'A', d(-100), 200001)
+    drop([('a.pdf', maths), ('a copy.pdf', maths), ('b.pdf', nat('TESTOV', 'AZIZ', 'Matematika', 'A+', d(-20), 100001)), ('c.pdf', nat('TESTNAZAROVA', 'DILNAZ', 'Fizika', 'B', d(-50), 200002)),
+      ('2026-05-06 - National certificate History C+ - Testnazarova Dilnaz.pdf', nat('TESTNAZAROVA', 'ILNORA', 'Tarix', 'C+', d(-60), 200003)), ('e.pdf', nat('NURLANOVA', 'ZARINA', 'Fizika', 'B+', d(-90), 200004)),
+      ('f.pdf', nat('MISALOV', 'ERJAN', 'Kimyo', 'B', d(-30), 200005))])
+    got = state()
+    need(got == ['b:again', 'w:twice', 'o:dup', 'w:alike', 'w:empty+alike+fname', 'w:empty', 'b:'], f'import warnings: twice, in the portal, similar name, other name in the file name, record without a PDF, repeat test {got}')
+    need(p.locator('.ci-wr [data-ok]').count() == 5 and 'Import 2 ' in p.text_content('#ciRunT'), 'import warnings: rows that need an answer wait, the others can be imported')
+    p.screenshot(path=f'{OUT}/import-warnings.png', full_page=True)
+    p.locator('[data-ok]').first.click()
+    need(state()[1] == 'b:twice' and 'Import 3 ' in p.text_content('#ciRunT'), 'import warnings: after "It is right" the same row is imported (a warning, not a block)')
+    p.locator('[data-ok]').first.click()
+    p.evaluate('() => { const r = IM.rows[3]; r.sid = "x2"; r.picked = true; drawRows(); }')
+    need(state()[3] == 'w:name', f'import warnings: another student than in the PDF {state()[3]}')
+    # the portal changed while the page was open: nothing is saved, the row now says so
+    p.evaluate("""() => { __DATA.student_exam_certificates.push({ id: 77, student_id: 's2', subject: 'Kimyo', cert_type: NAT_TYPE, level: 'B', valid_from: IM.rows[6].from, cert_number: 'UZ26 200005', file_id: 'f77' }); }""")
+    writes = lambda: p.evaluate("(window.__WRITES || []).filter(w => w.name === 'student_exam_certificates').length")
+    p.click('#ciRun'); p.wait_for_function('!IM.busy'); p.wait_for_timeout(200)
+    need(writes() == 0 and state()[6] == 'o:dup', f'import: a page left open sees the new record and saves nothing twice {writes()} {state()[6]}')
+    p.click('#ciRun'); p.wait_for_function('!IM.busy && IM.rows[0].done', timeout=8000)
+    need(writes() == 1 and state()[1] == 'w:twice', f'import: one record is saved, its copy still waits {writes()} {state()}')
+    # data check: records of former students without a PDF, IELTS with 90 days left
+    p.click('#tabC'); p.wait_for_selector('.cc-list')
+    cc = p.evaluate('Object.fromEntries(ccChecks().map(c => [c.id, c.items.map(i => i.t)]))')
+    need(cc['nofileleft'] == ['Testnazarova Ilnora'] and any('Testov Aziz' in x for x in cc['ielts']) and any('Úlgieva' in x for x in cc['ielts']) and not cc['expiring'], f"data check: former students without a PDF, IELTS ending soon {cc['nofileleft']} {cc['ielts']} {cc['expiring']}")
+    p.screenshot(path=f'{OUT}/data-check.png', full_page=True)
+    need(not errs, f'import warnings: no JavaScript errors {errs[:2]}')
+    ctx.close()
     br.close()
 srv.shutdown()
 print('ALL PASSED' if not problems else f'{len(problems)} FAILED')
