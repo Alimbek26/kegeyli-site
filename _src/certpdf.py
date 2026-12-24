@@ -3,11 +3,12 @@
 # Pages: portal/cert-mag-core.js with pub = true (no "next steps", no ranking of everybody). The PDF is never committed: the repository is public.
 # Usage: python3 _src/certpdf.py [output.pdf] [matrix.json]     Needs node and Google Chrome (both are on GitHub's Ubuntu machines).
 import datetime, functools, http.server, json, os, shutil, subprocess, sys, tempfile, threading, urllib.request
-import certcount as CC, certmatrix as CMX
+import certcount as CC, certmatrix as CMX, classpg as KG
 
 ROOT = CMX.ROOT
-NODE = """const M=require(process.argv[1]),fs=require('fs');const m=JSON.parse(fs.readFileSync(0,'utf8'));
-process.stdout.write(M.build({...M.fromMatrix(m),today:process.argv[2],pub:true}).pages.join(''));"""
+SITE = "https://kegeyliqm.uz/"
+NODE = """const M=require(process.argv[1]),qr=require(process.argv[3]),fs=require('fs');const {m,pages}=JSON.parse(fs.readFileSync(0,'utf8'));
+process.stdout.write(M.build({...M.fromMatrix(m),today:process.argv[2],pub:true,pages,qr}).pages.join(''));"""
 
 
 def matrix(path=None):
@@ -22,7 +23,10 @@ def matrix(path=None):
 def main(out, src=None):
     day = (datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(hours=5)).date().isoformat()   # Tashkent
     core = os.path.join(ROOT, "portal", "cert-mag-core.js")
-    pages = subprocess.run(["node", "-e", NODE, core, day], input=matrix(src), capture_output=True, text=True, encoding="utf-8", check=True).stdout
+    # QR code of each student = the public page classes/<class>/<student>/, which shows the same certificates (stucerts.py)
+    links = {f'{r["n"]}|{r["c"]}': SITE + sub for sub, r in KG.STU.items()}
+    data = json.dumps({"m": json.loads(matrix(src)), "pages": links}, ensure_ascii=False)
+    pages = subprocess.run(["node", "-e", NODE, core, day, os.path.join(ROOT, "portal", "qr.js")], input=data, capture_output=True, text=True, encoding="utf-8", check=True).stdout
     if not pages:
         raise SystemExit("certpdf: no certificates, no report")
     page = open(os.path.join(ROOT, "portal", "cert-mag.html"), encoding="utf-8").read()

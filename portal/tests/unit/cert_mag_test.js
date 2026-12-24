@@ -36,4 +36,9 @@ const mx = { s: [['Testov Aziz', '11-A', null, null, null], ['Testova Dana', '10
 const pb = M.build({ ...M.fromMatrix(mx), today: '2026-12-24', pub: true }); h = pb.pages.join('');
 assert.deepStrictEqual([pb.stats.T, pb.stats.N, pb.stats.all], [2, 2, 3]);
 assert(!/KELESI QÁDEMLER|pánler boyınsha<\/div>|TOLÍQ DIZIM: PÁNLER/.test(h) && h.includes('TOLÍQ DIZIM: KLASSLAR') && !/undefined|NaN/.test(h));
+// QR codes (public version only): one for each student who has a page, with exactly the address of that page
+const U = 'https://kegeyliqm.uz/classes/11-a/testov-aziz/', qp = { pages: { 'Testov Aziz|11-A': U }, qr: require('../../qr.js') };
+const qh = M.build({ ...M.fromMatrix(mx), today: '2026-12-24', pub: true, ...qp }).pages.join('');
+assert.deepStrictEqual([(qh.match(/<a href="https:\/\/kegeyliqm\.uz\/classes\//g) || []).length, (qh.match(/class="qr">/g) || []).length], [1, 2 + (qh.match(/<th class="qr">/g) || []).length]);
+assert(qh.includes(`<a href="${U}"><svg`) && !h.includes('class="qr"') && !M.build({ ...M.fromMatrix(mx), today: '2026-12-24', ...qp }).pages.join('').includes('class="qr"'));
 console.log('cert_mag: all passed');
