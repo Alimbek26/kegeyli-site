@@ -2,6 +2,12 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-24 (104): QR codes in the certificates report, a report for each student (no SQL)
+- certificates/sertifikatlar-esabati.pdf: every student in the list by class has a QR code that opens the student's page on the website (only students who have a page). The list is 7-8 pages now, because smaller codes do not scan well from paper.
+- Student pages (classes/<class>/<student>/) with certificates have a button "Certificate report (PDF)": one page with the letterhead, photo, certificates and a QR code back to the page, in the language of the page. It is drawn in the visitor's browser from the portal's current data (`portal/cert-one.js`). Same facts as the page: no personal code, no certificate number, no file; no signature or stamp.
+- "Page not found" (404.html): an old address of a student's page (last year's class) opens the page of the new class, so printed QR codes keep working.
+- How to check: open a student with certificates on kegeyliqm.uz/classes/, press the button, scan the QR code with a phone.
+
 ## 2026-12-24 (103): Every certificate number and list comes from the portal (SQL 188)
 - `_src/certlive.py` reads `cert_public()` (`portal/sql/188-cert-public.sql`) at every build. From these rows come: the graduates' numbers (achievements/, achievements/certificates/, graduates/, school profile), achievements/national/ (now every student's best certificate in each of 11 subjects, before 124 typed by hand), SAT and IELTS lists, the SAT and IELTS club pages, subject teachers' pages, and the certificates on students' and graduates' pages. The lists in the source stay for the parts of a result (test, written work, sections), which the portal does not have, and as a spare when the portal can't be reached.
 - A record without a PDF is left out when the same student has the same subject with a PDF.
