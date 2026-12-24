@@ -33,7 +33,10 @@ def page(links, phone, phone_txt, email, tg):
     nav = "".join(f'<button type="button" lang="{HL[i]}" data-b="{HL[i]}" aria-pressed="{"true" if i == 0 else "false"}">{LN[i]}</button>' for i in range(4))
     js = ("(function(){var T=" + json.dumps(dict(zip(HL, T["title"])), ensure_ascii=False) + ";function show(l){document.querySelectorAll('[data-l]').forEach(function(s){s.hidden=s.dataset.l!==l});"
           "document.querySelectorAll('[data-b]').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.b===l)});document.documentElement.lang=l;document.title=T[l]+' · Kegeyli QM'}"
-          "var m=location.pathname.match(/^\\/(en|uz|ru)(\\/|$)/);show(m?m[1]:'kaa');document.querySelectorAll('[data-b]').forEach(function(b){b.addEventListener('click',function(){show(b.dataset.b)})})})()")
+          "var m=location.pathname.match(/^\\/(en|uz|ru)(\\/|$)/);show(m?m[1]:'kaa');document.querySelectorAll('[data-b]').forEach(function(b){b.addEventListener('click',function(){show(b.dataset.b)})});"
+          # a student's page moves when the class changes (11-A next year): printed QR codes and old links still find it
+          "var o=location.pathname.match(/^(\\/(?:en|uz|ru))?\\/classes\\/[^\\/]+\\/([^\\/]+)\\/?$/);if(o)fetch('/bd-students.json').then(function(r){return r.ok?r.json():{}}).then(function(d){"
+          "var u=Object.keys(d).map(function(k){return d[k][0]}).filter(function(p){return p.split('/')[2]===o[2]});if(u.length===1&&'/'+u[0]!==location.pathname.replace(o[1]||'',''))location.replace((o[1]||'')+'/'+u[0]+location.hash)}).catch(function(){})})()")
     return (f'<!DOCTYPE html>\n<html lang="kaa"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>{T["title"][0]} · Kegeyli QM</title>'
             f'<meta name="robots" content="noindex"><link rel="icon" href="/favicon.ico"><style>{CSS}</style></head><body><main><img src="/logo.png" width="84" height="84" alt="Kegeyli QM">'
             f'<p class="nf-n">404</p>{secs}<nav aria-label="Til / Language">{nav}</nav></main><script>{js}</script></body></html>\n')

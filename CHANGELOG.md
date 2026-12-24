@@ -2,6 +2,12 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-24 (106): QR codes in the certificates report, a report for each student (no SQL)
+- certificates/sertifikatlar-esabati.pdf: every student in the list by class has a QR code that opens the student's page on the website (only students who have a page). The list is 7-8 pages now, because smaller codes do not scan well from paper.
+- Student pages (classes/<class>/<student>/) with certificates have a button "Certificate report (PDF)": one page with the letterhead, photo, certificates and a QR code back to the page, in the language of the page. It is drawn in the visitor's browser from the portal's current data (`portal/cert-one.js`). Same facts as the page: no personal code, no certificate number, no file; no signature or stamp.
+- "Page not found" (404.html): an old address of a student's page (last year's class) opens the page of the new class, so printed QR codes keep working.
+- How to check: open a student with certificates on kegeyliqm.uz/classes/, press the button, scan the QR code with a phone.
+
 ## 2026-12-24 (105): Warnings before a certificate is imported (no SQL)
 - Certificate tracker, tab "Import" (`warnsOf` in `portal/certs-import.js`): a row waits, with the reason under it, when the same certificate is twice in the list, is already in the portal, has a number that belongs to another student, or may be an old record without a PDF; when another student has a very similar name; and when the name in the PDF is not the chosen student or not the name in the file name. "It is right, import it" lets the row through: a warning, never a block.
 - A repeat test on another date is only a note and is imported as before.
