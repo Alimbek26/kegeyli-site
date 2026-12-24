@@ -2,6 +2,12 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-24 (98): Certificates report to download on the website (no SQL)
+- certificates/ (4 languages) has a button "Download the report (PDF)" with the date and size. The PDF is made on GitHub's servers after every build (every push and every night 00:05) by `_src/certpdf.py` from `cert_matrix()`, the public data of that page. The file is never committed.
+- Public version of the illustrated report: without "next steps" and without the list that ranks everybody by score; former students only as a number. `robots.txt` keeps the PDF out of search engines.
+- If the PDF cannot be made, the website is published as usual and the button stays hidden.
+- How to check: kegeyliqm.uz/certificates/ -> Download the report. Import a certificate, next morning it is in the PDF.
+
 ## 2026-12-24 (97): Illustrated certificates report from the portal (no SQL)
 - Certificate tracker -> tab "Report" has a button "Illustrated report". It opens `portal/cert-mag.html`: the 21-page Karakalpak report about the certificates of current students (cover with one star per certificate, main numbers, classes, subjects, levels, months, newest certificates, best results, retakes, IELTS/SAT, next steps, full lists by class and by subject), worked out from the database at that moment. "Save as PDF" uses the browser's own print window. Headings and sentences can be changed by clicking on them before saving; nothing is written to the database.
 - Only signed-in staff: the page reads `students`, `student_exam_certificates` and `classes` with the same row rules as the tab "Report". No student data is in the files.

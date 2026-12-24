@@ -76,6 +76,7 @@ This repository is big (650+ files), so read the map before searching files. It 
   `portal/dtm-core.js` (`RULES`); check them each spring when the new admission rules come out. Browser keeps cert_matrix for 2 minutes (`cmGet` in `_src/certmatrix.py`).
 - **Illustrated certificates report** (24 Dec 2026, no SQL): `portal/cert-mag.html` (staff; opened from certs.html#report) = `cert-mag.js` (reads, prints) + `cert-mag-core.js` (`CMAG.build` → A4 pages, plain JS) + `cert-mag.css`;
   labels `mg_*` in certs-i18n.js, the pages are always Karakalpak. Every sentence is a template chosen by the numbers: a headline must stay true for any data. Never add certificate pictures (code, number, QR). Row heights of the lists in the CSS and `HR`/`LIM` in the core belong together. Test `tests/unit/cert_mag_test.js`.
+  Public PDF `certificates/sertifikatlar-esabati.pdf`: `_src/certpdf.py` (workflow step after build.py, node + Chrome) = `CMAG.build({pub: true})` over `cert_matrix()`; it may show only what certificates/ shows. Button `#cm-pdf` in `_src/certmatrix.py` appears only when the file exists.
 - **Certificate desk PDF**: `_src/certs/pdftext.js` (`CERTPDF`) writes real text over a picture of the frame; `desk.js` `pdfBytes()` falls back to
   `picturePdf()` (jsPDF) when it throws. Deleting cancelled certificates: `portal/sql/74-cert-delete.sql` (`cert_desk` wraps `cert_desk_core`;
   re-run 74 after 29). `portal/sql/76-cert-stamp-request.sql`: action `request` (teacher: "stamped, please confirm" → notice `cert_stamp_request`,

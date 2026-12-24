@@ -25,16 +25,7 @@ const $ = (id) => document.getElementById(id);
   addEventListener('beforeprint', fitPages);
   $('mgSave').disabled = false; $('mgSave').onclick = () => print();
 })();
-// a page with more rows than usual is made a little smaller instead of being cut off
-function fitPages() {
-  const z = $('sheets').style.zoom; $('sheets').style.zoom = 1;
-  document.querySelectorAll('.pg > .fit').forEach(f => {
-    f.style.zoom = 1;
-    const pg = f.parentElement, room = pg.querySelector('.ft').offsetTop - f.offsetTop - 6;
-    for (let k = 1; f.getBoundingClientRect().height > room && k > .5;) { k -= .02; f.style.zoom = k.toFixed(2); }
-  });
-  $('sheets').style.zoom = z;
-}
+function fitPages() { const z = $('sheets').style.zoom; $('sheets').style.zoom = 1; CMAG.fit(document); $('sheets').style.zoom = z; }
 function fitScreen() { const w = document.documentElement.clientWidth, a4 = 794; $('sheets').style.zoom = w < a4 + 24 ? Math.max(.3, (w - 16) / a4).toFixed(3) : 1; }
 // records in the portal that make the report less exact: shown on the screen only
 function drawChecks(c) {

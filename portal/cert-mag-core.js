@@ -1,5 +1,7 @@
 /* ===== Illustrated certificates report: the pages (used by cert-mag.html) =====
-   CMAG.build({ students, certs, classes, today }) -> { pages: [html], stats, checks }. Plain JS: no page, no database, tested in Node.
+   CMAG.build({ students, certs, classes, today, pub }) -> { pages: [html], stats, checks }.
+   pub = the public version for the website (_src/certpdf.py): only what the page certificates/ already shows about a student, so without
+   "next steps" and without the ranking of everybody by score. CMAG.fromMatrix() makes the input from cert_matrix(). Plain JS: no page, no database, tested in Node.
    Every number, name, list, headline and suggestion is worked out from the data here; the sentences are templates in Karakalpak.
    Rules that decide the wording: see "headline" comments. Colours, sizes and layout: cert-mag.css. */
 var CMAG = (function (CERT) {
@@ -81,10 +83,10 @@ var CMAG = (function (CERT) {
     return { S, R, old, cls: cls.map(c => ({ name: c.name, grade: c.grade, list: S.filter(s => s.cls === c.name) })).filter(c => c.list.length), today };
   }
   const val = (r) => (r.res ? num(r.res) + (r.part ? ' M' : '') : '–');
-  const PART = 'M — SAT tıń tek matematika bólimi (800 balldan): ulıwma ball portalǵa ele kirgizilmegen.';
 
   function build(data) {
     const { S, R, old, cls, today } = prepare(data);
+    const pub = !!data.pub, PART = 'M — SAT tıń tek matematika bólimi (800 balldan)' + (pub ? '.' : ': ulıwma ball portalǵa ele kirgizilmegen.');
     const P = [], T = S.length, N = R.length, H = S.filter(s => s.certs.length), NS = H.length;
     const FOOT = 'Kegeyli rayonı qánigelestirilgen mektebi';
     const page = (body, c = '', foot = true) => { P.push(`<section class="pg ${c}">${foot === false ? body : `<div class="fit">${body}</div><div class="ft"><span>${FOOT}</span><b>${P.length + 1}</b></div>`}</section>`); };
@@ -119,10 +121,11 @@ var CMAG = (function (CERT) {
     {
       const kinds = [[natN, 'pánler boyınsha milliy sertifikat']].concat([...groupBy(R.filter(r => r.foreign), r => r.sub)].map(([k, l]) => [l.length, `${FROM[k] || k + ' boyınsha'} milliy sertifikat (CEFR)`]),
         [[cnt(r => r.sub === 'IELTS'), 'IELTS'], [cnt(r => r.sub === 'SAT'), 'SAT']]).filter(k => k[0]);
-      const grad = groupBy(old.filter(r => r.st.status === 'graduated'), r => (r.st.left || '').slice(0, 4)), other = old.filter(r => r.st.status !== 'graduated').length;
+      const grad = groupBy(old.filter(r => r.st.status === 'graduated'), r => (r.st.left || '').slice(0, 4)), former = old.filter(r => r.st.status === 'former').length, other = old.length - former - old.filter(r => r.st.status === 'graduated').length;
       const ys = [...grad.keys()].filter(Boolean).sort().reverse(), nd = (grad.get('') || []).length;
       const seg = [[N, 'házirgi oqıwshılar']].concat(ys.slice(0, 3).map(y => [grad.get(y).length, `${y}-jıl pitkeriwshileri`]));
       const rest = ys.slice(3).reduce((s, y) => s + grad.get(y).length, 0) + nd; if (rest) seg.push([rest, 'basqa jıllardıń pitkeriwshileri']);
+      if (former) seg.push([former, 'pitkeriwshiler hám basqa mektepke ótkenler']);   // the public data does not tell them apart
       if (other) seg.push([other, 'basqa mektepke ótkenler']);
       const col = [NAVY, '#9AA3DA', '#CDD2EE', GOLD, '#F7D47C', '#D9DDF0'];
       const mg = Math.max(...cls.map(c => c.grade)), last = S.filter(s => s.grade === mg), exp = R.filter(r => r.exp);
@@ -308,8 +311,8 @@ ${note(`Maǵlıwmatlar mektep portalınan ${today.slice(0, 4)}-jıl ${+today.sli
         + note('Hár pánnen eń joqarı nátiyje kórsetilgen.' + (ms.length > 12 ? ` Dizimde birinshi 12 oqıwshı.` : '') + (show.some(s => s.certs.some(r => r.part)) ? ' ' + PART : '')));
     }
 
-    /* 12 · next steps: fixed rules, only those that apply */
-    {
+    /* 12 · next steps: fixed rules, only those that apply (staff only) */
+    if (!pub) {
       const A = [], gr = uniq(cls.map(c => c.grade)).sort((a, b) => b - a), seniors = cls.filter(c => gr.slice(0, 2).includes(c.grade)), no = seniors.map(c => [c.name, c.list.filter(s => !s.certs.length).length]).filter(x => x[1]), nn = no.reduce((a, x) => a + x[1], 0);
       if (nn) A.push([nn, 'oqıwshıda ele sertifikat joq', `${Math.min(...seniors.map(c => c.grade))}–${Math.max(...seniors.map(c => c.grade))}-klasslarda ${seniors.reduce((a, c) => a + c.list.length, 0)} oqıwshı bar. Sertifikatı joqlar: ${no.map(x => `${x[0]}: ${x[1]}`).join(', ')}.`, 'Hár biri menen jeke sóylesip, bir pán hám imtixan sánesin tańlaw.']);
       const nine = cls.filter(c => c.grade === gr[2]).map(c => ({ c, h: c.list.filter(s => s.certs.length).length })).sort((a, b) => a.h / a.c.list.length - b.h / b.c.list.length)[0];
@@ -343,8 +346,8 @@ ${note(`Maǵlıwmatlar mektep portalınan ${today.slice(0, 4)}-jıl ${+today.sli
       pgs.forEach((b, i) => page((i ? '<div class="rh">Tolıq dizim: klasslar boyınsha</div>' : head('Tolıq dizim: klasslar boyınsha', `${NS} oqıwshı hám olardıń ${N} sertifikatı.`)) + `<table class="ls">${hd}${b}</table>`
         + (/ \*<|\d M</.test(b) ? note([/ \*</.test(b) ? '* Sertifikattıń múddeti ótken.' : '', /\d M</.test(b) ? PART : ''].filter(Boolean).join(' ')) : ''), 'list'));
     }
-    /* full list by subject, two columns */
-    {
+    /* full list by subject, two columns (staff only: it ranks everybody) */
+    if (!pub) {
       const cs = []; let cur = '', h = 0; const lim = () => LIM + 6 - (cs.length < 2 ? 8.8 : 0);
       natS.concat(forS, subs.filter(s => !s.nat && !s.foreign)).forEach(s => {
         const v = s.l.slice().sort((a, b) => a.part - b.part || b.score - a.score);
@@ -361,7 +364,23 @@ ${note(`Maǵlıwmatlar mektep portalınan ${today.slice(0, 4)}-jıl ${+today.sli
     page(`<img class="bimg" src="/photos/school.jpg" alt=""><div class="bk"><img src="/files/logo/kegeyli-logo-white-1024.png" alt=""><h1${ED}>HÁR BIR SERTIFIKAT —<br>JAŃA MÚMKINSHILIK</h1><p>Qaraqalpaqstan Respublikası, Kegeyli qalası,<br>Kegeyli Gúzarı, 9-úy, 230500</p><p>www.kegeyliqm.uz · ixm013@piima.uz · +998 90 654 33 98</p></div>`, 'night back', false);
     return { pages: P, stats, checks };
   }
+  // cert_matrix() (public, sql/28-31) -> the input of build(); former students come without names, gender is not public
+  function fromMatrix(m) {
+    const names = [...new Set(m.s.map(r => r[1]))], classes = names.map((n, i) => ({ id: i + 1, year_id: 'now', name: n, grade: parseInt(n, 10) || 0, letter: n.split('-')[1] || '' }));
+    const students = m.s.map((r, i) => ({ id: i, full_name: r[0], current_class_id: names.indexOf(r[1]) + 1, status: 'studying' })).concat({ id: 'old', full_name: '', status: 'former' });
+    const certs = m.c.map(r => ({ student_id: r[0], subject: r[1], scope: r[2], cert_type: r[3], level: r[4], result: r[5], valid_to: r[6], valid_from: r[7] }))
+      .concat((m.h || []).map(r => ({ student_id: 'old', subject: r[0], scope: r[1], cert_type: r[2], level: r[3], valid_from: r[4] })));
+    return { classes, students, certs };
+  }
+  // in the page: a sheet with more rows than usual is made a little smaller instead of being cut off
+  function fit(doc) {
+    doc.querySelectorAll('.pg > .fit').forEach(f => {
+      f.style.zoom = 1;
+      const room = f.parentElement.querySelector('.ft').offsetTop - f.offsetTop - 6;
+      for (let k = 1; f.getBoundingClientRect().height > room && k > .5;) { k -= .02; f.style.zoom = k.toFixed(2); }
+    });
+  }
   const mI = (d) => +d.slice(5, 7) - 1;
-  return { build, prepare, nI, nIn };
+  return { build, prepare, fromMatrix, fit, nI, nIn };
 })(typeof CERT !== 'undefined' ? CERT : require('./cert-core.js'));
 if (typeof module !== 'undefined') module.exports = CMAG;

@@ -31,4 +31,9 @@ assert(!/undefined|NaN|null/.test(h));
 // a school with many more certificates still builds
 r = M.build(make(26, 5)); h = r.pages.join('');
 assert(r.pages.length > 21 && !/undefined|NaN/.test(h));
+// public version: the input made from cert_matrix(); no next steps, no ranking of everybody, former students only as a number
+const mx = { s: [['Testov Aziz', '11-A', null, null, null], ['Testova Dana', '10-B', null, null, null]], c: [[0, 'Tarix', 'national', NAT, 'C+', '54.2', '2029-01-01', '2026-12-01'], [1, 'Matematika', 'national', NAT, 'A', '66', '2029-01-01', '2026-12-01']], h: [['Fizika', 'national', NAT, 'B', '2025-05-01']] };
+const pb = M.build({ ...M.fromMatrix(mx), today: '2026-12-24', pub: true }); h = pb.pages.join('');
+assert.deepStrictEqual([pb.stats.T, pb.stats.N, pb.stats.all], [2, 2, 3]);
+assert(!/KELESI QÁDEMLER|pánler boyınsha<\/div>|TOLÍQ DIZIM: PÁNLER/.test(h) && h.includes('TOLÍQ DIZIM: KLASSLAR') && !/undefined|NaN/.test(h));
 console.log('cert_mag: all passed');

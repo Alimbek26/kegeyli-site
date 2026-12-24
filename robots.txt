@@ -1,5 +1,6 @@
 User-agent: *
 Allow: /
+Disallow: /certificates/sertifikatlar-esabati.pdf
 
 Sitemap: https://kegeyliqm.uz/sitemap.xml
 Sitemap: https://kegeyliqm.uz/news-sitemap.xml

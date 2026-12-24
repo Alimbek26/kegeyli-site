@@ -80,6 +80,8 @@ T = {
  "loading": L("Júklenbekte…", "Loading…", "Yuklanmoqda…", "Загрузка…"),
  "offline": L("Maǵlıwmatlardı júklew múmkin bolmadı. Internetti tekserip, betti jańalań.", "Could not load the data. Check your connection and refresh the page.", "Ma’lumotlarni yuklab bo‘lmadi. Internetni tekshirib, sahifani yangilang.", "Не удалось загрузить данные. Проверьте интернет и обновите страницу."),
  "updated": L("Portaldan jańalandı: {t}", "Updated from the portal: {t}", "Portaldan yangilandi: {t}", "Обновлено из портала: {t}"),
+ "pdf": L("Esabattı júklep alıw (PDF)", "Download the report (PDF)", "Hisobotni yuklab olish (PDF)", "Скачать отчёт (PDF)"),
+ "pdf_n": L("qaraqalpaq tilinde, {d}, {m} MB", "in Karakalpak, {d}, {m} MB", "qoraqalpoq tilida, {d}, {m} MB", "на каракалпакском языке, {d}, {m} МБ"),
  "privacy": L("Sertifikat nomerleri, fayllar hám jeke maǵlıwmatlar kórsetilmeydi.", "Certificate numbers, files and personal data are not shown.", "Sertifikat raqamlari, fayllar va shaxsiy ma’lumotlar ko‘rsatilmaydi.", "Номера сертификатов, файлы и личные данные не показываются."),
  "s_g": L("Sertifikatı bar", "Has a certificate", "Sertifikati bor", "Есть сертификат"),
  "s_b": L("Imtixanǵa jazılǵan", "Registered for the exam", "Imtihonga yozilgan", "Записан на экзамен"),
@@ -223,6 +225,7 @@ def body(i, lang, sb_url, sb_key, teachers_href, up):
     return (f'<p class="lead2">{tx["lead"]}</p>'
             f'<div class="cm-kpis" id="cm-kpis" aria-live="polite"><div class="cm-kpi skel"></div><div class="cm-kpi skel"></div><div class="cm-kpi skel"></div><div class="cm-kpi skel"></div></div>'
             f'<p class="cm-rule">{tx["rule"]} <a href="#progress">{tx["prog_go"]}</a> · <a href="{teachers_href.replace("teachers/", "")}certificates/groups/">{_CPN[i]} →</a></p>'
+            f'<p class="cm-pdf" id="cm-pdf" hidden><a class="btn" href="/{PDF}" download>{tx["pdf"]}</a> <span></span></p>'
             f'<div class="cm-classes" id="cm-classes" role="group" aria-label="{tx["byclass"]}"></div>'
             f'<div class="cm-bar" id="cm-bar">'
             f'<input id="cm-q" type="search" placeholder="{tx["q"]}" aria-label="{tx["q"]}" autocomplete="off">'
@@ -247,7 +250,11 @@ def body(i, lang, sb_url, sb_key, teachers_href, up):
             f'<script>var CMD={json.dumps(data, ensure_ascii=False, separators=(",", ":"))};</script><script>{JS}</script>')
 
 
+PDF = SUB + "sertifikatlar-esabati.pdf"   # made after the build by _src/certpdf.py; the button stays hidden when the file is not there
 JS = r"""
+(function(){var p=document.getElementById('cm-pdf');if(!p)return;fetch(p.querySelector('a').getAttribute('href'),{method:'HEAD'}).then(function(r){
+if(!r.ok||!/pdf/.test(r.headers.get('content-type')||''))return;var n=+r.headers.get('content-length')||0,d=new Date(r.headers.get('last-modified')||Date.now());
+var z=function(x){return ('0'+x).slice(-2)};p.querySelector('span').textContent=CMD.t.pdf_n.replace('{d}',z(d.getDate())+'.'+z(d.getMonth()+1)+'.'+d.getFullYear()).replace('{m}',(n/1048576).toFixed(1));p.hidden=false}).catch(function(){})})();
 (function(){
 var D=CMD,T=D.t,C=CERT,$=function(id){return document.getElementById(id)},S=[],PAGE=50,shown=PAGE,AT=null;
 var esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};

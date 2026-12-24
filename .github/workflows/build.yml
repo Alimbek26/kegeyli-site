@@ -39,6 +39,10 @@ jobs:
           restore-keys: og-
       - name: Build all pages (4 languages)
         run: python3 _src/build.py
+      - name: Certificates report as a PDF (from the portal's public data)
+        continue-on-error: true   # without the file the website only hides its download button
+        timeout-minutes: 4
+        run: python3 _src/certpdf.py
       - name: Collect the site
         run: |
           mkdir -p ../site
