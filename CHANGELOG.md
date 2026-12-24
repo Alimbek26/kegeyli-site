@@ -2,6 +2,11 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-24 (96): News post: 24 national certificates of 23 December (no SQL)
+- New post (kaa/en/uz/ru): text, numbers by subject and level, and a wall of all 24 certificates (tap to enlarge, name opens the student page). New file `_src/newscerts.py` (prefix `nc24-`), pictures `photos/news/2026-12-23-milliy-sertifikatlar/`.
+- On every picture the personal code, the certificate number and the QR code are covered. The QR code opens the original certificate, so it must stay covered too.
+- How to check: kegeyliqm.uz/news/ -> first card -> tap a certificate; switch the language.
+
 ## 2026-12-24 (95): Suggest universities (sql/187, new function uni-suggest)
 - A card "Suggest universities" on the student page (tab "University match") and on `portal/match.html` for counsellors of other schools: field of study, countries, scholarship, with a live number of fitting universities; then about 8 universities from the school's own list, sorted safety / match / reach, each with a reason. Tick and "Add to the list": they go into the tracker (or the guest's list) with the category, deadline and document list.
 - "Suggest others" leaves out what was suggested before. A university whose requirements are not fully recorded says "based on general knowledge".
