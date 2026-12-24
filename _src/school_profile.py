@@ -51,7 +51,7 @@ def data(root):
     pl = G.PLACED[last_y]
     unis = collections.Counter(G.INST[k][1] for k, f in pl)
     fields = collections.Counter(G.FIELD[f][1] for k, f in pl)
-    ncert = sum(len(c) for c in G.CERT_SUBJ[last_y])
+    ncert = sum(len(c) for c in G.cert_lists(last_y))
     ielts = sorted(r[6] for r in A.IELTS)
     sat = sorted(s["total"] for s in A.SAT)
     best_sat = max(A.SAT, key=lambda s: s["total"])

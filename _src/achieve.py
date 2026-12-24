@@ -145,6 +145,7 @@ X = {
             "Yangi natijalar qo‘shib boriladi. O‘quvchilarning ismlari faqat ularning roziligi bilan e’lon qilinadi.",
             "Новые результаты добавляются по мере поступления. Имена учеников публикуются только с их согласия."),
  # certificates
+ "c_nsub": ("{n} pán boyınsha", "in {n} subjects", "{n} ta fan bo‘yicha", "по {n} предметам"),
  "c_grow": ("Jıldan jılǵa ósiw", "Growing every year", "Yildan yilga o‘sish", "Рост из года в год"),
  "c_grow_p": ("Hár bir pitkeriwshiler klasında alınǵan milliy hám CEFR sertifikatları sanı.", "Number of national and CEFR certificates held by each graduating class.", "Har bir bitiruvchilar sinfidagi milliy va CEFR sertifikatlari soni.", "Число национальных и CEFR сертификатов у каждого выпуска."),
  "c_grads": ("{a} / {n} pitkeriwshi", "{a} of {n} graduates", "{a} / {n} bitiruvchi", "{a} из {n} выпускников"),
@@ -272,7 +273,7 @@ CEFR_LV = ["C1", "B2", "B1"]
 LVCOL = {"A+": "#a3202c", "A": "#d6452f", "B+": "#e07a1f", "B": "#f2b134", "C+": "#5aa3b8", "C": "#9cc3cf",
          "C1": "#4c1d95", "B2": "#7c3aed", "B1": "#b8a3f0"}
 SCOL = {"M": "#2a7fd1", "P": "#0b7a8f", "C": "#047857", "B": "#2f8f5b", "H": "#b45309", "G": "#2a7fd1", "L": "#d97706",
-        "E": "#7c3aed", "U": "#0b7a8f", "Q": "#d97706", "T": "#b23a48"}
+        "E": "#7c3aed", "U": "#0b7a8f", "Q": "#d97706", "T": "#b23a48", "R": "#a3202c"}
 EXAMS = (CC.TOTAL, None)   # all student certificates in the portal (certcount.py → cert_count())
 
 def _svg(p, s=22):
@@ -281,7 +282,7 @@ def _svg(p, s=22):
 def _data():
     lv = collections.Counter(); bys = collections.defaultdict(collections.Counter); per = []
     for y, _ in G.YEARS:
-        L = G.CERT_SUBJ.get(y, []); n = 0
+        L = G.cert_lists(y); n = 0
         for g in L:
             for x in g:
                 if x:
@@ -500,7 +501,7 @@ def certificates(i, href):
             f'<div><b>{BEST}</b><span>{X["c_best"][i]}</span></div></div>')
     nst = NC.stats()
     ncb = (f'<a class="card satprev satban ncban" href="{href(NC.SUB)}"><div class="sph"><span class="acbi" style="--ac:#a3202c">{_svg(ICON[NC.SUB][0], 26)}</span>'
-           f'<div><h3>{NC.NAME[i]}</h3><p>{NC.X["prof_p"][i].format(s=", ".join(NC.SUBJ[k][i] for k in NC.SUBJ if any(c["subj"] == k for c in NC.CERTS)), n=nst["n"], t=nst["top"])}</p></div><span class="acgo2">→</span></div></a>') if nst else ""
+           f'<div><h3>{NC.NAME[i]}: {X["c_nsub"][i].format(n=len({c["subj"] for c in NC.CERTS}))}</h3><p>{NC.X["prof_p"][i].format(s=", ".join(NC.SUBJ[k][i] for k in NC.SUBJ if any(c["subj"] == k for c in NC.CERTS)), n=nst["n"], t=nst["top"])}</p></div><span class="acgo2">→</span></div></a>') if nst else ""
     return (f'{tabs("achievements/certificates/", i, href)}{tiles}{ncb}<div class="prevs">{sat_preview(i, href)}{ielts_preview(i, href)}</div>'
             f'<div class="card acgrow"><h2>{X["c_grow"][i]}</h2><p>{X["c_grow_p"][i]}</p><div class="acgbars">{grow}</div>'
             f'<p class="acex"><b>{EXAMS[0]}</b> {X["hl_ex"][i].format(p=EXAMS[1])}</p></div>'

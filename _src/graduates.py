@@ -96,7 +96,7 @@ CERTS = {
  "2022/2023": dict(with_=0, top=0, ielts=0, sat=0),
  "2023/2024": dict(with_=7, top=0, ielts=1, sat=0),
  "2024/2025": dict(with_=28, top=5, ielts=5, sat=2),
- "2025/2026": dict(with_=53, top=8, ielts=4, sat=2),
+ "2025/2026": dict(with_=53, top=8, ielts=5, sat=2),
 }
 BEST_SAT = 1310
 
@@ -268,13 +268,21 @@ def roster(y):
 
 # National certificates per graduate (subject code:level), same order as PLACED. 2022/2023 graduates had none.
 # M maths, P physics, C chemistry, B biology, H history, G geography, L native language & literature,
-# E English (CEFR), U Uzbek, Q Karakalpak, T Turkish (CEFR)
+# E English (CEFR), U Uzbek, Q Karakalpak, T Turkish (CEFR), R Russian. One result per subject: the best one, if a test was taken again
 _C = lambda s: [x.split(";") if x else [] for x in s.split("|")]
 CERT_SUBJ = {
  "2022/2023": [[] for _ in range(14)],
  "2023/2024": _C("|||E:B2||E:B1||||||M:B|E:B2||E:B2||||||||||||E:B2||||".replace("||||", "||||")),
- "2024/2025": _C("M:C+;P:C+|M:B|M:B;E:B1|E:B2;U:C+|C:C+;B:A|B:C|E:B2;U:B|H:B+|E:B2;Q:C+|M:A+;P:B|E:B1||P:C+;M:C+|H:C;G:C|E:B2;U:B|E:B2;H:A+|C:C;B:C|Q:C+;B:C+|E:B2|C:C+|||M:B;P:C+||||M:A;E:B2|E:B2;U:B|E:B2;M:C|E:B1||||E:B2;Q:A|E:B1||Q:B||M:B;P:C"),
- "2025/2026": _C("M:B;T:B2|M:C+;P:C+|L:C|B:C+;H:B|C:C+;B:C+;L:B;H:C|C:C+;B:B;L:C|M:C+;H:A;E:B2|C:C;B:B+|M:C;L:A;H:C|M:C+;E:B2|M:C;E:B1|M:A;P:A;H:C+|M:C+;T:B2|M:C;L:C+;E:B2|L:B+;E:B2|E:B1|M:B;P:C+|C:C+;B:B+;L:B+;H:A|L:C;H:C;E:B1|L:B;E:B2|L:B;H:A+;E:B1|H:C;E:B1|M:B;L:B+;H:C+;E:B2|E:B2|M:B;T:B1|E:B1|H:C;L:B|M:B+;P:C+|L:C+|C:B;B:C+|M:C+|L:B;H:C+||M:B;E:B2||L:C+;H:B|M:C+;E:B1|B:C;L:C+;H:C|C:C+;B:B;L:C+;H:C|L:B+;H:B;E:B2|L:B;H:C;E:B2||E:B2|M:C;L:B;H:C+|C:A;B:B+;L:B;H:C+|M:B;L:C+;T:B2|M:A+;P:A;L:B+;H:B|B:C;L:C+|M:C+;E:B1|M:B;H:B;L:A+|L:B;H:C+;E:B2|M:B|L:C;H:C"),
+ "2024/2025": _C("M:C+;P:C+|M:B;E:B2|M:B;E:B1|E:B2;U:C+|C:C+;B:A|B:C|E:B2;U:B|H:B+|E:B2;Q:C+|M:A+;P:B|E:B1||P:C+;M:C+|H:C;G:C|E:B2;U:B|E:B2;H:A+|C:C;B:C|Q:C+;B:C+|E:B2|C:C+|||M:B;P:C+||||M:A;E:B2|E:B2;U:B|E:B2;M:C|E:B1||||E:B2;Q:A|E:B1||Q:B||M:B;P:C"),
+ "2025/2026": _C("M:B;T:B2|M:C+;P:C+|L:C|B:C+;H:B;R:C|C:C+;B:B+;L:B;H:C|C:C+;B:B;L:C|M:C+;H:A;E:B2|C:C;B:B+|M:C;L:A;H:C|M:C+;E:B2|M:C;E:B1|M:A;P:A;H:C+|M:C+;T:B2|M:C;L:C+;E:B2|L:B+;E:B2|E:B1|M:B;P:C+|C:C+;B:B+;L:B+;H:A|L:B;H:C;E:B1|L:B;E:B2|L:B;H:A+;E:B1|H:C;E:B1|M:B;L:B+;H:C+;E:B2|E:B2|M:B;T:B1|E:B1|H:C;L:B|M:B+;P:C+|L:C+|C:B;B:C+;L:B+|M:C+|L:B;H:C+||M:B;E:B2||L:C+;H:B|M:C+;E:B1|B:C;L:C+;H:C|C:C+;B:B;L:C+;H:C|L:B+;H:B;E:B2|L:B;H:C;E:B2||E:B2;L:B+|M:C;L:B;H:C+|C:A;B:B+;L:B;H:C+|M:B;L:C+;T:B2|M:A+;P:A;L:B+;H:B|B:C;L:C+|M:C+;E:B1|M:B;H:B;L:A+|L:B;H:C+;E:B2|M:B|L:C;H:C"),
 }
 _C23 = ["", "", "", "E:B2", "", "E:B1", "", "", "", "", "M:B", "E:B2", "", "E:B2", "", "", "", "", "", "", "", "", "", "", "E:B2", "", "", "", "", "", ""]
 CERT_SUBJ["2023/2024"] = [x.split(";") if x else [] for x in _C23]
+
+# Certificates of the graduates in UNPLACED (they have no place in PLACED / NAMES / CERT_SUBJ, but their results count too)
+CERT_UNPLACED = {
+ "2025/2026": {"Абеков Рашид Балтабай улы": ["M:C+"], "Балғабаева Нурзада Дарябай қызы": ["C:C", "B:C", "L:B"], "Далибаева Зийба Рүстем қызы": ["L:C+"]},
+}
+def cert_lists(y):
+    """Certificates of every graduate of the year, one list per graduate, also those not listed at a university."""
+    return CERT_SUBJ.get(y, []) + list(CERT_UNPLACED.get(y, {}).values())

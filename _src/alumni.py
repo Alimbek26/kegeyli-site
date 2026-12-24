@@ -33,7 +33,7 @@ _SEC = {(y, n): (sec, d.get("head")) for y, secs in getattr(G, "SECTIONS", {}).i
 
 PEOPLE = []
 for _y, _n in G.YEARS:
-    _cert = {n: c for n, c in zip(G.NAMES[_y], G.CERT_SUBJ[_y])}
+    _cert = {n: c for n, c in zip(G.NAMES[_y], G.CERT_SUBJ[_y])} | G.CERT_UNPLACED.get(_y, {})
     for _cy, _pl in G.roster(_y):
         _st = _STORY.get(_cy)
         PEOPLE.append({"cy": _cy, "y": _y, "year": _yr(_y), "inst": (_st or {}).get("inst") or (_pl[0] if _pl else None),
@@ -66,7 +66,8 @@ SUBJ = {"M": ("Matematika", "Mathematics", "Matematika", "Математика")
         "H": ("Tariyx", "History", "Tarix", "История"), "G": ("Geografiya", "Geography", "Geografiya", "География"),
         "L": ("Ana tili hám ádebiyat", "Native language and literature", "Ona tili va adabiyot", "Родной язык и литература"),
         "E": ("Inglis tili", "English", "Ingliz tili", "Английский язык"), "U": ("Ózbek tili", "Uzbek language", "O‘zbek tili", "Узбекский язык"),
-        "Q": ("Qaraqalpaq tili", "Karakalpak language", "Qoraqalpoq tili", "Каракалпакский язык"), "T": ("Túrk tili", "Turkish", "Turk tili", "Турецкий язык")}
+        "Q": ("Qaraqalpaq tili", "Karakalpak language", "Qoraqalpoq tili", "Каракалпакский язык"), "T": ("Túrk tili", "Turkish", "Turk tili", "Турецкий язык"),
+        "R": ("Rus tili hám ádebiyatı", "Russian language and literature", "Rus tili va adabiyoti", "Русский язык и литература")}
 CEFR = {"E", "T"}
 
 def _lvl_col(lv):

@@ -2,6 +2,12 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-24 (102): Graduates' certificate numbers corrected (no SQL)
+- Compared with the portal after today's import: graduates hold 180 certificates (was 171): 2025/26 126 (was 118), 2024/25 48 (was 47); 11 graduates took IELTS (was 10). One certificate per subject is counted for each graduate, the best one.
+- Three graduates of 2026 who are not in the list of university places now have their certificates too (`CERT_UNPLACED` and `cert_lists()` in `_src/graduates.py`), also on their own pages. Russian is a subject there now (code `R`).
+- The box "National certificates" on achievements/certificates/ says "in 7 subjects": it lists only the certificates shown on achievements/national/.
+- How to check: kegeyliqm.uz/achievements/certificates/ -> first number 180, last column 126.
+
 ## 2026-12-24 (101): The certificate post now has 25 certificates (no SQL)
 - Xabibullaev Ulasbek (10-A, mathematics, C) added to the post of 23 December; title, text, numbers and cover picture say 25 (21 in mathematics).
 - The address of the post stays the same (`slug` in `_src/newscerts.py`, read by `slug()` in `_src/news.py`), so shared links and comments keep working.
