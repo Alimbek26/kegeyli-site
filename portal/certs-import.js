@@ -29,8 +29,8 @@ function lev(a, b) {
 const sim = (a, b) => 1 - lev(a, b) / Math.max(a.length, b.length, 1);
 // best students for "Surname Given" (order may be either way)
 function matchStudent(fam, giv) {
-  const want = nameKey(fam + ' ' + giv), alt = nameKey(giv + ' ' + fam);
-  return IM.stu.map(s => { const k = s.key; return { s, sc: Math.max(sim(k, want), sim(k, alt), (k.startsWith(nameKey(fam)) && k.includes(nameKey(giv).slice(0, 4))) ? .9 : 0) }; })
+  const want = nameKey(fam + ' ' + giv), alt = nameKey(giv + ' ' + fam), two = (k) => k.split(' ').slice(0, 2).join(' ');   // two: many graduates are stored with the father's name
+  return IM.stu.map(s => { const k = s.key; return { s, sc: Math.max(sim(k, want), sim(k, alt), sim(two(k), two(want)), sim(two(k), two(alt)), (k.startsWith(nameKey(fam)) && k.includes(nameKey(giv).slice(0, 4))) ? .9 : 0) }; })
     .sort((a, b) => b.sc - a.sc).slice(0, 5);
 }
 
@@ -47,6 +47,7 @@ function subjectOf(raw) {
   if (/^biol/.test(k)) return 'Biologiya';
   if (/^geog/.test(k)) return 'Geografiya';
   if (/^ingl|^engl/.test(k)) return 'Ingliz tili';
+  if (/^turk/.test(k)) return 'Turk tili';
   return s;
 }
 const dmy = (s) => { const m = /(\d{2})[.\/-](\d{2})[.\/-](\d{4})/.exec(s || ''); return m ? `${m[3]}-${m[2]}-${m[1]}` : ''; };
@@ -64,7 +65,19 @@ async function pdfText(bytes) {
   }
   return out.join('\n').replace(/[ \t]+/g, ' ');
 }
+// foreign-language certificate: its labels are a picture, the text has only the values (number, ID, surname, name, father's name, "INGLIZ TILI B2", scores, dates)
+function parseLang(txt) {
+  const m = /^\s*(\d{2}[A-Z]{3}\d{7}[A-Z]{2})\n[A-Z]{2} ?\d{7}\n([^\n\d]+)\n([^\n\d]+)\n(?:[^\n\d]+\n)?([^\n\d]+? TILI) (A1|A2|B1|B2|C1|C2)\b([\s\S]*)/.exec(txt);
+  if (!m) return null;
+  const dates = (m[6].match(/\d{2}\.\d{2}\.\d{4}/g) || []).map(dmy).sort();
+  const n = (m[6].split(/\d{2}\.\d{2}\.\d{4}/)[0].match(/\d{1,2}/g) || []).map(Number), sum = n.reduce((a, b) => a + b, 0);
+  // five scores: the overall one is the average of the other four
+  const all = n.length === 5 ? n.slice(0, 3).sort((a, b) => Math.abs((sum - a) / 4 - a) - Math.abs((sum - b) / 4 - b))[0] : null;
+  return { kind: 'lang', number: m[1], fam: m[2].trim(), giv: m[3].trim(), subject: subjectOf(m[4]), level: m[5], result: all && Math.abs((sum - all) / 4 - all) <= 1 ? String(all) : '',
+    from: dates[0] || '', to: dates[1] || addYears(dates[0], 2) };
+}
 function parseCert(txt) {
+  const lang = parseLang(txt); if (lang) return lang;
   const g = (re) => { const m = re.exec(txt); return m ? m[1].trim() : ''; };
   const r = { fam: g(/Familiyasi:?\s*([^\n]+?)(?:\s{2,}|\n|$)/i), giv: g(/Ismi:?\s*([^\n]+?)(?:\s{2,}|\n|$)/i), number: g(/Sertifikat raqami:?\s*([A-Z]{2}\d{2}\s*\d+)/i).replace(/\s+/, ' '),
     from: dmy(g(/Berilgan sanasi:?\s*([\d.]+)/i)), to: dmy(g(/Amal qilish muddati:?\s*([\d.]+)/i)) };
@@ -88,20 +101,20 @@ function parseCert(txt) {
       note: math || rw ? `Math ${math || '?'}, Reading and Writing ${rw || '?'}${pct ? ` (total ${pct}th percentile)` : ''}` : '' });
   } else {
     Object.assign(r, { kind: 'nat', subject: subjectOf(g(/Umumta\S{0,2}lim fani:\s*([^\n]+?)(?:\s{2,}|\n|$)/)),
-      level: g(/Sertifikat darajasi:?\s*(A\+|A|B\+|B|C\+|C)(?:\s|$)/i), result: g(/to[‘'ʻ’]?plagan bali:?\s*([\d.]+)/i) });
+      level: g(/Sertifikat darajasi:?\s*(A\+|A|B\+|B|C\+|C)(?:\s|$)/i), result: g(/to[‘'ʻ’]?plan?gan bali:?\s*([\d.]+)/i) });
   }
   if (!r.to) r.to = addYears(r.from, r.kind === 'nat' ? 3 : r.kind === 'sat' ? 0 : 2);   // SAT: no end date, as in the SAT form
   return r;
 }
 
-// scanned certificates have no text: then the file name is read, "2025-05-20 - National certificate Maths B+ - Surname Name.pdf" (also "CEFR English B2", "IELTS 6.5")
-const FN_SUBJ = { maths: 'Matematika', physics: 'Fizika', chemistry: 'Kimyo', biology: 'Biologiya', history: 'Tarix', geography: 'Geografiya', english: 'Ingliz tili', uzbek: 'Ona tili va adabiyot (O‘zb)', karakalpak: 'Qoraqalpoq tili va adabiyoti', russian: 'Rus tili va adabiyoti (rus)' };
+// scanned certificates have no text: then the file name is read, "2025-05-20 - National certificate Maths B+ - Surname Name.pdf" (also "CEFR English B2", "IELTS 6.5"; a score may follow the level)
+const FN_SUBJ = { maths: 'Matematika', physics: 'Fizika', chemistry: 'Kimyo', biology: 'Biologiya', history: 'Tarix', geography: 'Geografiya', english: 'Ingliz tili', uzbek: 'Ona tili va adabiyot (O‘zb)', karakalpak: 'Qoraqalpoq tili va adabiyoti', russian: 'Rus tili va adabiyoti (rus)', turkish: 'Turk tili' };
 function parseName(fname) {
-  const m = /^(?:(\d{4}-\d{2}-\d{2}) - )?(National certificate|CEFR|IELTS)(?: ([A-Z][a-z]+))?(?: (A\+|B\+|C\+|[ABC][12]?|\d(?:\.\d)?))? - (.+?)(?: \(\d+\))?\.pdf$/.exec(String(fname || '').normalize('NFC'));
+  const m = /^(?:(\d{4}-\d{2}-\d{2}) - )?(National certificate|CEFR|IELTS)(?: ([A-Z][a-z]+))?(?: (A\+|B\+|C\+|[ABC][12]?|\d(?:\.\d)?))?(?: (\d{2}(?:\.\d+)?))? - (.+?)(?: \(\d+\))?\.pdf$/.exec(String(fname || '').normalize('NFC'));
   if (!m) return null;
-  const kind = m[2] === 'IELTS' ? 'ielts' : m[2] === 'CEFR' ? 'lang' : 'nat', nm = m[5].trim().split(/\s+/), v = m[4] || '', b = parseFloat(v);
+  const kind = m[2] === 'IELTS' ? 'ielts' : m[2] === 'CEFR' ? 'lang' : 'nat', nm = m[6].trim().split(/\s+/), v = m[4] || '', b = parseFloat(v);
   const r = { kind, subject: kind === 'ielts' ? 'Ingliz tili' : FN_SUBJ[(m[3] || '').toLowerCase()] || '', from: m[1] || '', fam: nm[0], giv: nm.slice(1).join(' '), number: '',
-    level: kind === 'ielts' ? (b >= 8.5 ? 'C2' : b >= 7 ? 'C1' : b >= 5.5 ? 'B2' : b >= 4 ? 'B1' : '') : v, result: kind === 'ielts' && isFinite(b) ? v : '' };
+    level: kind === 'ielts' ? (b >= 8.5 ? 'C2' : b >= 7 ? 'C1' : b >= 5.5 ? 'B2' : b >= 4 ? 'B1' : '') : v, result: kind === 'ielts' ? (isFinite(b) ? v : '') : m[5] || '' };
   r.to = addYears(r.from, kind === 'nat' ? 3 : 2);
   return r;
 }

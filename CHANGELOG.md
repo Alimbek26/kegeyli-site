@@ -2,6 +2,11 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-24 (100): Import tab reads language certificates better (no SQL)
+- CEFR certificates (English, Turkish) whose labels are only a picture are now read in full: number, name, level, overall score, dates (`parseLang` in `portal/certs-import.js`). Before, these had to be typed by hand.
+- National certificates of 2024 ("to'plangan bali") give their score too, and graduates stored with their father's name are found.
+- How to check: Certificate tracker, Import, drop a CEFR certificate: all columns are filled in. Test `portal/tests/ui/check_certs.py`.
+
 ## 2026-12-24 (99): Import tab takes graduates' certificates (no SQL)
 - Certificate tracker, tab "Import" (`portal/certs-import.js`): administrators can now add certificates of graduates and students who left; class teachers still see their own class only.
 - An old record with only a subject and a level takes the PDF when both agree (IELTS and CEFR are kept apart), so no doubles are made.

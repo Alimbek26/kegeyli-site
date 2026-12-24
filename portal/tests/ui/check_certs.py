@@ -406,6 +406,9 @@ with sync_playwright() as pw:
         id('2025-05-20 - National certificate History A+ - Testov Pitkergen.pdf'), id('2025-05-20 - National certificate Maths A - Testov Pitkergen.pdf'),
         (matchStudent('TESTOV', 'PITKERGEN')[0] || {}).sc, parseName('scan001.pdf')]; }''')
     need(got == [1, 2, 3, None, None, 1, None], f'import: a graduate\'s PDF goes to the right old row, others stay new {got}')
+    lang = p.evaluate('''() => { const r = parseCert('26ABC1234567XY\\nAA 1234567\\nTESTOVA\\nAZIZA\\nTESTOV QIZI\\nINGLIZ TILI B2\\n58 52 61\\n48 40\\n15.04.2028 16.04.2026\\nX.TESTOV');
+      return [r.kind, r.fam, r.giv, r.subject, r.level, r.result, r.from, r.to, parseName('2025-06-04 - National certificate Maths C+ 51.18 - Testov Aziz.pdf').result]; }''')
+    need(lang == ['lang', 'TESTOVA', 'AZIZA', 'Ingliz tili', 'B2', '52', '2026-04-16', '2028-04-15', '51.18'], f'import: a language certificate without labels is read {lang}')
     need(not errs, f'import: no JavaScript errors {errs[:2]}')
     ctx.close()
     br.close()
