@@ -172,12 +172,12 @@ X = {
 SHOW_NAMES = True
 SAT = [
  dict(name="Dawitbek Arislanbaev", date="2026-11-07", total=1440, pct="95", rw=670, rwp="88", m=770, mp="97", dom=(5, 7, 7, 7, 7, 7, 7, 7)),
+ dict(name="Xurliman Paraxatova", date="2026-12-05", total=1320, pct="87", rw=550, rwp="59", m=770, mp="97", dom=(6, 3, 4, 5, 7, 7, 7, 6)),
  dict(name="Gulbanu Ubaydullaeva", date="2025-09-13", total=1310, pct="87", rw=550, rwp="61", m=760, mp="96", dom=(4, 3, 5, 5, 7, 7, 7, 7)),
  dict(name="Sag‘inbay To‘rebaev", date="2025-03-08", total=1270, pct="84", rw=470, rwp="35", m=800, mp=">99", dom=(3, 2, 4, 2, 7, 7, 7, 7)),
  dict(name="Ayjamal Abdullaeva", date="2024-12-07", total=1100, pct="63", rw=410, rwp="17", m=690, mp="90", dom=(3, 2, 4, 1, 7, 7, 4, 5)),
  dict(name="Gulnura Jalgasbaeva", date="2025-10-04", total=1040, pct="54", rw=370, rwp="9", m=670, mp="88", dom=(3, 1, 3, 1, 5, 7, 7, 7)),
  dict(name="Ulasbek Xabibullaev", date="2026-03-14", total=990, pct="47", rw=380, rwp="11", m=610, mp="79", dom=(3, 1, 2, 1, 7, 5, 5, 4)),
- dict(name="Xurliman Paraxatova", date="2025-06-07", total=970, pct="43", rw=360, rwp="6", m=610, mp="79", dom=(1, 1, 3, 2, 6, 6, 4, 5)),
 ]
 SAT_AVG = 1037   # 3-year average of all testers (College Board)
 if CL.ROWS:   # results come from the portal; the lines above add the sections of each result

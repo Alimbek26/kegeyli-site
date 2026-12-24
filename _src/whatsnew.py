@@ -20,6 +20,12 @@ DESC = L("Mektep saytındaǵı eń sońǵı jańalıqlar: jańa betler, jańalı
 
 # (date, link sub ("#search" opens the search), title x4, text x4)
 UPDATES = [
+ ("2026-12-24", "#hall",
+  L("Bas bette «Dańq zalı»", "Hall of Fame on the home page", "Bosh sahifada «Shon-sharaf zali»", "«Зал славы» на главной странице"),
+  L("Eń joqarı SAT hám IELTS nátiyjeleri, hár bir pán boyınsha eń jaqsı milliy sertifikat.",
+    "The best SAT and IELTS results and the top national certificate in each subject.",
+    "Eng yuqori SAT va IELTS natijalari, har bir fan bo‘yicha eng yaxshi milliy sertifikat.",
+    "Лучшие результаты SAT и IELTS и лучший национальный сертификат по каждому предмету.")),
  ("2026-12-23", "counseling/",
   L("Basqa mekteplerdiń másláhátshileri ushın universitetlerdi saralaw", "University match for counsellors of other schools", "Boshqa maktablar maslahatchilari uchun universitetlarni saralash", "Подбор университетов для консультантов других школ"),
   L("Basqa mekteptiń másláhátshisi endi akkaunt ashıp, óz oqıwshılarınıń universitetler dizimin saralay aladı. Hár bir akkauntti biz tastıyıqlaymız.",

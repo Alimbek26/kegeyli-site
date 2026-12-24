@@ -2,12 +2,26 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
-## 2026-12-24 (104): Warnings before a certificate is imported (no SQL)
+## 2026-12-24 (106): The teacher who prepared the student, on each certificate (SQL 189; not live yet)
+- **Portal**: every certificate can name one of our teachers, or another person (typed, seen only in the portal). Certificates → Import has a "Prepared by" column with a suggestion; the new tab **Teachers** lists the older certificates.
+- **Suggestions are never saved by themselves.** They come from the PIIMA journal (the teacher whose journal has the student's own marks this school year) and from the preparation groups, and only for certificates issued from 45 days after the school year began. Older certificates and graduates stay empty until a person chooses.
+- **Website**: a confirmed name shows as "Prepared by" on student and graduate pages, in the certificates table and in the certificate search. A list with a number on each teacher's own page is ready but switched off (`TEACHER_COUNTS` in `_src/certlive.py`).
+- **To switch on**: run `portal/sql/189-cert-teachers.sql` in the Supabase SQL Editor (after 188). It fills in no names. Until then the tab says it is not switched on.
+- **How to check**: Certificates → Teachers → "Suggested", confirm one name, rebuild the website, open that student's page.
+
+## 2026-12-24 (105): Warnings before a certificate is imported (no SQL)
 - Certificate tracker, tab "Import" (`warnsOf` in `portal/certs-import.js`): a row waits, with the reason under it, when the same certificate is twice in the list, is already in the portal, has a number that belongs to another student, or may be an old record without a PDF; when another student has a very similar name; and when the name in the PDF is not the chosen student or not the name in the file name. "It is right, import it" lets the row through: a warning, never a block.
 - A repeat test on another date is only a note and is imported as before.
 - The portal is read again for every batch and once more before saving. Before, a page left open used old data and made a second record.
 - Tab "Data check": new lines "Graduates and former students: no PDF" (administrators) and "IELTS expiring within 90 days" (other certificates stay at 30 days).
 - How to check: Certificate tracker, Import, drop one PDF twice: the second row says "This certificate is twice in this list". Test `portal/tests/ui/check_certs.py`.
+
+## 2026-12-24 (104): Hall of Fame on the home page (no SQL)
+- New section under the achievements: the three best SAT and IELTS results, and the best national certificate (A or A+) in each subject, in 4 languages. Equal results share a place.
+- `_src/hall.py` (prefix `hof-`) works it out at every build (every push and nightly 00:05) from the portal certificates (`certlive.ROWS`), the same rows as achievements/certificates/.
+- Records without a score or a date (they have no PDF) and national certificates whose score does not fit the level are left out. Only name, class or graduation year, and result are shown.
+- The SAT page has the details of the 1320 result (5 December 2026) in place of the same student's older 970.
+- How to check: kegeyliqm.uz -> below "Achievements", in each language; the top three agree with kegeyliqm.uz/achievements/certificates/.
 
 ## 2026-12-24 (103): Every certificate number and list comes from the portal (SQL 188)
 - `_src/certlive.py` reads `cert_public()` (`portal/sql/188-cert-public.sql`) at every build. From these rows come: the graduates' numbers (achievements/, achievements/certificates/, graduates/, school profile), achievements/national/ (now every student's best certificate in each of 11 subjects, before 124 typed by hand), SAT and IELTS lists, the SAT and IELTS club pages, subject teachers' pages, and the certificates on students' and graduates' pages. The lists in the source stay for the parts of a result (test, written work, sections), which the portal does not have, and as a spare when the portal can't be reached.
