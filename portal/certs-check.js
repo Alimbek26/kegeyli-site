@@ -3,19 +3,21 @@
 
 let CC = null;
 async function ccLoad() {
-  const [st, pl, ce, tr, gr, gm, te] = await Promise.all([
+  const [st, pl, ce, tr, gr, gm, te, lf] = await Promise.all([
     fetchAll(() => sb.from('students').select('id, full_name, current_class_id').eq('status', 'studying').order('id')),
     fetchAll(() => sb.from('cert_plans').select('student_id, block1, block2').order('student_id')),
-    fetchAll(() => sb.from('student_exam_certificates').select('id, student_id, subject, level, valid_from, valid_to, file_id, file_key, eduerp_id, cert_number').order('id')),
+    fetchAll(() => sb.from('student_exam_certificates').select('id, student_id, cert_type, subject, level, result, valid_from, valid_to, file_id, file_key, eduerp_id, cert_number').order('id')),
     fetchAll(() => sb.from('cert_tracks').select('student_id, subject, status, exam_date, teacher_slug').order('student_id')),
     sb.from('cert_groups').select('*').order('title'),
     fetchAll(() => sb.from('cert_group_members').select('group_id, student_id').order('group_id')),
-    sb.from('teachers').select('slug, full_name, profile_id').order('full_name')
+    sb.from('teachers').select('slug, full_name, profile_id').order('full_name'),
+    ADMIN ? fetchAll(() => sb.from('students').select('id, full_name').in('status', ['graduated', 'transferred']).order('id')) : { data: [] }
   ]);
-  const err = st.error || pl.error || ce.error || tr.error || gr.error;
+  const err = st.error || pl.error || ce.error || tr.error || gr.error || lf.error;
   if (err) throw err;
   const stu = {}; (st.data || []).forEach(s => { stu[s.id] = { ...s, cls: (CLSBY[s.current_class_id] || {}).name || '', grade: (CLSBY[s.current_class_id] || {}).grade || 0 }; });
-  CC = { stu, plans: pl.data || [], certs: (ce.data || []).filter(c => stu[c.student_id]), tracks: (tr.data || []).filter(x => stu[x.student_id]),
+  const left = {}; (lf.data || []).forEach(s => { left[s.id] = s; });
+  CC = { stu, left, leftNoFile: (ce.data || []).filter(c => left[c.student_id] && !c.file_id && !c.file_key), plans: pl.data || [], certs: (ce.data || []).filter(c => stu[c.student_id]), tracks: (tr.data || []).filter(x => stu[x.student_id]),
     groups: gr.data || [], mem: gm.data || [], teachers: te.data || [] };
   return CC;
 }
@@ -35,12 +37,16 @@ function ccChecks() {
   // 3. certificates without a file
   const nofile = certs.filter(c => !c.file_id && !c.file_key);
   out.push({ id: 'nofile', sev: 'mid', ic: 'file', items: nofile.map(c => ({ t: nmS(c.student_id), s: [c.subject, c.level, fmtD(c.valid_from)].filter(Boolean).join(' · '), act: 'cls', v: S(c.student_id).current_class_id })) });
+  if (ADMIN) out.push({ id: 'nofileleft', sev: 'mid', ic: 'file', items: CC.leftNoFile.map(c => ({ t: CC.left[c.student_id].full_name, s: [c.subject, c.level, fmtD(c.valid_from)].filter(Boolean).join(' · '), act: 'stu', v: c.student_id })) });
   // 4. possible duplicates
   const seen = {}, dup = [];
   certs.forEach(c => { const k = c.student_id + '|' + (c.subject || '').slice(0, 5).toLowerCase() + '|' + c.valid_from; if (seen[k]) dup.push(c); else seen[k] = c; });
   out.push({ id: 'dup', sev: 'mid', ic: 'paste', items: dup.map(c => ({ t: nmS(c.student_id), s: [c.subject, c.level, fmtD(c.valid_from)].filter(Boolean).join(' · '), act: 'cls', v: S(c.student_id).current_class_id })) });
-  // 5. expiring within 30 days
-  const exp = certs.filter(c => c.valid_to && c.valid_to >= today && c.valid_to <= soon);
+  // 5. expiring within 30 days; IELTS earlier (90 days), a retake must be booked and paid. No end date written: two years after the test
+  const ielts = (c) => /ielts/i.test(c.cert_type || ''), end = (c) => c.valid_to || addYears(c.valid_from, 2), soonI = localDay(90);
+  const exI = certs.filter(c => ielts(c) && end(c) >= today && end(c) <= soonI);
+  out.push({ id: 'ielts', sev: 'mid', ic: 'clock', items: exI.map(c => ({ t: nmS(c.student_id), s: ['IELTS ' + (c.result || c.level || ''), fmtD(end(c))].join(' · '), act: 'cls', v: S(c.student_id).current_class_id })) });
+  const exp = certs.filter(c => !ielts(c) && c.valid_to && c.valid_to >= today && c.valid_to <= soon);
   out.push({ id: 'expiring', sev: 'mid', ic: 'clock', items: exp.map(c => ({ t: nmS(c.student_id), s: [c.subject, c.level].filter(Boolean).join(' · ') + ' · ' + fmtD(c.valid_to), act: 'cls', v: S(c.student_id).current_class_id })) });
   // 6. groups missing a time, a place or a teacher; groups with nobody
   const cnt = {}; mem.forEach(m => { cnt[m.group_id] = (cnt[m.group_id] || 0) + 1; });
@@ -74,6 +80,7 @@ async function checkView(quiet) {
       const v = b.dataset.v, a = b.dataset.act;
       if (a === 'cls') { showTab('s'); FL.flags.clear(); if (b.dataset.f) FL.flags.add(b.dataset.f); openClass(+v); }
       else if (a === 'grp') { showTab('g'); setTimeout(() => { const g = GRP.find(x => x.id === +v); if (g && canEditGroup(g)) groupEditor(g); else document.querySelector(`[data-g="${v}"]`)?.scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 600); }
+      else if (a === 'stu') location.href = 'student.html?id=' + encodeURIComponent(v);
       else if (a === 'admin') location.href = 'teacher.html?s=' + encodeURIComponent(v);
     };
   });
