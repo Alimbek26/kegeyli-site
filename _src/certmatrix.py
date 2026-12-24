@@ -102,6 +102,7 @@ T = {
  "res": L("Nátiyje", "Score", "Natija", "Результат"),
  "valid": L("{d} shekem jaramlı", "Valid until {d}", "{d} gacha amal qiladi", "Действует до {d}"),
  "exp": L("Múddeti ótken: {d}", "Expired: {d}", "Muddati o‘tgan: {d}", "Срок истёк: {d}"),
+ "prep": L("Tayarlaǵan muǵallim", "Prepared by", "Tayyorlagan o‘qituvchi", "Подготовил(а)"),
  "helped": L("Járdem bergen muǵallim", "Teacher who helped", "Yordam bergan o‘qituvchi", "Помог учитель"),
  "resp": L("Juwapker muǵallim", "Responsible teacher", "Mas’ul o‘qituvchi", "Ответственный учитель"),
  "notrec": L("Ele kiritilmegen", "Not recorded yet", "Hali kiritilmagan", "Пока не указан"),
@@ -184,6 +185,11 @@ def _teacher_index():
                 ph = os.path.exists(os.path.join(ROOT, "photos", "teachers", sl + ".jpg"))
                 names[sl] = [[TP.name(j, l) for l in ORDER], ph]
         dflt[c] = per
+    import teachers as TE
+    for j in range(len(TE.TEACHERS)):   # a certificate may name any teacher (sql/189), also one without lessons in these subjects
+        sl = slug(j)
+        if sl not in names:
+            names[sl] = [[TP.name(j, l) for l in ORDER], os.path.exists(os.path.join(ROOT, "photos", "teachers", sl + ".jpg"))]
     return list(CP.CLASSES), dflt, names
 
 
@@ -357,13 +363,13 @@ function open(i,k){
   var cs=(s.certs[k]||[]).slice().sort(function(a,b){return String(b.valid_to).localeCompare(String(a.valid_to))});
   h+=cs.map(function(c){var ok=C.valid(c,now),kd=C.kind(c);
     return '<div class="cm-cert'+(ok?'':' ex')+'"><div><small>'+esc(T[kd])+'</small><b>'+esc(C.label(c))+(kd==='ielts'&&c.level?' · '+esc(c.level):'')+'</b></div>'+
-      '<div class="cm-cr">'+(kd==='nat'&&c.result?'<span>'+esc(T.res)+': <b>'+esc(c.result)+'</b></span>':'')+(c.valid_to?'<span>'+esc(fill(ok?T.valid:T.exp,{d:fmtD(c.valid_to)}))+'</span>':'')+'</div></div>'}).join('');
+      '<div class="cm-cr">'+(kd==='nat'&&c.result?'<span>'+esc(T.res)+': <b>'+esc(c.result)+'</b></span>':'')+(c.valid_to?'<span>'+esc(fill(ok?T.valid:T.exp,{d:fmtD(c.valid_to)}))+'</span>':'')+(c.teacher&&D.tn[c.teacher]?'<span>'+esc(T.prep)+': <b>'+esc(tname(c.teacher))+'</b></span>':'')+'</div></div>'}).join('');
   if(st==='b'&&tr.exam_date)h+='<div class="cm-row"><span>'+esc(T.exam)+'</span><b>'+esc(fmtD(tr.exam_date))+'</b></div>';
   if(st==='n')h+='<p class="cm-note">'+esc(T.x_n)+'</p>';
   if(st==='e')h+='<p class="cm-note">'+esc(T.x_e)+'</p>';
   (s.groups[k]||[]).forEach(function(g){h+=gcard(g)});
   if(C.EXTRA[k])h+='<p class="cm-note">'+esc(T.x_x)+'</p>';
-  else{if(cs.length)h+=tcard(T.helped,tr.helped||null,T.notrec,'');
+  else{if(cs.length&&(tr.helped||!cs.some(function(c){return c.teacher&&D.tn[c.teacher]})))h+=tcard(T.helped,tr.helped||null,T.notrec,'');
   if('rybo'.indexOf(st)>=0){var rp=respOf(s,k);
     h+=rp.list.length?rp.list.map(function(sl){return tcard(T.resp,sl,'',rp.own===1?T.assigned:rp.own===2?T.ingrp:T.dflt)}).join(''):tcard(T.resp,null,T.notas,'')}}
   if(s.req){var p=s.plan;h+='<div class="cm-plan"><small>'+esc(T.field)+'</small><div><span>'+esc(T.b1)+': <b>'+esc(D.blocks[p.block1]||'—')+'</b></span><span>'+esc(T.b2)+': <b>'+esc(D.blocks[p.block2]||'—')+'</b></span><span>'+esc(T.mand)+': <b>'+esc(cname(p.native||'kaa'))+', '+esc(cname('ma'))+', '+esc(cname('tar'))+'</b></span></div></div>'}

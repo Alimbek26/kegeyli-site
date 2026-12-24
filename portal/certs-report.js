@@ -15,6 +15,8 @@ async function rpLoad() {
     sb.from('cert_groups').select('id, subject, teacher_slug'),
     fetchAll(() => sb.from('cert_group_members').select('group_id, student_id').order('group_id'))
   ]);
+  const named = await fetchAll(() => sb.from('student_exam_certificates').select('id, teacher_slug, teacher_other').or('teacher_slug.not.is.null,teacher_other.not.is.null').order('id'));   // sql/189; an error = not run yet
+  const nm = {}; (named.data || []).forEach(x => { nm[x.id] = x; }); (ce.data || []).forEach(c => { c.tch = nm[c.id] || null; });
   const err = st.error || ce.error; if (err) throw err;
   const stu = {}; (st.data || []).forEach(s => { stu[s.id] = s; });
   RP.data = { stu, certs: ce.data || [], tracks: tr.data || [], groups: gr.data || [], mem: gm.data || [] };
@@ -41,8 +43,9 @@ function rpPeriod() {
   return { a: iso(y, m), b: iso(y, m + 1), pa: iso(y, m - 1), pb: iso(y, m), label: mon(y, m), plabel: mon(y, m - 1) };
 }
 const intlKind = (c) => c.scope === 'international';
-// which teacher gets credit for a certificate: helped → responsible → group teacher → teacher of the subject in the class
+// which teacher gets credit for a certificate: named on the certificate → helped → responsible → group teacher → teacher of the subject in the class
 function creditOf(c, d) {
+  if (c.tch) return c.tch.teacher_slug ? [c.tch.teacher_slug, 'cert'] : [null, 'other'];
   const col = CERT.colOf(c.subject, c.cert_type), k = /ielts/i.test(c.cert_type || '') ? 'ielts' : /sat/i.test(c.cert_type || '') ? 'sat' : col;
   const tr = d.tracks.find(x => x.student_id === c.student_id && (x.subject === k || x.subject === col)) || {};
   if (tr.helped_slug) return [tr.helped_slug, 'helped'];

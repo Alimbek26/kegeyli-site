@@ -94,8 +94,8 @@ _TROW = {(r["c"], r["n"]): r for r in ROWS}
 CUR = [_TROW.get((c, n)) or dict(n=n, c=c, g=int(c.split("-")[0]), date=None, t=None, ok=None, qn=None, s={}) for c, n in RO.ROSTER]
 CLASSES = sorted({r["c"] for r in CUR}, key=lambda c: (int(c.split("-")[0]), c))
 STU_CERTS = {}
-for _n, _sj, _k, _lv, _dt, _sc in (CL.students() or CE.CERTS):
-    STU_CERTS.setdefault(_n, []).append((_sj, _k, _lv, _dt, _sc))
+for _c in (CL.students() or CE.CERTS):
+    STU_CERTS.setdefault(_c[0], []).append((tuple(_c[1:]) + (None,))[:6])
 csub = lambda c: f"classes/{c.lower()}/"
 # Achievements shown on student profiles: exact name as in results_data -> list of
 # (award emoji, title (kaa, en, uz, ru), detail (kaa, en, uz, ru), date "YYYY-MM-DD", teacher index or None, link or None)
@@ -122,10 +122,13 @@ CERT_LOCK_G = L("Sertifikat faylları jabıq. Júklep alıw ushın <a class=\"sc
                 "Файлы сертификатов закрыты. <a class=\"scert-in\" href=\"/portal/index.html\">Войдите</a>, чтобы скачать: это могут только сам выпускник и учителя.")
 CERT_DENY_G = L("Bul sertifikatlardı tek pitkeriwshiniń ózi hám muǵallimler júklep aladı.", "Only the graduate and teachers can download these certificates.",
                 "Bu sertifikatlarni faqat bitiruvchining o‘zi va o‘qituvchilar yuklab oladi.", "Эти сертификаты могут скачать только сам выпускник и учителя.")
+def _cert_teacher(slug, i):
+    n = CL.teacher(slug, i)
+    return f'<small class="scert-t">{CL.TEACHER_L[i]}: <b>{esc(n)}</b></small>' if n else ''
 def _cert_items(lst, i):
     return "".join(f'<li class="card" data-sj="{esc(sj)}" data-dt="{esc(dt)}" data-lv="{esc(lv)}"><span class="scert-lv">{esc(lv)}</span><div><b>{esc(CE.SUBJ.get(sj, (sj,) * 4)[i])}</b>'
                    f'<small>{CERT_KIND.get(kd, (kd,) * 4)[i]}{" · " + _date(dt, i) if dt else ""}</small>'
-                   + (f'<span class="scert-sc">{CERT_RES[i]}: {esc(sc)}</span>' if sc else '') + '</div></li>' for sj, kd, lv, dt, sc in lst)
+                   + (f'<span class="scert-sc">{CERT_RES[i]}: {esc(sc)}</span>' if sc else '') + _cert_teacher(tc, i) + '</div></li>' for sj, kd, lv, dt, sc, tc in lst)
 def cert_section(name, rows, i):
     """Certificates on a graduate's page (alumni.py): the same cards and the same download after sign-in as a student's page."""
     ui = json.dumps(dict({k: v[i] for k, v in CERT_UI.items()}, deny=CERT_DENY_G[i]), ensure_ascii=False).replace("</", "<\\/")
