@@ -584,6 +584,7 @@ function navHtml(active, profile) {
   const staff = isStaff(profile), member = isMember(profile);
   const items = [['dashboard.html', 'home', 'dashboard']];
   if (staff) items.push(['tasks.html', 'check', 'tk_title']);
+  if (profile && profile.role === 'admin' && FEATURES.certUpload) items.push(['approvals.html', 'inbox', 'ap_title']);   // everything that waits for an administrator's yes (sql/190)
   if (staff && FEATURES.students) items.push(['students.html', 'users', 'students']);
   if (staff && FEATURES.students) items.push(['certs.html', 'award', 'ct_title']);   // certificate tracker (sql/28)
   if (staff) items.push(['cert-desk.html', 'certDoc', 'cd_title']);   // certificate desk (sql/29): make, print, confirm school certificates
@@ -629,7 +630,7 @@ function navHtml(active, profile) {
 // The everyday pages of each role come first: they stay in the bar on a laptop, at the top of the sidebar on a wide
 // screen and in the phone's tab bar. Admins get their panel here (it used to be last, so always under "More").
 const NAV_PIN = {
-  admin: ['dashboard.html', 'tasks.html', 'students.html', 'journal.html', 'admin.html'],
+  admin: ['dashboard.html', 'approvals.html', 'tasks.html', 'students.html', 'journal.html', 'admin.html'],
   teacher: ['dashboard.html', 'tasks.html', 'journal.html', 'students.html', 'reports.html'],
   student: ['dashboard.html', 'student.html', 'journal.html', 'tests.html', 'chat.html']
 };
@@ -732,7 +733,7 @@ const NAV_GROUPS = [
   ['nav_g_care', 'heart', ['psych.html']],
   ['nav_g_talk', 'chats', ['chat.html', 'forum.html', 'blog.html', 'articles.html']],
   ['nav_g_school', 'grad', ['timetable.html', 'calendar.html', 'teachers.html', 'workers.html', 'help.html']],
-  ['nav_g_work', 'check', ['tasks.html', 'reports.html', 'observe.html', 'seminars.html', 'pedkenes.html']],
+  ['nav_g_work', 'check', ['approvals.html', 'tasks.html', 'reports.html', 'observe.html', 'seminars.html', 'pedkenes.html']],
   ['nav_g_office', 'stamp', ['inbox.html', 'orders.html', 'spravka.html', 'admission.html']],
   ['nav_g_manage', 'shield', ['control.html', 'guests.html', 'files.html', 'admin.html']],
   ['nav_g_apps', 'download', ['ejournal.html', 'checkin.html', 'ai-worker.html']]
@@ -880,6 +881,7 @@ const FEATURES = {
   portfolio: true,       // student portfolio with PDF export (sql/93, portfolio.html)
   essay: true,           // essay coach: Claude's feedback on application essays, counsellors + admins (sql/174, student page tab "Essay"). ON since 21 Dec 2026
   control: true,         // control panel: lights for website, backup, storage, server, jobs, Telegram, journal (sql/150, control.html; admins only)
+  certUpload: true,      // students send in certificates, administrators approve them (sql/190, profile.html#certificates → approvals.html)
   students: true,        // school records: student database (staff only) — needs sql/06
   parents: true,         // parent accounts: own children's grades + homework (sql/147, parent.html; preview with ?preview=1). Also parent_settings.on in the database
   personal_data: false   // date of birth, phones, address, parents: OFF until the director approves the consent text
@@ -983,7 +985,7 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden && do
 
 /* ---------- Numbers in the menu: work that is waiting for this person (sql/95 menu_counts; staff only) ---------- */
 // The number goes down when the work is done, not when a notice is read. MENU_N is declared near the top (the menu is drawn early).
-const MENU_AT = { 'absence-desk.html': 'absence', 'portfolio.html': 'portfolio', 'cert-desk.html': 'certs', 'tests.html': 'tests', 'reports.html': 'reports', 'admin.html': 'accounts', 'admission.html': 'admission', 'guests.html': 'guests' };
+const MENU_AT = { 'absence-desk.html': 'absence', 'portfolio.html': 'portfolio', 'cert-desk.html': 'certs', 'tests.html': 'tests', 'reports.html': 'reports', 'admin.html': 'accounts', 'admission.html': 'admission', 'guests.html': 'guests', 'approvals.html': 'uploads' };
 const menuN = (a) => MENU_N[MENU_AT[a.getAttribute('href')]] || 0;
 function putMenuN(a) {
   const n = menuN(a);
@@ -1016,7 +1018,7 @@ let MENU_S = null;
 function menuCountsSoon() { clearTimeout(MENU_S); MENU_S = setTimeout(() => menuCounts().catch(() => {}), 300); }
 document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - MENU_AT_MS > 15000) menuCountsSoon(); });
 // After an action that finishes waiting work, the numbers are read again
-const MENU_WORK = ['abs_desk', 'ik_desk', 'cert_desk', 'portfolio_review', 'portfolio_save', 'portfolio_delete', 'tp_review_set', 'tp_review_save', 'report_review', 'gx_admin_set'];
+const MENU_WORK = ['abs_desk', 'ik_desk', 'cert_desk', 'portfolio_review', 'portfolio_save', 'portfolio_delete', 'tp_review_set', 'tp_review_save', 'report_review', 'gx_admin_set', 'cu_review'];
 (() => {
   const rpc = sb.rpc.bind(sb);
   sb.rpc = (name, args, ...rest) => {

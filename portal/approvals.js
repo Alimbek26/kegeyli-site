@@ -66,8 +66,9 @@ const dayAge = (d) => (Date.now() - new Date(d)) / 864e5;
 AP.kinds.cert = {
   icon: 'award', label: 'ap_k_cert',
   async load() {
-    const [{ data, error }] = await Promise.all([sb.rpc('cu_queue'), loadStudents()]);
+    const [{ data, error }, cls] = await Promise.all([sb.rpc('cu_queue'), sb.from('classes').select('id, name')]);
     if (error) throw error;
+    CLSBY = Object.fromEntries((cls.data || []).map(c => [c.id, c])); await loadStudents();
     const l = (data || []).map(x => ({ ...x, d: { kind: x.kind, subject: x.subject, level: x.level || '', result: x.result || '', number: x.cert_number || '', from: x.valid_from || '', to: x.valid_to || '' } }));
     const wait = l.filter(x => x.status === 'waiting');
     // the rows as the Import tab knows them, so that its checks also compare the waiting ones with each other
@@ -80,7 +81,6 @@ AP.kinds.cert = {
   },
   open: openCert
 };
-const initials = (n) => String(n || '').split(/\s+/).slice(0, 2).map(w => w[0] || '').join('').toUpperCase();
 const ago = (d) => { const n = Math.floor(dayAge(String(d).slice(0, 10) + 'T00:00:00')); return n <= 0 ? t('today') : fmtDate(d); };
 function rowOf(x) {
   const r = IM.rows.find(o => o.id === x.id) || { id: x.id, on: true, blob: true };   // blob: a file is there, so attachTo() may offer an old record without one
@@ -103,7 +103,8 @@ async function openCert(x, box) {
     CUP.form($('apForm'), x.d, () => { rowOf(x); $('apErr').hidden = true; checks(x); }); checks(x);
     $('apOk').onclick = () => ($('apRet').hidden ? approve(x) : shut());
     $('apNo').onclick = () => ($('apRet').hidden ? askWhy() : giveBack(x));
-    $('apRet').querySelectorAll('[data-why]').forEach(b => { b.onclick = () => { $('apWhy').value = t('ap_r' + b.dataset.why); $('apWhy').focus(); }; });
+    $('apRet').querySelectorAll('[data-why]').forEach(b => { b.onclick = () => { $('apWhy').value = t('ap_r' + b.dataset.why); say(''); $('apWhy').focus(); }; });
+    $('apWhy').oninput = () => say('');
   }
   await showFile(x);
 }
@@ -148,7 +149,7 @@ const shown = (k, v) => (k === 'kind' ? t('cu_k_' + v) : k === 'subject' ? CUP.s
 function checks(x) {
   const r = rowOf(x), s = CERTQ.seen.get(x.id), warns = warnsOf(r), need = warns.filter(w => w.ask), to = attachTo(r), df = diffs(x), li = (c, ic, txt, more = '') => `<li class="${c}">${icon(ic, 17)}<span>${esc(txt)}${more}</span></li>`, out = [];
   if (!x.linked) out.push(li('bad', 'alert', t('ap_unlinked')));
-  if (!s) out.push(li('wait', 'clock', t('cu_reading')));
+  if (!s) out.push(li('note', 'clock', t('cu_reading')));
   else if (s.photo) out.push(li('ask', 'eye', t('ap_c_photo')));
   else if (!s.got) out.push(li('ask', 'eye', t('ap_c_noread')));
   else {
@@ -168,8 +169,9 @@ function checks(x) {
   if ($('apRet').hidden) $('apOk').disabled = AP.busy || !x.linked || !s || !okd;
 }
 const say = (m) => { $('apErr').textContent = m; $('apErr').hidden = !m; };
-function askWhy() { $('apRet').hidden = false; $('apNo').classList.add('red'); $('apNo').querySelector('span').textContent = t('ap_no_go'); $('apOk').querySelector('span').textContent = t('cancel'); $('apOk').disabled = false; $('apOk').classList.add('ghost'); $('apWhy').focus(); }
-function shut() { const x = items().find(i => String(i.id) === String(AP.id)); $('apRet').hidden = true; say(''); $('apNo').classList.remove('red'); $('apNo').querySelector('span').textContent = t('ap_no'); $('apOk').querySelector('span').textContent = t('ap_ok'); $('apOk').classList.remove('ghost'); checks(x); }
+function okLook(back) { $('apOk').innerHTML = `${back ? icon('arrowLeft', 17) : icon('check', 18)} <span>${esc(t(back ? 'cancel' : 'ap_ok'))}</span>`; $('apOk').classList.toggle('ghost', back); }
+function askWhy() { $('apRet').hidden = false; $('apNo').classList.add('red'); $('apNo').querySelector('span').textContent = t('ap_no_go'); okLook(true); $('apOk').disabled = false; $('apWhy').focus(); }
+function shut() { const x = items().find(i => String(i.id) === String(AP.id)); $('apRet').hidden = true; say(''); $('apNo').classList.remove('red'); $('apNo').querySelector('span').textContent = t('ap_no'); okLook(false); checks(x); }
 async function answer(x, args, ok) {
   AP.busy = true; $('apOk').disabled = $('apNo').disabled = true; say('');
   try {
