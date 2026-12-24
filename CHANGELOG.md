@@ -2,10 +2,23 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
-## 2026-12-24 (105): Certificate statistics page (no SQL)
+## 2026-12-24 (107): Certificate statistics page (no SQL)
 - New page certificates/statistics/ in 4 languages: certificates per school year, each year by type (national, IELTS, SAT), and by subject. Totals only, no names. Links from the Hall of Fame on the home page and from the certificates page.
 - `_src/certstats.py` (prefix `cst-`) counts every portal certificate (`certlive.ROWS`) at every build. The page says what is counted, how many certificates have no date, and why the first years may be incomplete.
 - How to check: kegeyliqm.uz/certificates/statistics/ -> this school year and "same point last year" agree with kegeyliqm.uz/certificates/#progress.
+
+## 2026-12-24 (106): QR codes in the certificates report, a report for each student (no SQL)
+- certificates/sertifikatlar-esabati.pdf: every student in the list by class has a QR code that opens the student's page on the website (only students who have a page). The list is 7-8 pages now, because smaller codes do not scan well from paper.
+- Student pages (classes/<class>/<student>/) with certificates have a button "Certificate report (PDF)": one page with the letterhead, photo, certificates and a QR code back to the page, in the language of the page. It is drawn in the visitor's browser from the portal's current data (`portal/cert-one.js`). Same facts as the page: no personal code, no certificate number, no file; no signature or stamp.
+- "Page not found" (404.html): an old address of a student's page (last year's class) opens the page of the new class, so printed QR codes keep working.
+- How to check: open a student with certificates on kegeyliqm.uz/classes/, press the button, scan the QR code with a phone.
+
+## 2026-12-24 (105): Warnings before a certificate is imported (no SQL)
+- Certificate tracker, tab "Import" (`warnsOf` in `portal/certs-import.js`): a row waits, with the reason under it, when the same certificate is twice in the list, is already in the portal, has a number that belongs to another student, or may be an old record without a PDF; when another student has a very similar name; and when the name in the PDF is not the chosen student or not the name in the file name. "It is right, import it" lets the row through: a warning, never a block.
+- A repeat test on another date is only a note and is imported as before.
+- The portal is read again for every batch and once more before saving. Before, a page left open used old data and made a second record.
+- Tab "Data check": new lines "Graduates and former students: no PDF" (administrators) and "IELTS expiring within 90 days" (other certificates stay at 30 days).
+- How to check: Certificate tracker, Import, drop one PDF twice: the second row says "This certificate is twice in this list". Test `portal/tests/ui/check_certs.py`.
 
 ## 2026-12-24 (104): Hall of Fame on the home page (no SQL)
 - New section under the achievements: the three best SAT and IELTS results, and the best national certificate (A or A+) in each subject, in 4 languages. Equal results share a place.

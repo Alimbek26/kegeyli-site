@@ -4552,6 +4552,7 @@ a.cqt:hover b{color:var(--c)}
 .cqg[hidden]{display:none}
 .tpnav a[hidden],.tpsec[hidden]{display:none}
 /* student profile: live certificates (stucerts.py) */
+.lc-pdf{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:16px 0 0}.lc-pdf span{font-size:15px;color:var(--soft)}
 .lc-ks{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:0 0 16px}
 .lc-k{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;display:flex;flex-direction:column;gap:2px}
 .lc-k>b{font:800 28px/1.1 Inter,sans-serif;color:#0b7a8f}.lc-k>span{font-size:14px;color:var(--soft)}.lc-k small{font-size:13px;font-weight:600}
