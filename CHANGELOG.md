@@ -2,6 +2,14 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-25 (3): DTM question bank: the check is finished (data only, no SQL file)
+- **Checked**: 43,656 questions, now also those with a picture, matching and written ones. Only the 3 essay questions have no key to check.
+- **Corrected or put on hold**: 2,424 (each language version counted), 153 of them got another answer key. 44 are kept out of tests (status "needs fixing"). The old text and key of each one are in `qb_text_fixes`.
+- **Still open**: 470 questions (795 with their language versions), mostly history 247, mother tongue 142 and biology 70. No source was found, so they keep the printed key and can appear in tests. School textbooks as PDF would settle more of them.
+- Two maths questions wait for a new picture (the angle is drawn wrongly).
+- They are AI checks: a mistake is possible.
+- **How to check**: Question bank, tab "AI": the results of model `claude-opus-5-6`; list "needs fixing": the questions on hold.
+
 ## 2026-12-25 (2): DTM question bank: every question checked, faulty ones repaired (data only, no SQL file)
 - **Checked**: all 42,861 multiple-choice questions without a picture. Uzbek, English and mother tongue questions were solved without seeing the key; Karakalpak and Russian versions were compared with their checked Uzbek originals.
 - **Repaired**: wrong keys, lost or broken text, questions with two right options or none, words that a translation got wrong. The old text and the old key of each one are kept in `qb_text_fixes`.
