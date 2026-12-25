@@ -2,6 +2,10 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-26 (12): Russian school calendar page: a clearer title for Google (no SQL)
+- **calendar/ in Russian**: the title now names the years, Uzbekistan, the holidays and the quarters, the words people search for. The heading, the page and the other languages are the same as before.
+- **How to check**: open ru/calendar/ and look at the name of the browser tab.
+
 ## 2026-12-26 (11): "Keyingi qádem" on the student dashboard (no SQL)
 - **New card at the top** of the dashboard for students of grades 9–11: the goal with its ring and the same steps for this week as on the student page, in the same order. Each line opens the place where the step is done.
 - Not shown to teachers, admins, grades 5–8, or accounts that are not joined to a student record yet.
