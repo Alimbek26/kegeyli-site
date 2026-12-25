@@ -2,11 +2,20 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+<<<<<<< HEAD
 ## 2026-12-26 (3): Fee waiver on applications; Claude can read the application tracker (SQL 190)
 - **Universities**: every application has a "Fee waiver" field: requested, yes or no. It shows on the application's card until the application is sent.
 - **Claude connector**: new questions: "who has a deadline this week?", "which 11th graders have not started?", "do we have this book?" and "who has overdue books?" (loans: only the librarian and administrators). A student's summary also lists the applications. It still only reads, and class teachers see only their own class.
 - `portal/sql/190-fee-waiver.sql` was run on 26 Dec. It adds one empty column and changes no data.
 - **How to check**: Universities → open an application → "Fee waiver". In Claude ask "which 11th graders have not started applying?".
+=======
+## 2026-12-26 (3): Data check, new design and more checks (no SQL)
+- **New look** of the tab "Data check" (Certificates → Tracker): share of certificates without a found mistake, five filter tiles, search, class filter, view by problem or by student, Excel.
+- **New checks**: score and level do not match, impossible score, one number at two students, issue date in the future, SAT with a letter level, unusual end date, expired with no newer certificate, empty fields. "Expiring" now looks 90 days ahead.
+- **Fix** opens the certificate itself. The page never corrects anything by itself. "PDF" opens the file to compare.
+- **It is right** (✓) hides a finding on this device only; it comes back when the record changes. Three or more certificates with the same unusual dates are one line.
+- **How to check**: open kegeyliqm.uz/portal/certs.html#check, press "Looks wrong", then "Fix" on a line: the certificate opens with its present values. Close it without saving.
+>>>>>>> origin/main
 
 ## 2026-12-26 (2): Google sign-in returns to the page you came from (no SQL)
 - **Fixed**: when another page sent you to the login page, signing in with Google always opened the dashboard. Now it returns you to that page, for example "Connect Claude to the portal?" or a library QR code. Signing in with a password already did this.
