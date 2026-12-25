@@ -24,4 +24,14 @@ ok(t.length === 1 && t[0].now === 7 && t[0].before === 9, 'a trend needs three g
 ok(N.applyDate('2027-07-01', 9) === '2029-07-01' && N.applyDate('2027-07-01', 11) === '2027-07-01', 'grade 9 applies two years later');
 const full = Object.fromEntries(['ma', 'fiz', 'kaa', 'tar'].map(k => [k, [c(k, '70', 'A+', '2028-01-01')]]));
 o = run(full); ok(o.pct === 100 && o.tasks.length === 1 && o.tasks[0].kind === 'talk', 'everything done: only the talk is left');
+// the student's universities (sql/195)
+const U = (id, x) => ({ id, name: 'Test University ' + id, deadline: null, sent: false, ielts: null, sat: null, ...x }), kinds = (x) => x.tasks.map(k => k.kind + (k.test || ''));
+o = run({}, { grade: 10, unis: [U(1, { ielts: 6.5 }), U(2, { ielts: 7, sat: 1400 })], scores: { ielts: 6, sat: null } });
+ok(o.tasks[0].kind === 'lift' && o.tasks[0].need === 7 && o.tasks[0].uni === 'Test University 2' && kinds(o).includes('takesat'), 'the highest score any university needs; no SAT yet = take it');
+ok(!kinds(run({}, { grade: 10, unis: [U(1, { ielts: 6.5 }), U(2)], scores: { ielts: 6.5 } })).some(k => /take|lift/.test(k)), 'score reached or no goal known: no task about it');
+o = run({}, { grade: 11, unis: [U(1, { deadline: '2027-01-05', sat: 1500 }), U(2, { deadline: '2027-01-20' }), U(3, { deadline: '2027-01-08', sent: true, ielts: 9 })], scores: { sat: 1300 } });
+ok(o.tasks[0].kind === 'apply' && o.tasks[0].n === 10 && o.tasks.filter(k => k.kind === 'apply').length === 2 && !kinds(o).some(k => /take|lift/.test(k)), 'grade 11: the nearest deadline first; no new exam 10 days before it, nothing about a sent application');
+ok(!kinds(run({}, { grade: 10, unis: [U(1, { deadline: '2027-01-05' })] })).includes('apply'), 'grade 10: this year\'s deadline is not theirs');
+o = run({}, { grade: 10, unis: [U(1, { ielts: 7 })], scores: {}, tracks: [{ subject: 'ielts', status: 'registered', exam_date: '2027-01-10' }] }); ok(o.tasks[0].kind === 'exam' && !kinds(o).includes('takeielts'), 'IELTS already booked: only the exam');
+ok(N.build({ today, saved: false, r: null, target: 150, grade: 10, unis: [U(1, { ielts: 7 })], scores: {} }).tasks[0].kind === 'take', 'aiming abroad without a DTM field: IELTS before choosing a field');
 console.log('all good');
