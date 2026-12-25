@@ -55,6 +55,8 @@ Object.assign(TR, {
   un_program: L('Qánigelik (programma)', 'Program / major', 'Mutaxassislik (dastur)', 'Программа / специальность'),
   un_intake: L('Oqıw jılı (baslanıwı)', 'Intake year', 'O‘qish yili (boshlanishi)', 'Год поступления'),
   un_stage: L('Basqısh', 'Stage', 'Bosqich', 'Этап'),
+  un_waiver: L('Tólemnen azat etiw', 'Fee waiver', 'To‘lovdan ozod qilish', 'Освобождение от сбора'),
+  un_wv_requested: L('soraldı', 'requested', 'so‘raldi', 'запрошено'), un_wv_yes: L('awa', 'yes', 'ha', 'да'), un_wv_no: L('yaq', 'no', 'yo‘q', 'нет'),
   un_deadline: L('Múddet', 'Deadline', 'Muddat', 'Срок'),
   un_submitted_on: L('Tapsırılǵan kún', 'Submitted on', 'Topshirilgan kun', 'Дата подачи'),
   un_decision_on: L('Juwap kúni', 'Decision date', 'Javob kuni', 'Дата решения'),

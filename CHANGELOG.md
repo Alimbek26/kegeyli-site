@@ -2,6 +2,12 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-26 (3): Fee waiver on applications; Claude can read the application tracker (SQL 190)
+- **Universities**: every application has a "Fee waiver" field: requested, yes or no. It shows on the application's card until the application is sent.
+- **Claude connector**: new questions: "who has a deadline this week?", "which 11th graders have not started?", "do we have this book?" and "who has overdue books?" (loans: only the librarian and administrators). A student's summary also lists the applications. It still only reads, and class teachers see only their own class.
+- `portal/sql/190-fee-waiver.sql` was run on 26 Dec. It adds one empty column and changes no data.
+- **How to check**: Universities → open an application → "Fee waiver". In Claude ask "which 11th graders have not started applying?".
+
 ## 2026-12-26 (2): Google sign-in returns to the page you came from (no SQL)
 - **Fixed**: when another page sent you to the login page, signing in with Google always opened the dashboard. Now it returns you to that page, for example "Connect Claude to the portal?" or a library QR code. Signing in with a password already did this.
 - New Google accounts still go to the dashboard first, which asks for their role and class.
