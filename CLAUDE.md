@@ -31,6 +31,7 @@ This repository is big (650+ files), so read the map before searching files. It 
   Dashboard top (Dec 2026): `#waitCard` = the menu numbers as one list (`waitCard` in dashboard.js, event `kq-menu-n` from `menuCounts`), `#ngCard` new grades (`dash-grades.js`, `NGR`), then today/homework; sidebar search box `.sd-search` opens `gsOpen()`.
   Numbers of waiting work: `menu_counts()` (`portal/sql/95-menu-counts.sql`, staff only, each count copies the rule of its page: change both) →
   `menuCounts()` in config.js (`MENU_AT` page → key; `MENU_WORK` = functions after which the numbers are read again; sessionStorage `kq-mn`).
+- **Fee waiver** (`portal/sql/190-fee-waiver.sql`): `uni_applications.fee_waiver` = null | requested | yes | no, field `#fWaiv` in universities.js, labels `un_waiver`/`un_wv_*`.
 - **Claude connector** (26 Dec 2026): Edge Function `portal/functions/portal-mcp` (MCP server, Verify JWT OFF, own check through Supabase OAuth; queries run as the
   signed-in person under RLS; `READ` in tools.ts is the list of tables and columns it may read, never add personal codes, phones or birth dates) and the approval page
   `portal/connect.html`+`connect.js` (prefix `mc`; staff only; `MC_HOSTS` = the only addresses that get an answer, because any program may register itself).

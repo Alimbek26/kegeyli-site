@@ -143,6 +143,7 @@ function cardHtml(a) {
     <small class="muted">${esc([u.country, u.city].filter(Boolean).join(', '))}${a.program ? ' · ' + esc(a.program) : ''}${a.intake_year ? ' · ' + a.intake_year : ''}</small>
     <div class="un-tags"><span class="un-stage">${esc(t('un_st_' + a.stage))}</span>${a.category ? `<span class="un-cat un-cat-${a.category}">${esc(t('un_cat_' + a.category))}</span>` : ''}
       ${a.deadline && GROUPS.plan.includes(a.stage) ? `<span class="un-dl ${dlClass(a.deadline)}">${icon('clock', 12)} ${esc(dlText(a.deadline))}</span>` : ''}
+      ${a.fee_waiver && GROUPS.plan.includes(a.stage) ? `<span class="un-wv-${esc(a.fee_waiver)}">${esc(t('un_waiver'))}: ${esc(t('un_wv_' + a.fee_waiver))}</span>` : ''}
       ${a.scholarship_amount ? `<span class="un-sch">${icon('award', 12)} ${esc(money(a.scholarship_amount, a.scholarship_currency))}</span>` : ''}</div>
     ${ck.length && !GROUPS.result.includes(a.stage) ? `<div class="un-prog"><i style="width:${Math.round(done / ck.length * 100)}%"></i></div><small class="muted">${done}/${ck.length} ${esc(t('un_docs'))}</small>` : ''}
   </button>`;
@@ -199,6 +200,7 @@ async function openApp(sid, app, uni) {   // uni = chosen in the finder, only fo
       <label>${esc(t('un_cat'))}<select id="fCat"><option value="">—</option>${opt(['reach', 'match', 'safety'], a.category, 'un_cat_')}</select></label>
       <label>${esc(t('un_round'))}<select id="fRound">${opt(['early', 'regular', 'rolling', 'scholarship', 'other'], a.round, 'un_rd_')}</select></label>
       <label>${esc(t('un_deadline'))}<input id="fDl" type="date" value="${esc(a.deadline || '')}"></label>
+      <label>${esc(t('un_waiver'))}<select id="fWaiv"><option value="">—</option>${opt(['requested', 'yes', 'no'], a.fee_waiver, 'un_wv_')}</select></label>
       <label>${esc(t('un_submitted_on'))}<input id="fSub" type="date" value="${esc(a.submitted_on || '')}"></label>
       <label>${esc(t('un_decision_on'))}<input id="fDec" type="date" value="${esc(a.decision_on || '')}"></label>
       <label class="un-wide">${esc(t('un_portal'))}<input id="fUrl" type="url" placeholder="https://" value="${esc(a.portal_url || '')}"></label>
@@ -285,7 +287,7 @@ async function openApp(sid, app, uni) {   // uni = chosen in the finder, only fo
     const num = (id) => { const v = d.querySelector(id).value; return v === '' ? null : Number(v); };
     const val = (id) => d.querySelector(id).value.trim() || null;
     const row = { student_id: sid, university_id: u.id, program: val('#fProg'), intake_year: num('#fYear'), stage: d.querySelector('#fStage').value,
-      category: d.querySelector('#fCat').value || null, round: d.querySelector('#fRound').value, deadline: val('#fDl'), submitted_on: val('#fSub'), decision_on: val('#fDec'),
+      category: d.querySelector('#fCat').value || null, round: d.querySelector('#fRound').value, deadline: val('#fDl'), fee_waiver: d.querySelector('#fWaiv').value || null, submitted_on: val('#fSub'), decision_on: val('#fDec'),
       portal_url: val('#fUrl'), checklist: ck(), scholarship_amount: num('#fAmt'), scholarship_currency: d.querySelector('#fCur').value || null,
       scholarship_note: val('#fSchN'), notes: val('#fNotes') };
     if (row.portal_url && !/^https?:\/\//i.test(row.portal_url)) row.portal_url = 'https://' + row.portal_url;

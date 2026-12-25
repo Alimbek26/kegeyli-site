@@ -10,6 +10,9 @@ const READ: Record<string, string> = {
   classes: "id,name,grade",
   students: "id,full_name,status,classes(name,grade)",
   student_exam_certificates: "id,subject,cert_type,scope,level,result,valid_from,valid_to,eduerp_status,students!inner(id,full_name,status,classes(name,grade))",
+  uni_applications: "id,student_id,program,intake_year,round,stage,deadline,fee_waiver,checklist,universities(name,country),students!inner(id,full_name,status,classes(name,grade))",
+  library_books: "id,title,author,publisher,pub_year,lang,category,grade,shelf,copies",
+  library_loans: "id,borrower_name,borrower_class,issued_on,due_on,status,library_books(title,author)",
   pj_students: "piima_id,student_id,full_name,classes(name,grade)",
   pj_marks: "lesson_id,piima_student_id,excused,pj_lessons!inner(date,lesson_no,pj_journals!inner(subject,class_name,classes(grade)))",
 };
@@ -156,6 +159,38 @@ export async function whoLacks(db: Reader, a: CertArgs, t = today()) {
   const list = group.filter((s) => !have.has(s.id)).map((s) => ({ student_id: s.id, name: s.full_name, class: s.classes?.name ?? null, grade: s.classes?.grade })).sort(byName).map(({ grade: _g, ...s }) => s);
   return { looking_for: KINDS[a.kind].label, students_in_group: group.length, without: list.length, students: list };
 }
+const OPEN = ["considering", "preparing"];
+const DOC: Record<string, string> = { form: "application form", transcript: "transcript", passport: "passport", tests: "test scores", essay: "essay", letters: "recommendation letters", fee: "application fee", uzreg: "online registration", attestat: "school certificate", uzcert: "certificates", uzpermit: "exam permit", photo: "photo" };
+const appOut = (a: Any, t: string) => ({
+  university: a.universities?.name ?? null, country: a.universities?.country ?? null, program: a.program, start_year: a.intake_year, stage: a.stage,
+  deadline: a.deadline, days_left: a.deadline ? days(t, a.deadline) : null, fee_waiver: a.fee_waiver ?? "not set",
+  documents_left: OPEN.includes(a.stage) && Array.isArray(a.checklist) ? a.checklist.filter((x: Any) => !x.done).map((x: Any) => DOC[x.k] ?? x.t ?? x.k) : [],
+});
+const APP_NOTE = "From the portal's application tracker. Class teachers see only their own class. Applications nobody entered are missing.";
+export async function deadlines(db: Reader, a: { days: number; class?: string; grade?: number }, t = today()) {
+  await checkClass(db, cls(a.class));
+  const shift = (n: number) => new Date(Date.parse(t) + n * 864e5).toISOString().slice(0, 10);
+  const rows = (await all(() => read(db, "uni_applications").eq("students.status", "studying").in("stage", OPEN)
+    .gte("deadline", shift(-14)).lte("deadline", shift(a.days)).order("deadline").order("id"))).filter((r) => inClass(r.students.classes, cls(a.class), a.grade));
+  const out = (r: Any) => ({ student_id: r.students.id, name: r.students.full_name, class: r.students.classes?.name ?? null, ...appOut(r, t) });
+  return { today: t, until: shift(a.days), source: APP_NOTE, coming: rows.filter((r) => r.deadline >= t).map(out), passed_not_submitted: rows.filter((r) => r.deadline < t).map(out) };
+}
+export async function notStarted(db: Reader, a: { class?: string; grade?: number }) {
+  const c = cls(a.class), grade = a.grade ?? (c ? undefined : 11);
+  await checkClass(db, c);
+  const yes = async (fn: string, args: Record<string, unknown>) => { const { data, error } = await db.rpc(fn, args, { get: true }); if (error) throw new Error(error.message); return data === true; };
+  const { data: list, error } = await read(db, "classes");
+  if (error) throw new Error(error.message);
+  let mine = list.filter((k: Any) => inClass(k, c, grade));
+  // a teacher sees every pupil's name but applications only of the own class: other classes would look as if nobody had started
+  if (!(await yes("is_admin", {}))) { const own = await Promise.all(mine.map((k: Any) => yes("is_head_of", { cid: k.id }))); mine = mine.filter((_: Any, i: number) => own[i]); }
+  if (!mine.length) throw new UserError("You can see applications only of your own class.");
+  const names = new Set(mine.map((k: Any) => k.name));
+  const have = new Set((await all(() => read(db, "uni_applications").eq("students.status", "studying").order("id"))).map((r) => r.student_id));
+  const group = (await studying(db)).filter((s) => names.has(s.classes?.name));
+  const none = group.filter((s) => !have.has(s.id)).map((s) => ({ student_id: s.id, name: s.full_name, class: s.classes.name, grade: s.classes.grade })).sort(byName).map(({ grade: _g, ...s }) => s);
+  return { classes: [...names].sort(), students_in_group: group.length, started: group.length - none.length, not_started: none.length, source: APP_NOTE, students: none };
+}
 export async function studentCard(db: Reader, a: { student_id: string }, t = today()) {
   const { data: s, error } = await read(db, "students").eq("id", a.student_id).maybeSingle();
   if (error) throw new Error(error.message);
@@ -164,9 +199,11 @@ export async function studentCard(db: Reader, a: { student_id: string }, t = tod
   const from = new Date(Date.parse(t) - 30 * 864e5).toISOString().slice(0, 10);
   const ab = await absences(db, { student_id: a.student_id, from, to: t }, t);
   const m = ab.students[0] as Any;
+  const apps = await all(() => read(db, "uni_applications").eq("student_id", a.student_id).order("deadline").order("id"));
   return {
     name: s.full_name, class: s.classes?.name ?? null, status: s.status, certificates: cs.map((c) => certOut(c, t)),
     absences_last_30_days: { days: m?.days ?? [], lessons_missed: m?.lessons_missed ?? 0, excused: m?.excused ?? 0, source: ab.source },
+    university_applications: { source: APP_NOTE, list: apps.map((x) => appOut(x, t)) },
   };
 }
 export async function classList(db: Reader, a: { class?: string }) {
@@ -182,8 +219,30 @@ export async function classList(db: Reader, a: { class?: string }) {
   return { total: list.length, classes: Object.keys(n).sort((x, y) => g[x] - g[y] || x.localeCompare(y)).map((k) => ({ class: k, students: n[k] })) };
 }
 
+const plain = (x: unknown) => low(x).normalize("NFD").replace(/[\u0300-\u036f']/g, "").replace(/ı/g, "i");
+export async function findBook(db: Reader, a: { query?: string }) {
+  const words = plain(a.query).split(/\s+/).filter(Boolean);
+  const [books, av] = await Promise.all([all(() => read(db, "library_books").eq("archived", false).order("title").order("id")), all(() => db.rpc("lib_avail", {}, { get: true }).order("book_id"))]);
+  const out = new Map(av.map((x: Any) => [x.book_id, x.out_n]));
+  const hit = books.filter((b) => { const h = plain([b.title, b.author, b.category, b.publisher].join(" ")); return words.every((w) => h.includes(w)); });
+  return {
+    books_in_catalogue: books.length, found: hit.length, more: hit.length > 50,
+    books: hit.slice(0, 50).map(({ id, copies, ...b }) => ({ ...b, copies, on_loan: out.get(id) ?? 0, free: Math.max(0, copies - Number(out.get(id) ?? 0)) })),
+  };
+}
+export async function bookLoans(db: Reader, a: { overdue_only: boolean; class?: string }, t = today()) {
+  const { data: ok, error } = await db.rpc("lib_is_librarian", {}, { get: true });
+  if (error) throw new Error(error.message);
+  if (ok !== true) throw new UserError("Only the librarian and administrators can see who has borrowed books.");
+  const c = cls(a.class);
+  await checkClass(db, c);
+  const rows = (await all(() => { let q = read(db, "library_loans").eq("status", "out"); if (a.overdue_only) q = q.lt("due_on", t); return q.order("due_on").order("id"); }))
+    .filter((l) => !c || cls(l.borrower_class ?? "") === c);
+  return { today: t, count: rows.length, loans: rows.map((l) => ({ borrower: l.borrower_name, class: l.borrower_class, book: l.library_books?.title ?? null, author: l.library_books?.author ?? null, issued_on: l.issued_on, due_on: l.due_on, days_late: l.due_on && l.due_on < t ? days(l.due_on, t) : 0 })) };
+}
+
 export function buildServer(db: Reader, userId: string) {
-  const server = new McpServer({ name: "kegeyli-portal", version: "0.1.0" });
+  const server = new McpServer({ name: "kegeyli-portal", version: "0.2.0" });
   const add = (name: string, title: string, description: string, inputSchema: Any, run: (a: Any) => Promise<unknown>) =>
     server.registerTool(name, { title, description, inputSchema, annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false } }, async (a: Any) => {
       try {
@@ -203,10 +262,14 @@ export function buildServer(db: Reader, userId: string) {
     include_expired: z.boolean().default(false),
   };
   add("find_student", "Find a student", "Find students by part of a name, in Latin or Cyrillic. Also finds graduates and students who left.", z.object({ name: z.string().min(2).max(100) }), (a) => findStudent(db, a));
-  add("student_card", "Student summary", "Class, exam certificates and absences in the last 30 days for one student.", z.object({ student_id: z.uuid() }), (a) => studentCard(db, a));
+  add("student_card", "Student summary", "Class, exam certificates, university applications and absences in the last 30 days for one student.", z.object({ student_id: z.uuid() }), (a) => studentCard(db, a));
   add("who_was_absent", "Who was absent", "Students marked absent in the journal. Default: today. At most 92 days.", z.object({ from: date.optional(), to: date.optional(), class: cl, grade: gr }), (a) => absences(db, a));
   add("who_has_certificate", "Who has a certificate", "Current students who hold a certificate, with optional lowest score or level.", z.object(cert), (a) => whoHas(db, a));
   add("who_lacks_certificate", "Who is missing a certificate", "Current students of a class or grade without a valid certificate (or below the given score or level).", z.object(cert), (a) => whoLacks(db, a));
+  add("upcoming_deadlines", "University deadlines", "Unsent university applications with a deadline in the next days: student, university, documents still missing, fee waiver. Also those whose deadline passed in the last 14 days.", z.object({ days: z.number().int().min(1).max(200).default(14), class: cl, grade: gr }), (a) => deadlines(db, a));
+  add("who_has_not_started", "Who has not started applying", "Current students without any university application in the tracker. Default: grade 11.", z.object({ class: cl, grade: gr }), (a) => notStarted(db, a));
+  add("find_book", "Find a library book", "Search the school library by title, author or subject: shelf, copies and how many are free. Without a query: the catalogue.", z.object({ query: z.string().max(100).optional() }), (a) => findBook(db, a));
+  add("library_loans", "Books on loan", "Books that are out and who has them, with days late. For the librarian and administrators.", z.object({ overdue_only: z.boolean().default(false), class: cl }), (a) => bookLoans(db, a));
   add("class_list", "Classes and students", "Number of students in every class, or the names in one class.", z.object({ class: cl }), (a) => classList(db, a));
   return server;
 }
