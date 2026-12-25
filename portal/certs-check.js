@@ -134,14 +134,20 @@ const ccMark = (it) => ADMIN || (it.sid && MYHEAD.includes((CC.stu[it.sid] || {}
 const ccCan = (it) => ADMIN || (ccMark(it) && !it.cert?.eduerp_id);   // a class teacher cannot change records copied from EduERP (database rule)
 const ccIni = (n) => n.split(' ').slice(0, 2).map(x => x[0] || '').join('').toUpperCase();
 
-function ccRow(it, label) {
+// "Make it a task" (task-make.js): the task remembers check + record, never a name
+function ccTask(it, c) {
+  if (typeof TKM === 'undefined' || CCF.hid || !(it.cert || it.sid || it.v)) return '';
+  const nm = it.t.split(' · ')[0];
+  return TKM.btn(`${c.id}.${it.cert ? it.cert.id : it.sid || it.v}`, () => ({ title: `${t('cc_' + c.id)}: ${nm}`, text: [it.t, it.s, it.now ? it.now + (it.exp ? ' → ' + it.exp + ' (' + t('cc_expected') + ')' : '') : '', t('cc_' + c.id + '_d')].filter(Boolean).join('\n') }), true);
+}
+function ccRow(it, label, c) {
   if (it.sub) return `<li class="ccx-same"><details><summary><span class="ccx-av ccx-n">${it.sub.length}</span><span class="ccx-who"><b>${esc(it.t)}</b><small>${esc(it.s)}</small></span>${ccDiff(it)}
       <span class="ccx-go">${!it.sub.every(ccMark) ? '' : `<button type="button" class="btn ghost sm" data-okall="${esc(it.sub.map(x => x.key).join('\n'))}">${icon(CCF.hid ? 'eye' : 'check', 15)} ${esc(t(CCF.hid ? 'cc_unhide_all' : 'cc_right_all'))}</button>`}<span class="ccx-chev">${icon('chevDown', 18)}</span></span></summary>
-      <ul>${it.sub.map(x => ccRow(x)).join('')}</ul></details></li>`;
+      <ul>${it.sub.map(x => ccRow(x, '', c)).join('')}</ul></details></li>`;
   const [nm] = it.t.split(' · '), pdf = it.cert && (it.cert.file_id || it.cert.file_key);
   const fix = it.act && (it.act !== 'cert' || ccCan(it)), ok = CCF.hid && CC_OK.get(it.key), by = ok && ok.who ? t('cc_ok_by', { w: ok.who, d: fmtD(ok.at) }) : '';
   return `<li>${label ? '' : `<span class="ccx-av" aria-hidden="true">${esc(ccIni(nm))}</span>`}<span class="ccx-who">${label ? `<b>${esc(label)}</b>` : `<b>${esc(it.cls ? nm : it.t)}${it.cls ? ` <i class="ccx-cls">${esc(it.cls)}</i>` : ''}</b>`}${it.s ? `<small>${esc(it.s)}</small>` : ''}${by ? `<small class="ccx-by">${icon('check', 13)} ${esc(by)}</small>` : ''}</span>${ccDiff(it)}
-    <span class="ccx-go">${pdf ? `<button type="button" class="btn ghost sm" data-pdf="${it.cert.id}">${icon('file', 15)} PDF</button>` : ''}${it.key && ccMark(it) ? `<button type="button" class="ccx-ok" data-ok="${esc(it.key)}" title="${esc(t(CCF.hid ? 'cc_unhide' : 'cc_right'))}" aria-label="${esc(t(CCF.hid ? 'cc_unhide' : 'cc_right') + ': ' + it.t)}">${icon(CCF.hid ? 'eye' : 'check', 17)}</button>` : ''}${fix ? `<button type="button" class="btn sm" data-act="${it.act}" data-v="${esc(String(it.v))}"${it.f ? ` data-f="${it.f}"` : ''}>${esc(t('cc_fix'))}</button>` : ''}</span></li>`;
+    <span class="ccx-go">${pdf ? `<button type="button" class="btn ghost sm" data-pdf="${it.cert.id}">${icon('file', 15)} PDF</button>` : ''}${ccTask(it, c)}${it.key && ccMark(it) ? `<button type="button" class="ccx-ok" data-ok="${esc(it.key)}" title="${esc(t(CCF.hid ? 'cc_unhide' : 'cc_right'))}" aria-label="${esc(t(CCF.hid ? 'cc_unhide' : 'cc_right') + ': ' + it.t)}">${icon(CCF.hid ? 'eye' : 'check', 17)}</button>` : ''}${fix ? `<button type="button" class="btn sm" data-act="${it.act}" data-v="${esc(String(it.v))}"${it.f ? ` data-f="${it.f}"` : ''}>${esc(t('cc_fix'))}</button>` : ''}</span></li>`;
 }
 function ccDiff(it) {
   if (!it.now) return '';
@@ -189,11 +195,11 @@ function ccList(all) {
   if (CCF.by === 'stu') {
     const by = {}; full.forEach(c => ccFlat(c.items).forEach(it => { if (it.sid) (by[it.sid] = by[it.sid] || []).push([c, it]); }));
     const rows = Object.entries(by).sort((a, b) => Math.min(...a[1].map(x => SEV_ORDER[x[0].sev])) - Math.min(...b[1].map(x => SEV_ORDER[x[0].sev])) || b[1].length - a[1].length || CC.stu[a[0]].full_name.localeCompare(CC.stu[b[0]].full_name));
-    h = rows.map(([sid, l]) => `<section class="card ccx-stu"><header><span class="ccx-av">${esc(ccIni(CC.stu[sid].full_name))}</span><a href="student.html?id=${encodeURIComponent(sid)}">${esc(CC.stu[sid].full_name)}</a><i class="ccx-cls">${esc(CC.stu[sid].cls)}</i></header><ul class="ccx-ul">${l.map(([c, it]) => ccRow(it, t('cc_' + c.id))).join('')}</ul></section>`).join('');
+    h = rows.map(([sid, l]) => `<section class="card ccx-stu"><header><span class="ccx-av">${esc(ccIni(CC.stu[sid].full_name))}</span><a href="student.html?id=${encodeURIComponent(sid)}">${esc(CC.stu[sid].full_name)}</a><i class="ccx-cls">${esc(CC.stu[sid].cls)}</i></header><ul class="ccx-ul">${l.map(([c, it]) => ccRow(it, t('cc_' + c.id), c)).join('')}</ul></section>`).join('');
   } else {
     h = full.map((c, i) => { const op = CCF.open[c.id] ?? (filtered || CCF.g || c.sev === 'hi' || i === 0);
       return `<details class="card ccx sev-${c.sev}" data-id="${c.id}"${op ? ' open' : ''}><summary><span class="ccx-ic">${icon(c.ic, 19)}</span><span class="ccx-t"><b>${esc(t('cc_' + c.id))}</b><small>${esc(t('cc_' + c.id + '_d'))}</small></span><em>${c.items.length}</em><span class="ccx-chev">${icon('chevDown', 18)}</span></summary>
-        <ul class="ccx-ul">${c.items.slice(0, 80).map(it => ccRow(it)).join('')}</ul>${c.items.length > 80 ? `<p class="muted small ccx-more">${esc(t('ct_more', { n: c.items.length - 80 }))}</p>` : ''}</details>`; }).join('');
+        <ul class="ccx-ul">${c.items.slice(0, 80).map(it => ccRow(it, '', c)).join('')}</ul>${c.items.length > 80 ? `<p class="muted small ccx-more">${esc(t('ct_more', { n: c.items.length - 80 }))}</p>` : ''}</details>`; }).join('');
     const okd = filtered ? [] : list.filter(c => !c.items.length);
     if (okd.length) h += `<div class="ccx-good"><b>${icon('check', 16)} ${esc(t('cc_good', { n: okd.length }))}</b>${okd.map(c => `<span>${esc(t('cc_' + c.id))}</span>`).join('')}</div>`;
   }
@@ -211,8 +217,11 @@ async function checkView(quiet) {
   if (!quiet && !CC) $('viewC').innerHTML = `<div class="ccx-hero">${skel(3)}</div>${skel(4, 54)}`;
   try { await ccLoad(); await ccOkLoad(); } catch (e) { if (!quiet) $('viewC').innerHTML = emptyState('shield', niceError(e)); return; }
   if (quiet && $('viewC').hidden) { const n = ccChecks().filter(c => c.sev !== 'lo').reduce((a, c) => a + ccPickOpen(c).length, 0); $('ccN').hidden = !n; $('ccN').textContent = n; return; }
+  if (typeof TKM !== 'undefined') { if (!CC_TK) { CC_TK = 1; await TKM.load('certs.html#check', ME.user.id); TKM.wire($('viewC'), () => { const y = scrollY; ccDraw(); scrollTo(0, y); }); } }
   ccDraw();
+  if (CC_TK === 1) { CC_TK = 2; if (typeof TKM !== 'undefined') TKM.show($('viewC'), START_HASH); }
 }
+let CC_TK = 0;
 // after a certificate was saved in the "Fix" window (certs-add.js)
 function ccSaved() { if (!$('viewC').hidden) checkView(true); }
 

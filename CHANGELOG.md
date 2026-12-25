@@ -2,6 +2,13 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-26 (21): "Make it a task" beside findings, and one "Done" button (no SQL)
+- **Flag button** beside every finding of the Data check, the warnings of the Indicator tables and each graduate in table 9: it opens a task that is already filled in (what, who, a week's time) with a link back. Change anything, then save.
+- The task goes to you, or to another member of staff with a portal account. "Copy message" gives the text for somebody without one.
+- A finding with an open task shows "Task given" and leads to it; no doubles.
+- **Tasks**: a task you gave yourself needs one line and "Done", no accepting or sending. It is kept in the archive like the others, with a report number.
+- **How to check**: Certificates → Data check → press the flag in a row → save → Tasks → open it → write a line → "Done".
+
 ## 2026-12-26 (20): Tiny weather label on the home page, footer button on computers (no SQL)
 - **"❄️ Kegeyli −5°"**: a small label in the corner of the school photo, in 4 languages, with a little picture for sun, moon, cloud, fog, rain, snow or storm (`_src/homewx.py`). The numbers come from Open-Meteo at most every 30 minutes; if it does not answer, the label is simply not there.
 - **Footer on computers**: the same free space as on phones, so the chat button no longer covers the last line.

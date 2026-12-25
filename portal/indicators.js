@@ -20,7 +20,7 @@ const IND = (function () {
 
   async function view(el) {
     box = el; st = st || load0(); el.innerHTML = '<div class="card skel" style="height:260px"></div>';
-    try { D = D || await read(); } catch (e) { el.innerHTML = `<div class="card">${emptyState('alert', niceError(e))}</div>`; return; }
+    try { D = D || await read(); if (typeof TKM !== 'undefined') await TKM.load('reports.html#tables', ME.user.id); } catch (e) { el.innerHTML = `<div class="card">${emptyState('alert', niceError(e))}</div>`; return; }
     if (!yearsOf().includes(st.last)) st.last = yearsOf()[0] || new Date().getFullYear();
     work();
     el.innerHTML = `<div class="ind"><section class="card ind-set"><div class="ind-top"><div><h2>${esc(t('ind_h'))}</h2><p>${esc(t('ind_p'))}</p></div>
@@ -30,20 +30,24 @@ const IND = (function () {
         <label>${esc(t('ind_dir'))}<input data-s="dir" maxlength="60" value="${esc(st.dir)}"></label>
         <label class="ind-sw"><input type="checkbox" data-s="lists"${st.lists ? ' checked' : ''}> ${esc(t('ind_lists'))}</label></div></section>
       <section id="indW"></section><nav class="ind-tabs" id="indT" aria-label="${esc(t('ind_which'))}"></nav><section class="ind-paper" id="indP"></section></div>`;
-    el.onclick = click; el.onchange = change; paint();
+    el.onclick = click; el.onchange = change;
+    const ref = location.hash.split('/')[1] || ''; if (/^job\./.test(ref)) cur = Math.max(0, SH.findIndex(s => s.id === 'nine'));
+    paint(); if (typeof TKM !== 'undefined') { TKM.wire(el, paint); TKM.show(el); }
   }
   function warn() {
     const W = O.warn, names = (l) => l.map(x => `<li>${esc(x.name)} <small>${INC.schoolYear(x.y)}${x.what ? ' · ' + esc(x.what) : ''}</small></li>`).join(''), rows = [];
-    if (st.t[9] && W.job.length) rows.push(['bad', t('ind_w_job', { n: W.job.length }), names(W.job), `<button type="button" class="btn sm" data-a="unk">${esc(t('ind_w_job_b'))}</button>`]);
-    if (st.t[6] && !O.years.some(y => (st.olymp[y.y] || []).some(Boolean))) rows.push(['bad', t('ind_w_ol'), '', `<button type="button" class="btn sm" data-a="six">${esc(t('ind_w_job_b'))}</button>`]);
-    if ((st.t[1] || st.t.f) && W.nolevel.length) rows.push(['', t('ind_w_nolevel', { n: W.nolevel.length }), names(W.nolevel)]);
-    if ((st.t[2] || st.t[3]) && W.score.length) rows.push(['', t('ind_w_score', { n: W.score.length }), names(W.score)]);
+    const task = (k, l, s) => typeof TKM === 'undefined' ? '' : TKM.btn(`${k}.${st.last}`, () => ({ title: s, text: l.slice(0, 60).map(x => `- ${x.name}, ${INC.schoolYear(x.y)}${x.what ? ' · ' + x.what : ''}`).join('\n') + (l.length > 60 ? `\n+ ${l.length - 60}` : '') }));
+    if (st.t[9] && W.job.length) rows.push(['bad', t('ind_w_job', { n: W.job.length }), names(W.job), `${task('wjob', W.job, t('ind_w_job', { n: W.job.length }))}<button type="button" class="btn sm" data-a="unk">${esc(t('ind_w_job_b'))}</button>`]);
+    if (st.t[6] && !O.years.some(y => (st.olymp[y.y] || []).some(Boolean))) rows.push(['bad', t('ind_w_ol'), '', `${task('wol', [], t('ind_w_ol'))}<button type="button" class="btn sm" data-a="six">${esc(t('ind_w_job_b'))}</button>`]);
+    if ((st.t[1] || st.t.f) && W.nolevel.length) rows.push(['', t('ind_w_nolevel', { n: W.nolevel.length }), names(W.nolevel), task('wlevel', W.nolevel, t('ind_w_nolevel', { n: W.nolevel.length }))]);
+    if ((st.t[2] || st.t[3]) && W.score.length) rows.push(['', t('ind_w_score', { n: W.score.length }), names(W.score), task('wscore', W.score, t('ind_w_score', { n: W.score.length }))]);
     if (st.t[1] && W.other.length) rows.push(['', t('ind_w_other', { n: W.other.length }), names(W.other)]);
-    return rows.length ? `<div class="card ind-w"><h3>${icon('alert', 18)} ${esc(t('ind_chk'))}</h3><ul>${rows.map(r => `<li class="${r[0]}">${r[2] ? `<details><summary>${esc(r[1])}</summary><ol>${r[2]}</ol></details>` : `<span>${esc(r[1])}</span>`}${r[3] || ''}</li>`).join('')}</ul></div>`
+    return rows.length ? `<div class="card ind-w"><h3>${icon('alert', 18)} ${esc(t('ind_chk'))}</h3><ul>${rows.map(r => `<li class="${r[0]}">${r[2] ? `<details><summary>${esc(r[1])}</summary><ol>${r[2]}</ol></details>` : `<span>${esc(r[1])}</span>`}${r[3] ? `<span class="ind-wb">${r[3]}</span>` : ''}</li>`).join('')}</ul></div>`
       : `<p class="card ind-ok">${icon('check', 18)} ${esc(t('ind_ok'))}</p>`;
   }
   // one grid as a table; ed = the cells of tables 6 and 9 can be typed in (screen only)
   function grid(s, ed) {
+    const latin = Object.fromEntries(D.students.map(x => [x.id, x.full_name]));
     const body = s.rows.map(r => {
       if (ed && onlyUnk && s.id === 'nine' && r[3] && r[3].k !== 'th' && r[3].job && r[3].job.st && !r[3].job.typed) return '';
       if (!r.length) return `<tr class="gap"><td colspan="${s.cols}"></td></tr>`;
@@ -51,6 +55,7 @@ const IND = (function () {
         const tag = q.k === 'th' ? 'th' : 'td', span = (q.c > 1 ? ` colspan="${q.c}"` : '') + (q.r > 1 ? ` rowspan="${q.r}"` : ''); let v = esc(q.v == null ? '' : q.v).replace(/\n/g, '<br>');
         if (ed && q.job && !q.edit) v = `<select data-job="${esc(q.job.id)}" aria-label="${esc(q.job.name)}"><option value="">${esc(t('ind_choose'))}</option>${INC.JOB.map(j => `<option${j === q.job.st ? ' selected' : ''}>${j}</option>`).join('')}</select>`;
         else if (ed && q.edit && (q.edit[0] === 'o' || (q.job.st && q.job.st !== INC.JOB[1]))) v = `<textarea rows="${q.edit[0] === 'o' ? 2 : 1}" data-e="${esc(q.edit.join('|'))}" placeholder="${esc(q.edit[0] === 'o' ? q.v : '—')}" maxlength="160" aria-label="${esc((q.job ? q.job.name : q.edit[1]) + ' · ' + (q.job ? s.rows[3][FIELD[q.edit[2]]].v : s.rows[3][2 + q.edit[2]].v))}">${esc(q.raw)}</textarea>`;
+        if (ed && s.id === 'nine' && q.k === 'name' && r[3] && r[3].job && typeof TKM !== 'undefined') { const j = r[3].job; v = TKM.btn('job.' + j.id, () => ({ title: t('tkm_job_t', { n: latin[j.id] || j.name }), text: t('tkm_job_d', { y: r[2].v, s: j.st || t('tkm_job_no') }) }), true) + v; }
         return `<${tag} class="i-${q.k}"${span}>${v}</${tag}>`; }).join('')}</tr>`; }).join('');
     return `<table class="ind-g${s.cols > 40 ? ' wide' : ''}"><colgroup>${s.widths.map(w => `<col style="width:${(w / s.widths.reduce((a, b) => a + b, 0) * 100).toFixed(2)}%">`).join('')}</colgroup><tbody>${body}</tbody></table>`;
   }
