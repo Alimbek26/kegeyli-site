@@ -113,7 +113,7 @@ INT = {
  "eb": ("Malaka asırıw · 2026", "Professional development · 2026", "Malaka oshirish · 2026", "Повышение квалификации · 2026"),
  "h": ("Ózbekstan bilim beriw shólkemleri basshıları ushın Bilimlendiriw intensivi", "Educational Intensive for school leaders of Uzbekistan",
        "O‘zbekiston ta’lim tashkilotlari rahbarlari uchun Ta’lim intensivi", "Образовательный интенсив для руководителей образовательных организаций Узбекистана"),
- "p": ("Mektep direktorı Feruza Nizamatdinova TMD mámleketleriniń innovaciyalıq birge islesiw Mámleketleraralıq baǵdarlaması janındaǵı Bilimlendiriw hám akseleraciya kompetenciyalar orayı shólkemlestirgen intensivti tabıslı tamamladı. "
+ "p": ("Mektep direktorı Feruza Nızamatdinova TMD mámleketleriniń innovaciyalıq birge islesiw Mámleketleraralıq baǵdarlaması janındaǵı Bilimlendiriw hám akseleraciya kompetenciyalar orayı shólkemlestirgen intensivti tabıslı tamamladı. "
        "Ol «Basshı mektebi: bilim beriw shólkemin rawajlandırıwdı basqarıwdıń zamanagóy ámeliyatları» baǵdarlaması boyınsha oqıp, Rossiya Federaciyasınıń malaka asırıw haqqındaǵı gúwalıǵın aldı.",
        "Our director Feruza Nizamatdinova successfully completed the Intensive run by the CIS Competence Centre for Education and Acceleration of the Interstate Programme for Innovation Cooperation. "
        "She studied on the programme “School of Leadership: modern practices in managing the development of an educational organisation” and received a Russian Federation certificate of professional development.",

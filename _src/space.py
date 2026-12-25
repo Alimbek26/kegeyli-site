@@ -299,7 +299,7 @@ var SKY = (function () {
     var d = n0(t), Lp = 218.316 + 13.176396 * d, Mp = (134.963 + 13.064993 * d) * R, F = (93.272 + 13.229350 * d) * R,
       D = (297.850 + 12.190749 * d) * R, M = (357.529 + 0.98560028 * d) * R, s = Math.sin;
     var lon = Lp + 6.289 * s(Mp) + 1.274 * s(2 * D - Mp) + 0.658 * s(2 * D) + 0.214 * s(2 * Mp) - 0.186 * s(M) - 0.114 * s(2 * F)
-      - 0.059 * s(2 * D - 2 * Mp) - 0.057 * s(2 * D - M - Mp) + 0.053 * s(2 * D + Mp) + 0.046 * s(2 * D - M) + 0.041 * s(Mp - M)
+      + 0.059 * s(2 * D - 2 * Mp) + 0.057 * s(2 * D - M - Mp) + 0.053 * s(2 * D + Mp) + 0.046 * s(2 * D - M) + 0.041 * s(Mp - M)
       - 0.035 * s(D) - 0.031 * s(M + Mp);
     var lat = 5.128 * s(F) + 0.281 * s(Mp + F) + 0.278 * s(Mp - F) + 0.173 * s(2 * D - F);
     var km = 385001 - 20905 * Math.cos(Mp) - 3699 * Math.cos(2 * D - Mp) - 2956 * Math.cos(2 * D);
@@ -552,7 +552,8 @@ APP = r"""
 
   // ================= NASA picture of the day (space/picture/), kept on the device per date
   if ($("spcApod")) {
-    var box = $("spcApod"), today = loc(Date.now()).toISOString().slice(0, 10), cur = today;
+    // NASA puts the new picture up at midnight US Eastern time (10:00 here); before that its date is refused, so count days by their clock
+    var box = $("spcApod"), today = new Date(Date.now() - 5 * HOUR).toISOString().slice(0, 10), cur = today;
     var ok = function (u) { return typeof u === "string" && /^https:\/\//.test(u); };
     var fail = function () { box.innerHTML = '<p class="spc-soft">' + t.apod_err + ' <a href="https://apod.nasa.gov/apod/astropix.html" target="_blank" rel="noopener">apod.nasa.gov</a></p>'; };
     var show = function (j) {
@@ -570,7 +571,7 @@ APP = r"""
       var c = store("spc_apod_" + day); if (c && c.title) return show(c);
       fetch("https://api.nasa.gov/planetary/apod?thumbs=true&date=" + day + "&api_key=" + encodeURIComponent(D.key))
         .then(function (r) { if (!r.ok) throw r.status; return r.json(); })
-        .then(function (j) { store("spc_apod_" + day, j); show(j); }).catch(fail);
+        .then(function (j) { store("spc_apod_" + day, j); if (cur === day) show(j); }).catch(function () { if (cur === day) fail(); });
     };
     var shift = function (n) { var d = new Date(Date.parse(cur + "T12:00:00Z") + n * DAY).toISOString().slice(0, 10); if (d <= today) load(d); };
     $("spcApodPrev").onclick = function () { shift(-1); };
@@ -770,7 +771,7 @@ T.update({
              "Passes over Kegeyli in the next 10 days. Tap a visible one to see its path across the sky.",
              "Keyingi 10 kunda Kegeyli ustidan o‘tishlar. Ko‘rinadiganini bos — osmondagi yo‘lini ko‘rasan.",
              "Пролёты над Кегейли на 10 дней вперёд. Нажми на видимый — увидишь его путь по небу."),
- "show_all": L("Kúndizgi hám sayadaǵı ótiwlerdi de kórset", "Also show daylight and shadow passes", "Kunduzgi va soyadagi o‘tishlarni ham ko‘rsat", "Показать и дневные пролёты"),
+ "show_all": L("Kúndizgi hám sayadaǵı ótiwlerdi de kórset", "Also show daylight and shadow passes", "Kunduzgi va soyadagi o‘tishlarni ham ko‘rsat", "Показать и пролёты днём и в тени"),
  "calc": L("Esaplanıp atır…", "Working it out…", "Hisoblanmoqda…", "Считаем…"),
  "how_h": L("Qalay baqlaw kerek", "How to watch", "Qanday kuzatish kerak", "Как наблюдать"),
  "how": L(["Teleskop kerek emes — kóz jetkilikli.", "Stanciya jıltıramaytuǵın, tez qozǵalatuǵın jarqın juldızǵa uqsaydı. Samolettiń janıp-óshetuǵın shıraqları boladı, stanciyada joq.",

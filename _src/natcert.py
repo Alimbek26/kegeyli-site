@@ -174,7 +174,7 @@ SKILL = [("Tıńlap túsiniw", "Listening", "Tinglab tushunish", "Аудиров
 # Lower bound of each level (national certificate scale)
 SCALE = [("A+", 70), ("A", 65), ("B+", 60), ("B", 55), ("C+", 50), ("C", 46)]
 LVCOL = {"A+": "#a3202c", "A": "#d6452f", "B+": "#e07a1f", "B": "#d4a017", "C+": "#3e95ad", "C": "#7fb3c4",
-         "C1": "#6d28d9", "B2": "#7c3aed", "B1": "#a78bfa"}
+         "C2": "#4c1d95", "C1": "#6d28d9", "B2": "#7c3aed", "B1": "#a78bfa", "A2": "#94a3b8", "A1": "#94a3b8"}   # every level the portal can send (CL.RANK)
 SEC = [("Til bilimi", "Language knowledge", "Til bilimi", "Языкознание"),
        ("Ádebiyat teoriyası hám tariyxı", "Literary theory and history", "Adabiyot nazariyasi va tarixi", "Теория и история литературы"),
        ("Oqıw sawatxanlıǵı", "Reading literacy", "O‘qish savodxonligi", "Читательская грамотность"),
@@ -237,11 +237,11 @@ X = {
  "studies": ("Házir: {u}", "Now at: {u}", "Hozir: {u}", "Сейчас: {u}"),
  "how_h": ("Ball qalay esaplanadı?", "How is the score worked out?", "Ball qanday hisoblanadi?", "Как считается балл?"),
  "how_1": ("Ulıwma ball — test nátiyjesi menen jazba jumıs nátiyjesiniń ortashası.", "The total score is the average of the test result and the written-work result.", "Umumiy ball — test natijasi va yozma ish natijasining o‘rtachasi.", "Общий балл — среднее результатов теста и письменной работы."),
- "how_1f": ("Chet tili sertifikatında ulıwma ball — tórt kónlikpe (tıńlaw, oqıw, jazıw, sóylew) nátiyjeleriniń ortashası; dáreje CEFR boyınsha beriledi hám sertifikat 2 jıl ámel etedi.",
+ "how_1f": ("Shet tili sertifikatında ulıwma ball — tórt kónlikpe (tıńlaw, oqıw, jazıw, sóylew) nátiyjeleriniń ortashası; dáreje CEFR boyınsha beriledi hám sertifikat 2 jıl ámel etedi.",
             "For a foreign-language certificate, the overall score is the average of the four skills (listening, reading, writing, speaking); the level follows CEFR and the certificate is valid for 2 years.",
             "Chet tili sertifikatida umumiy ball — to‘rt ko‘nikma (tinglash, o‘qish, yozish, gapirish) natijalarining o‘rtachasi; daraja CEFR bo‘yicha beriladi va sertifikat 2 yil amal qiladi.",
             "В сертификате по иностранному языку общий балл — среднее четырёх навыков (аудирование, чтение, письмо, говорение); уровень присваивается по CEFR, сертификат действует 2 года."),
- "cefr": ("Chet tili (CEFR)", "Foreign language (CEFR)", "Chet tili (CEFR)", "Иностранный язык (CEFR)"),
+ "cefr": ("Shet tili (CEFR)", "Foreign language (CEFR)", "Chet tili (CEFR)", "Иностранный язык (CEFR)"),
  "overall": ("ulıwma ball", "overall score", "umumiy ball", "общий балл"),
  "how_1p": ("Fizika sertifikatında jazba jumıs joq: ulıwma ball — test nátiyjesi.", "Physics certificates have no written work: the total score is the test result.", "Fizika sertifikatida yozma ish yo‘q: umumiy ball — test natijasi.", "В сертификате по физике нет письменной работы: общий балл — результат теста."),
  "how_2": ("Bul shkaladaǵı sertifikat 3 jıl ámel etedi.", "A certificate on this scale is valid for 3 years.", "Ushbu shkaladagi sertifikat 3 yil amal qiladi.", "Сертификат по этой шкале действует 3 года."),
@@ -278,7 +278,7 @@ def stats(subj=None):
     if not A:
         return None
     L = [c for c in A if c["subj"] not in CEFR] or A  # A+…C scale (CEFR certificates are counted but not averaged with it)
-    return dict(n=len(A), top=sum(c["level"] in ("A+", "A") for c in L), bplus=sum(c["level"] in ("A+", "A", "B+") for c in L),
+    return dict(n=len(A), ln=len(L), top=sum(c["level"] in ("A+", "A") for c in L), bplus=sum(c["level"] in ("A+", "A", "B+") for c in L),
                 avg=sum(c["total"] or 0 for c in L) / max(sum(1 for c in L if c["total"]), 1), best=max(L, key=lambda c: c["total"] or 0))
 
 def _card(c, k, i, lang, href):
@@ -317,7 +317,7 @@ def page(i, href, tabs):
     lang = LANGS[i]; esc = _html.escape; st = stats()
     order = sorted(range(len(CERTS)), key=lambda k: (-(CERTS[k]["total"] or 0), CERTS[k]["name"]))
     tiles = "".join(f'<div class="stat"><b>{v}</b><span>{l}</span></div>' for v, l in [
-        (st["n"], X["t_all"][i]), (st["top"], X["t_top"][i]), (f'{round(st["bplus"] / st["n"] * 100)}%', X["t_bplus"][i]),
+        (st["n"], X["t_all"][i]), (st["top"], X["t_top"][i]), (f'{round(st["bplus"] / st["ln"] * 100)}%', X["t_bplus"][i]),
         (_num(st["avg"], i, 1), X["t_avg"][i]), (_num(st["best"]["total"], i), X["t_best"][i] + f' — {esc(st["best"]["name"])}')])
     # subject chips
     subs = sorted({c["subj"] for c in CERTS}, key=lambda s: list(SUBJ).index(s))

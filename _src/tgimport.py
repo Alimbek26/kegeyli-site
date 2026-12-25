@@ -16,7 +16,7 @@ What it does
 
 Needs: pip install beautifulsoup4 pillow
 """
-import argparse, io, json, os, re, sys, time, urllib.request, urllib.error
+import argparse, http.client, io, json, os, re, sys, time, urllib.request, urllib.error
 from datetime import datetime, timezone, timedelta
 from zoneinfo import ZoneInfo
 
@@ -38,7 +38,7 @@ def get(url, tries=4):
             req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept-Language": "en"})
             with urllib.request.urlopen(req, timeout=40) as r:
                 return r.read()
-        except (urllib.error.URLError, TimeoutError, ConnectionError) as e:
+        except (urllib.error.URLError, http.client.HTTPException, TimeoutError, ConnectionError) as e:  # HTTPException: answer cut off half-way
             code = getattr(e, "code", None)
             if code == 404:
                 return None
@@ -224,10 +224,12 @@ def main():
     TG.save_state(state)
     print(f"Done: {added} new, {changed} edited, {len(known)} posts in the archive, {len(skipped)} skipped "
           f"(forwarded/service/empty), {round((time.time() - t0) / 60, 1)} min.")
-    with open(os.path.join(OUT, "..", "hidden-keys.txt"), "w") as f:  # photos of hidden posts: the workflow deletes them from R2
+    out_dir = os.path.dirname(OUT)
+    os.makedirs(out_dir, exist_ok=True)  # out/ exists only after a photo was saved: a night with text-only news has none
+    with open(os.path.join(out_dir, "hidden-keys.txt"), "w") as f:  # photos of hidden posts: the workflow deletes them from R2
         f.write("".join(f"tg/{h}/\n" for h in sorted(hide)))
     more = bool(a.backfill and not state.get("complete") and added)
-    for dest in (os.environ.get("GITHUB_OUTPUT", os.devnull), os.path.join(OUT, "..", "result.env")):
+    for dest in (os.environ.get("GITHUB_OUTPUT", os.devnull), os.path.join(out_dir, "result.env")):
         os.makedirs(os.path.dirname(os.path.abspath(dest)), exist_ok=True)
         with open(dest, "a") as f:
             f.write(f"changed={'true' if added or changed else 'false'}\nmore={'true' if more else 'false'}\nadded={added}\n")

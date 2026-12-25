@@ -34,7 +34,7 @@ T = {
 def body(i, lang, phone, phone_txt, email, tg):
     tx = {k: v[i] for k, v in T.items()}
     url, key = supabase()
-    form = (f'<form class="lv-form" id="sv-f" autocomplete="off" novalidate><label for="ov-c">{tx["code"]} <small>· {tx["code_h"]}</small></label>'
+    form = (f'<form class="lv-form" id="sv-f" autocomplete="off" novalidate><label for="sv-c">{tx["code"]} <small>· {tx["code_h"]}</small></label>'
             f'<input id="sv-c" name="c" placeholder="K7QM-2XPA-94HT" maxlength="16" spellcheck="false"><button class="btn p" type="submit">{tx["check"]}</button></form>')
     return (LV.CSS + f'<div class="lv-hero"><div><h2>{tx["h"]}</h2><p class="lead2">{tx["p"]}</p><p class="note">{tx["priv"]}</p></div>{form}</div><div class="lv-res" id="sv-res" aria-live="polite"></div>'
             f'<div class="card"><h3>{tx["ask"]}</h3><p class="btns"><a class="btn s" href="mailto:{email}">✉ {email}</a> <a class="btn s" href="tel:{phone}">☎ {phone_txt}</a> <a class="btn s" href="{tg}" rel="noopener">Telegram</a></p></div>'

@@ -6203,7 +6203,7 @@ html:root[data-theme=light] .hero2{background:var(--bg)!important;color:var(--in
 :root[data-theme=light] .hero2 .hpic img{border-radius:24px}
 @media(min-width:900px){:root[data-theme=light] .hero2 .hpic{padding:40px max(5vw,24px) 40px 0;display:flex}:root[data-theme=light] .hero2 .hpic img{min-height:480px;border-radius:28px}}
 .results .btn.s{color:#fff;border-color:rgba(255,255,255,.7)}.results .btn.s:hover{background:rgba(255,255,255,.08)}
-footer.sf{background:#0e1b24;color:#c9d5d9}.sfbrand p{color:#a9bcc3}
+footer.sf{background:#0e1b24;color:#c9d5d9}footer.sf .sfbrand p{color:#a9bcc3}
 /* six menus with two sections each (Dec 2026 redesign) */
 @media(min-width:1001px){.ngp.ngp3.ngp2{grid-template-columns:1fr 1fr}.ngp2 .ngs:last-child{grid-template-columns:1fr 1fr}}
 @media(max-width:900px){.menu ul{grid-template-columns:repeat(6,minmax(0,1fr))!important}}
@@ -6311,3 +6311,20 @@ footer.sf a{color:#f6f5f1}footer.sf a:hover{color:#f2b230;text-decoration:none}
 .jl-hero .jl-soon{background:rgba(255,255,255,.14);color:#dbe5ff;padding:12px 18px;font-size:15px}
 /* Russian school name on phones again: the light theme sets its own bigger size, and "специализированная" pushed the page sideways */
 @media(max-width:600px){:root .hero2.hero2 h1:lang(ru){font-size:min(7.5vw,36px)}}
+/* Browser check, 25 Dec 2026: sideways scrolling on phones, and text too close to its background.
+   The @media all wrapper keeps the contrast guard (contrast.py) from changing colours on boxes that stay white in the dark theme. */
+.acbld>.acb{display:block;min-width:0;min-height:0;padding:12px 14px;border-radius:14px;font:inherit;white-space:normal;cursor:auto;overflow-wrap:anywhere}
+@media(max-width:640px){.acbld{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.tablewrap:has(>.cccmp){overflow-x:auto;-webkit-overflow-scrolling:touch}
+.satck li label{position:relative}.satck li label input{width:20px;height:20px;margin:0}
+.sfcontact li a,.sfbar .sftop{min-height:24px}
+@media all{
+:root .hu-recap span{color:#c8102e}:root .hu-recap small{color:#55607a}
+:root .csthe span{color:#3b0a1e}:root .csthe small{color:#7a2948}
+:root .lgcta .btn.p{color:#fff}
+:root .mc-dx .spc-lab{color:var(--soft)}
+:root[data-theme=dark] :is(.cz-mode[aria-selected=true],.cz-chip[aria-pressed=true]){background:#0b7089;border-color:#0b7089}
+:root[data-theme=dark] .cz-b.p{background:#c2384a;border-color:#c2384a}
+:root[data-theme=dark] .cuf.on:not([style]){background:#0b7089;border-color:#0b7089}
+:root .pagehead .crumb,:root .pagehead .crumbs{color:#3f5560}:root .pagehead .crumb a,:root .pagehead .crumbs a{color:#0b5f78}
+}

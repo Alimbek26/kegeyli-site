@@ -60,7 +60,7 @@ T = {
  "err": L("Jiberiw múmkin bolmadı", "Could not send", "Yuborib bo‘lmadi", "Не удалось отправить"),
  "err_phone": L("Telefon nomerin jazbań — bul hámmege kórinedi.", "Please do not write phone numbers — everyone can see this.", "Telefon raqamini yozmang — buni hamma ko‘radi.", "Не пишите номера телефонов — это видят все."),
  "err_words": L("Iltimas, húrmet penen jazıń.", "Please write politely.", "Iltimos, hurmat bilan yozing.", "Пожалуйста, пишите вежливо."),
- "err_links": L("Eń kóbi 2 siltewish.", "At most 2 links.", "Ko‘pi bilan 2 ta havola.", "Не больше 2 ссылок."),
+ "err_links": L("Eń kóbi 2 silteme.", "At most 2 links.", "Ko‘pi bilan 2 ta havola.", "Не больше 2 ссылок."),
  "err_many": L("Bul qurılmadan júdá kóp jazba. Keyinirek urınıp kóriń.", "Too many posts from this device. Please try later.", "Bu qurilmadan juda ko‘p xabar. Keyinroq urinib ko‘ring.", "Слишком много сообщений с этого устройства. Попробуйте позже."),
  "off": L("Házir saytta jazıw óshirilgen. Mektep portalı arqalı jaza alasız.", "Writing on the website is switched off right now. You can write through the school portal.",
           "Hozir saytda yozish o‘chirilgan. Maktab portali orqali yozishingiz mumkin.", "Сейчас писать на сайте нельзя. Можно написать через школьный портал."),
@@ -80,7 +80,7 @@ T = {
 }
 MONTHS = [["yanvar", "fevral", "mart", "aprel", "may", "iyun", "iyul", "avgust", "sentyabr", "oktyabr", "noyabr", "dekabr"],
           ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"],
-          ["yanvar", "fevral", "mart", "aprel", "may", "iyun", "iyul", "avgust", "sentyabr", "oktyabr", "noyabr", "dekabr"],
+          ["yanvar", "fevral", "mart", "aprel", "may", "iyun", "iyul", "avgust", "sentabr", "oktabr", "noyabr", "dekabr"],
           ["янв", "фев", "мар", "апр", "мая", "июн", "июл", "авг", "сен", "окт", "ноя", "дек"]]
 CAT_EMOJI = {"megaphone": "📢", "book": "📚", "grad": "🎓", "award": "🏆", "users": "🏫", "star": "💡"}
 
@@ -142,13 +142,14 @@ function list(){
 function row(t){return'<a class="fo-row" href="?t='+t.id+'">'+av(t.who)+'<span class="fo-rb"><span class="fo-rt">'+(t.pinned?'<span class="fo-tag p">📌 '+e(T.pinned)+'</span>':'')+(t.solved?'<span class="fo-tag s">✅ '+e(T.solved)+'</span>':'')+(t.locked?'<span class="fo-tag">🔒</span>':'')+e(t.title)+'</span>'+
  (t.excerpt?'<span class="fo-ex">'+e(t.excerpt)+'</span>':'')+'<span class="fo-meta">'+whoLine(t.who)+' · '+(D.emoji[(cat(t.cat)||{}).icon]||'')+' '+e(catName(cat(t.cat)))+' · '+e(ago(t.last))+'</span></span>'+
  '<span class="fo-num'+(t.replies?'':' zero')+'"><b>'+t.replies+'</b><small>'+e(T.ans)+'</small>'+(t.likes?'<small class="fo-lk">♥ '+t.likes+'</small>':'')+'</span></a>'}
-function loadList(q,sort,more){
+var LSEQ=0;   /* a slow answer to an earlier search must not replace a newer one */
+function loadList(q,sort,more){var my=++LSEQ;
  rpc('forum_public_threads',{p_cat:q.c||null,p_q:q.q||null,p_sort:sort,p_limit:31,p_offset:PAGE*30}).then(function(L){
-  var box=document.getElementById('foList');if(!box)return;L=L||[];var has=L.length>30;L=L.slice(0,30);
+  var box=document.getElementById('foList');if(!box||my!==LSEQ)return;L=L||[];var has=L.length>30;L=L.slice(0,30);
   var html=L.map(row).join('');
   if(!more)box.innerHTML=html||'<div class="bl-empty"><p>'+e(q.q?T.none_q:T.none)+'</p></div>';else{var mb=document.getElementById('foMore');if(mb)mb.remove();box.insertAdjacentHTML('beforeend',html)}
   if(has){box.insertAdjacentHTML('beforeend','<p class="bl-more" id="foMore"><button class="btn p" type="button">'+e(T.more)+'</button></p>');document.querySelector('#foMore button').onclick=function(){PAGE++;loadList(q,sort,true)}}
- }).catch(function(){var box=document.getElementById('foList');if(box)box.innerHTML='<div class="bl-empty"><p>'+e(T.offline)+'</p></div>'});
+ }).catch(function(){var box=document.getElementById('foList');if(box&&my===LSEQ)box.innerHTML='<div class="bl-empty"><p>'+e(T.offline)+'</p></div>'});
 }
 
 /* ----- one topic ----- */

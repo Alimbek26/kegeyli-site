@@ -44,7 +44,7 @@ EVENTS = [
       title=L("Mektep ashıldı", "The school opens", "Maktab ochildi", "Открытие школы"),
       text=L("Kegeyli rayonında anıq hám tábiyiy pánlerge qánigelestirilgen mektep Qánigelestirilgen bilimlendiriw mekemeleri agentligi sistemasında jumısın basladı.",
              "A school specializing in exact and natural sciences opens in Kegeyli District, as part of the Agency for Specialized Educational Institutions.",
-             "Kegeli tumanida aniq va tabiiy fanlarga ixtisoslashgan maktab Ixtisoslashtirilgan ta’lim muassasalari agentligi tizimida faoliyatini boshladi.",
+             "Kegeyli tumanida aniq va tabiiy fanlarga ixtisoslashgan maktab Ixtisoslashtirilgan ta’lim muassasalari agentligi tizimida faoliyatini boshladi.",
              "В Кегейлийском районе открылась школа, специализирующаяся на точных и естественных науках, в системе Агентства специализированных образовательных учреждений.")),
  dict(date="2023-02-07", cat="result", link="news/",
       title=L("Birinshi grantlar", "First grants", "Birinchi grantlar", "Первые гранты"),
@@ -170,9 +170,12 @@ def _chart(i):
 def body(i, up, href):
     tot = sum(n for _, n in G.YEARS)
     unis = len(OF.OFFERS)
+    grads = T["grads"][i]
+    if i == 3:   # 141 выпускник, 142 выпускника, 145 выпускников
+        grads = "выпускник" if tot % 10 == 1 and tot % 100 != 11 else "выпускника" if 2 <= tot % 10 <= 4 and not 12 <= tot % 100 <= 14 else "выпускников"
     top = sum(1 for o in OF.OFFERS if (OF.UNI.get(o["uni"], (None, None))[1] or 999) <= 100)
     yrs = int(G.YEARS[-1][0][-4:]) - 2022
-    stats = [(f"{yrs}", T["years"][i]), (str(tot), T["grads"][i]), (str(unis), T["offers"][i]), (str(top), T["top"][i])]
+    stats = [(f"{yrs}", T["years"][i]), (str(tot), grads), (str(unis), T["offers"][i]), (str(top), T["top"][i])]
     hero = (f'<div class="hhero"><div class="hhy"><span>2022</span><i aria-hidden="true"></i><span>2026</span></div>'
             f'<p class="hlead">{T["lead"][i]}</p><div class="hstats">'
             + "".join(f'<div><b>{a}</b><span>{b}</span></div>' for a, b in stats) + '</div></div>')

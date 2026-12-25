@@ -71,7 +71,7 @@ var DTM = (function () {
     var sure = r2(P.reduce(function (a, p) { return a + p.pts; }, 0));
     // what would add the most: a missing certificate, a higher score, B1 → B2, renewing one that expires first
     var tips = P.filter(function (p) { return !p.full; }).map(function (p) {
-      var gain = r2(p.max - p.pts), kind = p.nocert ? 'test' : p.lost ? 'renew' : !p.cert ? 'none' : p.sh.why === 'b1' ? 'b1' : 'raise';
+      var gain = r2(p.max - p.pts), kind = p.nocert ? 'test' : p.lost ? 'renew' : !p.cert || (p.sh.why === 'low' && p.sh.score === undefined) ? 'none' : p.sh.why === 'b1' ? 'b1' : 'raise';
       return { id: p.id, col: p.col, block: p.block, gain: gain, kind: kind, score: p.sh && p.sh.score };
     }).sort(function (a, b) { return b.gain - a.gain; });
     var test = r2(P.filter(function (p) { return p.pts === 0; }).reduce(function (a, p) { return a + p.max; }, 0));
@@ -111,7 +111,7 @@ var DTM = (function () {
   function parseWhat(col, txt) {
     var v = String(txt || '').trim().toUpperCase().replace(',', '.');
     if (!v) return null;
-    if (/^(A2|B1|B2|C1|C2)$/.test(v)) return { col: col, level: v, lang: true };
+    if (/^(A2|B1|B2|C1|C2)$/.test(v)) return col === 'en' ? { col: col, level: v, lang: true } : null;   // CEFR levels exist only for the foreign language
     if (/^(A\+|A|B\+|B|C\+|C)$/.test(v)) return { col: col, level: v };
     var n = parseFloat(v); if (isNaN(n) || n < 0 || n > 100) return null;
     if (col === 'en' && n <= 9) return { col: col, result: n, ielts: true };

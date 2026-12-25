@@ -41,7 +41,7 @@
     if (good) { win(); X.render(); draw(); return; }
     LN.fails++; LN.busy = true; LN.msg = st.reason === 'stalemate' ? T.ln_stale : T.ln_wrong; draw();
     var w = $('czWrap'); w.classList.remove('cz-shake'); void w.offsetWidth; w.classList.add('cz-shake');
-    setTimeout(function () { if (task() !== t) return; X.setGame('', t.fen); LN.busy = false; if (LN.fails >= 2) hint(); X.render(); draw(); }, 900);
+    setTimeout(function () { if (X.mode() !== 'ln' || task() !== t) return; X.setGame('', t.fen); LN.busy = false; if (LN.fails >= 2) hint(); X.render(); draw(); }, 900);
   }
   function hint() {            // after two wrong tries: show the piece to move
     var t = task(), g = G.g, ms = g.legal(), i, m = 0;

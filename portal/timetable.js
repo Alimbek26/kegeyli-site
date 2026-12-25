@@ -53,7 +53,7 @@ let D = null, CH = [], WHO = null, MINE = null, WEEK = 0, DAY = null, ME = null;
   fromHash();
   addEventListener('hashchange', () => { fromHash(); draw(); });
   draw();
-  setInterval(() => { if (!document.hidden && WEEK === 0) draw(); }, 60000);
+  setInterval(() => { if (!document.hidden && WEEK === 0 && document.activeElement?.tagName !== 'SELECT') draw(); }, 60000);
 })();
 
 function fromHash() {
@@ -71,11 +71,12 @@ function setHash() {
   history.replaceState(null, '', '#' + p.toString());
 }
 
+const weekend = () => [0, 6].includes(new Date().getDay());
 // Monday … Friday of the shown week (as YYYY-MM-DD)
 function weekDays() {
   const now = new Date(), mon = new Date(now.getFullYear(), now.getMonth(), now.getDate());
   mon.setDate(mon.getDate() - ((mon.getDay() + 6) % 7) + WEEK * 7);
-  if (WEEK === 0 && now.getDay() === 6 || WEEK === 0 && now.getDay() === 0) mon.setDate(mon.getDate() + 7);   // weekend: show the coming week
+  if (weekend()) mon.setDate(mon.getDate() + 7);   // weekend: week 0 is the coming week (and week 1 the one after it)
   return [0, 1, 2, 3, 4].map(i => { const d = new Date(mon); d.setDate(mon.getDate() + i); return TODAY.iso(d); });
 }
 const subjName = (s) => (D.subj[s] ? D.subj[s][LI] : s || '—');
@@ -139,7 +140,7 @@ function draw() {
       </div>
       <div class="tw-wk">
         <button type="button" class="iconbtn" data-w="-1" aria-label="${esc(T.prev)}" title="${esc(T.prev)}"${WEEK <= -4 ? ' disabled' : ''}>${icon('chevLeft', 18)}</button>
-        <b>${esc(WEEK === 0 ? T.this_w : WEEK === 1 ? T.next_w : dShort(days[0]) + ' – ' + dShort(days[4]))}</b>
+        <b>${esc(WEEK === (weekend() ? -1 : 0) ? T.this_w : WEEK === (weekend() ? 0 : 1) ? T.next_w : dShort(days[0]) + ' – ' + dShort(days[4]))}</b>
         <button type="button" class="iconbtn" data-w="1" aria-label="${esc(T.nxt)}" title="${esc(T.nxt)}"${WEEK >= 8 ? ' disabled' : ''}>${icon('chevRight', 18)}</button>
       </div></section>
     <section class="card mt tw-card">

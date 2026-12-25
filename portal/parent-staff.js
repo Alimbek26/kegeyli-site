@@ -15,7 +15,7 @@
     busy = true;
     let links;
     try { links = await rpc('parent_links_list', { p_student: S.id }); } catch (e) { links = null; }   // not the class teacher / admin, or 147 not run
-    if (!Array.isArray(links)) { busy = false; return; }
+    if (!Array.isArray(links) || !/#overview|^$/.test(location.hash || '')) { busy = false; return; }   // also when another tab was opened meanwhile
     const box = document.createElement('section');
     box.className = 'card mt par-st';
     const admin = typeof isAdmin === 'function' && isAdmin();

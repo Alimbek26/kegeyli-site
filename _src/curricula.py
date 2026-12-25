@@ -252,10 +252,10 @@ ROAD = [  # colour, when, what
     "AS imtihonlari, birinchi AP imtihonlari va birinchi IELTS. Natijalarga qarab: qayta topshirish, fan qo‘shish yoki yo‘lni o‘zgartirish.",
     "Экзамены AS, первые AP и первый IELTS. По результатам: пересдать, добавить предмет или сменить путь.")),
  ("#d97706", L("11-klass, gúz", "Grade 11, autumn", "11-sinf, kuz", "11 класс, осень"),
-  L("SAT, boljawlı bahalar, mektep profili, usınıs xatları. UCAS: Oxford, Cambridge, medicina — 15-oktyabr; kópshilik basqaları — yanvar aqırı. Common App 1-avgustta ashıladı.",
-    "SAT, predicted grades, School Profile, recommendations. UCAS: Oxford, Cambridge, medicine — 15 October; most others — end of January. Common App opens 1 August.",
-    "SAT, bashoratli baholar, maktab profili, tavsiya xatlari. UCAS: Oxford, Cambridge, tibbiyot — 15-oktyabr; ko‘pchilik boshqalar — yanvar oxiri. Common App 1-avgustda ochiladi.",
-    "SAT, прогнозные оценки, профиль школы, рекомендации. UCAS: Оксфорд, Кембридж, медицина — 15 октября; большинство остальных — конец января. Common App открывается 1 августа.")),
+  L("SAT, boljawlı bahalar, mektep profili, usınıs xatları. UCAS: Oxford, Cambridge, medicina — 15-oktyabr; kópshilik basqaları — yanvar ortası. Common App 1-avgustta ashıladı.",
+    "SAT, predicted grades, School Profile, recommendations. UCAS: Oxford, Cambridge, medicine — 15 October; most others — mid-January. Common App opens 1 August.",
+    "SAT, bashoratli baholar, maktab profili, tavsiya xatlari. UCAS: Oxford, Cambridge, tibbiyot — 15-oktyabr; ko‘pchilik boshqalar — yanvar o‘rtasi. Common App 1-avgustda ochiladi.",
+    "SAT, прогнозные оценки, профиль школы, рекомендации. UCAS: Оксфорд, Кембридж, медицина — 15 октября; большинство остальных — середина января. Common App открывается 1 августа.")),
  ("#15803d", L("11-klass, báhár–jaz", "Grade 11, spring–summer", "11-sinf, bahor–yoz", "11 класс, весна–лето"),
   L("Aqırǵı emtixanlar (A2 hám AP — may) hám attestat. Shártli usınıslar tastıyıqlanadı; Ullı Britaniya ushın kóbinese foundation jılı orını bekitiledi. Universitet aqırǵı tańlanadı.",
     "Final exams (A2 and AP — May) and the school certificate. Conditional offers are confirmed; for the UK this is often a foundation-year place. The final university is chosen.",
@@ -557,7 +557,7 @@ def body(i, up, href, tg="mr_successor"):
            f'<a class="btn p" href="https://t.me/{tg}" rel="noopener" target="_blank">{_svg(I_TG)} Telegram</a>'
            f'<a class="btn s" href="{href("counseling/")}">{T["csl"][i]} →</a></p></div>'
            f'<p class="cushp">{SH_P[i]}</p>' + share_bar(i, "cushb") + f'<p class="note cusrc">{T["src"][i]}</p>'
-           + f'<div class="cucm">{__import__("news").comments(None, i, "curricula")}</div>')
+           + f'<div class="cucm">{__import__("news").comments(None, i, "2026-12-10-curricula")}</div>')
 
     fails = {k: v[i] for k, v in FAILS.items()}
     js = ("<script>(function(){"

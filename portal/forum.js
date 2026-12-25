@@ -64,14 +64,16 @@ function threadRow(th) {
 
 /* ---------- Home: categories + latest ---------- */
 async function openHome() {
+  const h0 = location.hash;
   const { data } = await sb.from('forum_threads').select('*').order('last_activity_at', { ascending: false }).limit(300);
   const threads = data || [];
-  await loadPeople(threads.slice(0, 40).map(x => x.author_id));
+  await loadPeople(threads.map(x => x.author_id));   // all of them: the search shows topics from the whole list
+  if (location.hash !== h0) return;   // another page was opened meanwhile
   const count = {}, last = {};
   threads.forEach(x => { count[x.category_id] = (count[x.category_id] || 0) + 1; if (!last[x.category_id]) last[x.category_id] = x; });
   $('main').innerHTML = `
     <div class="page-h"><div><h1>${esc(t('forum'))}</h1><p class="muted">${esc(t('forum_sub'))}</p></div>
-      <div class="filters"><div class="search"><span>${icon('search', 16)}</span><input id="q" placeholder="${esc(t('search_topics'))}" style="width:220px"></div>
+      <div class="filters"><div class="search"><span>${icon('search', 16)}</span><input id="q" placeholder="${esc(t('search_topics'))}" aria-label="${esc(t('search_topics'))}" style="width:220px"></div>
         ${muted() ? '' : `<a class="btn" href="#new">${icon('plus', 17)} ${esc(t('new_topic'))}</a>`}</div></div>
     ${muted() ? `<div class="notice-bar">${icon('mute', 17)} <span>${esc(t('you_are_muted', { x: fmtDate(ME.profile.muted_until) }))}</span></div>` : ''}
     ${ME.profile.role === 'admin' ? `<div class="card fg-switch" id="fgSwitch"></div>` : ''}
@@ -116,10 +118,12 @@ async function guestSwitch() {
 async function openCategory(slug) {
   const c = catBySlug(slug);
   if (!c) return openHome();
+  const h0 = location.hash;
   const { data } = await sb.from('forum_threads').select('*').eq('category_id', c.id)
     .order('pinned', { ascending: false }).order('last_activity_at', { ascending: false }).limit(200);
   const threads = data || [];
   await loadPeople(threads.map(x => x.author_id));
+  if (location.hash !== h0) return;
   const canPost = !muted() && (!c.staff_only || staff());
   $('main').innerHTML = `
     <div class="page-h"><div><a href="#" class="back-link">${icon('arrowLeft', 16)} ${esc(t('forum'))}</a>
@@ -160,16 +164,19 @@ function openNew(slug) {
 
 /* ---------- Thread ---------- */
 async function openThread(id) {
+  const h0 = location.hash;
   const [th, ps] = await Promise.all([
     sb.from('forum_threads').select('*').eq('id', id).maybeSingle(),
     sb.from('forum_posts').select('*').eq('thread_id', id).order('created_at')
   ]);
+  if (location.hash !== h0) return;   // another page was opened meanwhile
   if (!th.data) { $('main').innerHTML = `<div class="card">${emptyState('lock', t('not_available_l'))}</div>`; return; }
   TH = th.data; POSTS = ps.data || [];
   const ids = POSTS.map(p => p.id);
   const lk = ids.length ? await sb.from('forum_likes').select('post_id').eq('user_id', ME.user.id).in('post_id', ids) : { data: [] };
   MYLIKES = new Set((lk.data || []).map(x => x.post_id));
   await loadPeople([TH.author_id, ...POSTS.map(p => p.author_id)]);
+  if (location.hash !== h0) return;
   renderThread();
 }
 
@@ -199,6 +206,7 @@ function postHtml(p) {
 }
 
 function renderThread() {
+  const typed = $('replyBox')?.dataset.th === String(TH.id) ? $('replyText').value : '';   // a reply being written survives edit / hide / best answer
   const c = catById(TH.category_id);
   const first = POSTS.find(p => p.is_first);
   const replies = POSTS.filter(p => !p.is_first);
@@ -226,12 +234,13 @@ function renderThread() {
       ${replies.filter(p => p !== best).map(postHtml).join('')}
       ${TH.locked ? `<div class="notice-bar">${icon('lock', 17)} <span>${esc(t('thread_locked'))}</span></div>`
         : muted() ? `<div class="notice-bar">${icon('mute', 17)} <span>${esc(t('you_are_muted', { x: fmtDate(ME.profile.muted_until) }))}</span></div>`
-        : `<div class="card reply-box" id="replyBox"><label for="replyText">${esc(t('your_reply'))}</label>
+        : `<div class="card reply-box" id="replyBox" data-th="${TH.id}"><label for="replyText">${esc(t('your_reply'))}</label>
             <textarea id="replyText" maxlength="5000" placeholder="${esc(t('reply_ph'))}"></textarea>
             <div class="row-between mt"><span class="hint">${esc(t('format_hint'))}</span>
             <button class="btn" id="sendReply">${icon('send', 16)} ${esc(t('reply'))}</button></div></div>`}
     </div>`;
   fillAvatars($('main'));
+  if (typed && $('replyText')) $('replyText').value = typed;
   $('sendReply')?.addEventListener('click', sendReply);
 }
 
@@ -240,7 +249,8 @@ async function sendReply() {
   if (!body) return toast(t('empty_message'), 'err');
   $('sendReply').disabled = true;
   const { error } = await sb.from('forum_posts').insert({ thread_id: TH.id, body });
-  if (error) { $('sendReply').disabled = false; return toast(niceError(error), 'err'); }
+  if (error) { if ($('sendReply')) $('sendReply').disabled = false; return toast(niceError(error), 'err'); }
+  if ($('replyText')) $('replyText').value = '';
   await openThread(TH.id);
   document.querySelector('.post:last-of-type')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
 }

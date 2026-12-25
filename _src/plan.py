@@ -81,7 +81,7 @@ UI = {
  "x_prep": T("Tayarlıq: shama menen {w} hápte", "Preparation: about {w} weeks", "Tayyorgarlik: taxminan {w} hafta", "Подготовка: около {w} недель"),
  "x_done": T("Maqsetke jetken — tek sertifikat múddetin tekseriń (2 jıl).", "Target reached: just check the certificate is still valid (2 years).", "Maqsadga yetgan — faqat sertifikat muddatini tekshiring (2 yil).", "Цель достигнута: проверьте срок действия сертификата (2 года)."),
  "x_sat_dates": T("Jaqın SAT kúnleri", "Next SAT dates", "Yaqin SAT sanalari", "Ближайшие даты SAT"), "x_reg": T("dizimnen ótiw {d} ge shekem", "register by {d}", "ro‘yxatdan o‘tish {d} gacha", "регистрация до {d}"),
- "x_ielts_note": T("IELTS ushın belgilengen sánesler joq: imtihandı 6–8 hápte aldın jazılıń.", "IELTS has many dates: book 6–8 weeks ahead.", "IELTS sanalari ko‘p: 6–8 hafta oldin yoziling.", "У IELTS много дат: записывайтесь за 6–8 недель."),
+ "x_ielts_note": T("IELTS sáneleri kóp: 6–8 hápte aldın jazılıń.", "IELTS has many dates: book 6–8 weeks ahead.", "IELTS sanalari ko‘p: 6–8 hafta oldin yoziling.", "У IELTS много дат: записывайтесь за 6–8 недель."),
  "tl_h": T("Kún-kún joba", "Your timeline", "Sanali reja", "План по датам"),
  "tl_done": T("{a} / {b} orınlandı", "{a} of {b} done", "{a} / {b} bajarildi", "Выполнено {a} из {b}"),
  "past": T("Ótip ketti", "Passed", "O‘tib ketdi", "Прошло"), "nextc": T("Keyingi", "Next", "Keyingi", "Следующее"), "exp": T("shama menen", "expected", "taxminan", "ожидается"),
@@ -118,17 +118,17 @@ UI = {
  "a_i0": T("Inglis tili dárejeńizdi anıqlań: biypul sınaq testin isleń", "Find your English level: do a free practice test", "Ingliz tili darajangizni aniqlang: bepul sinov testini ishlang", "Узнайте свой уровень английского: пройдите бесплатный пробный тест"),
  "a_ig": T("IELTS ta +{g} ball kerek: kúnlik tayarlıq jobasın baslań", "You need +{g} in IELTS: start the daily practice plan", "IELTS da +{g} ball kerak: kunlik tayyorgarlik rejasini boshlang", "Нужно +{g} по IELTS: начните ежедневный план"),
  "a_s0": T("Bluebook qosımshasında biypul SAT sınaq testin isleń", "Take a free full SAT practice test in the Bluebook app", "Bluebook ilovasida bepul SAT sinov testini ishlang", "Пройдите бесплатный пробный SAT в приложении Bluebook"),
- "a_sg": T("SAT maqset {t}+: keyingi imtihan kúnin tańlań", "SAT target {t}+: choose your next test date", "SAT maqsad {t}+: keyingi imtihon sanasini tanlang", "Цель SAT {t}+: выберите следующую дату"),
+ "a_sg": T("SAT maqset {t}+: keyingi imtixan kúnin tańlań", "SAT target {t}+: choose your next test date", "SAT maqsad {t}+: keyingi imtihon sanasini tanlang", "Цель SAT {t}+: выберите следующую дату"),
  "a_mo": T("Tolıq stipendiyası bar mámleketti qosıń (Túrkiya, Vengriya, Koreya, Yaponiya)", "Add a country with full government scholarships (Türkiye, Hungary, Korea, Japan)", "To‘liq stipendiyasi bor davlatni qo‘shing (Turkiya, Vengriya, Koreya, Yaponiya)", "Добавьте страну с полной госстипендией (Турция, Венгрия, Корея, Япония)"),
  "a_es": T("Esse ushın ideyalardı jazıp baslań", "Start collecting ideas for your essay", "Esse uchun g‘oyalarni yozishni boshlang", "Начните собирать идеи для эссе"),
  "a_par": T("Usı jobanı ata-anańızǵa hám mektep másláhátshisine kórsetiń", "Show this plan to your parents and the school counselor", "Ushbu rejani ota-onangiz va maktab maslahatchisiga ko‘rsating", "Покажите этот план родителям и школьному консультанту"),
  # timeline items
  "e_iprep": T("IELTS tayarlıǵın baslaw (maqset {t})", "Start IELTS preparation (target {t})", "IELTS tayyorgarligini boshlash (maqsad {t})", "Начать подготовку к IELTS (цель {t})"),
- "e_itake": T("IELTS imtihanın tapsırıw", "Take the IELTS exam", "IELTS imtihonini topshirish", "Сдать IELTS"),
+ "e_itake": T("IELTS imtixanın tapsırıw", "Take the IELTS exam", "IELTS imtihonini topshirish", "Сдать IELTS"),
  "e_iasap": T("IELTS ti múmkinshilikke qaray tez tapsırıń", "Take IELTS as soon as possible", "IELTS ni imkon qadar tez topshiring", "Сдайте IELTS как можно скорее"),
  "e_spr": T("Bluebook ta biypul SAT sınaq testi", "Free SAT practice test in Bluebook", "Bluebook da bepul SAT sinov testi", "Бесплатный пробный SAT в Bluebook"),
- "e_sat": T("SAT imtihan kúni", "SAT test day", "SAT imtihon kuni", "День SAT"),
- "e_satg": T("SAT: báhár yamasa gúz kúnine jazılıń (sánesler College Board saytında)", "SAT: register for a spring or autumn date (dates on the College Board site)", "SAT: bahor yoki kuz sanasiga yoziling (sanalar College Board saytida)", "SAT: запишитесь на весеннюю или осеннюю дату (даты на сайте College Board)"),
+ "e_sat": T("SAT imtixan kúni", "SAT test day", "SAT imtihon kuni", "День SAT"),
+ "e_satg": T("SAT: báhár yamasa gúz kúnine jazılıń (sáneler College Board saytında)", "SAT: register for a spring or autumn date (dates on the College Board site)", "SAT: bahor yoki kuz sanasiga yoziling (sanalar College Board saytida)", "SAT: запишитесь на весеннюю или осеннюю дату (даты на сайте College Board)"),
  "e_act": T("Jazǵı jumıslar: joybarlar, olimpiadalar, volontyorlıq", "Summer: projects, olympiads, volunteering", "Yozgi ishlar: loyihalar, olimpiadalar, volontyorlik", "Лето: проекты, олимпиады, волонтёрство"),
  "e_actn": T("Bul arzańızdı kúsheytedi.", "These make your application stronger.", "Bu arizangizni kuchaytiradi.", "Это усиливает заявку."),
  "e_pass": T("Pasporttı tekseriń (oqıw dáwirine jaramlı bolsın)", "Check your passport (valid for the whole study period)", "Pasportni tekshiring (o‘qish davriga yaroqli bo‘lsin)", "Проверьте паспорт (действителен на весь срок учёбы)"),
@@ -271,7 +271,7 @@ function wiz(){
  [].forEach.call(w.querySelectorAll('.plopt'),function(b){b.onclick=function(){
    var raw=b.dataset.v,o=st.o.filter(function(x){return String(x.v)===raw})[0],v=o.v;
    if(st.multi){var a=(P.a[st.k]||[]).slice(),ix=a.indexOf(v);if(ix>=0)a.splice(ix,1);else{if(a.length>=st.multi)a.shift();a.push(v)}P.a[st.k]=a;save();wiz()}
-   else{P.a[st.k]=v;save();wiz();setTimeout(function(){if(P.step<n-1){P.step++;save();wiz();top()}},180)}}});
+   else{var s0=P.step;P.a[st.k]=v;save();wiz();setTimeout(function(){if(P.step===s0&&s0<n-1){P.step++;save();wiz();top()}},180)}}});
  if($('plback'))$('plback').onclick=function(){P.step--;save();wiz();top()};
  $('plnext').onclick=function(){if(!answered(st))return;if(P.step<n-1){P.step++;save();wiz();top()}else{P.built=true;save();show()}};
 }

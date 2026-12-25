@@ -195,15 +195,15 @@ function viewRound() {
   hydrateIcons(v);
 }
 async function answer(pick, btn) {
-  const q = RUN.qs[RUN.at];
+  const run = RUN, q = run.qs[run.at];   // the round may be left (RUN = null) or a new one begun while the answer is on its way
   if (q.res || q.busy) return;
   q.busy = true; if (btn) btn.classList.add('wait');
   try {
-    const r = await rpc('tp_answer', { p_session: RUN.session, p_question: q.id, p_pick: pick });
-    q.res = r; q.pick = pick; RUN.score = r.score; RUN.finished = r.done;
+    const r = await rpc('tp_answer', { p_session: run.session, p_question: q.id, p_pick: pick });
+    q.res = r; q.pick = pick; run.score = r.score; run.finished = r.done;
   } catch (e) { toast(errText(e), 'err'); }
   q.busy = false;
-  if (location.hash === '#round') viewRound();
+  if (location.hash === '#round' && RUN === run) viewRound();
 }
 function nextQ() {
   if (RUN.at < RUN.qs.length - 1) { RUN.at++; viewRound(); window.scrollTo({ top: 0 }); const p = $('tpPrompt'); if (p) p.focus({ preventScroll: true }); }
@@ -216,7 +216,8 @@ async function quitRound() {
 }
 function onKey(e) {
   if (location.hash !== '#round' || !RUN || RUN.done || document.querySelector('dialog[open]') || e.ctrlKey || e.metaKey || e.altKey) return;
-  const q = RUN.qs[RUN.at];
+  const q = RUN.qs[RUN.at], on = e.key === 'Enter' && e.target.closest?.('a, button');
+  if (on && on.id !== 'tpNext') return;   // Enter on "Report", "Leave" or the menu does what that button says
   if (q.res) { if (e.key === 'Enter' || e.key === 'ArrowRight') { e.preventDefault(); nextQ(); } return; }
   const k = /^[1-5]$/.test(e.key) ? +e.key - 1 : LETTERS.indexOf(e.key.toUpperCase());
   if (e.key.length === 1 && k >= 0 && k < q.order.length) { e.preventDefault(); answer(q.order[k], document.querySelectorAll('.tp-opt')[k]); }
@@ -225,7 +226,7 @@ function reportDlg(q, after) {
   const d = dlg(`<form method="dialog" class="tp-form" novalidate>
     <h2>${esc(t('tp_report_t'))}</h2>
     <p class="muted small">${text(q.prompt)}</p>
-    <textarea name="note" rows="3" maxlength="300" placeholder="${esc(t('tp_report_ph'))}"></textarea>
+    <textarea name="note" rows="3" maxlength="300" aria-label="${esc(t('tp_report_ph'))}" placeholder="${esc(t('tp_report_ph'))}"></textarea>
     <p class="ask-err" id="rpErr" hidden></p>
     <div class="dlg-actions"><button type="button" class="btn ghost" data-close>${esc(t('cancel'))}</button><button class="btn" id="rpOk">${esc(t('tp_report_send'))}</button></div>
   </form>`);
@@ -379,7 +380,7 @@ async function viewReview() {
 }
 async function refreshOverview() { try { OV = await rpc('tp_overview', { p_subject: SUBJECT }) || []; } catch {} }
 function editDlg(q) {
-  const o = q ? q.options : ['', '', '', ''];
+  const o = q ? q.options : ['', '', '', ''], IX = [0, 1, 2, 3, ...(o.length > 4 ? [4] : [])];   // the database allows 5 options: keep the fifth
   const topics = [...new Set(RV.rows.map(x => x.topic))].sort();
   const d = dlg(`<form method="dialog" class="tp-form" novalidate>
     <h2>${esc(t(q ? 'tp_rv_edit' : 'tp_rv_new'))}</h2>
@@ -390,7 +391,7 @@ function editDlg(q) {
     </div>
     <label for="ePrompt">${esc(t('tp_f_prompt'))}</label><textarea id="ePrompt" name="prompt" rows="3" maxlength="600" required>${esc(q?.prompt || '')}</textarea>
     <fieldset class="tp-fopts"><legend>${esc(t('tp_f_options'))}</legend>
-      ${[0, 1, 2, 3].map(i => `<div class="tp-fopt"><input type="radio" name="answer" value="${i}" id="eA${i}" aria-label="${esc(t('tp_f_right'))}: ${LETTERS[i]}"${(q ? q.answer : -1) === i ? ' checked' : ''}>
+      ${IX.map(i => `<div class="tp-fopt"><input type="radio" name="answer" value="${i}" id="eA${i}" aria-label="${esc(t('tp_f_right'))}: ${LETTERS[i]}"${(q ? q.answer : -1) === i ? ' checked' : ''}>
         <label for="eA${i}" class="tp-fl">${LETTERS[i]}</label><input name="opt${i}" maxlength="200" value="${esc(o[i] ?? '')}" aria-label="${esc(t('tp_f_option_n', { n: i + 1 }))}"></div>`).join('')}
     </fieldset>
     <label for="eExpl">${esc(t('tp_f_expl'))}</label><textarea id="eExpl" name="expl" rows="3" maxlength="800">${esc(q?.explanation || '')}</textarea>
@@ -400,7 +401,7 @@ function editDlg(q) {
   const f = d.querySelector('form'), F = f.elements;
   f.onsubmit = async (e) => {
     e.preventDefault();
-    const raw = [0, 1, 2, 3].map(i => F['opt' + i].value.trim()), pick = f.querySelector('[name=answer]:checked');
+    const raw = IX.map(i => F['opt' + i].value.trim()), pick = f.querySelector('[name=answer]:checked');
     const filled = raw.filter(Boolean);
     if (!F.topic.value.trim() || !F.prompt.value.trim()) return formErr($('eErr'), t('tp_e_fields'));
     if (filled.length < 2 || !pick || !raw[+pick.value] || raw.slice(0, filled.length).some(x => !x)) return formErr($('eErr'), t('tp_e_options'));

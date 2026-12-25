@@ -251,7 +251,7 @@ APP = r"""
   var cv=$("bpnCv");if(!cv||!cv.getContext)return;
   var cx=cv.getContext("2d"),W=0,H=0,DPR=1,pos=[],R=12;
   var RM=!!(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches);
-  var seed=7,net,acts,grads,Wold=null,hist=[],phase="idle",pt=0,mode=null,eta=0.5,sel=null,last=0,done=false,raf=0,seen=3;
+  var seed=7,net,acts,grads,Wold=null,hist=[],phase="idle",pt=0,mode=null,eta=0.5,sel=null,last=0,done=false,raf=0,seen=3,e0=0;
   var ORDER=["fwd","err","back","upd"],SLOW={fwd:1700,err:1200,back:1700,upd:1100},FAST={fwd:120,err:0,back:120,upd:100},GOAL=0.92;
   var MINUS="−";
   function fmt(v,n){n=n==null?2:n;var s=Math.abs(v).toFixed(n);return(v<0&&+s!==0?MINUS:"")+s;}
@@ -368,7 +368,7 @@ APP = r"""
   }
   function endEpoch(){
     Wold=null;prep();hist.push(curLoss());done=acts[3][0]>=GOAL;
-    if(mode==="step"||done||net.epoch>=400){mode=null;phase="idle";pt=0;}
+    if(mode==="step"||done||net.epoch-e0>=400){mode=null;phase="idle";pt=0;}
     hud();spot();cards();btns();
   }
   function dur(){var d=(mode==="train"?FAST:SLOW)[phase];if(mode==="train"&&net.epoch>=20)d*=0.5;return RM&&mode==="train"?(phase==="upd"?90:0):d;}
@@ -382,7 +382,7 @@ APP = r"""
     }
     draw();if(mode)raf=requestAnimationFrame(tick);
   }
-  function go(m){if(done)init();mode=m;last=0;enter("fwd");btns();if(!raf)raf=requestAnimationFrame(tick);}
+  function go(m){if(done)init();e0=net.epoch;mode=m;last=0;enter("fwd");btns();if(!raf)raf=requestAnimationFrame(tick);}
   $("bpnTrain").onclick=function(){if(mode==="train"){mode=null;phase="idle";pt=0;if(Wold){Wold=null;prep();hist.push(curLoss());hud();}cards();btns();draw();}else{if(mode)return;go("train");}};
   $("bpnStep").onclick=function(){if(!mode&&!done)go("step");};
   $("bpnReset").onclick=function(){init();};

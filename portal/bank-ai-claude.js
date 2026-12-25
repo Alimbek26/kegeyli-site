@@ -13,7 +13,8 @@ const ACL = {
     const slot = $('aclSlot'); if (!slot) return;
     if (!ACL.el) ACL.build();
     slot.replaceWith(ACL.el);
-    if (ACL.d || ACL.err) ACL.draw(); else ACL.load();
+    if (ACL.d || ACL.err) ACL.draw();
+    if (!ACL.at || Date.now() - ACL.at > (ACL.busy() ? 15000 : 60000)) ACL.load();   // back after a while on another tab: its own timer had stopped
   },
   build() {
     const s = document.createElement('section'); s.className = 'card qb-acl'; s.id = 'aclCard'; s.setAttribute('aria-live', 'polite');
@@ -22,7 +23,7 @@ const ACL = {
     ACL.el = s;
   },
   async load() {
-    clearTimeout(ACL.timer);
+    clearTimeout(ACL.timer); ACL.at = Date.now();
     try { ACL.d = await rpc('qb_rcl_panel'); ACL.err = null; } catch (e) { ACL.err = e; }
     ACL.draw(); ACL.sched();
   },

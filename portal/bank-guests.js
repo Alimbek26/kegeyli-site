@@ -37,10 +37,10 @@ async function viewGuests() {
         <label>${esc(t('qb_g_books'))}<input name="bk" type="number" min="1" max="10000" required></label><label>${esc(t('qb_g_sum'))}<input name="am" type="number" min="0" step="1000" inputmode="numeric"></label>
         <label>${esc(t('qb_g_note'))}<input name="nt" maxlength="300" placeholder="${esc(t('qb_g_note_ph'))}"></label>`,
       async (f) => { if (!(+f.bk.value > 0)) throw t('qb_e_fields'); await rpc('gx_admin_topup', { p_profile: a.id, p_booklets: Math.floor(+f.bk.value), p_amount: f.am.value === '' ? 0 : Math.floor(+f.am.value), p_note: f.nt.value || null }); });
-    const H = await rpc('gx_admin_history', { p_profile: a.id });
+    let H; try { H = await rpc('gx_admin_history', { p_profile: a.id }); } catch (x) { return toast(errText(x), 'err'); }
     const d = dlg(`<h2>${esc(a.full_name)}</h2><p class="muted">${esc(a.school)}</p><h3>${esc(t('qb_g_tests'))}</h3>${H.tests.length ? H.tests.map(x => `<div class="qb-gh"><span>№ G${x.id} · ${esc(x.title)} · ${esc(fmtDate(x.held_on))} · ${esc(x.parts.map(p => p[0] === 'b' ? sName(x[p]) : t('qb_rs_' + p)).join(', '))} · ${x.copies}</span><button type="button" class="btn sm ghost" data-gt="${x.id}">${esc(t('qb_x_keys'))}</button></div>`).join('') : `<p class="muted">—</p>`}
       <h3>${esc(t('qb_g_moves'))}</h3>${H.ledger.map(l => `<div class="qb-gh"><span><b>${l.delta > 0 ? '+' : ''}${l.delta}</b> · ${esc(t('gx_k_' + l.kind))}${l.amount ? ` · ${Number(l.amount).toLocaleString('ru-RU')} so‘m` : ''}${l.note ? ` · ${esc(l.note)}` : ''}</span><small class="muted">${esc(fmtDateTime(l.at))}${l.by ? ' · ' + esc(l.by) : ''}</small></div>`).join('')}`, async () => {});
     d.querySelector('[data-ok]').hidden = true;
-    d.querySelectorAll('[data-gt]').forEach(x => { x.onclick = async () => { try { BP.open('keys', await rpc('gx_get', { p_id: +x.dataset.gt }), t); } catch (y) { toast(errText(y), 'err'); } }; });
+    d.querySelectorAll('[data-gt]').forEach(x => { x.onclick = async () => { try { await BP.open('keys', await rpc('gx_get', { p_id: +x.dataset.gt }), t); } catch (y) { toast(errText(y), 'err'); } }; });
   }; });
 }

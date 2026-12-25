@@ -53,7 +53,7 @@ const UMX = (function () {
         <small class="muted">${esc(t('um_sees_n', { a: certs.length, b: apps.length }))}</small></summary>
       <div class="um-grid">
         <div><h4>${esc(t('um_certs'))}</h4>${certs.length ? `<ul class="um-tags">${certs.map(c => `<li>${esc([c.type, c.subject, c.level, c.result].filter(Boolean).join(' · '))}</li>`).join('')}</ul>` : `<p class="muted small">${esc(t('um_none'))}</p>`}</div>
-        <div><h4>${esc(t('um_avgs'))}</h4>${avg.length ? `<ul class="um-avg">${avg.slice(0, 12).map(a => `<li><span>${esc(a.subject)}</span><span class="ec-bar"><i class="${a.avg10 >= 8.5 ? 'g5' : a.avg10 >= 7 ? '' : a.avg10 >= 5.5 ? 'g3' : 'g2'}" style="width:${a.avg10 * 10}%"></i></span><b>${a.avg10}</b></li>`).join('')}</ul>` : `<p class="muted small">${esc(t('um_none'))}</p>`}</div>
+        <div><h4>${esc(t('um_avgs'))}</h4>${avg.length ? `<ul class="um-avg">${avg.slice(0, 12).map(a => `<li><span>${esc(a.subject)}</span><span class="ec-bar"><i class="${a.avg10 >= 8.5 ? 'g5' : a.avg10 >= 7 ? '' : a.avg10 >= 5 ? 'g3' : 'g2'}" style="width:${a.avg10 * 10}%"></i></span><b>${a.avg10}</b></li>`).join('')}</ul>` : `<p class="muted small">${esc(t('um_none'))}</p>`}</div>
       </div>
       <h4>${esc(t('um_apps'))}</h4>${apps.length ? `<ul class="um-reqs">${apps.map(a => { const r = a.requirements || {};
         return `<li><b>${esc(a.university)}</b> <small class="muted">${esc([a.country, a.program, a.deadline ? day(a.deadline) : ''].filter(Boolean).join(' · '))}</small>
@@ -99,11 +99,12 @@ const UMX = (function () {
     if (!res.ok) toast(t({ 'day limit': 'ec_r_day', 'month limit': 'ec_r_month', busy: 'ec_r_busy', 'no applications': 'um_noapps', 'not allowed': 'ec_r_not' }[res.reason] || 'ec_r_ai'), 'err');
   }
   async function save(ids) {
+    let bad = null;
     for (const [id, cat] of ids) {
       const { error } = await sb.rpc('um_apply', { p_app: id, p_category: cat });
-      if (error) { toast(niceError(error), 'err'); break; }
+      if (error) { bad = error; break; }
     }
-    forId = null; await load(); toast(t('ec_saved'));
+    forId = null; await load(); if (bad) toast(niceError(bad), 'err'); else toast(t('ec_saved'));
   }
 
   document.addEventListener('click', (e) => {

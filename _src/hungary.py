@@ -15,16 +15,16 @@ L = lambda a, b, c, d: (a, b, c, d)
 MEET = "2026-12-10T14:00:00+05:00"   # confirmed by the embassy on 4 Dec 2026 (14:00–15:00)
 MEET_DONE = True       # the meeting took place on 10 Dec 2026: sign-up parts are hidden, the page reads as a guide
 MEET_LINK = None       # the Zoom / Meet link is shared with students privately, not here
-DEADLINE = "2027-01-15T13:00:00Z"   # 14:00 CET; expected, same as the last rounds
-DEADLINE_OK = False    # True once the official 2027/28 call confirms the date
+DEADLINE = "2027-02-01T13:00:00Z"   # was 15 Jan 14:00 CET; extended to 1 Feb on 22 Dec 2026 (stipendiumhungaricum.hu/news; no hour given, 14:00 CET as in the call)
+DEADLINE_OK = True     # confirmed by the official 2027/28 call and the news about the extension
 # News post about the meeting (news.py builds the address from the English title; update this if that title changes).
 RECAP = "news/2026-12-10-the-ambassador-of-hungary-told-our/"
 
 NAME = L("Vengriya: Stipendium Hungaricum", "Hungary: Stipendium Hungaricum", "Vengriya: Stipendium Hungaricum", "Венгрия: Stipendium Hungaricum")
-DESC = L("Vengriya húkimetiniń Stipendium Hungaricum granti haqqında tolıq qollanba: ne beredi, Ózbekstan oqıwshıları qalay tańlanadı, qaysı universitetler bar, hújjetler dizimi hám Vengriya elshisi menen onlayn ushırasıwǵa sorawlar tayarlaw.",
-         "A full guide to Hungary's Stipendium Hungaricum scholarship: what it covers, how Uzbek students are selected, which universities take part, a document checklist and a question builder for the online meeting with the Ambassador of Hungary.",
-         "Vengriya hukumatining Stipendium Hungaricum granti bo‘yicha to‘liq qo‘llanma: nimalarni qoplaydi, O‘zbekiston o‘quvchilari qanday tanlanadi, qaysi universitetlar ishtirok etadi, hujjatlar ro‘yxati va Vengriya elchisi bilan onlayn uchrashuvga savollar tayyorlash.",
-         "Полный гид по стипендии Stipendium Hungaricum правительства Венгрии: что покрывает, как отбирают студентов из Узбекистана, какие университеты участвуют, чек-лист документов и конструктор вопросов к онлайн-встрече с послом Венгрии.")
+DESC = L("Vengriya húkimetiniń Stipendium Hungaricum granti haqqında tolıq qollanba: ne beredi, Ózbekstan oqıwshıları qalay tańlanadı, qaysı universitetler bar, hújjetler dizimi hám universitetke sorawlar tayarlaw.",
+         "A full guide to Hungary's Stipendium Hungaricum scholarship: what it covers, how Uzbek students are selected, which universities take part, a document checklist and a builder for your questions to universities.",
+         "Vengriya hukumatining Stipendium Hungaricum granti bo‘yicha to‘liq qo‘llanma: nimalarni qoplaydi, O‘zbekiston o‘quvchilari qanday tanlanadi, qaysi universitetlar ishtirok etadi, hujjatlar ro‘yxati va universitetga savollar tayyorlash.",
+         "Полный гид по стипендии Stipendium Hungaricum правительства Венгрии: что покрывает, как отбирают студентов из Узбекистана, какие университеты участвуют, чек-лист документов и конструктор вопросов для университета.")
 
 WM = "https://commons.wikimedia.org/wiki/Special:FilePath/"
 PH = {  # file on Wikimedia Commons, author, licence
@@ -95,9 +95,9 @@ U = {
  "in_d": L("{d} kún {h} saat qaldı", "in {d} days {h} hours", "{d} kun {h} soat qoldi", "через {d} дн. {h} ч"),
  "dl_h": L("Arza tapsırıw múddeti", "Application deadline", "Ariza topshirish muddati", "Срок подачи заявок"),
  "dl_exp": L("kútilip atır · 15-yanvar, 14:00 CET = Tashkent 18:00", "expected · 15 January, 14:00 CET = 18:00 Tashkent", "kutilmoqda · 15-yanvar, 14:00 CET = Toshkent 18:00", "ожидается · 15 января, 14:00 CET = 18:00 Ташкент"),
- "dl_ok": L("15-yanvar, 14:00 CET = Tashkent 18:00", "15 January, 14:00 CET = 18:00 Tashkent", "15-yanvar, 14:00 CET = Toshkent 18:00", "15 января, 14:00 CET = 18:00 Ташкент"),
+ "dl_ok": L("2027-jıl 1-fevral (15-yanvardan uzaytıldı)", "1 February 2027 (extended from 15 January)", "2027-yil 1-fevral (15-yanvardan uzaytirildi)", "1 февраля 2027 (продлён с 15 января)"),
  "dl_days": L("kún qaldı", "days left", "kun qoldi", "дн. осталось"),
- "dl_news": L("Rásmiy saytta 26-noyabr 2026: «2027/28 arzaları jaqında ashıladı». Anıq múddetti sol jerden tekseriń.", "Official site, 26 November 2026: “2027/28 applications opening soon”. Confirm the exact date there.", "Rasmiy saytda 26-noyabr 2026: «2027/28 arizalari tez orada ochiladi». Aniq muddatni o‘sha yerdan tekshiring.", "Официальный сайт, 26 ноября 2026: «приём заявок на 2027/28 скоро откроется». Точную дату проверяйте там."),
+ "dl_news": L("Rásmiy sayt, 22-dekabr 2026: 2027/28 ushın arza múddeti 2027-jıl 1-fevralǵa shekem uzaytıldı. Rásmiy sayt 23-dekabrden 4-yanvarǵa shekem waqıtsha islemeydi, biraq arza platforması (apply.stipendiumhungaricum.hu) ashıq.", "Official site, 22 December 2026: the 2027/28 deadline is now 1 February 2027. The main site is down from 23 December to 4 January, but the application platform (apply.stipendiumhungaricum.hu) stays open.", "Rasmiy sayt, 22-dekabr 2026: 2027/28 uchun ariza muddati 2027-yil 1-fevralgacha uzaytirildi. Rasmiy sayt 23-dekabrdan 4-yanvargacha vaqtincha ishlamaydi, lekin ariza platformasi (apply.stipendiumhungaricum.hu) ochiq.", "Официальный сайт, 22 декабря 2026: срок подачи на 2027/28 продлён до 1 февраля 2027. Основной сайт не работает с 23 декабря по 4 января, но платформа для заявок (apply.stipendiumhungaricum.hu) открыта."),
  "nav": L(("Ushırasıw", "Grant", "Basqıshlar", "Baǵdarlar", "Universitetler", "Turmıs", "Sorawlar", "Hújjetler", "Baylanıs"),
           ("Meeting", "Scholarship", "Steps", "Fields", "Universities", "Life", "Questions", "Documents", "Contacts"),
           ("Uchrashuv", "Grant", "Bosqichlar", "Yo‘nalishlar", "Universitetlar", "Hayot", "Savollar", "Hujjatlar", "Aloqa"),
@@ -133,9 +133,9 @@ U = {
   ("🎓", L("Oqıw haqı — 0", "Tuition: free", "O‘qish to‘lovi — 0", "Обучение — бесплатно"),
    L("Oqıw tólemi tolıq kesiledi, oqıw juwmaqlanǵansha.", "Full exemption from tuition fees until you finish.", "O‘qish to‘lovidan to‘liq ozod qilinasiz, o‘qish tugaguncha.", "Полное освобождение от платы за обучение до конца учёбы.")),
   ("💶", L("Aylıq 43 700 forint", "HUF 43,700 a month", "Oyiga 43 700 forint", "43 700 форинтов в месяц"),
-   L("≈ 110 evro, jılına 12 ay (bakalavr, magistr). PhD: 140 000–180 000 forint.", "≈ EUR 110, 12 months a year (bachelor's, master's). PhD: HUF 140,000–180,000.", "≈ 110 yevro, yiliga 12 oy (bakalavr, magistr). PhD: 140 000–180 000 forint.", "≈ 110 евро, 12 месяцев в году (бакалавриат, магистратура). PhD: 140 000–180 000 форинтов.")),
+   L("≈ 120 evro, jılına 12 ay (bakalavr, magistr). PhD: 140 000–180 000 forint.", "≈ EUR 120, 12 months a year (bachelor's, master's). PhD: HUF 140,000–180,000.", "≈ 120 yevro, yiliga 12 oy (bakalavr, magistr). PhD: 140 000–180 000 forint.", "≈ 120 евро, 12 месяцев в году (бакалавриат, магистратура). PhD: 140 000–180 000 форинтов.")),
   ("🏠", L("Jataqxana yamasa 40 000 forint", "Dorm place or HUF 40,000", "Yotoqxona yoki 40 000 forint", "Общежитие или 40 000 форинтов"),
-   L("Biypul jataqxana orını yamasa turaq-jay ushın ayına ≈ 100 evro.", "A free dormitory place, or ≈ EUR 100 a month towards rent.", "Bepul yotoqxona o‘rni yoki uy-joy uchun oyiga ≈ 100 yevro.", "Бесплатное место в общежитии или ≈ 100 евро в месяц на жильё.")),
+   L("Biypul jataqxana orını yamasa turaq-jay ushın ayına ≈ 110 evro.", "A free dormitory place, or ≈ EUR 110 a month towards rent.", "Bepul yotoqxona o‘rni yoki uy-joy uchun oyiga ≈ 110 yevro.", "Бесплатное место в общежитии или ≈ 110 евро в месяц на жильё.")),
   ("🩺", L("Medicinalıq qamsızlandırıw", "Health insurance", "Tibbiy sug‘urta", "Медицинская страховка"),
    L("Vengriya mámleketlik medicinası + jılına 65 000 forintqa shekem qosımsha qamsızlandırıw.", "Hungarian public healthcare plus extra insurance up to HUF 65,000 a year.", "Vengriya davlat tibbiyoti + yiliga 65 000 forintgacha qo‘shimcha sug‘urta.", "Государственная медицина Венгрии + доп. страховка до 65 000 форинтов в год.")),
  ],
@@ -151,7 +151,7 @@ U = {
 
  "st_h": L("Ózbekstan oqıwshıları qalay tańlanadı", "How Uzbek students are selected", "O‘zbekiston o‘quvchilari qanday tanlanadi", "Как отбирают студентов из Узбекистана"),
  "steps": [
-  (L("Noyabr – 15-yanvar", "November – 15 January", "Noyabr – 15-yanvar", "Ноябрь – 15 января"),
+  (L("Dekabr – 1-fevral", "December – 1 February", "Dekabr – 1-fevral", "Декабрь – 1 февраля"),
    L("Onlayn arza", "Apply online", "Onlayn ariza", "Онлайн-заявка"),
    L("Hár kim arzanı ózi apply.stipendiumhungaricum.hu saytında tapsıradı. 2 baǵdarlamaǵa shekem tańlawǵa boladı. Ministrlikke qaǵaz hújjet kerek emes.",
      "Each person applies on apply.stipendiumhungaricum.hu. You can choose up to 2 programmes. No paper documents go to the ministry.",
@@ -182,10 +182,10 @@ U = {
      "Natijalar yoz boshida e’lon qilinadi (2026-yilda — 30-iyun). Keyin viza, tibbiy ma’lumotnoma va sentyabrda o‘qish boshlanadi.",
      "Результаты — в начале лета (в 2026 году — 30 июня). Затем виза, медсправка, а в сентябре начинается учёба.")),
  ],
- "st_note": L("Sáneler ótken jılǵı (2026/27) basqısh boyınsha. 2027/28 ushın rásmiy shaqırıw shıqqanda tekseriń. Arzanı 18 jasqa tolatuǵın (31-avgustqa shekem) hár bir puqara bere aladı — 11-klass oqıwshıları da.",
-              "Dates follow the last (2026/27) round; check them when the official 2027/28 call is out. You must turn 18 by 31 August of the start year, so grade 11 students can apply.",
-              "Sanalar o‘tgan (2026/27) bosqich bo‘yicha. 2027/28 uchun rasmiy e’lon chiqqanda tekshiring. 31-avgustgacha 18 yoshga to‘ladigan har bir fuqaro ariza bera oladi — 11-sinf o‘quvchilari ham.",
-              "Даты — по прошлому раунду (2026/27); сверьте их, когда выйдет официальный призыв на 2027/28. К 31 августа года начала учёбы нужно достичь 18 лет, так что ученики 11 класса могут подавать."),
+ "st_note": L("Sáneler 2027/28 rásmiy shaqırıwı boyınsha. Arza múddeti 1-fevralǵa uzaytıldı, sonlıqtan keyingi basqıshlar da jılısıwı múmkin — portaldan tekserip barıń. Arzanı 18 jasqa tolatuǵın (31-avgustqa shekem) hár bir puqara bere aladı — 11-klass oqıwshıları da.",
+              "Dates follow the official 2027/28 call. The application deadline was moved to 1 February, so later stages may move too: keep checking the portal. You must turn 18 by 31 August of the start year, so grade 11 students can apply.",
+              "Sanalar 2027/28 rasmiy e’loni bo‘yicha. Ariza muddati 1-fevralga uzaytirildi, shuning uchun keyingi bosqichlar ham surilishi mumkin — portaldan tekshirib boring. 31-avgustgacha 18 yoshga to‘ladigan har bir fuqaro ariza bera oladi — 11-sinf o‘quvchilari ham.",
+              "Даты — по официальному объявлению на 2027/28. Срок подачи перенесён на 1 февраля, поэтому следующие этапы тоже могут сдвинуться — следите за порталом. К 31 августа года начала учёбы нужно достичь 18 лет, так что ученики 11 класса могут подавать."),
 
  "f_h": L("Ózbekstan ushın ustın baǵdarlar", "Priority fields for Uzbekistan", "O‘zbekiston uchun ustuvor yo‘nalishlar", "Приоритетные направления для Узбекистана"),
  "f_p": L("Ministrlik reyting dúzgende usı baǵdarlarǵa ústinlik beredi. Mektebimiz anıq hám tábiyiy pánlerge qánigelesken — bul siz ushın úlken imkaniyat.",
@@ -253,8 +253,13 @@ U = {
             "Maslahat: savol qisqa bo‘lsin, ismingiz va sinfingizni ayting, har kim 1–2 savol bersin. Uchrashuv ingliz tilida bo‘lishi mumkin — savolingizni inglizchada ham tayyorlang.",
             "Совет: вопрос — коротко, назовите имя и класс, по 1–2 вопроса на человека. Встреча может быть на английском — подготовьте вопрос и на английском."),
 
+ "q_tip_done": L("Keńes: soraw qısqa bolsın, atıńız hám klassıńızdı jazıń. Universitetke jazǵanda sorawıńızdı inglisshe tayarlań.",
+                 "Tip: keep it short and give your name and class. When you write to a university, prepare your question in English.",
+                 "Maslahat: savol qisqa bo‘lsin, ismingiz va sinfingizni yozing. Universitetga yozganda savolingizni inglizcha tayyorlang.",
+                 "Совет: пишите коротко, укажите имя и класс. Для университета подготовьте вопрос на английском."),
+
  "d_h": L("Hújjetler tayarlıǵı", "Document checklist", "Hujjatlar tayyorgarligi", "Чек-лист документов"),
- "d_p": L("Arza 15-yanvarǵa shekem tolıq bolıwı kerek. Tayar bolǵanların belgileń — progress usı qurılmada saqlanadı.", "Your application must be complete by the deadline. Tick what is ready; progress is saved on this device.", "Ariza muddatgacha to‘liq bo‘lishi kerak. Tayyorlarini belgilang — progress shu qurilmada saqlanadi.", "Заявка должна быть полной к сроку. Отмечайте готовое — прогресс сохраняется на этом устройстве."),
+ "d_p": L("Arza múddetke shekem tolıq bolıwı kerek. Tayar bolǵanların belgileń — progress usı qurılmada saqlanadı.", "Your application must be complete by the deadline. Tick what is ready; progress is saved on this device.", "Ariza muddatgacha to‘liq bo‘lishi kerak. Tayyorlarini belgilang — progress shu qurilmada saqlanadi.", "Заявка должна быть полной к сроку. Отмечайте готовое — прогресс сохраняется на этом устройстве."),
  "d_ready": L("tayar", "ready", "tayyor", "готово"),
  "docs": [
   ("pass", L("Pasport (yamasa ID-karta) skanı", "Passport (or ID card) scan", "Pasport (yoki ID-karta) skani", "Скан паспорта (или ID-карты)"), L("Atıńızdı pasporttaǵıday latın háriplerinde jazıń", "Type your name exactly as in the passport, in Latin letters", "Ismingizni pasportdagidek lotin harflarida yozing", "Имя — точно как в паспорте, латиницей")),
@@ -282,11 +287,11 @@ U = {
  "c_addr": L("100057, Tashkent, Bog‘iravon kóshesi, 63–65", "63–65 Bogiravon Street, Tashkent 100057", "100057, Toshkent, Bog‘iravon ko‘chasi, 63–65", "100057, Ташкент, ул. Богиравон, 63–65"),
  "c_tpf": L("Tempus Public Foundation (Vengriya koordinatorı)", "Tempus Public Foundation (Hungarian coordinator)", "Tempus Public Foundation (Vengriya koordinatori)", "Tempus Public Foundation (венгерский координатор)"),
  "c_min": L("Joqarı bilimlendiriw, ilim hám innovaciyalar ministrligi", "Ministry of Higher Education, Science and Innovation", "Oliy ta’lim, fan va innovatsiyalar vazirligi", "Министерство высшего образования, науки и инноваций"),
- "c_min_p": L("Ishonch telefonı: 1006. Ministrlik SH pitkeriwshileriniń baylanısların beriwi múmkin (alumni tarmaǵı ele dúzilmegen).", "Hotline: 1006. The ministry may share contacts of SH graduates (an alumni network doesn't exist yet).", "Ishonch telefoni: 1006. Vazirlik SH bitiruvchilarining kontaktlarini berishi mumkin (alumni tarmog‘i hali tuzilmagan).", "Горячая линия: 1006. Министерство может дать контакты выпускников SH (сети выпускников пока нет)."),
+ "c_min_p": L("Isenim telefonı: 1006. Ministrlik SH pitkeriwshileriniń baylanısların beriwi múmkin (alumni tarmaǵı ele dúzilmegen).", "Hotline: 1006. The ministry may share contacts of SH graduates (an alumni network doesn't exist yet).", "Ishonch telefoni: 1006. Vazirlik SH bitiruvchilarining kontaktlarini berishi mumkin (alumni tarmog‘i hali tuzilmagan).", "Горячая линия: 1006. Министерство может дать контакты выпускников SH (сети выпускников пока нет)."),
  "c_links": L("Paydalı siltemeler", "Useful links", "Foydali havolalar", "Полезные ссылки"),
  "c_counsel": L("Sorawlar bar bolsa — mektep másláhátshisine jazıń", "Questions? Write to the school's career counsellor", "Savollar bo‘lsa — maktab karyera maslahatchisiga yozing", "Есть вопросы — напишите школьному карьерному консультанту"),
  "src": L("Derekler hám foto avtorları", "Sources and photo credits", "Manbalar va foto mualliflari", "Источники и авторы фото"),
- "checked": L("Maǵlıwmatlar 2026-jıl 4-dekabrde tekserildi. Grant shártleri jıl sayın ózgeriwi múmkin — arza beriwden aldın rásmiy saytta tekseriń.", "Information checked on 4 December 2026. Terms can change every year, so check the official site before applying.", "Ma’lumotlar 2026-yil 4-dekabrda tekshirildi. Grant shartlari yil sayin o‘zgarishi mumkin — ariza berishdan oldin rasmiy saytda tekshiring.", "Информация проверена 4 декабря 2026 года. Условия могут меняться каждый год — перед подачей сверьтесь с официальным сайтом."),
+ "checked": L("Maǵlıwmatlar 2026-jıl 4-dekabrde, múddet hám tólemler 25-dekabrde tekserildi. Grant shártleri jıl sayın ózgeriwi múmkin — arza beriwden aldın rásmiy saytta tekseriń.", "Information checked on 4 December 2026; deadline and amounts on 25 December. Terms can change every year, so check the official site before applying.", "Ma’lumotlar 2026-yil 4-dekabrda, muddat va to‘lovlar 25-dekabrda tekshirildi. Grant shartlari yil sayin o‘zgarishi mumkin — ariza berishdan oldin rasmiy saytda tekshiring.", "Информация проверена 4 декабря 2026 года, срок и суммы — 25 декабря. Условия могут меняться каждый год — перед подачей сверьтесь с официальным сайтом."),
 }
 
 FIELDS = {  # key: (icon, name x4, priority for Uzbekistan)
@@ -384,7 +389,8 @@ QCAT = {"life": L("Turmıs", "Life", "Hayot", "Жизнь"), "why": L("Nege Veng
 
 SOURCES = [
  ("Stipendium Hungaricum — scholarship benefits", "https://stipendiumhungaricum.hu/about/"),
- ("Stipendium Hungaricum — news (26 Nov 2026)", "https://stipendiumhungaricum.hu/news/"),
+ ("Stipendium Hungaricum — deadline extended to 1 February 2027 (22 Dec 2026)", "https://stipendiumhungaricum.hu/news/application-deadline-extended-to-1-february-2027-important-updates-for-applicants/"),
+ ("Call for Applications 2027/28 (PDF)", "https://stipendiumhungaricum.hu/wp-content/uploads/2026/12/BA_MA_OTM_Call_for_Applications_2027_28.pdf"),
  ("Application portal and list of institutions", "https://apply.stipendiumhungaricum.hu/institutions"),
  ("Application Guide 2026/27 (PDF)", "https://stipendiumhungaricum.hu/wp-content/uploads/2025/11/Application_Guide_for_the_Stipendium_Hungaricum_Programme_2026_27_final.pdf"),
  ("Ministry of Higher Education: 110 scholarship holders, quota 200 (18 Aug 2026)", "https://gov.uz/en/edu/news/view/207779"),
@@ -495,7 +501,7 @@ def body(i, href, tg=""):
                  f'<form class="hu-own" id="hu-own"><input id="hu-ownq" maxlength="240" placeholder="{T("q_own")}" aria-label="{T("q_own")}"><button type="submit" class="btn p">{T("q_add")}</button></form></div>'
                  f'<aside class="card hu-mine"><h3>📝 {T("q_mine")} <span id="hu-qn">0</span></h3><ol id="hu-ql"></ol><p class="note" id="hu-qe">{T("q_empty")}</p>'
                  f'<div class="hu-qa"><button type="button" class="btn p" id="hu-copy">{T("q_copy")}</button><a class="btn s" id="hu-tg" href="#" target="_blank" rel="noopener">{T("q_tg")}</a><button type="button" class="hu-clr" id="hu-clr">{T("q_clear")}</button></div>'
-                 f'<p class="note">💡 {T("q_tip")}</p></aside></div></section>')
+                 f'<p class="note">💡 {T("q_tip_done" if MEET_DONE else "q_tip")}</p></aside></div></section>')
 
     docs = "".join(f'<label class="hu-doc"><input type="checkbox" data-d="{k}"><span><b>{n[i]}</b><small>{h[i]}</small></span></label>' for k, n, h in U["docs"])
     docsec = (f'<section class="hu-sec" id="hu-docs"><h2>{T("d_h")}</h2><p>{T("d_p")}</p><div class="hu-prog"><i id="hu-pb"></i></div><p class="hu-pt"><b id="hu-pn">0</b>/{len(U["docs"])} {T("d_ready")}</p>'

@@ -162,7 +162,7 @@ Object.assign(TR, {
     'Здесь все наблюдения ваших уроков, на них можно ответить. Другие учителя их не видят.'),
 
   ob_staff_t: L('Kim baqlaydı', 'Who observes', 'Kim kuzatadi', 'Кто наблюдает'),
-  ob_staff_p: L('Administratorlar hámıyshe baqlay aladı. Bul jerge direktor orınbasarların hám metodistlerdi qosıń: olar barlıq baqlawlardı kóredi hám jańasın jazadı.',
+  ob_staff_p: L('Administratorlar hámiyshe baqlay aladı. Bul jerge direktor orınbasarların hám metodistlerdi qosıń: olar barlıq baqlawlardı kóredi hám jańasın jazadı.',
     'Admins can always observe. Add the deputy directors and methodists here: they see every observation and can record new ones.',
     'Administratorlar doim kuzata oladi. Bu yerga direktor o‘rinbosarlari va metodistlarni qo‘shing: ular barcha kuzatuvlarni ko‘radi va yangisini yozadi.',
     'Администраторы могут наблюдать всегда. Добавьте сюда заместителей директора и методистов: они видят все наблюдения и записывают новые.'),

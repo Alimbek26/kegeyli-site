@@ -137,7 +137,7 @@ const LMK = (() => {
           keep(null); S.seen.clear(); toast(t('lm_c_saved')); await LMG.load(); d.close();
         } catch (x) {
           b.disabled = false;
-          if (/changed during/.test(x?.message || '')) { toast(t('lm_c_e_changed'), 'err'); await LMG.load(); d.close(); open(); } else toast(kit().err(x), 'err');
+          if (/changed during/.test(x?.message || '')) { toast(t('lm_c_e_changed'), 'err'); await LMG.load(); d.close(); d.remove(); open(); } else toast(kit().err(x), 'err');
         }
       };
     }

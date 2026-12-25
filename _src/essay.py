@@ -1,7 +1,7 @@
 import json
 NAME = ("Esse jazıw sheberxanası", "Essay workshop", "Esse yozish ustaxonasi", "Мастерская эссе")
 TAB = ("Esse", "Essay", "Esse", "Эссе")
-DESC = ("Jeke esse jazıwǵa qádem-qádem járdem: oy tabıw, dúzilis, sóz sanawıshı, tekseriw dizimi hám tayın bolmaǵan basllamalar. Tek ózińiz jazıń.",
+DESC = ("Jeke esse jazıwǵa qádem-qádem járdem: oy tabıw, dúzilis, sóz sanawıshı, tekseriw dizimi hám qashıw kerek bolǵan baslamalar. Tek ózińiz jazıń.",
         "Step-by-step help for your personal essay: finding your story, structure, a live word counter, a self-review checklist and openings to avoid. You write it yourself.",
         "Shaxsiy esse yozishga bosqichma-bosqich yordam: hikoyani topish, tuzilma, jonli so‘z hisoblagich, tekshiruv ro‘yxati va undan qochiladigan boshlanishlar. Faqat o‘zingiz yozing.",
         "Пошаговая помощь с личным эссе: поиск своей истории, структура, счётчик слов, чек-лист самопроверки и штампы, которых стоит избегать. Пишете вы сами.")
@@ -16,11 +16,11 @@ UI = {
           "Esseni faqat o‘zingiz yozing. Boshqa odam yoki sun’iy intellekt yozgan esse universitetlar tomonidan aniqlanishi va arizangiz rad etilishiga olib kelishi mumkin. O‘z so‘zlaringiz va ovozingiz — eng yaxshi esse.",
           "Пишите эссе сами. Эссе, написанное другим человеком или ИИ, могут распознать, и заявку могут отклонить. Ваши слова и ваш голос — лучшее эссе."),
  "h_steps": T("5 qádemde hikayańızdı tabıń", "Find your story in 5 steps", "5 qadamda hikoyangizni toping", "Найдите свою историю за 5 шагов"),
- "steps_p": T("Hár qádemge qısqasha jawap jazıń. Jazǵanlarıńız usı telefonda saqlanadı hám hesh kimge jiberilmeydi.", "Write short answers to each step. What you type is saved on this phone only and is not sent anywhere.", "Har bir qadamga qisqa javob yozing. Yozganlaringiz faqat shu telefonda saqlanadi va hech kimga yuborilmaydi.", "Напишите короткие ответы на каждый шаг. Всё, что вы вводите, хранится только на этом телефоне и никуда не отправляется."),
+ "steps_p": T("Hár qádemge qısqasha juwap jazıń. Jazǵanlarıńız usı telefonda saqlanadı hám hesh kimge jiberilmeydi.", "Write short answers to each step. What you type is saved on this phone only and is not sent anywhere.", "Har bir qadamga qisqa javob yozing. Yozganlaringiz faqat shu telefonda saqlanadi va hech kimga yuborilmaydi.", "Напишите короткие ответы на каждый шаг. Всё, что вы вводите, хранится только на этом телефоне и никуда не отправляется."),
  "S": (
   (T("1. Bir lahza", "1. A single moment", "1. Bitta lahza", "1. Один момент"),
    T("Eslep qalǵan bir ǵana waqıya: bir kún, bir sóylesiw, bir qáte yamasa sheshim. Kishkene hám anıq bolsın.", "Pick one small, specific moment: a day, a conversation, a mistake, a decision. Small and concrete beats big and vague.", "Bitta aniq lahza: bir kun, suhbat, xato yoki qaror. Kichik va aniq bo‘lsin.", "Выберите один конкретный момент: день, разговор, ошибку или решение. Маленький и точный лучше большого и расплывчатого."),
-   T("Kim? Qayerde? Ne bolıp atır edi?", "Who was there? Where? What was happening?", "Kim bor edi? Qayerda? Nima bo‘layotgan edi?", "Кто был рядом? Где? Что происходило?")),
+   T("Kim? Qay jerde? Ne bolıp atır edi?", "Who was there? Where? What was happening?", "Kim bor edi? Qayerda? Nima bo‘layotgan edi?", "Кто был рядом? Где? Что происходило?")),
   (T("2. Ne ózgerdi", "2. What changed", "2. Nima o‘zgardi", "2. Что изменилось"),
    T("Sol lahzadan keyin ózińizdi yamasa kóz-qarasıńızdı ne ózgertti? Dáslep ne oyladıńız, keyin ne túsindińiz?", "What did that moment change in you or in how you see things? What did you think before, and what do you understand now?", "Shu lahzadan keyin o‘zingizda yoki qarashlaringizda nima o‘zgardi? Avval nima deb o‘ylagansiz, endi nimani tushundingiz?", "Что этот момент изменил в вас или во взглядах? Что вы думали раньше и что понимаете теперь?"),
    T("Ilgeri men … dep oylaytuǵın edim, endi bolsa …", "I used to think …, now I know …", "Avval men … deb o‘ylardim, endi esa …", "Раньше я думал …, теперь понимаю …")),
@@ -49,12 +49,12 @@ UI = {
          T("Tek ózimniń awazım: sózler tábiyiy, jasalma uzın emes", "It sounds like me: natural words, no fake fancy ones", "Faqat o‘z ovozim: tabiiy so‘zlar, soxta murakkab emas", "Звучит как я: естественные слова, без искусственной вычурности"),
          T("Resume (CV) dizimin qaytalamaydı", "It does not just repeat my CV", "CV ro‘yxatini takrorlamaydi", "Не повторяет резюме"),
          T("Keminde 2 adam oqıdı (muǵallim, másláhátshi) hám kerekli ózgerisler kirgizildi", "At least two people read it (teacher, counsellor) and I made changes", "Kamida 2 kishi o‘qidi (o‘qituvchi, maslahatchi) va o‘zgarishlar kiritildi", "Минимум два человека прочитали (учитель, консультант), и я внёс правки"),
-         T("Imla hám grammatika qátelerin tekserdim, daýıslap oqıdım", "I proofread for spelling and grammar and read it aloud", "Imlo va grammatikani tekshirdim, ovoz chiqarib o‘qidim", "Проверил орфографию и грамматику, прочитал вслух")),
+         T("Imla hám grammatika qátelerin tekserdim, dawıslap oqıdım", "I proofread for spelling and grammar and read it aloud", "Imlo va grammatikani tekshirdim, ovoz chiqarib o‘qidim", "Проверил орфографию и грамматику, прочитал вслух")),
  "h_avoid": T("Belgili klishelerden qashıń", "Openings and phrases to avoid", "Mashhur klishelardan qoching", "Каких штампов избегать"),
  "avoid_p": T("Komissiya mıńlaǵan esse oqıydı. Tómendegilerdi kóp ret kórgen, sonlıqtan esseńiz unamsız bolıp qaladı.", "Readers see thousands of essays. These lines show up constantly, so they make yours blend in.", "Komissiya minglab esse o‘qiydi. Quyidagilarni ko‘p marta ko‘rgan, shuning uchun esseyingiz ko‘zga tashlanmaydi.", "Комиссия читает тысячи эссе. Эти фразы встречаются постоянно, поэтому ваше сливается с остальными."),
  "bad": ("since childhood", "I have always been passionate", "in today’s world", "Webster’s dictionary defines", "ever since I was young", "my dream is to help people", "this experience taught me", "I learned that hard work", "changed my life forever", "make the world a better place"),
- "h_ex": T("Basllama mısalları", "Opening examples", "Boshlanish misollari", "Примеры начал"),
- "weak": T("Ázzi basllama", "Weak opening", "Zaif boshlanish", "Слабое начало"), "strong": T("Kúshli basllama", "Stronger opening", "Kuchli boshlanish", "Сильное начало"),
+ "h_ex": T("Baslama mısalları", "Opening examples", "Boshlanish misollari", "Примеры начал"),
+ "weak": T("Ázzi baslama", "Weak opening", "Zaif boshlanish", "Слабое начало"), "strong": T("Kúshli baslama", "Stronger opening", "Kuchli boshlanish", "Сильное начало"),
  "EX": (("Since childhood I have been passionate about science.", "The first time the lab’s only microscope broke, I fixed it with a hairpin and a borrowed screwdriver."),
         ("I want to become an engineer to help my country.", "My grandfather’s water pump stopped every August, and every August I stood beside him, handing him the wrong wrench."),
         ("Hard work is the key to success.", "I failed the maths olympiad twice. The third time, I brought a notebook of every mistake I had made.")),
@@ -63,7 +63,7 @@ UI = {
  "time": (T("1–2: oy, 5 qádem, 2–3 hikaya variantı", "Weeks 1–2: brainstorm, the 5 steps, 2–3 story options", "1–2-hafta: fikr, 5 qadam, 2–3 hikoya varianti", "Недели 1–2: идеи, 5 шагов, 2–3 варианта истории"),
           T("3–4: birinshi nusqa (shegarasız)", "Weeks 3–4: first draft, ignore the word limit", "3–4-hafta: birinchi nusxa (chegarasiz)", "Недели 3–4: черновик без оглядки на лимит"),
           T("5–6: qayta jazıw, qısqartıw, 2 adamǵa oqıtıw", "Weeks 5–6: rewrite, cut, show it to 2 readers", "5–6-hafta: qayta yozish, qisqartirish, 2 kishiga o‘qitish", "Недели 5–6: переписать, сократить, дать прочитать двоим"),
-          T("7: sońǵı tekseriw, daýıslap oqıw", "Week 7: final polish, read aloud", "7-hafta: yakuniy tekshiruv, ovoz chiqarib o‘qish", "Неделя 7: финальная вычитка, чтение вслух"),
+          T("7: sońǵı tekseriw, dawıslap oqıw", "Week 7: final polish, read aloud", "7-hafta: yakuniy tekshiruv, ovoz chiqarib o‘qish", "Неделя 7: финальная вычитка, чтение вслух"),
           T("8: jiberiw (múddetten keminde 1 hápte aldın)", "Week 8: submit, at least a week before the deadline", "8-hafta: yuborish (muddatdan kamida 1 hafta oldin)", "Неделя 8: отправка минимум за неделю до дедлайна")),
  "go": T("Common App sorawları", "Common App prompts", "Common App mavzulari", "Темы Common App"), "go2": T("UCAS jeke bayanat", "UCAS personal statement", "UCAS shaxsiy bayonot", "Личное заявление UCAS"),
  "help": T("Másláhátshige oqıtıp kóriń", "Show a draft to the counsellor", "Maslahatchiga o‘qitib ko‘ring", "Покажите черновик консультанту"),
@@ -87,7 +87,7 @@ function save(){try{localStorage.setItem('esS',JSON.stringify(st))}catch(e){}}
 var LIM=[{w:650},{c:4000},{w:250}];
 function stats(t){var w=(t.trim().match(/\S+/g)||[]).length,c=t.length,s=(t.match(/[^.!?]+[.!?]+/g)||[]).length;return{w:w,c:c,s:s,a:s?Math.round(w/s):0}}
 function cl(t){var l=t.toLowerCase().replace(/\u2019/g,"'"),r=[];D.bad.forEach(function(b){var n=l.split(b.toLowerCase().replace(/\u2019/g,"'")).length-1;if(n)r.push(b+(n>1?' ×'+n:''))});return r}
-function steps(){return D.S.map(function(s,ix){return '<div class="esstep card"><h3><span class="esn">'+(ix+1)+'</span>'+esc(s.t.replace(/^\d\.\s*/,''))+'</h3><p>'+esc(s.p)+'</p>'+(ix<4?'<textarea data-s="'+ix+'" rows="3" placeholder="'+esc(s.h)+'">'+esc(st.n[ix]||'')+'</textarea>':'')+'</div>'}).join('')}
+function steps(){return D.S.map(function(s,ix){return '<div class="esstep card"><h3><span class="esn">'+(ix+1)+'</span>'+esc(s.t.replace(/^\d\.\s*/,''))+'</h3><p>'+esc(s.p)+'</p>'+(ix<4?'<textarea data-s="'+ix+'" rows="3" aria-label="'+esc(s.t)+'"placeholder="'+esc(s.h)+'">'+esc(st.n[ix]||'')+'</textarea>':'')+'</div>'}).join('')}
 function meter(){var t=st.d,s=stats(t),L=LIM[st.lim],use=L.w?s.w:s.c,max=L.w||L.c,p=Math.min(100,use/max*100),over=use>max,cs=cl(t);
 var h='<div class="esmeter"><div class="esbar"><i class="'+(over?'over':'')+'" style="width:'+p+'%"></i></div><p><b>'+use+' / '+max+'</b> '+(L.w?U.words:U.chars)+' · <span class="'+(over?'bad':'good')+'">'+(over?U.over:U.ok)+'</span></p><p class="note">'+s.w+' '+U.words+' · '+s.c+' '+U.chars+' · '+s.s+' '+U.sent+(s.a?' · '+U.avg+': '+s.a:'')+'</p>';
 if(s.a>28)h+='<p class="note">⚠ '+esc(U.long)+'</p>';
@@ -97,7 +97,7 @@ function rev(){var n=D.rev.length,d=D.rev.filter(function(_,ix){return st.rv[ix]
 return '<div class="satprog"><i style="width:'+(d/n*100)+'%"></i></div><p class="note">'+d+' / '+n+'</p><ul class="satck">'+D.rev.map(function(t,ix){return '<li class="'+(st.rv[ix]?'on':'')+'"><label><input type="checkbox" data-r="'+ix+'"'+(st.rv[ix]?' checked':'')+'><span class="ckbx"></span><span>'+esc(t)+'</span></label></li>'}).join('')+'</ul>'}
 function render(){root.innerHTML='<h2>'+U.h_steps+'</h2><p>'+U.steps_p+'</p>'+steps()
 +'<h2>'+U.h_draft+'</h2><div class="esl">'+[U.L1,U.L2,U.L3].map(function(l,ix){return '<button type="button" class="satc'+(st.lim==ix?' on':'')+'" data-l="'+ix+'">'+esc(l)+'</button>'}).join('')+'</div>'
-+'<textarea id="esdraft" class="esdraft" rows="12" placeholder="'+esc(U.ph)+'">'+esc(st.d)+'</textarea><div id="esmeter">'+meter()+'</div>'
++'<textarea id="esdraft" class="esdraft" rows="12" aria-label="'+esc(U.h_draft)+'"placeholder="'+esc(U.ph)+'">'+esc(st.d)+'</textarea><div id="esmeter">'+meter()+'</div>'
 +'<div class="ckbtn"><button type="button" class="fc" data-a="copy">'+U.share+'</button><button type="button" class="fc" data-a="reset">'+U.reset+'</button><span class="cktoast" id="estoast" hidden>'+U.copied+'</span></div>'
 +'<h2>'+U.h_rev+'</h2><div id="esrev">'+rev()+'</div>'
 +'<h2>'+U.h_avoid+'</h2><p>'+U.avoid_p+'</p><div class="esbad">'+D.bad.map(function(b){return '<span>'+esc(b)+'</span>'}).join('')+'</div>'

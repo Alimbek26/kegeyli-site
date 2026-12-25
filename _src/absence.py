@@ -58,7 +58,7 @@ T = {
  "r_guardian": L("Qáwenderi", "Guardian", "Vasiysi", "Опекун"), "r_other": L("Basqa", "Other", "Boshqa", "Другое"),
  "phone": L("Telefon nomerińiz", "Your phone number", "Telefon raqamingiz", "Ваш телефон"),
  "phone_h": L("klass basshısı zárúr bolsa qońıraw etedi", "the class teacher may call you", "sinf rahbari zarur bo‘lsa qo‘ng‘iroq qiladi", "классный руководитель может позвонить"),
- "remember": L("Usı telefonda maǵlıwmatlarımdı esaplap qalıw", "Remember my details on this phone", "Ma’lumotlarimni shu telefonda eslab qolish", "Запомнить мои данные на этом телефоне"),
+ "remember": L("Usı telefonda maǵlıwmatlarımdı este saqlap qalıw", "Remember my details on this phone", "Ma’lumotlarimni shu telefonda eslab qolish", "Запомнить мои данные на этом телефоне"),
  "agree": L("Men usı maǵlıwmatlardıń durıs ekenin tastıyıqlayman.", "I confirm that this information is true.", "Ushbu ma’lumotlar to‘g‘ri ekanini tasdiqlayman.", "Подтверждаю, что информация верна."),
  "send": L("Klass basshısına jiberiw", "Send to the class teacher", "Sinf rahbariga yuborish", "Отправить классному руководителю"),
  "sending": L("Jiberilmekte…", "Sending…", "Yuborilmoqda…", "Отправка…"),
@@ -88,7 +88,7 @@ T = {
  "copy": L("Siltemeni kóshiriw", "Copy link", "Havolani nusxalash", "Скопировать ссылку"),
  "copied": L("Kóshirildi ✓", "Copied ✓", "Nusxalandi ✓", "Скопировано ✓"),
  "tg_get": L("📲 Juwaptı Telegram-da alıw", "📲 Get the answer on Telegram", "📲 Javobni Telegramda olish", "📲 Получить ответ в Telegram"),
- "tg_get_p": L("Túymeni basıp, botta «Start»-tı basıń — klass basshısı juwap bergende darhal xabar keledi.", "Tap the button and press Start in the bot — you’ll get a message as soon as the class teacher answers.", "Tugmani bosib, botda «Start»ni bosing — sinf rahbari javob berishi bilan xabar keladi.", "Нажмите кнопку и «Start» в боте — сообщение придёт, как только руководитель ответит."),
+ "tg_get_p": L("Túymeni basıp, botta «Start»-tı basıń — klass basshısı juwap bergende dárhal xabar keledi.", "Tap the button and press Start in the bot — you’ll get a message as soon as the class teacher answers.", "Tugmani bosib, botda «Start»ni bosing — sinf rahbari javob berishi bilan xabar keladi.", "Нажмите кнопку и «Start» в боте — сообщение придёт, как только руководитель ответит."),
  "tg_bot": L("Telegram arqalı jiberiw ańsatıraq ma? Botımızda da jiberiwge boladı:", "Easier on Telegram? You can also send it in our bot:", "Telegram orqali qulayroqmi? Botimizda ham yuborish mumkin:", "Удобнее в Telegram? Отправьте через нашего бота:"),
  "another": L("Jáne bir arza", "Another request", "Yana bir ariza", "Ещё одна заявка"),
  "mine": L("Usı telefonnan jiberilgen arzalar", "Requests sent from this phone", "Shu telefondan yuborilgan arizalar", "Заявки с этого телефона"),
@@ -143,8 +143,8 @@ def body(i, lang, phone, phone_txt, students, heads):
     form = f'''<form class="ab-form" id="ab-f" novalidate autocomplete="on">
 <div class="ab-sec"><div class="ab-row"><div><label for="ab-cls">{tx["cls"]}</label><select id="ab-cls" required><option value="">{tx["pick"]}</option>{cls_opts}</select><p class="ab-head" id="ab-head"></p></div>
 <div><label for="ab-st">{tx["student"]}</label><select id="ab-st" disabled><option value="">{tx["pick"]}</option></select>
-<input id="ab-st2" type="text" maxlength="80" placeholder="{tx["student_ph"]}" hidden autocomplete="off"></div></div></div>
-<div class="ab-sec"><p class="ab-lbl">{tx["type"]}</p><div class="ab-types" role="radiogroup">{types}</div></div>
+<input id="ab-st2" type="text" maxlength="80" placeholder="{tx["student_ph"]}" aria-label="{tx["student_ph"]}" hidden autocomplete="off"></div></div></div>
+<div class="ab-sec"><p class="ab-lbl">{tx["type"]}</p><div class="ab-types" role="radiogroup" aria-label="{tx["type"]}">{types}</div></div>
 <div class="ab-sec" id="ab-when" hidden><div class="ab-row">
 <div id="ab-from-w"><label for="ab-from" id="ab-from-l">{tx["from"]}</label><input id="ab-from" type="date"></div>
 <div id="ab-to-w"><label for="ab-to">{tx["to"]}</label><input id="ab-to" type="date"></div>

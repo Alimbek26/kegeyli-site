@@ -19,6 +19,7 @@ const SUMOF = (l) => { const k = LETLANG(l); return k && l.summary?.[k] ? k : SU
 const TYPES = /^(image\/(jpeg|png|webp|heic|heif)|application\/pdf)$/;
 const fill = (s, v) => Object.entries(v).reduce((a, [k, x]) => a.split('{' + k + '}').join(x), s);
 const dmy = (d) => (d ? String(d).slice(0, 10).split('-').reverse().join('.') : '');
+const dts = (ts) => (ts ? dmy(TODAY_TZ(ts)) : '');   // a timestamp (UTC) → its date in Tashkent
 const today = () => H?.today || localDay();
 const daysTo = (d) => Math.round((Date.parse(d + 'T12:00:00Z') - Date.parse(today() + 'T12:00:00Z')) / 864e5);
 const office = () => H?.role === 'office';
@@ -134,7 +135,8 @@ function viewList() {
 function csv() {
   const q = (x) => { const s = String(x ?? ''); return /[;"\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
   const rows = H.letters.filter(l => !F.year || l.year === +F.year).sort((a, b) => a.year - b.year || a.reg_no - b.reg_no)
-    .map(l => [regNo(l), dmy(l.received_on), l.sender, l.sender_no, dmy(l.sent_on), l.title, t('ix_k_' + l.kind), dmy(facts(l).due || l.due_on), t('ix_st_' + l.status), t('ix_tasks_n', { a: facts(l).done, b: l.tasks.length }), l.reply_on ? [l.reply_no ? '№ ' + l.reply_no : '', dmy(l.reply_on)].filter(Boolean).join(' · ') : l.reply_needed ? t('ix_reply_need') : ''].map(q).join(';'));
+    .map(l => ['№ ' + regNo(l), dmy(l.received_on), l.sender, l.sender_no ? '№ ' + l.sender_no : '',   // with №: Excel turns a bare 5/26 into a date
+       dmy(l.sent_on), l.title, t('ix_k_' + l.kind), dmy(facts(l).due || l.due_on), t('ix_st_' + l.status), t('ix_tasks_n', { a: facts(l).done, b: l.tasks.length }), l.reply_on ? [l.reply_no ? '№ ' + l.reply_no : '', dmy(l.reply_on)].filter(Boolean).join(' · ') : l.reply_needed ? t('ix_reply_need') : ''].map(q).join(';'));
   const blob = new Blob(['\ufeff' + [t('ix_csv_h2'), ...rows].join('\r\n')], { type: 'text/csv;charset=utf-8' });
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `kelgen-xatlar-${F.year || today().slice(0, 4)}.csv`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
 }
@@ -206,7 +208,7 @@ function viewLetter(l) {
             ${canOrder() ? `<button type="button" class="ix-act" id="ixOrd"><span class="ix-act-ic">${icon('stamp', 18)}</span>${esc(t('ix_order'))}</button>` : ''}
             <a class="ix-act" href="#e${l.id}"><span class="ix-act-ic">${icon('edit', 18)}</span>${esc(t('ix_edit'))}</a>
             <button type="button" class="ix-act ix-act-red" id="ixDel"><span class="ix-act-ic">${icon('trash', 18)}</span>${esc(t('ix_delete'))}</button></div>
-          <p class="muted ix-small">${esc(t('ix_by', { w: l.by || '—', d: dmy(l.created_at) }))}</p></section>` : ''}
+          <p class="muted ix-small">${esc(t('ix_by', { w: l.by || '—', d: dts(l.created_at) }))}</p></section>` : ''}
       </aside>
     </div>`;
   // summary language
@@ -239,7 +241,7 @@ function taskRow(k, l) {
     <span class="ix-tick" aria-hidden="true">${k.done_at ? icon('check', 16) : ''}</span>
     <div class="ix-task-m"><p>${esc(k.text)}</p>
       <p class="ix-task-meta">${k.who_name || k.who_text ? `<span class="ix-who">${icon('user', 13)} ${esc(k.who_name || k.who_text)}</span>` : ''}${dueChip(k.due_on, !!k.done_at)}</p>
-      ${k.done_at ? `<p class="ix-task-done">${esc(t('ix_done_by', { w: k.done_by || '—', d: dmy(k.done_at) }))}${k.done_note ? ` · <i>${esc(k.done_note)}</i>` : ''}</p>` : ''}</div>
+      ${k.done_at ? `<p class="ix-task-done">${esc(t('ix_done_by', { w: k.done_by || '—', d: dts(k.done_at) }))}${k.done_note ? ` · <i>${esc(k.done_note)}</i>` : ''}</p>` : ''}</div>
     ${may && l.status !== 'done' || may && k.done_at ? (k.done_at ? `<button type="button" class="btn ghost sm" data-undo="${k.id}">${esc(t('ix_undo'))}</button>` : `<button type="button" class="btn sm ix-donebtn" data-done="${k.id}">${icon('check', 15)} ${esc(t('ix_done_btn'))}</button>`) : ''}</li>`;
 }
 function doneDlg(l, k) {
@@ -396,6 +398,7 @@ async function readAI() {
     status = r.status; res = await r.json().catch(() => ({}));
   } catch (e) { res = { ok: false, reason: e.message === 'big' ? 'too big' : e.message === 'type' ? 'type' : 'ai' }; }
   clearInterval(timer);
+  if (DRAFT !== D || !box.isConnected) return;   // the person went to another page meanwhile
   if (res?.ok && res.result) {
     const a = res.result;
     D.ai = a; D.read = true; DIRTY = true;
@@ -458,7 +461,7 @@ function formHtml() {
           <input type="date" data-t="${i}:due_on" value="${esc(k.due_on || '')}" aria-label="${esc(t('ix_due_on'))}">
           <button type="button" class="ix-x" data-del="tasks:${i}" aria-label="${esc(t('ix_remove'))}">${icon('trash', 15)}</button></div>
         ${k.who_slug && !H.staff.find(p => p.slug === k.who_slug)?.account ? `<small class="muted">⚠ ${esc(t('ix_no_acc'))}</small>` : ''}
-        ${k.done_at ? `<small class="ix-ok">${icon('check', 13)} ${esc(t('ix_done_by', { w: k.done_by || '—', d: dmy(k.done_at) }))}</small>` : ''}</li>`).join('')}</ol>
+        ${k.done_at ? `<small class="ix-ok">${icon('check', 13)} ${esc(t('ix_done_by', { w: k.done_by || '—', d: dts(k.done_at) }))}</small>` : ''}</li>`).join('')}</ol>
     </section>
     <section class="card ix-card"><div class="ix-card-h"><h2>${esc(t('ix_dates'))}</h2><button type="button" class="btn ghost sm" data-add="dates">${icon('plus', 15)} ${esc(t('ix_date_add'))}</button></div>
       <ul class="ix-ed-list">${d.dates.map((x, i) => `<li class="ix-ed-row${A ? ' ix-ai' : ''}"><input type="date" data-dt="${i}:d" value="${esc(x.d || '')}" aria-label="${esc(t('ix_dates'))}"><span class="muted">–</span><input type="date" data-dt="${i}:to" value="${esc(x.to || '')}" aria-label="${esc(t('ix_date_to'))}">
@@ -684,7 +687,7 @@ function viewReport(m) {
         ${tasks.length ? `<div class="ix-stack" role="img" aria-label="${esc(t('ix_rep_tasks'))}">${['ontime', 'late', 'overdue', 'waiting'].map(k => cnt[k] ? `<i class="ix-lg-${k}" style="flex:${cnt[k]}"></i>` : '').join('')}</div>` : ''}</section>
       ${people.length ? `<section class="card ix-card"><h2>${esc(t('ix_rep_people'))}</h2><div class="ix-tablewrap"><table class="ix-table no-cards"><thead><tr><th></th>${['ontime', 'late', 'overdue', 'waiting'].map(k => `<th><i class="ix-dot ix-lg-${k}"></i>${esc(t('ix_rep_' + k))}</th>`).join('')}</tr></thead>
         <tbody>${people.map(p => `<tr><th>${esc(p.w)}</th>${['ontime', 'late', 'overdue', 'waiting'].map(k => `<td class="${p[k] && (k === 'late' || k === 'overdue') ? 'ix-bad' : ''}">${p[k] || '·'}</td>`).join('')}</tr>`).join('')}</tbody></table></div></section>` : ''}
-      ${bad.length ? `<section class="card ix-card"><h2>${esc(t('ix_rep_late_list'))}</h2><ol class="ix-badlist">${bad.map(k => `<li><a href="#l${k.l.id}"><b>${esc(k.text)}</b><small>${esc(k.who_name || k.who_text || t('ix_nobody'))} · ${esc(nameNo(k.l))}</small></a><span class="ix-due late">${icon('clock', 14)} ${esc(dmy(k.due_on))}</span>${k.done_at ? `<small class="muted">${esc(t('ix_done_by', { w: k.done_by || '—', d: dmy(k.done_at) }))}</small>` : ''}</li>`).join('')}</ol></section>` : ''}
+      ${bad.length ? `<section class="card ix-card"><h2>${esc(t('ix_rep_late_list'))}</h2><ol class="ix-badlist">${bad.map(k => `<li><a href="#l${k.l.id}"><b>${esc(k.text)}</b><small>${esc(k.who_name || k.who_text || t('ix_nobody'))} · ${esc(nameNo(k.l))}</small></a><span class="ix-due late">${icon('clock', 14)} ${esc(dmy(k.due_on))}</span>${k.done_at ? `<small class="muted">${esc(t('ix_done_by', { w: k.done_by || '—', d: dts(k.done_at) }))}</small>` : ''}</li>`).join('')}</ol></section>` : ''}
     </div><aside class="ix-side">
       ${inM.length ? `<section class="card ix-card"><h2>${esc(t('ix_rep_from'))}</h2>${bars(group(inM, l => l.sender))}</section>
       <section class="card ix-card"><h2>${esc(t('ix_rep_kind'))}</h2>${bars(group(inM, l => t('ix_k_' + l.kind)))}</section>` : ''}

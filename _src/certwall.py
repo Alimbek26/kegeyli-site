@@ -17,7 +17,7 @@ T = dict(
 
 JS = r"""(function(){var W=document.getElementById('cwall');if(!W)return;var D=CWD,T=D.t;
 var esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
-var days=function(d){return Math.round((Date.now()-Date.parse(String(d).slice(0,10)+'T00:00:00'))/864e5)};
+var days=function(d){return Math.floor((Date.now()+18e6)/864e5)-Date.parse(String(d).slice(0,10))/864e5};   // whole days, Tashkent (UTC+5)
 cmGet(D.sb[0]+'/rest/v1/rpc/cert_matrix',D.sb[1]).then(function(x){
   var S=x.s||[],L=[];(x.c||[]).forEach(function(c){var s=S[c[0]];if(!s||!c[7])return;var n=days(c[7]);if(n<0||n>45)return;L.push({s:s,c:c,n:n})});
   if(!L.length)return;L.sort(function(a,b){return a.n-b.n||String(a.s[0]).localeCompare(b.s[0])});
@@ -38,7 +38,7 @@ RE = [("qoraqalpoq|qaraqalpaq", "kaa"), ("ingliz|english|inglis", "en"), ("tarix
 def section(i, up, sb):
     urls = {f'{r["n"]}|{r["c"]}': sub.rstrip("/").split("/")[-1] for sub, r in CP.STU.items()}   # name|class -> page slug
     t = {k: v[i] for k, v in T.items()}
-    d = {"t": t, "sb": list(sb), "u": urls, "re": [[a, CMX.COLS[b][0][i]] for a, b in RE]}
+    d = {"t": t, "sb": list(sb), "u": urls, "re": [[a, CMX.COLS[b][0][i]] for a, b in RE] + [["turk tili", L("Túrk tili", "Turkish", "Turk tili", "Турецкий язык")[i]]]}
     return (f'<section id="cwall" class="band cwall" hidden><div class="wrap"><div class="cw-h"><div><h2>{T["h"][i]}</h2><p>{T["p"][i]}</p></div>'
             f'<a class="cw-all" href="{CMX.SUB}">{T["all"][i]} →</a></div><div class="cw-l"></div></div></section>'
             f'<script>var CWD={json.dumps(d, ensure_ascii=False, separators=(",", ":"))};{CMX.CMGET}{JS}</script>')

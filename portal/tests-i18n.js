@@ -136,7 +136,7 @@ Object.assign(TR, {
   tp_e_many: L('Bir saatta júdá kóp shınıǵıw. Azıraq dem alıp, keyinirek dawam et.', 'Too many rounds in one hour. Take a short break and come back.',
     'Bir soatda juda ko‘p mashq. Biroz dam olib, keyinroq davom et.', 'Слишком много раундов за час. Сделай перерыв и вернись позже.'),
   tp_e_rights: L('Bunı islewge ruqsatıńız joq.', 'You are not allowed to do this.', 'Buni qilishga ruxsatingiz yo‘q.', 'У вас нет прав на это действие.'),
-  tp_e_options: L('Hár variantti toltırıń (keminde 2) hám durısın belgileń.', 'Fill in every option (at least 2) and mark the right one.',
+  tp_e_options: L('Hár varianttı toltırıń (keminde 2) hám durısın belgileń.', 'Fill in every option (at least 2) and mark the right one.',
     'Har bir variantni to‘ldiring (kamida 2 ta) va to‘g‘risini belgilang.', 'Заполните каждый вариант (не меньше 2) и отметьте верный.'),
   tp_e_same: L('Eki variant birdey.', 'Two options are the same.', 'Ikki variant bir xil.', 'Два варианта совпадают.'),
   tp_e_fields: L('Klass, sherek, tema hám sorawdı toltırıń.', 'Fill in the grade, term, topic and question.', 'Sinf, chorak, mavzu va savolni to‘ldiring.', 'Заполните класс, четверть, тему и вопрос.'),

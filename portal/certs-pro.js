@@ -227,7 +227,7 @@ function histLine(h, k) {
   else if (tbl === 'student_exam_certificates') det = [c.subject, c.level, c.result].filter(Boolean).join(' · ');
   else det = Object.keys(HF).filter(f => c[f]).map(f => `${t(HF[f])}: ${histVal(f, c[f])}`).join(' · ');
   const mineK = c.subject === k;
-  return `<li${mineK ? ' class="hk"' : ''}><time>${esc(fmtD(h.at))} ${esc(String(h.at).slice(11, 16))}</time><b>${esc(h.actor_name || '—')}</b><span>${esc(t('ct_h_' + h.action))} · ${esc(what)}</span>${det ? `<small>${esc(det)}</small>` : ''}</li>`;
+  return `<li${mineK ? ' class="hk"' : ''}><time>${esc(fmtDateTime(h.at))}</time><b>${esc(h.actor_name || '—')}</b><span>${esc(t('ct_h_' + h.action))} · ${esc(what)}</span>${det ? `<small>${esc(det)}</small>` : ''}</li>`;
 }
 function bindHist(s, k) {
   const d = $('chist'); if (!d) return;

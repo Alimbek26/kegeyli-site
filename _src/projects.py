@@ -227,6 +227,10 @@ def body(sub, i, up, href, svg):
     have = {p["kind"] for p in PROJECTS}
     nauth = len({p["author"] for p in PROJECTS})
     nch = sum(len(p["chapters"]) for p in PROJECTS); nmin = sum(mins(sum(p["words"])) for p in PROJECTS)
+    if len(PROJECTS) == 1:
+        X["s_proj"] = L("joybar", "project", "loyiha", "проект")
+    if nauth == 1:
+        X["s_auth"] = L("avtor", "author", "muallif", "автор")
     stats = "".join(f'<div><b>{v}</b><span>{l}</span></div>' for v, l in ((len(PROJECTS), X["s_proj"][i]), (nauth, X["s_auth"][i]), (nch, X["s_chap"][i]), (nmin, X["s_min"][i])))
     hero = (f'<section class="pjhero"><div><span class="pjhk">{X["hero_k"][i]}</span><h2>{X["hero_h"][i]}</h2><p>{T["lead"][i]}</p></div>'
             f'<div class="pjst">{stats}</div></section>')
@@ -327,7 +331,7 @@ def chapter_page(p, n, i, up, href, svg):
           "if(p>.92&&r.done.indexOf(N)<0){r.done.push(N);sv();var a=document.querySelector('.bkdots a[data-n=\"'+N+'\"]');if(a)a.classList.add('rd')}}"
           "addEventListener('scroll',sc,{passive:true});sc();"
           "var sh=document.getElementById('bksh');sh.onclick=function(){var u=location.href;if(navigator.share){navigator.share({title:document.title,url:u}).catch(function(){})}else if(navigator.clipboard){navigator.clipboard.writeText(u);sh.title=sh.dataset.ok}};"
-          "document.addEventListener('keydown',function(e){if(e.target.closest('input,textarea'))return;var a=e.key=='ArrowRight'?document.querySelector('.bknav.nx:not(.end)'):e.key=='ArrowLeft'?document.querySelector('.bknav.pv'):null;if(a)location.href=a.href})})();</script>")
+          "document.addEventListener('keydown',function(e){if(e.altKey||e.ctrlKey||e.metaKey||e.target.closest('input,textarea'))return;var a=e.key=='ArrowRight'?document.querySelector('.bknav.nx:not(.end)'):e.key=='ArrowLeft'?document.querySelector('.bknav.pv'):null;if(a)location.href=a.href})})();</script>")
     return head + art + foot + _cmt(p, i, n) + js + _LB
 
 

@@ -16,6 +16,7 @@ function otSubj(k) {
   return blockName(k);
 }
 async function otLoad() {
+  OT.err = null;   // an earlier failed request must not stay on the page
   if (!OT.data) {
     try {
       const r = await fetch('data/uni-' + OT_YEAR + '.json', { cache: 'no-cache' });
@@ -23,7 +24,7 @@ async function otLoad() {
       OT.data = await r.json(); OT.rows = UNI.rows(OT.data);
     } catch { OT.err = t('otm_nodata'); return; }
   }
-  if (!DT.S) await dtLoad();   // students and certificates, shared with the DTM tab
+  if (!DT.S || DT.stale) await dtLoad();  // students and certificates, shared with the DTM tab
   if (DT.err) OT.err = DT.err;
 }
 let _otInit = false;
@@ -35,7 +36,7 @@ async function univView(again) {
     $('viewU').addEventListener('change', onOtChange);
     $('viewU').addEventListener('input', (e) => { if (e.target.id === 'otQ' || e.target.id === 'otNum') { OT.lim = 100; otDraw(); } });
   }
-  if (!OT.rows || !DT.S || again) { if (again) DT.S = null; await otLoad(); }
+  if (!OT.rows || !DT.S || DT.stale || OT.err || again) { if (again) DT.S = null; await otLoad(); }
   otHead(); otDraw();
 }
 function otHead() {

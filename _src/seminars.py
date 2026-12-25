@@ -377,7 +377,7 @@ def page(sub, lang, href, tp, lp, up):
     k = _ORDER.index(s); prv = _ORDER[k - 1] if k else None; nxt = _ORDER[k + 1] if k + 1 < len(_ORDER) else None
     nav = '<nav class="spnav">' + (f'<a href="{href(psub(prv))}"><small>← {T["p_prev"][i]}</small><b>{esc(pname(psub(prv), i))}</b></a>' if prv else "<span></span>") \
           + (f'<a class="r" href="{href(psub(nxt))}"><small>{T["p_next"][i]} →</small><b>{esc(pname(psub(nxt), i))}</b></a>' if nxt else "<span></span>") + '</nav>'
-    js = ('<script>(function(){var e=document.querySelector(".spst"),t=new Date(),y=t.getFullYear()+"-"+("0"+(t.getMonth()+1)).slice(-2)+"-"+("0"+t.getDate()).slice(-2);'
+    js = ('<script>(function(){var e=document.querySelector(".spst"),y=new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Tashkent"}).format(new Date());'
           'e.textContent=e.dataset.d<y?e.dataset.h:e.dataset.d==y?e.dataset.t:e.dataset.u;e.className+=" "+(e.dataset.d<y?"h":e.dataset.d==y?"t":"u")})();</script>')
     pdf = f'files/seminars/{s["date"]}-{lang}.pdf'
     dl = (f'<a class="btn p spdl" href="{up}{pdf}" download><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>'

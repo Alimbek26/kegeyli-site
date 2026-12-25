@@ -86,8 +86,10 @@
   }
   function load(focus) {
     return rpc('news_comment_thread', { p_post: P }).then(function (a) {
-      data = a || []; seenMax = data.reduce(function (x, c) { return Math.max(x, c.id) }, 0); fresh.hidden = true; render();
+      data = a || []; seenMax = data.reduce(function (x, c) { return Math.max(x, c.id) }, 0); fresh.hidden = true;
       var id = focus || (location.hash.match(/^#c-(\d+)$/) || [])[1];
+      var to = id && data.filter(function (c) { return c.id === +id })[0]; if (to && to.parent_id) open[to.parent_id] = 1;  // a link to a folded reply opens its thread
+      render();
       if (id) { var el = document.getElementById('c-' + id); if (el) { if (!el.offsetParent) { var th = el.closest('.ncm-th'); open[th.querySelector('.ncm-c').dataset.id] = 1; render(); el = document.getElementById('c-' + id) } el.classList.add('ncm-hl'); el.scrollIntoView({ block: 'center', behavior: focus ? 'smooth' : 'auto' }); setTimeout(function () { el.classList.remove('ncm-hl') }, 2600) } }
     }).catch(function () { if (!data.length) list.innerHTML = '<p class="ncm-empty">' + e(T.none) + '</p>' });
   }

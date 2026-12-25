@@ -4,21 +4,21 @@
 //   fix cells, fill details by ISBN → 3 save through lib_import() (sql/44), copy covers to our storage, undo.
 // Covers: many photos at once (matched by ISBN, inventory number or title) and Open Library covers copied into R2.
 
-const OWN_COVER = (u) => /^https:\/\/files\.kegeyliqm\.uz\//.test(u || '');
+const OWN_COVER = (u) => /^https:\/\/(files\.kegeyliqm\.uz|pub-9aa19e01d0fe440eb38a5a0065748028\.r2\.dev)\//.test(u || '');   // our R2 storage (both public addresses)
 const OL_COVER = (isbn, size = 'L') => `https://covers.openlibrary.org/b/isbn/${encodeURIComponent(isbn)}-${size}.jpg?default=false`;
 const IMP_FIELDS = ['title', 'author', 'isbn', 'publisher', 'pub_year', 'lang', 'category', 'grade', 'shelf', 'inv_no', 'copies', 'description', 'cover_url'];
 const IMP_COLS = {
   title: ['title', 'name', 'book', 'nomi', 'kitob nomi', 'kitob', 'ati', 'kitap ati', 'kitap', 'название', 'наименование', 'книга'],
-  author: ['author', 'authors', 'muallif', 'mualliflar', 'avtor', 'avtori', 'автор', 'авторы'],
+  author: ['author', 'authors', 'muallif', 'muallifi', 'mualliflar', 'avtor', 'avtori', 'автор', 'авторы'],
   isbn: ['isbn', 'isbn raqami', 'isbn nomeri'],
   publisher: ['publisher', 'nashriyot', 'baspa', 'издательство'],
-  pub_year: ['year', 'yil', 'jil', 'nashr yili', 'shiqqan jili', 'год', 'год издания'],
+  pub_year: ['year', 'yil', 'yili', 'jil', 'nashr yili', 'shiqqan jili', 'год', 'год издания'],
   lang: ['language', 'lang', 'til', 'tili', 'язык'],
   category: ['category', 'subject', 'fan', 'predmet', 'kategoriya', 'turkum', 'bolim', 'tur', 'категория', 'предмет', 'раздел'],
   grade: ['grade', 'class', 'sinf', 'klass', 'класс'],
   shelf: ['shelf', 'javon', 'tokcha', 'polka', 'sore', 'полка'],
-  copies: ['copies', 'count', 'qty', 'quantity', 'nusxa', 'soni', 'dana', 'sani', 'nusxasi', 'nusqa', 'количество', 'экземпляры', 'кол-во', 'экз'],
-  inv_no: ['inventory', 'inventory number', 'inv', 'inv no', 'inventar', 'inventar raqami', 'inventar nomeri', 'инвентарный номер', 'инв', 'инв номер'],
+  copies: ['copies', 'count', 'qty', 'quantity', 'nusxa', 'nusxa soni', 'soni', 'dana', 'sani', 'nusxasi', 'nusqa', 'количество', 'экземпляры', 'экземпляров', 'кол-во', 'экз'],
+  inv_no: ['inventory', 'inventory number', 'inventory numbers', 'inv', 'inv no', 'inventar', 'inventar raqami', 'inventar raqamlari', 'inventar nomeri', 'inventar nomerleri', 'инвентарный номер', 'инвентарные номера', 'инв', 'инв номер'],
   description: ['description', 'about', 'izoh', 'tusindirme', 'описание', 'note', 'notes'],
   cover_url: ['cover', 'cover url', 'muqova', 'muqaba', 'обложка']
 };
@@ -28,10 +28,10 @@ const XLSXJS = 'https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js';
 function langOf(v) {
   const s = norm(v);
   if (!s) return '';
-  if (/qaraq|karak|^kaa|кара/.test(s)) return 'kaa';
+  if (/qaraq|qoraq|karak|^kaa|кара|қарақ|қорақ/.test(s)) return 'kaa';
   if (/^uz|ozbek|uzbek|узб/.test(s)) return 'uz';
   if (/^ru|rus|рус/.test(s)) return 'ru';
-  if (/^en|ingl|engl|англ/.test(s)) return 'en';
+  if (/^en|ingl|engl|англ|инглиз/.test(s)) return 'en';
   return 'other';
 }
 const cleanIsbn = (v) => String(v || '').replace(/[^0-9Xx]/g, '').toUpperCase().slice(0, 20);

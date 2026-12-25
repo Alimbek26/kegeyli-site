@@ -91,7 +91,7 @@ T = {
           "The starter lets go at 30%, control is mechanical. Press “Start”. Why can’t the engine reach idle, and why does the temperature rise? Then repeat with FADEC.",
           "Starter 30% da ajraladi, boshqaruv — mexanik. Starterni bosing. Nega dvigatel salt yurishga yeta olmaydi va harorat oshadi? Keyin FADEC bilan takrorlang.",
           "Стартер отключается на 30%, управление механическое. Нажмите «Запуск». Почему двигатель не выходит на малый газ и растёт температура? Повторите с FADEC."),
- "e3h": L("3. Pompaj", "3. Surge", "3. Помпаж", "3. Помпаж"),
+ "e3h": L("3. Pompaj", "3. Surge", "3. Pompaj", "3. Помпаж"),
  "e3p": L("Dvigatel bos júriste, basqarıw — mexanikalıq. Throttle-di birden maksimumǵa ıtırıń (↑ túymesin uslap turıń yamasa rıchagtı tez tartıń). Ne estildi? Keyin FADEC penen qaytalań.",
           "The engine is at idle with mechanical control. Slam the throttle to max. What did you hear? Then repeat with FADEC.",
           "Dvigatel salt yurishda, boshqaruv — mexanik. Throttle-ni birdan maksimumga suring. Nima eshitildi? Keyin FADEC bilan takrorlang.",
@@ -154,7 +154,7 @@ T = {
  "m_win": L("Missiya orınlandı! Waqıtıń: {s} s", "Mission complete! Your time: {s} s", "Missiya bajarildi! Vaqting: {s} s", "Миссия выполнена! Твоё время: {s} с"),
  "m_lose": L("Pompaj — missiya orınlanbadı. Throttle-di astaraq jılıstır!", "Surge — mission failed. Move the throttle more gently!", "Pompaj — missiya bajarilmadi. Throttle-ni sekinroq sur!", "Помпаж — миссия провалена. Двигай РУД плавнее!"),
  "your_name": L("Atıń hám familiyań", "Your first and last name", "Isming va familiyang", "Имя и фамилия"),
- "your_cls": L("Klasıń", "Your class", "Sinfing", "Класс"),
+ "your_cls": L("Klassıń", "Your class", "Sinfing", "Класс"),
  "guest": L("Mehman / basqa", "Guest / other", "Mehmon / boshqa", "Гость / другое"),
  "save": L("Reytingke jazıw", "Save to the leaderboard", "Reytingga yozish", "В рейтинг"),
  "saved": L("Saqlandı! Usı háptede sen {n}-orındasań.", "Saved! You are #{n} this week.", "Saqlandi! Shu haftada sen {n}-o‘rindasan.", "Сохранено! Ты на {n}-м месте на этой неделе."),
@@ -368,7 +368,7 @@ function draw(dt){
 }
 /* ----- gauges ----- */
 function gauge(id,frac,red,txt,sub){var el=$(id);if(!el)return;var a=Math.max(0,Math.min(1,frac));
-  el.querySelector('.je-arc').setAttribute('stroke-dashoffset',(1-a)*188.5);el.classList.toggle('red',!!red);el.querySelector('b').textContent=txt;el.querySelector('small').textContent=sub}
+  el.querySelector('.je-arc').setAttribute('stroke-dashoffset',(1-a)*94.25);el.classList.toggle('red',!!red);el.querySelector('b').textContent=txt;el.querySelector('small').textContent=sub}
 function ui(){
   var rpm=Math.round(S.n*M.NMAX_RPM/10)*10;
   gauge('jgN',S.n/1.08,S.n>1.04,fmt(S.n*100,1)+' %',rpm.toLocaleString('ru-RU')+' '+T.rpm);
@@ -383,7 +383,7 @@ function ui(){
   $('jeMN').textContent=(S.n*100).toFixed(0);$('jeMF').textContent=fmt(S.thrust,1);
   $('jePlaV').textContent=Math.round(C.pla*100)+'%';
 }
-document.querySelectorAll('.je-dial').forEach(function(d){d.outerHTML='<svg viewBox="0 0 80 50" aria-hidden="true"><path d="M10 45 A30 30 0 1 1 70 45" class="je-bg"/><path d="M10 45 A30 30 0 1 1 70 45" class="je-arc" stroke-dasharray="188.5" stroke-dashoffset="188.5"/></svg>'});
+document.querySelectorAll('.je-dial').forEach(function(d){d.outerHTML='<svg viewBox="0 0 80 50" aria-hidden="true"><path d="M10 45 A30 30 0 1 1 70 45" class="je-bg"/><path d="M10 45 A30 30 0 1 1 70 45" class="je-arc" stroke-dasharray="94.25" stroke-dashoffset="94.25"/></svg>'});
 function lamp(id,on){var el=$(id);if(el)el.classList.toggle('on',!!on)}
 /* ----- 30-second chart ----- */
 function chart(){
@@ -425,8 +425,9 @@ $('jeAb').onchange=function(){C.abReq=this.checked};
 document.querySelectorAll('input[name=jeMode]').forEach(function(r){r.onchange=function(){C.mode=this.value}});
 $('jeCut').addEventListener('input',function(){C.cutout=this.value/100;$('jeCutV').textContent=this.value+'%'});
 $('jeSnd').onchange=function(){sound(this.checked)};
-document.addEventListener('keydown',function(e){if(/INPUT|TEXTAREA|SELECT/.test((e.target||{}).tagName)&&e.target.type!=='range')return;
+document.addEventListener('keydown',function(e){if(/INPUT|TEXTAREA|SELECT/.test((e.target||{}).tagName)&&e.target.type!=='range')return;if(e.ctrlKey||e.metaKey||e.altKey)return;
   if(e.key==='ArrowUp'){keyUp=true;e.preventDefault()}else if(e.key==='ArrowDown'){keyDown=true;e.preventDefault()}else if(e.key==='s'||e.key==='S')M.start(S);else if(e.key==='x'||e.key==='X')M.stop(S)});
+window.addEventListener('blur',function(){keyUp=keyDown=false});
 document.addEventListener('keyup',function(e){if(e.key==='ArrowUp')keyUp=false;if(e.key==='ArrowDown')keyDown=false});
 // experiments: put the engine in the right state
 function setMode(m){C.mode=m;document.querySelector('input[name=jeMode][value='+m+']').checked=true}
@@ -441,14 +442,15 @@ function rpc(n,b){return fetch(D.sb[0]+'/rest/v1/rpc/'+n,{method:'POST',headers:
   .then(function(r){return r.text().then(function(x){var j=null;try{j=x?JSON.parse(x):null}catch(_){}if(!r.ok)throw new Error((j&&j.message)||'err');return j})})}
 function E(x){return String(x==null?'':x).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function lockCtl(on){document.querySelectorAll('input[name=jeMode],#jeCut,#jeAb').forEach(function(x){x.disabled=on});document.querySelectorAll('[data-exp]').forEach(function(x){x.disabled=on})}
-function misPick(id){misEnd();MIS.id=id;document.querySelectorAll('[data-mis]').forEach(function(b){var on=b.dataset.mis===id;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});
+function misPick(id){misEnd();MIS.id=id;MIS.nr=(MIS.nr||0)+1;document.querySelectorAll('[data-mis]').forEach(function(b){var on=b.dataset.mis===id;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});
   $('jeMrun').hidden=false;$('jeMres').textContent='';$('jeMres').className='je-mres';$('jeMsave').hidden=true;$('jeMgo').textContent='▶ '+T.go;$('jeMt').textContent='0.0 s';$('jeMbar').style.width='0';
   $('jeMg').textContent=id==='jet-ramp'?T.m_goal:T.m_target.replace('{k}',1).replace('{f}',TGT[0]);board()}
 function misBegin(){
   if(!MIS.id)return;var mech=MIS.id!=='jet-targets';C.abReq=false;$('jeAb').checked=false;setMode(mech?'mech':'fadec');setCut(45);setPla(0);toIdle();
   MIS.run=true;MIS.k=0;MIS.hold=0;MIS.t0=S.time;MIS.sg=S.surges;MIS.token=null;MIS.ms=0;lockCtl(true);
   $('jeMgo').hidden=true;$('jeMquit').hidden=false;$('jeMsave').hidden=true;$('jeMres').textContent=T.m_ready;$('jeMres').className='je-mres';
-  rpc('lab_start',{p_mission:MIS.id}).then(function(t){MIS.token=t}).catch(function(){MIS.token=null});
+  // a slow connection: the ticket may come after the finish (then the save form opens late) or after another mission began (then it is ignored)
+  var nr=MIS.nr=(MIS.nr||0)+1;rpc('lab_start',{p_mission:MIS.id}).then(function(t){if(MIS.nr!==nr)return;MIS.token=t;if(MIS.ms)$('jeMsave').hidden=!t}).catch(function(){});
   document.getElementById('jeTop').scrollIntoView({behavior:'smooth',block:'start'})}
 function misEnd(){if(!MIS.id)return;MIS.run=false;lockCtl(false);$('jeMgo').hidden=false;$('jeMquit').hidden=true}
 function misTick(ev){

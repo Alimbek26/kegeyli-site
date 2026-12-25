@@ -4,7 +4,7 @@
 (function () {
   'use strict';
   var X = window.CZX, T = X.T, D = X.D, C = X.C, G = X.G, $ = X.$, esc = X.esc;
-  var PZ = { data: null, day: null, step: 0, busy: false, done: false, shown: false, mistakes: 0, moves: [], err: '', last: null };
+  var PZ = { data: null, day: null, step: 0, busy: false, done: false, shown: false, mistakes: 0, moves: [], err: '', last: null, rq: 0 };
   var LK = 'cz_pz_v1';
   function local() { return X.ls(LK) || { d: {} }; }
   function saveLocal(day, o) { var l = local(); l.d[day] = o; var k = Object.keys(l.d).sort(); while (k.length > 120) delete l.d[k.shift()]; X.ls(LK, l); }
@@ -12,9 +12,12 @@
   function localStreak(today) { var l = local().d, d = l[today] && l[today].ok ? today : addDays(today, -1), n = 0; while (l[d] && l[d].ok) { n++; d = addDays(d, -1); } return n; }
   function niceDay(day) { try { return new Date(day + 'T12:00:00Z').toLocaleDateString(D.lang === 'kaa' ? 'ru' : D.lang, { day: 'numeric', month: 'long', timeZone: 'UTC' }); } catch (e) { return day; } }
 
+  // an answer that comes after another puzzle was opened, or after going to another tab (its board must stay)
+  function away(rq) { return rq !== PZ.rq || X.mode() !== 'pz'; }
   function load(day) {
-    PZ.busy = true; PZ.err = ''; PZ.data = null; draw();
+    var rq = ++PZ.rq; PZ.busy = true; PZ.err = ''; PZ.data = null; draw();
     return X.rpcMaybe('chess_puzzle', { p_day: day || null }).then(function (j) {
+      if (away(rq)) return;
       PZ.busy = false;
       if (!j) { PZ.err = T.pz_none; draw(); return; }
       PZ.data = j; PZ.day = j.day; PZ.shown = false; PZ.last = null; PZ.points = null;
@@ -24,18 +27,22 @@
       PZ.done = mine ? (mine.solved || mine.gave_up) : !!(loc && (loc.ok || loc.up));
       PZ.shown = mine ? mine.gave_up : !!(loc && loc.up);
       X.setGame(PZ.moves.join(' '), j.fen); G.orient = new C.Game(j.fen).turn; X.render(); draw(); tile();
-    }).catch(function (e) { PZ.busy = false; PZ.err = /chess_puzzle|schema cache|PGRST202|42883/.test((e && e.message || '') + (e && e.code || '')) ? T.pz_none : T.on_err; draw(); });
+    }).catch(function (e) { if (away(rq)) return; PZ.busy = false; PZ.err = /chess_puzzle|schema cache|PGRST202|42883/.test((e && e.message || '') + (e && e.code || '')) ? T.pz_none : T.on_err; draw(); });
   }
   function keep(ok, up) { if (!PZ.data.member || PZ.day !== PZ.data.today) saveLocal(PZ.day, { m: PZ.moves.join(' '), x: PZ.mistakes, ok: !!ok, up: !!up }); }
   function human(m) {
-    var u = C.uci(m), step = PZ.step, day = PZ.day;
+    var u = C.uci(m), step = PZ.step, day = PZ.day, rq = PZ.rq;
     X.play(m); PZ.busy = true; draw();
     X.rpcMaybe('chess_puzzle_move', { p_day: day, p_step: step, p_uci: u }).then(function (j) {
-      if (PZ.day !== day) return;
+      if (rq !== PZ.rq) return;
+      if (X.mode() !== 'pz') {         // gone to another tab: only remember the result
+        if (j.ok) { PZ.moves.push(u); if (!j.done && j.reply) PZ.moves.push(j.reply); } else PZ.mistakes++;
+        keep(j.ok && j.done); return;
+      }
       if (!j.ok) {
         PZ.mistakes++; PZ.last = 'bad'; X.sound('cap');
         var w = $('czWrap'); w.classList.remove('cz-shake'); void w.offsetWidth; w.classList.add('cz-shake');
-        setTimeout(function () { if (PZ.day !== day) return; X.setGame(PZ.moves.join(' '), PZ.data.fen); PZ.busy = false; X.render(); draw(); }, 550);
+        setTimeout(function () { if (away(rq)) return; X.setGame(PZ.moves.join(' '), PZ.data.fen); PZ.busy = false; X.render(); draw(); }, 550);
         keep(false); return;
       }
       PZ.moves.push(u); PZ.step++; PZ.last = 'ok';
@@ -46,26 +53,27 @@
         return;
       }
       setTimeout(function () {
-        if (PZ.day !== day) return;
+        if (rq !== PZ.rq) return;
+        if (X.mode() !== 'pz') { PZ.moves.push(j.reply); keep(false); return; }
         var r = G.g.fromUci(j.reply); if (r) { X.play(r); PZ.moves.push(j.reply); }
         PZ.busy = false; keep(false); X.render(); draw();
       }, 420);
-    }).catch(function () { if (PZ.day !== day) return; X.setGame(PZ.moves.join(' '), PZ.data.fen); PZ.busy = false; X.toast(T.on_err); X.render(); draw(); });
+    }).catch(function () { if (away(rq)) return; X.setGame(PZ.moves.join(' '), PZ.data.fen); PZ.busy = false; X.toast(T.on_err); X.render(); draw(); });
   }
   function showAnswer() {
-    var day = PZ.day, today = day === PZ.data.today;
+    var day = PZ.day, today = day === PZ.data.today, rq = PZ.rq;
     if (today && PZ.data.member && !PZ.done && !window.confirm(T.pz_show_q)) return;
     PZ.busy = true;
     X.rpcMaybe('chess_puzzle_show', { p_day: day }).then(function (sol) {
-      if (PZ.day !== day) return;
+      if (away(rq)) return;
       var all = String(sol).split(' '), i = PZ.moves.length;
       PZ.done = true; PZ.shown = true; if (PZ.data.mine && !PZ.data.mine.solved) PZ.data.mine.gave_up = true;
       (function next() {
-        if (PZ.day !== day) return;
+        if (away(rq)) return;
         if (i >= all.length) { PZ.busy = false; PZ.moves = all; if (!local().d[day] || !local().d[day].ok) keep(false, true); X.render(); draw(); return; }
         var m = G.g.fromUci(all[i++]); if (m) X.play(m); setTimeout(next, 700);
       })();
-    }).catch(function () { PZ.busy = false; X.toast(T.on_err); });
+    }).catch(function () { if (away(rq)) return; PZ.busy = false; X.toast(T.on_err); });
   }
   function party() {           // a few falling stars on the board when a puzzle is solved
     var w = $('czWrap'), i, s; for (i = 0; i < 14; i++) { s = document.createElement('i'); s.className = 'cz-conf'; s.textContent = ['⭐', '✨', '🎉'][i % 3]; s.style.left = (6 + Math.random() * 86) + '%'; s.style.animationDelay = (Math.random() * 0.5) + 's'; w.appendChild(s); (function (e) { setTimeout(function () { e.remove(); }, 2300); })(s); }

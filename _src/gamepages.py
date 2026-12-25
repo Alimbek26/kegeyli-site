@@ -28,7 +28,7 @@ _WG = dict(id="words", modes=[
   share=L("Men Inglis sózleri sprintinde 60 sekundta {n} sózdi taptım ({m}). Sen she?", "I got {n} words right in 60 seconds in the English word sprint ({m}). Can you beat me?",
           "Men Ingliz so‘zlari sprintida 60 soniyada {n} ta so‘zni topdim ({m}). Sen-chi?", "Я угадал {n} слов за 60 секунд в Спринте английских слов ({m}). А ты?"))
 _WJS = r"""
-function gen(m,q){var Lw=m=='words-sat'?DATA.sat:DATA.ielts,x=P(Lw),o=opts(Lw,x,4,function(v){return v[0]}),a=o.indexOf(x);
+function gen(m,q){var Lw=m=='words-sat'?DATA.sat:DATA.ielts,x=P(Lw),o=opts(Lw,x,4,function(v){return DATA.near[v[0]]||v[0]}),a=o.indexOf(x);
  if(q%3==0)return{k:'r'+x[0],p:'<div class="qzh">'+DATA.l.which+'</div><div class="qzw" style="font-size:24px">'+E(x[1])+'</div>',o:o.map(function(v){return '<b>'+E(v[0])+'</b>'}),a:a,rq:E(x[1])};
  return{k:x[0],p:'<div class="qzw">'+E(x[0])+'</div><div class="qzh">'+DATA.l.mean+'</div>',o:o.map(function(v){return E(v[1])}),a:a,rq:'<b>'+E(x[0])+'</b>'}}
 """
@@ -52,7 +52,7 @@ def words_body(i, classes, sb, href):
           "Появляется слово — выбери правильное значение из 4. Иногда наоборот: дано значение, найди слово.")[i],
         L("Kompyuterde 1–4 túymelerin basıwǵa boladı.", "On a computer you can press keys 1–4.", "Kompyuterda 1–4 tugmalarini bosish mumkin.", "На компьютере можно нажимать клавиши 1–4.")[i],
         L("Aqırında qátelerińdi qayta kórip shıǵıp, yadla.", "At the end, review your mistakes and learn them.", "Oxirida xatolaringni ko‘rib chiqib, yodla.", "В конце просмотри ошибки и выучи их.")[i]])
-    data = dict(ielts=GW.IELTS, sat=GW.SAT, l=lbl)
+    data = dict(ielts=GW.IELTS, sat=GW.SAT, near={w: g[0] for g in GW.NEAR for w in g}, l=lbl)
     return QK.body(i, _WG, classes, sb, _WJS, data, hero, how, href("games/"))
 
 
@@ -198,7 +198,7 @@ function dayNum(){var d=new Date(Date.now()+5*3600e3);return Math.floor(Date.UTC
 var ORD=(function(){var a=W.map(function(_,i){return i}),s=20261205;for(var i=a.length-1;i>0;i--){s=(s*1103515245+12345)%2147483648;var j=s%(i+1),t=a[i];a[i]=a[j];a[j]=t}return a})();
 var START=Math.floor(Date.UTC(2026,11,5)/864e5);
 function dailyIdx(){return ORD[((dayNum()-START)%W.length+W.length)%W.length]}
-var mode='daily',ans,row=0,cur='',done=false,rows=[],stat=ls('soz:stat')||{p:0,w:0,s:0,m:0,d:[0,0,0,0,0,0],last:-1};
+var mode='daily',ans,today=0,row=0,cur='',done=false,rows=[],stat=ls('soz:stat')||{p:0,w:0,s:0,m:0,d:[0,0,0,0,0,0],last:-1};
 var KB=[['q','w','e','r','t','y','u','i','o','p'],['a','s','d','f','g','h','j','k','l','ı'],['á','ó','ú','ǵ','ń','z','x','c','v','b'],['↵','n','m','⌫']];
 function letters(w){return Array.from(w)}
 function build(){var g=$('szGrid');g.innerHTML='';for(var r=0;r<6;r++){var d=document.createElement('div');d.className='szrow';for(var c=0;c<5;c++){var t=document.createElement('div');t.className='sztile';d.appendChild(t)}g.appendChild(d)}
@@ -212,13 +212,13 @@ function keyColors(){var best={};rows.forEach(function(x){var l=letters(x[0]);fo
 function toast(m){var t=$('szToast');t.textContent=m;t.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(function(){t.classList.remove('on')},1600)}
 function start(m){mode=m;document.querySelectorAll('#szMode button').forEach(function(b){b.classList.toggle('on',b.dataset.m==m)});
  build();row=0;cur='';done=false;rows=[];$('szEnd').hidden=true;
- if(m=='daily'){ans=W[dailyIdx()];var sv=ls('soz:day');if(sv&&sv.d==dayNum()){rows=sv.rows;rows.forEach(function(x,r){paintRow(r,x[0],x[1])});row=rows.length;keyColors();if(sv.done){done=true;end(sv.win,true)}}}
+ if(m=='daily'){today=dayNum();ans=W[dailyIdx()];var sv=ls('soz:day');if(sv&&sv.d==dayNum()){rows=sv.rows;rows.forEach(function(x,r){paintRow(r,x[0],x[1])});row=rows.length;keyColors();if(sv.done){done=true;end(sv.win,true)}}}
  else{ans=W[Math.floor(Math.random()*W.length)]}}
 function save(win){if(mode!='daily')return;ls('soz:day',{d:dayNum(),rows:rows,done:done,win:win})}
-function submit(){if(done)return;var l=letters(cur);if(l.length<5){toast(T.short);var rw=$('szGrid').children[row];rw.classList.remove('shake');void rw.offsetWidth;rw.classList.add('shake');return}
+function submit(){if(done)return;if(mode=='daily'&&dayNum()!=today)return start('daily');var l=letters(cur);if(l.length<5){toast(T.short);var rw=$('szGrid').children[row];rw.classList.remove('shake');void rw.offsetWidth;rw.classList.add('shake');return}
  var res=score(cur,ans[0]);rows.push([cur,res]);paintRow(row,cur,res);row++;var win=res.join('')=='ggggg';cur='';
  setTimeout(keyColors,600);if(win||row==6){done=true;if(mode=='daily'){var dn=dayNum();if(stat.last!=dn){stat.p++;if(win){stat.w++;stat.d[row-1]++;stat.s=(stat.last==dn-1?stat.s:0)+1;if(stat.s>stat.m)stat.m=stat.s}else stat.s=0;stat.last=win?dn:-1;ls('soz:stat',stat)}}
-  setTimeout(function(){end(win)},5*120+500)}save(win)}
+  var w0=ans;setTimeout(function(){if(done&&ans===w0)end(win)},5*120+500)}save(win)}
 function end(win,silent){var e=$('szEnd');e.hidden=false;$('szRes').innerHTML=(win?'🎉 '+T.win:'😔 '+T.lose+' <b>'+ans[0].toUpperCase()+'</b>');
  $('szMean').innerHTML='📖 <b>'+ans[0]+'</b> — '+ans[LI];$('szShare').hidden=mode!='daily';$('szNext').hidden=mode!='daily';
  var p=stat.p||0;$('szStats').innerHTML='<div><b>'+p+'</b><span>'+T.played+'</span></div><div><b>'+(p?Math.round(100*stat.w/p):0)+'</b><span>'+T.winp+'</span></div><div><b>'+stat.s+'</b><span>'+T.streak+'</span></div><div><b>'+stat.m+'</b><span>'+T.maxs+'</span></div>';
@@ -227,13 +227,15 @@ function end(win,silent){var e=$('szEnd');e.hidden=false;$('szRes').innerHTML=(w
 function key(k){if(done)return;if(k=='↵')return submit();if(k=='⌫'){var l=letters(cur);l.pop();cur=l.join('')}else{if(letters(cur).length>=5)return;cur+=k}paintRow(row,cur)}
 $('szKb').addEventListener('click',function(e){var b=e.target.closest('button');if(b)key(b.dataset.k)});
 document.addEventListener('keydown',function(e){if(e.ctrlKey||e.metaKey||e.altKey)return;var k=e.key;if(k=='Enter')k='↵';else if(k=='Backspace')k='⌫';else k=k.toLowerCase();
- if(k=='↵'||k=='⌫'||/^[a-záóúıǵńi]$/.test(k)){if(document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))return;e.preventDefault();key(k)}});
+ if(k=='↵'||k=='⌫'||/^[a-záóúıǵńi]$/.test(k)){var ae=document.activeElement;if(ae&&/INPUT|TEXTAREA|SELECT/.test(ae.tagName))return;
+ /* Enter on a focused link or button must still press it (menu, share) */
+ if(k=='↵'&&ae&&/^(A|BUTTON|SUMMARY)$/.test(ae.tagName)&&(done||!ae.closest('.szgame')))return;e.preventDefault();key(k)}});
 $('szMode').addEventListener('click',function(e){var b=e.target.closest('button');if(b)start(b.dataset.m)});
 $('szMore').onclick=function(){start('practice')};
 $('szShare').onclick=function(){var n=dayNum()-START+1,tx='Kúnlik sóz #'+n+' '+(rows.length&&rows[rows.length-1][1].join('')=='ggggg'?rows.length:'X')+'/6\n'+rows.map(function(x){return x[1].map(function(c){return c=='g'?'🟩':c=='y'?'🟨':'⬜'}).join('')}).join('\n'),u=location.href.split('#')[0];
  if(navigator.share)navigator.share({text:tx+'\n',url:u}).catch(function(){});else if(navigator.clipboard)navigator.clipboard.writeText(tx+'\n'+u).then(function(){toast(T.copied)})};
 setInterval(function(){var d=new Date(Date.now()+5*3600e3),s=86400-(d.getUTCHours()*3600+d.getUTCMinutes()*60+d.getUTCSeconds()),h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;
- $('szNext').textContent='⏳ '+T.next+' '+h+':'+(m<10?'0':'')+m+':'+(x<10?'0':'')+x;if(mode=='daily'&&s>=86399)start('daily')},1000);
+ $('szNext').textContent='⏳ '+T.next+' '+h+':'+(m<10?'0':'')+m+':'+(x<10?'0':'')+x;if(mode=='daily'&&dayNum()!=today)start('daily')},1000);
 start('daily');
 })();</script>"""
 

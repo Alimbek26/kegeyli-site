@@ -2,7 +2,7 @@
 import json
 # Source PDF: files/taqiqlangan-mahsulotlar.pdf (Uzbek original). Item order inside categories follows the document.
 NAME = ("Mektep asxanası", "School canteen", "Maktab oshxonasi", "Школьная столовая")
-DESC = ("Mektepte ruqsat etilmeytuǵın azıq-awqat ónimleri hám taǵamlar dizimi: ishimlikler, chipsı, fast-fud, saqız hám basqalar.",
+DESC = ("Mektepte ruqsat etilmeytuǵın azıq-awqat ónimleri hám taǵamlar dizimi: ishimlikler, chips, fast-fud, saqız hám basqalar.",
         "Foods and dishes not allowed at school: fizzy and energy drinks, chips, fast food, chewing gum, home-made food and more.",
         "Maktabda ruxsat etilmaydigan oziq-ovqat mahsulotlari va taomlar ro‘yxati: gazli va energetik ichimliklar, chips, fast-fud, saqich va boshqalar.",
         "Продукты и блюда, запрещённые в школе: газировка и энергетики, чипсы, фастфуд, жвачка, домашняя еда и другое.")
@@ -11,7 +11,7 @@ NAMES = {"canteen/": NAME,
          "canteen/not-allowed/": ("Ruqsat etilmegen ónimler", "Foods not allowed", "Ruxsat etilmagan mahsulotlar", "Запрещённые продукты")}
 DESCS = {"canteen/": ("Kegeyli rayonı qánigelestirilgen mektebiniń asxanası: oqıwshılardı awqatlandırıw hám densawlıq qaǵıydaları.",
                       "The canteen of Kegeyli District Specialized School: student meals and healthy-eating rules.",
-                      "Kegeli tumani ixtisoslashtirilgan maktabi oshxonasi: o‘quvchilarni ovqatlantirish va sog‘lom ovqatlanish qoidalari.",
+                      "Kegeyli tumani ixtisoslashtirilgan maktabi oshxonasi: o‘quvchilarni ovqatlantirish va sog‘lom ovqatlanish qoidalari.",
                       "Столовая Кегейлийской районной специализированной школы: питание учеников и правила здорового питания."),
          "canteen/not-allowed/": DESC}
 PDF = "files/taqiqlangan-mahsulotlar.pdf"
@@ -58,7 +58,7 @@ CATS = [
    ("Jasalma dám, iyis, boyaw hám aromatizator qosılǵan konditer ónimleri", "Sweets with artificial flavours, colours and aromas", "Sun’iy ta’m, hid, bo‘yoq va aromatizatorli qandolat mahsulotlari", "Кондитерские изделия с искусственными вкусами, красителями и ароматизаторами"),
    ("Kremli tort hám pirojnoeler", "Cream cakes and pastries", "Kremli tort va pishiriqlar", "Кремовые торты и пирожные"),
    ("Saqız", "Chewing gum", "Saqich", "Жевательная резинка"),
-   ("Súyekli miywelerdiń mag‘zi", "Kernels of stone fruits", "Danakli mevalarning mag‘zi", "Ядра косточковых плодов"),
+   ("Súyekli miywelerdiń maǵzı", "Kernels of stone fruits", "Danakli mevalarning mag‘zi", "Ядра косточковых плодов"),
  ]),
  ("fast", "#d6452f", I_BURGER, ("Fast-fud hám souslar", "Fast food and sauces", "Fast-fud va souslar", "Фастфуд и соусы"), [
    ("Gósh, mayonez, ketchup qosılǵan nanlar: gamburger, chizburger, xot-dog", "Burgers, cheeseburgers and hot dogs with meat, mayonnaise, ketchup", "Go‘sht, mayonez, ketchup qo‘shilgan non mahsulotlari: gamburger, chizburger, xot-dog", "Гамбургеры, чизбургеры и хот-доги с мясом, майонезом, кетчупом"),
@@ -160,7 +160,7 @@ H = {
  "f1": ("Óz asxanası", "Own canteen", "O‘z oshxonasi", "Своя столовая"),
  "f2": ("Kúndizgi mektep", "Day school", "Kunduzgi maktab", "Дневная школа"),
  "f3": ("Rásmiy qaǵıydalar", "Official rules", "Rasmiy qoidalar", "Официальные правила"),
- "card_p": ("Mektepke alıp keliwge bolmaytuǵın ónimler: ishimlikler, chipsı, fast-fud, úy awqatları hám basqalar. Izlew, toparlar hám rásmiy PDF.",
+ "card_p": ("Mektepke alıp keliwge bolmaytuǵın ónimler: ishimlikler, chips, fast-fud, úy awqatları hám basqalar. Izlew, toparlar hám rásmiy PDF.",
             "What can’t be brought to school: drinks, chips, fast food, home-made food and more — with search, groups and the official PDF.",
             "Maktabga olib kelish mumkin bo‘lmagan mahsulotlar: ichimliklar, chips, fast-fud, uy ovqatlari va boshqalar — qidiruv, guruhlar va rasmiy PDF.",
             "Что нельзя приносить в школу: напитки, чипсы, фастфуд, домашняя еда и другое — с поиском, группами и официальным PDF."),
@@ -209,7 +209,7 @@ def full(i, up, href):
         items = "".join(f'<li><span class="cnx">{_svg(I_X, 12, 3)}</span><span class="cnt">{it[i]}</span></li>' for it in L)
         cards += (f'<section class="cncat" data-c="{k}" style="--ac:{c}"><header><span class="cnci">{_svg(p, 28)}</span><h3>{nm[i]}</h3><b class="cncn">{len(L)}</b></header>'
                   f'<ul>{items}</ul></section>')
-    search = (f'<label class="cnsearch">{_svg(I_SEARCH, 20)}<input type="search" id="cnq" placeholder="{X["search"][i]}" autocomplete="off"></label>'
+    search = (f'<label class="cnsearch">{_svg(I_SEARCH, 20)}<input type="search" id="cnq" placeholder="{X["search"][i]}" aria-label="{X["search"][i]}" autocomplete="off"></label>'
               f'<p class="cnres" id="cnres" role="status"></p>')
     lst = f'<h2 id="cnlist">{X["list_h"][i]}</h2>{search}<div class="cnchips">{chips}</div><div class="cncats">{cards}</div><p class="cnnone" id="cnnone" hidden>{X["none"][i]}</p>'
     why = "".join(f'<div class="card cnwhy" style="--ac:{c}"><span class="cnci">{_svg(p, 26)}</span><h3>{h[i]}</h3><p>{t[i]}</p></div>' for p, c, h, t in WHY)

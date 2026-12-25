@@ -59,7 +59,7 @@ T = {
  "m_h": L("Dvigatel ólshewleri", "Engine measurements", "Dvigatel o‘lchovlari", "Измерения двигателя"),
  "m_p": L("Bul grafikler 1-cilindrden hár bir fizikalıq qádemde alınadı — haqıyqıy laboratoriyadaǵı oscillograf sıyaqlı.", "These charts are taken from cylinder 1 at every physics step — like an oscilloscope in a real engine lab.", "Bu grafiklar 1-silindrdan har bir fizik qadamda olinadi — haqiqiy laboratoriyadagi ossillograf kabi.", "Эти графики снимаются с 1-го цилиндра на каждом шаге расчёта — как осциллограф в настоящей лаборатории."),
  "pv_h": L("Basım — kólem (P–V) diagramması", "Pressure–volume (P–V) diagram", "Bosim — hajm (P–V) diagrammasi", "Диаграмма давление — объём (P–V)"),
- "pv_p": L("Bir aylanıwdaǵı tuyıq sızıq. Onıń ishki maydanı — bir ciklde islengen jumıs: maydan qanshama úlken bolsa, dvigatel sonshama kúshli.", "One closed loop per cycle. The area inside is the work done in one cycle: the bigger the loop, the stronger the engine.", "Har siklda bitta yopiq chiziq. Ichki maydoni — bir siklda bajarilgan ish: maydon qancha katta bo‘lsa, dvigatel shuncha kuchli.", "Одна замкнутая петля за цикл. Её площадь — работа за цикл: чем больше петля, тем сильнее двигатель."),
+ "pv_p": L("Hár ciklde bir tuyıq sızıq. Onıń ishki maydanı — bir ciklde islengen jumıs: maydan qanshama úlken bolsa, dvigatel sonshama kúshli.", "One closed loop per cycle. The area inside is the work done in one cycle: the bigger the loop, the stronger the engine.", "Har siklda bitta yopiq chiziq. Ichki maydoni — bir siklda bajarilgan ish: maydon qancha katta bo‘lsa, dvigatel shuncha kuchli.", "Одна замкнутая петля за цикл. Её площадь — работа за цикл: чем больше петля, тем сильнее двигатель."),
  "pa_h": L("Cilindrdegi basım hám klapanlar (720°)", "Cylinder pressure and valves (720°)", "Silindrdagi bosim va klapanlar (720°)", "Давление в цилиндре и клапаны (720°)"),
  "pa_p": L("Bir tolıq cikl = tirsekli valdıń 2 aylanıwı. Basım janıwdan keyin eń joqarı boladı; kók — kirgiziw, qızǵılt-sarı — shıǵarıw klapanı.", "One full cycle = 2 turns of the crankshaft. Pressure peaks just after the spark; blue is the intake valve, orange the exhaust valve.", "Bitta to‘liq sikl = tirsakli valning 2 aylanishi. Bosim uchqundan keyin eng yuqori bo‘ladi; ko‘k — kiritish, to‘q sariq — chiqarish klapani.", "Полный цикл = 2 оборота коленвала. Давление максимально сразу после искры; синий — впускной клапан, оранжевый — выпускной."),
  "fl_h": L("Hawa aǵımı", "Gas flow", "Havo oqimi", "Поток газа"),
@@ -170,7 +170,7 @@ def body(i, lang, up, ws_href=""):
     tile = lambda tid, lab, unit="": f'<div class="es-tile"><small>{lab}</small><b id="{tid}">—</b>{f"<i>{unit}</i>" if unit else ""}</div>'
     strokes = "".join(f'<li><span class="es-sn">{n}</span><b>{t[f"s{n}"]}</b><p>{t[f"s{n}p"]}</p></li>' for n in range(1, 5))
     tries = "".join(f"<li>{x}</li>" for x in t["try"])
-    js_t = {k: t[k] for k in ("loading", "ready", "failed", "nowasm", "cyl", "redline", "rpm", "neutral", "hp", "slow", "tap", "stalled", "peak", "strokes4", "wait", "cyl1", "lh", "crash", "restart", "dl", "ms_done", "ms_best", "ms_ok", "ms_sure", "ms_rec", "cmp_none", "cmp_p", "kmh")}
+    js_t = {k: t[k] for k in ("loading", "ready", "failed", "nowasm", "cyl", "redline", "rpm", "neutral", "hp", "slow", "tap", "stalled", "peak", "strokes4", "wait", "cyl1", "lh", "crash", "restart", "dl", "ms_done", "ms_best", "ms_ok", "ms_sure", "ms_rec", "cmp_none", "cmp_p", "kmh", "dyno")}
     data = json.dumps({"t": js_t, "wk": up + f"files/enginesim/worker.js?v={VER}&s={SIZES}", "wl": up + f"files/enginesim/worklet.js?v={VER}", "ms": [m.split("|")[0] for m in t["ms"]], "lang": lang}, ensure_ascii=False, separators=(",", ":"))
     mcards = "".join(f'<li class="es-mc" data-m="{k}"><span class="es-mi" aria-hidden="true">{ic}</span><div><b>{m.split("|")[0]}</b><p>{m.split("|")[1]}</p><small class="es-mres" id="esMs{k}"></small></div></li>' for k, (m, ic) in enumerate(zip(t["ms"], ("🔑", "🏁", "🚗", "⏱", "🛣", "🎯", "📈", "⚖️", "✈️"))))
     lic = LICENCE.replace("&", "&amp;").replace("<", "&lt;")
@@ -233,7 +233,7 @@ if(typeof WebAssembly!=='object'||typeof Worker!=='function'){st.textContent=T.n
 // weak devices (phones, ≤4 cores) start at a lower physics rate; afterwards the quality this device reached is remembered
 var weakDev=(navigator.hardwareConcurrency||4)<=4||(navigator.deviceMemory||8)<=3||/Android|iPhone|iPad|Mobile/.test(navigator.userAgent),q0=weakDev?0.75:1,qSaved=0;
 try{var savedQ=parseFloat(localStorage.getItem('es_quality'));if(savedQ>0.2&&savedQ<=1)q0=savedQ}catch(e){}
-var W=new Worker(D.wk),ac=null,node=null,gain=null,Q=[],qn=0,qi=0,info=null,S={rpm:0,gear:-1},thrSlider=0,thrKey=null,started=false,starterT=0,dynoOn=false,holdOn=false,dynoAt=0,stalled=false,lastName='';
+var W=new Worker(D.wk),ac=null,node=null,gain=null,Q=[],qn=0,qi=0,info=null,S={rpm:0,gear:-1},thrSlider=0,thrKey=null,started=false,starterT=0,dynoOn=false,holdOn=false,dynoAt=0,stalled=false,lastName='',HPK=D.lang==='en'?1.341:1.3596;   // hp per kW: mechanical hp in English, metric (a.k., o.k., л.с.) in the others
 function fmt(x,d){return x.toFixed(d).replace('.',D.lang==='en'?'.':',')}
 /* ---- sound: on the browser's audio thread (worklet.js), fed straight from the engine worker ---- */
 var wlPort=null,wlSent=false;
@@ -362,14 +362,14 @@ function cmpChart(){var o=cvs('esDc'),L=58,Tt=12,R=o.w-16,B=o.h-24,lg=$('esDyL')
   o.x.textAlign='right';for(var v=0;v<=4;v++){var y=B-(B-Tt)*v/4;gl(o,L,y,R,y);o.x.fillText(Math.round(pm*v/4)+(v===4?' kW':''),L-4,y)}
   lg.innerHTML='';es.forEach(function(p,j){var d=DY[p],ks=Object.keys(d).map(Number).sort(function(a,b){return a-b}),col=CMPC[j%CMPC.length],me=p===cur,best=0,at=0;
     o.x.strokeStyle=col;o.x.lineWidth=me?3:1.8;o.x.setLineDash(me?[]:[6,4]);o.x.beginPath();ks.forEach(function(k,i){var X=L+(R-L)*k/xm,Y=B-(B-Tt)*d[k][1]/pm;i?o.x.lineTo(X,Y):o.x.moveTo(X,Y);if(d[k][1]>best){best=d[k][1];at=k}});o.x.stroke();o.x.setLineDash([]);
-    var li=document.createElement('li');li.innerHTML='<i style="background:'+col+'"></i>';var b=document.createElement(me?'b':'span');b.textContent=engName(p)+' — '+Math.round(best)+' kW ('+Math.round(best*1.341)+' '+T.hp+') @ '+at+' '+T.rpm;li.appendChild(b);lg.appendChild(li)});
+    var li=document.createElement('li');li.innerHTML='<i style="background:'+col+'"></i>';var b=document.createElement(me?'b':'span');b.textContent=engName(p)+' — '+Math.round(best)+' kW ('+Math.round(best*HPK)+' '+T.hp+') @ '+at+' '+T.rpm;li.appendChild(b);lg.appendChild(li)});
   $('esDyP').textContent=T.cmp_p}
 function dynoChart(){if(cmpOn){cmpChart();return}$('esDyL').innerHTML='';var o=cvs('esDc'),d=DY[cur]||{},keys=Object.keys(d).map(Number).sort(function(a,b){return a-b}),red=info?info.red:7000,L=58,Tt=12,R=o.w-56,B=o.h-24;
   var xm=Math.ceil(red*1.05/1000)*1000;o.x.textAlign='center';o.x.fillStyle='#6f8a94';for(var r=0;r<=xm;r+=1000){var X=L+(R-L)*r/xm;gl(o,X,Tt,X,B);o.x.fillText(r/1000+'k',X,B+12)}
-  if(keys.length<3){msg(o,T.wait.replace('…','')+' → Dyno');return}var tm=1,pm=1,ti=0,pi=0;keys.forEach(function(k){if(d[k][0]>tm){tm=d[k][0];ti=k}if(d[k][1]>pm){pm=d[k][1];pi=k}});tm*=1.15;pm*=1.15;
+  if(keys.length<3){msg(o,T.wait.replace('…','')+' → '+T.dyno.split(':')[0]);return}var tm=1,pm=1,ti=0,pi=0;keys.forEach(function(k){if(d[k][0]>tm){tm=d[k][0];ti=k}if(d[k][1]>pm){pm=d[k][1];pi=k}});tm*=1.15;pm*=1.15;
   [[0,'#fb923c',tm,'N·m',L-4,'right'],[1,'#2dd4bf',pm,'kW',R+4,'left']].forEach(function(z){o.x.strokeStyle=z[1];o.x.lineWidth=2;o.x.beginPath();keys.forEach(function(k,i){var X=L+(R-L)*k/xm,Y=B-(B-Tt)*d[k][z[0]]/z[2];i?o.x.lineTo(X,Y):o.x.moveTo(X,Y)});o.x.stroke();
     o.x.fillStyle=z[1];o.x.textAlign=z[5];for(var v=0;v<=4;v++){o.x.fillText(Math.round(z[2]*v/4)+(v===4?' '+z[3]:''),z[4],B-(B-Tt)*v/4)}});
-  $('esDyP').textContent=T.peak+': '+Math.round(tm/1.15)+' N·m @ '+ti+' '+T.rpm+' · '+Math.round(pm/1.15)+' kW ('+Math.round(pm/1.15*1.341)+' '+T.hp+') @ '+pi+' '+T.rpm}
+  $('esDyP').textContent=T.peak+': '+Math.round(tm/1.15)+' N·m @ '+ti+' '+T.rpm+' · '+Math.round(pm/1.15)+' kW ('+Math.round(pm/1.15*HPK)+' '+T.hp+') @ '+pi+' '+T.rpm}
 function fire(){var o=cvs('esFo');if(!G){msg(o,T.wait);return}var n=G.P.length,cx=o.w/2,cy=o.h/2,R=Math.max(8,Math.min(o.w,o.h)/2-22),ord=FIRE.order?FIRE.order.split('-').map(Number):G.P.map(function(p,i){return i+1});
   o.x.strokeStyle='#2a3d45';o.x.lineWidth=2;o.x.beginPath();o.x.arc(cx,cy,R,0,7);o.x.stroke();o.x.textAlign='center';o.x.font='600 13px Inter,system-ui,sans-serif';
   ord.forEach(function(c,k){var a=-Math.PI/2+2*Math.PI*k/ord.length,x=cx+Math.cos(a)*R,y=cy+Math.sin(a)*R,p=G.P[c-1],on=p&&p.lit;
@@ -389,6 +389,8 @@ function onMsg(e){var d=e.data;if(d.t==='pong'){pongAt=performance.now();return}
   if(d.t==='prog'){if(!info&&!restartPath){st.textContent=T.dl.replace('{p}',Math.round(d.p*100));$('esPb').style.setProperty('--p',(d.p*100).toFixed(1)+'%');$('esPb').classList.add('on')}return}
   if(d.t==='ready'){$('esPb').classList.remove('on');if(restartPath){var rp=restartPath;restartPath=null;cur=rp;W.postMessage({t:'pick',path:rp});return}st.textContent=T.ready;$('esStart').disabled=false}
   else if(d.t==='loaded'){if(d.rc){st.textContent=T.failed;return}info=d;G=null;VB=null;MT={idle:-1,steady:-1,go:-1};SC={cur:[],prev:[],lastA:-1,vmin:1,vmax:0,pmax:2e5};FIRE={ev:[],last:{},order:''};fuelPrev=null;started=true;$('esOff').disabled=false;
+    holdOn=dynoOn=false;['esHo','esDy','esCl2'].forEach(function(x){$(x).setAttribute('aria-pressed','false')});   // a new engine starts with these off (bridge.cpp es_load)
+
     st.textContent=d.name+' · '+d.cyl+' '+T.cyl+' · '+fmt(d.disp,1)+' L · '+T.redline+' '+Math.round(d.red)+' '+T.rpm;
     W.postMessage({t:'ignition',v:1});W.postMessage({t:'throttle',v:thrSlider});crank()}
   else if(d.t==='audio'){Q.push(d.f);qn+=d.f.length;while(qn>44100*0.25&&Q.length>1){qn-=Q[0].length-qi;Q.shift();qi=0}if(ac&&ac.state==='suspended'&&!st.dataset.tap){st.dataset.tap=1;st.textContent+=' — '+T.tap}}
@@ -396,7 +398,7 @@ function onMsg(e){var d=e.data;if(d.t==='pong'){pongAt=performance.now();return}
   else if(d.t==='crash'){st.textContent='⚠️ '+T.crash;st.classList.add('warn')}
   else if(d.t==='geom'){G=parseGeom(d.g);if(d.sc)scopeIn(d.sc);firingIn(d.fi)}
   else if(d.t==='stat'){if(!S.simT||Math.floor(d.simT)!==Math.floor(S.simT||0))elog('stat',Math.round(d.simT*100)/100,Math.round(d.rpm));S=d;lastStat=performance.now();if(d.rpm>300)restarts=0;crankTick(d);if(Date.now()-qSaved>5000&&info){qSaved=Date.now();try{localStorage.setItem('es_quality',String(Math.min(1,d.q+0.05)))}catch(e){}}$('esRpm').textContent=Math.round(d.rpm);$('esGear').textContent=$('esGear2').textContent=d.gear<0?T.neutral:d.gear+1;
-    $('esKmh').textContent=$('esMk').textContent=Math.round(d.kmh);$('esMr').textContent=Math.round(d.rpm);$('esMap').textContent=Math.round(d.map);$('esTq').textContent=Math.round(Math.max(0,d.tq));$('esKw').textContent=Math.round(Math.max(0,d.kw));$('esHp').textContent='kW · '+Math.round(Math.max(0,d.kw)*1.341)+' '+T.hp;
+    $('esKmh').textContent=$('esMk').textContent=Math.round(d.kmh);$('esMr').textContent=Math.round(d.rpm);$('esMap').textContent=Math.round(d.map);$('esTq').textContent=Math.round(Math.max(0,d.tq));$('esKw').textContent=Math.round(Math.max(0,d.kw));$('esHp').textContent='kW · '+Math.round(Math.max(0,d.kw)*HPK)+' '+T.hp;
     // dyno curve: only once the dyno has caught the engine (speeds agree), averaged per 100 rpm
     if(d.dyno&&d.rpm>300&&Date.now()-dynoAt>1500&&Math.abs(d.rpm-d.dynoRpm)<Math.max(120,d.rpm*0.04)){var bk=Math.round(d.rpm/100)*100,dd=DY[cur]=DY[cur]||{},o=dd[bk];
       dd[bk]=o?[o[0]*0.8+Math.max(0,d.tq)*0.2,o[1]*0.8+Math.max(0,d.kw)*0.2]:[Math.max(0,d.tq),Math.max(0,d.kw)];dySave()}
@@ -463,10 +465,12 @@ document.addEventListener('keydown',function(e){var tg=e.target;if(tg&&/INPUT|SE
   else if(e.code==='KeyH'&&started){hold();e.preventDefault()}});
 document.addEventListener('keyup',function(e){if(KT[e.code]!==undefined&&thrKey===KT[e.code]){thrKey=null;thr()}
   else if(e.code==='KeyS'){W.postMessage({t:'starter',v:0});setTimeout(function(){starting=false},1500)}else if(e.code==='ShiftLeft'||e.code==='ShiftRight'){W.postMessage({t:'clutch',v:1});cl.setAttribute('aria-pressed','false')}});
+window.addEventListener('blur',function(){if(thrKey!==null){thrKey=null;thr()}});   // the key-up never comes when the window loses focus
 /* ---- dyno runs kept on this device, so engines can be compared later ---- */
 var dyT=0;function dySave(){var n=Date.now();if(n-dyT<2000)return;dyT=n;try{localStorage.setItem('es_dyno_v1',JSON.stringify(DY))}catch(e){}}
 try{var dyS=JSON.parse(localStorage.getItem('es_dyno_v1')||'{}');Object.keys(dyS).forEach(function(k){if(dyS[k]&&typeof dyS[k]==='object')DY[k]=dyS[k]})}catch(e){}
 $('esDyClr').onclick=function(){DY[cur]={};dyT=0;dySave();$('esDyP').textContent=''};
+window.addEventListener('pagehide',function(){if(cur&&DY[cur]){dyT=0;dySave()}});   // the last points of a run
 $('esDyCmp').onclick=function(){cmpOn=!cmpOn;this.setAttribute('aria-pressed',cmpOn);if(!cmpOn)$('esDyP').textContent='';dynoChart()};
 /* ---- driving mode: picture, gauges and controls on one screen (full screen, sideways on phones) ---- */
 var box=$('esTop'),drv=false,fsAsked=false;

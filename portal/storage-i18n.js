@@ -19,7 +19,7 @@ Object.assign(TR, {
   sm_not_growing: L('Ósip atırǵan joq', 'Not growing', 'O‘smayapti', 'Не растёт'),
   sm_grow_day: L('kúnine +{x}', '+{x} a day', 'kuniga +{x}', '+{x} в день'),
   sm_few_points: L('Boljaw ushın maǵlıwmat az', 'Too little data for a forecast', 'Bashorat uchun ma’lumot kam', 'Мало данных для прогноза'),
-  sm_history: L('Tarıyx', 'History', 'Tarix', 'История'),
+  sm_history: L('Tariyx', 'History', 'Tarix', 'История'),
   sm_r7: L('7 kún', '7 days', '7 kun', '7 дней'), sm_r30: L('30 kún', '30 days', '30 kun', '30 дней'),
   sm_r90: L('90 kún', '90 days', '90 kun', '90 дней'), sm_r365: L('1 jıl', '1 year', '1 yil', '1 год'),
   sm_details: L('Tolıǵıraq', 'Details', 'Batafsil', 'Подробнее'),

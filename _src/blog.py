@@ -16,13 +16,13 @@ DESC = L("Oqıwshılar hám muǵallimler jazbaları: mektep turmısı, olimpiada
          "Записи наших учеников и учителей: жизнь школы, олимпиады, наука, учёба за рубежом и творчество.")
 
 T = {
- "lead": L("Bul jerde oqıwshılarımız hám muǵallimlerimiz óz tájiriybesi, jetiskenlikleri hám oyları menen bólisedi. Hár bir jazba mektepte tekserilip barıp jarıyalanadı.",
+ "lead": L("Bul jerde oqıwshılarımız hám muǵallimlerimiz óz tájiriybesi, jetiskenlikleri hám oyları menen bólisedi. Hár bir jazba mektepte tekserilip barıp járiyalanadı.",
            "Here our students and teachers share their experience, achievements and ideas. Every post is checked at school before it is published.",
            "Bu yerda o‘quvchilarimiz va o‘qituvchilarimiz o‘z tajribasi, yutuqlari va fikrlari bilan bo‘lishadi. Har bir maqola maktabda tekshirilib, so‘ng chop etiladi.",
            "Здесь наши ученики и учителя делятся опытом, успехами и мыслями. Каждая запись проверяется в школе перед публикацией."),
  "write": L("Blogqa jazıw", "Write for the blog", "Blogga yozish", "Написать в блог"),
  "write_h": L("Siz de jaza alasız!", "You can write too!", "Siz ham yoza olasiz!", "Вы тоже можете писать!"),
- "write_p": L("Mektep portalına kirip, «Blog» bóliminde jazbańızdı jazıń. Muǵallim tekserip, bul jerde jarıyalaydı.",
+ "write_p": L("Mektep portalına kirip, «Blog» bóliminde jazbańızdı jazıń. Muǵallim tekserip, bul jerde járiyalaydı.",
               "Sign in to the school portal and write your post in “Blog”. A teacher checks it and publishes it here.",
               "Maktab portaliga kirib, «Blog» bo‘limida maqolangizni yozing. O‘qituvchi tekshirib, shu yerda chop etadi.",
               "Войдите в школьный портал и напишите запись в разделе «Блог». Учитель проверит и опубликует её здесь."),
@@ -49,7 +49,7 @@ T = {
  "like": L("Unadı", "Like", "Yoqdi", "Нравится"),
  "liked": L("Sizge unadı", "You like this", "Sizga yoqdi", "Вам нравится"),
  "share": L("Bólisiw", "Share", "Ulashish", "Поделиться"),
- "copy": L("Siltewdi kóshiriw", "Copy link", "Havolani nusxalash", "Копировать ссылку"),
+ "copy": L("Siltemeni kóshiriw", "Copy link", "Havolani nusxalash", "Копировать ссылку"),
  "copied": L("Silteme kóshirildi!", "Link copied!", "Havola nusxalandi!", "Ссылка скопирована!"),
  "comments": L("Pikirler", "Comments", "Izohlar", "Комментарии"),
  "no_comments": L("Ele pikir joq. Birinshi bolıp jazıń!", "No comments yet. Be the first!", "Hali izoh yo‘q. Birinchi bo‘lib yozing!", "Комментариев пока нет. Будьте первым!"),
@@ -110,7 +110,7 @@ T = {
          "Maktab portaliga kiring va «Blog» → «Maqola yozish» tugmasini bosing.", "Войдите в школьный портал и нажмите «Блог» → «Написать запись»."),
  "h2": L("Jazıń, súwret yamasa video qosıń hám «Tekseriwge jiberiw» basıń.", "Write, add a picture or a video and press “Send for review”.",
          "Yozing, rasm yoki video qo‘shing va «Tekshiruvga yuborish»ni bosing.", "Напишите, добавьте фото или видео и нажмите «Отправить на проверку»."),
- "h3": L("Muǵallim tekseredi — jazbańız usı jerde jarıyalanadı. Dostlarıńız oqıydı, unatadı hám pikir qaldıradı!", "A teacher checks it — and your post appears here. Friends read it, like it and comment!",
+ "h3": L("Muǵallim tekseredi — jazbańız usı jerde járiyalanadı. Dostlarıńız oqıydı, unatadı hám pikir qaldıradı!", "A teacher checks it — and your post appears here. Friends read it, like it and comment!",
          "O‘qituvchi tekshiradi — maqolangiz shu yerda chop etiladi. Do‘stlaringiz o‘qiydi, yoqtiradi va izoh qoldiradi!", "Учитель проверит — и запись появится здесь. Друзья прочитают, поставят лайк и оставят комментарий!"),
  "tips_h": L("Jaqsı jazba ushın keńesler", "Tips for a good post", "Yaxshi maqola uchun maslahatlar", "Советы для хорошей записи"),
  "tips": L("Qızıqlı ataması tańlań · Birinshi gápte oqıwshını qızıqtırıń · Óz tájiriybeńiz haqqında jazıń · Qısqa abzaclar · Súwret yamasa video qosıń · 300–800 sóz jetkilikli",
@@ -158,7 +158,7 @@ LANGNAME = {"kaa": L("qaraqalpaqsha", "Karakalpak", "qoraqalpoqcha", "карак
             "uz": L("ózbekshe", "Uzbek", "o‘zbekcha", "узбекском"), "ru": L("orıssha", "Russian", "ruscha", "русском")}
 MONTHS = [["yanvar", "fevral", "mart", "aprel", "may", "iyun", "iyul", "avgust", "sentyabr", "oktyabr", "noyabr", "dekabr"],
           ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"],
-          ["yanvar", "fevral", "mart", "aprel", "may", "iyun", "iyul", "avgust", "sentyabr", "oktyabr", "noyabr", "dekabr"],
+          ["yanvar", "fevral", "mart", "aprel", "may", "iyun", "iyul", "avgust", "sentabr", "oktabr", "noyabr", "dekabr"],
           ["января", "февраля", "марта", "апреля", "мая", "июня", "июля", "августа", "сентября", "октября", "ноября", "декабря"]]
 ROOT = ("", "en/", "uz/", "ru/")
 _HERE = os.path.dirname(os.path.abspath(__file__))
@@ -238,6 +238,7 @@ function fail(msg){R.innerHTML='<div class="bl-empty"><p>'+bE(msg)+'</p><p><a cl
 function list(){
  var q=qs();TOP.hidden=false;meta('',DESC0);
  load().then(function(L){
+  if(qs().p)return;
   var cats={};L.forEach(function(p){cats[p.cat]=(cats[p.cat]||0)+1});
   var words=norm(q.q||'').split(/\s+/).filter(Boolean);
   var F=L.filter(function(p){if(q.c&&p.cat!==q.c)return false;if(q.tag&&(p.tags||[]).indexOf(q.tag)<0)return false;
@@ -269,7 +270,8 @@ function list(){
 function post(slug){
  TOP.hidden=true;R.innerHTML='<div class="bl-skel"><div></div><div></div></div>';
  Promise.all([rpc('blog_public_post',{p_slug:slug}),load().catch(function(){return[]})]).then(function(r){
-  var p=r[0],L=r[1];if(!p){meta('',DESC0);return fail(T.notfound)}
+  var p=r[0],L=r[1];if(qs().p!==slug)return; /* the reader has already gone to another page */
+  if(!p){meta('',DESC0);return fail(T.notfound)}
   meta(p.title,p.summary||BLOG.plain(p.body).slice(0,160));
   var url=D.site+'?p='+encodeURIComponent(p.slug),on=liked(p.id);
   var rel=L.filter(function(x){return x.id!==p.id}).map(function(x){var s=(x.cat===p.cat?3:0);(x.tags||[]).forEach(function(t){if((p.tags||[]).indexOf(t)>=0)s+=2});return[s,x]})
@@ -302,14 +304,14 @@ function post(slug){
    .catch(function(){}).then(function(){b.disabled=false})};
   document.getElementById('blCopy').onclick=function(){var b=this;function done(){b.textContent='✓ '+T.copied}
    if(navigator.share&&matchMedia('(pointer:coarse)').matches){navigator.share({title:p.title,url:url}).catch(function(){});return}
-   if(navigator.clipboard)navigator.clipboard.writeText(url).then(done,done);else done()};
+   (navigator.clipboard?navigator.clipboard.writeText(url):Promise.reject()).then(done).catch(function(){prompt(T.copy,url)})};
   // comment
   try{document.getElementById('blCn').value=localStorage.getItem('bl-name')||''}catch(_){}
   document.getElementById('blCf').onsubmit=function(e){e.preventDefault();var n=document.getElementById('blCn').value.trim(),c=document.getElementById('blCb').value.trim(),m=document.getElementById('blCm'),btn=this.querySelector('button');
    if(n.length<2||c.length<2){m.textContent=T.c_need;m.className='bl-cmsg err';return}
    btn.disabled=true;rpc('blog_comment',{p_id:p.id,p_name:n,p_body:c,p_token:token('bl-tok')}).then(function(){m.textContent=T.c_sent;m.className='bl-cmsg ok';document.getElementById('blCb').value='';try{localStorage.setItem('bl-name',n)}catch(_){}})
    .catch(function(){m.textContent=T.c_err;m.className='bl-cmsg err'}).then(function(){btn.disabled=false})};
- }).catch(function(){fail(T.offline)});
+ }).catch(function(){if(qs().p===slug)fail(T.offline)});
 }
 function route(){var q=qs();if(q.p)post(q.p);else list()}
 window.addEventListener('popstate',route);

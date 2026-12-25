@@ -150,10 +150,16 @@ def national(hand, subjects):
     return out + [c for c in hand if c.get("left")]
 
 
+def sat_part(r):
+    """A SAT record copied from EduERP holds only the Maths section (200–800), not the total (same rule as satMath in portal/cert-core.js)."""
+    return r.kind == "sat" and (r.result or 0) <= 800 and bool(re.search("matem|math", r.subject or "", re.I))
+
+
 def _exam(kind, hand, name, total):
-    """Best result of each student in SAT or IELTS → [(row, entry written by hand or None)]."""
+    """Best result of each student in SAT or IELTS → [(row, entry written by hand or None)]. A record without a date is left out (as in hall.py)."""
     out = []
-    for r in best(r for r in ROWS if r.kind == kind and r.result):
+    # one result per student: an exam may be filed under two subjects ("SAT" and "Matematika")
+    for r in best(r._replace(subject=kind) for r in ROWS if r.kind == kind and r.result and r.issued and not sat_part(r)):
         h = [x for x in hand if total(x) == r.result and alike(name(x), r.name) >= .7]
         out.append((r, h[0] if h else None))
     return out
@@ -165,12 +171,18 @@ def _first_last(n):
 
 
 def sat(hand):
-    return [dict(h) if h else dict(name=_first_last(r.name), date=r.issued, total=int(r.result))
-            for r, h in _exam("sat", hand, lambda x: x["name"], lambda x: x["total"])]
+    out = [dict(h) if h else dict(name=_first_last(r.name), date=r.issued, total=int(r.result))
+           for r, h in _exam("sat", hand, lambda x: x["name"], lambda x: x["total"])]
+    # the portal has only the Maths part of a student's SAT: use our own entry of the same test, which has the total
+    for p in ROWS:
+        h = next((x for x in hand if x.get("m") == p.result and x["date"] == p.issued and alike(x["name"], p.name) >= .7), None) if sat_part(p) else None
+        if h and not any(alike(x["name"], h["name"]) >= .9 for x in out):
+            out.append(dict(h))
+    return out
 
 
 def ielts(hand):
-    return [h or (_first_last(r.name), r.issued, None, None, None, None, r.result, r.level)
+    return [h or (_first_last(r.name), r.issued, None, None, None, None, r.result, r.level or "")
             for r, h in _exam("ielts", hand, lambda x: x[0], lambda x: x[6])]
 
 
@@ -179,7 +191,7 @@ def item(r):
     show = lambda v: "" if v is None else f"{v:g}"
     if r.kind == "sat":
         return (r.name, r.subject, "Digital SAT", show(r.result), r.issued or "", "", r.teacher)
-    return (r.name, r.subject, {"nat": "nat", "cefr": "lang", "ielts": "IELTS (Academic)"}[r.kind], r.level, r.issued or "", show(r.result), r.teacher)
+    return (r.name, r.subject, {"nat": "nat", "cefr": "lang", "ielts": "IELTS (Academic)"}[r.kind], r.level or "", r.issued or "", show(r.result), r.teacher)
 
 
 # ---------- the teacher who prepared the student (portal/sql/189) ----------

@@ -7,16 +7,18 @@ let MZ = null;   // { counts: {subject: {sections, topics}}, q: '', mode: 'tree'
 const mzPlace = (l) => t(l.level === 'm' ? 'qb_mz_lm' : 'qb_mz_lb') + l.pos;
 async function viewTopics() {
   if (!MZ) MZ = { counts: {}, q: '', mode: 'tree' };
-  const C = await rpc('qb_mz_counts'); MZ.counts = Object.fromEntries(C.map(c => [c.subject, c]));
+  const sj = F.subject, C =await rpc('qb_mz_counts'); MZ.counts = Object.fromEntries(C.map(c => [c.subject, c]));
   const rows = await rpc('qb_mz_list', { p_subject: F.subject }); keep();
   let links = null, places = [];   // null = sql/159 not run yet: only the tree
   try { links = await rpc('qb_mz_links', { p_subject: F.subject }); places = await rpc('qb_mz_places', { p_subject: F.subject }); } catch { links = null; }
+  if (location.hash !== '#topics' || F.subject !== sj) return;   // another tab or subject was chosen while this one was loading
   if (!links) MZ.mode = 'tree';
   const c = MZ.counts[F.subject], byMz = new Map(), byPlace = new Map();
   (links || []).forEach(l => { (byMz.get(l.mz_id) || byMz.set(l.mz_id, []).get(l.mz_id)).push(l); (byPlace.get(l.topic_id) || byPlace.set(l.topic_id, []).get(l.topic_id)).push(l); });
   const ai = (links || []).filter(l => l.status === 'ai').length;
   const qn = new Map();   // questions on each topic (sql/160); tagging itself is run from the AI tab
   try { (await rpc('qb_mz_qcounts', { p_subject: F.subject })).forEach(r => qn.set(r.mz_id, r.n)); } catch {}
+  if (location.hash !== '#topics' || F.subject !== sj) return;
   const chip = (on, k) => `<button type="button" class="chip${on ? ' on' : ''}" data-mode="${k}" aria-pressed="${on}">${esc(t('qb_mz_m_' + k))}</button>`;
   $('view').innerHTML = `<div class="qb-bar">
       ${subjects().length > 1 ? `<label><span>${esc(t('qb_subject'))}</span><select id="mzS">${subjects().map(s => { const n = MZ.counts[s]; return `<option value="${s}"${s === F.subject ? ' selected' : ''}>${esc(sName(s))}${n ? ' · ' + n.topics : ''}</option>`; }).join('')}</select></label>` : `<b class="qb-one">${icon('book', 17)} ${esc(sName(F.subject))}</b>`}

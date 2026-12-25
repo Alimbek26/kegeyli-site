@@ -3,7 +3,7 @@
    this page only shows what chat_rooms_list() / chat_messages_list() return and calls chat_send() etc.
    Hash: #r<id> open a room · #r<id>/m<msg> open and jump to a message · #new pick a student · #reports (moderators).
    New messages: Supabase Realtime on chat_messages, plus a check every 8 s while the page is visible. */
-let ME = null, ROOMS = [], ROOM = null, MSGS = [], MUTED = null, BLOCKS = new Set(), REPLY = null, CH = null, POLL = null, LISTPOLL = null, BUSY = false;
+let ME = null, ROOMS = [], ROOM = null, MSGS = [], MUTED = null, BLOCKS = new Set(), REPLY = null, CH = null, POLL = null, LISTPOLL = null, BUSY = false, AGAIN = false, NOMORE = false;
 const $ = (id) => document.getElementById(id);
 // a date as YYYY-MM-DD in school time (Asia/Tashkent, UTC+5)
 const tashDay = (d) => new Date(new Date(d).getTime() + 5 * 3600000).toISOString().slice(0, 10);
@@ -17,8 +17,9 @@ const missing = (e) => !!e && (e.code === 'PGRST202' || e.code === 'PGRST205' ||
   fillUser(ME.profile, ME.user);
   $('nav').innerHTML = navHtml('ch_title', ME.profile);
   $('chRules').textContent = t('ch_rules');
+  $('chList').setAttribute('aria-label', t('ch_back'));
   window.addEventListener('hashchange', route);
-  document.addEventListener('visibilitychange', () => { if (!document.hidden) { loadRooms(); if (ROOM) fetchNew(); } });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) { loadRooms(); if (ROOM) fetchNew().then(markRead); } });   // read now: messages that came while the page was hidden
   await loadRooms();
   route();
   LISTPOLL = setInterval(() => { if (!document.hidden) loadRooms(); }, 20000);
@@ -80,7 +81,8 @@ async function openRoom(id, jump) {
   let r = ROOMS.find(x => x.id === id);
   if (!r) { await loadRooms(); r = ROOMS.find(x => x.id === id); }
   if (!r) { location.hash = ''; return; }
-  ROOM = r; MSGS = []; REPLY = null; drawList();
+  const typed = ROOM && ROOM.id === id && $('chText') ? $('chText').value : '';   // the same room drawn again (a quote was pressed): keep the text
+  ROOM = r; MSGS = []; REPLY = null; NOMORE = false; drawList();
   const blocked = r.kind === 'dm' && r.other && BLOCKS.has(r.other);
   $('chRoom').innerHTML = `
     <div class="ct-head"><a class="ct-back" href="#">${icon('up', 16)} <span>${esc(t('ch_back'))}</span></a>${roomIcon(r)}<b class="ct-title">${esc(roomName(r))}</b>
@@ -101,7 +103,7 @@ async function openRoom(id, jump) {
     if (error) return toast(niceError(error), 'err');
     await loadRooms(); openRoom(r.id);
   };
-  if ($('chForm')) wireForm();
+  if ($('chForm')) { wireForm(); if (typed) { $('chText').value = typed; $('chText').dispatchEvent(new Event('input')); } }
   const { data, error } = await sb.rpc('chat_messages_list', { p_room: id });
   if (ROOM !== r) return;
   if (error) { $('chMsgs').innerHTML = `<div class="card">${emptyState('alert', niceError(error))}</div>`; return hydrateIcons($('chMsgs')); }
@@ -136,13 +138,13 @@ function msgHtml(m, prev) {
       <div class="ct-text">${m.deleted ? `<i>${esc(t('ch_deleted'))}</i>` : linkify(m.body || '')}</div>
       ${m.hidden ? `<div class="ct-hidnote">${icon('eye', 12)} ${esc(t('ch_hidden'))}</div>` : ''}
       <div class="ct-meta">${m.reports ? `<span class="ct-reps">🚩 ${esc(t('ch_n_reports', { n: m.reports }))}</span>` : ''}<time datetime="${esc(m.at)}">${esc(when(m.at))}</time>
-        ${m.deleted ? '' : `<button type="button" class="ct-more" aria-label="…" aria-haspopup="true">⋯</button>`}</div>
+        ${m.deleted ? '' : `<button type="button" class="ct-more" aria-label="${esc(t('nav_more'))}" aria-haspopup="true">⋯</button>`}</div>
     </div></div>`;
 }
 function drawMsgs(toBottom) {
   const box = $('chMsgs'); if (!box) return;
   const nearBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 120;
-  let html = MSGS.length >= 60 ? `<p class="ct-older"><button class="btn ghost sm" type="button" id="chOlder">${esc(t('ch_older'))}</button></p>` : '';
+  let html = MSGS.length >= 60 && !NOMORE ?`<p class="ct-older"><button class="btn ghost sm" type="button" id="chOlder">${esc(t('ch_older'))}</button></p>` : '';
   let lastDay = '';
   MSGS.forEach((m, i) => {
     const d = tashDay(m.at);
@@ -157,23 +159,30 @@ function drawMsgs(toBottom) {
 }
 async function older() {
   const first = MSGS[0]; if (!first) return;
-  const box = $('chMsgs'), h0 = box.scrollHeight;
-  const { data } = await sb.rpc('chat_messages_list', { p_room: ROOM.id, p_before: first.id });
-  if (!data || !data.length) { $('chOlder').remove(); return; }
-  MSGS = data.concat(MSGS); drawMsgs(false);
+  const box = $('chMsgs'), h0 = box.scrollHeight, r = ROOM, btn = $('chOlder');
+  if (btn) btn.disabled = true;   // a second press would add the same page twice
+  const { data, error } = await sb.rpc('chat_messages_list', { p_room: r.id, p_before: first.id });
+  if (ROOM !== r) return;   // another room was opened meanwhile
+  if (error) { if ($('chOlder')) $('chOlder').disabled = false; return toast(niceError(error), 'err'); }
+  NOMORE = !data || data.length < 60;
+  const have = new Set(MSGS.map(x => x.id));
+  MSGS = (data || []).filter(x => !have.has(x.id)).concat(MSGS); drawMsgs(false);
   box.scrollTop = box.scrollHeight - h0;
-  if (data.length < 60 && $('chOlder')) $('chOlder').remove();
 }
 async function fetchNew() {
-  if (!ROOM || BUSY) return;
+  if (!ROOM) return;
+  if (BUSY) { AGAIN = true; return; }   // something new came during a request: ask once more after it
   BUSY = true;
   const r = ROOM, last = MSGS.length ? MSGS[MSGS.length - 1].id : null;
   const { data } = await sb.rpc('chat_messages_list', { p_room: r.id, p_after: last });
   BUSY = false;
-  if (ROOM !== r || !data || !data.length) return;
-  const have = new Set(MSGS.map(x => x.id));
-  MSGS = MSGS.concat(data.filter(x => !have.has(x.id)));
-  drawMsgs(false); markRead();
+  if (ROOM === r && data && data.length) {
+    const have = new Set(MSGS.map(x => x.id));
+    if (last && data.length >= 60) { MSGS = data; NOMORE = false; }   // the database gives the newest 60: with more than that new, "Older" brings the ones between
+    else MSGS = MSGS.concat(data.filter(x => !have.has(x.id)));
+    drawMsgs(false); markRead();
+  }
+  if (AGAIN) { AGAIN = false; await fetchNew(); }
 }
 async function refreshAll() {   // after an edit (delete / hide) somebody else made
   if (!ROOM) return;
@@ -186,6 +195,7 @@ function markRead() {
   sb.rpc('chat_read', { p_room: ROOM.id, p_last: last }).then(() => { const r = ROOMS.find(x => x.id === ROOM?.id); if (r && r.unread) { r.unread = 0; drawList(); } });
 }
 function startLive() {
+  stopLive();   // a room drawn again (block, mute) must not leave a second timer running
   const id = ROOM.id;
   try {
     CH = sb.channel('chat-' + id).on('postgres_changes', { event: '*', schema: 'public', table: 'chat_messages', filter: 'room_id=eq.' + id },
@@ -206,16 +216,19 @@ function wireForm() {
   ta.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing && matchMedia('(pointer:fine)').matches) { e.preventDefault(); $('chForm').requestSubmit(); } });
   $('chForm').onsubmit = async (e) => {
     e.preventDefault();
-    const body = ta.value.trim(); if (!body) return;
-    const btn = $('chForm').querySelector('button[type=submit]'); btn.disabled = true;
+    const btn = $('chForm').querySelector('button[type=submit]');
+    const body = ta.value.trim(); if (!body || btn.disabled) return;   // Enter submits even while the button is off: the message went twice
+    btn.disabled = true;
     const { error } = await sb.rpc('chat_send', { p_room: ROOM.id, p_body: body, p_reply: REPLY ? REPLY.id : null });
     btn.disabled = false;
+    if (!ta.isConnected) return error ? toast(niceError(error), 'err') : undefined;   // another room is open now
     if (error) {
       const m = error.message || '';
       if (/muted/i.test(m)) { await loadRooms(); return openRoom(ROOM.id); }
       return err(/phone/i.test(m) ? t('ch_err_phone') : /polite/i.test(m) ? t('ch_err_words') : /too many/i.test(m) ? t('ch_err_fast') : /link/i.test(m) ? t('ch_err_links') : /blocked/i.test(m) ? t('ch_blocked') : niceError(error));
     }
-    ta.value = ''; grow(); setReply(null);
+    const now = ta.value.trimStart();   // words typed while it was sending stay in the box
+    ta.value = now.startsWith(body) ? now.slice(body.length).trimStart() : now; grow(); setReply(null);
     await fetchNew();
     const box = $('chMsgs'); if (box) box.scrollTop = box.scrollHeight;
   };
@@ -285,7 +298,7 @@ function pickStudent() {
   const find = async () => {
     const q = $('chQ').value.trim();
     const { data, error } = await sb.rpc('chat_students', { p_q: q || null });
-    if (!$('chPeople')) return;
+    if (!$('chPeople') || $('chQ').value.trim() !== q) return;   // an answer to an older search
     if (error) { $('chPeople').innerHTML = `<p class="muted">${esc(niceError(error))}</p>`; return; }
     $('chPeople').innerHTML = (data || []).length ? data.map(p => `<button type="button" class="ct-person" data-p="${p.id}"><span class="ct-ava" style="--h:${hue(p.full_name)}">${esc(initials(p.full_name))}</span><span><b>${esc(p.full_name)}</b><small>${esc(p.class_name || '')}</small></span></button>`).join('')
       : `<p class="muted">${esc(t('ch_pick_none'))}</p>`;

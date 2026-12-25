@@ -70,6 +70,10 @@ const LB = (() => {
     const q = (s) => d.querySelector(s), err = q('.err');
     let PLAN = [];
     const cls = () => LCLS[q('#bCls').value];
+    // a 9th or 10th grade class graduates later; a date typed by hand stays
+    let gradAuto = q('#bGrad').value;
+    const setGrad = () => { if (q('#bGrad').value !== gradAuto) return; gradAuto = q('#bGrad').value = `June ${gradY + Math.max(11 - (cls()?.grade || 11), 0)}`; };
+    q('#bCls').onchange = setGrad; setGrad();
     const kids = () => Object.values(STUDENTS).filter(s => s.current_class_id === +q('#bCls').value && s.status === 'studying').sort((a, b) => a.full_name.localeCompare(b.full_name));
     q('#bTpl').onclick = () => {
       const subj = LD.SUBJ[q('#bLang').value];
@@ -268,7 +272,7 @@ const LB = (() => {
         a.download = `${sName(sid).replace(/[^\p{L}\p{N} _.-]+/gu, '')} - documents.pdf`; document.body.appendChild(a); a.click(); a.remove();
         setTimeout(() => URL.revokeObjectURL(a.href), 30000);
         toast(t('lt_x_ok', { n: parts.length }));
-      } catch (er) { console.warn(er); }
+      } catch (er) { console.warn(er); if (!fails.length) toast(t('lt_w_pdf_err'), 'err'); }
       go.disabled = false; go.innerHTML = `${icon('download', 15)} ${esc(t('lt_x_go'))}`;
       // documents that could not be loaded: offer each one alone
       q('#xLog').innerHTML = fails.length ? `<div class="lt-tip">${icon('alert', 15)} <span>${esc(t('lt_x_fail'))}<br>${fails.map(l => `<button type="button" class="btn ghost sm" data-dl="${l.id}">${icon('download', 13)} ${esc(l.letter_no)}</button>`).join(' ')}</span></div>` : '';

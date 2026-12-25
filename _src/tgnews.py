@@ -780,7 +780,7 @@ def post_page(sub, i, up, href, fmt, lbjs=""):
     return (post_body(p, i, up, fmt, url) + nav + (f'<section class="nmore"><h2>{NW.MORE[i]}</h2><div class="nrels">{rel}</div></section>' if rel else "")
             + f'<p class="btns nback"><a class="btn s" href="{href(f"{SUB}{ym}/")}">← {T["month_all"][i]}: {month_name(ym, i)}</a>'
             f'<a class="btn s" href="{href(SUB)}">{T["name"][i]}</a></p>'
-            f'<script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>{lbjs}')
+            f'<script type="application/ld+json">{json.dumps(ld, ensure_ascii=False).replace("</", "<\\/")}</script>{lbjs}')
 
 
 REDIRECTS = {f"{SUB}{old}/": f"{SUB}{new}/" for old, new in MERGED.items()}
@@ -879,9 +879,11 @@ function norm(s){return (s||"").toLowerCase().replace(/ı/g,"i").replace(/[ʻʼ'
 function esc(s){return s.replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
 function day(d){var m=+d.slice(5,7);return (+d.slice(8,10))+" "+L.months[m-1].toLowerCase()+" "+d.slice(0,4)}
 function snip(t,words){var n=norm(t),pos=words.length?n.indexOf(words[0]):0;if(pos<0)pos=0;
- var a=Math.max(0,pos-80),b=Math.min(t.length,a+240),s=(a?"…":"")+esc(t.slice(a,b))+(b<t.length?"…":"");
- words.forEach(function(w){if(w.length<2)return;var r=new RegExp("("+w.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+")","gi");
-  s=s.replace(r,"<mark>$1</mark>")});return s}
+ var a=Math.max(0,pos-80),b=Math.min(t.length,a+240),s=t.slice(a,b),
+  ws=words.filter(function(w){return w.length>1}).sort(function(x,y){return y.length-x.length}).map(function(w){return w.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")});
+ // cut at the found words first, escape after: a word such as "ar" or "amp" must not match inside <mark> or &amp;
+ s=ws.length?s.split(new RegExp("("+ws.join("|")+")","gi")).map(function(x,k){return k%2?"<mark>"+esc(x)+"</mark>":esc(x)}).join(""):esc(s);
+ return (a?"…":"")+s+(b<t.length?"…":"")}
 function draw(){var words=norm(q.value).split(/\s+/).filter(Boolean),end=Math.min(hits.length,shown+STEP),h="";
  for(var i=shown;i<end;i++){var p=hits[i];h+='<a class="tga-hit" href="'+POST+p[0]+'/">'+(p[4]?'<img src="'+FILES+p[4]+'-t.webp" alt="" loading="lazy">':'<span class="tga-noimg">📰</span>')
   +'<span><small>'+day(p[1])+(p[2]?", "+p[2]:"")+'</small><span>'+(p[6]?"<b>"+snip(p[6][LI],words)+"</b> ":"")+snip(p[3],words)+'</span></span></a>'}
@@ -948,7 +950,7 @@ T.update({
               "Telegram-канал школы по годам и месяцам: сколько публикаций, фото и тем."),
  "topic_d": L("{t}: mektep Telegram kanalınıń usı temadaǵı barlıq jańalıqları.", "{t}: every post of the school's Telegram channel on this topic.",
               "{t}: maktab Telegram kanalining shu mavzudagi barcha yangiliklari.", "{t}: все публикации Telegram-канала школы на эту тему."),
- "s_year": L("Jıl", "Year", "Yil", "Год"), "s_posts": L("Jańalıqlar", "Posts", "Yangiliklar", "Публикации"),
+ "s_year": L("Jıl", "Years", "Yil", "Лет"), "s_posts": L("Jańalıqlar", "Posts", "Yangiliklar", "Публикации"),
  "s_photos": L("Fotolar", "Photos", "Fotolar", "Фото"), "s_busy": L("Eń kóp jańalıq bolǵan ay", "Busiest month", "Eng ko‘p yangilik bo‘lgan oy", "Самый насыщенный месяц"),
  "s_total": L("Barlıǵı", "Total", "Jami", "Всего"), "s_bytopic": L("Temalar boyınsha", "By topic", "Mavzular bo‘yicha", "По темам"),
  "s_bymonth": L("Aylar boyınsha", "By month", "Oylar bo‘yicha", "По месяцам"),
@@ -987,7 +989,7 @@ def stats_body(i, up, href):
     tiles = (f'<div class="tga-tiles"><div><b>{tot_n}</b><span>{T["s_posts"][i]}</span></div><div><b>{tot_ph}</b><span>{T["s_photos"][i]}</span></div>'
              f'<div><b>{len(years)}</b><span>{T["s_year"][i]}</span></div>'
              + (f'<div><b>{month_name(busiest, i)}</b><span>{T["s_busy"][i]} · {len(MONTHS_DATA[busiest])}</span></div>' if busiest else "") + '</div>')
-    head = "".join(f'<th scope="col">{_MON[i][k][:3]}</th>' for k in range(12))
+    head = "".join(f'<th scope="col">{_MON[i][k][:4 if _MON[i][k][:3] == "Iyu" else 3]}</th>' for k in range(12))
     rows = ""
     for y in sorted(years, reverse=True):
         v = years[y]

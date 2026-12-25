@@ -228,20 +228,20 @@ ITEMS = [
           "Две недели в Йельском университете со школьниками из 150+ стран: лекции, семинары, проекты. Сбор за заявку $100 (школа может запросить освобождение); помощь покрывает до 100% стоимости обучения."),
       who=L("16–18 jas (2027-jıl 18-iyulge shekem), házirgi 10–11-klasslar", "Ages 16–18 by 18 July 2027 — our current grades 10–11", "16–18 yosh (2027-yil 18-iyulgacha), hozirgi 10–11-sinflar", "16–18 лет на 18 июля 2027 — наши нынешние 10–11 классы"),
       u="https://globalscholars.yale.edu/how-apply/application-deadlines", local=None),
- dict(id="ssp", added="2026-12-09", c="summer", f="🇺🇸", org="Summer Science Program", g=(10,), cost="aid", d=None, o="2027-01-04", s="c",
+ dict(id="ssp", added="2026-12-09", c="summer", f="🇺🇸", org="Summer Science Program", g=(10,), cost="aid", d="2027-02-17", o="2027-01-04", s="c",
       t=L("Summer Science Program 2027", "Summer Science Program 2027", "Summer Science Program 2027", "Summer Science Program 2027"),
-      n=L("AQSh universitetlerinde 5 háptelik ilimiy izertlew: astrofizika, bioximiya, genomika. Arza tólemsiz, qabıllaw qarjıǵa qaramaydı; tabısı az shańaraqlarǵa tolıq járdem. Arzalar 4-yanvarda ashıladı, xalıqaralıq muddet yanvarda (anıq sanası dekabrde járiyalanadı).",
-          "Five weeks of real research at US universities: astrophysics, biochemistry, genomics. The application is free and admission is need-blind; families with lower incomes often get full aid. Applications open on 4 January; the international deadline is in January (exact date to be announced in December).",
-          "AQSh universitetlarida 5 haftalik ilmiy tadqiqot: astrofizika, biokimyo, genomika. Ariza bepul, qabul moliyaga qaramaydi; daromadi past oilalarga to‘liq yordam. Arizalar 4-yanvarda ochiladi, xalqaro muddat yanvarda (aniq sanasi dekabrda e’lon qilinadi).",
-          "Пять недель настоящих исследований в университетах США: астрофизика, биохимия, геномика. Заявка бесплатная, приём не зависит от финансов; семьям с низким доходом часто дают полную помощь. Приём открывается 4 января, срок для иностранцев — в январе (точная дата будет в декабре)."),
+      n=L("AQSh universitetlerinde 5 háptelik ilimiy izertlew: astrofizika, bioximiya, genomika. Arza tólemsiz, qabıllaw qarjıǵa qaramaydı; tabısı az shańaraqlarǵa tolıq járdem. Arzalar 4-yanvarda ashıladı hám 17-fevralda jabıladı. Aldınǵı jılları shet elliklerdiń muddeti ertelew bolǵan: rásmiy betti tekserip, erte tapsırıń.",
+          "Five weeks of real research at US universities: astrophysics, biochemistry, genomics. The application is free and admission is need-blind; families with lower incomes often get full aid. Applications open on 4 January and close on 17 February. In past years international students had an earlier deadline, so check the official page and apply early.",
+          "AQSh universitetlarida 5 haftalik ilmiy tadqiqot: astrofizika, biokimyo, genomika. Ariza bepul, qabul moliyaga qaramaydi; daromadi past oilalarga to‘liq yordam. Arizalar 4-yanvarda ochiladi va 17-fevralda yopiladi. O‘tgan yillari xorijliklar uchun muddat ertaroq bo‘lgan: rasmiy sahifani tekshirib, erta topshiring.",
+          "Пять недель настоящих исследований в университетах США: астрофизика, биохимия, геномика. Заявка бесплатная, приём не зависит от финансов; семьям с низким доходом часто дают полную помощь. Приём открывается 4 января и закрывается 17 февраля. В прошлые годы срок для иностранцев был раньше: проверьте официальную страницу и подавайте заранее."),
       who=L("2028-jılı mektepti pitkeretuǵınlar — házirgi 10-klass", "Students finishing school in 2028 — our current grade 10", "2028-yilda maktabni bitiradiganlar — hozirgi 10-sinf", "Окончание школы в 2028 году — наш нынешний 10 класс"),
       u="https://ssp.org/application/", local=None),
- dict(id="hungaricum", added="2026-12-09", c="schol", f="🇭🇺", org="Tempus Public Foundation", g=(11,), cost="free", d="2027-01-15", o=None, s="e",
+ dict(id="hungaricum", added="2026-12-09", c="schol", f="🇭🇺", org="Tempus Public Foundation", g=(11,), cost="free", d="2027-02-01", o=None, s="c",
       t=L("Stipendium Hungaricum 2027/28", "Stipendium Hungaricum 2027/28", "Stipendium Hungaricum 2027/28", "Stipendium Hungaricum 2027/28"),
-      n=L("Vengriya húkimetiniń tolıq stipendiyası: oqıw tólemsiz, ayına stipendiya, jataqxana hám saqlıq qamsızlandırıwı. 2027/28 arzaları «tez arada» ashıladı; aldınǵı jılı muddet 15-yanvar, 14:00 (CET) edi.",
-          "A full Hungarian government scholarship: free tuition, a monthly stipend, housing support and health insurance. Applications for 2027/28 open “soon”; last year the deadline was 15 January, 14:00 CET.",
-          "Vengriya hukumatining to‘liq stipendiyasi: o‘qish bepul, oylik stipendiya, yotoqxona va tibbiy sug‘urta. 2027/28 arizalari «tez orada» ochiladi; o‘tgan yili muddat 15-yanvar, 14:00 (CET) edi.",
-          "Полная стипендия правительства Венгрии: бесплатное обучение, ежемесячная стипендия, жильё и медстраховка. Приём на 2027/28 откроется «скоро»; в прошлом году срок был 15 января, 14:00 CET."),
+      n=L("Vengriya húkimetiniń tolıq stipendiyası: oqıw tólemsiz, ayına stipendiya, jataqxana hám saqlıq qamsızlandırıwı. 2027/28 arzaları ashıq: múddet 1-fevralǵa shekem uzaytırıldı (aldın 15-yanvar edi).",
+          "A full Hungarian government scholarship: free tuition, a monthly stipend, housing support and health insurance. Applications for 2027/28 are open: the deadline was extended to 1 February (it was 15 January).",
+          "Vengriya hukumatining to‘liq stipendiyasi: o‘qish bepul, oylik stipendiya, yotoqxona va tibbiy sug‘urta. 2027/28 arizalari ochiq: muddat 1-fevralgacha uzaytirildi (avval 15-yanvar edi).",
+          "Полная стипендия правительства Венгрии: бесплатное обучение, ежемесячная стипендия, жильё и медстраховка. Приём на 2027/28 открыт: срок продлён до 1 февраля (раньше было 15 января)."),
       who=L("11-klass (bakalavriatqa)", "Grade 11 (for a bachelor’s degree)", "11-sinf (bakalavriatga)", "11 класс (бакалавриат)"),
       u="https://stipendiumhungaricum.hu/apply/", local="abroad/hungary/"),
  dict(id="turkiye", added="2026-12-09", c="schol", f="🇹🇷", org="Türkiye Bursları (YTB)", g=(11,), cost="free", d="2027-02-20", o="2027-01-10", s="e",
@@ -314,13 +314,13 @@ function P(s){var a=s.split('-');return new Date(+a[0],a[1]-1,+(a[2]||1))}
 var now=new Date(),today=new Date(now.getFullYear(),now.getMonth(),now.getDate());
 function diff(d){return Math.round((P(d)-today)/864e5)}
 function fmt(d){var x=P(d);return x.getDate()+' '+U.months[x.getMonth()]+' '+x.getFullYear()}
-function st(x){if(x.d&&diff(x.d)<0)return'closed';if(x.o&&diff(x.o)>0)return'soon';if(x.d&&diff(x.d)<=14)return'closing';return x.d?'open':'always'}
+function st(x){if(x.d&&diff(x.d)<0)return'closed';if(x.o&&diff(x.o)>0)return'soon';if(x.d&&diff(x.d)<=14)return'closing';return x.d||x.o?'open':'always'}
 function gtxt(g){return g.length==1?U.gn.replace('{n}',g[0]):U.gr.replace('{a}',g[0]).replace('{b}',g[g.length-1])}
 function vis(x){return(cat=='all'||x.c==cat)&&(!gr||x.g.indexOf(gr)>-1)&&(!free||x.cost=='free')&&(past||st(x)!='closed')}
 var ORD={closing:0,open:1,soon:2,always:3,closed:4};
 function key(x){return x.d||x.o||'9999'}
 function ics(x){var p=function(n){return(n<10?'0':'')+n},d8=function(s){return s.replace(/-/g,'')},nx=function(s){var y=P(s);y.setDate(y.getDate()+1);return y.getFullYear()+p(y.getMonth()+1)+p(y.getDate())},cl=function(s){return s.replace(/[,;\\]/g,' ').replace(/\n/g,' ')};
-var d=x.d||x.o,t=(x.s=='e'?'('+U.est+') ':'')+U.dl+': '+x.t;
+var d=x.d||x.o,t=(x.s=='e'?'('+U.est+') ':'')+(x.d?U.dl:U.opens)+': '+x.t;
 var o=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//kegeyliqm.uz//opportunities//EN','BEGIN:VEVENT','UID:opp-'+x.id+'@kegeyliqm.uz','DTSTAMP:'+now.getFullYear()+p(now.getMonth()+1)+p(now.getDate())+'T000000Z','DTSTART;VALUE=DATE:'+d8(d),'DTEND;VALUE=DATE:'+nx(d),'SUMMARY:'+cl(t),'DESCRIPTION:'+cl(x.n)+' '+x.u,'URL:'+x.u,
 'BEGIN:VALARM','TRIGGER:-P7D','ACTION:DISPLAY','DESCRIPTION:'+cl(t),'END:VALARM','BEGIN:VALARM','TRIGGER:-P1D','ACTION:DISPLAY','DESCRIPTION:'+cl(t),'END:VALARM','END:VEVENT','END:VCALENDAR'];
 var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([o.join('\r\n')],{type:'text/calendar'}));a.download='kegeyli-'+x.id+'.ics';document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},500)}
@@ -334,7 +334,7 @@ function card(x){var s=st(x),c=D.cats.filter(function(k){return k[0]==x.c})[0],i
  +'<div class="opp-tags"><span class="opp-t st-'+s+'">'+U[s]+'</span><span class="opp-t c-'+x.cost+'">'+U[x.cost]+'</span><span class="opp-t">'+gtxt(x.g)+'</span>'+(isNew?'<span class="opp-t nw">'+U['new']+'</span>':'')+'</div>'
  +'<p class="opp-n">'+e(x.n)+'</p><p class="opp-who"><b>'+U.who+':</b> '+e(x.who)+'</p><p class="opp-w">'+when(x,s)+'</p>'
  +'<div class="opp-a"><a class="btn p" href="'+e(x.u)+'" rel="noopener" target="_blank">'+U.go+'</a>'+(x.loc?'<a class="fc" href="'+e(x.loc)+'">'+U.help+'</a>':'')
- +((x.d||x.o)&&s!='closed'?'<button type="button" class="fc" data-a="cal" data-id="'+e(x.id)+'">📅 '+U.cal+'</button>':'')+'<button type="button" class="fc" data-a="sh" data-id="'+e(x.id)+'">'+U.share+'</button></div></article>'}
+ +((x.d||s=='soon')&&s!='closed'?'<button type="button" class="fc" data-a="cal" data-id="'+e(x.id)+'">📅 '+U.cal+'</button>':'')+'<button type="button" class="fc" data-a="sh" data-id="'+e(x.id)+'">'+U.share+'</button></div></article>'}
 function top(){var up=D.items.filter(function(x){return x.d&&diff(x.d)>=0&&(!gr||x.g.indexOf(gr)>-1)}).sort(function(a,b){return a.d<b.d?-1:1}).slice(0,3);
  $('oppTop').innerHTML=up.length?'<h2 class="opp-th">'+U.next+'</h2><div class="opp-top">'+up.map(function(x){var n=diff(x.d);return'<a class="opp-tc" href="#'+e(x.id)+'"><b>'+n+'</b><small>'+U.left.replace('{n}','').trim()+'</small><span>'+x.f+' '+e(x.t)+'</span></a>'}).join('')+'</div>':''}
 function render(){var L=D.items.filter(vis).sort(function(a,b){return ORD[st(a)]-ORD[st(b)]||(key(a)<key(b)?-1:key(a)>key(b)?1:0)});
@@ -351,6 +351,8 @@ $('oppPast').addEventListener('change',function(){past=this.checked;chips();rend
 $('oppList').addEventListener('click',function(ev){var b=ev.target.closest('button');if(!b)return;var x=D.items.filter(function(y){return y.id==b.dataset.id})[0];if(!x)return;
  if(b.dataset.a=='cal')ics(x);else{var url=location.origin+location.pathname+'#'+x.id;if(navigator.share)navigator.share({title:x.t,url:url}).catch(function(){});
  else if(navigator.clipboard)navigator.clipboard.writeText(url).then(function(){b.textContent=U.copied})}});
+/* a "Closing next" card may point to an item hidden by the category or "free only" filter: show it first */
+$('oppTop').addEventListener('click',function(ev){var a=ev.target.closest('a');if(!a||document.getElementById(a.getAttribute('href').slice(1)))return;cat='all';free=false;$('oppFree').checked=false;ev.preventDefault();var h=a.getAttribute('href');chips();render();location.hash=h});
 chips();render();
 if(location.hash){var t=document.getElementById(location.hash.slice(1));if(t&&t.classList.contains('opp-c')){t.classList.add('hl');t.scrollIntoView()}else if(location.hash.length>1){past=true;gr=0;cat='all';$('oppPast').checked=true;chips();render();t=document.getElementById(location.hash.slice(1));if(t){t.classList.add('hl');t.scrollIntoView()}}}
 })();"""

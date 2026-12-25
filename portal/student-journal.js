@@ -21,8 +21,8 @@ const SJR = (function () {
   function curTerm() {
     const d = new Date(), m = d.getMonth() + 1, day = d.getDate();
     if (m >= 8 && (m < 11 || (m === 11 && day < 4))) return 1;
-    if (m === 11 || (m === 12 && day < 28)) return 2;
-    if (m === 12 || m <= 2 || (m === 3 && day < 21)) return 3;
+    if (m === 11 || m === 12 || (m === 1 && day < 18)) return 2;
+    if (m <= 2 || (m === 3 && day < 21)) return 3;
     return 4;
   }
   const term = () => { try { const v = sessionStorage.getItem(termKey); if (v !== null) return Number(v); } catch {} return curTerm(); };
@@ -46,8 +46,8 @@ const SJR = (function () {
     const ids = js.map(x => x.id);
     if (!ids.length) return { linked: true, js: [], lessons: [], marks: {}, max: {} };
     const [l, m] = await Promise.all([
-      fetchAll(() => sb.from('pj_lessons').select('id, journal_id, date, lesson_no, term, type_name, topic, homework, max_score').in('journal_id', ids).order('date')),
-      fetchAll(() => sb.from('pj_marks').select('lesson_id, piima_student_id, grade, absent, excused').in('piima_student_id', rows.map(r => r.piima_id)))]);
+      fetchAll(() => sb.from('pj_lessons').select('id, journal_id, date, lesson_no, term, type_name, topic, homework, max_score').in('journal_id', ids).order('date').order('id')),   // id: pages of 1000 need one fixed order
+      fetchAll(() => sb.from('pj_marks').select('lesson_id, piima_student_id, grade, absent, excused').in('piima_student_id', rows.map(r => r.piima_id)).order('lesson_id').order('piima_student_id'))]);
     if (l.error) throw l.error;
     if (m.error) throw m.error;
     const marks = {}, max = {};

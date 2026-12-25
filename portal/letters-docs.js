@@ -28,7 +28,7 @@ const LD = (() => {
       sr: 'SCHOOL REPORT', sr_for: 'for {n}{c}  ·  {d}', sr_cls: ', class ', size: 'Graduating class size', curriculum: 'Curriculum', gscale: 'Grading scale',
       cgpa: 'Cumulative GPA', rank: 'Class rank', norank: 'The school does not rank students', rigor: 'Course rigor', rigor_note: ' (compared with other students at our school)',
       prof: 'School profile', ratings: 'Ratings compared with other students at our school', comments: 'Comments' },
-    uz: { head: 'KEGEYLI TUMAN IXTISOSLASHTIRILGAN MAKTABI', name: 'Kegeyli tuman ixtisoslashtirilgan maktabi',
+    uz: { head: 'KEGEYLI TUMANI IXTISOSLASHTIRILGAN MAKTABI', name: 'Kegeyli tumani ixtisoslashtirilgan maktabi',
       address: 'Qoraqalpog‘iston Respublikasi, Kegeyli shahri, Kegeyli guzari, 9-uy, 230500',
       to: 'Qabul komissiyasiga', re: '{n} uchun tavsiyanoma', closing: 'Hurmat bilan,',
       tr: 'O‘QUV NATIJALARI TO‘G‘RISIDA RASMIY MA’LUMOTNOMA', student: 'O‘quvchi', cls: 'Sinf', enrolled: 'O‘qishga kirgan', grad: 'Bitirishi (kutilmoqda)', issued: 'Berilgan sana',
@@ -340,7 +340,7 @@ const LD = (() => {
     // transcript table
     const drawRows = () => {
       const tb = q('#wTr tbody'); if (!tb) return;
-      tb.innerHTML = d._rows.map((r, i) => `<tr><td><input data-s="${i}" value="${esc2(r.s)}"></td>${years.map(y => `<td><select data-g="${i}" data-y="${y}"><option value=""></option>${[5, 4, 3, 2].map(v => `<option ${+r.g?.[y] === v ? 'selected' : ''}>${v}</option>`).join('')}</select></td>`).join('')}
+      tb.innerHTML = d._rows.map((r, i) => `<tr><td><input data-s="${i}" value="${esc2(r.s)}" aria-label="${esc(t('lt_w_subject'))}"></td>${years.map(y => `<td><select data-g="${i}" data-y="${y}" aria-label="${esc2(r.s)} ${y}"><option value=""></option>${[5, 4, 3, 2].map(v => `<option ${+r.g?.[y] === v ? 'selected' : ''}>${v}</option>`).join('')}</select></td>`).join('')}
         <td><button type="button" class="iconbtn sm" data-del="${i}" aria-label="${esc(t('delete'))}">${icon('x', 14)}</button></td></tr>`).join('');
       tb.querySelectorAll('[data-s]').forEach(el => el.oninput = () => { d._rows[+el.dataset.s].s = el.value; });
       tb.querySelectorAll('[data-g]').forEach(el => el.onchange = () => { const r = d._rows[+el.dataset.g]; r.g = r.g || {}; if (el.value) r.g[el.dataset.y] = +el.value; else delete r.g[el.dataset.y]; sums(); });

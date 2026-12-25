@@ -42,7 +42,7 @@ function renderHero(p, email) {
 
 function showTab() {
   let tab = (location.hash || '#profile').slice(1);
-  if (tab === 'record' && ME.profile.role !== 'student') tab = 'profile';
+  if (!['profile', 'record', 'certificates', 'notify', 'security'].includes(tab) || (tab === 'record' && ME.profile.role !== 'student')) tab = 'profile';
   $('vProfile').hidden = tab !== 'profile';
   $('vRecord').hidden = tab !== 'record';
   $('vCerts').hidden = tab !== 'certificates';

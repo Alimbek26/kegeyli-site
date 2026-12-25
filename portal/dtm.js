@@ -132,6 +132,7 @@ function newForm() {
   const draw = () => {
     const o = OPT[S.lang] || { m: [], b: [] }, okP = (p) => p[0] === 'b' ? o.b.length > (p === 'b2' ? 1 : 0) : o.m.includes(p);
     S.parts = S.parts.filter(okP);
+    ['b1', 'b2'].forEach(k => { if (!S.parts.includes(k) || !o.b.includes(S[k])) S[k] = ''; });   // not a subject that this language does not have (the box would show nothing chosen)
     $('gxP').innerHTML = PARTS.map(p => `<button type="button" class="chip${S.parts.includes(p) ? ' on' : ''}" data-p="${p}" aria-pressed="${S.parts.includes(p)}"${okP(p) ? '' : ` disabled title="${esc(t('gx_notready'))}"`}>${esc(t('qb_p_' + p))}</button>`).join('');
     const bsel = (k) => S.parts.includes(k) ? `<label class="gx-f">${esc(t('gx_' + k))}<select name="${k}"><option value="">${esc(t('gx_pick'))}</option>${o.b.map(s => `<option value="${s}"${S[k] === s ? ' selected' : ''}>${esc(t('qb_s_' + s))}</option>`).join('')}</select></label>` : '';
     $('gxB').innerHTML = bsel('b1') + bsel('b2');
@@ -145,7 +146,8 @@ function newForm() {
     $('gxGo').disabled = !ps.length || n < 1 || n < mn || n > cr || n > ME.max_copies || ME.account.today >= ME.per_day;
     $('gxGo').textContent = `${t('gx_make')}${n > 0 ? ` (${n})` : ''}`;
   };
-  const load = async () => { if (!OPT[S.lang]) { try { OPT[S.lang] = await rpc('gx_options', { p_lang: S.lang }); } catch (x) { er.textContent = errText(x); er.hidden = false; OPT[S.lang] = { m: [], b: [] }; } } draw(); };
+  // a failed load is not remembered: choosing the language again asks again
+  const load = async () => { const l = S.lang; if (!OPT[l]) { try { OPT[l] = await rpc('gx_options', { p_lang: l }); if (er.dataset.load) { er.hidden = true; delete er.dataset.load; } } catch (x) { er.textContent = errText(x); er.hidden = false; er.dataset.load = '1'; } } draw(); };
   E.lg.onchange = () => { S.lang = E.lg.value; load(); }; E.cp.oninput = sum; E.vr.onchange = sum;
   f.onsubmit = async (e) => {
     e.preventDefault(); er.hidden = true; const go = $('gxGo'); if (go.disabled) return; go.disabled = true;
@@ -241,7 +243,7 @@ const SC_GX = { get: 'gx_get', list: 'gx_results_list', save: 'gx_save_result', 
 function route() {
   const m = location.hash.match(/^#t(\d+)\/scan$/);
   if (!m) return viewMain();
-  SC.api = SC_GX; viewScan(+m[1]).then(() => gxFixCard(+m[1])).catch(x => msg('alert', errText(x)));
+  SC.api = SC_GX; viewScan(+m[1]).then(() => { if (location.hash === m[0]) gxFixCard(+m[1]); }).catch(x => msg('alert', errText(x)));
 }
 window.addEventListener('hashchange', () => { if (ME?.account?.status === 'approved') route(); });
 applyI18n();   // the header labels are in dtm-i18n.js, loaded after i18n.js

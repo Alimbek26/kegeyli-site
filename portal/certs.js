@@ -77,7 +77,7 @@ function legend() {
 }
 
 async function openClass(id) {
-  const multi = SCOPES.includes(id);
+  const multi = SCOPES.includes(id), again = !!CUR && CUR.id === id;   // again = read once more after a save
   CUR = multi ? { id, name: t('ct_sc_' + id), multi: true } : CLS.find(c => c.id === id); if (!CUR) return;
   try { localStorage.setItem('ct-class', multi ? id : CUR.name); } catch {}
   const u0 = new URLSearchParams(location.search); u0.set('c', multi ? id : CUR.name);   // keep filters, sort and panel in the address
@@ -95,6 +95,7 @@ async function openClass(id) {
   LOADED_AT = Date.now();
   render();
   if (typeof panelAfterLoad === 'function') panelAfterLoad();
+  if (again && typeof tabsStale === 'function') tabsStale();
 }
 
 /* Read students of some classes with their field, preparation, certificates and groups, and build the

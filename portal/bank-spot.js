@@ -5,7 +5,8 @@ const SPOT_N = 30;                 // enough questions for a subject to trust th
 let SP = null;                     // { subject, queue, cur, diff, done }
 async function viewSpot() {
   if (SP) return spotQ();
-  const R = await rpc('qb_spot_stats'), by = Object.fromEntries(R.map(r => [r.subject, r]));
+  const R = await rpc('qb_spot_stats'); if (location.hash !== '#check') return;
+  const by = Object.fromEntries(R.map(r => [r.subject, r]));
   $('view').innerHTML = `<div class="card"><p class="muted">${esc(t('qb_sp_p', { n: SPOT_N }))}</p>
     ${subjects().map(s => { const r = by[s] || { total: 0, checked: 0, wrong_key: 0, wrong_q: 0 }, w = r.wrong_key + r.wrong_q, left = r.total > 0;
       return `<div class="qb-row qb-sp-row"><span><b>${esc(sName(s))}</b><small class="muted">${esc(t('qb_sp_total', { n: r.total }))} · ${esc(t('qb_sp_n', { a: r.checked, b: SPOT_N }))}${r.checked ? ' · ' + esc(w ? t('qb_sp_wrong', { n: w, p: Math.round(100 * w / r.checked) }) : t('qb_sp_nowrong')) : ''}</small>
@@ -16,7 +17,7 @@ async function viewSpot() {
 }
 async function spotQ() {
   if (!SP.cur) {
-    if (!SP.queue.length) SP.queue = await rpc('qb_spot_next', { p_subject: SP.subject, p_n: 10 });
+    if (!SP.queue.length) { const mine = SP, q = await rpc('qb_spot_next', { p_subject: SP.subject, p_n: 10 }); if (SP !== mine) return; SP.queue = q; }   // left the tab meanwhile
     SP.cur = SP.queue.shift() || null; SP.diff = null;
   }
   const q = SP.cur, stop = `<button type="button" class="btn sm ghost" id="spStop">${esc(t('qb_sp_stop'))}</button>`;

@@ -61,29 +61,29 @@ const QA = [
       'Yuqoridagi oy/quyosh belgisini bosing. Tanlov shu qurilmada saqlanadi. Qurilma bo‘yicha qilish uchun: profil menyusi → «Rang: qurilma bo‘yicha».',
       'Нажмите значок луны/солнца вверху. Выбор сохраняется на этом устройстве. Чтобы снова как на устройстве: меню профиля → «Цвета: как на устройстве».')],
   ['study', ['student', 'teacher', 'admin'], 'clock', Lx('Sabaq kestesin qay jerden kóremen?', 'Where is my timetable?', 'Dars jadvalini qayerdan ko‘raman?', 'Где моё расписание?'),
-    Lx('[Sabaq kestesi](timetable.html) betinde: oqıwshılar óz klasın, muǵallimler óz sabaqların kóredi; basqa klass yamasa muǵallimdi de tańlawǵa boladı. Búgingi sabaqlar bas bettе de bar.',
+    Lx('[Sabaq kestesi](timetable.html) betinde: oqıwshılar óz klasın, muǵallimler óz sabaqların kóredi; basqa klass yamasa muǵallimdi de tańlawǵa boladı. Búgingi sabaqlar bas bette de bar.',
       'On the [Timetable](timetable.html) page: students see their class, teachers their own lessons; you can pick any class or teacher. Today’s lessons are also on the dashboard.',
       '[Dars jadvali](timetable.html) sahifasida: o‘quvchilar o‘z sinfini, o‘qituvchilar o‘z darslarini ko‘radi; boshqa sinf yoki o‘qituvchini ham tanlash mumkin. Bugungi darslar bosh sahifada ham bor.',
       'На странице [Расписание](timetable.html): ученики видят свой класс, учителя — свои уроки; можно выбрать любой класс или учителя. Сегодняшние уроки есть и на главной.')],
   ['study', ALL, 'calendar', Lx('Kanikul qashan?', 'When is the next holiday?', 'Ta’til qachon?', 'Когда каникулы?'),
-    Lx('[Mektep kalendarı](calendar.html) betinde: shereklikler, kanikullar, dem alıs kúnleri hám mektep ilajları.',
+    Lx('[Mektep kalendarı](calendar.html) betinde: chereklikler, kanikullar, dem alıs kúnleri hám mektep ilajları.',
       'See the [School calendar](calendar.html): terms, holidays, days off and school events.',
       '[Maktab taqvimi](calendar.html) sahifasida: choraklar, ta’tillar, dam olish kunlari va maktab tadbirlari.',
       'Смотрите [Школьный календарь](calendar.html): четверти, каникулы, выходные и мероприятия школы.')],
   ['study', ['student', 'teacher', 'admin'], 'notebook', Lx('Bahalar nege jańalanbadı?', 'Why are my grades not updated yet?', 'Baholar nega yangilanmadi?', 'Почему оценки ещё не обновились?'),
-    Lx('Bahalar elektron jurnaldan kúnine eki ret (14:00 hám 20:00) kóshiriledi. Muǵallimler [Jurnal](journal.html) betindegi «Házir jańalaw» túymesi menen tezletiwi múmkin.',
-      'Grades are copied from the e-journal twice a day (14:00 and 20:00). Teachers can speed it up with "Refresh now" on the [Journal](journal.html) page.',
-      'Baholar elektron jurnaldan kuniga ikki marta (14:00 va 20:00) ko‘chiriladi. O‘qituvchilar [Jurnal](journal.html) sahifasidagi «Hozir yangilash» bilan tezlashtirishi mumkin.',
-      'Оценки копируются из электронного журнала два раза в день (14:00 и 20:00). Учителя могут ускорить кнопкой «Обновить сейчас» на странице [Журнал](journal.html).')],
+    Lx('Bahalar elektron jurnaldan kúnine eki ret (14:00 hám 20:00) kóshiriledi. Muǵallimler [Jurnal](journal.html) betindegi «Jańalaw» túymesi menen tezletiwi múmkin.',
+      'Grades are copied from the e-journal twice a day (14:00 and 20:00). Teachers can speed it up with "Refresh" on the [Journal](journal.html) page.',
+      'Baholar elektron jurnaldan kuniga ikki marta (14:00 va 20:00) ko‘chiriladi. O‘qituvchilar [Jurnal](journal.html) sahifasidagi «Yangilash» bilan tezlashtirishi mumkin.',
+      'Оценки копируются из электронного журнала два раза в день (14:00 и 20:00). Учителя могут ускорить кнопкой «Обновить» на странице [Журнал](journal.html).')],
   ['staff', STAFF, 'family', Lx('Ata-anaǵa kodtı qalay beremen?', 'How do I give a parent their code?', 'Ota-onaga kodni qanday beraman?', 'Как дать родителю код?'),
     Lx('[Ata-analar](parents.html) betinde klasstı tańlań: bir oqıwshı ushın «Kod jasaw» yamasa pútkil klass ushın «Pútkil klass ushın kodlar» (bir paraq basıp shıǵarıladı). Kod bir ret isleydi, 14 kún jaramlı.',
       'On the [Parents](parents.html) page pick the class: "Make a code" for one pupil, or "Codes for the whole class" (one printed sheet). A code works once, for 14 days.',
       '[Ota-onalar](parents.html) sahifasida sinfni tanlang: bitta o‘quvchi uchun «Kod yaratish» yoki butun sinf uchun «Butun sinf uchun kodlar» (bitta varaq chop etiladi). Kod bir marta, 14 kun ishlaydi.',
       'На странице [Родители](parents.html) выберите класс: «Создать код» для одного ученика или «Коды для всего класса» (один лист для печати). Код действует один раз, 14 дней.')],
   ['staff', STAFF, 'calOff', Lx('Ata-ananıń sebep arzasına qay jerden juwap beremen?', 'Where do I answer a parent’s absence request?', 'Ota-onaning sabab arizasiga qayerdan javob beraman?', 'Где ответить на заявку родителя об отсутствии?'),
-    Lx('[Sebepler](absence-desk.html) betinde (klass basshıları óz klasın kóredi). Jańa arza bolsa, menyuda san shıǵadı, Telegram arqalı da xabar keledi.',
+    Lx('[Kelmew arzaları](absence-desk.html) betinde (klass basshıları óz klasın kóredi). Jańa arza bolsa, menyuda san shıǵadı, Telegram arqalı da xabar keledi.',
       'On the [Absence requests](absence-desk.html) page (class teachers see their own class). A new request shows a number in the menu and also comes by Telegram.',
-      '[Sabablar](absence-desk.html) sahifasida (sinf rahbarlari o‘z sinfini ko‘radi). Yangi ariza bo‘lsa, menyuda raqam chiqadi va Telegram orqali ham xabar keladi.',
+      '[Kelmaslik arizalari](absence-desk.html) sahifasida (sinf rahbarlari o‘z sinfini ko‘radi). Yangi ariza bo‘lsa, menyuda raqam chiqadi va Telegram orqali ham xabar keladi.',
       'На странице [Заявки об отсутствии](absence-desk.html) (классные руководители видят свой класс). О новой заявке сообщит число в меню и Telegram.')],
   ['staff', STAFF, 'edit', Lx('Telefon jurnalı degen ne?', 'What is the phone journal?', 'Telefon jurnali nima?', 'Что такое телефонный журнал?'),
     Lx('Telefonnan PIIMA jurnalına baha qoyıw ushın bólek bet ([Telefon jurnalı](ejournal.html)). PIIMA login hám parolińiz benen kiresiz; parol saqlanbaydı.',
@@ -101,7 +101,7 @@ const QA = [
       '[Profil](profile.html#notify) → «Xabarlar» → «Telegramni ulash». Bot ochiladi, «Start» ni bosing. Qaysi xabarlar kelishini o‘sha yerda tanlaysiz.',
       'Откройте [Профиль](profile.html#notify) → «Уведомления» → «Подключить Telegram». Откроется бот — нажмите Start. Там же выберите, какие уведомления получать.')],
   ['account', ALL, 'key', Lx('Paroldi umıttım.', 'I forgot my password.', 'Parolni unutdim.', 'Я забыл пароль.'),
-    Lx('Kiriw betinde «Paroldi umıttıńız ba?» basıń — e-pochtańızǵa siltelme keledi. Xat kelmese, spam papkasın kóriń yamasa administratordan waqıtsha parol sorań.',
+    Lx('Kiriw betinde «Paroldi umıttıńız ba?» basıń — e-pochtańızǵa silteme keledi. Xat kelmese, spam papkasın kóriń yamasa administratordan waqıtsha parol sorań.',
       'On the sign-in page press "Forgot your password?" — a link comes to your e-mail. No e-mail? Check spam, or ask an admin for a temporary password.',
       'Kirish sahifasida «Parolni unutdingizmi?» ni bosing — e-pochtangizga havola keladi. Xat kelmasa, spam papkasini ko‘ring yoki administratordan vaqtinchalik parol so‘rang.',
       'На странице входа нажмите «Забыли пароль?» — на почту придёт ссылка. Письма нет? Проверьте спам или попросите у администратора временный пароль.')],
@@ -140,9 +140,8 @@ function draw() {
       : `<section class="card mt">${emptyState('search', T.none, { hint: T.none_h })}</section>`}
     <section class="card mt hlp-still"><span class="hlp-ic sm">${icon('chat', 22)}</span><div><h2>${esc(T.still)}</h2><p class="muted">${esc(T.still_p)}</p></div>
       <a class="btn" href="teacher.html?a=alimbek-jumamuratov">${esc(T.still_b)}</a></section>`;
-  const q = $('hlpQ'); if (Q) { q.focus(); q.setSelectionRange(Q.length, Q.length); }
 }
-document.addEventListener('input', (e) => { if (e.target.id === 'hlpQ') { Q = e.target.value; draw(); } });
+document.addEventListener('input', (e) => { if (e.target.id === 'hlpQ') { Q = e.target.value; const at = e.target.selectionStart; draw(); const q = $('hlpQ'); q.focus(); q.setSelectionRange(at, at); } });
 document.addEventListener('click', (e) => {
   if (e.target.closest('.thm-quick')) setTheme(themeNow() === 'dark' ? 'light' : 'dark');
   if (e.target.closest('.gs-quick')) { if (typeof gsOpen === 'function') gsOpen(); }

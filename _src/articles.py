@@ -19,7 +19,7 @@ DESC = L("Oqıwshılar hám ata-analar ushın qollanbalar: oqıw usılları, imt
          "Пособия для учеников и родителей: навыки учёбы, экзамены, поступление, учёба за рубежом, профессии, наука и другое.")
 
 T = {
- "lead": L("Muǵallimlerimiz hám mektep máslahátshisi tayarlaǵan ámeliy qollanbalar. Hár bir maqala tekserilip barıp jarıyalanadı.",
+ "lead": L("Muǵallimlerimiz hám mektep máslahátshisi tayarlaǵan ámeliy qollanbalar. Hár bir maqala tekserilip barıp járiyalanadı.",
            "Practical guides written by our teachers and the school counsellor. Every article is checked before it is published.",
            "O‘qituvchilarimiz va maktab maslahatchisi tayyorlagan amaliy qo‘llanmalar. Har bir maqola tekshirilib, so‘ng chop etiladi.",
            "Практические пособия от наших учителей и школьного консультанта. Каждая статья проверяется перед публикацией."),
@@ -59,13 +59,13 @@ T = {
  "thanks": L("Ráhmet! Pikirińiz avtorǵa járdem beredi.", "Thank you! Your answer helps the author.", "Rahmat! Fikringiz muallifga yordam beradi.", "Спасибо! Ваш ответ поможет автору."),
  "useful_n": L("{p}% oqıwshıǵa paydalı boldı", "{p}% of readers found it useful", "{p}% o‘quvchiga foydali bo‘ldi", "Полезно для {p}% читателей"),
  "share": L("Bólisiw", "Share", "Ulashish", "Поделиться"),
- "copy": L("Siltewdi kóshiriw", "Copy link", "Havolani nusxalash", "Копировать ссылку"),
+ "copy": L("Siltemeni kóshiriw", "Copy link", "Havolani nusxalash", "Копировать ссылку"),
  "copied": L("Silteme kóshirildi!", "Link copied!", "Havola nusxalandi!", "Ссылка скопирована!"),
  "print": L("Basıp shıǵarıw / PDF", "Print / PDF", "Chop etish / PDF", "Печать / PDF"),
  "related": L("Usı temadan taǵı", "More on this topic", "Shu mavzudan yana", "Ещё по этой теме"),
  "other_cats": L("Basqa temalar", "Other topics", "Boshqa mavzular", "Другие темы"),
  "write_h": L("Muǵallimlerge: óz tájiriybeńiz benen bólisiń", "Teachers: share what you know", "O‘qituvchilarga: tajribangiz bilan bo‘lishing", "Учителям: поделитесь опытом"),
- "write_p": L("Mektep portalında «Maqalalar» bóliminde jazıń. Mektep máslahátshisi tekserip, usı jerde jarıyalaydı.",
+ "write_p": L("Mektep portalında «Maqalalar» bóliminde jazıń. Mektep máslahátshisi tekserip, usı jerde járiyalaydı.",
               "Write in “Articles” in the school portal. The school counsellor checks it and publishes it here.",
               "Maktab portalida «Maqolalar» bo‘limida yozing. Maktab maslahatchisi tekshirib, shu yerda chop etadi.",
               "Напишите статью в разделе «Статьи» школьного портала. Школьный консультант проверит и опубликует её здесь."),
@@ -83,7 +83,7 @@ LANGNAME = {"kaa": L("qaraqalpaq", "Karakalpak", "qoraqalpoq", "каракалп
             "uz": L("ózbek", "Uzbek", "o‘zbek", "узбекском"), "ru": L("orıs", "Russian", "rus", "русском")}
 MONTHS = [["yanvar", "fevral", "mart", "aprel", "may", "iyun", "iyul", "avgust", "sentyabr", "oktyabr", "noyabr", "dekabr"],
           ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"],
-          ["yanvar", "fevral", "mart", "aprel", "may", "iyun", "iyul", "avgust", "sentyabr", "oktyabr", "noyabr", "dekabr"],
+          ["yanvar", "fevral", "mart", "aprel", "may", "iyun", "iyul", "avgust", "sentabr", "oktabr", "noyabr", "dekabr"],
           ["января", "февраля", "марта", "апреля", "мая", "июня", "июля", "августа", "сентября", "октября", "ноября", "декабря"]]
 ROOT = ("", "en/", "uz/", "ru/")
 _HERE = os.path.dirname(os.path.abspath(__file__))
@@ -140,6 +140,7 @@ function card(p){var u='?p='+encodeURIComponent(p.slug),pc=useful(p);
 function home(){
  var q=qs();if(HEAD)HEAD.hidden=false;
  load().then(function(L){
+  if(qs().p)return;
   var cnt={};L.forEach(function(p){cnt[p.cat]=(cnt[p.cat]||0)+1});
   var words=norm(q.q||'').split(/\s+/).filter(Boolean),cat=ART.CATS[q.c]?q.c:'',aud=q.a||'',sort=q.s||'new';
   var F=L.filter(function(p){if(cat&&p.cat!==cat)return false;if(aud&&p.aud!==aud&&p.aud!=='all')return false;
@@ -156,7 +157,7 @@ function home(){
    meta(ART.catName(cat,D.lang),ART.catDesc(cat,D.lang));if(HEAD)HEAD.hidden=true;
    out='<p class="ax-crumb"><a href="'+location.pathname+'">← '+e(T.back)+'</a></p>'+
     '<header class="ax-banner" style="'+cs(cat)+'"><span class="ax-bic" aria-hidden="true">'+ART.catIcon(cat)+'</span><div><h1>'+e(ART.catName(cat,D.lang))+'</h1><p>'+e(ART.catDesc(cat,D.lang))+'</p><span class="ax-bn">'+e(f(T.n_art,{n:cnt[cat]||0}))+'</span></div></header>'+
-    search+filters+(grid(F)||'<div class="ax-empty"><span aria-hidden="true">'+ART.catIcon(cat)+'</span><p>'+e(T.none_cat)+'</p></div>')+
+    search+filters+(grid(F)||'<div class="ax-empty"><span aria-hidden="true">'+ART.catIcon(cat)+'</span><p>'+e(cnt[cat]?T.none_q:T.none_cat)+'</p></div>')+
     '<h2 class="ax-h2">'+e(T.other_cats)+'</h2><div class="ax-rail">'+CK.filter(function(c){return c!==cat}).map(function(c){return'<a class="ax-mini" style="'+cs(c)+'" href="?c='+c+'"><span aria-hidden="true">'+ART.catIcon(c)+'</span><b>'+e(ART.catName(c,D.lang))+'</b><small>'+(cnt[c]?e(f(T.n_art,{n:cnt[c]})):e(T.soon))+'</small></a>'}).join('')+'</div>';
   }else if(words.length||aud){
    meta('',DESC0);
@@ -191,6 +192,7 @@ function article(slug){
  if(HEAD)HEAD.hidden=true;
  R.innerHTML='<div class="ax-skel"><div></div><div></div><div></div></div>';
  rpc('art_public_get',{p_slug:slug}).then(function(p){
+  if(qs().p!==slug)return; /* the reader has already gone to another page */
   if(!p){R.innerHTML='<div class="ax-empty"><span aria-hidden="true">🔎</span><p>'+e(T.notfound)+'</p><p><a class="ax-btn" href="'+location.pathname+'">'+e(T.back)+'</a></p></div>';return}
   meta(p.title,p.summary||BLOG.plain(p.body).slice(0,160));
   var v=myVote(p.id),pc=useful(p),url=D.site+'?p='+encodeURIComponent(p.slug);
@@ -231,7 +233,7 @@ function article(slug){
   load().then(function(L){var rel=L.filter(function(x){return x.cat===p.cat&&x.id!==p.id}).slice(0,3);
    if(rel.length){var box=document.getElementById('axRel');box.innerHTML='<h2 class="ax-h2">'+e(T.related)+'</h2><div class="ax-grid">'+rel.map(card).join('')+'</div>';
     box.querySelectorAll('a[href^="?"]').forEach(function(a){a.addEventListener('click',function(ev){if(ev.ctrlKey||ev.metaKey)return;ev.preventDefault();history.pushState(null,'',a.getAttribute('href'));route();window.scrollTo(0,0)})})}}).catch(function(){});
- }).catch(function(){R.innerHTML='<div class="ax-empty"><span aria-hidden="true">📡</span><p>'+e(T.offline)+'</p></div>'})}
+ }).catch(function(){if(qs().p===slug)R.innerHTML='<div class="ax-empty"><span aria-hidden="true">📡</span><p>'+e(T.offline)+'</p></div>'})}
 
 function route(){var q=qs();if(q.p)article(q.p);else home()}
 window.addEventListener('popstate',route);

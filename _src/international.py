@@ -41,7 +41,7 @@ DIRS = [  # (colour, title, three points)
  ("#16a34a", L("Baylanıslar", "Connections", "Aloqalar", "Связи"),
   [L("Shet eldegi sherik mektep", "A partner school abroad", "Xorijdagi hamkor maktab", "Школа-партнёр за рубежом"), L("Almasıw programmaları", "Exchange programmes", "Almashinuv dasturlari", "Программы обмена"), L("Jazǵı mektepler", "Summer schools", "Yozgi maktablar", "Летние школы")]),
  ("#7c3aed", L("Kóriniw", "Visibility", "Ko‘rinish", "Видимость"),
-  [L("Hár ay jańalıqlar", "News every month", "Har oy yangiliklar", "Новости каждый месяц"), L("Inglis tilinde LinkedIn betı", "LinkedIn page in English", "Ingliz tilida LinkedIn sahifasi", "Страница в LinkedIn на английском"), L("Google profili", "Google Business Profile", "Google profili", "Профиль в Google")]),
+  [L("Hár ay jańalıqlar", "News every month", "Har oy yangiliklar", "Новости каждый месяц"), L("Inglis tilinde LinkedIn beti", "LinkedIn page in English", "Ingliz tilida LinkedIn sahifasi", "Страница в LinkedIn на английском"), L("Google profili", "Google Business Profile", "Google profili", "Профиль в Google")]),
 ]
 PHASES = [  # (months, title, points)
  (L("Dekabr – fevral", "December – February", "Dekabr – fevral", "Декабрь – февраль"), L("Tiykar", "Foundations", "Poydevor", "Основа"),

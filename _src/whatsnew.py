@@ -855,9 +855,14 @@ def home_band(lang, href_all):
             f'<script id="wncfg" type="application/json">{_cfg(i)}</script>' + JS)
 
 
+def _today():
+    """Today in Tashkent: the nightly build runs at 00:05 there, when GitHub's clock (UTC) still says yesterday."""
+    return (_dt.datetime.now(_dt.timezone.utc) + _dt.timedelta(hours=5)).date()
+
+
 def digest(i, its):
     """Weekly summary text for Telegram: the last 7 days."""
-    today = _dt.date.today()
+    today = _today()
     wk = [x for x in its if (today - _dt.date.fromisoformat(x["d"])).days < 7]
     if not wk:
         return ""
@@ -885,7 +890,7 @@ def body(i, lang, tg):
     acnt = {c: sum(1 for x in its if c in x["a"]) for c in "pst"}
     up = "../" * (1 + (lang != "kaa"))  # whatsnew/ (+ language folder) -> root
     base = "../"
-    today = _dt.date.today().isoformat()
+    today = _today().isoformat()
     last30 = sum(1 for x in its if (_dt.date.fromisoformat(today) - _dt.date.fromisoformat(x["d"])).days <= 30)
     months = {}
     for x in its:
@@ -921,10 +926,13 @@ def feed(i):
     lang = LANGS[i]; e = _html.escape; base = SITE + LP[i]
     its = items(i)[:40]
     upd = (its[0]["d"] if its else "2026-01-01") + "T00:00:00+05:00"
-    ents = ""
+    ents, ids = "", {}
     for x in its:
         link = base if x["href"] == "#search" else _full(base, x["href"])
-        ents += (f'<entry><title>{e(x["t"])}</title><link href="{e(link)}"/><id>{e(link)}#{x["d"]}-{x["k"]}</id>'
+        eid = f'{link}#{x["d"]}-{x["k"]}'
+        ids[eid] = ids.get(eid, 0) + 1   # two updates of one page on one day need different ids, or readers show only one
+        eid += f'-{ids[eid]}' if ids[eid] > 1 else ""
+        ents += (f'<entry><title>{e(x["t"])}</title><link href="{e(link)}"/><id>{e(eid)}</id>'
                  f'<updated>{x["d"]}T00:00:00+05:00</updated><category term="{x["k"]}" label="{e(KIND[x["k"]]["t"][i])}"/><summary>{e(x["p"])}</summary></entry>\n')
     return (f'<?xml version="1.0" encoding="utf-8"?>\n<feed xmlns="http://www.w3.org/2005/Atom" xml:lang="{lang}">\n'
             f'<title>{e(NAME[i])} — kegeyliqm.uz</title><subtitle>{e(DESC[i])}</subtitle>'

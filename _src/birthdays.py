@@ -157,12 +157,12 @@ function isAdm(){if(adm)return adm;var b=bearer();adm=b?rpc('bday_wish_can_hide'
 function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
 function when(s){var d=new Date(s);return d.toLocaleTimeString([], {hour:'2-digit',minute:'2-digit',hour12:false})}
 function item(w,L){var li=el('li','kqw-i');li.appendChild(el('b',null,w.name));li.appendChild(el('span','kqw-t',when(w.created_at)));li.appendChild(el('p',null,w.body));
- isAdm().then(function(a){if(!a)return;var x=el('button','kqw-x','✕');x.type='button';x.title=T.del;x.onclick=function(){rpc('bday_wish_hide',{p_id:w.id},bearer()).then(function(){li.remove();cnt(L)})};li.appendChild(x)});return li}
+ isAdm().then(function(a){if(!a)return;var x=el('button','kqw-x','✕');x.type='button';x.title=T.del;x.setAttribute('aria-label',T.del);x.onclick=function(){rpc('bday_wish_hide',{p_id:w.id},bearer()).then(function(){li.remove();cnt(L)})};li.appendChild(x)});return li}
 function cnt(L){var z=L.closest('.kqw-zone'),n=L.children.length;z.querySelector('.kqw-n').textContent=n?' · '+n:'';z.querySelector('.kqw-empty').hidden=n>0}
 window.KQW={mount:function(z){if(!z||z.dataset.on)return;z.dataset.on=1;z.hidden=false;var k=z.dataset.wk,t=z.dataset.wt;
  var h=el('h3','kqw-h','💬 '+T.h);h.appendChild(el('span','kqw-n',''));h.appendChild(el('small','kqw-for',T['for'].replace('{n}',z.dataset.wn)));z.appendChild(h);
  var f=el('form','kqw-f'),nm=el('input'),tx=el('textarea'),bt=el('button','kqw-send',T.send),ms=el('p','kqw-m');
- nm.placeholder=T.name;nm.maxLength=40;nm.value=st('kq-wish-name')||'';nm.autocomplete='name';tx.placeholder=T.body;tx.maxLength=400;tx.rows=2;bt.type='submit';ms.setAttribute('role','status');
+ nm.placeholder=T.name;nm.setAttribute('aria-label',T.name);nm.maxLength=40;nm.value=st('kq-wish-name')||'';nm.autocomplete='name';tx.placeholder=T.body;tx.setAttribute('aria-label',T.body);tx.maxLength=400;tx.rows=2;bt.type='submit';ms.setAttribute('role','status');
  f.appendChild(nm);f.appendChild(tx);f.appendChild(bt);f.appendChild(ms);z.appendChild(f);
  var L=el('ul','kqw-l'),E=el('p','kqw-empty',T.empty);z.appendChild(E);z.appendChild(L);
  rpc('bday_wishes_list',{p_kind:k,p_target:t}).then(function(a){(a||[]).forEach(function(w){L.appendChild(item(w,L))});cnt(L)}).catch(function(){cnt(L)});

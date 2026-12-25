@@ -167,7 +167,7 @@ T = {
           "STEM laboratoriyasida loyiha qil, NASA Space Apps Challenge hakatoniga jamoa bilan qatnash, sertifikatlar ol (IELTS, SAT, milliy sertifikatlar).",
           "Сделай проект в STEM-лаборатории, участвуй в NASA Space Apps Challenge командой, получи сертификаты (IELTS, SAT, национальные)."),
  "r3": L("11-klass: tańlaw", "Grade 11: choose", "11-sinf: tanlash", "11 класс: выбор"),
- "r3p": L("Baǵdardı tańla, DTM ballıńdı esapla yamasa shet el grantlarına hújjet tapsır. Mektep máslahátshisi járdem beredi.",
+ "r3p": L("Baǵdardı tańla, DTM ballıńdı esapla yamasa shet el grantlarına hújjet tapsır. Mektep másláhátshisi járdem beredi.",
           "Pick your programme, work out your DTM score or apply for scholarships abroad. The school counsellor will help.",
           "Yo‘nalishni tanla, DTM balingni hisobla yoki xorijiy grantlarga hujjat topshir. Maktab maslahatchisi yordam beradi.",
           "Выбери направление, посчитай балл DTM или подавай на зарубежные гранты. Школьный консультант поможет."),
@@ -179,7 +179,7 @@ T = {
  "l_dtm": L("DTM kalkulyatorı", "DTM calculator", "DTM kalkulyatori", "Калькулятор DTM"), "l_sch": L("Shet el grantları", "Scholarships abroad", "Xorijiy grantlar", "Зарубежные гранты"),
  "l_gpa": L("GPA kalkulyatorı", "GPA calculator", "GPA kalkulyatori", "Калькулятор GPA"), "l_cert": L("Sertifikatlar", "Certificates", "Sertifikatlar", "Сертификаты"),
  "l_oly": L("Olimpiadalar", "Olympiads", "Olimpiadalar", "Олимпиады"),
- "l_lab": L("STEM laboratoriya", "STEM lab", "STEM laboratoriya", "STEM-лаборатория"), "l_csl": L("Máslahátshi", "Counsellor", "Maslahatchi", "Консультант"),
+ "l_lab": L("STEM laboratoriya", "STEM lab", "STEM laboratoriya", "STEM-лаборатория"), "l_csl": L("Másláhátshi", "Counsellor", "Maslahatchi", "Консультант"),
  "learn_h": L("Házirden úyreniwdi basla", "Start learning now", "Hozirdan o‘rganishni boshla", "Начни учиться уже сейчас"),
  "nojs": L("Bul bet JavaScript penen isleydi.", "This page needs JavaScript.", "Bu sahifa JavaScript bilan ishlaydi.", "Для этой страницы нужен JavaScript."),
 }

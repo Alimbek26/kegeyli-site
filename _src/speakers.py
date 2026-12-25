@@ -19,7 +19,7 @@ SPEAKERS = {
   "org": L("Vengriya Elshixanası, Tashkent", "Embassy of Hungary, Tashkent", "Vengriya elchixonasi, Toshkent", "Посольство Венгрии, Ташкент"),
   "facts": [
    L("2023-jıl sentyabrden beri Vengriyanıń Ózbekstandaǵı Elshisi", "Ambassador of Hungary to Uzbekistan since September 2023",
-     "2023-yil sentyabrdan beri Vengriyaning O‘zbekistondagi elchisi", "Посол Венгрии в Узбекистане с сентября 2023 года"),
+     "2023-yil sentabrdan beri Vengriyaning O‘zbekistondagi elchisi", "Посол Венгрии в Узбекистане с сентября 2023 года"),
    L("Túrkmenstanda da Vengriya Elshisi", "Also Hungary’s Ambassador to Turkmenistan", "Turkmanistonda ham Vengriya elchisi", "Также посол Венгрии в Туркменистане"),
    L("Vengriya Elshixanası Tashkentte 2016-jılı ashılǵan", "The Embassy of Hungary in Tashkent opened in 2016", "Vengriya elchixonasi Toshkentda 2016-yilda ochilgan", "Посольство Венгрии в Ташкенте открылось в 2016 году"),
   ],
@@ -27,8 +27,9 @@ SPEAKERS = {
    "slug": "hungary-ambassador",
    "title": L("Vengriyada oqıw: Elshi menen ushırasıw", "Studying in Hungary: meeting with the Ambassador", "Vengriyada o‘qish: elchi bilan uchrashuv", "Учёба в Венгрии: встреча с послом"),
    "when": L("10-dekabr 2026, 14:00–15:00", "10 December 2026, 14:00–15:00", "10-dekabr 2026, 14:00–15:00", "10 декабря 2026, 14:00–15:00"),
-   "where": L("Mektep konferenc-zalı, 2-qabat · Elshi onlayn qosıladı", "School conference hall, 2nd floor · the Ambassador joins online",
-              "Maktab konferens-zali, 2-qavat · Elchi onlayn ulanadi", "Конференц-зал школы, 2-й этаж · посол подключится онлайн"),
+   "where": L("Mektep konferenc-zalı, 2-qabat · Elshi onlayn qosıldı", "School conference hall, 2nd floor · the Ambassador joined online",
+              "Maktab konferens-zali, 2-qavat · Elchi onlayn ulandi", "Конференц-зал школы, 2-й этаж · посол подключился онлайн"),
+   "past": True,   # the event is over: the button says "Event page", not "Sign up"
    "about": L("Vengriyada studentlik turmısı, Stipendium Hungaricum granti hám nege Vengriya oqıw ushın jaqsı el ekeni haqqında.",
               "Student life in Hungary, the Stipendium Hungaricum scholarship and why Hungary is a good country to study in.",
               "Vengriyadagi talabalik hayoti, Stipendium Hungaricum granti va nega Vengriya o‘qish uchun yaxshi davlat ekani haqida.",
@@ -45,6 +46,7 @@ T = {
  "facts_h": L("Qısqasha", "In brief", "Qisqacha", "Коротко"),
  "talks_h": L("Kegeyli QM-daǵı ilajları", "Events at Kegeyli QM", "Kegeyli QMdagi tadbirlari", "Мероприятия в Kegeyli QM"),
  "signup": L("Ilajǵa jazılıw", "Sign up for the event", "Tadbirga yozilish", "Записаться"),
+ "ev_page": L("Ilaj beti", "Event page", "Tadbir sahifasi", "Страница мероприятия"),
  "guide": L("Stipendium Hungaricum qollanbası", "Stipendium Hungaricum guide", "Stipendium Hungaricum qo‘llanmasi", "Гид по Stipendium Hungaricum"),
  "all": L("Barlıq ilajlar", "All events", "Barcha tadbirlar", "Все мероприятия"),
  "src": L("Derekler", "Sources", "Manbalar", "Источники"),
@@ -65,7 +67,7 @@ def body(sub, i, href):
     talks = "".join(
         f'<article class="sp-talk"><h3>{E(t["title"][i])}</h3>'
         f'<p class="sp-meta"><span>📅 {E(t["when"][i])}</span><span>📍 {E(t["where"][i])}</span></p><p>{E(t["about"][i])}</p>'
-        f'<div class="sp-acts"><a class="btn p" href="{href(EVENTS)}#e/{t["slug"]}">{E(T["signup"][i])} →</a>'
+        f'<div class="sp-acts"><a class="btn p" href="{href(EVENTS)}#e/{t["slug"]}">{E(T["ev_page" if t.get("past") else "signup"][i])} →</a>'
         + (f'<a class="btn s" href="{href(t["guide"])}">{E(T["guide"][i])}</a>' if t.get("guide") else "")
         + '</div></article>' for t in s["talks"])
     src = "".join(f'<li><a href="{E(u)}" target="_blank" rel="noopener">{E(n)}</a></li>' for n, u in s["sources"])

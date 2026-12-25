@@ -59,7 +59,7 @@ const caKind = (r) => Object.keys(CA_TYPES).find(k => k !== 'other' && CA_TYPES[
     x.setUTCFullYear(x.getUTCFullYear() + p.years); x.setUTCDate(x.getUTCDate() - 1);
     f.valid_to.value = x.toISOString().slice(0, 10);
   };
-  f.ctype.addEventListener('change', () => preset(true));
+  f.ctype.addEventListener('change', () => { if (!CA_TYPES[f.ctype.value].years) f.valid_to.value = ''; preset(true); });   // SAT has no end date: do not keep the one worked out for the type chosen before
   f.valid_from.addEventListener('change', () => { if (!CA_ROW) validTo(); });
   f.file.addEventListener('change', () => { const x = f.file.files[0]; $('caFileName').textContent = x ? x.name : t('ca_pick'); $('caDrop').classList.toggle('on', !!x); });
   $('caCancel').onclick = () => d.close();
@@ -85,7 +85,8 @@ const caKind = (r) => Object.keys(CA_TYPES).find(k => k !== 'other' && CA_TYPES[
     const file = f.file.files[0];
     if (file && file.size > 20 * 1024 * 1024) return err(t('file_too_big', { x: file.name }));
     const p = CA_TYPES[f.ctype.value], val = (n) => f[n].value.trim() || null;
-    const row = { student_id: CA_S.id, cert_type: f.ctype.value === 'other' ? val('cert_type') : p.type, scope: p.scope,
+    const row = { student_id: CA_S.id, cert_type: f.ctype.value === 'other' ? val('cert_type') : p.type,
+      scope: f.ctype.value === 'other' && CA_ROW && caKind(CA_ROW) === 'other' ? CA_ROW.scope || p.scope : p.scope,   // an international record with another type name stays international
       subject: val('subject'), level: val('level'), result: val('result'), cert_number: val('cert_number'),
       issued_by: val('issued_by'), valid_from: val('valid_from'), valid_to: val('valid_to'), note: val('note') };
     $('caSave').disabled = true; $('caErr').hidden = true;

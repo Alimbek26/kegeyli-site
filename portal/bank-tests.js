@@ -7,7 +7,7 @@ const clsKey = (v) => stNorm(v).replace(/[^a-z0-9а-я]/g, '');
 const XL = { q: '', cls: '', arch: false };
 async function viewTests() {
   const id = +(location.hash.split('/')[1] || 0); if (id) return /\/scan$/.test(location.hash) ? viewScan(id) : viewTest(id);
-  const R = await rpc('qx_list');
+  const R = await rpc('qx_list'); if (location.hash !== '#tests') return;   // another page was opened while this one was loading
   $('acts').innerHTML = `<button type="button" class="btn" id="xNew">${icon('plus', 16)} ${esc(t('qb_x_new'))}</button>`; $('xNew').onclick = () => newTest().catch(e => toast(errText(e), 'err'));
   if (!R.length) { $('view').innerHTML = `<div class="card">${emptyState('quiz', t('qb_x_none'))}<p class="qb-center muted">${esc(t('qb_x_none_p'))}</p></div>`; hydrateIcons($('view')); return; }
   const cls = [...new Set(R.flatMap(x => (x.classes || '').split(', ').filter(Boolean)))].sort((a, b) => parseInt(a) - parseInt(b) || a.localeCompare(b)), nArch = R.filter(x => x.archived).length;
@@ -77,7 +77,7 @@ async function newTest() {
   const blk = () => { const box = d.querySelector('#xBlk'); ['b1', 'b2'].forEach(k => { if (!XF.parts.includes(k)) XF[k] = ''; });
     box.innerHTML = ['b1', 'b2'].filter(k => XF.parts.includes(k)).map(k => `<label>${esc(t('qb_x_bsubj_' + k))}<select data-bs="${k}"><option value="">${esc(t('qb_x_bown'))}</option>${BLK.map(s => `<option value="${s}"${XF[k] === s ? ' selected' : ''}>${esc(sName(s))}</option>`).join('')}</select></label>`).join('');
     box.querySelectorAll('[data-bs]').forEach(x => { x.onchange = () => { XF[x.dataset.bs] = x.value; look(); }; }); };
-  d.querySelectorAll('[data-c]').forEach(b => { b.onclick = () => tog(XF.classes, +b.dataset.c, b); }); d.querySelectorAll('[data-p]').forEach(b => { b.onclick = () => { tog(XF.parts, b.dataset.p, b); blk(); }; });
+  d.querySelectorAll('[data-c]').forEach(b => { b.onclick = () => tog(XF.classes, +b.dataset.c, b); }); d.querySelectorAll('[data-p]').forEach(b => { b.onclick = () => { const k = b.dataset.p; if (k in XF) XF[k] = ''; tog(XF.parts, k, b); blk(); }; });   // the block's subject goes before the check runs
   E.lg.onchange = look; E.vr.onchange = look; E.cm.onchange = look;
   // one student (or a few) instead of whole classes: the classes of the chosen students go to the database too
   const stIds = () => XF.who === 'students' ? XF.students.map(x => x.id) : null;
@@ -98,6 +98,7 @@ async function newTest() {
       const ALLC = c.data || [], r = await fetchAll(() => sb.from('students').select('id, full_name, current_class_id').in('current_class_id', ALLC.map(x => x.id)).eq('status', 'studying').order('full_name')); if (r.error) throw r.error;
       ALLST = (r.data || []).map(x => { const k = ALLC.find(c => c.id === x.current_class_id) || {}; return { id: x.id, name: x.full_name || '—', cls: x.current_class_id, cn: k.name || '', g: k.grade || 0, key: stNorm(x.full_name), ck: clsKey(k.name) }; }); } catch (x) { toast(errText(x), 'err'); return; } }
     if (!ALLSF) { const r = await sb.rpc('qx_staff'); ALLSF = r.error ? Object.assign([], { off: true }) : (r.data || []).map(x => ({ k: 'staff', id: x.id, name: x.full_name, job: x.job || '', key: stNorm(x.full_name) })); }
+    if (XF.who !== 'students') return;   // back to whole classes while the list was loading
     d.querySelector('#xStQ').placeholder = t(ALLSF.off ? 'qb_x_st_q' : 'qb_x_st_q2');
     d.querySelector('#xStQ').focus(); stDraw(); }; });
   d.querySelector('#xStQ').oninput = (e) => { const q = stNorm(e.target.value), box = d.querySelector('#xStR'), words = q.split(' ').filter(Boolean), ck = clsKey(q), free = (x) => !XF.students.some(y => y.id === x.id);
@@ -133,7 +134,7 @@ async function solLine(id) {
 }
 async function viewTest(id) {
   const D = await rpc('qx_get', { p_id: id }); if (!D || !D.exam) { location.hash = '#tests'; return; }
-  const got = (await rpc('qx_results_list', { p_exam: id })).length;
+  const got = (await rpc('qx_results_list', { p_exam: id })).length; if (location.hash !== '#tests/' + id) return;
   const e = D.exam, B = D.booklets || [], S = D.sheets || []; D.booklets = B; D.sheets = S.filter(s => s.booklet);   // D is what gets printed: without students who have nothing to sit
   const N = D.sheets.length, own = S.filter(s => Object.keys(s.certs || {}).length), odd = B.some(b => b.parts && b.parts.length < e.parts.length);
   const item = (ic, h, p, k, extra = '') => `<div class="qb-row"><span class="qb-xi">${icon(ic, 20)}</span><span><b>${h}</b><small class="muted">${p}</small></span>${extra}<button type="button" class="btn sm" data-open="${k}">${esc(t('qb_x_open'))}</button></div>`;

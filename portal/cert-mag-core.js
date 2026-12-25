@@ -213,7 +213,7 @@ ${note(`Maǵlıwmatlar mektep portalınan ${today.slice(0, 4)}-jıl ${+today.sli
       const im = cs.indexOf(mx), rest = N - cs.reduce((a, b) => a + b, 0), days = [...groupBy(R.filter(r => r.a.slice(0, 7) >= mk[0]), r => r.a)].sort((a, b) => b[1].length - a[1].length || b[0].localeCompare(a[0])).slice(0, 4);
       const subj = (l) => { const q = [...groupBy(l, r => r.sub.replace(' (CEFR)', ''))].sort((a, b) => b[1].length - a[1].length).map(x => (/^(IELTS|SAT)$/.test(x[0]) ? x[0] : x[0][0].toLowerCase() + x[0].slice(1))); return q.slice(0, 3).join(', ') + (q.length > 3 ? ' h.t.b.' : ''); };
       const mi = (m) => +m.slice(5) - 1;
-      page(head(strong ? 'Sońǵı úsh ay — eń ónimli dáwir' : 'Sertifikatlar aylar boyınsha', `${cap(MONL[mi(mk[11])])}, ${MONL[mi(mk[12])]} hám ${MONIN[mi(mk[13])]} ${l3} sertifikat alındı. Bir ayda eń kóp nátiyje ${mk[im].slice(0, 4)}-jıl ${MONL[mi(mk[im])]} ayında boldı: ${mx}.`)
+      if (im >= 0) page(head(strong ?'Sońǵı úsh ay — eń ónimli dáwir' : 'Sertifikatlar aylar boyınsha', `${cap(MONL[mi(mk[11])])}, ${MONL[mi(mk[12])]} hám ${MONIN[mi(mk[13])]} ${l3} sertifikat alındı. Bir ayda eń kóp nátiyje ${mk[im].slice(0, 4)}-jıl ${MONL[mi(mk[im])]} ayında boldı: ${mx}.`)
         + `<svg class="ch" style="margin-top:4mm" viewBox="0 0 174 ${(base + 12).toFixed(0)}">${g}</svg><div class="ses"><h2>Eń kóp sertifikat bergen kúnler</h2>${days.map(([d, l]) => `<div><b>${l.length}</b><span>${day(d)} ${d.slice(0, 4)}<br>${esc(subj(l))}</span></div>`).join('')}</div>`
         + note(`Sertifikat berilgen sáne boyınsha.${rest ? ` Bunnan burın alınǵan yamasa sánesi kórsetilmegen ${rest} sertifikat grafikke kirmedi.` : ''}`));
     }

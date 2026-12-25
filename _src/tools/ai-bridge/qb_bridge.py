@@ -33,8 +33,8 @@ bridge_config.json (next to this file) holds this computer's password: keep it p
 """
 import hashlib, json, os, platform, re, secrets, shutil, sys, threading, time, urllib.error, urllib.request
 
-VERSION = "2.9"
-WHATS_NEW = "Difficulty: this computer can rate how hard each question is (easy / medium / hard) for the DTM test builder."   # shown in the portal's Update dialog
+VERSION = "2.10"
+WHATS_NEW = "Repair: after Pause and Resume this computer solves the jobs it gets back (before, it could stop on them until a restart)."   # shown in the portal's Update dialog
 UPDATE_URL = os.environ.get("BRIDGE_UPDATE_URL_FOR_TESTS") or "https://raw.githubusercontent.com/Alimbek26/kegeyli-site/main/_src/tools/ai-bridge/qb_bridge.py"   # the ONLY place updates come from
 TICK = float(os.environ.get("BRIDGE_TICK", "20"))   # seconds between talks with the portal (tests use less)
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -323,7 +323,7 @@ def solve(job, name, k=0):
     finally:
         LIVE.pop(k, None)
     text = "".join(parts)
-    m = re.findall(r"ANSWER:\s*\**\s*([A-H])", text.upper())
+    m = re.findall(r"ANSWER:\s*\**\s*\(?([A-H])(?![A-Z])", text.upper())   # "ANSWER: CANNOT ..." is no answer (same rule as pickAnswer in ai-worker.js)
     pick = LETTERS.index(m[-1]) if m and LETTERS.index(m[-1]) < len(job["options"]) else None
     return {"p_job_id": job["job_id"], "p_answer": pick, "p_reply": text,
             "p_seconds": round(time.time() - t0, 1), "p_tokens": res.get("eval_count", 0)}
@@ -418,6 +418,17 @@ def chat(body):
         return json.loads(r.read())
 
 
+def put_job(name, j):
+    """Save a taken job in inbox/: whole or not at all, so a worker never reads half a file. The portal may hand out a job again
+    that it took back before (pause, then resume): it counts as new, or it would be stopped at once for ever."""
+    tmp = os.path.join(INBOX, name + ".tmp")
+    with open(tmp, "w", encoding="utf-8") as f:
+        json.dump(j, f, ensure_ascii=False)
+    with lock:
+        drop.discard(name)
+        os.replace(tmp, os.path.join(INBOX, name))
+
+
 def next_job():
     with lock:
         for n in sorted(os.listdir(INBOX)):
@@ -434,7 +445,13 @@ def worker(k):
         n = next_job()
         if not n:
             time.sleep(3); continue
-        job = json.load(open(os.path.join(INBOX, n), encoding="utf-8"))
+        try:
+            with open(os.path.join(INBOX, n), encoding="utf-8") as f:
+                job = json.load(f)
+        except (OSError, ValueError):                   # taken back a moment ago, or a broken file: this worker must go on
+            with lock:
+                busy.discard(n)
+            time.sleep(3); continue
         while not ollama_up():                          # never fail jobs because Ollama is closed
             log(f"[w{k}] Ollama is not running, waiting...")
             time.sleep(15)
@@ -583,7 +600,7 @@ def claim_tags(n):
     except urllib.error.HTTPError:
         return []
     for j in tags:
-        json.dump(j, open(os.path.join(INBOX, f"tag_{j['job_id']:09d}.json"), "w", encoding="utf-8"), ensure_ascii=False)
+        put_job(f"tag_{j['job_id']:09d}.json", j)
     if tags:
         log(f"took {len(tags)} topic-tagging jobs")
     return tags
@@ -596,7 +613,7 @@ def claim_rates(n):
     except urllib.error.HTTPError:
         return []
     for j in rates:
-        json.dump(j, open(os.path.join(INBOX, f"rate_{j['job_id']:09d}.json"), "w", encoding="utf-8"), ensure_ascii=False)
+        put_job(f"rate_{j['job_id']:09d}.json", j)
     if rates:
         log(f"took {len(rates)} difficulty-rating jobs")
     return rates
@@ -613,7 +630,7 @@ FINISH = {"tag": "qb_tag_finish", "rate": "qb_rate_finish"}   # inbox file prefi
 def claim_checks(n):
     jobs = rpc("qb_ai_claim", {"p_token": CFG["token"], "p_n": n, "p_lease_hours": int(setting("lease_hours") or 6)}) or []
     for j in jobs:
-        json.dump(j, open(os.path.join(INBOX, f"job_{j['job_id']:09d}.json"), "w", encoding="utf-8"), ensure_ascii=False)
+        put_job(f"job_{j['job_id']:09d}.json", j)
     if jobs:
         log(f"took {len(jobs)} new jobs")
     return jobs

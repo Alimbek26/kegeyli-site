@@ -192,6 +192,7 @@ $('fYear').addEventListener('change', async () => {
     const ids = classesOf(y).map(c => c.id);
     if (ids.length) {
       const { data, error } = await fetchAll(() => sb.from('enrollments').select('student_id, class_id').in('class_id', ids).order('id'));
+      if ($('fYear').value !== y) return;   // another year was chosen meanwhile
       if (error) return toast(niceError(error), 'err');
       YEAR_ROWS = {};
       data.forEach(e => { YEAR_ROWS[e.student_id] = e.class_id; });
@@ -442,7 +443,7 @@ function openBulk(mode) {
     (cur ? classesOf(cur.id) : []).map(c => `<option value="${c.id}">${esc(c.name)}</option>`).join('');
   $('bStatusSel').innerHTML = STUDENT_STATUSES.map(st => `<option value="${st}">${esc(t('sr_st_' + st))}</option>`).join('');
   $('bStatusSel').value = 'transferred';
-  $('bDate').value = new Date().toISOString().slice(0, 10);
+  $('bDate').value = localDay();
   $('bReason').value = '';
   $('bulkDlg').showModal();
 }
@@ -553,7 +554,7 @@ $('addBtn').addEventListener('click', () => {
 $('tplBtn').addEventListener('click', () => {
   const cur = currentYear(), first = cur ? classesOf(cur.id)[0]?.name : '5-A';
   downloadCsv('students-template.csv', [IMPORT_COLS.map(c => t(COL_LABEL[c])),
-    ['Familiyası Atı', first || '5-A', String(new Date().getFullYear()), new Date().toISOString().slice(0, 10), '01.09.2015', '+998 90 000 00 00', '', '', '', '', '']]);
+    ['Familiyası Atı', first || '5-A', String(new Date().getFullYear()), localDay(), '01.09.2015', '+998 90 000 00 00', '', '', '', '', '']]);
 });
 $('impFile').addEventListener('change', async () => {
   const f = $('impFile').files[0];
@@ -644,7 +645,7 @@ $('addOneBtn').addEventListener('click', () => {
   f.class_name.innerHTML = `<option value="">—</option>` + cls.map(c => `<option value="${esc(c.name)}">${esc(c.name)}</option>`).join('');
   if (keep && cls.some(c => c.name === keep)) f.class_name.value = keep;
   else if ($('fClass') && $('fClass').value) { const c = CLASSES_ALL.find(x => String(x.id) === $('fClass').value); if (c) f.class_name.value = c.name; }
-  f.full_name.value = ''; f.admission_year.value = new Date().getFullYear(); f.admitted_on.value = new Date().toISOString().slice(0, 10);
+  f.full_name.value = ''; f.admission_year.value = new Date().getFullYear(); f.admitted_on.value = localDay();
   ['oneWarn', 'oneErr', 'oneDone'].forEach(id => { $(id).hidden = true; }); ONE_DUP_OK = false;
   $('dlgOne').showModal(); f.full_name.focus();
 });

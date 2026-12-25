@@ -1,6 +1,10 @@
 # Translations of Telegram archive posts (news/archive/), read by load_tr() in _src/tgnews.py. Newest first.
 # One block per post:
-#
+#   @@<post number> <tag>      tag: event, result, project or announce (the number is in the post's Telegram link)
+#   K: E: U: R:                title in Karakalpak, English, Uzbek, Russian (all four are needed)
+#   k: e: u: r:                text in the same languages, on ONE line; " | " starts a new paragraph.
+#                              A text that is left out falls back to the original post, so skip the language it was written in.
+# A post may be here only once. An empty line between blocks; lines that start with # are comments.
 
 @@8934 event
 K: UKR “School champions” joybarınıń 6-basqıshında mektebimiz inglis tili oqıtıwshıları qatnastı
@@ -6668,19 +6672,19 @@ r: К 32-летию принятия Конституции Республики
 
 @@5894 result
 K: Húrshida Ismailova (11-A) University of Cincinnati ǵa grant penen qabıl etildi
-E: Hurshida Ismailova (11-A) admitted to the University of Cincinnati with a grant
+E: Khurshida Ismailova (11-A) admitted to the University of Cincinnati with a grant
 U: Hurshida Ismailova (11-A) University of Cincinnati’ga grant asosida qabul qilindi
 R: Хуршида Исмаилова (11-А) поступила в University of Cincinnati на грант
-e: Hurshida Ismailova, a student of class 11-A, has been admitted with a grant to the University of Cincinnati, listed 360th among the world’s top 1000 universities. We wish her luck with her future plans!
+e: Khurshida Ismailova, a student of class 11-A, has been admitted with a grant to the University of Cincinnati, listed 360th among the world’s top 1000 universities. We wish her luck with her future plans!
 u: Maktabimizning 11-A sinf o‘quvchisi Hurshida Ismailova Top 1000 talikda 360-o‘rinda turgan University of Cincinnati universitetiga grant asosida o‘qishga qabul qilindi. Kelajakdagi rejalarida omad tilaymiz!
 r: Ученица 11-А класса нашей школы Хуршида Исмаилова принята на грант в University of Cincinnati, который занимает 360-е место в списке Top 1000. Желаем ей удачи в будущих планах!
 
 @@5892 result
 K: Húrshida Ismailova (11-A) University of Minnesota Twin Cities ǵa grant penen qabıl etildi
-E: Hurshida Ismailova (11-A) wins a grant place at the University of Minnesota Twin Cities
+E: Khurshida Ismailova (11-A) wins a grant place at the University of Minnesota Twin Cities
 U: Hurshida Ismailova (11-A) University of Minnesota Twin Cities’ga grantga qabul qilindi
 R: Хуршида Исмаилова (11-А) поступила в University of Minnesota Twin Cities на грант
-e: Hurshida Ismailova, a student of class 11-A, has been admitted with a grant to the University of Minnesota Twin Cities, listed 49th among the top 100 universities. We wish her luck with her future plans!
+e: Khurshida Ismailova, a student of class 11-A, has been admitted with a grant to the University of Minnesota Twin Cities, listed 49th among the top 100 universities. We wish her luck with her future plans!
 u: Maktabimizning 11-A sinf o‘quvchisi Hurshida Ismailova Top 100 talikda 49-o‘rinda turgan University of Minnesota Twin Cities universitetiga grant asosida o‘qishga qabul qilindi. Kelajakdagi rejalarida omad tilaymiz!
 r: Ученица 11-А класса нашей школы Хуршида Исмаилова принята на грант в University of Minnesota Twin Cities, который занимает 49-е место в списке Top 100. Желаем ей удачи в будущих планах!
 
@@ -7756,10 +7760,10 @@ r: Под председательством министра дошкольно
 
 @@5410 announce
 K: Shet elde grant penen oqıw: Xúrshida Ismailovanıń seminar-treningi
-E: Studying abroad on a grant: a seminar by Hurshida Ismailova (11-A)
+E: Studying abroad on a grant: a seminar by Khurshida Ismailova (11-A)
 U: Chet elda grant asosida o‘qish: Hurshida Ismailovaning seminar-treningi
 R: Учёба за рубежом по гранту: семинар Хуршиды Исмаиловой (11-А)
-e: Hurshida Ismailova, a student of class 11-A, is organising a training seminar for everyone who wants to apply to universities abroad. It will cover top universities, full grants and the documents needed. | H. Ismailova will lead it together with G. Qurbanbaeva, a student of QMU. Place: the assembly hall on the 3rd floor of our school, at 15:00.
+e: Khurshida Ismailova, a student of class 11-A, is organising a training seminar for everyone who wants to apply to universities abroad. It will cover top universities, full grants and the documents needed. | H. Ismailova will lead it together with G. Qurbanbaeva, a student of QMU. Place: the assembly hall on the 3rd floor of our school, at 15:00.
 u: 11-A sinf o‘quvchisi Hurshida Ismailova chet el universitetlariga hujjat topshirmoqchi bo‘lganlar uchun seminar-trening tashkil etmoqda. Unda top universitetlar, to‘liq grantlar va kerakli hujjatlar haqida batafsil ma’lumot beriladi. | Seminarni H.Ismailova va QMU talabasi G.Qurbanbaeva olib boradi. Manzil: maktabimizning 3-qavatidagi majlislar zali, soat 15:00.
 r: Ученица 11-А класса Хуршида Исмаилова организует семинар-тренинг для всех, кто хочет поступать в зарубежные вузы. Речь пойдёт о топовых университетах, полных грантах и необходимых документах. | Семинар ведут Х. Исмаилова и студентка QMU Г. Курбанбаева. Место: актовый зал школы на 3-м этаже, в 15:00.
 
@@ -7873,25 +7877,25 @@ K: 11-A klasstıń úsh oqıwshısı ózbek tilinen milliy sertifikat aldı
 E: Three 11-A students earn national certificates in Uzbek
 U: 11-A sinfning uch o‘quvchisi o‘zbek tilidan milliy sertifikat oldi
 R: Три ученицы 11-А класса получили национальный сертификат по узбекскому языку
-e: Three students of class 11-A have earned national certificates in Uzbek. Their points towards the DTM entrance test are given too: | Hurshida Ismailova: grade B, 160 points (English 93, Uzbek 67). | Gulzar Bazarbaeva: grade B, 159 points (English 93, Uzbek 66). | Aynura Turganbaeva: grade C+, 74 points (English 63, Uzbek 11). | The students had earlier achieved IELTS B2 in English.
+e: Three students of class 11-A have earned national certificates in Uzbek. Their points towards the DTM entrance test are given too: | Khurshida Ismailova: grade B, 160 points (English 93, Uzbek 67). | Gulzar Bazarbaeva: grade B, 159 points (English 93, Uzbek 66). | Aynura Turganbaeva: grade C+, 74 points (English 63, Uzbek 11). | The students had earlier achieved IELTS B2 in English.
 u: 11-A sinfning uch o‘quvchisi o‘zbek tili fanidan milliy sertifikatni qo‘lga kiritdi. DTM bo‘yicha to‘plab turgan ballari ham keltiriladi: | Hurshida Ismailova: B daraja, 160 ball (ingliz tili 93, o‘zbek tili 67). | Gulzar Bazarbaeva: B daraja, 159 ball (ingliz tili 93, o‘zbek tili 66). | Aynura Turg‘anbaeva: C+ daraja, 74 ball (ingliz tili 63, o‘zbek tili 11). | O‘quvchilarimiz avvalroq ingliz tilidan IELTS B2 darajasini olgan edi.
 r: Три ученицы 11-А класса получили национальный сертификат по узбекскому языку. Указаны и баллы, которые они уже набирают для DTM: | Хуршида Исмаилова: степень B, 160 баллов (английский 93, узбекский 67). | Гулзар Базарбаева: степень B, 159 баллов (английский 93, узбекский 66). | Айнура Турганбаева: степень C+, 74 балла (английский 63, узбекский 11). | Ранее ученицы получили уровень IELTS B2 по английскому языку.
 
 @@5352 result
 K: Húrshida Ismailova «Iowa State University»ge grant penen qabıllandı
-E: Hurshida Ismailova admitted to Iowa State University on a grant
+E: Khurshida Ismailova admitted to Iowa State University on a grant
 U: Hurshida Ismailova «Iowa State University»ga grant asosida qabul qilindi
 R: Хуршида Исмаилова принята в Iowa State University по гранту
-e: Hurshida Ismailova, a student of class 11-A, has been admitted on a grant to Iowa State University in the USA. It is the fourth university to accept her. We wish her success with her plans.
+e: Khurshida Ismailova, a student of class 11-A, has been admitted on a grant to Iowa State University in the USA. It is the fourth university to accept her. We wish her success with her plans.
 u: Maktabimizning 11-A sinf o‘quvchisi Hurshida Ismailova AQSHdagi «Iowa State University»ga grant asosida o‘qishga qabul qilindi. Bu Hurshida qabul qilingan 4-universitet. O‘quvchimizga kelgusi rejalarida omad tilaymiz.
 r: Ученица 11-А класса Хуршида Исмаилова принята по гранту в американский Iowa State University. Это уже 4-й университет, куда её приняли. Желаем удачи в дальнейших планах.
 
 @@5350 result
 K: Húrshida Ismailova AQShtıń «Cardwell university»ine grant penen qabıllandı
-E: Hurshida Ismailova admitted to “Cardwell university” in the USA on a grant
+E: Khurshida Ismailova admitted to “Cardwell university” in the USA on a grant
 U: Hurshida Ismailova AQSHning «Cardwell university»siga grant asosida qabul qilindi
 R: Хуршида Исмаилова принята в «Cardwell university» (США) по гранту
-e: Hurshida Ismailova, a student of class 11-A, has been admitted on a grant to “Cardwell university” in the USA. We warmly congratulate her and wish her success in her studies.
+e: Khurshida Ismailova, a student of class 11-A, has been admitted on a grant to “Cardwell university” in the USA. We warmly congratulate her and wish her success in her studies.
 u: Maktabimizning 11-A sinf o‘quvchisi Hurshida Ismailova AQSH universitetlaridan biri «Cardwell university»ga grant asosida o‘qishga qabul qilindi. Uni chin yurakdan tabriklaymiz va o‘qishlarida muvaffaqiyat tilaymiz.
 r: Ученица 11-А класса Хуршида Исмаилова принята по гранту в один из университетов США — «Cardwell university». Сердечно поздравляем её и желаем успехов в учёбе.
 
@@ -8025,10 +8029,10 @@ r: В нашей школе прошли «Игры дружбы» по воле
 
 @@5290 result
 K: Húrshida Ismailova «Colorado State University»ge grant penen qabıllandı
-E: Hurshida Ismailova admitted to Colorado State University on a grant
+E: Khurshida Ismailova admitted to Colorado State University on a grant
 U: Hurshida Ismailova «Colorado State University»ga grant asosida qabul qilindi
 R: Хуршида Исмаилова принята в Colorado State University по гранту
-e: Hurshida Ismailova, a student of class 11-A, has been admitted on a grant to Colorado State University in the USA. We warmly congratulate her and wish her success in her studies.
+e: Khurshida Ismailova, a student of class 11-A, has been admitted on a grant to Colorado State University in the USA. We warmly congratulate her and wish her success in her studies.
 u: Maktabimizning 11-A sinf o‘quvchisi Hurshida Ismailova AQSHdagi «Colorado State University»ga grant asosida o‘qishga qabul qilindi. Uni chin yurakdan tabriklaymiz va o‘qishlarida muvaffaqiyat tilaymiz.
 r: Ученица 11-А класса Хуршида Исмаилова принята по гранту в американский Colorado State University. Сердечно поздравляем её и желаем успехов в учёбе.
 
@@ -8282,10 +8286,10 @@ r: Учитель узбекского языка Г. Исмаилова про�
 
 @@5182 result
 K: Húrshida Ismailova AQShtıń Pennsylvania Western University universitetine qabıl etildi
-E: Hurshida Ismailova admitted to Pennsylvania Western University with a $7,000 grant
+E: Khurshida Ismailova admitted to Pennsylvania Western University with a $7,000 grant
 U: Hurshida Ismailova AQShning Pennsylvania Western University universitetiga qabul qilindi
 R: Хуршида Исмаилова поступила в Pennsylvania Western University (США)
-e: Hurshida Ismailova, a student of class 11-A, has been admitted to Pennsylvania Western University in the USA and awarded a grant of $7,000. She had earlier achieved IELTS level B2. We congratulate Hurshida and wish her success in her studies!
+e: Khurshida Ismailova, a student of class 11-A, has been admitted to Pennsylvania Western University in the USA and awarded a grant of $7,000. She had earlier achieved IELTS level B2. We congratulate Khurshida and wish her success in her studies!
 u: Maktabimizning 11-A sinf o‘quvchisi Hurshida Ismailova AQSh universitetlaridan biri – Pennsylvania Western University’ga o‘qishga qabul qilindi va unga 7000 dollar miqdorida grant ajratildi. Bundan avval u IELTS B2 darajasini olgan edi. Hurshidani tabriklaymiz va o‘qishlarida muvaffaqiyatlar tilaymiz!
 r: Ученица 11-А класса Хуршида Исмаилова принята в американский университет Pennsylvania Western University и получила грант в размере 7000 долларов. Ранее она получила уровень B2 по IELTS. Поздравляем Хуршиду и желаем успехов в учёбе!
 
@@ -9525,10 +9529,10 @@ r: Гостьей школы стала Гумшагуль Уснатдинов�
 
 @@4659 result
 K: Xurshida Ismailova (11-A) IELTS imtixanında B2 dárejesin aldı
-E: Hurshida Ismailova (11-A) achieves B2 level in IELTS
+E: Khurshida Ismailova (11-A) achieves B2 level in IELTS
 U: Hurshida Ismailova (11-A) IELTS imtihonida B2 darajasini oldi
 R: Хуршида Исмаилова (11-А) получила уровень B2 на экзамене IELTS
-e: Hurshida Ismailova, a student of class 11-A, achieved B2 level in the IELTS English exam. We congratulate her and wish her success in her studies!
+e: Khurshida Ismailova, a student of class 11-A, achieved B2 level in the IELTS English exam. We congratulate her and wish her success in her studies!
 u: Maktabimizning 11-A sinf o‘quvchisi Hurshida Ismailova ingliz tili bo‘yicha IELTS imtihonida B2 darajasini oldi. O‘quvchimizni tabriklaymiz va o‘qishlarida muvaffaqiyat tilaymiz!
 r: Ученица 11-А класса Хуршида Исмаилова получила уровень B2 на экзамене по английскому языку IELTS. Поздравляем и желаем успехов в учёбе!
 
@@ -10159,7 +10163,7 @@ K: Úsh oqıwshımız «SilkSavants» jaslar liderlik sammitinde qatnastı
 E: Three of our students attend the SilkSavants Youth Leadership Summit
 U: Uch o‘quvchimiz «SilkSavants» yoshlar liderlik sammitida qatnashdi
 R: Три наши ученицы побывали на молодёжном саммите лидеров «SilkSavants»
-e: The SilkSavants Youth Leadership Summit was held in Karakalpakstan for the first time, at Nukus Presidential School. A limited number of students from grades 8–10 took part, and the summit was held entirely in English. Our students Hurshida Ismailova, Gulzar Bazarbaeva and Dilnaz Qurbanbaeva attended. | The summit introduces students to problem-solving strategies, leadership skills and international relations. Participants attended seminars with international expert teachers and local leaders and worked together with the most active students.
+e: The SilkSavants Youth Leadership Summit was held in Karakalpakstan for the first time, at Nukus Presidential School. A limited number of students from grades 8–10 took part, and the summit was held entirely in English. Our students Khurshida Ismailova, Gulzar Bazarbaeva and Dilnaz Qurbanbaeva attended. | The summit introduces students to problem-solving strategies, leadership skills and international relations. Participants attended seminars with international expert teachers and local leaders and worked together with the most active students.
 u: Qoraqalpog‘istonda birinchi marta Nukus Prezident maktabida «SilkSavants» yoshlar liderlik sammiti bo‘lib o‘tdi. Unda 8–10-sinflardan sanoqli o‘quvchilar qatnashdi, sammit to‘liq ingliz tilida o‘tdi. Maktabimizdan Hurshida Ismailova, Gulzar Bazarbaeva va Dilnaz Qurbanbaeva ishtirok etdi. | Sammit o‘quvchilarga muammolarni samarali hal qilish strategiyalari, yetakchilik qobiliyatlari va xalqaro munosabatlar haqida tushuncha beradi. Ishtirokchilar xalqaro ekspert o‘qituvchilar va mahalliy liderlar seminarlarida qatnashib, eng faol o‘quvchilar bilan birga ishladi.
 r: В Президентской школе в Нукусе впервые в Каракалпакстане прошёл молодёжный саммит лидеров «SilkSavants». В нём участвовало ограниченное число учеников 8–10 классов, работа шла полностью на английском языке. Нашу школу представили Хуршида Исмаилова, Гулзар Базарбаева и Дилназ Курбанбаева. | Саммит знакомит учеников со стратегиями решения проблем, лидерскими навыками и международными отношениями. Участники побывали на семинарах международных экспертов и местных лидеров и поработали вместе с самыми активными учениками.
 
@@ -10250,10 +10254,10 @@ r: В нашей школе прошла встреча с видным пред
 
 @@4271 result
 K: Ismailova Xurshida «IQtidorli» jaslar jazǵı lagerine jollanba aldı
-E: Hurshida Ismailova wins a place at the “IQtidorli” youth summer camp
+E: Khurshida Ismailova wins a place at the “IQtidorli” youth summer camp
 U: Hurshida Ismailova «IQtidorli» yoshlar yozgi lageriga yo‘llanma oldi
 R: Хуршида Исмаилова получила путёвку в летний лагерь «IQtidorli»
-e: Hurshida Ismailova, a 10th-grade student of our school, has won a place at a one-week STEM summer camp for gifted young people in Tashkent, organised by the Youth Affairs Agency. There were more than 3,500 applicants.
+e: Khurshida Ismailova, a 10th-grade student of our school, has won a place at a one-week STEM summer camp for gifted young people in Tashkent, organised by the Youth Affairs Agency. There were more than 3,500 applicants.
 u: Maktabimizning 10-sinf o‘quvchisi Hurshida Ismailova Yoshlar ishlari agentligi tashkil etgan, iqtidorli yoshlar uchun Toshkent shahridagi STEM fanlari bo‘yicha bir haftalik yozgi lagerga yo‘llanma oldi. Nomzodlar soni 3500 dan ortiq edi.
 r: Ученица 10 класса нашей школы Хуршида Исмаилова получила путёвку в недельный летний лагерь по предметам STEM для одарённой молодёжи в Ташкенте, организованный Агентством по делам молодёжи. Претендентов было более 3500.
 
@@ -12286,10 +12290,10 @@ r: Утренняя линейка началась с государствен�
 
 @@3099 result
 K: Húrshida Ismailova hám Feruza Ismetullaeva inglis tilinen B2 dárejesin aldı
-E: Hurshida Ismailova and Feruza Ismetullaeva achieve B2 in English
+E: Khurshida Ismailova and Feruza Ismetullaeva achieve B2 in English
 U: Hurshida Ismailova va Feruza Ismetullaeva ingliz tilidan B2 darajasini oldi
 R: Хуршида Исмаилова и Феруза Исметуллаева получили B2 по английскому
-e: Our students Hurshida Ismailova and Feruza Ismetullaeva achieved B2 level in an English proficiency assessment. Their teacher is Qutlimurat Maksetov. We wish them success in their future studies.
+e: Our students Khurshida Ismailova and Feruza Ismetullaeva achieved B2 level in an English proficiency assessment. Their teacher is Qutlimurat Maksetov. We wish them success in their future studies.
 u: Maktabimiz o‘quvchilari Hurshida Ismailova va Feruza Ismetullaeva ingliz tilini bilish darajasini baholash bo‘yicha B2 darajasini oldi. Ularni ustoz Qutlimurat Maksetov tayyorlagan. Kelgusi o‘qishlarida omad tilaymiz.
 r: Ученицы нашей школы Хуршида Исмаилова и Феруза Исметуллаева получили уровень B2 по результатам оценки знания английского языка. Их подготовил учитель Кутлымурат Максетов. Желаем успехов в дальнейшей учёбе.
 
@@ -13763,7 +13767,7 @@ K: Oqıwshılarımız shet tili imtixanlarında B2 hám B1 dárejelerin aldı
 E: Our students earn B2 and B1 levels in foreign language exams
 U: O‘quvchilarimiz chet tili imtihonlarida B2 va B1 darajalarini oldi
 R: Наши ученики получили уровни B2 и B1 на экзаменах по иностранному языку
-e: Our students achieved high results in foreign language proficiency exams. | Grade 8: Gulzada Reymnazarova B2, Gulnura Jalgasbaeva B1, Dilafruz Qaldibaeva B1. | Grade 9: Miyras Genjebekov B2, Munira Tolepbergenova B2, Aynur Turganbaeva B2, Hurshida Ismailova B1, Muxammeddin Allambergenov B1. | Grade 10: Dilyanora Joldasbaeva B2, Araylim Azamatova B2, Dilfuza Sarsenbaeva B1, Gulqumar Jalgasbaeva B1. | Grade 11: Juldiz Jalgasbaeva B1, Elbrus Omirbaev B1.
+e: Our students achieved high results in foreign language proficiency exams. | Grade 8: Gulzada Reymnazarova B2, Gulnura Jalgasbaeva B1, Dilafruz Qaldibaeva B1. | Grade 9: Miyras Genjebekov B2, Munira Tolepbergenova B2, Aynur Turganbaeva B2, Khurshida Ismailova B1, Muxammeddin Allambergenov B1. | Grade 10: Dilyanora Joldasbaeva B2, Araylim Azamatova B2, Dilfuza Sarsenbaeva B1, Gulqumar Jalgasbaeva B1. | Grade 11: Juldiz Jalgasbaeva B1, Elbrus Omirbaev B1.
 u: O‘quvchilarimiz chet tilini bilishni baholash imtihonlarida yuqori natijalarga erishdi. | 8-sinf: Gulzada Reymnazarova B2, Gulnura Jalg‘asbaeva B1, Dilafruz Qaldibaeva B1. | 9-sinf: Miyras Genjebekov B2, Munira To‘lepbergenova B2, Aynur Turg‘anbaeva B2, Hurshida Ismailova B1, Muxammeddin Allambergenov B1. | 10-sinf: Dilyanora Joldasbaeva B2, Araylim Azamatova B2, Dilfuza Sarsenbaeva B1, Gulqumar Jalg‘asbaeva B1. | 11-sinf: Juldiz Jalg‘asbaeva B1, Elbrus O‘mirbaev B1.
 r: Наши ученики показали высокие результаты на экзаменах по оценке знания иностранного языка. | 8 класс: Гулзада Реймназарова B2, Гулнура Жалгасбаева B1, Дилафруз Калдыбаева B1. | 9 класс: Мийрас Генжебеков B2, Мунира Толепбергенова B2, Айнур Турганбаева B2, Хуршида Исмаилова B1, Мухаммеддин Алламбергенов B1. | 10 класс: Дилянора Жолдасбаева B2, Арайлым Азаматова B2, Дилфуза Сарсенбаева B1, Гулкумар Жалгасбаева B1. | 11 класс: Жулдыз Жалгасбаева B1, Эльбрус Омирбаев B1.
 
@@ -14966,7 +14970,7 @@ K: Altı oqıwshımız inglis tilinen B2 hám B1 dárejesin aldı
 E: Six of our students earn B2 and B1 levels in English
 U: Olti o‘quvchimiz ingliz tilidan B2 va B1 darajasini oldi
 R: Шесть наших учеников получили уровни B2 и B1 по английскому
-e: Students of our school earned B2 and B1 levels in an English proficiency assessment: | Munira Tolepbergenova — B2, 52 points; Hurshida Ismailova — B1, 49; Dilyanora Joldasbaeva — B1, 49; Araylim Azamatova — B1, 49; Muxammeddin Allambergenov — B1, 47; Gulqumar Jalgasbaeva — B1, 44. | We wish them success in their studies.
+e: Students of our school earned B2 and B1 levels in an English proficiency assessment: | Munira Tolepbergenova — B2, 52 points; Khurshida Ismailova — B1, 49; Dilyanora Joldasbaeva — B1, 49; Araylim Azamatova — B1, 49; Muxammeddin Allambergenov — B1, 47; Gulqumar Jalgasbaeva — B1, 44. | We wish them success in their studies.
 u: Maktabimizning bir qator o‘quvchilari ingliz tilini bilishni baholash bo‘yicha B2 va B1 darajasini oldi: | Munira Tolepbergenova — B2, 52 ball; Hurshida Ismailova — B1, 49 ball; Dilyanora Joldasbaeva — B1, 49 ball; Araylim Azamatova — B1, 49 ball; Muxammeddin Allambergenov — B1, 47 ball; Gulqumar Jalgasbaeva — B1, 44 ball. | O‘quvchilarimizga kelgusi o‘qishlarida omad tilaymiz.
 r: Ученики нашей школы получили уровни B2 и B1 на оценке знания английского языка: | Мунира Толепбергенова — B2, 52 балла; Хуршида Исмаилова — B1, 49; Дилянора Жолдасбаева — B1, 49; Арайлым Азаматова — B1, 49; Мухаммеддин Алламбергенов — B1, 47; Гулкумар Жалгасбаева — B1, 44. | Желаем ребятам успехов в дальнейшей учёбе.
 

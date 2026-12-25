@@ -312,7 +312,7 @@ var fb=$('ckPfb');
 $('ckPgo').onclick=function(){var bats=Object.keys(comps).filter(function(k){return comps[k].type==='battery'});
   if(bats.length!==1){fb.innerHTML=t.q_one;return}
   hide=true;$('ckPbox').hidden=false;fb.innerHTML=t.q_hid;update(true);$('ckPval').focus()};
-$('ckPchk').onclick=function(){var k=Object.keys(comps).filter(function(k){return comps[k].type==='battery'})[0];if(!k)return;var b=comps[k];
+$('ckPchk').onclick=function(){var k=Object.keys(comps).filter(function(k){return comps[k].type==='battery'})[0];if(!k){fb.innerHTML=t.q_one;return}var b=comps[k];
   var g=parseFloat(String($('ckPval').value).replace(',','.')),I=Math.abs(b.iabs);
   if(isNaN(g)){fb.textContent=t.q_num;return}
   var err=I>1e-6?Math.abs(g-I)/I:Math.abs(g);hide=false;$('ckPbox').hidden=true;

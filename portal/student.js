@@ -12,7 +12,7 @@ const isAdmin = () => ME.profile.role === 'admin';
 const classById = (id) => CLASSES_ALL.find(c => c.id === id);
 let canEdit = false, canPriv = false, own = false;
 let NOTE_DRAFT = null;
-let EXTRA = null, SNOTES = [], SNAMES = {}, PHOTO_SIGNED = '', UAPPS = null, UNAMES = {}, SLET = null;
+let EXTRA = null, EXTRA_ERR = null, SNOTES = [], SNAMES = {}, PHOTO_SIGNED = '', UAPPS = null, UNAMES = {}, SLET = null;
 
 (async () => {
   ME = await getMe();
@@ -90,7 +90,7 @@ async function load(id) {
     if (ids.length) { const u = await sb.from('universities').select('id, name, country').in('id', ids); UNAMES = Object.fromEntries((u.data || []).map(x => [x.id, x])); }
   }));
   if (canEdit && typeof sdLoad === 'function') jobs.push(sdLoad(S.id));
-  if (canPriv) jobs.push(sb.from('student_profile_extra').select('*').eq('student_id', S.id).maybeSingle().then(r => { EXTRA = r.error ? null : r.data; }));
+  if (canPriv) jobs.push(sb.from('student_profile_extra').select('*').eq('student_id', S.id).maybeSingle().then(r => { EXTRA = r.error ? null : r.data; EXTRA_ERR = r.error; }));
   if (canEdit) jobs.push(sb.from('student_notes').select('*').eq('student_id', S.id).order('created_at', { ascending: false }).then(async r => {
     SNOTES = r.error ? [] : (r.data || []);
     const ids = [...new Set(SNOTES.map(n => n.author_id))].filter(x => !SNAMES[x]);
@@ -117,7 +117,7 @@ const pubLink = (sub) => '/' + ({ kaa: '', en: 'en/', uz: 'uz/', ru: 'ru/' }[LAN
 function yearsAtSchool() {
   const y0 = S.admission_year || (ENR[0] && +String(ENR[0].from_date).slice(0, 4));
   if (!y0) return null;
-  const n = new Date(), sy = n.getMonth() >= 8 ? n.getFullYear() : n.getFullYear() - 1;   // school year starts in September
+  const n = S.left_on ? new Date(S.left_on + 'T00:00:00') : new Date(), sy =n.getMonth() >= 8 ? n.getFullYear() : n.getFullYear() - 1;   // school year starts in September
   return Math.max(0, sy - y0) + 1;
 }
 
@@ -558,7 +558,7 @@ $('fCert').addEventListener('submit', async (e) => {
   const f = $('fCert'), k = f.ctype.value, p = CERT_TYPES[k], val = (n) => f[n].value.trim() || null;
   if (f.valid_to.value && f.valid_from.value && f.valid_to.value < f.valid_from.value) { $('errCert').textContent = t('sc_bad_dates'); $('errCert').hidden = false; return; }
   const row = {
-    cert_type: k === 'other' ? val('cert_type') : p.type, scope: p.scope,
+    cert_type: k === 'other' ? val('cert_type') : p.type, scope: (k === 'other' && CERT_EDIT?.scope) || p.scope,
     subject: val('subject'), level: val('level'), result: val('result'), cert_number: val('cert_number'),
     issued_by: val('issued_by'), valid_from: val('valid_from'), valid_to: val('valid_to'), note: val('note')
   };
@@ -624,7 +624,7 @@ function drawSheet() {
       <table class="sh-t sh-3"><tr><th></th><td><b>${esc(t('sp_student'))}</b></td><td><b>${esc(t('sp_cavg'))}</b></td></tr>${subj}</table>` : ''}
     ${(PUB?.ach || []).length ? `<h3>${esc(t('sp_tab_ach'))}</h3><ul class="sh-ach">${PUB.ach.map(a => `<li>${esc(a.e)} <b>${esc(L4(a.t))}</b> — ${esc(L4(a.d))} (${esc(fmtDate(a.date))})</li>`).join('')}</ul>` : ''}
     <footer class="sh-foot"><div>${esc(t('sp_issued'))}: <b>${esc(fmtDate(localDay()))}</b></div>
-      <div class="sh-sign">${esc(t('sp_director'))}: ______________ F. Nizamatdinova</div></footer>
+      <div class="sh-sign">${esc(t('sp_director'))}: ______________ ${LANG === 'kaa' ? 'F. Nızamatdinova' : LANG === 'ru' ? 'Ф. Низаматдинова' : 'F. Nizamatdinova'}</div></footer>
     <p class="sh-note">${esc(t('sp_sheet_valid'))}</p>`;
 }
 
@@ -668,6 +668,7 @@ function paneFuture() {
     ${EXTRA ? `<p class="muted small spx-saved">${esc(t('sp_saved'))}: ${esc(fmtDateTime(EXTRA.updated_at))}</p>` : ''}</div>`;
 }
 function openExtra(part) {
+  if (EXTRA_ERR) return toast(niceError(EXTRA_ERR), 'err');   // not read: saving an empty form would wipe what is there
   const P = EXTRA_PARTS[part], E = EXTRA || {};
   const d = document.createElement('dialog');
   d.className = 'spx-dlg';
@@ -677,7 +678,7 @@ function openExtra(part) {
       const cur = E[k] || [];
       const all = [...new Set([...(picks || []), ...cur])];
       return `<fieldset class="spx-pick"><legend>${esc(t(label))}</legend><div class="spx-chips">${all.map(x => `<label class="spx-tog"><input type="checkbox" name="${k}" value="${esc(x)}" ${cur.includes(x) ? 'checked' : ''}><span>${esc(x)}</span></label>`).join('')}</div>
-        <input type="text" id="${id}_more" placeholder="${esc(t('spx_other'))}" maxlength="120"></fieldset>`;
+        <input type="text" id="${id}_more" aria-label="${esc(t(label))}: ${esc(t('spx_other'))}" placeholder="${esc(t('spx_other'))}" maxlength="120"></fieldset>`;
     }
     const v = esc(E[k] || '');
     return `<label for="${id}">${esc(t(label))}</label>` + (type === 'area' ? `<textarea id="${id}" name="${k}" rows="2" maxlength="600" placeholder="${esc(t(label + '_ph'))}">${v}</textarea>`
@@ -732,7 +733,7 @@ function paneNotes() {
   return `<div class="card"><div class="sp-lock">${icon('shield', 16)} ${esc(t('spn_lock'))}</div>
     <div class="card-h"><h2><span class="ic">${icon('chat', 18)}</span>${esc(t('sp_tab_notes'))}</h2><small class="muted">${SNOTES.length || ''}</small></div>
     <div class="spn-new">
-      <div class="spn-kinds" role="radiogroup">${NOTE_KINDS.map((k, i) => `<label class="spx-tog"><input type="radio" name="spnKind" value="${k}" ${i === 4 ? 'checked' : ''}><span>${icon(NOTE_IC[k], 14)} ${esc(t('spn_k_' + k))}</span></label>`).join('')}</div>
+      <div class="spn-kinds" role="radiogroup" aria-label="${esc(t('sp_tab_notes'))}">${NOTE_KINDS.map((k, i) => `<label class="spx-tog"><input type="radio" name="spnKind" value="${k}" ${i === 4 ? 'checked' : ''}><span>${icon(NOTE_IC[k], 14)} ${esc(t('spn_k_' + k))}</span></label>`).join('')}</div>
       <textarea id="spnBody" rows="3" maxlength="3000" placeholder="${esc(t('spn_ph'))}"></textarea>
       <div class="dlg-acts"><button type="button" class="btn" data-act="noteadd">${icon('plus', 16)} ${esc(t('spn_add'))}</button></div>
     </div>

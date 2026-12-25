@@ -187,7 +187,7 @@ const ECO = (function () {
     if (working) return;
     if (F.essay.trim().length < 50) return toast(t('ec_short'), 'err');
     const { data: { session } } = await sb.auth.getSession(); if (!session) return toast(t('ec_r_not'), 'err');
-    working = 1; draw(); const t0 = Date.now();
+    working = 1; draw(); const t0 = Date.now(), sent = F.essay;
     timer = setInterval(() => { working = Math.max(1, Math.round((Date.now() - t0) / 1000)); const e = document.getElementById('ecSec'); if (e) e.textContent = working; }, 1000);
     let res = null, status = 0;
     try {
@@ -199,7 +199,7 @@ const ECO = (function () {
     clearInterval(timer); working = 0;
     if (status === 404 && !res.reason) { draw(); return toast(t('ec_r_fn'), 'err'); }
     await refresh();
-    if (res.ok) { dropDraft(); F.essay = ''; return open(res.id); }
+    if (res.ok) { if (F.essay === sent) { dropDraft(); F.essay = ''; } return open(res.id); }   // text changed while Claude was reading stays
     draw();
     toast(t({ 'day limit': 'ec_r_day', 'month limit': 'ec_r_month', busy: 'ec_r_busy', 'essay too short': 'ec_short', 'not allowed': 'ec_r_not' }[res.reason] || 'ec_r_ai'), 'err');
   }

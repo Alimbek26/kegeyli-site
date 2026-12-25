@@ -70,7 +70,7 @@ function viewWatch() {
   const v = $('view');
   v.querySelectorAll('[data-wf]').forEach(b => { b.onclick = () => { WF.f = b.dataset.wf; viewWatch(); if (!PSY) readOnly(v); }; });
   let tm;
-  $('wQ').oninput = (e) => { clearTimeout(tm); tm = setTimeout(() => { WF.q = e.target.value; viewWatch(); if (!PSY) readOnly(v); const i = $('wQ'); i.focus(); i.setSelectionRange(WF.q.length, WF.q.length); }, 250); };
+  $('wQ').oninput = (e) => { clearTimeout(tm); tm = setTimeout(() => { WF.q = e.target.value; if (!$('wQ')) return; viewWatch(); if (!PSY) readOnly(v); const i = $('wQ'); i.focus(); i.setSelectionRange(WF.q.length, WF.q.length); }, 250); };
   v.querySelectorAll('[data-wnotes]').forEach(b => { b.onclick = () => { NF.sid = b.dataset.wnotes; NF.q = ''; location.hash = '#notes'; }; });
   v.querySelectorAll('[data-wx]').forEach(b => { b.onclick = () => {
     const w = WATCH.find(x => x.id === +b.dataset.id);

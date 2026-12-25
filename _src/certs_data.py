@@ -173,6 +173,7 @@ SUBJ = {
  'Kimyo': ('Ximiya', 'Chemistry', 'Kimyo', 'Химия'),
  'Biologiya': ('Biologiya', 'Biology', 'Biologiya', 'Биология'),
  'Tarix': ('Tariyx', 'History', 'Tarix', 'История'),
+ 'Geografiya': ('Geografiya', 'Geography', 'Geografiya', 'География'),
  'Ingliz tili': ('Inglis tili', 'English', 'Ingliz tili', 'Английский язык'),
  'Turk tili': ('Túrk tili', 'Turkish', 'Turk tili', 'Турецкий язык'),
  'Qoraqalpoq tili va adabiyoti': ('Qaraqalpaq tili hám ádebiyatı', 'Karakalpak language and literature', 'Qoraqalpoq tili va adabiyoti', 'Каракалпакский язык и литература'),

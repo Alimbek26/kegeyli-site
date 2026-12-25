@@ -54,10 +54,10 @@
 </div>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0"></script>
-<script src="i18n.js?v=20261223os"></script>
-<script src="tasks-i18n.js?v=20261209tc3"></script>
+<script src="i18n.js?v=20261225f"></script>
+<script src="tasks-i18n.js?v=20261225f"></script>
 <script src="reports-i18n.js?v=20261208c"></script>
-<script src="config.js?v=20261223os"></script>
+<script src="config.js?v=20261225f"></script>
 <script>
 const $ = (id) => document.getElementById(id);
 let FILES = [];
@@ -89,7 +89,7 @@ async function check(no, code) {
       ${row('tk_submitted_on', esc(fmtDateTime(data.submitted_at)))}${row('tk_accepted_on', esc(fmtDateTime(data.accepted_at)))}
       ${data.signed ? row('rp_sig_h', `<span class="vr-ok">✓ ${esc(t('rp_written'))}</span>${data.content_sha256 ? `<br><code>${esc(t('rp_check_fp'))}: ${esc(data.content_sha256)}</code>` : ''}`) : ''}
       ${data.kind === 'document' ? '' : row('tk_files', FILES.map(f => `${esc(f.name)}${f.sha256 ? `<br><code>${t('tk_fingerprint')}: ${esc(f.sha256)}</code>` : ''}`).join('<br>') || '—')}</table>
-    ${FILES.some(f => f.sha256) ? `<div class="vr-file"><b>${esc(t('tk_v_file_h'))}</b><p>${esc(t('tk_v_file_p'))}</p><input type="file" id="cmp"><p id="cmpRes"></p></div>` : ''}
+    ${FILES.some(f => f.sha256) ? `<div class="vr-file"><b>${esc(t('tk_v_file_h'))}</b><p>${esc(t('tk_v_file_p'))}</p><input type="file" id="cmp" aria-label="${esc(t('tk_v_file_h'))}"><p id="cmpRes"></p></div>` : ''}
     <p class="muted small" style="margin-top:12px">${esc(t('tk_v_private'))}</p></div>`;
   if ($('cmp')) $('cmp').onchange = async (e) => {
     const f = e.target.files[0]; if (!f) return;

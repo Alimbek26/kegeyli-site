@@ -28,7 +28,7 @@ NAME = {
 DESC = {
  "achievements/": ("Kegeyli rayonı qánigelestirilgen mektebi oqıwshılarınıń olimpiada hám sertifikat jetiskenlikleri.",
                    "Olympiad results and certificates earned by students of Kegeyli District Specialized School.",
-                   "Kegeli tumani ixtisoslashtirilgan maktabi o‘quvchilarining olimpiada va sertifikat yutuqlari.",
+                   "Kegeyli tumani ixtisoslashtirilgan maktabi o‘quvchilarining olimpiada va sertifikat yutuqlari.",
                    "Олимпиадные результаты и сертификаты учеников Кегейлийской районной специализированной школы."),
  "achievements/olympiads/": ("Mektep oqıwshılarınıń pán olimpiadaları hám STEM jarıslarındaǵı nátiyjeleri.",
                              "Our students’ results at subject olympiads and STEM competitions.",
@@ -239,7 +239,7 @@ IELTS = [
  ("Ayjamal Abdullaeva", "2025-04-12", 5.5, 6.0, 6.0, 5.5, 6.0, "B2"),
  ("Muxammeddin Allambergenov", "2024-04-13", 7.0, 5.5, 5.0, 4.5, 5.5, "B2"),
  ("Dilafruz Kaldibaeva", "2024-12-07", 6.5, 5.5, 5.5, 5.0, 5.5, "B2"),
- ("Zuxratdin Muratbeav", "2024-10-26", 6.0, 5.0, 5.5, 6.0, 5.5, "B2"),
+ ("Zuxratdin Muratbaev", "2024-10-26", 6.0, 5.0, 5.5, 6.0, 5.5, "B2"),
  ("Alfiya Dauletbaeva", "2024-10-26", 5.5, 5.5, 6.0, 5.5, 5.5, "B2"),
  ("Tursinay Tlepbaeva", "2024-10-26", 5.0, 5.0, 5.5, 5.5, 5.5, "B2"),
  ("Gulnur Abdullaeva", "2026-01-31", 4.5, 5.5, 6.0, 5.5, 5.5, "B2"),
@@ -366,6 +366,12 @@ def olympiads(i, href):
             f'<div class="card acjoin"><h3>{X["o_join_h"][i]}</h3><ol>{tips}</ol><a class="btn p" href="{href("study/")}">{X["o_timer"][i]}</a></div></aside></div>'
             f'<p class="note">{X["o_note"][i]}</p>{js}')
 
+def _pctl(p, i):
+    """'87th percentile', but 61st, 63rd (English only)."""
+    s = SX["pct"][i].format(p=p)
+    end = "" if p[-2:] in ("11", "12", "13") else {"1": "st", "2": "nd", "3": "rd"}.get(p[-1], "")
+    return s.replace(p + "th", p + end) if i == 1 and end else s
+
 def _nm(n):
     return n if SHOW_NAMES else " ".join(w[0] + "." for w in n.split())
 
@@ -402,7 +408,7 @@ def sat_block(i):
         if x.get("m") == 800:
             badges += f'<span class="sbadge gold">★ {SX["perfect"][i]}</span>'
         sec = lambda lab, v, pc, c: (f'<div class="ssec"><div class="ssl"><span>{lab}</span><b>{v}<small>/800</small></b></div>'
-                                      f'<div class="ssb"><i style="width:{(v - 200) / 600 * 100:.1f}%;background:{c}"></i></div><small class="ssp">{SX["pct"][i].format(p=pc)}</small></div>')
+                                      f'<div class="ssb"><i style="width:{(v - 200) / 600 * 100:.1f}%;background:{c}"></i></div><small class="ssp">{_pctl(pc, i)}</small></div>')
         def dom(k, c):
             v = x["dom"][k]
             seg = "".join(f'<i class="{"on" if j < v else ""}"></i>' for j in range(7))
@@ -465,7 +471,7 @@ def ielts_block(i):
         col = _itier(x[6])
         ring = (f'<svg class="sring" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="40" class="r0"/>'
                 f'<circle cx="50" cy="50" r="40" class="r1" style="stroke:{col}" stroke-dasharray="{C * x[6] / 9:.1f} {C:.1f}" transform="rotate(-90 50 50)"/></svg>')
-        badges = f'<span class="sbadge" style="--ac:{"#7c3aed" if x[7] == "C1" else "#0b7a8f"}">CEFR {x[7]}</span>'
+        badges = f'<span class="sbadge" style="--ac:{"#7c3aed" if x[7] == "C1" else "#0b7a8f"}">CEFR {x[7]}</span>' if x[7] else ""
         for k in range(4):
             if x[2 + k] == 9.0:
                 badges += f'<span class="sbadge gold">★ {IX["perfect"][i].format(s=SKILLS[k][i])}</span>'

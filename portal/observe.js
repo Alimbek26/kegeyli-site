@@ -112,7 +112,9 @@ const Q = (() => {
     catch (e) { bad(e); }
   }));
   const tx = async (mode, fn) => { const d = await open(); return new Promise((ok, bad) => { const s = d.transaction('q', mode).objectStore('q'); const r = fn(s); r.onsuccess = () => ok(r.result); r.onerror = () => bad(r.error); }); };
-  const all = () => tx('readonly', s => s.getAll()).catch(() => []);
+  // only this person's rows: on a shared device another observer's row would be saved under the wrong name
+  const own = (it) => String(it.row?.client_key || '').startsWith('k' + ME.user.id.slice(0, 8) + '-');
+  const all = () => tx('readonly', s => s.getAll()).then(l => l.filter(own)).catch(() => []);
   async function put(item) { await tx('readwrite', s => s.put(item)); banner(); }
   async function del(key) { await tx('readwrite', s => s.delete(key)).catch(() => {}); }
   async function pending() {
@@ -135,7 +137,7 @@ const Q = (() => {
       for (const it of await all()) {
         if (!navigator.onLine && !manual) break;
         try { await send(it); await del(it.key); sent++; }
-        catch (e) { if (!netFail(e)) toast(errText(e), 'err'); break; }
+        catch (e) { if (netFail(e)) break; toast(errText(e), 'err'); }   // one refused row must not hold back the others
       }
     } finally { busy = false; }
     await banner();
@@ -158,11 +160,12 @@ async function send(it) {
   if (id) { const { error } = await sb.from('lesson_observations').update(row).eq('id', id); if (error) throw error; }
   else {
     const { data, error } = await sb.from('lesson_observations').insert(row).select('id').single();
-    if (error && error.code === '23505') { const r = await sb.from('lesson_observations').select('id').eq('client_key', row.client_key).maybeSingle(); id = r.data?.id; }
+    if (error && error.code === '23505') { const r = await sb.from('lesson_observations').select('id').eq('client_key', row.client_key).maybeSingle(); if (!r.data) throw r.error || error; id = r.data.id; }
     else if (error) throw error; else id = data.id;
+    it.sentId = id;   // saved: a second try from the form must change this row, not add another
   }
   for (const [oid, st] of Object.entries(it.checks || {})) { const { error } = await sb.rpc('obs_check_step', { p_id: Number(oid), p_status: st, p_in: id || null }); if (error) throw error; }
-  if (it.planId && id) await sb.from('obs_plan').update({ done_obs: id }).eq('id', it.planId);
+  if (it.planId && id) { const { error } = await sb.from('obs_plan').update({ done_obs: id }).eq('id', it.planId); if (error) throw error; }
   return id;
 }
 
@@ -398,8 +401,8 @@ async function saveForm() {
     strengths: F.strengths.trim() || null, grow: F.grow.trim() || null, next_step: F.next_step.trim() || null, follow_up: F.follow_up || null, discussed: !!F.discussed,
     pair_of: F.pair_of || null };
   const key = Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
-  const it = { key, at: Date.now(), row, files: NEWFILES.slice(), checks: { ...F.checks }, planId: F.plan_id, editId: F.id };
-  if (!F.id) row.client_key = 'k' + ME.user.id.slice(0, 8) + '-' + key;
+  const it = { key, at: Date.now(), row, files: NEWFILES.slice(), checks: { ...F.checks }, planId: F.plan_id, editId: F.id || F.sent_id || null };
+  if (!it.editId) row.client_key = 'k' + ME.user.id.slice(0, 8) + '-' + key;
   btn.disabled = true;
   const done = () => { try { localStorage.removeItem('ob-draft'); } catch {} F = null; NEWFILES = []; };
   try {
@@ -407,10 +410,14 @@ async function saveForm() {
     const id = await send(it);
     done(); toast(t('saved')); await load(); location.hash = 'o' + id;
   } catch (e) {
+    if (F && it.sentId) F.sent_id = it.sentId;
     if (netFail(e) && !it.editId) {   // no internet: keep it on this phone and send it later
       try { it.queued = true; await Q.put(it); done(); toast(t('ob_q_kept')); await load(); location.hash = 'log'; route(); return; }
       catch (e2) { $('fErr').textContent = errText(e2); $('fErr').hidden = false; }
-    } else { $('fErr').textContent = errText(e); $('fErr').hidden = false; }
+    } else {   // what already went out (photos, the row itself) is not sent again on the next try
+      if (F && NEWFILES.length && !it.files.length) { F.photos = it.row.photos; NEWFILES = []; if ($('phBox')) drawPhotos(); }
+      saveDraft(); $('fErr').textContent = errText(e); $('fErr').hidden = false;
+    }
   } finally { if (btn.isConnected) btn.disabled = false; }
 }
 
