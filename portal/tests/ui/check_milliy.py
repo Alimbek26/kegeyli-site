@@ -1,6 +1,6 @@
 """Milliy dástúr (milliy.html, sql/192) in headless Chrome with fake-supabase.js and invented students: 4 languages at 360 and 1280 px, every tab,
 every form, the platform copy, the menu group, and that a teacher or student is sent away. Usage: python3 portal/tests/ui/check_milliy.py [output folder]"""
-import os, re, sys
+import json, os, re, sys
 from datetime import date, timedelta
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.argv = [sys.argv[0], sys.argv[1] if len(sys.argv) > 1 else '/tmp/kq-shots-milliy']
 exec(open(os.path.join(HERE, 'check_uni_finder.py'), encoding='utf-8').read().split('with sync_playwright() as pw:')[0])
@@ -90,6 +90,11 @@ with sync_playwright() as pw:
     p.select_option('#ppP', D(0)[:4]); p.wait_for_timeout(500); ok(D(0)[:4] + '-yil' in p.inner_text('.mq-pp') and 'Ish' not in p.inner_text('.mq-pp'), 'another period has its own words')
     p.add_init_script("window.__AL={on:false,tg:true,today:null}; window.__RPCFN={md_alert_me:()=>window.__AL, md_alert_set:a=>({on:a.p_on,tg:true,today:'Test: 2'})}")
     p.goto(BASE + 'milliy.html?al#home'); p.wait_for_timeout(600); ok('Numbers only' in p.inner_text('.mq-z'), 'alerts are off'); p.click('[data-alon]'); p.wait_for_timeout(300); ok(rpc(p, 'md_alert_set')['a'] == dict(p_on=True) and 'Test: 2' in p.inner_text('.mq-z') and 'Turn off' in p.inner_text('.mq-z'), 'switch'); p.locator('.mq-z').screenshot(path=f'{OUT}/alerts.png')
+    # sign-in codes (sql/198)
+    ac = [dict(student_id=1, linked_at=None, seen_on=None, account=None, code_until=None), dict(student_id=2, linked_at=D(-3), seen_on=D(-1), account='Gamma', code_until=None)]
+    c3, p3, e3 = page(br, 'en', 1280, url='milliy.html#students', data=MD); p3.add_init_script('window.__AC=' + json.dumps(ac) + ";window.__RPCFN={md_access_list:()=>window.__AC,md_code_make:()=>'ABCDE-FGHJK'}"); p3.goto(BASE + 'milliy.html?ac#students'); p3.wait_for_timeout(600); p3.click('#aAcc'); d = p3.locator('.mq-dlg')
+    ok(d.locator('.mq-ac').count() == 2 and 'Connected' in d.inner_text() and 'Zeta' not in d.inner_text(), 'codes: who is connected, nobody who left'); p3.click('[data-ac-make="1"]'); p3.wait_for_timeout(200); ok('ABCDE-FGHJK' in d.inner_text() and rpc(p3, 'md_code_make')['a'] == dict(p_student=1), 'a code is shown once'); p3.screenshot(path=f'{OUT}/codes.png')
+    p3.goto(BASE + 'milliy.html?ac2#s2'); p3.wait_for_timeout(600); ok(p3.locator('#acCard a[href="dastur.html?as=2"]').count() == 1, 'see as the student'); p3.click('[data-ac-cut]'); p3.locator('dialog.ask button[value="1"], dialog.ask .btn').last.click(); p3.wait_for_timeout(300); ok(rpc(p3, 'md_unlink')['a'] == dict(p_student=2) and not e3, f'disconnect {e3}'); c3.close()
     # photo
     from PIL import Image; pic = os.path.join(OUT, 'in.png'); im = Image.new('RGB', (600, 900), '#20a040'); im.paste('#d02020', (0, 0, 600, 200)); im.save(pic); open(os.path.join(OUT, 'bad.png'), 'w').write('no')
     p.goto(BASE + 'milliy.html?ph#s1'); p.wait_for_timeout(500); p.click('#aEd'); p.set_input_files('[data-phf]', os.path.join(OUT, 'bad.png')); p.wait_for_timeout(200); ok('not a picture' in p.inner_text('.mq-dlg .err'), 'a broken file is refused')

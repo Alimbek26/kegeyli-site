@@ -1,0 +1,20 @@
+{
+ "id": "/portal/dastur",
+ "name": "Dástúr",
+ "short_name": "Dástúr",
+ "description": "Tapsırmalar, ushırasıwlar, sabaqlar hám universitetler.",
+ "lang": "kaa",
+ "dir": "ltr",
+ "start_url": "dastur.html?app=1",
+ "scope": "./",
+ "display": "standalone",
+ "orientation": "portrait",
+ "background_color": "#1b1f52",
+ "theme_color": "#1b1f52",
+ "categories": ["education"],
+ "icons": [
+  { "src": "app/dst-icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+  { "src": "app/dst-icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+  { "src": "app/dst-icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+ ]
+}
