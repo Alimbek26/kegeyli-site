@@ -2,6 +2,12 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-26 (9): Hungary page for Google, and a link to the CHSB platform (no SQL)
+- **Hungary page** (4 languages): the title in Google now says 2027/28 and that it is about applying from Uzbekistan. The heading on the page is the same as before.
+- **New deadline**: Stipendium Hungaricum was extended to 1 February 2027 (official news of 22 December 2026). Corrected on the Hungary page and in the deadline calendar.
+- **CHSB results page**: a button to the test platform chsb.piima.uz, because many people look for it in Google.
+- **How to check**: open abroad/hungary/ (countdown and "1 February 2027") and results/ (button at the top).
+
 ## 2026-12-26 (8): "Keyingi qádem": the next step for each student, grades 9–11 (no SQL)
 - **New tab** on the student page: the goal (field and target of the "DTM points" tab), how much of it the certificates already give, and at most three steps for this week, the most important first, each with one button.
 - Steps come from: a booked exam, a certificate that ends soon or has expired, certificates that add the most points, grades that dropped by a point or more in the last month, no field chosen.

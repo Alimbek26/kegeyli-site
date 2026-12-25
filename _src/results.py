@@ -5,6 +5,11 @@ import news as NW
 import heads as HD
 LANGS = ["kaa", "en", "uz", "ru"]
 
+# The test platform itself (many people who search for it land on this page)
+PLATFORM = "https://chsb.piima.uz/"
+PL_B = ("CHSB test platforması: chsb.piima.uz", "CHSB test platform: chsb.piima.uz", "CHSB test platformasi: chsb.piima.uz", "Платформа тестов CHSB: chsb.piima.uz")
+PL_P = ("Bul bette mektebimizdiń nátiyjeleri. Test platforması bólek saytta:", "This page shows our school's results. The test platform is a separate site:",
+        "Bu sahifada maktabimiz natijalari. Test platformasi alohida saytda:", "На этой странице результаты нашей школы. Платформа тестов находится на отдельном сайте:")
 NAME = ("CHSB test nátiyjeleri", "CHSB Test Results", "CHSB test natijalari", "Результаты тестов CHSB")
 TERMS = [dict(sub="results/term-1/", n=1, tests=[dict(t, sub=f'results/term-1/grade-{t["g"]}/') for t in _T])]
 TNAME = ("{n}-sherek", "Term {r}", "{n}-chorak", "{n} четверть")
@@ -186,7 +191,7 @@ def terms_hub(i, href):
                   f'<p class="rssmall" style="margin:12px 0 6px">{X["avg_by"][i]}</p><div class="rshs">{chips}</div><span class="btn p">{X["open"][i]} →</span></a>')
     TM = {T["n"]: T for T in TERMS}
     steps = "".join((f'<li class="on"><a href="{href(TM[n]["sub"])}">' if n in TM else '<li><span class="rsx">') + f'<b>{ROMAN[n]}</b><span>{TNAME[i].format(n=ROMAN[n], r=ROMAN[n])}</span>' + ('</a></li>' if n in TM else '</span></li>') for n in (1, 2, 3, 4))
-    hero = (f'<div class="rshero"><div><span class="cntag">CHSB</span><h2>{NAME[i]}</h2><p>{X["terms_p"][i]}</p><ol class="rsterms">{steps}</ol></div>{hero_art()}</div>')
+    hero = (f'<div class="rshero"><div><span class="cntag">CHSB</span><h2>{NAME[i]}</h2><p>{X["terms_p"][i]}</p><p>{PL_P[i]}<br><a class="btn" style="margin-top:8px" href="{PLATFORM}" target="_blank" rel="noopener">{PL_B[i]} ↗</a></p><ol class="rsterms">{steps}</ol></div>{hero_art()}</div>')
     return f'{hero}<div class="rshcs">{cards}</div>'
 
 
