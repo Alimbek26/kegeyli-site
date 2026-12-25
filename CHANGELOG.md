@@ -2,6 +2,11 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-26 (20): Tiny weather label on the home page, footer button on computers (no SQL)
+- **"❄️ Kegeyli −5°"**: a small label in the corner of the school photo, in 4 languages, with a little picture for sun, moon, cloud, fog, rain, snow or storm (`_src/homewx.py`). The numbers come from Open-Meteo at most every 30 minutes; if it does not answer, the label is simply not there.
+- **Footer on computers**: the same free space as on phones, so the chat button no longer covers the last line.
+- **How to check**: open the home page and look at the top left corner of the photo; then scroll to the very end on a computer.
+
 ## 2026-12-26 (19): Milliy dástúr, part 5: the students' own page (SQL 198)
 - **New page kegeyliqm.uz/dastur** for the programme's students, with its own name, mark and colours: what to do next, tasks ("I have done it"), meetings, announcements, scores and targets, lessons, universities, achievements. 4 languages, light and dark, can be put on the phone's home screen.
 - **Sign-in**: Google or e-mail, then a one-time code from the counsellor (Milliy dástúr → Students → "Sign-in codes"; 14 days, once, ready message to copy). "See as the student" shows the counsellor the same page; "Disconnect" closes it.

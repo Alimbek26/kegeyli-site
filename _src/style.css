@@ -6311,6 +6311,16 @@ footer.sf a{color:#f6f5f1}footer.sf a:hover{color:#f2b230;text-decoration:none}
 .jl-hero .jl-soon{background:rgba(255,255,255,.14);color:#dbe5ff;padding:12px 18px;font-size:15px}
 /* Russian school name on phones again: the light theme sets its own bigger size, and "специализированная" pushed the page sideways */
 @media(max-width:600px){:root .hero2.hero2 h1:lang(ru){font-size:min(7.5vw,36px)}}
-/* room under the last footer line on phones and tablets, so the round chat (.kai-fab, 56px) and snow (.ny-tg) buttons rest below the text, not on it */
-@media(max-width:1023px){.sfbar{padding-bottom:calc(76px + max(16px,env(safe-area-inset-bottom)))}}
+/* room under the last footer line, so the round chat (.kai-fab, 56px) and snow (.ny-tg) buttons rest below the text, not on it */
+.sfbar{padding-bottom:calc(76px + max(16px,env(safe-area-inset-bottom)))}
 @media print{.sfbar{padding-bottom:0}}
+/* tiny weather label on the school photo of the home page (homewx.py) */
+.hero2 .hpic{position:relative;--hx:12px;--hy:12px}
+.hwx{position:absolute;left:var(--hx);top:var(--hy);z-index:2;display:inline-flex;align-items:center;gap:6px;padding:6px 12px 6px 9px;border-radius:999px;background:rgba(14,27,36,.72);backdrop-filter:blur(6px);color:#fff;font:600 14px/1.3 Inter,sans-serif;text-decoration:none;animation:hwxin .5s ease both}
+.hwx[hidden]{display:none}.hwx i{font-style:normal;font-size:15px}.hwx b{font-weight:700;font-variant-numeric:tabular-nums}
+.hwx:hover{background:rgba(14,27,36,.88)}.hwx:focus-visible{outline:3px solid #f2b230;outline-offset:2px}
+:root[data-theme=light] .hero2 .hpic{--hx:calc(max(5vw,16px) + 12px);--hy:28px}
+@media(min-width:900px){:root[data-theme=light] .hero2 .hpic{--hx:16px;--hy:56px}}
+@keyframes hwxin{from{opacity:0;transform:translateY(-4px)}}
+@media(prefers-reduced-motion:reduce){.hwx{animation:none}}
+@media print{.hwx{display:none}}

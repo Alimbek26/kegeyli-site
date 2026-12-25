@@ -51,6 +51,7 @@ import curriculum as CUR
 import projects as PRJ
 import ogcards as OGC
 import homebday as HBD
+import homewx as HWX
 import newyear as NYR
 import studentbday as SBD
 import privacy_note as PRIV
@@ -1920,7 +1921,7 @@ def home_body(lang, t, i, up):
     faqs = EX.faq_html(t)
     c = t["contact_labels"]
     return f"""{SBD.js(lang, i, SB_URL, SB_KEY)}<section class="hero hero2" aria-labelledby="t">
-  <div class="hpic"><img src="{up}photos/school.jpg" alt="{t['brand']}" width="1440" height="810" fetchpriority="high"></div>
+  <div class="hpic"><img src="{up}photos/school.jpg" alt="{t['brand']}" width="1440" height="810" fetchpriority="high">{HWX.html(i)}</div>
   <div class="htxt">
     <p class="hkick">{HKICK[lang]}</p>
     <h1 id="t">{t['brand']}</h1>
