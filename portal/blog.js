@@ -25,7 +25,7 @@ const MB = 1024 * 1024;
     REVIEWER = !!(data && data.length);
   }
   REVIEWER = REVIEWER || ADMIN;
-  window.addEventListener('hashchange', () => { if (DIRTY && !confirm(t('bl_leave'))) return; DIRTY = false; route(); });
+  window.addEventListener('hashchange', (e) => { if (DIRTY && !confirm(t('bl_leave'))) { history.replaceState(null, '', e.oldURL); return; } DIRTY = false; route(); });
   window.addEventListener('beforeunload', (e) => { if (DIRTY) { e.preventDefault(); e.returnValue = ''; } });
   await load();
   route();
@@ -240,6 +240,7 @@ function editor(p) {
   ta.addEventListener('drop', (e) => { const f = [...(e.dataTransfer?.files || [])].find(x => /^image\//.test(x.type)); if (f) { e.preventDefault(); uploadPic(f).then(r => r && block(`![${r.name}](${r.url})`)); } });
 
   async function save(send) {
+    if ($('blDraft').disabled) return;   // Ctrl+S pressed again while it is saving: a new post was saved twice
     let x = read();
     const err = (m) => { $('blErr').textContent = m; $('blErr').hidden = !m; };
     // title written as the first line of the text ("## My title"): move it into the title box
@@ -257,15 +258,22 @@ function editor(p) {
     const row = { title: x.title.trim(), summary: x.summary.trim() || null, body: x.body, category: x.category, lang: x.lang, cover_url: x.cover || null,
       tags: x.tags.split(/[,،\n]/).map(s => s.trim()).filter(Boolean).slice(0, 8), status: send ? 'submitted' : (p && p.status === 'submitted' ? 'submitted' : 'draft') };
     $('blDraft').disabled = $('blSend').disabled = true;
+    const isNew = key === 'bl-draft-new';
     try {
-      const r = p ? await sb.from('blog_posts').update(row).eq('id', p.id).select('*').single() : await sb.from('blog_posts').insert(row).select('*').single();
+      const r = p ?await sb.from('blog_posts').update(row).eq('id', p.id).select('*').single() : await sb.from('blog_posts').insert(row).select('*').single();
       if (r.error) throw r.error;
+      p = r.data;   // the post exists now: another try after an error below must not add a second one
       if (send && ADMIN) { const pr = await sb.rpc('blog_review', { p_id: r.data.id, p_action: 'publish', p_note: null }); if (pr.error) throw pr.error; }
-      try { localStorage.removeItem(key); } catch (_) {}
+      clearTimeout(tm); try { localStorage.removeItem(key); } catch (_) {}
       DIRTY = false;
       toast(send ? t(ADMIN || (r.data && r.data.status === 'published') ? 'bl_published' : 'bl_sent') : t('bl_saved'));
       await load();
-      if (send || !p) location.hash = send ? 'mine' : 'edit/' + r.data.id; else route();
+      if (!send && ta.isConnected && JSON.stringify(read()) !== JSON.stringify(x)) {   // typed while it was saving: kept on this device, the editor offers it at once
+        clearTimeout(tm);
+        try { localStorage.removeItem(key); localStorage.setItem('bl-draft-' + p.id, JSON.stringify({ ...read(), at: new Date(Math.max(Date.now(), Date.parse(p.updated_at) + 1)).toISOString() })); } catch (_) {}
+        DIRTY = false;
+      }
+      if (send || isNew) location.hash = send ? 'mine' : 'edit/' + r.data.id; else route();
     } catch (ex) { err(niceError(ex)); }
     finally { if ($('blDraft')) $('blDraft').disabled = $('blSend').disabled = false; }
   }

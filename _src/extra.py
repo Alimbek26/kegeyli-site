@@ -87,7 +87,7 @@ AF = {
  "name": ("Oqıwshınıń tolıq atı-jóni", "Student's full name", "O‘quvchining to‘liq ismi", "ФИО ученика"),
  "phone": ("Telefon nomeri", "Phone number", "Telefon raqami", "Номер телефона"),
  "grade": ("Qabıl etiletuǵın klass", "Grade applying for", "Qabul qilinadigan sinf", "Класс поступления"),
- "pick": ("Klassıńdı tańlań", "Select grade", "Sinfni tanlang", "Выберите класс"),
+ "pick": ("Klasstı tańlań","Select grade", "Sinfni tanlang", "Выберите класс"),
  "msg": ("Qosımsha xabar (ixtiyariy)", "Additional message (optional)", "Qo‘shimcha xabar (ixtiyoriy)", "Дополнительное сообщение (необязательно)"),
  "send": ("Arzanı jiberiw", "Send request", "Arizani yuborish", "Отправить заявку"),
  "need": ("Atı-jóni hám telefon nomerin hám klassın kiritiń.", "Please enter the name, phone number and grade.", "Ism, telefon raqami va sinfni kiriting.", "Укажите ФИО, телефон и класс."),

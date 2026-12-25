@@ -157,7 +157,7 @@ X = dict(
        "Names are published with the students’ permission. If you have received an offer, please let the school know.",
        "Ismlar o‘quvchilarning roziligi bilan e’lon qilinadi. Yangi taklif olgan bo‘lsangiz, maktab rahbariyatiga xabar bering.",
        "Имена публикуются с согласия учеников. Если вы получили предложение, сообщите об этом школе."),
- hub=("AQSh hám Ullı Britaniya universitetleriniń usınısları, sonıń ishinde dúnyanıń top-100 universitetleri — barlıǵı bir betde.",
+ hub=("AQSh hám Ullı Britaniya universitetleriniń usınısları, sonıń ishinde dúnyanıń top-100 universitetleri — barlıǵı bir bette.",
       "Offers from universities in the USA and the UK, including world top-100 universities — all on one page.",
       "AQSh va Buyuk Britaniya universitetlari takliflari, jumladan dunyoning top-100 universitetlari — barchasi bir sahifada.",
       "Предложения университетов США и Великобритании, включая топ-100 мира, — всё на одной странице."),

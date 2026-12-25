@@ -19,6 +19,7 @@ const back = () => `<p class="rsback"><a href="workers.html">← ${esc(t('te_tec
     sb.rpc('tech_staff'),
     isAdmin() && id ? sb.from('staff_records').select('*').eq('eduerp_person_id', id).maybeSingle() : Promise.resolve({ data: null })
   ]);
+  if (ts.error) { $('box').innerHTML = back() + `<div class="card">${emptyState('alert', niceError(ts.error))}</div>`; hydrateIcons(); return; }   // a failed request is not "no such person"
   const W = ((ts && ts.data) || []).find(x => +x.id === id);
   if (!W) { $('box').innerHTML = back() + `<div class="card">${emptyState('search', t('te_not_found'))}</div>`; hydrateIcons(); return; }
   SR = r && r.data;

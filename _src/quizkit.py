@@ -114,7 +114,11 @@ function finish(){if(run===null)return;clearInterval(timer);run=null;view('msRes
  var rv=$('msRev');if(!miss.length){rv.innerHTML=score?'<p class="msok">✅ '+T.perfect+'</p>':''}
  else rv.innerHTML='<h3>'+T.review+'</h3><ul>'+miss.slice(0,10).map(function(m){return '<li><span>'+m[0]+'</span><b>'+m[1]+'</b><small>'+T.yours+': '+m[2]+'</small></li>'}).join('')+'</ul>';
  var pl=$('msPlace');if(!tok||!score){pl.textContent=score?T.nosave:'';return}pl.textContent=T.saving;var tk=tok;
- setTimeout(function(){rpc('add_game_score',{p_token:tk,p_name:me.n,p_cls:me.c,p_score:score,p_lang:LG}).then(function(r){pl.textContent='📊 '+T.place.replace('{n}',r);bm=mode;tabs();board()}).catch(function(){pl.textContent=T.nosave})},1500)}
+ /* on a slow connection the server's 60 seconds begin later than ours ("bad_time"): try once more, as in the Maths sprint.
+    The values are kept here, because a new game may begin while we wait. */
+ var sc=score,md=mode,who0={n:me.n,c:me.c};
+ function save(again){rpc('add_game_score',{p_token:tk,p_name:who0.n,p_cls:who0.c,p_score:sc,p_lang:LG}).then(function(r){pl.textContent='📊 '+T.place.replace('{n}',r);bm=md;tabs();board()}).catch(function(){if(again)setTimeout(function(){save(false)},6000);else pl.textContent=T.nosave})}
+ setTimeout(function(){save(true)},1500)}
 $('msAgain').onclick=function(){view('msSetup');setMode(mode);$('msMsg').textContent='';if(stats.g){$('msGames').hidden=false;$('msGames').textContent='🎮 '+T.games+': '+stats.g}};
 $('msShare').onclick=function(){var tx=G.share.replace('{n}',score).replace('{m}',mname(mode)),u=location.href.split('#')[0];if(navigator.share){navigator.share({text:tx,url:u}).catch(function(){})}else{open('https://t.me/share/url?url='+encodeURIComponent(u)+'&text='+encodeURIComponent(tx),'_blank')}};
 var bm=mode,bp='week';

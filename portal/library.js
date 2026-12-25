@@ -39,7 +39,8 @@ function errText(e) {
   const [lib, sid] = await Promise.all([sb.rpc('lib_is_librarian'), sb.rpc('lib_my_student')]);
   if (lib.error) { $('view').innerHTML = `<div class="card">${emptyState('book', errText(lib.error))}</div>`; return; }
   LIB = !!lib.data; MY_SID = sid.data || null;
-  await Promise.all([load(), LMG.load()]);   // LMG = the magazine (library-mag.js, sql/183)
+  const [loaded] = await Promise.all([load(), LMG.load()]);   // LMG = the magazine (library-mag.js, sql/183)
+  if (!loaded) return;   // load() has shown what went wrong: do not draw an empty catalogue over it
   window.addEventListener('hashchange', route);
   route();
 })();
@@ -51,7 +52,8 @@ async function load() {
     fetchAll(() => sb.from('library_loans').select('*').order('id', { ascending: false })),
     sb.from('library_requests').select('*').order('created_at', { ascending: false }).limit(2000)
   ]);
-  if (b.error) { $('view').innerHTML = `<div class="card">${emptyState('book', errText(b.error))}</div>`; return false; }
+  const bad = [b, a, l, r].find(x => x.error);   // a missing list would show wrong free copies or "no loans"
+  if (bad) { $('view').innerHTML = `<div class="card">${emptyState('book', errText(bad.error))}</div>`; return false; }
   BOOKS = b.data || []; LOANS = l.data || []; REQS = r.data || [];
   AV = Object.fromEntries((a.data || []).map(x => [x.book_id, x]));
   const ids = new Set(REQS.map(x => x.profile_id));
@@ -211,7 +213,7 @@ function openBook(id) {
     ${LIB && out.length ? `<h3 class="lb-h3">${esc(t('lb_who_has'))}</h3><ul class="lb-holders">${out.map(l => `<li class="${isLate(l) ? 'late' : ''}">
         <span><b>${esc(l.borrower_name)}</b>${l.borrower_class ? ` · ${esc(l.borrower_class)}` : ''}<small>${esc(t('lb_due', { d: fmtD(l.due_on) }))}</small></span>
         <button type="button" class="btn sm ghost" data-ret="${l.id}">${icon('check', 14)} ${esc(t('lb_return'))}</button></li>`).join('')}</ul>` : ''}
-    ${LIB && reqs.length ? `<h3 class="lb-h3">${esc(t('lb_queue'))}</h3><ul class="lb-holders">${reqs.map(r => `<li><span><b>${esc(NAMES[r.profile_id]?.full_name || '—')}</b>${NAMES[r.profile_id]?.class_name ? ` · ${esc(NAMES[r.profile_id].class_name)}` : ''}<small>${esc(fmtD(r.created_at.slice(0, 10)))} · ${esc(t('lb_rs_' + r.status))}</small></span></li>`).join('')}</ul>` : ''}
+    ${LIB && reqs.length ? `<h3 class="lb-h3">${esc(t('lb_queue'))}</h3><ul class="lb-holders">${reqs.map(r => `<li><span><b>${esc(NAMES[r.profile_id]?.full_name || '—')}</b>${NAMES[r.profile_id]?.class_name ? ` · ${esc(NAMES[r.profile_id].class_name)}` : ''}<small>${esc(fmtDate(r.created_at))} · ${esc(t('lb_rs_' + r.status))}</small></span></li>`).join('')}</ul>` : ''}
     <div class="dlg-actions lb-acts">
       ${LIB ? `${!b.archived ? `<button type="button" class="btn" id="bIssue"${free(b) ? '' : ' disabled'}>${icon('arrowRight', 16)} ${esc(t('lb_issue'))}</button>` : ''}
         <button type="button" class="btn ghost" id="bEdit">${icon('edit', 16)} ${esc(t('edit'))}</button>
@@ -334,6 +336,7 @@ async function scanDlg(onCode) {
   d.addEventListener('close', () => { alive = false; stream?.getTracks().forEach(x => x.stop()); });
   try {
     stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+    if (!alive) return stream.getTracks().forEach(x => x.stop());   // closed while the camera was starting
     const v = d.querySelector('#sv'); v.srcObject = stream; await v.play();
     const det = new BarcodeDetector({ formats: ['ean_13', 'ean_8', 'upc_a', 'code_128'] });
     while (alive) {

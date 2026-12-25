@@ -1,4 +1,4 @@
-# Site watchdog: looks at the LIVE website every 10 minutes (.github/workflows/site-watch.yml) and keeps ONE GitHub
+# Site watchdog: looks at the LIVE website twice an hour (.github/workflows/site-watch.yml) and keeps ONE GitHub
 # issue with the label "site-watch" listing what is broken. No AI here, only plain checks, so it costs nothing.
 # The issue is the mailbox for the Claude "fixer" agent (_src/agents/site-fixer.md): the agent reads it and repairs.
 #
@@ -222,7 +222,7 @@ def report(problems):
     """Issue text. The first line holds a fingerprint so an unchanged list is not written again."""
     fp = hashlib.sha256(json.dumps(problems).encode()).hexdigest()[:16]
     out = ["<!-- watch:%s -->" % fp,
-           "The site watchdog (`_src/watch.py`, every 10 minutes) found these problems on %s." % SITE,
+           "The site watchdog (`_src/watch.py`, twice an hour) found these problems on %s." % SITE,
            "This issue is kept up to date and closes by itself when everything works again.", ""]
     for kind in ("site", "key", "data", "page", "link"):
         rows = [p for p in problems if p[0] == kind]
@@ -286,13 +286,16 @@ def main():
         fine = {}
 
         def looked(p):
-            kind, where, _ = p
+            kind, where, what = p
             key = (kind, where)
             if key not in fine:
                 if kind in ("key", "page"):
                     fine[key] = check_page(where, "</html>" if kind == "page" else dict(KEY).get(where)) is None
                 elif kind == "link":
-                    fine[key] = check_link(where) is None
+                    # fine when the address works again, or when the page that had the link does not have it any more
+                    src = re.search(r"\(linked from ([^)]+)\)", what)
+                    now = page_links(src.group(1)) if src else None
+                    fine[key] = check_link(where) is None or (bool(now) and where not in now)
                 elif kind == "data":
                     fine[key] = check_rpc(where, dict(RPCS).get(where, {})) is None
                 else:

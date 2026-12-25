@@ -114,7 +114,7 @@ T = {
             "Эта страница получает данные из официального реестра школы. Текст письма здесь никогда не показывается. Для дополнительного подтверждения свяжитесь со школьным консультантом:"),
  "cert_link": L("Sertifikattı tekseriw kerek pe? →", "Need to check a certificate instead? →", "Sertifikatni tekshirish kerakmi? →", "Нужно проверить сертификат? →"),
 }
-BRAND = L("Kegeyli rayonı qánigelestirilgen mektebi", "Kegeyli District Specialized School", "Kegeyli tuman ixtisoslashtirilgan maktabi", "Кегейлийская районная специализированная школа")
+BRAND = L("Kegeyli rayonı qánigelestirilgen mektebi", "Kegeyli District Specialized School", "Kegeyli tumani ixtisoslashtirilgan maktabi", "Кегейлийская районная специализированная школа")
 
 CSS = """<style>
 .lv-hero{display:grid;grid-template-columns:1.1fr .9fr;gap:28px;align-items:center;margin:8px 0 26px}

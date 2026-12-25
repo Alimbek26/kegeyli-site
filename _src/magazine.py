@@ -78,12 +78,12 @@ T = {
            "Tahririyat tanlagan ishlar keyingi songa kiradi.", "Работы, отобранные редакцией, войдут в следующий выпуск."),
  "tg": L("Telegram arqalı jiberiw", "Send via Telegram", "Telegram orqali yuborish", "Отправить через Telegram"),
  "close": L("Jabıw", "Close", "Yopish", "Закрыть"),
- "newtab": L("Jańa betde ashıw", "Open in a new tab", "Yangi oynada ochish", "Открыть в новой вкладке"),
+ "newtab": L("Jańa bette ashıw", "Open in a new tab", "Yangi oynada ochish", "Открыть в новой вкладке"),
  "prev": L("Aldıńǵı san", "Previous issue", "Oldingi son", "Предыдущий выпуск"),
  "next": L("Keyingi san", "Next issue", "Keyingi son", "Следующий выпуск"),
  "issue": L("san", "issue", "son", "выпуск"),
  "share": L("Bólisiw", "Share", "Ulashish", "Поделиться"),
- "copied": L("Siltema kóshirildi", "Link copied", "Havola nusxalandi", "Ссылка скопирована"),
+ "copied": L("Silteme kóshirildi", "Link copied", "Havola nusxalandi", "Ссылка скопирована"),
  "cover": L("№{n} sanınıń muqabası", "Cover of issue №{n}", "№{n} sonining muqovasi", "Обложка выпуска №{n}"),
 }
 

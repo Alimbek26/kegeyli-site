@@ -27,6 +27,8 @@ T = {
              "Akkauntingiz bloklangan. Maktab administratoriga murojaat qiling.", "Аккаунт заблокирован. Обратитесь к администратору школы."),
  "r_student": ("Oqıwshı", "Student", "O‘quvchi", "Ученик"),
  "r_teacher": ("Muǵallim", "Teacher", "O‘qituvchi", "Учитель"),
+ "r_parent": ("Ata-ana", "Parent", "Ota-ona", "Родитель"),
+ "r_guest": ("Miyman", "Guest", "Mehmon", "Гость"),
  "r_admin": ("Administrator", "Administrator", "Administrator", "Администратор"),
  "r_pending": ("Tastıyıqlanbaǵan", "Not approved yet", "Tasdiqlanmagan", "Не подтверждён"),
  "r_blocked": ("Bloklanǵan", "Blocked", "Bloklangan", "Заблокирован"),

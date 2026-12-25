@@ -20,7 +20,7 @@ const MB = 1024 * 1024;
   fillUser(ME.profile, ME.user);
   $('nav').innerHTML = navHtml('ax_title', ME.profile);
   ADMIN = ME.profile.role === 'admin';
-  window.addEventListener('hashchange', () => { if (DIRTY && !confirm(t('bl_leave'))) return; DIRTY = false; route(); });
+  window.addEventListener('hashchange', (e) => { if (DIRTY && !confirm(t('bl_leave'))) { history.replaceState(null, '', e.oldURL); return; } DIRTY = false; route(); });
   window.addEventListener('beforeunload', (e) => { if (DIRTY) { e.preventDefault(); e.returnValue = ''; } });
   await load();
   route();
@@ -227,6 +227,7 @@ function editor(p) {
   ta.addEventListener('drop', (e) => { const f = [...(e.dataTransfer?.files || [])].find(x => /^image\//.test(x.type)); if (f) { e.preventDefault(); uploadPic(f).then(r => r && block(`![${r.name}](${r.url})`)); } });
 
   async function save(send) {
+    if ($('axDraft').disabled) return;   // Ctrl+S pressed again while it is saving: a new article was saved twice
     const x = read();
     const err = (m) => { $('axErr').textContent = m; $('axErr').hidden = !m; };
     $('axTitle').classList.toggle('bad', x.title.trim().length < 3);
@@ -236,15 +237,22 @@ function editor(p) {
     err('');
     const row = { ...toRow(x), status: send ? 'submitted' : (p && p.status === 'submitted' ? 'submitted' : 'draft') };
     $('axDraft').disabled = $('axSend').disabled = true;
+    const isNew = key === 'ax-draft-new';
     try {
       const r = p ? await sb.from('articles').update(row).eq('id', p.id).select('*').single() : await sb.from('articles').insert(row).select('*').single();
       if (r.error) throw r.error;
+      p = r.data;   // the article exists now: another try after an error below must not add a second one
       if (send && ADMIN) { const pr = await sb.rpc('art_review', { p_id: r.data.id, p_action: 'publish', p_note: null }); if (pr.error) throw pr.error; }
-      try { localStorage.removeItem(key); } catch (_) {}
+      clearTimeout(tm); try { localStorage.removeItem(key); } catch (_) {}
       DIRTY = false;
       toast(send ? t(ADMIN ? 'ax_published' : 'ax_sent') : t('ax_saved'));
       await load();
-      if (send || !p) location.hash = send ? 'mine' : 'edit/' + r.data.id; else route();
+      if (!send && ta.isConnected && JSON.stringify(read()) !== JSON.stringify(x)) {   // typed while it was saving: kept on this device, the editor offers it at once
+        clearTimeout(tm);
+        try { localStorage.removeItem(key); localStorage.setItem('ax-draft-' + p.id, JSON.stringify({ ...read(), at: new Date(Math.max(Date.now(), Date.parse(p.updated_at) + 1)).toISOString() })); } catch (_) {}
+        DIRTY = false;
+      }
+      if (send || isNew) location.hash = send ? 'mine' : 'edit/' + r.data.id; else route();
     } catch (ex) { err(niceError(ex)); }
     finally { if ($('axDraft')) $('axDraft').disabled = $('axSend').disabled = false; }
   }

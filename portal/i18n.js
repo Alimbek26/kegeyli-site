@@ -14,7 +14,7 @@ const L = (kaa, en, uz, ru) => ({ kaa, en, uz, ru });
 const TR = {
   // ---------- common ----------
   brand: L('Kegeyli QM', 'Kegeyli QM', 'Kegeyli QM', 'Kegeyli QM'),
-  school: L('Kegeyli rayonı qánigelestirilgen mektebi', 'Kegeyli District Specialized School', 'Kegeyli tuman ixtisoslashtirilgan maktabi', 'Кегейлийская районная специализированная школа'),
+  school: L('Kegeyli rayonı qánigelestirilgen mektebi', 'Kegeyli District Specialized School', 'Kegeyli tumani ixtisoslashtirilgan maktabi', 'Кегейлийская районная специализированная школа'),
   ft_school: L('Kegeyli rayonı qánigelestirilgen mektebi', 'Kegeyli District Specialized School', 'Kegeyli tumani ixtisoslashtirilgan maktabi', 'Специализированная школа Кегейлийского района'),
   ft_site: L('Mektep saytı', 'School website', 'Maktab sayti', 'Сайт школы'),
   ft_private: L('Portaldaǵı maǵlıwmatlar jabıq: olardı tek ruqsatı barlar kóredi.', 'Portal data is private: only people with access can see it.', 'Portaldagi ma’lumotlar yopiq: ularni faqat ruxsati borlar ko‘radi.', 'Данные портала закрыты: их видят только те, у кого есть доступ.'),
@@ -73,7 +73,7 @@ const TR = {
   hero_b1: L('Mektep daǵazaları', 'School announcements', 'Maktab e’lonlari', 'Объявления школы'),
   hero_b3: L('Universitetke tapsırıw', 'University applications', 'Universitetga topshirish', 'Поступление в вузы'),
   welcome_back: L('Xosh kelipsiz', 'Welcome back', 'Xush kelibsiz', 'С возвращением'),
-  login_sub: L('Kegeyli rayonı qánigelestirilgen mektebi portalına kiriń.', 'Log in to the Kegeyli District Specialized School portal.', 'Kegeyli tuman ixtisoslashtirilgan maktabi portaliga kiring.', 'Войдите в портал Кегейлийской специализированной школы.'),
+  login_sub: L('Kegeyli rayonı qánigelestirilgen mektebi portalına kiriń.', 'Log in to the Kegeyli District Specialized School portal.', 'Kegeyli tumani ixtisoslashtirilgan maktabi portaliga kiring.', 'Войдите в портал Кегейлийской специализированной школы.'),
   email: L('Elektron pochta', 'Email', 'Elektron pochta', 'Электронная почта'),
   password: L('Parol', 'Password', 'Parol', 'Пароль'),
   show_password: L('Paroldi kórsetiw', 'Show password', 'Parolni ko‘rsatish', 'Показать пароль'),
@@ -485,7 +485,7 @@ const TR = {
   tk_n_uni_letter_written: L('Usınıs xatı jazıldı', 'Recommendation letter written', 'Tavsiyanoma yozildi', 'Рекомендация написана'),
   tk_n_uni_letter_sent: L('Usınıs xatı jiberildi', 'Recommendation letter sent', 'Tavsiyanoma yuborildi', 'Рекомендация отправлена'),
   un_title: L('Universitetler', 'Universities', 'Universitetlar', 'Университеты'),
-  db_uni_n: L('{n} universitet dizimde', '{n} universities on your list', 'Ro‘yxatda {n} universitet', 'В списке {n} вузов'),
+  db_uni_n: L('{n} universitet dizimde', '{n} universities on your list', 'Ro‘yxatda {n} universitet', 'Вузов в списке: {n}'),
   db_uni_next: L('jaqın múddet: {u}, {d}', 'next deadline: {u}, {d}', 'yaqin muddat: {u}, {d}', 'ближайший срок: {u}, {d}'),
   db_uni_start: L('Universitetler dizimińizdi dúziwdi baslań', 'Start building your university list', 'Universitetlar ro‘yxatingizni tuzishni boshlang', 'Начните составлять список вузов'),
   db_uni_open: L('Ashıw', 'Open', 'Ochish', 'Открыть'),
@@ -496,7 +496,7 @@ const TR = {
   db_today: L('búgin', 'today', 'bugun', 'сегодня'),
   db_uni_none14: L('Keyingi 14 kúnde universitet múddeti joq.', 'No university deadlines in the next 14 days.', 'Keyingi 14 kunda universitet muddati yo‘q.', 'В ближайшие 14 дней сроков нет.'),
   un_title_short: L('Universitet', 'Universities', 'Universitet', 'Вузы'),
-  un_summary: L('{n} universitet · {o} qabıl', '{n} universities · {o} offers', '{n} universitet · {o} qabul', '{n} вузов · {o} приглашений'),
+  un_summary: L('{n} universitet · {o} qabıl', '{n} universities · {o} offers', '{n} universitet · {o} qabul', 'Вузов: {n} · приглашений: {o}'),
   qa_title: L('Tez háreketler', 'Quick actions', 'Tezkor amallar', 'Быстрые действия'),
   qa_new_task: L('Jańa tapsırma', 'New task', 'Yangi topshiriq', 'Новое поручение'),
   qa_new_report: L('Esabat jazıw', 'Write a report', 'Hisobot yozish', 'Написать отчёт'),
@@ -651,7 +651,7 @@ const TR = {
   empty_message: L('Xabar bos.', 'The message is empty.', 'Xabar bo‘sh.', 'Сообщение пустое.'),
   rules_h: L('Forum qaǵıydaları', 'Forum rules', 'Forum qoidalari', 'Правила форума'),
   rule1: L('Hámmege húrmet penen jazıń.', 'Be kind and respectful to everyone.', 'Hammaga hurmat bilan yozing.', 'Будьте вежливы и уважительны.'),
-  rule2: L('Telefon nomeri, mánzil siyaqlı jeke maǵlıwmattı jazbań.', 'Never share phone numbers, addresses or other private details.', 'Telefon raqami, manzil kabi shaxsiy ma’lumotlarni yozmang.', 'Не публикуйте телефоны, адреса и другие личные данные.'),
+  rule2: L('Telefon nomeri, mánzil sıyaqlı jeke maǵlıwmattı jazbań.', 'Never share phone numbers, addresses or other private details.', 'Telefon raqami, manzil kabi shaxsiy ma’lumotlarni yozmang.', 'Не публикуйте телефоны, адреса и другие личные данные.'),
   rule3: L('Úy jumısınıń tayar juwabın emes, túsindiriwdi jazıń.', 'Help others understand — don\'t just post homework answers.', 'Uy vazifasining tayyor javobini emas, tushuntirishni yozing.', 'Объясняйте, а не выкладывайте готовые ответы на домашку.'),
   rule4: L('Muǵallimler forumdı kóredi hám qaǵıydanı buzǵan xabarlardı jasıradı.', 'Teachers read the forum and hide posts that break the rules.', 'O‘qituvchilar forumni ko‘radi va qoidani buzgan xabarlarni yashiradi.', 'Учителя читают форум и скрывают сообщения, нарушающие правила.'),
   just_now: L('házir', 'just now', 'hozir', 'только что'),
@@ -888,7 +888,7 @@ const TR = {
   te_lpw: L('Sabaq / hápte', 'Lessons / week', 'Dars / hafta', 'Уроков / неделя'),
   te_ncls: L('Klasslar', 'Classes', 'Sinflar', 'Классы'),
   te_exp: L('Tájiriybe', 'Experience', 'Tajriba', 'Стаж'),
-  te_exp_n: L('{n} jıl', '{n} yrs', '{n} yil', '{n} лет'),
+  te_exp_n: L('{n} jıl', '{n} yrs', '{n} yil', 'лет: {n}'),
   te_tab_overview: L('Ulıwma', 'Overview', 'Umumiy', 'Обзор'),
   te_tab_timetable: L('Sabaq kestesi', 'Timetable', 'Dars jadvali', 'Расписание'),
   te_tab_classes: L('Klassları', 'Classes', 'Sinflari', 'Классы'),
@@ -909,7 +909,7 @@ const TR = {
   te_contact_note: L('Telefon hám Telegram tek portal paydalanıwshılarına kórinedi.', 'Phone and Telegram are visible to portal members only.', 'Telefon va Telegram faqat portal a’zolariga ko‘rinadi.', 'Телефон и Telegram видны только участникам портала.'),
   te_no_lessons: L('Sabaq kestesinde sabaqları joq.', 'No lessons in the timetable.', 'Dars jadvalida darslari yo‘q.', 'В расписании нет уроков.'),
   te_no_ach: L('Jetiskenlikler kirgizilmegen.', 'No achievements added.', 'Yutuqlar kiritilmagan.', 'Достижения не добавлены.'),
-  te_per_week: L('háptesine {n} sabaq', '{n} lessons a week', 'haftasiga {n} dars', '{n} уроков в неделю'),
+  te_per_week: L('háptesine {n} sabaq', '{n} lessons a week', 'haftasiga {n} dars', 'уроков в неделю: {n}'),
   te_students: L('Oqıwshıları', 'Students', 'O‘quvchilari', 'Ученики'),
   te_open_class: L('Klass dizimi', 'Class list', 'Sinf ro‘yxati', 'Список класса'),
   te_clubs: L('Klub basshısı', 'Club leader', 'To‘garak rahbari', 'Руководитель кружка'),
@@ -970,7 +970,7 @@ const TR = {
   // ---------- school records · student profile (phase 1) ----------
   sp_title: L('Oqıwshı profili', 'Student profile', 'O‘quvchi profili', 'Профиль ученика'),
   db_certs: L('Imtixan sertifikatları', 'Exam certificates', 'Imtihon sertifikatlari', 'Экзаменационные сертификаты'),
-  db_certs_sum: L('{n} sertifikat · {s} oqıwshı', '{n} certificates · {s} students', '{n} sertifikat · {s} o‘quvchi', '{n} сертификатов · {s} учеников'),
+  db_certs_sum: L('{n} sertifikat · {s} oqıwshı', '{n} certificates · {s} students', '{n} sertifikat · {s} o‘quvchi', 'Сертификатов: {n} · учеников: {s}'),
   db_expiring: L('90 kún ishinde múddeti pitedi', 'Expiring in the next 90 days', '90 kun ichida muddati tugaydi', 'Истекают в ближайшие 90 дней'),
   db_no_expiring: L('Jaqın 90 kúnde múddeti pitetuǵın sertifikat joq.', 'No certificates expire in the next 90 days.', 'Yaqin 90 kunda muddati tugaydigan sertifikat yo‘q.', 'В ближайшие 90 дней сертификаты не истекают.'),
   db_accounts: L('Portal akkauntları', 'Portal accounts', 'Portal akkauntlari', 'Аккаунты портала'),
@@ -1073,7 +1073,7 @@ const TR = {
   sp_strong: L('Kúshli páni', 'Strongest subject', 'Kuchli fani', 'Сильный предмет'),
   sp_grow: L('Kóbirek itibar kerek', 'Needs more attention', 'Ko‘proq e’tibor kerak', 'Требует внимания'),
   sp_no_test: L('Test nátiyjeleri ele joq.', 'No test results yet.', 'Test natijalari hali yo‘q.', 'Результатов тестов пока нет.'),
-  sp_no_ach: L('Ázirshe jetiskenlikler kirgizilmegen.', 'No achievements recorded yet.', 'Hozircha yutuqlar kiritilmagan.', 'Достижения пока не внесены.'),
+  sp_no_ach: L('Házirshe jetiskenlikler kirgizilmegen.', 'No achievements recorded yet.', 'Hozircha yutuqlar kiritilmagan.', 'Достижения пока не внесены.'),
   sp_ach_src: L('Jetiskenlikler mektep saytındaǵı maǵlıwmatlardan alınadı.', 'Achievements are taken from the school website.', 'Yutuqlar maktab saytidagi ma’lumotlardan olinadi.', 'Достижения берутся с сайта школы.'),
   sp_hist_classes: L('Klasslar tariyxı', 'Class history', 'Sinflar tarixi', 'История классов'),
   sp_hist_changes: L('Ózgerisler jurnalı', 'Change log', 'O‘zgarishlar jurnali', 'Журнал изменений'),
@@ -1169,7 +1169,7 @@ const TR = {
   sp_save: L('Saqlaw', 'Save', 'Saqlash', 'Сохранить'),
   sp_cancel: L('Biykar etiw', 'Cancel', 'Bekor qilish', 'Отмена'),
   sp_saved: L('Saqlandı', 'Saved', 'Saqlandi', 'Сохранено'),
-  sp_not_found: L('Oqıwshı tabılmadı yamasa sizde ruxsat joq.', 'Student not found, or you don’t have access.', 'O‘quvchi topilmadi yoki sizda ruxsat yo‘q.', 'Ученик не найден или нет доступа.'),
+  sp_not_found: L('Oqıwshı tabılmadı yamasa sizde ruqsat joq.', 'Student not found, or you don’t have access.', 'O‘quvchi topilmadi yoki sizda ruxsat yo‘q.', 'Ученик не найден или нет доступа.'),
   sp_not_linked: L('Akkauntıńız ele mektep bazasındaǵı jazbaǵa baylanıspaǵan. Administratorǵa aytıń.', 'Your account is not linked to a school record yet. Please tell the administrator.', 'Akkauntingiz hali maktab bazasidagi yozuvga bog‘lanmagan. Administratorga ayting.', 'Ваш аккаунт ещё не привязан к записи в базе школы. Сообщите администратору.'),
   sp_sheet: L('Oqıwshı haqqında maǵlıwmatnama', 'Student information sheet', 'O‘quvchi haqida ma’lumotnoma', 'Справка об ученике'),
   sp_sheet_private: L('Jeke maǵlıwmatlardı qosıw', 'Include personal details', 'Shaxsiy ma’lumotlarni qo‘shish', 'Включить личные данные'),
@@ -1214,7 +1214,9 @@ function mountLangSwitch() {
       const l = e.target.closest('[data-l]')?.dataset.l;
       if (!l || l === LANG) return;
       try { localStorage.setItem('portal-lang', l); } catch {}
-      location.reload();
+      // ?lang= in the address (invitation sheets, links from the website) wins over the saved choice: take it out, or the language would never change
+      const u = new URL(location.href);
+      if (u.searchParams.has('lang')) { u.searchParams.delete('lang'); location.replace(u.href); } else location.reload();
     });
   });
 }

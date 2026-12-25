@@ -17,7 +17,7 @@ async function opLoad() {
   const ids = CLS.filter(c => c.grade >= 9).map(c => c.id);
   const r = await loadScope(ids, true);
   if (r.error) { OP.err = r.error; return; }
-  OP.S = r.S; OP.groups = (r.GRP || []).filter(g => g.active); OP.mem = r.GMEM || []; OP.err = null;
+  OP.S = r.S; OP.groups = (r.GRP || []).filter(g => g.active); OP.mem = r.GMEM || []; OP.err = null; OP.stale = false;
   const [m, sc] = await Promise.all([
     sb.from('cert_mocks').select('id, group_id, title, taken_on, max_score').order('taken_on'),
     fetchAll(() => sb.from('cert_mock_scores').select('mock_id, student_id, score').order('mock_id'))
@@ -82,7 +82,7 @@ async function oppsView(again) {
     $('opTh').onchange = () => { const v = Math.min(100, Math.max(30, +$('opTh').value || 70)); try { localStorage.setItem('op-th', v); } catch {} $('opTh').value = v; opDraw(); };
     $('viewO').addEventListener('click', onOppClick);
   }
-  if (!OP.S || again) { await opLoad(); }
+  if (!OP.S || OP.stale || again) { await opLoad(); }
   opDraw();
 }
 function opDraw() {

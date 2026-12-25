@@ -59,7 +59,7 @@ POSTS = [
         "Our 5th-grade students took part in a lively event called “The road to knowledge starts with a book”.\n\n"
         "They talked about why reading matters, the place of books in our lives, and books as a source of knowledge and upbringing. Students shared their own thoughts and told the others about their favourite books.\n\n"
         "There were also book-themed questions, fun tasks and games.\n\n"
-        "The event was organised by upbringing teacher Gúlbáhár Uteshova and school librarian Feruza Seytnazarova. A short video of the event is on our Telegram channel.",
+        "The event was organised by upbringing teacher Gulbahar Uteshova and school librarian Feruza Seytnazarova. A short video of the event is on our Telegram channel.",
         "Maktabimizning 5-sinf o‘quvchilari ishtirokida «Bilimga yo‘l kitobdan boshlanadi» nomli mazmunli va qiziqarli tadbir o‘tkazildi.\n\n"
         "O‘quvchilarga kitob o‘qishning foydasi, kitobning inson hayotidagi o‘rni hamda bilim va tarbiya manbai ekani haqida so‘zlab berildi. O‘quvchilar kitob haqida o‘z fikrlarini bildirib, sevimli kitoblari haqida gapirib berdi.\n\n"
         "Shuningdek, kitobga oid savol-javoblar, qiziqarli topshiriqlar va o‘yinlar tashkil etildi.\n\n"

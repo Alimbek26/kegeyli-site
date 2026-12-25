@@ -14,7 +14,7 @@ UI = {
  "focus": ("Dıqqat", "Focus", "Diqqat", "Фокус"), "brk": ("Dem alıw", "Break", "Tanaffus", "Перерыв"),
  "long": ("Uzaq dem alıw", "Long break", "Uzun tanaffus", "Длинный перерыв"),
  "cycle": ("Pomodoro {n} / 4", "Pomodoro {n} of 4", "Pomodoro {n} / 4", "Помидор {n} из 4"),
- "doneL": ("4 pomodoro tamamlandı! Endi 15 minut uzaq dem alıń — júriń, suw ishiń.", "4 pomodoros done! Take a long break: walk around, drink some water.", "4 pomodoro tugadi! Endi uzun tanaffus: yuring, suv iching.", "4 помидора готово! Длинный перерыв: пройдитесь, выпейте воды."),
+ "doneL": ("4 pomodoro tamamlandı! Endi uzaq dem alıń — júriń, suw ishiń.", "4 pomodoros done! Take a long break: walk around, drink some water.", "4 pomodoro tugadi! Endi uzun tanaffus: yuring, suv iching.", "4 помидора готово! Длинный перерыв: пройдитесь, выпейте воды."),
  "start": ("Baslaw", "Start", "Boshlash", "Старт"), "pause": ("Pauza", "Pause", "Pauza", "Пауза"), "resume": ("Dawam etiw", "Resume", "Davom etish", "Продолжить"),
  "reset": ("Qaytadan", "Reset", "Qayta", "Сброс"), "skip": ("Dem alıwdı ótkiziw", "Skip break", "Tanaffusni o‘tkazish", "Пропустить перерыв"),
  "subj": ("Pán", "Subject", "Fan", "Предмет"), "gen": ("Ulıwma", "General", "Umumiy", "Общее"),
@@ -64,7 +64,7 @@ UI = {
           ("A pomodoro can’t be split: if you stop, start it again.", "Break a big task into a few pomodoros and write them down.", "If 25 minutes feels too long, start with the 15/3 preset.", "For exam preparation, try the 45/10 or 50/10 preset."),
           ("Pomodoro bo‘linmaydi: to‘xtatsangiz, qaytadan boshlang.", "Katta vazifani bir nechta pomodoroga bo‘lib yozing.", "25 daqiqa qiyin bo‘lsa, 15/3 rejimidan boshlang.", "Imtihonga tayyorlanishda 45/10 yoki 50/10 rejimini sinab ko‘ring."),
           ("Помидор нельзя делить: если прервались, начните заново.", "Разбейте большую задачу на несколько помидоров и запишите их.", "Если 25 минут — много, начните с режима 15/3.", "Для подготовки к экзаменам попробуйте режим 45/10 или 50/10.")),
- "dn": (("Ye", "Du", "Se", "Ch", "Pa", "Ju", "Sh"), ("Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"), ("Ya", "Du", "Se", "Ch", "Pa", "Ju", "Sh"), ("Вс", "Пн", "Вт", "Ср", "Чт", "Пт", "Сб")),
+ "dn": (("Ek", "Dú", "Si", "Sá", "Pi", "Ju", "Sh"), ("Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"), ("Ya", "Du", "Se", "Ch", "Pa", "Ju", "Sh"), ("Вс", "Пн", "Вт", "Ср", "Чт", "Пт", "Сб")),
 }
 
 # ---- texts for goal, tasks, notes, sounds, exam countdown, report, badges, study rooms (Dec 2026) ----
@@ -285,7 +285,7 @@ EXTRA_SUBJ = [
 SUBJ_GROUPS = {"exam": ("🎯 Imtixanlar hám sertifikatlar", "🎯 Exams & certificates", "🎯 Imtihonlar va sertifikatlar", "🎯 Экзамены и сертификаты"),
                "school": ("📚 Mektep pánleri", "📚 School subjects", "📚 Maktab fanlari", "📚 Школьные предметы"),
                "other": ("✨ Basqa", "✨ Other", "✨ Boshqa", "✨ Другое")}
-SCHOOL = ("Kegeyli rayonı qánigelestirilgen mektebi", "Kegeyli District Specialized School", "Kegeyli tuman ixtisoslashtirilgan maktabi", "Кегейлийская районная специализированная школа")
+SCHOOL = ("Kegeyli rayonı qánigelestirilgen mektebi", "Kegeyli District Specialized School", "Kegeyli tumani ixtisoslashtirilgan maktabi", "Кегейлийская районная специализированная школа")
 # poster and report are also printed from a new window, so their styles live in <style> blocks the page copies
 POSTER_CSS = (".stposter{font-family:Inter,Arial,sans-serif;text-align:center;color:#0f172a;background:linear-gradient(160deg,#fff7ed,#fff 40%,#ecfeff);border:3px solid #0b5f78;border-radius:22px;padding:22px;max-width:360px;margin:10px auto;box-sizing:border-box}"
   ".stposter.big{max-width:none;width:210mm;height:297mm;border:0;border-radius:0;padding:24mm 18mm;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9mm}"
@@ -310,6 +310,9 @@ JS = r"""
   function dk(d){d=d||new Date();return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)}
   function fmt(ms){var s=Math.max(0,Math.ceil(ms/1000)),m=Math.floor(s/60);return ('0'+m).slice(-2)+':'+('0'+(s%60)).slice(-2)}
   function fh(m){var h=Math.floor(m/60),r=m%60;return h?h+' '+X.h+(r?' '+r+' '+X.min:''):r+' '+X.min}
+  /* write HTML only when it changed: the timer redraws 4 times a second, and replacing a button mid-press loses the click */
+  function put(e,h){if(e._h!==h){e._h=h;e.innerHTML=h}}
+  function csv1(v){v=String(v==null?'':v);if(/^[=+\-@\t\r]/.test(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"'}
   function rnd(n){var a='abcdefghijkmnpqrstuvwxyz23456789',s='';for(var i=0;i<n;i++)s+=a[Math.floor(Math.random()*a.length)];return s}
   function sum(o){var n=0;for(var k in o)if(k!=='n')n+=o[k];return n}
   function toast(t){var e=$('sttoast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(function(){e.classList.remove('on')},3600)}
@@ -351,8 +354,8 @@ JS = r"""
   function notify(body){bell();if(!st.cfg.ntf||!('Notification' in window)||Notification.permission!=='granted'||!document.hidden)return;
     var o={body:body,tag:'study-timer',renotify:true,icon:'/logo-80.png',badge:'/favicon-96.png',vibrate:[200,100,200]};
     try{if(navigator.serviceWorker&&navigator.serviceWorker.ready)navigator.serviceWorker.ready.then(function(r){r.showNotification(D.title,o)}).catch(function(){new Notification(D.title,o)});else new Notification(D.title,o)}catch(e){}}
-  var wl=null;
-  function wake(on){try{if(on&&navigator.wakeLock){if(!wl)navigator.wakeLock.request('screen').then(function(l){wl=l;l.addEventListener('release',function(){wl=null})}).catch(function(){})}else if(!on&&wl){wl.release();wl=null}}catch(e){}}
+  var wl=null,wlw=false,wlp=false;
+  function wake(on){wlw=!!on;try{if(on&&navigator.wakeLock){if(!wl&&!wlp){wlp=true;navigator.wakeLock.request('screen').then(function(l){wlp=false;if(!wlw){l.release();return}wl=l;l.addEventListener('release',function(){wl=null})}).catch(function(){wlp=false})}}else if(!on&&wl){wl.release();wl=null}}catch(e){}}
 
   /* ---------- rings ---------- */
   var C=2*Math.PI*90;['string','string2'].forEach(function(id){var r=$(id);if(r)r.style.strokeDasharray=C});
@@ -373,27 +376,28 @@ JS = r"""
   $('stcust').onsubmit=function(e){e.preventDefault();function v(id,a,b){var n=Math.round(+$(id).value);return Math.min(b,Math.max(a,n||a))}
     st.cfg.f=v('stcf',5,90);st.cfg.b=v('stcb',1,30);st.cfg.l=v('stcl',5,60);st.cyc=0;$('stcust').hidden=true;save();markPre();draw()};
   var tk=$('sttask');tk.value=st.task||'';tk.oninput=function(){st.task=tk.value.slice(0,120);save()};
-  function addLog(min,subj){if(min<=0)return;var k=dk(),d=st.log[k]||(st.log[k]={}),key=subj==null||subj===''?'g':subj;d[key]=(d[key]||0)+min;d.n=(d.n||0)+1;save()}
+  function addLog(min,subj,at){if(min<=0)return;var k=dk(at?new Date(at):null),d=st.log[k]||(st.log[k]={}),key=subj==null||subj===''?'g':subj;d[key]=(d[key]||0)+min;d.n=(d.n||0)+1;save()}
   function addHist(h){st.hist.push(h);if(st.hist.length>400)st.hist=st.hist.slice(-400);save()}
   function begin(mode){var dur=(mode==='focus'?st.cfg.f:mode==='long'?st.cfg.l:st.cfg.b)*60000,r={m:mode,end:Date.now()+dur,dur:dur,p:null,s:st.cfg.s,k:mode==='focus'?(st.task||'').trim():'',dn:0};
     st.run=r;save();ac();
     if(mode==='focus'&&st.me.on&&(st.me.n||'').length>=2&&st.me.c){rpc('study_start',{p_min:st.cfg.f}).then(function(t){if(st.run===r){r.tk=t;save()}}).catch(function(){})}}
   function send(t,mn){var m=$('slmsg');rpc('study_add',{p_token:t,p_name:st.me.n,p_cls:st.me.c,p_lang:D.lang}).then(function(n){m.textContent='📊 '+X.added.replace('{m}',mn).replace('{n}',n);board()}).catch(function(e){m.textContent=e&&e.message==='cap'?X.cap:X.nosave})}
   function finish(){var r=st.run;if(!r)return;
-    if(r.m==='focus'){var mn=Math.round(r.dur/60000);if(typeof FM!=='undefined'&&FM&&!FM.hidden)ach('fm');addLog(mn,r.s);addHist({t:Date.now(),m:mn,s:r.s,k:r.k,dn:r.dn||0,d:null});if(r.tk)send(r.tk,mn);
+    if(r.m==='focus'){var mn=Math.round(r.dur/60000);if(typeof FM!=='undefined'&&FM&&!FM.hidden)ach('fm');var et=Math.min(Date.now(),r.end||Date.now());/* the day it really ended, also when the page woke up after midnight */addLog(mn,r.s,et);addHist({t:et,m:mn,s:r.s,k:r.k,dn:r.dn||0,d:null});if(r.tk)send(r.tk,mn);
       st.run=null;st.cyc=(st.cyc||0)+1;var lg=st.cyc>=4;$('stmsg').textContent=lg?X.doneL:X.doneF;notify(lg?X.doneL:X.doneF);begin(lg?'long':'break');if(r.k)askDone()}
     else{if(r.m==='long')st.cyc=0;st.run=null;$('stmsg').textContent=X.doneB;notify(X.doneB)}
     save();stats();draw()}
   function askDone(){var h=st.hist[st.hist.length-1];$('stcheckt').textContent=h.k;$('stcheck').hidden=false}
   $('stcheck').onclick=function(e){var b=e.target.closest('button[data-d]');if(!b)return;var h=st.hist[st.hist.length-1];if(h){h.d=b.dataset.d;if(h.d==='y'&&st.task.trim()===h.k){st.task='';tk.value=''}}$('stcheck').hidden=true;save();stats()};
-  $('stgo').onclick=function(){var r=st.run;$('stmsg').textContent='';if(!r){begin('focus')}else if(r.p!=null){r.end=Date.now()+r.p;r.p=null;save()}else{r.p=Math.max(0,r.end-Date.now());save()}draw()};
-  $('streset').onclick=function(){st.run=null;save();$('stmsg').textContent='';$('slmsg').textContent='';draw()};
+  var OTH=false;/* the running timer belongs to another open tab: no second background sound here */
+  $('stgo').onclick=function(){OTH=false;var r=st.run;$('stmsg').textContent='';if(!r){begin('focus')}else if(r.p!=null){r.end=Date.now()+r.p;r.p=null;save()}else{r.p=Math.max(0,r.end-Date.now());save()}draw()};
+  $('streset').onclick=function(){if(st.run&&st.run.m==='long')st.cyc=0;st.run=null;save();$('stmsg').textContent='';$('slmsg').textContent='';draw()};
   $('stskip').onclick=function(){if(st.run&&st.run.m==='long')st.cyc=0;st.run=null;save();$('stmsg').textContent='';draw()};
   /* distractions */
   $('stdisb').onclick=function(){var f=$('stdisf');f.hidden=!f.hidden;if(!f.hidden)$('stdisi').focus()};
   $('stdisf').onsubmit=function(e){e.preventDefault();var v=$('stdisi').value.trim();if(!v)return;st.notes.push({t:Date.now(),x:v.slice(0,200)});if(st.notes.length>50)st.notes.shift();if(st.run)st.run.dn=(st.run.dn||0)+1;$('stdisi').value='';$('stdisf').hidden=true;save();toast(X.distr_ok);notes()};
   function notes(){var r=st.run,show=st.notes.length&&!(r&&r.m==='focus'&&r.p==null);$('stnotes').hidden=!show;
-    $('stnotesl').innerHTML=st.notes.map(function(n,i){return '<li><span>'+esc(n.x)+'</span><button type="button" data-i="'+i+'" aria-label="✓">✓</button></li>'}).join('')}
+    put($('stnotesl'),st.notes.map(function(n,i){return '<li><span>'+esc(n.x)+'</span><button type="button" data-i="'+i+'" aria-label="✓ '+esc(n.x)+'">✓</button></li>'}).join(''))}
   $('stnotesl').onclick=function(e){var b=e.target.closest('button');if(!b)return;st.notes.splice(+b.dataset.i,1);save();notes()};
   /* settings */
   $('stwake').checked=!!st.cfg.w;$('stwake').onchange=function(){st.cfg.w=this.checked;save();sync()};
@@ -413,7 +417,7 @@ JS = r"""
     $('sttime').textContent=fmt(left);$('stmode').textContent=lbl;ring('string',left,dur);
     $('sttnow').textContent=r&&r.m==='focus'&&r.k?r.k:'';
     var cy=st.cyc||0,cn=Math.min(4,cy+(mode==='focus'?1:0));
-    $('stcyc').innerHTML='<span>'+[0,1,2,3].map(function(k){return '<i class="'+(k<cy||mode==='long'?'on':k<cn?'now':'')+'"></i>'}).join('')+'</span><small>'+esc(X.cycle.replace('{n}',mode==='long'?4:Math.max(1,cn)))+'</small>';
+    put($('stcyc'),'<span>'+[0,1,2,3].map(function(k){return '<i class="'+(k<cy||mode==='long'?'on':k<cn?'now':'')+'"></i>'}).join('')+'</span><small>'+esc(X.cycle.replace('{n}',mode==='long'?4:Math.max(1,cn)))+'</small>');
     $('stcard').className='card stmain '+(mode!=='focus'?'isbreak':'')+(r&&r.p==null?' running':'')+(r&&r.m==='focus'?' infocus':'');
     $('stgo').textContent=!r?X.start:r.p!=null?X.resume:X.pause;
     $('streset').hidden=!r;$('stskip').hidden=!(r&&r.m!=='focus');
@@ -421,7 +425,7 @@ JS = r"""
     sel.disabled=!!r;tk.disabled=!!(r&&r.m==='focus');pb.classList.toggle('lock',!!r);
     if(tab==='solo')document.title=r&&r.p==null?fmt(left)+' · '+lbl:D.title;
     notes();sync()}
-  function sync(){var r=st.run,solo=tab==='solo'&&r&&r.m==='focus'&&r.p==null,room=tab==='room'&&R&&R.mode==='focus'&&!R.paused;ambient(solo||room);wake(st.cfg.w&&(solo||room))}
+  function sync(){var r=st.run,solo=tab==='solo'&&!OTH&&r&&r.m==='focus'&&r.p==null,room=tab==='room'&&R&&R.mode==='focus'&&!R.paused;ambient(solo||room);wake(st.cfg.w&&(solo||room))}
 
   /* ---------- statistics, goal, today list ---------- */
   var gb=$('stgoalb');gb.innerHTML=D.g.map(function(n){return '<button type="button" data-n="'+n+'">'+n+'</button>'}).join('');
@@ -634,10 +638,10 @@ JS = r"""
     $('strcard').className='strin '+(R.mode==='break'?'isbreak':'')+(R.mode!=='idle'&&!R.paused?' running':'');
     $('strwait').textContent=!host&&R.mode==='idle'?X.r_wait:'';
     $('strctl').hidden=!host;
-    $('strctl').innerHTML=R.mode==='idle'?'<button type="button" class="btn p" data-a="start">'+esc(X.start)+'</button>'
-      :'<button type="button" class="btn p" data-a="'+(R.paused?'resume':'pause')+'">'+esc(R.paused?X.resume:X.pause)+'</button><button type="button" class="btn s" data-a="skip">'+esc(X.r_skip)+'</button><button type="button" class="btn s" data-a="reset">'+esc(X.reset)+'</button>';
+    put($('strctl'),R.mode==='idle'?'<button type="button" class="btn p" data-a="start">'+esc(X.start)+'</button>'
+      :'<button type="button" class="btn p" data-a="'+(R.paused?'resume':'pause')+'">'+esc(R.paused?X.resume:X.pause)+'</button><button type="button" class="btn s" data-a="skip">'+esc(X.r_skip)+'</button><button type="button" class="btn s" data-a="reset">'+esc(X.reset)+'</button>');
     $('strpn').textContent=X.r_people.replace('{n}',R.people.length);
-    $('strpl').innerHTML=R.people.map(function(p){var me=p.me||(p.n===st.me.n&&p.c===(st.me.c||'guest'));return '<span class="'+(me?'me':'')+'"><i>'+esc((p.n||'?').charAt(0).toUpperCase())+'</i>'+esc(p.n)+(p.c==='guest'?'':' <small>'+esc(p.c)+'</small>')+(p.m?' <em>'+p.m+'′</em>':'')+(host&&!me&&p.id?'<button type="button" data-hand="'+esc(p.id)+'" data-n="'+esc(p.n)+'" title="'+esc(X.r_make)+'" aria-label="'+esc(X.r_make)+'">👑</button>':'')+'</span>'}).join('');
+    put($('strpl'),R.people.map(function(p){var me=p.me||(p.n===st.me.n&&p.c===(st.me.c||'guest'));return '<span class="'+(me?'me':'')+'"><i>'+esc((p.n||'?').charAt(0).toUpperCase())+'</i>'+esc(p.n)+(p.c==='guest'?'':' <small>'+esc(p.c)+'</small>')+(p.m?' <em>'+p.m+'′</em>':'')+(host&&!me&&p.id?'<button type="button" data-hand="'+esc(p.id)+'" data-n="'+esc(p.n)+'" title="'+esc(X.r_make)+'" aria-label="'+esc(X.r_make)+'">👑</button>':'')+'</span>'}).join(''));
     var tp=R.top||[];$('strtopw').hidden=!tp.length;$('strtop').innerHTML=tp.map(function(p,k){return '<li><span>'+(k<3?['🥇','🥈','🥉'][k]:k+1)+'</span><b>'+esc(p.n)+'</b><small>'+(p.c==='guest'?'':esc(p.c))+'</small><em>'+fh(p.m)+'</em></li>'}).join('');
     var au=host&&isStaff()&&R.keep;$('strau').hidden=!au;if(au)auLoad(R.code);
     var kp=$('strkeepw');kp.hidden=!(host&&isStaff());$('strkeep').checked=!!R.keep;$('strkept').hidden=!R.keep;
@@ -664,11 +668,14 @@ JS = r"""
   function merge(r){if(!r||typeof r!=='object')return;
     var L=r.log||{};for(var d in L){if(!/^\d{4}-\d\d-\d\d$/.test(d))continue;var a=st.log[d]||(st.log[d]={}),b=L[d]||{};for(var k in b){var v=+b[k]||0;if(v>(+a[k]||0))a[k]=v}}
     var seen={};st.hist.forEach(function(h){seen[h.t]=h});
-    (r.hist||[]).forEach(function(h){if(!h||!h.t)return;var m=seen[h.t];if(!m){st.hist.push(h);seen[h.t]=h}else if(!m.d&&h.d)m.d=h.d});
+    (Array.isArray(r.hist)?r.hist:[]).forEach(function(h){if(!h||!(+h.t>0))return;h.t=+h.t;h.m=+h.m||0;if(!/^[ypn]$/.test(h.d||''))h.d=null;var m=seen[h.t];if(!m){st.hist.push(h);seen[h.t]=h}else if(!m.d&&h.d)m.d=h.d});
     st.hist.sort(function(x,y){return x.t-y.t});if(st.hist.length>400)st.hist=st.hist.slice(-400);
+    /* two devices on one day: the day's log must hold at least every session in the joined list */
+    var hd={};st.hist.forEach(function(h){if(!(h.m>0))return;var k=dk(new Date(h.t)),s=h.s==null||h.s===''?'g':h.s,o=hd[k]||(hd[k]={n:0});o[s]=(o[s]||0)+h.m;o.n++});
+    for(var d2 in hd){var a2=st.log[d2]||(st.log[d2]={});for(var k3 in hd[d2])if(hd[d2][k3]>(+a2[k3]||0))a2[k3]=hd[d2][k3]}
     st.bdg=st.bdg||{};var rb=r.bdg||{};for(var k2 in rb)if(!st.bdg[k2]||rb[k2]<st.bdg[k2])st.bdg[k2]=rb[k2];
     if(r.exam&&r.exam.d&&!(st.exam&&st.exam.d))st.exam=r.exam;
-    if(r.plan&&r.plan.at&&(!st.plan||!st.plan.at||r.plan.at>st.plan.at))st.plan=r.plan;
+    if(r.plan&&r.plan.at&&(!st.plan||!st.plan.at||r.plan.at>st.plan.at)){var pi={},ri=r.plan.items||{};for(var k4 in ri)if(/^[a-z0-9-]+$/.test(k4)&&+ri[k4]>0)pi[k4]=+ri[k4];st.plan={at:+r.plan.at||0,items:pi}}
     if(r.cfg&&r.cfg.goal&&!st.goalSet)st.cfg.goal=r.cfg.goal}
   function dirty(){if(!SY||!SY.on)return;clearTimeout(SY.t);SY.t=setTimeout(push,4000)}
   function push(){if(!SY.on)return;SY.busy=true;accDraw();rpcA('study_sync_put',{p_data:pack()}).then(function(){SY.at=Date.now();ach('sync');SY.err=false;SY.busy=false;accDraw()}).catch(function(){SY.err=true;SY.busy=false;accDraw()})}
@@ -770,7 +777,7 @@ JS = r"""
       +s.map(function(r){return '<tr class="'+(r.m7?'':'idle')+'"><td><b>'+esc(r.n)+'</b><small>'+esc(r.c)+'</small></td><td>'+(r.m0?fh(r.m0):'—')+'</td><td><b>'+(r.m7?fh(r.m7):'—')+'</b></td><td><span class="sttvd">'+Array.apply(null,Array(7)).map(function(_,i){return '<i class="'+(i<r.d7?'on':'')+'"></i>'}).join('')+'</span></td><td>'+esc(r.last||'—')+'</td><td>'+(r.id?'<button type="button" class="sttvpr" data-pr="'+esc(r.id)+'" data-n="'+esc(r.n)+'" title="'+esc(X.pr_btn)+'">👏</button>':'')+'</td></tr>'}).join('')+'</tbody></table></div>'
       +'<button type="button" class="btn s" id="sttvx">'+esc(X.tv_csv)+'</button>':'<p class="note">'+esc(X.tv_none)+'</p>';
     $('sttvb').innerHTML=h;var x=$('sttvx');if(x)x.onclick=function(){var rows=[[X.tv_c_n,X.cls,X.tv_c_t,X.tv_c_w,X.tv_c_d,X.tv_c_l]].concat(s.map(function(r){return [r.n,r.c,r.m0,r.m7,r.d7,r.last||'']}));
-      var csv='﻿'+rows.map(function(r){return r.map(function(v){return '"'+String(v==null?'':v).replace(/"/g,'""')+'"'}).join(',')}).join('\r\n'),a=document.createElement('a');
+      var csv='﻿'+rows.map(function(r){return r.map(csv1).join(',')}).join('\r\n'),a=document.createElement('a');
       a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='study-'+($('sttvc').value||'school')+'-'+dk()+'.csv';document.body.appendChild(a);a.click();setTimeout(function(){a.remove()},500)}}
 
   /* ---------- tabs under the timer ---------- */
@@ -807,7 +814,7 @@ JS = r"""
   function friday(){var d=new Date(),day=d.getDay(),f=new Date(d);f.setDate(d.getDate()+((5-day+7)%7));f.setHours(18,0,0,0);if(f<d&&day===5)return null;return f}
   function chal(){rpc('study_public_stats',{}).then(function(j){PS=j;chDraw()}).catch(function(){$('stchc').innerHTML='<p class="note">'+esc(X.offline)+'</p>'})}
   function chDraw(){var j=PS;if(!j)return;var cl=j.classes||[],f=friday(),w=j.winners||[],mx=cl.length?cl[0].m:1;
-    var left='';if(f){var s=Math.max(0,f-Date.now()),dd=Math.floor(s/864e5),hh=Math.floor(s%864e5/36e5),mm=Math.floor(s%36e5/6e4);left=X.ch_left.replace('{t}',(dd?dd+'d ':'')+hh+'h '+('0'+mm).slice(-2)+'m')}else left=X.ch_done;
+    var left='';if(f){var s=Math.max(0,f-Date.now()),dd=Math.floor(s/864e5),hh=Math.floor(s%864e5/36e5),mm=Math.floor(s%36e5/6e4);left=X.ch_left.replace('{t}',(dd?dd+' '+(dd===1&&D.lang==='en'?'day':X.days)+' ':'')+hh+' '+X.h+' '+('0'+mm).slice(-2)+' '+X.min)}else left=X.ch_done;
     $('stchc').innerHTML='<div class="stchcd">⏳ '+esc(left)+'</div>';
     $('stchl').innerHTML=cl.length?cl.map(function(c,k){var me=st.me.c===c.c;return '<li class="'+(k===0?'lead':'')+(me?' me':'')+'"><span>'+(k<3?['🥇','🥈','🥉'][k]:k+1)+'</span><b>'+esc(c.c)+'</b><div class="stchb"><i style="width:'+Math.round(100*c.m/mx)+'%"></i></div><em>'+fh(c.m)+'</em><small>'+c.p+' '+esc(X.players)+'</small></li>'}).join(''):'<li class="none">'+esc(X.ch_none)+'</li>';
     var h='';if(w.length){var last=w[0];h+='<div class="stchwin"><small>'+esc(X.ch_past)+'</small><div class="stchwl">'+w.map(function(x){return '<span><b>'+esc(x.c)+'</b><small>'+esc(x.w.slice(5).split('-').reverse().join('.'))+' · '+fh(x.m)+'</small></span>'}).join('')+'</div></div>';
@@ -853,7 +860,7 @@ JS = r"""
   function repPrint(){var w=open('','_blank');if(!w)return;w.document.write('<!doctype html><html><head><meta charset="utf-8"><title>'+esc(X.mr_title)+'</title><style>body{font-family:Inter,Arial,sans-serif;color:#0f172a;margin:14mm}'+document.getElementById('strpcss').textContent+'</style></head><body>'+repHtml(true)+'<script>setTimeout(function(){print()},300)<\/script></body></html>');w.document.close()}
   function repCsv(){var j=REP.j,rows=[[X.mr_title,dmy(REP.a)+' — '+dmy(REP.b)],[],[X.mr_tot,(j.board||{}).minutes||0],[X.mr_pl,(j.board||{}).players||0],[X.mr_ses,(j.board||{}).sessions||0],[],[X.cls,X.mr_tot+' (min)',X.mr_pl,X.mr_ses]]
       .concat((j.classes||[]).map(function(c){return [c.c,c.m,c.p,c.s]})).concat([[],['#',X.tv_c_n,X.cls,X.mr_tot+' (min)',X.mr_ses]]).concat((j.top||[]).map(function(r,k){return [k+1,r.n,r.c,r.m,r.s]})).concat([[],[X.mr_days]]).concat((j.days||[]).map(function(d){return [dmy(d.d),d.m]}));
-    var csv='﻿'+rows.map(function(r){return r.map(function(v){return '"'+String(v==null?'':v).replace(/"/g,'""')+'"'}).join(',')}).join('\r\n'),a=document.createElement('a');
+    var csv='﻿'+rows.map(function(r){return r.map(csv1).join(',')}).join('\r\n'),a=document.createElement('a');
     a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='study-report-'+REP.a+'_'+REP.b+'.csv';document.body.appendChild(a);a.click();setTimeout(function(){a.remove()},500)}
 
   /* ---------- teacher praise ---------- */
@@ -881,6 +888,10 @@ JS = r"""
   function auSave(at){rpcA('study_room_auto_set',{p_code:R.code,p_key:st.hk[R.code],p_at:at,p_days:AU.days}).then(function(){AU.at=at;auDraw();toast(X.au_ok)}).catch(function(){toast(X.r_err)})}
   $('strausv').onclick=function(){auSave(aut.value)};$('strauof').onclick=function(){auSave('')};
   var M0=who();if(M0&&!st.me.n&&M0.name){st.me.n=String(M0.name).slice(0,40);if(/^(5|6|7|8|9|10|11)-[A-D]$/.test(M0.cls||''))st.me.c=M0.cls;nm.value=st.me.n;cl.value=st.me.c||'';rn.value=st.me.n;rc.value=st.me.c||''}
+  /* the timer open in two tabs: take over what the other one saved, or the next save here would wipe it */
+  var stT=null;addEventListener('storage',function(e){if(e.key!==KEY||!e.newValue)return;clearTimeout(stT);stT=setTimeout(function(){try{var o=JSON.parse(localStorage.getItem(KEY)||'null');if(!o||typeof o!=='object')return;
+    var rm=st.room,was=st.run;Object.assign(st,o);if(tab==='room')st.room=rm;if(st.run&&(!was||was.end!==st.run.end||was.p!==st.run.p))OTH=true;
+    if(document.activeElement!==tk)tk.value=st.task||'';sel.value=st.cfg.s||'';markPre();stats();if(tab==='solo')draw()}catch(x){}},200)});
   markPre();stats();draw();meTxt();board();accDraw();recent();
   if(who()){pull();remLoad();tvInit();praiseMine()}else setTimeout(function(){if(who()){accDraw();pull();remLoad();tvInit();praiseMine()}},2500);
   pane(st.pane||'progress',true);
@@ -1031,7 +1042,7 @@ UI.update({
  "tg_btn": ("Telegramdı jalǵaw", "Connect Telegram", "Telegramni ulash", "Подключить Telegram"),
  "tg_wait": ("Botta «Start» túymesin basıń, keyin bul betke qaytıń.", "Press Start in the bot, then come back to this page.", "Botda «Start» tugmasini bosing, keyin shu sahifaga qayting.", "Нажмите «Start» в боте и вернитесь на эту страницу."),
  "tg_ok": ("✅ Telegram jalǵanǵan", "✅ Telegram connected", "✅ Telegram ulangan", "✅ Telegram подключён"),
- "wd": (("Dú", "Si", "Sá", "Pi", "Ju", "Sh", "Ye"), ("Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"), ("Du", "Se", "Ch", "Pa", "Ju", "Sh", "Ya"), ("Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Вс")),
+ "wd": (("Dú", "Si", "Sá", "Pi", "Ju", "Sh", "Ek"), ("Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"), ("Du", "Se", "Ch", "Pa", "Ju", "Sh", "Ya"), ("Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Вс")),
  "mo": (("Yan", "Fev", "Mar", "Apr", "May", "Iyn", "Iyl", "Avg", "Sen", "Okt", "Noy", "Dek"), ("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"),
         ("Yan", "Fev", "Mar", "Apr", "May", "Iyn", "Iyl", "Avg", "Sen", "Okt", "Noy", "Dek"), ("Янв", "Фев", "Мар", "Апр", "Май", "Июн", "Июл", "Авг", "Сен", "Окт", "Ноя", "Дек")),
  "bk_h": ("💾 Rezerv nusqa", "💾 Backup", "💾 Zaxira nusxa", "💾 Резервная копия"),

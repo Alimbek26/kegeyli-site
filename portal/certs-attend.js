@@ -41,7 +41,9 @@ async function attendance(g) {
   const ses = await sb.from('cert_group_sessions').select('id, held_on, topic').eq('group_id', g.id).order('held_on');
   if (ses.error) return $('gaB').innerHTML = emptyState('shield', tableMissing(ses.error) ? t('ga_not_ready') : niceError(ses.error));
   const S_ = ses.data || [];
-  const at = S_.length ? await sb.from('cert_group_attendance').select('session_id, student_id, status').in('session_id', S_.map(s => s.id)) : { data: [] };
+  // in pages: one answer holds at most 1,000 marks. When the marks cannot be read, say so (an empty table would look "not marked")
+  const at = S_.length ? await fetchAll(() => sb.from('cert_group_attendance').select('session_id, student_id, status').in('session_id', S_.map(s => s.id)).order('session_id').order('student_id')) : { data: [] };
+  if (at.error) return $('gaB').innerHTML = emptyState('shield', niceError(at.error));
   const M = {}; (at.data || []).forEach(r => { M[r.session_id + '|' + r.student_id] = r.status; });
   const draw = () => {
     const last = S_.slice(-10);
@@ -64,7 +66,7 @@ async function attendance(g) {
       S_.push(data); S_.sort((a, b) => a.held_on.localeCompare(b.held_on));
       // mark everyone present to start with: the teacher only changes who was not
       const rows = stu.map(s => ({ session_id: data.id, student_id: s.id, status: 'present' }));
-      if (rows.length) { const r = await sb.from('cert_group_attendance').upsert(rows); if (!r.error) rows.forEach(x => { M[x.session_id + '|' + x.student_id] = 'present'; }); }
+      if (rows.length) { const r = await sb.from('cert_group_attendance').upsert(rows); if (r.error) gaErr(r.error); else rows.forEach(x => { M[x.session_id + '|' + x.student_id] = 'present'; }); }
       draw();
     };
     $('gaB').querySelectorAll('.ga-c[data-s]').forEach(b => {
@@ -100,7 +102,8 @@ async function mocks(g) {
   const mq = await sb.from('cert_mocks').select('id, title, taken_on, max_score').eq('group_id', g.id).order('taken_on');
   if (mq.error) return $('gaB').innerHTML = emptyState('shield', tableMissing(mq.error) ? t('ga_not_ready') : niceError(mq.error));
   const T_ = mq.data || [];
-  const sc = T_.length ? await sb.from('cert_mock_scores').select('mock_id, student_id, score').in('mock_id', T_.map(x => x.id)) : { data: [] };
+  const sc = T_.length ? await fetchAll(() => sb.from('cert_mock_scores').select('mock_id, student_id, score').in('mock_id', T_.map(x => x.id)).order('mock_id').order('student_id')) : { data: [] };
+  if (sc.error) return $('gaB').innerHTML = emptyState('shield', niceError(sc.error));
   const M = {}; (sc.data || []).forEach(r => { M[r.mock_id + '|' + r.student_id] = +r.score; });
   const defMax = g.subject === 'sat' ? 1600 : g.subject === 'ielts' ? 9 : 100;
   const draw = () => {
@@ -132,6 +135,7 @@ async function mocks(g) {
           : await sb.from('cert_mock_scores').upsert({ mock_id: +inp.dataset.m, student_id: inp.dataset.u, score: +v });
         if (r.error) return gaErr(r.error);
         if (v === '') delete M[k]; else M[k] = +v;
+        OP.stale = DT.stale = true;   // the tabs Opportunities and DTM points count with these scores
         $('gaE').hidden = true; draw();
         const nx = $('gaB').querySelector(`.ga-in[data-m="${inp.dataset.m}"][data-u="${inp.dataset.u}"]`)?.closest('tr')?.nextElementSibling?.querySelector(`.ga-in[data-m="${inp.dataset.m}"]`);
         if (nx) nx.focus();

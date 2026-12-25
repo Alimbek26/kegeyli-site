@@ -85,7 +85,7 @@ if (typeof module !== 'undefined') module.exports = HWK;
     other: L('Basqa pánlerden (sońǵı 7 kún)', 'Other subjects (last 7 days)', 'Boshqa fanlardan (oxirgi 7 kun)', 'Другие предметы (последние 7 дней)'),
     nolessons: L('Bul kúni sabaq joq.', 'No lessons on this day.', 'Bu kuni dars yo‘q.', 'В этот день уроков нет.'),
     empty: L('Sońǵı 7 kúnde tapsırma jazılmaǵan.', 'No homework noted in the last 7 days.', 'Oxirgi 7 kunda vazifa yozilmagan.', 'За последние 7 дней заданий не записано.'),
-    src: L('PIIMA jurnalınan, kúnine 2 ret jańalanadı. Anıq bolmasa — muǵallimnen soráń.', 'From the PIIMA journal, updated twice a day. If unsure, ask your teacher.', 'PIIMA jurnalidan, kuniga 2 marta yangilanadi. Aniq bo‘lmasa — o‘qituvchidan so‘rang.', 'Из журнала PIIMA, обновляется 2 раза в день. Если неясно — уточните у учителя.'),
+    src: L('PIIMA jurnalınan, kúnine 2 ret jańalanadı. Anıq bolmasa — muǵallimnen sorań.', 'From the PIIMA journal, updated twice a day. If unsure, ask your teacher.', 'PIIMA jurnalidan, kuniga 2 marta yangilanadi. Aniq bo‘lmasa — o‘qituvchidan so‘rang.', 'Из журнала PIIMA, обновляется 2 раза в день. Если неясно — уточните у учителя.'),
     journal: L('Jurnal', 'Journal', 'Jurnal', 'Журнал'),
     wd: [L('Ekshembi', 'Sunday', 'Yakshanba', 'Воскресенье'), L('Dúyshembi', 'Monday', 'Dushanba', 'Понедельник'), L('Siyshembi', 'Tuesday', 'Seshanba', 'Вторник'),
          L('Sárshembi', 'Wednesday', 'Chorshanba', 'Среда'), L('Piyshembi', 'Thursday', 'Payshanba', 'Четверг'), L('Juma', 'Friday', 'Juma', 'Пятница'), L('Shembi', 'Saturday', 'Shanba', 'Суббота')]

@@ -122,7 +122,8 @@ function pageUse(profile) {
 async function getMe() {
   const { data: { session } } = await sb.auth.getSession();
   if (!session) return null;
-  const { data: profile } = await sb.from('profiles').select('*').eq('id', session.user.id).maybeSingle();
+  const { data: profile, error } = await sb.from('profiles').select('*').eq('id', session.user.id).maybeSingle();
+  if (error) return { user: session.user, profile: {}, error };   // the profile could not be read (weak connection): not the same as "no role yet"
   if (profile && profile.role === 'admin' && await mfaGate()) return new Promise(() => {});   // on the way to mfa.html
   rememberMe(profile);
   pageUse(profile);
@@ -405,7 +406,7 @@ function fillUser(profile, user) {
   const btn = wrap.querySelector('.avatar-btn'), pop = wrap.querySelector('.menu-pop');
   btn.addEventListener('click', (e) => { e.stopPropagation(); pop.hidden = !pop.hidden; btn.setAttribute('aria-expanded', String(!pop.hidden)); });
   document.addEventListener('click', (e) => { if (!wrap.contains(e.target)) { pop.hidden = true; btn.setAttribute('aria-expanded', 'false'); } });
-  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') pop.hidden = true; });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { pop.hidden = true; btn.setAttribute('aria-expanded', 'false'); } });
   fillAvatars(wrap);
 }
 
@@ -553,7 +554,7 @@ function youtubeId(url) {
 }
 function videoEmbed(url) {
   const id = youtubeId(url);
-  if (!id) return url ? `<a class="btn ghost sm" href="${esc(url)}" target="_blank" rel="noopener">${icon('play', 15)} ${esc(url)}</a>` : '';
+  if (!id) return /^https?:\/\//i.test(url || '') ? `<a class="btn ghost sm" href="${esc(url)}" target="_blank" rel="noopener">${icon('play', 15)} ${esc(url)}</a>` : '';
   return `<div class="video"><iframe src="https://www.youtube-nocookie.com/embed/${id}" title="Video" loading="lazy" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen></iframe></div>`;
 }
 
@@ -904,13 +905,16 @@ function nameCase(s) {
 function portalFooter() {
   if (!document.querySelector('header.top') || document.querySelector('footer.pfoot')) return;
   const site = '/' + ({ kaa: '', en: 'en/', uz: 'uz/', ru: 'ru/' }[LANG] || '');
+  // teacher.html opens for members only: parents, guests and accounts that wait get the counsellor's page on the website
+  let member = false; try { member = isMember(JSON.parse(localStorage.getItem('portal-me') || 'null')); } catch {}
+  const help = member ? 'teacher.html?a=alimbek-jumamuratov' : site + 'leadership/alimbek-jumamuratov/';
   const f = document.createElement('footer');
   f.className = 'pfoot';
   f.innerHTML = `<div class="pfoot-in">
     <div class="pfoot-brand"><img src="/logo-80.png" alt="" width="28" height="28"><span><b>${esc(t('ft_school'))}</b><small>${esc(t('portal'))} · © ${new Date().getFullYear()}</small></span></div>
     <p class="pfoot-note">${icon('lock', 14)} ${esc(t('ft_private'))}</p>
     <nav class="pfoot-links"><a href="${site}">${icon('globe', 14)} ${esc(t('ft_site'))}</a>
-      <a href="teacher.html?a=alimbek-jumamuratov">${icon('chat', 14)} ${esc(t('ft_help'))}</a></nav></div>`;
+      <a href="${help}">${icon('chat', 14)} ${esc(t('ft_help'))}</a></nav></div>`;
   document.body.appendChild(f);
 }
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', portalFooter); else portalFooter();
@@ -933,7 +937,7 @@ function pageNavKey(p) {
   const f = (location.pathname.split('/').pop() || 'dashboard.html').replace('.html', '');
   return ({ dashboard: 'dashboard', tasks: 'tk_title', reports: 'rp_title', report: 'rp_title', students: 'students',
     student: isStaff(p) ? 'students' : 'sp_my', forum: 'forum', teachers: 'te_title', teacher: 'te_title', workers: 'wk_menu',
-    worker: 'wk_menu', files: 'fl_title', admin: 'admin', learn: 'lessons', universities: 'un_title', letters: 'lt_title', certs: 'ct_title', library: 'lb_title', psych: 'py_title', observe: 'ob_title', tests: 'tp_title', bank: 'qb_title', pedkenes: 'pk_title', orders: 'or_title', inbox: 'ix_title', spravka: 'spv_title', admission: 'ik_title', seminars: 'sem_title', parents: 'par_menu', timetable: 'tw_title', calendar: 'kc_title', help: 'hlp_title' })[f] || '';
+    worker: 'wk_menu', files: 'fl_title', admin: 'admin', learn: 'lessons', universities: 'un_title', letters: 'lt_title', certs: 'ct_title', library: 'lb_title', psych: 'py_title', observe: 'ob_title', tests: 'tp_title', bank: 'qb_title', guests: 'gst_title', control: 'cp_title', journal: 'jr_title', portfolio: 'po_title', articles: 'ax_title', blog: 'bl_title', counsel: 'cs_title', chat: 'ch_title', 'cert-desk': 'cd_title', 'absence-desk': 'ab_title', pedkenes: 'pk_title', orders: 'or_title', inbox: 'ix_title', spravka: 'spv_title', admission: 'ik_title', seminars: 'sem_title', parents: 'par_menu', timetable: 'tw_title', calendar: 'kc_title', help: 'hlp_title' })[f] || '';
 }
 (function instantHeader() {
   const nav = document.getElementById('nav');
@@ -1061,14 +1065,14 @@ document.addEventListener('click', async (e) => {
     if (!error) { NOTES.forEach(x => { x.read_at = x.read_at || new Date().toISOString(); }); document.querySelectorAll('.bell .bell-n').forEach(b => { b.hidden = true; }); }
   }
 });
-document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { const p = document.querySelector('.bell-pop'); if (p) p.hidden = true; } });
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { const p = document.querySelector('.bell-pop'); if (p) { p.hidden = true; document.querySelector('.bell')?.setAttribute('aria-expanded', 'false'); } } });
 document.addEventListener('visibilitychange', () => { if (!document.hidden && NOTES !== null) loadNotes().catch(() => {}); });
 
 /* ---------- Search everything (Ctrl+K, ⌘K or /) ---------- */
 let GS = null;   // { pages, people: [{group, name, sub, href, key}] } once loaded
 function needRecords() {
   if (typeof normName === 'function') return Promise.resolve();
-  return new Promise((ok) => { const s = document.createElement('script'); s.src = 'records.js?v=20261204b'; s.onload = ok; s.onerror = ok; document.head.appendChild(s); });
+  return new Promise((ok) => { const s = document.createElement('script'); s.src = 'records.js?v=20261225f'; s.onload = ok; s.onerror = ok; document.head.appendChild(s); });
 }
 async function gsLoad(p) {
   await needRecords();
@@ -1086,7 +1090,7 @@ async function gsLoad(p) {
   if (isMember(p)) jobs.push(sb.rpc('tech_staff').then(({ data }) => (data || []).forEach(x => items.push({ group: 'gs_staff', name: nameCase(x.full_name),
     sub: (x.positions || []).map(q => q.position || q.subject).filter(Boolean)[0] || '', href: 'worker.html?id=' + encodeURIComponent(x.id), ic: 'tool' }))).catch(() => {}));
   if (isStaff(p) && FEATURES.students) jobs.push((async () => {
-    const [cl, st] = await Promise.all([sb.from('classes').select('id, name'), sb.from('students').select('id, full_name, student_code, current_class_id, status, left_on, left_reason').range(0, 4999)]);
+    const [cl, st] = await Promise.all([sb.from('classes').select('id, name'), fetchAll(() => sb.from('students').select('id, full_name, student_code, current_class_id, status, left_on, left_reason').order('id'))]);
     const cname = Object.fromEntries((cl.data || []).map(c => [c.id, c.name]));
     (st.data || []).forEach(s => {
       // a graduate: "Graduated 2025 · 11-A" (last class from the graduates import text)

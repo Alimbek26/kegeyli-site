@@ -165,7 +165,7 @@ var ses=0;if(nx){for(var x=new Date(n);x<nx;x.setDate(x.getDate()+1)){if(D.d.ind
 function u(){var a=+c.value,b=+g.value;$('spc').textContent=a;$('spg').textContent=b;$('spmy').style.left=P(a);$('spmt').style.left=P(b);
 var f=$('spfill');f.style.left=P(Math.min(a,b));f.style.width=(Math.abs(b-a)/12)+'%';f.className=b>a?'':'ok';
 $('spgap').textContent=b>a?D.lab.gap.replace('{n}',b-a):D.lab.done;$('spgap').className='spgap'+(b>a?'':' ok');
-var k=1;D.s.forEach(function(s){if(s>b)k++});$('sprank').textContent=k==1?D.lab.rank1:D.lab.rank.replace('{k}',k).replace('{n}',D.s.length+1);
+var k=1;D.s.forEach(function(s){if(s>b)k++});$('sprank').textContent=b>D.s[0]?D.lab.rank1:D.lab.rank.replace('{k}',k).replace('{n}',D.s.length+1);
 $('spsess').textContent=nx?D.lab.sess.replace('{d}',nx.getDate()+' '+D.m[nx.getMonth()]).replace('{n}',ses).replace('{h}',ses*D.h):'';
 document.querySelectorAll('.spuni li').forEach(function(l,i){var r=D.r[i];l.classList.toggle('in',b>=r[1])})}
 c.addEventListener('input',u);g.addEventListener('input',u);u();

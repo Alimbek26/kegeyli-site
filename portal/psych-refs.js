@@ -14,7 +14,7 @@ const RX = { f: 'open', q: '' };
 const emo = (k) => (CONCERNS.find(c => c[0] === k) || [k, '•'])[1];
 const concernChip = (k) => `<span class="py-rf-chip">${emo(k)} ${esc(t('py_rf_c_' + k))}</span>`;
 const urgBadge = (u) => `<span class="badge py-rf-u-${u}">${(URGENCY.find(x => x[0] === u) || [])[1] || ''} ${esc(t('py_rf_u_' + u))}</span>`;
-const ago = (iso) => { const d = Math.round((Date.now() - new Date(iso)) / 86400000); return d <= 0 ? t('today') : t('py_rf_days_ago', { n: d }); };
+const ago = (iso) => { const d = Math.round((new Date(localDay() + 'T00:00:00') - new Date(dayOf(iso) + 'T00:00:00')) / 86400000); return d <= 0 ? t('today') : t('py_rf_days_ago', { n: d }); };
 
 // replies the teacher has already looked at (kept on this device only)
 const RF_SEEN_KEY = 'py_rf_seen_v1';
@@ -175,7 +175,7 @@ function viewRefs() {
   const v = $('view');
   v.querySelectorAll('[data-rf-f]').forEach(b => { b.onclick = () => { RX.f = b.dataset.rfF; viewRefs(); if (!PSY) readOnly(v); }; });
   let tm;
-  $('rxQ').oninput = (e) => { clearTimeout(tm); tm = setTimeout(() => { RX.q = e.target.value; viewRefs(); if (!PSY) readOnly(v); const i = $('rxQ'); i.focus(); i.setSelectionRange(RX.q.length, RX.q.length); }, 250); };
+  $('rxQ').oninput = (e) => { clearTimeout(tm); tm = setTimeout(() => { RX.q = e.target.value; if (!$('rxQ')) return; viewRefs(); if (!PSY) readOnly(v); const i = $('rxQ'); i.focus(); i.setSelectionRange(RX.q.length, RX.q.length); }, 250); };
   v.querySelectorAll('[data-rx]').forEach(b => { b.onclick = () => refAction(REFS.find(r => r.id === +b.dataset.id), b.dataset.rx, b); });
 }
 function refCard(r) {

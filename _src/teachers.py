@@ -72,7 +72,7 @@ ROLES = {
 
 SUBJECTS = {  # order = display order
  "math": {"kaa": "Matematika", "en": "Mathematics", "uz": "Matematika", "ru": "Математика"},
- "eng": {"kaa": "Ingliz tili", "en": "English", "uz": "Ingliz tili", "ru": "Английский язык"},
+ "eng": {"kaa": "Inglis tili", "en": "English", "uz": "Ingliz tili", "ru": "Английский язык"},
  "phys": {"kaa": "Fizika", "en": "Physics", "uz": "Fizika", "ru": "Физика"},
  "chem": {"kaa": "Ximiya", "en": "Chemistry", "uz": "Kimyo", "ru": "Химия"},
  "bio": {"kaa": "Biologiya", "en": "Biology", "uz": "Biologiya", "ru": "Биология"},

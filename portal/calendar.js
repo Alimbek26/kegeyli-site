@@ -34,7 +34,8 @@ const day0 = (s) => new Date(s + 'T00:00:00');
 const add = (s, n) => { const d = day0(s); d.setDate(d.getDate() + n); return iso(d); };
 const diff = (a, b) => Math.round((day0(b) - day0(a)) / 864e5);
 const tr = (j) => (j && typeof j === 'object' ? j[LANG] || j.kaa || j.en || Object.values(j)[0] : j) || '';
-const dLong = (s) => day0(s).toLocaleDateString(LOC, { weekday: 'long', day: 'numeric', month: 'long' });
+// browsers have no Karakalpak: the names of days and months come from config.js (WEEKDAYS, MONTHS)
+const dLong = (s) => { const d = day0(s); return LANG === 'kaa' ? `${WEEKDAYS.kaa[d.getDay()]}, ${d.getDate()}-${MONTHS.kaa[d.getMonth()]}` : d.toLocaleDateString(LOC, { weekday: 'long', day: 'numeric', month: 'long' }); };
 const dShort = (s) => day0(s).toLocaleDateString(LOC, { day: 'numeric', month: 'short' });
 let D = null, EV = [], IX = [], MONTH = null, PICK = null;   // IX: dates and open deadlines of incoming letters this person may see (sql/180)
 
@@ -116,7 +117,7 @@ function month() {
       : `<p class="muted">${esc(info.why === 'weekend' ? T.off : T.nothing)}</p>`}</div>`;
   return `<section class="card mt kc-month"><div class="kc-mh">
       <button type="button" class="iconbtn" data-m="-1" aria-label="${esc(T.prev)}" title="${esc(T.prev)}">${icon('chevLeft', 18)}</button>
-      <h2>${esc(first.toLocaleDateString(LOC, { month: 'long', year: 'numeric' }))}</h2>
+      <h2>${esc(LANG === 'kaa' ? `${MONTHS.kaa[m - 1]} ${y}` : first.toLocaleDateString(LOC, { month: 'long', year: 'numeric' }))}</h2>
       <button type="button" class="iconbtn" data-m="1" aria-label="${esc(T.next)}" title="${esc(T.next)}">${icon('chevRight', 18)}</button>
       ${MONTH !== today.slice(0, 7) ? `<button type="button" class="btn ghost sm" data-m="0">${esc(T.today)}</button>` : ''}</div>
     <div class="kc-grid">${T.wd.map((w, i) => `<span class="kc-w${i > 4 ? ' wkd' : ''}">${esc(w)}</span>`).join('')}${cells}</div>

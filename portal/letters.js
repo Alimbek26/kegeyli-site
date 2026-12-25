@@ -50,7 +50,9 @@ function dlg(html, cls = '') {
   d.innerHTML = html;
   document.body.appendChild(d);
   d.addEventListener('close', () => d.remove());
-  d.addEventListener('click', (e) => { if (e.target === d || e.target.closest('[data-close]')) d.close(); });
+  let from = null;   // selecting text and letting go outside the window must not close it
+  d.addEventListener('pointerdown', (e) => { from = e.target; });
+  d.addEventListener('click', (e) => { if ((e.target === d && from === d) || e.target.closest('[data-close]')) d.close(); });
   d.showModal();
   return d;
 }
@@ -231,11 +233,15 @@ function askWizard(sid, edit = null) {
   if (!LOAD) sb.rpc('letter_teacher_load').then(({ data }) => { LOAD = Object.fromEntries((data || []).map(r => [r.teacher_id, r.open])); if (d.open) drawTeachers(); });
   const b = edit?.brag || {};
   const steps = ['lt_ask_s1', 'lt_ask_s2', 'lt_ask_s3', 'lt_ask_s4'];
+  // editing: the saved text already holds the ticked universities, and unisText() adds them again: show only the others
+  let others0 = `, ${edit?.universities || ''}, `;
+  if (edit) MYAPPS.filter(a => S.apps.has(a.id)).map(a => UNIS[a.university_id]?.name).filter(Boolean).forEach(n => { while (others0.includes(`, ${n}, `)) others0 = others0.replace(`, ${n}, `, ', '); });
+  others0 = others0.replace(/^[,\s]+|[,\s]+$/g, '');
   const d = dlg(`<form novalidate class="lt-wiz">
     <div class="lt-dlg-h"><h2>${icon('send', 18)} ${esc(t(edit ? 'lt_edit_req' : forStudent ? 'lt_new_for' : 'lt_ask_h'))}</h2><button type="button" class="iconbtn" data-close aria-label="${esc(t('cancel'))}">${icon('x', 18)}</button></div>
     <ol class="lt-wsteps">${steps.map((k, i) => `<li data-ws="${i}"><span>${i + 1}</span>${esc(t(k))}</li>`).join('')}</ol>
     <section data-pane="0">
-      ${forStudent ? `<label class="lt-lbl">${esc(t('lt_student'))}</label><input type="search" id="wSq" placeholder="${esc(t('lt_find_student'))}" autocomplete="off"><div class="lt-pick" id="wSl"></div>` : ''}
+      ${forStudent ? `<label class="lt-lbl" for="wSq">${esc(t('lt_student'))}</label><input type="search" id="wSq" placeholder="${esc(t('lt_find_student'))}" autocomplete="off"><div class="lt-pick" id="wSl"></div>` : ''}
       <label class="lt-lbl">${esc(t('lt_kind_q'))}</label>
       <div class="lt-kinds" id="wK">${LD.KINDS.map(k => `<button type="button" data-k="${k}" class="${S.kind === k ? 'on' : ''}" ${edit ? 'disabled' : ''}>${icon(KIND_IC[k], 16)} ${esc(t('lt_kind_' + k))}</button>`).join('')}</div>
       <p class="lt-tip" id="wKt">${icon('star', 15)} ${esc(t('lt_teacher_tip'))}</p>
@@ -245,7 +251,7 @@ function askWizard(sid, edit = null) {
     <section data-pane="1" hidden>
       <p class="lt-tip">${icon('globe', 15)} ${esc(t('lt_apps_tip'))}</p>
       <div class="lt-apps" id="wApps"></div>
-      <label class="lt-lbl" for="wU">${esc(t('lt_unis_text'))}</label><input id="wU" maxlength="600" value="${esc(edit?.universities || '')}">
+      <label class="lt-lbl" for="wU">${esc(t('lt_unis_text'))}</label><input id="wU" maxlength="600" value="${esc(others0)}">
       <label class="lt-lbl" for="wD">${esc(t('lt_due'))}</label>
       <div class="lt-due-row"><input id="wD" type="date" min="${localDay()}" value="${esc(edit?.due_date || '')}"><button type="button" class="btn ghost sm" id="wDs" hidden></button></div>
       <p class="muted small">${esc(t('lt_due_tip'))}</p>
@@ -399,7 +405,8 @@ function rowHtml(x) {
     <span class="lt-who"><b>${esc(sName(x.student_id))}</b><small>${esc([sClass(x.student_id), x.universities].filter(Boolean).join(' · '))}</small></span>
     ${kindTag(x)}${dueChip(x)}${pill(x)}${icon('arrowRight', 16)}</button>`;
 }
-function bindOpen(root) { root.querySelectorAll('[data-open]').forEach(b => b.onclick = () => openLetter(+b.dataset.open)); }
+function bindOpen(root) { root.querySelectorAll('[data-open]').forEach(b => { b.onclick = () => openLetter(+b.dataset.open);
+  if (b.tagName === 'TR') b.onkeydown = (e) => { if (e.key === 'Enter') openLetter(+b.dataset.open); }; }); }
 
 /* ---------------- counsellor: every letter ---------------- */
 function viewBoard() {
@@ -423,8 +430,8 @@ function viewBoard() {
   $('view').innerHTML = tiles(all) +
     `<div class="lt-filters">
       <input type="search" id="fQ" class="lt-q" placeholder="${esc(t('lt_search'))}" value="${esc(BF.q || '')}">
-      <select id="fC"><option value="">${esc(t('lt_all_classes'))}</option>${classIds.map(c => `<option value="${c}" ${String(BF.c) === String(c) ? 'selected' : ''}>${esc(LCLS[c]?.name)}</option>`).join('')}</select>
-      <select id="fT"><option value="">${esc(t('lt_all_teachers'))}</option>${teachers.map(id => `<option value="${id}" ${BF.t === id ? 'selected' : ''}>${esc(tName(id))}</option>`).join('')}</select>
+      <select id="fC" aria-label="${esc(t('lt_class'))}"><option value="">${esc(t('lt_all_classes'))}</option>${classIds.map(c => `<option value="${c}" ${String(BF.c) === String(c) ? 'selected' : ''}>${esc(LCLS[c]?.name)}</option>`).join('')}</select>
+      <select id="fT" aria-label="${esc(t('lt_teacher'))}"><option value="">${esc(t('lt_all_teachers'))}</option>${teachers.map(id => `<option value="${id}" ${BF.t === id ? 'selected' : ''}>${esc(tName(id))}</option>`).join('')}</select>
       <label class="lt-check sm"><input type="checkbox" id="fX" ${BF.closed ? 'checked' : ''}> <span>${esc(t('lt_show_closed'))}</span></label>
       <span class="lt-seg"><button type="button" data-v="cols" class="${BF.v !== 'table' ? 'on' : ''}">${esc(t('lt_view_cols'))}</button><button type="button" data-v="table" class="${BF.v === 'table' ? 'on' : ''}">${esc(t('lt_view_table'))}</button></span>
     </div>` +
@@ -827,7 +834,7 @@ async function stampLetter(srcBuf, info, place = 'br') {
   p.drawText('kegeyliqm.uz/verify/letter', { x: tx, y: y0 + bh - 46, size: 6.6, font: fb, color: ink });
   p.drawText('Code  ' + code, { x: tx, y: y0 + bh - 58, size: 7.4, font: fb, color: ink });
   p.drawText(info.no, { x: tx, y: y0 + bh - 68, size: 6, font: f, color: grey });
-  doc.setTitle(`Recommendation letter ${info.no}`);
+  doc.setTitle(`${{ transcript: 'Official transcript', school_report: 'School report' }[info.kind] || 'Recommendation letter'} ${info.no}`);
   doc.setSubject(`Verify: ${url}`);
   doc.setKeywords([info.no, code, 'Kegeyli QM']);
   doc.setProducer('Kegeyli QM portal'); doc.setCreator('Kegeyli QM portal');

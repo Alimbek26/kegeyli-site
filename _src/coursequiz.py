@@ -180,13 +180,13 @@ function quiz(box){
  draw();
 }
 document.querySelectorAll('.cq-quiz').forEach(quiz);
-// course page: progress per lesson and for the final test
-var hub=document.querySelector('.cq-hub');
+// course page: progress per lesson and for the final test (the test page shows only the lesson states)
+var hub=document.querySelector('.cq-hub,.cq-les');
 if(hub){var D=JSON.parse(hub.querySelector('script[type="application/json"]').textContent),o=load(),done=0;
  D.keys.forEach(function(k){var r=o[k],ok=!!(r&&r.pass);if(ok)done++;
   document.querySelectorAll('[data-cq-k="'+k+'"]').forEach(function(el){
    el.textContent=!r?D.L.st_no:fmt(ok?(k==='final'?D.L.st_pass:D.L.st_done):D.L.st_fail,{s:r.s,t:r.t});el.classList.toggle('done',ok)})});
- hub.querySelector('.cq-pn').textContent=fmt(D.L.prog_n,{d:done,t:D.keys.length});hub.querySelector('.cq-pb i').style.width=Math.round(done/D.keys.length*100)+'%'}
+ if(hub.classList.contains('cq-hub')){hub.querySelector('.cq-pn').textContent=fmt(D.L.prog_n,{d:done,t:D.keys.length});hub.querySelector('.cq-pb i').style.width=Math.round(done/D.keys.length*100)+'%'}}
 // course page: practice tests (tabs, best score per test; never part of the progress)
 var pr=document.querySelector('.cq-prac');
 if(pr){var PB=JSON.parse(pr.querySelector('script[type="application/json"]').textContent),tabs=pr.querySelectorAll('.cq-ptab'),pans=pr.querySelectorAll('.cq-ppan');
@@ -280,9 +280,10 @@ def test_page(i, up, href, lessons, sb, badge, verify_sub):
     """course/test/: the final test, then the certificate request form (hidden until the test is passed)."""
     rules = "".join(f'<li>{T[k][i]}</li>' for k in ("r1", "r2", "r3", "r4"))
     les = "".join(f'<li><a href="{href(p)}"><b>{n}</b> {t[i]}</a>{status(n)}</li>' for n, p, t, *_ in lessons)
+    sl = {"keys": [n for n, *_ in lessons], "L": _lab(i, ("st_no", "st_done", "st_fail"))}
     hero = (badge + f'<div class="ks-hero"><span class="cueb" style="color:#353E81;background:color-mix(in srgb,#353E81 10%,transparent)">{T["t_eb"][i]}</span>'
             f'<h2>{TNAME[i]}</h2><p>{T["t_lead"][i]}</p><ul class="cq-rules">{rules}</ul></div>'
-            f'<section class="cusec"><h2>{T["before"][i]}</h2><p class="culead">{T["before_p"][i]}</p><ul class="cq-les">{les}</ul></section>')
+            f'<section class="cusec"><h2>{T["before"][i]}</h2><p class="culead">{T["before_p"][i]}</p><ul class="cq-les"><script type="application/json">{_data(sl)}</script>{les}</ul></section>')
     d = {"k": "final", "mode": "final", "pass": PASS, "qs": _qs(QD.FINAL, i), "L": _lab(i, ("ok", "no", "score", "again", "passed", "failed", "answered"))}
     quiz = (f'<section class="cusec cq-sec"><h2>{TNAME[i]}</h2><div class="cq-quiz"><script type="application/json">{_data(d)}</script>'
             f'<div class="cq-list"></div><div class="cq-bar"><span></span><button type="button" class="btn p" disabled>{T["submit"][i]}</button></div>'

@@ -3,7 +3,7 @@
 // Other staff read announced and finished meetings. All rules live in the database; the page only mirrors them.
 // Views: #  list · #m<id> one meeting · #b<id> minutes · #members
 const $ = (id) => document.getElementById(id);
-let ME = null, HOME = null, M = null, FIND = '';
+let ME = null, HOME = null, M = null, FIND = '', RUN = 0;
 const need = (total, kind) => Math.ceil(total * (kind === 'extra' ? 1 : 2) / 3);   // same as pk_need() in sql/94
 const dmy = (d) => String(d || '').slice(0, 10).split('-').reverse().join('.');
 const shift = (d, n) => { const x = new Date(d + 'T12:00:00Z'); x.setUTCDate(x.getUTCDate() + n); return x.toISOString().slice(0, 10); };
@@ -69,14 +69,16 @@ const saveI = (q, patch, now) => { const id = M.id; Object.assign(q, patch); SAV
 })();
 
 async function route() {
-  const [, kind, id] = location.hash.match(/^#([mb])(\d+)$/) || [];
+  const run = ++RUN, [, kind, id] = location.hash.match(/^#([mb])(\d+)$/) || [];   // a slow answer never draws over a page opened after it
   try {
-    HOME = await call('pk_home');
-    if (kind) { M = await call('pk_get', { p_id: +id }); FIND = ''; return kind === 'b' ? viewMinutes() : viewMeeting(); }
+    const home = await call('pk_home'); if (run !== RUN) return;
+    HOME = home;
+    if (kind) { const m = await call('pk_get', { p_id: +id }); if (run !== RUN) return; M = m; FIND = ''; return kind === 'b' ? viewMinutes() : viewMeeting(); }
     M = null;
     if (location.hash === '#members' && HOME.manage) return viewMembers();
     viewList();
   } catch (e) {
+    if (run !== RUN) return;
     $('view').innerHTML = `<div class="card">${emptyState('alert', errText(e))}<p class="pk-center"><a class="btn ghost" href="#">${esc(t('pk_all'))}</a></p></div>`;
   }
 }

@@ -251,13 +251,13 @@ function bindReview() {
   $('view').querySelectorAll('[data-approve]').forEach(b => b.onclick = () => {
     const note = b.closest('[data-asg]').querySelector('.tk-note').value;
     b.disabled = true;
-    act('task_review', { p_assignment: +b.dataset.approve, p_approve: true, p_note: note }, (no) => t('tk_approved_ok', { no }));
+    act('task_review', { p_assignment: +b.dataset.approve, p_approve: true, p_note: note }, (no) => t('tk_approved_ok', { no })).then(r => { if (r === null) b.disabled = false; });
   });
   $('view').querySelectorAll('[data-return]').forEach(b => b.onclick = () => {
     const box = b.closest('[data-asg]').querySelector('.tk-note');
     if (!box.value.trim()) { box.placeholder = t('tk_return_why'); box.focus(); box.classList.add('need'); return; }
     b.disabled = true;
-    act('task_review', { p_assignment: +b.dataset.return, p_approve: false, p_note: box.value });
+    act('task_review', { p_assignment: +b.dataset.return, p_approve: false, p_note: box.value }).then(r => { if (r === null) b.disabled = false; });
   });
 }
 
@@ -285,9 +285,9 @@ function viewArchive() {
   const f = state.arch;
   $('view').innerHTML = `<div class="card tk-arch-f">
       <input id="aQ" type="search" placeholder="${esc(t('tk_search_arch'))}" value="${esc(f.q)}">
-      <select id="aCat"><option value="">${esc(t('tk_cat'))}: ${esc(t('tk_any'))}</option>${CATS.map(c => `<option value="${c}" ${f.cat === c ? 'selected' : ''}>${esc(t('tk_cat_' + c))}</option>`).join('')}</select>
-      <select id="aYear"><option value="">${esc(t('tk_year'))}: ${esc(t('tk_any'))}</option>${years.map(y => `<option ${f.year === y ? 'selected' : ''}>${esc(y)}</option>`).join('')}</select>
-      <select id="aWho"><option value="">${esc(t('tk_staff'))}: ${esc(t('tk_any'))}</option>${who.map(w => `<option value="${w}" ${f.who === w ? 'selected' : ''}>${esc(nm(w))}</option>`).join('')}</select>
+      <select id="aCat" aria-label="${esc(t('tk_cat'))}"><option value="">${esc(t('tk_cat'))}: ${esc(t('tk_any'))}</option>${CATS.map(c => `<option value="${c}" ${f.cat === c ? 'selected' : ''}>${esc(t('tk_cat_' + c))}</option>`).join('')}</select>
+      <select id="aYear" aria-label="${esc(t('tk_year'))}"><option value="">${esc(t('tk_year'))}: ${esc(t('tk_any'))}</option>${years.map(y => `<option ${f.year === y ? 'selected' : ''}>${esc(y)}</option>`).join('')}</select>
+      <select id="aWho" aria-label="${esc(t('tk_staff'))}"><option value="">${esc(t('tk_staff'))}: ${esc(t('tk_any'))}</option>${who.map(w => `<option value="${w}" ${f.who === w ? 'selected' : ''}>${esc(nm(w))}</option>`).join('')}</select>
       <button class="btn ghost sm" id="aCsv">${icon('download', 15)} ${esc(t('tk_export'))}</button></div>
     <div id="aList"></div><div id="aDeleted"></div>`;
   const draw = () => {
@@ -316,7 +316,7 @@ function viewArchive() {
     const csv = '﻿' + [head, ...rows].map(r => r.map(c => '"' + String(c ?? '').replace(/"/g, '""') + '"').join(';')).join('\r\n');
     const link = document.createElement('a');
     link.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
-    link.download = `esabatlar-${new Date().toISOString().slice(0, 10)}.csv`;
+    link.download = `esabatlar-${localDay()}.csv`;
     link.click();
   };
   draw();
@@ -461,6 +461,7 @@ async function viewTask(id) {
   const need = [...new Set((ev || []).map(e => e.actor).filter(x => x && !NAMES[x]))];
   if (need.length) { const { data } = await sb.rpc('task_names', { ids: need }); (data || []).forEach(p => { NAMES[p.id] = p; }); }
   const target = (e) => { const a = ASG.find(x => x.id === e.assignment_id); return a && a.assignee !== e.actor ? ' → ' + nm(a.assignee) : ''; };
+  if (location.hash.slice(1).split('/')[0] !== 't' + id) return;   // another task was opened meanwhile
   if ($('hist')) $('hist').innerHTML = (ev || []).map(e => `<div class="tk-ev"><span class="dot ${e.kind}"></span><div>
       <b>${esc(nm(e.actor))}</b> ${esc(e.kind === 'delegated' ? t('tk_ev_delegated', { n: e.note }) : t('tk_ev_' + e.kind))}${e.kind === 'delegated' ? '' : esc(target(e))}${e.note && e.kind !== 'delegated' ? `<q>${esc(e.note)}</q>` : ''}<small>${esc(fmtDateTime(e.at))}</small></div></div>`).join('') || '—';
 }

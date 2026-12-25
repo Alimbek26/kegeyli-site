@@ -58,7 +58,7 @@ async function dtLoad() {
   const ids = CLS.filter(c => c.grade >= 9).map(c => c.id);
   const r = await loadScope(ids, true);
   if (r.error) { DT.err = r.error; return; }
-  DT.S = r.S; DT.err = null;
+  DT.S = r.S; DT.err = null; DT.stale = false;
   // mock tests (sql/33): per student and subject, the average of the last two results in % (best group if several)
   DT.mock = {};
   const [m, sc] = await Promise.all([
@@ -119,7 +119,7 @@ async function dtmView(again) {
     $('viewD').addEventListener('toggle', (e) => { const c = e.target.classList; if (!c) return;
       if (c.contains('dtm-cls')) dtSet('dtm-cls', e.target.open ? '1' : '0'); else if (c.contains('dtm-gain')) dtSet('dtm-gain', e.target.open ? '1' : '0'); }, true);
   }
-  if (!DT.S || again) await dtLoad();
+  if (!DT.S || DT.stale || again) await dtLoad();
   dtTfDraw();
   dtDraw();
 }

@@ -74,19 +74,22 @@ async function viewKid(kid) {
   AT = kid.student_id;
   const tabs = KIDS.length > 1 ? `<div class="par-kids" role="tablist">${KIDS.map(k => `<button type="button" role="tab" class="chip${k.student_id === AT ? ' on' : ''}" data-kid="${k.student_id}" aria-selected="${k.student_id === AT}">${esc(k.full_name)}${k.class_name ? ` · ${esc(k.class_name)}` : ''}</button>`).join('')}</div>` : '';
   $('view').innerHTML = banner() + tabs + `<section class="par-head"><h1>${esc(kid.full_name)}</h1>${kid.class_name ? `<span class="par-cls">${icon('users', 15)} ${esc(kid.class_name)}</span>` : ''}
-      <a class="btn ghost sm" href="/absence/">${icon('calendar', 15)} ${esc(t('par_absence'))}</a></section>
+      <a class="btn ghost sm" href="/${{ kaa: '', en: 'en/', uz: 'uz/', ru: 'ru/' }[LANG]}absence/">${icon('calendar', 15)} ${esc(t('par_absence'))}</a></section>
     <div class="par-grid"><section class="card" id="parG"><div class="skel"></div></section><section class="card" id="parH"><div class="skel"></div></section></div>
     <p class="muted small par-src">${esc(t('par_src'))}</p>` + tgCard() + appCard() + codeForm(false);
   document.querySelectorAll('[data-kid]').forEach(b => { b.onclick = () => viewKid(KIDS.find(k => k.student_id === b.dataset.kid)); });
   mountCode(); hydrateIcons(); tgLoad();
-  const [g, h] = await Promise.all([rpc('parent_grades', { p_student: AT, p_days: 30 }).catch(e => e), rpc('parent_homework', { p_student: AT }).catch(e => e)]);
+  const id = AT;
+  const [g, h] = await Promise.all([rpc('parent_grades', { p_student: id, p_days: 30 }).catch(e => ({ err: e })), rpc('parent_homework', { p_student: id }).catch(e => ({ err: e }))]);
+  if (AT !== id || !$('parG')) return;   // another child was chosen meanwhile: never show one child's grades under the other's name
   $('parG').innerHTML = `<div class="card-h"><h2><span class="ic">${icon('star', 18)}</span> ${esc(t('par_grades'))}</h2><small class="muted">${esc(t('par_last30'))}</small></div>` + gradesHtml(g);
   $('parH').innerHTML = `<div class="card-h"><h2><span class="ic">${icon('book', 18)}</span> ${esc(t('par_hw'))}</h2><small class="muted">${esc(t('par_last14'))}</small></div>` + hwHtml(h);
 }
 const ten = (r) => { const g = parseFloat(String(r.grade || '').replace(',', '.')); return isFinite(g) ? g / ((+r.max_score) || 10) * 10 : null; };
 const band = (x) => x >= 8.5 ? 'hi' : x >= 6 ? 'mid' : 'lo';
-function gradesHtml(rows) {
-  if (rows instanceof Error) return `<p class="muted">${esc(errText(rows))}</p>`;
+function gradesHtml(rows) {   // database errors are plain objects, not Error: { err } keeps them apart from an empty list
+  if (rows?.err) return `<p class="muted">${esc(errText(rows.err))}</p>`;
+  rows = rows || [];
   if (!rows.length) return `<p class="muted">${esc(t('par_none_g'))}</p>`;
   const by = {};
   rows.forEach(r => { (by[r.subject] = by[r.subject] || []).push(r); });
@@ -99,7 +102,8 @@ function gradesHtml(rows) {
   }).join('')}</ul>`;
 }
 function hwHtml(rows) {
-  if (rows instanceof Error) return `<p class="muted">${esc(errText(rows))}</p>`;
+  if (rows?.err) return `<p class="muted">${esc(errText(rows.err))}</p>`;
+  rows = rows || [];
   if (!rows.length) return `<p class="muted">${esc(t('par_none_hw'))}</p>`;
   return `<ul class="par-hw">${rows.slice(0, 30).map(r => `<li><small class="muted">${esc(fmtDate(new Date(r.date + 'T00:00:00')))}</small><b>${esc(r.subject)}</b><span>${esc(r.homework)}</span></li>`).join('')}</ul>`;
 }
@@ -138,9 +142,10 @@ document.addEventListener('click', async (e) => {
       headers: { 'Authorization': 'Bearer ' + session.access_token, 'apikey': SUPABASE_KEY, 'Content-Type': 'application/json' } });
     const j = await r.json().catch(() => ({})), code = await rpc('parent_tg_code');
     if (!j.username || !code) throw new Error(t('par_tg_notready'));
-    w.location = `https://t.me/${j.username}?start=${code}`;
+    const u = `https://t.me/${j.username}?start=${code}`;
     document.querySelector('[data-tg=check]')?.removeAttribute('hidden');
-  } catch (x) { w?.close(); toast(x.message || errText(x), 'err'); }
+    if (w) w.location = u; else location.href = u;   // w is null when the browser blocks new windows
+  } catch (x) { w?.close(); toast(errText(x), 'err'); }
 });
 
 /* ---------- phone app (parent.webmanifest + the portal's sw.js): one tap where the browser allows it, steps elsewhere ---------- */

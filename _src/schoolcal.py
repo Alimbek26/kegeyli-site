@@ -97,6 +97,7 @@ T = {
  "from": ("{d} kúninen", "from {d}", "{d} dan", "с {d}"),
  "ics": ("Telefon kalendarına qosıw (.ics)", "Add to phone calendar (.ics)", "Telefon kalendariga qo‘shish (.ics)", "Добавить в календарь телефона (.ics)"),
  "ics_p": ("Sherekler hám kanikullar telefonıńız yamasa Google Calendar-ǵa túsedi.", "Terms and holidays go straight into your phone or Google Calendar.", "Choraklar va ta’tillar telefoningiz yoki Google Calendar’ga tushadi.", "Четверти и каникулы попадут в календарь телефона или Google Calendar."),
+ "close": ("Jabıw", "Close", "Yopish", "Закрыть"),
  "print": ("Basıp shıǵarıw", "Print", "Chop etish", "Печать"),
  "sum_days": ("oqıw kúni", "school days", "o‘quv kuni", "учебных дней"),
  "sum_terms": ("sherek", "terms", "chorak", "четверти"),
@@ -280,7 +281,7 @@ def body(lang, href, up):
             f'<div class="stats gstats cstats2">{summary}</div>'
             f'<h2>{T["terms_h"][i]}</h2><div class="cterms" role="group">{tcards}</div>'
             f'<h2 id="cmh">{T["months_h"][i]}</h2><p class="note">{T["hint"][i]}</p>{tools}{legend}'
-            f'<div class="cinfo" id="cinfo" role="status" aria-live="polite" hidden><span></span><button type="button" aria-label="×">×</button></div>'
+            f'<div class="cinfo" id="cinfo" role="status" aria-live="polite" hidden><span></span><button type="button" aria-label="{T["close"][i]}">×</button></div>'
             f'<div class="cmonths" id="cmonths">{months}</div>'
             f'<h2>{T["breaks_h"][i]}</h2><ul class="cbreaks">{rows}</ul>'
             f'<div class="card cics"><div><b>{T["ics"][i]}</b><p>{T["ics_p"][i]}</p></div><a class="btn p" href="{up}{ICS}" download>.ics ↓</a></div>'

@@ -77,7 +77,7 @@ Object.assign(TR, {
   // university match (student-match.js, sql/175). Prefix um_.
   sp_tab_match: L('Universitet tańlaw', 'University match', 'Universitet tanlash', 'Подбор вузов'),
   um_title: L('Universitetlerdi saralaw', 'University match', 'Universitetlarni saralash', 'Подбор университетов'),
-  um_sub: L('Claude oqıwshınıń sertifikatları hám bahaların mektep dizimindegi talaplar menen salıstırıp, hár arzanı isenimli / teń / qıyın dep belgileydi. Sońǵı qarardı siz qabıl etesiz.',
+  um_sub: L('Claude oqıwshınıń sertifikatları hám bahaların mektep dizimindegi talaplar menen salıstırıp, hár arzanı isenimli / sáykes / qıyın dep belgileydi. Sońǵı qarardı siz qabıl etesiz.',
     'Claude compares the student’s certificates and marks with the requirements in the school’s university list and marks each application safety / match / reach. You make the final call.',
     'Claude o‘quvchining sertifikatlari va baholarini maktab ro‘yxatidagi talablar bilan solishtirib, har bir arizani ishonchli / mos / qiyin deb belgilaydi. Yakuniy qarorni siz qabul qilasiz.',
     'Claude сравнивает сертификаты и оценки ученика с требованиями из школьного списка вузов и отмечает каждую заявку: надёжный / подходящий / амбициозный. Решение за вами.'),

@@ -59,7 +59,7 @@ const RDX = (() => {
             : `<p class="muted small">${esc(t('rd_exam_none'))}</p>`}</div>`
         : `<div class="rdx-sec"><div class="rdx-lab">${esc(t('rd_period'))}</div>
           <div class="rdx-chips">${['month', 'prev', 'year', 'custom'].map(p => chip('period', p, F.period === p, t('rd_p_' + p))).join('')}</div>
-          ${F.period === 'custom' ? `<div class="rdx-dates"><input type="date" id="rdxFrom" value="${esc(f)}"><span>—</span><input type="date" id="rdxTo" value="${esc(to)}"></div>`
+          ${F.period === 'custom' ? `<div class="rdx-dates"><input type="date" id="rdxFrom" aria-label="${esc(t('rd_k_period_from'))}" value="${esc(f)}"><span>—</span><input type="date" id="rdxTo" aria-label="${esc(t('rd_k_period_to'))}" value="${esc(to)}"></div>`
             : `<p class="muted small rdx-when">${esc(f)} — ${esc(to)}</p>`}</div>`}
         <div class="rdx-row">
           <div class="rdx-sec"><div class="rdx-lab">${esc(t('rd_lang'))}</div><div class="rdx-chips">${LANGS.map(([k, n]) => chip('lang', k, F.lang === k, n)).join('')}</div></div>

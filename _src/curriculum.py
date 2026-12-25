@@ -15,7 +15,7 @@ NAME = L("Oqıw rejesi", "Curriculum", "O‘quv reja", "Учебный план"
 DESC = L("Kegeyli rayonı qánigelestirilgen mektebiniń oqıw rejesi: 5–11-klasslarda qaysı pánler hám háptesine neshe saat oqıtıladı, eki baǵdar, kishi toparlar hám muǵallimler.",
          "The curriculum of Kegeyli District Specialized School: which subjects each class in grades 5–11 studies and for how many hours a week, our two tracks, small groups and teachers.",
          "Kegeyli tumani ixtisoslashtirilgan maktabi o‘quv rejasi: 5–11-sinflarda qaysi fanlar va haftasiga necha soat o‘qitiladi, ikki yo‘nalish, kichik guruhlar va o‘qituvchilar.",
-         "Учебный план Кегейлийской специализированной школы: какие предметы и сколько часов в неделю изучает каждый класс 5–11, два профиля, малые группы и учителя.")
+         "Учебный план Кегейлийской районной специализированной школы: какие предметы и сколько часов в неделю изучает каждый класс 5–11, два профиля, малые группы и учителя.")
 
 CATS = [  # key, names, colour, timetable subjects
  ("lang", L("Tiller", "Languages", "Tillar", "Языки"), "#7c3aed", ["Ana til", "Ozbek til", "Russ til", "Inglis til"]),

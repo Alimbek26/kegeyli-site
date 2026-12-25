@@ -75,8 +75,9 @@ const OR = (() => {
     $('rB').onchange = (e) => { S.to = e.target.value; if (S.from) redo(); };
     $('rO').onchange = (e) => { S.obs = e.target.value; redo(); };
     const sig = () => { const v = { n: $('rSn').value.trim(), p: $('rSp').value.trim() }; store('ob-rep-sign', JSON.stringify(v)); return v; };
-    const live = () => { store(key, $('rC').value); $('obPaper').innerHTML = paper(R, $('rC').value, sig()); };
-    $('rC').oninput = live; $('rSn').oninput = live; $('rSp').oninput = live;
+    const show = () => { $('obPaper').innerHTML = paper(R, $('rC').value, sig()); };   // a new signer must not freeze the drafted conclusions
+    const live = () => { store(key, $('rC').value); show(); };
+    $('rC').oninput = live; $('rSn').oninput = show; $('rSp').oninput = show;
     $('rDraft').onclick = () => { $('rC').value = draft(R); live(); };
     $('rPrint').onclick = () => window.print();
     $('rDocx').onclick = () => busy($('rDocx'), async () => downloadBlob(await docx(R, $('rC').value, sig()), fileName('docx')));

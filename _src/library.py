@@ -23,6 +23,7 @@ T = {
  "all_langs": L("Barlıq tiller", "All languages", "Barcha tillar", "Все языки"),
  "all_grades": L("Barlıq klasslar", "All grades", "Barcha sinflar", "Все классы"),
  "only_free": L("Tek bosları", "Free only", "Faqat bo‘shlari", "Только свободные"),
+ "sort": L("Tártip", "Sort by", "Saralash", "Сортировка"),
  "sort_title": L("Atı boyınsha", "By title", "Nomi bo‘yicha", "По названию"),
  "sort_author": L("Avtor boyınsha", "By author", "Muallif bo‘yicha", "По автору"),
  "sort_new": L("Jańa qosılǵan", "Newest", "Yangi qo‘shilgan", "Новые"),
@@ -101,7 +102,7 @@ function draw(){var r=list(),G=document.getElementById('lbsG'),C=document.getEle
  var mb=document.getElementById('lbsMore');if(mb)mb.onclick=function(){N+=96;draw()};
  G.querySelectorAll('[data-b]').forEach(function(x){x.onclick=function(){open(+x.dataset.b)}})}
 function open(id){var b=ALL.filter(function(x){return x.id===id})[0];if(!b)return;setUrl(id);
- var d=document.createElement('dialog');d.className='lbs-dlg';
+ var d=document.createElement('dialog');d.className='lbs-dlg';d.setAttribute('aria-label',b.t||'');
  var row=function(k,v){return v?'<div><dt>'+e(T[k])+'</dt><dd>'+e(v)+'</dd></div>':''};
  var link=D.portal+'#b'+b.id;
  d.innerHTML='<div class="lbs-dlg-in"><button type="button" class="lbs-x" aria-label="'+e(T.close)+'">✕</button><div class="lbs-one">'+cover(b,'big')+'<div><h2>'+e(b.t)+'</h2><p class="lbs-a">'+e(b.a||T.no_author)+'</p>'+badge(b)+'</div></div>'+
@@ -119,7 +120,7 @@ function shell(){var copies=0,freeN=0;ALL.forEach(function(b){copies+=b.n;freeN+
   (cats.length?'<select id="lbsK" aria-label="'+e(T.f_cat)+'">'+opts(cats,Q.c,T.all_cats)+'</select>':'')+
   (langs.length>1?'<select id="lbsL" aria-label="'+e(T.f_lang)+'">'+opts(langs,Q.l,T.all_langs)+'</select>':'')+
   (grades.length?'<select id="lbsGr" aria-label="'+e(T.f_grade)+'">'+opts(grades,Q.g,T.all_grades)+'</select>':'')+
-  '<select id="lbsS" aria-label="Sort">'+opts([['author',T.sort_author],['new',T.sort_new]],Q.s==='title'?'':Q.s,T.sort_title)+'</select>'+
+  '<select id="lbsS" aria-label="'+e(T.sort)+'">'+opts([['author',T.sort_author],['new',T.sort_new]],Q.s==='title'?'':Q.s,T.sort_title)+'</select>'+
   '<button type="button" class="chip'+(Q.free?' on':'')+'" id="lbsF" aria-pressed="'+Q.free+'">'+e(T.only_free)+'</button></div>'+
   '<p class="lbs-count" id="lbsC"></p><div class="lbs-grid" id="lbsG"></div><div class="lbs-more" id="lbsM"></div>';
  var tm,q=document.getElementById('lbsQ');q.oninput=function(){clearTimeout(tm);tm=setTimeout(function(){Q.q=q.value.trim();N=48;setUrl();draw()},150)};

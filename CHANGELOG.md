@@ -2,6 +2,19 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-25 (2): Whole website and portal checked, mistakes fixed (no SQL)
+- **Telegram archive**: the nightly import stopped on nights without new photos, and new text-only posts were not saved (`_src/tgimport.py`). After publishing, run "Telegram news archive" once by hand: it reads the newest posts again.
+- **Portal, data that could be lost or mixed up**: report drafts, phone journal grades PIIMA refused, lesson observations on a shared device, chat messages sent twice, double blog posts and articles, Enter in a window worked as Cancel. A slow answer no longer covers the page or person opened after it (parents, journal, question bank and others).
+- **Certificates**: a PDF without a readable name no longer picks the first student; editing an IELTS/SAT record no longer makes it "national"; a SAT record with only the Maths half is not shown as a full result.
+- **AI check bridge 2.10**: after Pause and Resume it no longer solves the same question again and again. Press Update on each computer card.
+- **Journal**: Term 2 stays chosen until 17 January (Term 3 starts on 18 January), before from 28 December it showed an empty Term 3.
+- **Portal pages**: a new version number on every changed script; on slow internet an old version is no longer mixed in (`portal/sw.js`).
+- **Website**: study timer (right day after midnight, two tabs), jet engine gauges, Moon phases, study cost calculator with a scholarship, equal ChSB results share a place, phone layout of about/, cognia/certification/, abroad/essay/ and abroad/sat/, contrast, comments on curricula/ (they were always refused).
+- **Facts**: Stipendium Hungaricum deadline 1 February 2027 (also changed in the portal's universities list on 25 Dec), GKS-U round closed, UCAS 13 January, DTM page names mathematics among the compulsory subjects, 11 graduates with IELTS and 4 students with SAT 1200+ on the home page.
+- **Texts**: Uzbek name "Kegeyli tumani", Karakalpak "Nızamatdinova" in the main places, Khurshida Ismailova in English, many typos in 4 languages. The printed certificate design (`_src/certs/cert.js`) was not changed.
+- **Watchdog**: an old broken link is dropped when the page no longer has it (issue 246 listed links repaired days ago).
+- **How to check**: open the portal and press Journal (Term 2 is chosen); kegeyliqm.uz/abroad/hungary/ shows 1 February; kegeyliqm.uz/about/ on a phone does not scroll sideways.
+
 ## 2026-12-25 (1): News archive: all posts translated, old translations checked, repeats joined (no SQL)
 - **Translated**: 733 more Telegram posts (agency news, announcements, quotes, older school posts) now have titles in 4 languages, and texts where the post has a real text. Poems and long literary extracts keep only a translated title. 7 posts have almost no text and stay as they were.
 - **Checked**: all 1,173 earlier translations were read next to the original post; 302 got corrections (names, numbers, places, missing facts, grammar), and style was evened out in others (463 posts changed in all). One spelling for class letters in Russian (9-А), for English names (no accents) and for the Student Union.

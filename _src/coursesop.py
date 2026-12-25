@@ -333,7 +333,7 @@ def page(i, up, href, tg="mr_successor"):
             f'<p class="ks-lfl">{CRS._flag("gb", 34)} {CRS._flag("cn", 34)} {CRS._flag("uz", 34)}</p></div>{CRS._photo("uk", i)}</div></div>')
     toc_items = [("case", T["s1"]), ("g5", T["s2"]), ("profile", T["s3"]), ("form", T["s4"]), ("plan", T["s5"]), ("subjects", T["s6"]), ("tests", T["s7"]),
                  ("prep", T["s8"]), ("timeline", T["s9"]), ("story", T["s10"]), ("cards", T["s11"]), ("uzbekistan", T["s12"]), ("discussion", T["s13"]), ("glossary", T["s14"])]
-    toc = '<nav class="ks-toc" aria-label="Contents">' + "".join(f'<a href="#{a}">{n + 1}. {t[i]}</a>' for n, (a, t) in enumerate(toc_items)) + '</nav>'
+    toc = f'<nav class="ks-toc" aria-label="{("Mazmunı", "Contents", "Mundarija", "Содержание")[i]}">' + "".join(f'<a href="#{a}">{n + 1}. {t[i]}</a>' for n, (a, t) in enumerate(toc_items)) + '</nav>'
 
     # Part 1 — the case
     pf = "".join(f'<div><dt>{a[i]}</dt><dd>{b[i]}</dd></div>' for a, b in PROFILE)

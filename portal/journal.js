@@ -150,13 +150,13 @@ function followSync(id) {
 function curTerm() {
   const m = new Date().getMonth() + 1, d = new Date().getDate();
   if (m >= 8 && (m < 11 || (m === 11 && d < 4))) return 1;
-  if (m === 11 || (m === 12 && d < 28)) return 2;
-  if (m === 12 || m <= 2 || (m === 3 && d < 21)) return 3;
+  if (m === 11 || m === 12 || (m === 1 && d < 18)) return 2;
+  if (m <= 2 || (m === 3 && d < 21)) return 3;
   return 4;
 }
 function termPicker() {
   TERM = Number(sessionStorage.getItem('jr-term') ?? curTerm());
-  $('acts').innerHTML = `<select id="term" aria-label="term"><option value="0">${esc(t('jr_all_terms'))}</option>${[1, 2, 3, 4].map(n => `<option value="${n}">${esc(t('jr_term', { n }))}</option>`).join('')}</select>`;
+  $('acts').innerHTML = `<select id="term" aria-label="${esc(t('jr_all_terms'))}"><option value="0">${esc(t('jr_all_terms'))}</option>${[1, 2, 3, 4].map(n => `<option value="${n}">${esc(t('jr_term', { n }))}</option>`).join('')}</select>`;
   $('term').value = String(TERM);
   $('term').onchange = () => { TERM = Number($('term').value); sessionStorage.setItem('jr-term', String(TERM)); route(); };
   if (!STUDENT) {
@@ -172,8 +172,10 @@ function tabsFor() {
   if (ADMIN) tabs.push(['overview', 'jr_tab_over'], ['sync', 'jr_tab_sync']);
   return tabs;
 }
+let VIEW_N = 0;   // number of the view on screen: an answer that comes after the person moved on is dropped
 function route() {
-  const h = location.hash.slice(1), [k, id] = h.split('/');
+  VIEW_N++;
+  const h =location.hash.slice(1), [k, id] = h.split('/');
   const tabs = tabsFor();
   $('tabs').innerHTML = tabs.map(([key, lab]) => `<a href="#${key}" class="${(key === k || (!key && ['class', 'j', ''].includes(k))) ? 'on' : ''}">${esc(t(lab))}</a>`).join('');
   const last = (SYNC || [])[0];
@@ -196,8 +198,8 @@ async function studentData() {
   const js = JOURNALS.filter(j => j.class_id === me.class_id && (!j.group_no || !me.group_no || j.group_no === me.group_no));
   const ids = js.map(j => j.id);
   const [l, m] = await Promise.all([
-    ids.length ? fetchAll(() => sb.from('pj_lessons').select('*').in('journal_id', ids).order('date')) : { data: [] },
-    fetchAll(() => sb.from('pj_marks').select('*').in('piima_student_id', MY.map(x => x.piima_id)))]);
+    ids.length ? fetchAll(() => sb.from('pj_lessons').select('*').in('journal_id', ids).order('date').order('id')) : { data: [] },   // id: pages of 1000 need one fixed order
+    fetchAll(() => sb.from('pj_marks').select('*').in('piima_student_id', MY.map(x => x.piima_id)).order('lesson_id').order('piima_student_id'))]);
   if (l.error) throw l.error;
   if (m.error) throw m.error;
   const marks = {}; (m.data || []).forEach(x => { marks[x.lesson_id] = x; });
@@ -263,12 +265,14 @@ function viewClass(cid) {
 async function viewJournal(jid) {
   const j = JOURNALS.find(x => x.id === jid);
   if (!j) { location.hash = ''; return; }
+  const n = ++VIEW_N;
   $('view').innerHTML = `<div class="card skel" style="height:220px"></div>`;
   try {
     const [l, m, s] = await Promise.all([
       fetchAll(() => sb.from('pj_lessons').select('*').eq('journal_id', jid).order('date').order('lesson_no')),
-      fetchAll(() => sb.from('pj_marks').select('lesson_id,piima_student_id,grade,absent,excused,pj_lessons!inner(journal_id)').eq('pj_lessons.journal_id', jid)),
+      fetchAll(() => sb.from('pj_marks').select('lesson_id,piima_student_id,grade,absent,excused,pj_lessons!inner(journal_id)').eq('pj_lessons.journal_id', jid).order('lesson_id').order('piima_student_id')),
       fetchAll(() => sb.from('pj_students').select('*').eq('class_id', j.class_id).order('full_name'))]);
+    if (n !== VIEW_N) return;
     for (const r of [l, m, s]) if (r.error) throw r.error;
     (l.data || []).forEach(x => { if (x.max_score) MAXOF[x.id] = x.max_score; });
     const ls = (l.data || []).filter(termOk);
@@ -287,13 +291,15 @@ async function viewJournal(jid) {
       <div class="jr-head"><h2>${esc(j.subject)}${j.group_no ? ' · ' + esc(t('jr_group', { n: j.group_no })) : ''}</h2><span class="muted">${esc(nameCase(j.teacher_name || ''))} · ${ls.length} ${esc(t('jr_lessons'))}</span></div>
       ${ls.length ? `<div class="jr-tbl-wrap"><table class="jr-tbl"><thead><tr><th class="jr-name">${esc(t('jr_student'))}</th>${head}<th>${esc(t('jr_avg'))}</th><th>${esc(t('jr_nb'))}</th></tr></thead><tbody>${rows}</tbody></table></div>
       <h3 style="margin:22px 0 10px;font-size:16px">${esc(t('jr_topic'))}</h3><div class="card jr-list">${topics}</div>` : `<div class="card">${emptyState('book', t('jr_no_grades'))}</div>`}`;
-  } catch (e) { $('view').innerHTML = errBox(e); }
+  } catch (e) { if (n === VIEW_N) $('view').innerHTML = errBox(e); }
 }
 
 /* ---------- staff: gaps ---------- */
 async function viewGaps() {
+  const n = ++VIEW_N;
   $('view').innerHTML = `<div class="card skel" style="height:160px"></div>`;
-  const r = await fetchAll(() => sb.from('pj_gaps').select('*').order('date', { ascending: false }));
+  const r = await fetchAll(() => sb.from('pj_gaps').select('*').order('date', { ascending: false }).order('id'));
+  if (n !== VIEW_N) return;
   if (r.error) { $('view').innerHTML = errBox(r.error); return; }
   const jmap = {}; JOURNALS.forEach(j => { jmap[j.id] = j; });
   const gaps = (r.data || []).filter(g => !TERM || !g.date || Number(curTermOf(g.date)) === TERM);
@@ -310,9 +316,11 @@ async function viewGaps() {
    the pupil got a grade on a reported day. Class teachers (own class) and admins also see NB with no parent report. */
 let ABS_DAYS = Number(sessionStorage.getItem('jr-absdays') || 14);
 async function viewAbs() {
+  const n = ++VIEW_N;
   $('view').innerHTML = `<div class="card skel" style="height:160px"></div>`;
   let d;
-  try { d = await rpc('pj_abs_view', { p_days: ABS_DAYS }); } catch (e) { $('view').innerHTML = errBox(e, viewAbs); return; }
+  try { d = await rpc('pj_abs_view', { p_days: ABS_DAYS }); } catch (e) { if (n === VIEW_N) $('view').innerHTML = errBox(e, viewAbs); return; }
+  if (n !== VIEW_N) return;
   const range = (a, b) => a === b ? fmtDate(new Date(a + 'T00:00:00')) : dShort(a) + '–' + fmtDate(new Date(b + 'T00:00:00'));
   const today = d.today, rep = d.reported || [], unr = d.unreported || [];
   const pick = `<label class="jr-absdays">${esc(t('jr_abs_period'))} <select id="absDays">${[7, 14, 30].map(n => `<option value="${n}"${n === ABS_DAYS ? ' selected' : ''}>${esc(t('jr_abs_days', { n }))}</option>`).join('')}</select></label>`;
@@ -341,13 +349,14 @@ async function viewAbs() {
 function curTermOf(day) {
   const d = new Date(day + 'T00:00:00'), m = d.getMonth() + 1, dd = d.getDate();
   if (m >= 8 && (m < 11 || (m === 11 && dd < 4))) return 1;
-  if (m === 11 || (m === 12 && dd < 28)) return 2;
-  if (m === 12 || m <= 2 || (m === 3 && dd < 21)) return 3;
+  if (m === 11 || m === 12 || (m === 1 && dd < 18)) return 2;
+  if (m <= 2 || (m === 3 && dd < 21)) return 3;
   return 4;
 }
 
 /* ---------- admin: sync status + fixing name matches ---------- */
 async function viewSync() {
+  const n = ++VIEW_N;
   $('view').innerHTML = `<div class="card skel" style="height:160px"></div>`;
   const last = (SYNC || [])[0];
   const [us, tm, te, st] = await Promise.all([
@@ -355,6 +364,9 @@ async function viewSync() {
     sb.from('pj_teacher_map').select('*'),
     sb.from('teachers').select('slug,full_name').order('full_name'),
     fetchAll(() => sb.from('students').select('id,full_name,current_class_id').eq('status', 'studying').order('full_name'))]);
+  if (n !== VIEW_N) return;
+  const bad = [us, tm, te, st].find(r => r.error);   // a failed read must not look like "everything is matched"
+  if (bad) { $('view').innerHTML = errBox(bad.error, viewSync); return; }
   const unT = [...new Set(JOURNALS.filter(j => !j.teacher_slug && j.teacher_name).map(j => j.teacher_name))].sort(byName);
   const clsName = {}; JOURNALS.forEach(j => { clsName[j.class_id] = j.class_name; });
   const stByClass = {}; (st.data || []).forEach(s => { (stByClass[s.current_class_id] ||= []).push(s); });

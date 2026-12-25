@@ -4,7 +4,11 @@ DESC = ("IELTS tayarlıǵı: ball esaplaw kalkulyatorı, oqıw rejesi, keńesler
         "IELTS preparation: band score calculator, study planner, tips and a daily word. Kegeyli specialized school.",
         "IELTS tayyorgarligi: ball hisoblash kalkulyatori, o‘quv reja, maslahatlar va kunlik so‘z. Kegeyli ixtisoslashtirilgan maktabi.",
         "Подготовка к IELTS: калькулятор баллов, план занятий, советы и слово дня. Кегейлийская специализированная школа.")
-BANDS = {5.5: 4, 6.0: 5, 6.5: 1}   # IELTS results of our graduates (totals only)
+import collections
+import certlive as CL
+BANDS = {5.5: 4, 6.0: 6, 6.5: 1}   # IELTS results of our graduates (totals only); used when the portal can't be reached
+if CL.ROWS:
+    BANDS = dict(collections.Counter(r.result for r in CL.best(r for r in CL.ROWS if r.kind == "ielts" and r.grp == "g" and r.result))) or BANDS
 S = {
  "intro": ("IELTS — inglis tili dárejesin xalıqaralıq tastıyıqlaytuǵın imtihan. Bul bet imtihanǵa tayarlanıw ushın: ball kalkulyatorı, oqıw rejesi, keńesler hám kúnlik sózler.",
            "IELTS is an international test of English. This page helps you prepare: a band calculator, a study planner, tips and a word of the day.",
@@ -53,9 +57,9 @@ S = {
  "tips_h": ("Bólimler boyınsha keńesler", "Tips by section", "Bo‘limlar bo‘yicha maslahatlar", "Советы по разделам"),
  "tips": (
    (("Listening", ("Audio baslanbastan aldın sorawlardı oqıp shıǵıń.", "Juwaplardı tıńlap atırıp jazıń, aqırǵı minutta dıqqat penen kóshirip jazıń.", "Orfografiya hám kóplik formasına dıqqat qılıń — qáte jazıw ballǵa tásir etedi.")),
-    ("Reading", ("Aldın tekstti tez kóz jiberip shıǵıń, soń sorawlarǵa juwap izleń.", "Bir tekstke shama menen 20 minuttan artıq waqıt jumsamań.", "Hesh qanday juwapti bos qaldırmań — qáte juwap ushın jazalaw joq.")),
+    ("Reading", ("Aldın tekstti tez kóz jiberip shıǵıń, soń sorawlarǵa juwap izleń.", "Bir tekstke shama menen 20 minuttan artıq waqıt jumsamań.", "Hesh qanday juwaptı bos qaldırmań — qáte juwap ushın jazalaw joq.")),
     ("Writing", ("Task 2 ballı kóbirek, sonlıqtan oǵan jetkilikli waqıt qaldırıń.", "3–5 minut rejelestirip, soń jazıń; aqırında grammatikanı tekseriń.", "Sózlerdiń minimal sanın saqlań: Task 1 — 150, Task 2 — 250.")),
-    ("Speaking", ("Toliq gápler menen juwap berip, sebep yamasa mısal qosıń.", "Juwaplardı jattap alıwdan qashıń — imtihanshılar buni biledi.", "Túsinbesen, imtihanshıdan qaytalawın sorań.")))
+    ("Speaking", ("Tolıq gápler menen juwap berip, sebep yamasa mısal qosıń.", "Juwaplardı jattap alıwdan qashıń — imtihanshılar buni biledi.", "Túsinbeseńiz, imtihanshıdan qaytalawın sorań.")))
    ,
    (("Listening", ("Read the questions before the audio starts.", "Write answers as you listen; use the last minute to copy carefully.", "Watch spelling and plurals — a spelling mistake loses the mark.")),
     ("Reading", ("Skim the passage first, then look for answers question by question.", "Don’t spend much more than about 20 minutes on one passage.", "Never leave an answer blank — wrong answers are not penalised.")),
@@ -71,7 +75,7 @@ S = {
     ("Reading", ("Сначала бегло просмотрите текст, затем ищите ответы на вопросы.", "Не тратьте на один текст заметно больше 20 минут.", "Не оставляйте ответы пустыми — за неверные ответы баллы не снимают.")),
     ("Writing", ("Задание 2 весит больше, оставьте на него достаточно времени.", "Потратьте 3–5 минут на план, затем пишите; в конце проверьте грамматику.", "Соблюдайте минимальный объём: 150 слов в задании 1, 250 — в задании 2.")),
     ("Speaking", ("Отвечайте полными предложениями, добавляйте причину или пример.", "Не заучивайте ответы наизусть — экзаменаторы это замечают.", "Если не поняли вопрос, попросите экзаменатора повторить.")))),
- "word_h": ("Kúnnıń sózi", "Word of the day", "Kunning so‘zi", "Слово дня"),
+ "word_h": ("Kúnniń sózi", "Word of the day", "Kunning so‘zi", "Слово дня"),
  "res_h": ("Mektebimizdiń nátiyjeleri", "Our results", "Maktabimiz natijalari", "Результаты нашей школы"),
  "res_p": ("2022–2026 jıllarındaǵı pitkeriwshilerimizden {n} nafarı IELTS tapsırdı. Nátiyjeler (tek ulıwma sanlar):", "{n} of our 2022–2026 graduates took IELTS. Results (totals only):",
            "2022–2026 yillardagi bitiruvchilarimizdan {n} nafari IELTS topshirdi. Natijalar (faqat umumiy sonlar):", "{n} наших выпускников 2022–2026 годов сдали IELTS. Результаты (только общие числа):"),

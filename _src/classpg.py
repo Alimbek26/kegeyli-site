@@ -341,7 +341,8 @@ def student_body(sub, lang, h, up, ctx, email):
     sv = TP._svg; X = TP.X
     rs = roster(c); k = rs.index(r); grs = sorted((x for x in ROWS if x["g"] == g), key=lambda x: -x["t"])
     has = r["t"] is not None; tested = [x for x in rs if x["t"] is not None]   # new students may not have a CHSB result yet
-    place = sorted(tested, key=lambda x: -x["t"]).index(r) + 1 if has else None; gplace = grs.index(r) + 1 if has else None
+    # equal results share a place
+    place = 1 + sum(x["t"] > r["t"] for x in tested) if has else None; gplace = 1 + sum(x["t"] > r["t"] for x in grs) if has else None
     j = head_of(c)
     import studentbday as _SBD   # birthday chip / row / today's strip, filled from the database (day + month only)
     bdban, bdchip, bdfact, bdjs = _SBD.profile(lang, i, c, r["n"], ctx.get("SB", ("", "")))

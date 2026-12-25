@@ -45,6 +45,7 @@ Object.assign(TR, {
   ej_saved: L('PIIMA-ǵa saqlandı', 'Saved in PIIMA', 'PIIMA’ga saqlandi', 'Сохранено в PIIMA'),
   ej_conflict: L('{n} oqıwshınıń bahası PIIMA-da basqasha edi, ústinen jazılmadı. Tekserip, qaytadan qoyıń.', '{n} grades had changed in PIIMA, so they were not overwritten. Check them and enter again if needed.', '{n} o‘quvchining bahosi PIIMA’da o‘zgargan edi, ustidan yozilmadi. Tekshirib, qayta qo‘ying.', 'Оценок, изменённых в PIIMA: {n}. Они не перезаписаны. Проверьте и введите снова.'),
   ej_failed: L('{n} baha saqlanbadı. Olar sarı reń menen qaldı, qaytadan saqlań.', '{n} grades were not saved. They are still marked in yellow. Try saving again.', '{n} ta baho saqlanmadi. Ular sariq rangda qoldi, qayta saqlang.', 'Не сохранено оценок: {n}. Они отмечены жёлтым, попробуйте ещё раз.'),
+  ej_failed_one: L('1 baha saqlanbadı. Ol sarı reń menen qaldı, qaytadan saqlań.', '1 grade was not saved. It is still marked in yellow. Try saving again.', '1 ta baho saqlanmadi. U sariq rangda qoldi, qayta saqlang.', 'Не сохранена 1 оценка. Она отмечена жёлтым, попробуйте ещё раз.'),
   ej_drop: L('Saqlanbaǵan bahalar óshsin be?', 'Discard the unsaved grades?', 'Saqlanmagan baholar o‘chirilsinmi?', 'Удалить несохранённые оценки?'),
   ej_undo: L('Biykarlaw', 'Discard', 'Bekor qilish', 'Отменить'),
   ej_avg: L('Ort.', 'Avg', 'O‘rt.', 'Ср.'),

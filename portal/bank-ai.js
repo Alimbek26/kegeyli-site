@@ -16,9 +16,12 @@ async function viewAi() {
   if (!TX && AI.kind === 'text') AI.kind = 'open';
   const [o, rows] = await Promise.all([ADMIN ? rpc('qb_ai_overview') : rpc('qb_ai_mine'),
     AI.kind === 'text' ? AIT.load(AI.subject) : rpc('qb_ai_list', { p_kind: AI.kind, p_subject: AI.subject || null, p_limit: 30, p_offset: 0 }), TX ? AIT.counts() : null]);
+  if (location.hash !== '#ai') return;   // another tab was opened while this one was loading
   AI.o = o; AI.rows = rows; AI.off = rows.length; AI.more = rows.length >= 30;
   AI.tags = ADMIN ? await rpc('qb_tag_stats').catch(() => null) : null;   // topic tagging (sql/160), shown in the same queue
   AI.rates = ADMIN ? await rpc('qb_rate_stats').catch(() => null) : null;  // difficulty by the local AI (sql/170), null = 170 not run
+  if (location.hash !== '#ai') return;
+  const chatY = typeof ACH !== 'undefined' && ACH.el ? ACH.el.querySelector('#achLog').scrollTop : 0;   // the redraw takes the chat card out and puts it back
   const S = ADMIN ? (o.subjects || []) : o;
   const SJ = [...new Set(S.map(s => s.subject).concat(TX ? Object.keys(AIT.n) : []))].sort();
   const kinds = ['open', 'cleared', 'differ', 'none', ...(ADMIN ? ['agree'] : []), 'reviewed', ...(TX ? ['text'] : [])].map(k => `<button type="button" class="chip${AI.kind === k ? ' on' : ''}${k === 'text' ? ' qb-at-chip' : ''}" data-k="${k}">${esc(t(k === 'text' ? 'qb_at_k' : 'qb_ai_k_' + k))}${k === 'open' || k === 'cleared' ? ` <small>${S.reduce((a, s) => a + (s[k] || 0), 0)}</small>` : k === 'text' ? ` <small>${AIT.total()}</small>` : ''}</button>`).join('');
@@ -36,12 +39,21 @@ async function viewAi() {
   if (ADMIN && typeof AIS !== 'undefined') AIS.wire();
   if (ADMIN && typeof AIP !== 'undefined') AIP.mount($('aiUp'));
   if (ADMIN && typeof AIL !== 'undefined') AIL.mount();
-  if (ADMIN && typeof ACH !== 'undefined') ACH.mount();
+  if (ADMIN && typeof ACH !== 'undefined') { ACH.mount(); if (chatY) ACH.el.querySelector('#achLog').scrollTop = chatY; }
   if (ADMIN && typeof ACL !== 'undefined') ACL.mount();
   if (ADMIN && typeof AIX !== 'undefined') AIX.wire(v);
   hydrateIcons(v);
-  // fresh numbers every 30 s while the tab is open, unless something is being read or typed
-  AI.timer = setTimeout(() => { if (location.hash === '#ai' && !document.hidden && !v.querySelector('details[open]:not(.qb-ais-d)') && !v.querySelector('.qb-ais-d :focus') && !aiTyping() && !document.querySelector('dialog[open]')) viewAi().catch(() => {}); }, 30000);
+  aiAgain();
+}
+// fresh numbers every 30 s while the tab is open, unless something is being read or typed (then it asks again 30 s later).
+// The chat and the Claude card are kept over a redraw, so being open does not stop it.
+function aiAgain() {
+  clearTimeout(AI.timer);
+  AI.timer = setTimeout(() => {
+    const v = $('view'); if (location.hash !== '#ai' || !v) return;
+    const reading = document.hidden || v.querySelector('details[open]:not(.qb-ais-d):not(.qb-ach):not(.qb-acl-det)') || v.querySelector('.qb-ais-d :focus, .qb-ach :focus') || v.querySelectorAll('#aiList article').length > 30 || aiTyping() || document.querySelector('dialog[open]');
+    if (reading) aiAgain(); else viewAi().catch(aiAgain);
+  }, 30000);
 }
 const aiTyping = () => [...document.querySelectorAll('.qb-ai-note')].some(x => x.value.trim() || x === document.activeElement);
 function aiMine(S) {

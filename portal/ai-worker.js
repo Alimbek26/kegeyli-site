@@ -29,7 +29,7 @@
     setup_p: L('Portalda: Soraw bankı → JI tekseriwi → «Kompyuter qosıw» (atı, mısalı, iphone). Kórsetilgen bir mártelik kodtı usı jerge jazıń.', 'In the portal: Question bank → AI check → “Add a computer” (name it, for example, iphone). Type the one-time code it shows here.', 'Portalda: Savol banki → SI tekshiruvi → «Kompyuter qo‘shish» (nomi, masalan, iphone). Ko‘rsatilgan bir martalik kodni shu yerga yozing.', 'В портале: Банк вопросов → Проверка ИИ → «Добавить компьютер» (имя, например, iphone). Введите сюда показанный одноразовый код.'),
     code: L('Bir mártelik kod', 'One-time code', 'Bir martalik kod', 'Одноразовый код'),
     join: L('Qosıw', 'Add', 'Qo‘shish', 'Добавить'),
-    badcode: L('Kod durıs emes yamasa waqıtı ótken. Portalda jańa kod alıń.', 'The code is wrong or too old. Get a new one in the portal.', 'Kod noto‘g‘ri yoki muddati o‘tgan. Portalda yangi kod oling.', 'Код неверный или устарел. Получите новый в портале.'),
+    badcode: L('Kod durıs emes yamasa waqtı ótken. Portalda jańa kod alıń.', 'The code is wrong or too old. Get a new one in the portal.', 'Kod noto‘g‘ri yoki muddati o‘tgan. Portalda yangi kod oling.', 'Код неверный или устарел. Получите новый в портале.'),
     joined: L('Qosıldı: {n}', 'Added as: {n}', 'Qo‘shildi: {n}', 'Добавлен как: {n}'),
     model: L('Model', 'Model', 'Model', 'Модель'),
     model_p: L('Portalda jumıs usı attaǵı model ushın qosılıwı kerek («Jumıs qosıw» → model: {m}). Model bir ret júklenedi ({gb} GB), sońınan telefonda saqlanadı.', 'In the portal, work must be added for this model name (“Add work” → model: {m}). The model is downloaded once ({gb} GB) and then kept on the phone.', 'Portalda ish shu nomdagi model uchun qo‘shilishi kerak («Ish qo‘shish» → model: {m}). Model bir marta yuklanadi ({gb} GB), keyin telefonda saqlanadi.', 'В портале работа должна быть добавлена для этой модели («Добавить работу» → модель: {m}). Модель скачивается один раз ({gb} ГБ) и хранится на телефоне.'),
@@ -151,7 +151,7 @@
 
   async function start() {
     const c = cfg(); if (!c) return;
-    S.run = true; S.badpw = false; crashNote = ''; draw(); wake();
+    const no = S.no = (S.no || 0) + 1; S.run = true; S.badpw = false; crashNote = ''; draw(); wake();
     const m = MODELS[c.model] || MODELS['web:qwen2.5-1.5b'];
     try {
       if (!S.engine || S.engineId !== m.id) {
@@ -164,7 +164,7 @@
         if (tooBig().includes(c.model)) store('aw-toobig', JSON.stringify(tooBig().filter((k) => k !== c.model)));   // it loaded after all
       }
     } catch (err) { stop(t('st_err', { e: String(err.message || err).slice(0, 160) })); report('stopped'); return; }
-    loop();
+    loop(no);
   }
   function stop(msg) { if (S.state !== 'stopped' && !S.badpw) report('stopped'); S.run = false; try { S.lock && S.lock.release(); } catch {} S.lock = null; S.status = msg; draw(); }
   const sleep = (ms) => new Promise((ok) => setTimeout(ok, ms));
@@ -214,18 +214,18 @@
     return { p_job_id: job.job_id, p_answer: k >= 0 && k < (job.options || []).length ? k : null, p_reply: text, p_seconds: secs, p_tokens: tokens };
   }
 
-  async function loop() {
-    const c = cfg();
-    while (S.run) {
+  async function loop(no) {                          // no = this start: an older loop still on its question ends by itself after Stop + Start
+    const c = cfg(), on = () => S.run && S.no === no;
+    while (on()) {
       try {
         if (Date.now() - S.lastHello > TICK) await hello();
-        if (!S.run) break;
+        if (!on()) break;
         if (S.paused) { report('paused'); status(t('st_paused')); await sleep(TICK); continue; }
         if (!inHours()) { report('hours'); status(t('st_hours', { h: S.settings.hours })); await sleep(TICK); continue; }
         const jobs = await rpc('qb_ai_claim_web', { p_token: c.pw, p_model: c.model, p_n: 1 });
         if (!jobs || !jobs.length) { report('waiting'); status(t('st_wait')); await sleep(TICK); continue; }
         for (const job of jobs) {
-          if (!S.run) break;
+          if (!on()) break;
           report('solving'); status(t('st_solve', { q: job.question_id }));
           let out;
           try { out = await solve(job); }

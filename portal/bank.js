@@ -9,7 +9,7 @@ let F = { subject: '', level: 'm', lang: '', status: 'draft', topic: 0, q: '' },
 let QB_NC = false;
 const kindOf = (q) => q.kind || 'abcd', hasKey = (q) => kindOf(q) === 'essay' || (kindOf(q) === 'write' ? !!q.key_text : q.answer != null);
 const defKind = (pos, sj) => pos <= 32 ? 'abcd' : pos <= 35 ? 'match' : pos === 45 && ['ona', 'rus', 'uzb'].includes(sj) ? 'essay' : 'write';
-const rpc = async (name, args) => { const { data, error } = await sb.rpc(name, args); if (error) throw error; return data || []; };
+const rpc = async (name, args) => { const { data, error } = await sb.rpc(name, args); if (error) throw error; return data ?? []; };   // ?? and not ||: a count of 0 must stay 0
 const text = (s) => QM.html(s, { br: 1 });   // escapes, keeps line breaks, draws $formulas$
 const sName = (s) => t('qb_s_' + s), lName = (l) => t('qb_l_' + l);
 function errText(e) {
@@ -49,6 +49,7 @@ async function route() {
   if (ADMIN && location.hash === '#guests') return location.replace('guests.html');   // moved to its own page (23 Dec 2026)
   const tab = location.hash === '#topics' ? 'topics' : location.hash === '#check' ? 'check' : location.hash === '#ai' ? 'ai' : ADMIN && location.hash === '#people' ? 'people' : ADMIN && /^#tests(\/\d+(\/scan)?)?$/.test(location.hash) ? 'tests' : 'questions';
   if (tab !== 'check') SP = null;
+  VB++;   // a slow answer for the tab that was open before is not drawn over this one
   $('tabs').hidden = false; $('tabs').innerHTML = (ADMIN ? ['questions', 'topics', 'check', 'tests', 'ai', 'people'] : ['questions', 'topics', 'check', 'ai']).map(k => `<a href="#${k}" class="${k === tab ? 'on' : ''}"${k === tab ? ' aria-current="page"' : ''}>${esc(t('qb_tab_' + k))}</a>`).join('');
   $('acts').innerHTML = '';
   try { await (tab === 'topics' ? viewTopics() : tab === 'check' ? viewSpot() : tab === 'ai' ? viewAi() : tab === 'people' ? viewPeople() : tab === 'tests' ? viewTests() : viewBank()); } catch (e) { fail(e); }
@@ -63,15 +64,18 @@ function places() {
   plan().forEach(p => { const o = by.get(p.topic_id) || { ...p, draft: 0, fix: 0, ok: 0, out: 0 }; if (!F.lang || !p.lang || p.lang === F.lang) { o.draft += p.draft; o.fix += p.fix; o.ok += p.ok; o.out += p.gone; } by.set(p.topic_id, o); });
   return [...by.values()];
 }
+let VB = 0;
 async function viewBank() {
+  const my = ++VB;
   if (F.level === 'c' && !QB_NC) F.level = 'm';
   if (F.level !== 'c' && !HAS_M.includes(F.subject)) F.level = 'b';
   if (F.lang && !langs(F.subject).includes(F.lang)) F.lang = '';
-  PLAN = await rpc('qb_overview', { p_subject: F.subject, p_level: F.level });
+  const pl = await rpc('qb_overview', { p_subject: F.subject, p_level: F.level }); if (my !== VB) return; PLAN = pl;
   try { PASS = await rpc('qb_passages_list', { p_subject: F.subject }); } catch { PASS = null; }
   try { NOKEY = await rpc('qb_nokey_count', { p_subject: F.subject, p_level: F.level, p_lang: F.lang || null }); } catch { NOKEY = null; }
   if (F.status === 'nokey' && NOKEY === null) F.status = 'draft';
   try { CHECK = await rpc('qb_check_count', { p_subject: F.subject, p_level: F.level, p_lang: F.lang || null }); } catch { CHECK = null; }   // null = sql/157 not run
+  if (my !== VB) return;
   if (F.status === 'check' && CHECK === null) F.status = 'draft';
   const P = places(); if (!P.some(p => p.topic_id === F.topic)) F.topic = 0;
   keep();
@@ -118,9 +122,11 @@ async function list(from) {
   $('qbList').innerHTML = (ROWS.some(q => q.source === 'ai' && q.status === 'draft') ? `<p class="qb-note">${icon('alert', 16)} ${esc(t('qb_ai_note'))}</p>` : '') + (ROWS.map(card).join('') || `<div class="card">${emptyState('quiz', t('qb_none'))}</div>`) +
     (ROWS.length < total ? `<p class="qb-center"><button type="button" class="btn ghost" id="qbMore">${esc(t('qb_more'))} (${total - ROWS.length})</button></p>` : '');
   const L = $('qbList'), one = (b, k) => ROWS.find(q => q.id === +b.dataset[k]);
-  if (F.status === 'nokey' && !from) { L.insertAdjacentHTML('afterbegin', '<div id="qbSolve"></div>'); solveBox().catch(() => {}); }
-  suggest(ROWS.filter(q => kindOf(q) === 'abcd' && q.answer == null && q.status !== 'out').slice(from, from + 60)).catch(() => {});
-  twins(ROWS.slice(from)).catch(() => {});
+  // the whole list was drawn again, so the first pages need their boxes again too (qb_ai_suggest takes 60 numbers at a time, qb_twins 200)
+  if (F.status === 'nokey') { L.insertAdjacentHTML('afterbegin', '<div id="qbSolve"></div>'); solveBox().catch(() => {}); }
+  const nk = ROWS.filter(q => kindOf(q) === 'abcd' && q.answer == null && q.status !== 'out');
+  for (let i = 0; i < nk.length; i += 60) suggest(nk.slice(i, i + 60)).catch(() => {});
+  for (let i = 0; i < ROWS.length; i += 200) twins(ROWS.slice(i, i + 200)).catch(() => {});
   L.querySelectorAll('[data-set]').forEach(b => { b.onclick = async () => {
     b.disabled = true; try { await rpc('qb_set', { p_ids: [+b.dataset.id], p_status: b.dataset.set }); toast(t('saved')); await refresh(); } catch (e) { toast(errText(e), 'err'); b.disabled = false; } }; });
   L.querySelectorAll('[data-fix]').forEach(b => { b.onclick = () => { const q = one(b, 'fix');
@@ -356,8 +362,9 @@ function editT(p) {
 
 /* ================= TEACHERS (admins) ================= */
 async function viewPeople() {
-  const R = await rpc('qb_people_list');
+  const my = VB, R = await rpc('qb_people_list');
   if (!PEOPLE.length) { const { data, error } = await sb.from('profiles').select('id, full_name, role').in('role', ['teacher']).order('full_name'); if (error) throw error; PEOPLE = data || []; }
+  if (my !== VB) return;
   $('view').innerHTML = `<div class="card"><p class="muted">${esc(t('qb_pp_p'))}</p>
     <form class="qb-ppf" id="ppF"><select name="who" aria-label="${esc(t('qb_pp_pick'))}"><option value="">${esc(t('qb_pp_pick'))}</option>${PEOPLE.map(p => `<option value="${esc(p.id)}">${esc(p.full_name || '—')}</option>`).join('')}</select>
       <select name="sj" aria-label="${esc(t('qb_subject'))}">${subjects().map(s => `<option value="${s}">${esc(sName(s))}</option>`).join('')}</select>

@@ -6,7 +6,7 @@ W = [
  ("jemis", "fruit", "meva", "фрукт"), ("bazar", "market", "bozor", "рынок"), ("bilim", "knowledge", "bilim", "знание"),
  ("tálim", "education", "ta’lim", "образование"), ("jaqsı", "good", "yaxshi", "хороший"), ("úlken", "big", "katta", "большой"),
  ("ásker", "soldier", "askar", "солдат"), ("batır", "hero", "botir", "богатырь"), ("teńiz", "sea", "dengiz", "море"),
- ("balıq", "fish", "baliq", "рыба"), ("túlki", "fox", "tulki", "лиса"), ("siyir", "cow", "sigir", "корова"),
+ ("balıq", "fish", "baliq", "рыба"), ("túlki", "fox", "tulki", "лиса"), ("sıyır", "cow", "sigir", "корова"),
  ("sorpa", "soup", "sho‘rva", "суп"), ("palaw", "pilaf", "palov", "плов"), ("sabın", "soap", "sovun", "мыло"),
  ("tereń", "deep", "chuqur", "глубокий"), ("bulıt", "cloud", "bulut", "облако"), ("jawın", "rain", "yomg‘ir", "дождь"),
  ("dúnya", "world", "dunyo", "мир"), ("júrek", "heart", "yurak", "сердце"), ("waqıt", "time", "vaqt", "время"),

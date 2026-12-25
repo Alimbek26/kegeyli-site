@@ -42,6 +42,7 @@
   function uciList() { return G.mv.map(C.uci); }
   // puts a game on the board: moves ("e2e4 e7e5 …") played from the start, or from the position `fen`
   function setGame(moves, fen) {
+    var pb = $('czPromo'); if (pb) pb.remove();      // an open "choose a piece" box belongs to the old position
     var a = typeof moves === 'string' ? moves.trim().split(/\s+/).filter(Boolean) : (moves || []), g = new C.Game(fen || C.START), san = [], ok = true, i, m, st = g.status();
     G.ply0 = (g.full - 1) * 2 + g.turn;
     for (i = 0; i < a.length; i++) { if (st.over) break; m = g.fromUci(a[i]); if (!m) { ok = false; break; } san.push(g.san(m)); g.make(m); st = g.status(); }
@@ -350,11 +351,11 @@
     }).catch(function (e) { ON.err = e && e.message === 'not_signed_in' ? '' : errText(e); if (e && e.message === 'not_signed_in') { try { localStorage.removeItem(AK); } catch (x) { /* ignore */ } } onDraw(); schedule(); });
   }
   function openGame(id) { ON.gid = id; ON.st = null; ON.firstFor = null; ON.clk = null; subscribe(); return fetchGame(); }
-  function toLobby() { ON.gid = null; ON.st = null; ON.side = -1; ON.clk = null; unsubscribe(); setGame(''); G.orient = 0; render(); onDraw(); fetchLobby(); if (/[?&]g=/.test(location.search)) history.replaceState(null, '', location.pathname); }
+  function toLobby() { ON.gid = null; ON.st = null; ON.side = -1; ON.clk = null; unsubscribe(); if (mode === 'on') { setGame(''); G.orient = 0; render(); } onDraw(); fetchLobby(); if (/[?&]g=/.test(location.search)) history.replaceState(null, '', location.pathname); }
   function fetchGame() {
-    var id = ON.gid; if (!id) return Promise.resolve();
+    var id = ON.gid; if (!id || mode !== 'on') return Promise.resolve();      // another tab of the page is open: its board must stay
     return rpcA('chess_game', { p_id: id }).then(function (j) {
-      if (ON.gid !== id) return;
+      if (ON.gid !== id || mode !== 'on') return;
       if (!j) { toast(T.gone); toLobby(); return; }
       applyOn(j); schedule();
     }).catch(function (e) { if (ON.gid !== id) return; if (!ON.st) { ON.err = errText(e); ON.gid = null; onDraw(); } schedule(); });
@@ -362,6 +363,7 @@
   function applyOn(st, fromMove) {
     if (ON.sending && !fromMove) return;
     if (ON.st && ON.st.id === st.id && st.ply < ON.st.ply) return;        // an older answer arriving late
+    if (mode !== 'on') { ON.st = st; return; }      // the answer to a move, after going to another tab: shown on the way back
     var was = ON.st, me = myId(); ON.st = st; ON.err = '';
     ON.side = st.white && st.white.id === me ? 0 : st.black && st.black.id === me ? 1 : -1;
     if (st.status === 'open') { onDraw(); return; }
@@ -499,7 +501,7 @@
   }
   function create(invite) {
     var p = ON.tc.split('+');
-    rpcA('chess_new', { p_base: +p[0], p_inc: +p[1], p_color: ON.col, p_rated: ON.rated, p_invite: invite || null }).then(function (id) { openGame(id); fetchLobbyQuiet(); if (invite) token().then(function (tk) { fetch(D.sb[0] + '/functions/v1/notify', { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: D.sb[1], Authorization: 'Bearer ' + tk }, body: JSON.stringify({ action: 'flush' }) }).catch(function () { /* the timer sends it later */ }); }); }).catch(function (e) { toast(errText(e)); });
+    rpcA('chess_new', { p_base: +p[0], p_inc: +p[1], p_color: ON.col, p_rated: ON.rated, p_invite: invite || null }).then(function (id) { openGame(id); fetchLobbyQuiet(); if (invite) token().then(function (tk) { fetch(D.sb[0] + '/functions/v1/notify', { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: D.sb[1], Authorization: 'Bearer ' + tk }, body: JSON.stringify({ action: 'flush' }) }).catch(function () { /* the timer sends it later */ }); }); }).catch(function (e) { toast(errText(e)); if (!ON.gid && !ON.st) { if (G.mv.length) toLobby(); else fetchLobby(); } });
   }
   function fetchLobbyQuiet() { rpcA('chess_lobby').then(function (j) { ON.lobby = j; if (ON.st && ON.st.status === 'open') onDraw(); }).catch(function () { /* next poll */ }); }
   var findT = 0;

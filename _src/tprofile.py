@@ -469,10 +469,10 @@ def body(sub, lang, up, href, ctx):
     nav = '<nav class="tpnav" aria-label="' + esc(nm) + '">' + "".join(f'<a href="#{a_}">{_svg(ic, 16)} {t_}</a>' for a_, t_, ic in nav) + '</nav>'
     import qa as _QA
     qa = _QA.section(cy, i, esc, _svg, I_USR)
-    import attendance as _ATT
+    import attendance as _ATT, schoolcal as _CAL
     lz = None
     if S and not hide_lpw(j):
-        lz = {"d": {}, "b": BELLS, "h": href("classes/")}
+        lz = {"d": {}, "b": BELLS, "h": href("classes/"), "o": [x[:2] for x in _CAL.closed(i)]}
         for (d, p), xs in S.items():
             lz["d"].setdefault(d, {})[p] = [", ".join(dict.fromkeys(c for c, _ in xs)), TT_SUBJ.get(xs[0][1], (xs[0][1],) * 4)[i]]
     att = _ATT.card(sl, i, _svg, I_CLK, lz) + _ATT.history(sl, i, _svg, I_GRID, href)

@@ -393,7 +393,7 @@ function viewBox() {
         ${q.asker_name ? `<button type="button" class="btn sm ghost" data-qnote="${q.id}">${icon('edit', 15)} ${esc(t('py_note_add'))}</button>` : ''}
       </div></div>`).join('') : `<div class="card">${emptyState('chat', t('py_box_none'))}</div>`}`;
   const v = $('view');
-  v.querySelectorAll('[data-st]').forEach(b => { b.onclick = () => { QF.st = b.dataset.st; viewBox(); }; });
+  v.querySelectorAll('[data-st]').forEach(b => { b.onclick = () => { QF.st = b.dataset.st; viewBox(); if (!PSY) readOnly(v); }; });
   v.querySelectorAll('[data-hide]').forEach(b => { b.onclick = async () => {
     if (!(await ask(t('py_hide_q')))) return;
     act(b, () => rpc('psy_answer', { p_id: +b.dataset.hide, p_answer: null, p_hide: true }), t('saved'));
@@ -444,14 +444,14 @@ function viewNotes() {
         <span class="py-note-b">${esc(n.body.length > 260 && !NF.sid ? n.body.slice(0, 260) + '…' : n.body)}</span></button>`).join('')}
     </div>`).join('') : `<div class="card">${emptyState('edit', t('py_notes_none'))}</div>`}`;
   let tm;
-  $('nQ').oninput = (e) => { clearTimeout(tm); tm = setTimeout(() => { NF.q = e.target.value; viewNotes(); $('nQ').focus(); $('nQ').setSelectionRange(NF.q.length, NF.q.length); }, 250); };
-  if ($('nAll')) $('nAll').onclick = () => { NF.sid = null; viewNotes(); };
   const v = $('view');
-  v.querySelectorAll('[data-only]').forEach(b => { b.onclick = () => { NF.sid = b.dataset.only; viewNotes(); }; });
+  $('nQ').oninput = (e) => { clearTimeout(tm); tm = setTimeout(() => { NF.q = e.target.value; if (!$('nQ')) return; viewNotes(); if (!PSY) readOnly(v); $('nQ').focus(); $('nQ').setSelectionRange(NF.q.length, NF.q.length); }, 250); };
+  if ($('nAll')) $('nAll').onclick = () => { NF.sid = null; viewNotes(); if (!PSY) readOnly(v); };
+  v.querySelectorAll('[data-only]').forEach(b => { b.onclick = () => { NF.sid = b.dataset.only; viewNotes(); if (!PSY) readOnly(v); }; });
   v.querySelectorAll('[data-add-for]').forEach(b => { b.onclick = () => { const n = PNOTES.find(x => x.student_id === b.dataset.addFor); noteDlg(null, { student_id: n.student_id, student_name: n.student_name, student_class: n.student_class }); }; });
   v.querySelectorAll('[data-open-note]').forEach(b => { b.onclick = () => noteDlg(PNOTES.find(n => n.id === +b.dataset.openNote)); });
 }
-const norm = (s) => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[‘’ʻʼ'`]/g, '').toLowerCase().trim();
+const norm = (s) => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[‘’ʻʼ'`]/g, '').replace(/ı/g, 'i').toLowerCase().trim();
 
 // choose a pupil from the school records (search by name), then call done({ id, name, cls })
 function pickStudent(start, done) {
@@ -671,6 +671,7 @@ function resultsDlg(s) {
 async function viewStats() {
   $('view').innerHTML = `<div class="card skel" style="height:160px"></div>`;
   const { data, error } = await sb.rpc('psy_stats', {});
+  if (!$('tabs').querySelector('a.on[href="#stats"]')) return;   // another tab was opened meanwhile
   if (error) { $('view').innerHTML = `<div class="card">${emptyState('chart', errText(error))}</div>`; return; }
   const st = data;
   const tile = (ic, k, v, c = '') => `<div class="card stat"><div class="ic ${c}">${icon(ic, 22)}</div><div><div class="k">${esc(t(k))}</div><div class="v">${v}</div></div></div>`;

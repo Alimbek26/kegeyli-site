@@ -13,7 +13,7 @@ async function ccLoad() {
     sb.from('teachers').select('slug, full_name, profile_id').order('full_name'),
     ADMIN ? fetchAll(() => sb.from('students').select('id, full_name').in('status', ['graduated', 'transferred']).order('id')) : { data: [] }
   ]);
-  const err = st.error || pl.error || ce.error || tr.error || gr.error || lf.error;
+  const err = st.error || pl.error || ce.error || tr.error || gr.error || gm.error || lf.error;
   if (err) throw err;
   const stu = {}; (st.data || []).forEach(s => { stu[s.id] = { ...s, cls: (CLSBY[s.current_class_id] || {}).name || '', grade: (CLSBY[s.current_class_id] || {}).grade || 0 }; });
   const left = {}; (lf.data || []).forEach(s => { left[s.id] = s; });

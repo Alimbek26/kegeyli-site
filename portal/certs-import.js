@@ -30,7 +30,7 @@ const sim = (a, b) => 1 - lev(a, b) / Math.max(a.length, b.length, 1);
 // best students for "Surname Given" (order may be either way)
 function matchStudent(fam, giv) {
   const want = nameKey(fam + ' ' + giv), alt = nameKey(giv + ' ' + fam), two = (k) => k.split(' ').slice(0, 2).join(' ');   // two: many graduates are stored with the father's name
-  return IM.stu.map(s => { const k = s.key; return { s, sc: Math.max(sim(k, want), sim(k, alt), sim(two(k), two(want)), sim(two(k), two(alt)), (k.startsWith(nameKey(fam)) && k.includes(nameKey(giv).slice(0, 4))) ? .9 : 0) }; })
+  return IM.stu.map(s => { const k = s.key; return { s, sc: Math.max(sim(k, want), sim(k, alt), sim(two(k), two(want)), sim(two(k), two(alt)), (nameKey(fam) && nameKey(giv) && k.startsWith(nameKey(fam)) && k.includes(nameKey(giv).slice(0, 4))) ? .9 : 0) }; })   // no name read (a scan, Cyrillic letters): nobody is chosen
     .sort((a, b) => b.sc - a.sc).slice(0, 5);
 }
 
@@ -295,7 +295,7 @@ async function addSheet(f) {
 }
 function template() {
   const h = ['Oqıwshı', 'Klass', 'Pán', 'Túri', 'Dárejesi', 'Ball', 'Berilgen sánesi', 'Amal qılıw múddeti', 'Sertifikat nomeri'].map(v => ({ v, s: 1 }));
-  const ex = [['Esemuratov Javohir', '10-B', 'Tarix', 'Milliy', 'A+', '75.35', '06.05.2026', '05.05.2029', 'UZ26 879764'], ['Arıslanbaev Dawıtbek', '11-B', 'Ingliz tili', 'IELTS', 'C1', '7.5', '07.12.2024', '06.12.2026', '']].map(r => r.map(v => ({ v })));
+  const ex = [['Familiyası Atı', '10-B', 'Tarix', 'Milliy', 'A+', '75.35', '06.05.2026', '05.05.2029', 'UZ26 000000'], ['Familiyası Atı', '11-B', 'Ingliz tili', 'IELTS', 'C1', '7.5', '07.12.2024', '06.12.2026', '']].map(r => r.map(v => ({ v })));
   const blob = CT_XLSX.book([{ name: 'Sertifikatlar', rows: [h, ...ex], widths: [28, 8, 24, 12, 10, 8, 16, 18, 16], freeze: [0, 1], filterRow: 1 }]);
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'Sertifikatlar import shablon.xlsx'; a.click();
 }

@@ -150,9 +150,10 @@ import hungary as HU
 PAGES = ["", "about/", "contact/", "announcements/", "news/", "admission/", "teachers/", "leadership/", "timetable/", "study/", "graduates/", "achievements/", "achievements/olympiads/", "achievements/certificates/", "achievements/national/", "achievements/offers/", "achievements/programmes/", "achievements/sat/", "achievements/ielts/", "abroad/", "abroad/plan/", "abroad/applications/", "abroad/scholarships/", "abroad/countries/", "abroad/calendar/", "abroad/checklist/", "abroad/calculator/", "abroad/gpa/", "partners/", "abroad/sat/", "abroad/essay/", "abroad/top10/", "abroad/commonapp/", "abroad/ucas/", HU.SUB, "ielts/", "parents/", PPS.SUB, "canteen/", "canteen/not-allowed/", "documents/"] + RS.SUBS + ["teachers/class-teachers/", "teachers/by-class/", SEM.SUB, TEAM.SUB, MON.SUB, HRS.SUB, CAL.SUB, GAL.SUB, INTL.SUB, SUP.SUB, CSL.SUB, CUA.SUB, CRS.SUB, CRS.LSUB, CRS.SOP.SUB, CRS.CQ.SUB_TEST, POL.SUB, CLB.SUB, CLB.JSUB, HIS.SUB, CG.SUB, CIS.SUB, CC.SUB, CV.SUB, LTV.SUB, PTV.SUB, ODV.SUB, SVF.SUB, ABS.SUB, JOBS.SUB, ALU.SUB, DON.SUB, LG.SUB, WN.SUB, CRD.SUB, CUR.SUB, DTM.SUB, EVT.SUB, BLG.SUB, BLG.ABOUT_SUB, ART.SUB, FRM.SUB, LBS.SUB, CMX.SUB, CPG.SUB, GM.SUB, SPR.SUB, GP.WORDS["sub"], GP.SOZ["sub"], GP.FLAGS["sub"], GP.CHEM["sub"], LAB.SUB, AIH.SUB, *AIH.SUBS, SPC.SUB, *SPC.SUBS, MAG.SUB, JET.SUB, CKT.SUB, ESIM.SUB, ESW.SUB, SL.SUB, GB.BIO["sub"], GSP.SPACE["sub"], CZ.SUB, OPP.SUB] + list(ALU.CSUBS) + list(ALU.SSUBS) + list(ALU.PSUBS) + list(CLB.CSUBS) + list(SEM.PSUBS) + list(NW.PSUBS) + list(TP.SUB) + list(LP.SUB) + SPK.SUBS + TGA.SUBS + [l["sub"] for l in LW.LAWS] + KG.SUBS
 import posixpath
 def href(fl, fs, tl, ts):
+    ts, _hash, _frag = ts.partition("#")   # "page/#part": the slash goes before the #
     a = path(fl) + fs; b = path(tl) + ts
     r = posixpath.relpath(b or ".", a.rstrip("/") or ".")
-    return "./" if r == "." else r + "/"
+    return ("./" if r == "." else r + "/") + _hash + _frag
 def slug_l(n):
     return _re.sub(r"[^a-z0-9]+", "-", n.lower()).strip("-")
 def slug(n):
@@ -233,7 +234,7 @@ HKICK = {"kaa": "Anıq hám tábiyiy pánlerge qánigelestirilgen mektep", "en":
 TSTAT = {"kaa": ("muǵallim", "pán"), "en": ("teachers", "subjects"), "uz": ("o‘qituvchi", "fan"), "ru": ("учителей", "предметов")}
 FOOT2 = {"kaa": "Oqıwshılar hám ata-analar", "en": "Students & parents", "uz": "O‘quvchilar va ota-onalar", "ru": "Ученикам и родителям"}
 FOOT = {  # tagline, school, abroad, contact, top, since
- "kaa": ("2022-jıldan beri aniq hám tábiyiy pánlerge qánigelestirilgen mektep. Matematika, inglis tili hám STEM.", "Mektep", "Shet elde oqıw", "Baylanıs", "Joqarıǵa", "2022-jıldan beri", "Sayt administratorı"),
+ "kaa": ("2022-jıldan beri anıq hám tábiyiy pánlerge qánigelestirilgen mektep. Matematika, inglis tili hám STEM.", "Mektep", "Shet elde oqıw", "Baylanıs", "Joqarıǵa", "2022-jıldan beri", "Sayt administratorı"),
  "en": ("A specialized school for exact and natural sciences since 2022: Maths, English and STEM.", "School", "Study abroad", "Contact", "Back to top", "Since 2022", "Website administrator"),
  "uz": ("2022-yildan beri aniq va tabiiy fanlarga ixtisoslashtirilgan maktab: matematika, ingliz tili va STEM.", "Maktab", "Xorijda o‘qish", "Aloqa", "Yuqoriga", "2022-yildan beri", "Sayt administratori"),
  "ru": ("Школа с углублённым изучением точных и естественных наук с 2022 года: математика, английский язык и STEM.", "Школа", "Учёба за рубежом", "Контакты", "Наверх", "С 2022 года", "Администратор сайта"),
@@ -386,7 +387,7 @@ TT_SUBJ = {   # sheet name -> (kaa, en, uz, ru, colour)
  "Ana til": ("Ana tili", "Native language", "Ona tili", "Родной язык", "#a3202c"),
  "Ozbek til": ("Ózbek tili", "Uzbek", "O‘zbek tili", "Узбекский язык", "#c2410c"),
  "Russ til": ("Rus tili", "Russian", "Rus tili", "Русский язык", "#b45309"),
- "Inglis til": ("Ingliz tili", "English", "Ingliz tili", "Английский язык", "#7c3aed"),
+ "Inglis til": ("Inglis tili", "English", "Ingliz tili", "Английский язык", "#7c3aed"),
  "Matematika": ("Matematika", "Mathematics", "Matematika", "Математика", "#0b5f78"),
  "Informatika": ("Informatika", "Computer science", "Informatika", "Информатика", "#0e7490"),
  "Fizika": ("Fizika", "Physics", "Fizika", "Физика", "#1d4ed8"),
@@ -1764,7 +1765,7 @@ screen.colorDepth:screen.pixelDepth))+";u"+escape(document.URL)+
       <li>{SOC['clk']}<span>{t['hours']}</span></li>
     </ul></div>
   </div>
-  <div class="wrap"><ul class="sflinks"><li class="sfhl">{ {"kaa": "Paydalı siltewler", "en": "Useful links", "uz": "Foydali havolalar", "ru": "Полезные ссылки"}[lang] }</li>{foot_more}</ul></div>
+  <div class="wrap"><ul class="sflinks"><li class="sfhl">{ {"kaa": "Paydalı siltemeler", "en": "Useful links", "uz": "Foydali havolalar", "ru": "Полезные ссылки"}[lang] }</li>{foot_more}</ul></div>
   <div class="sfbar"><div class="wrap"><span>© 2022–{_dt.date.today().year} {t['brand']}. {_re.sub(r'^© \d+ ', '', t['rights']).rstrip('.')}.</span><span class="sfwho">{t['footer_dir']}</span><span class="sfwho">{FOOT[lang][6]}: <a href="{href(lang, sub, lang, 'leadership/alimbek-jumamuratov/')}">Alimbek Jumamuratov</a></span><span class="gcv" id="gcv" hidden><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.500-7 10-7 10 7 10 7-3.500 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><span id="gcpw" hidden>{VIEWS_TXT[lang][0]}: <b id="gcp">…</b></span><span id="gctw" hidden>{VIEWS_TXT[lang][1]}: <b id="gct">…</b></span></span><span class="onl" id="onl" hidden><i aria-hidden="true"></i>{ONLINE_TXT[lang]}: <b id="onc">1</b></span><span class="lvi"><!--LiveInternet logo--><a href="https://www.liveinternet.ru/click"
 target="_blank" rel="noopener"><img src="https://counter.yadro.ru/logo?24.6"
 title="{LVI_TXT[lang]}"
@@ -1933,7 +1934,7 @@ def home_body(lang, t, i, up):
   </div>
 </section>
 {HPL.CSS}{GRV.CSS}{HPL.adm_steps(lang, i, "admission/")}
-{HPL.who(lang, i, lambda k: up + k if k == "portal/" else k)}
+{HPL.who(lang, i, lambda k: f"{up}portal/index.html?lang={lang}" if k == "portal/" else k)}
 {NYR.band(lang, i)}{HBD.band(lang, i, up)}{SBD.today_band(lang, i, up, "")}
 {HPL.happen(i, [ANN.home(LI[lang], lambda k: k), home_news(i, lang, up, t['nav'][3]), UPC.home_band(lang, CAL.SUB, "admission/")])}
 

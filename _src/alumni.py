@@ -208,7 +208,7 @@ T = {
               "Sizning yo‘lingiz hozirgi o‘quvchilarga ilhom beradi. Quyidagilarni e-pochta yoki Telegram orqali yuboring:",
               "Ваш путь вдохновит нынешних учеников. Отправьте нам по e-mail или в Telegram:"),
  "mail": L("E-pochta arqalı jiberiw", "Send by e-mail", "E-pochta orqali yuborish", "Отправить по e-mail"),
- "consent": L("Tariyxıńız tek siziń ruxsatıńız benen járiyalanadı; 18 jasqa tolmaǵanlar ushın ata-ananıń ruxsatı da kerek. Qálegen waqıtta alıp taslawdı sorawıńız múmkin.",
+ "consent": L("Tariyxıńız tek sizdiń ruqsatıńız benen járiyalanadı; 18 jasqa tolmaǵanlar ushın ata-ananıń ruqsatı da kerek. Qálegen waqıtta alıp taslawdı sorawıńız múmkin.",
               "Your story is published only with your permission; if you are under 18, a parent’s permission is also needed. You can ask us to remove it at any time.",
               "Hikoyangiz faqat sizning roziligingiz bilan e’lon qilinadi; 18 yoshga to‘lmaganlar uchun ota-onaning roziligi ham kerak. Istalgan vaqtda olib tashlashni so‘rashingiz mumkin.",
               "История публикуется только с вашего согласия; если вам нет 18 лет, нужно и согласие родителей. Вы можете попросить удалить её в любое время."),

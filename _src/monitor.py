@@ -140,7 +140,7 @@ JS = ("<script>(function(){var w=document.getElementById('mn');if(!w||!window.fe
       "var p=isToday?fetch(U+'?view=today',{cache:'no-store'}).then(function(r){return r.json()}).then(function(d){if(!d||!d.t)throw 0;return{t:d.t,u:d.updated,k:d.t}})"
       ":month(DAY.slice(0,7)).then(function(d){var i=d.days.indexOf(DAY),t={};Object.keys(d.t).forEach(function(n){var x=rec(d.t[n][i]);if(x)t[n]=x});return{t:t,u:d.updated,k:d.t}});"
       "p.then(function(x){if(my!==seq)return;fill(x.t,isToday,x.k,isToday?L.upd.replace('{t}',x.u||''):DAY.slice(8)+'.'+DAY.slice(5,7)+'.'+DAY.slice(0,4))})"
-      ".catch(function(){if(my===seq)up.textContent=L.fail});if(isToday)timer=setInterval(function(){if(DAY===TODAY&&MODE==='day')loadDay()},60000)}"
+      ".catch(function(){if(my===seq)up.textContent=L.fail});if(isToday)timer=setInterval(function(){if(DAY===TODAY&&MODE==='day'){var n=local();if(n!==TODAY){TODAY=DAY=n;sync()}loadDay()}},60000)}"
       "function cls(a){if(!a)return'nd';if(a[0]==='off')return'off';if(a[0]==='absent')return'ab';if(a[0]==='excused')return'ex';if(a[1])return a[3]>0?'lt':'ok';return'wt'}"
       "function e_(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/\"/g,'&quot;')}"
       "function loadMonth(){var my=++seq;clearInterval(timer);var g=$('.mngrid'),u2=$('.mnupd2');u2.textContent=L.loading;"

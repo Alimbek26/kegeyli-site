@@ -9,6 +9,13 @@ const meter = (p) => `<div class="meter"><i style="width:${Math.max(0, Math.min(
 
 /* ---------- Not approved yet ---------- */
 function waiting(me) {
+  // the profile could not be read (weak connection): say so, do not ask a member to register again
+  if (me.error) {
+    $('waitView').hidden = false;
+    $('waitView').innerHTML = `<div class="card wait"><div class="big">${icon('alert', 34)}</div><h1>${esc(t('something_wrong'))}</h1><p>${esc(niceError(me.error))}</p>
+      <button class="btn" onclick="location.reload()" style="margin-top:8px">${icon('check', 17)} ${esc(t('check_again'))}</button></div>`;
+    return;
+  }
   const blocked = me.profile.role === 'blocked';
   // signed in with Google: no role/class asked yet → finish registration once (sql/56 reg_complete)
   if (!blocked && !me.profile.requested_role && typeof prNamePicker === 'function') return finishReg(me);
@@ -361,7 +368,7 @@ async function tasksCard(p) {
     .map(a => ({ a, t0: task(a.task_id) })).sort((x, y) => (x.t0.due_at ? new Date(x.t0.due_at) : 9e15) - (y.t0.due_at ? new Date(y.t0.due_at) : 9e15));
   const review = asg.filter(a => a.status === 'submitted' && (task(a.task_id)?.created_by === me || p.role === 'admin'));
   if (!mine.length && !mgr && !asg.some(a => a.assignee === me)) return;   // staff who never had a task: no card
-  const rel = (d) => { const n = daysLeft(String(d).slice(0, 10)); return n < 0 ? t('tk_due_ago', { x: t('tk_days', { n: -n }) }) : n === 0 ? t('today') : t('tk_due_in', { x: t('tk_days', { n }) }); };
+  const rel = (d) => { const n = daysLeft(toLocalInput(d).slice(0, 10)); return n < 0 ? t('tk_due_ago', { x: t('tk_days', { n: -n }) }) : n === 0 ? t('today') : t('tk_due_in', { x: t('tk_days', { n }) }); };
   const row = ({ a, t0 }) => {
     const late = over(t0, a), st = late ? 'overdue' : a.status;
     const d = t0.due_at ? new Date(t0.due_at) : null;
@@ -375,7 +382,7 @@ async function tasksCard(p) {
   if (mgr) {
     const ym = localDay().slice(0, 7);
     const inMonth = asg.filter(a => !['removed', 'declined'].includes(a.status) && task(a.task_id)?.status !== 'cancelled'
-      && String(task(a.task_id)?.due_at || task(a.task_id)?.created_at || '').slice(0, 7) === ym);
+      && toLocalInput(task(a.task_id)?.due_at || task(a.task_id)?.created_at).slice(0, 7) === ym);
     const done = inMonth.filter(a => a.status === 'approved');
     const onTime = done.filter(a => { const t0 = task(a.task_id); return !t0.due_at || !a.submitted_at || new Date(a.submitted_at) <= new Date(t0.due_at); });
     const nOver = asg.filter(a => task(a.task_id) && over(task(a.task_id), a)).length;

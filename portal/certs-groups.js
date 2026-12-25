@@ -27,6 +27,12 @@ function showTab(which) {
   if (which === 't' && typeof certTeachView === 'function') certTeachView();
   if (which === 'r' && typeof reportView === 'function') reportView();
 }
+// after a save (openClass reads the same class again): the other tabs keep their own copy of the data, so they read it again too,
+// at once when open, otherwise the next time they are opened
+function tabsStale() {
+  OP.stale = DT.stale = RP.stale = true;
+  if (!$('viewO').hidden) oppsView(); else if (!$('viewD').hidden) dtmView(); else if (!$('viewU').hidden) univView(); else if (!$('viewR').hidden) reportView();
+}
 Object.keys(TABS).forEach(k => { $('tab' + k.toUpperCase()).onclick = () => showTab(k); });
 $('gNew').onclick = () => (canCreateGroup() ? groupEditor(null) : toast(t('cg_cant_create'), 'err'));
 $('gSubj').onchange = renderGroups;
@@ -35,10 +41,11 @@ async function loadGroups() {
   $('groups').innerHTML = '<div class="skel" style="height:140px"></div>';
   const [g, m, s] = await Promise.all([
     sb.from('cert_groups').select('*').order('subject').order('title'),
-    sb.from('cert_group_members').select('group_id, student_id'),
+    fetchAll(() => sb.from('cert_group_members').select('group_id, student_id').order('group_id').order('student_id')),
     ALLSTU ? { data: ALLSTU } : sb.from('students').select('id, full_name, current_class_id').eq('status', 'studying').order('full_name')
   ]);
   if (g.error) { $('groups').innerHTML = emptyState('shield', (tableMissing(g.error) || g.error.code === '42501') ? t('ct_not_ready') : niceError(g.error)); return; }
+  if (m.error || s.error) { $('groups').innerHTML = emptyState('shield', niceError(m.error || s.error)); return; }   // never keep an empty list of students after a failed request
   GRP = g.data || []; ALLMEM = m.data || []; ALLSTU = s.data || [];
   $('gNew').hidden = !canCreateGroup();
   const keep = $('gSubj').value;

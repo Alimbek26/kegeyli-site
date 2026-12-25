@@ -7,6 +7,7 @@ from profiles import PROFILES, UNI
 import experience as EXP
 import seminars as SEM
 import tprofile as TP
+import tbadges as TB
 import qa as QA
 
 SUB = "teachers/team/"
@@ -145,7 +146,7 @@ def _bars(key, title, sub, rows, lang, h, up, total=None, stacked=False):
 def stats():
     n = len(TEACHERS)
     exps = [e for e in (_exp(j) for j in range(n)) if e is not None]
-    ma = sum(1 for p in PROFILES if any(d == "ma" for _, _, d in p["edu"]) or any("PhD" in a[1] for a in p["ach"]))
+    ma = TB.stats()["ma"]
     ach = sum(len(p["ach"]) for p in PROFILES)
     tr = sum(1 for p in PROFILES if p.get("train") and int(p["train"]) >= 2025)
     held = SEM.counts()[0]
@@ -177,7 +178,7 @@ def body(lang, h, up):
     c3 = _bars("subj", T["c_subj"][i], "", [(a, c, js, len(js)) for a, c, js in subj if js], lang, h, up)
     # education: highest degree + universities
     phd = [j for j in range(n) if any("PhD" in a[1] for a in PROFILES[j]["ach"])]
-    mas = [j for j in range(n) if j not in phd and any(d == "ma" for _, _, d in PROFILES[j]["edu"])]
+    mas = [j for j in range(n) if j not in phd and TB.has_ma(j)]
     bas = [j for j in range(n) if j not in phd and j not in mas]
     c4 = _bars("edu", T["c_edu"][i], "", [(T["phd"][i], "#a3202c", phd, len(phd)), (T["ma"][i], "#7c3aed", mas, len(mas)), (T["ba"][i], "#2a7fd1", bas, len(bas))],
                lang, h, up, total=n, stacked=True)
@@ -249,7 +250,7 @@ def spotlight(lang, h, up):
     nav = (f'<div class="spnav"><button type="button" class="spb" data-d="-1" aria-label="{T["sp_prev"][i]}">‹</button><span class="spn"></span>'
            f'<button type="button" class="spb" data-d="1" aria-label="{T["sp_next"][i]}">›</button></div>')
     js = ("<script>(function(){var s=document.querySelectorAll('.spsl'),n=document.querySelector('.spn');if(!s.length)return;"
-          "var w=Math.floor((Date.now()/864e5+3)/7),c=w%s.length;function show(k){c=(k+s.length)%s.length;s.forEach(function(x,i){x.hidden=i!==c});"
+          "var w=Math.floor(((Date.now()+5*36e5)/864e5+3)/7),c=w%s.length;function show(k){c=(k+s.length)%s.length;s.forEach(function(x,i){x.hidden=i!==c});"
           "var im=s[c].querySelector('img');if(im)im.loading='eager';n.textContent=(c+1)+' / '+s.length}"
           "document.querySelectorAll('.spb').forEach(function(b){b.addEventListener('click',function(){show(c+ +b.dataset.d)})});show(c)})();</script>")
     return (f'<section class="spot"><div class="sphead"><h2>{T["sp_h"][i]}</h2>{nav}</div>{slides}'

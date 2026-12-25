@@ -126,8 +126,8 @@ Object.assign(TR, {
     const counts = {};
     if (ids.length) {
       const [{ data: regs }, { data: qs }] = await Promise.all([
-        sb.from('event_regs').select('event_id,status,checked_in_at').in('event_id', ids).limit(10000),
-        sb.from('event_questions').select('event_id,hidden').in('event_id', ids).limit(10000)]);
+        fetchAll(() => sb.from('event_regs').select('event_id,status,checked_in_at').in('event_id', ids).order('id')),
+        fetchAll(() => sb.from('event_questions').select('event_id,hidden').in('event_id', ids).order('id'))]);
       (regs || []).forEach(r => { const c = counts[r.event_id] ||= { going: 0, waitlist: 0, cancelled: 0, in: 0, q: 0 }; c[r.status]++; if (r.checked_in_at && r.status !== 'cancelled') c.in++; });
       (qs || []).forEach(q => { const c = counts[q.event_id] ||= { going: 0, waitlist: 0, cancelled: 0, in: 0, q: 0 }; if (!q.hidden) c.q++; });
     }
@@ -206,7 +206,7 @@ Object.assign(TR, {
     const aud = AUD.map(a => `<label class="ev-ck"><input type="checkbox" name="aud" value="${a}" ${EDIT.audience?.includes(a) ? 'checked' : ''}> ${esc(t('ev_a_' + a))}</label>`).join('');
     const sw = COLORS.map(c => `<label class="ev-sw" style="--c:${c}"><input type="radio" name="color" value="${c}" ${c.toLowerCase() === (EDIT.color || '').toLowerCase() ? 'checked' : ''}><span></span></label>`).join('');
     dlg.innerHTML = `<form method="dialog" id="evForm" novalidate>
-      <div class="ev-dh"><h2>${esc(isNew ? t('ev_new') : t('ev_edit_h'))}</h2><button class="ev-x" value="cancel" formnovalidate aria-label="${esc(t('cancel'))}">${icon('x', 20)}</button></div>
+      <div class="ev-dh"><h2>${esc(isNew ? t('ev_new') : t('ev_edit_h'))}</h2><button type="button" class="ev-x" data-evclose aria-label="${esc(t('cancel'))}">${icon('x', 20)}</button></div>
       <div class="ev-dbody">
       <fieldset><legend>${esc(t('ev_text_h'))}</legend>
         <div class="ev-lt" role="tablist">${LANGS4.map(l => `<button type="button" data-l="${l}" class="${l === 'kaa' ? 'on' : ''}">${LANG_SHORT[l]}${l === 'kaa' ? ' *' : ''}<i hidden></i></button>`).join('')}</div>
@@ -246,8 +246,10 @@ Object.assign(TR, {
         <div class="full"><label>${esc(t('ev_status'))}</label><div class="ev-sts">${['draft', 'open', 'closed', 'cancelled'].map(s => `<label class="s-${s}"><input type="radio" name="st" value="${s}" ${EDIT.status === s ? 'checked' : ''}><span>${esc(t('ev_s_' + s))}</span></label>`).join('')}</div></div></div></fieldset>
       <p class="err" id="evErr" hidden></p></div>
       <div class="dlg-actions ev-dfoot">${!isNew ? `<button type="button" class="btn danger" id="evDel">${icon('trash', 15)} ${esc(t('delete'))}</button><button type="button" class="btn ghost" id="evDup">${esc(t('ev_dup'))}</button><span style="flex:1"></span>` : ''}
-        <button class="btn ghost" value="cancel" formnovalidate>${esc(t('cancel'))}</button><button class="btn" value="save" id="evSave">${esc(t('save'))}</button></div></form>`;
+        <button type="button" class="btn ghost" data-evclose>${esc(t('cancel'))}</button><button class="btn" value="save" id="evSave">${esc(t('save'))}</button></div></form>`;
     const f = $('evForm');
+    // plain buttons, not submit buttons: Enter in a field presses the first submit button, and that threw the whole text away
+    f.querySelectorAll('[data-evclose]').forEach(b => { b.onclick = () => dlg.close(); });
     const putLang = () => { $('evT').value = EDIT.title[TLANG] || ''; $('evS').value = EDIT.summary[TLANG] || ''; $('evB').value = EDIT.body[TLANG] || '';
       $('evT').placeholder = TLANG === 'kaa' ? '' : (EDIT.title.kaa || ''); $('evS').placeholder = TLANG === 'kaa' ? '' : (EDIT.summary.kaa || '');
       f.querySelectorAll('.ev-lt button').forEach(b => { b.classList.toggle('on', b.dataset.l === TLANG); b.querySelector('i').hidden = !(EDIT.title[b.dataset.l]); }); };
@@ -304,7 +306,8 @@ Object.assign(TR, {
 
   /* ---------- registrations ---------- */
   async function loadRegs() {
-    const { data } = await sb.from('event_regs').select('*').eq('event_id', CUR.id).order('created_at').limit(5000);
+    const { data, error } = await fetchAll(() => sb.from('event_regs').select('*').eq('event_id', CUR.id).order('created_at').order('id'));
+    if (error) toast(niceError(error), 'err');
     REGS = data || [];
   }
   async function showRegs() {
@@ -356,7 +359,8 @@ Object.assign(TR, {
       await loadRegs(); renderRegs(); });
   }
   function csv() {
-    const cell = (v) => '"' + String(v ?? '').replace(/"/g, '""') + '"';
+    // names are typed by anybody on the website: a cell that starts like a formula gets an apostrophe, so Excel never runs it (phone numbers stay)
+    const cell = (v) => { v = String(v ?? ''); if (/^[=@\t\r]|^[+-](?![\d\s()-]*$)/.test(v)) v = "'" + v; return '"' + v.replace(/"/g, '""') + '"'; };
     const lines = [[t('ev_col_name'), t('ev_col_who'), t('ev_col_phone'), t('ev_col_status'), t('ev_col_time'), t('ev_col_in'), 'Code'].map(cell).join(',')]
       .concat(REGS.map(r => [r.name, r.role === 'student' ? r.class_name : t('ev_r_' + r.role), r.phone, t('ev_st_' + r.status), fmtDateTime(r.created_at), r.checked_in_at ? '✓' : '', r.code].map(cell).join(',')));
     const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['﻿' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' }));

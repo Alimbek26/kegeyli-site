@@ -8,8 +8,18 @@ const LIBS = /^https:\/\/(cdn\.jsdelivr\.net|fonts\.googleapis\.com|fonts\.gstat
 const SHELL = ['observe.html', 'observe.webmanifest', 'app/icon-192.png', 'data/timetable.json', '/timetable.json', '/logo-80.png', '/logo-512.png', '/favicon.ico'];
 const SLOW = 4000;   // ms: after this a saved copy is shown instead of waiting for a weak connection
 
-const keep = (req, res) => { if (res && (res.ok || res.type === 'opaque')) { const c = res.clone(); caches.open(CACHE).then(k => k.put(req, c)).catch(() => {}); } return res; };
-const saved = (req) => caches.match(req).then(m => m || caches.match(req, { ignoreSearch: true }));
+// this site's scripts and styles carry their version in the address (config.js?v=20261225f)
+const versioned = (url) => { const u = new URL(url); return u.origin === location.origin && u.searchParams.has('v'); };
+// a new version of a file replaces the older ones, otherwise every deploy would stay on the phone for good
+async function store(req, res) {
+  const k = await caches.open(CACHE);
+  await k.put(req, res);
+  if (versioned(req.url)) for (const old of await k.keys(req, { ignoreSearch: true })) if (old.url !== req.url && versioned(old.url)) await k.delete(old);
+}
+const keep = (req, res) => { if (res && (res.ok || res.type === 'opaque')) store(req, res.clone()).catch(() => {}); return res; };
+const saved = (req) => caches.match(req);
+// no internet at all: any saved copy of the same file, the newest one (the cache lists the oldest first)
+const savedAny = async (req) => (await saved(req)) || (await (await caches.open(CACHE)).matchAll(req, { ignoreSearch: true })).pop() || caches.match(req, { ignoreSearch: true });
 
 // at install: the observation page and everything it loads, so the app opens offline even right after installing
 async function precache() {
@@ -39,11 +49,12 @@ self.addEventListener('fetch', e => {
     try {
       const first = await Promise.race([net, slow]);
       if (first) return first;
-      const old = await saved(r);                                           // weak connection: a saved copy now,
+      // weak connection: a saved copy now, but never an older version of a script or style next to a newer page
+      const old = await (versioned(r.url) ? saved(r) : savedAny(r));
       if (old) { net.catch(() => {}); return old; }                         // the fresh one is still saved for next time
       return await net;
     } catch (err) {
-      const old = await saved(r);
+      const old = await savedAny(r);
       if (old) return old;
       throw err;
     }

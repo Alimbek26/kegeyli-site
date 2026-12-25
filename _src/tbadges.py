@@ -15,6 +15,10 @@ BADGE = {  # key: (label x4, colour)
  "tefl": (("TEFL/TKT", "TEFL/TKT", "TEFL/TKT", "TEFL/TKT"), "#b45309"),
  "award": (("Kókirek belgisi", "State award", "Ko‘krak nishoni", "Награда"), "#5b6472"),
 }
+def has_ma(j):
+    """Master's degree: in the education list or among the achievements (same rule on the Teachers and "In numbers" pages)."""
+    p = PROFILES[j]
+    return any(d == "ma" for y, u, d in p["edu"]) or any(re.search("Master’s (studies|degree)", a[1]) for a in p["ach"])
 def keys(j):
     p = PROFILES[j]; en = " | ".join(a[1] for a in p["ach"]); k = []
     cy = TEACHERS[j][0]
@@ -22,7 +26,7 @@ def keys(j):
         if hc == cy:
             k.append(("head", c))
     if re.search(r"\bPhD\b", en): k.append(("phd", None))
-    if any(d == "ma" for y, u, d in p["edu"]) or "Master’s studies" in en: k.append(("ma", None))
+    if has_ma(j): k.append(("ma", None))
     if re.search(r"\bSAT\b", en): k.append(("sat", None))
     if "IELTS" in en: k.append(("ielts", None))
     if re.search(r"National (certificate|C1|B2|B1)", en, re.I): k.append(("nat", None))
@@ -37,8 +41,9 @@ def stats():
     return dict(total=len(TEACHERS), high=sum(1 for t in TEACHERS if t[2] == "high"), ma=sum(1 for k in K if "ma" in k or "phd" in k),
                 cert=sum(1 for k in K if k & {"sat", "ielts", "nat", "cefr", "tefl"}), heads=len(HD.HEADS),
                 subj=len({t[1] for t in TEACHERS}))
+_n = len(TEACHERS)   # Russian ending: 44 учителя, 45 учителей
 ST = {
- "total": ("muǵallim", "teachers", "nafar o‘qituvchi", "учителей"),
+ "total": ("muǵallim", "teachers", "nafar o‘qituvchi", "учитель" if _n % 10 == 1 and _n % 100 != 11 else "учителя" if 2 <= _n % 10 <= 4 and not 12 <= _n % 100 <= 14 else "учителей"),
  "high": ("joqarı kategoriyalı", "highest category", "oliy toifali", "высшей категории"),
  "ma": ("magistr yamasa PhD", "master’s or PhD", "magistr yoki PhD", "магистр или PhD"),
  "cert": ("sertifikatı bar", "hold certificates", "sertifikati bor", "имеют сертификаты"),

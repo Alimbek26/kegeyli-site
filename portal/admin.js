@@ -10,6 +10,7 @@ const pending = () => PROFILES.filter(p => p.role === 'pending');
 const DEFAULT_TAB = 'students';
 function showTab() {
   let tab = (location.hash || '#' + DEFAULT_TAB).slice(1);
+  if (!document.querySelector(`[data-panel="${CSS.escape(tab)}"]`) && tab !== 'events') tab = DEFAULT_TAB;   // an old or mistyped address; the events panel is added later (events-admin.js)
   if ((tab === 'reports' && !FEATURES.forum) || ((tab === 'join' || tab === 'use') && ME && !canEdit())) tab = 'students';
   document.querySelectorAll('[data-panel]').forEach(p => p.hidden = p.dataset.panel !== tab);
   document.querySelectorAll('[data-tab]').forEach(a => a.classList.toggle('active', a.dataset.tab === tab));
@@ -286,8 +287,10 @@ const cmMarkSeen = () => { try { localStorage.setItem('kq-cm-seen', new Date().t
 window.addEventListener('hashchange', () => { if (location.hash === '#comments') { cmMarkSeen(); $('commentDot').hidden = true; } });
 // Book comments use keys like 2026-12-04-komfort-zonani-joq-etiw(-N) and live under projects/
 const BOOKS = ['komfort-zonani-joq-etiw'];
+const COURSE = { curricula: 'curricula/', 'course-admissions': 'course/admissions/', 'course-sop-case': 'course/sop-case/' };   // lessons of the counsellor course
 const postUrl = (c) => { const base = 'https://kegeyliqm.uz/' + ({ kaa: '', en: 'en/', uz: 'uz/', ru: 'ru/' }[c.lang] || ''), s = c.post.slice(11);
   for (const b of BOOKS) { if (s === b) return base + 'projects/' + b + '/'; const m = s.match(new RegExp('^' + b + '-(\\d+)$')); if (m) return base + 'projects/' + b + '/' + m[1] + '/'; }
+  if (COURSE[s]) return base + COURSE[s];
   if (s === 'seminar') return base + 'teachers/seminars/' + c.post.slice(0, 10) + '/';  // seminar pages: key <date>-seminar
   return base + 'news/' + c.post + '/'; };
 const postTitle = (slug) => slug.slice(11) === 'seminar' ? 'Seminar ' + slug.slice(0, 10) : slug.slice(11).replace(/-/g, ' ');

@@ -53,9 +53,11 @@ if (!window.SM_EMBED) (async () => {
 
 async function load(quiet) {
   if (quiet && KEYSHOWN) return;   // never wipe a key that is shown only once
+  KEYSHOWN = false;   // the page is drawn again now: the key is gone, so the 60-second refresh may go on
   try {
     const [home, cl] = await Promise.all([sb.rpc('sd_home', { p_days: DAYS }), sb.rpc('sd_cleanup_info')]);
     if (home.error) throw home.error;
+    if (quiet && KEYSHOWN) return;   // a key was made while this refresh was on its way
     CL = cl.error ? null : cl.data;   // null = sql/152 not run: no card
     H = home.data; draw();
   } catch (e) {

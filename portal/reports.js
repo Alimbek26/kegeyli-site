@@ -106,7 +106,7 @@ function viewAll() {
     const list = REPORTS.filter(r => r.status !== 'draft' && (!s || [r.title, nm(r.author_id), r.report_no].join(' ').toLowerCase().includes(s)));
     $('allList').innerHTML = list.length ? list.map(repCard).join('') : emptyState('file', t('rp_empty'));
   };
-  $('view').innerHTML = `<div class="card tk-arch-f"><input id="rpQ" type="search" placeholder="${esc(t('rp_search'))}" value="${esc(state.q)}"></div><div class="tk-list" id="allList"></div>`;
+  $('view').innerHTML = `<div class="card tk-arch-f"><input id="rpQ" type="search" aria-label="${esc(t('rp_search'))}" placeholder="${esc(t('rp_search'))}" value="${esc(state.q)}"></div><div class="tk-list" id="allList"></div>`;
   $('rpQ').oninput = (e) => { state.q = e.target.value; draw(); };
   draw();
 }
@@ -163,7 +163,7 @@ function viewSig() {
       <p class="muted small">${esc(t('rp_sig_legal'))}</p></div>
     <aside>${isAdmin() ? `<div class="card rp-stamp"><div class="card-h"><h2><span class="ic">${icon('award', 18)}</span> ${esc(t('rp_stamp_h'))}</h2></div>
       <p class="muted small">${esc(t('rp_stamp_p'))}</p>
-      <select id="stWho">${[{ id: ME.user.id, full_name: nm(ME.user.id) }, ...REVIEWERS].map(p => `<option value="${p.id}">${esc(p.full_name)}</option>`).join('')}</select>
+      <select id="stWho" aria-label="${esc(t('rp_f_reviewer'))}">${[{ id: ME.user.id, full_name: nm(ME.user.id) }, ...REVIEWERS].map(p => `<option value="${p.id}">${esc(p.full_name)}</option>`).join('')}</select>
       <label class="btn ghost sm tk-pick">${icon('upload', 15)} ${esc(t('rp_stamp_set'))}<input type="file" id="stFile" accept="image/png,image/jpeg" hidden></label></div>` : ''}</aside></div>`;
   mountPad($('sigPad'), () => route());
   if ($('stFile')) $('stFile').onchange = async (e) => {
@@ -228,16 +228,16 @@ async function viewEditor(id, asgId) {
       ${r && r.status === 'draft' && !r.author_signed_at ? `<button class="btn danger sm tk-wide" id="eDel">${icon('trash', 15)} ${esc(t('rp_del_draft'))}</button>` : ''}
     </aside>
   </div>`;
+  const form = $('view').querySelector('.tk-form'), box = $('blocks'), fTitle = $('eTitle'), fDate = $('eDate'), msg = $('eMsg');   // kept: the person may leave while photos upload
   const draw = async () => {
-    const box = $('blocks');
     box.innerHTML = blocks.length ? blocks.map((b, i) => `<div class="rp-block" data-i="${i}">
       <div class="rp-block-h"><span class="tk-tag">${esc(t(b.t === 'h' ? 'rp_add_h' : b.t === 'list' ? 'rp_add_list' : b.t === 'photo' ? 'rp_add_photo' : 'rp_add_p'))}</span>
         <span><button type="button" class="iconbtn sm" data-mv="-1" title="${esc(t('rp_up'))}">${icon('up', 15)}</button>
         <button type="button" class="iconbtn sm" data-mv="1" title="${esc(t('rp_down'))}">${icon('down', 15)}</button>
         <button type="button" class="iconbtn sm" data-del title="${esc(t('rp_del_block'))}">${icon('trash', 15)}</button></span></div>
-      ${b.t === 'photo' ? `<div class="rp-photo-ed"><img data-photo="${esc(b.path)}" alt=""><input data-cap placeholder="${esc(t('rp_caption'))}" value="${esc(b.caption || '')}"></div>`
-        : b.t === 'h' ? `<input data-txt class="rp-h-in" value="${esc(b.text || '')}">`
-        : `<textarea data-txt rows="${b.t === 'list' ? 4 : 5}" placeholder="${b.t === 'list' ? esc(t('rp_list_hint')) : ''}">${esc(b.text || '')}</textarea>`}</div>`).join('')
+      ${b.t === 'photo' ? `<div class="rp-photo-ed"><img data-photo="${esc(b.path)}" alt=""><input data-cap aria-label="${esc(t('rp_caption'))}" placeholder="${esc(t('rp_caption'))}" value="${esc(b.caption || '')}"></div>`
+        : b.t === 'h' ? `<input data-txt aria-label="${esc(t('rp_add_h'))}" class="rp-h-in" value="${esc(b.text || '')}">`
+        : `<textarea data-txt aria-label="${esc(t(b.t === 'list' ? 'rp_add_list' : 'rp_add_p'))}" rows="${b.t === 'list' ? 4 : 5}" placeholder="${b.t === 'list' ? esc(t('rp_list_hint')) : ''}">${esc(b.text || '')}</textarea>`}</div>`).join('')
       : `<p class="muted rp-start">${esc(t('rp_start'))}</p>`;
     box.querySelectorAll('.rp-block').forEach(el => {
       const i = +el.dataset.i;
@@ -259,26 +259,32 @@ async function viewEditor(id, asgId) {
     draftNote($('eTitle').closest('.card'), dr.at, () => { $('eTitle').value = orig.title; $('eDate').value = orig.date; blocks.splice(0, blocks.length, ...orig.blocks); store.clear(); draw(); });
   }
   let stm;
-  const keep = () => { clearTimeout(stm); stm = setTimeout(() => store.put({ title: $('eTitle').value, date: $('eDate').value, blocks }), 500); };
-  $('view').addEventListener('input', keep); $('view').addEventListener('click', (e) => { if (e.target.closest('[data-add], [data-del], [data-mv]')) setTimeout(keep, 0); });
+  const keep = () => { clearTimeout(stm); stm = setTimeout(() => store.put({ title: fTitle.value, date: fDate.value, blocks }), 500); };
+  // on the form, not on #view: #view outlives the editor, and an old editor would write into its draft from the next page
+  form.addEventListener('input', keep); form.addEventListener('click', (e) => { if (e.target.closest('[data-add], [data-del], [data-mv]')) setTimeout(keep, 0); });
   draw();
   $('view').querySelectorAll('[data-add]').forEach(b => b.onclick = () => { blocks.push({ t: b.dataset.add, text: '' }); draw().then(() => { const all = $('blocks').querySelectorAll('[data-txt]'); all[all.length - 1]?.focus(); }); });
   $('ePhotos').onchange = async (e) => {
     const list = [...e.target.files]; e.target.value = '';
     let i = 0;
     for (const f0 of list) {
-      $('eMsg').textContent = t('rp_uploading', { i: ++i, n: list.length });
+      msg.textContent = t('rp_uploading', { i: ++i, n: list.length });
       try {
         const f = await compressImage(f0, 1800, 0.85);
         const up = await r2Upload(f, { purpose: 'task-report', name: f.name });
         blocks.push({ t: 'photo', path: 'r2:' + up.id, caption: '', name: f0.name });
       } catch (err) { toast(f0.name + ': ' + niceError(err), 'err'); }
     }
-    $('eMsg').textContent = ''; draw(); keep();
+    msg.textContent = ''; draw(); keep();
   };
+  let saving = false;   // two quick presses on a new report made two drafts
   const save = async () => {
+    if (saving) return null;
     const title = $('eTitle').value.trim();
     if (title.length < 3) { toast(t('rp_need_title'), 'err'); return null; }
+    saving = true; try { return await saveNow(title); } finally { saving = false; }
+  };
+  const saveNow = async (title) => {
     const body = blocks.filter(b => b.t === 'photo' || (b.text || '').trim());
     const rid = await act('report_save', { p_id: r ? r.id : null, p_assignment: r ? null : asgId, p_title: title, p_date: $('eDate').value || null,
       p_body: body, p_reviewer: $('eRev') ? ($('eRev').value || null) : null });
@@ -354,7 +360,7 @@ async function viewDoc(id) {
       ${taskRef ? `<a class="btn ghost sm" href="tasks.html#t${taskRef.id}">${icon('check', 15)} ${esc(t('rp_open_task'))}</a>` : ''}
       <span class="muted small">${esc(t('rp_pdf_hint'))}</span></div>
     ${r.status === 'returned' && r.review_note ? `<div class="tk-returned">${esc(t('rp_return_note'))}: ${esc(r.review_note)}</div>` : ''}
-    ${canReview ? `<div class="card rp-review"><textarea id="dNote" rows="2" placeholder="${esc(t('tk_note_opt'))}"></textarea>
+    ${canReview ? `<div class="card rp-review"><textarea id="dNote" rows="2" aria-label="${esc(t('rp_return_note'))}" placeholder="${esc(t('tk_note_opt'))}"></textarea>
       <div class="tk-acts"><button class="btn" id="dOk">${icon('check', 16)} ${esc(t('rp_accept'))}</button>
       <button class="btn ghost" id="dBack">${icon('reply', 16)} ${esc(t('rp_return'))}</button></div></div>` : ''}
     <div class="doc-wrap" id="docBox">${docHtml(r)}</div>`;

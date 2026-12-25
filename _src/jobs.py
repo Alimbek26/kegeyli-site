@@ -48,7 +48,7 @@ T = {
             "Ixtisoslashtirilgan maktablarga o‘qituvchilar Agentlik tartibiga muvofiq tanlov asosida tanlanadi, baholanadi va ishga qabul qilinadi.",
              "Учителя в специализированные школы отбираются, оцениваются и принимаются на работу по конкурсу в соответствии с правилами Агентства."),
  "cv_h": L("Rezyume jiberiń", "Send us your CV", "Rezyume yuboring", "Отправьте резюме"),
- "cv_p": L("Usı waqıtta ashıq orın bolmasa da, rezyumeńizdi jiberiń. Xatqa pániňizdi, tájiriybeńizdi hám sertifikatlarıńızdı kórsetiń.",
+ "cv_p": L("Usı waqıtta ashıq orın bolmasa da, rezyumeńizdi jiberiń. Xatqa pánińizdi, tájiriybeńizdi hám sertifikatlarıńızdı kórsetiń.",
            "Even if there is no open position right now, send us your CV. Mention your subject, experience and certificates.",
            "Hozir bo‘sh o‘rin bo‘lmasa ham, rezyumeingizni yuboring. Xatda faningiz, tajribangiz va sertifikatlaringizni ko‘rsating.",
            "Даже если сейчас нет открытой вакансии, отправьте резюме. Укажите предмет, опыт и сертификаты."),
@@ -78,7 +78,7 @@ LOOK = [
 ]
 
 STEPS = [
- (L("Járiyanı kúziń", "Watch for an announcement", "E’lonni kuzating", "Следите за объявлением"),
+ (L("Járiyanı baqlap barıń", "Watch for an announcement", "E’lonni kuzating", "Следите за объявлением"),
   L("Jumıs orınları usı bette, Telegram kanalımızda hám Agentlik saytında járiyalanadı.", "Positions are announced on this page, in our Telegram channel and on the Agency’s website.", "Ish o‘rinlari shu sahifada, Telegram kanalimizda va Agentlik saytida e’lon qilinadi.", "Вакансии публикуются на этой странице, в нашем Telegram-канале и на сайте Агентства.")),
  (L("Hújjetlerdi tapsırıń", "Submit your documents", "Hujjatlarni topshiring", "Подайте документы"),
   L("Járiyada kórsetilgen hújjetlerdi belgilengen múddette tapsırıń.", "Send the documents listed in the announcement before the deadline.", "E’londa ko‘rsatilgan hujjatlarni belgilangan muddatda topshiring.", "Отправьте документы, указанные в объявлении, до установленного срока.")),
@@ -94,7 +94,7 @@ FAQ = [
  (L("Ashıq orın bolmasa rezyume jiberiwge bola ma?", "Can I send a CV when nothing is open?", "Bo‘sh o‘rin bo‘lmasa rezyume yuborsa bo‘ladimi?", "Можно ли отправить резюме, если вакансий нет?"),
   L("Awa. Rezyumeńiz saqlanadı, sáykes orın ashılǵanda siz benen baylanısamız.", "Yes. We keep your CV and contact you when a suitable position opens.", "Ha. Rezyumeingiz saqlanadi, mos o‘rin ochilganda siz bilan bog‘lanamiz.", "Да. Мы сохраним резюме и свяжемся с вами, когда откроется подходящая вакансия.")),
  (L("Qanday hújjetler kerek?", "Which documents are needed?", "Qanday hujjatlar kerak?", "Какие документы нужны?"),
-  L("Toliq dizim hár bir járiyada kórsetiledi. Ádette rezyume, diplom hám sertifikatlar kóshirmesi soraladı.", "The full list is given in each announcement. Usually a CV and copies of your diploma and certificates are requested.", "To‘liq ro‘yxat har bir e’londa ko‘rsatiladi. Odatda rezyume, diplom va sertifikatlar nusxasi so‘raladi.", "Полный список указывается в каждом объявлении. Обычно нужны резюме и копии диплома и сертификатов.")),
+  L("Tolıq dizim hár bir járiyada kórsetiledi. Ádette rezyume, diplom hám sertifikatlar kóshirmesi soraladı.", "The full list is given in each announcement. Usually a CV and copies of your diploma and certificates are requested.", "To‘liq ro‘yxat har bir e’londa ko‘rsatiladi. Odatda rezyume, diplom va sertifikatlar nusxasi so‘raladi.", "Полный список указывается в каждом объявлении. Обычно нужны резюме и копии диплома и сертификатов.")),
 ]
 
 

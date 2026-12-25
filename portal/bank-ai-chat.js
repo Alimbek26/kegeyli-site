@@ -109,7 +109,7 @@ const ACH = {
       const m = msgId != null && line.trim().match(/^\[\[do ([a-z_]+)((?: [A-Za-z0-9._:-]+){0,2})\]\]$/);
       if (m) { const a = ACH.parse(m[1], m[2].trim().split(' ').filter(Boolean)); const key = msgId + ':' + (n++);
         return a ? ACH.card(a, key) : `<code>${line}</code>`; }
-      return line.replace(/#(\d{2,7})\b/g, (x, id) => `<button type="button" class="qb-ach-qn" data-q="${id}">#${id}</button>`);
+      return line.replace(/(?<!&)#(\d{2,7})\b/g,   /* not the 39 of an escaped apostrophe &#39; */ (x, id) => `<button type="button" class="qb-ach-qn" data-q="${id}">#${id}</button>`);
     }).join('\n');
   },
   done() { try { return new Set(JSON.parse(localStorage.getItem('kq-ai-chat-done') || '[]')); } catch (e) { return new Set(); } },
@@ -159,7 +159,7 @@ const ACH = {
       <p class="muted small">${esc(q.pos + '. ' + q.place)}${q.topic ? ' · ' + esc(q.topic) : ''} · <span class="badge qb-st ${esc(q.status)}">${esc(t('qb_' + q.status))}</span></p>
       ${q.note ? `<p class="qb-note small">${esc(q.note)}</p>` : ''}
       <div class="qb-ach-qp">${h(q.prompt)}</div>${q.image ? `<img class="qb-ach-qi" src="${esc(q.image)}" alt="">` : ''}
-      <ol class="qb-o">${(q.options || []).map((o, i) => `<li class="${i === q.answer ? 'ok' : ''}"><b>${'ABCD'[i]}</b><span>${h(o)}</span>${i === q.answer ? icon('check', 15) : ''}</li>`).join('')}</ol>
+      <ol class="qb-o">${(q.options || []).map((o, i) => `<li class="${i === q.answer ? 'ok' : ''}"><b>${LET[i] || i + 1}</b><span>${h(o)}</span>${i === q.answer ? icon('check', 15) : ''}</li>`).join('')}</ol>
       <div class="dlg-actions"><button type="button" class="btn ghost" data-close>${esc(t('cancel'))}</button>
         ${q.status !== 'fix' ? `<button type="button" class="btn ghost danger" data-st="fix">${esc(t('qb_ach_tofix'))}</button>` : ''}
         ${q.status !== 'ok' && q.answer != null ? `<button type="button" class="btn" data-st="ok">${esc(t('qb_ach_approve'))}</button>` : ''}</div></form>`;

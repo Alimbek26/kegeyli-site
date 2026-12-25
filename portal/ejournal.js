@@ -295,10 +295,12 @@ async function save() {
   try {
     const r = await api('/save', { journal: jid, lesson: l.id, marks });
     BUSY = false;
-    if (!J || J.journal.id !== jid) { store.set(`ej-d-${jid}-${l.id}`, null); return; }
-    LES = l;
-    DRAFT = Object.fromEntries(Object.entries(DRAFT).filter(([s]) => r.failed.includes(Number(s))));
-    keepDraft(); CUR = null; setJournal(r.data, l.id);
+    FIN = null;   // term grades may have changed: read them again
+    // what PIIMA did not save stays on the phone, also when the teacher opened another lesson or journal while saving
+    const left = Object.fromEntries(marks.filter(m => r.failed.includes(m.s)).map(m => [m.s, { v: m.v, was: m.was }]));
+    store.set(`ej-d-${jid}-${l.id}`, Object.keys(left).length ? JSON.stringify(left) : null);
+    if (!J || J.journal.id !== jid) { if (r.failed.length) toast(t('ej_failed', { n: r.failed.length }), true); return; }
+    CUR = null; setJournal(r.data, l.id);
     if (r.conflict.length) toast(t('ej_conflict', { n: r.conflict.length }), true);
     else if (r.failed.length) toast(t('ej_failed', { n: r.failed.length }), true);
     else toast(t('ej_saved'));

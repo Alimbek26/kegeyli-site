@@ -27,13 +27,18 @@ function errText(e) {
   const hit = map.find(([k]) => m.includes(k));
   return hit ? t(hit[1]) : niceError(e);
 }
+// join each label with the field right after it (screen readers, a tap on the label)
+const tie = (root) => root.querySelectorAll('.cs-form label').forEach(l => { const f = l.nextElementSibling;
+  if (!l.control && f?.matches('input, select, textarea')) { f.id = f.id || 'cs-f-' + f.name; l.htmlFor = f.id; } });
 function dlg(html) {
   const d = document.createElement('dialog');
   d.className = 'cs-dlg';
   d.innerHTML = html;
-  document.body.appendChild(d);
+  document.body.appendChild(d); tie(d);
   d.addEventListener('close', () => d.remove());
-  d.addEventListener('click', (e) => { if (e.target === d || e.target.closest('[data-close]')) d.close(); });
+  let from = null;   // selecting text and letting go outside the window must not close it
+  d.addEventListener('pointerdown', (e) => { from = e.target; });
+  d.addEventListener('click', (e) => { if ((e.target === d && from === d) || e.target.closest('[data-close]')) d.close(); });
   d.showModal();
   return d;
 }
@@ -66,11 +71,13 @@ async function load() {
   const ids = new Set(STAFF.map(x => x.profile_id));
   if (CNS || ADMIN) {
     const a = await fetchAll(() => sb.from('cns_slots').select('*').order('starts_at').order('id'));
+    if (a.error) toast(errText(a.error), 'err');   // an error must not look like "no meetings"
     SLOTS = a.data || [];
     SLOTS.forEach(x => ids.add(x.cns_id));
   }
   if (!CNS && !ADMIN) {
     const [o, m] = await Promise.all([sb.rpc('cns_open_slots'), sb.rpc('cns_my_meetings')]);
+    if (o.error || m.error) toast(errText(o.error || m.error), 'err');
     OPEN = o.data || []; MINE = m.data || [];
     MINE.forEach(x => ids.add(x.cns_id));
   }
@@ -332,5 +339,5 @@ async function viewStaff() {
     e.preventDefault(); const F = e.target.elements;
     act($('csOwnOk'), async () => { const { error } = await sb.from('cns_staff').update({ room: F.room.value.trim() || null, about: F.about.value.trim() || null }).eq('profile_id', ME.user.id); if (error) throw error; }, t('saved'));
   };
-  hydrateIcons($('view')); fillAvatars($('view'));
+  hydrateIcons($('view')); fillAvatars($('view')); tie($('view'));
 }

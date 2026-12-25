@@ -66,14 +66,14 @@ const ORD = (() => {
   // every other kind (sql/105): the words come from the order itself; without a number it is a draft print (no QR code)
   function textOrder(o, opt = {}) {
     const d = o.data, out = [{ head: 1 }, { h1: 'BUYRÍQ' }, { bar: [o.date ? dmy(o.date) : '____.____.20___', `№ ${o.no || '______'}`, 'Kegeyli rayonı'] }, { mid: d.title, bold: 1 }];
-    const para = (t) => String(t).split('\n').map(x => x.trim()).filter(Boolean);
+    const para = (t) => String(t).split(/[\n\v\u2028]/).map(x => x.trim()).filter(Boolean);
     const tab = d.rows?.length ? [{ table: { w: [6, ...(d.widths || d.head.map(() => 100 / d.head.length)).map(w => w * .94)], head: ['№', ...d.head], rows: d.rows.map((r, i) => [i + 1 + '', ...r]) } }] : [];
     if (d.intro) para(d.intro).forEach((t, i, a) => out.push({ p: [i === a.length - 1 ? t.replace(/[\s,;:.]+$/, '') + ',' : t], indent: 1 }));
     out.push({ mid: 'BUYÍRAMAN:', bold: 1, navy: 1 });
     // the table stands under the point that speaks of it ("tómende / tómendegi"), else after the last point
     const at = Math.max(0, d.points.findIndex(t => /tómende/i.test(t))), last = d.points.some(t => /tómende/i.test(t)) ? at : d.points.length - 1;
     d.points.forEach((t, i) => { const [a, ...more] = para(t); out.push({ item: [a], n: i + 1 }); more.forEach(m => { const x = m.replace(/^[-–—•]\s*/, ''); out.push(x === m ? { p: [m] } : { dash: [x] }); }); if (i === last) out.push(...tab); });
-    if (d.basis) out.push({ p: [b('Tiykar: '), d.basis], top: 1 });
+    if (d.basis) para(d.basis).forEach((t, i) => out.push({ p: i ? [t] : [b('Tiykar: '), t], top: !i }));   // one block a line: a line break inside a block spoils the PDF
     out.push({ sign: opt.sign || '' });
     if (d.ack?.length) out.push({ left: 'Buyrıq penen tanıstı:', rest: Math.min(420, 60 + 21 * d.ack.length) },
       { table: { w: [5, 42, 25, 17, 11], head: ['№', 'Lawazımı', 'Atı, familiyası', 'Qolı', 'Sáne'], rows: d.ack.map((r, i) => [i + 1 + '', r[0], init(r[1]), '', '']), keep: 1 } });
@@ -168,7 +168,7 @@ const ORD = (() => {
   }
 
   /* ---------- Word ---------- */
-  const x = (s) => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const x = (s) => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, '');   // a control character (pasted text) makes Word refuse the file
   let LHW = 288;   // 1.2 lines; 252 for a class transfer
   const wr = (rs, { size = 12, color = '', bold = false, sp = 0 } = {}) => runs(rs).map(r => `<w:r><w:rPr>${r.b || bold ? '<w:b/>' : ''}${color ? `<w:color w:val="${color}"/>` : ''}${sp ? `<w:spacing w:val="${sp}"/>` : ''}<w:sz w:val="${size * 2}"/><w:szCs w:val="${size * 2}"/></w:rPr>${
     String(r.t).split('\t').map((t, i) => `${i ? '<w:tab/>' : ''}<w:t xml:space="preserve">${x(t)}</w:t>`).join('')}</w:r>`).join('');

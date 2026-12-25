@@ -62,7 +62,7 @@ P = ("Biz menen birge islesetuǵın shólkemler. Logotipti basıp, olardıń say
      "Biz bilan hamkorlik qiluvchi tashkilotlar. Logotipni bosib, ularning saytiga o‘ting.",
      "Организации, с которыми мы сотрудничаем. Нажмите на логотип, чтобы перейти на их сайт.")
 
-PAGE_DESC = ("Mektepimizdiń hámkarları: PIIMA, Ájiniyaz atındaǵı NMPI, Prezident mektebi, Jańa Ózbekstan universiteti, British Council hám Vengriyanıń Tashkenttegi Elshixanası.",
+PAGE_DESC = ("Mektebimizdiń hámkarları: PIIMA, Ájiniyaz atındaǵı NMPI, Prezident mektebi, Jańa Ózbekstan universiteti, British Council hám Vengriyanıń Tashkenttegi Elshixanası.",
              "The partners of Kegeyli specialized school: PIIMA, Nukus State Pedagogical Institute, the Presidential School, New Uzbekistan University, the British Council and the Embassy of Hungary in Tashkent.",
              "Kegeyli ixtisoslashtirilgan maktabining hamkorlari: PIIMA, Nukus davlat pedagogika instituti, Prezident maktabi, Yangi O‘zbekiston universiteti, British Council va Vengriyaning Toshkentdagi elchixonasi.",
              "Партнёры Кегейлийской специализированной школы: PIIMA, Нукусский педагогический институт, Президентская школа, Университет Новый Узбекистан, British Council и Посольство Венгрии в Ташкенте.")

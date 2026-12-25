@@ -60,7 +60,8 @@ const scOpen = () => SC.scans.some(o => ['read', 'ask', 'save', 'fail', 'differs
 window.addEventListener('beforeunload', (e) => { if (scOpen()) { e.preventDefault(); e.returnValue = ''; } });
 
 async function viewScan(id) {
-  const A = SC.api, [D, R] = await Promise.all([rpc(A.get, { p_id: id }), rpc(A.list, { [A.arg]: id })]); if (!D || !D.exam) { location.hash = A.back(0); return; }
+  const h = location.hash, A = SC.api, [D, R] = await Promise.all([rpc(A.get, { p_id: id }), rpc(A.list, { [A.arg]: id })]); if (location.hash !== h) return;   // another page was opened meanwhile
+  if (!D || !D.exam) { location.hash = A.back(0); return; }
   D.sheets = D.sheets || []; D.booklets = D.booklets || [];
   if (SC.id !== id) { SC.scans.forEach(o => o.img && URL.revokeObjectURL(o.img)); SC.scans = []; SC.left = 0; SC.busy = Promise.resolve(); }
   SC.id = id; SC.D = D; SC.res = new Map(R.map(r => [r.code, r]));

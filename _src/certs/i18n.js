@@ -51,7 +51,7 @@ var DESK_TX = {
  pick_order: ["Aldın atı, keyin familiyası (Abdisayt Sultamuratov)", "First name first (Abdisayt Sultamuratov)", "Avval ism, keyin familiya (Abdisayt Sultamuratov)", "Сначала имя (Abdisayt Sultamuratov)"],
  pick_add: ["{n} oqıwshını qosıw", "Add {n} students", "{n} ta o‘quvchini qo‘shish", "Добавить: {n}"],
  pick_src: ["Dizim mekteptiń CHSB nátiyjelerinen alındı. Dizimde joq oqıwshını qolda jazıń.", "The lists come from the school’s CHSB results. Type any student who is missing by hand.", "Ro‘yxat maktabning CHSB natijalaridan olingan. Ro‘yxatda yo‘q o‘quvchini qo‘lda yozing.", "Списки взяты из результатов CHSB. Отсутствующих учеников впишите вручную."],
- brand: ["Kegeyli rayonı qánigelestirilgen mektebi", "Kegeyli District Specialized School", "Kegeyli tuman ixtisoslashtirilgan maktabi", "Кегейлийская районная специализированная школа"],
+ brand: ["Kegeyli rayonı qánigelestirilgen mektebi", "Kegeyli District Specialized School", "Kegeyli tumani ixtisoslashtirilgan maktabi", "Кегейлийская районная специализированная школа"],
  a_send: ["Oqıwshıǵa jiberiw", "Send to student", "O‘quvchiga yuborish", "Отправить ученику"],
  send_h: ["{id} sertifikatın jiberiw", "Send certificate {id}", "{id} sertifikatini yuborish", "Отправить сертификат {id}"],
  send_p: ["Oqıwshıǵa yamasa ata-anasına jiberiń: olar sertifikattı kórip, onıń haqıyqıylıǵın tekseriwi múmkin.", "Send it to the student or a parent: they can see the certificate and check that it is genuine.", "O‘quvchiga yoki ota-onasiga yuboring: ular sertifikatni ko‘rib, haqiqiyligini tekshira oladi.", "Отправьте ученику или родителям: они увидят сертификат и смогут проверить его подлинность."],

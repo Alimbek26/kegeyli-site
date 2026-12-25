@@ -159,9 +159,9 @@ function paint(){$('msA').innerHTML=typed?E(typed.replace('-','−')):'&nbsp;';$
 function setStreak(){$('msStreak').textContent=streak;$('msStk').classList.toggle('fire',streak>=5)}
 function key(k){if(run!==1)return;
  if(k=='b'){typed=typed.slice(0,-1);paint();return}
- if(k=='-'){typed=typed.charAt(0)=='-'?typed.slice(1):'-'+typed;paint();return}
- if(typed.replace('-','').length>=6)return;typed+=k;paint();
  var ans=String(cur[1]);
+ if(k=='-'){typed=typed.charAt(0)=='-'?typed.slice(1):'-'+typed;paint();if(typed!=ans)return}
+ else{if(typed.replace('-','').length>=6)return;typed+=k;paint()}
  if(typed==ans){score++;streak++;if(streak>bstreak)bstreak=streak;tries++;$('msScore').textContent=score;setStreak();
   var a=$('msA');a.className='msa ok';var g=$('msGame');g.classList.remove('bump');void g.offsetWidth;g.classList.add('bump');
   beep(streak>=5?1046:784,.09);run='w';setTimeout(function(){if(run=='w'){run=1;next()}},140)}

@@ -13,7 +13,7 @@ Object.assign(TR, {
   un_tab_report: L('Nátiyjeler esabatı', 'Results report', 'Natijalar hisoboti', 'Отчёт о результатах'),
   un_add: L('Universitet qosıw', 'Add university', 'Universitet qo‘shish', 'Добавить университет'),
   un_add_for: L('Oqıwshı ushın qosıw', 'Add for a student', 'O‘quvchi uchun qo‘shish', 'Добавить для ученика'),
-  un_not_linked: L('Akkauntıńız mektep jazbasına ele baylanıspaǵan. Klass basshıńızǵa ayıtıń — sonnan keyin dizimińizdi dúze alasız.', 'Your account is not linked to your school record yet. Ask your class teacher; then you can build your list.', 'Akkauntingiz maktab yozuviga hali bog‘lanmagan. Sinf rahbaringizga ayting — keyin ro‘yxatingizni tuza olasiz.', 'Ваш аккаунт ещё не привязан к школьной записи. Обратитесь к классному руководителю — после этого сможете составить список.'),
+  un_not_linked: L('Akkauntıńız mektep jazbasına ele baylanıspaǵan. Klass basshıńızǵa aytıń — sonnan keyin dizimińizdi dúze alasız.', 'Your account is not linked to your school record yet. Ask your class teacher; then you can build your list.', 'Akkauntingiz maktab yozuviga hali bog‘lanmagan. Sinf rahbaringizga ayting — keyin ro‘yxatingizni tuza olasiz.', 'Ваш аккаунт ещё не привязан к школьной записи. Обратитесь к классному руководителю — после этого сможете составить список.'),
   un_empty_mine: L('Dizimińiz bos. Qızıqqan universitetlerińizden baslań — keyin olardı «qıyın», «sáykes» hám «isenimli» dep belgileń.', 'Your list is empty. Start with the universities you like, then mark each as reach, match or safety.', 'Ro‘yxatingiz bo‘sh. Yoqqan universitetlardan boshlang — keyin ularni «qiyin», «mos» va «ishonchli» deb belgilang.', 'Список пуст. Начните с понравившихся университетов, затем отметьте: «сложный», «подходящий», «надёжный».'),
   un_empty_staff: L('Ele hesh qanday arza joq. Oqıwshılar ózleri qosadı yamasa siz «Oqıwshı ushın qosıw» arqalı qosa alasız.', 'No applications yet. Students add their own, or you can use “Add for a student”.', 'Hali hech qanday ariza yo‘q. O‘quvchilar o‘zlari qo‘shadi yoki siz «O‘quvchi uchun qo‘shish» orqali qo‘shasiz.', 'Заявок пока нет. Ученики добавляют сами, или используйте «Добавить для ученика».'),
   // stages
@@ -111,6 +111,7 @@ Object.assign(TR, {
   un_history: L('Mektebimiz bul jerde', 'Our school here', 'Maktabimiz bu yerda', 'Наша школа здесь'),
   un_history_v: L('{a} tapsırǵan · {o} qabıl etilgen · {e} oqıwǵa túsken', '{a} applied · {o} offers · {e} enrolled', '{a} topshirgan · {o} qabul qilingan · {e} o‘qishga kirgan', '{a} подали · {o} приняты · {e} поступили'),
   un_history_none: L('Bizden ele hesh kim tapsırmaǵan — siz birinshi bolasız!', 'Nobody from our school has applied yet — you would be the first!', 'Bizdan hali hech kim topshirmagan — siz birinchi bo‘lasiz!', 'Из нашей школы ещё никто не подавал — вы будете первым!'),
+  un_days_left_one: L('1 kún qaldı', '1 day left', '1 kun qoldi', 'остался 1 день'),
   un_days_left: L('{n} kún qaldı', '{n} days left', '{n} kun qoldi', 'осталось {n} дн.'),
   un_today: L('búgin!', 'today!', 'bugun!', 'сегодня!'),
   un_overdue: L('múddeti ótti', 'overdue', 'muddati o‘tdi', 'просрочено'),

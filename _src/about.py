@@ -3,19 +3,19 @@
 NAME = ("Mektep haqqında", "About the school", "Maktab haqida", "О школе")
 DESC = ("Kegeyli rayonı qánigelestirilgen mektebi haqqında: tariyxı, missiyası, qádiriyatları, nátiyjeleri hám baylanıs.",
         "About Kegeyli District Specialized School: history, mission, values, results and contact details.",
-        "Kegeli tumani ixtisoslashtirilgan maktabi haqida: tarixi, missiyasi, qadriyatlari, natijalari va aloqa.",
+        "Kegeyli tumani ixtisoslashtirilgan maktabi haqida: tarixi, missiyasi, qadriyatlari, natijalari va aloqa.",
         "О Кегейлийской районной специализированной школе: история, миссия, ценности, результаты и контакты.")
 OFFICIAL = ("Rásmiy ataması", "Official name", "Rasmiy nomi", "Официальное название")
 FULL = ("Kegeyli Qánigelestirilgen Mektebi", "Kegeyli District Specialized Educational Institution",
-        "Kegeli tumani ixtisoslashtirilgan ta’lim muassasasi", "Кегейлийская районная специализированная образовательная организация")
+        "Kegeyli tumani ixtisoslashtirilgan ta’lim muassasasi", "Кегейлийская районная специализированная образовательная организация")
 SUB = ("Qaraqalpaqstan Respublikası, Kegeyli rayonı. Qánigelestirilgen bilimlendiriw mekemeleri agentligi sistemasında.",
        "Kegeyli District, Republic of Karakalpakstan. Part of the Agency for Specialized Educational Institutions.",
-       "Qoraqalpog‘iston Respublikasi, Kegeli tumani. Ixtisoslashtirilgan ta’lim muassasalari agentligi tizimida.",
+       "Qoraqalpog‘iston Respublikasi, Kegeyli tumani. Ixtisoslashtirilgan ta’lim muassasalari agentligi tizimida.",
        "Республика Каракалпакстан, Кегейлийский район. Входит в систему Агентства специализированных образовательных учреждений.")
 H_TL = ("Mektep tariyxı", "School history", "Maktab tarixi", "История школы")
 TIMELINE = [
  ("2022", ("Mektep ashıldı", "The school opens", "Maktab ochildi", "Открытие школы"),
-  ("Kegeyli rayonında anıq hám tábiyiy pánlerge qánigelestirilgen mektep jumısın basladı.", "A school specializing in exact and natural sciences starts work in Kegeyli District.", "Kegeli tumanida aniq va tabiiy fanlarga ixtisoslashgan maktab faoliyatini boshladi.", "В Кегейлийском районе начала работу школа, специализирующаяся на точных и естественных науках.")),
+  ("Kegeyli rayonında anıq hám tábiyiy pánlerge qánigelestirilgen mektep jumısın basladı.", "A school specializing in exact and natural sciences starts work in Kegeyli District.", "Kegeyli tumanida aniq va tabiiy fanlarga ixtisoslashgan maktab faoliyatini boshladi.", "В Кегейлийском районе начала работу школа, специализирующаяся на точных и естественных науках.")),
  ("2024", ("Xalıqaralıq imtihanlar", "International exams begin", "Xalqaro imtihonlar", "Международные экзамены"),
   ("Oqıwshılarımız birinshi IELTS sertifikatların aldı. Búgin {n} oqıwshınıń IELTS sertifikatı bar.", "Our students receive their first IELTS certificates. Today {n} students hold one.", "O‘quvchilarimiz birinchi IELTS sertifikatlarini oldi. Bugun {n} nafar o‘quvchining IELTS sertifikati bor.", "Ученики получают первые сертификаты IELTS. Сегодня сертификат IELTS есть у {n} учеников.")),
  ("2025", ("Milliy sertifikat hám olimpiada", "National certificates and olympiads", "Milliy sertifikat va olimpiada", "Нацсертификаты и олимпиады"),

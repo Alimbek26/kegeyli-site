@@ -170,7 +170,7 @@
         if (st == "Rejected" && $("#dc", dd).value.trim().length < 3) return toast(T("why_needed"), "bad");
         busy(b, true);
         API.call("decide", {ref: x.ref, status: st, comment: $("#dc", dd).value.trim()}).then(function () {
-          x.status = st; x.comment = $("#dc", dd).value.trim(); x.decidedBy = S.me; x.decidedAt = new Date().toISOString().replace("T", " ").slice(0, 16);
+          x.status = st; x.comment = $("#dc", dd).value.trim(); x.decidedBy = S.me; x.decidedAt = new Date(Date.now() + 5 * 3600e3).toISOString().replace("T", " ").slice(0, 16);
           dd.close(); toast(T("saved"), "ok"); draw();
         }).catch(function (e) { busy(b, false); toast(e.message, "bad"); });
       }}]);

@@ -38,7 +38,7 @@ def _rows():
     """(list, name, class, graduation year, value, level) of every usable result."""
     if CL.ROWS:
         for r in CL.ROWS:
-            if r.result is None or not r.issued:
+            if r.result is None or not r.issued or CL.sat_part(r):
                 continue
             who = (r.name, r.cls if r.grp == "c" else "", r.cls if r.grp == "g" else "")
             if r.kind in ("sat", "ielts"):

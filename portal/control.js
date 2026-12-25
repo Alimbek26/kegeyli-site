@@ -349,7 +349,8 @@ function alertsCard() {
 /* ---------- Jobs ---------- */
 async function jobs(P, quiet) {
   if (!quiet || !C.jobs) P.innerHTML = skelPane();
-  try { C.jobs = await rpc('cp_jobs'); } catch (e) { P.innerHTML = errHtml(e); return; }
+  try { C.jobs = await rpc('cp_jobs'); } catch (e) { if (TAB === 'jobs') P.innerHTML = errHtml(e); return; }
+  if (TAB !== 'jobs') return;   // all tabs share one box: a late answer must not cover the tab opened meanwhile
   const tl = Object.fromEntries((H.tiles?.jobs?.items || []).map(j => [j.name, j]));
   const list = C.jobs.jobs || [];
   const runs = C.jobs.runs || [];
@@ -402,7 +403,8 @@ async function backups(P) {
     [r, log] = await Promise.all([fnCall({ action: 'backups' }), rpc('cp_backup_log_list').catch(() => [])]);
     if (r.status === 403) throw new Error('cp: no rights');
     if (!r.ok) throw new Error(t('cp_bk_e_fn') + ` (${r.status})`);
-  } catch (e) { P.innerHTML = e instanceof TypeError ? `<div class="card">${emptyState('alert', t('cp_bk_e_fn'))}</div>` : errHtml(e); return; }
+  } catch (e) { if (TAB === 'backups') P.innerHTML = e instanceof TypeError ? `<div class="card">${emptyState('alert', t('cp_bk_e_fn'))}</div>` : errHtml(e); return; }
+  if (TAB !== 'backups') return;
   const d = r.j, files = d.files || [], runs = d.runs || [];
   P.innerHTML = `${paneHead('archive', 'cp_tab_backups', 'cp_bk_p', `<button type="button" class="btn" id="cpBkNow"${d.can_start ? '' : ' disabled'}>${ci('play', 16)} <span>${esc(t('cp_bk_now'))}</span></button>`)}
     ${d.can_start ? '' : `<p class="cpn-note">${ci('key', 16)} <span>${esc(t('cp_bk_notoken'))}</span></p>`}
@@ -442,7 +444,8 @@ async function backups(P) {
 const ERR_IC = { page: 'page', job: 'clock', collect: 'database', journal: 'book', telegram: 'send', run: 'play' };
 async function errors(P, quiet) {
   if (!quiet) P.innerHTML = skelPane();
-  try { C.errors = await rpc('cp_errors', { p_days: ST.errDays }); } catch (e) { P.innerHTML = errHtml(e); return; }
+  try { C.errors = await rpc('cp_errors', { p_days: ST.errDays }); } catch (e) { if (TAB === 'errors') P.innerHTML = errHtml(e); return; }
+  if (TAB !== 'errors') return;
   const items = C.errors.items || [], pages = items.filter(x => x.src === 'page').length;
   P.innerHTML = `${paneHead('bug', 'cp_tab_errors', 'cp_er_p', pages ? `<button type="button" class="btn ghost" id="cpErClear">${ci('check', 16)} ${esc(t('cp_er_clear'))}</button>` : '')}
     ${chips('days', [1, 7, 30].map(n => [n, n === 1 ? t('cp_day1') : t('cp_days', { n })]), ST.errDays)}
@@ -463,12 +466,13 @@ const NT = ['sent', 'waiting', 'retry', 'notg', 'muted', 'blocked', 'refused', '
 const NT_L = { sent: 'ok', waiting: 'warn', retry: 'warn', notg: 'none', muted: 'none', blocked: 'bad', refused: 'bad', expired: 'bad' };
 async function notices(P, quiet) {
   if (!quiet) P.innerHTML = skelPane();
-  try { C.notices = await rpc('cp_notices', { p_days: ST.ntDays, p_status: ST.ntStatus, p_q: ST.ntQ || null }); } catch (e) { P.innerHTML = errHtml(e); return; }
+  try { C.notices = await rpc('cp_notices', { p_days: ST.ntDays, p_status: ST.ntStatus, p_q: ST.ntQ || null }); } catch (e) { if (TAB === 'notices') P.innerHTML = errHtml(e); return; }
+  if (TAB !== 'notices') return;
   const d = C.notices, sums = d.sums || {}, total = Object.values(sums).reduce((a, b) => a + +b, 0), rows = d.rows || [];
-  const keepFocus = document.activeElement?.id === 'cpNtQ';
+  const keepFocus = document.activeElement?.id === 'cpNtQ', typed = keepFocus ? $('cpNtQ').value : ST.ntQ;   // letters typed during the search stay
   P.innerHTML = `${paneHead('bell', 'cp_tab_notices', 'cp_nt_p')}
     <div class="cpn-bar">${chips('ntdays', [1, 7, 30].map(n => [n, n === 1 ? t('cp_day1') : t('cp_days', { n })]), ST.ntDays)}
-      <label class="cpn-search">${ci('search', 16)}<input id="cpNtQ" type="search" value="${esc(ST.ntQ)}" placeholder="${esc(t('cp_nt_search'))}" aria-label="${esc(t('cp_nt_search'))}"></label></div>
+      <label class="cpn-search">${ci('search', 16)}<input id="cpNtQ" type="search" value="${esc(typed)}" placeholder="${esc(t('cp_nt_search'))}" aria-label="${esc(t('cp_nt_search'))}"></label></div>
     <div class="cpn-stats">${[['', t('cp_nt_all'), total, 'none']].concat(NT.filter(s => sums[s]).map(s => [s, t('cp_nt_s_' + s), sums[s], NT_L[s]])).map(([s, n, c, l]) =>
       `<button type="button" class="cpn-stat cpn-${l}" data-st="${s}" aria-pressed="${(ST.ntStatus || '') === s}"><b>${c}</b><span>${esc(n)}</span></button>`).join('')}</div>
     <p class="muted small">${esc(t('cp_nt_people', { n: d.people ?? 0 }))}${rows.length >= 200 ? ' · ' + esc(t('cp_nt_last200')) : ''}</p>
@@ -492,7 +496,8 @@ function changesTab(P) {
 /* ---------- Team ---------- */
 async function team(P, quiet) {
   if (!quiet) P.innerHTML = skelPane();
-  try { C.team = await rpc('cp_team_list'); } catch (e) { P.innerHTML = errHtml(e); return; }
+  try { C.team = await rpc('cp_team_list'); } catch (e) { if (TAB === 'team') P.innerHTML = errHtml(e); return; }
+  if (TAB !== 'team') return;
   P.innerHTML = `${paneHead('users', 'cp_tab_team', 'cp_tm_p')}
     <div class="cpn-team">${C.team.map(a => {
       const all = !a.tools, tools = a.tools || TOOLS;

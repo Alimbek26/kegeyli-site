@@ -278,7 +278,7 @@ TRACKS = {
   [(L("Sertifikat qabıllana ma", "Qualification accepted", "Sertifikat qabul qilinadimi", "Квалификация принимается"), L("Universitet diziminde", "On the university's list", "Universitet ro‘yxatida", "В списке вуза")),
    (L("Kúshli aqırǵı nátiyje", "Strong final results", "Kuchli yakuniy natija", "Высокие итоговые результаты"), L("A-Level / IB / milliy emtixan", "A-Level / IB / national exam", "A-Level / IB / milliy imtihon", "A-Level / IB / нац. экзамен")),
    (L("Pán talapları", "Subject prerequisites", "Fan talablari", "Предметные требования"), L("mısalı injenerlikke matematika/fizika", "e.g. Maths/Physics for engineering", "masalan muhandislikka matematika/fizika", "напр. математика/физика для инженерии")),
-   (L("Ingliz tili", "English", "Ingliz tili", "Английский"), L("Kerek bolsa IELTS / TOEFL", "IELTS / TOEFL if needed", "Kerak bo‘lsa IELTS / TOEFL", "IELTS / TOEFL при необходимости")),
+   (L("Inglis tili", "English", "Ingliz tili", "Английский"), L("Kerek bolsa IELTS / TOEFL", "IELTS / TOEFL if needed", "Kerak bo‘lsa IELTS / TOEFL", "IELTS / TOEFL при необходимости")),
    (L("Test / sáwbetlesiw", "Test / interview", "Test / suhbat", "Тест / собеседование"), L("Kóp qánigeliklerde", "For many programmes", "Ko‘p yo‘nalishlarda", "Во многих программах"))],
   [L("Bunda ádette boljawlı emes, haqıyqıy aqırǵı nátiyjeler menen arza beriledi.", "Students usually apply with actual final results, not predictions.", "Bu yerda odatda bashoratli emas, haqiqiy yakuniy natijalar bilan ariza beriladi.", "Здесь обычно подают с реальными итоговыми результатами, а не прогнозами."),
    L("Pán talapların 10-klassta — pánler bekitilmesten aldın tekseriń.", "Check programme subject prerequisites in Grade 10 — before subjects are locked.", "Fan talablarini 10-sinfda — fanlar belgilanishidan oldin tekshiring.", "Проверяйте предметные требования в 10 классе — до того, как предметы зафиксированы."),
@@ -531,8 +531,8 @@ def _gates(gs, c, i):
         f'<li><span>{n + 1}</span><b>{(t[i] if isinstance(t, tuple) else t)}</b><small>{s[i]}</small></li>' for n, (t, s) in enumerate(gs)) + '</ol>')
 
 
-def _onepage_svg():
-    return ('<svg viewBox="0 0 320 220" width="100%" role="img" aria-label="One page per student"><rect x="2" y="2" width="316" height="216" rx="10" fill="var(--card)" stroke="#353E81" stroke-width="2"/>'
+def _onepage_svg(i):
+    return ('<svg viewBox="0 0 320 220" width="100%" role="img" aria-label="' + _html.escape(T["one"][i]) + '"><rect x="2" y="2" width="316" height="216" rx="10" fill="var(--card)" stroke="#353E81" stroke-width="2"/>'
             '<rect x="2" y="2" width="316" height="34" rx="10" fill="#353E81"/><rect x="16" y="14" width="150" height="10" rx="4" fill="#fff" opacity=".85"/>'
             + "".join(f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="6" fill="color-mix(in srgb,#353E81 9%,transparent)"/><rect x="{x + 8}" y="{y + 10}" width="{w * .45:.0f}" height="7" rx="3" fill="#353E81"/>'
                       for x, y, w, h in ((16, 48, 138, 56), (166, 48, 138, 56), (16, 114, 288, 44), (16, 168, 138, 38), (166, 168, 138, 38)))
@@ -551,7 +551,7 @@ def lesson(i, up, href, tg="mr_successor"):
             f'<div class="ks-hgrid"><div><h2>{T["h"][i]}</h2><p>{T["lead"][i]}</p></div>{mosaic}</div><div class="cuhsys">{chips}</div></div>')
     toc_items = [("five", T["s1"]), ("tracks", T["s2"]), ("compare", T["s3"]), ("uzbekistan", T["s4"]), ("dates", T["s5"]), ("tips", T["s6"]),
                  ("sop", T["s7"]), ("calendar", L("Kalendar", "Calendar", "Kalendar", "Календарь")), ("roadmap", T["s9"]), ("cases", T["s10"]), ("glossary", T["s11"])]
-    toc = '<nav class="ks-toc" aria-label="Contents">' + "".join(f'<a href="#{a}">{n + 1}. {t[i]}</a>' for n, (a, t) in enumerate(toc_items)) + '</nav>'
+    toc = f'<nav class="ks-toc" aria-label="{("Mazmunı", "Contents", "Mundarija", "Содержание")[i]}">' + "".join(f'<a href="#{a}">{n + 1}. {t[i]}</a>' for n, (a, t) in enumerate(toc_items)) + '</nav>'
 
     cards = "".join(f'<article class="ks-sys" style="--c:{C[k]}"><span class="ks-flags">{_flags(k, 40)}</span><span class="ks-tag">{tag[i]}</span><h3>{n[i]}</h3><p>{q[i]}</p></article>' for k, n, tag, q in SYSTEMS)
     s1 = f'<p class="ks-part">{T["p1"][i]}</p><section class="cusec" id="five"><h2>{T["s1"][i]}</h2><p class="culead">{T["s1p"][i]}</p><div class="ks-syss">{cards}</div></section>'
@@ -602,7 +602,7 @@ def lesson(i, up, href, tg="mr_successor"):
     s7 = (f'<p class="ks-part">{T["p2"][i]}</p><section class="cusec" id="sop"><h2>{T["s7"][i]}</h2><p class="culead">{T["s7p"][i]}</p><div class="ks-goals">{gl}</div>'
           f'<h3>{T["raci"][i]}</h3><div class="cutw"><table class="cutab" style="--c:{BLUE}"><thead><tr><th>{T["role"][i]}</th><th>{T["duty"][i]}</th><th>{T["deliv"][i]}</th></tr></thead><tbody>{rr}</tbody></table></div>'
           f'<p class="ks-small">{T["raci_n"][i]}</p>'
-          f'<h3>{T["one"][i]}</h3><div class="ks-one"><div><p>{T["one_p"][i]}</p><p><b>{T["fields"][i]}</b></p><ul>{fl}</ul></div><figure><figcaption>{T["sample"][i]}</figcaption>{_onepage_svg()}</figure></div>'
+          f'<h3>{T["one"][i]}</h3><div class="ks-one"><div><p>{T["one_p"][i]}</p><p><b>{T["fields"][i]}</b></p><ul>{fl}</ul></div><figure><figcaption>{T["sample"][i]}</figcaption>{_onepage_svg(i)}</figure></div>'
           f'<h3>{T["cards"][i]}</h3><div class="ks-pcs">{pc}</div></section>')
 
     cl = "".join(f'<li><span class="ks-dot">{g}</span><div class="ks-tlc"><b>{h[i]}</b><p>{t[i]}</p>'

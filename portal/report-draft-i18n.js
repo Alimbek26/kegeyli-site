@@ -61,6 +61,6 @@ Object.assign(TR, {
   rd_k_classes: L('Klasslar', 'Classes', 'Sinflar', 'Классы'),
   rd_k_graduates_by_year: L('Jıllar boyınsha pitkeriwshiler', 'Graduates by year', 'Yillar bo‘yicha bitiruvchilar', 'Выпускники по годам'),
   rd_k_admissions_by_year: L('Jıllar boyınsha oqıwǵa túsiw', 'Admissions by year', 'Yillar bo‘yicha o‘qishga kirish', 'Поступление по годам'),
-  rd_k_test_points: L('Test ballari', 'Test points', 'Test ballari', 'Баллы за тест'),
+  rd_k_test_points: L('Test balları', 'Test points', 'Test ballari', 'Баллы за тест'),
   rd_k_by_class: L('Klasslar boyınsha', 'By class', 'Sinflar bo‘yicha', 'По классам'),
 });

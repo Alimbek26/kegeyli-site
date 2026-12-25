@@ -103,6 +103,13 @@ def build(root, domain="https://kegeyliqm.uz/"):
     d = data(root)
     wk, split = _weekly(root, "11-A")
     lessons = sum(wk.values())
+    # senior classes of the chemistry & biology track have another weekly plan (e.g. 10-C)
+    tt = json.load(open(os.path.join(root, "timetable.json"), encoding="utf-8"))["classes"]
+    senior = [c for c in tt if c.split("-")[0] in ("10", "11")]
+    bio = {c: _weekly(root, c)[0] for c in senior}
+    bio = {c: w for c, w in bio.items() if w["Ximiya"] > w["Fizika"]}
+    bio_txt = " ".join(f'Class {c} follows the chemistry and biology track instead (chemistry {w["Ximiya"]}, biology {w["Biologiya"]}, mathematics {w["Matematika"]} periods).' for c, w in bio.items())
+    low = ("Geography, art and technology are" if bio else "Biology, chemistry, geography, art and technology are") + " taught in the lower grades."
     t0, t1 = CAL.TERMS[0][1], CAL.TERMS[-1][2]
     rib = '<div class="ribbon">DRAFT</div>' if DRAFT else ""
 
@@ -141,9 +148,9 @@ which runs Uzbekistan’s Presidential, creative and specialized schools. The sc
 </div><div>
 <h2>Curriculum</h2>
 <p>National curriculum of Uzbekistan with an <b>extended programme in mathematics, physics and English</b>. All courses are compulsory; the school does not offer AP or IB courses and does not weight grades.</p>
-<table><tr><th>Grades 10–11: weekly periods (45 min)</th><th class="n">Periods</th></tr>{rows}
+<table><tr><th>Grades 10–11{", mathematics and physics track" if bio else ""}: weekly periods</th><th class="n">Periods</th></tr>{rows}
 <tr class="tot"><td>Total per week</td><td class="n">{lessons}</td></tr></table>
-<p class="small">{_join([SHORT.get(x, SUBJ_EN[x]) for x in order if x in split])} are taught in half-class groups. Biology, chemistry, geography, art and technology are taught in the lower grades.</p>
+<p class="small">{_join([SHORT.get(x, SUBJ_EN[x]) for x in order if x in split])} are taught in half-class groups. {bio_txt} {low}</p>
 <h2>Grading</h2>
 <table><tr><th>Mark</th><th>Meaning</th><th>Approx. US</th></tr>{grade_rows}</table>
 <p class="small">The school does not rank students. US equivalents are approximate and for guidance only.</p>

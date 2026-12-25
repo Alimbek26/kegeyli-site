@@ -66,8 +66,10 @@ const JOV = (function () {
 
   async function view(box) {
     box.innerHTML = `<div class="card skel" style="height:200px"></div>`;
+    const n = ++VIEW_N;   // journal.js: another tab or term chosen meanwhile = drop this answer
     let d;
-    try { d = await rpc('pj_overview', { p_term: TERM || 0 }); } catch (e) { box.innerHTML = errBox(e, () => view(box)); return; }
+    try { d = await rpc('pj_overview', { p_term: TERM || 0 }); } catch (e) { if (n === VIEW_N) box.innerHTML = errBox(e, () => view(box)); return; }
+    if (n !== VIEW_N) return;
     const draw = () => {
       box.innerHTML = `<div class="jo">
         <section class="card"><h3>${esc(t('jo_heat'))}</h3><p class="muted small">${esc(t('jo_heat_hint'))}</p>${heat(d)}</section>

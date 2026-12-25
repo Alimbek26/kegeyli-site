@@ -33,8 +33,8 @@ const TJR = (function () {
     const js = (j.data || []).slice().sort(clsSort), ids = js.map(x => x.id);
     if (!ids.length) return { js: [], lessons: [], marks: [], gaps: [], max: {} };
     const [l, g] = await Promise.all([
-      fetchAll(() => sb.from('pj_lessons').select('id, journal_id, date, lesson_no, term, type_name, topic, max_score').in('journal_id', ids).order('date')),
-      fetchAll(() => sb.from('pj_gaps').select('journal_id, date, kind, lesson_type, note').in('journal_id', ids).order('date', { ascending: false }))]);
+      fetchAll(() => sb.from('pj_lessons').select('id, journal_id, date, lesson_no, term, type_name, topic, max_score').in('journal_id', ids).order('date').order('id')),   // id: pages of 1000 need one fixed order
+      fetchAll(() => sb.from('pj_gaps').select('journal_id, date, kind, lesson_type, note').in('journal_id', ids).order('date', { ascending: false }).order('id'))]);
     if (l.error) throw l.error;
     if (g.error) throw g.error;
     const lessons = l.data || [], max = {};
@@ -43,7 +43,7 @@ const TJR = (function () {
     const lids = lessons.map(x => x.id), marks = [];
     for (let i = 0; i < lids.length; i += 150) {
       const part = lids.slice(i, i + 150);
-      const m = await fetchAll(() => sb.from('pj_marks').select('lesson_id, grade, absent, excused').in('lesson_id', part));
+      const m = await fetchAll(() => sb.from('pj_marks').select('lesson_id, grade, absent, excused').in('lesson_id', part).order('lesson_id').order('piima_student_id'));
       if (m.error) throw m.error;
       marks.push(...(m.data || []));
     }

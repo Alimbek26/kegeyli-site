@@ -114,7 +114,7 @@ JS = ("<script>(function(){var w=document.getElementById('hrs');if(!w||!window.f
       "function kd(k){return new Date(+k.slice(0,4),+k.slice(5,7)-1,+k.slice(8))}"
       "function add(k,n){var d=kd(k);d.setDate(d.getDate()+n);return iso(d)}"
       "function mon(k){var d=kd(k);d.setDate(d.getDate()-(d.getDay()+6)%7);return iso(d)}"
-      "function hm(m){return Math.floor(m/60)+':'+pad(Math.round(m)%60)}"
+      "function hm(m){m=Math.round(m);return Math.floor(m/60)+':'+pad(m%60)}"
       "function dm(k){return k.slice(8)+'.'+k.slice(5,7)+'.'+k.slice(0,4)}"
       "function month(m){var c=M[m];if(c&&(m<TODAY.slice(0,7)||c.t0>Date.now()-120000))return Promise.resolve(c.d);"
       "return fetch(U+'?view=month&m='+m,{cache:'no-store'}).then(function(r){return r.json()}).then(function(d){if(!d||!d.t)throw 0;M[m]={d:d,t0:Date.now()};return d})}"

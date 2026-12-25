@@ -44,7 +44,7 @@ const money = (n, c) => (n == null ? '' : Number(n).toLocaleString('en-US', { ma
 
 async function load() {
   const [a, u, l] = await Promise.all([
-    sb.from('uni_applications').select('*').order('deadline', { ascending: true, nullsFirst: false }),
+    fetchAll(() => sb.from('uni_applications').select('*').order('deadline', { ascending: true, nullsFirst: false }).order('id')),   // past 1,000 rows one answer is cut
     sb.from('universities').select('*').order('name'),
     sb.from('uni_letters').select('*').order('created_at', { ascending: false })
   ]);
@@ -52,7 +52,7 @@ async function load() {
   APPS = a.data || []; LETTERS = l.data || [];
   UNIS = Object.fromEntries((u.data || []).map(x => [x.id, x]));
   if (STAFF) {
-    const [st, cl] = await Promise.all([sb.from('students').select('id, full_name, current_class_id, status, student_code, left_reason, profile_id').range(0, 4999), sb.from('classes').select('id, name, year_id, grade')]);
+    const [st, cl] = await Promise.all([fetchAll(() => sb.from('students').select('id, full_name, current_class_id, status, student_code, left_reason, profile_id').order('id')),sb.from('classes').select('id, name, year_id, grade')]);
     STUDENTS = Object.fromEntries((st.data || []).map(s => [s.id, s]));
     UCLS = Object.fromEntries((cl.data || []).map(c => [c.id, c]));
     // former pupils' results (e.g. graduates imported from Notion) are history: only the Report and the student's own list use them
@@ -204,7 +204,7 @@ async function openApp(sid, app, uni) {   // uni = chosen in the finder, only fo
       <label class="un-wide">${esc(t('un_portal'))}<input id="fUrl" type="url" placeholder="https://" value="${esc(a.portal_url || '')}"></label>
       <fieldset class="un-wide un-ck"><legend>${esc(t('un_checklist'))}</legend><div id="fCk">${(a.checklist || []).map((x, i) => ckRow(x, i)).join('')}</div>
         <div class="un-tpl"><span>${esc(t('un_tpl'))}</span><button type="button" class="btn ghost sm" data-tpl="uz">${esc(t('un_tpl_uz'))}</button><button type="button" class="btn ghost sm" data-tpl="abroad">${esc(t('un_tpl_abroad'))}</button></div>
-        <div class="un-ck-add"><input id="fCkNew" maxlength="80" placeholder="${esc(t('un_ck_add'))}"><button type="button" class="btn ghost sm" id="fCkAdd">${icon('plus', 14)}</button></div></fieldset>
+        <div class="un-ck-add"><input id="fCkNew" maxlength="80" placeholder="${esc(t('un_ck_add'))}"><button type="button" class="btn ghost sm" id="fCkAdd" aria-label="${esc(t('un_ck_add'))}">${icon('plus', 14)}</button></div></fieldset>
       <fieldset class="un-wide un-schf"><legend>${esc(t('un_scholarship'))}</legend><div class="un-f">
         <label>${esc(t('un_amount'))}<input id="fAmt" type="number" min="0" step="1" value="${esc(a.scholarship_amount ?? '')}"></label>
         <label>${esc(t('un_currency'))}<select id="fCur"><option value="">—</option>${CURRENCIES.map(c => `<option ${c === a.scholarship_currency ? 'selected' : ''}>${c}</option>`).join('')}</select></label>
@@ -277,7 +277,7 @@ async function openApp(sid, app, uni) {   // uni = chosen in the finder, only fo
     if (!u && nName) {
       if (!nCountry) return err(t('un_country') + '?');
       const web = d.querySelector('#nWeb').value.trim();
-      const { data, error } = await sb.from('universities').insert({ name: nName, country: nCountry, city: d.querySelector('#nCity').value.trim() || null, website: web || null }).select().single();
+      const { data, error } = await sb.from('universities').insert({ name: nName, country: nCountry, city: d.querySelector('#nCity').value.trim() || null, website: httpUrl(web || null) }).select().single();
       if (error) { const ex = Object.values(UNIS).find(x => normName(x.name) === normName(nName)); if (!ex) return err(niceError(error)); u = ex; }
       else { u = data; UNIS[u.id] = u; }
     }
@@ -309,8 +309,8 @@ function filters(withYear = true) {
   const years = [...new Set(APPS.map(a => a.intake_year).filter(Boolean))].sort().reverse();
   const cls = [...new Set(APPS.map(a => STUDENTS[a.student_id]?.current_class_id).filter(Boolean))].map(id => UCLS[id]).filter(Boolean).sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
   const f = JSON.parse(sessionStorage.getItem('un-f') || '{}');
-  return { html: `<div class="un-filters">${withYear ? `<select id="fy"><option value="">${esc(t('un_all_years'))}</option>${years.map(y => `<option ${String(y) === f.y ? 'selected' : ''}>${y}</option>`).join('')}</select>` : ''}
-      <select id="fc"><option value="">${esc(t('un_all_classes'))}</option>${cls.map(c => `<option value="${c.id}" ${String(c.id) === f.c ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}</select></div>`,
+  return { html: `<div class="un-filters">${withYear ? `<select id="fy" aria-label="${esc(t('un_intake'))}"><option value="">${esc(t('un_all_years'))}</option>${years.map(y => `<option ${String(y) === f.y ? 'selected' : ''}>${y}</option>`).join('')}</select>` : ''}
+      <select id="fc" aria-label="${esc(t('class'))}"><option value="">${esc(t('un_all_classes'))}</option>${cls.map(c => `<option value="${c.id}" ${String(c.id) === f.c ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}</select></div>`,
     apply: (list) => list.filter(a => (!f.y || String(a.intake_year) === f.y) && (!f.c || String(STUDENTS[a.student_id]?.current_class_id) === f.c)),
     bind: (redraw) => { ['fy', 'fc'].forEach(id => { const el = $(id); if (el) el.onchange = () => { f[id.slice(1)] = el.value; sessionStorage.setItem('un-f', JSON.stringify(f)); redraw(); }; }); } };
 }
@@ -343,14 +343,14 @@ function viewOverview() {
 async function addForStudent(uni) {
   const d = document.createElement('dialog'); d.className = 'un-dlg';
   const opts = Object.values(STUDENTS).filter(s => s.status === 'studying').sort((a, b) => (UCLS[b.current_class_id]?.name || '').localeCompare(UCLS[a.current_class_id]?.name || '', undefined, { numeric: true }) || a.full_name.localeCompare(b.full_name));
-  d.innerHTML = `<form><div class="un-dlg-h"><h2>${icon('user', 18)} ${esc(t('un_choose_student'))}</h2><button type="button" class="iconbtn" data-x>${icon('x', 18)}</button></div>
+  d.innerHTML = `<form><div class="un-dlg-h"><h2>${icon('user', 18)} ${esc(t('un_choose_student'))}</h2><button type="button" class="iconbtn" data-x aria-label="${esc(t('cancel'))}">${icon('x', 18)}</button></div>
     <input id="sPick" list="sList" autocomplete="off" placeholder="${esc(t('gs_ph'))}"><datalist id="sList">${opts.map(s => `<option value="${esc(s.full_name + ' — ' + (UCLS[s.current_class_id]?.name || ''))}">`).join('')}</datalist>
     <div class="un-dlg-f"><span></span><div><button type="submit" class="btn">${esc(t(uni ? 'un_add' : 'un_open_list'))}</button></div></div></form>`;
   document.body.appendChild(d); d.showModal();
   const close = () => { d.close(); d.remove(); };
   d.querySelector('[data-x]').onclick = close; d.addEventListener('cancel', (e) => { e.preventDefault(); close(); });
   d.querySelector('form').onsubmit = (e) => { e.preventDefault(); const v = d.querySelector('#sPick').value; const s = opts.find(x => v === x.full_name + ' — ' + (UCLS[x.current_class_id]?.name || '')) || opts.find(x => normName(x.full_name) === normName(v.split(' — ')[0]));
-    if (!s) return; close(); if (uni) return openApp(s.id, null, uni); location.hash = '#s' + s.id; setTimeout(() => openApp(s.id, null), 80); };
+    if (!s) return toast(t('un_choose_student'), 'err'); close(); if (uni) return openApp(s.id, null, uni); location.hash = '#s' + s.id; setTimeout(() => openApp(s.id, null), 80); };
   d.querySelector('#sPick').focus();
 }
 
@@ -589,7 +589,7 @@ function viewReport() {
   const urows = Object.entries(byU).filter(([, v]) => v.a).sort((p, q) => q[1].o - p[1].o || q[1].a - p[1].a);
   const enrolled = list.filter(a => a.stage === 'enrolled');
   const applicants = new Set(list.filter(a => !GROUPS.plan.includes(a.stage)).map(a => a.student_id)).size;
-  $('acts').innerHTML = `<select id="ry" class="un-sel">${(years.length ? years : [y]).map(v => `<option ${String(v) === y ? 'selected' : ''}>${v}</option>`).join('')}</select>
+  $('acts').innerHTML = `<select id="ry" class="un-sel" aria-label="${esc(t('un_intake'))}">${(years.length ? years : [y]).map(v => `<option ${String(v) === y ? 'selected' : ''}>${v}</option>`).join('')}</select>
     <button class="btn ghost" id="rCsv">${icon('download', 16)} ${esc(t('un_excel'))}</button><button class="btn" id="rPrint">${icon('file', 16)} ${esc(t('un_print'))}</button>`;
   const body = `<h2 class="un-rh">${esc(t('un_report_h', { y }))}</h2>
     <div class="stats un-stats">${[['users', applicants, 'un_k_submitted'], ['check', list.filter(a => GOOD.includes(a.stage)).length, 'un_k_offers'], ['grad', enrolled.length, 'un_k_enrolled'], ['globe', new Set(urows.map(([k]) => UNIS[k]?.country)).size, 'un_country']].concat(pkN('grant') + pkN('kontrakt') + pkN('kvota') ? [['star', pkN('grant'), 'un_pk_grant'], ['book', pkN('kontrakt'), 'un_pk_kontrakt'], ['flag', pkN('kvota'), 'un_pk_kvota']] : []).map(([ic, v, l]) => `<div class="card stat"><div class="ic">${icon(ic, 22)}</div><div><div class="k">${esc(t(l))}</div><div class="v">${v}</div></div></div>`).join('')}</div>

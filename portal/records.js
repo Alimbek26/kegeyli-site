@@ -23,6 +23,19 @@ function nameMatches(key, query) {
   return words.every(w => key.includes(w));
 }
 
+/* ---------- Enter in a dialog form ----------
+   The browser "presses" the FIRST submit button of a form on Enter, and in these dialogs that is Cancel: the window closed
+   and everything typed was lost. Here Enter presses the save button instead (nothing when there is none, or it is off). */
+document.addEventListener('keydown', (e) => {
+  if (e.key !== 'Enter' || e.isComposing || e.defaultPrevented) return;
+  const x = e.target, f = x.closest?.('dialog form');
+  if (!f || x.tagName !== 'INPUT' || /^(file|button|submit|reset)$/.test(x.type)) return;
+  const subs = [...f.elements].filter(b => b.tagName === 'BUTTON' && b.type === 'submit');
+  if (subs[0]?.value !== 'cancel') return;
+  e.preventDefault();
+  subs.find(b => b.value !== 'cancel')?.click();
+});
+
 /* ---------- Database helpers ---------- */
 // Supabase returns at most 1000 rows per request; this asks page by page.
 // fetchAll() now lives in config.js (shared by every page)

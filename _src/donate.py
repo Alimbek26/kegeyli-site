@@ -160,7 +160,7 @@ def body(i, href, email, tg, svg, fdate, root=""):
     I_USER = '<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>'
     # hero
     prog = (f'<div class="dnprog"><div class="dnnums"><b>{_fmt(raised)} {s}</b><em>{pct}%</em></div>'
-            f'<div class="dnbar" role="progressbar" aria-valuemin="0" aria-valuemax="{total}" aria-valuenow="{raised}"><i style="width:{max(pct, 2)}%"></i></div>'
+            f'<div class="dnbar" role="progressbar" aria-label="{T["goal"][i].format(y=YEAR)}" aria-valuemin="0" aria-valuemax="{total}" aria-valuenow="{raised}"><i style="width:{max(pct, 2)}%"></i></div>'
             f'<div class="dnmeta"><span>{T["raised"][i]} {T["of"][i]} <b>{_fmt(total)} {s}</b></span><span><b>{len(ydon)}</b> {T["sup_n"][i]}</span></div>'
             f'<div class="dnbal"><span>{T["bal"][i]}</span><b>{_fmt(BALANCE[0])} {s}</b><small>{T["asof"][i].format(d=fdate(BALANCE[1]))}</small></div>'
             f'<p>{T["done"][i] if left == 0 else T["left"][i].format(n=f"<b>{_fmt(left)} {s}</b>")}</p></div>')

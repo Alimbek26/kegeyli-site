@@ -27,8 +27,8 @@ Object.assign(TR, {
   // categories and priority
   tk_cat: L('Túri', 'Type', 'Turi', 'Тип'),
   tk_cat_report: L('Esabat', 'Report', 'Hisobot', 'Отчёт'),
-  tk_cat_plan: L('Jobar', 'Plan', 'Reja', 'План'),
-  tk_cat_event: L('Ilaje', 'Event', 'Tadbir', 'Мероприятие'),
+  tk_cat_plan: L('Joba', 'Plan', 'Reja', 'План'),
+  tk_cat_event: L('Ilaj', 'Event', 'Tadbir', 'Мероприятие'),
   tk_cat_document: L('Hújjet', 'Document', 'Hujjat', 'Документ'),
   tk_cat_inspection: L('Tekseriw', 'Inspection', 'Tekshiruv', 'Проверка'),
   tk_cat_lesson: L('Sabaq', 'Lesson', 'Dars', 'Урок'),
@@ -220,6 +220,6 @@ Object.assign(TR, {
   tk_ev_delegated: L('{n} xızmetkerge tapsırdı', 'passed it on to {n} staff', '{n} xodimga topshirdi', 'передал(а) {n} сотрудникам'),
   tk_me: L('men', 'me', 'men', 'я'),
   tk_pk_nomatch: L('Hesh kim tabılmadı.', 'Nobody found.', 'Hech kim topilmadi.', 'Никого не найдено.'),
-  tk_pk_empty: L('Tańlaw ushın xızmetker joq: tapsırmanı tek portalda akkauntı bar hám tastıyıqlanǵan xızmetkerlerge beriwge boladı. Xızmetkerlerden portalǵa muǵallim bolıp dizimnen ótiwin soráń, keyin olardı Basqarıw betinde tastıyıqlań.', 'No staff to choose: tasks can only go to staff who have an approved portal account. Ask staff to sign up on the portal as teachers, then approve them in Admin.', 'Tanlash uchun xodim yo‘q: topshiriqni faqat portalda tasdiqlangan akkaunti bor xodimlarga berish mumkin. Xodimlardan portalga o‘qituvchi sifatida ro‘yxatdan o‘tishini so‘rang, keyin ularni Boshqaruv sahifasida tasdiqlang.', 'Некого выбрать: поручения можно давать только сотрудникам с подтверждённым аккаунтом в портале. Попросите сотрудников зарегистрироваться как учителя и подтвердите их в разделе «Управление».'),
+  tk_pk_empty: L('Tańlaw ushın xızmetker joq: tapsırmanı tek portalda akkauntı bar hám tastıyıqlanǵan xızmetkerlerge beriwge boladı. Xızmetkerlerden portalǵa muǵallim bolıp dizimnen ótiwin sorań, keyin olardı Basqarıw betinde tastıyıqlań.', 'No staff to choose: tasks can only go to staff who have an approved portal account. Ask staff to sign up on the portal as teachers, then approve them in Admin.', 'Tanlash uchun xodim yo‘q: topshiriqni faqat portalda tasdiqlangan akkaunti bor xodimlarga berish mumkin. Xodimlardan portalga o‘qituvchi sifatida ro‘yxatdan o‘tishini so‘rang, keyin ularni Boshqaruv sahifasida tasdiqlang.', 'Некого выбрать: поручения можно давать только сотрудникам с подтверждённым аккаунтом в портале. Попросите сотрудников зарегистрироваться как учителя и подтвердите их в разделе «Управление».'),
 });
 applyI18n();

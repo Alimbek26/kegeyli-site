@@ -133,7 +133,7 @@ TYPES = {
  "Leadership": L("Liderlik", "Leadership", "Yetakchilik", "Лидерство"),
  "Other": L("Basqa", "Other", "Boshqa", "Другое"),
 }
-BRAND = L("Kegeyli rayonı qánigelestirilgen mektebi", "Kegeyli District Specialized School", "Kegeyli tuman ixtisoslashtirilgan maktabi", "Кегейлийская районная специализированная школа")
+BRAND = L("Kegeyli rayonı qánigelestirilgen mektebi", "Kegeyli District Specialized School", "Kegeyli tumani ixtisoslashtirilgan maktabi", "Кегейлийская районная специализированная школа")
 
 CSS = """<style>
 .vf-hero{display:grid;grid-template-columns:1.1fr .9fr;gap:28px;align-items:center;margin:8px 0 26px}

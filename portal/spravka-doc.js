@@ -32,7 +32,7 @@ const SPD = (() => {
   }
   /* ---------- names and jobs from the records ---------- */
   // the staff list is written in capitals: "MÍSALOVA AYGÚL O‘KTAMOVNA" → "Mısalova Aygúl O‘ktamovna"; "ULI / QIZI" stay small. Í in capitals is ı in Karakalpak words.
-  const nice = (s) => String(s || '').trim().split(/\s+/).map(w => (w !== w.toUpperCase() ? w : w.split('-').map(x => { const l = x.replace(/Í/g, 'ı').replace(/I/g, 'i').toLowerCase(); return /^(ul[iı][‘’']?|q[iı]z[iı]|o[‘’']?g[‘’']?li)$/.test(l) ? l : x[0] + l.slice(1); }).join('-'))).join(' ');
+  const nice = (s) => String(s || '').trim().split(/\s+/).map(w => (w !== w.toUpperCase() ? w : w.split('-').map(x => { const l = x.replace(/Í/g, 'ı').replace(/I/g, 'i').toLowerCase(); return /^(ul[iı][‘’']?|q[iı]z[iı]|o[‘’']?g[‘’']?li)$/.test(l) ? l : x.charAt(0) + l.slice(1); }).join('-'))).join(' ');
   // the patronymic is in its own field; a field that does not look like one is only shown, never added
   const isPatr = (f) => /(ulı|uli|qızı|qizi|o[‘’']?g[‘’']?li|vich|vna)$/i.test(String(f || '').trim());
   const fullName = (p) => { const n = nice(p.name), f = String(p.father || '').trim(); return isPatr(f) && !n.toLowerCase().includes(f.toLowerCase()) ? `${n} ${nice(f)}` : n; };

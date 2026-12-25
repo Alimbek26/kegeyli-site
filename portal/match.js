@@ -96,10 +96,10 @@ function student(s) {
   const f = s.facts || {}, apps = f.applications || [], res = s.last && s.last.result, open = location.hash === '#s' + s.id;
   return `<details class="card gm-st" data-s="${s.id}"${open ? ' open' : ''}><summary><div class="gm-st-h"><b>${esc(s.label)}</b><span class="um-fit">${esc(s.grade)}-${esc(t('gm_grade').toLowerCase())}</span>
       <small class="muted">${esc(t('um_sees_n', { a: (s.certs || []).length, b: apps.length }))}</small>${res ? `<small class="muted">· ${esc(when(s.last.created_at))}</small>` : ''}</div>
-      <span class="gm-st-acts"><button type="button" class="btn sm ghost" data-gm="edit" data-id="${s.id}">${icon('edit', 14)} ${esc(t('gm_edit'))}</button><button type="button" class="btn sm ghost danger" data-gm="del" data-id="${s.id}">${icon('trash', 14)}</button></span></summary>
+      <span class="gm-st-acts"><button type="button" class="btn sm ghost" data-gm="edit" data-id="${s.id}">${icon('edit', 14)} ${esc(t('gm_edit'))}</button><button type="button" class="btn sm ghost danger" data-gm="del" data-id="${s.id}" aria-label="${esc(t('gm_x'))}">${icon('trash', 14)}</button></span></summary>
     <div class="um-grid gm-facts">
       <div><h4>${esc(t('gm_certs'))}</h4>${(s.certs || []).length ? `<ul class="um-tags">${s.certs.map(c => `<li>${esc([c.type, c.subject, c.level, c.result].filter(Boolean).join(' · '))}</li>`).join('')}</ul>` : `<p class="muted small">${esc(t('um_none'))}</p>`}</div>
-      <div><h4>${esc(t('gm_avgs'))}</h4>${(s.avgs || []).length ? `<ul class="um-avg">${s.avgs.slice(0, 12).map(a => `<li><span>${esc(a.subject)}</span><span class="ec-bar"><i class="${a.avg10 >= 8.5 ? 'g5' : a.avg10 >= 7 ? '' : a.avg10 >= 5.5 ? 'g3' : 'g2'}" style="width:${a.avg10 * 10}%"></i></span><b>${a.avg10}</b></li>`).join('')}</ul>` : `<p class="muted small">${esc(t('um_none'))}</p>`}</div>
+      <div><h4>${esc(t('gm_avgs'))}</h4>${(s.avgs || []).length ? `<ul class="um-avg">${s.avgs.slice(0, 12).map(a => `<li><span>${esc(a.subject)}</span><span class="ec-bar"><i class="${a.avg10 >= 8.5 ? 'g5' : a.avg10 >= 7 ? '' : a.avg10 >= 5 ? 'g3' : 'g2'}" style="width:${a.avg10 * 10}%"></i></span><b>${a.avg10}</b></li>`).join('')}</ul>` : `<p class="muted small">${esc(t('um_none'))}</p>`}</div>
     </div>${s.note ? `<p class="small muted gm-note">${esc(s.note)}</p>` : ''}
     <div class="gm-sub"><h4>${esc(t('gm_unis'))}</h4><button type="button" class="btn sm ghost" data-gm="uni" data-id="${s.id}">${icon('plus', 14)} ${esc(t('gm_uni_add'))}</button></div>
     ${apps.length ? `<ul class="um-reqs">${apps.map(a => { const r = a.requirements || {};
@@ -152,7 +152,7 @@ function studentDlg(s) {
     <h3>${esc(t('gm_avgs'))} <small class="muted">${esc(t('gm_avgs_p'))}</small></h3><div id="gmA">${(s?.avgs || []).map(avgRow).join('')}</div><button type="button" class="btn sm ghost" data-adda>${esc(t('gm_avg_add'))}</button>
     <label class="gx-f">${esc(t('gm_note'))}<input name="nt" maxlength="300" value="${esc(s?.note || '')}" placeholder="${esc(t('gm_note_ph'))}"></label>`,
   async (f) => {
-    const certs = [...d.querySelectorAll('[data-cert]')].map(r => { const v = (n) => r.querySelector(`[name=${n}]`).value.trim(), ty = v('ct') || v('cx');
+    const certs = [...d.querySelectorAll('[data-cert]')].map(r => { const v = (n) => { const el = r.querySelector(`[name=${n}]`); return el.hidden ? '' : el.value.trim(); }, ty = v('ct') || v('cx');
       return { type: ty, subject: v('cs') || null, level: v('cl') || null, result: v('cr') || null }; }).filter(c => c.type);
     const avgs = [...d.querySelectorAll('[data-avg]')].map(r => ({ subject: r.querySelector('[name=as]').value.trim(), avg10: r.querySelector('[name=aa]').value })).filter(a => a.subject && a.avg10 !== '');
     if (!f.elements.lb.value.trim()) throw t('gm_e_label');
@@ -171,7 +171,8 @@ function studentDlg(s) {
 /* ---------- add a university from the school's list ---------- */
 async function uniDlg(sid) {
   if (!UNIS) UNIS = await rpc('gm_unis');
-  const y = new Date().getFullYear() + 1; let pick = null;
+  const now = new Date(), gr = H.students.find(s => s.id === sid)?.grade || 11;
+  const y = now.getFullYear() + (now.getMonth() >= 8 ? 1 : 0) + Math.max(11 - gr, 0); let pick = null;   // the summer after grade 11, as in us_add (sql/187)
   const d = dlg(`<h2>${esc(t('gm_uni_add'))}</h2><input class="gm-find" id="gmQ" placeholder="${esc(t('gm_uni_find'))}" autocomplete="off"><div class="gm-ulist" id="gmU"></div>
     <div class="gx-2"><label class="gx-f">${esc(t('gm_program'))}<input name="pg" maxlength="160"></label><label class="gx-f">${esc(t('gm_year'))}<input name="yr" type="number" min="2025" max="2040" value="${y}"></label></div>`,
   async (f) => { if (!pick) throw t('gm_uni_find'); await rpc('gm_app_add', { p_student: sid, p_university: pick, p_program: f.elements.pg.value || null, p_year: +f.elements.yr.value || null }); location.hash = '#s' + sid; }, 'gm_uni_add');

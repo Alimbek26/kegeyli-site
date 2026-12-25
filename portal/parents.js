@@ -45,11 +45,12 @@ function draw() {
   hydrateIcons();
 }
 async function load() {
+  const at = AT;
   ROWS = []; ROWS.loading = true; draw();
   const { data, error } = await sb.from('students').select('id, full_name, status').eq('current_class_id', AT).eq('status', 'studying').order('full_name');
+  if (at !== AT) return;   // another class was chosen meanwhile: never put these pupils under its name
   if (error) return note('alert', niceError(error));
   ROWS = (data || []).map(s => ({ ...s, links: null })); draw();
-  const at = AT;
   for (let i = 0; i < ROWS.length; i += 6) {
     await Promise.all(ROWS.slice(i, i + 6).map(async r => { try { const l = await rpc('parent_links_list', { p_student: r.id }); r.links = Array.isArray(l) ? l : []; } catch (e) { r.links = []; } }));
     if (at !== AT) return; draw();

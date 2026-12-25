@@ -17,7 +17,7 @@ window.CONE = (function () {
       n: 'valid certificates', n1: 'valid certificate', best: 'best result', subj: 'subjects', subj1: 'subject', c1: 'Subject', c2: 'Score', c3: 'Issued', c4: 'Valid until', noend: 'no limit', exp: 'expired',
       qh: 'CHECK IT ON THE SCHOOL WEBSITE', qt: 'Scan the QR code with a phone camera to open this student’s page on the school website. It shows the current list of certificates.',
       note: 'Made automatically from the records of the school portal on {d}. This report does not replace the certificates themselves.', page: '{a} / {b}' },
-    uz: { school: 'KEGEYLI TUMAN IXTISOSLASHTIRILGAN MAKTABI', address: 'Qoraqalpog‘iston Respublikasi, Kegeyli shahri, Kegeyli guzari, 9-uy, 230500', title: 'SERTIFIKATLAR HISOBOTI', cls: '{c} sinf o‘quvchisi',
+    uz: { school: 'KEGEYLI TUMANI IXTISOSLASHTIRILGAN MAKTABI', address: 'Qoraqalpog‘iston Respublikasi, Kegeyli shahri, Kegeyli guzari, 9-uy, 230500', title: 'SERTIFIKATLAR HISOBOTI', cls: '{c} sinf o‘quvchisi',
       n: 'amaldagi sertifikat', best: 'eng yuqori natija', subj: 'fan', c1: 'Fan', c2: 'Ball', c3: 'Berilgan', c4: 'Muddati', noend: 'cheklanmagan', exp: 'muddati o‘tgan',
       qh: 'MAKTAB SAYTIDA TEKSHIRING', qt: 'QR kodni telefon kamerasi bilan skanerlang: o‘quvchining maktab saytidagi sahifasi ochiladi. Unda sertifikatlarning hozirgi ro‘yxati ko‘rsatilgan.',
       note: 'Hisobot maktab portalidagi ma’lumotlardan avtomatik tarzda tuzilgan ({d}). U sertifikatlarning o‘rnini bosmaydi.', page: '{a} / {b}' },

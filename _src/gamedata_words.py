@@ -1,12 +1,12 @@
 # English word sprint: (word, short English meaning). IELTS = useful B1–B2 academic words; SAT = advanced words.
 IELTS = [
  ("abundant", "existing in large amounts"), ("accurate", "correct and exact"), ("achieve", "to succeed in reaching a goal"),
- ("acquire", "to get or gain something"), ("adequate", "enough for a purpose"), ("adjust", "to change slightly to fit"),
+ ("acquire", "to get or gain something"), ("adjust", "to change slightly to fit"),
  ("advocate", "to publicly support an idea"), ("affect", "to have an influence on"), ("allocate", "to give out for a purpose"),
  ("alter", "to change"), ("ambiguous", "having more than one meaning"), ("analyse", "to examine in detail"),
  ("annual", "happening once a year"), ("anticipate", "to expect something to happen"), ("apparent", "clearly seen or understood"),
  ("approach", "a way of dealing with something"), ("appropriate", "suitable for the situation"), ("assess", "to judge the value or quality"),
- ("assist", "to help"), ("assume", "to believe without proof"), ("attain", "to reach or achieve"),
+ ("assist", "to help"), ("assume", "to believe without proof"),
  ("benefit", "an advantage or good result"), ("brief", "lasting a short time"), ("capable", "able to do something"),
  ("cease", "to stop"), ("challenge", "a difficult task that tests ability"), ("clarify", "to make clearer"),
  ("coherent", "logical and well organised"), ("collapse", "to fall down suddenly"), ("commence", "to begin"),
@@ -68,5 +68,44 @@ SAT = [
  ("prolific", "producing a lot"), ("prudent", "wise and careful"), ("quintessential", "the most typical example"),
  ("reticent", "not revealing thoughts easily"), ("scrutinize", "to examine very closely"), ("sporadic", "happening occasionally"),
  ("superfluous", "more than needed"), ("tenacious", "not giving up easily"), ("ubiquitous", "found everywhere"),
- ("vindicate", "to prove right or innocent"), ("volatile", "likely to change suddenly"), ("zealous", "full of energy and enthusiasm"),
+ ("venerate", "to respect very deeply"), ("vindicate", "to prove right or innocent"), ("volatile", "likely to change suddenly"), ("zealous", "full of energy and enthusiasm"),
 ]
+# Words whose meanings are too close to tell apart: two words of one line are never offered in the same question
+# (otherwise a second answer would also be right).
+NEAR = [x.split() for x in """
+alter modify adjust
+acquire obtain
+accurate precise
+considerable significant enormous tremendous major abundant crucial fundamental primary initial
+evident obvious apparent
+analyse evaluate assess
+clarify illustrate demonstrate indicate
+anticipate predict
+reduce minimise decline
+consequence impact
+constant consistent
+assist contribute
+concept hypothesis
+potential feasible
+abate alleviate mitigate ameliorate
+benevolent altruistic magnanimous
+assiduous diligent meticulous fastidious prudent
+aberration anomaly
+cryptic enigmatic conundrum equivocal
+acrimonious contentious
+audacious intrepid
+laconic reticent
+bolster corroborate vindicate exonerate
+capricious impetuous volatile arbitrary
+castigate admonish disparage censure
+cogent articulate
+incessant inexorable
+indolent lethargic apathy nonchalant
+innocuous benign
+obstinate tenacious dogmatic
+loquacious gregarious
+copious superfluous ubiquitous prolific
+conspicuous ostentatious
+mundane hackneyed
+deference venerate
+""".strip().split("\n")]

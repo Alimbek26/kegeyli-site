@@ -35,7 +35,8 @@ ${[0, 3].map(f => [...ST].map((k, i) => `<xf xfId="0" fontId="${f}" fillId="${3 
   function sheet(rows, widths, freeze, fEnd) {   // rows: [[{v, s, n}]]
     const cols = widths.map((w, i) => `<col min="${i + 1}" max="${i + 1}" width="${w}" customWidth="1"/>`).join('');
     const data = rows.map((r, ri) => `<row r="${ri + 1}">${r.map((c, ci) => { if (c == null) return ''; const ref = colL(ci) + (ri + 1), st = c.s ? ` s="${c.s}"` : '';
-      return c.n != null && c.n !== '' && !isNaN(c.n) ? `<c r="${ref}"${st}><v>${c.n}</v></c>` : `<c r="${ref}"${st} t="inlineStr"><is><t xml:space="preserve">${x(c.v)}</t></is></c>`; }).join('')}</row>`).join('');
+      return c.n != null && String(c.n).trim() !== '' && !isNaN(c.n) ? `<c r="${ref}"${st}><v>${c.n}</v></c>` : `<c r="${ref}"${st} t="inlineStr"><is><t xml:space="preserve">${x(c.v ?? c.n)}</t></is></c>`;   // a score that is not a plain number ("67,5") is written as text, not left out
+ }).join('')}</row>`).join('');
     const pane = freeze ? `<sheetViews><sheetView workbookViewId="0"><pane xSplit="${freeze[0]}" ySplit="${freeze[1]}" topLeftCell="${colL(freeze[0])}${freeze[1] + 1}" activePane="bottomRight" state="frozen"/></sheetView></sheetViews>` : '';
     return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">${pane}<cols>${cols}</cols><sheetData>${data}</sheetData><autoFilter ref="A${freeze ? freeze[1] : 1}:${colL(widths.length - 1)}${fEnd || rows.length}"/></worksheet>`;
   }

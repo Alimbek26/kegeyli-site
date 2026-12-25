@@ -7,7 +7,7 @@ let RP = { data: null, mode: 'month', month: localDay().slice(0, 7), from: local
 const rpNext = (d) => { const x = new Date(d + 'T00:00:00Z'); x.setUTCDate(x.getUTCDate() + 1); return x.toISOString().slice(0, 10); };   // date arithmetic only, not "today"
 const rpSy = (d) => { const y = +d.slice(0, 4); return +d.slice(5, 7) >= 9 ? y : y - 1; };   // school year of a date (starts 1 September)
 async function rpLoad() {
-  if (RP.data) return RP.data;
+  if (RP.data && !RP.stale) return RP.data;
   const [st, ce, tr, gr, gm] = await Promise.all([
     fetchAll(() => sb.from('students').select('id, full_name, current_class_id, status').order('id')),
     fetchAll(() => sb.from('student_exam_certificates').select('id, student_id, subject, scope, cert_type, level, result, valid_from').order('id')),
@@ -19,7 +19,7 @@ async function rpLoad() {
   const nm = {}; (named.data || []).forEach(x => { nm[x.id] = x; }); (ce.data || []).forEach(c => { c.tch = nm[c.id] || null; });
   const err = st.error || ce.error; if (err) throw err;
   const stu = {}; (st.data || []).forEach(s => { stu[s.id] = s; });
-  RP.data = { stu, certs: ce.data || [], tracks: tr.data || [], groups: gr.data || [], mem: gm.data || [] };
+  RP.data = { stu, certs: ce.data || [], tracks: tr.data || [], groups: gr.data || [], mem: gm.data || [] }; RP.stale = false;
   return RP.data;
 }
 // period [from, to) and the one before it
@@ -39,7 +39,7 @@ function rpPeriod() {
   }
   const [y, m] = RP.month.split('-').map(Number);
   const iso = (yy, mm) => `${yy + Math.floor((mm - 1) / 12)}-${String(((mm - 1) % 12 + 12) % 12 + 1).padStart(2, '0')}-01`;
-  const mon = (yy, mm) => new Date(Date.UTC(yy, mm - 1, 1)).toLocaleDateString({ kaa: 'uz', en: 'en', uz: 'uz', ru: 'ru' }[LANG] || 'en', { month: 'long', year: 'numeric', timeZone: 'UTC' });
+  const mon = (yy, mm) => LANG === 'kaa' ? `${MONTHS.kaa[(mm + 11) % 12]}, ${iso(yy, mm).slice(0, 4)}` : new Date(Date.UTC(yy, mm - 1, 1)).toLocaleDateString({ en: 'en', uz: 'uz', ru: 'ru' }[LANG] || 'en', { month: 'long', year: 'numeric', timeZone: 'UTC' });
   return { a: iso(y, m), b: iso(y, m + 1), pa: iso(y, m - 1), pb: iso(y, m), label: mon(y, m), plabel: mon(y, m - 1) };
 }
 const intlKind = (c) => c.scope === 'international';
@@ -120,7 +120,7 @@ function drawReport() {
         return `<tr><td><b>${y}–${+y + 1}</b></td><td>${l.length}</td><td>${new Set(l.map(c => c.student_id)).size}</td><td>${l.filter(c => !intlKind(c)).length} / ${l.filter(intlKind).length}</td><td>${esc(topLevels(l))}</td><td>${pl ? delta(l.length, pl.length) : '—'}</td></tr>`; }).join('') +
         (R.byYear[''] ? `<tr><td><b>${esc(t('cr_nodate'))}</b></td><td>${R.byYear[''].length}</td><td>${new Set(R.byYear[''].map(c => c.student_id)).size}</td><td></td><td>${esc(topLevels(R.byYear['']))}</td><td></td></tr>` : ''); })()}</tbody></table></section>` : ''}
     <section><h3>${esc(t('cr_by_subj'))}</h3><div class="cr-bars">${Object.entries(R.byCol).sort((a, b) => b[1].length - a[1].length).map(([k, l]) =>
-      `<div class="cr-b"><span>${esc(k === 'other' ? t('ct_s_x') : colName(k))}</span><i><em style="width:${Math.round(l.length / mx * 100)}%"></em></i><b>${l.length}</b><small>${esc(topLevels(l))}</small></div>`).join('')}</div></section>
+      `<div class="cr-b"><span>${esc(k === 'other' ? t('sc_other') : colName(k))}</span><i><em style="width:${Math.round(l.length / mx * 100)}%"></em></i><b>${l.length}</b><small>${esc(topLevels(l))}</small></div>`).join('')}</div></section>
     <section><h3>${esc(t('cr_by_class'))}</h3><table class="cr-t"><thead><tr><th>${esc(t('ct_class'))}</th><th>${esc(t('cr_c_certs'))}</th><th>${esc(t('cr_c_stu'))}</th><th>${esc(t('cr_c_levels'))}</th>${P.plabel ? `<th>${esc(P.plabel)}</th><th>±</th>` : ''}</tr></thead><tbody>${clsRows}</tbody></table></section>
     <section><h3>${esc(t('cr_by_teacher'))}</h3><p class="muted small">${esc(t('cr_teacher_note'))}</p><table class="cr-t"><thead><tr><th>${esc(t('ct_teacher'))}</th><th>${esc(t('cr_c_certs'))}</th><th>${esc(t('cr_c_stu'))}</th><th>${esc(t('cr_c_levels'))}</th><th>${esc(t('cr_c_how'))}</th></tr></thead><tbody>
       ${tch.map(([k, v]) => `<tr><td><b>${esc(k === '—' ? t('cr_noteacher') : tName(k))}</b></td><td>${v.list.length}</td><td>${new Set(v.list.map(c => c.student_id)).size}</td><td>${esc(topLevels(v.list))}</td><td class="muted small">${esc(why(v.why))}</td></tr>`).join('')}</tbody></table></section>
