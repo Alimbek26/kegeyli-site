@@ -13,13 +13,13 @@ async function ccLoad() {
     sb.from('cert_groups').select('*').order('title'),
     fetchAll(() => sb.from('cert_group_members').select('group_id, student_id').order('group_id')),
     sb.from('teachers').select('slug, full_name, profile_id').order('full_name'),
-    ADMIN ? fetchAll(() => sb.from('students').select('id, full_name').in('status', ['graduated', 'transferred']).order('id')) : { data: [] }
+    ADMIN ? fetchAll(() => sb.from('students').select('id, full_name, left_on').in('status', ['graduated', 'transferred']).order('id')) : { data: [] }
   ]);
   const err = st.error || pl.error || ce.error || tr.error || gr.error || lf.error;
   if (err) throw err;
   const stu = {}; (st.data || []).forEach(s => { stu[s.id] = { ...s, cls: (CLSBY[s.current_class_id] || {}).name || '', grade: (CLSBY[s.current_class_id] || {}).grade || 0 }; });
   const left = {}; (lf.data || []).forEach(s => { left[s.id] = s; });
-  CC = { stu, left, leftNoFile: (ce.data || []).filter(c => left[c.student_id] && !c.file_id && !c.file_key), plans: pl.data || [], certs: (ce.data || []).filter(c => stu[c.student_id]), tracks: (tr.data || []).filter(x => stu[x.student_id]),
+  CC = { stu, left, leftCerts: (ce.data || []).filter(c => left[c.student_id]), plans: pl.data || [], certs: (ce.data || []).filter(c => stu[c.student_id]), tracks: (tr.data || []).filter(x => stu[x.student_id]),
     groups: gr.data || [], mem: gm.data || [], teachers: te.data || [], at: new Date() };
   return CC;
 }
@@ -80,7 +80,13 @@ function ccChecks() {
   add('pastexam', 'hi', 'missing', 'calendar', past.map(x => ({ t: nmS(x.student_id), s: colName(x.subject), now: fmtD(x.exam_date), sid: x.student_id, cls: S(x.student_id).cls, act: 'cls', v: S(x.student_id).current_class_id })));
   add('empty', 'mid', 'missing', 'edit', found.empty);
   add('nofile', 'mid', 'missing', 'file', certs.filter(c => !c.file_id && !c.file_key).map(c => ofCert('nofile', c)));
-  if (ADMIN) add('nofileleft', 'mid', 'missing', 'file', CC.leftNoFile.map(c => ({ t: CC.left[c.student_id].full_name, s: line(c), act: 'stu', v: c.student_id })));
+  // graduates and former students: a level without a score first; a record stands in one of the two lists only
+  if (ADMIN) {
+    const noScore = (c) => CRU.kind(c) !== 'other' && !String(c.result || '').trim(), old = (code) => (c) => { const s = CC.left[c.student_id], y = String(s.left_on || '').slice(0, 4);
+      return { t: s.full_name + (y ? ' · ' + y : ''), s: line(c), cls: y, cert: c, act: 'cert', v: c.id, key: `${code}:${c.id}:${print(c)}` }; };
+    add('noscoreleft', 'hi', 'missing', 'alert', CC.leftCerts.filter(noScore).map(old('noscoreleft')));
+    add('nofileleft', 'mid', 'missing', 'file', CC.leftCerts.filter(c => !noScore(c) && !c.file_id && !c.file_key).map(old('nofileleft')));
+  }
 
   // 4. groups and accounts
   const cnt = {}; mem.forEach(m => { cnt[m.group_id] = (cnt[m.group_id] || 0) + 1; });
@@ -155,7 +161,7 @@ function ccDiff(it) {
 }
 
 function ccHero(all) {
-  const bad = new Set(all.filter(c => c.id !== 'expired' && c.id !== 'ielts' && c.id !== 'expiring').flatMap(c => ccFlat(c.items)).filter(it => it.cert && !CC_OK.has(it.key)).map(it => it.cert.id));
+  const bad = new Set(all.filter(c => c.id !== 'expired' && c.id !== 'ielts' && c.id !== 'expiring').flatMap(c => ccFlat(c.items)).filter(it => it.cert && CC.stu[it.cert.student_id] && !CC_OK.has(it.key)).map(it => it.cert.id));   // the ring counts only those who study now
   const n = CC.certs.length, pct = n ? Math.floor((n - bad.size) / n * 100) : 100, R = 46, L0 = 2 * Math.PI * R;
   const vis = (sev) => all.filter(c => c.sev === sev).reduce((a, c) => a + ccPickOpen(c).length, 0), hi = vis('hi'), mid = vis('mid');
   return `<section class="ccx-hero"><div class="ccx-ring" role="img" aria-label="${esc(t('cc_ring', { a: n - bad.size, b: n }))}"><svg viewBox="0 0 108 108"><circle cx="54" cy="54" r="${R}"/><circle class="on" cx="54" cy="54" r="${R}" stroke-dasharray="${L0 * pct / 100} ${L0}"/></svg><b>${pct}<small>%</small></b></div>
@@ -241,7 +247,7 @@ $('viewC').addEventListener('click', async (e) => {
     catch { if (w) w.close(); toast(t('sp_cert_pdf_err'), 'err'); } finally { b.disabled = false; }
   } else if (d.act) {
     const v = d.v;
-    if (d.act === 'cert') { const c = CC.certs.find(x => String(x.id) === v), s = c && CC.stu[c.student_id]; if (s) openCertAdd({ id: s.id, name: s.full_name, cls: s.cls }, null, c); }
+    if (d.act === 'cert') { const c = [...CC.certs, ...CC.leftCerts].find(x => String(x.id) === v), s = c && (CC.stu[c.student_id] || CC.left[c.student_id]); if (s) openCertAdd({ id: s.id, name: s.full_name, cls: s.cls || String(s.left_on || '').slice(0, 4) }, null, c); }
     else if (d.act === 'cls') { showTab('s'); FL.flags.clear(); if (d.f) FL.flags.add(d.f); openClass(+v); }
     else if (d.act === 'grp') { showTab('g'); setTimeout(() => { const g = GRP.find(x => x.id === +v); if (g && canEditGroup(g)) groupEditor(g); else document.querySelector(`#groups [data-g="${v}"]`)?.scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 600); }
     else if (d.act === 'stu') location.href = 'student.html?id=' + encodeURIComponent(v);

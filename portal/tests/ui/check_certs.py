@@ -449,7 +449,7 @@ with sync_playwright() as pw:
     # data check: records of former students without a PDF, IELTS with 90 days left
     p.click('#tabC'); p.wait_for_selector('.cc-list')
     cc = p.evaluate('Object.fromEntries(ccChecks().map(c => [c.id, c.items.map(i => i.t)]))')
-    need(cc['nofileleft'] == ['Testnazarova Ilnora'] and any('Testov Aziz' in x for x in cc['ielts']) and any('Úlgieva' in x for x in cc['ielts']) and not cc['expiring'], f"data check: former students without a PDF, IELTS ending soon {cc['nofileleft']} {cc['ielts']} {cc['expiring']}")
+    need([x.split(' · ')[0] for x in cc['noscoreleft'] + cc['nofileleft']] == ['Testnazarova Ilnora'] and any('Testov Aziz' in x for x in cc['ielts']) and any('Úlgieva' in x for x in cc['ielts']) and not cc['expiring'], f"data check: former students without a PDF, IELTS ending soon {cc['nofileleft']} {cc['ielts']} {cc['expiring']}")
     p.screenshot(path=f'{OUT}/data-check.png', full_page=True)
     need(not errs, f'import warnings: no JavaScript errors {errs[:2]}')
     ctx.close()

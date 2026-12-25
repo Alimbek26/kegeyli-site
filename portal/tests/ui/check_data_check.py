@@ -16,7 +16,7 @@ classes = [{'id': i + 1, 'year_id': '2026/2027', 'name': n, 'grade': g, 'letter'
 NAMES = ['Testov Aziz', 'Úlgieva Dana', 'Mısalov Erjan', 'Sınaqova Malika', 'Orınbaev Islam', 'Nurlanova Zarina', 'Tájiriybaev Nurlan', 'Úlgiev Baxıt', 'Mısalova Aysha',
          'Sınaqov Timur', 'Testova Gúlnaz', 'Kórinisov Azat', 'Úlgieva Sabina', 'Mısalov Dawran', 'Testov Jasur', 'Sınaqova Dilnaz']
 students = [{'id': f's{i}', 'full_name': n, 'current_class_id': 1 + i % 4, 'status': 'studying', 'profile_id': None} for i, n in enumerate(NAMES)]
-students.append({'id': 'g1', 'full_name': 'Pitkergenov Test', 'current_class_id': None, 'status': 'graduated', 'profile_id': None})
+students.append({'id': 'g1', 'full_name': 'Pitkergenov Test', 'current_class_id': None, 'status': 'graduated', 'left_on': '2026-06-20', 'profile_id': None})
 certs = []
 def add(s, ty, subj, res, lv, fr, to, **x):
     n = len(certs) + 1
@@ -34,6 +34,7 @@ for s in ('s0', 's4', 's5', 's6', 's8'): add(s, LANG, 'Ingliz tili', '53', 'B2',
 add('s9', NAT, 'Biologiya', '56', 'B', OK, after(OK, 3), file_id=None)            # 22 no PDF
 add('s10', NAT, 'Kimyo', '57', 'B', OK, after(OK, 3), cert_number=None)           # 23 no number
 add('g1', NAT, 'Matematika', '57', 'B', OK, after(OK, 3), file_id=None)           # 24 graduate, no PDF
+add('g1', NAT, 'Tarix', None, 'A', None, None, file_id=None, cert_number=None)    # 25 graduate, only a level
 plans = [{'student_id': f's{i}', 'block1': 'ma', 'block2': 'fiz', 'native': 'kaa'} for i in range(16) if i not in (13, 14)]
 DATA = {'classes': classes, 'teacher_classes': [], 'teachers': [{'slug': 'test-bir', 'full_name': 'Sınaqbaev Bir', 'profile_id': None}], 'students': students, 'student_exam_certificates': certs, 'cert_plans': plans,
         'cert_tracks': [], 'cert_groups': [{'id': 1, 'subject': 'fiz', 'title': 'Fizika A', 'teacher_slug': None, 'tutor': 'Test Ustaz', 'days': [2, 4], 'start_time': '15:00', 'end_time': '16:30', 'place': 'school', 'room': None, 'active': True, 'created_by': None}],
@@ -61,18 +62,21 @@ if __name__ == '__main__':
         br = pw.chromium.launch(executable_path=os.environ.get('CHROME') or None)
         ctx, p, errs = page(br, 1280)
         got = p.evaluate('Object.fromEntries(ccChecks().map(c => [c.id, c.items.length]))')
-        want = {'band': 1, 'level': 1, 'dates': 1, 'expired': 1, 'ielts': 1, 'nofield': 2, 'empty': 1, 'nofile': 1, 'nofileleft': 1, 'groupinfo': 1, 'teachers': 1}
+        want = {'band': 1, 'level': 1, 'dates': 1, 'expired': 1, 'ielts': 1, 'nofield': 2, 'empty': 1, 'nofile': 1, 'nofileleft': 1, 'noscoreleft': 1, 'groupinfo': 1, 'teachers': 1}
         need({k: v for k, v in got.items() if v} == want, f'every planted mistake is found, nothing else {got}')
-        need(p.text_content('#ccN') == '11', f"number on the tab counts high and middle ones {p.text_content('#ccN')}")
+        need(p.text_content('#ccN') == '12', f"number on the tab counts high and middle ones {p.text_content('#ccN')}")
         need('58.2 · B' in p.text_content('[data-id="band"]') and 'Mısalov Erjan' in p.text_content('[data-id="band"]'), 'the row shows what is written and what is expected')
         p.screenshot(path=f'{OUT}/desktop.png', full_page=True)
+        g = p.locator('[data-id="noscoreleft"]'); need('Pitkergenov Test' in g.inner_text() and '2026' in g.inner_text() and 'Tarix' not in p.text_content('[data-id="nofileleft"]'), 'graduate without a score: own list, year shown, not in two lists')
+        need(p.evaluate('ccHero(ccChecks()).includes("23")'), 'the ring still counts only those who study now')
+        g.locator('[data-act]').click(); need(p.input_value('#caLevel') == 'A' and 'Pitkergenov Test · 2026' in p.inner_text('#caWho'), 'Fix opens the graduate\'s certificate'); p.keyboard.press('Escape')
         # fix opens the record itself; nothing is written before Save; the list is read again afterwards
         p.evaluate('window.__WRITES = []'); p.click('[data-id="band"] [data-act]')
         need(p.is_visible('#dlgCertAdd') and p.input_value('#caLevel') == 'A' and p.input_value('#caNo') == 'TEST 100014', 'Fix opens this certificate with its present values')
         need(p.evaluate('window.__WRITES.length') == 0, 'opening writes nothing')
         p.evaluate("__DATA.student_exam_certificates.find(c => c.id === 14).level = 'B'"); p.fill('#caLevel', 'B'); p.click('#caSave'); p.wait_for_timeout(700)
         w = p.evaluate('window.__WRITES'); need(len(w) == 1 and w[0]['op'] == 'update' and w[0]['v']['level'] == 'B', f'Save changes this one record {len(w)}')
-        need(p.locator('[data-id="band"]').count() == 0 and p.text_content('#ccN') == '10', 'after saving the corrected record is gone from the list')
+        need(p.locator('[data-id="band"]').count() == 0 and p.text_content('#ccN') == '11', 'after saving the corrected record is gone from the list')
         # it is right: hidden, survives a reload, comes back when the record changes
         p.click('[data-g="wrong"]'); p.click('[data-id="dates"] [data-okall]'); p.wait_for_timeout(100)
         need(p.locator('[data-id="dates"]').count() == 0 and 'Hidden: 5' in p.text_content('#ccHid'), '"All are right" hides the whole group')

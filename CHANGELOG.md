@@ -2,6 +2,11 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-26 (24): Data check: graduates' certificates without a score (no SQL)
+- **New list** "Graduates and former students: certificate without a score" among the important findings (administrators): name, year, subject and level, with the flag "Make it a task", "It is right" and "Fix".
+- "Fix" now opens the graduate's certificate itself, not the student page. A record without a score is no longer repeated in the list "no PDF".
+- **How to check**: Certificates → Data check → the new list near the top; press "Fix" in a row, add the score and the PDF, save: the row is gone.
+
 ## 2026-12-26 (23): Dástúr: the community's emblem on the sign-in page (no SQL)
 - kegeyliqm.uz/dastur opens with the emblem of the "Prezident iqtidorli farzandlari" community and its dark blue pattern. The line about the official platform stays at the foot.
 - After signing in the page looks as before.
