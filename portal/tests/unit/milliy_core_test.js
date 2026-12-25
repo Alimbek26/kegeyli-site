@@ -21,4 +21,9 @@ assert.equal(C.still([P1, PM, P0]), '2026-12-24'); assert.equal(C.still([P1, P0]
 assert.equal(C.share(C.course(P1, 'ielts')), 100); assert.equal(C.share(C.course(P1, 'math')), 72); assert.equal(C.course(P1, 'eng'), null); assert.equal(C.share(null), null);
 assert.deepEqual(C.pace(P1, 'sat', '2027-01-16', '2026-12-26'), { left: 17, weeks: 3, per: 6 }); assert.equal(C.pace(P1, 'sat', '2026-12-01', '2026-12-26'), null); assert.equal(C.pace(P1, 'sat', null, '2026-12-26'), null); assert.equal(C.pace(P1, 'ielts', '2026-12-26', '2026-12-26').per, 0); assert.equal(C.pace({ courses: [] }, 'sat', '2027-01-16', '2026-12-26'), null);
 assert.deepEqual(C.groupShare([P1, P0, null], 'math'), { n: 2, pct: 69 }); assert.deepEqual(C.groupShare([P1], 'eng'), { n: 0, pct: null });
+// rating
+const RC = [{ category: 'olymp', state: 'rejected', points: 4, items: [{ t: 'x', p: true }, { t: 'y', p: false }] }, { category: 'art', state: 'approved', points: '1.50', items: [{ t: 'z', d: '2030-01-01' }] }, { category: 'course', state: 'approved', points: null, items: [] }, { category: 'ielts', state: 'review', sent_on: '2026-10-14', items: [{ t: 'IELTS', d: '2026-12-01', p: true }] }, { category: 'sport', state: 'collect', items: [{ t: 'run', p: true }] }];
+assert.equal(C.points(RC), 1.5); assert.equal(C.points([RC[0]]), null); assert.equal(C.RCATS.length, 10);
+assert.deepEqual(C.rateTodo(RC, [{ kind: 'ielts', score: 7 }, { kind: 'sat', score: 1300 }], '2026-12-26').map(x => x.k + ':' + x.cat), ['fix:olymp', 'date:ielts', 'add:sat', 'send:sport', 'proof:olymp', 'wait:ielts']);
+assert.deepEqual(C.rateTodo([], [{ kind: 'sat', score: 1300, mock: true }], '2026-12-26'), []);
 console.log('ALL GOOD');
