@@ -1,0 +1,25 @@
+// Rules of the Data check (portal/certs-rules.js). Run: node portal/tests/unit/cert_rules_test.js   (invented records only)
+const R = require('../../certs-rules.js'), assert = require('assert');
+const NAT = 'Umumtaʼlim fanini bilish darajasi toʻgʻrisidagi milliy sertifikat', LANG = 'Chet tilini bilish darajasini aniqlash boʻyicha milliy sertifikat';
+const T = '2026-12-26';
+const c = (cert_type, result, level, from, to, x) => ({ cert_type, result, level, valid_from: from, valid_to: to, cert_number: 'N1', subject: 'Matematika', ...x });
+const codes = (r) => R.check(r, T).map(p => p.code).join(',');
+const is = (r, want, what) => { assert.strictEqual(codes(r), want, what); console.log('PASS', what); };
+is(c(NAT, '70.1', 'A+', '2026-03-26', '2029-03-25'), '', 'a right national certificate is quiet');
+for (const [n, l] of [['46.14', 'C'], ['49.93', 'C'], ['50.04', 'C+'], ['54.99', 'C+'], ['55', 'B'], ['60.12', 'B+'], ['65.01', 'A'], ['70', 'A+']]) is(c(NAT, n, l, '2026-03-26', '2029-03-25'), '', `national ${n} = ${l}`);
+is(c(NAT, '64.9', 'A', '2026-03-26', '2029-03-25'), 'band', '64.9 is not an A');
+assert.strictEqual(R.check(c(NAT, '64.9', 'A', '2026-03-26', '2029-03-25'), T)[0].exp, '64.9 · B+');
+is(c(LANG, '51', 'B2', '2026-01-15', '2028-01-14'), '', 'language 51 = B2'); is(c(LANG, '50', 'B2', '2026-01-15', '2028-01-14'), 'band', 'language 50 is not B2');
+is(c('IELTS (Academic)', '7', 'C1', '2026-03-01', '2028-02-29'), '', 'IELTS 7 = C1, end on 29 February');
+is(c('IELTS (Academic)', '6.3', 'B2', '2026-03-01', '2028-02-29'), 'range', 'IELTS has only half points');
+const SAT = 'Digital Scholastic Assessment Test (Digital SAT)';
+is(c(SAT, '970', 'A+', '2026-03-14', '2029-03-13', { subject: 'SAT' }), 'level', 'SAT has no letter level');
+is(c(SAT, '1320', null, '2026-12-05', '2029-12-04', { subject: 'SAT' }), '', 'a SAT total');
+is(c(SAT, '1320', null, '2026-12-05', '2029-12-04'), 'range', 'a Math-only SAT cannot be over 800');
+is(c(LANG, '56', 'B2', '2026-10-30', '2028-10-31'), 'dates', 'end date two days off');
+is(c(LANG, '56', 'B2', '2026-10-30', '2028-10-30'), '', 'one day of difference is normal');
+is(c(NAT, '56', 'B', '2027-01-05', '2030-01-04'), 'future', 'issued in the future');
+is(c(NAT, '56', 'B', '2026-03-26', '2029-03-25', { cert_number: ' ' }), 'empty', 'no number');
+is(c('Olimpiada', 'x', 'Z', '2026-03-26', '2040-01-01', { cert_number: null }), '', 'unknown kinds are left alone');
+assert.strictEqual(R.normNo('UZ26 100-001'), 'UZ26100001');
+console.log('all good');

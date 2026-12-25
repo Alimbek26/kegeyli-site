@@ -2,6 +2,13 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-26 (3): Data check, new design and more checks (no SQL)
+- **New look** of the tab "Data check" (Certificates → Tracker): share of certificates without a found mistake, five filter tiles, search, class filter, view by problem or by student, Excel.
+- **New checks**: score and level do not match, impossible score, one number at two students, issue date in the future, SAT with a letter level, unusual end date, expired with no newer certificate, empty fields. "Expiring" now looks 90 days ahead.
+- **Fix** opens the certificate itself. The page never corrects anything by itself. "PDF" opens the file to compare.
+- **It is right** (✓) hides a finding on this device only; it comes back when the record changes. Three or more certificates with the same unusual dates are one line.
+- **How to check**: open kegeyliqm.uz/portal/certs.html#check, press "Looks wrong", then "Fix" on a line: the certificate opens with its present values. Close it without saving.
+
 ## 2026-12-26 (2): Google sign-in returns to the page you came from (no SQL)
 - **Fixed**: when another page sent you to the login page, signing in with Google always opened the dashboard. Now it returns you to that page, for example "Connect Claude to the portal?" or a library QR code. Signing in with a password already did this.
 - New Google accounts still go to the dashboard first, which asks for their role and class.
