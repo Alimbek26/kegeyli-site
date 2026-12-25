@@ -2,6 +2,11 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-26 (17): Postal index in the school address, footer buttons on phones (no SQL)
+- **230500** is now at the end of the full address in all 4 languages: the footer of every page, the Contact page and the contact part of the home page (one text, `addr_full` in `_src/texts.py`).
+- **Phones and tablets**: free space under the last footer line, so the round chat and snow buttons no longer cover the text at the end of the page (end of `_src/style.css`).
+- **How to check**: open any page on a phone and scroll to the very end: the address ends with 230500, and both round buttons are below the last line.
+
 ## 2026-12-26 (16): Milliy dástúr, part 4: reports and alerts (SQL 197)
 - **New tab "Report"**: the counsellor's report for a month, a school year or a year, always in Uzbek: totals, students' results, meetings, tasks, university applications and rating. The numbers come from the portal; three boxes are for your own words (work done, problems, plan). Word file, or print / PDF.
 - Applications and the rating are shown as they are today, and the report says so.
