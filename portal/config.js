@@ -869,6 +869,7 @@ const FEATURES = {
   chat: true,            // student chat (sql/40, chat.html)
   library: true,         // school library (sql/42, library.html)
   psych: true,           // school psychologist (sql/43, psych.html)
+  nextstep: true,        // "Keyingi qádem" tab on the student page, grades 9–11 (student-next.js)
   counsel: true,         // meetings with the school counsellor (sql/64, counsel.html)
   observe: true,         // lesson observations (sql/53, observe.html)
   pedkenes: true,        // pedagogical council: meetings, votes, minutes (sql/94, pedkenes.html)
