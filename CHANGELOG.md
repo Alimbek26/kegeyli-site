@@ -2,6 +2,13 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-26 (6): Milliy dástúr: progress with rings (no SQL)
+- **New tab "Progress"** (also in the menu): one card per student with a ring for IELTS, SAT Math and SAT English, the change since about a week ago, and the reasons why somebody needs help. Those who need help come first.
+- **Target line**: score now, target, and how many lessons a week are left until the exam. It needs the target and the exam date in the student's profile.
+- **Side by side**: all students in one table. **Large screen**: only totals of the group, never a name, for showing at a meeting.
+- The dashboard shows the group's average, the student's page has the same rings. Cards of students now show the next task, the last meeting (red after 21 days) and "Open profile".
+- **How to check**: Milliy dástúr → Progress. The change and "Most improved" appear after the second "Update from the platform" on another day.
+
 ## 2026-12-26 (5): "It is right" in the Data check counts for the whole school (SQL 191)
 - **Shared**: when an admin or the class teacher presses ✓ or "All are right", the finding is hidden for everyone, not only on that phone. The list "Hidden" says who checked it and when, and can bring it back.
 - It still comes back by itself when the certificate changes. Marks made earlier on a device are handed over when the Data check is opened there.

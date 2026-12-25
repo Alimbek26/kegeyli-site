@@ -20,7 +20,7 @@ with sync_playwright() as pw:
     br = pw.chromium.launch()
     for lang in ('kaa', 'en', 'uz', 'ru'):
         for w in (360, 1280):
-            for h in ('home', 'students', 's1', 's2', 'meetings', 'tasks', 'news'):
+            for h in ('home', 'progress', 'students', 's1', 's2', 'meetings', 'tasks', 'news'):
                 c, p, errs = page(br, lang, w, url='milliy.html#' + h, data=MD)
                 raw = re.findall(r'\bmq_\w+|undefined|NaN|\[object', p.inner_text('body')); sw = p.evaluate('document.documentElement.scrollWidth-innerWidth')
                 ok(not errs and not raw and sw <= 1 and p.locator('main i, main u').filter(has_text=re.compile('plan|all')).count() == 0, f'{lang} {w} #{h} {errs} {raw} {sw}')
@@ -33,8 +33,8 @@ with sync_playwright() as pw:
                         d.locator('[data-x]').first.click(); ok(p.locator('.mq-dlg').count() == 0, 'an untouched form closes at once')
                 c.close()
     c, p, errs = page(br, 'en', 1280, url='milliy.html#home', data=MD); txt = p.inner_text('#view')
-    ok(all(x in txt for x in ('Overdue tasks', 'Not on the platform', 'Exam within 30 days', '50%', '44/61')) and 'Missed the last two' not in txt and 'Zeta' not in txt, 'dashboard: right reasons, only active students')
-    g = p.locator('aside.side details[data-g=nav_g_md]'); ok(g.count() == 1 and g.locator('a').count() == 5 and g.locator('.sd-fav').count() == 1 and g.evaluate('e=>e.open'), 'own menu group with five links')
+    ok(all(x in txt for x in ('Overdue tasks', 'Not on the platform', 'Exam within 30 days', '50%', '72%', 'Every student')) and 'Missed the last two' not in txt and 'Zeta' not in txt, 'dashboard: right reasons, only active students')
+    g = p.locator('aside.side details[data-g=nav_g_md]'); ok(g.count() == 1 and g.locator('a').count() == 6 and g.locator('.sd-fav').count() == 1 and g.evaluate('e=>e.open'), 'own menu group with six links')
     g.locator('a[href$="#tasks"]').click(); p.wait_for_timeout(200); ok(p.locator('aside.side a.on').get_attribute('href') == 'milliy.html#tasks' and 'Shortlist' in p.inner_text('#view') and 'Draft' not in p.inner_text('#view'), 'menu link opens the tab; done tasks are apart')
     p.click('[data-tick="1"]'); p.wait_for_timeout(200); ok(last(p, 'md_tasks')['v'] == {'done_on': D(0)}, 'tick = done today')
     p.click('[data-ed]'); ok(p.locator('[name=who]:checked').count() == 2, 'the task shows its students'); p.uncheck('[name=who][value="2"]'); save(p); r = rpc(p, 'md_task_save')['a']; ok(r['p_batch'] == B1 and r['p']['ids'] == [1], 'task saved')
@@ -49,6 +49,14 @@ with sync_playwright() as pw:
     p.goto(BASE + 'milliy.html?y#s1'); p.wait_for_timeout(500); ok('+4 lessons' in p.inner_text('#view') and 'good start' in p.inner_text('#view') and '<b>IT</b>' in p.inner_text('#view'), 'student page: growth, note, text not HTML')
     p.click('#aSc'); p.fill('[name=score]', '6.3'); save(p); ok('Wrong score' in p.inner_text('.mq-dlg .err'), 'IELTS 6.3 refused'); p.fill('[name=score]', '6.5'); p.check('[name=mock]'); save(p); v = last(p, 'md_scores')['v']; ok(v['score'] == 6.5 and v['mock'] is True and v['student_id'] == 1, 'practice score saved')
     p.click('#aEd'); p.fill('[name=sat_target]', '1505'); save(p); ok('Wrong score' in p.inner_text('.mq-dlg .err'), 'SAT 1505 refused'); p.fill('[name=sat_target]', ''); save(p); v = last(p, 'md_students')['v']; ok(v['sat_target'] is None and v['full_name'] == 'Alfa Betova' and v['ielts_target'] == 7, 'student saved')
+    # progress: rings, reasons, target line, side by side, large screen
+    p.goto(BASE + 'milliy.html?r#progress'); p.wait_for_timeout(600); a = p.locator('.mq-pc', has_text='Alfa'); x = a.inner_text()
+    ok(all(z in x for z in ('72', '44 / 61', '+4 lessons', 'Last on the platform', 'Overdue', '7.5', 'target reached', 'lessons a week')) and a.locator('.mq-ring.no').count() == 1, f'card: rings, change, reasons, goal {x}')
+    ok(p.locator('.mq-pc').count() == 2 and 'Zeta' not in p.inner_text('#view') and '+4' in p.inner_text('.mq-best'), 'only active students; most improved')
+    p.click('[data-pv=table]'); ok(p.locator('.mq-cmp tbody tr').count() == 2 and '72%' in p.inner_text('.mq-cmp'), 'side by side'); p.screenshot(path=f'{OUT}/compare.png')
+    p.click('#aBig'); p.wait_for_timeout(900); b = p.inner_text('.mq-bigd'); ok('Alfa' not in b and 'Gamma' not in b and '157' in b and '+4' in b, 'large screen: no names'); p.screenshot(path=f'{OUT}/big.png'); p.click('.mq-bigd [data-x]'); ok(p.locator('.mq-bigd').count() == 0, 'closes')
+    p.goto(BASE + 'milliy.html?q#students'); p.wait_for_timeout(500); x = p.locator('.mq-card', has_text='Alfa').inner_text(); y = p.locator('.mq-card', has_text='Gamma').inner_text()
+    ok('Shortlist' in x and 'overdue' in x and 'none yet' in y and 'no open task' in y and 'Open profile' in x, f'cards: next task and last meeting {x} {y}'); p.locator('.mq-card', has_text='Alfa').click(); p.wait_for_timeout(200); ok(p.url.endswith('#s1') and p.locator('.mq-hero').count() == 1, 'a card opens the profile')
     # platform copy
     T = open(os.path.join(HERE, '../unit/milliy_core_test.js'), encoding='utf-8').read().split('const TXT = `')[1].split('`;')[0].replace('\\n', '\n')
     p.goto(BASE + 'milliy.html?z#home'); p.wait_for_timeout(500); p.click('#aPl'); p.fill('#plText', 'nothing here'); ok('No students found' in p.inner_text('#plRes'), 'other text is refused'); p.fill('#plText', T); ok(p.locator('.mq-pl').count() == 3 and p.locator('.mq-pl.new').count() == 2, 'one known name, two unknown'); p.screenshot(path=f'{OUT}/paste.png')

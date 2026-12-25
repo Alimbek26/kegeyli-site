@@ -14,4 +14,11 @@ assert.equal(C.latest(sc, 'ielts').id, 2); assert.equal(C.latest(sc, 'sat'), nul
 const H = { 1: [{ mark: 'absent', day: '2026-12-20' }, { mark: 'absent', day: '2026-12-10' }, { mark: 'came', day: '2026-12-01' }], 2: [{ mark: 'came', day: '2026-12-20' }], 3: [] }, P = { 2: { last_on: '2026-11-01' }, 1: { last_on: '2026-11-26' } };
 const al = C.alerts({ students: [{ id: 1, status: 'active', sat_on: '2027-01-10' }, { id: 2, status: 'active' }, { id: 3, status: 'left' }], held: i => H[i], progress: i => P[i], tasks: [{ student_id: 2, due_on: '2026-12-25' }, { student_id: 1, due_on: '2026-12-26' }, { student_id: 1, due_on: '2026-01-01', done_on: '2026-01-01' }], today: '2026-12-26' });
 assert.deepEqual(al, [{ k: 'missed2', ids: [1] }, { k: 'overdue', ids: [2] }, { k: 'offline', ids: [2] }, { k: 'exam', ids: [1] }]);
+// lessons over time
+const P1 = { taken_on: '2026-12-26', courses: [{ n: 'IELTS', all: true }, { n: 'SAT Math', d: 44, t: 61 }, { n: 'Mock Tests (SAT Math)', d: 1, t: 2 }] }, P0 = { taken_on: '2026-12-19', courses: [{ n: 'IELTS', d: 79, t: 81 }, { n: 'SAT Math', d: 40, t: 61 }, { n: 'Mock Tests (SAT Math)', d: 1, t: 2 }] }, PM = { ...P1, taken_on: '2026-12-24' };
+assert.equal(C.gained(P1, P0), 6); assert.equal(C.gained(P0, P1), 0); assert.deepEqual(C.change([P1, PM, P0]), { n: 6, from: '2026-12-19' }); assert.deepEqual(C.change([P1, PM]), { n: 0, from: '2026-12-24' }); assert.equal(C.change([P1]), null);
+assert.equal(C.still([P1, PM, P0]), '2026-12-24'); assert.equal(C.still([P1, P0]), null); assert.equal(C.still([P1]), null);
+assert.equal(C.share(C.course(P1, 'ielts')), 100); assert.equal(C.share(C.course(P1, 'math')), 72); assert.equal(C.course(P1, 'eng'), null); assert.equal(C.share(null), null);
+assert.deepEqual(C.pace(P1, 'sat', '2027-01-16', '2026-12-26'), { left: 17, weeks: 3, per: 6 }); assert.equal(C.pace(P1, 'sat', '2026-12-01', '2026-12-26'), null); assert.equal(C.pace(P1, 'sat', null, '2026-12-26'), null); assert.equal(C.pace(P1, 'ielts', '2026-12-26', '2026-12-26').per, 0); assert.equal(C.pace({ courses: [] }, 'sat', '2027-01-16', '2026-12-26'), null);
+assert.deepEqual(C.groupShare([P1, P0, null], 'math'), { n: 2, pct: 69 }); assert.deepEqual(C.groupShare([P1], 'eng'), { n: 0, pct: null });
 console.log('ALL GOOD');
