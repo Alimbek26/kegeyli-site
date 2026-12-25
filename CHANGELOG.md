@@ -2,6 +2,7 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+<<<<<<< HEAD
 ## 2026-12-25 (2): Whole website and portal checked, mistakes fixed (no SQL)
 - **Telegram archive**: the nightly import stopped on nights without new photos, and new text-only posts were not saved (`_src/tgimport.py`). After publishing, run "Telegram news archive" once by hand: it reads the newest posts again.
 - **Portal, data that could be lost or mixed up**: report drafts, phone journal grades PIIMA refused, lesson observations on a shared device, chat messages sent twice, double blog posts and articles, Enter in a window worked as Cancel. A slow answer no longer covers the page or person opened after it (parents, journal, question bank and others).
@@ -14,6 +15,23 @@ Newest first. Each entry: what changed, and how to check it yourself.
 - **Texts**: Uzbek name "Kegeyli tumani", Karakalpak "Nızamatdinova" in the main places, Khurshida Ismailova in English, many typos in 4 languages. The printed certificate design (`_src/certs/cert.js`) was not changed.
 - **Watchdog**: an old broken link is dropped when the page no longer has it (issue 246 listed links repaired days ago).
 - **How to check**: open the portal and press Journal (Term 2 is chosen); kegeyliqm.uz/abroad/hungary/ shows 1 February; kegeyliqm.uz/about/ on a phone does not scroll sideways.
+=======
+## 2026-12-25 (3): DTM question bank: the check is finished (data only, no SQL file)
+- **Checked**: 43,656 questions, now also those with a picture, matching and written ones. Only the 3 essay questions have no key to check.
+- **Corrected or put on hold**: 2,424 (each language version counted), 153 of them got another answer key. 44 are kept out of tests (status "needs fixing"). The old text and key of each one are in `qb_text_fixes`.
+- **Still open**: 470 questions (795 with their language versions), mostly history 247, mother tongue 142 and biology 70. No source was found, so they keep the printed key and can appear in tests. School textbooks as PDF would settle more of them.
+- Two maths questions wait for a new picture (the angle is drawn wrongly).
+- They are AI checks: a mistake is possible.
+- **How to check**: Question bank, tab "AI": the results of model `claude-opus-5-6`; list "needs fixing": the questions on hold.
+
+## 2026-12-25 (2): DTM question bank: every question checked, faulty ones repaired (data only, no SQL file)
+- **Checked**: all 42,861 multiple-choice questions without a picture. Uzbek, English and mother tongue questions were solved without seeing the key; Karakalpak and Russian versions were compared with their checked Uzbek originals.
+- **Repaired**: wrong keys, lost or broken text, questions with two right options or none, words that a translation got wrong. The old text and the old key of each one are kept in `qb_text_fixes`.
+- **Doubtful facts** (mostly history, biology, mother tongue) are being looked up in sources. Without proof the printed key stays; with a strong doubt the question is kept out of tests (status "needs fixing").
+- They are AI checks: a mistake is possible. Not checked: questions with pictures, matching and written ones.
+- CLAUDE.md now says where the marks are, so that another chat does not repeat or overwrite this work.
+- **How to check**: Question bank, tab "AI": the results of model `claude-opus-5-6`.
+>>>>>>> origin/main
 
 ## 2026-12-25 (1): News archive: all posts translated, old translations checked, repeats joined (no SQL)
 - **Translated**: 733 more Telegram posts (agency news, announcements, quotes, older school posts) now have titles in 4 languages, and texts where the post has a real text. Poems and long literary extracts keep only a translated title. 7 posts have almost no text and stay as they were.
