@@ -97,7 +97,7 @@ const caKind = (r) => Object.keys(CA_TYPES).find(k => k !== 'other' && CA_TYPES[
       const { error } = ed ? await sb.from('student_exam_certificates').update(row).eq('id', ed.id) : await sb.from('student_exam_certificates').insert(row);
       if (error) throw error;
       if (up && ed && ed.file_id) filesApi({ action: 'delete', id: ed.file_id }).catch(() => {});   // replaced file
-      d.close(); toast(t('sp_saved')); openClass(CUR.id);
+      d.close(); toast(t('sp_saved')); openClass(CUR.id); if (typeof ccSaved === 'function') ccSaved();
     } catch (x) {
       if (up) filesApi({ action: 'delete', id: up.id }).catch(() => {});
       err(niceError(x));
