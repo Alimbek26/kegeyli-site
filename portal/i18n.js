@@ -391,7 +391,7 @@ const TR = {
   cp_title: L('Basqarıw paneli', 'Control panel', 'Boshqaruv paneli', 'Панель управления'),   // sql/150, control.html
   mq_title: L('Milliy dástúr', 'Milliy dastur', 'Milliy dastur', 'Milliy dastur'),   // sql/192, milliy.html
   mq_nav_students: L('Dástúr oqıwshıları', 'Programme students', 'Dastur o‘quvchilari', 'Ученики программы'), mq_nav_meetings: L('Dástúr ushırasıwları', 'Programme meetings', 'Dastur uchrashuvlari', 'Встречи программы'),
-  mq_nav_tasks: L('Dástúr tapsırmaları', 'Programme tasks', 'Dastur vazifalari', 'Задания программы'), mq_nav_news: L('Dástúr daǵazaları', 'Programme announcements', 'Dastur e’lonlari', 'Объявления программы'),
+  mq_nav_progress: L('Dástúrdegi rawajlanıw', 'Programme progress', 'Dasturdagi rivojlanish', 'Прогресс программы'), mq_nav_tasks: L('Dástúr tapsırmaları', 'Programme tasks', 'Dastur vazifalari', 'Задания программы'), mq_nav_news: L('Dástúr daǵazaları', 'Programme announcements', 'Dastur e’lonlari', 'Объявления программы'),
   nav_g_md: L('Milliy dástúr', 'Milliy dastur', 'Milliy dastur', 'Milliy dastur'),
   gst_title: L('Basqa mektepler', 'Other schools', 'Boshqa maktablar', 'Другие школы'),   // sql/186, guests.html
   ik_title: L('Qabıllaw arzaları', 'Admission requests', 'Qabul arizalari', 'Заявки на приём'),   // sql/146, admission.html

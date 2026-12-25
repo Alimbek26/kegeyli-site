@@ -1,8 +1,8 @@
 // Milliy dástúr (milliy.html, admins only; sql/192): students of the programme "Prezident iqtidorli farzandlari", who come from other schools.
-// Tabs: dashboard | students (#s<id> = one student) | meetings | tasks | news. Rules in milliy-core.js (MDC), labels mq_*, styles mq- (dialogs: un-dlg / un-f of universities.css).
+// Tabs: dashboard | progress (rings) | students (#s<id> = one student) | meetings | tasks | news. Rules in milliy-core.js (MDC), labels mq_*, styles mq- (dialogs: un-dlg / un-f of universities.css).
 const $ = (id) => document.getElementById(id);
-const TABS = ['home', 'students', 'meetings', 'tasks', 'news'], KEYS = { home: 'mq_title', students: 'mq_nav_students', meetings: 'mq_nav_meetings', tasks: 'mq_nav_tasks', news: 'mq_nav_news' };
-let ME = null, STU = [], SCORES = [], MEETS = [], ATT = [], TASKS = [], PROG = [], NEWS = [], SHOW = 'open';
+const TABS = ['home', 'progress', 'students', 'meetings', 'tasks', 'news'], KEYS = { home: 'mq_title', progress: 'mq_nav_progress', students: 'mq_nav_students', meetings: 'mq_nav_meetings', tasks: 'mq_nav_tasks', news: 'mq_nav_news' };
+let ME = null, STU = [], SCORES = [], MEETS = [], ATT = [], TASKS = [], PROG = [], NEWS = [], SHOW = 'open', PV = 'cards';
 const stu = (id) => STU.find(s => s.id === id);
 const today = () => localDay();
 const active = () => STU.filter(s => s.status === 'active');
@@ -42,7 +42,7 @@ function route() {
   { const on = $('tabs').querySelector('.on'); $('tabs').scrollLeft = on.offsetLeft - $('tabs').offsetLeft - 20; }
   $('acts').innerHTML = '';
   if (one) return viewOne(+one[1]);
-  ({ home: viewHome, students: viewStudents, meetings: viewMeetings, tasks: viewTasks, news: viewNews })[tab]();
+  ({ home: viewHome, progress: viewProgress, students: viewStudents, meetings: viewMeetings, tasks: viewTasks, news: viewNews })[tab]();
 }
 const act = (html) => { $('acts').innerHTML = html; };
 const on = (sel, fn) => $('view').querySelectorAll(sel).forEach(b => { b.onclick = () => fn(b); });
@@ -62,15 +62,68 @@ function viewHome() {
       ${al.length ? al.map(a => `<div class="mq-al mq-al-${a.k}"><b>${esc(t('mq_a_' + a.k))}</b><div>${a.ids.length === active().length && a.ids.length > 3 ? `<span class="mq-chip">${esc(t('mq_all'))}: ${a.ids.length}</span>` : a.ids.map(i => chip(i)).join('')}</div></div>`).join('') : `<p class="muted">${esc(t(STU.length ? 'mq_att_none' : 'mq_no_students'))}</p>`}</div>
     <div class="card"><div class="card-h"><h2>${icon('calendar', 18)} ${esc(t('mq_next'))}</h2></div>${next.length ? next.map(meetRow).join('') : `<p class="muted">${esc(t('mq_next_none'))}</p>`}
       ${NEWS.length ? `<div class="mq-newsline"><a href="#news">${icon('megaphone', 16)} <b>${esc(NEWS[0].title)}</b></a></div>` : ''}</div></div>
-    <div class="card"><div class="card-h"><h2>${icon('book', 18)} ${esc(t('mq_pl'))}</h2>${at ? `<span class="muted">${esc(t('mq_pl_at', { d: fmtDate(at) }))}</span>` : ''}</div>${pl.length ? progTable(pl) : `<p class="muted">${esc(t('mq_pl_none'))}</p>`}</div>`;
+    <div class="card"><div class="card-h"><h2>${icon('book', 18)} ${esc(t('mq_pl'))}</h2>${at ? `<span class="muted">${esc(t('mq_pl_at', { d: fmtDate(at) }))}</span>` : ''}</div>${pl.length ? `<div class="mq-group in">${groupRings(pl.map(x => x.p), 30, 7)}<a class="btn ghost" href="#progress">${icon('chart', 16)} ${esc(t('mq_see_all'))}</a></div>` : `<p class="muted">${esc(t('mq_pl_none'))}</p>`}</div>`;
   on('[data-meet]', (b) => openMeet(MEETS.find(m => m.id === +b.dataset.meet)));
 }
-const courseBar = (c) => c.all ? `<span class="mq-c"><small>${esc(c.n)}</small><b class="mq-ok">${icon('check', 13)} ${esc(c.r || t('mq_done_all'))}</b></span>`
-  : `<span class="mq-c"><small>${esc(c.n)}</small><progress max="${+c.t || 1}" value="${+c.d || 0}"></progress><b>${+c.d}/${+c.t}</b></span>`;
 const old = (d) => d && d < MDC.addDays(today(), -30);
-function progTable(rows) {
-  return `<div class="tbl-wrap"><table class="mq-tb"><thead><tr><th>${esc(t('mq_name'))}</th><th>${esc(t('mq_pl'))}</th><th>${esc(t('mq_tests'))}</th><th>${esc(t('mq_avg'))}</th><th>${esc(t('mq_last_on'))}</th></tr></thead><tbody>${rows.map(({ s, p }) =>
-    `<tr><td><a href="#s${s.id}"><b>${esc(s.full_name)}</b></a></td><td><div class="mq-cs">${p.courses.map(courseBar).join('') || '—'}</div></td><td>${p.tests ?? '—'}</td><td>${p.avg_score == null ? '—' : +p.avg_score + '%'}</td><td class="${old(p.last_on) ? 'mq-bad' : ''}">${fmtDate(p.last_on)}</td></tr>`).join('')}</tbody></table></div>`;
+
+/* ---------------- lessons on the platform: rings (tab #progress, the dashboard and the student page) ---------------- */
+const RING = { ielts: 'IELTS', math: 'SAT Math', eng: 'SAT English' };
+const arc = (pct, r, w) => { const c = 2 * Math.PI * r, s = 2 * (r + w); return `<svg viewBox="0 0 ${s} ${s}" aria-hidden="true"><circle class="tr" cx="${s / 2}" cy="${s / 2}" r="${r}" stroke-width="${w}"/>${pct ? `<circle class="fl" cx="${s / 2}" cy="${s / 2}" r="${r}" stroke-width="${w}" stroke-dasharray="${(c * pct / 100).toFixed(1)} ${c.toFixed(1)}" transform="rotate(-90 ${s / 2} ${s / 2})"/>` : ''}</svg>`; };
+const ringTxt = (c) => (!c ? t('mq_r_none') : c.all ? t('mq_done_all') : c.d + ' / ' + c.t);
+function ring(p, k) {
+  const c = MDC.course(p, k), v = MDC.share(c), lab = `${RING[k]}: ${c ? v + '%, ' : ''}${ringTxt(c)}`;
+  return `<div class="mq-ring ${k}${c ? '' : ' no'}" role="img" aria-label="${esc(lab)}" title="${esc(lab)}"><span class="mq-ring-g">${arc(v, 30, 7)}<b>${!c ? '—' : v === 100 ? icon('check', 22) : v + '<i>%</i>'}</b></span><small>${RING[k]}</small><em>${esc(ringTxt(c))}</em></div>`;
+}
+const rings = (p) => `<div class="mq-rings">${MDC.KINDS.map(k => ring(p, k)).join('')}</div>`;
+const snapsOf = progOf;
+// facts of one student for the cards: why the student needs help (never a mark, only reasons that can be checked)
+function facts(s) {
+  const sn = snapsOf(s.id), p = sn[0], ch = MDC.change(sn), st = MDC.still(sn), h = held(s.id).filter(x => x.mark), why = [];
+  if (old(p?.last_on)) why.push(t('mq_w_off', { d: fmtDate(p.last_on) }));
+  if (st && st <= MDC.addDays(today(), -14)) why.push(t('mq_w_still', { d: fmtDate(st) }));
+  if (TASKS.some(x => x.student_id === s.id && !x.done_on && x.due_on && x.due_on < today())) why.push(t('mq_a_overdue'));
+  if (h[0]?.mark === 'absent' && h[1]?.mark === 'absent') why.push(t('mq_a_missed2'));
+  const v = MDC.KINDS.map(k => MDC.share(MDC.course(p, k))).filter(x => x != null);
+  return { s, p, ch, why, avg: v.length ? v.reduce((a, b) => a + b, 0) / v.length : 0 };
+}
+const allFacts = () => active().map(facts).sort((a, b) => b.why.length - a.why.length || (a.p?.last_on || '0').localeCompare(b.p?.last_on || '0') || a.avg - b.avg);
+const chg = (ch) => (!ch ? '' : ch.n ? `<span class="mq-chg up">${icon('chart', 14)} ${esc(t('mq_growth', { n: ch.n, d: fmtDate(ch.from) }))}</span>` : `<span class="mq-chg">${esc(t('mq_same', { d: fmtDate(ch.from) }))}</span>`);
+// score → target, and how many lessons a week are left until the exam
+function goalLine(s, p, exam) {
+  const now = num(MDC.latest(SCORES.filter(c => c.student_id === s.id), exam)?.score), goal = num(s[exam + '_target']), pc = MDC.pace(p, exam, s[exam + '_on'], today());
+  if (now == null && !goal && !pc) return '';
+  const [lo, hi] = exam === 'ielts' ? [0, 9] : [400, 1600], at = (v) => Math.max(0, Math.min(100, (v - lo) / (hi - lo) * 100));
+  return `<div class="mq-goal"><div><b>${exam.toUpperCase()}</b> ${now ?? '—'}${goal ? ` → <b>${goal}</b>${now != null && now >= goal ? ` <span class="mq-ok">${icon('check', 13)} ${esc(t('mq_g_ok'))}</span>` : ''}` : ''}</div>${goal ? `<div class="mq-line ${exam}" aria-hidden="true"><i style="width:${at(now ?? lo)}%"></i><s style="left:${at(goal)}%"></s></div>` : ''}
+    ${pc && !(goal && now >= goal) ? `<small>${esc(pc.left ? t('mq_pace', { n: pc.per, d: fmtDate(s[exam + '_on']) }) : t('mq_pace_0'))}</small>` : ''}</div>`;
+}
+const needGoal = (s) => !s.ielts_target && !s.sat_target;
+function viewProgress() {
+  act(`<button class="btn ghost" id="aPl">${icon('download', 16)} ${esc(t('mq_pl_btn'))}</button><button class="btn" id="aBig">${icon('eye', 16)} ${esc(t('mq_big'))}</button>`);
+  $('aPl').onclick = openPlatform; $('aBig').onclick = openBig;
+  const all = allFacts(), has = all.filter(x => x.p); if (!has.length) { $('view').innerHTML = empty('book', 'mq_pl_none'); $('aBig').disabled = true; return; }
+  const at = has.map(x => x.p.taken_on).sort().pop(), up = has.filter(x => x.ch?.n > 0).sort((a, b) => b.ch.n - a.ch.n).slice(0, 3), help = all.filter(x => x.why.length), good = all.filter(x => !x.why.length && x.p), none = all.filter(x => !x.why.length && !x.p);
+  const card = ({ s, p, ch, why }) => `<article class="card mq-pc${why.length ? ' help' : ''}"><a class="mq-card-h" href="#s${s.id}"><span class="mq-av">${esc(initials(s.full_name))}</span><div><b>${esc(s.full_name)}</b><small>${p ? esc(t('mq_last_on') + ': ' + fmtDate(p.last_on)) : ''}</small></div></a>
+    ${rings(p)}${chg(ch)}${why.length ? `<ul class="mq-why">${why.map(w => `<li>${esc(w)}</li>`).join('')}</ul>` : ''}${goalLine(s, p, 'ielts')}${goalLine(s, p, 'sat')}${needGoal(s) ? `<button type="button" class="mq-set" data-goal="${s.id}">${icon('flag', 14)} ${esc(t('mq_set_goal'))}</button>` : ''}<a class="mq-open" href="#s${s.id}" aria-label="${esc(t('mq_open') + ': ' + s.full_name)}">${esc(t('mq_open'))} <span aria-hidden="true">→</span></a></article>`;
+  const cell = (p, k) => { const c = MDC.course(p, k), v = MDC.share(c); return `<td class="mq-cell ${k}">${c ? `<span class="mq-bar" title="${esc(RING[k] + ': ' + ringTxt(c))}"><i style="width:${v}%"></i></span><b>${v}%</b>` : '<span class="muted">—</span>'}</td>`; };
+  const section = (key, list) => (list.length ? `<h2 class="mq-sec">${esc(t(key))} <span>${list.length}</span></h2><div class="mq-pgrid">${list.map(card).join('')}</div>` : '');
+  $('view').innerHTML = `<div class="card mq-group"><div><h2>${esc(t('mq_grp'))}</h2><p class="muted">${esc(t('mq_pl_at', { d: fmtDate(at) }))}</p></div>${groupRings(has.map(x => x.p), 30, 7)}
+      <div class="mq-best"><b>${esc(t('mq_best'))}</b>${up.length ? up.map(x => chip(x.s.id, 'done', ` <b>+${x.ch.n}</b>`)).join('') : `<p class="muted">${esc(t(has.some(x => x.ch) ? 'mq_best_no' : 'mq_best_wait'))}</p>`}</div></div>
+    <div class="mq-seg">${['cards', 'table'].map(k => `<button type="button" class="${PV === k ? 'on' : ''}" aria-pressed="${PV === k}" data-pv="${k}">${esc(t('mq_pv_' + k))}</button>`).join('')}</div>
+    ${PV === 'cards' ? section('mq_sec_help', help) + section('mq_sec_good', good) + section('mq_sec_none', none) : `<div class="card"><div class="tbl-wrap"><table class="mq-tb mq-cmp"><thead><tr><th>${esc(t('mq_name'))}</th>${MDC.KINDS.map(k => `<th>${RING[k]}</th>`).join('')}<th>${esc(t('mq_tests'))}</th><th>${esc(t('mq_avg'))}</th><th>${esc(t('mq_chg'))}</th><th>${esc(t('mq_last_on'))}</th></tr></thead><tbody>${all.map(({ s, p, ch }) =>
+      `<tr><td><a href="#s${s.id}"><b>${esc(s.full_name)}</b></a></td>${MDC.KINDS.map(k => cell(p, k)).join('')}<td>${p?.tests ?? '—'}</td><td>${p?.avg_score == null ? '—' : +p.avg_score + '%'}</td><td>${ch ? (ch.n ? `<b class="mq-ok">+${ch.n}</b>` : '0') : '—'}</td><td class="${old(p?.last_on) ? 'mq-bad' : ''}">${fmtDate(p?.last_on)}</td></tr>`).join('')}</tbody></table></div></div>`}`;
+  on('[data-pv]', (b) => { PV = b.dataset.pv; viewProgress(); $('view').querySelector(`[data-pv=${PV}]`).focus(); }); on('[data-goal]', (b) => openStudent(stu(+b.dataset.goal)));
+}
+const groupRings = (ps, r, w) => `<div class="mq-rings">${MDC.KINDS.map(k => { const g = MDC.groupShare(ps, k), sub = t('mq_takes', { n: g.n, all: active().length }); return `<div class="mq-ring ${k}${g.n ? '' : ' no'}" role="img" aria-label="${esc(RING[k] + ': ' + (g.pct ?? 0) + '%, ' + sub)}"><span class="mq-ring-g">${arc(g.pct, r, w)}<b>${g.pct == null ? '—' : g.pct + '<i>%</i>'}</b></span><small>${RING[k]}</small><em>${esc(sub)}</em></div>`; }).join('')}</div>`;
+// large screen for meetings: totals of the group only, never a name or one student's number
+function openBig() {
+  const fs = active().map(facts).filter(x => x.p), ps = fs.map(x => x.p), sum = (f) => ps.reduce((n, p) => n + f(p), 0), ch = fs.filter(x => x.ch), av = ps.filter(p => p.avg_score != null);
+  const box = (v, k) => `<div><b>${v}</b><span>${esc(t(k))}</span></div>`, d = document.createElement('dialog'); d.className = 'mq-bigd'; d.setAttribute('aria-label', t('mq_big'));
+  d.innerHTML = `<button type="button" class="iconbtn" data-x aria-label="${esc(t('mq_leave_ok'))}">${icon('x', 22)}</button><h2>${esc(t('mq_title'))}</h2><p>${esc(t('mq_big_sub', { n: active().length }))}</p>${groupRings(ps, 56, 12)}
+    <div class="mq-bign">${box(sum(lessons), 'mq_b_lessons')}${box(sum(p => p.tests || 0), 'mq_b_tests')}${box(av.length ? Math.round(av.reduce((n, p) => n + +p.avg_score, 0) / av.length) + '%' : '—', 'mq_avg')}${ch.length ? box('+' + ch.reduce((n, x) => n + x.ch.n, 0), 'mq_b_week') : ''}</div>`;
+  document.body.appendChild(d); d.showModal();
+  const close = () => { if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); d.close(); d.remove(); };
+  d.querySelector('[data-x]').onclick = close; d.addEventListener('cancel', (e) => { e.preventDefault(); close(); }); d.requestFullscreen?.().catch(() => {});
 }
 
 /* ---------------- students ---------------- */
@@ -79,12 +132,18 @@ const scoreBox = (s, kind) => {
   return `<div class="mq-sc"><small>${esc(kind === 'gpa' ? t('mq_gpa') : kind.toUpperCase())}</small><b class="${goal && v >= goal ? 'mq-ok' : ''}">${v ?? '—'}</b>${goal ? `<i>${esc(t('mq_target'))} ${goal}</i>` : ''}</div>`;
 };
 const metaOf = (s) => [s.grade && t('mq_grade_n', { n: s.grade }), s.home_school, s.district, s.status !== 'active' && t('mq_st_' + s.status)].filter(Boolean).join(' · ');
+// next open task and the last meeting the student came to: who have I lost touch with?
+function touch(s) {
+  const nx = TASKS.filter(x => x.student_id === s.id && !x.done_on).sort((a, b) => (a.due_on || '9').localeCompare(b.due_on || '9'))[0], lm = held(s.id).find(x => MDC.LV(x.mark)), far = !lm || lm.day < MDC.addDays(today(), -21), late = nx?.due_on && nx.due_on < today();
+  return `<dl class="mq-facts"><div>${icon('flag', 15)}<dt>${esc(t('mq_nx'))}</dt><dd>${nx ? `${esc(nx.title)}${nx.due_on ? ` <span class="${late ? 'mq-bad' : 'muted'}">· ${fmtDate(nx.due_on)}${late ? ' · ' + esc(t('mq_overdue')) : ''}</span>` : ''}` : esc(t('mq_nx_no'))}</dd></div>
+    <div>${icon('calendar', 15)}<dt>${esc(t('mq_lm'))}</dt><dd class="${lm && far ? 'mq-bad' : ''}">${lm ? fmtDate(lm.day) + (far ? ' · ' + esc(t('mq_lm_ago', { n: -daysLeft(lm.day) })) : '') : esc(t('mq_lm_no'))}</dd></div></dl>`;
+}
 function viewStudents() {
   act(`<button class="btn" id="aStu">${icon('plus', 17)} ${esc(t('mq_add_student'))}</button>`); $('aStu').onclick = () => openStudent();
   $('view').innerHTML = STU.length ? `<div class="mq-grid">${STU.map(s => {
-    const a = MDC.attendance(held(s.id).map(x => x.mark)), o = TASKS.filter(x => x.student_id === s.id && !x.done_on), late = o.some(x => x.due_on && x.due_on < today());
+    const a = MDC.attendance(held(s.id).map(x => x.mark));
     return `<a class="card mq-card${s.status !== 'active' ? ' off' : ''}" href="#s${s.id}"><div class="mq-card-h"><span class="mq-av">${esc(initials(s.full_name))}</span><div><b>${esc(s.full_name)}</b><small>${esc(metaOf(s))}</small></div></div>
-      <div class="mq-scs">${scoreBox(s, 'ielts')}${scoreBox(s, 'sat')}${scoreBox(s, 'gpa')}</div><div class="mq-foot"><span>${icon('check', 14)} ${esc(t('mq_t_att'))}: ${a == null ? '—' : a + '%'}</span><span class="${late ? 'mq-bad' : ''}">${icon('flag', 14)} ${esc(t('mq_t_open'))}: ${o.length}</span></div></a>`;
+      <div class="mq-scs">${scoreBox(s, 'ielts')}${scoreBox(s, 'sat')}${scoreBox(s, 'gpa')}</div>${touch(s)}<div class="mq-foot"><span>${icon('check', 14)} ${esc(t('mq_t_att'))}: ${a == null ? '—' : a + '%'}</span></div><span class="mq-open">${esc(t('mq_open'))} <span aria-hidden="true">→</span></span></a>`;
   }).join('')}</div>` : empty('users', 'mq_no_students');
 }
 function viewOne(id) {
@@ -92,14 +151,14 @@ function viewOne(id) {
   act(`<button class="btn ghost" id="aEd">${icon('edit', 16)} ${esc(t('mq_edit'))}</button><button class="btn ghost" id="aSc">${icon('plus', 16)} ${esc(t('mq_add_score'))}</button><button class="btn ghost" id="aTk">${icon('flag', 16)} ${esc(t('mq_add_task'))}</button><button class="btn" id="aMt">${icon('calendar', 16)} ${esc(t('mq_add_meet'))}</button>`);
   $('aEd').onclick = () => openStudent(s); $('aSc').onclick = () => openScore(s); $('aTk').onclick = () => openTask(null, [id]); $('aMt').onclick = () => openMeet(null, [id]);
   const sc = SCORES.filter(x => x.student_id === id).sort((a, b) => (b.on_date || '').localeCompare(a.on_date || '') || b.id - a.id), mt = meetsOf(id), tk = TASKS.filter(x => x.student_id === id).sort((a, b) => !!a.done_on - !!b.done_on || (a.due_on || '9').localeCompare(b.due_on || '9'));
-  const pr = progOf(id), p = pr[0], first = pr[pr.length - 1], gain = p && first !== p ? lessons(p) - lessons(first) : 0;
+  const pr = progOf(id), p = pr[0], ch = MDC.change(pr);
   const exams = ['ielts', 'sat'].filter(k => s[k + '_on']).map(k => `<span class="mq-chip">${k.toUpperCase()}: ${fmtDate(s[k + '_on'])}${daysLeft(s[k + '_on']) >= 0 ? ' · ' + esc(daysText(daysLeft(s[k + '_on']))) : ''}</span>`).join('');
   $('view').innerHTML = `<div class="card mq-hero"><span class="mq-av big">${esc(initials(s.full_name))}</span><div class="mq-hero-t"><h2>${esc(s.full_name)}</h2><p class="muted">${esc([metaOf(s), s.joined_year].filter(Boolean).join(' · '))}</p>${s.goal ? `<p><b>${esc(t('mq_target'))}:</b> ${esc(s.goal)}</p>` : ''}${exams}</div><div class="mq-scs">${scoreBox(s, 'ielts')}${scoreBox(s, 'sat')}${scoreBox(s, 'gpa')}</div>${s.note ? `<p class="mq-pre mq-hero-n">${esc(s.note)}</p>` : ''}</div>
     <div class="mq-two"><div class="card"><div class="card-h"><h2>${icon('flag', 18)} ${esc(t('mq_tab_tasks'))}</h2></div>${tk.length ? tk.map(x => `<div class="mq-row"><button type="button" class="mq-tick${x.done_on ? ' on' : ''}" data-tick="${x.id}" aria-pressed="${!!x.done_on}" aria-label="${esc(x.title)}">${icon('check', 14)}</button><div><b>${esc(x.title)}</b>${x.details ? `<p class="mq-pre">${esc(x.details)}</p>` : ''}<small class="${!x.done_on && x.due_on && x.due_on < today() ? 'mq-bad' : 'muted'}">${x.done_on ? '✓ ' + fmtDate(x.done_on) : x.due_on ? fmtDate(x.due_on) + ' · ' + esc(dayN(x.due_on)) : ''}</small></div></div>`).join('') : `<p class="muted">${esc(t('mq_no_tasks'))}</p>`}</div>
     <div class="card"><div class="card-h"><h2>${icon('chart', 18)} ${esc(t('mq_scores'))}</h2></div>${sc.length ? sc.map(x => `<div class="mq-row"><div><b>${esc(x.kind === 'gpa' ? t('mq_gpa') : x.kind.toUpperCase())} ${+x.score}</b>${x.mock ? ` <span class="mq-chip">${esc(t('mq_mock_s'))}</span>` : ''}<small class="muted">${x.on_date ? fmtDate(x.on_date) : esc(t('mq_day_unk'))}${x.note ? ' · ' + esc(x.note) : ''}</small></div><button type="button" class="iconbtn sm" data-dsc="${x.id}" title="${esc(t('delete'))}" aria-label="${esc(t('delete'))}">${icon('trash', 15)}</button></div>`).join('') : `<p class="muted">${esc(t('mq_no_scores'))}</p>`}</div></div>
-    <div class="card"><div class="card-h"><h2>${icon('book', 18)} ${esc(t('mq_pl'))}</h2>${p ? `<span class="muted">${esc(t('mq_pl_at', { d: fmtDate(p.taken_on) }))}</span>` : ''}</div>${p ? `<div class="mq-cs wide">${p.courses.map(courseBar).join('')}</div><div class="mq-foot"><span>${esc(t('mq_tests'))}: <b>${p.tests ?? '—'}</b></span><span>${esc(t('mq_acc'))}: <b>${p.accuracy == null ? '—' : +p.accuracy + '%'}</b></span><span>${esc(t('mq_avg'))}: <b>${p.avg_score == null ? '—' : +p.avg_score + '%'}</b></span><span class="${old(p.last_on) ? 'mq-bad' : ''}">${esc(t('mq_last_on'))}: <b>${fmtDate(p.last_on)}</b></span>${gain > 0 ? `<span class="mq-ok">${esc(t('mq_growth', { n: gain, d: fmtDate(first.taken_on) }))}</span>` : ''}</div>` : `<p class="muted">${esc(t('mq_pl_none'))}</p>`}</div>
+    <div class="card"><div class="card-h"><h2>${icon('book', 18)} ${esc(t('mq_pl'))}</h2>${p ? `<span class="muted">${esc(t('mq_pl_at', { d: fmtDate(p.taken_on) }))}</span>` : ''}</div>${p ? `<div class="mq-group in">${rings(p)}<div class="mq-goals">${goalLine(s, p, 'ielts')}${goalLine(s, p, 'sat')}${needGoal(s) ? `<button type="button" class="mq-set" data-goal="${s.id}">${icon('flag', 14)} ${esc(t('mq_set_goal'))}</button>` : ''}</div></div><div class="mq-foot"><span>${esc(t('mq_tests'))}: <b>${p.tests ?? '—'}</b></span><span>${esc(t('mq_acc'))}: <b>${p.accuracy == null ? '—' : +p.accuracy + '%'}</b></span><span>${esc(t('mq_avg'))}: <b>${p.avg_score == null ? '—' : +p.avg_score + '%'}</b></span><span class="${old(p.last_on) ? 'mq-bad' : ''}">${esc(t('mq_last_on'))}: <b>${fmtDate(p.last_on)}</b></span>${chg(ch)}</div>` : `<p class="muted">${esc(t('mq_pl_none'))}</p>`}</div>
     <div class="card"><div class="card-h"><h2>${icon('calendar', 18)} ${esc(t('mq_tab_meetings'))}</h2></div>${mt.length ? mt.map(a => meetRow(a.m, a)).join('') : `<p class="muted">${esc(t('mq_no_meet'))}</p>`}</div>`;
-  on('[data-tick]', (b) => tick(+b.dataset.tick)); on('[data-meet]', (b) => openMeet(MEETS.find(m => m.id === +b.dataset.meet)));
+  on('[data-goal]', () => openStudent(s)); on('[data-tick]', (b) => tick(+b.dataset.tick)); on('[data-meet]', (b) => openMeet(MEETS.find(m => m.id === +b.dataset.meet)));
   on('[data-dsc]', async (b) => { if (await ask(t('mq_del_score'), { danger: true })) run(sb.from('md_scores').delete().eq('id', +b.dataset.dsc)); });
 }
 async function run(q) { const { error } = await q; if (error) { toast(errText(error), 'err'); return false; } toast(t('saved')); await reload(); return true; }

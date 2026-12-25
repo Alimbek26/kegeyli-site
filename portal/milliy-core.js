@@ -48,6 +48,32 @@ const MDC = (() => {
     });
     return Object.entries(r).filter(([, ids]) => ids.length).map(([k, ids]) => ({ k, ids }));
   }
-  return { key, readPlatform, attendance, latest, alerts, addDays, LV };
+  /* ---- lessons on the platform: snapshots = rows of md_progress of one student, newest first ---- */
+  const KINDS = ['ielts', 'math', 'eng'];
+  const kindOf = (n) => { const k = String(n || '').trim().toLowerCase(); return k === 'ielts' ? 'ielts' : k === 'sat math' ? 'math' : k === 'sat english' ? 'eng' : null; };   // mock tests are not a ring
+  const course = (p, kind) => (p?.courses || []).find(c => kindOf(c.n) === kind) || null;
+  const share = (c) => (!c ? null : c.all ? 100 : c.t ? Math.round(c.d / c.t * 100) : 0);
+  // lessons done between two snapshots; a course that became "all" counts the lessons that were left. Never negative.
+  function gained(now, then) {
+    return (now?.courses || []).reduce((n, c) => { const o = (then?.courses || []).find(x => x.n === c.n); if (!o || o.all) return n + (o ? 0 : c.d || 0); return n + Math.max(0, (c.all ? o.t : c.d) - o.d); }, 0);
+  }
+  // change over about a week: against the newest copy that is 6 days or older, else the oldest one. null = only one copy so far
+  function change(snaps) {
+    if (snaps.length < 2) return null;
+    const now = snaps[0], edge = addDays(now.taken_on, -6), base = snaps.slice(1).find(s => s.taken_on <= edge) || snaps[snaps.length - 1];
+    return { n: gained(now, base), from: base.taken_on };
+  }
+  // the day since which no lesson was done (only from our own copies), or null when the last copy brought something new
+  function still(snaps) { let d = null; for (let i = 1; i < snaps.length && !gained(snaps[0], snaps[i]); i++) d = snaps[i].taken_on; return d; }
+  // lessons a week until the exam. exam ielts | sat (sat = both courses the student has). null = no date, date passed, or no lessons known
+  function pace(p, exam, day, today) {
+    if (!day || day < today) return null;
+    const cs = (exam === 'ielts' ? ['ielts'] : ['math', 'eng']).map(k => course(p, k)).filter(Boolean); if (!cs.length) return null;
+    const left = cs.reduce((n, c) => n + (c.all ? 0 : c.t - c.d), 0), weeks = Math.max(1, Math.ceil((new Date(day) - new Date(today)) / 6048e5));
+    return { left, weeks, per: Math.ceil(left / weeks) };
+  }
+  // average share of a course over the students who take it
+  function groupShare(ps, kind) { const v = ps.map(p => share(course(p, kind))).filter(x => x != null); return { n: v.length, pct: v.length ? Math.round(v.reduce((a, b) => a + b, 0) / v.length) : null }; }
+  return { KINDS, course, share, gained, change, still, pace, groupShare, key, readPlatform, attendance, latest, alerts, addDays, LV };
 })();
 if (typeof module !== 'undefined') module.exports = MDC;
