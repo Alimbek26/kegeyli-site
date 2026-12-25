@@ -11,6 +11,7 @@ Object.assign(TR, {
   nx_week: L('Bul háptedegi qádemler', 'Steps for this week', 'Bu haftadagi qadamlar', 'Шаги на эту неделю'),
   nx_week_d: L('Eń áhmiyetlisi birinshi. Birewinen basla.', 'The most important one is first. Start with that.', 'Eng muhimi birinchi. Bittasidan boshla.', 'Самый важный — первый. Начни с него.'),
   nx_week_staff: L('Oqıwshı da usı betti kóredi. Eń áhmiyetlisi birinshi.', 'The student sees the same page. The most important one is first.', 'O‘quvchi ham shu sahifani ko‘radi. Eng muhimi birinchi.', 'Ученик видит эту же страницу. Самый важный шаг — первый.'),
+  nx_all: L('Tolıq kóriw', 'See it all', 'To‘liq ko‘rish', 'Подробнее'),
   nx_field: L('Baǵdardı tańla', 'Choose a field', 'Yo‘nalishni tanla', 'Выбери направление'),
   nx_field_d: L('Mektepte baǵdar saqlanbaǵan. Sınap kórip tańla, keyin klass basshıńa ayt, ol saqlaydı.', 'No field is saved at school. Try a few, then tell your class teacher, who saves it.', 'Maktabda yo‘nalish saqlanmagan. Sinab ko‘rib tanla, keyin sinf rahbaringga ayt, u saqlaydi.', 'Направление не сохранено. Попробуй разные и скажи классному руководителю, он сохранит.'),
   nx_exam: L('{s} imtixanına tayarlan', 'Get ready for the {s} exam', '{s} imtihoniga tayyorlan', 'Подготовься к экзамену: {s}'),

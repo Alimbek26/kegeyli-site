@@ -2,6 +2,12 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-26 (11): "Keyingi qádem" on the student dashboard (no SQL)
+- **New card at the top** of the dashboard for students of grades 9–11: the goal with its ring and the same steps for this week as on the student page, in the same order. Each line opens the place where the step is done.
+- Not shown to teachers, admins, grades 5–8, or accounts that are not joined to a student record yet.
+- It only reads, and is switched off together with the tab (`nextstep: false` in config.js).
+- **How to check**: sign in as a student of grade 9–11. The steps on the dashboard and in "My school record" → "Next step" must be the same.
+
 ## 2026-12-26 (10): Hungary page for Google, and a link to the CHSB platform (no SQL)
 - **Hungary page** (4 languages): the title in Google now says 2027/28 and that it is about applying from Uzbekistan. The heading on the page is the same as before.
 - **New deadline**: Stipendium Hungaricum was extended to 1 February 2027 (official news of 22 December 2026). Corrected on the Hungary page and in the deadline calendar.

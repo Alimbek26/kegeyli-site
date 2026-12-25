@@ -43,3 +43,22 @@
   .nx-task { grid-template-columns: auto minmax(0, 1fr); padding: 16px; } .nx-task .nx-chip { grid-column: 2; justify-self: start; } .nx-task .btn { grid-column: 1 / -1; justify-content: center; }
 }
 @media (prefers-reduced-motion: reduce) { .nx-ring .on { animation: none; } }
+/* the card on the dashboard (dash-next.js). Prefix nxd- */
+.nxd { display: grid; grid-template-columns: minmax(230px, 300px) minmax(0, 1fr); padding: 0; overflow: hidden; } .nxd[hidden] { display: none; }
+.nxd-goal { display: flex; flex-direction: column; justify-content: center; gap: 14px; padding: 24px; color: #fff; text-decoration: none; background: radial-gradient(120% 90% at 100% 0, #17819f 0, transparent 60%), linear-gradient(150deg, #07394a, #0b5f78); }
+.nxd-ring { position: relative; width: 92px; height: 92px; flex: none; } .nxd-ring svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+.nxd-ring circle { fill: none; stroke: rgba(255, 255, 255, .17); stroke-width: 8; } .nxd-ring .on { stroke: var(--gold); stroke-linecap: round; }
+.nxd-ring b { position: absolute; inset: 0; display: grid; grid-auto-flow: column; place-content: center; align-items: baseline; font: 800 25px "Inter Tight", Inter, sans-serif; } .nxd-ring b small { font-size: 13px; opacity: .8; }
+.nxd-comp { display: grid; place-items: center; flex: none; width: 68px; height: 68px; border-radius: 50%; background: var(--gold); color: #07394a; }
+.nxd-gt { display: grid; gap: 3px; font-size: 14px; color: rgba(255, 255, 255, .85); } .nxd-gt small { font-size: 13px; } .nxd-gt b { font: 700 20px/1.2 "Inter Tight", Inter, sans-serif; color: #fff; text-wrap: balance; }
+.nxd-main { padding: 20px 22px 12px; min-width: 0; } .nxd-h { display: flex; align-items: center; justify-content: space-between; gap: 6px 14px; flex-wrap: wrap; } .nxd-h h2 { font-size: 20px; font-weight: 700; }
+.nxd-h a { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; font-weight: 600; font-size: 14px; color: var(--teal); text-decoration: none; } .nxd-h a:hover { text-decoration: underline; }
+.nxd ol { list-style: none; margin: 4px 0 0; padding: 0; } .nxd-row + .nxd-row { border-top: 1px solid var(--line); }
+.nxd-row { --k: var(--teal); --kb: var(--tealbg); } .nxd-row.k-grade { --k: light-dark(#8a5d00, #f2c14e); --kb: light-dark(#fff1c7, #3a2f0f); } .nxd-row.k-exam, .nxd-row.k-ends, .nxd-row.k-result { --k: light-dark(#b42332, #ef6b76); --kb: light-dark(#fbe4e6, #3a161b); }
+.nxd-row a { display: flex; align-items: center; gap: 13px; min-height: 56px; padding: 9px 0; color: inherit; text-decoration: none; } .nxd-row a > svg { flex: none; color: var(--soft); transition: transform .15s; } .nxd-row a:hover > svg { transform: translateX(3px); } .nxd-row a:hover .nxd-tx b { color: var(--teal); }
+.nxd-no { display: grid; place-items: center; flex: none; width: 34px; height: 34px; border-radius: 11px; background: var(--kb); color: var(--k); font: 800 17px "Inter Tight", Inter, sans-serif; }
+.nxd-tx { flex: 1; min-width: 0; } .nxd-tx b { display: block; font-size: 15.5px; font-weight: 600; } .nxd-tx small { display: block; margin-top: 2px; font-size: 14px; color: var(--soft); }
+@media (max-width: 760px) {
+  .nxd { grid-template-columns: 1fr; } .nxd-goal { flex-direction: row; align-items: center; justify-content: flex-start; padding: 16px; } .nxd-ring { width: 74px; height: 74px; } .nxd-ring b { font-size: 21px; } .nxd-comp { width: 54px; height: 54px; } .nxd-gt b { font-size: 18px; }
+  .nxd-main { padding: 14px 16px 6px; } .nxd-h { gap: 0 8px; } .nxd-h h2 { font-size: 18px; } .nxd-row a { flex-wrap: wrap; gap: 6px 12px; } .nxd-tx { flex: 1 1 60%; } .nxd-row .nx-chip { order: 3; margin-left: 46px; } .nxd-row a:has(.nx-chip) { padding-bottom: 12px; }
+}

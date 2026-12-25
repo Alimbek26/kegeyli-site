@@ -1,4 +1,4 @@
-"""Student page, tab "Keyingi qádem" (student-next.js), with invented students in headless Chrome.
+"""Student page, tab "Keyingi qádem" (student-next.js) and its card on the dashboard (dash-next.js), with invented students in headless Chrome.
 Usage: python3 portal/tests/ui/check_student_next.py [screenshot folder]"""
 import http.server, json, os, re, socketserver, sys, threading
 from datetime import date, timedelta
@@ -54,9 +54,15 @@ if __name__ == '__main__':
         ctx.route(re.compile(r'https://fonts\.(googleapis|gstatic)\.com/.*'), lambda r: r.abort())
         ctx.route('**/data/cert-teachers.json', lambda r: r.fulfill(body=json.dumps(CT, ensure_ascii=False), content_type='application/json'))
         p = ctx.new_page(); errs = []; p.on('pageerror', lambda e: errs.append(str(e)))
+        if tab is None: return ctx, p, errs
         p.goto(f'http://127.0.0.1:{port}/portal/student.html?id={sid}#{tab}'); p.wait_for_selector('.sp-tabs', timeout=9000)
         if tab == 'next': p.wait_for_selector('.nx-tasks, #pane .sp-grid', timeout=9000)
         p.wait_for_timeout(900); return ctx, p, errs
+    def dash(br, sid, width=1280, lang='en', role='student', data=DATA, dark=False):   # the dashboard, signed in as one student
+        x = json.loads(json.dumps(data))
+        for q in x['students']: q['profile_id'] = ME if q['id'] == sid else None
+        ctx, p, errs = page(br, sid, width, lang, role, x, dark, None)
+        p.goto(f'http://127.0.0.1:{port}/portal/dashboard.html'); p.wait_for_selector('#mainView:not([hidden])', timeout=9000); p.wait_for_timeout(1500); return ctx, p, errs
     with sync_playwright() as pw:
         br = pw.chromium.launch(executable_path=os.environ.get('CHROME') or None)
         ctx, p, errs = page(br, 's1'); need(p.locator('.nx-path li').count() == 5 and 'Compulsory' in p.inner_text('.nx-path'), 'the way to the goal has five named places'); h = p.locator('.nx-task h3').all_text_contents(); txt = p.inner_text('#nxBox')
@@ -81,5 +87,22 @@ if __name__ == '__main__':
                 need(p.evaluate('document.documentElement.scrollWidth <= innerWidth') and not errs and not re.search(r'nx_|\{\w\}|undefined|NaN', tx), f'phone {lang} {sid}: no sideways scroll, every word there {errs[:1]}')
                 if lang == 'kaa' and sid == 's1': p.screenshot(path=f'{OUT}/phone.png', full_page=True)
                 ctx.close()
+        # the card on the dashboard: the same steps in the same order as the tab, each line opens its place
+        for sid in ('s1', 's2', 's3', 's4'):
+            ctx, p, errs = page(br, sid); tab = [x.strip() for x in p.locator('.nx-task h3').all_text_contents()]; ctx.close()
+            ctx, p, errs = dash(br, sid); got = [x.strip() for x in p.locator('.nxd-tx b').all_text_contents()]
+            need(got == tab and len(got) == (2 if sid == 's3' else 3) and not errs, f'dashboard {sid}: the same steps as the tab {got} {errs[:1]}'); p.screenshot(path=f'{OUT}/dash-{sid}.png'); ctx.close()
+        ctx, p, errs = dash(br, 's1'); link = p.locator('.nxd-row a[href="student.html#journal"]'); need(link.count() == 1, 'the falling grades line leads to the journal')
+        link.click(); p.wait_for_selector('.sp-tabs .on', timeout=9000); p.wait_for_timeout(600); need(p.locator('.sp-tabs .on').get_attribute('data-tab') == 'journal' and not errs, f'and opens it {errs[:1]}'); ctx.close()
+        ctx, p, errs = dash(br, 's1', data=young); need(p.locator('#nextCard').is_hidden() and not errs, f'dashboard, grade 8: no card {errs[:1]}'); ctx.close()
+        ctx, p, errs = dash(br, 'nobody'); need(p.locator('#nextCard').is_hidden() and not errs, f'account without a record: no card {errs[:1]}'); ctx.close()
+        for role in ('teacher', 'admin'): ctx, p, errs = dash(br, 's1', role=role); need(p.locator('#nextCard').is_hidden() and not errs, f'{role}: no card {errs[:1]}'); ctx.close()
+        for lang in ('kaa', 'uz', 'ru'):
+            for sid in ('s1', 's3'):
+                ctx, p, errs = dash(br, sid, 390, lang); tx = p.inner_text('#nextCard')
+                need(p.evaluate('document.documentElement.scrollWidth <= innerWidth') and not errs and tx and not re.search(r'nxd?_|\{\w\}|undefined|NaN', tx), f'dashboard phone {lang} {sid} {errs[:1]}')
+                if lang == 'kaa': p.locator('#nextCard').screenshot(path=f'{OUT}/dash-phone-{sid}.png')
+                ctx.close()
+        ctx, p, errs = dash(br, 's1', dark=True); p.locator('#nextCard').screenshot(path=f'{OUT}/dash-dark.png'); ctx.close()
         ctx, p, errs = page(br, 's1', dark=True); p.screenshot(path=f'{OUT}/dark.png', full_page=True); ctx.close(); br.close()
     print('\n' + ('ALL GOOD' if not problems else f'{len(problems)} problem(s)')); sys.exit(bool(problems))

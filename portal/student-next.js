@@ -91,5 +91,21 @@ const NXT = (function () {
     ready = null;
     return `<div id="nxBox" class="nx"><div class="card skel" style="height:240px"></div></div>`;
   }
-  return { show, pane, reset };
+  /* ---------- the same steps on the dashboard (dash-next.js): small ring + three lines, each line opens its place ---------- */
+  async function card() {
+    ready = load(); await ready;
+    const { d, r, out } = X, R = 34, L0 = 2 * Math.PI * R, me = 'student.html#';
+    const ring = r ? `<span class="nxd-ring" role="img" aria-label="${out.pct}%"><svg viewBox="0 0 80 80"><circle cx="40" cy="40" r="${R}"/>${out.pct ? `<circle class="on" cx="40" cy="40" r="${R}" stroke-dasharray="${L0 * out.pct / 100} ${L0}"/>` : ''}</svg><b>${out.pct}<small>%</small></b></span>`
+      : `<span class="nxd-comp">${icon('compass', 34)}</span>`;
+    const goal = r ? `<small>${esc(t(d.saved ? 'nx_goal' : 'nx_goal_try'))}</small><b>${esc(d.blockName(d.plan.block1))} + ${esc(d.blockName(d.plan.block2))}</b><span>${esc(t(r.sure >= d.target ? 'nx_done' : 'nx_ring', { a: n1(r.sure), b: d.target }))}</span>`
+      : `<b>${esc(t('nx_start', { n: S.full_name.split(' ')[1] || S.full_name }))}</b><span>${esc(t('nx_start_d'))}</span>`;
+    const rows = out.tasks.map((k, i) => {
+      const w = words(k), b = w.b, out1 = b && b.href && b.href[0] === '/';
+      return `<li class="nxd-row k-${k.grade ? 'grade' : k.cert ? 'cert' : k.kind}"><a href="${esc(!b ? me + 'next' : b.go ? me + b.go : b.href)}"${out1 ? ' target="_blank" rel="noopener"' : ''}><span class="nxd-no">${i + 1}</span>
+        <span class="nxd-tx"><b>${esc(w.h)}</b>${i ? '' : `<small>${esc(w.why)}</small>`}</span>${w.chip ? `<span class="nx-chip">${esc(w.chip)}</span>` : ''}${icon('arrowRight', 17)}</a></li>`;
+    }).join('');
+    return `<a class="nxd-goal" href="${me}next">${ring}<span class="nxd-gt">${goal}</span></a>
+      <div class="nxd-main"><div class="nxd-h"><h2>${esc(t('nx_week'))}</h2><a href="${me}next">${esc(t('nx_all'))} ${icon('arrowRight', 15)}</a></div><ol>${rows}</ol></div>`;
+  }
+  return { show, pane, card, reset };
 })();
