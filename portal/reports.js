@@ -66,6 +66,7 @@ function route() {
   const tabs = [['mine', 'rp_tab_mine']];
   if (MGR() || toReview().length) tabs.push(['review', 'rp_tab_review', toReview().length]);
   if (MGR()) tabs.push(['all', 'rp_tab_all']);
+  if (isAdmin() && typeof IND !== 'undefined') tabs.push(['tables', 'ind_tab']);   // key indicators (indicators.js)
   tabs.push(['sig', 'rp_tab_sig']);
   const tab = (k) => { $('tabs').innerHTML = tabs.map(([key, label, n]) => `<a href="#${key}" class="${key === k ? 'on' : ''}">${esc(t(label))}${n ? ` <b class="tk-count">${n}</b>` : ''}</a>`).join(''); window.scrollTo({ top: 0 }); };
   if (/^r\d+$/.test(cur)) { tab(null); return viewDoc(+cur.slice(1)); }
@@ -73,7 +74,8 @@ function route() {
   if (cur === 'edit') { tab(null); return viewEditor(+h.split('/')[1], null); }
   const k = tabs.some(x => x[0] === cur) ? cur : 'mine';
   tab(k);
-  ({ mine: viewMine, review: viewReview, all: viewAll, sig: viewSig })[k]();
+  $('view').onclick = $('view').onchange = null;
+  ({ mine: viewMine, review: viewReview, all: viewAll, sig: viewSig, tables: () => IND.view($('view')) })[k]();
 }
 
 // Only the author's unsent draft (sent reports are school documents and stay)
