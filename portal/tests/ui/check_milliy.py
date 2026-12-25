@@ -17,6 +17,7 @@ MD = dict(md_students=[ST(1, 'Alfa Betova', goal='<b>IT</b>, KAIST', sat_on=D(12
            dict(id=3, student_id=3, university_id=1, program=None, intake_year=None, category=None, stage='preparing', round='regular', deadline=D(3), submitted_on=None, decision_on=None, fee_waiver=None, scholarship_pct=None, scholarship_note=None, portal_url=None, checklist=[], notes=None)],
   md_rating=[dict(id=1, student_id=1, category='olymp', state='rejected', points=None, sent_on=D(-40), decided_on=D(-9), reply='Not an <b>olympiad</b>', note=None, items=[dict(t='Maths <i>1st</i>', d=D(-60), p=True), dict(t='Chess', d=None, p=False)]), dict(id=2, student_id=1, category='art', state='approved', points='1.50', sent_on=None, decided_on=None, reply=None, note=None, items=[]),
              dict(id=3, student_id=1, category='course', state='review', points=None, sent_on=D(-45), decided_on=None, reply=None, note=None, items=[dict(t='Camp', d=D(-3), p=True)]), dict(id=4, student_id=3, category='sport', state='approved', points=9, sent_on=None, decided_on=None, reply=None, note=None, items=[])],
+  md_report_notes=[dict(period=D(0)[:7], done='Ish <b>1</b>', problems=None, plans=None)],
   md_news=[dict(id=1, title='Friday', body='Come <u>all</u>', pinned=True, created_at=D(-1))])
 last = lambda p, n: p.evaluate(f'(window.__WRITES||[]).filter(x=>x.name==="{n}").pop()')
 rpc = lambda p, n: p.evaluate(f'(window.__RPC||[]).filter(x=>x.name==="{n}").pop()')
@@ -25,7 +26,7 @@ with sync_playwright() as pw:
     br = pw.chromium.launch()
     for lang in ('kaa', 'en', 'uz', 'ru'):
         for w in (360, 1280):
-            for h in ('home', 'progress', 'rating', 'apps', 'students', 's1', 's2', 'meetings', 'tasks', 'news'):
+            for h in ('home', 'progress', 'rating', 'apps', 'students', 's1', 's2', 'meetings', 'tasks', 'news', 'report'):
                 c, p, errs = page(br, lang, w, url='milliy.html#' + h, data=MD)
                 raw = re.findall(r'\b(?:mq|un)_\w+|undefined|NaN|\[object', p.inner_text('body')); sw = p.evaluate('document.documentElement.scrollWidth-innerWidth')
                 ok(not errs and not raw and sw <= 1 and p.locator('main i, main u').filter(has_text=re.compile('plan|all')).count() == 0, f'{lang} {w} #{h} {errs} {raw} {sw}')
@@ -39,7 +40,7 @@ with sync_playwright() as pw:
                 c.close()
     c, p, errs = page(br, 'en', 1280, url='milliy.html#home', data=MD); txt = p.inner_text('#view')
     ok(all(x in txt for x in ('Overdue tasks', 'Not on the platform', 'Exam within 30 days', '50%', '72%', 'Every student')) and 'Missed the last two' not in txt and 'Zeta' not in txt, 'dashboard: right reasons, only active students')
-    g = p.locator('aside.side details[data-g=nav_g_md]'); ok(g.count() == 1 and g.locator('a').count() == 8 and g.locator('.sd-fav').count() == 1 and g.evaluate('e=>e.open'), 'own menu group with eight links')
+    g = p.locator('aside.side details[data-g=nav_g_md]'); ok(g.count() == 1 and g.locator('a').count() == 9 and g.locator('.sd-fav').count() == 1 and g.evaluate('e=>e.open'), 'own menu group with nine links')
     g.locator('a[href$="#tasks"]').click(); p.wait_for_timeout(200); ok(p.locator('aside.side a.on').get_attribute('href') == 'milliy.html#tasks' and 'Shortlist' in p.inner_text('#view') and 'Draft' not in p.inner_text('#view'), 'menu link opens the tab; done tasks are apart')
     p.click('[data-tick="1"]'); p.wait_for_timeout(200); ok(last(p, 'md_tasks')['v'] == {'done_on': D(0)}, 'tick = done today')
     p.click('[data-ed]'); ok(p.locator('[name=who]:checked').count() == 2, 'the task shows its students'); p.uncheck('[name=who][value="2"]'); save(p); r = rpc(p, 'md_task_save')['a']; ok(r['p_batch'] == B1 and r['p']['ids'] == [1], 'task saved')
@@ -81,6 +82,14 @@ with sync_playwright() as pw:
     p.click('.mq-rt [data-rate="1:olymp"]'); d = p.locator('.mq-dlg'); ok(p.input_value('[name=it0]') == 'Maths <i>1st</i>' and 'olympiad' in p.input_value('[name=reply]'), 'opens with its achievements'); p.screenshot(path=f'{OUT}/rating-form.png'); d.locator('[data-rm]').nth(1).click(); p.click('[data-add]'); d.locator('[data-p]').last.check(); save(p); ok('Write what' in d.locator('.err').inner_text(), 'an achievement needs a name'); d.locator('[data-t]').last.fill('IT')
     p.select_option('[name=state]', 'approved'); p.fill('[name=points]', '101'); save(p); ok('0–100' in d.locator('.err').inner_text(), 'over 100 refused'); p.fill('[name=points]', '4'); p.fill('[name=decided_on]', D(3)); save(p); ok('future' in d.locator('.err').inner_text(), 'no decision in the future'); p.fill('[name=decided_on]', D(-1)); save(p); v = last(p, 'md_rating')['v']; ok(v['points'] == 4 and [i['t'] for i in v['items']] == ['Maths <i>1st</i>', 'IT'] and v['state'] == 'approved', f'points saved {v}')
     p.goto(BASE + 'milliy.html?rt2#home'); p.wait_for_timeout(600); ok('Something to do in the rating' in p.inner_text('#view'), 'dashboard: rating'); p.goto(BASE + 'milliy.html?rt3#s1'); p.wait_for_timeout(600); ok(p.locator('.mq-rt-r').count() == 3 and '1.5' in p.inner_text('.mq-rt-t') and p.locator('.mq-rt-add button').count() == 7 and '<b>olympiad</b>' in p.inner_text('#view'), 'card on the student page')
+    # report and alerts
+    p.goto(BASE + 'milliy.html?rp#report'); p.wait_for_timeout(600); x = p.inner_text('.mq-pp'); ok('maslahatchi hisoboti' in x and 'Ish <b>1</b>' in x and 'Alfa Betova' in x and 'Zeta' not in x and 'Muammolar' not in x and p.locator('#ppS').is_disabled(), f'report {x[:300]}')
+    p.fill('[name=problems]', 'Kam vaqt'); ok('Muammolar va takliflar' in p.inner_text('.mq-pp') and p.locator('#ppS').is_enabled(), 'typed words are on the paper at once'); p.emulate_media(media='print'); p.pdf(path=f'{OUT}/report.pdf', prefer_css_page_size=True); import subprocess; pt = subprocess.run(['pdftotext', f'{OUT}/report.pdf', '-'], capture_output=True, text=True).stdout; ok('maslahatchi hisoboti' in pt and 'Kam vaqt' in pt and 'Print or PDF' not in pt and 'Milliy dastur\n' not in pt[:40], f'the printed page has only the report {pt[:200]}'); p.emulate_media(media='screen')
+    with p.expect_download() as dl: p.click('#aWord')
+    dl.value.save_as(f'{OUT}/report.docx'); v = last(p, 'md_report_notes'); ok(dl.value.suggested_filename.endswith('.docx') and v['op'] == 'upsert' and v['v']['problems'] == 'Kam vaqt', f'saved before the file is made {v}')
+    p.select_option('#ppP', D(0)[:4]); p.wait_for_timeout(500); ok(D(0)[:4] + '-yil' in p.inner_text('.mq-pp') and 'Ish' not in p.inner_text('.mq-pp'), 'another period has its own words')
+    p.add_init_script("window.__AL={on:false,tg:true,today:null}; window.__RPCFN={md_alert_me:()=>window.__AL, md_alert_set:a=>({on:a.p_on,tg:true,today:'Test: 2'})}")
+    p.goto(BASE + 'milliy.html?al#home'); p.wait_for_timeout(600); ok('Numbers only' in p.inner_text('.mq-z'), 'alerts are off'); p.click('[data-alon]'); p.wait_for_timeout(300); ok(rpc(p, 'md_alert_set')['a'] == dict(p_on=True) and 'Test: 2' in p.inner_text('.mq-z') and 'Turn off' in p.inner_text('.mq-z'), 'switch'); p.locator('.mq-z').screenshot(path=f'{OUT}/alerts.png')
     # photo
     from PIL import Image; pic = os.path.join(OUT, 'in.png'); im = Image.new('RGB', (600, 900), '#20a040'); im.paste('#d02020', (0, 0, 600, 200)); im.save(pic); open(os.path.join(OUT, 'bad.png'), 'w').write('no')
     p.goto(BASE + 'milliy.html?ph#s1'); p.wait_for_timeout(500); p.click('#aEd'); p.set_input_files('[data-phf]', os.path.join(OUT, 'bad.png')); p.wait_for_timeout(200); ok('not a picture' in p.inner_text('.mq-dlg .err'), 'a broken file is refused')
@@ -95,5 +104,6 @@ with sync_playwright() as pw:
         c, p, errs = page(br, 'en', 1280, role=role, url='milliy.html', data=MD); ok('dashboard.html' in p.url and p.locator('a[href^="milliy.html"]').count() == 0, f'{role} is sent away'); c.close()
     c, p, errs = page(br, 'en', 1280, url='milliy.html#apps', data={k: v for k, v in MD.items() if k != 'md_apps'}); ok(p.locator('#tabs a[href="#apps"]').count() == 0 and 'Dashboard' in p.inner_text('#tabs .on') and not errs, 'before sql/193: no tab, the rest works'); c.close()
     c, p, errs = page(br, 'en', 1280, url='milliy.html#rating', data={k: v for k, v in MD.items() if k != 'md_rating'}); ok(p.locator('#tabs a[href="#rating"]').count() == 0 and not errs, 'before sql/196: no tab, the rest works'); c.close()
+    c, p, errs = page(br, 'en', 1280, url='milliy.html#report', data={k: v for k, v in MD.items() if k != 'md_report_notes'}); ok(p.locator('#tabs a[href="#report"]').count() == 0 and p.locator('.mq-z').count() == 0 and not errs, 'before sql/197: no tab, no switch'); c.close()
     c, p, errs = page(br, 'en', 1280, url='milliy.html'); ok('sql/192' in p.inner_text('#view') and not errs, 'before sql/192: a message'); c.close(); br.close()
 print('\nAll good' if not bad else f'\n{len(bad)} problem(s)'); sys.exit(1 if bad else 0)

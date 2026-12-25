@@ -77,6 +77,7 @@ Object.assign(TR, {
   cp_n_cert_reminders: L('Sertifikat eskertiwleri', 'Certificate reminders', 'Sertifikat eslatmalari', 'Напоминания о сертификатах'),
   cp_n_ix_remind: L('Kelgen xat múddetleri', 'Incoming letter deadlines', 'Kiruvchi xat muddatlari', 'Сроки входящих писем'),
   cp_n_letter_reminders: L('Usınıs xat eskertiwleri', 'Recommendation letter reminders', 'Tavsiyanoma eslatmalari', 'Напоминания о рекомендациях'),
+  cp_n_md_alerts: L('Milliy dástúr eskertiwleri', 'Milliy dastur reminders', 'Milliy dastur eslatmalari', 'Напоминания Milliy dastur'),
   cp_n_library_mag_late: L('Kitapxana: keshikken jurnallar', 'Library: late magazines', 'Kutubxona: kechikkan jurnallar', 'Библиотека: просроченные журналы'),
   cp_n_library_late: L('Kitapxana: keshikken kitaplar', 'Library: late books', 'Kutubxona: kechikkan kitoblar', 'Библиотека: просроченные книги'),
   cp_n_obs_remind: L('Sabaq baqlaw eskertiwleri', 'Lesson observation reminders', 'Dars kuzatuvi eslatmalari', 'Напоминания о посещении уроков'),
