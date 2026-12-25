@@ -2,6 +2,11 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-26 (2): Google sign-in returns to the page you came from (no SQL)
+- **Fixed**: when another page sent you to the login page, signing in with Google always opened the dashboard. Now it returns you to that page, for example "Connect Claude to the portal?" or a library QR code. Signing in with a password already did this.
+- New Google accounts still go to the dashboard first, which asks for their role and class.
+- **How to check**: log out, open kegeyliqm.uz/portal/index.html?next=/portal/library.html, press "Google": the library opens.
+
 ## 2026-12-26 (1): Claude connector for the portal, read only (no SQL)
 - **New**: staff can ask Claude about students, absences (PIIMA journal) and exam certificates. Claude signs in with the person's own portal account and sees only what that account may see. It can only read. Students and parents are refused.
 - Edge Function `portal-mcp` (Verify JWT OFF, it checks the sign-in itself) and the approval page `portal/connect.html`.
