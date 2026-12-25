@@ -54,6 +54,7 @@
 .ccx-av { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; background: var(--tealbg); color: var(--teal); font-weight: 700; font-size: 13px; }
 .ccx-av.ccx-n { background: var(--cm-ob); color: var(--cm-o); font-size: 15px; }
 .ccx-who b { font-weight: 600; } .ccx-who small { display: block; color: var(--soft); font-size: 13px; }
+.ccx-who .ccx-by { color: var(--green); } .ccx-by svg { vertical-align: -2px; }
 .ccx-cls { font: 700 12px Inter, sans-serif; padding: 2px 8px; border-radius: 7px; background: var(--tealbg); color: var(--teal); white-space: nowrap; }
 .ccx-diff { grid-column: 3; display: inline-flex; align-items: center; gap: 7px; font-weight: 600; font-size: 14px; font-variant-numeric: tabular-nums; white-space: nowrap; color: var(--soft); }
 .ccx-diff > span { padding: 4px 9px; border-radius: 8px; background: var(--cm-ob); color: var(--cm-o); }
