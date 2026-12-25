@@ -179,7 +179,7 @@ async function run(q) { const { error } = await q; if (error) { toast(errText(er
 async function tick(id) { const x = TASKS.find(y => y.id === id); await run(sb.from('md_tasks').update({ done_on: x.done_on ? null : today() }).eq('id', id)); }
 function errText(e) {
   const m = String(e?.message || e || '');
-  return /md_students_name_uq/.test(m) ? t('mq_dup') : /md_scores_range|_target_check/.test(m) ? t('mq_bad_score') : /choose a student/.test(m) ? t('mq_e_who') : niceError(e);
+  return /md_students_gmail_uq/.test(m) ? t('mq_ac_mdup') : /md_students_name_uq/.test(m) ? t('mq_dup') : /md_scores_range|_target_check/.test(m) ? t('mq_bad_score') : /choose a student/.test(m) ? t('mq_e_who') : niceError(e);
 }
 
 /* ---------------- dialogs ---------------- */
@@ -214,11 +214,12 @@ function openStudent(s) {
     ${pick('grade', 'mq_grade', ['', 9, 10, 11], x.grade, v => t('mq_grade_n', { n: v }))}${pick('status', 'mq_status', ['active', 'paused', 'finished', 'left'], x.status, v => t('mq_st_' + v))}
     ${inp('home_school', 'mq_school', x.home_school, 'maxlength="160"')}${inp('district', 'mq_district', x.district, 'maxlength="80"')}${inp('ielts_target', 'mq_ielts_t', x.ielts_target, 'type="number" min="1" max="9" step="0.5"')}${inp('sat_target', 'mq_sat_t', x.sat_target, 'type="number" min="400" max="1600" step="10"')}
     ${inp('ielts_on', 'mq_ielts_on', x.ielts_on, 'type="date"')}${inp('sat_on', 'mq_sat_on', x.sat_on, 'type="date"')}${inp('joined_year', 'mq_joined', x.joined_year, 'type="number" min="2025" max="2060"')}${inp('platform_name', 'mq_pl_name', x.platform_name, 'maxlength="120" autocomplete="off"')}
-    ${inp('goal', 'mq_goal', x.goal, 'maxlength="500"', true)}${area('note', 'mq_note', x.note, 2000)}<p class="muted un-wide">${esc(t('mq_priv'))}</p></div>`,
+    ${STU.some(y => 'gmail' in y) ? inp('gmail', 'mq_ac_mail', x.gmail, 'type="email" maxlength="120" autocomplete="off" placeholder="name@gmail.com"', true) : ''}${inp('goal', 'mq_goal', x.goal, 'maxlength="500"', true)}${area('note', 'mq_note', x.note, 2000)}<p class="muted un-wide">${esc(t('mq_priv'))}</p></div>`,
   async (f) => {
     const v = {}; ['full_name', 'home_school', 'district', 'goal', 'note', 'platform_name', 'ielts_on', 'sat_on', 'status'].forEach(k => { v[k] = val(f, k); });
     ['grade', 'ielts_target', 'sat_target', 'joined_year'].forEach(k => { v[k] = num(val(f, k)); });
     if (canPh) v.photo = ph;
+    if (f.gmail) { v.gmail = val(f, 'gmail'); if (v.gmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.gmail)) throw t('mq_ac_mail') + '?'; }
     if ((v.ielts_target != null && !okScore('ielts', v.ielts_target)) || (v.sat_target != null && !okScore('sat', v.sat_target))) throw t('mq_bad_score');
     return s ? sb.from('md_students').update(v).eq('id', s.id) : sb.from('md_students').insert(v);
   }, s && { q: t('mq_del_student', { n: s.full_name }), run: () => sb.from('md_students').delete().eq('id', s.id), then: '#students' });
