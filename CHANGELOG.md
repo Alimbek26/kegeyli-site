@@ -2,6 +2,14 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-25 (2): DTM question bank: every question checked, faulty ones repaired (data only, no SQL file)
+- **Checked**: all 42,861 multiple-choice questions without a picture. Uzbek, English and mother tongue questions were solved without seeing the key; Karakalpak and Russian versions were compared with their checked Uzbek originals.
+- **Repaired**: wrong keys, lost or broken text, questions with two right options or none, words that a translation got wrong. The old text and the old key of each one are kept in `qb_text_fixes`.
+- **Doubtful facts** (mostly history, biology, mother tongue) are being looked up in sources. Without proof the printed key stays; with a strong doubt the question is kept out of tests (status "needs fixing").
+- They are AI checks: a mistake is possible. Not checked: questions with pictures, matching and written ones.
+- CLAUDE.md now says where the marks are, so that another chat does not repeat or overwrite this work.
+- **How to check**: Question bank, tab "AI": the results of model `claude-opus-5-6`.
+
 ## 2026-12-25 (1): News archive: all posts translated, old translations checked, repeats joined (no SQL)
 - **Translated**: 733 more Telegram posts (agency news, announcements, quotes, older school posts) now have titles in 4 languages, and texts where the post has a real text. Poems and long literary extracts keep only a translated title. 7 posts have almost no text and stay as they were.
 - **Checked**: all 1,173 earlier translations were read next to the original post; 302 got corrections (names, numbers, places, missing facts, grammar), and style was evened out in others (463 posts changed in all). One spelling for class letters in Russian (9-А), for English names (no accents) and for the Student Union.
