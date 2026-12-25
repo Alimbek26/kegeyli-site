@@ -2,6 +2,13 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-26 (1): Claude connector for the portal, read only (no SQL)
+- **New**: staff can ask Claude about students, absences (PIIMA journal) and exam certificates. Claude signs in with the person's own portal account and sees only what that account may see. It can only read. Students and parents are refused.
+- Edge Function `portal-mcp` (Verify JWT OFF, it checks the sign-in itself) and the approval page `portal/connect.html`.
+- Supabase → Authentication → OAuth Server must be on, authorization path `/portal/connect.html`, dynamic registration on. The page approves only addresses on claude.ai and claude.com.
+- To switch it off: turn off the OAuth Server in Supabase, or delete the function `portal-mcp`.
+- **How to check**: in Claude add the connector `https://giktgjvhfsijthmogjna.supabase.co/functions/v1/portal-mcp`, press Allow on the portal page, then ask "how many students are in each class?".
+
 ## 2026-12-25 (3): DTM question bank: the check is finished (data only, no SQL file)
 - **Checked**: 43,656 questions, now also those with a picture, matching and written ones. Only the 3 essay questions have no key to check.
 - **Corrected or put on hold**: 2,424 (each language version counted), 153 of them got another answer key. 44 are kept out of tests (status "needs fixing"). The old text and key of each one are in `qb_text_fixes`.
