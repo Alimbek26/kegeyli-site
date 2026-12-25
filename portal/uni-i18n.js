@@ -243,7 +243,7 @@ Object.assign(TR, {
   un_l_view: L('Xattı ashıw', 'Open letter', 'Xatni ochish', 'Открыть письмо'),
   un_l_mark_sent: L('Jiberildi dep belgilew', 'Mark as sent', 'Yuborildi deb belgilash', 'Отметить «отправлено»'),
   un_l_note_q: L('Oqıwshıǵa qısqa juwap (qálese):', 'Short note to the student (optional):', 'O‘quvchiga qisqa javob (ixtiyoriy):', 'Короткий ответ ученику (необязательно):'),
-  un_l_private: L('Xattıń ózin tek muǵallim, klass basshısı hám maslahatshı kóredi.', 'Only the teacher, class teacher and counselor can open the letter itself.', 'Xatning o‘zini faqat o‘qituvchi, sinf rahbari va maslahatchi ko‘radi.', 'Само письмо видят только учитель, классный руководитель и консультант.'),
+  un_l_private: L('Xattıń ózin tek muǵallim, klass basshısı hám másláhátshi kóredi.', 'Only the teacher, class teacher and counselor can open the letter itself.', 'Xatning o‘zini faqat o‘qituvchi, sinf rahbari va maslahatchi ko‘radi.', 'Само письмо видят только учитель, классный руководитель и консультант.'),
   un_l_cancel_q: L('Soraw óshiriledi. Dawam etemiz be?', 'The request will be deleted. Continue?', 'So‘rov o‘chiriladi. Davom etamizmi?', 'Запрос будет удалён. Продолжить?'),
   un_l_sent_ok: L('Soraw jiberildi', 'Request sent', 'So‘rov yuborildi', 'Запрос отправлен'),
   un_l_choose: L('Muǵallimdi tańlań.', 'Choose a teacher.', 'O‘qituvchini tanlang.', 'Выберите учителя.'),

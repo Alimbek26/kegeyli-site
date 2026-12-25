@@ -16,8 +16,8 @@ const T = {
   q_dark: Lx('Qarańǵı / jarıq reń', 'Dark / light colours', 'Qorong‘i / yorug‘ rang', 'Тёмная / светлая тема'),
   q_search: Lx('Portalda izlew', 'Search the portal', 'Portalda qidirish', 'Поиск по порталу'),
   still: Lx('Juwap tabılmadı ma?', 'Still stuck?', 'Javob topilmadimi?', 'Не нашли ответ?'),
-  still_p: Lx('Mektep maslahatshısına jazıń: bul bettegi «Jazıw» túymesi arqalı.', 'Write to the school counsellor with the "Write" button on their page.', 'Maktab maslahatchisiga uning sahifasidagi «Yozish» tugmasi orqali yozing.', 'Напишите школьному консультанту кнопкой «Написать» на его странице.'),
-  still_b: Lx('Maslahatshıǵa jazıw', 'Write to the counsellor', 'Maslahatchiga yozish', 'Написать консультанту'),
+  still_p: Lx('Mektep másláhátshisine jazıń: bul bettegi «Jazıw» túymesi arqalı.', 'Write to the school counsellor with the "Write" button on their page.', 'Maktab maslahatchisiga uning sahifasidagi «Yozish» tugmasi orqali yozing.', 'Напишите школьному консультанту кнопкой «Написать» на его странице.'),
+  still_b: Lx('Másláhátshige jazıw', 'Write to the counsellor', 'Maslahatchiga yozish', 'Написать консультанту'),
   g: {
     start: Lx('Baslaw', 'Getting started', 'Boshlash', 'Начало работы'),
     menu: Lx('Menyu hám betler', 'Menu and pages', 'Menyu va sahifalar', 'Меню и страницы'),

@@ -1,0 +1,254 @@
+// Milliy dástúr (milliy.html, admins only; sql/192): students of the programme "Prezident iqtidorli farzandlari", who come from other schools.
+// Tabs: dashboard | students (#s<id> = one student) | meetings | tasks | news. Rules in milliy-core.js (MDC), labels mq_*, styles mq- (dialogs: un-dlg / un-f of universities.css).
+const $ = (id) => document.getElementById(id);
+const TABS = ['home', 'students', 'meetings', 'tasks', 'news'], KEYS = { home: 'mq_title', students: 'mq_nav_students', meetings: 'mq_nav_meetings', tasks: 'mq_nav_tasks', news: 'mq_nav_news' };
+let ME = null, STU = [], SCORES = [], MEETS = [], ATT = [], TASKS = [], PROG = [], NEWS = [], SHOW = 'open';
+const stu = (id) => STU.find(s => s.id === id);
+const today = () => localDay();
+const active = () => STU.filter(s => s.status === 'active');
+const dayN = (d) => { const n = daysLeft(d); return n < 0 ? t('mq_overdue') : daysText(n); };
+const num = (v) => (v == null ? null : +v);
+const meetsOf = (sid) => ATT.filter(a => a.student_id === sid).map(a => ({ ...a, m: MEETS.find(m => m.id === a.meeting_id) })).filter(a => a.m).sort((x, y) => y.m.held_on.localeCompare(x.m.held_on) || y.m.id - x.m.id);
+const held = (sid) => meetsOf(sid).filter(a => a.m.status === 'held').map(a => ({ mark: a.mark, day: a.m.held_on }));
+const progOf = (sid) => PROG.filter(p => p.student_id === sid).sort((a, b) => b.taken_on.localeCompare(a.taken_on));
+const lessons = (p) => (p?.courses || []).reduce((n, c) => n + (c.d || 0), 0);
+const chip = (sid, cls = '', inner = '') => `<a class="mq-chip ${cls}" href="#s${sid}">${esc(stu(sid)?.full_name || '—')}${inner}</a>`;
+const empty = (ic, key) => `<div class="card">${emptyState(ic, t(key))}</div>`;
+
+(async () => {
+  ME = await getMe();
+  if (!ME) return location.replace('index.html?next=' + encodeURIComponent(location.pathname));
+  if (ME.profile?.role !== 'admin' || !requireFeature('milliy')) return location.replace('dashboard.html');
+  fillUser(ME.profile, ME.user); $('sub').textContent = t('mq_sub');
+  window.addEventListener('hashchange', route);
+  if (await load()) route();
+})();
+async function load() {
+  const all = async (name) => { const { data, error } = await fetchAll(() => sb.from(name).select('*').order(name === 'md_attend' ? 'meeting_id' : name === 'md_progress' ? 'taken_on' : 'id').order(name === 'md_attend' || name === 'md_progress' ? 'student_id' : 'created_at')); if (error) throw error; return data || []; };
+  try { [STU, SCORES, MEETS, ATT, TASKS, PROG, NEWS] = await Promise.all(['md_students', 'md_scores', 'md_meetings', 'md_attend', 'md_tasks', 'md_progress', 'md_news'].map(all)); } catch (e) {
+    $('nav').innerHTML = navHtml('mq_title', ME.profile);
+    $('view').innerHTML = `<div class="card">${emptyState('x', /PGRST205|42P01|does not exist|not found/.test((e.code || '') + e.message) ? t('mq_setup') : niceError(e))}</div>`; return false;
+  }
+  STU.sort((a, b) => (a.status !== 'active') - (b.status !== 'active') || a.full_name.localeCompare(b.full_name));
+  MEETS.sort((a, b) => b.held_on.localeCompare(a.held_on) || b.id - a.id);
+  NEWS.sort((a, b) => b.pinned - a.pinned || String(b.created_at).localeCompare(String(a.created_at)));
+  return true;
+}
+const reload = async () => { if (await load()) route(); };
+function route() {
+  const h = location.hash.slice(1), one = /^s(\d+)$/.exec(h), tab = one ? 'students' : TABS.includes(h) ? h : 'home', key = KEYS[tab];
+  if ($('nav').dataset.k !== key) { $('nav').dataset.k = key; $('nav').innerHTML = navHtml(key, ME.profile); fitNav(); }
+  $('tabs').innerHTML = TABS.map(k => `<a href="#${k}" class="${k === tab ? 'on' : ''}"${k === tab ? ' aria-current="page"' : ''}>${esc(t('mq_tab_' + k))}</a>`).join('');
+  { const on = $('tabs').querySelector('.on'); $('tabs').scrollLeft = on.offsetLeft - $('tabs').offsetLeft - 20; }
+  $('acts').innerHTML = '';
+  if (one) return viewOne(+one[1]);
+  ({ home: viewHome, students: viewStudents, meetings: viewMeetings, tasks: viewTasks, news: viewNews })[tab]();
+}
+const act = (html) => { $('acts').innerHTML = html; };
+const on = (sel, fn) => $('view').querySelectorAll(sel).forEach(b => { b.onclick = () => fn(b); });
+
+/* ---------------- dashboard ---------------- */
+function viewHome() {
+  act(`<button class="btn ghost" id="aPl">${icon('download', 16)} ${esc(t('mq_pl_btn'))}</button><button class="btn" id="aMeet">${icon('plus', 17)} ${esc(t('mq_add_meet'))}</button>`);
+  $('aPl').onclick = openPlatform; $('aMeet').onclick = () => openMeet();
+  const mon = today().slice(0, 7), heldAll = MEETS.filter(m => m.status === 'held'), ids = new Set(heldAll.map(m => m.id));
+  const att = MDC.attendance(ATT.filter(a => ids.has(a.meeting_id)).map(a => a.mark)), open = TASKS.filter(x => !x.done_on && stu(x.student_id)?.status === 'active');
+  const tile = (ic, v, k, cls = '') => `<div class="card stat"><div class="ic ${cls}">${icon(ic, 20)}</div><div><div class="v">${v}</div><div class="k">${esc(t(k))}</div></div></div>`;
+  const al = MDC.alerts({ students: STU, held, tasks: TASKS, progress: (id) => progOf(id)[0], today: today() });
+  const next = MEETS.filter(m => m.status === 'planned' && m.held_on >= today()).reverse().slice(0, 4);
+  const pl = active().map(s => ({ s, p: progOf(s.id)[0] })).filter(x => x.p), at = pl.map(x => x.p.taken_on).sort().pop();
+  $('view').innerHTML = `<div class="mq-tiles">${tile('users', active().length, 'mq_t_students')}${tile('calendar', heldAll.filter(m => m.held_on.startsWith(mon)).length, 'mq_t_meet', 'gold')}${tile('check', att == null ? '—' : att + '%', 'mq_t_att', 'green')}${tile('flag', open.length, 'mq_t_open', open.some(x => x.due_on && x.due_on < today()) ? 'red' : '')}</div>
+    <div class="mq-two"><div class="card"><div class="card-h"><h2>${icon('bell', 18)} ${esc(t('mq_att_need'))}</h2></div>
+      ${al.length ? al.map(a => `<div class="mq-al mq-al-${a.k}"><b>${esc(t('mq_a_' + a.k))}</b><div>${a.ids.length === active().length && a.ids.length > 3 ? `<span class="mq-chip">${esc(t('mq_all'))}: ${a.ids.length}</span>` : a.ids.map(i => chip(i)).join('')}</div></div>`).join('') : `<p class="muted">${esc(t(STU.length ? 'mq_att_none' : 'mq_no_students'))}</p>`}</div>
+    <div class="card"><div class="card-h"><h2>${icon('calendar', 18)} ${esc(t('mq_next'))}</h2></div>${next.length ? next.map(meetRow).join('') : `<p class="muted">${esc(t('mq_next_none'))}</p>`}
+      ${NEWS.length ? `<div class="mq-newsline"><a href="#news">${icon('megaphone', 16)} <b>${esc(NEWS[0].title)}</b></a></div>` : ''}</div></div>
+    <div class="card"><div class="card-h"><h2>${icon('book', 18)} ${esc(t('mq_pl'))}</h2>${at ? `<span class="muted">${esc(t('mq_pl_at', { d: fmtDate(at) }))}</span>` : ''}</div>${pl.length ? progTable(pl) : `<p class="muted">${esc(t('mq_pl_none'))}</p>`}</div>`;
+  on('[data-meet]', (b) => openMeet(MEETS.find(m => m.id === +b.dataset.meet)));
+}
+const courseBar = (c) => c.all ? `<span class="mq-c"><small>${esc(c.n)}</small><b class="mq-ok">${icon('check', 13)} ${esc(c.r || t('mq_done_all'))}</b></span>`
+  : `<span class="mq-c"><small>${esc(c.n)}</small><progress max="${+c.t || 1}" value="${+c.d || 0}"></progress><b>${+c.d}/${+c.t}</b></span>`;
+const old = (d) => d && d < MDC.addDays(today(), -30);
+function progTable(rows) {
+  return `<div class="tbl-wrap"><table class="mq-tb"><thead><tr><th>${esc(t('mq_name'))}</th><th>${esc(t('mq_pl'))}</th><th>${esc(t('mq_tests'))}</th><th>${esc(t('mq_avg'))}</th><th>${esc(t('mq_last_on'))}</th></tr></thead><tbody>${rows.map(({ s, p }) =>
+    `<tr><td><a href="#s${s.id}"><b>${esc(s.full_name)}</b></a></td><td><div class="mq-cs">${p.courses.map(courseBar).join('') || '—'}</div></td><td>${p.tests ?? '—'}</td><td>${p.avg_score == null ? '—' : +p.avg_score + '%'}</td><td class="${old(p.last_on) ? 'mq-bad' : ''}">${fmtDate(p.last_on)}</td></tr>`).join('')}</tbody></table></div>`;
+}
+
+/* ---------------- students ---------------- */
+const scoreBox = (s, kind) => {
+  const x = MDC.latest(SCORES.filter(c => c.student_id === s.id), kind), v = num(x?.score), goal = kind === 'gpa' ? null : num(s[kind + '_target']);
+  return `<div class="mq-sc"><small>${esc(kind === 'gpa' ? t('mq_gpa') : kind.toUpperCase())}</small><b class="${goal && v >= goal ? 'mq-ok' : ''}">${v ?? '—'}</b>${goal ? `<i>${esc(t('mq_target'))} ${goal}</i>` : ''}</div>`;
+};
+const metaOf = (s) => [s.grade && t('mq_grade_n', { n: s.grade }), s.home_school, s.district, s.status !== 'active' && t('mq_st_' + s.status)].filter(Boolean).join(' · ');
+function viewStudents() {
+  act(`<button class="btn" id="aStu">${icon('plus', 17)} ${esc(t('mq_add_student'))}</button>`); $('aStu').onclick = () => openStudent();
+  $('view').innerHTML = STU.length ? `<div class="mq-grid">${STU.map(s => {
+    const a = MDC.attendance(held(s.id).map(x => x.mark)), o = TASKS.filter(x => x.student_id === s.id && !x.done_on), late = o.some(x => x.due_on && x.due_on < today());
+    return `<a class="card mq-card${s.status !== 'active' ? ' off' : ''}" href="#s${s.id}"><div class="mq-card-h"><span class="mq-av">${esc(initials(s.full_name))}</span><div><b>${esc(s.full_name)}</b><small>${esc(metaOf(s))}</small></div></div>
+      <div class="mq-scs">${scoreBox(s, 'ielts')}${scoreBox(s, 'sat')}${scoreBox(s, 'gpa')}</div><div class="mq-foot"><span>${icon('check', 14)} ${esc(t('mq_t_att'))}: ${a == null ? '—' : a + '%'}</span><span class="${late ? 'mq-bad' : ''}">${icon('flag', 14)} ${esc(t('mq_t_open'))}: ${o.length}</span></div></a>`;
+  }).join('')}</div>` : empty('users', 'mq_no_students');
+}
+function viewOne(id) {
+  const s = stu(id); if (!s) { $('view').innerHTML = empty('search', 'mq_no_students'); return; }
+  act(`<button class="btn ghost" id="aEd">${icon('edit', 16)} ${esc(t('mq_edit'))}</button><button class="btn ghost" id="aSc">${icon('plus', 16)} ${esc(t('mq_add_score'))}</button><button class="btn ghost" id="aTk">${icon('flag', 16)} ${esc(t('mq_add_task'))}</button><button class="btn" id="aMt">${icon('calendar', 16)} ${esc(t('mq_add_meet'))}</button>`);
+  $('aEd').onclick = () => openStudent(s); $('aSc').onclick = () => openScore(s); $('aTk').onclick = () => openTask(null, [id]); $('aMt').onclick = () => openMeet(null, [id]);
+  const sc = SCORES.filter(x => x.student_id === id).sort((a, b) => (b.on_date || '').localeCompare(a.on_date || '') || b.id - a.id), mt = meetsOf(id), tk = TASKS.filter(x => x.student_id === id).sort((a, b) => !!a.done_on - !!b.done_on || (a.due_on || '9').localeCompare(b.due_on || '9'));
+  const pr = progOf(id), p = pr[0], first = pr[pr.length - 1], gain = p && first !== p ? lessons(p) - lessons(first) : 0;
+  const exams = ['ielts', 'sat'].filter(k => s[k + '_on']).map(k => `<span class="mq-chip">${k.toUpperCase()}: ${fmtDate(s[k + '_on'])}${daysLeft(s[k + '_on']) >= 0 ? ' · ' + esc(daysText(daysLeft(s[k + '_on']))) : ''}</span>`).join('');
+  $('view').innerHTML = `<div class="card mq-hero"><span class="mq-av big">${esc(initials(s.full_name))}</span><div class="mq-hero-t"><h2>${esc(s.full_name)}</h2><p class="muted">${esc([metaOf(s), s.joined_year].filter(Boolean).join(' · '))}</p>${s.goal ? `<p><b>${esc(t('mq_target'))}:</b> ${esc(s.goal)}</p>` : ''}${exams}</div><div class="mq-scs">${scoreBox(s, 'ielts')}${scoreBox(s, 'sat')}${scoreBox(s, 'gpa')}</div>${s.note ? `<p class="mq-pre mq-hero-n">${esc(s.note)}</p>` : ''}</div>
+    <div class="mq-two"><div class="card"><div class="card-h"><h2>${icon('flag', 18)} ${esc(t('mq_tab_tasks'))}</h2></div>${tk.length ? tk.map(x => `<div class="mq-row"><button type="button" class="mq-tick${x.done_on ? ' on' : ''}" data-tick="${x.id}" aria-pressed="${!!x.done_on}" aria-label="${esc(x.title)}">${icon('check', 14)}</button><div><b>${esc(x.title)}</b>${x.details ? `<p class="mq-pre">${esc(x.details)}</p>` : ''}<small class="${!x.done_on && x.due_on && x.due_on < today() ? 'mq-bad' : 'muted'}">${x.done_on ? '✓ ' + fmtDate(x.done_on) : x.due_on ? fmtDate(x.due_on) + ' · ' + esc(dayN(x.due_on)) : ''}</small></div></div>`).join('') : `<p class="muted">${esc(t('mq_no_tasks'))}</p>`}</div>
+    <div class="card"><div class="card-h"><h2>${icon('chart', 18)} ${esc(t('mq_scores'))}</h2></div>${sc.length ? sc.map(x => `<div class="mq-row"><div><b>${esc(x.kind === 'gpa' ? t('mq_gpa') : x.kind.toUpperCase())} ${+x.score}</b>${x.mock ? ` <span class="mq-chip">${esc(t('mq_mock_s'))}</span>` : ''}<small class="muted">${x.on_date ? fmtDate(x.on_date) : esc(t('mq_day_unk'))}${x.note ? ' · ' + esc(x.note) : ''}</small></div><button type="button" class="iconbtn sm" data-dsc="${x.id}" title="${esc(t('delete'))}" aria-label="${esc(t('delete'))}">${icon('trash', 15)}</button></div>`).join('') : `<p class="muted">${esc(t('mq_no_scores'))}</p>`}</div></div>
+    <div class="card"><div class="card-h"><h2>${icon('book', 18)} ${esc(t('mq_pl'))}</h2>${p ? `<span class="muted">${esc(t('mq_pl_at', { d: fmtDate(p.taken_on) }))}</span>` : ''}</div>${p ? `<div class="mq-cs wide">${p.courses.map(courseBar).join('')}</div><div class="mq-foot"><span>${esc(t('mq_tests'))}: <b>${p.tests ?? '—'}</b></span><span>${esc(t('mq_acc'))}: <b>${p.accuracy == null ? '—' : +p.accuracy + '%'}</b></span><span>${esc(t('mq_avg'))}: <b>${p.avg_score == null ? '—' : +p.avg_score + '%'}</b></span><span class="${old(p.last_on) ? 'mq-bad' : ''}">${esc(t('mq_last_on'))}: <b>${fmtDate(p.last_on)}</b></span>${gain > 0 ? `<span class="mq-ok">${esc(t('mq_growth', { n: gain, d: fmtDate(first.taken_on) }))}</span>` : ''}</div>` : `<p class="muted">${esc(t('mq_pl_none'))}</p>`}</div>
+    <div class="card"><div class="card-h"><h2>${icon('calendar', 18)} ${esc(t('mq_tab_meetings'))}</h2></div>${mt.length ? mt.map(a => meetRow(a.m, a)).join('') : `<p class="muted">${esc(t('mq_no_meet'))}</p>`}</div>`;
+  on('[data-tick]', (b) => tick(+b.dataset.tick)); on('[data-meet]', (b) => openMeet(MEETS.find(m => m.id === +b.dataset.meet)));
+  on('[data-dsc]', async (b) => { if (await ask(t('mq_del_score'), { danger: true })) run(sb.from('md_scores').delete().eq('id', +b.dataset.dsc)); });
+}
+async function run(q) { const { error } = await q; if (error) { toast(errText(error), 'err'); return false; } toast(t('saved')); await reload(); return true; }
+async function tick(id) { const x = TASKS.find(y => y.id === id); await run(sb.from('md_tasks').update({ done_on: x.done_on ? null : today() }).eq('id', id)); }
+function errText(e) {
+  const m = String(e?.message || e || '');
+  return /md_students_name_uq/.test(m) ? t('mq_dup') : /md_scores_range|_target_check/.test(m) ? t('mq_bad_score') : /choose a student/.test(m) ? t('mq_e_who') : niceError(e);
+}
+
+/* ---------------- dialogs ---------------- */
+function dlg(ic, title, body, save, del) {
+  const d = document.createElement('dialog'); d.className = 'un-dlg mq-dlg';
+  d.innerHTML = `<form novalidate><div class="un-dlg-h"><h2>${icon(ic, 18)} ${esc(title)}</h2><button type="button" class="iconbtn" data-x aria-label="${esc(t('cancel'))}">${icon('x', 18)}</button></div>${body}<p class="err" role="alert" hidden></p>
+    <div class="un-dlg-f">${del ? `<button type="button" class="btn danger ghost" data-del>${icon('trash', 15)} ${esc(t('delete'))}</button>` : '<span></span>'}<div><button type="button" class="btn ghost" data-x>${esc(t('cancel'))}</button> <button type="submit" class="btn">${icon('check', 16)} ${esc(t('save'))}</button></div></div></form>`;
+  document.body.appendChild(d); d.showModal();
+  const first = JSON.stringify([...new FormData(d.querySelector('form'))]), close = () => { d.close(); d.remove(); };
+  // typed text is not lost by a wrong tap: closing a changed form asks first
+  const leave = async () => { if (JSON.stringify([...new FormData(d.querySelector('form'))]) === first || await ask(t('mq_leave'), { danger: true, ok: t('mq_leave_ok') })) close(); };
+  d.querySelectorAll('[data-x]').forEach(b => { b.onclick = leave; }); d.addEventListener('cancel', (e) => { e.preventDefault(); leave(); });
+  const err = (m) => { const e = d.querySelector('.err'); e.textContent = m; e.hidden = false; e.scrollIntoView({ block: 'nearest' }); }, btn = d.querySelector('[type=submit]');
+  d.querySelector('form').onsubmit = async (e) => {
+    e.preventDefault(); d.querySelector('.err').hidden = true;
+    const bad = [...d.querySelectorAll('[required]')].find(x => !x.value.trim()); if (bad) { bad.focus(); return err(t('mq_e_fill')); }
+    if ([...d.querySelectorAll('input')].some(x => x.validity.badInput)) return err(t('mq_bad_score'));
+    btn.disabled = true;
+    try { const { error } = await save(d.querySelector('form').elements, d); if (error) throw error; close(); toast(t('saved')); await reload(); } catch (x) { err(typeof x === 'string' ? x : errText(x)); btn.disabled = false; }
+  };
+  if (del) d.querySelector('[data-del]').onclick = async () => { if (!await ask(del.q, { danger: true })) return; const { error } = await del.run(); if (error) return err(errText(error)); close(); toast(t('saved')); if (del.then) location.hash = del.then; await reload(); };
+  return d;
+}
+const inp = (name, key, v, attrs = '', wide = false) => `<label class="${wide ? 'un-wide' : ''}">${esc(t(key))}${/required/.test(attrs) ? ' *' : ''}<input name="${name}" value="${esc(v ?? '')}" ${attrs}></label>`;
+const area = (name, key, v, max, rows = 3) => `<label class="un-wide">${esc(t(key))}<textarea name="${name}" maxlength="${max}" rows="${rows}">${esc(v ?? '')}</textarea></label>`;
+const pick = (name, key, list, cur, label) => `<label>${esc(t(key))}<select name="${name}">${list.map(v => `<option value="${v}"${String(v) === String(cur ?? '') ? ' selected' : ''}>${esc(v === '' ? '—' : label(v))}</option>`).join('')}</select></label>`;
+const val = (f, k) => { const v = f[k].value.trim(); return v === '' ? null : v; };
+
+function openStudent(s) {
+  const x = s || { status: 'active' };
+  dlg('user', s ? s.full_name : t('mq_add_student'), `<div class="un-f">${inp('full_name', 'mq_name', x.full_name, 'required maxlength="120" autocomplete="off"', true)}
+    ${pick('grade', 'mq_grade', ['', 9, 10, 11], x.grade, v => t('mq_grade_n', { n: v }))}${pick('status', 'mq_status', ['active', 'paused', 'finished', 'left'], x.status, v => t('mq_st_' + v))}
+    ${inp('home_school', 'mq_school', x.home_school, 'maxlength="160"')}${inp('district', 'mq_district', x.district, 'maxlength="80"')}${inp('ielts_target', 'mq_ielts_t', x.ielts_target, 'type="number" min="1" max="9" step="0.5"')}${inp('sat_target', 'mq_sat_t', x.sat_target, 'type="number" min="400" max="1600" step="10"')}
+    ${inp('ielts_on', 'mq_ielts_on', x.ielts_on, 'type="date"')}${inp('sat_on', 'mq_sat_on', x.sat_on, 'type="date"')}${inp('joined_year', 'mq_joined', x.joined_year, 'type="number" min="2025" max="2060"')}${inp('platform_name', 'mq_pl_name', x.platform_name, 'maxlength="120" autocomplete="off"')}
+    ${inp('goal', 'mq_goal', x.goal, 'maxlength="500"', true)}${area('note', 'mq_note', x.note, 2000)}<p class="muted un-wide">${esc(t('mq_priv'))}</p></div>`,
+  async (f) => {
+    const v = {}; ['full_name', 'home_school', 'district', 'goal', 'note', 'platform_name', 'ielts_on', 'sat_on', 'status'].forEach(k => { v[k] = val(f, k); });
+    ['grade', 'ielts_target', 'sat_target', 'joined_year'].forEach(k => { v[k] = num(val(f, k)); });
+    if ((v.ielts_target != null && !okScore('ielts', v.ielts_target)) || (v.sat_target != null && !okScore('sat', v.sat_target))) throw t('mq_bad_score');
+    return s ? sb.from('md_students').update(v).eq('id', s.id) : sb.from('md_students').insert(v);
+  }, s && { q: t('mq_del_student', { n: s.full_name }), run: () => sb.from('md_students').delete().eq('id', s.id), then: '#students' });
+}
+const okScore = (k, v) => Number.isFinite(v) && (k === 'ielts' ? v >= 0 && v <= 9 && Number.isInteger(v * 2) : k === 'sat' ? v >= 400 && v <= 1600 && v % 10 === 0 : v >= 1 && v <= 5);
+function openScore(s) {
+  dlg('chart', t('mq_add_score') + ' · ' + s.full_name, `<div class="un-f">${pick('kind', 'mq_kind', ['ielts', 'sat', 'gpa'], 'ielts', v => (v === 'gpa' ? t('mq_gpa') : v.toUpperCase()))}${inp('score', 'mq_score', '', 'required type="number" step="any" inputmode="decimal"')}${inp('on_date', 'mq_day', today(), `type="date" max="${today()}"`)}${inp('note', 'mq_note', '', 'maxlength="200"')}
+    <label class="mq-ck un-wide"><input type="checkbox" name="mock"> ${esc(t('mq_mock'))}</label></div>`, async (f) => {
+    const kind = f.kind.value, score = num(val(f, 'score')); if (!okScore(kind, score)) throw t('mq_bad_score');
+    return sb.from('md_scores').insert({ student_id: s.id, kind, score, on_date: val(f, 'on_date'), note: val(f, 'note'), mock: kind !== 'gpa' && f.mock.checked });
+  });
+}
+
+/* ---------------- meetings ---------------- */
+function meetRow(m, a) {
+  const list = ATT.filter(x => x.meeting_id === m.id), came = list.filter(x => MDC.LV(x.mark)).length;
+  return `<button type="button" class="mq-meet" data-meet="${m.id}"><span class="mq-day"><b>${+m.held_on.slice(8)}</b><small>${esc(monShort(+m.held_on.slice(5, 7) - 1))}</small></span><span class="mq-meet-t"><b>${esc(m.topic)}</b><small>${[m.starts_at && m.starts_at.slice(0, 5), t('mq_f_' + m.form), m.status === 'held' && !a && t('mq_came_n', { a: came, n: list.length })].filter(Boolean).map(esc).join(' · ')}</small>${a?.note ? `<small class="mq-pre">${esc(a.note)}</small>` : ''}</span>
+    ${a && m.status === 'held' ? `<span class="mq-st ${a.mark || 'none'}">${esc(t('mq_m_' + (a.mark || 'none')))}</span>` : `<span class="mq-st ${m.status}">${esc(t('mq_ms_' + m.status))}</span>`}</button>`;
+}
+function viewMeetings() {
+  act(`<button class="btn" id="aMeet">${icon('plus', 17)} ${esc(t('mq_add_meet'))}</button>`); $('aMeet').onclick = () => openMeet();
+  $('view').innerHTML = MEETS.length ? `<div class="card">${MEETS.map(m => meetRow(m)).join('')}</div>` : empty('calendar', 'mq_no_meet');
+  on('[data-meet]', (b) => openMeet(MEETS.find(m => m.id === +b.dataset.meet)));
+}
+function openMeet(m, ids) {
+  const x = m || { held_on: today(), form: ids ? 'one' : 'group', status: 'held' }, list = m ? ATT.filter(a => a.meeting_id === m.id) : [];
+  const people = STU.filter(s => s.status === 'active' || list.some(a => a.student_id === s.id)), MARKS = ['came', 'late', 'excused', 'absent'];
+  const d = dlg('calendar', m ? m.topic : t('mq_add_meet'), `<div class="un-f">${inp('topic', 'mq_topic', x.topic, 'required maxlength="200" autocomplete="off"', true)}${inp('held_on', 'mq_day', x.held_on, 'required type="date"')}${inp('starts_at', 'mq_time', (x.starts_at || '').slice(0, 5), 'type="time"')}
+    ${pick('form', 'mq_form', ['group', 'one', 'online', 'parents'], x.form, v => t('mq_f_' + v))}${pick('status', 'mq_status', ['planned', 'held', 'cancelled'], x.status, v => t('mq_ms_' + v))}${area('notes', 'mq_talk', x.notes, 4000)}
+    <fieldset class="un-wide mq-ppl"><legend>${esc(t('mq_who'))}</legend><button type="button" class="btn ghost sm" data-all>${icon('check', 14)} ${esc(t('mq_all_came'))}</button>${people.map(s => {
+      const a = list.find(y => y.student_id === s.id), inIt = m ? !!a : ids ? ids.includes(s.id) : true;
+      return `<div class="mq-p" data-p="${s.id}"><label class="mq-ck"><input type="checkbox" name="in${s.id}"${inIt ? ' checked' : ''}> <b>${esc(s.full_name)}</b></label>
+        <span class="mq-marks" role="radiogroup" aria-label="${esc(s.full_name)}">${MARKS.map(k => `<label class="${k}"><input type="radio" name="mk${s.id}" value="${k}"${a?.mark === k ? ' checked' : ''}><span>${esc(t('mq_m_' + k))}</span></label>`).join('')}</span>
+        <details${a?.note ? ' open' : ''}><summary>${esc(t('mq_more'))}</summary><div class="un-f"><label class="un-wide">${esc(t('mq_note'))}<textarea name="nt${s.id}" rows="2" maxlength="1000">${esc(a?.note || '')}</textarea></label><label>${esc(t('mq_step'))}<input name="nx${s.id}" maxlength="200" autocomplete="off"></label><label>${esc(t('mq_due'))}<input type="date" name="du${s.id}"></label></div></details></div>`;
+    }).join('') || `<p class="muted">${esc(t('mq_no_students'))}</p>`}</fieldset></div>`,
+  async (f) => {
+    const st = f.status.value, rows = people.filter(s => f['in' + s.id].checked).map(s => ({ id: s.id, mark: st === 'planned' ? '' : f['mk' + s.id].value, note: f['nt' + s.id].value, next: f['nx' + s.id].value, due: f['du' + s.id].value }));
+    if (!rows.length) throw t('mq_e_who');
+    if (st === 'held' && f.held_on.value > today()) throw t('mq_e_future');
+    if (st === 'held' && rows.some(r => !r.mark)) throw t('mq_e_mark');
+    if (rows.some(r => r.next.trim().length === 1)) throw t('mq_e_fill');
+    return sb.rpc('md_meeting_save', { p_id: m?.id ?? null, p: { topic: f.topic.value, held_on: f.held_on.value, starts_at: f.starts_at.value, form: f.form.value, status: st, notes: f.notes.value, people: rows } });
+  }, m && { q: t('mq_del_meet'), run: () => sb.from('md_meetings').delete().eq('id', m.id) });
+  const f = d.querySelector('form').elements, sync = () => {
+    d.querySelectorAll('.mq-p').forEach(p => p.classList.toggle('out', !f['in' + p.dataset.p].checked)); d.querySelector('.mq-ppl').classList.toggle('plan', f.status.value === 'planned');
+  };
+  d.querySelector('[data-all]').onclick = () => people.forEach(s => { if (f['in' + s.id].checked) d.querySelector(`[name=mk${s.id}][value=came]`).checked = true; });
+  f.held_on.addEventListener('change', () => { if (f.held_on.value > today() && f.status.value === 'held') f.status.value = 'planned'; sync(); });   // a future day is a plan
+  d.addEventListener('change', sync); sync();
+}
+
+/* ---------------- tasks ---------------- */
+const batches = () => Object.values(TASKS.reduce((o, x) => { (o[x.batch] ||= []).push(x); return o; }, {})).sort((a, b) => (a[0].due_on || '9').localeCompare(b[0].due_on || '9'));
+function viewTasks() {
+  act(`<button class="btn" id="aTask">${icon('plus', 17)} ${esc(t('mq_add_task'))}</button>`); $('aTask').onclick = () => openTask();
+  const all = batches(), isOpen = (b) => b.some(x => !x.done_on), rows = all.filter(b => (SHOW === 'open') === isOpen(b));
+  $('view').innerHTML = !all.length ? empty('flag', 'mq_no_tasks') : `<div class="mq-seg">${['open', 'done'].map(k => `<button type="button" class="${SHOW === k ? 'on' : ''}" aria-pressed="${SHOW === k}" data-show="${k}">${esc(t('mq_f_' + k))} ${all.filter(b => (k === 'open') === isOpen(b)).length}</button>`).join('')}</div><p class="muted">${esc(t('mq_tap'))}</p>` + rows.map(b => {
+    const x = b[0], late = isOpen(b) && x.due_on && x.due_on < today(), n = b.filter(y => y.done_on).length;
+    return `<div class="card mq-task"><div class="card-h"><div><h3>${esc(x.title)}</h3><small class="${late ? 'mq-bad' : 'muted'}">${[x.due_on && fmtDate(x.due_on) + (isOpen(b) ? ' · ' + dayN(x.due_on) : ''), t('mq_done_n', { a: n, n: b.length })].filter(Boolean).map(esc).join(' · ')}</small></div><button type="button" class="btn ghost sm" data-ed="${x.batch}">${icon('edit', 14)} ${esc(t('mq_edit'))}</button></div>${x.details ? `<p class="mq-pre">${esc(x.details)}</p>` : ''}
+      <div>${b.slice().sort((p, q) => (stu(p.student_id)?.full_name || '').localeCompare(stu(q.student_id)?.full_name || '')).map(y => `<button type="button" class="mq-chip${y.done_on ? ' done' : ''}" data-tick="${y.id}" aria-pressed="${!!y.done_on}">${y.done_on ? icon('check', 13) : ''} ${esc(stu(y.student_id)?.full_name || '—')}</button>`).join('')}</div></div>`;
+  }).join('');
+  on('[data-show]', (b) => { SHOW = b.dataset.show; viewTasks(); }); on('[data-tick]', (b) => tick(+b.dataset.tick)); on('[data-ed]', (b) => openTask(TASKS.filter(x => x.batch === b.dataset.ed)));
+}
+function openTask(b, ids) {
+  const x = b?.[0] || {}, has = b ? b.map(y => y.student_id) : ids || active().map(s => s.id), people = STU.filter(s => s.status === 'active' || has.includes(s.id));
+  dlg('flag', b ? x.title : t('mq_add_task'), `<div class="un-f">${inp('title', 'mq_task', x.title, 'required minlength="2" maxlength="200" autocomplete="off"', true)}${area('details', 'mq_details', x.details, 2000)}${inp('due_on', 'mq_due', x.due_on, 'type="date"')}
+    <fieldset class="un-wide mq-pick"><legend>${esc(t('mq_who'))}</legend>${people.map(s => `<label class="mq-ck"><input type="checkbox" name="who" value="${s.id}"${has.includes(s.id) ? ' checked' : ''}> ${esc(s.full_name)}</label>`).join('')}</fieldset></div>`,
+  async (f, d) => {
+    const who = [...d.querySelectorAll('[name=who]:checked')].map(c => +c.value); if (!who.length) throw t('mq_e_who');
+    return sb.rpc('md_task_save', { p_batch: b ? x.batch : null, p: { title: f.title.value, details: f.details.value, due_on: f.due_on.value, ids: who } });
+  }, b && { q: t('mq_del_task'), run: () => sb.from('md_tasks').delete().eq('batch', x.batch) });
+}
+
+/* ---------------- announcements ---------------- */
+function viewNews() {
+  act(`<button class="btn" id="aNews">${icon('plus', 17)} ${esc(t('mq_add_news'))}</button>`); $('aNews').onclick = () => openNews();
+  $('view').innerHTML = `<p class="muted">${esc(t('mq_news_how'))}</p>` + (NEWS.length ? NEWS.map(n => `<div class="card mq-task"><div class="card-h"><div><h3>${n.pinned ? icon('pin', 15) + ' ' : ''}${esc(n.title)}</h3><small class="muted">${fmtDate(n.created_at)}</small></div><div class="mq-btns"><button type="button" class="btn ghost sm" data-cp="${n.id}">${icon('send', 14)} ${esc(t('mq_copy'))}</button><button type="button" class="btn ghost sm" data-ed="${n.id}">${icon('edit', 14)} ${esc(t('mq_edit'))}</button></div></div>${n.body ? `<p class="mq-pre">${esc(n.body)}</p>` : ''}</div>`).join('') : empty('megaphone', 'mq_no_news'));
+  const get = (id) => NEWS.find(n => n.id === +id);
+  on('[data-ed]', (b) => openNews(get(b.dataset.ed)));
+  on('[data-cp]', async (b) => { const n = get(b.dataset.cp); try { await navigator.clipboard.writeText([n.title, n.body].filter(Boolean).join('\n\n')); toast(t('mq_copied')); } catch (e) { toast(niceError(e), 'err'); } });
+}
+function openNews(n) {
+  dlg('megaphone', n ? n.title : t('mq_add_news'), `<div class="un-f">${inp('title', 'mq_n_title', n?.title, 'required maxlength="200" autocomplete="off"', true)}${area('body', 'mq_n_body', n?.body, 4000, 7)}<label class="mq-ck un-wide"><input type="checkbox" name="pinned"${n?.pinned ? ' checked' : ''}> ${esc(t('mq_pin'))}</label></div>`,
+    async (f) => { const v = { title: val(f, 'title'), body: val(f, 'body'), pinned: f.pinned.checked }; return n ? sb.from('md_news').update(v).eq('id', n.id) : sb.from('md_news').insert(v); }, n && { q: t('mq_del_news'), run: () => sb.from('md_news').delete().eq('id', n.id) });
+}
+
+/* ---------------- copy of the platform's dashboard: no password, no connection; the person (or a helper) pastes the text ---------------- */
+function openPlatform() {
+  let rows = [];
+  const d = dlg('download', t('mq_pl_btn'), `<ol class="mq-how">${t('mq_pl_how').split('\n').map(x => `<li>${esc(x.replace(/^\d\.\s*/, ''))}</li>`).join('')}</ol><div class="un-f"><label class="un-wide">${esc(t('mq_pl_paste'))}<textarea id="plText" rows="5"></textarea></label></div><div id="plRes" aria-live="polite"></div>`,
+    async () => {
+      if (!rows.length) throw t('mq_pl_bad');
+      const sel = rows.map((r, i) => ({ r, id: +d.querySelector(`[data-pl="${i}"]`).value })).filter(x => x.id);
+      if (!sel.length || new Set(sel.map(x => x.id)).size !== sel.length) throw t('mq_e_who');
+      // a name spelled differently is remembered, so the next copy finds the student at once
+      for (const { r, id } of sel) if (![stu(id).full_name, stu(id).platform_name].some(n => MDC.key(n) === MDC.key(r.name))) { const { error } = await sb.from('md_students').update({ platform_name: r.name.slice(0, 120) }).eq('id', id); if (error) throw error; }
+      return sb.from('md_progress').upsert(sel.map(({ r, id }) => ({ student_id: id, taken_on: today(), last_on: r.last_on, tests: r.tests, accuracy: r.accuracy, avg_score: r.avg_score, courses: r.courses })), { onConflict: 'student_id,taken_on' });
+    });
+  d.querySelector('#plText').oninput = (e) => {
+    rows = MDC.readPlatform(e.target.value); const box = d.querySelector('#plRes');
+    if (!rows.length) { box.innerHTML = e.target.value.trim() ? `<p class="mq-bad">${esc(t('mq_pl_bad'))}</p>` : ''; return; }
+    box.innerHTML = `<p><b>${esc(t('mq_pl_found', { n: rows.length }))}</b></p>` + rows.map((r, i) => {
+      const hit = STU.find(s => [s.full_name, s.platform_name].some(n => n && MDC.key(n) === MDC.key(r.name)));
+      return `<div class="mq-pl${hit ? '' : ' new'}"><span><b>${esc(r.name)}</b><small>${esc(r.courses.map(c => c.n + ' ' + (c.all ? c.r || '✓' : c.d + '/' + c.t)).join(' · '))}</small></span><select data-pl="${i}" aria-label="${esc(r.name)}"><option value="">${esc(t('mq_pl_skip'))}</option>${STU.map(s => `<option value="${s.id}"${hit === s ? ' selected' : ''}>${esc(s.full_name)}</option>`).join('')}</select></div>`;
+    }).join('');
+  };
+}

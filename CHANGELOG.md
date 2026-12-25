@@ -9,6 +9,15 @@ Newest first. Each entry: what changed, and how to check it yourself.
 - `portal/sql/191-cert-check-ok.sql` was run on 26 Dec. It adds one new table and changes no certificate.
 - **How to check**: Data check → press ✓ on a line, then open the page on another phone with another staff account: the line is gone there too. "Hidden" shows your name.
 
+## 2026-12-26 (5): Milliy dástúr, part 1: own section for programme students (SQL 192)
+- **New menu group "Milliy dástúr"** (only administrators): dashboard, students, meetings, tasks, announcements. These students come from other schools, so they are kept apart from our own pupils and numbers.
+- **Dashboard**: who needs attention (missed the last two meetings, overdue task, not on the platform for 30 days, no meeting for 30 days, exam soon), next meetings, lessons on the platform.
+- **Student page**: scores with dates and targets, tasks, meetings with private notes, lessons on the platform and their growth.
+- **Update from the platform**: copy the Dashboard page of advisor.milliydastur.uz, paste it, check the names, save. No password is asked or kept. One copy per day stays as history.
+- **Announcements**: written here, then "Copy for Telegram". Students cannot sign in yet (part 5).
+- **Spelling**: "maslahatshı" and similar are now "másláhátshi" on the Karakalpak pages of the portal and the website. Telegram notices of the counsellor page still have the old word: they change with the next deploy of `notify`.
+- **How to check**: sign in, open "Milliy dástúr" in the menu, press "Add meeting", mark who came, save: the student's page shows it.
+
 ## 2026-12-26 (4): Fee waiver on applications; Claude can read the application tracker (SQL 190)
 - **Universities**: every application has a "Fee waiver" field: requested, yes or no. It shows on the application's card until the application is sent.
 - **Claude connector**: new questions: "who has a deadline this week?", "which 11th graders have not started?", "do we have this book?" and "who has overdue books?" (loans: only the librarian and administrators). A student's summary also lists the applications. It still only reads, and class teachers see only their own class.

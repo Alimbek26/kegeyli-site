@@ -8,7 +8,7 @@ Object.assign(TR, {
   po_back: L('Barlıq oqıwshılar', 'All students', 'Barcha o‘quvchilar', 'Все ученики'),
   po_not_ready: L('Portfolio ele iske qosılmaǵan.', 'The portfolio is not switched on yet.', 'Portfolio hali ishga tushirilmagan.', 'Портфолио ещё не включено.'),
   po_no_record: L('Akkauntıń mekteptegi jazıwıńa baylanıspaǵan. Klass basshıńa ayt.', 'Your account is not linked to your school record yet. Please tell your class teacher.', 'Akkaunting maktabdagi yozuvingga bog‘lanmagan. Sinf rahbaringga ayt.', 'Твой аккаунт ещё не связан со школьной записью. Скажи классному руководителю.'),
-  po_no_access: L('Bul portfolionı tek oqıwshınıń ózi, klass basshısı, maslahatshı hám administrator kóredi.', 'Only the student, their class teacher, the counselor and admins can open this portfolio.', 'Bu portfolioni faqat o‘quvchining o‘zi, sinf rahbari, maslahatchi va administrator ko‘radi.', 'Это портфолио видят только сам ученик, классный руководитель, консультант и администраторы.'),
+  po_no_access: L('Bul portfolionı tek oqıwshınıń ózi, klass basshısı, másláhátshi hám administrator kóredi.', 'Only the student, their class teacher, the counselor and admins can open this portfolio.', 'Bu portfolioni faqat o‘quvchining o‘zi, sinf rahbari, maslahatchi va administrator ko‘radi.', 'Это портфолио видят только сам ученик, классный руководитель, консультант и администраторы.'),
   // hero
   po_add: L('Qosıw', 'Add', 'Qo‘shish', 'Добавить'),
   po_make: L('PDF tayarlaw', 'Make a PDF', 'PDF tayyorlash', 'Сделать PDF'),
@@ -104,7 +104,7 @@ Object.assign(TR, {
   po_f_choose: L('Fayl tańlaw', 'Choose a file', 'Fayl tanlash', 'Выбрать файл'),
   po_f_remove: L('Alıp taslaw', 'Remove', 'Olib tashlash', 'Убрать'),
   po_f_confirmer: L('Kim tastıyıqlaydı?', 'Who can confirm this?', 'Kim tasdiqlaydi?', 'Кто может подтвердить?'),
-  po_f_conf_any: L('Klass basshım yamasa maslahatshı', 'My class teacher or the counselor', 'Sinf rahbarim yoki maslahatchi', 'Классный руководитель или консультант'),
+  po_f_conf_any: L('Klass basshım yamasa másláhátshi', 'My class teacher or the counselor', 'Sinf rahbarim yoki maslahatchi', 'Классный руководитель или консультант'),
   po_f_recheck: L('Ózgertseń, jazıw qaytadan tekseriledi.', 'If you change it, a teacher will check it again.', 'O‘zgartirsang, yozuv qayta tekshiriladi.', 'После изменения запись проверят заново.'),
   po_f_staff: L('Siz qosqan jazıw birden tastıyıqlanǵan boladı.', 'An entry you add is confirmed straight away.', 'Siz qo‘shgan yozuv darhol tasdiqlangan bo‘ladi.', 'Запись, которую добавляете вы, сразу считается подтверждённой.'),
   po_leave_q: L('Saqlanbaǵan ózgerisler joǵaladı. Shıǵasań ba?', 'Your changes are not saved. Leave anyway?', 'Saqlanmagan o‘zgarishlar yo‘qoladi. Chiqasanmi?', 'Изменения не сохранены. Всё равно выйти?'),

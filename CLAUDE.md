@@ -31,6 +31,10 @@ This repository is big (650+ files), so read the map before searching files. It 
   Dashboard top (Dec 2026): `#waitCard` = the menu numbers as one list (`waitCard` in dashboard.js, event `kq-menu-n` from `menuCounts`), `#ngCard` new grades (`dash-grades.js`, `NGR`), then today/homework; sidebar search box `.sd-search` opens `gsOpen()`.
   Numbers of waiting work: `menu_counts()` (`portal/sql/95-menu-counts.sql`, staff only, each count copies the rule of its page: change both) →
   `menuCounts()` in config.js (`MENU_AT` page → key; `MENU_WORK` = functions after which the numbers are read again; sessionStorage `kq-mn`).
+- **Milliy dástúr** (26 Dec 2026, `portal/sql/192-milliy-dastur.sql`; admins only): `portal/milliy.html` = `milliy-core.js` (`MDC`, plain rules + `readPlatform()` = the pasted dashboard text of advisor.milliydastur.uz, English) + `milliy.js`; labels `mq_*`
+  in milliy-i18n.js (menu names in i18n.js), styles `mq-` (dialogs `un-dlg`/`un-f`). Tables `md_*`: students of OTHER schools, never mixed with `students`; never store ID or document numbers, addresses, the platform's student number or a password. Writes of several rows only through `md_meeting_save()` / `md_task_save()`.
+  Menu group `nav_g_md` has five links to one page (`milliy.html#…`; a link with # gets no star and is never pinned). In Karakalpak "dástúr", "másláhátshi". Plan: 2 applications, 3 rating, 4 reports and alerts, 5 students' own sign-in page with its own name and logo.
+  Tests `tests/unit/milliy_core_test.js`, `tests/ui/check_milliy.py`, `tests/rls/192-milliy-dastur.sql` (own empty database).
 - **Fee waiver** (`portal/sql/190-fee-waiver.sql`): `uni_applications.fee_waiver` = null | requested | yes | no, field `#fWaiv` in universities.js, labels `un_waiver`/`un_wv_*`.
 - **Claude connector** (26 Dec 2026): Edge Function `portal/functions/portal-mcp` (MCP server, Verify JWT OFF, own check through Supabase OAuth; queries run as the
   signed-in person under RLS; `READ` in tools.ts is the list of tables and columns it may read, never add personal codes, phones or birth dates) and the approval page

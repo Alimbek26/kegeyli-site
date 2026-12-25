@@ -1,0 +1,60 @@
+"""Milliy dástúr (milliy.html, sql/192) in headless Chrome with fake-supabase.js and invented students: 4 languages at 360 and 1280 px, every tab,
+every form, the platform copy, the menu group, and that a teacher or student is sent away. Usage: python3 portal/tests/ui/check_milliy.py [output folder]"""
+import os, re, sys
+from datetime import date, timedelta
+HERE = os.path.dirname(os.path.abspath(__file__)); sys.argv = [sys.argv[0], sys.argv[1] if len(sys.argv) > 1 else '/tmp/kq-shots-milliy']
+exec(open(os.path.join(HERE, 'check_uni_finder.py'), encoding='utf-8').read().split('with sync_playwright() as pw:')[0])
+B1, B2 = '10000000-0000-4000-8000-000000000001', '10000000-0000-4000-8000-000000000002'
+ST = lambda i, n, **k: dict(dict(id=i, full_name=n, grade=11, home_school=None, district=None, joined_year=2025, status='active', ielts_target=7, sat_target=1400, ielts_on=None, sat_on=None, goal=None, note=None, platform_name=None), **k)
+MD = dict(md_students=[ST(1, 'Alfa Betova', goal='<b>IT</b>, KAIST', sat_on=D(12)), ST(2, 'Gamma Deltayeva-Uzunatlıbaeva', grade=None), ST(3, 'Zeta Etaev', status='left')],
+  md_scores=[dict(id=1, student_id=1, kind='ielts', score=7.5, mock=False, on_date=None, note=None), dict(id=2, student_id=1, kind='gpa', score='4.42', mock=False, on_date=D(-9), note=None)],
+  md_meetings=[dict(id=1, held_on=D(-3), starts_at='15:00:00', form='group', topic='Essay <i>plan</i>', notes='n', status='held'), dict(id=2, held_on=D(4), starts_at=None, form='online', topic='SAT', notes=None, status='planned')],
+  md_attend=[dict(meeting_id=1, student_id=1, mark='came', note='good start'), dict(meeting_id=1, student_id=2, mark='absent', note=None), dict(meeting_id=2, student_id=1, mark=None, note=None)],
+  md_tasks=[dict(id=1, student_id=1, meeting_id=None, batch=B1, title='Shortlist', details='five', due_on=D(-2), done_on=None), dict(id=2, student_id=2, meeting_id=None, batch=B1, title='Shortlist', details='five', due_on=D(-2), done_on=D(-3)), dict(id=3, student_id=1, meeting_id=1, batch=B2, title='Draft', details=None, due_on=None, done_on=D(-1))],
+  md_progress=[dict(student_id=1, taken_on=D(0), last_on=D(-60), tests=157, accuracy='83.7', avg_score=91.2, courses=[dict(n='IELTS', all=True, r='7.0+'), dict(n='SAT Math', d=44, t=61)]), dict(student_id=1, taken_on=D(-7), last_on=D(-60), tests=150, accuracy=80, avg_score=90, courses=[dict(n='SAT Math', d=40, t=61)])],
+  md_news=[dict(id=1, title='Friday', body='Come <u>all</u>', pinned=True, created_at=D(-1))])
+last = lambda p, n: p.evaluate(f'(window.__WRITES||[]).filter(x=>x.name==="{n}").pop()')
+rpc = lambda p, n: p.evaluate(f'(window.__RPC||[]).filter(x=>x.name==="{n}").pop()')
+save = lambda p: (p.click('.mq-dlg [type=submit]'), p.wait_for_timeout(300))
+with sync_playwright() as pw:
+    br = pw.chromium.launch()
+    for lang in ('kaa', 'en', 'uz', 'ru'):
+        for w in (360, 1280):
+            for h in ('home', 'students', 's1', 's2', 'meetings', 'tasks', 'news'):
+                c, p, errs = page(br, lang, w, url='milliy.html#' + h, data=MD)
+                raw = re.findall(r'\bmq_\w+|undefined|NaN|\[object', p.inner_text('body')); sw = p.evaluate('document.documentElement.scrollWidth-innerWidth')
+                ok(not errs and not raw and sw <= 1 and p.locator('main i, main u').filter(has_text=re.compile('plan|all')).count() == 0, f'{lang} {w} #{h} {errs} {raw} {sw}')
+                if lang in ('kaa', 'en'): p.screenshot(path=f'{OUT}/{lang}-{w}-{h}.png', full_page=True)
+                if h in ('students', 'meetings', 'tasks', 'news', 's1'):
+                    for b in range(p.locator('#acts button').count()):
+                        p.locator('#acts button').nth(b).click(); p.wait_for_timeout(60); d = p.locator('.mq-dlg')
+                        ok(d.count() == 1 and d.evaluate('e=>e.scrollWidth-e.clientWidth') <= 1 and not re.findall(r'\bmq_\w+|undefined', d.inner_text()), f'{lang} {w} #{h} form {b}')
+                        if lang == 'kaa' and h in ('meetings', 's1'): p.screenshot(path=f'{OUT}/{lang}-{w}-{h}-form{b}.png')
+                        d.locator('[data-x]').first.click(); ok(p.locator('.mq-dlg').count() == 0, 'an untouched form closes at once')
+                c.close()
+    c, p, errs = page(br, 'en', 1280, url='milliy.html#home', data=MD); txt = p.inner_text('#view')
+    ok(all(x in txt for x in ('Overdue tasks', 'Not on the platform', 'Exam within 30 days', '50%', '44/61')) and 'Missed the last two' not in txt and 'Zeta' not in txt, 'dashboard: right reasons, only active students')
+    g = p.locator('aside.side details[data-g=nav_g_md]'); ok(g.count() == 1 and g.locator('a').count() == 5 and g.locator('.sd-fav').count() == 1 and g.evaluate('e=>e.open'), 'own menu group with five links')
+    g.locator('a[href$="#tasks"]').click(); p.wait_for_timeout(200); ok(p.locator('aside.side a.on').get_attribute('href') == 'milliy.html#tasks' and 'Shortlist' in p.inner_text('#view') and 'Draft' not in p.inner_text('#view'), 'menu link opens the tab; done tasks are apart')
+    p.click('[data-tick="1"]'); p.wait_for_timeout(200); ok(last(p, 'md_tasks')['v'] == {'done_on': D(0)}, 'tick = done today')
+    p.click('[data-ed]'); ok(p.locator('[name=who]:checked').count() == 2, 'the task shows its students'); p.uncheck('[name=who][value="2"]'); save(p); r = rpc(p, 'md_task_save')['a']; ok(r['p_batch'] == B1 and r['p']['ids'] == [1], 'task saved')
+    # meeting
+    p.goto(BASE + 'milliy.html?x#meetings'); p.wait_for_timeout(500); p.click('#aMeet'); save(p); ok('star' in p.inner_text('.mq-dlg .err'), 'topic needed')
+    p.fill('[name=topic]', 'Plan'); save(p); ok('Mark every' in p.inner_text('.mq-dlg .err'), 'marks needed'); p.click('[data-all]'); p.locator('.mq-marks .absent input[name=mk2]').check(force=True)
+    p.locator('.mq-p[data-p="1"] summary').click(); p.fill('[name=nx1]', 'Write a draft'); p.fill('[name=du1]', D(9)); p.locator('.mq-dlg [data-x]').first.click(); p.wait_for_timeout(100)
+    ok(p.locator('dialog.ask').count() == 1, 'a changed form asks before closing'); p.locator('dialog.ask button[value="0"]').click(); save(p); r = rpc(p, 'md_meeting_save')['a']
+    ok(r['p_id'] is None and r['p']['people'] == [dict(id=1, mark='came', note='', next='Write a draft', due=D(9)), dict(id=2, mark='absent', note='', next='', due='')], f'meeting saved {r}')
+    p.click('#aMeet'); p.fill('[name=held_on]', D(5)); p.locator('[name=held_on]').dispatch_event('change'); ok(p.input_value('[name=status]') == 'planned' and not p.locator('.mq-marks').first.is_visible(), 'a future day is a plan'); p.select_option('[name=status]', 'held'); p.fill('[name=topic]', 'xx'); save(p); ok('future' in p.inner_text('.mq-dlg .err'), 'no held meeting in the future')
+    # scores, student
+    p.goto(BASE + 'milliy.html?y#s1'); p.wait_for_timeout(500); ok('+4 lessons' in p.inner_text('#view') and 'good start' in p.inner_text('#view') and '<b>IT</b>' in p.inner_text('#view'), 'student page: growth, note, text not HTML')
+    p.click('#aSc'); p.fill('[name=score]', '6.3'); save(p); ok('Wrong score' in p.inner_text('.mq-dlg .err'), 'IELTS 6.3 refused'); p.fill('[name=score]', '6.5'); p.check('[name=mock]'); save(p); v = last(p, 'md_scores')['v']; ok(v['score'] == 6.5 and v['mock'] is True and v['student_id'] == 1, 'practice score saved')
+    p.click('#aEd'); p.fill('[name=sat_target]', '1505'); save(p); ok('Wrong score' in p.inner_text('.mq-dlg .err'), 'SAT 1505 refused'); p.fill('[name=sat_target]', ''); save(p); v = last(p, 'md_students')['v']; ok(v['sat_target'] is None and v['full_name'] == 'Alfa Betova' and v['ielts_target'] == 7, 'student saved')
+    # platform copy
+    T = open(os.path.join(HERE, '../unit/milliy_core_test.js'), encoding='utf-8').read().split('const TXT = `')[1].split('`;')[0].replace('\\n', '\n')
+    p.goto(BASE + 'milliy.html?z#home'); p.wait_for_timeout(500); p.click('#aPl'); p.fill('#plText', 'nothing here'); ok('No students found' in p.inner_text('#plRes'), 'other text is refused'); p.fill('#plText', T); ok(p.locator('.mq-pl').count() == 3 and p.locator('.mq-pl.new').count() == 2, 'one known name, two unknown'); p.screenshot(path=f'{OUT}/paste.png')
+    p.select_option('[data-pl="1"]', '2'); save(p); v = last(p, 'md_progress'); ok(v['op'] == 'upsert' and [x['student_id'] for x in v['v']] == [1, 2] and last(p, 'md_students')['v'] == {'platform_name': 'Gámma Deltayev'}, 'saved, the other spelling remembered')
+    p.goto(BASE + 'milliy.html?n#news'); p.wait_for_timeout(500); p.click('#aNews'); p.fill('[name=title]', 'Hi'); save(p); ok(last(p, 'md_news')['v'] == dict(title='Hi', body=None, pinned=False), 'announcement saved'); ok(not errs, f'no errors {errs}'); c.close()
+    for role in ('teacher', 'student'):
+        c, p, errs = page(br, 'en', 1280, role=role, url='milliy.html', data=MD); ok('dashboard.html' in p.url and p.locator('a[href^="milliy.html"]').count() == 0, f'{role} is sent away'); c.close()
+    c, p, errs = page(br, 'en', 1280, url='milliy.html'); ok('sql/192' in p.inner_text('#view') and not errs, 'before sql/192: a message'); c.close(); br.close()
+print('\nAll good' if not bad else f'\n{len(bad)} problem(s)'); sys.exit(1 if bad else 0)

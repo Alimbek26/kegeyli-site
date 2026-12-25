@@ -610,6 +610,8 @@ function navHtml(active, profile) {
   if (profile && profile.role === 'admin' && FEATURES.admission) items.push(['admission.html', 'flag', 'ik_title']);   // admission requests from the website form (sql/146), admins only
   if (profile && profile.role === 'admin' && FEATURES.bank) items.push(['bank.html', 'layers', 'qb_title']);   // question bank for the DTM paper tests (sql/110)
   if (profile && profile.role === 'admin' && FEATURES.bank) items.push(['guests.html', 'users', 'gst_title']);   // guests from other schools: approve, university match, DTM booklets (sql/186)
+  // students of the national programme (sql/192, milliy.html), admins only: one page, five links of its own menu group
+  if (profile && profile.role === 'admin' && FEATURES.milliy) items.push(['milliy.html', 'award', 'mq_title'], ['milliy.html#students', 'users', 'mq_nav_students'], ['milliy.html#meetings', 'calendar', 'mq_nav_meetings'], ['milliy.html#tasks', 'check', 'mq_nav_tasks'], ['milliy.html#news', 'megaphone', 'mq_nav_news']);
   if (profile && profile.role === 'admin' && FEATURES.control) items.push(['control.html', 'sliders', 'cp_title']);   // control panel: does everything work? (sql/150), admins only
   // Storage dashboard (sql/145): since sql/153 a tab of the control panel (control.html#storage); storage.html only sends people there
   if (FEATURES.lessons) items.push(['learn.html', 'play', 'lessons']);
@@ -729,6 +731,7 @@ const NAV_GROUPS = [
   ['nav_g_exam', 'quiz', ['tests.html', 'bank.html']],   // Dec 2026 round 3: term-exam practice + DTM question bank in one place
   ['nav_g_student', 'users', ['students.html', 'student.html', 'absence-desk.html', 'parents.html']],
   ['nav_g_uni', 'globe', ['universities.html', 'letters.html', 'certs.html', 'cert-desk.html', 'portfolio.html', 'counsel.html']],   // counselling: all the counsellor's pages together
+  ['nav_g_md', 'award', ['milliy.html']],   // Milliy dástúr: its own group (the links milliy.html#… belong to it)
   ['nav_g_care', 'heart', ['psych.html']],
   ['nav_g_talk', 'chats', ['chat.html', 'forum.html', 'blog.html', 'articles.html']],
   ['nav_g_school', 'grad', ['timetable.html', 'calendar.html', 'teachers.html', 'workers.html', 'help.html']],
@@ -879,6 +882,7 @@ const FEATURES = {
   journal: true,         // copy of the PIIMA journal: grades, NB, topics, gaps (sql/86, journal.html)
   portfolio: true,       // student portfolio with PDF export (sql/93, portfolio.html)
   essay: true,           // essay coach: Claude's feedback on application essays, counsellors + admins (sql/174, student page tab "Essay"). ON since 21 Dec 2026
+  milliy: true,          // students of the national programme "Prezident iqtidorli farzandlari" (sql/192, milliy.html; admins only)
   control: true,         // control panel: lights for website, backup, storage, server, jobs, Telegram, journal (sql/150, control.html; admins only)
   students: true,        // school records: student database (staff only) — needs sql/06
   parents: true,         // parent accounts: own children's grades + homework (sql/147, parent.html; preview with ?preview=1). Also parent_settings.on in the database
@@ -933,7 +937,7 @@ function pageNavKey(p) {
   const f = (location.pathname.split('/').pop() || 'dashboard.html').replace('.html', '');
   return ({ dashboard: 'dashboard', tasks: 'tk_title', reports: 'rp_title', report: 'rp_title', students: 'students',
     student: isStaff(p) ? 'students' : 'sp_my', forum: 'forum', teachers: 'te_title', teacher: 'te_title', workers: 'wk_menu',
-    worker: 'wk_menu', files: 'fl_title', admin: 'admin', learn: 'lessons', universities: 'un_title', letters: 'lt_title', certs: 'ct_title', library: 'lb_title', psych: 'py_title', observe: 'ob_title', tests: 'tp_title', bank: 'qb_title', pedkenes: 'pk_title', orders: 'or_title', inbox: 'ix_title', spravka: 'spv_title', admission: 'ik_title', seminars: 'sem_title', parents: 'par_menu', timetable: 'tw_title', calendar: 'kc_title', help: 'hlp_title' })[f] || '';
+    worker: 'wk_menu', files: 'fl_title', admin: 'admin', learn: 'lessons', universities: 'un_title', letters: 'lt_title', certs: 'ct_title', library: 'lb_title', psych: 'py_title', observe: 'ob_title', tests: 'tp_title', bank: 'qb_title', pedkenes: 'pk_title', orders: 'or_title', inbox: 'ix_title', spravka: 'spv_title', admission: 'ik_title', seminars: 'sem_title', parents: 'par_menu', timetable: 'tw_title', calendar: 'kc_title', help: 'hlp_title', milliy: 'mq_title' })[f] || '';
 }
 (function instantHeader() {
   const nav = document.getElementById('nav');
@@ -1230,12 +1234,13 @@ function renderSide() {
   const who = (typeof CURRENT_PROFILE !== 'undefined' && CURRENT_PROFILE) || (typeof CACHED_ME !== 'undefined' && CACHED_ME) || {};
   const at = (a) => a.getAttribute('href').split(/[?#]/)[0];
   const pins = navPins(who);
-  const pinned = pins.flatMap(h => links.filter(a => at(a) === h));
+  const part = (a) => a.getAttribute('href').includes('#');   // a link to one part of a page (milliy.html#tasks): never pinned, no star
+  const pinned = pins.flatMap(h => links.filter(a => at(a) === h && !part(a)));
   const rest = links.filter(a => !pinned.includes(a));
   const saved = sideOpen();
   const base = NAV_PIN[who.role] || ['dashboard.html'], favs = navFavs(who);
   const star = (h) => base.includes(h) || !isMember(who) ? '' : `<button type="button" class="sd-fav" data-fav="${esc(h)}" aria-pressed="${favs.includes(h)}" title="${esc(t(favs.includes(h) ? 'nav_fav_off' : 'nav_fav_on'))}" aria-label="${esc(t(favs.includes(h) ? 'nav_fav_off' : 'nav_fav_on'))}">${icon('star', 14)}</button>`;
-  const row = (a, label) => `<span class="sd-row"><a href="${a.getAttribute('href')}" class="sd-a${a.classList.contains('active') ? ' on' : ''}"${a.classList.contains('active') ? ' aria-current="page"' : ''}>${a.querySelector('svg').outerHTML}<span>${esc(label || a.querySelector('span').textContent.trim())}</span></a>${star(at(a))}</span>`;
+  const row = (a, label) => `<span class="sd-row"><a href="${a.getAttribute('href')}" class="sd-a${a.classList.contains('active') ? ' on' : ''}"${a.classList.contains('active') ? ' aria-current="page"' : ''}>${a.querySelector('svg').outerHTML}<span>${esc(label || a.querySelector('span').textContent.trim())}</span></a>${part(a) ? '' : star(at(a))}</span>`;
   const list = (ls) => {
     let out = '', done = new Set();
     for (const a of ls) {
