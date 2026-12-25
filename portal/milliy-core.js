@@ -1,0 +1,53 @@
+// Milliy dastur: plain rules without a page (tested in Node: tests/unit/milliy_core_test.js). Used by milliy.js.
+const MDC = (() => {
+  // "Qaraqalpaq", "Qaraqalpaq’ " and capitals count as the same name
+  const key = (s) => String(s || '').normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/ı/g, 'i').replace(/[^\p{L} ]/gu, '').replace(/\s+/g, ' ').trim();
+  const isoDay = (s) => { const m = /(\d{2})\.(\d{2})\.(\d{4})/.exec(s || ''); return m ? `${m[3]}-${m[2]}-${m[1]}` : null; };
+  const pct = (s) => { const m = /^(\d+(?:\.\d+)?)%$/.exec(s || ''); return m ? +m[1] : null; };
+  // Text copied from the dashboard of advisor.milliydastur.uz (English version) → [{name, last_on, tests, accuracy, avg_score, courses}]
+  function readPlatform(text) {
+    const L = String(text || '').split(/[\n\r\t]+/).map(x => x.replace(/\u00a0/g, ' ').trim()).filter(Boolean), low = L.map(x => x.toLowerCase()), out = new Map();
+    const at = (name) => { const k = key(name); if (!out.has(k)) out.set(k, { name, last_on: null, tests: null, accuracy: null, avg_score: null, courses: [] }); return out.get(k); };
+    // 1) the table: name, #number, accuracy %, average %, tests
+    const a = low.findIndex(x => x.startsWith('lessons completion overview')), z = low.findIndex((x, i) => i > a && x === 'task progress');
+    if (a >= 0) for (let i = a + 1; i < (z < 0 ? L.length : z) - 3; i++) {
+      if (/^#\d+$/.test(L[i]) && pct(L[i + 1]) != null && pct(L[i + 2]) != null && /^\d+$/.test(L[i + 3])) Object.assign(at(L[i - 1]), { accuracy: pct(L[i + 1]), avg_score: pct(L[i + 2]), tests: +L[i + 3] });
+    }
+    // 2) the cards: "Student name:", name, … courses
+    const starts = low.flatMap((x, i) => (/^student name:?$/.test(x) ? [i] : []));
+    starts.forEach((s, n) => {
+      const end = starts[n + 1] ?? L.length, r = at(L[s + 1]);
+      for (let i = s + 2; i < end; i++) {
+        if (/^last online:?$/.test(low[i])) { r.last_on = isoDay(L[i + 1]); continue; }
+        if (low[i + 1] === 'overall result' && low[i + 3] === 'completed') { r.courses.push({ n: L[i], all: true, r: L[i + 2] }); i += 4; } else
+        if (low[i + 1] === 'left to-do' && low[i + 3] === 'completed' && /^\d+$/.test(L[i + 2]) && /^(\d+|all)$/i.test(L[i + 4] || '')) {
+          const left = +L[i + 2], done = +L[i + 4]; r.courses.push(Number.isFinite(done) ? { n: L[i], d: done, t: done + left } : { n: L[i], all: true }); i += 4;
+        }
+      }
+    });
+    return [...out.values()];
+  }
+  const LV = (m) => (m === 'came' || m === 'late');
+  // attendance of held meetings; an excused absence does not count against the student
+  function attendance(marks) { const c = marks.filter(LV).length, all = marks.filter(m => m && m !== 'excused').length; return all ? Math.round(c / all * 100) : null; }
+  // newest official score of a kind; a score without a day counts as older than one with a day
+  function latest(scores, kind, mock = false) {
+    return scores.filter(s => s.kind === kind && !!s.mock === mock).sort((x, y) => (y.on_date || '').localeCompare(x.on_date || '') || String(y.created_at || '').localeCompare(String(x.created_at || '')) || y.id - x.id)[0] || null;
+  }
+  const addDays = (iso, n) => { const d = new Date(iso + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
+  // what needs the counsellor's attention today: [{k: reason, ids: [...]}], most urgent first. held = the student's held meetings, newest first
+  function alerts({ students, held, tasks, progress, today }) {
+    const r = { missed2: [], overdue: [], offline: [], nomeet: [], exam: [] };
+    students.filter(s => s.status === 'active').forEach(s => {
+      const h = held(s.id).filter(x => x.mark), last = h.find(x => LV(x.mark)), p = progress(s.id);
+      if (h.length > 1 && h[0].mark === 'absent' && h[1].mark === 'absent') r.missed2.push(s.id);
+      if (tasks.some(x => x.student_id === s.id && !x.done_on && x.due_on && x.due_on < today)) r.overdue.push(s.id);
+      if (p?.last_on && p.last_on < addDays(today, -30)) r.offline.push(s.id);
+      if (!last || last.day < addDays(today, -30)) r.nomeet.push(s.id);
+      if ([s.ielts_on, s.sat_on].some(d => d && d >= today && d <= addDays(today, 30))) r.exam.push(s.id);
+    });
+    return Object.entries(r).filter(([, ids]) => ids.length).map(([k, ids]) => ({ k, ids }));
+  }
+  return { key, readPlatform, attendance, latest, alerts, addDays, LV };
+})();
+if (typeof module !== 'undefined') module.exports = MDC;

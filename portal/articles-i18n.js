@@ -10,7 +10,7 @@ Object.assign(TR, {
   ax_tab_review: L('Tekseriw', 'To review', 'Tekshirish', 'На проверке'),
   ax_tab_all: L('Jarıyalanǵanlar', 'Published', 'Chop etilganlar', 'Опубликованные'),
   ax_tab_writers: L('Avtorlar', 'Writers', 'Mualliflar', 'Авторы'),
-  ax_no_write: L('Maqala jazıw muǵallimler hám admin ushın. Jazǵıńız kelse, mektep máslahátshisine aytıń.',
+  ax_no_write: L('Maqala jazıw muǵallimler hám admin ushın. Jazǵıńız kelse, mektep másláhátshisine aytıń.',
     'Articles are written by teachers and the admin. If you want to write, ask the school counsellor.',
     'Maqolalarni o‘qituvchilar va admin yozadi. Yozmoqchi bo‘lsangiz, maktab maslahatchisiga ayting.',
     'Статьи пишут учителя и админ. Если хотите писать, обратитесь к школьному консультанту.'),

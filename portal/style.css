@@ -958,6 +958,7 @@ th { color: var(--soft); border-bottom-color: var(--line); }
 [data-g="nav_g_uni"]     { --g-ink: #7a4fd6; }
 [data-g="nav_g_exam"]    { --g-ink: #b91c1c; }
 [data-g="nav_g_care"]    { --g-ink: #d6456b; }
+[data-g="nav_g_md"]      { --g-ink: #1d4ed8; }
 [data-g="nav_g_talk"]    { --g-ink: #d9822b; }
 [data-g="nav_g_school"]  { --g-ink: #4f7a2f; }
 [data-g="nav_g_work"]    { --g-ink: #0e7490; }

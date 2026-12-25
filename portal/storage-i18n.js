@@ -96,7 +96,7 @@ Object.assign(TR, {
   sm_f_blog: L('Blog', 'Blog', 'Blog', 'Блог'),
   sm_f_articles: L('Maqalalar', 'Articles', 'Maqolalar', 'Статьи'),
   sm_f_observe: L('Sabaq baqlawı', 'Lesson observation', 'Dars kuzatuvi', 'Посещение уроков'),
-  sm_f_counsel: L('Psixolog hám maslahatshı', 'Psychologist and counselor', 'Psixolog va maslahatchi', 'Психолог и консультант'),
+  sm_f_counsel: L('Psixolog hám másláhátshi', 'Psychologist and counselor', 'Psixolog va maslahatchi', 'Психолог и консультант'),
   sm_f_orders: L('Buyrıqlar', 'Orders', 'Buyruqlar', 'Приказы'),
   sm_f_absence: L('Kelmew arzaları', 'Absence requests', 'Kelmaslik arizalari', 'Заявления об отсутствии'),
   sm_f_pedcouncil: L('Ped keńes', 'Pedagogical council', 'Pedagogik kengash', 'Педсовет'),

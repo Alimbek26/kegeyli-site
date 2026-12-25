@@ -122,7 +122,7 @@ T = {
  "tg": L("Avtordıń Telegram kanalı", "The author’s Telegram channel", "Muallifning Telegram kanali", "Telegram-канал автора"),
  "added": L("Qosıldı", "Added", "Qo‘shildi", "Добавлено"),
  "cta_h": L("Seniń de joybarıń bar ma?", "Do you have a project too?", "Sening ham loyihang bormi?", "У тебя тоже есть проект?"),
- "cta_p": L("Kitap, izertlew, sayt, qosımsha, robot yamasa basqa bir dóretpe — mektep máslahátshisine jiberiń, biz onı usı bette járiyalaymız.",
+ "cta_p": L("Kitap, izertlew, sayt, qosımsha, robot yamasa basqa bir dóretpe — mektep másláhátshisine jiberiń, biz onı usı bette járiyalaymız.",
             "A book, research, a website, an app, a robot or anything else you made — send it to the school counselor and we will publish it on this page.",
             "Kitob, tadqiqot, sayt, ilova, robot yoki boshqa ijod namunasi — maktab maslahatchisiga yuboring, biz uni shu sahifada e’lon qilamiz.",
             "Книга, исследование, сайт, приложение, робот или что-то другое — отправь школьному консультанту, и мы опубликуем это на этой странице."),
@@ -219,7 +219,7 @@ def body(sub, i, up, href, svg):
      "soon_p": L("Bul bólimler seniń joybarıńdı kútip tur.", "These sections are waiting for your project.", "Bu bo‘limlar sening loyihangni kutmoqda.", "Эти разделы ждут твой проект."),
      "how_h": L("Joybarıńdı qalay járiyalaw kerek?", "How to publish your project", "Loyihangni qanday e’lon qilish mumkin?", "Как опубликовать свой проект"),
      "st1": (L("Jarat", "Create", "Yarat", "Создай"), L("Kitap, izertlew, sayt, qosımsha, robot yamasa kórkem shıǵarma — óz jumısıń bolsın.", "A book, research, a website, an app, a robot or an artwork — it must be your own work.", "Kitob, tadqiqot, sayt, ilova, robot yoki badiiy asar — o‘z ishing bo‘lsin.", "Книга, исследование, сайт, приложение, робот или творческая работа — главное, чтобы своя.")),
-     "st2": (L("Jiber", "Send it", "Yubor", "Отправь"), L("Fayllarıńdı mektep máslahátshisine Telegram arqalı jiber.", "Send your files to the school counselor on Telegram.", "Fayllaringni maktab maslahatchisiga Telegram orqali yubor.", "Отправь файлы школьному консультанту в Telegram.")),
+     "st2": (L("Jiber", "Send it", "Yubor", "Отправь"), L("Fayllarıńdı mektep másláhátshisine Telegram arqalı jiber.", "Send your files to the school counselor on Telegram.", "Fayllaringni maktab maslahatchisiga Telegram orqali yubor.", "Отправь файлы школьному консультанту в Telegram.")),
      "st3": (L("Biz tayarlaymız", "We prepare it", "Biz tayyorlaymiz", "Мы подготовим"), L("Teksti redakciyalap, saytqa ádemi bet etip tayarlaymız.", "We proofread it and turn it into a well-designed page on the site.", "Matnni tahrirlab, saytda chiroyli sahifa qilib tayyorlaymiz.", "Мы отредактируем текст и сделаем красивую страницу на сайте.")),
      "st4": (L("Járiyalanadı", "Published", "E’lon qilinadi", "Публикация"), L("Joybarıń usı bette hám profilińde kórinedi.", "Your project appears on this page and on your profile.", "Loyihang shu sahifada va profilingda ko‘rinadi.", "Проект появится на этой странице и в твоём профиле.")),
     }
