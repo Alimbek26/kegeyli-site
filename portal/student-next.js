@@ -23,33 +23,34 @@ const NXT = (function () {
   }
   async function load() {
     forId = S.id;
-    const [d, tr, gr, gm, marks] = await Promise.all([SDM.data(),
+    const [d, tr, gr, gm, marks, unis] = await Promise.all([SDM.data(),
       sb.from('cert_tracks').select('subject, status, exam_date').eq('student_id', S.id),
       sb.from('cert_groups').select('id, subject, title, active').eq('active', true),
       sb.from('cert_group_members').select('group_id').eq('student_id', S.id),
-      grades().catch(() => [])]);
+      grades().catch(() => []), UGL.load(S.id)]);
     const near = DTM.admissionDate(localDay()), cls = classById(S.current_class_id), r = d.plan ? DTM.calc(d.st, near, d.plan) : null;
-    const go = NXC.applyDate(near, cls.grade);
-    X = { d, r, go, grade: cls.grade, marks: marks.length,
+    const go = NXC.applyDate(near, cls.grade), sc = UGL.scores(d.st.certs);
+    X = { d, r, go, unis, sc, grade: cls.grade, marks: marks.length,
       // certificates that will have run out when a 9th or 10th grader applies
       early: cls.grade < 11 && r ? r.places.filter((p, i, a) => p.cert && p.cert.valid_to && p.cert.valid_to < go && a.findIndex(q => q.col === p.col) === i).map(p => d.colName(p.col)) : [],
-      out: NXC.build({ today: localDay(), saved: d.saved, r, target: d.target, certs: d.st.certs, tracks: tr.data || [], groups: gr.data || [], mine: (gm.data || []).map(x => x.group_id), trend: NXC.trend(marks) }) };
+      out: NXC.build({ today: localDay(), saved: d.saved, r, target: d.target, certs: d.st.certs, tracks: tr.data || [], groups: gr.data || [], mine: (gm.data || []).map(x => x.group_id), trend: NXC.trend(marks),
+        grade: cls.grade, unis: unis || [], scores: { ielts: sc.ielts.v, sat: sc.sat.v } }) };
   }
 
   // journal subjects with exactly one meaning are shown in the reader's language; the rest as PIIMA writes them (Algebra, Jahon tarixi…)
   const JS = { 'Matematika': 'ma', 'Fizika': 'fiz', 'Kimyo': 'kim', 'Biologiya': 'bio', 'Geografiya': 'geo', 'Ingliz tili': 'en', 'Rus tili': 'ru' };
   const sName = (k) => k.subject ? (JS[k.subject] ? X.d.colName(JS[k.subject]) : k.subject) : k.col ? X.d.colName(k.col) : '';
-  const IC = { field: 'compass', exam: 'calendar', result: 'upload', ends: 'clock', expired: 'clock', renew: 'clock', none: 'award', raise: 'up', b1: 'up', low: 'book', drop: 'chart', talk: 'chat' };
+  const IC = { field: 'compass', exam: 'calendar', result: 'upload', ends: 'clock', expired: 'clock', renew: 'clock', none: 'award', raise: 'up', b1: 'up', low: 'book', drop: 'chart', talk: 'chat', apply: 'globe', take: 'award', lift: 'up' };
   const site = '/' + ({ kaa: '', en: 'en/', uz: 'uz/', ru: 'ru/' }[LANG] || '');
   // the sentence of a task, why it matters and its one button
   function words(k) {
-    const s = sName(k), v = { s, n: k.n, g: k.gain != null ? n1(k.gain) : '', d: k.date ? fmtDate(k.date + 'T00:00:00') : '', v: k.score, a: k.now, b: k.before };
+    const s = sName(k), v = { s, n: k.n, g: k.gain != null ? n1(k.gain) : '', d: k.date ? fmtDate(k.date + 'T00:00:00') : '', v: k.score, a: k.now, b: k.before, x: k.test === 'sat' ? 'SAT' : 'IELTS', u: k.uni, m: k.need };
     let why = t('nx_' + k.kind + '_d', v);
-    if (k.cert && k.group) why += ' ' + t(k.member ? 'nx_in_group' : 'nx_group', { t: k.group.title });
+    if ((k.cert || k.test) && k.group) why += ' ' + t(k.member ? 'nx_in_group' : 'nx_group', { t: k.group.title });
     const talk = own || isAdmin() ? { href: 'counsel.html', l: 'nx_b_talk' } : null;
-    const b = k.kind === 'talk' ? talk : k.kind === 'field' ? { go: 'dtm', l: 'nx_b_field' } : k.grade ? { go: 'journal', l: 'nx_b_journal' }
+    const b = k.kind === 'talk' ? talk : k.apply ? { href: 'universities.html', l: 'nx_b_apps' } : k.test ? (k.group && !k.member ? { href: site + 'certificates/groups/', l: 'nx_b_group' } : null) : k.kind === 'field' ? { go: 'dtm', l: 'nx_b_field' } : k.grade ? { go: 'journal', l: 'nx_b_journal' }
       : k.kind === 'ends' ? { go: 'ach', l: 'nx_b_cert' } : k.cert && k.group && !k.member ? { href: site + 'certificates/groups/', l: 'nx_b_group' } : { go: 'dtm', l: 'nx_b_points' };
-    const chip = k.kind === 'exam' ? t(k.n ? 'nx_in' : 'nx_today', v) : k.kind === 'ends' ? t('nx_left', v) : k.cert ? t('nx_plus', v) : k.kind === 'drop' ? `${k.before} → ${k.now}` : k.kind === 'low' ? String(k.now) : '';
+    const chip = k.kind === 'lift' ? `${k.now} → ${k.need}` : k.kind === 'take' ? `${v.x} ${k.need}` : k.kind === 'exam' || k.apply ? t(k.n ? 'nx_in' : 'nx_today', v) : k.kind === 'ends' ? t('nx_left', v) : k.cert ? t('nx_plus', v) : k.kind === 'drop' ? `${k.before} → ${k.now}` : k.kind === 'low' ? String(k.now) : '';
     return { h: t('nx_' + k.kind, v), why, b, chip };
   }
   const btn = (b) => !b ? '' : b.go ? `<button type="button" class="btn" data-go="${b.go}">${esc(t(b.l))} ${icon('arrowRight', 16)}</button>`
@@ -73,7 +74,7 @@ const NXT = (function () {
       <div class="nx-tx"><h3>${icon(IC[k.kind], 19)} ${esc(w[i].h)}</h3><p>${esc(w[i].why)}</p></div>${w[i].chip ? `<span class="nx-chip">${esc(w[i].chip)}</span>` : ''}${btn(w[i].b)}</li>`).join('');
     const later = out.later.map(k => { const x = words(k); return `<li>${icon(IC[k.kind], 17)}<span>${esc(x.h)}</span>${x.chip ? `<small>${esc(x.chip)}</small>` : ''}</li>`; }).join('');
     const good = out.good.map(g => `<li>${icon(g.kind === 'up' ? 'up' : 'check', 17)}<span>${esc(t('nx_good_' + g.kind, { s: sName(g) }))}</span>${g.kind === 'up' ? `<small>${g.before} → ${g.now}</small>` : ''}</li>`).join('');
-    return hero() + `<div class="nx-h"><h2>${esc(t('nx_week'))}</h2><p>${esc(t(own ? 'nx_week_d' : 'nx_week_staff'))}</p></div><ol class="nx-tasks">${tasks}</ol>` +
+    return hero() + `<div class="nx-h"><h2>${esc(t('nx_week'))}</h2><p>${esc(t(own ? 'nx_week_d' : 'nx_week_staff'))}</p></div><ol class="nx-tasks">${tasks}</ol>` + UGL.html(X.unis, X.sc, X.grade) +
       (early.length ? `<p class="nx-early">${icon('alert', 17)} <span>${esc(t('nx_early', { s: early.join(', '), y: go.slice(0, 4) }))}</span></p>` : '') +
       (later || good ? `<div class="nx-two">${good ? `<section class="card"><h3>${esc(t('nx_good'))}</h3><ul class="nx-list good">${good}</ul></section>` : ''}${later ? `<section class="card"><h3>${esc(t('nx_later'))}</h3><ul class="nx-list">${later}</ul></section>` : ''}</div>` : '') +
       `<p class="muted small nx-foot">${esc(t(X.marks ? 'nx_foot' : 'nx_foot_nograde'))}</p>`;
@@ -84,7 +85,9 @@ const NXT = (function () {
       try {
         if (forId !== S.id || !ready) ready = load();
         await ready;
-        if (document.getElementById('nxBox') === box) box.innerHTML = html();
+        if (document.getElementById('nxBox') !== box) return;
+        const paint = () => { box.innerHTML = html(); };
+        paint(); box.onclick = (e) => { if (e.target.closest('[data-ugl]')) UGL.edit(S.id, X.unis, async () => { await load(); paint(); box.querySelector('.ugl-h')?.scrollIntoView({ block: 'center' }); }); };
       } catch (e) { ready = null; box.innerHTML = `<div class="card">${emptyState('alert', niceError(e))}</div>`; }
     });
     // the DTM tab lets a student change the field or the target: always work it out again when this tab is opened

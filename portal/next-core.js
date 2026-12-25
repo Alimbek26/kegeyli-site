@@ -22,13 +22,14 @@ var NXC = (function () {
   }
 
   /* x = { today, saved, r (DTM.calc or null), target, certs: { col: [cert] }, tracks: [{ subject, status, exam_date }],
-           groups: [{ id, subject, title }], mine: [group ids], trend: trend() }
+           groups: [{ id, subject, title }], mine: [group ids], trend: trend(),
+           grade, unis: [{ id, name, deadline, sent, ielts, sat }] (needed scores, student-goals.js), scores: { ielts, sat } (valid now, null = none) }
      → { pct, tasks (≤ 3), later, good } ; task = { kind, key, w, …values for its sentence } */
   function build(x) {
-    var T = [], good = [], r = x.r, used = {};
+    var T = [], good = [], r = x.r, used = {}, U = x.unis || [], lv = x.scores || {};
     var group = function (col) { return (x.groups || []).filter(function (g) { return g.subject === col; })[0] || null; };
     var valid = function (col) { return ((x.certs || {})[col] || []).some(function (c) { return !c.valid_to || c.valid_to >= x.today; }); };
-    if (!x.saved) T.push({ kind: 'field', key: 'field', w: 90 });
+    if (!x.saved) T.push({ kind: 'field', key: 'field', w: U.length ? 60 : 90 });   // aiming at universities abroad: the DTM field can wait
 
     (x.tracks || []).forEach(function (t) {
       if (t.status !== 'registered' || !t.exam_date) return;
@@ -41,6 +42,20 @@ var NXC = (function () {
       if (used[col] || !valid(col)) return;
       var ends = x.certs[col].map(function (c) { return c.valid_to || '9999-12-31'; }).sort(), e = ends[ends.length - 1];
       if (e <= '9999' && days(x.today, e) <= SOON) { used[col] = 1; T.push({ kind: 'ends', key: 'ends:' + col, col: col, date: e, n: days(x.today, e), w: 85 }); }
+    });
+    // the student's universities (sql/195): applications close soon (grade 11, not sent yet), and the highest score any of them needs
+    U.forEach(function (u) {
+      var n = x.grade === 11 && u.deadline && !u.sent ? days(x.today, u.deadline) : -1;
+      if (n >= 0 && n <= 45) T.push({ kind: 'apply', key: 'apply:' + u.id, apply: true, uni: u.name, date: u.deadline, n: n, w: n <= 14 ? 98 - n / 10 : 82 });
+    });
+    ['ielts', 'sat'].forEach(function (k) {
+      if (used[k] || (k === 'ielts' && used.en)) return;
+      var top = U.filter(function (u) { return u[k] && !u.sent && !(x.grade === 11 && u.deadline && days(x.today, u.deadline) < 14); })   // too late for a new exam
+        .sort(function (a, b) { return b[k] - a[k]; })[0];
+      if (!top || (lv[k] != null && lv[k] >= top[k])) return;
+      used[k] = 1; if (k === 'ielts') used.en = 1;   // the same exam as the English certificate of the DTM points: one task
+      var gr = group(k) || (k === 'ielts' ? group('en') : null);
+      T.push({ kind: lv[k] == null ? 'take' : 'lift', key: 'test:' + k, test: k, now: lv[k], need: top[k], uni: top.name, group: gr, member: !!gr && (x.mine || []).indexOf(gr.id) >= 0, w: k === 'ielts' ? 74 : 73 });
     });
     // certificates that add the most points to the chosen field; one task per subject (it may count twice: block + compulsory)
     var gain = {};
@@ -59,9 +74,9 @@ var NXC = (function () {
 
     T.sort(function (a, b) { return b.w - a.w || (a.key < b.key ? -1 : 1); });
     // three tasks, not three times the same: at most two certificates and two school subjects while something else is waiting
-    var pick = [], rest = [], n = { cert: 0, grade: 0 };
+    var pick = [], rest = [], n = { cert: 0, grade: 0, apply: 0 };
     T.forEach(function (t) {
-      var k = t.cert ? 'cert' : t.grade ? 'grade' : '';
+      var k = t.cert ? 'cert' : t.grade ? 'grade' : t.apply ? 'apply' : '';
       if (pick.length < 3 && (!k || n[k] < 2)) { pick.push(t); if (k) n[k]++; } else rest.push(t);
     });
     while (pick.length < 3 && rest.length) pick.push(rest.shift());

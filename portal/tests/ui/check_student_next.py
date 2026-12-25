@@ -36,6 +36,13 @@ DATA = {'academic_years': [{'id': '2026/2027', 'starts_on': '2026-09-02', 'ends_
         'cert_groups': [{'id': 5, 'subject': 'en', 'title': 'Multilevel', 'active': True}], 'cert_group_members': [], 'cert_mock_scores': [], 'cert_mocks': [],
         'pj_students': [{'piima_id': 101, 'class_id': 1, 'group_no': None, 'student_id': 's1'}, {'piima_id': 102, 'class_id': 1, 'group_no': None, 'student_id': 's2'}, {'piima_id': 103, 'class_id': 2, 'group_no': None, 'student_id': 's3'}, {'piima_id': 104, 'class_id': 3, 'group_no': None, 'student_id': 's4'}],
         'pj_journals': journals, 'pj_lessons': lessons, 'pj_marks': marks}
+# with sql/195: chosen universities (invented) and own target scores
+def uni(i, name, country, city, ie, sat, dl, tests=None): return {'id': i, 'name': name, 'country': country, 'city': city, 'ielts_min': ie, 'sat_min': sat, 'deadline': dl, 'tests': tests}
+UNIS = [uni(1, 'Test University One', 'United States', 'Springfield', 7, None, d(10), 'SAT shárt emes'), uni(2, 'Test University Two', 'South Korea', 'Busan', 6, 1240, d(40)), uni(3, 'Test College Three', 'Hungary', 'Eger', None, None, None), uni(4, 'Test Institute Four', 'Italy', 'Pisa', 5.5, None, d(-9))]
+goal = lambda s, u, p, ie=None, sat=None: {'student_id': s, 'university_id': u, 'place': p, 'ielts_goal': ie, 'sat_goal': sat}
+SAT = dict(cert(9, 's2', 'Digital Scholastic Assessment Test (Digital SAT)', 'SAT', '1310', None, d(900)), scope='international')
+UDATA = dict(DATA, universities=UNIS, student_exam_certificates=certs + [SAT, cert(10, 's2', IE, 'Ingliz tili', '6.5', 'B2', d(300))],
+             uni_goals=[goal('s1', 1, 1, 7.5, 1450), goal('s1', 2, 2), goal('s1', 3, 3), goal('s2', 2, 1), goal('s4', 2, 1)])
 if __name__ == '__main__':
     problems = []
     def need(ok, what):
@@ -104,5 +111,33 @@ if __name__ == '__main__':
                 if lang == 'kaa': p.locator('#nextCard').screenshot(path=f'{OUT}/dash-phone-{sid}.png')
                 ctx.close()
         ctx, p, errs = dash(br, 's1', dark=True); p.locator('#nextCard').screenshot(path=f'{OUT}/dash-dark.png'); ctx.close()
+        # my universities (sql/195)
+        ctx, p, errs = page(br, 's1'); need(p.locator('.ugl-h').count() == 0 and not errs, 'before sql/195: no section, no error'); ctx.close()
+        ctx, p, errs = page(br, 's1', data=UDATA); c = [' '.join(x.split()) for x in p.locator('.ugl-c').all_inner_texts()]; h = p.locator('.nx-task h3').all_text_contents()
+        need(len(c) == 3 and 'expired / 7.5' in c[0] and 'own target' in c[0] and '/ 1450' in c[0] and 'Apply by' in c[0], f'own targets above the minimum count {c[0]}')
+        need('university minimum' in c[1] and '/ 1240' in c[1] and c[2].count('No minimum saved') == 2, 'the minimum is used without an own target; nothing saved is said, not guessed')
+        need('Test University One: send the application' in h[0] and 'in 10 days' in p.text_content('.nx-task'), f'the deadline is the first step {h}'); p.screenshot(path=f'{OUT}/uni-a.png', full_page=True)
+        # choosing: search, limit of three, own target, save
+        p.evaluate("window.__RPCFN = { ug_save: a => { const g = window.__DATA.uni_goals; for (let i = g.length; i--;) if (g[i].student_id === a.p_student) g.splice(i, 1); a.p_list.forEach((x, i) => g.push({ student_id: a.p_student, university_id: x.u, place: i + 1, ielts_goal: x.ielts, sat_goal: x.sat })); return a.p_list.length; } }")
+        p.click('[data-ugl]'); p.wait_for_selector('.ugl-dlg[open]'); need(p.locator('.ugl-dlg [data-u]:disabled').count() == 1 and p.locator('#uglF').is_visible(), 'three chosen: the fourth cannot be pressed'); p.screenshot(path=f'{OUT}/uni-dlg.png')
+        p.click('[data-rm="0"]'); p.fill('#uglQ', 'italy'); need(p.locator('#uglL [data-u]').count() == 1, 'search by country'); p.click('[data-u="4"]'); p.select_option('select[data-i="2"][data-k="ielts"]', '7'); p.click('#uglS'); p.wait_for_selector('.ugl-dlg', state='detached'); p.wait_for_timeout(600)
+        sent = p.evaluate("window.__RPC.filter(x => x.name === 'ug_save').pop().a"); need(sent == {'p_student': 's1', 'p_list': [{'u': 2, 'ielts': None, 'sat': None}, {'u': 3, 'ielts': None, 'sat': None}, {'u': 4, 'ielts': 7, 'sat': None}]}, f'saved in this order {sent}')
+        need('Test Institute Four' in p.inner_text('.ugl-g') and 'Test University One' not in p.inner_text('#nxBox') and not errs, f'the page and the steps follow at once {errs[:1]}'); ctx.close()
+        ctx, p, errs = page(br, 's2', data=UDATA); need(p.locator('.ugl-c.done').count() == 1 and 'Scores reached' in p.inner_text('.ugl-c'), 'both scores reached'); p.screenshot(path=f'{OUT}/uni-b.png', full_page=True); ctx.close()
+        ctx, p, errs = page(br, 's3', data=UDATA); need(p.locator('.ugl-empty [data-ugl]').count() == 1, 'nothing chosen: an invitation'); p.screenshot(path=f'{OUT}/uni-c.png', full_page=True); ctx.close()
+        ctx, p, errs = page(br, 's4', data=UDATA); tx = p.inner_text('#nxBox'); need('This year' in p.inner_text('.ugl-dl') and 'send the application' not in tx and 'Take the IELTS' in tx, 'grade 9: this year\'s deadline is only information'); ctx.close()
+        ctx, p, errs = page(br, 's1', role='admin', data=UDATA); need(p.locator('[data-ugl]').count() == 1 and 'The student’s universities' in p.inner_text('.ugl-h'), 'an admin sees and can change them'); ctx.close()
+        ctx, p, errs = page(br, 's1', role='teacher', data=UDATA); need(p.locator('[data-ugl]').count() == 0 and not errs, 'a teacher who is not the class teacher gets no button'); ctx.close()
+        ctx, p, errs = page(br, 's1', data=UDATA); tab = [x.strip() for x in p.locator('.nx-task h3').all_text_contents()]; ctx.close(); ctx, p, errs = dash(br, 's1', data=UDATA)
+        got = [x.strip() for x in p.locator('.nxd-tx b').all_text_contents()]; need(got == tab and 'send the application' in got[0] and not errs, f'the dashboard has the university steps too {got} {errs[:1]}'); ctx.close()
+        for lang in ('kaa', 'uz', 'ru'):
+            for sid in ('s1', 's3'):
+                ctx, p, errs = page(br, sid, 390, lang, data=UDATA); tx = p.inner_text('#nxBox')
+                if sid == 's1' and lang == 'kaa': p.screenshot(path=f'{OUT}/uni-phone.png', full_page=True)
+                p.click('[data-ugl]'); p.wait_for_selector('.ugl-dlg[open]'); tx += p.inner_text('.ugl-dlg'); wide = p.evaluate("document.querySelector('.ugl-db').scrollWidth <= document.querySelector('.ugl-db').clientWidth && document.documentElement.scrollWidth <= innerWidth")
+                need(wide and not errs and not re.search(r'ugl_|nx_|un_co|\{\w\}|undefined|NaN', tx), f'universities, phone {lang} {sid} {errs[:1]}')
+                if sid == 's1' and lang == 'kaa': p.screenshot(path=f'{OUT}/uni-phone-dlg.png')
+                ctx.close()
+        ctx, p, errs = page(br, 's1', dark=True, data=UDATA); p.locator('.ugl-g').screenshot(path=f'{OUT}/uni-dark.png'); ctx.close()
         ctx, p, errs = page(br, 's1', dark=True); p.screenshot(path=f'{OUT}/dark.png', full_page=True); ctx.close(); br.close()
     print('\n' + ('ALL GOOD' if not problems else f'{len(problems)} problem(s)')); sys.exit(bool(problems))

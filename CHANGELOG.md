@@ -2,6 +2,13 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-26 (13): "Keyingi qádem": my universities, with IELTS and SAT (SQL 195)
+- **New part of the tab**: a student chooses up to three universities from the portal's list. Each card shows the valid IELTS and SAT result next to the needed score, and when applications close.
+- **Needed score** = the minimum saved for the university, or the student's own higher target. Most US colleges name no minimum, so then the page says that nothing is saved and an own target can be set. Nothing is guessed.
+- **Steps for this week** (tab and dashboard) now also know: an application that closes within 45 days and is not marked as sent (grade 11), and the IELTS or SAT score the chosen universities need.
+- The student, the class teacher and admins can choose; other teachers and students see nothing of it. SQL 195 adds one small table and changes no other; it was run on 26 Dec.
+- **How to check**: Students → a student of grade 9–11 → "Next step" → "Choose universities".
+
 ## 2026-12-26 (12): Russian school calendar page: a clearer title for Google (no SQL)
 - **calendar/ in Russian**: the title now names the years, Uzbekistan, the holidays and the quarters, the words people search for. The heading, the page and the other languages are the same as before.
 - **How to check**: open ru/calendar/ and look at the name of the browser tab.
