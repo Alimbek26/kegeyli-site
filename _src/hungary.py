@@ -15,12 +15,15 @@ L = lambda a, b, c, d: (a, b, c, d)
 MEET = "2026-12-10T14:00:00+05:00"   # confirmed by the embassy on 4 Dec 2026 (14:00–15:00)
 MEET_DONE = True       # the meeting took place on 10 Dec 2026: sign-up parts are hidden, the page reads as a guide
 MEET_LINK = None       # the Zoom / Meet link is shared with students privately, not here
-DEADLINE = "2027-01-15T13:00:00Z"   # 14:00 CET; expected, same as the last rounds
-DEADLINE_OK = False    # True once the official 2027/28 call confirms the date
+DEADLINE = "2027-02-01T13:00:00Z"   # extended from 15 January (official news, 22 Dec 2026). No hour was given: 14:00 CET as in the call, the page says so
+DEADLINE_OK = True     # the 2027/28 call is out
 # News post about the meeting (news.py builds the address from the English title; update this if that title changes).
 RECAP = "news/2026-12-10-the-ambassador-of-hungary-told-our/"
 
 NAME = L("Vengriya: Stipendium Hungaricum", "Hungary: Stipendium Hungaricum", "Vengriya: Stipendium Hungaricum", "Венгрия: Stipendium Hungaricum")
+# Title for Google and the browser tab only (the heading on the page stays NAME). Update the year with each new call.
+TITLE = L("Stipendium Hungaricum 2027/28: Ózbekstannan arza tapsırıw", "Stipendium Hungaricum 2027/28: how to apply from Uzbekistan",
+          "Stipendium Hungaricum 2027/28: O‘zbekistondan ariza topshirish", "Stipendium Hungaricum 2027/28: как подать из Узбекистана")
 DESC = L("Vengriya húkimetiniń Stipendium Hungaricum granti haqqında tolıq qollanba: ne beredi, Ózbekstan oqıwshıları qalay tańlanadı, qaysı universitetler bar, hújjetler dizimi hám Vengriya elshisi menen onlayn ushırasıwǵa sorawlar tayarlaw.",
          "A full guide to Hungary's Stipendium Hungaricum scholarship: what it covers, how Uzbek students are selected, which universities take part, a document checklist and a question builder for the online meeting with the Ambassador of Hungary.",
          "Vengriya hukumatining Stipendium Hungaricum granti bo‘yicha to‘liq qo‘llanma: nimalarni qoplaydi, O‘zbekiston o‘quvchilari qanday tanlanadi, qaysi universitetlar ishtirok etadi, hujjatlar ro‘yxati va Vengriya elchisi bilan onlayn uchrashuvga savollar tayyorlash.",
@@ -95,9 +98,12 @@ U = {
  "in_d": L("{d} kún {h} saat qaldı", "in {d} days {h} hours", "{d} kun {h} soat qoldi", "через {d} дн. {h} ч"),
  "dl_h": L("Arza tapsırıw múddeti", "Application deadline", "Ariza topshirish muddati", "Срок подачи заявок"),
  "dl_exp": L("kútilip atır · 15-yanvar, 14:00 CET = Tashkent 18:00", "expected · 15 January, 14:00 CET = 18:00 Tashkent", "kutilmoqda · 15-yanvar, 14:00 CET = Toshkent 18:00", "ожидается · 15 января, 14:00 CET = 18:00 Ташкент"),
- "dl_ok": L("15-yanvar, 14:00 CET = Tashkent 18:00", "15 January, 14:00 CET = 18:00 Tashkent", "15-yanvar, 14:00 CET = Toshkent 18:00", "15 января, 14:00 CET = 18:00 Ташкент"),
+ "dl_ok": L("2027-jıl 1-fevral (uzaytırıldı)", "1 February 2027 (extended)", "2027-yil 1-fevral (uzaytirildi)", "1 февраля 2027 (срок продлён)"),
  "dl_days": L("kún qaldı", "days left", "kun qoldi", "дн. осталось"),
- "dl_news": L("Rásmiy saytta 26-noyabr 2026: «2027/28 arzaları jaqında ashıladı». Anıq múddetti sol jerden tekseriń.", "Official site, 26 November 2026: “2027/28 applications opening soon”. Confirm the exact date there.", "Rasmiy saytda 26-noyabr 2026: «2027/28 arizalari tez orada ochiladi». Aniq muddatni o‘sha yerdan tekshiring.", "Официальный сайт, 26 ноября 2026: «приём заявок на 2027/28 скоро откроется». Точную дату проверяйте там."),
+ "dl_news": L("Rásmiy sayt, 22-dekabr 2026: arza múddeti 15-yanvardan 1-fevral 2027-jılǵa uzaytırıldı. Saatı kórsetilmegen, sonıń ushın sońǵı kúnge qaldırmań. Rásmiy sayt 4-yanvarǵa shekem islemeydi, arza platforması ashıq.",
+              "Official site, 22 December 2026: the deadline moved from 15 January to 1 February 2027. No hour is given, so don't leave it to the last day. The official site is offline until 4 January; the application platform stays open.",
+              "Rasmiy sayt, 22-dekabr 2026: ariza muddati 15-yanvardan 2027-yil 1-fevralga uzaytirildi. Soati ko‘rsatilmagan, shuning uchun oxirgi kunga qoldirmang. Rasmiy sayt 4-yanvargacha ishlamaydi, ariza platformasi ochiq.",
+              "Официальный сайт, 22 декабря 2026: срок подачи продлён с 15 января до 1 февраля 2027. Час не указан, поэтому не откладывайте на последний день. Официальный сайт не работает до 4 января, платформа для заявок открыта."),
  "nav": L(("Ushırasıw", "Grant", "Basqıshlar", "Baǵdarlar", "Universitetler", "Turmıs", "Sorawlar", "Hújjetler", "Baylanıs"),
           ("Meeting", "Scholarship", "Steps", "Fields", "Universities", "Life", "Questions", "Documents", "Contacts"),
           ("Uchrashuv", "Grant", "Bosqichlar", "Yo‘nalishlar", "Universitetlar", "Hayot", "Savollar", "Hujjatlar", "Aloqa"),
@@ -151,7 +157,7 @@ U = {
 
  "st_h": L("Ózbekstan oqıwshıları qalay tańlanadı", "How Uzbek students are selected", "O‘zbekiston o‘quvchilari qanday tanlanadi", "Как отбирают студентов из Узбекистана"),
  "steps": [
-  (L("Noyabr – 15-yanvar", "November – 15 January", "Noyabr – 15-yanvar", "Ноябрь – 15 января"),
+  (L("1-fevralǵa shekem", "Until 1 February", "1-fevralgacha", "До 1 февраля"),
    L("Onlayn arza", "Apply online", "Onlayn ariza", "Онлайн-заявка"),
    L("Hár kim arzanı ózi apply.stipendiumhungaricum.hu saytında tapsıradı. 2 baǵdarlamaǵa shekem tańlawǵa boladı. Ministrlikke qaǵaz hújjet kerek emes.",
      "Each person applies on apply.stipendiumhungaricum.hu. You can choose up to 2 programmes. No paper documents go to the ministry.",
@@ -254,7 +260,7 @@ U = {
             "Совет: вопрос — коротко, назовите имя и класс, по 1–2 вопроса на человека. Встреча может быть на английском — подготовьте вопрос и на английском."),
 
  "d_h": L("Hújjetler tayarlıǵı", "Document checklist", "Hujjatlar tayyorgarligi", "Чек-лист документов"),
- "d_p": L("Arza 15-yanvarǵa shekem tolıq bolıwı kerek. Tayar bolǵanların belgileń — progress usı qurılmada saqlanadı.", "Your application must be complete by the deadline. Tick what is ready; progress is saved on this device.", "Ariza muddatgacha to‘liq bo‘lishi kerak. Tayyorlarini belgilang — progress shu qurilmada saqlanadi.", "Заявка должна быть полной к сроку. Отмечайте готовое — прогресс сохраняется на этом устройстве."),
+ "d_p": L("Arza múddetke shekem tolıq bolıwı kerek. Tayar bolǵanların belgileń — progress usı qurılmada saqlanadı.", "Your application must be complete by the deadline. Tick what is ready; progress is saved on this device.", "Ariza muddatgacha to‘liq bo‘lishi kerak. Tayyorlarini belgilang — progress shu qurilmada saqlanadi.", "Заявка должна быть полной к сроку. Отмечайте готовое — прогресс сохраняется на этом устройстве."),
  "d_ready": L("tayar", "ready", "tayyor", "готово"),
  "docs": [
   ("pass", L("Pasport (yamasa ID-karta) skanı", "Passport (or ID card) scan", "Pasport (yoki ID-karta) skani", "Скан паспорта (или ID-карты)"), L("Atıńızdı pasporttaǵıday latın háriplerinde jazıń", "Type your name exactly as in the passport, in Latin letters", "Ismingizni pasportdagidek lotin harflarida yozing", "Имя — точно как в паспорте, латиницей")),

@@ -2,6 +2,12 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-26 (10): Hungary page for Google, and a link to the CHSB platform (no SQL)
+- **Hungary page** (4 languages): the title in Google now says 2027/28 and that it is about applying from Uzbekistan. The heading on the page is the same as before.
+- **New deadline**: Stipendium Hungaricum was extended to 1 February 2027 (official news of 22 December 2026). Corrected on the Hungary page and in the deadline calendar.
+- **CHSB results page**: a button to the test platform chsb.piima.uz, because many people look for it in Google.
+- **How to check**: open abroad/hungary/ (countdown and "1 February 2027") and results/ (button at the top).
+
 ## 2026-12-26 (9): Milliy dástúr: students' photos (SQL 194)
 - A photo can be added in the student's "Edit" form; it shows on the cards, on Progress and on the student's page instead of the initials, never on the large screen.
 - The browser cuts it to a small square before saving; only administrators can see it. Parents' permission is needed first.
