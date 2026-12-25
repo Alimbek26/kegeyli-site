@@ -2,6 +2,14 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-25 (1): News archive: all posts translated, old translations checked, repeats joined (no SQL)
+- **Translated**: 733 more Telegram posts (agency news, announcements, quotes, older school posts) now have titles in 4 languages, and texts where the post has a real text. Poems and long literary extracts keep only a translated title. 7 posts have almost no text and stay as they were.
+- **Checked**: all 1,173 earlier translations were read next to the original post; 302 got corrections (names, numbers, places, missing facts, grammar), and style was evened out in others (463 posts changed in all). One spelling for class letters in Russian (9-А), for English names (no accents) and for the Student Union.
+- Four posts got titles only on purpose: 3949, 3883 and 129 contain wrong facts in the original (Venus, a black hole, a tortoise's birth year), 4943 is an advertisement for a private course.
+- **Repeats**: 25 repeated posts are joined with their twin (`_src/data/tg/same.txt`), with the photos and videos of both; 8 archive posts that repeat an article of the News page are left out of the archive (`SAME_AS_NEWS` in `_src/tgfeatured.py`). Old addresses forward, in 4 languages. No post or photo was deleted.
+- They are AI translations: a mistake in a name is possible, the original is on every page. To correct one: find its number (the end of the page address) in `_src/data/tg/translations.txt`.
+- **How to check**: kegeyliqm.uz/en/news/archive/2025-06/ → every title is in English. kegeyliqm.uz/news/archive/8241/ opens post 8186. kegeyliqm.uz/news/archive/8934/ opens the article on the News page.
+
 ## 2026-12-24 (107): The teacher who prepared the student, on each certificate (SQL 189)
 - **Portal**: every certificate can name one of our teachers, or another person (typed, seen only in the portal). Certificates → Import has a "Prepared by" column with a suggestion; the new tab **Teachers** lists the older certificates.
 - **Suggestions are never saved by themselves.** They come from the PIIMA journal (the teacher whose journal has the student's own marks this school year) and from the preparation groups, and only for certificates issued from 45 days after the school year began. Older certificates and graduates stay empty until a person chooses.

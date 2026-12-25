@@ -1,0 +1,30 @@
+# Repeated Telegram posts that are shown as ONE page in the news archive (read by _merge_dupes() in _src/tgnews.py).
+# One line per repeat:  <repeated post>  <post that stays>
+# The page that stays gets the photos and videos of both; the old address forwards to it. Nothing is deleted.
+# Posts with exactly the same text within 3 days are joined by themselves and need no line here.
+# To separate two posts again, delete the line.
+8241 8186  # admissions 2026-2027 open (same announcement)
+8262 8186
+8297 8186
+6367 6361  # admissions 2025-2026 open / continue
+7196 7178  # visits to 4th-graders, same text
+6643 6639  # Al-Beruniy boarding school, same text
+4537 4524  # Open Budget voting, same text
+2123 2121  # vacant places 2023-2024, same text
+2129 2121
+2556 2491  # contest for the best quotation, same text
+2220 2221  # Interior Ministry faculty: picture and text of one announcement
+2756 2775  # G. Reymnazarova, IELTS 7.0
+3698 3692  # Theatre Day photos
+3622 3610  # trip photos
+1813 1809  # event photos
+2000 1976  # open day: "we look forward to seeing you"
+2006 1976
+8628 8629  # open lesson on U. Xojanazarov: video + materials
+8058 8035  # class 11-A trip: video + photos
+8090 8080  # open day April 2026: video + photos
+6140 6118  # open day May 2025: video + photos
+6032 6003  # open day April 2025: photos
+6009 6060  # District Governor's Cup, 26 April 2025
+5028 5017  # flag day 2024: video + photos
+4264 4252  # open day May 2024: video + photos

@@ -2099,10 +2099,13 @@ for sub in TGA.PSUBS:  # one small page per Telegram post, in 4 languages
         os.makedirs(os.path.dirname(out), exist_ok=True)
         open(out, "w", encoding="utf-8").write(TGA.light_page(sub, CSS_FILE, NW.fmt, NW._LBJS, _i, lambda k, j: href(l, sub, _TGL[j], k), _TGUI))
         LASTMOD[path(l) + sub] = TGA.PSUBS[sub]["date"]
+for _k, _pg in TGA._TGF.SAME_AS_NEWS.items():
+    assert _pg in NW.PSUBS, f"tgfeatured.SAME_AS_NEWS {_k}: no News page {_pg}"
 for sub in TGA.REDIRECTS:  # merged duplicate posts: their old addresses forward to the kept post
-    out = os.path.join(ROOT, sub, "index.html")
-    os.makedirs(os.path.dirname(out), exist_ok=True)
-    open(out, "w", encoding="utf-8").write(TGA.redirect_page(sub))
+    for l in _TGL:
+        out = os.path.join(ROOT, path(l), sub, "index.html")
+        os.makedirs(os.path.dirname(out), exist_ok=True)
+        open(out, "w", encoding="utf-8").write(TGA.redirect_page(sub, path(l)))
 open(os.path.join(ROOT, "sitemap.xml"), "w", encoding="utf-8").write(sitemap())
 os.makedirs(os.path.dirname(_LM_FILE), exist_ok=True)
 json.dump({k: v for k, v in _LM.items() if k in LASTMOD}, open(_LM_FILE, "w", encoding="utf-8"), separators=(",", ":"))

@@ -420,6 +420,7 @@ This repository is big (650+ files), so read the map before searching files. It 
   Promoted posts: `_src/tgfeatured.py` (4-language News entries with R2 photos; `IN_NEWS` ids are skipped by the archive).
   Translations: `_src/data/tg/translations.txt` (`TR`, rules at the top of the file); posts without one get a topic title from `KIND_T` and keep
   their own text (`paras()`), and are noindex outside Karakalpak. AI versions in `_src/data/tg/ai.json` (shown only with "checked": true; original always kept). Non-kaa archive copies are noindex. Text cleaner `tgnews.clean()` is the only way post HTML reaches a page; keep it strict.
+  Repeated posts: `_src/data/tg/same.txt` (`<repeated> <stays>`, photos combined, old address forwards in 4 languages); archive posts that repeat a News article: `SAME_AS_NEWS` in tgfeatured.py. Never use hidden.txt for repeats: it deletes their photos from R2.
 - **AI assistant** (Dec 2026): chat bubble on every website page, `_src/assistant.py` (build alias `KAI`, prefix `kai-`,
   styles in style.css, switch `ON`; `?ai=1` shows it in one browser while off; history in sessionStorage `kai-h`). Answers from
   Edge Function `portal/functions/assistant` (Verify JWT OFF; secrets `ANTHROPIC_API_KEY`, optional `ASSISTANT_MODEL` (default
