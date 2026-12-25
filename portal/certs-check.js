@@ -1,7 +1,7 @@
 /* ===== Certificate tracker · Data check (certs.html, tab "Data check") =====
    One screen with everything that is missing or looks wrong, for the whole school, each with a way to fix it.
    What is wrong inside one certificate is decided only in certs-rules.js (CRU). The page never corrects anything itself.
-   "It is right" hides a finding on this device only (localStorage cc-ok) until that record changes. Styles: certs-check.css (ccx-). */
+   "It is right" hides a finding for the whole school (sql/191, cc_ok_list / cc_ok_set) until that record changes. Styles: certs-check.css (ccx-). */
 
 let CC = null;
 async function ccLoad() {
@@ -91,10 +91,31 @@ function ccChecks() {
   return out;
 }
 
-/* ---------- "It is right": remembered on this device ---------- */
-let CC_OK = new Set();
-try { CC_OK = new Set(JSON.parse(localStorage.getItem('cc-ok') || '[]')); } catch {}
-const ccOkSave = () => { try { localStorage.setItem('cc-ok', JSON.stringify([...CC_OK])); } catch {} };
+/* ---------- "It is right": shared by the whole school (sql/191) ----------
+   CC_OK: key → { who, at }. Key = check : certificate : its values. Without sql/191 the marks stay on this device (localStorage cc-ok). */
+let CC_OK = new Map(), CC_SHARED = false;
+const ccLocal = () => { try { return JSON.parse(localStorage.getItem('cc-ok') || '[]'); } catch { return []; } };
+const ccLocalSet = (l) => { try { l.length ? localStorage.setItem('cc-ok', JSON.stringify(l)) : localStorage.removeItem('cc-ok'); } catch {} };
+const ccParts = (key) => { const [k, c, ...s] = key.split(':'); return { c: +c, k, s: s.join(':') }; };
+async function ccOkLoad() {
+  const { data, error } = await sb.rpc('cc_ok_list'), mine = ccLocal();
+  CC_SHARED = !error && Array.isArray(data);
+  if (!CC_SHARED) { CC_OK = new Map(mine.map(k => [k, {}])); return; }
+  CC_OK = new Map(data.map(r => [`${r.k}:${r.c}:${r.s}`, r]));
+  if (!mine.length) return;
+  // marks made on this device before 191 become shared once
+  const now = new Set(ccChecks().flatMap(c => ccFlat(c.items)).filter(it => it.key && ccMark(it)).map(it => it.key)), send = mine.filter(k => now.has(k) && !CC_OK.has(k));
+  if (!send.length || await ccOkPut(send, true)) ccLocalSet([]);
+}
+async function ccOkPut(keys, on) {
+  if (CC_SHARED) {
+    const { error } = await sb.rpc('cc_ok_set', { p_rows: keys.map(ccParts), p_on: on });
+    if (error) { toast(niceError(error), 'err'); return false; }
+  }
+  keys.forEach(k => on ? CC_OK.set(k, { who: ME.profile.full_name, at: localDay() }) : CC_OK.delete(k));
+  if (!CC_SHARED) ccLocalSet([...CC_OK.keys()]);
+  return true;
+}
 const SEV_ORDER = { hi: 0, mid: 1, lo: 2 };
 const CCF = { g: '', q: '', cls: '', by: 'check', hid: false, open: {} };
 try { const v = JSON.parse(localStorage.getItem('cc-view') || '{}'); if (v.by === 'stu') CCF.by = 'stu'; } catch {}
@@ -109,17 +130,18 @@ function ccPick(list) {
     return !sub.length ? [] : sub.length < CC_SAME ? sub : [{ ...it, sub, t: t('cc_same_n', { n: sub.length }) }];
   }) }));
 }
-const ccCan = (it) => ADMIN || (it.sid && MYHEAD.includes((CC.stu[it.sid] || {}).current_class_id));
+const ccMark = (it) => ADMIN || (it.sid && MYHEAD.includes((CC.stu[it.sid] || {}).current_class_id));   // may say "It is right"
+const ccCan = (it) => ADMIN || (ccMark(it) && !it.cert?.eduerp_id);   // a class teacher cannot change records copied from EduERP (database rule)
 const ccIni = (n) => n.split(' ').slice(0, 2).map(x => x[0] || '').join('').toUpperCase();
 
 function ccRow(it, label) {
   if (it.sub) return `<li class="ccx-same"><details><summary><span class="ccx-av ccx-n">${it.sub.length}</span><span class="ccx-who"><b>${esc(it.t)}</b><small>${esc(it.s)}</small></span>${ccDiff(it)}
-      <span class="ccx-go"><button type="button" class="btn ghost sm" data-okall="${esc(it.sub.map(x => x.key).join('\n'))}">${icon(CCF.hid ? 'eye' : 'check', 15)} ${esc(t(CCF.hid ? 'cc_unhide_all' : 'cc_right_all'))}</button><span class="ccx-chev">${icon('chevDown', 18)}</span></span></summary>
+      <span class="ccx-go">${!it.sub.every(ccMark) ? '' : `<button type="button" class="btn ghost sm" data-okall="${esc(it.sub.map(x => x.key).join('\n'))}">${icon(CCF.hid ? 'eye' : 'check', 15)} ${esc(t(CCF.hid ? 'cc_unhide_all' : 'cc_right_all'))}</button>`}<span class="ccx-chev">${icon('chevDown', 18)}</span></span></summary>
       <ul>${it.sub.map(x => ccRow(x)).join('')}</ul></details></li>`;
   const [nm] = it.t.split(' · '), pdf = it.cert && (it.cert.file_id || it.cert.file_key);
-  const fix = it.act && (it.act !== 'cert' || ccCan(it));
-  return `<li>${label ? '' : `<span class="ccx-av" aria-hidden="true">${esc(ccIni(nm))}</span>`}<span class="ccx-who">${label ? `<b>${esc(label)}</b>` : `<b>${esc(it.cls ? nm : it.t)}${it.cls ? ` <i class="ccx-cls">${esc(it.cls)}</i>` : ''}</b>`}${it.s ? `<small>${esc(it.s)}</small>` : ''}</span>${ccDiff(it)}
-    <span class="ccx-go">${pdf ? `<button type="button" class="btn ghost sm" data-pdf="${it.cert.id}">${icon('file', 15)} PDF</button>` : ''}${it.key ? `<button type="button" class="ccx-ok" data-ok="${esc(it.key)}" title="${esc(t(CCF.hid ? 'cc_unhide' : 'cc_right'))}" aria-label="${esc(t(CCF.hid ? 'cc_unhide' : 'cc_right') + ': ' + it.t)}">${icon(CCF.hid ? 'eye' : 'check', 17)}</button>` : ''}${fix ? `<button type="button" class="btn sm" data-act="${it.act}" data-v="${esc(String(it.v))}"${it.f ? ` data-f="${it.f}"` : ''}>${esc(t('cc_fix'))}</button>` : ''}</span></li>`;
+  const fix = it.act && (it.act !== 'cert' || ccCan(it)), ok = CCF.hid && CC_OK.get(it.key), by = ok && ok.who ? t('cc_ok_by', { w: ok.who, d: fmtD(ok.at) }) : '';
+  return `<li>${label ? '' : `<span class="ccx-av" aria-hidden="true">${esc(ccIni(nm))}</span>`}<span class="ccx-who">${label ? `<b>${esc(label)}</b>` : `<b>${esc(it.cls ? nm : it.t)}${it.cls ? ` <i class="ccx-cls">${esc(it.cls)}</i>` : ''}</b>`}${it.s ? `<small>${esc(it.s)}</small>` : ''}${by ? `<small class="ccx-by">${icon('check', 13)} ${esc(by)}</small>` : ''}</span>${ccDiff(it)}
+    <span class="ccx-go">${pdf ? `<button type="button" class="btn ghost sm" data-pdf="${it.cert.id}">${icon('file', 15)} PDF</button>` : ''}${it.key && ccMark(it) ? `<button type="button" class="ccx-ok" data-ok="${esc(it.key)}" title="${esc(t(CCF.hid ? 'cc_unhide' : 'cc_right'))}" aria-label="${esc(t(CCF.hid ? 'cc_unhide' : 'cc_right') + ': ' + it.t)}">${icon(CCF.hid ? 'eye' : 'check', 17)}</button>` : ''}${fix ? `<button type="button" class="btn sm" data-act="${it.act}" data-v="${esc(String(it.v))}"${it.f ? ` data-f="${it.f}"` : ''}>${esc(t('cc_fix'))}</button>` : ''}</span></li>`;
 }
 function ccDiff(it) {
   if (!it.now) return '';
@@ -152,7 +174,7 @@ function ccDraw() {
       <select id="ccCls" aria-label="${esc(t('ct_class'))}"><option value="">${esc(t('cc_all_cls'))}</option>${clss.map(c => `<option${c === CCF.cls ? ' selected' : ''}>${esc(c)}</option>`).join('')}</select>
       <div class="ccx-seg" role="group">${['check', 'stu'].map(b => `<button type="button" data-by="${b}" aria-pressed="${CCF.by === b}">${esc(t('cc_by_' + b))}</button>`).join('')}</div>
       ${hidN ? `<button type="button" class="ccx-hid" id="ccHid" aria-pressed="${CCF.hid}">${icon('eyeOff', 16)} ${esc(t('cc_hidden', { n: hidN }))}</button>` : ''}</div>
-    ${CCF.hid ? `<p class="ccx-note">${esc(t('cc_hidden_d'))}</p>` : ''}<div class="cc-list" id="ccList" aria-live="polite"></div>`;
+    ${CCF.hid ? `<p class="ccx-note">${esc(t(CC_SHARED ? 'cc_hidden_all' : 'cc_hidden_d'))}</p>` : ''}<div class="cc-list" id="ccList" aria-live="polite"></div>`;
   ccList(all);
   $('ccRe').onclick = () => checkView();
   $('ccXl').onclick = () => ccExcel(ccPick(ccChecks()).filter(c => !CCF.g || c.g === CCF.g));
@@ -187,7 +209,7 @@ function ccExcel(list) {
 async function checkView(quiet) {
   if (!quiet) { const tb = $('tabC'), bar = tb.parentElement; bar.scrollLeft = tb.offsetLeft - bar.offsetLeft - (bar.clientWidth - tb.offsetWidth) / 2; }   // the open tab in sight
   if (!quiet && !CC) $('viewC').innerHTML = `<div class="ccx-hero">${skel(3)}</div>${skel(4, 54)}`;
-  try { await ccLoad(); } catch (e) { if (!quiet) $('viewC').innerHTML = emptyState('shield', niceError(e)); return; }
+  try { await ccLoad(); await ccOkLoad(); } catch (e) { if (!quiet) $('viewC').innerHTML = emptyState('shield', niceError(e)); return; }
   if (quiet && $('viewC').hidden) { const n = ccChecks().filter(c => c.sev !== 'lo').reduce((a, c) => a + ccPickOpen(c).length, 0); $('ccN').hidden = !n; $('ccN').textContent = n; return; }
   ccDraw();
 }
@@ -201,8 +223,9 @@ $('viewC').addEventListener('click', async (e) => {
   if ('g' in d) { CCF.g = d.g; ccDraw(); $('viewC').querySelector(`[data-g="${d.g}"]`)?.focus(); }
   else if (d.by) { CCF.by = d.by; try { localStorage.setItem('cc-view', JSON.stringify({ by: d.by })); } catch {} ccDraw(); }
   else if (d.ok || d.okall) {
-    const keys = (d.ok || d.okall).split('\n'), y = scrollY, put = (on) => { keys.forEach(k => on ? CC_OK.add(k) : CC_OK.delete(k)); ccOkSave(); };
-    put(!CCF.hid); toast(t(CCF.hid ? 'cc_back' : 'cc_hid_ok')); ccDraw(); scrollTo(0, y);
+    const y = scrollY, on = !CCF.hid; b.disabled = true;
+    if (!await ccOkPut((d.ok || d.okall).split('\n'), on)) { b.disabled = false; return; }
+    toast(t(!on ? 'cc_back' : CC_SHARED ? 'cc_hid_all' : 'cc_hid_ok')); ccDraw(); scrollTo(0, y);
   } else if (d.pdf) {
     const w = window.open('', '_blank'); b.disabled = true;
     try { const j = await filesApi({ action: 'cert-download', cert_id: +d.pdf }); if (w) w.location.href = j.url; else location.href = j.url; }

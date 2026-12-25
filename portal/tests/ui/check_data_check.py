@@ -95,5 +95,17 @@ if __name__ == '__main__':
         ctx, p, errs = page(br, 1280, dark=True); p.screenshot(path=f'{OUT}/dark.png'); ctx.close()
         ctx, p, errs = page(br, 1280, role='teacher')
         need(p.locator('#ccList [data-act="cert"]').count() == 0 and p.locator('[data-id="nofileleft"]').count() == 0 and not errs, 'a teacher without a class sees the findings but gets no Fix button'); ctx.close()
+        # shared marks (sql/191): written once, seen on another device, old marks of this device are handed over
+        SRV = '''window.__OK = %s; window.__RPCFN = { cc_ok_list: () => window.__OK, cc_ok_set: (a) => { if (window.__DENY) return { __error: { code: '42501', message: 'only the class teacher or an admin' } };
+          a.p_rows.forEach(r => { window.__OK = window.__OK.filter(o => o.c !== r.c || o.k !== r.k); if (a.p_on) window.__OK.push({ ...r, who: 'Test Admin', at: '2026-12-26' }); }); return a.p_rows.length; } };'''
+        ctx, p, errs = page(br, 1280); old = p.evaluate("ccFlat(ccChecks().find(c => c.id === 'dates').items).map(i => i.key)")
+        p.evaluate(SRV % '[]'); p.evaluate("(k) => localStorage.setItem('cc-ok', JSON.stringify(k))", old); p.click('#ccRe'); p.wait_for_timeout(500)
+        need(p.evaluate('window.__OK.length') == 5 and p.evaluate("localStorage.getItem('cc-ok')") is None and p.locator('[data-id="dates"]').count() == 0, 'marks of this device become shared once')
+        p.click('[data-id="band"] [data-ok]'); p.wait_for_timeout(200); need(p.evaluate('window.__OK.length') == 6 and p.locator('[data-id="band"]').count() == 0, 'a new mark is saved for everyone')
+        p.evaluate('window.__DENY = true'); p.click('[data-id="expired"] [data-ok]'); p.wait_for_timeout(200); need(p.locator('[data-id="expired"]').count() == 1, 'when the database refuses, the finding stays'); p.evaluate('window.__DENY = false')
+        ok = p.evaluate('JSON.stringify(window.__OK)'); need(not errs, f'no errors {errs[:1]}'); ctx.close()
+        ctx, p, errs = page(br, 1280, role='teacher'); p.evaluate(SRV % ok); p.click('#ccRe'); p.wait_for_timeout(400)
+        need(p.locator('[data-id="dates"]').count() == 0 and p.locator('#ccList [data-ok]').count() == 0, 'another person no longer sees them; without a class there is no ✓ button')
+        p.click('#ccHid'); need('Checked by Test Admin, 26.12.2026' in p.text_content('#ccList') and not errs, 'the hidden list says who checked and when'); p.screenshot(path=f'{OUT}/shared.png', full_page=True); ctx.close()
         br.close()
     print('\n' + ('ALL GOOD' if not problems else f'{len(problems)} problem(s)')); sys.exit(bool(problems))

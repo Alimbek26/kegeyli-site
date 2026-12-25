@@ -2,6 +2,13 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-26 (5): "It is right" in the Data check counts for the whole school (SQL 191)
+- **Shared**: when an admin or the class teacher presses ✓ or "All are right", the finding is hidden for everyone, not only on that phone. The list "Hidden" says who checked it and when, and can bring it back.
+- It still comes back by itself when the certificate changes. Marks made earlier on a device are handed over when the Data check is opened there.
+- Teachers who are not the class teacher see the findings without ✓. A class teacher no longer gets a "Fix" button on records copied from EduERP, which only an admin may change.
+- `portal/sql/191-cert-check-ok.sql` was run on 26 Dec. It adds one new table and changes no certificate.
+- **How to check**: Data check → press ✓ on a line, then open the page on another phone with another staff account: the line is gone there too. "Hidden" shows your name.
+
 ## 2026-12-26 (4): Fee waiver on applications; Claude can read the application tracker (SQL 190)
 - **Universities**: every application has a "Fee waiver" field: requested, yes or no. It shows on the application's card until the application is sent.
 - **Claude connector**: new questions: "who has a deadline this week?", "which 11th graders have not started?", "do we have this book?" and "who has overdue books?" (loans: only the librarian and administrators). A student's summary also lists the applications. It still only reads, and class teachers see only their own class.
