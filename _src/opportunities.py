@@ -73,6 +73,14 @@ CATS = [
  ("online", "💻", L("Onlayn kurslar", "Online courses", "Onlayn kurslar", "Онлайн-курсы")),
 ]
 ITEMS = [
+ dict(id="cernbl4s", added="2026-12-26", c="comp", f="⚛️", org="CERN", g=(9, 10, 11), cost="free", d="2027-03-12", o=None, s="c",
+      t=L("CERN Beamline for Schools 2027: fizika tájiriybesi tańlawı", "CERN Beamline for Schools 2027: physics experiment competition", "CERN Beamline for Schools 2027: fizika tajribasi tanlovi", "CERN Beamline for Schools 2027: конкурс физических экспериментов"),
+      n=L("Topar bólekshe tezletkishi ushın tájiriybe oylap tabadı hám inglis tilinde 1000 sózge shekem joybar jazadı. Bes jeńimpaz topar Shveycariya yamasa Germaniyadaǵı laboratoriyaǵa tólemsiz baradı, jaramlı joybar jibergen hámme sertifikat aladı. Saytımızda tolıq qollanba bar.",
+          "A team invents an experiment for a particle accelerator and writes a proposal of up to 1,000 words in English. Five winning teams travel free to a laboratory in Switzerland or Germany, and everyone with a valid proposal gets a certificate. There is a full guide on our site.",
+          "Jamoa zarra tezlatkichi uchun tajriba o‘ylab topadi va ingliz tilida 1000 so‘zgacha loyiha yozadi. Besh g‘olib jamoa Shveytsariya yoki Germaniyadagi laboratoriyaga bepul boradi, yaroqli loyiha yuborgan hamma sertifikat oladi. Saytimizda to‘liq qo‘llanma bor.",
+          "Команда придумывает эксперимент для ускорителя частиц и пишет заявку до 1000 слов на английском. Пять команд-победителей бесплатно едут в лабораторию в Швейцарии или Германии, сертификат получают все с принятой заявкой. На нашем сайте есть полный гид."),
+      who=L("Keminde 5 oqıwshı hám bir eresek basshı; sapar ushın 16 jasqa tolıw kerek", "At least 5 students and one adult coach; you must be 16 to travel", "Kamida 5 o‘quvchi va bir katta yoshli rahbar; safar uchun 16 yoshga to‘lish kerak", "Минимум 5 учеников и один взрослый наставник; для поездки нужно 16 лет"),
+      u="https://beamlineforschools.cern/", local="news/2026-12-26-cern-beamline-for-schools-2027/"),
  dict(id="usaco", added="2026-12-14", c="comp", f="💻", org="USA Computing Olympiad (USACO)", g=(8, 9, 10, 11), cost="free", d="2027-02-22", o="2027-01-08", s="c",
       t=L("USACO 2026–2027: onlayn programmalastırıw olimpiadası", "USACO 2026–2027: online programming olympiad", "USACO 2026–2027: onlayn dasturlash olimpiadasi", "USACO 2026–2027: онлайн-олимпиада по программированию"),
       n=L("Tólemsiz onlayn jarıs, hár kim qatnasa aladı. Bul jılı úsh tur bar: 8–11-yanvar, 29-yanvar – 1-fevral hám 19–22-fevral. Hár tur — juma–dúyshembi kúnleri óziń tańlaǵan waqıtta úzliksiz 4 saat. Bronze dárejesinen baslaysań, jaqsı nátiyje menen Silver, Gold, Platinum dárejelerine ótesiń. Tiller: C, C++, Java, Python. Tek óziń islewiń kerek, jasalma intellekt (ChatGPT h.t.b.) qadaǵan.",

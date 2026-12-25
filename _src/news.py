@@ -27,7 +27,9 @@ EMPTY = ("Jańalıqlar tez arada.", "News coming soon.", "Yangiliklar tez orada.
 TG_BTN = ("Telegram kanalımız", "Our Telegram channel", "Telegram kanalimiz", "Наш Telegram-канал")
 ALL = ("Barlıq jańalıqlar", "All news", "Barcha yangiliklar", "Все новости")
 import newscerts as _NC24
+import cernpost as _CBL
 NEWS = [
+ _CBL.POST,
  _NC24.POST,
  dict(date="2026-12-17", tag="event", photo="news/2026-12-17-mektep-chempionlari/hero.jpg",
   gallery=[f"news/2026-12-17-mektep-chempionlari/{k}" for k in (1, 2, 3)],

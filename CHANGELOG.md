@@ -2,6 +2,12 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-26 (14): News post and guide: CERN Beamline for Schools 2027 (no SQL)
+- **New post** in 4 languages (`_src/cernpost.py`, prefix `cbl-`): days left, a bending-magnet demo with energy, field and particle, prizes, rules, the three laboratories, ideas, the 2026 winners, what the proposal contains, a plan and questions.
+- The yellow dates in the plan are the school's suggestion; the blue ones are CERN's. The picture is our own drawing (`_src/tools/cern_poster.py`); CERN's logo is protected and is not used.
+- **Opportunities**: the competition is in the list, with a link to the guide.
+- **How to check**: News → the CERN post. Move both sliders: more field bends the line more, more energy bends it less; "Positron" bends it the other way.
+
 ## 2026-12-26 (13): "Keyingi qádem": my universities, with IELTS and SAT (SQL 195)
 - **New part of the tab**: a student chooses up to three universities from the portal's list. Each card shows the valid IELTS and SAT result next to the needed score, and when applications close.
 - **Needed score** = the minimum saved for the university, or the student's own higher target. Most US colleges name no minimum, so then the page says that nothing is saved and an own target can be set. Nothing is guessed.
