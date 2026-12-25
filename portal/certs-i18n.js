@@ -232,6 +232,8 @@ Object.assign(TR, {
   ci_w_ok: L('Durıs, import etiw', 'It is right, import it', 'To‘g‘ri, import qilish', 'Всё верно, импортировать'),
   ci_w_okd: L('Tastıyıqlandı', 'Confirmed', 'Tasdiqlandi', 'Подтверждено'),
   ci_changed: L('Portaldaǵı maǵlıwmat ózgergen. Qatarlardı qayta kórip shıǵıń, hesh nárse saqlanbadı.', 'The portal data has changed. Please look at the rows again, nothing was saved.', 'Portaldagi ma’lumot o‘zgargan. Qatorlarni qayta ko‘rib chiqing, hech narsa saqlanmadi.', 'Данные в портале изменились. Проверьте строки ещё раз, ничего не сохранено.'),
+  cc_noscoreleft: L('Pitkergen / ketken oqıwshılar: sertifikattıń balı joq', 'Graduates and former students: certificate without a score', 'Bitirgan / ketgan o‘quvchilar: sertifikatning bali yo‘q', 'Выпускники и выбывшие: сертификат без балла'),
+  cc_noscoreleft_d: L('Tek dárejesi jazılǵan. Dárejesi durıs pa, sertifikattan tekseriń, balın hám PDF faylın qosıń.', 'Only the level is written. Check it on the certificate, then add the score and the PDF.', 'Faqat darajasi yozilgan. Darajasi to‘g‘rimi, sertifikatdan tekshiring, bali va PDF faylini qo‘shing.', 'Записан только уровень. Сверьте его с сертификатом, добавьте балл и PDF.'),
   cc_nofileleft: L('Pitkergen / ketken oqıwshılar: PDF joq', 'Graduates and former students: no PDF', 'Bitirgan / ketgan o‘quvchilar: PDF yo‘q', 'Выпускники и выбывшие: нет PDF'),
   cc_nofileleft_d: L('Sertifikat jazılǵan, biraq faylı joq.', 'The certificate is recorded, but its file is missing.', 'Sertifikat yozilgan, ammo fayli yo‘q.', 'Сертификат записан, но файла нет.'),
   cc_ielts: L('IELTS múddeti 90 kún ishinde pitedi', 'IELTS expiring within 90 days', 'IELTS muddati 90 kun ichida tugaydi', 'IELTS истекает в течение 90 дней'),
