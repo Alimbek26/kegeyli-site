@@ -12,6 +12,9 @@ MD = dict(md_students=[ST(1, 'Alfa Betova', goal='<b>IT</b>, KAIST', sat_on=D(12
   md_attend=[dict(meeting_id=1, student_id=1, mark='came', note='good start'), dict(meeting_id=1, student_id=2, mark='absent', note=None), dict(meeting_id=2, student_id=1, mark=None, note=None)],
   md_tasks=[dict(id=1, student_id=1, meeting_id=None, batch=B1, title='Shortlist', details='five', due_on=D(-2), done_on=None), dict(id=2, student_id=2, meeting_id=None, batch=B1, title='Shortlist', details='five', due_on=D(-2), done_on=D(-3)), dict(id=3, student_id=1, meeting_id=1, batch=B2, title='Draft', details=None, due_on=None, done_on=D(-1))],
   md_progress=[dict(student_id=1, taken_on=D(0), last_on=D(-60), tests=157, accuracy='83.7', avg_score=91.2, courses=[dict(n='IELTS', all=True, r='7.0+'), dict(n='SAT Math', d=44, t=61)]), dict(student_id=1, taken_on=D(-7), last_on=D(-60), tests=150, accuracy=80, avg_score=90, courses=[dict(n='SAT Math', d=40, t=61)])],
+  md_apps=[dict(id=1, student_id=1, university_id=1, program='IT <b>x</b>', intake_year=2027, category='reach', stage='preparing', round='regular', deadline=D(9), submitted_on=None, decision_on=None, fee_waiver='requested', scholarship_pct=None, scholarship_note=None, portal_url=None, checklist=[dict(k='essay', done=True), dict(t='Video <i>1</i>', done=False)], notes=None),
+           dict(id=2, student_id=1, university_id=2, program=None, intake_year=None, category='match', stage='offer', round='regular', deadline=D(-40), submitted_on=D(-50), decision_on=D(-2), fee_waiver=None, scholarship_pct=60, scholarship_note=None, portal_url=None, checklist=[], notes=None),
+           dict(id=3, student_id=3, university_id=1, program=None, intake_year=None, category=None, stage='preparing', round='regular', deadline=D(3), submitted_on=None, decision_on=None, fee_waiver=None, scholarship_pct=None, scholarship_note=None, portal_url=None, checklist=[], notes=None)],
   md_news=[dict(id=1, title='Friday', body='Come <u>all</u>', pinned=True, created_at=D(-1))])
 last = lambda p, n: p.evaluate(f'(window.__WRITES||[]).filter(x=>x.name==="{n}").pop()')
 rpc = lambda p, n: p.evaluate(f'(window.__RPC||[]).filter(x=>x.name==="{n}").pop()')
@@ -20,12 +23,12 @@ with sync_playwright() as pw:
     br = pw.chromium.launch()
     for lang in ('kaa', 'en', 'uz', 'ru'):
         for w in (360, 1280):
-            for h in ('home', 'progress', 'students', 's1', 's2', 'meetings', 'tasks', 'news'):
+            for h in ('home', 'progress', 'apps', 'students', 's1', 's2', 'meetings', 'tasks', 'news'):
                 c, p, errs = page(br, lang, w, url='milliy.html#' + h, data=MD)
-                raw = re.findall(r'\bmq_\w+|undefined|NaN|\[object', p.inner_text('body')); sw = p.evaluate('document.documentElement.scrollWidth-innerWidth')
+                raw = re.findall(r'\b(?:mq|un)_\w+|undefined|NaN|\[object', p.inner_text('body')); sw = p.evaluate('document.documentElement.scrollWidth-innerWidth')
                 ok(not errs and not raw and sw <= 1 and p.locator('main i, main u').filter(has_text=re.compile('plan|all')).count() == 0, f'{lang} {w} #{h} {errs} {raw} {sw}')
                 if lang in ('kaa', 'en'): p.screenshot(path=f'{OUT}/{lang}-{w}-{h}.png', full_page=True)
-                if h in ('students', 'meetings', 'tasks', 'news', 's1'):
+                if h in ('students', 'apps', 'meetings', 'tasks', 'news', 's1'):
                     for b in range(p.locator('#acts button').count()):
                         p.locator('#acts button').nth(b).click(); p.wait_for_timeout(60); d = p.locator('.mq-dlg')
                         ok(d.count() == 1 and d.evaluate('e=>e.scrollWidth-e.clientWidth') <= 1 and not re.findall(r'\bmq_\w+|undefined', d.inner_text()), f'{lang} {w} #{h} form {b}')
@@ -34,7 +37,7 @@ with sync_playwright() as pw:
                 c.close()
     c, p, errs = page(br, 'en', 1280, url='milliy.html#home', data=MD); txt = p.inner_text('#view')
     ok(all(x in txt for x in ('Overdue tasks', 'Not on the platform', 'Exam within 30 days', '50%', '72%', 'Every student')) and 'Missed the last two' not in txt and 'Zeta' not in txt, 'dashboard: right reasons, only active students')
-    g = p.locator('aside.side details[data-g=nav_g_md]'); ok(g.count() == 1 and g.locator('a').count() == 6 and g.locator('.sd-fav').count() == 1 and g.evaluate('e=>e.open'), 'own menu group with six links')
+    g = p.locator('aside.side details[data-g=nav_g_md]'); ok(g.count() == 1 and g.locator('a').count() == 7 and g.locator('.sd-fav').count() == 1 and g.evaluate('e=>e.open'), 'own menu group with seven links')
     g.locator('a[href$="#tasks"]').click(); p.wait_for_timeout(200); ok(p.locator('aside.side a.on').get_attribute('href') == 'milliy.html#tasks' and 'Shortlist' in p.inner_text('#view') and 'Draft' not in p.inner_text('#view'), 'menu link opens the tab; done tasks are apart')
     p.click('[data-tick="1"]'); p.wait_for_timeout(200); ok(last(p, 'md_tasks')['v'] == {'done_on': D(0)}, 'tick = done today')
     p.click('[data-ed]'); ok(p.locator('[name=who]:checked').count() == 2, 'the task shows its students'); p.uncheck('[name=who][value="2"]'); save(p); r = rpc(p, 'md_task_save')['a']; ok(r['p_batch'] == B1 and r['p']['ids'] == [1], 'task saved')
@@ -57,6 +60,16 @@ with sync_playwright() as pw:
     p.click('#aBig'); p.wait_for_timeout(900); b = p.inner_text('.mq-bigd'); ok('Alfa' not in b and 'Gamma' not in b and '157' in b and '+4' in b, 'large screen: no names'); p.screenshot(path=f'{OUT}/big.png'); p.click('.mq-bigd [data-x]'); ok(p.locator('.mq-bigd').count() == 0, 'closes')
     p.goto(BASE + 'milliy.html?q#students'); p.wait_for_timeout(500); x = p.locator('.mq-card', has_text='Alfa').inner_text(); y = p.locator('.mq-card', has_text='Gamma').inner_text()
     ok('Shortlist' in x and 'overdue' in x and 'none yet' in y and 'no open task' in y and 'Open profile' in x, f'cards: next task and last meeting {x} {y}'); p.locator('.mq-card', has_text='Alfa').click(); p.wait_for_timeout(200); ok(p.url.endswith('#s1') and p.locator('.mq-hero').count() == 1, 'a card opens the profile')
+    # university applications
+    p.goto(BASE + 'milliy.html?u#apps'); p.wait_for_timeout(600); x = p.inner_text('#view'); ok('1/2' in x and 'Alfa Tech' in x and '<b>x</b>' in x and '1/2' in p.inner_text('.mq-ap-c') and p.locator('.mq-ap').count() == 1 and 'Gamma Deltayeva' in x, 'list: only active students, who has no list')
+    p.click('[data-g=result]'); ok('60% grant' in p.inner_text('#view') and 'Beta Medical' in p.inner_text('#view'), 'results')
+    p.click('[data-newapp="2"]'); d = p.locator('.mq-dlg'); ok(p.input_value('[name=student_id]') == '2', 'student chosen'); p.fill('[name=uni]', 'Alfa Tech — South Korea'); p.locator('[name=uni]').dispatch_event('change')
+    ok(p.input_value('[name=deadline]') == D(20) and 'apply.alfa' in p.input_value('[name=portal_url]') and d.locator('.un-ck-row').count() == 2 and 'IELTS ≥ 6' in d.inner_text() and 'no score yet' in d.inner_text(), 'takes deadline, link, documents; shows the requirements')
+    p.fill('[data-cknew]', 'Photo'); p.click('[data-ckadd]'); d.locator('.un-ck-row').first.locator('input').check(); p.fill('[name=scholarship_pct]', '140'); save(p); ok('0–100' in d.locator('.err').inner_text(), 'grant over 100 refused'); p.fill('[name=scholarship_pct]', '50'); p.select_option('[name=stage]', 'submitted'); save(p)
+    v = last(p, 'md_apps')['v']; ok(v['student_id'] == 2 and v['university_id'] == 1 and [c['done'] for c in v['checklist']] == [True, False, False] and v['scholarship_pct'] == 50 and v['submitted_on'] == D(0), f'saved {v}')
+    p.click('#aApp'); p.select_option('[name=student_id]', '1'); p.fill('[name=uni]', 'New College'); save(p); ok('not in the portal' in p.inner_text('.mq-dlg .err') and p.locator('.mq-newu').is_visible(), 'unknown university asks for the country'); p.fill('[name=country]', 'Italy'); p.fill('[name=website]', 'new.example'); save(p)
+    ok(last(p, 'universities')['v'] == dict(name='New College', country='Italy', website='https://new.example') and last(p, 'md_apps')['v']['student_id'] == 1, 'a new university is added')
+    p.goto(BASE + 'milliy.html?w#home'); p.wait_for_timeout(600); ok('University deadline within 14 days' in p.inner_text('#view') and 'Alfa Tech' in p.inner_text('#view'), 'dashboard: deadline'); p.goto(BASE + 'milliy.html?w2#s1'); p.wait_for_timeout(600); p.click('[data-app="1"]'); ok(p.locator('.mq-dlg .un-ck-row').count() == 2 and p.input_value('[name=fee_waiver]') == 'requested', 'opens from the student page')
     # platform copy
     T = open(os.path.join(HERE, '../unit/milliy_core_test.js'), encoding='utf-8').read().split('const TXT = `')[1].split('`;')[0].replace('\\n', '\n')
     p.goto(BASE + 'milliy.html?z#home'); p.wait_for_timeout(500); p.click('#aPl'); p.fill('#plText', 'nothing here'); ok('No students found' in p.inner_text('#plRes'), 'other text is refused'); p.fill('#plText', T); ok(p.locator('.mq-pl').count() == 3 and p.locator('.mq-pl.new').count() == 2, 'one known name, two unknown'); p.screenshot(path=f'{OUT}/paste.png')
@@ -64,5 +77,6 @@ with sync_playwright() as pw:
     p.goto(BASE + 'milliy.html?n#news'); p.wait_for_timeout(500); p.click('#aNews'); p.fill('[name=title]', 'Hi'); save(p); ok(last(p, 'md_news')['v'] == dict(title='Hi', body=None, pinned=False), 'announcement saved'); ok(not errs, f'no errors {errs}'); c.close()
     for role in ('teacher', 'student'):
         c, p, errs = page(br, 'en', 1280, role=role, url='milliy.html', data=MD); ok('dashboard.html' in p.url and p.locator('a[href^="milliy.html"]').count() == 0, f'{role} is sent away'); c.close()
+    c, p, errs = page(br, 'en', 1280, url='milliy.html#apps', data={k: v for k, v in MD.items() if k != 'md_apps'}); ok(p.locator('#tabs a[href="#apps"]').count() == 0 and 'Dashboard' in p.inner_text('#tabs .on') and not errs, 'before sql/193: no tab, the rest works'); c.close()
     c, p, errs = page(br, 'en', 1280, url='milliy.html'); ok('sql/192' in p.inner_text('#view') and not errs, 'before sql/192: a message'); c.close(); br.close()
 print('\nAll good' if not bad else f'\n{len(bad)} problem(s)'); sys.exit(1 if bad else 0)
