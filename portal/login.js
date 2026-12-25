@@ -1,7 +1,12 @@
 // ?next=/teachers/... sends the user back to the site page they came from (same site only)
-function safeNext() {
-  const n = new URLSearchParams(location.search).get('next') || '';
-  return /^\/(?!\/)[\w\-\/.%#?=&]*$/.test(n) ? n : '';
+const okNext = (n) => /^\/(?!\/)[\w\-\/.%#?=&]*$/.test(n) ? n : '';
+function safeNext() { return okNext(new URLSearchParams(location.search).get('next') || ''); }
+// the page kept before going to Google (below): used once, for 10 minutes
+function keptNext() {
+  try {
+    const [n, at] = JSON.parse(sessionStorage.getItem('kq-next') || '[]'); sessionStorage.removeItem('kq-next');
+    return n && Date.now() - at < 600000 ? okNext(String(n)) : '';
+  } catch { return ''; }
 }
 
 // Send the user to the right page for their role
@@ -12,7 +17,9 @@ async function goToHome() {
   if (me.user.user_metadata?.pw_temp) { location.replace('reset.html'); return true; }
   if (me.profile.role === 'guest' || (me.profile.role === 'pending' && me.user.user_metadata?.gx_school)) { location.replace('dtm.html'); return true; }   // teachers of other schools (sql/116)
   if (me.profile.role === 'parent' || (me.profile.role === 'pending' && me.user.user_metadata?.kq_parent)) { location.replace('parent.html'); return true; }   // parents (sql/147)
-  location.replace(safeNext() || 'dashboard.html');
+  // a new Google account has no role yet: the dashboard asks for it first (finishReg)
+  const fresh = me.profile.role === 'pending' && !me.profile.requested_role;
+  location.replace((!fresh && (safeNext() || keptNext())) || 'dashboard.html');
   return true;
 }
 
@@ -62,4 +69,9 @@ document.getElementById('loginForm').addEventListener('submit', async (e) => {
 });
 
 
+// Google cannot carry ?next= along: keep it in this tab, come back to this page, and goToHome() goes on from there (the Claude approval page needs this)
+if (safeNext()) document.querySelectorAll('[data-pr-google]').forEach(b => {
+  b.dataset.prGoogle = 'index.html';
+  b.addEventListener('click', (e) => { if (e.target.closest('button[data-provider]')) try { sessionStorage.setItem('kq-next', JSON.stringify([safeNext(), Date.now()])); } catch {} }, true);
+});
 prMountGoogle();
