@@ -1,5 +1,5 @@
 // The programme students' own page (dastur.html, sql/198): stands apart from the portal, with its own name and mark (never the programme's official logo).
-// Everything comes from ONE function, md_me(); no table is read. The student writes one thing: "I have done it" (md_task_said). ?as=<id>: an admin looks at a student's page.
+// Everything comes from ONE function, md_me(); no table is read. The student writes one thing: "I have done it" (md_task_said). The way in: the Gmail an admin wrote down (md_enter, sql/199), or a one-time code (md_join). ?as=<id>: an admin looks at a student's page.
 // Rules MDC (milliy-core.js: mine, pace, course …), labels dastur-i18n.js (dk_), styles dastur.css (dk-).
 const $ = (id) => document.getElementById(id), VIEWS = ['home', 'tasks', 'unis', 'wins'], AS = (/[?&]as=(\d+)\b/.exec(location.search) || [])[1];
 const rpc = async (name, args) => { const { data, error } = await sb.rpc(name, args); if (error) throw error; return data; };
@@ -29,8 +29,9 @@ function viewOut(msg) {
     if (error) return fail(error); if (data?.session) return start(); MODE = 'in'; viewOut(t('dk_sent'));
   };
 }
-function viewCode() {
-  door(`<h2>${esc(t('dk_code_h'))}</h2><p>${esc(t('dk_code_p'))}</p><form id="dkC" novalidate><label class="dk-f"><span class="dk-sr">${esc(t('dk_code_h'))}</span><input id="fC" class="dk-code" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="14" placeholder="ABCDE-FGHJK"></label><p class="dk-err" role="alert" hidden></p><button class="btn">${esc(t('dk_open'))}</button></form>`);
+function viewCode(mail) {
+  door(`${mail ? `<p class="dk-note">${esc(t('dk_no_mail', { m: mail }))} <button type="button" class="dk-link" id="dkOther">${esc(t('dk_other'))}</button></p>` : ''}<h2>${esc(t('dk_code_h'))}</h2><p>${esc(t('dk_code_p'))}</p><form id="dkC" novalidate><label class="dk-f"><span class="dk-sr">${esc(t('dk_code_h'))}</span><input id="fC" class="dk-code" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="14" placeholder="ABCDE-FGHJK"></label><p class="dk-err" role="alert" hidden></p><button class="btn">${esc(t('dk_open'))}</button></form>`);
+  if (mail) $('dkOther').onclick = () => $('dkOut').click();
   $('dkC').onsubmit = async (e) => {
     e.preventDefault(); const er = e.target.querySelector('.dk-err'), b = e.target.querySelector('.btn'), fail = (m) => { er.textContent = m; er.hidden = false; b.disabled = false; }; if ($('fC').value.trim().length < 8) return fail(t('dk_bad'));
     b.disabled = true; er.hidden = true; try { if (!await rpc('md_join', { p_code: $('fC').value })) return fail(t('dk_bad')); await start(); } catch (x) { fail(errText(x)); }
@@ -103,7 +104,10 @@ async function start() {
   $('dkOut').hidden = false; D = await rpc('md_me', AS ? { p_student: +AS } : {});
   if (D) return draw();
   const { data: prof } = await sb.from('profiles').select('role').eq('id', session.user.id).maybeSingle();
-  if (['pending', 'dastur', 'student'].includes(prof?.role || 'pending')) return viewCode();
+  if (['pending', 'dastur', 'student'].includes(prof?.role || 'pending')) {
+    if (await rpc('md_enter').catch(() => false)) { D = await rpc('md_me', {}); if (D) return draw(); }   // the Gmail is on the counsellor's list (sql/199)
+    return viewCode(session.user.email);
+  }
   note('lock', t('dk_not'), `<a class="btn" href="${prof.role === 'admin' ? 'milliy.html#students' : 'dashboard.html'}">${esc(t('my_dashboard'))}</a>`);
 }
 addEventListener('hashchange', () => { if (D) { draw(); scrollTo(0, 0); } });

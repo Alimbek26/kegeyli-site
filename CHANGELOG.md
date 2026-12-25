@@ -2,6 +2,12 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-26 (22): Milliy dástúr: students sign in with their Gmail, no code needed (SQL 199)
+- A student's profile has a Gmail box (administrators only). A student who signs in on kegeyliqm.uz/dastur with that Gmail goes straight to their own page.
+- It works only for an address Google (or the confirmation e-mail) has proved. Codes stay for a student who uses another Gmail.
+- "Sign-in codes" has one message for all students with a Gmail. "Disconnect" also removes the Gmail, so the page stays closed.
+- **How to check**: Milliy dástúr → Students → "Sign-in codes": students with a Gmail show "Can sign in with Gmail".
+
 ## 2026-12-26 (21): "Make it a task" beside findings, and one "Done" button (no SQL)
 - **Flag button** beside every finding of the Data check, the warnings of the Indicator tables and each graduate in table 9: it opens a task that is already filled in (what, who, a week's time) with a link back. Change anything, then save.
 - The task goes to you, or to another member of staff with a portal account. "Copy message" gives the text for somebody without one.
