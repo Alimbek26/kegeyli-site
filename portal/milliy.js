@@ -13,6 +13,19 @@ const held = (sid) => meetsOf(sid).filter(a => a.m.status === 'held').map(a => (
 const progOf = (sid) => PROG.filter(p => p.student_id === sid).sort((a, b) => b.taken_on.localeCompare(a.taken_on));
 const lessons = (p) => (p?.courses || []).reduce((n, c) => n + (c.d || 0), 0);
 const chip = (sid, cls = '', inner = '') => `<a class="mq-chip ${cls}" href="#s${sid}">${esc(stu(sid)?.full_name || '—')}${inner}</a>`;
+// photo of a student (sql/194) or the initials; only a picture made by shrinkPhoto() is ever drawn
+const okPhoto = (p) => /^data:image\/jpeg;base64,[A-Za-z0-9+/]+=*$/.test(p || '');
+const av = (s, cls = '') => (okPhoto(s.photo) ? `<img class="mq-av ${cls}" src="${s.photo}" alt="">` : `<span class="mq-av ${cls}">${esc(initials(s.full_name))}</span>`);
+// any picture → a square JPEG of 240 px; a tall portrait is cut nearer the top, where the face is
+async function shrinkPhoto(file) {
+  if (!file || !/^image\//.test(file.type) || file.size > 20e6) throw t('mq_ph_bad');
+  const url = URL.createObjectURL(file), img = new Image();
+  try { img.src = url; await img.decode(); } catch { throw t('mq_ph_bad'); } finally { URL.revokeObjectURL(url); }
+  const w = img.naturalWidth, h = img.naturalHeight, d = Math.min(w, h), c = document.createElement('canvas'); c.width = c.height = 240;
+  const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, 240, 240); g.imageSmoothingQuality = 'high'; g.drawImage(img, (w - d) / 2, (h - d) * (h > w ? .15 : .5), d, d, 0, 0, 240, 240);
+  for (const q of [.85, .7, .5]) { const out = c.toDataURL('image/jpeg', q); if (out.length <= 60000) return out; }
+  throw t('mq_ph_bad');
+}
 const empty = (ic, key) => `<div class="card">${emptyState(ic, t(key))}</div>`;
 
 (async () => {
@@ -104,7 +117,7 @@ function viewProgress() {
   $('aPl').onclick = openPlatform; $('aBig').onclick = openBig;
   const all = allFacts(), has = all.filter(x => x.p); if (!has.length) { $('view').innerHTML = empty('book', 'mq_pl_none'); $('aBig').disabled = true; return; }
   const at = has.map(x => x.p.taken_on).sort().pop(), up = has.filter(x => x.ch?.n > 0).sort((a, b) => b.ch.n - a.ch.n).slice(0, 3), help = all.filter(x => x.why.length), good = all.filter(x => !x.why.length && x.p), none = all.filter(x => !x.why.length && !x.p);
-  const card = ({ s, p, ch, why }) => `<article class="card mq-pc${why.length ? ' help' : ''}"><a class="mq-card-h" href="#s${s.id}"><span class="mq-av">${esc(initials(s.full_name))}</span><div><b>${esc(s.full_name)}</b><small>${p ? esc(t('mq_last_on') + ': ' + fmtDate(p.last_on)) : ''}</small></div></a>
+  const card = ({ s, p, ch, why }) => `<article class="card mq-pc${why.length ? ' help' : ''}"><a class="mq-card-h" href="#s${s.id}">${av(s)}<div><b>${esc(s.full_name)}</b><small>${p ? esc(t('mq_last_on') + ': ' + fmtDate(p.last_on)) : ''}</small></div></a>
     ${rings(p)}${chg(ch)}${why.length ? `<ul class="mq-why">${why.map(w => `<li>${esc(w)}</li>`).join('')}</ul>` : ''}${goalLine(s, p, 'ielts')}${goalLine(s, p, 'sat')}${needGoal(s) ? `<button type="button" class="mq-set" data-goal="${s.id}">${icon('flag', 14)} ${esc(t('mq_set_goal'))}</button>` : ''}<a class="mq-open" href="#s${s.id}" aria-label="${esc(t('mq_open') + ': ' + s.full_name)}">${esc(t('mq_open'))} <span aria-hidden="true">→</span></a></article>`;
   const cell = (p, k) => { const c = MDC.course(p, k), v = MDC.share(c); return `<td class="mq-cell ${k}">${c ? `<span class="mq-bar" title="${esc(RING[k] + ': ' + ringTxt(c))}"><i style="width:${v}%"></i></span><b>${v}%</b>` : '<span class="muted">—</span>'}</td>`; };
   const section = (key, list) => (list.length ? `<h2 class="mq-sec">${esc(t(key))} <span>${list.length}</span></h2><div class="mq-pgrid">${list.map(card).join('')}</div>` : '');
@@ -143,7 +156,7 @@ function viewStudents() {
   act(`<button class="btn" id="aStu">${icon('plus', 17)} ${esc(t('mq_add_student'))}</button>`); $('aStu').onclick = () => openStudent();
   $('view').innerHTML = STU.length ? `<div class="mq-grid">${STU.map(s => {
     const a = MDC.attendance(held(s.id).map(x => x.mark));
-    return `<a class="card mq-card${s.status !== 'active' ? ' off' : ''}" href="#s${s.id}"><div class="mq-card-h"><span class="mq-av">${esc(initials(s.full_name))}</span><div><b>${esc(s.full_name)}</b><small>${esc(metaOf(s))}</small></div></div>
+    return `<a class="card mq-card${s.status !== 'active' ? ' off' : ''}" href="#s${s.id}"><div class="mq-card-h">${av(s)}<div><b>${esc(s.full_name)}</b><small>${esc(metaOf(s))}</small></div></div>
       <div class="mq-scs">${scoreBox(s, 'ielts')}${scoreBox(s, 'sat')}${scoreBox(s, 'gpa')}</div>${touch(s)}<div class="mq-foot"><span>${icon('check', 14)} ${esc(t('mq_t_att'))}: ${a == null ? '—' : a + '%'}</span></div><span class="mq-open">${esc(t('mq_open'))} <span aria-hidden="true">→</span></span></a>`;
   }).join('')}</div>` : empty('users', 'mq_no_students');
 }
@@ -154,7 +167,7 @@ function viewOne(id) {
   const sc = SCORES.filter(x => x.student_id === id).sort((a, b) => (b.on_date || '').localeCompare(a.on_date || '') || b.id - a.id), mt = meetsOf(id), tk = TASKS.filter(x => x.student_id === id).sort((a, b) => !!a.done_on - !!b.done_on || (a.due_on || '9').localeCompare(b.due_on || '9'));
   const pr = progOf(id), p = pr[0], ch = MDC.change(pr);
   const exams = ['ielts', 'sat'].filter(k => s[k + '_on']).map(k => `<span class="mq-chip">${k.toUpperCase()}: ${fmtDate(s[k + '_on'])}${daysLeft(s[k + '_on']) >= 0 ? ' · ' + esc(daysText(daysLeft(s[k + '_on']))) : ''}</span>`).join('');
-  $('view').innerHTML = `<div class="card mq-hero"><span class="mq-av big">${esc(initials(s.full_name))}</span><div class="mq-hero-t"><h2>${esc(s.full_name)}</h2><p class="muted">${esc([metaOf(s), s.joined_year].filter(Boolean).join(' · '))}</p>${s.goal ? `<p><b>${esc(t('mq_target'))}:</b> ${esc(s.goal)}</p>` : ''}${exams}</div><div class="mq-scs">${scoreBox(s, 'ielts')}${scoreBox(s, 'sat')}${scoreBox(s, 'gpa')}</div>${s.note ? `<p class="mq-pre mq-hero-n">${esc(s.note)}</p>` : ''}</div>
+  $('view').innerHTML = `<div class="card mq-hero">${av(s, 'big')}<div class="mq-hero-t"><h2>${esc(s.full_name)}</h2><p class="muted">${esc([metaOf(s), s.joined_year].filter(Boolean).join(' · '))}</p>${s.goal ? `<p><b>${esc(t('mq_target'))}:</b> ${esc(s.goal)}</p>` : ''}${exams}</div><div class="mq-scs">${scoreBox(s, 'ielts')}${scoreBox(s, 'sat')}${scoreBox(s, 'gpa')}</div>${s.note ? `<p class="mq-pre mq-hero-n">${esc(s.note)}</p>` : ''}</div>
     <div class="mq-two"><div class="card"><div class="card-h"><h2>${icon('flag', 18)} ${esc(t('mq_tab_tasks'))}</h2></div>${tk.length ? tk.map(x => `<div class="mq-row"><button type="button" class="mq-tick${x.done_on ? ' on' : ''}" data-tick="${x.id}" aria-pressed="${!!x.done_on}" aria-label="${esc(x.title)}">${icon('check', 14)}</button><div><b>${esc(x.title)}</b>${x.details ? `<p class="mq-pre">${esc(x.details)}</p>` : ''}<small class="${!x.done_on && x.due_on && x.due_on < today() ? 'mq-bad' : 'muted'}">${x.done_on ? '✓ ' + fmtDate(x.done_on) : x.due_on ? fmtDate(x.due_on) + ' · ' + esc(dayN(x.due_on)) : ''}</small></div></div>`).join('') : `<p class="muted">${esc(t('mq_no_tasks'))}</p>`}</div>
     <div class="card"><div class="card-h"><h2>${icon('chart', 18)} ${esc(t('mq_scores'))}</h2></div>${sc.length ? sc.map(x => `<div class="mq-row"><div><b>${esc(x.kind === 'gpa' ? t('mq_gpa') : x.kind.toUpperCase())} ${+x.score}</b>${x.mock ? ` <span class="mq-chip">${esc(t('mq_mock_s'))}</span>` : ''}<small class="muted">${x.on_date ? fmtDate(x.on_date) : esc(t('mq_day_unk'))}${x.note ? ' · ' + esc(x.note) : ''}</small></div><button type="button" class="iconbtn sm" data-dsc="${x.id}" title="${esc(t('delete'))}" aria-label="${esc(t('delete'))}">${icon('trash', 15)}</button></div>`).join('') : `<p class="muted">${esc(t('mq_no_scores'))}</p>`}</div></div>
     ${MAPP.card(s)}<div class="card"><div class="card-h"><h2>${icon('book', 18)} ${esc(t('mq_pl'))}</h2>${p ? `<span class="muted">${esc(t('mq_pl_at', { d: fmtDate(p.taken_on) }))}</span>` : ''}</div>${p ? `<div class="mq-group in">${rings(p)}<div class="mq-goals">${goalLine(s, p, 'ielts')}${goalLine(s, p, 'sat')}${needGoal(s) ? `<button type="button" class="mq-set" data-goal="${s.id}">${icon('flag', 14)} ${esc(t('mq_set_goal'))}</button>` : ''}</div></div><div class="mq-foot"><span>${esc(t('mq_tests'))}: <b>${p.tests ?? '—'}</b></span><span>${esc(t('mq_acc'))}: <b>${p.accuracy == null ? '—' : +p.accuracy + '%'}</b></span><span>${esc(t('mq_avg'))}: <b>${p.avg_score == null ? '—' : +p.avg_score + '%'}</b></span><span class="${old(p.last_on) ? 'mq-bad' : ''}">${esc(t('mq_last_on'))}: <b>${fmtDate(p.last_on)}</b></span>${chg(ch)}</div>` : `<p class="muted">${esc(t('mq_pl_none'))}</p>`}</div>
@@ -196,8 +209,8 @@ const pick = (name, key, list, cur, label) => `<label>${esc(t(key))}<select name
 const val = (f, k) => { const v = f[k].value.trim(); return v === '' ? null : v; };
 
 function openStudent(s) {
-  const x = s || { status: 'active' };
-  dlg('user', s ? s.full_name : t('mq_add_student'), `<div class="un-f">${inp('full_name', 'mq_name', x.full_name, 'required maxlength="120" autocomplete="off"', true)}
+  const x = s || { status: 'active', full_name: '' }, canPh = STU.some(y => 'photo' in y); let ph = okPhoto(x.photo) ? x.photo : null;   // no box before sql/194
+  const d = dlg('user', s ? s.full_name : t('mq_add_student'), `<div class="un-f">${canPh ? `<div class="un-wide mq-ph"><span data-ph></span><div><label class="btn ghost sm">${icon('upload', 14)} ${esc(t('mq_ph_add'))}<input type="file" accept="image/*" data-phf></label> <button type="button" class="btn ghost sm" data-phx>${icon('trash', 14)} ${esc(t('mq_ph_del'))}</button><p class="muted">${esc(t('mq_ph_note'))}</p><input type="hidden" name="phs" value=""></div></div>` : ''}${inp('full_name', 'mq_name', x.full_name, 'required maxlength="120" autocomplete="off"', true)}
     ${pick('grade', 'mq_grade', ['', 9, 10, 11], x.grade, v => t('mq_grade_n', { n: v }))}${pick('status', 'mq_status', ['active', 'paused', 'finished', 'left'], x.status, v => t('mq_st_' + v))}
     ${inp('home_school', 'mq_school', x.home_school, 'maxlength="160"')}${inp('district', 'mq_district', x.district, 'maxlength="80"')}${inp('ielts_target', 'mq_ielts_t', x.ielts_target, 'type="number" min="1" max="9" step="0.5"')}${inp('sat_target', 'mq_sat_t', x.sat_target, 'type="number" min="400" max="1600" step="10"')}
     ${inp('ielts_on', 'mq_ielts_on', x.ielts_on, 'type="date"')}${inp('sat_on', 'mq_sat_on', x.sat_on, 'type="date"')}${inp('joined_year', 'mq_joined', x.joined_year, 'type="number" min="2025" max="2060"')}${inp('platform_name', 'mq_pl_name', x.platform_name, 'maxlength="120" autocomplete="off"')}
@@ -205,9 +218,15 @@ function openStudent(s) {
   async (f) => {
     const v = {}; ['full_name', 'home_school', 'district', 'goal', 'note', 'platform_name', 'ielts_on', 'sat_on', 'status'].forEach(k => { v[k] = val(f, k); });
     ['grade', 'ielts_target', 'sat_target', 'joined_year'].forEach(k => { v[k] = num(val(f, k)); });
+    if (canPh) v.photo = ph;
     if ((v.ielts_target != null && !okScore('ielts', v.ielts_target)) || (v.sat_target != null && !okScore('sat', v.sat_target))) throw t('mq_bad_score');
     return s ? sb.from('md_students').update(v).eq('id', s.id) : sb.from('md_students').insert(v);
   }, s && { q: t('mq_del_student', { n: s.full_name }), run: () => sb.from('md_students').delete().eq('id', s.id), then: '#students' });
+  if (!canPh) return;
+  const f = d.querySelector('[data-phf]'), draw = () => { d.querySelector('[data-ph]').innerHTML = av({ full_name: d.querySelector('[name=full_name]').value || '?', photo: ph }, 'big'); d.querySelector('[data-phx]').hidden = !ph; };
+  const set = (v) => { ph = v; d.querySelector('[name=phs]').value = Date.now(); draw(); };   // phs changes, so closing asks first
+  f.onchange = async () => { const e = d.querySelector('.err'); e.hidden = true; try { set(await shrinkPhoto(f.files[0])); } catch (x2) { e.textContent = typeof x2 === 'string' ? x2 : t('mq_ph_bad'); e.hidden = false; } f.value = ''; };
+  d.querySelector('[data-phx]').onclick = () => set(null); draw();
 }
 const okScore = (k, v) => Number.isFinite(v) && (k === 'ielts' ? v >= 0 && v <= 9 && Number.isInteger(v * 2) : k === 'sat' ? v >= 400 && v <= 1600 && v % 10 === 0 : v >= 1 && v <= 5);
 function openScore(s) {

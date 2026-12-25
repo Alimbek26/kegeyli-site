@@ -11,12 +11,15 @@ create function public.touch_updated_at() returns trigger language plpgsql as $$
 insert into public.profiles values ('00000000-0000-0000-0000-0000000000a1', 'Test Admin', 'admin'), ('00000000-0000-0000-0000-0000000000b1', 'Test Teacher', 'teacher'), ('00000000-0000-0000-0000-0000000000d1', 'Test Student', 'student');
 \i portal/sql/192-milliy-dastur.sql
 \i portal/sql/192-milliy-dastur.sql
+\i portal/sql/194-milliy-photos.sql
+\i portal/sql/194-milliy-photos.sql
 create function public.must_fail(q text) returns void language plpgsql as $$ begin begin execute q; exception when others then return; end; raise exception 'should have been refused: %', q; end $$;
 grant execute on function public.must_fail(text) to anon, authenticated;
 \set M '{"held_on":"2026-12-20","form":"group","topic":"Essays","status":"held","people":[{"id":1,"mark":"came","note":"n","next":"Draft 1","due":"2027-01-10"},{"id":2,"mark":"absent"}]}'
 set role authenticated; set test.uid = '00000000-0000-0000-0000-0000000000a1';
 insert into public.md_students (full_name, grade) values ('Test One', 10), ('Test Two', 11), ('Test Three', 11);
 select public.must_fail($q$insert into public.md_students (full_name) values (' test one ')$q$);
+update public.md_students set photo = 'data:image/jpeg;base64,/9j/4AAQ==' where id = 1; select public.must_fail($q$update public.md_students set photo = 'https://x.example/a.jpg' where id = 1$q$), public.must_fail($q$update public.md_students set photo = 'data:image/jpeg;base64,' || repeat('A', 60000) where id = 1$q$);
 insert into public.md_scores (student_id, kind, score) values (1, 'ielts', 6.5), (1, 'sat', 1200), (1, 'gpa', 4.42);
 select public.must_fail($q$insert into public.md_scores (student_id, kind, score) values (1, 'ielts', 6.3)$q$), public.must_fail($q$insert into public.md_scores (student_id, kind, score) values (1, 'sat', 1605)$q$),
   public.must_fail($q$insert into public.md_scores (student_id, kind, score) values (1, 'gpa', 9)$q$), public.must_fail($q$insert into public.md_scores (student_id, kind, score) values (1, 'sat', 6.5)$q$);

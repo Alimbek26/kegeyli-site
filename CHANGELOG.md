@@ -2,6 +2,12 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-26 (9): Milliy dástúr: students' photos (SQL 194)
+- A photo can be added in the student's "Edit" form; it shows on the cards, on Progress and on the student's page instead of the initials, never on the large screen.
+- The browser cuts it to a small square before saving; only administrators can see it. Parents' permission is needed first.
+- SQL 194 was run on 26 Dec: one empty column.
+- **How to check**: Milliy dástúr → Students → a student → Edit → "Add photo", save.
+
 ## 2026-12-26 (8): "Keyingi qádem": the next step for each student, grades 9–11 (no SQL)
 - **New tab** on the student page: the goal (field and target of the "DTM points" tab), how much of it the certificates already give, and at most three steps for this week, the most important first, each with one button.
 - Steps come from: a booked exam, a certificate that ends soon or has expired, certificates that add the most points, grades that dropped by a point or more in the last month, no field chosen.
