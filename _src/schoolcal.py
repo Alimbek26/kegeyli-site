@@ -24,6 +24,8 @@ MONTHS = [(2026, m) for m in range(9, 13)] + [(2027, m) for m in range(1, 6)]   
 
 LANGS = ["kaa", "en", "uz", "ru"]
 NAME = ("Oqıw jılı kalendarı", "School year calendar", "O‘quv yili kalendari", "Календарь учебного года")
+# Title for Google and the browser tab, Russian page only (the heading stays NAME). Update the years each school year.
+TITLE_RU = "Учебный календарь 2026–2027 в Узбекистане: каникулы и четверти"
 DESC = ("2026/2027 oqıw jılı: sherekler, kanikullar, dem alıs hám bayram kúnleri. Búgin qaysı sherek hám kanikulǵa neshe kún qalǵanın kóriń.",
         "The 2026/2027 school year: terms, holidays and days off. See which term it is today and how many days are left until the holidays.",
         "2026/2027 o‘quv yili: choraklar, ta’tillar, dam olish va bayram kunlari. Bugun qaysi chorak va ta’tilgacha necha kun qolganini ko‘ring.",
