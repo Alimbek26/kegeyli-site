@@ -1,7 +1,7 @@
 // Milliy dástúr (milliy.html, admins only; sql/192): students of the programme "Prezident iqtidorli farzandlari", who come from other schools.
-// Tabs: dashboard | progress (rings) | students (#s<id> = one student) | rating (milliy-rating.js, MRAT) | apps (milliy-apps.js, MAPP) | meetings | tasks | news. Rules in milliy-core.js (MDC), labels mq_*, styles mq- (dialogs: un-dlg / un-f of universities.css).
+// Tabs: dashboard | progress (rings) | students (#s<id> = one student) | rating (milliy-rating.js, MRAT) | apps (milliy-apps.js, MAPP) | meetings | tasks | news | report (milliy-report.js, MRP). Rules in milliy-core.js (MDC), labels mq_*, styles mq- (dialogs: un-dlg / un-f of universities.css).
 const $ = (id) => document.getElementById(id);
-const TABS = ['home', 'progress', 'students', 'rating', 'apps', 'meetings', 'tasks', 'news'], OFF = { apps: () => !MAPP.rows, rating: () => !MRAT.rows }, KEYS = { home: 'mq_title', progress: 'mq_nav_progress', students: 'mq_nav_students', rating: 'mq_nav_rating', apps: 'mq_nav_apps', meetings: 'mq_nav_meetings', tasks: 'mq_nav_tasks', news: 'mq_nav_news' };
+const TABS = ['home', 'progress', 'students', 'rating', 'apps', 'meetings', 'tasks', 'news', 'report'], OFF = { report: () => !MRP.notes, apps: () => !MAPP.rows, rating: () => !MRAT.rows }, KEYS = { home: 'mq_title', progress: 'mq_nav_progress', students: 'mq_nav_students', rating: 'mq_nav_rating', apps: 'mq_nav_apps', meetings: 'mq_nav_meetings', tasks: 'mq_nav_tasks', news: 'mq_nav_news', report: 'mq_nav_report' };
 let ME = null, STU = [], SCORES = [], MEETS = [], ATT = [], TASKS = [], PROG = [], NEWS = [], SHOW = 'open', PV = 'cards';
 const stu = (id) => STU.find(s => s.id === id);
 const today = () => localDay();
@@ -38,7 +38,7 @@ const empty = (ic, key) => `<div class="card">${emptyState(ic, t(key))}</div>`;
 })();
 async function load() {
   const all = async (name) => { const { data, error } = await fetchAll(() => sb.from(name).select('*').order(name === 'md_attend' ? 'meeting_id' : name === 'md_progress' ? 'taken_on' : 'id').order(name === 'md_attend' || name === 'md_progress' ? 'student_id' : 'created_at')); if (error) throw error; return data || []; };
-  try { [STU, SCORES, MEETS, ATT, TASKS, PROG, NEWS] = await Promise.all(['md_students', 'md_scores', 'md_meetings', 'md_attend', 'md_tasks', 'md_progress', 'md_news'].map(all)); await Promise.all([MAPP.load(), MRAT.load()]); } catch (e) {
+  try { [STU, SCORES, MEETS, ATT, TASKS, PROG, NEWS] = await Promise.all(['md_students', 'md_scores', 'md_meetings', 'md_attend', 'md_tasks', 'md_progress', 'md_news'].map(all)); await Promise.all([MAPP.load(), MRAT.load(), MRP.load()]); } catch (e) {
     $('nav').innerHTML = navHtml('mq_title', ME.profile);
     $('view').innerHTML = `<div class="card">${emptyState('x', /PGRST205|42P01|does not exist|not found/.test((e.code || '') + e.message) ? t('mq_setup') : niceError(e))}</div>`; return false;
   }
@@ -55,7 +55,7 @@ function route() {
   { const on = $('tabs').querySelector('.on'); $('tabs').scrollLeft = on.offsetLeft - $('tabs').offsetLeft - 20; }
   $('acts').innerHTML = '';
   if (one) return viewOne(+one[1]);
-  ({ home: viewHome, progress: viewProgress, students: viewStudents, rating: () => MRAT.view(), apps: () => MAPP.view(), meetings: viewMeetings, tasks: viewTasks, news: viewNews })[tab]();
+  ({ home: viewHome, progress: viewProgress, students: viewStudents, rating: () => MRAT.view(), apps: () => MAPP.view(), meetings: viewMeetings, tasks: viewTasks, news: viewNews, report: () => MRP.view() })[tab]();
 }
 const act = (html) => { $('acts').innerHTML = html; };
 const on = (sel, fn) => $('view').querySelectorAll(sel).forEach(b => { b.onclick = () => fn(b); });
@@ -76,8 +76,8 @@ function viewHome() {
       ${al.length ? al.map(a => `<div class="mq-al mq-al-${a.k}"><b>${esc(t('mq_a_' + a.k))}</b><div>${a.ids.length === active().length && a.ids.length > 3 ? `<span class="mq-chip">${esc(t('mq_all'))}: ${a.ids.length}</span>` : a.ids.map(i => chip(i)).join('')}</div></div>`).join('') : `<p class="muted">${esc(t(STU.length ? 'mq_att_none' : 'mq_no_students'))}</p>`}</div>
     <div class="card"><div class="card-h"><h2>${icon('calendar', 18)} ${esc(t('mq_next'))}</h2></div>${next.length ? next.map(meetRow).join('') : `<p class="muted">${esc(t('mq_next_none'))}</p>`}
       ${NEWS.length ? `<div class="mq-newsline"><a href="#news">${icon('megaphone', 16)} <b>${esc(NEWS[0].title)}</b></a></div>` : ''}</div></div>
-    ${MAPP.home()}<div class="card"><div class="card-h"><h2>${icon('book', 18)} ${esc(t('mq_pl'))}</h2>${at ? `<span class="muted">${esc(t('mq_pl_at', { d: fmtDate(at) }))}</span>` : ''}</div>${pl.length ? `<div class="mq-group in">${groupRings(pl.map(x => x.p), 30, 7)}<a class="btn ghost" href="#progress">${icon('chart', 16)} ${esc(t('mq_see_all'))}</a></div>` : `<p class="muted">${esc(t('mq_pl_none'))}</p>`}</div>`;
-  on('[data-meet]', (b) => openMeet(MEETS.find(m => m.id === +b.dataset.meet))); MAPP.wire();
+    ${MAPP.home()}<div class="card"><div class="card-h"><h2>${icon('book', 18)} ${esc(t('mq_pl'))}</h2>${at ? `<span class="muted">${esc(t('mq_pl_at', { d: fmtDate(at) }))}</span>` : ''}</div>${pl.length ? `<div class="mq-group in">${groupRings(pl.map(x => x.p), 30, 7)}<a class="btn ghost" href="#progress">${icon('chart', 16)} ${esc(t('mq_see_all'))}</a></div>` : `<p class="muted">${esc(t('mq_pl_none'))}</p>`}</div>${MRP.home()}`;
+  on('[data-meet]', (b) => openMeet(MEETS.find(m => m.id === +b.dataset.meet))); MAPP.wire(); MRP.wire();
 }
 const old = (d) => d && d < MDC.addDays(today(), -30);
 

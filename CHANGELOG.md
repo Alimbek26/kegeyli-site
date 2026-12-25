@@ -2,6 +2,13 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-26 (16): Milliy dástúr, part 4: reports and alerts (SQL 197)
+- **New tab "Report"**: the counsellor's report for a month, a school year or a year, always in Uzbek: totals, students' results, meetings, tasks, university applications and rating. The numbers come from the portal; three boxes are for your own words (work done, problems, plan). Word file, or print / PDF.
+- Applications and the rating are shown as they are today, and the report says so.
+- **Alerts** (switch at the bottom of the Milliy dástúr dashboard, each administrator for themself): one message at 08:20 to the portal bell and Telegram, only on days that need it: meetings today and tomorrow, tasks, university deadlines and exams that are near; on Mondays also what is late. Numbers and dates only, never a name.
+- SQL 197: two small new tables, a daily timer `md-alerts`.
+- **How to check**: Milliy dástúr → Report → choose a month → "Word file"; dashboard → "Alerts".
+
 ## 2026-12-26 (15): Milliy dástúr, part 3: the 100-point rating (SQL 196)
 - **New tab "Rating"** and its link in the Milliy dástúr menu: every student and the programme's 10 categories (IELTS, SAT, olympiads, startups, exchange, volunteering, courses, sport, art, hackathons), with the state on the platform and the points it gave.
 - **"What to do now"**: rejected entries, dates that cannot be right, a score that is not in the rating yet, missing documents, entries ready to send, and entries in review for over 30 days.

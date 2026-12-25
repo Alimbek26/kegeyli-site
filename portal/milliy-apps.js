@@ -6,6 +6,7 @@ const MAPP = (() => {
   const group = (a) => (PLAN.includes(a.stage) ? 'plan' : SENT.includes(a.stage) ? 'sent' : 'result');
   let UNI = {}, F = 'plan';
   const M = { rows: null };
+  M.unis = () => UNI;
   const uni = (id) => UNI[id] || { name: '—', country: '' };
   const label = (u) => `${u.name} — ${u.country}`;
   const find = (v) => { v = String(v || '').trim(); return !v ? null : Object.values(UNI).find(u => label(u) === v) || Object.values(UNI).find(u => MDC.key(u.name) === MDC.key(v)) || null; };
