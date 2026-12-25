@@ -2,6 +2,13 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-26 (7): Milliy dástúr, part 2: university applications (SQL 193)
+- **New tab "Universities"** (also in the menu): each student's own list with programme, deadline, stage, documents, essay, fee waiver, result and the part of the tuition a grant pays.
+- Choosing a university from the portal's list fills in the deadline, the link and the documents, and shows its IELTS / SAT requirement next to the student's score. A university that is not in the list is added with its country.
+- **Dashboard**: next deadlines; a deadline within 14 days that is not sent yet stands first under "Needs attention". The student's page has the list too.
+- Kept apart from our own pupils' applications. SQL 193 was run on 26 Dec: one new table, no old one changed.
+- **How to check**: Milliy dástúr → Universities → "Add university", choose a student and a university, save.
+
 ## 2026-12-26 (6): Milliy dástúr: progress with rings (no SQL)
 - **New tab "Progress"** (also in the menu): one card per student with a ring for IELTS, SAT Math and SAT English, the change since about a week ago, and the reasons why somebody needs help. Those who need help come first.
 - **Target line**: score now, target, and how many lessons a week are left until the exam. It needs the target and the exam date in the student's profile.

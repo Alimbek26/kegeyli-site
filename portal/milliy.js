@@ -1,7 +1,7 @@
 // Milliy dástúr (milliy.html, admins only; sql/192): students of the programme "Prezident iqtidorli farzandlari", who come from other schools.
-// Tabs: dashboard | progress (rings) | students (#s<id> = one student) | meetings | tasks | news. Rules in milliy-core.js (MDC), labels mq_*, styles mq- (dialogs: un-dlg / un-f of universities.css).
+// Tabs: dashboard | progress (rings) | students (#s<id> = one student) | apps (milliy-apps.js, MAPP) | meetings | tasks | news. Rules in milliy-core.js (MDC), labels mq_*, styles mq- (dialogs: un-dlg / un-f of universities.css).
 const $ = (id) => document.getElementById(id);
-const TABS = ['home', 'progress', 'students', 'meetings', 'tasks', 'news'], KEYS = { home: 'mq_title', progress: 'mq_nav_progress', students: 'mq_nav_students', meetings: 'mq_nav_meetings', tasks: 'mq_nav_tasks', news: 'mq_nav_news' };
+const TABS = ['home', 'progress', 'students', 'apps', 'meetings', 'tasks', 'news'], KEYS = { home: 'mq_title', progress: 'mq_nav_progress', students: 'mq_nav_students', apps: 'mq_nav_apps', meetings: 'mq_nav_meetings', tasks: 'mq_nav_tasks', news: 'mq_nav_news' };
 let ME = null, STU = [], SCORES = [], MEETS = [], ATT = [], TASKS = [], PROG = [], NEWS = [], SHOW = 'open', PV = 'cards';
 const stu = (id) => STU.find(s => s.id === id);
 const today = () => localDay();
@@ -25,7 +25,7 @@ const empty = (ic, key) => `<div class="card">${emptyState(ic, t(key))}</div>`;
 })();
 async function load() {
   const all = async (name) => { const { data, error } = await fetchAll(() => sb.from(name).select('*').order(name === 'md_attend' ? 'meeting_id' : name === 'md_progress' ? 'taken_on' : 'id').order(name === 'md_attend' || name === 'md_progress' ? 'student_id' : 'created_at')); if (error) throw error; return data || []; };
-  try { [STU, SCORES, MEETS, ATT, TASKS, PROG, NEWS] = await Promise.all(['md_students', 'md_scores', 'md_meetings', 'md_attend', 'md_tasks', 'md_progress', 'md_news'].map(all)); } catch (e) {
+  try { [STU, SCORES, MEETS, ATT, TASKS, PROG, NEWS] = await Promise.all(['md_students', 'md_scores', 'md_meetings', 'md_attend', 'md_tasks', 'md_progress', 'md_news'].map(all)); await MAPP.load(); } catch (e) {
     $('nav').innerHTML = navHtml('mq_title', ME.profile);
     $('view').innerHTML = `<div class="card">${emptyState('x', /PGRST205|42P01|does not exist|not found/.test((e.code || '') + e.message) ? t('mq_setup') : niceError(e))}</div>`; return false;
   }
@@ -36,13 +36,13 @@ async function load() {
 }
 const reload = async () => { if (await load()) route(); };
 function route() {
-  const h = location.hash.slice(1), one = /^s(\d+)$/.exec(h), tab = one ? 'students' : TABS.includes(h) ? h : 'home', key = KEYS[tab];
+  const h = location.hash.slice(1), one = /^s(\d+)$/.exec(h), tab = one ? 'students' : TABS.includes(h) && (h !== 'apps' || MAPP.rows) ? h : 'home', key = KEYS[tab];
   if ($('nav').dataset.k !== key) { $('nav').dataset.k = key; $('nav').innerHTML = navHtml(key, ME.profile); fitNav(); }
-  $('tabs').innerHTML = TABS.map(k => `<a href="#${k}" class="${k === tab ? 'on' : ''}"${k === tab ? ' aria-current="page"' : ''}>${esc(t('mq_tab_' + k))}</a>`).join('');
+  $('tabs').innerHTML = TABS.filter(k => k !== 'apps' || MAPP.rows).map(k => `<a href="#${k}" class="${k === tab ? 'on' : ''}"${k === tab ? ' aria-current="page"' : ''}>${esc(t('mq_tab_' + k))}</a>`).join('');
   { const on = $('tabs').querySelector('.on'); $('tabs').scrollLeft = on.offsetLeft - $('tabs').offsetLeft - 20; }
   $('acts').innerHTML = '';
   if (one) return viewOne(+one[1]);
-  ({ home: viewHome, progress: viewProgress, students: viewStudents, meetings: viewMeetings, tasks: viewTasks, news: viewNews })[tab]();
+  ({ home: viewHome, progress: viewProgress, students: viewStudents, apps: () => MAPP.view(), meetings: viewMeetings, tasks: viewTasks, news: viewNews })[tab]();
 }
 const act = (html) => { $('acts').innerHTML = html; };
 const on = (sel, fn) => $('view').querySelectorAll(sel).forEach(b => { b.onclick = () => fn(b); });
@@ -55,6 +55,7 @@ function viewHome() {
   const att = MDC.attendance(ATT.filter(a => ids.has(a.meeting_id)).map(a => a.mark)), open = TASKS.filter(x => !x.done_on && stu(x.student_id)?.status === 'active');
   const tile = (ic, v, k, cls = '') => `<div class="card stat"><div class="ic ${cls}">${icon(ic, 20)}</div><div><div class="v">${v}</div><div class="k">${esc(t(k))}</div></div></div>`;
   const al = MDC.alerts({ students: STU, held, tasks: TASKS, progress: (id) => progOf(id)[0], today: today() });
+  { const ids = [...new Set(MAPP.near(14).map(a => a.student_id))]; if (ids.length) al.unshift({ k: 'deadline', ids }); }
   const next = MEETS.filter(m => m.status === 'planned' && m.held_on >= today()).reverse().slice(0, 4);
   const pl = active().map(s => ({ s, p: progOf(s.id)[0] })).filter(x => x.p), at = pl.map(x => x.p.taken_on).sort().pop();
   $('view').innerHTML = `<div class="mq-tiles">${tile('users', active().length, 'mq_t_students')}${tile('calendar', heldAll.filter(m => m.held_on.startsWith(mon)).length, 'mq_t_meet', 'gold')}${tile('check', att == null ? '—' : att + '%', 'mq_t_att', 'green')}${tile('flag', open.length, 'mq_t_open', open.some(x => x.due_on && x.due_on < today()) ? 'red' : '')}</div>
@@ -62,8 +63,8 @@ function viewHome() {
       ${al.length ? al.map(a => `<div class="mq-al mq-al-${a.k}"><b>${esc(t('mq_a_' + a.k))}</b><div>${a.ids.length === active().length && a.ids.length > 3 ? `<span class="mq-chip">${esc(t('mq_all'))}: ${a.ids.length}</span>` : a.ids.map(i => chip(i)).join('')}</div></div>`).join('') : `<p class="muted">${esc(t(STU.length ? 'mq_att_none' : 'mq_no_students'))}</p>`}</div>
     <div class="card"><div class="card-h"><h2>${icon('calendar', 18)} ${esc(t('mq_next'))}</h2></div>${next.length ? next.map(meetRow).join('') : `<p class="muted">${esc(t('mq_next_none'))}</p>`}
       ${NEWS.length ? `<div class="mq-newsline"><a href="#news">${icon('megaphone', 16)} <b>${esc(NEWS[0].title)}</b></a></div>` : ''}</div></div>
-    <div class="card"><div class="card-h"><h2>${icon('book', 18)} ${esc(t('mq_pl'))}</h2>${at ? `<span class="muted">${esc(t('mq_pl_at', { d: fmtDate(at) }))}</span>` : ''}</div>${pl.length ? `<div class="mq-group in">${groupRings(pl.map(x => x.p), 30, 7)}<a class="btn ghost" href="#progress">${icon('chart', 16)} ${esc(t('mq_see_all'))}</a></div>` : `<p class="muted">${esc(t('mq_pl_none'))}</p>`}</div>`;
-  on('[data-meet]', (b) => openMeet(MEETS.find(m => m.id === +b.dataset.meet)));
+    ${MAPP.home()}<div class="card"><div class="card-h"><h2>${icon('book', 18)} ${esc(t('mq_pl'))}</h2>${at ? `<span class="muted">${esc(t('mq_pl_at', { d: fmtDate(at) }))}</span>` : ''}</div>${pl.length ? `<div class="mq-group in">${groupRings(pl.map(x => x.p), 30, 7)}<a class="btn ghost" href="#progress">${icon('chart', 16)} ${esc(t('mq_see_all'))}</a></div>` : `<p class="muted">${esc(t('mq_pl_none'))}</p>`}</div>`;
+  on('[data-meet]', (b) => openMeet(MEETS.find(m => m.id === +b.dataset.meet))); MAPP.wire();
 }
 const old = (d) => d && d < MDC.addDays(today(), -30);
 
@@ -156,9 +157,9 @@ function viewOne(id) {
   $('view').innerHTML = `<div class="card mq-hero"><span class="mq-av big">${esc(initials(s.full_name))}</span><div class="mq-hero-t"><h2>${esc(s.full_name)}</h2><p class="muted">${esc([metaOf(s), s.joined_year].filter(Boolean).join(' · '))}</p>${s.goal ? `<p><b>${esc(t('mq_target'))}:</b> ${esc(s.goal)}</p>` : ''}${exams}</div><div class="mq-scs">${scoreBox(s, 'ielts')}${scoreBox(s, 'sat')}${scoreBox(s, 'gpa')}</div>${s.note ? `<p class="mq-pre mq-hero-n">${esc(s.note)}</p>` : ''}</div>
     <div class="mq-two"><div class="card"><div class="card-h"><h2>${icon('flag', 18)} ${esc(t('mq_tab_tasks'))}</h2></div>${tk.length ? tk.map(x => `<div class="mq-row"><button type="button" class="mq-tick${x.done_on ? ' on' : ''}" data-tick="${x.id}" aria-pressed="${!!x.done_on}" aria-label="${esc(x.title)}">${icon('check', 14)}</button><div><b>${esc(x.title)}</b>${x.details ? `<p class="mq-pre">${esc(x.details)}</p>` : ''}<small class="${!x.done_on && x.due_on && x.due_on < today() ? 'mq-bad' : 'muted'}">${x.done_on ? '✓ ' + fmtDate(x.done_on) : x.due_on ? fmtDate(x.due_on) + ' · ' + esc(dayN(x.due_on)) : ''}</small></div></div>`).join('') : `<p class="muted">${esc(t('mq_no_tasks'))}</p>`}</div>
     <div class="card"><div class="card-h"><h2>${icon('chart', 18)} ${esc(t('mq_scores'))}</h2></div>${sc.length ? sc.map(x => `<div class="mq-row"><div><b>${esc(x.kind === 'gpa' ? t('mq_gpa') : x.kind.toUpperCase())} ${+x.score}</b>${x.mock ? ` <span class="mq-chip">${esc(t('mq_mock_s'))}</span>` : ''}<small class="muted">${x.on_date ? fmtDate(x.on_date) : esc(t('mq_day_unk'))}${x.note ? ' · ' + esc(x.note) : ''}</small></div><button type="button" class="iconbtn sm" data-dsc="${x.id}" title="${esc(t('delete'))}" aria-label="${esc(t('delete'))}">${icon('trash', 15)}</button></div>`).join('') : `<p class="muted">${esc(t('mq_no_scores'))}</p>`}</div></div>
-    <div class="card"><div class="card-h"><h2>${icon('book', 18)} ${esc(t('mq_pl'))}</h2>${p ? `<span class="muted">${esc(t('mq_pl_at', { d: fmtDate(p.taken_on) }))}</span>` : ''}</div>${p ? `<div class="mq-group in">${rings(p)}<div class="mq-goals">${goalLine(s, p, 'ielts')}${goalLine(s, p, 'sat')}${needGoal(s) ? `<button type="button" class="mq-set" data-goal="${s.id}">${icon('flag', 14)} ${esc(t('mq_set_goal'))}</button>` : ''}</div></div><div class="mq-foot"><span>${esc(t('mq_tests'))}: <b>${p.tests ?? '—'}</b></span><span>${esc(t('mq_acc'))}: <b>${p.accuracy == null ? '—' : +p.accuracy + '%'}</b></span><span>${esc(t('mq_avg'))}: <b>${p.avg_score == null ? '—' : +p.avg_score + '%'}</b></span><span class="${old(p.last_on) ? 'mq-bad' : ''}">${esc(t('mq_last_on'))}: <b>${fmtDate(p.last_on)}</b></span>${chg(ch)}</div>` : `<p class="muted">${esc(t('mq_pl_none'))}</p>`}</div>
+    ${MAPP.card(s)}<div class="card"><div class="card-h"><h2>${icon('book', 18)} ${esc(t('mq_pl'))}</h2>${p ? `<span class="muted">${esc(t('mq_pl_at', { d: fmtDate(p.taken_on) }))}</span>` : ''}</div>${p ? `<div class="mq-group in">${rings(p)}<div class="mq-goals">${goalLine(s, p, 'ielts')}${goalLine(s, p, 'sat')}${needGoal(s) ? `<button type="button" class="mq-set" data-goal="${s.id}">${icon('flag', 14)} ${esc(t('mq_set_goal'))}</button>` : ''}</div></div><div class="mq-foot"><span>${esc(t('mq_tests'))}: <b>${p.tests ?? '—'}</b></span><span>${esc(t('mq_acc'))}: <b>${p.accuracy == null ? '—' : +p.accuracy + '%'}</b></span><span>${esc(t('mq_avg'))}: <b>${p.avg_score == null ? '—' : +p.avg_score + '%'}</b></span><span class="${old(p.last_on) ? 'mq-bad' : ''}">${esc(t('mq_last_on'))}: <b>${fmtDate(p.last_on)}</b></span>${chg(ch)}</div>` : `<p class="muted">${esc(t('mq_pl_none'))}</p>`}</div>
     <div class="card"><div class="card-h"><h2>${icon('calendar', 18)} ${esc(t('mq_tab_meetings'))}</h2></div>${mt.length ? mt.map(a => meetRow(a.m, a)).join('') : `<p class="muted">${esc(t('mq_no_meet'))}</p>`}</div>`;
-  on('[data-goal]', () => openStudent(s)); on('[data-tick]', (b) => tick(+b.dataset.tick)); on('[data-meet]', (b) => openMeet(MEETS.find(m => m.id === +b.dataset.meet)));
+  MAPP.wire(); MAPP.wireNew(); on('[data-goal]', () => openStudent(s)); on('[data-tick]', (b) => tick(+b.dataset.tick)); on('[data-meet]', (b) => openMeet(MEETS.find(m => m.id === +b.dataset.meet)));
   on('[data-dsc]', async (b) => { if (await ask(t('mq_del_score'), { danger: true })) run(sb.from('md_scores').delete().eq('id', +b.dataset.dsc)); });
 }
 async function run(q) { const { error } = await q; if (error) { toast(errText(error), 'err'); return false; } toast(t('saved')); await reload(); return true; }
