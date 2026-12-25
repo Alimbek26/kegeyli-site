@@ -2,6 +2,11 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-26 (23): Dástúr: the community's emblem on the sign-in page (no SQL)
+- kegeyliqm.uz/dastur opens with the emblem of the "Prezident iqtidorli farzandlari" community and its dark blue pattern. The line about the official platform stays at the foot.
+- After signing in the page looks as before.
+- **How to check**: open kegeyliqm.uz/dastur in a private window.
+
 ## 2026-12-26 (22): Milliy dástúr: students sign in with their Gmail, no code needed (SQL 199)
 - A student's profile has a Gmail box (administrators only). A student who signs in on kegeyliqm.uz/dastur with that Gmail goes straight to their own page.
 - It works only for an address Google (or the confirmation e-mail) has proved. Codes stay for a student who uses another Gmail.

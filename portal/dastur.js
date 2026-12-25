@@ -1,4 +1,4 @@
-// The programme students' own page (dastur.html, sql/198): stands apart from the portal, with its own name and mark (never the programme's official logo).
+// The programme students' own page (dastur.html, sql/198): stands apart from the portal, with its own name and mark. The emblem of the programme's community (given by the owner, 26 Dec 2026) is only on the sign-in page, always together with the line that names the official platform (dk_foot).
 // Everything comes from ONE function, md_me(); no table is read. The student writes one thing: "I have done it" (md_task_said). The way in: the Gmail an admin wrote down (md_enter, sql/199), or a one-time code (md_join). ?as=<id>: an admin looks at a student's page.
 // Rules MDC (milliy-core.js: mine, pace, course …), labels dastur-i18n.js (dk_), styles dastur.css (dk-).
 const $ = (id) => document.getElementById(id), VIEWS = ['home', 'tasks', 'unis', 'wins'], AS = (/[?&]as=(\d+)\b/.exec(location.search) || [])[1];
@@ -9,11 +9,11 @@ function errText(e) {
   const m = String(e?.message || e || ''), hit = [['too many tries', 'dk_wait'], ['cannot be a student', 'dk_not'], ['Invalid login', 'dk_e_login'], ['already registered', 'dk_e_exists'], ['Password should', 'dk_pw']].find(([k]) => m.includes(k));
   return hit ? t(hit[1]) : niceError(e);
 }
-const note = (ic, text, extra = '') => { $('dkNav').hidden = true; $('view').innerHTML = `<section class="card dk-msg">${icon(ic, 30)}<p>${esc(text)}</p>${extra}</section>`; };
+const note = (ic, text, extra = '') => { $('dkNav').hidden = true; document.body.classList.remove('dk-in'); $('view').innerHTML = `<section class="card dk-msg">${icon(ic, 30)}<p>${esc(text)}</p>${extra}</section>`; };
 const fld = (id, label, type, extra) => `<label class="dk-f">${esc(t(label))}<input id="${id}" type="${type}" ${extra}></label>`;
 
 /* ---------- not signed in / no code yet ---------- */
-const door = (inner) => { $('dkNav').hidden = true; $('view').innerHTML = `<div class="dk-door"><section class="dk-cover"><h1>${esc(t('dk_h'))}</h1><p>${esc(t('dk_p'))}</p><ol>${[1, 2, 3].map(i => `<li><b>${i}</b> ${esc(t('dk_s' + i))}</li>`).join('')}</ol></section><section class="card dk-auth">${inner}</section></div>`; };
+const door = (inner) => { $('dkNav').hidden = true; document.body.classList.add('dk-in'); $('view').innerHTML = `<div class="dk-door"><section class="dk-cover"><img src="app/dst-emblem.webp" width="320" height="320" alt="“Prezident iqtidorli farzandlari” hamjamiyati"><h1>${esc(t('dk_h'))}</h1><p>${esc(t('dk_p'))}</p><ol>${[1, 2, 3].map(i => `<li><b>${i}</b> ${esc(t('dk_s' + i))}</li>`).join('')}</ol></section><section class="card dk-auth">${inner}</section></div>`; };
 function viewOut(msg) {
   $('dkOut').hidden = true;
   door(`<div class="dk-mode">${['in', 'up'].map(k => `<button type="button" class="${MODE === k ? 'on' : ''}" data-m="${k}" aria-pressed="${MODE === k}">${esc(t('dk_' + k))}</button>`).join('')}</div>${msg ? `<p class="dk-note">${esc(msg)}</p>` : ''}
@@ -94,7 +94,7 @@ function viewWins() {
 }
 function draw() {
   if (!D) return; const h = location.hash.slice(1), v = VIEWS.includes(h) ? h : 'home', IC = { home: 'home', tasks: 'check', unis: 'globe', wins: 'star' }, n = D.tasks.filter(x => !x.done_on && !x.said_on).length;
-  $('dkNav').hidden = false; $('dkNav').innerHTML = VIEWS.map(k => `<a href="#${k}" class="${k === v ? 'on' : ''}"${k === v ? ' aria-current="page"' : ''}>${icon(IC[k], 20)}<span>${esc(t('dk_t_' + k))}</span>${k === 'tasks' && n ? `<i>${n}</i>` : ''}</a>`).join('');
+  document.body.classList.remove('dk-in'); $('dkNav').hidden = false; $('dkNav').innerHTML = VIEWS.map(k => `<a href="#${k}" class="${k === v ? 'on' : ''}"${k === v ? ' aria-current="page"' : ''}>${icon(IC[k], 20)}<span>${esc(t('dk_t_' + k))}</span>${k === 'tasks' && n ? `<i>${n}</i>` : ''}</a>`).join('');
   $('view').innerHTML = (AS ? `<p class="dk-as">${icon('eye', 16)} ${esc(t('dk_as', { n: D.me.full_name }))} <a href="milliy.html#s${AS}">←</a></p>` : '') + ({ home: viewHome, tasks: viewTasks, unis: viewUnis, wins: viewWins })[v]();
   document.querySelectorAll('[data-said]').forEach(b => { b.onclick = async () => { const [id, on] = b.dataset.said.split(':').map(Number); b.disabled = true; try { await rpc('md_task_said', { p_task: id, p_on: !!on }); D.tasks.find(x => x.id === id).said_on = on ? today() : null; draw(); } catch (x) { toast(errText(x), 'err'); b.disabled = false; } }; });
 }
