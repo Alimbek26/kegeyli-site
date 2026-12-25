@@ -392,6 +392,7 @@ const TR = {
   mq_title: L('Milliy dástúr', 'Milliy dastur', 'Milliy dastur', 'Milliy dastur'),   // sql/192, milliy.html
   mq_nav_students: L('Dástúr oqıwshıları', 'Programme students', 'Dastur o‘quvchilari', 'Ученики программы'), mq_nav_apps: L('Dástúr universitetleri', 'Programme universities', 'Dastur universitetlari', 'Вузы программы'), mq_nav_meetings: L('Dástúr ushırasıwları', 'Programme meetings', 'Dastur uchrashuvlari', 'Встречи программы'),
   mq_nav_progress: L('Dástúrdegi rawajlanıw', 'Programme progress', 'Dasturdagi rivojlanish', 'Прогресс программы'), mq_nav_tasks: L('Dástúr tapsırmaları', 'Programme tasks', 'Dastur vazifalari', 'Задания программы'), mq_nav_news: L('Dástúr daǵazaları', 'Programme announcements', 'Dastur e’lonlari', 'Объявления программы'),
+  mq_nav_rating: L('Dástúr reytingi', 'Programme rating', 'Dastur reytingi', 'Рейтинг программы'),
   nav_g_md: L('Milliy dástúr', 'Milliy dastur', 'Milliy dastur', 'Milliy dastur'),
   gst_title: L('Basqa mektepler', 'Other schools', 'Boshqa maktablar', 'Другие школы'),   // sql/186, guests.html
   ik_title: L('Qabıllaw arzaları', 'Admission requests', 'Qabul arizalari', 'Заявки на приём'),   // sql/146, admission.html

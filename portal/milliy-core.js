@@ -74,6 +74,25 @@ const MDC = (() => {
   }
   // average share of a course over the students who take it
   function groupShare(ps, kind) { const v = ps.map(p => share(course(p, kind))).filter(x => x != null); return { n: v.length, pct: v.length ? Math.round(v.reduce((a, b) => a + b, 0) / v.length) : null }; }
-  return { KINDS, course, share, gained, change, still, pace, groupShare, key, readPlatform, attendance, latest, alerts, addDays, LV };
+  /* ---- the 100-point rating (sql/196): cards = rows of md_rating of one student ---- */
+  const RCATS = ['ielts', 'sat', 'olymp', 'startup', 'exchange', 'volunteer', 'course', 'sport', 'art', 'hack'];
+  // points the platform has given; a card counts only when it is approved. null = none yet
+  const points = (cards) => { const v = cards.filter(c => c.state === 'approved' && c.points != null); return v.length ? Math.round(v.reduce((n, c) => n + +c.points, 0) * 100) / 100 : null; };
+  // what the counsellor has to do for one student: [{k, cat, n?}], most urgent first. scores = the student's official and mock scores
+  //   fix = rejected | date = a day that cannot be right | add = a real score but no card | proof = documents missing | send = everything is ready | wait = 30 days in review
+  function rateTodo(cards, scores, today) {
+    const out = [], by = (c) => cards.find(x => x.category === c);
+    cards.forEach(c => {
+      const it = c.items || [], miss = it.filter(i => !i.p).length, lim = c.sent_on || today;
+      if (c.state === 'rejected') out.push({ k: 'fix', cat: c.category });
+      if (c.state !== 'approved' && it.some(i => i.d && i.d > lim)) out.push({ k: 'date', cat: c.category });
+      if (['collect', 'rejected'].includes(c.state) && miss) out.push({ k: 'proof', cat: c.category, n: miss });
+      if (c.state === 'collect' && it.length && !miss) out.push({ k: 'send', cat: c.category });
+      if (c.state === 'review' && c.sent_on && c.sent_on < addDays(today, -30)) out.push({ k: 'wait', cat: c.category, d: c.sent_on });
+    });
+    ['ielts', 'sat'].forEach(k => { if (!by(k) && latest(scores, k)) out.push({ k: 'add', cat: k }); });
+    const o = ['fix', 'date', 'add', 'send', 'proof', 'wait']; return out.sort((a, b) => o.indexOf(a.k) - o.indexOf(b.k));
+  }
+  return { RCATS, points, rateTodo, KINDS, course, share, gained, change, still, pace, groupShare, key, readPlatform, attendance, latest, alerts, addDays, LV };
 })();
 if (typeof module !== 'undefined') module.exports = MDC;

@@ -2,6 +2,14 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-26 (15): Milliy dástúr, part 3: the 100-point rating (SQL 196)
+- **New tab "Rating"** and its link in the Milliy dástúr menu: every student and the programme's 10 categories (IELTS, SAT, olympiads, startups, exchange, volunteering, courses, sport, art, hackathons), with the state on the platform and the points it gave.
+- **"What to do now"**: rejected entries, dates that cannot be right, a score that is not in the rating yet, missing documents, entries ready to send, and entries in review for over 30 days.
+- Each category keeps a list of achievements with "Have the document". The student's page has a rating card and the dashboard a new alert.
+- Points are copied by hand from the platform; the portal never works them out. No certificate numbers or scans are kept. Nothing is sent to the platform.
+- SQL 196: one new table, administrators only.
+- **How to check**: Milliy dástúr → Rating; press any square in the table, add an achievement, save, then open the student.
+
 ## 2026-12-26 (14): News post and guide: CERN Beamline for Schools 2027 (no SQL)
 - **New post** in 4 languages (`_src/cernpost.py`, prefix `cbl-`): days left, a bending-magnet demo with energy, field and particle, prizes, rules, the three laboratories, ideas, the 2026 winners, what the proposal contains, a plan and questions.
 - The yellow dates in the plan are the school's suggestion; the blue ones are CERN's. The picture is our own drawing (`_src/tools/cern_poster.py`); CERN's logo is protected and is not used.
