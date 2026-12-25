@@ -2,6 +2,14 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-26 (8): "Keyingi qádem": the next step for each student, grades 9–11 (no SQL)
+- **New tab** on the student page: the goal (field and target of the "DTM points" tab), how much of it the certificates already give, and at most three steps for this week, the most important first, each with one button.
+- Steps come from: a booked exam, a certificate that ends soon or has expired, certificates that add the most points, grades that dropped by a point or more in the last month, no field chosen.
+- The student, class teachers, teachers and admins see the same page; journal grades only for people who may see them.
+- It only reads. A step disappears by itself when the portal gets the certificate, the result or better grades.
+- To switch it off: `nextstep: false` in `FEATURES` (config.js).
+- **How to check**: Students → a student of grade 9–11 → "Next step". The points must be the same as in the tab "DTM points".
+
 ## 2026-12-26 (7): Milliy dástúr, part 2: university applications (SQL 193)
 - **New tab "Universities"** (also in the menu): each student's own list with programme, deadline, stage, documents, essay, fee waiver, result and the part of the tuition a grant pays.
 - Choosing a university from the portal's list fills in the deadline, the link and the documents, and shows its IELTS / SAT requirement next to the student's score. A university that is not in the list is added with its country.

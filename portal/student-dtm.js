@@ -174,5 +174,11 @@ const SDM = (function () {
   }
   // after saving or reloading the student, read again
   function reset() { ready = null; forId = null; }
-  return { show, pane, reset };
+  // the same numbers for the tab "Keyingi qádem" (student-next.js)
+  async function data() {
+    if (forId !== S.id || !ready) ready = load();
+    await ready;
+    return { st, plan, saved, target: target(), colName, blockName, placeName };
+  }
+  return { show, pane, reset, data };
 })();
