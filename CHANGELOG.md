@@ -2,6 +2,13 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-26 (18): Reports: indicator tables, filled by themselves (no SQL)
+- **New tab "Indicator tables"** in Reports (administrators): the agency's key-indicator tables 1, 2, 3, foreign language, 6 and 9, and the summary, for four school years of graduates, with the lists of names in Uzbek Cyrillic.
+- **Choose** the last school year, the tables, with or without lists, and the director's name. Download Excel or print (A4, one table per page).
+- **"Check before sending"** says what the portal does not know: graduates without a current status, certificates without a level or in another subject.
+- Table 6 (olympiads) and the job details in table 9 are typed on the page and are kept only on that device for now.
+- **How to check**: Reports → Indicator tables; compare table 1 with your own workbook, then press "Download Excel".
+
 ## 2026-12-26 (17): Postal index in the school address, footer buttons on phones (no SQL)
 - **230500** is now at the end of the full address in all 4 languages: the footer of every page, the Contact page and the contact part of the home page (one text, `addr_full` in `_src/texts.py`).
 - **Phones and tablets**: free space under the last footer line, so the round chat and snow buttons no longer cover the text at the end of the page (end of `_src/style.css`).
