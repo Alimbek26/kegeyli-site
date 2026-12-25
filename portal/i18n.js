@@ -49,6 +49,7 @@ const TR = {
   role_teacher: L('muǵallim', 'teacher', 'o‘qituvchi', 'учитель'),
   role_admin: L('administrator', 'admin', 'administrator', 'администратор'),
   role_pending: L('kútilmekte', 'pending', 'kutilmoqda', 'ожидает'),
+  role_dastur: L('dástúr oqıwshısı', 'programme student', 'dastur o‘quvchisi', 'ученик программы'),
   role_blocked: L('bloklanǵan', 'blocked', 'bloklangan', 'заблокирован'),
   days_left: L('{n} kún qaldı', '{n} days left', '{n} kun qoldi', 'осталось дней: {n}'),
   day_left: L('1 kún qaldı', '1 day left', '1 kun qoldi', 'остался 1 день'),
@@ -392,7 +393,7 @@ const TR = {
   mq_title: L('Milliy dástúr', 'Milliy dastur', 'Milliy dastur', 'Milliy dastur'),   // sql/192, milliy.html
   mq_nav_students: L('Dástúr oqıwshıları', 'Programme students', 'Dastur o‘quvchilari', 'Ученики программы'), mq_nav_apps: L('Dástúr universitetleri', 'Programme universities', 'Dastur universitetlari', 'Вузы программы'), mq_nav_meetings: L('Dástúr ushırasıwları', 'Programme meetings', 'Dastur uchrashuvlari', 'Встречи программы'),
   mq_nav_progress: L('Dástúrdegi rawajlanıw', 'Programme progress', 'Dasturdagi rivojlanish', 'Прогресс программы'), mq_nav_tasks: L('Dástúr tapsırmaları', 'Programme tasks', 'Dastur vazifalari', 'Задания программы'), mq_nav_news: L('Dástúr daǵazaları', 'Programme announcements', 'Dastur e’lonlari', 'Объявления программы'),
-  mq_nav_report: L('Dástúr esabatı', 'Programme report', 'Dastur hisoboti', 'Отчёт программы'), tk_n_md_day: L('Milliy dástúr: eskertiw', 'Milliy dastur: reminder', 'Milliy dastur: eslatma', 'Milliy dastur: напоминание'),
+  mq_nav_report: L('Dástúr esabatı', 'Programme report', 'Dastur hisoboti', 'Отчёт программы'), tk_n_md_join: L('Dástúr oqıwshısı óz betine kirdi', 'A programme student has signed in', 'Dastur o‘quvchisi o‘z sahifasiga kirdi', 'Ученик программы вошёл'), tk_n_md_day: L('Milliy dástúr: eskertiw', 'Milliy dastur: reminder', 'Milliy dastur: eslatma', 'Milliy dastur: напоминание'),
   mq_nav_rating: L('Dástúr reytingi', 'Programme rating', 'Dastur reytingi', 'Рейтинг программы'),
   nav_g_md: L('Milliy dástúr', 'Milliy dastur', 'Milliy dastur', 'Milliy dastur'),
   gst_title: L('Basqa mektepler', 'Other schools', 'Boshqa maktablar', 'Другие школы'),   // sql/186, guests.html

@@ -2,6 +2,14 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-26 (19): Milliy dástúr, part 5: the students' own page (SQL 198)
+- **New page kegeyliqm.uz/dastur** for the programme's students, with its own name, mark and colours: what to do next, tasks ("I have done it"), meetings, announcements, scores and targets, lessons, universities, achievements. 4 languages, light and dark, can be put on the phone's home screen.
+- **Sign-in**: Google or e-mail, then a one-time code from the counsellor (Milliy dástúr → Students → "Sign-in codes"; 14 days, once, ready message to copy). "See as the student" shows the counsellor the same page; "Disconnect" closes it.
+- **Privacy**: a student gets only their own data through one function; never notes, reviewers' comments or other students. The mark is our own, not the programme's official logo, and the foot of the page names the official platform.
+- When a student says a task is done, it shows on the dashboard and next to the task; the counsellor closes it.
+- SQL 198: a new kind of account (`dastur`), three small tables, one new column.
+- **How to check**: Milliy dástúr → a student → "See as the student".
+
 ## 2026-12-26 (18): Reports: indicator tables, filled by themselves (no SQL)
 - **New tab "Indicator tables"** in Reports (administrators): the agency's key-indicator tables 1, 2, 3, foreign language, 6 and 9, and the summary, for four school years of graduates, with the lists of names in Uzbek Cyrillic.
 - **Choose** the last school year, the tables, with or without lists, and the director's name. Download Excel or print (A4, one table per page).

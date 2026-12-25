@@ -93,6 +93,16 @@ const MDC = (() => {
     ['ielts', 'sat'].forEach(k => { if (!by(k) && latest(scores, k)) out.push({ k: 'add', cat: k }); });
     const o = ['fix', 'date', 'add', 'send', 'proof', 'wait']; return out.sort((a, b) => o.indexOf(a.k) - o.indexOf(b.k));
   }
-  return { RCATS, points, rateTodo, KINDS, course, share, gained, change, still, pace, groupShare, key, readPlatform, attendance, latest, alerts, addDays, LV };
+  // the student's own list "what to do next" (dastur.html): d = answer of md_me(). Dated steps first, the nearest on top; a task the student said is done is not a step
+  function mine(d, today) {
+    const out = [], soon = (x, n) => x && x >= today && x <= addDays(today, n);
+    d.tasks.filter(x => !x.done_on && !x.said_on).forEach(x => out.push({ k: x.due_on && x.due_on < today ? 'late' : 'task', t: x.title, d: x.due_on }));
+    d.meetings.filter(m => m.status === 'planned' && soon(m.held_on, 14)).forEach(m => out.push({ k: 'meet', t: m.topic, d: m.held_on, at: m.starts_at }));
+    d.apps.filter(a => ['considering', 'preparing'].includes(a.stage) && soon(a.deadline, 45)).forEach(a => out.push({ k: 'app', t: a.name, d: a.deadline, n: (a.checklist || []).filter(x => !x.done).length }));
+    [['ielts', 'IELTS'], ['sat', 'SAT']].forEach(([k, n]) => { if (soon(d.me[k + '_on'], 45)) out.push({ k: 'exam', t: n, d: d.me[k + '_on'] }); });
+    d.rating.filter(r => ['collect', 'rejected'].includes(r.state)).forEach(r => (r.items || []).filter(i => !i.p).forEach(i => out.push({ k: 'proof', t: i.t })));
+    return out.sort((a, b) => (a.d || '9').localeCompare(b.d || '9'));
+  }
+  return { mine, RCATS, points, rateTodo, KINDS, course, share, gained, change, still, pace, groupShare, key, readPlatform, attendance, latest, alerts, addDays, LV };
 })();
 if (typeof module !== 'undefined') module.exports = MDC;

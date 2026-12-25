@@ -26,4 +26,7 @@ const RC = [{ category: 'olymp', state: 'rejected', points: 4, items: [{ t: 'x',
 assert.equal(C.points(RC), 1.5); assert.equal(C.points([RC[0]]), null); assert.equal(C.RCATS.length, 10);
 assert.deepEqual(C.rateTodo(RC, [{ kind: 'ielts', score: 7 }, { kind: 'sat', score: 1300 }], '2026-12-26').map(x => x.k + ':' + x.cat), ['fix:olymp', 'date:ielts', 'add:sat', 'send:sport', 'proof:olymp', 'wait:ielts']);
 assert.deepEqual(C.rateTodo([], [{ kind: 'sat', score: 1300, mock: true }], '2026-12-26'), []);
+// the student's own next steps
+const ME1 = { me: { ielts_on: '2027-01-10', sat_on: '2027-05-01' }, tasks: [{ title: 'A' }, { title: 'B', due_on: '2026-12-20' }, { title: 'C', due_on: '2026-12-20', said_on: '2026-12-21' }, { title: 'D', done_on: '2026-12-01' }], meetings: [{ topic: 'M', status: 'planned', held_on: '2026-12-28', starts_at: '15:00:00' }, { topic: 'old', status: 'held', held_on: '2026-12-28' }], apps: [{ name: 'U', stage: 'preparing', deadline: '2027-01-05', checklist: [{ done: true }, {}] }, { name: 'V', stage: 'submitted', deadline: '2027-01-05' }], rating: [{ state: 'collect', items: [{ t: 'P' }, { t: 'Q', p: true }] }, { state: 'approved', items: [{ t: 'R' }] }] };
+assert.deepEqual(C.mine(ME1, '2026-12-26').map(x => x.k + ':' + x.t + (x.n ?? '')), ['late:B', 'meet:M', 'app:U1', 'exam:IELTS', 'task:A', 'proof:P']);
 console.log('ALL GOOD');

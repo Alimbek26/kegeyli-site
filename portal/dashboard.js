@@ -138,6 +138,7 @@ function upcomingRow(item) {
   const p = me.profile;
   fillUser(p, me.user);
   if (p.role === 'guest' || (p.role === 'pending' && me.user.user_metadata?.gx_school)) { location.replace('dtm.html'); return; }   // a teacher of another school: DTM tests only (sql/116)
+  if (p.role === 'dastur' || (p.role === 'pending' && me.user.user_metadata?.kq_md)) { location.replace('dastur.html'); return; }   // students of the national programme (sql/198)
   if (p.role === 'parent' || (p.role === 'pending' && me.user.user_metadata?.kq_parent)) { location.replace('parent.html'); return; }   // parents: own children only (sql/147)
   if (!isMember(p)) return waiting(me);
 

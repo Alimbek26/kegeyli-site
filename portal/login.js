@@ -16,6 +16,7 @@ async function goToHome() {
   // temporary password from the admin → choose your own first
   if (me.user.user_metadata?.pw_temp) { location.replace('reset.html'); return true; }
   if (me.profile.role === 'guest' || (me.profile.role === 'pending' && me.user.user_metadata?.gx_school)) { location.replace('dtm.html'); return true; }   // teachers of other schools (sql/116)
+  if (me.profile.role === 'dastur' || (me.profile.role === 'pending' && me.user.user_metadata?.kq_md)) { location.replace('dastur.html'); return true; }   // students of the national programme (sql/198)
   if (me.profile.role === 'parent' || (me.profile.role === 'pending' && me.user.user_metadata?.kq_parent)) { location.replace('parent.html'); return true; }   // parents (sql/147)
   // a new Google account has no role yet: the dashboard asks for it first (finishReg)
   const fresh = me.profile.role === 'pending' && !me.profile.requested_role;
