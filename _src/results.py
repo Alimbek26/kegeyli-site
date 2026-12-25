@@ -191,7 +191,7 @@ def terms_hub(i, href):
                   f'<p class="rssmall" style="margin:12px 0 6px">{X["avg_by"][i]}</p><div class="rshs">{chips}</div><span class="btn p">{X["open"][i]} →</span></a>')
     TM = {T["n"]: T for T in TERMS}
     steps = "".join((f'<li class="on"><a href="{href(TM[n]["sub"])}">' if n in TM else '<li><span class="rsx">') + f'<b>{ROMAN[n]}</b><span>{TNAME[i].format(n=ROMAN[n], r=ROMAN[n])}</span>' + ('</a></li>' if n in TM else '</span></li>') for n in (1, 2, 3, 4))
-    hero = (f'<div class="rshero"><div><span class="cntag">CHSB</span><h2>{NAME[i]}</h2><p>{X["terms_p"][i]}</p><p>{PL_P[i]}<br><a class="btn" style="margin-top:8px" href="{PLATFORM}" target="_blank" rel="noopener">{PL_B[i]} ↗</a></p><ol class="rsterms">{steps}</ol></div>{hero_art()}</div>')
+    hero = (f'<div class="rshero"><div><span class="cntag">CHSB</span><h2>{NAME[i]}</h2><p>{X["terms_p"][i]}</p><p>{PL_P[i]}<br><a class="btn p" style="margin-top:8px" href="{PLATFORM}" target="_blank" rel="noopener">{PL_B[i]} ↗</a></p><ol class="rsterms">{steps}</ol></div>{hero_art()}</div>')
     return f'{hero}<div class="rshcs">{cards}</div>'
 
 
