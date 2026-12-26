@@ -64,6 +64,16 @@ with sync_playwright() as p:
     ok(len(sent) == 1 and sent[0]["p_lang"] == "kaa_cyrl" and sent[0]["p_lines"][0]["t"].endswith("Сынақ") and len(sent[0]["p_lines"]) == 3, "only the lines of the checked page are sent, the corrected one first")
     g.go_back(); g.wait_for_timeout(500); ok(g.is_hidden("#ktRead"), "the Back button closes the book")
     g.click(".kt-link"); g.click("#ktYes"); g.wait_for_timeout(500); ok(g.is_hidden("#ktShelf"), "a book can be removed")
+    # a page with two columns, in Latin letters: the left column first, then the right one
+    CL = ["ash", "ashıq", "bárhama", "báhár", "gúl", "ǵaz", "ǵárezsiz", "kitap", "kóshe"]; CR = ["mektep", "nárse", "óner", "oqıwshı", "qáde", "shıraq", "sıǵım", "úlken", "ıqlas"]
+    two = Image.new("L", (1700, 2300), 238); q = ImageDraw.Draw(two)
+    for x, ls in ((200, CL), (1000, CR)):
+        for k, t in enumerate(ls): q.text((x, 300 + k * 95), t, font=f, fill=20)
+    two.save(tmp + "/cols.jpg", quality=90); g.check("#ktLangs input[value=kaa]"); g.set_input_files("#ktFile", tmp + "/cols.jpg"); g.wait_for_function(READ, timeout=120000); g.wait_for_timeout(500)
+    got = g.locator(".kt-t").all_inner_texts(); ok(got == CL + CR, f"two columns are read one after the other {got}"); shot and g.screenshot(path=shot + "/cols.png")
+    F2 = [["Birinshi baǵana usı jerden baslanadı da", 100, 100], ["tómende dawam etedi hám ekinshi baǵa-", 100, 160], ["naǵa ótip ketedi. Ol da tap usınday bo-", 1000, 100], ["lıp dawam etedi.", 1000, 160]]
+    ok(g.evaluate("F => KTX.flow(F.map(([t, x, y], i) => ({ t, box: [x, y, i === 3 ? 300 : 800, 40] })))", F2) == "Birinshi baǵana usı jerden baslanadı da tómende dawam etedi hám ekinshi baǵanaǵa ótip ketedi. Ol da tap usınday bolıp dawam etedi.", "copied text runs on from one column to the next")
+    g.go_back(); g.wait_for_timeout(500); g.click(".kt-link"); g.click("#ktYes"); g.wait_for_timeout(600); g.check("#ktLangs input[value=kaa_cyrl]")
     # a wide photo of ONE page is cut in two by mistake; the page after it holds a correction that must survive
     W = ["Мектеп бағында үлкен ағашлар өседи ҳәм балалар ойнайды.", "Оқыўшылар жаңа сабақты түсинди ҳәм үйге қайтты."]
     wide = Image.new("L", (2100, 1300), 238); q = ImageDraw.Draw(wide)

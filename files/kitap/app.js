@@ -74,7 +74,7 @@
   let _tess; const tess = () => _tess || (_tess = new Promise((ok, no) => { const s = mk('script'); s.src = D.dir + 'tesseract.min.js?v=' + D.v; s.onload = () => ok(window.Tesseract); s.onerror = () => { _tess = null; no(Error('net')); }; document.head.append(s); }));
   async function hire(l, note) {
     const X = await tess(), w = await X.createWorker(l, 1, { workerPath: D.dir + 'worker.min.js?v=' + D.v, corePath: D.dir.replace(/\/$/, ''), langPath: OWN.includes(l) ? D.dir.replace(/\/$/, '') : `${CDN}@tesseract.js-data/${l}@1.0.0/4.0.0_best_int`, cachePath: OWN.includes(l) ? 'kitap-' + D.v : 'kitap', gzip: true, logger: m => note && note(m), errorHandler: () => {} });
-    await w.setParameters({ tessedit_pageseg_mode: '4', user_defined_dpi: String(DPI) }); return w;
+    await w.setParameters({ tessedit_pageseg_mode: '3', user_defined_dpi: String(DPI) }); return w;
   }
   function linesOf(tsv) {
     const L = []; let k = '';
@@ -240,10 +240,12 @@
   /* ---------- copying: lines are joined into paragraphs, a word cut at the end of a line becomes whole ---------- */
   function flow(lines) {
     const L = (lines || []).filter(l => l.t); if (!L.length) return '';
-    const at = (a, f) => a.sort((x, y) => x - y)[Math.floor((a.length - 1) * f)], left = at(L.map(l => l.box[0]), .2), right = at(L.map(l => l.box[0] + l.box[2]), .8), h = at(L.map(l => l.box[3]), .5);
+    const at = (a, f) => a.sort((x, y) => x - y)[Math.floor((a.length - 1) * f)], h = at(L.map(l => l.box[3]), .5), cols = [[]];
+    L.forEach((l, i) => { if (i && l.box[1] < L[i - 1].box[1] - h) cols.push([]); cols[cols.length - 1].push(l); });   // back to the top of the page = the next column, with its own edges
+    const edge = new Map(); for (const c of cols) { const e = [at(c.map(l => l.box[0]), .2), at(c.map(l => l.box[0] + l.box[2]), .8)]; c.forEach(l => edge.set(l, e)); }
     let o = L[0].t;
     for (let i = 1; i < L.length; i++) {
-      const p = L[i - 1], l = L[i], t = l.t, fresh = p.box[0] + p.box[2] < right - (right - left) * .1 || l.box[0] > left + h;   // the line before is short, or this one is indented
+      const p = L[i - 1], l = L[i], t = l.t, [pl, pr] = edge.get(p), fresh = p.box[0] + p.box[2] < pr - (pr - pl) * .1 || l.box[0] > edge.get(l)[0] + h;   // the line before is short, or this one is indented
       if (/\p{L}[-\u2010\u00ad]$/u.test(o) && /^\p{Ll}/u.test(t)) o = o.slice(0, -1) + t; else o += (l.gap ? '\n\n' : fresh ? '\n' : ' ') + t;
     }
     return o;

@@ -2,6 +2,12 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-26 (58): Kitap: better Karakalpak Latin reading, pages with columns (no SQL)
+- New Latin model, trained for the first time on lines of a real printed book. On 4 of its pages kept aside for the test, 21 of 583 words are missed (before: 69).
+- Pages with two columns are read one column after the other. Before, the two columns were mixed and many words were lost. "Nusqa alıw" (Copy) carries a sentence on from one column to the next.
+- Cyrillic books read as well as before (11 test pages). Lines that bend near the spine are still the weak place: press the book flat.
+- **How to check**: open kegeyliqm.uz/kitap/, choose "Qaraqalpaqsha, latın", add a scan of a page with two columns. Test: `portal/tests/ui/check_kitap.py`.
+
 ## 2026-12-26 (57): Olympiad results are kept in the portal (SQL 210)
 - New portal page "Olympiads" (`portal/olympiads.html`, menu group Counselling): the list behind achievements/olympiads/ on the website. Add, change, delete and restore results; choose students from the school list (the class of that school year is worked out); see how the result will look on the website in 4 languages while typing.
 - Teachers send in results with the diploma, an administrator checks and accepts them. Nothing goes on the website before that. The menu, the Approvals page and one notice tell administrators that something is waiting.
