@@ -2,11 +2,18 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
-## 2026-12-26 (32): TopSayt.uz rating counter in the footer (no SQL)
+## 2026-12-26 (33): TopSayt.uz rating counter in the footer (no SQL)
 - The site was sent to the TopSayt.uz catalogue. Its small counter badge (88×33, the only size they offer) stands next to the LiveInternet one at the bottom of the public pages.
 - Not in the portal, not on the document check pages (verify/) and not on the absence form: the counter sends the full page address to TopSayt.
 - The "Website privacy" policy now says what this counter records. Code: `topsayt()` in `_src/build.py`. Their rules: never hide the badge.
 - **How to check**: open the home page and scroll to the very bottom: the TopSayt badge is there. Open verify/: it is not there.
+
+## 2026-12-26 (32): Milliy dástúr: documents on each student's page (SQL 200)
+- **New card "Hújjetler"** on a student's page: photo, passport or birth certificate, marks, IELTS/SAT, achievements, other. Press a line to open the file.
+- **"Hújjetler papkası"** (Oqıwshılar tab): choose the folder that has one folder per student. The page finds the student and the type of each file by itself, shows the list, and sends only after "Júklew". Choosing the same folder again doubles nothing. The photo also appears on the student's card.
+- Files live privately in Cloudflare R2; only administrators can open them, through a link that works for 10 minutes. Scans saved without compression are made smaller with no visible difference.
+- Passports are kept by the owner's decision, in this place only. Database: `portal/sql/200-milliy-docs.sql` (one new table, nothing old is changed).
+- **How to check**: Milliy dástúr → Oqıwshılar → a student → Hújjetler → "Fayl qosıw".
 
 ## 2026-12-26 (31): News post: EducationUSA, free advice on studying in the US (no SQL)
 - New post in 4 languages with its own picture: what EducationUSA is, a road of five steps with dates for grades 9, 10 and 11, a map and contacts of the four centres in Uzbekistan, how to begin from Kegeyli, a ready English letter, programmes, visa facts, questions.
