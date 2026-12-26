@@ -1,4 +1,4 @@
-/* School profile for universities (sql/214): counsellors and administrators. Rules and layout: schoolprofile-core.js (SPC), labels schoolprofile-i18n.js.
+/* School profile for universities (sql/214, 215): counsellors and administrators. Rules and layout: schoolprofile-core.js (SPC), labels schoolprofile-i18n.js.
    Reads: students, classes, teachers, student_exam_certificates, uni_applications, the journal of grade 11 (pj_*), data/timetable.json and
    data/profile-base.json (figures already published on the website, _src/profilebase.py). The texts typed here: localStorage `kq-spr-v1`.
    Saved versions keep texts AND numbers, so an old PDF can be made again: spr_desk() when sql/214 is run, before that localStorage `kq-spr-old`. */
@@ -51,22 +51,26 @@ const SPR = (() => {
       : o[0] === 'i' ? `<image href="${img(o[1])}" x="${f1(o[2])}" y="${f1(o[3])}" width="${f1(o[4])}" height="${f1(o[5])}" preserveAspectRatio="xMidYMid slice"/>`
       : `<text x="${f1(o[1])}" y="${f1(o[2])}" font-family="${FONT[o[4]][0]}" font-size="${f1(o[5])}" fill="${o[6]}" text-anchor="${a[o[7]]}">${esc(o[3])}</text>`).join('')}</svg><figcaption>${esc(t('spr_page', { n }))}</figcaption></figure>`;
   }
-  const now = () => old ? { F: old.data.F, M: old.data.M } : { F, M };
+  const now = () => old ? { F: old.data.F, M: old.data.M, code: old.code } : { F, M };
+  const opts = (v) => ({ measure, code: v.code, qr: QR.matrix, ghost: !v.code });
   function paint() {
-    const v = now(); R = SPC.layout(v.M, v.F, { measure }); $('sprP').innerHTML = R.pages.map((p, i) => svg(p, i + 1)).join('');
+    const v = now(); R = SPC.layout(v.M, v.F, opts(v)); $('sprP').innerHTML = R.pages.map((p, i) => svg(p, i + 1)).join('');
     $('sprL').hidden = !R.over; document.querySelectorAll('[data-size]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.size === v.F.size))); if (!old) check();
   }
   const soon = () => { clearTimeout(timer); timer = setTimeout(() => { store(KEY, F); paint(); }, 180); };
 
-  async function pdf() {
-    const b = $('sprPdf'), was = b.innerHTML; b.disabled = true; b.textContent = t('spr_making');
+  // the PDF of a saved version carries its QR code; plain = a draft without a code, nothing is saved
+  async function pdf(b, plain) {
+    const was = b.innerHTML; b.disabled = true; b.textContent = t('spr_making');
     try {
-      const v = now(), [lib, fk, ...bin] = await Promise.all([import(PDFLIB), import(FONTKIT), ...['r', 'b', 'c'].map(k => get(FONT[k][1]).then(r => r.arrayBuffer())), ...['logo', 'photo'].map(k => get(IMG[k]).then(r => r.arrayBuffer()))]);
+      const v = now(); if (!old && !plain && !/^20\d\d[–-]20\d\d$/.test(F.year)) throw new Error(t('spr_year_bad'));
+      if (!old && !plain) v.code = await save();
+      const [lib, fk, ...bin] = await Promise.all([import(PDFLIB), import(FONTKIT), ...['r', 'b', 'c'].map(k => get(FONT[k][1]).then(r => r.arrayBuffer())), ...['logo', 'photo'].map(k => get(IMG[k]).then(r => r.arrayBuffer()))]);
       const doc = await lib.PDFDocument.create(); doc.registerFontkit(fk.default || fk); const E = {};
       for (const [i, k] of ['r', 'b', 'c'].entries()) E[k] = await doc.embedFont(bin[i], { subset: true, features: { liga: false, kern: false } });
       const I = { logo: await doc.embedPng(bin[3]), photo: await doc.embedJpg(bin[4]) }, col = (h) => lib.rgb(...[1, 3, 5].map(i => parseInt(h.substr(i, 2), 16) / 255));
       doc.setTitle(`School Profile ${v.F.year} · Kegeyli District Specialized School`, { showInWindowTitleBar: true }); doc.setAuthor('Kegeyli District Specialized School'); doc.setLanguage('en'); doc.setCreator('Kegeyli QM portal');
-      SPC.layout(v.M, v.F, { measure }).pages.forEach(p => {
+      SPC.layout(v.M, v.F, { ...opts(v), ghost: false }).pages.forEach(p => {
         const pg = doc.addPage([p.w, p.h]);
         p.ops.forEach(o => {
           if (o[0] === 'r') pg.drawRectangle({ x: o[1], y: p.h - o[2] - o[4], width: o[3], height: o[4], color: col(o[5]) });
@@ -74,7 +78,7 @@ const SPR = (() => {
           else { const w = o[7] === 'l' ? 0 : E[o[4]].widthOfTextAtSize(o[3], o[5]); pg.drawText(o[3], { x: o[1] - (o[7] === 'r' ? w : w / 2 * (o[7] === 'c')), y: p.h - o[2], size: o[5], font: E[o[4]], color: col(o[6]) }); }
         });
       });
-      const u = URL.createObjectURL(new Blob([await doc.save()], { type: 'application/pdf' })), a = document.createElement('a'); a.href = u; a.download = `kegeyli-school-profile-${v.F.year.replace(/[^\d]+/g, '-')}${v.F.size === 'Letter' ? '-letter' : ''}.pdf`; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 30000); toast(t('spr_done'));
+      const u = URL.createObjectURL(new Blob([await doc.save()], { type: 'application/pdf' })), a = document.createElement('a'); a.href = u; a.download = `kegeyli-school-profile-${v.F.year.replace(/[^\d]+/g, '-')}${v.F.size === 'Letter' ? '-letter' : ''}${v.code ? '' : '-draft'}.pdf`; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 30000); toast(v.code ? t('spr_done_qr', { c: v.code.replace(/(.{4})(?=.)/g, '$1-') }) : t('spr_done'));
     } catch (e) { console.error(e); toast(niceError(e), 'err'); }
     b.disabled = false; b.innerHTML = was;
   }
@@ -93,10 +97,10 @@ const SPR = (() => {
     const y0 = +String(F.year).slice(0, 4), list = SPC.gradYears(M, F); if (y0 && !list.some(g => g.y === y0)) list.push({ y: y0, n: '', uni: '', col: '' });
     return `<p>${esc(t('spr_grads_p'))}</p><table class="spr-gt no-cards"><thead><tr>${['y', 'n', 'uni', 'col'].map(k => `<th>${esc(t('spr_t_' + k))}</th>`).join('')}</tr></thead><tbody>${list.map(g => `<tr><td>${g.y}</td>${['n', 'uni', 'col'].map(k => `<td><input inputmode="numeric" maxlength="3" data-g="${g.y}|${k}" value="${esc(g[k])}" aria-label="${g.y}, ${esc(t('spr_t_' + k))}"></td>`).join('')}</tr>`).join('')}</tbody></table>`;
   }
-  const verList = () => `${DB ? '' : `<p>${esc(t('spr_local'))}</p>`}${VERS.length ? `<ul class="spr-v">${VERS.map(v => `<li><span><b>${esc(v.year)}</b><small>${esc(fmtDate(v.at))}${v.by ? ' · ' + esc(v.by) : ''}</small></span><button type="button" class="btn ghost sm" data-v="${esc(v.id)}">${esc(t('spr_v_open'))}</button></li>`).join('')}</ul>` : `<p>${esc(t('spr_v_none'))}</p>`}`;
+  const verList = () => `${DB ? '' : `<p>${esc(t('spr_local'))}</p>`}${VERS.length ? `<ul class="spr-v">${VERS.map(v => `<li><span><b>${esc(v.year)}</b><small>${esc(fmtDate(v.at))}${v.by ? ' · ' + esc(v.by) : ''}${v.code ? `<br>${esc(v.code.replace(/(.{4})(?=.)/g, '$1-'))}` : ''}</small></span><button type="button" class="btn ghost sm" data-v="${esc(v.id)}">${esc(t('spr_v_open'))}</button></li>`).join('')}</ul>` : `<p>${esc(t('spr_v_none'))}</p>`}`;
   function draw() {
     const on = $('view').querySelector('.spr')?.dataset.on || 'edit';
-    $('go').hidden = false; $('go').innerHTML = `${old ? '' : `<button type="button" class="btn ghost" data-a="save">${icon('check', 17)} ${esc(t('spr_save'))}</button>`}<button type="button" class="btn" id="sprPdf" data-a="pdf">${icon('download', 17)} ${esc(t('spr_pdf'))}</button>`;
+    $('go').hidden = false; $('go').innerHTML = `${old ? '' : `<button type="button" class="btn ghost" data-a="draft">${icon('file', 17)} ${esc(t('spr_draft'))}</button>`}<button type="button" class="btn" id="sprPdf" data-a="pdf">${icon('download', 17)} ${esc(t('spr_pdf'))}</button>`;
     const side = old ? `<div class="card spr-old">${esc(t('spr_v_old', { d: fmtDate(old.at) }))}<button type="button" class="btn sm" data-a="back">${esc(t('spr_v_back'))}</button></div>`
       : `<section class="card spr-chk" id="sprC"></section>
         ${sec('code', 'spr_g_code', `<div class="spr-2">${inp('ceeb', 'inputmode="numeric" maxlength="6" placeholder="123456"')}${inp('year', 'maxlength="9"')}</div>${inp('ceeb_note', 'maxlength="40"')}<div class="spr-2">${inp('counselor', 'maxlength="60"')}${inp('counselor_role', 'maxlength="40"')}</div>${inp('director', 'maxlength="60"')}<div class="spr-2">${inp('email', 'type="email" maxlength="60"')}${inp('phone', 'maxlength="24"')}</div>${inp('address', 'maxlength="140"')}`, true)}
@@ -109,9 +113,9 @@ const SPR = (() => {
   }
   async function save() {
     const data = { F, M };
-    if (DB) { const { data: r, error } = await sb.rpc('spr_desk', { action: 'save', req: { year: F.year, data } }); if (error) return toast(niceError(error), 'err'); VERS = r.items; }
+    if (DB) { const { data: r, error } = await sb.rpc('spr_desk', { action: 'save', req: { year: F.year, data } }); if (error) throw error; VERS = r.items; $('sprV').innerHTML = verList(); return r.code || null; }
     else { VERS = [{ id: 'L' + Date.now(), year: F.year, at: new Date().toISOString(), by: ME.profile.full_name || '', data: JSON.parse(JSON.stringify(data)) }, ...VERS].slice(0, 12); store(OLD, VERS); }
-    $('sprV').innerHTML = verList(); $('s-v').open = true; toast(t('spr_saved'));
+    $('sprV').innerHTML = verList(); return null;
   }
   async function open(id) {
     let v = VERS.find(x => String(x.id) === id); if (!v) return;
@@ -120,7 +124,7 @@ const SPR = (() => {
   }
   document.addEventListener('click', async (e) => {
     const b = e.target.closest('button'); if (!b || !F) return; const d = b.dataset;
-    if (d.a === 'pdf') return pdf(); if (d.a === 'save') return save(); if (d.a === 'back') { old = null; return draw(); } if (d.v) return open(d.v);
+    if (d.a === 'pdf') return pdf(b); if (d.a === 'draft') return pdf(b, true); if (d.a === 'back') { old = null; return draw(); } if (d.v) return open(d.v);
     if (d.a === 'reset') { if (await ask(t('spr_reset_q'), { danger: true, ok: t('spr_reset') })) { const x = SPC.defaults(BASE); TEXTS.forEach(k => { F[k] = x[k]; }); store(KEY, F); draw(); $('s-text').open = true; } return; }
     if (d.size) { if (old) old = { ...old, data: { ...old.data, F: { ...old.data.F, size: d.size } } }; else { F.size = d.size; store(KEY, F); } return paint(); }
     if (b.closest('.spr-mob')) { const box = b.closest('.spr'); box.dataset.on = d.on; box.querySelectorAll('.spr-mob button').forEach(x => x.setAttribute('aria-pressed', String(x === b))); return; }

@@ -28,6 +28,8 @@ ok(by({ ...F, year: '2027–2028' }).gradmiss.y === 2027, 'next year asks for th
 ok(by({ ...F, year: '2027–2028', grads: { 2027: { n: 30, uni: 20, col: 1 } } }).grads.y === 2027, 'typed graduates count'); ok(by({ ...F, grads: { 2026: { uni: 13 } } }).gradsum, 'more continued than graduated: said');
 const measure = (s, f, z) => String(s).length * z * 0.5;
 for (const size of ['A4', 'Letter']) { const r = S.layout(M, { ...F, size }, { measure }); ok(r.pages.length === 2 && r.over === 0 && r.pages.every(p => p.ops.every(o => o[1] === 'photo' || o[1] === 'logo' || (o[1] >= -1 && o[2] >= -1 && o[2] <= p.h && o[1] <= p.w && o.every(v => typeof v !== 'number' || isFinite(v))))), size + ': two pages, everything on the paper'); }
+const qr = S.layout(M, F, { measure, code: 'K7QM2XPA94HT', qr: (u) => { assert(u.endsWith('/en/verify/profile/?c=K7QM2XPA94HT')); return [[true, false], [true, true]]; } });
+ok(qr.over === 0 && JSON.stringify(qr.pages[0]).includes('K7QM-2XPA-94HT') && !JSON.stringify(S.layout(M, F, { measure })).includes('Scan to check'), 'QR code only for a saved version');
 ok(S.layout(M, { ...F, about: 'word '.repeat(900) }, { measure }).over > 0, 'too much text: said');
 const words = (m, f) => S.layout(m, f, { measure }).pages.flatMap(p => p.ops.filter(o => o[0] === 't').map(o => o[3])).join(' ');
 ok(!/undefined|NaN|null/.test(words(M, F)), 'no broken words'); ok(!/Olympiads/.test(words(M, { ...F, off: { olymp: true } })), 'a part can be switched off');

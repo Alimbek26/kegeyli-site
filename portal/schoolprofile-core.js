@@ -202,9 +202,15 @@ var SPC = (function () {
       jr.forEach(function (q, i) { var cx = X + (i < half ? 0 : cw + 24), yy = jt + (i % half) * bh * 1.36, nw = cw * 0.38, nm = q[0].replace(' and literature', ''); txt(cx, yy + bh * 0.76, nm, 'r', fit(nm, 'r', 7.8 * S, nw - 4), C.ink); stripe(cx + nw, yy, cw - nw, bh, q.slice(1), [C.b5, C.b4, C.b3, C.b2]); });
       y = jt + half * bh * 1.36 + 7 * S; legend(X, y, [['5', C.b5], ['4', C.b4], ['3', C.b3], ['2', C.b2]], small); txt(X + 92 * S, y, 'Number of students by grade, ' + F.year + ' to date; journal averages (10-point) converted to the 5-point scale.', 'r', fit('Number of students by grade, ' + F.year + ' to date; journal averages (10-point) converted to the 5-point scale.', 'r', small, IW - 92 * S), C.soft); y += 5 * S;
     }
-    var y1 = y, cy = FOOT - 42; rect(X, cy, 2.4, 28, C.gold); txt(X + 10, cy + 10, 'Contact for universities', 'c', 11, C.teal); txt(X + 10, cy + 23, F.counselor + (F.counselor_role ? ', ' + F.counselor_role : ''), 'b', 8.6, C.ink);
-    var cn = measure(F.counselor + (F.counselor_role ? ', ' + F.counselor_role : ''), 'b', 8.6); txt(X + 10 + cn + 8, cy + 23, [F.email, F.phone].filter(Boolean).join('  ·  '), 'r', 8.4, C.ink); if (F.director) { txt(W - X, cy + 23, 'Director: ' + F.director, 'r', 8.4, C.ink, 'r'); }
-    sizeCheck(y1 + 8 + 28); foot(1);
+    // contact and, for a saved version, the QR code of its public check (o.code, o.qr = QR.matrix); o.ghost = its place in the preview
+    var y1 = y, cy = FOOT - 60, Q = 52, qx = W - X - Q, who = F.counselor + (F.counselor_role ? ', ' + F.counselor_role : ''); rect(X, cy, 2.4, 50, C.gold); txt(X + 10, cy + 10, 'Contact for universities', 'c', 11, C.teal); txt(X + 10, cy + 23, who, 'b', 8.6, C.ink);
+    txt(X + 10, cy + 35, [F.email, F.phone, F.web].filter(Boolean).join('  ·  '), 'r', 8.4, C.ink); if (F.director) txt(X + 10, cy + 47, 'Director: ' + F.director, 'r', 8.4, C.ink);
+    if (o.code && o.qr) {
+      var mx = o.qr('https://kegeyliqm.uz/en/verify/profile/?c=' + o.code, 'M'), u = Q / mx.length;
+      mx.forEach(function (row, r) { for (var c = 0; c < row.length; c++) { if (!row[c]) continue; var n = c; while (n < row.length && row[n]) n++; rect(qx + c * u, cy - 1 + r * u, (n - c) * u, u + 0.03, C.ink); c = n; } });
+      txt(qx - 10, cy + 20, 'Scan to check this profile', 'b', 8.2, C.ink, 'r'); txt(qx - 10, cy + 31, 'or type the code at kegeyliqm.uz/en/verify', 'r', 7.2, C.soft, 'r'); txt(qx - 10, cy + 43, o.code.replace(/(.{4})(?=.)/g, '$1-'), 'b', 8.6, C.teal, 'r');
+    } else if (o.ghost) { rect(qx, cy - 1, Q, Q, C.pale); txt(qx + Q / 2, cy + 28, 'QR', 'b', 13, C.b4, 'c'); }
+    sizeCheck(y1 + 8 + 46); foot(1);
 
     /* ----- page 2 ----- */
     page(); rect(0, 0, W, 30, C.deep); rect(0, 30, W, 2.4, C.gold); txt(X, 19.5, 'Kegeyli District Specialized School', 'c', 12, C.white); txt(W - X, 19.5, 'Results and destinations', 'r', 8.6, C.mist, 'r'); y = 32 + 9 * S;

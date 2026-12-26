@@ -2,6 +2,13 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-27 (3): QR code on the School Profile PDF (SQL 215)
+- "PDF júklew" on the page "Mektep profili" now saves the version by itself and puts a QR code and a 12-character code on page 1. Downloading the same profile again gives the same code. "Qaralama" makes a PDF without a code and saves nothing.
+- The QR code opens the new page verify/profile/ in English: issued by the school, school year, date, counsellor, students, classes, grade 11, SAT and IELTS, and a note when a newer version exists. No student and no name of the person who pressed the button.
+- The box "Check another document" on verify/ knows this code too.
+- To switch on: run `portal/sql/215-school-profile-qr.sql` before publishing.
+- **How to check**: download the PDF, scan the code with a phone, compare the figures. Tests: `portal/tests/rls/215-school-profile-qr.sql`, `check_schoolprofile.py`, `check_profile_verify_site.py` (needs a build).
+
 ## 2026-12-27 (2): School profile for universities is made in the portal (SQL 214)
 - New portal page "Mektep profili" (`schoolprofile.html`, menu group Counselling & universities; administrators and counsellors): a two-page English PDF for universities, in A4 or US Letter, with a live preview.
 - Filled in by itself: students, classes and teachers; lessons a week in grades 9–11 from the timetable; grade 11 grades from the journal; SAT, IELTS and national certificates (best result of each person); graduates, destinations, offers, ChSB and olympiads as published on the website. Totals only, never a student's name.
