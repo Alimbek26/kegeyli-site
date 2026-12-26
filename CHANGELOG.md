@@ -2,6 +2,11 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-26 (61): Kitap turns Cyrillic text into Latin (no SQL)
+- A Cyrillic Karakalpak book has two buttons above the text, Cyrillic and Latin. In Latin, "Copy", "Copy all the text", Word and the text file are Latin too. Corrections are made in Cyrillic; the searchable PDF and the lines sent for training stay Cyrillic.
+- The letters follow the spelling rules of 2016, checked against the school spelling dictionary (2017). Old spellings of words are not changed. The program is `files/kitap/latin.js`.
+- **How to check**: kegeyliqm.uz/kitap, open a Cyrillic page, press "Latın", then "Nusqa alıw" and paste. `node portal/tests/unit/kitap_latin_test.js`, `python3 portal/tests/ui/check_kitap.py`.
+
 ## 2026-12-26 (60): News post about Kitap (no SQL)
 - A long post in 4 languages: what Kitap is, five ways a teacher can use it, the steps, tips for a good photo, how well it reads, how it was made and what it can't do yet. Pictures are real screenshots with an invented text.
 - It does not say that Kitap is the first or the only Karakalpak reader: other developers have published models (checked on 26 December 2026).

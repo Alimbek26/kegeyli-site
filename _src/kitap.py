@@ -32,6 +32,7 @@ P = {
  "shelf": L("Usı qurılmadaǵı kitaplarıńız", "Your books on this device", "Shu qurilmadagi kitoblaringiz", "Ваши книги на этом устройстве"),
  "back": L("Kitaplar", "Books", "Kitoblar", "Книги"), "save": L("Saqlaw", "Save", "Saqlash", "Сохранить"),
  "next": L("Keyingi gúmanlı sóz", "Next doubtful word", "Keyingi shubhali so‘z", "К сомнительному слову"),
+ "abc": L("Teksttiń jazıwı", "Letters of the text", "Matn yozuvi", "Письменность текста"), "cy": L("Kirill", "Cyrillic", "Kirill", "Кириллица"), "la": L("Latın", "Latin", "Lotin", "Латиница"),
  "copy": L("Nusqa alıw", "Copy page", "Nusxa olish", "Копировать"),
  "tt": L("Tekst", "Text", "Matn", "Текст"), "tp": L("Bet", "Page", "Bet", "Страница"),
  "name": L("Kitaptıń atı", "Book title", "Kitob nomi", "Название книги"), "zi": L("Úlkeytiw", "Larger", "Kattalashtirish", "Крупнее"), "zo": L("Kishireytiw", "Smaller", "Kichraytirish", "Мельче"),
@@ -45,6 +46,11 @@ KINDS = [("copy", L("Barlıq teksttiń nusqasın alıw", "Copy all the text", "B
          ("pdf", L("Izlew múmkin bolǵan PDF", "Searchable PDF", "Qidiriladigan PDF", "PDF с поиском"), L("Tekstin izlewge hám kóshiriwge boladı", "The scan, with text you can search and copy", "Matnini qidirish va nusxalash mumkin", "Скан, текст которого можно искать и копировать")),
          ("share", L("Kitapqa járdem beriw", "Help Kitap read better", "Kitapga yordam berish", "Помочь Kitap читать лучше"), L("Tekserilgen betlerdegi qatarlardı jiberiw, xızmetkerler ushın", "Send lines from checked pages, for school staff", "Tekshirilgan betlardagi qatorlarni yuborish, xodimlar uchun", "Отправить строки с проверенных страниц, для сотрудников"))]
 INFO = [
+ (L("Kirillden latınǵa", "From Cyrillic to Latin", "Kirilldan lotinga", "С кириллицы на латиницу"),
+  L("Kirillshe kitap oqılǵannan keyin teksttiń ústindegi «Latın» túymesin basıń. Háripler 2016-jılǵı imla qaǵıydası boyınsha almastırıladı. Eski kitaptaǵı sózlerdiń jazılıwı ózgermeydi, sonlıqtan aldın qátelerdi dúzetiń.",
+    "When a Cyrillic book has been read, press Latin above the text. The letters are changed by the spelling rules of 2016. Old spellings of words stay as they are in the book, so correct the mistakes first.",
+    "Kirillcha kitob o‘qilgach, matn ustidagi «Lotin» tugmasini bosing. Harflar 2016-yilgi imlo qoidasi bo‘yicha almashtiriladi. Eski kitobdagi so‘zlarning yozilishi o‘zgarmaydi, shuning uchun avval xatolarni tuzating.",
+    "Когда книга на кириллице прочитана, нажмите «Латиница» над текстом. Буквы заменяются по правилам правописания 2016 года. Старое написание слов остаётся как в книге, поэтому сначала исправьте ошибки.")),
  (L("Qanshelli durıs oqıydı", "How well it reads", "Qanchalik to‘g‘ri o‘qiydi", "Насколько точно читает"),
   L("Jańa kitaplarda 100 sózden shama menen 1 i, eski kitaplarda 9 ına shekem qáte oqıladı. Ásirese қ, ң, ҳ háriplerin tekseriń. Qızıl sızıq gúmanlı sózlerdi kórsetedi, biraq qátelerdiń bárin tappaydı.",
     "In newer books about 1 word in 100 is wrong, in old ones up to 9. Check қ, ң and ҳ most of all. The red line marks doubtful words, but it does not find every mistake.",
@@ -85,6 +91,7 @@ T = {
  "ln": L("{n}-qatar", "Line {n}", "{n}-qator", "Строка {n}"),
  "left": L("Bul bette {n} gúmanlı sóz bar", "Doubtful words on this page: {n}", "Bu betda {n} ta shubhali so‘z bor", "Сомнительных слов на странице: {n}"), "left0": L("Bul bette gúmanlı sóz joq", "No doubtful words on this page", "Bu betda shubhali so‘z yo‘q", "На странице нет сомнительных слов"),
  "blur": L("Bul bettiń kóp jeri anıq emes. Qayta skanerlew dúzetkennen tezirek.", "Most of this page is unclear. Scanning it again is quicker than correcting it.", "Bu betning ko‘p joyi aniq emas. Qayta skanerlash tuzatishdan tezroq.", "Большая часть страницы неразборчива. Её быстрее отсканировать заново, чем править."),
+ "lat": L("Tekst latın jazıwında: nusqa hám fayllar da latınsha boladı. Dúzetiw ushın «Kirill» túymesin basıń.", "Shown in Latin: copies and saved text will be Latin too. To correct a word, press Cyrillic.", "Matn lotin yozuvida: nusxa va fayllar ham lotincha bo‘ladi. Tuzatish uchun «Kirill» tugmasini bosing.", "Текст показан латиницей: копия и файлы тоже будут на латинице. Чтобы исправить слово, нажмите «Кириллица»."),
  "check": L("Bet tekserildi", "Page is checked", "Bet tekshirildi", "Страница проверена"), "checked": L("Tekserildi", "Checked", "Tekshirildi", "Проверено"),
  "saved": L("Júklep alındı: {f}", "Downloaded: {f}", "Yuklab olindi: {f}", "Скачано: {f}"), "making": L("Tayarlanbaqta…", "Preparing…", "Tayyorlanmoqda…", "Готовлю…"),
  "cq": L("Súwret qayta bólinsin be?", "Cut this photo again?", "Surat qayta bo‘linsinmi?", "Разделить снимок заново?"), "cb": L("Qayta bóliw", "Cut again", "Qayta bo‘lish", "Разделить"),
@@ -118,9 +125,9 @@ def body(i, up, sb, portal):
             f'<div class="kt-menu"><button type="button" class="kt-btn w" id="ktSave" aria-expanded="false" aria-controls="ktKinds">{t("save")}</button><div id="ktKinds" hidden>{kinds}</div></div></div>'
             f'<div id="ktStrip" class="kt-strip"></div><div class="kt-tabs"><button type="button" id="ktTabT" aria-pressed="true">{t("tt")}</button><button type="button" id="ktTabP" aria-pressed="false">{t("tp")}</button></div>'
             f'<div class="kt-mid"><div id="ktScan" class="kt-scan"><div id="ktSheet" class="kt-sheet"><img id="ktPic" alt=""><div id="ktHl" class="kt-hl" hidden></div></div></div><select id="ktTwo" class="kt-two" aria-label="{t("many")}" hidden><option value="1">{t("one")}</option><option value="2">{t("two")}</option></select><div class="kt-zoom"><button type="button" id="ktZo" aria-label="{t("zo")}">−</button><button type="button" id="ktZi" aria-label="{t("zi")}">+</button></div></div>'
-            f'<div class="kt-text"><div id="ktLines" class="kt-lines"></div><div class="kt-foot"><p id="ktLeft"></p><button type="button" class="kt-btn quiet" id="ktCopy">{t("copy")}</button><button type="button" class="kt-btn quiet" id="ktNext">{t("next")}</button><button type="button" class="kt-btn" id="ktCheck"></button></div></div></div>'
+            f'<div class="kt-text"><div id="ktAbc" class="kt-abc" role="group" aria-label="{t("abc")}" hidden><button type="button" id="ktCy" aria-pressed="true">{t("cy")}</button><button type="button" id="ktLa" aria-pressed="false">{t("la")}</button></div><div id="ktLines" class="kt-lines"></div><div class="kt-foot"><p id="ktLeft"></p><button type="button" class="kt-btn quiet" id="ktCopy">{t("copy")}</button><button type="button" class="kt-btn quiet" id="ktNext">{t("next")}</button><button type="button" class="kt-btn" id="ktCheck"></button></div></div></div>'
             f'<div id="ktToast" class="kt-toast" role="status" hidden></div><dialog id="ktAsk" class="kt-ask"><h2></h2><p></p><label><input type="checkbox" id="ktTick"><span></span></label><div><button type="button" class="kt-btn quiet" id="ktNo">{t("no")}</button><button type="button" class="kt-btn" id="ktYes"></button></div></dialog></div>'
-            f'<script id="kt-data" type="application/json">{data}</script><script src="/files/kitap/app.js?v={VER}" defer></script>')
+            f'<script id="kt-data" type="application/json">{data}</script><script src="/files/kitap/latin.js?v={VER}" defer></script><script src="/files/kitap/app.js?v={VER}" defer></script>')
 
 
 CSS = """<style>
@@ -172,7 +179,9 @@ CSS = """<style>
 .kt-hl{position:absolute;border:2px solid #a3202c;border-radius:3px;pointer-events:none}
 .kt-zoom{position:absolute;top:12px;right:22px;display:flex;background:var(--card);border-radius:4px;box-shadow:0 1px 5px #0004}.kt-zoom button{width:44px;height:40px;font-size:20px;line-height:1}
 .kt-two{position:absolute;top:12px;left:14px;height:40px;max-width:calc(100% - 150px);padding:0 8px;font:inherit;font-size:15px;color:var(--ink);background:var(--card);border:0;border-radius:4px;box-shadow:0 1px 5px #0004}
-.kt-text{background:var(--card);display:grid;grid-template-rows:minmax(0,1fr) auto}
+.kt-text{background:var(--card);display:grid;grid-template:auto minmax(0,1fr) auto/minmax(0,1fr)}.kt-text>.kt-lines{grid-row:2}.kt-text>.kt-foot{grid-row:3}
+.kt-abc{display:flex;gap:4px;padding:6px 18px 0 30px;border-bottom:1px solid var(--line)}.kt-read .kt-abc button{padding:8px 12px 7px;min-height:42px;color:var(--soft);border-bottom:3px solid transparent;border-radius:0;font-size:15.5px}.kt-read .kt-abc button:hover{color:var(--teal)}.kt-read .kt-abc [aria-pressed=true]{color:var(--ink);border-color:var(--red);font-weight:600}
+.kt-read.lat .kt-t{cursor:default}
 .kt-lines{overflow-y:auto;padding:24px 30px 60px 36px;font:19px/1.5 var(--kt-serif)}
 .kt-ln{border-left:3px solid transparent;margin-left:-17px;padding-left:14px}.kt-ln.gap{margin-top:1.05em}.kt-t{outline:0;padding:1px 0;min-height:1.5em;cursor:text;overflow-wrap:anywhere}
 .kt-crop{height:0;background-repeat:no-repeat;background-color:#fff;transition:height .14s}
@@ -185,7 +194,7 @@ CSS = """<style>
 @media(max-width:900px){.kt-read{grid-template:auto auto auto minmax(0,1fr)/minmax(0,1fr)}.kt-bar{flex-wrap:wrap;gap:4px 8px;padding:6px 10px}#ktProg{order:5;flex:1 1 44%;font-size:14px;min-height:40px}.kt-meter{width:auto;max-width:90px;flex:1}.kt-read .kt-pause{order:6;font-size:14px;padding:6px 9px}.kt-bar select{order:6;flex:0 1 auto;max-width:44%;font-size:14px}
 .kt-strip{display:flex;overflow:auto hidden;padding:8px 8px 4px;gap:8px}.kt-strip button{width:46px;flex:none;margin:0;font-size:12px}.kt-th{height:58px}.kt-strip .ok .kt-th::after{font-size:11px;line-height:16px;width:16px}
 .kt-tabs{display:flex;background:var(--card);border-bottom:1px solid var(--line)}.kt-tabs button{flex:1;padding:11px;border-radius:0;border-bottom:3px solid transparent}.kt-tabs [aria-pressed=true]{border-color:var(--red);font-weight:600}
-.kt-mid,.kt-text{grid-area:4/1}.kt-read:not(.pic) .kt-mid,.kt-read.pic .kt-text{visibility:hidden}.kt-lines{padding:16px 14px 40px 26px;font-size:18px}.kt-foot{padding:8px 10px;gap:8px}.kt-foot p{flex:1 1 100%}.kt-read .kt-foot .kt-btn{flex:1 1 0;min-width:min-content;padding:6px 6px;font-size:14.5px;line-height:1.25}}
+.kt-mid,.kt-text{grid-area:4/1}.kt-read:not(.pic) .kt-mid,.kt-read.pic .kt-text{visibility:hidden}.kt-lines{padding:16px 14px 40px 26px;font-size:18px}.kt-abc{padding:2px 10px 0 14px}.kt-foot{padding:8px 10px;gap:8px}.kt-foot p{flex:1 1 100%}.kt-read .kt-foot .kt-btn{flex:1 1 0;min-width:min-content;padding:6px 6px;font-size:14.5px;line-height:1.25}}
 @media(max-width:760px){.kt-drop{grid-template-columns:1fr}.kt-leaf.l{border-width:1px 1px 0;border-radius:6px 6px 0 0;background:var(--kt-sheet)}.kt-leaf.r{border-width:1px 1px 0;border-radius:0;background:var(--kt-sheet)}.kt-drop.over .kt-leaf{transform:none;background:var(--kt-wash)}}
 @media(prefers-reduced-motion:reduce){.kt-leaf,.kt-crop{transition:none}}
 </style>"""

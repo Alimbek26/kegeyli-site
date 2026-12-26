@@ -58,6 +58,18 @@ with sync_playwright() as p:
         g.click("#ktSave")
         with g.expect_download() as dl: g.click(f"#ktKinds [data-k={k}]")
         q = tmp + "/o." + k; dl.value.save_as(q); ok(os.path.getsize(q) > 100 and (k != "txt" or "Сынақ" in open(q, encoding="utf-8").read()), "saves " + k)
+    # the same book in Latin letters
+    LA = ["Tańda quslar sayraydı. Sınaq", "Oqıwshılar jańa sabaqtı túsindi.", "Kól boyında samal esedi."]; g.click("#ktStrip button:nth-child(2)"); g.wait_for_timeout(300); cy = g.locator(".kt-t").all_inner_texts(); shot and g.screenshot(path=shot + "/cyr.png")
+    g.click("#ktLa"); g.wait_for_timeout(500); la = g.locator(".kt-t").all_inner_texts(); ok([x.replace(" Sınaq", "") for x in la] == [x.replace(" Sınaq", "") for x in LA], f"Latin shows the page in Latin letters {la}"); shot and g.screenshot(path=shot + "/lat.png")
+    g.locator(".kt-t").first.click(); g.keyboard.type("zz"); g.wait_for_timeout(900); ok(g.locator(".kt-t").all_inner_texts() == la and g.locator(".kt-ln.cur .kt-crop").bounding_box()["height"] > 15 and g.is_hidden("#ktNext"), "Latin text is not typed into, the strip of the scan still opens")
+    g.click("#ktCopy"); g.wait_for_timeout(400); ok("sayraydı" in clip() and "сайрайды" not in clip(), "Copy page gives Latin")
+    g.click("#ktSave"); g.click("#ktKinds [data-k=copy]"); g.wait_for_timeout(600); ok("Mektep baǵında" in clip() and not any("а" <= x <= "я" for x in clip().lower()), "Copy all the text gives Latin")
+    for k in ("txt", "docx"):
+        g.click("#ktSave")
+        with g.expect_download() as dl: g.click(f"#ktKinds [data-k={k}]")
+        q = tmp + "/l." + k; dl.value.save_as(q); x = open(q, encoding="utf-8").read() if k == "txt" else __import__("zipfile").ZipFile(q).read("word/document.xml").decode(); ok("latin" in dl.value.suggested_filename and "sayraydı" in x and "сайрайды" not in x, "saves Latin " + k)
+    g.reload(); g.wait_for_timeout(900); g.click(".kt-go"); g.wait_for_timeout(700); ok(g.locator(".kt-t").first.inner_text() == la[0], "the choice is kept after a reload")
+    g.click("#ktCy"); g.wait_for_timeout(500); ok(g.locator(".kt-t").all_inner_texts() == cy and g.is_visible("#ktNext"), "Cyrillic comes back unchanged"); g.click("#ktLa"); g.wait_for_timeout(400)
     g.click("#ktSave"); g.click("#ktKinds [data-k=share]"); g.wait_for_timeout(400); ok("Sign in" in g.inner_text("#ktToast") and not sent, "a visitor cannot send lines")
     g.evaluate("localStorage.setItem('sb-' + JSON.parse(document.getElementById('kt-data').textContent).sb[0].split('//')[1].split('.')[0] + '-auth-token', JSON.stringify({access_token:'x',refresh_token:'y',expires_at:9999999999}))")
     g.click("#ktSave"); g.click("#ktKinds [data-k=share]"); g.wait_for_timeout(400); ok(g.is_disabled("#ktYes"), "nothing is sent before the promise is ticked"); g.check("#ktTick"); g.click("#ktYes"); g.wait_for_timeout(1000)
@@ -72,7 +84,7 @@ with sync_playwright() as p:
     two.save(tmp + "/cols.jpg", quality=90); g.check("#ktLangs input[value=kaa]"); g.set_input_files("#ktFile", tmp + "/cols.jpg"); g.wait_for_function(READ, timeout=120000); g.wait_for_timeout(500)
     got = g.locator(".kt-t").all_inner_texts(); ok(got == CL + CR, f"two columns are read one after the other {got}"); shot and g.screenshot(path=shot + "/cols.png")
     F2 = [["Birinshi baǵana usı jerden baslanadı da", 100, 100], ["tómende dawam etedi hám ekinshi baǵa-", 100, 160], ["naǵa ótip ketedi. Ol da tap usınday bo-", 1000, 100], ["lıp dawam etedi.", 1000, 160]]
-    ok(g.evaluate("F => KTX.flow(F.map(([t, x, y], i) => ({ t, box: [x, y, i === 3 ? 300 : 800, 40] })))", F2) == "Birinshi baǵana usı jerden baslanadı da tómende dawam etedi hám ekinshi baǵanaǵa ótip ketedi. Ol da tap usınday bolıp dawam etedi.", "copied text runs on from one column to the next")
+    ok(g.is_hidden("#ktAbc"), "a Latin book has no letter switch"); ok(g.evaluate("F => KTX.flow(F.map(([t, x, y], i) => ({ t, box: [x, y, i === 3 ? 300 : 800, 40] })))", F2) == "Birinshi baǵana usı jerden baslanadı da tómende dawam etedi hám ekinshi baǵanaǵa ótip ketedi. Ol da tap usınday bolıp dawam etedi.", "copied text runs on from one column to the next")
     g.go_back(); g.wait_for_timeout(500); g.click(".kt-link"); g.click("#ktYes"); g.wait_for_timeout(600); g.check("#ktLangs input[value=kaa_cyrl]")
     # a wide photo of ONE page is cut in two by mistake; the page after it holds a correction that must survive
     W = ["Мектеп бағында үлкен ағашлар өседи ҳәм балалар ойнайды.", "Оқыўшылар жаңа сабақты түсинди ҳәм үйге қайтты."]
@@ -110,7 +122,8 @@ with sync_playwright() as p:
     b = p.chromium.launch(executable_path=os.environ.get("CHROME") or None, args=["--no-sandbox"])
     for lang in ("", "en/", "uz/", "ru/"):
         c = b.new_context(viewport={"width": 360, "height": 740}, is_mobile=True, has_touch=True, service_workers="block"); c.route("**/*", net); g = c.new_page(); g.goto(U + f"/{lang}kitap/"); g.set_input_files("#ktFile", pic); g.wait_for_function(READ, timeout=120000); g.wait_for_timeout(300)
-        w = g.evaluate("[...document.querySelectorAll('#ktRead .kt-btn,#ktRead select,#ktTitle,#ktProg')].filter(e=>e.offsetParent!==null||e.getClientRects().length).every(e=>{const r=e.getBoundingClientRect();return r.left>=-1&&r.right<=innerWidth+1&&e.scrollWidth<=e.clientWidth+2||e.id=='ktTitle'})")
+        g.click("#ktLa"); g.wait_for_timeout(300); shot and g.screenshot(path=shot + f"/ph{lang[:2]}.png")
+        w = g.evaluate("[...document.querySelectorAll('#ktRead .kt-btn,#ktAbc button,#ktRead select,#ktTitle,#ktProg')].filter(e=>e.offsetParent!==null||e.getClientRects().length).every(e=>{const r=e.getBoundingClientRect();return r.left>=-1&&r.right<=innerWidth+1&&e.scrollWidth<=e.clientWidth+2||e.id=='ktTitle'})")
         ok(w and g.evaluate("document.documentElement.scrollWidth") <= 361, f"phone, {lang or 'kaa'}: everything fits"); c.close()
     b.close()
 print("\n" + (f"{len(bad)} FAILED" if bad else "All fine")); sys.exit(bool(bad))
