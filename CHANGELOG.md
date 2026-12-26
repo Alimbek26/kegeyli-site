@@ -2,6 +2,13 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-26 (61): Choose which reviews stand on the home page (SQL 213)
+- Portal, Reviews: every published review has the button "Show on the home page". Three at most; a fourth is refused in words. The line above the list says what stands on the home page now.
+- Chosen reviews appear on the home page at once, in the order they were chosen, under the words "Reviews chosen by the school". If nobody is chosen, the newest three are shown from three published reviews on, as before.
+- The average still counts every published review, and all of them stay on the page reviews/. Taking a review off the website also takes it off the home page.
+- To switch on: run `portal/sql/213-reviews-home.sql`. Until then the button is not shown and nothing changes.
+- **How to check**: portal, Reviews, "On the website", press the button on a review, open kegeyliqm.uz and scroll to the reviews under the map. Tests: `portal/tests/rls/213-reviews-home.sql`, `portal/tests/ui/check_reviews.py`.
+
 ## 2026-12-26 (60): News post about Kitap (no SQL)
 - A long post in 4 languages: what Kitap is, five ways a teacher can use it, the steps, tips for a good photo, how well it reads, how it was made and what it can't do yet. Pictures are real screenshots with an invented text.
 - It does not say that Kitap is the first or the only Karakalpak reader: other developers have published models (checked on 26 December 2026).
