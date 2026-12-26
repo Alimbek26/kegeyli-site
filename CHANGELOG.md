@@ -2,6 +2,10 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-26 (37): Both footer counters the same size (no SQL)
+- LiveInternet and TopSayt now sit in the same 72×22 frame (LiveInternet was 94×21, TopSayt 56×21). Both are grey and get their colour when touched (`.lvi`, `.tsv` in `_src/style.css`).
+- **How to check**: home page, very bottom: two small grey boxes of one size.
+
 ## 2026-12-26 (36): Smaller, calmer TopSayt badge in the footer (no SQL)
 - The badge is now 56×21, as tall as the LiveInternet one next to it, and greyish; it turns full blue when touched or pointed at (`.tsv` in `_src/style.css`).
 - Do not make it smaller or fainter: TopSayt's script reports a badge under 20×8 or nearly transparent as hidden, and hiding it is against their rules.
