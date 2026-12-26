@@ -2172,6 +2172,7 @@ for _lang in ORDER:
 CD.build(ROOT)   # certificate desk (private tool, not in the sitemap)
 ABD.build(ROOT)  # absence requests: staff page (private, not in the sitemap)
 import portal_data as _PD
+NW._NLV.save(ROOT)   # portal/data/site-news.json: spare copy of the news and announcements written in the portal
 NW._BDP.write_panel(NW.NEWS, NW.psub)   # control panel tab "Automatic posts": people, previews, posts made
 # Short address for teachers: kegeyliqm.uz/journal -> the phone journal (portal/ejournal.html). Not in any menu, not for search engines.
 os.makedirs(os.path.join(ROOT, "journal"), exist_ok=True)

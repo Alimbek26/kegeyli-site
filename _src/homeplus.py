@@ -78,12 +78,16 @@ def who(lang, i, h):
 def happen(i, parts):
     """parts = HTML of the announcements, news and coming-up sections (any may be empty)."""
     body = "".join(p for p in parts if p and p.strip())
-    js = ('<script>(function(){var w=document.getElementById("happen");if(!w)return;var ids=["anhome","news","upcoming"],S=[];'
-          'ids.forEach(function(id){var s=document.getElementById(id);if(s&&!s.hidden)S.push(s)});if(S.length<2)return;'
-          'var bar=w.querySelector(".hp-tabs");S.forEach(function(s,k){var h=s.querySelector("h2"),b=document.createElement("button");'
+    # KQHAP: the tabs are made again when an announcement from the portal arrives after the page was opened (ann.live)
+    js = ('<script>(function(){var w=document.getElementById("happen");if(!w)return;var bar=w.querySelector(".hp-tabs"),S=[],was="";function make(){'
+          'S=["anhome","news","upcoming"].map(function(id){return document.getElementById(id)}).filter(function(s){return s&&!s.hidden});'
+          'var key=S.map(function(s){return s.id}).join();if(key===was)return;was=key;bar.textContent="";S.forEach(function(s){s.classList.remove("hp-off")});'
+          'w.classList.toggle("hp-on",S.length>1);if(S.length<2)return;'
+          'S.forEach(function(s,k){var h=s.querySelector("h2"),b=document.createElement("button");'
           'b.type="button";b.setAttribute("role","tab");b.textContent=h?h.textContent.trim():s.id;b.addEventListener("click",function(){show(k)});bar.appendChild(b)});'
-          'w.classList.add("hp-on");function show(k){S.forEach(function(s,j){s.classList.toggle("hp-off",j!==k);bar.children[j].setAttribute("aria-selected",j===k)})}'
-          'var k0=0;S.forEach(function(s,j){if(location.hash==="#"+s.id)k0=j});show(k0)})();</script>')
+          'var k0=0;S.forEach(function(s,j){if(location.hash==="#"+s.id)k0=j});show(k0)}'
+          'function show(k){S.forEach(function(s,j){s.classList.toggle("hp-off",j!==k);bar.children[j].setAttribute("aria-selected",j===k)})}'
+          'make();window.KQHAP=make})();</script>')
     return (f'<div id="happen" class="hp-hap"><section class="band hp-hap-h"><div class="wrap"><h2>{e(T["hap_h"][i])}</h2>'
             f'<div class="hp-tabs" role="tablist"></div></div></section>{body}</div>{js}')
 

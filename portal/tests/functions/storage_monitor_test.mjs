@@ -73,6 +73,9 @@ ok(res.status === 200 && (await res.json()).url.includes('Signature') && logged.
 ok((await act({ Authorization: 'Bearer ' + tok('aal2') }, { action: 'backup_url', key: 'db-backups/nope.dump' })).status === 404, 'backups: an unknown file is refused');
 // a sign-in checked with a Telegram code (sql/154) counts as the second step
 const tokS = 'h.' + btoa(JSON.stringify({ sub: 'u1', aal: 'aal1', session_id: 's1' })).replace(/=+$/, '') + '.s';
+// news published in the portal starts the website build (sitenews.html, sql/207)
+ok((await act({ 'X-Storage-Cron': 'secret' }, { action: 'build_site' })).status === 403 && (await act({}, { action: 'build_site' })).status === 403, 'website build: not for the timer or a stranger');
+res = await act({ Authorization: 'Bearer ' + tok('aal1') }, { action: 'build_site' }); ok(res.status === 503 && (await res.json()).code === 'no_token', 'website build: an administrator may; without the GitHub token it says so');
 TGOK = true; await act({ Authorization: 'Bearer ' + tokS }, { action: 'backups' });
 ok(canAsked.at(-1).p_aal === 'aal2', 'a Telegram-checked sign-in is passed on as the second step');
 TGOK = false; await act({ Authorization: 'Bearer ' + tokS }, { action: 'backups' });

@@ -2,6 +2,16 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-26 (51): News and announcements of the website are written in the portal (SQL 207, function `storage-monitor`)
+- New portal page "Sayt jańalıqları" (`sitenews.html`): write news with photos in up to 4 languages, or a short announcement with a beginning and an end. Beside the form you see how it will look on the website. Only Karakalpak is required; an empty language shows the Karakalpak text.
+- Administrators publish. "Kim jaza aladı": staff chosen there can write, and their text waits for an administrator, who publishes it or returns it with a reason. The menu shows how many wait.
+- News gets its own page, like the older ones, about 5 minutes after "Saytqa shıǵarıw" (the button starts the website build). If GitHub does not answer, it appears with the nightly build after 00:05. A date in the future waits for its day.
+- Announcements appear at once on the home page and on announcements/, and go away by themselves when they end. The line at the top of every page follows with the build.
+- Nothing gets lost: "Sayttan alıw" keeps the text in the portal, "Ózgerisler tariyxı" keeps every saved version, and unsaved text comes back after the page was closed.
+- Older news and the automatic posts stay as they were (`_src/news.py`). If the portal cannot be read, the build uses the copy on the website (`portal/data/site-news.json`).
+- To switch on: run `portal/sql/207-site-news.sql`, then deploy the function `storage-monitor`. After running 186, 204 or 205 again, run 207 again.
+- **How to check**: portal, "Sayt jańalıqları", "Xabarlandırıw jazıw", "Búgin keshke shekem", publish, then open kegeyliqm.uz/announcements/. Take it off the website again with "Sayttan alıw". Tests: `portal/tests/ui/check_sitenews.py`, `portal/tests/ui/check_sitenews_site.py`, `portal/tests/rls/207-site-news.sql`.
+
 ## 2026-12-26 (49): Achievements pages: mistakes corrected, names, expired IELTS results (no SQL)
 - One number of certificates on every page of the website: the certificates the website shows (421 today). Before, some pages said 427, which also counted 4 records without a file and 2 students who moved to another school. Nothing was changed in the portal.
 - Corrected: "B+ or higher" on National certificates is 23% (language certificates have another scale and no longer count in it); Turebaev's SAT date is 22 March 2025; the SAT world average is 1043; "61st percentile"; the home page counts IELTS graduates (11) and SAT results of 1200+ (4) by itself.

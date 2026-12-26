@@ -227,6 +227,9 @@ $P -d postgres -c "drop database if exists kq_cu" -c "create database kq_cu temp
 $P -d kq_cu -f "$HERE/stubs-205.sql" >/dev/null
 for i in 1 2; do $P -d kq_cu -f "$SQL/205-cert-uploads.sql" >/dev/null || { echo "FAILED in 205-cert-uploads.sql (run $i)"; exit 1; }; done
 $P -d kq_cu -At -f "$HERE/rls/205-cert-uploads.sql" 2>&1 | grep -E "PASS|FAIL|ERROR" | sed "s/^.*\(PASS\|FAIL\|ERROR\)/\1/"
+# 207 (news and announcements of the website): own empty database; the test loads the file twice itself
+$P -d postgres -c "drop database if exists kq_sn" -c "create database kq_sn"
+(cd "$HERE/../.." && $P -d kq_sn -At -f "$HERE/rls/207-site-news.sql" 2>&1) | grep -E "PASS|FAIL|ERROR" | sed "s/^.*\(PASS\|FAIL\|ERROR\)/\1/"
 # 56 (registration: name from the class list, Google finish) needs 10 and 13: on its own copy (made after the rls tests: they add test_ok)
 $P -d postgres -c "drop database if exists kq_reg" -c "create database kq_reg template kq_test" >/dev/null
 $P -d kq_reg -f "$SQL/10-auto-approve-students.sql" >/dev/null && $P -d kq_reg -f "$SQL/13-link-student-accounts.sql" >/dev/null || { echo "FAILED loading 10/13 for 55"; exit 1; }

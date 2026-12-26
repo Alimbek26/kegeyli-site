@@ -401,6 +401,7 @@ const TR = {
   mq_nav_rating: L('Dástúr reytingi', 'Programme rating', 'Dastur reytingi', 'Рейтинг программы'),
   nav_g_md: L('Milliy dástúr', 'Milliy dastur', 'Milliy dastur', 'Milliy dastur'),
   gst_title: L('Basqa mektepler', 'Other schools', 'Boshqa maktablar', 'Другие школы'),   // sql/186, guests.html
+  snw_title: L('Sayt jańalıqları', 'Website news', 'Sayt yangiliklari', 'Новости сайта'),   // sql/207, sitenews.html
   rvp_title: L('Pikirler', 'Reviews', 'Fikrlar', 'Отзывы'),   // sql/204, reviews.html
   ik_title: L('Qabıllaw arzaları', 'Admission requests', 'Qabul arizalari', 'Заявки на приём'),   // sql/146, admission.html
   or_title: L('Buyrıqlar', 'Orders', 'Buyruqlar', 'Приказы'),   // sql/103, orders.html

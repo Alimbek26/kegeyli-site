@@ -416,6 +416,8 @@ import bdaypost as _BDP  # teachers' birthday posts, made by the nightly build
 NEWS += _BDP.entries(NEWS)
 import certpost as _CTP  # weekly congratulation posts for new certificates
 NEWS += _CTP.entries()
+import newslive as _NLV  # posts written in the portal (portal/sitenews.html, sql/207)
+NEWS += _NLV.entries()
 _ORDER = sorted(NEWS, key=lambda n: n["date"], reverse=True)
 
 
@@ -839,9 +841,10 @@ def page(sub, i, up, href):
     if n.get("gallery"):
         gal = ('<div class="ngal">' + "".join(
             f'<button type="button" class="ngi" data-lb="{_p(g, up)}{n.get("gext", ".jpg")}" data-cap="{n["title"][i]} · {k + 1}/{len(n["gallery"])}" aria-label="{n["title"][i]} — {k + 1}">'
-            f'<img src="{_p(g, up)}{n.get("gext_t", "-t.jpg")}" alt="{n["title"][i]} — {k + 1}" loading="lazy" decoding="async"></button>' for k, g in enumerate(n["gallery"])) + '</div>')
+            f'<img src="{n["gallery_t"][k] if n.get("gallery_t") else _p(g, up) + n.get("gext_t", "-t.jpg")}" alt="{n["title"][i]} — {k + 1}" loading="lazy" decoding="async"></button>' for k, g in enumerate(n["gallery"])) + '</div>')
     extra = (f'<a class="btn p" href="{href(n["link"])}">{n["link_t"][i]} →</a>' if n.get("link") else "") + \
             (f'<a class="btn s" href="{href(n["link2"])}">{n["link2_t"][i]} →</a>' if n.get("link2") else "") + \
+            (f'<a class="btn p" href="{n["url_more"]}" rel="noopener" target="_blank">{_NLV.MORE[i]} ↗</a>' if n.get("url_more") else "") + \
             (f'<a class="btn s" href="{n["url"]}" rel="noopener" target="_blank">{ORIG[i]} →</a>' if n.get("url") else "")
     byline = (f'<div class="nby"><img src="{up}logo-80.png" alt="" width="44" height="44"><div><b>{PRESS[i]}</b><span>{SCHOOL[i]}</span></div>'
               f'<div class="nbymeta"><span>{PUB[i]}: <time datetime="{n["date"]}">{fmt(n["date"], i)}</time></span><span>{_mins(n["text"][i])} {MIN[i]}</span>{views(n, i)}</div></div>')
