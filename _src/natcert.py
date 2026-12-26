@@ -13,6 +13,7 @@
 #   cls      : optional - class for current students, e.g. "11-A"
 import datetime as _dt, html as _html, json
 import graduates as G
+import certdl as CDL
 import certlive as CL
 
 SUB = "achievements/national/"
@@ -311,7 +312,7 @@ def _card(c, k, i, lang, href):
             f'<p class="ncsubj" style="--sc:{sc[4]}">{sc[i]}</p>{where}'
             f'<div class="ncbars">{bars}</div>{secs}'
             f'<div class="ncfoot"><span>{X["issued"][i]}: <b>{_date(c["issued"], lang) if c["issued"] else "—"}</b></span><span>{X["valid"][i]}: <b>{_date(c["valid"], lang) if c["valid"] else "—"}</b> '
-            f'<em class="ncst" hidden></em></span></div></article>')
+            f'<em class="ncst" hidden></em></span></div>{CDL.slot(c.get("row"))}</article>')
 
 def page(i, href, tabs):
     lang = LANGS[i]; esc = _html.escape; st = stats()
@@ -385,7 +386,7 @@ q.addEventListener('input',run);run()})();</script>""")
             f'<div class="stats gstats ncstats">{tiles}</div>'
             f'<div class="nctwo"><div class="card ncladder"><h2>{X["ladder_h"][i]}</h2><p class="note">{X["ladder_p"][i]}</p>{ladder}</div>'
             f'<div><h2>{X["chart_h"][i]}</h2><p class="note">{X["chart_p"][i]}</p>{chart}{how}</div></div>'
-            f'<h2 id="nclist">{X["list_h"][i]}</h2>{tools}<div class="ncgrid" id="ncgrid">{cards}</div>'
+            f'<h2 id="nclist">{X["list_h"][i]}</h2>{CDL.note(i)}{tools}<div class="ncgrid" id="ncgrid">{cards}</div>'
             f'<p class="note" id="ncnone" hidden>{X["none"][i]}</p><p class="note">{X["note"][i]}</p>{js}')
 
 def teaser(subj, i, href):
