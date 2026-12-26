@@ -2,6 +2,17 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-27 (5): Karakalpak literature section with the first book, and better reading of plain type (no SQL)
+- New section adebiyat/ ("Qaraqalpaq ádebiyatı"), opened from Resources, tab Books. First book: "Berdaq shayır haqqında legendalar, ápsanalar hám haqıyqatlıqlar" (Á. Paxratdinov, K. Paxratdinov, 1997), all 18 chapters, proofread page by page against the scan. Latin by default, one press for Cyrillic; the page remembers the chapter read last.
+- The Karakalpak Cyrillic model of Kitap learned plain (sans serif) type in poor 150 dpi scans: on three pages of this book kept aside, 28 words wrong instead of 101 (of 876). On the older test books almost the same as before (159 against 153, of 2,938).
+- **How to check**: kegeyliqm.uz/adebiyat, open the book, press "Kirill" and "Keyingi". `python3 portal/tests/ui/check_adebiyat.py`, `python3 portal/tests/ui/check_kitap.py` (both need a build).
+
+## 2026-12-27 (4): Kitap turns Cyrillic text into Latin (no SQL)
+- A Cyrillic Karakalpak book has two buttons above the text, Cyrillic and Latin. In Latin, "Copy", "Copy all the text", Word and the text file are Latin too. Corrections are made in Cyrillic; the searchable PDF and the lines sent for training stay Cyrillic.
+- The page says what it does in its title ("Kitap: qaraqalpaqsha kitaptı tekstke aylandırıw") and in one line at the top ("Biypul. Kirill hám latın.").
+- The letters follow the spelling rules of 2016, checked against the school spelling dictionary (2017). Old spellings of words are not changed. The program is `files/kitap/latin.js`.
+- **How to check**: kegeyliqm.uz/kitap, open a Cyrillic page, press "Latın", then "Nusqa alıw" and paste. `node portal/tests/unit/kitap_latin_test.js`, `python3 portal/tests/ui/check_kitap.py`.
+
 ## 2026-12-27 (3): QR code on the School Profile PDF (SQL 215)
 - "PDF júklew" on the page "Mektep profili" now saves the version by itself and puts a QR code and a 12-character code on page 1. Downloading the same profile again gives the same code. "Qaralama" makes a PDF without a code and saves nothing.
 - The QR code opens the new page verify/profile/ in English: issued by the school, school year, date, counsellor, students, classes, grade 11, SAT and IELTS, and a note when a newer version exists. No student and no name of the person who pressed the button.

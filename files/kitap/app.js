@@ -29,6 +29,9 @@
   const range = id => IDBKeyRange.bound(id + '/', id + '/\uffff');
   const saveBook = b => put('books', { ...b, state: [...b.state] });
 
+  // Cyrillic books can be shown, copied and saved in Latin letters (latin.js). The book itself always stays as it was read: corrections, the training lines and the PDF are Cyrillic.
+  const lat = b => !!(b && b.latin && b.lang === 'kaa_cyrl'), out_ = t => lat(B) ? window.KTL.latin(t) : t;
+
   /* ---------- pictures ---------- */
   const canvas = (w, h) => { const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(w)); c.height = Math.max(1, Math.round(h)); return c; };
   const ctx = c => c.getContext('2d', { willReadFrequently: true });
@@ -211,7 +214,7 @@
   }
   function line(l, i) {
     const d = mk('div', 'kt-ln' + (l.gap ? ' gap' : '')), c = mk('div', 'kt-crop'), t = mk('div', 'kt-t'); t.contentEditable = 'true'; t.spellcheck = false; t.setAttribute('role', 'textbox'); t.setAttribute('aria-label', say('ln', { n: i + 1 }));
-    const w = l.t.split(' '); t.replaceChildren(...w.flatMap((x, k) => [l.u.includes(k) ? mk('u', '', x) : x, k < w.length - 1 ? ' ' : '']));
+    const ro = lat(B), w = l.t.split(' ').map(out_); if (ro) { t.contentEditable = 'false'; t.tabIndex = 0; t.setAttribute('aria-readonly', 'true'); t.lang = 'kaa-Latn'; } t.replaceChildren(...w.flatMap((x, k) => [l.u.includes(k) ? mk('u', '', x) : x, k < w.length - 1 ? ' ' : '']));
     t.onfocus = () => focus(i); t.onpaste = e => { e.preventDefault(); document.execCommand('insertText', false, e.clipboardData.getData('text/plain').replace(/\s+/g, ' ')); };
     t.oninput = () => { const L = P.lines[i]; if (L.was === undefined) L.was = L.t; L.t = t.textContent.replace(/\s+/g, ' ').trim(); L.u = []; P.edited = dirty = true; t.querySelectorAll('u').forEach(u => { if (u.contains(getSelection().anchorNode)) u.replaceWith(...u.childNodes); }); foot(); later(); };
     t.onkeydown = e => { const go = e.key === 'Enter' || (e.key === 'ArrowDown' && !e.shiftKey) ? 1 : e.key === 'ArrowUp' && !e.shiftKey ? -1 : 0; if (go && !e.isComposing) { e.preventDefault(); const n = $('#ktLines').children[i + go]; if (n) caret(n.querySelector('.kt-t')); } };
@@ -226,7 +229,9 @@
   }
   function box() { const b = $('#ktHl'); if (cur < 0 || !P || !P.lines) { b.hidden = true; return; } const k = $('#ktSheet').clientWidth / P.size[0], [x, y, w, h] = P.lines[cur].box; b.hidden = false; Object.assign(b.style, { left: x * k - 7 + 'px', top: y * k - 5 + 'px', width: w * k + 14 + 'px', height: h * k + 10 + 'px' }); }
   function size() { if (!P) return; const q = $('#ktScan'), W = q.clientWidth - 28, H = q.clientHeight - 28, [w, h] = P.size, fit = Math.min(W / w, Math.max(H / h, W / w * .72)); $('#ktSheet').style.width = w * fit * zoom + 'px'; $('#ktSheet').style.aspectRatio = `${w}/${h}`; box(); }
-  function foot() { const tw = $('#ktTwo'); tw.hidden = !P || !B || !B.scan; if (!tw.hidden) tw.value = B.scan.filter(x => x === B.scan[P.n]).length > 1 ? '2' : '1'; const us = $('#ktLines').querySelectorAll('u').length, L = P && P.lines, all = L ? L.reduce((a, l) => a + l.t.split(' ').length, 0) : 0, bad = all > 25 && us / all > .55; $('#ktLeft').textContent = L && L.length ? bad ? T.blur : us ? say('left', { n: us }) : T.left0 : ''; $('#ktLeft').classList.toggle('bad', bad); $('#ktNext').hidden = $('#ktCheck').hidden = !L; $('#ktCopy').hidden = !L || !L.length; $('#ktCheck').textContent = P && P.checked ? T.checked + ' ✓' : T.check; $('#ktCheck').classList.toggle('quiet', !!(P && P.checked)); }
+  function foot() { const tw = $('#ktTwo'); tw.hidden = !P || !B || !B.scan; if (!tw.hidden) tw.value = B.scan.filter(x => x === B.scan[P.n]).length > 1 ? '2' : '1'; const us = $('#ktLines').querySelectorAll('u').length, L = P && P.lines, all = L ? L.reduce((a, l) => a + l.t.split(' ').length, 0) : 0, bad = all > 25 && us / all > .55; $('#ktLeft').textContent = L && L.length ? bad ? T.blur : lat(B) ? T.lat : us ? say('left', { n: us }) : T.left0 : ''; $('#ktLeft').classList.toggle('bad', bad); $('#ktCheck').hidden = !L; $('#ktNext').hidden = !L || lat(B); script_(); $('#ktCopy').hidden = !L || !L.length; $('#ktCheck').textContent = P && P.checked ? T.checked + ' ✓' : T.check; $('#ktCheck').classList.toggle('quiet', !!(P && P.checked)); }
+  function script_() { const on = lat(B); $('#ktAbc').hidden = !B || B.lang !== 'kaa_cyrl'; $('#ktCy').setAttribute('aria-pressed', !on); $('#ktLa').setAttribute('aria-pressed', on); $('#ktRead').classList.toggle('lat', on); }
+  async function letters(on) { const b = B; if (!b || lat(b) === on) return; await keep(); if (B !== b) return; b.latin = on; await saveBook(b); if (B !== b) return; const at = $('#ktLines').scrollTop; if (P) await turn(P.n, true); else foot(); $('#ktLines').scrollTop = at; }
   let lt; const later = () => { clearTimeout(lt); lt = setTimeout(keep, 700); };
   async function keep() { clearTimeout(lt); if (!dirty || !P || !B) return; dirty = false; const { n, ...p } = P; try { await put('pages', p, key(B.id, n)); } catch { dirty = true; toast(T.full); } }
   async function next() {
@@ -260,16 +265,16 @@
       const a = mk('textarea'); a.value = await text; a.style.cssText = 'position:fixed;top:0;opacity:0'; $('#ktRead').append(a); a.select(); let good = false; try { good = document.execCommand('copy'); } catch { /* not allowed */ } a.remove(); toast(good ? done : T.cperr);
     }
   }
-  function copyPage() { const t = P ? flow(P.lines) : ''; if (!t) return toast(T.cpnone); toClip(t, say('cppage', { n: P.n + 1 })); }
-  function copyAll() { shut(); const rest = B.state.filter(s => !s).length, text = (async () => { await keep(); return (await pages(B.id)).map(p => flow(p.lines)).filter(Boolean).join('\n\n'); })(); if (B.state.length === rest) return toast(T.cpnone); toClip(text, rest ? say('cprest', { n: rest }) : T.cpall); }
+  function copyPage() { const t = P ? out_(flow(P.lines)) : ''; if (!t) return toast(T.cpnone); toClip(t, say('cppage', { n: P.n + 1 })); }
+  function copyAll() { shut(); const rest = B.state.filter(s => !s).length, text = (async () => { await keep(); return (await pages(B.id)).map(p => out_(flow(p.lines))).filter(Boolean).join('\n\n'); })(); if (B.state.length === rest) return toast(T.cpnone); toClip(text, rest ? say('cprest', { n: rest }) : T.cpall); }
 
   /* ---------- saving ---------- */
   async function pages(id) { const o = []; for (let n = 0; n < B.state.length; n++) o.push(await get('pages', key(id, n)) || { lines: [] }); return o; }
   function down(blob, ext) { const a = mk('a'); a.href = URL.createObjectURL(blob); a.download = (B.title.replace(/[^\p{L}\p{N} .()_-]+/gu, ' ').replace(/\s+/g, ' ').trim() || 'Kitap') + ' - text' + ext; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 6e4); toast(say('saved', { f: a.download })); }
   const script = src => new Promise((ok, no) => { const s = mk('script'); s.src = src; s.onload = ok; s.onerror = () => no(Error('net')); document.head.append(s); });
   const OUT = {
-    async txt(ps) { down(new Blob([ps.map((p, i) => `[${i + 1}]\n\n` + (p.lines || []).filter(l => l.t).map(l => (l.gap ? '\n' : '') + l.t).join('\n')).join('\n\n\n') + '\n'], { type: 'text/plain;charset=utf-8' }), '.txt'); },
-    async docx(ps) { if (!window.makeDocx) await script(D.docx); const blocks = []; ps.forEach(p => { const L = (p.lines || []).filter(l => l.t); if (!L.length) return; if (blocks.length) blocks.push({ pageBreak: true }); L.forEach((l, i) => blocks.push({ p: l.t, before: l.gap && i ? 10 : 0, after: 0 })); }); down(window.makeDocx({ font: 'Times New Roman', size: 12, blocks }), '.docx'); },
+    async txt(ps) { down(new Blob([ps.map((p, i) => `[${i + 1}]\n\n` + (p.lines || []).filter(l => l.t).map(l => (l.gap ? '\n' : '') + out_(l.t)).join('\n')).join('\n\n\n') + '\n'], { type: 'text/plain;charset=utf-8' }), (lat(B) ? ' - latin' : '') + '.txt'); },
+    async docx(ps) { if (!window.makeDocx) await script(D.docx); const blocks = []; ps.forEach(p => { const L = (p.lines || []).filter(l => l.t); if (!L.length) return; if (blocks.length) blocks.push({ pageBreak: true }); L.forEach((l, i) => blocks.push({ p: out_(l.t), before: l.gap && i ? 10 : 0, after: 0 })); }); down(window.makeDocx({ font: 'Times New Roman', size: 12, blocks }), (lat(B) ? ' - latin' : '') + '.docx'); },
     async pdf(ps) {   // the scan with the (corrected) text laid invisibly over each line
       const [L, fk, ttf] = await Promise.all([import(CDN + 'pdf-lib@1.17.1/+esm'), import(CDN + '@pdf-lib/fontkit@1.1.1/+esm'), fetch(D.ttf).then(r => { if (!r.ok) throw Error('net'); return r.arrayBuffer(); })]);
       const doc = await L.PDFDocument.create(); doc.registerFontkit(fk.default || fk); const font = await doc.embedFont(ttf, { subset: true }), k = 72 / DPI; doc.setTitle(B.title);
@@ -316,6 +321,7 @@
   addEventListener('drop', e => { if (!files(e)) return; e.preventDefault(); depth = 0; drop_.classList.remove('over'); if (!B) take(e.dataTransfer.files); });
   $('#ktBack').onclick = () => { if (history.state === 'kitap') history.back(); else leave(); }; $('#ktNext').onclick = next; $('#ktCopy').onclick = copyPage; $('#ktPause').onclick = pause; $('#ktCheck').onclick = check; $('#ktTabT').onclick = () => showText(true); $('#ktTabP').onclick = () => showText(false);
   $('#ktZi').onclick = () => { zoom = Math.min(3, zoom * 1.25); size(); }; $('#ktZo').onclick = () => { zoom = Math.max(.6, zoom / 1.25); size(); }; addEventListener('resize', size);
+  $('#ktCy').onclick = () => letters(false); $('#ktLa').onclick = () => letters(true);
   $('#ktTwo').onchange = e => recut(e.target.value === '2');
   $('#ktSave').onclick = e => { e.stopPropagation(); const k = $('#ktKinds'); k.hidden = !k.hidden; $('#ktSave').setAttribute('aria-expanded', String(!k.hidden)); }; document.addEventListener('click', shut); $('#ktRead').addEventListener('keydown', e => { if (e.key === 'Escape') shut(); });
   document.querySelectorAll('#ktKinds [data-k]').forEach(b => { b.onclick = () => b.dataset.k === 'share' ? shareLines() : b.dataset.k === 'copy' ? copyAll() : out(b.dataset.k); });
