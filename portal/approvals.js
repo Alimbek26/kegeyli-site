@@ -1,6 +1,6 @@
 /* ===== Approvals (approvals.html, administrators): everything that waits for a yes, in one place =====
    AP.kinds is the list of what can be approved here. A kind has: icon, label, load() → { wait, past }, card(item) → the line in the list,
-   open(item, box) → the detail with its own buttons. First kind: certificates sent in by students (sql/190: cu_queue, cu_review).
+   open(item, box) → the detail with its own buttons. First kind: certificates sent in by students (sql/205: cu_queue, cu_review).
    To add another kind, add an entry to AP.kinds and its number to menu_counts(); work that still has its own page is shown as links (MENU_AT, config.js).
    The checks are those of the Import tab: warnsOf / attachTo / dupOf / loadStudents of certs-import.js. Labels ap_* and cu_* in cert-up-i18n.js, styles cert-up.css. */
 const $ = (id) => document.getElementById(id);

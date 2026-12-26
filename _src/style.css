@@ -4403,6 +4403,8 @@ button.hu-fld{cursor:pointer}button.hu-fld:hover{border-color:var(--teal)}
 
 /* LiveInternet badge in the footer bar: quiet grey until hovered */
 .lvi{display:inline-flex;align-items:center}.lvi a{display:block;line-height:0;border-radius:5px;padding:2px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);transition:background .2s,border-color .2s}.lvi img{display:block;border-radius:3px;filter:grayscale(1) brightness(1.15);opacity:.6;transition:filter .25s,opacity .25s}.lvi a:hover,.lvi a:focus-visible{background:rgba(255,255,255,.12);border-color:rgba(242,177,52,.55)}.lvi a:hover img,.lvi a:focus-visible img{filter:none;opacity:1}@media(prefers-reduced-motion:reduce){.lvi a,.lvi img{transition:none}}@media print{.lvi{display:none!important}}
+/* The two counters in the footer: one frame of 72x22 for both, pictures keep their shape. Not smaller: TopSayt forbids hiding its badge. */
+.tsv{display:inline-flex;align-items:center;min-width:72px;min-height:22px}.lvi a,.tsv a{display:flex!important;align-items:center;justify-content:center;box-sizing:border-box;width:72px;height:22px;padding:0;line-height:0;border-radius:5px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);transition:background .2s,border-color .2s}.lvi img{width:66px;height:auto}.tsv img{display:block!important;width:auto;height:20px;border-radius:3px;filter:grayscale(.9);opacity:.75;transition:filter .25s,opacity .25s}.tsv a:hover,.tsv a:focus-visible{background:rgba(255,255,255,.12);border-color:rgba(242,177,52,.55)}.tsv a:hover img,.tsv a:focus-visible img,.tsv a:active img{filter:none;opacity:1}@media(prefers-reduced-motion:reduce){.tsv a,.tsv img{transition:none}}@media print{.tsv{display:none!important}}
 /* ---- curricula/ : International curricula guide ---- */
 .cuhero{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(18px,3vw,36px);align-items:center;margin:0 0 22px}
 .cuht h2{font-size:clamp(26px,3.6vw,38px);line-height:1.15;margin:10px 0 12px}.cuht>p{color:var(--soft);margin:0}
@@ -6311,3 +6313,16 @@ footer.sf a{color:#f6f5f1}footer.sf a:hover{color:#f2b230;text-decoration:none}
 .jl-hero .jl-soon{background:rgba(255,255,255,.14);color:#dbe5ff;padding:12px 18px;font-size:15px}
 /* Russian school name on phones again: the light theme sets its own bigger size, and "специализированная" pushed the page sideways */
 @media(max-width:600px){:root .hero2.hero2 h1:lang(ru){font-size:min(7.5vw,36px)}}
+/* room under the last footer line, so the round chat (.kai-fab, 56px) and snow (.ny-tg) buttons rest below the text, not on it */
+.sfbar{padding-bottom:calc(76px + max(16px,env(safe-area-inset-bottom)))}
+@media print{.sfbar{padding-bottom:0}}
+/* tiny weather label on the school photo of the home page (homewx.py) */
+.hero2 .hpic{position:relative;--hx:12px;--hy:12px}
+.hwx{position:absolute;left:var(--hx);top:var(--hy);z-index:2;display:inline-flex;align-items:center;gap:6px;padding:6px 12px 6px 9px;border-radius:999px;background:rgba(14,27,36,.72);backdrop-filter:blur(6px);color:#fff;font:600 14px/1.3 Inter,sans-serif;text-decoration:none;animation:hwxin .5s ease both}
+.hwx[hidden]{display:none}.hwx i{font-style:normal;font-size:15px}.hwx b{font-weight:700;font-variant-numeric:tabular-nums}
+.hwx:hover{background:rgba(14,27,36,.88)}.hwx:focus-visible{outline:3px solid #f2b230;outline-offset:2px}
+:root[data-theme=light] .hero2 .hpic{--hx:calc(max(5vw,16px) + 12px);--hy:28px}
+@media(min-width:900px){:root[data-theme=light] .hero2 .hpic{--hx:16px;--hy:56px}}
+@keyframes hwxin{from{opacity:0;transform:translateY(-4px)}}
+@media(prefers-reduced-motion:reduce){.hwx{animation:none}}
+@media print{.hwx{display:none}}

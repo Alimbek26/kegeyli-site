@@ -60,7 +60,7 @@ const START_HASH = location.hash;
   $('bTeach').innerHTML = TEACH.map(s => `<option value="${esc(s)}">${esc(tName(s))}</option>`).join('');
   $('bSubj').onchange = () => { const dl = (D.dflt[CUR.name] || {})[$('bSubj').value] || []; if (dl[0]) $('bTeach').value = dl[0]; };
   if (pick) openClass(pick);
-  const hs = { '#groups': 'g', '#opps': 'o', '#dtm': 'd', '#uni': 'u', '#import': 'i', '#check': 'c', '#teachers': 't', '#report': 'r' }[START_HASH];
+  const hs = { '#groups': 'g', '#opps': 'o', '#dtm': 'd', '#uni': 'u', '#import': 'i', '#check': 'c', '#teachers': 't', '#report': 'r' }[START_HASH.split('/')[0]];
   if (hs && typeof showTab === 'function') showTab(hs);
 })();
 

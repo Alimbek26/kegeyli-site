@@ -71,12 +71,14 @@ Object.assign(TR, {
   cp_journal_holiday: L('Kanikul: kóshiriw kerek emes. Sońǵısı: {t}', 'School holiday: no copy is needed. The last one: {t}', 'Ta’til: nusxalash kerak emas. Oxirgisi: {t}', 'Каникулы: копирование не нужно. Последнее: {t}'),
 
   // automatic jobs (pg_cron names)
+  cp_n_auto_cert_week: L('Sertifikat qutlıqlawların tayarlaw', 'Prepare certificate congratulations', 'Sertifikat tabriklarini tayyorlash', 'Подготовка поздравлений с сертификатами'),
   cp_n_notify_flush: L('Telegram xabarların jiberiw', 'Sending Telegram notices', 'Telegram xabarlarini yuborish', 'Отправка уведомлений в Telegram'),
   cp_n_storage_collect: L('Saqlaw orınların tekseriw', 'Checking the storage', 'Saqlash joylarini tekshirish', 'Проверка хранилищ'),
   cp_n_storage_cleanup: L('Jurnallardı tazalaw', 'Tidying the logs', 'Jurnallarni tozalash', 'Очистка журналов'),
   cp_n_cert_reminders: L('Sertifikat eskertiwleri', 'Certificate reminders', 'Sertifikat eslatmalari', 'Напоминания о сертификатах'),
   cp_n_ix_remind: L('Kelgen xat múddetleri', 'Incoming letter deadlines', 'Kiruvchi xat muddatlari', 'Сроки входящих писем'),
   cp_n_letter_reminders: L('Usınıs xat eskertiwleri', 'Recommendation letter reminders', 'Tavsiyanoma eslatmalari', 'Напоминания о рекомендациях'),
+  cp_n_md_alerts: L('Milliy dástúr eskertiwleri', 'Milliy dastur reminders', 'Milliy dastur eslatmalari', 'Напоминания Milliy dastur'),
   cp_n_library_mag_late: L('Kitapxana: keshikken jurnallar', 'Library: late magazines', 'Kutubxona: kechikkan jurnallar', 'Библиотека: просроченные журналы'),
   cp_n_library_late: L('Kitapxana: keshikken kitaplar', 'Library: late books', 'Kutubxona: kechikkan kitoblar', 'Библиотека: просроченные книги'),
   cp_n_obs_remind: L('Sabaq baqlaw eskertiwleri', 'Lesson observation reminders', 'Dars kuzatuvi eslatmalari', 'Напоминания о посещении уроков'),

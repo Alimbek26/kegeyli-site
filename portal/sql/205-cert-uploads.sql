@@ -1,4 +1,4 @@
--- 190: students send in their own certificates; an administrator approves them (profile.html#certificates → approvals.html).
+-- 205: students send in their own certificates; an administrator approves them (profile.html#certificates → approvals.html).
 -- Safe to run twice. Needs 06 (students), 20 (notifications), 186 (menu_counts) and the tables files, student_exam_certificates.
 -- Who does what:
 --   student (account joined to a school record): sends a file with its details for THEMSELVES only. The student is taken from the
@@ -8,7 +8,7 @@
 -- Nothing reaches student_exam_certificates (records, website, reports) before cu_review() is called by an administrator.
 -- The file lies in the private R2 bucket (folder cert-upload). Only the sender and administrators open it (cu_file(), asked by
 -- the "files" function). On approval it becomes a normal certificate file that the sender can no longer delete.
--- Replaces menu_counts() of 186 (+ "uploads"): run 190 again after 186.
+-- Replaces menu_counts() of 204 (+ "uploads"): run 205 again after 186 or 204.
 
 -- ===== 1. TABLE =====
 create table if not exists public.cert_uploads (
@@ -214,7 +214,7 @@ do $$ declare f text; begin
     execute format('revoke all on function public.%s from public, anon', f); execute format('grant execute on function public.%s to authenticated', f); end loop;
 end $$;
 
--- ===== 5. THE NUMBER IN THE MENU (menu_counts of 186 + "uploads") =====
+-- ===== 5. THE NUMBER IN THE MENU (menu_counts of 204 + "uploads") =====
 create or replace function public.menu_counts() returns jsonb
 language plpgsql stable security definer set search_path = '' as $$
 declare me uuid := (select auth.uid()); adm boolean; desk boolean; mine text[]; res jsonb;
@@ -234,6 +234,7 @@ begin
     'accounts', case when adm then (select count(*) from public.profiles p where p.role = 'pending') else 0 end,
     'admission', case when adm then (select count(*) from public.ik_requests k where k.status = 'new') else 0 end,
     'guests', case when adm then (select count(*) from public.gx_accounts g where g.status = 'waiting') else 0 end,
+    'reviews', case when adm then (select count(*) from public.rv_reviews v where v.status = 'new') else 0 end,
     'uploads', case when adm then (select count(*) from public.cert_uploads u where u.status = 'waiting') else 0 end) into res;
   return res;
 end $$;

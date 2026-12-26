@@ -479,8 +479,20 @@ function peopleRow(tk, a, manage) {
   return `<div class="tk-prow">${personRow(a.assignee, extra)}${body}</div>`;
 }
 
+// a task given to oneself needs no report and no acceptance: one line and "Done" (task_submit + task_review in one go)
+const isOwn = (tk, a) => tk.created_by === ME.user.id && a.assignee === ME.user.id && !tk.requires_file && !childTasks(a.id).length;
+async function ownDone(a) {
+  const x = $('ownText').value.trim(); if (!x) { $('ownText').focus(); return toast(t('tkm_done_e'), 'err'); }
+  $('ownDone').disabled = true;
+  const s = OPEN_ST.includes(a.status) ? await sb.rpc('task_submit', { p_assignment: a.id, p_text: x, p_files: [] }) : {};
+  const r = s.error ? s : await sb.rpc('task_review', { p_assignment: a.id, p_approve: true, p_note: null });
+  if (r.error) toast(niceError(r.error), 'err'); else toast(t('tkm_done_ok'));
+  await load(); route();
+}
 function myPanel(tk, a) {
   const open = tk.status === 'open';
+  if (open && isOwn(tk, a) && [...OPEN_ST, 'submitted'].includes(a.status)) return `<div class="card tk-my"><div class="tkm-own"><b>${esc(t('tkm_done_h'))}</b><label for="ownText">${esc(t('tkm_done_l'))}</label><textarea id="ownText" rows="2" maxlength="2000" placeholder="${esc(t('tkm_done_ph'))}">${esc(a.report_text || '')}</textarea>
+    <button class="btn" id="ownDone">${icon('check', 16)} ${esc(t('tkm_done'))}</button></div></div>`;
   let inner = '';
   if (a.status === 'assigned' && open) inner = `<p class="muted">${esc(t('tk_st_assigned'))}</p>
     <div class="tk-acts"><button class="btn" id="acceptBtn">${icon('check', 16)} ${esc(t('tk_accept'))}</button>
@@ -542,6 +554,7 @@ function bindTask(tk, mine) {
     $('addBtn').onclick = () => pick.size ? act('task_add_people', { p_task: tk.id, p_people: [...pick] }) : toast(t('tk_need_people'), 'err');
   }
   if (!mine) return;
+  if ($('ownDone')) $('ownDone').onclick = () => ownDone(mine);
   if ($('acceptBtn')) $('acceptBtn').onclick = () => act('task_accept', { p_assignment: mine.id });
   if ($('declineBtn')) $('declineBtn').onclick = () => { $('declineBox').hidden = false; $('declineWhy').focus(); };
   if ($('declineGo')) $('declineGo').onclick = () => act('task_decline', { p_assignment: mine.id, p_reason: $('declineWhy').value });

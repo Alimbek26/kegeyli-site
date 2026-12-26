@@ -5,6 +5,7 @@
 // and a note in the new tabs. The lights are decided in the database (cp_state); one exception: the journal light goes off in a school
 // holiday (calendar in data/timetable.json). "Check now" calls the Edge Function storage-monitor, then the page reads cp_home again.
 // Backups go through storage-monitor too (actions backups / backup_url / backup_now), which checks the "backups" tool itself.
+// sql/202: the Automatic posts tab is control-auto.js (CAU).
 // sql/156: 30-day history strip under every light (cp_history: counts of 10-minute checks per day) and the red-since / calm line in the head.
 // sql/155: "Remind them" (cp_mfa_remind) on the Security tab; cp_team_list()[].reminded = last reminder.
 // sql/154: the second step can also be a Telegram code: cp_me().tg / tg_step, cp_team_list()[].tg; the Security tab links to mfa.html?tg=1.
@@ -13,12 +14,12 @@ const FN = SUPABASE_URL + '/functions/v1/storage-monitor';
 const ORDER = ['site', 'backup', 'storage', 'oracle', 'jobs', 'telegram', 'journal'];
 const LIGHTS = ['ok', 'warn', 'bad', 'none'];
 // tab id, icon, tool needed (null = every admin)
-const TABS = [['overview', 'pulse', null], ['storage', 'database', 'storage'], ['jobs', 'clock', 'jobs'], ['backups', 'archive', 'backups'],
+const TABS = [['overview', 'pulse', null], ['storage', 'database', 'storage'], ['jobs', 'clock', 'jobs'], ['auto', 'page', 'auto'], ['backups', 'archive', 'backups'],
   ['errors', 'bug', 'errors'], ['notices', 'bell', 'notices'], ['changes', 'history', 'changes'], ['team', 'users', 'team'], ['security', 'lock', null]];
 const TILE_IC = { site: 'globe', backup: 'archive', storage: 'database', oracle: 'server', jobs: 'clock', telegram: 'send', journal: 'book' };
 const TILE_TAB = { storage: 'storage', backup: 'backups', jobs: 'jobs', telegram: 'notices' };
 const TILE_LINK = { journal: 'journal.html' };
-const TOOLS = ['storage', 'jobs', 'backups', 'errors', 'notices', 'changes', 'alerts', 'team'];
+const TOOLS = ['storage', 'jobs', 'backups', 'errors', 'notices', 'changes', 'alerts', 'team', 'auto'];
 let HI = null;   // cp_history (sql/156); null = not run yet: no strips
 let H = null, ME = null, TAB = 'overview', BREAKS = [], OPEN = new Set(), BUSY = false;
 const C = {};   // what each tab loaded: jobs, backups, errors, notices, team, security
@@ -70,6 +71,7 @@ const when = (at) => at ? `${fmtDateTime(at)} (${ago(at)})` : '—';
 const size = (b) => b >= 1073741824 ? (b / 1073741824).toFixed(2) + ' GB' : b >= 1048576 ? (b / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round((b || 0) / 1024)) + ' KB';
 const label = (prefix, name) => { const k = prefix + String(name).replace(/-/g, '_'); return TR[k] ? t(k) : String(name); };   // a new job or list shows its own name
 const light = (x) => LIGHTS.includes(x) ? x : 'none';
+// the 'auto' tool exists only after sql/202
 const can = (tool) => !tool || (ME ? (ME.tools || []).includes(tool) : ['storage', 'changes'].includes(tool));
 const needs153 = (tool) => !ME && !['storage', 'changes', null].includes(tool);
 const isSql = (e) => /does not exist|PGRST202|schema cache/.test(String(e?.message || e));
@@ -318,8 +320,9 @@ function pane() {
   S.hidden = TAB !== 'storage'; P.hidden = TAB === 'storage';
   if (TAB === 'storage') { if (window.SM) SM.mount(); return; }
   if (window.SM) SM.stop();
+  P.onclick = P.onchange = null;   // set by the Automatic posts tab (control-auto.js)
   if (needs153(tool) || (TAB === 'security' && !ME)) { P.innerHTML = `<div class="card">${emptyState('alert', t('cp_e_sql153'))}</div>`; if (TAB === 'security') security(P); return; }
-  ({ overview, jobs, backups, errors, notices, changes: changesTab, team, security })[TAB](P);
+  ({ overview, jobs, backups, errors, notices, changes: changesTab, team, security, auto: CAU.tab })[TAB](P);
 }
 
 /* ---------- Overview ---------- */

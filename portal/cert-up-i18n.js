@@ -124,6 +124,6 @@ Object.assign(TR, {
   ap_zoom: L('Úlkeytiw ushın basıń', 'Press to enlarge', 'Kattalashtirish uchun bosing', 'Нажмите, чтобы увеличить'),
   ap_newtab: L('Jańa betten ashıw', 'Open in a new tab', 'Yangi oynada ochish', 'Открыть в новой вкладке'),
   ap_by: L('{n}, {d}', '{n}, {d}', '{n}, {d}', '{n}, {d}'),
-  ap_off: L('Bul bet ele qosılmaǵan (administrator sql/190 faylın iske túsiriwi kerek).', 'This page is not switched on yet (the administrator needs to run sql/190).', 'Bu sahifa hali yoqilmagan (administrator sql/190 faylini ishga tushirishi kerak).', 'Страница ещё не включена (администратору нужно запустить sql/190).')
+  ap_off: L('Bul bet ele qosılmaǵan (administrator sql/205 faylın iske túsiriwi kerek).', 'This page is not switched on yet (the administrator needs to run sql/205).', 'Bu sahifa hali yoqilmagan (administrator sql/205 faylini ishga tushirishi kerak).', 'Страница ещё не включена (администратору нужно запустить sql/205).')
 });
 applyI18n();

@@ -286,3 +286,40 @@
   .cpn-hb i:nth-child(-n+16) { display: none; }
 }
 @media (prefers-reduced-motion: reduce) { .cpn-hb i { transition: none; } }
+
+/* ---------- Automatic posts (control-auto.js) ---------- */
+.cpa-kind { padding-bottom: 8px; }
+.cpa-head { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+.cpa-head > div { flex: 1; min-width: 0; }
+.cpa-head h2, .cpa-head p { margin: 0; }
+.cpa-fil { margin-bottom: 10px; }
+.cpa-find { margin-bottom: 6px; }
+.cpa-list { list-style: none; margin: 0; padding: 0; }
+.cpa-list > li { display: flex; align-items: center; gap: 12px; padding: 11px 0; border-bottom: 1px solid var(--line); }
+.cpa-list > li:last-child { border-bottom: 0; }
+.cpa-face { flex: none; width: 44px; height: 44px; border-radius: 50%; object-fit: cover; }
+.cpa-ini { display: grid; place-items: center; font-weight: 700; font-size: .9rem; background: var(--tealbg); color: var(--teal-dark); }
+.cpa-who { flex: 1; min-width: 0; }
+.cpa-who b, .cpa-who small { display: block; }
+.cpa-who .cpn-pill { margin-top: 4px; }
+.cpa-off .cpa-face { filter: grayscale(1); opacity: .6; }
+.cpa-off .cpa-who b { color: var(--soft); }
+.cpa-dim { opacity: .55; }
+.cpa-dlg { width: min(640px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); padding: 0; border: 1px solid var(--line); border-radius: 20px; background: var(--card); color: inherit; }
+.cpa-dlg::backdrop { background: rgba(5, 20, 28, .55); }
+.cpa-in { padding: 14px 18px 18px; }
+.cpa-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 12px; }
+.cpa-lang { display: flex; gap: 4px; }
+.cpa-lang button { min-width: 42px; min-height: 36px; border: 1px solid var(--line); border-radius: 10px; background: none; color: inherit; font: inherit; font-weight: 700; font-size: .85rem; cursor: pointer; }
+.cpa-lang button[aria-pressed="true"] { background: var(--teal-dark); border-color: var(--teal-dark); color: light-dark(#fff, #10232a); }
+.cpa-in img { display: block; width: 100%; height: auto; border-radius: 14px; }
+.cpa-in h3 { margin: 14px 0 6px; }
+.cpa-in p { margin: 0 0 10px; line-height: 1.6; overflow-wrap: anywhere; }
+/* certificate posts (sql/203) */
+.cpa-res { display: block; font-weight: 600; color: light-dark(var(--teal-dark), var(--gold)); }
+.cpa-h3 { margin: 18px 0 4px; font-size: 1.02rem; }
+.cpa-sels { display: flex; flex-wrap: wrap; gap: 8px 16px; margin-top: 8px; }
+.cpa-sel { display: inline-flex; align-items: center; gap: 8px; margin: 0; font-size: .9rem; font-weight: 400; }
+.cpa-sel select { width: auto; min-height: 38px; }
+.cpa-done { margin: 14px 0 6px; }
+.cpa-done summary { cursor: pointer; font-weight: 600; padding: 8px 0; }

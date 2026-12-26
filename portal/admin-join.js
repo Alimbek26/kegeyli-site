@@ -13,8 +13,8 @@ const AJN = (() => {
     s2: 'Mektep kodın jazıń. «Oqıwshı» degendi, klassıńızdı hám dizimnen óz atıńızdı saylań.',
     s2t: 'Mektep kodın jazıń. «Muǵallim» degendi saylań, familiya hám atıńızdı tolıq jazıń.',
     s3: 'Elektron pochtańızdı hám jańa parol jazıń. Soń pochtańızǵa kelgen xattaǵı siltemeni ashıń.',
-    help: 'Járdem kerek bolsa, klass basshıńızǵa yamasa mektep maslahatshısına aytıń.',
-    helpt: 'Járdem kerek bolsa, mektep maslahatshısına aytıń.',
+    help: 'Járdem kerek bolsa, klass basshıńızǵa yamasa mektep másláhátshisine aytıń.',
+    helpt: 'Járdem kerek bolsa, mektep másláhátshisine aytıń.',
     list: 'Ele portalǵa qosılmaǵan oqıwshılar', listt: 'Ele portalǵa qosılmaǵan xızmetkerler'
   };
   let D = null, CODE = null;

@@ -2,12 +2,307 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
-## 2026-12-24 (108): Students send in their own certificates; page "Approvals" (SQL 190, function `files`)
+## 2026-12-26 (44): Students send in their own certificates; page "Approvals" (SQL 205, function `files`)
 - My profile, "My certificates": a student adds a certificate as a PDF or a photo (up to 10 MB). A PDF fills the form by itself. It waits until an administrator answers; the student sees "Waiting", "Approved" or "Returned" with the reason, can take a waiting one back and can send a returned one again.
 - New page Approvals (`approvals.html`, administrators): the file beside the details, the checks of the Import tab (duplicates, names, similar names), what differs from the PDF, a warning for new accounts. Approve, correct and approve, or return with a reason. Only an approved certificate gets into the records and, after the next build, on the website. Links to work that waits on other pages. More kinds can be added (`AP.kinds` in `approvals.js`).
-- Rules on the server (`portal/sql/190-cert-uploads.sql`): a student sends only for the own record, sees only the own uploads, changes nothing after the answer. At most 10 waiting and 20 files a day. The function `files` checks the real kind of the file and keeps it in the private bucket.
-- To switch on: run SQL 190, deploy the function `files`, then publish the pages.
-- How to check: sign in as a student, My profile, My certificates, "Add a certificate"; then as an administrator open Approvals. Tests: `portal/tests/ui/check_approvals.py`, `portal/tests/rls/190-cert-uploads.sql`, `portal/tests/functions/files_test.mjs`.
+- Rules on the server (`portal/sql/205-cert-uploads.sql`): a student sends only for the own record, sees only the own uploads, changes nothing after the answer. At most 10 waiting and 20 files a day. The function `files` checks the real kind of the file and keeps it in the private bucket.
+- To switch on: run SQL 205, deploy the function `files`, then publish the pages.
+- How to check: sign in as a student, My profile, My certificates, "Add a certificate"; then as an administrator open Approvals. Tests: `portal/tests/ui/check_approvals.py`, `portal/tests/rls/205-cert-uploads.sql`, `portal/tests/functions/files_test.mjs`.
+
+## 2026-12-26 (43): Reviews of the school on our own website (SQL 204)
+- Google has switched reviews off for schools that teach children of 6–18, so the "Rate us on Google" card led nowhere. It is gone; a block of our own stands in its place under the map.
+- **New page reviews/** in 4 languages: average rating, reviews of parents, students, graduates and visitors, and a short form. No account is needed. A student gives the first name and grade only.
+- Home page: the invitation is always there; the rating and the three newest reviews appear once three are published.
+- **Portal → Sayt → Pikirler** (admins): publish, reply, do not publish (five fixed reasons; criticism is not one of them, the page promises this), a number in the menu, a Telegram notice without the name or the text, a printable QR poster.
+- Database: `portal/sql/204-reviews.sql` (one new table; `menu_counts()` gets one more number). Run it before publishing the site.
+- **How to check**: open kegeyliqm.uz/reviews/, send a review; portal → Pikirler → "Saytqa shıǵarıw"; reload the page: the review is there.
+
+## 2026-12-26 (42): Automatic congratulations for new certificates
+- Every Monday the website makes one News post in 4 languages for the certificates added to the portal in the week before: every international certificate, national ones with A or A+. It names the student, the class, the result and all the teachers who teach the student that subject. With a picture (students' photos).
+- Portal → Control panel → Automatic posts has a new card: all on/off, international / national on/off, lowest SAT and IELTS score, lowest national level, teachers' names on/off, a switch for each student of the next post, and a switch to take a result out of a post already made.
+- Old certificates that are added late, results without a PDF and the same paper added twice never get a post. The first week begins on 28 December 2026, the first post can come on 4 January 2027.
+- Database: `portal/sql/203-auto-cert-posts.sql` (two new tables, one weekly job; nothing old is changed).
+- How to check: add a new certificate with its PDF in the portal, open Control panel → Automatic posts: it is under "Next post". On Monday morning the post is in News.
+
+## 2026-12-26 (41): Control panel: tab "Avtomat postlar" (SQL 202)
+- **New tab in the control panel**: one switch for all birthday posts and a switch for every teacher, the next birthdays first, a preview of each post in 4 languages, who has no birthday or photo, the posts already made and who changed what.
+- A change made before midnight works from that night. Posts already on the website stay.
+- Admins with a limited list of tools do not see it until you tick "Avtomat postlar" for them on the Team tab.
+- Database: `portal/sql/202-auto-posts.sql` (one new table; no old data is changed). Until it is run the tab is hidden and all posts are on.
+- **How to check**: Control panel → Avtomat postlar → switch a teacher off: the line goes grey and the change is listed at the bottom.
+
+## 2026-12-26 (40): Teachers' birthday posts appear by themselves (no SQL)
+- Just after midnight on a teacher's birthday the nightly build adds a News post in 4 languages, with a picture made from the teacher's photo (`_src/bdaypost.py`). The birthday card on the home page links to it.
+- Only facts from the teacher's profile: education, years of teaching, up to three achievements. Never the age.
+- A teacher without a photo gets the initials in the ring. No post for Atashov Aziz and Begdullaev Dastanbek until their birthdays are in `_src/birthdays.py`.
+- A post written by hand for the same teacher and day is used instead. Switch off: `ON = False` in `_src/bdaypost.py`.
+- **How to check**: on 12 January 2027 the News page has the post for Gúlshexra Qarlıbaeva. Any other day: `KQ_TODAY=2027-01-12 python3 _src/build.py`.
+
+## 2026-12-26 (39): Birthday post for Abduǵaniy Keunimjaev (no SQL)
+- News post in 4 languages with a festive picture made from his profile photo (`photos/news/2026-12-26-tuwilgan-kun/hero.jpg`). The birthday card on the home page links to it by itself.
+- **How to check**: News page: the post is at the top; on 26 December the birthday card on the home page has the button "Qutlıqlaw jańalıǵın oqıw".
+
+## 2026-12-26 (38): Milliy dástúr: students send their own documents (SQL 201, files function)
+- **Student's page → Jetiskenlikler → "Hújjet jiberiw"**: a certificate, diploma or marks as a PDF or photo. Above the button: how to make a clear file, and how to scan to PDF with an iPhone or Android. A small, dark or blurry photo gets a warning before it is sent.
+- **Your side**: "Hújjet jiberdi: tekseriń" on the first page of Milliy dástúr and a yellow box on the student's page. Open the file, then "Qabıl etiw" (it goes to the student's documents) or "Qaytarıw" with a reason the student reads; a returned file is deleted from the storage.
+- The student sees: being checked, accepted, or returned with the reason. The Telegram notice has no name and comes at most once an hour.
+- Database: `portal/sql/201-milliy-sent.sql` (one new table, nothing old is changed). The files function lets programme students use this one folder and nothing else.
+- **How to check**: open a student → "Oqıwshı kózi menen" → Jetiskenlikler: the card "Hújjetlerim" is there.
+
+## 2026-12-26 (37): Both footer counters the same size (no SQL)
+- LiveInternet and TopSayt now sit in the same 72×22 frame (LiveInternet was 94×21, TopSayt 56×21). Both are grey and get their colour when touched (`.lvi`, `.tsv` in `_src/style.css`).
+- **How to check**: home page, very bottom: two small grey boxes of one size.
+
+## 2026-12-26 (36): Smaller, calmer TopSayt badge in the footer (no SQL)
+- The badge is now 56×21, as tall as the LiveInternet one next to it, and greyish; it turns full blue when touched or pointed at (`.tsv` in `_src/style.css`).
+- Do not make it smaller or fainter: TopSayt's script reports a badge under 20×8 or nearly transparent as hidden, and hiding it is against their rules.
+- **How to check**: home page, very bottom: the badge is small and grey; point at it and it turns blue.
+
+## 2026-12-26 (35): Page "Useful websites" (no SQL)
+- **New page websites/** in 4 languages: 66 websites in 12 categories, each with a short explanation, its language, a note when part of it costs money, and its own drawn icon (`_src/websites.py`).
+- **"What is your goal?"** at the top: choose "Study in the US", "Raise my IELTS score" and so on, and see which sites to open first, second and third.
+- Search, and a switch for students who do not read English yet.
+- The folder "Resurslar" on the home page has a link to the page under four of its tabs.
+- In the folder, Crash Course now opens its YouTube channel and IMSLP replaces Musopen: their old addresses did not open from Uzbekistan.
+- **How to check**: home page → Resurslar → "All useful websites"; choose a goal, type "sat" in the search.
+
+## 2026-12-26 (34): Milliy dástúr: an archive for students who are not active (no SQL)
+- On the Oqıwshılar tab, paused, finished and former students are now in a closed "Arxiv" at the bottom. Nothing is deleted; changing the status to active brings a student back.
+- **How to check**: Milliy dástúr → Oqıwshılar → press "Arxiv" at the bottom.
+
+## 2026-12-26 (33): TopSayt.uz rating counter in the footer (no SQL)
+- The site was sent to the TopSayt.uz catalogue. Its small counter badge (88×33, the only size they offer) stands next to the LiveInternet one at the bottom of the public pages.
+- Not in the portal, not on the document check pages (verify/) and not on the absence form: the counter sends the full page address to TopSayt.
+- The "Website privacy" policy now says what this counter records. Code: `topsayt()` in `_src/build.py`. Their rules: never hide the badge.
+- **How to check**: open the home page and scroll to the very bottom: the TopSayt badge is there. Open verify/: it is not there.
+
+## 2026-12-26 (32): Milliy dástúr: documents on each student's page (SQL 200)
+- **New card "Hújjetler"** on a student's page: photo, passport or birth certificate, marks, IELTS/SAT, achievements, other. Press a line to open the file.
+- **"Hújjetler papkası"** (Oqıwshılar tab): choose the folder that has one folder per student. The page finds the student and the type of each file by itself, shows the list, and sends only after "Júklew". Choosing the same folder again doubles nothing. The photo also appears on the student's card.
+- Files live privately in Cloudflare R2; only administrators can open them, through a link that works for 10 minutes. Scans saved without compression are made smaller with no visible difference.
+- Passports are kept by the owner's decision, in this place only. Database: `portal/sql/200-milliy-docs.sql` (one new table, nothing old is changed).
+- **How to check**: Milliy dástúr → Oqıwshılar → a student → Hújjetler → "Fayl qosıw".
+
+## 2026-12-26 (31): News post: EducationUSA, free advice on studying in the US (no SQL)
+- New post in 4 languages with its own picture: what EducationUSA is, a road of five steps with dates for grades 9, 10 and 11, a map and contacts of the four centres in Uzbekistan, how to begin from Kegeyli, a ready English letter, programmes, visa facts, questions.
+- **Tech Youth 2027** (free 20-day trip to the US, ages 15–18, apply by 12 January 22:00) has its own yellow box with the days left, and is also on the Opportunities page.
+- Facts were read on 26 December 2026 on the embassy website and other official pages. Code: `_src/edusapost.py`, picture: `_src/tools/edusa_poster.py`.
+- **How to check**: News → first post. Press 9, 10 or 11: the dates of the steps change. Press "Copy" at the letter. Opportunities → "Tech Youth 2027".
+
+## 2026-12-26 (30): Dástúr page: the students' address of the official platform (no SQL)
+- The line under the students' page now names milliydastur.uz (students' address) instead of the counsellors' address, in 4 languages.
+- **How to check**: open kegeyliqm.uz/dastur and read the small line at the bottom.
+
+## 2026-12-26 (29): "Milliy dástúr" in the Admissions menu of the website (no SQL)
+- New line in the menu Admissions, on every page and in 4 languages: it opens the programme students' own page (portal/dastur.html) in the same language. Code: `DASTUR_NAME` in `_src/build.py`.
+- **How to check**: website → menu "Qabıllaw" → "Milliy dástúr" → the blue sign-in page opens.
+
+## 2026-12-26 (28): News post: guide to International ACAC, the counsellors' association (no SQL)
+- New post in 4 languages with its own picture: what the association is, a world map centred on Kegeyli with true distances, two ways to join (free until 14 April 2027, or $61 a year), a list of papers to tick, a ready English letter for asking a member to be your reference, grants, calendar, questions.
+- Facts were read on internationalacac.org on 26 December 2026. Their logo is not used. Code: `_src/acacpost.py`, picture: `_src/tools/acac_poster.py`.
+- **How to check**: News → first post. Press a city on the map: the distance changes. Tick a paper and open the page again: the tick is still there. Press "Copy" at the letter.
+
+## 2026-12-26 (27): Weather page (no SQL)
+- **New page weather/** in 4 languages; pressing the small weather label on the home page opens it.
+- The next 24 hours over the colours of the sky (night, dawn, day), with lesson times marked; slide along it to see each hour. Seven days: press a day and the chart shows it.
+- **On the way to school**: temperature and what to wear at the next way to school and home; in the holidays "Going outside" instead.
+- Wind, humidity, pressure, sunrise and sunset, sun strength, air quality and dust. The source and the time are at the bottom.
+- **How to check**: home page → press the weather label → slide along the chart, press a day.
+
+## 2026-12-26 (26): Weather label: fresh number when you come back, right picture at night (no SQL)
+- A page left open (a phone tab, for example) asks for the weather again when you return to it; before, it kept the old number. New numbers every 15 minutes instead of 30. If the service does not answer for over an hour, the label goes away instead of showing an old number.
+- At night with few clouds it shows the moon, not a cloud (like the portal).
+- **How to check**: leave the home page open, come back later: the number is new.
+
+## 2026-12-26 (25): Resources on the home page (no SQL)
+- **New block "Resurslar"** under "Who are you?": a folder with five tabs (websites, tools, exams, books, video and music), six things in each, in 4 languages, with our own drawn icons (`_src/resources.py`).
+- Our own pages and outside sites are together; an outside site shows its address (on computers) and opens in a new tab. The menu does not change.
+- **How to check**: home page → Resurslar → press each tab; on a phone the tabs slide sideways.
+
+## 2026-12-26 (24): Data check: graduates' certificates without a score (no SQL)
+- **New list** "Graduates and former students: certificate without a score" among the important findings (administrators): name, year, subject and level, with the flag "Make it a task", "It is right" and "Fix".
+- "Fix" now opens the graduate's certificate itself, not the student page. A record without a score is no longer repeated in the list "no PDF".
+- **How to check**: Certificates → Data check → the new list near the top; press "Fix" in a row, add the score and the PDF, save: the row is gone.
+
+## 2026-12-26 (23): Dástúr: the community's emblem on the sign-in page (no SQL)
+- kegeyliqm.uz/dastur opens with the emblem of the "Prezident iqtidorli farzandlari" community and its dark blue pattern. The line about the official platform stays at the foot.
+- After signing in the page looks as before.
+- **How to check**: open kegeyliqm.uz/dastur in a private window.
+
+## 2026-12-26 (22): Milliy dástúr: students sign in with their Gmail, no code needed (SQL 199)
+- A student's profile has a Gmail box (administrators only). A student who signs in on kegeyliqm.uz/dastur with that Gmail goes straight to their own page.
+- It works only for an address Google (or the confirmation e-mail) has proved. Codes stay for a student who uses another Gmail.
+- "Sign-in codes" has one message for all students with a Gmail. "Disconnect" also removes the Gmail, so the page stays closed.
+- **How to check**: Milliy dástúr → Students → "Sign-in codes": students with a Gmail show "Can sign in with Gmail".
+
+## 2026-12-26 (21): "Make it a task" beside findings, and one "Done" button (no SQL)
+- **Flag button** beside every finding of the Data check, the warnings of the Indicator tables and each graduate in table 9: it opens a task that is already filled in (what, who, a week's time) with a link back. Change anything, then save.
+- The task goes to you, or to another member of staff with a portal account. "Copy message" gives the text for somebody without one.
+- A finding with an open task shows "Task given" and leads to it; no doubles.
+- **Tasks**: a task you gave yourself needs one line and "Done", no accepting or sending. It is kept in the archive like the others, with a report number.
+- **How to check**: Certificates → Data check → press the flag in a row → save → Tasks → open it → write a line → "Done".
+
+## 2026-12-26 (20): Tiny weather label on the home page, footer button on computers (no SQL)
+- **"❄️ Kegeyli −5°"**: a small label in the corner of the school photo, in 4 languages, with a little picture for sun, moon, cloud, fog, rain, snow or storm (`_src/homewx.py`). The numbers come from Open-Meteo at most every 30 minutes; if it does not answer, the label is simply not there.
+- **Footer on computers**: the same free space as on phones, so the chat button no longer covers the last line.
+- **How to check**: open the home page and look at the top left corner of the photo; then scroll to the very end on a computer.
+
+## 2026-12-26 (19): Milliy dástúr, part 5: the students' own page (SQL 198)
+- **New page kegeyliqm.uz/dastur** for the programme's students, with its own name, mark and colours: what to do next, tasks ("I have done it"), meetings, announcements, scores and targets, lessons, universities, achievements. 4 languages, light and dark, can be put on the phone's home screen.
+- **Sign-in**: Google or e-mail, then a one-time code from the counsellor (Milliy dástúr → Students → "Sign-in codes"; 14 days, once, ready message to copy). "See as the student" shows the counsellor the same page; "Disconnect" closes it.
+- **Privacy**: a student gets only their own data through one function; never notes, reviewers' comments or other students. The mark is our own, not the programme's official logo, and the foot of the page names the official platform.
+- When a student says a task is done, it shows on the dashboard and next to the task; the counsellor closes it.
+- SQL 198: a new kind of account (`dastur`), three small tables, one new column.
+- **How to check**: Milliy dástúr → a student → "See as the student".
+
+## 2026-12-26 (18): Reports: indicator tables, filled by themselves (no SQL)
+- **New tab "Indicator tables"** in Reports (administrators): the agency's key-indicator tables 1, 2, 3, foreign language, 6 and 9, and the summary, for four school years of graduates, with the lists of names in Uzbek Cyrillic.
+- **Choose** the last school year, the tables, with or without lists, and the director's name. Download Excel or print (A4, one table per page).
+- **"Check before sending"** says what the portal does not know: graduates without a current status, certificates without a level or in another subject.
+- Table 6 (olympiads) and the job details in table 9 are typed on the page and are kept only on that device for now.
+- **How to check**: Reports → Indicator tables; compare table 1 with your own workbook, then press "Download Excel".
+
+## 2026-12-26 (17): Postal index in the school address, footer buttons on phones (no SQL)
+- **230500** is now at the end of the full address in all 4 languages: the footer of every page, the Contact page and the contact part of the home page (one text, `addr_full` in `_src/texts.py`).
+- **Phones and tablets**: free space under the last footer line, so the round chat and snow buttons no longer cover the text at the end of the page (end of `_src/style.css`).
+- **How to check**: open any page on a phone and scroll to the very end: the address ends with 230500, and both round buttons are below the last line.
+
+## 2026-12-26 (16): Milliy dástúr, part 4: reports and alerts (SQL 197)
+- **New tab "Report"**: the counsellor's report for a month, a school year or a year, always in Uzbek: totals, students' results, meetings, tasks, university applications and rating. The numbers come from the portal; three boxes are for your own words (work done, problems, plan). Word file, or print / PDF.
+- Applications and the rating are shown as they are today, and the report says so.
+- **Alerts** (switch at the bottom of the Milliy dástúr dashboard, each administrator for themself): one message at 08:20 to the portal bell and Telegram, only on days that need it: meetings today and tomorrow, tasks, university deadlines and exams that are near; on Mondays also what is late. Numbers and dates only, never a name.
+- SQL 197: two small new tables, a daily timer `md-alerts`.
+- **How to check**: Milliy dástúr → Report → choose a month → "Word file"; dashboard → "Alerts".
+
+## 2026-12-26 (15): Milliy dástúr, part 3: the 100-point rating (SQL 196)
+- **New tab "Rating"** and its link in the Milliy dástúr menu: every student and the programme's 10 categories (IELTS, SAT, olympiads, startups, exchange, volunteering, courses, sport, art, hackathons), with the state on the platform and the points it gave.
+- **"What to do now"**: rejected entries, dates that cannot be right, a score that is not in the rating yet, missing documents, entries ready to send, and entries in review for over 30 days.
+- Each category keeps a list of achievements with "Have the document". The student's page has a rating card and the dashboard a new alert.
+- Points are copied by hand from the platform; the portal never works them out. No certificate numbers or scans are kept. Nothing is sent to the platform.
+- SQL 196: one new table, administrators only.
+- **How to check**: Milliy dástúr → Rating; press any square in the table, add an achievement, save, then open the student.
+
+## 2026-12-26 (14): News post and guide: CERN Beamline for Schools 2027 (no SQL)
+- **New post** in 4 languages (`_src/cernpost.py`, prefix `cbl-`): days left, a bending-magnet demo with energy, field and particle, prizes, rules, the three laboratories, ideas, the 2026 winners, what the proposal contains, a plan and questions.
+- The yellow dates in the plan are the school's suggestion; the blue ones are CERN's. The picture is our own drawing (`_src/tools/cern_poster.py`); CERN's logo is protected and is not used.
+- **Opportunities**: the competition is in the list, with a link to the guide.
+- **How to check**: News → the CERN post. Move both sliders: more field bends the line more, more energy bends it less; "Positron" bends it the other way.
+
+## 2026-12-26 (13): "Keyingi qádem": my universities, with IELTS and SAT (SQL 195)
+- **New part of the tab**: a student chooses up to three universities from the portal's list. Each card shows the valid IELTS and SAT result next to the needed score, and when applications close.
+- **Needed score** = the minimum saved for the university, or the student's own higher target. Most US colleges name no minimum, so then the page says that nothing is saved and an own target can be set. Nothing is guessed.
+- **Steps for this week** (tab and dashboard) now also know: an application that closes within 45 days and is not marked as sent (grade 11), and the IELTS or SAT score the chosen universities need.
+- The student, the class teacher and admins can choose; other teachers and students see nothing of it. SQL 195 adds one small table and changes no other; it was run on 26 Dec.
+- **How to check**: Students → a student of grade 9–11 → "Next step" → "Choose universities".
+
+## 2026-12-26 (12): Russian school calendar page: a clearer title for Google (no SQL)
+- **calendar/ in Russian**: the title now names the years, Uzbekistan, the holidays and the quarters, the words people search for. The heading, the page and the other languages are the same as before.
+- **How to check**: open ru/calendar/ and look at the name of the browser tab.
+
+## 2026-12-26 (11): "Keyingi qádem" on the student dashboard (no SQL)
+- **New card at the top** of the dashboard for students of grades 9–11: the goal with its ring and the same steps for this week as on the student page, in the same order. Each line opens the place where the step is done.
+- Not shown to teachers, admins, grades 5–8, or accounts that are not joined to a student record yet.
+- It only reads, and is switched off together with the tab (`nextstep: false` in config.js).
+- **How to check**: sign in as a student of grade 9–11. The steps on the dashboard and in "My school record" → "Next step" must be the same.
+
+## 2026-12-26 (10): Hungary page for Google, and a link to the CHSB platform (no SQL)
+- **Hungary page** (4 languages): the title in Google now says 2027/28 and that it is about applying from Uzbekistan. The heading on the page is the same as before.
+- **New deadline**: Stipendium Hungaricum was extended to 1 February 2027 (official news of 22 December 2026). Corrected on the Hungary page and in the deadline calendar.
+- **CHSB results page**: a button to the test platform chsb.piima.uz, because many people look for it in Google.
+- **How to check**: open abroad/hungary/ (countdown and "1 February 2027") and results/ (button at the top).
+
+## 2026-12-26 (9): Milliy dástúr: students' photos (SQL 194)
+- A photo can be added in the student's "Edit" form; it shows on the cards, on Progress and on the student's page instead of the initials, never on the large screen.
+- The browser cuts it to a small square before saving; only administrators can see it. Parents' permission is needed first.
+- SQL 194 was run on 26 Dec: one empty column.
+- **How to check**: Milliy dástúr → Students → a student → Edit → "Add photo", save.
+
+## 2026-12-26 (8): "Keyingi qádem": the next step for each student, grades 9–11 (no SQL)
+- **New tab** on the student page: the goal (field and target of the "DTM points" tab), how much of it the certificates already give, and at most three steps for this week, the most important first, each with one button.
+- Steps come from: a booked exam, a certificate that ends soon or has expired, certificates that add the most points, grades that dropped by a point or more in the last month, no field chosen.
+- The student, class teachers, teachers and admins see the same page; journal grades only for people who may see them.
+- It only reads. A step disappears by itself when the portal gets the certificate, the result or better grades.
+- To switch it off: `nextstep: false` in `FEATURES` (config.js).
+- **How to check**: Students → a student of grade 9–11 → "Next step". The points must be the same as in the tab "DTM points".
+
+## 2026-12-26 (7): Milliy dástúr, part 2: university applications (SQL 193)
+- **New tab "Universities"** (also in the menu): each student's own list with programme, deadline, stage, documents, essay, fee waiver, result and the part of the tuition a grant pays.
+- Choosing a university from the portal's list fills in the deadline, the link and the documents, and shows its IELTS / SAT requirement next to the student's score. A university that is not in the list is added with its country.
+- **Dashboard**: next deadlines; a deadline within 14 days that is not sent yet stands first under "Needs attention". The student's page has the list too.
+- Kept apart from our own pupils' applications. SQL 193 was run on 26 Dec: one new table, no old one changed.
+- **How to check**: Milliy dástúr → Universities → "Add university", choose a student and a university, save.
+
+## 2026-12-26 (6): Milliy dástúr: progress with rings (no SQL)
+- **New tab "Progress"** (also in the menu): one card per student with a ring for IELTS, SAT Math and SAT English, the change since about a week ago, and the reasons why somebody needs help. Those who need help come first.
+- **Target line**: score now, target, and how many lessons a week are left until the exam. It needs the target and the exam date in the student's profile.
+- **Side by side**: all students in one table. **Large screen**: only totals of the group, never a name, for showing at a meeting.
+- The dashboard shows the group's average, the student's page has the same rings. Cards of students now show the next task, the last meeting (red after 21 days) and "Open profile".
+- **How to check**: Milliy dástúr → Progress. The change and "Most improved" appear after the second "Update from the platform" on another day.
+
+## 2026-12-26 (5): "It is right" in the Data check counts for the whole school (SQL 191)
+- **Shared**: when an admin or the class teacher presses ✓ or "All are right", the finding is hidden for everyone, not only on that phone. The list "Hidden" says who checked it and when, and can bring it back.
+- It still comes back by itself when the certificate changes. Marks made earlier on a device are handed over when the Data check is opened there.
+- Teachers who are not the class teacher see the findings without ✓. A class teacher no longer gets a "Fix" button on records copied from EduERP, which only an admin may change.
+- `portal/sql/191-cert-check-ok.sql` was run on 26 Dec. It adds one new table and changes no certificate.
+- **How to check**: Data check → press ✓ on a line, then open the page on another phone with another staff account: the line is gone there too. "Hidden" shows your name.
+
+## 2026-12-26 (5): Milliy dástúr, part 1: own section for programme students (SQL 192)
+- **New menu group "Milliy dástúr"** (only administrators): dashboard, students, meetings, tasks, announcements. These students come from other schools, so they are kept apart from our own pupils and numbers.
+- **Dashboard**: who needs attention (missed the last two meetings, overdue task, not on the platform for 30 days, no meeting for 30 days, exam soon), next meetings, lessons on the platform.
+- **Student page**: scores with dates and targets, tasks, meetings with private notes, lessons on the platform and their growth.
+- **Update from the platform**: copy the Dashboard page of advisor.milliydastur.uz, paste it, check the names, save. No password is asked or kept. One copy per day stays as history.
+- **Announcements**: written here, then "Copy for Telegram". Students cannot sign in yet (part 5).
+- **Spelling**: "maslahatshı" and similar are now "másláhátshi" on the Karakalpak pages of the portal and the website. Telegram notices of the counsellor page still have the old word: they change with the next deploy of `notify`.
+- **How to check**: sign in, open "Milliy dástúr" in the menu, press "Add meeting", mark who came, save: the student's page shows it.
+
+## 2026-12-26 (4): Fee waiver on applications; Claude can read the application tracker (SQL 190)
+- **Universities**: every application has a "Fee waiver" field: requested, yes or no. It shows on the application's card until the application is sent.
+- **Claude connector**: new questions: "who has a deadline this week?", "which 11th graders have not started?", "do we have this book?" and "who has overdue books?" (loans: only the librarian and administrators). A student's summary also lists the applications. It still only reads, and class teachers see only their own class.
+- `portal/sql/190-fee-waiver.sql` was run on 26 Dec. It adds one empty column and changes no data.
+- **How to check**: Universities → open an application → "Fee waiver". In Claude ask "which 11th graders have not started applying?".
+
+## 2026-12-26 (3): Data check, new design and more checks (no SQL)
+- **New look** of the tab "Data check" (Certificates → Tracker): share of certificates without a found mistake, five filter tiles, search, class filter, view by problem or by student, Excel.
+- **New checks**: score and level do not match, impossible score, one number at two students, issue date in the future, SAT with a letter level, unusual end date, expired with no newer certificate, empty fields. "Expiring" now looks 90 days ahead.
+- **Fix** opens the certificate itself. The page never corrects anything by itself. "PDF" opens the file to compare.
+- **It is right** (✓) hides a finding on this device only; it comes back when the record changes. Three or more certificates with the same unusual dates are one line.
+- **How to check**: open kegeyliqm.uz/portal/certs.html#check, press "Looks wrong", then "Fix" on a line: the certificate opens with its present values. Close it without saving.
+
+## 2026-12-26 (2): Google sign-in returns to the page you came from (no SQL)
+- **Fixed**: when another page sent you to the login page, signing in with Google always opened the dashboard. Now it returns you to that page, for example "Connect Claude to the portal?" or a library QR code. Signing in with a password already did this.
+- New Google accounts still go to the dashboard first, which asks for their role and class.
+- **How to check**: log out, open kegeyliqm.uz/portal/index.html?next=/portal/library.html, press "Google": the library opens.
+
+## 2026-12-26 (1): Claude connector for the portal, read only (no SQL)
+- **New**: staff can ask Claude about students, absences (PIIMA journal) and exam certificates. Claude signs in with the person's own portal account and sees only what that account may see. It can only read. Students and parents are refused.
+- Edge Function `portal-mcp` (Verify JWT OFF, it checks the sign-in itself) and the approval page `portal/connect.html`.
+- Supabase → Authentication → OAuth Server must be on, authorization path `/portal/connect.html`, dynamic registration on. The page approves only addresses on claude.ai and claude.com.
+- To switch it off: turn off the OAuth Server in Supabase, or delete the function `portal-mcp`.
+- **How to check**: in Claude add the connector `https://giktgjvhfsijthmogjna.supabase.co/functions/v1/portal-mcp`, press Allow on the portal page, then ask "how many students are in each class?".
+
+## 2026-12-25 (3): DTM question bank: the check is finished (data only, no SQL file)
+- **Checked**: 43,656 questions, now also those with a picture, matching and written ones. Only the 3 essay questions have no key to check.
+- **Corrected or put on hold**: 2,424 (each language version counted), 153 of them got another answer key. 44 are kept out of tests (status "needs fixing"). The old text and key of each one are in `qb_text_fixes`.
+- **Still open**: 470 questions (795 with their language versions), mostly history 247, mother tongue 142 and biology 70. No source was found, so they keep the printed key and can appear in tests. School textbooks as PDF would settle more of them.
+- Two maths questions wait for a new picture (the angle is drawn wrongly).
+- They are AI checks: a mistake is possible.
+- **How to check**: Question bank, tab "AI": the results of model `claude-opus-5-6`; list "needs fixing": the questions on hold.
+
+## 2026-12-25 (2): DTM question bank: every question checked, faulty ones repaired (data only, no SQL file)
+- **Checked**: all 42,861 multiple-choice questions without a picture. Uzbek, English and mother tongue questions were solved without seeing the key; Karakalpak and Russian versions were compared with their checked Uzbek originals.
+- **Repaired**: wrong keys, lost or broken text, questions with two right options or none, words that a translation got wrong. The old text and the old key of each one are kept in `qb_text_fixes`.
+- **Doubtful facts** (mostly history, biology, mother tongue) are being looked up in sources. Without proof the printed key stays; with a strong doubt the question is kept out of tests (status "needs fixing").
+- They are AI checks: a mistake is possible. Not checked: questions with pictures, matching and written ones.
+- CLAUDE.md now says where the marks are, so that another chat does not repeat or overwrite this work.
+- **How to check**: Question bank, tab "AI": the results of model `claude-opus-5-6`.
+
+## 2026-12-25 (1): News archive: all posts translated, old translations checked, repeats joined (no SQL)
+- **Translated**: 733 more Telegram posts (agency news, announcements, quotes, older school posts) now have titles in 4 languages, and texts where the post has a real text. Poems and long literary extracts keep only a translated title. 7 posts have almost no text and stay as they were.
+- **Checked**: all 1,173 earlier translations were read next to the original post; 302 got corrections (names, numbers, places, missing facts, grammar), and style was evened out in others (463 posts changed in all). One spelling for class letters in Russian (9-А), for English names (no accents) and for the Student Union.
+- Four posts got titles only on purpose: 3949, 3883 and 129 contain wrong facts in the original (Venus, a black hole, a tortoise's birth year), 4943 is an advertisement for a private course.
+- **Repeats**: 25 repeated posts are joined with their twin (`_src/data/tg/same.txt`), with the photos and videos of both; 8 archive posts that repeat an article of the News page are left out of the archive (`SAME_AS_NEWS` in `_src/tgfeatured.py`). Old addresses forward, in 4 languages. No post or photo was deleted.
+- They are AI translations: a mistake in a name is possible, the original is on every page. To correct one: find its number (the end of the page address) in `_src/data/tg/translations.txt`.
+- **How to check**: kegeyliqm.uz/en/news/archive/2025-06/ → every title is in English. kegeyliqm.uz/news/archive/8241/ opens post 8186. kegeyliqm.uz/news/archive/8934/ opens the article on the News page.
 
 ## 2026-12-24 (107): The teacher who prepared the student, on each certificate (SQL 189)
 - **Portal**: every certificate can name one of our teachers, or another person (typed, seen only in the portal). Certificates → Import has a "Prepared by" column with a suggestion; the new tab **Teachers** lists the older certificates.

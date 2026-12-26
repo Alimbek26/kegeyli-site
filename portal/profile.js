@@ -18,7 +18,7 @@ const viewId = new URLSearchParams(location.search).get('id');
   $('ptabs').innerHTML = tabs.map(([k, ic, l]) => `<a class="chip" data-t="${k}" href="#${k}">${icon(ic, 15)} ${esc(t(l))}</a>`).join('');
   $('cKind').innerHTML = KINDS.map(k => `<option value="${k}">${esc(t('kind_' + k))}</option>`).join('');
   fillForm();
-  // Students send certificates to an administrator (cert-send.js, sql/190); nothing is added to the record before the answer.
+  // Students send certificates to an administrator (cert-send.js, sql/205); nothing is added to the record before the answer.
   if (ME.profile.role === 'student') {
     $('addCert').remove(); $('certGrid').remove(); $('certsNote').remove();
     if (FEATURES.certUpload) mountCertSend($('certSend'), ME).catch(() => {});

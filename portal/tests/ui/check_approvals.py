@@ -1,4 +1,4 @@
-"""Certificates sent in by students (profile.html#certificates) and the page Approvals (approvals.html), sql/190, in headless Chrome with invented people.
+"""Certificates sent in by students (profile.html#certificates) and the page Approvals (approvals.html), sql/205, in headless Chrome with invented people.
 Student on a phone: PDF read into the form, photo, errors, sending (record id never sent), taking back, sending a returned one again, account without a record.
 Administrator: list, file beside the details, differences from the PDF, duplicate and name warnings, correct and approve, return with a reason, answered list.
 Then 4 languages at 360 and 1280 px, light and dark: no JS errors, no untranslated keys, no sideways scroll.
@@ -105,7 +105,7 @@ def student(br):
     p.click('[data-more]'); p.wait_for_selector('.cu-pick'); p.locator('.cu-big:not(.cam) input').set_input_files({'name': 'x.pdf', 'mimeType': 'application/pdf', 'buffer': PDF['other']}); p.wait_for_selector('.cu-form .cu-err'); need('BASQAEV' in p.inner_text('.cu-form .cu-err'), 'student: a certificate of another person gets a warning')
     need(not errs, f'student: no JS errors {errs}'); ctx.close()
     ctx, p, errs = open_page(br, 'profile.html#certificates', 'student', 390, extra="window.__DATA.students.forEach(s => { s.profile_id = null; }); window.__DATA.cert_uploads = [];"); p.wait_for_selector('.cu-hero'); need(p.locator('[data-cu=add]').count() == 0 and 'class teacher' in p.inner_text('.cu-hero'), 'student: an account without a school record is told what to do'); ctx.close()
-    ctx, p, errs = open_page(br, 'profile.html#certificates', 'student', 390, extra="delete window.__DATA.cert_uploads;"); p.wait_for_selector('.oc-row'); p.wait_for_timeout(200); need(p.locator('.cu-hero').count() == 0 and not errs, 'student: before sql/190 the page is as it was'); ctx.close()
+    ctx, p, errs = open_page(br, 'profile.html#certificates', 'student', 390, extra="delete window.__DATA.cert_uploads;"); p.wait_for_selector('.oc-row'); p.wait_for_timeout(200); need(p.locator('.cu-hero').count() == 0 and not errs, 'student: before sql/205 the page is as it was'); ctx.close()
 
 def approver(br):
     ctx, p, errs = open_page(br, 'approvals.html', 'admin', 1440)
@@ -128,7 +128,7 @@ def approver(br):
     ctx, p, errs = open_page(br, 'approvals.html', 'admin', 1280, cors=False); p.wait_for_selector('.ap-frame'); p.wait_for_function("document.querySelector('#apCh').textContent.includes('could not read')"); need(not errs, 'admin: when the bucket does not let the page read the file, it is shown in a frame'); ctx.close()
     for role in ('teacher', 'student'):
         ctx, p, errs = open_page(br, 'approvals.html', role); p.wait_for_url('**/dashboard.html'); need(True, f'{role}: sent away from the approvals page'); ctx.close()
-    ctx, p, errs = open_page(br, 'approvals.html', 'admin', extra="window.__RPCFN.cu_queue = () => ({ __error: { code: 'PGRST202', message: 'Could not find the function public.cu_queue' } });"); p.wait_for_selector('#apOff .empty'); need('sql/190' in p.inner_text('#apOff'), 'admin: before sql/190 the page says so'); ctx.close()
+    ctx, p, errs = open_page(br, 'approvals.html', 'admin', extra="window.__RPCFN.cu_queue = () => ({ __error: { code: 'PGRST202', message: 'Could not find the function public.cu_queue' } });"); p.wait_for_selector('#apOff .empty'); need('sql/205' in p.inner_text('#apOff'), 'admin: before sql/205 the page says so'); ctx.close()
 
 def looks(br):
     for lang in ('kaa', 'en', 'uz', 'ru'):

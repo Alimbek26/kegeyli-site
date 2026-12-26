@@ -23,7 +23,7 @@ T = {
  "nobody": L("Ele heshkim joq — birinshi bol!", "Nobody yet — be the first!", "Hali hech kim yo‘q — birinchi bo‘l!", "Пока никого — будь первым!"),
  "lv": L("{l}-dáreje", "Level {l}", "{l}-daraja", "Уровень {l}"),
  "idea_h": L("Oyın ideyań bar ma?", "Have an idea for a game?", "O‘yin g‘oyang bormi?", "Есть идея для игры?"),
- "idea_p": L("Qanday oyın kerek ekenin muǵalliminńe yamasa mektep maslahatshısına ayt — eń jaqsı ideyalar usı betke qosıladı.",
+ "idea_p": L("Qanday oyın kerek ekenin muǵalliminńe yamasa mektep másláhátshisine ayt — eń jaqsı ideyalar usı betke qosıladı.",
              "Tell your teacher or the school counselor what game you would like — the best ideas will be added to this page.",
              "Qanday o‘yin kerakligini o‘qituvchingga yoki maktab maslahatchisiga ayt — eng yaxshi g‘oyalar shu sahifaga qo‘shiladi.",
              "Расскажи учителю или школьному консультанту, какую игру ты хочешь, — лучшие идеи появятся на этой странице."),

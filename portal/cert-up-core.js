@@ -1,5 +1,5 @@
 /* ===== Certificates sent in by students: what the student's window (cert-send.js) and the approvals page (approvals.js) share =====
-   Needs certs-import.js (parseCert, addYears, loads pdf.js) and config.js. The database checks every value again (cu_fields in sql/190). */
+   Needs certs-import.js (parseCert, addYears, loads pdf.js) and config.js. The database checks every value again (cu_fields in sql/205). */
 const CUP = (() => {
   const KINDS = ['nat', 'lang', 'ielts', 'sat'], MAX = 10 * 1048576;
   // value stored in the portal → label key

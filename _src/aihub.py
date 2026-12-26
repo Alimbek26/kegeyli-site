@@ -33,7 +33,7 @@ HT = {
  "soon": L("Tez arada", "Coming soon", "Tez orada", "Скоро"),
  "new": L("Jańa", "New", "Yangi", "Новое"),
  "idea_h": L("Qaysı tema kerek?", "Which topic next?", "Qaysi mavzu kerak?", "Какая тема нужна?"),
- "idea_p": L("AI haqqında neni bilgińiz keletuǵının mektep maslahatshısına aytıń — kelesi sabaqtı sol tema boyınsha tayarlaymız.",
+ "idea_p": L("AI haqqında neni bilgińiz keletuǵının mektep másláhátshisine aytıń — kelesi sabaqtı sol tema boyınsha tayarlaymız.",
              "Tell the school counsellor what you want to know about AI, and the next lesson will be about that.",
              "AI haqida nimani bilmoqchi ekaningizni maktab maslahatchisiga ayting — keyingi darsni shu mavzuda tayyorlaymiz.",
              "Скажите школьному консультанту, что вы хотите узнать об ИИ, — следующий урок сделаем об этом."),

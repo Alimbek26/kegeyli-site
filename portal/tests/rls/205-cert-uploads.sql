@@ -1,4 +1,4 @@
--- 190: certificates sent in by students. Invented people only; rolled back. a1 admin, b1 teacher, d1 d2 pupils, d3 a pupil account without a record, d4 a pupil who left.
+-- 205: certificates sent in by students. Invented people only; rolled back. a1 admin, b1 teacher, d1 d2 pupils, d3 a pupil account without a record, d4 a pupil who left.
 begin;
 reset role;
 insert into auth.users (id, email, raw_user_meta_data) select ('00000000-0000-0000-0000-0000000190' || x)::uuid, x || '190@x', jsonb_build_object('full_name', x) from unnest(array['a1','b1','d1','d2','d3','d4']) x;

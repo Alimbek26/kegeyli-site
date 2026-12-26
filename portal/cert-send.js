@@ -1,12 +1,12 @@
 /* ===== A student sends in a certificate (profile.html#certificates) =====
-   sql/190: cu_send / cu_withdraw; the record is taken from the account in the database, never from this page. Files: r2Upload with purpose
+   sql/205: cu_send / cu_withdraw; the record is taken from the account in the database, never from this page. Files: r2Upload with purpose
    cert-upload (private; the files function looks at the bytes). An administrator answers on approvals.html. Labels cu_* in cert-up-i18n.js,
    styles cert-up.css, shared parts cert-up-core.js (CUP). mountCertSend(box, ME) is called by profile.js. */
 const CS = { box: null, me: null, sid: null, name: '', rows: [], d: null, dlg: null, busy: false };
 async function mountCertSend(box, me) {
   CS.box = box; CS.me = me;
   const [st, up] = await Promise.all([sb.from('students').select('id, full_name').eq('profile_id', me.user.id).maybeSingle(), readSent()]);
-  if (up.error) return;   // sql/190 has not been run: the page stays as it was
+  if (up.error) return;   // sql/205 has not been run: the page stays as it was
   CS.sid = st.data?.id || null; CS.name = st.data?.full_name || ''; CS.rows = up.data || [];
   drawSent(); box.hidden = false;
   box.addEventListener('click', onSentClick);

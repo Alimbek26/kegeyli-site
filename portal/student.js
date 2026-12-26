@@ -38,6 +38,7 @@ function fail(msg, ic = 'search') {
 async function load(id) {
   if (typeof SDM !== 'undefined') SDM.reset();
   if (typeof SJR !== 'undefined') SJR.reset();
+  if (typeof NXT !== 'undefined') NXT.reset();
   if (typeof SQX !== 'undefined') SQX.reset();
   if (typeof ECO !== 'undefined') ECO.reset();
   if (typeof UMX !== 'undefined') UMX.reset();
@@ -142,7 +143,7 @@ function render() {
     // teachers: tell the psychologist about this pupil (psych.html, sql/51)
     isStaff(ME.profile) && FEATURES.psych && S.status === 'studying' ? `<a class="btn ghost sm" href="psych.html#refer:${esc(S.id)}">${icon('heart', 15)} ${esc(t('sp_refer_psy'))}</a>` : ''
   ].join('');
-  const tabs = [['overview', 'home'], ['future', 'star'], ['personal', 'lock'], ['results', 'chart']]
+  const tabs = [['overview', 'home']].concat(nxtOn() ? [['next', 'compass']] : []).concat([['future', 'star'], ['personal', 'lock'], ['results', 'chart']])
     .concat(sjrOn() ? [['journal', 'quiz']] : [])
     .concat(dtmOn() ? [['dtm', 'flag']] : []).concat(sqxOn() ? [['paper', 'quiz']] : []).concat(ecoOn() ? [['essay', 'edit'], ['match', 'compass']] : []).concat([['ach', 'award']])
     .concat(canEdit ? [['notes', 'chat']] : []).concat([['history', 'clock']]);
@@ -178,6 +179,8 @@ function nameColor(n) { let h = 0; for (const ch of n || '') h = (h * 31 + ch.ch
 
 // DTM points tab (student-dtm.js): grades 9–11
 const dtmOn = () => typeof SDM !== 'undefined' && SDM.show(classById(S.current_class_id));
+// "Keyingi qádem" tab (student-next.js): goal and three tasks for this week, grades 9–11
+const nxtOn = () => typeof NXT !== 'undefined' && NXT.show();
 // Journal tab (student-journal.js): grades and absences from the PIIMA journal copy (sql/86)
 const sjrOn = () => typeof SJR !== 'undefined' && SJR.show();
 // Paper tests tab (student-qx.js): DTM paper test results (sql/119)
@@ -185,10 +188,10 @@ const sqxOn = () => typeof SQX !== 'undefined' && SQX.show();
 // Essay coach tab (student-essay.js): Claude's feedback on application essays (sql/174)
 const ecoOn = () => typeof ECO !== 'undefined' && ECO.show() && S.status === 'studying';
 function showTab(k) {
-  if (!['overview', 'future', 'personal', 'results', 'ach', 'history'].concat(canEdit ? ['notes'] : []).concat(dtmOn() ? ['dtm'] : []).concat(sjrOn() ? ['journal'] : []).concat(sqxOn() ? ['paper'] : []).concat(ecoOn() ? ['essay', 'match'] : []).includes(k)) k = 'overview';
+  if (!['overview', 'future', 'personal', 'results', 'ach', 'history'].concat(canEdit ? ['notes'] : []).concat(dtmOn() ? ['dtm'] : []).concat(nxtOn() ? ['next'] : []).concat(sjrOn() ? ['journal'] : []).concat(sqxOn() ? ['paper'] : []).concat(ecoOn() ? ['essay', 'match'] : []).includes(k)) k = 'overview';
   document.querySelectorAll('.sp-tabs [data-tab]').forEach(b => { const on = b.dataset.tab === k; b.classList.toggle('on', on); b.setAttribute('aria-selected', on); });
   history.replaceState(null, '', '#' + k);
-  $('pane').innerHTML = ({ overview: paneOverview, future: paneFuture, personal: panePersonal, results: paneResults, ach: paneAch, notes: paneNotes, history: paneHistory, dtm: () => SDM.pane(), journal: () => SJR.pane(), paper: () => SQX.pane(), essay: () => ECO.pane(), match: () => UMX.pane() }[k])();
+  $('pane').innerHTML = ({ overview: paneOverview, future: paneFuture, personal: panePersonal, results: paneResults, ach: paneAch, notes: paneNotes, history: paneHistory, dtm: () => SDM.pane(), next: () => NXT.pane(), journal: () => SJR.pane(), paper: () => SQX.pane(), essay: () => ECO.pane(), match: () => UMX.pane() }[k])();
   if (k === 'personal' && canEdit && typeof sdCard === 'function') $('pane').insertAdjacentHTML('beforeend', sdCard());
   if (k === 'notes' && $('spnBody')) NOTE_DRAFT = keepDraft('student-note-' + S.id, ['spnBody'], $('spnBody').closest('.spn-new'));
   hydrateIcons();

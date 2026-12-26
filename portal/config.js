@@ -584,7 +584,7 @@ function navHtml(active, profile) {
   const staff = isStaff(profile), member = isMember(profile);
   const items = [['dashboard.html', 'home', 'dashboard']];
   if (staff) items.push(['tasks.html', 'check', 'tk_title']);
-  if (profile && profile.role === 'admin' && FEATURES.certUpload) items.push(['approvals.html', 'inbox', 'ap_title']);   // everything that waits for an administrator's yes (sql/190)
+  if (profile && profile.role === 'admin' && FEATURES.certUpload) items.push(['approvals.html', 'inbox', 'ap_title']);   // everything that waits for an administrator's yes (sql/205)
   if (staff && FEATURES.students) items.push(['students.html', 'users', 'students']);
   if (staff && FEATURES.students) items.push(['certs.html', 'award', 'ct_title']);   // certificate tracker (sql/28)
   if (staff) items.push(['cert-desk.html', 'certDoc', 'cd_title']);   // certificate desk (sql/29): make, print, confirm school certificates
@@ -609,8 +609,11 @@ function navHtml(active, profile) {
   if (profile && profile.role === 'admin' && FEATURES.inbox) items.push(['inbox.html', 'inbox', 'ix_title']);   // incoming letters (sql/179)
   if (profile && profile.role === 'admin' && FEATURES.spravka) items.push(['spravka.html', 'idcard', 'spv_title']);   // proof of study or work (sql/109), admins only
   if (profile && profile.role === 'admin' && FEATURES.admission) items.push(['admission.html', 'flag', 'ik_title']);   // admission requests from the website form (sql/146), admins only
+  if (profile && profile.role === 'admin' && FEATURES.reviews) items.push(['reviews.html', 'star', 'rvp_title']);   // reviews of the school from the website (sql/204), admins only
   if (profile && profile.role === 'admin' && FEATURES.bank) items.push(['bank.html', 'layers', 'qb_title']);   // question bank for the DTM paper tests (sql/110)
   if (profile && profile.role === 'admin' && FEATURES.bank) items.push(['guests.html', 'users', 'gst_title']);   // guests from other schools: approve, university match, DTM booklets (sql/186)
+  // students of the national programme (sql/192, milliy.html), admins only: one page, nine links of its own menu group
+  if (profile && profile.role === 'admin' && FEATURES.milliy) items.push(['milliy.html', 'award', 'mq_title'], ['milliy.html#progress', 'chart', 'mq_nav_progress'], ['milliy.html#students', 'users', 'mq_nav_students'], ['milliy.html#rating', 'star', 'mq_nav_rating'], ['milliy.html#apps', 'globe', 'mq_nav_apps'], ['milliy.html#meetings', 'calendar', 'mq_nav_meetings'], ['milliy.html#tasks', 'check', 'mq_nav_tasks'], ['milliy.html#news', 'megaphone', 'mq_nav_news'], ['milliy.html#report', 'file', 'mq_nav_report']);
   if (profile && profile.role === 'admin' && FEATURES.control) items.push(['control.html', 'sliders', 'cp_title']);   // control panel: does everything work? (sql/150), admins only
   // Storage dashboard (sql/145): since sql/153 a tab of the control panel (control.html#storage); storage.html only sends people there
   if (FEATURES.lessons) items.push(['learn.html', 'play', 'lessons']);
@@ -730,11 +733,12 @@ const NAV_GROUPS = [
   ['nav_g_exam', 'quiz', ['tests.html', 'bank.html']],   // Dec 2026 round 3: term-exam practice + DTM question bank in one place
   ['nav_g_student', 'users', ['students.html', 'student.html', 'absence-desk.html', 'parents.html']],
   ['nav_g_uni', 'globe', ['universities.html', 'letters.html', 'certs.html', 'cert-desk.html', 'portfolio.html', 'counsel.html']],   // counselling: all the counsellor's pages together
+  ['nav_g_md', 'award', ['milliy.html']],   // Milliy dástúr: its own group (the links milliy.html#… belong to it)
   ['nav_g_care', 'heart', ['psych.html']],
   ['nav_g_talk', 'chats', ['chat.html', 'forum.html', 'blog.html', 'articles.html']],
   ['nav_g_school', 'grad', ['timetable.html', 'calendar.html', 'teachers.html', 'workers.html', 'help.html']],
   ['nav_g_work', 'check', ['approvals.html', 'tasks.html', 'reports.html', 'observe.html', 'seminars.html', 'pedkenes.html']],
-  ['nav_g_office', 'stamp', ['inbox.html', 'orders.html', 'spravka.html', 'admission.html']],
+  ['nav_g_office', 'stamp', ['inbox.html', 'orders.html', 'spravka.html', 'admission.html', 'reviews.html']],
   ['nav_g_manage', 'shield', ['control.html', 'guests.html', 'files.html', 'admin.html']],
   ['nav_g_apps', 'download', ['ejournal.html', 'checkin.html', 'ai-worker.html']]
 ];
@@ -749,7 +753,7 @@ const NAV_PAIRS = [
 // Menu links -> [{ key, ic, links }], empty groups left out.
 // Admins get one more group, "Website": the pages that change what visitors of kegeyliqm.uz see or send. It sits just before
 // Management; its pages leave their usual groups for admins only (teachers and students keep the old groups).
-const NAV_SITE = ['nav_g_site', 'article', ['blog.html', 'articles.html', 'forum.html', 'admission.html', 'files.html']];
+const NAV_SITE = ['nav_g_site', 'article', ['blog.html', 'articles.html', 'forum.html', 'reviews.html', 'admission.html', 'files.html']];
 function navGroupList() {
   let role = ''; try { role = (CURRENT_PROFILE || CACHED_ME || {}).role; } catch {}
   if (role !== 'admin') return NAV_GROUPS;
@@ -867,10 +871,12 @@ const FEATURES = {
   chat: true,            // student chat (sql/40, chat.html)
   library: true,         // school library (sql/42, library.html)
   psych: true,           // school psychologist (sql/43, psych.html)
+  nextstep: true,        // "Keyingi qádem" tab on the student page, grades 9–11 (student-next.js)
   counsel: true,         // meetings with the school counsellor (sql/64, counsel.html)
   observe: true,         // lesson observations (sql/53, observe.html)
   pedkenes: true,        // pedagogical council: meetings, votes, minutes (sql/94, pedkenes.html)
   admission: true,       // admission requests from the website form (sql/146, admission.html; admins only)
+  reviews: true,         // reviews of the school from the website: check, publish, reply (sql/204, reviews.html; admins only)
   spravka: true,         // maǵlıwmatnama: proof of study or work, register, QR check (sql/109, spravka.html; admins only)
   orders: true,          // orders: class transfer, register, QR check (sql/103, orders.html; admins only)
   inbox: true,           // incoming letters: register, Claude reads the pages, tasks with deadlines, links (sql/179, inbox.html; office = Orders people, doers = responsible staff)
@@ -880,8 +886,9 @@ const FEATURES = {
   journal: true,         // copy of the PIIMA journal: grades, NB, topics, gaps (sql/86, journal.html)
   portfolio: true,       // student portfolio with PDF export (sql/93, portfolio.html)
   essay: true,           // essay coach: Claude's feedback on application essays, counsellors + admins (sql/174, student page tab "Essay"). ON since 21 Dec 2026
+  milliy: true,          // students of the national programme "Prezident iqtidorli farzandlari" (sql/192, milliy.html; admins only)
   control: true,         // control panel: lights for website, backup, storage, server, jobs, Telegram, journal (sql/150, control.html; admins only)
-  certUpload: true,      // students send in certificates, administrators approve them (sql/190, profile.html#certificates → approvals.html)
+  certUpload: true,      // students send in certificates, administrators approve them (sql/205, profile.html#certificates → approvals.html)
   students: true,        // school records: student database (staff only) — needs sql/06
   parents: true,         // parent accounts: own children's grades + homework (sql/147, parent.html; preview with ?preview=1). Also parent_settings.on in the database
   personal_data: false   // date of birth, phones, address, parents: OFF until the director approves the consent text
@@ -935,7 +942,7 @@ function pageNavKey(p) {
   const f = (location.pathname.split('/').pop() || 'dashboard.html').replace('.html', '');
   return ({ dashboard: 'dashboard', tasks: 'tk_title', reports: 'rp_title', report: 'rp_title', students: 'students',
     student: isStaff(p) ? 'students' : 'sp_my', forum: 'forum', teachers: 'te_title', teacher: 'te_title', workers: 'wk_menu',
-    worker: 'wk_menu', files: 'fl_title', admin: 'admin', learn: 'lessons', universities: 'un_title', letters: 'lt_title', certs: 'ct_title', library: 'lb_title', psych: 'py_title', observe: 'ob_title', tests: 'tp_title', bank: 'qb_title', pedkenes: 'pk_title', orders: 'or_title', inbox: 'ix_title', spravka: 'spv_title', admission: 'ik_title', seminars: 'sem_title', parents: 'par_menu', timetable: 'tw_title', calendar: 'kc_title', help: 'hlp_title' })[f] || '';
+    worker: 'wk_menu', files: 'fl_title', admin: 'admin', learn: 'lessons', universities: 'un_title', letters: 'lt_title', certs: 'ct_title', library: 'lb_title', psych: 'py_title', observe: 'ob_title', tests: 'tp_title', bank: 'qb_title', pedkenes: 'pk_title', orders: 'or_title', inbox: 'ix_title', spravka: 'spv_title', admission: 'ik_title', reviews: 'rvp_title', seminars: 'sem_title', parents: 'par_menu', timetable: 'tw_title', calendar: 'kc_title', help: 'hlp_title', milliy: 'mq_title' })[f] || '';
 }
 (function instantHeader() {
   const nav = document.getElementById('nav');
@@ -985,7 +992,7 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden && do
 
 /* ---------- Numbers in the menu: work that is waiting for this person (sql/95 menu_counts; staff only) ---------- */
 // The number goes down when the work is done, not when a notice is read. MENU_N is declared near the top (the menu is drawn early).
-const MENU_AT = { 'absence-desk.html': 'absence', 'portfolio.html': 'portfolio', 'cert-desk.html': 'certs', 'tests.html': 'tests', 'reports.html': 'reports', 'admin.html': 'accounts', 'admission.html': 'admission', 'guests.html': 'guests', 'approvals.html': 'uploads' };
+const MENU_AT = { 'absence-desk.html': 'absence', 'portfolio.html': 'portfolio', 'cert-desk.html': 'certs', 'tests.html': 'tests', 'reports.html': 'reports', 'admin.html': 'accounts', 'admission.html': 'admission', 'guests.html': 'guests', 'reviews.html': 'reviews', 'approvals.html': 'uploads' };
 const menuN = (a) => MENU_N[MENU_AT[a.getAttribute('href')]] || 0;
 function putMenuN(a) {
   const n = menuN(a);
@@ -1018,7 +1025,7 @@ let MENU_S = null;
 function menuCountsSoon() { clearTimeout(MENU_S); MENU_S = setTimeout(() => menuCounts().catch(() => {}), 300); }
 document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - MENU_AT_MS > 15000) menuCountsSoon(); });
 // After an action that finishes waiting work, the numbers are read again
-const MENU_WORK = ['abs_desk', 'ik_desk', 'cert_desk', 'portfolio_review', 'portfolio_save', 'portfolio_delete', 'tp_review_set', 'tp_review_save', 'report_review', 'gx_admin_set', 'cu_review'];
+const MENU_WORK = ['abs_desk', 'ik_desk', 'rv_desk', 'cert_desk', 'portfolio_review', 'portfolio_save', 'portfolio_delete', 'tp_review_set', 'tp_review_save', 'report_review', 'gx_admin_set', 'cu_review'];
 (() => {
   const rpc = sb.rpc.bind(sb);
   sb.rpc = (name, args, ...rest) => {
@@ -1232,12 +1239,13 @@ function renderSide() {
   const who = (typeof CURRENT_PROFILE !== 'undefined' && CURRENT_PROFILE) || (typeof CACHED_ME !== 'undefined' && CACHED_ME) || {};
   const at = (a) => a.getAttribute('href').split(/[?#]/)[0];
   const pins = navPins(who);
-  const pinned = pins.flatMap(h => links.filter(a => at(a) === h));
+  const part = (a) => a.getAttribute('href').includes('#');   // a link to one part of a page (milliy.html#tasks): never pinned, no star
+  const pinned = pins.flatMap(h => links.filter(a => at(a) === h && !part(a)));
   const rest = links.filter(a => !pinned.includes(a));
   const saved = sideOpen();
   const base = NAV_PIN[who.role] || ['dashboard.html'], favs = navFavs(who);
   const star = (h) => base.includes(h) || !isMember(who) ? '' : `<button type="button" class="sd-fav" data-fav="${esc(h)}" aria-pressed="${favs.includes(h)}" title="${esc(t(favs.includes(h) ? 'nav_fav_off' : 'nav_fav_on'))}" aria-label="${esc(t(favs.includes(h) ? 'nav_fav_off' : 'nav_fav_on'))}">${icon('star', 14)}</button>`;
-  const row = (a, label) => `<span class="sd-row"><a href="${a.getAttribute('href')}" class="sd-a${a.classList.contains('active') ? ' on' : ''}"${a.classList.contains('active') ? ' aria-current="page"' : ''}>${a.querySelector('svg').outerHTML}<span>${esc(label || a.querySelector('span').textContent.trim())}</span></a>${star(at(a))}</span>`;
+  const row = (a, label) => `<span class="sd-row"><a href="${a.getAttribute('href')}" class="sd-a${a.classList.contains('active') ? ' on' : ''}"${a.classList.contains('active') ? ' aria-current="page"' : ''}>${a.querySelector('svg').outerHTML}<span>${esc(label || a.querySelector('span').textContent.trim())}</span></a>${part(a) ? '' : star(at(a))}</span>`;
   const list = (ls) => {
     let out = '', done = new Set();
     for (const a of ls) {

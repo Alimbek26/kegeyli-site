@@ -1,4 +1,4 @@
--- Local stand-ins for the hand-made tables that sql/190 needs, with the columns and the file check they have in Supabase.
+-- Local stand-ins for the hand-made tables that sql/205 needs, with the columns and the file check they have in Supabase.
 drop table if exists public.student_exam_certificates cascade;
 create table if not exists public.files (id uuid primary key default gen_random_uuid(), visibility text not null, key text not null, name text not null, mime text not null, size bigint,
   purpose text not null default 'general', status text not null default 'pending', owner_id uuid not null, created_at timestamptz not null default now());
@@ -25,3 +25,4 @@ create table if not exists public.issued_certs (id text, status text);
 alter table public.issued_certs add column if not exists status text, add column if not exists deleted_at timestamptz, add column if not exists stamp_req_at timestamptz;
 create table if not exists public.staff_reports (id bigint, author_id uuid, reviewer_id uuid, status text);
 create table if not exists public.ik_requests (id bigint, status text);
+create table if not exists public.rv_reviews (id bigint, status text);   -- sql/204, read by menu_counts()

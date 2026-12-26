@@ -222,11 +222,11 @@ $P -d kq_gm -c "alter table public.universities add column if not exists subject
 for i in 1 2; do $P -d kq_gm -f "$SQL/187-uni-suggest.sql" >/dev/null || { echo "FAILED in 187-uni-suggest.sql (run $i)"; exit 1; }; done
 $P -d kq_gm -At -f "$HERE/rls/182-uni-match-guests.sql" 2>&1 | grep -E "FAIL|ERROR" | sed "s/^/after 187: /"
 $P -d kq_gm -At -f "$HERE/rls/187-uni-suggest.sql" 2>&1 | grep -E "PASS|FAIL|ERROR" | sed "s/^.*\(PASS\|FAIL\|ERROR\)/\1/"
-# 190 (certificates sent in by students) needs 186 and two hand-made tables (stand-ins with the live columns and the live file check): on its own copy of kq_gm
+# 205 (certificates sent in by students) needs 186, one table of 204 and two hand-made tables (stand-ins with the live columns and the live file check): on its own copy of kq_gm
 $P -d postgres -c "drop database if exists kq_cu" -c "create database kq_cu template kq_gm" >/dev/null
-$P -d kq_cu -f "$HERE/stubs-190.sql" >/dev/null
-for i in 1 2; do $P -d kq_cu -f "$SQL/190-cert-uploads.sql" >/dev/null || { echo "FAILED in 190-cert-uploads.sql (run $i)"; exit 1; }; done
-$P -d kq_cu -At -f "$HERE/rls/190-cert-uploads.sql" 2>&1 | grep -E "PASS|FAIL|ERROR" | sed "s/^.*\(PASS\|FAIL\|ERROR\)/\1/"
+$P -d kq_cu -f "$HERE/stubs-205.sql" >/dev/null
+for i in 1 2; do $P -d kq_cu -f "$SQL/205-cert-uploads.sql" >/dev/null || { echo "FAILED in 205-cert-uploads.sql (run $i)"; exit 1; }; done
+$P -d kq_cu -At -f "$HERE/rls/205-cert-uploads.sql" 2>&1 | grep -E "PASS|FAIL|ERROR" | sed "s/^.*\(PASS\|FAIL\|ERROR\)/\1/"
 # 56 (registration: name from the class list, Google finish) needs 10 and 13: on its own copy (made after the rls tests: they add test_ok)
 $P -d postgres -c "drop database if exists kq_reg" -c "create database kq_reg template kq_test" >/dev/null
 $P -d kq_reg -f "$SQL/10-auto-approve-students.sql" >/dev/null && $P -d kq_reg -f "$SQL/13-link-student-accounts.sql" >/dev/null || { echo "FAILED loading 10/13 for 55"; exit 1; }
@@ -296,5 +296,8 @@ $P -d kq_par -At -f "$HERE/rls/155-mfa-remind.sql" 2>&1 | grep -E "PASS|FAIL|ERR
 # 156 (history of the control panel lights) needs 153
 for i in 1 2; do $P -d kq_par -f "$SQL/156-control-history.sql" >/dev/null || { echo "FAILED in 156-control-history.sql (run $i)"; exit 1; }; done
 $P -d kq_par -At -f "$HERE/rls/156-control-history.sql" 2>&1 | grep -E "PASS|FAIL|ERROR" | sed "s/^.*\(PASS\|FAIL\|ERROR\)/\1/"
+# 202 (automatic website posts) needs 153
+for i in 1 2; do $P -d kq_par -f "$SQL/202-auto-posts.sql" >/dev/null || { echo "FAILED in 202-auto-posts.sql (run $i)"; exit 1; }; done
+$P -d kq_par -At -f "$HERE/rls/202-auto-posts.sql" 2>&1 | grep -E "PASS|FAIL|ERROR" | sed "s/^.*\(PASS\|FAIL\|ERROR\)/\1/"
 # Pages: 4 languages, phone and desktop width, admin and teacher (needs Playwright + Chrome)
 python3 "$HERE/ui/check_pages.py" /tmp/kq-shots
