@@ -30,7 +30,9 @@ import newscerts as _NC24
 import cernpost as _CBL
 import acacpost as _IAC
 import edusapost as _EUS
+import kitappost as _KPO
 NEWS = [
+ _KPO.POST,
  dict(date="2026-12-26", tag="announce", photo="news/2026-12-26-tuwilgan-kun/hero.jpg", focus="50% 50%",
   link="teachers/keunimjaev-abduganiy/", link_t=("Muǵallim profili", "Teacher’s profile", "O‘qituvchi profili", "Профиль учителя"),
   card=("Abduǵaniy Keunimjaevtı tuwılǵan kúni menen qutlıqlaymız!", "Happy birthday, Abduganiy Keunimjaev!", "Abdug‘aniy Keunimjaevni tug‘ilgan kuni bilan tabriklaymiz!", "Поздравляем Абдугания Кеунимжаева с днём рождения!"),

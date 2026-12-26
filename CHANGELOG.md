@@ -2,6 +2,11 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-26 (60): News post about Kitap (no SQL)
+- A long post in 4 languages: what Kitap is, five ways a teacher can use it, the steps, tips for a good photo, how well it reads, how it was made and what it can't do yet. Pictures are real screenshots with an invented text.
+- It does not say that Kitap is the first or the only Karakalpak reader: other developers have published models (checked on 26 December 2026).
+- **How to check**: open kegeyliqm.uz/news/ and the post "Kitap" at the top.
+
 ## 2026-12-26 (59): Timetable, bell times and school calendar are changed in the portal (SQL 212)
 - New portal page "Sabaq kestesi hám kalendar" (`sitetime.html`, administrators only) with four tabs.
 - **Changes for a day**: choose the teacher who is away, and for every lesson who takes it (only teachers who are free then) or that it is cancelled. The website and the portal show it at once. A ready message for the teachers' group can be copied.
