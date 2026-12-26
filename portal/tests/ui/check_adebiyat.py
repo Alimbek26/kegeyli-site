@@ -31,6 +31,10 @@ with sync_playwright() as p:
     g.click("[data-abc=cy]"); c = g.inner_text(".lt2-text"); ok(g.inner_text("h1") == sec["t"] and A.latin(c) == t, "Cyrillic shows the same text"); shot and g.screenshot(path=shot + "/lit_cy.png")
     g.reload(); g.wait_for_timeout(400); ok(g.inner_text("h1") == sec["t"], "the choice of letters is kept"); g.click(".lt2-nav .all"); g.wait_for_timeout(500)
     ok(g.get_attribute(".lt2-go", "href").rstrip("/").endswith(sec["id"]) and g.locator(".lt2-toc [aria-current]").count() == 1, "Continue opens the chapter read last")
+    F = A.BOOKS[1]; g.goto(U + F["sub"]); g.wait_for_timeout(300); ok(g.locator(".lt2-toc img").count() == len(F["ch"]) == 32 and not g.locator("[data-abc]").count(), "the folk tales: 32 pictures, no Cyrillic switch"); shot and g.screenshot(path=shot + "/lit_tales.png")
+    for c in F["ch"]:
+        g.goto(U + F["sub"] + c["id"] + "/"); w = g.evaluate("(async()=>{const i=document.querySelector('.lt2-fig img');await i.decode();return i.naturalWidth})()")
+        if w != 547 or g.inner_text("h1") != c["t"] or not g.is_visible(".lt2-text"): ok(False, c["id"])
     for lg in ("", "en/", "uz/", "ru/"):
         g = new(360, 740)
         for s in A.SUBS:
