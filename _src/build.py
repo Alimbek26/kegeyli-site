@@ -322,6 +322,7 @@ NAV_ICON = {
  "curricula": (_I(CUA.ICON[0]), CUA.ICON[1]),
  "course": (_I(CRS.ICON[0]), CRS.ICON[1]),
  "unimatch": (_I('<circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/>'), "#0e7490"),
+ "dastur": (_I('<circle cx="12" cy="9" r="6"/><path d="m9 14.500-1.500 7 4.500-2.500 4.500 2.500-1.500-7"/><path d="m12 6 .9 1.900 2.100.300-1.500 1.500.400 2.100-1.900-1-1.900 1 .400-2.100L9 8.200l2.100-.300z"/>'), "#1e40af"),
  "policies": (_I(POL.ICON[0]), POL.ICON[1]),
  "clubs": (_I(CLB.ICON[0]), CLB.ICON[1]),
  "history": (_I(HIS.ICON[0]), HIS.ICON[1]),
@@ -1214,7 +1215,7 @@ NAVG = {
 NAVKEYS = {
  "about": ("about", ["about", "history", "leadership", "teachers", "gallery", "partners", "jobs", "donate",
                      "results", "graduates", "alumni", "tests", "certmatrix", "prepgroups", "verify", "lverify", "certdesk"]),
- "admission": ("admission", ["admission", "dtm", "abroad", "counseling", "course", "unimatch", "curricula"]),
+ "admission": ("admission", ["admission", "dtm", "abroad", "dastur", "counseling", "course", "unimatch", "curricula"]),
  "learning": ("timetable", ["subjects", "timetable", "classes", "calendar", "library", "study", "articles", "opportunities", "projects", "lab", "ai", "space", "games"]),
  "life": ("clubs", ["clubs", "events", "magazine", "forum", "chat", "canteen"]),
  "news": ("news", ["news", "announcements", "blog"]),
@@ -1232,6 +1233,7 @@ NAVSEC = {
  ],
 }
 CHAT_NAME = ("Oqıwshılar chatı", "Student chat", "O‘quvchilar chati", "Чат учеников")
+DASTUR_NAME = ("Milliy dástúr", "Milliy Dastur", "Milliy dastur", "Миллий дастур")   # students' own page portal/dastur.html
 FORUM_NAME = ("Oqıwshılar forumı", "Student forum", "O‘quvchilar forumi", "Форум учеников")
 
 def teach_tabs(sub, lang, h):
@@ -1339,6 +1341,7 @@ def page(lang, sub=""):
         (href(lang, sub, lang, CUA.SUB), CUA.NAME[i], CUA.SUB, "curricula"),
         (href(lang, sub, lang, CRS.SUB), CRS.NAME[i], CRS.SUB, "course"),
         (f"{up}portal/match.html?lang={lang}", CSL.MATCH_NAME[i], "", "unimatch"),   # counsellors of other schools (sql/182)
+        (f"{up}portal/dastur.html?lang={lang}", DASTUR_NAME[i], "", "dastur"),
         (href(lang, sub, lang, POL.SUB), POL.NAME[i], POL.SUB, "policies"),
         (href(lang, sub, lang, CLB.SUB), CLB.NAME[i], CLB.SUB, "clubs"),
         (href(lang, sub, lang, HIS.SUB), HIS.NAME[i], HIS.SUB, "history"),
