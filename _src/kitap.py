@@ -4,7 +4,7 @@
 # (`combine_tessdata -c kaa.traineddata`): browsers stop at the exact (float) ones with "missing function DotProduct". New language files: replace the two .gz files;
 # VER changes by itself, so visitors get the new ones. Never commit scans or corrected lines: they may be protected by copyright.
 # Scans never leave the visitor's device. The only thing that can be sent (staff accounts, after a question) = corrected lines → kt_send, portal/sql/206-kitap-lines.sql.
-# The numbers in INFO were measured on 11 pages of four Cyrillic books the model had not seen (26 Dec 2026): measure again before changing them.
+# The numbers in INFO were measured on 11 pages of four Cyrillic books and 4 pages of one Latin book the models had not seen (26 Dec 2026): measure again before changing them.
 import hashlib, html as _html, json, os
 
 L = lambda a, b, c, d: (a, b, c, d)
@@ -46,10 +46,10 @@ KINDS = [("copy", L("Barlıq teksttiń nusqasın alıw", "Copy all the text", "B
          ("share", L("Kitapqa járdem beriw", "Help Kitap read better", "Kitapga yordam berish", "Помочь Kitap читать лучше"), L("Tekserilgen betlerdegi qatarlardı jiberiw, xızmetkerler ushın", "Send lines from checked pages, for school staff", "Tekshirilgan betlardagi qatorlarni yuborish, xodimlar uchun", "Отправить строки с проверенных страниц, для сотрудников"))]
 INFO = [
  (L("Qanshelli durıs oqıydı", "How well it reads", "Qanchalik to‘g‘ri o‘qiydi", "Насколько точно читает"),
-  L("Jańa kitaplarda 100 sózden shama menen 1 i, eski kitaplarda 9 ına shekem qáte oqıladı (kirill jazıwı). Ásirese қ, ң, ҳ háriplerin tekseriń. Qızıl sızıq gúmanlı sózlerdi kórsetedi, biraq qátelerdiń bárin tappaydı.",
-    "In newer books about 1 word in 100 is wrong, in old ones up to 9 (Cyrillic). Check қ, ң and ҳ most of all. The red line marks doubtful words, but it does not find every mistake.",
-    "Yangi kitoblarda 100 so‘zdan taxminan 1 tasi, eski kitoblarda 9 tagacha xato o‘qiladi (kirill yozuvi). Ayniqsa қ, ң, ҳ harflarini tekshiring. Qizil chiziq shubhali so‘zlarni ko‘rsatadi, lekin xatolarning hammasini topmaydi.",
-    "В новых книгах неверно прочитывается примерно 1 слово из 100, в старых до 9 (кириллица). Прежде всего проверяйте қ, ң, ҳ. Красная линия отмечает сомнительные слова, но находит не все ошибки.")),
+  L("Jańa kitaplarda 100 sózden shama menen 1 i, eski kitaplarda 9 ına shekem qáte oqıladı. Ásirese қ, ң, ҳ háriplerin tekseriń. Qızıl sızıq gúmanlı sózlerdi kórsetedi, biraq qátelerdiń bárin tappaydı.",
+    "In newer books about 1 word in 100 is wrong, in old ones up to 9. Check қ, ң and ҳ most of all. The red line marks doubtful words, but it does not find every mistake.",
+    "Yangi kitoblarda 100 so‘zdan taxminan 1 tasi, eski kitoblarda 9 tagacha xato o‘qiladi. Ayniqsa қ, ң, ҳ harflarini tekshiring. Qizil chiziq shubhali so‘zlarni ko‘rsatadi, lekin xatolarning hammasini topmaydi.",
+    "В новых книгах неверно прочитывается примерно 1 слово из 100, в старых до 9. Прежде всего проверяйте қ, ң, ҳ. Красная линия отмечает сомнительные слова, но находит не все ошибки.")),
  (L("Jaqsı skan qalay alınadı", "How to get a good scan", "Yaxshi skan qanday olinadi", "Как получить хороший скан"),
   L("Kitaptı tegis qoyıń, jarıq bir tegis tússin, telefondı qozǵaltpań. Bulanıq betti dúzetkennen góre qayta túsiriw tezirek.",
     "Lay the book flat, use even light and keep the phone still. For a blurry page, taking the picture again is quicker than correcting it.",
