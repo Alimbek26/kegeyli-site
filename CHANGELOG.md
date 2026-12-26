@@ -2,6 +2,11 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-26 (36): Smaller, calmer TopSayt badge in the footer (no SQL)
+- The badge is now 56×21, as tall as the LiveInternet one next to it, and greyish; it turns full blue when touched or pointed at (`.tsv` in `_src/style.css`).
+- Do not make it smaller or fainter: TopSayt's script reports a badge under 20×8 or nearly transparent as hidden, and hiding it is against their rules.
+- **How to check**: home page, very bottom: the badge is small and grey; point at it and it turns blue.
+
 ## 2026-12-26 (35): Page "Useful websites" (no SQL)
 - **New page websites/** in 4 languages: 66 websites in 12 categories, each with a short explanation, its language, a note when part of it costs money, and its own drawn icon (`_src/websites.py`).
 - **"What is your goal?"** at the top: choose "Study in the US", "Raise my IELTS score" and so on, and see which sites to open first, second and third.
