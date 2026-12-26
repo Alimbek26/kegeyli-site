@@ -2,6 +2,12 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-26 (32): TopSayt.uz rating counter in the footer (no SQL)
+- The site was sent to the TopSayt.uz catalogue. Its small counter badge (88×33, the only size they offer) stands next to the LiveInternet one at the bottom of the public pages.
+- Not in the portal, not on the document check pages (verify/) and not on the absence form: the counter sends the full page address to TopSayt.
+- The "Website privacy" policy now says what this counter records. Code: `topsayt()` in `_src/build.py`. Their rules: never hide the badge.
+- **How to check**: open the home page and scroll to the very bottom: the TopSayt badge is there. Open verify/: it is not there.
+
 ## 2026-12-26 (31): News post: EducationUSA, free advice on studying in the US (no SQL)
 - New post in 4 languages with its own picture: what EducationUSA is, a road of five steps with dates for grades 9, 10 and 11, a map and contacts of the four centres in Uzbekistan, how to begin from Kegeyli, a ready English letter, programmes, visa facts, questions.
 - **Tech Youth 2027** (free 20-day trip to the US, ages 15–18, apply by 12 January 22:00) has its own yellow box with the days left, and is also on the Opportunities page.
