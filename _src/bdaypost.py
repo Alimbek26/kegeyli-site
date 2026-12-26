@@ -5,8 +5,11 @@
 # - A post written by hand for the same teacher and day (its `link` is the profile) is used instead of the automatic one.
 # - The name never gets a case ending, so the sentences are right for every teacher. No age or birth year.
 # - Pictures are drawn at build time into photos/news/auto/ (not in git).
+# - Switches: portal → Control panel → Automatic posts (portal/sql/202-auto-posts.sql, all posts or one teacher). The state at the start of the
+#   birthday decides, so a later change never touches an older post. Portal not reached: the copy on the live site; neither: no automatic posts.
+# - write_panel() (end of build.py) makes portal/data/auto-posts.json + small previews for that tab.
 # Try another day: KQ_TODAY=2027-01-12 python3 _src/build.py   ·   Off: ON = False
-import datetime as _dt, math, os, random, unicodedata
+import datetime as _dt, json, math, os, random, time, unicodedata, urllib.error, urllib.request
 import birthdays as BD
 import experience as EX
 import tprofile as TP
@@ -14,6 +17,8 @@ from profiles import PROFILES, UNI
 from teachers import TEACHERS
 
 ON = True
+KIND = "teacher_bday"
+PANEL = "portal/data/auto-posts.json"
 FROM = "2026-12-27"   # earlier birthday posts were written by hand
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 LANGS = ("kaa", "en", "uz", "ru")
@@ -65,6 +70,48 @@ def today():
     return _dt.date.fromisoformat(t) if t else (_dt.datetime.now(_dt.timezone.utc) + _dt.timedelta(hours=5)).date()
 
 
+def _rules():
+    """The switches of the control panel, oldest first; None = could not be read anywhere."""
+    f = os.environ.get("KQ_AUTO_FILE")   # a saved answer, for tests
+    if f:
+        with open(f, encoding="utf-8") as h:
+            return json.load(h)
+    url, key = BD.SB; err = None
+    for n in range(3):
+        try:
+            rq = urllib.request.Request(url + "/rest/v1/rpc/auto_post_rules", data=b"{}", method="POST",
+                                        headers={"apikey": key, "Authorization": "Bearer " + key, "Content-Type": "application/json"})
+            with urllib.request.urlopen(rq, timeout=20) as r:
+                return json.loads(r.read().decode("utf-8"))
+        except urllib.error.HTTPError as e:
+            if e.code == 404:   # sql/202 was not run yet: everything is on
+                return []
+            err = e
+        except Exception as e:
+            err = e
+        time.sleep(2 * n)
+    print("birthday posts: portal not reached, using the copy on the live site:", err)
+    try:
+        with urllib.request.urlopen("https://kegeyliqm.uz/" + PANEL, timeout=20) as r:
+            return json.loads(r.read().decode("utf-8"))["rules"]
+    except Exception as e:
+        print("birthday posts: no switches found, automatic posts are left out of this build:", e)
+        return None
+
+
+RULES = None
+
+
+def allowed(slug, day, rules):
+    """On at the start of that day (Tashkent), for all posts and for this teacher?"""
+    t0 = _dt.datetime(day.year, day.month, day.day, tzinfo=_dt.timezone(_dt.timedelta(hours=5)))
+    on = {"": True, slug: True}
+    for r in rules:
+        if r["k"] == KIND and r["w"] in on and _dt.datetime.fromisoformat(r["at"]) < t0:
+            on[r["w"]] = r["on"]
+    return all(on.values())
+
+
 def names(j):
     """(first name, surname) in Karakalpak, English, Uzbek and Russian."""
     cy = TEACHERS[j][0]
@@ -95,8 +142,9 @@ def text(j, i, day):
     return "\n\n".join(ps + [P3[i]])
 
 
-def picture(j, day):
-    """The festive picture (1600×900): the teacher's photo in a gold ring, greeting in Karakalpak. Returns its address under photos/."""
+def picture(j, day, small=None):
+    """The festive picture (1600×900): the teacher's photo in a gold ring, greeting in Karakalpak. Returns its address under photos/.
+    small = file for a 640 px preview instead."""
     from PIL import Image, ImageDraw, ImageFont, ImageFilter
     s = TP.slug(TEACHERS[j][0]); rel = f"news/auto/{day.isoformat()}-{s}.jpg"
     rnd = random.Random(s); W, H, S = 1600, 900, 2; cx, cy, R = 1160, 450, 264
@@ -166,6 +214,9 @@ def picture(j, day):
         lines += [cur, dd]
     for t in lines:
         d.text((120, y - 4), t, font=f, fill="#cfe0ff", anchor="ls"); y += 42
+    if small:
+        os.makedirs(os.path.dirname(small), exist_ok=True); im.resize((640, 360), Image.LANCZOS).save(small, "JPEG", quality=80, optimize=True)
+        return small
     out = os.path.join(ROOT, "photos", rel); os.makedirs(os.path.dirname(out), exist_ok=True)
     im.save(out, "JPEG", quality=88, optimize=True, progressive=True)
     return rel
@@ -175,6 +226,10 @@ def entries(by_hand):
     """News entries for every teacher's birthday from FROM until today. One failing post never stops the build."""
     if not ON:
         return []
+    global RULES
+    RULES = _rules()
+    if RULES is None:
+        return []
     out = []; a, b = _dt.date.fromisoformat(FROM), today()
     have = {(n["date"], n.get("link", "").split("#")[0]) for n in by_hand}
     for j, t in enumerate(TEACHERS):
@@ -182,7 +237,7 @@ def entries(by_hand):
         for y in range(a.year, b.year + 1) if bd else ():
             try:
                 day = _dt.date(y, bd[0], bd[1]) if bd[:2] != (2, 29) or y % 4 == 0 else _dt.date(y, 2, 28)
-                if not a <= day <= b or (day.isoformat(), TP.sub_of(j)) in have:
+                if not a <= day <= b or (day.isoformat(), TP.sub_of(j)) in have or not allowed(TP.slug(t[0]), day, RULES):
                     continue
                 nm = [" ".join(x) for x in names(j)]
                 title = tuple(TITLE[i].format(n=nm[i]) for i in range(4))
@@ -191,3 +246,28 @@ def entries(by_hand):
             except Exception as e:
                 print(f"birthday post left out: {t[0]} {y}: {e!r}")
     return out
+
+
+def write_panel(news, sub):
+    """Data for the control panel tab: every teacher, the text and picture of the next post, the automatic posts made so far. No birth years."""
+    b = today(); ppl = []; base = os.path.join(ROOT, "portal", "data")
+    for j, t in enumerate(TEACHERS):
+        s = TP.slug(t[0]); bd = BD.BDAY.get(t[0]); p = {"s": s, "n": " ".join(names(j)[0]), "j": list(JOB[t[1]]), "ph": 0, "md": None}
+        p["ph"] = int(os.path.exists(os.path.join(ROOT, "photos", "teachers", s + "-s.jpg")))
+        if bd:
+            try:
+                day = _dt.date(b.year, bd[0], bd[1]) if bd[:2] != (2, 29) else _dt.date(b.year, 2, 28)
+                if day < b:
+                    day = day.replace(year=b.year + 1)
+                p["md"] = f"{bd[0]:02d}-{bd[1]:02d}"
+                p["t"] = [TITLE[i].format(n=" ".join(names(j)[i])) for i in range(4)]
+                p["x"] = [text(j, i, day) for i in range(4)]
+                picture(j, day, os.path.join(base, "auto", s + ".jpg"))
+                p["pic"] = 1
+            except Exception as e:
+                print(f"birthday preview left out: {t[0]}: {e!r}")
+        ppl.append(p)
+    posts = [{"d": n["date"], "s": n["link"].split("/")[1], "u": "/" + sub(n)} for n in news if n.get("auto")]
+    os.makedirs(base, exist_ok=True)
+    with open(os.path.join(ROOT, *PANEL.split("/")), "w", encoding="utf-8") as f:
+        json.dump({"made": b.isoformat(), "from": FROM, "on": ON, "people": ppl, "posts": sorted(posts, key=lambda x: x["d"], reverse=True), "rules": RULES or []}, f, ensure_ascii=False, separators=(",", ":"))

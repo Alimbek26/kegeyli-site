@@ -35,3 +35,5 @@ _src/portal_import/out/
 !/CLAUDE.md
 /photos/news/auto/
 /photos/news/cards/news-auto-*
+/portal/data/auto-posts.json
+/portal/data/auto/

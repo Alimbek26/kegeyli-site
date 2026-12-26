@@ -2,6 +2,13 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-26 (41): Control panel: tab "Avtomat postlar" (SQL 202)
+- **New tab in the control panel**: one switch for all birthday posts and a switch for every teacher, the next birthdays first, a preview of each post in 4 languages, who has no birthday or photo, the posts already made and who changed what.
+- A change made before midnight works from that night. Posts already on the website stay.
+- Admins with a limited list of tools do not see it until you tick "Avtomat postlar" for them on the Team tab.
+- Database: `portal/sql/202-auto-posts.sql` (one new table; no old data is changed). Until it is run the tab is hidden and all posts are on.
+- **How to check**: Control panel → Avtomat postlar → switch a teacher off: the line goes grey and the change is listed at the bottom.
+
 ## 2026-12-26 (40): Teachers' birthday posts appear by themselves (no SQL)
 - Just after midnight on a teacher's birthday the nightly build adds a News post in 4 languages, with a picture made from the teacher's photo (`_src/bdaypost.py`). The birthday card on the home page links to it.
 - Only facts from the teacher's profile: education, years of teaching, up to three achievements. Never the age.
