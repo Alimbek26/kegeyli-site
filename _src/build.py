@@ -2190,6 +2190,8 @@ INFO.save(ROOT)   # portal/data/site-info.json: spare copy of the contact detail
 INFO.papers(ROOT)   # letterheads of the portal's papers (published copy only)
 NW._NLV.save(ROOT)   # portal/data/site-news.json: spare copy of the news and announcements written in the portal
 NW._BDP.write_panel(NW.NEWS, NW.psub)   # control panel tab "Automatic posts": people, previews, posts made
+import olymplive as _OLV
+_OLV.write_copy(ROOT)   # olympiad results: the copy a later build uses when the portal can't be reached
 # Short address for teachers: kegeyliqm.uz/journal -> the phone journal (portal/ejournal.html). Not in any menu, not for search engines.
 os.makedirs(os.path.join(ROOT, "journal"), exist_ok=True)
 with open(os.path.join(ROOT, "journal", "index.html"), "w", encoding="utf-8") as _jf:

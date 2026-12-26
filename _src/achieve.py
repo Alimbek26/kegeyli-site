@@ -1,6 +1,7 @@
 # Achievements: hub page + Olympiads + Certificates (4 languages: kaa, en, uz, ru).
 # Certificate numbers are counted automatically from graduates.py (CERT_SUBJ, CERTS, BEST_SAT).
-# To add an olympiad result: copy one dict in OLYMP and fill it in.
+# OLYMPIAD RESULTS ARE KEPT IN THE PORTAL (portal/olympiads.html): olymplive.py reads them at every build. The list OLYMP below is only the
+# spare for a build that reaches neither the portal nor the copy on the live site; its entries look like this:
 #   year:  "2025/2026" (or None if unknown)
 #   stage: "school" | "district" | "region" | "republic" | "intl"
 #   award: "gold" | "silver" | "bronze" | "p1" | "p2" | "p3" | "final" | "prize"
@@ -14,6 +15,7 @@ import graduates as G
 import honours as HB
 import natcert as NC
 import offers as OF
+import olymplive as OLV
 
 T4 = lambda a, b, c, d: (a, b, c, d)
 SUBS = ["achievements/", "achievements/olympiads/", "achievements/certificates/", NC.SUB, OF.SUB, OF.PSUB, "achievements/sat/", "achievements/ielts/"]
@@ -72,6 +74,10 @@ SUBJ = {
  "stem": ("STEM", "STEM", "STEM", "STEM"),
  "astro": ("Astronomiya", "Astronomy", "Astronomiya", "Астрономия"),
  "hist": ("Tariyx", "History", "Tarix", "История"),
+ "geo": ("Geografiya", "Geography", "Geografiya", "География"),
+ "kaa": ("Qaraqalpaq tili", "Karakalpak language", "Qoraqalpoq tili", "Каракалпакский язык"),
+ "uzb": ("Ózbek tili", "Uzbek language", "O‘zbek tili", "Узбекский язык"),
+ "rus": ("Rus tili", "Russian language", "Rus tili", "Русский язык"),
 }
 STAGE = {  # order = ladder from bottom to top
  "school": ("Mektep basqıshı", "School stage", "Maktab bosqichi", "Школьный этап"),
@@ -150,6 +156,7 @@ X = {
             ("Fan o‘qituvchingizga ayting — maktab bosqichi har yili o‘tkaziladi.", "Kuniga 25–45 daqiqa tayyorlaning: o‘tgan yillar masalalari eng yaxshi mashq.", "Maktab bosqichi g‘oliblari tuman, so‘ng Qoraqalpog‘iston va respublika bosqichiga chiqadi."),
             ("Скажите учителю по предмету — школьный этап проводится каждый год.", "Готовьтесь 25–45 минут в день: задачи прошлых лет — лучшая тренировка.", "Победители школьного этапа выходят на районный, затем на этап Каракалпакстана и республиканский.")),
  "o_timer": ("Oqıw taymerin ashıw", "Open the study timer", "O‘qish taymerini ochish", "Открыть таймер учёбы"),
+ "o_dip": ("Diplom", "Diploma", "Diplom", "Диплом"),
  "o_note": ("Jańa nátiyjeler qosılıp baradı. Oqıwshılardıń atları tek olardıń ruqsatı menen járiyalanadı.",
             "New results are added as they come. Students’ names are published only with their permission.",
             "Yangi natijalar qo‘shib boriladi. O‘quvchilarning ismlari faqat ularning roziligi bilan e’lon qilinadi.",
@@ -313,6 +320,9 @@ def tabs(sub, i, href):
 
 P_STAR = '<path d="M12 3l2.700 5.600 6.100.9-4.400 4.300 1 6.100L12 17l-5.400 2.900 1-6.100L3.200 9.500l6.100-.9z"/>'
 
+if OLV.ROWS is not None:
+    OLYMP = OLV.entries(STAGE, AWARD, SUBJ)
+
 def _years():
     out = sorted({o["year"] for o in OLYMP if o["year"]}, reverse=True)
     return out + ([None] if any(not o["year"] for o in OLYMP) else [])
@@ -345,9 +355,17 @@ def hub(i, href):
 def olympiads(i, href):
     import news as NW
     def pic(o):
-        n = next((n for n in NW.NEWS if n.get("photo") == o.get("photo")), None) if o.get("photo") else None
-        return (f'<a class="hb-pic" href="{href(NW.psub(n))}"><img src="{{UP}}photos/{o["photo"]}" alt="{html.escape(n["title"][i])}" loading="lazy" width="340" height="170">'
-                f'<span class="hb-go">{X["o_news"][i]} →</span></a>') if n else ""
+        # diplomas chosen in the portal (codes covered), else the photo of the news article; a press opens the whole picture or the article
+        n = next((n for n in NW.NEWS if (o.get("photo") and n.get("photo") == o["photo"]) or (o.get("news") and NW.slug(n) == o["news"])), None)
+        dip = "".join(f'<a href="{u}" target="_blank" rel="noopener"><img src="{u}" alt="{X["o_dip"][i]}: {o["name"][i]}" loading="lazy" height="190"></a>' for u in o.get("pics", ()))
+        go = f'<span class="hb-go">{X["o_news"][i]} →</span>'
+        if dip:
+            return f'<div class="hb-dip">{dip}</div>' + (f'<p><a href="{href(NW.psub(n))}">{go}</a></p>' if n else "")
+        if not n:
+            return ""
+        ph = n.get("photo") or ""; src = ph if ph.startswith("http") else "{UP}photos/" + ph
+        img = f'<img src="{src}" alt="{html.escape(n["title"][i])}" loading="lazy" width="340" height="170">' if ph else ""
+        return f'<a class="hb-pic" href="{href(NW.psub(n))}">{img}{go}</a>'
     out = ""
     for y in _years():
         li = ""

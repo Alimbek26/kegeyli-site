@@ -2,6 +2,13 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-26 (57): Olympiad results are kept in the portal (SQL 210)
+- New portal page "Olympiads" (`portal/olympiads.html`, menu group Counselling): the list behind achievements/olympiads/ on the website. Add, change, delete and restore results; choose students from the school list (the class of that school year is worked out); see how the result will look on the website in 4 languages while typing.
+- Teachers send in results with the diploma, an administrator checks and accepts them. Nothing goes on the website before that. The menu, the Approvals page and one notice tell administrators that something is waiting.
+- Diplomas are private. For the website the page makes a second picture with the chosen places covered; a QR code is found and covered by itself. Switching the names off also deletes that picture.
+- The website reads the results at every build (nightly 00:05). The six results typed in `_src/achieve.py` are copied into the portal by the SQL file; that list stays only as a spare.
+- **How to check**: open the portal page as an administrator: six results. Change a score, press Save; after 00:05 (or "Run workflow" on Build site) achievements/olympiads/ shows it. Sign in as a teacher: send a test result, then find it under "Waiting" as an administrator and delete it. Tests: `portal/tests/rls/210-olympiads.sql`, `node portal/tests/unit/olympiads_test.js`, `python3 portal/tests/ui/check_olympiads.py`.
+
 ## 2026-12-26 (56): Teachers and staff of the website are managed in the portal (SQL 211)
 - New portal page "Muǵallimler hám xızmetkerler" (`sitestaff.html`, administrators only) with four tabs: teachers, leadership and staff, class teachers, people who left.
 - A person has a name (Latin and Cyrillic), photo, subject or position, category, education, training, birthday, contacts and achievements, in up to 4 languages. Only Karakalpak is required. Beside the form you see how the page will look; before saving, the page shows what was and what will be.

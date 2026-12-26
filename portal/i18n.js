@@ -381,6 +381,8 @@ const TR = {
   cs_title_short: L('Maslahat', 'Counsel', 'Maslahat', 'Консульт.'),
   po_title: L('Portfolio', 'Portfolio', 'Portfolio', 'Портфолио'),
   ap_title: L('Tastıyıqlaw', 'Approvals', 'Tasdiqlash', 'На одобрение'),   // sql/205, approvals.html
+  tk_n_cert_ol_new: L('Muǵallim olimpiada nátiyjesin jiberdi', 'A teacher sent in an olympiad result', 'O‘qituvchi olimpiada natijasini yubordi', 'Учитель отправил результат олимпиады'),
+  tk_n_cert_ol_ok: L('Olimpiada nátiyjeńiz qabıl etildi', 'Your olympiad result is accepted', 'Olimpiada natijangiz qabul qilindi', 'Ваш результат олимпиады принят'),
   tk_n_cert_up_new: L('Oqıwshı sertifikat jiberdi', 'A student sent in a certificate', 'O‘quvchi sertifikat yubordi', 'Ученик отправил сертификат'),
   tk_n_cert_up_ok: L('Sertifikatıńız qabıl etildi', 'Your certificate is approved', 'Sertifikatingiz qabul qilindi', 'Ваш сертификат принят'),
   tk_n_cert_up_back: L('Sertifikat qaytarıldı', 'Your certificate was returned', 'Sertifikat qaytarildi', 'Сертификат возвращён'),
@@ -404,6 +406,7 @@ const TR = {
   snw_title: L('Sayt jańalıqları', 'Website news', 'Sayt yangiliklari', 'Новости сайта'),   // sql/207, sitenews.html
   sst_title: L('Muǵallimler hám xızmetkerler', 'Teachers and staff', 'O‘qituvchilar va xodimlar', 'Учителя и сотрудники'),   // sql/211, sitestaff.html
   sif_title: L('Baylanıs hám qabıllaw', 'Contacts and admission', 'Aloqa va qabul', 'Контакты и приём'),   // sql/208, siteinfo.html
+  ol_title: L('Olimpiadalar', 'Olympiads', 'Olimpiadalar', 'Олимпиады'),   // sql/210, olympiads.html
   rvp_title: L('Pikirler', 'Reviews', 'Fikrlar', 'Отзывы'),   // sql/204, reviews.html
   ik_title: L('Qabıllaw arzaları', 'Admission requests', 'Qabul arizalari', 'Заявки на приём'),   // sql/146, admission.html
   or_title: L('Buyrıqlar', 'Orders', 'Buyruqlar', 'Приказы'),   // sql/103, orders.html
