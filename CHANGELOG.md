@@ -2,6 +2,14 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-26 (35): Page "Useful websites" (no SQL)
+- **New page websites/** in 4 languages: 66 websites in 12 categories, each with a short explanation, its language, a note when part of it costs money, and its own drawn icon (`_src/websites.py`).
+- **"What is your goal?"** at the top: choose "Study in the US", "Raise my IELTS score" and so on, and see which sites to open first, second and third.
+- Search, and a switch for students who do not read English yet.
+- The folder "Resurslar" on the home page has a link to the page under four of its tabs.
+- In the folder, Crash Course now opens its YouTube channel and IMSLP replaces Musopen: their old addresses did not open from Uzbekistan.
+- **How to check**: home page → Resurslar → "All useful websites"; choose a goal, type "sat" in the search.
+
 ## 2026-12-26 (34): Milliy dástúr: an archive for students who are not active (no SQL)
 - On the Oqıwshılar tab, paused, finished and former students are now in a closed "Arxiv" at the bottom. Nothing is deleted; changing the status to active brings a student back.
 - **How to check**: Milliy dástúr → Oqıwshılar → press "Arxiv" at the bottom.

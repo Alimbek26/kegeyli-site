@@ -1,7 +1,7 @@
 # "Resources" on the home page: one school folder with tabs (websites, tools, exams, books, video and music). Prefix `rs-`.
 # The menu stays as it is: new useful things go HERE. To add one: a line in the right tab of TABS (an icon from IC, or draw a new one).
 #   address without "http" = a page of this site (same language), otherwise an outside site (opens in a new tab, its name is shown).
-# Keep about six lines in a tab. Outside links were opened and checked on 26 Dec 2026: check them again each term.
+# Keep about six lines in a tab; the full list of websites is websites/ (websites.py), linked under the tabs (MORE). Outside links were opened and checked on 26 Dec 2026: check them again each term.
 # Icons: 48×48, line = currentColor, ONE amber part each. Colours are written in the drawing, not in classes, because slim.py
 # turns drawings into shared icons. No logos of other organisations.
 import html as _html
@@ -85,12 +85,17 @@ TABS = [
  ("media", L("Video hám muzıka", "Video and music", "Video va musiqa", "Видео и музыка"), [
   ("https://folkways.si.edu/uzbekistan-musical-traditions-of-the-karakalpaks/world/music/album/smithsonian", "dutar", L("Qaraqalpaq muzıkası", "Karakalpak music", "Qoraqalpoq musiqasi", "Каракалпакская музыка"), L("UNESCO toplamı: dástanlar hám xalıq namaları", "UNESCO collection: epics and folk tunes", "UNESCO to‘plami: dostonlar va xalq kuylari", "Коллекция ЮНЕСКО: эпос и народные мелодии")),
   ("https://ed.ted.com", "screen", S("TED-Ed"), L("Qısqa animaciyalı sabaqlar", "Short animated lessons", "Qisqa animatsion darslar", "Короткие анимационные уроки")),
-  ("https://thecrashcourse.com", "clap", S("Crash Course"), L("Biologiya, ximiya, tariyx boyınsha video kurslar", "Video courses in biology, chemistry, history", "Biologiya, kimyo, tarix bo‘yicha video kurslar", "Видеокурсы по биологии, химии, истории")),
+  ("https://www.youtube.com/@crashcourse", "clap", S("Crash Course"), L("Biologiya, ximiya, tariyx boyınsha video kurslar", "Video courses in biology, chemistry, history", "Biologiya, kimyo, tarix bo‘yicha video kurslar", "Видеокурсы по биологии, химии, истории")),
   ("https://plus.nasa.gov", "rocket", S("NASA+"), L("Kosmos haqqında filmler hám tikkeley efirler", "Space films and live events", "Koinot haqida filmlar va jonli efirlar", "Фильмы о космосе и прямые эфиры")),
   ("https://www.khanacademy.org", "board", S("Khan Academy"), L("Matematika hám pánlerden video sabaqlar", "Video lessons in maths and science", "Matematika va fanlardan video darslar", "Видеоуроки по математике и наукам")),
-  ("https://musopen.org", "notes", S("Musopen"), L("Klassikalıq muzıka hám notalar", "Classical music and sheet music", "Mumtoz musiqa va notalar", "Классическая музыка и ноты")),
+  ("https://imslp.org", "notes", S("IMSLP"), L("Klassikalıq muzıka notaları", "Classical sheet music", "Mumtoz musiqa notalari", "Ноты классической музыки")),
  ]),
 ]
+
+MORE = {"web": ("", L("Barlıq paydalı saytlar ({n})", "All useful websites ({n})", "Barcha foydali saytlar ({n})", "Все полезные сайты ({n})")),
+        "exams": ("#ws-exams", L("Imtixan ushın basqa saytlar", "More exam websites", "Imtihon uchun boshqa saytlar", "Ещё сайты для экзаменов")),
+        "books": ("#ws-books", L("Kitap hám bilim ushın basqa saytlar", "More book and reference websites", "Kitob va bilim uchun boshqa saytlar", "Ещё сайты с книгами")),
+        "media": ("#ws-courses", L("Basqa kurslar hám videolar", "More courses and videos", "Boshqa kurslar va videolar", "Ещё курсы и видео"))}   # link under a tab → websites/ (websites.py)
 
 
 def _svg(k):
@@ -105,9 +110,10 @@ def _row(i, r):
     return (f'<li><a href="{e(href)}"{" target=_blank rel=noopener" if out else ""}>{_svg(ic)}<span class="rs-t"><b>{e(name[i])}</b><span>{e(line[i])}</span>{host}</span></a></li>')
 
 
-def section(i):
+def section(i, sites, count):
+    more = lambda k: f'<p class="rs-more"><a href="{sites}{MORE[k][0]}">{e(MORE[k][1][i].format(n=count))}</a></p>' if k in MORE else ""
     tabs = "".join(f'<button type="button" role="tab" id="rs-t-{k}" aria-controls="rs-{k}" aria-selected="{"false" if n else "true"}" tabindex="{-1 if n else 0}">{e(name[i])}</button>' for n, (k, name, _) in enumerate(TABS))
-    panes = "".join(f'<div class="rs-p" id="rs-{k}"><h3>{e(name[i])}</h3><ul>{"".join(_row(i, r) for r in rows)}</ul></div>' for k, name, rows in TABS)
+    panes = "".join(f'<div class="rs-p" id="rs-{k}"><h3>{e(name[i])}</h3><ul>{"".join(_row(i, r) for r in rows)}</ul>{more(k)}</div>' for k, name, rows in TABS)
     return (f'{CSS}<section id="resources" class="band rs" aria-labelledby="rs-h"><div class="wrap"><div class="rs-hd"><h2 id="rs-h">{e(H[i])}</h2><p>{e(P[i])}</p></div>'
             f'<div class="rs-f"><div class="rs-tabs" role="tablist" aria-labelledby="rs-h" hidden>{tabs}</div><div class="rs-sheet">{panes}</div></div></div></section><script>{JS}</script>')
 
@@ -121,7 +127,7 @@ function hash(){var k=P.findIndex(function(p){return '#'+p.id===location.hash});
 bar.hidden=false;w.classList.add('rs-on');show(0);hash();addEventListener('hashchange',hash)})()"""
 
 CSS = """<style>
-.rs{--rf:light-dark(#f4dfa9,#3b3420);--rfi:light-dark(#5a3d00,#f0d48a);--rl:light-dark(#e6e3da,#22373f)}
+.rs{scroll-margin-top:110px;--rf:light-dark(#f4dfa9,#3b3420);--rfi:light-dark(#5a3d00,#f0d48a);--rl:light-dark(#e6e3da,#22373f)}
 .rs-hd{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 20px;margin-bottom:22px}.rs-hd h2{margin:0}.rs-hd p{margin:0;color:var(--soft)}
 .rs-tabs{position:relative;display:flex;gap:4px;padding:0 0 0 18px;overflow-x:auto;scrollbar-width:none}.rs-tabs::-webkit-scrollbar{display:none}.rs-tabs[hidden]{display:none}
 .rs-tabs button{flex:none;min-height:46px;margin:0;padding:8px 22px 10px;border:0;border-radius:12px 12px 0 0;background:var(--rf);color:var(--rfi);font:600 15.5px/1.2 Inter,sans-serif;cursor:pointer;box-shadow:inset 0 -7px 7px -7px rgba(60,40,0,.28)}
@@ -134,17 +140,18 @@ CSS = """<style>
 .rs-on .rs-sheet{display:grid}.rs-on .rs-p{grid-area:1/1;min-width:0}.rs-on .rs-off{visibility:hidden}
 .rs-p ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:44px}
 .rs-p li{margin:0;border-top:1px solid var(--rl)}.rs-p li:nth-child(-n+3){border-top:0}
-.rs-p a{display:grid;grid-template-columns:44px minmax(0,1fr);gap:18px;align-items:start;height:100%;box-sizing:border-box;padding:24px 0;color:var(--ink);text-decoration:none}
+.rs-p li a{display:grid;grid-template-columns:44px minmax(0,1fr);gap:18px;align-items:start;height:100%;box-sizing:border-box;padding:24px 0;color:var(--ink);text-decoration:none}
 .rs-p svg{display:block;margin-top:2px}
 .rs-t b{display:block;font:700 18px/1.25 "Inter Tight",Inter,sans-serif;letter-spacing:-.01em;overflow-wrap:anywhere}
 .rs-t>span:not(.rs-sr){display:block;margin-top:3px;font-size:14.5px;line-height:1.4;color:var(--soft)}
 .rs-t small{display:block;margin-top:5px;font-size:12.5px;color:var(--soft);opacity:.85;overflow-wrap:anywhere}
 .rs-p a:hover b{text-decoration:underline;text-decoration-color:#f2b230;text-decoration-thickness:3px;text-underline-offset:4px}
 .rs-p a:focus-visible{outline:3px solid #f2b230;outline-offset:2px;border-radius:6px}
+.rs-more{max-width:none;margin:0;padding:16px 0 18px;border-top:1px solid var(--rl)}.rs-more a{display:inline-block;padding:0 0 3px;grid-template-columns:none;height:auto;color:var(--ink);text-decoration:none;font-weight:700;border-bottom:3px solid #f2b230}.rs-more a:hover{border-bottom-color:var(--ink)}
 .rs-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 @media(max-width:980px){.rs-p ul{grid-template-columns:1fr 1fr;column-gap:32px}.rs-p li:nth-child(3){border-top:1px solid var(--rl)}}
 @media(max-width:600px){.rs-hd{margin-bottom:16px}.rs-f{padding:0 5px 5px 0}.rs-tabs{padding:0 16px 0 10px}.rs-tabs button{padding:8px 15px 10px;font-size:15px}
 .rs-sheet{padding:4px 18px;border-radius:4px 14px 14px 14px;box-shadow:5px 5px 0 var(--rf)}.rs-p ul{grid-template-columns:1fr}.rs-p li:nth-child(n+2){border-top:1px solid var(--rl)}
-.rs-p a{grid-template-columns:38px minmax(0,1fr);gap:15px;padding:15px 0}.rs-p svg{width:38px;height:38px}.rs-t b{font-size:17px}.rs-t small{display:none}}
+.rs-p li a{grid-template-columns:38px minmax(0,1fr);gap:15px;padding:15px 0}.rs-p svg{width:38px;height:38px}.rs-t b{font-size:17px}.rs-t small{display:none}}
 @media print{.rs-tabs{display:none}.rs-on .rs-sheet,.rs-on .rs-p h3{display:block}.rs-on .rs-off{visibility:visible}}
 </style>"""
