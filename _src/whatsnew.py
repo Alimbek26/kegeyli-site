@@ -20,6 +20,12 @@ DESC = L("Mektep saytındaǵı eń sońǵı jańalıqlar: jańa betler, jańalı
 
 # (date, link sub ("#search" opens the search), title x4, text x4)
 UPDATES = [
+ ("2026-12-26", "certificates/statistics/",
+  L("Sertifikatlar statistikası", "Certificate statistics", "Sertifikatlar statistikasi", "Статистика сертификатов"),
+  L("Hár oqıw jılında alınǵan sertifikatlar, túri hám pánler boyınsha.",
+    "Certificates earned each school year, by type and by subject.",
+    "Har o‘quv yilida olingan sertifikatlar, turi va fanlar bo‘yicha.",
+    "Сертификаты по учебным годам, видам и предметам.")),
  ("2026-12-26", "reviews/",
   L("Jańa bet: mektep haqqında pikirler", "New page: reviews of our school", "Yangi sahifa: maktab haqida fikrlar", "Новая страница: отзывы о школе"),
   L("Ata-analar, oqıwshılar hám pitkeriwshiler endi saytta mektep haqqında pikir jaza aladı. Akkaunt kerek emes. Hár bir pikir shıǵarmastan aldın tekseriledi, sın pikirler jasırılmaydı.",

@@ -39,6 +39,17 @@ const OBS_FILES = new Set(["observe"]);
 const PORT_FILES = new Set(["portfolio"]);
 // Signed copies of orders (sql/107): private; who may upload and open them is decided by the database function ord_file().
 const ORDER_FILES = new Set(["orders"]);
+// Certificates sent in by students (sql/205): private; only the sender and admins open them. cu_file() says who may upload.
+// After approval the file gets purpose "exam-certs" and is opened through cert-download like every other certificate.
+const CERT_UP = new Set(["cert-upload"]);
+const CERT_UP_MAX = 10 * MB;
+// What the file really is, by its first bytes: the name and the type sent by the browser prove nothing.
+function sniff(b: Uint8Array): { ext: string; mime: string } | null {
+  if (b[0] === 0x25 && b[1] === 0x50 && b[2] === 0x44 && b[3] === 0x46 && b[4] === 0x2d) return { ext: "pdf", mime: "application/pdf" };
+  if (b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff) return { ext: "jpg", mime: "image/jpeg" };
+  if (b[0] === 0x89 && b[1] === 0x50 && b[2] === 0x4e && b[3] === 0x47 && b[4] === 0x0d && b[5] === 0x0a) return { ext: "png", mime: "image/png" };
+  return null;
+}
 // Documents a programme student sends (sql/201): private; only the sender and admins open them. Role "dastur" may use this folder and nothing else.
 const SENT = "md-sent";
 const DASTUR_CAN = new Set(["sign-upload", "confirm", "sign-download", "delete"]);
@@ -94,6 +105,12 @@ async function canReadPortFile(fileId: string, me: string, role: string): Promis
 
 async function orderFile(me: string, fileId: string | null): Promise<{ upload?: boolean; open?: boolean; used?: boolean }> {
   const { data, error } = await admin.rpc("ord_file", { p_user: me, p_file: fileId });
+  if (error) throw error;
+  return data ?? {};
+}
+
+async function certUpFile(me: string, fileId: string | null): Promise<{ upload?: boolean; open?: boolean; used?: boolean }> {
+  const { data, error } = await admin.rpc("cu_file", { p_user: me, p_file: fileId });
   if (error) throw error;
   return data ?? {};
 }
@@ -191,6 +208,10 @@ Deno.serve(async (req) => {
           if (vis === "public" || !/^(application\/pdf|image\/(jpeg|png|webp))$/.test(mime) || size > 20 * MB) return json({ error: "orders: private PDF or picture only, max 20 MB" }, 400);
           if (!(await orderFile(prof!.id, null)).upload) return json({ error: "forbidden" }, 403);
         }
+        if (CERT_UP.has(purpose)) {
+          if (vis === "public" || !/^(application\/pdf|image\/(jpeg|png))$/.test(mime) || !["pdf", "jpg", "jpeg", "png"].includes(ext) || size > CERT_UP_MAX) return json({ error: "certificate: PDF, JPG or PNG only, max 10 MB" }, 400);
+          if (!(await certUpFile(prof!.id, null)).upload) return json({ error: "certificate upload not allowed" }, 403);
+        }
         if (purpose === SENT) {
           if (vis === "public" || !/^(application\/pdf|image\/(jpeg|png|webp|heic))$/.test(mime) || size > 20 * MB) return json({ error: "private PDF or picture only, max 20 MB" }, 400);
           if (!(await sentRule("md_can_send", { p_user: prof!.id }))) return json({ error: "too many files, or not a programme student" }, 403);
@@ -214,6 +235,30 @@ Deno.serve(async (req) => {
         const head = await r2.fetch(objUrl(f.visibility, f.key), { method: "HEAD" });
         if (!head.ok) return json({ error: "upload not found in storage" }, 409);
         const real = Number(head.headers.get("content-length") ?? 0);
+        if (CERT_UP.has(f.purpose)) {
+          if (f.status === "ready") return json({ id: f.id, status: "ready", public_url: null });
+          const drop = async (error: string) => {
+            await r2.fetch(objUrl("private", f.key), { method: "DELETE" });
+            await admin.from("files").delete().eq("id", f.id);
+            return json({ error }, 400);
+          };
+          if (!(real > 0) || real > CERT_UP_MAX) return await drop("file too large");
+          const got = await r2.fetch(objUrl("private", f.key));
+          if (!got.ok) return json({ error: "upload not found in storage" }, 409);
+          const bytes = new Uint8Array(await got.arrayBuffer());
+          const kind = sniff(bytes);
+          if (!kind || bytes.length > CERT_UP_MAX) return await drop("certificate: this is not a PDF, JPG or PNG");
+          // The upload link works for 15 minutes. The checked bytes move to a new address that the link cannot reach,
+          // so the file an administrator looks at is the file that is approved.
+          const sentTo = f.key, key = sentTo.replace(/[^/]+$/, `${crypto.randomUUID()}.${kind.ext}`);
+          const put = await r2.fetch(objUrl("private", key), { method: "PUT", headers: { "content-type": kind.mime }, body: bytes });
+          if (!put.ok) return json({ error: "storage write failed" }, 502);
+          const name = `${f.name.replace(/\.[^.]*$/, "")}.${kind.ext}`;
+          const { error } = await admin.from("files").update({ status: "ready", size: bytes.length, key, mime: kind.mime, name }).eq("id", f.id);
+          if (error) throw error;
+          await r2.fetch(objUrl("private", sentTo), { method: "DELETE" });
+          return json({ id: f.id, status: "ready", public_url: null });
+        }
         const limit = staff ? LIMIT.staff : LIMIT.student;
         if (real > limit) {
           await r2.fetch(objUrl(f.visibility, f.key), { method: "DELETE" });
@@ -238,6 +283,8 @@ Deno.serve(async (req) => {
           ? f.owner_id === prof!.id || await canReadPortFile(f.id, prof!.id, role)
           : ORDER_FILES.has(f.purpose)
           ? !!(await orderFile(prof!.id, f.id)).open
+          : CERT_UP.has(f.purpose)
+          ? !!(await certUpFile(prof!.id, f.id)).open
           : f.visibility === "public" || f.owner_id === prof!.id || staff || MEMBER_READ.has(f.purpose);
         if (!canRead) return json({ error: "forbidden" }, 403);
         const url = await presign("GET", f.visibility, f.key, 600, {}, {
@@ -288,6 +335,8 @@ Deno.serve(async (req) => {
         if (f.purpose === SENT && role !== "admin" && await sentRule("md_sent_used", { p_file: f.id })) return json({ error: "this document was sent" }, 409);
         // The signed copy of an order is kept, whoever asks.
         if (ORDER_FILES.has(f.purpose) && (await orderFile(prof!.id, f.id)).used) return json({ error: "this file is the signed copy of an order" }, 409);
+        // A certificate that waits for an answer is taken back first (cu_withdraw), so an administrator never sees an empty upload.
+        if (CERT_UP.has(f.purpose) && (await certUpFile(prof!.id, f.id)).used) return json({ error: "this certificate is waiting for an answer" }, 409);
         const del = await r2.fetch(objUrl(f.visibility, f.key), { method: "DELETE" });
         if (!del.ok && del.status !== 404) return json({ error: "storage delete failed" }, 502);
         await admin.from("files").delete().eq("id", f.id);
@@ -299,7 +348,7 @@ Deno.serve(async (req) => {
         let q = admin.from("files").select("id, name, mime, size, visibility, purpose, status, owner_id, created_at, key")
           .eq("status", "ready").order("created_at", { ascending: false }).limit(Math.min(Number(body.limit) || 200, 500));
         if (!staff || body.mine) q = q.eq("owner_id", prof!.id);
-        else if (role !== "admin") q = q.or(`owner_id.eq.${prof!.id},purpose.not.in.(task,task-report,observe,portfolio,md-sent,student-docs,orders)`);
+        else if (role !== "admin") q = q.or(`owner_id.eq.${prof!.id},purpose.not.in.(task,task-report,observe,portfolio,md-sent,student-docs,orders,cert-upload)`);
         else q = q.or(`owner_id.eq.${prof!.id},purpose.neq.orders`);   // staff orders are not for every admin
         if (typeof body.purpose === "string" && body.purpose) q = q.eq("purpose", body.purpose);
         if (body.visibility === "public" || body.visibility === "private") q = q.eq("visibility", body.visibility);

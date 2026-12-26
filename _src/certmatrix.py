@@ -216,6 +216,7 @@ if(c&&c.d&&now-c.t<120000)return Promise.resolve(c.d);
 return fetch(u,{method:'POST',headers:{'Content-Type':'application/json',apikey:k,Authorization:'Bearer '+k},body:'{}'}).then(function(r){if(!r.ok)throw new Error(r.status);return r.json()})
 .then(function(d){try{localStorage.setItem(KEY,JSON.stringify({t:Date.now(),d:d}))}catch(e){}return d}).catch(function(e){if(c&&c.d)return c.d;throw e})};"""
 _CACHE = {}
+_CSN = ("Statistika", "Statistics", "Statistika", "Статистика")
 _CPN = ("Tayarlıq toparları", "Preparation groups", "Tayyorlov guruhlari", "Группы подготовки")
 def body(i, lang, sb_url, sb_key, teachers_href, up):
     if "t" not in _CACHE:
@@ -230,7 +231,7 @@ def body(i, lang, sb_url, sb_key, teachers_href, up):
     legend = "".join(f'<span><i class="cm-k k-{k}"></i>{tx["s_" + k]}</span>' for k in "gbyrone") + f'<span><i class="cm-k cm-kn"></i>{tx["s_need"]}</span>'
     return (f'<p class="lead2">{tx["lead"]}</p>'
             f'<div class="cm-kpis" id="cm-kpis" aria-live="polite"><div class="cm-kpi skel"></div><div class="cm-kpi skel"></div><div class="cm-kpi skel"></div><div class="cm-kpi skel"></div></div>'
-            f'<p class="cm-rule">{tx["rule"]} <a href="#progress">{tx["prog_go"]}</a> · <a href="{teachers_href.replace("teachers/", "")}certificates/groups/">{_CPN[i]} →</a></p>'
+            f'<p class="cm-rule">{tx["rule"]} <a href="#progress">{tx["prog_go"]}</a> · <a href="{teachers_href.replace("teachers/", "")}certificates/groups/">{_CPN[i]} →</a> · <a href="{teachers_href.replace("teachers/", "")}certificates/statistics/">{_CSN[i]} →</a></p>'
             f'<p class="cm-pdf" id="cm-pdf" hidden><a class="btn p" href="/{PDF}" download>{tx["pdf"]}</a> <span></span></p>'
             f'<div class="cm-classes" id="cm-classes" role="group" aria-label="{tx["byclass"]}"></div>'
             f'<div class="cm-bar" id="cm-bar">'
