@@ -21,7 +21,7 @@ function unpredict(raw, w, h, bpp) {   // PNG row filters (Predictor ≥ 10) →
   }
   return out;
 }
-async function compressPdf(bytes) {
+async function compressPdf(bytes, q = 0.72) {
   try {
     if (!_pdflib) _pdflib = await import(PDFLIB);
     const { PDFDocument, PDFName, PDFRawStream, PDFNumber } = _pdflib;
@@ -38,7 +38,7 @@ async function compressPdf(bytes) {
       const rgba = new Uint8ClampedArray(w * h * 4);
       for (let i = 0, j = 0; i < w * h; i++, j += 3) { rgba[i * 4] = px[j]; rgba[i * 4 + 1] = px[j + 1]; rgba[i * 4 + 2] = px[j + 2]; rgba[i * 4 + 3] = 255; }
       const cv = document.createElement('canvas'); cv.width = w; cv.height = h; cv.getContext('2d').putImageData(new ImageData(rgba, w, h), 0, 0);
-      const jpg = new Uint8Array(await (await new Promise(r => cv.toBlob(r, 'image/jpeg', 0.72))).arrayBuffer());
+      const jpg = new Uint8Array(await (await new Promise(r => cv.toBlob(r, 'image/jpeg', q))).arrayBuffer());
       const nd = d.clone(doc.context);
       nd.set(PDFName.of('Filter'), PDFName.of('DCTDecode')); nd.delete(PDFName.of('DecodeParms')); nd.set(PDFName.of('Length'), PDFNumber.of(jpg.length));
       doc.context.assign(ref, PDFRawStream.of(nd, jpg)); changed++;
