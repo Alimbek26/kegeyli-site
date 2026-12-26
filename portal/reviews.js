@@ -1,8 +1,8 @@
-// Reviews of the school (reviews.html, sql/204), administrators only: check what visitors wrote on kegeyliqm.uz/reviews/, publish, reply.
+// Reviews of the school (reviews.html, sql/204 + 213), administrators only: check what visitors wrote on kegeyliqm.uz/reviews/, publish, reply.
 // Labels reviews-i18n.js (rvp_), styles orders.css (or-) + reviews.css (rvp-). The page reads no table: everything goes through rv_desk(action, req).
 // The reasons for not publishing are fixed (REASONS = the check in sql/204 = the promise on the website): criticism is never one of them.
 const $ = (id) => document.getElementById(id);
-const TABS = ['new', 'shown', 'hidden'], REASONS = ['spam', 'insult', 'private', 'other', 'twice'], HOME_MIN = 3;   // HOME_MIN = MIN in _src/reviews.py
+const TABS = ['new', 'shown', 'hidden'], REASONS = ['spam', 'insult', 'private', 'other', 'twice'], HOME_MIN = 3, HOME_MAX = 3;   // HOME_MIN = MIN in _src/reviews.py; HOME_MAX = the limit in sql/213 (chosen for the home page)
 const URL_SITE = 'https://kegeyliqm.uz/reviews/';
 let ME = null, ITEMS = [], TAB = 'new', Q = '';
 const fill = (s, v) => Object.entries(v).reduce((a, [k, x]) => a.split('{' + k + '}').join(x), s);
@@ -39,7 +39,7 @@ function view() {
       <div class="or-acts"><a class="btn ghost" href="${URL_SITE}" target="_blank" rel="noopener">${icon('globe', 17)} ${esc(t('rvp_page'))}</a><button type="button" class="btn" id="vPoster">${icon('download', 17)} ${esc(t('rvp_poster'))}</button></div></div>
     <div class="rvp-tiles" role="group">${TABS.map(s => `<button type="button" class="rvp-tile rvp-t-${s}" data-tab="${s}" aria-pressed="${s === TAB}"><b>${of(s).length}</b><span>${esc(t('rvp_' + s))}</span></button>`).join('')}
       <div class="rvp-tile rvp-t-avg"><b>${avg}</b><span>${esc(t('rvp_avg'))}</span></div></div>
-    ${pub.length < HOME_MIN ? `<p class="rvp-few">${esc(fill(t('rvp_few'), { n: HOME_MIN, m: pub.length }))}</p>` : ''}
+    ${homeLine(pub)}
     ${ITEMS.length > 5 ? `<input type="search" class="rvp-find" id="vQ" placeholder="${esc(t('rvp_find'))}" aria-label="${esc(t('rvp_find'))}" value="${esc(Q)}">` : ''}
     <div class="rvp-l" id="vL" aria-live="polite"></div>`;
   $('view').querySelectorAll('[data-tab]').forEach(b => { b.onclick = () => { TAB = b.dataset.tab; view(); $('view').querySelector(`[data-tab=${TAB}]`).focus(); }; });
@@ -47,22 +47,27 @@ function view() {
   $('vPoster').onclick = poster;
   draw();
 }
+// one sentence about the home page: what stands there now (x.home is missing while sql/213 is not run)
+function homeLine(pub) {
+  const on = pub.filter(x => x.home).length, k = on ? 'rvp_home_n' : pub.length < HOME_MIN ? 'rvp_few' : pub.some(x => 'home' in x) ? 'rvp_home_0' : '';
+  return k ? `<p class="rvp-few">${esc(fill(t(k), { n: on || HOME_MIN, m: pub.length, x: HOME_MAX }))}</p>` : '';
+}
 function draw() {
   const q = key(Q.trim()), l = ITEMS.filter(x => x.status === TAB && (!q || key(x.name + ' ' + x.body + ' ' + x.reply).includes(q)));
   $('vL').innerHTML = l.map(card).join('') || `<div class="card">${emptyState(q ? 'search' : 'star', t(q ? 'rvp_none' : 'rvp_e_' + TAB))}</div>`;
   $('vL').querySelectorAll('[data-do]').forEach(b => {
     const x = ITEMS.find(o => o.id === +b.closest('[data-id]').dataset.id);
-    b.onclick = { show: () => busy(b, async () => { await desk('show', { id: x.id }); toast(t('rvp_ok_show')); after(); }), hide: () => hideDlg(x), reply: () => replyDlg(x), del: () => delDlg(x) }[b.dataset.do];
+    b.onclick = { show: () => busy(b, async () => { await desk('show', { id: x.id }); toast(t('rvp_ok_show')); after(); }), home: () => busy(b, async () => { await desk('home', { id: x.id, on: !x.home }); toast(t(x.home ? 'rvp_ok_home0' : 'rvp_ok_home')); after(); $('vL').querySelector(`[data-id="${x.id}"] [data-do=home]`)?.focus(); }), hide: () => hideDlg(x), reply: () => replyDlg(x), del: () => delDlg(x) }[b.dataset.do];
   });
 }
 const after = () => { view(); };
 function card(x) {
   const who = t('rvp_k_' + x.kind) + (x.detail ? ', ' + (x.kind === 'student' ? fill(t('rvp_grade'), { n: x.detail }) : x.detail) : '');
   const act = (d, k, cls, ic) => `<button type="button" class="btn ${cls}" data-do="${d}">${icon(ic, 16)} ${esc(t(k))}</button>`;
-  return `<article class="card rvp-c" data-id="${x.id}"><div class="rvp-h">${stars(x.stars)}<b>${esc(x.name)}</b><small>${esc(who)}</small><time>${esc(when(x.at))}</time></div>
+  return `<article class="card rvp-c" data-id="${x.id}"><div class="rvp-h">${stars(x.stars)}<b>${esc(x.name)}</b><small>${esc(who)}</small>${x.home ? `<span class="rvp-hm">${icon('home', 14)} ${esc(t('rvp_home_on'))}</span>` : ''}<time>${esc(when(x.at))}</time></div>
     <p class="rvp-b">${esc(x.body)}</p>${x.reply ? `<div class="rvp-r"><b>${esc(t('rvp_reply_l'))}</b><p>${esc(x.reply)}</p></div>` : ''}
     ${x.decided_at ? `<p class="rvp-by">${esc([x.reason && t('rvp_r_' + x.reason), x.decided_by, when(x.decided_at)].filter(Boolean).join(' · '))}</p>` : ''}
-    <div class="rvp-a">${x.status !== 'shown' ? act('show', 'rvp_show', '', 'check') : ''}${x.status !== 'hidden' ? act('reply', x.reply ? 'rvp_reply_e' : 'rvp_reply', 'ghost', 'reply') : ''}
+    <div class="rvp-a">${x.status !== 'shown' ? act('show', 'rvp_show', '', 'check') : 'home' in x ? act('home', x.home ? 'rvp_home_off' : 'rvp_home', 'ghost', 'home') : ''}${x.status !== 'hidden' ? act('reply', x.reply ? 'rvp_reply_e' : 'rvp_reply', 'ghost', 'reply') : ''}
       ${x.status !== 'hidden' ? act('hide', x.status === 'new' ? 'rvp_hide' : 'rvp_off', 'ghost rvp-last', 'eyeOff') : act('del', 'rvp_del', 'ghost or-red rvp-last', 'trash')}</div></article>`;
 }
 function dialog(html, onsend) {
