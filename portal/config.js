@@ -170,6 +170,7 @@ const ICONS = {
   clock: '<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',
   trash: '<path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/>',
   plus: '<path d="M12 5v14M5 12h14"/>',
+  medal: '<circle cx="12" cy="15" r="6"/><path d="M8.5 10.2 5 3h4l3 6 3-6h4l-3.5 7.2"/>',
   award: '<circle cx="12" cy="8" r="6"/><path d="M15.5 13 17 22l-5-3-5 3 1.5-9"/>',
   book: '<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V2H6.5A2.5 2.5 0 0 0 4 4.5v15z"/><path d="M6.5 17H20v5H6.5a2.5 2.5 0 0 1 0-5z"/>',
   globe: '<circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15 15 0 0 1 0 20 15 15 0 0 1 0-20"/>',
@@ -587,6 +588,7 @@ function navHtml(active, profile) {
   if (profile && profile.role === 'admin' && FEATURES.certUpload) items.push(['approvals.html', 'inbox', 'ap_title']);   // everything that waits for an administrator's yes (sql/205)
   if (staff && FEATURES.students) items.push(['students.html', 'users', 'students']);
   if (staff && FEATURES.students) items.push(['certs.html', 'award', 'ct_title']);   // certificate tracker (sql/28)
+  if (staff && FEATURES.olympiads) items.push(['olympiads.html', 'medal', 'ol_title']);   // olympiad results shown on the website (sql/206)
   if (staff) items.push(['cert-desk.html', 'certDoc', 'cd_title']);   // certificate desk (sql/29): make, print, confirm school certificates
   if (staff) items.push(['absence-desk.html', 'calOff', 'ab_title']);
   if (staff && FEATURES.parents) items.push(['parents.html', 'family', 'par_menu']);   // parent accounts per class (sql/147)   // absence requests (sql/82): class teachers answer parents
@@ -699,6 +701,7 @@ function teacherNav() {
   if (FEATURES.students) items.push(['certs.html', 'award', 'ct_title']);
   items.push(['cert-desk.html', 'certDoc', 'cd_title']);
   if (FEATURES.portfolio) items.push(['portfolio.html', 'star', 'po_title']);   // student portfolio (sql/93)
+  if (FEATURES.olympiads) items.push(['olympiads.html', 'medal', 'ol_title']);   // a teacher sends in results, an administrator accepts them (sql/206)
   items.push(['absence-desk.html', 'calOff', 'ab_title']);
   if (FEATURES.parents) items.push(['parents.html', 'family', 'par_menu']);   // class teachers: parent accounts of the own class
   if (FEATURES.psych) items.push(['psych.html', 'heart', 'py_title']);
@@ -735,7 +738,7 @@ const NAV_GROUPS = [
   ['nav_g_learn', 'book', ['journal.html', 'library.html', 'learn.html']],
   ['nav_g_exam', 'quiz', ['tests.html', 'bank.html']],   // Dec 2026 round 3: term-exam practice + DTM question bank in one place
   ['nav_g_student', 'users', ['students.html', 'student.html', 'absence-desk.html', 'parents.html']],
-  ['nav_g_uni', 'globe', ['universities.html', 'letters.html', 'certs.html', 'cert-desk.html', 'portfolio.html', 'counsel.html']],   // counselling: all the counsellor's pages together
+  ['nav_g_uni', 'globe', ['universities.html', 'letters.html', 'certs.html', 'olympiads.html', 'cert-desk.html', 'portfolio.html', 'counsel.html']],   // counselling: all the counsellor's pages together
   ['nav_g_md', 'award', ['milliy.html']],   // Milliy dástúr: its own group (the links milliy.html#… belong to it)
   ['nav_g_care', 'heart', ['psych.html']],
   ['nav_g_talk', 'chats', ['chat.html', 'forum.html', 'blog.html', 'articles.html']],
@@ -892,6 +895,7 @@ const FEATURES = {
   essay: true,           // essay coach: Claude's feedback on application essays, counsellors + admins (sql/174, student page tab "Essay"). ON since 21 Dec 2026
   milliy: true,          // students of the national programme "Prezident iqtidorli farzandlari" (sql/192, milliy.html; admins only)
   control: true,         // control panel: lights for website, backup, storage, server, jobs, Telegram, journal (sql/150, control.html; admins only)
+  olympiads: true,       // olympiad results for the website: edit, attach diplomas (sql/206, olympiads.html; teachers send, admins accept)
   certUpload: true,      // students send in certificates, administrators approve them (sql/205, profile.html#certificates → approvals.html)
   students: true,        // school records: student database (staff only) — needs sql/06
   parents: true,         // parent accounts: own children's grades + homework (sql/147, parent.html; preview with ?preview=1). Also parent_settings.on in the database
@@ -996,7 +1000,7 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden && do
 
 /* ---------- Numbers in the menu: work that is waiting for this person (sql/95 menu_counts; staff only) ---------- */
 // The number goes down when the work is done, not when a notice is read. MENU_N is declared near the top (the menu is drawn early).
-const MENU_AT = { 'absence-desk.html': 'absence', 'portfolio.html': 'portfolio', 'cert-desk.html': 'certs', 'tests.html': 'tests', 'reports.html': 'reports', 'admin.html': 'accounts', 'admission.html': 'admission', 'guests.html': 'guests', 'reviews.html': 'reviews', 'sitenews.html': 'sitenews', 'approvals.html': 'uploads' };
+const MENU_AT = { 'absence-desk.html': 'absence', 'portfolio.html': 'portfolio', 'cert-desk.html': 'certs', 'tests.html': 'tests', 'reports.html': 'reports', 'admin.html': 'accounts', 'admission.html': 'admission', 'guests.html': 'guests', 'reviews.html': 'reviews', 'sitenews.html': 'sitenews', 'approvals.html': 'uploads', 'olympiads.html': 'olympiads' };
 const menuN = (a) => MENU_N[MENU_AT[a.getAttribute('href')]] || 0;
 function putMenuN(a) {
   const n = menuN(a);
@@ -1030,7 +1034,7 @@ let MENU_S = null;
 function menuCountsSoon() { clearTimeout(MENU_S); MENU_S = setTimeout(() => menuCounts().catch(() => {}), 300); }
 document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - MENU_AT_MS > 15000) menuCountsSoon(); });
 // After an action that finishes waiting work, the numbers are read again
-const MENU_WORK = ['abs_desk', 'ik_desk', 'rv_desk', 'sn_desk', 'cert_desk', 'portfolio_review', 'portfolio_save', 'portfolio_delete', 'tp_review_set', 'tp_review_save', 'report_review', 'gx_admin_set', 'cu_review'];
+const MENU_WORK = ['abs_desk', 'ik_desk', 'rv_desk', 'sn_desk', 'cert_desk', 'portfolio_review', 'portfolio_save', 'portfolio_delete', 'tp_review_set', 'tp_review_save', 'report_review', 'gx_admin_set', 'cu_review', 'ol_save', 'ol_delete'];
 (() => {
   const rpc = sb.rpc.bind(sb);
   sb.rpc = (name, args, ...rest) => {

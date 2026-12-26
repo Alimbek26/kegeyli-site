@@ -12,6 +12,13 @@ Newest first. Each entry: what changed, and how to check it yourself.
 - To switch on: run `portal/sql/207-site-news.sql`, then deploy the function `storage-monitor`. After running 186, 204 or 205 again, run 207 again.
 - **How to check**: portal, "Sayt jańalıqları", "Xabarlandırıw jazıw", "Búgin keshke shekem", publish, then open kegeyliqm.uz/announcements/. Take it off the website again with "Sayttan alıw". Tests: `portal/tests/ui/check_sitenews.py`, `portal/tests/ui/check_sitenews_site.py`, `portal/tests/rls/207-site-news.sql`.
 
+## 2026-12-26 (50): Olympiad results are kept in the portal (SQL 206)
+- New portal page "Olympiads" (`portal/olympiads.html`, menu group Counselling): the list behind achievements/olympiads/ on the website. Add, change, delete and restore results; choose students from the school list (the class of that school year is worked out); see how the result will look on the website in 4 languages while typing.
+- Teachers send in results with the diploma, an administrator checks and accepts them. Nothing goes on the website before that. The menu, the Approvals page and one notice tell administrators that something is waiting.
+- Diplomas are private. For the website the page makes a second picture with the chosen places covered; a QR code is found and covered by itself. Switching the names off also deletes that picture.
+- The website reads the results at every build (nightly 00:05). The six results typed in `_src/achieve.py` are copied into the portal by the SQL file; that list stays only as a spare.
+- **How to check**: open the portal page as an administrator: six results. Change a score, press Save; after 00:05 (or "Run workflow" on Build site) achievements/olympiads/ shows it. Sign in as a teacher: send a test result, then find it under "Waiting" as an administrator and delete it. Tests: `portal/tests/rls/206-olympiads.sql`, `node portal/tests/unit/olympiads_test.js`, `python3 portal/tests/ui/check_olympiads.py`.
+
 ## 2026-12-26 (49): Achievements pages: mistakes corrected, names, expired IELTS results (no SQL)
 - One number of certificates on every page of the website: the certificates the website shows (421 today). Before, some pages said 427, which also counted 4 records without a file and 2 students who moved to another school. Nothing was changed in the portal.
 - Corrected: "B+ or higher" on National certificates is 23% (language certificates have another scale and no longer count in it); Turebaev's SAT date is 22 March 2025; the SAT world average is 1043; "61st percentile"; the home page counts IELTS graduates (11) and SAT results of 1200+ (4) by itself.
