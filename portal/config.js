@@ -600,6 +600,7 @@ function navHtml(active, profile) {
   if (staff) items.push(['reports.html', 'chart', 'rp_title']);
   if (member && FEATURES.universities) items.push(['universities.html', 'globe', 'un_title']);
   if (member && FEATURES.universities) items.push(['letters.html', 'send', 'lt_title']);   // recommendation letter desk (sql/45)
+  if (profile && profile.role === 'admin' && FEATURES.schoolprofile) items.push(['schoolprofile.html', 'file', 'spr_title']);   // school profile for universities, PDF (sql/214); a counsellor without an administrator account can open the page by its address
   if (member) items.push(['articles.html', 'article', 'ax_title']);   // articles (sql/66)
   if (member) items.push(['blog.html', 'edit', 'bl_title']);   // school blog (sql/37)
   if (member && FEATURES.library) items.push(['library.html', 'book', 'lb_title']);   // school library (sql/42)
@@ -743,7 +744,7 @@ const NAV_GROUPS = [
   ['nav_g_learn', 'book', ['journal.html', 'library.html', 'learn.html']],
   ['nav_g_exam', 'quiz', ['tests.html', 'bank.html']],   // Dec 2026 round 3: term-exam practice + DTM question bank in one place
   ['nav_g_student', 'users', ['students.html', 'student.html', 'absence-desk.html', 'parents.html']],
-  ['nav_g_uni', 'globe', ['universities.html', 'letters.html', 'certs.html', 'olympiads.html', 'cert-desk.html', 'portfolio.html', 'counsel.html']],   // counselling: all the counsellor's pages together
+  ['nav_g_uni', 'globe', ['universities.html', 'letters.html', 'schoolprofile.html', 'certs.html', 'olympiads.html', 'cert-desk.html', 'portfolio.html', 'counsel.html']],   // counselling: all the counsellor's pages together
   ['nav_g_md', 'award', ['milliy.html']],   // Milliy dástúr: its own group (the links milliy.html#… belong to it)
   ['nav_g_care', 'heart', ['psych.html']],
   ['nav_g_talk', 'chats', ['chat.html', 'forum.html', 'blog.html', 'articles.html']],
@@ -901,6 +902,7 @@ const FEATURES = {
   journal: true,         // copy of the PIIMA journal: grades, NB, topics, gaps (sql/86, journal.html)
   portfolio: true,       // student portfolio with PDF export (sql/93, portfolio.html)
   essay: true,           // essay coach: Claude's feedback on application essays, counsellors + admins (sql/174, student page tab "Essay"). ON since 21 Dec 2026
+  schoolprofile: true,   // school profile for universities: numbers from the portal, PDF (sql/214, schoolprofile.html; counsellors + admins)
   letterHelp: true,      // recommendation letter helper: answers in the teacher's language → English letter, two approvals (sql/209, letters.html). Shows nothing until 209 is run
   milliy: true,          // students of the national programme "Prezident iqtidorli farzandlari" (sql/192, milliy.html; admins only)
   control: true,         // control panel: lights for website, backup, storage, server, jobs, Telegram, journal (sql/150, control.html; admins only)

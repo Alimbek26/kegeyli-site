@@ -2,6 +2,15 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-27 (1): School profile for universities is made in the portal (SQL 214)
+- New portal page "Mektep profili" (`schoolprofile.html`, menu group Counselling & universities; administrators and counsellors): a two-page English PDF for universities, in A4 or US Letter, with a live preview.
+- Filled in by itself: students, classes and teachers; lessons a week in grades 9–11 from the timetable; grade 11 grades from the journal; SAT, IELTS and national certificates (best result of each person); graduates, destinations, offers, ChSB and olympiads as published on the website. Totals only, never a student's name.
+- The page says what is missing or does not agree (no College Board code, graduates of a new year, website and portal give different numbers). Nothing is guessed: what is not known is left out.
+- Texts can be changed, parts can be switched off, and a version can be saved with its numbers so the same PDF can be made again later.
+- The hand-made profile on the website (school-profile/) is not changed. It says that biology and chemistry are only taught in the lower grades; class 10-C has them too.
+- To switch on saving for everybody: run `portal/sql/214-school-profile.sql`. Until then versions stay on the device.
+- **How to check**: portal, "Mektep profili", compare two or three numbers with the Students and Certificates pages, press "PDF júklew". Tests: `node portal/tests/unit/school_profile_test.js`, `portal/tests/ui/check_schoolprofile.py`, `portal/tests/rls/214-school-profile.sql`.
+
 ## 2026-12-26 (61): Choose which reviews stand on the home page (SQL 213)
 - Portal, Reviews: every published review has the button "Show on the home page". Three at most; a fourth is refused in words. The line above the list says what stands on the home page now.
 - Chosen reviews appear on the home page at once, in the order they were chosen, under the words "Reviews chosen by the school". If nobody is chosen, the newest three are shown from three published reviews on, as before.
