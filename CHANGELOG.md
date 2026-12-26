@@ -2,6 +2,10 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-26 (39): Birthday post for Abduǵaniy Keunimjaev (no SQL)
+- News post in 4 languages with a festive picture made from his profile photo (`photos/news/2026-12-26-tuwilgan-kun/hero.jpg`). The birthday card on the home page links to it by itself.
+- **How to check**: News page: the post is at the top; on 26 December the birthday card on the home page has the button "Qutlıqlaw jańalıǵın oqıw".
+
 ## 2026-12-26 (38): Milliy dástúr: students send their own documents (SQL 201, files function)
 - **Student's page → Jetiskenlikler → "Hújjet jiberiw"**: a certificate, diploma or marks as a PDF or photo. Above the button: how to make a clear file, and how to scan to PDF with an iPhone or Android. A small, dark or blurry photo gets a warning before it is sent.
 - **Your side**: "Hújjet jiberdi: tekseriń" on the first page of Milliy dástúr and a yellow box on the student's page. Open the file, then "Qabıl etiw" (it goes to the student's documents) or "Qaytarıw" with a reason the student reads; a returned file is deleted from the storage.
