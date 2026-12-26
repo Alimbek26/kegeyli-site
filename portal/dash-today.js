@@ -1,7 +1,7 @@
 // Dashboard card "Today's lessons" (dashboard.html, #todayCard).
 // Students: their class's lessons. Teachers and admins with a teacher page: their own lessons (class + subject).
 // Data: data/timetable.json (made by the site build, _src/portal_data.py build_timetable: lessons, subject names,
-// teacher pages, bell times, school calendar) and /changes.json (single-day changes, _src/changes.py), read fresh.
+// teacher pages, bell times, school calendar) and tc_changes() (single-day changes, sql/212; spare: /changes.json), read fresh.
 // Outside lesson time it shows the next school day; weekends, holidays and days off come from the calendar.
 // Pure logic is in TODAY (also loaded by Node in portal/tests/unit/today_test.js); page code below it.
 var TODAY = (function () {
@@ -214,7 +214,7 @@ if (typeof module !== 'undefined') module.exports = TODAY;
     if (!me || !isMember(me)) return;
     const [d, c] = await Promise.all([
       fetch('data/timetable.json', { cache: 'no-cache' }).then(x => (x.ok ? x.json() : null)).catch(() => null),
-      fetch('/changes.json', { cache: 'no-cache' }).then(x => (x.ok ? x.json() : [])).catch(() => [])
+      sb.rpc('tc_changes').then(x => (Array.isArray(x.data) ? x.data : Promise.reject(x.error))).catch(() => fetch('/changes.json', { cache: 'no-cache' }).then(x => (x.ok ? x.json() : [])).catch(() => []))   // live (sql/212); the file of the last build = spare
     ]);
     if (!d || !d.classes) return;
     D = d; CH = Array.isArray(c) ? c : [];

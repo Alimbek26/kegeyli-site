@@ -32,6 +32,7 @@ import tprofile as TP
 import attendance as ATT
 import seminars as SEM
 import schoolcal as CAL
+import timelive as TCL
 import gallery as GAL
 import international as INTL
 import support as SUP
@@ -391,9 +392,12 @@ ROLE_ICON = {   # (icon svg, colour class)
  "cqt_head":   (_I('<path d="M12 2.5l8 3v6c0 5-3.4 8.6-8 10-4.6-1.4-8-5-8-10v-6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/>'), "ic-teal"),
 }
 
-TT = json.load(open(os.path.join(SRC, "timetable.json"), encoding="utf-8"))
-CHG.check(TT)
-TP_M = TP.tt_index(TT)
+# Timetable, bell times and one-day changes: changed in the portal (portal/sitetime.html, sql/212), read by timelive.py. The values here are the starting values.
+TT = TCL.table()
+if not TCL.ON:
+    CHG.check(TT)
+TCL.changes(CHG)
+TP_M = TCL.teachers(TT, TP.tt_index)
 # "Kelajak soati": every Monday, lesson 1, in every class, taught by the class teacher (added here so it survives re-imports of the timetable)
 KELAJAK = "Kelajak soati"
 def _add_kelajak(tt):
@@ -450,6 +454,7 @@ TT_ICON = {  # subject sheet name -> svg inner paths (24x24, stroke)
 }
 BELLS = [("9:00", "9:45"), ("9:50", "10:35"), ("10:40", "11:25"), ("11:35", "12:20"),
          ("12:25", "13:10"), ("13:40", "14:25"), ("14:30", "15:15"), ("15:20", "16:05")]   # lesson 1..8
+_was = (dict(TT_SUBJ), list(BELLS)); TCL.subjects(TT_SUBJ); TCL.bells(BELLS); TCL.ready(TT_SUBJ, BELLS, *_was)
 ORN_SVG = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='22'%3E%3Crect width='44' height='22' fill='%23a3202c'/%3E%3Cpath d='M0 11 11 2l11 9-11 9zM22 11l11-9 11 9-11 9z' fill='%23f2b134'/%3E%3Cpath d='M11 7l4 4-4 4-4-4zM33 7l4 4-4 4-4-4z' fill='%230b5f78'/%3E%3C/svg%3E"
 TT_TXT = {
  "now": ("Házir", "Now", "Hozir", "Сейчас"),
@@ -548,13 +553,13 @@ TT_TXT = {
 def tt_body(lang, i):
     sub = {k: [v[i], v[4]] for k, v in TT_SUBJ.items()}
     T_ = {k: (v[i] if isinstance(v, tuple) and not isinstance(v[0], tuple) else v[i]) for k, v in TT_TXT.items()}
-    _M = TP.tt_index(TT)
+    _M = TP_M
     tpl = {}
     for _n, _j in _M.items():
         _sl = TP.slug(TEACHERS[_j][0])
         _ph = os.path.exists(os.path.join(ROOT, "photos", "teachers", _sl + "-s.jpg"))
         tpl[_n] = ["../teachers/" + _sl + "/", ("{UP}photos/teachers/" + _sl + "-s.jpg") if _ph else "", (lambda w: w[0] + (" " + w[1][0] + "." if len(w) > 1 else ""))(TP.name(_j, lang).split()), TP.name(_j, lang), ATT.BOT.get(_sl, ""), ""]   # phone removed: members only
-    data = json.dumps({"au": ATT.URL, "tp": tpl, "c": TT["classes"], "s": sub, "t": T_, "b": BELLS, "hd": {c: HD.name(c, lang) for c in HD.HEAD}, "hdp": {c: ("{UP}photos/teachers/" + TP.slug(HD.HEAD[c][0]) + ".jpg") if os.path.exists(os.path.join(ROOT, "photos", "teachers", TP.slug(HD.HEAD[c][0]) + ".jpg")) else "" for c in HD.HEAD}, "logo": "{UP}logo.png", "dt": TT["date"], "ch": CHG.upcoming(), "orn": ORN_SVG, "ic": {v[4]: TT_ICON.get(k, "") for k, v in TT_SUBJ.items()}}, ensure_ascii=False, separators=(",", ":"))
+    data = json.dumps({"au": ATT.URL, "sb": TCL.SB, "tp": tpl, "c": TT["classes"], "s": sub, "t": T_, "b": BELLS, "hd": {c: HD.name(c, lang) for c in HD.HEAD}, "hdp": {c: ("{UP}photos/teachers/" + TP.slug(HD.HEAD[c][0]) + ".jpg") if os.path.exists(os.path.join(ROOT, "photos", "teachers", TP.slug(HD.HEAD[c][0]) + ".jpg")) else "" for c in HD.HEAD}, "logo": "{UP}logo.png", "dt": TT["date"], "ch": CHG.upcoming(), "orn": ORN_SVG, "ic": {v[4]: TT_ICON.get(k, "") for k, v in TT_SUBJ.items()}}, ensure_ascii=False, separators=(",", ":"))
     def mins(s): h, m = s.split(":"); return int(h) * 60 + int(m)
     brows = ""
     for n, (a, e) in enumerate(BELLS, 1):
@@ -569,7 +574,7 @@ def tt_body(lang, i):
     return f"""<div class="printhead"><img src="{{UP}}logo.png" alt=""><div><b>{T[lang]['brand']}</b><span>{TT_TXT['title'][i]} · {TT_TXT['upd'][i].format(d=TT['date'])}</span></div></div>
 {BL.html(i, BELLS, {k: [v[i], v[4]] for k, v in TT_SUBJ.items()}, "#pickh", CAL.closed(i))}
 <section class="ttchg card" id="ttchg" hidden aria-live="polite"></section>
-<div class="ttwrap" data-pdf="{{UP}}pdf/{lang}/">
+<div class="ttwrap" data-pdf="{f"{{UP}}pdf/{lang}/" if TCL.PDF_OK else ""}">
   <div class="ttside"><div class="ttclock card" hidden><span class="ckic"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><div><small>{TT_TXT['clock'][i]}</small><b id="clk">--:--</b></div><p id="status"></p><div class="pbar"><i id="barfill"></i></div></div>
   <div class="ttpick card"><div class="seg mode" role="group"><button type="button" class="on" data-m="class"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3"/><path d="M3 20c.5-3.500 3-5.500 6-5.500s5.500 2 6 5.500M16 6a3 3 0 0 1 0 5.500M18 14.500c1.700.8 2.700 2.500 3 5"/></svg>{TT_TXT['m_cls'][i]}</button><button type="button" data-m="teacher"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="11" rx="2"/><path d="M8 20l4-5 4 5M8 9h8"/></svg>{TT_TXT['m_tch'][i]}</button><button type="button" data-m="free"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>{TT_TXT['m_free'][i]}</button></div>
     <h2 id="pickh">{TT_TXT['pick'][i]}</h2><div class="grades" id="grades">{picker}</div>
@@ -842,6 +847,7 @@ h3{margin:3mm 0 1.5mm;font-size:11.5pt;color:#0b5f78}
     document.querySelectorAll('.ttmain .seg button').forEach(b=>b.addEventListener('click',()=>{view=b.dataset.v;document.querySelectorAll('.ttmain .seg button').forEach(x=>x.classList.toggle('on',x===b));render()}));
     const pdfBase=document.querySelector('.ttwrap').dataset.pdf;
     function pdfLink(){const a=$('ttprint'),cur=sel();a.hidden=mode==='free'||!cur;if(a.hidden)return;
+      if(!pdfBase){a.href='#';a.removeAttribute('download');a.onclick=e=>{e.preventDefault();document.querySelector('.ttmain .seg [data-v=week]').click();print()};return}
       const f=mode==='class'?'c-'+cls.toLowerCase():slug(tch);a.href=pdfBase+f+'.pdf';a.setAttribute('download',(mode==='class'?cls:tch).replace(/\s+/g,'_')+'.pdf')}
     let dp=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();dp=e;$('ttinst').hidden=false});
     $('ttinst').addEventListener('click',async()=>{if(!dp)return;dp.prompt();try{await dp.userChoice}catch(e){};dp=null;$('ttinst').hidden=true});
@@ -855,7 +861,8 @@ h3{margin:3mm 0 1.5mm;font-size:11.5pt;color:#0b5f78}
     $('ffor').addEventListener('click',e=>{if(e.target.closest('.ffx')){FIND=null;render()}else if(e.target.closest('.ffback')){e.preventDefault();cls=FIND.c;mode='class';FIND=null;save();render()}});
     $('ttchg').addEventListener('click',e=>{const b=e.target.closest('button[data-c]');if(!b)return;cls=b.dataset.c;mode='class';day=+b.dataset.d;view='day';
       document.querySelectorAll('.ttmain .seg button').forEach(x=>x.classList.toggle('on',x.dataset.v==='day'));save();render();jump()});
-    {const ub=(D.logo||'').replace(/logo\.png$/,'');if(window.fetch&&ub)fetch(ub+'changes.json',{cache:'no-store'}).then(r=>r.json()).then(j=>{if(Array.isArray(j)){CH=j;EC={};render()}}).catch(()=>{})}
+    {const ub=(D.logo||'').replace(/logo\.png$/,'');const got=j=>{if(!Array.isArray(j))throw 0;CH=j;EC={};render()};   /* fresh from the portal; not reached: the list of the last build */
+      if(window.fetch&&ub)fetch(D.sb[0]+'/rest/v1/rpc/tc_changes',{method:'POST',headers:{apikey:D.sb[1],'Content-Type':'application/json'},body:'{}'}).then(r=>r.ok?r.json():Promise.reject()).then(got).catch(()=>fetch(ub+'changes.json',{cache:'no-store'}).then(r=>r.json()).then(got).catch(()=>{}))}
     render();
   }"""
 
@@ -2186,6 +2193,7 @@ CD.build(ROOT)   # certificate desk (private tool, not in the sitemap)
 ABD.build(ROOT)  # absence requests: staff page (private, not in the sitemap)
 import portal_data as _PD
 STF.save(ROOT)   # portal/data/site-staff.json: spare copy of the teachers and staff; the portal page looks there whether a change is online
+TCL.save(ROOT)   # portal/data/site-time.json: spare copy of the timetable and the calendar; the portal page looks there whether a change is online
 INFO.save(ROOT)   # portal/data/site-info.json: spare copy of the contact details and admission dates; the portal page looks there whether a change is online
 INFO.papers(ROOT)   # letterheads of the portal's papers (published copy only)
 NW._NLV.save(ROOT)   # portal/data/site-news.json: spare copy of the news and announcements written in the portal

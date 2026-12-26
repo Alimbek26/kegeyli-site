@@ -1,4 +1,5 @@
 # Timetable changes for a single day (substitutes, cancelled, extra and moved lessons, teachers away).
+# Since sql/212 they are written in the portal (portal/sitetime.html#day) and shown at once; the list CH here is empty and stays empty.
 # Each change applies only on its own date and disappears by itself afterwards.
 # The build writes the upcoming ones to /changes.json; the Timetable page loads it fresh every visit.
 #

@@ -1,5 +1,5 @@
 // Timetable page (timetable.html, design round 3, no SQL): the week of one class or one teacher.
-// Data: data/timetable.json (made by the site build, _src/portal_data.py) + /changes.json (single-day changes), the same
+// Data: data/timetable.json (made by the site build, _src/portal_data.py) + tc_changes() (single-day changes, sql/212; spare: /changes.json), the same
 // files and rules as the dashboard card "Today's lessons" (TODAY in dash-today.js: classDay, teacherDay, dayInfo).
 // Opens on the own class (students) or the own lessons (teachers with a teacher page); anybody can look at any class or
 // teacher, like on the public website. Address: #c=<class> or #t=<teacher page slug>, + &w=<weeks from now>.
@@ -39,7 +39,7 @@ let D = null, CH = [], WHO = null, MINE = null, WEEK = 0, DAY = null, ME = null;
   $('nav').innerHTML = navHtml('tw_title', ME.profile);
   const [d, c] = await Promise.all([
     fetch('data/timetable.json', { cache: 'no-cache' }).then(x => (x.ok ? x.json() : null)).catch(() => null),
-    fetch('/changes.json', { cache: 'no-cache' }).then(x => (x.ok ? x.json() : [])).catch(() => [])
+    sb.rpc('tc_changes').then(x => (Array.isArray(x.data) ? x.data : Promise.reject(x.error))).catch(() => fetch('/changes.json', { cache: 'no-cache' }).then(x => (x.ok ? x.json() : [])).catch(() => []))   // live (sql/212); the file of the last build = spare
   ]);
   if (!d || !d.classes) { $('view').innerHTML = `<section class="card">${emptyState('clock', T.nodata)}</section>`; return; }
   D = d; CH = Array.isArray(c) ? c : [];

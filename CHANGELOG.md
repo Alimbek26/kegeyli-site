@@ -2,6 +2,19 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-26 (59): Timetable, bell times and school calendar are changed in the portal (SQL 212)
+- New portal page "Sabaq kestesi hám kalendar" (`sitetime.html`, administrators only) with four tabs.
+- **Changes for a day**: choose the teacher who is away, and for every lesson who takes it (only teachers who are free then) or that it is cancelled. The website and the portal show it at once. A ready message for the teachers' group can be copied.
+- **Timetable**: by class, by teacher or the whole school. Move a lesson by dragging it, or press it and press the new place; the page colours where the teacher is busy. Clashes, empty lessons and hours a week are listed. Lessons can be loaded from Excel and saved to Excel. A new timetable can be prepared quietly and starts by itself on its day. Classes and subjects can be added.
+- **Bell times**: change one time and the later lessons move too.
+- **School calendar**: terms, holidays (the days between the terms) and days off; the next school year can be prepared early.
+- Every sent version stays in the history and can be brought back. Before sending, the page shows what was and what will be.
+- Changes for a day are shown at once. The rest needs about 5 minutes; if GitHub does not answer, the nightly build after 00:05 does it.
+- The ready PDF timetables were made by hand: once the timetable changes, the Documents page links to the timetable page instead.
+- With the timetable of today the website looks the same as before.
+- To switch on: run `portal/sql/212-site-time.sql`.
+- **How to check**: portal, "Sabaq kestesi hám kalendar", "Bir kúnlik ózgerisler", choose the next school day, cancel one lesson, open that class on kegeyliqm.uz/timetable/: the lesson is crossed out. Remove the change again. Tests: `portal/tests/ui/check_sitetime.py`, `check_sitetime_site.py`, `portal/tests/rls/212-site-time.sql`.
+
 ## 2026-12-26 (58): Kitap: better Karakalpak Latin reading, pages with columns (no SQL)
 - New Latin model, trained for the first time on lines of a real printed book. On 4 of its pages kept aside for the test, 21 of 583 words are missed (before: 69).
 - Pages with two columns are read one column after the other. Before, the two columns were mixed and many words were lost. "Nusqa alıw" (Copy) carries a sentence on from one column to the next.
@@ -1071,8 +1084,7 @@ Tests: `python3 portal/tests/ui/check_control.py`, `node portal/tests/functions/
 - **How to check:** open the home page: 3 numbered admission steps and four "Who are you?" buttons under the photo; tabs in "What's happening"; partner logos slide. On a phone the steps stack one under another.
 
 ## 2026-12-20 (23): Fix: leftover merge marks on the student page and the guest test page
-- `portal/student.html` and `portal/dtm.html` still had the marks of an unfinished merge (`<<<<<<< HEAD` … `>>>>>>>`) from 20 Dec. Both copies of the formula script `bank-math.js` were loaded, so the browser showed the error "Identifier 'QM' has already been declared" and the marks appeared as text at the bottom of the page. On dtm.html the paper script `bank-paper.js` was loaded twice too.
-- Now each script is loaded once (new `?v=20261220pd`). No database change.
+- `portal/student.html` and `portal/dtm.html` still had the marks of an unfinished merge (`- Now each script is loaded once (new `?v=20261220pd`). No database change.
 - **How to check:** open a student page (portal/student.html?…) and the guest page portal/dtm.html, open the browser console (F12): no "QM has already been declared" error, and no "=======" text at the bottom of the page.
 
 ## 2026-12-20 (22): Tidier footer in the light and amber look, partner logos once
