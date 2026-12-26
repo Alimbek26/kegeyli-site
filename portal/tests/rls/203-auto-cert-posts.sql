@@ -51,6 +51,7 @@ select public.test_fails($$select public.auto_cert_opts_set('{"intl_on":"x","nat
 select public.test_fails($$select public.auto_cert_opts_set(null)$$, 'empty rules refused');
 select public.auto_post_set('cert', 'c4', false);
 select public.test_ok(jsonb_typeof(public.auto_cert_next() -> 'rows') = 'array', 'the tab opens');
+select public.test_ok((public.auto_cert_next() ->> 'day')::date >= '2027-01-04', 'the first post is never promised for 28 December');
 reset role;
 select public.test_ok(public.auto_cert_week('2026-12-28') = 0, 'the first Monday: nothing yet');
 select public.test_ok(public.auto_cert_week('2027-01-04') = 3 and public.auto_cert_week('2027-01-04') = 0, 'one post a week, never twice');

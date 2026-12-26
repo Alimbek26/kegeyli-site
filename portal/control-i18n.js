@@ -71,6 +71,7 @@ Object.assign(TR, {
   cp_journal_holiday: L('Kanikul: kóshiriw kerek emes. Sońǵısı: {t}', 'School holiday: no copy is needed. The last one: {t}', 'Ta’til: nusxalash kerak emas. Oxirgisi: {t}', 'Каникулы: копирование не нужно. Последнее: {t}'),
 
   // automatic jobs (pg_cron names)
+  cp_n_auto_cert_week: L('Sertifikat qutlıqlawların tayarlaw', 'Prepare certificate congratulations', 'Sertifikat tabriklarini tayyorlash', 'Подготовка поздравлений с сертификатами'),
   cp_n_notify_flush: L('Telegram xabarların jiberiw', 'Sending Telegram notices', 'Telegram xabarlarini yuborish', 'Отправка уведомлений в Telegram'),
   cp_n_storage_collect: L('Saqlaw orınların tekseriw', 'Checking the storage', 'Saqlash joylarini tekshirish', 'Проверка хранилищ'),
   cp_n_storage_cleanup: L('Jurnallardı tazalaw', 'Tidying the logs', 'Jurnallarni tozalash', 'Очистка журналов'),

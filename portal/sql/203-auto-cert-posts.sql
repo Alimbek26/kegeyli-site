@@ -128,7 +128,7 @@ declare o jsonb;
 begin
   perform public.cp_need('auto');
   select opts into o from public.auto_post_opts where kind = 'cert';
-  return jsonb_build_object('opts', o, 'day', date_trunc('week', now() at time zone 'Asia/Tashkent')::date + 7,
+  return jsonb_build_object('opts', o, 'day', greatest(date_trunc('week', now() at time zone 'Asia/Tashkent')::date, (o ->> 'upto')::date) + 7,
     'rows', (select coalesce(jsonb_agg(jsonb_build_object('w', 'c' || p.cert_id, 'n', p.name, 'c', p.cls, 'k', p.kind, 's', p.subject, 'y', p.ctype, 'l', p.level, 'r', p.result,
                  't', to_jsonb(p.teachers), 'on', public.auto_post_is_on('cert', 'c' || p.cert_id))), '[]'::jsonb)
                from public.auto_cert_pick((o ->> 'upto')::timestamp at time zone 'Asia/Tashkent', now() + interval '1 minute') p),
