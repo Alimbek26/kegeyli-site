@@ -2,6 +2,13 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-26 (55): Kitap: better Karakalpak Cyrillic reading, Copy, Pause and Resume (no SQL)
+- New Cyrillic model, trained on corrected lines from three printed books. Words read wrong on pages it had never seen: an old book with slanted letters 51 → 9 of 100, a book of 1984 29 → 1, a modern book 5 → 1; an ordinary old book stays at about 9.
+- "Nusqa alıw" (Copy page) under the text, and "Barlıq teksttiń nusqasın alıw" in the Save menu: lines are joined into paragraphs, a word cut at the end of a line becomes whole.
+- "Toqtatıw" / "Dawam etiw" (Pause / Resume) at the top while a book is being read. A paused book stays paused after the page is closed.
+- Books read before keep their text. To read one with the new model, add its scan again.
+- **How to check**: open kegeyliqm.uz/kitap/, add a scan with several pages, press "Toqtatıw", then "Dawam etiw", then "Nusqa alıw" and paste into Telegram or Word. Test: `portal/tests/ui/check_kitap.py`.
+
 ## 2026-12-26 (54): Recommendation letter helper (SQL 209, new function `letter-helper`)
 - In "Recommendation letters" a teacher can press "Óz tilimde jazıw" and answer six questions in Karakalpak, Uzbek or Russian. Claude writes the English letter from those answers only, with a translation beside every paragraph. If there is no real story in the answers, it asks for one and writes nothing.
 - The teacher reads the translation and approves first; then a counsellor checks the English or returns it with a reason. Any change of the text asks for both approvals again. Then the letter opens on the school letterhead (PDF, number, QR code as before).

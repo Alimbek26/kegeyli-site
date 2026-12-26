@@ -36,6 +36,7 @@ def net(r):
     r.continue_() if u.startswith(U) else r.abort()
 
 
+shot = os.environ.get("SHOTS")
 READ = "KTX.state().B && KTX.state().B.ready && KTX.state().B.state.every(Boolean)"
 with sync_playwright() as p:
     b = p.chromium.launch(executable_path=os.environ.get("CHROME") or None, args=["--no-sandbox"])
@@ -48,6 +49,11 @@ with sync_playwright() as p:
     g.keyboard.press("End"); g.keyboard.type(" Сынақ"); g.wait_for_timeout(1000); g.click("#ktCheck"); g.wait_for_timeout(500)
     g.reload(); g.wait_for_timeout(900); ok("1 of 2 pages checked" in g.inner_text("#ktBooks"), "the book is kept after a reload"); g.click(".kt-go"); g.wait_for_timeout(700)
     ok(g.locator(".kt-t").first.inner_text().endswith("Сынақ"), "the correction is kept")
+    c.grant_permissions(["clipboard-read", "clipboard-write"]); clip = lambda: g.evaluate("navigator.clipboard.readText()"); g.click("#ktStrip button:nth-child(2)"); g.wait_for_timeout(400)
+    g.click("#ktCopy"); g.wait_for_timeout(400); ok("Сынақ" in clip() and L[0] not in clip() and "copied" in g.inner_text("#ktToast"), "Copy page puts this page on the clipboard, with the correction")
+    g.click("#ktSave"); g.click("#ktKinds [data-k=copy]"); g.wait_for_timeout(600); ok("Сынақ" in clip() and L[2] in clip() and R[2] in clip(), "Copy all the text takes every page")
+    F = [["Бул узын қатар бет жийегине шекем бара-", 100, 900], ["ды ҳәм келеси қатарда даўам етеди екен", 100, 900], ["усылай тамам.", 100, 300], ["Жаңа абзац усы жерден басланады да", 160, 840], ["даўам етеди.", 100, 300]]
+    ok(g.evaluate("F => KTX.flow(F.map(([t, x, w], i) => ({ t, box: [x, i * 60, w, 40] })))", F) == "Бул узын қатар бет жийегине шекем барады ҳәм келеси қатарда даўам етеди екен усылай тамам.\nЖаңа абзац усы жерден басланады да даўам етеди.", "lines become paragraphs, cut words become whole")
     for k in ("txt", "docx"):
         g.click("#ktSave")
         with g.expect_download() as dl: g.click(f"#ktKinds [data-k={k}]")
@@ -65,11 +71,22 @@ with sync_playwright() as p:
     tall = Image.new("L", (1500, 2100), 238); q = ImageDraw.Draw(tall)
     for k, t in enumerate(R): q.text((160, 260 + k * 110), t, font=f, fill=20)
     wide.save(tmp + "/a1.jpg", quality=90); tall.save(tmp + "/a2.jpg", quality=90)
+    # Pause in the middle, close, come back, resume: nothing twice, nothing missing
+    many = []
+    for k in range(8): m = tall.copy(); ImageDraw.Draw(m).text((160, 1500), f"Бет саны {k + 1}", font=f, fill=20); many.append(tmp + f"/m{k}.jpg"); m.save(many[-1], quality=90)
+    g.set_input_files("#ktFile", many); g.wait_for_function("KTX.state().B && KTX.state().B.state.length >= 2", timeout=120000); g.click("#ktPause"); g.wait_for_timeout(2500)
+    st = lambda: g.evaluate("(b => [b.state.length, b.state.filter(Boolean).length, b.cut])(KTX.state().B)"); a1 = st(); g.wait_for_timeout(5000); a2 = st()
+    ok(a1 == a2 and a1[1] < 8 and g.evaluate("KTX.state().job === null") and "Paused" in g.inner_text("#ktProg") and g.inner_text("#ktPause") == "Resume", f"Pause stops the reading {a1} {a2}"); shot and g.screenshot(path=shot + "/pause.png")
+    g.reload(); g.wait_for_timeout(900); g.click(".kt-go"); g.wait_for_timeout(2500); ok(st() == a2 and g.is_visible("#ktPause"), "it stays paused after closing the page")
+    for _ in range(5): g.click("#ktPause"); g.wait_for_timeout(180)   # ends running
+    g.wait_for_function(READ, timeout=120000); g.wait_for_timeout(500); tx = [g.evaluate(f"new Promise(r=>{{const q=indexedDB.open('kitap');q.onsuccess=()=>{{q.result.transaction('pages').objectStore('pages').getAll().onsuccess=e=>r(e.target.result.map(p=>(p.lines||[]).map(l=>l.t).join(' ')))}}}})")][0]
+    ok(st() == [8, 8, 8] and len(tx) == 8 and all(f"саны {k + 1}" in t for k, t in enumerate(tx)) and g.is_hidden("#ktPause"), f"Resume finishes the book, every page once {st()} {len(tx)}")
+    g.go_back(); g.wait_for_timeout(500); g.click(".kt-link"); g.click("#ktYes"); g.wait_for_timeout(700)
     g.set_input_files("#ktFile", [tmp + "/a1.jpg", tmp + "/a2.jpg"]); g.wait_for_function(READ + " && KTX.state().B.state.length === 3", timeout=120000); g.wait_for_timeout(500)
     n = lambda: g.locator("#ktStrip button").count(); lines = lambda: g.locator(".kt-t").all_inner_texts()
     g.click("#ktStrip button:nth-child(3)"); g.wait_for_timeout(500); ok(g.input_value("#ktTwo") == "1", "a tall photo counts as one page")
     g.locator(".kt-t").first.click(); g.keyboard.press("End"); g.keyboard.type(" Сынақ"); g.wait_for_timeout(900); g.click("#ktCheck"); g.wait_for_timeout(400)
-    g.click("#ktStrip button:nth-child(2)"); g.wait_for_timeout(400); ok(g.input_value("#ktTwo") == "2", "the wide photo was cut in two"); shot = os.environ.get("SHOTS"); shot and g.screenshot(path=shot + "/two.png")
+    g.click("#ktStrip button:nth-child(2)"); g.wait_for_timeout(400); ok(g.input_value("#ktTwo") == "2", "the wide photo was cut in two"); shot and g.screenshot(path=shot + "/two.png")
     g.select_option("#ktTwo", "1"); g.wait_for_function(READ + " && KTX.state().B.state.length === 2", timeout=60000); g.wait_for_timeout(500)
     ok(n() == 2 and lines() == W, f"one page: whole lines {lines()}"); shot and g.screenshot(path=shot + "/one.png")
     g.click("#ktStrip button:nth-child(2)"); g.wait_for_timeout(500); ok(lines()[0].endswith("Сынақ") and lines()[1:] == R[1:] and g.locator("#ktStrip button:nth-child(2).ok").count() == 1, "the page after it keeps its correction and its tick")
