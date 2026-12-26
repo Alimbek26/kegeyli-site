@@ -7,7 +7,9 @@
 #     criticism. The same fixed list is in the database (rv_desk, action hide): keep the promise and the list the same.
 #   · Never ask for five stars, never offer anything for a review, never write a review ourselves. No star markup for Google (schema.org
 #     AggregateRating): Google does not allow it for reviews an organisation shows about itself.
-#   · Home page: the invitation is always there; the rating and the three NEWEST reviews appear from MIN published reviews on.
+#   · Home page: the invitation is always there. Reviews an administrator chose in the portal (sql/213, `home` in the answer, three at most) appear
+#     at once, under the words T["picked"]; nobody chosen → the three NEWEST from MIN published reviews on. The rating always counts EVERY
+#     published review and appears from MIN on: never count only the chosen ones.
 import html as _html, json, datetime as _dt
 
 L = lambda a, b, c, d: (a, b, c, d)
@@ -25,6 +27,7 @@ T = {
            "Ota-onalar, o‘quvchilar va bitiruvchilar maktabimiz haqida nima deydi. Har bir samimiy fikr yaxshilanishimizga yordam beradi.",
            "Что говорят о нас родители, ученики и выпускники. Каждое честное мнение помогает нам становиться лучше."),
  "write": L("Pikir jazıw", "Write a review", "Fikr yozish", "Написать отзыв"),
+ "picked": L("Mektep tańlaǵan pikirler", "Reviews chosen by the school", "Maktab tanlagan fikrlar", "Отзывы, выбранные школой"),
  "all": L("Barlıq pikirler", "All reviews", "Barcha fikrlar", "Все отзывы"),
  "hh": L("Mektebimiz haqqında pikirińiz qanday?", "What do you think of our school?", "Maktabimiz haqida fikringiz qanday?", "Что вы думаете о нашей школе?"),
  "hp": L("Ne unaydı, neni jaqsılaw kerek? Eki minut waqtıńız jetedi, akkaunt kerek emes.",
@@ -95,7 +98,7 @@ def _five(cls="rvw-st"):
 
 def _cfg(i, sb, n):
     lang = ("kaa", "en", "uz", "ru")[i]
-    t = {k: T[k][i] for k in ("of", "out", "none", "first", "fail", "reply", "wait", "send", "every")}
+    t = {k: T[k][i] for k in ("of", "out", "none", "first", "fail", "reply", "wait", "send", "every", "picked")}
     d = {"sb": sb[0], "k": sb[1], "lang": lang, "n": n, "min": MIN, "t": t, "who": {k: v[i] for k, v in WHO.items()}, "kinds": {k: v[i] for k, v in KINDS.items()},
          "err": {k: v[i] for k, v in ERR.items()}, "stars": STARS[i], "star": STAR}
     return json.dumps(d, ensure_ascii=False).replace("</", "<\\/")
@@ -113,9 +116,10 @@ return'<article class="rvw-c rvw-k-'+esc(x.kind)+'"><header><span class="rvw-av"
 +this.stars(x.stars)+'<p class="rvw-b" lang="'+esc(x.lang)+'">'+esc(x.body)+'</p>'+(x.reply?'<div class="rvw-r"><b>'+esc(C.t.reply)+'</b><p>'+esc(x.reply)+'</p></div>':'')+'</article>'}}}"""
 
 HOME_JS = r"""(function(){var B=document.getElementById('reviews-home'),C=JSON.parse(B.querySelector('.rvw-cfg').textContent),R=RVW(C),on=false;
-function go(){if(on)return;on=true;R.rpc('rv_public',{p_n:3}).then(function(d){if(!d||d.n<C.min)return;
-B.querySelector('.rvw-sum').innerHTML='<b class="rvw-big">'+R.dec(d.avg)+'</b><span>'+R.stars(+d.avg)+'<small>'+R.esc(R.fill(C.t.of,{n:d.n}))+'</small></span>';
-B.querySelector('.rvw-g').innerHTML=d.items.map(function(x){return R.card(x)}).join('');B.classList.add('rvw-full')}).catch(function(){})}
+function go(){if(on)return;on=true;R.rpc('rv_public',{p_n:3}).then(function(d){if(!d)return;var P=d.home||[],ok=d.n>=C.min;if(!ok&&!P.length)return;
+if(ok)B.querySelector('.rvw-sum').innerHTML='<b class="rvw-big">'+R.dec(d.avg)+'</b><span>'+R.stars(+d.avg)+'<small>'+R.esc(R.fill(C.t.of,{n:d.n}))+'</small></span>';
+B.querySelector('.rvw-pk').textContent=P.length?C.t.picked:'';
+B.querySelector('.rvw-g').innerHTML=(P.length?P:d.items).map(function(x){return R.card(x)}).join('');B.classList.add('rvw-full')}).catch(function(){})}
 if('IntersectionObserver'in window){var o=new IntersectionObserver(function(x){if(x.some(function(y){return y.isIntersecting})){o.disconnect();go()}},{rootMargin:'600px'});o.observe(B)}else go()})();"""
 
 
@@ -123,7 +127,7 @@ def home(i, sb):
     return (f'<div class="wrap"><aside id="reviews-home" class="rvw-home" aria-labelledby="rvw-hh"><div class="rvw-top"><div>{_five("rvw-st rvw-deco")}'
             f'<h3 id="rvw-hh">{e(T["hh"][i])}</h3><p>{e(T["hp"][i])}</p>'
             f'<p class="rvw-acts"><a class="rvw-go" href="{SUB}#write">{e(T["write"][i])} <span aria-hidden="true">→</span></a><a class="rvw-al" href="{SUB}">{e(T["all"][i])}</a></p></div>'
-            f'<div class="rvw-sum"></div></div><div class="rvw-g"></div>'
+            f'<div class="rvw-sum"></div></div><div><p class="rvw-pk"></p><div class="rvw-g"></div></div>'
             f'<script type="application/json" class="rvw-cfg">{_cfg(i, sb, 3)}</script></aside></div><script>{JS}\n{HOME_JS}</script>')
 
 
@@ -200,6 +204,7 @@ CSS = """<style>
 .rvw-home{margin-top:28px;padding:30px 32px;border-radius:22px;border:1px solid light-dark(#f0d48a,#5a4716);background:light-dark(#fff8e6,#1d1a10);color:light-dark(#0e1b24,#f4f1e8);display:grid;gap:24px}
 .rvw-top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:20px 40px}.rvw-top>div:first-child{flex:1 1 380px}
 .rvw-home h3{font-size:clamp(22px,2.6vw,28px);line-height:1.2;margin:10px 0 6px}.rvw-home .rvw-top p{font-size:16px;line-height:1.55;max-width:56ch}.rvw-home .rvw-acts{margin-top:18px}
+.rvw-home>div:not(.rvw-top):has(.rvw-g:empty){display:none}.rvw-home .rvw-pk{margin-bottom:12px;font-size:14.5px;font-weight:600;color:var(--soft)}.rvw-pk:empty{display:none}
 .rvw-full .rvw-deco{display:none}.rvw-full h3{margin-top:0}.rvw-home .rvw-b{display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden}.rvw-home .rvw-r{display:none}.rvw-home .rvw-c{height:100%;align-content:start}
 .rvw{display:grid;gap:26px}.rvw-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:24px 48px}.rvw-head>div:first-child{flex:1 1 340px;display:grid;gap:20px}.rvw-lead{font-size:clamp(17px,1.6vw,20px);line-height:1.55;max-width:46ch}
 .rvw-sb{flex:0 1 480px;display:grid;grid-template-columns:auto 1fr;gap:20px 32px;align-items:center;padding:24px 28px;border-radius:20px;border:1px solid light-dark(#f0d48a,#5a4716);background:light-dark(#fff8e6,#1d1a10)}.rvw-sb[hidden]{display:none}

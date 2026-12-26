@@ -1,0 +1,32 @@
+/* School profile for universities (schoolprofile.html). Prefix spr- */
+.spr-page { max-width: 1440px; }
+.spr-go { display: flex; gap: 10px; flex-wrap: wrap; } .spr-go .btn { min-height: 46px; }
+.spr-page .page-h { margin-bottom: 22px; }
+.spr { display: grid; grid-template-columns: minmax(340px, 460px) minmax(0, 1fr); gap: 24px 32px; align-items: start; }
+.spr-side { display: grid; gap: 14px; }
+.spr-seg { display: inline-flex; border: 1.5px solid var(--line); border-radius: 12px; overflow: hidden; background: var(--card); }
+.spr-seg button { min-height: 42px; padding: 0 16px; border: 0; background: none; color: var(--soft); font: 600 14.5px Inter, sans-serif; cursor: pointer; } .spr-seg button[aria-pressed="true"] { background: var(--teal); color: light-dark(#fff, #07222b); }
+.spr-mob { display: none; }
+.spr-chk { padding: 18px 20px; } .spr-chk h2 { font-size: 18px; } .spr-chk ul { list-style: none; margin: 12px 0 0; padding: 0; } .spr-chk li { display: grid; grid-template-columns: 20px 1fr; gap: 10px; padding: 8px 0; font-size: 14.5px; line-height: 1.45; }
+.spr-chk li svg { margin-top: 1px; } .spr-chk .ok svg { color: var(--green); } .spr-chk .warn svg { color: light-dark(#a86200, #f2c14e); } .spr-chk .miss svg { color: var(--red); } .spr-chk .warn, .spr-chk .miss { font-weight: 600; } .spr-chk button.spr-jump { border: 0; background: none; padding: 0; font: inherit; color: inherit; text-align: left; text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 3px; cursor: pointer; }
+.spr-chk details { margin-top: 10px; border-top: 1px solid var(--line); padding-top: 10px; } .spr-chk summary { cursor: pointer; font-weight: 600; font-size: 14.5px; color: var(--soft); min-height: 30px; } .spr-chk details ul { margin-top: 4px; }
+.spr-sec { padding: 0; overflow: clip; } .spr-sec > summary { display: flex; align-items: center; justify-content: space-between; min-height: 56px; padding: 0 20px; font: 600 16px "Inter Tight", Inter, sans-serif; cursor: pointer; list-style: none; } .spr-sec > summary::-webkit-details-marker { display: none; } .spr-sec > summary svg { color: var(--soft); transition: transform .18s; } .spr-sec[open] > summary svg { transform: rotate(180deg); }
+.spr-in { padding: 2px 20px 20px; display: grid; gap: 14px; } .spr-in p { margin: 0; font-size: 14px; color: var(--soft); }
+.spr-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.spr-f { display: grid; gap: 5px; font-weight: 600; font-size: 14px; } .spr-f input, .spr-f textarea { width: 100%; font: 400 16px/1.5 Inter, sans-serif; } .spr-f input { min-height: 44px; } .spr-f textarea { resize: vertical; min-height: 92px; field-sizing: content; }
+.spr-sw { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 46px; font-weight: 500; cursor: pointer; } .spr-sw + .spr-sw { border-top: 1px solid var(--line); } .spr-parts { gap: 0; }
+.spr-sw input { appearance: none; flex: none; width: 46px; height: 27px; margin: 0; padding: 0; border: 0; border-radius: 14px; background: light-dark(#b9c8cd, #3b525b); position: relative; cursor: pointer; transition: background .15s; } .spr-sw input::after { content: ""; position: absolute; left: 3px; top: 3px; width: 21px; height: 21px; border-radius: 50%; background: #fff; transition: transform .15s; } .spr-sw input:checked { background: var(--teal); } .spr-sw input:checked::after { transform: translateX(19px); }
+.spr-gt { width: 100%; border-collapse: collapse; } .spr-gt th { font-size: 13px; text-align: left; color: var(--soft); font-weight: 600; padding: 0 4px 6px; background: none; } .spr-gt td { padding: 3px 4px; border: 0; } .spr-gt td:first-child { font-weight: 700; } .spr-gt input { width: 100%; min-height: 42px; font-size: 16px; text-align: right; }
+.spr-v { list-style: none; margin: 0; padding: 0; } .spr-v li { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 0; } .spr-v li + li { border-top: 1px solid var(--line); } .spr-v b { display: block; } .spr-v small { color: var(--soft); }
+.spr-old { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 14px 20px; background: var(--goldbg); font-weight: 600; }
+.spr-main { position: sticky; top: 84px; } .spr-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; flex-wrap: wrap; }
+.spr-long { margin: 0 0 14px; padding: 12px 16px; border-radius: 12px; background: var(--redbg); color: var(--red); font-weight: 600; }
+.spr-pages { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 430px), 1fr)); gap: 22px; } .spr-pages figure { margin: 0; } .spr-pages svg { display: block; width: 100%; height: auto; background: #fff; box-shadow: 0 1px 3px rgba(10, 40, 50, .18), 0 10px 34px rgba(10, 40, 50, .13); } .spr-pages figcaption { margin-top: 8px; font-size: 13px; color: var(--soft); text-align: center; }
+.spr-pages text { font-kerning: none; font-variant-ligatures: none; white-space: pre; }
+@font-face { font-family: SprR; src: url(/files/fonts/fira-anton/FiraSans-Regular.ttf); } @font-face { font-family: SprB; src: url(/files/fonts/fira-anton/FiraSans-Bold.ttf); } @font-face { font-family: SprC; src: url(/files/fonts/fira-anton/FiraSansCondensed-ExtraBold.ttf); }
+@media (max-width: 1000px) {
+  .spr { grid-template-columns: minmax(0, 1fr); } .spr-main { position: static; }
+  .spr-mob { display: flex; position: sticky; top: 66px; z-index: 5; } .spr-mob button { flex: 1; } .spr[data-on="look"] .spr-side { display: none; } .spr[data-on="edit"] .spr-main { display: none; } .spr-go, .spr-go .btn { width: 100%; justify-content: center; }
+}
+@media (max-width: 480px) { .spr-2 { grid-template-columns: 1fr; } }
+@media (prefers-reduced-motion: reduce) { .spr * { transition: none !important; } }

@@ -2,16 +2,44 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
-## 2026-12-27 (62): Karakalpak literature section with the first book, and better reading of plain type (no SQL)
+## 2026-12-27 (5): Karakalpak literature section with the first book, and better reading of plain type (no SQL)
 - New section adebiyat/ ("Qaraqalpaq ádebiyatı"), opened from Resources, tab Books. First book: "Berdaq shayır haqqında legendalar, ápsanalar hám haqıyqatlıqlar" (Á. Paxratdinov, K. Paxratdinov, 1997), all 18 chapters, proofread page by page against the scan. Latin by default, one press for Cyrillic; the page remembers the chapter read last.
 - The Karakalpak Cyrillic model of Kitap learned plain (sans serif) type in poor 150 dpi scans: on three pages of this book kept aside, 28 words wrong instead of 101 (of 876). On the older test books almost the same as before (159 against 153, of 2,938).
 - **How to check**: kegeyliqm.uz/adebiyat, open the book, press "Kirill" and "Keyingi". `python3 portal/tests/ui/check_adebiyat.py`, `python3 portal/tests/ui/check_kitap.py` (both need a build).
 
-## 2026-12-26 (61): Kitap turns Cyrillic text into Latin (no SQL)
+## 2026-12-27 (4): Kitap turns Cyrillic text into Latin (no SQL)
 - A Cyrillic Karakalpak book has two buttons above the text, Cyrillic and Latin. In Latin, "Copy", "Copy all the text", Word and the text file are Latin too. Corrections are made in Cyrillic; the searchable PDF and the lines sent for training stay Cyrillic.
 - The page says what it does in its title ("Kitap: qaraqalpaqsha kitaptı tekstke aylandırıw") and in one line at the top ("Biypul. Kirill hám latın.").
 - The letters follow the spelling rules of 2016, checked against the school spelling dictionary (2017). Old spellings of words are not changed. The program is `files/kitap/latin.js`.
 - **How to check**: kegeyliqm.uz/kitap, open a Cyrillic page, press "Latın", then "Nusqa alıw" and paste. `node portal/tests/unit/kitap_latin_test.js`, `python3 portal/tests/ui/check_kitap.py`.
+
+## 2026-12-27 (3): QR code on the School Profile PDF (SQL 215)
+- "PDF júklew" on the page "Mektep profili" now saves the version by itself and puts a QR code and a 12-character code on page 1. Downloading the same profile again gives the same code. "Qaralama" makes a PDF without a code and saves nothing.
+- The QR code opens the new page verify/profile/ in English: issued by the school, school year, date, counsellor, students, classes, grade 11, SAT and IELTS, and a note when a newer version exists. No student and no name of the person who pressed the button.
+- The box "Check another document" on verify/ knows this code too.
+- `portal/sql/215-school-profile-qr.sql` was run on 27 December 2026.
+- **How to check**: download the PDF, scan the code with a phone, compare the figures. Tests: `portal/tests/rls/215-school-profile-qr.sql`, `check_schoolprofile.py`, `check_profile_verify_site.py` (needs a build).
+
+## 2026-12-27 (2): School profile for universities is made in the portal (SQL 214)
+- New portal page "Mektep profili" (`schoolprofile.html`, menu group Counselling & universities; administrators and counsellors): a two-page English PDF for universities, in A4 or US Letter, with a live preview.
+- Filled in by itself: students, classes and teachers; lessons a week in grades 9–11 from the timetable; grade 11 grades from the journal; SAT, IELTS and national certificates (best result of each person); graduates, destinations, offers, ChSB and olympiads as published on the website. Totals only, never a student's name.
+- The page says what is missing or does not agree (no College Board code, graduates of a new year, website and portal give different numbers). Nothing is guessed: what is not known is left out.
+- Texts can be changed, parts can be switched off, and a version can be saved with its numbers so the same PDF can be made again later.
+- The hand-made profile on the website (school-profile/) stays as it is.
+- Saved versions are kept in the database (`portal/sql/214-school-profile.sql`, run on 27 December 2026).
+- **How to check**: portal, "Mektep profili", compare two or three numbers with the Students and Certificates pages, press "PDF júklew". Tests: `node portal/tests/unit/school_profile_test.js`, `portal/tests/ui/check_schoolprofile.py`, `portal/tests/rls/214-school-profile.sql`.
+
+## 2026-12-27 (1): School profile of the website: biology and chemistry in class 10-C (no SQL)
+- The page school-profile/ and its PDF said that biology and chemistry are only taught in the lower grades. Now they name class 10-C with its weekly periods, taken from the timetable.
+- The PDF was remade, so it also has the newer numbers the page already showed: IELTS 11, certificates of the class of 2026 126, SAT 990-1440 with median 1270.
+- **How to check**: open kegeyliqm.uz/school-profile/, the small text under the table "Curriculum"; press "Download PDF" and look at the same place.
+
+## 2026-12-26 (61): Choose which reviews stand on the home page (SQL 213)
+- Portal, Reviews: every published review has the button "Show on the home page". Three at most; a fourth is refused in words. The line above the list says what stands on the home page now.
+- Chosen reviews appear on the home page at once, in the order they were chosen, under the words "Reviews chosen by the school". If nobody is chosen, the newest three are shown from three published reviews on, as before.
+- The average still counts every published review, and all of them stay on the page reviews/. Taking a review off the website also takes it off the home page.
+- To switch on: run `portal/sql/213-reviews-home.sql`. Until then the button is not shown and nothing changes.
+- **How to check**: portal, Reviews, "On the website", press the button on a review, open kegeyliqm.uz and scroll to the reviews under the map. Tests: `portal/tests/rls/213-reviews-home.sql`, `portal/tests/ui/check_reviews.py`.
 
 ## 2026-12-26 (60): News post about Kitap (no SQL)
 - A long post in 4 languages: what Kitap is, five ways a teacher can use it, the steps, tips for a good photo, how well it reads, how it was made and what it can't do yet. Pictures are real screenshots with an invented text.

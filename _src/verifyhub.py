@@ -17,14 +17,15 @@ KINDS = [
     ("order", "ord_verify", L("buyrıq", "order", "buyruq", "приказ")),
     ("spravka", "spv_verify", L("maǵlıwmatnama", "certificate of study or work", "ma’lumotnoma", "справка")),
     ("portfolio", "portfolio_verify", L("portfolio", "portfolio", "portfolio", "портфолио")),
+    ("profile", "spr_verify", L("mektep profili", "School Profile", "maktab profili", "профиль школы")),
 ]
 
 T = {
     "h": L("Basqa hújjetti tekseriw", "Check another document", "Boshqa hujjatni tekshirish", "Проверить другой документ"),
-    "p": L("Usınıs xatı, buyrıq, maǵlıwmatnama yamasa portfolio bolsa, onıń 12 belgili kodın jazıń. Qaysı hújjet ekenin biz ózimiz tabamız.",
-           "For a recommendation letter, an order, a certificate of study or work, or a portfolio, type its 12-sign code. We find which document it is.",
-           "Tavsiyanoma, buyruq, ma’lumotnoma yoki portfolio bo‘lsa, uning 12 belgili kodini yozing. Qaysi hujjat ekanini o‘zimiz topamiz.",
-           "Для рекомендательного письма, приказа, справки или портфолио введите его 12-значный код. Мы сами определим, что это за документ."),
+    "p": L("Usınıs xatı, buyrıq, maǵlıwmatnama, portfolio yamasa mektep profili bolsa, onıń 12 belgili kodın jazıń. Qaysı hújjet ekenin biz ózimiz tabamız.",
+           "For a recommendation letter, an order, a certificate of study or work, a portfolio or a School Profile, type its 12-sign code. We find which document it is.",
+           "Tavsiyanoma, buyruq, ma’lumotnoma, portfolio yoki maktab profili bo‘lsa, uning 12 belgili kodini yozing. Qaysi hujjat ekanini o‘zimiz topamiz.",
+           "Для рекомендательного письма, приказа, справки, портфолио или профиля школы введите его 12-значный код. Мы сами определим, что это за документ."),
     "found": L("Tabıldı: {k}. Ashılıp atır…", "Found: {k}. Opening…", "Topildi: {k}. Ochilmoqda…", "Найдено: {k}. Открываем…"),
     "none": L("Bul kod penen hújjet tabılmadı. Kodtı qaytadan tekseriń yamasa mektep penen baylanısıń.",
               "No document has this code. Check the code again or contact the school.",

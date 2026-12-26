@@ -415,6 +415,7 @@ const TR = {
   tk_n_pk_notice: L('Ped keńes májilisi', 'Pedagogical council meeting', 'Pedagogik kengash yig‘ilishi', 'Заседание педсовета'),
   ob_title: L('Sabaq baqlawı', 'Lesson observation', 'Dars kuzatuvi', 'Посещение уроков'),
   lt_title: L('Usınıs xatları', 'Recommendation letters', 'Tavsiyanomalar', 'Рекомендации'),
+  spr_title: L('Mektep profili', 'School profile', 'Maktab profili', 'Профиль школы'),
   lt_title_short: L('Xatlar', 'Letters', 'Xatlar', 'Письма'),
   tk_n_uni_letter_due: L('Usınıs xatı: múddet jaqın', 'Recommendation letter: due soon', 'Tavsiyanoma: muddat yaqin', 'Рекомендация: срок близко'),
   tk_n_library_out: L('Kitapxanadan kitap aldıńız', 'You borrowed a library book', 'Kutubxonadan kitob oldingiz', 'Вы взяли книгу в библиотеке'),

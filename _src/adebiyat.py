@@ -1,7 +1,7 @@
 # Karakalpak literature (adebiyat/): whole books to read on the site. Build alias LIT, prefix `lt2-`, own <style> below, not in the menu (opened from Resources, tab Books).
 # A book = a row in BOOKS + _src/data/adebiyat/<file>.json: chapters {id, t title, p page in the printed book, n source note, b blocks}; a block is a paragraph, a list (one stanza, line by line) or "*" (a break).
 # The texts are kept in Cyrillic, as printed, proofread against the scan; Latin is made here by latin() = the rules of files/kitap/latin.js (2016): change both, the unit test compares them.
-# ONLY books whose owner gave permission in writing or that are out of copyright; "perm" is shown on the page. The text itself is Karakalpak in all four languages of the site,
+# ONLY books whose owner gave permission in writing or that are out of copyright; the owner of the site does not want a permission line on the page (27 Dec 2026). The text itself is Karakalpak in all four languages of the site,
 # so only the Karakalpak copy goes to search engines (SAME in build.py).
 import html as _html, json, os, re
 
@@ -50,8 +50,7 @@ BOOKS = [dict(slug="berdaq-apsanalar", file="berdaq-apsanalar.json", year="1997"
               about=L("Berdaq shayır haqqında el awzınan jazıp alınǵan ápsanalar: onıń jer menen sóylesiwi, toylardaǵı qosıqları, Qulen bolıstı sózde jeńgeni hám qazaq elinde ataǵı shıqqanı.",
                       "Folk stories about the poet Berdaq, written down as people told them: how he spoke with the land, sang at weddings, outwitted the governor Qulen and became famous among the Kazakhs.",
                       "Shoir Berdaq haqida el og‘zidan yozib olingan rivoyatlar: yer bilan suhbati, to‘ylardagi qo‘shiqlari, Qulen bo‘lisni yenggani va qozoqlar orasida shuhrat qozongani.",
-                      "Народные предания о поэте Бердахе, записанные со слов людей: как он говорил с землёй, пел на свадьбах, перехитрил волостного Кулена и прославился среди казахов."),
-              perm=L("Jazıwshılar awqamınıń ruqsatı menen jaylastırıldı.", "Published with the permission of the Writers’ Union.", "Yozuvchilar uyushmasining ruxsati bilan joylashtirildi.", "Размещено с разрешения Союза писателей."))]
+                      "Народные предания о поэте Бердахе, записанные со слов людей: как он говорил с землёй, пел на свадьбах, перехитрил волостного Кулена и прославился среди казахов."))]
 _D = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "adebiyat")
 for _b in BOOKS:
     _b["ch"] = json.load(open(os.path.join(_D, _b["file"]), encoding="utf-8"))
@@ -131,9 +130,10 @@ def body(sub, i, h):
     if k is None:
         both = lambda s: f'<span data-la>{e(latin(s))}</span><span data-cy hidden>{e(s)}</span>'
         toc = "".join(f'<li><a href="{h(b["sub"] + c["id"] + "/")}" data-id="{c["id"]}"><span>{both(c["t"])}</span><small>{T["pg"][i].format(n=c["p"])}</small></a></li>' for c in b["ch"])
+        note = f'<p class="lt2-perm">{e(T["lang"][i])}</p>' if T["lang"][i] else ""
         first = h(b["sub"] + b["ch"][0]["id"] + "/")
         return (f'{CSS}<div class="lt2" data-book="{b["slug"]}"><p class="lt2-by" lang="kaa">{both(b["by"])}<br>{both(b["pub"])}, {b["year"]}</p><p class="lt2-lead">{e(b["about"][i])}</p>'
-                f'<p class="lt2-perm">{e(b["perm"][i])} {e(T["lang"][i])}</p><p><a class="lt2-go" href="{first}" data-cont="{e(T["cont"][i])}">{e(T["start"][i])}</a></p>'
+                f'{note}<p><a class="lt2-go" href="{first}" data-cont="{e(T["cont"][i])}">{e(T["start"][i])}</a></p>'
                 f'<div class="lt2-hd"><h2>{e(T["toc"][i])}</h2>{_abc(i)}</div><ol class="lt2-toc" lang="kaa">{toc}</ol><p class="lt2-src">{e(T["note"][i])} <a href="{h("contact/")}">{e(T["write"][i])}</a></p></div><script>{JS}</script>')
     c, n = b["ch"][k], len(b["ch"])
     go = lambda j, r, w: f'<a class="{r}" rel="{r}" href="{h(b["sub"] + b["ch"][j]["id"] + "/")}"><small>{e(T[w][i])}</small><span data-la>{e(latin(b["ch"][j]["t"]))}</span><span data-cy hidden>{e(b["ch"][j]["t"])}</span></a>' if 0 <= j < n else "<span></span>"
