@@ -2,6 +2,12 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-26 (52): Kitap: "1 page" or "2 pages" in a photo (no SQL)
+- A wide photo of one page was taken for an open book and cut in the middle. Over the picture there is now a choice: "Súwrette 1 bet" or "Súwrette 2 bet". Kitap cuts that photo again and reads it; the other pages keep their corrections and ticks.
+- If that photo already has corrections, Kitap asks first. Books added before this change do not have the choice: add the scan again.
+- The original scan now stays on the person's device together with the book (it is needed for cutting again) and goes away when the book is removed.
+- **How to check**: open kegeyliqm.uz/kitap/, add a wide photo of one page, choose "Súwrette 1 bet": the lines become whole.
+
 ## 2026-12-26 (51): News and announcements of the website are written in the portal (SQL 207, function `storage-monitor`)
 - New portal page "Sayt jańalıqları" (`sitenews.html`): write news with photos in up to 4 languages, or a short announcement with a beginning and an end. Beside the form you see how it will look on the website. Only Karakalpak is required; an empty language shows the Karakalpak text.
 - Administrators publish. "Kim jaza aladı": staff chosen there can write, and their text waits for an administrator, who publishes it or returns it with a reason. The menu shows how many wait.
