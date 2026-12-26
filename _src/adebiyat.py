@@ -1,0 +1,166 @@
+# Karakalpak literature (adebiyat/): whole books to read on the site. Build alias LIT, prefix `lt2-`, own <style> below, not in the menu (opened from Resources, tab Books).
+# A book = a row in BOOKS + _src/data/adebiyat/<file>.json: chapters {id, t title, p page in the printed book, n source note, b blocks}; a block is a paragraph, a list (one stanza, line by line) or "*" (a break).
+# The texts are kept in Cyrillic, as printed, proofread against the scan; Latin is made here by latin() = the rules of files/kitap/latin.js (2016): change both, the unit test compares them.
+# ONLY books whose owner gave permission in writing or that are out of copyright; "perm" is shown on the page. The text itself is Karakalpak in all four languages of the site,
+# so only the Karakalpak copy goes to search engines (SAME in build.py).
+import html as _html, json, os, re
+
+L = lambda a, b, c, d: (a, b, c, d)
+e = _html.escape
+SUB = "adebiyat/"
+NAME = L("Qaraqalpaq ádebiyatı", "Karakalpak literature", "Qoraqalpoq adabiyoti", "Каракалпакская литература")
+DESC = L("Qaraqalpaqsha kitaplardıń tolıq teksti latın hám kirill jazıwında: oqıń, izleń, sabaqta paydalanıń. Biypul.",
+         "Whole Karakalpak books to read online, in Latin and Cyrillic letters. Free.",
+         "Qoraqalpoqcha kitoblarning to‘liq matni lotin va kirill yozuvida. Bepul.",
+         "Полные тексты каракалпакских книг онлайн, на латинице и кириллице. Бесплатно.")
+
+_M = dict(zip("аәбвгғдеёжзийкқлмнңоөпрстуүўфхҳцчшщъыьэюяі", "a á b v g ǵ d e yo j z i y k q l m n ń o ó p r s t u ú w f x h c ch sh sh _ ı _ e yu ya i".replace("_", "").split(" ")))
+
+
+def _up(s):
+    return {"ı": "Í", "i": "I"}.get(s, s.upper())
+
+
+def _word(m):
+    w, o = m.group(0), ""
+    if not re.search("[\u0400-\u04ff]", w):
+        return w
+    for i, c in enumerate(w):
+        l, was = c.lower(), w[i - 1].lower() if i else ""
+        t = _M.get(l)
+        if t is None:
+            o += c
+            continue
+        if was and was in "ьъ" and l in "ео":
+            t = "y" + t
+        if c != l:
+            big = lambda x: x != x.lower()
+            t = _up(t) if len(t) < 2 else _up(t) if (i + 1 < len(w) and big(w[i + 1])) or (i + 1 == len(w) and i and big(w[i - 1])) else _up(t[0]) + t[1:]
+        o += t
+    return o
+
+
+def latin(s):
+    return re.sub(r"[^\W\d_]+", _word, s)
+
+
+BOOKS = [dict(slug="berdaq-apsanalar", file="berdaq-apsanalar.json", year="1997",
+              t="Бердақ шайыр ҳаққында легендалар, әпсаналар ҳәм ҳақыйқатлықлар", by="Ә. Пахратдинов, К. Пахратдинов", pub="Нөкис, “Билим” баспасы",
+              ded="Бердақ шайырдың 170 жыллық мерекесине арналған.",
+              about=L("Berdaq shayır haqqında el awzınan jazıp alınǵan ápsanalar: onıń jer menen sóylesiwi, toylardaǵı qosıqları, Qulen bolıstı sózde jeńgeni hám qazaq elinde ataǵı shıqqanı.",
+                      "Folk stories about the poet Berdaq, written down as people told them: how he spoke with the land, sang at weddings, outwitted the governor Qulen and became famous among the Kazakhs.",
+                      "Shoir Berdaq haqida el og‘zidan yozib olingan rivoyatlar: yer bilan suhbati, to‘ylardagi qo‘shiqlari, Qulen bo‘lisni yenggani va qozoqlar orasida shuhrat qozongani.",
+                      "Народные предания о поэте Бердахе, записанные со слов людей: как он говорил с землёй, пел на свадьбах, перехитрил волостного Кулена и прославился среди казахов."),
+              perm=L("Jazıwshılar awqamınıń ruqsatı menen jaylastırıldı.", "Published with the permission of the Writers’ Union.", "Yozuvchilar uyushmasining ruxsati bilan joylashtirildi.", "Размещено с разрешения Союза писателей."))]
+_D = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "adebiyat")
+for _b in BOOKS:
+    _b["ch"] = json.load(open(os.path.join(_D, _b["file"]), encoding="utf-8"))
+    _b["sub"] = SUB + _b["slug"] + "/"
+_BY = {b["sub"]: (b, None) for b in BOOKS} | {b["sub"] + c["id"] + "/": (b, k) for b in BOOKS for k, c in enumerate(b["ch"])}
+PSUBS = list(_BY)            # one book, one chapter
+SUBS = [SUB] + PSUBS
+SAME = set(PSUBS)            # the same text in every language
+
+
+def name(sub, i):
+    if sub == SUB:
+        return NAME[i]
+    b, k = _BY[sub]
+    return latin(b["t"] if k is None else b["ch"][k]["t"])
+
+
+def desc(sub, i):
+    if sub == SUB:
+        return DESC[i]
+    b, k = _BY[sub]
+    if k is None:
+        return b["about"][i]
+    x = next(x for x in b["ch"][k]["b"] if isinstance(x, str) and len(x) > 60)
+    x = latin(x)
+    return e(x if len(x) < 155 else x[:155].rsplit(" ", 1)[0] + "…").replace("“", "«").replace("”", "»")
+
+
+def crumbs(sub, i, h):
+    """links between Home and this page"""
+    if sub == SUB:
+        return ""
+    b, k = _BY[sub]
+    a = [(h(SUB), NAME[i])] + ([(h(b["sub"]), latin(b.get("short") or "Бердақ ҳаққында әпсаналар"))] if k is not None else [])
+    return "".join(f'<a href="{u}">{e(n)}</a> <span aria-hidden="true">›</span> ' for u, n in a)
+
+
+T = {
+ "lead": L("Bul bólimde qaraqalpaqsha kitaplardıń tolıq teksti jıynaladı. Kitap skannan oqıladı, betpe-bet tekseriledi hám latın jazıwına ótkeriledi. Qálesesiz kirillshe oqıń.",
+           "Whole Karakalpak books, collected here to read. Each one is read from a scan, checked page by page and turned into Latin letters. You can switch to Cyrillic.",
+           "Bu bo‘limda qoraqalpoqcha kitoblarning to‘liq matni yig‘iladi. Kitob skandan o‘qiladi, betma-bet tekshiriladi va lotin yozuviga o‘tkaziladi. Xohlasangiz, kirillcha o‘qing.",
+           "Здесь собираются полные тексты каракалпакских книг. Книга распознаётся со скана, проверяется страница за страницей и переводится на латиницу. Можно читать и на кириллице."),
+ "more": L("Sizde siyrek ushırasatuǵın qaraqalpaqsha kitap bar ma? Avtordıń yamasa baspanıń ruqsatı bolsa, bizge jazıń.", "Do you have a rare Karakalpak book? If its author or publisher agrees, write to us.",
+           "Sizda noyob qoraqalpoqcha kitob bormi? Muallif yoki nashriyot ruxsati bo‘lsa, bizga yozing.", "У вас есть редкая каракалпакская книга? Если автор или издательство согласны, напишите нам."),
+ "write": L("Baylanıs", "Contact", "Bog‘lanish", "Контакты"),
+ "start": L("Oqıwdı baslaw", "Start reading", "O‘qishni boshlash", "Начать читать"), "cont": L("Dawam etiw", "Continue reading", "Davom etish", "Продолжить чтение"),
+ "toc": L("Mazmunı", "Contents", "Mundarija", "Содержание"), "n": L("{n} bólim", "{n} chapters", "{n} bo‘lim", "глав: {n}"),
+ "prev": L("Aldınǵı", "Previous", "Oldingi", "Назад"), "next": L("Keyingi", "Next", "Keyingi", "Дальше"),
+ "abc": L("Jazıw", "Letters", "Yozuv", "Письменность"), "la": L("Latın", "Latin", "Lotin", "Латиница"), "cy": L("Kirill", "Cyrillic", "Kirill", "Кириллица"),
+ "src": L("Derek", "Source", "Manba", "Источник"), "pg": L("{n}-bet", "p. {n}", "{n}-bet", "с. {n}"),
+ "lang": L("", "The text is in Karakalpak.", "Matn qoraqalpoq tilida.", "Текст на каракалпакском языке."),
+ "note": L("Tekst 1997-jılǵı kitaptan alındı hám skan menen salıstırıldı. Anıq baspa qáteleri dúzetildi, sózlerdiń jazılıwı kitaptaǵıday qaldırıldı. Qáte kórseńiz, bizge jazıń.",
+           "The text was taken from the 1997 book and compared with its scan. Clear misprints were corrected; the spelling of words is as in the book. If you see a mistake, please write to us.",
+           "Matn 1997-yilgi kitobdan olindi va skan bilan solishtirildi. Aniq bosma xatolar tuzatildi, so‘zlarning yozilishi kitobdagidek qoldirildi. Xato ko‘rsangiz, bizga yozing.",
+           "Текст взят из книги 1997 года и сверен со сканом. Явные опечатки исправлены, написание слов оставлено как в книге. Если заметите ошибку, напишите нам."),
+}
+
+
+def _blocks(c, f):
+    o = []
+    for x in c["b"]:
+        o.append('<p class="lt2-br" aria-hidden="true">* * *</p>' if x == "*" else f'<p class="lt2-v">{"<br>".join(e(f(y)) for y in x)}</p>' if isinstance(x, list) else f"<p>{e(f(x))}</p>")
+    if c.get("n"):
+        o.append(f'<p class="lt2-src">{e(f(c["n"]))}</p>')
+    return "".join(o)
+
+
+def _abc(i):
+    return f'<div class="lt2-abc" role="group" aria-label="{e(T["abc"][i])}"><button type="button" data-abc="la" aria-pressed="true">{e(T["la"][i])}</button><button type="button" data-abc="cy" aria-pressed="false">{e(T["cy"][i])}</button></div>'
+
+
+def body(sub, i, h):
+    if sub == SUB:
+        rows = "".join(f'<li><a href="{h(b["sub"])}"><b lang="kaa">{e(latin(b["t"]))}</b><span lang="kaa">{e(latin(b["by"]))}, {b["year"]}</span></a><p>{e(b["about"][i])}</p></li>' for b in BOOKS)
+        return f'{CSS}<div class="lt2"><p class="lt2-lead">{e(T["lead"][i])}</p><ul class="lt2-books">{rows}</ul><p class="lt2-more">{e(T["more"][i])} <a href="{h("contact/")}">{e(T["write"][i])}</a></p></div>'
+    b, k = _BY[sub]
+    if k is None:
+        both = lambda s: f'<span data-la>{e(latin(s))}</span><span data-cy hidden>{e(s)}</span>'
+        toc = "".join(f'<li><a href="{h(b["sub"] + c["id"] + "/")}" data-id="{c["id"]}"><span>{both(c["t"])}</span><small>{T["pg"][i].format(n=c["p"])}</small></a></li>' for c in b["ch"])
+        first = h(b["sub"] + b["ch"][0]["id"] + "/")
+        return (f'{CSS}<div class="lt2" data-book="{b["slug"]}"><p class="lt2-by" lang="kaa">{both(b["by"])}<br>{both(b["pub"])}, {b["year"]}</p><p class="lt2-lead">{e(b["about"][i])}</p>'
+                f'<p class="lt2-perm">{e(b["perm"][i])} {e(T["lang"][i])}</p><p><a class="lt2-go" href="{first}" data-cont="{e(T["cont"][i])}">{e(T["start"][i])}</a></p>'
+                f'<div class="lt2-hd"><h2>{e(T["toc"][i])}</h2>{_abc(i)}</div><ol class="lt2-toc" lang="kaa">{toc}</ol><p class="lt2-src">{e(T["note"][i])} <a href="{h("contact/")}">{e(T["write"][i])}</a></p></div><script>{JS}</script>')
+    c, n = b["ch"][k], len(b["ch"])
+    go = lambda j, r, w: f'<a class="{r}" rel="{r}" href="{h(b["sub"] + b["ch"][j]["id"] + "/")}"><small>{e(T[w][i])}</small><span data-la>{e(latin(b["ch"][j]["t"]))}</span><span data-cy hidden>{e(b["ch"][j]["t"])}</span></a>' if 0 <= j < n else "<span></span>"
+    return (f'{CSS}<div class="lt2" data-book="{b["slug"]}" data-ch="{c["id"]}" data-tla="{e(latin(c["t"]))}" data-tcy="{e(c["t"])}"><div class="lt2-bar"><p lang="kaa">{e(latin(b["by"]))}, {b["year"]}. {k + 1} / {n}</p>{_abc(i)}</div>'
+            f'<article class="lt2-text" lang="kaa-Latn" data-la>{_blocks(c, latin)}</article><template>{_blocks(c, str)}</template>'
+            f'<nav class="lt2-nav" lang="kaa">{go(k - 1, "prev", "prev")}<a class="all" href="{h(b["sub"])}">{e(T["toc"][i])}</a>{go(k + 1, "next", "next")}</nav></div><script>{JS}</script>')
+
+
+JS = """(function(){var R=document.querySelector('.lt2'),K='kq-lit-abc',B='kq-lit-'+R.dataset.book,S={g:function(k){try{return localStorage.getItem(k)}catch(e){return null}},s:function(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+var A=R.querySelector('article'),T=R.querySelector('template'),H=document.querySelector('.pagehead h1'),la=A&&A.innerHTML;
+function set(c){var cy=c==='cy';R.querySelectorAll('[data-abc]').forEach(function(b){b.setAttribute('aria-pressed',String(b.dataset.abc===c))});R.querySelectorAll('span[data-la]').forEach(function(x){x.hidden=cy});R.querySelectorAll('span[data-cy]').forEach(function(x){x.hidden=!cy});
+if(A){A.innerHTML=cy?T.innerHTML:la;A.lang=cy?'kaa-Cyrl':'kaa-Latn';if(H)H.textContent=cy?R.dataset.tcy:R.dataset.tla}}
+R.querySelectorAll('[data-abc]').forEach(function(b){b.onclick=function(){S.s(K,b.dataset.abc);set(b.dataset.abc)}});if(S.g(K)==='cy')set('cy');
+if(R.dataset.ch)S.s(B,R.dataset.ch);else{var at=S.g(B),l=at&&R.querySelector('.lt2-toc [data-id="'+at.replace(/[^a-z0-9-]/g,'')+'"]'),g=R.querySelector('.lt2-go');if(l&&l!==R.querySelector('.lt2-toc a')){g.href=l.href;g.textContent=g.dataset.cont;l.setAttribute('aria-current','true')}}})();"""
+
+CSS = """<style>
+@font-face{font-family:"KT Serif";src:url(/files/kitap/PTF55F.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"KT Serif";src:url(/files/kitap/PTF75F.woff2) format("woff2");font-weight:700;font-display:swap}
+.lt2{--lt2:"KT Serif",Georgia,serif;max-width:720px}.lt2 [hidden]{display:none!important}
+.lt2-lead{font:400 20px/1.6 var(--lt2);color:var(--ink);margin:0 0 20px}.lt2-by{font-size:17px;line-height:1.55;color:var(--soft);margin:0 0 18px}.lt2-perm{color:var(--soft);margin:0 0 22px}
+.lt2-books{list-style:none;margin:30px 0;padding:0;border-bottom:1px solid var(--line)}.lt2-books li{border-top:1px solid var(--line);padding:22px 0}.lt2-books b{display:block;font:700 25px/1.25 var(--lt2);color:var(--teal);text-wrap:balance}.lt2-books a{text-decoration:none}.lt2-books a:hover b{text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1.5px}.lt2-books a span{display:block;color:var(--soft);margin-top:6px}.lt2-books p{margin:10px 0 0;line-height:1.55}
+.lt2-go{display:inline-block;background:var(--teal);color:#fff;font-weight:600;padding:12px 22px;border-radius:4px;text-decoration:none}.lt2-go:hover{background:#084a5e;color:#fff}
+.lt2-hd,.lt2-bar{display:flex;align-items:end;justify-content:space-between;gap:12px;flex-wrap:wrap;border-bottom:1px solid var(--line)}.lt2-hd{margin-top:40px}.lt2-hd h2{font:700 25px/1.2 var(--lt2);margin:0 0 10px}.lt2-bar{margin-bottom:26px}.lt2-bar p{margin:0 0 10px;color:var(--soft);font-size:15.5px}
+.lt2-abc{display:flex;gap:4px}.lt2-abc button{font:inherit;font-size:15.5px;background:none;border:0;border-radius:0;border-bottom:3px solid transparent;margin-bottom:-1px;padding:10px 12px 8px;min-height:44px;color:var(--soft);cursor:pointer}.lt2-abc button:hover{color:var(--teal)}.lt2-abc [aria-pressed=true]{color:var(--ink);font-weight:600;border-color:var(--red)}
+.lt2-toc{list-style:none;counter-reset:c;margin:0;padding:0}.lt2-toc li{counter-increment:c;border-bottom:1px solid var(--line)}.lt2-toc a{display:grid;grid-template-columns:2em 1fr auto;gap:8px;padding:13px 0;text-decoration:none;color:var(--ink);line-height:1.4}.lt2-toc a:before{content:counter(c);color:var(--soft)}.lt2-toc a:hover>span{color:var(--teal);text-decoration:underline;text-underline-offset:3px}.lt2-toc small{color:var(--soft);font-size:14.5px;white-space:nowrap}.lt2-toc [aria-current]{font-weight:600}
+.lt2-text{font:400 20px/1.68 var(--lt2);color:var(--ink);overflow-wrap:break-word}.lt2-text p{margin:0 0 .85em}.lt2-text .lt2-v{margin:1.2em 0 1.2em clamp(16px,8vw,72px);line-height:1.55}.lt2-text .lt2-br{text-align:center;color:var(--soft);letter-spacing:.3em;margin:1.6em 0}
+.lt2-src{font-size:15.5px;line-height:1.55;color:var(--soft);margin:26px 0 0}.lt2-text .lt2-src{border-top:1px solid var(--line);padding-top:12px}.lt2-more{color:var(--soft)}
+.lt2-nav{display:grid;grid-template-columns:1fr auto 1fr;gap:18px;border-top:1px solid var(--line);margin-top:40px;padding-top:18px;align-items:start}.lt2-nav a{color:var(--teal);line-height:1.4}.lt2-nav small{display:block;color:var(--soft);margin-bottom:3px}.lt2-nav a.prev,.lt2-nav a.next{text-decoration:none}.lt2-nav a.prev:hover span,.lt2-nav a.next:hover span{text-decoration:underline;text-underline-offset:3px}.lt2-nav .next{text-align:right}
+@media(max-width:620px){.lt2-text{font-size:18.5px}.lt2-nav{grid-template-columns:1fr 1fr}.lt2-nav .all{grid-column:1/-1;grid-row:2;text-align:center;padding:8px}}
+</style>"""

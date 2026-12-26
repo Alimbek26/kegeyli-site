@@ -1,0 +1,42 @@
+# Karakalpak literature (adebiyat/): list, book page, chapters, Latin/Cyrillic switch. Needs a build and playwright. Run: CHROME=/usr/bin/google-chrome python3 portal/tests/ui/check_adebiyat.py
+import functools, http.server, os, re, sys, threading
+from playwright.sync_api import sync_playwright
+
+ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "../../..")); sys.path.insert(0, ROOT + "/_src")
+import adebiyat as A
+
+
+class H(http.server.SimpleHTTPRequestHandler):
+    def log_message(self, *a): pass
+
+
+srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(H, directory=ROOT)); threading.Thread(target=srv.serve_forever, daemon=True).start()
+U = f"http://127.0.0.1:{srv.server_port}/"; bad = []; shot = os.environ.get("SHOTS")
+
+
+def ok(c, t):
+    print(("PASS  " if c else "FAIL  ") + t)
+    if not c: bad.append(t)
+
+
+with sync_playwright() as p:
+    b = p.chromium.launch(executable_path=os.environ.get("CHROME") or None, args=["--no-sandbox"]); err = []
+    def new(w, h):
+        c = b.new_context(viewport={"width": w, "height": h}, service_workers="block", color_scheme="light"); c.route("**/*", lambda r: r.continue_() if r.request.url.startswith(U) else r.abort()); c.add_init_script("localStorage.setItem('kq-ny-snow','0')"); g = c.new_page(); g.on("pageerror", lambda e: err.append(str(e))); return g
+    g = new(1200, 900); g.goto(U + A.SUB); B = A.BOOKS[0]; first, sec = B["ch"][0], B["ch"][1]
+    if shot: g.screenshot(path=shot + "/lit_hub.png")
+    g.click(".lt2-books a"); g.wait_for_timeout(500); ok(g.locator(".lt2-toc li").count() == len(B["ch"]), "the book lists every chapter"); shot and g.screenshot(path=shot + "/lit_book.png", full_page=True)
+    g.click(".lt2-go"); g.wait_for_timeout(500); ok(g.inner_text("h1") == A.latin(first["t"]), "Start opens the first chapter"); g.click(".lt2-nav .next"); g.wait_for_timeout(500)
+    t = g.inner_text(".lt2-text"); ok(g.inner_text("h1") == A.latin(sec["t"]) and not re.search("[а-яәғқңөүўҳ]", t), "the chapter is in Latin letters"); shot and g.screenshot(path=shot + "/lit_ch.png")
+    g.click("[data-abc=cy]"); c = g.inner_text(".lt2-text"); ok(g.inner_text("h1") == sec["t"] and A.latin(c) == t, "Cyrillic shows the same text"); shot and g.screenshot(path=shot + "/lit_cy.png")
+    g.reload(); g.wait_for_timeout(400); ok(g.inner_text("h1") == sec["t"], "the choice of letters is kept"); g.click(".lt2-nav .all"); g.wait_for_timeout(500)
+    ok(g.get_attribute(".lt2-go", "href").rstrip("/").endswith(sec["id"]) and g.locator(".lt2-toc [aria-current]").count() == 1, "Continue opens the chapter read last")
+    for lg in ("", "en/", "uz/", "ru/"):
+        g = new(360, 740)
+        for s in A.SUBS:
+            g.goto(U + lg + s); g.wait_for_timeout(60); w = g.evaluate("document.documentElement.scrollWidth"); noi = "noindex" in g.get_attribute("meta[name=robots]", "content")
+            if w > 361 or noi != (bool(lg) and s in A.SAME): ok(False, f"{lg}{s}: width {w}, noindex {noi}")
+        if shot and lg in ("", "ru/"): g.goto(U + lg + B["sub"] + "megzer/"); g.wait_for_timeout(300); g.screenshot(path=shot + f"/lit_ph{lg[:2]}.png")
+        ok(True, f"phone, {lg or 'kaa'}: every page fits")
+    ok(not err, f"no script errors {err}"); b.close()
+print("\n" + (f"{len(bad)} FAILED" if bad else "All fine")); sys.exit(bool(bad))

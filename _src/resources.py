@@ -78,6 +78,7 @@ TABS = [
  ]),
  ("books", L("Kitaplar", "Books", "Kitoblar", "Книги"), [
   ("library/", "shelf", L("Mektep kitapxanası", "School library", "Maktab kutubxonasi", "Школьная библиотека"), L("Kitaptı tabıń hám portalda sorań", "Find a book and ask for it in the portal", "Kitobni toping va portalda so‘rang", "Найдите книгу и закажите на портале")),
+  ("adebiyat/", "quill", L("Qaraqalpaq ádebiyatı", "Karakalpak literature", "Qoraqalpoq adabiyoti", "Каракалпакская литература"), L("Kitaplardıń tolıq teksti, latınsha hám kirillshe", "Whole books to read, in Latin and Cyrillic", "Kitoblarning to‘liq matni, lotincha va kirillcha", "Полные тексты книг, на латинице и кириллице")),
   ("jildirim/", "bolt", L("«Jıldırım» jurnalı", "Jıldırım magazine", "«Jıldırım» jurnali", "Журнал «Жылдырым»"), L("Mektebimizdiń jurnalı, barlıq sanları", "Every issue of our school magazine", "Maktabimiz jurnali, barcha sonlari", "Все номера школьного журнала")),
   ("articles/", "lamp", L("Maqalalar", "Articles", "Maqolalar", "Статьи"), L("Oqıwshı hám muǵallimler ushın qollanbalar", "Guides for students and teachers", "O‘quvchi va o‘qituvchilar uchun qo‘llanmalar", "Руководства для учеников и учителей")),
   ("https://openstax.org/subjects", "book", S("OpenStax"), L("Biypul sabaqlıqlar, inglis tilinde", "Free textbooks in English", "Bepul darsliklar, ingliz tilida", "Бесплатные учебники на английском")),
