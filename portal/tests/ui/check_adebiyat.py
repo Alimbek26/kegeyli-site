@@ -34,7 +34,7 @@ with sync_playwright() as p:
     F = A.BOOKS[1]; g.goto(U + F["sub"]); g.wait_for_timeout(300); ok(g.locator(".lt2-toc img").count() == len(F["ch"]) == 32 and not g.locator("[data-abc]").count(), "the folk tales: 32 pictures, no Cyrillic switch"); shot and g.screenshot(path=shot + "/lit_tales.png")
     for c in F["ch"]:
         g.goto(U + F["sub"] + c["id"] + "/"); w = g.evaluate("(async()=>{const i=document.querySelector('.lt2-fig img');await i.decode();return i.naturalWidth})()")
-        if w != 547 or g.inner_text("h1") != c["t"] or not g.is_visible(".lt2-text"): ok(False, c["id"])
+        if w != 1280 or g.inner_text("h1") != c["t"] or not g.is_visible(".lt2-text"): ok(False, c["id"])
     for lg in ("", "en/", "uz/", "ru/"):
         g = new(360, 740)
         for s in A.SUBS:

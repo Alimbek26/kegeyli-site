@@ -1,6 +1,6 @@
 # Karakalpak literature (adebiyat/): whole books to read on the site. Build alias LIT, prefix `lt2-`, own <style> below, not in the menu (opened from Resources, tab Books).
 # A book = a row in BOOKS + _src/data/adebiyat/<file>.json: chapters {id, t title, p page in the printed book, n source note, b blocks}; a block is a paragraph, a list (one stanza, line by line), {img, w, h} (a drawing of the book) or "*" (a break).
-# A book printed in Latin letters has la=True: no Cyrillic switch. Optional: short = name in the breadcrumbs, note = own source note, and "img" in a chapter (547 x 365 webp in photos/adebiyat/, drawn with AI: say so in the note).
+# A book printed in Latin letters has la=True: no Cyrillic switch. Optional: short = name in the breadcrumbs, note = own source note, and "img" in a chapter (1280 x 853 webp in photos/adebiyat/ + a small copy t<name>.webp of 240 x 160; drawn with AI: say so in the note).
 # The other texts are kept in Cyrillic, as printed, proofread against the scan; Latin is made here by latin() = the rules of files/kitap/latin.js (2016): change both, the unit test compares them.
 # ONLY books whose owner gave permission in writing or that are out of copyright; the owner of the site does not want a permission line on the page (27 Dec 2026). The text itself is Karakalpak in all four languages of the site,
 # so only the Karakalpak copy goes to search engines (SAME in build.py).
@@ -140,8 +140,11 @@ def _two(b, s):
     return f"<span>{e(s)}</span>" if b.get("la") else f'<span data-la>{e(latin(s))}</span><span data-cy hidden>{e(s)}</span>'
 
 
-def _img(c, load):
-    return f'<img src="/{c["img"]}" alt="" width="547" height="365" loading="{load}">'
+def _img(c, load):   # in the contents list the small copy, t<name>.webp
+    if load == "lazy":
+        d, n = c["img"].rsplit("/", 1)
+        return f'<img src="/{d}/t{n}" alt="" width="240" height="160" loading="lazy">'
+    return f'<img src="/{c["img"]}" alt="" width="1280" height="853" loading="eager">'
 
 
 def _fig(c):
@@ -186,7 +189,7 @@ CSS = """<style>
 .lt2-abc{display:flex;gap:4px}.lt2-abc button{font:inherit;font-size:15.5px;background:none;border:0;border-radius:0;border-bottom:3px solid transparent;margin-bottom:-1px;padding:10px 12px 8px;min-height:44px;color:var(--soft);cursor:pointer}.lt2-abc button:hover{color:var(--teal)}.lt2-abc [aria-pressed=true]{color:var(--ink);font-weight:600;border-color:var(--red)}
 .lt2-toc{list-style:none;counter-reset:c;margin:0;padding:0}.lt2-toc li{counter-increment:c;border-bottom:1px solid var(--line)}.lt2-toc a{display:grid;grid-template-columns:2em 1fr auto;gap:8px;padding:13px 0;text-decoration:none;color:var(--ink);line-height:1.4}.lt2-toc a:before{content:counter(c);color:var(--soft)}.lt2-toc a:hover>span{color:var(--teal);text-decoration:underline;text-underline-offset:3px}.lt2-toc small{color:var(--soft);font-size:14.5px;white-space:nowrap}.lt2-toc [aria-current]{font-weight:600}
 .lt2-text{font:400 20px/1.68 var(--lt2);color:var(--ink);overflow-wrap:break-word}.lt2-text p{margin:0 0 .85em}.lt2-text .lt2-v{margin:1.2em 0 1.2em clamp(16px,8vw,72px);line-height:1.55}.lt2-text .lt2-br{text-align:center;color:var(--soft);letter-spacing:.3em;margin:1.6em 0}
-.lt2-fig{margin:0 0 26px}.lt2-fig img{display:block;width:100%;max-width:547px;height:auto;border-radius:6px}.lt2-fig.bk{margin:26px 0}.lt2-fig.bk img{width:auto;max-width:min(100%,420px);max-height:560px;margin:0 auto;border-radius:4px}.lt2-toc a.pic{grid-template-columns:2em 108px 1fr auto;align-items:center;gap:12px;padding:10px 0}.lt2-toc img{display:block;width:108px;height:72px;object-fit:cover;border-radius:4px}
+.lt2-fig{margin:0 0 26px}.lt2-fig img{display:block;width:100%;max-width:720px;height:auto;border-radius:6px}.lt2-fig.bk{margin:26px 0}.lt2-fig.bk img{width:auto;max-width:min(100%,420px);max-height:560px;margin:0 auto;border-radius:4px}.lt2-toc a.pic{grid-template-columns:2em 108px 1fr auto;align-items:center;gap:12px;padding:10px 0}.lt2-toc img{display:block;width:108px;height:72px;object-fit:cover;border-radius:4px}
 .lt2-src{font-size:15.5px;line-height:1.55;color:var(--soft);margin:26px 0 0}.lt2-text .lt2-src{border-top:1px solid var(--line);padding-top:12px}.lt2-more{color:var(--soft)}
 .lt2-nav{display:grid;grid-template-columns:1fr auto 1fr;gap:18px;border-top:1px solid var(--line);margin-top:40px;padding-top:18px;align-items:start}.lt2-nav a{color:var(--teal);line-height:1.4}.lt2-nav small{display:block;color:var(--soft);margin-bottom:3px}.lt2-nav a.prev,.lt2-nav a.next{text-decoration:none}.lt2-nav a.prev:hover span,.lt2-nav a.next:hover span{text-decoration:underline;text-underline-offset:3px}.lt2-nav .next{text-align:right}
 @media(max-width:620px){.lt2-text{font-size:18.5px}.lt2-toc a.pic{grid-template-columns:1.6em 84px 1fr auto}.lt2-toc img{width:84px;height:56px}.lt2-nav{grid-template-columns:1fr 1fr}.lt2-nav .all{grid-column:1/-1;grid-row:2;text-align:center;padding:8px}}

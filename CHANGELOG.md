@@ -2,6 +2,10 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-27 (7): sharper pictures in the folk tales (no SQL)
+- The 32 colour pictures of "Qaraqalpaq xalıq ertekleri" are now 1280 pixels wide (they were 547) and fill the width of the text on a computer. The contents list uses small copies, so it opens faster.
+- **How to check**: kegeyliqm.uz/adebiyat/xaliq-ertekleri/ on a computer, open any tale.
+
 ## 2026-12-27 (6): "Qaraqalpaq xalıq ertekleri", 32 folk tales with pictures (no SQL)
 - Second book in adebiyat/: all 32 tales of the 2018 book («Bilim»), proofread page by page against the scan. A colour picture for every tale (made with AI, the page says so) and the eight black-and-white drawings of the book at their places.
 - The section now takes books printed in Latin letters (no Cyrillic switch) and pictures.
