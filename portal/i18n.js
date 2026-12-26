@@ -405,6 +405,7 @@ const TR = {
   gst_title: L('Basqa mektepler', 'Other schools', 'Boshqa maktablar', 'Другие школы'),   // sql/186, guests.html
   snw_title: L('Sayt jańalıqları', 'Website news', 'Sayt yangiliklari', 'Новости сайта'),   // sql/207, sitenews.html
   sst_title: L('Muǵallimler hám xızmetkerler', 'Teachers and staff', 'O‘qituvchilar va xodimlar', 'Учителя и сотрудники'),   // sql/211, sitestaff.html
+  srs_title: L('Oqıwshılar hám nátiyjeler', 'Students and results', 'O‘quvchilar va natijalar', 'Ученики и результаты'),   // sql/213, siteresults.html
   stm_title: L('Sabaq kestesi hám kalendar', 'Timetable and calendar', 'Dars jadvali va kalendar', 'Расписание и календарь'),   // sql/212, sitetime.html
   sif_title: L('Baylanıs hám qabıllaw', 'Contacts and admission', 'Aloqa va qabul', 'Контакты и приём'),   // sql/208, siteinfo.html
   ol_title: L('Olimpiadalar', 'Olympiads', 'Olimpiadalar', 'Олимпиады'),   // sql/210, olympiads.html
@@ -1077,7 +1078,7 @@ const TR = {
   sp_in_school: L('Mektepte', 'At school', 'Maktabda', 'В школе'),
   sp_years_n: L('{n} jıl', '{n} yr', '{n} yil', '{n} г.'),
   sp_first_year: L('birinshi jılı', 'first year', 'birinchi yili', 'первый год'),
-  sp_test: L('I sherek boyınsha summativ bahalaw', 'Term I quarterly summative assessment', 'I chorak bo‘yicha summativ baholash', 'Суммативное оценивание за I четверть'),
+  sp_test: L('Shereklik summativ bahalaw', 'Quarterly summative assessment', 'Choraklik summativ baholash', 'Суммативное оценивание за четверть'),
   sp_test_of: L('{d} kúngi test', 'Test of {d}', '{d} dagi test', 'Тест от {d}'),
   sp_score: L('Ulıwma nátiyje', 'Overall score', 'Umumiy natija', 'Общий результат'),
   sp_correct: L('{a} / {b} durıs', '{a} of {b} correct', '{a} / {b} to‘g‘ri', '{a} из {b} верно'),

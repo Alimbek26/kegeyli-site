@@ -1,6 +1,6 @@
 # Current students by class, from the school portal database (names as in Eduerp, the state school system).
 # Class pages, student pages, the absence bot list and the certificate desk use this list.
-# To refresh it: export the 'studying' students from the portal (class, full name) and replace ROSTER.
+# Since portal/sql/213 the list comes from the portal at every build (resultlive.py): the names here are only the starting values.
 # SLUG keeps a student's page address (and photo file) from the name used before the Eduerp update, so shared links keep working.
 ROSTER = [
  ('5-A', 'Abdireymova Aysuliw'),
@@ -542,3 +542,6 @@ SLUG = {
  'Turganbaev Abduraxman': 'Turganbayev Abduraxman',
  'Xalıqnazarova Sveta': 'Xaliknazarova Sveta',
 }
+PHOTO = {}   # (class, name) -> photo chosen in the portal
+import resultlive as _RL
+_RL.roster(__import__("sys").modules[__name__])

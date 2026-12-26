@@ -12,7 +12,8 @@ import upcoming as UPC
 import schoolcal as CAL
 
 L = lambda a, b, c, d: (a, b, c, d)
-FIG_ASOF = L("2026-jıl dekabr", "December 2026", "2026-yil dekabr", "декабрь 2026")
+FIG_ASOF = L("2026-jıl dekabr", "December 2026", "2026-yil dekabr", "декабрь 2026")   # starting value; changed in the portal (resultlive.py)
+__import__("resultlive").asof(__import__("sys").modules[__name__])
 
 T = {
  "adm_h": L("Qabıllaw {y}: 3 qádem", "Admission {y} in 3 steps", "Qabul {y}: 3 qadam", "Приём {y}: 3 шага"),

@@ -2,6 +2,19 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-26 (60): Students, test results, graduates and homepage figures are changed in the portal (SQL 213)
+- New portal page "Oqıwshılar hám nátiyjeler" (`siteresults.html`, administrators only) with five tabs.
+- **Students**: the class pages of the website take their list from the Students page of the portal by themselves: a new student, a move to another class, a corrected name. Here a photo can be added, and a student can be taken off the website when the parents ask (name, photo, results, certificates, birthday and olympiads); everything stays in the portal.
+- **Test results**: press a term and a grade and choose the Excel file of the test platform. The page finds the columns and the students by itself and asks only about names it is not sure of. A new test stays in the portal until you put it on the website. Results of earlier school years keep their own page.
+- **Graduates**: a new class is made from the graduates of the portal; then place of study, photo, "what they do now", advice, class teacher and class photos can be added. The list of universities and colleges is here too.
+- **Abroad**: offers of universities and international programmes.
+- **Homepage figures**: six places; four figures are counted by themselves (admissions, certificates, IELTS, teachers), the others are typed. The arrows change the order.
+- Before sending, the page shows what was and what will be. Every sent version stays in the history and can be brought back. The website needs about 5 minutes; if GitHub does not answer, the nightly build after 00:05 does it.
+- With the data of today the website looks the same as before. If neither the portal nor the copy on the website (`portal/data/site-results.json`) can be read, the build stops and the website stays as it is.
+- Not changed by itself: the printed booklet and the School Profile PDF, older news.
+- To switch on: run `portal/sql/213-site-results.sql`.
+- **How to check**: portal, "Oqıwshılar hám nátiyjeler", "Bas bet sanları", change the month under the figures, press "Saytqa jiberiw". When it says that the website shows exactly this, look under the figures on kegeyliqm.uz. Put it back through "Ózgerisler tariyxı". Tests: `portal/tests/unit/results_xls_test.js`, `portal/tests/ui/check_siteresults.py`, `check_siteresults_site.py`, `portal/tests/rls/213-site-results.sql`.
+
 ## 2026-12-26 (59): Timetable, bell times and school calendar are changed in the portal (SQL 212)
 - New portal page "Sabaq kestesi hám kalendar" (`sitetime.html`, administrators only) with four tabs.
 - **Changes for a day**: choose the teacher who is away, and for every lesson who takes it (only teachers who are free then) or that it is cancelled. The website and the portal show it at once. A ready message for the teachers' group can be copied.

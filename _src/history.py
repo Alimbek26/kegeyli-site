@@ -100,6 +100,7 @@ EVENTS = [
       title=L("SAT 1440 — mektep rekordı", "SAT 1440, a school record", "SAT 1440 — maktab rekordi", "SAT 1440 — рекорд школы"),
       text=L("Dawıtbek Arıslanbaev SAT-tan 1440 ball aldı (95-procentil). Onıń bes sertifikatı bar.", "Dawitbek Arislanbaev scores 1440 on the SAT (95th percentile), one of his five certificates.", "Dawitbek Arislanbaev SATdan 1440 ball oldi (95-persentil). Uning beshta sertifikati bor.", "Давитбек Арисланбаев набирает 1440 баллов SAT (95-й процентиль) — один из пяти его сертификатов.")),
 ]
+EVENTS += [_gev(y, f"{y[-4:]}-06") for y, _ in G.YEARS if y > "2025/2026"]   # classes added in the portal
 
 NEXT = [L("College Board (CEEB) kodı — soralǵan", "College Board (CEEB) code: requested", "College Board (CEEB) kodi — so‘ralgan", "Код College Board (CEEB) — запрошен"),
         L("Shet eldegi sherik mektep", "A partner school abroad", "Xorijdagi hamkor maktab", "Школа-партнёр за рубежом"),

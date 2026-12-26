@@ -87,11 +87,20 @@ def _slug(s):
 
 
 # ---------- data ----------
-TEST = {t["g"]: t for t in RD.TESTS}
-ROWS = [dict(r, g=t["g"], date=t["date"]) for t in RD.TESTS for r in t["rows"]]   # every test row (grade statistics, rankings)
+TEST = {t["g"]: dict(t, term=T_) for T_ in RS.TERMS for t in T_["tests"]}   # the newest test of each grade in the current school year; a grade without a test is missing
+ROWS = [dict(r, g=t["g"], date=t["date"]) for t in TEST.values() for r in t["rows"]]   # every test row (grade statistics, rankings)
 # Current students (roster_data, from the portal / Eduerp). A student without a CHSB result yet gets an empty row (t=None).
 _TROW = {(r["c"], r["n"]): r for r in ROWS}
-CUR = [_TROW.get((c, n)) or dict(n=n, c=c, g=int(c.split("-")[0]), date=None, t=None, ok=None, qn=None, s={}) for c, n in RO.ROSTER]
+_ONE = {}
+for _r in ROWS:
+    _ONE.setdefault((_r["g"], _r["n"]), []).append(_r)
+def _row(c, n):
+    """The result of a student; also after a move to the parallel class."""
+    r = _TROW.get((c, n)); x = _ONE.get((int(c.split("-")[0]), n), [])
+    if not r and len(x) == 1 and (x[0]["c"], n) not in RO.ROSTER:
+        r = x[0]; r["c"] = c
+    return r
+CUR = [_row(c, n) or dict(n=n, c=c, g=int(c.split("-")[0]), date=None, t=None, ok=None, qn=None, s={}) for c, n in RO.ROSTER]
 CLASSES = sorted({r["c"] for r in CUR}, key=lambda c: (int(c.split("-")[0]), c))
 STU_CERTS = {}
 for _c in (CL.students() or CE.CERTS):
@@ -229,6 +238,9 @@ def _sslug(r):
 # face, so no zoom}); local photos/ files still work. New photos: _src/photo-inbox/README.md.
 with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "student_photos.json"), encoding="utf-8") as _f:
     PHOTOS = json.load(_f)
+for _r in CUR:   # a photo chosen in the portal takes its place
+    if (_r["c"], _r["n"]) in RO.PHOTO:
+        PHOTOS[_sslug(_r)] = {"f": 1, **RO.PHOTO[(_r["c"], _r["n"])]}
 def _sav(r, up):
     """Square photo for student cards, or initials."""
     cf = PHOTOS.get(_sslug(r))
@@ -281,22 +293,22 @@ def hub(lang, h, up):
             faces = "".join(f'<i>{esc(_ini(r["n"]))}</i>' for r in roster(c)[:6])
             cards += (f'<a class="kgc" href="{h(csub(c))}" style="--ac:{col}"><span class="kgcl">{c}</span>{hd}'
                       f'<span class="kgf">{faces}<em>+{max(st["n"] - 6, 0)}</em></span>'
-                      f'<span class="kgs"><b>{st["n"]}</b> {T["students"][i]} · <b>{_pct(st["avg"])}%</b> {T["avg"][i]}</span></a>')
+                      f'<span class="kgs"><b>{st["n"]}</b> {T["students"][i]}{"" if st["avg"] is None else f' · <b>{_pct(st["avg"])}%</b> {T["avg"][i]}'}</span></a>')
         out += f'<section class="kgg"><h2 style="--ac:{col}"><span>{g}</span>{T["grade"][i].format(g=g)}</h2><div class="kgcs">{cards}</div></section>'
     return f'<p class="kglead">{T["hub_p"][i]}</p>{out}'
 
 
 # ---------- class page ----------
 def class_body(sub, lang, h, up, ctx):
-    i = ("kaa", "en", "uz", "ru").index(lang); c = CSUBS[sub]; st = cstats(c); g = st["g"]; col = RS.gcol(g); t = TEST[g]
+    i = ("kaa", "en", "uz", "ru").index(lang); c = CSUBS[sub]; st = cstats(c); g = st["g"]; col = RS.gcol(g); t = TEST.get(g)
     j = head_of(c); rs = roster(c)
     hd = (f'<a class="kghd" href="{h(TP.sub_of(j))}"><span class="kgav big">{TP.small(TEACHERS[j][0], up, "", _ini(TP.name(j, lang)))}</span>'
           f'<span><small>{T["head"][i]}</small><b>{esc(TP.name(j, lang))}</b><em>{SUBJECTS[TEACHERS[j][1]][lang]}</em></span><i>→</i></a>') if j is not None else ""
     rank = sorted([x for x in CLASSES if int(x.split("-")[0]) == g], key=lambda x: -(cstats(x)["avg"] or 0)).index(c) + 1
-    tiles = [(st["n"], T["students"][i], "#0b7a8f"), (f'{_pct(st["avg"])}%', T["avg"][i], col), (f'{_pct(st["best"])}%', T["best"][i], "#d4a017")]
+    tiles = [(st["n"], T["students"][i], "#0b7a8f")] + ([] if st["avg"] is None else [(f'{_pct(st["avg"])}%', T["avg"][i], col), (f'{_pct(st["best"])}%', T["best"][i], "#d4a017")])
     th = '<div class="kgtiles">' + "".join(f'<div style="--ac:{c_}"><b>{v}</b><span>{l}</span></div>' for v, l, c_ in tiles) + '</div>'
     hero = (f'<div class="kghero" style="--ac:{col}"><div class="kgbig"><b>{c}</b><span>{T["grade"][i].format(g=g)}</span></div><div class="kghr">{hd}{th}'
-            f'<p class="btns"><a class="btn s" href="{h("timetable/")}#{c}">{T["tt"][i]} →</a><a class="btn s" href="{h(f"results/term-1/grade-{g}/")}">{T["res"][i]} →</a></p></div></div>')
+            f'<p class="btns"><a class="btn s" href="{h("timetable/")}#{c}">{T["tt"][i]} →</a><a class="btn s" href="{h(t["sub"] if t else "results/")}">{T["res"][i]} →</a></p></div></div>')
     # subjects chart
     bars = ""
     for k, (a, b) in st["subj"].items():
@@ -304,7 +316,7 @@ def class_body(sub, lang, h, up, ctx):
             continue
         nm, sc, _ = RS.SUBJ[k]
         bars += (f'<li style="--ac:{sc}"><span>{nm[i]}</span><div><i style="--w:{a or 0}%"><em>{_pct(a)}%</em></i><u style="--w:{b or 0}%"></u></div></li>')
-    subj = (f'<section class="kgsec"><h2>{T["subj_h"][i]}</h2><p class="kgsub">{T["subj_p"][i].format(t=RS.tname(RS.TERMS[0], i), d=_date(t["date"], i))}</p>'
+    subj = "" if not bars else (f'<section class="kgsec"><h2>{T["subj_h"][i]}</h2><p class="kgsub">{T["subj_p"][i].format(t=RS.tname(t["term"], i), d=_date(t["date"], i))}</p>'
             f'<div class="kgleg"><span class="kla">{T["this"][i]}</span><span class="klm">{T["gavg"][i].format(g=g)}</span></div><ul class="kgbars">{bars}</ul></section>')
     # teachers
     tl = teachers_of(c, ctx)
@@ -337,7 +349,7 @@ def class_body(sub, lang, h, up, ctx):
 
 # ---------- student page (same layout as a teacher profile) ----------
 def student_body(sub, lang, h, up, ctx, email):
-    i = ("kaa", "en", "uz", "ru").index(lang); r = STU[sub]; c = r["c"]; g = r["g"]; col = RS.gcol(g); st = cstats(c); t = TEST[g]
+    i = ("kaa", "en", "uz", "ru").index(lang); r = STU[sub]; c = r["c"]; g = r["g"]; col = RS.gcol(g); st = cstats(c); t = TEST.get(g)
     sv = TP._svg; X = TP.X
     rs = roster(c); k = rs.index(r); grs = sorted((x for x in ROWS if x["g"] == g), key=lambda x: -x["t"])
     has = r["t"] is not None; tested = [x for x in rs if x["t"] is not None]   # new students may not have a CHSB result yet
@@ -361,7 +373,7 @@ def student_body(sub, lang, h, up, ctx, email):
     # facts card + result card
     facts = bdfact + (f'<div><dt>{T["f_cls"][i]}</dt><dd><a href="{h(csub(c))}">{c}</a></dd></div><div><dt>{T["f_grade"][i]}</dt><dd>{T["grade"][i].format(g=g)}</dd></div>'
              + (f'<div><dt>{T["head"][i]}</dt><dd><a href="{h(TP.sub_of(j))}">{esc(TP.name(j, lang))}</a></dd></div>' if j is not None else "")
-             + (f'<div><dt>{T["f_test"][i]}</dt><dd>CHSB · {RS.tname(RS.TERMS[0], i)} · {_date(t["date"], i)}</dd></div>'
+             + (f'<div><dt>{T["f_test"][i]}</dt><dd>CHSB · {RS.tname(t["term"], i)} · {_date(t["date"], i)}</dd></div>'
                 + f'<div><dt>{T["f_avg"][i]}</dt><dd>{T["vs"][i].format(c=_pct(st["avg"]), g=g, r=_pct(st["gavg"]))}</dd></div>' if has
                 else f'<div><dt>{T["f_test"][i]}</dt><dd>{NO_TEST[i]}</dd></div>'))
     rows = ""; best = None; worst = None

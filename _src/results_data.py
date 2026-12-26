@@ -4765,3 +4765,9 @@ TESTS = [
 ]
 }
 ]
+YEAR = "2026/2027"   # the current school year
+for _t in TESTS:
+    _t.update(y=YEAR, n=1)   # school year and term
+# Since portal/sql/213 the results are uploaded in the portal (resultlive.py): the numbers here are only the starting values.
+import resultlive as _RL
+_RL.tests(__import__("sys").modules[__name__])

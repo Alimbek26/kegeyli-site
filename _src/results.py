@@ -1,6 +1,6 @@
 # Test results: hub + one page per grade (CHSB termly tests, 4 languages). Data in results_data.py.
 import json
-from results_data import TESTS as _T
+from results_data import TESTS as _T, YEAR
 import news as NW
 import heads as HD
 LANGS = ["kaa", "en", "uz", "ru"]
@@ -11,15 +11,24 @@ PL_B = ("CHSB test platforması: chsb.piima.uz", "CHSB test platform: chsb.piima
 PL_P = ("Bul bette mektebimizdiń nátiyjeleri. Test platforması bólek saytta:", "This page shows our school's results. The test platform is a separate site:",
         "Bu sahifada maktabimiz natijalari. Test platformasi alohida saytda:", "На этой странице результаты нашей школы. Платформа тестов находится на отдельном сайте:")
 NAME = ("CHSB test nátiyjeleri", "CHSB Test Results", "CHSB test natijalari", "Результаты тестов CHSB")
-TERMS = [dict(sub="results/term-1/", n=1, tests=[dict(t, sub=f'results/term-1/grade-{t["g"]}/') for t in _T])]
+def _terms():
+    """Terms with tests, the newest school year first. The current year stands at results/term-1/, older years at results/2026-2027/term-1/."""
+    out = []
+    for y, n in sorted({(t["y"], t["n"]) for t in _T}, key=lambda k: (-int(k[0][:4]), k[1])):
+        sub = f'results/{"" if y == YEAR else y.replace("/", "-") + "/"}term-{n}/'
+        out.append(dict(sub=sub, n=n, y=y, old=y != YEAR, tests=[dict(t, sub=f'{sub}grade-{t["g"]}/') for t in sorted(_T, key=lambda t: t["g"]) if (t["y"], t["n"]) == (y, n)]))
+    return out
+ALL_TERMS = _terms()
+TERMS = [T for T in ALL_TERMS if not T["old"]]   # the current school year; empty until its first test
 TNAME = ("{n}-sherek", "Term {r}", "{n}-chorak", "{n} четверть")
 ROMAN = {1: "I", 2: "II", 3: "III", 4: "IV"}
 def tname(T, i):
-    return TNAME[i].format(n=ROMAN[T["n"]], r=ROMAN[T["n"]])
-TESTS = [t for T in TERMS for t in T["tests"]]
-SUBS = ["results/"] + [x for T in TERMS for x in [T["sub"]] + [t["sub"] for t in T["tests"]]]
+    return TNAME[i].format(n=ROMAN[T["n"]], r=ROMAN[T["n"]]) + (f', {T["y"]}' if T["old"] else "")
+TESTS = [t for T in ALL_TERMS for t in T["tests"]]
+NEWEST = [t for t in TESTS if t["y"] == TESTS[0]["y"]]   # the last school year with tests
+SUBS = ["results/"] + [x for T in ALL_TERMS for x in [T["sub"]] + [t["sub"] for t in T["tests"]]]
 def term_of(sub):
-    return next(T for T in TERMS if sub == T["sub"] or any(t["sub"] == sub for t in T["tests"]))
+    return next(T for T in ALL_TERMS if sub == T["sub"] or any(t["sub"] == sub for t in T["tests"]))
 def crumbs(sub, i, href):
     if sub == "results/":
         return ""
@@ -37,12 +46,18 @@ SUBJ = {  # key: (names kaa, en, uz, ru), colour, short label
  "bio": (("Biologiya", "Biology", "Biologiya", "Биология"), "#2f8f5b", "BIO"),
  "kim": (("Ximiya", "Chemistry", "Kimyo", "Химия"), "#b23a48", "KIM"),
  "en": (("Inglis tili", "English", "Ingliz tili", "Английский язык"), "#7c3aed", "EN"),
+ "kaa": (("Ana tili", "Native language", "Ona tili", "Родной язык"), "#a3202c", "ANA"),
+ "uz": (("Ózbek tili", "Uzbek", "O‘zbek tili", "Узбекский язык"), "#c2410c", "UZB"),
+ "ru": (("Rus tili", "Russian", "Rus tili", "Русский язык"), "#b45309", "RUS"),
+ "tar": (("Tariyx", "History", "Tarix", "История"), "#92400e", "TAR"),
+ "gg": (("Geografiya", "Geography", "Geografiya", "География"), "#0f766e", "GGR"),
+ "inf": (("Informatika", "Computer science", "Informatika", "Информатика"), "#1d4ed8", "INF"),
 }
-ORDER = ["ma", "alg", "geo", "fiz", "bio", "kim", "en"]
+ORDER = ["ma", "alg", "geo", "fiz", "bio", "kim", "en", "kaa", "uz", "ru", "tar", "gg", "inf"]
 CLSCOL = ["#2a7fd1", "#7c3aed", "#d97706"]
 def names(i):
     d = {"results/": NAME[i]}
-    for T in TERMS:
+    for T in ALL_TERMS:
         d[T["sub"]] = tname(T, i)
         for t in T["tests"]:
             d[t["sub"]] = GNAME[i].format(g=t["g"])
@@ -60,7 +75,7 @@ def descs():
                       "CHSB test results by term for grades 5–11: charts, comparisons and every student’s score.",
                       "CHSB test natijalari choraklar bo‘yicha: 5–11-sinflar, grafiklar va har bir o‘quvchi natijasi.",
                       "Результаты тестов CHSB по четвертям: 5–11 классы, графики и результат каждого ученика.")}
-    for T in TERMS:
+    for T in ALL_TERMS:
         d[T["sub"]] = ("5–11-klasslardıń CHSB test nátiyjeleri: grafikler, salıstırıw hám eń jaqsı oqıwshılar.",
                       "CHSB test results for grades 5–11: charts, comparisons and top students.",
                       "5–11-sinflarning CHSB test natijalari: grafiklar, taqqoslash va eng yaxshi o‘quvchilar.",
@@ -180,24 +195,27 @@ def body(sub, i, href):
     back = f'<p class="rsback"><a href="{href(TT["sub"])}">← {tname(TT, i)}</a></p>'
     return back + test_body(T, i)
 
+OLD_H = ("Aldınǵı oqıw jılları", "Earlier school years", "Oldingi o‘quv yillari", "Прошлые учебные годы")
 def terms_hub(i, href):
-    cards = ""
-    for T in TERMS:
+    cards = {False: "", True: ""}
+    for T in ALL_TERMS:
         ALL = [x for t in T["tests"] for x in t["rows"]]; a = avg(ALL, lambda x: x["t"])
         ds = sorted(t["date"] for t in T["tests"])
         chips = "".join(f'<span style="--gc:{gcol(t["g"])}">{t["g"]} <b>{f1(avg(t["rows"], lambda x: x["t"]))}</b></span>' for t in T["tests"])
-        cards += (f'<a class="card rshc rsterm" href="{href(T["sub"])}" style="--ac:#0b7a8f"><div class="rssh">{ring(a, "#0b7a8f", 104)}<div><span class="cntag">{NW.fmt(ds[0], i)} – {NW.fmt(ds[-1], i)}</span>'
+        cards[T["old"]] += (f'<a class="card rshc rsterm" href="{href(T["sub"])}" style="--ac:#0b7a8f"><div class="rssh">{ring(a, "#0b7a8f", 104)}<div><span class="cntag">{NW.fmt(ds[0], i)}{" – " + NW.fmt(ds[-1], i) if ds[-1] != ds[0] else ""}</span>'
                   f'<h2>{tname(T, i)}</h2><p>{len(ALL)} {X["stud"][i]} · {len(T["tests"])} {X["grs"][i]}</p></div></div>'
                   f'<p class="rssmall" style="margin:12px 0 6px">{X["avg_by"][i]}</p><div class="rshs">{chips}</div><span class="btn p">{X["open"][i]} →</span></a>')
     TM = {T["n"]: T for T in TERMS}
     steps = "".join((f'<li class="on"><a href="{href(TM[n]["sub"])}">' if n in TM else '<li><span class="rsx">') + f'<b>{ROMAN[n]}</b><span>{TNAME[i].format(n=ROMAN[n], r=ROMAN[n])}</span>' + ('</a></li>' if n in TM else '</span></li>') for n in (1, 2, 3, 4))
     hero = (f'<div class="rshero"><div><span class="cntag">CHSB</span><h2>{NAME[i]}</h2><p>{X["terms_p"][i]}</p><p>{PL_P[i]}<br><a class="btn p" style="margin-top:8px" href="{PLATFORM}" target="_blank" rel="noopener">{PL_B[i]} ↗</a></p><ol class="rsterms">{steps}</ol></div>{hero_art()}</div>')
-    return f'{hero}<div class="rshcs">{cards}</div>'
+    old = f'<h2>{OLD_H[i]}</h2><div class="rshcs">{cards[True]}</div>' if cards[True] else ""
+    return f'{hero}<div class="rshcs">{cards[False]}</div>{old}'
 
 
 def tabs(sub, i, href):
-    N = names(i)
-    items = "".join(f'<a href="{href(k)}"' + (' aria-current="page"' if k == sub else "") + f'><span class="mi" style="--mc:{"#2a7fd1" if k == "results/" else "#0b7a8f"}">{_svg(I_CHART if k == "results/" else I_USR, 18)}</span>{N[k]}</a>' for k in SUBS)
+    N = names(i); here = term_of(sub) if sub != "results/" else None   # an older year is only in the tabs on its own pages
+    show = [k for k in SUBS if k == "results/" or not term_of(k)["old"] or term_of(k) is here]
+    items = "".join(f'<a href="{href(k)}"' + (' aria-current="page"' if k == sub else "") + f'><span class="mi" style="--mc:{"#2a7fd1" if k == "results/" else "#0b7a8f"}">{_svg(I_CHART if k == "results/" else I_USR, 18)}</span>{N[k]}</a>' for k in show)
     js = "<script>(function(){var a=document.querySelector('.abtabs [aria-current]');if(a){var n=a.parentNode;n.scrollLeft=a.offsetLeft-n.offsetLeft-16}})();</script>"
     return f'<nav class="abtabs" aria-label="{NAME[i]}">{items}</nav>{js}'
 
@@ -226,10 +244,10 @@ def hub(TT, i, href):
     gchart = f'<div class="card rsgcard"><h3>{X["gcmp_h"][i]}</h3><p class="rssmall">{X["gcmp_p"][i]}</p><div class="rsgbars">{bars}</div>{leg}</div>'
     sa = "".join(f'<div class="iav"><span>{SUBJ[k][0][i]}</span><div class="iab"><i style="width:{avg(ALL, lambda x: x["s"].get(k)):.1f}%;background:{SUBJ[k][1]}"></i></div><b>{f1(avg(ALL, lambda x: x["s"].get(k)))}</b></div>' for k in sorted(keys, key=lambda k: -avg(ALL, lambda x: x["s"].get(k))))
     schart = f'<div class="card"><h3>{X["subjavg_h"][i]}</h3>{sa}</div>'
-    top = sorted(ALL, key=lambda x: (-x["t"], -x["ok"]))[:10]
+    top = sorted(ALL, key=lambda x: (-x["t"], -(x["ok"] or 0)))[:10]
     tl = "".join(f'<li><span class="rsrk{" m" + str(r) if r < 4 else ""}">{r}</span><div class="rsnm"><b>{x["n"]}</b><small>{x["c"]}</small>'
                  f'<div class="rstb"><i style="width:{x["t"]}%;background:{GCOL[grade(x["t"])]}"></i></div></div><div class="rsscs"><span class="rst">{f1(x["t"])}%</span></div></li>' for r, x in enumerate(top, 1))
-    allx = sorted(ALL, key=lambda x: (-x["t"], -x["ok"]))
+    allx = sorted(ALL, key=lambda x: (-x["t"], -(x["ok"] or 0)))
     rows = "".join(stud_card(r, x, i, subjects([x]), gtag=True) for r, x in enumerate(allx, 1))
     gchips = f'<button type="button" class="cnchip" aria-pressed="true" data-c="all">{X["allg"][i]} <em>{len(ALL)}</em></button>' + "".join(
         f'<button type="button" class="cnchip" aria-pressed="false" data-c="{t["g"]}" style="--ac:{gcol(t["g"])}">{GNAME[i].format(g=t["g"])} <em>{len(t["rows"])}</em></button>' for t in TESTS)
@@ -242,7 +260,7 @@ def test_body(T, i):
     ccol = {c: CLSCOL[k % 3] for k, c in enumerate(CL)}
     at = avg(L, lambda x: x["t"]); best = max(L, key=lambda x: x["t"])
     passed = sum(1 for x in L if grade(x["t"]) >= 3)
-    qn = max(set(x["qn"] for x in L), key=lambda q: sum(1 for x in L if x["qn"] == q))
+    qn = max(set(x["qn"] for x in L if x["qn"]), key=lambda q: sum(1 for x in L if x["qn"] == q), default=None)   # a file without the number of questions
     tracks = {}
     for c in CL:
         tracks.setdefault(tuple(k for k in KS if any(k in x["s"] for x in L if x["c"] == c)), []).append(c)
@@ -251,7 +269,7 @@ def test_body(T, i):
         tr = '<ul class="rstracks">' + "".join(f'<li>{X["track"][i].format(c=join(cs, i), s=join([SUBJ[k][0][i] for k in ks], i))}</li>' for ks, cs in tracks.items()) + "</ul>"
     hero = (f'<div class="rshero"><div><span class="cntag">{X["tag"][i].format(g=g, d=NW.fmt(T["date"], i))}</span><h2>{X["h"][i]}</h2>'
             f'<p>{X["p"][i].format(c=join(CL, i), s=join([SUBJ[k][0][i] for k in KS], i))}</p>{tr}'
-            f'<div class="rschips"><span><b>{n}</b> {X["stud"][i]}</span><span><b>{len(KS)}</b> {X["subj"][i]}</span><span><b>{qn}</b> {X["q"][i]}</span></div></div>{hero_art()}</div>')
+            f'<div class="rschips"><span><b>{n}</b> {X["stud"][i]}</span><span><b>{len(KS)}</b> {X["subj"][i]}</span>{f'<span><b>{qn}</b> {X["q"][i]}</span>' if qn else ""}</div></div>{hero_art()}</div>')
     tiles = "".join(f'<div class="actile" style="--ac:{c}"><span class="aci">{_svg(p)}</span><b>{v}</b><span>{l}</span></div>' for v, l, p, c in [
         (n, X["stud"][i], I_USR, "#2a7fd1"), (f'{f1(at)}%', X["avg"][i], I_CHART, "#0b7a8f"),
         (f'{f1(best["t"])}%', X["best"][i], I_STAR, "#d4a017"), (passed, X["pass"][i], I_OK, "#2f8f5b")])
@@ -294,13 +312,13 @@ def test_body(T, i):
     if nb: ins.append(X["ins_b"][i].format(n=nb))
     insl = "".join(f'<li><span>{_svg(I_BULB, 18)}</span>{s}</li>' for s in ins)
     charts = f'<div class="actwo">{cmp_}{histc}</div><div class="card rsins"><h3>{X["insight_h"][i]}</h3><ul>{insl}</ul></div>'
-    top = sorted(L, key=lambda x: (-x["t"], -x["ok"]))
+    top = sorted(L, key=lambda x: (-x["t"], -(x["ok"] or 0)))
     pod = ""
-    for pos, x in ((2, top[1]), (1, top[0]), (3, top[2])):
+    for pos, x in (((2, top[1]), (1, top[0]), (3, top[2])) if len(top) > 2 else ()):
         w = x["n"].split()
         pod += (f'<div class="rspod p{pos}"><span class="rsav">{(w[1][:1] if len(w) > 1 else "")}{w[0][:1]}</span><b>{x["n"]}</b><small>{x["c"]}</small>'
                 f'<div class="rsstep"><em>{pos}</em><span>{f1(x["t"])}%</span></div></div>')
-    podium = f'<h2>{X["top_h"][i]}</h2><div class="rspodium">{pod}</div>'
+    podium = f'<h2>{X["top_h"][i]}</h2><div class="rspodium">{pod}</div>' if pod else ""
     rows = "".join(stud_card(r, x, i, KS) for r, x in enumerate(top, 1))
     chips = f'<button type="button" class="cnchip" aria-pressed="true" data-c="all">{X["both"][i]} <em>{n}</em></button>' + "".join(
         f'<button type="button" class="cnchip" aria-pressed="false" data-c="{c}" style="--ac:{ccol[c]}">{c} {X["cls"][i]} <em>{sum(1 for x in L if x["c"] == c)}</em></button>' for c in CL)
@@ -310,7 +328,7 @@ def test_body(T, i):
 def stud_card(r, x, i, KS, gtag=False):
     med = f' m{r}' if r < 4 else ''
     sc = "".join(f'<span class="rsg" style="--gc:{GCOL[grade(x["s"][k])]}">{SUBJ[k][2]} {f1(x["s"][k])}<em>{grade(x["s"][k])}</em></span>' for k in ORDER if k in x["s"])
-    return (f'<li data-c="{x["c"]}" data-g="{x["c"].split("-")[0]}" data-q="{x["n"].lower()}"><span class="rsrk{med}">{r}</span><div class="rsnm"><b>{x["n"]}</b><small>{x["c"]} · {X["correct"][i].format(n=x["ok"], q=x["qn"])}</small>'
+    return (f'<li data-c="{x["c"]}" data-g="{x["c"].split("-")[0]}" data-q="{x["n"].lower()}"><span class="rsrk{med}">{r}</span><div class="rsnm"><b>{x["n"]}</b><small>{x["c"]}{" · " + X["correct"][i].format(n=x["ok"], q=x["qn"]) if x["qn"] else ""}</small>'
             f'<div class="rstb"><i style="width:{x["t"]}%;background:{GCOL[grade(x["t"])]}"></i></div></div>'
             f'<div class="rsscs"><span class="rst">{f1(x["t"])}%</span>{sc}</div></li>')
 

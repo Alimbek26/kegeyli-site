@@ -66,6 +66,11 @@ INST = {
 }
 
 CITY = {
+ "bukhara": ("Buxara", "Bukhara", "Buxoro", "Бухара"),
+ "fergana": ("Ferǵana", "Fergana", "Farg‘ona", "Фергана"),
+ "jizzakh": ("Jizzax", "Jizzakh", "Jizzax", "Джизак"),
+ "sirdarya": ("Gulistan", "Gulistan", "Guliston", "Гулистан"),
+ "abroad": ("Shet el", "Abroad", "Chet el", "За рубежом"),   # not on the map of Uzbekistan
  "nukus": ("Nókis", "Nukus", "Nukus", "Нукус"),
  "kegeyli": ("Kegeyli", "Kegeyli", "Kegeyli", "Кегейли"),
  "tashkent": ("Tashkent", "Tashkent", "Toshkent", "Ташкент"),
@@ -106,7 +111,7 @@ HOME = ("nukus", "kegeyli")
 # Map positions (latitude, longitude) of the cities
 GEO = {"kegeyli": (42.78, 59.62), "nukus": (42.46, 59.60), "tashkent": (41.31, 69.24), "samarkand": (39.65, 66.96),
        "khorezm": (41.55, 60.63), "andijan": (40.78, 72.34), "navoi": (40.10, 65.37), "kashkadarya": (38.86, 65.79),
-       "namangan": (41.00, 71.67), "surkhandarya": (37.22, 67.28)}
+       "namangan": (41.00, 71.67), "surkhandarya": (37.22, 67.28), "bukhara": (39.77, 64.42), "fergana": (40.39, 71.79), "jizzakh": (40.12, 67.84), "sirdarya": (40.49, 68.78)}
 
 # Sections (11A, 11B…) of each graduating class, with the class teacher (homeroom teacher, Cyrillic name as in teachers.py).
 # Names are written as in NAMES. Graduates not listed in any section are shown as "section not specified".
@@ -245,6 +250,8 @@ _SUF = {"улы": "ulı", "ули": "uli", "ўғли": "o‘g‘li", "қызы":
 # Spellings confirmed by the school (Latin), overriding the automatic transliteration
 LATIN_EXACT = {"Исмайлова Хуршида Юсупбек қызы": "Ismailova Khurshida Yusupbek qızı"}
 def latin_name(s):
+    if not s:   # not named on the website (portal)
+        return ""
     if s in LATIN_EXACT:
         return LATIN_EXACT[s]
     out = ""
@@ -264,7 +271,7 @@ def roster(y):
     rows = [(n, p) for n, p in zip(NAMES[y], PLACED[y])]
     for idx, n in UNPLACED.get(y, []):
         rows.insert(idx, (n, None))
-    return rows
+    return [r for r in rows if r[0]]
 
 # National certificates per graduate (subject code:level), same order as PLACED. 2022/2023 graduates had none.
 # M maths, P physics, C chemistry, B biology, H history, G geography, L native language & literature,
@@ -286,6 +293,12 @@ CERT_UNPLACED = {
 def cert_lists(y):
     """Certificates of every graduate of the year, one list per graduate, also those not listed at a university."""
     return CERT_SUBJ.get(y, []) + list(CERT_UNPLACED.get(y, {}).values())
+
+SLUGS = {}    # Cyrillic name -> address of the page, once the portal knows it: a corrected name keeps its address
+PORTAL = {}   # Cyrillic name -> name in the portal's list of students
+# Since portal/sql/213 the graduates are changed in the portal: the lists above are only the starting values (resultlive.py)
+import resultlive as _RL
+_RL.graduates(globals())
 
 # The certificate numbers above are only used when the portal can't be reached during a build (see certlive.py)
 import certlive as _CL

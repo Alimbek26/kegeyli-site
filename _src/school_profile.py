@@ -3,6 +3,7 @@
 import collections, html, json, os, statistics
 import infolive as INFO
 import graduates as G, achieve as A, offers as OF, profile_data as PD, schoolcal as CAL
+_OFF = [o for o in OF.OFFERS if o["grad"] == "2024/2025"]   # the text of the profile is about the Class of 2025
 from teachers import TEACHERS
 
 e = html.escape
@@ -173,7 +174,7 @@ which runs Uzbekistan’s Presidential, creative and specialized schools. The sc
     other = d["last_uni"] - sum(v for k, v in d["unis"].most_common(6))
     top_unis += f'<tr><td>{len(d["unis"]) - 6} other universities</td><td class="n">{other}</td></tr>'
     by = collections.OrderedDict()
-    for o in sorted(OF.OFFERS, key=lambda o: (OF.UNI[o["uni"]][1] or 9999, o["uni"])):
+    for o in sorted(_OFF, key=lambda o: (OF.UNI[o["uni"]][1] or 9999, o["uni"])):
         by.setdefault(o["uni"], []).append(o)
     off_rows = ""
     for uni, os_ in by.items():
@@ -187,7 +188,7 @@ which runs Uzbekistan’s Presidential, creative and specialized schools. The sc
         who = f" <span class=small>({len(os_)} students)</span>" if len({x["student"][1] for x in os_}) > 1 else ""
         qs = f'<span class="star">#{u[2]}</span>' if u[1] and u[1] <= 100 else (f"#{u[2]}" if u[1] else "—")
         off_rows += f'<tr><td>{e(uni)}{who}</td><td>{OF.COUNTRY[o["country"]][1][1]}</td><td class="n">{qs}</td><td>{e(progs)}</td><td>{"; ".join(notes)}</td></tr>'
-    n_students = len({o["student"][1] for o in OF.OFFERS})
+    n_students = len({o["student"][1] for o in _OFF})
     ielts, sat = d["ielts"], d["sat"]
     bs = d["best_sat"]
     olymp = "; ".join(f'{o["name"][1]} — {A.AWARD[o["award"]][0][1].lower()}' + (f' ({o["year"].replace("/", "–")})' if o["year"] else "")
@@ -206,7 +207,7 @@ which runs Uzbekistan’s Presidential, creative and specialized schools. The sc
 </div></div>
 
 <h2>Offers from universities abroad</h2>
-<p class="small" style="margin-bottom:2px">{len(OF.OFFERS)} offers to {n_students} students of the Class of 2025 from {len({o["uni"] for o in OF.OFFERS})} universities in the USA and the UK. All three chose to study in Uzbekistan. QS = QS World University Rankings 2025; <span class="star">#</span> = world top 100.</p>
+<p class="small" style="margin-bottom:2px">{len(_OFF)} offers to {n_students} students of the Class of 2025 from {len({o["uni"] for o in _OFF})} universities in the USA and the UK. All three chose to study in Uzbekistan. QS = QS World University Rankings 2025; <span class="star">#</span> = world top 100.</p>
 <table><tr><th>University</th><th>Country</th><th class="n">QS 2025</th><th>Programme</th><th>Offer</th></tr>{off_rows}</table>
 
 <div class="cols"><div>

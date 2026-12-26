@@ -432,7 +432,7 @@ def body(sub, lang, up, href, ctx):
                 faces = "".join(f'<i>{esc(_KG._ini(r["n"]))}</i>' for r in rs_[:8])
                 mine += (f'<a class="tpmycls" href="{href("classes/" + c.lower() + "/")}" style="--ac:{_KG.RS.gcol(stc["g"])}"><span class="tpmyb">{c}</span>'
                          f'<span class="tpmyi"><small>{X["lead"][i].format(c=c)}</small><span class="kgf" style="--ac:{_KG.RS.gcol(stc["g"])}">{faces}<em>+{max(stc["n"] - 8, 0)}</em></span>'
-                         f'<b>{stc["n"]} {_KG.T["students"][i]} · {_KG._pct(stc["avg"])}% {_KG.T["avg"][i]}</b></span><i aria-hidden="true">→</i></a>')
+                         f'<b>{stc["n"]} {_KG.T["students"][i]}{"" if stc["avg"] is None else f' · {_KG._pct(stc["avg"])}% {_KG.T["avg"][i]}'}</b></span><i aria-hidden="true">→</i></a>')
         cls = f'<section class="tpsec" id="tp-cls"><h2>{_svg(I_USR, 26)} {X["cls_h"][i]}</h2>{mine}<ul class="tpcls">{cc}</ul></section>'
     # weekly grid
     sched = ""

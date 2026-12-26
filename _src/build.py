@@ -21,6 +21,12 @@ import achieve as ACH
 for _l in ORDER:
     _n = dict(g=sum(c["ielts"] for c in ACH.G.CERTS.values()), s=sum(x["total"] >= 1200 for x in ACH.SAT))
     T[_l]["results"][3] = tuple(x.format(**_n) for x in T[_l]["results"][3])
+import resultlive as RL
+HPROOF = {"kaa": ("pitkeriwshi joqarı oqıw orınlarında", "ChSB sapa kórsetkishi", CCT.SHORT[0]),
+          "en": ("of graduates go on to university", "ChSB quality rate", CCT.SHORT[1]),
+          "uz": ("bitiruvchilar oliygohlarda", "ChSB sifat ko‘rsatkichi", CCT.SHORT[2]),
+          "ru": ("выпускников учатся в вузах", "качество знаний по ЧСБ", CCT.SHORT[3])}
+RL.figures(T, ORDER, ACH.G, HPROOF)   # the figures of the home page: counted here or typed in the portal (portal/siteresults.html, sql/213)
 import canteen as CN
 import bell as BL
 import ann as ANN
@@ -411,7 +417,7 @@ def _add_kelajak(tt):
             days["mon"] = dict(sorted(mon.items(), key=lambda x: int(x[0])))
 _add_kelajak(TT)
 def _dir_ach():
-    allr = [x for t in RS.TESTS for x in t["rows"]]
+    allr = [x for t in RS.NEWEST for x in t["rows"]]
     return {"sat": ACH.BEST, "ielts": f'{max(x[6] for x in ACH.IELTS):.1f}', "cert": ACH.EXAMS[0], "chsb": f'{sum(x["t"] for x in allr) / len(allr):.1f}%'}
 DIR_ACH = _dir_ach()
 TT_SUBJ = {   # sheet name -> (kaa, en, uz, ru, colour)
@@ -1070,14 +1076,14 @@ def grad_body(lang, i):
         outline = " ".join("M" + " L".join(f"{xy((p[1], p[0]))[0]:.1f} {xy((p[1], p[0]))[1]:.1f}" for p in ring) + " Z" for poly in UZB for ring in poly)
         kx, ky = xy("kegeyli"); svg = f'<path d="{outline}" class="land"/>'
         for c, n in sorted(city.items(), key=lambda kv: kv[1]):
-            if c == "kegeyli":
+            if c == "kegeyli" or c not in G.GEO:   # abroad: not on this map
                 continue  # same spot as the school marker
             x_, y_ = xy(c); r = min(5 + (n ** 0.5) * 2.2, 18)
             if c != "nukus":
                 svg += f'<path d="M{kx:.0f} {ky:.0f} Q{(kx + x_) / 2:.0f} {min(ky, y_) - 30:.0f} {x_:.0f} {y_:.0f}" class="arc"/>'
             svg += f'<circle cx="{x_:.0f}" cy="{y_:.0f}" r="{r:.1f}" class="cdot{" home" if c == "nukus" else ""}"/>'
         for c, n in city.items():
-            if c == "kegeyli":
+            if c == "kegeyli" or c not in G.GEO:
                 continue
             x_, y_ = xy(c); r = min(5 + (n ** 0.5) * 2.2, 18)
             pos = {"namangan": ("middle", 0, -r - 8), "andijan": ("start", r + 5, r + 10), "tashkent": ("end", -r - 6, -r - 2), "nukus": ("start", r + 6, 16),
@@ -1171,7 +1177,7 @@ def grad_body(lang, i):
 {views}
 {path}
 {glist}
-<p class="note">{GT['note'][i]}</p>"""
+<p class="note">{RL.years(GT['note'], G)[i]}</p>"""
 
 def person_card(la, cy, r, lang):
     n = LP.full(la, cy, lang)
@@ -1897,10 +1903,6 @@ HDCUT = ("(function(){var h=document.querySelector('header.top'),m=h&&h.querySel
 THEMETXT = {"kaa": "Jaqtı yamasa qarańǵı tema", "en": "Light or dark theme", "uz": "Yorug‘ yoki qorong‘i mavzu", "ru": "Светлая или тёмная тема"}
 SKIPTXT = {"kaa": "Tiykarǵı mazmunǵa ótiw", "en": "Skip to main content", "uz": "Asosiy mazmunga o‘tish", "ru": "Перейти к основному содержанию"}
 
-HPROOF = {"kaa": ("pitkeriwshi joqarı oqıw orınlarında", "ChSB sapa kórsetkishi", CCT.SHORT[0]),
-          "en": ("of graduates go on to university", "ChSB quality rate", CCT.SHORT[1]),
-          "uz": ("bitiruvchilar oliygohlarda", "ChSB sifat ko‘rsatkichi", CCT.SHORT[2]),
-          "ru": ("выпускников учатся в вузах", "качество знаний по ЧСБ", CCT.SHORT[3])}
 HN_SRC = {"tg": ("Telegram kanal", "Telegram channel", "Telegram kanal", "Telegram-канал"),
           "school": ("Mektep jańalıqları", "School news", "Maktab yangiliklari", "Новости школы")}
 
@@ -1941,11 +1943,11 @@ def home_body(lang, t, i, up):
         return f'<div class="stat rsc" style="--rc:{col}"><span class="rsi">{ic}</span><div class="rsn"><b>{n}</b>{ring}</div><span class="rsl">{l}</span></div>'
     # the teacher figure follows the teacher list (it used to be typed by hand and fell out of date)
     _pct = f"{100 * high / len(TEACHERS):.1f}".replace(".", "." if lang == "en" else ",") + "%"
-    _res = [(str(len(TEACHERS)), _re.sub(r"\d+[.,]\d+%", _pct, l)) if _re.fullmatch(r"\d+", n) and _re.search(r"\d+[.,]\d+%", l) and k == 4 else (n, l)
+    _res = [(str(len(TEACHERS)), _re.sub(r"\d+[.,]\d+%", _pct, l)) if _re.fullmatch(r"\d+", n) and _re.search(r"\d+[.,]\d+%", l) and t["results_k"][k] == "teach" else (n, l)
             for k, (n, l) in enumerate(t["results"])]
     stats = "".join(_rs(k, n, l) for k, (n, l) in enumerate(_res))
     # three headline numbers for the hero: graduates at university, ChSB quality, national certificates
-    proof = "".join(f'<a class="hpf" href="achievements/"><b>{_res[k][0]}</b><span>{HPROOF[lang][j]}</span></a>' for j, k in enumerate((0, 1, 2)))
+    proof = "".join(f'<a class="hpf" href="achievements/"><b>{_res[k][0]}</b><span>{t["results_s"][j]}</span></a>' for j, k in enumerate((0, 1, 2)))
     _fk = ["pin", "focus", "meal", "clock", "cal"]
     facts = "".join(f"<li>{fi(_fk[n] if n < len(_fk) else 'cal')}<b>{k}</b><span>{v}</span></li>" for n, (k, v) in enumerate(t["facts"]))
     _SC = [(_I('<path d="M5 8h6M8 5v6M14 5.500l5 5M19 5.500l-5 5M5 18h6M14 18h5M16.500 15.500v5"/>'), "#2a7fd1", None), (_I('<path d="M4 5h16v11H9l-4 4v-4H4z"/><path d="M8 9h8M8 12h5"/>'), "#7c3aed", "ielts/"),
@@ -2192,6 +2194,7 @@ for _lang in ORDER:
 CD.build(ROOT)   # certificate desk (private tool, not in the sitemap)
 ABD.build(ROOT)  # absence requests: staff page (private, not in the sitemap)
 import portal_data as _PD
+RL.save(ROOT)   # portal/data/site-results.json: spare copy of students, results, graduates and figures; the portal page looks there whether a change is online
 STF.save(ROOT)   # portal/data/site-staff.json: spare copy of the teachers and staff; the portal page looks there whether a change is online
 TCL.save(ROOT)   # portal/data/site-time.json: spare copy of the timetable and the calendar; the portal page looks there whether a change is online
 INFO.save(ROOT)   # portal/data/site-info.json: spare copy of the contact details and admission dates; the portal page looks there whether a change is online

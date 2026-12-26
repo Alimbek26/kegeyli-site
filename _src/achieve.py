@@ -12,6 +12,7 @@ import certcount as CC
 import certdl as CDL
 import certlive as CL
 import graduates as G
+from resultlive import years
 import honours as HB
 import natcert as NC
 import offers as OF
@@ -490,7 +491,7 @@ def certificates(i, href):
             f'{CSR.block(i, href)}<div class="hb-two eq">{_top3(SX["prev_h"][i], "achievements/sat/", s3, i, href)}{_top3(IX["h"][i], "achievements/ielts/", i3, i, href)}</div>'
             f'<h2>{X["c_yr"][i]}</h2><p>{X["c_grow_p"][i]}</p><ul class="hb-bars">{grow}</ul>'
             f'<h2>{X["c_subj"][i]}</h2><p>{X["c_subj_p"][i]}</p><p class="hb-key">{key}</p><ul class="hb-bars">{"".join(row(s, c) for s, c in subs)}</ul>'
-            f'<p class="hb-sm" style="margin-top:16px">{X["c_note"][i]}</p>'
+            f'<p class="hb-sm" style="margin-top:16px">{years(X["c_note"], G)[i]}</p>'
             f'<section class="hb-end"><h2>{X["c_prep"][i]}</h2><p><a class="hb-go" href="{href("ielts/")}">IELTS →</a> &nbsp; <a class="hb-go" href="{href("abroad/sat/")}">SAT →</a></p></section>')
 
 SUBJN = {}

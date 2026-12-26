@@ -103,9 +103,11 @@ def graduates(G):
         for r in sorted(best(rs), key=lambda r: list(SUBJ).index(r.subject) if r.subject in SUBJ else 99):
             if r.kind in ("nat", "cefr") and r.subject in SUBJ and r.level in RANK:
                 by[r.name].append(f"{SUBJ[r.subject][0]}:{r.level}")
-        ours = list(G["NAMES"][y]) + [n for _, n in G["UNPLACED"].get(y, [])]
+        ours = [n for n in G["NAMES"][y] if n] + [n for _, n in G["UNPLACED"].get(y, [])]
         cy = {G["latin_name"](n): n for n in ours}
-        m = pair(cy, {r.name for r in rs})
+        have = {r.name for r in rs}
+        m = {a: G["PORTAL"][n] for a, n in cy.items() if G["PORTAL"].get(n) in have}   # chosen in the portal; the others by the letters of the name
+        m.update(pair([a for a in cy if a not in m and cy[a] not in G["PORTAL"]], have - set(m.values())))
         NAMES.update({cy[a]: b for a, b in m.items()})
         lost = {r.name for r in rs} - set(m.values())
         if lost:

@@ -20,6 +20,24 @@ COUNTRY = {
  "us": ("🇺🇸", ("AQSh", "USA", "AQSh", "США")),
  "uk": ("🇬🇧", ("Ullı Britaniya", "United Kingdom", "Buyuk Britaniya", "Великобритания")),
  "us_online": ("🇺🇸", ("AQSh · onlayn", "USA · online", "AQSh · onlayn", "США · онлайн")),
+ "ca": ("🇨🇦", ("Kanada", "Canada", "Kanada", "Канада")),
+ "de": ("🇩🇪", ("Germaniya", "Germany", "Germaniya", "Германия")),
+ "fr": ("🇫🇷", ("Franciya", "France", "Fransiya", "Франция")),
+ "it": ("🇮🇹", ("Italiya", "Italy", "Italiya", "Италия")),
+ "nl": ("🇳🇱", ("Niderlandiya", "Netherlands", "Niderlandiya", "Нидерланды")),
+ "hu": ("🇭🇺", ("Vengriya", "Hungary", "Vengriya", "Венгрия")),
+ "pl": ("🇵🇱", ("Polsha", "Poland", "Polsha", "Польша")),
+ "cz": ("🇨🇿", ("Chexiya", "Czech Republic", "Chexiya", "Чехия")),
+ "tr": ("🇹🇷", ("Túrkiya", "Türkiye", "Turkiya", "Турция")),
+ "kr": ("🇰🇷", ("Qubla Koreya", "South Korea", "Janubiy Koreya", "Южная Корея")),
+ "jp": ("🇯🇵", ("Yaponiya", "Japan", "Yaponiya", "Япония")),
+ "cn": ("🇨🇳", ("Qıtay", "China", "Xitoy", "Китай")),
+ "my": ("🇲🇾", ("Malayziya", "Malaysia", "Malayziya", "Малайзия")),
+ "ae": ("🇦🇪", ("BAÁ", "UAE", "BAA", "ОАЭ")),
+ "kz": ("🇰🇿", ("Qazaqstan", "Kazakhstan", "Qozog‘iston", "Казахстан")),
+ "ru": ("🇷🇺", ("Rossiya", "Russia", "Rossiya", "Россия")),
+ "au": ("🇦🇺", ("Avstraliya", "Australia", "Avstraliya", "Австралия")),
+ "in": ("🇮🇳", ("Indiya", "India", "Hindiston", "Индия")),
  "uz": ("🇺🇿", ("Nókis, Ózbekstan", "Nukus, Uzbekistan", "Nukus, O‘zbekiston", "Нукус, Узбекистан")),
 }
 _XH = ("Ismailova Khurshida", "Ismailova Khurshida", "Ismailova Khurshida", "Исмайлова Хуршида")
@@ -144,6 +162,7 @@ X = dict(
  grad=("pitkeriwshi", "graduate", "bitiruvchi", "выпуск"),
  news=("Jańalıqtı oqıw", "Read the news", "Yangilikni o‘qish", "Читать новость"),
  fall=("gúzgi semestr", "Fall", "kuzgi semestr", "осенний семестр"),
+ spring=("báhárgi semestr", "Spring", "bahorgi semestr", "весенний семестр"),
  prog_h=("Xalıqaralıq programmalar", "International programmes", "Xalqaro dasturlar", "Международные программы"),
  prog_p=("Oqıwshılarımız qatnasqan shet el universitetleriniń programmaları (bul qabıl usınısı emes).",
          "Programmes at universities abroad that our students took part in (these are not offers of admission).",
@@ -175,8 +194,8 @@ def _date(d, i):
     m = MON[i][int(p[1]) - 1]; dd = int(p[2])
     return f"{m} {dd}, {p[0]}" if i == 1 else f"{dd} {m} {p[0]}" if i == 3 else f"{dd}-{m}, {p[0]}"
 def _term(t, i):
-    y, s = t.split("-")
-    return f'{X["fall"][i]} {y}' if i == 1 else f'{y}-jıl {X["fall"][i]}' if i == 0 else f'{y}-yil {X["fall"][i]}' if i == 2 else f'{X["fall"][i]} {y} г.'
+    y, s = t.split("-"); s = X[s][i]
+    return f"{s} {y}" if i == 1 else f"{y}-jıl {s}" if i == 0 else f"{y}-yil {s}" if i == 2 else f"{s} {y} г."
 def _cls(c, i):
     return f'{X["cls"][i]} {c}' if i == 1 else f'{c} {X["cls"][i]}'
 
@@ -209,7 +228,7 @@ def page(i, href, tabs):
         site = UNI.get(o["uni"], (None,))[0]
         uni = f'<a href="{site}" target="_blank" rel="noopener">{e(o["uni"])}</a>' if site else e(o["uni"])
         who = (_cls(o["cls"], i) + ", " if o.get("cls") else "") + ((X["grad"][i] + " " + o["grad"]) if i == 3 else (o["grad"] + " " + X["grad"][i]))
-        li += (f'<li><div class="hb-q">{_rank(o["uni"], i)}</div><div><h3>{uni}</h3><p class="hb-sm">{e(o["city"])}, {COUNTRY[o["country"]][1][i]}</p></div>'
+        li += (f'<li><div class="hb-q">{_rank(o["uni"], i)}</div><div><h3>{uni}</h3><p class="hb-sm">{e(o["city"]) + ", " if o.get("city") else ""}{COUNTRY[o["country"]][1][i]}</p></div>'
                f'<div>{"".join(f"<p>{r}</p>" for r in rows)}</div><div><p><b>{e(o["student"][i])}</b></p><p class="hb-sm">{who}</p>'
                f'<p class="hb-sm">{X["offered" if o.get("status") else "admitted"][i]}: {_date(o["date"], i)}</p></div></li>')
     head = f'<div class="hb-hd hb-of-h"><span>{X["rank"][i]}, QS 2025</span><span>{X["uni_h"][i]}</span><span>{X["prog"][i]}</span><span>{X["student"][i]}</span></div>'
@@ -220,6 +239,9 @@ def page(i, href, tabs):
             f'<a class="hb-go" href="{href("international/")}">{__import__("international").NAME[i]} →</a></p>'
             f'<section class="hb-end"><h2>{X["cta_h"][i]}</h2><p>{X["cta_p"][i]}</p><a class="hb-go" href="{href("abroad/")}">{X["cta_b"][i]} →</a></section>')
 
+
+import resultlive as _RL   # since portal/sql/213 offers and programmes are changed in the portal: the lists above are only the starting values
+_RL.abroad(__import__("sys").modules[__name__])
 
 PX = dict(
  lead=("Shet el universitetleriniń hám xalıqaralıq shólkemlerdiń jazǵı mektepleri, kursları hám programmaları — oqıwshılarımız qatnasqan.",
@@ -240,7 +262,7 @@ def ppage(i, href, tabs):
     e = _html.escape; out = ""
     for p in PROGRAMMES:
         who = e(p["student"][i]) + (f', {_cls(p["cls"], i)}' if p.get("cls") else "") + (f', {(X["grad"][i] + " " + p["grad"]) if i == 3 else (p["grad"] + " " + X["grad"][i])}' if p.get("grad") else "")
-        img = f'<img src="{{UP}}photos/{p["photo"]}" alt="{e(p["name"][i])}" loading="lazy">' if p.get("photo") else "<span></span>"
+        img = f'<img src="{_RL.img("{UP}photos/", p["photo"])}" alt="{e(p["name"][i])}" loading="lazy">' if p.get("photo") else "<span></span>"
         out += (f'<article class="hb-pr">{img}<div><h2>{p["name"][i]}</h2><p class="hb-sm">{COUNTRY[p["country"]][1][i].replace(" · ", ", ")}{", " + p["year"] if p.get("year") else ""}</p>'
                 + (f'<p>{p["note"][i]}</p>' if p.get("note") else "") + f'<p><b>{who}</b></p></div></article>')
     return (f'{tabs(PSUB, i, href)}<p>{PX["lead"][i]}</p><p class="hb-sm">{PX["not_offer"][i]} <a class="hb-go" href="{href(SUB)}">{PX["offers"][i]}: {len(OFFERS)} →</a></p>{out}'

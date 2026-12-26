@@ -5,6 +5,7 @@
 # Until stories are added, the page shows real graduate figures and an invitation to share a story.
 import collections, re
 import graduates as G
+from resultlive import img, years
 
 
 # ---------- people, profile pages and class pages ----------
@@ -44,8 +45,8 @@ for _y, _n in G.YEARS:
 _c = collections.Counter(_slugify(_two(G.latin_name(p["cy"]))) for p in PEOPLE)
 _used = set()
 for p in PEOPLE:
-    sl = _slugify(_two(G.latin_name(p["cy"])))
-    if _c[sl] > 1:
+    sl = G.SLUGS.get(p["cy"]) or _slugify(_two(G.latin_name(p["cy"])))
+    if p["cy"] not in G.SLUGS and _c[sl] > 1:
         sl = _slugify(G.latin_name(p["cy"]))
     if sl in _used:
         sl += "-" + p["year"]
@@ -161,7 +162,7 @@ def _avatar(p, up, lang, big=False, photo=None):
     cls = "alava big" if big else "alava"
     photo = photo or p.get("photo")
     if photo:
-        return f'<span class="{cls}"><img src="{up}{photo}" alt="{name(p, lang)}" loading="lazy" decoding="async"></span>'
+        return f'<span class="{cls}"><img src="{img(up, photo)}" alt="{name(p, lang)}" loading="lazy" decoding="async"></span>'
     return f'<span class="{cls}">{"".join(w[0] for w in name(p, lang).split()[:2])}</span>'
 
 def card(s, i, up, href):
@@ -304,7 +305,7 @@ def body(i, href, up, email, tg, svg):
     ask = "".join(f'<li><span class="mi" style="--mc:#0b5f78">{svg(ic, 20)}</span>{t[i]}</li>' for ic, t in ASK)
     mail = f'mailto:{email}?subject={quote(T["subj"][i])}&body={quote(T["tmpl"][i])}'
     return (f'<div class="alhero"><div><h2>{T["hero_h"][i]}</h2><p>{T["hero_p"][i]}</p></div>'
-            f'<div class="alstats">{stats}</div><p class="alnote">{T["s_note"][i]}</p></div>'
+            f'<div class="alstats">{stats}</div><p class="alnote">{years(T["s_note"], G)[i]}</p></div>'
             f'<h2>{T["classes_h"][i]}</h2><div class="alclist">{classes}</div>'
             f'<h2>{T["stories_h"][i]}</h2>{stories}'
             f'<h2>{T["where_h"][i]}</h2><p>{T["where_p"][i]}</p><ol class="alwhere">{where}</ol>'
@@ -452,7 +453,7 @@ def _info_block(info, i, up, svg):
     ph = info.get("photos") or []
     if ph:
         out += (f'<h2>{T["photos_h"][i]}</h2><div class="alphotos{" one" if len(ph) == 1 else ""}">' + "".join(
-            f'<a href="{up}{f}" target="_blank" rel="noopener"><img src="{up}{f}" alt="{T["photos_h"][i]} {k + 1}" loading="lazy" decoding="async"></a>' for k, f in enumerate(ph)) + "</div>")
+            f'<a href="{img(up, f)}" target="_blank" rel="noopener"><img src="{img(up, f)}" alt="{T["photos_h"][i]} {k + 1}" loading="lazy" decoding="async"></a>' for k, f in enumerate(ph)) + "</div>")
     else:
         out += f'<div class="card alphsoon"><span class="cgi" style="--c:#0b5f78">{svg(_CAM, 24)}</span><div><h3>{T["photos_h"][i]}</h3><p>{T["photos_soon"][i]}</p></div></div>'
     return out
@@ -538,7 +539,7 @@ def class_page(sub, i, up, href, svg=None):
     if secs:
         for sx in secs:
             sp = [p for p in ppl if p["sec"] == sx]; h_ = SECS[y][sx].get("head"); ph = SECS[y][sx].get("photos") or []
-            cover = f'<img src="{up}{ph[0]}" alt="" loading="lazy">' if ph else f'<span class="alsccam">{svg(_CAM, 30) if svg else ""}</span>'
+            cover = f'<img src="{img(up, ph[0])}" alt="" loading="lazy">' if ph else f'<span class="alsccam">{svg(_CAM, 30) if svg else ""}</span>'
             seccards += (f'<a class="card alsc" href="{href(shref(y, sx))}"><span class="alsccov">{cover}<b>{sx}</b></span>'
                          f'<span class="alscb"><b>{T["sec_lbl"][i].format(s=sx)}</b><small>{len(sp)} {T["c_people"][i]}</small>'
                          + (f'<small>{T["sec_head"][i]}: {TE_shown(h_, lang)}</small>' if h_ else "") + f'<span class="almore">{T["sec_open"][i]} →</span></span></a>')
