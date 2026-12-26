@@ -1,6 +1,7 @@
 # Karakalpak literature (adebiyat/): whole books to read on the site. Build alias LIT, prefix `lt2-`, own <style> below, not in the menu (opened from Resources, tab Books).
-# A book = a row in BOOKS + _src/data/adebiyat/<file>.json: chapters {id, t title, p page in the printed book, n source note, b blocks}; a block is a paragraph, a list (one stanza, line by line) or "*" (a break).
-# The texts are kept in Cyrillic, as printed, proofread against the scan; Latin is made here by latin() = the rules of files/kitap/latin.js (2016): change both, the unit test compares them.
+# A book = a row in BOOKS + _src/data/adebiyat/<file>.json: chapters {id, t title, p page in the printed book, n source note, b blocks}; a block is a paragraph, a list (one stanza, line by line), {img, w, h} (a drawing of the book) or "*" (a break).
+# A book printed in Latin letters has la=True: no Cyrillic switch. Optional: short = name in the breadcrumbs, note = own source note, and "img" in a chapter (547 x 365 webp in photos/adebiyat/, drawn with AI: say so in the note).
+# The other texts are kept in Cyrillic, as printed, proofread against the scan; Latin is made here by latin() = the rules of files/kitap/latin.js (2016): change both, the unit test compares them.
 # ONLY books whose owner gave permission in writing or that are out of copyright; the owner of the site does not want a permission line on the page (27 Dec 2026). The text itself is Karakalpak in all four languages of the site,
 # so only the Karakalpak copy goes to search engines (SAME in build.py).
 import html as _html, json, os, re
@@ -50,7 +51,17 @@ BOOKS = [dict(slug="berdaq-apsanalar", file="berdaq-apsanalar.json", year="1997"
               about=L("Berdaq shayır haqqında el awzınan jazıp alınǵan ápsanalar: onıń jer menen sóylesiwi, toylardaǵı qosıqları, Qulen bolıstı sózde jeńgeni hám qazaq elinde ataǵı shıqqanı.",
                       "Folk stories about the poet Berdaq, written down as people told them: how he spoke with the land, sang at weddings, outwitted the governor Qulen and became famous among the Kazakhs.",
                       "Shoir Berdaq haqida el og‘zidan yozib olingan rivoyatlar: yer bilan suhbati, to‘ylardagi qo‘shiqlari, Qulen bo‘lisni yenggani va qozoqlar orasida shuhrat qozongani.",
-                      "Народные предания о поэте Бердахе, записанные со слов людей: как он говорил с землёй, пел на свадьбах, перехитрил волостного Кулена и прославился среди казахов."))]
+                      "Народные предания о поэте Бердахе, записанные со слов людей: как он говорил с землёй, пел на свадьбах, перехитрил волостного Кулена и прославился среди казахов.")),
+         dict(slug="xaliq-ertekleri", file="xaliq-ertekleri.json", year="2018", la=True, short="Xalıq ertekleri",
+              t="Qaraqalpaq xalıq ertekleri", by="Qaraqalpaq folklorı", pub="Nókis, «Bilim» baspası",
+              about=L("Qıyalıy, turmıslıq hám haywanatlar haqqındaǵı 32 ertek, hárbiri súwreti menen: Aldar kóse, Jartıbas, túlki menen bódene, altın aydarlı qız hám basqalar.",
+                      "32 Karakalpak folk tales of magic, everyday life and animals, each with a picture: Aldar Kóse, Jartıbas, the fox and the quail, the girl with golden hair and others.",
+                      "Sehrli, maishiy va hayvonlar haqidagi 32 ta ertak, har biri rasmi bilan: Aldar ko‘sa, Jartibas, tulki bilan bedana, oltin kokilli qiz va boshqalar.",
+                      "32 каракалпакские сказки: волшебные, бытовые и о животных, каждая с картинкой. Алдар косе, Жартыбас, лиса и перепёлка, златокосая девушка и другие."),
+              note=L("Tekst 2018-jılǵı kitaptan alındı hám skan menen betpe-bet salıstırıldı. Anıq baspa qáteleri dúzetildi. Aq-qara súwretler kitaptan alındı, reńli súwretler jasalma intellekt járdeminde salındı. Qáte kórseńiz, bizge jazıń.",
+                     "The text was taken from the 2018 book and compared with its scan page by page. Clear misprints were corrected. The black-and-white drawings are from the book; the colour pictures were made with AI. If you see a mistake, please write to us.",
+                     "Matn 2018-yilgi kitobdan olindi va skan bilan betma-bet solishtirildi. Aniq bosma xatolar tuzatildi. Oq-qora rasmlar kitobdan olindi, rangli rasmlar sun’iy intellekt yordamida chizildi. Xato ko‘rsangiz, bizga yozing.",
+                     "Текст взят из книги 2018 года и сверен со сканом страница за страницей. Явные опечатки исправлены. Чёрно-белые рисунки взяты из книги, цветные картинки сделаны с помощью ИИ. Если заметите ошибку, напишите нам."))]
 _D = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "adebiyat")
 for _b in BOOKS:
     _b["ch"] = json.load(open(os.path.join(_D, _b["file"]), encoding="utf-8"))
@@ -74,7 +85,7 @@ def desc(sub, i):
     b, k = _BY[sub]
     if k is None:
         return b["about"][i]
-    x = next(x for x in b["ch"][k]["b"] if isinstance(x, str) and len(x) > 60)
+    x = next((x for x in b["ch"][k]["b"] if isinstance(x, str) and len(x) > 60), None) or " ".join(sum((x for x in b["ch"][k]["b"] if isinstance(x, list)), []))
     x = latin(x)
     return e(x if len(x) < 155 else x[:155].rsplit(" ", 1)[0] + "…").replace("“", "«").replace("”", "»")
 
@@ -112,14 +123,29 @@ T = {
 def _blocks(c, f):
     o = []
     for x in c["b"]:
+        if isinstance(x, dict):   # a drawing of the printed book, at its place in the text
+            o.append(f'<figure class="lt2-fig bk"><img src="/{x["img"]}" alt="" width="{x["w"]}" height="{x["h"]}" loading="lazy"></figure>')
+            continue
         o.append('<p class="lt2-br" aria-hidden="true">* * *</p>' if x == "*" else f'<p class="lt2-v">{"<br>".join(e(f(y)) for y in x)}</p>' if isinstance(x, list) else f"<p>{e(f(x))}</p>")
     if c.get("n"):
         o.append(f'<p class="lt2-src">{e(f(c["n"]))}</p>')
     return "".join(o)
 
 
-def _abc(i):
-    return f'<div class="lt2-abc" role="group" aria-label="{e(T["abc"][i])}"><button type="button" data-abc="la" aria-pressed="true">{e(T["la"][i])}</button><button type="button" data-abc="cy" aria-pressed="false">{e(T["cy"][i])}</button></div>'
+def _abc(i, b):
+    return "" if b.get("la") else f'<div class="lt2-abc" role="group" aria-label="{e(T["abc"][i])}"><button type="button" data-abc="la" aria-pressed="true">{e(T["la"][i])}</button><button type="button" data-abc="cy" aria-pressed="false">{e(T["cy"][i])}</button></div>'
+
+
+def _two(b, s):
+    return f"<span>{e(s)}</span>" if b.get("la") else f'<span data-la>{e(latin(s))}</span><span data-cy hidden>{e(s)}</span>'
+
+
+def _img(c, load):
+    return f'<img src="/{c["img"]}" alt="" width="547" height="365" loading="{load}">'
+
+
+def _fig(c):
+    return f'<figure class="lt2-fig">{_img(c, "eager")}</figure>' if c.get("img") else ""
 
 
 def body(sub, i, h):
@@ -128,17 +154,17 @@ def body(sub, i, h):
         return f'{CSS}<div class="lt2"><p class="lt2-lead">{e(T["lead"][i])}</p><ul class="lt2-books">{rows}</ul><p class="lt2-more">{e(T["more"][i])} <a href="{h("contact/")}">{e(T["write"][i])}</a></p></div>'
     b, k = _BY[sub]
     if k is None:
-        both = lambda s: f'<span data-la>{e(latin(s))}</span><span data-cy hidden>{e(s)}</span>'
-        toc = "".join(f'<li><a href="{h(b["sub"] + c["id"] + "/")}" data-id="{c["id"]}"><span>{both(c["t"])}</span><small>{T["pg"][i].format(n=c["p"])}</small></a></li>' for c in b["ch"])
+        both = lambda s: f"<span>{e(s)}</span>" if b.get("la") else f'<span data-la>{e(latin(s))}</span><span data-cy hidden>{e(s)}</span>'
+        toc = "".join(f'<li><a href="{h(b["sub"] + c["id"] + "/")}" data-id="{c["id"]}"{" class=pic" if c.get("img") else ""}>{_img(c, "lazy") if c.get("img") else ""}<span>{both(c["t"])}</span><small>{T["pg"][i].format(n=c["p"])}</small></a></li>' for c in b["ch"])
         note = f'<p class="lt2-perm">{e(T["lang"][i])}</p>' if T["lang"][i] else ""
         first = h(b["sub"] + b["ch"][0]["id"] + "/")
         return (f'{CSS}<div class="lt2" data-book="{b["slug"]}"><p class="lt2-by" lang="kaa">{both(b["by"])}<br>{both(b["pub"])}, {b["year"]}</p><p class="lt2-lead">{e(b["about"][i])}</p>'
                 f'{note}<p><a class="lt2-go" href="{first}" data-cont="{e(T["cont"][i])}">{e(T["start"][i])}</a></p>'
-                f'<div class="lt2-hd"><h2>{e(T["toc"][i])}</h2>{_abc(i)}</div><ol class="lt2-toc" lang="kaa">{toc}</ol><p class="lt2-src">{e(T["note"][i])} <a href="{h("contact/")}">{e(T["write"][i])}</a></p></div><script>{JS}</script>')
+                f'<div class="lt2-hd"><h2>{e(T["toc"][i])}</h2>{_abc(i, b)}</div><ol class="lt2-toc" lang="kaa">{toc}</ol><p class="lt2-src">{e((b.get("note") or T["note"])[i])} <a href="{h("contact/")}">{e(T["write"][i])}</a></p></div><script>{JS}</script>')
     c, n = b["ch"][k], len(b["ch"])
-    go = lambda j, r, w: f'<a class="{r}" rel="{r}" href="{h(b["sub"] + b["ch"][j]["id"] + "/")}"><small>{e(T[w][i])}</small><span data-la>{e(latin(b["ch"][j]["t"]))}</span><span data-cy hidden>{e(b["ch"][j]["t"])}</span></a>' if 0 <= j < n else "<span></span>"
-    return (f'{CSS}<div class="lt2" data-book="{b["slug"]}" data-ch="{c["id"]}" data-tla="{e(latin(c["t"]))}" data-tcy="{e(c["t"])}"><div class="lt2-bar"><p lang="kaa">{e(latin(b["by"]))}, {b["year"]}. {k + 1} / {n}</p>{_abc(i)}</div>'
-            f'<article class="lt2-text" lang="kaa-Latn" data-la>{_blocks(c, latin)}</article><template>{_blocks(c, str)}</template>'
+    go = lambda j, r, w: f'<a class="{r}" rel="{r}" href="{h(b["sub"] + b["ch"][j]["id"] + "/")}"><small>{e(T[w][i])}</small>{_two(b, b["ch"][j]["t"])}</a>' if 0 <= j < n else "<span></span>"
+    return (f'{CSS}<div class="lt2" data-book="{b["slug"]}" data-ch="{c["id"]}" data-tla="{e(latin(c["t"]))}" data-tcy="{e(c["t"])}"><div class="lt2-bar"><p lang="kaa">{e(latin(b["by"]))}, {b["year"]}. {k + 1} / {n}</p>{_abc(i, b)}</div>'
+            f'{_fig(c)}<article class="lt2-text" lang="kaa-Latn" data-la>{_blocks(c, latin)}</article>{"" if b.get("la") else "<template>" + _blocks(c, str) + "</template>"}'
             f'<nav class="lt2-nav" lang="kaa">{go(k - 1, "prev", "prev")}<a class="all" href="{h(b["sub"])}">{e(T["toc"][i])}</a>{go(k + 1, "next", "next")}</nav></div><script>{JS}</script>')
 
 
@@ -146,7 +172,7 @@ JS = """(function(){var R=document.querySelector('.lt2'),K='kq-lit-abc',B='kq-li
 var A=R.querySelector('article'),T=R.querySelector('template'),H=document.querySelector('.pagehead h1'),la=A&&A.innerHTML;
 function set(c){var cy=c==='cy';R.querySelectorAll('[data-abc]').forEach(function(b){b.setAttribute('aria-pressed',String(b.dataset.abc===c))});R.querySelectorAll('span[data-la]').forEach(function(x){x.hidden=cy});R.querySelectorAll('span[data-cy]').forEach(function(x){x.hidden=!cy});
 if(A){A.innerHTML=cy?T.innerHTML:la;A.lang=cy?'kaa-Cyrl':'kaa-Latn';if(H)H.textContent=cy?R.dataset.tcy:R.dataset.tla}}
-R.querySelectorAll('[data-abc]').forEach(function(b){b.onclick=function(){S.s(K,b.dataset.abc);set(b.dataset.abc)}});if(S.g(K)==='cy')set('cy');
+R.querySelectorAll('[data-abc]').forEach(function(b){b.onclick=function(){S.s(K,b.dataset.abc);set(b.dataset.abc)}});if(S.g(K)==='cy'&&R.querySelector('[data-abc]'))set('cy');
 if(R.dataset.ch)S.s(B,R.dataset.ch);else{var at=S.g(B),l=at&&R.querySelector('.lt2-toc [data-id="'+at.replace(/[^a-z0-9-]/g,'')+'"]'),g=R.querySelector('.lt2-go');if(l&&l!==R.querySelector('.lt2-toc a')){g.href=l.href;g.textContent=g.dataset.cont;l.setAttribute('aria-current','true')}}})();"""
 
 CSS = """<style>
@@ -160,7 +186,8 @@ CSS = """<style>
 .lt2-abc{display:flex;gap:4px}.lt2-abc button{font:inherit;font-size:15.5px;background:none;border:0;border-radius:0;border-bottom:3px solid transparent;margin-bottom:-1px;padding:10px 12px 8px;min-height:44px;color:var(--soft);cursor:pointer}.lt2-abc button:hover{color:var(--teal)}.lt2-abc [aria-pressed=true]{color:var(--ink);font-weight:600;border-color:var(--red)}
 .lt2-toc{list-style:none;counter-reset:c;margin:0;padding:0}.lt2-toc li{counter-increment:c;border-bottom:1px solid var(--line)}.lt2-toc a{display:grid;grid-template-columns:2em 1fr auto;gap:8px;padding:13px 0;text-decoration:none;color:var(--ink);line-height:1.4}.lt2-toc a:before{content:counter(c);color:var(--soft)}.lt2-toc a:hover>span{color:var(--teal);text-decoration:underline;text-underline-offset:3px}.lt2-toc small{color:var(--soft);font-size:14.5px;white-space:nowrap}.lt2-toc [aria-current]{font-weight:600}
 .lt2-text{font:400 20px/1.68 var(--lt2);color:var(--ink);overflow-wrap:break-word}.lt2-text p{margin:0 0 .85em}.lt2-text .lt2-v{margin:1.2em 0 1.2em clamp(16px,8vw,72px);line-height:1.55}.lt2-text .lt2-br{text-align:center;color:var(--soft);letter-spacing:.3em;margin:1.6em 0}
+.lt2-fig{margin:0 0 26px}.lt2-fig img{display:block;width:100%;max-width:547px;height:auto;border-radius:6px}.lt2-fig.bk{margin:26px 0}.lt2-fig.bk img{width:auto;max-width:min(100%,420px);max-height:560px;margin:0 auto;border-radius:4px}.lt2-toc a.pic{grid-template-columns:2em 108px 1fr auto;align-items:center;gap:12px;padding:10px 0}.lt2-toc img{display:block;width:108px;height:72px;object-fit:cover;border-radius:4px}
 .lt2-src{font-size:15.5px;line-height:1.55;color:var(--soft);margin:26px 0 0}.lt2-text .lt2-src{border-top:1px solid var(--line);padding-top:12px}.lt2-more{color:var(--soft)}
 .lt2-nav{display:grid;grid-template-columns:1fr auto 1fr;gap:18px;border-top:1px solid var(--line);margin-top:40px;padding-top:18px;align-items:start}.lt2-nav a{color:var(--teal);line-height:1.4}.lt2-nav small{display:block;color:var(--soft);margin-bottom:3px}.lt2-nav a.prev,.lt2-nav a.next{text-decoration:none}.lt2-nav a.prev:hover span,.lt2-nav a.next:hover span{text-decoration:underline;text-underline-offset:3px}.lt2-nav .next{text-align:right}
-@media(max-width:620px){.lt2-text{font-size:18.5px}.lt2-nav{grid-template-columns:1fr 1fr}.lt2-nav .all{grid-column:1/-1;grid-row:2;text-align:center;padding:8px}}
+@media(max-width:620px){.lt2-text{font-size:18.5px}.lt2-toc a.pic{grid-template-columns:1.6em 84px 1fr auto}.lt2-toc img{width:84px;height:56px}.lt2-nav{grid-template-columns:1fr 1fr}.lt2-nav .all{grid-column:1/-1;grid-row:2;text-align:center;padding:8px}}
 </style>"""

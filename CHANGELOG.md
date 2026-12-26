@@ -2,6 +2,11 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-27 (6): "Qaraqalpaq xalıq ertekleri", 32 folk tales with pictures (no SQL)
+- Second book in adebiyat/: all 32 tales of the 2018 book («Bilim»), proofread page by page against the scan. A colour picture for every tale (made with AI, the page says so) and the eight black-and-white drawings of the book at their places.
+- The section now takes books printed in Latin letters (no Cyrillic switch) and pictures.
+- **How to check**: kegeyliqm.uz/adebiyat, open "Qaraqalpaq xalıq ertekleri", read "Altın kese". `python3 portal/tests/ui/check_adebiyat.py` (needs a build).
+
 ## 2026-12-27 (5): Karakalpak literature section with the first book, and better reading of plain type (no SQL)
 - New section adebiyat/ ("Qaraqalpaq ádebiyatı"), opened from Resources, tab Books. First book: "Berdaq shayır haqqında legendalar, ápsanalar hám haqıyqatlıqlar" (Á. Paxratdinov, K. Paxratdinov, 1997), all 18 chapters, proofread page by page against the scan. Latin by default, one press for Cyrillic; the page remembers the chapter read last.
 - The Karakalpak Cyrillic model of Kitap learned plain (sans serif) type in poor 150 dpi scans: on three pages of this book kept aside, 28 words wrong instead of 101 (of 876). On the older test books almost the same as before (159 against 153, of 2,938).
