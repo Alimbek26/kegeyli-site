@@ -197,6 +197,16 @@ import tgfeatured as _TGF  # posts promoted to the News page are not repeated in
 POSTS = sorted((p for p in load_all() if p["id"] not in _HID and p["id"] not in _TGF.IN_NEWS), key=lambda p: (p["date"], p.get("time", ""), p["id"]), reverse=True)
 
 
+def load_same():
+    """{repeated post: post that stays} from _src/data/tg/same.txt (chosen by hand; rules at the top of that file)."""
+    try:
+        with open(_os.path.join(DIR, "same.txt"), encoding="utf-8") as fh:
+            rows = [x.split("#")[0].split() for x in fh]
+    except FileNotFoundError:
+        return {}
+    return {int(r[0]): int(r[1]) for r in rows if r}
+
+
 def _merge_dupes(posts):
     """The channel sometimes posts the same caption twice within a few days (usually with more photos).
     Display only: the earliest copy is kept with all photos combined, later copies are left out of the lists and
@@ -222,6 +232,17 @@ def _merge_dupes(posts):
             keep["media"] = keep.get("media", []) + [m for m in p.get("media", []) if not m.get("k") or m["k"] not in have]
         else:
             groups[k] = p
+    by = {p["id"]: p for p in posts}
+    for old, new in load_same().items():  # repeats chosen by hand (same.txt)
+        while new in moved:
+            new = moved[new]
+        if old in moved or old == new or old not in by or new not in by:
+            continue
+        for k in [k for k, v in moved.items() if v == old]:
+            moved[k] = new
+        moved[old] = new
+        have = {m.get("k") for m in by[new].get("media", [])}
+        by[new]["media"] = by[new].get("media", []) + [m for m in by[old].get("media", []) if not m.get("k") or m["k"] not in have]
     return [p for p in posts if p["id"] not in moved], moved
 
 
@@ -763,11 +784,12 @@ def post_page(sub, i, up, href, fmt, lbjs=""):
 
 
 REDIRECTS = {f"{SUB}{old}/": f"{SUB}{new}/" for old, new in MERGED.items()}
+REDIRECTS.update({f"{SUB}{old}/": page for old, page in _TGF.SAME_AS_NEWS.items()})  # archive posts that repeat an article of the News page
 
 
-def redirect_page(sub):
+def redirect_page(sub, pre=""):
     """Old address of a merged duplicate post: forwards to the kept post (and tells search engines it is the same)."""
-    to = "https://kegeyliqm.uz/" + REDIRECTS[sub]
+    to = "https://kegeyliqm.uz/" + pre + REDIRECTS[sub]   # pre = language folder ("", "en/", "uz/", "ru/")
     return (f'<!DOCTYPE html><html lang="kaa"><head><meta charset="utf-8"><title>Kegeyli QM</title>'
             f'<link rel="canonical" href="{to}"><meta name="robots" content="noindex"><meta http-equiv="refresh" content="0; url={to}"></head>'
             f'<body><a href="{to}">{to}</a></body></html>')

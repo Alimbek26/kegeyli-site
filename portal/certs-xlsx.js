@@ -85,6 +85,6 @@ ${[0, 3].map(f => [...ST].map((k, i) => `<xf xfId="0" fontId="${f}" fillId="${3 
     document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
     toast(t('ct_xls_done', { n: list.length }));
   }
-  window.CT_XLSX = { book };
+  window.CT_XLSX = { book, zip };   // zip: indicators-xlsx.js
   const xb = document.getElementById('xlsBtn'); if (xb) xb.onclick = exportXlsx;   // bank.html uses only CT_XLSX.book
 })();

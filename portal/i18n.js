@@ -18,7 +18,7 @@ const TR = {
   ft_school: L('Kegeyli rayonı qánigelestirilgen mektebi', 'Kegeyli District Specialized School', 'Kegeyli tumani ixtisoslashtirilgan maktabi', 'Специализированная школа Кегейлийского района'),
   ft_site: L('Mektep saytı', 'School website', 'Maktab sayti', 'Сайт школы'),
   ft_private: L('Portaldaǵı maǵlıwmatlar jabıq: olardı tek ruqsatı barlar kóredi.', 'Portal data is private: only people with access can see it.', 'Portaldagi ma’lumotlar yopiq: ularni faqat ruxsati borlar ko‘radi.', 'Данные портала закрыты: их видят только те, у кого есть доступ.'),
-  ft_help: L('Járdem kerek pe? Mektep maslahatshısına jazıń', 'Need help? Contact the school counselor', 'Yordam kerakmi? Maktab maslahatchisiga yozing', 'Нужна помощь? Напишите школьному консультанту'),
+  ft_help: L('Járdem kerek pe? Mektep másláhátshisine jazıń', 'Need help? Contact the school counselor', 'Yordam kerakmi? Maktab maslahatchisiga yozing', 'Нужна помощь? Напишите школьному консультанту'),
   db_new_ann: L('Jańa daǵaza', 'New announcement', 'Yangi e’lon', 'Новое объявление'),
   tk_title: L('Tapsırmalar', 'Tasks', 'Topshiriqlar', 'Поручения'),
   rp_title: L('Esabatlar', 'Reports', 'Hisobotlar', 'Отчёты'),
@@ -49,6 +49,7 @@ const TR = {
   role_teacher: L('muǵallim', 'teacher', 'o‘qituvchi', 'учитель'),
   role_admin: L('administrator', 'admin', 'administrator', 'администратор'),
   role_pending: L('kútilmekte', 'pending', 'kutilmoqda', 'ожидает'),
+  role_dastur: L('dástúr oqıwshısı', 'programme student', 'dastur o‘quvchisi', 'ученик программы'),
   role_blocked: L('bloklanǵan', 'blocked', 'bloklangan', 'заблокирован'),
   days_left: L('{n} kún qaldı', '{n} days left', '{n} kun qoldi', 'осталось дней: {n}'),
   day_left: L('1 kún qaldı', '1 day left', '1 kun qoldi', 'остался 1 день'),
@@ -202,7 +203,7 @@ const TR = {
   pr_wel_p: L('Baslaw ushın úsh ápiwayı qádem:', 'Three quick steps to get started:', 'Boshlash uchun uchta oddiy qadam:', 'Три простых шага для начала:'),
   pr_wel_photo: L('Profilińizge súwret hám maǵlıwmat qosıń', 'Add your photo and details to your profile', 'Profilingizga rasm va ma’lumot qo‘shing', 'Добавьте фото и данные в профиль'),
   pr_wel_record: L('Mektep jazıwıńızdı kóriń: maqsetler, sertifikatlar', 'See your school record: goals, certificates', 'Maktab yozuvingizni ko‘ring: maqsadlar, sertifikatlar', 'Посмотрите свою школьную запись: цели, сертификаты'),
-  pr_wel_counsel: L('Universitet hám kásip boyınsha maslahatshı menen ushırasıwǵa jazılıń', 'Book a meeting with the counselor about universities and careers', 'Universitet va kasb bo‘yicha maslahatchi bilan uchrashuvga yoziling', 'Запишитесь к консультанту: вузы и профессия'),
+  pr_wel_counsel: L('Universitet hám kásip boyınsha másláhátshi menen ushırasıwǵa jazılıń', 'Book a meeting with the counselor about universities and careers', 'Universitet va kasb bo‘yicha maslahatchi bilan uchrashuvga yoziling', 'Запишитесь к консультанту: вузы и профессия'),
   pr_wel_library: L('Kitapxana hám oqıw taymeri', 'Library and study timer', 'Kutubxona va o‘qish taymeri', 'Библиотека и учебный таймер'),
   pr_wel_tg: L('Telegram-dı baylań: xabarlar telefonıńızǵa keledi', 'Connect Telegram: notices come to your phone', 'Telegramni ulang: xabarlar telefoningizga keladi', 'Подключите Telegram: уведомления придут на телефон'),
   pr_wel_class: L('Klassıńız hám oqıwshılar', 'Your class and students', 'Sinfingiz va o‘quvchilar', 'Ваш класс и ученики'),
@@ -375,7 +376,7 @@ const TR = {
   ch_title: L('Chat', 'Chat', 'Chat', 'Чат'),
   lb_title: L('Kitapxana', 'Library', 'Kutubxona', 'Библиотека'),
   py_title: L('Psixolog', 'Psychologist', 'Psixolog', 'Психолог'),
-  cs_title: L('Maslahatshı', 'Counselor', 'Maslahatchi', 'Консультант'),
+  cs_title: L('Másláhátshi', 'Counselor', 'Maslahatchi', 'Консультант'),
   jr_title: L('Jurnal', 'Journal', 'Jurnal', 'Журнал'),   // PIIMA journal copy (sql/86, journal.html)
   cs_title_short: L('Maslahat', 'Counsel', 'Maslahat', 'Консульт.'),
   po_title: L('Portfolio', 'Portfolio', 'Portfolio', 'Портфолио'),
@@ -389,7 +390,14 @@ const TR = {
   spv_title: L('Maǵlıwmatnama', 'Certificates of study and work', 'Ma’lumotnoma', 'Справки'),   // sql/10
   sm_title: L('Saqlaw orınları', 'Storage', 'Saqlash joylari', 'Хранилища'),   // storage dashboard (sql/145)9, spravka.html
   cp_title: L('Basqarıw paneli', 'Control panel', 'Boshqaruv paneli', 'Панель управления'),   // sql/150, control.html
+  mq_title: L('Milliy dástúr', 'Milliy dastur', 'Milliy dastur', 'Milliy dastur'),   // sql/192, milliy.html
+  mq_nav_students: L('Dástúr oqıwshıları', 'Programme students', 'Dastur o‘quvchilari', 'Ученики программы'), mq_nav_apps: L('Dástúr universitetleri', 'Programme universities', 'Dastur universitetlari', 'Вузы программы'), mq_nav_meetings: L('Dástúr ushırasıwları', 'Programme meetings', 'Dastur uchrashuvlari', 'Встречи программы'),
+  mq_nav_progress: L('Dástúrdegi rawajlanıw', 'Programme progress', 'Dasturdagi rivojlanish', 'Прогресс программы'), mq_nav_tasks: L('Dástúr tapsırmaları', 'Programme tasks', 'Dastur vazifalari', 'Задания программы'), mq_nav_news: L('Dástúr daǵazaları', 'Programme announcements', 'Dastur e’lonlari', 'Объявления программы'),
+  mq_nav_report: L('Dástúr esabatı', 'Programme report', 'Dastur hisoboti', 'Отчёт программы'), tk_n_md_sent: L('Tekseriw ushın jańa hújjet', 'A new document to check', 'Tekshirish uchun yangi hujjat', 'Новый документ на проверку'), tk_n_md_join: L('Dástúr oqıwshısı óz betine kirdi', 'A programme student has signed in', 'Dastur o‘quvchisi o‘z sahifasiga kirdi', 'Ученик программы вошёл'), tk_n_md_day: L('Milliy dástúr: eskertiw', 'Milliy dastur: reminder', 'Milliy dastur: eslatma', 'Milliy dastur: напоминание'),
+  mq_nav_rating: L('Dástúr reytingi', 'Programme rating', 'Dastur reytingi', 'Рейтинг программы'),
+  nav_g_md: L('Milliy dástúr', 'Milliy dastur', 'Milliy dastur', 'Milliy dastur'),
   gst_title: L('Basqa mektepler', 'Other schools', 'Boshqa maktablar', 'Другие школы'),   // sql/186, guests.html
+  rvp_title: L('Pikirler', 'Reviews', 'Fikrlar', 'Отзывы'),   // sql/204, reviews.html
   ik_title: L('Qabıllaw arzaları', 'Admission requests', 'Qabul arizalari', 'Заявки на приём'),   // sql/146, admission.html
   or_title: L('Buyrıqlar', 'Orders', 'Buyruqlar', 'Приказы'),   // sql/103, orders.html
   ix_title: L('Kelgen xatlar', 'Incoming letters', 'Kiruvchi xatlar', 'Входящие письма'),   // sql/179, inbox.html
@@ -407,9 +415,9 @@ const TR = {
   tk_n_library_declined: L('Kitap sorawı qabıl etilmedi', 'Book request declined', 'Kitob so‘rovi rad etildi', 'Заявка на книгу отклонена'),
   tk_n_library_request: L('Kitapxanaǵa jańa soraw', 'New library request', 'Kutubxonaga yangi so‘rov', 'Новая заявка в библиотеку'),
   tk_n_psy_booked: L('Psixologqa jańa jazılıw', 'New booking with the psychologist', 'Psixologga yangi yozilish', 'Новая запись к психологу'),
-  tk_n_cs_booked: L('Maslahatshıǵa jańa jazılıw', 'New booking with the counselor', 'Maslahatchiga yangi yozilish', 'Новая запись к консультанту'),
-  tk_n_cs_cancelled: L('Maslahatshı menen ushırasıw biykarlandı', 'A meeting with the counselor was cancelled', 'Maslahatchi bilan uchrashuv bekor qilindi', 'Встреча с консультантом отменена'),
-  tk_n_cs_steps: L('Maslahatshı keyingi qádemlerdi jazdı', 'The counselor wrote your next steps', 'Maslahatchi keyingi qadamlarni yozdi', 'Консультант написал следующие шаги'),
+  tk_n_cs_booked: L('Másláhátshige jańa jazılıw', 'New booking with the counselor', 'Maslahatchiga yangi yozilish', 'Новая запись к консультанту'),
+  tk_n_cs_cancelled: L('Másláhátshi menen ushırasıw biykarlandı', 'A meeting with the counselor was cancelled', 'Maslahatchi bilan uchrashuv bekor qilindi', 'Встреча с консультантом отменена'),
+  tk_n_cs_steps: L('Másláhátshi keyingi qádemlerdi jazdı', 'The counselor wrote your next steps', 'Maslahatchi keyingi qadamlarni yozdi', 'Консультант написал следующие шаги'),
   tk_n_psy_cancelled: L('Psixolog penen ushırasıw biykarlandı', 'A talk with the psychologist was cancelled', 'Psixolog bilan uchrashuv bekor qilindi', 'Встреча с психологом отменена'),
   tk_n_psy_question: L('Psixologqa jańa soraw', 'New question for the psychologist', 'Psixologga yangi savol', 'Новый вопрос психологу'),
   tk_n_psy_answer: L('Psixolog sorawıńızǵa juwap berdi', 'The psychologist answered your question', 'Psixolog savolingizga javob berdi', 'Психолог ответил на ваш вопрос'),
@@ -978,10 +986,10 @@ const TR = {
   db_link_open: L('Akkauntlardı baylanıstırıw', 'Link accounts', 'Akkauntlarni bog‘lash', 'Связать аккаунты'),
   db_my_school: L('Meniń mektebim', 'My school', 'Mening maktabim', 'Моя школа'),
   db_tests: L('Testke tayarlanıw', 'Practise for tests', 'Testga tayyorlanish', 'Готовиться к тестам'),
-  db_counsel: L('Maslahatshıǵa jazılıw', 'Book the counselor', 'Maslahatchiga yozilish', 'Записаться к консультанту'),
+  db_counsel: L('Másláhátshige jazılıw', 'Book the counselor', 'Maslahatchiga yozilish', 'Записаться к консультанту'),
   db_dtm: L('Meniń DTM ballım', 'My DTM points', 'Mening DTM ballarim', 'Мои баллы DTM'),
   db_dtm_p: L('Sertifikatlarıń 189 baldan neshewin beredi hám neshe bal jetispeydi', 'How many of the 189 points your certificates give, and what is missing', 'Sertifikatlaring 189 balldan nechtasini beradi va qancha yetishmaydi', 'Сколько из 189 баллов дают твои сертификаты и сколько не хватает'),
-  db_not_linked: L('Akkauntıńız ele mektep jazbańızǵa baylanıspaǵan. Mektep maslahatshısına aytıń — baylanısqannan keyin bul jerde klassıńızdı, nátiyjelerińizdi hám sertifikatlarıńızdı kóresiz.', 'Your account is not linked to your school record yet. Ask the school counselor — once it is linked, you will see your class, results and certificates here.', 'Akkauntingiz hali maktab yozuvingizga bog‘lanmagan. Maktab maslahatchisiga ayting — bog‘langandan keyin bu yerda sinfingiz, natijalaringiz va sertifikatlaringizni ko‘rasiz.', 'Ваш аккаунт ещё не связан со школьной записью. Обратитесь к школьному консультанту — после этого здесь появятся ваш класс, результаты и сертификаты.'),
+  db_not_linked: L('Akkauntıńız ele mektep jazbańızǵa baylanıspaǵan. Mektep másláhátshisine aytıń — baylanısqannan keyin bul jerde klassıńızdı, nátiyjelerińizdi hám sertifikatlarıńızdı kóresiz.', 'Your account is not linked to your school record yet. Ask the school counselor — once it is linked, you will see your class, results and certificates here.', 'Akkauntingiz hali maktab yozuvingizga bog‘lanmagan. Maktab maslahatchisiga ayting — bog‘langandan keyin bu yerda sinfingiz, natijalaringiz va sertifikatlaringizni ko‘rasiz.', 'Ваш аккаунт ещё не связан со школьной записью. Обратитесь к школьному консультанту — после этого здесь появятся ваш класс, результаты и сертификаты.'),
   db_next_expiry: L('Keyingi múddet pitiwi: {s} — {d}', 'Next to expire: {s} — {d}', 'Keyingi muddat tugashi: {s} — {d}', 'Следующий истекает: {s} — {d}'),
   sp_cert_soon: L('múddeti tez pitedi', 'expires soon', 'muddati tez tugaydi', 'скоро истекает'),
   tomorrow_l: L('erteń', 'tomorrow', 'ertaga', 'завтра'),

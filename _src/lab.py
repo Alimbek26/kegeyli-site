@@ -24,7 +24,7 @@ T = {
            "Что есть в нашей лаборатории: наборы Arduino, датчики и другое оборудование — с фото, составом и инструкциями."),
  "eq_b": L("Úskenelerdi kóriw", "See the equipment", "Jihozlarni ko‘rish", "Смотреть оборудование"),
  "teach_h": L("Muǵallimlerge", "For teachers", "O‘qituvchilarga", "Учителям"),
- "teach_p": L("Simulyatordı sabaqta proektorda kórsetiń: «Tayarlaw» túymeleri tájiriybeni bir basıwda dúzedi. Qanday simulyator kerek ekenin mektep maslahatshısına aytıń — qosamız.",
+ "teach_p": L("Simulyatordı sabaqta proektorda kórsetiń: «Tayarlaw» túymeleri tájiriybeni bir basıwda dúzedi. Qanday simulyator kerek ekenin mektep másláhátshisine aytıń — qosamız.",
               "Show a simulator on the projector in class: the “Set up” buttons prepare an experiment in one click. Tell the school counsellor which simulator you need and we’ll add it.",
               "Simulyatorni darsda proyektorda ko‘rsating: «Tayyorlash» tugmalari tajribani bir bosishda tayyorlaydi. Qanday simulyator kerakligini maktab maslahatchisiga ayting — qo‘shamiz.",
               "Показывайте симулятор на проекторе: кнопки «Подготовить» настраивают опыт в один клик. Скажите школьному консультанту, какой симулятор нужен, — добавим."),

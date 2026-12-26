@@ -19,7 +19,7 @@ DESC = L("Oqıwshılar hám ata-analar ushın qollanbalar: oqıw usılları, imt
          "Пособия для учеников и родителей: навыки учёбы, экзамены, поступление, учёба за рубежом, профессии, наука и другое.")
 
 T = {
- "lead": L("Muǵallimlerimiz hám mektep máslahátshisi tayarlaǵan ámeliy qollanbalar. Hár bir maqala tekserilip barıp jarıyalanadı.",
+ "lead": L("Muǵallimlerimiz hám mektep másláhátshisi tayarlaǵan ámeliy qollanbalar. Hár bir maqala tekserilip barıp jarıyalanadı.",
            "Practical guides written by our teachers and the school counsellor. Every article is checked before it is published.",
            "O‘qituvchilarimiz va maktab maslahatchisi tayyorlagan amaliy qo‘llanmalar. Har bir maqola tekshirilib, so‘ng chop etiladi.",
            "Практические пособия от наших учителей и школьного консультанта. Каждая статья проверяется перед публикацией."),
@@ -65,7 +65,7 @@ T = {
  "related": L("Usı temadan taǵı", "More on this topic", "Shu mavzudan yana", "Ещё по этой теме"),
  "other_cats": L("Basqa temalar", "Other topics", "Boshqa mavzular", "Другие темы"),
  "write_h": L("Muǵallimlerge: óz tájiriybeńiz benen bólisiń", "Teachers: share what you know", "O‘qituvchilarga: tajribangiz bilan bo‘lishing", "Учителям: поделитесь опытом"),
- "write_p": L("Mektep portalında «Maqalalar» bóliminde jazıń. Mektep máslahátshisi tekserip, usı jerde jarıyalaydı.",
+ "write_p": L("Mektep portalında «Maqalalar» bóliminde jazıń. Mektep másláhátshisi tekserip, usı jerde jarıyalaydı.",
               "Write in “Articles” in the school portal. The school counsellor checks it and publishes it here.",
               "Maktab portalida «Maqolalar» bo‘limida yozing. Maktab maslahatchisi tekshirib, shu yerda chop etadi.",
               "Напишите статью в разделе «Статьи» школьного портала. Школьный консультант проверит и опубликует её здесь."),

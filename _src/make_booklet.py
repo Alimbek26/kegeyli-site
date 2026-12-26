@@ -41,7 +41,7 @@ W = {
  "next": ("Mektepten keyin", "After school", "Maktabdan keyin", "После школы"),
  "next_p": ("{k} túrli universitet hám institutqa pitkeriwshilerimiz kirdi. Eń kóp tańlanǵanları:", "Our graduates have entered {k} different universities and institutes. The most popular:", "Bitiruvchilarimiz {k} xil universitet va institutga kirgan. Eng ko‘p tanlanganlari:", "Наши выпускники поступили в {k} разных университетов и институтов. Чаще всего выбирают:"),
  "fld": ("Tańlaǵan baǵdarları", "Fields they chose", "Tanlagan yo‘nalishlari", "Выбранные направления"),
- "couns": ("Mektep máslahátshisi universitet tańlawda, IELTS hám SAT ta, shet elge arza beriwde járdem beredi.", "The school counsellor helps students choose a university, prepare for IELTS and SAT, and apply abroad.", "Maktab maslahatchisi universitet tanlashda, IELTS va SATda, chet elga ariza berishda yordam beradi.", "Школьный консультант помогает выбрать университет, подготовиться к IELTS и SAT и подать заявку за рубеж."),
+ "couns": ("Mektep másláhátshisi universitet tańlawda, IELTS hám SAT ta, shet elge arza beriwde járdem beredi.", "The school counsellor helps students choose a university, prepare for IELTS and SAT, and apply abroad.", "Maktab maslahatchisi universitet tanlashda, IELTS va SATda, chet elga ariza berishda yordam beradi.", "Школьный консультант помогает выбрать университет, подготовиться к IELTS и SAT и подать заявку за рубеж."),
  "life": ("Klublar hám mektep turmısı", "Clubs and school life", "To‘garaklar va maktab hayoti", "Клубы и школьная жизнь"),
  "part": ("Hámkarlarımız", "Our partners", "Hamkorlarimiz", "Наши партнёры"),
  "adm": ("Qabıllaw 2027", "Admission 2027", "Qabul 2027", "Приём 2027"),

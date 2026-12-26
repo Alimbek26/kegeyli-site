@@ -291,5 +291,8 @@ $P -d kq_par -At -f "$HERE/rls/155-mfa-remind.sql" 2>&1 | grep -E "PASS|FAIL|ERR
 # 156 (history of the control panel lights) needs 153
 for i in 1 2; do $P -d kq_par -f "$SQL/156-control-history.sql" >/dev/null || { echo "FAILED in 156-control-history.sql (run $i)"; exit 1; }; done
 $P -d kq_par -At -f "$HERE/rls/156-control-history.sql" 2>&1 | grep -E "PASS|FAIL|ERROR" | sed "s/^.*\(PASS\|FAIL\|ERROR\)/\1/"
+# 202 (automatic website posts) needs 153
+for i in 1 2; do $P -d kq_par -f "$SQL/202-auto-posts.sql" >/dev/null || { echo "FAILED in 202-auto-posts.sql (run $i)"; exit 1; }; done
+$P -d kq_par -At -f "$HERE/rls/202-auto-posts.sql" 2>&1 | grep -E "PASS|FAIL|ERROR" | sed "s/^.*\(PASS\|FAIL\|ERROR\)/\1/"
 # Pages: 4 languages, phone and desktop width, admin and teacher (needs Playwright + Chrome)
 python3 "$HERE/ui/check_pages.py" /tmp/kq-shots

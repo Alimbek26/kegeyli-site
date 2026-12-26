@@ -79,10 +79,18 @@ RPC = r"""
     cp_mfa_remind: () => { const n = C.reminded ? 0 : 1; C.reminded = (C.reminded || 0) + 1; return { sent: n, waiting: 1 - n }; },
     cp_alerts_set: (a) => (C.alerts = [a.p_tile, a.p_on], Object.assign({}, C.me.alerts, { [a.p_tile]: a.p_on })),
     cp_backup_log_list: () => [{ at: iso(HR), by_name: 'Mısal Admin', action: 'download', file: 'db-backups/kegeyli-portal-2026-12-20.dump' }],
+    auto_post_home: () => window.__NOAUTO ? { __error: { message: 'Could not find the function public.auto_post_home in the schema cache', code: 'PGRST202' } } : { now: C.auto || [{ k: 'teacher_bday', w: 'misal-eki', on: false }], log: [{ k: 'teacher_bday', w: 'misal-eki', on: false, at: iso(HR), by: 'Mısal <b>Admin</b>' }] },
+    auto_cert_next: () => window.__NOCERT ? { __error: { message: 'Could not find the function public.auto_cert_next in the schema cache', code: 'PGRST202' } } : {
+        opts: C.copts || { intl_on: true, nat_on: true, teachers: true, sat_min: 0, ielts_min: 0, nat: 'A', upto: '2026-12-28' }, day: '2027-01-04',
+        rows: [{ w: 'c11', n: 'Oqıwshı <b>Bir', c: '10-A', k: 'sat', s: 'SAT', y: 'Digital SAT', l: null, r: '1300', t: ['misal-bir', 'misal-eki'] }, { w: 'c12', n: 'Oqıwshı Eki', c: '9-B', k: 'nat', s: 'Matematika', y: 'x', l: 'A+', r: '71.2', t: [] }]
+          .map(x => ({ ...x, on: !(C.auto || []).some(y => y.k === 'cert' && y.w === x.w && !y.on) })),
+        done: [{ id: 7, d: '2026-12-28', n: 'Oqıwshı Úsh', c: '11-A', k: 'ielts', s: 'Ingliz tili', y: 'IELTS', l: 'C1', r: '7.0', t: ['misal-bir'], on: C.shown !== false }] },
+    auto_cert_opts_set: (a) => (C.copts = a.p_opts, null), auto_cert_show: (a) => (C.showid = a.p_id, C.shown = a.p_on, null),
+    auto_post_set: (a) => { C.autoset = (C.autoset || []).concat([[a.p_kind, a.p_who, a.p_on]]); C.auto = (C.auto || [{ k: 'teacher_bday', w: 'misal-eki', on: false }]).filter(x => x.w !== a.p_who).concat([{ k: a.p_kind, w: a.p_who, on: a.p_on }]); return null; },
     sd_home: () => ({ now: iso(0), limits: {}, latest: {}, history: [] }),
     sd_cleanup_info: () => [],
   };
-  C.me = window.__ME === null ? null : Object.assign({ tools: ['storage', 'jobs', 'backups', 'errors', 'notices', 'changes', 'alerts', 'team'], mfa_required: false, aal: 'aal2', tg: true, tg_step: false,
+  C.me = window.__ME === null ? null : Object.assign({ tools: ['storage', 'jobs', 'backups', 'errors', 'notices', 'changes', 'alerts', 'team', 'auto'], mfa_required: false, aal: 'aal2', tg: true, tg_step: false,
     alerts: { site: true, backup: true, storage: true, oracle: true, jobs: true, telegram: true, journal: false } }, window.__ME || {});
   const home = F.cp_home; F.cp_home = (a) => { const r = home(a); if (r && !r.__error && C.me) r.me = C.me; return r; };
   window.__RPCFN = Object.fromEntries(Object.entries(F).map(([k, f]) => [k, (a) => { C.sent.push(k); return f(a || {}); }]));
@@ -97,9 +105,17 @@ SITE = f'http://127.0.0.1:{srv.server_address[1]}/'
 CALLS, FNSTATUS, DL = [], [200], []
 CAL = json.dumps({'cal': {'breaks': [['winter', '2026-12-21', '2027-01-17', ['Q', 'W', 'Q', 'З']]]}})
 
+def _md(n):
+    import datetime
+    return ((datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(hours=5)).date() + datetime.timedelta(n)).strftime('%m-%d')
+_P = lambda s, n, md, ph=0: {'s': s, 'n': n, 'j': ['a', 'b', 'c', 'd'], 'ph': ph, 'md': md, **({'t': ['Qutlı ' + n, 'Happy ' + n, 'Uz ' + n, 'Ru ' + n], 'x': ['<b>Bir:</b> x<br>y\n\n<img src=x onerror="window.__HACK=1">'] * 4} if md else {})}
+AUTO = {'made': '2026-12-26', 'people': [_P('misal-bir', 'Bir Mısal', _md(200)), _P('misal-eki', 'Eki Mısal', _md(5)), _P('misal-ush', 'Úsh Mısal', None), _P('misal-tort', 'Tórt Mısal', _md(0))],
+        'posts': [{'d': '2027-01-12', 's': 'misal-bir', 'u': 'javascript:alert(1)'}, {'d': '2027-01-10', 's': 'misal-eki', 'u': '/news/x/'}], 'rules': []}
+
 def open_page(br, lang='en', role='admin', width=1280, scheme='light', mode='', due='2026-12-19', page='control.html', me='{}'):
     ctx = br.new_context(viewport={'width': width, 'height': 900}, color_scheme=scheme, service_workers='block')
     ctx.route('**/supabase-js*', lambda r: r.fulfill(body=FAKE, content_type='text/javascript'))
+    ctx.route('**/data/auto-posts.json*', lambda r: r.fulfill(body=json.dumps(AUTO), content_type='application/json'))
     ctx.route('**/data/timetable.json*', lambda r: r.fulfill(body=CAL, content_type='application/json'))
     def fn(r):
         if r.request.method == 'OPTIONS': return r.fulfill(status=200, headers={'access-control-allow-origin': '*', 'access-control-allow-headers': '*'})
@@ -148,7 +164,7 @@ with sync_playwright() as pw:
     nav = p.evaluate("[...document.querySelectorAll('#nav > a')].map(a => a.getAttribute('href'))")
     ok('control.html' in nav and 'storage.html' not in nav, 'menu: Control panel is there, Storage is a tab of it')
     tabs = p.eval_on_selector_all('[data-tab]', 'els => els.map(e => e.dataset.tab)')
-    ok(tabs == ['overview', 'storage', 'jobs', 'backups', 'errors', 'notices', 'changes', 'team', 'security'], f'nine tabs for a full admin {tabs}')
+    ok(tabs == ['overview', 'storage', 'jobs', 'auto', 'backups', 'errors', 'notices', 'changes', 'team', 'security'], f'ten tabs for a full admin {tabs}')
     ok(p.inner_text('[data-tab="overview"] .cpn-badge') == '4' and p.inner_text('[data-tab="jobs"] .cpn-badge') == '1', 'tab badges: problems on the overview, late jobs')
     ok(p.locator('.cpn-alerts [data-al]').count() == 7 and not p.is_checked('[data-al="journal"]') and p.is_checked('[data-al="site"]'), 'Telegram alerts: seven switches, journal off')
     p.click('.cpn-alerts [data-al="journal"]'); p.wait_for_timeout(200)
@@ -225,7 +241,7 @@ with sync_playwright() as pw:
     p.click('[data-id="a2"] label:has([data-tool="jobs"])'); p.wait_for_timeout(250)
     ok(p.evaluate('window.__CP.team')[-1] == ['a2', ['storage', 'jobs', 'errors']], 'ticking a tool saves the new list')
     p.click('[data-id="a3"] .cpn-all'); p.wait_for_timeout(250)
-    ok(p.evaluate('window.__CP.team')[-1][0] == 'a3' and len(p.evaluate('window.__CP.team')[-1][1]) == 8 and p.is_visible('[data-id="a3"] .cpn-tools'), '"Every tool" off shows the list and saves it')
+    ok(p.evaluate('window.__CP.team')[-1][0] == 'a3' and len(p.evaluate('window.__CP.team')[-1][1]) == 9 and p.is_visible('[data-id="a3"] .cpn-tools'), '"Every tool" off shows the list and saves it')
     ok(p.locator('[data-id="a2"] [data-reset]').count() == 0, 'no Reset code for someone without a code')
     ok('No second step' in p.inner_text('[data-id="a2"]') and 'Telegram' in p.inner_text('[data-id="a3"]'), 'team cards show code app / Telegram / neither')
     p.click('[data-id="a3"] [data-reset]'); p.wait_for_timeout(150); p.click('dialog.ask button[value="1"]'); p.wait_for_timeout(250)
@@ -250,6 +266,50 @@ with sync_playwright() as pw:
     ok(p.evaluate('window.__CP.mfa') is True, 'the rule is switched on')
     p.screenshot(path=f'{OUT}/en-1280-security.png', full_page=True)
     ok(not errs, f'no page errors in the tools {errs}'); ctx.close()
+
+    # Automatic posts (sql/202, control-auto.js)
+    ctx, p, errs = open_page(br, page='control.html#auto'); p.wait_for_timeout(300)
+    names = p.eval_on_selector_all('[data-kind="teacher_bday"] .cpa-row', 'els => els.map(e => e.dataset.s)')
+    ok(names == ['misal-tort', 'misal-eki', 'misal-bir', 'misal-ush'], f'auto: next birthday first, no date last {names}')
+    ok(p.locator('[data-kind="teacher_bday"] .cpa-row input:checked').count() == 2 and p.locator('[data-s="misal-ush"] input:disabled').count() == 1 and 'cpa-off' in p.get_attribute('[data-s="misal-eki"]', 'class'), 'auto: on by default, one off, no date = no switch')
+    p.click('[data-s="misal-bir"] .cpn-sw'); p.wait_for_timeout(300)
+    ok(p.evaluate('window.__CP.autoset') == [['teacher_bday', 'misal-bir', False]] and not p.is_checked('[data-s="misal-bir"] input'), 'auto: one teacher switched off')
+    p.click('[data-s="misal-bir"] .cpn-sw'); p.wait_for_timeout(300)
+    ok(p.evaluate('window.__CP.autoset.length') == 2 and p.is_checked('[data-s="misal-bir"] input'), 'auto: and on again')
+    p.click('[data-s="misal-tort"] .cpn-sw'); p.wait_for_timeout(300)
+    ok('from next year' in p.inner_text('body'), 'auto: a change on the birthday itself is explained')
+    p.click('[data-f="off"]'); ok(p.locator('[data-kind="teacher_bday"] .cpa-row').count() == 2, 'auto: filter "Switched off"')
+    p.click('[data-f="miss"]'); ok(p.locator('[data-kind="teacher_bday"] .cpa-row').count() == 4, 'auto: filter "Something missing"')
+    p.click('[data-f="all"]'); p.fill('#cpaQ', 'eki'); ok(p.locator('[data-kind="teacher_bday"] .cpa-row').count() == 1, 'auto: search'); p.fill('#cpaQ', '')
+    p.click('[data-see="misal-eki"]'); p.wait_for_timeout(150)
+    ok('Happy Eki' in p.inner_text('#cpaDlg') and p.locator('#cpaDlg p b').count() == 1 and p.locator('#cpaDlg p img').count() == 0 and not p.evaluate('window.__HACK'), 'auto: preview, only bold and line breaks')
+    p.click('#cpaDlg [data-li="0"]'); ok('Qutlı Eki' in p.inner_text('#cpaDlg'), 'auto: preview in another language'); p.click('#cpaDlg [data-x]')
+    hrefs = p.eval_on_selector_all('#cpPane .cpn-log a', 'els => els.map(e => e.getAttribute("href"))')
+    ok(hrefs == ['/news/', '/news/x/'] and 'Admin</b>' in p.inner_text('#cpPane'), 'auto: posts made and who changed what, nothing from outside is HTML')
+    p.click('[data-kind="teacher_bday"] .cpa-head .cpn-sw'); p.wait_for_timeout(300)
+    ok(p.evaluate('window.__CP.autoset.at(-1)') == ['teacher_bday', '', False] and p.locator('[data-kind="teacher_bday"] .cpa-dim').count() == 1, 'auto: the whole kind switched off')
+    p.click('[data-tab="jobs"]'); p.wait_for_timeout(300); n = p.evaluate('window.__CP.autoset.length')
+    ok(p.evaluate("document.getElementById('cpPane').onchange === null") and n == 4 and not errs, f'auto: other tabs are not touched {errs}'); ctx.close()
+    # Certificate posts (sql/203)
+    ctx, p, errs = open_page(br, page='control.html#auto'); p.wait_for_timeout(300); K = '[data-kind="cert"] '
+    ok(p.locator(K + '.cpa-cert').count() == 3 and '1300' in p.inner_text(K) and '<b>Bir' in p.inner_text(K), 'cert: next post and results already posted')
+    p.click(K + 'label:has([data-w="c12"])'); p.wait_for_timeout(300)
+    ok(p.evaluate('window.__CP.autoset.at(-1)') == ['cert', 'c12', False] and not p.is_checked(K + '[data-w="c12"]'), 'cert: one student switched off')
+    p.select_option(K + '[data-o="sat_min"]', '1300'); p.wait_for_timeout(300)
+    ok(p.evaluate('window.__CP.copts.sat_min') == 1300 and p.input_value(K + '[data-o="sat_min"]') == '1300', 'cert: lowest SAT score')
+    p.select_option(K + '[data-o="nat"]', 'A+'); p.wait_for_timeout(300); p.click(K + 'label:has([data-o="teachers"])'); p.wait_for_timeout(300)
+    ok(p.evaluate('[window.__CP.copts.nat, window.__CP.copts.teachers, window.__CP.copts.sat_min]') == ['A+', False, 1300], 'cert: level and teachers, other rules kept')
+    p.click(K + 'label:has([data-o="nat_on"])'); p.wait_for_timeout(300)
+    ok(p.evaluate('window.__CP.copts.nat_on') is False and p.locator(K + '[data-o="nat"]').count() == 0, 'cert: national certificates off')
+    p.click(K + 'summary'); p.click(K + 'label:has([data-done="7"])'); p.wait_for_timeout(300)
+    ok(p.evaluate('[window.__CP.showid, window.__CP.shown]') == [7, False] and p.locator(K + 'details[open]').count() == 1, 'cert: a result taken out of a made post, the list stays open')
+    p.click(K + '.cpa-head .cpn-sw'); p.wait_for_timeout(300)
+    ok(p.evaluate('window.__CP.autoset.at(-1)') == ['cert', '', False] and not errs, f'cert: all certificate posts off {errs}')
+    p.evaluate("window.__NOCERT = 1; CAU.tab(document.getElementById('cpPane'))"); p.wait_for_timeout(300)
+    ok(p.locator(K).count() == 0 and p.locator('[data-kind="teacher_bday"]').count() == 1, 'cert: without sql/203 the birthday card still works'); ctx.close()
+    ctx, p, errs = open_page(br, page='control.html#auto', mode='')
+    p.evaluate("window.__NOAUTO = 1; CAU.tab(document.getElementById('cpPane'))"); p.wait_for_timeout(300)
+    ok('202-auto-posts.sql' in p.inner_text('#cpPane'), 'auto: without sql/202 the tab says which file to run'); ctx.close()
 
     # a restricted admin: only his tools; an alert link opens the tile
     ctx, p, errs = open_page(br, me='{tools: ["storage", "errors"]}', page='control.html#cp-oracle')
@@ -302,7 +362,7 @@ with sync_playwright() as pw:
             raw = [k for k in ['cp_', 'undefined', 'NaN', '{'] if k in p.inner_text('#view')]
             ok(not wide and not raw and not errs, f'{lang} {w}px {scheme}: fits, no raw keys {raw} {errs}')
             p.screenshot(path=f'{OUT}/{lang}-{w}-{scheme}.png', full_page=True)
-            for tb in ['jobs', 'backups', 'errors', 'notices', 'changes', 'team', 'security']:
+            for tb in ['jobs', 'backups', 'errors', 'notices', 'changes', 'team', 'security', 'auto']:
                 p.click(f'[data-tab="{tb}"]'); p.wait_for_timeout(350)
                 p.evaluate("document.querySelectorAll('#cpPane details').forEach(d => d.open = true)")
                 wide = p.evaluate("document.documentElement.scrollWidth > innerWidth + 1")

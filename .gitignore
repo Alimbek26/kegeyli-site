@@ -33,3 +33,8 @@ _src/portal_import/out/
 /portal/absence-desk.html
 !/CHANGELOG.md
 !/CLAUDE.md
+/photos/news/auto/
+/photos/news/cards/news-auto-*
+/portal/data/auto-posts.json
+/portal/data/auto/
+/portal/data/auto-certs.json

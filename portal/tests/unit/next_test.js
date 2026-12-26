@@ -1,0 +1,37 @@
+// Rules of "Keyingi qádem" (portal/next-core.js). Run: node portal/tests/unit/next_test.js   (invented records only)
+const N = require('../../next-core.js'), DTM = require('../../dtm-core.js'), assert = require('assert');
+const today = '2026-12-26', ok = (c, w) => { assert.ok(c, w); console.log('PASS', w); };
+const c = (col, result, level, to) => ({ col, subject: '', scope: 'national', type: 'x', level, result, valid_to: to });
+const plan = { block1: 'ma', block2: 'fiz', native: 'kaa' }, calc = (certs) => DTM.calc({ plan, certs }, '2027-07-01', plan);
+const run = (certs, x = {}) => N.build({ today, saved: true, r: calc(certs), target: 150, certs, tracks: [], groups: [], mine: [], trend: [], ...x });
+let o = run({});
+ok(o.tasks.length === 3 && o.pct === 0 && o.tasks[0].col === 'ma', 'no certificates: the subject with the most points is first');
+ok(o.tasks[0].gain === 104, 'a subject that is block and compulsory is one task with both gains');
+o = run({ ma: [c('ma', '70', 'A+', '2028-01-01')], fiz: [c('fiz', '56', 'B', '2028-01-01')] }, { trend: [{ subject: 'Tarix', now: 7, before: 8.6, d: -1.6 }, { subject: 'Kimyo', now: 9.4, before: 8.1, d: 1.3 }] });
+ok(o.tasks.some(t => t.kind === 'drop' && t.subject === 'Tarix') && o.good[0].subject === 'Kimyo', 'a falling subject is a task, a rising one is praise');
+ok(o.pct === 100 && o.tasks[0].kind === 'drop', 'past the goal: never over 100 %, and the falling grade comes before more certificates');
+let f = { fiz: [c('fiz', '56', 'B', '2028-01-01')] }; ok(run(f).pct === Math.floor(calc(f).sure / 150 * 100), 'share of the goal = the points of the DTM tab');
+o = run({}, { tracks: [{ subject: 'kaa', status: 'registered', exam_date: '2027-01-04' }, { subject: 'tar', status: 'registered', exam_date: '2026-12-10' }] });
+ok(o.tasks[0].kind === 'exam' && o.tasks[0].n === 9 && o.tasks.some(t => t.kind === 'result'), 'a close exam comes first, a past one asks for the result');
+ok(!o.tasks.concat(o.later).some(t => t.cert && t.col === 'kaa'), 'no second task for a subject with a booked exam');
+o = run({ en: [c('en', '6.5', 'B2', '2027-02-01')] }); ok(o.tasks[0].kind === 'ends' && o.tasks[0].col === 'en', 'a certificate that runs out soon comes first');
+o = run({ fiz: [c('fiz', '56', 'B', '2026-12-06')] }); ok(o.tasks.concat(o.later).some(t => t.kind === 'expired' && t.date === '2026-12-06'), 'an expired certificate is named');
+o = N.build({ today, saved: false, r: null, target: 150, certs: {}, tracks: [], groups: [], mine: [], trend: [] });
+ok(o.pct === null && o.tasks[0].kind === 'field' && o.tasks[1].kind === 'talk' && o.tasks.length === 2, 'without a field: choose one, then talk to the counsellor');
+const g = (s, d, ten) => ({ subject: s, date: d, ten });
+let t = N.trend([g('A', '2026-10-01', 9), g('A', '2026-10-05', 9), g('A', '2026-10-09', 9), g('A', '2026-12-10', 7), g('A', '2026-12-12', 7), g('A', '2026-12-18', 7), g('B', '2026-12-18', 3)]);
+ok(t.length === 1 && t[0].now === 7 && t[0].before === 9, 'a trend needs three grades, counted back from the newest grade');
+ok(N.applyDate('2027-07-01', 9) === '2029-07-01' && N.applyDate('2027-07-01', 11) === '2027-07-01', 'grade 9 applies two years later');
+const full = Object.fromEntries(['ma', 'fiz', 'kaa', 'tar'].map(k => [k, [c(k, '70', 'A+', '2028-01-01')]]));
+o = run(full); ok(o.pct === 100 && o.tasks.length === 1 && o.tasks[0].kind === 'talk', 'everything done: only the talk is left');
+// the student's universities (sql/195)
+const U = (id, x) => ({ id, name: 'Test University ' + id, deadline: null, sent: false, ielts: null, sat: null, ...x }), kinds = (x) => x.tasks.map(k => k.kind + (k.test || ''));
+o = run({}, { grade: 10, unis: [U(1, { ielts: 6.5 }), U(2, { ielts: 7, sat: 1400 })], scores: { ielts: 6, sat: null } });
+ok(o.tasks[0].kind === 'lift' && o.tasks[0].need === 7 && o.tasks[0].uni === 'Test University 2' && kinds(o).includes('takesat'), 'the highest score any university needs; no SAT yet = take it');
+ok(!kinds(run({}, { grade: 10, unis: [U(1, { ielts: 6.5 }), U(2)], scores: { ielts: 6.5 } })).some(k => /take|lift/.test(k)), 'score reached or no goal known: no task about it');
+o = run({}, { grade: 11, unis: [U(1, { deadline: '2027-01-05', sat: 1500 }), U(2, { deadline: '2027-01-20' }), U(3, { deadline: '2027-01-08', sent: true, ielts: 9 })], scores: { sat: 1300 } });
+ok(o.tasks[0].kind === 'apply' && o.tasks[0].n === 10 && o.tasks.filter(k => k.kind === 'apply').length === 2 && !kinds(o).some(k => /take|lift/.test(k)), 'grade 11: the nearest deadline first; no new exam 10 days before it, nothing about a sent application');
+ok(!kinds(run({}, { grade: 10, unis: [U(1, { deadline: '2027-01-05' })] })).includes('apply'), 'grade 10: this year\'s deadline is not theirs');
+o = run({}, { grade: 10, unis: [U(1, { ielts: 7 })], scores: {}, tracks: [{ subject: 'ielts', status: 'registered', exam_date: '2027-01-10' }] }); ok(o.tasks[0].kind === 'exam' && !kinds(o).includes('takeielts'), 'IELTS already booked: only the exam');
+ok(N.build({ today, saved: false, r: null, target: 150, grade: 10, unis: [U(1, { ielts: 7 })], scores: {} }).tasks[0].kind === 'take', 'aiming abroad without a DTM field: IELTS before choosing a field');
+console.log('all good');

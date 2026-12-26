@@ -46,11 +46,15 @@ import monitor as MON
 import hours as HRS
 import classpg as KG
 import whatsnew as WN
-import greview as GRV
+import reviews as RVW
 import curriculum as CUR
 import projects as PRJ
 import ogcards as OGC
 import homebday as HBD
+import homewx as HWX
+import weather as WTH
+import websites as WBS
+import resources as RSRC
 import newyear as NYR
 import studentbday as SBD
 import privacy_note as PRIV
@@ -148,7 +152,7 @@ import admwhy as AWY
 import ielts as IE
 import abroad as AB
 import hungary as HU
-PAGES = ["", "about/", "contact/", "announcements/", "news/", "admission/", "teachers/", "leadership/", "timetable/", "study/", "graduates/", "achievements/", "achievements/olympiads/", "achievements/certificates/", "achievements/national/", "achievements/offers/", "achievements/programmes/", "achievements/sat/", "achievements/ielts/", "abroad/", "abroad/plan/", "abroad/applications/", "abroad/scholarships/", "abroad/countries/", "abroad/calendar/", "abroad/checklist/", "abroad/calculator/", "abroad/gpa/", "partners/", "abroad/sat/", "abroad/essay/", "abroad/top10/", "abroad/commonapp/", "abroad/ucas/", HU.SUB, "ielts/", "parents/", PPS.SUB, "canteen/", "canteen/not-allowed/", "documents/"] + RS.SUBS + ["teachers/class-teachers/", "teachers/by-class/", SEM.SUB, TEAM.SUB, MON.SUB, HRS.SUB, CAL.SUB, GAL.SUB, INTL.SUB, SUP.SUB, CSL.SUB, CUA.SUB, CRS.SUB, CRS.LSUB, CRS.SOP.SUB, CRS.CQ.SUB_TEST, POL.SUB, CLB.SUB, CLB.JSUB, HIS.SUB, CG.SUB, CIS.SUB, CC.SUB, CV.SUB, LTV.SUB, PTV.SUB, ODV.SUB, SVF.SUB, ABS.SUB, JOBS.SUB, ALU.SUB, DON.SUB, LG.SUB, WN.SUB, CRD.SUB, CUR.SUB, DTM.SUB, EVT.SUB, BLG.SUB, BLG.ABOUT_SUB, ART.SUB, FRM.SUB, LBS.SUB, CMX.SUB, CST.SUB, CPG.SUB, GM.SUB, SPR.SUB, GP.WORDS["sub"], GP.SOZ["sub"], GP.FLAGS["sub"], GP.CHEM["sub"], LAB.SUB, AIH.SUB, *AIH.SUBS, SPC.SUB, *SPC.SUBS, MAG.SUB, JET.SUB, CKT.SUB, ESIM.SUB, ESW.SUB, SL.SUB, GB.BIO["sub"], GSP.SPACE["sub"], CZ.SUB, OPP.SUB] + list(ALU.CSUBS) + list(ALU.SSUBS) + list(ALU.PSUBS) + list(CLB.CSUBS) + list(SEM.PSUBS) + list(NW.PSUBS) + list(TP.SUB) + list(LP.SUB) + SPK.SUBS + TGA.SUBS + [l["sub"] for l in LW.LAWS] + KG.SUBS
+PAGES = ["", "about/", "contact/", WTH.SUB, WBS.SUB, RVW.SUB, "announcements/", "news/", "admission/", "teachers/", "leadership/", "timetable/", "study/", "graduates/", "achievements/", "achievements/olympiads/", "achievements/certificates/", "achievements/national/", "achievements/offers/", "achievements/programmes/", "achievements/sat/", "achievements/ielts/", "abroad/", "abroad/plan/", "abroad/applications/", "abroad/scholarships/", "abroad/countries/", "abroad/calendar/", "abroad/checklist/", "abroad/calculator/", "abroad/gpa/", "partners/", "abroad/sat/", "abroad/essay/", "abroad/top10/", "abroad/commonapp/", "abroad/ucas/", HU.SUB, "ielts/", "parents/", PPS.SUB, "canteen/", "canteen/not-allowed/", "documents/"] + RS.SUBS + ["teachers/class-teachers/", "teachers/by-class/", SEM.SUB, TEAM.SUB, MON.SUB, HRS.SUB, CAL.SUB, GAL.SUB, INTL.SUB, SUP.SUB, CSL.SUB, CUA.SUB, CRS.SUB, CRS.LSUB, CRS.SOP.SUB, CRS.CQ.SUB_TEST, POL.SUB, CLB.SUB, CLB.JSUB, HIS.SUB, CG.SUB, CIS.SUB, CC.SUB, CV.SUB, LTV.SUB, PTV.SUB, ODV.SUB, SVF.SUB, ABS.SUB, JOBS.SUB, ALU.SUB, DON.SUB, LG.SUB, WN.SUB, CRD.SUB, CUR.SUB, DTM.SUB, EVT.SUB, BLG.SUB, BLG.ABOUT_SUB, ART.SUB, FRM.SUB, LBS.SUB, CMX.SUB, CST.SUB, CPG.SUB, GM.SUB, SPR.SUB, GP.WORDS["sub"], GP.SOZ["sub"], GP.FLAGS["sub"], GP.CHEM["sub"], LAB.SUB, AIH.SUB, *AIH.SUBS, SPC.SUB, *SPC.SUBS, MAG.SUB, JET.SUB, CKT.SUB, ESIM.SUB, ESW.SUB, SL.SUB, GB.BIO["sub"], GSP.SPACE["sub"], CZ.SUB, OPP.SUB] + list(ALU.CSUBS) + list(ALU.SSUBS) + list(ALU.PSUBS) + list(CLB.CSUBS) + list(SEM.PSUBS) + list(NW.PSUBS) + list(TP.SUB) + list(LP.SUB) + SPK.SUBS + TGA.SUBS + [l["sub"] for l in LW.LAWS] + KG.SUBS
 import posixpath
 def href(fl, fs, tl, ts):
     a = path(fl) + fs; b = path(tl) + ts
@@ -254,6 +258,14 @@ ONLINE_TXT = {"kaa": "Házir saytta", "en": "Online now", "uz": "Hozir saytda", 
 # Name of the LiveInternet counter picture in the footer (read by screen readers, shown when the mouse rests on it).
 LVI_TXT = {"kaa": "LiveInternet: búgin saytqa kirgenler sanı", "en": "LiveInternet: number of visitors today",
            "uz": "LiveInternet: bugun saytga kirganlar soni", "ru": "LiveInternet: число посетителей за сегодня"}
+# TopSayt.uz rating counter (site number 166, account "kegeyliqm"): the script draws its own 88x33 badge right after itself, so it stays in
+# the footer. Their rules: the badge must stay visible (never hide it) and never goes into <head>. It sends the full page address, so it is left
+# out of pages whose address or form is private: document checks (verify/…?c=CODE) and absence requests. Never add it to the portal.
+TOPSAYT = "166"
+def topsayt(sub):
+    if not TOPSAYT or sub.startswith(("verify/", "absence")):
+        return ""
+    return f'<span class="tsv"><script src="https://topsayt.uz/counter/{TOPSAYT}.js" async></script></span>'
 WEB3FORMS_KEY = "a9aa2bb5-5bc2-4b33-a802-1eab51f19597"
 FORM_X = {  # sending, sent, failed, mail-fallback hint
  "kaa": ("Jiberilmekte…", "Raxmet! Xabarıńız jiberildi. Tez arada baylanısamız.", "Jiberiw ámelge aspadı. Telefon yamasa Telegram arqalı jazıń.", "E-pochta programması ashıldı. Xabardı usı jerden jiberiń yamasa telefon / Telegram arqalı baylanısıń."),
@@ -320,6 +332,7 @@ NAV_ICON = {
  "curricula": (_I(CUA.ICON[0]), CUA.ICON[1]),
  "course": (_I(CRS.ICON[0]), CRS.ICON[1]),
  "unimatch": (_I('<circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/>'), "#0e7490"),
+ "dastur": (_I('<circle cx="12" cy="9" r="6"/><path d="m9 14.500-1.500 7 4.500-2.500 4.500 2.500-1.500-7"/><path d="m12 6 .9 1.900 2.100.300-1.500 1.500.400 2.100-1.900-1-1.900 1 .400-2.100L9 8.200l2.100-.300z"/>'), "#1e40af"),
  "policies": (_I(POL.ICON[0]), POL.ICON[1]),
  "clubs": (_I(CLB.ICON[0]), CLB.ICON[1]),
  "history": (_I(HIS.ICON[0]), HIS.ICON[1]),
@@ -1212,7 +1225,7 @@ NAVG = {
 NAVKEYS = {
  "about": ("about", ["about", "history", "leadership", "teachers", "gallery", "partners", "jobs", "donate",
                      "results", "graduates", "alumni", "tests", "certmatrix", "prepgroups", "verify", "lverify", "certdesk"]),
- "admission": ("admission", ["admission", "dtm", "abroad", "counseling", "course", "unimatch", "curricula"]),
+ "admission": ("admission", ["admission", "dtm", "abroad", "dastur", "counseling", "course", "unimatch", "curricula"]),
  "learning": ("timetable", ["subjects", "timetable", "classes", "calendar", "library", "study", "articles", "opportunities", "projects", "lab", "ai", "space", "games"]),
  "life": ("clubs", ["clubs", "events", "magazine", "forum", "chat", "canteen"]),
  "news": ("news", ["news", "announcements", "blog"]),
@@ -1230,6 +1243,7 @@ NAVSEC = {
  ],
 }
 CHAT_NAME = ("Oqıwshılar chatı", "Student chat", "O‘quvchilar chati", "Чат учеников")
+DASTUR_NAME = ("Milliy dástúr", "Milliy Dastur", "Milliy dastur", "Миллий дастур")   # students' own page portal/dastur.html
 FORUM_NAME = ("Oqıwshılar forumı", "Student forum", "O‘quvchilar forumi", "Форум учеников")
 
 def teach_tabs(sub, lang, h):
@@ -1337,6 +1351,7 @@ def page(lang, sub=""):
         (href(lang, sub, lang, CUA.SUB), CUA.NAME[i], CUA.SUB, "curricula"),
         (href(lang, sub, lang, CRS.SUB), CRS.NAME[i], CRS.SUB, "course"),
         (f"{up}portal/match.html?lang={lang}", CSL.MATCH_NAME[i], "", "unimatch"),   # counsellors of other schools (sql/182)
+        (f"{up}portal/dastur.html?lang={lang}", DASTUR_NAME[i], "", "dastur"),
         (href(lang, sub, lang, POL.SUB), POL.NAME[i], POL.SUB, "policies"),
         (href(lang, sub, lang, CLB.SUB), CLB.NAME[i], CLB.SUB, "clubs"),
         (href(lang, sub, lang, HIS.SUB), HIS.NAME[i], HIS.SUB, "history"),
@@ -1428,9 +1443,11 @@ def page(lang, sub=""):
                    "inLanguage": t["html_lang"], "publisher": {"@id": DOMAIN + path(lang) + "#school"}})
         body = home_body(lang, t, i, up)
     else:
-        NAMES = {"contact/": t["nav"][5], HU.SUB: HU.NAME[i], ANN.SUB: ANN.NAME[i], "abroad/": AB.NAME[i], "abroad/applications/": AB.SUBNAME["abroad/applications/"][i], "abroad/scholarships/": AB.SUBNAME["abroad/scholarships/"][i], "abroad/top10/": AB.TP.NAME[i], "abroad/countries/": AB.CO.NAME[i], "abroad/calendar/": AB.DLN.NAME[i], "abroad/checklist/": AB.CKL.NAME[i], "abroad/calculator/": AB.CAL.NAME[i], "abroad/gpa/": AB.GPA.NAME[i], "abroad/sat/": AB.SAT.NAME[i], "abroad/plan/": AB.PL.TITLE[i], "abroad/essay/": AB.ESS.NAME[i], "abroad/commonapp/": AB.AP.NAME["abroad/commonapp/"][i], "abroad/ucas/": AB.AP.NAME["abroad/ucas/"][i], "ielts/": IE.NAME[i], "partners/": PT.H[i], CAL.SUB: CAL.NAME[i], GAL.SUB: GAL.NAME[i], INTL.SUB: INTL.NAME[i], SUP.SUB: SUP.NAME[i], CSL.SUB: CSL.NAME[i], CUA.SUB: CUA.NAME[i], CRS.SUB: CRS.NAME[i], CRS.LSUB: CRS.LNAME[i], CRS.SOP.SUB: CRS.SOP.NAME[i], CRS.CQ.SUB_TEST: CRS.CQ.TNAME[i], POL.SUB: POL.NAME[i], CLB.SUB: CLB.NAME[i], HIS.SUB: HIS.NAME[i], CG.SUB: CG.NAME[i], CIS.SUB: CIS.NAME[i], JOBS.SUB: JOBS.NAME[i], DON.SUB: DON.NAME[i], LG.SUB: LG.NAME[i], CUR.SUB: CUR.NAME[i], SPR.SUB: SPR.NAME[i], GM.SUB: GM.NAME[i], **{g["sub"]: g["name"][i] for g in (GP.WORDS, GP.SOZ, GP.FLAGS, GP.CHEM, GB.BIO, GSP.SPACE)}, **{s_: PRJ.name(s_, i) for s_ in PRJ.SUBS}, DTM.SUB: DTM.NAME[i], EVT.SUB: EVT.NAME[i], BLG.SUB: BLG.NAME[i], BLG.ABOUT_SUB: BLG.ABOUT_NAME[i], ART.SUB: ART.NAME[i], FRM.SUB: FRM.NAME[i], LBS.SUB: LBS.NAME[i], OPP.SUB: OPP.NAME[i], JET.SUB: JET.NAME[i], CKT.SUB: CKT.NAME[i], CZ.SUB: CZ.NAME[i], ESIM.SUB: ESIM.NAME[i], ESW.SUB: ESW.NAME[i], SL.SUB: SL.NAME[i], LAB.SUB: LAB.NAME[i], AIH.SUB: AIH.NAME[i], AIH.BP: AIH.BPNAME[i], SPC.SUB: SPC.NAME[i], **{k: v[i] for k, v in SPC.PNAME.items()}, MAG.SUB: MAG.NAME[i], CMX.SUB: CMX.NAME[i], CPG.SUB: CPG.NAME[i], CST.SUB: CST.NAME[i], **{k: SPK.name(k, i) for k in SPK.SUBS}, **{k: TGA.name(k, i) for k in TGA.SUBS}, TEAM.SUB: TEAM.NAME[i], MON.SUB: MON.NAME[i], HRS.SUB: HRS.NAME[i], **{k: KG.name(k, i, lang) for k in KG.SUBS}, WN.SUB: WN.NAME[i], ALU.SUB: ALU.NAME[i], **{k: ALU.pname(k, i) for k in list(ALU.PSUBS) + list(ALU.CSUBS) + list(ALU.SSUBS)}, CC.SUB: CC.NAME[i], CV.SUB: CV.NAME[i], LTV.SUB: LTV.NAME[i], PTV.SUB: PTV.NAME[i], ODV.SUB: ODV.NAME[i], SVF.SUB: SVF.NAME[i], PPS.SUB: PPS.NAME[i], ABS.SUB: ABS.NAME[i], CRD.SUB: CRD.NAME[i], **{k: SEM.pname(k, i) for k in SEM.PSUBS}, **{k: NW.pname(k, i) for k in NW.PSUBS}, CLB.JSUB: CLB.JNAME[i], **{k: CLB.cname(k, i) for k in CLB.CSUBS}, "about/": AU.NAME[i], "news/": NW.NAME[i], "study/": STD.NAME[i], "admission/": t["nav"][2], "parents/": EX.NAME["parents/"][i], "documents/": EX.NAME["documents/"][i], "teachers/": t["teach_h"], "leadership/": t["lead_h"], "timetable/": TT_TXT["title"][i], "graduates/": GT["title"][i], **{k: CN.NAMES[k][i] for k in CN.SUBS}, **RS.names(i), **LW.names(i), "teachers/class-teachers/": HD.T["h"][i], "teachers/by-class/": BYC["h"][i], SEM.SUB: SEM.NAME[i], **{k: TP.name(j, lang) for k, j in TP.SUB.items()}, **{k: LP.name(n, lang) for k, n in LP.SUB.items()}, **{k: ACH.NAME[k][i] for k in ACH.SUBS}}; name = TGA.name(sub, i) if sub in TGA.PSUBS else NAMES[sub]
+        NAMES = {"contact/": t["nav"][5], WTH.SUB: WTH.NAME[i], WBS.SUB: WBS.NAME[i], RVW.SUB: RVW.NAME[i], HU.SUB: HU.NAME[i], ANN.SUB: ANN.NAME[i], "abroad/": AB.NAME[i], "abroad/applications/": AB.SUBNAME["abroad/applications/"][i], "abroad/scholarships/": AB.SUBNAME["abroad/scholarships/"][i], "abroad/top10/": AB.TP.NAME[i], "abroad/countries/": AB.CO.NAME[i], "abroad/calendar/": AB.DLN.NAME[i], "abroad/checklist/": AB.CKL.NAME[i], "abroad/calculator/": AB.CAL.NAME[i], "abroad/gpa/": AB.GPA.NAME[i], "abroad/sat/": AB.SAT.NAME[i], "abroad/plan/": AB.PL.TITLE[i], "abroad/essay/": AB.ESS.NAME[i], "abroad/commonapp/": AB.AP.NAME["abroad/commonapp/"][i], "abroad/ucas/": AB.AP.NAME["abroad/ucas/"][i], "ielts/": IE.NAME[i], "partners/": PT.H[i], CAL.SUB: CAL.NAME[i], GAL.SUB: GAL.NAME[i], INTL.SUB: INTL.NAME[i], SUP.SUB: SUP.NAME[i], CSL.SUB: CSL.NAME[i], CUA.SUB: CUA.NAME[i], CRS.SUB: CRS.NAME[i], CRS.LSUB: CRS.LNAME[i], CRS.SOP.SUB: CRS.SOP.NAME[i], CRS.CQ.SUB_TEST: CRS.CQ.TNAME[i], POL.SUB: POL.NAME[i], CLB.SUB: CLB.NAME[i], HIS.SUB: HIS.NAME[i], CG.SUB: CG.NAME[i], CIS.SUB: CIS.NAME[i], JOBS.SUB: JOBS.NAME[i], DON.SUB: DON.NAME[i], LG.SUB: LG.NAME[i], CUR.SUB: CUR.NAME[i], SPR.SUB: SPR.NAME[i], GM.SUB: GM.NAME[i], **{g["sub"]: g["name"][i] for g in (GP.WORDS, GP.SOZ, GP.FLAGS, GP.CHEM, GB.BIO, GSP.SPACE)}, **{s_: PRJ.name(s_, i) for s_ in PRJ.SUBS}, DTM.SUB: DTM.NAME[i], EVT.SUB: EVT.NAME[i], BLG.SUB: BLG.NAME[i], BLG.ABOUT_SUB: BLG.ABOUT_NAME[i], ART.SUB: ART.NAME[i], FRM.SUB: FRM.NAME[i], LBS.SUB: LBS.NAME[i], OPP.SUB: OPP.NAME[i], JET.SUB: JET.NAME[i], CKT.SUB: CKT.NAME[i], CZ.SUB: CZ.NAME[i], ESIM.SUB: ESIM.NAME[i], ESW.SUB: ESW.NAME[i], SL.SUB: SL.NAME[i], LAB.SUB: LAB.NAME[i], AIH.SUB: AIH.NAME[i], AIH.BP: AIH.BPNAME[i], SPC.SUB: SPC.NAME[i], **{k: v[i] for k, v in SPC.PNAME.items()}, MAG.SUB: MAG.NAME[i], CMX.SUB: CMX.NAME[i], CPG.SUB: CPG.NAME[i], CST.SUB: CST.NAME[i], **{k: SPK.name(k, i) for k in SPK.SUBS}, **{k: TGA.name(k, i) for k in TGA.SUBS}, TEAM.SUB: TEAM.NAME[i], MON.SUB: MON.NAME[i], HRS.SUB: HRS.NAME[i], **{k: KG.name(k, i, lang) for k in KG.SUBS}, WN.SUB: WN.NAME[i], ALU.SUB: ALU.NAME[i], **{k: ALU.pname(k, i) for k in list(ALU.PSUBS) + list(ALU.CSUBS) + list(ALU.SSUBS)}, CC.SUB: CC.NAME[i], CV.SUB: CV.NAME[i], LTV.SUB: LTV.NAME[i], PTV.SUB: PTV.NAME[i], ODV.SUB: ODV.NAME[i], SVF.SUB: SVF.NAME[i], PPS.SUB: PPS.NAME[i], ABS.SUB: ABS.NAME[i], CRD.SUB: CRD.NAME[i], **{k: SEM.pname(k, i) for k in SEM.PSUBS}, **{k: NW.pname(k, i) for k in NW.PSUBS}, CLB.JSUB: CLB.JNAME[i], **{k: CLB.cname(k, i) for k in CLB.CSUBS}, "about/": AU.NAME[i], "news/": NW.NAME[i], "study/": STD.NAME[i], "admission/": t["nav"][2], "parents/": EX.NAME["parents/"][i], "documents/": EX.NAME["documents/"][i], "teachers/": t["teach_h"], "leadership/": t["lead_h"], "timetable/": TT_TXT["title"][i], "graduates/": GT["title"][i], **{k: CN.NAMES[k][i] for k in CN.SUBS}, **RS.names(i), **LW.names(i), "teachers/class-teachers/": HD.T["h"][i], "teachers/by-class/": BYC["h"][i], SEM.SUB: SEM.NAME[i], **{k: TP.name(j, lang) for k, j in TP.SUB.items()}, **{k: LP.name(n, lang) for k, n in LP.SUB.items()}, **{k: ACH.NAME[k][i] for k in ACH.SUBS}}; name = TGA.name(sub, i) if sub in TGA.PSUBS else NAMES[sub]
         title = f"{name} — {t['brand']}" if len(name) + len(t['brand']) <= 66 else (f"{name} — kegeyliqm.uz" if len(name) <= 52 else name)
-        desc = ({"contact/": CT_DESC, HU.SUB: HU.DESC, ANN.SUB: ANN.DESC, "abroad/": AB.DESC["abroad/"], "abroad/applications/": AB.DESC["abroad/applications/"], "abroad/scholarships/": AB.DESC["abroad/scholarships/"], "abroad/top10/": AB.DESC["abroad/top10/"], "abroad/countries/": AB.DESC["abroad/countries/"], "abroad/calendar/": AB.DESC["abroad/calendar/"], "abroad/checklist/": AB.DESC["abroad/checklist/"], "abroad/calculator/": AB.DESC["abroad/calculator/"], "abroad/gpa/": AB.DESC["abroad/gpa/"], "abroad/sat/": AB.DESC["abroad/sat/"], "abroad/plan/": AB.DESC["abroad/plan/"], "abroad/essay/": AB.DESC["abroad/essay/"], "abroad/commonapp/": AB.DESC["abroad/commonapp/"], "abroad/ucas/": AB.DESC["abroad/ucas/"], "ielts/": IE.DESC, "partners/": PT.PAGE_DESC, CAL.SUB: CAL.DESC, GAL.SUB: GAL.DESC, INTL.SUB: INTL.DESC, SUP.SUB: SUP.DESC, CSL.SUB: CSL.DESC, CUA.SUB: CUA.DESC, CRS.SUB: CRS.DESC, CRS.LSUB: CRS.LDESC, CRS.SOP.SUB: CRS.SOP.DESC, CRS.CQ.SUB_TEST: CRS.CQ.TDESC, POL.SUB: POL.DESC, CLB.SUB: CLB.DESC, HIS.SUB: HIS.DESC, CG.SUB: CG.DESC, CIS.SUB: CIS.DESC, JOBS.SUB: JOBS.DESC, DON.SUB: DON.DESC, LG.SUB: LG.DESC, CUR.SUB: CUR.DESC, SPR.SUB: SPR.DESC, GM.SUB: GM.DESC, **{g["sub"]: g["desc"] for g in (GP.WORDS, GP.SOZ, GP.FLAGS, GP.CHEM, GB.BIO, GSP.SPACE)}, **{s_: tuple(PRJ.desc(s_, j) for j in range(4)) for s_ in PRJ.SUBS}, DTM.SUB: DTM.DESC, EVT.SUB: EVT.DESC, BLG.SUB: BLG.DESC, BLG.ABOUT_SUB: BLG.ABOUT_DESC, ART.SUB: ART.DESC, FRM.SUB: FRM.DESC, LBS.SUB: LBS.DESC, OPP.SUB: OPP.DESC, JET.SUB: JET.DESC, CKT.SUB: CKT.DESC, CZ.SUB: CZ.DESC, ESIM.SUB: ESIM.DESC, ESW.SUB: ESW.DESC, SL.SUB: SL.DESC, LAB.SUB: LAB.DESC, AIH.SUB: AIH.DESC, AIH.BP: AIH.BPDESC, SPC.SUB: SPC.DESC, **SPC.PDESC, MAG.SUB: MAG.DESC, CMX.SUB: CMX.DESC, CPG.SUB: CPG.DESC, CST.SUB: CST.DESC, **{k: SPK.desc(k) for k in SPK.SUBS}, **{k: TGA.desc(k) for k in TGA.SUBS}, **{k: tuple(KG.desc(k, n) for n in range(4)) for k in KG.SUBS}, TEAM.SUB: tuple(x.replace("{a}", str(TEAM.stats()["ach"])) for x in TEAM.DESC), MON.SUB: MON.DESC, HRS.SUB: HRS.DESC, WN.SUB: WN.DESC, ALU.SUB: ALU.DESC, **{k: ALU.pdesc(k) for k in list(ALU.PSUBS) + list(ALU.CSUBS) + list(ALU.SSUBS)}, CC.SUB: CC.DESC, CV.SUB: CV.DESC, LTV.SUB: LTV.DESC, PTV.SUB: PTV.DESC, ODV.SUB: ODV.DESC, SVF.SUB: SVF.DESC, PPS.SUB: PPS.DESC, ABS.SUB: ABS.DESC, CRD.SUB: CRD.DESC, **{k: SEM.pdesc(k) for k in SEM.PSUBS}, **{k: NW.pdesc(k) for k in NW.PSUBS}, CLB.JSUB: CLB.JDESC, **{k: CLB.cdesc(k) for k in CLB.CSUBS}, "about/": AU.DESC, "news/": NW.DESC, "study/": STD.DESC, "admission/": EX.DESC["admission/"], "parents/": EX.DESC["parents/"], "documents/": EX.DESC["documents/"], "teachers/": TL["teach_desc"], "leadership/": TL["lead_desc"], "timetable/": TT_TXT["desc"], "graduates/": GT["desc"], **CN.DESCS, **RS.descs(), **LW.descs(), "teachers/class-teachers/": HD.DESC, "teachers/by-class/": BYC["desc"], SEM.SUB: SEM.DESC, **{k: TP.desc(j) for k, j in TP.SUB.items()}, **{k: LP.desc(n) for k, n in LP.SUB.items()}, **ACH.DESC}.get(sub) or TGA.desc(sub))[i].format(b=t["brand"], n=len(TEACHERS))
+        if sub == HU.SUB: title = HU.TITLE[i]
+        if sub == CAL.SUB and lang == "ru": title = CAL.TITLE_RU
+        desc = ({"contact/": CT_DESC, WTH.SUB: WTH.DESC, WBS.SUB: WBS.DESC, RVW.SUB: RVW.DESC, HU.SUB: HU.DESC, ANN.SUB: ANN.DESC, "abroad/": AB.DESC["abroad/"], "abroad/applications/": AB.DESC["abroad/applications/"], "abroad/scholarships/": AB.DESC["abroad/scholarships/"], "abroad/top10/": AB.DESC["abroad/top10/"], "abroad/countries/": AB.DESC["abroad/countries/"], "abroad/calendar/": AB.DESC["abroad/calendar/"], "abroad/checklist/": AB.DESC["abroad/checklist/"], "abroad/calculator/": AB.DESC["abroad/calculator/"], "abroad/gpa/": AB.DESC["abroad/gpa/"], "abroad/sat/": AB.DESC["abroad/sat/"], "abroad/plan/": AB.DESC["abroad/plan/"], "abroad/essay/": AB.DESC["abroad/essay/"], "abroad/commonapp/": AB.DESC["abroad/commonapp/"], "abroad/ucas/": AB.DESC["abroad/ucas/"], "ielts/": IE.DESC, "partners/": PT.PAGE_DESC, CAL.SUB: CAL.DESC, GAL.SUB: GAL.DESC, INTL.SUB: INTL.DESC, SUP.SUB: SUP.DESC, CSL.SUB: CSL.DESC, CUA.SUB: CUA.DESC, CRS.SUB: CRS.DESC, CRS.LSUB: CRS.LDESC, CRS.SOP.SUB: CRS.SOP.DESC, CRS.CQ.SUB_TEST: CRS.CQ.TDESC, POL.SUB: POL.DESC, CLB.SUB: CLB.DESC, HIS.SUB: HIS.DESC, CG.SUB: CG.DESC, CIS.SUB: CIS.DESC, JOBS.SUB: JOBS.DESC, DON.SUB: DON.DESC, LG.SUB: LG.DESC, CUR.SUB: CUR.DESC, SPR.SUB: SPR.DESC, GM.SUB: GM.DESC, **{g["sub"]: g["desc"] for g in (GP.WORDS, GP.SOZ, GP.FLAGS, GP.CHEM, GB.BIO, GSP.SPACE)}, **{s_: tuple(PRJ.desc(s_, j) for j in range(4)) for s_ in PRJ.SUBS}, DTM.SUB: DTM.DESC, EVT.SUB: EVT.DESC, BLG.SUB: BLG.DESC, BLG.ABOUT_SUB: BLG.ABOUT_DESC, ART.SUB: ART.DESC, FRM.SUB: FRM.DESC, LBS.SUB: LBS.DESC, OPP.SUB: OPP.DESC, JET.SUB: JET.DESC, CKT.SUB: CKT.DESC, CZ.SUB: CZ.DESC, ESIM.SUB: ESIM.DESC, ESW.SUB: ESW.DESC, SL.SUB: SL.DESC, LAB.SUB: LAB.DESC, AIH.SUB: AIH.DESC, AIH.BP: AIH.BPDESC, SPC.SUB: SPC.DESC, **SPC.PDESC, MAG.SUB: MAG.DESC, CMX.SUB: CMX.DESC, CPG.SUB: CPG.DESC, CST.SUB: CST.DESC, **{k: SPK.desc(k) for k in SPK.SUBS}, **{k: TGA.desc(k) for k in TGA.SUBS}, **{k: tuple(KG.desc(k, n) for n in range(4)) for k in KG.SUBS}, TEAM.SUB: tuple(x.replace("{a}", str(TEAM.stats()["ach"])) for x in TEAM.DESC), MON.SUB: MON.DESC, HRS.SUB: HRS.DESC, WN.SUB: WN.DESC, ALU.SUB: ALU.DESC, **{k: ALU.pdesc(k) for k in list(ALU.PSUBS) + list(ALU.CSUBS) + list(ALU.SSUBS)}, CC.SUB: CC.DESC, CV.SUB: CV.DESC, LTV.SUB: LTV.DESC, PTV.SUB: PTV.DESC, ODV.SUB: ODV.DESC, SVF.SUB: SVF.DESC, PPS.SUB: PPS.DESC, ABS.SUB: ABS.DESC, CRD.SUB: CRD.DESC, **{k: SEM.pdesc(k) for k in SEM.PSUBS}, **{k: NW.pdesc(k) for k in NW.PSUBS}, CLB.JSUB: CLB.JDESC, **{k: CLB.cdesc(k) for k in CLB.CSUBS}, "about/": AU.DESC, "news/": NW.DESC, "study/": STD.DESC, "admission/": EX.DESC["admission/"], "parents/": EX.DESC["parents/"], "documents/": EX.DESC["documents/"], "teachers/": TL["teach_desc"], "leadership/": TL["lead_desc"], "timetable/": TT_TXT["desc"], "graduates/": GT["desc"], **CN.DESCS, **RS.descs(), **LW.descs(), "teachers/class-teachers/": HD.DESC, "teachers/by-class/": BYC["desc"], SEM.SUB: SEM.DESC, **{k: TP.desc(j) for k, j in TP.SUB.items()}, **{k: LP.desc(n) for k, n in LP.SUB.items()}, **ACH.DESC}.get(sub) or TGA.desc(sub))[i].format(b=t["brand"], n=len(TEACHERS))
         ld.append({"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
             {"@type": "ListItem", "position": 1, "name": TL["home"][i], "item": DOMAIN + path(lang)},
             {"@type": "ListItem", "position": 2, "name": name, "item": url}]})
@@ -1450,6 +1467,12 @@ def page(lang, sub=""):
             inner = TP.body(sub, lang, "{UP}", lambda k: href(lang, sub, lang, k), {"tt": TT, "M": TP_M, "TT_SUBJ": TT_SUBJ, "BELLS": BELLS, "ROOT": ROOT, "PHONE": PHONE, "PHONE_TXT": PHONE_TXT, "TG": TG})
         elif sub in RS.SUBS:
             inner = RS.body(sub, i, lambda k: href(lang, sub, lang, k))
+        elif sub == WBS.SUB:
+            inner = WBS.body(i, [(href(lang, sub, lang, "abroad/scholarships/"), AB.SUBNAME["abroad/scholarships/"][i]), (href(lang, sub, lang, OPP.SUB), OPP.NAME[i]), (href(lang, sub, lang, "abroad/calendar/"), RSRC.TABS[1][2][3][2][i])])
+        elif sub == RVW.SUB:
+            inner = RVW.body(i, (SB_URL, SB_KEY))
+        elif sub == WTH.SUB:
+            inner = WTH.body(i, BELLS, CAL.closed(i), BL.T["days"][i], HWX.WX, HWX.PLACE[i], href(lang, sub, lang, ANN.SUB))
         elif sub in CN.SUBS:
             inner = CN.body(sub, i, "{UP}", lambda k: href(lang, sub, lang, k))
         elif sub in ACH.SUBS:
@@ -1771,7 +1794,7 @@ screen.colorDepth:screen.pixelDepth))+";u"+escape(document.URL)+
   <div class="sfbar"><div class="wrap"><span>© 2022–{_dt.date.today().year} {t['brand']}. {_re.sub(r'^© \d+ ', '', t['rights']).rstrip('.')}.</span><span class="sfwho">{t['footer_dir']}</span><span class="sfwho">{FOOT[lang][6]}: <a href="{href(lang, sub, lang, 'leadership/alimbek-jumamuratov/')}">Alimbek Jumamuratov</a></span><span class="gcv" id="gcv" hidden><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.500-7 10-7 10 7 10 7-3.500 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><span id="gcpw" hidden>{VIEWS_TXT[lang][0]}: <b id="gcp">…</b></span><span id="gctw" hidden>{VIEWS_TXT[lang][1]}: <b id="gct">…</b></span></span><span class="onl" id="onl" hidden><i aria-hidden="true"></i>{ONLINE_TXT[lang]}: <b id="onc">1</b></span><span class="lvi"><!--LiveInternet logo--><a href="https://www.liveinternet.ru/click"
 target="_blank" rel="noopener"><img src="https://counter.yadro.ru/logo?24.6"
 title="{LVI_TXT[lang]}"
-alt="{LVI_TXT[lang]}" style="border:0" width="88" height="15"/></a><!--/LiveInternet--></span><a href="#top" class="sftop">{FOOT[lang][4]} ↑</a></div></div>
+alt="{LVI_TXT[lang]}" style="border:0" width="88" height="15"/></a><!--/LiveInternet--></span>{topsayt(sub)}<a href="#top" class="sftop">{FOOT[lang][4]} ↑</a></div></div>
 </footer>
 
 <script>
@@ -1921,7 +1944,7 @@ def home_body(lang, t, i, up):
     faqs = EX.faq_html(t)
     c = t["contact_labels"]
     return f"""{SBD.js(lang, i, SB_URL, SB_KEY)}<section class="hero hero2" aria-labelledby="t">
-  <div class="hpic"><img src="{up}photos/school.jpg" alt="{t['brand']}" width="1440" height="810" fetchpriority="high"></div>
+  <div class="hpic"><img src="{up}photos/school.jpg" alt="{t['brand']}" width="1440" height="810" fetchpriority="high">{HWX.html(i, WTH.SUB)}</div>
   <div class="htxt">
     <p class="hkick">{HKICK[lang]}</p>
     <h1 id="t">{t['brand']}</h1>
@@ -1935,8 +1958,9 @@ def home_body(lang, t, i, up):
     </div>
   </div>
 </section>
-{HPL.CSS}{GRV.CSS}{HPL.adm_steps(lang, i, "admission/")}
+{HPL.CSS}{RVW.CSS}{HPL.adm_steps(lang, i, "admission/")}
 {HPL.who(lang, i, lambda k: up + k if k == "portal/" else k)}
+{RSRC.section(i, WBS.SUB, WBS.COUNT)}
 {NYR.band(lang, i)}{HBD.band(lang, i, up)}{SBD.today_band(lang, i, up, "")}
 {HPL.happen(i, [ANN.home(LI[lang], lambda k: k), home_news(i, lang, up, t['nav'][3]), UPC.home_band(lang, CAL.SUB, "admission/")])}
 
@@ -1993,7 +2017,7 @@ def home_body(lang, t, i, up):
   </div>
 </section>
 
-{HPL.contact(i, t, PHONE, PHONE_TXT, TG, LAT, LNG, "contact/", CT_TX['more'][LI[lang]], {'kaa':'uz'}.get(t['html_lang'],t['html_lang']), GRV.card(i))}"""
+{HPL.contact(i, t, PHONE, PHONE_TXT, TG, LAT, LNG, "contact/", CT_TX['more'][LI[lang]], {'kaa':'uz'}.get(t['html_lang'],t['html_lang']), RVW.home(i, (SB_URL, SB_KEY)))}"""
 
 CT_DESC = ("Kegeyli rayonı qánigelestirilgen mektebi menen baylanıs: telefon, Telegram, e-mail, mánzil, karta hám xabar jiberiw forması.", "Contact Kegeyli District Specialized School: phone, Telegram, email, address, map and a message form.", "Kegeyli tumani ixtisoslashtirilgan maktabi bilan aloqa: telefon, Telegram, e-mail, manzil, xarita va xabar yuborish shakli.", "Связь с Кегейлийской районной специализированной школой: телефон, Telegram, e-mail, адрес, карта и форма сообщения.")
 CT_TX = {
@@ -2102,10 +2126,13 @@ for sub in TGA.PSUBS:  # one small page per Telegram post, in 4 languages
         os.makedirs(os.path.dirname(out), exist_ok=True)
         open(out, "w", encoding="utf-8").write(TGA.light_page(sub, CSS_FILE, NW.fmt, NW._LBJS, _i, lambda k, j: href(l, sub, _TGL[j], k), _TGUI))
         LASTMOD[path(l) + sub] = TGA.PSUBS[sub]["date"]
+for _k, _pg in TGA._TGF.SAME_AS_NEWS.items():
+    assert _pg in NW.PSUBS, f"tgfeatured.SAME_AS_NEWS {_k}: no News page {_pg}"
 for sub in TGA.REDIRECTS:  # merged duplicate posts: their old addresses forward to the kept post
-    out = os.path.join(ROOT, sub, "index.html")
-    os.makedirs(os.path.dirname(out), exist_ok=True)
-    open(out, "w", encoding="utf-8").write(TGA.redirect_page(sub))
+    for l in _TGL:
+        out = os.path.join(ROOT, path(l), sub, "index.html")
+        os.makedirs(os.path.dirname(out), exist_ok=True)
+        open(out, "w", encoding="utf-8").write(TGA.redirect_page(sub, path(l)))
 open(os.path.join(ROOT, "sitemap.xml"), "w", encoding="utf-8").write(sitemap())
 os.makedirs(os.path.dirname(_LM_FILE), exist_ok=True)
 json.dump({k: v for k, v in _LM.items() if k in LASTMOD}, open(_LM_FILE, "w", encoding="utf-8"), separators=(",", ":"))
@@ -2141,6 +2168,7 @@ for _lang in ORDER:
 CD.build(ROOT)   # certificate desk (private tool, not in the sitemap)
 ABD.build(ROOT)  # absence requests: staff page (private, not in the sitemap)
 import portal_data as _PD
+NW._BDP.write_panel(NW.NEWS, NW.psub)   # control panel tab "Automatic posts": people, previews, posts made
 # Short address for teachers: kegeyliqm.uz/journal -> the phone journal (portal/ejournal.html). Not in any menu, not for search engines.
 os.makedirs(os.path.join(ROOT, "journal"), exist_ok=True)
 with open(os.path.join(ROOT, "journal", "index.html"), "w", encoding="utf-8") as _jf:
@@ -2148,6 +2176,13 @@ with open(os.path.join(ROOT, "journal", "index.html"), "w", encoding="utf-8") as
               '<title>Telefon jurnalı · Kegeyli QM</title><meta name="robots" content="noindex, nofollow">'
               '<meta http-equiv="refresh" content="0;url=/portal/ejournal.html"></head>'
               '<body><p><a href="/portal/ejournal.html">→ Telefon jurnalı</a></p></body></html>')
+# Short address for the national programme's students: kegeyliqm.uz/dastur -> portal/dastur.html (sql/198). Not in any menu, not for search engines.
+os.makedirs(os.path.join(ROOT, "dastur"), exist_ok=True)
+with open(os.path.join(ROOT, "dastur", "index.html"), "w", encoding="utf-8") as _df:
+    _df.write('<!DOCTYPE html><html lang="kaa"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">'
+              '<title>Dástúr</title><meta name="robots" content="noindex, nofollow">'
+              '<meta http-equiv="refresh" content="0;url=/portal/dastur.html"></head>'
+              '<body><p><a href="/portal/dastur.html">→ Dástúr</a></p></body></html>')
 _PD.build_teachers(ROOT, TT, TP_M, TT_SUBJ, BELLS)  # portal/data/teachers.json for portal teacher profiles
 _PD.build_timetable(ROOT, TT, TP_M, TT_SUBJ, BELLS)  # portal/data/timetable.json for the dashboard card "Today's lessons"
 CMX.write_portal(ROOT)  # portal/data/cert-teachers.json for the portal page certs.html

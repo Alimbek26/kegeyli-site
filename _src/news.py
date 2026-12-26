@@ -27,7 +27,32 @@ EMPTY = ("Jańalıqlar tez arada.", "News coming soon.", "Yangiliklar tez orada.
 TG_BTN = ("Telegram kanalımız", "Our Telegram channel", "Telegram kanalimiz", "Наш Telegram-канал")
 ALL = ("Barlıq jańalıqlar", "All news", "Barcha yangiliklar", "Все новости")
 import newscerts as _NC24
+import cernpost as _CBL
+import acacpost as _IAC
+import edusapost as _EUS
 NEWS = [
+ dict(date="2026-12-26", tag="announce", photo="news/2026-12-26-tuwilgan-kun/hero.jpg", focus="50% 50%",
+  link="teachers/keunimjaev-abduganiy/", link_t=("Muǵallim profili", "Teacher’s profile", "O‘qituvchi profili", "Профиль учителя"),
+  card=("Abduǵaniy Keunimjaevtı tuwılǵan kúni menen qutlıqlaymız!", "Happy birthday, Abduganiy Keunimjaev!", "Abdug‘aniy Keunimjaevni tug‘ilgan kuni bilan tabriklaymiz!", "Поздравляем Абдугания Кеунимжаева с днём рождения!"),
+  title=("Fizika muǵallimimiz Abduǵaniy Keunimjaevtı tuwılǵan kúni menen qutlıqlaymız!",
+         "Happy birthday to our physics teacher Abduganiy Keunimjaev!",
+         "Fizika o‘qituvchimiz Abdug‘aniy Keunimjaevni tug‘ilgan kuni bilan tabriklaymiz!",
+         "Поздравляем нашего учителя физики Абдугания Кеунимжаева с днём рождения!"),
+  text=("Búgin, 26-dekabr kúni mektebimizdiń birinshi kategoriyalı fizika muǵallimi Abduǵaniy Keunimjaevtıń tuwılǵan kúni! 🎂\n\n"
+        "Abduǵaniy Keunimjaev 2023-jılı Ózbekstan milliy universitetin tamamlaǵan hám sol jıldıń sentyabrinen beri mektebimizde fizika páninen sabaq berip kiyatır. Ol fizika páninen A+ dárejeli milliy sertifikat iyesi, al 2025-jılı muǵallimler ortasındaǵı Al-Xorezmiy olimpiadasınıń rayonlıq basqıshında 2-orındı iyelegen.\n\n"
+        "Mektep jámáátı atınan ustazımızdı shın júrekten qutlıqlaymız! Sizge bekkem densawlıq, shańaraǵıńızǵa baxıt, jumısıńızda jańa tabıslar hám talantlı oqıwshılar tileymiz! 🎉",
+        "Today, 26 December, is the birthday of Abduganiy Keunimjaev, our first-category physics teacher! 🎂\n\n"
+        "Abduganiy Keunimjaev graduated from the National University of Uzbekistan in 2023 and has taught physics at our school since September of that year. He holds a national certificate in physics at the A+ level, and in 2025 he took 2nd place at the district stage of the Al-Khorezmi Olympiad for teachers.\n\n"
+        "On behalf of the whole school, warm congratulations to our teacher! We wish you good health, happiness for your family, new successes in your work and many talented students! 🎉",
+        "Bugun, 26-dekabr kuni maktabimizning birinchi toifali fizika o‘qituvchisi Abdug‘aniy Keunimjaevning tug‘ilgan kuni! 🎂\n\n"
+        "Abdug‘aniy Keunimjaev 2023-yilda O‘zbekiston milliy universitetini tamomlagan va shu yilning sentabridan beri maktabimizda fizika fanidan dars berib kelmoqda. U fizika fanidan A+ darajali milliy sertifikat sohibi, 2025-yilda esa o‘qituvchilar o‘rtasidagi Al-Xorazmiy olimpiadasining tuman bosqichida 2-o‘rinni egallagan.\n\n"
+        "Maktab jamoasi nomidan ustozimizni chin qalbdan tabriklaymiz! Sizga mustahkam sog‘lik, oilangizga baxt, ishingizda yangi yutuqlar va iqtidorli o‘quvchilar tilaymiz! 🎉",
+        "Сегодня, 26 декабря, день рождения у учителя физики первой категории нашей школы Абдугания Кеунимжаева! 🎂\n\n"
+        "Абдуганий Кеунимжаев окончил Национальный университет Узбекистана в 2023 году и с сентября того же года преподаёт физику в нашей школе. У него национальный сертификат по физике уровня A+, а в 2025 году он занял 2-е место на районном этапе олимпиады Аль-Хорезми среди учителей.\n\n"
+        "От имени всего коллектива школы сердечно поздравляем нашего учителя! Желаем крепкого здоровья, счастья вашей семье, новых успехов в работе и талантливых учеников! 🎉")),
+ _EUS.POST,
+ _IAC.POST,
+ _CBL.POST,
  _NC24.POST,
  dict(date="2026-12-17", tag="event", photo="news/2026-12-17-mektep-chempionlari/hero.jpg",
   gallery=[f"news/2026-12-17-mektep-chempionlari/{k}" for k in (1, 2, 3)],
@@ -387,6 +412,10 @@ def psub(n):
 
 import tgfeatured as _TGF  # Telegram posts promoted to this page with 4-language texts (photos in R2)
 NEWS += _TGF.entries()
+import bdaypost as _BDP  # teachers' birthday posts, made by the nightly build
+NEWS += _BDP.entries(NEWS)
+import certpost as _CTP  # weekly congratulation posts for new certificates
+NEWS += _CTP.entries()
 _ORDER = sorted(NEWS, key=lambda n: n["date"], reverse=True)
 
 

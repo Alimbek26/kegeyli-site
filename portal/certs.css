@@ -297,24 +297,7 @@ select.ci-in { max-width: 240px; }
 .ci-go .grow { flex: 1; font-size: 13px; color: var(--soft); }
 
 /* data check */
-.cc-head { display: flex; align-items: center; gap: 18px; padding: 18px; flex-wrap: wrap; }
-.cc-head p { flex: 1; min-width: 220px; margin: 0; }
-.cc-score { display: flex; align-items: center; gap: 12px; }
-.cc-score b { display: grid; place-items: center; width: 56px; height: 56px; border-radius: 16px; background: var(--cm-ob); color: var(--cm-o); font: 800 22px "Inter Tight", Inter, sans-serif; }
-.cc-score.ok b { background: var(--cm-gb); color: var(--cm-g); }
-.cc-score span { font-weight: 700; font-size: 16px; }
 .cc-list { display: grid; gap: 10px; margin-top: 12px; }
-.cc { padding: 0; overflow: hidden; border-left: 4px solid var(--line); }
-.cc.sev-hi { border-left-color: var(--cm-r); } .cc.sev-mid { border-left-color: var(--cm-o); } .cc.sev-lo { border-left-color: var(--cm-b); } .cc.ok { border-left-color: var(--cm-g); opacity: .75; }
-.cc summary { display: flex; align-items: center; gap: 12px; padding: 14px 16px; cursor: pointer; list-style: none; }
-.cc summary::-webkit-details-marker { display: none; }
-.cc-ic { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 10px; background: var(--tealbg); color: var(--teal); flex: none; }
-.cc.sev-hi .cc-ic { background: var(--cm-rb); color: var(--cm-r); } .cc.sev-mid .cc-ic { background: var(--cm-ob); color: var(--cm-o); } .cc.ok .cc-ic { background: var(--cm-gb); color: var(--cm-g); }
-.cc-t { flex: 1; } .cc-t b { display: block; } .cc-t small { color: var(--soft); font-size: 13px; }
-.cc summary em { font-style: normal; font: 800 16px "Inter Tight", Inter, sans-serif; min-width: 34px; text-align: center; }
-.cc ul { list-style: none; margin: 0; padding: 0 16px 12px; display: grid; gap: 2px; max-height: 420px; overflow-y: auto; }
-.cc li { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 0; border-top: 1px solid var(--line); }
-.cc li small { display: block; color: var(--soft); font-size: 12.5px; }
 
 /* report */
 .cr-bar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 12px 14px; }

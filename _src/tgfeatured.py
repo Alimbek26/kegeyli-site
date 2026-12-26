@@ -10,6 +10,17 @@ CHANNEL = "https://t.me/Kegeyliqanigelestirilgenmektebi/"
 
 # Telegram posts that already have their own hand-written news.py entry (same event).
 ALSO_IN_NEWS = {8878, 8879, 8880, 8859}
+# The same, with the News page the old archive address forwards to (build.py checks that the page exists).
+SAME_AS_NEWS = {
+ 8934: "news/2026-12-17-school-champions-project-stage-6-our/",
+ 7589: "news/2026-01-29-our-school-is-now-an-official/",
+ 6225: "news/2025-05-17-aynura-turganbaeva-wins-a-16-000/",
+ 5865: "news/2025-04-04-ayjamal-abdullaeva-receives-offers-from-two/",
+ 5867: "news/2025-04-04-ayjamal-abdullaeva-receives-offers-from-two/",
+ 5346: "news/2025-01-20-ayjamal-abdullaeva-admitted-to-colorado-state/",
+ 1029: "news/2023-02-07-two-of-our-students-win-pdp/",
+ 1031: "news/2023-02-07-two-of-our-students-win-pdp/",
+}
 
 POSTS = [
  dict(tg=8890, date="2026-12-08", tag="event",
@@ -111,7 +122,7 @@ POSTS = [
         "Благодаря и другим интерактивным методам семинар получился интересным и эмоциональным.")),
 ]
 
-IN_NEWS = {p["tg"] for p in POSTS} | ALSO_IN_NEWS
+IN_NEWS = {p["tg"] for p in POSTS} | ALSO_IN_NEWS | set(SAME_AS_NEWS)
 
 
 def entries():
