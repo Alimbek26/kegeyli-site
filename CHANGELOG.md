@@ -2,6 +2,11 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-26 (28): News post: guide to International ACAC, the counsellors' association (no SQL)
+- New post in 4 languages with its own picture: what the association is, a world map centred on Kegeyli with true distances, two ways to join (free until 14 April 2027, or $61 a year), a list of papers to tick, a ready English letter for asking a member to be your reference, grants, calendar, questions.
+- Facts were read on internationalacac.org on 26 December 2026. Their logo is not used. Code: `_src/acacpost.py`, picture: `_src/tools/acac_poster.py`.
+- **How to check**: News → first post. Press a city on the map: the distance changes. Tick a paper and open the page again: the tick is still there. Press "Copy" at the letter.
+
 ## 2026-12-26 (27): Weather page (no SQL)
 - **New page weather/** in 4 languages; pressing the small weather label on the home page opens it.
 - The next 24 hours over the colours of the sky (night, dawn, day), with lesson times marked; slide along it to see each hour. Seven days: press a day and the chart shows it.

@@ -28,7 +28,9 @@ TG_BTN = ("Telegram kanalımız", "Our Telegram channel", "Telegram kanalimiz", 
 ALL = ("Barlıq jańalıqlar", "All news", "Barcha yangiliklar", "Все новости")
 import newscerts as _NC24
 import cernpost as _CBL
+import acacpost as _IAC
 NEWS = [
+ _IAC.POST,
  _CBL.POST,
  _NC24.POST,
  dict(date="2026-12-17", tag="event", photo="news/2026-12-17-mektep-chempionlari/hero.jpg",
