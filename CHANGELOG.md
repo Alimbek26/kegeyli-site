@@ -2,6 +2,13 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-26 (42): Automatic congratulations for new certificates
+- Every Monday the website makes one News post in 4 languages for the certificates added to the portal in the week before: every international certificate, national ones with A or A+. It names the student, the class, the result and all the teachers who teach the student that subject. With a picture (students' photos).
+- Portal → Control panel → Automatic posts has a new card: all on/off, international / national on/off, lowest SAT and IELTS score, lowest national level, teachers' names on/off, a switch for each student of the next post, and a switch to take a result out of a post already made.
+- Old certificates that are added late, results without a PDF and the same paper added twice never get a post. The first week begins on 28 December 2026, the first post can come on 4 January 2027.
+- Database: `portal/sql/203-auto-cert-posts.sql` (two new tables, one weekly job; nothing old is changed).
+- How to check: add a new certificate with its PDF in the portal, open Control panel → Automatic posts: it is under "Next post". On Monday morning the post is in News.
+
 ## 2026-12-26 (41): Control panel: tab "Avtomat postlar" (SQL 202)
 - **New tab in the control panel**: one switch for all birthday posts and a switch for every teacher, the next birthdays first, a preview of each post in 4 languages, who has no birthday or photo, the posts already made and who changed what.
 - A change made before midnight works from that night. Posts already on the website stay.

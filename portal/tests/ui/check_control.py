@@ -80,6 +80,12 @@ RPC = r"""
     cp_alerts_set: (a) => (C.alerts = [a.p_tile, a.p_on], Object.assign({}, C.me.alerts, { [a.p_tile]: a.p_on })),
     cp_backup_log_list: () => [{ at: iso(HR), by_name: 'Mısal Admin', action: 'download', file: 'db-backups/kegeyli-portal-2026-12-20.dump' }],
     auto_post_home: () => window.__NOAUTO ? { __error: { message: 'Could not find the function public.auto_post_home in the schema cache', code: 'PGRST202' } } : { now: C.auto || [{ k: 'teacher_bday', w: 'misal-eki', on: false }], log: [{ k: 'teacher_bday', w: 'misal-eki', on: false, at: iso(HR), by: 'Mısal <b>Admin</b>' }] },
+    auto_cert_next: () => window.__NOCERT ? { __error: { message: 'Could not find the function public.auto_cert_next in the schema cache', code: 'PGRST202' } } : {
+        opts: C.copts || { intl_on: true, nat_on: true, teachers: true, sat_min: 0, ielts_min: 0, nat: 'A', upto: '2026-12-28' }, day: '2027-01-04',
+        rows: [{ w: 'c11', n: 'Oqıwshı <b>Bir', c: '10-A', k: 'sat', s: 'SAT', y: 'Digital SAT', l: null, r: '1300', t: ['misal-bir', 'misal-eki'] }, { w: 'c12', n: 'Oqıwshı Eki', c: '9-B', k: 'nat', s: 'Matematika', y: 'x', l: 'A+', r: '71.2', t: [] }]
+          .map(x => ({ ...x, on: !(C.auto || []).some(y => y.k === 'cert' && y.w === x.w && !y.on) })),
+        done: [{ id: 7, d: '2026-12-28', n: 'Oqıwshı Úsh', c: '11-A', k: 'ielts', s: 'Ingliz tili', y: 'IELTS', l: 'C1', r: '7.0', t: ['misal-bir'], on: C.shown !== false }] },
+    auto_cert_opts_set: (a) => (C.copts = a.p_opts, null), auto_cert_show: (a) => (C.showid = a.p_id, C.shown = a.p_on, null),
     auto_post_set: (a) => { C.autoset = (C.autoset || []).concat([[a.p_kind, a.p_who, a.p_on]]); C.auto = (C.auto || [{ k: 'teacher_bday', w: 'misal-eki', on: false }]).filter(x => x.w !== a.p_who).concat([{ k: a.p_kind, w: a.p_who, on: a.p_on }]); return null; },
     sd_home: () => ({ now: iso(0), limits: {}, latest: {}, history: [] }),
     sd_cleanup_info: () => [],
@@ -263,27 +269,44 @@ with sync_playwright() as pw:
 
     # Automatic posts (sql/202, control-auto.js)
     ctx, p, errs = open_page(br, page='control.html#auto'); p.wait_for_timeout(300)
-    names = p.eval_on_selector_all('.cpa-row', 'els => els.map(e => e.dataset.s)')
+    names = p.eval_on_selector_all('[data-kind="teacher_bday"] .cpa-row', 'els => els.map(e => e.dataset.s)')
     ok(names == ['misal-tort', 'misal-eki', 'misal-bir', 'misal-ush'], f'auto: next birthday first, no date last {names}')
-    ok(p.locator('.cpa-row input:checked').count() == 2 and p.locator('[data-s="misal-ush"] input:disabled').count() == 1 and 'cpa-off' in p.get_attribute('[data-s="misal-eki"]', 'class'), 'auto: on by default, one off, no date = no switch')
+    ok(p.locator('[data-kind="teacher_bday"] .cpa-row input:checked').count() == 2 and p.locator('[data-s="misal-ush"] input:disabled').count() == 1 and 'cpa-off' in p.get_attribute('[data-s="misal-eki"]', 'class'), 'auto: on by default, one off, no date = no switch')
     p.click('[data-s="misal-bir"] .cpn-sw'); p.wait_for_timeout(300)
     ok(p.evaluate('window.__CP.autoset') == [['teacher_bday', 'misal-bir', False]] and not p.is_checked('[data-s="misal-bir"] input'), 'auto: one teacher switched off')
     p.click('[data-s="misal-bir"] .cpn-sw'); p.wait_for_timeout(300)
     ok(p.evaluate('window.__CP.autoset.length') == 2 and p.is_checked('[data-s="misal-bir"] input'), 'auto: and on again')
     p.click('[data-s="misal-tort"] .cpn-sw'); p.wait_for_timeout(300)
     ok('from next year' in p.inner_text('body'), 'auto: a change on the birthday itself is explained')
-    p.click('[data-f="off"]'); ok(p.locator('.cpa-row').count() == 2, 'auto: filter "Switched off"')
-    p.click('[data-f="miss"]'); ok(p.locator('.cpa-row').count() == 4, 'auto: filter "Something missing"')
-    p.click('[data-f="all"]'); p.fill('#cpaQ', 'eki'); ok(p.locator('.cpa-row').count() == 1, 'auto: search'); p.fill('#cpaQ', '')
+    p.click('[data-f="off"]'); ok(p.locator('[data-kind="teacher_bday"] .cpa-row').count() == 2, 'auto: filter "Switched off"')
+    p.click('[data-f="miss"]'); ok(p.locator('[data-kind="teacher_bday"] .cpa-row').count() == 4, 'auto: filter "Something missing"')
+    p.click('[data-f="all"]'); p.fill('#cpaQ', 'eki'); ok(p.locator('[data-kind="teacher_bday"] .cpa-row').count() == 1, 'auto: search'); p.fill('#cpaQ', '')
     p.click('[data-see="misal-eki"]'); p.wait_for_timeout(150)
     ok('Happy Eki' in p.inner_text('#cpaDlg') and p.locator('#cpaDlg p b').count() == 1 and p.locator('#cpaDlg p img').count() == 0 and not p.evaluate('window.__HACK'), 'auto: preview, only bold and line breaks')
     p.click('#cpaDlg [data-li="0"]'); ok('Qutlı Eki' in p.inner_text('#cpaDlg'), 'auto: preview in another language'); p.click('#cpaDlg [data-x]')
     hrefs = p.eval_on_selector_all('#cpPane .cpn-log a', 'els => els.map(e => e.getAttribute("href"))')
     ok(hrefs == ['/news/', '/news/x/'] and 'Admin</b>' in p.inner_text('#cpPane'), 'auto: posts made and who changed what, nothing from outside is HTML')
-    p.click('.cpa-head .cpn-sw'); p.wait_for_timeout(300)
-    ok(p.evaluate('window.__CP.autoset.at(-1)') == ['teacher_bday', '', False] and p.locator('.cpa-dim').count() == 1, 'auto: the whole kind switched off')
+    p.click('[data-kind="teacher_bday"] .cpa-head .cpn-sw'); p.wait_for_timeout(300)
+    ok(p.evaluate('window.__CP.autoset.at(-1)') == ['teacher_bday', '', False] and p.locator('[data-kind="teacher_bday"] .cpa-dim').count() == 1, 'auto: the whole kind switched off')
     p.click('[data-tab="jobs"]'); p.wait_for_timeout(300); n = p.evaluate('window.__CP.autoset.length')
     ok(p.evaluate("document.getElementById('cpPane').onchange === null") and n == 4 and not errs, f'auto: other tabs are not touched {errs}'); ctx.close()
+    # Certificate posts (sql/203)
+    ctx, p, errs = open_page(br, page='control.html#auto'); p.wait_for_timeout(300); K = '[data-kind="cert"] '
+    ok(p.locator(K + '.cpa-cert').count() == 3 and '1300' in p.inner_text(K) and '<b>Bir' in p.inner_text(K), 'cert: next post and results already posted')
+    p.click(K + 'label:has([data-w="c12"])'); p.wait_for_timeout(300)
+    ok(p.evaluate('window.__CP.autoset.at(-1)') == ['cert', 'c12', False] and not p.is_checked(K + '[data-w="c12"]'), 'cert: one student switched off')
+    p.select_option(K + '[data-o="sat_min"]', '1300'); p.wait_for_timeout(300)
+    ok(p.evaluate('window.__CP.copts.sat_min') == 1300 and p.input_value(K + '[data-o="sat_min"]') == '1300', 'cert: lowest SAT score')
+    p.select_option(K + '[data-o="nat"]', 'A+'); p.wait_for_timeout(300); p.click(K + 'label:has([data-o="teachers"])'); p.wait_for_timeout(300)
+    ok(p.evaluate('[window.__CP.copts.nat, window.__CP.copts.teachers, window.__CP.copts.sat_min]') == ['A+', False, 1300], 'cert: level and teachers, other rules kept')
+    p.click(K + 'label:has([data-o="nat_on"])'); p.wait_for_timeout(300)
+    ok(p.evaluate('window.__CP.copts.nat_on') is False and p.locator(K + '[data-o="nat"]').count() == 0, 'cert: national certificates off')
+    p.click(K + 'summary'); p.click(K + 'label:has([data-done="7"])'); p.wait_for_timeout(300)
+    ok(p.evaluate('[window.__CP.showid, window.__CP.shown]') == [7, False] and p.locator(K + 'details[open]').count() == 1, 'cert: a result taken out of a made post, the list stays open')
+    p.click(K + '.cpa-head .cpn-sw'); p.wait_for_timeout(300)
+    ok(p.evaluate('window.__CP.autoset.at(-1)') == ['cert', '', False] and not errs, f'cert: all certificate posts off {errs}')
+    p.evaluate("window.__NOCERT = 1; CAU.tab(document.getElementById('cpPane'))"); p.wait_for_timeout(300)
+    ok(p.locator(K).count() == 0 and p.locator('[data-kind="teacher_bday"]').count() == 1, 'cert: without sql/203 the birthday card still works'); ctx.close()
     ctx, p, errs = open_page(br, page='control.html#auto', mode='')
     p.evaluate("window.__NOAUTO = 1; CAU.tab(document.getElementById('cpPane'))"); p.wait_for_timeout(300)
     ok('202-auto-posts.sql' in p.inner_text('#cpPane'), 'auto: without sql/202 the tab says which file to run'); ctx.close()

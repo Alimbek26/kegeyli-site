@@ -112,12 +112,16 @@ def allowed(slug, day, rules):
     return all(on.values())
 
 
+def ascii_name(x):
+    return unicodedata.normalize("NFKD", x.replace("ı", "i")).encode("ascii", "ignore").decode()
+
+
 def names(j):
     """(first name, surname) in Karakalpak, English, Uzbek and Russian."""
     cy = TEACHERS[j][0]
     s, f = TP.name(j, "kaa").split()[:2]
     rs, rf = TP.name(j, "ru").translate(str.maketrans("ҚқҒғҲҳЎў", "КкГгХхУу")).split()[:2]
-    plain = lambda x: unicodedata.normalize("NFKD", x.replace("ı", "i")).encode("ascii", "ignore").decode()
+    plain = ascii_name
     uz = lambda x: "".join("g‘" if c == "ǵ" else "G‘" if c == "Ǵ" else plain(c) or c for c in x)
     return KAA.get(cy, (f, s)), (plain(f), plain(s)), (uz(f), uz(s)), (rf, rs)
 
@@ -142,21 +146,18 @@ def text(j, i, day):
     return "\n\n".join(ps + [P3[i]])
 
 
-def picture(j, day, small=None):
-    """The festive picture (1600×900): the teacher's photo in a gold ring, greeting in Karakalpak. Returns its address under photos/.
-    small = file for a 640 px preview instead."""
-    from PIL import Image, ImageDraw, ImageFont, ImageFilter
-    s = TP.slug(TEACHERS[j][0]); rel = f"news/auto/{day.isoformat()}-{s}.jpg"
-    rnd = random.Random(s); W, H, S = 1600, 900, 2; cx, cy, R = 1160, 450, 264
+def scene(seed, clear, ring=None):
+    """Blue background 1600×900 with confetti (not where clear(x, y)) and, round `ring`, two orbits. Also used by certpost.py."""
+    from PIL import Image, ImageDraw
+    rnd = random.Random(seed); W, H, S = 1600, 900, 2; cx, cy = ring or (800, 380)
     cols = ["#ffd166", "#ff6b6b", "#4cc9f0", "#7ae0b0", "#ffffff"]
-    # background: soft light behind the photo
     g = Image.radial_gradient("L").resize((2600, 2000)); lay = Image.new("L", (W, H), 255)
     lay.paste(g.crop((1300 - cx, 1000 - cy, 1300 - cx + W, 1000 - cy + H)))
     im = Image.composite(Image.new("RGB", (W, H), "#0b1d42"), Image.new("RGB", (W, H), "#28559b"), lay)
-    # rings and confetti, drawn twice as large and made smaller for smooth edges
+    # drawn twice as large and made smaller for smooth edges
     top = Image.new("RGBA", (W * S, H * S), (11, 29, 66, 0)); d = ImageDraw.Draw(top)
     rx, ry = 400, 150
-    for ang, dots in ((-28, ((3.5, cols[2], 17), (.25, cols[1], 14))), (32, ((2.9, cols[3], 15), (6.1, cols[0], 18)))):
+    for ang, dots in ((-28, ((3.5, cols[2], 17), (.25, cols[1], 14))), (32, ((2.9, cols[3], 15), (6.1, cols[0], 18)))) if ring else ():
         a = math.radians(ang)
         pt = lambda t: (cx + rx * math.cos(t) * math.cos(a) - ry * math.sin(t) * math.sin(a), cy + rx * math.cos(t) * math.sin(a) + ry * math.sin(t) * math.cos(a))
         d.line([(x * S, y * S) for x, y in (pt(k * math.pi / 180) for k in range(361))], fill="#ffd1668c", width=3 * S, joint="curve")
@@ -167,7 +168,7 @@ def picture(j, day, small=None):
     k = 0
     while k < 95:
         x, y = rnd.randint(10, W - 10), rnd.randint(10, H - 10)
-        if math.hypot(x - cx, y - cy) < 340 or (90 < x < 830 and 195 < y < 800):
+        if clear(x, y):
             continue
         k += 1; c = rnd.choice(cols) + "d9"
         if rnd.random() < .6:
@@ -176,25 +177,42 @@ def picture(j, day, small=None):
         else:
             r = rnd.randint(3, 6); d.ellipse([(x - r) * S, (y - r) * S, (x + r) * S, (y + r) * S], fill=c)
     top = top.resize((W, H), Image.LANCZOS); im.paste(top, (0, 0), top)
-    # shadow, ring, photo
-    sh = Image.new("L", (W, H), 0); ImageDraw.Draw(sh).ellipse([cx - R, cy - R + 24, cx + R, cy + R + 24], fill=120)
-    im.paste("#000000", (0, 0), sh.filter(ImageFilter.GaussianBlur(26)))
+    return im
+
+
+def medal(im, cx, cy, R, photo, ini):
+    """A round photo (square PIL picture) or initials in a gold ring with a soft shadow."""
+    from PIL import Image, ImageDraw, ImageFilter, ImageFont
+    sh = Image.new("L", im.size, 0); ImageDraw.Draw(sh).ellipse([cx - R, cy - R + R // 11, cx + R, cy + R + R // 11], fill=120)
+    im.paste("#000000", (0, 0), sh.filter(ImageFilter.GaussianBlur(max(6, R // 10))))
     def disc(r, fill, alpha=255):
         m = Image.new("L", (r * 4, r * 4), 0); ImageDraw.Draw(m).ellipse([0, 0, r * 4 - 1, r * 4 - 1], fill=alpha)
         im.paste(fill if isinstance(fill, Image.Image) else Image.new("RGB", (r * 2, r * 2), fill), (cx - r, cy - r), m.resize((r * 2, r * 2), Image.LANCZOS))
-    font = lambda f, z: ImageFont.truetype(os.path.join(ROOT, "files", "fonts", "fira-anton", f"FiraSans-{f}.ttf"), z)
-    first, sur = names(j)[0]
-    disc(R + 20, "#ffffff", 31); disc(R + 6, "#ffd166")
-    src = next((f for f in (f"{s}-p.jpg", f"{s}.jpg") if os.path.exists(os.path.join(ROOT, "photos", "teachers", f))), None)
-    if src:
-        with Image.open(os.path.join(ROOT, "photos", "teachers", src)) as ph:
-            ph = ph.convert("RGB"); q = min(ph.size); q = int(q * .93); x0 = (ph.width - q) // 2; y0 = int((ph.height - q) * .24)
-            disc(R, ph.crop((x0, y0, x0 + q, y0 + q)).resize((R * 2, R * 2), Image.LANCZOS))
+    disc(R + max(6, R * 20 // 264), "#ffffff", 31); disc(R + max(3, R * 6 // 264), "#ffd166")
+    if photo:
+        disc(R, photo.resize((R * 2, R * 2), Image.LANCZOS))
     else:
         disc(R, "#3b6db8")
+        ImageDraw.Draw(im).text((cx, cy), ini, font=ImageFont.truetype(os.path.join(ROOT, "files", "fonts", "fira-anton", "FiraSans-Bold.ttf"), R * 200 // 264), fill="#ffffff", anchor="mm")
+
+
+def picture(j, day, small=None):
+    """The festive picture (1600×900): the teacher's photo in a gold ring, greeting in Karakalpak. Returns its address under photos/.
+    small = file for a 640 px preview instead."""
+    s = TP.slug(TEACHERS[j][0]); rel = f"news/auto/{day.isoformat()}-{s}.jpg"
+    from PIL import Image, ImageDraw, ImageFont
+    cx, cy, R = 1160, 450, 264; W, H = 1600, 900
+    im = scene(s, ring=(cx, cy), clear=lambda x, y: math.hypot(x - cx, y - cy) < 340 or (90 < x < 830 and 195 < y < 800))
+    font = lambda f, z: ImageFont.truetype(os.path.join(ROOT, "files", "fonts", "fira-anton", f"FiraSans-{f}.ttf"), z)
+    first, sur = names(j)[0]
+    src = next((f for f in (f"{s}-p.jpg", f"{s}.jpg") if os.path.exists(os.path.join(ROOT, "photos", "teachers", f))), None)
+    ph = None
+    if src:
+        with Image.open(os.path.join(ROOT, "photos", "teachers", src)) as f0:
+            f0 = f0.convert("RGB"); q = int(min(f0.size) * .93); x0 = (f0.width - q) // 2; y0 = int((f0.height - q) * .24)
+            ph = f0.crop((x0, y0, x0 + q, y0 + q))
+    medal(im, cx, cy, R, ph, first[0] + sur[0])
     d = ImageDraw.Draw(im)
-    if not src:
-        d.text((cx, cy), first[0] + sur[0], font=font("Bold", 200), fill="#ffffff", anchor="mm")
     y = 288
     for t in ("Tuwılǵan", "kúnińiz", "qutlı bolsın!"):
         d.text((120, y), t, font=font("Bold", 84), fill="#ffd166", anchor="ls"); y += 89
@@ -242,7 +260,7 @@ def entries(by_hand):
                 nm = [" ".join(x) for x in names(j)]
                 title = tuple(TITLE[i].format(n=nm[i]) for i in range(4))
                 out.append(dict(date=day.isoformat(), tag="announce", photo=picture(j, day), focus="50% 50%", link=TP.sub_of(j), link_t=LINK_T,
-                                title=title, text=tuple(text(j, i, day) for i in range(4)), auto=True))
+                                title=title, text=tuple(text(j, i, day) for i in range(4)), auto=KIND))
             except Exception as e:
                 print(f"birthday post left out: {t[0]} {y}: {e!r}")
     return out
@@ -267,7 +285,7 @@ def write_panel(news, sub):
             except Exception as e:
                 print(f"birthday preview left out: {t[0]}: {e!r}")
         ppl.append(p)
-    posts = [{"d": n["date"], "s": n["link"].split("/")[1], "u": "/" + sub(n)} for n in news if n.get("auto")]
+    posts = [{"d": n["date"], "k": n["auto"], "s": n["link"].split("/")[1] if n["auto"] == KIND else "", "n": n["title"][0], "u": "/" + sub(n)} for n in news if n.get("auto")]
     os.makedirs(base, exist_ok=True)
     with open(os.path.join(ROOT, *PANEL.split("/")), "w", encoding="utf-8") as f:
         json.dump({"made": b.isoformat(), "from": FROM, "on": ON, "people": ppl, "posts": sorted(posts, key=lambda x: x["d"], reverse=True), "rules": RULES or []}, f, ensure_ascii=False, separators=(",", ":"))

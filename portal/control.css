@@ -315,3 +315,11 @@
 .cpa-in img { display: block; width: 100%; height: auto; border-radius: 14px; }
 .cpa-in h3 { margin: 14px 0 6px; }
 .cpa-in p { margin: 0 0 10px; line-height: 1.6; overflow-wrap: anywhere; }
+/* certificate posts (sql/203) */
+.cpa-res { display: block; font-weight: 600; color: light-dark(var(--teal-dark), var(--gold)); }
+.cpa-h3 { margin: 18px 0 4px; font-size: 1.02rem; }
+.cpa-sels { display: flex; flex-wrap: wrap; gap: 8px 16px; margin-top: 8px; }
+.cpa-sel { display: inline-flex; align-items: center; gap: 8px; margin: 0; font-size: .9rem; font-weight: 400; }
+.cpa-sel select { width: auto; min-height: 38px; }
+.cpa-done { margin: 14px 0 6px; }
+.cpa-done summary { cursor: pointer; font-weight: 600; padding: 8px 0; }

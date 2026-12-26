@@ -414,6 +414,8 @@ import tgfeatured as _TGF  # Telegram posts promoted to this page with 4-languag
 NEWS += _TGF.entries()
 import bdaypost as _BDP  # teachers' birthday posts, made by the nightly build
 NEWS += _BDP.entries(NEWS)
+import certpost as _CTP  # weekly congratulation posts for new certificates
+NEWS += _CTP.entries()
 _ORDER = sorted(NEWS, key=lambda n: n["date"], reverse=True)
 
 

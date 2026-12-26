@@ -37,3 +37,4 @@ _src/portal_import/out/
 /photos/news/cards/news-auto-*
 /portal/data/auto-posts.json
 /portal/data/auto/
+/portal/data/auto-certs.json
