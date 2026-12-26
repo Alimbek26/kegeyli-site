@@ -1,6 +1,6 @@
 # Tiny weather label on the school photo of the home page: "❄️ Kegeyli −5°". Prefix `hwx-`, styles at the end of style.css.
 # Same source, address, weather groups and saved copy (sessionStorage 'kq-wx', used for 15 minutes here) as the portal strip (portal/dash-welcome.js:
-# change both). Only the school's place is asked for. No answer = the label stays hidden. The link is the credit Open-Meteo asks for.
+# change both). Only the school's place is asked for. No answer = the label stays hidden. It opens weather/ (weather.py), where the credit with the link to Open-Meteo stands.
 import json
 
 L = lambda a, b, c, d: (a, b, c, d)
@@ -25,9 +25,9 @@ try{sessionStorage.setItem(K,JSON.stringify({at:Date.now(),w:w}))}catch(e){}draw
 if(document.readyState==='complete')get();else addEventListener('load',get);function back(){if(!document.hidden&&document.readyState==='complete')get()}setInterval(back,3e5);document.addEventListener('visibilitychange',back);addEventListener('pageshow',function(e){if(e.persisted)back()})})()"""
 
 
-def html(i):
+def html(i, href):
     from html import escape
     x = {k: [d, n, w[i]] for k, (d, n, w) in WX.items()}
-    return (f'<a class="hwx" id="hwx" href="https://open-meteo.com/" target="_blank" rel="noopener" hidden data-t="{TIP[i]}" data-p="{PLACE[i]}" '
+    return (f'<a class="hwx" id="hwx" href="{href}" hidden data-t="{TIP[i]}" data-p="{PLACE[i]}" '
             f'data-x="{escape(json.dumps(x, ensure_ascii=False, separators=(",", ":")))}"><i aria-hidden="true"></i><span>{PLACE[i]}</span><b></b></a>'
             f'<script>{JS}</script>')
