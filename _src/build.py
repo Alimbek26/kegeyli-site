@@ -52,6 +52,7 @@ import projects as PRJ
 import ogcards as OGC
 import homebday as HBD
 import homewx as HWX
+import resources as RSRC
 import newyear as NYR
 import studentbday as SBD
 import privacy_note as PRIV
@@ -1937,6 +1938,7 @@ def home_body(lang, t, i, up):
 </section>
 {HPL.CSS}{GRV.CSS}{HPL.adm_steps(lang, i, "admission/")}
 {HPL.who(lang, i, lambda k: up + k if k == "portal/" else k)}
+{RSRC.section(i)}
 {NYR.band(lang, i)}{HBD.band(lang, i, up)}{SBD.today_band(lang, i, up, "")}
 {HPL.happen(i, [ANN.home(LI[lang], lambda k: k), home_news(i, lang, up, t['nav'][3]), UPC.home_band(lang, CAL.SUB, "admission/")])}
 
