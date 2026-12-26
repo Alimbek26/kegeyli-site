@@ -1,0 +1,65 @@
+/* Contact details and admission dates of the website (siteinfo.html, sql/208). Every class starts with sif-; the frame of the page comes from sitenews.css (snw-).
+   The previews (.sif-foot, .sif-q, .sif-strip, .sif-adm, .sif-steps) keep the website's own colours in both themes on purpose. */
+.sif-dot { display: inline-block; width: 9px; height: 9px; margin-left: 7px; border-radius: 50%; background: var(--gold); vertical-align: 2px; } .sif-dot[hidden] { display: none; }
+.sif-state { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; min-height: 34px; margin-bottom: 18px; color: var(--soft); font-size: 14.5px; }
+.sif-st { display: inline-flex; align-items: center; gap: 7px; font-weight: 600; }
+.sif-st-on { color: light-dark(#125c2d, #6fd596); } .sif-st-going, .sif-st-night, .sif-st-old { color: light-dark(#7a5000, #f2c45c); }
+.sif-st-going svg { animation: sif-beat 1.4s ease-in-out infinite alternate; } @keyframes sif-beat { to { opacity: .35; } }
+
+/* the year of admission: one line from left to right, on phones from top to bottom */
+.sif-line { margin-bottom: 26px; padding: 20px 24px 22px; border-radius: 18px; background: var(--card); box-shadow: var(--shadow); }
+.sif-line h2 { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; font-size: 19px; }
+.sif-now { padding: 4px 13px; border-radius: 99px; font: 600 14px/1.5 Inter, sans-serif; background: var(--tealbg); color: var(--teal); }
+.sif-now-now { background: var(--greenbg); color: light-dark(#125c2d, #6fd596); } .sif-now-wait { background: var(--bg); color: var(--soft); }
+.sif-line ol { list-style: none; margin: 24px 0 0; padding: 0; display: grid; grid-template-columns: repeat(5, 1fr); }
+.sif-line li { position: relative; display: grid; align-content: start; gap: 2px; padding: 26px 12px 0 0; }
+.sif-line li::before { content: ""; position: absolute; left: 0; right: 0; top: 7px; height: 3px; background: var(--line); } .sif-line li:last-child::before { right: 100%; }
+.sif-line li i { position: absolute; left: 0; top: 0; width: 17px; height: 17px; border-radius: 50%; background: var(--card); box-shadow: inset 0 0 0 3px var(--teal), 0 0 0 4px var(--card); }
+.sif-line li b { font: 600 16px/1.35 "Inter Tight", Inter, sans-serif; } .sif-line li span { color: var(--soft); font-size: 14px; line-height: 1.4; }
+.sif-line li em { font-style: normal; font-size: 13px; color: light-dark(#7a5000, #f2c45c); }
+.sif-line .done::before, .sif-line .done i { background: var(--teal); } .sif-line .next i { background: var(--gold); box-shadow: 0 0 0 4px var(--goldbg); } .sif-line .no i { box-shadow: inset 0 0 0 3px var(--line), 0 0 0 4px var(--card); } .sif-line .no b { color: var(--soft); font-weight: 500; }
+.sif-over { align-items: center; } .sif-over p { flex: 1; } .sif-over .btn { flex: none; }
+
+/* the form */
+.sif-page .snw-box h2 { display: flex; align-items: center; gap: 10px; } .sif-page .snw-box h2 svg { color: var(--teal); }
+.sif-page .snw-box input:not([type=checkbox], [type=radio]) { min-height: 46px; } .sif-page .snw-box .sif-g0 { margin-top: 0; }
+.sif-pre { display: flex; align-items: stretch; } .sif-pre i { display: grid; place-items: center; padding: 0 10px 0 13px; border: 1.5px solid var(--line); border-right: 0; border-radius: 10px 0 0 10px; background: var(--bg); color: var(--soft); font-style: normal; font-size: 15px; }
+.sif-pre input { flex: 1; min-width: 0; border-top-left-radius: 0; border-bottom-left-radius: 0; }
+.sif-addr { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 10px 16px; align-items: center; } .sif-page .sif-addr label { margin: 0; }
+.sif-here { margin: 12px 0 18px; } .sif-long { margin: 12px 0 0; font-weight: 600; color: var(--teal); min-height: 1.5em; } #bClr[hidden] { display: none; }
+.sif-page [aria-invalid=true] { border-color: var(--red); box-shadow: 0 0 0 3px var(--redbg); }
+.sif-n { flex: 1; align-self: center; color: var(--soft); font-size: 14.5px; } .sif-n.on { color: var(--ink); font-weight: 600; }
+
+/* how it will look on the website */
+.sif-cap { margin: 18px 2px 8px; color: var(--soft); font-size: 13.5px; line-height: 1.45; } .sif-cap:first-child { margin-top: 0; }
+.sif-ph { margin-bottom: 4px; } .sif-ph button { flex: 1; padding: 9px 6px; line-height: 1.25; }
+.sif-foot { padding: 20px; border-radius: 16px; background: linear-gradient(180deg, #0b5f78, #08475a); color: #fff; } .sif-foot h4 { margin: 0 0 10px; font: 600 16px "Inter Tight", Inter, sans-serif; }
+.sif-foot ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 3px; font-size: 14px; line-height: 1.5; } .sif-foot li { display: flex; gap: 10px; padding: 6px 8px; margin: 0 -8px; border-radius: 8px; overflow-wrap: anywhere; } .sif-foot li > span { min-width: 0; } .sif-foot svg { flex: none; margin-top: 2px; color: #e8b94a; }
+.sif-foot .new { background: rgba(232, 185, 74, .24); box-shadow: inset 0 0 0 1.5px #e8b94a; }
+.sif-q { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } .sif-q div { min-width: 0; padding: 13px 14px; border: 1px solid var(--line); border-radius: 14px; background: var(--card); } .sif-q svg { color: var(--teal); } .sif-q b { display: block; font-size: 14.5px; } .sif-q small { color: var(--soft); font-size: 12.5px; overflow-wrap: anywhere; }
+.sif-q .new { border-color: var(--gold); box-shadow: inset 0 0 0 1px var(--gold); background: var(--goldbg); }
+.sif-map { margin-top: 8px; height: 190px; border-radius: 14px; overflow: hidden; background: var(--line); } .sif-map iframe { display: block; width: 100%; height: 100%; border: 0; } .sif-map p { margin: 0; padding: 20px; }
+.sif-strip { display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-radius: 12px; background: #fbf1d9; color: #3d2f0b; font-size: 13.5px; line-height: 1.45; } .sif-strip p { margin: 0; } .sif-strip i { flex: none; width: 9px; height: 9px; border-radius: 50%; background: #e09b12; }
+.sif-adm { padding: 20px; border-radius: 16px; background: linear-gradient(135deg, #0b3b5c, #0b5f78 55%, #0f766e); color: #fff; font-size: 14px; line-height: 1.55; }
+.sif-adm > span { display: inline-block; padding: 4px 12px; border-radius: 99px; background: #fbbf24; color: #422006; font-weight: 700; font-size: 13px; } .sif-adm h3 { margin: 12px 0 0; font-size: 20px; color: #fff; } .sif-adm p { margin: 8px 0 0; } .sif-adm > small { display: block; margin-top: 8px; color: #dcebf0; font-size: 12.5px; }
+.sif-u { display: flex; gap: 8px; margin: 10px 0 14px; } .sif-u div { min-width: 64px; padding: 8px 10px; border-radius: 12px; background: rgba(255, 255, 255, .15); text-align: center; } .sif-u b { display: block; font: 700 23px/1.15 "Inter Tight", Inter, sans-serif; font-variant-numeric: tabular-nums; } .sif-u small { font-size: 12px; }
+.sif-b { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; } .sif-b em { padding: 8px 13px; border-radius: 10px; font-style: normal; font-weight: 700; font-size: 13.5px; background: #fbbf24; color: #422006; } .sif-b em + em, .sif-b em:only-child { background: rgba(255, 255, 255, .16); color: #fff; }
+.sif-steps { padding: 18px 20px; border: 1px solid var(--line); border-radius: 16px; background: var(--card); } .sif-steps h3 { font-size: 17px; line-height: 1.3; } .sif-steps ol { margin: 12px 0 0; padding: 0; list-style: none; counter-reset: s; display: grid; gap: 12px; }
+.sif-steps li { counter-increment: s; position: relative; padding-left: 40px; font-size: 14.5px; line-height: 1.4; } .sif-steps li::before { content: counter(s); position: absolute; left: 0; top: 2px; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: #0b5f78; color: #fff; font-weight: 700; } .sif-steps li b { display: block; } .sif-steps li span { color: var(--soft); }
+
+/* before saving: what changes */
+.sif-dlg { width: min(94vw, 620px); }
+.sif-diff { margin: 0; max-height: 52vh; overflow: auto; } .sif-diff div { padding: 12px 0; border-bottom: 1px solid var(--line); } .sif-diff dt { margin-bottom: 4px; font-weight: 600; font-size: 14px; color: var(--soft); } .sif-diff dd { margin: 0; display: grid; gap: 2px; overflow-wrap: anywhere; }
+.sif-diff del { color: var(--soft); text-decoration-thickness: 1px; } .sif-diff ins { text-decoration: none; font-weight: 600; font-size: 17px; }
+.sif-paper { display: flex; gap: 10px; margin: 16px 0 0; padding: 12px 14px; border-radius: 12px; background: var(--goldbg); font-size: 14.5px; line-height: 1.5; } .sif-paper svg { flex: none; margin-top: 2px; }
+.sif-cur { font-style: normal; font-size: 13.5px; font-weight: 600; color: light-dark(#125c2d, #6fd596); }
+.sif-vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+@media (max-width: 760px) {
+  .sif-line { padding: 18px 16px; } .sif-line ol { grid-template-columns: 1fr; margin-top: 18px; } .sif-line li { padding: 0 0 18px 32px; } .sif-line li:last-child { padding-bottom: 0; }
+  .sif-line li::before { left: 7px; right: auto; top: 8px; bottom: -8px; width: 3px; height: auto; } .sif-line li:last-child::before { display: none; } .sif-line li i { top: 3px; }
+  .sif-over { flex-wrap: wrap; } .sif-over p { flex: 1 1 200px; } .sif-over .btn { width: 100%; }
+  .sif-addr { grid-template-columns: 1fr; gap: 6px; } .sif-addr input { margin-bottom: 8px; }
+  .sif-page .snw-foot > div { flex-wrap: wrap; } .sif-n { flex: 1 0 100%; text-align: center; font-size: 13.5px; }
+}
+@media (prefers-reduced-motion: reduce) { .sif-st-going svg { animation: none; } }

@@ -55,8 +55,10 @@ ok(mod.search(idx, 'how do I').length === 0, 'a question of only small words fin
 ok(mod.norm('Qabıl O‘qish') === 'qabil oqish', 'letters are normalised like the site search');
 
 // hidden lines are not read as today's truth, hidden panels stay
+// the dates come from the portal (sql/208): the closing day of this build
+const LAST = new Date(JSON.parse(readFileSync(join(ROOT, 'portal/data/site-info.json'), 'utf8')).admission.close).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', timeZone: 'UTC' });
 const adm = mod.pageText(readFileSync(join(ROOT, 'en/admission/index.html'), 'utf8'));
-ok(!/have closed|Applications are open/.test(adm) && /4 June|June 4/.test(adm) && /birth certificate/i.test(adm), 'admission page: no "open"/"closed" message for another day, dates and documents stay');
+ok(!/have closed|Applications are open/.test(adm) && new RegExp('\\b' + LAST + '\\b').test(adm) && /birth certificate/i.test(adm), 'admission page: no "open"/"closed" message for another day, dates and documents stay');
 ok(mod.pageText('<main><div class="p" hidden><p>5-A list</p></div><p aria-hidden="true">shown</p></main>').replace(/\s+/g, ' ') === '5-A list shown', 'hidden panels with real content stay');
 
 // one-step answer (no tool call)

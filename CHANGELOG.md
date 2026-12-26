@@ -2,6 +2,19 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-26 (53): Contact details and admission dates of the website are changed in the portal (SQL 208, function `assistant`)
+- New portal page "Baylanıs hám qabıllaw" (`siteinfo.html`, administrators only) with two parts:
+  - Contact details: phone, e-mail, Telegram, address in 4 languages, the point on the map, office hours, the Agency's helpline, the mailbox of the website's forms.
+  - Admission dates: opening and closing, entrance test, results, "official" or "expected", links to apply. After the season one button prepares the dates of the next year.
+- Beside the form you see how it will look on the website, in every language, and before, during and after admission. Before saving, the page shows what was and what will be.
+- One change reaches every page: header and footer, contact page, admission countdown, the 3 steps on the home page, the thin line at the top, calendar files, data for Google, letterheads of the portal's papers and the answers of the AI assistant. It takes about 5 minutes; if GitHub does not answer, the nightly build after 00:05 does it. The page says when the change is online.
+- "Ózgerisler tariyxı" keeps every version; an older one can be put back.
+- The admission card now names the test and results days when they are known. On the home page only dates that are not official yet have a star.
+- Not changed by itself: texts of older news, the personal pages of the leaders, the printed school booklet (`_src/make_booklet.py`) and the School Profile PDF.
+- If neither the portal nor the copy on the website (`portal/data/site-info.json`) can be read, the build stops and the website stays as it is.
+- To switch on: run `portal/sql/208-site-info.sql`, deploy the function `assistant`. After running 151 again, run 208 again.
+- **How to check**: portal, "Baylanıs hám qabıllaw": change the closing time of the office, look at the preview, press "Saytqa jiberiw". When the page says "Saytta tap usınday", open kegeyliqm.uz/contact/. Put it back through "Ózgerisler tariyxı". Tests: `portal/tests/ui/check_siteinfo.py`, `portal/tests/ui/check_siteinfo_site.py`, `portal/tests/rls/208-site-info.sql`.
+
 ## 2026-12-26 (52): Kitap: "1 page" or "2 pages" in a photo (no SQL)
 - A wide photo of one page was taken for an open book and cut in the middle. Over the picture there is now a choice: "Súwrette 1 bet" or "Súwrette 2 bet". Kitap cuts that photo again and reads it; the other pages keep their corrections and ticks.
 - If that photo already has corrections, Kitap asks first. Books added before this change do not have the choice: add the scan again.

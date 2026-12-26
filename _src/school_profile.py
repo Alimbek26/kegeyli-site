@@ -1,6 +1,7 @@
 # School Profile 2026–2027 (English): a two-page A4 document for universities, built from the same data as the website.
 # Written to school-profile/index.html; the PDF is made from it with make_profile_pdf.py.
 import collections, html, json, os, statistics
+import infolive as INFO
 import graduates as G, achieve as A, offers as OF, profile_data as PD, schoolcal as CAL
 from teachers import TEACHERS
 
@@ -240,5 +241,5 @@ which runs Uzbekistan’s Presidential, creative and specialized schools. The sc
     dl = f'<a class="dl noprint" href="../{PDF}" download>Download PDF</a>' if os.path.exists(os.path.join(root, PDF)) else ""
     out = head + p1 + p2 + dl + "</body></html>"
     os.makedirs(os.path.join(root, "school-profile"), exist_ok=True)
-    open(os.path.join(root, "school-profile", "index.html"), "w", encoding="utf-8").write(out)
+    open(os.path.join(root, "school-profile", "index.html"), "w", encoding="utf-8").write(INFO.fit(out))
     return out

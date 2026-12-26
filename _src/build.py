@@ -216,10 +216,10 @@ import hashlib as _hl, re as _re
 STYLE_MIN = "\n".join(l.strip() for l in _re.sub(r"/\*.*?\*/", "", STYLE, flags=_re.S).splitlines() if l.strip())
 CSS_FILE = f"style.{_hl.sha1(STYLE_MIN.encode()).hexdigest()[:10]}.css"
 HERO = open(os.path.join(SRC, "hero.svg"), encoding="utf-8").read()
-PHONE = "+998906543398"; PHONE_TXT = "+998 90 654 33 98"
-EMAIL = "ixm013@piima.uz"; TG = "https://t.me/Kegeyliqanigelestirilgenmektebi"
-MAP = "https://maps.app.goo.gl/ZpG2M65NVNU99asAA"
-# Contact form: paste a free Web3Forms access key here (web3forms.com, sent to EMAIL) to deliver messages by e-mail.
+# Contact details and admission dates: changed in the portal (portal/siteinfo.html, sql/208), read by infolive.py
+import infolive as INFO
+PHONE, PHONE_TXT, EMAIL, TG, MAP, LAT, LNG = INFO.PHONE, INFO.PHONE_TXT, INFO.EMAIL, INFO.TG, INFO.MAP, INFO.LAT, INFO.LNG
+# Contact form: the web3forms.com key comes from the portal too; its messages go to the mailbox the key belongs to.
 # While empty, the form opens the visitor's e-mail app with the message prefilled instead.
 SUBJ_VIS = {  # icon path, colour
  "math": ('<path d="M5 12h14M12 5v14"/><path d="M5 19l14-14" opacity=".35"/>', "#2a7fd1"),
@@ -271,14 +271,13 @@ def topsayt(sub):
     if not TOPSAYT or sub.startswith(("verify/", "absence")):
         return ""
     return f'<span class="tsv"><script src="https://topsayt.uz/counter/{TOPSAYT}.js" async></script></span>'
-WEB3FORMS_KEY = "a9aa2bb5-5bc2-4b33-a802-1eab51f19597"
+WEB3FORMS_KEY = INFO.FORM_KEY
 FORM_X = {  # sending, sent, failed, mail-fallback hint
  "kaa": ("Jiberilmekte…", "Raxmet! Xabarıńız jiberildi. Tez arada baylanısamız.", "Jiberiw ámelge aspadı. Telefon yamasa Telegram arqalı jazıń.", "E-pochta programması ashıldı. Xabardı usı jerden jiberiń yamasa telefon / Telegram arqalı baylanısıń."),
  "en": ("Sending…", "Thank you! Your message was sent. We will contact you soon.", "Sending failed. Please call or write on Telegram.", "Your e-mail app has opened. Send the message from there, or contact us by phone / Telegram."),
  "uz": ("Yuborilmoqda…", "Rahmat! Xabaringiz yuborildi. Tez orada bog‘lanamiz.", "Yuborib bo‘lmadi. Telefon yoki Telegram orqali yozing.", "Elektron pochta ilovasi ochildi. Xabarni o‘sha yerdan yuboring yoki telefon / Telegram orqali bog‘laning."),
  "ru": ("Отправка…", "Спасибо! Сообщение отправлено. Мы скоро свяжемся с вами.", "Не удалось отправить. Позвоните или напишите в Telegram.", "Открылось приложение почты. Отправьте сообщение оттуда или свяжитесь по телефону / в Telegram."),
 }
-LAT, LNG = 42.764889, 59.623139
 
 FLAGS = {
  "en": '<svg viewBox="0 0 60 30" aria-hidden="true"><clipPath id="ukc"><path d="M30 15h30v15zv15H0zH0V0zV0h30z"/></clipPath><path d="M0 0v30h60V0z" fill="#012169"/><path d="M0 0l60 30M60 0L0 30" stroke="#fff" stroke-width="6"/><path d="M0 0l60 30M60 0L0 30" clip-path="url(#ukc)" stroke="#C8102E" stroke-width="4"/><path d="M30 0v30M0 15h60" stroke="#fff" stroke-width="10"/><path d="M30 0v30M0 15h60" stroke="#C8102E" stroke-width="6"/></svg>',
@@ -1505,17 +1504,17 @@ def page(lang, sub=""):
         elif sub in CLB.CSUBS:
             inner = CLB.club_body(sub, i, up, lambda k: href(lang, sub, lang, k))
         elif sub == CUA.SUB:
-            inner = CUA.body(i, up, lambda k: href(lang, sub, lang, k), "mr_successor")
+            inner = CUA.body(i, up, lambda k: href(lang, sub, lang, k), INFO.TG2_NAME)
         elif sub == CRS.SUB:
             inner = CRS.hub(i, up, lambda k: href(lang, sub, lang, k))
         elif sub == CRS.LSUB:
-            inner = CRS.lesson(i, up, lambda k: href(lang, sub, lang, k), "mr_successor")
+            inner = CRS.lesson(i, up, lambda k: href(lang, sub, lang, k), INFO.TG2_NAME)
         elif sub == CRS.SOP.SUB:
-            inner = CRS.SOP.page(i, up, lambda k: href(lang, sub, lang, k), "mr_successor")
+            inner = CRS.SOP.page(i, up, lambda k: href(lang, sub, lang, k), INFO.TG2_NAME)
         elif sub == CRS.CQ.SUB_TEST:
             inner = CRS.test_page(i, up, lambda k: href(lang, sub, lang, k), CD.supabase(), CV.SUB)
         elif sub == CRD.SUB:
-            inner = CRD.body(i, up, lambda k: href(lang, sub, lang, k), "mr_successor")
+            inner = CRD.body(i, up, lambda k: href(lang, sub, lang, k), INFO.TG2_NAME)
         elif sub == ABS.SUB:
             inner = ABS.body(i, lang, PHONE, PHONE_TXT, {c: [r["n"] for r in KG.roster(c)] for c in KG.CLASSES}, {c: HD.name(c, lang) for c in KG.CLASSES if c in HD.HEAD})
         elif sub == CV.SUB:
@@ -1630,7 +1629,7 @@ def page(lang, sub=""):
         elif sub == HIS.SUB:
             inner = HIS.body(i, up, lambda k: href(lang, sub, lang, k))
         elif sub == CLB.JSUB:
-            inner = CLB.join_body(i, up, lambda k: href(lang, sub, lang, k), list(TT["classes"]), {"EMAIL": EMAIL, "TG": "https://t.me/mr_successor"})
+            inner = CLB.join_body(i, up, lambda k: href(lang, sub, lang, k), list(TT["classes"]), {"EMAIL": EMAIL, "TG": INFO.TG2})
         elif sub == CLB.SUB:
             inner = CLB.body(i, up, lambda k: href(lang, sub, lang, k))
         elif sub == POL.SUB:
@@ -1640,7 +1639,7 @@ def page(lang, sub=""):
             _tools = [(_h("abroad/plan/"), AB.PL.TITLE[i]), (_h("abroad/calendar/"), AB.DLN.NAME[i]), (_h("abroad/checklist/"), AB.CKL.NAME[i]), (_h("abroad/scholarships/"), AB.SUBNAME["abroad/scholarships/"][i]),
                       (_h("ielts/"), IE.NAME[i]), (_h("abroad/sat/"), AB.SAT.NAME[i]), (_h("abroad/essay/"), AB.ESS.NAME[i]), (_h("abroad/commonapp/"), AB.AP.NAME["abroad/commonapp/"][i]),
                       (_h("abroad/ucas/"), AB.AP.NAME["abroad/ucas/"][i]), (_h("abroad/calculator/"), AB.CAL.NAME[i]), (_h("abroad/gpa/"), AB.GPA.NAME[i])]
-            inner = CSL.body(i, up, _h, {"PHONE": PHONE, "PHONE_TXT": PHONE_TXT, "EMAIL": EMAIL, "TG": "https://t.me/mr_successor", "PROFILE": "leadership/alimbek-jumamuratov/"}, _tools)
+            inner = CSL.body(i, up, _h, {"PHONE": PHONE, "PHONE_TXT": PHONE_TXT, "EMAIL": EMAIL, "TG": INFO.TG2, "PROFILE": "leadership/alimbek-jumamuratov/"}, _tools)
         elif sub == SUP.SUB:
             inner = SUP.body(i, up, lambda k: href(lang, sub, lang, k), {"PHONE": PHONE, "PHONE_TXT": PHONE_TXT, "EMAIL": EMAIL, "TG": TG})
         elif sub == INTL.SUB:
@@ -1648,7 +1647,7 @@ def page(lang, sub=""):
         elif sub == GAL.SUB:
             inner = GAL.body(lang, lambda k: href(lang, sub, lang, k), up, lambda c: gal_who(c, lang))
         elif sub == "partners/":
-            inner = PT.body(i, up, {"EMAIL": EMAIL, "TG": "https://t.me/mr_successor", "PHONE": PHONE, "PHONE_TXT": PHONE_TXT, "SUP_HREF": href(lang, sub, lang, SUP.SUB)})
+            inner = PT.body(i, up, {"EMAIL": EMAIL, "TG": INFO.TG2, "PHONE": PHONE, "PHONE_TXT": PHONE_TXT, "SUP_HREF": href(lang, sub, lang, SUP.SUB)})
         elif sub == "teachers/":
             inner = f'{HBD.band(lang, i, up, lambda k: href(lang, sub, lang, k))}{teach_tabs(sub, lang, lambda k: href(lang, sub, lang, k))}{staff_strip(lang)}{TEAM.spotlight(lang, lambda k: href(lang, sub, lang, k), up)}{TP.upcoming_birthdays(lang, up, lambda k: href(lang, sub, lang, k))}<p>{t["teach_p"].format(n=len(TEACHERS))}</p>{teacher_cards(lang, up)}'
         elif sub == "teachers/by-class/":
@@ -2055,7 +2054,7 @@ def contact_core(t, lang, pol):
         <li>{fi('pin')}<b>{c[0]}</b><span>{t['addr_full']}</span></li>
         <li>{fi('phone')}<b>{c[1]}</b><span><a href="tel:{PHONE}">{PHONE_TXT}</a></span></li>
         <li>{fi('mail')}<b>{c[2]}</b><span><a href="mailto:{EMAIL}">{EMAIL}</a></span></li>
-        <li>{fi('tg')}<b>{c[3]}</b><span><a href="{TG}" rel="noopener">@Kegeyliqanigelestirilgenmektebi</a></span></li>
+        <li>{fi('tg')}<b>{c[3]}</b><span><a href="{TG}" rel="noopener">@{INFO.TG_NAME}</a></span></li>
         <li>{fi('clock')}<b>{c[4]}</b><span>{t['hours']}</span></li>
         <li>{fi('map')}<b>{c[5]}</b><span><a href="{MAP}" rel="noopener">{t['map']}</a></span></li>
       </ul>
@@ -2077,7 +2076,7 @@ def contact_core(t, lang, pol):
 def contact_page(t, lang, sub):
     i = LI[lang]
     h = lambda k: href(lang, sub, lang, k)
-    q = [(f"tel:{PHONE}", "phone", CT_TX["call"][i], PHONE_TXT), (TG, "tg", CT_TX["tg"][i], "@Kegeyliqanigelestirilgenmektebi"),
+    q = [(f"tel:{PHONE}", "phone", CT_TX["call"][i], PHONE_TXT), (TG, "tg", CT_TX["tg"][i], "@" + INFO.TG_NAME),
          (f"mailto:{EMAIL}", "mail", CT_TX["mail"][i], EMAIL), (MAP, "map", CT_TX["dir"][i], t["map"])]
     quick = "".join(f'<a class="ctq" href="{u}" rel="noopener">{fi(k)}<b>{a}</b><small>{b}</small></a>' for u, k, a, b in q)
     who = "".join(f'<a class="ctw card" href="{h(u)}"><span class="mi" style="--mc:{NAV_ICON[ic][1]}">{NAV_ICON[ic][0]}</span><b>{a[i]}</b><small>{b[i]}</small></a>' for u, ic, a, b in CT_TX["w"])
@@ -2111,7 +2110,7 @@ for l in ORDER:
     for sub in PAGES:
         out = os.path.join(ROOT, path(l), sub, "index.html")
         os.makedirs(os.path.dirname(out), exist_ok=True)
-        _h = page(l, sub)
+        _h = INFO.fit(page(l, sub), sub)
         open(out, "w", encoding="utf-8").write(_h)
         _m = _re.search(r"<main\b[^>]*>(.*?)</main>", _h, _re.S)
         _fp = _hl.md5((_m.group(1) if _m else _h).encode("utf-8")).hexdigest()[:12]
@@ -2175,6 +2174,8 @@ for _lang in ORDER:
 CD.build(ROOT)   # certificate desk (private tool, not in the sitemap)
 ABD.build(ROOT)  # absence requests: staff page (private, not in the sitemap)
 import portal_data as _PD
+INFO.save(ROOT)   # portal/data/site-info.json: spare copy of the contact details and admission dates; the portal page looks there whether a change is online
+INFO.papers(ROOT)   # letterheads of the portal's papers (published copy only)
 NW._NLV.save(ROOT)   # portal/data/site-news.json: spare copy of the news and announcements written in the portal
 NW._BDP.write_panel(NW.NEWS, NW.psub)   # control panel tab "Automatic posts": people, previews, posts made
 # Short address for teachers: kegeyliqm.uz/journal -> the phone journal (portal/ejournal.html). Not in any menu, not for search engines.

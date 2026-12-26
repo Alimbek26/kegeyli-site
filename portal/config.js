@@ -178,6 +178,8 @@ const ICONS = {
   edit: '<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',
   arrowLeft: '<path d="M19 12H5M12 19l-7-7 7-7"/>',
   arrowRight: '<path d="M5 12h14M12 5l7 7-7 7"/>',
+  phone: '<path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6 19.8 19.8 0 0 1-3.1-8.7A2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.8 2.1z"/>',
+  mail: '<rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/>',
   pin: '<path d="M21 10c0 7-9 13-9 13S3 17 3 10a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/>',
   lang: '<path d="m5 8 6 6M4 14l6-6 2-3M2 5h12M7 2h1M22 22l-5-10-5 10M14 18h6"/>',
   shield: '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>',
@@ -610,6 +612,7 @@ function navHtml(active, profile) {
   if (profile && profile.role === 'admin' && FEATURES.spravka) items.push(['spravka.html', 'idcard', 'spv_title']);   // proof of study or work (sql/109), admins only
   if (profile && profile.role === 'admin' && FEATURES.admission) items.push(['admission.html', 'flag', 'ik_title']);   // admission requests from the website form (sql/146), admins only
   if (profile && profile.role === 'admin' && FEATURES.sitenews) items.push(['sitenews.html', 'megaphone', 'snw_title']);   // news and announcements of the website (sql/207); writers: teacherNav
+  if (profile && profile.role === 'admin' && FEATURES.siteinfo) items.push(['siteinfo.html', 'pin', 'sif_title']);   // contact details and admission dates of the website (sql/208), admins only
   if (profile && profile.role === 'admin' && FEATURES.reviews) items.push(['reviews.html', 'star', 'rvp_title']);   // reviews of the school from the website (sql/204), admins only
   if (profile && profile.role === 'admin' && FEATURES.bank) items.push(['bank.html', 'layers', 'qb_title']);   // question bank for the DTM paper tests (sql/110)
   if (profile && profile.role === 'admin' && FEATURES.bank) items.push(['guests.html', 'users', 'gst_title']);   // guests from other schools: approve, university match, DTM booklets (sql/186)
@@ -741,7 +744,7 @@ const NAV_GROUPS = [
   ['nav_g_talk', 'chats', ['chat.html', 'forum.html', 'blog.html', 'articles.html']],
   ['nav_g_school', 'grad', ['timetable.html', 'calendar.html', 'teachers.html', 'workers.html', 'help.html']],
   ['nav_g_work', 'check', ['approvals.html', 'tasks.html', 'reports.html', 'observe.html', 'seminars.html', 'pedkenes.html']],
-  ['nav_g_office', 'stamp', ['inbox.html', 'orders.html', 'spravka.html', 'admission.html', 'reviews.html', 'sitenews.html']],
+  ['nav_g_office', 'stamp', ['inbox.html', 'orders.html', 'spravka.html', 'admission.html', 'reviews.html', 'sitenews.html', 'siteinfo.html']],
   ['nav_g_manage', 'shield', ['control.html', 'guests.html', 'files.html', 'admin.html']],
   ['nav_g_apps', 'download', ['ejournal.html', 'checkin.html', 'ai-worker.html']]
 ];
@@ -756,7 +759,7 @@ const NAV_PAIRS = [
 // Menu links -> [{ key, ic, links }], empty groups left out.
 // Admins get one more group, "Website": the pages that change what visitors of kegeyliqm.uz see or send. It sits just before
 // Management; its pages leave their usual groups for admins only (teachers and students keep the old groups).
-const NAV_SITE = ['nav_g_site', 'article', ['sitenews.html', 'blog.html', 'articles.html', 'forum.html', 'reviews.html', 'admission.html', 'files.html']];
+const NAV_SITE = ['nav_g_site', 'article', ['sitenews.html', 'siteinfo.html', 'blog.html', 'articles.html', 'forum.html', 'reviews.html', 'admission.html', 'files.html']];
 function navGroupList() {
   let role = ''; try { role = (CURRENT_PROFILE || CACHED_ME || {}).role; } catch {}
   if (role !== 'admin') return NAV_GROUPS;
@@ -880,6 +883,7 @@ const FEATURES = {
   pedkenes: true,        // pedagogical council: meetings, votes, minutes (sql/94, pedkenes.html)
   admission: true,       // admission requests from the website form (sql/146, admission.html; admins only)
   sitenews: true,        // news and announcements of the website, written in the portal (sql/207, sitenews.html)
+  siteinfo: true,        // contact details and admission dates of the website, changed in the portal (sql/208, siteinfo.html)
   reviews: true,         // reviews of the school from the website: check, publish, reply (sql/204, reviews.html; admins only)
   spravka: true,         // maǵlıwmatnama: proof of study or work, register, QR check (sql/109, spravka.html; admins only)
   orders: true,          // orders: class transfer, register, QR check (sql/103, orders.html; admins only)

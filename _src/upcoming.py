@@ -1,17 +1,15 @@
 # Home page "Coming up" (next school-calendar events) and the admission countdown (home + admission page).
 # Events come from schoolcal.py (TERMS, BREAKS, DAYS_OFF) — update that file each school year.
-# Admission: set ADM_OPEN / ADM_CLOSE each year. While the Agency has not announced the official dates,
-# keep ADM_CONFIRMED = False: the page then says the dates are expected (based on last year).
-# 2027 dates (15 May – 4 June) confirmed by the school on 2026-11-30.
+# Admission dates are changed in the portal (portal/siteinfo.html, sql/208) and arrive through infolive.py. While the Agency has not
+# announced the official dates, "official" is off there: the page then says the dates are expected (based on last year).
 import datetime as _dt, json, html as _html
+import infolive as INFO
 import schoolcal as CAL
 
-ADM_YEAR = 2027
-ADM_OPEN = "2027-05-15"
-ADM_CLOSE = "2027-06-04"
-ADM_CONFIRMED = True
-APPLY = "https://ariza.piima.uz"
-MYGOV = "https://my.gov.uz/oz/service/854"
+ADM_YEAR = INFO.ADM_YEAR
+ADM_OPEN, ADM_CLOSE, ADM_CONFIRMED = INFO.ADM["open"], INFO.ADM["close"], bool(INFO.ADM["official"])
+ADM_TEST, ADM_TEST_TO, ADM_RESULT, ADM_CONFIRMED2 = INFO.ADM["test"], INFO.ADM["test_to"], INFO.ADM["result"], bool(INFO.ADM["official2"])   # "" = not known yet
+APPLY, MYGOV = INFO.ADM["apply"], INFO.ADM["mygov"]
 
 L = lambda a, b, c, d: (a, b, c, d)
 T = {
@@ -40,11 +38,15 @@ T = {
                  f"Applications for {ADM_YEAR} have closed. Entrance exams usually take place in late June – July.",
                  f"{ADM_YEAR}-yilgi arizalar qabuli yakunlandi. Kirish imtihonlari odatda iyun oxiri – iyul oylarida o‘tadi.",
                  f"Приём заявок {ADM_YEAR} года завершён. Вступительные экзамены обычно проходят в конце июня – июле."),
+ "adm_closed_d": L(f"{ADM_YEAR}-jılǵı arzalar qabılı juwmaqlandı.", f"Applications for {ADM_YEAR} have closed.",
+                   f"{ADM_YEAR}-yilgi arizalar qabuli yakunlandi.", f"Приём заявок {ADM_YEAR} года завершён."),
+ "adm_test": L("Kiriw testi", "Entrance test", "Kirish testi", "Вступительный тест"),
+ "adm_result": L("Nátiyjeler", "Results", "Natijalar", "Результаты"),
  "adm_dates": L("Sáneler", "Dates", "Sanalar", "Даты"),
- "adm_exp": L("Kútilip atırǵan sáneler (2026-jılǵı tártip boyınsha). Rásmiy sánelerdi Qánigelestirilgen bilimlendiriw mekemeleri agentligi járiyalaydı.",
-              "Expected dates, based on the 2026 schedule. The official dates are announced by the Agency for Specialized Educational Institutions.",
-              "Kutilayotgan sanalar (2026-yilgi tartib asosida). Rasmiy sanalarni Ixtisoslashtirilgan ta’lim muassasalari agentligi e’lon qiladi.",
-              "Ожидаемые даты (по графику 2026 года). Официальные даты объявляет Агентство специализированных образовательных учреждений."),
+ "adm_exp": L(f"Kútilip atırǵan sáneler ({ADM_YEAR - 1}-jılǵı tártip boyınsha). Rásmiy sánelerdi Qánigelestirilgen bilimlendiriw mekemeleri agentligi járiyalaydı.",
+              f"Expected dates, based on the {ADM_YEAR - 1} schedule. The official dates are announced by the Agency for Specialized Educational Institutions.",
+              f"Kutilayotgan sanalar ({ADM_YEAR - 1}-yilgi tartib asosida). Rasmiy sanalarni Ixtisoslashtirilgan ta’lim muassasalari agentligi e’lon qiladi.",
+              f"Ожидаемые даты (по графику {ADM_YEAR - 1} года). Официальные даты объявляет Агентство специализированных образовательных учреждений."),
  "adm_conf": L("Rásmiy sáneler.", "Official dates.", "Rasmiy sanalar.", "Официальные даты."),
  "d": L("kún", "days", "kun", "дн."), "h": L("saat", "hours", "soat", "ч"), "m": L("minut", "min", "daqiqa", "мин"), "s": L("sek", "sec", "soniya", "сек"),
  "apply": L("Arza beriw", "Apply online", "Ariza berish", "Подать заявку"),
@@ -89,19 +91,46 @@ def _adm_dates(lang, i):
     return f'{CAL.fdate(D(ADM_OPEN), lang)} – {CAL.fdate(D(ADM_CLOSE), lang, year=True)}'
 
 
+def period(a, b, lang, year=True):
+    """28 June 2027 | 28–30 June 2027 | 28 June – 2 July 2027"""
+    if not b or a == b:
+        return CAL.fdate(D(a), lang, year=year)
+    x, y = CAL.fdate(D(a), lang), CAL.fdate(D(b), lang, year=year)
+    if a[:7] == b[:7]:
+        x = str(D(a).day)
+        return f"{x}–{y}"
+    return f"{x} – {y}"
+
+
+def later(lang, i):
+    """[(label, date, official)] of the entrance test and the results, as far as they were typed in the portal."""
+    o = []
+    if ADM_TEST:
+        o.append((T["adm_test"][i], period(ADM_TEST, ADM_TEST_TO, lang), ADM_CONFIRMED2))
+    if ADM_RESULT:
+        o.append((T["adm_result"][i], CAL.fdate(D(ADM_RESULT), lang, year=True), ADM_CONFIRMED2))
+    return o
+
+
 def adm_card(lang, i, adm_href=None):
     """Countdown card. Filled live by JS; build-time text as a fallback."""
     unit = lambda k: f'<div><b data-u="{k}">–</b><small>{T[k][i]}</small></div>'
     note = T["adm_conf"][i] if ADM_CONFIRMED else T["adm_exp"][i]
+    two = later(lang, i)
+    exp = not ADM_CONFIRMED or any(not k for _, _, k in two)
+    if exp:
+        note = "* " + T["adm_exp"][i]
+    more = "".join(f'<p class="admdates"><b>{a}:</b> {b}{"" if k else " *"}</p>' for a, b, k in two)
+    closed = T["adm_closed_d" if two else "adm_closed"][i]   # known test and result days stand right below
     how = f'<a class="btn s" href="{adm_href}">{T["how"][i]} →</a>' if adm_href else f'<a class="btn s" href="{MYGOV}" rel="noopener">my.gov.uz</a>'
     return (f'<div class="card admcd" data-open="{ADM_OPEN}T00:00:00+05:00" data-close="{ADM_CLOSE}T23:59:59+05:00">'
             f'<div class="admtop"><span class="admbadge">{T["adm_h"][i]}</span><span class="admgr">{T["adm_grades"][i]}</span></div>'
             f'<h3 class="admopen" hidden>{T["adm_open"][i]}</h3>'
             f'<p class="admlbl" data-before="{T["adm_before_c" if ADM_CONFIRMED else "adm_before"][i]}" data-open="{T["adm_open_p"][i]}">{T["adm_before_c" if ADM_CONFIRMED else "adm_before"][i]}</p>'
             f'<div class="admunits">{unit("d")}{unit("h")}{unit("m")}{unit("s")}</div>'
-            f'<p class="admclosed" hidden>{T["adm_closed"][i]}</p>'
-            f'<p class="admdates"><b>{T["adm_dates"][i]}:</b> {_adm_dates(lang, i)}{"" if ADM_CONFIRMED else " *"}</p>'
-            f'<p class="admnote">{"" if ADM_CONFIRMED else "* "}{note}</p>'
+            f'<p class="admclosed" hidden>{closed}</p>'
+            f'<p class="admdates"><b>{T["adm_dates"][i]}:</b> {_adm_dates(lang, i)}{"" if ADM_CONFIRMED else " *"}</p>{more}'
+            f'<p class="admnote">{note}</p>'
             f'<div class="btns"><a class="btn p admapply" href="{APPLY}" rel="noopener">{T["apply"][i]} →</a>{how}</div></div>')
 
 
@@ -164,10 +193,10 @@ def adm_page_block(lang, side=""):
 
 
 # Thin admission strip above the header of every website page (Dec 2026, owner's choice). Prefix `ast-`, styles in style.css.
-# Shown only in the admission season: from ADM_STRIP_FROM to ADM_CLOSE (change both each year here; `?ast=1` shows it any day
+# Shown only in the admission season: from 30 days before the opening to ADM_CLOSE ( `?ast=1` shows it any day
 # for checking). The browser picks the text: before opening / open now. "Expected" follows ADM_CONFIRMED.
 # Closing it hides it for this visit only (sessionStorage `kq-ast-x`).
-ADM_STRIP_FROM = "2027-04-15"
+ADM_STRIP_FROM = INFO.ADM_STRIP_FROM
 ST = {
  "lbl": L(f"Qabıllaw {ADM_YEAR}", f"Admission {ADM_YEAR}", f"Qabul {ADM_YEAR}", f"Приём {ADM_YEAR}"),
  "before": L("arzalar {d} qabıl etiledi", "applications {d}", "arizalar {d} qabul qilinadi", "заявки принимаются {d}"),

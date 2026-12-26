@@ -1,7 +1,7 @@
 # Home page parts added in the Dec 2026 redesign (owner asked for all of them on 20 Dec 2026). Prefix `hp-`, own styles in CSS below.
 # Nothing here replaces content: the old sections are grouped (tabs, "School life") or placed together.
-#   adm_steps : admission in 3 steps under the hero. Dates come from upcoming.py; they are marked "expected" (*) until
-#               ADM_CONFIRMED is True AND STEPS_CONFIRMED below is True (test date and results date are not official yet).
+#   adm_steps : admission in 3 steps under the hero. Dates come from the portal (siteinfo.html) through upcoming.py; each date is marked
+#               "expected" (*) until it is called official there. No test or results date typed yet: the usual time of the year.
 #   who       : "Who are you?" buttons.
 #   happen    : one "What's happening" block with tabs over the announcements / news / coming-up sections (no JS = all shown).
 #   life      : "School life" = photo gallery teaser + the video, side by side.
@@ -12,7 +12,6 @@ import upcoming as UPC
 import schoolcal as CAL
 
 L = lambda a, b, c, d: (a, b, c, d)
-STEPS_CONFIRMED = False
 FIG_ASOF = L("2026-jıl dekabr", "December 2026", "2026-yil dekabr", "декабрь 2026")
 
 T = {
@@ -51,13 +50,15 @@ e = _html.escape
 
 
 def adm_steps(lang, i, adm_href):
-    exp = not (UPC.ADM_CONFIRMED and STEPS_CONFIRMED)
-    star = '<sup class="hp-star">*</sup>' if exp else ""
+    star = '<sup class="hp-star">*</sup>'
+    ok = (UPC.ADM_CONFIRMED, bool(UPC.ADM_TEST) and UPC.ADM_CONFIRMED2, bool(UPC.ADM_RESULT) and UPC.ADM_CONFIRMED2)
+    s2d = UPC.period(UPC.ADM_TEST, UPC.ADM_TEST_TO, lang) if UPC.ADM_TEST else T["s2d"][i]
+    s3d = CAL.fdate(UPC.D(UPC.ADM_RESULT), lang, year=True) if UPC.ADM_RESULT else T["s3d"][i]
     d1 = f'{CAL.fdate(UPC.D(UPC.ADM_OPEN), lang)} – {CAL.fdate(UPC.D(UPC.ADM_CLOSE), lang)}'
-    steps = [(T["s1"][i], d1, T["s1p"][i]), (T["s2"][i], T["s2d"][i], T["s2p"][i]), (T["s3"][i], T["s3d"][i], T["s3p"][i])]
-    lis = "".join(f'<li><span class="hp-n">{n}</span><div><h3>{e(h)}</h3><p class="hp-d">{e(d)}{star}</p><p>{e(p)}</p></div></li>'
+    steps = [(T["s1"][i], d1, T["s1p"][i]), (T["s2"][i], s2d, T["s2p"][i]), (T["s3"][i], s3d, T["s3p"][i])]
+    lis = "".join(f'<li><span class="hp-n">{n}</span><div><h3>{e(h)}</h3><p class="hp-d">{e(d)}{"" if ok[n - 1] else star}</p><p>{e(p)}</p></div></li>'
                   for n, (h, d, p) in enumerate(steps, 1))
-    note = f'<p class="hp-note">* {e(UPC.T["adm_exp"][i])}</p>' if exp else ""
+    note = f'<p class="hp-note">* {e(UPC.T["adm_exp"][i])}</p>' if not all(ok) else ""
     return (f'<section id="admsteps" class="band hp-adm"><div class="wrap"><div class="hp-adm-h"><h2>{e(T["adm_h"][i].format(y=UPC.ADM_YEAR))}</h2>'
             f'<p class="hp-btns"><a class="btn p" href="{UPC.APPLY}" rel="noopener">{e(UPC.T["apply"][i])} →</a>'
             f'<a class="btn s" href="{adm_href}">{e(UPC.T["how"][i])} →</a></p></div>'
