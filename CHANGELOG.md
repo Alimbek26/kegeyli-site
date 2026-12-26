@@ -2,6 +2,16 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-26 (49): Achievements pages: mistakes corrected, names, expired IELTS results (no SQL)
+- One number of certificates on every page of the website: the certificates the website shows (421 today). Before, some pages said 427, which also counted 4 records without a file and 2 students who moved to another school. Nothing was changed in the portal.
+- Corrected: "B+ or higher" on National certificates is 23% (language certificates have another scale and no longer count in it); Turebaev's SAT date is 22 March 2025; the SAT world average is 1043; "61st percentile"; the home page counts IELTS graduates (11) and SAT results of 1200+ (4) by itself.
+- Corrected: one Turkish certificate was listed under another student's name, because both had the same score on the same day. Results typed by hand are now joined by name too.
+- IELTS results: every result says until which day it is valid; expired ones are marked (10 of 16 today) and counted at every build.
+- Olympiads: name and subject at the AKHU STEM bronze medal, and pictures from the News page that lead to the article. Two results without details stay until the teachers send the documents.
+- All lists of results write the surname first, in the spelling of the portal (`CL.short`).
+- The school booklet PDFs still show an older number (338): make them again with `_src/make_booklet.py`.
+- **How to check**: the number on the home page, on achievements/ and on certificates/ (at "Progress over time") is the same. On achievements/ielts/ look for "Múddeti ótken"; on achievements/olympiads/ press a picture.
+
 ## 2026-12-26 (48): New design of the achievements pages (no SQL)
 - All 8 achievements pages in 4 languages now look like a results register: lines divided by thin rules, large scores, names that link to the student's page. The cards, icon squares, coloured edges, rings and badges are gone.
 - Colours have a meaning: red = the highest results (A+, A, C1, IELTS 9.0, SAT 1400 and more), teal = the other levels.

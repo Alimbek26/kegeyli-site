@@ -281,8 +281,8 @@ def stats(subj=None):
     A = [c for c in CERTS if subj in (None, c["subj"])]
     if not A:
         return None
-    L = [c for c in A if c["subj"] not in CEFR] or A  # A+…C scale (CEFR certificates are counted but not averaged with it)
-    return dict(n=len(A), top=sum(c["level"] in ("A+", "A") for c in L), bplus=sum(c["level"] in ("A+", "A", "B+") for c in L),
+    L = [c for c in A if c["subj"] not in CEFR] or A  # A+…C scale (CEFR certificates are counted in n, but not averaged or compared with it: nl = how many are on this scale)
+    return dict(n=len(A), nl=len(L), top=sum(c["level"] in ("A+", "A") for c in L), bplus=sum(c["level"] in ("A+", "A", "B+") for c in L),
                 avg=sum(c["total"] or 0 for c in L) / max(sum(1 for c in L if c["total"]), 1), best=max(L, key=lambda c: c["total"] or 0))
 
 def _group(c):
@@ -315,7 +315,7 @@ def _line(c, k, i, lang, href):
 def page(i, href, tabs):
     lang = LANGS[i]; esc = _html.escape; st = stats()
     order = sorted(range(len(CERTS)), key=lambda k: (-(CERTS[k]["total"] or 0), CERTS[k]["name"]))
-    say = HB.say([(st["n"], X["t_all"][i]), (st["top"], X["t_top"][i]), (f'{round(st["bplus"] / st["n"] * 100)}%', X["t_bplus"][i]), (_num(st["avg"], i, 1), X["t_avg"][i])])
+    say = HB.say([(st["n"], X["t_all"][i]), (st["top"], X["t_top"][i]), (f'{round(st["bplus"] / st["nl"] * 100)}%', X["t_bplus"][i]), (_num(st["avg"], i, 1), X["t_avg"][i])])
     # levels: the buttons filter the list
     hasf = any(c["subj"] in CEFR for c in CERTS)
     cnt = {l: sum(c["level"] == l for c in CERTS) for l, _ in SCALE + CSCALE}; m = max(cnt.values()) or 1

@@ -5,7 +5,7 @@
 # Months and "this year against last year" by subject are on certificates/#progress: linked, not repeated here.
 # If the portal can't be reached, the last saved totals are used (data/cert_stats.json).
 import collections, datetime, html as _html, json, os
-import certcount as CC, certlive as CL, certmatrix as CMX
+import certlive as CL, certmatrix as CMX
 
 SUB = CMX.SUB + "statistics/"
 L = lambda a, b, c, d: (a, b, c, d)
@@ -48,10 +48,6 @@ T = dict(
         "Sanasi noma’lum sertifikatlar: {n}. Ular umumiy sonda va fanlar bo‘yicha bor, lekin yillar bo‘yicha yo‘q.", "Сертификаты без даты: {n}. Они входят в общее число и в предметы, но не в графики по годам."),
  n_nat=L("Milliy sertifikatlarǵa pánler hám shet tilleri (inglis, túrk) boyınsha mámleketlik sertifikatlar kiredi.", "National certificates are the state certificates in school subjects and in foreign languages (English, Turkish).",
          "Milliy sertifikatlarga fanlar va chet tillari (ingliz, turk) bo‘yicha davlat sertifikatlari kiradi.", "Национальные — это государственные сертификаты по школьным предметам и иностранным языкам (английский, турецкий)."),
- n_site=L("Sayttıń basqa betlerindegi {t} sanına jáne {n} jazıw kiredi: basqa mektepke ótken oqıwshılardıń sertifikatları hám ele tekserilip atırǵan jazıwlar.",
-          "The number {t} on other pages of the site also includes {n} more records: certificates of students who moved to another school, and records still being checked.",
-          "Saytning boshqa sahifalaridagi {t} soniga yana {n} ta yozuv kiradi: boshqa maktabga o‘tgan o‘quvchilarning sertifikatlari va hali tekshirilayotgan yozuvlar.",
-          "В число {t} на других страницах сайта входят ещё записи ({n}): сертификаты учеников, перешедших в другую школу, и записи, которые ещё проверяются."),
  n_grad=L("<a href=\"{u}\">Pitkeriwshiler sertifikatları betinde</a> hár pitkeriwshiniń hár pán boyınsha tek eń jaqsı sertifikatı esaplanadı, sonlıqtan ol jerdegi sanlar kishirek.",
           "The <a href=\"{u}\">graduates’ certificates page</a> counts only each graduate’s best certificate in each subject, so its numbers are smaller.",
           "<a href=\"{u}\">Bitiruvchilar sertifikatlari sahifasida</a> har bir bitiruvchining har bir fandan faqat eng yaxshi sertifikati hisoblanadi, shuning uchun u yerdagi sonlar kichikroq.",
@@ -73,10 +69,10 @@ def label(y):
 
 
 def count(rows, today):
-    """Totals of certlive rows: {asof, portal, first, last, rows: [[school year or None, type, subject, number], …]}."""
+    """Totals of certlive rows: {asof, first, last, rows: [[school year or None, type, subject, number], …]}."""
     day = today.isoformat(); sy = start(day); before = f"{today.year - 1}{day[4:]}"
     c = collections.Counter((start(r.issued) if r.issued else None, r.kind if r.kind in ("ielts", "sat") else "nat", r.subject) for r in rows)
-    return dict(asof=day, portal=CC.TOTAL, first=min((int(r.cls) for r in rows if r.grp == "g"), default=0),
+    return dict(asof=day, first=min((int(r.cls) for r in rows if r.grp == "g"), default=0),
                 last=sum(1 for r in rows if r.issued and f"{sy - 1}-09-01" <= r.issued <= before),
                 rows=[[*k, n] for k, n in sorted(c.items(), key=lambda x: (x[0][0] or 0, x[0][1:]))])
 
@@ -129,8 +125,6 @@ def body(i, href):
     st = "".join(row(e(sname(s)), lambda r, s=s: r[2] == s) for s, _ in subj)
     early = f'<p class="cm-note">{t["early"].format(y=DATA["first"], f=label(ys[0]))}</p>' if DATA["first"] and ys[0] + 1 < DATA["first"] else ""
     notes = [t["n_year"], t["n_nat"]] + ([t["n_nd"].format(n=nd)] if nd else [])
-    if DATA["portal"] > al:
-        notes.append(t["n_site"].format(t=DATA["portal"], n=DATA["portal"] - al))
     notes.append(t["n_grad"].format(u=href("achievements/certificates/")))
     return (f'<p class="lead2">{t["lead"]}</p><div class="cst"><div class="cm-pk">{kpi(al, t["all"], t["asof"].format(d=asof))}'
             f'{kpi(by[now], t["cur"].format(y=label(now)), t["vs"].format(n=DATA["last"]))}</div>'

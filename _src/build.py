@@ -17,6 +17,10 @@ import about as AU
 import news as NW
 import study as STD
 import achieve as ACH
+# the IELTS / SAT line of the same list: graduates with IELTS and students with 1200+ in the SAT, counted from the certificates
+for _l in ORDER:
+    _n = dict(g=sum(c["ielts"] for c in ACH.G.CERTS.values()), s=sum(x["total"] >= 1200 for x in ACH.SAT))
+    T[_l]["results"][3] = tuple(x.format(**_n) for x in T[_l]["results"][3])
 import canteen as CN
 import bell as BL
 import ann as ANN

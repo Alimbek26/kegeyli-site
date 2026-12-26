@@ -4,7 +4,7 @@
 # If the portal can't be reached, ROWS is empty and the pages keep the lists written by hand
 # (graduates.py, natcert.py, certs_data.py, SAT / IELTS in achieve.py). Those lists also hold what the portal does not know:
 # the parts of a result (test and written work, SAT and IELTS sections). They are joined to the portal rows here.
-import collections, difflib, json, os, re, time, urllib.request
+import collections, difflib, os, re
 import certcount as CC
 
 NAT = ["C", "C+", "B", "B+", "A", "A+"]
@@ -32,25 +32,7 @@ def _rows(raw):
     return [Row(r[0], r[1], r[2], r[3], r[4], (r[5] or "").strip(), _num(r[6]), r[7], r[8], _kind(r[4]), r[9] if len(r) > 9 else None) for r in raw]
 
 
-def _load():
-    f = os.environ.get("KQ_CERT_FILE")   # a saved answer of cert_public(), for trying the pages without the portal
-    if f:
-        with open(f, encoding="utf-8") as h:
-            return _rows(json.load(h))
-    for n in range(3):
-        try:
-            req = urllib.request.Request(CC.SB_URL + "/rest/v1/rpc/cert_public", data=b"{}", method="POST",
-                                         headers={"apikey": CC.SB_KEY, "Authorization": "Bearer " + CC.SB_KEY, "Content-Type": "application/json"})
-            with urllib.request.urlopen(req, timeout=20) as r:
-                return _rows(json.loads(r.read().decode("utf-8")))
-        except Exception as e:   # no network, function not made yet: the pages keep the lists written by hand
-            err = e
-            time.sleep(2 * n)
-    print("certlive: portal not reached, using the lists in the source:", err)
-    return []
-
-
-ROWS = _load()
+ROWS = _rows(CC.RAW)
 _new = sorted({r.subject for r in ROWS if r.kind in ("nat", "cefr") and r.subject not in SUBJ})
 if _new:
     print("certlive: subjects without a name on the website, add them to SUBJ:", _new)
@@ -96,6 +78,16 @@ def pair(ours, portal, least=.7):
     return out
 
 
+# spellings confirmed by the school (graduates.LATIN_EXACT)
+EXACT = {"Ismaylova Xurshida": "Ismailova Khurshida"}
+
+
+def short(n):
+    """The name as the website writes it: surname, first name. The one order and spelling for every list of results."""
+    n = " ".join(n.replace("ġ", "ǵ").split()[:2])
+    return EXACT.get(n, n)
+
+
 NAMES = {}      # Cyrillic name in graduates.py → portal name
 
 
@@ -133,15 +125,17 @@ def of_graduate(cy):
 
 def national(hand, subjects):
     """The list of natcert.py: every student's best certificate in each subject, with the details written by hand where we have them."""
-    det = {(c["subj"], c["issued"], c["total"]): c for c in hand}
+    det = collections.defaultdict(list)
+    for c in hand:
+        det[(c["subj"], c["issued"], c["total"])].append(c)
     cy = {v: k for k, v in NAMES.items()}
     out = []
     for r in best(r for r in ROWS if r.kind in ("nat", "cefr")):
         if r.subject not in SUBJ or not r.level:
             continue
-        k = SUBJ[r.subject][1]; h = det.get((k, r.issued, r.result))
+        k = SUBJ[r.subject][1]; h = next((c for c in det[(k, r.issued, r.result)] if alike(c["name"], r.name) >= .7), None)   # two students can have the same score on one day
         c = {x: h[x] for x in ("pct", "test", "written", "sec", "skills") if x in h} if h else {}
-        c.update(subj=k, name=h["name"] if h else " ".join(r.name.split()[:2]), level=r.level, total=r.result, issued=r.issued, valid=r.valid, row=r)
+        c.update(subj=k, name=short(r.name), level=r.level, total=r.result, issued=r.issued, valid=r.valid, row=r)
         if r.grp == "g":
             c.update(grad=f"{int(r.cls) - 1}/{r.cls}", cy=cy.get(r.name))
         else:
@@ -159,18 +153,13 @@ def _exam(kind, hand, name, total):
     return out
 
 
-def _first_last(n):
-    w = n.split()[:2]
-    return " ".join(reversed(w))
-
-
 def sat(hand):
-    return [dict(h or dict(name=_first_last(r.name), date=r.issued, total=int(r.result)), row=r)
+    return [dict(h or {}, name=short(r.name), date=r.issued or (h or {}).get("date"), total=int(r.result), row=r)
             for r, h in _exam("sat", hand, lambda x: x["name"], lambda x: x["total"])]
 
 
 def ielts(hand):
-    return [(h or (_first_last(r.name), r.issued, None, None, None, None, r.result, r.level))[:8] + (r,)
+    return [(short(r.name), r.issued or (h[1] if h else None)) + (h[2:8] if h else (None, None, None, None, r.result, r.level)) + (r,)
             for r, h in _exam("ielts", hand, lambda x: x[0], lambda x: x[6])]
 
 

@@ -5,6 +5,7 @@
 # Default responsible teachers come from the timetable: whoever teaches that subject in the student's class.
 # They are also written to portal/data/cert-teachers.json for the portal page.
 import json, os
+import certcount as CC
 
 SUB = "certificates/"
 L = lambda a, b, c, d: (a, b, c, d)
@@ -226,7 +227,7 @@ def body(i, lang, sb_url, sb_key, teachers_href, up):
     data = {"t": {k: v[i] for k, v in T.items()}, "lang": lang, "sb": [sb_url, sb_key],
             "cols": {k: [v[0][i], v[1][i]] for k, v in COLS.items()}, "blocks": {k: v[i] for k, v in BLOCKS.items()},
             "classes": classes, "dflt": dflt, "tn": {k: [v[0][i], v[1]] for k, v in names.items()},
-            "th": teachers_href, "up": up}
+            "th": teachers_href, "up": up, "total": CC.TOTAL}
     tx = data["t"]
     legend = "".join(f'<span><i class="cm-k k-{k}"></i>{tx["s_" + k]}</span>' for k in "gbyrone") + f'<span><i class="cm-k cm-kn"></i>{tx["s_need"]}</span>'
     return (f'<p class="lead2">{tx["lead"]}</p>'
@@ -430,8 +431,7 @@ function load(){
   cmGet(D.sb[0]+'/rest/v1/rpc/cert_matrix',D.sb[1])
   .then(function(raw){
     S=C.build(raw);AT=raw.at;
-    // every certificate in the portal, also without an issue date or a column (Turkish): same as cert_count() on the home page
-    S.total=(raw.c||[]).length+(raw.h||[]).length;
+    S.total=D.total;   // certcount.TOTAL, so this page always says the same number as the home page
     var seen={};D.classes.forEach(function(c){var d=D.dflt[c]||{};for(var k in d)d[k].forEach(function(s){seen[s]=1})});
     S.forEach(function(s){for(var k in s.tracks){if(s.tracks[k].teacher)seen[s.tracks[k].teacher]=1;if(s.tracks[k].helped)seen[s.tracks[k].helped]=1}});
     G=S.groups||[];G.forEach(function(g){if(g.teacher)seen[g.teacher]=1});TEACH=Object.keys(seen).sort(function(a,b){return tname(a).localeCompare(tname(b))});

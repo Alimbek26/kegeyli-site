@@ -6,7 +6,7 @@
 #   award: "gold" | "silver" | "bronze" | "p1" | "p2" | "p3" | "final" | "prize"
 #   subj:  subject key from SUBJ below (or None)
 #   name:  olympiad name in 4 languages; who: optional student/class text in 4 languages (only with permission)
-import collections
+import collections, datetime, html
 import certcount as CC
 import certdl as CDL
 import certlive as CL
@@ -91,21 +91,24 @@ AWARD = {  # text, colour
  "prize": (("Sıylıq iyesi", "Prize-winner", "Sovrindor", "Призёр"), "#7c3aed"),
  "semi": (("Yarım finalist", "Semifinalist", "Yarim finalchi", "Полуфиналист"), "#2563eb"),
 }
+# who: surname first, like every list of results. photo: a picture already published on the News page; it links to that post.
 OLYMP = [
  dict(year="2026/2027", stage="region", award="p3", subj="hist",
       name=("«Tiykarǵı pán olimpiadası», tariyx — Qaraqalpaqstan Respublikalıq basqıshı", "Core Subject Olympiad in History — Karakalpakstan stage", "«Asosiy fan olimpiadasi», tarix — Qoraqalpog‘iston Respublikasi bosqichi", "«Олимпиада по основным предметам», история — этап Республики Каракалпакстан"),
-      who=("Sultanbek Razatdinov (10-«B» klass) · muǵallimi Aynazar Jarılqasınov", "Sultanbek Razatdinov (Grade 10-B) · teacher Aynazar Jarilqasinov", "Sultanbek Razatdinov (10-«B» sinf) · ustozi Aynazar Jarilqasinov", "Султанбек Разатдинов (10 «Б» класс) · учитель Айназар Жарылкасынов"),
-      extra=("96,6 ball", "96.6 points", "96,6 ball", "96,6 балла")),
+      who=("Razatdinov Sultanbek (10-«B» klass), muǵallimi Jarılqasınov Aynazar", "Razatdinov Sultanbek (Grade 10-B), teacher Jarilqasinov Aynazar", "Razatdinov Sultanbek (10-«B» sinf), ustozi Jarilqasinov Aynazar", "Разатдинов Султанбек (10 «Б» класс), учитель Жарылкасынов Айназар"),
+      extra=("96,6 ball", "96.6 points", "96,6 ball", "96,6 балла"), photo="news/razatdinov-history-olympiad-2026.jpg"),
  dict(year="2022/2023", stage="republic", award="prize", subj="math",
       name=("Matematikadan Respublika pán olimpiadası, saralaw basqıshı", "Republican Mathematics Olympiad, qualifying round", "Matematika bo‘yicha Respublika fan olimpiadasi, saralash bosqichi", "Республиканская олимпиада по математике, отборочный этап"),
-      who=("Artıqbay Saparniyazov (10-klass) hám Ádilbek Jumabaev (11-klass)", "Artıqbay Saparniyazov (Grade 10) and Adilbek Jumabaev (Grade 11)", "Artiqbay Saparniyazov (10-sinf) va Adilbek Jumabaev (11-sinf)", "Артыкбай Сапарниязов (10 класс) и Адилбек Жумабаев (11 класс)"),
-      extra=("Ekewine de PDP University-diń 12 000 000 swmlıq grantı", "A 12,000,000 so‘m PDP University grant for each of them", "Ikkalasiga ham PDP Universityning 12 000 000 so‘mlik granti", "Каждому — грант PDP University на 12 000 000 сумов")),
+      who=("Saparniyazov Artıqbay (10-klass) hám Jumabaev Ádilbek (11-klass)", "Saparniyazov Artıqbay (Grade 10) and Jumabaev Adilbek (Grade 11)", "Saparniyazov Artiqbay (10-sinf) va Jumabaev Adilbek (11-sinf)", "Сапарниязов Артыкбай (10 класс) и Жумабаев Адилбек (11 класс)"),
+      extra=("Ekewine de PDP University-diń 12 000 000 swmlıq grantı", "A 12,000,000 so‘m PDP University grant for each of them", "Ikkalasiga ham PDP Universityning 12 000 000 so‘mlik granti", "Каждому — грант PDP University на 12 000 000 сумов"), photo="news/pdp-grant.jpg"),
  dict(year="2025/2026", stage="intl", award="semi", subj="astro",
       name=("Xalıqaralıq astronomiya hám astrofizika jarısı (IAAC 2026)", "International Astronomy and Astrophysics Competition (IAAC 2026)", "Xalqaro astronomiya va astrofizika musobaqasi (IAAC 2026)", "Международное соревнование по астрономии и астрофизике (IAAC 2026)"),
-      who=("Gulnur Abdullaeva (10-klass)", "Gulnur Abdullaeva (Grade 10)", "Gulnur Abdullaeva (10-sinf)", "Гульнур Абдуллаева (10 класс)"),
-      extra=("Saralaw basqıshınan ótip, yarım final (Pre-Final) basqıshına qatnastı", "Passed the Qualification Round and took part in the Pre-Final (semi-final) Round", "Saralash bosqichidan o‘tib, yarim final (Pre-Final) bosqichida qatnashdi", "Прошла отборочный тур и участвовала в полуфинале (Pre-Final Round)")),
- dict(year="2025/2026", stage="republic", award="bronze", subj="stem",
-      name=("AKHU STEM olimpiadası", "AKHU STEM Olympiad", "AKHU STEM olimpiadasi", "Олимпиада AKHU STEM")),
+      who=("Abdullaeva Gulnur (10-klass)", "Abdullaeva Gulnur (Grade 10)", "Abdullaeva Gulnur (10-sinf)", "Абдуллаева Гульнур (10 класс)"),
+      extra=("Saralaw basqıshınan ótip, yarım final (Pre-Final) basqıshına qatnastı", "Passed the Qualification Round and took part in the Pre-Final (semi-final) Round", "Saralash bosqichidan o‘tib, yarim final (Pre-Final) bosqichida qatnashdi", "Прошла отборочный тур и участвовала в полуфинале (Pre-Final Round)"), photo="news/iaac-2026.jpg"),
+ dict(year="2025/2026", stage="republic", award="bronze", subj="math",   # named with the student's permission (26 Dec 2026); the diploma photo was not asked about
+      name=("AKHU STEM olimpiadası", "AKHU STEM Olympiad", "AKHU STEM olimpiadasi", "Олимпиада AKHU STEM"),
+      who=("Tolıbaeva Hurlixa (11-klass)", "Tolibaeva Hurlixa (Grade 11)", "Tolibaeva Hurlixa (11-sinf)", "Толыбаева Хурлиха (11 класс)"),
+      extra=("2026-jıl 6-may", "6 May 2026", "2026-yil 6-may", "6 мая 2026 года")),
  dict(year=None, stage="republic", award="final", subj="stem",
       name=("AKHU STEM olimpiadası", "AKHU STEM Olympiad", "AKHU STEM olimpiadasi", "Олимпиада AKHU STEM"),
       extra=("MAAB akademiyasınıń 25 mln sumlıq vaucheri", "25 million so‘m voucher from MAAB academy", "MAAB akademiyasining 25 mln so‘mlik vaucheri", "Ваучер академии MAAB на 25 млн сумов")),
@@ -140,6 +143,7 @@ X = {
  "o_list": ("Nátiyjeler", "Results", "Natijalar", "Результаты"),
  "o_all": ("Barlıǵı", "All", "Barchasi", "Все"),
  "o_noyear": ("Jılı kórsetilmegen", "Year not specified", "Yili ko‘rsatilmagan", "Год не указан"),
+ "o_news": ("Jańalıqtı oqıw", "Read the news", "Yangilikni o‘qish", "Читать новость"),
  "o_join_h": ("Olimpiadaǵa qatnasıwdı qálesez", "Want to take part?", "Olimpiadada qatnashmoqchimisiz?", "Хотите участвовать?"),
  "o_join": (("Pán muǵallimińizge aytıń — mektep basqıshı hár jılı ótkeriledi.", "Kúnine 25–45 minut tayarlanıń: ótken jıllardıń máseleleri eń jaqsı trenajer.", "Mektep basqıshında jeńgenler rayon, keyin Qaraqalpaqstan hám respublika basqıshına shıǵadı."),
             ("Tell your subject teacher — the school stage is held every year.", "Practise 25–45 minutes a day: past years’ problems are the best training.", "School-stage winners go on to the district, then Karakalpakstan and national stages."),
@@ -176,15 +180,15 @@ X = {
 # Record locators from the reports are NOT published.
 SHOW_NAMES = True
 SAT = [
- dict(name="Dawitbek Arislanbaev", date="2026-11-07", total=1440, pct="95", rw=670, rwp="88", m=770, mp="97", dom=(5, 7, 7, 7, 7, 7, 7, 7)),
- dict(name="Xurliman Paraxatova", date="2026-12-05", total=1320, pct="87", rw=550, rwp="59", m=770, mp="97", dom=(6, 3, 4, 5, 7, 7, 7, 6)),
- dict(name="Gulbanu Ubaydullaeva", date="2025-09-13", total=1310, pct="87", rw=550, rwp="61", m=760, mp="96", dom=(4, 3, 5, 5, 7, 7, 7, 7)),
- dict(name="Sag‘inbay To‘rebaev", date="2025-03-08", total=1270, pct="84", rw=470, rwp="35", m=800, mp=">99", dom=(3, 2, 4, 2, 7, 7, 7, 7)),
- dict(name="Ayjamal Abdullaeva", date="2024-12-07", total=1100, pct="63", rw=410, rwp="17", m=690, mp="90", dom=(3, 2, 4, 1, 7, 7, 4, 5)),
- dict(name="Gulnura Jalgasbaeva", date="2025-10-04", total=1040, pct="54", rw=370, rwp="9", m=670, mp="88", dom=(3, 1, 3, 1, 5, 7, 7, 7)),
- dict(name="Ulasbek Xabibullaev", date="2026-03-14", total=990, pct="47", rw=380, rwp="11", m=610, mp="79", dom=(3, 1, 2, 1, 7, 5, 5, 4)),
+ dict(name="Arıslanbaev Dawıtbek", date="2026-11-07", total=1440, pct="95", rw=670, rwp="88", m=770, mp="97", dom=(5, 7, 7, 7, 7, 7, 7, 7)),
+ dict(name="Paraxatova Xurliman", date="2026-12-05", total=1320, pct="87", rw=550, rwp="59", m=770, mp="97", dom=(6, 3, 4, 5, 7, 7, 7, 6)),
+ dict(name="Ubaydullaeva Gulbanu", date="2025-09-13", total=1310, pct="87", rw=550, rwp="61", m=760, mp="96", dom=(4, 3, 5, 5, 7, 7, 7, 7)),
+ dict(name="Turebaev Saginbay", date="2025-03-22", total=1270, pct="84", rw=470, rwp="35", m=800, mp=">99", dom=(3, 2, 4, 2, 7, 7, 7, 7)),
+ dict(name="Abdullaeva Ayjamal", date="2024-12-07", total=1100, pct="63", rw=410, rwp="17", m=690, mp="90", dom=(3, 2, 4, 1, 7, 7, 4, 5)),
+ dict(name="Jalgasbaeva Gulnura", date="2025-10-04", total=1040, pct="54", rw=370, rwp="9", m=670, mp="88", dom=(3, 1, 3, 1, 5, 7, 7, 7)),
+ dict(name="Xabibullaev Ulasbek", date="2026-03-14", total=990, pct="47", rw=380, rwp="11", m=610, mp="79", dom=(3, 1, 2, 1, 7, 5, 5, 4)),
 ]
-SAT_AVG = 1037   # 3-year average of all testers (College Board)
+SAT_AVG = 1043   # 3-year average of all testers (College Board), from the score reports of November–December 2026
 if CL.ROWS:   # results come from the portal; the lines above add the sections of each result
     SAT = CL.sat(SAT)
 BEST = max([G.BEST_SAT] + [x["total"] for x in SAT])
@@ -210,7 +214,7 @@ SX = {
  "dist": ("400–1600 shkalasında", "On the 400–1600 scale", "400–1600 shkalasida", "На шкале 400–1600"),
  "avg": ("Dúnya boyınsha ortasha {a}", "World average {a}", "Dunyo bo‘yicha o‘rtacha {a}", "Среднее в мире {a}"),
  "total": ("Jalpı ball", "Total score", "Umumiy ball", "Общий балл"),
- "pct": ("{p}-procentil", "{p}th percentile", "{p}-persentil", "{p}-й процентиль"),
+ "pct": ("{p}-procentil", "{p} percentile", "{p}-persentil", "{p}-й процентиль"),
  "top": ("Top {t}%", "Top {t}%", "Top {t}%", "Топ {t}%"),
  "rw": ("Oqıw hám jazıw", "Reading and Writing", "O‘qish va yozish", "Чтение и письмо"),
  "math": ("Matematika", "Math", "Matematika", "Математика"),
@@ -232,22 +236,22 @@ SX = {
 # IELTS Academic Test Report Forms. (name, test date, Listening, Reading, Writing, Speaking, Overall, CEFR)
 # Candidate IDs, dates of birth and photos from the forms are NOT published.
 IELTS = [
- ("Aynura Janabaeva", "2026-11-24", 9.0, 7.5, 6.5, 6.0, 7.5, "C1"),
- ("Dawitbek Arislanbaev", "2024-12-07", 9.0, 9.0, 7.0, 5.5, 7.5, "C1"),
- ("Dilnaz Kurbanbaeva", "2026-03-01", 7.5, 8.0, 6.5, 6.0, 7.0, "C1"),
- ("Aynura Turganbaeva", "2024-03-16", 7.0, 6.5, 6.0, 6.0, 6.5, "B2"),
- ("Gulbanu Ubaydullaeva", "2025-02-01", 6.5, 7.0, 6.0, 5.0, 6.0, "B2"),
- ("Khurshida Ismailova", "2024-09-07", 6.5, 6.0, 6.0, 5.5, 6.0, "B2"),
- ("Gulzar Bazarbaeva", "2024-08-08", 6.5, 6.0, 6.0, 5.5, 6.0, "B2"),
- ("Artiq Saparniyazov", "2024-03-07", 6.5, 5.5, 5.5, 5.5, 6.0, "B2"),
- ("Nargiza Seytekova", "2025-09-14", 5.5, 5.5, 5.5, 6.5, 6.0, "B2"),
- ("Ayjamal Abdullaeva", "2025-04-12", 5.5, 6.0, 6.0, 5.5, 6.0, "B2"),
- ("Muxammeddin Allambergenov", "2024-04-13", 7.0, 5.5, 5.0, 4.5, 5.5, "B2"),
- ("Dilafruz Kaldibaeva", "2024-12-07", 6.5, 5.5, 5.5, 5.0, 5.5, "B2"),
- ("Zuxratdin Muratbeav", "2024-10-26", 6.0, 5.0, 5.5, 6.0, 5.5, "B2"),
- ("Alfiya Dauletbaeva", "2024-10-26", 5.5, 5.5, 6.0, 5.5, 5.5, "B2"),
- ("Tursinay Tlepbaeva", "2024-10-26", 5.0, 5.0, 5.5, 5.5, 5.5, "B2"),
- ("Gulnur Abdullaeva", "2026-01-31", 4.5, 5.5, 6.0, 5.5, 5.5, "B2"),
+ ("Janabaeva Aynura", "2026-11-24", 9.0, 7.5, 6.5, 6.0, 7.5, "C1"),
+ ("Arıslanbaev Dawıtbek", "2024-12-07", 9.0, 9.0, 7.0, 5.5, 7.5, "C1"),
+ ("Kurbanbaeva Dilnaz", "2026-03-01", 7.5, 8.0, 6.5, 6.0, 7.0, "C1"),
+ ("Turǵanbaeva Aynura", "2024-03-16", 7.0, 6.5, 6.0, 6.0, 6.5, "B2"),
+ ("Ubaydullaeva Gulbanu", "2025-02-01", 6.5, 7.0, 6.0, 5.0, 6.0, "B2"),
+ ("Ismailova Khurshida", "2024-09-07", 6.5, 6.0, 6.0, 5.5, 6.0, "B2"),
+ ("Bazarbaeva Gulzar", "2024-08-08", 6.5, 6.0, 6.0, 5.5, 6.0, "B2"),
+ ("Saparniyazov Artıqbay", "2024-03-07", 6.5, 5.5, 5.5, 5.5, 6.0, "B2"),
+ ("Seytekova Nargiza", "2025-09-14", 5.5, 5.5, 5.5, 6.5, 6.0, "B2"),
+ ("Abdullaeva Ayjamal", "2025-04-12", 5.5, 6.0, 6.0, 5.5, 6.0, "B2"),
+ ("Allambergenov Muxammeddin", "2024-04-13", 7.0, 5.5, 5.0, 4.5, 5.5, "B2"),
+ ("Kaldıbaeva Dilafruz", "2024-12-07", 6.5, 5.5, 5.5, 5.0, 5.5, "B2"),
+ ("Muratbaev Zuxratdin", "2024-10-26", 6.0, 5.0, 5.5, 6.0, 5.5, "B2"),
+ ("Dauletbaeva Alfiya", "2024-10-26", 5.5, 5.5, 6.0, 5.5, 5.5, "B2"),
+ ("Tlepbaeva Tursınay", "2024-10-26", 5.0, 5.0, 5.5, 5.5, 5.5, "B2"),
+ ("Abdullaeva Gulnur", "2026-01-31", 4.5, 5.5, 6.0, 5.5, 5.5, "B2"),
 ]
 if CL.ROWS:
     IELTS = CL.ielts(IELTS)
@@ -260,6 +264,9 @@ IX = {
  "n": ("IELTS nátiyjesi", "IELTS results", "ta IELTS natijasi", "результатов IELTS"),
  "best": ("eń joqarı ulıwma ball", "best overall band", "eng yuqori umumiy ball", "лучший общий балл"),
  "c1": ("C1 dárejesi", "reached C1 level", "nafari C1 darajasi", "уровень C1"),
+ "now": ("házir ámelde", "valid today", "tasi hozir amalda", "действуют сейчас"),
+ "until": ("{d} shekem ámelde", "Valid until {d}", "{d} gacha amalda", "Действует до {d}"),
+ "over": ("Múddeti ótken: {d}", "Expired on {d}", "Muddati o‘tgan: {d}", "Срок истёк {d}"),
  "nine": ("bólimde 9.0 — maksimal ball", "sections scored a perfect 9.0", "ta bo‘limda 9.0 — maksimal ball", "разделов на максимальные 9.0"),
  "dist": ("Ulıwma ball boyınsha bólistiriliw", "How the overall bands are spread", "Umumiy ball bo‘yicha taqsimot", "Распределение общих баллов"),
  "avg_h": ("Ortasha ball — bólimler boyınsha", "Average score by section", "Bo‘limlar bo‘yicha o‘rtacha ball", "Средний балл по разделам"),
@@ -268,10 +275,10 @@ IX = {
  "overall": ("Ulıwma", "Overall", "Umumiy", "Общий"),
  "perfect": ("{s}: 9.0", "Perfect {s} 9.0", "{s}: 9.0", "{s}: 9.0"),
  "stud": ("oqıwshı", "students", "nafar", "чел."),
- "note": ("Derek: rásmiy IELTS Test Report Form hújjetleri. Ballar oqıwshılardıń ruqsatı menen járiyalandı; jeke maǵlıwmatlar (ID, tuwılǵan sáne, súwret) kórsetilmeydi.",
-          "Source: official IELTS Test Report Forms. Scores are published with the students’ permission; personal details (ID, date of birth, photo) are not shown.",
-          "Manba: rasmiy IELTS Test Report Form hujjatlari. Ballar o‘quvchilarning roziligi bilan e’lon qilindi; shaxsiy ma’lumotlar (ID, tug‘ilgan sana, rasm) ko‘rsatilmaydi.",
-          "Источник: официальные IELTS Test Report Form. Баллы опубликованы с согласия учеников; личные данные (ID, дата рождения, фото) не показываются."),
+ "note": ("IELTS nátiyjesi 2 jıl ámel etedi. Derek: rásmiy IELTS Test Report Form hújjetleri. Ballar oqıwshılardıń ruqsatı menen járiyalandı; jeke maǵlıwmatlar (ID, tuwılǵan sáne, súwret) kórsetilmeydi.",
+          "An IELTS result is valid for 2 years. Source: official IELTS Test Report Forms. Scores are published with the students’ permission; personal details (ID, date of birth, photo) are not shown.",
+          "IELTS natijasi 2 yil amal qiladi. Manba: rasmiy IELTS Test Report Form hujjatlari. Ballar o‘quvchilarning roziligi bilan e’lon qilindi; shaxsiy ma’lumotlar (ID, tug‘ilgan sana, rasm) ko‘rsatilmaydi.",
+          "Результат IELTS действует 2 года. Источник: официальные IELTS Test Report Form. Баллы опубликованы с согласия учеников; личные данные (ID, дата рождения, фото) не показываются."),
  "prev_p": ("{n} rásmiy nátiyje · eń joqarı {b}", "{n} official results · best {b}", "{n} ta rasmiy natija · eng yuqori {b}", "{n} официальных результатов · лучший {b}"),
  "all": ("Barlıq IELTS nátiyjeleri", "See all IELTS results", "Barcha IELTS natijalari", "Все результаты IELTS"),
  "prep": ("Siz de tayarlanıń: IELTS tayarlıq betine ótiw", "Prepare too: open the IELTS prep page", "Siz ham tayyorlaning: IELTS tayyorlov sahifasi", "Готовьтесь и вы: страница подготовки к IELTS"),
@@ -281,7 +288,7 @@ IX = {
 
 NAT_LV = ["A+", "A", "B+", "B", "C+", "C"]
 CEFR_LV = ["C1", "B2", "B1"]
-EXAMS = (CC.TOTAL, None)   # all student certificates in the portal (certcount.py → cert_count())
+EXAMS = (CC.TOTAL, None)   # all certificates the website shows (certcount.py)
 
 def _svg(p, s=22):
     return f'<svg viewBox="0 0 24 24" width="{s}" height="{s}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{p}</svg>'
@@ -336,6 +343,11 @@ def hub(i, href):
             f'<p style="margin-top:16px"><a class="hb-go" href="{href("graduates/")}">{X["grad_link"][i]} →</a></p></div></div>')
 
 def olympiads(i, href):
+    import news as NW
+    def pic(o):
+        n = next((n for n in NW.NEWS if n.get("photo") == o.get("photo")), None) if o.get("photo") else None
+        return (f'<a class="hb-pic" href="{href(NW.psub(n))}"><img src="{{UP}}photos/{o["photo"]}" alt="{html.escape(n["title"][i])}" loading="lazy" width="340" height="170">'
+                f'<span class="hb-go">{X["o_news"][i]} →</span></a>') if n else ""
     out = ""
     for y in _years():
         li = ""
@@ -343,7 +355,7 @@ def olympiads(i, href):
             top = ' hb-top' if o["award"] in ("gold", "silver", "bronze", "p1", "p2", "p3") else ""
             li += (f'<li><span class="hb-aw{top}">{AWARD[o["award"]][0][i]}</span><div><h3>{o["name"][i]}</h3>'
                    + (f'<p>{o["who"][i]}</p>' if o.get("who") else "") + (f'<p class="hb-sm">{o["extra"][i]}</p>' if o.get("extra") else "")
-                   + f'</div><span class="hb-st">{STAGE[o["stage"]][i]}' + (f'<br>{SUBJ[o["subj"]][i]}' if o.get("subj") else "") + '</span></li>')
+                   + f'{pic(o)}</div><span class="hb-st">{STAGE[o["stage"]][i]}' + (f'<br>{SUBJ[o["subj"]][i]}' if o.get("subj") else "") + '</span></li>')
         out += f'<section class="hb-yr"><h3>{y or X["o_noyear"][i]}</h3><ol class="hb-l hb-ol">{li}</ol></section>'
     tips = "".join(f"<li>{x}</li>" for x in X["o_join"][i])
     return (f'{tabs("achievements/olympiads/", i, href)}<p class="hb-say">{DESC["achievements/olympiads/"][i]}</p>{out}'
@@ -352,6 +364,11 @@ def olympiads(i, href):
 
 def _nm(n):
     return n if SHOW_NAMES else " ".join(w[0] + "." for w in n.split())
+
+def _ord(p):
+    """"61" → "61st", ">99" → ">99th"."""
+    n = int(p.strip("<>"))
+    return p + ("th" if n % 100 in (11, 12, 13) else {1: "st", 2: "nd", 3: "rd"}.get(n % 10, "th"))
 
 def _ssorted():
     return sorted(SAT, key=lambda x: (-x["total"], -x.get("m", 0)))
@@ -367,7 +384,7 @@ def sat_block(i, href):
     li = ""
     for x in L:
         t = x["total"] >= 1400
-        sec = lambda c, lab, v, p: (f'<span class="{c}"><span class="hb-ph">{lab}</span><span class="hb-v{" hb-top" if v == 800 else ""}">{v}</span><span class="hb-pc">{SX["pct"][i].format(p=p)}</span></span>')
+        sec = lambda c, lab, v, p: (f'<span class="{c}"><span class="hb-ph">{lab}</span><span class="hb-v{" hb-top" if v == 800 else ""}">{v}</span><span class="hb-pc">{SX["pct"][i].format(p=_ord(p) if i == 1 else p)}</span></span>')
         two = sec("hb-s1", SX["rw"][i], x["rw"], x["rwp"]) + sec("", SX["math"][i], x["m"], x["mp"]) if "m" in x else ""
         row = (f'<div class="hb-r"><span class="hb-num{" hb-top" if t else ""}">{x["total"]}</span><div class="hb-w"><h3>{HB.name(x.get("row"), _nm(x["name"]), href)}</h3>'
                f'<p class="hb-sm">{NW.fmt(x["date"], i)}</p></div><div class="hb-ax" aria-hidden="true"><i style="{at(SAT_AVG)}"></i><b class="{"t" if t else ""}" style="{at(x["total"])}"></b></div>{two}</div>')
@@ -395,6 +412,22 @@ def sat_banner(i, href):
 def _f(v, i):
     return f"{v:.1f}" if i == 1 else f"{v:.1f}".replace(".", ",") if i == 3 else f"{v:.1f}"
 
+def _valid(x):
+    """(last day of an IELTS result, is it still valid today): two years from the test."""
+    v = x[8].valid if len(x) > 8 and x[8].valid else None
+    if not v and x[1]:
+        d = datetime.date.fromisoformat(x[1])
+        v = (datetime.date(d.year + 2, d.month, 28 if (d.month, d.day) == (2, 29) else d.day) - datetime.timedelta(1)).isoformat()
+    today = (datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(hours=5)).date().isoformat()   # Tashkent
+    return v, not v or v >= today
+
+def _when(x, i):
+    import news as NW
+    v, ok = _valid(x)
+    if not v:
+        return ""
+    return f'{NW.fmt(x[1], i)}<br>' + (IX["until"][i] if ok else f'<span class="hb-x">{IX["over"][i]}</span>').format(d=NW.fmt(v, i))
+
 def _isorted():
     return sorted(IELTS, key=lambda x: (-x[6], -sum(v or 0 for v in x[2:6]), x[1]))
 
@@ -407,8 +440,8 @@ def ielts_block(i, href):
     li = (f'<li class="hb-avg"><div class="hb-r"><span class="hb-num">{_f(round(sum(x[6] for x in L) / len(L), 1), i)}</span><div class="hb-w"><h3>{IX["mean"][i]}</h3></div>{cells([round(v, 1) for v in av])}<span class="hb-cf"></span></div></li>')
     for x in L:
         li += (f'<li><div class="hb-r"><span class="hb-num{" hb-top" if x[7] == "C1" else ""}">{_f(x[6], i)}</span><div class="hb-w"><h3>{HB.name(x[8] if len(x) > 8 else None, _nm(x[0]), href)}</h3>'
-               f'<p class="hb-sm">{NW.fmt(x[1], i) if x[1] else ""}</p></div>{cells(x[2:6]) if x[2] else ""}<span class="hb-cf">{x[7]}</span></div>{CDL.slot(x[8] if len(x) > 8 else None)}</li>')
-    return (HB.say([(len(L), IX["n"][i]), (c1, IX["c1"][i]), (nines, IX["nine"][i].split(" — ")[0])])[:-4] + f' {IX["avg_p"][i].format(s=SKILLS[best][i]).replace(" —", ":") if i != 1 else IX["avg_p"][i].format(s=SKILLS[best][i])}</p>'
+               f'<p class="hb-sm">{_when(x, i)}</p></div>{cells(x[2:6]) if x[2] else ""}<span class="hb-cf">{x[7]}</span></div>{CDL.slot(x[8] if len(x) > 8 else None)}</li>')
+    return (HB.say([(len(L), IX["n"][i]), (c1, IX["c1"][i]), (nines, IX["nine"][i].split(" — ")[0]), (sum(_valid(x)[1] for x in L), IX["now"][i])])[:-4] + f' {IX["avg_p"][i].format(s=SKILLS[best][i]).replace(" —", ":") if i != 1 else IX["avg_p"][i].format(s=SKILLS[best][i])}</p>'
             f'<div class="hb-iel">{head}<ol class="hb-l">{li}</ol></div>{CDL.note(i)}<p class="hb-sm">{IX["note"][i]}</p>')
 
 def ielts_page(i, href):

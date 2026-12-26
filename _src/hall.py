@@ -46,11 +46,10 @@ def _rows():
             elif r.kind == "nat" and r.subject in CL.SUBJ:
                 yield (NC_COL.get(CL.SUBJ[r.subject][1]), *who, r.result, r.level)
         return
-    swap = lambda n: " ".join(reversed(n.split()))   # these two lists have the first name first
     for x in ACH.SAT:
-        yield "sat", swap(x["name"]), "", "", x["total"], ""
+        yield "sat", x["name"], "", "", x["total"], ""
     for x in ACH.IELTS:
-        yield "ielts", swap(x[0]), "", "", x[6], ""
+        yield "ielts", x[0], "", "", x[6], ""
     for c in NC.CERTS:
         yield NC_COL.get(c["subj"]), c["name"], c.get("cls", ""), (c.get("grad") or "")[-4:], c["total"], c["level"]
 

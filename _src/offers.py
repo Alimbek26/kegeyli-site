@@ -1,7 +1,7 @@
 # University offers abroad: admission offers our students received from foreign universities,
 # plus international programmes they took part in. An offer counts even if the student chose to study elsewhere.
 # To add an offer: copy one dict in OFFERS. Names only with the student's permission.
-#   student: name in 4 languages; cls: class at the time; grad: graduating year
+#   student: name in 4 languages, surname first; cls: class at the time; grad: graduating year
 #   uni: university name (as the university writes it); country: key in COUNTRY; city: city/state (English)
 #   prog: programme in 4 languages or None; term: e.g. "2025-fall" or None; grant: amount in USD as stated in the offer, or None
 #   date: "YYYY-MM-DD" / "YYYY-MM" / "YYYY" (when the offer came); news: True if there is a news post
@@ -22,7 +22,7 @@ COUNTRY = {
  "us_online": ("🇺🇸", ("AQSh · onlayn", "USA · online", "AQSh · onlayn", "США · онлайн")),
  "uz": ("🇺🇿", ("Nókis, Ózbekstan", "Nukus, Uzbekistan", "Nukus, O‘zbekiston", "Нукус, Узбекистан")),
 }
-_XH = ("Khurshida Ismailova", "Khurshida Ismailova", "Khurshida Ismailova", "Хуршида Исмайлова")
+_XH = ("Ismailova Khurshida", "Ismailova Khurshida", "Ismailova Khurshida", "Исмайлова Хуршида")
 OFFERS = [
  dict(student=_XH, cls="11-A", grad="2024/2025", uni="Colorado State University", country="us", city="Fort Collins, Colorado",
       prog=("Computer Science (kompyuter ilimleri)", "Computer Science", "Computer Science (kompyuter fanlari)", "Computer Science (компьютерные науки)"),
@@ -49,12 +49,12 @@ OFFERS.append(
       term="2025-fall", grant=None, date="2025-01-08", news=True,
       award=("Honors Program stipendiyasına ılayıq dep tabıldı", "Qualified for the Honors Program scholarship", "Honors Program stipendiyasiga loyiq deb topildi", "Получила право на стипендию Honors Program")))
 OFFERS.append(
- dict(student=("Ayjamal Abdullaeva", "Ayjamal Abdullaeva", "Ayjamal Abdullayeva", "Айжамал Абдуллаева"), cls="11-A", grad="2024/2025",
+ dict(student=("Abdullaeva Ayjamal", "Abdullaeva Ayjamal", "Abdullayeva Ayjamal", "Абдуллаева Айжамал"), cls="11-A", grad="2024/2025",
       uni="Colorado State University", country="us", city="Fort Collins, Colorado",
       prog=("Economics (ekonomika)", "Economics", "Economics (iqtisodiyot)", "Economics (экономика)"),
       term="2025-fall", grant=None, date="2025-01-20", news=True))
 OFFERS.append(
- dict(student=("Ayjamal Abdullaeva", "Ayjamal Abdullaeva", "Ayjamal Abdullayeva", "Айжамал Абдуллаева"), cls="11-A", grad="2024/2025",
+ dict(student=("Abdullaeva Ayjamal", "Abdullaeva Ayjamal", "Abdullayeva Ayjamal", "Абдуллаева Айжамал"), cls="11-A", grad="2024/2025",
       uni="University of Glasgow", country="uk", city="Glasgow, Scotland", news=True,
       via=("Glasgow International College (Kaplan) arqalı: 2 semestrlik foundation, keyin universitet", "Through Glasgow International College (Kaplan): a two-term foundation year, then the university",
            "Glasgow International College (Kaplan) orqali: 2 semestrlik foundation, so‘ng universitet", "Через Glasgow International College (Kaplan): подготовительный год (2 семестра), затем университет"),
@@ -63,7 +63,7 @@ OFFERS.append(
       term="2025-fall", grant=None, date="2025-04-04",
       award=None, status=("Shártli usınıs", "Conditional offer", "Shartli taklif", "Условное предложение")))
 OFFERS.append(
- dict(student=("Ayjamal Abdullaeva", "Ayjamal Abdullaeva", "Ayjamal Abdullayeva", "Айжамал Абдуллаева"), cls="11-A", grad="2024/2025",
+ dict(student=("Abdullaeva Ayjamal", "Abdullaeva Ayjamal", "Abdullayeva Ayjamal", "Абдуллаева Айжамал"), cls="11-A", grad="2024/2025",
       uni="University of Birmingham", country="uk", city="Birmingham, England", news=True,
       via=("University of Birmingham Foundation Pathways (Kaplan) arqalı: foundation jılı qosılǵan 4 jıllıq bakalavriat", "Through University of Birmingham Foundation Pathways (Kaplan): a four-year bachelor’s degree with an integrated foundation year",
            "University of Birmingham Foundation Pathways (Kaplan) orqali: foundation yili qo‘shilgan 4 yillik bakalavriat", "Через University of Birmingham Foundation Pathways (Kaplan): 4-летний бакалавриат с подготовительным годом"),
@@ -71,7 +71,7 @@ OFFERS.append(
       term="2025-fall", grant=None, date="2025-04-04",
       award=None, status=("Shártli usınıs", "Conditional offer", "Shartli taklif", "Условное предложение")))
 OFFERS.append(
- dict(student=("Aynura Turǵanbaeva", "Aynura Turganbaeva", "Aynura Turg‘anbayeva", "Айнура Турганбаева"), cls="11-A", grad="2024/2025",
+ dict(student=("Turǵanbaeva Aynura", "Turganbaeva Aynura", "Turg‘anbayeva Aynura", "Турганбаева Айнура"), cls="11-A", grad="2024/2025",
       uni="University of Arizona", country="us", city="Tucson, Arizona", prog=None, term=None, grant=16000, date="2025-05-17", news=True))
 # Official website and QS World University Rankings 2025 position (the edition current when the offers were made).
 # qs: number for sorting, text as shown; None = not in the QS ranking. note: shown after the rank.
@@ -95,14 +95,14 @@ PDESC = ("Oqıwshılarımız qatnasqan shet el universitetleriniń hám xalıqar
          "Программы зарубежных университетов и международных организаций, в которых участвовали наши ученики.")
 PICON = ('<path d="M12 3l9 4.500-9 4.500-9-4.500z"/><path d="M7 9.700V15c0 1.300 2.200 3 5 3s5-1.700 5-3V9.700"/><path d="M21 7.500v6"/>', "#0d9488")
 PROGRAMMES = [
- dict(student=("Gulnur Abdullaeva", "Gulnur Abdullaeva", "Gulnur Abdullaeva", "Гульнур Абдуллаева"),
+ dict(student=("Abdullaeva Gulnur", "Abdullaeva Gulnur", "Abdullaeva Gulnur", "Абдуллаева Гульнур"),
       name=("The Junior Academy — Nyu-York pánler akademiyası", "The Junior Academy, New York Academy of Sciences", "The Junior Academy — Nyu-York fanlar akademiyasi", "The Junior Academy — Нью-Йоркская академия наук"),
       country="us_online", year="2026", photo="gallery/events/junior-academy-card.jpg", cls="11-B", grad="2026/2027",
       note=("Nyu-York pánler akademiyasınıń dúnya júzi STEM oqıwshıları ushın programması. Gulnur xalıqaralıq komandada «Climatizing Infrastructure: Green Retrofit» shaqırıǵı boyınsha «GreenShift Infrastructure» joybarın isledi. Sertifikat jazda beriledi.",
             "A New York Academy of Sciences programme for STEM students worldwide. Gulnur worked in an international team on the project GreenShift Infrastructure for the challenge “Climatizing Infrastructure: Green Retrofit”. The certificate will be issued in summer.",
             "Nyu-York fanlar akademiyasining dunyo bo‘ylab STEM o‘quvchilari uchun dasturi. Gulnur xalqaro jamoada «Climatizing Infrastructure: Green Retrofit» tanlovi bo‘yicha «GreenShift Infrastructure» loyihasi ustida ishladi. Sertifikat yozda beriladi.",
             "Программа Нью-Йоркской академии наук для STEM-учеников со всего мира. Гульнур работала в международной команде над проектом GreenShift Infrastructure в рамках задания «Climatizing Infrastructure: Green Retrofit». Сертификат будет выдан летом.")),
- dict(student=("Gulnur Abdullaeva", "Gulnur Abdullaeva", "Gulnur Abdullaeva", "Гульнур Абдуллаева"),
+ dict(student=("Abdullaeva Gulnur", "Abdullaeva Gulnur", "Abdullaeva Gulnur", "Абдуллаева Гульнур"),
       name=("«English for IT» jazǵı lageri", "English for IT Summer Camp", "«English for IT» yozgi lageri", "Летний лагерь English for IT"),
       country="uz", year="2025", photo="gallery/events/english-for-it-camp-with-cert.jpg", cls="11-B", grad="2026/2027",
       note=("AQSh húkimeti tárepinen AQSh-tıń Ózbekstandaǵı elshixanası arqalı qarjılandırılǵan 3 háptelik programma. Ámelge asırıwshılar: American Councils hám IT Park University. 2025-jıl 28-iyul – 15-avgust, Nókis.",
