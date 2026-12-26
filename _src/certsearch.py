@@ -1,7 +1,9 @@
 # "Find a certificate" on achievements/certificates/: search by a student's name or a subject, current students and graduates.
 # Only what the website already shows is in the list (name, class or graduation year, subject, level, result);
-# a row opens the person's page, where the PDF can be downloaded after sign-in. Prefix csr-.
+# a row opens the person's page; the PDF can be downloaded here too after sign-in (certdl.py). Prefix csr-.
+# Shown on achievements/ and achievements/certificates/.
 import html, json
+import certdl as CDL
 import certlive as CL
 import certs_data as CE
 
@@ -27,7 +29,7 @@ D.r.forEach(function(r){r.k=k(r[0]+' '+D.s[r[1]].join(' ')+' '+r[4]+' '+r[5]+' '
 function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
 function run(){var w=k(q.value).split(/\s+/).filter(Boolean),v=q.value.trim().length>1;U.textContent='';B.hidden=true;N.textContent='';if(!v)return;
  var f=D.r.filter(function(r){return w.every(function(x){return r.k.indexOf(x)>=0})});N.textContent=f.length?D.n.replace('{n}',f.length):D.none;
- f.slice(0,lim).forEach(function(r){var li=el('li'),a=el('a');a.href=r[6];a.appendChild(el('span','csr-l',r[2]));var d=el('span');d.appendChild(el('b','',r[0]));d.appendChild(el('small','',D.s[r[1]][D.i]+(r[5]?' · '+r[5]:'')+(r[3]?' · '+r[3]:'')+' · '+r[4]));if(r[7])d.appendChild(el('small','csr-t',D.t+': '+r[7]));a.appendChild(d);li.appendChild(a);U.appendChild(li)});
+ f.slice(0,lim).forEach(function(r){var li=el('li'),a=el('a');a.href=r[6];a.appendChild(el('span','csr-l',r[2]));var d=el('span');d.appendChild(el('b','',r[0]));d.appendChild(el('small','',D.s[r[1]][D.i]+(r[5]?' · '+r[5]:'')+(r[3]?' · '+r[3]:'')+' · '+r[4]));if(r[7])d.appendChild(el('small','csr-t',D.t+': '+r[7]));a.appendChild(d);li.appendChild(a);li.className='cdl-row';var c=el('div','cdl');c.dataset.cn=r[8]?r[0]+' '+r[8]:r[0];c.dataset.cs=D.p[r[1]];c.dataset.cd=r[9];li.appendChild(c);U.appendChild(li)});document.dispatchEvent(new Event('cdl-scan'));
  B.hidden=f.length<=lim}
 q.addEventListener('input',function(){lim=20;run()});B.addEventListener('click',function(){lim+=40;run()});if(q.value)run()})();</script>"""
 
@@ -39,20 +41,20 @@ def block(i, href):
     import classpg as KG
     page = {("c", r["n"]): s for s, r in KG.STU.items()}
     page.update({("g", CL.NAMES[p["cy"]]): f'alumni/{p["slug"]}/' for p in ALU.PEOPLE if p["cy"] in CL.NAMES})
-    subs = []; rows = []
+    subs = []; raw = []; rows = []
     for r in sorted(CL.ROWS, key=lambda r: (r.issued or "", r.name), reverse=True):
         sub = page.get((r.grp, r.name))
         if not sub:
             continue
         nm = CE.SUBJ.get(r.subject, (r.subject,) * 4)
-        if nm not in subs:
-            subs.append(nm)
+        if r.subject not in raw:
+            raw.append(r.subject); subs.append(nm)
         res = "" if r.result is None else f"{r.result:g}"
         ex = {"ielts": "IELTS", "sat": "SAT", "cefr": "CEFR"}.get(r.kind, "")
         big = res if r.kind in ("ielts", "sat") else r.level
         who = T["g"][i].format(y=r.cls) if r.grp == "g" else T["c"][i].format(c=r.cls)
-        rows.append([" ".join(r.name.split()[:2]), subs.index(nm), big, "" if big == res else res, who, "" if ex == nm[1] else ex, href(sub), CL.teacher(r.teacher, i) or ""])
-    d = json.dumps(dict(r=rows, s=subs, i=i, n=T["n"][i], none=T["none"][i], t=CL.TEACHER_L[i]), ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
+        rows.append([" ".join(r.name.split()[:2]), raw.index(r.subject), big, "" if big == res else res, who, "" if ex == nm[1] else ex, href(sub), CL.teacher(r.teacher, i) or "", " ".join(r.name.split()[2:]), r.issued or ""])
+    d = json.dumps(dict(r=rows, s=subs, p=raw, i=i, n=T["n"][i], none=T["none"][i], t=CL.TEACHER_L[i]), ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     e = html.escape
     return (f'{CSS}<div class="card csr"><h2>{T["h"][i]}</h2><p>{T["p"][i]}</p><input type="search" id="csr-q" placeholder="{e(T["ph"][i])}" aria-label="{e(T["h"][i])}" autocomplete="off">'
-            f'<p class="csr-n" id="csr-n" role="status"></p><ul id="csr-u"></ul><button type="button" class="btn s" id="csr-b" hidden>{T["more"][i]}</button></div>' + JS.replace("__D__", d))
+            f'<p class="csr-n" id="csr-n" role="status"></p><ul id="csr-u"></ul><button type="button" class="btn s" id="csr-b" hidden>{T["more"][i]}</button>{CDL.note(i)}</div>' + JS.replace("__D__", d))

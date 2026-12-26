@@ -2,6 +2,12 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-26 (44): Certificates can be downloaded on the achievements pages (no SQL)
+- National certificates, SAT results, IELTS results and the certificate search now have a "Download PDF" button on each certificate, as on students' pages. The search is now on the main Achievements page too.
+- The files stay private: the buttons appear only after portal sign-in. Teachers and admins can download all, a student only their own.
+- In the search, "Show more" no longer stays visible when there is nothing more to show.
+- **How to check**: sign in to the portal, open kegeyliqm.uz/achievements/national/ and press "PDF júklep alıw" on a card. Signed out, the same page shows only a line with a sign-in link.
+
 ## 2026-12-26 (43): Reviews of the school on our own website (SQL 204)
 - Google has switched reviews off for schools that teach children of 6–18, so the "Rate us on Google" card led nowhere. It is gone; a block of our own stands in its place under the map.
 - **New page reviews/** in 4 languages: average rating, reviews of parents, students, graduates and visitors, and a short form. No account is needed. A student gives the first name and grade only.

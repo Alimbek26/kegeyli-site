@@ -141,7 +141,7 @@ def national(hand, subjects):
             continue
         k = SUBJ[r.subject][1]; h = det.get((k, r.issued, r.result))
         c = {x: h[x] for x in ("pct", "test", "written", "sec", "skills") if x in h} if h else {}
-        c.update(subj=k, name=h["name"] if h else " ".join(r.name.split()[:2]), level=r.level, total=r.result, issued=r.issued, valid=r.valid)
+        c.update(subj=k, name=h["name"] if h else " ".join(r.name.split()[:2]), level=r.level, total=r.result, issued=r.issued, valid=r.valid, row=r)
         if r.grp == "g":
             c.update(grad=f"{int(r.cls) - 1}/{r.cls}", cy=cy.get(r.name))
         else:
@@ -165,12 +165,12 @@ def _first_last(n):
 
 
 def sat(hand):
-    return [dict(h) if h else dict(name=_first_last(r.name), date=r.issued, total=int(r.result))
+    return [dict(h or dict(name=_first_last(r.name), date=r.issued, total=int(r.result)), row=r)
             for r, h in _exam("sat", hand, lambda x: x["name"], lambda x: x["total"])]
 
 
 def ielts(hand):
-    return [h or (_first_last(r.name), r.issued, None, None, None, None, r.result, r.level)
+    return [(h or (_first_last(r.name), r.issued, None, None, None, None, r.result, r.level))[:8] + (r,)
             for r, h in _exam("ielts", hand, lambda x: x[0], lambda x: x[6])]
 
 
