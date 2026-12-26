@@ -39,6 +39,14 @@ const OBS_FILES = new Set(["observe"]);
 const PORT_FILES = new Set(["portfolio"]);
 // Signed copies of orders (sql/107): private; who may upload and open them is decided by the database function ord_file().
 const ORDER_FILES = new Set(["orders"]);
+// Documents a programme student sends (sql/201): private; only the sender and admins open them. Role "dastur" may use this folder and nothing else.
+const SENT = "md-sent";
+const DASTUR_CAN = new Set(["sign-upload", "confirm", "sign-download", "delete"]);
+async function sentRule(fn: "md_can_send" | "md_sent_used", args: Record<string, string>): Promise<boolean> {
+  const { data, error } = await admin.rpc(fn, args);
+  if (error) throw error;
+  return data === true;
+}
 
 // Can this person open a task file? Owner, admin, managers (director and deputies), or someone on that task.
 async function canReadTaskFile(fileId: string, me: string, role: string): Promise<boolean> {
@@ -146,13 +154,21 @@ Deno.serve(async (req) => {
   const { data: prof, error: profErr } = await admin.from("profiles").select("id, role, muted_until").eq("id", u.user.id).maybeSingle();
   if (profErr) { console.error("profile lookup failed", profErr); return json({ error: "profile lookup failed" }, 500); }
   const role = prof?.role ?? "pending";
-  if (!["student", "teacher", "admin"].includes(role)) return json({ error: "account not approved" }, 403);
+  if (!["student", "teacher", "admin", "dastur"].includes(role)) return json({ error: "account not approved" }, 403);
   const staff = role === "teacher" || role === "admin";
 
   let body: any;
   try { body = await req.json(); } catch { return json({ error: "bad json" }, 400); }
 
   try {
+    if (role === "dastur") {
+      if (!DASTUR_CAN.has(body.action)) return json({ error: "forbidden" }, 403);
+      if (body.action === "sign-upload") { if (body.purpose !== SENT) return json({ error: "forbidden" }, 403); }
+      else {
+        const { data: own } = await admin.from("files").select("owner_id, purpose").eq("id", body.id).maybeSingle();
+        if (!own || own.owner_id !== prof!.id || own.purpose !== SENT) return json({ error: "not found" }, 404);
+      }
+    }
     switch (body.action) {
       case "sign-upload": {
         if (prof!.muted_until && new Date(prof!.muted_until) > new Date()) return json({ error: "muted" }, 403);
@@ -174,6 +190,10 @@ Deno.serve(async (req) => {
         if (ORDER_FILES.has(purpose)) {
           if (vis === "public" || !/^(application\/pdf|image\/(jpeg|png|webp))$/.test(mime) || size > 20 * MB) return json({ error: "orders: private PDF or picture only, max 20 MB" }, 400);
           if (!(await orderFile(prof!.id, null)).upload) return json({ error: "forbidden" }, 403);
+        }
+        if (purpose === SENT) {
+          if (vis === "public" || !/^(application\/pdf|image\/(jpeg|png|webp|heic))$/.test(mime) || size > 20 * MB) return json({ error: "private PDF or picture only, max 20 MB" }, 400);
+          if (!(await sentRule("md_can_send", { p_user: prof!.id }))) return json({ error: "too many files, or not a programme student" }, 403);
         }
         const limit = staff ? LIMIT.staff : LIMIT.student;
         if (!(size > 0) || size > limit) return json({ error: `file too large (max ${limit / MB} MB)` }, 400);
@@ -208,7 +228,7 @@ Deno.serve(async (req) => {
         const { data: f } = await admin.from("files").select("*").eq("id", body.id).single();
         if (!f || f.status !== "ready") return json({ error: "not found" }, 404);
         if (f.visibility === "public" && !body.download) return json({ url: `${PUBLIC_URL}/${f.key}` });
-        const canRead = ADMIN_ONLY.has(f.purpose)
+        const canRead = ADMIN_ONLY.has(f.purpose) || f.purpose === SENT
           ? f.owner_id === prof!.id || role === "admin"
           : TASK_FILES.has(f.purpose)
           ? f.owner_id === prof!.id || await canReadTaskFile(f.id, prof!.id, role)
@@ -264,6 +284,8 @@ Deno.serve(async (req) => {
             .in("status", ["submitted", "approved"]).limit(1);
           if (used?.length) return json({ error: "this file is part of a handed-in report" }, 409);
         }
+        // A document that was sent has a line in the database: the student takes the line back first.
+        if (f.purpose === SENT && role !== "admin" && await sentRule("md_sent_used", { p_file: f.id })) return json({ error: "this document was sent" }, 409);
         // The signed copy of an order is kept, whoever asks.
         if (ORDER_FILES.has(f.purpose) && (await orderFile(prof!.id, f.id)).used) return json({ error: "this file is the signed copy of an order" }, 409);
         const del = await r2.fetch(objUrl(f.visibility, f.key), { method: "DELETE" });
@@ -277,7 +299,7 @@ Deno.serve(async (req) => {
         let q = admin.from("files").select("id, name, mime, size, visibility, purpose, status, owner_id, created_at, key")
           .eq("status", "ready").order("created_at", { ascending: false }).limit(Math.min(Number(body.limit) || 200, 500));
         if (!staff || body.mine) q = q.eq("owner_id", prof!.id);
-        else if (role !== "admin") q = q.or(`owner_id.eq.${prof!.id},purpose.not.in.(task,task-report,observe,portfolio,student-docs,orders)`);
+        else if (role !== "admin") q = q.or(`owner_id.eq.${prof!.id},purpose.not.in.(task,task-report,observe,portfolio,md-sent,student-docs,orders)`);
         else q = q.or(`owner_id.eq.${prof!.id},purpose.neq.orders`);   // staff orders are not for every admin
         if (typeof body.purpose === "string" && body.purpose) q = q.eq("purpose", body.purpose);
         if (body.visibility === "public" || body.visibility === "private") q = q.eq("visibility", body.visibility);
