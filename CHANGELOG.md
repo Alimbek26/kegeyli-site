@@ -2,6 +2,10 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-26 (30): Dástúr page: the students' address of the official platform (no SQL)
+- The line under the students' page now names milliydastur.uz (students' address) instead of the counsellors' address, in 4 languages.
+- **How to check**: open kegeyliqm.uz/dastur and read the small line at the bottom.
+
 ## 2026-12-26 (29): "Milliy dástúr" in the Admissions menu of the website (no SQL)
 - New line in the menu Admissions, on every page and in 4 languages: it opens the programme students' own page (portal/dastur.html) in the same language. Code: `DASTUR_NAME` in `_src/build.py`.
 - **How to check**: website → menu "Qabıllaw" → "Milliy dástúr" → the blue sign-in page opens.
