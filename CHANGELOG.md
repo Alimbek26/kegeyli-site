@@ -2,6 +2,10 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-26 (29): "Milliy dástúr" in the Admissions menu of the website (no SQL)
+- New line in the menu Admissions, on every page and in 4 languages: it opens the programme students' own page (portal/dastur.html) in the same language. Code: `DASTUR_NAME` in `_src/build.py`.
+- **How to check**: website → menu "Qabıllaw" → "Milliy dástúr" → the blue sign-in page opens.
+
 ## 2026-12-26 (28): News post: guide to International ACAC, the counsellors' association (no SQL)
 - New post in 4 languages with its own picture: what the association is, a world map centred on Kegeyli with true distances, two ways to join (free until 14 April 2027, or $61 a year), a list of papers to tick, a ready English letter for asking a member to be your reference, grants, calendar, questions.
 - Facts were read on internationalacac.org on 26 December 2026. Their logo is not used. Code: `_src/acacpost.py`, picture: `_src/tools/acac_poster.py`.
