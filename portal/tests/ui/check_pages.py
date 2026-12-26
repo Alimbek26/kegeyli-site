@@ -350,7 +350,7 @@ with sync_playwright() as pw:
         check(p, errs, f'menu {width}px'); ctx.close()
     # Wide screens (1100 px and up): left sidebar instead of the top bar. Every page of the bar is in it; the role's
     # everyday pages come first (admins: the admin panel too); the group of the open page is open; certificates share one line.
-    PINS = {'admin': ['dashboard.html', 'tasks.html', 'students.html', 'journal.html', 'admin.html'],
+    PINS = {'admin': ['dashboard.html', 'approvals.html', 'tasks.html', 'students.html', 'journal.html', 'admin.html'],
             'teacher': ['dashboard.html', 'tasks.html', 'journal.html', 'students.html', 'reports.html'],
             'student': ['dashboard.html', 'student.html', 'journal.html', 'tests.html', 'chat.html']}
     for width, lang, role, page in ((1190, 'kaa', 'admin', 'students.html'), (1190, 'ru', 'teacher', 'students.html'), (1440, 'en', 'admin', 'certs.html'),

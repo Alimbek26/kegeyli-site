@@ -380,6 +380,10 @@ const TR = {
   jr_title: L('Jurnal', 'Journal', 'Jurnal', 'Журнал'),   // PIIMA journal copy (sql/86, journal.html)
   cs_title_short: L('Maslahat', 'Counsel', 'Maslahat', 'Консульт.'),
   po_title: L('Portfolio', 'Portfolio', 'Portfolio', 'Портфолио'),
+  ap_title: L('Tastıyıqlaw', 'Approvals', 'Tasdiqlash', 'На одобрение'),   // sql/205, approvals.html
+  tk_n_cert_up_new: L('Oqıwshı sertifikat jiberdi', 'A student sent in a certificate', 'O‘quvchi sertifikat yubordi', 'Ученик отправил сертификат'),
+  tk_n_cert_up_ok: L('Sertifikatıńız qabıl etildi', 'Your certificate is approved', 'Sertifikatingiz qabul qilindi', 'Ваш сертификат принят'),
+  tk_n_cert_up_back: L('Sertifikat qaytarıldı', 'Your certificate was returned', 'Sertifikat qaytarildi', 'Сертификат возвращён'),
   tk_n_port_new: L('Portfolio: tekseriletuǵın jańa jazıw', 'Portfolio: a new entry to check', 'Portfolio: tekshiriladigan yangi yozuv', 'Портфолио: новая запись на проверку'),
   tk_n_port_confirmed: L('Portfolio: jazıwıńız tastıyıqlandı', 'Portfolio: your entry is confirmed', 'Portfolio: yozuvingiz tasdiqlandi', 'Портфолио: запись подтверждена'),
   tk_n_port_returned: L('Portfolio: jazıwdı dúzetiw kerek', 'Portfolio: an entry needs a change', 'Portfolio: yozuvni tuzatish kerak', 'Портфолио: запись нужно исправить'),
@@ -594,7 +598,7 @@ const TR = {
   my_staff_page: L('Meniń xızmetker betim', 'My staff page', 'Mening xodim sahifam', 'Моя страница сотрудника'),
   my_profile: L('Meniń profilim', 'My profile', 'Mening profilim', 'Мой профиль'),
   official_certs: L('Rásmiy imtixan sertifikatları', 'Official exam certificates', 'Rasmiy imtihon sertifikatlari', 'Официальные экзаменационные сертификаты'),
-  official_certs_note: L('Sertifikatlardı mektep (klass basshısı yamasa administrator) qosadı. Faylın tek siz hám muǵallimler asha aladı.', 'Certificates are added by the school (class teacher or admin). Only you and teachers can open the file.', 'Sertifikatlarni maktab (sinf rahbari yoki administrator) qo‘shadi. Faylni faqat siz va o‘qituvchilar ocha oladi.', 'Сертификаты добавляет школа (классный руководитель или администратор). Открыть файл можете только вы и учителя.'),
+  official_certs_note: L('Mektep tekserip, jazıwıńızǵa qosqan sertifikatlar. Faylın tek siz hám muǵallimler asha aladı.', 'Certificates that the school checked and added to your record. Only you and teachers can open the file.', 'Maktab tekshirib, yozuvingizga qo‘shgan sertifikatlar. Faylni faqat siz va o‘qituvchilar ocha oladi.', 'Сертификаты, которые школа проверила и добавила в вашу запись. Открыть файл можете только вы и учителя.'),
   my_uploads: L('Ózim qosqan sertifikatlar', 'Certificates I added', 'O‘zim qo‘shgan sertifikatlar', 'Добавленные мной'),
   my_certificates: L('Sertifikatlarım', 'My certificates', 'Sertifikatlarim', 'Мои сертификаты'),
   photo: L('Súwret', 'Photo', 'Rasm', 'Фото'),
@@ -1158,7 +1162,7 @@ const TR = {
   sp_cert_file: L('Fayl', 'File', 'Fayl', 'Файл'),
   sp_cert_priv: L('PDF faylın tek oqıwshınıń ózi hám muǵallimler kóre aladı.', 'Only the student and staff can open the PDF.', 'PDF faylni faqat o‘quvchining o‘zi va o‘qituvchilar ko‘ra oladi.', 'PDF может открыть только сам ученик и сотрудники.'),
   sp_cert_pdf_err: L('Sertifikat faylın ashıp bolmadı.', 'Could not open the certificate file.', 'Sertifikat faylini ochib bo‘lmadi.', 'Не удалось открыть файл сертификата.'),
-  no_certs_student: L('Sertifikat ele joq. Sertifikatıńızdı klass basshıńızǵa beriń, ol portalǵa qosadı.', 'No certificates yet. Give your certificate to your class teacher, who will add it to the portal.', 'Hali sertifikat yo‘q. Sertifikatingizni sinf rahbaringizga bering, u portalga qo‘shadi.', 'Сертификатов пока нет. Передайте сертификат классному руководителю — он добавит его в портал.'),
+  no_certs_student: L('Mektep maǵlıwmatıńızda sertifikat ele joq.', 'There are no certificates in your school record yet.', 'Maktab ma’lumotingizda hali sertifikat yo‘q.', 'В вашей школьной карточке пока нет сертификатов.'),
   sc_add: L('Sertifikat qosıw', 'Add certificate', 'Sertifikat qo‘shish', 'Добавить сертификат'),
   sc_edit: L('Sertifikattı ózgertiw', 'Edit certificate', 'Sertifikatni tahrirlash', 'Изменить сертификат'),
   sc_type: L('Sertifikat túri', 'Certificate type', 'Sertifikat turi', 'Тип сертификата'),

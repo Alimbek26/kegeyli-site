@@ -15,6 +15,7 @@
 <link rel="stylesheet" href="quiz.css?v=20261220pa">
 <link rel="stylesheet" href="learn.css?v=20261220pa">
 <link rel="stylesheet" href="community.css?v=20261220ds">
+<link rel="stylesheet" href="cert-up.css?v=20261226cu">
 </head>
 <body>
 <header class="top">
@@ -71,6 +72,7 @@
 <section class="card" id="vCerts" hidden>
 <div class="card-h"><h2><span class="ic" data-icon="award"></span> <span data-i18n="my_certificates">My certificates</span></h2>
 <button class="btn" id="addCert"><span data-icon="plus" data-size="17"></span> <span data-i18n="add_certificate">Add certificate</span></button></div>
+<div id="certSend" hidden></div>
 <div id="officialCerts" hidden></div>
 <p class="muted small" style="margin-top:-6px" id="certsNote" data-i18n="certs_note"></p>
 <div class="cert-grid" id="certGrid"></div>
@@ -128,11 +130,16 @@
 </form>
 </dialog>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0"></script>
-<script src="i18n.js?v=20261226rv"></script>
+<script src="i18n.js?v=20261226cu"></script>
 <script src="uni-i18n.js?v=20261226md"></script>
 <script src="profile-i18n.js?v=20261210c2"></script>
-<script src="config.js?v=20261226rv"></script>
+<script src="cert-up-i18n.js?v=20261226cu"></script>
+<script src="config.js?v=20261226cu"></script>
 <script src="auth-tools.js?v=20261216cd"></script>
-<script src="profile.js?v=20261210c2"></script>
+<script src="pdf-compress.js?v=20261208a"></script>
+<script src="certs-import.js?v=20261224t"></script>
+<script src="cert-up-core.js?v=20261226cu"></script>
+<script src="cert-send.js?v=20261226cu"></script>
+<script src="profile.js?v=20261226cu"></script>
 </body>
 </html>

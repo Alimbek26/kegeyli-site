@@ -2,10 +2,17 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
-## 2026-12-26 (45): Certificate statistics page (no SQL)
+## 2026-12-26 (46): Certificate statistics page (no SQL)
 - New page certificates/statistics/ in 4 languages: certificates per school year, each year by type (national, IELTS, SAT), and by subject. Totals only, no names. Links from the Hall of Fame on the home page and from the certificates page.
 - `_src/certstats.py` (prefix `cst-`) counts every portal certificate (`certlive.ROWS`) at every build. The page says what is counted, how many certificates have no date, and why the first years may be incomplete.
 - How to check: kegeyliqm.uz/certificates/statistics/ -> this school year and "same point last year" agree with kegeyliqm.uz/certificates/#progress.
+
+## 2026-12-26 (45): Students send in their own certificates; page "Approvals" (SQL 205, function `files`)
+- My profile, "My certificates": a student adds a certificate as a PDF or a photo (up to 10 MB). A PDF fills the form by itself. It waits until an administrator answers; the student sees "Waiting", "Approved" or "Returned" with the reason, can take a waiting one back and can send a returned one again.
+- New page Approvals (`approvals.html`, administrators): the file beside the details, the checks of the Import tab (duplicates, names, similar names), what differs from the PDF, a warning for new accounts. Approve, correct and approve, or return with a reason. Only an approved certificate gets into the records and, after the next build, on the website. Links to work that waits on other pages. More kinds can be added (`AP.kinds` in `approvals.js`).
+- Rules on the server (`portal/sql/205-cert-uploads.sql`): a student sends only for the own record, sees only the own uploads, changes nothing after the answer. At most 10 waiting and 20 files a day. The function `files` checks the real kind of the file and keeps it in the private bucket.
+- SQL 205 was run and the function `files` was deployed on 26 Dec 2026. After running 186 or 204 again, run 205 again.
+- How to check: sign in as a student, My profile, My certificates, "Add a certificate"; then as an administrator open Approvals. Tests: `portal/tests/ui/check_approvals.py`, `portal/tests/rls/205-cert-uploads.sql`, `portal/tests/functions/files_test.mjs`.
 
 ## 2026-12-26 (44): Certificates can be downloaded on the achievements pages (no SQL)
 - National certificates, SAT results, IELTS results and the certificate search now have a "Download PDF" button on each certificate, as on students' pages. The search is now on the main Achievements page too.
