@@ -1,6 +1,6 @@
 -- Lesson observations: the 07:30 reminder now lists the visits (lesson, time, class, teacher) instead of a number only.
 -- Replaces obs_remind() from 54-observe-plus.sql: re-run this file after 54. Safe to run twice. No table changes.
--- The lesson times are a copy of BELLS in _src/build.py (also in portal/observe-plan.js): change all three together.
+-- The lesson times are a copy of BELLS in _src/build.py (also in portal/observe-plan.js). Since sql/212 the times come from the portal: re-run 212 after this file.
 -- Notices still carry no scores; the list goes only to the observer who planned the visits.
 
 create or replace function public.obs_remind()

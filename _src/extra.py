@@ -191,14 +191,18 @@ def body(sub, lang, i, t, root, ctx):
                 f'<a class="btn s" href="{ctx["TG"]}" rel="noopener">Telegram</a><a class="btn s" href="mailto:{ctx["EMAIL"]}">{ctx["EMAIL"]}</a>'
                 f'<a class="btn s" href="{ctx["MAP"]}" rel="noopener">{t["map"]}</a></div>')
     # documents
+    import timelive as TCL
     files = sorted(os.listdir(os.path.join(root, "pdf", lang)))
     cl = [f for f in files if f.startswith("c-")]; tc = [f for f in files if f.startswith("t-")]
+    if not TCL.PDF_OK:   # another timetable in the portal than in the ready files: the page of the timetable prints it
+        cl = [f"c-{c.lower()}.pdf" for c in TCL.table()["classes"]]; tc = []
     key = lambda f: (int(f[2:].split("-")[0]), f) if f.startswith("c-") else (0, f)
     cl.sort(key=key)
-    chips = "".join(f'<a class="dchip" href="{UP}pdf/{lang}/{f}" download>PDF · {_pdf_label(f)}</a>' for f in cl)
+    pg = UP + ("" if lang == "kaa" else lang + "/") + "timetable/#"
+    chips = "".join(f'<a class="dchip" href="{UP}pdf/{lang}/{f}" download>PDF · {_pdf_label(f)}</a>' if TCL.PDF_OK else f'<a class="dchip" href="{pg}{f[2:-4]}">{_pdf_label(f)}</a>' for f in cl)
     tch = "".join(f'<a class="dchip" href="{UP}pdf/{lang}/{f}" download>{_pdf_label(f)}</a>' for f in tc)
     return (f'<h2>{X["d_h1"][i]}</h2><p>{X["d_p1"][i]}</p><h3 class="subh">{X["d_cls"][i]}</h3><div class="dchips">{chips}</div>'
-            f'<details class="dtch"><summary>{X["d_tch"][i]} ({len(tc)})</summary><div class="dchips">{tch}</div></details>'
+            + (f'<details class="dtch"><summary>{X["d_tch"][i]} ({len(tc)})</summary><div class="dchips">{tch}</div></details>' if tc else "") +
             f'<h2 style="margin-top:34px">{X["d_h2"][i]}</h2><div class="linklist">'
             f'<a href="{UP}files/taqiqlangan-mahsulotlar.pdf" download><b>PDF</b> — {ctx.get("cnd", "")} →</a>'
             f'<a href="https://my.gov.uz" rel="noopener"><b>my.gov.uz</b> — {X["d_gov"][i]} →</a>'

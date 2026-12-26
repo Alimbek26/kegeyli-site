@@ -2,7 +2,7 @@
 // The plan puts every visit on a real lesson: rules in observe-pick.js (OPK), data in data/timetable.json (site build).
 // Uses the globals of observe.js (OBS, TEACHERS, PLAN, F, ...). Labels ob_* in observe-i18n.js, styles ob- in observe.css.
 const OP = (() => {
-  // lesson times (same as BELLS in _src/build.py: change both)
+  // lesson times: the starting values; the real ones come with data/timetable.json (changed in the portal, sitetime.html)
   const BELLS = [['9:00', '9:45'], ['9:50', '10:35'], ['10:40', '11:25'], ['11:35', '12:20'], ['12:25', '13:10'], ['13:40', '14:25'], ['14:30', '15:15'], ['15:20', '16:05']];
   const DAYS = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
   const GROUPS = [['math', /matem|algeb|geomet|math/], ['sci', /fiz|phys|xim|kim|chem|bio|geog|astr|tabiat|ekolog|science/],
@@ -94,6 +94,7 @@ const OP = (() => {
     if (PT) return PT;
     let d = {};
     try { const r = await fetch('data/timetable.json', { cache: 'no-cache' }); if (r.ok) d = await r.json(); } catch {}
+    if (d?.bells?.length) BELLS.splice(0, BELLS.length, ...d.bells);
     IX = OPK.index(d, n => { const s = d.teachers?.[n]?.[0]; return s && tch(s) ? s : matchTeacher(n); });
     PT = d;
     return PT;

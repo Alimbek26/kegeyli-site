@@ -2,6 +2,19 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-26 (58): Timetable, bell times and school calendar are changed in the portal (SQL 212)
+- New portal page "Sabaq kestesi hám kalendar" (`sitetime.html`, administrators only) with four tabs.
+- **Changes for a day**: choose the teacher who is away, and for every lesson who takes it (only teachers who are free then) or that it is cancelled. The website and the portal show it at once. A ready message for the teachers' group can be copied.
+- **Timetable**: by class, by teacher or the whole school. Move a lesson by dragging it, or press it and press the new place; the page colours where the teacher is busy. Clashes, empty lessons and hours a week are listed. Lessons can be loaded from Excel and saved to Excel. A new timetable can be prepared quietly and starts by itself on its day. Classes and subjects can be added.
+- **Bell times**: change one time and the later lessons move too.
+- **School calendar**: terms, holidays (the days between the terms) and days off; the next school year can be prepared early.
+- Every sent version stays in the history and can be brought back. Before sending, the page shows what was and what will be.
+- Changes for a day are shown at once. The rest needs about 5 minutes; if GitHub does not answer, the nightly build after 00:05 does it.
+- The ready PDF timetables were made by hand: once the timetable changes, the Documents page links to the timetable page instead.
+- With the timetable of today the website looks the same as before.
+- To switch on: run `portal/sql/212-site-time.sql`.
+- **How to check**: portal, "Sabaq kestesi hám kalendar", "Bir kúnlik ózgerisler", choose the next school day, cancel one lesson, open that class on kegeyliqm.uz/timetable/: the lesson is crossed out. Remove the change again. Tests: `portal/tests/ui/check_sitetime.py`, `check_sitetime_site.py`, `portal/tests/rls/212-site-time.sql`.
+
 ## 2026-12-26 (57): Olympiad results are kept in the portal (SQL 210)
 - New portal page "Olympiads" (`portal/olympiads.html`, menu group Counselling): the list behind achievements/olympiads/ on the website. Add, change, delete and restore results; choose students from the school list (the class of that school year is worked out); see how the result will look on the website in 4 languages while typing.
 - Teachers send in results with the diploma, an administrator checks and accepts them. Nothing goes on the website before that. The menu, the Approvals page and one notice tell administrators that something is waiting.

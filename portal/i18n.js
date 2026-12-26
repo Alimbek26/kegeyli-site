@@ -405,6 +405,7 @@ const TR = {
   gst_title: L('Basqa mektepler', 'Other schools', 'Boshqa maktablar', 'Другие школы'),   // sql/186, guests.html
   snw_title: L('Sayt jańalıqları', 'Website news', 'Sayt yangiliklari', 'Новости сайта'),   // sql/207, sitenews.html
   sst_title: L('Muǵallimler hám xızmetkerler', 'Teachers and staff', 'O‘qituvchilar va xodimlar', 'Учителя и сотрудники'),   // sql/211, sitestaff.html
+  stm_title: L('Sabaq kestesi hám kalendar', 'Timetable and calendar', 'Dars jadvali va kalendar', 'Расписание и календарь'),   // sql/212, sitetime.html
   sif_title: L('Baylanıs hám qabıllaw', 'Contacts and admission', 'Aloqa va qabul', 'Контакты и приём'),   // sql/208, siteinfo.html
   ol_title: L('Olimpiadalar', 'Olympiads', 'Olimpiadalar', 'Олимпиады'),   // sql/210, olympiads.html
   rvp_title: L('Pikirler', 'Reviews', 'Fikrlar', 'Отзывы'),   // sql/204, reviews.html

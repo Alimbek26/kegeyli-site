@@ -166,10 +166,10 @@ T = {
 
 def _teacher_index():
     """Default responsible teachers per class and column, and the teachers' names (4 languages) and photos."""
-    import classpg as CP, tprofile as TP
+    import classpg as CP, timelive as TL, tprofile as TP
     from teachers import TEACHERS
-    tt = json.load(open(os.path.join(HERE, "timetable.json"), encoding="utf-8"))
-    ctx = {"tt": tt, "M": TP.tt_index(tt)}
+    tt = TL.table()
+    ctx = {"tt": tt, "M": TL.teachers(tt, TP.tt_index)}
     slug = lambda j: TP.sub_of(j).rstrip("/").split("/")[-1]
     dflt, names = {}, {}
     for c in CP.CLASSES:

@@ -1,14 +1,14 @@
 # School-year calendar (Oqıw jılı kalendarı): terms, holidays, days off, teachers' seminars.
 # Source: the school's official calendar for 2026-2027 (screenshots of the "Kalendar" page).
 # Winter holiday 21.12.2026 - 17.01.2027: order No. 128 of the Minister of Education and Science of 16.12.2026 (the calendar had 28.12 - 10.01).
-# Each new school year: change YEAR, TERMS, BREAKS and DAYS_OFF below and run  python3 _src/build.py
+# Since sql/212 (26 Dec 2026) the year, the terms and the days off are changed in the portal (portal/sitetime.html) and arrive through timelive.py.
+# The values of YEAR, TERMS, BREAKS and DAYS_OFF below are only the starting values: changing them here does nothing any more.
 import datetime as _dt, html as _html, json
 import seminars as SEM
 from teachers import latin, shown
 
 YEAR = "2026/2027"
 SUB = "calendar/"
-ICS = "kegeyli-oqiw-jili-2026-2027.ics"
 # (key, first day, last day) - lessons
 TERMS = [("1", "2026-09-02", "2026-11-03"), ("2", "2026-11-10", "2026-12-20"),
          ("3", "2027-01-18", "2027-03-19"), ("4", "2027-03-29", "2027-05-25")]
@@ -20,16 +20,9 @@ BREAKS = [("autumn", "2026-11-04", "2026-11-09"), ("winter", "2026-12-21", "2027
 # Navruz, Ramadan Hayit, Kurban Hayit and other 2027 days off: add when the 2027 decree is published.
 DAYS_OFF = [("2026-10-01", "teachers"), ("2026-12-08", "constitution"), ("2026-12-31", "ny_extra"),
             ("2027-01-01", "newyear"), ("2027-01-02", "ny_off"), ("2027-03-08", "women")]
-MONTHS = [(2026, m) for m in range(9, 13)] + [(2027, m) for m in range(1, 6)]   # September - May
 
 LANGS = ["kaa", "en", "uz", "ru"]
 NAME = ("Oqıw jılı kalendarı", "School year calendar", "O‘quv yili kalendari", "Календарь учебного года")
-# Title for Google and the browser tab, Russian page only (the heading stays NAME). Update the years each school year.
-TITLE_RU = "Учебный календарь 2026–2027 в Узбекистане: каникулы и четверти"
-DESC = ("2026/2027 oqıw jılı: sherekler, kanikullar, dem alıs hám bayram kúnleri. Búgin qaysı sherek hám kanikulǵa neshe kún qalǵanın kóriń.",
-        "The 2026/2027 school year: terms, holidays and days off. See which term it is today and how many days are left until the holidays.",
-        "2026/2027 o‘quv yili: choraklar, ta’tillar, dam olish va bayram kunlari. Bugun qaysi chorak va ta’tilgacha necha kun qolganini ko‘ring.",
-        "2026/2027 учебный год: четверти, каникулы, выходные и праздники. Узнайте, какая сейчас четверть и сколько дней до каникул.")
 TERM = {"1": ("I sherek", "Term I", "I chorak", "I четверть"), "2": ("II sherek", "Term II", "II chorak", "II четверть"),
         "3": ("III sherek", "Term III", "III chorak", "III четверть"), "4": ("IV sherek", "Term IV", "IV chorak", "IV четверть")}
 BREAK = {"autumn": ("Gúzgi kanikul", "Autumn holiday", "Kuzgi ta’til", "Осенние каникулы"),
@@ -45,7 +38,26 @@ OFF = {"teachers": ("Muǵallimler hám ustazlar kúni", "Teachers’ and Mentors
        "ny_extra": ("Qosımsha dem alıs kúni (Jańa jıl)", "Extra day off (New Year)", "Qo‘shimcha dam olish kuni (Yangi yil)", "Дополнительный выходной (Новый год)"),
        "newyear": ("Jańa jıl", "New Year", "Yangi yil", "Новый год"),
        "ny_off": ("Jańa jıl dem alısı", "New Year day off", "Yangi yil dam olish kuni", "Новогодний выходной"),
-       "women": ("Xalıqaralıq hayal-qızlar kúni", "International Women’s Day", "Xalqaro xotin-qizlar kuni", "Международный женский день")}
+       "women": ("Xalıqaralıq hayal-qızlar kúni", "International Women’s Day", "Xalqaro xotin-qizlar kuni", "Международный женский день"),
+       # the other keys that can be chosen in the portal (tc_clean() of sql/212 and OFF in portal/sitetime.js: change all three)
+       "navruz": ("Nawrız bayramı", "Navruz", "Navro‘z bayrami", "Навруз"),
+       "memory": ("Eske alıw hám húrmet kúni", "Day of Remembrance and Honour", "Xotira va qadrlash kuni", "День памяти и почестей"),
+       "ramadan": ("Ramazan hayt", "Ramazan Hayit (Eid al-Fitr)", "Ramazon hayit", "Рамазан-хайит"),
+       "qurban": ("Qurban hayt", "Qurban Hayit (Eid al-Adha)", "Qurbon hayit", "Курбан-хайит"),
+       "independence": ("Ǵárezsizlik kúni", "Independence Day", "Mustaqillik kuni", "День независимости"),
+       "defenders": ("Watan qorǵawshıları kúni", "Defenders of the Motherland Day", "Vatan himoyachilari kuni", "День защитников Родины"),
+       "extra": ("Qosımsha dem alıs kúni", "Extra day off", "Qo‘shimcha dam olish kuni", "Дополнительный выходной")}
+import timelive as _TL, sys as _sys   # changed in the portal
+_TL.cal(_sys.modules[__name__])
+Y1, Y2 = (int(y) for y in YEAR.split("/"))
+ICS = f"kegeyli-oqiw-jili-{Y1}-{Y2}.ics"
+MONTHS = [(Y1, m) for m in range(9, 13)] + [(Y2, m) for m in range(1, 6)]   # September - May
+# Title for Google and the browser tab, Russian page only (the heading stays NAME). The years come from YEAR.
+TITLE_RU = f"Учебный календарь {Y1}–{Y2} в Узбекистане: каникулы и четверти"
+DESC = (f"{YEAR} oqıw jılı: sherekler, kanikullar, dem alıs hám bayram kúnleri. Búgin qaysı sherek hám kanikulǵa neshe kún qalǵanın kóriń.",
+        f"The {YEAR} school year: terms, holidays and days off. See which term it is today and how many days are left until the holidays.",
+        f"{YEAR} o‘quv yili: choraklar, ta’tillar, dam olish va bayram kunlari. Bugun qaysi chorak va ta’tilgacha necha kun qolganini ko‘ring.",
+        f"{YEAR} учебный год: четверти, каникулы, выходные и праздники. Узнайте, какая сейчас четверть и сколько дней до каникул.")
 TCOL = {"1": "#d99a1e", "2": "#3b6fd8", "3": "#2f9e5b", "4": "#b04ac9"}
 MON = {"kaa": ["Yanvar", "Fevral", "Mart", "Aprel", "May", "Iyun", "Iyul", "Avgust", "Sentyabr", "Oktyabr", "Noyabr", "Dekabr"],
        "en": ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"],
@@ -125,7 +137,7 @@ def classify(d):
             return "break", k
     return None, None
 # "from <date>" in Karakalpak: the ending follows the last sound of the month
-_KAA_FROM = {1: "dan", 2: "dan", 3: "tan", 4: "den", 5: "dan", 9: "den", 10: "den", 11: "den", 12: "den"}
+_KAA_FROM = {1: "dan", 2: "dan", 3: "tan", 4: "den", 5: "dan", 6: "nen", 7: "den", 8: "tan", 9: "den", 10: "den", 11: "den", 12: "den"}
 FROM = ("sabaqlar {d}", "lessons from {d}", "darslar {d}dan", "уроки с {d}")
 def closed(i):
     """Days without lessons for the lesson bar and the bell timer (bell.py):
@@ -135,6 +147,8 @@ def closed(i):
     rows = [(a, b, BREAK[k][i], k) for k, a, b in BREAKS]
     rows += [(d, d, OFF[k][i], k) for d, k in DAYS_OFF if classify(D(d))[0] != "break"]
     old = _dt.date.today() - _dt.timedelta(1)   # past ones are left out (the site is rebuilt every night)
+    if old < D(TERMS[0][1]):   # the calendar of the new year is already here: the summer before it
+        rows.append((f"{Y1}-05-01", (D(TERMS[0][1]) - _dt.timedelta(1)).isoformat(), BREAK["summer"][i], ""))
     for a, b, name, k in sorted(rows):
         if D(b) < old:
             continue
@@ -205,7 +219,7 @@ def _month(y, m, lang, sem):
             f'<div class="cwd">{head}</div><div class="cgrid">{cells}</div></section>')
 
 def _timeline(lang):
-    i = LANGS.index(lang); a = D(TERMS[0][1]).replace(day=1); b = _dt.date(2027, 5, 31); tot = (b - a).days + 1
+    i = LANGS.index(lang); a = D(TERMS[0][1]).replace(day=1); b = _dt.date(Y2, 5, 31); tot = (b - a).days + 1
     pos = lambda d: (D(d) - a).days / tot * 100
     segs = ""
     for k, s, e in TERMS:
@@ -219,7 +233,7 @@ def _timeline(lang):
 
 def ics():
     """iCalendar file with terms, holidays and days off."""
-    now = "20260901T000000Z"; ev = []
+    now = f"{Y1}0901T000000Z"; ev = []
     def add(uid, a, b, title):
         e = D(b) + _dt.timedelta(1)
         ev.append(f"BEGIN:VEVENT\r\nUID:{uid}@kegeyliqm.uz\r\nDTSTAMP:{now}\r\nDTSTART;VALUE=DATE:{D(a):%Y%m%d}\r\nDTEND;VALUE=DATE:{e:%Y%m%d}\r\n"
@@ -242,7 +256,7 @@ def body(lang, href, up):
     cfg = {"terms": [[k, a, b, TERM[k][i], len(tdays[k]), TCOL[k]] for k, a, b in TERMS],
            "breaks": [[k, a, b, BREAK[k][i], UNTIL[k][i]] for k, a, b in BREAKS],
            "school": sorted(d.isoformat() for v in tdays.values() for d in v),
-           "dates": {d.isoformat(): fdate(d, lang, wd=True) for a in [TERMS[0][1]] for d in _rng("2026-08-01", "2027-09-05")},
+           "dates": {d.isoformat(): fdate(d, lang, wd=True) for d in _rng(f"{Y1}-08-01", f"{Y2}-09-05")},
            "t": {k: T[k][i] for k in ("now", "dayoff", "dl", "lastday", "left_l", "resume", "prog", "before", "over", "year_done", "today", "st_done", "st_now", "st_next")},
            "lang": lang}
     # ---- status card (filled by JS, with a build-time fallback)
