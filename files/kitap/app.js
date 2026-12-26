@@ -90,6 +90,8 @@
     out.forEach((b, i) => { if (i && usual && b.box[1] - out[i - 1].box[1] > usual * 1.45) b.gap = 1; });
     return out;
   }
+  const halves = (c, two) => { if (!two) return [cut(c, 0, c.width)]; const x = fold(c); return [cut(c, 0, x), cut(c, x, c.width - x)]; };
+  async function sheet(q) { const s = straighten(q), w = 200 * Math.min(1, s.width / s.height * 1.4), th = shrink(s, w, w * s.height / s.width), p = { img: await jpeg(s, .85), thumb: await jpeg(th, .75), size: [s.width, s.height], lines: null }; s.width = q.width = 1; return p; }
   // One running job at a time: cuts what is not cut yet, reads what is not read yet.
   function work(b) {
     if (job) job.stop = true;
@@ -103,8 +105,8 @@
         const n = queue.shift(); if (n === undefined) { if (!cutting) return; await new Promise(r => wake.push(r)); continue; }
         const p = await get('pages', key(b.id, n)); if (!p || J.stop) continue;
         const r = await w.recognize(p.img, {}, { text: false, tsv: true }); if (J.stop) return;
-        const now = await get('pages', key(b.id, n)); if (!now) return;
-        now.lines = linesOf(r.data.tsv); now.checked = false; now.edited = false; await put('pages', now, key(b.id, n));
+        const now = await get('pages', key(b.id, n)); if (!now || J.stop) return;
+        now.lines = linesOf(r.data.tsv); now.checked = false; now.edited = false; await put('pages', now, key(b.id, n)); if (J.stop) return;
         b.state[n] = 1; await saveBook(b); if (B && B.id === b.id) { mark(n); tell(); if (P && P.n === n) turn(n, true); }
       }
     };
@@ -114,12 +116,12 @@
         const scans = await openScans(src).catch(e => { throw Error(/fetch|import|network/i.test(e.message) ? 'net' : 'scan'); }); J.scans = b.scans = scans.length; let n = b.state.length;
         for (let i = b.cut || 0; i < scans.length; i++) {
           if (J.stop) return; J.got = i + 1; tell();
-          const c = await scans[i](), parts = []; if (c.width > c.height * 1.15) { const x = fold(c); parts.push(cut(c, 0, x), cut(c, x, c.width - x)); } else parts.push(cut(c, 0, c.width));
+          const c = await scans[i](), parts = halves(c, c.width > c.height * 1.15);
           c.width = 1;
-          for (const q of parts) { const s = straighten(q), th = shrink(s, 200 * Math.min(1, s.width / s.height * 1.4), 200 * Math.min(1, s.width / s.height * 1.4) * s.height / s.width); if (J.stop) return; await put('pages', { img: await jpeg(s, .85), thumb: await jpeg(th, .75), size: [s.width, s.height], lines: null }, key(b.id, n)); b.state[n] = 0; queue.push(n); n++; s.width = q.width = 1; }
+          for (const q of parts) { const p = await sheet(q); if (J.stop) return; await put('pages', p, key(b.id, n)); b.state[n] = 0; if (b.scan) b.scan[n] = i; queue.push(n); n++; }
           b.cut = i + 1; await saveBook(b); if (B && B.id === b.id) { strip(); if (!P) turn(0); } ring(); await new Promise(r => setTimeout(r));
         }
-        b.ready = true; await saveBook(b); await del('src', b.id);
+        b.ready = true; await saveBook(b); if (!b.scan) await del('src', b.id);   // the scan stays for recut(); drop() removes it
       }
       cutting = false; ring();
     };
@@ -129,6 +131,23 @@
       catch (e) { if (!J.stop) { J.stop = true; ring(); const m = e && e.message; J.err = m === 'scan' ? 'fail' : (e && e.name === 'QuotaExceededError') ? 'full' : m === 'net' || !navigator.onLine || J.stage !== 'read' ? 'net' : 'err'; if (window.console) console.warn('kitap', e); if (J.err === 'fail' && !b.state.length) { await drop(b.id); if (B && B.id === b.id) leave(); } if (!B || B.id === b.id) toast(T[J.err]); } }
       finally { J.end = true; crew.forEach(w => w.terminate()); if (wakeLock) wakeLock.release().catch(() => {}); if (job === J) job = null; tell(); }
     })();
+  }
+  // "This photo shows 1 page | 2 pages": cuts one scan again. The pages after it move by one, all in one database transaction.
+  let busy = false;
+  async function recut(two) {
+    const b = B; await keep(); if (busy || !b || !P || !b.ready || !b.scan) return; const k = b.scan[P.n], a = b.scan.indexOf(k), old = b.scan.filter(x => x === k).length; if ((old > 1) === two) return;
+    for (let n = a; n < a + old; n++) { const p = await get('pages', key(b.id, n)); if (p && (p.edited || p.checked)) { if (!await ask(T.cq, T.cp, T.cb)) return foot(); break; } }
+    busy = true; if (job && job.id === b.id) { job.stop = true; job = null; } P = null; cur = -1; $('#ktHl').hidden = true; $('#ktLines').replaceChildren(mk('p', 'kt-empty', T.wait)); foot(); bar();
+    try {
+      const src = await get('src', b.id), scans = await openScans(src), c = await scans[k](), np = []; for (const q of halves(c, two)) np.push(await sheet(q)); c.width = 1;
+      const state = [...b.state], scan = [...b.scan]; state.splice(a, old, ...np.map(() => 0)); scan.splice(a, old, ...np.map(() => k)); const d = await db();
+      await new Promise((ok, no) => {
+        const t = d.transaction(['pages', 'books'], 'readwrite'), o = t.objectStore('pages'), rest = IDBKeyRange.bound(key(b.id, a), b.id + '/\uffff'), q = o.getAll(rest); t.oncomplete = ok; t.onerror = t.onabort = () => no(t.error || Error('db'));
+        q.onsuccess = () => { o.delete(rest); [...np, ...q.result.slice(old)].forEach((p, i) => o.put(p, key(b.id, a + i))); t.objectStore('books').put({ ...b, state, scan }); };
+      });
+      b.state = state; b.scan = scan;
+    } catch (e) { if (window.console) console.warn('kitap', e); toast(e && e.name === 'QuotaExceededError' ? T.full : navigator.onLine ? T.fail : T.net); }
+    busy = false; if (B !== b) return; $('#ktStrip').replaceChildren(); strip(); await turn(a); bar(); if (pending(b)) work(b);
   }
   const pending = b => !b.ready || b.state.some(s => !s);
   async function drop(id) { if (job && job.id === id) { job.stop = true; job = null; } await del('books', id); await del('src', id); await tx('pages', 'readwrite', o => o.delete(range(id))); }
@@ -147,7 +166,7 @@
   async function take(list) {
     const fs = [...list].filter(f => GOOD.test(f.name) || /^(image\/(jpeg|png|webp)|application\/pdf)$/.test(f.type)); if (!fs.length) return toast(T.bad);
     fs.sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
-    const id = crypto.randomUUID ? crypto.randomUUID().slice(0, 13) : String(Date.now()), b = { id, title: fs[0].name.replace(GOOD, '').replace(/_/g, ' ').slice(0, 120) || 'Kitap', lang, made: Date.now(), state: [], ready: false, cut: 0 };
+    const id = crypto.randomUUID ? crypto.randomUUID().slice(0, 13) : String(Date.now()), b = { id, title: fs[0].name.replace(GOOD, '').replace(/_/g, ' ').slice(0, 120) || 'Kitap', lang, made: Date.now(), state: [], scan: [], ready: false, cut: 0 };
     try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {}); await put('src', fs, id); await saveBook(b); } catch { return toast(T.full); }
     open(id);
   }
@@ -170,13 +189,14 @@
     if (!B) return; const pr = $('#ktProg'), n = B.state.length, done = B.state.filter(Boolean).length, ck = B.state.filter(s => s === 2).length, J = job && job.id === B.id ? job : null;
     const meter = (t, a, b) => { const i = mk('i'), m = mk('span', 'kt-meter'); i.style.width = 100 * a / Math.max(1, b) + '%'; m.append(i); pr.replaceChildren(mk('span', '', t), m); };
     if (J && J.stage === 'open' && J.part < 1) meter(T.load, J.part, 1); else if (J && !B.ready && J.scans) meter(say('cutting', { a: J.got, b: J.scans }), J.got, J.scans); else if (J && done < n) meter(say('reading', { a: done, b: n }), done, n); else if (n) meter(say('chk', { a: ck, b: n }), ck, n); else pr.textContent = T.opening;
-    $('#ktRelang').disabled = !B.ready;
+    $('#ktRelang').disabled = $('#ktTwo').disabled = !B.ready || busy;
   }
   const eye = new IntersectionObserver(es => es.forEach(async e => { if (!e.isIntersecting || !B) return; eye.unobserve(e.target); const p = await get('pages', key(B.id, e.target.dataset.n)); if (p) { const u = URL.createObjectURL(p.thumb); urls.push(u); e.target.firstChild.style.backgroundImage = `url(${u})`; } }), { rootMargin: '400px' });
   function mark(n) { const b = $('#ktStrip').children[n]; if (b) { b.classList.toggle('wait', !B.state[n]); b.classList.toggle('ok', B.state[n] === 2); } }
   function strip() { const s = $('#ktStrip'); for (let i = s.children.length; i < B.state.length; i++) { const b = mk('button'); b.type = 'button'; b.dataset.n = i; b.append(mk('span', 'kt-th'), String(i + 1)); b.onclick = () => turn(i); s.append(b); eye.observe(b); } B.state.forEach((_, i) => mark(i)); }
   let tn = 0;
   async function turn(n, same) {
+    if (busy) return;
     if (!same) await keep(); const id = B && B.id, my = ++tn, p = id && await get('pages', key(id, n)); if (!p || my !== tn || !B || B.id !== id) return; P = { ...p, n }; cur = -1; store.set('kt-at-' + id, n);
     [...$('#ktStrip').children].forEach((b, i) => { if (i === n) { b.setAttribute('aria-current', 'true'); b.scrollIntoView({ block: 'nearest', inline: 'nearest' }); } else b.removeAttribute('aria-current'); });
     if (pic) URL.revokeObjectURL(pic); pic = URL.createObjectURL(p.img); $('#ktPic').src = pic; $('#ktHl').hidden = true; size(); if (!same) $('#ktScan').scrollTo(0, 0);
@@ -199,7 +219,7 @@
   }
   function box() { const b = $('#ktHl'); if (cur < 0 || !P || !P.lines) { b.hidden = true; return; } const k = $('#ktSheet').clientWidth / P.size[0], [x, y, w, h] = P.lines[cur].box; b.hidden = false; Object.assign(b.style, { left: x * k - 7 + 'px', top: y * k - 5 + 'px', width: w * k + 14 + 'px', height: h * k + 10 + 'px' }); }
   function size() { if (!P) return; const q = $('#ktScan'), W = q.clientWidth - 28, H = q.clientHeight - 28, [w, h] = P.size, fit = Math.min(W / w, Math.max(H / h, W / w * .72)); $('#ktSheet').style.width = w * fit * zoom + 'px'; $('#ktSheet').style.aspectRatio = `${w}/${h}`; box(); }
-  function foot() { const us = $('#ktLines').querySelectorAll('u').length, L = P && P.lines, all = L ? L.reduce((a, l) => a + l.t.split(' ').length, 0) : 0, bad = all > 25 && us / all > .55; $('#ktLeft').textContent = L && L.length ? bad ? T.blur : us ? say('left', { n: us }) : T.left0 : ''; $('#ktLeft').classList.toggle('bad', bad); $('#ktNext').hidden = $('#ktCheck').hidden = !L; $('#ktCheck').textContent = P && P.checked ? T.checked + ' ✓' : T.check; $('#ktCheck').classList.toggle('quiet', !!(P && P.checked)); }
+  function foot() { const tw = $('#ktTwo'); tw.hidden = !P || !B || !B.scan; if (!tw.hidden) tw.value = B.scan.filter(x => x === B.scan[P.n]).length > 1 ? '2' : '1'; const us = $('#ktLines').querySelectorAll('u').length, L = P && P.lines, all = L ? L.reduce((a, l) => a + l.t.split(' ').length, 0) : 0, bad = all > 25 && us / all > .55; $('#ktLeft').textContent = L && L.length ? bad ? T.blur : us ? say('left', { n: us }) : T.left0 : ''; $('#ktLeft').classList.toggle('bad', bad); $('#ktNext').hidden = $('#ktCheck').hidden = !L; $('#ktCheck').textContent = P && P.checked ? T.checked + ' ✓' : T.check; $('#ktCheck').classList.toggle('quiet', !!(P && P.checked)); }
   let lt; const later = () => { clearTimeout(lt); lt = setTimeout(keep, 700); };
   async function keep() { clearTimeout(lt); if (!dirty || !P || !B) return; dirty = false; const { n, ...p } = P; try { await put('pages', p, key(B.id, n)); } catch { dirty = true; toast(T.full); } }
   async function next() {
@@ -263,6 +283,7 @@
   addEventListener('drop', e => { if (!files(e)) return; e.preventDefault(); depth = 0; drop_.classList.remove('over'); if (!B) take(e.dataTransfer.files); });
   $('#ktBack').onclick = () => { if (history.state === 'kitap') history.back(); else leave(); }; $('#ktNext').onclick = next; $('#ktCheck').onclick = check; $('#ktTabT').onclick = () => showText(true); $('#ktTabP').onclick = () => showText(false);
   $('#ktZi').onclick = () => { zoom = Math.min(3, zoom * 1.25); size(); }; $('#ktZo').onclick = () => { zoom = Math.max(.6, zoom / 1.25); size(); }; addEventListener('resize', size);
+  $('#ktTwo').onchange = e => recut(e.target.value === '2');
   $('#ktSave').onclick = e => { e.stopPropagation(); const k = $('#ktKinds'); k.hidden = !k.hidden; $('#ktSave').setAttribute('aria-expanded', String(!k.hidden)); }; document.addEventListener('click', shut); $('#ktRead').addEventListener('keydown', e => { if (e.key === 'Escape') shut(); });
   document.querySelectorAll('#ktKinds [data-k]').forEach(b => { b.onclick = () => b.dataset.k === 'share' ? shareLines() : out(b.dataset.k); });
   $('#ktTitle').onchange = async e => { B.title = e.target.value.trim().slice(0, 120) || B.title; e.target.value = B.title; await saveBook(B); }; $('#ktTitle').onkeydown = e => { if (e.key === 'Enter') e.target.blur(); };

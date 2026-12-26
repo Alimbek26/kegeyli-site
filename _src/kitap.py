@@ -34,6 +34,8 @@ P = {
  "next": L("Keyingi gúmanlı sóz", "Next doubtful word", "Keyingi shubhali so‘z", "К сомнительному слову"),
  "tt": L("Tekst", "Text", "Matn", "Текст"), "tp": L("Bet", "Page", "Bet", "Страница"),
  "name": L("Kitaptıń atı", "Book title", "Kitob nomi", "Название книги"), "zi": L("Úlkeytiw", "Larger", "Kattalashtirish", "Крупнее"), "zo": L("Kishireytiw", "Smaller", "Kichraytirish", "Мельче"),
+ "one": L("Súwrette 1 bet", "1 page in this photo", "Suratda 1 bet", "На снимке 1 страница"), "two": L("Súwrette 2 bet", "2 pages in this photo", "Suratda 2 bet", "На снимке 2 страницы"),
+ "many": L("Súwrette neshe bet bar", "How many pages this photo shows", "Suratda nechta bet bor", "Сколько страниц на снимке"),
  "no": L("Biykarlaw", "Cancel", "Bekor qilish", "Отмена"),
 }
 KINDS = [("docx", L("Word hújjeti", "Word document", "Word hujjati", "Документ Word"), L("Dúzetiw hám basıp shıǵarıw ushın", "For editing and printing", "Tahrirlash va chop etish uchun", "Для правки и печати")),
@@ -76,6 +78,8 @@ T = {
  "blur": L("Bul bettiń kóp jeri anıq emes. Qayta skanerlew dúzetkennen tezirek.", "Most of this page is unclear. Scanning it again is quicker than correcting it.", "Bu betning ko‘p joyi aniq emas. Qayta skanerlash tuzatishdan tezroq.", "Большая часть страницы неразборчива. Её быстрее отсканировать заново, чем править."),
  "check": L("Bet tekserildi", "Page is checked", "Bet tekshirildi", "Страница проверена"), "checked": L("Tekserildi", "Checked", "Tekshirildi", "Проверено"),
  "saved": L("Júklep alındı: {f}", "Downloaded: {f}", "Yuklab olindi: {f}", "Скачано: {f}"), "making": L("Tayarlanbaqta…", "Preparing…", "Tayyorlanmoqda…", "Готовлю…"),
+ "cq": L("Súwret qayta bólinsin be?", "Cut this photo again?", "Surat qayta bo‘linsinmi?", "Разделить снимок заново?"), "cb": L("Qayta bóliw", "Cut again", "Qayta bo‘lish", "Разделить"),
+ "cp": L("Usı súwrettiń teksti qaytadan oqıladı, ondaǵı dúzetiwlerińiz óshedi. Basqa betler ózgermeydi.", "Its text will be read again, and your corrections on it will be lost. Other pages stay as they are.", "Shu suratning matni qaytadan o‘qiladi, undagi tuzatishlaringiz o‘chadi. Boshqa betlar o‘zgarmaydi.", "Его текст будет прочитан заново, ваши правки на нём пропадут. Остальные страницы не изменятся."),
  "ww": L("Oqıw tamamlanbadı", "Not finished reading", "O‘qish tugamadi", "Чтение не закончено"), "remains": L("{n} bet ele oqılmadı, olar bos boladı.", "Pages not read yet: {n}. They will be empty.", "{n} bet hali o‘qilmadi, ular bo‘sh bo‘ladi.", "Ещё не прочитано страниц: {n}. Они будут пустыми."), "anyway": L("Báribir saqlaw", "Save anyway", "Baribir saqlash", "Всё равно сохранить"),
  "rr": L("Kitap qayta oqılsın ba?", "Read the book again?", "Kitob qayta o‘qilsinmi?", "Прочитать книгу заново?"), "rrp": L("Tili: {l}. Siz dúzetken yamasa tekserilgen betler ózgermeydi.", "It will be read as: {l}. Pages you corrected or checked stay as they are.", "Tili: {l}. Siz tuzatgan yoki tekshirilgan betlar o‘zgarmaydi.", "Язык: {l}. Исправленные и проверенные страницы не изменятся."), "rrb": L("Qayta oqıw", "Read again", "Qayta o‘qish", "Прочитать заново"),
  "sh_q": L("Qatarlar jiberilsin be?", "Send the lines?", "Qatorlar yuborilsinmi?", "Отправить строки?"),
@@ -104,7 +108,7 @@ def body(i, up, sb, portal):
             f'<div id="ktRead" class="kt-read" role="dialog" aria-modal="true" aria-label="Kitap" hidden><div class="kt-bar"><button type="button" id="ktBack" class="kt-back"><span aria-hidden="true">‹</span> {t("back")}</button><input id="ktTitle" aria-label="{t("name")}" spellcheck="false" maxlength="120"><div id="ktProg" aria-live="off"></div><select id="ktRelang" aria-label="{t("which")}">{opts}</select>'
             f'<div class="kt-menu"><button type="button" class="kt-btn w" id="ktSave" aria-expanded="false" aria-controls="ktKinds">{t("save")}</button><div id="ktKinds" hidden>{kinds}</div></div></div>'
             f'<div id="ktStrip" class="kt-strip"></div><div class="kt-tabs"><button type="button" id="ktTabT" aria-pressed="true">{t("tt")}</button><button type="button" id="ktTabP" aria-pressed="false">{t("tp")}</button></div>'
-            f'<div class="kt-mid"><div id="ktScan" class="kt-scan"><div id="ktSheet" class="kt-sheet"><img id="ktPic" alt=""><div id="ktHl" class="kt-hl" hidden></div></div></div><div class="kt-zoom"><button type="button" id="ktZo" aria-label="{t("zo")}">−</button><button type="button" id="ktZi" aria-label="{t("zi")}">+</button></div></div>'
+            f'<div class="kt-mid"><div id="ktScan" class="kt-scan"><div id="ktSheet" class="kt-sheet"><img id="ktPic" alt=""><div id="ktHl" class="kt-hl" hidden></div></div></div><select id="ktTwo" class="kt-two" aria-label="{t("many")}" hidden><option value="1">{t("one")}</option><option value="2">{t("two")}</option></select><div class="kt-zoom"><button type="button" id="ktZo" aria-label="{t("zo")}">−</button><button type="button" id="ktZi" aria-label="{t("zi")}">+</button></div></div>'
             f'<div class="kt-text"><div id="ktLines" class="kt-lines"></div><div class="kt-foot"><p id="ktLeft"></p><button type="button" class="kt-btn quiet" id="ktNext">{t("next")}</button><button type="button" class="kt-btn" id="ktCheck"></button></div></div></div>'
             f'<div id="ktToast" class="kt-toast" role="status" hidden></div><dialog id="ktAsk" class="kt-ask"><h2></h2><p></p><label><input type="checkbox" id="ktTick"><span></span></label><div><button type="button" class="kt-btn quiet" id="ktNo">{t("no")}</button><button type="button" class="kt-btn" id="ktYes"></button></div></dialog></div>'
             f'<script id="kt-data" type="application/json">{data}</script><script src="/files/kitap/app.js?v={VER}" defer></script>')
@@ -157,6 +161,7 @@ CSS = """<style>
 .kt-tabs{display:none}.kt-mid{position:relative}.kt-scan{position:absolute;inset:0;overflow:auto;padding:14px}.kt-sheet{position:relative;margin:auto;background:#fff}.kt-sheet img{display:block;width:100%}
 .kt-hl{position:absolute;border:2px solid #a3202c;border-radius:3px;pointer-events:none}
 .kt-zoom{position:absolute;top:12px;right:22px;display:flex;background:var(--card);border-radius:4px;box-shadow:0 1px 5px #0004}.kt-zoom button{width:44px;height:40px;font-size:20px;line-height:1}
+.kt-two{position:absolute;top:12px;left:14px;height:40px;max-width:calc(100% - 150px);padding:0 8px;font:inherit;font-size:15px;color:var(--ink);background:var(--card);border:0;border-radius:4px;box-shadow:0 1px 5px #0004}
 .kt-text{background:var(--card);display:grid;grid-template-rows:minmax(0,1fr) auto}
 .kt-lines{overflow-y:auto;padding:24px 30px 60px 36px;font:19px/1.5 var(--kt-serif)}
 .kt-ln{border-left:3px solid transparent;margin-left:-17px;padding-left:14px}.kt-ln.gap{margin-top:1.05em}.kt-t{outline:0;padding:1px 0;min-height:1.5em;cursor:text;overflow-wrap:anywhere}
