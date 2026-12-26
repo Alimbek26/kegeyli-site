@@ -2,6 +2,12 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-26 (37): Useful websites: careers, robotics, Karakalpakstan (no SQL)
+- New category **Careers** (My Next Move, O*NET OnLine, BigFuture Careers) and a new goal "Choose a career".
+- "Coding and AI" is now **Technology and robotics**, with VEXcode VR (a virtual robot), FIRST and VEX Robotics.
+- **Karakalpakstan and culture**: the Karakalpak Wikipedia moved here, with the Karakalpak Wiktionary beside it.
+- **How to check**: websites/ → the goal "Choose a career"; the categories at the top.
+
 ## 2026-12-26 (36): Smaller, calmer TopSayt badge in the footer (no SQL)
 - The badge is now 56×21, as tall as the LiveInternet one next to it, and greyish; it turns full blue when touched or pointed at (`.tsv` in `_src/style.css`).
 - Do not make it smaller or fainter: TopSayt's script reports a badge under 20×8 or nearly transparent as hidden, and hiding it is against their rules.
