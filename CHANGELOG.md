@@ -2,6 +2,10 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-26 (34): Milliy dástúr: an archive for students who are not active (no SQL)
+- On the Oqıwshılar tab, paused, finished and former students are now in a closed "Arxiv" at the bottom. Nothing is deleted; changing the status to active brings a student back.
+- **How to check**: Milliy dástúr → Oqıwshılar → press "Arxiv" at the bottom.
+
 ## 2026-12-26 (33): TopSayt.uz rating counter in the footer (no SQL)
 - The site was sent to the TopSayt.uz catalogue. Its small counter badge (88×33, the only size they offer) stands next to the LiveInternet one at the bottom of the public pages.
 - Not in the portal, not on the document check pages (verify/) and not on the absence form: the counter sends the full page address to TopSayt.
