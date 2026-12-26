@@ -2,6 +2,13 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-26 (27): Weather page (no SQL)
+- **New page weather/** in 4 languages; pressing the small weather label on the home page opens it.
+- The next 24 hours over the colours of the sky (night, dawn, day), with lesson times marked; slide along it to see each hour. Seven days: press a day and the chart shows it.
+- **On the way to school**: temperature and what to wear at the next way to school and home; in the holidays "Going outside" instead.
+- Wind, humidity, pressure, sunrise and sunset, sun strength, air quality and dust. The source and the time are at the bottom.
+- **How to check**: home page → press the weather label → slide along the chart, press a day.
+
 ## 2026-12-26 (26): Weather label: fresh number when you come back, right picture at night (no SQL)
 - A page left open (a phone tab, for example) asks for the weather again when you return to it; before, it kept the old number. New numbers every 15 minutes instead of 30. If the service does not answer for over an hour, the label goes away instead of showing an old number.
 - At night with few clouds it shows the moon, not a cloud (like the portal).
