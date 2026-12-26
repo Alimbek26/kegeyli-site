@@ -372,7 +372,7 @@ with sync_playwright() as pw:
         if m['mainLeft'] is not None and m['mainLeft'] < 250: problems.append(f'{lb}: page under the sidebar ({m["mainLeft"]})')
         if role == 'admin' and p.evaluate("document.querySelectorAll('aside.side .sd-sub[data-g=nav_certs] a.sd-a').length") != 2: problems.append(f'{lb}: certificates not on one line')
         site = p.evaluate("[...document.querySelectorAll('aside.side .sd-g[data-g=nav_g_site] a.sd-a')].map(a => a.getAttribute('href'))")
-        if role == 'admin' and site != ['blog.html', 'articles.html', 'forum.html', 'admission.html', 'files.html']: problems.append(f'{lb}: website group {site}')
+        if role == 'admin' and site != ['blog.html', 'articles.html', 'forum.html', 'reviews.html', 'admission.html', 'files.html']: problems.append(f'{lb}: website group {site}')
         if role != 'admin' and site: problems.append(f'{lb}: website group shown to {role}')
         p.screenshot(path=f'{OUT}/sidebar-{width}-{lang}-{role}.png')
         check(p, errs, lb); ctx.close()
