@@ -2,6 +2,14 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-26 (42): Reviews of the school on our own website (SQL 203)
+- Google has switched reviews off for schools that teach children of 6–18, so the "Rate us on Google" card led nowhere. It is gone; a block of our own stands in its place under the map.
+- **New page reviews/** in 4 languages: average rating, reviews of parents, students, graduates and visitors, and a short form. No account is needed. A student gives the first name and grade only.
+- Home page: the invitation is always there; the rating and the three newest reviews appear once three are published.
+- **Portal → Sayt → Pikirler** (admins): publish, reply, do not publish (five fixed reasons; criticism is not one of them, the page promises this), a number in the menu, a Telegram notice without the name or the text, a printable QR poster.
+- Database: `portal/sql/203-reviews.sql` (one new table; `menu_counts()` gets one more number). Run it before publishing the site.
+- **How to check**: open kegeyliqm.uz/reviews/, send a review; portal → Pikirler → "Saytqa shıǵarıw"; reload the page: the review is there.
+
 ## 2026-12-26 (41): Control panel: tab "Avtomat postlar" (SQL 202)
 - **New tab in the control panel**: one switch for all birthday posts and a switch for every teacher, the next birthdays first, a preview of each post in 4 languages, who has no birthday or photo, the posts already made and who changed what.
 - A change made before midnight works from that night. Posts already on the website stay.

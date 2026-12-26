@@ -20,6 +20,12 @@ DESC = L("Mektep saytındaǵı eń sońǵı jańalıqlar: jańa betler, jańalı
 
 # (date, link sub ("#search" opens the search), title x4, text x4)
 UPDATES = [
+ ("2026-12-26", "reviews/",
+  L("Jańa bet: mektep haqqında pikirler", "New page: reviews of our school", "Yangi sahifa: maktab haqida fikrlar", "Новая страница: отзывы о школе"),
+  L("Ata-analar, oqıwshılar hám pitkeriwshiler endi saytta mektep haqqında pikir jaza aladı. Akkaunt kerek emes. Hár bir pikir shıǵarmastan aldın tekseriledi, sın pikirler jasırılmaydı.",
+    "Parents, students and graduates can now write a review of the school on this website. No account is needed. Each review is checked before it is published, and criticism is not hidden.",
+    "Ota-onalar, o‘quvchilar va bitiruvchilar endi saytda maktab haqida fikr yoza oladi. Hisob kerak emas. Har bir fikr chiqarishdan oldin tekshiriladi, tanqidiy fikrlar yashirilmaydi.",
+    "Родители, ученики и выпускники теперь могут написать отзыв о школе прямо на сайте. Аккаунт не нужен. Каждый отзыв проверяется перед публикацией, критика не скрывается.")),
  ("2026-12-24", "#hall",
   L("Bas bette «Dańq zalı»", "Hall of Fame on the home page", "Bosh sahifada «Shon-sharaf zali»", "«Зал славы» на главной странице"),
   L("Eń joqarı SAT hám IELTS nátiyjeleri, hár bir pán boyınsha eń jaqsı milliy sertifikat.",
@@ -44,12 +50,6 @@ UPDATES = [
     "The school accountant’s profile now shows his portrait, next to his responsibilities and contact details.",
     "Maktab buxgalterining profilida endi uning portreti bor. Shu sahifada vazifalari va aloqa ma’lumotlari ham ko‘rsatilgan.",
     "В профиле школьного бухгалтера теперь есть его портрет, а также обязанности и контакты.")),
- ("2026-12-22", "#google-review",
-  L("Bas bette: mektebimizdi Google’da bahalań", "Home page: rate our school on Google", "Bosh sahifada: maktabimizni Google’da baholang", "На главной: оцените нашу школу в Google"),
-  L("Bas bettiń aqırında, kartanıń astında jańa bólim bar: «Pikir jazıw» túymesi Google’daǵı mektep betin ashadı. Kompyuterde QR kodtı telefon menen skanerlewge boladı.",
-    "There is a new card at the end of the home page, under the map: “Write a review” opens the school’s page on Google. On a computer you can scan the QR code with your phone.",
-    "Bosh sahifaning oxirida, xarita ostida yangi bo‘lim bor: «Fikr yozish» tugmasi maktabning Google’dagi sahifasini ochadi. Kompyuterda QR kodni telefon bilan skanerlash mumkin.",
-    "В конце главной страницы, под картой, появилась новая карточка: кнопка «Написать отзыв» открывает страницу школы в Google. На компьютере можно отсканировать QR-код телефоном.")),
  ("2026-12-16", "/portal/journal.html",
   L("Mektep portalında PIIMA jurnalı", "The PIIMA journal in the school portal", "Maktab portalida PIIMA jurnali", "Журнал PIIMA в школьном портале"),
   L("Portaldaǵı «Jurnal» betinde PIIMA jurnalınıń nusqası: bahalar, NB, sabaq temaları hám úy tapsırmaları. Kúnine 2 ret jańalanadı. Oqıwshı tek óz bahaların, muǵallim óz klası hám jurnalların kóredi. Jurnal júklenbese, betde túsinikli xabar hám «Qayta urınıw» túymesi shıǵadı.",
