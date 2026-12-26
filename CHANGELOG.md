@@ -2,6 +2,12 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-26 (33): TopSayt.uz rating counter in the footer (no SQL)
+- The site was sent to the TopSayt.uz catalogue. Its small counter badge (88×33, the only size they offer) stands next to the LiveInternet one at the bottom of the public pages.
+- Not in the portal, not on the document check pages (verify/) and not on the absence form: the counter sends the full page address to TopSayt.
+- The "Website privacy" policy now says what this counter records. Code: `topsayt()` in `_src/build.py`. Their rules: never hide the badge.
+- **How to check**: open the home page and scroll to the very bottom: the TopSayt badge is there. Open verify/: it is not there.
+
 ## 2026-12-26 (32): Milliy dástúr: documents on each student's page (SQL 200)
 - **New card "Hújjetler"** on a student's page: photo, passport or birth certificate, marks, IELTS/SAT, achievements, other. Press a line to open the file.
 - **"Hújjetler papkası"** (Oqıwshılar tab): choose the folder that has one folder per student. The page finds the student and the type of each file by itself, shows the list, and sends only after "Júklew". Choosing the same folder again doubles nothing. The photo also appears on the student's card.
