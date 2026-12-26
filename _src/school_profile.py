@@ -104,6 +104,15 @@ def build(root, domain="https://kegeyliqm.uz/"):
     d = data(root)
     wk, split = _weekly(root, "11-A")
     lessons = sum(wk.values())
+    # a class of grades 10-11 with its own week (chemistry and biology programme) is named, straight from the timetable
+    sci = ""
+    for c10 in ("10-A", "10-B", "10-C", "11-A", "11-B", "11-C"):
+        try:
+            w = _weekly(root, c10)[0]
+        except KeyError:
+            continue
+        if w.get("Ximiya", 0) + w.get("Biologiya", 0) >= 8:
+            sci += f"Class {c10} follows a chemistry and biology programme instead: {w['Ximiya']} periods of chemistry and {w['Biologiya']} of biology a week. "
     t0, t1 = CAL.TERMS[0][1], CAL.TERMS[-1][2]
     rib = '<div class="ribbon">DRAFT</div>' if DRAFT else ""
 
@@ -144,7 +153,7 @@ which runs Uzbekistan’s Presidential, creative and specialized schools. The sc
 <p>National curriculum of Uzbekistan with an <b>extended programme in mathematics, physics and English</b>. All courses are compulsory; the school does not offer AP or IB courses and does not weight grades.</p>
 <table><tr><th>Grades 10–11: weekly periods (45 min)</th><th class="n">Periods</th></tr>{rows}
 <tr class="tot"><td>Total per week</td><td class="n">{lessons}</td></tr></table>
-<p class="small">{_join([SHORT.get(x, SUBJ_EN[x]) for x in order if x in split])} are taught in half-class groups. Biology, chemistry, geography, art and technology are taught in the lower grades.</p>
+<p class="small">{_join([SHORT.get(x, SUBJ_EN[x]) for x in order if x in split])} are taught in half-class groups. {sci}Geography, art and technology are taught in the lower grades.</p>
 <h2>Grading</h2>
 <table><tr><th>Mark</th><th>Meaning</th><th>Approx. US</th></tr>{grade_rows}</table>
 <p class="small">The school does not rank students. US equivalents are approximate and for guidance only.</p>

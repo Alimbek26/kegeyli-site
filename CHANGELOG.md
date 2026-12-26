@@ -2,6 +2,11 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-27 (1): School profile of the website: biology and chemistry in class 10-C (no SQL)
+- The page school-profile/ and its PDF said that biology and chemistry are only taught in the lower grades. Now they name class 10-C with its weekly periods, taken from the timetable.
+- The PDF was remade, so it also has the newer numbers the page already showed: IELTS 11, certificates of the class of 2026 126, SAT 990-1440 with median 1270.
+- **How to check**: open kegeyliqm.uz/school-profile/, the small text under the table "Curriculum"; press "Download PDF" and look at the same place.
+
 ## 2026-12-26 (61): Choose which reviews stand on the home page (SQL 213)
 - Portal, Reviews: every published review has the button "Show on the home page". Three at most; a fourth is refused in words. The line above the list says what stands on the home page now.
 - Chosen reviews appear on the home page at once, in the order they were chosen, under the words "Reviews chosen by the school". If nobody is chosen, the newest three are shown from three published reviews on, as before.
