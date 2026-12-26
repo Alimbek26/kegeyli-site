@@ -12,7 +12,7 @@ e = _html.escape
 SUB = "kitap/"
 _FD = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "files", "kitap")
 VER = hashlib.sha1(b"".join(open(os.path.join(_FD, f), "rb").read() for f in sorted(os.listdir(_FD)))).hexdigest()[:10]
-NAME = L("Kitap: skannan tekst", "Kitap: text from scans", "Kitap: skandan matn", "Kitap: текст из скана")
+NAME = L("Kitap: qaraqalpaqsha kitaptı tekstke aylandırıw", "Kitap: turn a Karakalpak book into text", "Kitap: qoraqalpoqcha kitobni matnga aylantirish", "Kitap: каракалпакская книга в текст")
 DESC = L("Qaraqalpaqsha kitaptıń skanın yamasa fotosın tekstke aylandırıń: kirill hám latın. Biypul, brauzerde isleydi, faylıńız hesh jaqqa jiberilmeydi.",
          "Turn a scan or photo of a Karakalpak book into text, Cyrillic or Latin. Free, works in the browser, and your file is not sent anywhere.",
          "Qoraqalpoqcha kitob skani yoki suratini matnga aylantiring: kirill va lotin. Bepul, brauzerda ishlaydi, faylingiz hech qayerga yuborilmaydi.",
@@ -23,6 +23,7 @@ LANG = {"kaa_cyrl": L("Qaraqalpaqsha, kirill", "Karakalpak, Cyrillic", "Qoraqalp
 SAMPLE = {"kaa_cyrl": "қ ң ҳ ө", "kaa": "ǵ ń ı á", "uzb": "o‘ g‘ ў ғ", "rus": "щ ъ э", "eng": "a b c"}
 # ---------- shown by Python ----------
 P = {
+ "free": L("Biypul. Kirill hám latın.", "Free. Cyrillic and Latin.", "Bepul. Kirill va lotin.", "Бесплатно. Кириллица и латиница."),
  "h": L("Skanerlengen kitaptı usı jerge taslań", "Drop a scanned book here", "Skanerlangan kitobni shu yerga tashlang", "Перетащите сюда скан книги"),
  "p": L("PDF yamasa bettiń fotosı. Qos betler ekige bólinedi, tekst oqıladı, siz onı súwrettiń janında dúzetesiz.", "A PDF or a photo of a page. Double pages are cut in two, the text is read, and you correct it next to the picture.",
         "PDF yoki bet surati. Qo‘sh betlar ikkiga bo‘linadi, matn o‘qiladi, siz uni rasm yonida tuzatasiz.", "PDF или фото страницы. Развороты делятся на две страницы, текст распознаётся, а вы правите его рядом с картинкой."),
@@ -116,7 +117,7 @@ def body(i, up, sb, portal):
     opts = "".join(f'<option value="{k}">{e(v[i])}</option>' for k, v in LANG.items())
     kinds = "".join(f'<button type="button" data-k="{k}"><b>{e(a[i])}</b><span>{e(b[i])}</span></button>' for k, a, b in KINDS)
     info = "".join(f'<section><h2>{e(h[i])}</h2><p>{e(p[i])}</p></section>' for h, p in INFO)
-    return (f'{CSS}<div id="kt" class="kt"><div id="ktDrop" class="kt-drop"><div class="kt-leaf l"><h2>{t("h")}</h2><p>{t("p")}</p><button type="button" class="kt-btn" id="ktPick">{t("pick")}</button>'
+    return (f'{CSS}<div id="kt" class="kt"><p class="kt-free">{t("free")}</p><div id="ktDrop" class="kt-drop"><div class="kt-leaf l"><h2>{t("h")}</h2><p>{t("p")}</p><button type="button" class="kt-btn" id="ktPick">{t("pick")}</button>'
             f'<input id="ktFile" type="file" multiple accept=".pdf,image/jpeg,image/png,image/webp" hidden><p class="kt-stay">{t("stay")}</p></div>'
             f'<fieldset class="kt-leaf r" id="ktLangs"><legend>{t("which")}</legend>{langs}</fieldset></div>'
             f'<section id="ktShelf" class="kt-shelf" hidden><h2>{t("shelf")}</h2><ul id="ktBooks"></ul></section><div class="kt-info">{info}</div>'
@@ -141,6 +142,7 @@ CSS = """<style>
 .kt-read .kt-btn.quiet,.kt-ask .kt-btn.quiet{background:none;color:var(--teal);box-shadow:inset 0 0 0 1.5px var(--teal)}
 .kt-read .kt-btn.quiet:hover,.kt-ask .kt-btn.quiet:hover{background:var(--kt-wash)}
 .kt-ask .kt-btn:disabled{opacity:.45;cursor:default}
+.kt-free{font:700 clamp(19px,2vw,23px)/1.3 var(--kt-serif);color:var(--ink);margin:0 0 18px}
 .kt-drop{display:grid;grid-template-columns:1.12fr 1fr;perspective:2200px;border-bottom:7px solid var(--kt-strip);border-radius:0 0 6px 6px;margin:4px 0 0}
 .kt-leaf{background:var(--kt-sheet);padding:clamp(22px,4vw,54px);margin:0;border:solid var(--line);transition:transform .35s cubic-bezier(.2,.7,.2,1)}
 .kt-leaf.l{border-width:1px 0 0 1px;border-radius:6px 0 0 0;transform-origin:right;background:linear-gradient(90deg,transparent 84%,var(--kt-fold)),var(--kt-sheet)}
