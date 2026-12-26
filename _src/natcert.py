@@ -14,6 +14,7 @@
 import datetime as _dt, html as _html, json
 import graduates as G
 import certdl as CDL
+import honours as HB
 import certlive as CL
 
 SUB = "achievements/national/"
@@ -214,6 +215,8 @@ X = {
  "list_h": ("Barlıq sertifikatlar", "All certificates", "Barcha sertifikatlar", "Все сертификаты"),
  "search": ("Atı yamasa pán boyınsha izlew", "Search by name or subject", "Ism yoki fan bo‘yicha qidirish", "Поиск по имени или предмету"),
  "all": ("Barlıǵı", "All", "Barchasi", "Все"),
+ "f_subj": ("Pán", "Subject", "Fan", "Предмет"),
+ "f_who": ("Kim", "Who", "Kim", "Кто"),
  "g_grad": ("Pitkeriwshiler", "Graduates", "Bitiruvchilar", "Выпускники"),
  "g_cur": ("Házirgi oqıwshılar", "Current students", "Hozirgi o‘quvchilar", "Нынешние ученики"),
  "sort": ("Tártip", "Sort", "Tartib", "Сортировка"),
@@ -282,112 +285,88 @@ def stats(subj=None):
     return dict(n=len(A), top=sum(c["level"] in ("A+", "A") for c in L), bplus=sum(c["level"] in ("A+", "A", "B+") for c in L),
                 avg=sum(c["total"] or 0 for c in L) / max(sum(1 for c in L if c["total"]), 1), best=max(L, key=lambda c: c["total"] or 0))
 
-def _card(c, k, i, lang, href):
-    esc = _html.escape; col = LVCOL[c["level"]]; sc = SUBJ[c["subj"]]
-    who = X["grad"][i].format(y=c["grad"]) if c.get("grad") else X["left"][i] if c.get("left") else X["cur"][i] + (f' · {esc(c["cls"])}' if c.get("cls") else "")
+def _group(c):
+    return "g" if c.get("grad") else "f" if c.get("left") else "c"
+
+def _line(c, k, i, lang, href):
+    """One certificate = one line of the list."""
+    esc = _html.escape; sc = SUBJ[c["subj"]]
+    who = X["grad"][i].format(y=c["grad"]) if c.get("grad") else X["left"][i] if c.get("left") else X["cur"][i] + (f', {esc(c["cls"])}' if c.get("cls") else "")
     w = _where(c)
-    where = f'<p class="ncwhere">{X["studies"][i].format(u=esc(G.INST[w][i]))}</p>' if w else ""
-    bar = lambda lab, v: (f'<div class="ncbar"><span>{lab}</span><div><i style="width:{min(v, 75) / 75 * 100:.1f}%"></i></div><b>{_num(v, i)}</b></div>')
+    if w:
+        who += f'<br>{X["studies"][i].format(u=esc(G.INST[w][i]))}'
+    parts = []
+    if "skills" in c:
+        parts = [(SKILL[j][i], _num(v, i)) for j, v in enumerate(c["skills"])]
+    elif "test" in c and "written" in c:   # a test without written work is the score itself
+        parts = [(X["test"][i], _num(c["test"], i)), (X["written"][i], _num(c["written"], i))]
+    parts = f'<p class="hb-sm">{", ".join(f"{a} {b}" for a, b in parts)}</p>' if parts else ""
     secs = ""
-    cefr = c["subj"] in CEFR
-    if "skills" not in c and "test" not in c:   # the portal knows only the total
-        bars = bar(X["overall" if cefr else "total"][i], c["total"]) if c["total"] else ""
-        sc_small = X["overall" if cefr else "total"][i]
-    elif cefr:
-        bars = "".join(bar(SKILL[j][i], v) for j, v in enumerate(c["skills"]))
-        sc_small = X["overall"][i]
-    else:
-        bars = bar(X["test"][i], c["test"]) + (bar(X["written"][i], c["written"]) if "written" in c else "")
-        sc_small = X["total"][i] + (f' · {_num(c["pct"], i)}%' if "pct" in c else "")
     if c.get("sec"):
-        tot = sum(c["sec"])
         SN = {"phys": SECF, "bio": SECB, "chem": SECC}.get(c["subj"], SEC)
-        rows = "".join(f'<li><span>{SN[j][i]}</span><b>{_num(v, i, 3)}</b></li>' for j, v in enumerate(c["sec"]))
-        stack = "".join(f'<i style="width:{v / tot * 100:.1f}%" class="s{j}"></i>' for j, v in enumerate(c["sec"]))
-        secs = f'<details class="ncsec"><summary>{X["secs"][i]}</summary><div class="ncstack">{stack}</div><ul>{rows}</ul></details>'
-    return (f'<article class="nccard card" id="nc{k}" data-k="{k}" data-l="{c["level"]}" data-s="{c["subj"]}" data-g="{"g" if c.get("grad") else "f" if c.get("left") else "c"}" '
-            f'data-t="{c["total"] or 0}" data-d="{c["issued"] or ""}" data-n="{esc((c["name"] + " " + sc[i]).lower())}" data-v="{c["valid"] or "9999"}" style="--lc:{col}">'
-            f'<div class="nchead"><span class="nclv">{c["level"]}</span><div class="nchd"><h3>{esc(c["name"])}</h3><p>{who}</p></div>'
-            f'<div class="ncsc"><b>{_num(c["total"], i) if c["total"] else "—"}</b><small>{sc_small}</small></div></div>'
-            f'<p class="ncsubj" style="--sc:{sc[4]}">{sc[i]}</p>{where}'
-            f'<div class="ncbars">{bars}</div>{secs}'
-            f'<div class="ncfoot"><span>{X["issued"][i]}: <b>{_date(c["issued"], lang) if c["issued"] else "—"}</b></span><span>{X["valid"][i]}: <b>{_date(c["valid"], lang) if c["valid"] else "—"}</b> '
-            f'<em class="ncst" hidden></em></span></div>{CDL.slot(c.get("row"))}</article>')
+        secs = (f'<details><summary>{X["secs"][i]}</summary><ul>' + "".join(f'<li><span>{SN[j][i]}</span><b>{_num(v, i, 3)}</b></li>' for j, v in enumerate(c["sec"])) + '</ul></details>')
+    dates = (f'{X["issued"][i]}: {_date(c["issued"], lang)}' if c["issued"] else "") + (f'<br>{X["valid"][i]}: {_date(c["valid"], lang)}' if c["valid"] else "")
+    return (f'<li id="nc{k}" data-k="{k}" data-l="{c["level"]}" data-s="{c["subj"]}" data-g="{_group(c)}" data-t="{c["total"] or 0}" data-d="{c["issued"] or ""}" '
+            f'data-n="{esc((c["name"] + " " + sc[i]).lower())}" data-v="{c["valid"] or "9999"}">{HB.level(c["level"])}'
+            f'<div><h3>{HB.name(c.get("row"), c["name"], href)}</h3><p class="hb-sm">{who}</p></div><div class="hb-c3"><span>{sc[i]}</span>{parts}{secs}</div>'
+            f'<span class="hb-num{" hb-top" if HB.LV[c["level"]] < 2 else ""}">{_num(c["total"], i) if c["total"] else "–"}</span>'
+            f'<div class="hb-c5 hb-sm">{dates}<span class="hb-x" hidden><br>{X["exp"][i]}</span></div>{CDL.slot(c.get("row"))}</li>')
 
 def page(i, href, tabs):
     lang = LANGS[i]; esc = _html.escape; st = stats()
     order = sorted(range(len(CERTS)), key=lambda k: (-(CERTS[k]["total"] or 0), CERTS[k]["name"]))
-    tiles = "".join(f'<div class="stat"><b>{v}</b><span>{l}</span></div>' for v, l in [
-        (st["n"], X["t_all"][i]), (st["top"], X["t_top"][i]), (f'{round(st["bplus"] / st["n"] * 100)}%', X["t_bplus"][i]),
-        (_num(st["avg"], i, 1), X["t_avg"][i]), (_num(st["best"]["total"], i), X["t_best"][i] + f' — {esc(st["best"]["name"])}')])
-    # subject chips
-    subs = sorted({c["subj"] for c in CERTS}, key=lambda s: list(SUBJ).index(s))
-    schips = (f'<button type="button" class="chip on" data-s="all">{X["all"][i]} <em>{len(CERTS)}</em></button>' if len(subs) > 1 else "") + "".join(
-        f'<button type="button" class="chip{"" if len(subs) > 1 else " on"}" data-s="{s}" style="--sc:{SUBJ[s][4]}">{SUBJ[s][i]} <em>{sum(c["subj"] == s for c in CERTS)}</em></button>' for s in subs)
-    # level ladder
+    say = HB.say([(st["n"], X["t_all"][i]), (st["top"], X["t_top"][i]), (f'{round(st["bplus"] / st["n"] * 100)}%', X["t_bplus"][i]), (_num(st["avg"], i, 1), X["t_avg"][i])])
+    # levels: the buttons filter the list
     hasf = any(c["subj"] in CEFR for c in CERTS)
-    cnt = {l: sum(c["level"] == l for c in CERTS) for l, _ in SCALE + (CSCALE if hasf else [])}; m = max(cnt.values()) or 1
-    rung = lambda l, lo: (f'<button type="button" class="ncrung" data-l="{l}" style="--lc:{LVCOL[l]}"><span class="nclv">{l}</span>'
-                          f'<span class="ncrb"><i style="width:{cnt[l] / m * 100:.0f}%"></i></span><b>{cnt[l]}</b><small>{X["from"][i].format(n=lo)}</small></button>')
-    ladder_f = (f'<h3 class="ncfh">{X["cefr"][i]}</h3>' + "".join(rung(l, lo) for l, lo in CSCALE)) if hasf else ""
-    ladder = "".join(f'<button type="button" class="ncrung" data-l="{l}" style="--lc:{LVCOL[l]}"><span class="nclv">{l}</span>'
-                     f'<span class="ncrb"><i style="width:{cnt[l] / m * 100:.0f}%"></i></span><b>{cnt[l]}</b><small>{X["from"][i].format(n=lo)}</small></button>'
-                     for l, lo in SCALE) + ladder_f
-    # score strip chart (45 - 75)
+    cnt = {l: sum(c["level"] == l for c in CERTS) for l, _ in SCALE + CSCALE}; m = max(cnt.values()) or 1
+    rung = lambda l, lo: (f'<button type="button" data-l="{l}" aria-pressed="false">{HB.level(l)}<small>{lo}+</small>'
+                          f'<span class="hb-bar" style="width:{cnt[l] / m * 100:.0f}%"><i style="flex:1;{HB.col(l)}"></i></span><b>{cnt[l]}</b></button>') if cnt[l] else ""
+    ladder = "".join(rung(l, lo) for l, lo in SCALE) + (f'<h3>{X["cefr"][i]}</h3>' + "".join(rung(l, lo) for l, lo in CSCALE) if hasf else "")
+    # every certificate as a dot on the 45 - 75 scale
     lo_, hi_ = 45, 75; pos = lambda v: (min(max(v, lo_), hi_) - lo_) / (hi_ - lo_) * 100
-    bands = ""; prev = hi_
-    for l, lo in SCALE:
-        bands += f'<i class="ncband" style="left:{pos(lo):.2f}%;width:{pos(prev) - pos(lo):.2f}%;--lc:{LVCOL[l]}"><span>{l}</span></i>'; prev = lo
+    bands = "".join(f'<i style="left:{pos(lo):.2f}%">{l}</i>' for l, lo in SCALE)
     lanes = []; dots = ""
     for k in sorted((k for k in range(len(CERTS)) if CERTS[k]["subj"] not in CEFR and CERTS[k]["total"]), key=lambda k: CERTS[k]["total"]):
         c = CERTS[k]; x = pos(c["total"]); lane = 0
-        while lane < len(lanes) and x - lanes[lane] < 2.2:
+        while lane < len(lanes) and x - lanes[lane] < 2:
             lane += 1
         if lane == len(lanes):
             lanes.append(x)
         else:
             lanes[lane] = x
-        dots += (f'<button type="button" class="ncdot{" r" if x > 72 else " l" if x < 22 else ""}" data-k="{k}" data-l="{c["level"]}" data-s="{c["subj"]}" data-g="{"g" if c.get("grad") else "f" if c.get("left") else "c"}" '
-                 f'style="left:{x:.2f}%;bottom:{10 + lane * 15}px;--lc:{LVCOL[c["level"]]}" aria-label="{esc(c["name"])}: {_num(c["total"], i)} ({c["level"]})">'
-                 f'<span class="nctip">{esc(c["name"])} · <b>{_num(c["total"], i)}</b></span></button>')
-    ticks = "".join(f'<span style="left:{pos(v):.2f}%">{v}</span>' for v in range(45, 76, 5))
-    chart = (f'<div class="ncchart card"><div class="ncplot" style="height:{30 + len(lanes) * 15}px">{bands}{dots}</div>'
-             f'<div class="ncticks">{ticks}</div></div>')
-    cards = "".join(_card(CERTS[k], k, i, lang, href) for k in order)
-    tools = (f'<div class="nctools"><input type="search" id="ncq" placeholder="{X["search"][i]}" aria-label="{X["search"][i]}">'
-             f'<div class="chips ncg" role="group"><button type="button" class="chip on" data-g="all">{X["all"][i]}</button>'
-             f'<button type="button" class="chip" data-g="g">{X["g_grad"][i]} <em>{sum(1 for c in CERTS if c.get("grad"))}</em></button>'
-             f'<button type="button" class="chip" data-g="c">{X["g_cur"][i]} <em>{sum(1 for c in CERTS if not c.get("grad") and not c.get("left"))}</em></button>'
-             + (f'<button type="button" class="chip" data-g="f">{X["g_left"][i]} <em>{sum(1 for c in CERTS if c.get("left"))}</em></button>' if any(c.get("left") for c in CERTS) else "") + '</div>'
-             f'<label class="ncsort">{X["sort"][i]} <select id="ncsort"><option value="t">{X["s_score"][i]}</option><option value="d">{X["s_new"][i]}</option>'
-             f'<option value="n">{X["s_name"][i]}</option></select></label></div>'
-             f'<p class="ncshown"><span id="ncn"></span> <button type="button" class="ncreset" id="ncr" hidden>{X["reset"][i]} ×</button></p>')
-    how = (f'<div class="card nchow"><h2>{X["how_h"][i]}</h2><ul><li>{X["how_1"][i]}</li>{"<li>" + X["how_1p"][i] + "</li>" if any(c["subj"] == "phys" for c in CERTS) else ""}<li>{X["how_2"][i]}</li><li>{X["how_3"][i]}</li></ul>'
-           f'<div class="ncscale">' + "".join(f'<span style="--lc:{LVCOL[l]}"><b>{l}</b>{lo}+</span>' for l, lo in SCALE) + '</div>'
-           + (f'<ul><li>{X["how_1f"][i]}</li></ul><div class="ncscale">' + "".join(f'<span style="--lc:{LVCOL[l]}"><b>{l}</b>{lo}+</span>' for l, lo in CSCALE) + '</div>' if hasf else "") + '</div>')
-    T = {"shown": X["shown"][i], "ok": X["ok"][i], "exp": X["exp"][i]}
-    js = ("<script>(function(){var T=" + json.dumps(T, ensure_ascii=False) + r""",today=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Tashkent'}).format(new Date());
-var grid=document.getElementById('ncgrid'),cards=[].slice.call(grid.children),q=document.getElementById('ncq'),F={l:'all',g:'all',s:document.querySelector('.ncsubjs .chip.on').dataset.s};
-cards.forEach(function(c){var e=c.querySelector('.ncst');e.hidden=false;var ok=c.dataset.v>=today;e.textContent=ok?T.ok:T.exp;e.className='ncst '+(ok?'ok':'exp')});
-function run(){var v=q.value.trim().toLowerCase(),n=0;cards.forEach(function(c){var ok=(F.l==='all'||c.dataset.l===F.l)&&(F.g==='all'||c.dataset.g===F.g)&&(F.s==='all'||c.dataset.s===F.s)&&(!v||c.dataset.n.indexOf(v)>=0);c.hidden=!ok;if(ok)n++});
- document.querySelectorAll('.ncdot').forEach(function(d){var c=document.getElementById('nc'+d.dataset.k);d.classList.toggle('dim',c.hidden)});
- document.querySelectorAll('.ncrung').forEach(function(r){r.classList.toggle('on',r.dataset.l===F.l);r.classList.toggle('dim',F.l!=='all'&&r.dataset.l!==F.l)});
- document.getElementById('ncn').textContent=T.shown.replace('{n}',n);document.getElementById('ncnone').hidden=n>0;
- document.getElementById('ncr').hidden=!(F.l!=='all'||F.g!=='all'||v)}
-function chips(sel,key){var bs=document.querySelectorAll(sel+' .chip');bs.forEach(function(b){b.addEventListener('click',function(){bs.forEach(function(x){x.classList.toggle('on',x===b)});F[key]=b.dataset[key];run()})})}
-chips('.ncg','g');chips('.ncsubjs','s');
-document.querySelectorAll('.ncrung').forEach(function(r){r.addEventListener('click',function(){F.l=F.l===r.dataset.l?'all':r.dataset.l;run();document.getElementById('nclist').scrollIntoView({behavior:'smooth',block:'start'})})});
-document.querySelectorAll('.ncdot').forEach(function(d){d.addEventListener('click',function(){var c=document.getElementById('nc'+d.dataset.k);if(c.hidden){F.l='all';F.g='all';q.value='';document.querySelectorAll('.ncg .chip').forEach(function(x){x.classList.toggle('on',x.dataset.g==='all')});run()}
- c.scrollIntoView({behavior:'smooth',block:'center'});c.classList.remove('flash');void c.offsetWidth;c.classList.add('flash')})});
-document.getElementById('ncsort').addEventListener('change',function(e){var k=e.target.value;cards.sort(function(a,b){return k==='t'?b.dataset.t-a.dataset.t:k==='d'?(a.dataset.d<b.dataset.d?1:a.dataset.d>b.dataset.d?-1:b.dataset.t-a.dataset.t):a.dataset.n.localeCompare(b.dataset.n)});cards.forEach(function(c){grid.appendChild(c)})});
-document.getElementById('ncr').addEventListener('click',function(){F.l='all';F.g='all';q.value='';document.querySelectorAll('.ncg .chip').forEach(function(x){x.classList.toggle('on',x.dataset.g==='all')});run()});
-q.addEventListener('input',run);run()})();</script>""")
-    return (f'{tabs(SUB, i, href)}<p class="lead2">{(LEAD_LIVE if CL.ROWS else X["lead"])[i]}</p><div class="chips ncsubjs" role="group">{schips}</div>'
-            f'<div class="stats gstats ncstats">{tiles}</div>'
-            f'<div class="nctwo"><div class="card ncladder"><h2>{X["ladder_h"][i]}</h2><p class="note">{X["ladder_p"][i]}</p>{ladder}</div>'
-            f'<div><h2>{X["chart_h"][i]}</h2><p class="note">{X["chart_p"][i]}</p>{chart}{how}</div></div>'
-            f'<h2 id="nclist">{X["list_h"][i]}</h2>{CDL.note(i)}{tools}<div class="ncgrid" id="ncgrid">{cards}</div>'
-            f'<p class="note" id="ncnone" hidden>{X["none"][i]}</p><p class="note">{X["note"][i]}</p>{js}')
+        dots += (f'<button type="button" class="hb-dot{" r" if x > 72 else " l" if x < 22 else ""}" data-k="{k}" style="left:{x:.2f}%;bottom:{5 + lane * 13}px;{HB.col(c["level"])}" '
+                 f'aria-label="{esc(c["name"])}: {_num(c["total"], i)} ({c["level"]})"><span>{esc(c["name"])}, {_num(c["total"], i)}</span></button>')
+    ticks = "".join(f'<span style="left:{pos(v):.2f}%">{v}{"+" if v == hi_ else ""}</span>' for v in range(45, 76, 5))
+    chart = f'<div class="hb-plot" style="height:{34 + len(lanes) * 13}px">{bands}{dots}</div><div class="hb-tk">{ticks}</div>'
+    # tools
+    opt = lambda v, t, n=None: f'<option value="{v}">{t}{f" ({n})" if n is not None else ""}</option>'
+    subs = sorted({c["subj"] for c in CERTS}, key=lambda s: list(SUBJ).index(s)); gn = lambda g: sum(_group(c) == g for c in CERTS)
+    tools = (f'<div class="hb-tools"><label>{X["search"][i]}<input type="search" id="ncq" autocomplete="off"></label>'
+             f'<label>{X["f_subj"][i]}<select id="ncs">{opt("all", X["all"][i], len(CERTS))}{"".join(opt(s, SUBJ[s][i], sum(c["subj"] == s for c in CERTS)) for s in subs)}</select></label>'
+             f'<label>{X["f_who"][i]}<select id="ncg">{opt("all", X["all"][i])}{"".join(opt(g, X[t][i], gn(g)) for g, t in (("c", "g_cur"), ("g", "g_grad"), ("f", "g_left")) if gn(g))}</select></label>'
+             f'<label>{X["sort"][i]}<select id="ncsort">{opt("t", X["s_score"][i])}{opt("d", X["s_new"][i])}{opt("n", X["s_name"][i])}</select></label></div>'
+             f'<p class="hb-sm"><span id="ncn" role="status"></span> <button type="button" class="hb-link" id="ncr" hidden>{X["reset"][i]}</button></p>')
+    how = " ".join([X["how_1"][i]] + ([X["how_1p"][i]] if any(c["subj"] == "phys" for c in CERTS) else []) + [X["how_2"][i]] + ([X["how_1f"][i]] if hasf else []))
+    js = ("<script>(function(){var T=" + json.dumps(X["shown"][i], ensure_ascii=False) + r""",N=40,lim=N,F={l:'all'},$=function(x){return document.getElementById(x)},today=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Tashkent'}).format(new Date());
+var list=$('ncgrid'),L=[].slice.call(list.children),q=$('ncq'),S=$('ncs'),G=$('ncg'),O=$('ncsort'),R=[].slice.call(document.querySelectorAll('.hb-lad button')),dots=[].slice.call(document.querySelectorAll('.hb-dot'));
+L.forEach(function(c){c.querySelector('.hb-x').hidden=c.dataset.v>=today});
+function run(){var v=q.value.trim().toLowerCase(),n=0;L.forEach(function(c){var d=c.dataset;c.ok=(F.l==='all'||d.l===F.l)&&(G.value==='all'||d.g===G.value)&&(S.value==='all'||d.s===S.value)&&(!v||d.n.indexOf(v)>=0);if(c.ok)n++;c.hidden=!c.ok||n>lim});
+ dots.forEach(function(d){d.classList.toggle('dim',!$('nc'+d.dataset.k).ok)});
+ R.forEach(function(r){var on=r.dataset.l===F.l;r.classList.toggle('on',on);r.setAttribute('aria-pressed',on);r.classList.toggle('dim',F.l!=='all'&&!on)});
+ $('ncn').textContent=T.replace('{n}',n);$('ncnone').hidden=n>0;$('ncmore').hidden=n<=lim;$('ncr').hidden=F.l==='all'&&G.value==='all'&&S.value==='all'&&!v}
+function fresh(){lim=N;run()}
+function clear(){F.l='all';G.value=S.value='all';q.value='';fresh()}
+R.forEach(function(r){r.addEventListener('click',function(){F.l=F.l===r.dataset.l?'all':r.dataset.l;fresh();$('nclist').scrollIntoView({behavior:'smooth',block:'start'})})});
+dots.forEach(function(d){d.addEventListener('click',function(){var c=$('nc'+d.dataset.k);if(!c.ok)clear();if(c.hidden){lim=1e4;run()}c.scrollIntoView({behavior:'smooth',block:'center'});c.classList.remove('flash');void c.offsetWidth;c.classList.add('flash')})});
+O.addEventListener('change',function(){var k=O.value;L.sort(function(x,y){var a=x.dataset,b=y.dataset;return k==='t'?b.t-a.t:k==='d'?(a.d<b.d?1:a.d>b.d?-1:b.t-a.t):a.n.localeCompare(b.n)});L.forEach(function(c){list.appendChild(c)});fresh()});
+[S,G].forEach(function(e){e.addEventListener('change',fresh)});q.addEventListener('input',fresh);$('ncr').addEventListener('click',clear);$('ncmore').addEventListener('click',function(){lim+=80;run()});run()})();</script>""")
+    import certsearch as CSR
+    return (f'{tabs(SUB, i, href)}<p>{(LEAD_LIVE if CL.ROWS else X["lead"])[i]}</p>{say}'
+            f'<div class="hb-two nc2"><div><h2>{X["ladder_h"][i]}</h2><p class="hb-sm">{X["ladder_p"][i]}</p><div class="hb-lad">{ladder}</div></div>'
+            f'<div><h2>{X["chart_h"][i]}</h2><p class="hb-sm">{X["chart_p"][i]}</p>{chart}</div></div>'
+            f'<h2 id="nclist">{X["list_h"][i]}</h2>{CDL.note(i)}{tools}<ol class="hb-l hb-n" id="ncgrid">{"".join(_line(CERTS[k], k, i, lang, href) for k in order)}</ol>'
+            f'<p id="ncnone" hidden>{X["none"][i]}</p><p style="margin-top:18px"><button type="button" class="btn s" id="ncmore" hidden>{CSR.T["more"][i]}</button></p>'
+            f'<section class="hb-end"><h2>{X["how_h"][i]}</h2><p>{how}</p><p class="hb-sm">{X["note"][i]}</p></section>{js}')
 
 def teaser(subj, i, href):
     """Block for a subject teacher's profile."""

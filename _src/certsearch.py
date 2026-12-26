@@ -34,13 +34,21 @@ function run(){var w=k(q.value).split(/\s+/).filter(Boolean),v=q.value.trim().le
 q.addEventListener('input',function(){lim=20;run()});B.addEventListener('click',function(){lim+=40;run()});if(q.value)run()})();</script>"""
 
 
+_PAGES = {}
+def pages():
+    """{("c" | "g", portal name): address of the person's page}"""
+    if not _PAGES:
+        import alumni as ALU
+        import classpg as KG
+        _PAGES.update({("c", r["n"]): s for s, r in KG.STU.items()})
+        _PAGES.update({("g", CL.NAMES[p["cy"]]): f'alumni/{p["slug"]}/' for p in ALU.PEOPLE if p["cy"] in CL.NAMES})
+    return _PAGES
+
+
 def block(i, href):
     if not CL.ROWS:
         return ""
-    import alumni as ALU
-    import classpg as KG
-    page = {("c", r["n"]): s for s, r in KG.STU.items()}
-    page.update({("g", CL.NAMES[p["cy"]]): f'alumni/{p["slug"]}/' for p in ALU.PEOPLE if p["cy"] in CL.NAMES})
+    page = pages()
     subs = []; raw = []; rows = []
     for r in sorted(CL.ROWS, key=lambda r: (r.issued or "", r.name), reverse=True):
         sub = page.get((r.grp, r.name))

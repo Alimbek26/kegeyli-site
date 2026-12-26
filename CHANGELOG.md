@@ -2,6 +2,14 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-26 (48): New design of the achievements pages (no SQL)
+- All 8 achievements pages in 4 languages now look like a results register: lines divided by thin rules, large scores, names that link to the student's page. The cards, icon squares, coloured edges, rings and badges are gone.
+- Colours have a meaning: red = the highest results (A+, A, C1, IELTS 9.0, SAT 1400 and more), teal = the other levels.
+- The main page starts with the best results themselves. National certificates: one line per certificate, a list of levels to press, every score as a dot on the scale, search and three lists to choose from; the first 40 lines are shown, then "Show more".
+- Taken away: the filter buttons and the stage ladder of the olympiads, the IELTS bar chart, the "Top N%" badges. No result was taken away.
+- The look is in one file, `_src/honours.py` (prefix `hb-`). Certificate downloads and the search work as before.
+- **How to check**: open kegeyliqm.uz/achievements/ and go through the eight tabs on a phone and on a computer. On National certificates press a level, a dot and "Show more".
+
 ## 2026-12-26 (47): Teachers on certificates: a simpler tab (no SQL)
 - Portal, "Sertifikat baqlawı", tab "Muǵallimler": one card per teacher with the photo and the students the portal suggests. One press on "Barlıǵı durıs" saves the whole card, and "Biykarlaw" takes it back.
 - The pencil beside a student changes the teacher; "Bilmeymen, keyin" leaves that certificate empty for now. Certificates with two possible teachers, or none, stand first in their own box.

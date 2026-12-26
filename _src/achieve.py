@@ -11,6 +11,7 @@ import certcount as CC
 import certdl as CDL
 import certlive as CL
 import graduates as G
+import honours as HB
 import natcert as NC
 import offers as OF
 
@@ -130,6 +131,9 @@ X = {
  "hl_ap": ("A+ milliy sertifikat", "A+ national certificates", "ta A+ milliy sertifikat", "национальных сертификатов A+"),
  "hl_ex": CC.LABEL,   # number comes from the portal (certcount.py)
  "grad_link": ("Pitkeriwshiler qayerde oqıp atır", "Where our graduates study", "Bitiruvchilar qayerda o‘qimoqda", "Где учатся выпускники"),
+ "n_best": ("Milliy sertifikatta eń joqarı ball", "Best national certificate score", "Milliy sertifikatda eng yuqori ball", "Лучший балл национального сертификата"),
+ "all_h": ("Jámi", "In total", "Jami", "Всего"),
+ "c_yr": ("Pitkeriwshiler jılı boyınsha", "By graduating class", "Bitiruvchilar yili bo‘yicha", "По выпускам"),
  # olympiads
  "o_ladder": ("Olimpiada basqıshları", "Olympiad stages", "Olimpiada bosqichlari", "Этапы олимпиад"),
  "o_ladder_p": ("Hár basqıshta qansha nátiyje alǵanımız.", "How many results we have at each stage.", "Har bosqichda nechta natijamiz bor.", "Сколько у нас результатов на каждом этапе."),
@@ -260,6 +264,7 @@ IX = {
  "dist": ("Ulıwma ball boyınsha bólistiriliw", "How the overall bands are spread", "Umumiy ball bo‘yicha taqsimot", "Распределение общих баллов"),
  "avg_h": ("Ortasha ball — bólimler boyınsha", "Average score by section", "Bo‘limlar bo‘yicha o‘rtacha ball", "Средний балл по разделам"),
  "avg_p": ("Eń kúshli tárepimiz — {s}.", "Our strongest section is {s}.", "Eng kuchli tomonimiz — {s}.", "Наша сильная сторона — {s}."),
+ "mean": ("Ortasha", "Average", "O‘rtacha", "В среднем"),
  "overall": ("Ulıwma", "Overall", "Umumiy", "Общий"),
  "perfect": ("{s}: 9.0", "Perfect {s} 9.0", "{s}: 9.0", "{s}: 9.0"),
  "stud": ("oqıwshı", "students", "nafar", "чел."),
@@ -276,10 +281,6 @@ IX = {
 
 NAT_LV = ["A+", "A", "B+", "B", "C+", "C"]
 CEFR_LV = ["C1", "B2", "B1"]
-LVCOL = {"A+": "#a3202c", "A": "#d6452f", "B+": "#e07a1f", "B": "#f2b134", "C+": "#5aa3b8", "C": "#9cc3cf",
-         "C1": "#4c1d95", "B2": "#7c3aed", "B1": "#b8a3f0"}
-SCOL = {"M": "#2a7fd1", "P": "#0b7a8f", "C": "#047857", "B": "#2f8f5b", "H": "#b45309", "G": "#2a7fd1", "L": "#d97706",
-        "E": "#7c3aed", "U": "#0b7a8f", "Q": "#d97706", "T": "#b23a48", "R": "#a3202c"}
 EXAMS = (CC.TOTAL, None)   # all student certificates in the portal (certcount.py → cert_count())
 
 def _svg(p, s=22):
@@ -299,140 +300,93 @@ def _data():
     ielts = sum(c["ielts"] for c in G.CERTS.values()); sat = sum(c["sat"] for c in G.CERTS.values())
     return dict(lv=lv, bys=bys, per=per, tot=tot, top=top, grads=grads, ielts=ielts, sat=sat)
 
-def _medals():
-    return sum(1 for o in OLYMP if o["award"] in ("gold", "silver", "bronze"))
 
 def tabs(sub, i, href):
-    items = "".join(f'<a href="{href(k)}"' + (' aria-current="page"' if k == sub else "") + f'><span class="mi" style="--mc:{ICON[k][1]}">{_svg(ICON[k][0], 18)}</span>{NAME[k][i]}</a>' for k in SUBS)
-    js = "<script>(function(){var a=document.querySelector('.abtabs [aria-current]');if(a){var n=a.parentNode;n.scrollLeft=a.offsetLeft-n.offsetLeft-16}})();</script>"
-    return f'<nav class="abtabs" aria-label="{NAME["achievements/"][i]}">{items}</nav>{js}'
+    return HB.nav([(href(k), NAME[k][i], k == sub) for k in SUBS], NAME["achievements/"][i])
 
-def _tiles(rows):
-    return '<div class="actiles">' + "".join(f'<div class="actile" style="--ac:{c}"><span class="aci">{_svg(p)}</span><b>{v}</b><span>{l}</span></div>' for v, l, p, c in rows) + '</div>'
-
-P_CERT = ICON["achievements/certificates/"][0]; P_OL = ICON["achievements/olympiads/"][0]
 P_STAR = '<path d="M12 3l2.700 5.600 6.100.9-4.400 4.300 1 6.100L12 17l-5.400 2.900 1-6.100L3.200 9.500l6.100-.9z"/>'
-P_USR = '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>'
-P_SAT = '<path d="M4 19V5M4 19h16M8 15l3-4 3 2 5-6"/>'
+
+def _years():
+    out = sorted({o["year"] for o in OLYMP if o["year"]}, reverse=True)
+    return out + ([None] if any(not o["year"] for o in OLYMP) else [])
 
 def hub(i, href):
     import certsearch as CSR
-    d = _data(); y_last = G.YEARS[-1][0]
-    tiles = _tiles([(d["tot"], X["h_cert"][i], P_CERT, "#0b7a8f"), (d["grads"], X["h_grad"][i], P_USR, "#2a7fd1"),
-                    (d["top"], X["h_top"][i], P_STAR, "#a3202c"), (len(OLYMP), X["h_ol"][i], P_OL, "#d97706")])
-    big = lambda k, stats, col: (f'<a class="acbig card" href="{href(k)}" style="--ac:{col}"><span class="acbi">{_svg(ICON[k][0], 30)}</span>'
-                                 f'<div><h2>{NAME[k][i]}</h2><p>{DESC[k][i]}</p><div class="acbs">{stats}</div></div><span class="acgo">{X["open"][i]} →</span></a>')
-    s_ol = f'<span><b>{len(OLYMP)}</b> {X["h_ol"][i]}</span><span><b>{_medals()}</b> {X["h_med"][i]}</span>'
-    s_ce = f'<span><b>{d["tot"]}</b> {X["h_cert"][i]}</span><span><b>{BEST}</b> {X["h_sat"][i]}</span>'
-    hl = [(str(BEST), X["hl_sat"][i], "#2a7fd1"), (str(d["lv"]["A+"]), X["hl_ap"][i], "#a3202c"),
-          (_f(_isorted()[0][6], i), "IELTS — " + IX["best"][i], "#d6452f"), (str(EXAMS[0]), X["hl_ex"][i].format(p=EXAMS[1]), "#0b7a8f")]
-    b0 = next((o for o in OLYMP if o["award"] in ("gold", "silver", "bronze")), None)
-    if b0:
-        hl.insert(0, ("🥉" if b0["award"] == "bronze" else "🥈" if b0["award"] == "silver" else "🥇", f'{AWARD[b0["award"]][0][i]} — {b0["name"][i]}' + (f' ({b0["year"]})' if b0["year"] else ""), AWARD[b0["award"]][1]))
-    hls = "".join(f'<li style="--ac:{c}"><b>{v}</b><span>{t}</span></li>' for v, t, c in hl)
-    return (f'{tabs("achievements/", i, href)}<p class="lead2">{X["lead"][i]}</p>{tiles}'
-            f'<div class="acbigs">{big("achievements/olympiads/", s_ol, "#d97706")}{big("achievements/certificates/", s_ce, "#0b7a8f")}</div>{CSR.block(i, href)}'
-            f'<a class="card satprev satban ofban" href="{href(OF.SUB)}"><div class="sph"><span class="acbi" style="--ac:{OF.ICON[1]}">{_svg(OF.ICON[0], 26)}</span><div><h3>{OF.NAME[i]} · {OF.stats()["n"]}</h3><p>{OF.X["hub"][i]}</p></div><span class="acgo2">→</span></div></a>'
-            f'<h2>{X["hl_h"][i]}</h2><ul class="achl">{hls}</ul>'
-            f'<div class="btns"><a class="btn s" href="{href("graduates/")}">{X["grad_link"][i]} →</a></div>')
+    import news as NW
+    d = _data(); st = NC.stats()
+    def line(big, k, h, p, sub, wide=False):
+        return (f'<li><span class="hb-big{" w" if wide else ""}">{big}</span><div><span class="hb-k">{k}</span><h3>{h}</h3><p class="hb-sm">{p}</p></div>'
+                f'<a class="hb-go" href="{href(sub)}">{NAME[sub][i]} →</a></li>')
+    s1 = max(SAT, key=lambda x: (x["total"], x.get("m", 0))); top = _isorted()[0][6]; I1 = [x for x in _isorted() if x[6] == top]
+    b = st["best"]; nm = lambda row, n: HB.name(row, n, href)
+    rows = [line(s1["total"], SX["best"][i][:1].upper() + SX["best"][i][1:] + " · SAT", nm(s1.get("row"), _nm(s1["name"])), NW.fmt(s1["date"], i), "achievements/sat/"),
+            line(_f(top, i), IX["best"][i][:1].upper() + IX["best"][i][1:] + " · IELTS", ", ".join(nm(x[8] if len(x) > 8 else None, _nm(x[0])) for x in I1),
+                 ", ".join(NW.fmt(x[1], i) for x in I1 if x[1]), "achievements/ielts/"),
+            line(NC._num(b["total"], i), f'{X["n_best"][i]} · {b["level"]}', nm(b.get("row"), b["name"]), NC.SUBJ[b["subj"]][i], NC.SUB)]
+    o = next((o for y in _years() for o in OLYMP if o["year"] == y and o.get("who")), None)
+    if o:
+        rows.append(line(AWARD[o["award"]][0][i], f'{o["year"] or ""}', o["name"][i], o["who"][i], "achievements/olympiads/", True))
+    of = OF.stats(); un = list(dict.fromkeys(x["uni"] for x in OF.ranked()))[:3]
+    rows.append(line(of["n"], OF.PX["offers"][i], ", ".join(un), OF.X["hub"][i].split(" — ")[0].rstrip(" ,.") + ".", OF.SUB))
+    tot = "".join(f"<div><dt>{l}</dt><dd>{v}</dd></div>" for v, l in [
+        (EXAMS[0], X["hl_ex"][i].format(p=EXAMS[1])), (d["grads"], X["h_grad"][i]), (st["top"], X["h_top"][i]), (len(OLYMP), X["h_ol"][i])])
+    find = CSR.block(i, href)
+    return (f'{tabs("achievements/", i, href)}<h2>{X["hl_h"][i]}</h2><ol class="hb-l hb-board">{"".join(rows)}</ol>'
+            f'<div class="{"hb-two" if find else ""}">{find}<div><h2>{X["all_h"][i]}</h2><dl class="hb-tot">{tot}</dl>'
+            f'<p style="margin-top:16px"><a class="hb-go" href="{href("graduates/")}">{X["grad_link"][i]} →</a></p></div></div>')
 
 def olympiads(i, href):
-    keys = list(STAGE); cnt = collections.Counter(o["stage"] for o in OLYMP)
-    tiles = _tiles([(len(OLYMP), X["h_ol"][i], P_OL, "#d97706"), (_medals(), X["h_med"][i], P_STAR, "#b4693a")])
-    ladder = "".join(f'<li class="{"on" if cnt[k] else ""}" style="--w:{58 + n * 10}%"><span>{STAGE[k][i]}</span><b>{cnt[k] or "—"}</b></li>' for n, k in reversed(list(enumerate(keys))))
-    years = []
-    for o in OLYMP:
-        if o["year"] not in years:
-            years.append(o["year"])
-    years.sort(key=lambda y: (y is None, -(int(y[:4]) if y else 0)))
-    chips = f'<button type="button" class="acchip" aria-pressed="true" data-st="all">{X["o_all"][i]}</button>' + "".join(
-        f'<button type="button" class="acchip" aria-pressed="false" data-st="{k}">{STAGE[k][i]}</button>' for k in keys if cnt[k])
     out = ""
-    for y in years:
-        cards = ""
+    for y in _years():
+        li = ""
         for o in [o for o in OLYMP if o["year"] == y]:
-            at, col = AWARD[o["award"]]
-            sj = f'<span class="acsj">{SUBJ[o["subj"]][i]}</span>' if o.get("subj") else ""
-            ex = f'<p>{o["extra"][i]}</p>' if o.get("extra") else ""
-            who = f'<p class="acwho">{o["who"][i]}</p>' if o.get("who") else ""
-            cards += (f'<article class="acol card" data-st="{o["stage"]}" style="--ac:{col}"><span class="acmed">{_svg(P_OL, 26)}</span>'
-                      f'<div><b class="acaw">{at[i]}</b><h3>{o["name"][i]}</h3><div class="acmeta"><span>{STAGE[o["stage"]][i]}</span>{sj}</div>{ex}{who}</div></article>')
-        out += f'<div class="acyr" data-yr><h3 class="acyh">{y or X["o_noyear"][i]}</h3><div class="acols">{cards}</div></div>'
-    tips = "".join(f'<li>{x}</li>' for x in X["o_join"][i])
-    js = ("<script>(function(){var b=document.querySelectorAll('.acchip');b.forEach(function(x){x.addEventListener('click',function(){var s=x.dataset.st;"
-          "b.forEach(function(y){y.setAttribute('aria-pressed',y===x)});document.querySelectorAll('.acol').forEach(function(c){c.hidden=!(s==='all'||c.dataset.st===s)});"
-          "document.querySelectorAll('[data-yr]').forEach(function(g){g.hidden=!g.querySelector('.acol:not([hidden])')})})})})();</script>")
-    return (f'{tabs("achievements/olympiads/", i, href)}{tiles}'
-            f'<div class="acsplit"><div><h2>{X["o_list"][i]}</h2><div class="acchips">{chips}</div>{out}</div>'
-            f'<aside><div class="card acladder"><h3>{X["o_ladder"][i]}</h3><p>{X["o_ladder_p"][i]}</p><ol>{ladder}</ol></div>'
-            f'<div class="card acjoin"><h3>{X["o_join_h"][i]}</h3><ol>{tips}</ol><a class="btn p" href="{href("study/")}">{X["o_timer"][i]}</a></div></aside></div>'
-            f'<p class="note">{X["o_note"][i]}</p>{js}')
+            top = ' hb-top' if o["award"] in ("gold", "silver", "bronze", "p1", "p2", "p3") else ""
+            li += (f'<li><span class="hb-aw{top}">{AWARD[o["award"]][0][i]}</span><div><h3>{o["name"][i]}</h3>'
+                   + (f'<p>{o["who"][i]}</p>' if o.get("who") else "") + (f'<p class="hb-sm">{o["extra"][i]}</p>' if o.get("extra") else "")
+                   + f'</div><span class="hb-st">{STAGE[o["stage"]][i]}' + (f'<br>{SUBJ[o["subj"]][i]}' if o.get("subj") else "") + '</span></li>')
+        out += f'<section class="hb-yr"><h3>{y or X["o_noyear"][i]}</h3><ol class="hb-l hb-ol">{li}</ol></section>'
+    tips = "".join(f"<li>{x}</li>" for x in X["o_join"][i])
+    return (f'{tabs("achievements/olympiads/", i, href)}<p class="hb-say">{DESC["achievements/olympiads/"][i]}</p>{out}'
+            f'<p class="hb-sm">{X["o_note"][i]}</p>'
+            f'<section class="hb-end"><h2>{X["o_join_h"][i]}</h2><ol>{tips}</ol><a class="hb-go" href="{href("study/")}">{X["o_timer"][i]} →</a></section>')
 
 def _nm(n):
     return n if SHOW_NAMES else " ".join(w[0] + "." for w in n.split())
 
-def sat_block(i):
+def _ssorted():
+    return sorted(SAT, key=lambda x: (-x["total"], -x.get("m", 0)))
+
+def sat_block(i, href):
     import news as NW
-    L = sorted(SAT, key=lambda x: (-x["total"], -x.get("m", 0)))
+    L = _ssorted()
     if not L:
         return ""
-    tier = lambda t: "#d4a017" if t >= 1400 else "#2a7fd1" if t >= 1200 else "#0b7a8f" if t >= 1000 else "#7c3aed"
+    at = lambda v: f"left:{(v - 400) / 12:.2f}%"
+    head = (f'<div class="hb-hd"><span>{SX["total"][i]}</span><span>{OF.X["student"][i]}</span><span class="hb-axh"><span style="left:0">400</span>'
+            f'<span style="{at(SAT_AVG)}">{SX["avg"][i].format(a=SAT_AVG)}</span><span style="left:100%">1600</span></span><span>{SX["rw"][i]}</span><span>{SX["math"][i]}</span></div>')
+    li = ""
+    for x in L:
+        t = x["total"] >= 1400
+        sec = lambda c, lab, v, p: (f'<span class="{c}"><span class="hb-ph">{lab}</span><span class="hb-v{" hb-top" if v == 800 else ""}">{v}</span><span class="hb-pc">{SX["pct"][i].format(p=p)}</span></span>')
+        two = sec("hb-s1", SX["rw"][i], x["rw"], x["rwp"]) + sec("", SX["math"][i], x["m"], x["mp"]) if "m" in x else ""
+        row = (f'<div class="hb-r"><span class="hb-num{" hb-top" if t else ""}">{x["total"]}</span><div class="hb-w"><h3>{HB.name(x.get("row"), _nm(x["name"]), href)}</h3>'
+               f'<p class="hb-sm">{NW.fmt(x["date"], i)}</p></div><div class="hb-ax" aria-hidden="true"><i style="{at(SAT_AVG)}"></i><b class="{"t" if t else ""}" style="{at(x["total"])}"></b></div>{two}</div>')
+        det = ""
+        if x.get("dom"):
+            dom = lambda ks: "".join(f'<li><span>{DOMS[k][i]}</span><b>{BANDS[x["dom"][k] - 1]}</b></li>' for k in ks)
+            det = (f'<details><summary>{SX["skills"][i]}</summary><div class="hb-dom"><div><h4>{SX["rw"][i]}</h4><ul>{dom(range(4))}</ul></div>'
+                   f'<div><h4>{SX["math"][i]}</h4><ul>{dom(range(4, 8))}</ul></div></div></details>')
+        li += f'<li>{row}{det}{CDL.slot(x.get("row"))}</li>'
     bm = max(x.get("m", 0) for x in L); o1k = sum(1 for x in L if x["total"] >= 1000)
-    head = _tiles([(len(L), SX["n"][i], P_SAT, "#7c3aed"), (L[0]["total"], SX["best"][i], P_STAR, "#d4a017"),
-                   (bm, SX["bm"][i], '<path d="M5 12h14M12 5v14"/>', "#2a7fd1"), (o1k, SX["o1k"][i], P_USR, "#0b7a8f")])
-    # distribution strip
-    X0 = lambda v: (v - 400) / 1200 * 100
-    lv_last = []; dots = ""
-    for x in sorted(L, key=lambda x: x["total"]):
-        px = X0(x["total"]); lv = next((k for k, v in enumerate(lv_last) if px - v >= 11), len(lv_last))
-        if lv == len(lv_last):
-            lv_last.append(px)
-        lv_last[lv] = px
-        dots += f'<span class="sdot" style="left:{px:.2f}%;--ac:{tier(x["total"])}" title="{_nm(x["name"])}: {x["total"]}"><b style="bottom:{20 + lv * 18}px">{x["total"]}</b><s style="height:{14 + lv * 18}px"></s></span>'
-    axh = 46 + len(lv_last) * 18
-    strip = (f'<div class="card sdist"><h3>{SX["dist"][i]}</h3><div class="saxis" style="height:{axh}px"><i class="savg" style="left:{X0(SAT_AVG):.2f}%"><em>{SX["avg"][i].format(a=SAT_AVG)}</em></i>{dots}</div>'
-             f'<div class="sticks">' + "".join(f'<span style="left:{X0(v):.2f}%">{v}</span>' for v in (400, 800, 1200, 1600)) + '</div></div>')
-    cards = ""
-    for r, x in enumerate(L, 1):
-        col = tier(x["total"]); frac = (x["total"] - 400) / 1200; C = 2 * 3.14159 * 40
-        ring = (f'<svg class="sring" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="40" class="r0"/>'
-                f'<circle cx="50" cy="50" r="40" class="r1" style="stroke:{col}" stroke-dasharray="{C * frac:.1f} {C:.1f}" transform="rotate(-90 50 50)"/></svg>')
-        badges = ""
-        if "pct" in x:
-            topv = 1 if x["pct"].startswith(">") else 100 - int(x["pct"])
-            badges = f'<span class="sbadge" style="--ac:{col}">{SX["top"][i].format(t=topv)}</span>'
-        if x.get("m") == 800:
-            badges += f'<span class="sbadge gold">★ {SX["perfect"][i]}</span>'
-        sec = lambda lab, v, pc, c: (f'<div class="ssec"><div class="ssl"><span>{lab}</span><b>{v}<small>/800</small></b></div>'
-                                      f'<div class="ssb"><i style="width:{(v - 200) / 600 * 100:.1f}%;background:{c}"></i></div><small class="ssp">{SX["pct"][i].format(p=pc)}</small></div>')
-        def dom(k, c):
-            v = x["dom"][k]
-            seg = "".join(f'<i class="{"on" if j < v else ""}"></i>' for j in range(7))
-            return f'<li><span>{DOMS[k][i]}</span><div class="smeter" style="--ac:{c}">{seg}</div><small>{BANDS[v - 1]}</small></li>'
-        rwc, mc = "#7c3aed", "#2a7fd1"
-        if "m" not in x:   # the portal knows only the total
-            cards += (f'<div class="satcard card" style="--ac:{col}"><span class="srank">{r}</span><div class="ilt">'
-                      f'<div class="sgauge">{ring}<div><b>{x["total"]}</b><small>/1600</small></div></div>'
-                      f'<div class="sinfo"><h3>{_nm(x["name"])}</h3><p class="sdate">{SX["date"][i]}: {NW.fmt(x["date"], i)}</p></div></div>{CDL.slot(x.get("row"))}</div>')
-            continue
-        det = (f'<div class="sdet"><h4>{SX["skills"][i]}</h4><div class="sdom"><div><h5 class="icol" style="--ic:{rwc}">{SX["rw"][i]}</h5><ul>{"".join(dom(k, rwc) for k in range(4))}</ul></div>'
-               f'<div><h5 class="icol" style="--ic:{mc}">{SX["math"][i]}</h5><ul>{"".join(dom(k, mc) for k in range(4, 8))}</ul></div></div></div>')
-        cards += (f'<details class="satcard card" style="--ac:{col}"><summary><span class="srank">{r}</span>'
-                  f'<div class="sgauge">{ring}<div><b>{x["total"]}</b><small>/1600</small></div></div>'
-                  f'<div class="sinfo"><h3>{_nm(x["name"])}</h3><p class="sdate">{SX["date"][i]}: {NW.fmt(x["date"], i)}</p><div class="sbadges">{badges}</div>'
-                  f'{sec(SX["rw"][i], x["rw"], x["rwp"], rwc)}{sec(SX["math"][i], x["m"], x["mp"], mc)}<span class="smore">{SX["more"][i]}</span>{CDL.slot(x.get("row"))}</div></summary>{det}</details>')
-    return (f'<section class="satwall"><p>{SX["p"][i]}</p>{head}{strip}{CDL.note(i)}<div class="satgrid">{cards}</div>'
-            f'<p class="note">{SX["note"][i]}</p></section>')
+    return (HB.say([(len(L), SX["n"][i]), (o1k, SX["o1k"][i]), (bm, SX["bm"][i])]) +
+            f'<div class="hb-sat">{head}<ol class="hb-l">{li}</ol></div>{CDL.note(i)}<p class="hb-sm">{SX["note"][i]}</p>')
 
-def sat_preview(i, href):
-    L = sorted(SAT, key=lambda x: (-x["total"], -x.get("m", 0)))[:3]
-    tier = lambda t: "#d4a017" if t >= 1400 else "#2a7fd1" if t >= 1200 else "#0b7a8f" if t >= 1000 else "#7c3aed"
-    rows = "".join(f'<li style="--ac:{tier(x["total"])}"><span class="srank">{r}</span><b>{_nm(x["name"])}</b><em>{x["total"]}</em></li>' for r, x in enumerate(L, 1))
-    return (f'<a class="card satprev" href="{href("achievements/sat/")}"><div class="sph"><span class="acbi" style="--ac:#7c3aed">{_svg(P_SAT, 28)}</span>'
-            f'<div><h2>{SX["prev_h"][i]}</h2><p>{SX["prev_p"][i].format(n=len(SAT), b=BEST)}</p></div></div><ol>{rows}</ol><span class="btn p">{SX["all"][i]} →</span></a>')
+def _top3(h, sub, rows, i, href):
+    li = "".join(f'<li><span class="hb-num">{v}</span><span class="hb-nm">{n}</span></li>' for v, n in rows)
+    return f'<div><h2>{h}</h2><ol class="hb-l hb-t3">{li}</ol><p style="margin-top:14px"><a class="hb-go" href="{href(sub)}">{(SX if "sat" in sub else IX)["all"][i]} →</a></p></div>'
 
 def sat_page(i, href):
-    return f'{tabs("achievements/sat/", i, href)}{sat_block(i)}<div class="btns"><a class="btn s" href="{href("abroad/sat/")}">{SX["prep"][i]} →</a></div>'
+    return f'{tabs("achievements/sat/", i, href)}{sat_block(i, href)}<section class="hb-end"><a class="hb-go" href="{href("abroad/sat/")}">{SX["prep"][i]} →</a></section>'
 
 def sat_banner(i, href):
     return (f'<a class="card satprev satban" href="{href}"><div class="sph"><span class="acbi" style="--ac:#d4a017">{_svg(P_STAR, 26)}</span>'
@@ -441,52 +395,24 @@ def sat_banner(i, href):
 def _f(v, i):
     return f"{v:.1f}" if i == 1 else f"{v:.1f}".replace(".", ",") if i == 3 else f"{v:.1f}"
 
-def _itier(b):
-    return "#d4a017" if b >= 7.5 else "#d6452f" if b >= 7 else "#2a7fd1" if b >= 6.5 else "#0b7a8f" if b >= 6 else "#7c3aed"
-
 def _isorted():
     return sorted(IELTS, key=lambda x: (-x[6], -sum(v or 0 for v in x[2:6]), x[1]))
 
-def ielts_block(i):
+def ielts_block(i, href):
     import news as NW
-    L = _isorted(); best = L[0][6]; c1 = sum(1 for x in L if x[7] == "C1")
-    nines = sum(1 for x in L for v in x[2:6] if v == 9.0)
-    head = _tiles([(len(L), IX["n"][i], ICON["achievements/ielts/"][0], "#d6452f"), (_f(best, i), IX["best"][i], P_STAR, "#d4a017"),
-                   (c1, IX["c1"][i], P_USR, "#7c3aed"), (nines, IX["nine"][i], '<path d="M5 12l5 5L20 7"/>', "#2a7fd1")])
-    # histogram of overall bands
-    bands = [b / 2 for b in range(int(min(x[6] for x in L) * 2), int(max(x[6] for x in L) * 2) + 1)]
-    cnt = collections.Counter(x[6] for x in L); mx = max(cnt.values())
-    hist = "".join(f'<div class="ihb"><span class="ihv">{cnt[b] or ""}</span><i style="height:{max(cnt[b] / mx * 100, 3):.0f}%;background:{_itier(b)}"></i><b>{_f(b, i)}</b></div>' for b in bands)
-    # averages per skill
-    S4 = [x for x in L if x[2]]; av = [sum(x[2 + k] for x in S4) / len(S4) for k in range(4)]; top = max(range(4), key=lambda k: av[k])
-    avg = "".join(f'<div class="iav"><span>{SKILLS[k][i]}</span><div class="iab"><i style="width:{av[k] / 9 * 100:.1f}%;background:{SKILLS[k][4]}"></i></div><b>{_f(round(av[k], 1), i)}</b></div>' for k in range(4))
-    charts = (f'<div class="actwo"><div class="card"><h3>{IX["dist"][i]}</h3><div class="ihist">{hist}</div></div>'
-              f'<div class="card"><h3>{IX["avg_h"][i]}</h3>{avg}<p class="iavp">{IX["avg_p"][i].format(s=SKILLS[top][i])}</p></div></div>')
-    cards = ""; C = 2 * 3.14159 * 40
-    for r, x in enumerate(L, 1):
-        col = _itier(x[6])
-        ring = (f'<svg class="sring" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="40" class="r0"/>'
-                f'<circle cx="50" cy="50" r="40" class="r1" style="stroke:{col}" stroke-dasharray="{C * x[6] / 9:.1f} {C:.1f}" transform="rotate(-90 50 50)"/></svg>')
-        badges = f'<span class="sbadge" style="--ac:{"#7c3aed" if x[7] == "C1" else "#0b7a8f"}">CEFR {x[7]}</span>'
-        for k in range(4):
-            if x[2 + k] == 9.0:
-                badges += f'<span class="sbadge gold">★ {IX["perfect"][i].format(s=SKILLS[k][i])}</span>'
-        rows = "".join(f'<div class="isk"><span>{SKILLS[k][i]}</span><div class="iskb" style="--ac:{SKILLS[k][4]}">' + "".join(f'<i class="{"on" if j < x[2 + k] * 2 else ""}"></i>' for j in range(18)) +
-                       f'</div><b class="icol" style="--ic:{SKILLS[k][4]}">{_f(x[2 + k], i)}</b></div>' for k in range(4) if x[2])
-        cards += (f'<article class="ilcard card" style="--ac:{col}"><span class="srank">{r}</span><div class="ilt">'
-                  f'<div class="sgauge">{ring}<div><b>{_f(x[6], i)}</b><small>/9</small></div></div>'
-                  f'<div class="sinfo"><h3>{_nm(x[0])}</h3><p class="sdate">{SX["date"][i]}: {NW.fmt(x[1], i)}</p><div class="sbadges">{badges}</div></div></div>'
-                  f'<div class="isks">{rows}</div>{CDL.slot(x[8] if len(x) > 8 else None)}</article>')
-    return f'<section class="satwall"><p>{IX["p"][i]}</p>{head}{charts}{CDL.note(i)}<div class="satgrid">{cards}</div><p class="note">{IX["note"][i]}</p></section>'
+    L = _isorted(); c1 = sum(1 for x in L if x[7] == "C1"); nines = sum(1 for x in L for v in x[2:6] if v == 9.0)
+    S4 = [x for x in L if x[2]]; av = [sum(x[2 + k] for x in S4) / len(S4) for k in range(4)]; best = max(range(4), key=lambda k: av[k])
+    cells = lambda V: "".join(f'<span class="hb-s{" hb-s1" if k == 0 else ""}"><span class="hb-ph">{SKILLS[k][i]}</span><span class="hb-v{" hb-top" if v == 9 else ""}">{_f(v, i)}</span></span>' for k, v in enumerate(V))
+    head = f'<div class="hb-hd"><span>{IX["overall"][i]}</span><span>{OF.X["student"][i]}</span>' + "".join(f"<span>{SKILLS[k][i]}</span>" for k in range(4)) + "<span>CEFR</span></div>"
+    li = (f'<li class="hb-avg"><div class="hb-r"><span class="hb-num">{_f(round(sum(x[6] for x in L) / len(L), 1), i)}</span><div class="hb-w"><h3>{IX["mean"][i]}</h3></div>{cells([round(v, 1) for v in av])}<span class="hb-cf"></span></div></li>')
+    for x in L:
+        li += (f'<li><div class="hb-r"><span class="hb-num{" hb-top" if x[7] == "C1" else ""}">{_f(x[6], i)}</span><div class="hb-w"><h3>{HB.name(x[8] if len(x) > 8 else None, _nm(x[0]), href)}</h3>'
+               f'<p class="hb-sm">{NW.fmt(x[1], i) if x[1] else ""}</p></div>{cells(x[2:6]) if x[2] else ""}<span class="hb-cf">{x[7]}</span></div>{CDL.slot(x[8] if len(x) > 8 else None)}</li>')
+    return (HB.say([(len(L), IX["n"][i]), (c1, IX["c1"][i]), (nines, IX["nine"][i].split(" — ")[0])])[:-4] + f' {IX["avg_p"][i].format(s=SKILLS[best][i]).replace(" —", ":") if i != 1 else IX["avg_p"][i].format(s=SKILLS[best][i])}</p>'
+            f'<div class="hb-iel">{head}<ol class="hb-l">{li}</ol></div>{CDL.note(i)}<p class="hb-sm">{IX["note"][i]}</p>')
 
 def ielts_page(i, href):
-    return f'{tabs("achievements/ielts/", i, href)}{ielts_block(i)}<div class="btns"><a class="btn s" href="{href("ielts/")}">{IX["prep"][i]} →</a></div>'
-
-def ielts_preview(i, href):
-    L = _isorted()[:3]
-    rows = "".join(f'<li style="--ac:{_itier(x[6])}"><span class="srank">{r}</span><b>{_nm(x[0])}</b><em>{_f(x[6], i)}</em></li>' for r, x in enumerate(L, 1))
-    return (f'<a class="card satprev ielprev" href="{href("achievements/ielts/")}"><div class="sph"><span class="acbi" style="--ac:#d6452f">{_svg(ICON["achievements/ielts/"][0], 28)}</span>'
-            f'<div><h2>{IX["h"][i]}</h2><p>{IX["prev_p"][i].format(n=len(IELTS), b=_f(_isorted()[0][6], i))}</p></div></div><ol>{rows}</ol><span class="btn p">{IX["all"][i]} →</span></a>')
+    return f'{tabs("achievements/ielts/", i, href)}{ielts_block(i, href)}<section class="hb-end"><a class="hb-go" href="{href("ielts/")}">{IX["prep"][i]} →</a></section>'
 
 def ielts_banner(i, href):
     L = _isorted()
@@ -494,40 +420,31 @@ def ielts_banner(i, href):
             f'<div><h3>{IX["school_h"][i]}</h3><p>{IX["school_p"][i].format(b=_f(L[0][6], i), c=sum(1 for x in L if x[7] == "C1"))}</p></div><span class="acgo2">→</span></div></a>')
 
 def certificates(i, href):
-    d = _data()
-    tiles = _tiles([(d["tot"], X["h_cert"][i], P_CERT, "#0b7a8f"), (d["grads"], X["h_grad"][i], P_USR, "#2a7fd1"),
-                    (d["top"], X["h_top"][i], P_STAR, "#a3202c"), (BEST, X["h_sat"][i], P_SAT, "#7c3aed")])
-    mx = max(n for _, n, _, _ in d["per"]) or 1
-    grow = "".join(f'<div class="acgb"><span class="acgv">{n}</span><i style="height:{max(n / mx * 100, 2):.0f}%"></i><b>{y}</b><small>{X["c_grads"][i].format(a=w, n=t)}</small></div>'
-                   for y, n, w, t in [(y, n, w, dict(G.YEARS)[y]) for y, n, w, _ in d["per"]])
-    subs = sorted(d["bys"].items(), key=lambda kv: -sum(kv[1].values())); m1 = max(sum(c.values()) for _, c in subs)
-    def row(s, c):
-        n = sum(c.values()); order = CEFR_LV if s in ("E", "T") else NAT_LV
-        segs = "".join(f'<i style="width:{c[l] / n * 100:.2f}%;background:{LVCOL[l]}" title="{l}: {c[l]}"></i>' for l in order if c[l])
-        lab = " · ".join(f'{l} {c[l]}' for l in order if c[l])
-        return (f'<li><div class="acsl"><span class="acdot" style="background:{SCOL.get(s, "#0b5f78")}"></span><b>{SUBJN[s][i]}</b><em>{n}</em></div>'
-                f'<div class="acbar" style="width:{max(n / m1 * 100, 8):.1f}%">{segs}</div><small>{lab}</small></li>')
-    srows = "".join(row(s, c) for s, c in subs)
-    def levels(order):
-        m = max(d["lv"][l] for l in order) or 1
-        return "".join(f'<div class="aclv"><span class="aclt" style="--lc:{LVCOL[l]}">{l}</span><div class="aclb"><i style="width:{d["lv"][l] / m * 100:.0f}%;background:{LVCOL[l]}"></i></div><b>{d["lv"][l]}</b></div>' for l in order if d["lv"][l])
-    intl = (f'<div class="acintl"><div><b>{d["ielts"]}</b><span>{X["c_ielts"][i]}</span></div><div><b>{d["sat"]}</b><span>{X["c_satn"][i]}</span></div>'
-            f'<div><b>{BEST}</b><span>{X["c_best"][i]}</span></div></div>')
-    nst = NC.stats()
-    ncb = (f'<a class="card satprev satban ncban" href="{href(NC.SUB)}"><div class="sph"><span class="acbi" style="--ac:#a3202c">{_svg(ICON[NC.SUB][0], 26)}</span>'
-           f'<div><h3>{NC.NAME[i]}: {X["c_nsub"][i].format(n=len({c["subj"] for c in NC.CERTS}))}</h3><p>{NC.X["prof_p"][i].format(s=", ".join(NC.SUBJ[k][i] for k in NC.SUBJ if any(c["subj"] == k for c in NC.CERTS)), n=nst["n"], t=nst["top"])}</p></div><span class="acgo2">→</span></div></a>') if nst else ""
     import certsearch as CSR
-    return (f'{tabs("achievements/certificates/", i, href)}{tiles}{CSR.block(i, href)}{ncb}<div class="prevs">{sat_preview(i, href)}{ielts_preview(i, href)}</div>'
-            f'<div class="card acgrow"><h2>{X["c_grow"][i]}</h2><p>{X["c_grow_p"][i]}</p><div class="acgbars">{grow}</div>'
-            f'<p class="acex"><b>{EXAMS[0]}</b> {X["hl_ex"][i].format(p=EXAMS[1])}</p></div>'
-            f'<h2>{X["c_subj"][i]}</h2><p>{X["c_subj_p"][i]}</p><ul class="acsubj">{srows}</ul>'
-            f'<div class="actwo"><div class="card"><h3>{X["c_lvl"][i]}</h3>{levels(NAT_LV)}</div><div class="card"><h3>{X["c_cefr"][i]}</h3>{levels(CEFR_LV)}</div></div>'
-            f'<div class="card acintlc"><h3>{X["c_intl"][i]}</h3>{intl}<div class="btns"><a class="btn p" href="{href("ielts/")}">IELTS →</a><a class="btn s" href="{href("abroad/sat/")}">SAT →</a></div></div>'
-            f'<p class="note">{X["c_note"][i]}</p>')
+    import certstats as CST
+    d = _data(); nst = NC.stats(); per = [p for p in d["per"] if p[1]]; mx = max(n for _, n, _, _ in per)
+    bar = lambda w, segs: f'<span class="hb-bar" style="width:{max(w, 1):.1f}%" aria-hidden="true">{segs}</span>'
+    grow = "".join(f'<li><span>{y}</span><b>{n}</b>{bar(n / mx * 100, "<i style=flex:1></i>")}<small>{X["c_grads"][i].format(a=w, n=dict(G.YEARS)[y])}</small></li>' for y, n, w, _ in reversed(per))
+    subs = sorted(d["bys"].items(), key=lambda kv: -sum(kv[1].values())); m1 = sum(subs[0][1].values())
+    def row(s, c):
+        n = sum(c.values()); order = [l for l in (CEFR_LV if s in ("E", "T") else NAT_LV) if c[l]]
+        segs = "".join(f'<i style="flex:{c[l]};{HB.col(l)}"></i>' for l in order)
+        return f'<li><span>{SUBJN[s][i]}</span><b>{n}</b>{bar(n / m1 * 100, segs)}<small>{", ".join(f"{l}: {c[l]}" for l in order)}</small></li>'
+    key = "".join(f'<span><i style="{HB.col(l)}"></i>{l}{c}</span>' for l, c in (("A+", ", C1"), ("A", ""), ("B+", ", B2"), ("B", ""), ("C+", ", B1"), ("C", "")))
+    s3 = [(x["total"], HB.name(x.get("row"), _nm(x["name"]), href)) for x in _ssorted()[:3]]
+    i3 = [(_f(x[6], i), HB.name(x[8] if len(x) > 8 else None, _nm(x[0]), href)) for x in _isorted()[:3]]
+    return (f'{tabs("achievements/certificates/", i, href)}'
+            + HB.say([(EXAMS[0], X["hl_ex"][i].format(p=EXAMS[1])), (d["grads"], X["h_grad"][i]), (nst["top"], X["h_top"][i])]) +
+            f'<p><a class="hb-go" href="{href(NC.SUB)}">{NC.X["open"][i]}: {NC.NAME[i].lower()} →</a><br><a class="hb-go" href="{href(CST.SUB)}">{CST.NAME[i]} →</a></p>'
+            f'{CSR.block(i, href)}<div class="hb-two eq">{_top3(SX["prev_h"][i], "achievements/sat/", s3, i, href)}{_top3(IX["h"][i], "achievements/ielts/", i3, i, href)}</div>'
+            f'<h2>{X["c_yr"][i]}</h2><p>{X["c_grow_p"][i]}</p><ul class="hb-bars">{grow}</ul>'
+            f'<h2>{X["c_subj"][i]}</h2><p>{X["c_subj_p"][i]}</p><p class="hb-key">{key}</p><ul class="hb-bars">{"".join(row(s, c) for s, c in subs)}</ul>'
+            f'<p class="hb-sm" style="margin-top:16px">{X["c_note"][i]}</p>'
+            f'<section class="hb-end"><h2>{X["c_prep"][i]}</h2><p><a class="hb-go" href="{href("ielts/")}">IELTS →</a> &nbsp; <a class="hb-go" href="{href("abroad/sat/")}">SAT →</a></p></section>')
 
 SUBJN = {}
 def body(sub, i, href, subjn=None):
     if subjn:
         SUBJN.update(subjn)
-    return {"achievements/": hub, "achievements/olympiads/": olympiads, "achievements/certificates/": certificates, "achievements/sat/": sat_page, "achievements/ielts/": ielts_page,
-            NC.SUB: lambda i, href: NC.page(i, href, tabs), OF.SUB: lambda i, href: OF.page(i, href, tabs), OF.PSUB: lambda i, href: OF.ppage(i, href, tabs)}[sub](i, href)
+    return HB.wrap({"achievements/": hub, "achievements/olympiads/": olympiads, "achievements/certificates/": certificates, "achievements/sat/": sat_page, "achievements/ielts/": ielts_page,
+            NC.SUB: lambda i, href: NC.page(i, href, tabs), OF.SUB: lambda i, href: OF.page(i, href, tabs), OF.PSUB: lambda i, href: OF.ppage(i, href, tabs)}[sub](i, href))

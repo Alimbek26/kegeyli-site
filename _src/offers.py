@@ -6,6 +6,7 @@
 #   prog: programme in 4 languages or None; term: e.g. "2025-fall" or None; grant: amount in USD as stated in the offer, or None
 #   date: "YYYY-MM-DD" / "YYYY-MM" / "YYYY" (when the offer came); news: True if there is a news post
 import html as _html
+import honours as HB
 
 SUB = "achievements/offers/"
 NAME = ("Shet el universitetleri", "Offers from abroad", "Xorijiy universitetlar", "Зарубежные университеты")
@@ -113,6 +114,7 @@ PROGRAMMES = [
 ]
 
 X = dict(
+ uni_h=("Universitet", "University", "Universitet", "Университет"),
  lead=("Oqıwshılarımız qabıl etilgen shet el universitetleri. Oqıwshı basqa jerde oqıwdı tańlasa da, usınıs esapqa alınadı.",
        "Universities abroad that have offered places to our students. An offer counts even if the student chose to study elsewhere.",
        "O‘quvchilarimizga o‘rin taklif qilgan xorijiy universitetlar. O‘quvchi boshqa joyda o‘qishni tanlagan bo‘lsa ham, taklif hisobga olinadi.",
@@ -178,14 +180,16 @@ def _term(t, i):
 def _cls(c, i):
     return f'{X["cls"][i]} {c}' if i == 1 else f'{c} {X["cls"][i]}'
 
+def ranked():
+    """The best-ranked universities first, then the newest offers."""
+    return sorted(sorted(OFFERS, key=lambda o: o["date"], reverse=True), key=lambda o: UNI.get(o["uni"], (0, None))[1] or 9999)
+
 def _rank(uni, i):
     u = UNI.get(uni)
-    if not u: return ""
-    if u[1] is None:
-        return f'<p class="ofqs none">{X["noqs"][i]}</p>'
-    top = ' top' if u[1] <= 100 else ''
-    note = f' <small>({UNI_NOTE[uni][i]})</small>' if uni in UNI_NOTE else ""
-    return f'<p class="ofqs{top}"><b>QS 2025: #{u[2]}</b>{note}</p>'
+    if not u or u[1] is None:
+        return f'<span class="hb-pc">{X["noqs"][i]}</span>'
+    note = f'<span class="hb-pc">{UNI_NOTE[uni][i]}</span>' if uni in UNI_NOTE else ""
+    return f'<span class="hb-ph">QS 2025</span><span class="hb-num{" hb-top" if u[1] <= 100 else ""}">{u[2]}</span>{note}'
 
 def stats():
     return dict(n=len(OFFERS), students=len({o["student"][1] for o in OFFERS}), uni=len({o["uni"] for o in OFFERS}), cty=len({o["country"] for o in OFFERS}),
@@ -193,32 +197,28 @@ def stats():
                 top=len({o["uni"] for o in OFFERS if (UNI.get(o["uni"], (0, None))[1] or 9999) <= 100}))
 
 def page(i, href, tabs):
-    e = _html.escape; st = stats()
-    tiles = "".join(f'<div class="stat"><b>{v}</b><span>{l}</span></div>' for v, l in [
-        (st["n"], X["t_off"][i]), (st["uni"], X["t_uni"][i]), (st["top"], X["t_top"][i]), (st["cty"], X["t_cty"][i]), (f'${st["grant"]:,}', X["t_grant"][i])])
-    cards = []
-    for o in sorted(OFFERS, key=lambda o: o["date"], reverse=True):
-        fl, cn = COUNTRY[o["country"]]
+    e = _html.escape; st = stats(); li = ""
+    for o in ranked():
         rows = []
-        if o.get("prog"): rows.append((X["prog"][i], o["prog"][i]))
-        if o.get("term"): rows.append((X["start"][i], _term(o["term"], i)))
-        if o.get("grant"): rows.append((X["grant"][i], f'<b class="ofgr">${o["grant"]:,}</b>'))
-        if o.get("via"): rows.insert(0, (X["via"][i], o["via"][i]))
-        if o.get("status"): rows.append((X["status"][i], o["status"][i]))
-        if o.get("award"): rows.append((X["grant"][i], f'<b class="ofgr">{o["award"][i]}</b>'))
-        rows.append((X["student"][i], f'{e(o["student"][i])} · {(_cls(o["cls"], i) + " · ") if o.get("cls") else ""}{(X["grad"][i] + " " + o["grad"]) if i == 3 else (o["grad"] + " " + X["grad"][i])}'))
-        dl = "".join(f"<dt>{a}</dt><dd>{b}</dd>" for a, b in rows)
+        if o.get("prog"): rows.append(f'<b>{o["prog"][i]}</b>')
+        if o.get("via"): rows.append(o["via"][i])
+        if o.get("status"): rows.append(o["status"][i])
+        if o.get("award"): rows.append(f'<b class="hb-top">{o["award"][i]}</b>')
+        if o.get("grant"): rows.append(f'<b class="hb-top">{X["grant"][i]}: ${o["grant"]:,}</b>')
+        if o.get("term"): rows.append(f'{X["start"][i]}: {_term(o["term"], i)}')
         site = UNI.get(o["uni"], (None,))[0]
-        sl = f'<a class="oflink ofsite" href="{site}" target="_blank" rel="noopener">{X["site"][i]}: {site.split("//")[1]} ↗</a>' if site else ""
-        nl = sl + (f'<a class="oflink" href="{href("news/")}">{X["news"][i]} →</a>' if o.get("news") else "")
-        nl = f'<div class="oflinks">{nl}</div>'
-        cards.append(f'<article class="card ofcard"><div class="ofhead"><span class="offlag" aria-hidden="true">{fl}</span>'
-                     f'<div><span class="ofok">✓ {X["offered" if o.get("status") else "admitted"][i]} · {_date(o["date"], i)}</span><h3>{e(o["uni"])}</h3><p class="ofloc">{e(o["city"])}, {cn[i]}</p>{_rank(o["uni"], i)}</div></div>'
-                     f'<dl class="ofdl">{dl}</dl>{nl}</article>')
-    return (f'{tabs(SUB, i, href)}<p class="lead2">{X["lead"][i]}</p><div class="stats ofstats">{tiles}</div>'
-            f'<div class="ofgrid">{"".join(cards)}</div>'
-            + f'<div class="card ofcta"><div><h3>{X["cta_h"][i]}</h3><p>{X["cta_p"][i]}</p></div><a class="btn p" href="{href("abroad/")}">{X["cta_b"][i]} →</a></div>'
-            f'<p class="note">{X["qs_src"][i]} {X["note"][i]} <a href="{{UP}}school-profile/">School Profile (PDF) →</a> · <a href="{href("international/")}">{__import__("international").NAME[i]} →</a></p>')
+        uni = f'<a href="{site}" target="_blank" rel="noopener">{e(o["uni"])}</a>' if site else e(o["uni"])
+        who = (_cls(o["cls"], i) + ", " if o.get("cls") else "") + ((X["grad"][i] + " " + o["grad"]) if i == 3 else (o["grad"] + " " + X["grad"][i]))
+        li += (f'<li><div class="hb-q">{_rank(o["uni"], i)}</div><div><h3>{uni}</h3><p class="hb-sm">{e(o["city"])}, {COUNTRY[o["country"]][1][i]}</p></div>'
+               f'<div>{"".join(f"<p>{r}</p>" for r in rows)}</div><div><p><b>{e(o["student"][i])}</b></p><p class="hb-sm">{who}</p>'
+               f'<p class="hb-sm">{X["offered" if o.get("status") else "admitted"][i]}: {_date(o["date"], i)}</p></div></li>')
+    head = f'<div class="hb-hd hb-of-h"><span>{X["rank"][i]}, QS 2025</span><span>{X["uni_h"][i]}</span><span>{X["prog"][i]}</span><span>{X["student"][i]}</span></div>'
+    say = HB.say([(st["n"], X["t_off"][i]), (st["uni"], X["t_uni"][i]), (st["top"], X["t_top"][i]), (f'${st["grant"]:,}', X["t_grant"][i])])
+    return (f'{tabs(SUB, i, href)}<p>{X["lead"][i]}</p>{say}{head}<ol class="hb-l hb-of">{li}</ol>'
+            f'<p class="hb-sm" style="margin-top:16px">{X["qs_src"][i]} {X["note"][i]}</p>'
+            f'<p><a class="hb-go" href="{href("news/")}">{X["news"][i]} →</a><br><a class="hb-go" href="{{UP}}school-profile/">School Profile (PDF) →</a><br>'
+            f'<a class="hb-go" href="{href("international/")}">{__import__("international").NAME[i]} →</a></p>'
+            f'<section class="hb-end"><h2>{X["cta_h"][i]}</h2><p>{X["cta_p"][i]}</p><a class="hb-go" href="{href("abroad/")}">{X["cta_b"][i]} →</a></section>')
 
 
 PX = dict(
@@ -237,19 +237,11 @@ PX = dict(
 )
 
 def ppage(i, href, tabs):
-    e = _html.escape
-    n_st = len({p["student"][1] for p in PROGRAMMES}); n_c = len({p["country"] for p in PROGRAMMES})
-    tiles = "".join(f'<div class="stat"><b>{v}</b><span>{l}</span></div>' for v, l in [
-        (len(PROGRAMMES), PX["t_prog"][i]), (n_st, PX["t_stud"][i]), (n_c, PX["t_cty"][i])])
-    cards = []
+    e = _html.escape; out = ""
     for p in PROGRAMMES:
-        fl, cn = COUNTRY[p["country"]]
-        who = e(p["student"][i]) + (f' · {_cls(p["cls"], i)}' if p.get("cls") else "") + (f' · {(X["grad"][i] + " " + p["grad"]) if i == 3 else (p["grad"] + " " + X["grad"][i])}' if p.get("grad") else "")
-        img = f'<img src="{{UP}}photos/{p["photo"]}" alt="{e(p["name"][i])}" loading="lazy">' if p.get("photo") else ""
-        cards.append(f'<article class="card prcard">{img}<div class="prbody"><span class="offlag sm" aria-hidden="true">{fl}</span>'
-                     f'<h3>{p["name"][i]}</h3><p class="ofloc">{cn[i]}' + (f' · {p["year"]}' if p.get("year") else "") + '</p>'
-                     + (f'<p class="prdesc">{p["note"][i]}</p>' if p.get("note") else "") + f'<dl class="ofdl"><dt>{X["student"][i]}</dt><dd>{who}</dd></dl><p class="prnote">{PX["not_offer"][i]}</p></div></article>')
-    return (f'{tabs(PSUB, i, href)}<p class="lead2">{PX["lead"][i]}</p><div class="stats ofstats prstats">{tiles}</div>'
-            f'<div class="prgrid">{"".join(cards)}</div>'
-            f'<a class="card satprev satban ofban" href="{href(SUB)}"><div class="sph"><span class="acbi" style="--ac:{ICON[1]}"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">{ICON[0]}</svg></span><div><h3>{NAME[i]} · {len(OFFERS)}</h3><p>{PX["offers"][i]}</p></div><span class="acgo2">→</span></div></a>'
-            f'<div class="card ofcta"><div><h3>{PX["tell_h"][i]}</h3><p>{PX["tell_p"][i]}</p></div><a class="btn p" href="{href("abroad/")}">{X["cta_b"][i]} →</a></div>')
+        who = e(p["student"][i]) + (f', {_cls(p["cls"], i)}' if p.get("cls") else "") + (f', {(X["grad"][i] + " " + p["grad"]) if i == 3 else (p["grad"] + " " + X["grad"][i])}' if p.get("grad") else "")
+        img = f'<img src="{{UP}}photos/{p["photo"]}" alt="{e(p["name"][i])}" loading="lazy">' if p.get("photo") else "<span></span>"
+        out += (f'<article class="hb-pr">{img}<div><h2>{p["name"][i]}</h2><p class="hb-sm">{COUNTRY[p["country"]][1][i].replace(" · ", ", ")}{", " + p["year"] if p.get("year") else ""}</p>'
+                + (f'<p>{p["note"][i]}</p>' if p.get("note") else "") + f'<p><b>{who}</b></p></div></article>')
+    return (f'{tabs(PSUB, i, href)}<p>{PX["lead"][i]}</p><p class="hb-sm">{PX["not_offer"][i]} <a class="hb-go" href="{href(SUB)}">{PX["offers"][i]}: {len(OFFERS)} →</a></p>{out}'
+            f'<section class="hb-end"><h2>{PX["tell_h"][i]}</h2><p>{PX["tell_p"][i]}</p><a class="hb-go" href="{href("abroad/")}">{X["cta_b"][i]} →</a></section>')

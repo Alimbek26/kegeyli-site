@@ -40,7 +40,7 @@ function scan(){if(!M)return;document.querySelectorAll('.cdl[data-cn]:empty').fo
 token().then(function(tk){if(!tk)return;return read(tk,0,[]).then(function(a){
   if(!a.length){N.textContent=U.deny;return}
   M={};a.forEach(function(c){if(!c.students)return;var k=key(c.students.full_name,c.subject,c.valid_from);(M[k]=M[k]||[]).push(c)});scan();
-  S.classList.add('ok');S.innerHTML='✅ <span></span>';S.lastChild.textContent=U.ok})}).catch(function(){});
+  S.classList.add('ok');S.innerHTML='<span></span>';S.lastChild.textContent=U.ok})}).catch(function(){});
 document.addEventListener('cdl-scan',scan);
 document.addEventListener('click',function(e){var b=e.target.closest('.cdl .scert-dl');if(!b)return;e.preventDefault();if(b.disabled)return;var sp=b.querySelector('span'),t0=sp.textContent;b.disabled=true;sp.textContent=U.wait;
   token().then(function(tk){if(!tk)throw 0;return fetch(SB+'/functions/v1/files',{method:'POST',headers:{apikey:K,Authorization:'Bearer '+tk,'Content-Type':'application/json'},body:JSON.stringify({action:'cert-download',cert_id:+b.dataset.id,download:true})})})
@@ -64,4 +64,4 @@ def note(i):
     import classpg as KG
     ui = {k: KG.CERT_UI[k][i] for k in ("dl", "wait", "err", "ok", "none")}
     ui["deny"] = UI["deny"][i]
-    return (f'{CSS}<p class="scert-lock cdl-note" id="cdl" data-ui="{html.escape(json.dumps(ui, ensure_ascii=False))}">🔒 <span>{LOCK[i]}</span></p>{JS}')
+    return (f'{CSS}<p class="scert-lock cdl-note" id="cdl" data-ui="{html.escape(json.dumps(ui, ensure_ascii=False))}"><span>{LOCK[i]}</span></p>{JS}')
