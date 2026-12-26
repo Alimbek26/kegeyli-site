@@ -265,6 +265,7 @@ const LD = (() => {
 
   async function openWriter(x, opts) {
     const { onPdf, student, cls, teacherName, teacherJob, outline, apps, describe, check, _spare } = opts;
+    let ready = opts.ready || null;   // a finished text from the letter helper
     const kind = x.kind || 'teacher', isLetter = kind === 'teacher' || kind === 'counselor';
     const [dr, sg, others] = await Promise.all([
       sb.from('uni_letter_drafts').select('*').eq('letter_id', x.id).maybeSingle(),
@@ -274,6 +275,7 @@ const LD = (() => {
     ]);
     if (dr.error && !/does not exist|not found/i.test(dr.error.message || '')) toast(niceError(dr.error), 'err');
     let SIG = sg.data || null;
+    if (ready && dr.data?.body && dr.data.body.trim() !== ready.trim() && !(await ask(t('lh_replace_q'), { danger: false }))) ready = null;
     // _spare: the writer was reopened with the unsaved copy from this device instead of the saved draft
     const D = _spare ? _spare.v : dr.data?.data || {}, body0 = _spare ? _spare.v.body ?? _spare.v.comments : dr.data?.body;
     const myName = teacherName || ME.profile.full_name || '';
@@ -294,7 +296,7 @@ const LD = (() => {
     if (kind === 'teacher' || kind === 'counselor') {
       form = `<label class="lt-lbl">${esc(t('lt_w_to'))}<input id="wTo" value="${esc2(D.to ?? TXT[lang].to)}"></label>
         <label class="lt-lbl">${esc(t('lt_w_re'))}<input id="wRe" value="${esc2(D.re ?? fill(TXT[lang].re, { n: student }))}"></label>
-        <label class="lt-lbl">${esc(t('lt_w_body'))} <small class="muted" id="wCount"></small><textarea id="wBody" rows="16">${esc2(body0 ?? outline ?? '')}</textarea></label>
+        <label class="lt-lbl">${esc(t('lt_w_body'))} <small class="muted" id="wCount"></small><textarea id="wBody" rows="16">${esc2(ready ?? body0 ?? outline ?? '')}</textarea></label>
         <p class="muted small">${esc(t('lt_w_body_tip'))}</p>
         <label class="lt-lbl">${esc(t('lt_w_closing'))}<input id="wClose" value="${esc2(D.closing || TXT[lang].closing)}"></label>${signer}`;
     } else if (kind === 'transcript') {
@@ -391,7 +393,7 @@ const LD = (() => {
     };
     /* ----- nothing gets lost: the draft saves itself, a spare copy stays on this device, closing saves first ----- */
     const snap = () => { const v = values(); delete v.date; return JSON.stringify(v); };
-    let clean = _spare ? null : snap(), asTimer = 0, spTimer = 0, chain = Promise.resolve(), gone = false;
+    let clean = _spare || ready ? null : snap(), asTimer = 0, spTimer = 0, chain = Promise.resolve(), gone = false;
     const dirty = () => !gone && snap() !== clean;
     const mark = (state, at) => { const el = q('#wAuto'); if (!el) return; el.className = 'lt-as' + (state === 'fail' ? ' lt-as-fail' : '');
       el.textContent = state === 'saving' ? t('lt_as_saving') : state === 'saved' ? t('lt_as_saved', { t: hhmm(at || Date.now()) }) : state === 'fail' ? t('lt_as_fail') : ''; };
@@ -434,9 +436,9 @@ const LD = (() => {
         <button type="button" class="btn sm" data-as="back">${esc(t('lt_as_restore'))}</button><button type="button" class="btn ghost sm" data-as="drop">${esc(t('lt_as_drop'))}</button>`;
       q('.lt-langbar').before(bar);
       bar.querySelector('[data-as="drop"]').onclick = () => { spare.drop(x.id); bar.remove(); };
-      bar.querySelector('[data-as="back"]').onclick = () => { finish(); d.close(); openWriter(x, { ...opts, _spare: old }); };
+      bar.querySelector('[data-as="back"]').onclick = () => { finish(); d.close(); openWriter(x, { ...opts, ready: null, _spare: old }); };
     } else if (old && !_spare) spare.drop(x.id);
-    if (_spare) { toast(t('lt_as_restored')); touched(); }
+    if (_spare) { toast(t('lt_as_restored')); touched(); } else if (ready) touched();
 
     const showErr = (m) => { err.textContent = m; err.hidden = !m; };
     q('#wSave').onclick = async (e) => { const b = e.currentTarget; b.disabled = true; clearTimeout(asTimer); try { await save(); toast(t('lt_w_saved')); } catch (er) { spare.set(x.id, values()); mark('fail'); showErr(niceError(er)); } b.disabled = false; };

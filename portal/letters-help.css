@@ -1,0 +1,45 @@
+/* Recommendation letter helper (letters-help.js). Prefix lh-; dialog, steps, tips and buttons come from letters.css. */
+.lh-card { border-color: var(--teal); background: var(--tealbg); margin-bottom: 12px; }
+.lh-card p { margin: 0 0 10px; }
+.lt-dlg-h h2 small { font: 500 14px Inter, system-ui, sans-serif; color: var(--soft); }
+/* the approve button waits at the END of the letter (not sticky as in the other dialogs), so it is met after reading */
+.lh-dlg .lt-dlg-f, .lh-host .lt-dlg-f { position: static; flex-wrap: wrap; box-shadow: none; }
+.lh-dlg .lt-dlg-f .btn, .lh-host .lt-dlg-f .btn { flex: 0 1 auto; }
+.lh-dlg h2, .lh-host .lt-dlg-h h2 { flex-wrap: wrap; } .lt-dlg-h h2 small { white-space: nowrap; }
+.lt-dlg.lh-dlg { padding: 18px 20px 20px; }
+.lh-steps { margin: 12px 0 18px; }
+.lh-lead { font-weight: 600; margin: 0 0 14px; }
+.lh-top { margin: 0 0 14px; } .lh-top h3 { font-size: 20px; } .lh-top p { margin: 4px 0 0; color: var(--soft); }
+.lh-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 14px 20px; margin-bottom: 18px; }
+.lh-row fieldset { border: 0; margin: 0; padding: 0; } .lh-row legend { padding: 0; margin-bottom: 6px; font-weight: 600; font-size: 14px; }
+.lh-row small { display: block; margin-top: 5px; }
+.lh-row .lt-seg { display: flex; flex-wrap: wrap; width: fit-content; max-width: 100%; } .lh-row .lt-seg button { min-height: 40px; }
+.lh-row em, .lh-qs em { font: 600 12px Inter, system-ui, sans-serif; color: var(--red); }
+.lh-qs { list-style: none; counter-reset: q; margin: 0; padding: 0; display: grid; gap: 16px; }
+.lh-qs li { counter-increment: q; }
+.lh-qs label, .lh-more label { display: block; font-weight: 600; margin: 0 0 6px; }
+.lh-qs label::before { content: counter(q) ". "; color: var(--teal); }
+.lh-qs textarea, .lh-more textarea { width: 100%; font: 16px/1.5 Inter, system-ui, sans-serif; resize: vertical; margin: 0; }
+.lh-qs .hit textarea { border-color: var(--gold); box-shadow: 0 0 0 3px var(--goldbg); }
+.lh-hit { margin: 0 0 6px; padding: 8px 10px; border-radius: 10px; background: var(--goldbg); font-size: 14px; }
+.lh-priv { display: flex; gap: 7px; align-items: flex-start; margin: 14px 0; } .lh-priv svg { margin-top: 3px; }
+.lh-dlg .lt-tip p, .lh-host .lt-tip p { margin: 3px 0 6px; } .lh-asks ul { margin: 4px 0 0; padding-left: 18px; }
+.lh-note { background: var(--redbg); } .lh-note svg { color: var(--red); }
+.lh-wait { display: flex; gap: 14px; align-items: center; padding: 40px 16px; justify-content: center; } .lh-wait b, .lh-wait small { display: block; }
+.lh-pairs { border: 1px solid var(--line); border-radius: 14px; overflow: hidden; margin: 0 0 14px; }
+.lh-ph, .lh-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 0 24px; padding: 12px 16px; }
+.lh-pairs.one .lh-ph, .lh-pairs.one .lh-pair { grid-template-columns: 1fr; }
+.lh-ph { background: var(--tealbg); color: var(--teal); font-weight: 600; font-size: 13px; padding-block: 8px; }
+.lh-pair + .lh-pair { border-top: 1px solid var(--line); }
+.lh-pair p { margin: 0; line-height: 1.6; white-space: pre-line; overflow-wrap: anywhere; }
+.lh-en { font-family: "Times New Roman", "Liberation Serif", Georgia, serif; font-size: 16.5px; }
+.lh-more { border: 1px solid var(--line); border-radius: 12px; padding: 0 14px; margin: 0 0 10px; }
+.lh-more > summary { cursor: pointer; font-weight: 600; color: var(--teal); display: flex; align-items: center; gap: 7px; min-height: 44px; }
+.lh-more[open] { padding-bottom: 14px; } .lh-more .btn { margin-top: 8px; }
+.lh-signs { list-style: none; margin: 0 0 14px; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.lh-signs li { display: flex; gap: 7px; align-items: center; background: var(--greenbg); border-radius: 10px; padding: 7px 12px; font-size: 14px; } .lh-signs svg { color: var(--green); }
+.lh-rem { margin: 0 0 14px; padding-left: 20px; color: var(--soft); font-size: 14px; }
+@media (max-width: 640px) {
+  .lh-ph { display: none; } .lh-pair { grid-template-columns: 1fr; gap: 8px; }
+  .lh-pairs:not(.one) .lh-pair p + p { color: var(--soft); font-size: 14.5px; padding-left: 10px; border-left: 2px solid var(--line); }
+}

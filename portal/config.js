@@ -894,6 +894,7 @@ const FEATURES = {
   journal: true,         // copy of the PIIMA journal: grades, NB, topics, gaps (sql/86, journal.html)
   portfolio: true,       // student portfolio with PDF export (sql/93, portfolio.html)
   essay: true,           // essay coach: Claude's feedback on application essays, counsellors + admins (sql/174, student page tab "Essay"). ON since 21 Dec 2026
+  letterHelp: true,      // recommendation letter helper: answers in the teacher's language → English letter, two approvals (sql/209, letters.html). Shows nothing until 209 is run
   milliy: true,          // students of the national programme "Prezident iqtidorli farzandlari" (sql/192, milliy.html; admins only)
   control: true,         // control panel: lights for website, backup, storage, server, jobs, Telegram, journal (sql/150, control.html; admins only)
   certUpload: true,      // students send in certificates, administrators approve them (sql/205, profile.html#certificates → approvals.html)

@@ -707,16 +707,20 @@ function bindSide(d, x) {
   on('copy', async (b) => { const ta = box.querySelector('[data-outline]'); try { await navigator.clipboard.writeText(ta.value); } catch { ta.select(); document.execCommand('copy'); } b.innerHTML = `${icon('check', 14)} ${esc(t('lt_copied'))}`; });
   const ol = box.querySelector('.lt-outline');
   if (ol) ol.addEventListener('toggle', () => { const ta = ol.querySelector('[data-outline]'); if (ol.open && !ta.value) ta.value = outlineText(x, d._ctx); });
-  box.querySelectorAll('[data-a="write"]').forEach(b => b.onclick = () => {
+  // ready: a letter from the helper (letters-help.js) that both have approved
+  const openW = (b, ready) => {
     const panel = b.closest('.lt-panel'), drop = panel.querySelector('[data-drop]'), stage = drop.nextElementSibling;
     const me = TEACH[ME.user.id] || {};
     LD.openWriter(x, { student: sName(x.student_id), cls: d._ctx?.class || sClass(x.student_id), apps: d._ctx?.apps,
       teacherName: me.full_name || ME.profile.full_name, teacherJob: me.job_title || (me.subject ? me.subject + ' teacher' : ''),
-      outline: outlineBody(x, d._ctx),
+      outline: outlineBody(x, d._ctx), ready,
       describe: (lid) => { const l = LETTERS.find(z => z.id === lid); return l && ['teacher', 'counselor'].includes(kindOf(l)) ? `${sName(l.student_id)} · ${l.universities || t('lt_kind_' + kindOf(l))}` : null; },
       check: checkCtx(x),
       onPdf: (file) => { if (panel.tagName === 'DETAILS') panel.open = true; startStamp(d, x, file, drop, stage, { checked: true }); } });
-  });
+  };
+  box.querySelectorAll('[data-a="write"]').forEach(b => b.onclick = () => openW(b));
+  const wBtn = box.querySelector('[data-a="write"]');
+  if (typeof LHP !== 'undefined' && wBtn && OPEN_ST.includes(x.status) && !x.revoked_at) LHP.mount(box, x, { student: sName(x.student_id), cls: sClass(x.student_id), write: (text) => openW(wBtn, text) });
   box.querySelectorAll('[data-drop]').forEach(drop => {
     const input = drop.querySelector('[data-file]'), stage = drop.nextElementSibling;
     input.onchange = () => { const f = input.files[0]; input.value = ''; if (f) startStamp(d, x, f, drop, stage); };

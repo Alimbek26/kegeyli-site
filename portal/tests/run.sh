@@ -99,7 +99,7 @@ for i in 1 2; do $P -d kq_test -f "$SQL/80-tests-english-term2.sql" >/dev/null |
 $P -d kq_test -c "create table if not exists public.telegram_links (profile_id uuid primary key, chat_id bigint not null unique, username text, linked_at timestamptz not null default now())" >/dev/null
 for i in 1 2; do $P -d kq_test -f "$SQL/82-absence.sql" >/dev/null || { echo "FAILED in 82-absence.sql (run $i)"; exit 1; }; done
 echo "SQL files: all ran (06+ twice) without errors"
-for f in "$HERE"/rls/*.sql; do case "$(basename "$f")" in 45-letters*|51-letters*|53-*|54-*|56-*|57-*|58-*|62-*|63-*|93-*|94-*|95-*|96-*|100-*|101-*|102-*|103-*|104-*|105-*|106-*|109-*|147-*|149-*|179-*|180-*|181-*|182-*|186-*|187-*|190-*) continue;; esac; $P -d kq_test -At -f "$f" 2>&1 | grep -E "PASS|FAIL|ERROR" | sed "s/^.*\(PASS\|FAIL\|ERROR\)/\1/"; done
+for f in "$HERE"/rls/*.sql; do case "$(basename "$f")" in 45-letters*|51-letters*|53-*|54-*|56-*|57-*|58-*|62-*|63-*|93-*|94-*|95-*|96-*|100-*|101-*|102-*|103-*|104-*|105-*|106-*|109-*|147-*|149-*|179-*|180-*|181-*|182-*|186-*|187-*|190-*|209-*) continue;; esac; $P -d kq_test -At -f "$f" 2>&1 | grep -E "PASS|FAIL|ERROR" | sed "s/^.*\(PASS\|FAIL\|ERROR\)/\1/"; done
 # 93 (student portfolio) needs 06, 42, 64, the notifications table and hand-made tables (stand-ins below): on its own copy
 $P -d postgres -c "drop database if exists kq_port" -c "create database kq_port template kq_test" >/dev/null
 $P -d kq_port -c "create table if not exists public.files (id uuid primary key default gen_random_uuid(), visibility text not null, key text not null, name text not null, mime text not null, size bigint, purpose text not null, status text not null, owner_id uuid not null, created_at timestamptz not null default now())" \
@@ -302,5 +302,11 @@ $P -d kq_par -At -f "$HERE/rls/156-control-history.sql" 2>&1 | grep -E "PASS|FAI
 # 202 (automatic website posts) needs 153
 for i in 1 2; do $P -d kq_par -f "$SQL/202-auto-posts.sql" >/dev/null || { echo "FAILED in 202-auto-posts.sql (run $i)"; exit 1; }; done
 $P -d kq_par -At -f "$HERE/rls/202-auto-posts.sql" 2>&1 | grep -E "PASS|FAIL|ERROR" | sed "s/^.*\(PASS\|FAIL\|ERROR\)/\1/"
+# 209 (recommendation letter helper) needs 45, 51, 64 and 174; the run tables of 175 and 178 are stand-ins: only their cost is read
+$P -d postgres -c "drop database if exists kq_lh" -c "create database kq_lh template kq_letters" >/dev/null
+$P -d kq_lh -f "$SQL/174-essay-coach.sql" >/dev/null
+$P -d kq_lh -c "create table if not exists public.um_runs (cost numeric, created_at timestamptz default now())" -c "create table if not exists public.rd_runs (cost numeric, created_at timestamptz default now())" >/dev/null
+for i in 1 2; do $P -d kq_lh -f "$SQL/209-letter-helper.sql" >/dev/null || { echo "FAILED in 209-letter-helper.sql (run $i)"; exit 1; }; done
+$P -d kq_lh -At -f "$HERE/rls/209-letter-helper.sql" 2>&1 | grep -E "PASS|FAIL|ERROR" | sed "s/^.*\(PASS\|FAIL\|ERROR\)/\1/"
 # Pages: 4 languages, phone and desktop width, admin and teacher (needs Playwright + Chrome)
 python3 "$HERE/ui/check_pages.py" /tmp/kq-shots

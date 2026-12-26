@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="kaa"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Recommendation letter helper preview</title>
+<meta name="claude:search" content="Working preview of a recommendation letter helper for a school portal. A teacher answers six questions in Karakalpak, Uzbek or Russian, Claude drafts an English letter with a translation beside it, the teacher approves it and then a counsellor checks the English. Uses an invented student.">
+<style>
+/*CSS*/
+.pv{background:#084a5e;color:#fff}.pv>div{max-width:1040px;margin:0 auto;padding:14px 16px;display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center}
+.pv p{margin:0;flex:1 1 260px;font-size:14px;line-height:1.4}.pv b{font-size:15px}
+.pv .lt-seg{border-color:transparent}.pv .lt-seg button{min-height:44px;color:var(--ink)}.pv .lt-seg button.on{background:var(--gold);color:#13232b}
+.pv-main{max-width:1040px;margin:0 auto;padding:18px 16px 60px}.lh-host{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;box-shadow:var(--shadow);scroll-margin-top:12px}
+.pv-ex{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}.lh-host .btn,.pv-ex .btn{min-height:44px}
+</style></head><body>
+<div class="pv"><div><p><b id="pvT"></b><br><span id="pvP"></span></p>
+<div class="lt-seg" id="pvRole"></div><div class="lt-seg" id="pvLang"></div></div></div>
+<main class="pv-main"><div class="pv-ex" id="pvEx"></div><div class="lh-host" id="host"></div></main>
+<script>
+const LANG_NAMES = { kaa: 'Qaraqalpaqsha', en: 'English', uz: 'O‘zbekcha', ru: 'Русский' };
+let LANG = 'kaa';
+try { const s = localStorage.getItem('lh-pv-lang'); if (LANG_NAMES[s]) LANG = s; } catch (e) { /* no storage */ }
+const TR = /*TR*/;
+function t(k, v) { const e = TR[k]; let s = e ? (e[LANG] ?? e.en) : k; if (v) for (const x in v) s = s.split('{' + x + '}').join(v[x]); return s; }
+/*CORE*/
+/*PROMPT*/
+/*LHP*/
+</script>
+<script>
+{
+  const X = { id: 1, kind: 'teacher' }, WHO = { name: 'SINAQOVA AYGÚL', cls: '11-A', grade: 11, subject: 'Fizika' };
+  const W = {   // words of the preview frame itself
+    title: ['Sınaw nusqası', 'Preview', 'Sinov nusxasi', 'Предпросмотр'],
+    text: ['Oqıwshı oylap tabılǵan. Bul jerde jazılǵan nárse portalǵa túspeydi.', 'The student is invented. Nothing here reaches the portal.', 'O‘quvchi o‘ylab topilgan. Bu yerdagi hech narsa portalga tushmaydi.', 'Ученик вымышленный. Ничего отсюда не попадает на портал.'],
+    teacher: ['Muǵallim', 'Teacher', 'O‘qituvchi', 'Учитель'], counsel: ['Másláhátshi', 'Counsellor', 'Maslahatchi', 'Консультант'],
+    ex: ['Úlgi juwaplar', 'Example answers', 'Namuna javoblar', 'Пример ответов'], done: ['Úlgi xat', 'Example letter', 'Namuna xat', 'Пример письма'], empty: ['Bosınan baslaw', 'Start empty', 'Bo‘shdan boshlash', 'Начать с пустого'],
+    noai: ['Bul jerde Claude xat jaza almadı. «Úlgi xat» túymesin basıń.', 'Claude could not write here. Press “Example letter” instead.', 'Bu yerda Claude xat yoza olmadi. «Namuna xat» tugmasini bosing.', 'Здесь Claude не смог написать письмо. Нажмите «Пример письма».'],
+    write: ['Portalda bul jerde mektep blankı ashıladı: PDF, nomer hám QR kod.', 'In the portal this opens the school letterhead with PDF, number and QR code.', 'Portalda bu yerda maktab blanki ochiladi: PDF, raqam va QR kod.', 'На портале здесь откроется бланк школы: PDF, номер и QR-код.']
+  }, w = (k) => W[k][Object.keys(LANG_NAMES).indexOf(LANG)];
+  const ANSWERS = { pron: 'she', known: 'Bul oqıwshını 3 jıldan beri, 9-klasstan baslap fizikadan oqıtaman.',
+    best: 'Tájiriybe ótkeriwge júdá sheber. Nátiyje kútkendey shıqpasa, qátesin ózi izlep tabadı.',
+    story: 'Ótken jılı mayatnik penen tájiriybe ótkerdik. Aygúldiń nátiyjesi kitaptaǵıdan basqasha shıqtı. Basqalar kitaptaǵı sandı kóshirip jazdı, al ol sabaqtan keyin qalıp, jipti qayta ólshedi. Jiptiń túyini esapqa alınbaǵan eken. Erteńine klassqa sebebin túsindirip berdi.',
+    peers: 'Klasstaǵı 24 oqıwshınıń ishinde fizikadan eń kúshli úsh oqıwshınıń biri.',
+    people: 'Klasslaslarına járdem beredi, biraq tayın juwaptı aytpaydı, sorawlar berip ózine taptıradı.',
+    growth: '9-klassta taqta aldında sóylewge uyalatuǵın edi. Házir klass aldında erkin túsindiredi.' };
+  const LETTER = `I have taught Aygúl Sinaqova physics for three years, since she was in grade 9.
+
+What she does best is experimental work. When a result does not come out as she expected, she looks for the mistake herself until she finds it. Last year my class did an experiment with a pendulum, and Aygúl's result was different from the one in the textbook. Other students copied the number from the book. Aygúl stayed after the lesson and measured the string again. She found that the knot in the string had not been counted. The next day she explained the reason to the class.
+
+Aygúl is one of the three strongest physics students in her class of 24.
+
+She helps her classmates, but she does not give them the answer. She asks them questions until they find it themselves. In grade 9 she was too shy to speak at the board. Now she explains her work to the class with ease.
+
+I recommend Aygúl for university study, and especially for a place where she can work with experiments.`;
+  const BACK = `Men Aygúl Sinaqovanı úsh jıldan beri, 9-klasstan baslap fizikadan oqıtaman.
+
+Onıń eń kúshli tárepi – tájiriybe ótkeriw. Nátiyje kútkendey shıqpasa, qátesin tapqansha ózi izleydi. Ótken jılı klasımız mayatnik penen tájiriybe ótkerdi, Aygúldiń nátiyjesi sabaqlıqtaǵıdan basqasha shıqtı. Basqa oqıwshılar kitaptaǵı sandı kóshirip jazdı. Aygúl sabaqtan keyin qalıp, jipti qayta ólshedi. Ol jiptiń túyini esapqa alınbaǵanın taptı. Erteńine klassqa sebebin túsindirip berdi.
+
+Aygúl 24 oqıwshısı bar klasında fizikadan eń kúshli úsh oqıwshınıń biri.
+
+Ol klasslaslarına járdem beredi, biraq juwabın aytıp bermeydi. Olar ózi tapqansha sorawlar beredi. 9-klassta ol taqta aldında sóylewge uyalatuǵın edi. Házir óz jumısın klassqa erkin túsindiredi.
+
+Men Aygúldi universitette oqıwǵa, ásirese tájiriybeler menen isley alatuǵın orınǵa usınaman.`;
+  const blank = () => ({ lang: null, answers: {}, body: null, back: null, asks: [], rev: 0, back_rev: null, teacher_rev: null, counsel_rev: null, note: null });
+  const withAnswers = () => ({ ...blank(), lang: 'kaa', answers: { ...ANSWERS } });
+  let DB = withAnswers(), role = 'teacher', ctl = null;
+  const now = () => new Date().toISOString(), copy = (o) => JSON.parse(JSON.stringify(o));
+  const view = () => copy({ role: role === 'teacher' ? 'author' : 'checker', checker: role !== 'teacher', open: true, ...DB, fresh: !!DB.body && DB.back_rev === DB.rev,
+    teacher_ok: !!DB.body && DB.teacher_rev === DB.rev, counsel_ok: !!DB.body && DB.teacher_rev === DB.rev && DB.counsel_rev === DB.rev, counsel_by: null });
+  LHP.use({
+    get: async () => view(),
+    save: async (id, a, l) => { if (DB.lang !== l) DB.back_rev = null; DB.answers = copy(a); DB.lang = l; return view(); },
+    edit: async (id, rev, b) => { if (b.trim().length < 200) throw new Error('bad length'); if (b.trim() !== DB.body) { DB.body = b.trim(); DB.rev++; } return view(); },
+    teacherOk: async () => { DB.teacher_rev = DB.rev; DB.teacher_at = now(); DB.note = null; return view(); },
+    check: async (id, rev, ok, note) => { if (ok) { DB.counsel_rev = DB.rev; DB.counsel_at = now(); } else { DB.teacher_rev = null; DB.note = note; } return view(); },
+    run: async (id, mode, wish) => {
+      const sample = await (window.claude?.use ? window.claude.use('sample') : null);
+      const n = nameParts(WHO.name);
+      let c = null;
+      try {
+        if (!sample) throw new Error('none');
+        const r = await sample(letterSystem(mode, DB.lang) + '\n\n' + letterText({ mode, answers: DB.answers, grade: WHO.grade, subject: WHO.subject, body: DB.body, wish }, n.parts), { cache: false });
+        c = cleanLetter(r.text, mode);
+      } catch (e) { console.warn(e); }
+      if (!c) { setTimeout(() => toast(w('noai'), 'err'), 50); throw new Error('ai'); }
+      if (mode === 'back') { DB.back = showName(c.back, n); DB.back_rev = DB.rev; return; }
+      DB.asks = c.asks.map((a) => ({ ...a, text: showName(a.text, n) }));
+      if (c.letter) { DB.body = showName(c.letter, n); DB.back = showName(c.back, n); DB.rev++; DB.back_rev = DB.rev; }
+    }
+  });
+  const $ = (i) => document.getElementById(i);
+  const seg = (el, items, cur, pick) => { el.innerHTML = items.map(([k, l]) => `<button type="button" data-k="${k}" class="${k === cur ? 'on' : ''}" aria-pressed="${k === cur}">${esc(l)}</button>`).join(''); el.onclick = (e) => { const b = e.target.closest('button'); if (b) pick(b.dataset.k); }; };
+  async function show() {
+    document.documentElement.lang = LANG; $('pvT').textContent = w('title'); $('pvP').textContent = w('text');
+    seg($('pvRole'), [['teacher', w('teacher')], ['counsel', w('counsel')]], role, (k) => { role = k; show(); });
+    seg($('pvLang'), [['kaa', 'QQ'], ['uz', 'UZ'], ['ru', 'RU'], ['en', 'EN']], LANG, (k) => { LANG = k; try { localStorage.setItem('lh-pv-lang', k); } catch (e) { /* no storage */ } show(); });
+    $('pvEx').innerHTML = [['ex', 'user'], ['done', 'file'], ['empty', 'x']].map(([k, i]) => `<button type="button" class="btn ghost sm" data-k="${k}">${icon(i, 14)} ${esc(w(k))}</button>`).join('');
+    // a fresh element each time, so that listeners and timers of the last drawing end with it
+    const h = $('host').cloneNode(false); $('host').replaceWith(h);
+    ctl = await LHP.open(X, { host: h, student: 'Sinaqova Aygúl · 11-A', cls: WHO.cls, write: () => toast(w('write')) });
+  }
+  $('pvEx').onclick = (e) => { const k = e.target.closest('button')?.dataset.k; if (!k) return; role = 'teacher';
+    DB = k === 'empty' ? blank() : withAnswers(); if (k === 'done') Object.assign(DB, { body: LETTER, back: BACK, rev: 1, back_rev: 1 }); show(); };
+  const hot = window.claude?.hot;
+  hot?.snapshot?.(() => ({ DB, role }));
+  const start = (d) => { if (d?.DB) { DB = d.DB; role = d.role; } show(); };
+  hot?.ready ? hot.ready(start) : start(hot?.data);
+}
+</script></body></html>

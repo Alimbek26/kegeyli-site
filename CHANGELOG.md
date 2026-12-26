@@ -2,6 +2,13 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-26 (54): Recommendation letter helper (SQL 209, new function `letter-helper`)
+- In "Recommendation letters" a teacher can press "Óz tilimde jazıw" and answer six questions in Karakalpak, Uzbek or Russian. Claude writes the English letter from those answers only, with a translation beside every paragraph. If there is no real story in the answers, it asks for one and writes nothing.
+- The teacher reads the translation and approves first; then a counsellor checks the English or returns it with a reason. Any change of the text asks for both approvals again. Then the letter opens on the school letterhead (PDF, number, QR code as before).
+- The student sees nothing of it. The student's name is not sent to Claude. It uses the monthly money limit of the essay coach, at most 15 runs per teacher per day.
+- To switch on: run `portal/sql/209-letter-helper.sql`, deploy the function `letter-helper`. Until then nothing new is shown.
+- **How to check**: as a teacher open a request sent to you, press "Óz tilimde jazıw", answer, read, approve; as a counsellor open the same letter.
+
 ## 2026-12-26 (53): Contact details and admission dates of the website are changed in the portal (SQL 208, function `assistant`)
 - New portal page "Baylanıs hám qabıllaw" (`siteinfo.html`, administrators only) with two parts:
   - Contact details: phone, e-mail, Telegram, address in 4 languages, the point on the map, office hours, the Agency's helpline, the mailbox of the website's forms.

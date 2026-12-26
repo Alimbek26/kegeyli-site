@@ -144,6 +144,9 @@ This repository is big (650+ files), so read the map before searching files. It 
   optional PDFs; CSV read as UTF-8 text), `bundle` (issued documents of a student → one PDF with contents page; R2 files
   fetched through signedUrl), `ics` (deadlines). Documents in en/uz/ru: `TXT`/`SUBJ` in letters-docs.js, `lang` kept in the draft.
   Student page card: student.js `SLET` (labels `sp_lt_*` in students-i18n.js, styles `sp-lt-` in records.css).
+  Letter helper (26 Dec 2026, `portal/sql/209-letter-helper.sql`, needs 45, 51, 64, 174, 175, 178; replaces `ec_month_spent()` of 178: re-run 209 after 174/175/178): `portal/letters-help.js` (`LHP`, loaded BEFORE letters.js; labels `lh_*`, styles `lh-`; switch `FEATURES.letterHelp`, shows nothing until 209 is run).
+  Teacher answers six questions in kaa/uz/ru → Edge Function `letter-helper` (Verify JWT OFF, own check: `lh_begin` as the user → name replaced by STUDENT → Claude → `lh_finish`) → English + translation per paragraph. Approvals belong to a version (`rev`): the TEACHER first (nobody can approve for them), then a counsellor (`ec_can`); any change of the text asks for both again. Never let the letter say what the answers do not.
+  Preview without the portal: `portal/tests/tools/letter_helper_preview.py out.html`. Tests `tests/rls/209-letter-helper.sql`, `letter_helper_test.mjs`, `check_letters_help.py`.
   Mistake check (Dec 2026, no SQL): `portal/letters-check.js` (`LMC`, loaded BEFORE letters-docs.js; labels `lt_mc_*`, styles `lt-mc-`):
   `LMC.check()` is plain JS (no page, tested in Node) and runs in `openWriter` before the PDF of a teacher/counsellor letter;
   red = a student or university from the writer's other letters (`checkCtx` in letters.js), amber = the rest. It never blocks.
