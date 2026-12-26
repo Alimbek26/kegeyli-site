@@ -10,7 +10,7 @@ const TYPES = ['formal', 'walk', 'peer'];
 const STEPS = ['done', 'partly', 'not_yet', 'open'];
 const MAX_PHOTOS = 6;
 let ME = null, ADMIN = false, OBSERVER = false;
-let TEACHERS = [], OBS = [], STAFF = [], MYSLUGS = [], NAMES = {}, SELF = {}, PLAN = [];
+let TEACHERS = [], GONE = [], OBS = [], STAFF = [], MYSLUGS = [], NAMES = {}, SELF = {}, PLAN = [];
 let F = null;                                    // the form being filled (new or edit)
 const FL = { t: '', o: '', type: '', q: '', p: 'all', g: '' };   // log + overview filters
 let RO = null;                                   // trend chart observer
@@ -33,7 +33,7 @@ const lvOf = (v) => (!isNum(v) ? 0 : v < 1.75 ? 1 : v < 2.5 ? 2 : v < 3.25 ? 3 :
 const chip = (v) => { const l = lvOf(v); return l ? `<span class="ob-chip ob-c${l}">${f1(v)} · ${esc(t('ob_lv' + l))}</span>` : '<span class="ob-chip ob-c0">—</span>'; };
 const stepChip = (s) => `<span class="ob-step ob-step-${esc(s || 'open')}">${esc(t('ob_st_' + (s || 'open')))}</span>`;
 const tch = (slug) => TEACHERS.find(x => x.slug === slug);
-const tName = (slug) => nameCase(tch(slug)?.full_name || slug);
+const tName = (slug) => nameCase((tch(slug) || GONE.find(x => x.slug === slug))?.full_name || slug);   // old visits keep the name of a teacher who left (sql/211)
 const nameOf = (id) => NAMES[id]?.full_name || '—';
 const canEdit = (o) => OBSERVER && !o._queued && (ADMIN || o.observer_id === ME.user.id);
 const mine = (o) => MYSLUGS.includes(o.teacher_slug);
@@ -94,7 +94,7 @@ async function load() {
     fetchAll(() => sb.from('obs_self').select('*')),
     OBSERVER ? fetchAll(() => sb.from('obs_plan').select('*').order('planned_on')) : Promise.resolve({ data: [] })
   ]);
-  TEACHERS = a.data || []; OBS = b.data || []; STAFF = c.data || []; PLAN = e.data || [];
+  TEACHERS = (a.data || []).filter(x => x.kind !== 'left'); GONE = (a.data || []).filter(x => x.kind === 'left'); OBS = b.data || []; STAFF = c.data || []; PLAN = e.data || [];
   SELF = {}; (d.data || []).forEach(x => { SELF[x.observation_id] = x; });
   OBS = OBS.concat(await Q.pending());   // observations saved offline show at once, marked "waiting to send"
   const need = [...new Set(OBS.map(x => x.observer_id).concat(STAFF.map(x => x.profile_id), PLAN.map(x => x.observer_id)))].filter(i => i && !NAMES[i]);

@@ -2,6 +2,19 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-26 (55): Teachers and staff of the website are managed in the portal (SQL 211)
+- New portal page "Muǵallimler hám xızmetkerler" (`sitestaff.html`, administrators only) with four tabs: teachers, leadership and staff, class teachers, people who left.
+- A person has a name (Latin and Cyrillic), photo, subject or position, category, education, training, birthday, contacts and achievements, in up to 4 languages. Only Karakalpak is required. Beside the form you see how the page will look; before saving, the page shows what was and what will be.
+- The photo is placed with a finger or the mouse: one cut for the person's page, one round cut for the lists.
+- One change reaches every page: lists, personal pages, classes, timetable, footer, contact page, birthdays, counselling pages, clubs, and the teacher list of the portal. It takes about 5 minutes; if GitHub does not answer, the nightly build after 00:05 does it.
+- "Mektepten ketti": the page and photo leave the website, the old address leads to the list, the class gets another class teacher and the portal account can be closed. Journals, certificates, seminars and older news stay. Nothing is deleted, the person can be brought back.
+- A new director or counsellor is shown everywhere by position, so nobody has to change the code.
+- With the people of today the website looks the same as before.
+- If neither the portal nor the copy on the website (`portal/data/site-staff.json`) can be read, the build stops and the website stays as it is.
+- Not changed by itself: who teaches which lesson (timetable), older news, the printed booklet.
+- To switch on: run `portal/sql/211-site-staff.sql`.
+- **How to check**: portal, "Muǵallimler hám xızmetkerler", open your own page, change the phone or Telegram, press "Saytqa jiberiw". When it says that the website shows exactly this, open your page on kegeyliqm.uz. Put it back through "Ózgerisler tariyxı". Tests: `portal/tests/ui/check_sitestaff.py`, `check_sitestaff_site.py`, `portal/tests/unit/staff_lists_test.js`, `portal/tests/rls/211-site-staff.sql`.
+
 ## 2026-12-26 (54): Recommendation letter helper (SQL 209, new function `letter-helper`)
 - In "Recommendation letters" a teacher can press "Óz tilimde jazıw" and answer six questions in Karakalpak, Uzbek or Russian. Claude writes the English letter from those answers only, with a translation beside every paragraph. If there is no real story in the answers, it asks for one and writes nothing.
 - The teacher reads the translation and approves first; then a counsellor checks the English or returns it with a reason. Any change of the text asks for both approvals again. Then the letter opens on the school letterhead (PDF, number, QR code as before).

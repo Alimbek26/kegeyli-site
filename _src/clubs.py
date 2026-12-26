@@ -289,7 +289,8 @@ def _parts(c, i, up, href):
         facts.append((T["members"][i], str(len(c["members"]))))
     fx = ("<dl class=\"clfacts\">" + "".join(f"<div><dt>{a}</dt><dd>{b}</dd></div>" for a, b in facts) + "</dl>") if facts else ""
     lead = ""
-    if c.get("leader"):
+    here = {__import__("tprofile").slug(x[0]) for x in __import__("teachers").TEACHERS}   # a teacher who left the school is not shown any more
+    if c.get("leader") and c["leader"][1] in here:
         nm, sl, rl = c["leader"]
         lead = (f'<a class="cllead" href="{href("teachers/" + sl + "/")}"><img src="{up}photos/teachers/{sl}-s.jpg" alt="" width="56" height="56" loading="lazy">'
                 f'<span><small>{T["leader"][i]}</small><b>{nm}</b><em>{rl[i]}</em></span><i aria-hidden="true">→</i></a>')
@@ -399,7 +400,7 @@ def club_body(sub, i, up, href):
         for k, col, nm in c["groups"]:
             info = gi.get(k, {})
             det = ""
-            if info.get("teacher"):
+            if info.get("teacher") and info["teacher"][1] in here:
                 tn, ts = info["teacher"]
                 det += f'<a class="clgt" href="{href("teachers/" + ts + "/")}"><img src="{up}photos/teachers/{ts}-s.jpg" alt="" width="36" height="36" loading="lazy">{tn}</a>'
             if info.get("when"):

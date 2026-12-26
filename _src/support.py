@@ -76,6 +76,8 @@ HOW = [
 
 def body(i, up, href, ctx):
     svg = lambda p: f'<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{p}</svg>'
+    _w = __import__("lprofile").who("adviser", i)
+    _cn = T["counselor"][i] if _w and _w["key"] == "Alimbek Jumamuratov" else f'{_w["name"]}, {T["counselor"][i].split(", ", 1)[1]}' if _w else __import__("counseling").NAME[i]
     ways = "".join(f'<div class="card spway" style="--sc:{c}"><span class="spic">{svg(p)}</span><h3>{t[i]}</h3><p>{d[i]}</p></div>' for p, c, t, d in WAYS)
     get = "".join(f"<li>{g[i]}</li>" for g in GET)
     how = "".join(f'<li><b>{n + 1}</b><span>{h[i]}</span></li>' for n, h in enumerate(HOW))
@@ -84,6 +86,6 @@ def body(i, up, href, ctx):
             f'<div class="sptwo"><div class="card"><h2>{T["get_h"][i]}</h2><ul class="spget">{get}</ul></div>'
             f'<div class="card"><h2>{T["how_h"][i]}</h2><ol class="sphow">{how}</ol></div></div>'
             f'<p class="note">{T["note"][i]}</p>'
-            f'<div class="card ofcta spcta"><div><h3>{T["contact_h"][i]}</h3><p><b>{T["counselor"][i]}</b></p>'
+            f'<div class="card ofcta spcta"><div><h3>{T["contact_h"][i]}</h3><p><b>{_cn}</b></p>'
             f'<p class="btns"><a class="btn p" href="tel:{ctx["PHONE"]}">{ctx["PHONE_TXT"]}</a><a class="btn s" href="mailto:{ctx["EMAIL"]}">{ctx["EMAIL"]}</a><a class="btn s" href="{ctx["TG"]}" rel="noopener">Telegram</a></p></div></div>'
             f'<p class="btns"><a class="btn s" href="{href("partners/")}">{T["partners"][i]} →</a><a class="btn s" href="{up}school-profile/">{T["profile"][i]} →</a></p>')

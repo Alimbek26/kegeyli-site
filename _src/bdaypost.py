@@ -44,6 +44,9 @@ JOB = {  # subject -> "… teacher" in 4 languages (small first letter: it stand
  "cqt": ("shaqırıwǵa shekemgi baslanǵısh tayarlıq muǵallimi", "pre-conscription training teacher", "chaqiruvga qadar boshlang‘ich tayyorgarlik o‘qituvchisi", "учитель допризывной подготовки"),
  "tarb": ("tárbiya páni muǵallimi", "character education teacher", "tarbiya fani o‘qituvchisi", "учитель предмета «Воспитание»"),
 }
+def job_of(sub):   # a subject typed in the portal (sitestaff.html): its name with the same word
+    from teachers import SUBJECTS
+    v = SUBJECTS[sub]; return JOB.get(sub) or (f"{v['kaa'].lower()} muǵallimi", f"{v['en']} teacher", f"{v['uz'].lower()} o‘qituvchisi", f"учитель предмета «{v['ru']}»")
 CAT = {"high": ("joqarı kategoriyalı ", "highest-category ", "oliy toifali ", " высшей категории"),
        "first": ("birinshi kategoriyalı ", "first-category ", "birinchi toifali ", " первой категории"),
        "second": ("ekinshi kategoriyalı ", "second-category ", "ikkinchi toifali ", " второй категории"),
@@ -129,7 +132,7 @@ def names(j):
 def text(j, i, day):
     cy, sub, cat = TEACHERS[j]
     n = " ".join(names(j)[i]); p = PROFILES[j]
-    job = JOB[sub][i] + CAT[cat][i] if i == 3 else CAT[cat][i] + JOB[sub][i]
+    job = job_of(sub)[i] + CAT[cat][i] if i == 3 else CAT[cat][i] + job_of(sub)[i]
     facts = []
     if p["edu"]:
         facts.append((F_EDU[i], ", ".join(f"{UNI[u][i]} ({y})" for y, u, _ in p["edu"])))
@@ -219,7 +222,7 @@ def picture(j, day, small=None):
     y += 23
     for t in (first, sur):
         d.text((120, y), t, font=font("Bold", 50), fill="#ffffff", anchor="ls"); y += 58
-    job = JOB[TEACHERS[j][1]][0]; job = job[0].upper() + job[1:]; dd = BD.fmt((day.month, day.day), "kaa")
+    job = job_of(TEACHERS[j][1])[0]; job = job[0].upper() + job[1:]; dd = BD.fmt((day.month, day.day), "kaa")
     f = font("Regular", 33); one = f"{job} · {dd}"
     lines = [one]
     if d.textlength(one, font=f) > 640:
@@ -270,7 +273,7 @@ def write_panel(news, sub):
     """Data for the control panel tab: every teacher, the text and picture of the next post, the automatic posts made so far. No birth years."""
     b = today(); ppl = []; base = os.path.join(ROOT, "portal", "data")
     for j, t in enumerate(TEACHERS):
-        s = TP.slug(t[0]); bd = BD.BDAY.get(t[0]); p = {"s": s, "n": " ".join(names(j)[0]), "j": list(JOB[t[1]]), "ph": 0, "md": None}
+        s = TP.slug(t[0]); bd = BD.BDAY.get(t[0]); p = {"s": s, "n": " ".join(names(j)[0]), "j": list(job_of(t[1])), "ph": 0, "md": None}
         p["ph"] = int(os.path.exists(os.path.join(ROOT, "photos", "teachers", s + "-s.jpg")))
         if bd:
             try:

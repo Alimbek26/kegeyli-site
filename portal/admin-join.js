@@ -30,7 +30,7 @@ const AJN = (() => {
       sb.from('academic_years').select('id, is_current').eq('is_current', true),
       sb.from('classes').select('id, year_id, name, grade, letter').order('grade').order('letter'),
       fetchAll(() => sb.from('students').select('id, full_name, current_class_id, profile_id, status').eq('status', 'studying').order('id')),
-      sb.from('teachers').select('slug, full_name, subject, position, kind, head_classes, profile_id').order('full_name'),
+      sb.from('teachers').select('slug, full_name, subject, position, kind, head_classes, profile_id').neq('kind', 'left').order('full_name'),
       fetchAll(() => sb.from('profiles').select('id, full_name, role, class_name').in('role', ['student', 'teacher', 'admin']).order('id')),
       sb.rpc('reg_get_code')
     ]);

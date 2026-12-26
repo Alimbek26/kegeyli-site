@@ -121,3 +121,9 @@ def latin_raw(name):
             r += v.capitalize() if ch.isupper() and v else v
         out.append(r)
     return " ".join(out)
+LEAD_SHOWN = {}   # Latin name of LEADERS -> (Latin, Cyrillic) as corrected in the portal (stafflive.leaders)
+def lead_shown(la, cy, lang):
+    return LEAD_SHOWN.get(la, (la, cy))[lang == "ru"]
+
+import stafflive as _STF, sys as _sys   # people added, changed or gone in the portal (portal/sitestaff.html, sql/211)
+_STF.teachers(_sys.modules[__name__])

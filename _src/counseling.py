@@ -179,12 +179,19 @@ def body(i, up, href, ctx, tools):
     btns = (f'<a class="btn p" href="{tg}" rel="noopener">{_svg(_I["tg"], 18)}Telegram</a>'
             f'<a class="btn s" href="mailto:{ctx["EMAIL"]}">{_svg(_I["mail"], 18)}{ctx["EMAIL"]}</a>'
             f'<a class="btn s" href="tel:{ctx["PHONE"]}">{ctx["PHONE_TXT"]}</a>')
+    _w = __import__("lprofile").who("adviser", i); own = _w and _w["key"] == T["name"][0]   # the words and certificates below are this counsellor's
     hero = (f'<div class="cshero"><figure class="csph"><img src="{up}photos/leaders/alimbek-jumamuratov-p.jpg" alt="{T["name"][i]}" width="720" height="960" loading="eager"></figure>'
             f'<div class="cstx"><span class="cseb">{_svg(ICON[0], 16)}{T["eyebrow"][i]}</span><h2>{T["name"][i]}</h2><p class="csrole">{T["role"][i]}</p>'
             f'<a class="csthe" href="{up}photos/gallery/events/the-counsellor-2025-26-alimbek.jpg" target="_blank" rel="noopener"><b>THE</b><span>Accredited Counsellor<small>2025–26 · Times Higher Education</small></span></a>'
             f'<a class="csthe bc" href="{up}photos/gallery/events/british-council-counsellor-2026.jpg" target="_blank" rel="noopener"><b>BC</b><span>Certified UK Counsellor<small>2026–2028 · British Council</small></span></a>'
             f'<blockquote class="csq">{T["mission"][i]}</blockquote><p class="btns">{btns}</p>'
             f'<a class="cslink" href="{href(ctx["PROFILE"])}">{T["profile_p"][i]} →</a></div></div>')
+    if not own:   # another counsellor, or nobody yet
+        nm = _w["name"] if _w else NAME[i]
+        fig = f'<figure class="csph"><img src="{up}{_w["photo"][:-6]}-p.jpg" alt="{nm}" width="720" height="960" loading="eager"></figure>' if _w and _w["photo"] else ""
+        hero = (f'<div class="cshero"{"" if fig else " style='grid-template-columns:1fr'"}>{fig}<div class="cstx"><span class="cseb">{_svg(ICON[0], 16)}{T["eyebrow"][i]}</span><h2>{nm}</h2>'
+                + (f'<p class="csrole">{__import__("teachers").ROLES["adviser"][("kaa", "en", "uz", "ru")[i]]}</p>' if _w else "") + f'<blockquote class="csq">{T["mission"][i]}</blockquote><p class="btns">{btns}</p>'
+                + (f'<a class="cslink" href="{href(_w["sub"])}">{T["profile_p"][i]} →</a>' if _w else "") + '</div></div>')
     tiles = [(f'{s["pct"]}%', T["r_uni"][i].format(g=s["tot_g"], y=s["yrs"]), href("graduates/")),
              (str(s["inst"]), T["r_inst"][i], href("graduates/")),
              (str(s["off"]), T["r_off"][i].format(u=s["unis"]), href("achievements/offers/")),

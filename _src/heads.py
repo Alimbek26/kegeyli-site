@@ -4,7 +4,11 @@ HEADS = [("5-A", "Aynazarov Qurbanazar"), ("5-B", "Begalieva"), ("6-A", "Qarliba
          ("7-A", "Qutlimuratov"), ("7-B", "Erejepov"), ("7-C", "Qudaybergenov"), ("8-A", "Orazalieva"), ("8-B", "Oserbaeva"),
          ("9-A", "Salieva"), ("9-B", "Shukirillaev"), ("9-C", "Joldasbaev"), ("10-A", "Nazbergenova"), ("10-B", "Davirxanov"),
          ("10-C", "Elmuratova"), ("11-A", "Tajimuratova"), ("11-B", "Sarsenbaev")]
+import stafflive as _STF, sys as _sys
+_STF.heads(_sys.modules[__name__])   # as chosen in the portal (portal/sitestaff.html or Admin): class -> Cyrillic name
 def _find(key):
+    if _STF.ON:
+        return next(t for t in TEACHERS if t[0] == key)
     m = [t for t in TEACHERS if latin_raw(t[0]).startswith(key)]
     assert len(m) == 1, (key, m)
     return m[0]

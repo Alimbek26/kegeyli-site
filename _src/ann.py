@@ -45,7 +45,7 @@ def _seminars():
             ns = []
             for w in sm["who"]:
                 if w.startswith("lead:"):
-                    la = w[5:]; ns.append(next((cy if lg == "ru" else l) for l, cy, r in LEADERS if l == la))
+                    ns.append(SM.person(w, lg, lambda k: k, lambda j: "", lambda n: "")[0])
                 else:
                     ns.append(shown(w, lg))
             return ", ".join(ns)

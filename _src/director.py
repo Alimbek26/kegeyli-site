@@ -74,6 +74,7 @@ def _wrap(key, i, html):
         return html
     return f'<div class="lpsample"><span class="lpstag">{T["sample"][i]}</span>{html}</div>'
 
+WHO = "Feruza Nizamatdinova"   # whose message, career and course these are
 def sections(i, href, ctx):
     word = _wrap("word", i, f'<blockquote class="card lpword"><span class="lpq">{_svg(I_Q, 30)}</span><h3>{T["word_h"][i]}</h3><p>{WORD[i]}</p><cite>— {ctx["name"]}</cite></blockquote>')
     car = "".join(f'<li><span>{y}</span><p>{t[i]}</p></li>' for y, t in CAREER)

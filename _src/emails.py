@@ -47,3 +47,6 @@ EMAIL = {
  "Зарипбаев Ажиняз": "ajiniyaz0698@gmail.com",
  "Кеунимжаев Абдуғаний": "abduganiykeunimjayev@gmail.com",
 }
+
+import stafflive as _STF, sys as _sys   # people added, changed or gone in the portal (portal/sitestaff.html, sql/211)
+_STF.emails(_sys.modules[__name__])
