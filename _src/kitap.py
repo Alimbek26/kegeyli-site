@@ -4,7 +4,7 @@
 # (`combine_tessdata -c kaa.traineddata`): browsers stop at the exact (float) ones with "missing function DotProduct". New language files: replace the two .gz files;
 # VER changes by itself, so visitors get the new ones. Never commit scans or corrected lines: they may be protected by copyright.
 # Scans never leave the visitor's device. The only thing that can be sent (staff accounts, after a question) = corrected lines → kt_send, portal/sql/206-kitap-lines.sql.
-# The numbers in T["acc"] were measured on three pages of one book (26 Dec 2026): measure again before changing them.
+# The numbers in INFO were measured on 11 pages of four Cyrillic books the model had not seen (26 Dec 2026): measure again before changing them.
 import hashlib, html as _html, json, os
 
 L = lambda a, b, c, d: (a, b, c, d)
@@ -32,22 +32,24 @@ P = {
  "shelf": L("Usı qurılmadaǵı kitaplarıńız", "Your books on this device", "Shu qurilmadagi kitoblaringiz", "Ваши книги на этом устройстве"),
  "back": L("Kitaplar", "Books", "Kitoblar", "Книги"), "save": L("Saqlaw", "Save", "Saqlash", "Сохранить"),
  "next": L("Keyingi gúmanlı sóz", "Next doubtful word", "Keyingi shubhali so‘z", "К сомнительному слову"),
+ "copy": L("Nusqa alıw", "Copy page", "Nusxa olish", "Копировать"),
  "tt": L("Tekst", "Text", "Matn", "Текст"), "tp": L("Bet", "Page", "Bet", "Страница"),
  "name": L("Kitaptıń atı", "Book title", "Kitob nomi", "Название книги"), "zi": L("Úlkeytiw", "Larger", "Kattalashtirish", "Крупнее"), "zo": L("Kishireytiw", "Smaller", "Kichraytirish", "Мельче"),
  "one": L("Súwrette 1 bet", "1 page in this photo", "Suratda 1 bet", "На снимке 1 страница"), "two": L("Súwrette 2 bet", "2 pages in this photo", "Suratda 2 bet", "На снимке 2 страницы"),
  "many": L("Súwrette neshe bet bar", "How many pages this photo shows", "Suratda nechta bet bor", "Сколько страниц на снимке"),
  "no": L("Biykarlaw", "Cancel", "Bekor qilish", "Отмена"),
 }
-KINDS = [("docx", L("Word hújjeti", "Word document", "Word hujjati", "Документ Word"), L("Dúzetiw hám basıp shıǵarıw ushın", "For editing and printing", "Tahrirlash va chop etish uchun", "Для правки и печати")),
+KINDS = [("copy", L("Barlıq teksttiń nusqasın alıw", "Copy all the text", "Butun matndan nusxa olish", "Скопировать весь текст"), L("Word, Telegram yamasa basqa jerge qoyıw ushın", "To paste into Word, Telegram or anywhere else", "Word, Telegram yoki boshqa joyga qo‘yish uchun", "Чтобы вставить в Word, Telegram или куда угодно")),
+         ("docx", L("Word hújjeti", "Word document", "Word hujjati", "Документ Word"), L("Dúzetiw hám basıp shıǵarıw ushın", "For editing and printing", "Tahrirlash va chop etish uchun", "Для правки и печати")),
          ("txt", L("Tekst faylı", "Text file", "Matn fayli", "Текстовый файл"), L("Tek sózler", "Only the words", "Faqat so‘zlar", "Только слова")),
          ("pdf", L("Izlew múmkin bolǵan PDF", "Searchable PDF", "Qidiriladigan PDF", "PDF с поиском"), L("Tekstin izlewge hám kóshiriwge boladı", "The scan, with text you can search and copy", "Matnini qidirish va nusxalash mumkin", "Скан, текст которого можно искать и копировать")),
          ("share", L("Kitapqa járdem beriw", "Help Kitap read better", "Kitapga yordam berish", "Помочь Kitap читать лучше"), L("Tekserilgen betlerdegi qatarlardı jiberiw, xızmetkerler ushın", "Send lines from checked pages, for school staff", "Tekshirilgan betlardagi qatorlarni yuborish, xodimlar uchun", "Отправить строки с проверенных страниц, для сотрудников"))]
 INFO = [
  (L("Qanshelli durıs oqıydı", "How well it reads", "Qanchalik to‘g‘ri o‘qiydi", "Насколько точно читает"),
-  L("«Кеўил қусым» kitabınıń úsh betinde 361 sózden 25 i qáte oqıldı. Ásirese қ, ң, ҳ háriplerin tekseriń. Qızıl sızıq gúmanlı sózlerdi kórsetedi, biraq qátelerdiń shama menen yarımın ǵana tabadı.",
-    "On three pages of one book, 25 of 361 words were wrong. Check қ, ң and ҳ most of all. The red line marks doubtful words, but it finds only about half of the mistakes.",
-    "Bitta kitobning uch betida 361 so‘zdan 25 tasi xato o‘qildi. Ayniqsa қ, ң, ҳ harflarini tekshiring. Qizil chiziq shubhali so‘zlarni ko‘rsatadi, lekin xatolarning taxminan yarminigina topadi.",
-    "На трёх страницах одной книги неверно прочитано 25 слов из 361. Прежде всего проверяйте қ, ң, ҳ. Красная линия отмечает сомнительные слова, но находит лишь около половины ошибок.")),
+  L("Jańa kitaplarda 100 sózden shama menen 1 i, eski kitaplarda 9 ına shekem qáte oqıladı (kirill jazıwı). Ásirese қ, ң, ҳ háriplerin tekseriń. Qızıl sızıq gúmanlı sózlerdi kórsetedi, biraq qátelerdiń bárin tappaydı.",
+    "In newer books about 1 word in 100 is wrong, in old ones up to 9 (Cyrillic). Check қ, ң and ҳ most of all. The red line marks doubtful words, but it does not find every mistake.",
+    "Yangi kitoblarda 100 so‘zdan taxminan 1 tasi, eski kitoblarda 9 tagacha xato o‘qiladi (kirill yozuvi). Ayniqsa қ, ң, ҳ harflarini tekshiring. Qizil chiziq shubhali so‘zlarni ko‘rsatadi, lekin xatolarning hammasini topmaydi.",
+    "В новых книгах неверно прочитывается примерно 1 слово из 100, в старых до 9 (кириллица). Прежде всего проверяйте қ, ң, ҳ. Красная линия отмечает сомнительные слова, но находит не все ошибки.")),
  (L("Jaqsı skan qalay alınadı", "How to get a good scan", "Yaxshi skan qanday olinadi", "Как получить хороший скан"),
   L("Kitaptı tegis qoyıń, jarıq bir tegis tússin, telefondı qozǵaltpań. Bulanıq betti dúzetkennen góre qayta túsiriw tezirek.",
     "Lay the book flat, use even light and keep the phone still. For a blurry page, taking the picture again is quicker than correcting it.",
@@ -72,7 +74,14 @@ T = {
  "load": L("Oqıw quralı júklenbekte (birinshi ret, shama menen 5 MB)", "Getting the reading tool (first time only, about 5 MB)", "O‘qish vositasi yuklanmoqda (faqat birinchi marta, taxminan 5 MB)", "Загружаю модуль распознавания (только в первый раз, около 5 МБ)"),
  "cutting": L("Skan ashılmaqta: {a} / {b}", "Opening scan {a} of {b}", "Skan ochilmoqda: {a} / {b}", "Открываю скан {a} из {b}"), "reading": L("{b} betten {a} oqıldı", "Read {a} of {b} pages", "{b} betdan {a} tasi o‘qildi", "Прочитано {a} из {b} страниц"),
  "wait": L("Bul bet ele oqılmadı. Tekst ózi payda boladı.", "This page hasn’t been read yet. The text will appear here by itself.", "Bu bet hali o‘qilmadi. Matn o‘zi paydo bo‘ladi.", "Эта страница ещё не прочитана. Текст появится здесь сам."),
+ "pause": L("Toqtatıw", "Pause", "To‘xtatish", "Пауза"), "resume": L("Dawam etiw", "Resume", "Davom etish", "Продолжить"),
+ "paused": L("Toqtatıldı: {b} betten {a} oqıldı", "Paused: read {a} of {b} pages", "To‘xtatildi: {b} betdan {a} tasi o‘qildi", "Пауза: прочитано {a} из {b}"),
+ "pwait": L("Oqıw toqtatılǵan. Dawam etiw ushın joqarıdaǵı «Dawam etiw» túymesin basıń.", "Reading is paused. Press Resume at the top to go on.", "O‘qish to‘xtatilgan. Davom ettirish uchun yuqoridagi «Davom etish» tugmasini bosing.", "Чтение на паузе. Чтобы продолжить, нажмите «Продолжить» вверху."),
  "blank": L("Bul bette tekst tabılmadı.", "No text was found on this page.", "Bu betda matn topilmadi.", "На этой странице текст не найден."),
+ "cppage": L("{n}-bettiń teksti nusqalandı. Endi kerekli jerge qoyıń.", "Page {n} is copied. Now paste it where you need it.", "{n}-bet matni nusxalandi. Endi kerakli joyga qo‘ying.", "Страница {n} скопирована. Теперь вставьте текст куда нужно."),
+ "cpall": L("Kitaptıń barlıq teksti nusqalandı. Endi kerekli jerge qoyıń.", "The whole text is copied. Now paste it where you need it.", "Kitobning butun matni nusxalandi. Endi kerakli joyga qo‘ying.", "Весь текст скопирован. Теперь вставьте его куда нужно."),
+ "cprest": L("Oqılǵan betler nusqalandı. Ele oqılmaǵan betler: {n}.", "The pages read so far are copied. Not read yet: {n}.", "O‘qilgan betlar nusxalandi. Hali o‘qilmagan betlar: {n}.", "Прочитанные страницы скопированы. Ещё не прочитано: {n}."),
+ "cpnone": L("Nusqalaytuǵın tekst joq.", "There is no text to copy yet.", "Nusxalaydigan matn yo‘q.", "Пока нечего копировать."), "cperr": L("Nusqa alınbadı. Tekstti fayl etip saqlań.", "Copying didn’t work here. Save the text as a file instead.", "Nusxa olinmadi. Matnni fayl qilib saqlang.", "Скопировать не удалось. Сохраните текст файлом."),
  "ln": L("{n}-qatar", "Line {n}", "{n}-qator", "Строка {n}"),
  "left": L("Bul bette {n} gúmanlı sóz bar", "Doubtful words on this page: {n}", "Bu betda {n} ta shubhali so‘z bor", "Сомнительных слов на странице: {n}"), "left0": L("Bul bette gúmanlı sóz joq", "No doubtful words on this page", "Bu betda shubhali so‘z yo‘q", "На странице нет сомнительных слов"),
  "blur": L("Bul bettiń kóp jeri anıq emes. Qayta skanerlew dúzetkennen tezirek.", "Most of this page is unclear. Scanning it again is quicker than correcting it.", "Bu betning ko‘p joyi aniq emas. Qayta skanerlash tuzatishdan tezroq.", "Большая часть страницы неразборчива. Её быстрее отсканировать заново, чем править."),
@@ -105,11 +114,11 @@ def body(i, up, sb, portal):
             f'<fieldset class="kt-leaf r" id="ktLangs"><legend>{t("which")}</legend>{langs}</fieldset></div>'
             f'<section id="ktShelf" class="kt-shelf" hidden><h2>{t("shelf")}</h2><ul id="ktBooks"></ul></section><div class="kt-info">{info}</div>'
             f'<p class="kt-models">{e(MODELS[i])} <a href="/files/kitap/kaa.traineddata.gz" download>kaa.traineddata ({e(MN[0][i])})</a>, <a href="/files/kitap/kaa_cyrl.traineddata.gz" download>kaa_cyrl.traineddata ({e(MN[1][i])})</a></p>'
-            f'<div id="ktRead" class="kt-read" role="dialog" aria-modal="true" aria-label="Kitap" hidden><div class="kt-bar"><button type="button" id="ktBack" class="kt-back"><span aria-hidden="true">‹</span> {t("back")}</button><input id="ktTitle" aria-label="{t("name")}" spellcheck="false" maxlength="120"><div id="ktProg" aria-live="off"></div><select id="ktRelang" aria-label="{t("which")}">{opts}</select>'
+            f'<div id="ktRead" class="kt-read" role="dialog" aria-modal="true" aria-label="Kitap" hidden><div class="kt-bar"><button type="button" id="ktBack" class="kt-back"><span aria-hidden="true">‹</span> {t("back")}</button><input id="ktTitle" aria-label="{t("name")}" spellcheck="false" maxlength="120"><div id="ktProg" aria-live="off"></div><button type="button" id="ktPause" class="kt-pause" hidden></button><select id="ktRelang" aria-label="{t("which")}">{opts}</select>'
             f'<div class="kt-menu"><button type="button" class="kt-btn w" id="ktSave" aria-expanded="false" aria-controls="ktKinds">{t("save")}</button><div id="ktKinds" hidden>{kinds}</div></div></div>'
             f'<div id="ktStrip" class="kt-strip"></div><div class="kt-tabs"><button type="button" id="ktTabT" aria-pressed="true">{t("tt")}</button><button type="button" id="ktTabP" aria-pressed="false">{t("tp")}</button></div>'
             f'<div class="kt-mid"><div id="ktScan" class="kt-scan"><div id="ktSheet" class="kt-sheet"><img id="ktPic" alt=""><div id="ktHl" class="kt-hl" hidden></div></div></div><select id="ktTwo" class="kt-two" aria-label="{t("many")}" hidden><option value="1">{t("one")}</option><option value="2">{t("two")}</option></select><div class="kt-zoom"><button type="button" id="ktZo" aria-label="{t("zo")}">−</button><button type="button" id="ktZi" aria-label="{t("zi")}">+</button></div></div>'
-            f'<div class="kt-text"><div id="ktLines" class="kt-lines"></div><div class="kt-foot"><p id="ktLeft"></p><button type="button" class="kt-btn quiet" id="ktNext">{t("next")}</button><button type="button" class="kt-btn" id="ktCheck"></button></div></div></div>'
+            f'<div class="kt-text"><div id="ktLines" class="kt-lines"></div><div class="kt-foot"><p id="ktLeft"></p><button type="button" class="kt-btn quiet" id="ktCopy">{t("copy")}</button><button type="button" class="kt-btn quiet" id="ktNext">{t("next")}</button><button type="button" class="kt-btn" id="ktCheck"></button></div></div></div>'
             f'<div id="ktToast" class="kt-toast" role="status" hidden></div><dialog id="ktAsk" class="kt-ask"><h2></h2><p></p><label><input type="checkbox" id="ktTick"><span></span></label><div><button type="button" class="kt-btn quiet" id="ktNo">{t("no")}</button><button type="button" class="kt-btn" id="ktYes"></button></div></dialog></div>'
             f'<script id="kt-data" type="application/json">{data}</script><script src="/files/kitap/app.js?v={VER}" defer></script>')
 
@@ -151,6 +160,7 @@ CSS = """<style>
 .kt-bar :focus-visible{outline:2px solid #fff;outline-offset:1px}
 #ktTitle{flex:1;min-width:60px;font:700 18px var(--kt-serif);background:none;border:0;color:#fff;padding:7px 8px;border-radius:4px;text-overflow:ellipsis}#ktTitle:focus,#ktTitle:hover{background:#ffffff1c}
 #ktProg{display:flex;align-items:center;gap:10px;font-size:15px;font-variant-numeric:tabular-nums}.kt-meter{width:100px;height:5px;background:#ffffff40;flex:none}.kt-meter i{display:block;height:100%;background:#fff}
+.kt-read .kt-pause{color:#fff;border:1px solid #ffffff80;border-radius:4px;padding:7px 12px;white-space:nowrap;min-height:40px}.kt-read .kt-pause:hover{background:#ffffff24}
 .kt-bar select{font:inherit;color:#fff;background:none;border:0;padding:9px 4px;border-radius:4px;max-width:200px}.kt-bar select option{color:#13232b;background:#fff}
 .kt-read .kt-btn.w{background:#fff;color:var(--kt-deep)}.kt-read .kt-btn.w:hover{background:#e6f2f5}
 .kt-menu{position:relative}#ktKinds{position:absolute;right:0;top:calc(100% + 8px);width:min(340px,92vw);background:var(--card);color:var(--ink);border-radius:4px;box-shadow:0 10px 34px #0007;padding:6px;z-index:5}
@@ -172,10 +182,10 @@ CSS = """<style>
 .kt-empty{font:17px/1.5 Inter,sans-serif;color:var(--soft);max-width:34ch}
 .kt-toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:2100;background:#13232b;color:#fff;padding:10px 18px;border-radius:4px;display:flex;gap:14px;align-items:center;width:max-content;max-width:min(640px,92vw)}.kt-toast .kt-link{color:#fff;white-space:nowrap}
 .kt-ask{border:0;border-radius:5px;padding:24px 26px;max-width:min(460px,92vw);background:var(--card);color:var(--ink)}.kt-ask::backdrop{background:#0a171db0}.kt-ask h2{font:700 22px/1.25 var(--kt-serif);color:var(--ink);margin:0 0 8px}.kt-ask p{color:var(--soft);margin:0}.kt-ask label{display:flex;gap:10px;margin-top:16px;align-items:flex-start;cursor:pointer}.kt-ask input{width:20px;height:20px;flex:none;margin:2px 0 0;accent-color:var(--teal)}.kt-ask>div{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:10px;margin-top:22px}
-@media(max-width:900px){.kt-read{grid-template:auto auto auto minmax(0,1fr)/minmax(0,1fr)}.kt-bar{flex-wrap:wrap;gap:4px 8px;padding:6px 10px}#ktProg{order:5;flex:1 1 44%;font-size:14px;min-height:40px}.kt-meter{width:auto;max-width:90px;flex:1}.kt-bar select{order:6;flex:0 1 auto;max-width:44%;font-size:14px}
+@media(max-width:900px){.kt-read{grid-template:auto auto auto minmax(0,1fr)/minmax(0,1fr)}.kt-bar{flex-wrap:wrap;gap:4px 8px;padding:6px 10px}#ktProg{order:5;flex:1 1 44%;font-size:14px;min-height:40px}.kt-meter{width:auto;max-width:90px;flex:1}.kt-read .kt-pause{order:6;font-size:14px;padding:6px 9px}.kt-bar select{order:6;flex:0 1 auto;max-width:44%;font-size:14px}
 .kt-strip{display:flex;overflow:auto hidden;padding:8px 8px 4px;gap:8px}.kt-strip button{width:46px;flex:none;margin:0;font-size:12px}.kt-th{height:58px}.kt-strip .ok .kt-th::after{font-size:11px;line-height:16px;width:16px}
 .kt-tabs{display:flex;background:var(--card);border-bottom:1px solid var(--line)}.kt-tabs button{flex:1;padding:11px;border-radius:0;border-bottom:3px solid transparent}.kt-tabs [aria-pressed=true]{border-color:var(--red);font-weight:600}
-.kt-mid,.kt-text{grid-area:4/1}.kt-read:not(.pic) .kt-mid,.kt-read.pic .kt-text{visibility:hidden}.kt-lines{padding:16px 14px 40px 26px;font-size:18px}.kt-foot{padding:8px 10px;gap:8px}.kt-foot p{flex:1 1 100%}.kt-read .kt-foot .kt-btn{flex:1 1 40%;padding:8px 6px;font-size:15px}}
+.kt-mid,.kt-text{grid-area:4/1}.kt-read:not(.pic) .kt-mid,.kt-read.pic .kt-text{visibility:hidden}.kt-lines{padding:16px 14px 40px 26px;font-size:18px}.kt-foot{padding:8px 10px;gap:8px}.kt-foot p{flex:1 1 100%}.kt-read .kt-foot .kt-btn{flex:1 1 0;min-width:min-content;padding:6px 6px;font-size:14.5px;line-height:1.25}}
 @media(max-width:760px){.kt-drop{grid-template-columns:1fr}.kt-leaf.l{border-width:1px 1px 0;border-radius:6px 6px 0 0;background:var(--kt-sheet)}.kt-leaf.r{border-width:1px 1px 0;border-radius:0;background:var(--kt-sheet)}.kt-drop.over .kt-leaf{transform:none;background:var(--kt-wash)}}
 @media(prefers-reduced-motion:reduce){.kt-leaf,.kt-crop{transition:none}}
 </style>"""
