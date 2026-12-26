@@ -1,0 +1,5 @@
+Parts used by the Kitap page (kegeyliqm.uz/kitap/)
+- tesseract.js 7.0.0 and tesseract.js-core 7.0.0 (Tesseract OCR compiled to WebAssembly): Apache License 2.0, https://github.com/naptha/tesseract.js
+- kaa.traineddata, kaa_cyrl.traineddata: Karakalpak language files made by Kegeyli district specialized school, December 2026, by further training of
+  script/Latin and script/Cyrillic from https://github.com/tesseract-ocr/tessdata_best (Apache License 2.0). Same licence.
+- PT Serif (PTF55F, PTF75F): ParaType, SIL Open Font License 1.1 / ParaType Free Font License.
