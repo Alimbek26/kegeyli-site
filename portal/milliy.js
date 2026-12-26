@@ -154,11 +154,13 @@ function touch(s) {
 }
 function viewStudents() {
   act(`${MACC.button()}${MDOC.button()}<button class="btn" id="aStu">${icon('plus', 17)} ${esc(t('mq_add_student'))}</button>`); MACC.mount(); MDOC.mount(); $('aStu').onclick = () => openStudent();
-  $('view').innerHTML = STU.length ? `<div class="mq-grid">${STU.map(s => {
+  const card = (s) => {
     const a = MDC.attendance(held(s.id).map(x => x.mark));
     return `<a class="card mq-card${s.status !== 'active' ? ' off' : ''}" href="#s${s.id}"><div class="mq-card-h">${av(s)}<div><b>${esc(s.full_name)}</b><small>${esc(metaOf(s))}</small></div></div>
       <div class="mq-scs">${scoreBox(s, 'ielts')}${scoreBox(s, 'sat')}${scoreBox(s, 'gpa')}</div>${touch(s)}<div class="mq-foot"><span>${icon('check', 14)} ${esc(t('mq_t_att'))}: ${a == null ? '—' : a + '%'}</span></div><span class="mq-open">${esc(t('mq_open'))} <span aria-hidden="true">→</span></span></a>`;
-  }).join('')}</div>` : empty('users', 'mq_no_students');
+  }, now = active(), old = STU.filter(s => s.status !== 'active'), grid = (l) => `<div class="mq-grid">${l.map(card).join('')}</div>`;
+  // the archive: everybody who is not active (paused, finished, left); closed, nothing is deleted
+  $('view').innerHTML = STU.length ? `${now.length ? grid(now) : ''}${old.length ? `<details class="mq-arch"><summary>${icon('inbox', 17)} ${esc(t('mq_arch'))} <small>${old.length}</small></summary><p class="muted">${esc(t('mq_arch_p'))}</p>${grid(old)}</details>` : ''}` : empty('users', 'mq_no_students');
 }
 function viewOne(id) {
   const s = stu(id); if (!s) { $('view').innerHTML = empty('search', 'mq_no_students'); return; }
