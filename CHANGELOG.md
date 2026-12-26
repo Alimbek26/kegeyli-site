@@ -12,6 +12,14 @@ Newest first. Each entry: what changed, and how to check it yourself.
 - To switch on: run `portal/sql/207-site-news.sql`, then deploy the function `storage-monitor`. After running 186, 204 or 205 again, run 207 again.
 - **How to check**: portal, "Sayt jańalıqları", "Xabarlandırıw jazıw", "Búgin keshke shekem", publish, then open kegeyliqm.uz/announcements/. Take it off the website again with "Sayttan alıw". Tests: `portal/tests/ui/check_sitenews.py`, `portal/tests/ui/check_sitenews_site.py`, `portal/tests/rls/207-site-news.sql`.
 
+## 2026-12-26 (50): Kitap: scanned Karakalpak books become text (SQL 206)
+- New page kitap/ in 4 languages, opened from Resources on the home page (tab Tools). A person drops a scan (PDF or photo); the page splits double pages, straightens them and reads them. Everything happens in the browser: the scan is not sent anywhere, and the book is kept on that device only.
+- Reads Karakalpak in Cyrillic and Latin letters with our own trained models, and Uzbek, Russian and English with the general ones. Words the program is not sure of are marked red; the piece of the scan stands above the line being corrected.
+- Saves as Word, text or a PDF that can be searched.
+- "Help Kitap read better": a signed-in member of staff may send corrected lines (small pictures of single lines + the text) for the next training. New table `kt_lines` in the database (`portal/sql/206-kitap-lines.sql`).
+- The two Karakalpak models can be downloaded from the page (Apache 2.0).
+- **How to check**: open kegeyliqm.uz/kitap/, drop a scan of two or three pages, press a red word, correct it, save as Word.
+
 ## 2026-12-26 (49): Achievements pages: mistakes corrected, names, expired IELTS results (no SQL)
 - One number of certificates on every page of the website: the certificates the website shows (421 today). Before, some pages said 427, which also counted 4 records without a file and 2 students who moved to another school. Nothing was changed in the portal.
 - Corrected: "B+ or higher" on National certificates is 23% (language certificates have another scale and no longer count in it); Turebaev's SAT date is 22 March 2025; the SAT world average is 1043; "61st percentile"; the home page counts IELTS graduates (11) and SAT results of 1200+ (4) by itself.
