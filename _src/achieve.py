@@ -8,6 +8,7 @@
 #   name:  olympiad name in 4 languages; who: optional student/class text in 4 languages (only with permission)
 import collections
 import certcount as CC
+import certdl as CDL
 import certlive as CL
 import graduates as G
 import natcert as NC
@@ -315,6 +316,7 @@ P_USR = '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>'
 P_SAT = '<path d="M4 19V5M4 19h16M8 15l3-4 3 2 5-6"/>'
 
 def hub(i, href):
+    import certsearch as CSR
     d = _data(); y_last = G.YEARS[-1][0]
     tiles = _tiles([(d["tot"], X["h_cert"][i], P_CERT, "#0b7a8f"), (d["grads"], X["h_grad"][i], P_USR, "#2a7fd1"),
                     (d["top"], X["h_top"][i], P_STAR, "#a3202c"), (len(OLYMP), X["h_ol"][i], P_OL, "#d97706")])
@@ -329,7 +331,7 @@ def hub(i, href):
         hl.insert(0, ("🥉" if b0["award"] == "bronze" else "🥈" if b0["award"] == "silver" else "🥇", f'{AWARD[b0["award"]][0][i]} — {b0["name"][i]}' + (f' ({b0["year"]})' if b0["year"] else ""), AWARD[b0["award"]][1]))
     hls = "".join(f'<li style="--ac:{c}"><b>{v}</b><span>{t}</span></li>' for v, t, c in hl)
     return (f'{tabs("achievements/", i, href)}<p class="lead2">{X["lead"][i]}</p>{tiles}'
-            f'<div class="acbigs">{big("achievements/olympiads/", s_ol, "#d97706")}{big("achievements/certificates/", s_ce, "#0b7a8f")}</div>'
+            f'<div class="acbigs">{big("achievements/olympiads/", s_ol, "#d97706")}{big("achievements/certificates/", s_ce, "#0b7a8f")}</div>{CSR.block(i, href)}'
             f'<a class="card satprev satban ofban" href="{href(OF.SUB)}"><div class="sph"><span class="acbi" style="--ac:{OF.ICON[1]}">{_svg(OF.ICON[0], 26)}</span><div><h3>{OF.NAME[i]} · {OF.stats()["n"]}</h3><p>{OF.X["hub"][i]}</p></div><span class="acgo2">→</span></div></a>'
             f'<h2>{X["hl_h"][i]}</h2><ul class="achl">{hls}</ul>'
             f'<div class="btns"><a class="btn s" href="{href("graduates/")}">{X["grad_link"][i]} →</a></div>')
@@ -411,15 +413,15 @@ def sat_block(i):
         if "m" not in x:   # the portal knows only the total
             cards += (f'<div class="satcard card" style="--ac:{col}"><span class="srank">{r}</span><div class="ilt">'
                       f'<div class="sgauge">{ring}<div><b>{x["total"]}</b><small>/1600</small></div></div>'
-                      f'<div class="sinfo"><h3>{_nm(x["name"])}</h3><p class="sdate">{SX["date"][i]}: {NW.fmt(x["date"], i)}</p></div></div></div>')
+                      f'<div class="sinfo"><h3>{_nm(x["name"])}</h3><p class="sdate">{SX["date"][i]}: {NW.fmt(x["date"], i)}</p></div></div>{CDL.slot(x.get("row"))}</div>')
             continue
         det = (f'<div class="sdet"><h4>{SX["skills"][i]}</h4><div class="sdom"><div><h5 class="icol" style="--ic:{rwc}">{SX["rw"][i]}</h5><ul>{"".join(dom(k, rwc) for k in range(4))}</ul></div>'
                f'<div><h5 class="icol" style="--ic:{mc}">{SX["math"][i]}</h5><ul>{"".join(dom(k, mc) for k in range(4, 8))}</ul></div></div></div>')
         cards += (f'<details class="satcard card" style="--ac:{col}"><summary><span class="srank">{r}</span>'
                   f'<div class="sgauge">{ring}<div><b>{x["total"]}</b><small>/1600</small></div></div>'
                   f'<div class="sinfo"><h3>{_nm(x["name"])}</h3><p class="sdate">{SX["date"][i]}: {NW.fmt(x["date"], i)}</p><div class="sbadges">{badges}</div>'
-                  f'{sec(SX["rw"][i], x["rw"], x["rwp"], rwc)}{sec(SX["math"][i], x["m"], x["mp"], mc)}<span class="smore">{SX["more"][i]}</span></div></summary>{det}</details>')
-    return (f'<section class="satwall"><p>{SX["p"][i]}</p>{head}{strip}<div class="satgrid">{cards}</div>'
+                  f'{sec(SX["rw"][i], x["rw"], x["rwp"], rwc)}{sec(SX["math"][i], x["m"], x["mp"], mc)}<span class="smore">{SX["more"][i]}</span>{CDL.slot(x.get("row"))}</div></summary>{det}</details>')
+    return (f'<section class="satwall"><p>{SX["p"][i]}</p>{head}{strip}{CDL.note(i)}<div class="satgrid">{cards}</div>'
             f'<p class="note">{SX["note"][i]}</p></section>')
 
 def sat_preview(i, href):
@@ -474,8 +476,8 @@ def ielts_block(i):
         cards += (f'<article class="ilcard card" style="--ac:{col}"><span class="srank">{r}</span><div class="ilt">'
                   f'<div class="sgauge">{ring}<div><b>{_f(x[6], i)}</b><small>/9</small></div></div>'
                   f'<div class="sinfo"><h3>{_nm(x[0])}</h3><p class="sdate">{SX["date"][i]}: {NW.fmt(x[1], i)}</p><div class="sbadges">{badges}</div></div></div>'
-                  f'<div class="isks">{rows}</div></article>')
-    return f'<section class="satwall"><p>{IX["p"][i]}</p>{head}{charts}<div class="satgrid">{cards}</div><p class="note">{IX["note"][i]}</p></section>'
+                  f'<div class="isks">{rows}</div>{CDL.slot(x[8] if len(x) > 8 else None)}</article>')
+    return f'<section class="satwall"><p>{IX["p"][i]}</p>{head}{charts}{CDL.note(i)}<div class="satgrid">{cards}</div><p class="note">{IX["note"][i]}</p></section>'
 
 def ielts_page(i, href):
     return f'{tabs("achievements/ielts/", i, href)}{ielts_block(i)}<div class="btns"><a class="btn s" href="{href("ielts/")}">{IX["prep"][i]} →</a></div>'

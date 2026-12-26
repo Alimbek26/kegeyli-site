@@ -2,12 +2,18 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
-## 2026-12-26 (44): Students send in their own certificates; page "Approvals" (SQL 205, function `files`)
+## 2026-12-26 (45): Students send in their own certificates; page "Approvals" (SQL 205, function `files`)
 - My profile, "My certificates": a student adds a certificate as a PDF or a photo (up to 10 MB). A PDF fills the form by itself. It waits until an administrator answers; the student sees "Waiting", "Approved" or "Returned" with the reason, can take a waiting one back and can send a returned one again.
 - New page Approvals (`approvals.html`, administrators): the file beside the details, the checks of the Import tab (duplicates, names, similar names), what differs from the PDF, a warning for new accounts. Approve, correct and approve, or return with a reason. Only an approved certificate gets into the records and, after the next build, on the website. Links to work that waits on other pages. More kinds can be added (`AP.kinds` in `approvals.js`).
 - Rules on the server (`portal/sql/205-cert-uploads.sql`): a student sends only for the own record, sees only the own uploads, changes nothing after the answer. At most 10 waiting and 20 files a day. The function `files` checks the real kind of the file and keeps it in the private bucket.
-- To switch on: run SQL 205, deploy the function `files`, then publish the pages.
+- SQL 205 was run and the function `files` was deployed on 26 Dec 2026. After running 186 or 204 again, run 205 again.
 - How to check: sign in as a student, My profile, My certificates, "Add a certificate"; then as an administrator open Approvals. Tests: `portal/tests/ui/check_approvals.py`, `portal/tests/rls/205-cert-uploads.sql`, `portal/tests/functions/files_test.mjs`.
+
+## 2026-12-26 (44): Certificates can be downloaded on the achievements pages (no SQL)
+- National certificates, SAT results, IELTS results and the certificate search now have a "Download PDF" button on each certificate, as on students' pages. The search is now on the main Achievements page too.
+- The files stay private: the buttons appear only after portal sign-in. Teachers and admins can download all, a student only their own.
+- In the search, "Show more" no longer stays visible when there is nothing more to show.
+- **How to check**: sign in to the portal, open kegeyliqm.uz/achievements/national/ and press "PDF júklep alıw" on a card. Signed out, the same page shows only a line with a sign-in link.
 
 ## 2026-12-26 (43): Reviews of the school on our own website (SQL 204)
 - Google has switched reviews off for schools that teach children of 6–18, so the "Rate us on Google" card led nowhere. It is gone; a block of our own stands in its place under the map.
