@@ -29,7 +29,9 @@ ALL = ("Barlıq jańalıqlar", "All news", "Barcha yangiliklar", "Все нов�
 import newscerts as _NC24
 import cernpost as _CBL
 import acacpost as _IAC
+import edusapost as _EUS
 NEWS = [
+ _EUS.POST,
  _IAC.POST,
  _CBL.POST,
  _NC24.POST,

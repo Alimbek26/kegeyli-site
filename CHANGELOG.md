@@ -2,6 +2,12 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-26 (31): News post: EducationUSA, free advice on studying in the US (no SQL)
+- New post in 4 languages with its own picture: what EducationUSA is, a road of five steps with dates for grades 9, 10 and 11, a map and contacts of the four centres in Uzbekistan, how to begin from Kegeyli, a ready English letter, programmes, visa facts, questions.
+- **Tech Youth 2027** (free 20-day trip to the US, ages 15–18, apply by 12 January 22:00) has its own yellow box with the days left, and is also on the Opportunities page.
+- Facts were read on 26 December 2026 on the embassy website and other official pages. Code: `_src/edusapost.py`, picture: `_src/tools/edusa_poster.py`.
+- **How to check**: News → first post. Press 9, 10 or 11: the dates of the steps change. Press "Copy" at the letter. Opportunities → "Tech Youth 2027".
+
 ## 2026-12-26 (30): Dástúr page: the students' address of the official platform (no SQL)
 - The line under the students' page now names milliydastur.uz (students' address) instead of the counsellors' address, in 4 languages.
 - **How to check**: open kegeyliqm.uz/dastur and read the small line at the bottom.
