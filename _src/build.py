@@ -2216,6 +2216,8 @@ with open(os.path.join(ROOT, "dastur", "index.html"), "w", encoding="utf-8") as 
               '<body><p><a href="/portal/dastur.html">→ Dástúr</a></p></body></html>')
 _PD.build_teachers(ROOT, TT, TP_M, TT_SUBJ, BELLS)  # portal/data/teachers.json for portal teacher profiles
 _PD.build_timetable(ROOT, TT, TP_M, TT_SUBJ, BELLS)  # portal/data/timetable.json for the dashboard card "Today's lessons"
+import profilebase as _PFB
+_PFB.write(ROOT)  # portal/data/profile-base.json for the School profile generator (portal/schoolprofile.html)
 CMX.write_portal(ROOT)  # portal/data/cert-teachers.json for the portal page certs.html
 _PD.build(ROOT)  # portal/data/students.json: public test results, achievements and photos for portal student profiles
 os.makedirs(os.path.join(ROOT, "absence"), exist_ok=True)   # class lists for the Telegram bot (same names as on /absence/)

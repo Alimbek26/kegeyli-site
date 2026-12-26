@@ -2,6 +2,15 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-27 (2): School profile for universities is made in the portal (SQL 214)
+- New portal page "Mektep profili" (`schoolprofile.html`, menu group Counselling & universities; administrators and counsellors): a two-page English PDF for universities, in A4 or US Letter, with a live preview.
+- Filled in by itself: students, classes and teachers; lessons a week in grades 9–11 from the timetable; grade 11 grades from the journal; SAT, IELTS and national certificates (best result of each person); graduates, destinations, offers, ChSB and olympiads as published on the website. Totals only, never a student's name.
+- The page says what is missing or does not agree (no College Board code, graduates of a new year, website and portal give different numbers). Nothing is guessed: what is not known is left out.
+- Texts can be changed, parts can be switched off, and a version can be saved with its numbers so the same PDF can be made again later.
+- The hand-made profile on the website (school-profile/) stays as it is.
+- Saved versions are kept in the database (`portal/sql/214-school-profile.sql`, run on 27 December 2026).
+- **How to check**: portal, "Mektep profili", compare two or three numbers with the Students and Certificates pages, press "PDF júklew". Tests: `node portal/tests/unit/school_profile_test.js`, `portal/tests/ui/check_schoolprofile.py`, `portal/tests/rls/214-school-profile.sql`.
+
 ## 2026-12-27 (1): School profile of the website: biology and chemistry in class 10-C (no SQL)
 - The page school-profile/ and its PDF said that biology and chemistry are only taught in the lower grades. Now they name class 10-C with its weekly periods, taken from the timetable.
 - The PDF was remade, so it also has the newer numbers the page already showed: IELTS 11, certificates of the class of 2026 126, SAT 990-1440 with median 1270.
