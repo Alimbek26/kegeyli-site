@@ -412,6 +412,8 @@ def psub(n):
 
 import tgfeatured as _TGF  # Telegram posts promoted to this page with 4-language texts (photos in R2)
 NEWS += _TGF.entries()
+import bdaypost as _BDP  # teachers' birthday posts, made by the nightly build
+NEWS += _BDP.entries(NEWS)
 _ORDER = sorted(NEWS, key=lambda n: n["date"], reverse=True)
 
 

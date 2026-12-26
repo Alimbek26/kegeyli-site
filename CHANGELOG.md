@@ -2,6 +2,13 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-26 (40): Teachers' birthday posts appear by themselves (no SQL)
+- Just after midnight on a teacher's birthday the nightly build adds a News post in 4 languages, with a picture made from the teacher's photo (`_src/bdaypost.py`). The birthday card on the home page links to it.
+- Only facts from the teacher's profile: education, years of teaching, up to three achievements. Never the age.
+- A teacher without a photo gets the initials in the ring. No post for Atashov Aziz and Begdullaev Dastanbek until their birthdays are in `_src/birthdays.py`.
+- A post written by hand for the same teacher and day is used instead. Switch off: `ON = False` in `_src/bdaypost.py`.
+- **How to check**: on 12 January 2027 the News page has the post for Gúlshexra Qarlıbaeva. Any other day: `KQ_TODAY=2027-01-12 python3 _src/build.py`.
+
 ## 2026-12-26 (39): Birthday post for Abduǵaniy Keunimjaev (no SQL)
 - News post in 4 languages with a festive picture made from his profile photo (`photos/news/2026-12-26-tuwilgan-kun/hero.jpg`). The birthday card on the home page links to it by itself.
 - **How to check**: News page: the post is at the top; on 26 December the birthday card on the home page has the button "Qutlıqlaw jańalıǵın oqıw".

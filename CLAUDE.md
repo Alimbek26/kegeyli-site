@@ -464,6 +464,8 @@ This repository is big (650+ files), so read the map before searching files. It 
   `birthdays.BDAY` is in the HTML hidden, the browser shows today's (Tashkent). Fireworks canvas `.hbd-cv` + Web Audio sound
   (needs a first tap), once per visit (sessionStorage `kq-hbd-<date>`), mute in localStorage `kq-hbd-mute`. Engine shared as `birthdays.FX` (`window.KQFX`: show/auto/unlock/setMute;
   any `[data-fx]` button plays it); `birthdays.JS` starts it on teacher pages when a birthday is today.
+- **Automatic birthday posts** (26 Dec 2026, no SQL): `_src/bdaypost.py` (`entries()` called at the end of the list in news.py): from `FROM` until today (Tashkent; `KQ_TODAY` = try a day) a News post per teacher in `birthdays.BDAY`, picture drawn with Pillow into
+  photos/news/auto/ (not in git). Facts only from teachers.py, profiles.py, experience.py; names never get a case ending (exact Karakalpak spelling: `KAA`); never the age. A hand-written post with the same date and `link` wins. Posts are remade in every build: a teacher taken out of `TEACHERS`/`BDAY` loses the old posts. A new subject needs a row in `JOB`.
 - **New Year** (Dec 2026): `_src/newyear.py` (build alias `NYR`, prefix `ny-`, own styles + scripts, nothing in style.css). Shown
   1 Dec – 10 Jan (`FROM`/`TO`; the browser does nothing otherwise, `?ny=1` shows it). Two parts:
   `NYR.site(i)` in the page template (every website page): snow engine `window.KQSNOW` (canvas `.ny-cv`, wind from the pointer, snow

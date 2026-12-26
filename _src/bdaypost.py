@@ -1,0 +1,193 @@
+# Automatic birthday posts on the News page. The nightly build (00:05 Tashkent) adds a post in 4 languages for every
+# teacher whose birthday has come, with a picture drawn here from the teacher's own photo. Nothing is typed by hand:
+# dates from birthdays.BDAY, facts from teachers.py, profiles.py and experience.py (only what the profile page shows).
+# - A post stays on the site: every build makes all posts from FROM until today again, so its address never changes.
+# - A post written by hand for the same teacher and day (its `link` is the profile) is used instead of the automatic one.
+# - The name never gets a case ending, so the sentences are right for every teacher. No age or birth year.
+# - Pictures are drawn at build time into photos/news/auto/ (not in git).
+# Try another day: KQ_TODAY=2027-01-12 python3 _src/build.py   ·   Off: ON = False
+import datetime as _dt, math, os, random, unicodedata
+import birthdays as BD
+import experience as EX
+import tprofile as TP
+from profiles import PROFILES, UNI
+from teachers import TEACHERS
+
+ON = True
+FROM = "2026-12-27"   # earlier birthday posts were written by hand
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+LANGS = ("kaa", "en", "uz", "ru")
+
+# Karakalpak spelling with all signs, where the automatic one is not exact: (first name, surname)
+KAA = {"Қарлибаева Гулшахра": ("Gúlshexra", "Qarlıbaeva"), "Жарилқасинов Айназар": ("Aynazar", "Jarılqasınov")}
+
+JOB = {  # subject -> "… teacher" in 4 languages (small first letter: it stands inside a sentence)
+ "math": ("matematika muǵallimi", "mathematics teacher", "matematika o‘qituvchisi", "учитель математики"),
+ "eng": ("inglis tili muǵallimi", "English teacher", "ingliz tili o‘qituvchisi", "учитель английского языка"),
+ "phys": ("fizika muǵallimi", "physics teacher", "fizika o‘qituvchisi", "учитель физики"),
+ "chem": ("ximiya muǵallimi", "chemistry teacher", "kimyo o‘qituvchisi", "учитель химии"),
+ "bio": ("biologiya muǵallimi", "biology teacher", "biologiya o‘qituvchisi", "учитель биологии"),
+ "inf": ("informatika muǵallimi", "computer science teacher", "informatika o‘qituvchisi", "учитель информатики"),
+ "rob": ("robototexnika muǵallimi", "robotics teacher", "robototexnika o‘qituvchisi", "учитель робототехники"),
+ "kaa": ("qaraqalpaq tili hám ádebiyatı muǵallimi", "Karakalpak language and literature teacher", "qoraqalpoq tili va adabiyoti o‘qituvchisi", "учитель каракалпакского языка и литературы"),
+ "uzb": ("ózbek tili muǵallimi", "Uzbek language teacher", "o‘zbek tili o‘qituvchisi", "учитель узбекского языка"),
+ "rus": ("rus tili muǵallimi", "Russian language teacher", "rus tili o‘qituvchisi", "учитель русского языка"),
+ "hist": ("tariyx muǵallimi", "history teacher", "tarix o‘qituvchisi", "учитель истории"),
+ "geo": ("geografiya muǵallimi", "geography teacher", "geografiya o‘qituvchisi", "учитель географии"),
+ "art": ("súwretlew óneri muǵallimi", "art teacher", "tasviriy san’at o‘qituvchisi", "учитель изобразительного искусства"),
+ "pe": ("dene tárbiyası muǵallimi", "physical education teacher", "jismoniy tarbiya o‘qituvchisi", "учитель физической культуры"),
+ "cqt": ("shaqırıwǵa shekemgi baslanǵısh tayarlıq muǵallimi", "pre-conscription training teacher", "chaqiruvga qadar boshlang‘ich tayyorgarlik o‘qituvchisi", "учитель допризывной подготовки"),
+ "tarb": ("tárbiya páni muǵallimi", "character education teacher", "tarbiya fani o‘qituvchisi", "учитель предмета «Воспитание»"),
+}
+CAT = {"high": ("joqarı kategoriyalı ", "highest-category ", "oliy toifali ", " высшей категории"),
+       "first": ("birinshi kategoriyalı ", "first-category ", "birinchi toifali ", " первой категории"),
+       "second": ("ekinshi kategoriyalı ", "second-category ", "ikkinchi toifali ", " второй категории"),
+       "spec": ("", "", "", "")}
+TITLE = ("Tuwılǵan kúnińiz qutlı bolsın, {n}!", "Happy birthday, {n}!", "Tug‘ilgan kuningiz muborak, {n}!", "С днём рождения, {n}!")
+P1 = ("Búgin, {d} kúni mektebimizdiń {j} {n} tuwılǵan kúnin belgilemekte! 🎂",
+      "Today, {d}, {n}, our {j}, celebrates a birthday! 🎂",
+      "Bugun, {d} kuni maktabimizning {j} {n} tug‘ilgan kunini nishonlamoqda! 🎂",
+      "Сегодня, {d}, свой день рождения отмечает {n}, {j} нашей школы! 🎂")
+F_EDU = ("Bilimi", "Education", "Ma’lumoti", "Образование")
+F_WORK = ("Muǵallimshilik jumısında", "Teaching", "O‘qituvchilik faoliyatida", "Педагогический стаж")
+F_HERE = ("Mektebimizde", "At our school", "Maktabimizda", "В нашей школе")
+F_ACH = ("Jetiskenlikleri", "Achievements", "Yutuqlari", "Достижения")
+SINCE = ("{y}-jıldan beri", "since {y}", "{y}-yildan beri", "с {y} года")
+P3 = ("Mektep jámáátı atınan ustazımızdı shın júrekten qutlıqlaymız! Sizge bekkem densawlıq, shańaraǵıńızǵa baxıt, jumısıńızda jańa tabıslar hám talantlı oqıwshılar tileymiz! 🎉",
+      "On behalf of the whole school, warm congratulations to our teacher! We wish you good health, happiness for your family, new successes in your work and many talented students! 🎉",
+      "Maktab jamoasi nomidan ustozimizni chin qalbdan tabriklaymiz! Sizga mustahkam sog‘lik, oilangizga baxt, ishingizda yangi yutuqlar va iqtidorli o‘quvchilar tilaymiz! 🎉",
+      "От имени всего коллектива школы сердечно поздравляем нашего учителя! Желаем крепкого здоровья, счастья вашей семье, новых успехов в работе и талантливых учеников! 🎉")
+LINK_T = ("Muǵallim profili", "Teacher’s profile", "O‘qituvchi profili", "Профиль учителя")
+
+
+def today():
+    t = os.environ.get("KQ_TODAY")
+    return _dt.date.fromisoformat(t) if t else (_dt.datetime.now(_dt.timezone.utc) + _dt.timedelta(hours=5)).date()
+
+
+def names(j):
+    """(first name, surname) in Karakalpak, English, Uzbek and Russian."""
+    cy = TEACHERS[j][0]
+    s, f = TP.name(j, "kaa").split()[:2]
+    rs, rf = TP.name(j, "ru").translate(str.maketrans("ҚқҒғҲҳЎў", "КкГгХхУу")).split()[:2]
+    plain = lambda x: unicodedata.normalize("NFKD", x.replace("ı", "i")).encode("ascii", "ignore").decode()
+    uz = lambda x: "".join("g‘" if c == "ǵ" else "G‘" if c == "Ǵ" else plain(c) or c for c in x)
+    return KAA.get(cy, (f, s)), (plain(f), plain(s)), (uz(f), uz(s)), (rf, rs)
+
+
+def text(j, i, day):
+    cy, sub, cat = TEACHERS[j]
+    n = " ".join(names(j)[i]); p = PROFILES[j]
+    job = JOB[sub][i] + CAT[cat][i] if i == 3 else CAT[cat][i] + JOB[sub][i]
+    facts = []
+    if p["edu"]:
+        facts.append((F_EDU[i], ", ".join(f"{UNI[u][i]} ({y})" for y, u, _ in p["edu"])))
+    began, here = EX.EXP.get(cy, (None, None)); here = here[0] if here else p.get("since")
+    if began and (not here or began < here):
+        facts.append((F_WORK[i], SINCE[i].format(y=began)))
+    if here:
+        facts.append((F_HERE[i], SINCE[i].format(y=here)))
+    if p["ach"]:
+        facts.append((F_ACH[i], "; ".join(a[i] for a in p["ach"][:3])))
+    ps = [P1[i].format(d=BD.fmt((day.month, day.day), LANGS[i]), j=job, n=n)]
+    if facts:
+        ps.append("<br>".join(f"<b>{a}:</b> {b}" for a, b in facts))
+    return "\n\n".join(ps + [P3[i]])
+
+
+def picture(j, day):
+    """The festive picture (1600×900): the teacher's photo in a gold ring, greeting in Karakalpak. Returns its address under photos/."""
+    from PIL import Image, ImageDraw, ImageFont, ImageFilter
+    s = TP.slug(TEACHERS[j][0]); rel = f"news/auto/{day.isoformat()}-{s}.jpg"
+    rnd = random.Random(s); W, H, S = 1600, 900, 2; cx, cy, R = 1160, 450, 264
+    cols = ["#ffd166", "#ff6b6b", "#4cc9f0", "#7ae0b0", "#ffffff"]
+    # background: soft light behind the photo
+    g = Image.radial_gradient("L").resize((2600, 2000)); lay = Image.new("L", (W, H), 255)
+    lay.paste(g.crop((1300 - cx, 1000 - cy, 1300 - cx + W, 1000 - cy + H)))
+    im = Image.composite(Image.new("RGB", (W, H), "#0b1d42"), Image.new("RGB", (W, H), "#28559b"), lay)
+    # rings and confetti, drawn twice as large and made smaller for smooth edges
+    top = Image.new("RGBA", (W * S, H * S), (11, 29, 66, 0)); d = ImageDraw.Draw(top)
+    rx, ry = 400, 150
+    for ang, dots in ((-28, ((3.5, cols[2], 17), (.25, cols[1], 14))), (32, ((2.9, cols[3], 15), (6.1, cols[0], 18)))):
+        a = math.radians(ang)
+        pt = lambda t: (cx + rx * math.cos(t) * math.cos(a) - ry * math.sin(t) * math.sin(a), cy + rx * math.cos(t) * math.sin(a) + ry * math.sin(t) * math.cos(a))
+        d.line([(x * S, y * S) for x, y in (pt(k * math.pi / 180) for k in range(361))], fill="#ffd1668c", width=3 * S, joint="curve")
+        for t, c, r in dots:
+            x, y = pt(t)
+            d.ellipse([(x - r - 9) * S, (y - r - 9) * S, (x + r + 9) * S, (y + r + 9) * S], fill=c + "40")
+            d.ellipse([(x - r) * S, (y - r) * S, (x + r) * S, (y + r) * S], fill=c)
+    k = 0
+    while k < 95:
+        x, y = rnd.randint(10, W - 10), rnd.randint(10, H - 10)
+        if math.hypot(x - cx, y - cy) < 340 or (90 < x < 830 and 195 < y < 800):
+            continue
+        k += 1; c = rnd.choice(cols) + "d9"
+        if rnd.random() < .6:
+            a, w = rnd.random() * math.pi, rnd.randint(5, 10); ca, sa = math.cos(a), math.sin(a)
+            d.polygon([((x + u * ca - v * sa) * S, (y + u * sa + v * ca) * S) for u, v in ((-w, -3.5), (w, -3.5), (w, 3.5), (-w, 3.5))], fill=c)
+        else:
+            r = rnd.randint(3, 6); d.ellipse([(x - r) * S, (y - r) * S, (x + r) * S, (y + r) * S], fill=c)
+    top = top.resize((W, H), Image.LANCZOS); im.paste(top, (0, 0), top)
+    # shadow, ring, photo
+    sh = Image.new("L", (W, H), 0); ImageDraw.Draw(sh).ellipse([cx - R, cy - R + 24, cx + R, cy + R + 24], fill=120)
+    im.paste("#000000", (0, 0), sh.filter(ImageFilter.GaussianBlur(26)))
+    def disc(r, fill, alpha=255):
+        m = Image.new("L", (r * 4, r * 4), 0); ImageDraw.Draw(m).ellipse([0, 0, r * 4 - 1, r * 4 - 1], fill=alpha)
+        im.paste(fill if isinstance(fill, Image.Image) else Image.new("RGB", (r * 2, r * 2), fill), (cx - r, cy - r), m.resize((r * 2, r * 2), Image.LANCZOS))
+    font = lambda f, z: ImageFont.truetype(os.path.join(ROOT, "files", "fonts", "fira-anton", f"FiraSans-{f}.ttf"), z)
+    first, sur = names(j)[0]
+    disc(R + 20, "#ffffff", 31); disc(R + 6, "#ffd166")
+    src = next((f for f in (f"{s}-p.jpg", f"{s}.jpg") if os.path.exists(os.path.join(ROOT, "photos", "teachers", f))), None)
+    if src:
+        with Image.open(os.path.join(ROOT, "photos", "teachers", src)) as ph:
+            ph = ph.convert("RGB"); q = min(ph.size); q = int(q * .93); x0 = (ph.width - q) // 2; y0 = int((ph.height - q) * .24)
+            disc(R, ph.crop((x0, y0, x0 + q, y0 + q)).resize((R * 2, R * 2), Image.LANCZOS))
+    else:
+        disc(R, "#3b6db8")
+    d = ImageDraw.Draw(im)
+    if not src:
+        d.text((cx, cy), first[0] + sur[0], font=font("Bold", 200), fill="#ffffff", anchor="mm")
+    y = 288
+    for t in ("Tuwılǵan", "kúnińiz", "qutlı bolsın!"):
+        d.text((120, y), t, font=font("Bold", 84), fill="#ffd166", anchor="ls"); y += 89
+    y += 23
+    for t in (first, sur):
+        d.text((120, y), t, font=font("Bold", 50), fill="#ffffff", anchor="ls"); y += 58
+    job = JOB[TEACHERS[j][1]][0]; job = job[0].upper() + job[1:]; dd = BD.fmt((day.month, day.day), "kaa")
+    f = font("Regular", 33); one = f"{job} · {dd}"
+    lines = [one]
+    if d.textlength(one, font=f) > 640:
+        ws = job.split(); lines = []; cur = ""
+        for w in ws:
+            if cur and d.textlength(cur + " " + w, font=f) > 640:
+                lines.append(cur); cur = w
+            else:
+                cur = (cur + " " + w).strip()
+        lines += [cur, dd]
+    for t in lines:
+        d.text((120, y - 4), t, font=f, fill="#cfe0ff", anchor="ls"); y += 42
+    out = os.path.join(ROOT, "photos", rel); os.makedirs(os.path.dirname(out), exist_ok=True)
+    im.save(out, "JPEG", quality=88, optimize=True, progressive=True)
+    return rel
+
+
+def entries(by_hand):
+    """News entries for every teacher's birthday from FROM until today. One failing post never stops the build."""
+    if not ON:
+        return []
+    out = []; a, b = _dt.date.fromisoformat(FROM), today()
+    have = {(n["date"], n.get("link", "").split("#")[0]) for n in by_hand}
+    for j, t in enumerate(TEACHERS):
+        bd = BD.BDAY.get(t[0])
+        for y in range(a.year, b.year + 1) if bd else ():
+            try:
+                day = _dt.date(y, bd[0], bd[1]) if bd[:2] != (2, 29) or y % 4 == 0 else _dt.date(y, 2, 28)
+                if not a <= day <= b or (day.isoformat(), TP.sub_of(j)) in have:
+                    continue
+                nm = [" ".join(x) for x in names(j)]
+                title = tuple(TITLE[i].format(n=nm[i]) for i in range(4))
+                out.append(dict(date=day.isoformat(), tag="announce", photo=picture(j, day), focus="50% 50%", link=TP.sub_of(j), link_t=LINK_T,
+                                title=title, text=tuple(text(j, i, day) for i in range(4)), auto=True))
+            except Exception as e:
+                print(f"birthday post left out: {t[0]} {y}: {e!r}")
+    return out
