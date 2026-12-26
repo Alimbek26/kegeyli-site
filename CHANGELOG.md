@@ -2,7 +2,16 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
-<<<<<<< HEAD
+## 2026-12-26 (26): Weather label: fresh number when you come back, right picture at night (no SQL)
+- A page left open (a phone tab, for example) asks for the weather again when you return to it; before, it kept the old number. New numbers every 15 minutes instead of 30. If the service does not answer for over an hour, the label goes away instead of showing an old number.
+- At night with few clouds it shows the moon, not a cloud (like the portal).
+- **How to check**: leave the home page open, come back later: the number is new.
+
+## 2026-12-26 (25): Resources on the home page (no SQL)
+- **New block "Resurslar"** under "Who are you?": a folder with five tabs (websites, tools, exams, books, video and music), six things in each, in 4 languages, with our own drawn icons (`_src/resources.py`).
+- Our own pages and outside sites are together; an outside site shows its address (on computers) and opens in a new tab. The menu does not change.
+- **How to check**: home page → Resurslar → press each tab; on a phone the tabs slide sideways.
+
 ## 2026-12-26 (24): Data check: graduates' certificates without a score (no SQL)
 - **New list** "Graduates and former students: certificate without a score" among the important findings (administrators): name, year, subject and level, with the flag "Make it a task", "It is right" and "Fix".
 - "Fix" now opens the graduate's certificate itself, not the student page. A record without a score is no longer repeated in the list "no PDF".
@@ -12,12 +21,6 @@ Newest first. Each entry: what changed, and how to check it yourself.
 - kegeyliqm.uz/dastur opens with the emblem of the "Prezident iqtidorli farzandlari" community and its dark blue pattern. The line about the official platform stays at the foot.
 - After signing in the page looks as before.
 - **How to check**: open kegeyliqm.uz/dastur in a private window.
-=======
-## 2026-12-26 (23): Resources on the home page (no SQL)
-- **New block "Resurslar"** under "Who are you?": a folder with five tabs (websites, tools, exams, books, video and music), six things in each, in 4 languages, with our own drawn icons (`_src/resources.py`).
-- Our own pages and outside sites are together; an outside site shows its address (on computers) and opens in a new tab. The menu does not change.
-- **How to check**: home page → Resurslar → press each tab; on a phone the tabs slide sideways.
->>>>>>> bbbf00c (Home page: Resources block (websites, tools, exams, books, video and music))
 
 ## 2026-12-26 (22): Milliy dástúr: students sign in with their Gmail, no code needed (SQL 199)
 - A student's profile has a Gmail box (administrators only). A student who signs in on kegeyliqm.uz/dastur with that Gmail goes straight to their own page.
