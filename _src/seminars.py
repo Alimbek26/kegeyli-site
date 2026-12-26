@@ -13,7 +13,7 @@ _SITE = lambda rel: _os.path.join(_os.path.dirname(_os.path.dirname(_os.path.abs
 #   topic   : the topic as a 4-tuple ("kaa", "en", "uz", "ru"), or a plain string (leave "" if not decided yet - shown as "topic to be announced")
 # Past/upcoming is worked out from today's date automatically (also in the visitor's browser).
 import datetime as _dt, html as _html, json, os as _os
-from teachers import TEACHERS, LEADERS, SUBJECTS, ROLES, latin, shown
+from teachers import TEACHERS, LEADERS, SUBJECTS, ROLES, latin, lead_shown, shown
 
 TIME = "10:00"
 # attended: only people who SIGNED the attendance sheet (Latin, as written on the sheet)
@@ -117,7 +117,11 @@ def _text4(text, tr):
     return (text, *((tr.get(k) or text) for k in ("en", "uz", "ru"))) if text else ""
 
 def _merge(rows, code):
+    import stafflive as ST
     subj = {t[0]: t[1] for t in TEACHERS}; lead = {l[1]: l[0] for l in LEADERS}
+    subj.update({p["key"]: "" for k, p in ST.LEFT.items() if p["kind"] == "teacher"})   # people who left keep their old seminars
+    rows = [dict(r, who=[ST.by_name(w) for w in r["who"]]) for r in rows]
+    lead.update({w: ST.by_lead(w) for r in rows for w in r["who"] if w not in subj and ST.by_lead(w)})
     old = {}
     for s in code:
         old.setdefault(s["date"], s)
@@ -132,7 +136,7 @@ def _merge(rows, code):
         same = bool(c) and sorted(who) == sorted(c["who"])
         s = {k: v for k, v in c.items() if k in ("photos", "files", "attended", "done")} if same else {}
         s.update(date=day, time=r.get("at") or TIME, who=c["who"] if same else who, topic=_text4(r.get("topic"), r.get("topic_tr")),
-                 subj=c["subj"] if same else (subj.get(who[0], "lead") if who else "lead"))
+                 subj=c["subj"] if same else ((subj.get(who[0], "lead") or c.get("subj") or "lead") if who else "lead"))
         if r.get("about"):
             s["about"] = _text4(r["about"], r.get("about_tr"))
         if seen[day] > 1:
@@ -204,10 +208,13 @@ SUBJ_COL = {"math": "#0b5f78", "eng": "#7c3aed", "phys": "#1d4ed8", "chem": "#0e
             "kaa": "#a3202c", "uzb": "#be185d", "rus": "#92400e", "hist": "#7c2d12", "geo": "#15803d", "art": "#d97706", "pe": "#0b7a8f",
             "cqt": "#475569", "tarb": "#b23a48", "lead": "#5b6472"}
 
+import stafflive as _STF
 _TIDX = {t[0]: j for j, t in enumerate(TEACHERS)}
 _LIDX = {l[0]: n for n, l in enumerate(LEADERS)}
 for _s in SEMINARS:  # catch typos early
     for _w in _s["who"]:
+        if _w in _STF.LEFT:
+            continue
         assert (_w[5:] in _LIDX) if _w.startswith("lead:") else (_w in _TIDX), "unknown trainer in seminars.py: " + _w
     assert _dt.date.fromisoformat(_s["date"]).weekday() != 6, "seminar on a Sunday in seminars.py: " + _s["date"]
     assert _s["subj"] in SUBJECTS or _s["subj"] == "lead", "unknown subject in seminars.py: " + _s["subj"]
@@ -244,10 +251,13 @@ def fmt_long(s, lang):
 def subj_name(k, i):
     return T["lead_s"][i] if k == "lead" else SUBJECTS[k][LANGS[i]]
 def person(w, lang, href, tp_sub, lp_sub):
-    """(display name, link or None)"""
+    """(display name, link); people who left keep their name, the link leads to the list."""
+    g = _STF.LEFT.get(w)
+    if g:
+        return g["cy"] if lang == "ru" else g["la"], href("leadership/" if g["kind"] == "staff" else "teachers/")
     if w.startswith("lead:"):
         n = _LIDX[w[5:]]; la, cy, r = LEADERS[n]
-        return (cy if lang == "ru" else la), href(lp_sub(n))
+        return lead_shown(la, cy, lang), href(lp_sub(n))
     j = _TIDX[w]
     return shown(w, lang), href(tp_sub(j))
 def today():
@@ -340,6 +350,8 @@ def pdesc(sub):
     return tuple(f'{fmt_long(s["date"], L)}, {stime(s)} · {subj_name(s["subj"], k)}' + (f' · {topic(s, k)}' if topic(s, k) else "") for k, L in enumerate(LANGS))
 
 def _avatar(w, tp, lp):
+    if w in _STF.LEFT:
+        return None
     if w.startswith("lead:"):
         sub = lp(_LIDX[w[5:]]); folder = "leaders"
     else:

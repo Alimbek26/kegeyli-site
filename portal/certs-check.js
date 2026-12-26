@@ -12,7 +12,7 @@ async function ccLoad() {
     fetchAll(() => sb.from('cert_tracks').select('student_id, subject, status, exam_date, teacher_slug').order('student_id')),
     sb.from('cert_groups').select('*').order('title'),
     fetchAll(() => sb.from('cert_group_members').select('group_id, student_id').order('group_id')),
-    sb.from('teachers').select('slug, full_name, profile_id').order('full_name'),
+    sb.from('teachers').select('slug, full_name, profile_id').neq('kind', 'left').order('full_name'),
     ADMIN ? fetchAll(() => sb.from('students').select('id, full_name, left_on').in('status', ['graduated', 'transferred']).order('id')) : { data: [] }
   ]);
   const err = st.error || pl.error || ce.error || tr.error || gr.error || lf.error;

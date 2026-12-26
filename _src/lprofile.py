@@ -5,9 +5,12 @@ from teachers import LEADERS, LEADER_INFO, ROLES, TEACHERS, latin, latin_raw
 import tprofile as TP
 import director as DIR
 import seminars as _SEM
+import stafflive as _STF, sys as _sys
 
 LANGS = ["kaa", "en", "uz", "ru"]
 def slug(la):
+    if la in _STF.SLUG:   # the address stays when the name is corrected
+        return _STF.SLUG[la]
     return re.sub(r"[^a-z0-9]+", "-", la.lower()).strip("-")
 SUB = {}  # filled below (leaders who also teach use their teacher profile instead)
 def small(n, up, ini=""):
@@ -27,6 +30,8 @@ def name(n, lang):
     return full(la, cy, lang)
 def teacher_of(n):
     """index in TEACHERS if this person also teaches"""
+    if _STF.ON:
+        return next((j for j, t in enumerate(TEACHERS) if t[0] == _STF.ALSO.get(LEADERS[n][0])), None)
     la = LEADERS[n][0]; f, s = la.split()[0], la.split()[-1]
     m = [j for j, t in enumerate(TEACHERS) if latin_raw(t[0]).split()[0] == s and latin_raw(t[0]).split()[1] == f]
     return m[0] if m else None
@@ -234,6 +239,15 @@ I_CAL = '<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4
 def level(r):
     return GROUP.get(r, 2)
 
+def who(role, i=0):
+    """The first person with this position, or None: {n, key, name, sub, photo (address of the round photo, '' without one)}. Pages that name the
+    director or the counsellor ask here, so they follow a change in the portal."""
+    n = next((k for k, x in enumerate(LEADERS) if x[2] == role), None)
+    if n is None:
+        return None
+    s = slug(LEADERS[n][0])
+    return dict(n=n, key=LEADERS[n][0], name=name(n, LANGS[i]), sub=sub_of(n), photo=f"photos/leaders/{s}-s.jpg" if os.path.exists(os.path.join(TP._PH, "leaders", s + "-s.jpg")) else "")
+
 def org_chart(n, i, lang, up, href):
     """Director → deputies → staff, each a card linking to the profile; the current person is highlighted."""
     rows = {0: [], 1: [], 2: []}
@@ -330,11 +344,14 @@ def body(sub, lang, up, href, ctx):
         tlink = (f'<a class="card lpteach" href="{href(TP.sub_of(tj))}"><span>{_svg(I_BOOK, 22)}</span><div><b>{X["teaches"][i]}</b>'
                  f'<small>{X["tprof"][i]} →</small></div></a>')
     D = DIR.sections(i, href, dict(ctx, name=esc(nm), up=up)) if r == "director" else dict(top="", mid="", side="", bottom="")
+    own = la == DIR.WHO
+    if not own:   # another director: the meeting form and the hours stay, the message, the career and the course belong to the person
+        D = dict(D, top="", mid="")
     sem = _SEM.for_person("lead:" + LEADERS[n][0], lang, href, TP.sub_of, sub_of)
     if sem:
         sem = f'<section class="tpsec" id="lp-sem">{sem}</section>'
     nav = [("tp-contact", X["ct_h"][i] if "ct_h" in X else TP.X["ct_h"][i], I_PHONE)] + ([("lp-duty", X["nav_duty"][i], I_OK)] if (duty or resp) else []) + \
-          ([("lp-about", X["nav_about"][i], I_INFO)] if (about or certw) else []) + ([("lp-int", DIR.INT["nav"][i], I_BOOK)] if r == "director" else []) + ([("lp-sem", X["nav_sem"][i], I_BOOK)] if sem else []) + [("lp-org", X["nav_org"][i], I_ORG)]
+          ([("lp-about", X["nav_about"][i], I_INFO)] if (about or certw) else []) + ([("lp-int", DIR.INT["nav"][i], I_BOOK)] if own else []) + ([("lp-sem", X["nav_sem"][i], I_BOOK)] if sem else []) + [("lp-org", X["nav_org"][i], I_ORG)]
     nav = '<nav class="tpnav">' + "".join(f'<a href="#{a_}">{_svg(ic, 16)} {t_}</a>' for a_, t_, ic in nav) + '</nav>'
     side = about + tlink + D["side"]
     if resp:
@@ -347,3 +364,4 @@ def body(sub, lang, up, href, ctx):
 def desc(n):
     la, cy, r = LEADERS[n]
     return tuple(X["desc"][k].format(n=name(n, l), r=ROLES[r][l]) for k, l in enumerate(LANGS))
+_STF.leaders(_sys.modules[__name__])   # names, phones and Telegram as they are in the portal

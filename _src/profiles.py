@@ -229,3 +229,6 @@ PROFILES = [
  dict(edu=[], spec=None, train=None, ach=[
    ("Attestaciyadan 86 ball toplap, joqarı kategoriyaǵa ótti (15-dekabr, 2026)", "Passed the attestation with 86 points and received the highest category (15 December 2026)", "Attestatsiyadan 86 ball to‘plab, oliy toifaga o‘tdi (15-dekabr, 2026)", "Прошёл аттестацию с 86 баллами и получил высшую категорию (15 декабря 2026)")]),
 ]
+
+import stafflive as _STF, sys as _sys   # people added, changed or gone in the portal (portal/sitestaff.html, sql/211)
+_STF.profiles(_sys.modules[__name__])

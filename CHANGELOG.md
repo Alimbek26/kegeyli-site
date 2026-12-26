@@ -2,6 +2,19 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-26 (56): Teachers and staff of the website are managed in the portal (SQL 211)
+- New portal page "Muǵallimler hám xızmetkerler" (`sitestaff.html`, administrators only) with four tabs: teachers, leadership and staff, class teachers, people who left.
+- A person has a name (Latin and Cyrillic), photo, subject or position, category, education, training, birthday, contacts and achievements, in up to 4 languages. Only Karakalpak is required. Beside the form you see how the page will look; before saving, the page shows what was and what will be.
+- The photo is placed with a finger or the mouse: one cut for the person's page, one round cut for the lists.
+- One change reaches every page: lists, personal pages, classes, timetable, footer, contact page, birthdays, counselling pages, clubs, and the teacher list of the portal. It takes about 5 minutes; if GitHub does not answer, the nightly build after 00:05 does it.
+- "Mektepten ketti": the page and photo leave the website, the old address leads to the list, the class gets another class teacher and the portal account can be closed. Journals, certificates, seminars and older news stay. Nothing is deleted, the person can be brought back.
+- A new director or counsellor is shown everywhere by position, so nobody has to change the code.
+- With the people of today the website looks the same as before.
+- If neither the portal nor the copy on the website (`portal/data/site-staff.json`) can be read, the build stops and the website stays as it is.
+- Not changed by itself: who teaches which lesson (timetable), older news, the printed booklet.
+- To switch on: run `portal/sql/211-site-staff.sql`.
+- **How to check**: portal, "Muǵallimler hám xızmetkerler", open your own page, change the phone or Telegram, press "Saytqa jiberiw". When it says that the website shows exactly this, open your page on kegeyliqm.uz. Put it back through "Ózgerisler tariyxı". Tests: `portal/tests/ui/check_sitestaff.py`, `check_sitestaff_site.py`, `portal/tests/unit/staff_lists_test.js`, `portal/tests/rls/211-site-staff.sql`.
+
 ## 2026-12-26 (55): Kitap: better Karakalpak Cyrillic reading, Copy, Pause and Resume (no SQL)
 - New Cyrillic model, trained on corrected lines from three printed books. Words read wrong on pages it had never seen: an old book with slanted letters 51 → 9 of 100, a book of 1984 29 → 1, a modern book 5 → 1; an ordinary old book stays at about 9.
 - "Nusqa alıw" (Copy page) under the text, and "Barlıq teksttiń nusqasın alıw" in the Save menu: lines are joined into paragraphs, a word cut at the end of a line becomes whole.

@@ -207,7 +207,7 @@ def body(i, href, email, tg, svg, fdate, root=""):
             d, n, a, v = g[0]
             tot = sum(x[2] for x in g)
             ok = all(x[3] for x in g)
-            prof = DONOR_PROFILES.get(n) if isinstance(n, str) else None
+            prof = DONOR_PROFILES.get(n) if isinstance(n, str) and any(x[0] == n for x in __import__("teachers").LEADERS) else None   # the page of somebody who left is gone
             nm = (f'<a href="{href(prof[0])}">{_n(n)}</a>' if prof else _n(n)) + (f' <em title="{T["verified"][i]}">✓</em>' if ok else "")
             sub = f'{len(g)} {T["gifts"][i]} · {g[-1][0] if len(g[-1][0]) == 4 else fdate(g[-1][0])} – {fdate(d)}' if len(g) > 1 else fdate(d)
             lst = (f'<a class="dnprof" href="{href(prof[0])}">{T["profile"][i]} →</a>' if prof else "") + ("<details><summary>" + T["show"][i] + "</summary><ul>" + "".join(f'<li><span>{fdate(x[0])}</span><b>{_fmt(x[2])} {s}{" ✓" if x[3] else ""}</b></li>' for x in g) + "</ul></details>") if len(g) > 1 else ""

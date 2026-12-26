@@ -683,7 +683,7 @@ $('classesBtn').addEventListener('click', async () => {
   if (!cur) return toast(t('sr_ny_none'), 'err');
   // Class teachers come from the school's teacher list (the `teachers` table, same as the public site),
   // so they show here even before a teacher has a portal account.
-  const { data, error } = await sb.from('teachers').select('slug, full_name, subject, head_classes, kind, position').order('full_name');
+  const { data, error } = await sb.from('teachers').select('slug, full_name, subject, head_classes, kind, position').neq('kind', 'left').order('full_name');
   if (error) return toast(niceError(error), 'err');
   TEACHERS = data || [];
   const opt = (p, sel) => `<option value="${esc(p.slug)}" ${sel ? 'selected' : ''}>${esc(p.full_name)}${p.subject || p.position ? ' · ' + esc(p.subject || p.position) : ''}</option>`;

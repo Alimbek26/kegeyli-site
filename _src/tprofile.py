@@ -3,9 +3,12 @@ import html as _html, json, os, re
 from teachers import TEACHERS, SUBJECTS, CATS, latin, latin_raw, shown
 from profiles import PROFILES, UNI, DEG, SPEC
 import heads as HD
+import stafflive as _STF
 
 LANGS = ["kaa", "en", "uz", "ru"]
 def slug(n):
+    if n in _STF.SLUG:   # the address stays when the name is corrected
+        return _STF.SLUG[n]
     return re.sub(r"[^a-z0-9]+", "-", latin_raw(n).lower().replace("ǵ", "g")).strip("-")
 SUB = {f"teachers/{slug(t[0])}/": j for j, t in enumerate(TEACHERS)}
 _PH = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "photos")

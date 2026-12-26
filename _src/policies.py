@@ -121,7 +121,12 @@ def body(i, up, href, lead_href):
         f'<p class="posum">{s[i]}</p><h3>{T["we"][i]}</h3><ul class="pocm">' + "".join(f"<li>{x[i]}</li>" for x in cm) + '</ul>'
         f'<div class="porep"><b>{T["rep"][i]}</b><span>{r[i]}</span></div><p class="polaw">{T["law"][i]}: {lw[i]}</p></article>'
         for n, (k, c, ic, t, s, cm, r, lw) in enumerate(POLICIES))
-    who = "".join(f'<li><a href="{lead_href(nm)}"><b>{nm}</b></a><span>{rl[i]}</span></li>' for nm, rl in CONTACTS)
+    _lp = __import__("lprofile"); _in = {x[0] for x in _lp.LEADERS}; ppl = []   # somebody who left: the person who has the position now
+    for (nm, rl), role in zip(CONTACTS, ("director", "dep_spirit", "psych", "adviser")):
+        now = _lp.who(role) if nm not in _in else None
+        if nm in _in or now:
+            ppl.append((now["key"] if now else nm, rl))
+    who = "".join(f'<li><a href="{lead_href(nm)}"><b>{nm}</b></a><span>{rl[i]}</span></li>' for nm, rl in ppl)
     return (f'<p class="lead2">{T["lead"][i]}</p>'
             f'<div class="pometa"><span class="poapr">{_svg(APR_I, 18)}{T["apr"][i]}: <b>{T["apr_d"][i]}</b></span><span>{T["rev"][i]}: <b>{REVIEWED[i]}</b></span><span>{T["nxt"][i]}: <b>{NEXT[i]}</b></span>'
             f'<button type="button" class="poprint" onclick="window.print()">{_svg(PRINT_I, 18)}{T["print"][i]}</button></div>'

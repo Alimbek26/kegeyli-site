@@ -31,3 +31,6 @@ EXP = {
  "Худайбергенова Қумар": (2019, (2022,)),
  "Зарипбаев Ажиняз": (2022, (2025, 10, 27)),
 }
+
+import stafflive as _STF, sys as _sys   # people added, changed or gone in the portal (portal/sitestaff.html, sql/211)
+_STF.experience(_sys.modules[__name__])

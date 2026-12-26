@@ -171,3 +171,6 @@ window.KQW={mount:function(z){if(!z||z.dataset.on)return;z.dataset.on=1;z.hidden
    tx.value='';st('kq-wish-name',n);ms.textContent=T.ok;if(window.KQFX)KQFX.show(4)}).catch(function(er){var m=er.message||'';
    ms.textContent=/polite/.test(m)?T.polite:/phone|links/.test(m)?T.phone:/too many/.test(m)?T.many:/name|text/.test(m)?T.short:T.err}).then(function(){bt.disabled=false})}}};
 })();</script>""")
+
+import stafflive as _STF, sys as _sys   # people added, changed or gone in the portal (portal/sitestaff.html, sql/211)
+_STF.birthdays(_sys.modules[__name__])

@@ -353,7 +353,7 @@ async function viewSync() {
   const [us, tm, te, st] = await Promise.all([
     fetchAll(() => sb.from('pj_students').select('*').is('student_id', null).order('full_name')),
     sb.from('pj_teacher_map').select('*'),
-    sb.from('teachers').select('slug,full_name').order('full_name'),
+    sb.from('teachers').select('slug,full_name').neq('kind', 'left').order('full_name'),
     fetchAll(() => sb.from('students').select('id,full_name,current_class_id').eq('status', 'studying').order('full_name'))]);
   const unT = [...new Set(JOURNALS.filter(j => !j.teacher_slug && j.teacher_name).map(j => j.teacher_name))].sort(byName);
   const clsName = {}; JOURNALS.forEach(j => { clsName[j.class_id] = j.class_name; });

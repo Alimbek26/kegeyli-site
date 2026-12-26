@@ -47,8 +47,8 @@ def supabase():
 def leaders():
     """Leadership for "Issued by" and the second signature (same list as the site's Leadership page), director left out."""
     try:
-        from teachers import LEADERS, ROLES
-        return [{"n": n, "ru": ru, "r": ROLES.get(r, {})} for n, ru, r in LEADERS if r != "director"]
+        from teachers import LEADERS, ROLES, lead_shown
+        return [{"n": lead_shown(n, ru, "kaa"), "ru": lead_shown(n, ru, "ru"), "r": ROLES.get(r, {})} for n, ru, r in LEADERS if r != "director"]
     except Exception:
         return []
 

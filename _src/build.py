@@ -26,6 +26,8 @@ import bell as BL
 import ann as ANN
 import results as RS
 import heads as HD
+import stafflive as STF
+STF.photos()   # before anything looks for a photo
 import tprofile as TP
 import attendance as ATT
 import seminars as SEM
@@ -69,6 +71,14 @@ import cognia_cert as CC
 import counsel_road as CRD
 import curricula as CUA
 import lprofile as LP
+def _foot_dir(lang, t):
+    """The director in the footer: whoever has the position in the portal."""
+    d = LP.who("director", ("kaa", "en", "uz", "ru").index(lang))
+    return f'<span class="sfwho">{t["footer_dir"].split(":")[0]}: {" ".join(d["name"].split()[:2])}</span>' if d else ""
+def _foot_admin(lang, sub):
+    """The website administrator in the footer, while they work at the school."""
+    a = "Alimbek Jumamuratov"
+    return f'<span class="sfwho">{FOOT[lang][6]}: <a href="{href(lang, sub, lang, "leadership/" + LP.slug(a) + "/")}">{a}</a></span>' if any(l[0] == a for l in LEADERS) else ""
 import lfeat as LF
 import tbadges as TB
 import tgfeed as TGF
@@ -115,7 +125,7 @@ import absdesk as ABD
 import acct as ACCT
 import opportunities as OPP
 import course as CRS
-from teachers import TEACHERS, LEADERS, ROLES, SUBJECTS, CATS, latin, LEADER_INFO, latin_raw as _latin_raw, shown as _shown
+from teachers import TEACHERS, LEADERS, ROLES, SUBJECTS, CATS, latin, LEADER_INFO, latin_raw as _latin_raw, shown as _shown, lead_shown as _lead_shown
 from profiles import PROFILES, UNI, DEG, SPEC
 import re as _re, html as _html
 LI = {"kaa": 0, "en": 1, "uz": 2, "ru": 3}
@@ -206,7 +216,7 @@ def og_img(sub):
     if sub in TGA.PSUBS and TGA.photo(sub):
         return TGA.photo(sub)
     if sub == "counseling/":
-        return "photos/leaders/alimbek-jumamuratov.jpg"
+        _c = _LP.who("adviser"); return _c["photo"].replace("-s.jpg", ".jpg") if _c and _c["photo"] else "logo-512.png"
     if sub == "gallery/":
         return "photos/gallery/events/karakalpak-language-day-dance.jpg"
     return "logo-512.png"
@@ -1435,7 +1445,7 @@ def page(lang, sub=""):
       "@id": DOMAIN + path(lang) + "#school", "image": DOMAIN + "photos/school.jpg",
       "address": {"@type": "PostalAddress", "streetAddress": t["street"], "addressLocality": t["town"],
                   "addressRegion": t["region"], "addressCountry": "UZ"},
-      "employee": [{"@type": "Person", "name": (cy if lang == "ru" else la), "jobTitle": ROLES[r][lang]} for la, cy, r in LEADERS]}
+      "employee": [{"@type": "Person", "name": _lead_shown(la, cy, lang), "jobTitle": ROLES[r][lang]} for la, cy, r in LEADERS]}
     ld = [school]
     if sub == "":
         title, desc = t["title"], t["desc"]
@@ -1639,7 +1649,7 @@ def page(lang, sub=""):
             _tools = [(_h("abroad/plan/"), AB.PL.TITLE[i]), (_h("abroad/calendar/"), AB.DLN.NAME[i]), (_h("abroad/checklist/"), AB.CKL.NAME[i]), (_h("abroad/scholarships/"), AB.SUBNAME["abroad/scholarships/"][i]),
                       (_h("ielts/"), IE.NAME[i]), (_h("abroad/sat/"), AB.SAT.NAME[i]), (_h("abroad/essay/"), AB.ESS.NAME[i]), (_h("abroad/commonapp/"), AB.AP.NAME["abroad/commonapp/"][i]),
                       (_h("abroad/ucas/"), AB.AP.NAME["abroad/ucas/"][i]), (_h("abroad/calculator/"), AB.CAL.NAME[i]), (_h("abroad/gpa/"), AB.GPA.NAME[i])]
-            inner = CSL.body(i, up, _h, {"PHONE": PHONE, "PHONE_TXT": PHONE_TXT, "EMAIL": EMAIL, "TG": INFO.TG2, "PROFILE": "leadership/alimbek-jumamuratov/"}, _tools)
+            inner = CSL.body(i, up, _h, {"PHONE": PHONE, "PHONE_TXT": PHONE_TXT, "EMAIL": EMAIL, "TG": INFO.TG2, "PROFILE": (LP.who("adviser") or {"sub": "leadership/"})["sub"]}, _tools)
         elif sub == SUP.SUB:
             inner = SUP.body(i, up, lambda k: href(lang, sub, lang, k), {"PHONE": PHONE, "PHONE_TXT": PHONE_TXT, "EMAIL": EMAIL, "TG": TG})
         elif sub == INTL.SUB:
@@ -1797,7 +1807,7 @@ screen.colorDepth:screen.pixelDepth))+";u"+escape(document.URL)+
     </ul></div>
   </div>
   <div class="wrap"><ul class="sflinks"><li class="sfhl">{ {"kaa": "Paydalı siltewler", "en": "Useful links", "uz": "Foydali havolalar", "ru": "Полезные ссылки"}[lang] }</li>{foot_more}</ul></div>
-  <div class="sfbar"><div class="wrap"><span>© 2022–{_dt.date.today().year} {t['brand']}. {_re.sub(r'^© \d+ ', '', t['rights']).rstrip('.')}.</span><span class="sfwho">{t['footer_dir']}</span><span class="sfwho">{FOOT[lang][6]}: <a href="{href(lang, sub, lang, 'leadership/alimbek-jumamuratov/')}">Alimbek Jumamuratov</a></span><span class="gcv" id="gcv" hidden><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.500-7 10-7 10 7 10 7-3.500 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><span id="gcpw" hidden>{VIEWS_TXT[lang][0]}: <b id="gcp">…</b></span><span id="gctw" hidden>{VIEWS_TXT[lang][1]}: <b id="gct">…</b></span></span><span class="onl" id="onl" hidden><i aria-hidden="true"></i>{ONLINE_TXT[lang]}: <b id="onc">1</b></span><span class="lvi"><!--LiveInternet logo--><a href="https://www.liveinternet.ru/click"
+  <div class="sfbar"><div class="wrap"><span>© 2022–{_dt.date.today().year} {t['brand']}. {_re.sub(r'^© \d+ ', '', t['rights']).rstrip('.')}.</span>{_foot_dir(lang, t)}{_foot_admin(lang, sub)}<span class="gcv" id="gcv" hidden><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.500-7 10-7 10 7 10 7-3.500 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><span id="gcpw" hidden>{VIEWS_TXT[lang][0]}: <b id="gcp">…</b></span><span id="gctw" hidden>{VIEWS_TXT[lang][1]}: <b id="gct">…</b></span></span><span class="onl" id="onl" hidden><i aria-hidden="true"></i>{ONLINE_TXT[lang]}: <b id="onc">1</b></span><span class="lvi"><!--LiveInternet logo--><a href="https://www.liveinternet.ru/click"
 target="_blank" rel="noopener"><img src="https://counter.yadro.ru/logo?24.6"
 title="{LVI_TXT[lang]}"
 alt="{LVI_TXT[lang]}" style="border:0" width="88" height="15"/></a><!--/LiveInternet--></span>{topsayt(sub)}<a href="#top" class="sftop">{FOOT[lang][4]} ↑</a></div></div>
@@ -1905,8 +1915,9 @@ def home_news(i, lang, up, heading):
 
 def home_body(lang, t, i, up):
     _mx = max(sum(1 for x in TEACHERS if x[1] == k) for k in SUBJECTS)
+    _vis = lambda k: SUBJ_VIS.get(k) or next(iter(SUBJ_VIS.values()))   # a subject typed in the portal has no own picture (sql/211)
     subj_tags = "".join(
-        f'<li class="subc" style="--mc:{SUBJ_VIS[k][1]};--w:{max(8, round(100*sum(1 for x in TEACHERS if x[1] == k)/_mx))}%"><span class="mi">{_I(SUBJ_VIS[k][0])}</span><span class="sn">{v[lang]}</span><b>{sum(1 for x in TEACHERS if x[1] == k)}</b><i class="sbar"></i></li>'
+        f'<li class="subc" style="--mc:{_vis(k)[1]};--w:{max(8, round(100*sum(1 for x in TEACHERS if x[1] == k)/_mx))}%"><span class="mi">{_I(_vis(k)[0])}</span><span class="sn">{v[lang]}</span><b>{sum(1 for x in TEACHERS if x[1] == k)}</b><i class="sbar"></i></li>'
         for k, v in SUBJECTS.items() if any(x[1] == k for x in TEACHERS))
     _hi = sum(1 for x in TEACHERS if x[2] == "high"); _ns = len({x[1] for x in TEACHERS})
     teach_stats = (f'<div class="tstats"><div><b>{len(TEACHERS)}</b><span>{TSTAT[lang][0]}</span></div><div><b>{_ns}</b><span>{TSTAT[lang][1]}</span></div><div><b>{_hi}</b><span>{CATS["high"][lang]}</span></div></div>')
@@ -2037,7 +2048,7 @@ CT_TX = {
  "w": [
   ("admission/", "admission", ("Mektepke qabıl", "Admission to the school", "Maktabga qabul", "Поступление в школу"), ("Qabıl shártleri, sınaqlar hám hújjetler.", "Entry rules, tests and documents.", "Qabul shartlari, sinovlar va hujjatlar.", "Условия приёма, испытания и документы.")),
   ("absence/", "absence", ("Balańız sabaqqa kelmese", "Your child will be absent", "Farzandingiz darsga kelmasa", "Ребёнок не придёт на уроки"), ("Klass basshısına onlayn xabar beriń.", "Tell the class teacher online.", "Sinf rahbariga onlayn xabar bering.", "Сообщите классному руководителю онлайн.")),
-  ("leadership/feruza-nizamatdinova/", "leadership", ("Direktor menen ushırasıw", "Meet the principal", "Direktor bilan uchrashuv", "Встреча с директором"), ("Ushırasıwǵa onlayn jazılıń.", "Book a meeting online.", "Uchrashuvga onlayn yoziling.", "Запишитесь на встречу онлайн.")),
+  ((LP.who("director") or {"sub": "leadership/"})["sub"], "leadership", ("Direktor menen ushırasıw", "Meet the principal", "Direktor bilan uchrashuv", "Встреча с директором"), ("Ushırasıwǵa onlayn jazılıń.", "Book a meeting online.", "Uchrashuvga onlayn yoziling.", "Запишитесь на встречу онлайн.")),
   ("teachers/", "teachers", ("Muǵallim menen baylanıs", "Contact a teacher", "O‘qituvchi bilan bog‘lanish", "Связаться с учителем"), ("Profillerde Telegram baylanısı bar.", "Teacher profiles have a Telegram contact.", "Profillarda Telegram aloqasi bor.", "В профилях есть контакт в Telegram.")),
   ("counseling/", "abroad", ("Universitetke kiriw", "University admission", "Universitetga kirish", "Поступление в университет"), ("Mektep keńesshisinen másláhát.", "Advice from our school counselor.", "Maktab maslahatchisidan maslahat.", "Советы школьного консультанта.")),
   ("verify/", "results", ("Sertifikattı tekseriw", "Verify a certificate", "Sertifikatni tekshirish", "Проверить сертификат"), ("QR yamasa kod arqalı.", "By QR code or check code.", "QR yoki kod orqali.", "По QR-коду или коду проверки.")),
@@ -2163,7 +2174,7 @@ open(os.path.join(ROOT, CSS_FILE), "w", encoding="utf-8").write(STYLE_MIN)
 open(os.path.join(ROOT, "sw.js"), "w", encoding="utf-8").write(open(os.path.join(SRC, "sw.js"), encoding="utf-8").read())
 # Old addresses of merged profiles: small redirect pages (links already shared keep working)
 for _lang in ORDER:
-    for _old, _new in {**LP.REDIRECTS, "sprint/": SPR.SUB, JET.OLD_SUB: JET.SUB}.items():
+    for _old, _new in {**LP.REDIRECTS, **STF.redirects(), "sprint/": SPR.SUB, JET.OLD_SUB: JET.SUB}.items():
         _d = os.path.join(ROOT, path(_lang), _old); os.makedirs(_d, exist_ok=True)
         _to = href(_lang, _old, _lang, _new)
         open(os.path.join(_d, "index.html"), "w", encoding="utf-8").write(
@@ -2174,6 +2185,7 @@ for _lang in ORDER:
 CD.build(ROOT)   # certificate desk (private tool, not in the sitemap)
 ABD.build(ROOT)  # absence requests: staff page (private, not in the sitemap)
 import portal_data as _PD
+STF.save(ROOT)   # portal/data/site-staff.json: spare copy of the teachers and staff; the portal page looks there whether a change is online
 INFO.save(ROOT)   # portal/data/site-info.json: spare copy of the contact details and admission dates; the portal page looks there whether a change is online
 INFO.papers(ROOT)   # letterheads of the portal's papers (published copy only)
 NW._NLV.save(ROOT)   # portal/data/site-news.json: spare copy of the news and announcements written in the portal

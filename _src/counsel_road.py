@@ -127,7 +127,7 @@ def body(i, up, href, tg):
             f'<p class="crleg"><span><i class="crcell v2"></i>{T["lg_on"][i]}</span><span><i class="crcell v1"></i>{T["lg_pt"][i]}</span></p></div>')
     cta = (f'<div class="cscta"><div><h2>{T["ask"][i]}</h2><p>{T["ask_p"][i]}</p></div><p class="btns">'
            f'<a class="btn p" href="https://t.me/{tg}" rel="noopener" target="_blank">{_svg(I_TG)} Telegram</a>'
-           f'<a class="btn s" href="{href("leadership/alimbek-jumamuratov/")}">{T["prof"][i]} →</a></p></div>')
+           f'<a class="btn s" href="{href((__import__("lprofile").who("adviser") or {"sub": "counseling/"})["sub"])}">{T["prof"][i]} →</a></p></div>')
     js = ("<script>(function(){var gs=document.querySelectorAll('.crg'),vs=document.querySelectorAll('.crv'),cs=document.querySelectorAll('.crc'),rs=document.querySelectorAll('.crrow[data-g]'),"
           "cn=document.querySelector('.crcnt'),cv=document.querySelector('.cplan.crl'),yv=document.querySelector('.cryear'),em=document.querySelector('.crempty');"
           "function g(x){var n=0;gs.forEach(function(b){b.setAttribute('aria-pressed',b.dataset.g===x)});"
