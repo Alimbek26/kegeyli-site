@@ -5,6 +5,7 @@
 //   Control panel "Backups" tab (control.html, sql/153), admin token + the "backups" tool (cp_can_uid; with the 6-digit code when that rule is on):
 //     {action: "backups"}            → the .dump files in kegeyli-private/db-backups/ + the last runs of db-backup.yml
 //     {action: "backup_url", key}    → a download link that works for 5 minutes (written into cp_backup_log)
+//     {action: "build_site"}         → starts build.yml on GitHub, so that news published in the portal (sql/207) appears in minutes, not at 00:05 (same secret)
 //     {action: "backup_now"}         → starts db-backup.yml on GitHub (needs secret GH_ACTIONS_TOKEN: fine-grained, this repo, Actions: write)
 // Saves one snapshot per service with sd_save(): github, supabase, r2. The Oracle server sends its own (sd_oracle_push).
 // Secrets: R2_ACCOUNT_ID, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY (already set for the files function).
@@ -203,11 +204,14 @@ export async function backupUrl(key: string) {
   const signed = await r2s3().sign(u.toString(), { method: "GET", aws: { signQuery: true } });
   return signed.url;
 }
-export async function backupNow() {
+export const backupNow = () => startWorkflow("db-backup.yml");
+// a second press while a build waits is harmless: build.yml keeps only the newest run
+export const buildSite = () => startWorkflow("build.yml");
+async function startWorkflow(file: string) {
   const tok = env("GH_ACTIONS_TOKEN");
   if (!tok) return { ok: false, code: "no_token" };
   const repo = env("GITHUB_REPOS", "Alimbek26/kegeyli-site").split(",")[0].trim();
-  const r = await fetch(`https://api.github.com/repos/${repo}/actions/workflows/db-backup.yml/dispatches`, {
+  const r = await fetch(`https://api.github.com/repos/${repo}/actions/workflows/${file}/dispatches`, {
     method: "POST", headers: { "Accept": "application/vnd.github+json", "Authorization": "Bearer " + tok, "User-Agent": "kegeyli-storage-monitor", "Content-Type": "application/json" },
     body: JSON.stringify({ ref: "main" }),
   });
@@ -274,6 +278,11 @@ Deno.serve(async (req) => {
         if (!BACKUP_RE.test(key) || !(await backupList()).files.some((f) => f.key === key)) return json({ error: "No such backup" }, 404);
         await log(w, "download", key);
         return json({ ok: true, url: await backupUrl(key) });
+      }
+      case "build_site": {   // any administrator: caller() lets nobody else in
+        if (w.cron) return json({ error: "Not allowed" }, 403);
+        const r = await buildSite();
+        return json(r, r.ok ? 200 : r.code === "no_token" ? 503 : 502);
       }
       case "backup_now": {
         if (!(await may(w, "backups"))) return json({ error: "Not allowed" }, 403);

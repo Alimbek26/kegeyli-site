@@ -5,7 +5,7 @@ create schema auth; grant usage on schema auth to anon, authenticated;
 create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('t.uid', true), '')::uuid $$;
 create table public.profiles (id uuid primary key, role text);
 create function public.is_staff() returns boolean language sql stable security definer as $$ select exists (select 1 from public.profiles where id = auth.uid() and role in ('admin', 'teacher')) $$;
-create function public.sd_feature(p_kind text, p_name text) returns text language sql as $$ select case when p_name ~ '^(assistant_|rv_)' then 'website' else 'other' end $$;
+create function public.sd_feature(p_kind text, p_name text) returns text language sql as $$ select case when p_name ~ '^(assistant_|sn_|rv_)' then 'website' else 'other' end $$;
 \i portal/sql/206-kitap-lines.sql
 \i portal/sql/206-kitap-lines.sql
 create function public.test_ok(c boolean, l text) returns void language plpgsql as $$ begin if coalesce(c, false) then raise warning 'PASS  %', l; else raise exception 'FAIL  %', l; end if; end $$;

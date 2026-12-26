@@ -2,11 +2,21 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
-## 2026-12-26 (50): Kitap: scanned Karakalpak books become text (run SQL 206 for one button)
+## 2026-12-26 (51): News and announcements of the website are written in the portal (SQL 207, function `storage-monitor`)
+- New portal page "Sayt jańalıqları" (`sitenews.html`): write news with photos in up to 4 languages, or a short announcement with a beginning and an end. Beside the form you see how it will look on the website. Only Karakalpak is required; an empty language shows the Karakalpak text.
+- Administrators publish. "Kim jaza aladı": staff chosen there can write, and their text waits for an administrator, who publishes it or returns it with a reason. The menu shows how many wait.
+- News gets its own page, like the older ones, about 5 minutes after "Saytqa shıǵarıw" (the button starts the website build). If GitHub does not answer, it appears with the nightly build after 00:05. A date in the future waits for its day.
+- Announcements appear at once on the home page and on announcements/, and go away by themselves when they end. The line at the top of every page follows with the build.
+- Nothing gets lost: "Sayttan alıw" keeps the text in the portal, "Ózgerisler tariyxı" keeps every saved version, and unsaved text comes back after the page was closed.
+- Older news and the automatic posts stay as they were (`_src/news.py`). If the portal cannot be read, the build uses the copy on the website (`portal/data/site-news.json`).
+- To switch on: run `portal/sql/207-site-news.sql`, then deploy the function `storage-monitor`. After running 186, 204 or 205 again, run 207 again.
+- **How to check**: portal, "Sayt jańalıqları", "Xabarlandırıw jazıw", "Búgin keshke shekem", publish, then open kegeyliqm.uz/announcements/. Take it off the website again with "Sayttan alıw". Tests: `portal/tests/ui/check_sitenews.py`, `portal/tests/ui/check_sitenews_site.py`, `portal/tests/rls/207-site-news.sql`.
+
+## 2026-12-26 (50): Kitap: scanned Karakalpak books become text (SQL 206)
 - New page kitap/ in 4 languages, opened from Resources on the home page (tab Tools). A person drops a scan (PDF or photo); the page splits double pages, straightens them and reads them. Everything happens in the browser: the scan is not sent anywhere, and the book is kept on that device only.
 - Reads Karakalpak in Cyrillic and Latin letters with our own trained models, and Uzbek, Russian and English with the general ones. Words the program is not sure of are marked red; the piece of the scan stands above the line being corrected.
 - Saves as Word, text or a PDF that can be searched.
-- "Help Kitap read better": a signed-in member of staff may send corrected lines (small pictures of single lines + the text) for the next training. Needs `portal/sql/206-kitap-lines.sql`; without it only this button gives an error.
+- "Help Kitap read better": a signed-in member of staff may send corrected lines (small pictures of single lines + the text) for the next training. New table `kt_lines` in the database (`portal/sql/206-kitap-lines.sql`).
 - The two Karakalpak models can be downloaded from the page (Apache 2.0).
 - **How to check**: open kegeyliqm.uz/kitap/, drop a scan of two or three pages, press a red word, correct it, save as Word.
 

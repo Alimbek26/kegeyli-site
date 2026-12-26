@@ -609,6 +609,7 @@ function navHtml(active, profile) {
   if (profile && profile.role === 'admin' && FEATURES.inbox) items.push(['inbox.html', 'inbox', 'ix_title']);   // incoming letters (sql/179)
   if (profile && profile.role === 'admin' && FEATURES.spravka) items.push(['spravka.html', 'idcard', 'spv_title']);   // proof of study or work (sql/109), admins only
   if (profile && profile.role === 'admin' && FEATURES.admission) items.push(['admission.html', 'flag', 'ik_title']);   // admission requests from the website form (sql/146), admins only
+  if (profile && profile.role === 'admin' && FEATURES.sitenews) items.push(['sitenews.html', 'megaphone', 'snw_title']);   // news and announcements of the website (sql/207); writers: teacherNav
   if (profile && profile.role === 'admin' && FEATURES.reviews) items.push(['reviews.html', 'star', 'rvp_title']);   // reviews of the school from the website (sql/204), admins only
   if (profile && profile.role === 'admin' && FEATURES.bank) items.push(['bank.html', 'layers', 'qb_title']);   // question bank for the DTM paper tests (sql/110)
   if (profile && profile.role === 'admin' && FEATURES.bank) items.push(['guests.html', 'users', 'gst_title']);   // guests from other schools: approve, university match, DTM booklets (sql/186)
@@ -688,6 +689,7 @@ async function qbAccess(p) {
   const nav = document.getElementById('nav');
   if (yes && nav && nav.children.length) { nav.innerHTML = navHtml(pageNavKey(p), p); fitNav(); renderTabbar(); }
 }
+const snwRole = () => { try { return localStorage.getItem('kq-snw') === '1'; } catch { return false; } };   // menu_counts says who may write (snw)
 function teacherNav() {
   const items = [['dashboard.html', 'home', 'dashboard'], ['tasks.html', 'check', 'tk_title']];
   if (FEATURES.journal) items.push(['journal.html', 'notebook', 'jr_title']);   // PIIMA journal copy (sql/86)
@@ -709,6 +711,7 @@ function teacherNav() {
   if (FEATURES.bank && qbRole()) items.push(['bank.html', 'layers', 'qb_title']);   // teachers with a subject (sql/110)
   if (FEATURES.library) items.push(['library.html', 'book', 'lb_title']);
   items.push(['articles.html', 'article', 'ax_title']);
+  if (FEATURES.sitenews && snwRole()) items.push(['sitenews.html', 'megaphone', 'snw_title']);   // named writers of the website's news (sql/207)
   items.push(['blog.html', 'edit', 'bl_title']);
   if (FEATURES.lessons) items.push(['learn.html', 'play', 'lessons']);
   if (FEATURES.forum) items.push(['forum.html', 'chats', 'forum']);
@@ -738,7 +741,7 @@ const NAV_GROUPS = [
   ['nav_g_talk', 'chats', ['chat.html', 'forum.html', 'blog.html', 'articles.html']],
   ['nav_g_school', 'grad', ['timetable.html', 'calendar.html', 'teachers.html', 'workers.html', 'help.html']],
   ['nav_g_work', 'check', ['approvals.html', 'tasks.html', 'reports.html', 'observe.html', 'seminars.html', 'pedkenes.html']],
-  ['nav_g_office', 'stamp', ['inbox.html', 'orders.html', 'spravka.html', 'admission.html', 'reviews.html']],
+  ['nav_g_office', 'stamp', ['inbox.html', 'orders.html', 'spravka.html', 'admission.html', 'reviews.html', 'sitenews.html']],
   ['nav_g_manage', 'shield', ['control.html', 'guests.html', 'files.html', 'admin.html']],
   ['nav_g_apps', 'download', ['ejournal.html', 'checkin.html', 'ai-worker.html']]
 ];
@@ -753,7 +756,7 @@ const NAV_PAIRS = [
 // Menu links -> [{ key, ic, links }], empty groups left out.
 // Admins get one more group, "Website": the pages that change what visitors of kegeyliqm.uz see or send. It sits just before
 // Management; its pages leave their usual groups for admins only (teachers and students keep the old groups).
-const NAV_SITE = ['nav_g_site', 'article', ['blog.html', 'articles.html', 'forum.html', 'reviews.html', 'admission.html', 'files.html']];
+const NAV_SITE = ['nav_g_site', 'article', ['sitenews.html', 'blog.html', 'articles.html', 'forum.html', 'reviews.html', 'admission.html', 'files.html']];
 function navGroupList() {
   let role = ''; try { role = (CURRENT_PROFILE || CACHED_ME || {}).role; } catch {}
   if (role !== 'admin') return NAV_GROUPS;
@@ -876,6 +879,7 @@ const FEATURES = {
   observe: true,         // lesson observations (sql/53, observe.html)
   pedkenes: true,        // pedagogical council: meetings, votes, minutes (sql/94, pedkenes.html)
   admission: true,       // admission requests from the website form (sql/146, admission.html; admins only)
+  sitenews: true,        // news and announcements of the website, written in the portal (sql/207, sitenews.html)
   reviews: true,         // reviews of the school from the website: check, publish, reply (sql/204, reviews.html; admins only)
   spravka: true,         // maǵlıwmatnama: proof of study or work, register, QR check (sql/109, spravka.html; admins only)
   orders: true,          // orders: class transfer, register, QR check (sql/103, orders.html; admins only)
@@ -992,7 +996,7 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden && do
 
 /* ---------- Numbers in the menu: work that is waiting for this person (sql/95 menu_counts; staff only) ---------- */
 // The number goes down when the work is done, not when a notice is read. MENU_N is declared near the top (the menu is drawn early).
-const MENU_AT = { 'absence-desk.html': 'absence', 'portfolio.html': 'portfolio', 'cert-desk.html': 'certs', 'tests.html': 'tests', 'reports.html': 'reports', 'admin.html': 'accounts', 'admission.html': 'admission', 'guests.html': 'guests', 'reviews.html': 'reviews', 'approvals.html': 'uploads' };
+const MENU_AT = { 'absence-desk.html': 'absence', 'portfolio.html': 'portfolio', 'cert-desk.html': 'certs', 'tests.html': 'tests', 'reports.html': 'reports', 'admin.html': 'accounts', 'admission.html': 'admission', 'guests.html': 'guests', 'reviews.html': 'reviews', 'sitenews.html': 'sitenews', 'approvals.html': 'uploads' };
 const menuN = (a) => MENU_N[MENU_AT[a.getAttribute('href')]] || 0;
 function putMenuN(a) {
   const n = menuN(a);
@@ -1013,6 +1017,7 @@ async function menuCounts() {
   clearTimeout(MENU_T); MENU_T = setTimeout(() => { if (!document.hidden) menuCounts().catch(() => {}); }, 120000);
   const { data, error } = await sb.rpc('menu_counts');
   if (error) return;
+  try { localStorage.setItem('kq-snw', data && data.snw ? '1' : '0'); } catch {}   // seen by teacherNav on the next page
   const was = JSON.stringify(MENU_N), now = JSON.stringify(data || {});
   if (was !== now) {
     MENU_N = data || {};
@@ -1025,7 +1030,7 @@ let MENU_S = null;
 function menuCountsSoon() { clearTimeout(MENU_S); MENU_S = setTimeout(() => menuCounts().catch(() => {}), 300); }
 document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - MENU_AT_MS > 15000) menuCountsSoon(); });
 // After an action that finishes waiting work, the numbers are read again
-const MENU_WORK = ['abs_desk', 'ik_desk', 'rv_desk', 'cert_desk', 'portfolio_review', 'portfolio_save', 'portfolio_delete', 'tp_review_set', 'tp_review_save', 'report_review', 'gx_admin_set', 'cu_review'];
+const MENU_WORK = ['abs_desk', 'ik_desk', 'rv_desk', 'sn_desk', 'cert_desk', 'portfolio_review', 'portfolio_save', 'portfolio_delete', 'tp_review_set', 'tp_review_save', 'report_review', 'gx_admin_set', 'cu_review'];
 (() => {
   const rpc = sb.rpc.bind(sb);
   sb.rpc = (name, args, ...rest) => {

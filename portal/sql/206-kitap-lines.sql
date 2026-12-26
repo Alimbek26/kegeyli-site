@@ -64,5 +64,5 @@ declare d text;
 begin
   if to_regprocedure('public.sd_feature(text,text)') is null then return; end if;
   d := pg_get_functiondef('public.sd_feature(text,text)'::regprocedure);
-  if position('|rv_|kt_)' in d) = 0 then execute replace(d, '^(assistant_|rv_)', '^(assistant_|rv_|kt_)'); end if;
+  if position('|kt_' in d) = 0 then execute replace(d, '|rv_)', '|rv_|kt_)'); end if;   -- works before and after 207
 end $do$;
