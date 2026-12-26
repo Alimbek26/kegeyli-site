@@ -2,9 +2,11 @@
 // "Add a folder" takes the owner's folder with one folder per student: MDOC.plan() finds the student by the folder's name and the kind by the file's name; nothing is sent before the list
 // is shown and the button pressed. Files already in the portal (same name, same student) are skipped. Loaded BEFORE milliy.js, uses its helpers. MDOC.rows = null while sql/200 is not run.
 const MDOC = (() => {
-  const M = { rows: null }, KINDS = ['photo', 'id', 'transcript', 'exam', 'award', 'other'], IC = { photo: 'user', id: 'lock', transcript: 'book', exam: 'chart', award: 'star', other: 'file' };
+  const M = { rows: null, sent: [] }, KINDS = ['photo', 'id', 'transcript', 'exam', 'award', 'other'], IC = { photo: 'user', id: 'lock', transcript: 'book', exam: 'chart', award: 'star', other: 'file' };
   const EXT = /\.(pdf|jpe?g|png|webp|heic|docx?|xlsx?|pptx?)$/i, MIME = { pdf: 'application/pdf', jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', webp: 'image/webp', heic: 'image/heic', doc: 'application/msword', docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', xls: 'application/vnd.ms-excel', xlsx: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', ppt: 'application/vnd.ms-powerpoint', pptx: 'application/vnd.openxmlformats-officedocument.presentationml.presentation' };
-  M.load = async () => { const { data, error } = await fetchAll(() => sb.from('md_docs').select('*').order('id')); M.rows = error ? null : data || []; };
+  M.load = async () => { const { data, error } = await fetchAll(() => sb.from('md_docs').select('*').order('id')); M.rows = error ? null : data || []; const r = await fetchAll(() => sb.from('md_sent').select('*').eq('state', 'waiting').order('id')); M.sent = r.error ? [] : r.data || []; };
+  // documents students sent (sql/201): who waits for an answer
+  M.waiting = () => [...new Set(M.sent.filter(x => stu(x.student_id)).map(x => x.student_id))];
   /* ---- rules ---- */
   // words of a name in any order, without signs and doubled letters: "Sundetbaaeva Manshuk" = "Manshuk Sundetbaeva"
   const key = (n) => String(n || '').toLowerCase().replace(/ı/g, 'i').normalize('NFD').replace(/[^a-z\s]/g, '').replace(/(.)\1+/g, '$1').split(/\s+/).filter(Boolean).sort().join(' ');
@@ -70,10 +72,11 @@ const MDOC = (() => {
   }
   M.button = () => (M.rows ? `<button class="btn ghost" id="aDoc">${icon('upload', 16)} ${esc(t('mq_dc_folder'))}</button>` : ''); M.mount = () => { if ($('aDoc')) $('aDoc').onclick = () => open(); };
   /* ---- the card on a student's page ---- */
+  const sentBox = (s) => { const w = M.sent.filter(x => x.student_id === s.id); return w.length ? `<div class="mq-sd"><h3>${icon('inbox', 16)} ${esc(t('mq_sd_t'))} <small>${w.length}</small></h3>${w.map(x => `<div class="mq-sd-r"><div><b>${esc(x.title)}</b><small>${[t('dk_sd_k_' + x.kind), x.on_date ? fmtDate(x.on_date) : '', fmtDate(x.created_at)].filter(Boolean).map(esc).join(' · ')}</small></div><button type="button" class="btn sm" data-ds="${x.id}">${esc(t('mq_sd_chk'))}</button></div>`).join('')}</div>` : ''; };
   M.card = (s) => {
     if (!M.rows) return ''; const l = M.rows.filter(r => r.student_id === s.id).sort((a, b) => (b.on_date || '').localeCompare(a.on_date || '') || a.title.localeCompare(b.title));
     const li = (r) => `<li><span class="mq-dc-i ${r.kind}">${icon(IC[r.kind], 16)}</span><button type="button" class="mq-dc-t" data-do="${r.id}"><b>${esc(r.title)}</b><small>${[r.on_date ? fmtDate(r.on_date) : '', r.size_kb ? mb(r.size_kb * 1024) : ''].filter(Boolean).join(' · ')}</small></button><button type="button" class="iconbtn sm" data-dd="${r.id}" title="${esc(t('fl_download'))}" aria-label="${esc(t('fl_download'))}: ${esc(r.title)}">${icon('download', 15)}</button><button type="button" class="iconbtn sm" data-dx="${r.id}" title="${esc(t('delete'))}" aria-label="${esc(t('delete'))}: ${esc(r.title)}">${icon('trash', 15)}</button></li>`;
-    return `<div class="card" id="dcCard"><div class="card-h"><h2>${icon('file', 18)} ${esc(t('mq_dc_t'))}${l.length ? ` <small class="muted">${l.length}</small>` : ''}</h2><button type="button" class="btn ghost sm" data-da>${icon('plus', 14)} ${esc(t('mq_dc_add'))}</button></div>${l.length ? `<div class="mq-dc-ks">${KINDS.map(k => [k, l.filter(r => r.kind === k)]).filter(x => x[1].length).map(([k, x]) => `<div><h3>${esc(t('mq_dc_k_' + k))} <small class="muted">${x.length}</small></h3><ul class="mq-dc-l">${x.map(li).join('')}</ul></div>`).join('')}</div>` : `<p class="muted">${esc(t('mq_dc_empty'))}</p>`}<p class="muted mq-dc-n">${icon('lock', 13)} ${esc(t('mq_dc_priv'))}</p></div>`;
+    return `<div class="card" id="dcCard"><div class="card-h"><h2>${icon('file', 18)} ${esc(t('mq_dc_t'))}${l.length ? ` <small class="muted">${l.length}</small>` : ''}</h2><button type="button" class="btn ghost sm" data-da>${icon('plus', 14)} ${esc(t('mq_dc_add'))}</button></div>${sentBox(s)}${l.length ? `<div class="mq-dc-ks">${KINDS.map(k => [k, l.filter(r => r.kind === k)]).filter(x => x[1].length).map(([k, x]) => `<div><h3>${esc(t('mq_dc_k_' + k))} <small class="muted">${x.length}</small></h3><ul class="mq-dc-l">${x.map(li).join('')}</ul></div>`).join('')}</div>` : `<p class="muted">${esc(t('mq_dc_empty'))}</p>`}<p class="muted mq-dc-n">${icon('lock', 13)} ${esc(t('mq_dc_priv'))}</p></div>`;
   };
   M.wire = (s) => {
     const c = $('dcCard'); if (!c) return; const row = (id) => M.rows.find(r => r.id === +id);
@@ -81,10 +84,26 @@ const MDOC = (() => {
     const get = async (r, download, w) => { try { const j = await filesApi({ action: 'sign-download', id: r.file_path.slice(3), download }); if (w) w.location.href = j.url; else location.href = j.url; } catch (e) { w?.close(); toast(errText(e), 'err'); } };
     c.querySelectorAll('[data-do]').forEach(b => { b.onclick = () => get(row(b.dataset.do), false, window.open('', '_blank')); });   // opened at once, so pop-up blockers allow it
     c.querySelectorAll('[data-dd]').forEach(b => { b.onclick = () => get(row(b.dataset.dd), true); });
+    c.querySelectorAll('[data-ds]').forEach(b => { b.onclick = () => check(M.sent.find(x => x.id === +b.dataset.ds), get); });
     c.querySelectorAll('[data-dx]').forEach(b => { b.onclick = async () => { const r = row(b.dataset.dx); if (!await ask(t('mq_dc_del', { n: r.title }), { danger: true })) return; b.disabled = true; const { error } = await M.drop([r]); if (error) { b.disabled = false; return toast(errText(error), 'err'); } toast(t('saved')); route(); }; });
   };
+  function check(x, get) {
+    const d = document.createElement('dialog'); d.className = 'un-dlg mq-dlg'; const K = ['exam', 'award', 'transcript', 'other'];
+    d.innerHTML = `<div class="un-dlg-h"><h2>${icon('inbox', 18)} ${esc(stu(x.student_id).full_name)}</h2><button type="button" class="iconbtn" data-x aria-label="${esc(t('cancel'))}">${icon('x', 18)}</button></div><button type="button" class="btn ghost" data-see>${icon('eye', 16)} ${esc(t('mq_sd_see'))}</button><div class="un-f">${inp('title', 'dk_sd_name', x.title, 'maxlength="120"', true)}${pick('kind', 'mq_kind', K, x.kind, k => t('dk_sd_k_' + k))}${inp('on_date', 'mq_day', x.on_date, 'type="date"')}
+      <label class="un-wide">${esc(t('mq_sd_why'))}<textarea name="reply" maxlength="500" rows="2"></textarea></label><div class="un-wide mq-btns">${[1, 2, 3].map(i => `<button type="button" class="mq-chip" data-w="${i}">${esc(t('mq_sd_w' + i))}</button>`).join('')}</div></div><p class="err" role="alert" hidden></p><div class="un-dlg-f"><button type="button" class="btn danger ghost" data-no>${esc(t('mq_sd_no'))}</button><button type="button" class="btn" data-yes>${icon('check', 16)} ${esc(t('mq_sd_yes'))}</button></div>`;
+    document.body.appendChild(d); d.showModal(); const q = (s) => d.querySelector(s), close = () => { d.close(); d.remove(); }; q('[data-x]').onclick = close; d.addEventListener('cancel', (e) => { e.preventDefault(); close(); });
+    q('[data-see]').onclick = () => get({ file_path: 'r2:' + x.file_id }, false, window.open('', '_blank')); d.querySelectorAll('[data-w]').forEach(b => { b.onclick = () => { q('[name=reply]').value = b.textContent; }; });
+    const go = async (yes) => {
+      const e = q('.err'), why = q('[name=reply]').value.trim(); e.hidden = true; if (!yes && why.length < 3) { e.textContent = t('mq_sd_need'); e.hidden = false; q('[name=reply]').focus(); return; }
+      d.querySelectorAll('[data-yes],[data-no]').forEach(b => { b.disabled = true; });
+      const { data, error } = await sb.rpc('md_sent_decide', { p_id: x.id, p_ok: yes, p_kind: q('[name=kind]').value, p_title: q('[name=title]').value.trim() || null, p_date: q('[name=on_date]').value || null, p_reply: yes ? null : why });
+      if (error) { e.textContent = errText(error); e.hidden = false; d.querySelectorAll('[data-yes],[data-no]').forEach(b => { b.disabled = false; }); return; }
+      if (data) filesApi({ action: 'delete', id: data }).catch(() => {}); close(); toast(t('saved')); await reload();
+    };
+    q('[data-yes]').onclick = () => go(true); q('[data-no]').onclick = () => go(false);
+  }
   // the file in R2 first, then its line: a file is never left behind without a line
   M.drop = async (list) => { for (const r of list) { try { await filesApi({ action: 'delete', id: r.file_path.slice(3) }); } catch (e) { if (e.message !== 'not found') return { error: e }; } const { error } = await sb.from('md_docs').delete().eq('id', r.id); if (error) return { error }; M.rows = M.rows.filter(x => x !== r); } return {}; };
-  M.clear = (sid) => M.drop((M.rows || []).filter(r => r.student_id === sid));
+  M.clear = async (sid) => { for (const x of M.sent.filter(y => y.student_id === sid)) { try { await filesApi({ action: 'delete', id: x.file_id }); } catch (e) { if (e.message !== 'not found') return { error: e }; } } return M.drop((M.rows || []).filter(r => r.student_id === sid)); };
   return M;
 })();

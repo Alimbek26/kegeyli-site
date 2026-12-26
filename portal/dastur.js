@@ -3,7 +3,8 @@
 // Rules MDC (milliy-core.js: mine, pace, course …), labels dastur-i18n.js (dk_), styles dastur.css (dk-).
 const $ = (id) => document.getElementById(id), VIEWS = ['home', 'tasks', 'unis', 'wins'], AS = (/[?&]as=(\d+)\b/.exec(location.search) || [])[1];
 const rpc = async (name, args) => { const { data, error } = await sb.rpc(name, args); if (error) throw error; return data; };
-let MODE = location.hash === '#signup' ? 'up' : 'in', D = null;
+let MODE = location.hash === '#signup' ? 'up' : 'in', D = null, SENT = null;   // SENT: documents the student sent (sql/201), null = not switched on
+const loadMine = async (args) => { const [d, s] = await Promise.all([rpc('md_me', args), rpc('md_sent_mine', args).catch(() => null)]); SENT = Array.isArray(s) ? s : null; return d; };
 const today = () => localDay(), num = (v) => (v == null ? null : +v), left = (d) => daysLeft(d);
 function errText(e) {
   const m = String(e?.message || e || ''), hit = [['too many tries', 'dk_wait'], ['cannot be a student', 'dk_not'], ['Invalid login', 'dk_e_login'], ['already registered', 'dk_e_exists'], ['Password should', 'dk_pw']].find(([k]) => m.includes(k));
@@ -46,7 +47,8 @@ const av = () => (/^data:image\/jpeg;base64,[A-Za-z0-9+/]+=*$/.test(D.me.photo |
 function nextCard() {
   const l = MDC.mine(D, today()), IC = { late: 'flag', task: 'check', meet: 'calendar', app: 'globe', exam: 'award', proof: 'file' }, GO = { late: 'tasks', task: 'tasks', meet: 'tasks', app: 'unis', exam: 'home', proof: 'wins' };
   const row = (x) => { const head = x.k === 'exam' ? t('dk_n_exam', { k: x.t }) : x.t, sub = [x.k === 'exam' ? '' : t('dk_n_' + x.k), x.k === 'app' && x.n ? t('dk_n_docs', { n: x.n }) : '', x.d ? when(x.d) : '', x.at ? x.at.slice(0, 5) : ''].filter(Boolean).join(' · '); return `<li class="k-${x.k}"><a href="#${GO[x.k]}"><span>${icon(IC[x.k], 18)}</span><div><b>${esc(head)}</b><small>${esc(sub)}</small></div></a></li>`; };
-  return card('flag', t('dk_next'), l.length ? `<ol class="dk-next">${l.slice(0, 4).map(row).join('')}</ol>` : `<p class="dk-good">${icon('check', 18)} ${esc(t('dk_next_no'))}</p>`, '', 'dk-first');
+  const no = (SENT || []).filter(x => x.state === 'no').slice(0, 2).map(x => `<li class="k-late"><a href="#wins"><span>${icon('file', 18)}</span><div><b>${esc(x.title)}</b><small>${esc(t('dk_sd_fix'))}</small></div></a></li>`);
+  return card('flag', t('dk_next'), l.length || no.length ? `<ol class="dk-next">${no.join('')}${l.slice(0, 4 - no.length).map(row).join('')}</ol>` : `<p class="dk-good">${icon('check', 18)} ${esc(t('dk_next_no'))}</p>`, '', 'dk-first');
 }
 function scoreCard() {
   const p = D.progress[0], one = (k) => {
@@ -88,7 +90,7 @@ function viewUnis() {
 }
 function viewWins() {
   const v = MDC.points(D.rating);
-  return `<section class="dk-hero dk-pts"><div><h1>${v ?? '—'} <small>/ 100</small></h1><p>${esc(t('dk_pts'))}</p></div></section><p class="dk-lead">${esc(t('dk_wins_p'))}</p><div class="dk-cats">${MDC.RCATS.map(c => {
+  return `<section class="dk-hero dk-pts"><div><h1>${v ?? '—'} <small>/ 100</small></h1><p>${esc(t('dk_pts'))}</p></div></section><p class="dk-lead">${esc(t('dk_wins_p'))}</p>${DKS.card()}<div class="dk-cats">${MDC.RCATS.map(c => {
     const r = D.rating.find(x => x.category === c); return `<section class="card dk-cat${r ? '' : ' no'}"><div class="dk-h"><h2>${esc(t('mq_k_' + c))}</h2>${r ? `<em class="${{ approved: 'came', rejected: 'absent', review: 'late' }[r.state] || ''}">${r.state === 'approved' && r.points != null ? +r.points + ' · ' : ''}${esc(t('mq_k_s_' + r.state))}</em>` : ''}</div>${r ? `<ul>${(r.items || []).map(i => `<li>${esc(i.t)}${!i.p && r.state !== 'approved' ? ` <span class="dk-bad">${esc(t('dk_noproof'))}</span>` : ''}</li>`).join('')}</ul>` : `<p class="muted">${esc(t('dk_empty'))}</p>`}</section>`;
   }).join('')}</div>`;
 }
@@ -96,16 +98,17 @@ function draw() {
   if (!D) return; const h = location.hash.slice(1), v = VIEWS.includes(h) ? h : 'home', IC = { home: 'home', tasks: 'check', unis: 'globe', wins: 'star' }, n = D.tasks.filter(x => !x.done_on && !x.said_on).length;
   document.body.classList.remove('dk-in'); $('dkNav').hidden = false; $('dkNav').innerHTML = VIEWS.map(k => `<a href="#${k}" class="${k === v ? 'on' : ''}"${k === v ? ' aria-current="page"' : ''}>${icon(IC[k], 20)}<span>${esc(t('dk_t_' + k))}</span>${k === 'tasks' && n ? `<i>${n}</i>` : ''}</a>`).join('');
   $('view').innerHTML = (AS ? `<p class="dk-as">${icon('eye', 16)} ${esc(t('dk_as', { n: D.me.full_name }))} <a href="milliy.html#s${AS}">←</a></p>` : '') + ({ home: viewHome, tasks: viewTasks, unis: viewUnis, wins: viewWins })[v]();
+  DKS.wire();
   document.querySelectorAll('[data-said]').forEach(b => { b.onclick = async () => { const [id, on] = b.dataset.said.split(':').map(Number); b.disabled = true; try { await rpc('md_task_said', { p_task: id, p_on: !!on }); D.tasks.find(x => x.id === id).said_on = on ? today() : null; draw(); } catch (x) { toast(errText(x), 'err'); b.disabled = false; } }; });
 }
 async function start() {
   if (!FEATURES.milliy) return note('clock', t('dk_not'));
   const { data: { session } } = await sb.auth.getSession(); if (!session) return viewOut();
-  $('dkOut').hidden = false; D = await rpc('md_me', AS ? { p_student: +AS } : {});
+  $('dkOut').hidden = false; D = await loadMine(AS ? { p_student: +AS } : {});
   if (D) return draw();
   const { data: prof } = await sb.from('profiles').select('role').eq('id', session.user.id).maybeSingle();
   if (['pending', 'dastur', 'student'].includes(prof?.role || 'pending')) {
-    if (await rpc('md_enter').catch(() => false)) { D = await rpc('md_me', {}); if (D) return draw(); }   // the Gmail is on the counsellor's list (sql/199)
+    if (await rpc('md_enter').catch(() => false)) { D = await loadMine({}); if (D) return draw(); }   // the Gmail is on the counsellor's list (sql/199)
     return viewCode(session.user.email);
   }
   note('lock', t('dk_not'), `<a class="btn" href="${prof.role === 'admin' ? 'milliy.html#students' : 'dashboard.html'}">${esc(t('my_dashboard'))}</a>`);

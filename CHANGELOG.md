@@ -2,6 +2,13 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-26 (38): Milliy dástúr: students send their own documents (SQL 201, files function)
+- **Student's page → Jetiskenlikler → "Hújjet jiberiw"**: a certificate, diploma or marks as a PDF or photo. Above the button: how to make a clear file, and how to scan to PDF with an iPhone or Android. A small, dark or blurry photo gets a warning before it is sent.
+- **Your side**: "Hújjet jiberdi: tekseriń" on the first page of Milliy dástúr and a yellow box on the student's page. Open the file, then "Qabıl etiw" (it goes to the student's documents) or "Qaytarıw" with a reason the student reads; a returned file is deleted from the storage.
+- The student sees: being checked, accepted, or returned with the reason. The Telegram notice has no name and comes at most once an hour.
+- Database: `portal/sql/201-milliy-sent.sql` (one new table, nothing old is changed). The files function lets programme students use this one folder and nothing else.
+- **How to check**: open a student → "Oqıwshı kózi menen" → Jetiskenlikler: the card "Hújjetlerim" is there.
+
 ## 2026-12-26 (37): Both footer counters the same size (no SQL)
 - LiveInternet and TopSayt now sit in the same 72×22 frame (LiveInternet was 94×21, TopSayt 56×21). Both are grey and get their colour when touched (`.lvi`, `.tsv` in `_src/style.css`).
 - **How to check**: home page, very bottom: two small grey boxes of one size.
