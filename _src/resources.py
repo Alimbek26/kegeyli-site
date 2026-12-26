@@ -43,6 +43,7 @@ IC = {
  "screen": f'<path {A} d="M19 13v14l12-7z"/><path d="M4 6h40v28H4zM24 34v5M12 43h24"/><circle cx="24" cy="41" r="2.500"/>',
  "clap": f'<path {A} d="M4 13 39 4l2 7L6 20z"/><path d="M6 20h37v23H6zM13 11l5 6M22 8.500l5 6M31 6l5 6M13 29h18M13 35h11"/>',
  "rocket": f'<path {A} d="M18 35h12l-6 11z"/><path d="M24 3c8 6 10 15 8 29H16C14 18 16 9 24 3zM16 22l-8 8v8l8-6M32 22l8 8v8l-8-6"/><circle cx="24" cy="17" r="4"/>',
+ "scan": f'<path {A} d="M12 21h24v6H12z"/><path d="M10 4h20l8 8v11M10 4v19M30 4v8h8M3 24h42M10 28v16h28V28M16 34h16M16 39h11M16 13h8"/>',
  "notes": f'<ellipse {A} cx="15" cy="37" rx="6.500" ry="5"/><ellipse {A} cx="35" cy="32" rx="6.500" ry="5"/><path d="M21.500 37V10l20-5v27M21.500 17l20-5M4 12h11M4 19h11M4 26h8"/>',
  "board": f'<path {A} d="M31 35h9v5h-9z"/><path d="M4 6h40v29H4zM11 28V13M11 28h24M13 24c6 0 7-9 19-10M10 40h16"/>',
 }
@@ -65,6 +66,7 @@ TABS = [
   ("abroad/calendar/", "cal", L("Múddetler kalendarı", "Deadline calendar", "Muddatlar kalendari", "Календарь дедлайнов"), L("Universitet hám stipendiya múddetleri", "University and scholarship deadlines", "Universitet va stipendiya muddatlari", "Сроки университетов и стипендий")),
   ("study/", "glass", L("Oqıw taymeri", "Study timer", "O‘qish taymeri", "Таймер учёбы"), L("Dıqqat penen oqıw hám tánepis", "Focused study with breaks", "Diqqat bilan o‘qish va tanaffus", "Учёба с перерывами")),
   ("lab/", "flask", L("STEM laboratoriya", "STEM lab", "STEM laboratoriya", "STEM-лаборатория"), L("Dvigatel hám elektr shınjırı simulyatorları", "Engine and electric circuit simulators", "Dvigatel va elektr zanjiri simulyatorlari", "Симуляторы двигателей и электроцепей")),
+  ("kitap/", "scan", L("Kitap: skannan tekst", "Kitap: text from scans", "Kitap: skandan matn", "Kitap: текст из скана"), L("Qaraqalpaqsha kitaptıń skanın tekstke aylandırıw", "Turn a scanned Karakalpak book into text", "Qoraqalpoqcha kitob skanini matnga aylantirish", "Превратить скан каракалпакской книги в текст")),
  ]),
  ("exams", L("Imtixanlar", "Exams", "Imtihonlar", "Экзамены"), [
   ("https://satsuite.collegeboard.org/sat/practice-preparation", "laptop", L("SAT rásmiy testleri", "Official SAT practice", "SAT rasmiy testlari", "Официальные тесты SAT"), L("Bluebook baǵdarlamasında tolıq testler", "Full-length tests in Bluebook", "Bluebook dasturida to‘liq testlar", "Полные тесты в приложении Bluebook")),
