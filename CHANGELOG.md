@@ -2,6 +2,13 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-26 (45): Teachers on certificates: a simpler tab (no SQL)
+- Portal, "Sertifikat baqlawı", tab "Muǵallimler": one card per teacher with the photo and the students the portal suggests. One press on "Barlıǵı durıs" saves the whole card, and "Biykarlaw" takes it back.
+- The pencil beside a student changes the teacher; "Bilmeymen, keyin" leaves that certificate empty for now. Certificates with two possible teachers, or none, stand first in their own box.
+- A ring shows how many of this year's certificates already have a teacher. The full list with search is under "Barlıq sertifikatlar".
+- As before, nothing is saved or shown on the website until a person presses a button.
+- **How to check**: open portal/certs.html#teachers, press the button on one card, then "Biykarlaw": the card comes back.
+
 ## 2026-12-26 (44): Certificates can be downloaded on the achievements pages (no SQL)
 - National certificates, SAT results, IELTS results and the certificate search now have a "Download PDF" button on each certificate, as on students' pages. The search is now on the main Achievements page too.
 - The files stay private: the buttons appear only after portal sign-in. Teachers and admins can download all, a student only their own.

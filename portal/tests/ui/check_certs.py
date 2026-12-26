@@ -458,7 +458,7 @@ with sync_playwright() as pw:
     base['teachers'] = [{'slug': 'test-bir', 'full_name': 'Sınaqbaev Bir', 'profile_id': None}, {'slug': 'test-eki', 'full_name': 'Sınaqbaev Eki', 'profile_id': None}]
     base['students'] += [{'id': 'g1', 'full_name': 'Pitkergenov Test', 'current_class_id': None, 'status': 'graduated', 'left_reason': '11A klass, 2025-jılı pitkergen', 'profile_id': None}]
     base['student_exam_certificates'] = [{**cert(50, 's0', 'Matematika', 'A', '66'), 'valid_from': d(-20)}, {**cert(51, 's2', 'Tarix', 'B', '58'), 'valid_from': d(-20)},
-      cert(52, 's4', 'Fizika', 'C', '47'), cert(53, 'g1', 'Matematika', 'B', '57'), {**cert(54, 's2', 'Kimyo', 'B', '58'), 'teacher_slug': 'test-bir'}]
+      cert(52, 's4', 'Fizika', 'C', '47'), cert(53, 'g1', 'Matematika', 'B', '57'), {**cert(54, 's2', 'Kimyo', 'B', '58'), 'valid_from': d(-20), 'teacher_slug': 'test-bir'}]
     for c in base['student_exam_certificates']: c['file_id'] = 'f' + str(c['id'])
     hints = {'from': d(-60), 'j': [['s0', 'ma', 'test-bir'], ['s2', 'tar', 'test-bir'], ['s4', 'fiz', 'test-bir'], ['s2', 'kim', 'test-eki'], ['g1', 'ma', 'test-bir']], 'g': [['s2', 'tar', 'test-eki']]}
     ctx, p, errs = page(br, 1280, data=json.dumps(base, ensure_ascii=False))
@@ -466,17 +466,37 @@ with sync_playwright() as pw:
     p.click('#tabT'); p.wait_for_timeout(300)
     need('not switched on' in p.text_content('#viewT'), 'teachers: before sql/189 the tab says so and nothing breaks')
     p.evaluate('(h) => { window.__RPCFN = { cert_teacher_hints: () => h }; }', hints)
-    p.click('#tabT'); p.wait_for_selector('#cxRows tr')
+    p.click('#tabT'); p.wait_for_selector('.cxc-card')
+    need(p.text_content('.cxc-ring').replace(' ', '') == '1/3', 'teachers: one of this year\'s three certificates has a teacher (last year and graduates are left out)')
+    need(p.locator('.cxc-card').count() == 1 and p.locator('.cxc-card li').count() == 1 and 'Sınaqbaev Bir' in p.text_content('.cxc-card h3'), 'teachers: one card for the suggested teacher')
+    need(p.locator('.cxc-pick li').count() == 1 and p.locator('.cxc-pick [data-sug]').count() == 2, 'teachers: two possible teachers are both offered, none is suggested')
+    need(saved() == [], 'teachers: opening the tab saves nothing')
+    p.screenshot(path=f'{OUT}/teachers-cards.png', full_page=True)
+    p.click('[data-ok="test-bir"]'); p.wait_for_selector('.cxc-done')
+    need(saved() == [['update', 'test-bir', None]] and p.locator('.cxc-card').count() == 0, f'teachers: one press on the card saves its names {saved()}')
+    p.click('[data-undo]'); p.wait_for_selector('.cxc-card')
+    need(saved()[-1] == ['update', None, None] and p.locator('.cxc-done').count() == 0, 'teachers: Undo takes the names away and the card comes back')
+    p.click('.cxc-ed'); p.click('[data-later]')
+    need(p.locator('.cxc-card').count() == 0 and p.locator('.cxc-pick li').count() == 2 and len(saved()) == 2, 'teachers: "Not sure, later" moves the certificate and saves nothing')
+    p.select_option('.cxc-pick [data-c="50"] select', 'test-eki'); p.wait_for_timeout(200)
+    need(saved()[-1] == ['update', 'test-eki', None] and p.locator('.cxc-pick li').count() == 1, 'teachers: another teacher from the list is saved at once')
+    p.click('.cxc-pick [data-sug="test-eki"]'); p.wait_for_timeout(200)
+    need('Everything is checked' in p.text_content('#cxTop') and p.text_content('.cxc-ring').replace(' ', '') == '3/3', 'teachers: nothing left to check')
+    p.click('[data-m="all"]')
     chips = p.locator('#cxChips [data-f]').all_text_contents()
-    need([c.split(': ')[1] for c in chips] == ['2', '2', '1'], f'teachers: two suggested, two empty (issued last year, graduate), one named {chips}')
-    need(p.locator('#cxRows [data-sug]').count() == 3 and '1 suggestions' in p.text_content('#cxGo'), 'teachers: two possible teachers are both offered and left out of "confirm all"')
-    p.click('#cxGo'); need(saved() == [] and 'Press again' in p.text_content('#cxGo'), 'teachers: the first press saves nothing')
-    p.fill('#cxQ', 'zzz'); p.fill('#cxQ', ''); need('Confirm' in p.text_content('#cxGo'), 'teachers: changing the list asks again')
-    p.click('#cxGo'); p.click('#cxGo'); p.wait_for_timeout(300)
-    need(saved() == [['update', 'test-bir', None]], f'teachers: the second press saves the confirmed name {saved()}')
+    need([c.split(': ')[1] for c in chips] == ['5', '2', '3'], f'teachers: all certificates, two empty, three named {chips}')
     p.click('#cxChips [data-f="none"]'); p.locator('#cxRows select').first.select_option('*'); p.locator('#cxRows input[data-k="other"]').fill('Repetitor Test'); p.keyboard.press('Tab'); p.wait_for_timeout(300)
     need(saved()[-1] == ['update', None, 'Repetitor Test'], f'teachers: another person is typed {saved()[-1]}')
     p.screenshot(path=f'{OUT}/teachers.png', full_page=True)
+    # "Confirm all" needs a second press
+    hints['j'] += [['s1', 'tar', 'test-eki']]; more = json.loads(json.dumps(base)); more['student_exam_certificates'].append({**cert(55, 's1', 'Tarix', 'A', '66'), 'valid_from': d(-9)})
+    ctx2, p2, errs2 = page(br, 390, data=json.dumps(more, ensure_ascii=False)); p2.evaluate('(h) => { window.__RPCFN = { cert_teacher_hints: () => h }; }', hints)
+    p2.click('#tabT'); p2.wait_for_selector('.cxc-card'); w2 = "(window.__WRITES || []).filter(w => w.name === 'student_exam_certificates').map(w => w.v.teacher_slug)"
+    need(p2.evaluate('document.documentElement.scrollWidth <= innerWidth'), 'teachers: no sideways scroll on a phone')
+    p2.click('#cxGo'); need(p2.evaluate(w2) == [] and 'Press again' in p2.text_content('#cxGo'), 'teachers: the first press on "Confirm all" saves nothing')
+    p2.click('#cxGo'); p2.wait_for_selector('.cxc-done')
+    need(sorted(p2.evaluate(w2)) == ['test-bir', 'test-eki'] and p2.locator('.cxc-done').count() == 2, 'teachers: the second press saves every card')
+    need(not errs2, f'teachers phone: no JavaScript errors {errs2[:2]}'); ctx2.close(); hints['j'].pop()
     p.evaluate("""() => { window.__WRITES = []; window.pdfText = async (b) => new TextDecoder().decode(b); window.compressPdf = async (b) => b; window.__UP = 0; window.r2Upload = async () => ({ id: 'up' + (++window.__UP) }); }""")
     p.click('#tabI')
     drop([('a.pdf', nat('TESTOV', 'AZIZ', 'Matematika', 'A+', d(-3), 300001)), ('b.pdf', nat('MISALOV', 'ERJAN', 'Tarix', 'A', d(-3), 300002)), ('c.pdf', nat('ORINBAEV', 'ISLAM', 'Fizika', 'B', d(-3), 300003))])
