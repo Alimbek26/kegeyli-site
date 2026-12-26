@@ -1,0 +1,24 @@
+# One time only, with the owner's yes (26 Dec 2026): runs portal/sql/212 on the portal database.
+# Lives only on the branch run-sql-once and is removed afterwards. Never prints data or the connection string.
+name: Run SQL once
+on:
+  push:
+    branches: [run-sql-once]
+permissions:
+  contents: read
+jobs:
+  sql:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check the file
+        run: echo "d3d2ad36dd1eda67779df2d369704498466330530539ddd06838880167997dc8  portal/sql/212-site-time.sql" | sha256sum -c
+      - name: Run it (all or nothing)
+        env:
+          DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+        run: |
+          [ -n "$DB_URL" ] || { echo "::error::no secret"; exit 1; }
+          export PGOPTIONS="-c lock_timeout=20s"
+          psql "$DB_URL" -X -q -v ON_ERROR_STOP=1 --single-transaction -o /dev/null -f portal/sql/212-site-time.sql
+          echo done
