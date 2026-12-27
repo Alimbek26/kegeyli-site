@@ -2,6 +2,11 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-27 (36): clearer accreditation lines on the Cognia page, Karakalpak only (no SQL)
+- The notice at the top of cognia/ and the first answer in its questions said the school is not accredited. Both now say that the school, as a state school, counts as accredited under the laws of Uzbekistan and is preparing for the international Cognia accreditation (the owner approved this text). Text: `honest` and `FAQ` in `_src/cognia.py`.
+- The English, Uzbek and Russian versions still have the old lines: they wait for the owner's decision.
+- **How to check**: open kegeyliqm.uz/cognia/, read the notice near the top and open the first question at the bottom.
+
 ## 2026-12-27 (35): YouTube in the footer, both as round icons (no SQL)
 - At the bottom of every page Telegram and YouTube are now two round icons without words (the owner's choice; the name shows when the mouse rests on it). YouTube leads to the school's channel (address `URL` in `_src/ytpost.py`, opens in a new tab). The channel is also named in the school's data for search engines (`sameAs`).
 - **How to check**: open any page of kegeyliqm.uz, go to the bottom and press the round YouTube icon.

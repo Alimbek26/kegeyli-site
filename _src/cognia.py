@@ -17,7 +17,7 @@ T = {
              "Our school is preparing for accreditation by Cognia, a US organisation. This page explains the journey in plain words for teachers, students and parents.",
              "Maktabimiz AQShning Cognia tashkiloti akkreditatsiyasiga tayyorlanmoqda. Ushbu sahifa o‘qituvchilar, o‘quvchilar va ota-onalarga bu yo‘l haqida sodda tilda tushuntiradi.",
              "Наша школа готовится к аккредитации американской организации Cognia. Эта страница простыми словами объясняет этот путь учителям, ученикам и родителям."),
- "honest": L("Itibar beriń: mektebimiz ele akkreditaciyadan ótken joq — biz tayarlanıp atırmız. Jańalıqlar usı bette járiyalanadı.",
+ "honest": L("Mektebimiz mámleketlik mektep sıpatında Ózbekstan nızamshılıǵı boyınsha akkreditaciyalanǵan dep esaplanadı. Házir xalıqaralıq Cognia akkreditaciyasına tayarlanıp atırmız. Jańalıqlar usı bette járiyalanadı.",
              "Please note: our school is not accredited yet — we are preparing. Updates will be posted on this page.",
              "E’tibor bering: maktabimiz hali akkreditatsiyadan o‘tmagan — biz tayyorlanmoqdamiz. Yangiliklar shu sahifada e’lon qilinadi.",
              "Обратите внимание: школа пока не аккредитована — мы готовимся. Новости будут публиковаться на этой странице."),
@@ -101,7 +101,7 @@ HELP = [  # who, items
 
 FAQ = [
  (L("Mektep házir akkreditaciyalanǵan ba?", "Is the school accredited now?", "Maktab hozir akkreditatsiyalanganmi?", "Школа уже аккредитована?"),
-  L("Yaq. Biz tayarlıq basqıshındamız. Akkreditaciya alınǵanda bul bette hám jańalıqlarda xabar beremiz.", "No. We are in the preparation stage. When accreditation is granted we will announce it here and in the news.", "Yo‘q. Biz tayyorgarlik bosqichidamiz. Akkreditatsiya olinganda shu sahifada va yangiliklarda xabar beramiz.", "Нет. Мы на этапе подготовки. Когда аккредитация будет получена, мы сообщим здесь и в новостях.")),
+  L("Mektebimiz mámleketlik mektep sıpatında Ózbekstan nızamshılıǵı boyınsha akkreditaciyalanǵan dep esaplanadı. Házir xalıqaralıq Cognia akkreditaciyasına tayarlanıp atırmız. Akkreditaciya alınǵanda bul bette hám jańalıqlarda xabar beremiz.", "No. We are in the preparation stage. When accreditation is granted we will announce it here and in the news.", "Yo‘q. Biz tayyorgarlik bosqichidamiz. Akkreditatsiya olinganda shu sahifada va yangiliklarda xabar beramiz.", "Нет. Мы на этапе подготовки. Когда аккредитация будет получена, мы сообщим здесь и в новостях.")),
  (L("Sabaqlar yamasa imtixanlar ózgere me?", "Will lessons or exams change?", "Darslar yoki imtihonlar o‘zgaradimi?", "Изменятся ли уроки или экзамены?"),
   L("Yaq. Mámleketlik baǵdarlama saqlanadı. Akkreditaciya oqıtıw sapasın jaqsılawǵa járdem beredi.", "No. The national curriculum stays. Accreditation helps improve the quality of teaching.", "Yo‘q. Davlat dasturi saqlanadi. Akkreditatsiya o‘qitish sifatini yaxshilashga yordam beradi.", "Нет. Государственная программа сохраняется. Аккредитация помогает повысить качество обучения.")),
  (L("Oqıwshılardan tólem alına ma?", "Do students have to pay?", "O‘quvchilardan to‘lov olinadimi?", "Нужно ли ученикам платить?"),
