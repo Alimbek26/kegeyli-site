@@ -1,254 +1,163 @@
-# School Profile 2026–2027 (English): a two-page A4 document for universities, built from the same data as the website.
-# Written to school-profile/index.html; the PDF is NOT made from it: it comes from the portal (schoolprofile.html).
-import collections, html, json, os, statistics
+# School Profile for universities (English): the web page school-profile/. It shows the SAME saved version as the PDF people download:
+# numbers and texts in _src/data/school-profile.json = one row of spr_versions (portal, schoolprofile.html), totals only, never a student's name.
+# A new version: replace that file AND files/kegeyli-school-profile-…pdf together (the page and the PDF must never differ). Look = portal/schoolprofile-core.js.
+import html, json, os, re
 import infolive as INFO
-import graduates as G, achieve as A, offers as OF, profile_data as PD, schoolcal as CAL
-from teachers import TEACHERS
 
-e = html.escape
-YEAR = "2026–2027"
+HERE = os.path.dirname(os.path.abspath(__file__))
+D = json.load(open(os.path.join(HERE, "data", "school-profile.json"), encoding="utf-8"))
+F, M, CODE = D["F"], D["M"], D["code"]
+YEAR = F["year"]
 PDF = "files/kegeyli-school-profile-2026-2027.pdf"
-DRAFT = False   # True adds noindex and a DRAFT ribbon
-
-SUBJ_EN = {"Matematika": "Mathematics", "Fizika": "Physics", "Inglis til": "English", "Ana til": "Karakalpak language & literature",
-           "Tariyx": "History", "Informatika": "Computer science", "Ozbek til": "Uzbek language", "Russ til": "Russian language",
-           "Dene tarbiya": "Physical education", "Kelajak soati": "Career guidance (Kelajak soati)", "JSHSHT": "Pre-conscription training", "Tarbiya": "Character education",
-           "Biologiya": "Biology", "Ximiya": "Chemistry", "Geografiya": "Geography", "Texnologiya": "Technology", "ART": "Art"}
-
-
-SHORT = {"Matematika": "mathematics", "Fizika": "physics", "Inglis til": "English", "Informatika": "computer science", "Ozbek til": "Uzbek", "Russ til": "Russian", "Ana til": "Karakalpak"}
-def _join(xs):
-    t = ", ".join(xs[:-1]) + " and " + xs[-1] if len(xs) > 1 else "".join(xs)
-    return t[:1].upper() + t[1:]
+SCHOOL = "Kegeyli District Specialized School"
+SUBJ = [("math", "Mathematics"), ("phys", "Physics"), ("chem", "Chemistry"), ("bio", "Biology"), ("cs", "Computer science"), ("en", "English"),
+        ("kaa", "Karakalpak language and literature"), ("uz", "Uzbek language"), ("ru", "Russian language"), ("hist", "History"), ("geo", "Geography"),
+        ("tech", "Technology"), ("art", "Art"), ("pe", "Physical education"), ("mil", "Pre-conscription training"), ("char", "Character education"), ("car", "Career guidance")]
+LV = ["A+", "A", "B+", "B", "C+", "C"]
+MON = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]
+e = html.escape
 
 
-def _weekly(root, cls):
-    d = json.load(open(os.path.join(root, "timetable.json"), encoding="utf-8"))["classes"][cls]
-    cnt, split = collections.Counter(), set()
-    for day in d.values():
-        for ls in day.values():
-            names = [x[0] for x in ls]
-            for s in set(names):
-                cnt[s] += 1
-                if names.count(s) > 1:
-                    split.add(s)
-    return cnt, split
+def _day(d):
+    y, m, x = d.split("-")
+    return f"{int(x)} {MON[int(m) - 1]} {y}"
 
 
-def _fmt_date(d):
-    y, m, dd = d.split("-")
-    return f"{int(dd)} {['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][int(m)-1]} {y}"
+def _md(s):
+    return re.sub(r"\*\*(.+?)\*\*", r"<b>\1</b>", e(s))
 
 
-def data(root):
-    years = G.YEARS
-    rec = []
-    for y, n in years:
-        pl = G.PLACED[y]
-        kinds = collections.Counter(G.INST[k][5] for k, f in pl)
-        c = G.CERTS[y]
-        rec.append(dict(year=y, grads=n, uni=kinds["uni"], col=kinds["college"], cert=c["with_"], ielts=c["ielts"], sat=c["sat"]))
-    last_y, last_n = years[-1]
-    pl = G.PLACED[last_y]
-    unis = collections.Counter(G.INST[k][1] for k, f in pl)
-    fields = collections.Counter(G.FIELD[f][1] for k, f in pl)
-    ncert = sum(len(c) for c in G.cert_lists(last_y))
-    ielts = sorted(r[6] for r in A.IELTS)
-    sat = sorted(s["total"] for s in A.SAT)
-    best_sat = max(A.SAT, key=lambda s: s["total"])
-    tot_g = sum(n for _, n in years); tot_p = sum(len(G.PLACED[y]) for y, _ in years)
-    tot_u = sum(r["uni"] for r in rec)
-    all_inst = {k for y, _ in years for k, f in G.PLACED[y]}
-    return dict(rec=rec, last_y=last_y, last_n=last_n, last_uni=len(pl), unis=unis, fields=fields, ncert=ncert,
-                ielts=ielts, sat=sat, best_sat=best_sat, tot_g=tot_g, tot_p=tot_p, tot_u=tot_u, n_inst=len(all_inst),
-                students=sum(PD.ENROLMENT.values()), teachers=len(TEACHERS))
+def _tbl(cols, rows, cls="", total=False, cap="", over=""):
+    """cols: (name, align l|c|r); the first cell of a row is its heading; a total row is bold"""
+    def cell(v, i, tag):
+        v = "–" if v in ("", 0, None) else v
+        return f'<{tag} class="{cols[i][1]}{" no" if v == "–" else ""}"{" scope=row" if tag == "th" else ""}>{e(str(v))}</{tag}>'
+    body = "".join(f'<tr{" class=tot" if total and n == len(rows) - 1 else ""}>' + "".join(cell(v, i, "td" if i else "th") for i, v in enumerate(r)) + "</tr>" for n, r in enumerate(rows))
+    head = "".join(f'<th scope="col" class="{a}">{e(t)}</th>' for t, a in cols)
+    return f'<div class="tw"><table class="{cls}"><caption>{e(cap)}</caption><thead>{over}<tr>{head}</tr></thead><tbody>{body}</tbody></table></div>'
+
+
+def _bars(bins, what):
+    mx = max(v for _, v in bins)
+    return ('<div class="bars" role="img" aria-label="' + e(what + ": " + ", ".join(f"{k} – {v}" for k, v in bins)) + '">' +
+            "".join(f'<div><b>{v}</b><i style="height:{v / mx * 100:.0f}px"></i><span>{e(k)}</span></div>' for k, v in bins) + "</div>")
 
 
 CSS = """
-@page{size:A4;margin:0}
-*{box-sizing:border-box}
-body{margin:0;background:#e9eef0;font:9.2pt/1.38 Inter,"Helvetica Neue",Arial,sans-serif;color:#13232b}
-.pg{width:210mm;height:297mm;margin:10mm auto;background:#fff;padding:11mm 12mm 9mm;position:relative;overflow:hidden;box-shadow:0 4px 24px rgba(0,0,0,.12);display:flex;flex-direction:column}
-@media print{body{background:#fff}.pg{margin:0;box-shadow:none;page-break-after:always}.noprint{display:none!important}}
-h1{font-size:19pt;line-height:1.1;margin:0;color:#0b5f78;letter-spacing:-.2px}
-h2{font-size:10.5pt;margin:9px 0 4px;color:#0b5f78;text-transform:uppercase;letter-spacing:.6px;border-bottom:1.5px solid #0b5f78;padding-bottom:2px}
-p{margin:0 0 5px}
-.top{display:grid;grid-template-columns:64px 1fr auto;gap:12px;align-items:center;padding-bottom:8px;border-bottom:4px solid #a3202c}
-.top img{width:64px;height:64px;border-radius:10px}
-.kick{font-size:8pt;font-weight:700;letter-spacing:1.4px;color:#a3202c;text-transform:uppercase}
-.sub{color:#4b5d65;font-size:8.6pt;margin-top:2px}
-.ceeb{border:1.5px solid #0b5f78;border-radius:8px;padding:6px 10px;text-align:center;font-size:7.8pt;color:#4b5d65;min-width:118px}
-.ceeb b{display:block;font-size:10.5pt;color:#0b5f78}
-.cols{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
-.facts{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin:6px 0 2px}
-.facts div{background:#e6f2f5;border-radius:6px;padding:5px 7px}.facts b{display:block;font-size:12.5pt;color:#0b5f78;line-height:1.1}.facts span{font-size:7.6pt;color:#4b5d65}
-table{width:100%;border-collapse:collapse;font-size:8.4pt;margin:2px 0 4px}
-th,td{padding:2.6px 5px;border-bottom:1px solid #d7e3e7;text-align:left;vertical-align:top}
-th{background:#0b5f78;color:#fff;font-weight:600;font-size:7.9pt}
-td.n,th.n{text-align:right;white-space:nowrap}
-tr.tot td{font-weight:700;border-top:1.5px solid #0b5f78}
-.box{background:#f6f9fa;border-left:3px solid #0b5f78;padding:6px 9px;border-radius:4px;margin:4px 0}
-.contact{display:grid;grid-template-columns:1fr 1fr;gap:4px 14px;font-size:8.6pt}
-.contact b{color:#0b5f78}
-.small{font-size:7.6pt;color:#4b5d65}
-.foot{margin-top:auto;padding-top:6px;border-top:1px solid #d7e3e7;font-size:7.3pt;color:#4b5d65;display:flex;justify-content:space-between;gap:10px}
-.bar{display:grid;grid-template-columns:175px 1fr 22px;gap:6px;align-items:center;font-size:8pt;margin:1.5px 0}
-.bar i{display:block;height:8px;background:#0b5f78;border-radius:4px}
-.star{color:#7c3aed;font-weight:700}
-.ribbon{position:absolute;top:16px;right:-38px;transform:rotate(45deg);background:#a3202c;color:#fff;font-weight:800;padding:3px 44px;font-size:9pt;letter-spacing:2px}
-.dl{position:fixed;right:18px;bottom:18px;background:#a3202c;color:#fff;text-decoration:none;font:600 14px Inter,Arial,sans-serif;padding:12px 18px;border-radius:999px;box-shadow:0 4px 14px rgba(0,0,0,.2)}
+@font-face{font-family:FiraP;src:url(../files/fonts/fira-web/FiraSans-Regular.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:FiraP;src:url(../files/fonts/fira-web/FiraSans-Bold.woff2) format("woff2");font-weight:700;font-display:swap}
+@font-face{font-family:FiraPC;src:url(../files/fonts/fira-web/FiraSansCondensed-ExtraBold.woff2) format("woff2");font-weight:800;font-display:swap}
+:root{--teal:#0b5f78;--deep:#083e4f;--red:#a3202c;--gold:#e2a01f;--ink:#16252c;--soft:#51636b;--line:#cfdce0;--pale:#eef4f6;--b4:#5fa3b5}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%;color-scheme:light}
+body{margin:0;background:#fff;color:var(--ink);font:400 17px/1.5 FiraP,"Segoe UI",Arial,sans-serif}
+a{color:var(--teal)}a:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.in{max-width:1080px;margin:0 auto;padding:0 24px}
+.hero{background:var(--deep);color:#fff;border-bottom:0}
+.hero .in{display:grid;grid-template-columns:minmax(0,1fr) clamp(400px,38vw,560px);max-width:none;padding:0 0 0 max(24px,calc((100vw - 1080px)/2 + 24px))}
+.ht{padding:26px 24px 28px 0}.ht nav{font-size:15px;margin-bottom:26px}.ht nav a{color:#c9dfe5;display:inline-block;padding:4px 0}
+.hn{display:flex;gap:20px;align-items:center}.hn img{width:92px;height:92px;flex:none}
+.kick{color:var(--gold);font-weight:700;font-size:16px;letter-spacing:.02em}
+h1{font:800 44px/1.04 FiraPC,"Arial Narrow",Arial,sans-serif;margin:3px 0 0;text-wrap:balance}
+.ad{color:#c9dfe5;font-size:15.5px;margin:18px 0 0}
+.hp{border-left:5px solid var(--gold);background:url(../portal/app/sp-school.jpg) center/cover;min-height:250px}
+.strip{background:var(--pale)}.strip .in{display:flex;flex-wrap:wrap;gap:8px 26px;align-items:center;padding-top:13px;padding-bottom:13px;font-size:16px}
+.strip .cb{color:var(--soft);margin-right:auto}.strip .cb b{color:var(--red);margin-left:5px}.strip a{color:var(--ink);text-decoration-color:var(--line);text-underline-offset:3px}
+.facts{display:grid;grid-template-columns:repeat(6,1fr);margin:30px 0 8px;padding:0}.facts div{padding:0 12px 0 16px;border-left:1px solid var(--line)}.facts div:first-child{border:0;padding-left:0}
+.facts dd{margin:0;font:800 42px/1.05 FiraPC,"Arial Narrow",Arial,sans-serif;color:var(--teal)}.facts dt{font-size:14.5px;line-height:1.3;color:var(--soft)}.facts div{display:flex;flex-direction:column-reverse;justify-content:flex-end}
+.act{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;margin:24px 0 6px}
+.dl{background:var(--teal);color:#fff;font-weight:700;text-decoration:none;padding:12px 20px;border-radius:4px}.dl:hover{background:var(--deep)}
+.act span{color:var(--soft);font-size:15.5px}
+h2{font:800 25px/1.15 FiraPC,"Arial Narrow",Arial,sans-serif;color:var(--teal);margin:34px 0 12px;padding-bottom:7px;border-bottom:1.5px solid var(--teal)}
+p{margin:0 0 10px}.s{font-size:14.5px;color:var(--soft);line-height:1.45}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 48px}.two.a{grid-template-columns:minmax(0,.8fr) minmax(0,1fr)}
+.tw{overflow-x:auto;margin-bottom:9px}table{width:100%;border-collapse:collapse;font-size:16px;font-variant-numeric:tabular-nums}
+caption{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+th,td{padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top;font-weight:400;text-align:left}th:first-child{padding-left:0}tr>:last-child{padding-right:0}
+thead th{color:var(--soft);font-weight:700;font-size:14.5px;border-bottom:1.5px solid var(--soft);vertical-align:bottom}thead .ov th{color:var(--teal);border-bottom:0;padding-bottom:0;text-align:center}thead .ov td{border:0}thead th,.nw{white-space:nowrap}.cu thead th:first-child{white-space:normal}.cu thead .ov th{white-space:nowrap}
+.c{text-align:center}.r{text-align:right}td.no{color:#93a5ac}tbody tr:last-child>*{border-bottom:0}.tot>*{font-weight:700;border-top:1.5px solid var(--soft)}.b1 tbody th{font-weight:700}
+.jr{display:grid;grid-template-columns:1fr 1fr;grid-auto-flow:column;gap:8px 48px;margin-bottom:12px}.jr>div{display:grid;grid-template-columns:172px 1fr;gap:10px;align-items:center;font-size:16px}
+.st{display:flex;height:25px;gap:2px}.st i{font-style:normal;font-weight:700;font-size:14.5px;line-height:25px;text-align:center;color:#fff;min-width:16px}
+.g5{background:var(--teal)}.st .g4{background:var(--b4);color:var(--ink)}.st .g3{background:var(--gold);color:var(--ink)}.g2{background:var(--red)}
+.lg{display:flex;flex-wrap:wrap;gap:4px 18px}.lg i{display:inline-block;width:12px;height:12px;margin-right:6px}.lg .g4{background:var(--b4)}.lg .g3{background:var(--gold)}
+.bars{display:flex;align-items:flex-end;border-bottom:1.5px solid var(--soft);margin:14px 0 34px;padding-top:4px}.bars div{flex:1;text-align:center;position:relative}.bars i{display:block;background:var(--teal);width:70%;margin:2px auto 0}.bars span{position:absolute;left:0;right:0;top:100%;margin-top:6px;font-size:14.5px;color:var(--soft)}
+.fl div{display:grid;grid-template-columns:minmax(0,290px) 1fr;gap:12px;align-items:center;padding:4px 0}.fl span{display:flex;gap:9px;align-items:center;font-weight:700}.fl i{display:block;height:17px;background:var(--teal);flex:none}
+.ol{list-style:none;margin:0;padding:0}.ol li{padding:6px 0;border-bottom:1px solid var(--line)}.ol li:last-child{border:0}
+.ct{border-left:5px solid var(--gold);padding:2px 0 2px 20px;margin:42px 0 30px}.ct h2{border:0;margin:0 0 4px;padding:0}.ct p{margin:0 0 3px}
+footer{border-top:1px solid var(--line);color:var(--soft);font-size:14.5px;padding:16px 0 34px}
+@media(max-width:900px){.hero .in{grid-template-columns:minmax(0,1fr);padding:0}.ht{padding:14px 24px 24px}.ht nav{margin-bottom:14px}.hp{border-left:0;border-top:4px solid var(--gold);min-height:0;aspect-ratio:16/8;order:2}.two,.two.a{grid-template-columns:minmax(0,1fr)}.facts{grid-template-columns:repeat(3,1fr);gap:20px 0}.facts div:nth-child(4){border:0;padding-left:0}.jr{grid-template-columns:minmax(0,1fr);grid-template-rows:none!important;grid-auto-flow:row}.strip .cb{width:100%}}
+@media(max-width:560px){body{font-size:16.5px}.in{padding:0 18px}.ht{padding:12px 18px 22px}.hn{gap:14px;align-items:flex-start}.hn img{width:66px;height:66px}h1{font-size:33px}.facts dd{font-size:35px}.facts dt{font-size:13.5px}h2{font-size:23px}table{font-size:15.5px}th,td{padding:6px 5px}.jr>div{grid-template-columns:118px 1fr;font-size:15.5px;line-height:1.25}.fl div{grid-template-columns:minmax(0,150px) 1fr;line-height:1.25}.dl{width:100%;text-align:center}
+.of thead{position:absolute;clip-path:inset(50%)}.of tr{display:block;padding:9px 0;border-bottom:1px solid var(--line)}.of tr:last-child{border:0}.of td,.of th{display:block;border:0!important;padding:0!important}.of tbody th{font-weight:700}.of td.no{display:none}.of td:nth-child(2),.of td:nth-child(3){color:var(--soft)}
+.nt thead th:first-child,.nt tbody th{width:38%}.cu td,.cu thead th{padding-left:3px;padding-right:3px}.cu thead tr:last-child th:first-child{padding-left:0}thead th{font-size:13.5px}.two .b1 th,.two .b1 td{padding-left:3px;padding-right:3px}.two .b1 th:first-child{padding-left:0}.two .b1 tr>:last-child{padding-right:0}}
+@media print{body{font-size:10.5pt}.act,.ht nav{display:none}.hero,.strip,.g5,.st i,.lg i,.bars i,.fl i{-webkit-print-color-adjust:exact;print-color-adjust:exact}h2{break-after:avoid}tr,.jr>div{break-inside:avoid}}
 """
 
 
-def build(root, domain="https://kegeyliqm.uz/"):
-    d = data(root)
-    wk, split = _weekly(root, "11-A")
-    lessons = sum(wk.values())
-    # a class of grades 10-11 with its own week (chemistry and biology programme) is named, straight from the timetable
-    sci = ""
-    for c10 in ("10-A", "10-B", "10-C", "11-A", "11-B", "11-C"):
-        try:
-            w = _weekly(root, c10)[0]
-        except KeyError:
-            continue
-        if w.get("Ximiya", 0) + w.get("Biologiya", 0) >= 8:
-            sci += f"Class {c10} follows a chemistry and biology programme instead: {w['Ximiya']} periods of chemistry and {w['Biologiya']} of biology a week. "
-    t0, t1 = CAL.TERMS[0][1], CAL.TERMS[-1][2]
-    rib = '<div class="ribbon">DRAFT</div>' if DRAFT else ""
-
-    # ---------- page 1 ----------
-    facts = [("2022", "Founded"), ("Grades 5–11", "Ages about 10–17"), (str(d["students"]), "Students (2026–27)"), ("17", "Classes"),
-             (str(d["teachers"]), "Teachers"), (f"≈{round(d['students'] / d['teachers'])} : 1", "Student–teacher ratio"),
-             (f"≈{round(d['students'] / 17)}", "Students per class"), ("Karakalpak", "Language of instruction")]
-    facts_h = "".join(f"<div><b>{a}</b><span>{b}</span></div>" for a, b in facts)
-    order = ["Matematika", "Fizika", "Inglis til", "Informatika", "Ana til", "Ozbek til", "Russ til", "Tariyx", "JSHSHT", "Dene tarbiya", "Tarbiya", "Kelajak soati"]
-    rows = "".join(f'<tr><td>{SUBJ_EN.get(s, s)}</td><td class="n">{wk[s]}</td></tr>'
-                   for s in order if wk.get(s))
-    grade_rows = "".join(f"<tr><td><b>{m}</b></td><td>{w}</td><td>{us}</td></tr>" for m, w, us in [
-        ("5", "Excellent (a’lo)", "A"), ("4", "Good (yaxshi)", "B"), ("3", "Satisfactory (qoniqarli)", "C"), ("2", "Unsatisfactory (qoniqarsiz) — fail", "F")])
-    chsb = PD.CHSB["2025/2026"][11]
-    chsb_rows = "".join(f'<tr><td>{n}</td><td class="n">{v[0]}</td><td class="n">{v[1]}</td><td class="n">{v[2]}</td><td class="n">{v[3]}</td><td class="n">{v[4]}</td><td class="n">{round((v[1]*5+v[2]*4+v[3]*3+v[4]*2)/v[0],2):.2f}</td></tr>'
-                        for n, v in [("Mathematics", chsb["math"]), ("Physics", chsb["phys"]), ("Chemistry", chsb["chem"])])
-    c = PD.COUNSELOR
-    p1 = f"""<section class="pg">{rib}
-<div class="top"><img src="../logo-512.png" alt="">
-<div><div class="kick">School Profile {YEAR}</div><h1>Kegeyli District Specialized School</h1>
-<div class="sub">Kegeyli tumani ixtisoslashtirilgan maktabi · 9 Kegeyli Gúzari, Kegeyli, Republic of Karakalpakstan, Uzbekistan</div>
-<div class="sub">kegeyliqm.uz · {c["email"]} · +998 90 654 33 98</div></div>
-<div class="ceeb">College Board code<b>Applied for</b>November 2026</div></div>
-
-<div class="cols"><div>
-<h2>The school</h2>
-<p>A <b>state (public) specialized secondary school</b> for exact and natural sciences, founded in 2022. It is governed by the
-<b>Agency for Specialized Educational Institutions under the Ministry of Education and Science of the Republic of Uzbekistan</b>,
-which runs Uzbekistan’s Presidential, creative and specialized schools. The school is in Kegeyli, a rural district of the Republic of Karakalpakstan. Since January 2026 it has been an <b>official IELTS Registration Point</b> in partnership with the British Council.</p>
-<p><b>Admission is selective:</b> students enter through competitive entrance examinations held by the Agency at <b>Grade 5 and Grade 7</b>. Tuition is free.</p>
-<div class="facts">{facts_h}</div>
-<h2>Calendar</h2>
-<p>School year {_fmt_date(t0)} – {_fmt_date(t1)}, four terms. Classes Monday–Friday, 45-minute periods. Uzbekistan has 11 years of general schooling; Grade 11 is the final year.</p>
-<h2>Graduation</h2>
-<p>Graduates receive the <b>State certificate (attestat) of complete general secondary education</b>, issued to students who pass all Grade 11 subjects and the state final examinations. Many also take the national subject certificate exams and international tests (IELTS, SAT).</p>
-</div><div>
-<h2>Curriculum</h2>
-<p>National curriculum of Uzbekistan with an <b>extended programme in mathematics, physics and English</b>. All courses are compulsory; the school does not offer AP or IB courses and does not weight grades.</p>
-<table><tr><th>Grades 10–11: weekly periods (45 min)</th><th class="n">Periods</th></tr>{rows}
-<tr class="tot"><td>Total per week</td><td class="n">{lessons}</td></tr></table>
-<p class="small">{_join([SHORT.get(x, SUBJ_EN[x]) for x in order if x in split])} are taught in half-class groups. {sci}Geography, art and technology are taught in the lower grades.</p>
-<h2>Grading</h2>
-<table><tr><th>Mark</th><th>Meaning</th><th>Approx. US</th></tr>{grade_rows}</table>
-<p class="small">The school does not rank students. US equivalents are approximate and for guidance only.</p>
-</div></div>
-
-<h2>External assessment — Grade 11, {G.YEARS[-1][0].replace("/", "–")}</h2>
-<p class="small" style="margin-bottom:2px">ChSB: the official state assessment of student knowledge, set and marked outside the school. Number of students by mark.</p>
-<table><tr><th>Subject</th><th class="n">Students</th><th class="n">5</th><th class="n">4</th><th class="n">3</th><th class="n">2</th><th class="n">Average</th></tr>{chsb_rows}</table>
-
-<h2>Contact for universities</h2>
-<div class="contact"><div><b>{c["name"]}</b>, {c["role"]}<br>{c["email"]} · +998 90 654 33 98</div>
-<div><b>Feruza Nizamatdinova</b>, Director<br>School office: Monday–Saturday, 08:30–17:00 (UTC+5)</div></div>
-<div class="foot"><span>Kegeyli District Specialized School · School Profile {YEAR}</span><span>Page 1 of 2</span></div>
-</section>"""
-
-    # ---------- page 2 ----------
-    rec_rows = "".join(f'<tr><td>{r["year"].split("/")[1]}</td><td class="n">{r["grads"]}</td><td class="n">{r["uni"]}</td><td class="n">{r["col"]}</td>'
-                       f'<td class="n">{round((r["uni"] + r["col"]) / r["grads"] * 100)}%</td><td class="n">{r["cert"]}</td><td class="n">{r["ielts"]}</td><td class="n">{r["sat"]}</td></tr>' for r in d["rec"])
-    tot = dict(g=sum(r["grads"] for r in d["rec"]), u=sum(r["uni"] for r in d["rec"]), c=sum(r["col"] for r in d["rec"]),
-               ce=sum(r["cert"] for r in d["rec"]), i=sum(r["ielts"] for r in d["rec"]), s=sum(r["sat"] for r in d["rec"]))
-    rec_rows += (f'<tr class="tot"><td>Total</td><td class="n">{tot["g"]}</td><td class="n">{tot["u"]}</td><td class="n">{tot["c"]}</td>'
-                 f'<td class="n">{round((tot["u"] + tot["c"]) / tot["g"] * 100)}%</td><td class="n">{tot["ce"]}</td><td class="n">{tot["i"]}</td><td class="n">{tot["s"]}</td></tr>')
-    fmax = max(d["fields"].values())
-    fbars = "".join(f'<div class="bar"><span>{k}</span><i style="width:{v / fmax * 100:.0f}%"></i><b>{v}</b></div>' for k, v in d["fields"].most_common())
-    top_unis = "".join(f'<tr><td>{e(k)}</td><td class="n">{v}</td></tr>' for k, v in d["unis"].most_common(6))
-    other = d["last_uni"] - sum(v for k, v in d["unis"].most_common(6))
-    top_unis += f'<tr><td>{len(d["unis"]) - 6} other universities</td><td class="n">{other}</td></tr>'
-    by = collections.OrderedDict()
-    for o in sorted(OF.OFFERS, key=lambda o: (OF.UNI[o["uni"]][1] or 9999, o["uni"])):
-        by.setdefault(o["uni"], []).append(o)
-    off_rows = ""
-    for uni, os_ in by.items():
-        u = OF.UNI[uni]; o = os_[0]
-        progs = "; ".join(dict.fromkeys(x["prog"][1] for x in os_ if x.get("prog"))) or "—"
-        notes = []
-        for x in os_:
-            n = ("Conditional offer, foundation pathway" if x.get("status") else
-                 (f'${x["grant"]:,} grant' if x.get("grant") else (x["award"][1] if x.get("award") else "Admitted")))
-            if n not in notes: notes.append(n)
-        who = f" <span class=small>({len(os_)} students)</span>" if len({x["student"][1] for x in os_}) > 1 else ""
-        qs = f'<span class="star">#{u[2]}</span>' if u[1] and u[1] <= 100 else (f"#{u[2]}" if u[1] else "—")
-        off_rows += f'<tr><td>{e(uni)}{who}</td><td>{OF.COUNTRY[o["country"]][1][1]}</td><td class="n">{qs}</td><td>{e(progs)}</td><td>{"; ".join(notes)}</td></tr>'
-    n_students = len({o["student"][1] for o in OF.OFFERS})
-    ielts, sat = d["ielts"], d["sat"]
-    bs = d["best_sat"]
-    olymp = "; ".join(f'{o["name"][1]} — {A.AWARD[o["award"]][0][1].lower()}' + (f' ({o["year"].replace("/", "–")})' if o["year"] else "")
-                      for o in A.OLYMP if o["stage"] in ("republic", "intl"))
-    p2 = f"""<section class="pg">{rib}
-<h2 style="margin-top:0">Graduates: four-year record</h2>
-<table><tr><th>Class of</th><th class="n">Graduates</th><th class="n">University</th><th class="n">College</th><th class="n">Continuing</th><th class="n">With a certificate*</th><th class="n">IELTS</th><th class="n">SAT</th></tr>{rec_rows}</table>
-<p class="small">“Continuing” = enrolled at a university or college in the autumn after graduation, from school records reported to the Agency. *Graduates holding at least one national subject, CEFR or IELTS certificate. IELTS and SAT columns count graduates with that test.</p>
-
-<div class="cols"><div>
-<h2>Class of {d["last_y"].split("/")[1]}</h2>
-<p><b>{d["last_uni"]} of {d["last_n"]}</b> graduates ({round(d["last_uni"] / d["last_n"] * 100)}%) entered <b>{len(d["unis"])} universities</b>; the class earned <b>{d["ncert"]} national and CEFR certificates</b>.</p>
-<table><tr><th>Most frequent destinations</th><th class="n">Students</th></tr>{top_unis}</table>
-</div><div>
-<h2>Fields of study, Class of {d["last_y"].split("/")[1]}</h2>{fbars}
-</div></div>
-
-<h2>Offers from universities abroad</h2>
-<p class="small" style="margin-bottom:2px">{len(OF.OFFERS)} offers to {n_students} students of the Class of 2025 from {len({o["uni"] for o in OF.OFFERS})} universities in the USA and the UK. All three chose to study in Uzbekistan. QS = QS World University Rankings 2025; <span class="star">#</span> = world top 100.</p>
-<table><tr><th>University</th><th>Country</th><th class="n">QS 2025</th><th>Programme</th><th>Offer</th></tr>{off_rows}</table>
-
-<div class="cols"><div>
-<h2>International tests</h2>
-<p><b>IELTS Academic</b> — {len(ielts)} students tested: overall band {ielts[0]}–{ielts[-1]}, median {statistics.median(ielts)}; {sum(1 for x in ielts if x >= 7)} scored 7.0 or higher.</p>
-<p><b>SAT</b> — {len(sat)} students tested: total {sat[0]}–{sat[-1]}, median {int(statistics.median(sat))}. Highest: {bs["total"]} {"(%sth percentile; Math %s)" % (bs["pct"], bs["m"]) if "m" in bs else ""}.</p>
-</div><div>
-<h2>Olympiads and awards</h2>
-<p>{olymp}.</p>
-<p>National subject certificates earned by graduates since 2023 include <b>{A._data()["top"]} at level A or A+</b> (the two highest levels).</p>
-</div></div>
-
-<div class="box"><b>Verify online.</b> Every figure in this profile is published, with details, at <b>kegeyliqm.uz/en/</b>: graduates (graduates/), certificates, IELTS and SAT results (achievements/), offers from abroad (achievements/offers/), school status (about/#status).</div>
-<div class="foot"><span>Figures as of {_fmt_date(PD.AS_OF)}. Enrolment = students on roll on {_fmt_date(PD.ENROLMENT_AS_OF)}.</span><span>Page 2 of 2</span></div>
-</section>"""
-
-    def _og(domain, y):
-        import ogcards as _O
-        c = _O.card("Kegeyli District Specialized School", "School Profile", f"School Profile {y}",
-                    "Curriculum, grading, graduates, test results and university offers — for universities and counsellors.", "photos/school.jpg")
-        t = f"School Profile {y} — Kegeyli District Specialized School"
-        return (f'<meta property="og:type" content="website"><meta property="og:title" content="{t}"><meta property="og:url" content="{domain}school-profile/">'
-                f'<meta property="og:description" content="School Profile {y} of Kegeyli District Specialized School, Uzbekistan.">'
-                f'<meta property="og:image" content="{domain}{c}"><meta property="og:image:width" content="800"><meta property="og:image:height" content="420">'
-                f'<meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="{domain}{c}">')
-    head = (f'<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
-            f'<title>School Profile {YEAR} — Kegeyli District Specialized School</title>'
-            f'<meta name="description" content="School Profile {YEAR} of Kegeyli District Specialized School, Uzbekistan: curriculum, grading, graduates, test results and university offers.">'
-            + ('<meta name="robots" content="noindex">' if DRAFT else "") +
-            _og(domain, YEAR) +
+def _head(domain):
+    import ogcards as _O
+    c = _O.card(SCHOOL, "School Profile", f"School Profile {YEAR}", "Curriculum, grading, graduates, test results and university offers — for universities and counsellors.", "photos/school.jpg")
+    t = f"School Profile {YEAR} — {SCHOOL}"
+    d = f"School Profile {YEAR} of {SCHOOL}, Uzbekistan: curriculum, grading, graduates, test results and university offers."
+    return (f'<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{t}</title><meta name="description" content="{d}">'
+            f'<meta property="og:type" content="website"><meta property="og:title" content="{t}"><meta property="og:url" content="{domain}school-profile/"><meta property="og:description" content="{d}">'
+            f'<meta property="og:image" content="{domain}{c}"><meta property="og:image:width" content="800"><meta property="og:image:height" content="420"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="{domain}{c}">'
             f'<link rel="canonical" href="{domain}school-profile/"><link rel="icon" href="../favicon-48.png"><style>{CSS}</style></head><body>')
-    dl = f'<a class="dl noprint" href="../{PDF}" download>Download PDF</a>' if os.path.exists(os.path.join(root, PDF)) else ""
-    out = head + p1 + p2 + dl + "</body></html>"
+
+
+def body():
+    senior = int(YEAR[:4]) + 1
+    ceeb = F["ceeb"] if re.fullmatch(r"\d{6}", F["ceeb"]) else F["ceeb_note"]
+    facts = [(M["students"], "students, grades 5–11"), (M["grades"]["11"], f"in the Class of {senior}"), (M["classes"], "classes"), (round(M["students"] / M["classes"]), "students per class"),
+             (M["teachers"], "teachers"), (f'{round(M["students"] / M["teachers"])} : 1', "students per teacher")]
+    K = M["courses"]
+    over = '<tr class="ov"><td></td>' + "".join(f'<th scope="colgroup" colspan="{sum(1 for c in K if c["g"] == g)}">Grade {g}</th>' for g in sorted({c["g"] for c in K})) + "</tr>"
+    rows = [[n] + [c["h"].get(k, 0) for c in K] for k, n in SUBJ if any(c["h"].get(k) for c in K)] + [["Total"] + [c["total"] for c in K]]
+    cur = _tbl([("Lessons per week, by class", "l")] + [(", ".join(c["cls"]), "c") for c in K], rows, "cu", True, "Lessons per week by class", over)
+    sci = [f'{c["g"]}-{", ".join(c["cls"])}' for c in K if c["sci"]]
+    sci = f'<p class="s">{"Classes" if len(sci) > 1 else "Class"} {" and ".join(sci)} follow{"" if len(sci) > 1 else "s"} a chemistry and biology program; the other classes follow a mathematics and physics program.</p>' if sci else ""
+    c = M["cal"]
+    cal = f'School year {_day(c["from"])} – {_day(c["to"])}, {"four" if c["terms"] == 4 else c["terms"]} terms; classes {"Monday–Friday" if M["days"] == 5 else "Monday–Saturday"}, 45-minute lessons. '
+    grading = _tbl([("Grade", "l"), ("Meaning", "l"), ("US (approx.)", "c"), ("GPA", "r")], [["5", "Excellent", "A", "4.0"], ["4", "Good", "B", "3.0"], ["3", "Satisfactory", "C", "2.0"], ["2", "Unsatisfactory (fail)", "F", "0.0"]], "b1", cap="Grading scale")
+    jr = "".join(f'<div><span>{e(r[0].replace(" and literature", ""))}</span><div class="st" role="img" aria-label="' + ", ".join(f"grade {5 - i}: {v}" for i, v in enumerate(r[1:]) if v) + '">' +
+                 "".join(f'<i class="g{5 - i}" style="flex:{v} 1 0">{v}</i>' for i, v in enumerate(r[1:]) if v) + "</div></div>" for r in M["journal"])
+    s, il, cf = M["sat"], M["ielts"], M["cefr"]
+    cefr = ", ".join(f"{k} {cf[k]}" for k in ("C1", "B2", "B1") if cf[k])
+    nat = [[r[0], *r[1:], sum(r[1:])] for r in M["nat"]]
+    nat.append(["Total"] + [sum(r[i] for r in nat) for i in range(1, 8)])
+    G = M["grads"]; last = G[-1]
+    pc = lambda n, u, k: f"{round((u + k) / n * 100)}%"
+    gr = [[g["y"], g["n"], g["uni"], g["col"], pc(g["n"], g["uni"], g["col"])] for g in G]
+    t = [sum(g[k] for g in G) for k in ("n", "uni", "col")]; gr.append(["Total", *t, pc(*t)])
+    fm = max(v for _, v in last["fields"])
+    fields = "".join(f'<div>{e(k)}<span><i style="width:{v / fm * 80:.0f}%"></i>{v}</span></div>' for k, v in last["fields"])
+    ol = "".join(f"<li>{e(a)}: <b>{e(b)}</b>{', <span class=nw>' + y + '</span>' if y else ''}</li>" for a, b, y in M["olymp"])
+    code = "-".join(CODE[i:i + 4] for i in range(0, 12, 4))
+    return f"""<header class="hero"><div class="in"><div class="ht"><nav><a href="../en/">← School website</a></nav><div class="hn"><img src="../portal/app/sp-logo.png" alt="School logo" width="92" height="92"><div><div class="kick">School Profile {YEAR}</div><h1>{SCHOOL}</h1></div></div>
+<p class="ad"><span lang="kaa">Kegeyli rayonı qánigelestirilgen mektebi</span><br>{e(F["address"])}</p></div><div class="hp" role="img" aria-label="The school building"></div></div></header>
+<div class="strip"><div class="in"><span class="cb">CEEB / College Board code <b>{e(ceeb)}</b></span><a href="mailto:{F["email"]}">{F["email"]}</a><a href="tel:{F["phone"].replace(" ", "")}">{F["phone"]}</a></div></div>
+<main class="in"><dl class="facts">{"".join(f"<div><dt>{b}</dt><dd>{a}</dd></div>" for a, b in facts)}</dl>
+<div class="act"><a class="dl" href="../{PDF}" download>Download PDF</a><a href="../en/verify/profile/?c={CODE}">Check that this profile is genuine</a><span>Code {code}</span></div>
+<div class="two a"><div><h2>The school</h2><p>{_md(F["about"])}</p><h2>Admission</h2><p>{_md(F["admission"])}</p><h2>Calendar and graduation</h2><p>{cal}{_md(F["graduation"])}</p><h2>Grading scale</h2>{grading}<p class="s">{e(F["rank"])} US equivalents are for guidance.</p></div>
+<div><h2>Curriculum, grades 9–11</h2><p>{_md(F["curriculum"])}</p>{cur}{sci}</div></div>
+<h2>Grade distribution, Class of {senior}</h2><div class="jr" style="grid-template-rows:repeat({(len(M["journal"]) + 1) // 2},auto)">{jr}</div>
+<p class="s lg"><span><i class="g5"></i>5</span><span><i class="g4"></i>4</span><span><i class="g3"></i>3</span><span><i class="g2"></i>2</span><span>Number of students by grade, {YEAR} to date; journal averages (10-point) converted to the 5-point scale.</span></p>
+<div class="two"><div><h2>SAT</h2><p><b>{s["n"]} students</b> tested. Total {s["lo"]}–{s["hi"]}, median <b>{s["med"]}</b>.</p>{_bars(s["bins"], "Students by SAT total")}</div>
+<div><h2>IELTS Academic</h2><p><b>{il["n"]} students</b> tested. Overall band {il["lo"]:.1f}–{il["hi"]:.1f}, median <b>{il["med"]:.1f}</b>.</p>{_bars(il["bins"], "Students by IELTS band")}</div></div>
+<p class="s">Best score of each current student and graduate who took the test, to date. In addition, {cf["n"]} students hold a national CEFR certificate in English: {cefr}.</p>
+<h2>National subject certificates</h2><p>State examinations set and marked outside the school and used in university admission. A+ is 70 points or more, A&nbsp;65, B+&nbsp;60, B&nbsp;55, C+&nbsp;50, C&nbsp;46; below 46 no certificate is given. <b>{M["natPeople"]} students</b> hold at least one; the best result in each subject is counted.</p>
+{_tbl([("Subject", "l")] + [(x, "c") for x in LV] + [("Total", "r")], nat, "nt", True, "National subject certificates by level")}
+<div class="two"><div><h2>Graduates</h2>{_tbl([("Class of", "l"), ("Graduates", "r"), ("University", "r"), ("College", "r"), ("Continuing", "r")], gr, "b1", True, "Graduates by year")}<p class="s">Enrolled in the autumn after graduation.</p></div>
+<div><h2>Where the Class of {last["y"]} went</h2>{_tbl([("University", "l"), ("Students", "r")], last["to"], cap="Universities")}</div></div>
+<h2>Fields of study, Class of {last["y"]}</h2><div class="fl">{fields}</div>
+<h2>Offers from universities abroad</h2><p class="s">{M["offersN"]} offers to {M["offersPeople"]} students of the Class of {", ".join(map(str, M["offersYears"]))}.</p>
+{_tbl([("University", "l"), ("Country", "l"), ("Program", "l"), ("Offer", "l")], M["offers"], "of", cap="Offers from universities abroad")}
+<div class="two"><div><h2>External assessment, grade 11</h2>{_tbl([(M["chsb"]["y"], "l"), ("Students", "r"), ("5", "r"), ("4", "r"), ("3", "r"), ("2", "r")], M["chsb"]["rows"], cap="External assessment")}<p class="s">State assessment (ChSB), set and marked outside the school.</p></div>
+<div><h2>Olympiads</h2><ul class="ol">{ol}</ul></div></div>
+<section class="ct"><h2>Contact for universities</h2><p><b>{e(F["counselor"])}, {e(F["counselor_role"])}</b></p><p><a href="mailto:{F["email"]}">{F["email"]}</a> · {F["phone"]}</p><p>Director: {e(F["director"])}</p></section></main>
+<footer><div class="in">{SCHOOL} · School Profile {YEAR} · figures as of {_day(M["asof"])}</div></footer>"""
+
+
+def build(root, domain="https://kegeyliqm.uz/"):
+    out = _head(domain) + body() + "</body></html>"
     os.makedirs(os.path.join(root, "school-profile"), exist_ok=True)
     open(os.path.join(root, "school-profile", "index.html"), "w", encoding="utf-8").write(INFO.fit(out))
     return out
