@@ -2,6 +2,10 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-27 (25): the video for parents on the Admission page (no SQL)
+- admission/ opens with the school's Karakalpak video "Mektebimizge qalay kiriwge boladı?" (1:50) instead of the promo, with a line about what it explains. The promo stays on the home and About pages.
+- **How to check**: open kegeyliqm.uz/admission/ and press the play button. `python3 portal/tests/ui/check_heroplay_site.py` (needs a build).
+
 ## 2026-12-27 (24): two more videos: student projects and the CERN guide (no SQL)
 - projects/ has the video "What Our Students Make" (1 minute, English) under the first box, with a link to the magazine. The news post about CERN Beamline for Schools 2027 has the school's own video above the countdown.
 - Both use `HPV.picture()` in `_src/heroplay.py`: a frame of the video as picture, YouTube only after a press.
