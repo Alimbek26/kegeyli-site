@@ -35,12 +35,18 @@ with sync_playwright() as p:
     for c in F["ch"]:
         g.goto(U + F["sub"] + c["id"] + "/"); w = g.evaluate("(async()=>{const i=document.querySelector('.lt2-fig img');await i.decode();return i.naturalWidth})()")
         if w != 1280 or g.inner_text("h1") != c["t"] or not g.is_visible(".lt2-text"): ok(False, c["id"])
-    J = A.BOOKS[2]; bad = []
+    for lg, i in (("en", 1), ("uz", 2), ("ru", 3)):   # translated tales: a page of its own in each language, known to search engines
+        for c in [c for c in F["ch"] if c["tr"]]:
+            s = F["sub"] + c["id"] + "/"; g.goto(U + lg + "/" + s); y = c["tr"][i]; tx = g.inner_text(".lt2-text")
+            last = y["b"][-1]; last = last if isinstance(last, str) else last[-1]
+            good = g.inner_text("h1") == y["t"] and last in tx and g.locator("link[hreflang]").count() >= 5 and g.get_attribute(".lt2-text", "lang") == lg and g.get_attribute("link[rel=canonical]", "href").endswith(f"/{lg}/{s}") and y["t"] in g.title()
+            g.click(".lt2-bar a"); g.wait_for_timeout(200); ok(good and g.url == U + s and g.inner_text("h1") == c["t"], f"{lg}: {y['t']}, and the way to the original")
+    J = A.BOOKS[2]; bad2 = []
     for c in J["ch"]:
         g.goto(U + J["sub"] + c["id"] + "/")
         h = g.text_content("h1"); n = g.evaluate("[...document.querySelectorAll('.lt2-text')].map(x=>x.querySelectorAll('p').length)")
-        if A.latin(c["t"]) not in h and c["t"] not in h or set(n) != {len(c["b"])}: bad.append((c["id"], n))   # the letters chosen above are still on
-    ok(len(J["ch"]) == 16 and not bad, "Berdaq's Shejire: 16 chapters are whole " + str(bad))
+        if A.latin(c["t"]) not in h and c["t"] not in h or set(n) != {len(c["b"])}: bad2.append((c["id"], n))   # the letters chosen above are still on
+    ok(len(J["ch"]) == 16 and not bad2, "Berdaq's Shejire: 16 chapters are whole " + str(bad2))
     for lg in ("", "en/", "uz/", "ru/"):
         g = new(360, 740)
         for s in A.SUBS:
