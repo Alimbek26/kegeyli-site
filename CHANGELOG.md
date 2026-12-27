@@ -2,6 +2,11 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-27 (33): "Shejire", second part of the translation (no SQL)
+- The second episode (Chinggis Khan) and the first three chapters of the third episode (the Qońırat) are now in English, Uzbek and Russian: 7 of the 16 chapters in `_src/data/adebiyat/berdaq-shejire.tr.json`. The other 9 are still in Karakalpak only.
+- The author compares three versions of the Chinggis legend, so the names are spelled differently in each one on purpose: do not make them the same.
+- **How to check**: open kegeyliqm.uz/en/adebiyat/berdaq-shejire/ ("7 of 16"). `python3 portal/tests/ui/check_adebiyat.py` (needs a build).
+
 ## 2026-12-27 (32): the first three chapters of "Shejire" in English, Uzbek and Russian (no SQL)
 - The introduction and both parts of the first episode of Saǵınbay Ibragimov's essay are translated, block for block: `_src/data/adebiyat/berdaq-shejire.tr.json`. The other 13 chapters are still in Karakalpak only; the book's page says how many are ready.
 - Slips in the printed book (for example "the 1490s" beside the name of Edige) are translated as printed, not corrected.
