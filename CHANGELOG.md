@@ -2,6 +2,10 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-27 (30): news post about the school's YouTube channel (no SQL)
+- A post in four languages tells that the school has its own channel, youtube.com/@kegeyliqm_uz, with a button to open it and subscribe. The text is in `_src/ytpost.py`.
+- **How to check**: open kegeyliqm.uz/news/, then the post "Mektebimizdiń YouTube kanalı ashıldı!", and press the button.
+
 ## 2026-12-27 (29): the staff video on the Our teachers page (no SQL)
 - teachers/ has the video "Meet Our Staff" (just over a minute, English) under the row of numbers. The text beside it says "December 2026", because names and faces in a video cannot change: when somebody leaves or joins, replace the video.
 - **How to check**: open kegeyliqm.uz/teachers/ and press the play button. `python3 portal/tests/ui/check_heroplay_site.py` (needs a build).
