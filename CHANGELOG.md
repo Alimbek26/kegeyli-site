@@ -2,6 +2,10 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-27 (18): no "translated with AI" line under the tales (no SQL)
+- The line under each translated tale was removed, as the owner asked. The link to the Karakalpak original stays.
+- **How to check**: open kegeyliqm.uz/en/adebiyat/xaliq-ertekleri/tulki-menen-bodene/ and look under the text.
+
 ## 2026-12-27 (17): folk tales in English, Uzbek and Russian, the first five (no SQL)
 - A translated tale now has a real page in each language of the website, and search engines are told about all four. Before, every language showed the Karakalpak text and only the Karakalpak page was offered to Google.
 - The first five: the fox and the quail, the sparrow and the fox, the strongest in the world, the girl with the golden hair, the clever boy. Each page says that it was translated with AI and has a link to the original. The other 27 tales stay as they were; a new translation only needs to be added to `_src/data/adebiyat/xaliq-ertekleri.tr.json`.
