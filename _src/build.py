@@ -15,6 +15,7 @@ for _k, _l in enumerate(ORDER):
 import partners as PT
 import about as AU
 import news as NW
+import ytpost as YTP
 import study as STD
 import achieve as ACH
 # the IELTS / SAT line of the same list: graduates with IELTS and students with 1200+ in the SAT, counted from the certificates
@@ -1435,7 +1436,7 @@ def page(lang, sub=""):
     _rep = max(2, -(-8 // max(1, len(_pl))))
     partners_html = (f'<section id="partners" class="band pstrip"><div class="wrap"><h2>{PT.H[i]}</h2><p>{PT.P[i]} <a href="{href(lang, sub, lang, "partners/")}" class="pall">{PT.X["all"][i]} →</a></p></div>'
                      f'<div class="pmar"><div class="ptrack">{"".join(_pl)}{"".join(x.replace("<a ", "<a tabindex=-1 aria-hidden=true ") for x in _pl * (_rep - 1))}</div><div class="ptrack" aria-hidden="true">{"".join(x.replace("<a ", "<a tabindex=-1 ") for x in _pl * _rep)}</div></div></section>') if (_pl and sub != "partners/") else ""
-    SOC = {"tg": _I('<path d="M21 4L3 11l6 2 2 6 3-4 5 4z"/><path d="M9 13l8-6"/>'), "ph": _I('<path d="M6 3h3l2 5-2 1.500a11 11 0 0 0 6 6L16.500 14l5 2v3a2 2 0 0 1-2 2A16 16 0 0 1 4 5a2 2 0 0 1 2-2z"/>'), "ml": _I('<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>'), "pin": _I('<path d="M12 21s-6-5.600-6-10.500a6 6 0 0 1 12 0C18 15.400 12 21 12 21z"/><circle cx="12" cy="10.500" r="2.200"/>'), "clk": _I('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>')}
+    SOC = {"yt": _I('<rect x="2.500" y="5" width="19" height="14" rx="4"/><path d="M10 9l5 3-5 3z" fill="currentColor"/>'), "tg": _I('<path d="M21 4L3 11l6 2 2 6 3-4 5 4z"/><path d="M9 13l8-6"/>'), "ph": _I('<path d="M6 3h3l2 5-2 1.500a11 11 0 0 0 6 6L16.500 14l5 2v3a2 2 0 0 1-2 2A16 16 0 0 1 4 5a2 2 0 0 1 2-2z"/>'), "ml": _I('<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>'), "pin": _I('<path d="M12 21s-6-5.600-6-10.500a6 6 0 0 1 12 0C18 15.400 12 21 12 21z"/><circle cx="12" cy="10.500" r="2.200"/>'), "clk": _I('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>')}
     _fl = lambda L: "".join(f'<li><a href="{h}">{n}</a></li>' for h, n in L)
     SPN = {"kaa": "Mektep profili (EN, PDF)", "en": "School Profile (PDF)", "uz": "Maktab profili (EN, PDF)", "ru": "Профиль школы (EN, PDF)"}[lang]
     _fh = lambda k: href(lang, sub, lang, k)
@@ -1449,7 +1450,7 @@ def page(lang, sub=""):
     school = {
       "@context": "https://schema.org", "@type": "School", "name": t["brand"],
       "alternateName": [T[l]["brand"] for l in ORDER if l != lang] + ["Kegeyli QM", "Kegeyli IM"],
-      "url": DOMAIN + path(lang), "telephone": PHONE, "email": EMAIL, "sameAs": [TG, MAP], "logo": DOMAIN + "logo-512.png",
+      "url": DOMAIN + path(lang), "telephone": PHONE, "email": EMAIL, "sameAs": [TG, YTP.URL, MAP], "logo": DOMAIN + "logo-512.png",
       "openingHours": "Mo-Sa 08:30-17:00", "hasMap": MAP,
       "geo": {"@type": "GeoCoordinates", "latitude": LAT, "longitude": LNG}, "knowsLanguage": ["kaa", "uz", "ru", "en"],
       "@id": DOMAIN + path(lang) + "#school", "image": DOMAIN + "photos/school.jpg",
@@ -1809,7 +1810,7 @@ screen.colorDepth:screen.pixelDepth))+";u"+escape(document.URL)+
     <div class="sfbrand">
       <a class="sflogo" href="{home}"><img src="{up}logo.png" width="48" height="48" alt=""><span><strong>{t['brand']}</strong><em>{FOOT[lang][5]}</em></span></a>
       <p>{FOOT[lang][0]}</p>
-      <div class="sfsoc"><a href="{TG}" rel="noopener" aria-label="Telegram">{SOC['tg']}<span>Telegram</span></a></div>
+      <div class="sfsoc"><a href="{TG}" rel="noopener" aria-label="Telegram">{SOC['tg']}<span>Telegram</span></a><a href="{YTP.URL}" rel="noopener" target="_blank" aria-label="YouTube">{SOC['yt']}<span>YouTube</span></a></div>
     </div>
     <nav class="sfcol" aria-label="{FOOT[lang][1]}"><h4>{FOOT[lang][1]}</h4><ul>{foot_school}</ul></nav>
     <nav class="sfcol" aria-label="{FOOT2[lang]}"><h4>{FOOT2[lang]}</h4><ul>{foot_students}</ul></nav>

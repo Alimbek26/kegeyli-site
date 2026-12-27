@@ -6232,7 +6232,7 @@ footer.sf a{color:#f6f5f1}footer.sf a:hover{color:#f2b230;text-decoration:none}
 .sfcol li a{color:#dfe6e8}.sfcol li a:hover{color:#f2b230}
 .sfcontact svg{color:#f2b230}
 .sfsoc a{width:auto;height:40px;padding:0 16px 0 12px;display:inline-flex;align-items:center;gap:8px;border-radius:999px;background:#f2b230;color:#0e1b24!important;font-weight:700;font-size:14px}
-.sfsoc a svg{width:18px;height:18px}.sfsoc a:hover{background:#ffc94d;transform:translateY(-1px)}
+.sfsoc{flex-wrap:wrap}.sfsoc a svg{width:18px;height:18px}.sfsoc a:hover{background:#ffc94d;transform:translateY(-1px)}
 .sflinks{border-top-color:rgba(255,255,255,.1)}
 .sfbar{background:#08131a;border-top:0;color:#b4c2c7}.sfbar a{color:#dfe6e8}
 .sftop{color:#f2b230!important}
