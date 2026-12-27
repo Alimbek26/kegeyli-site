@@ -1,6 +1,6 @@
 """Play button of the school's promo video on the school photo of the home page, about/ and admission/ (build alias HPV, prefix `hpv-`, own <style>).
 YouTube is loaded only after a press, in a <dialog>; closing removes the player, so the sound stops. Without JS the link opens YouTube.
-Another video = VIDEO. The video "Opinions about our school" lower on the page is a different one (VIDEO_ID in build.py)."""
+Another video = VIDEO. The Aral Sea page (spacearal.py) uses the same window with its own video. The video "Opinions about our school" lower on the page is a different one (VIDEO_ID in build.py)."""
 VIDEO = "4oa4W0kk_Pg"
 BTN = ("Mektebimiz haqqında video", "Watch our school video", "Maktabimiz haqida video", "Видео о нашей школе")
 CLOSE = ("Jabıw", "Close", "Yopish", "Закрыть")
@@ -27,15 +27,15 @@ d.querySelector('button').onclick=function(){d.close()};d.addEventListener('clic
 d.addEventListener('close',function(){var f=d.querySelector('iframe');if(f)f.remove();b.focus()})})()</script>"""
 
 
-def button(i):
-    """Goes inside the box of the photo (.hpic, .ahero, .hpv-w)."""
-    return (f'{CSS}<a class="hpv-b" id="hpv" href="https://www.youtube.com/watch?v={VIDEO}" data-v="{VIDEO}" rel="noopener"><span aria-hidden="true">'
-            f'<svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></span>{BTN[i]}</a>')
+def button(i, video=VIDEO, text=BTN):
+    """Goes inside the box of the photo (.hpic, .ahero, .hpv-w). Another video on another page: video + text (4 languages); one per page."""
+    return (f'{CSS}<a class="hpv-b" id="hpv" href="https://www.youtube.com/watch?v={video}" data-v="{video}" rel="noopener"><span aria-hidden="true">'
+            f'<svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></span>{text[i]}</a>')
 
 
-def dialog(i):
+def dialog(i, text=BTN):
     """Goes after that box, once per page."""
-    return f'<dialog class="hpv-d" id="hpvd" aria-label="{BTN[i]}"><button type="button" class="hpv-x">{CLOSE[i]} ✕</button></dialog>{JS}'
+    return f'<dialog class="hpv-d" id="hpvd" aria-label="{text[i]}"><button type="button" class="hpv-x">{CLOSE[i]} ✕</button></dialog>{JS}'
 
 
 def banner(i, up):

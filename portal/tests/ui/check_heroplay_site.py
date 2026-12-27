@@ -1,4 +1,4 @@
-"""Promo video button on the home, about and admission pages. Needs a build (python3 _src/build.py). CHROME=<path> if Playwright's browser is missing. SHOTS=<folder> saves pictures."""
+"""Promo video button on the home, about and admission pages, and the video of space/aral/. Needs a build (python3 _src/build.py). CHROME=<path> if Playwright's browser is missing. SHOTS=<folder> saves pictures."""
 import functools, http.server, os, threading
 from playwright.sync_api import sync_playwright
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "../../.."))
@@ -10,24 +10,25 @@ base = f"http://127.0.0.1:{srv.server_port}/"
 shots = os.environ.get("SHOTS")
 with sync_playwright() as p:
     b = p.chromium.launch(executable_path=os.environ.get("CHROME") or None)
-    for lang, page, box in [(l, g, x) for l in ("", "en/", "uz/", "ru/") for g, x in (("", ".hpic"), ("about/", ".ahero"), ("admission/", ".hpv-w"))]:
+    for lang, page, box in [(l, g, x) for l in ("", "en/", "uz/", "ru/") for g, x in (("", ".hpic"), ("about/", ".ahero"), ("admission/", ".hpv-w"), ("space/aral/", ".ar-vid"))]:
         for w, h in ((1280, 800), (375, 740)):
             for theme in ("light", "dark"):
+                vid = "wXw-b7ghkUk" if "aral" in page else "4oa4W0kk_Pg"
                 pg = b.new_page(viewport={"width": w, "height": h})
                 pg.add_init_script(f"document.documentElement&&document.documentElement.setAttribute('data-theme','{theme}');try{{localStorage.setItem('theme','{theme}')}}catch(e){{}}")
                 yt = []
-                pg.route(lambda u: not u.startswith(base), lambda r: (yt.append(r.request.url) if "4oa4W0kk_Pg" in r.request.url else None, r.fulfill(body="", content_type="text/html")))
+                pg.route(lambda u: not u.startswith(base), lambda r: (yt.append(r.request.url) if vid in r.request.url else None, r.fulfill(body="", content_type="text/html")))
                 pg.goto(base + lang + page, wait_until="load")
                 pg.evaluate(f"document.documentElement.setAttribute('data-theme','{theme}')")
-                img, btn = pg.locator(box + " img").bounding_box(), pg.locator("#hpv").bounding_box()
+                img, btn = pg.locator(box + ("" if "aral" in page else " img")).bounding_box(), pg.locator("#hpv").bounding_box()
                 assert btn["x"] >= img["x"] and btn["x"] + btn["width"] <= img["x"] + img["width"] and btn["y"] + btn["height"] <= img["y"] + img["height"], (lang, w, theme, img, btn)
-                assert btn["y"] + btn["height"] <= h, "below the first screen"
+                assert "aral" in page or btn["y"] + btn["height"] <= h, "below the first screen"
                 assert not yt, "YouTube before the press"
-                if shots: pg.screenshot(path=f"{shots}/{lang[:2] or 'kaa'}-{page[:-1] or 'home'}-{w}-{theme}.png")
+                if shots: pg.screenshot(path=f"{shots}/{lang[:2] or 'kaa'}-{page[:-1].replace('/', '-') or 'home'}-{w}-{theme}.png")
                 pg.click("#hpv"); pg.wait_for_selector("#hpvd[open] iframe")
-                assert "4oa4W0kk_Pg" in pg.get_attribute("#hpvd iframe", "src")
+                assert vid in pg.get_attribute("#hpvd iframe", "src")
                 f = pg.locator("#hpvd iframe").bounding_box(); assert f["y"] >= 0 and f["y"] + f["height"] <= h
-                if shots: pg.screenshot(path=f"{shots}/{lang[:2] or 'kaa'}-{page[:-1] or 'home'}-{w}-{theme}-open.png")
+                if shots: pg.screenshot(path=f"{shots}/{lang[:2] or 'kaa'}-{page[:-1].replace('/', '-') or 'home'}-{w}-{theme}-open.png")
                 pg.click("#hpvd button"); pg.wait_for_function("!document.querySelector('#hpvd iframe')")
                 pg.click("#hpv"); pg.keyboard.press("Escape"); pg.wait_for_function("!document.querySelector('#hpvd iframe')")
                 pg.close()
