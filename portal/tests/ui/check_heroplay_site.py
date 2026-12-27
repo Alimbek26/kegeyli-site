@@ -13,7 +13,7 @@ with sync_playwright() as p:
     for lang, page, box in [(l, g, x) for l in ("", "en/", "uz/", "ru/") for g, x in (("", ".hpic"), ("about/", ".ahero"), ("admission/", ".hpv-w"), ("space/aral/", ".ar-vid"))] + [("", "school-profile/", ".hpv-w")]:
         for w, h in ((1280, 800), (375, 740)):
             for theme in ("light", "dark"):
-                vid = "wXw-b7ghkUk" if "aral" in page else "PLDJfs2VA3A" if "profile" in page else "4oa4W0kk_Pg"
+                vid = "wXw-b7ghkUk" if "aral" in page else "PLDJfs2VA3A" if "profile" in page else "kq9yR38Ij9s"
                 pg = b.new_page(viewport={"width": w, "height": h})
                 pg.add_init_script(f"document.documentElement&&document.documentElement.setAttribute('data-theme','{theme}');try{{localStorage.setItem('theme','{theme}')}}catch(e){{}}")
                 yt = []

@@ -1,7 +1,7 @@
 """Play button of the school's promo video on the school photo of the home page, about/ and admission/ (build alias HPV, prefix `hpv-`, own <style>).
 YouTube is loaded only after a press, in a <dialog>; closing removes the player, so the sound stops. Without JS the link opens YouTube.
 Another video = VIDEO. The Aral Sea page (spacearal.py) uses the same window with its own video. The video "Opinions about our school" lower on the page is a different one (VIDEO_ID in build.py)."""
-VIDEO = "4oa4W0kk_Pg"
+VIDEO = "kq9yR38Ij9s"
 BTN = ("Mektebimiz haqqında video", "Watch our school video", "Maktabimiz haqida video", "Видео о нашей школе")
 CLOSE = ("Jabıw", "Close", "Yopish", "Закрыть")
 
