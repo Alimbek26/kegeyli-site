@@ -2,6 +2,11 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-27 (13): new school profile PDF on the website (no SQL)
+- The PDF behind the "PDF" buttons (School profile, About the school, Parents) is now the one made in the portal: new design, two pages, with a QR code that shows it is genuine. Same file name, so all old links work.
+- When the College Board code arrives: make a new version in the portal and replace this file.
+- **How to check**: open kegeyliqm.uz/school-profile/, press "Download PDF", scan the QR code at the bottom of page 1: it must say the profile is genuine.
+
 ## 2026-12-27 (12): the school's video on the Aral Sea page (no SQL)
 - "Aral teńiziniń tariyxı: video" at the top of space/aral/, before "Eki jıldı salıstır", in four languages (the video is in English). It opens in the same window as the promo video.
 - **How to check**: open kegeyliqm.uz/space/aral, press "Videonı kóriw", then "Jabıw". `python3 portal/tests/ui/check_heroplay_site.py` (needs a build).

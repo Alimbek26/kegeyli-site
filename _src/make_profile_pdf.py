@@ -1,6 +1,10 @@
 # Makes files/kegeyli-school-profile-2026-2027.pdf from school-profile/index.html (needs Chrome + Playwright).
 # Run after build.py, then run build.py again so the page shows the "Download PDF" button.
+# NOT USED since 27 Dec 2026: the PDF on the website now comes from the portal (schoolprofile.html, "PDF júklew"), with a QR code.
+# Running this would put the old design back, so it stops unless KQ_OLD_PROFILE_PDF=1.
 import os, sys, subprocess, time
+if os.environ.get("KQ_OLD_PROFILE_PDF") != "1":
+    sys.exit("The website PDF comes from the portal now (schoolprofile.html). See CLAUDE.md, School profile for universities.")
 from playwright.sync_api import sync_playwright
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))

@@ -1,5 +1,5 @@
 # School Profile 2026–2027 (English): a two-page A4 document for universities, built from the same data as the website.
-# Written to school-profile/index.html; the PDF is made from it with make_profile_pdf.py.
+# Written to school-profile/index.html; the PDF is NOT made from it: it comes from the portal (schoolprofile.html).
 import collections, html, json, os, statistics
 import infolive as INFO
 import graduates as G, achieve as A, offers as OF, profile_data as PD, schoolcal as CAL
