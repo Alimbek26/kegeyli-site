@@ -2,6 +2,11 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-27 (34): "Shejire", third part of the translation (no SQL)
+- The last four chapters of the third episode (parts 4 to 7: the Uzbeks and Karakalpaks in Khorezm, the wars for Khiva, Eltuzar and Muhammad Rahim Khan, the make-up of the Qońırat) are now in English, Uzbek and Russian: 11 of the 16 chapters in `_src/data/adebiyat/berdaq-shejire.tr.json`. The other 5 are still in Karakalpak only.
+- Slips in the printed book are translated as printed, for example "1630 – 1539" in part 4 and "Muhammad Rahim Khan II" (I is meant) near the end of part 6.
+- **How to check**: open kegeyliqm.uz/en/adebiyat/berdaq-shejire/ ("11 of 16"). `python3 portal/tests/ui/check_adebiyat.py` (needs a build).
+
 ## 2026-12-27 (33): "Shejire", second part of the translation (no SQL)
 - The second episode (Chinggis Khan) and the first three chapters of the third episode (the Qońırat) are now in English, Uzbek and Russian: 7 of the 16 chapters in `_src/data/adebiyat/berdaq-shejire.tr.json`. The other 9 are still in Karakalpak only.
 - The author compares three versions of the Chinggis legend, so the names are spelled differently in each one on purpose: do not make them the same.
