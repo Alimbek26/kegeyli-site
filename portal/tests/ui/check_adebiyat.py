@@ -35,6 +35,12 @@ with sync_playwright() as p:
     for c in F["ch"]:
         g.goto(U + F["sub"] + c["id"] + "/"); w = g.evaluate("(async()=>{const i=document.querySelector('.lt2-fig img');await i.decode();return i.naturalWidth})()")
         if w != 1280 or g.inner_text("h1") != c["t"] or not g.is_visible(".lt2-text"): ok(False, c["id"])
+    J = A.BOOKS[2]; bad = []
+    for c in J["ch"]:
+        g.goto(U + J["sub"] + c["id"] + "/")
+        h = g.text_content("h1"); n = g.evaluate("[...document.querySelectorAll('.lt2-text')].map(x=>x.querySelectorAll('p').length)")
+        if A.latin(c["t"]) not in h and c["t"] not in h or set(n) != {len(c["b"])}: bad.append((c["id"], n))   # the letters chosen above are still on
+    ok(len(J["ch"]) == 16 and not bad, "Berdaq's Shejire: 16 chapters are whole " + str(bad))
     for lg in ("", "en/", "uz/", "ru/"):
         g = new(360, 740)
         for s in A.SUBS:

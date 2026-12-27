@@ -61,7 +61,17 @@ BOOKS = [dict(slug="berdaq-apsanalar", file="berdaq-apsanalar.json", year="1997"
               note=L("Tekst 2018-jılǵı kitaptan alındı hám skan menen betpe-bet salıstırıldı. Anıq baspa qáteleri dúzetildi. Aq-qara súwretler kitaptan alındı, reńli súwretler jasalma intellekt járdeminde salındı. Qáte kórseńiz, bizge jazıń.",
                      "The text was taken from the 2018 book and compared with its scan page by page. Clear misprints were corrected. The black-and-white drawings are from the book; the colour pictures were made with AI. If you see a mistake, please write to us.",
                      "Matn 2018-yilgi kitobdan olindi va skan bilan betma-bet solishtirildi. Aniq bosma xatolar tuzatildi. Oq-qora rasmlar kitobdan olindi, rangli rasmlar sun’iy intellekt yordamida chizildi. Xato ko‘rsangiz, bizga yozing.",
-                     "Текст взят из книги 2018 года и сверен со сканом страница за страницей. Явные опечатки исправлены. Чёрно-белые рисунки взяты из книги, цветные картинки сделаны с помощью ИИ. Если заметите ошибку, напишите нам."))]
+                     "Текст взят из книги 2018 года и сверен со сканом страница за страницей. Явные опечатки исправлены. Чёрно-белые рисунки взяты из книги, цветные картинки сделаны с помощью ИИ. Если заметите ошибку, напишите нам.")),
+         dict(slug="berdaq-shejire", file="berdaq-shejire.json", year="2021", short="Бердақтың «Шежире»си",
+              t="Бердақтың «Шежире» дәстаны ҳәм қарақалпақлар тарийхы", by="Сағынбай Ибрагимов", pub="Нөкис, «Билим» баспасы",
+              about=L("Shayır Saǵınbay Ibragimovtıń etnotariyxıy essesi: Berdaqtıń «Shejire» dástanı tiykarında qaraqalpaq xalqınıń qáliplesiwi, urıwlardıń shıǵısı hám atamaları haqqında.",
+                      "An essay on ethnic history by the poet Saǵınbay Ibragimov: how the Karakalpak people formed and where its tribes and their names come from, read through Berdaq’s poem “Shejire” (The Genealogy).",
+                      "Shoir Sag‘inbay Ibragimovning etnotarixiy essesi: Berdaqning «Shejire» dostoni asosida qoraqalpoq xalqining shakllanishi, urug‘larning kelib chiqishi va nomlari haqida.",
+                      "Этноисторическое эссе поэта Сагынбая Ибрагимова: как сложился каракалпакский народ, откуда произошли его роды и их названия, на основе поэмы Бердаха «Шежире» («Родословная»)."),
+              note=L("Tekst 2021-jılǵı kitaptıń elektron nusqasınan alındı. Anıq baspa qáteleri dúzetildi. Uzın epizodlar oqıwǵa qolaylı bolıwı ushın sayt tárepinen bólimlerge bólindi. Qáte kórseńiz, bizge jazıń.",
+                     "The text was taken from the electronic copy of the 2021 book. Clear misprints were corrected. The long episodes were divided into parts by this site, to make reading easier. If you see a mistake, please write to us.",
+                     "Matn 2021-yilgi kitobning elektron nusxasidan olindi. Aniq bosma xatolar tuzatildi. Uzun epizodlar o‘qishga qulay bo‘lishi uchun sayt tomonidan qismlarga bo‘lindi. Xato ko‘rsangiz, bizga yozing.",
+                     "Текст взят из электронной копии книги 2021 года. Явные опечатки исправлены. Длинные эпизоды разделены на части сайтом, чтобы было удобнее читать. Если заметите ошибку, напишите нам."))]
 _D = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "adebiyat")
 for _b in BOOKS:
     _b["ch"] = json.load(open(os.path.join(_D, _b["file"]), encoding="utf-8"))
