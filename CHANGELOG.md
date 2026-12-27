@@ -3,7 +3,7 @@
 Newest first. Each entry: what changed, and how to check it yourself.
 
 ## 2026-12-27 (13): new school profile PDF on the website (no SQL)
-- The PDF behind the "PDF" buttons (School profile, About the school, Parents) is now the one made in the portal: new design, two pages, with a QR code that shows it is genuine. Same file name, so all old links work.
+- The PDF behind the "PDF" buttons (School profile, About the school, Documents) is now the one made in the portal: new design, two pages, with a QR code that shows it is genuine. Same file name, so all old links work.
 - When the College Board code arrives: make a new version in the portal and replace this file.
 - **How to check**: open kegeyliqm.uz/school-profile/, press "Download PDF", scan the QR code at the bottom of page 1: it must say the profile is genuine.
 
