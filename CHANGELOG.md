@@ -2,6 +2,11 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-27 (27): book titles of the literature section in the visitor's language (no SQL)
+- In English, Uzbek and Russian the literature page, the books' own pages and the block on the home page show the titles translated, with the Karakalpak title in small letters under them. Each book also says which language its text is in.
+- A new book needs `tt` (its title in three languages) in `BOOKS`, `_src/adebiyat.py`; `ts` = a short one for the path at the top.
+- **How to check**: open kegeyliqm.uz/en/adebiyat/. `python3 portal/tests/ui/check_adebiyat.py` (needs a build).
+
 ## 2026-12-27 (26): the graduates' video on the Graduate outcomes page (no SQL)
 - graduates/ opens with the video "Where Our Graduates Go" (1 minute, English). The text beside it says "Classes of 2023 to 2026", because the numbers inside the video cannot change: when the class of 2027 is added, replace the video.
 - **How to check**: open kegeyliqm.uz/graduates/ and press the play button. `python3 portal/tests/ui/check_heroplay_site.py` (needs a build).
