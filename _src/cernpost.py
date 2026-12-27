@@ -5,9 +5,11 @@
 # PLAN dates are the school's own suggestion, not CERN's. The CERN, DESY and ELSA logos are protected: never add them.
 # Picture photos/news/cern-beamline-2027.jpg is our own drawing: python3 _src/tools/cern_poster.py
 import math
+import heroplay as HPV
 
 L = lambda a, b, c, d: (a, b, c, d)
 B = "https://beamlineforschools.cern/"
+VIDEO = "8faGj5TthWs"   # the school's own video (YouTube, English, 1 minute); its picture is a frame of it
 T = {
  "left": L("kún qaldı", "days left", "kun qoldi", "дней осталось"),
  "over": L("Arza qabıllaw tamamlandı", "Submissions are closed", "Ariza qabuli tugadi", "Приём заявок завершён"),
@@ -184,7 +186,7 @@ def block(i, href, up):
     li = lambda a: "".join(f"<li>{x}</li>" for x in a)
     h = lambda k: f"<h2>{t[k]}</h2>"
     return (f'{CSS}<section class="cbl" id="cbl" data-over="{t["over"]}" data-c="{0 if i == 1 else 1}" data-cm="{("sm", "cm", "sm", "см")[i]}">'
-            f'<div class="cbl-top"><div><strong id="cbl-d">12.03</strong><span>{t["left"]}</span></div><div><b id="cbl-dl">{t["dl"]}</b><small>{t["dl2"]}</small></div></div><div class="cbl-f">{facts}</div>'
+            f'{HPV.picture(i, up + "photos/news/cern-beamline-video.webp", VIDEO)}<div class="cbl-top" style="margin-top:22px"><div><strong id="cbl-d">12.03</strong><span>{t["left"]}</span></div><div><b id="cbl-dl">{t["dl"]}</b><small>{t["dl2"]}</small></div></div><div class="cbl-f">{facts}</div>'
             f'{h("h_what")}<p>{t["what"]}</p><p class="cbl-note">{t["nophys"]}</p>{h("h_sim")}<p>{t["sim_p"]}</p>{sim}'
             f'{h("h_prize")}<ul class="cbl-p">' + "".join(f"<li><b>{a[i]}</b><span>{b[i]}</span></li>" for a, b in t["prizes"]) + f'</ul>{h("h_rule")}<ul class="cbl-u">{li(x[i] for x in t["rules"])}</ul>'
             f'{h("h_lab")}<div class="cbl-l">{labs}</div><p class="cbl-sm" style="margin-top:8px">{t["ax"]}: 0{"." if i == 1 else ","}05 → 10 GeV</p>'
