@@ -248,7 +248,7 @@ def home(i, h):
     c = next(c for c in b["ch"] if c["id"] == ch)
     rows = "".join(f'<li><a href="{h(x["sub"])}" lang="kaa">{e(latin(x["t"]))}</a><p lang="kaa">{e(latin(x["by"]))}, {x["year"]}</p></li>' for x in BOOKS[::-1][:HOME_MAX])
     return (f'{HOME_CSS}<section id="{HOME_ID}" class="band"><div class="wrap"><div class="lt2h-top"><a class="lt2h-pic" href="{h(b["sub"] + ch + "/")}"><img src="/{pic}" alt="" width="880" height="586" loading="lazy">'
-            f'<span>{e(HT["tale"][i].format(t=latin(c["t"])))}</span></a><div><h2>{e(NAME[i])}</h2><p class="lt2h-p">{e(HT["p"][i])}</p><p class="lt2h-all"><a href="{h(SUB)}">{e(HT["all"][i])}</a></p></div></div>'
+            f'<span>{e(HT["tale"][i].format(t=(_tr(c, i) or {}).get("t") or latin(c["t"])))}</span></a><div><h2>{e(NAME[i])}</h2><p class="lt2h-p">{e(HT["p"][i])}</p><p class="lt2h-all"><a href="{h(SUB)}">{e(HT["all"][i])}</a></p></div></div>'
             f'<ul class="lt2h-b">{rows}</ul></div></section>')
 
 
