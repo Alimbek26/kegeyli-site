@@ -41,6 +41,10 @@ with sync_playwright() as p:
             last = [x for x in y["b"] if not isinstance(x, dict)][-1]; last = last if isinstance(last, str) else last[-1]
             good = g.inner_text("h1") == y["t"] and last in tx and g.locator("link[hreflang]").count() >= 5 and g.get_attribute(".lt2-text", "lang") == lg and g.get_attribute("link[rel=canonical]", "href").endswith(f"/{lg}/{s}") and y["t"] in g.title()
             g.click(".lt2-bar a"); g.wait_for_timeout(200); ok(good and g.url == U + s and g.inner_text("h1") == c["t"], f"{lg}: {y['t']}, and the way to the original")
+        g.goto(U + lg + "/" + A.SUB); ti = g.locator(".lt2-books b").all_inner_texts(); un = g.locator(".lt2-books i").all_inner_texts()
+        ok(ti == [x["tt"][i] for x in A.BOOKS] and un == [A.latin(x["t"]) for x in A.BOOKS], f"{lg}: book titles in the language of the page, the Karakalpak ones under them")
+        if shot: g.screenshot(path=shot + f"/lit_hub_{lg}.png", full_page=True)
+        for x in A.BOOKS: g.goto(U + lg + "/" + x["sub"]); ok(g.inner_text("h1") == x["tt"][i] and A.latin(x["t"]) in g.inner_text(".lt2-by").replace("\n", " ") or "cy" == g.evaluate("localStorage.getItem('kq-lit-abc')") and g.inner_text("h1") == x["tt"][i], f"{lg}: heading of {x['slug']}")
     J = A.BOOKS[2]; bad2 = []
     for c in J["ch"]:
         g.goto(U + J["sub"] + c["id"] + "/")

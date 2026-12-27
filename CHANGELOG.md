@@ -2,6 +2,11 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-27 (28): book titles of the literature section in the visitor's language (no SQL)
+- In English, Uzbek and Russian the literature page, the books' own pages and the block on the home page show the titles translated, with the Karakalpak title in small letters under them. Each book also says which language its text is in.
+- A new book needs `tt` (its title in three languages) in `BOOKS`, `_src/adebiyat.py`; `ts` = a short one for the path at the top.
+- **How to check**: open kegeyliqm.uz/en/adebiyat/. `python3 portal/tests/ui/check_adebiyat.py` (needs a build).
+
 ## 2026-12-27 (27): the school's story as a video on the Our story page (no SQL)
 - history/ has the video "A School, Built Year by Year" (just over a minute, English) under the box with the main numbers. The text beside it says 2022 to 2026, because later years are not in the video.
 - **How to check**: open kegeyliqm.uz/history/ and press the play button. `python3 portal/tests/ui/check_heroplay_site.py` (needs a build).
