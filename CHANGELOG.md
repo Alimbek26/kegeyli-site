@@ -2,9 +2,9 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
-## 2026-12-27 (36): clearer accreditation lines on the Cognia page, Karakalpak only (no SQL)
+## 2026-12-27 (36): clearer accreditation lines on the Cognia page (no SQL)
 - The notice at the top of cognia/ and the first answer in its questions said the school is not accredited. Both now say that the school, as a state school, counts as accredited under the laws of Uzbekistan and is preparing for the international Cognia accreditation (the owner approved this text). Text: `honest` and `FAQ` in `_src/cognia.py`.
-- The English, Uzbek and Russian versions still have the old lines: they wait for the owner's decision.
+- The same in all four languages (the owner's decision, 27 Dec 2026).
 - **How to check**: open kegeyliqm.uz/cognia/, read the notice near the top and open the first question at the bottom.
 
 ## 2026-12-27 (35): YouTube in the footer, both as round icons (no SQL)
