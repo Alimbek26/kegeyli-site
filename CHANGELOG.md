@@ -2,6 +2,10 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-27 (21): nine more folk tales in English, Uzbek and Russian (no SQL)
+- 24 of the 32 tales are now translated. New: the gazelle with the golden horns; Arıq the Hunter; Mójenetas; two brothers in search of a trade; Ádil Qutlıq; the Fighting Four; the ox, the goat and the rooster at the cave; fun at the threshing floor; a father's advice.
+- **How to check**: open kegeyliqm.uz/en/adebiyat/xaliq-ertekleri/, it says 24 of 32. `python3 portal/tests/ui/check_adebiyat.py` (needs a build).
+
 ## 2026-12-27 (20): ten more folk tales in English, Uzbek and Russian (no SQL)
 - 15 of the 32 tales are now translated. New: the ox, the goat and the rooster; the lion and the fox; the sheep and the cat; the sly jackal; the crafty donkey; the giant and the boy; the clever boy and the two kings; my tale began in early days; why elephants are afraid of mice; the pious farmer.
 - A page number of the printed book (115) was removed from the end of "Taqıwa diyqan".
