@@ -2,6 +2,10 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-27 (14): the video "Meet our school" on the School Profile page (no SQL)
+- A strip with the school photo and the button "Watch: Meet our school (1:25)" above the profile, in English like the page. It is on screen only: the printed profile stays two A4 pages. The PDF is not changed.
+- **How to check**: open kegeyliqm.uz/school-profile/, press the button, then "Close". `python3 portal/tests/ui/check_heroplay_site.py` (needs a build).
+
 ## 2026-12-27 (13): new school profile PDF on the website (no SQL)
 - The PDF behind the "PDF" buttons (School profile, About the school, Documents) is now the one made in the portal: new design, two pages, with a QR code that shows it is genuine. Same file name, so all old links work.
 - When the College Board code arrives: make a new version in the portal and replace this file.
