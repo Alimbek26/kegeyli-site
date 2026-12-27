@@ -2,6 +2,10 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-27 (19): the promo video in high quality (no SQL)
+- The play button on the home, About and Admission pages opens the new 4K upload (`VIDEO` in `_src/heroplay.py`). The owner deleted the old low-quality one from YouTube.
+- **How to check**: open kegeyliqm.uz, about/ and admission/, press the play button on the photo. `python3 portal/tests/ui/check_heroplay_site.py` (needs a build).
+
 ## 2026-12-27 (18): no "translated with AI" line under the tales (no SQL)
 - The line under each translated tale was removed, as the owner asked. The link to the Karakalpak original stays.
 - **How to check**: open kegeyliqm.uz/en/adebiyat/xaliq-ertekleri/tulki-menen-bodene/ and look under the text.
