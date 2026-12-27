@@ -32,7 +32,7 @@ with sync_playwright() as p:
                 pg.click("#hpvd button"); pg.wait_for_function("!document.querySelector('#hpvd iframe')")
                 pg.click("#hpv"); pg.keyboard.press("Escape"); pg.wait_for_function("!document.querySelector('#hpvd iframe')")
                 pg.close()
-    pg = b.new_page(); pg.goto(base + "school-profile/")
-    n = pg.pdf(prefer_css_page_size=True, print_background=True).count(b"/Type /Page\n"); assert n == 2, f"printed profile: {n} pages"
+    pg = b.new_page(); pg.goto(base + "school-profile/")   # the two-page paper is the PDF, not the print of this page
+    pg.emulate_media(media="print"); assert not pg.is_visible("#hpv"), "the video button is printed"
     b.close()
 print("ok")

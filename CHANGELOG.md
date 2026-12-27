@@ -2,6 +2,12 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-27 (15): School profile web page in the new design (no SQL)
+- school-profile/ now looks like the new PDF and shows the same saved version: same texts and numbers, a button for the PDF and a link that checks the code. It fits a phone. The address is the same, so every button on the website opens it. The video "Meet our school" is now a button on the school photo.
+- Only on the page: language of instruction and fields of study. Left out (as in the PDF): QS rankings, office hours, certificates by year of graduation. To print, use the PDF.
+- `_src/make_profile_pdf.py` (the maker of the old PDF) was removed.
+- **How to check**: open kegeyliqm.uz/school-profile/ on a computer and a phone, press "Download PDF", "Check that this profile is genuine" and the video. `python3 portal/tests/ui/check_school_profile_page.py`.
+
 ## 2026-12-27 (14): the video "Meet our school" on the School Profile page (no SQL)
 - A strip with the school photo and the button "Watch: Meet our school (1:25)" above the profile, in English like the page. It is on screen only: the printed profile stays two A4 pages. The PDF is not changed.
 - **How to check**: open kegeyliqm.uz/school-profile/, press the button, then "Close". `python3 portal/tests/ui/check_heroplay_site.py` (needs a build).
