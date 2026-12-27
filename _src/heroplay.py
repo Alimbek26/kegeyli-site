@@ -1,6 +1,6 @@
-"""Play button of the school's promo video on the school photo of the home page, about/ and admission/ (build alias HPV, prefix `hpv-`, own <style>).
+"""Play button of the school's promo video on the school photo of the home page and about/ (build alias HPV, prefix `hpv-`, own <style>).
 YouTube is loaded only after a press, in a <dialog>; closing removes the player, so the sound stops. Without JS the link opens YouTube.
-Another video = VIDEO. The Aral Sea page (spacearal.py) uses the same window with its own video. The video "Opinions about our school" lower on the page is a different one (VIDEO_ID in build.py)."""
+Another video = VIDEO. admission/ has its own video for parents (ADM). The Aral Sea page (spacearal.py) uses the same window with its own video. The video "Opinions about our school" lower on the page is a different one (VIDEO_ID in build.py)."""
 VIDEO = "kq9yR38Ij9s"
 BTN = ("Mektebimiz haqqında video", "Watch our school video", "Maktabimiz haqida video", "Видео о нашей школе")
 BTN_EN = ("Videonı kóriw (inglis tilinde)", "Watch the video (in English)", "Videoni ko‘rish (ingliz tilida)", "Смотреть видео (на английском)")
@@ -9,6 +9,7 @@ CLOSE = ("Jabıw", "Close", "Yopish", "Закрыть")
 CSS = """<style>
 .hpv-b{position:absolute;left:var(--hx);bottom:var(--hpv,14px);z-index:2;display:inline-flex;align-items:center;gap:12px;min-height:56px;box-sizing:border-box;padding:7px 22px 7px 7px;border-radius:999px;background:rgba(14,27,36,.82);color:#fff;font:700 16px/1.25 Inter,sans-serif;text-decoration:none;transition:background .2s}
 .hpv-b span{display:grid;place-items:center;flex:none;width:42px;height:42px;border-radius:50%;background:#f2b230;color:#0e1b24}
+.hpv-g{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px 32px;align-items:center;margin:0 0 26px}.hpv-g h2{margin:0 0 10px}.hpv-g p{margin:0;font-size:17px;line-height:1.55}@media(max-width:760px){.hpv-g{grid-template-columns:minmax(0,1fr)}}
 .hpv-v{position:relative;--hx:14px;border-radius:14px;overflow:hidden}.hpv-v img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover}.ahero{position:relative}.hpv-w{position:relative;margin:0 0 20px;border-radius:20px;overflow:hidden}.hpv-w img{display:block;width:100%;height:clamp(170px,24vw,280px);object-fit:cover;object-position:46% 45%}.hpv-w,.ahero{--hx:16px}
 .hpv-b:hover{background:#0e1b24;color:#fff}.hpv-b:focus-visible,.hpv-x:focus-visible{outline:3px solid #f2b230;outline-offset:2px}
 /* computers: at the top of the photo (under the weather label), or it falls below the first screen of a laptop */
@@ -45,6 +46,14 @@ def picture(i, src, video, text=None):
     return f'<div class="hpv-v"><img src="{src}" alt="" width="1280" height="720">{button(i, video, text)}</div>{dialog(i, text)}'
 
 
+# Admission page: the school's Karakalpak video for parents, "How to get into our school" (1:50), a frame of it as picture
+ADM = "AMzZXp0iX5M"
+ADM_B = ("Videonı kóriw", "Watch the video (in Karakalpak)", "Videoni ko‘rish (qoraqalpoq tilida)", "Смотреть видео (на каракалпакском)")
+ADM_H = ("Mektebimizge qalay kiriwge boladı?", "How to get into our school", "Maktabimizga qanday kirish mumkin?", "Как поступить в нашу школу?")
+ADM_P = ("Arza, hújjetler hám kiriw imtihanı haqqında qısqa video. Eki minutqa jetpeydi.", "A short video about the application, the documents and the entrance test. Less than two minutes, in Karakalpak.",
+         "Ariza, hujjatlar va kirish imtihoni haqida qisqa video. Ikki daqiqaga yetmaydi, qoraqalpoq tilida.", "Короткое видео о заявлении, документах и вступительном экзамене. Меньше двух минут, на каракалпакском языке.")
+
+
 def banner(i, up):
-    """Photo strip with the button, first thing on admission/."""
-    return f'<div class="hpv-w"><img src="{up}photos/school.jpg" alt="" width="1440" height="810">{button(i)}</div>{dialog(i)}'
+    """First thing on admission/: the video and what it is about."""
+    return f'<section class="hpv-g">{picture(i, up + "photos/admission-video.webp", ADM, ADM_B)}<div><h2>{ADM_H[i]}</h2><p>{ADM_P[i]}</p></div></section>'
