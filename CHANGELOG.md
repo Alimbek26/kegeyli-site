@@ -2,6 +2,10 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-27 (12): the school's video on the Aral Sea page (no SQL)
+- "Aral teńiziniń tariyxı: video" at the top of space/aral/, before "Eki jıldı salıstır", in four languages (the video is in English). It opens in the same window as the promo video.
+- **How to check**: open kegeyliqm.uz/space/aral, press "Videonı kóriw", then "Jabıw". `python3 portal/tests/ui/check_heroplay_site.py` (needs a build).
+
 ## 2026-12-27 (11): the school's promo video on the home, About and Admission pages (no SQL)
 - A play button on the school photo at the top of the home page and of "Mektep haqqında", and on a photo strip at the top of "Qabıllaw", in four languages. The video opens in a large window over the page; YouTube is loaded only after the press.
 - **How to check**: open kegeyliqm.uz, press "Mektebimiz haqqında video" on the photo, then "Jabıw"; the same on kegeyliqm.uz/about and kegeyliqm.uz/admission. `python3 portal/tests/ui/check_heroplay_site.py` (needs a build).

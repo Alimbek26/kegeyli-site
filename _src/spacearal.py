@@ -6,6 +6,7 @@
 # AREA: water counted by computer in each picture inside the 1960 shoreline (km²); shallow salty water is missed, so it
 # is lower than scientists' figures (FACTS). To add a year: save the picture (same frame), add DATES and AREA.
 import json
+import heroplay as HPV
 
 SUB = "space/aral/"
 L = lambda a, b, c, d: (a, b, c, d)
@@ -120,6 +121,23 @@ DO = [
 ]
 
 
+# The school's own video about the sea (YouTube, English), opened in the window of heroplay.py
+VIDEO = "wXw-b7ghkUk"
+V_H = L("Aral teńiziniń tariyxı: video", "The story of the Aral Sea: video", "Orol dengizi tarixi: video", "История Аральского моря: видео")
+V_P = L("Eki minutqa jetpeytuǵın qısqa video. Video inglis tilinde.", "A short video, less than two minutes long. It is in English.",
+        "Ikki daqiqaga yetmaydigan qisqa video. Video ingliz tilida.", "Короткое видео, меньше двух минут. Видео на английском языке.")
+V_B = L("Videonı kóriw", "Watch the video", "Videoni ko‘rish", "Смотреть видео")
+V_CSS = """<style>.ar-vid{display:grid;grid-template-columns:1fr 1fr;gap:3px;margin:0;background:#fff}.ar-vid img{height:clamp(200px,30vw,340px);object-position:50% 45%}
+.ar-vid i{position:absolute;top:12px;padding:5px 12px;border-radius:99px;background:rgba(2,6,23,.7);color:#fff;font:800 16px/1.2 Inter,sans-serif}.ar-vid i.a{left:12px}.ar-vid i.b{right:12px}</style>"""
+
+
+def video(i, up):
+    y = max(DATES)
+    return (f'{V_CSS}<section class="spc-sec" id="video"><h2>🎬 {V_H[i]}</h2><p class="spc-soft">{V_P[i]}</p><div class="hpv-w ar-vid">'
+            f'<img src="{up}photos/space/aral/2000.jpg" alt="" width="660" height="970"><img src="{up}photos/space/aral/{y}.jpg" alt="" width="660" height="970">'
+            f'<i class="a">2000</i><i class="b">{y}</i>{HPV.button(i, VIDEO, V_B)}</div>{HPV.dialog(i, V_B)}</section>')
+
+
 def body(i, lang, up, href, more):
     t = {k: v[i] for k, v in T.items()}
     years = sorted(DATES)
@@ -170,7 +188,7 @@ def body(i, lang, up, href, more):
     data = json.dumps({"years": years, "dates": {str(k): v for k, v in DATES.items()}, "area": {str(k): v for k, v in AREA.items()},
                        "img": img(0)[:-5], "t": {k: t[k] for k in ("play", "pause", "right", "wrong", "game_next", "of60", "aug", "y89", "before", "after")}},
                       ensure_ascii=False, separators=(",", ":"))
-    return head + cmp + tl + story + two + game + cred + more + f'<script>var ARD={data};</script><script>{APP}</script>'
+    return head + video(i, up) + cmp + tl + story + two + game + cred + more + f'<script>var ARD={data};</script><script>{APP}</script>'
 
 
 APP = r"""
