@@ -2,12 +2,16 @@
 # Written to school-profile/index.html; the PDF is NOT made from it: it comes from the portal (schoolprofile.html).
 import collections, html, json, os, statistics
 import infolive as INFO
+import heroplay as HPV
 import graduates as G, achieve as A, offers as OF, profile_data as PD, schoolcal as CAL
 from teachers import TEACHERS
 
 e = html.escape
 YEAR = "2026–2027"
 PDF = "files/kegeyli-school-profile-2026-2027.pdf"
+# The video for admissions offices (YouTube, English): a strip above the paper, on screen only (.noprint)
+VIDEO = "PLDJfs2VA3A"
+VIDEO_B = ("Watch: Meet our school (1:25)",) * 4
 DRAFT = False   # True adds noindex and a DRAFT ribbon
 
 SUBJ_EN = {"Matematika": "Mathematics", "Fizika": "Physics", "Inglis til": "English", "Ana til": "Karakalpak language & literature",
@@ -96,6 +100,7 @@ tr.tot td{font-weight:700;border-top:1.5px solid #0b5f78}
 .bar i{display:block;height:8px;background:#0b5f78;border-radius:4px}
 .star{color:#7c3aed;font-weight:700}
 .ribbon{position:absolute;top:16px;right:-38px;transform:rotate(45deg);background:#a3202c;color:#fff;font-weight:800;padding:3px 44px;font-size:9pt;letter-spacing:2px}
+.vid{width:min(210mm,calc(100vw - 20px));margin:10mm auto 0;font-family:Inter,Arial,sans-serif}.vid .hpv-w{margin:0;border-radius:14px}
 .dl{position:fixed;right:18px;bottom:18px;background:#a3202c;color:#fff;text-decoration:none;font:600 14px Inter,Arial,sans-serif;padding:12px 18px;border-radius:999px;box-shadow:0 4px 14px rgba(0,0,0,.2)}
 """
 
@@ -246,7 +251,8 @@ which runs Uzbekistan’s Presidential, creative and specialized schools. The sc
             f'<meta name="description" content="School Profile {YEAR} of Kegeyli District Specialized School, Uzbekistan: curriculum, grading, graduates, test results and university offers.">'
             + ('<meta name="robots" content="noindex">' if DRAFT else "") +
             _og(domain, YEAR) +
-            f'<link rel="canonical" href="{domain}school-profile/"><link rel="icon" href="../favicon-48.png"><style>{CSS}</style></head><body>')
+            f'<link rel="canonical" href="{domain}school-profile/"><link rel="icon" href="../favicon-48.png"><style>{CSS}</style></head><body>'
+            f'<div class="vid noprint"><div class="hpv-w"><img src="../photos/school.jpg" alt="Kegeyli District Specialized School" width="1440" height="810">{HPV.button(1, VIDEO, VIDEO_B)}</div>{HPV.dialog(1, VIDEO_B)}</div>')
     dl = f'<a class="dl noprint" href="../{PDF}" download>Download PDF</a>' if os.path.exists(os.path.join(root, PDF)) else ""
     out = head + p1 + p2 + dl + "</body></html>"
     os.makedirs(os.path.join(root, "school-profile"), exist_ok=True)
