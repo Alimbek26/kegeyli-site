@@ -2,6 +2,11 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-27 (22): cartoon "Berdaq and the Governor" in the literature section (no SQL)
+- The Berdaq stories book has the school's English cartoon (YouTube, 1:56): on the book's page with a link to the story, and above the text of the story itself. The picture is a frame of the cartoon; YouTube is loaded only after a press.
+- Another video of a story = a row in `VIDEOS` in `_src/adebiyat.py` + its picture.
+- **How to check**: open kegeyliqm.uz/adebiyat/berdaq-apsanalar/ and press the play button, then the link under the picture. `python3 portal/tests/ui/check_heroplay_site.py`, `check_adebiyat.py` (need a build).
+
 ## 2026-12-27 (21): nine more folk tales in English, Uzbek and Russian (no SQL)
 - 24 of the 32 tales are now translated. New: the gazelle with the golden horns; Arıq the Hunter; Mójenetas; two brothers in search of a trade; Ádil Qutlıq; the Fighting Four; the ox, the goat and the rooster at the cave; fun at the threshing floor; a father's advice.
 - **How to check**: open kegeyliqm.uz/en/adebiyat/xaliq-ertekleri/, it says 24 of 32. `python3 portal/tests/ui/check_adebiyat.py` (needs a build).
