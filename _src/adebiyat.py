@@ -1,4 +1,4 @@
-# Karakalpak literature (adebiyat/): whole books to read on the site. Build alias LIT, prefix `lt2-`, own <style> below, not in the menu (opened from Resources, tab Books).
+# Karakalpak literature (adebiyat/): whole books to read on the site. Build alias LIT, prefix `lt2-`, own <style> below, not in the menu (opened from Resources, tab Books, and from the home page block home()).
 # A book = a row in BOOKS + _src/data/adebiyat/<file>.json: chapters {id, t title, p page in the printed book, n source note, b blocks}; a block is a paragraph, a list (one stanza, line by line), {img, w, h} (a drawing of the book) or "*" (a break).
 # A book printed in Latin letters has la=True: no Cyrillic switch. Optional: short = name in the breadcrumbs, note = own source note, and "img" in a chapter (1280 x 853 webp in photos/adebiyat/ + a small copy t<name>.webp of 240 x 160; drawn with AI: say so in the note).
 # The other texts are kept in Cyrillic, as printed, proofread against the scan; Latin is made here by latin() = the rules of files/kitap/latin.js (2016): change both, the unit test compares them.
@@ -179,6 +179,36 @@ def body(sub, i, h):
     return (f'{CSS}<div class="lt2" data-book="{b["slug"]}" data-ch="{c["id"]}" data-tla="{e(latin(c["t"]))}" data-tcy="{e(c["t"])}"><div class="lt2-bar"><p lang="kaa">{e(latin(b["by"]))}, {b["year"]}. {k + 1} / {n}</p>{_abc(i, b)}</div>'
             f'{_fig(c)}<article class="lt2-text" lang="kaa-Latn" data-la>{_blocks(c, latin)}</article>{"" if b.get("la") else "<template>" + _blocks(c, str) + "</template>"}'
             f'<nav class="lt2-nav" lang="kaa">{go(k - 1, "prev", "prev")}<a class="all" href="{h(b["sub"])}">{e(T["toc"][i])}</a>{go(k + 1, "next", "next")}</nav></div><script>{JS}</script>')
+
+
+# The block on the home page (after "School life", HOME_ID): the newest three books by themselves + one tale with its picture (HOME_TALE = slug, chapter, small copy of its picture 880 x 586).
+HOME_ID, HOME_MAX = "adebiyat-home", 3
+HOME_TALE = ("xaliq-ertekleri", "qara-atli-bala", "photos/adebiyat/ertekler/h02.webp")
+HT = {"p": L("Qaraqalpaqsha kitaplardıń tolıq teksti: ápsanalar, ertekler, xalqımızdıń tariyxı. Saytta biypul oqıń.",
+             "Whole books in Karakalpak: legends, folk tales and the history of our people. Free to read here.",
+             "Qoraqalpoqcha kitoblarning to‘liq matni: rivoyatlar, ertaklar, xalqimiz tarixi. Saytda bepul o‘qing.",
+             "Полные тексты каракалпакских книг: предания, сказки, история нашего народа. Читайте на сайте бесплатно."),
+      "all": L("Barlıq kitaplar", "All books", "Barcha kitoblar", "Все книги"),
+      "tale": L("«{t}» ertegin oqıń", "Read the tale “{t}”", "«{t}» ertagini o‘qing", "Читать сказку «{t}»")}
+
+
+def home(i, h):
+    slug, ch, pic = HOME_TALE
+    b = next(b for b in BOOKS if b["slug"] == slug)
+    c = next(c for c in b["ch"] if c["id"] == ch)
+    rows = "".join(f'<li><a href="{h(x["sub"])}" lang="kaa">{e(latin(x["t"]))}</a><p lang="kaa">{e(latin(x["by"]))}, {x["year"]}</p></li>' for x in BOOKS[::-1][:HOME_MAX])
+    return (f'{HOME_CSS}<section id="{HOME_ID}" class="band"><div class="wrap"><div class="lt2h-top"><a class="lt2h-pic" href="{h(b["sub"] + ch + "/")}"><img src="/{pic}" alt="" width="880" height="586" loading="lazy">'
+            f'<span>{e(HT["tale"][i].format(t=latin(c["t"])))}</span></a><div><h2>{e(NAME[i])}</h2><p class="lt2h-p">{e(HT["p"][i])}</p><p class="lt2h-all"><a href="{h(SUB)}">{e(HT["all"][i])}</a></p></div></div>'
+            f'<ul class="lt2h-b">{rows}</ul></div></section>')
+
+
+HOME_CSS = """<style>
+.lt2h-top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,5vw,64px);align-items:center}.lt2h-top h2{margin:0 0 12px}
+.lt2h-pic{display:block;color:var(--teal);font-weight:600;text-decoration:none}.lt2h-pic img{display:block;width:100%;height:auto;border-radius:6px;margin-bottom:10px}.lt2h-pic:hover span,.lt2h-b a:hover{text-decoration:underline;text-underline-offset:3px}
+.lt2h-p{font-size:18px;line-height:1.55;margin:0 0 14px;max-width:46ch}.lt2h-all{margin:0}.lt2h-all a{display:inline-block;padding:10px 0;font-weight:600;color:var(--teal);text-underline-offset:3px}
+.lt2h-b{list-style:none;margin:32px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 32px}.lt2h-b li{border-top:1px solid var(--line);padding:16px 0 0}.lt2h-b a{display:block;font-weight:700;font-size:18px;line-height:1.35;color:var(--ink);text-decoration:none}.lt2h-b p{margin:6px 0 0;color:var(--soft);font-size:15.5px;line-height:1.45}
+@media(max-width:760px){.lt2h-top{grid-template-columns:minmax(0,1fr);gap:18px}.lt2h-top>div{order:-1}.lt2h-b{grid-template-columns:minmax(0,1fr);margin-top:22px}.lt2h-b li{padding:14px 0}}
+</style>"""
 
 
 JS = """(function(){var R=document.querySelector('.lt2'),K='kq-lit-abc',B='kq-lit-'+R.dataset.book,S={g:function(k){try{return localStorage.getItem(k)}catch(e){return null}},s:function(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
