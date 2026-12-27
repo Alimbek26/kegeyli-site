@@ -47,7 +47,7 @@ const SPR = (() => {
   const img = (k) => IMG[k];
   function svg(p, n) {
     const a = { l: 'start', r: 'end', c: 'middle' }, f1 = (v) => Math.round(v * 100) / 100;
-    return `<figure><svg viewBox="0 0 ${p.w} ${p.h}" role="img" aria-label="${esc(t('spr_page', { n }))}">${p.ops.map(o => o[0] === 'r' ? `<rect x="${f1(o[1])}" y="${f1(o[2])}" width="${f1(o[3])}" height="${f1(o[4])}" fill="${o[5]}"/>`
+    return `<figure><svg viewBox="0 0 ${p.w} ${p.h}" role="img" aria-label="${esc(t('spr_page', { n }))}">${p.ops.map(o => o[0] === 'a' ? '' : o[0] === 'r' ? `<rect x="${f1(o[1])}" y="${f1(o[2])}" width="${f1(o[3])}" height="${f1(o[4])}" fill="${o[5]}"/>`
       : o[0] === 'i' ? `<image href="${img(o[1])}" x="${f1(o[2])}" y="${f1(o[3])}" width="${f1(o[4])}" height="${f1(o[5])}" preserveAspectRatio="xMidYMid slice"/>`
       : `<text x="${f1(o[1])}" y="${f1(o[2])}" font-family="${FONT[o[4]][0]}" font-size="${f1(o[5])}" fill="${o[6]}" text-anchor="${a[o[7]]}">${esc(o[3])}</text>`).join('')}</svg><figcaption>${esc(t('spr_page', { n }))}</figcaption></figure>`;
   }
@@ -74,6 +74,7 @@ const SPR = (() => {
         const pg = doc.addPage([p.w, p.h]);
         p.ops.forEach(o => {
           if (o[0] === 'r') pg.drawRectangle({ x: o[1], y: p.h - o[2] - o[4], width: o[3], height: o[4], color: col(o[5]) });
+          else if (o[0] === 'a') pg.node.addAnnot(doc.context.register(doc.context.obj({ Type: 'Annot', Subtype: 'Link', Rect: [o[1], p.h - o[2] - o[4], o[1] + o[3], p.h - o[2]], Border: [0, 0, 0], A: { Type: 'Action', S: 'URI', URI: lib.PDFString.of(o[5]) } })));
           else if (o[0] === 'i') { const m = I[o[1]], s = Math.max(o[4] / m.width, o[5] / m.height), w = m.width * s, h = m.height * s; pg.pushOperators(lib.pushGraphicsState(), lib.rectangle(o[2], p.h - o[3] - o[5], o[4], o[5]), lib.clip(), lib.endPath()); pg.drawImage(m, { x: o[2] - (w - o[4]) / 2, y: p.h - o[3] - o[5] - (h - o[5]) / 2, width: w, height: h }); pg.pushOperators(lib.popGraphicsState()); }
           else { const w = o[7] === 'l' ? 0 : E[o[4]].widthOfTextAtSize(o[3], o[5]); pg.drawText(o[3], { x: o[1] - (o[7] === 'r' ? w : w / 2 * (o[7] === 'c')), y: p.h - o[2], size: o[5], font: E[o[4]], color: col(o[6]) }); }
         });
