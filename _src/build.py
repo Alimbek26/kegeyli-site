@@ -1810,7 +1810,7 @@ screen.colorDepth:screen.pixelDepth))+";u"+escape(document.URL)+
     <div class="sfbrand">
       <a class="sflogo" href="{home}"><img src="{up}logo.png" width="48" height="48" alt=""><span><strong>{t['brand']}</strong><em>{FOOT[lang][5]}</em></span></a>
       <p>{FOOT[lang][0]}</p>
-      <div class="sfsoc"><a href="{TG}" rel="noopener" aria-label="Telegram">{SOC['tg']}<span>Telegram</span></a><a href="{YTP.URL}" rel="noopener" target="_blank" aria-label="YouTube">{SOC['yt']}<span>YouTube</span></a></div>
+      <div class="sfsoc"><a href="{TG}" rel="noopener" aria-label="Telegram" title="Telegram">{SOC['tg']}</a><a href="{YTP.URL}" rel="noopener" target="_blank" aria-label="YouTube" title="YouTube">{SOC['yt']}</a></div>
     </div>
     <nav class="sfcol" aria-label="{FOOT[lang][1]}"><h4>{FOOT[lang][1]}</h4><ul>{foot_school}</ul></nav>
     <nav class="sfcol" aria-label="{FOOT2[lang]}"><h4>{FOOT2[lang]}</h4><ul>{foot_students}</ul></nav>

@@ -2,9 +2,9 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
-## 2026-12-27 (35): YouTube button in the footer (no SQL)
-- Beside the Telegram button at the bottom of every page there is now a YouTube button to the school's channel (address `URL` in `_src/ytpost.py`, opens in a new tab). The channel is also named in the school's data for search engines (`sameAs`).
-- **How to check**: open any page of kegeyliqm.uz, go to the bottom and press "YouTube".
+## 2026-12-27 (35): YouTube in the footer, both as round icons (no SQL)
+- At the bottom of every page Telegram and YouTube are now two round icons without words (the owner's choice; the name shows when the mouse rests on it). YouTube leads to the school's channel (address `URL` in `_src/ytpost.py`, opens in a new tab). The channel is also named in the school's data for search engines (`sameAs`).
+- **How to check**: open any page of kegeyliqm.uz, go to the bottom and press the round YouTube icon.
 
 ## 2026-12-27 (34): "Shejire", third part of the translation (no SQL)
 - The last four chapters of the third episode (parts 4 to 7: the Uzbeks and Karakalpaks in Khorezm, the wars for Khiva, Eltuzar and Muhammad Rahim Khan, the make-up of the Qońırat) are now in English, Uzbek and Russian: 11 of the 16 chapters in `_src/data/adebiyat/berdaq-shejire.tr.json`. The other 5 are still in Karakalpak only.
