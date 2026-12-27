@@ -2,6 +2,12 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-27 (17): folk tales in English, Uzbek and Russian, the first five (no SQL)
+- A translated tale now has a real page in each language of the website, and search engines are told about all four. Before, every language showed the Karakalpak text and only the Karakalpak page was offered to Google.
+- The first five: the fox and the quail, the sparrow and the fox, the strongest in the world, the girl with the golden hair, the clever boy. Each page says that it was translated with AI and has a link to the original. The other 27 tales stay as they were; a new translation only needs to be added to `_src/data/adebiyat/xaliq-ertekleri.tr.json`.
+- Three misprints corrected in the Karakalpak text (shetindegi, etegine, a colon).
+- **How to check**: open kegeyliqm.uz/en/adebiyat/xaliq-ertekleri/ and a tale with an English title, change the language with the flags, press "Read the Karakalpak original". `python3 portal/tests/ui/check_adebiyat.py` (needs a build).
+
 ## 2026-12-27 (16): the video in the School Profile PDF (no SQL)
 - "Contact for universities" on page 1 has the line "Video: Meet our school (1:25) · kegeyliqm.uz/school-profile", a link that opens the page with the video. Every PDF made in the portal ("Mektep profili") has it now.
 - The PDF on the website is the same saved version with the same code 57H4-6QEM-YNYF; only this line is new.

@@ -4,6 +4,8 @@
 # The other texts are kept in Cyrillic, as printed, proofread against the scan; Latin is made here by latin() = the rules of files/kitap/latin.js (2016): change both, the unit test compares them.
 # ONLY books whose owner gave permission in writing or that are out of copyright; the owner of the site does not want a permission line on the page (27 Dec 2026). The text itself is Karakalpak in all four languages of the site,
 # so only the Karakalpak copy goes to search engines (SAME in build.py).
+# TRANSLATIONS: _src/data/adebiyat/<file>.tr.json = {chapter id: {en|uz|ru: {t, b, n?}}}, b block for block like the original (a drawing = the same object). A chapter that is there in all three
+# languages gets real pages in four languages for search engines (it leaves SAME by itself); a book page leaves SAME when every chapter is translated. tt = the book's title in four languages.
 import html as _html, json, os, re
 
 L = lambda a, b, c, d: (a, b, c, d)
@@ -53,6 +55,7 @@ BOOKS = [dict(slug="berdaq-apsanalar", file="berdaq-apsanalar.json", year="1997"
                       "Shoir Berdaq haqida el og‘zidan yozib olingan rivoyatlar: yer bilan suhbati, to‘ylardagi qo‘shiqlari, Qulen bo‘lisni yenggani va qozoqlar orasida shuhrat qozongani.",
                       "Народные предания о поэте Бердахе, записанные со слов людей: как он говорил с землёй, пел на свадьбах, перехитрил волостного Кулена и прославился среди казахов.")),
          dict(slug="xaliq-ertekleri", file="xaliq-ertekleri.json", year="2018", la=True, short="Xalıq ertekleri",
+              tt=L("Qaraqalpaq xalıq ertekleri", "Karakalpak folk tales", "Qoraqalpoq xalq ertaklari", "Каракалпакские народные сказки"),
               t="Qaraqalpaq xalıq ertekleri", by="Qaraqalpaq folklorı", pub="Nókis, «Bilim» baspası",
               about=L("Qıyalıy, turmıslıq hám haywanatlar haqqındaǵı 32 ertek, hárbiri súwreti menen: Aldar kóse, Jartıbas, túlki menen bódene, altın aydarlı qız hám basqalar.",
                       "32 Karakalpak folk tales of magic, everyday life and animals, each with a picture: Aldar Kóse, Jartıbas, the fox and the quail, the girl with golden hair and others.",
@@ -76,17 +79,34 @@ _D = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "adebiyat"
 for _b in BOOKS:
     _b["ch"] = json.load(open(os.path.join(_D, _b["file"]), encoding="utf-8"))
     _b["sub"] = SUB + _b["slug"] + "/"
+    _f = os.path.join(_D, _b["file"].replace(".json", ".tr.json"))
+    _tr = json.load(open(_f, encoding="utf-8")) if os.path.exists(_f) else {}
+    assert not set(_tr) - {c["id"] for c in _b["ch"]}, "a translation of an unknown chapter"
+    for _c in _b["ch"]:
+        _x = _tr.get(_c["id"]) or {}
+        _c["tr"] = [None] + [_x[l] for l in ("en", "uz", "ru")] if _x else None   # the order of the site: kaa, en, uz, ru
+        for _y in (_c["tr"] or [])[1:]:   # nothing may be missing
+            assert _y["t"] and [type(z) for z in _y["b"]] == [type(z) for z in _c["b"]] and all(_y["b"]), _c["id"]
 _BY = {b["sub"]: (b, None) for b in BOOKS} | {b["sub"] + c["id"] + "/": (b, k) for b in BOOKS for k, c in enumerate(b["ch"])}
 PSUBS = list(_BY)            # one book, one chapter
 SUBS = [SUB] + PSUBS
-SAME = set(PSUBS)            # the same text in every language
+# the same text in every language: a chapter without a translation, a book that is not translated whole
+SAME = {s for s, (b, k) in _BY.items() if not (all(c["tr"] for c in b["ch"]) if k is None else b["ch"][k]["tr"])}
+
+
+def _tr(c, i):
+    """the translated chapter {t, b} for this language of the site, or None"""
+    return c["tr"][i] if i and c["tr"] else None
 
 
 def name(sub, i):
     if sub == SUB:
         return NAME[i]
     b, k = _BY[sub]
-    return latin(b["t"] if k is None else b["ch"][k]["t"])
+    if k is None:
+        return b["tt"][i] if b.get("tt") else latin(b["t"])
+    x = _tr(b["ch"][k], i)
+    return x["t"] if x else latin(b["ch"][k]["t"])
 
 
 def desc(sub, i):
@@ -95,8 +115,10 @@ def desc(sub, i):
     b, k = _BY[sub]
     if k is None:
         return b["about"][i]
-    x = next((x for x in b["ch"][k]["b"] if isinstance(x, str) and len(x) > 60), None) or " ".join(sum((x for x in b["ch"][k]["b"] if isinstance(x, list)), []))
-    x = latin(x)
+    y = _tr(b["ch"][k], i)
+    bl = (y or b["ch"][k])["b"]
+    x = next((x for x in bl if isinstance(x, str) and len(x) > 60), None) or " ".join(sum((x for x in bl if isinstance(x, list)), []))
+    x = x if y else latin(x)
     return e(x if len(x) < 155 else x[:155].rsplit(" ", 1)[0] + "…").replace("“", "«").replace("”", "»")
 
 
@@ -105,7 +127,7 @@ def crumbs(sub, i, h):
     if sub == SUB:
         return ""
     b, k = _BY[sub]
-    a = [(h(SUB), NAME[i])] + ([(h(b["sub"]), latin(b.get("short") or "Бердақ ҳаққында әпсаналар"))] if k is not None else [])
+    a = [(h(SUB), NAME[i])] + ([(h(b["sub"]), b["tt"][i] if i and b.get("tt") else latin(b.get("short") or "Бердақ ҳаққында әпсаналар"))] if k is not None else [])
     return "".join(f'<a href="{u}">{e(n)}</a> <span aria-hidden="true">›</span> ' for u, n in a)
 
 
@@ -123,6 +145,10 @@ T = {
  "abc": L("Jazıw", "Letters", "Yozuv", "Письменность"), "la": L("Latın", "Latin", "Lotin", "Латиница"), "cy": L("Kirill", "Cyrillic", "Kirill", "Кириллица"),
  "src": L("Derek", "Source", "Manba", "Источник"), "pg": L("{n}-bet", "p. {n}", "{n}-bet", "с. {n}"),
  "lang": L("", "The text is in Karakalpak.", "Matn qoraqalpoq tilida.", "Текст на каракалпакском языке."),
+ "part": L("", "Translated into English so far: {n} of {m}. The other texts are in Karakalpak.", "Hozircha o‘zbekchaga tarjima qilingani: {m} tadan {n} tasi. Qolgan matnlar qoraqalpoq tilida.", "Пока переведено на русский: {n} из {m}. Остальные тексты на каракалпакском языке."),
+ "tr": L("", "Translated from Karakalpak with AI. If you see a mistake, please", "Qoraqalpoq tilidan sun’iy intellekt yordamida tarjima qilindi. Xato ko‘rsangiz,", "Переведено с каракалпакского с помощью ИИ. Если заметите ошибку,"),
+ "trw": L("", "write to us", "bizga yozing", "напишите нам"),
+ "orig": L("", "Read the Karakalpak original", "Qoraqalpoqcha asl matnni o‘qish", "Читать оригинал на каракалпакском"),
  "note": L("Tekst 1997-jılǵı kitaptan alındı hám skan menen salıstırıldı. Anıq baspa qáteleri dúzetildi, sózlerdiń jazılıwı kitaptaǵıday qaldırıldı. Qáte kórseńiz, bizge jazıń.",
            "The text was taken from the 1997 book and compared with its scan. Clear misprints were corrected; the spelling of words is as in the book. If you see a mistake, please write to us.",
            "Matn 1997-yilgi kitobdan olindi va skan bilan solishtirildi. Aniq bosma xatolar tuzatildi, so‘zlarning yozilishi kitobdagidek qoldirildi. Xato ko‘rsangiz, bizga yozing.",
@@ -150,6 +176,11 @@ def _two(b, s):
     return f"<span>{e(s)}</span>" if b.get("la") else f'<span data-la>{e(latin(s))}</span><span data-cy hidden>{e(s)}</span>'
 
 
+def _ttl(b, c, i):   # a chapter's title in a list or a link
+    x = _tr(c, i)
+    return f'<span lang="{("kaa", "en", "uz", "ru")[i]}">{e(x["t"])}</span>' if x else _two(b, c["t"])
+
+
 def _img(c, load):   # in the contents list the small copy, t<name>.webp
     if load == "lazy":
         d, n = c["img"].rsplit("/", 1)
@@ -168,14 +199,21 @@ def body(sub, i, h):
     b, k = _BY[sub]
     if k is None:
         both = lambda s: f"<span>{e(s)}</span>" if b.get("la") else f'<span data-la>{e(latin(s))}</span><span data-cy hidden>{e(s)}</span>'
-        toc = "".join(f'<li><a href="{h(b["sub"] + c["id"] + "/")}" data-id="{c["id"]}"{" class=pic" if c.get("img") else ""}>{_img(c, "lazy") if c.get("img") else ""}<span>{both(c["t"])}</span><small>{T["pg"][i].format(n=c["p"])}</small></a></li>' for c in b["ch"])
-        note = f'<p class="lt2-perm">{e(T["lang"][i])}</p>' if T["lang"][i] else ""
+        toc = "".join(f'<li><a href="{h(b["sub"] + c["id"] + "/")}" data-id="{c["id"]}"{" class=pic" if c.get("img") else ""}>{_img(c, "lazy") if c.get("img") else ""}<span>{_ttl(b, c, i)}</span><small>{T["pg"][i].format(n=c["p"])}</small></a></li>' for c in b["ch"])
+        done = sum(bool(c["tr"]) for c in b["ch"])
+        note = "" if not i or done == len(b["ch"]) else f'<p class="lt2-perm">{e(T["part"][i].format(n=done, m=len(b["ch"])) if done else T["lang"][i])}</p>'
         first = h(b["sub"] + b["ch"][0]["id"] + "/")
         return (f'{CSS}<div class="lt2" data-book="{b["slug"]}"><p class="lt2-by" lang="kaa">{both(b["by"])}<br>{both(b["pub"])}, {b["year"]}</p><p class="lt2-lead">{e(b["about"][i])}</p>'
                 f'{note}<p><a class="lt2-go" href="{first}" data-cont="{e(T["cont"][i])}">{e(T["start"][i])}</a></p>'
                 f'<div class="lt2-hd"><h2>{e(T["toc"][i])}</h2>{_abc(i, b)}</div><ol class="lt2-toc" lang="kaa">{toc}</ol><p class="lt2-src">{e((b.get("note") or T["note"])[i])} <a href="{h("contact/")}">{e(T["write"][i])}</a></p></div><script>{JS}</script>')
     c, n = b["ch"][k], len(b["ch"])
-    go = lambda j, r, w: f'<a class="{r}" rel="{r}" href="{h(b["sub"] + b["ch"][j]["id"] + "/")}"><small>{e(T[w][i])}</small>{_two(b, b["ch"][j]["t"])}</a>' if 0 <= j < n else "<span></span>"
+    go = lambda j, r, w: f'<a class="{r}" rel="{r}" href="{h(b["sub"] + b["ch"][j]["id"] + "/")}"><small>{e(T[w][i])}</small>{_ttl(b, b["ch"][j], i)}</a>' if 0 <= j < n else "<span></span>"
+    y = _tr(c, i)
+    if y:
+        lg = ("kaa", "en", "uz", "ru")[i]
+        return (f'{CSS}<div class="lt2" data-book="{b["slug"]}" data-ch="{c["id"]}"><div class="lt2-bar"><p>{e(b["tt"][i])}, {b["year"]}. {k + 1} / {n}</p><p><a href="/{sub}" hreflang="kaa">{e(T["orig"][i])}</a></p></div>'
+                f'{_fig(c)}<article class="lt2-text" lang="{lg}">{_blocks(y, str)}</article><p class="lt2-src">{e(T["tr"][i])} <a href="{h("contact/")}">{e(T["trw"][i])}</a>.</p>'
+                f'<nav class="lt2-nav" lang="kaa">{go(k - 1, "prev", "prev")}<a class="all" lang="{lg}" href="{h(b["sub"])}">{e(T["toc"][i])}</a>{go(k + 1, "next", "next")}</nav></div><script>{JS}</script>')
     return (f'{CSS}<div class="lt2" data-book="{b["slug"]}" data-ch="{c["id"]}" data-tla="{e(latin(c["t"]))}" data-tcy="{e(c["t"])}"><div class="lt2-bar"><p lang="kaa">{e(latin(b["by"]))}, {b["year"]}. {k + 1} / {n}</p>{_abc(i, b)}</div>'
             f'{_fig(c)}<article class="lt2-text" lang="kaa-Latn" data-la>{_blocks(c, latin)}</article>{"" if b.get("la") else "<template>" + _blocks(c, str) + "</template>"}'
             f'<nav class="lt2-nav" lang="kaa">{go(k - 1, "prev", "prev")}<a class="all" href="{h(b["sub"])}">{e(T["toc"][i])}</a>{go(k + 1, "next", "next")}</nav></div><script>{JS}</script>')
