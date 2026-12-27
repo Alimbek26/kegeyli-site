@@ -3,12 +3,13 @@ YouTube is loaded only after a press, in a <dialog>; closing removes the player,
 Another video = VIDEO. The Aral Sea page (spacearal.py) uses the same window with its own video. The video "Opinions about our school" lower on the page is a different one (VIDEO_ID in build.py)."""
 VIDEO = "kq9yR38Ij9s"
 BTN = ("Mektebimiz haqqında video", "Watch our school video", "Maktabimiz haqida video", "Видео о нашей школе")
+BTN_EN = ("Videonı kóriw (inglis tilinde)", "Watch the video (in English)", "Videoni ko‘rish (ingliz tilida)", "Смотреть видео (на английском)")
 CLOSE = ("Jabıw", "Close", "Yopish", "Закрыть")
 
 CSS = """<style>
 .hpv-b{position:absolute;left:var(--hx);bottom:var(--hpv,14px);z-index:2;display:inline-flex;align-items:center;gap:12px;min-height:56px;box-sizing:border-box;padding:7px 22px 7px 7px;border-radius:999px;background:rgba(14,27,36,.82);color:#fff;font:700 16px/1.25 Inter,sans-serif;text-decoration:none;transition:background .2s}
 .hpv-b span{display:grid;place-items:center;flex:none;width:42px;height:42px;border-radius:50%;background:#f2b230;color:#0e1b24}
-.ahero{position:relative}.hpv-w{position:relative;margin:0 0 20px;border-radius:20px;overflow:hidden}.hpv-w img{display:block;width:100%;height:clamp(170px,24vw,280px);object-fit:cover;object-position:46% 45%}.hpv-w,.ahero{--hx:16px}
+.hpv-v{position:relative;--hx:14px;border-radius:14px;overflow:hidden}.hpv-v img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover}.ahero{position:relative}.hpv-w{position:relative;margin:0 0 20px;border-radius:20px;overflow:hidden}.hpv-w img{display:block;width:100%;height:clamp(170px,24vw,280px);object-fit:cover;object-position:46% 45%}.hpv-w,.ahero{--hx:16px}
 .hpv-b:hover{background:#0e1b24;color:#fff}.hpv-b:focus-visible,.hpv-x:focus-visible{outline:3px solid #f2b230;outline-offset:2px}
 /* computers: at the top of the photo (under the weather label), or it falls below the first screen of a laptop */
 @media(min-width:900px){.hpic .hpv-b{top:calc(var(--hy) + 46px);bottom:auto}.ahero .hpv-b{top:16px;bottom:auto}}
@@ -36,6 +37,12 @@ def button(i, video=VIDEO, text=BTN):
 def dialog(i, text=BTN):
     """Goes after that box, once per page."""
     return f'<dialog class="hpv-d" id="hpvd" aria-label="{text[i]}"><button type="button" class="hpv-x">{CLOSE[i]} ✕</button></dialog>{JS}'
+
+
+def picture(i, src, video, text=None):
+    """A frame of the video (1280 x 720) with the button on it + the window: projects/, the CERN post."""
+    text = text or BTN_EN
+    return f'<div class="hpv-v"><img src="{src}" alt="" width="1280" height="720">{button(i, video, text)}</div>{dialog(i, text)}'
 
 
 def banner(i, up):

@@ -2,6 +2,11 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-27 (24): two more videos: student projects and the CERN guide (no SQL)
+- projects/ has the video "What Our Students Make" (1 minute, English) under the first box, with a link to the magazine. The news post about CERN Beamline for Schools 2027 has the school's own video above the countdown.
+- Both use `HPV.picture()` in `_src/heroplay.py`: a frame of the video as picture, YouTube only after a press.
+- **How to check**: open kegeyliqm.uz/projects/ and the CERN post in News, press the play buttons. `python3 portal/tests/ui/check_heroplay_site.py` (needs a build).
+
 ## 2026-12-27 (23): all 32 folk tales in English, Uzbek and Russian (no SQL)
 - The last eight: the golden bowl; the boy on the black horse; the rich man's son and the poor man's son; Aldar Kóse, Muxtar Kóse and Duxtar Kóse; the baker's son; Jartıbas; Bala Batır; the three hero brothers.
 - The contents page of the book is now also offered to search engines in four languages. The tale on the home page shows its title in the language of the page.

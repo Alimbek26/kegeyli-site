@@ -1,6 +1,7 @@
 # Student projects page (projects/): books, research, apps and other things our students have made.
 # Add a project to PROJECTS; files go to files/projects/.
 import html as _html
+import heroplay as HPV
 
 SUB = "projects/"
 L = lambda a, b, c, d: (a, b, c, d)
@@ -203,6 +204,16 @@ def _author(p, i, href=None):
     return f'{nm} <span>· {p["author_t"][i]}</span>'
 
 
+# The school's own video "What Our Students Make" (YouTube, English, 1 minute); the picture is a frame of it
+VIDEO = "jCwPYkC1dMk"
+V_H = L("Oqıwshılarımız ne jaratadı?", "What our students make", "O‘quvchilarimiz nima yaratadi?", "Что создают наши ученики")
+V_P = L("Bir minutlıq video: 8-klass oqıwshısınıń kitabı, «Jıldırım» jurnalı hám «Jas akademikler» klubı.", "A one-minute video: a book by a grade 8 student, our magazine Jıldırım and the Young Academicians club.",
+        "Bir daqiqalik video: 8-sinf o‘quvchisining kitobi, «Jıldırım» jurnali va «Yosh akademiklar» to‘garagi.", "Минутное видео: книга ученика 8 класса, журнал «Jıldırım» и клуб «Юные академики».")
+V_J = L("«Jıldırım» jurnalın oqıw", "Read the magazine Jıldırım", "«Jıldırım» jurnalini o‘qish", "Читать журнал «Jıldırım»")
+V_CSS = """<style>.pjvid{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:20px 32px;align-items:center;margin:28px 0}.pjvid h2{margin:0 0 10px}.pjvid p{margin:0 0 12px;font-size:17px;line-height:1.55}.pjvid a:not(.hpv-b){color:var(--teal);font-weight:600}
+@media(max-width:760px){.pjvid{grid-template-columns:minmax(0,1fr)}}</style>"""
+
+
 def body(sub, i, up, href, svg):
     if sub != SUB:
         p, n = _BY[sub]
@@ -259,7 +270,8 @@ def body(sub, i, up, href, svg):
           "if(r.last){var g=a.querySelector('.pjgo'),l=a.querySelectorAll('.pjch li a')[r.last-1];g.querySelector('span').textContent=g.dataset.cont+' ('+r.last+'/'+t+')';"
           "var all=a.querySelector('.pjch ol');}"
           "if(d.length){var pb=a.querySelector('.bkprog');pb.hidden=false;pb.querySelector('i').style.width=(100*d.length/t)+'%';pb.querySelector('b').textContent=d.length+' / '+t}}catch(e){}})})();</script>")
-    return hero + f'<div class="pjfs">{chips}</div><div class="pjs">{cards}</div>' + soon + how + js
+    vid = (f'{V_CSS}<section class="pjvid">{HPV.picture(i, up + "photos/projects-video.webp", VIDEO)}<div><h2>{V_H[i]}</h2><p>{V_P[i]}</p><p><a href="{href("jildirim/")}">{V_J[i]} →</a></p></div></section>')
+    return hero + vid + f'<div class="pjfs">{chips}</div><div class="pjs">{cards}</div>' + soon + how + js
 
 
 def book_page(p, i, up, href, svg):
