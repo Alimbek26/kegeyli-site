@@ -2,6 +2,10 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-27 (27): the school's story as a video on the Our story page (no SQL)
+- history/ has the video "A School, Built Year by Year" (just over a minute, English) under the box with the main numbers. The text beside it says 2022 to 2026, because later years are not in the video.
+- **How to check**: open kegeyliqm.uz/history/ and press the play button. `python3 portal/tests/ui/check_heroplay_site.py` (needs a build).
+
 ## 2026-12-27 (26): the graduates' video on the Graduate outcomes page (no SQL)
 - graduates/ opens with the video "Where Our Graduates Go" (1 minute, English). The text beside it says "Classes of 2023 to 2026", because the numbers inside the video cannot change: when the class of 2027 is added, replace the video.
 - **How to check**: open kegeyliqm.uz/graduates/ and press the play button. `python3 portal/tests/ui/check_heroplay_site.py` (needs a build).

@@ -10,10 +10,10 @@ base = f"http://127.0.0.1:{srv.server_port}/"
 shots = os.environ.get("SHOTS")
 with sync_playwright() as p:
     b = p.chromium.launch(executable_path=os.environ.get("CHROME") or None)
-    for lang, page, box in [(l, g, x) for l in ("", "en/", "uz/", "ru/") for g, x in (("", ".hpic"), ("about/", ".ahero"), ("admission/", ".hpv-v"), ("graduates/", ".hpv-v"), ("space/aral/", ".ar-vid"), ("projects/", ".hpv-v"), ("news/2026-12-26-cern-beamline-for-schools-2027/", ".hpv-v"), ("adebiyat/berdaq-apsanalar/", ".lt2-vid>div"), ("adebiyat/berdaq-apsanalar/qulen/", ".lt2-vid>div"))] + [("", "school-profile/", ".hpv-w")]:
+    for lang, page, box in [(l, g, x) for l in ("", "en/", "uz/", "ru/") for g, x in (("", ".hpic"), ("about/", ".ahero"), ("admission/", ".hpv-v"), ("graduates/", ".hpv-v"), ("history/", ".hpv-v"), ("space/aral/", ".ar-vid"), ("projects/", ".hpv-v"), ("news/2026-12-26-cern-beamline-for-schools-2027/", ".hpv-v"), ("adebiyat/berdaq-apsanalar/", ".lt2-vid>div"), ("adebiyat/berdaq-apsanalar/qulen/", ".lt2-vid>div"))] + [("", "school-profile/", ".hpv-w")]:
         for w, h in ((1280, 800), (375, 740)):
             for theme in ("light", "dark"):
-                vid = "V3qntfO1pfc" if page == "graduates/" else "AMzZXp0iX5M" if page == "admission/" else "jCwPYkC1dMk" if page == "projects/" else "8faGj5TthWs" if "cern" in page else "pGk78RL5Ea0" if "adebiyat" in page else "wXw-b7ghkUk" if "aral" in page else "PLDJfs2VA3A" if "profile" in page else "kq9yR38Ij9s"
+                vid = "TqjjBBQKgg4" if page == "history/" else "V3qntfO1pfc" if page == "graduates/" else "AMzZXp0iX5M" if page == "admission/" else "jCwPYkC1dMk" if page == "projects/" else "8faGj5TthWs" if "cern" in page else "pGk78RL5Ea0" if "adebiyat" in page else "wXw-b7ghkUk" if "aral" in page else "PLDJfs2VA3A" if "profile" in page else "kq9yR38Ij9s"
                 pg = b.new_page(viewport={"width": w, "height": h})
                 pg.add_init_script(f"document.documentElement&&document.documentElement.setAttribute('data-theme','{theme}');try{{localStorage.setItem('theme','{theme}')}}catch(e){{}}")
                 yt = []

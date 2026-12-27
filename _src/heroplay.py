@@ -1,6 +1,6 @@
 """Play button of the school's promo video on the school photo of the home page and about/ (build alias HPV, prefix `hpv-`, own <style>).
 YouTube is loaded only after a press, in a <dialog>; closing removes the player, so the sound stops. Without JS the link opens YouTube.
-Another video = VIDEO. admission/ has its own video for parents (ADM), graduates/ its own about the graduates (GRD). The Aral Sea page (spacearal.py) uses the same window with its own video. The video "Opinions about our school" lower on the page is a different one (VIDEO_ID in build.py)."""
+Another video = VIDEO. admission/ has its own video for parents (ADM), graduates/ its own about the graduates (GRD), history/ its own story (STO). The Aral Sea page (spacearal.py) uses the same window with its own video. The video "Opinions about our school" lower on the page is a different one (VIDEO_ID in build.py)."""
 VIDEO = "kq9yR38Ij9s"
 BTN = ("Mektebimiz haqqında video", "Watch our school video", "Maktabimiz haqida video", "Видео о нашей школе")
 BTN_EN = ("Videonı kóriw (inglis tilinde)", "Watch the video (in English)", "Videoni ko‘rish (ingliz tilida)", "Смотреть видео (на английском)")
@@ -10,6 +10,7 @@ CSS = """<style>
 .hpv-b{position:absolute;left:var(--hx);bottom:var(--hpv,14px);z-index:2;display:inline-flex;align-items:center;gap:12px;min-height:56px;box-sizing:border-box;padding:7px 22px 7px 7px;border-radius:999px;background:rgba(14,27,36,.82);color:#fff;font:700 16px/1.25 Inter,sans-serif;text-decoration:none;transition:background .2s}
 .hpv-b span{display:grid;place-items:center;flex:none;width:42px;height:42px;border-radius:50%;background:#f2b230;color:#0e1b24}
 .hpv-g{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px 32px;align-items:center;margin:0 0 26px}.hpv-g h2{margin:0 0 10px}.hpv-g p{margin:0;font-size:17px;line-height:1.55}@media(max-width:760px){.hpv-g{grid-template-columns:minmax(0,1fr)}}
+.hpv-r{margin:26px 0}.hpv-r .hpv-b{left:auto;right:14px}
 .hpv-v{position:relative;--hx:14px;border-radius:14px;overflow:hidden}.hpv-v img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover}.ahero{position:relative}.hpv-w{position:relative;margin:0 0 20px;border-radius:20px;overflow:hidden}.hpv-w img{display:block;width:100%;height:clamp(170px,24vw,280px);object-fit:cover;object-position:46% 45%}.hpv-w,.ahero{--hx:16px}
 .hpv-b:hover{background:#0e1b24;color:#fff}.hpv-b:focus-visible,.hpv-x:focus-visible{outline:3px solid #f2b230;outline-offset:2px}
 /* computers: at the top of the photo (under the weather label), or it falls below the first screen of a laptop */
@@ -72,3 +73,17 @@ GRD_P = ("Bul videoda hár bir jaqtılıq — mektebimizdiń bir pitkeriwshisi. 
 def graduates(i, up):
     """First thing on graduates/."""
     return f'<section class="hpv-g">{picture(i, up + "photos/graduates-video.webp", GRD)}<div><h2>{GRD_H[i]}</h2><p>{GRD_P[i]}</p></div></section>'
+
+
+# Our story: "A School, Built Year by Year" (1:09, English), one floor for each year 2022-2026; later years are not in it.
+STO = "TqjjBBQKgg4"
+STO_H = ("Jıldan-jılǵa qurılǵan mektep", "A school, built year by year", "Yildan-yilga qurilgan maktab", "Школа, которая растёт год за годом")
+STO_P = ("Mektebimizdiń 2022–2026-jıllardaǵı tariyxı: hár jıl — bir qabat. Bir minuttan sál kóbirek, inglis tilinde.",
+         "Our story from 2022 to 2026, one floor for each year. Just over a minute, in English.",
+         "Maktabimizning 2022–2026-yillardagi tarixi: har yil — bir qavat. Bir daqiqadan sal ko‘proq, ingliz tilida.",
+         "Наша история с 2022 по 2026 год: каждый год — один этаж. Чуть больше минуты, на английском языке.")
+
+
+def story(i, up):
+    """On history/, under the box with the numbers. The button is on the right: the building is on the left of the picture."""
+    return f'<section class="hpv-g hpv-r">{picture(i, up + "photos/history-video.webp", STO)}<div><h2>{STO_H[i]}</h2><p>{STO_P[i]}</p></div></section>'

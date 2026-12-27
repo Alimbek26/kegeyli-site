@@ -3,6 +3,7 @@
 # To add a milestone: copy a dict in EVENTS (date "YYYY", "YYYY-MM" or "YYYY-MM-DD"; big=True for a highlighted card).
 import certcount as _CC
 import graduates as G
+import heroplay as HPV
 import offers as OF
 
 SUB = "history/"
@@ -191,7 +192,7 @@ def body(i, up, href):
                f'<h3>{e["title"][i]}</h3><p>{e["text"][i]}</p>{link}</article></li>')
         side += 1
     nxt = "".join(f"<li>{x[i]}</li>" for x in NEXT)
-    return (hero + _chart(i) + ynav + f'<ol class="htl">{tl}'
+    return (hero + HPV.story(i, up) + _chart(i) + ynav + f'<ol class="htl">{tl}'
             f'<li class="hyr hnow"><span>…</span></li></ol>'
             f'<div class="hnext"><div><h2>{T["next_h"][i]}</h2><p>{T["next_p"][i]}</p><ul>{nxt}</ul></div>'
             f'<a class="btn p" href="{href("international/")}">{T["goals"][i]} →</a></div><p class="note">{T["src"][i]}</p>')
