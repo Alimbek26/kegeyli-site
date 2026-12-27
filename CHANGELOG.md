@@ -2,6 +2,11 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-27 (20): ten more folk tales in English, Uzbek and Russian (no SQL)
+- 15 of the 32 tales are now translated. New: the ox, the goat and the rooster; the lion and the fox; the sheep and the cat; the sly jackal; the crafty donkey; the giant and the boy; the clever boy and the two kings; my tale began in early days; why elephants are afraid of mice; the pious farmer.
+- A page number of the printed book (115) was removed from the end of "Taqıwa diyqan".
+- **How to check**: open kegeyliqm.uz/en/adebiyat/xaliq-ertekleri/, it says 15 of 32. `python3 portal/tests/ui/check_adebiyat.py` (needs a build).
+
 ## 2026-12-27 (19): the promo video in high quality (no SQL)
 - The play button on the home, About and Admission pages opens the new 4K upload (`VIDEO` in `_src/heroplay.py`). The owner deleted the old low-quality one from YouTube.
 - **How to check**: open kegeyliqm.uz, about/ and admission/, press the play button on the photo. `python3 portal/tests/ui/check_heroplay_site.py` (needs a build).
