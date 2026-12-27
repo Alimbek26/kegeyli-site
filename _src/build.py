@@ -1482,7 +1482,7 @@ def page(lang, sub=""):
         if sub == "timetable/":
             inner = tt_body(lang, i)
         elif sub == "graduates/":
-            inner = grad_body(lang, i)
+            inner = HPV.graduates(i, up) + grad_body(lang, i)
         elif sub in [l["sub"] for l in LW.LAWS]:
             inner = LW.body(sub, i, "{UP}", lambda k: href(lang, sub, lang, k), NW.fmt)
         elif sub in LP.SUB:

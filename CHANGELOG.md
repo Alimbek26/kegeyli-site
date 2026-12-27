@@ -2,6 +2,10 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-27 (26): the graduates' video on the Graduate outcomes page (no SQL)
+- graduates/ opens with the video "Where Our Graduates Go" (1 minute, English). The text beside it says "Classes of 2023 to 2026", because the numbers inside the video cannot change: when the class of 2027 is added, replace the video.
+- **How to check**: open kegeyliqm.uz/graduates/ and press the play button. `python3 portal/tests/ui/check_heroplay_site.py` (needs a build).
+
 ## 2026-12-27 (25): the video for parents on the Admission page (no SQL)
 - admission/ opens with the school's Karakalpak video "Mektebimizge qalay kiriwge boladı?" (1:50) instead of the promo, with a line about what it explains. The promo stays on the home and About pages.
 - **How to check**: open kegeyliqm.uz/admission/ and press the play button. `python3 portal/tests/ui/check_heroplay_site.py` (needs a build).
