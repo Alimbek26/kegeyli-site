@@ -1,6 +1,6 @@
 """Play button of the school's promo video on the school photo of the home page and about/ (build alias HPV, prefix `hpv-`, own <style>).
 YouTube is loaded only after a press, in a <dialog>; closing removes the player, so the sound stops. Without JS the link opens YouTube.
-Another video = VIDEO. admission/ has its own video for parents (ADM). The Aral Sea page (spacearal.py) uses the same window with its own video. The video "Opinions about our school" lower on the page is a different one (VIDEO_ID in build.py)."""
+Another video = VIDEO. admission/ has its own video for parents (ADM), graduates/ its own about the graduates (GRD). The Aral Sea page (spacearal.py) uses the same window with its own video. The video "Opinions about our school" lower on the page is a different one (VIDEO_ID in build.py)."""
 VIDEO = "kq9yR38Ij9s"
 BTN = ("Mektebimiz haqqında video", "Watch our school video", "Maktabimiz haqida video", "Видео о нашей школе")
 BTN_EN = ("Videonı kóriw (inglis tilinde)", "Watch the video (in English)", "Videoni ko‘rish (ingliz tilida)", "Смотреть видео (на английском)")
@@ -57,3 +57,18 @@ ADM_P = ("Arza, hújjetler hám kiriw imtihanı haqqında qısqa video. Eki minu
 def banner(i, up):
     """First thing on admission/: the video and what it is about."""
     return f'<section class="hpv-g">{picture(i, up + "photos/admission-video.webp", ADM, ADM_B)}<div><h2>{ADM_H[i]}</h2><p>{ADM_P[i]}</p></div></section>'
+
+
+# Graduate outcomes: "Where Our Graduates Go" (1:04, English). Its figures are fixed (141 graduates, 131 at university, 30 universities),
+# so the text names the classes. When the class of 2027 is added: a new video, or take this block away.
+GRD = "V3qntfO1pfc"
+GRD_H = ("Pitkeriwshilerimiz qayaqta oqıydı?", "Where our graduates go", "Bitiruvchilarimiz qayerda o‘qiydi?", "Где учатся наши выпускники")
+GRD_P = ("Bul videoda hár bir jaqtılıq — mektebimizdiń bir pitkeriwshisi. 2023–2026-jıllardaǵı pitkeriwshiler, bir minut, inglis tilinde.",
+         "Every light in this film is one graduate of our school. Classes of 2023 to 2026, one minute, in English.",
+         "Bu videodagi har bir chiroq — maktabimizning bir bitiruvchisi. 2023–2026-yil bitiruvchilari, bir daqiqa, ingliz tilida.",
+         "Каждый огонёк в этом фильме — один выпускник нашей школы. Выпуски 2023–2026 годов, одна минута, на английском языке.")
+
+
+def graduates(i, up):
+    """First thing on graduates/."""
+    return f'<section class="hpv-g">{picture(i, up + "photos/graduates-video.webp", GRD)}<div><h2>{GRD_H[i]}</h2><p>{GRD_P[i]}</p></div></section>'
