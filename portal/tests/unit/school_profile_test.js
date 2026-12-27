@@ -33,4 +33,4 @@ ok(qr.over === 0 && JSON.stringify(qr.pages[0]).includes('K7QM-2XPA-94HT') && !J
 ok(S.layout(M, { ...F, about: 'word '.repeat(900) }, { measure }).over > 0, 'too much text: said');
 const words = (m, f) => S.layout(m, f, { measure }).pages.flatMap(p => p.ops.filter(o => o[0] === 't').map(o => o[3])).join(' ');
 ok(!/undefined|NaN|null/.test(words(M, F)), 'no broken words'); ok(!/Olympiads/.test(words(M, { ...F, off: { olymp: true } })), 'a part can be switched off');
-ok(!/undefined|NaN|null/.test(words(S.numbers({ base: {} }), S.defaults({}))), 'an empty portal gives an honest empty paper'); console.log(n + ' checks, ALL GOOD');
+ok(!/undefined|NaN|null/.test(words(S.numbers({ base: {} }), S.defaults({}))), 'an empty portal gives an honest empty paper'); ok(S.layout(M, F, { measure }).pages[0].ops.filter(o => o[0] === 'a' && o[5] === 'https://kegeyliqm.uz/school-profile/' && o[2] + o[4] < 808).length === 1, 'one link to the video page, above the foot'); console.log(n + ' checks, ALL GOOD');

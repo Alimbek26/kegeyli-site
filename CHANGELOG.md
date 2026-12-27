@@ -2,6 +2,11 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-27 (16): the video in the School Profile PDF (no SQL)
+- "Contact for universities" on page 1 has the line "Video: Meet our school (1:25) · kegeyliqm.uz/school-profile", a link that opens the page with the video. Every PDF made in the portal ("Mektep profili") has it now.
+- The PDF on the website is the same saved version with the same code 57H4-6QEM-YNYF; only this line is new.
+- **How to check**: kegeyliqm.uz/school-profile/, "Download PDF", press the last line of page 1. `node portal/tests/unit/school_profile_test.js`, `python3 portal/tests/ui/check_schoolprofile.py`, `python3 portal/tests/ui/check_school_profile_page.py`.
+
 ## 2026-12-27 (15): School profile web page in the new design (no SQL)
 - school-profile/ now looks like the new PDF and shows the same saved version: same texts and numbers, a button for the PDF and a link that checks the code. It fits a phone. The address is the same, so every button on the website opens it. The video "Meet our school" is now a button on the school photo.
 - Only on the page: language of instruction and fields of study. Left out (as in the PDF): QS rankings, office hours, certificates by year of graduation. To print, use the PDF.
