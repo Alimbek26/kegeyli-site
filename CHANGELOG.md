@@ -2,6 +2,10 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-27 (29): the staff video on the Our teachers page (no SQL)
+- teachers/ has the video "Meet Our Staff" (just over a minute, English) under the row of numbers. The text beside it says "December 2026", because names and faces in a video cannot change: when somebody leaves or joins, replace the video.
+- **How to check**: open kegeyliqm.uz/teachers/ and press the play button. `python3 portal/tests/ui/check_heroplay_site.py` (needs a build).
+
 ## 2026-12-27 (28): book titles of the literature section in the visitor's language (no SQL)
 - In English, Uzbek and Russian the literature page, the books' own pages and the block on the home page show the titles translated, with the Karakalpak title in small letters under them. Each book also says which language its text is in.
 - A new book needs `tt` (its title in three languages) in `BOOKS`, `_src/adebiyat.py`; `ts` = a short one for the path at the top.
