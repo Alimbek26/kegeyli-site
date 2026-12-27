@@ -2,6 +2,11 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-27 (31): the Berdaq legends in English, Uzbek and Russian (no SQL)
+- All 18 chapters of "Berdaq shayır haqqında legendalar, ápsanalar hám haqıyqatlıqlar" are translated, block for block, and each has its own page for search engines in four languages. Text: `_src/data/adebiyat/berdaq-apsanalar.tr.json`.
+- Under two chapters a line explains a rare word ("gewirek", "agari"). In the translated languages the Latin/Cyrillic switch is not shown, and the cartoon's link says "Read this story".
+- **How to check**: open kegeyliqm.uz/en/adebiyat/berdaq-apsanalar/: every title is in English. `python3 portal/tests/ui/check_adebiyat.py` (needs a build).
+
 ## 2026-12-27 (30): news post about the school's YouTube channel (no SQL)
 - A post in four languages tells that the school has its own channel, youtube.com/@kegeyliqm_uz, with a button to open it and subscribe. The text is in `_src/ytpost.py`.
 - **How to check**: open kegeyliqm.uz/news/, then the post "Mektebimizdiń YouTube kanalı ashıldı!", and press the button.

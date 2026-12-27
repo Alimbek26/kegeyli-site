@@ -161,6 +161,7 @@ def crumbs(sub, i, h):
 T = {
  "vid": L("Multfilmdi kóriw (inglis tilinde)", "Watch the cartoon (in English)", "Multfilmni ko‘rish (ingliz tilida)", "Смотреть мультфильм (на английском)"),
  "vidt": L("Usı ápsananı oqıń:", "Read this story in Karakalpak:", "Shu rivoyatni qoraqalpoqcha o‘qing:", "Читать это предание на каракалпакском:"),
+ "vidr": L("", "Read this story:", "Shu rivoyatni o‘qing:", "Читать это предание:"),
  "lead": L("Bul bólimde qaraqalpaqsha kitaplardıń tolıq teksti jıynaladı. Kitap skannan oqıladı, betpe-bet tekseriledi hám latın jazıwına ótkeriledi. Qálesesiz kirillshe oqıń.",
            "Whole Karakalpak books, collected here to read. Each one is read from a scan, checked page by page and turned into Latin letters. You can switch to Cyrillic.",
            "Bu bo‘limda qoraqalpoqcha kitoblarning to‘liq matni yig‘iladi. Kitob skandan o‘qiladi, betma-bet tekshiriladi va lotin yozuviga o‘tkaziladi. Xohlasangiz, kirillcha o‘qing.",
@@ -224,7 +225,7 @@ def _video(b, c, i, link=""):
     v = VIDEOS.get((b["slug"], c["id"]))
     if not v:
         return ""
-    cap = f'<figcaption>{e(T["vidt"][i])} <a href="{link}" lang="kaa">{_ttl(b, c, i)}</a></figcaption>' if link else ""
+    cap = f'<figcaption>{e(T["vidr" if _tr(c, i) else "vidt"][i])} <a href="{link}">{_ttl(b, c, i)}</a></figcaption>' if link else ""
     return f'<figure class="lt2-fig lt2-vid"><div><img src="/{v[1]}" alt="" width="1280" height="720" loading="eager">{HPV.button(i, v[0], T["vid"])}</div>{cap}</figure>{HPV.dialog(i, T["vid"])}'
 
 
@@ -242,7 +243,7 @@ def body(sub, i, h):
         vid = next((_video(b, c, i, h(b["sub"] + c["id"] + "/")) for c in b["ch"] if (b["slug"], c["id"]) in VIDEOS), "")   # one per page
         return (f'{CSS}<div class="lt2" data-book="{b["slug"]}"><p class="lt2-by" lang="kaa">{both(b["t"]) + "<br>" if i else ""}{both(b["by"])}<br>{both(b["pub"])}, {b["year"]}</p><p class="lt2-lead">{e(b["about"][i])}</p>'
                 f'{note}<p><a class="lt2-go" href="{first}" data-cont="{e(T["cont"][i])}">{e(T["start"][i])}</a></p>{vid}'
-                f'<div class="lt2-hd"><h2>{e(T["toc"][i])}</h2>{_abc(i, b)}</div><ol class="lt2-toc" lang="kaa">{toc}</ol><p class="lt2-src">{e((b.get("note") or T["note"])[i])} <a href="{h("contact/")}">{e(T["write"][i])}</a></p></div><script>{JS}</script>')
+                f'<div class="lt2-hd"><h2>{e(T["toc"][i])}</h2>{_abc(i, b) if not i or done < len(b["ch"]) else ""}</div><ol class="lt2-toc" lang="kaa">{toc}</ol><p class="lt2-src">{e((b.get("note") or T["note"])[i])} <a href="{h("contact/")}">{e(T["write"][i])}</a></p></div><script>{JS}</script>')
     c, n = b["ch"][k], len(b["ch"])
     go = lambda j, r, w: f'<a class="{r}" rel="{r}" href="{h(b["sub"] + b["ch"][j]["id"] + "/")}"><small>{e(T[w][i])}</small>{_ttl(b, b["ch"][j], i)}</a>' if 0 <= j < n else "<span></span>"
     y = _tr(c, i)
