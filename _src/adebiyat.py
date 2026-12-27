@@ -146,8 +146,6 @@ T = {
  "src": L("Derek", "Source", "Manba", "Источник"), "pg": L("{n}-bet", "p. {n}", "{n}-bet", "с. {n}"),
  "lang": L("", "The text is in Karakalpak.", "Matn qoraqalpoq tilida.", "Текст на каракалпакском языке."),
  "part": L("", "Translated into English so far: {n} of {m}. The other texts are in Karakalpak.", "Hozircha o‘zbekchaga tarjima qilingani: {m} tadan {n} tasi. Qolgan matnlar qoraqalpoq tilida.", "Пока переведено на русский: {n} из {m}. Остальные тексты на каракалпакском языке."),
- "tr": L("", "Translated from Karakalpak with AI. If you see a mistake, please", "Qoraqalpoq tilidan sun’iy intellekt yordamida tarjima qilindi. Xato ko‘rsangiz,", "Переведено с каракалпакского с помощью ИИ. Если заметите ошибку,"),
- "trw": L("", "write to us", "bizga yozing", "напишите нам"),
  "orig": L("", "Read the Karakalpak original", "Qoraqalpoqcha asl matnni o‘qish", "Читать оригинал на каракалпакском"),
  "note": L("Tekst 1997-jılǵı kitaptan alındı hám skan menen salıstırıldı. Anıq baspa qáteleri dúzetildi, sózlerdiń jazılıwı kitaptaǵıday qaldırıldı. Qáte kórseńiz, bizge jazıń.",
            "The text was taken from the 1997 book and compared with its scan. Clear misprints were corrected; the spelling of words is as in the book. If you see a mistake, please write to us.",
@@ -212,7 +210,7 @@ def body(sub, i, h):
     if y:
         lg = ("kaa", "en", "uz", "ru")[i]
         return (f'{CSS}<div class="lt2" data-book="{b["slug"]}" data-ch="{c["id"]}"><div class="lt2-bar"><p>{e(b["tt"][i])}, {b["year"]}. {k + 1} / {n}</p><p><a href="/{sub}" hreflang="kaa">{e(T["orig"][i])}</a></p></div>'
-                f'{_fig(c)}<article class="lt2-text" lang="{lg}">{_blocks(y, str)}</article><p class="lt2-src">{e(T["tr"][i])} <a href="{h("contact/")}">{e(T["trw"][i])}</a>.</p>'
+                f'{_fig(c)}<article class="lt2-text" lang="{lg}">{_blocks(y, str)}</article>'
                 f'<nav class="lt2-nav" lang="kaa">{go(k - 1, "prev", "prev")}<a class="all" lang="{lg}" href="{h(b["sub"])}">{e(T["toc"][i])}</a>{go(k + 1, "next", "next")}</nav></div><script>{JS}</script>')
     return (f'{CSS}<div class="lt2" data-book="{b["slug"]}" data-ch="{c["id"]}" data-tla="{e(latin(c["t"]))}" data-tcy="{e(c["t"])}"><div class="lt2-bar"><p lang="kaa">{e(latin(b["by"]))}, {b["year"]}. {k + 1} / {n}</p>{_abc(i, b)}</div>'
             f'{_fig(c)}<article class="lt2-text" lang="kaa-Latn" data-la>{_blocks(c, latin)}</article>{"" if b.get("la") else "<template>" + _blocks(c, str) + "</template>"}'
