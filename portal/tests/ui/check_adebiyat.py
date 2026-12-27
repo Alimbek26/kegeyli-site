@@ -38,7 +38,7 @@ with sync_playwright() as p:
     for lg, i in (("en", 1), ("uz", 2), ("ru", 3)):   # translated tales: a page of its own in each language, known to search engines
         for c in [c for c in F["ch"] if c["tr"]]:
             s = F["sub"] + c["id"] + "/"; g.goto(U + lg + "/" + s); y = c["tr"][i]; tx = g.inner_text(".lt2-text")
-            last = y["b"][-1]; last = last if isinstance(last, str) else last[-1]
+            last = [x for x in y["b"] if not isinstance(x, dict)][-1]; last = last if isinstance(last, str) else last[-1]
             good = g.inner_text("h1") == y["t"] and last in tx and g.locator("link[hreflang]").count() >= 5 and g.get_attribute(".lt2-text", "lang") == lg and g.get_attribute("link[rel=canonical]", "href").endswith(f"/{lg}/{s}") and y["t"] in g.title()
             g.click(".lt2-bar a"); g.wait_for_timeout(200); ok(good and g.url == U + s and g.inner_text("h1") == c["t"], f"{lg}: {y['t']}, and the way to the original")
     J = A.BOOKS[2]; bad2 = []

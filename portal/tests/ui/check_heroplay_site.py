@@ -1,4 +1,4 @@
-"""Promo video button on the home, about and admission pages, and the videos of space/aral/ and school-profile/. Needs a build (python3 _src/build.py). CHROME=<path> if Playwright's browser is missing. SHOTS=<folder> saves pictures."""
+"""Promo video button on the home, about and admission pages, and the videos of space/aral/, school-profile/ and the Berdaq story in adebiyat/. Needs a build (python3 _src/build.py). CHROME=<path> if Playwright's browser is missing. SHOTS=<folder> saves pictures."""
 import functools, http.server, os, threading
 from playwright.sync_api import sync_playwright
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "../../.."))
@@ -10,10 +10,10 @@ base = f"http://127.0.0.1:{srv.server_port}/"
 shots = os.environ.get("SHOTS")
 with sync_playwright() as p:
     b = p.chromium.launch(executable_path=os.environ.get("CHROME") or None)
-    for lang, page, box in [(l, g, x) for l in ("", "en/", "uz/", "ru/") for g, x in (("", ".hpic"), ("about/", ".ahero"), ("admission/", ".hpv-w"), ("space/aral/", ".ar-vid"))] + [("", "school-profile/", ".hpv-w")]:
+    for lang, page, box in [(l, g, x) for l in ("", "en/", "uz/", "ru/") for g, x in (("", ".hpic"), ("about/", ".ahero"), ("admission/", ".hpv-w"), ("space/aral/", ".ar-vid"), ("adebiyat/berdaq-apsanalar/", ".lt2-vid>div"), ("adebiyat/berdaq-apsanalar/qulen/", ".lt2-vid>div"))] + [("", "school-profile/", ".hpv-w")]:
         for w, h in ((1280, 800), (375, 740)):
             for theme in ("light", "dark"):
-                vid = "wXw-b7ghkUk" if "aral" in page else "PLDJfs2VA3A" if "profile" in page else "kq9yR38Ij9s"
+                vid = "pGk78RL5Ea0" if "adebiyat" in page else "wXw-b7ghkUk" if "aral" in page else "PLDJfs2VA3A" if "profile" in page else "kq9yR38Ij9s"
                 pg = b.new_page(viewport={"width": w, "height": h})
                 pg.add_init_script(f"document.documentElement&&document.documentElement.setAttribute('data-theme','{theme}');try{{localStorage.setItem('theme','{theme}')}}catch(e){{}}")
                 yt = []
@@ -22,7 +22,7 @@ with sync_playwright() as p:
                 pg.evaluate(f"document.documentElement.setAttribute('data-theme','{theme}')")
                 img, btn = pg.locator(box + ("" if "aral" in page else " img")).bounding_box(), pg.locator("#hpv").bounding_box()
                 assert btn["x"] >= img["x"] and btn["x"] + btn["width"] <= img["x"] + img["width"] and btn["y"] + btn["height"] <= img["y"] + img["height"], (lang, w, theme, img, btn)
-                assert "aral" in page or btn["y"] + btn["height"] <= h, "below the first screen"
+                assert "aral" in page or "adebiyat" in page or btn["y"] + btn["height"] <= h, "below the first screen"
                 assert not yt, "YouTube before the press"
                 if shots: pg.screenshot(path=f"{shots}/{lang[:2] or 'kaa'}-{page[:-1].replace('/', '-') or 'home'}-{w}-{theme}.png")
                 pg.click("#hpv"); pg.wait_for_selector("#hpvd[open] iframe")

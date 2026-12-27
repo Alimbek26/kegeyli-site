@@ -7,6 +7,7 @@
 # TRANSLATIONS: _src/data/adebiyat/<file>.tr.json = {chapter id: {en|uz|ru: {t, b, n?}}}, b block for block like the original (a drawing = the same object). A chapter that is there in all three
 # languages gets real pages in four languages for search engines (it leaves SAME by itself); a book page leaves SAME when every chapter is translated. tt = the book's title in four languages.
 import html as _html, json, os, re
+import heroplay as HPV
 
 L = lambda a, b, c, d: (a, b, c, d)
 e = _html.escape
@@ -87,6 +88,8 @@ for _b in BOOKS:
         _c["tr"] = [None] + [_x[l] for l in ("en", "uz", "ru")] if _x else None   # the order of the site: kaa, en, uz, ru
         for _y in (_c["tr"] or [])[1:]:   # nothing may be missing
             assert _y["t"] and [type(z) for z in _y["b"]] == [type(z) for z in _c["b"]] and all(_y["b"]), _c["id"]
+# A video of a story: (book, chapter) -> (YouTube id, picture 1280 x 720 = a frame of it). Shown above the text of that chapter and on the book's page; it opens in the window of heroplay.py, YouTube is loaded only after a press.
+VIDEOS = {("berdaq-apsanalar", "qulen"): ("pGk78RL5Ea0", "photos/adebiyat/berdaq-video.webp")}
 _BY = {b["sub"]: (b, None) for b in BOOKS} | {b["sub"] + c["id"] + "/": (b, k) for b in BOOKS for k, c in enumerate(b["ch"])}
 PSUBS = list(_BY)            # one book, one chapter
 SUBS = [SUB] + PSUBS
@@ -132,6 +135,8 @@ def crumbs(sub, i, h):
 
 
 T = {
+ "vid": L("Multfilmdi kóriw (inglis tilinde)", "Watch the cartoon (in English)", "Multfilmni ko‘rish (ingliz tilida)", "Смотреть мультфильм (на английском)"),
+ "vidt": L("Usı ápsananı oqıń:", "Read this story in Karakalpak:", "Shu rivoyatni qoraqalpoqcha o‘qing:", "Читать это предание на каракалпакском:"),
  "lead": L("Bul bólimde qaraqalpaqsha kitaplardıń tolıq teksti jıynaladı. Kitap skannan oqıladı, betpe-bet tekseriledi hám latın jazıwına ótkeriledi. Qálesesiz kirillshe oqıń.",
            "Whole Karakalpak books, collected here to read. Each one is read from a scan, checked page by page and turned into Latin letters. You can switch to Cyrillic.",
            "Bu bo‘limda qoraqalpoqcha kitoblarning to‘liq matni yig‘iladi. Kitob skandan o‘qiladi, betma-bet tekshiriladi va lotin yozuviga o‘tkaziladi. Xohlasangiz, kirillcha o‘qing.",
@@ -190,6 +195,14 @@ def _fig(c):
     return f'<figure class="lt2-fig">{_img(c, "eager")}</figure>' if c.get("img") else ""
 
 
+def _video(b, c, i, link=""):
+    v = VIDEOS.get((b["slug"], c["id"]))
+    if not v:
+        return ""
+    cap = f'<figcaption>{e(T["vidt"][i])} <a href="{link}" lang="kaa">{_ttl(b, c, i)}</a></figcaption>' if link else ""
+    return f'<figure class="lt2-fig lt2-vid"><div><img src="/{v[1]}" alt="" width="1280" height="720" loading="eager">{HPV.button(i, v[0], T["vid"])}</div>{cap}</figure>{HPV.dialog(i, T["vid"])}'
+
+
 def body(sub, i, h):
     if sub == SUB:
         rows = "".join(f'<li><a href="{h(b["sub"])}"><b lang="kaa">{e(latin(b["t"]))}</b><span lang="kaa">{e(latin(b["by"]))}, {b["year"]}</span></a><p>{e(b["about"][i])}</p></li>' for b in BOOKS)
@@ -201,8 +214,9 @@ def body(sub, i, h):
         done = sum(bool(c["tr"]) for c in b["ch"])
         note = "" if not i or done == len(b["ch"]) else f'<p class="lt2-perm">{e(T["part"][i].format(n=done, m=len(b["ch"])) if done else T["lang"][i])}</p>'
         first = h(b["sub"] + b["ch"][0]["id"] + "/")
+        vid = next((_video(b, c, i, h(b["sub"] + c["id"] + "/")) for c in b["ch"] if (b["slug"], c["id"]) in VIDEOS), "")   # one per page
         return (f'{CSS}<div class="lt2" data-book="{b["slug"]}"><p class="lt2-by" lang="kaa">{both(b["by"])}<br>{both(b["pub"])}, {b["year"]}</p><p class="lt2-lead">{e(b["about"][i])}</p>'
-                f'{note}<p><a class="lt2-go" href="{first}" data-cont="{e(T["cont"][i])}">{e(T["start"][i])}</a></p>'
+                f'{note}<p><a class="lt2-go" href="{first}" data-cont="{e(T["cont"][i])}">{e(T["start"][i])}</a></p>{vid}'
                 f'<div class="lt2-hd"><h2>{e(T["toc"][i])}</h2>{_abc(i, b)}</div><ol class="lt2-toc" lang="kaa">{toc}</ol><p class="lt2-src">{e((b.get("note") or T["note"])[i])} <a href="{h("contact/")}">{e(T["write"][i])}</a></p></div><script>{JS}</script>')
     c, n = b["ch"][k], len(b["ch"])
     go = lambda j, r, w: f'<a class="{r}" rel="{r}" href="{h(b["sub"] + b["ch"][j]["id"] + "/")}"><small>{e(T[w][i])}</small>{_ttl(b, b["ch"][j], i)}</a>' if 0 <= j < n else "<span></span>"
@@ -210,10 +224,10 @@ def body(sub, i, h):
     if y:
         lg = ("kaa", "en", "uz", "ru")[i]
         return (f'{CSS}<div class="lt2" data-book="{b["slug"]}" data-ch="{c["id"]}"><div class="lt2-bar"><p>{e(b["tt"][i])}, {b["year"]}. {k + 1} / {n}</p><p><a href="/{sub}" hreflang="kaa">{e(T["orig"][i])}</a></p></div>'
-                f'{_fig(c)}<article class="lt2-text" lang="{lg}">{_blocks(y, str)}</article>'
+                f'{_fig(c)}{_video(b, c, i)}<article class="lt2-text" lang="{lg}">{_blocks(y, str)}</article>'
                 f'<nav class="lt2-nav" lang="kaa">{go(k - 1, "prev", "prev")}<a class="all" lang="{lg}" href="{h(b["sub"])}">{e(T["toc"][i])}</a>{go(k + 1, "next", "next")}</nav></div><script>{JS}</script>')
     return (f'{CSS}<div class="lt2" data-book="{b["slug"]}" data-ch="{c["id"]}" data-tla="{e(latin(c["t"]))}" data-tcy="{e(c["t"])}"><div class="lt2-bar"><p lang="kaa">{e(latin(b["by"]))}, {b["year"]}. {k + 1} / {n}</p>{_abc(i, b)}</div>'
-            f'{_fig(c)}<article class="lt2-text" lang="kaa-Latn" data-la>{_blocks(c, latin)}</article>{"" if b.get("la") else "<template>" + _blocks(c, str) + "</template>"}'
+            f'{_fig(c)}{_video(b, c, i)}<article class="lt2-text" lang="kaa-Latn" data-la>{_blocks(c, latin)}</article>{"" if b.get("la") else "<template>" + _blocks(c, str) + "</template>"}'
             f'<nav class="lt2-nav" lang="kaa">{go(k - 1, "prev", "prev")}<a class="all" href="{h(b["sub"])}">{e(T["toc"][i])}</a>{go(k + 1, "next", "next")}</nav></div><script>{JS}</script>')
 
 
@@ -266,6 +280,7 @@ CSS = """<style>
 .lt2-toc{list-style:none;counter-reset:c;margin:0;padding:0}.lt2-toc li{counter-increment:c;border-bottom:1px solid var(--line)}.lt2-toc a{display:grid;grid-template-columns:2em 1fr auto;gap:8px;padding:13px 0;text-decoration:none;color:var(--ink);line-height:1.4}.lt2-toc a:before{content:counter(c);color:var(--soft)}.lt2-toc a:hover>span{color:var(--teal);text-decoration:underline;text-underline-offset:3px}.lt2-toc small{color:var(--soft);font-size:14.5px;white-space:nowrap}.lt2-toc [aria-current]{font-weight:600}
 .lt2-text{font:400 20px/1.68 var(--lt2);color:var(--ink);overflow-wrap:break-word}.lt2-text p{margin:0 0 .85em}.lt2-text .lt2-v{margin:1.2em 0 1.2em clamp(16px,8vw,72px);line-height:1.55}.lt2-text .lt2-br{text-align:center;color:var(--soft);letter-spacing:.3em;margin:1.6em 0}
 .lt2-fig{margin:0 0 26px}.lt2-fig img{display:block;width:100%;max-width:720px;height:auto;border-radius:6px}.lt2-fig.bk{margin:26px 0}.lt2-fig.bk img{width:auto;max-width:min(100%,420px);max-height:560px;margin:0 auto;border-radius:4px}.lt2-toc a.pic{grid-template-columns:2em 108px 1fr auto;align-items:center;gap:12px;padding:10px 0}.lt2-toc img{display:block;width:108px;height:72px;object-fit:cover;border-radius:4px}
+.lt2-vid>div{position:relative;--hx:14px}p+.lt2-vid{margin-top:32px}.lt2-vid figcaption{margin-top:10px;color:var(--soft);line-height:1.5}.lt2-vid figcaption a{color:var(--teal)}
 .lt2-src{font-size:15.5px;line-height:1.55;color:var(--soft);margin:26px 0 0}.lt2-text .lt2-src{border-top:1px solid var(--line);padding-top:12px}.lt2-more{color:var(--soft)}
 .lt2-nav{display:grid;grid-template-columns:1fr auto 1fr;gap:18px;border-top:1px solid var(--line);margin-top:40px;padding-top:18px;align-items:start}.lt2-nav a{color:var(--teal);line-height:1.4}.lt2-nav small{display:block;color:var(--soft);margin-bottom:3px}.lt2-nav a.prev,.lt2-nav a.next{text-decoration:none}.lt2-nav a.prev:hover span,.lt2-nav a.next:hover span{text-decoration:underline;text-underline-offset:3px}.lt2-nav .next{text-align:right}
 @media(max-width:620px){.lt2-text{font-size:18.5px}.lt2-toc a.pic{grid-template-columns:1.6em 84px 1fr auto}.lt2-toc img{width:84px;height:56px}.lt2-nav{grid-template-columns:1fr 1fr}.lt2-nav .all{grid-column:1/-1;grid-row:2;text-align:center;padding:8px}}
