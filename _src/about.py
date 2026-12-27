@@ -113,6 +113,8 @@ def campus(i, up, gal_href):
             f'<p class="btns"><a class="btn s" href="{gal_href}#campus">{CAMPUS_ALL[i]} ({len(ps)}) →</a></p>')
 
 
+import heroplay as HPV   # promo video, play button on the photo
+
 # School video tour (YouTube); order: kaa, en, uz, ru
 TOUR_ID = "dgRta2opxfE"
 H_TOUR = ("Mektebimiz boylap sayaxat", "Take a tour of our school", "Maktabimiz bo‘ylab sayohat", "Экскурсия по нашей школе")
@@ -140,7 +142,7 @@ def body(i, up, t, hrefs):
     facts = "".join(f"<li><b>{k}</b><span>{v}</span></li>" for k, v in t["facts"])
     nums = "".join(f'<div class="card anc"><b>{n}</b><span>{l}</span></div>' for n, l in teacher_tile(i, t["results"]))
     go = "".join(f'<a class="btn s" href="{hrefs[k]}">{n[i]} →</a>' for k, n in GO)
-    return (f'<div class="ahero"><img src="{up}photos/school.jpg" alt="{FULL[i]}" fetchpriority="high"></div>'
+    return (f'<div class="ahero"><img src="{up}photos/school.jpg" alt="{FULL[i]}" fetchpriority="high">{HPV.button(i)}</div>{HPV.dialog(i)}'
             f'<div class="card aname"><small>{OFFICIAL[i]}</small><h2>{FULL[i]}</h2><p>{SUB[i]}</p></div>'
             f'<p class="lead2">{t["about1"]}</p><p>{t["about2"]}</p>{tour(i)}{status_card(i)}' + campus(i, up, hrefs["gallery/"]) +
             f'<h2 class="ah">{H_TL[i]}</h2><ol class="atl">{tl}</ol><p class="btns"><a class="btn p" href="{hrefs["history/"]}">{__import__("history").NAME[i]} →</a></p>'

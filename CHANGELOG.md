@@ -2,6 +2,10 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-27 (11): the school's promo video on the home, About and Admission pages (no SQL)
+- A play button on the school photo at the top of the home page and of "Mektep haqqında", and on a photo strip at the top of "Qabıllaw", in four languages. The video opens in a large window over the page; YouTube is loaded only after the press.
+- **How to check**: open kegeyliqm.uz, press "Mektebimiz haqqında video" on the photo, then "Jabıw"; the same on kegeyliqm.uz/about and kegeyliqm.uz/admission. `python3 portal/tests/ui/check_heroplay_site.py` (needs a build).
+
 ## 2026-12-27 (10): Karakalpak literature on the home page (no SQL)
 - A block "Qaraqalpaq ádebiyatı" after "School life": the three newest books with their authors, the picture of the tale "Qara atlı bala" and a link to the whole section, in four languages. The menu did not grow. A new book appears there by itself.
 - **How to check**: open kegeyliqm.uz and scroll to just above the questions; press a book, the picture and "Barlıq kitaplar". `python3 portal/tests/ui/check_adebiyat.py` (needs a build).

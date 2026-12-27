@@ -59,6 +59,7 @@ import projects as PRJ
 import ogcards as OGC
 import homebday as HBD
 import homewx as HWX
+import heroplay as HPV
 import weather as WTH
 import websites as WBS
 import kitap as KTP
@@ -1511,7 +1512,7 @@ def page(lang, sub=""):
         elif sub == "ielts/":
             inner = AB.tabs(sub, lang, i, lambda k: href(lang, sub, lang, k)) + ACH.ielts_banner(i, href(lang, sub, lang, "achievements/ielts/")) + IE.body(lang, i)
         elif sub in ("admission/", "parents/", "documents/"):
-            inner = (UPC.adm_page_block(lang, AWY.why(i, {**_grad_n(), "th": sum(1 for x in TEACHERS if x[2] == "high"), "tn": len(TEACHERS), "grad": href(lang, sub, lang, "graduates/")})) if sub == "admission/" else "") + (PPS.banner(i, href(lang, sub, lang, PPS.SUB)) if sub == "parents/" else "") + (PGX.top(lang, i, up + "portal/parent.html", href(lang, sub, lang, ABS.SUB), ABS.NAME[i], href(lang, sub, lang, CAL.SUB), href(lang, sub, lang, EVT.SUB)) if sub == "parents/" else "") + EX.body(sub, lang, i, t, ROOT, {"VIDEO": VIDEO_ID, "SB": (SB_URL, SB_KEY), "tour": href(lang, sub, lang, "about/") + "#tour", "BELLS": BELLS, "href_tt": href(lang, sub, lang, "timetable/"), "href_pol": href(lang, sub, lang, POL.SUB) + "#privacy", "pgx_links": [(href(lang, sub, lang, ABS.SUB), ABS.NAME[i]), (href(lang, sub, lang, CAL.SUB), CAL.NAME[i]), (href(lang, sub, lang, "teachers/class-teachers/"), HD.T["h"][i]), (href(lang, sub, lang, POL.SUB), POL.NAME[i]), (href(lang, sub, lang, "documents/"), EX.NAME["documents/"][i]), (href(lang, sub, lang, "canteen/"), CN.NAME[i]), (up + "portal/parent.html", PGX.T["acc_b"][i])], "pgx_faq": PGX.faq(i, {"acc": up + "portal/parent.html", "abs": href(lang, sub, lang, ABS.SUB), "abs_n": ABS.NAME, "cal": href(lang, sub, lang, CAL.SUB), "heads": href(lang, sub, lang, "teachers/class-teachers/")}), "pgx_h": (PGX.T["faq_h"][i], PGX.T["faq_more"][i]), "href_cn": href(lang, sub, lang, "canteen/not-allowed/"), "cn": CN.NAMES["canteen/not-allowed/"][i], "cnd": CN.X["hero_h"][i], "tt": TT_TXT["title"][i], "href_gr": href(lang, sub, lang, "graduates/"), "gr": GT["title"][i],
+            inner = (HPV.banner(i, up) if sub == "admission/" else "") + (UPC.adm_page_block(lang, AWY.why(i, {**_grad_n(), "th": sum(1 for x in TEACHERS if x[2] == "high"), "tn": len(TEACHERS), "grad": href(lang, sub, lang, "graduates/")})) if sub == "admission/" else "") + (PPS.banner(i, href(lang, sub, lang, PPS.SUB)) if sub == "parents/" else "") + (PGX.top(lang, i, up + "portal/parent.html", href(lang, sub, lang, ABS.SUB), ABS.NAME[i], href(lang, sub, lang, CAL.SUB), href(lang, sub, lang, EVT.SUB)) if sub == "parents/" else "") + EX.body(sub, lang, i, t, ROOT, {"VIDEO": VIDEO_ID, "SB": (SB_URL, SB_KEY), "tour": href(lang, sub, lang, "about/") + "#tour", "BELLS": BELLS, "href_tt": href(lang, sub, lang, "timetable/"), "href_pol": href(lang, sub, lang, POL.SUB) + "#privacy", "pgx_links": [(href(lang, sub, lang, ABS.SUB), ABS.NAME[i]), (href(lang, sub, lang, CAL.SUB), CAL.NAME[i]), (href(lang, sub, lang, "teachers/class-teachers/"), HD.T["h"][i]), (href(lang, sub, lang, POL.SUB), POL.NAME[i]), (href(lang, sub, lang, "documents/"), EX.NAME["documents/"][i]), (href(lang, sub, lang, "canteen/"), CN.NAME[i]), (up + "portal/parent.html", PGX.T["acc_b"][i])], "pgx_faq": PGX.faq(i, {"acc": up + "portal/parent.html", "abs": href(lang, sub, lang, ABS.SUB), "abs_n": ABS.NAME, "cal": href(lang, sub, lang, CAL.SUB), "heads": href(lang, sub, lang, "teachers/class-teachers/")}), "pgx_h": (PGX.T["faq_h"][i], PGX.T["faq_more"][i]), "href_cn": href(lang, sub, lang, "canteen/not-allowed/"), "cn": CN.NAMES["canteen/not-allowed/"][i], "cnd": CN.X["hero_h"][i], "tt": TT_TXT["title"][i], "href_gr": href(lang, sub, lang, "graduates/"), "gr": GT["title"][i],
                                                     "TG": TG, "PHONE": PHONE, "PHONE_TXT": PHONE_TXT, "EMAIL": EMAIL, "MAP": MAP, "KEY": WEB3FORMS_KEY, "FX": FORM_X[lang]})
         elif sub == "about/":
             inner = AU.body(i, up, t, {**{k: href(lang, sub, lang, k) for k, _ in AU.GO}, "history/": href(lang, sub, lang, "history/"), "gallery/": href(lang, sub, lang, "gallery/")})
@@ -1974,7 +1975,7 @@ def home_body(lang, t, i, up):
     faqs = EX.faq_html(t)
     c = t["contact_labels"]
     return f"""{SBD.js(lang, i, SB_URL, SB_KEY)}<section class="hero hero2" aria-labelledby="t">
-  <div class="hpic"><img src="{up}photos/school.jpg" alt="{t['brand']}" width="1440" height="810" fetchpriority="high">{HWX.html(i, WTH.SUB)}</div>
+  <div class="hpic"><img src="{up}photos/school.jpg" alt="{t['brand']}" width="1440" height="810" fetchpriority="high">{HWX.html(i, WTH.SUB)}{HPV.button(i)}</div>
   <div class="htxt">
     <p class="hkick">{HKICK[lang]}</p>
     <h1 id="t">{t['brand']}</h1>
@@ -1987,7 +1988,7 @@ def home_body(lang, t, i, up):
       <a class="hb2 t-ct" href="contact/">{NAV_ICON['contact'][0]}{t['btn_contact']}</a>
     </div>
   </div>
-</section>
+</section>{HPV.dialog(i)}
 {HPL.CSS}{RVW.CSS}{HPL.adm_steps(lang, i, "admission/")}
 {HPL.who(lang, i, lambda k: up + k if k == "portal/" else k)}
 {RSRC.section(i, WBS.SUB, WBS.COUNT)}
