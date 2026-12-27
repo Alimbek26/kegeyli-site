@@ -22,7 +22,7 @@ def ok(c, t):
 with sync_playwright() as p:
     b = p.chromium.launch(executable_path=os.environ.get("CHROME") or None, args=["--no-sandbox"]); err = []
     def new(w, h):
-        c = b.new_context(viewport={"width": w, "height": h}, service_workers="block", color_scheme="light"); c.route("**/*", lambda r: r.continue_() if r.request.url.startswith(U) else r.abort()); c.add_init_script("localStorage.setItem('kq-ny-snow','0')"); g = c.new_page(); g.on("pageerror", lambda e: err.append(str(e))); return g
+        c = b.new_context(viewport={"width": w, "height": h}, service_workers="block", color_scheme="light"); c.route("**/*", lambda r: r.continue_() if r.request.url.startswith(U) else r.abort()); c.add_init_script("try{localStorage.setItem('kq-ny-snow','0')}catch(e){}"); g = c.new_page(); g.on("pageerror", lambda e: err.append(str(e))); return g
     g = new(1200, 900); g.goto(U + A.SUB); B = A.BOOKS[0]; first, sec = B["ch"][0], B["ch"][1]
     if shot: g.screenshot(path=shot + "/lit_hub.png")
     g.click(".lt2-books a"); g.wait_for_timeout(500); ok(g.locator(".lt2-toc li").count() == len(B["ch"]), "the book lists every chapter"); shot and g.screenshot(path=shot + "/lit_book.png", full_page=True)
@@ -48,5 +48,12 @@ with sync_playwright() as p:
             if w > 361 or noi != (bool(lg) and s in A.SAME): ok(False, f"{lg}{s}: width {w}, noindex {noi}")
         if shot and lg in ("", "ru/"): g.goto(U + lg + B["sub"] + "megzer/"); g.wait_for_timeout(300); g.screenshot(path=shot + f"/lit_ph{lg[:2]}.png")
         ok(True, f"phone, {lg or 'kaa'}: every page fits")
+    for lg in ("", "en/", "uz/", "ru/"):   # the block on the home page
+        for w in (360, 1200):
+            g = new(w, 800); g.goto(U + lg); z = g.locator("#" + A.HOME_ID); z.scroll_into_view_if_needed(); g.wait_for_timeout(700)
+            r = g.evaluate("""async id => { const s = document.getElementById(id), i = s.querySelector('img'); await i.decode(); const l = [...s.querySelectorAll('a')].map(a => a.href);
+              return [i.naturalWidth, (await Promise.all(l.map(u => fetch(u).then(x => x.status)))).join(), l.length, document.documentElement.scrollWidth, s.previousElementSibling.previousElementSibling.id + '|' + s.nextElementSibling.id, s.querySelectorAll('li').length] }""", A.HOME_ID)
+            n = min(A.HOME_MAX, len(A.BOOKS)); ok(r[0] == 880 and set(r[1].split(",")) == {"200"} and r[2] == n + 2 and r[3] <= w + 1 and r[4] == "life|faq" and r[5] == n, f"home page block, {lg or 'kaa'} at {w}: {r}")
+            if shot: z.screenshot(path=shot + f"/lit_home_{lg[:2] or 'ka'}_{w}.png")
     ok(not err, f"no script errors {err}"); b.close()
 print("\n" + (f"{len(bad)} FAILED" if bad else "All fine")); sys.exit(bool(bad))

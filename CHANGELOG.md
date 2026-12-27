@@ -2,6 +2,10 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-27 (10): Karakalpak literature on the home page (no SQL)
+- A block "Qaraqalpaq ádebiyatı" after "School life": the three newest books with their authors, the picture of the tale "Qara atlı bala" and a link to the whole section, in four languages. The menu did not grow. A new book appears there by itself.
+- **How to check**: open kegeyliqm.uz and scroll to just above the questions; press a book, the picture and "Barlıq kitaplar". `python3 portal/tests/ui/check_adebiyat.py` (needs a build).
+
 ## 2026-12-27 (9): "Berdaqtıń «Shejire» dástanı hám qaraqalpaqlar tariyxı" (no SQL)
 - Third book in adebiyat/: the essay of Saǵınbay Ibragimov (Bilim, 2021), 16 chapters, taken from the electronic copy and compared with it letter by letter. Latin and Cyrillic. No AI pictures: it is a history book.
 - The author's long episodes are divided into parts (the page says so).
