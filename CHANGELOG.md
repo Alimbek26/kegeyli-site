@@ -2,6 +2,11 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-27 (9): "Berdaqtıń «Shejire» dástanı hám qaraqalpaqlar tariyxı" (no SQL)
+- Third book in adebiyat/: the essay of Saǵınbay Ibragimov (Bilim, 2021), 16 chapters, taken from the electronic copy and compared with it letter by letter. Latin and Cyrillic. No AI pictures: it is a history book.
+- The author's long episodes are divided into parts (the page says so).
+- **How to check**: kegeyliqm.uz/adebiyat, open the book. `python3 portal/tests/ui/check_adebiyat.py` (needs a build).
+
 ## 2026-12-27 (8): Kitap reads Latin and phone photos better (no SQL)
 - Uneven light on a photo is evened out before reading (`light()` in files/kitap/app.js). Before, the dark side of a page could be skipped. Evenly lit scans are not touched.
 - The Karakalpak Latin model learned from a born-digital school textbook (lines made to look like scans and photos, exact text known). The older Latin test pages read the same as before.
