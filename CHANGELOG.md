@@ -2,6 +2,11 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2026-12-27 (8): Kitap reads Latin and phone photos better (no SQL)
+- Uneven light on a photo is evened out before reading (`light()` in files/kitap/app.js). Before, the dark side of a page could be skipped. Evenly lit scans are not touched.
+- The Karakalpak Latin model learned from a born-digital school textbook (lines made to look like scans and photos, exact text known). The older Latin test pages read the same as before.
+- **How to check**: kegeyliqm.uz/kitap, "Qaraqalpaqsha, latın", a phone photo of a textbook page with a shadow. `python3 portal/tests/ui/check_kitap.py`.
+
 ## 2026-12-27 (7): sharper pictures in the folk tales (no SQL)
 - The 32 colour pictures of "Qaraqalpaq xalıq ertekleri" are now 1280 pixels wide (they were 547) and fill the width of the text on a computer. The contents list uses small copies, so it opens faster.
 - **How to check**: kegeyliqm.uz/adebiyat/xaliq-ertekleri/ on a computer, open any tale.

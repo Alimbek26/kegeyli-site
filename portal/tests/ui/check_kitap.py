@@ -86,6 +86,12 @@ with sync_playwright() as p:
     F2 = [["Birinshi baǵana usı jerden baslanadı da", 100, 100], ["tómende dawam etedi hám ekinshi baǵa-", 100, 160], ["naǵa ótip ketedi. Ol da tap usınday bo-", 1000, 100], ["lıp dawam etedi.", 1000, 160]]
     ok(g.is_hidden("#ktAbc"), "a Latin book has no letter switch"); ok(g.evaluate("F => KTX.flow(F.map(([t, x, y], i) => ({ t, box: [x, y, i === 3 ? 300 : 800, 40] })))", F2) == "Birinshi baǵana usı jerden baslanadı da tómende dawam etedi hám ekinshi baǵanaǵa ótip ketedi. Ol da tap usınday bolıp dawam etedi.", "copied text runs on from one column to the next")
     g.go_back(); g.wait_for_timeout(500); g.click(".kt-link"); g.click("#ktYes"); g.wait_for_timeout(600); g.check("#ktLangs input[value=kaa_cyrl]")
+    # a phone photo with a dark side: every line is read
+    sh = Image.new("L", (1500, 2100), 238); q = ImageDraw.Draw(sh); TX = (L + R) * 3
+    for k, t in enumerate(TX): q.text((130, 160 + k * 105), t, font=f, fill=60)
+    sh = Image.composite(sh, Image.new("L", sh.size, 0), Image.linear_gradient("L").rotate(90).resize(sh.size).point(lambda v: 95 + v * 160 // 255)); sh.save(tmp + "/dark.jpg", quality=80)
+    g.set_input_files("#ktFile", tmp + "/dark.jpg"); g.wait_for_function(READ, timeout=120000); g.wait_for_timeout(500); got = g.locator(".kt-t").all_inner_texts(); ok(got == TX, f"a page with a dark side is read whole ({len(got)} of {len(TX)} lines)"); shot and g.screenshot(path=shot + "/dark.png")
+    g.go_back(); g.wait_for_timeout(500); g.click(".kt-link"); g.click("#ktYes"); g.wait_for_timeout(700)
     # a wide photo of ONE page is cut in two by mistake; the page after it holds a correction that must survive
     W = ["Мектеп бағында үлкен ағашлар өседи ҳәм балалар ойнайды.", "Оқыўшылар жаңа сабақты түсинди ҳәм үйге қайтты."]
     wide = Image.new("L", (2100, 1300), 238); q = ImageDraw.Draw(wide)

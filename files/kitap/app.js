@@ -59,6 +59,27 @@
     const c = canvas(src.width, src.height), x = ctx(c); x.fillStyle = `rgb(${paper},${paper},${paper})`; x.fillRect(0, 0, c.width, c.height);
     x.translate(c.width / 2, c.height / 2); x.rotate(deg * Math.PI / 180); x.drawImage(src, -c.width / 2, -c.height / 2); return c;
   }
+  // A phone photo is rarely lit evenly, and Tesseract then loses the dark side of the page. The paper is measured on a small copy (brightest spot around each point, smoothed)
+  // and every pixel is divided by it. Evenly lit scans come back untouched.
+  function light(src) {
+    const s = shrink(src, src.width / 8, src.height / 8), g = gray(s), w = s.width, h = s.height; if (w < 12 || h < 12) return src;
+    const run = (a, f) => { const o = new Float32Array(w * h); f(a, o); return o; };
+    const max = (a, st, lim, at) => run(a, (a, o) => { for (let i = 0; i < o.length; i++) { const p = at(i); let m = 0; for (let k = -4; k <= 4; k++) if (p + k >= 0 && p + k < lim) m = Math.max(m, a[i + k * st]); o[i] = m; } });
+    const avg = (a, st, lim, at) => run(a, (a, o) => { for (let i = 0; i < o.length; i++) { const p = at(i); let m = 0, n = 0; for (let k = -6; k <= 6; k++) if (p + k >= 0 && p + k < lim) { m += a[i + k * st]; n++; } o[i] = m / n; } });
+    const X = i => i % w, Y = i => Math.floor(i / w); let b = max(max(g, 1, w, X), w, h, Y); b = avg(avg(avg(avg(b, 1, w, X), w, h, Y), 1, w, X), w, h, Y);
+    const inner = [...b].filter((_, i) => X(i) > w * .06 && X(i) < w * .94 && Y(i) > h * .06 && Y(i) < h * .94).sort((p, q) => p - q), at = f => inner[Math.floor((inner.length - 1) * f)];
+    if (at(.05) > at(.95) * .9 && at(.5) > 195) return src;
+    const c = canvas(src.width, src.height), x = ctx(c), o = ctx(src).getImageData(0, 0, src.width, src.height), d = o.data, W = src.width, H = src.height;
+    for (let y = 0; y < H; y++) {
+      const v = Math.min(h - 1, Math.max(0, (y + .5) * h / H - .5)), v0 = Math.floor(v), v1 = Math.min(h - 1, v0 + 1), fv = v - v0;
+      for (let i = 0, p = y * W * 4; i < W; i++, p += 4) {
+        const u = Math.min(w - 1, Math.max(0, (i + .5) * w / W - .5)), u0 = Math.floor(u), u1 = Math.min(w - 1, u0 + 1), fu = u - u0;
+        const paper = (b[v0 * w + u0] * (1 - fu) + b[v0 * w + u1] * fu) * (1 - fv) + (b[v1 * w + u0] * (1 - fu) + b[v1 * w + u1] * fu) * fv, k = 245 / Math.max(paper, 1);
+        d[p] = d[p + 1] = d[p + 2] = Math.min(255, (d[p] * 77 + d[p + 1] * 150 + d[p + 2] * 29) / 256 * k);
+      }
+    }
+    x.putImageData(o, 0, 0); return c;
+  }
   const jpeg = (c, q) => new Promise((ok, no) => c.toBlob(b => b ? ok(b) : no(Error('picture')), 'image/jpeg', q));
   function cut(src, x, w) { const c = canvas(w, src.height), t = ctx(c); t.filter = 'grayscale(1)'; t.drawImage(src, x, 0, w, src.height, 0, 0, w, src.height); return c; }
   let _pdf; const pdfjs = () => _pdf || (_pdf = import(CDN + 'pdfjs-dist@4.10.38/build/pdf.min.mjs').then(m => { m.GlobalWorkerOptions.workerSrc = CDN + 'pdfjs-dist@4.10.38/build/pdf.worker.min.mjs'; return m; }).catch(e => { _pdf = null; throw e; }));
@@ -94,7 +115,7 @@
     return out;
   }
   const halves = (c, two) => { if (!two) return [cut(c, 0, c.width)]; const x = fold(c); return [cut(c, 0, x), cut(c, x, c.width - x)]; };
-  async function sheet(q) { const s = straighten(q), w = 200 * Math.min(1, s.width / s.height * 1.4), th = shrink(s, w, w * s.height / s.width), p = { img: await jpeg(s, .85), thumb: await jpeg(th, .75), size: [s.width, s.height], lines: null }; s.width = q.width = 1; return p; }
+  async function sheet(q) { const s = straighten(light(q)), w = 200 * Math.min(1, s.width / s.height * 1.4), th = shrink(s, w, w * s.height / s.width), p = { img: await jpeg(s, .85), thumb: await jpeg(th, .75), size: [s.width, s.height], lines: null }; s.width = q.width = 1; return p; }
   // One running job at a time: cuts what is not cut yet, reads what is not read yet.
   // halt() stops it at once: the page being read is left for later, a scan being cut is finished first, and the next job waits for that.
   let prior = Promise.resolve();
@@ -329,6 +350,6 @@
   $('#ktRelang').onchange = async e => { const l = e.target.value; if (!await ask(T.rr, say('rrp', { l: T.lang[l] }), T.rrb)) { e.target.value = B.lang; return; } await keep(); halt(); const b = B; b.lang = l; for (let n = 0; n < b.state.length; n++) if (b.state[n] === 1) { const p = await get('pages', key(b.id, n)); if (p && !p.edited) { p.lines = null; await put('pages', p, key(b.id, n)); b.state[n] = 0; } } await saveBook(b); strip(); if (P) await turn(P.n); if (pending(b)) work(b); };
   addEventListener('pagehide', keep); document.addEventListener('visibilitychange', () => { if (document.hidden) keep(); });
   addEventListener('beforeunload', e => { if (job && !job.end) e.preventDefault(); });
-  window.KTX = { flow, fold, straighten, linesOf, state: () => ({ B, job, crew: CREW }) };
+  window.KTX = { flow, fold, light, straighten, linesOf, state: () => ({ B, job, crew: CREW }) };
   document.body.append(...TOP); choose(); shelf();
 })();
