@@ -2,6 +2,10 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2027-01-02 (3): voice recorder: no wrong "too quiet", louder recordings (no SQL)
+- The recorder takes the raw microphone, and a MacBook gives that very quietly. The warning now looks at how far the voice stands above the noise of the room, and every recording is saved at the same good loudness.
+- **How to check**: read one sentence in a normal voice: no warning, and it plays back loud.
+
 ## 2027-01-02 (2): the voice recorder is in the administrators' menu too (no SQL)
 - The link was only in the teachers' menu.
 - **How to check**: open the portal as an administrator who is in `vo_readers`; the menu has "Record your voice" in the group "Staff work".

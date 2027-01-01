@@ -14,7 +14,7 @@ const VSound = (() => {
       this.size = Math.round(rate * FRAME); this.sum = 0; this.peak = 0; this.n = 0; this.frames = []; this.run = 0; this.first = -1; this.last = -1;
     }
     // the voice must stand clearly above the sound of the room
-    get line() { return Math.min(-26, Math.max(-52, this.noise + 9)); }
+    get line() { return Math.min(-26, Math.max(-60, this.noise + 9)); }
     push(a) {
       for (let i = 0; i < a.length; i++) {
         const v = Math.abs(a[i]); this.sum += v * v; if (v > this.peak) this.peak = v;
@@ -43,12 +43,15 @@ const VSound = (() => {
     let top = 0, hit = 0; for (let i = 0; i < pcm.length; i++) { const v = Math.abs(pcm[i]); if (v > top) top = v; if (v >= .985) hit++; }
     const level = db(Math.sqrt(said.reduce((s, f) => s + 10 ** (f[0] / 10), 0) / said.length)), speech = (ear.last - ear.first + 1) * FRAME, warn = [];
     if (hit >= 4) warn.push('loud');
-    else if (level < -42) warn.push('low');
+    else if (level < -42 && level - ear.noise < 30) warn.push('low');   // a microphone that gives a low but clean sound is fine: it is made louder below
     if (level - ear.noise < 18) warn.push('noise');
     if (full || ear.frames.length - ear.last <= 3 || (pre === 0 && ear.first === 0)) warn.push('cut');
     if (chars && chars / speech > 24) warn.push('fast');                       // too short for these words: something was left out
     if (chars && chars / speech < 5.5) warn.push('slow');
-    return { pcm, warn, sec: Math.round(pcm.length / r * 100) / 100, sound: { top: +db(top).toFixed(1), level: +level.toFixed(1), noise: +ear.noise.toFixed(1), warn } };
+    // Every file gets the same loudness: one plain multiplication (the voice itself does not change), before the sound is rounded to 16 bits
+    const gain = Math.max(0, Math.min(36, -20 - level, -2 - db(top))), m = 10 ** (gain / 20);
+    if (gain) for (let i = 0; i < pcm.length; i++) pcm[i] *= m;
+    return { pcm, warn, sec: Math.round(pcm.length / r * 100) / 100, sound: { top: +db(top).toFixed(1), level: +level.toFixed(1), noise: +ear.noise.toFixed(1), gain: +gain.toFixed(1), warn } };
   }
 
   // 16-bit mono WAV. The sentence, its number in the list, the reader and the day are written into the file too (INFO chunk, UTF-8).

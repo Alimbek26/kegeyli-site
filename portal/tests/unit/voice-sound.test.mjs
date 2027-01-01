@@ -12,6 +12,7 @@ r = run(hum(12, .001)); ok(r.st === 'silent' && !r.pcm && r.at < 8.3, 'nobody sp
 r = run(join(hum(1, .001), tone(.05, .9), hum(9, .001))); ok(r.st === 'silent', 'a knock is not a voice');
 r = run(join(hum(1, .001), tone(3, 1.4).map(x => Math.max(-1, Math.min(1, x))), hum(3, .001)), {}, { chars: 45 }); ok(r.warn.includes('loud'), 'too loud');
 r = run(join(hum(1, .0008), tone(3, .007), hum(3, .0008)), {}, { chars: 45 }); ok(r.warn.includes('low'), 'too quiet: ' + r.warn);
+r = run(join(hum(1, .00003), tone(3, .03), hum(3, .00003)), { noise: -89 }, { chars: 45 }); { let t = 0; for (const v of r.pcm) t = Math.max(t, Math.abs(v)); ok(r.warn.length === 0 && t > .2 && t < .8, 'a low but clean microphone: no warning, made louder: ' + r.warn + ' ' + t.toFixed(2) + ' +' + r.sound.gain + ' dB'); }
 r = run(join(hum(1, .03), tone(3, .12), hum(3, .03)), { noise: -35 }, { chars: 45 }); ok(r.st === 'end' && r.warn.includes('noise'), 'noisy room, still stops: ' + r.warn);
 r = run(join(hum(1, .001), tone(40, .2)), {}, { chars: 45 }); ok(r.st === 'long' && r.warn.includes('cut'), 'never longer than 30 s');
 r = run(join(hum(1, .001), tone(1, .25), hum(3, .001)), {}, { chars: 60 }); ok(r.warn.includes('fast'), 'words left out');
