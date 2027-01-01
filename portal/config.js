@@ -634,6 +634,7 @@ function navHtml(active, profile) {
   if (member) items.push(['teachers.html', 'grad', 'te_title']);
   if (member) items.push(['workers.html', 'tool', 'wk_menu']);   // technical staff (sql/17)
   if (member) items.push(['help.html', 'help', 'hlp_title']);
+  if (staff && FEATURES.voice && voRole()) items.push(['voice.html', 'mic', 'vo_title']);   // voice recorder (sql/216): only people in vo_readers
   if (staff) items.push(['files.html', 'upload', 'fl_title']);
   if (staff) items.push(['admin.html', 'shield', 'admin']);
   if (staff) items.push(...APP_LINKS(profile));

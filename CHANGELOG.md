@@ -2,6 +2,10 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2027-01-02 (2): the voice recorder is in the administrators' menu too (no SQL)
+- The link was only in the teachers' menu.
+- **How to check**: open the portal as an administrator who is in `vo_readers`; the menu has "Record your voice" in the group "Staff work".
+
 ## 2027-01-02 (1): voice recorder (sql/216, function "files")
 - New page "Record your voice" (voice.html), seen only by people in `vo_readers`: one sentence, one big button, stops by itself, checks the sound, saves a private WAV with its sentence. A short permission form first (name, age, voice, district, use, name in the list). Helpers check each other's recordings; points; list of helpers.
 - Run `portal/sql/216-voice.sql` first, then deploy the function "files", then publish the pages.
