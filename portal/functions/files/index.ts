@@ -20,7 +20,7 @@ const MB = 1024 * 1024;
 const LIMIT = { staff: 200 * MB, student: 20 * MB };
 const ALLOWED_EXT = new Set([
   "jpg", "jpeg", "png", "webp", "gif", "heic", "pdf", "doc", "docx", "xls", "xlsx",
-  "ppt", "pptx", "txt", "csv", "zip", "mp3", "m4a", "mp4", "mov", "webm",
+  "ppt", "pptx", "txt", "csv", "zip", "mp3", "m4a", "wav", "mp4", "mov", "webm",
 ]);
 // Private files in these folders can be opened by every approved member (lesson and homework materials).
 const MEMBER_READ = new Set(["lessons", "assignments"]);
@@ -43,6 +43,8 @@ const ORDER_FILES = new Set(["orders"]);
 // After approval the file gets purpose "exam-certs" and is opened through cert-download like every other certificate.
 const CERT_UP = new Set(["cert-upload"]);
 const CERT_UP_MAX = 10 * MB;
+// Voice recordings (sql/216): private. vo_file() says who may upload and open: the reader, and signed readers who check it; not other staff or admins.
+const VOICE = "voice";
 // What the file really is, by its first bytes: the name and the type sent by the browser prove nothing.
 function sniff(b: Uint8Array): { ext: string; mime: string } | null {
   if (b[0] === 0x25 && b[1] === 0x50 && b[2] === 0x44 && b[3] === 0x46 && b[4] === 0x2d) return { ext: "pdf", mime: "application/pdf" };
@@ -111,6 +113,12 @@ async function orderFile(me: string, fileId: string | null): Promise<{ upload?: 
 
 async function certUpFile(me: string, fileId: string | null): Promise<{ upload?: boolean; open?: boolean; used?: boolean }> {
   const { data, error } = await admin.rpc("cu_file", { p_user: me, p_file: fileId });
+  if (error) throw error;
+  return data ?? {};
+}
+
+async function voiceFile(me: string, fileId: string | null): Promise<{ upload?: boolean; open?: boolean; used?: boolean }> {
+  const { data, error } = await admin.rpc("vo_file", { p_user: me, p_file: fileId });
   if (error) throw error;
   return data ?? {};
 }
@@ -212,6 +220,10 @@ Deno.serve(async (req) => {
           if (vis === "public" || !/^(application\/pdf|image\/(jpeg|png))$/.test(mime) || !["pdf", "jpg", "jpeg", "png"].includes(ext) || size > CERT_UP_MAX) return json({ error: "certificate: PDF, JPG or PNG only, max 10 MB" }, 400);
           if (!(await certUpFile(prof!.id, null)).upload) return json({ error: "certificate upload not allowed" }, 403);
         }
+        if (purpose === VOICE) {
+          if (vis === "public" || mime !== "audio/wav" || ext !== "wav" || size > 12 * MB) return json({ error: "voice: private WAV only, max 12 MB" }, 400);
+          if (!(await voiceFile(prof!.id, null)).upload) return json({ error: "forbidden" }, 403);
+        }
         if (purpose === SENT) {
           if (vis === "public" || !/^(application\/pdf|image\/(jpeg|png|webp|heic))$/.test(mime) || size > 20 * MB) return json({ error: "private PDF or picture only, max 20 MB" }, 400);
           if (!(await sentRule("md_can_send", { p_user: prof!.id }))) return json({ error: "too many files, or not a programme student" }, 403);
@@ -285,6 +297,8 @@ Deno.serve(async (req) => {
           ? !!(await orderFile(prof!.id, f.id)).open
           : CERT_UP.has(f.purpose)
           ? !!(await certUpFile(prof!.id, f.id)).open
+          : f.purpose === VOICE
+          ? !!(await voiceFile(prof!.id, f.id)).open
           : f.visibility === "public" || f.owner_id === prof!.id || staff || MEMBER_READ.has(f.purpose);
         if (!canRead) return json({ error: "forbidden" }, 403);
         const url = await presign("GET", f.visibility, f.key, 600, {}, {
@@ -337,6 +351,8 @@ Deno.serve(async (req) => {
         if (ORDER_FILES.has(f.purpose) && (await orderFile(prof!.id, f.id)).used) return json({ error: "this file is the signed copy of an order" }, 409);
         // A certificate that waits for an answer is taken back first (cu_withdraw), so an administrator never sees an empty upload.
         if (CERT_UP.has(f.purpose) && (await certUpFile(prof!.id, f.id)).used) return json({ error: "this certificate is waiting for an answer" }, 409);
+        // A recording is taken out of the recorder first (vo_desk delete), so no line stays without its sound.
+        if (f.purpose === VOICE && (f.owner_id !== prof!.id || (await voiceFile(prof!.id, f.id)).used)) return json({ error: "this recording is in use" }, 409);
         const del = await r2.fetch(objUrl(f.visibility, f.key), { method: "DELETE" });
         if (!del.ok && del.status !== 404) return json({ error: "storage delete failed" }, 502);
         await admin.from("files").delete().eq("id", f.id);
@@ -348,8 +364,8 @@ Deno.serve(async (req) => {
         let q = admin.from("files").select("id, name, mime, size, visibility, purpose, status, owner_id, created_at, key")
           .eq("status", "ready").order("created_at", { ascending: false }).limit(Math.min(Number(body.limit) || 200, 500));
         if (!staff || body.mine) q = q.eq("owner_id", prof!.id);
-        else if (role !== "admin") q = q.or(`owner_id.eq.${prof!.id},purpose.not.in.(task,task-report,observe,portfolio,md-sent,student-docs,orders,cert-upload)`);
-        else q = q.or(`owner_id.eq.${prof!.id},purpose.neq.orders`);   // staff orders are not for every admin
+        else if (role !== "admin") q = q.or(`owner_id.eq.${prof!.id},purpose.not.in.(task,task-report,observe,portfolio,md-sent,student-docs,orders,cert-upload,voice)`);
+        else q = q.or(`owner_id.eq.${prof!.id},purpose.not.in.(orders,voice)`);   // staff orders are not for every admin
         if (typeof body.purpose === "string" && body.purpose) q = q.eq("purpose", body.purpose);
         if (body.visibility === "public" || body.visibility === "private") q = q.eq("visibility", body.visibility);
         const { data: rows, error } = await q;

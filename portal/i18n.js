@@ -403,6 +403,7 @@ const TR = {
   mq_nav_rating: L('Dástúr reytingi', 'Programme rating', 'Dastur reytingi', 'Рейтинг программы'),
   nav_g_md: L('Milliy dástúr', 'Milliy dastur', 'Milliy dastur', 'Milliy dastur'),
   gst_title: L('Basqa mektepler', 'Other schools', 'Boshqa maktablar', 'Другие школы'),   // sql/186, guests.html
+  vo_title: L('Dawıs jazıw', 'Record your voice', 'Ovoz yozish', 'Запись голоса'),   // sql/216, voice.html
   snw_title: L('Sayt jańalıqları', 'Website news', 'Sayt yangiliklari', 'Новости сайта'),   // sql/207, sitenews.html
   sst_title: L('Muǵallimler hám xızmetkerler', 'Teachers and staff', 'O‘qituvchilar va xodimlar', 'Учителя и сотрудники'),   // sql/211, sitestaff.html
   stm_title: L('Sabaq kestesi hám kalendar', 'Timetable and calendar', 'Dars jadvali va kalendar', 'Расписание и календарь'),   // sql/212, sitetime.html

@@ -156,6 +156,7 @@ function showError(el, msg) {
 
 /* ---------- Icons (kept in JS so the site build leaves them alone) ---------- */
 const ICONS = {
+  mic: '<rect x="9" y="2.5" width="6" height="12" rx="3"/><path d="M5 11.5a7 7 0 0 0 14 0M12 18.5v3"/>',
   home: '<path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
   megaphone: '<path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/>',
   grad: '<path d="M22 10 12 5 2 10l10 5 10-5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/>',
@@ -384,6 +385,7 @@ function fillUser(profile, user) {
   if (isStaff(profile)) menuCounts().catch(() => {}); else MENU_N = {};
   ordAccess(profile).catch(() => {});
   qbAccess(profile).catch(() => {});
+  voAccess(profile).catch(() => {});
   ixAccess(profile).catch(() => {});
   const name = profile.full_name || user.email;
   const av = document.getElementById('avatar');
@@ -697,6 +699,18 @@ async function qbAccess(p) {
   const nav = document.getElementById('nav');
   if (yes && nav && nav.children.length) { nav.innerHTML = navHtml(pageNavKey(p), p); fitNav(); renderTabbar(); }
 }
+// The voice recorder (sql/216): asked once per tab, kept as "<profile id>:<1 or empty>", like the question bank
+function voRole() { try { const [id, r] = (sessionStorage.getItem('kq-vo') || '').split(':'); return id && (!CURRENT_PROFILE || id === CURRENT_PROFILE.id) ? r : ''; } catch { return ''; } }
+async function voAccess(p) {
+  if (!isStaff(p) || !FEATURES.voice) return;
+  let was = null; try { was = sessionStorage.getItem('kq-vo'); } catch {}
+  if (was?.startsWith(p.id + ':')) return;
+  const { data, error } = await sb.rpc('vo_access');
+  if (error) return;
+  try { sessionStorage.setItem('kq-vo', p.id + ':' + (data === true ? 1 : '')); } catch { return; }
+  const nav = document.getElementById('nav');
+  if (data === true && nav && nav.children.length) { nav.innerHTML = navHtml(pageNavKey(p), p); fitNav(); renderTabbar(); }
+}
 const snwRole = () => { try { return localStorage.getItem('kq-snw') === '1'; } catch { return false; } };   // menu_counts says who may write (snw)
 function teacherNav() {
   const items = [['dashboard.html', 'home', 'dashboard'], ['tasks.html', 'check', 'tk_title']];
@@ -721,6 +735,7 @@ function teacherNav() {
   if (FEATURES.library) items.push(['library.html', 'book', 'lb_title']);
   items.push(['articles.html', 'article', 'ax_title']);
   if (FEATURES.sitenews && snwRole()) items.push(['sitenews.html', 'megaphone', 'snw_title']);   // named writers of the website's news (sql/207)
+  if (FEATURES.voice && voRole()) items.push(['voice.html', 'mic', 'vo_title']);   // voice recorder (sql/216): only people in vo_readers
   items.push(['blog.html', 'edit', 'bl_title']);
   if (FEATURES.lessons) items.push(['learn.html', 'play', 'lessons']);
   if (FEATURES.forum) items.push(['forum.html', 'chats', 'forum']);
@@ -749,7 +764,7 @@ const NAV_GROUPS = [
   ['nav_g_care', 'heart', ['psych.html']],
   ['nav_g_talk', 'chats', ['chat.html', 'forum.html', 'blog.html', 'articles.html']],
   ['nav_g_school', 'grad', ['timetable.html', 'calendar.html', 'teachers.html', 'workers.html', 'help.html']],
-  ['nav_g_work', 'check', ['approvals.html', 'tasks.html', 'reports.html', 'observe.html', 'seminars.html', 'pedkenes.html']],
+  ['nav_g_work', 'check', ['approvals.html', 'tasks.html', 'reports.html', 'observe.html', 'seminars.html', 'pedkenes.html', 'voice.html']],
   ['nav_g_office', 'stamp', ['inbox.html', 'orders.html', 'spravka.html', 'admission.html', 'reviews.html', 'sitenews.html', 'sitestaff.html', 'sitetime.html', 'siteinfo.html']],
   ['nav_g_manage', 'shield', ['control.html', 'guests.html', 'files.html', 'admin.html']],
   ['nav_g_apps', 'download', ['ejournal.html', 'checkin.html', 'ai-worker.html']]
@@ -877,6 +892,7 @@ const localDay = (addDays = 0) => { const d = new Date(); d.setDate(d.getDate() 
 
 /* ---------- Features switched on/off (hidden, not deleted: set to true to bring back) ---------- */
 const FEATURES = {
+  voice: true,           // voice recorder (sql/216, voice.html); only people in vo_readers see it
   universities: true,    // university applications tracker (sql/27, universities.html)
   lessons: false,        // lesson library (kept on purpose; 20 Dec 2026 removed the old applications tracker, SAT/IELTS tiles, admin Overview and the storage switch)
   forum: true,           // school discussion forum

@@ -2,6 +2,11 @@
 
 Newest first. Each entry: what changed, and how to check it yourself.
 
+## 2027-01-02 (1): voice recorder (sql/216, function "files")
+- New page "Record your voice" (voice.html), seen only by people in `vo_readers`: one sentence, one big button, stops by itself, checks the sound, saves a private WAV with its sentence. A short permission form first (name, age, voice, district, use, name in the list). Helpers check each other's recordings; points; list of helpers.
+- Run `portal/sql/216-voice.sql` first, then deploy the function "files", then publish the pages.
+- **How to check**: open the page, sign the form, be silent for 5 seconds, read one sentence and press Save; it appears under "My recordings". `python3 portal/tests/ui/check_voice.py`.
+
 ## 2026-12-27 (36): clearer accreditation lines on the Cognia page (no SQL)
 - The notice at the top of cognia/ and the first answer in its questions said the school is not accredited. Both now say that the school, as a state school, counts as accredited under the laws of Uzbekistan and is preparing for the international Cognia accreditation (the owner approved this text). Text: `honest` and `FAQ` in `_src/cognia.py`.
 - The same in all four languages (the owner's decision, 27 Dec 2026).
